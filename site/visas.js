@@ -28,9 +28,42 @@
       "how": "How to apply",
       "online": "Online, on the government's site",
       "fee": "Government fee",
-      "depends": "Whether your passport needs this visa is on the source page. Odelia checks it for you.",
+      "depends": "Choose your passport at the top and this says whether you need it.",
+      "yours": "{f} passport holders need this before they travel.",
+      "yours_eta": "{f} passport holders need this authorization before they travel.",
+      "arr_too": "{f} passport holders can usually get a visa on arrival too.",
+      "free_t": "You don't need a visa",
+      "free_p": "{f} passport holders enter {c} without one for a short visit.",
+      "free_d": "Up to {n} days",
+      "move_p": "{f} passport holders travel freely in {c}, with no visa.",
+      "move_g": "Citizens of the EU, Iceland, Liechtenstein, Norway and Switzerland move freely between these countries. The 90-day limit for other visitors doesn't apply to you.",
+      "free_k": "You can stay",
+      "free_g": "For travel, family visits or business meetings, not for work or study.",
+      "arr_t": "You get this visa on arrival",
+      "arr_p": "{f} passport holders can get their visa for {c} at the border, so there's nothing you have to apply for before you go.",
+      "eta_t": "You need a travel authorization, not a visa",
+      "eta_p": "{f} passport holders don't need a visa for a short visit to {c}, but they need its online travel authorization{e} before they travel. You apply on the government's own site.",
+      "no_t": "Entry on this passport is barred or suspended",
+      "no_p": "The public record shows entry to {c} barred or suspended for {f} passport holders. Ask its embassy before you book anything.",
+      "chg_t": "Odelia reads this one first",
+      "chg_p": "The rule for {f} passport holders going to {c} changed lately, or isn't on record. Odelia reads the government's own page and writes back with what it says. That's free.",
+      "per_t": "You need a travel permit, not a visa",
+      "per_p": "From {f} to {c} you travel on this: {p}. Placetta doesn't prepare it.",
+      "not_on": "Yours isn't on {c}'s own list of passports that enter without a visa.",
+      "need_t": "You need a visa for {c}",
+      "need_p": "{f} passport holders need a visa before they travel to {c}. Odelia reads the government's own rule, prepares the application on its form and lists what goes with it.",
+      "rec_k": "Where this comes from",
+      "rec": "The public record of entry rules says so, in {a} and again in {b}. Rules can change: look at the government's page before you book.",
+      "rec_go": "The government's page",
+      "nil_t": "Nothing to pay",
+      "nil_p": "Staying longer, working or studying? Odelia tells you which visa that takes, free.",
+      "nil_a": "Nothing to prepare before you go",
+      "nil_ap": "Any fee is paid at the border. Staying longer or working there? Ask Odelia, free.",
+      "nil_ask": "Ask Odelia, free",
+      "nil_btn": "Ask Odelia",
       "ngo": "I work for a nonprofit, NGO or humanitarian organization: {p}% off",
       "ngo_org": "Your organization's name",
+      "ngo_miss": "Type your organization's name, then pay.",
       "ngo_n": "We confirm it with your organization before Odelia prepares anything. If we can't, your fee comes back in full.",
       "also": "Also for this trip:",
       "src": "From the government's own page",
@@ -89,9 +122,42 @@
       "how": "申请方式",
       "online": "在该国政府官网在线申请",
       "fee": "政府收费",
-      "depends": "你的护照是否需要这张签证，以来源页面为准。Odelia 会替你核对。",
+      "depends": "请先在上方选择护照，这里会告诉你是否需要它。",
+      "yours": "持{f}护照，出行前需要办理。",
+      "yours_eta": "持{f}护照，出行前需要办理这项许可。",
+      "arr_too": "持{f}护照，通常也可以办理落地签证。",
+      "free_t": "你不需要签证",
+      "free_p": "持{f}护照短期前往{c}，无需签证。",
+      "free_d": "最长 {n} 天",
+      "move_p": "持{f}护照可自由前往{c}，无需签证。",
+      "move_g": "欧盟、冰岛、列支敦士登、挪威和瑞士公民可在这些国家之间自由往来，其他旅客的 90 天限制不适用于你。",
+      "free_k": "可停留",
+      "free_g": "适用于旅游、探亲或商务会面，不适用于工作或学习。",
+      "arr_t": "落地即可办理签证",
+      "arr_p": "持{f}护照可在{c}边境办理签证，出发前无需申请。",
+      "eta_t": "你需要的是电子旅行许可，不是签证",
+      "eta_p": "持{f}护照短期前往{c}无需签证，但出行前须在线办理旅行许可{e}，在该国政府网站申请。",
+      "no_t": "这本护照被禁止或暂停入境",
+      "no_p": "公开记录显示，{c}禁止或暂停持{f}护照者入境。预订行程前，请先咨询其使馆。",
+      "chg_t": "这一项由 Odelia 先替你查",
+      "chg_p": "持{f}护照前往{c}的规定最近有变化，或尚无记录。Odelia 会查阅该国政府的官方页面，把结果写信告诉你，不收费。",
+      "per_t": "你需要的是通行证，不是签证",
+      "per_p": "从{f}前往{c}，使用：{p}。快哉不代办。",
+      "not_on": "{c}政府公布的免签名单中没有这本护照。",
+      "need_t": "前往{c}需要签证",
+      "need_p": "持{f}护照，出行前须取得{c}签证。Odelia 会查阅该国政府的规定，用官方表格备好申请，并列出需要一并提交的材料。",
+      "rec_k": "依据",
+      "rec": "公开的入境规定记录如此，{a}与{b}两次一致。规定可能变化，预订前请再看一眼政府页面。",
+      "rec_go": "政府官方页面",
+      "nil_t": "无需付费",
+      "nil_p": "停留更久、工作或学习？Odelia 免费告诉你需要哪种签证。",
+      "nil_a": "出发前无需准备",
+      "nil_ap": "如有费用，在边境缴付。停留更久或在当地工作？问问 Odelia，免费。",
+      "nil_ask": "问问 Odelia，免费",
+      "nil_btn": "问 Odelia",
       "ngo": "我在非营利组织、NGO 或人道援助机构工作：优惠 {p}%",
       "ngo_org": "所在机构名称",
+      "ngo_miss": "请先填写所在机构名称，再付款。",
       "ngo_n": "Odelia 开始准备前，我们会向您的机构核实。如无法核实，服务费全额退还。",
       "also": "这趟行程还可以：",
       "src": "摘自该国政府官网",
@@ -123,13 +189,13 @@
       "on": "{d}备好",
       "get": "申请所需的一切，用政府的官方表格备好，并附上提交的每一步。",
       "p_us": "Odelia 准备申请",
-      "p_gov": "政府收费，直接付给政府",
+      "p_gov": "政府收费，付给政府",
       "p_gov_x": "见官方页面",
       "p_due": "今天应付合计",
       "p_k": "价格明细",
       "by_o": "由 Odelia 准备",
       "pay": "支付 {p}",
-      "wal": "Apple Pay、Google Pay、Link 或任意银行卡",
+      "wal": "Apple Pay、Google Pay、Link 或银行卡",
       "pay_n": "如果 Odelia 无法准备，服务费全额退还。在 Stripe 的安全页面付款。我们在这里从不索要护照号码。",
       "need_from": "请先在上方选择你的护照。",
       "paying": "正在打开付款…",
@@ -193,49 +259,69 @@
       + `<div class="vz-buy-b"><p class="vz-sum-h">${flag(v.to.code)}<span><b>${esc(check ? v.to.name : r.name[l])}</b><small>${check ? W.chk_us : W.by_o}</small></span></p>`
       + `<p class="vz-sum-k">${W.p_k}</p><dl class="vz-price"><div><dt>${check ? W.chk_us : W.p_us}</dt><dd ${both("usd")}>${now.usd}</dd></div><div><dt>${W.p_gov}</dt><dd>${esc(gov)}</dd></div><div class="vz-price-due"><dt>${W.p_due}</dt><dd data-p-due ${both("usd")}>${now.usd}</dd></div></dl>`
       + (data && data.ngo ? `<label class="vz-ngo"><input type="checkbox" name="ngo"${ngo.on ? " checked" : ""}> <span>${esc(W.ngo.replace("{p}", data.ngo))}</span></label>`
-        + (ngo.on ? `<input class="vz-ngo-org" name="org" autocomplete="organization" maxlength="120" placeholder="${esc(W.ngo_org)}" aria-label="${esc(W.ngo_org)}" value="${esc(ngo.org)}"><p class="vz-ngo-n">${esc(W.ngo_n)}</p>` : "") : "")
+        + (ngo.on ? `<input class="vz-ngo-org" name="org" autocomplete="organization" maxlength="120" placeholder="${esc(W.ngo_org)}" aria-label="${esc(W.ngo_org)}" value="${esc(ngo.org)}"><p class="vz-ngo-n" role="status">${esc(W.ngo_n)}</p>` : "") : "")
       + `<div class="vz-xp" data-wallets hidden></div>`
       + `<button class="gv-btn vz-pay" type="submit" ${both("pay")}>${esc(now.pay)}</button>`
       + `<p class="vz-wal">${W.wal}</p></div>`
       + `<p class="gv-status" role="status" aria-live="polite"></p></form>`;
   }
   function PASS(v, W) {
-    const r = v.r, l = v.l, id = "vz-email-" + v.lang;
-    const stub = `<div class="vz-stub"><p class="vz-leg"><span class="vz-k">${W.kfrom}</span><span class="vz-place">${v.from ? flag(v.from.code) + `<b>${esc(v.from.name)}</b>` : `<b class="vz-any">${W.any}</b>`}</span></p>`
+    const r = v.r, l = v.l, id = "vz-email-" + v.lang, st = v.st;
+    // the words of this trip: the passport, the place, and whatever else the line names
+    const say = (k, more) => { let t = W[k]; for (const [a, b] of Object.entries({ f: v.from ? v.from.name : "", c: l ? v.to.name : THE(v.to.name), ...(more || {}) })) t = t.split("{" + a + "}").join(b); return esc(t); };
+    const page = v.page ? `<p class="vz-src"><a href="${esc(v.page)}" target="_blank" rel="noopener">${W.rec_go}</a></p>` : "";
+    const month = iso => new Date(iso + "T00:00:00Z").toLocaleDateString(l ? "zh-CN" : "en-GB", { year: "numeric", month: "long", timeZone: "UTC" });
+    const record = () => `<div class="vz-proof"><p class="vz-k">${W.rec_k}</p><p class="vz-rec">${say("rec", { a: month(v.read[0]), b: month(v.read[1]) })}</p>${page}</div>`;
+    const long = n => n.split(/[ -]/).some(w => w.length > 9) ? " vz-long" : "";
+    const stub = `<div class="vz-stub"><p class="vz-leg"><span class="vz-k">${W.kfrom}</span><span class="vz-place${v.from ? long(v.from.name) : ""}">${v.from ? flag(v.from.code) + `<b>${esc(v.from.name)}</b>` : `<b class="vz-any">${W.any}</b>`}</span></p>`
       + `<span class="vz-way" aria-hidden="true">${PLANE}</span>`
-      + `<p class="vz-leg"><span class="vz-k">${W.kto}</span><span class="vz-place">${flag(v.to.code)}<b>${esc(v.to.name)}</b></span></p></div>`;
+      + `<p class="vz-leg"><span class="vz-k">${W.kto}</span><span class="vz-place${long(v.to.name)}">${flag(v.to.code)}<b>${esc(v.to.name)}</b></span></p></div>`;
+    // what that government's own page says, where Placetta has read it (world_says): our plain words, and the page's sentence
+    const told = v.says || [], lines = told.map(x => `<p class="vz-say">${esc(x.say[l])}</p>`).join("");
+    const quoted = x => `<div class="vz-proof"><p class="vz-k">${W.src}</p><blockquote class="vz-q" cite="${esc(x.url)}" translate="no" data-no-hant>“${esc(x.quote)}”</blockquote><p class="vz-src">${W.read} <a href="${esc(x.url)}" target="_blank" rel="noopener" translate="no" data-no-hant>${esc(x.host)}</a></p></div>`;
     let main, proof = "";
-    if (r) {
-      const facts = [[W.stay, r.stay[l]]];
+    if (v.blocked) {
+      main = `<div class="vz-main vz-main-none"><h2 class="vz-name">${W.blk_t}</h2><p class="vz-who">${esc(W.blk_p.replace("{c}", v.blocked.name))}</p></div>`;
+    } else if (st && st !== "own" && st !== "need") {
+      // answered before anything is offered: no visa, one given at the border, a permit, a passport not admitted, a rule that moved
+      const K = { free: "free", arrival: "arr", eta: "eta", no: "no", changed: "chg", permit: "per" }[st];
+      main = `<div class="vz-main vz-main-say vz-say-${st}"><h2 class="vz-name">${say(K + "_t")}</h2><p class="vz-who">${say(v.move ? "move_p" : K + "_p", { p: v.permit || "", e: v.eta ? (l ? "（" + v.eta + "）" : " (" + v.eta + ")") : "" })}</p>`
+        + (st === "free" ? `<dl class="vz-facts">${v.days ? `<div><dt>${W.free_k}</dt><dd>${say("free_d", { n: v.days })}</dd></div>` : ""}<div><dt>${W.stay}</dt><dd>${v.move ? W.move_g : W.free_g}</dd></div></dl>` : "")
+        + (v.also ? `<p class="vz-also"><a href="${esc(v.also.url)}" target="_blank" rel="noopener">${esc(v.also.name[l])}</a> ${esc(v.also.stay[l])}</p>` : "") + lines + `</div>`;
+      if (told.length) proof = quoted(told[0]);
+      else if (st !== "changed" && st !== "permit" && !v.move) proof = record();
+      else if (page) proof = `<div class="vz-proof">${page}</div>`;
+    } else if (r && st !== "need") {
+      const facts = [...(v.none && v.days ? [[W.free_k, W.free_d.replace("{n}", v.days)]] : []), [W.stay, r.stay[l]]];
       if (r.online) facts.push([W.how, W.online]);
       if (r.fee) facts.push([W.fee, r.fee[1] + " " + r.fee[0].toLocaleString(l ? "zh-CN" : "en-US")]);
-      main = `<div class="vz-main"><h2 class="vz-name">${esc(r.name[l])}</h2>${v.via ? `<p class="vz-who"><a href="${esc(v.via[1])}" target="_blank" rel="noopener">${esc(v.via[0])}</a></p>` : ""}<p class="vz-who">${esc(r.who[l])}</p>`
+      main = `<div class="vz-main${v.none ? " vz-say-free" : ""}"><h2 class="vz-name">${v.none ? W.free_t : esc(r.name[l])}</h2>${v.via ? `<p class="vz-who"><a href="${esc(v.via[1])}" target="_blank" rel="noopener">${esc(v.via[0])}</a></p>` : ""}<p class="vz-who">${v.none ? say("free_p") + (v.days ? "" : (l ? "" : " ") + esc(r.who[l])) : esc(r.who[l])}</p>`
         + `<dl class="vz-facts">${facts.map(([k, x]) => `<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl>`
-        + (v.depends && !v.example && !v.advise ? `<p class="vz-dep">${W.depends}</p>` : "")
+        + (v.example ? "" : v.needs ? `<p class="vz-dep">${say(v.needs)}</p>` : v.depends && !v.from ? `<p class="vz-dep">${W.depends}</p>` : "")
         + (v.also ? `<p class="vz-also">${W.also} <a href="${esc(v.also.url)}" target="_blank" rel="noopener">${esc(v.also.name[l])}</a></p>` : "") + `</div>`;
       const when = day(r.seen, l);
       proof = `<div class="vz-proof"><p class="vz-k">${W.src}</p><blockquote class="vz-q" cite="${esc(r.url)}" translate="no" data-no-hant>“${esc(r.quote)}”</blockquote>`
         + `<p class="vz-src">${W.read} <a href="${esc(r.url)}" target="_blank" rel="noopener" translate="no" data-no-hant>${esc(r.host)}</a></p>`
         + `<p class="vz-stamp" role="img" aria-label="${W.stamp}, ${when}"><b>${W.stamp}</b><span>${when}</span></p></div>`;
-    } else if (v.blocked) {
-      main = `<div class="vz-main vz-main-none"><h2 class="vz-name">${W.blk_t}</h2><p class="vz-who">${esc(W.blk_p.replace("{c}", v.blocked.name))}</p></div>`;
     } else {
-      // no route checked yet, but its government's page has been read (world_says): our plain words, then the page's own
-      const say = v.advise ? [] : v.says || [];
-      main = `<div class="vz-main vz-main-none"><h2 class="vz-name">${W.none_t}</h2><p class="vz-who">${v.advise ? esc(v.advise[0]) : W.none_p}</p>${say.map(x => `<p class="vz-say">${esc(x.say[l])}</p>`).join("")}</div>`;
-      if (say.length) proof = `<div class="vz-proof"><p class="vz-k">${W.src}</p><blockquote class="vz-q" cite="${esc(say[0].url)}" translate="no" data-no-hant>“${esc(say[0].quote)}”</blockquote>`
-        + `<p class="vz-src">${W.read} <a href="${esc(say[0].url)}" target="_blank" rel="noopener" translate="no" data-no-hant>${esc(say[0].host)}</a></p></div>`;
+      // a visa is needed and no route here is this passport's: its government's list or page, else the record
+      const need = st === "need";
+      main = `<div class="vz-main vz-main-none"><h2 class="vz-name">${need ? say("need_t") : W.none_t}</h2><p class="vz-who">${v.advise ? esc(v.advise[0]) : need ? say("need_p") : W.none_p}</p>${need && v.r0 && v.r0.full ? `<p class="vz-say">${say("not_on")}</p>` : ""}${lines}</div>`;
+      if (told.length) proof = quoted(told[0]);
+      else if (need) proof = v.r0 && v.r0.full ? quoted(v.r0) : record();
     }
     let ask;
     if (v.example) ask = `<div class="vz-ask vz-ask-x"><p class="vz-ask-t">${W.pick}</p><button type="button" class="gv-btn" data-choose>${W.choose}</button></div>`;
-    else if (v.blocked) ask = `<div class="vz-ask vz-ask-x">${r ? `<p class="vz-ask-t vz-ask-rule">${esc(W.blk_p.replace("{c}", v.blocked.name))}</p>` : ""}<a class="gv-btn gv-ghost" href="${esc(v.blocked.url)}" target="_blank" rel="noopener">${W.blk_btn}</a></div>`;
-    else if (v.advise) ask = `<div class="vz-ask vz-ask-x"><p class="vz-ask-t vz-ask-rule">${r ? esc(v.advise[0]) + " " : ""}${W.adv}</p><a class="gv-btn" href="${esc(r ? r.url : v.advise[1])}" target="_blank" rel="noopener">${W.adv_btn}</a></div>`;
-    else if (r && r.sell && !v.sent) ask = BUY(v, W);
-    else if (!r && !v.sent) ask = BUY(v, W);
+    else if (v.blocked) ask = `<div class="vz-ask vz-ask-x"><a class="gv-btn gv-ghost" href="${esc(v.blocked.url)}" target="_blank" rel="noopener">${W.blk_btn}</a></div>`;
+    // where the law reserves paid advice: the government's page, and the rule only where there is something to apply for
+    else if (v.move || (v.advise && (st === "free" || st === "arrival" || st === "no" || st === "permit"))) ask = `<div class="vz-ask vz-ask-x"><p class="vz-ask-t">${st === "free" ? W.nil_t : st === "arrival" ? W.nil_a : ""}</p><button type="button" class="gv-btn gv-ghost" data-choose>${W.again}</button></div>`;
+    else if (v.advise) ask = `<div class="vz-ask vz-ask-x"><p class="vz-ask-t vz-ask-rule">${r || st ? esc(v.advise[0]) + " " : ""}${W.adv}</p><a class="gv-btn" href="${esc(v.go || (r ? r.url : v.page || v.advise[1]))}" target="_blank" rel="noopener">${W.adv_btn}</a></div>`;
+    else if (st === "no" || st === "permit") ask = `<div class="vz-ask vz-ask-x"><button type="button" class="gv-btn gv-ghost" data-choose>${W.again}</button></div>`;
+    else if (!v.sent && (st === "need" || (!st && (!r || r.sell)) || (st === "own" && r.sell))) ask = BUY(v, W);
     else if (v.sent) ask = `<div class="vz-ask vz-ask-x vz-ask-ok"><p class="vz-ask-t">${TICK}<span>${W.ok}</span></p><button type="button" class="gv-btn gv-ghost" data-choose>${W.again}</button></div>`;
-    else ask = `<form class="vz-ask" data-visa-form novalidate><p class="vz-ask-t">${r ? W.ask_t : W.none_ask}</p>`
+    else ask = `<form class="vz-ask" data-visa-form novalidate>${st && st !== "changed" ? `<div class="vz-ask-h"><p class="vz-ask-t">${st === "arrival" ? W.nil_a : W.nil_t}</p><p class="vz-ask-s">${st === "arrival" ? W.nil_ap : W.nil_p}</p></div>` : `<p class="vz-ask-t">${st ? W.nil_ask : r ? W.ask_t : W.none_ask}</p>`}`
       + `<div class="vz-ask-f"><label class="vz-vh" for="${id}">${W.email}</label><input id="${id}" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="${W.email_ph}" value="${esc(v.email || "")}">`
-      + `<button class="gv-btn" type="submit">${r ? W.btn : W.none_btn}</button></div>`
+      + `<button class="gv-btn" type="submit">${st ? W.nil_btn : r ? W.btn : W.none_btn}</button></div>`
       + `<p class="vz-ask-n">${W.note}</p><p class="gv-status" role="status" aria-live="polite"></p></form>`;
     return `<div class="vz-pass${r ? "" : " vz-pass-none"}">${stub}<div class="vz-body">${main}${proof}${ask}</div></div>`;
   }
@@ -246,7 +332,43 @@
     return place.routes.filter(r => !(r.notFor && who && same(r.notFor, who)) && (r.only ? (who ? same(r.only, who) : false) : true))
       .sort((a, b) => Number(!a.only) - Number(!b.only));
   }
-  if (typeof document === "undefined") { globalThis.__visaPass = PASS; globalThis.__visaFits = FITS; globalThis.__visaWords = WORDS; globalThis.__visaTiers = TIERS; globalThis.__visaDays = DAYS; globalThis.__visaReadyBy = readyBy; return; }
+  // the article some names take inside an English sentence: "enters the Bahamas", never "enters Bahamas"
+  const THE = n => /^(United |Bahamas|Gambia|Maldives|Philippines|Netherlands|Comoros|Dominican R|Central African|Democratic R|Republic of|Caribbean N|Isle of|British |French S)|(Islands|Territory)$/.test(n) ? "the " + n : n;
+  /* Whether this passport needs a visa there: the data's `need`, read by the same rule as src/visas/need.ts needOf
+     (scripts/visas-page-test.mjs checks the two on every pair). */
+  const KIND = { a: "arrival", e: "evisa", t: "eta", v: "visa", x: "no", "?": "changed", 0: "free", "-": "free" };
+  function NEED(n, from, to) {
+    if (!n || !from) return null;
+    const mac = c => c === "MO" ? "MAC" : c, f = mac(from), d = mac(to);
+    if (n.permit[f + ">" + d]) return { k: "permit" };
+    const i = n.pass.split(" ").indexOf(n.as[f] || f), row = n.to[d] || n.to[n.place[d] || ""], c = i >= 0 && row ? row[i] : ".";
+    return n.days[c] ? { k: "free", days: n.days[c] } : KIND[c] ? { k: KIND[c] } : null;
+  }
+  /* The one answer for a passport and a place, before a price is shown (src/visas/need.ts answerFor, the same rule; the
+     checkout refuses what this doesn't offer). The government's own list naming this passport comes first, then a
+     complete list that doesn't name it, then the public record. st: null, the route is this passport's; "own", its
+     government's list names it; "free", "arrival", "eta", "no", "changed", "permit": nothing is sold, and why; "need",
+     a visa is needed and no route here is this passport's, so Odelia reads the rule and prepares it. move: free movement,
+     with no limit of days; none: a list named the passport, and it needs no visa. */
+  const LETTER = { visa: "v", evisa: "e", arrival: "a", eta: "t", free: "f" };
+  function ANSWER(p, who, n) {
+    const fits = FITS(p, who), paid = fits.filter(x => !x.free), first = paid[0] || fits[0] || null;
+    if (!who) return { st: null, r: first, also: fits.find(x => x !== first) || null };
+    if (n && p.code !== who && n.eea.includes(p.code) && (n.eea.includes(who) || (who !== "FO" && n.eea.includes(n.as[who])))) return { st: "free", move: true, r: null, r0: null };
+    let d = NEED(n, who, p.code);
+    const own = fits[0] && fits[0].only ? fits[0] : null;
+    if (own) return { st: "own", r: own, also: own.free ? null : paid.find(x => x !== own) || null, days: d ? d.days : undefined, none: !!own.free && (!d || d.k === "free" || d.k === "changed") };
+    const list = p.routes.find(x => x.full) || null, r0 = list || first;
+    if (list && p.code !== who) d = d && d.k === "free" ? (list.free ? { k: "changed" } : d) : !d || d.k === "changed" || d.k === "eta" ? { k: "visa" } : d;
+    if (!d || d.k === "changed") return p.advise ? { st: null, r: first, also: paid[1] || null } : { st: "changed", r: null, r0 };
+    if (d.k === "no" || d.k === "permit") return { st: d.k, r: null, r0 };
+    const mine = paid.filter(x => (x.on || "").includes(LETTER[d.k])), r = mine[0] || null;
+    if (d.k === "free" && !r) return { st: "free", days: d.days, r: null, r0, also: paid.find(x => x.auth) || null };
+    if (r && (r.sell || p.advise)) return { st: null, r, also: mine[1] || null, needs: d.k === "arrival" ? "arr_too" : r.auth ? "yours_eta" : "yours" };
+    if (d.k === "arrival" || d.k === "eta") return { st: d.k, r: null, r0 };
+    return { st: "need", r: null, r0 };
+  }
+  if (typeof document === "undefined") { globalThis.__visaNeed = NEED; globalThis.__visaThe = THE; globalThis.__visaAnswer = ANSWER; globalThis.__visaPass = PASS; globalThis.__visaFits = FITS; globalThis.__visaWords = WORDS; globalThis.__visaTiers = TIERS; globalThis.__visaDays = DAYS; globalThis.__visaReadyBy = readyBy; return; }
 
   const URL_ = "https://esquxzcfsylffuijvzec.supabase.co/rest/v1/plan_requests", KEY = "sb_publishable_Ub54H3S-bU8WDuY7toMtzg_S1ieEO_p";
   const uuid = () => crypto.randomUUID ? crypto.randomUUID()
@@ -282,12 +404,12 @@
     const example = !picked.to;
     const who = picked.from || (example ? card.dataset.exampleFrom || "" : "");
     // the example is a place whose answer holds for the passport shown, so it never opens on "not checked yet"
-    const p = example ? [card.dataset.example, "VN", "KE", "ID"].map(place).find(x => x && FITS(x, who).length) || data.places[0] : place(picked.to);
-    const fits = FITS(p, who), from = who && passport(who);
-    return { l, lang, example, from: from ? { code: from[0], name: from[1 + l] } : null, to: { code: p.code, name: p.name[l] }, r: fits[0] || null, also: fits[1] || null,
-      depends: !!fits[0] && !fits[0].only, via: p.via ? [p.via[6 + l], p.via[3]] : null, advise: p.advise ? [p.advise[l], p.advise[2]] : null, sent: !!sent[p.code], email, tier,
+    const p = example ? [card.dataset.example, "VN", "KE", "ID"].map(place).find(x => x && ANSWER(x, who, data.need).r) || data.places[0] : place(picked.to);
+    const n = data.need, a = ANSWER(p, who, n), from = who && passport(who), permit = n && n.permit[who + ">" + p.code];
+    return { l, lang, example, from: from ? { code: from[0], name: from[1 + l] } : null, to: { code: p.code, name: p.name[l] }, ...a, r: a.r || null, also: a.also || null,
+      page: a.st === "eta" && n.eta[p.code] ? n.eta[p.code][1] : a.r0 ? a.r0.url : null, eta: a.st === "eta" && n.eta[p.code] ? n.eta[p.code][0] : null, go: a.r && a.r.auth && n && n.eta[p.code] ? n.eta[p.code][1] : null, read: n ? n.read : ["", ""], permit: permit ? permit[l] : null, depends: !!a.r && !a.r.only, via: p.via ? [p.via[6 + l], p.via[3]] : null, advise: p.advise ? [p.advise[l], p.advise[2]] : null, sent: !!sent[p.code], email, tier,
       blocked: example ? null : blockedOf(p, who, l),
-      says: !example && !fits.length && !p.advise ? says(p.code) : null,
+      says: !example && !p.routes.length && !p.advise && a.st !== "permit" && a.st !== "no" ? says(p.code) : null,
       today: new Date().toISOString().slice(0, 10) };
   }
   /* What that government says about visiting, for a place with no checked route: the sentences Placetta's researcher found
@@ -367,7 +489,7 @@
     card.querySelector("[data-to]").addEventListener("change", e => { const c = e.target.value; if (!c) { picked.to = ""; drawAll(); return; } choose(c, "search"); show(card); });
     card.querySelector("[data-pill]").addEventListener("submit", e => { e.preventDefault(); if (picked.to) show(card, true); else askWhere(card); });
     const out = card.querySelector("[data-out]");
-    out.addEventListener("input", e => { if (e.target.name === "email") email = e.target.value; if (e.target.name === "org") ngo.org = e.target.value; });
+    out.addEventListener("input", e => { if (e.target.name === "email") email = e.target.value; if (e.target.name === "org") { ngo.org = e.target.value; if (e.target.classList.contains("vz-miss")) miss(e.target, false); } });
     out.addEventListener("change", e => {
       if (e.target.name === "ngo") { ngo.on = e.target.checked; track("visa_ngo", { on: ngo.on }); drawAll(); const x = card.querySelector("[data-out] input[name=org]"); if (x) x.focus({ preventScroll: true }); return; }
       if (e.target.name !== "tier") return;
@@ -407,7 +529,7 @@
     const v = view(card), lang = (card.closest("article") || document.documentElement).lang || "en";
     const row = {
       client_id: uuid(), source: "visas", page_lang: lang, industry: "travel", contact_method: "email", email: String(f.elements.email.value).trim().slice(0, 300), market: v.to.name,
-      answers: { passport: v.from ? v.from.name : null, passport_code: v.from ? v.from.code : null, going_to: v.to.name, going_to_code: v.to.code, route: v.r ? v.r.id : null },
+      answers: { passport: v.from ? v.from.name : null, passport_code: v.from ? v.from.code : null, going_to: v.to.name, going_to_code: v.to.code, route: v.r ? v.r.id : null, need: v.st || null },
       page_url: location.href.slice(0, 500), referrer: document.referrer.slice(0, 500) || null, user_agent: navigator.userAgent.slice(0, 300),
     };
     btn.disabled = true; say(W.sending);
@@ -428,9 +550,14 @@
      and kept for that exact choice. A change makes a new one; one older than twenty minutes, or that failed, is asked
      again at the press. Nothing is charged or recorded until the traveller pays on Stripe's page. */
   const AHEAD = new Map(), FRESH = 20 * 60e3;
+  // something is for sale here: a route Odelia prepares, or a visa this passport needs and no route here covers
+  // the one field paying can still be missing, and it asks for itself: Pay was pressed five times in seven seconds on
+  // Dec 21 over a line under the button that read like a label
+  const miss = (x, on) => { const W = WORDS[x.closest("[data-visa]").dataset.l === "1" ? "zh" : "en"], n = x.nextElementSibling; x.classList.toggle("vz-miss", on); if (on) x.setAttribute("aria-invalid", "true"); else x.removeAttribute("aria-invalid"); if (n) { n.textContent = on ? W.ngo_miss : W.ngo_n; n.classList.toggle("vz-miss-n", on); } };
+  const SOLD = v => v.st === "need" || (!!v.r && !!v.r.sell && (!v.st || v.st === "own"));
   function orderOf(card) {
     const v = view(card);
-    if (!v.from || v.example || v.blocked || v.advise || v.sent || (v.r && !v.r.sell)) return null;
+    if (!v.from || v.example || v.blocked || v.advise || v.sent || !SOLD(v)) return null;
     const org = ngo.org.trim();
     if (ngo.on && org.length < 2) return null;
     return { action: "checkout", to: v.to.code, route: v.r ? v.r.id : "check", from: v.from.code, tier: v.r ? tier : "standard", lang: +card.dataset.l ? "zh" : "en", ...(ngo.on ? { ngo: 1, org } : {}) };
@@ -460,7 +587,7 @@
     if (btn.disabled) return true;
     const v = view(card);
     if (!v.from) { say(W.need_from, true); card.querySelector("[data-from]").focus({ preventScroll: true }); return false; }
-    if (ngo.on && ngo.org.trim().length < 2) { say(W.ngo_org, true); const x = f.querySelector("input[name=org]"); if (x) x.focus(); return false; }
+    if (ngo.on && ngo.org.trim().length < 2) { const x = f.querySelector("input[name=org]"); if (x) { miss(x, true); x.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); x.focus({ preventScroll: true }); } else say(W.ngo_miss, true); return false; }
     busy(true); say(W.paying);
     const k = v.r ? tier : "standard", route = v.r ? v.r.id : "check";
     try {
@@ -505,7 +632,7 @@
     const box = card.querySelector("[data-out] [data-wallets]");
     if (!box || !VISA_API || typeof fetch !== "function") return;
     const v = view(card);
-    if (!v.from || v.blocked) return;
+    if (!v.from || v.blocked || !SOLD(v)) return;
     // the nonprofit rate goes through the button to Stripe's page, where the organization named is on the order
     if (ngo.on) { box.hidden = true; return; }
     const lang = +card.dataset.l ? "zh" : "en", k = v.r ? tier : "standard", route = v.r ? v.r.id : "check";

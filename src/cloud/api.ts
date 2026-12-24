@@ -1438,6 +1438,11 @@ export async function teamTasks(): Promise<TeamTask[]> {
   if (error) return [];   // before the migration, or not staff: show nothing rather than fail the queue
   return (data ?? []) as TeamTask[];
 }
+/** How many of them are open, for the count beside Queue: 0 for anyone not on the team (20261224050000_specialist_late). */
+export async function teamWaiting(): Promise<number> {
+  const { data, error } = await supabase().rpc("team_waiting");
+  return error ? 0 : Number(data) || 0;
+}
 /* What Odelia did this month, measured (src/monthly.ts; odelia_month_* in the 20261017200000_odelia_metrics migration).
    null when the server is older than these numbers, or in the preview: the card then uses the workspace here. */
 export async function odeliaMonth(ws: string, month?: string): Promise<import("../monthly").MonthMetrics | null> {

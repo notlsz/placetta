@@ -569,3 +569,49 @@ hundreds of visas per day".
   live function, 2026-12-23). Now it is asked for once the pay button has been on the screen for 0.7 seconds, or at the
   first touch, and kept for that exact choice (`ready()`, site/visas.js; test:visas, 1a).
 
+## Whether a passport needs one, said first (2026-12-24)
+
+The founder: "make all visas work 100,000x more accurately end to end as intended." The routes were right; whose they were
+wasn't asked (docs/LESSONS.md, 2026-12-24). Now a trip is answered in this order, the same on /visas, at its checkout, in
+Odelia's answers and on the app's "Get a visa" sheet:
+
+1. **Free movement.** Citizens of the EU, Iceland, Liechtenstein, Norway and Switzerland, between those countries.
+2. **The government's own list**, where the library has read one that names the passport: the EU's Annex II (63 countries and
+   territories, with the EU's own citizens), Japan's 74, the United Kingdom's ETA list of 83, China's 50, the UAE's,
+   Taiwan's and others. Three of them name everyone they cover (`FULL` in src/visas/need.ts), so a passport that isn't on
+   the list needs a visa, whatever a record says.
+3. **The public record**: `src/visas/need.json`, 199 passports by 199 places. It is made from the Passport Index dataset of
+   January 12, 2025 (MIT, src/visas/need.LICENSE.txt) and kept only where the index read again in December 2026 still says
+   the same, or where a government's page in the library settles it. Checked against the three complete lists, the record
+   agreed on every passport they name and the record has settled: 181 of 181.
+4. **Neither**: "Odelia reads this one first", free. The rule moved between the two readings, or no record has a line for the
+   place (982 pairs, and the small territories).
+
+| Answer | What the page says | Sold |
+|---|---|---|
+| No visa | "You don't need a visa", how long, where that comes from | Nothing |
+| Visa on arrival | "You get this visa on arrival" | Nothing, unless the country also takes the application online first |
+| An authorization (ETA, ESTA, K-ETA) | "You need a travel authorization, not a visa", with that government's page | Only where Odelia prepares it and the law allows |
+| A visa, and its route is in the library for this passport | The route, "China passport holders need this before they travel" | Its price |
+| A visa, and no route in the library is this passport's | "You need a visa for Japan" | Odelia checks and prepares it, $49 |
+| A permit, or entry barred or suspended | Says so | Nothing |
+
+**Whose route it is** (`visaServes` in src/visas/sell.ts). A route with no list used to be everyone's. Now each says which need
+it answers: an e-visa for listed nationalities (Türkiye, Egypt, India, Laos, Mongolia, Trinidad) only where the record says an
+e-visa or a visa on arrival, a K-ETA or ETA-IL only where it says an authorization, Indonesia's and Saudi Arabia's only for the
+nationalities on their lists, Ethiopia's and Pakistan's business visas never for a visitor.
+
+**Dates that matter.** Read on 2026-12-24: K-ETA's exemption for 22 countries runs to December 31, 2027 (k-eta.go.kr). China's
+visa-free entry runs to December 31, 2028 for 49 countries. The EU's ETIAS hasn't started and has no date. Kazakhstan's QazETA
+is free and voluntary until June 30, 2027, so it isn't sold (`HOLD`). Malaysia's visa-free entry for Indian passports ends on
+December 31, 2026, so that trip is read first.
+
+**Keeping it true.** `node scripts/visa-need.mjs --check` runs every night (quality.yml): the same table made from that day's
+record, against the file. A trip that needs a visa now, or no longer does, opens the issue "Visa rules that moved". The two
+government lists added today are proofs like any other, re-read with the rest.
+
+**Jersey and Guernsey** take the United Kingdom's visa, applied for on GOV.UK, so its rule on paid advice goes with them: they
+are shown and not sold.
+
+What would still raise it: the government's own list for the next twenty destinations (Brazil's e-visa for Americans is one that
+costs orders today: it is "read first"), and what each place asks of visa-free visitors before they land (arrival cards).

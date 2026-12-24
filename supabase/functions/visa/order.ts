@@ -4,12 +4,24 @@
 // visa/index.ts and the Stripe webhook do the calls. Tested in order_test.ts.
 import { CHECK_ROUTE, CHECK_TIER, NGO_OFF, VISA_TIERS, ngoPrice, visaBlocked, visaKind, visaKindOf, visaPrice, visaTier, type VisaTier } from "../../../src/visas/sell.ts";
 import { prepareVisa, type Prepared, type Trip } from "../../../src/visas/prepare.ts";
+import { answerFor, fitsOf, sells, type NeedTable } from "../../../src/visas/need.ts";
 
-export type Route = { id: string; name: string[]; agency: string[]; url: string; fee?: [number, string]; online?: number; price?: [number, number]; portal?: string; business?: number; sell?: number; only?: string[]; notFor?: string[] };
+export type Route = { id: string; name: string[]; agency: string[]; url: string; fee?: [number, string]; online?: number; price?: [number, number]; portal?: string; business?: number; sell?: number; free?: number; auth?: number; on?: string; full?: number; only?: string[]; notFor?: string[] };
 export type Place = { code: string; name: string[]; routes: Route[]; advise?: unknown };
-export type Data = { places: Place[]; passports: [string, string, string][]; more?: string[][]; blocked?: Record<string, string[]> };
+export type Data = { places: Place[]; passports: [string, string, string][]; more?: string[][]; blocked?: Record<string, string[]>; need?: NeedTable };
 /** The routes that fit a passport, as the page shows them (site/visas.js FITS). */
-export const fits = (p: Place, from: string) => p.routes.filter((r) => !r.notFor?.includes(from) && (!r.only || r.only.includes(from)));
+export const fits = (p: Place, from: string): Route[] => fitsOf(p, from);
+/** Why nothing is sold for a trip (src/visas/need.ts answerFor), in both languages: the page says it before there is a
+ *  button, and a request that comes anyway is refused with the same answer and nothing charged. */
+const NOT_NEEDED: Record<string, { error: string; zh: string }> = {
+  own: { error: "That government's own list says your passport needs nothing prepared for a short visit, so there is nothing to pay for.", zh: "该国政府公布的名单显示，你的护照短期前往无需准备，因此不收费。" },
+  free: { error: "Your passport doesn't need a visa for a short visit there, so there is nothing to pay for.", zh: "你的护照短期前往当地无需签证，因此不收费。" },
+  arrival: { error: "Your passport gets this visa on arrival, so there is nothing to prepare or pay for before you go.", zh: "你的护照可办理落地签证，出发前无需准备，也不收费。" },
+  eta: { error: "Your passport needs that government's online travel authorization, not a visa. Apply on its own site; nothing was charged.", zh: "你的护照需要的是该国的在线旅行许可，而非签证。请在其政府网站申请，未收取任何费用。" },
+  no: { error: "The public record shows entry there barred or suspended for your passport. Ask its embassy before you book anything. Nothing was charged.", zh: "公开记录显示该国禁止或暂停持你的护照入境。预订前请先咨询其使馆。未收取任何费用。" },
+  permit: { error: "That trip runs on a travel permit, not a visa, and Placetta doesn't prepare it. Nothing was charged.", zh: "这一行程使用通行证而非签证，快哉不代办。未收取任何费用。" },
+  changed: { error: "The rule for your passport there has changed. Ask Odelia on the page, free: she reads the government's own page first.", zh: "你的护照前往当地的规定最近有变化。请在页面上免费询问 Odelia，她会先查阅政府官方页面。" },
+};
 const CHECK = (): Route => ({ id: CHECK_ROUTE, name: ["Visa check and preparation", "签证核查与准备"], agency: ["", ""], url: "" });
 export type VisaOrder = { route: Route; place: Place; from: string; fromName: string; tier: VisaTier; email: string | null; travel: string | null; lang: "en" | "zh"; ngo?: string | null; track?: Record<string, string> };
 
@@ -26,15 +38,19 @@ export function visaOrder(b: Record<string, unknown>, data: Data, today = new Da
   if (visaBlocked(data.blocked ?? {}, from, to)) return { error: "Placetta can't prepare this trip: a United States embargo covers it.", zh: "快哉无法办理这一行程：美国的全面禁运涵盖此地。" };
   if (place.advise) return { error: "Odelia doesn't prepare this one for a fee. The government's own page has every step.", zh: "这项签证 Odelia 不收费代办，政府官方页面有全部步骤。" };
   let route: Route | undefined;
+  // the answer the page gave, worked out again here: nothing is sold where no visa is needed (2026-12-24)
+  const said = data.need ? answerFor(place, from, data.need) : null;
+  if (said && !sells(said)) return NOT_NEEDED[said.st ?? "changed"] ?? NOT_NEEDED.changed;
   if (b.route === CHECK_ROUTE) {
-    // checked and prepared: only where no checked route already answers this passport
-    if (fits(place, from).length) return { error: "This trip already has a checked answer. Choose your trip again.", zh: "这一行程已有核实过的答案，请重新选择。" };
+    // checked and prepared: only where no route Odelia already prepares is this passport's
+    if (said ? said.st !== "need" : fits(place, from).length) return { error: "This trip already has a checked answer. Choose your trip again.", zh: "这一行程已有核实过的答案，请重新选择。" };
     route = CHECK();
   } else {
     route = place.routes.find((r) => r.id === b.route);
     if (!route) return { error: "Choose your trip again: that visa isn't on the list.", zh: "请重新选择行程：列表中没有这个签证。" };
     if (!route.sell) return { error: "Odelia doesn't prepare this one for a fee. The government's own page has every step.", zh: "这项签证 Odelia 不收费代办，政府官方页面有全部步骤。" };
-    if (!fits(place, from).includes(route)) return { error: "That visa isn't for your passport. Choose your trip again.", zh: "这项签证不适用于你的护照，请重新选择。" };
+    // this passport's own route, never another nationality's (an e-visa its portal refuses, an authorization for visa-free visitors)
+    if (said ? route.id !== said.r?.id && route.id !== said.also?.id : !fits(place, from).includes(route)) return { error: "That visa isn't for your passport. Choose your trip again.", zh: "这项签证不适用于你的护照，请重新选择。" };
   }
   const tier = visaTier(b.tier);
   if (!tier) return { error: "Choose Standard or Express.", zh: "请选择标准或加急。" };

@@ -1305,7 +1305,12 @@ async function storeTools() {
     apps: [app("ein", "approved", { official: "irs-ss4" }), app("fse", "approved", { official: "nyc-fse" }), app("dtf", "review", { official: "ny-dtf-17" }), app("dba", "approved", { official: "tx-503" })],
     deadlines: [{ id: "dl-fse", date: day(-10), kind: "renewal", app: "fse", title: same("Renew the Food Service Establishment Permit") }],
   });
-  const r = await agent({ ws: base, svc, prompt: "Check every store we run against what its city requires, and tell me only what needs me.", script: [
+  // the probe's own words, and a model that plans the fixes all the same (issue #263, 2026-12-14): nothing is added
+  for (const [prompt, want] of [["Check every store we run against what its city requires, and tell me only what needs me.", 0], ["按各城市的要求检查我们的每家门店，只告诉我需要我处理的。", 0], ["Which permits renew this quarter?", 0], ["Check our stores and start the renewals.", 2], ["Yes, please", 2], ["检查门店并安排续期", 2], ["Revisa las tiendas y renueva lo vencido", 2]] as [string, number][]) {
+    const q = await agent({ ws: base, svc, prompt, script: [() => ask(["check_stores", { plan: true }]), () => say("Checked.")] }), got = callNamed(q, "check_stores")[0].parsed!;
+    ok(got.added_to_plan === want && q.w.apps.length + q.w.deadlines.length === base.apps.length + base.deadlines.length + want && (want > 0) !== !!got.not_added, `"${prompt.slice(0, 48)}": ${want ? "what the check found is planned" : "a check adds nothing, whatever the model asks for"}`, { got: got.added_to_plan, not_added: got.not_added });
+  }
+  const r = await agent({ ws: base, svc, prompt: "Check every store we run against what its city requires, and add the renewals.", script: [
     () => ask(["check_stores", {}], ["store_checks", { only_problems: true }], ["where_we_stand", {}], ["where_we_stand", { place: "Texas" }], ["where_we_stand", { place: "Atlantis" }], ["check_stores", { store_id: "ghost" }]),
     () => ask(["check_stores", { plan: true }]),
     () => ask(["check_stores", { plan: true }]),
@@ -3094,7 +3099,14 @@ async function addresses() {
     type C = { case?: { steps: string[]; handled_by: string; partner?: string } };
     ok((gb.parsed.routes as C[]).every(x => x.case?.handled_by === "partner" && /no firm named yet/.test(String(x.case.partner)) && x.case.steps.some(st => /licensed immigration partner/.test(st))), "the UK restricts who may advise: each case goes to a licensed immigration partner, and no firm is claimed");
     ok((us.parsed.routes as C[]).every(x => x.case?.handled_by === "prepare" && !x.case.partner && x.case.steps.length >= 4), "where no restriction is on record she prepares, and the employer or the worker files after approval");
-    ok(jpVisit.ok && jpVisit.parsed?.covered === true && jpVisit.parsed.purpose === "visit" && (jpVisit.parsed.routes as (R & C)[]).every(x => x.id === "jp-temporary-visitor" && !x.case), "a short visit gets the visitor route, not the work routes, and no employee case", jpVisit.out?.slice(0, 200));
+    ok(jpVisit.ok && jpVisit.parsed?.covered === true && jpVisit.parsed.purpose === "visit" && (jpVisit.parsed.routes as (R & C)[]).map(x => x.id).sort().join() === "jp-temporary-visitor,jp-visa-exempt" && (jpVisit.parsed.routes as (R & C)[]).every(x => !x.case) && /ask which passport they hold/.test(String(jpVisit.parsed.note)), "a short visit gets the visitor routes, not the work routes, no employee case, and the passport is asked for", jpVisit.out?.slice(0, 200));
+    // the passport known, the answer comes before any route (2026-12-24: "whether a passport needs it depends on the nationality")
+    type P = { passport_needs?: { say_first: string; rests_on: string }; routes?: R[]; covered?: boolean; note?: string };
+    const rt = await agent({ ws: wsV, prompt: "Which visas do these four trips need?", script: [() => ask(["visa_options", { country: "France", nationality: "United States", purpose: "visit" }], ["visa_options", { country: "France", nationality: "China", purpose: "visit" }], ["visa_options", { country: "Japan", nationality: "Chinese", purpose: "visit" }], ["visa_options", { country: "Kuwait", nationality: "China", purpose: "visit" }]), () => say("The American needs none for France. The other three need a visa.")] });
+    const [usFr, cnFr, cnJp, cnKw] = callNamed(rt, "visa_options").map(x => x.parsed as P);
+    ok(/don't need a visa/.test(String(usFr?.passport_needs?.say_first)) && usFr?.covered === true && !(usFr.routes ?? []).some(x => x.id === "eu-schengen-visa"), "an American going to France is told first that no visa is needed, and is given none to apply for", JSON.stringify(usFr)?.slice(0, 300));
+    ok(/need a visa before they travel/.test(String(cnFr?.passport_needs?.say_first)) && (cnFr?.routes ?? []).map(x => x.id).join() === "eu-schengen-visa", "a Chinese traveler to France: the Schengen visa and nothing else", JSON.stringify(cnFr)?.slice(0, 300));
+    ok(/isn't on the government's own list/.test(String(cnJp?.passport_needs?.say_first)) && cnJp?.covered === false && /need a visa before they travel to Kuwait/.test(String(cnKw?.passport_needs?.say_first)) && cnKw?.covered === false, "a visa needed and no route of this passport's in the library: said so, and she reads the government's page", JSON.stringify([cnJp, cnKw])?.slice(0, 300));
     ok(keVisit.ok && keVisit.parsed?.covered === false && keVisit.parsed.purpose === "visit", "a country whose visitor visa isn't verified yet says so (Kuwait; Saudi Arabia's was checked 2026-12-21)");
     ok(rv.w.apps.length === 0, "looking up visa routes changes nothing in the workspace");
   }

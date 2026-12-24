@@ -1424,7 +1424,7 @@ try {
     check("an unwatched run becomes an Update", !!upd, upd);
     const [ut] = await sql`select body from public.updates where workspace_id = ${ws} and dedupe = ${"run:" + r.data?.id}`;
     check("a card told by text isn't recorded as told: a queued text can still be dropped", !ut?.body?.keys);
-    check("its Update records the card texted and to how many owners, told once the text goes (src/notice.ts textedRows)", JSON.stringify(ut?.body?.byText) === '{"keys":["a:ap-app-dohmh"],"n":1}', ut?.body);
+    check("its Update records the card texted and to how many owners, told once the text goes (src/notice.ts textedRows)", ut?.body?.byText?.n === 1 && JSON.stringify(ut.body.byText.keys) === '["a:ap-app-dohmh"]', ut?.body);
     const mails = emails(mark);
     // one channel per update (_shared/deliver.ts): the owner takes texts, so the approval goes by text and not also by email
     check("and no email to the owner, who hears by text instead (never both)", !mails.some((m) => m.body.to.includes(owner.email)), mails.map((m) => m.body));
@@ -1631,24 +1631,75 @@ try {
       payload: { official: "nyc-dohmh-fse", form: app.form, fields: app.fields.map((f) => ({ id: f.id, label: f.label, value: f.value })), checklist: app.checklist.map((c) => ({ label: c.label, state: c.state })), signature: { name: "Mei Chen", title: "Owner", signed_at: new Date().toISOString(), kind: "typed" } },
     } });
     check("the owner approves the complete filing (RLS insert)", ins.status === 201 && ins.data?.[0]?.status === "requested", ins);
-    const filing = ins.data?.[0]?.id;
+    const lastOf = (x: { agent_log?: { kind: string; ref?: string; en: string; zh: string }[] }) => x?.agent_log?.at(-1);
+    const open_ = async (id: string) => await sql`select id, kind, detail, dedupe from public.team_tasks where filing_id = ${id} and done_at is null order by created_at`;
+    const sweep = async () => await call("file", {}, { headers: MK, jwt: SERVICE_KEY });
+    const approve = async (official: string, app_id: string, name: string) => { const x = await rest("filings", { method: "POST", jwt: owner.jwt, prefer: "return=representation", body: {
+      workspace_id: ws, app_id, title: same(name), agency: app.agency, portal_url: app.source.url, fee_estimate: 0,
+      payload: { official, form: same(name), fields: [{ id: "l1", label: same("Legal name"), value: "Golden Ox Noodle LLC" }], checklist: [], signature: { name: "Mei Chen", title: "Owner", signed_at: new Date().toISOString(), kind: "typed" } } } }); if (!x.data?.[0]?.id) throw new Error(`approving ${official}: ${JSON.stringify(x.data)}`); return x.data[0].id as string; };
+
+    // 1. a form with no route Odelia may use: a Placetta specialist files it by hand, and the owner is told by when
+    const routeless = ins.data?.[0]?.id;
+    mark = recorded.length;
+    const g1 = await call("file", { action: "start", workspace_id: ws, filing_id: routeless }, { jwt: owner.jwt });
+    check("a form with no route goes to a specialist, and the owner is told by when", g1.status === 200 && g1.data?.filing?.agent_state === "handoff" && g1.data?.filing?.channel === "team" && g1.data?.filing?.status === "requested"
+      && lastOf(g1.data?.filing)?.kind === "white_glove" && /^A Placetta specialist files this one for you by hand: the agency has no route/.test(lastOf(g1.data?.filing)?.en ?? "") && / A specialist starts on it by .* ET\.$/.test(lastOf(g1.data?.filing)?.en ?? ""), g1);
+    const t1 = await open_(routeless);
+    check("it's on the team's queue with its time, and the team hears of it once", t1.length === 1 && t1[0].kind === "handoff" && t1[0].detail.white_glove === true && !!t1[0].detail.due_at && emails(mark).length === 1, { t1, mails: emails(mark).map((x) => x.body.subject) });
+
+    // 2. a form the agency takes on its own site, on a day Odelia can't file there (the site isn't switched on in this
+    // test): the owner's card said "Odelia files online", so a specialist files it. Until 2026-12-24 it went back to the owner
+    const online = await approve("nyc-fse", "app-fse", "Food service establishment permit");
+    mark = recorded.length;
+    const g2 = await call("file", { action: "start", workspace_id: ws, filing_id: online }, { jwt: owner.jwt });
+    check("a form the card said Odelia files online goes to a specialist when she can't, never back to the owner", g2.status === 200 && g2.data?.filing?.agent_state === "handoff" && lastOf(g2.data?.filing)?.kind === "white_glove"
+      && /^Odelia can't send this one herself today, so a Placetta specialist files it for you by hand\./.test(lastOf(g2.data?.filing)?.en ?? "") && /快哉专员/.test(lastOf(g2.data?.filing)?.zh ?? ""), g2);
+    const t2 = await open_(online);
+    check("with nothing in Documents for them to send, and the reason on the team's task", (await sql`select count(*)::int n from public.documents where filing_id = ${online}`)[0].n === 0 && t2.length === 1 && /by itself yet/.test(t2[0].detail.why ?? ""), t2);
+    const again2 = await call("file", { action: "start", workspace_id: ws, filing_id: online }, { jwt: owner.jwt });
+    const sw2 = await sweep();
+    check("starting again and the monitor's sweep both leave it with the specialist", again2.data?.filing?.agent_state === "handoff" && sw2.status === 200 && (await open_(online)).length === 1
+      && (await sql`select jsonb_array_length(agent_log) n from public.filings where id = ${online}`)[0].n === g2.data?.filing?.agent_log?.length && emails(mark).length === 1, { again2: again2.data, sw2: sw2.data });
+
+    // 3. Odelia began on the agency's site and it failed: her hand-back becomes the specialist's, new in the queue with its
+    // own open task (it was once the hand-back's own, just closed, so nobody had it; and one a specialist had closed
+    // before is open again)
+    await sql`update public.filings set status = 'in_progress', channel = 'team', agent_state = 'handoff', agent_log = agent_log || jsonb_build_array(jsonb_build_object('at', now(), 'kind', 'handoff', 'ref', 'limit', 'en', 'Couldn''t finish on the site', 'zh', '未能完成')) where id = ${online}`;
+    await sql`update public.team_tasks set done_at = now() where filing_id = ${online}`;
+    await sql`insert into public.team_tasks (kind, filing_id, workspace_id, title, dedupe) values ('handoff', ${online}, ${ws}, 'The portal run stopped.', ${`handoff:${online}:0`})`;
+    const sw3 = await sweep(), t3 = await open_(online);
+    const [r3] = await sql`select status, agent_state, agent_log from public.filings where id = ${online}`;
+    check("a run that failed on the agency's site goes to a specialist, new in the queue, with its own task", sw3.status === 200 && r3.status === "requested" && r3.agent_state === "handoff" && lastOf(r3)?.kind === "white_glove"
+      && t3.length === 1 && t3[0].detail?.white_glove === true && !!t3[0].detail?.due_at, { sw3: sw3.data, r3, t3 });
+
+    // 4. nobody on the team starts it: a business day after the time the owner was given they hear so, with the packet, once
+    const log4 = JSON.stringify([{ at: new Date(Date.now() - 9 * 864e5).toISOString(), kind: "white_glove", en: "A specialist files it", zh: "由专员提交" }]);
+    await sql`update public.filings set agent_log = ${log4}::text::jsonb where id = ${online}`;
+    check("the database calls the sweep for a specialist nobody has heard from", (await sql`select public.filing_reroute_due() v`)[0].v === true);
+    const sw4 = await sweep();
+    const [r4] = await sql`select status, agent_state, agent_log from public.filings where id = ${online}`;
+    const packet4 = await sql`select name, source from public.documents where filing_id = ${online}`;
+    check("a specialist nobody has heard from: the owner is told it's on us, and may send it now", sw4.status === 200 && r4.agent_state === "needs_you" && r4.status === "requested" && lastOf(r4)?.ref === "yours"
+      && /^Our specialist hasn't started on this one by the time we gave you\. That's on us/.test(lastOf(r4)?.en ?? "") && /I've sent it/.test(lastOf(r4)?.en ?? "") && packet4.length === 1 && packet4[0].name === "filing-packet.pdf" && packet4[0].source === "agent", { sw4: sw4.data, r4, packet4 });
+    await sweep();
+    check("said once, and the team still has it first in line", (await sql`select jsonb_array_length(agent_log) n from public.filings where id = ${online}`)[0].n === r4.agent_log.length && (await open_(online)).length === 1);
+
+    // 5. a form that is the owner's own (the city takes it only from a licensed professional): the packet, and no task
+    const filing = await approve("nyc-sign", "app-sign", "Sign permit");
     mark = recorded.length;
     const f = await call("file", { action: "start", workspace_id: ws, filing_id: filing }, { jwt: owner.jwt });
-    // Self-filing is off for this agency, so the business sends it: the filled form and a packet go in Documents, and
-    // nothing goes to a Placetta queue (migration 20261101090000_handoffs_to_business).
-    const lastOf = (x: { agent_log?: { kind: string; ref?: string; en: string }[] }) => x?.agent_log?.at(-1);
-    check("file start gives it to the business with a packet (self-filing is off for this agency)", f.status === 200 && f.data?.filing?.agent_state === "needs_you" && f.data?.filing?.channel === "team"
+    check("the owner's own form comes back to them with a packet that says why", f.status === 200 && f.data?.filing?.agent_state === "needs_you" && f.data?.filing?.channel === "team"
       && f.data?.filing?.status === "requested" && lastOf(f.data?.filing)?.kind === "needs_you" && lastOf(f.data?.filing)?.ref === "yours"
-      && /doesn't send this form to the agency by itself yet/.test(lastOf(f.data?.filing)?.en ?? "") && /filing-packet\.pdf/.test(lastOf(f.data?.filing)?.en ?? "") && /I've sent it/.test(lastOf(f.data?.filing)?.en ?? ""), f);
+      && /filing-packet\.pdf/.test(lastOf(f.data?.filing)?.en ?? "") && /I've sent it/.test(lastOf(f.data?.filing)?.en ?? ""), f);
     const packets = await sql`select name, path, source from public.documents where filing_id = ${filing}`;
     check("the packet is in Documents, from Odelia", packets.length === 1 && packets[0].name === "filing-packet.pdf" && packets[0].source === "agent" && gw.files.has(`documents/${packets[0].path}`), packets);
-    check("no task for the Placetta team, and no email to it", (await sql`select count(*)::int n from public.team_tasks where filing_id = ${filing}`)[0].n === 0 && emails(mark).length === 0, { tasks: await sql`select kind, title from public.team_tasks where filing_id = ${filing}`, mails: emails(mark).map((x) => x.body.subject) });
+    check("no task for the Placetta team, and no email to it", (await open_(filing)).length === 0 && emails(mark).length === 0, { tasks: await open_(filing), mails: emails(mark).map((x) => x.body.subject) });
     const again = await call("file", { action: "start", workspace_id: ws, filing_id: filing }, { jwt: owner.jwt });
     check("starting again is a no-op", again.status === 200 && again.data?.filing?.agent_state === "needs_you" && (await sql`select count(*)::int n from public.documents where filing_id = ${filing}`)[0].n === 1 && emails(mark).length === 0, again.data);
-    const sw = await call("file", {}, { headers: MK, jwt: SERVICE_KEY });
+    const sw = await sweep();
     const [left] = await sql`select agent_state, channel, jsonb_array_length(agent_log) n from public.filings where id = ${filing}`;
     check("the monitor's sweep leaves it with the business", sw.status === 200 && left.agent_state === "needs_you" && left.channel === "team" && left.n === f.data?.filing?.agent_log?.length
-      && (await sql`select count(*)::int n from public.team_tasks where filing_id = ${filing}`)[0].n === 0, { sw: sw.data, left });
+      && (await open_(filing)).length === 0, { sw: sw.data, left });
 
     // the team's queue, with what it still keeps: a check on the agency when something may already have reached it
     // (requeue_stuck_filings, file's lostRuns), here put in as the database would
@@ -1660,6 +1711,8 @@ try {
     const asOwner = await rpc("team_tasks_open", {}, owner.jwt);
     const asStaff1 = await rpc("team_tasks_open", {}, staffAal1);
     check("not for a customer, nor for staff without two-step", asOwner.status >= 400 && /team only/.test(asOwner.data?.message) && asStaff1.status >= 400, { asOwner, asStaff1 });
+    const [nOpen] = await sql`select count(*)::int n from public.team_tasks where done_at is null`;
+    check("the count beside Queue: the team's number, before two-step too, and nothing for a customer", (await rpc("team_waiting", {}, staff.jwt)).data === nOpen.n && (await rpc("team_waiting", {}, staffAal1)).data === nOpen.n && (await rpc("team_waiting", {}, owner.jwt)).data === 0, nOpen);
     check("customers can't read team_tasks directly", (await rest("team_tasks?select=id", { jwt: owner.jwt })).data?.length === 0);
     const fin = await rpc("finish_team_task", { p_id: tasks[0].id }, staff.jwt);
     const after = await rpc("team_tasks_open", {}, staff.jwt);

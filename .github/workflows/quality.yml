@@ -80,6 +80,21 @@ jobs:
 
           $(cat registry-proposals.md)"
           if [ -n "$n" ]; then gh issue edit "$n" -R "$GITHUB_REPOSITORY" -b "$body"; else gh issue create -R "$GITHUB_REPOSITORY" -t "Registry proposals from research" -b "$body"; fi
+      # who needs a visa where (scripts/visa-need.mjs): the table /visas answers from, made again from today's public record.
+      # A passport that needs one now, or no longer does, is on the page and at the checkout until this is run and merged.
+      - name: The "Visa rules that moved" issue
+        if: always()
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set +e; say=$(node scripts/visa-need.mjs --check); code=$?; set -e; echo "$say"
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "Visa rules that moved in:title" --json number -q '.[0].number' || true)
+          if [ "$code" = 0 ]; then [ -n "$n" ] && gh issue close "$n" -R "$GITHUB_REPOSITORY" -c "$say"; exit 0; fi
+          case "$say" in visa-need:*) ;; *) exit 0;; esac   # the record didn't answer tonight: nothing to say
+          body="$say
+
+          Run \`node scripts/visa-need.mjs && npm run site:visas && npm run seo\`, then npm run test:visas. A trip that moved is written \"read first\" unless the government's own page in the library settles it (src/visas/world.ts)."
+          if [ -n "$n" ]; then gh issue edit "$n" -R "$GITHUB_REPOSITORY" -b "$body"; else gh issue create -R "$GITHUB_REPOSITORY" -t "Visa rules that moved" -b "$body"; fi
       # the filing worker that's live is the one on main (scripts/filer-behind.mjs): for weeks it wasn't, and a warning on
       # a green run was all that said so (docs/LESSONS.md, 2026-12-23). One open issue until it's current.
       - name: The "live filing worker" issue

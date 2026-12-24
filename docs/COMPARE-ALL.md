@@ -1242,3 +1242,23 @@ the right with the choice, what's due today, and one button that says the amount
 
 Score against them, honestly: 9.3. Short of 9.5: no customer's own words about it yet, and no real payment has gone
 through it, only a stand-in for Stripe.
+
+## 12. The landing's first minute, the snow, and what a passport needs (Dec 24)
+
+The founder: "make qinghuan teahouse scroll slower on mobile and laptop", "make snow and ski effect like anthropic", "make
+placetta.com look better", "make all visas work more accurately end to end". Anthropic's holiday page is the standard for
+the snow (snow that falls and settles on the prompt box, and a crowd to grab and toss); its drawings are its own and none of
+them is copied here. The visa sellers read the same day are iVisa and Atlys, for shape only.
+
+| Part | What works there | Placetta, before | Now | Score |
+| --- | --- | --- | --- | --- |
+| A story told by scrolling | Apple, Stripe: the picture holds still, one step has one screenful's worth of room | Eight permits in 340px, over in a flick | Held still; 105px a permit on a phone, 109 to 150 on a laptop and a tablet; thrown past, every permit is still seen for a third of a second or more | 9.4 |
+| Holiday snow | Anthropic: it falls, settles, can be played with, and never covers a word | Flat flakes over the page, a drawing that slid | Flakes lit by the street behind them; drifts on the box and the shop's card that are swept, ploughed and thrown; Odelia skis them, lands a flip and stops at the end; a snow lion to build | 9.3 |
+| The picture behind the headline | A film that is right on every frame | Mirrored, a black blink at each turn, another shop's sign | The right way round, held still, one seamless loop | 9.3 |
+| The headline | One thought a line, at every width | "of." alone on a third line | Two lines from 768 to 1920, in both languages | 9.5 |
+| "From the first permit to the last day" | OpenAI and Anthropic draw one family of objects | Eight thin line icons | Eight objects rendered in one light | 9.3 |
+| "Do I need a visa?" | iVisa and Atlys answer it first, then sell | A visa and a price for every passport | Answered first for every passport and place, with the government's list or the record it rests on, and no price where there is nothing to prepare | 9.4 |
+
+What holds each under 9.5: the snow was looked at in software rendering, not on a founder's phone; the film is an old clip
+made right, not a new one shot for this; the visa answer rests on a government's own list for the 41 places where the library holds one
+and on a public record for the rest.

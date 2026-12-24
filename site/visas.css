@@ -83,18 +83,27 @@ html[lang^="zh"] .vz-try button{font-family:var(--zh)}
 .vz-body{display:grid;grid-template-columns:minmax(0,1fr);border-radius:0 0 22px 22px;overflow:hidden;
   -webkit-mask:radial-gradient(circle var(--notch) at 0 0,var(--cut)) left/51% 100% no-repeat,radial-gradient(circle var(--notch) at 100% 0,var(--cut)) right/51% 100% no-repeat;
   mask:radial-gradient(circle var(--notch) at 0 0,var(--cut)) left/51% 100% no-repeat,radial-gradient(circle var(--notch) at 100% 0,var(--cut)) right/51% 100% no-repeat}
-.vz-leg{display:flex;flex-direction:column;gap:6px;flex:0 1 auto;min-width:0;max-width:44%}
+/* a leg is never narrower than its longest word (Kazakhstan broke as "Kazakhsta-n" on a phone): long names are set a
+   little smaller (.vz-long), the way between them gives first, and on the narrowest phones the two stand one over the other */
+.vz-leg{display:flex;flex-direction:column;gap:6px;flex:0 1 auto;min-width:min-content}
 .gv .vz-k{font-size:12px;font-weight:500;line-height:16px;color:var(--fg3)}
 .vz-place{display:flex;align-items:center;gap:9px;min-width:0;font-size:15px;line-height:21px}
 .vz-place b{min-width:0;font-weight:600;overflow-wrap:break-word}
 .vz-place .vz-flag{width:28px;height:21px}
 .vz-place .vz-any{font-weight:500;color:var(--fg2)}
-.vz-way{position:relative;flex:1 1 24px;min-width:24px;height:0;margin-top:32px;border-top:1.5px dashed #C7C4BA;color:var(--fg3)}
+.vz-place.vz-long{gap:6px;font-size:13.5px;letter-spacing:-.01em}
+.vz-place.vz-long .vz-flag{width:24px;height:18px}
+.vz-way{position:relative;flex:1 1 24px;min-width:18px;height:0;margin-top:32px;border-top:1.5px dashed #C7C4BA;color:var(--fg3)}
 .vz-way svg{box-sizing:content-box;position:absolute;left:50%;top:-12px;width:20px;height:20px;margin-left:-12px;padding:2px;background:#FFFFFF;transform:rotate(90deg)}
+@media (max-width:374px){.vz-stub{gap:6px}.vz-stub .vz-way{min-width:12px}}
+@media (max-width:349px){.vz-stub{flex-direction:column;gap:14px}.vz-stub .vz-way{display:none}}
 .vz-main{padding:22px 22px 6px}
 .gv .vz-name{font-size:26px;line-height:1.14;letter-spacing:-.015em;text-wrap:balance}
 html[lang^="zh"] .gv .vz-name{font-size:23px;line-height:1.3;letter-spacing:0;font-weight:500}
 .vz-who{margin-top:8px;font-size:15px;line-height:23px;color:var(--fg2)}
+.keep{white-space:nowrap}
+.vz-rec{font-size:14px;line-height:21px;color:var(--fg2);text-wrap:pretty}
+.vz-say-free .vz-name{color:#1F6B4A}
 .vz-say{margin-top:14px;font-size:15px;line-height:23px;color:var(--fg);text-wrap:pretty}
 .vz-say + .vz-say{margin-top:6px}
 .vz-facts{display:grid;gap:8px;margin:16px 0 0}
@@ -121,6 +130,9 @@ html[lang^="zh"] .vz-stamp{font-family:var(--zh);font-size:12px;letter-spacing:.
 .gv .vz-ask-t{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500;line-height:22px;color:var(--fg)}
 .gv .vz-ask-rule{font-size:14px;font-weight:400;line-height:21px;color:var(--fg2)}
 .vz-ask-ok .vz-ask-t svg{flex:none;color:var(--ok)}
+.vz-ask-x > .gv-btn:only-child{justify-self:start}
+.vz-ask-h{display:grid;gap:2px;min-width:0}
+.gv .vz-ask-s{font-size:14px;line-height:20px;color:var(--fg2);text-wrap:pretty}
 .vz-ask-f{display:flex;flex-direction:column;gap:8px;min-width:0}
 .vz-ask-f input{box-sizing:border-box;width:100%;min-width:0;height:48px;padding:0 18px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D6D3CA;font:400 16px/22px var(--sans);color:var(--fg);outline:none}
 .vz-ask-f input:focus-visible{box-shadow:inset 0 0 0 1.5px var(--fg)}
@@ -136,9 +148,9 @@ html[lang^="zh"] .vz-stamp{font-family:var(--zh);font-size:12px;letter-spacing:.
     -webkit-mask:radial-gradient(circle var(--notch) at 0 0,var(--cut)) top/100% 51% no-repeat,radial-gradient(circle var(--notch) at 0 100%,var(--cut)) bottom/100% 51% no-repeat;
     mask:radial-gradient(circle var(--notch) at 0 0,var(--cut)) top/100% 51% no-repeat,radial-gradient(circle var(--notch) at 0 100%,var(--cut)) bottom/100% 51% no-repeat}
   .vz-pass-none .vz-body{grid-template-columns:minmax(0,1fr)}
-  .vz-leg{max-width:none}
-  .vz-place{font-size:16px;line-height:24px}
-  .vz-place .vz-flag{width:32px;height:24px}
+  .vz-leg{min-width:0}
+  .vz-place,.vz-place.vz-long{gap:9px;font-size:16px;line-height:24px;letter-spacing:normal}
+  .vz-place .vz-flag,.vz-place.vz-long .vz-flag{width:32px;height:24px}
   .vz-way{flex:1 1 34px;min-width:0;width:0;height:auto;min-height:34px;margin:0 0 0 15px;border-top:0;border-left:1.5px dashed #C7C4BA}
   .vz-way svg{left:-12.75px;top:50%;margin:-12px 0 0;transform:rotate(180deg)}
   .vz-main{padding:24px 20px 22px 30px}
@@ -208,7 +220,7 @@ html[lang^="zh"] .vz-stamp{font-family:var(--zh);font-size:12px;letter-spacing:.
 @media (min-width:768px){.vz-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .vz-steps img{display:block;width:72px;height:72px;filter:drop-shadow(0 8px 10px rgba(20,20,19,.14))}
 .vz-steps .gv-when{margin-top:22px}
-.gv .vz-steps h3{margin-top:8px;font-size:21px;line-height:28px}
+.gv .vz-steps h3{margin-top:8px;font-size:21px;line-height:28px;text-wrap:balance}
 .vz-steps li>p:not(.gv-when){margin-top:8px;max-width:23em;font-size:16px;line-height:25px;color:var(--fg2)}
 
 /* ---- on your own, or with Odelia: two cards the same size */
@@ -281,7 +293,8 @@ html[lang^="zh"] .vz-stamp{font-family:var(--zh);font-size:12px;letter-spacing:.
 .gv .vz-price { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; }
 .gv .vz-price div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0; }
 .gv .vz-price dt { margin: 0; font-size: 15px; line-height: 22px; color: var(--fg2); }
-.gv .vz-price dd { flex: none; margin: 0; font-size: 15px; line-height: 22px; color: var(--fg); text-align: right; }
+.gv .vz-price dt { flex: 1 1 52%; min-width: 0; }
+.gv .vz-price dd { flex: 0 1 auto; min-width: 0; text-wrap: balance; margin: 0; font-size: 15px; line-height: 22px; color: var(--fg); text-align: right; }
 .gv .vz-price .vz-price-due { margin-top: 4px; padding-top: 14px; box-shadow: inset 0 1px 0 rgba(20, 20, 19, .08); }
 .gv .vz-price .vz-price-due dt, .gv .vz-price .vz-price-due dd { font-size: 16px; font-weight: 600; color: var(--fg); }
 .gv .vz-buy .vz-pay { width: 100%; height: 52px; margin-top: 4px; border-radius: 12px; font-size: 17px; font-weight: 600; }
@@ -529,3 +542,13 @@ html[lang^="zh"] .vp-l [role=option]{font-family:var(--zh)}
 .gv .vz-ngo input { margin: 2px 0 0; flex: none; width: 16px; height: 16px; accent-color: currentColor; }
 .gv .vz-ngo-org { display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin: 0 0 6px; padding: 0 12px; border: 1px solid rgba(0,0,0,.18); border-radius: 10px; font: inherit; font-size: 15px; background: transparent; color: inherit; }
 .gv .vz-ngo-n { margin: 0 0 10px; font-size: 12px; line-height: 17px; color: var(--fg2); }
+.gv .vz-ngo-org.vz-miss { border-color: #C4553A; box-shadow: 0 0 0 1px #C4553A; }
+.gv .vz-ngo-n.vz-miss-n { font-size: 13.5px; line-height: 19px; font-weight: 500; color: #B2442B; }
+
+/* who needs a visa there (2026-12-24): three lists under one answer, each folded to its count */
+.vd-who{display:grid;gap:8px;margin:16px 0 14px}
+.vd-who details{border-radius:16px;background:var(--card,#F2F1EF)}
+.vd-who summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;padding:0 20px;font-size:16px;line-height:22px;font-weight:500;color:var(--fg);cursor:pointer;list-style:none}
+.vd-who summary::-webkit-details-marker{display:none}
+.vd-who summary small{font-size:15px;font-weight:400;color:var(--fg3);font-variant-numeric:tabular-nums}
+.vd-who p{margin:0;padding:0 20px 18px;font-size:14.5px;line-height:23px;color:var(--fg2);text-wrap:pretty}

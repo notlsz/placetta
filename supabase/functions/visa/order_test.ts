@@ -3,6 +3,7 @@ import { EXPRESS_VERSION, orderRef, preparedFor, visaCheckoutParams, visaExpress
 import { preparedText, VISA_LINES } from "../../../src/visas/prepare.ts";
 import { recordVisa } from "./record.ts";
 import { COUNTRY_PRICES, VISA_PRICES, VISA_TIERS, visaKind, visaPrice, visaSellable } from "../../../src/visas/sell.ts";
+import { answerFor, sells } from "../../../src/visas/need.ts";
 import raw from "../../../site/data/visas.json" with { type: "json" };
 
 const data = raw as unknown as Data;
@@ -309,4 +310,43 @@ Deno.test("the website's visitor and first source ride to Stripe, so a payment i
   assertEquals([p["metadata[pl_sid]"], p["metadata[pl_vid]"], p["metadata[pl_src]"]], ["sess-12345678", "vis-12345678", "google/cpcscript"]);
   const bad = visaCheckoutParams(visaOrder({ ...ok, sid: "x", vid: "../../" }, data) as Exclude<ReturnType<typeof visaOrder>, { error: string }>, "https://www.placetta.com");
   assertEquals([bad["metadata[pl_sid]"], bad["metadata[pl_vid]"]], [undefined, undefined]);
+});
+
+/* 2026-12-24: 8,850 of the 37,000 trips the page offered to prepare for a fee needed no visa (an American going to France
+   was shown a $99 Schengen visa), and a route with no list of its own was sold to every passport (Korea's K-ETA to
+   Chinese travellers, who need a visa; Türkiye's e-visa to nationalities it refuses). */
+Deno.test("nothing is sold where the passport needs nothing, and never another nationality's visa", () => {
+  const say = (from: string, to: string, route: string) => { const o = visaOrder({ from, to, route, tier: "standard" }, data, "2026-12-24"); return "error" in o ? o.error : o.route.id; };
+  const no = (from: string, to: string, route: string, why: RegExp) => { const e = say(from, to, route); assert(why.test(e), `${from} to ${to} (${route}): ${e}`); };
+  no("US", "FR", "eu-schengen-visa", /needs nothing prepared|doesn't need a visa/);
+  no("DE", "FR", "eu-schengen-visa", /doesn't need a visa/);
+  no("GB", "CN", "cn-visit", /needs nothing prepared/);
+  no("US", "JP", "check", /needs nothing prepared/);
+  no("CN", "KR", "kr-k-eta", /isn't for your passport/);
+  no("PK", "TR", "tr-evisa", /isn't for your passport/);
+  no("US", "KZ", "kz-qazeta", /doesn't need a visa/);
+  no("CN", "HK", "hk-visit", /travel permit/);
+  no("IL", "DZ", "dz-visa", /barred or suspended/);
+  no("US", "NP", "check", /on arrival/);
+  no("US", "SR", "check", /has changed/);
+  no("GB", "GG", "gg-uk-visa", /page has every step/);
+  assertEquals([say("CN", "FR", "eu-schengen-visa"), say("CN", "JP", "check"), say("CN", "KR", "check"), say("PK", "TR", "check"), say("BR", "KR", "kr-k-eta"), say("US", "CN", "cn-visit"), say("US", "VN", "vn-evisa"), say("CN", "KW", "check")],
+    ["eu-schengen-visa", "check", "check", "check", "kr-k-eta", "cn-visit", "vn-evisa", "check"], "the ones that do need one can be ordered");
+});
+Deno.test("every passport to every place: an order is taken exactly where the page offers one, for the route it names", () => {
+  const places = [...data.places, ...(data.more ?? []).map((m) => ({ code: m[0], name: [m[1], m[2]], routes: [], ...(m[3] ? { advise: 1 } : {}) }))];
+  let pairs = 0, sold = 0, wrong = 0; const first: string[] = [];
+  for (const p of places) for (const [from] of data.passports) {
+    if (from === p.code) continue;
+    pairs++;
+    const a = answerFor(p, from, data.need!), open = sells(a) && !p.advise && !data.blocked?.[from] && !data.blocked?.[p.code];
+    const offered = open ? (a.st === "need" ? ["check"] : [a.r!.id, a.also?.sell ? a.also.id : ""]) : [];
+    if (open) sold++;
+    for (const route of ["check", ...p.routes.map((r) => r.id)]) {
+      const o = visaOrder({ from, to: p.code, route, tier: "standard" }, data, "2026-12-24"), took = !("error" in o);
+      if (took !== offered.includes(route)) { wrong++; if (first.length < 8) first.push(`${from} to ${p.code} ${route}: ${took ? "taken" : (o as { error: string }).error} (${a.st})`); }
+    }
+  }
+  assertEquals(wrong, 0, first.join("; "));
+  assert(pairs > 53_000 && sold > 15_000 && sold < 28_000, `${pairs} pairs, ${sold} with something to prepare`);
 });

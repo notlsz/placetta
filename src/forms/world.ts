@@ -1,3 +1,4 @@
+import { plainCase, plainOf } from "../lateWords";
 import type { OfficialForm } from "./registry";
 import { KNOWN_TOWNS, STATE_NAME_END, US_STATE_CODES, US_STATE_NAMES, ZH_STATE, losAngelesNames, losAngelesSaid, usLocality } from "./usplace";
 import { EUROPE_FORMS } from "./euEntry";
@@ -325,14 +326,23 @@ export const WORLD_FORMS: OfficialForm[] = [...WORLD_FIRST, ...EUROPE_FORMS, ...
  *  town: when no city is read, the town of its own the place names whose name holds another place's ("Miami Beach",
  *  "Hawaiian Gardens"): its English name, state and the names it goes by (src/forms/world.ts, holding). */
 export type Place = { codes: string[]; country?: Country; city?: City; known: boolean; town?: { en: string; state: string; names: string[] }; state?: string };
-const HAS = new Map<string, RegExp | null>();
-const has = (text: string, alias: string) => { let re = HAS.get(alias); if (re === undefined) { re = /[a-z]/.test(alias) ? new RegExp(`(^|[^a-z])${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`, "i") : null; HAS.set(alias, re); } return re ? re.test(text) : text.includes(alias); };
+const HAS = new Map<string, { plain: string; re: RegExp | null }>();
+/** Whether a text names an alias: a Latin one as a whole word, any other anywhere. The word itself is looked for first:
+ *  a pattern for each of 3,000 aliases took 25 ms of the first address read, and an address holds two or three of them. */
+const has = (text: string, alias: string) => {
+  let a = HAS.get(alias);
+  if (!a) { a = { plain: /[a-z]/.test(alias) ? plainCase(alias) : "", re: null }; HAS.set(alias, a); }
+  if (!a.plain) return text.includes(alias);
+  if (!plainOf(text).includes(a.plain)) return false;
+  return (a.re ??= new RegExp(`(^|[^a-z])${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`, "i")).test(text);
+};
 
 /** The countries, states and cities in a place, as the codes the steps use. known: a city with its own local steps. */
 /** Accents dropped, so "San José" and "Querétaro" match the library's "san jose" and "queretaro" (Chinese is unchanged). */
 /** A place with its accents removed, and the letters that don't decompose folded too (ı, ø, ł, ß, æ), so "Kadıköy" and "kadikoy" read alike. */
 // NFC at the end puts Korean (and Japanese kana with their marks) back together after NFD took them apart
-export const unaccent = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l").replace(/ß/g, "ss").replace(/[æÆ]/g, "ae").normalize("NFC");
+const ENGLISH = /^[\x00-\x7f]*$/;   // plain English letters have nothing to fold
+export const unaccent = (s: string) => ENGLISH.test(s) ? s : s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l").replace(/ß/g, "ss").replace(/[æÆ]/g, "ae").normalize("NFC");
 const US_STATE_CODE = /,\s*(AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\.?(\s+\d{5}(-\d{4})?)?\s*$/;
 const PLAIN = new Map<City, string[]>();
 const plainAliases = (x: City) => { let a = PLAIN.get(x); if (!a) { a = x.aliases.map(y => unaccent(y.toLowerCase())); PLAIN.set(x, a); } return a; };
@@ -367,8 +377,12 @@ const longest = (t: Town) => Math.max(...t.names.map(n => n.length));
 /** Every listed city with the towns inside its name, built once from the town list by each town name's runs (not by
  *  testing every town against every city, which took 36 ms on the first place read). */
 let INSIDE: Map<City, Town[]> | undefined;
+/** The same towns every start: the server's build works them out from these lists and writes them in
+ *  (scripts/build-agent.mjs), as places in the lists; read there in no time, where working them out took 35 ms. */
+declare const __TOWNS_INSIDE__: string | undefined, __TOWNS_HOLDING__: string | undefined;
 const insideAll = () => {
   if (INSIDE) return INSIDE;
+  if (typeof __TOWNS_INSIDE__ === "string") return INSIDE = new Map(__TOWNS_INSIDE__.split(";").map(r => { const [c, ts] = r.split(":"); return [CITIES[Number(c)], ts.split(",").map(t => KNOWN_TOWNS[Number(t)])]; }));
   const byAlias = new Map<string, City[]>(), m = new Map<City, Town[]>();
   for (const x of CITIES) if (x.country !== "US" || x.state) for (const a of plainAliases(x)) byAlias.set(a, [...(byAlias.get(a) ?? []), x]);
   for (const k of KNOWN_TOWNS) for (const n of k.names) for (const r of runs(n)) if (r !== n) for (const x of byAlias.get(r) ?? []) {
@@ -401,7 +415,9 @@ let HOLDING: Town[] | undefined, HELD_NAMED: ((text: string) => boolean) | undef
 /** A name that holds a country's without being it ("West Jordan", "Mount Lebanon"; "San Marino" and "New Brunswick" are
  *  a country's and a province's own names, so they stay theirs). */
 const holdsCountry = (n: string) => { const k = countryNamed(n), hit = k && k.code !== "US" ? k.names.exec(n)?.[0]?.trim() ?? "" : ""; return !!hit && hit !== n && !regionOf(n); };
-const holding = () => HOLDING ??= KNOWN_TOWNS.filter(t => t.names.some(n => (MAIN_CITY_WORDS.test(n) && MAIN_SELF[n] !== t.state) || STATES.some(s => s.code !== (t.state === "LA" ? "LOU" : t.state) && s.names.test(n)) || holdsCountry(n))
+/** What the build writes in: each list's towns by their place in KNOWN_TOWNS, and the cities' in CITIES. */
+export const townsHeld = () => { const at = new Map(KNOWN_TOWNS.map((t, i) => [t, i])); return { inside: [...insideAll()].map(([c, l]) => `${CITIES.indexOf(c)}:${l.map(t => at.get(t)).join(",")}`).join(";"), holding: holding().map(t => at.get(t)).join(",") }; };
+const holding = (): Town[] => HOLDING ??= typeof __TOWNS_HOLDING__ === "string" ? __TOWNS_HOLDING__.split(",").map(t => KNOWN_TOWNS[Number(t)]) : KNOWN_TOWNS.filter(t => t.names.some(n => (MAIN_CITY_WORDS.test(n) && MAIN_SELF[n] !== t.state) || STATES.some(s => s.code !== (t.state === "LA" ? "LOU" : t.state) && s.names.test(n)) || holdsCountry(n))
   || [...insideAll().values()].some(l => l.includes(t))).sort((a, b) => longest(b) - longest(a));
 const heldNamed = (text: string) => (HELD_NAMED ??= anyNamed(holding()))(text);
 /** Towns of their own abroad whose names hold a listed city's: each has its own council and its own licences, so none of

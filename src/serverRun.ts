@@ -136,7 +136,15 @@ export type RunState = {
   /** The network's leads this run handed on, and what its own later page reads found of each (src/licenses/leadCheck.ts):
    *  a sentence gone from its page is a vote against that lead when the run ends. */
   leadsHanded?: Handed[]; leadReads?: LeadRead[];
+  /** A turn an instance left in the middle of (agent-run hands a run on when its processor time runs out): the model's
+   *  turn, and what the tools it asked for had answered by then; or, with `ending`, the turn the run ends on, while its
+   *  forms are being filled. The next instance does only the rest: no tool runs twice, no form is filled twice, and the
+   *  model isn't asked again. (docs/LESSONS.md, 2026-12-24: a new customer's first request fills five forms or more, and
+   *  each fresh instance started again from the first.) */
+  half?: { turn: Block[]; done: Record<string, { out: Record<string, unknown>; call: RoundCall }>; ending?: boolean };
 };
+/** A tool call of this round and what it answered (src/oneRound.ts weldedReply reads them). */
+type RoundCall = { name: string; input: Record<string, unknown>; content: unknown; error: boolean };
 
 const MAX_ROUNDS = 16;
 /** A round's room to write (output tokens, thinking included): enough for a reply and a drafted document in one call. */
@@ -341,6 +349,9 @@ type RoundsResult = { reply: Reply } | { paused: RunState } | { waiting: RunStat
 async function roundsLoop(o: {
   state: RunState; ws: () => Workspace; apply: (p: (w: Workspace) => Workspace) => void; step: (s: Step) => void; draft?: (text: string) => void;
   send: Send; lang: Lang; deep: boolean; account: boolean; svc?: Services; files?: Map<string, File>; signal: AbortSignal; until: number;
+  /** Whether this instance has been told it is about to be stopped (agent-run, "beforeunload"): the run pauses before its
+   *  next round, as it does when its time is up, and a fresh instance carries on. */
+  tired?: () => boolean;
   /** Where the person asked (a text or a call changes how Odelia writes). */
   channel?: Channel;
   /** Who asked from outside the app: the number or address they wrote from (or, from Slack or Lark, the member's
@@ -348,6 +359,10 @@ async function roundsLoop(o: {
   sender?: string;
   /** After each round's tools have run: the moment to save. */
   round?: (state: RunState) => Promise<void>;
+  /** Between two tools of a round, and between two forms at the end: what is done so far, as a state a fresh instance can
+   *  carry on from (half). Nothing is saved by this; agent-run keeps the newest in case it has to leave before the round
+   *  lands. */
+  savable?: (state: RunState) => void;
   /** The instant lane (src/instantLane.ts). On unless the caller turns it off (evals that measure the model). */
   instant?: boolean;
   /** The model can search and read official sites (web_search, web_fetch). On unless the caller turns it off. */
@@ -534,16 +549,20 @@ async function roundsLoop(o: {
   /* The agency's forms, once the work is done: every application whose answers this run changed (by any tool) is filled
      again, one new version each, kept in Documents and handed back with the reply; a card for answers that changed is
      taken back and a fresh one put up. Plain SMS changes nothing, so it fills nothing. */
-  const fillForms = async () => {
+  const fillForms = async (turn: Block[]) => {
     if (from.plainSms) return;
     const ids = o.ws().apps.filter(a => answersHash(a) !== st.forms?.[a.id] || made.apps.has(a.id)).map(a => a.id);
     if (!ids.length) return;
-    const r = await refreshForms({ get: o.ws, apply, load: forms.load, cache: forms.cache, ids, keep: o.svc ? (file, a) => o.svc!.saveFile(file, a.id) : undefined });
-    if (!r.notes.length) return;
-    st.filled = [...(st.filled ?? []).filter(x => !r.notes.some(y => y.app === x.app)), ...r.notes];
-    // a card this run put up and then took back isn't shown; the fresh one is
-    made.approvals = [...made.approvals.filter(id => !r.withdrawn.includes(id)), ...r.cards.filter(id => !made.approvals.includes(id))];
-    step({ state: "shaping", label: B(`Filled the agency's form: ${r.notes.map(n => `${n.form}, version ${n.version}`).join("; ")}`, `已填写机构表格：${r.notes.map(n => `${n.form}，第 ${n.version} 版`).join("；")}`) });
+    const rest = () => o.savable?.({ ...save(), half: { turn, done: {}, ending: true } });
+    if (!resumed) rest();   // the model's last turn is in hand: that alone is worth keeping
+    const r = await refreshForms({ get: o.ws, apply, load: forms.load, cache: forms.cache, ids, keep: o.svc ? (file, a) => o.svc!.saveFile(file, a.id) : undefined, stop: () => o.signal.aborted,
+      each: one => {
+        st.filled = [...(st.filled ?? []).filter(x => !one.notes.some(y => y.app === x.app)), ...one.notes];
+        // a card this run put up and then took back isn't shown; the fresh one is
+        made.approvals = [...made.approvals.filter(id => !one.withdrawn.includes(id)), ...one.cards.filter(id => !made.approvals.includes(id))];
+        rest();
+      } });
+    if (r.notes.length) step({ state: "shaping", label: B(`Filled the agency's form: ${r.notes.map(n => `${n.form}, version ${n.version}`).join("; ")}`, `已填写机构表格：${r.notes.map(n => `${n.form}，第 ${n.version} 版`).join("；")}`) });
   };
   /** The run's undo point, once its work is done (src/rewind.ts). */
   const keepUndo = () => { if (!rec.size()) return undefined; const id = "undo-" + runKey; o.apply(addUndo({ id, at: st.started!, title: undoTitle(st.request ?? ""), recs: rec.recs(), ...(outside.length ? { outside } : {}) })); return id; };
@@ -675,6 +694,8 @@ async function roundsLoop(o: {
   const recheck = new Set<string>();   // sent back by the checker: checked again after the fixes
   let last: Block[] = [];
   let instantShown = false;
+  // this turn was begun by an instance before this one (half): having it in hand is no progress of this one's
+  let resumed = false;
   // this round's room to write: ROUND_TOKENS, or ROOMY_TOKENS while a round cut off at the limit is asked again
   let room = ROUND_TOKENS;
 
@@ -683,74 +704,88 @@ async function roundsLoop(o: {
     const onJob = () => (o.ws().jobs ?? []).some(j => own(j) && j.updated >= st.started!);
     while (st.rounds < (onJob() ? max * MAX_SEATS : max)) {
       // leave room for one more model call and the save
-      if (Date.now() > o.until) { link(); return { paused: save() }; }
+      // (or this instance has been told it is about to be stopped: a fresh one carries on from here)
+      if (Date.now() > o.until || o.tired?.()) { link(); return { paused: save() }; }
       // the token cap: stop before the next model call, cleanly, never mid-tool
       if (tokensUsed(st.cache) >= (o.maxTokens ?? TOKEN_CAP)) { capped = true; break; }
-      if (st.rounds === 0) step({ state: "searching", label: { en: "Reading your workspace", zh: "读取您的工作区" } });
-      st.rounds++; st.seatRounds = (st.seatRounds ?? 0) + 1;
-      // streamed into the draft: the app shows the words as the model writes them, not when the round ends
-      const before = st.text;
-      // (the last round's save went out alongside this call, and has landed before anything acts on its answer)
-      // the opening script writes this round itself while it can (src/openingScript.ts); when it can't, it is dropped
-      // for good and the model reads everything it did
-      let scripted: { content: Block[]; stop_reason: string } | null = null;
-      if (st.script) {
-        try { scripted = openingTurn(st.script, scriptCalls(st.messages, st.script.from)) as { content: Block[]; stop_reason: string } | null; } catch { scripted = null; }
-        if (scripted) st.scripted = (st.scripted ?? 0) + 1; else st.script = undefined;
-      }
-      if (scripted) await landed();
-      const data = scripted ?? await o.send({ messages: context(), max_tokens: room, system, tools: defsOf(loader.offered()), cache_breaks: shaped.breaks, cache_key: shaped.prefix }, o.deep, mainRole,
-        o.draft ? t => { if (t) o.draft!(clean((before ? before + "\n\n" + t : t).slice(made.lastToolAt))); } : undefined).finally(landed);
-      if (!scripted) counted(data as { usage?: unknown });
-      /* Cut off at the length limit: a tool call cut off has an incomplete input (it never runs), words cut off end
-         mid-sentence, and a turn that thought until the limit has none. The same round is asked again, once, with room
-         (ROOMY_TOKENS), and what was cut off is dropped: until 2026-12-05 the cut-off turn was taken as the run's end,
-         so a drafted letter came back as its first line and the letter itself was never written. */
-      if (data.stop_reason === "max_tokens" && room < ROOMY_TOKENS) {
-        room = ROOMY_TOKENS;
-        st.rounds--; st.seatRounds = Math.max(0, (st.seatRounds ?? 1) - 1);
-        if (o.draft) o.draft(clean(before.slice(made.lastToolAt)));   // the cut-off words leave the draft; the longer turn's come in
-        continue;
-      }
-      room = ROUND_TOKENS;
-      last = data.content;
-      // pages the model fetched or searched on the vendor's side: scored like anything else from outside, so a poisoned
-      // page taints the run (and is in the audit trail) even though it reached the model directly
-      scanServerResults(data.content, shield);
-      for (const c of data.content) for (const ci of c.citations ?? []) if (ci.url && !sources.has(ci.url)) sources.set(ci.url, { url: ci.url, title: ci.title || ci.url });
-      st.sources = [...sources.values()];
-      addUsed(st.used ??= [], usedInBlocks(data.content));
-      // a lead handed on earlier in this run, read again on its page in this turn, whatever the turn does next: still
-      // there, or gone (item 32; a turn that ends the run is read too, as the turn that says the page changed often is)
-      if (st.leadsHanded?.length) try { st.leadReads = readLeads(st.leadsHanded, data.content, st.leadReads); } catch { /* never breaks a run */ }
-      const text = data.content.filter(c => c.type === "text").map(c => c.text).join("");
-      if (text) { st.text += (st.text ? "\n\n" : "") + text; o.draft?.(safeOut(clean(st.text.slice(made.lastToolAt)))); }
-      if (data.stop_reason === "pause_turn") { st.messages.push({ role: "assistant", content: data.content }); continue; }
-      const uses = data.content.filter(c => c.type === "tool_use");
-      if (!uses.length || data.stop_reason !== "tool_use") {
-        // Ended without a word while its own job still has open steps: that read as "Done." on unfinished work (the
-        // production probe, Seattle and Las Vegas, 2026-10-30). Once, it's sent back to do the steps or say what blocks them.
-        const openJob = !text.trim() && (st.quiet ?? 0) < 1 ? (o.ws().jobs ?? []).find(j => own(j) && j.updated >= st.started! && j.status !== "done" && j.status !== "stopped" && j.steps.some(x => !x.done)) : undefined;
-        // ... and a run with no words at all (no job either) is sent back the same way: "Done." over nothing was the
-        // whole answer three times running on the Texas sales tax probe
-        const silent = !text.trim() && !st.text.slice(made.lastToolAt).trim() && (st.quiet ?? 0) < 1;
-        // (a turn that spent its whole budget thinking ends on max_tokens with no words: it gets the same second chance;
-        // the logs showed every silent run ended this way, 2026-10-30)
-        if (openJob || silent) {
-          st.quiet = (st.quiet ?? 0) + 1;
-          st.messages.push({ role: "assistant", content: data.content.length ? data.content : [{ type: "text", text: "(no reply)" }] });
-          st.messages.push({ role: "user", content: openJob
-            ? `You stopped without a reply, and job ${openJob.id} (${openJob.title.en}) still has open steps: ${openJob.steps.filter(x => !x.done).map(x => x.title.en).join("; ")}. Do them now with your tools (fill what the person's answers give, estimate what you may, put the card up), then write the reply: what's done and, plainly, what still needs the person.`
-            : "You stopped without a reply. Finish what the person asked with your tools (fill what you can, estimate what you may, put the card up), then write the reply: what you did and, plainly, what still needs the person (ask for it with ask_owner, as fields, not as a list)." });
+      // a turn an instance before this one was in the middle of: it is in hand, with what its tools answered (half)
+      const half = st.half; st.half = undefined; resumed = !!half;
+      if (half) last = half.turn;
+      if (half?.ending) { finished = true; break; }
+      let uses = last.filter(c => c.type === "tool_use");
+      if (!half) {
+        if (st.rounds === 0) step({ state: "searching", label: { en: "Reading your workspace", zh: "读取您的工作区" } });
+        st.rounds++; st.seatRounds = (st.seatRounds ?? 0) + 1;
+        // streamed into the draft: the app shows the words as the model writes them, not when the round ends
+        const before = st.text;
+        // (the last round's save went out alongside this call, and has landed before anything acts on its answer)
+        // the opening script writes this round itself while it can (src/openingScript.ts); when it can't, it is dropped
+        // for good and the model reads everything it did
+        let scripted: { content: Block[]; stop_reason: string } | null = null;
+        if (st.script) {
+          try { scripted = openingTurn(st.script, scriptCalls(st.messages, st.script.from)) as { content: Block[]; stop_reason: string } | null; } catch { scripted = null; }
+          if (scripted) st.scripted = (st.scripted ?? 0) + 1; else st.script = undefined;
+        }
+        if (scripted) await landed();
+        const data = scripted ?? await o.send({ messages: context(), max_tokens: room, system, tools: defsOf(loader.offered()), cache_breaks: shaped.breaks, cache_key: shaped.prefix }, o.deep, mainRole,
+          o.draft ? t => { if (t) o.draft!(clean((before ? before + "\n\n" + t : t).slice(made.lastToolAt))); } : undefined).finally(landed);
+        if (!scripted) counted(data as { usage?: unknown });
+        /* Cut off at the length limit: a tool call cut off has an incomplete input (it never runs), words cut off end
+           mid-sentence, and a turn that thought until the limit has none. The same round is asked again, once, with room
+           (ROOMY_TOKENS), and what was cut off is dropped: until 2026-12-05 the cut-off turn was taken as the run's end,
+           so a drafted letter came back as its first line and the letter itself was never written. */
+        if (data.stop_reason === "max_tokens" && room < ROOMY_TOKENS) {
+          room = ROOMY_TOKENS;
+          st.rounds--; st.seatRounds = Math.max(0, (st.seatRounds ?? 1) - 1);
+          if (o.draft) o.draft(clean(before.slice(made.lastToolAt)));   // the cut-off words leave the draft; the longer turn's come in
           continue;
         }
-        finished = true; break;
+        room = ROUND_TOKENS;
+        last = data.content;
+        // pages the model fetched or searched on the vendor's side: scored like anything else from outside, so a poisoned
+        // page taints the run (and is in the audit trail) even though it reached the model directly
+        scanServerResults(data.content, shield);
+        for (const c of data.content) for (const ci of c.citations ?? []) if (ci.url && !sources.has(ci.url)) sources.set(ci.url, { url: ci.url, title: ci.title || ci.url });
+        st.sources = [...sources.values()];
+        addUsed(st.used ??= [], usedInBlocks(data.content));
+        // a lead handed on earlier in this run, read again on its page in this turn, whatever the turn does next: still
+        // there, or gone (item 32; a turn that ends the run is read too, as the turn that says the page changed often is)
+        if (st.leadsHanded?.length) try { st.leadReads = readLeads(st.leadsHanded, data.content, st.leadReads); } catch { /* never breaks a run */ }
+        const text = data.content.filter(c => c.type === "text").map(c => c.text).join("");
+        if (text) { st.text += (st.text ? "\n\n" : "") + text; o.draft?.(safeOut(clean(st.text.slice(made.lastToolAt)))); }
+        if (data.stop_reason === "pause_turn") { st.messages.push({ role: "assistant", content: data.content }); continue; }
+        uses = data.content.filter(c => c.type === "tool_use");
+        if (!uses.length || data.stop_reason !== "tool_use") {
+          // Ended without a word while its own job still has open steps: that read as "Done." on unfinished work (the
+          // production probe, Seattle and Las Vegas, 2026-10-30). Once, it's sent back to do the steps or say what blocks them.
+          const openJob = !text.trim() && (st.quiet ?? 0) < 1 ? (o.ws().jobs ?? []).find(j => own(j) && j.updated >= st.started! && j.status !== "done" && j.status !== "stopped" && j.steps.some(x => !x.done)) : undefined;
+          // ... and a run with no words at all (no job either) is sent back the same way: "Done." over nothing was the
+          // whole answer three times running on the Texas sales tax probe
+          const silent = !text.trim() && !st.text.slice(made.lastToolAt).trim() && (st.quiet ?? 0) < 1;
+          // (a turn that spent its whole budget thinking ends on max_tokens with no words: it gets the same second chance;
+          // the logs showed every silent run ended this way, 2026-10-30)
+          if (openJob || silent) {
+            st.quiet = (st.quiet ?? 0) + 1;
+            st.messages.push({ role: "assistant", content: data.content.length ? data.content : [{ type: "text", text: "(no reply)" }] });
+            st.messages.push({ role: "user", content: openJob
+              ? `You stopped without a reply, and job ${openJob.id} (${openJob.title.en}) still has open steps: ${openJob.steps.filter(x => !x.done).map(x => x.title.en).join("; ")}. Do them now with your tools (fill what the person's answers give, estimate what you may, put the card up), then write the reply: what's done and, plainly, what still needs the person.`
+              : "You stopped without a reply. Finish what the person asked with your tools (fill what you can, estimate what you may, put the card up), then write the reply: what you did and, plainly, what still needs the person (ask for it with ask_owner, as fields, not as a list)." });
+            continue;
+          }
+          finished = true; break;
+        }
+        st.messages.push({ role: "assistant", content: data.content });
       }
-      st.messages.push({ role: "assistant", content: data.content });
       // in the order the model asked; several lookups in a row run side by side (READ_ONLY in src/live.ts)
-      const roundCalls: { name: string; input: Record<string, unknown>; content: unknown; error: boolean }[] = [];
+      const roundCalls: RoundCall[] = [], turn = last, done = { ...half?.done };
+      const rest = () => o.savable?.({ ...save(), half: { turn, done: { ...done } } });
+      if (!half) rest();   // the model's turn is in hand: that alone is worth keeping
       const results: Record<string, unknown>[] = await runAll(uses, async u => {
         const name = String(u.name ?? ""), input = (u.input ?? {}) as Record<string, unknown>;
+        const had = done[String(u.id ?? "")];
+        if (had) { roundCalls.push(had.call); return had.out; }
+        // stopped, or handed on in the middle of this round: nothing more is begun here
+        if (o.signal.aborted) return { type: "tool_result", tool_use_id: String(u.id ?? ""), content: "Stopped.", is_error: true };
         const before = o.ws();
         const refused = channelRefuses(from, name, input) ?? childRefuses(o.child, name);
         st.toolCalls = (st.toolCalls ?? 0) + 1;   // for the team's Agent health page
@@ -789,6 +824,7 @@ async function roundsLoop(o: {
           step(m);
           for (const a of approvalMoments(m.diff)) step(a);
         }
+        if (u.id) { done[String(u.id)] = { out, call: { name, input, content, error } }; rest(); }
         return out;
       });
       // The harness: a seat that has handed off gives the job to a fresh agent with a clean context (no compaction);
@@ -818,7 +854,8 @@ async function roundsLoop(o: {
       if (welded) {
         made.lastToolAt = st.text.length;
         st.text += (st.text ? "\n\n" : "") + welded;
-        st.messages.push({ role: "assistant", content: [{ type: "text", text: welded }] });
+        last = [{ type: "text", text: welded }];   // the turn it ends on, not the calls before it (sent back by the checker, those have been answered)
+        st.messages.push({ role: "assistant", content: last });
         o.draft?.(safeOut(clean(st.text.slice(made.lastToolAt))));
         finished = true; break;
       }
@@ -856,7 +893,7 @@ async function roundsLoop(o: {
     // The proof: before a job counts as done, a separate checker, which never saw the work, verifies its done list
     // against the workspace and the reply. What fails goes back to the agent (up to MAX_CHECKS times); after that the
     // job waits, saying plainly what isn't done. The forms are filled first, so the reviewer sees each one's read-back.
-    await fillForms();
+    await fillForms(last);
     const reply = clean(st.text.slice(made.lastToolAt).trim() || st.text.trim());
     // (a split job whose stores are all proven waits on its summary: it's due once this run has it in hand)
     const due = (o.ws().jobs ?? []).filter(j => own(j) && j.updated >= st.started! && j.done?.length && (j.status === "done" || ((j.status === "running" || (j.status === "waiting" && !!j.children?.length)) && j.steps.every(x => x.done))) && (!j.checked || j.checked.at < j.updated || recheck.has(j.id) || (!!j.children?.length && !(j.done ?? []).every(d => d.ok === true))));
@@ -902,7 +939,7 @@ async function roundsLoop(o: {
     continue work;
   }
 
-  await fillForms();   // a run that ran out of steps still hands back the forms it changed
+  await fillForms(last);   // a run that ran out of steps still hands back the forms it changed
   apply(settleJobs(st.started, { child: o.child?.job }));
   // every job against its proof (a filing waits on the agency, not on the person; a split job ticks from its stores as
   // they're checked), the renewals of what the agencies approved, and the report on each job that just finished
