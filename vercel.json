@@ -662,22 +662,17 @@
         },
         {
           "key": "Cross-Origin-Opener-Policy",
-          "value": "same-origin"
-        }
-      ]
-    },
-    {
-      "source": "/pull-list/(.*)",
-      "headers": [
-        {
-          "key": "Permissions-Policy",
-          "value": "microphone=(), camera=(self), geolocation=(), payment=()"
+          "value": "same-origin-allow-popups"
         }
       ]
     },
     {
       "source": "/app/(.*)",
       "headers": [
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://cdn.plaid.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://upload.wikimedia.org https://thumb.wikimedia.org; media-src 'self' data: blob:; connect-src 'self' https://en.wikipedia.org https://esquxzcfsylffuijvzec.supabase.co wss://esquxzcfsylffuijvzec.supabase.co https://production.plaid.com https://sandbox.plaid.com https://huggingface.co https://*.hf.co; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com https://cdn.plaid.com https://*.steel.dev https://*.browserbase.com https://placetta-filer.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
@@ -690,6 +685,19 @@
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self' 'inline-speculation-rules' https://js.stripe.com https://*.js.stripe.com https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://hm.baidu.com https://mc.yandex.ru https://analytics.ahrefs.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com https://hm.baidu.com https://mc.yandex.ru https://mc.yandex.com; media-src 'self'; connect-src 'self' https://api.stripe.com https://esquxzcfsylffuijvzec.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://hm.baidu.com https://mc.yandex.ru https://mc.yandex.com https://analytics.ahrefs.com https://cloudflareinsights.com; frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/pull-list/(.*)",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(), camera=(self), geolocation=(), payment=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         }
       ]
     },

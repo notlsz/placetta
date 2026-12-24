@@ -13,11 +13,14 @@ import { ApacGlobe } from "./ApacGlobe";
 import { humanErrorCode, humanErrorHint, prepareHuman } from "./human";
 import { normalize, type CloudSession } from "./session";
 import { readHandoff } from "./handoff";
+import { EmailFix } from "./EmailFix";
+import { fixEmail, okEmail as goodEmail, tidyEmail } from "../emailFix.ts";
 import { TwoStepCode } from "./TwoStep";
 import { AgeGate, AgeRefused } from "./AgeGate";
 import { applyTheme, readTheme } from "../theme";
 import type { HqRow } from "../hq";
 import { captureStart, clearStart, peekStart, pendingStart, type StartPeek } from "./textStart";
+import { capturePaid, clearPaid, openPaid, peekPaid, pendingPaid, type PaidPeek } from "./paidStart";
 import { captureRef, embedLine } from "../referral";
 import { partnerMe } from "./partnersApi";
 import { captureMcpAuth, pendingMcpAuth } from "./mcpRequest";
@@ -51,6 +54,9 @@ const lastWs = { get: () => { try { return localStorage.getItem("placetta-ws") ?
 /** The workspace to open next (src/cloud/link.ts landingWorkspace): the one a link names, else the last one opened here.
  *  Read at each step before the workspace opens (setting a password, the age question, two-step), so an invited person
  *  lands in the workspace they were invited to. */
+/** Sent here to make an account and pay inside, when the website's pay page couldn't open Stripe (site/start.js): straight to
+ *  that. The plan they came from isn't shown again, because its button leads back to the pay page. */
+const toAccount = () => /[?&]account=1\b/.test(location.search);
 const wanted = () => { try { return landingWorkspace(location.search, lastWs.get()); } catch { return lastWs.get(); } };
 
 const SKIP_EMAIL = "placetta-no-email";
@@ -66,6 +72,8 @@ function awsLinkCode(): string | null {
   } catch { return m?.[1] ?? null; }
 }
 if (typeof location !== "undefined") awsLinkCode();
+// back from Stripe with a store plan paid on the website (?paid=): kept across sign-up (src/cloud/paidStart.ts)
+if (typeof location !== "undefined" && !api.PREVIEW) capturePaid();
 // Odelia Network's link to connect (#odelia=…): kept across sign-in for Settings, Odelia Network (src/OdeliaNetwork.tsx)
 if (typeof location !== "undefined") takeNetInvite();
 
@@ -102,16 +110,27 @@ const HELP_URL = api.PREVIEW ? "https://placetta.com/help/#sign-in" : "/help/#si
 const openDoc = (id: string) => window.dispatchEvent(new CustomEvent("placetta:doc", { detail: id }));
 
 /** The clickwrap: an unchecked box that must be checked to go on, with links that open the documents right here.
- *  Checking it is the assent (Berman v. Freedom Financial; Meyer v. Uber); the app records it with the version. */
-export function TermsCheck({ id, lang, checked, onChange, onDoc }: { id: string; lang: Lang; checked: boolean; onChange: (v: boolean) => void; onDoc: (doc: string) => void }) {
+ *  Checking it is the assent (Berman v. Freedom Financial; Meyer v. Uber); the app records it with the version.
+ *  ask: the button was pressed before the box was checked. The button is never dead (docs/LESSONS.md, 2026-12-23): the box
+ *  says what it waits for, and checking it goes on with what the button does. */
+export function TermsCheck({ id, lang, checked, ask, onChange, onDoc }: { id: string; lang: Lang; checked: boolean; ask?: boolean; onChange: (v: boolean) => void; onDoc: (doc: string) => void }) {
   const L = (x: Bi) => x[lang];
   const link = (doc: string, label: Bi) => <button type="button" className="lnk" onClick={e => { e.preventDefault(); e.stopPropagation(); onDoc(doc); }}>{L(label)}</button>;
-  return (
-    <div className={"terms-check" + (checked ? " on" : "")}>
-      <input id={id} type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} aria-labelledby={`${id}-text`} />
+  const wait = !!ask && !checked;
+  useEffect(() => { if (wait) { const box = document.getElementById(id); box?.focus({ preventScroll: true }); box?.scrollIntoView?.({ block: "center", behavior: "smooth" }); } }, [wait, id]);
+  return (<>
+    <div className={"terms-check" + (checked ? " on" : "") + (wait ? " ask" : "")}>
+      <input id={id} type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} aria-labelledby={`${id}-text`} aria-invalid={wait} aria-describedby={wait ? `${id}-ask` : undefined} />
       <span id={`${id}-text`}><label htmlFor={id}>{L(B("I agree to the ", "我同意"))}</label>{link("terms", B("Terms of Service", "《服务条款》"))}{L(B(" and ", "和"))}{link("privacy", B("Privacy Policy", "隐私政策"))}<label htmlFor={id}>{L(B(", including individual arbitration of disputes (you can opt out within 30 days).", "，包括以个别仲裁方式解决争议（可在 30 天内选择退出）。"))}</label></span>
     </div>
-  );
+    {wait && <p className="terms-ask" id={`${id}-ask`} role="alert">{L(B("Tick the box to agree, and you go right on.", "勾选即表示同意，随后直接继续。"))}</p>}
+  </>);
+}
+
+/** The Filing Authorization a new workspace grants, stated beside the button that creates it. */
+export function FilingAuthNote({ lang, onDoc }: { lang: Lang; onDoc: (doc: string) => void }) {
+  const L = (x: Bi) => x[lang];
+  return <p>{L(B("Filing Authorization: by creating the workspace, you grant Placetta the ", "申报授权：创建工作区即表示您授予快哉"))}<button type="button" className="lnk" onClick={() => onDoc("authorization")}>{L(B("Filing Authorization", "《申报授权书》"))}</button>{L(B(". It authorizes Placetta to prepare applications for this business and to submit the ones you approve, as its authorized agent for that limited purpose. You confirm you have authority to act for the business.", "所述权限：授权快哉为本企业准备申请，并作为该有限目的的授权代理人提交您批准的申请。您确认有权代表本企业行事。"))}</p>;
 }
 
 /* A drawn flag for each region (founder, 2026-12-01: "give a flag for region icon for each, drawn is also ok"). */
@@ -169,21 +188,28 @@ function RegionPick({ lang }: { lang: Lang }) {
 /** Google sign-in can't load in mainland China without a VPN (its pages are blocked there), so its button is left out
     for browsers on mainland time; email sign-in works there. */
 const mainland = (() => { try { return /^Asia\/(Shanghai|Chongqing|Chungking|Harbin|Urumqi|Kashgar)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch { return false; } })();
-function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; note?: string }) {
+function SignIn({ lang, start, note, paid, onPlan }: { lang: Lang; start?: StartPeek | null; note?: string; paid?: PaidPeek | null;
+  /** someone new, with nothing to sign in to: their plan first (src/cloud/After.tsx, PlanFirst) */ onPlan?: () => void }) {
   const L = (x: Bi) => x[lang];
   const [hand] = useState(readHandoff);
   // the line someone arrived with (a partner's plan box, or a link an AI assistant gave them: ?line=): say their plan
   // is waiting, so the sign-in screen isn't the first thing that forgets what they came for
   const [came] = useState(() => (hand ? "" : embedLine()));
-  const [email, setEmail] = useState(hand?.email ?? "");
-  const [step, setStep] = useState<"email" | "password" | "code" | "confirm" | "phone" | "phonecode" | "reset">("email");
+  // their email is known: they gave it on the website, or to Stripe with the payment. Someone who did is new here nearly
+  // every time, so the first thing asked is a password; an address that has an account says so and turns into signing in.
+  const [known] = useState(() => (paid ? paid.email ?? "" : hand?.line ? hand.email : ""));
+  const line = (paid ? paid.line : hand?.line) ?? "", opens = !!paid || !!line;   // opens: the workspace opens as soon as they're in
+  const [email, setEmail] = useState(known || (hand?.email ?? ""));
+  const [step, setStep] = useState<"email" | "password" | "code" | "confirm" | "phone" | "phonecode" | "reset">(known ? "password" : "email");
   const [cc, setCc] = useState("+1");
   const [phone, setPhone] = useState("");
   const e164 = () => cc + phone.replace(/\D/g, "").replace(/^0+/, "");
-  const [mode, setMode] = useState<"signin" | "create">("signin");
+  const [mode, setMode] = useState<"signin" | "create">(known ? "create" : "signin");
+  // a company that requires single sign-on: straight to it, as Continue would have
+  useEffect(() => { if (known) void api.ssoForEmail(known).then(r => { if (r.required) { setMode("signin"); setStep("email"); } }, () => undefined); }, [known]);
   const [pw, setPw] = useState("");
   const [show, setShow] = useState(false);
-  const [agree, setAgree] = useState(false);
+  const [agree, setAgree] = useState(false), [ask, setAsk] = useState(false);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(note ?? "");
@@ -203,11 +229,19 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
     setBusy(true); setErr("");
     try { await api.signInWith(p); } catch (e) { setErr((e as api.ApiError).message); setBusy(false); }
   };
-  const okEmail = () => /\S+@\S+\.\S+/.test(email.trim());
+  // what a Chinese keyboard or a stray space left is put right; a likely slip is asked about once, under the box (src/
+  // emailFix.ts). Pressing again signs in as typed; no new account is made on an address that can't exist (submitPw)
+  const [asked, setAsked] = useState("");
+  const okEmail = () => {
+    const to = tidyEmail(email); if (to !== email) setEmail(to);
+    if (!goodEmail(to) && !fixEmail(to)) { setErr(L(B("Enter your work email.", "请输入工作邮箱。"))); return false; }
+    if (fixEmail(to) && asked !== to) { setAsked(to); setErr(""); return false; }
+    return true;
+  };
   const sso = async () => {
-    if (!okEmail()) { setErr(L(B("Enter your work email.", "请输入工作邮箱。"))); return; }
+    if (!okEmail()) return;
     setBusy(true); setErr("");
-    try { await api.signInWithSso(email.trim()); }
+    try { await api.signInWithSso(tidyEmail(email)); }
     catch (e) {
       const x = e as api.ApiError;
       setErr(x.code === "sso_none" ? L(B("Single sign-on isn't set up for this email's company yet. Ask your admin, or sign in another way.", "该邮箱所在公司尚未设置单点登录。请联系管理员，或用其他方式登录。")) : x.message);
@@ -215,9 +249,9 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
     }
   };
   const next = async () => {
-    if (!okEmail()) { setErr(L(B("Enter your work email.", "请输入工作邮箱。"))); return; }
+    if (!okEmail()) return;
     // a company that requires single sign-on: straight to it
-    const rule = await api.ssoForEmail(email.trim());
+    const rule = await api.ssoForEmail(tidyEmail(email));
     if (rule.required) {
       if (rule.method === "saml") { void sso(); return; }
       if (rule.method) { void withProvider(rule.method as api.Provider); return; }
@@ -227,10 +261,11 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
   const mailErr = (e: api.ApiError) => e.code === "captcha" ? captchaMsg : e.code === "rate_limited"
     ? L(B("Too many emails were sent just now. Sign in with a password, or try again in an hour.", "刚刚发送的邮件太多。请用密码登录，或一小时后再试。"))
     : /invalid/i.test(e.message) ? L(B("We can't email this address yet. Sign in with a password instead.", "暂时无法向该邮箱发送邮件，请改用密码登录。")) : e.message;
-  const submitPw = async () => {
-    if (mode === "create" && !agree) { setErr(L(B("Check the box to agree to the Terms of Service and Privacy Policy.", "请勾选同意《服务条款》和隐私政策。"))); return; }
-    if (mode === "create" && pw.length < 8) { setErr(L(B("Use at least 8 characters.", "密码至少 8 位。"))); return; }
-    if (mode === "create") api.termsAgreed.set(UPDATED);
+  const submitPw = async (agreed = agree) => {
+    if (mode === "create" && pw.length < 8) { setErr(L(B("Use at least 8 characters.", "密码至少 8 位。"))); document.getElementById("gate-pw")?.focus(); return; }
+    if (mode === "create" && !agreed) { setErr(""); setAsk(true); return; }
+    if (mode === "create" && fixEmail(email)?.sure) { setAsked(tidyEmail(email)); setEmail(tidyEmail(email)); setErr(""); setStep("email"); return; }
+    if (mode === "create") { api.termsAgreed.set(UPDATED); if (opens) api.filingAgreed.set(UPDATED); }   // opens: the authorization's note is above this button
     if (!pw) { setErr(L(B("Enter your password.", "请输入密码。"))); return; }
     setBusy(true); setErr(""); setNoAccount(false);
     try {
@@ -240,6 +275,9 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
     } catch (e) {
       const x = e as api.ApiError;
       if (x.code === "bad_login") { setErr(L(B("That password doesn't match, or there's no account for this email yet. Invited by your team and never set a password? Choose Email me a code instead.", "密码不正确，或该邮箱尚未注册。如果您是受邀加入、还没设置过密码，请选择“改用邮箱验证码”。"))); setNoAccount(true); }
+      else if (x.code === "exists" && known) { setMode("signin"); setPw(""); setErr(paid
+        ? L(B("You already have an account with this email. Sign in and your plan opens there. No password yet? Choose Email me a code instead.", "该邮箱已有账户。登录后方案会在那里开通。还没有密码？请选择“改用邮箱验证码”。"))
+        : L(B("You already have an account with this email. Sign in with your password, or choose Email me a code instead.", "该邮箱已有账户。请用密码登录，或选择“改用邮箱验证码”。"))); }
       else if (x.code === "exists") { setErr(L(B("An account with this email already exists. Sign in with your password, or, if you were invited and never set one, choose Email me a code instead.", "该邮箱已注册。请用密码登录；如果您是受邀加入、还没设置过密码，请选择“改用邮箱验证码”。"))); setMode("signin"); }
       else if (x.code === "captcha") setErr(captchaMsg);
       else if (x.code === "weak") setErr(L(B("Pick a stronger password: at least 8 characters, not a common one.", "请设置更安全的密码：至少 8 位，避免常见密码。")));
@@ -253,7 +291,7 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
     setBusy(false);
   };
   const sendReset = async () => {
-    if (!okEmail()) { setErr(L(B("Enter your work email.", "请输入工作邮箱。"))); return; }
+    if (!okEmail()) { setStep("email"); return; }
     setBusy(true); setErr(""); setNoAccount(false);
     try { await api.sendPasswordReset(email.trim()); setStep("reset"); } catch (e) { setErr(mailErr(e as api.ApiError)); }
     setBusy(false);
@@ -291,9 +329,10 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
     : step === "code" ? L(B("Check your email.", "请查收邮件。"))
     : step === "confirm" ? L(B("Confirm your email.", "请确认邮箱。"))
     : step === "reset" ? L(B("Check your email.", "请查收邮件。"))
-    : step === "password" ? (mode === "create" ? L(B("Create your password.", "设置密码。")) : L(B("Enter your password.", "输入密码。")))
+    : step === "password" ? (mode !== "create" ? L(B("Enter your password.", "输入密码。")) : paid ? L(B("You're in. Set a password.", "付款成功，请设置密码。")) : line ? L(B("Set a password to open your plan.", "设置密码，打开计划。")) : L(B("Create your password.", "设置密码。")))
+    : paid ? L(B("You're in. Open your workspace.", "付款成功，请打开工作区。"))
     : start ? L(B("Your plan from Odelia is one step away.", "Odelia 发给您的计划只差一步。"))
-    : hand ? L(B("Save your license plan.", "保存您的执照计划。"))
+    : hand ? (toAccount() ? L(B("Create your account.", "创建您的账户。")) : L(B("Save your license plan.", "保存您的执照计划。")))
     : came ? L(B("Your permit plan is one step away.", "您的许可计划只差一步。")) : L(B("Sign in to Placetta.", "登录快哉。"));
   const startPlace = start ? (lang === "zh" ? start.place_zh || start.place : start.place) : "";
   const sub = step === "phone" ? L(B("Log in or sign up with your phone number. No password needed.", "用手机号登录或注册，无需密码。"))
@@ -301,7 +340,10 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
     : step === "code" ? L(B(`We sent a sign-in link to ${email}. Open it on this device, or enter the code from the email.`, `登录链接已发送至 ${email}。请在此设备上打开，或输入邮件中的验证码。`))
     : step === "confirm" ? L(B(`We sent a confirmation link to ${email}. Open it, then sign in with your password.`, `确认链接已发送至 ${email}。打开链接后，用密码登录。`))
     : step === "reset" ? L(B(`If there's an account for ${email}, we sent it a link to set a new password. Open it on this device.`, `如果 ${email} 已注册，我们已向其发送设置新密码的链接。请在此设备上打开。`))
-    : step === "password" ? null
+    : step === "password" && !(opens && mode === "create") ? null
+    : paid ? (paid.state === "clearing" ? L(B("Your bank is still sending the payment. Your plan switches on when it arrives.", "您的银行仍在处理付款，到账后方案会自动开通。"))
+      : line ? L(B(`Your store plan is paid. Your workspace opens with this in it: ${line}.`, `您的门店方案已付款。工作区打开时，计划已在其中：${line}。`)) : L(B("Your store plan is paid. Next, Odelia asks what you're opening and where.", "您的门店方案已付款。接下来，Odelia 会问您要开什么店、开在哪里。")))
+    : line ? (toAccount() ? L(B(`${line}. You pay once you're in.`, `${line}。登录后即可付款。`)) : L(B(`${line}. It opens as soon as you're in. Free, no card.`, `${line}。登录后立即打开。免费，无需绑卡。`)))
     : start ? L(B(`Sign in or create an account to open it: ${nOf(start.permits ?? 0, "permit")} for ${start.what} in ${startPlace}, in order.`, `登录或创建账户即可打开：${startPlace}${start.what}需要的 ${start.permits ?? 0} 项许可，已按顺序排好。`))
     : hand ? L(B("Confirm your email to keep it. Odelia starts on your first application right after.", "确认邮箱即可保存。随后 Odelia 就开始填写第一份申请。"))
     : came ? L(B(`Sign in or create an account to open it: ${came}. Free, no card.`, `登录或创建账户即可打开：${came}。免费，无需绑卡。`))
@@ -314,6 +356,8 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
       {step === "password" && (
         <p className="gate-sub gate-id"><span>{email.trim()}</span><button type="button" className="lnk" onClick={() => { setStep("email"); setErr(""); }}>{L(B("Edit", "修改"))}</button></p>
       )}
+      {/* an address they gave before this screen, on Stripe's page or the website: nobody has asked about it yet */}
+      {step === "password" && known && email === known && <EmailFix value={email} lang={lang} now onFix={setEmail} />}
       {step === "email" && ((providers.google && !mainland) || providers.azure || providers.phone) && (
         <div className="gate-sso">
           {providers.google && !mainland && <button type="button" className="sbtn line wide sso" disabled={busy} onClick={() => void withProvider("google")}><GoogleMark />{L(B("Continue with Google", "使用 Google 继续"))}</button>}
@@ -323,10 +367,12 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
         </div>
       )}
       {step === "email" && (
-        <form onSubmit={e => { e.preventDefault(); void next(); }}>
+        <form noValidate onSubmit={e => { e.preventDefault(); void next(); }}>
           <label className="sr" htmlFor="gate-email">{L(B("Email", "邮箱"))}</label>
-          <input id="gate-email" type="email" autoComplete="username" inputMode="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={L(B("you@company.com", "you@company.com"))} autoFocus />
+          <input id="gate-email" type="email" autoComplete="username" inputMode="email" value={email} onChange={e => { setEmail(e.target.value); setErr(""); }} placeholder={L(B("you@company.com", "you@company.com"))} autoFocus />
+          <EmailFix value={email} lang={lang} now={!!asked && asked === email} onFix={setEmail} onAsked={setAsked} />
           <button type="submit" className="sbtn ink wide" disabled={busy}>{L(B("Continue", "继续"))}</button>
+          {onPlan && !hand && !came && !paid && !start && <button type="button" className="sbtn line wide" onClick={onPlan} data-plan-first="">{L(B("New here? See my licenses first, free", "第一次来？先免费查看所需执照"))}</button>}
         </form>
       )}
       {step === "email" && providers.saml && <button type="button" className="lnk gate-sso-link" disabled={busy} onClick={() => void sso()}>{L(B("Sign in with SSO", "使用单点登录"))}</button>}
@@ -361,8 +407,9 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
             <input id="gate-pw" type={show ? "text" : "password"} autoComplete={mode === "create" ? "new-password" : "current-password"} value={pw} onChange={e => setPw(e.target.value)} placeholder={mode === "create" ? L(B("At least 8 characters", "至少 8 位")) : L(B("Password", "密码"))} autoFocus />
             <button type="button" className="pshow" onClick={() => setShow(v => !v)} aria-label={show ? L(B("Hide password", "隐藏密码")) : L(B("Show password", "显示密码"))}>{show ? L(B("Hide", "隐藏")) : L(B("Show", "显示"))}</button>
           </div>
-          {mode === "create" && <TermsCheck id="gate-agree" lang={lang} checked={agree} onChange={v => { setAgree(v); if (v) setErr(""); }} onDoc={openDoc} />}
-          <button type="submit" className="sbtn ink wide" disabled={busy || (mode === "create" && !agree)}>{busy ? "…" : mode === "create" ? L(B("Agree and create account", "同意并创建账户")) : L(B("Sign in", "登录"))}</button>
+          {mode === "create" && <TermsCheck id="gate-agree" lang={lang} checked={agree} ask={ask} onChange={v => { setAgree(v); if (v) { setErr(""); setAsk(false); if (ask) void submitPw(true); } }} onDoc={openDoc} />}
+          {mode === "create" && opens && <div className="gate-auth"><FilingAuthNote lang={lang} onDoc={openDoc} /></div>}
+          <button type="submit" className="sbtn ink wide" disabled={busy}>{busy ? "…" : mode !== "create" ? L(B("Sign in", "登录")) : paid ? L(B("Agree and open my workspace", "同意并打开工作区")) : line ? L(B("Agree and open my plan", "同意并打开计划")) : L(B("Agree and create account", "同意并创建账户"))}</button>
           {mode === "signin" && <p className="gate-alt"><button type="button" className="lnk" disabled={busy} onClick={() => void sendReset()}>{L(B("Forgot password?", "忘记密码？"))}</button></p>}
           {noAccount && mode === "signin" && <button type="button" className="sbtn line wide" onClick={() => { setMode("create"); setErr(""); setNoAccount(false); }}>{L(B("Create an account with this email", "用此邮箱创建账户"))}</button>}
           <p className="gate-alt">
@@ -371,6 +418,7 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
               : <>{L(B("Already have an account?", "已有账户？"))} <button type="button" className="lnk" onClick={() => { setMode("signin"); setErr(""); }}>{L(B("Sign in", "登录"))}</button></>}
           </p>
           <p className="gate-alt"><button type="button" className="lnk" disabled={busy} onClick={() => void sendCode()}>{L(B("Email me a code instead", "改用邮箱验证码"))}</button></p>
+          {known && ((providers.google && !mainland) || providers.azure || providers.phone) && <p className="gate-alt"><button type="button" className="lnk" disabled={busy} onClick={() => { setErr(""); setStep("email"); }}>{L(B("Use another way to sign in", "用其他方式登录"))}</button></p>}
         </form>
       )}
       {step === "code" && (
@@ -444,7 +492,7 @@ function SetPassword({ lang, onDone, onCancel, invited }: { lang: Lang; onDone: 
   );
 }
 
-type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welcome" } | { k: "twostep"; factorId: string } | { k: "age" } | { k: "age_refused" } | { k: "addemail"; uid: string } | { k: "sso"; email: string; method: string } | { k: "onboard"; email: string; note?: string; back?: string; agreed?: boolean } | { k: "claim"; email: string; token: string; peek: StartPeek } | { k: "hq"; email: string; rows: HqRow[] } | { k: "partner"; email: string } | { k: "app"; s: CloudSession } | { k: "error"; msg: string }
+type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welcome" } | { k: "twostep"; factorId: string } | { k: "age" } | { k: "age_refused" } | { k: "addemail"; uid: string } | { k: "sso"; email: string; method: string } | { k: "onboard"; email: string; note?: string; back?: string; agreed?: boolean; line?: string } | { k: "claim"; email: string; token: string; peek: StartPeek } | { k: "hq"; email: string; rows: HqRow[] } | { k: "partner"; email: string } | { k: "app"; s: CloudSession } | { k: "error"; msg: string }
   | { k: "mcp"; email: string; req: api.McpAuthRequest; rows: { id: string; name: string }[]; start: string }
   // right after the email link (or a new account's code): who signed in, then on (src/cloud/Paywall.tsx Verified)
   | { k: "verified"; email: string; fresh: boolean; texted: boolean }
@@ -454,7 +502,7 @@ type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welco
   | { k: "early"; email: string; waitlisted: boolean };
 
 /** Someone who'll need the rest at once: signed in on this device already, or arriving with a plan or a link. */
-const expected = () => { try { return !!readHandoff() || !!pendingStart() || Object.keys(localStorage).some(k => /-auth-token$/.test(k)); } catch { return false; } };
+const expected = () => { try { return !!readHandoff() || !!pendingStart() || !!pendingPaid() || Object.keys(localStorage).some(k => /-auth-token$/.test(k)); } catch { return false; } };
 if (typeof location !== "undefined" && expected()) { void later().catch(() => undefined); void app().catch(() => undefined); }
 
 export function CloudRoot() {
@@ -476,6 +524,7 @@ export function CloudRoot() {
   const [phase, setPhaseRaw] = useState<Phase>({ k: "loading" });
   // what a spent or expired email link should tell the sign-in screen
   const [linkNote, setLinkNote] = useState("");
+  const [planFirst, setPlanFirst] = useState(false);
   const booted = useRef(false);
   // A password reset link signs in with a recovery session: hold everything else until the new password is set.
   const recovering = useRef(false);
@@ -485,6 +534,22 @@ export function CloudRoot() {
   useEffect(() => { phaseKey.current = phase.k; }, [phase]);
   const signedInHere = useRef(false);
   const L = (x: Bi) => x[lang];
+  // a store plan paid on the website, not in a workspace yet: what it was, for the sign-up screen. undefined: still asking
+  const [paid, setPaid] = useState<PaidPeek | null | undefined>(() => (!api.PREVIEW && pendingPaid() ? undefined : null));
+  useEffect(() => {
+    const id = pendingPaid();
+    if (paid !== undefined || !id) return;
+    const late = setTimeout(() => setPaid({ state: "paid" }), 7000);   // a slow answer: the screen comes without their email
+    void peekPaid(id).then(p => {
+      // nothing was paid, or it can't be opened any more: an ordinary sign-in, with a word on why
+      if (p.state === "open" || p.state === "unknown" || p.state === "ended") {
+        clearPaid(); setPaid(null);
+        setLinkNote(p.state === "ended" ? L(B("That plan was canceled. Nothing more will be charged.", "该方案已取消，不会再收取费用。")) : L(B("That checkout wasn't finished, so nothing was charged.", "该笔结账尚未完成，未收取任何费用。")));
+      } else if (p.state === "opened") setPaid(null);   // a workspace has it: signing in opens it
+      else setPaid(p);
+    }, () => setPaid({ state: "paid" })).finally(() => clearTimeout(late));
+    return () => clearTimeout(late);
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // on the sign-in screen: the rest comes while they type, so it's here when they're in
   useEffect(() => {
     if (phase.k !== "signin") return;
@@ -515,8 +580,10 @@ export function CloudRoot() {
       const joined = await api.acceptInvites().catch(() => 0);
       void api.recordSignIn();
       // Agreed at sign-up (the checkbox), before there was a session: record it now, if it's still the current version.
-      const agreed = api.termsAgreed.take();
+      const agreed = api.termsAgreed.take(), authorized = api.filingAgreed.take();
       if (agreed === UPDATED) await api.acceptTerms(agreed).catch(() => null);
+      // both agreed to beside the button that made the account: the workspace can open from the line they already gave
+      const atOnce = agreed === UPDATED && authorized === UPDATED;
       const me = await api.whoami();
       // A plan Odelia texted waits to be claimed: that comes first. A link that's used up or expired is let go, and a
       // plan this person already claimed just opens.
@@ -539,6 +606,29 @@ export function CloudRoot() {
       let rows = await api.myWorkspaces();
       // The Placetta team works from the filing queue; give them a workspace of their own to open it from.
       if (!rows.length && me.staff_email) { await api.createWorkspace("Placetta team", normalize("Placetta team", {})); rows = await api.myWorkspaces(); }
+      // A store plan paid on the website before there was an account (src/cloud/paidStart.ts): it goes in a workspace of
+      // theirs that has no plan, else in a new one made from what they typed there. The server decides, once.
+      const paidId = api.PREVIEW ? null : pendingPaid();
+      let clearing = false;
+      if (paidId) {
+        // early access is on: the checkout they came back with is their code (public.store_start_admit)
+        if (!rows.length) {
+          const access = await api.accessStatus();
+          if (!access.open && !(await api.admitPaid(paidId))) { setPhase({ k: "early", email: me.email, waitlisted: access.waitlisted }); return; }
+        }
+        const owned = rows.filter(r => r.role === "owner").sort((a, b) => Number(b.id === wsId) - Number(a.id === wsId)).map(r => r.id);
+        let got = await openPaid(paidId, owned);
+        if ("code" in got && got.code === "none") {
+          const bought = await peekPaid(paidId).catch(() => null), line = bought?.line ?? "", coming = bought?.state === "clearing";
+          const made = atOnce ? await (await later()).openFromLine(line, lang) : null;
+          if (!made) { setPhase({ k: "onboard", email: me.email, agreed: agreed === UPDATED, line, note: coming ? L(B("Your bank is still sending the payment, and your plan switches on when it arrives. Meanwhile, tell us what you're opening and where.", "您的银行仍在处理付款，到账后方案会自动开通。现在可以先告诉我们您要开什么店、开在哪里。"))
+            : L(B("Your store plan is paid. Tell us what you're opening and where, and Odelia starts.", "您的门店方案已付款。告诉我们您要开什么店、开在哪里，Odelia 就开始。")) }); return; }
+          got = await openPaid(paidId, [made]); rows = await api.myWorkspaces(); wsId = made;
+        }
+        if ("ws" in got) { wsId = got.ws; notice = L(B("Payment received. Your store plan is on.", "已收到付款，门店方案已开通。")); }
+        else if (got.code === "clearing" || got.code === "upstream_error") clearing = true;   // the pay screen keeps asking
+        else notice = (lang === "zh" && got.message_zh) || got.message;
+      }
       // Headquarters: franchisees that shared their stores with this email (read only, never forces onboarding)
       const hq = await api.hqStores().catch(() => [] as HqRow[]);
       const row = rows.find(r => r.id === wsId) ?? rows[0];
@@ -555,6 +645,9 @@ export function CloudRoot() {
         // joins the waitlist before their first workspace; the database holds the same line (public.create_workspace)
         const access = await api.accessStatus();
         if (!access.open) { setPhase({ k: "early", email: me.email, waitlisted: access.waitlisted }); return; }
+        // what they typed on the website, when it says what and where: their plan opens, and nobody answers twice
+        const line = readHandoff()?.line, made = atOnce && line ? await (await later()).openFromLine(line, lang) : null;
+        if (made) { void open(made); return; }
         setPhase({ k: "onboard", email: me.email, agreed: agreed === UPDATED, note: lapsed });
         return;
       }
@@ -607,7 +700,7 @@ export function CloudRoot() {
           : (lang === "zh" ? "AWS Marketplace 未能完成设置，未收取任何费用。请在 AWS Marketplace 中重试，或联系 support@placetta.com。" : "AWS Marketplace couldn't finish setting up. Nothing was charged. Try again from AWS Marketplace, or write to support@placetta.com.");
         history.replaceState(null, "", location.pathname + location.search);
       }
-      const backFromCheckout = params.get("billing") === "success";
+      const backFromCheckout = params.get("billing") === "success" || clearing;
       if ([...params.keys()].length) history.replaceState(null, "", location.pathname + location.hash);
       void api.rememberLang(lang);
       // Paid customers only (migration 20261204150000_paid_only): without a paid plan, the free plan preview and the
@@ -654,7 +747,8 @@ export function CloudRoot() {
         if (r.kind === "session" || signedInHere.current) {
           const u = (await api.getSession().catch(() => null))?.user;
           const fresh = !!u?.created_at && Date.now() - Date.parse(u.created_at) < 30 * 60_000;
-          if (u?.email && (r.kind === "session" || fresh)) { setPhase({ k: "verified", email: u.email, fresh, texted: !api.PREVIEW && !!pendingStart() }); return; }
+          // no pause for someone whose plan is waiting: it opens
+          if (u?.email && (r.kind === "session" || fresh) && !pendingPaid() && !readHandoff()?.line) { setPhase({ k: "verified", email: u.email, fresh, texted: !api.PREVIEW && !!pendingStart() }); return; }
         }
         void open(wanted());
       });
@@ -691,11 +785,15 @@ export function CloudRoot() {
     onNew={() => setPhase({ k: "onboard", email: phase.email, back: "" })} onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} /></Suspense>;
   if (phase.k === "partner") return <Suspense fallback={wait}><PartnerHome lang={lang} setLang={setLang} email={phase.email}
     onNew={() => setPhase({ k: "onboard", email: phase.email, back: "" })} onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} /></Suspense>;
-  const signIn = <SignIn lang={lang} start={start?.peek?.status === "ok" ? start.peek : null} note={linkNote} key={linkNote ? "note" : "plain"} />;
+  const signIn = paid === undefined ? opening : <SignIn lang={lang} start={start?.peek?.status === "ok" ? start.peek : null} note={linkNote} paid={paid} onPlan={() => setPlanFirst(true)} key={paid ? "paid" : linkNote ? "note" : "plain"} />;
+  // the plan before the account, however they came: the website's answers, a link that carries their own words (?line=:
+  // an AI assistant's answer, a partner's plan box, a message from us), or the button on the sign-in screen. Never for
+  // someone who has paid, or who came for an account (?account=1), or whose plan Odelia texted.
+  const planned = paid === null && !toAccount() && start?.peek?.status !== "ok" && (planFirst || !!readHandoff() || !!embedLine());
   return (
     <Frame lang={lang} setLang={setLang}><Suspense fallback={opening}>
       {phase.k === "loading" && opening}
-      {phase.k === "signin" && (readHandoff() ? <PlanFirst lang={lang}>{signIn}</PlanFirst> : signIn)}
+      {phase.k === "signin" && (planned ? <PlanFirst lang={lang}>{signIn}</PlanFirst> : signIn)}
       {phase.k === "claim" && <ClaimStart lang={lang} email={phase.email} token={phase.token} peek={phase.peek} onDone={(id, n) => { setStart(null); void open(id, n); }} onSkip={() => { clearStart(); setStart(null); void open(wanted()); }} />}
       {phase.k === "welcome" && <SetPassword lang={lang} invited onDone={() => void open(wanted())} onCancel={() => void open(wanted())} />}
       {phase.k === "recover" && <SetPassword lang={lang} onDone={recovered} onCancel={() => { recovering.current = false; void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
@@ -722,12 +820,13 @@ export function CloudRoot() {
         onGo={() => void open(wanted())}
         onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "pay" && <Paywall lang={lang} email={phase.email} row={phase.row} rows={phase.rows} pending={phase.pending}
+        settle={async id => { const p = pendingPaid(); if (p) await openPaid(p, [id]); }}
         onPaid={() => void open(phase.row.id)} onSwitch={id => void open(id)}
         onHq={phase.hq.length ? () => setPhase({ k: "hq", email: phase.email, rows: phase.hq }) : undefined}
         onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "early" && <EarlyAccess lang={lang} email={phase.email} waitlisted={phase.waitlisted} onIn={() => void open(wanted())}
         onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
-      {phase.k === "onboard" && <Onboard lang={lang} email={phase.email} agreedAtSignup={!!phase.agreed} note={phase.note} onCreated={id => void open(id)} onCancel={phase.back !== undefined ? () => void open(phase.back!) : undefined} />}
+      {phase.k === "onboard" && <Onboard lang={lang} email={phase.email} agreedAtSignup={!!phase.agreed} note={phase.note} line={phase.line} onCreated={id => void open(id)} onCancel={phase.back !== undefined ? () => void open(phase.back!) : undefined} />}
       {phase.k === "error" && <div className="gate-card"><h1>{L(B("Something went wrong.", "出了点问题。"))}</h1><p className="gate-sub">{phase.msg}</p><button type="button" className="sbtn ink" onClick={() => void open(wanted())}>{L(B("Try again", "重试"))}</button></div>}
     </Suspense></Frame>
   );

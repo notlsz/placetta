@@ -34,6 +34,8 @@ import type { Concept } from "./forms/meaning";
 import { assemblyAt, assemblyWhy, seatsSet } from "./plan/seatsStep";
 import { seatsLine } from "./plan/seatsLines";
 import { seatsSaid } from "./plan/seats";
+import { HOURS_LINE, MORE_THAN_PLACE, notStoreHoursLine, notStorePhoneLine, OPEN, PHONE_LINE, storeLine } from "./connectorFacts";
+import { contactClean, contactSet, type ContactWhat } from "./storeContact";
 
 export type ReplicaKind = "same" | "covered" | "new" | "not_needed";
 export type ReplicaRow = {
@@ -83,7 +85,7 @@ export type TargetPlan = {
   asksSeats: boolean;              // its seats decide a permit here, or one of its forms asks for them
 };
 /** The facts asked for each new location, in one batched form. Anything left blank stays blank. */
-export type LocationFacts = { address?: string; sqft?: string; opening?: string; seats?: string };
+export type LocationFacts = { address?: string; sqft?: string; opening?: string; seats?: string; phone?: string; hours?: string };
 
 /** The seats typed for one location ("90", "1,200", "９０"): a whole number from 1 to 99,999, or nothing. */
 export const seatsTyped = (v: string | undefined): number | undefined => {
@@ -485,6 +487,11 @@ function ownApp(t: Application, storeId: string, remap: Map<string, string>, w: 
  *  anything Odelia only estimated there. */
 const LOCAL_LINE = /address|street|city|zip|postal|county|premises|location|parcel|apn|square f|sq\.? ?ft|floor area|gross area|area of|面积|地址|date|opening|lease|landlord|occupan|seats?|seating|capacity/i;
 
+/** A line that asks for the store's own phone (not the owner's, a cell or a fax): one location's, never the template's. */
+const storePhoneLine = (f: Field) => PHONE_LINE.test(f.label.en) && !notStorePhoneLine(f.label.en);
+/** A line that asks when the store is open. */
+const storeHoursLine = (f: Field) => HOURS_LINE.test(f.label.en) && !notStoreHoursLine(f.label.en);
+
 /** The new store's forms, filled three ways, nearest first: this location's own details; the same official form the
  *  source store already filled (its template: menu, hours, equipment, contacts, answered once and reused, so the
  *  second store's packet starts nine tenths done); then the business's approved facts. A template line keeps its
@@ -505,7 +512,7 @@ function fillFrom(apps: Application[], src: SourceFacts, place: string, facts?: 
         if (f.value && f.value !== was) return { ...f, from: /address|street|city|zip|county|premises|location/i.test(f.label.en) ? here : from };
         if (!f.value && facts?.sqft && AREA.test(f.label.en)) return { ...f, value: facts.sqft, from: here };
         if (!f.value && seats && seatsLine(f)) return { ...f, value: String(seats), from: here };
-        if (!f.value && twin && !LOCAL_LINE.test(f.label.en)) {
+        if (!f.value && twin && !LOCAL_LINE.test(f.label.en) && !storePhoneLine(f)) {
           const t = twin.fields.find(x => x.id === f.id);
           if (t?.value && !t.confirm) return { ...f, value: t.value, from: tpl, ...(t.quote ? { quote: t.quote } : {}) };
         }
@@ -594,6 +601,16 @@ export function seatsAsked(w: Workspace, s: Store): boolean {
   return !!src && asksSeats(src.what, s.address, w.apps.filter(a => (s.apps ?? []).includes(a.id)));
 }
 
+/** Which of the store's phone and hours the batched form asks beside the rest (docs/AUTONOMY.md item 102): only for a
+ *  copy, only what isn't on the store yet (from the owner or a connected app) and isn't waiting under it for the owner's
+ *  answer, and only where one of its own open applications has a line that asks for it. Never holds the form open. */
+export function contactAsked(w: Workspace, s: Store): ContactWhat[] {
+  if (!s.replica) return [];
+  const mine = w.apps.filter(a => (s.apps ?? []).includes(a.id) && OPEN.has(a.status) && !a.yours);
+  const asks = (what: ContactWhat) => mine.some(a => a.fields.some(f => (what === "phone" ? storePhoneLine(f) || (storeLine(f) && MORE_THAN_PLACE(f.label.en) && /phone/i.test(f.label.en)) : storeHoursLine(f))));
+  return (["phone", "hours"] as const).filter(what => !s[what]?.trim() && !(what === "phone" ? s.phoneApp : s.hoursApp) && asks(what));
+}
+
 /** Open every location after the owner's one approval: each a new store with its own applications (in the normal
  *  pipeline, status as the plan left them: nothing filed, nothing put up for approval), the company's shared steps
  *  pointed at by reference, and the facts asked for each location in place. Returns the workspace, untouched when the
@@ -644,7 +661,7 @@ export function fillByMeaning(apps: Application[], w: Workspace, here?: Location
 }
 
 export function openLocations(w: Workspace, source: string, targets: ReplicaTarget[], today: string): Workspace {
-  const facts = Object.fromEntries(targets.map(t => [t.place, { address: t.address, sqft: t.sqft, opening: t.opening, seats: t.seats }]));
+  const facts = Object.fromEntries(targets.map(t => [t.place, { address: t.address, sqft: t.sqft, opening: t.opening, seats: t.seats, phone: t.phone, hours: t.hours }]));
   const r = replicate(w, source, targets.map(t => t.place), { today, facts });
   if (!r) return w;
   const ids = new Set(w.apps.map(a => a.id));
@@ -663,7 +680,29 @@ export function openLocations(w: Workspace, source: string, targets: ReplicaTarg
     const city = t.label.en.split(",")[0];
     if (!locations.some(l => lc(l.name.en) === lc(city))) locations = [...locations, { id: slug(city), name: B(city, t.label.zh.split("（")[0]), county: t.state ? countyOf(city, t.state) : B(t.label.en.split(",").pop()!.trim(), t.label.zh), state: "mapping" }];
   }
-  return { ...w, stores, apps, locations };
+  let out: Workspace = { ...w, stores, apps, locations };
+  for (const t of r.targets) out = contactOnto(out, t.storeId, facts[t.place] ?? {});
+  return out;
+}
+
+/** A copy's phone and hours from the batched form or replicate_store (item 102): saved on the store as the owner's, and
+ *  on every open line of its own forms that asks, as the store's page does (contactSet). Only what contactAsked asks: a
+ *  phone or hours already on the store, or one an app holds for the owner's answer, is left to the store's page. A
+ *  template's hours from the store it copies give way to the owner's; a line someone typed never does. */
+function contactOnto(w: Workspace, id: string, f: LocationFacts): Workspace {
+  let out = w;
+  for (const what of ["phone", "hours"] as const) {
+    const v = contactClean(what, f[what] ?? ""), s = out.stores?.find(x => x.id === id);
+    if (!v || !s || !contactAsked(out, s).includes(what)) continue;
+    const own = new Set(s.apps ?? []);
+    const apps = what === "phone" ? out.apps : out.apps.map(a => (!own.has(a.id) || !OPEN.has(a.status) || a.yours ? a : { ...a, fields: a.fields.map(x => {
+      if (!storeHoursLine(x) || !/^Template:/.test(x.from?.en ?? "")) return x;
+      const { quote: _q, from: _f, ...bare } = x;
+      return { ...bare, value: "" };
+    }) }));
+    out = contactSet({ ...out, apps }, id, what, v, "you").ws;
+  }
+  return out;
 }
 
 /** The batched form's answers for stores already opened: each store's address, square footage, opening
@@ -690,6 +729,7 @@ export function setLocationFacts(w: Workspace, byStore: Record<string, LocationF
       apps: out.apps.map(a => by.get(a.id) ?? a),
       stores: (out.stores ?? []).map(x => (x.id === id ? { ...x, address, ...(opening ? { plannedOpen: opening } : {}), replica: { ...x.replica!, ...(sqft ? { sqft } : {}) } } : x)),
     };
+    out = contactOnto(out, id, f);
   }
   return out;
 }

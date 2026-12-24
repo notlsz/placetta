@@ -23,7 +23,7 @@ import type { Gate, Road } from "./road";
    is the same room, with the papers that run out in it.
 
    The words, the buttons and the bar of segments under it are HTML, so it reads and works the same without the picture:
-   where WebGL2 is missing or the screen asks for less motion, nothing is lost but the show. It costs nothing to run: no
+   where WebGL2 is missing or a computer has no graphics card, nothing is lost but the show. It costs nothing to run: no
    map service is asked and there is no key. Standing still, it is drawn a few dozen times, each through another point of
    the lens, gets as clear as a photograph, and then isn't drawn again. */
 
@@ -36,12 +36,21 @@ const EXIT: Record<string, string> = { FR: "SORTIE", BE: "SORTIE", ES: "SALIDA",
 const TURN: Record<Exclude<Gate["state"], "later">, [string, string]> = { done: ["Approved", "已批准"], you: ["Your turn", "轮到您"], agency: ["In review", "审核中"], odelia: ["In progress", "办理中"] };
 const stillPage = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const breath = (ms = 0) => new Promise<void>(r => setTimeout(r, ms));
-/** A computer that draws without a graphics card gets still pictures and fewer looks, never a slide show. */
+/** A browser that draws on the processor, with no graphics card. */
 const byHand = (gl: WebGL2RenderingContext | null) => { const x = gl?.getExtension("WEBGL_debug_renderer_info"), n = gl && x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : ""; return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n); };
+/** No graphics card: a picture took it four or five seconds, for a minute, and while it drew nothing on the page could be
+ *  pressed (docs/LESSONS.md, 2026-12-24). It gets the words and the bar, which say all of it. Asked once, before anything is
+ *  built. A check that needs the picture's own buttons on such a machine asks for it: <html data-road="hand">, or "full". */
+let none: boolean | undefined;
+const noCard = () => {
+  if (document.documentElement.dataset.road) return false;
+  if (none === undefined) { try { const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); none = !gl || byHand(gl); gl?.getExtension("WEBGL_lose_context")?.loseContext(); } catch { none = true; } }
+  return none;
+};
 
 export default function RoadView({ store, road, onOpen, onAsk }: { store: Store; road: Road; onOpen?: (app: string) => void; onAsk?: (say: string) => void }) {
   const { b, ws, lang, cloud } = useApp(), zh = lang === "zh";
-  const n = road.gates.length, opening = road.kind === "opening", [at, setAt] = useState(Math.min(road.at, n)), [whole, setWhole] = useState(true), [soon, setSoon] = useState(false), [plain, setPlain] = useState(false), [where, setWhere] = useState<{ street?: string; real: boolean } | null>(null);
+  const n = road.gates.length, opening = road.kind === "opening", [at, setAt] = useState(Math.min(road.at, n)), [whole, setWhole] = useState(true), [soon, setSoon] = useState(false), [plain, setPlain] = useState(noCard), [where, setWhere] = useState<{ street?: string; real: boolean } | null>(null);
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), pins = useRef<(HTMLButtonElement | null)[]>([]), shopPin = useRef<HTMLSpanElement>(null);
   const states = road.gates.map(g => g.state).join(), names = road.gates.map(g => b(g.name) + (opening ? "" : b(g.line))).join("|"), brandName = b(ws.business) || b(store.name), layout = useMemo(() => layoutOf(road), [states, names, road.kind]); // eslint-disable-line react-hooks/exhaustive-deps
   // at the last step it is opening day, whatever today is
