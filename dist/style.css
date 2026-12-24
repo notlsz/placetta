@@ -157,14 +157,16 @@ body[data-view=gift] .top,body[data-view=gift] .foot,body[data-view=gift] main>s
 .under canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.uTag{pointer-events:none}.uSky{cursor:grab;touch-action:none;outline-offset:-3px}.uSky:active{cursor:grabbing}
 .uBack,.gBack{position:absolute;z-index:2;top:max(12px,env(safe-area-inset-top));left:calc(var(--gut) - 10px);height:48px;padding:0 10px;border:0;background:none;color:#fff;font-size:18px;font-weight:500;line-height:1;cursor:pointer}
 .uFoot{position:absolute;left:0;right:0;bottom:0;display:grid;justify-items:start;padding:var(--rise,110px) var(--gut) calc(26px + env(safe-area-inset-bottom));background:linear-gradient(rgba(7,10,34,0),rgba(7,10,34,.62) 55%,rgba(7,10,34,.8));pointer-events:none;text-shadow:0 1px 14px rgba(7,10,34,.6)}
-.uFoot h2{font-size:clamp(32px,3.6vw,54px)}.uFoot p{margin-top:8px;font-size:18px;line-height:1.4}.uBtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;pointer-events:auto;text-shadow:none;width:100%}.uNights{margin-bottom:16px;pointer-events:auto;text-shadow:none}.uNights button{height:40px}
+.uFoot h2{font-size:clamp(32px,3.6vw,54px)}.uFoot p{margin-top:8px;font-size:18px;line-height:1.4;text-wrap:balance}.uBtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;pointer-events:auto;text-shadow:none;width:100%}.uNights{margin-bottom:16px;pointer-events:auto;text-shadow:none}.uNights button{height:40px}
 .uSend{pointer-events:auto;text-shadow:none;margin-top:8px;font-size:17px}.uFoot,.uBack{opacity:0;transition:opacity .9s}.under.ready .uFoot,.under.ready .uBack{opacity:1}
 .under.held .uFoot h2,.under.held .uFoot p{animation:away 1.2s 4.5s forwards}@keyframes away{to{opacity:0}}
+.uCode{position:absolute;right:var(--gut);bottom:26px;display:flex;align-items:center;gap:22px;opacity:0;transition:opacity .9s;pointer-events:none}.uCode[hidden]{display:none}.under.ready .uCode{opacity:1}.uCode p{margin:0;font-size:18px;font-weight:500;line-height:1.45;text-align:right;white-space:pre-line;text-shadow:0 1px 14px rgba(7,10,34,.6)}.uCode span{display:block;width:148px;height:148px;padding:15px;border-radius:18px;background:#fff;color:var(--ink)}.uCode svg{display:block;width:100%;height:100%}
+.skyfirst .top{z-index:41;color:#fff}.skyfirst .toplink{display:none}
 .uFind{position:absolute;z-index:1;display:grid;justify-items:center;gap:6px;transform:translate(-50%,-50%);font-size:17px;font-weight:500;line-height:1;pointer-events:none;text-shadow:0 1px 10px rgba(7,10,34,.8)}
 body[data-view=gift] .giftBar .btn:not(:focus-visible){outline:0}
 @media (max-width:900px){
   body{font-size:18px}
-  .top{justify-content:space-between}.toplink.more{display:none}
+  .top{justify-content:space-between}.toplink.more{display:none}.uCode{display:none}
   .hero{flex-direction:column;align-items:stretch;justify-content:flex-end}
   /* sized so that the button is on the first screen even with a browser's own bars around it */
   .heroMoon{--d:min(112vw,43svh);right:calc(var(--d)*-.2);top:calc(var(--d)*-.17)}
