@@ -181,7 +181,13 @@
 
 </main>
 
-<footer class="foot"><p>月面数据：NASA 科学可视化工作室。NASA 没有为本店背书。城市数据：GeoNames，CC BY 4.0。星星和星官：XHIP 星表，由 <a href="/sky/LICENSE.txt">d3-celestial</a> 整理，© Olaf Frohn。钢琴音色：<a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand</a>，Alexander Holm 录制，CC BY 3.0。</p><p><a href="/zh/tonight">今晚的星空</a> <a href="/zh/birthday-moon">生日月相</a> <a href="/zh/star-map">星空图</a> <a href="/zh/2027">2027 月亮历</a> <a href="/zh/match">月亮测试</a> <a href="/zh">店面</a> <a href="/zh/terms">条款</a> <a href="/zh/privacy">隐私</a> <a href="/77" lang="en">English</a></p></footer>
+<footer class="foot" id="foot">
+  <canvas class="fStars" width="16" height="16" aria-hidden="true"></canvas><canvas class="fMoon" width="16" height="16" aria-hidden="true"></canvas><canvas class="fMoon" width="16" height="16" aria-hidden="true"></canvas>
+  <div class="fSay"><h2><span class="nb">天上那一轮，</span><span class="nb">免费。</span></h2><p class="lead" id="fNow">出去，抬头看。</p><div class="pair"><a class="btn light" href="#start" data-pick>挑你们的那一晚</a><a class="btn glass" href="/zh/tonight">阴天？也能看见它</a></div></div>
+  <div class="fSky" aria-hidden="true"></div>
+  <div class="fName"><span class="vh">那晚的月亮</span><span class="fRow" aria-hidden="true">那晚的</span><span class="fRow"><span aria-hidden="true">月亮</span><a class="fO" href="/zh/tonight" aria-label="今晚的月亮"><i></i><small>今晚</small></a><a class="fO mine" href="#start" data-pick aria-label="你们的月亮：挑一晚"><i></i><small>你们的</small></a></span></div>
+  <div class="fEnd"><nav class="fNav" aria-label="更多"><a class="long" href="/zh/up">在月亮上留一句话</a> <a href="/zh/tonight">今晚的星空</a> <a href="/zh/birthday-moon">生日月相</a> <a href="/zh/star-map">星空图</a> <a href="/zh/2027">2027 月亮历</a> <a href="/zh/match">月亮测试</a> <a href="/zh">店面</a> <a href="mailto:support@placetta.com">写信给我们</a> <a href="/zh/terms">条款</a> <a href="/zh/privacy">隐私</a> <a href="/77" lang="en">English</a></nav><p class="fine">月面数据：NASA 科学可视化工作室。NASA 没有为本店背书。城市数据：GeoNames，CC BY 4.0。星星和星官：XHIP 星表，由 <a href="/sky/LICENSE.txt">d3-celestial</a> 整理，© Olaf Frohn。钢琴音色：<a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand</a>，Alexander Holm 录制，CC BY 3.0。</p></div>
+</footer>
 <div class="bar" id="bar0" hidden><a class="btn dark" id="pick0" href="#start"><span>挑你们的那一晚</span><span>先看不要钱</span></a></div>
 <div class="bar" id="bar" hidden><button class="btn dark" id="buy2" type="button"><span data-what></span><span data-cost></span></button></div>
 <dialog class="save" id="save" aria-labelledby="sTip"><img id="sPic" alt="你的图"><video id="sVid" playsinline controls hidden></video><p id="sTip"></p><button class="btn dark wide" id="sGo" type="button" autofocus>保存</button><button class="btn plain" id="sLink" type="button">复制链接</button><button class="txt" id="sClose" type="button">关闭</button></dialog>
