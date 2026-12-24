@@ -48,8 +48,8 @@ $("#tool").addEventListener("click", e => {
 $("#again").addEventListener("click", () => { reset("bank"); $("#sign").scrollIntoView({ block: "start" }); });
 $("#less").addEventListener("click", () => { S.n = Math.max(1, S.n - 1); answer(); }); $("#more").addEventListener("click", () => { S.n = Math.min(9, S.n + 1); answer(); });
 
-const home = () => (HOME || location.href.split(/[?#]/)[0].replace(/[^/]*$/, "").replace(/cards\/$/, "")) + (L === "zh" ? "zh" : "");
-const link = f => home() + "?f=" + f;
+const home = () => (HOME || location.href.split(/[?#]/)[0].replace(/[^/]*$/, "").replace(/cards\/$/, "")) + (L === "zh" ? "abroad-zh" : "abroad");
+const link = f => home() + "?f=" + f + "#stuck";
 const toast = t => { const e = document.createElement("div"); e.className = "toast"; e.setAttribute("role", "status"); e.textContent = t; body.append(e); setTimeout(() => e.remove(), 2600); };
 for (const b of document.querySelectorAll("[data-open]")) b.addEventListener("click", async () => {
   $("#" + b.dataset.open).showModal(); if (b.dataset.open === "line") await code();

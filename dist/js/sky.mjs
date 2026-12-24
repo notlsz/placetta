@@ -9,4 +9,6 @@ export async function sky(a, b, when, late, km, { record = wx.record, wait = ms 
   }
   return out;
 }
+// Calm is calm. A day with some rain or low cloud, but nothing severe, is called mild.
+export const grade = l => { const v = verdict(l); return v === "fine" && !l.every(o => /^No rain/.test(o.s.text)) ? "mild" : v; };
 export const verdict = l => l.every(o => !o.s) ? "fail" : l.some(o => o.s?.helps) ? "bad" : l.every(o => o.s) ? "fine" : "half";

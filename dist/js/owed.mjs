@@ -8,7 +8,7 @@ export const LAW = {
   USD: { cur: "USD", name: "Airline Cancellation and Delay Dashboard", t: "US Department of Transportation, what airlines promise", z: "美国交通部，各航空公司的承诺（英文）", u: "https://www.transportation.gov/airconsumer/airline-cancellation-delay-dashboard" }
 };
 // What US airlines promise for delays of their own making, from the Department's table: 2 meals after three hours and a hotel overnight, 1 meals only.
-export const PROMISE = { AA: 2, DL: 2, UA: 2, WN: 2, B6: 2, AS: 2, F9: 1 };
+export const PROMISE = { AA: 2, DL: 2, UA: 2, WN: 2, B6: 2, AS: 2, HA: 2, G4: 2, F9: 1 };
 export const FEE = { firm: "AirHelp", cut: .35, court: .5, u: "https://airhelp.com/en/price-list/" };
 export const WHATS = ["late", "missed", "cancelled", "bumped"], NOTICE = ["d0", "d7", "d14"], WHY = ["broken", "crew", "own", "weather", "tower", "unsaid"];
 // How late at the last airport on the ticket, in hours: the lower end of each answer. "none" never flew.
