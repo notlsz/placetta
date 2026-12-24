@@ -114,7 +114,7 @@ dialog .btn{margin-top:14px;width:100%}.fine{margin-top:14px;font-size:15px;line
 .offer{background:var(--field,#7cc8ff);padding:24px 22px 20px}.offer h2{font-size:30px;line-height:1.05}.offer .why{margin-top:10px;font-size:16px;line-height:1.4;text-wrap:pretty}
 .offer form{display:flex;gap:10px;margin-top:16px}.offer input{flex:1;height:56px;margin:0;padding:0 16px;border:0;border-radius:14px;background:var(--paper);font-size:17px;outline-offset:2px}.offer .btn{width:auto;min-height:56px;margin:0;padding:0 22px;font-size:20px;border-radius:14px;white-space:nowrap}.offer .err{margin-top:10px;font-weight:700}.offer .fine{margin-top:12px;font-size:14px;line-height:1.4}
 .soon{margin-top:16px;font-weight:700;font-size:17px;line-height:1.35;max-width:23em;text-wrap:balance}.soon:empty{display:none}
-.offer .links{display:flex;gap:22px;margin-top:8px}
+.offer .links{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}.links a.link{display:inline-flex;align-items:center;color:inherit}
 .show .offer form{display:grid;gap:10px;margin-top:14px}.show .offer .links{margin-top:4px}.show .offer .fine{margin-top:4px}
 .show .offer{position:fixed;z-index:5;right:28px;bottom:28px;width:460px;padding:26px 26px 22px;border-radius:22px;box-shadow:0 10px 0 rgba(20,20,20,.18);animation:up .32s cubic-bezier(.2,.9,.3,1)}
 @keyframes up{from{transform:translateY(110%)}}@media(prefers-reduced-motion:reduce){.show .offer{animation:none}}
