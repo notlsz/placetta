@@ -1,0 +1,1 @@
+{ "version": 1, "include": ["/*"], "exclude": ["/r/*", "/stats.json", "/f/*", "/c/*", "/es/c/*", "/zh/c/*", "/app.js", "/es/app.js", "/zh/app.js", "/style.css", "/icon.png", "/card-en.jpg", "/card-es.jpg", "/card-zh.jpg", "/yellow.webp", "/yellow-s.webp", "/blue.webp", "/blue-s.webp", "/tiny-y.webp", "/tiny-b.webp"] }
