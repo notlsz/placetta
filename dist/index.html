@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tor Network</title>
+    
+    <!-- Open Graph (iMessage, WhatsApp, Discord, Slack, etc.) -->
+    <meta property="og:title" content="Tor — The Professional Network for Creator Collaborations" />
+    <meta property="og:description" content="Stop wasting time in DMs. Find verified creator partners, automate contracts, and get paid." />
+    <meta property="og:image" content="https://placehold.co/1200x630/2563eb/2563eb.png" />
+    <meta property="og:url" content="https://ais-dev-yik6rpjzz5qc4roy3d3xvb-2526336621.us-west2.run.app" />
+    <meta property="og:type" content="website" />
+
+    <!-- Twitter/X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://placehold.co/1200x630/2563eb/2563eb.png" />
+
+    <!-- Apple Messages specific -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+    <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      // Initialize theme and settings
+      try {
+        const storedTheme = localStorage.getItem('app_theme_color') || 'klein';
+        const storedSize = localStorage.getItem('app_text_size') || 'normal';
+        
+        document.documentElement.setAttribute('data-theme', storedTheme);
+        document.documentElement.setAttribute('data-size', storedSize);
+
+        if (localStorage.theme === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (_) {}
+
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              zinc: {
+                950: '#050505', // Deep black
+                900: '#111111',
+                850: '#181818', 
+                800: '#222222',
+                700: '#3f3f46',
+                600: '#52525b',
+                500: '#71717a',
+                400: '#a1a1aa',
+                300: '#d4d4d8',
+                200: '#e5e5e5',
+                100: '#f5f5f5',
+                50: '#ffffff',
+              },
+              brand: {
+                accent: 'var(--brand-accent)', 
+                hover: 'var(--brand-hover)', 
+              }
+            },
+            fontFamily: {
+              sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+              display: ['system-ui', '-apple-system', 'sans-serif'],
+            },
+            animation: {
+              'fade-in': 'fadeIn 0.5s ease-in-out',
+            },
+            keyframes: {
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' },
+              }
+            }
+          },
+        },
+      };
+    </script>
+    <style>
+      :root {
+        --brand-accent: #cbe4f9; 
+        --brand-hover: #87CEFA;
+      }
+
+      /* Stanley Cup / Pastel Themes */
+      
+      /* Klein (Default) */
+      [data-theme='klein'] { --brand-accent: #cbe4f9; --brand-hover: #87CEFA; }
+      
+      /* Carbon / Black */
+      [data-theme='carbon'] { --brand-accent: #18181b; --brand-hover: #27272a; }
+      [data-theme='black'] { --brand-accent: #000000; --brand-hover: #171717; }
+      
+      /* Rose Quartz (Pink) */
+      [data-theme='rose_quartz'] { --brand-accent: #DB8FA1; --brand-hover: #C97A8D; }
+      
+      /* Eucalyptus (Sage) */
+      [data-theme='eucalyptus'] { --brand-accent: #7FA99B; --brand-hover: #6B9485; }
+      
+      /* Cream / Dune (Tan) */
+      [data-theme='cream'] { --brand-accent: #C4A484; --brand-hover: #B08F6F; }
+      
+      /* Iris (Periwinkle) */
+      [data-theme='iris'] { --brand-accent: #7C83BC; --brand-hover: #686EA5; }
+      
+      /* Pool (Teal/Blue) */
+      [data-theme='pool'] { --brand-accent: #5DA9C2; --brand-hover: #4B92AA; }
+      
+      /* Citron (Muted Lime) */
+      [data-theme='citron'] { --brand-accent: #A8B058; --brand-hover: #949C46; }
+      
+      /* Driftwood (Taupe) */
+      [data-theme='driftwood'] { --brand-accent: #8C8377; --brand-hover: #787065; }
+      
+      /* Orchid (Mauve) */
+      [data-theme='orchid'] { --brand-accent: #B58AA5; --brand-hover: #9E758F; }
+      
+      /* Fog (Blue Grey) */
+      [data-theme='fog'] { --brand-accent: #8FA2B5; --brand-hover: #798C9F; }
+      
+      /* Tigerlily (Peach/Orange) */
+      [data-theme='tigerlily'] { --brand-accent: #E08E6D; --brand-hover: #CC7B5A; }
+
+      /* New Pastel Options */
+      [data-theme='pastel_pink'] { --brand-accent: #F472B6; --brand-hover: #DB2777; }
+      [data-theme='pastel_yellow'] { --brand-accent: #FBBF24; --brand-hover: #D97706; }
+      [data-theme='pastel_green'] { --brand-accent: #4ADE80; --brand-hover: #16A34A; }
+      [data-theme='pastel_blue'] { --brand-accent: #60A5FA; --brand-hover: #2563EB; }
+      [data-theme='pastel_red'] { --brand-accent: #F87171; --brand-hover: #DC2626; }
+      [data-theme='pastel_orange'] { --brand-accent: #FB923C; --brand-hover: #EA580C; }
+      [data-theme='pastel_violet'] { --brand-accent: #A78BFA; --brand-hover: #7C3AED; }
+      [data-theme='pastel_brown'] { --brand-accent: #A89F91; --brand-hover: #787065; }
+      [data-theme='pastel_turquoise'] { --brand-accent: #2DD4BF; --brand-hover: #0D9488; }
+
+      /* Text Sizing */
+      [data-size='normal'] { font-size: 16px; }
+      [data-size='medium'] { font-size: 18px; }
+      [data-size='large'] { font-size: 20px; }
+
+      body {
+        font-family: 'Inter', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        font-size: 1rem;
+        background-color: #050505;
+      }
+      
+      /* Subtle noise texture overlay */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 9999;
+      }
+
+      ::selection {
+        background: var(--brand-accent);
+        color: white;
+      }
+      input, button, textarea {
+        outline: none;
+      }
+      /* Removed global focus styles to allow component-level control */
+      input:focus, textarea:focus {
+        outline: none;
+        box-shadow: none;
+      }
+
+      /* Custom Scrollbar - Minimal */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background-color: #555;
+      }
+      ::-webkit-scrollbar-corner {
+        background: transparent;
+      }
+      
+      /* Firefox */
+      html {
+        scrollbar-width: thin;
+        scrollbar-color: #333 transparent;
+      }
+
+      .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+      }
+      .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+      }
+    </style>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Anton&display=swap" rel="stylesheet">
+
+  <style>.font-mc{font-family:"Anton","Impact","Arial Narrow",sans-serif!important;font-weight:400!important;letter-spacing:-0.005em!important;line-height:0.92!important}</style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "d3": "https://aistudiocdn.com/d3@^7.9.0",
+    "react-router-dom": "https://aistudiocdn.com/react-router-dom@^7.9.6",
+    "@supabase/supabase-js": "https://aistudiocdn.com/@supabase/supabase-js@^2.86.0",
+    "vite": "https://aistudiocdn.com/vite@^7.2.4",
+    "@vitejs/plugin-react": "https://aistudiocdn.com/@vitejs/plugin-react@^5.1.1",
+    "recharts": "https://aistudiocdn.com/recharts@^2.12.7"
+  }
+}
+</script>
+  <script type="module" crossorigin src="/assets/index-DPJlJbwo.js"></script>
+</head>
+  <body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-brand-accent selection:text-white">
+    <div id="root"></div>
+  </body>
+</html>
