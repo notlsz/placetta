@@ -138,7 +138,7 @@ body[data-view=make] .top,body[data-view=yours] .top,.docpage .top{color:var(--i
 body[data-view=yours] main>section:not(.yours),body[data-view=yours] .toplink{display:none}
 
 .save{border:0;border-radius:24px;padding:20px;width:min(92vw,430px);color:var(--ink);gap:14px;text-align:center}.save[open]{display:grid}.save::backdrop{background:rgba(8,12,40,.72)}
-.save video{width:auto;max-width:100%;max-height:58svh;margin:0 auto;display:block;border-radius:16px;background:#070A22}.save video[hidden]{display:none}.save img{width:auto;max-width:100%;max-height:52svh;margin:0 auto;display:block;-webkit-touch-callout:default;user-select:auto}.save .txt{justify-self:center;color:var(--soft)}
+.save video{height:min(56svh,620px);width:auto;max-width:100%;aspect-ratio:9/16;object-fit:cover;margin:0 auto;display:block;border-radius:16px;background:#070A22}.save video[hidden]{display:none}.save img{width:auto;max-width:100%;max-height:52svh;margin:0 auto;display:block;-webkit-touch-callout:default;user-select:auto}.save .txt{justify-self:center;color:var(--soft)}
 .note{background:var(--fog);border-radius:18px;padding:18px;display:grid;gap:12px}.note .btn{background:#fff}
 .gift{position:fixed;inset:0;z-index:30;background:var(--sky);color:var(--skyInk);display:grid;grid-template-rows:minmax(0,1fr) auto}
 .stage{position:relative;display:grid;place-items:center;overflow:hidden;min-height:0;background:var(--sky);color:var(--skyInk)}
