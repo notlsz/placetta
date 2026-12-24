@@ -779,7 +779,7 @@ supabase secrets set EMAIL_PROVIDER=ses \
   AWS_SES_ACCESS_KEY_ID=AKIA... AWS_SES_SECRET_ACCESS_KEY=... AWS_SES_REGION=us-east-1 \
   AWS_SES_SNS_TOPIC_ARNS=arn:aws:sns:us-east-1:ACCOUNT_ID:placetta-mail \
   ODELIA_EMAIL=odelia@placetta.com ODELIA_REPLY_TO=odelia@in.placetta.com \
-  MAIL_FROM="Placetta <hello@placetta.com>"
+  MAIL_FROM="Placetta <hello@placetta.com>"   # optional: this is the default
 supabase db push        # 20261104090000_email_suppressions.sql
 supabase functions deploy odelia-mail agent-run monitor team file odelia-sms
 ```

@@ -50,7 +50,7 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=fa295238f3">
+<link rel="stylesheet" href="/landing.css?v=eff4aea3d2">
 <!-- on a phone the serif (273 KB, two files) is asked for once the first screen is drawn, not in a race with it: until
      site/late.js marks the page (html.fl) the headings are set in the serif's stand-ins, which keep its line breaks, so
      nothing moves when it arrives (docs/LESSONS.md, 2026-12-12). Wider screens preload it and are not held. Without
@@ -563,7 +563,8 @@ body .edge + .vdemo{margin-top:56px!important}
         <p class="prv"><b id="prV">$149</b><span data-i18n="price.lu">per store a month</span></p>
         <p class="prps" id="prPs">Billed yearly</p>
         <p class="prlic" data-i18n="price.lic">Plus $149 for each new license, charged only when it's approved.</p>
-        <button type="button" class="btn b-ink prbtn" data-open="pricing" data-i18n="cta.plan">Start for free</button>
+        <a class="btn b-ink prbtn" href="/start" data-track="price_start" data-i18n="price.go">Get the store plan</a>
+        <button type="button" class="prfree" data-open="pricing" data-i18n="price.free">Or see your plan free first</button>
         <p class="princ" data-i18n="price.inc">Included</p>
         <ul class="prlist">
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span data-i18n="price.i1">Every license and renewal date tracked, with alerts</span></li>
@@ -785,6 +786,6 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<link rel="preload" as="script" href="/landing.js?v=b19e302f85" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/landing.js?v=00d4c36baf" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/crew.js?v=36c99f8ad9" fetchpriority="low" data-late>
 <script defer src="/late.js"></script>

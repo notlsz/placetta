@@ -15,6 +15,7 @@ import { FORMS, METHOD, formById, formsFor, placesOf, type Needs, type OfficialF
 import { kindFactsAt, type KindFact, type StoreKind } from "../src/forms/kinds.ts";
 import { proofCurrent } from "../src/plan/ask.ts";
 import { fixedFoodStep } from "../src/plan/preview.ts";
+import { parsePlace, SELLS } from "../src/plan/line.ts";
 import { ASSEMBLY_AT } from "../src/plan/seats.ts";
 import { B } from "../src/bi.ts";
 import { ANSWERS } from "./guides-answers.mts";
@@ -309,7 +310,7 @@ ${[crumbs, ...o.ld].map(ldTag).join("\n")}
     <a href="${base(l)}/" data-to="forms">${UI.forms[l]}</a>
   </nav>
   <a class="lang" href="${o.alt}" hreflang="${l === "zh" ? "en" : "zh-CN"}">${UI.other[l]}</a>${l === "zh" ? `<a class="lang" href="?script=hans" lang="zh-Hans" data-no-hant>简体</a><a class="lang" href="?script=hant" lang="zh-Hant" data-no-hant>繁體</a>` : `<a class="lang" href="${o.noindex ? o.alt + "?script=hant" : hantPath(o.alt)}" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>`}
-  <a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="nav_cta">${UI.plan[l]}</a>
+  ${o.ctx?.sale || o.ctx?.renewals ? `<a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="nav_cta">${UI.plan[l]}</a>` : `<a class="btn" href="/app/"${planAttr(l, o.ctx?.place, o.ctx?.biz)} data-track="nav_cta">${UI.plan[l]}</a>`}
 </div></header>
 <main id="main">
 <nav class="crumbs wrap" aria-label="Breadcrumb"><ol>${o.crumbs.map(([n, p, to], i) => (i < o.crumbs.length - 1 ? `<li><a href="${p}"${to ? ` data-to="${to}"` : ""}>${esc(n)}</a></li>` : `<li aria-current="page">${esc(n)}</li>`)).join("")}</ol></nav>
@@ -317,7 +318,7 @@ ${o.body}
 <section class="wrap helpful" data-helpful hidden><p>${l === "zh" ? "这一页对您有帮助吗？" : "Was this page helpful?"}</p><button type="button" class="hbtn">${l === "zh" ? "有帮助" : "Yes, it helped"}</button><span class="hcount" aria-live="polite"></span></section>
 ${convert(l, o.ctx ?? {}, o.kind)}
 </main>
-${o.ctx?.sale ? saleLink(o.ctx.sale, l, "dock", "dock_sale") : `<a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${esc(o.ctx?.renewals ? RENEW_CTA[l] : cityName ? (l === "zh" ? `获取${cityName}的开店方案` : `Get my plan for ${cityName}`) : UI.plan[l])}</a>`}
+${o.ctx?.sale ? saleLink(o.ctx.sale, l, "dock", "dock_sale") : o.ctx?.renewals ? `<a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${RENEW_CTA[l]}</a>` : `<a class="dock" href="/app/"${planAttr(l, o.ctx?.place, o.ctx?.biz)} data-track="dock_cta">${esc(cityName ? (l === "zh" ? `获取${cityName}的开店方案` : `Get my plan for ${cityName}`) : UI.plan[l])}</a>`}
 <footer class="foot"><div class="wrap">
   ${sponsors(l)}
   <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
@@ -413,7 +414,7 @@ function saleBox(l: L, c: Ctx) {
 <input type="hidden" name="sell" value=""><input type="hidden" name="business" value=""><input type="hidden" name="city" value="">
 ${pick}<label><span>${zh ? "品牌或公司名称" : "Brand or company name"}</span><input name="company" autocomplete="organization" required maxlength="120"></label>
 <label><span>${!f ? (zh ? "哪一项执照，在哪里" : "Which license, and where") : zh ? "城市或地址（选填）" : "City or address (optional)"}</span><input name="address"${f ? ' autocomplete="street-address"' : ""} maxlength="200"></label>
-<label><span>${zh ? "工作邮箱" : "Work email"}</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+<label><span>${zh ? "邮箱" : "Email"}</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>
 <button class="btn big" type="submit">${zh ? "开始办理" : f ? "Start my filing" : "Start my renewal"}</button>
 <p class="cv-fine">${zh ? "现在不收取任何费用，无需绑卡。我们只用邮箱联系您。" : "Nothing is charged now, no card needed. We only use your email to reach you."}</p>
 <p class="cv-fine">${PRIVATE[l]}</p>
@@ -421,6 +422,21 @@ ${pick}<label><span>${zh ? "品牌或公司名称" : "Brand or company name"}</s
 </form>
 </div></section>`;
 }
+
+/* The place as the app reads it ("San Jose, CA", "Toronto, Canada"): what the landing page and these pages hand over with
+   a visitor (localStorage, placetta-handoff). They handed the city's name alone until 2026-12-24, and the app reads a US
+   city only with its state, so everyone who asked for a plan in 53 US cities was shown a password form in its place. */
+const appPlace = (p: Place) => {
+  const said = [p.slug === "new-york-city" ? "New York, NY" : p.country === "US" && p.state ? `${p.name.en}, ${p.state}` : "", `${p.name.en}, ${countryName(p.country).en}`, p.name.en].find(x => x && parsePlace(x));
+  if (!said) throw new Error(`the app can't read this place: ${p.name.en} (scripts/build-guides.mts, appPlace)`);
+  return said;
+};
+/* The business in the words the app plans it from. Its own name reads right for most; these three are planned as the
+   importers their guides describe, not as a shop with a build-out. */
+const APP_SAYS: Record<string, Bi> = { "consumer-products-brand": B("consumer products importer", "消费品进口商"), "cosmetics-brand": B("cosmetics importer", "化妆品进口商"), "warehouse-3pl": B("importing warehouse", "进口仓库"), "furniture-maker": B("furniture factory", "家具工厂") };
+const appSays = (b: Biz) => APP_SAYS[b.slug] ?? b.name;
+/** On a button that opens the plan in one press (scripts/guides.js): where and what the page is about, as the app reads them. */
+const planAttr = (l: L, place?: Place, biz?: Biz) => ` data-plan="${esc(place ? appPlace(place) : "")}" data-sell="${esc(biz ? t(appSays(biz), l) : "")}"`;
 
 /** The one conversion on every page: the plan for your exact address, prefilled from the page; on a page about a filing
  *  Placetta sells, that filing (saleBox). */
@@ -434,13 +450,12 @@ function convert(l: L, c: Ctx, kind = "") {
 <p>${l === "zh" ? (city && kind !== "answer" ? "这份指南适用于整座城市。" : "") + "您的具体地址决定了所属的县、卫生辖区和分区规定。快哉按地址梳理每一项申请，用您的资料填好官方表格，添加截止日期，并交给您批准。" : (city && kind !== "answer" ? "This guide covers the city. " : "") + "Your exact address decides the county, the health district and the zoning. Placetta maps every filing for it, fills the official forms from your details, adds the deadlines and puts them up for your approval."}</p>
 <ul class="cv-points"><li>${l === "zh" ? "按地址列出的完整申请清单" : "The full list for your address, in filing order"}</li><li>${l === "zh" ? "逐行填好的官方表格" : "The official forms, filled line by line"}</li><li>${l === "zh" ? "续期和检查提醒" : "Renewal and inspection reminders"}</li></ul>
 </div>
-<form class="cv-form" data-lead method="post" novalidate>
+<form class="cv-form" data-lead data-near="${esc(c.place ? appPlace(c.place) : "")}" data-say="${esc(biz ? t(appSays(biz), l) : "")}" method="post" novalidate>
 <input type="hidden" name="sell" value="${esc(biz?.chip ?? "")}"><input type="hidden" name="business" value="${esc(biz?.slug ?? "")}"><input type="hidden" name="city" value="${esc(c.place?.name.en ?? "")}">
-<label><span>${l === "zh" ? "品牌或公司名称" : "Brand or company name"}</span><input name="company" autocomplete="organization" required maxlength="120"></label>
-<label><span>${l === "zh" ? "门店地址或街区" : "Store address or neighborhood"}</span><input name="address" autocomplete="street-address" maxlength="200" value="${esc(city)}"></label>
-<label><span>${l === "zh" ? "工作邮箱" : "Work email"}</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+<label><span>${l === "zh" ? "门店地址或城市" : "Store address or city"}</span><input name="address" autocomplete="street-address" maxlength="200" value="${esc(l === "zh" ? city : c.place ? appPlace(c.place) : "")}"></label>
+<label><span>${l === "zh" ? "邮箱（选填，方便我们联系您）" : "Email, if you'd like our help (optional)"}</span><input name="email" type="email" autocomplete="email" maxlength="254"></label>
 <button class="btn big" type="submit">${UI.plan[l]}</button>
-<p class="cv-fine">${l === "zh" ? "免费开始，无需绑卡。我们只用邮箱联系您。" : "Free to start, no card needed. We only use your email to reach you."}</p>
+<p class="cv-fine">${l === "zh" ? "免费查看，无需注册，无需绑卡。" : "Free to see. No account, no card."}</p>
 <p class="cv-err" role="alert" hidden></p>
 <div class="cv-faq">${(l === "zh" ? [
   ["如果机构驳回申请怎么办？", "如果是我们的失误，这项执照您无需付费，机构费用由我们退还。"],
@@ -500,7 +515,7 @@ const hero = (title: string, dek: string, bits: string[]) => `<header class="her
    opening, and, for Los Angeles and New York City only, the World Bank's building-permit days. No rent, no "verified
    today", no timer: none of those has a source yet. */
 const PERMIT_DAYS: Record<string, number> = { "los-angeles": 68, "new-york-city": 89 };
-const promise = (l: L, city: string) => `<section class="promise wrap"><a class="btn big" href="#get-plan" data-track="hero_plan">${l === "zh" ? `免费获取${city}的申请清单` : `Get my ${city} permit plan, free`}</a>
+const promise = (l: L, city: string, place: Place, biz?: Biz) => `<section class="promise wrap"><a class="btn big" href="/app/"${planAttr(l, place, biz)} data-track="hero_plan">${l === "zh" ? `免费获取${city}的申请清单` : `Get my ${city} permit plan, free`}</a>
 <ul class="pr-points"><li>${l === "zh" ? "无需绑卡" : "No card needed"}</li><li>${l === "zh" ? "每项执照获批后才收 149 美元" : "$149 a license, charged only when it's approved"}</li><li>${l === "zh" ? "未经您批准，绝不提交或付款" : "Nothing filed or paid without your approval"}</li></ul></section>`;
 const costBar = (l: L, slugOf: string, city: string) => {
   const days = PERMIT_DAYS[slugOf];
@@ -1308,7 +1323,7 @@ for (const l of ["en", "zh"] as L[]) {
     const qs = ANSWERS.filter(a => a.forms.some(id => g.forms.some(f => f.id === id))).slice(0, 6);
     const tps = topicPages.filter(x => x.place === g.place);
     const body = `${hero(title, answer, [...bitsFor(l, g.forms.length), ...guideChecked(g, l)])}
-${promise(l, city)}
+${promise(l, city, g.place, g.biz)}
 ${g.place.country === "US" ? costBar(l, g.place.slug, city) : ""}
 <div class="cols wrap"><div class="main">
 ${glance(g.forms, l, [esc(partialNote(g.place, l)), esc(t(g.biz.note, l)), esc(alsoLine), dupLine].filter(Boolean).join(" "))}
@@ -1365,7 +1380,7 @@ ${sourcing(l)}
     const st = stateOf(p);
     const more = cityMore(p, gs, l);
     const body = `${hero(title, dek, [`${UI.updated[l]} ${day(l)}`, ...(checkedBit(more.all, l).length ? checkedBit(more.all, l) : [esc(countryName(p.country)[l])])])}
-${promise(l, city)}
+${promise(l, city, p)}
 <div class="wrap city-page">
 <section><h2 class="sec">${l === "zh" ? "按业务" : "By business"}</h2><ul class="tiles">${gs.map(x => `<li><a href="${guidePath(x, l)}"><b>${esc(x.biz.plural[l])}</b><span>${l === "zh" ? `${x.forms.length} 项申请` : `${x.forms.length} filings`}</span></a></li>`).join("")}</ul></section>
 <section><h2 class="sec">${l === "zh" ? "按专题" : "By topic"}</h2><ul class="qgrid">${tps.map(x => `<li><a href="${topicPath(p, x.topic, l)}">${esc(x.topic.title(city, l))}</a></li>`).join("")}${STATE_HUBS.includes(st) ? `<li><a href="${statePath(st, l)}">${l === "zh" ? `${US_STATES[st].zh}的州级申请` : `State filings in ${US_STATES[st].en}`}</a></li>` : ""}</ul></section>
@@ -1762,13 +1777,13 @@ ${FAVICON}
 ${[crumbs, ...o.ld].map(ldTag).join("\n")}
 <script src="/guides/guides.js" defer></script>
 </head>
-<body class="pg-${o.kind} pg-world">
+<body class="pg-${o.kind} pg-world" data-app="${WORLD_LANGS.find(x => x.code === o.l)!.app}">
 <a class="skip" role="link" tabindex="0" data-to="main">${esc(ui.skip)}</a>
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
   <nav class="topnav" aria-label="${esc(ui.hub)}"><a href="${worldHub(o.l)}">${esc(ui.hub)}</a></nav>
   <a class="lang" href="${o.english}" hreflang="en" lang="en">English</a>
-  <a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="nav_cta">${esc(ui.plan)}</a>
+  <a class="btn" ${w ? 'role="link" tabindex="0" data-to="get-plan"' : 'href="/app/" data-plan="" data-sell=""'} data-track="nav_cta">${esc(ui.plan)}</a>
 </div></header>
 <main id="main">
 <nav class="crumbs wrap" aria-label="${esc(W_CRUMBS[o.l])}"><ol>${o.crumbs.map(([n, p], i) => (i < o.crumbs.length - 1 ? `<li><a href="${p}">${esc(n)}</a></li>` : `<li aria-current="page">${esc(n)}</li>`)).join("")}</ol></nav>
@@ -1790,7 +1805,7 @@ ${w ? "" : `<label><span>${esc(ui.where)}</span><input name="address" autocomple
 </form>
 </div></section>
 </main>
-<a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${esc(w ? w.btn : ui.plan)}</a>
+<a class="dock" ${w ? 'role="link" tabindex="0" data-to="get-plan"' : 'href="/app/" data-plan="" data-sell=""'} data-track="dock_cta">${esc(w ? w.btn : ui.plan)}</a>
 <footer class="foot"><div class="wrap">
   ${sponsors(o.l, ui.sponsored)}
   <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
@@ -1902,8 +1917,9 @@ for (const p of placesUsed) {
 // ready plans the landing page offers by name: the first of each pair that exists
 const PLAN_READY: [string, string][] = [["los-angeles", "milk-tea-shop"], ["new-york-city", "restaurant"], ["houston", "hot-pot-restaurant"], ["san-francisco", "tech-office"], ["los-angeles", "furniture-showroom"], ["new-york-city", "nail-salon"], ["houston", "warehouse-3pl"], ["seattle", "coffee-shop"]];
 const planIndex = JSON.stringify({ d: TODAY,
-  cities: placesUsed.map(p => [p.slug, p.name.en, p.name.zh, [...new Set([...(CITIES.find(c => slug(c.en) === p.slug)?.aliases ?? []), ...(PLAN_ALIASES[p.slug] ?? [])].map(a => a.toLowerCase()))], guides.filter(g => g.place === p).map(g => BUSINESSES.indexOf(g.biz)), countryName(p.country).en, countryName(p.country).zh]),
-  kinds: BUSINESSES.map(b => [b.slug, b.name.en, b.name.zh, b.sector]),
+  cities: placesUsed.map(p => [p.slug, p.name.en, p.name.zh, [...new Set([...(CITIES.find(c => slug(c.en) === p.slug)?.aliases ?? []), ...(PLAN_ALIASES[p.slug] ?? [])].map(a => a.toLowerCase()))], guides.filter(g => g.place === p).map(g => BUSINESSES.indexOf(g.biz)), countryName(p.country).en, countryName(p.country).zh, stateOf(p), appPlace(p)]),   // the state's code, for a US city: "Milk tea shop in Tampa, FL" is read everywhere, "in Tampa" isn't
+  // the last two: the app's own word for it (src/plan/line.ts SELLS), on the business that word means when it's said alone
+  kinds: BUSINESSES.map(b => { const chip = BUSINESSES.find(x => x.chip === b.chip) === b ? SELLS.find(x => x.en === b.chip) : undefined; return [b.slug, b.name.en, b.name.zh, b.sector, appSays(b).en, appSays(b).zh, ...(chip ? [chip.en, chip.zh] : [])]; }),
   ready: PLAN_READY.flatMap(([ps, bs]) => { const g = guides.find(x => x.place.slug === ps && x.biz.slug === bs); return g ? [[ps, bs, g.forms.length, agencyNames(g.forms, "en").length, planCost(g.forms, "en")[0]]] : []; }) });
 writeFileSync("site/guides/plan/index.json", planIndex);
 writeFileSync("site/guides/plan/index.hant.json", hantData(planIndex, NOINDEX));

@@ -364,9 +364,13 @@ item in a row on one axis, one focus per screen).
     tool's answer, at or over it keeps it for good, now said as the store's count; never one that is waiting for
     approval, filed, filled, with a receipt, or added by anyone; a higher count later puts it back
     (src/plan/seatsStep.ts wordsUndone). Remainder: items 123 and 124.)
-102. Phone and hours on the same one form: a copied store's phone is always its own and its hours often are, and both
-    are asked by most health permits. Take them on the Details form where a form of that store asks, optional as seats
-    are, through contactSet, unless a connected app has that location already.
+102. (Done 2026-12-24 05:00 UTC: a copied store's phone and hours are on the same one form as its address, size, seats and
+    opening date, each only where one of its own open forms asks and nothing is on the store yet or waiting on the
+    owner's answer to an app (src/replicate.ts contactAsked); saved as the owner's through contactSet, on every store
+    line of its own open forms, a template's hours from the original giving way, a typed line never; replicate_store's
+    targets take them too. The original's facility phone is no longer carried by the template, and the store's phone
+    and hours no longer go on another person's or firm's line, a line with a name beside it, or one time of the day
+    (NOT_FORM_PHONE, NOT_FORM_HOURS). Remainder: items 125 and 126.)
 103. A Never on a store by place beyond changing it: "Never file anything for the Queens store" is read against the
     application's and agency's words (targetsOf, src/autonomy.ts), not the store the application is for, so a borough or
     a Chinese name stops nothing there. Read the application's store through factStores for every deny rule that names a
@@ -446,6 +450,15 @@ item in a row on one axis, one focus per screen).
 124. Tell the owner on the Updates list, not only in the chat: a step taken back by a count typed on the store's page
     is said in the chat and kept in the audit trail, but an owner who typed it and left sees nothing on Home. Add it to
     the run's summary lines (serverRun.ts selfAdded is the pattern) so it reaches the next Update.
+125. Phone and hours in the copy sheet itself: "Open a new location" (ReplicateSheet) takes each place's address, size
+    and seats before the approval, but its phone and hours wait for the one form after. Ask them there too, beside the
+    seats, only where that place's plan has a form that asks (contactAsked on the target's apps), so a copy opened with
+    everything typed has no form left at all.
+126. Hours in the shape the line asks: "Hours of operation, Sunday to Saturday, one day per line" (Denver),
+    "Mon-Thurs; Fri-Sat; Sun; days closed" (Philadelphia) and the seven "Monday operating hours: opens; closes" lines
+    (now never filled, item 102) take the store's one line of hours as written, or nothing. Read the store's hours into
+    days and times once (Square, Google and Clover keep them by day) and write each line in its own shape, holding any
+    line the hours can't be read into.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -602,6 +615,21 @@ item in a row on one axis, one focus per screen).
 
 
 ## Log
+
+- 2026-12-24 05:00 UTC (Dec 24 midnight, Eastern), autonomy builder: a copied store's phone and hours on the same one form
+  (item 102; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88 and 99 still
+  wait on the founder, a key, a page that opens or item 38). Before, a store copied from another had no phone or hours, so
+  each of its open forms with a store phone or hours line was one more line to type (a copied Los Angeles restaurant: 2
+  lines, San José 3, Austin 3 and its hours), the same-city template carried the original's facility phone onto the copy,
+  and once any store had a phone it also landed on the contractor's, architect's, bookkeeper's and signer's lines (7 wrong
+  lines on the Los Angeles copy) and its hours on "describe your operations" and "Opening time". Now the Details form asks
+  the phone and hours beside the rest only where the copy's own forms ask and nothing is on the store (an app's number is
+  never asked again or overwritten), saves them as the owner's, and fills every store line of its open forms (0 typed
+  lines), and the wrong lines take nothing (0). Tests: 19 in the replicate suite in test:agent (fail without the change);
+  fit-check and --align clean on the new state "stores-copy-details" at every width; screenshots at 375, 768 and 1280, and
+  a save in the browser that took Austin's boxes off. Lesson: 2026-12-24, the store's phone on the contractor's line.
+  Score 9.5: Decagon and Sierra ask a customer's details once and file them where each system asks; 10 when the copy
+  sheet asks them before the approval (item 125) and hours go in the shape each line asks (item 126).
 
 - 2026-12-24 01:00 UTC (Dec 23 8 pm, Eastern), autonomy builder: a copy's permit that only the original's words put there
   is held to the copy's own count (item 101; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16,

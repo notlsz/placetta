@@ -60,7 +60,8 @@ import { carryDaily, carryOutbox, carryPickups, type Start } from "./carry.ts";
 import { feedsFor, lawWatch } from "./law_watch.ts";
 import type { Alert, WsLite } from "../../../src/lawWatch.ts";
 import { mailOutReady, sendMail as sendOdeliaMail, mailBody } from "../_shared/mail.ts";
-import { sendEmail, systemMailReady } from "../_shared/email.ts";
+import { mailFrom, sendEmail, systemMailReady } from "../_shared/email.ts";
+import { standing, type StandingDb } from "../_shared/standing.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
 // @deno-types="../_shared/opening.d.ts"
 import type { ChaseLog, Move } from "../_shared/opening.js";
@@ -69,9 +70,9 @@ import { appOriginsSetting } from "../_shared/public_url.ts";
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
-// a provider is set up (Amazon SES, Resend or Postmark; _shared/email.ts) and MAIL_FROM names the sender
+// a provider is set up (Amazon SES, Resend or Postmark; _shared/email.ts); MAIL_FROM can name another sender
 const MAIL_ON = systemMailReady((k) => Deno.env.get(k)) ? "on" : "";
-const FROM = Deno.env.get("MAIL_FROM") ?? "";
+const FROM = mailFrom((k) => Deno.env.get(k));
 const APP = (appOriginsSetting((k) => Deno.env.get(k)).split(",")[0] ?? "").trim().replace(/\/+$/, "");
 const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const MAX_WATCHES = Number(Deno.env.get("WEEKLY_CHECKS_PER_DAY") ?? "40");
@@ -1092,6 +1093,10 @@ Deno.serve(async (req) => {
     }
   }
 
+  // With no email set up, nothing the product says it emails goes out, and nobody hears of it either: a standing task
+  await standing(admin as unknown as StandingDb, "mail-off", MAIL_ON ? null : { title: "Email is off: receipts, reminders, renewal notices and new leads reach nobody",
+    detail: { fix: "Set one key in Supabase, Edge Functions, Secrets: RESEND_API_KEY (or Amazon SES or Postmark). SETUP.md, \"Email\"." } });
+
   // Billing health (_shared/stripe_catalog.ts): the day STRIPE_SECRET_KEY is set, the Stripe webhook is made (or its
   // events brought up to date), without waiting for a customer's first checkout. The result is kept for staff, and any
   // problem (no webhook, a missing event, no signing secret, a price missing or at the wrong amount) is a team task.
@@ -1102,10 +1107,8 @@ Deno.serve(async (req) => {
       const h = await billingHealth((k) => Deno.env.get(k), store, `${SUPABASE_URL}/functions/v1/stripe-webhook`, { ensure: true });
       billingOk = h.ok;
       await store.set("health", JSON.stringify(h));
-      if (!h.ok) {
-        console.error("billing health:", h.problems.join(" | ").slice(0, 400));
-        await admin.from("team_tasks").upsert({ kind: "billing", workspace_id: null, title: `Billing health: ${h.problems.length} problem${h.problems.length === 1 ? "" : "s"}`, detail: { problems: h.problems }, dedupe: `billing-health:${today}` }, { onConflict: "dedupe", ignoreDuplicates: true });
-      }
+      if (!h.ok) console.error("billing health:", h.problems.join(" | ").slice(0, 400));
+      await standing(admin as unknown as StandingDb, "billing-health", h.ok ? null : { title: `Billing health: ${h.problems.length} problem${h.problems.length === 1 ? "" : "s"}`, detail: { problems: h.problems } });
     } catch (e) { billingOk = false; console.error("billing health", String(e).slice(0, 200)); }
   }
 

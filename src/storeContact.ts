@@ -15,7 +15,7 @@ import { COUNTRIES } from "./forms/world-forms";
 import { isCountryName, countryInOtherWords } from "./geo/allCountries";
 import { farPlace } from "./plan/line";
 import type { Approval, Store, Workspace } from "./model";
-import { HOURS_LINE, MORE_THAN_PLACE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, keptKey, awayKey, awayLines, samePhone, samePlace, storeLine, tradeName } from "./connectorFacts";
+import { HOURS_LINE, MORE_THAN_PLACE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, notStoreHoursLine, notStorePhoneLine, keptKey, awayKey, awayLines, samePhone, samePlace, storeLine, tradeName } from "./connectorFacts";
 import { premisesValue } from "./premisesLine";
 
 export type ContactWhat = "phone" | "hours";
@@ -56,7 +56,7 @@ export function contactSet(w: Workspace, storeId: string, what: ContactWhat, raw
   if (v) next[what] = v;
   // the lines Placetta filled with the old value: "From Stores", or the app's own name
   const ours = new Set(["From Stores", ...(from ? [`From ${from}`] : [])]);
-  const LINE = what === "phone" ? PHONE_LINE : HOURS_LINE, NOT = what === "phone" ? NOT_STORE_PHONE : NOT_STORE_HOURS;
+  const LINE = what === "phone" ? PHONE_LINE : HOURS_LINE, notLine = what === "phone" ? notStorePhoneLine : notStoreHoursLine;
   const stores = w.stores ?? [];
   const one = stores.length === 1, owned = new Set(stores.flatMap(x => x.apps ?? []));
   const mine = new Set(w.apps.filter(a => (s.apps ?? []).includes(a.id) || (one && !owned.has(a.id))).map(a => a.id));
@@ -78,7 +78,7 @@ export function contactSet(w: Workspace, storeId: string, what: ContactWhat, raw
         const { quote: _q, from: _f, ...bare } = f;
         return now ? { ...bare, value: now, from: B("From Stores", "来自门店") } : { ...bare, value: "" };
       }
-      if (!LINE.test(label) || NOT.test(label)) return f;
+      if (!LINE.test(label) || notLine(label)) return f;
       // ours: the old value Placetta put there; empty: a line that asks for it and nobody filled, as a form made later takes it
       const held = !!old && !!f.value.trim() && sameValue(what, f.value, old) && ours.has(f.from?.en ?? "");
       const empty = !f.value.trim() && !!v;

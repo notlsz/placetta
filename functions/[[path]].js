@@ -4,7 +4,7 @@
 //   Supabase routes    passed through to the Supabase functions, streaming
 //   /mcp in a browser  the page about assistants
 //   /app/*, /help/*    the file if it exists, else the app's or the help center's page
-import { PROXIES, COMMON_HEADERS, APP_CSP, SITE_CSP } from "./_generated.js";
+import { PROXIES, COMMON_HEADERS, APP_HEADERS, SITE_CSP } from "./_generated.js";
 import { regionOf } from "../middleware.js";
 
 // Vercel pattern ("/mcp/:path*", "/proof") to a matcher returning the destination, or null
@@ -57,7 +57,7 @@ export async function onRequest({ request, env }) {
   }
 
   const isApp = path.startsWith("/app/");
-  const appHeaders = { "Content-Security-Policy": isApp ? APP_CSP : SITE_CSP };
+  const appHeaders = isApp ? { ...APP_HEADERS } : { "Content-Security-Policy": SITE_CSP };
   let res = await env.ASSETS.fetch(request);
   if (res.status === 404 && (isApp || path.startsWith("/help/"))) {
     res = await env.ASSETS.fetch(new URL(isApp ? "/app/" : "/help/", url));
