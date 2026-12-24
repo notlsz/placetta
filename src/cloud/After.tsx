@@ -8,7 +8,7 @@ import { placeSource } from "../suggestions";
 import { B, type Bi } from "../model";
 import type { Lang } from "../i18n";
 import * as api from "./api";
-import { consumeHandoff, readHandoff } from "./handoff";
+import { consumeHandoff, payFirst, readHandoff } from "./handoff";
 import { firstPlanClock } from "../plan/prefill";
 import { ownWords, parsePlace, placeLabel, readLine, SELLS, STATES, streetIn, zipIn } from "../plan/line";
 import { placeGuess } from "../forms/world";
@@ -26,7 +26,7 @@ import { embedLine } from "../referral";
 import { claimReferral, ReferralConsent } from "../Partner";
 import { existingWorkspace, StoresCheck } from "../StoresCheck";
 import { KINDS as STORE_KINDS, toPlan, type StoreResult } from "../plan/existing";
-import { TermsCheck } from "./Root";
+import { FilingAuthNote, TermsCheck } from "./Root";
 
 /* Everything a person meets after signing in and before their workspace (src/cloud/Root.tsx loads it behind the sign-in
    form): the plan they came with, claiming a texted one, onboarding, the paywall, early access, partners. */
@@ -40,6 +40,32 @@ export { McpConsent } from "./McpConsent";
 /** Nov 2: the plan before the account. Someone who answered the website's questions (src/cloud/handoff.ts) sees their
  *  whole plan first, built locally from the registry (src/plan/start.ts, no model call, nothing saved), the way Genspark
  *  and Lindy show the result before asking for an account. Saving it is the sign-up. */
+/** What one line settles, read the way the first screen reads it: what it is, in their words, and the US city with its
+ *  state. null when it leaves either out, or the place is abroad (that country's own pages are read first): the first
+ *  screen asks, with the line already in it. */
+export function settledLine(line: string, lang: Lang): { what: string; city: string; state: string; address: string; open: boolean } | null {
+  if (!line.trim()) return null;
+  const read = readLine(line), at = parsePlace(read.place), own = ownWords(line);
+  const what = own && own.length <= 60 ? own : SELLS.find(x => x.en === read.sell)?.[lang === "zh" ? "zh" : "en"] ?? "";
+  if (!what || !at || !STATES.some(([c]) => c === at.state)) return null;
+  const street = streetIn(line), zip = zipIn(line);
+  return { what, city: at.city, state: at.state, address: street ? `${street}, ${at.city}, ${at.state}${zip ? " " + zip : ""}` : "", open: !!read.open };
+}
+/** The workspace made at once from that line, for someone who agreed to the Terms and the Filing Authorization beside the
+ *  button that made their account: they said what and where on the website, so nobody asks again. The questions that
+ *  sharpen it (employees, owners abroad, the legal name) are Odelia's to ask inside. null: the first screen asks. */
+export async function openFromLine(line: string, lang: Lang): Promise<string | null> {
+  const at = settledLine(line, lang);
+  if (!at) return null;
+  firstPlanClock.start();
+  const { name, state } = firstWorkspace({ what: at.what, city: at.city, state: at.state, lang, brand: readHandoff()?.brand ?? "", months: at.open ? 0 : null, address: at.address, intake: {} });
+  const id = await api.createWorkspace(name, state);
+  await api.acceptTerms(UPDATED, id).catch(() => null);
+  await claimReferral(id, false);
+  consumeHandoff(); draft.clear();
+  return id;
+}
+
 // food and beverage on the website is a restaurant here until onboarding asks which kind (milk tea, coffee, bakery)
 const VISITOR_SELL: Record<string, string> = { fb: "Restaurant" };
 export function PlanFirst({ lang, children }: { lang: Lang; children: React.ReactNode }) {
@@ -47,7 +73,9 @@ export function PlanFirst({ lang, children }: { lang: Lang; children: React.Reac
   const read = useWorld(hand?.place ?? "");   // the country's own pages, read by the researcher: the plan is drawn again once they answer
   const plan = useMemo(() => {
     if (!hand) return null;
-    const at = parsePlace(hand.place);
+    const said = settledLine(hand.line, lang);   // the whole line, as they typed it: more than its parts
+    if (said) return { ws: firstWorkspace({ what: said.what, city: said.city, state: said.state, lang, brand: hand.brand, months: said.open ? 0 : null, address: said.address, intake: {} }).state, place: `${said.city}, ${said.state}`, say: hand.line };
+    const at = parsePlace(hand.place) ?? parsePlace(readLine(hand.place).place);
     if (!at) return null;
     const sell = hand.sell === "other" ? hand.other : hand.sell || VISITOR_SELL[hand.industry ?? ""] || "";
     const chip = SELLS.find(x => x.en === sell);
@@ -55,13 +83,14 @@ export function PlanFirst({ lang, children }: { lang: Lang; children: React.Reac
     if (!what) return null;
     try {
       const months = hand.when >= 0 ? WHEN[hand.when]?.months ?? null : null;
-      return { ws: firstWorkspace({ what, city: at.city, state: at.state, lang, brand: hand.brand, months, notFormed: false, legal: "", owner: "", address: "", intake: {} }).state, place: `${at.city}, ${at.state}` };
+      return { ws: firstWorkspace({ what, city: at.city, state: at.state, lang, brand: hand.brand, months, notFormed: false, legal: "", owner: "", address: "", intake: {} }).state, place: `${at.city}, ${at.state}`, say: lang === "zh" ? `${what}，${at.city}, ${at.state}` : `${what} in ${at.city}, ${at.state}` };
     } catch { return null; }
   }, [hand, lang, read]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [open, setOpen] = useState(!!plan);
   if (!plan || !open) return <>{children}</>;
   return <PlanBuild lang={lang} ws={plan.ws} place={plan.place} busy={false} err="" visitor
-    onBack={() => { location.href = "/"; }} onNext={() => setOpen(false)} onSkip={() => setOpen(false)} />;
+    onBack={() => { location.href = "/"; }} onNext={() => setOpen(false)} onSkip={() => setOpen(false)}
+    onStart={() => { payFirst(hand?.line || plan.say); location.href = `/start?lang=${lang}`; }} />;
 }
 
 /* Onboarding in four quick answers: the name, what it sells (tap a chip), where (one "City, state" field with suggestions)
@@ -72,12 +101,6 @@ const WHEN: { en: string; zh: string; months: number | null }[] = [
   { en: "Within 3 months", zh: "3 个月内", months: 3 }, { en: "In 3 to 6 months", zh: "3 到 6 个月", months: 6 },
   { en: "In 6 to 12 months", zh: "6 到 12 个月", months: 12 }, { en: "Already open", zh: "已开业", months: 0 }, { en: "Not sure yet", zh: "还不确定", months: null },
 ];
-
-/** The Filing Authorization a new workspace grants, stated beside the button that creates it. */
-function FilingAuthNote({ lang, onDoc }: { lang: Lang; onDoc: (doc: string) => void }) {
-  const L = (x: Bi) => x[lang];
-  return <p>{L(B("Filing Authorization: by creating the workspace, you grant Placetta the ", "申报授权：创建工作区即表示您授予快哉"))}<button type="button" className="lnk" onClick={() => onDoc("authorization")}>{L(B("Filing Authorization", "《申报授权书》"))}</button>{L(B(". It authorizes Placetta to prepare applications for this business and to submit the ones you approve, as its authorized agent for that limited purpose. You confirm you have authority to act for the business.", "所述权限：授权快哉为本企业准备申请，并作为该有限目的的授权代理人提交您批准的申请。您确认有权代表本企业行事。"))}</p>;
-}
 
 /* A plan Odelia texted, after sign-in: one screen to make it this person's workspace. The Terms box and the Filing
    Authorization are the same as onboarding's. The phone it was texted to is linked only with the main button, which
@@ -192,14 +215,17 @@ const EXAMPLES: Bi[] = [
    and the street are read from the words (src/plan/line.ts, the same reading a first text to Odelia gets); anything
    missing is asked right there, one field at a time. Someone who ticked the Terms when they created their account isn't
    asked again. */
-export function Onboard({ lang, email, agreedAtSignup = false, note, onCreated, onCancel }: { lang: Lang; email: string; agreedAtSignup?: boolean; note?: string; onCreated: (id: string) => void; onCancel?: () => void }) {
+export function Onboard({ lang, email, agreedAtSignup = false, note, line: given = "", onCreated, onCancel }: { lang: Lang; email: string; agreedAtSignup?: boolean; note?: string; line?: string; onCreated: (id: string) => void; onCancel?: () => void }) {
   const L = (x: Bi) => x[lang];
   // answers from the website's questionnaire, if they came that way; otherwise a draft from an earlier visit
   const [hand] = useState(readHandoff);
   const [saved] = useState(() => (hand ? {} as OnbDraft : draft.get()));
-  const [f, setF] = useState({ brand: hand?.brand ?? "", sell: hand?.sell ?? "", other: hand?.other ?? "", place: hand?.place ?? "", state: "", when: hand?.when ?? -1, entity: "", street: "", more: false, ...(saved.f as object) });
+  // what they said on the website, whole. Without it (an older hand-over), its parts are put in the same box, where they
+  // can be read and changed: kept beside the box, a city without its state overruled whatever was typed (2026-12-23)
+  const [told] = useState(() => given || (hand ? hand.line || [hand.sell === "other" ? hand.other : SELLS.find(x => x.en === hand.sell)?.[lang === "zh" ? "zh" : "en"] ?? (hand.sell || VISITOR_SELL[hand.industry ?? ""] || ""), hand.place].filter(Boolean).join(lang === "zh" ? "，" : " in ") : ""));
+  const [f, setF] = useState({ brand: hand?.brand ?? "", sell: "", other: "", place: "", state: "", when: hand?.when ?? -1, entity: "", street: "", more: false, ...(saved.f as object) });
   // the one line; what it says fills the answers above unless they were set by hand
-  const [line, setLine] = useState(() => (hand ? "" : saved.line ?? embedLine()));
+  const [line, setLine] = useState(() => told || (saved.line ?? embedLine()));
   // a business that came through a partner answers once whether the partner sees its progress (off unless ticked)
   const [share, setShare] = useState(false);
   // the city box suggests the places the registry maps, each with how many licenses it holds there
@@ -226,7 +252,7 @@ export function Onboard({ lang, email, agreedAtSignup = false, note, onCreated, 
   const [err, setErr] = useState("");
   // ticked once, at sign-up, is enough: the box comes back only for someone who never ticked it (a code sign-in)
   const signedUpAgreed = agreedAtSignup || !!saved.agreed;
-  const [agree, setAgree] = useState(signedUpAgreed);
+  const [agree, setAgree] = useState(signedUpAgreed), [ask, setAsk] = useState(false);
   const [doc, setDoc] = useState<string | null>(null);
   const d = LEGAL.find(x => x.id === doc);
   const parsed = parsePlace(placeNow);
@@ -244,17 +270,17 @@ export function Onboard({ lang, email, agreedAtSignup = false, note, onCreated, 
   // every answer is kept as it's typed, so a closed tab resumes here
   useEffect(() => { if (!hand) draft.set({ line, f, more, step: step === "about" || step === "build" ? "line" : step, agreed: signedUpAgreed }); }, [hand, line, f, more, step, signedUpAgreed]);
   /** What the first screen settled (the city and state), or why it can't go on yet. */
-  const settle = () => {
+  const settle = (agreed = agree) => {
     const city = parsed?.city ?? placeNow.replace(/,.*$/, "").trim();
     const state = parsed?.state ?? f.state;
     if (!what) { setErr(L(B("Say what you're opening, like \"milk tea shop\" or \"packaging factory\".", "请说明您要开办什么业务，例如“奶茶店”或“包装工厂”。"))); return null; }
     if (!city || !state) { setErr(L(B("Add the city and state, like Flushing, NY, or the city and country, like Paris, France.", "请填写城市和州，例如 Flushing, NY；或城市和国家，例如 法国巴黎。"))); return null; }
-    if (!agree) { setErr(L(B("Check the box to agree to the Terms of Service and Privacy Policy.", "请勾选同意《服务条款》和隐私政策。"))); return null; }
+    if (!agreed) { setErr(""); setAsk(true); return null; }
     return { city, state };
   };
   // Start on the first screen goes to the three questions, with anything already typed in the details box carried over
-  const toMore = () => {
-    const at = settle();
+  const toMore = (agreed = agree) => {
+    const at = settle(agreed);
     if (!at) return;
     setErr("");
     const zip = zipIn(line);
@@ -330,7 +356,7 @@ export function Onboard({ lang, email, agreedAtSignup = false, note, onCreated, 
       <ReferralConsent lang={lang} checked={share} onChange={setShare} />
       {signedUpAgreed
         ? <p>{L(B("You agreed to the ", "您在创建账户时已同意"))}<button type="button" className="lnk" onClick={() => setDoc("terms")}>{L(B("Terms of Service", "《服务条款》"))}</button>{L(B(" and ", "和"))}<button type="button" className="lnk" onClick={() => setDoc("privacy")}>{L(B("Privacy Policy", "隐私政策"))}</button>{L(B(" when you created your account.", "。"))}</p>
-        : <TermsCheck id="onb-agree" lang={lang} checked={agree} onChange={v => { setAgree(v); if (v) setErr(""); }} onDoc={setDoc} />}
+        : <TermsCheck id="onb-agree" lang={lang} checked={agree} ask={ask} onChange={v => { setAgree(v); if (v) { setErr(""); setAsk(false); if (ask && step === "line" && mode === "plan") toMore(true); } }} onDoc={setDoc} />}
       <FilingAuthNote lang={lang} onDoc={setDoc} />
     </div>
   );
@@ -458,7 +484,7 @@ export function Onboard({ lang, email, agreedAtSignup = false, note, onCreated, 
         {legal}
         <div className="onb-act">
           {onCancel && <button type="button" className="sbtn quiet" onClick={onCancel}>{L(B("Cancel", "取消"))}</button>}
-          <button type="submit" className="sbtn ink big" disabled={busy || !agree || !line.trim()}>{busy ? "…" : L(B("Start", "开始"))}</button>
+          <button type="submit" className="sbtn ink big" disabled={busy}>{busy ? "…" : L(B("Start", "开始"))}</button>
         </div>
       </form>
       {err && <p className="gate-err" role="alert">{err}</p>}

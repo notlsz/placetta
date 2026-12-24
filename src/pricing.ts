@@ -169,6 +169,13 @@ export function planTerms(interval: PlanInterval, n: number): { en: string; zh: 
         zh: `${k} 家门店：每年 ${usd.toLocaleString("en-US")} 美元。每年按同一价格自动续费，可随时在“设置 > 账单”中关闭。` };
 }
 
+/** What each new license costs on the plan, wherever the plan is paid (/start, the app's pay screen, the email after
+ *  paying), as the Terms say it under "Charged on the agency's decision": when the agency decides, not before. */
+export const LICENSE_LINE = {
+  en: `Each new license is $${SIMPLE.licenseOnApprovalUsd} ($${SIMPLE.complexOnApprovalUsd} for a liquor license, building plan review or import permit). You're charged when the agency decides, not before, and nothing if it's turned down because of our mistake. Government fees at cost.`,
+  zh: `每项新执照 ${SIMPLE.licenseOnApprovalUsd} 美元（酒类执照、建筑图纸审查或进口许可为 ${SIMPLE.complexOnApprovalUsd} 美元），机构作出决定时才收取；如因我们的失误被退回，则不收费。政府费用按成本收取。`,
+} as const;
+
 /** What Stripe's checkout page says above its button (custom_text.submit.message; it reads Markdown bold). Stripe's
  *  own headline is the total for every store, so this leads with the price of one store, then the count and the
  *  total, then the renewal terms word for word as the app showed them (the founder, 2026-12-16: "don't make it say

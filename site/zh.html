@@ -48,7 +48,7 @@
 <link rel="stylesheet" href="/fonts/fonts-zh.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=fa295238f3">
+<link rel="stylesheet" href="/landing.css?v=eff4aea3d2">
 <!-- on a phone the serif (273 KB, two files) is asked for once the first screen is drawn, not in a race with it: until
      site/late.js marks the page (html.fl) the headings are set in the serif's stand-ins, which keep its line breaks, so
      nothing moves when it arrives (docs/LESSONS.md, 2026-12-12). Wider screens preload it and are not held. Without
@@ -561,7 +561,8 @@ body .edge + .vdemo{margin-top:56px!important}
         <p class="prv"><b id="prV">$149</b><span data-i18n="price.lu">每家门店每月</span></p>
         <p class="prps" id="prPs">Billed monthly, cancel anytime</p>
         <p class="prlic" data-i18n="price.lic">每办一张新执照另收 149 美元，批准了才收费。</p>
-        <button type="button" class="btn b-ink prbtn" data-open="pricing" data-i18n="cta.plan">免费开始</button>
+        <a class="btn b-ink prbtn" href="/start" data-track="price_start" data-i18n="price.go">开通门店方案</a>
+        <button type="button" class="prfree" data-open="pricing" data-i18n="price.free">或先免费查看计划</button>
         <p class="princ" data-i18n="price.inc">包含</p>
         <ul class="prlist">
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span data-i18n="price.i1">跟踪每一项执照与续期日期，并提醒</span></li>
@@ -783,6 +784,6 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<link rel="preload" as="script" href="/landing.js?v=50d79ae679" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/landing.js?v=fffe56a2f7" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/crew.js?v=36c99f8ad9" fetchpriority="low" data-late>
 <script defer src="/late.js"></script>

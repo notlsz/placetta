@@ -1200,3 +1200,20 @@ fonts or pictures (Trip's own DESIGN.md already refuses Airbnb's licensed face a
 Overall, design 8.5: it reads as one system with Placetta's pages. What is missing is not style: photographs, live
 rates and a booking. Those are the four switches in docs/TRIP.md.
 
+## 11. Paying for the store plan at /start (Dec 24)
+
+The shape is the one Airbnb closes a stay on, Claude a plan and Stripe a checkout: what you get on the left, one card on
+the right with the choice, what's due today, and one button that says the amount.
+
+| Part | What works there | Placetta, before | Now |
+| --- | --- | --- | --- |
+| Screens before a card can be entered | One or two | 16, an account and four questions first | Three: the plan, the pay page, Stripe |
+| The thing bought, named | The stay, with its picture | "Store plan" | "Milk tea shop, Los Angeles", and the filings it takes beside it |
+| What's charged today | One line above the button, and on the button | Behind a switch, two screens down | "Due today", and "Pay $1,788" |
+| What isn't in the price | Taxes and fees itemized | A line under the card | Beside the price: each new license, from $149, when the agency decides |
+| Pay pressed too early | The field asks for itself | One small line, off the screen | The box asks, and ticking it goes on |
+| One tap | Apple Pay, Google Pay, Link on the page | Visas only | On the page, once the terms are agreed to |
+| Coming back | The choice is still there | The button stayed stuck on "Opening" | The choice, and "Nothing was charged" |
+
+Score against them, honestly: 9.3. Short of 9.5: no customer's own words about it yet, and no real payment has gone
+through it, only a stand-in for Stripe.

@@ -414,7 +414,7 @@ Deno.serve(async (req) => {
   const back = safeReturn(body.return_url, returnOrigins((k) => Deno.env.get(k)));
   if (!back) return fail(400, "bad_request", "Unknown return address. Add the app's origin to APP_ORIGINS.");
 
-  const { data: bill } = await admin.from("billing").select("stripe_customer_id, subscription_id, subscription_status, current_period_end, abroad_countries, charged_store_ids, entry_markets, entry_paid_at, entry_credited_at").eq("workspace_id", ws).maybeSingle();
+  const { data: bill } = await admin.from("billing").select("stripe_customer_id, subscription_id, subscription_status, current_period_end, abroad_countries, charged_store_ids, entry_markets, entry_paid_at, entry_credited_at, stores_bought").eq("workspace_id", ws).maybeSingle();
   const customer = bill?.stripe_customer_id as string | null | undefined;
   const model = await modelOf(ws);
 
@@ -639,7 +639,10 @@ Deno.serve(async (req) => {
       if (!subId) return json(200, { ok: true, synced: false });
       const sub = await stripeGet(`subscriptions/${encodeURIComponent(subId)}`);
       if (!["active", "trialing", "past_due"].includes(sub.status)) return json(200, { ok: true, synced: false });
-      const step = syncStep(sub.items?.data ?? [], (await stores(ws)).length, env);
+      // stores paid for on /start before the workspace had them: the count waits at what was paid until they're all in
+      const have = (await stores(ws)).length, bought = Number(bill?.stores_bought ?? 0);
+      const step = syncStep(sub.items?.data ?? [], Math.max(have, bought), env);
+      if (bought && have >= bought) await admin.from("billing").update({ stores_bought: null }).eq("workspace_id", ws);
       if (!step) return json(200, { ok: true, synced: false });
       if (step.change) await stripe(`subscription_items/${step.item}`, { quantity: String(step.qty), proration_behavior: "create_prorations" }, `sync-${subId}-${step.item}-${step.qty}-${Math.floor(Date.now() / 60_000)}`);
       return json(200, { ok: true, synced: true, stores: step.qty, changed: step.change });

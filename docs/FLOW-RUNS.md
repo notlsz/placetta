@@ -419,6 +419,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   the sources carry today's date by the reader's clock (Dec 23, Eastern). Widened (Open work, renewal rules): San
   Francisco's Health Permit to Operate renews every year by March 31, from the Treasurer & Tax Collector's own
   sentence, found by the reader with curl; Odelia now dates its renewal instead of leaving the line empty.
+- 2026-12-24, paying for the store plan: from the homepage's plan to Stripe is three screens (it was 16), with no account
+  first (/start, docs/PRICING.md "Paying before an account"). `npm run test:pay` walks it in 15 situations: a stranger on
+  a phone, in Chinese by the month for two stores, a wallet, leaving Stripe, a lost webhook, a bank that pays later, a used
+  link, an account that already exists, paid and not yet opened, canceled before it was opened, Stripe not answering, the
+  app's own pay screen left open for hours, and the page at every width. Found on the way: 30 of the site's 55 US cities
+  weren't read in Chinese (docs/LESSONS.md, 2026-12-24). Not walked: a real card at the real Stripe.
 - 2026-12-23, the fixing task (20:48 UTC): the Settings step that failed now and then was the walk's clock, and the
   production probe was stopped by the CPU limit again. The watch: no "Jurisdiction watch failing" issue; the sweep
   and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 14 schedules late (the

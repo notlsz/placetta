@@ -132,6 +132,34 @@ Until each exists, its item falls back to a team quote. The webhook needs no new
 `plan=store`, or `plan=store_monthly` for the monthly plan). The code never creates these prices: the billing function
 checks each one against src/pricing.ts (amount, USD, interval) and quotes through the team when it's missing or different.
 
+## Paying before an account (2026-12-24)
+
+The store plan is sold on the website, at `/start`, as a visa is on `/visas`: what they're opening, one card with the
+two ways to pay, what's due today and one button to Stripe. No account first. Before this a stranger went through 16
+screens to reach a price they could pay (docs/LESSONS.md, 2026-12-24).
+
+| Step | What happens | Where |
+| --- | --- | --- |
+| The page | Opens on their store (`?kind=milk-tea-shop&city=los-angeles`, or `?for=` with their words, `&stores=3`, `&billing=month`). Every price, the renewal terms and the consent line are read from src/pricing.ts and src/contract.ts when the site is built, and the build stops if they would differ from the checkout's | `scripts/seo/start-page.mjs`, `site/start.js` |
+| The order | One to 50 stores, yearly or monthly, the renewal box ticked. The approved Stripe price only: missing or different, nobody can pay and the team gets a task. Nothing is charged for a license here | `supabase/functions/buy` (`checkout`; `express` for Apple Pay, Google Pay and Link on the page) |
+| Paid | Kept once (`store_starts`) by the webhook, by the payer arriving, or by the hourly look at Stripe, whichever is first. The payer gets one email with their way in and the terms; the team gets a task that closes when the workspace opens | `buy/record.ts`, migration `20261224010000_store_starts` |
+| Opened | A password, the Terms and the date of birth, then their workspace with the store in it and the plan on. The key is Stripe's checkout id, which only the payer's browser and email have; it opens one workspace, once. An email address alone never opens a plan | `src/cloud/paidStart.ts`, `store_start_claim` |
+
+What it holds to: the box for the renewal terms is ticked by the person before anything is opened (California's
+Automatic Renewal Law), and what they agreed to and when is on the payment. The stores paid for stay on the bill until
+that many are in the workspace (`billing.stores_bought`). A bank debit that clears days later opens nothing until it
+does. No discount and no promotion code. The page says what isn't in the price, and that a term already paid for isn't
+refunded, before anyone pays.
+
+When our payment function gives no answer at all (it can't be reached, or, for about 40 minutes after a push that changes
+it, it isn't there yet: the site goes live in minutes, the functions after CI), the page says nothing was charged and
+offers the other door: an account (`/app/?account=1`), their store in it, and the app's own pay screen.
+
+A link for a chat: `https://www.placetta.com/start?for=milk tea shop in Tampa` opens on that store.
+
+How it's doing, by day: `select * from public.site_store_funnel_daily order by day desc;` (saw their plan, opened the pay
+page, agreed, pressed Pay, paid). Test: `npm run test:pay` (15 situations, CI's `pay` job).
+
 ## Grandfathering
 
 - Migration `20261023120000_simple_pricing` sets `billing.price_model` once: `legacy` for every workspace that already

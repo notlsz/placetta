@@ -1091,6 +1091,13 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .gate-card form .terms-check { padding: 12px 14px; border-radius: 14px; background: var(--mist); }
 .gate-card .terms-check input[type="checkbox"], .terms-check input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; padding: 0; border-radius: 4px; box-shadow: none; accent-color: var(--blue-deep); cursor: pointer; }
 .terms-check label { cursor: pointer; }
+/* the button was pressed before the box was ticked: the box says so itself */
+.gate-card form .terms-check.ask, .gate.lg .gate-card form .terms-check.ask, .terms-check.ask { background: rgba(214, 140, 40, .14); box-shadow: inset 0 0 0 2px #B7791F; }
+.terms-ask { margin: 8px 2px 0; font-size: 13.5px; font-weight: 600; line-height: 1.5; text-align: left; color: var(--ink); }
+/* the Filing Authorization beside the button that also opens the workspace (src/cloud/Root.tsx) */
+.gate-auth { padding: 0 2px; font-size: 12.5px; line-height: 1.55; color: var(--ink3); text-align: left; }
+.gate-auth p { margin: 0; }
+.gate-auth .lnk { display: inline; padding: 0; border: 0; background: none; font: inherit; font-weight: 550; color: var(--ink2); text-decoration: underline; text-underline-offset: 2px; }
 .gate-card .terms-check .lnk, .terms-check .lnk { display: inline; padding: 0; border: 0; background: none; font: inherit; font-weight: 550; color: var(--blue-deep); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .terms-check input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 /* Updated terms: a band at the top of the workspace. It can't be closed, but everything stays readable underneath. */
