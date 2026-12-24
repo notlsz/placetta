@@ -18,11 +18,12 @@
 // Tests: worker/filer/test/sandbox.test.ts (real Chromium).
 import { mayConfirm, pressingOn } from "./hands.ts";
 import type { BrowserContext, Frame, Page } from "playwright-core";
+import { CHECK_HOSTS } from "./checks.ts";
 import { onPortal } from "./guards.ts";
 import type { Signer } from "./signed.ts";
 
 /** Where a CAPTCHA or an identity check loads from: allowed in a sub-frame, never as the page itself. */
-export const CHALLENGE_HOSTS = ["google.com", "gstatic.com", "recaptcha.net", "hcaptcha.com", "challenges.cloudflare.com", "arkoselabs.com", "funcaptcha.com"];
+export const CHALLENGE_HOSTS = CHECK_HOSTS;
 
 /** May a frame go to this address? Only http(s), only to the run's hosts; a CAPTCHA provider in a sub-frame only. */
 export function navAllowed(url: string, hosts: string[], mainFrame: boolean): boolean {

@@ -691,6 +691,7 @@ html[lang^="zh"] .qh{letter-spacing:0}
 .qin:focus{outline:2px solid var(--gs-d);outline-offset:0;border-color:transparent;background:#fff}
 .qin[aria-invalid="true"]{border-color:var(--no)}
 .qerr{font-size:12px;color:var(--no);margin-top:6px}
+.qfix{display:inline;padding:0;border:0;background:none;font:inherit;font-weight:500;color:var(--ink,#141413);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .qfoot{margin-top:26px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .stnote>span,.cnbtn small{text-wrap:balance}
 .qfoot small{flex:1 1 220px;font-size:12px;line-height:1.35;color:var(--muted);max-width:44ch}
@@ -2198,6 +2199,8 @@ html[lang^="zh"] .prv b{font-family:var(--serif);letter-spacing:-.02em}
 .print button[aria-pressed="true"]{background:#fff;color:var(--ink)}
 .print button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .prbtn{display:flex;width:100%;margin-top:24px;padding:14px 18px;font-size:15px;line-height:18px;border-radius:10px}
+.prfree{display:block;margin:12px auto 0;padding:4px 8px;border:0;background:none;font:inherit;font-size:14.5px;line-height:20px;color:var(--ink2);text-decoration:underline;text-decoration-color:rgba(15,14,13,.28);text-underline-offset:4px;cursor:pointer}
+.prfree:hover{color:var(--ink);text-decoration-color:currentColor}
 .princ{margin-top:28px;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 html[lang^="zh"] .princ{letter-spacing:.2em}
 .prlist{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
@@ -3550,7 +3553,7 @@ body .ctas{margin-top:var(--sec)!important}
 }
 
 /* land98, second pass */
-.tq97l[src$=".svg"]{height:19px!important;margin-top:4px;margin-bottom:25px}
+.tq97l[src*=".svg"]{height:19px!important;margin-top:4px;margin-bottom:25px}
 .prmore summary h2,.prmore summary h3,.prmore summary b,.more97 details.fold97 summary h2,body #case .cs97 summary h3{font-family:var(--sans)!important;font-size:17px!important;font-weight:500!important;letter-spacing:-.15px!important;line-height:1.35!important;color:var(--ink)}
 html[lang^="zh"] .prmore summary h2,html[lang^="zh"] .prmore summary h3,html[lang^="zh"] .prmore summary b{font-family:var(--zh)!important;letter-spacing:0!important}
 .prmore summary small{font-size:var(--fs-c)!important;line-height:1.45}
@@ -3743,7 +3746,7 @@ img,video{-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:
    lifted it 8px above the card, and on phones the swipe row (overflow) clipped that off the top. The box now owns the
    spacing and the logo sits inside it; the logos load at once, so the university wordmarks aren't 0 wide off-screen. */
 body .tq97lb{height:32px;margin-bottom:16px;align-items:center;overflow:visible}
-body .tq97lb .tq97l,body .tq97lb .tq97l[src$=".svg"]{margin:0!important}
+body .tq97lb .tq97l,body .tq97lb .tq97l[src*=".svg"]{margin:0!important}
 
 /* ===== Dec 1: the sample plan as a conversation (founder: "design like Anthropic and OpenAI") =====
    A tinted stage with one white window on it, the way Anthropic and OpenAI show a product. In the window: the owner's
@@ -4317,6 +4320,13 @@ body:has(.hero.l10) .ctas .starter button{border-radius:14px!important}
 .mn-more{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--ink2)}
 .mn-hint{margin:6px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink2)}
 .mn-plan .sp-proj strong{white-space:nowrap}
+/* the plan's first offer is having it done (2026-12-24); the plan by email comes second and looks it */
+.mn-buy{display:grid;gap:10px}
+.mn-buy .mn-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:0 20px;border-radius:14px;font-size:16.5px;font-weight:600;line-height:22px}
+.mn-buy p,.mn-or{margin:0;font-size:14px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
+.mn-buy p{text-align:center;text-wrap:balance}
+.mn-or{margin-top:4px;font-size:15px;color:var(--ink)}
+.mn-or+.mn-f{margin-top:-8px}
 .mn-f{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 18px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(15,27,51,.16),0 2px 8px -2px rgba(15,27,51,.08);transition:box-shadow .15s}
 .mn-f:focus-within{box-shadow:0 0 0 2px var(--ink)}
 .mn-in{flex:1 1 auto;min-width:0;height:40px;padding:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;line-height:40px;color:var(--ink)}

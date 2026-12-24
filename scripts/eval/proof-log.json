@@ -25935,5 +25935,15 @@
   "found": true,
   "sha256": "dffef8d9f90f4207",
   "context": " expedited and same-day service is available at maryland sdat business services standard filing • fee: $100 • processing time: 6 to 8 weeks expedited filing • fee: $150 • processing time: 7 to 14 business days same-day "
+ },
+ {
+  "id": "renews:sf-dph-health-permit",
+  "read": "https://sftreasurer.org/business/taxes-fees/licenses-and-permits",
+  "quote": "License renewal fees are due on March 31 each year.",
+  "checked": "2026-12-23",
+  "method": "curl",
+  "found": true,
+  "sha256": "a28a9e0e7e17a46d",
+  "context": "ent commission, fire department, office of cannabis, and the police department. license renewal fees are due on march 31 each year. prior to the deadline, businesses will receive a bill via mail that shows licen"
  }
 ]

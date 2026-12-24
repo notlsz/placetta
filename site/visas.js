@@ -566,3 +566,6 @@
     }).catch(() => { failed = true; drawAll(); });
   }
 })();
+/* a mistyped address is caught in its box (src/site/email-check.ts): asked for the first time someone steps into one */
+if (typeof document !== "undefined") { const mail = e => { if (!e.target || e.target.type !== "email") return; document.removeEventListener("focusin", mail); const s = document.createElement("script"); s.src = "/email-check.js"; document.head.appendChild(s); };
+  document.addEventListener("focusin", mail); mail({ target: document.activeElement }); }

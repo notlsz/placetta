@@ -88,6 +88,9 @@ export type Application = {
   filed?: Filed;             // its latest filing as the filings table has it (src/finish.ts stampFilings): the proof a job waits on
   expedite?: string;         // the agency's expedite option the owner chose (src/forms/expedite.ts expediteOptions id); absent: standard
   renewalOf?: string;        // the application this one renews (src/start.ts startRenewals): last time's answers carried over
+  // a copied store's place of assembly permit that is in its plan only because the original's words said this many
+  // seats ("120-seat restaurant"), before the location's own count was given (src/plan/seatsStep.ts wordsUndone)
+  seatsWords?: number;
 };
 
 /** A line that changed between two filled copies of a form. */

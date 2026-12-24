@@ -14514,6 +14514,32 @@ form that takes a request is not done until the request has reached a person (`t
 On the way in: a city's "Do I need a business license?" first said yes for Beijing and named the food licence. "Yes" is
 only for a licence every kind of business there files.
 
+## 2026-12-23: what Odelia learned from one business was handed to the next as its answer
+What was wrong: a finished filing's steps are shared with every business (agent_skills), and a choice was recorded as the
+box that was ticked. The next business on the same form got the last one's "Yes". Of 24 made-up forms filed by a second
+business (worker/filer/test/gymkit.ts), one was sent with the first one's answer and three stopped at the review page.
+The review check let the one through because it looked for "No" anywhere on the page, and "North" has it.
+Why: replay was tested with the same business filing twice. The one thing sharing adds, another business, was never run.
+The fix: a recording keeps the question and the approved line that answered it, never the answer (worker/filer/src/mold.ts);
+the next business's own line is poured in; a choice no approved line answers is asked about every time; and the review
+page's yes or no is read beside its own question (guards.ts flipped).
+Rule: anything one business leaves for the others is tested with two businesses that share no answer, and with the page
+changed between them.
+## 2026-12-23: a worker weeks old, and a green run that mentioned it
+What was wrong: the filing worker that is live had 15 playbooks where main had 23. At least 50 changes to how Odelia files
+had passed every test, merged, and never reached her. "Deploy filer" needs the secret RENDER_FILER_DEPLOY_HOOK; without it
+the workflow printed a warning and finished green, every time.
+Why: the deploy reported on itself. Nothing asked the running worker what it was.
+The fix: /healthz says its commit, and the nightly quality run compares it with main and keeps one issue open while it is
+more than a day behind, with what to press (scripts/filer-behind.mjs; `npm run filer:live` by hand).
+Rule: "shipped" is read from the thing that is running, never from the pipeline that was meant to ship it. A step that is
+skipped for want of a key is a failure to tell someone, not a warning.
+## 2026-12-23: a plan request nobody could answer
+What was wrong: on December 6 someone opening a restaurant asked for a plan at an address ending in ".con". It passed the
+form's check, was saved, and no reply could ever reach them.
+The fix: an address one slip from a real one is asked about once, with the right one a tap away, in the site's two plan
+forms and the guides' (site/landing.js mailSlip, scripts/guides.js); a real address is never questioned.
+Rule: a contact detail is checked for whether it can be reached, not only for its shape, at the moment the person is there.
 
 ## 2026-12-23: six in ten of the site's own links sent Google to a redirect
 What was wrong, from Search Console (report of 2026-12-17: 4,960 pages indexed, 11,004 not) and a crawl of the built site:
@@ -14561,6 +14587,51 @@ application is mailed, claimed by one sweep at a time, tried twelve times; two r
 list compared with ours each hour.
 
 **The rule.** Work that follows a payment is done by the server until it is finished, never only by the page that paid.
+
+## 2026-12-23: the filings we sell, on the platforms agencies run: 15 of 36, on a gym that stood at 200 of 200
+
+**What happened.** The gym's 200 of 200 were forms of ten questions in our own words. A second room (`test/worlds.ts`:
+FDA renewal, EIN, city license, health permit, e-visa, trademark, each on nine kinds of site from ASP.NET to Element UI,
+asked in an agency's words) was filed exactly 15 times in 36. Nothing went out wrong at the end, but on the way there:
+- two filings of 36 went out with a yes-or-no question unanswered, because the review check looked for "no" anywhere on the
+  page and found it inside "Reno" and "Noodle";
+- every approved date in the first twelve days of a month was refused by boxes for the month, the day and the year,
+  though the approved line said "(mm/dd/yyyy)";
+- what was typed while a state portal's server redrew the form was dropped, and nobody noticed before the review page;
+- lists made of bare elements (Element UI, Ant Design: portals built in Asia) couldn't be opened, "Surname (as in
+  passport)" was read as the passport's number, every Accela box was read as "holder" from its own id, and Angular's Next
+  button was called "Nextchevron_right";
+- pinning that, "Số hộ chiếu" (a passport number, on Vietnam's own forms) turned out not to be known as a line only the
+  applicant fills, nor were the Thai, Korean, Turkish, Indonesian, Polish or Arabic words for it.
+
+**Why.** Each rule was written for the page it was found on, and read one thing where a person reads two: a word without its
+question, a box without what it is part of, a page without waiting for its server.
+
+**The guards.** guards.ts `reviewMismatch` takes a yes or a no only beside its question, and counts the ones left; derive.ts
+`dateOrder` reads a date as its own line says; hands.ts `settled` waits for the page's own request after each answer, and
+run.ts `kept` reads every answer back before she goes on and gives again what the page dropped; `chooseShown` and `pressNew`
+work a list by what the press brought into view; page.ts `spoken` leaves out an icon font's words.
+
+**After.** 90 filings nobody had looked at (WORLDS_SEED=52000): 90 exact, 89 again by a second business, none sent wrong,
+19.6 model steps and then 0.9. The one that stopped had kept the entry date's month as the birth date's; it is pinned.
+
+**The rules.** Test the filings we sell, on the platforms they are filed on, in words that aren't ours. What an answer is, is
+said by where it stands. Before going on, read back what was given.
+
+## 2026-12-23: a check for people was known by its American names, and the person was called before the form was filled
+
+**What happened.** She knew reCAPTCHA, hCaptcha, Turnstile and a few more. GeeTest, Yidun, Tencent's, Alibaba's, Yandex's and
+an agency's own picture of letters read as an ordinary page, or as a box she might type in. A slider couldn't be slid and a
+"press and hold" couldn't be held from the phone, and she called the person the moment a check showed, with the form
+still empty: by the time it was filled, the check had run out.
+
+**The guards.** `worker/filer/src/checks.ts` knows 22 families by their frames, marks and words in 25 languages, and says in
+one line what to do; she fills the rest of the page first (`fillsFirst`), waits a moment for a check that passes by itself,
+then calls; the live view slides and holds. She never answers one: `typedCheck` refuses the box, and no solver is built or
+called. An emailed or texted code is told apart from a picture's letters by the page saying it was sent (`codeSent`): the
+first version took an account's own code page for a picture, and the whole suite caught it.
+
+**The rule.** A check that asks for a person gets one, in seconds, with everything else already done.
 ## 2026-12-23: a type check that checked nothing
 What was wrong: three type errors in Odelia's web tools, one of them a page object passed to a card with its session
 missing, sat in a commit whose type check had passed. `npx tsc --noEmit` at the root reads tsconfig.json, which only
@@ -14619,6 +14690,66 @@ Git saw no conflict, since the two copies are in two files. Seen while rebasing,
 Rule: a function a migration replaces whole is copied from the newest migration on main, after the rebase, not before it.
 `npm run test:edges` (tick-keeps) replays every definition of tick() and fails when one runs less than the one before.
 
+## 2026-12-23: a merge left the checkout's function with a name and no setting (caught before it shipped)
+
+**What happened.** Two sessions each added a function at the end of supabase/config.toml. Both blocks end in the same line,
+`verify_jwt = false`, so git's conflict showed only the names, and keeping both names gave the setting to the second alone.
+The first, the checkout's, would have taken the default and refused every buyer, who has no account.
+
+**The guard.** `npm run test:paid`: every function named in config.toml says something under its name, and every checkout
+answers a buyer without an account.
+
+**The rule.** After resolving a conflict in a file of blocks, read each block whole, not the lines git marked.
+
+## 2026-12-23: a picture polished in the wrong direction
+
+The road ahead first shipped to review as a clean clay city, scored 9 and held back only because "the street is an
+illustration". Looking at the frames of what it was measured against showed that clay city was the style the other side had
+just replaced: more polish would have moved it further along the wrong road. Then, building the real one: a shader raised a
+hair-below-zero number to the fifth power (a cosine of 1.0000001), which is not a number, and one such pixel became a black
+square with a white glow, because the blur after it spreads what it is given; and two passes that draw the same leaves must
+throw the same ones away, or the leaves' cards show as solid plates.
+
+Then it was scored 9.5 with the parked cars, the largest things in the frame, still made of flat plates, because the eye
+that built it was on the far detail. A film of the whole drive, watched at full size, showed it in a second.
+
+Rules: look at the thing itself (its own frames, today's) before scoring against it, and say in a line what kind of picture
+it is; score a picture by what is nearest and largest in it, at full size and in motion, before its far detail; anything raised to a power is clamped at zero first, and what enters a blur or a running sum is checked for
+not-a-number; a cut-out (leaves, railings) is cut by one shared function in every pass.
+## 2026-12-23: a view that borrowed the subject along with the standard
+
+Asked for a map as good as a car's, we built a car's: the store's licenses stood across its real street as gates, and
+Odelia drove up to them. It was drawn well, passed every check and was scored high, and the founder's answer was "not
+autopilot, but makes sense under scope of what we do". A driver looks at a road because he is on it; someone opening a
+store looks at the store. The view is now the room itself, with each license on the thing it allows (docs/COMPARE-ALL.md,
+"Step inside").
+
+Rule: copy how good the other thing is, never what it is of. Before the first line, write in one sentence what our own
+customer would be looking at if nobody had built the other product.
+
+## 2026-12-23: a camera that was only looked at where it stops
+
+The camera taught to walk from the sign to the kitchen went through the open door, the end of the partition and the corner
+of the counter on 136 of 1,190 ways round. Turning right about, it swung through the floor, because two directions were
+blended as arrows and the middle of opposite arrows is any direction at all. Odelia jumped across the view when the place
+she was going to passed behind it. None of it showed in the places looked at, which were all ends of a walk.
+
+Rule: whatever moves is tested on every way between every two places, in steps of a sixtieth of a second: against a grid
+of what it could hit, for how fast it turns, and for how far anything jumps on the screen (`npm run test:road`). A
+direction is blended as a heading and a tilt, the short way round, never as an arrow.
+
+## 2026-12-23: four stains only a full-size picture showed
+
+Pink and green patches on a white wall: a photograph's format keeps color in coarse blocks, and the light in the room was
+stored as photographs. It is now stored as brightness, with its color written down exactly at a few points of each surface.
+Sun leaking in beside a window post: seen from the sun, a tree across the street hid the post, so the shadow map had never
+heard of it. A room knows where its window is, so the sun is tested against the opening itself. A veil of the last picture
+over the next one: what was drawn before a license changed was averaged into what came after. Lines that were pale at noon
+and black at night: they were drawn before the eye adapted. The exposure now lives in one place, and ink is drawn against it.
+
+Rule: every new kind of surface is looked at once at twice its size, in sun, in lamplight and just after something in it
+has changed.
+
 ## 2026-12-23: Odelia in Chrome answered nothing, and the researcher's second reading never ran
 What was wrong: `browser-step` (each step Odelia in Chrome takes) and the new researcher ask a question that has to come
 back through one tool, with tool_choice "tool". Claude Sonnet 5.5 refuses that with a 400, so every step in Chrome ended in
@@ -14674,3 +14805,269 @@ announcements, not on the page that published it.
 Rule: for a rule that isn't in force yet, or that a court is hearing, look for what the agency has said since, in the same
 sitting and again right before the push. Say "plans" for what isn't published, name both documents, and put the day to
 re-read it in the growth queue.
+## 2026-12-23: a plan with one step read from a government's page said when the shop would open
+What was wrong: the day plans abroad gained steps told from a government's own page (Iceland's company registration,
+South Korea's), Home in those two countries said "Opening around" a date. The date was counted from the plan's other
+three steps, which nobody has read: the rule that keeps a date off such a plan asked whether every step abstains, and a
+told step doesn't. The nightly walk caught it in a browser (`npm run test:abroad`, 6 of 38), and its own drawer check
+was a day behind too: it called the link to the government's page, opened at the sentence, a claim.
+Why: a new kind of row was added to the plan and each place that asks "is anything here confirmed?" had its own way of
+asking. The walk's cases were named for what the registry held on the day they were written.
+Rule: a told step says what a page says; it is not a form Placetta holds, and no date is counted from it or beside it
+(`workspaceEstimate`). When a row gains a new kind, every reader of the old kinds is read again, and the browser walk
+of that place is run before the push, not the night after. In a plan with nothing confirmed, the only outside link is
+a page read for that country, opened at its sentence.
+The same day, a second place: the fix above stopped the date on the screens (`workspaceEstimate`), and the plan made
+at sign-up still carried it (`projectedOpen`, src/plan/preview.ts, asking "does some step not abstain?"), from where
+the store, Odelia's own context, her quote and the report read it: she could still have said January 29. It is empty
+at its source now. Rule, added: fix a value where it is made, then where it is shown; grep every reader of the field.
+
+## 2026-12-23: four in ten of the researcher's looks opened no page, and the run said only "unreadable"
+What was wrong: of 24 dry looks at big countries (France, Germany, Japan, Colombia and six more among them), ten read no page
+at all. Each had paid 3.4 cents for a search first. The search named eight addresses, often three from one site; that site
+refused or asked for a person, and the look was over, though the same search had been shown other offices' pages. The run
+kept one word, "unreadable", so nothing said which door had been shut.
+Why: the first pages were listed for the small countries a person had read by hand, and the big ones had none. Failure was
+counted and never described.
+Rule: a job that finds nothing writes down what it tried and what each place answered (`world_runs.note`). What has been paid
+for is used up before the job gives in: every official page a search was shown, not only the ones a model chose to name. An
+office that is known and opens goes on the list first (`starts.json`, 210 countries, each page opened before it was listed),
+because reading it costs half a cent and searching for it costs four.
+
+## 2026-12-23: the landing's new pictures were live and some visitors still saw the old ones
+What was wrong: the four product pictures were retaken as close-ups under the same file names. Fourteen hours after the
+deploy, Cloudflare still handed out the old "Today's one thing" (the whole app, too small to read) and the old Chinese report
+in the new frames made for the close-ups. The deploy, CI and a look at the page that morning had all been fine. Found by
+opening the live page again before reporting it done, and comparing each picture's bytes with the repo's.
+Why: a picture's bytes changed and its address didn't, which the lesson of 2026-12-20 already forbids. That lesson was
+marked "no check can tell", so nothing stopped it from happening again three days later.
+Rule: the build names every picture by its bytes (`?v=`, `scripts/fast-site.mjs` `picturesNamed`), wherever a page or a
+sheet names one: src, srcset, preload, poster, a style. A picture changed in place is then a new address for everybody at
+once. One named only by a script (`site/landing.js`, the app) still gets a new file name. A lesson marked "neither" is asked
+once more whether the build could make the mistake impossible, not only whether a test could see it.
+## 2026-12-23 (evening): the walk gave Settings 220 ms to open a row, on a machine that took up to 250
+What happened: `npm run test:qa:sample` reported "a sweep down Settings opened 0 categories on the way" three times in
+two days (once in each of two fixing runs, English at 1280, and it is the likely "1 step" of the nightly walk of
+December 19). Each time the step passed when walked again, and two runs logged it as "did not recur".
+Why: the row the pointer rests on opens 70 ms and a frame after the pointer stops, then React draws it. The walk moved
+the pointer, waited a fixed 220 ms and read the page. Measured on fresh loads of Settings with three busy loops beside
+the browser on two CPUs: the row opened 110 to 250 ms after the last move reached the page, and always the right row,
+once. With four browsers at once the walk read the page before the row had opened. The product was right; the wait
+measured the machine.
+Rule: a step that waits for the page to do something waits for that thing, with a ceiling, and only then gives the
+fixed beat that would show anything extra. A fixed wait is for proving nothing more happens, never for proving
+something did. A finding that "did not recur" is not closed: the second time it is seen, it is reproduced under load
+with the page's own event times before anything else is written about it.
+
+## 2026-12-23: a look at South Africa died every time, and left only the word "started"
+What was wrong: the researcher's look at South African licences was stopped by Supabase (546, processor time) each time it
+ran, alone or not, and its row said "started" for good. The country's registry sends 1.3 MB of page and 312,000 letters of
+text on every page, and looking for our words in one of them took a third of a second of the two seconds a call has. A PDF
+could cost as much. Odelia's own reading (`browse`) has the same two seconds.
+Why: waiting for a site had limits everywhere (time, pages, bytes of one file), and the server's own work had none. Hundreds of
+spellings were looked for one after another through every line.
+Rule: work on what a stranger sends has a ceiling for the whole call, in bytes and in pages, not only for one page (`Reader`
+`page` and `bytes`, `serverNet` PDF pages), and says "too large" for what is over it. A line's words are looked up in a set
+(3.3 times faster on 82 real pages, the same lines on all of them). A run still marked "started" fifteen
+minutes later was stopped: the next run marks it "stopped", so it is seen in `world_runs`.
+
+## 2026-12-23: the button to the next license ran out from under the pointer
+What was wrong: on Stores, in "Step inside", what each license needs is said above the picture, in one to three lines. Going
+from one license to the next moved the picture, and the button under it, by up to 38 px. One line read "Needs from you:
+E-MAIL: Check to allow e-mail contact; Valid E-mail Address, CONTACT PERSON: Name, Contact Phone Number, E-mail Address…".
+Why: the words came straight off the form's labels, and the height above the button hung on them. Every still was right; it
+was only seen in a film of the page, going from license to license.
+Rule: what stands above a control that is pressed again and again keeps the height of its tallest value (`.rd-room`: every
+license's words, unseen, in the same place), and a button that comes and goes keeps its column. A form's label is not a
+sentence: `gist` (src/smart.ts) says it the way a person would, and what can't be named is counted. A layout check of one
+state can't see movement, so a flow says what must hold still while a control is worked (`holds`, reported as "moves").
+
+## 2026-12-23: the first thing anyone saw of the store was a dim brown room
+What was wrong: "Today", which the view opens on, was dark and brown with dark lines on it. "Opening day", one tap away,
+looked like a photograph, and that was the one every score had been given to.
+Why: the pictures were judged one by one, each at its best. The bare room still had a little light from lamps it hasn't got
+yet, and it was exposed for the patch of sun by the window.
+Rule: the state a person sees first is looked at first, at full size, and scored on its own. An empty room is lit by daylight
+only, exposed for itself and balanced to it (`empty` in src/road/gl.ts); the lamps bring their warmth when they hang there.
+
+## 2026-12-23: the only press on Pay went nowhere, and said so in one small line
+What was wrong: on a phone, someone pressed Start on the app's pay screen without the renewal box ticked. The answer was
+one line of small print under the button, off their screen. Nothing was sent to Stripe, and they left.
+Why: the button checked the box and stopped, and the sign-up screens did the same by greying their button out, which says
+even less. Nothing tested the press a person makes first: the one before reading the box.
+Rule: a button is never dead, and never answers out of sight. Pressed too early, it brings what it waits for into view,
+says why there, and goes on by itself once it's done (site/start.js `point`, src/cloud/Paywall.tsx, TermsCheck `ask`).
+
+## 2026-12-24: sixteen screens before anyone could pay
+What was wrong: from the plan on the homepage to Stripe took 16 screens and 18 presses, with a password, a date of birth,
+four setup questions and the visitor's own store asked for again on the way. The price card on the homepage had no way
+to pay at all: its button opened an email form. Nobody had walked it as a stranger, so nobody had counted.
+Why: each screen was added for its own good reason, and every test began signed in.
+Rule: the way from a stranger's first press to Stripe is walked and counted (three screens at most), and nothing is asked
+before the money that can be asked after it. A price on the site has a way to pay it beside it.
+
+## 2026-12-24: cities the site offers and the app couldn't read
+What was wrong: the site has plans for 55 US cities. In Chinese the app read 25 of them: 在泽西市开奶茶店 started no
+account, and 在纽约市开奶茶店 named one 市奶茶店. In English 21 needed their state, which the site never passed on. Found
+before anyone paid, by reading back every city and business the site offers.
+Why: two lists of Chinese city names, one for plans and one for the first screen, and no test that the second reads what
+the site sends. 市 after a city was left in the business's name.
+Rule: a list the site offers from is read back whole by the code that receives it. The first screen reads the plans' own
+names (`zhTown`, src/plan/line.ts), and the site sends the state with the city.
+
+## 2026-12-24: a pinned card hid its own button (caught before it shipped)
+What was wrong: beside a long plan on a laptop, the pay card was pinned to the top of the window. It was taller than the
+window, so its button sat below the edge and stayed there through the whole scroll.
+Why: it was looked at in one tall window. The bar with the price also stepped aside as soon as an edge of the card showed.
+Rule: a pinned block is pinned only where its button fits on the screen with it (a min-height in the media query), and
+what decides whether a button is in view watches that button, nearly all of it, clear of the header.
+
+## 2026-12-24: two things about paying that a page on this machine can't show (caught before it shipped)
+What was wrong: every page was sent with `Cross-Origin-Opener-Policy: same-origin`, which cuts a page off from the windows it
+opens. Google Pay outside Chrome and Link pay in a window of their own, so on `/visas`, and on the new `/start`, that wallet
+could open and never answer. And `/start` handed Stripe the email from the homepage's form, which Stripe's page doesn't let
+anyone correct: a "gmail.con" there would have sent the receipt and the way in to no one.
+Why: the walks run on a plain local server with a stand-in for Stripe. It sends none of the site's headers, and it lets
+the email be typed over.
+Rule: before a page takes money, read what the live host adds to it (vercel.json) against the payment company's own
+troubleshooting page, and send a payment company only what the payer can still correct there. The site's pages let their
+own windows answer (`same-origin-allow-popups`); the app, which opens agencies' pages, stays closed.
+
+## 2026-12-24: a page would have gone live forty minutes before what it calls (caught before it shipped)
+What was wrong: the website is live minutes after a push, and server functions wait for CI, about forty minutes. The pay
+page calls a new function, so for that long every press on Pay would have ended in an error with no way on.
+Why: each part was tested with the other one there. The order they go live in was written down
+(deploy-functions.yml), and nobody asked what a visitor sees in between.
+Rule: a page that calls a new function works, or has another way through, while that function isn't there yet. The walk
+answers the call the way Supabase does for a missing function, and goes on to the end by the other door.
+
+## 2026-12-23: the founder was told a cause the logs didn't show
+What was wrong: a refused billing call in the logs was reported as "a signed-in person's checkout very likely failed". The
+person's own requests, read next, showed that no checkout had been sent; the refusal had nothing to do with it.
+Why: two events close in time were read as one, before the second was traced.
+Rule: before naming a cause, follow that one session's requests from start to end. Until then, say what was seen and
+that the cause isn't known.
+
+## 2026-12-24: the store's phone went on the contractor's line
+What was wrong: once a store had a phone, from a connected app or typed on its page, it went on every empty line of its forms
+that said "phone" and named no owner, cell or fax: "Contractor: Name, Number & Street Name, City & Zip Code, Phone Number",
+"Architect: ... Phone", "Bookkeeper/accountant address and phone number", "Signer's phone". Its hours went into "Please
+describe in detail your day-to-day business operations (include business hours)" and into "Hours of Operation: Open:
+Opening time" and "Closing time" whole, the week's hours in one time of the day.
+Why: the rule for a store's line was "says phone, and not one of these people", and the list of people was short. It was
+only checked on lines that were the store's own; nobody looked at the lines it also matched, form by form, in one city.
+Rule: a rule that fills is read against every line it matches on real forms before it ships (a copied restaurant's forms in
+Los Angeles, San José and Austin), not only the lines it was meant for. A form's line that names another person or firm, or
+asks a name beside the phone, is never the store's phone (`NOT_FORM_PHONE`); a line that asks more than the week's hours,
+one day's, or one time of the day is never the store's hours (`NOT_FORM_HOURS`, src/connectorFacts.ts). A remembered fact's
+label keeps its own reading (factStores says whose it is).
+## 2026-12-24: nobody could have paid, and every part of paying had passed its own tests
+What was wrong, found by opening the live pages and calling the live doors the way a buyer and the database do:
+- Stripe's page said "Faramir", with a blank shop icon and Stripe's own blue button. The account belongs to another
+  business name, and it had been a line on the founder's list since December 5. Everyone who pressed Pay on placetta.com
+  was asked for a card by a business they had never heard of.
+- The $149 license price didn't exist in Stripe, so the one thing Placetta mainly sells fell back to "the team sends you
+  a quote". The health check had said so every day.
+- The database's own job that charges an approved license (`outcome_sweep`) was refused twice over: Supabase's gateway
+  turns away a call with no key unless the function's config says it checks for itself, and `billing` then asked who was
+  signed in before it looked at the monitor's key. No approved license would ever have been charged.
+Why: each part was tested with the parts around it assumed. The job's logic had nine tests and none called it the way the
+database does. Two of the three were known and written down as someone else's to do, though code could do both.
+Rule: the way to a payment is walked end to end by the test (`npm run test:pay`) and by hand on the live pages, up to the
+card. A check that has said the same thing for a week is a task, not a report: first ask whether the code can do it. What a
+buyer sees on another company's page (the name, the icon, the words on their statement) is ours to set and is checked like
+a page of our own (`openCheckout`, `ensureCardNames`, `ensureLicensePrice`, _shared/stripe_catalog.ts). Every checkout is
+opened by `openCheckout`, and a test reads every function for one that isn't.
+The same account now takes payments for other shops too, and their events reach Placetta's webhook: a sale is Placetta's
+only when the checkout says it is (`isOurs`, stripe-webhook/logic.ts), or a mug sold elsewhere is our revenue.
+
+## 2026-12-24: people asked for a plan and were shown a password form
+What was wrong: after a guide's form in 53 US cities (all but Washington, DC, of the ones that take a state), and after any
+full street address, "Get my plan" opened "Save your license plan": a form for a password, and no plan. A page about no
+city always ended there. On the Chinese home page, where the box starts on WeChat, someone who left a WeChat ID was told
+"we will message you with your plan" and given no way to open it; nobody was told to message them.
+Why: the website handed over "San Jose" and the app reads a US place only with its state. The website's tests stop at the
+hand-over and the app's begin with a place written the app's way. When it couldn't read the place it said nothing and
+showed the next screen it had.
+Rule: what one side hands to another is written by the side that reads it: the guides' build asks the app's own reader for
+each place (`appPlace`) and stops if one can't be read. The reader takes what people write (an address, a city alone, a
+neighborhood with the page's city to fall back on: `placeRead`), and when something is still missing it asks that one
+question (`PlanAsk`) before it asks for an account. The plan opens at once however someone chose to be reached.
+`npm run test:buy` walks each way in, from the page to the plan and on to the pay page.
+
+## 2026-12-24: links that carry someone's own words opened a password form
+What was wrong: an AI assistant or a partner's plan box sends people to /app/?line=Bakery in Houston, TX. It opened "Your
+permit plan is one step away. Sign in". The app opened with nothing at all offered someone new no way to see anything.
+And when the words were only a city ("Los Angeles, CA"), the plan listed eight licenses for a business called Los Angeles.
+Rule: the plan comes before the account however someone arrives: the website's answers, a link's words, or nothing (then it
+asks). A place alone is where and not what (`whatSaid`). The plan's own store goes on to the pay page and to the account,
+said the way the first screen reads it back (`sayStore`).
+
+## 2026-12-24: on a phone, the plan could be paid for but not saved
+What was wrong: the free plan's three choices are "Save my plan, free", "I have an account" and "Have Odelia file them". On a
+phone the first wasn't there. Someone not ready to pay had one quiet link left, and it was for people with an account.
+Why: a rule hid the bar's first link on a phone, from when that link was Back. The new one took its place and its fate.
+The walk pressed the black button and measured the page's width; nothing asked whether the other two could be seen.
+Rule: a rule that hides something names it, never its place in a row. A screen with choices is tested for each choice being
+on it at every width (`visitor-plan`, scripts/fit-check.mjs), and pressed on a phone (`npm run test:buy`).
+
+## 2026-12-24: the plan said "once online filing is on", right above its price
+What was wrong: under every free plan: "Odelia can file 3 of them herself today. 7 more once online filing is on." Each of
+the seven read "Odelia, later". A filing on an agency's site is filed today: by Odelia, or by a Placetta specialist when
+she can't (`pick`, supabase/functions/file/logic.ts, since the specialists' route of December 1).
+Why: the sentence was true when it was written, and the route that made it untrue changed the approval card and the
+filing, not the plan. It had a test that held the old words in place.
+Rule: when what happens to a filing changes, every sentence that says what happens to it changes in the same push: the
+card, the drawer, the plan, the site. What a buyer reads beside a price says what is done for them today.
+
+## 2026-12-24: the links in sign-in emails open a page that was switched off
+What was wrong: a sign-in, a password reset or an invitation email links to https://placetta.vercel.app/app/, which has
+answered 402 (paused) since December 12. The code in the same email works, and nobody who uses the link gets in.
+Why: Supabase's own sign-in settings (Site URL and the list of addresses it may send people to) still name the old host.
+They live in Supabase's dashboard, not in the repo, so moving the site to its new host changed everything but them, and
+the deploy's token may not read them (docs/FLOW-RUNS.md, "Waiting on the founder").
+Rule: moving a host has a list of everything outside the repo that names it (Supabase Auth, Stripe, Google and Microsoft
+sign-in, the email provider, partners' forms), each opened afterwards the way a person would.
+
+## 2026-12-24: not one email had ever gone out, and the only alarm was one nobody could read
+What was wrong: nine weekly reports, one person to send them to, and "emailed to 0" on every one: no email provider was
+ever set up. So a buyer would have had no receipt from us, a deadline no reminder, a yearly plan no notice before it
+renews (its own terms promise one), and the people who left their address and asked for a plan reached nobody. The code did
+the right thing at each place, which was to skip the email quietly. The home page still said "I'll send you the plan".
+The daily check was no better: the same missing price filed a new "Billing health: 1 problem" every day, 56 of them.
+Why: "no provider: skip" was written once for each email and never once for all of them. Turning email on took two
+settings in two places. A check that files a task a day makes a list nobody reads.
+Rule: a promise made on a page has an alarm for when it can't be kept: the daily run keeps one open task, "Email is off",
+until it isn't (`standing`, _shared/standing.ts). A problem that lasts is one task, kept current and closed the day it is
+gone, never one a day. Turning a thing on takes one setting (`mailFrom` has a default; a provider's key is enough). A page
+says what happens when its button is pressed ("Save my plan"), and nothing a buyer needs hangs on an email arriving.
+
+## 2026-12-24: one of the first people to ask for a plan had typed an address that can't exist
+What was wrong: five requests had ever been made, two of them our own. One of the other three was typed "...@gmail.con", and
+so was the account that person made the same day. Every box in the app checked only that there was an @ and a dot. And an
+address typed on a Chinese keyboard (lin＠qq。com) was called invalid, to someone looking at a right one.
+Rule: an email box reads what was typed: what a keyboard left is put right, a likely slip is asked about once, and an
+address that can't exist is never sent or given an account (src/emailFix.ts in the app and on the site's own forms;
+`mailSlip` and `mailTidy` on the home page and the guides). One page asks one way, never twice. The address a buyer types on
+Stripe's page is asked about when they are back, and Stripe is told the right one.
+Also: the question is drawn under the box, and drawing it as the press landed moved the button from under the finger, so
+the press did nothing. What appears on leaving a field must not move what is being pressed, or must not need the press.
+
+## 2026-12-24: a picture that froze the page on a computer with no graphics card
+What was wrong: Stores, with "Step inside" in view, drew its picture on the processor where there is no graphics card. Each
+draw held the page for four to five seconds, one after another for a minute, and the building of it for ten more. Nothing
+could be pressed: "Store tools" didn't open in thirty seconds. CI's own machines have no card, so `test:crash` failed on a
+different press each time, once on main and once in a push, and was run again as if it were luck.
+Why: such a machine was given fewer and smaller pictures, and what one of them costs there was never measured. The failing
+press was on the sheet above the picture, so nothing pointed at the picture.
+Rule: a picture nobody needs in order to act is not drawn where drawing it stops them from acting (`noCard`, src/road/
+RoadView.tsx: the words and the bar say all of it). A test that fails now and then is a page that is slow now and then:
+time the step it stops on (frames in two seconds, the longest task) before running it again.
+
+## 2026-12-24: two sessions built the way to pay on the same evening
+What was wrong: this one and another each built paying without an account, with its own function, table and card. Hours of
+one were thrown away: whichever pushed second had to be taken apart and laid over the first, and the two would have sold the
+same plan on two different screens.
+Why: a task that takes hours was started from main and compared with main again only when it was pushed.
+Rule: on a task longer than an hour, `git fetch` and read `git log HEAD..origin/main --stat` before each part, not only at
+the push. When another change does the same thing, the one on main is the base and only what it lacks is brought over.

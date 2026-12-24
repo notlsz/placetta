@@ -1,0 +1,82 @@
+/* The store as it will open (src/road/RoadView.tsx): what is next in words, the store itself, and one bar under it. */
+.rd-sec { margin: 36px 0 8px; }
+.rd-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.rd-head .sd-h { margin: 0; }
+.rd-stores { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rd-stores button { height: 34px; padding: 0 14px; border: 0; border-radius: 99px; background: none; font: inherit; font-size: 13.5px; line-height: 1; color: var(--ink2); cursor: pointer; }
+.rd-stores button:hover { color: var(--ink); }
+.rd-stores button[aria-pressed="true"] { background: rgba(var(--e), .07); color: var(--ink); }
+.rd-wait { height: clamp(514px, calc(42vw + 148px), 688px); }
+.rd { position: relative; margin: 4px 0 28px; --rd-you: #E0A03C; --rd-blue: #5F8DBE; --rd-deep: #4D73A3; --rd-rest: rgba(var(--e), .12); }
+.rd-stage { position: relative; height: clamp(360px, 42vw, 540px); margin-top: 14px; overflow: hidden; border-radius: 18px; background: linear-gradient(to bottom, #A9BDD0 0, #CBD3D6 46%, #8E8B86 47%, #6F6C69 100%); isolation: isolate; }
+.rd-stage canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .7s ease; touch-action: pan-y; cursor: grab; }
+.rd-stage canvas:active { cursor: grabbing; }
+.rd[data-ready] .rd-stage canvas { opacity: 1; }
+/* over it: the way back to the whole room and which day it is, on one line; under it, its street and whose map it is */
+.rd-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 88px; background: linear-gradient(to top, rgba(8, 10, 14, .46), transparent); pointer-events: none; }
+.rd-over { position: absolute; z-index: 2; top: 14px; left: 14px; right: 14px; height: 36px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.rd-over > * { pointer-events: auto; }
+.rd-back, .rd-day { height: 36px; border-radius: 99px; background: var(--card); box-shadow: 0 1px 2px rgba(8, 10, 14, .12), 0 8px 24px -10px rgba(8, 10, 14, .42); }
+.rd-back, .rd-day button { border: 0; font: inherit; font-size: 13px; line-height: 1; font-weight: 500; color: var(--ink); white-space: nowrap; cursor: pointer; }
+.rd-back { padding: 0 15px; }
+.rd-day { display: flex; align-items: center; gap: 2px; padding: 3px; margin-left: auto; }
+.rd-day button { height: 30px; padding: 0 13px; border-radius: 99px; background: none; color: var(--ink2); transition: background .2s ease, color .2s ease; }
+.rd-day button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+.rd-back:focus-visible, .rd-day button:focus-visible { outline: 2px solid var(--rd-deep); outline-offset: 2px; }
+.rd-at, .rd-from { position: absolute; z-index: 1; bottom: 14px; line-height: 18px; color: #fff; }
+.rd-at { left: 18px; max-width: calc(100% - 250px); display: flex; flex-direction: column; pointer-events: none; }
+.rd-at > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-street { font-size: 14px; font-weight: 500; }
+.rd-key { font-size: 12.5px; opacity: .86; }
+.rd-from { right: 18px; font-size: 11.5px; opacity: .82; white-space: nowrap; text-decoration: none; }
+.rd-from:hover { opacity: 1; text-decoration: underline; }
+
+/* what is next, in words, and the one thing to do about it */
+.rd-now { display: grid; grid-template-columns: minmax(0, 1fr) 148px; align-items: center; gap: 12px 24px; min-height: 76px; }   /* the button's column stays when there is no button */
+.rd-tx { display: grid; min-width: 0; }
+.rd-say { grid-area: 1 / 1; min-width: 0; }
+.rd-room { visibility: hidden; }   /* the other licenses' words: they only hold the height */
+.rd-tx .rd-k { margin: 0 0 2px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--rd-deep); }
+.rd-tx .rd-k[data-state="you"] { color: var(--warm); }
+.rd-tx .rd-k[data-state="later"] { color: var(--ink2); }
+.rd-tx .rd-t { margin: 0; font-family: var(--serif); font-size: 24px; line-height: 30px; font-weight: 400; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.rd-line { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--ink2); text-wrap: pretty; }
+.rd-now > .pill { justify-self: end; }
+.rd-now > .pill.ink { padding: 0 18px; }
+
+/* each license's name, where it lives */
+.rd-pin { position: absolute; z-index: 1; top: 0; left: 0; display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0; border: 0; background: none; font: inherit; visibility: hidden; opacity: 0; transition: opacity .25s ease, visibility .25s; will-change: transform; cursor: pointer; }
+.rd-pin span { display: block; max-width: 292px; padding: 6px 11px; border-radius: 10px; background: var(--card); box-shadow: 0 1px 2px rgba(8, 10, 14, .1), 0 8px 22px -10px rgba(8, 10, 14, .46); font-size: 13px; line-height: 17px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-pin[data-state="you"] span { color: var(--warm); }
+.rd-pin:hover span { box-shadow: 0 1px 2px rgba(8, 10, 14, .14), 0 10px 26px -8px rgba(8, 10, 14, .6); }
+.rd-shop { pointer-events: none; }
+.rd-pin:focus-visible { outline: none; }
+
+/* where it stands, license by license: one bar, one line of text, one center line */
+.rd-foot { display: flex; align-items: center; gap: 8px; height: 44px; }
+.rd-bar { display: flex; flex: 1; min-width: 0; align-items: center; gap: 4px; }
+.rd-seg { flex: 1 1 0; min-width: 0; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
+.rd-seg i { display: block; width: 100%; height: 4px; border-radius: 4px; background: var(--rd-rest); transition: height .2s ease; }
+.rd-seg[data-state="done"] i { background: var(--rd-deep); }
+.rd-seg[data-state="agency"] i, .rd-seg[data-state="odelia"] i { background: color-mix(in srgb, var(--rd-blue) 55%, transparent); }
+.rd-seg[data-state="you"] i { background: var(--rd-you); }
+.rd-seg[aria-pressed="true"] i, .rd-seg:hover i { height: 8px; }
+.rd-seg:focus-visible { outline: 2px solid var(--rd-deep); outline-offset: -8px; border-radius: 10px; }
+.rd-step { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.rd-step svg { width: 18px; height: 18px; }
+.rd-step:not(.next) svg { transform: rotate(180deg); }
+.rd-step:disabled { color: var(--ink3); opacity: .5; cursor: default; }
+.rd-step:not(.next) { margin-left: -13px; }
+.rd-total { flex: none; font-size: 13px; line-height: 18px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 720px) {
+  .rd-now { grid-template: auto 44px / minmax(0, 1fr); min-height: 0; }
+  .rd-now > .pill { justify-self: start; }
+  .rd-tx .rd-t { font-size: 22px; line-height: 28px; }
+  .rd-stage { height: 430px; margin: 14px -16px 0; border-radius: 16px; }
+  .rd-at { left: 16px; max-width: calc(100% - 32px); bottom: 34px; } .rd-from { left: 16px; right: auto; font-size: 11px; bottom: 12px; }
+  .rd-over { top: 12px; left: 12px; right: 12px; }
+  .rd-total { display: none; }
+  .rd-pin span { max-width: 232px; }
+}
+@media (prefers-reduced-motion: reduce) { .rd-stage canvas, .rd-pin, .rd-day button, .rd-seg i { transition: none; } }

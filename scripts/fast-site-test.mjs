@@ -1,7 +1,7 @@
 // npm run test:fast: what scripts/fast-site.mjs does to the built pages (docs/LESSONS.md, 2026-12-22).
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os"; import { join } from "node:path";
-import { AHEAD, appShell, couldMatch, fastSite, firstScreen, namesIn, photos, splitLanding, warm } from "./fast-site.mjs";
+import { AHEAD, appShell, couldMatch, fastSite, firstScreen, namesIn, photos, picturesNamed, splitLanding, warm } from "./fast-site.mjs";
 let bad = 0; const ok = (c, name, got) => { console.log(`${c ? "ok  " : "FAIL"} ${name}`); if (!c) { bad++; if (got !== undefined) console.log("     ", String(got).slice(0, 600)); } };
 const names = namesIn('<html class="hv"><section class="hero l10" id="top"><h1>x</h1></section>');
 ok(["html.hv", ".hero h1", "#top>.l10:hover", "[data-x] h1::before", ":root", "*", ".hero:not(.gone)", "h1:is(.a,.b)"].every((s) => couldMatch(s, names)), "a selector that could match the first screen is kept, whatever its states and attributes");
@@ -26,6 +26,16 @@ writeFileSync(join(D, "p.html"), P); writeFileSync(join(D, "guides", "g.html"), 
 const p = readFileSync(join(D, "p.html"), "utf8"), g = readFileSync(join(D, "guides", "g.html"), "utf8");
 ok(p.includes('<style data-from="/nav.css">.n{background:url(/img/x.png)}</style>') && p.includes("/fonts/fonts-zh.css") && /src="\/nav\.js\?v=[0-9a-f]{10}"/.test(p) && !p.includes("_vercel") && p.includes(AHEAD) && /\/warm\.js\?v=/.test(p), "a page holds its small sheets, names its scripts by content, and asks for nothing the host doesn't have", p);
 ok(/href="\/nav\.css\?v=/.test(g) && !g.includes("data-from"), "a guide keeps its shared sheet linked", g);
+// a picture changed in place is a new address (docs/LESSONS.md, 2026-12-20 and 2026-12-23)
+const pics = (html) => { mkdirSync(join(D, "img", "a"), { recursive: true }); mkdirSync(join(D, "logos"), { recursive: true }); writeFileSync(join(D, "nav.css"), ".n{background:url(img/x.png)}"); writeFileSync(join(D, "landing.css"), ".l{background:url('/img/x.png')}"); writeFileSync(join(D, "guides", "g.html"), html); fastSite(D); return readFileSync(join(D, "guides", "g.html"), "utf8"); };
+const Q = '<html><head><link rel="stylesheet" href="/nav.css"><link rel="preload" as="image" href="/img/x.png" imagesrcset="/img/x.png 1x, /img/a/y.webp 2x"><style>.q{background:url("../img/x.png")}</style><script type="application/ld+json">{"image":"/img/x.png"}</script></head><body><picture><source srcset="/img/a/y.webp 600w, /img/x.png 1200w"><img src="../img/x.png" alt="/img/x.png"></picture><img src="/img/gone.png"><img src="https://x.org/img/x.png"><a href="/img/x.png">x</a><div style="background:url(/logos/l.svg)"></div></body></html>';
+mkdirSync(join(D, "img", "a"), { recursive: true }); mkdirSync(join(D, "logos")); writeFileSync(join(D, "img", "x.png"), Buffer.from([1, 2, 255])); writeFileSync(join(D, "img", "a", "y.webp"), "y"); writeFileSync(join(D, "logos", "l.svg"), "<svg/>");
+const one = pics(Q), sheet = readFileSync(join(D, "nav.css"), "utf8"), v = /\/img\/x\.png\?v=([0-9a-f]{10})/.exec(one)?.[1];
+ok(!!v && one.split(`/img/x.png?v=${v}`).length === 6 && (one.match(/\/img\/a\/y\.webp\?v=[0-9a-f]{10}/g) ?? []).length === 2 && /url\(\/logos\/l\.svg\?v=[0-9a-f]{10}\)/.test(one) && sheet.includes(`/img/x.png?v=${v}`), "every picture a page or a sheet names is asked for by its bytes: src, srcset, preload, a style, a sheet", one);
+ok(one.includes('{"image":"/img/x.png"}') && one.includes('src="/img/gone.png"') && one.includes('src="https://x.org/img/x.png"') && one.includes('<a href="/img/x.png">') && one.includes('alt="/img/x.png"'), "a script's data, a picture that isn't there, another site's, a link to one and a caption are left as written", one);
+writeFileSync(join(D, "img", "x.png"), Buffer.from([1, 2, 254])); const two = pics(Q), sheets = [one, two].map((h) => /\/nav\.css\?v=(\w+)/.exec(h)?.[1]);
+ok(!two.includes(`?v=${v}`) && /\/img\/x\.png\?v=[0-9a-f]{10}/.test(two) && sheets[0] && sheets[1] && sheets[0] !== sheets[1], "one changed in place is a new address everywhere, and so is the sheet that names it", two);
+ok(picturesNamed("<img src=\"/img/x.png?v=old\">", () => "/img/x.png?v=new") === "<img src=\"/img/x.png?v=new\">" && picturesNamed("a{b:url(data:image/png;base64,AA)}", () => null) === "a{b:url(data:image/png;base64,AA)}", "a version written by hand is replaced, a picture inside the sheet is left");
 rmSync(D, { recursive: true });
 // what is counted waits for a real visit
 const read = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");

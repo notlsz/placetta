@@ -3,9 +3,9 @@
    app through the same handoff the homepage uses, so sign-up opens already filled in. */
 (() => {
   const zh = document.documentElement.lang.startsWith("zh");
-  // a page in German, French, Greek, Italian or Spanish (scripts/guides-world.mts): the lead records its language and the
-  // app opens in it; the English counts ("1,200 views") stay off it
-  const LANG = (document.documentElement.lang || "en").slice(0, 2), WORLD = { de: "de-DE", fr: "fr-FR", el: "el", it: "it-IT", es: "es-ES" }[LANG];
+  // a page in another language (scripts/guides-world.mts) names the app's own code for it on its body: the lead records its
+  // language and the app opens in it; the English counts ("1,200 views") stay off it
+  const LANG = (document.documentElement.lang || "en").slice(0, 2), WORLD = document.body.dataset.app;
   window.dataLayer = window.dataLayer || [];
   const track = (event, data) => window.dataLayer.push(Object.assign({ event, page: location.pathname, ts: Date.now() }, data || {}));
 
@@ -137,10 +137,32 @@
     });
   }
 
+  /* the phone's floating button: only while neither the headline's own button nor the form it leads to is on screen */
+  const dock = document.querySelector(".dock"), theirs = [...document.querySelectorAll("main a.btn, main button.btn, form[data-lead]")];
+  if (dock) {
+    if (!("IntersectionObserver" in window) || !theirs.length) dock.classList.add("on");
+    else { const seen = new Set(), o = new IntersectionObserver(es => { es.forEach(e => seen[e.isIntersecting ? "add" : "delete"](e.target)); dock.classList.toggle("on", !seen.size); }); theirs.forEach(x => o.observe(x)); }
+  }
+
+  /* the plan in one press (2026-12-24): where and what this page is about go to the app, which shows the plan with no account
+     and asks for whichever of the two the page doesn't know. The button led to a form here, then to a password. */
+  const hand = x => { if (WORLD) set("placetta-speak", WORLD); set("placetta-handoff", JSON.stringify(Object.assign({ v: 1, at: Date.now(), email: "", company: "", market: "", near: "", sell: "", plang: zh ? "zh" : "en" }, x))); };
+  document.addEventListener("click", e => { const a = e.target.closest("a[data-plan]"); if (a) hand({ market: a.dataset.plan, near: a.dataset.plan, sell: a.dataset.sell }); });
+
   /* the conversion */
   document.querySelectorAll("[data-track]").forEach(a => a.addEventListener("click", () => track("guides_cta", { where: a.dataset.track })));
   const SUPA = "https://esquxzcfsylffuijvzec.supabase.co", KEY = "sb_publishable_Ub54H3S-bU8WDuY7toMtzg_S1ieEO_p";
   const INDUSTRY = { "Milk tea": "fb", Coffee: "fb", Restaurant: "fb", "Bakery and desserts": "fb", Grocery: "fb", Retail: "retail" };
+  /* An address one slip from a real one (gmail.con): asked about once, the right one a tap away (as site/landing.js mailSlip). */
+  const mailSlip = v => {
+    const m = /^(\S+)@([^\s@]+)$/.exec(v.trim()); if (!m) return "";
+    const was = m[2].toLowerCase(), d = was.replace(/\.(con|cmo|ocm|comm|vom|xom|cim|coom)$/, ".com");
+    const near = { gmail: "gmial gmai gmal gnail gamil gmaill gmil ggmail gmali gmsil", hotmail: "hotmial hotmal hotmai hotmaill hotmil homail", yahoo: "yaho yahooo yhoo", outlook: "outlok outloo outlookk otlook", icloud: "iclod icoud iclould" };
+    const name = d.replace(/\.com$/, ""), fix = Object.keys(near).find(k => near[k].split(" ").includes(name)), to = fix ? fix + ".com" : d;
+    return to === was ? "" : m[1] + "@" + to;
+  };
+  /* What a Chinese keyboard leaves in an address (lin＠qq。com) is put right without asking (as site/landing.js mailTidy). */
+  const mailTidy = v => v.normalize("NFKC").replace(/[。｡]/g, ".").replace(/[，、]/g, ",").replace(/\s+/g, "").replace(/[.,;]+$/, "");
   /* The team hears of a request the minute it's saved (supabase/functions/intent, 2026-12-23): until then a lead from
      any of the guides sat in the table with nobody told. It sends the saved row's id, and the server reads the row. A
      visitor with Global Privacy Control or Do Not Track on sends the id alone: no session, no page. */
@@ -152,26 +174,46 @@
   };
   // a renewal date that has passed since the page was built comes off it
   document.querySelectorAll("[data-due]").forEach(x => { const t = new Date(), p = n => String(n).padStart(2, "0"); if (x.dataset.due < t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate())) x.remove(); });
+  // a guide to one business in one city (/guides/los-angeles/milk-tea-shop.html): someone who has read what it takes can
+  // have it done from here, without the form. The pay page opens on this store (site/start.js). The guides in the other
+  // languages are published in them, so the line is only on the ones this file has words for
+  document.querySelectorAll('form[data-lead] input[name="business"]').forEach(b => {
+    const [city, kind] = location.pathname.replace(/\.html$/, "").split("/").slice(-2), btn = b.form.querySelector("button[type=submit]");
+    if (WORLD || !btn || !b.value || b.value !== kind || b.form.dataset.file) return;
+    const p = document.createElement("p"), a = document.createElement("a");
+    p.className = "cv-now"; a.href = "/start?kind=" + encodeURIComponent(kind) + "&city=" + encodeURIComponent(city) + "&lang=" + (zh ? "zh" : "en") + (/^\/guides\/zh-hant\//.test(location.pathname) ? "#script=hant" : ""); a.dataset.track = "guide_start"; a.textContent = zh ? "或直接交给 Odelia 办理" : "Or have Odelia file them now";
+    p.append(a); btn.after(p);
+  });
   document.querySelectorAll("form[data-lead]").forEach(form => {
-    let started = false;
+    let started = false, seen = "";
     form.addEventListener("input", () => { if (!started) { started = true; track("lead_form_start"); } }, { once: false });
     form.addEventListener("submit", e => {
       e.preventDefault();
       const f = Object.fromEntries(new FormData(form)), err = form.querySelector(".cv-err");
-      const email = String(f.email || "").trim(), company = String(f.company || "").trim();
-      const bad = !company ? (form.dataset.errCompany || (zh ? "请填写品牌或公司名称。" : "Add your brand or company name.")) : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? (form.dataset.errEmail || (zh ? "请填写有效的邮箱。" : "Enter a valid email address.")) : "";
-      if (bad) { err.textContent = bad; err.hidden = false; return; }
-      err.hidden = true;
+      const email = mailTidy(String(f.email || "")), company = String(f.company || "").trim();
       const addr = String(f.address || "").trim(), city = String(f.city || "").trim();
-      const market = (addr && city && !addr.toLowerCase().includes(city.toLowerCase()) ? addr + ", " + city : addr || city).slice(0, 200), p = new URLSearchParams(location.search), utm = {};
+      const market = (addr && city && !addr.toLowerCase().includes(city.toLowerCase()) ? addr + ", " + city : addr || city).slice(0, 200);
+      const plan = () => hand({ email, company, market: addr || form.dataset.near || city, near: form.dataset.near || "", sell: form.dataset.say || f.sell || "" });
+      // the plan needs no email; with one, the team hears of it and can help
+      if (!email && !form.elements.email.required) { plan(); track("plan_opened", { where: "form", business: f.business, city: f.city }); location.href = "/app/"; return; }
+      const bad = !company && form.elements.company ? (form.dataset.errCompany || (zh ? "请填写品牌或公司名称。" : "Add your brand or company name.")) : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? (form.dataset.errEmail || (zh ? "请填写有效的邮箱。" : "Enter a valid email address.")) : "";
+      if (bad) { err.textContent = bad; err.hidden = false; return; }
+      const slip = seen === email ? "" : mailSlip(email);
+      if (slip) {
+        seen = email; err.textContent = zh ? "您要填的是 " : WORLD ? "" : "Did you mean ";
+        const b = document.createElement("button"); b.type = "button"; b.className = "cv-fix"; b.textContent = slip;
+        b.addEventListener("click", () => { form.elements.email.value = slip; err.hidden = true; form.requestSubmit(); });
+        err.append(b, zh ? " 吗？" : "?"); err.hidden = false; track("lead_email_slip"); return;
+      }
+      err.hidden = true;
+      const p = new URLSearchParams(location.search), utm = {};
       ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].forEach(k => { if (p.get(k)) utm[k] = p.get(k).slice(0, 200); });
       const row = { client_id: crypto.randomUUID(), source: "guides", page_lang: zh ? "zh" : WORLD ? LANG : "en", preferred_language: zh ? "zh" : WORLD || "en", market, industry: INDUSTRY[f.sell] || (f.sell ? "other" : null),
-        contact_method: "email", email: email.slice(0, 320), company: company.slice(0, 300), answers: Object.assign({ business: f.business || null, sell: f.sell || null, city: f.city || null, address: f.address || null },
+        contact_method: "email", email: email.slice(0, 320), company: company.slice(0, 300) || null, answers: Object.assign({ business: f.business || null, sell: f.sell || null, city: f.city || null, address: f.address || null },
           form.dataset.file ? { file: form.dataset.file, name: form.dataset.name || null, need: f.need || (form.dataset.file === "renewal" ? "renewal" : "new") } : {}), utm,
         page_url: (location.origin + location.pathname).slice(0, 500), referrer: document.referrer.slice(0, 500) || null, user_agent: navigator.userAgent.slice(0, 300) };
       const btn = form.querySelector("button[type=submit]"); btn.disabled = true;
-      if (WORLD) set("placetta-speak", WORLD);   // the app's language picker (site/locale.js): it opens in the page's language
-      try { localStorage.setItem("placetta-handoff", JSON.stringify({ v: 1, at: Date.now(), email, company, market, sell: f.sell || "", plang: zh ? "zh" : "en" })); } catch (_) {}
+      plan();
       // a request for one filing says what happens next right here: the app would ask for a plan before it files anything.
       // It says so only once the row is in; if it can't be saved, the form stays as typed and says that instead
       const file = !!form.dataset.file, go = () => { location.href = "/app/"; };
@@ -180,7 +222,7 @@
         box.className = "cv-form cv-done"; box.setAttribute("role", "status"); box.tabIndex = -1;
         h.textContent = form.dataset.doneH; p.textContent = form.dataset.doneP.replace("{email}", email); a.href = "/app/"; a.textContent = form.dataset.doneA;
         box.append(h, p, a); form.replaceWith(box); box.focus({ preventScroll: true });
-        const dock = document.querySelector(".dock"); if (dock) dock.remove();
+        if (dock) dock.remove();
       };
       const failed = () => { btn.disabled = false; err.hidden = false;
         err.textContent = form.dataset.errSave || (zh ? "没有保存成功，请再试一次，或写信到 support@placetta.com。" : "That didn't save. Try again, or write to support@placetta.com."); };

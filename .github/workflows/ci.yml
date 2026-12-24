@@ -62,9 +62,11 @@ jobs:
       # Home as people see it: one next step, the first run, and the live first line (src/now.ts)
       - run: npm run test:home
       - run: npm run test:map
+      - run: npm run test:road
       # ten test accounts, one per sector, made by sign-up; every licence in each plan taken to the agency's decision
       - run: npm run test:sectors
       - run: npm run test:leads
+      - run: npm run test:fda
       - run: npm run test:notice
       - run: npm run test:docfill
       # a form Placetta never mapped, worked out box by box from what the hand-checked maps teach (src/forms/draft.ts)
@@ -201,6 +203,9 @@ jobs:
       # "Read the case study" cards opened the top of /more.html)
       - name: Links land where they point
         run: npm run test:site-links
+      # the page that takes a payment in one tap: its price, its dates and every step a buyer walks (docs/LESSONS.md, 2026-12-23)
+      - name: The FDA renewal page sells what it says
+        run: npm run test:renewal
       # the Customers page moves as claude.com/customers does: each beat of a panel's arrival at set times, one panel
       # per push of the wheel, the "Count on Placetta" band arriving when it comes into view, and nothing moving with
       # reduced motion (scripts/count-on-test.mjs; docs/LESSONS.md, 2026-12-07: the hero copied Anthropic's last frame)
@@ -321,6 +326,37 @@ jobs:
         run: |
           PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
           PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/team.ts
+  # A stranger pays for the store plan, from the homepage to an open workspace (scripts/pay-walk.mjs), in 17 situations:
+  # Supabase's own auth server, every migration, the real functions and a Stripe on the runner; no money, no account
+  # anywhere. Called by its file, not as "npm run test:pay": a push runs every suite this file names that way
+  # (scripts/ci-local.mjs), and this one needs Postgres, Deno and a browser together
+  pay:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build:agent
+      # the pay page reads the guides' plans, and the app's build copies the website
+      - run: npm run beam && npm run site:check && npm run guides:build
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with: { deno-version: v2.x }
+      - name: A browser (the filer's Playwright)
+        run: npm ci --prefix worker/filer && cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: A stranger can pay
+        run: |
+          PG_BIN=$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)
+          if [ -z "$PG_BIN" ] || [ ! -x "$PG_BIN/initdb" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq postgresql
+            PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          fi
+          PG_BIN=$PG_BIN PLAYWRIGHT=$PWD/worker/filer/node_modules/playwright-core/index.mjs node scripts/pay-walk.mjs
+      # the home page, a guide, a link with someone's own words and the app opened with nothing, each to that store's plan and
+      # its pay page; and a mistyped address asked about, once, on every form (scripts/buy-walk.mjs)
+      - name: Every way in ends on the visitor's plan and its pay page
+        run: PLAYWRIGHT=$PWD/worker/filer/node_modules/playwright-core/index.mjs node scripts/buy-walk.mjs
   # docs/soc2/policies/secure-development.md and vulnerability-management.md
   security:
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}

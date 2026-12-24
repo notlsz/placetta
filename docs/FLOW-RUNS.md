@@ -82,6 +82,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   in CI: load the bundle and fill the largest form under deno, and fail when the two together pass a line set from
   the function's own numbers. Not done by the fixing task on 2026-12-16: it moves where production fills a form, and
   nothing here measures CPU the way the function's host does, so it could not be confirmed before a push.
+  Again on 2026-12-23 (17:32 UTC probe, 3 of 4, issue #288): "tx-foreign-llc" (Texas Form 304, a 0.7 MB PDF, not
+  one of the large ones) "still going after 9 minutes". The function's log for 17:33 to 17:43 UTC: two instances of
+  agent-run shut down with "CPU Time exceeded", the second 27 seconds after it started and 19 seconds after it took
+  the run up. So the room is short on an ordinary form too. The decision is under "Waiting on the founder".
 - Home's greeting at 375px (2026-12-10, found by the autonomy builder): "Good afternoon, christopher." doesn't wrap and
   runs off both sides, the bot cut at the left (measured -13 to 388; "alessandra" -7 to 382, "michael" 9 to 366, in the
   preview build). The sample's "Mei" never shows it. Let the line wrap or shrink, and give the walk a long first name.
@@ -193,8 +197,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Apply-Manage and Compliance pages; the payment page answers 403; try the municipal code, Title 6). San Antonio's
   food licensing pages (sanantonio.gov/Health/FoodLicensing and its FAQs) answer curl with 403: read them with WebFetch
   from a search's link. San José's fire protection system permit is a construction permit for the
-  build-out, not a licence that renews: off this list. Next: San Francisco's health permit,
-  then Miami's and Henderson's licence pages with WebFetch. Done: Alameda County's health permit (2026-12-17:
+  build-out, not a licence that renews: off this list. Next: Miami's and Henderson's licence pages with WebFetch.
+  Done: San Francisco's health permit (2026-12-24: yearly by March 31, on the Treasurer & Tax Collector's Licenses
+  and Permits page, "License renewal fees are due on March 31 each year.", the page naming Public Health among the
+  departments it bills for and saying a licence waived to $0 still gets its certificate; the department's fee
+  schedule of 9-1-26 lists restaurants under "Annual License Fees" for April 1 to March 31 at $0; the permit page
+  and the restaurant guide state no term. The site refuses a browser's user agent and answers curl's own, which
+  the reader tries second); Alameda County's health permit (2026-12-17:
   yearly, on the Environmental Health Department's billing page, "Annual Permit Fees are non-refundable and
   non-transferrable to new owners or new locations.", the page naming food and beverage establishments first among
   the programs it bills; its plan check guide, food FAQ, fee schedule and change of ownership guide state no term,
@@ -351,6 +360,22 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Waiting on the founder
 
+- Email is off, and has been since the start (2026-12-24): no receipt, reminder, renewal notice, sign-in code to a
+  customer, or word of a new lead has ever left Placetta. One free Resend account turns all of it on, about five minutes:
+  resend.com, Domains, add `placetta.com` and let it add its records to Cloudflare (the domain's DNS is there); API Keys,
+  make one; Supabase, Edge Functions, Secrets, add it as `RESEND_API_KEY`. For sign-in codes and password resets:
+  Resend, Settings, Integrations, Supabase, connect. The daily run closes its "Email is off" task once the key is there.
+- The portal worker is not deployed from pushes (2026-12-23, issue #289): "Deploy filer" ended red on 1b27411db, the
+  first push since the job began checking that the worker runs the commit, with "RENDER_FILER_DEPLOY_HOOK isn't
+  set". One time: Render, placetta-filer, Settings, Deploy Hook, copy the URL; GitHub, Settings, Secrets and
+  variables, Actions, New repository secret `RENDER_FILER_DEPLOY_HOOK`. Or press Manual Deploy in Render now. Until
+  then the worker runs whatever commit Render last built.
+- A run killed for CPU, on production (Open work, first item, part two; issues #263 and #288): the probe's follow-up
+  run has stopped this way on Washington's, Las Vegas's and now Texas's form (December 14, 16 and 23), and a
+  customer's would too: about 25 minutes of "working", then "The agent stopped responding." The fix moves where
+  the server fills a form, and only production's own runtime can measure it, so the fixing task has held it back
+  since December 16 instead of shipping it unmeasured. Say "ship the fill split" (here or in the task's prompt) and
+  the next run builds it, pushes it when every suite passes, and reads the function's log on the probe after.
 - The fixing task's saved prompt lists the suites to run before a push (its Step 1 and Step 4) and leaves out
   `npm run test:accuracy` and `npm run test:registry`; on 2026-12-09 a push that passed the whole list failed the
   accuracy test in CI. The task runs both now because docs/LESSONS.md says so, but the prompt is the founder's: add
@@ -367,16 +392,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   read or change the sign-in settings (Supabase answers 403, `auth_config_read`). Give the repository secret
   `SUPABASE_ACCESS_TOKEN` a token with Auth config access and the next deploy applies them; or paste the twelve files
   `node scripts/auth-emails.mjs --export <dir>` writes into Authentication, Emails in the Supabase dashboard.
-- Stripe, before the first license is sold: there is no active live price with lookup key
-  `placetta_license_on_approval` ($149.00, one time, USD). Until it exists a new license is quoted by the team and
-  nothing is charged (`src/pricing.ts` `SIMPLE_PRICE_ENV`; the billing health check has logged it daily). The store
-  plan ($1,788 a year, $179 a month), the $999 complex license, the $99 renewal and the $49 pack all exist and match.
-- Stripe, the name on a customer's card statement is "JIMMY L" and the account's business name is "Faramir"
-  (faramir.xyz). Stripe's checkout page shows that name too (the store plan session of Dec 3 carried display name
-  "Faramir"), so since the paywall (Dec 5) every customer sees Faramir at the moment they pay $1,788, and may dispute
-  it after. Set the public business name, website and statement descriptor to Placetta in the Stripe dashboard. The
-  live webhook is set up (enabled, pointing at stripe-webhook, with checkout, subscription, invoice and refund events)
-  but has not handled a payment yet.
+- Stripe's own receipts still say "Faramir": set the public business name and website to Placetta in Stripe's dashboard
+  (Settings, Business, Public details). The checkout page and the card statement say Placetta since 2026-12-24, and the
+  code makes the missing $149 license price itself (docs/PRICING.md). The live webhook has not handled a payment yet.
+- Supabase, the links in sign-in, password and invitation emails: Authentication, URL Configuration still names
+  https://placetta.vercel.app/app/, which is paused, so every link in those emails opens an error (the code in the email
+  works). Set Site URL to `https://www.placetta.com/app/` and allow `https://www.placetta.com/**`. The deploy's token may
+  not change it (above).
 - Nothing has been filed or paid in production yet: no filing, no worker run and no Stripe event on record. One real
   store plan checkout, refunded after, proves the webhook; docs/FIRST-REAL-FILING.md proves the worker.
 - Online filing: 34 of the 88 licences in the ten plans go through agency portals. The worker is written and passes
@@ -387,6 +409,67 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-24, the fixing task (00:48 UTC): nothing had stopped; San Francisco's health permit now carries its
+  renewal rule. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places,
+  11 kinds, 5,324 plans, baseline met). CI passed on 21019464 and was running on a80696a0 (another session's, the
+  researcher) at the start. 3 of 14 schedules late (the heartbeat 3.9 h, the log export 3.4 h, the sentinel 3.5 h);
+  the watch's two checks were run here. "Nightly flow walk failing" (#281) is still open from the Dec 23 walk
+  (Iceland and South Korea, /snow.js, the Settings step), each fixed by yesterday's runs; the next walk (07:43 UTC)
+  closes it or says what is left. Its browser stage was not walked again here: the 20:48 run walked it clean on
+  CI's Chromium and the one commit since changes only the researcher's server code. "Production probe failing"
+  (#288) waits on the founder's decision already listed. The walk: every Step 1 suite passed. No re-read this run:
+  the sources carry today's date by the reader's clock (Dec 23, Eastern). Widened (Open work, renewal rules): San
+  Francisco's Health Permit to Operate renews every year by March 31, from the Treasurer & Tax Collector's own
+  sentence, found by the reader with curl; Odelia now dates its renewal instead of leaving the line empty.
+- 2026-12-24, every way in to the plan (the founder: "You do it. Make it 100,000x better people pay now"): walked the
+  live site the way a buyer does, up to the card, and laid what was missing over the pay page of the entry below. Found and
+  fixed (docs/LESSONS.md, ten entries of this date): Stripe's page in another business's name, the missing $149 price, the
+  scheduled charge refused at the gateway and again by the function, a password form in place of the plan after a guide's
+  form in 53 US cities, after any full address and behind every `/app/?line=` link, no plan at all for someone who left a
+  WeChat ID, "Save my plan" missing on a phone, "once online filing is on" above the price, addresses that can't exist, and
+  the Stores picture that froze a computer with no graphics card for a minute (and failed CI now and then). The presses from
+  each way in are in docs/PRICING.md, held by `npm run test:buy`. Not measured yet: whether people pay. From December 21 to
+  24, 63 visits had a person in them (a click, a scroll or a field), 34 pressed something, and nobody asked for a plan: too
+  few to tell one page from another, so more visitors is the next job. `test:e2e` has six checks from before the
+  specialists' route (a filing Odelia can't send goes to a specialist, not back to the owner) and isn't in CI: bring it up
+  to date or retire it.
+- 2026-12-24, paying for the store plan: from the homepage's plan to Stripe is three screens (it was 16), with no account
+  first (/start, docs/PRICING.md "Paying before an account"). `npm run test:pay` walks it in 15 situations: a stranger on
+  a phone, in Chinese by the month for two stores, a wallet, leaving Stripe, a lost webhook, a bank that pays later, a used
+  link, an account that already exists, paid and not yet opened, canceled before it was opened, Stripe not answering, the
+  app's own pay screen left open for hours, and the page at every width. Found on the way: 30 of the site's 55 US cities
+  weren't read in Chinese (docs/LESSONS.md, 2026-12-24). Not walked: a real card at the real Stripe.
+- 2026-12-23, the fixing task (20:48 UTC): the Settings step that failed now and then was the walk's clock, and the
+  production probe was stopped by the CPU limit again. The watch: no "Jurisdiction watch failing" issue; the sweep
+  and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 14 schedules late (the
+  heartbeat and the sentinel 5.1 h, the log export 4.9 h); the watch's two checks were run here. "Nightly flow walk
+  failing" (#281) is still open from the 15:42 UTC walk, fixed by the last two runs; CI passed on b232a978 and was
+  running on b22765f9. Walked here on CI's Chromium (141.0.7390.37): `test:abroad` 38 of 38; `test:qa:sample` 1
+  finding over 17 flows and 1,676 screens, "a sweep down Settings opened 0 categories" (English, 1280), the third
+  sighting in two days. Reproduced this time: on fresh loads with three busy loops beside the browser the right row
+  opened, once, 110 to 250 ms after the pointer stopped, and the step read the page at a fixed 220 ms. The step now
+  waits for the row itself, up to 1.5 s, then 220 ms for anything else (four loaded walks, 0 findings; a lesson with
+  its row). "Production probe failing" (#288, 17:32 UTC, 3 of 4): Texas's Form 304 "still going after 9 minutes";
+  the function's log shows two instances of agent-run shut down with "CPU Time exceeded", the cause found on
+  December 16, now on an ordinary 0.7 MB form. Not fixed: the fix moves where production fills a form and can only
+  be measured there (Open work, first item; the decision is now under "Waiting on the founder"). The walk: every
+  Step 1 suite, `test:registry` and `test:accuracy` passed. No re-read this run: the sources already carry today's
+  date. Not widened: today's widening was done.
+- 2026-12-23, the fixing task (16:48 UTC): Home in Iceland and South Korea said when the shop would open, from steps
+  nobody had read; it says no date now. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage
+  check held (484 places, 11 kinds, 5,324 plans, baseline met). 1 of 14 schedules late (the jurisdiction watch itself,
+  6.2 h); its two checks were run here. "Nightly flow walk failing" (#281) was open with tonight's walk (15:42 UTC, on
+  69b20f177): the snow's 18 findings, fixed by the 12:48 run, and `npm run test:abroad` at 32 of 38, Iceland and South
+  Korea at every width. Cause: since this morning a plan abroad may hold a step told from the government's own page
+  (src/world/facts.json: both countries' company registration). The rule that keeps an opening date off a plan with
+  nothing confirmed asked whether every step abstains; a told step doesn't, so Home said "Opening around" a date
+  counted from the three steps beside it. `workspaceEstimate` now gives no date to a plan of told and unread steps
+  (a property over every country the registry doesn't hold; a lesson with its row). The walk's other complaint was
+  the walk's: it called the link to the page read, opened at its sentence, a claim. It now allows that link and no
+  other in such a plan. Walked here on CI's Chromium (141.0.7390.37): `test:abroad` 38 of 38, `test:qa:sample` 0
+  findings over 17 flows and 1,676 screens (the Settings sweep the last run saw once did not recur). The walk: every
+  Step 1 suite, `test:registry` and `test:accuracy` passed. No re-read this run: 2,456 sources already carry today's
+  date. Not widened: today's widening was done. #281 and its sentinel (#282) close on the walk's next pass.
 - 2026-12-23, the fixing task (12:48 UTC): tonight's walk would have gone red on Home's new snow; the walk's server
   serves it now. Nothing in the product had stopped. The watch: no "Jurisdiction watch failing" issue; the sweep and
   its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met); CI green on main (74035f65). 4 of 14
@@ -403,7 +486,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   and Chinese, has none, and the first walk had none; this machine is slower than the step's 220 ms allows with
   four browsers at once. If the nightly walk reports it, the wait is the thing to look at. The walk: every Step 1
   suite, `test:registry` and `test:accuracy` passed. No re-read this run: the last one finished four hours earlier,
-  on the same day by the reader's clock. Not widened: today's widening was done.
+  on the same day by the reader's clock. Not widened: today's widening was done. This run was still checking its
+  push when tonight's walk stopped on Iceland and South Korea; it found the same cause as the 16:48 run, which
+  pushed first, and kept only what that fix left: the plan made at sign-up still carried the date (`projectedOpen`,
+  src/plan/preview.ts), which the store, Odelia's context, her quote and the report read. Empty at its source now
+  (`npm run test:sectors` holds it, failing on main before). On this machine a push took five tries: `test:site-links`
+  failed twice inside the whole run ("/guides/zh/#compare ... opened -13,313px from the part", 375px) and passed
+  alone and on CI each time; its 700 ms wait after load is the thing to look at if CI ever reports it.
 - 2026-12-23, the fixing task (08:48 UTC): Maryland's LLC form is the agency's new revision; CI was red on main and
   another session fixed it first. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check
   held (484 places, 11 kinds, 5,324 plans, baseline met). 1 of 14 schedules late (the jurisdiction watch itself, 6.2

@@ -3,8 +3,9 @@
 // Run from scripts/agent-test.ts.
 import { previewPlan } from "../src/plan/preview";
 import { businessKey } from "../src/forms/businessKeys";
-import { compareTable, COVERAGE_SAY, fillByMeaning, missingFacts, openDoes, openLocations, parseTargets, planTarget, priceSay, readReplicateAsk, replicate, REPLICATE_ASK, seatsAsked, seatsTyped, setLocationFacts, sourceFacts, type TargetPlan } from "../src/replicate";
+import { compareTable, contactAsked, COVERAGE_SAY, fillByMeaning, missingFacts, openDoes, openLocations, parseTargets, planTarget, priceSay, readReplicateAsk, replicate, REPLICATE_ASK, seatsAsked, seatsTyped, setLocationFacts, sourceFacts, type TargetPlan } from "../src/replicate";
 import { applyChange, normalizeState, isBlank as isBlankV } from "../src/core";
+import { seatsSet } from "../src/plan/seatsStep";
 import { openingOf } from "../src/smart";
 import { SIMPLE } from "../src/pricing";
 import { B, same } from "../src/bi";
@@ -225,8 +226,80 @@ export function replicateTests(ok: Ok, eq: Eq) {
     eq(paco(setLocationFacts(bare, { [id]: { seats: "40" } }, D), id).length, 0, "40 seats: kept, no permit");
     eq(setLocationFacts(bare, { [id]: { sqft: "900" } }, D).stores!.find(s => s.id === id)!.seats, undefined, "left blank stays blank");
     ok(paco(setLocationFacts(bare, { [id]: { seats: "90" } }, "2027-09-01"), id).length === 0, "the agency's sentence unread for 90 days: no step (fail closed)");
+    // A copy that starts from the original's words (docs/AUTONOMY.md item 101): "120-seat restaurant" put the permit in the
+    // copy's plan; the location's own count under the city's takes it back with why, at or over it keeps it for good
+    {
+      const ww: Workspace = { ...wr, meta: { ...wr.meta!, what: "120-seat restaurant" } };
+      const cp = openLocations(ww, "sanjose", [{ place: "New York, NY" }], D), cid = cp.stores!.find(s => s.replica)!.id;
+      const p0 = paco(cp, cid)[0];
+      ok(!!p0 && p0.seatsWords === 120 && /business's own words says 120, and NYC Department of Buildings asks for this at 75 or more/.test(p0.next?.en ?? ""), "copied with no count: the words' 120 put the permit in, and the step says so", p0?.next);
+      ok(!paco(openLocations(ww, "sanjose", [{ place: "New York, NY", seats: "90" }], D), cp.stores!.find(s => s.replica)!.id).some(a => a.seatsWords !== undefined), "copied with its own count: nothing is marked as the words'");
+      const low = seatsSet(cp, cid, 40, D), lowE = low.ws.audit.find(e => e.action.en === "Taken out of the plan");
+      ok(paco(low.ws, cid).length === 0 && !low.ws.stores!.find(s => s.id === cid)!.apps!.includes(p0.id) && low.removed.length === 1 && low.added.length === 0,
+        "the store's own 40 is under New York City's 75: the step is taken back, from the store's plan too", low.removed);
+      ok(!!lowE && lowE.actor === "agent" && /says 40, and NYC Department of Buildings asks for this at 75 or more: "/.test(lowE.detail?.en ?? "") && /only because the business's words say 120 seats/.test(lowE.detail?.en ?? "") && /移出/.test(lowE.detail?.zh ?? ""),
+        "the audit trail says why, in both languages: the store's count, the city's count and its words, and the words that had put it there", lowE?.detail);
+      eq(paco(setLocationFacts(cp, { [cid]: { seats: "40" } }, D), cid).length, 0, "the same from the copy's one form");
+      eq(paco(seatsSet(low.ws, cid, 90, D).ws, cid).length, 1, "a higher count later puts it back by itself");
+      const hi = seatsSet(cp, cid, 90, D), ph = paco(hi.ws, cid)[0];
+      ok(paco(hi.ws, cid).length === 1 && ph.seatsWords === undefined && /seats on file for .* says 90/.test(ph.next?.en ?? "") && hi.removed.length === 0 && hi.added.length === 0, "the store's 90 is over: the step stays, now said as the store's count", ph?.next);
+      eq(paco(seatsSet(hi.ws, cid, 40, D).ws, cid).length, 1, "and once the store's own count holds it, a lower count never takes it out");
+      const set = (x: Workspace, f: (a: Workspace["apps"][number]) => Workspace["apps"][number]) => ({ ...x, apps: x.apps.map(a => (a.id === p0.id ? f(a) : a)) });
+      for (const [label, x] of [
+        ["waiting for approval", set(cp, a => ({ ...a, status: "ready" }))], ["filed", set(cp, a => ({ ...a, status: "filing" }))],
+        ["a filled copy", set(cp, a => ({ ...a, versions: [{ n: 1, at: D, hash: "h", answers: {}, changed: [], read: { ok: true, checked: 0, problems: [] } }] }))],
+        ["a receipt", set(cp, a => ({ ...a, receipt: "doc-1" }))],
+        ["added by the owner or Odelia (no words mark)", set(cp, a => { const { seatsWords: _w, ...r } = a; return r; })],
+      ] as const) eq(paco(seatsSet(x, cid, 40, D).ws, cid).length, 1, `${label}: never taken back`);
+      eq(paco(seatsSet(cp, "sanjose", 40, D).ws, cid).length, 1, "another store's count never touches the copy's step");
+    }
     ok(openDoes(replicate(wr, "sanjose", ["New York, NY"], { today: D })!).some(x => /guests seated/.test(x.en)), "the approval card says seats are asked");
     ok(!openDoes(replicate(w, "sanjose", ["Dallas, TX"], { today: D })!).some(x => /guests seated/.test(x.en)), "and doesn't where they aren't");
+  }
+
+  console.log("\n# A copy's phone and hours on the same one form (item 102): where its forms ask, never the original's");
+  {
+    const D = "2026-12-24";
+    const x0 = bakery();
+    const wr: Workspace = { ...x0, meta: { ...x0.meta!, what: "Restaurant" }, stores: x0.stores!.map(s => ({ ...s, phone: "(408) 555-0100", hours: "Mon to Sun 7 am to 7 pm" })),
+      apps: x0.apps.map(a => ({ ...a, fields: a.fields.map(f => (/phone/i.test(f.label.en) ? { ...f, value: "(408) 555-0100" } : /hours/i.test(f.label.en) ? { ...f, value: "Mon to Sun 7 am to 7 pm" } : f)) })) };
+    const mineOf = (x: Workspace, id: string) => x.apps.filter(a => (x.stores!.find(s => s.id === id)?.apps ?? []).includes(a.id));
+    const line = (x: Workspace, id: string, official: string, re: RegExp) => mineOf(x, id).find(a => a.official === official)?.fields.find(f => re.test(f.label.en));
+    const aus = openLocations(wr, "sanjose", [{ place: "Austin, TX" }], D), aid = aus.stores!.find(s => s.replica)!.id, aS = aus.stores!.find(s => s.id === aid)!;
+    eq(contactAsked(aus, aS), ["phone", "hours"], "Austin: its forms ask the store's phone and hours, so the one form does");
+    ok(!missingFacts(aS).some(k => k === "phone" || k === "hours"), "asked beside the rest, never what holds the form open");
+    ok(!mineOf(aus, aid).some(a => a.fields.some(f => f.value === "Mon to Sun 7 am to 7 pm")) && !line(aus, aid, "aus-food-permit", /hours/i)?.value, "the original's hours are on no form of the copy", line(aus, aid, "aus-food-permit", /hours/i));
+    const got = setLocationFacts(aus, { [aid]: { phone: "(512) 555-0142", hours: "Tue to Sun 11 am to 10 pm" } }, D), gS = got.stores!.find(s => s.id === aid)!;
+    ok(gS.phone === "(512) 555-0142" && gS.hours === "Tue to Sun 11 am to 10 pm" && !gS.phoneFrom && contactAsked(got, gS).length === 0, "saved on the store as the owner's, and not asked again", [gS.phone, gS.hours]);
+    const h = line(got, aid, "aus-food-permit", /hours/i);
+    ok(h?.value === "Tue to Sun 11 am to 10 pm" && h.from?.en === "From Stores", "Austin's food permit takes the hours on its own line", h);
+    const phones = mineOf(got, aid).flatMap(a => a.fields).filter(f => f.value === "(512) 555-0142");
+    ok(phones.length > 0 && phones.every(f => f.from?.en === "From Stores"), "the store's phone lines take its own number", phones.map(f => f.label.en));
+    ok(got.audit.some(e => e.actor === "you" && e.action.en === "Set the phone") && got.audit.some(e => e.actor === "you" && e.action.en === "Set the hours"), "each a line in the audit trail, as the owner's");
+    eq(setLocationFacts(aus, { [aid]: { phone: "call the manager" } }, D).stores!.find(s => s.id === aid)!.phone, undefined, "a phone that can't be one is left out, nothing changes");
+    eq(setLocationFacts(aus, { [aid]: { sqft: "900" } }, D).stores!.find(s => s.id === aid)!.phone, undefined, "left blank stays blank");
+    // only the store's own lines: never a contractor's, an architect's, a signer's or a bookkeeper's, nor one time of the day
+    const la = openLocations(wr, "sanjose", [{ place: "Los Angeles, CA", phone: "(213) 555-0142" }], D), lid = la.stores!.find(s => s.replica)!.id;
+    ok(la.stores!.find(s => s.id === lid)!.phone === "(213) 555-0142" && line(la, lid, "lac-health-permit", /business phone/i)?.value === "(213) 555-0142", "replicate_store's phone, on the approval: the store and its health permit's business phone", line(la, lid, "lac-health-permit", /business phone/i));
+    const wrong = mineOf(la, lid).flatMap(a => a.fields).filter(f => f.value === "(213) 555-0142" && /contractor|architect|engineer|design|signer|signing|bookkeeper|accountant|submitting|tenant|name/i.test(f.label.en));
+    eq(wrong.map(f => f.label.en), [], "never on another person's or firm's line, nor one that asks a name beside it");
+    const la2 = setLocationFacts(openLocations(wr, "sanjose", [{ place: "Los Angeles, CA" }], D), {}, D), l2 = la2.stores!.find(s => s.replica)!;
+    ok(!contactAsked(la2, l2).includes("hours"), "\"Hours of Operation: Open: Opening time\" is one time of the day, not the week's hours: not asked", contactAsked(la2, l2));
+    // the same city: the original's same form is the template, but its facility phone is the original's, never the copy's
+    const sj = openLocations(wr, "sanjose", [{ place: "San Jose, CA" }], D), sid = sj.stores!.find(s => s.replica)!.id;
+    ok(!line(sj, sid, "scc-health-permit", /facility phone/i)?.value && /Template/.test(line(sj, sid, "scc-health-permit", /owner phone/i)?.from?.en ?? ""), "the template carries the owner's phone, never the store's", [line(sj, sid, "scc-health-permit", /facility phone/i), line(sj, sid, "scc-health-permit", /owner phone/i)?.from]);
+    // a template's hours give way to the owner's; a line someone typed, or a form waiting for approval, never does
+    const at = (x: Workspace, f: (fl: Workspace["apps"][number]["fields"][number]) => Workspace["apps"][number]["fields"][number], status?: Workspace["apps"][number]["status"]) => ({ ...x, apps: x.apps.map(a => (a.official === "aus-food-permit" && mineOf(x, aid).includes(a) ? { ...a, ...(status ? { status } : {}), fields: a.fields.map(fl => (/hours/i.test(fl.label.en) ? f(fl) : fl)) } : a)) });
+    const tpl = at(aus, fl => ({ ...fl, value: "Mon to Sun 7 am to 7 pm", from: B("Template: the same form at San Jose, North First St", "模板") }));
+    eq(line(setLocationFacts(tpl, { [aid]: { hours: "Tue to Sun 11 am to 10 pm" } }, D), aid, "aus-food-permit", /hours/i)?.value, "Tue to Sun 11 am to 10 pm", "a template's hours give way to the owner's");
+    const typed = at(aus, fl => ({ ...fl, value: "Daily 6 am to 2 pm" }));
+    eq(line(setLocationFacts(typed, { [aid]: { hours: "Tue to Sun 11 am to 10 pm" } }, D), aid, "aus-food-permit", /hours/i)?.value, "Daily 6 am to 2 pm", "a line someone typed stays");
+    eq(line(setLocationFacts(at(aus, fl => fl, "ready"), { [aid]: { hours: "Tue to Sun 11 am to 10 pm" } }, D), aid, "aus-food-permit", /hours/i)?.value ?? "", "", "a form waiting for approval is never touched");
+    // what a connected app has, or waits on, isn't asked; neither is anything for a store that isn't a copy
+    const withApp = { ...aus, stores: aus.stores!.map(s => (s.id === aid ? { ...s, phone: "(512) 555-0100", phoneFrom: "Square", hoursApp: { value: "Daily 9 to 5", source: "Square" } } : s)) };
+    eq(contactAsked(withApp, withApp.stores!.find(s => s.id === aid)!), [], "a phone from Square, or hours waiting on the owner's answer to Square: not asked");
+    eq(setLocationFacts(withApp, { [aid]: { phone: "(512) 555-0199" } }, D).stores!.find(s => s.id === aid)!.phone, "(512) 555-0100", "and the form never overwrites the app's number: that is the store page's to change");
+    eq(contactAsked(aus, aus.stores!.find(s => s.id === "sanjose")!), [], "the original isn't asked");
   }
 
   console.log("\n# Odelia: \"open 3 more like our San Jose store in Texas\"");

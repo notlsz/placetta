@@ -32,9 +32,11 @@ import { QuestionnaireSheet } from "./Questionnaire";
 import { checksFor, tally } from "./controls";
 import { FoundPlaces } from "./FoundPlaces";
 import { ReplicaFacts, ReplicateSheet } from "./ReplicateStore";
+import { RoadSection } from "./road/RoadSection";
 import { STORE_DRAG, setDragging, touchPick } from "./storeDrag";
 import { takeStore } from "./openThing";
 import { seatsSet, storeSeats } from "./plan/seatsStep";
+import { seatsCarried } from "./plan/seatsLines";
 import { placesWaiting } from "./connectorFacts";
 import { closedAnswer } from "./placesClosed";
 import { addressAnswer, addressSaid, contactAnswer, contactSaid, contactSet, type ContactWhat } from "./storeContact";
@@ -293,6 +295,9 @@ function StoreSeats({ s }: { s: Store }) {
     if (!r.ok) { say(b(B("A whole number of people, 1 or more.", "请填写 1 或以上的整数人数。"))); return; }
     editWs(() => r.ws);
     setEdit(false);
+    const carried = seatsCarried(r.lines);
+    if (carried) say(b(carried));
+    for (const a of r.removed) say(b(a.why));
     for (const a of r.added) say(b(a.why));
   };
   if (edit) return (
@@ -452,7 +457,9 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
           {basis && <small className="opening-basis">{b(basis)}</small>}
         </p>) : null; })()}
 
-      <div className="parts">
+      <RoadSection store={s} />
+      {/* the road's own bar counts the licenses: said once (less is more) */}
+      {!(s.stage === "opening" && r.parts.length === 1 && apps.length > 0) && <div className="parts">
         {r.parts.map(p => (
           <div key={p.key} className="part">
             <span className="part-l">{b(p.label)}</span>
@@ -460,7 +467,7 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
             <span className="part-n">{b(p.note)}</span>
           </div>
         ))}
-      </div>
+      </div>}
 
       <StoreChecks s={s} />
 
@@ -764,6 +771,7 @@ export function Stores() {
       {stores.length > 0 && CLASSIC_STORES && <Guard quiet><Suspense fallback={<div className="wm-wait" aria-hidden="true" />}><WorldMap onOpen={setOpen} /></Suspense></Guard>}
       {!CLASSIC_STORES && stores.length > 0 ? (<>
         <div className="store-rows">{stores.map(x => <StoreRow key={x.id} s={x} onOpen={() => setOpen(x.id)} />)}</div>
+        <RoadSection />
         <FoundPlaces opening={foundOpening} setOpening={setFoundOpening} />
         {/* Odelia's one line under the stores (Paul Smith): the next thing a growing owner does, one tap to start it */}
         {/* a new location is a paste (the founder, Dec 19): the copy sheet opens on its address box, the store that runs best

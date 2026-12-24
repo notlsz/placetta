@@ -1041,6 +1041,8 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .gate-card form:not(.onb) { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 .gate-card input { height: 46px; font-size: 15px; }
 .gate-err { margin: 6px 0 0; font-size: 13.5px; color: #C0473A; }
+.email-fix { margin: 0; font-size: 13.5px; line-height: 20px; color: var(--ink2); overflow-wrap: anywhere; }
+.email-fix .lnk { font-size: inherit; font-weight: 600; overflow-wrap: anywhere; }
 .gate-sso { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 .sbtn.sso { gap: 10px; font-weight: 500; }
 .gate-or { display: flex; align-items: center; gap: 12px; margin: 2px 0; font-size: 12.5px; color: var(--ink3); }
@@ -1091,6 +1093,13 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .gate-card form .terms-check { padding: 12px 14px; border-radius: 14px; background: var(--mist); }
 .gate-card .terms-check input[type="checkbox"], .terms-check input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; padding: 0; border-radius: 4px; box-shadow: none; accent-color: var(--blue-deep); cursor: pointer; }
 .terms-check label { cursor: pointer; }
+/* the button was pressed before the box was ticked: the box says so itself */
+.gate-card form .terms-check.ask, .gate.lg .gate-card form .terms-check.ask, .terms-check.ask { background: rgba(214, 140, 40, .14); box-shadow: inset 0 0 0 2px #B7791F; }
+.terms-ask { margin: 8px 2px 0; font-size: 13.5px; font-weight: 600; line-height: 1.5; text-align: left; color: var(--ink); }
+/* the Filing Authorization beside the button that also opens the workspace (src/cloud/Root.tsx) */
+.gate-auth { padding: 0 2px; font-size: 12.5px; line-height: 1.55; color: var(--ink3); text-align: left; }
+.gate-auth p { margin: 0; }
+.gate-auth .lnk { display: inline; padding: 0; border: 0; background: none; font: inherit; font-weight: 550; color: var(--ink2); text-decoration: underline; text-underline-offset: 2px; }
 .gate-card .terms-check .lnk, .terms-check .lnk { display: inline; padding: 0; border: 0; background: none; font: inherit; font-weight: 550; color: var(--blue-deep); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .terms-check input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 /* Updated terms: a band at the top of the workspace. It can't be closed, but everything stays readable underneath. */
@@ -2886,8 +2895,9 @@ div.wl { cursor: default; }
 /* choice chips (the examples under the field, yes and no): the same glass, a chosen one stays solid ink */
 .gate.lg .chip:not([aria-checked="true"]) { background: var(--lg-fill-2); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), 0 0 0 1px rgba(var(--e), .12); }
 .gate.lg .chip:not([aria-checked="true"]):hover { background: var(--lg-fill); box-shadow: var(--lg-rim), 0 0 0 1px rgba(var(--e), .28); }
-/* the plan's action bar: a floating capsule that stays in reach while the list of licenses scrolls beneath it */
-.gate.lg .pv-act, .gate.lg .pv-act.stick { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 20; margin-inline: 0; padding: 6px 6px 6px 20px; border: 1px solid var(--lg-edge); border-radius: 20px; background: var(--lg-fill); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), var(--lg-ring), 0 14px 36px -14px rgba(15, 27, 51, .34); }
+/* the plan's action bar: a floating capsule that stays in reach while the list of licenses scrolls beneath it. Nearly solid:
+   at the glass's own .76 the list's words read through it, beside the bar's own */
+.gate.lg .pv-act, .gate.lg .pv-act.stick { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 20; margin-inline: 0; padding: 6px 6px 6px 20px; border: 1px solid var(--lg-edge); border-radius: 20px; background: rgba(255, 255, 255, .96); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); box-shadow: var(--lg-rim), var(--lg-ring), 0 14px 36px -14px rgba(15, 27, 51, .34); }
 .gate.lg .pv-act .sbtn.big { border-radius: 14px; }
 @media (max-width: 600px) {
   .gate.lg .gate-top { top: 8px; width: calc(100% - 16px); margin-top: 8px; padding-left: 14px; }
@@ -2897,6 +2907,10 @@ div.wl { cursor: default; }
   .gate.lg .pv-act .sbtn.big { grid-column: 1 / -1; grid-row: 1; }
   .gate.lg .pv-act .pv-link { grid-row: 2; height: 40px; padding-inline: 12px; align-self: center; }
   .gate.lg .pv-act.stick .pv-go .pv-link { grid-column: 1 / -1; justify-self: center; }
+  /* before an account: saving it free and signing in, side by side under the button (saving was hidden on a phone) */
+  .gate.lg .pv-act.stick.two { grid-template-columns: 1fr 1fr; }
+  .gate.lg .pv-act.stick.two .pv-link, .gate.lg .pv-act.stick.two .pv-go .pv-link { grid-column: auto; justify-self: center; padding-inline: 4px; }
+  .gate.lg .pv-act.pv-ask .pv-link { grid-column: 1 / -1; justify-self: center; }
 }
 /* Dec 3, later the same day (founder: "make those text containers liquid glass"): the panels of text are glass too. The
    terms box, the filing authorization note, the optional-details box and the paste-a-document box lose their grey and

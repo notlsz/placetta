@@ -328,3 +328,53 @@ Deno.test("every paid checkout reaches the website's event log, and a failure th
   await post({ ...deps(fakeDb()), sold: async (o) => { sold.push(String(o.id)); } }, event("checkout.session.completed", unpaid));
   assertEquals(sold, ["cs_test_sold"], "an unpaid checkout isn't a sale");
 });
+
+Deno.test("a one-click service and a visa each go to their own record, once each event, and never to a workspace", async () => {
+  const db = fakeDb(), got: string[] = [];
+  const paid = (kind: string, id: string) => ({ id, object: "checkout.session", mode: "payment", payment_status: "paid", amount_total: 9900, currency: "usd", metadata: { kind, service: "fda-food-renewal", qty: "1" } });
+  const d: Deps = { ...deps(db), servicePaid: async (o) => { got.push(`service ${o.id}`); }, visaPaid: async (o) => { got.push(`visa ${o.id}`); } };
+  const again = event("checkout.session.completed", paid("service", "cs_a"));
+  for (const ev of [again, again, event("checkout.session.completed", paid("visa", "cs_b"))]) assertEquals((await post(d, ev)).status, 200);
+  assertEquals(got, ["service cs_a", "visa cs_b"], "Stripe sent the first twice; it's recorded once");
+  assert(!db.rpcs.some((r) => /billing|license|credit/.test(r.fn)), "no workspace's billing is touched");
+});
+
+Deno.test("a store plan paid on /start before there is an account: kept for its buyer, never as a workspace's plan, and counted as a sale", async () => {
+  const db = fakeDb(), kept: string[] = [], sold: string[] = [];
+  const cs = { id: "cs_live_start", object: "checkout.session", mode: "subscription", status: "complete", payment_status: "paid", customer: "cus_New", subscription: "sub_New", amount_total: 17900, currency: "usd",
+    customer_details: { email: "owner@shop.test" }, metadata: { kind: "store_start", interval: "month", stores: "1", renewal_consent: "2026-10-27T17:59:00Z" } };
+  const d = { ...deps(db), startPaid: async (o: Record<string, unknown>) => { kept.push(String(o.id)); }, sold: async (o: Record<string, unknown>) => { sold.push(String(o.id)); } };
+  assertEquals((await post(d, event("checkout.session.completed", cs))).status, 200);
+  assertEquals([kept, sold], [["cs_live_start"], ["cs_live_start"]]);
+  assertEquals(db.billing.get(WS)!.subscription_id, null, "no workspace was given it");
+  // its subscription's own event arrives with no workspace on it: nothing is applied, and nobody is alarmed
+  const sub = { id: "sub_New", object: "subscription", status: "active", customer: "cus_New", metadata: { kind: "store_start", interval: "month" }, items: { data: [{ price: { id: "price_m", lookup_key: "placetta_store_plan_month" }, quantity: 1, current_period_end: T + 30 * 86400 }] } };
+  assertEquals((await post(d, event("customer.subscription.created", sub))).status, 200);
+  assertEquals(db.billing.get(WS)!.subscription_id, null);
+  assertEquals(db.rows.filter((r) => r.table === "team_tasks").length, 0, "no task about a plan with no workspace");
+  // the order that can't be kept is Stripe's to send again: the event isn't marked done
+  const down = fakeDb(), fails = { ...deps(down), startPaid: async () => { throw new Error("db down"); } };
+  assertEquals((await post(fails, event("checkout.session.completed", { ...cs, id: "cs_live_start2" }))).status, 500);
+});
+
+Deno.test("someone who opened Stripe's page and didn't pay is counted, and nothing else happens", async () => {
+  const db = fakeDb(), left: string[] = [], sold: string[] = [];
+  const cs = { id: "cs_live_left", object: "checkout.session", mode: "payment", status: "expired", payment_status: "unpaid", amount_total: 4900, metadata: { kind: "visa", pl_sid: "11111111-2222" } };
+  const d = { ...deps(db), left: async (o: Record<string, unknown>) => { left.push(String(o.id)); }, sold: async (o: Record<string, unknown>) => { sold.push(String(o.id)); } };
+  assertEquals((await post(d, event("checkout.session.expired", cs))).status, 200);
+  assertEquals([left, sold, db.rows.length], [["cs_live_left"], [], 0]);
+  // a log that is down never makes Stripe send it again
+  assertEquals((await post({ ...d, left: async () => { throw new Error("log down"); } }, event("checkout.session.expired", { ...cs, id: "cs_live_left2" }))).status, 200);
+});
+
+Deno.test("another shop's checkout on the same Stripe account is no sale of Placetta's: not counted, not applied, answered", async () => {
+  const db = fakeDb(), seen: string[] = [], d = { ...deps(db), sold: async (o: Record<string, unknown>) => { seen.push("sold " + o.id); }, left: async (o: Record<string, unknown>) => { seen.push("left " + o.id); }, startPaid: async (o: Record<string, unknown>) => { seen.push("plan " + o.id); } };
+  const mug = { id: "cs_live_mug", object: "checkout.session", mode: "payment", status: "complete", payment_status: "paid", amount_total: 3500, customer: "cus_mug", metadata: { brand: "only-mug", e: "entry" } };
+  const rent = { id: "cs_live_rent", object: "checkout.session", mode: "subscription", status: "complete", payment_status: "paid", amount_total: 9900, customer: "cus_rent", subscription: "sub_rent", metadata: {} };
+  const sub = { id: "sub_rent", object: "subscription", status: "active", customer: "cus_rent", metadata: {}, items: { data: [] } };
+  for (const e of [event("checkout.session.completed", mug), event("checkout.session.completed", rent), event("checkout.session.expired", { ...mug, id: "cs_live_mug2", status: "expired", payment_status: "unpaid" }), event("customer.subscription.created", sub)]) assertEquals((await post(d, e)).status, 200);
+  assertEquals([seen, db.rows.length, db.billing.get(WS)!.subscription_id], [[], 0, null]);
+  // and each of ours still is
+  for (const m of [{ workspace_id: WS, kind: "pack", credit_usd: "25" }, { kind: "visa" }, { kind: "gift" }, { kind: "service" }, { kind: "store_start" }]) await post({ ...d, visaPaid: async () => {}, servicePaid: async () => {} }, event("checkout.session.completed", { ...mug, id: "cs_" + (m.kind ?? "x"), metadata: m, amount_total: 4900 })).catch(() => null);
+  assertEquals(seen.filter((x) => x.startsWith("sold")).length, 5);
+});

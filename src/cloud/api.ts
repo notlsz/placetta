@@ -243,6 +243,11 @@ export async function redeemAccessCode(code: string): Promise<{ ok: boolean; rea
     return d?.ok === true ? { ok: true } : { ok: false, reason: d?.reason === "too_many" ? "too_many" : "invalid" };
   } catch { return { ok: false, reason: "invalid" }; }
 }
+/** Early access is on and this person has paid on /start: the checkout they came back with lets them in (store_start_admit). */
+export async function admitPaid(session: string | null): Promise<boolean> {
+  if (!session) return false;
+  try { return (await supabase().rpc("store_start_admit", { p_session: session })).data === true; } catch { return false; }
+}
 /** The waitlist, with an optional line about what they're opening; how many are ahead of them. */
 export async function joinWaitlist(note: string, lang: string): Promise<{ ok: boolean; ahead: number }> {
   try {
@@ -561,6 +566,14 @@ const TERMS_AGREED = "placetta-terms-agreed";
 export const termsAgreed = {
   set: (version: string) => { try { localStorage.setItem(TERMS_AGREED, version); } catch { /* storage blocked */ } },
   take: () => { try { const v = localStorage.getItem(TERMS_AGREED); localStorage.removeItem(TERMS_AGREED); return v; } catch { return null; } },
+};
+
+/** The Filing Authorization's note was beside the button that made this account (src/cloud/Root.tsx): its workspace can
+ *  open at once from the line they already gave. Kept like the Terms, until the first sign-in. */
+const FILING_AGREED = "placetta-filing-agreed";
+export const filingAgreed = {
+  set: (version: string) => { try { localStorage.setItem(FILING_AGREED, version); } catch { /* storage blocked */ } },
+  take: () => { try { const v = localStorage.getItem(FILING_AGREED); localStorage.removeItem(FILING_AGREED); return v; } catch { return null; } },
 };
 
 /** What's saved: the workspace minus the audit trail (kept server side) and anything derived from filings. */
@@ -1021,6 +1034,9 @@ export async function uploadForm(ws: string, appId: string, name: string, bytes:
   if (error) throw fromPg(error);
   return path;
 }
+
+/** The real street around an address, read once from the open map by the server and kept there (src/road/place.ts). */
+export const streetOf = (address: string) => fn<{ place: unknown }>("street", { address }).then(x => x.place);
 
 async function fn<T>(name: string, body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase().functions.invoke(name, { body });

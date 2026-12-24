@@ -548,6 +548,48 @@ Not copied, and why:
 - **Admin controls for a chain** (role-based access, a spend limit per group, usage by store): the next thing an
   enterprise buyer will ask for, by Anthropic's and OpenAI's order of shipping. Not built.
 
+### Step inside: the store as it will open (Dec 23)
+
+The founder: "Make our map as good as tesla reality view, but make it free to run", then "better more realistic than
+reality view and obviously in a way that works for us not autopilot but makes sense under scope of what we do".
+
+Two versions came before this one, and both borrowed the wrong half. The first was a clean clay city, the look Tesla had
+just replaced (Reality View, FSD v15, Nov 2026: a photoreal picture from above the car, made by a neural net in real
+time, soft and smeared in the frames we looked at). The second was the store's own real street in its own light, with the
+licenses as gates across the road. A driver looks at a road because he is on it. Someone opening a store isn't: what they
+see when they close their eyes is the room, finished, with the lights on. So the view is that room, on its own street, and
+what is missing from it is what isn't approved yet.
+
+| Reality View | Here |
+|---|---|
+| Shows a driver the road he is on | Shows an owner the store they are opening: its real block from above, its front, then inside (`visit.ts`) |
+| The path, and what stops the car | Every license where it lives: a sign permit is the sign over the door, a plan check the kitchen, a fire inspection the hood and the extinguisher, a seller's permit the till, whatever must be posted a frame on the wall (`parts.ts`) |
+| Solid lines for what is certain | Approved is solid. Not yet approved is still a drawing, in the color of whoever has it: amber waits on the owner, blue is Odelia's or the agency's, gray waits for another. In an open store the papers that run out within 30 days are outlined in amber where they hang |
+| What is ahead in the next seconds | One tap from today to opening day: the drawings turn real, one after another, and the lamps come up. The last step is that morning from behind your own counter, with your street outside |
+| A photoreal picture, a little out of focus | Light that has gone round the room the way light does, worked out once by a simulator and kept as five small pictures (`scripts/store-light`); terrazzo, oak, tile, steel and cloth drawn from numbers, sharp to the pixel (`indoor.ts`); a lens with one thing sharp and walls kept upright |
+| The real street, from eight cameras | The store's real street through its window, from the open map: every building's outline and height, the crossings, the bus stops, the kinds of shops (`place.ts`, `town.ts`), in the light there right now (`sun.ts`) |
+| A car's computer | Any browser. Standing still, the picture is drawn 56 times, each through another point of the lens, and the looks are added up the way film does; then it isn't drawn again (`gl.ts`) |
+
+**What is real and what is drawn.** The streets, the outlines, the heights and the kinds of shops are the map's
+(© OpenStreetMap contributors, OpenMapTiles; credited on the picture). The licenses, whose move each is and the opening
+day are the workspace's. The room is a drawn, typical shop, not a picture of the owner's own: it carries their name and
+color, their licenses, and nothing that isn't theirs is asserted (the menu has no words, a frame on the wall is a plain
+card with the license's name, never an imitation of a certificate). A liquor shelf, tables outside, a scale or a stage
+speaker is there only with the license for it, and a store with no food license has no kitchen and no cups.
+
+**Free to run.** A store's street is read once by the server (`supabase/functions/street`: the Census Bureau's geocoder
+for American addresses, OpenStreetMap's for the rest, then OpenFreeMap's tiles; about 20 KB a store) and kept in our own
+table under the address's fingerprint. After that nobody is asked for anything: no map service, no key, no model. The
+light is five pictures of our own, 322 KB together, asked for only when the store comes into view. It loads only on
+Stores and a store's page, stops when it is off screen, draws smaller on a machine that can't keep up while it moves, and
+gives still pictures to one without a graphics card or to someone who asked for less motion. Where WebGL2 is missing, the
+words, the button and the bar of licenses are all still there.
+
+Weakest today: it is one room for every store that sells food or drink, and the same room without its kitchen for the
+rest; a salon or a clinic deserves its own. The faces of the buildings outside are drawn to suit the place, not copied
+from it. Not yet measured on real phones. Tests: `npm run test:road`; `npm run road:places` reads the two sample streets
+again; `npm run store:light` works the light out again after a change to the room.
+
 ### The world map on Stores (Dec 3)
 
 The founder asked for a world and country map of every location, with shipments, producers, customers, wars, embargoes
@@ -1158,3 +1200,20 @@ fonts or pictures (Trip's own DESIGN.md already refuses Airbnb's licensed face a
 Overall, design 8.5: it reads as one system with Placetta's pages. What is missing is not style: photographs, live
 rates and a booking. Those are the four switches in docs/TRIP.md.
 
+## 11. Paying for the store plan at /start (Dec 24)
+
+The shape is the one Airbnb closes a stay on, Claude a plan and Stripe a checkout: what you get on the left, one card on
+the right with the choice, what's due today, and one button that says the amount.
+
+| Part | What works there | Placetta, before | Now |
+| --- | --- | --- | --- |
+| Screens before a card can be entered | One or two | 16, an account and four questions first | Three: the plan, the pay page, Stripe |
+| The thing bought, named | The stay, with its picture | "Store plan" | "Milk tea shop, Los Angeles", and the filings it takes beside it |
+| What's charged today | One line above the button, and on the button | Behind a switch, two screens down | "Due today", and "Pay $1,788" |
+| What isn't in the price | Taxes and fees itemized | A line under the card | Beside the price: each new license, from $149, when the agency decides |
+| Pay pressed too early | The field asks for itself | One small line, off the screen | The box asks, and ticking it goes on |
+| One tap | Apple Pay, Google Pay, Link on the page | Visas only | On the page, once the terms are agreed to |
+| Coming back | The choice is still there | The button stayed stuck on "Opening" | The choice, and "Nothing was charged" |
+
+Score against them, honestly: 9.3. Short of 9.5: no customer's own words about it yet, and no real payment has gone
+through it, only a stand-in for Stripe.
