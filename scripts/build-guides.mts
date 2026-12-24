@@ -1902,7 +1902,7 @@ for (const p of placesUsed) {
 // ready plans the landing page offers by name: the first of each pair that exists
 const PLAN_READY: [string, string][] = [["los-angeles", "milk-tea-shop"], ["new-york-city", "restaurant"], ["houston", "hot-pot-restaurant"], ["san-francisco", "tech-office"], ["los-angeles", "furniture-showroom"], ["new-york-city", "nail-salon"], ["houston", "warehouse-3pl"], ["seattle", "coffee-shop"]];
 const planIndex = JSON.stringify({ d: TODAY,
-  cities: placesUsed.map(p => [p.slug, p.name.en, p.name.zh, [...new Set([...(CITIES.find(c => slug(c.en) === p.slug)?.aliases ?? []), ...(PLAN_ALIASES[p.slug] ?? [])].map(a => a.toLowerCase()))], guides.filter(g => g.place === p).map(g => BUSINESSES.indexOf(g.biz)), countryName(p.country).en, countryName(p.country).zh]),
+  cities: placesUsed.map(p => [p.slug, p.name.en, p.name.zh, [...new Set([...(CITIES.find(c => slug(c.en) === p.slug)?.aliases ?? []), ...(PLAN_ALIASES[p.slug] ?? [])].map(a => a.toLowerCase()))], guides.filter(g => g.place === p).map(g => BUSINESSES.indexOf(g.biz)), countryName(p.country).en, countryName(p.country).zh, stateOf(p)]),   // the state's code, for a US city: "Milk tea shop in Tampa, FL" is read everywhere, "in Tampa" isn't
   kinds: BUSINESSES.map(b => [b.slug, b.name.en, b.name.zh, b.sector]),
   ready: PLAN_READY.flatMap(([ps, bs]) => { const g = guides.find(x => x.place.slug === ps && x.biz.slug === bs); return g ? [[ps, bs, g.forms.length, agencyNames(g.forms, "en").length, planCost(g.forms, "en")[0]]] : []; }) });
 writeFileSync("site/guides/plan/index.json", planIndex);

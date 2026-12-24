@@ -1104,6 +1104,7 @@ function beamLoad(){ return beamP || (beamP = new Promise(r => { const sc = docu
 function beam(on){ if (!on && !beamP) return; beamLoad().then(() => window.placettaBeam && window.placettaBeam(on && !modal.hidden)); }
 whenLoaded(() => setTimeout(() => (window.requestIdleCallback || setTimeout)(beamLoad), 2500));
 function openForm(src, preset){
+  if (src === "mobile_bar" && mnBar) { mnKeep(); track("plan_start", {source: src}); location.href = mnBar.go; return; }
   source = src; lastFocus = document.activeElement; leaveShown = false;
   if (submitted && qStep > 3){ Q = blankQ(); qStep = 0; submitted = false; try { localStorage.removeItem("placetta-sent"); } catch(e){} }
   if (qStep <= 3) submitted = false;
@@ -1173,13 +1174,14 @@ function updateResume(){
   updateMbar();
 }
 document.getElementById("resume")?.addEventListener("click", () => openForm("resume_chip"));
+var mnBar = null;   // a visitor's own plan is on the page (mnRender): the bar names it and goes to the pay page
 function updateMbar(){
-  const bar = document.getElementById("mbar");
+  const bar = document.getElementById("mbar"); if (!bar) return;
   const top = document.getElementById("top"), ctas = document.querySelector(".ctas");   // /more.html has neither: the bar shows there
   const hero = top ? top.getBoundingClientRect() : {bottom: -1}, fin = ctas ? ctas.getBoundingClientRect() : {top: Infinity};
   const inProg = !submitted && qStep >= 1 && qStep <= 3;
-  document.getElementById("mbarT").textContent = inProg ? t("mbar.r").replace("{n}", qStep + 1) : t("mbar.t");
-  document.getElementById("mbarB").textContent = inProg ? t("mbar.rb") : t("mbar.b");
+  document.getElementById("mbarT").textContent = mnBar ? mnBar.text : inProg ? t("mbar.r").replace("{n}", qStep + 1) : t("mbar.t");
+  document.getElementById("mbarB").textContent = mnBar ? t("mn.go") : inProg ? t("mbar.rb") : t("mbar.b");
   bar.classList.toggle("show", modal.hidden && hero.bottom < 0 && fin.top > innerHeight - 40);
 }
 addEventListener("scroll", () => requestAnimationFrame(updateMbar), {passive:true});
@@ -2604,7 +2606,7 @@ function mnShow(){
 }
 function mnExit(){
   const card = document.getElementById("spCard"), app = document.getElementById("mnApp"), note = document.getElementById("mnNote");
-  M = null; if (card) card.classList.remove("mine"); if (app) app.hidden = true; if (note) note.hidden = true;
+  M = null; mnBar = null; updateMbar(); if (card) card.classList.remove("mine"); if (app) app.hidden = true; if (note) note.hidden = true;
   const sn = document.querySelector(".sp-note:not(#mnNote)"); if (sn) sn.hidden = false;
 }
 function mnRender(){
@@ -2625,10 +2627,14 @@ function mnRender(){
       + (more > 0 ? `<p class="mn-more">${mnFill("mn.more", {n: more})}</p>` : "")
       + `<div class="sp-proj"><span><small>${t("mn.fees")}</small><em>${kd.c[1] ? mnFill("mn.feesn", {n: kd.c[1]}) : ""}</em></span><strong>${esc(kd.c[0] || t("mn.feesv"))}</strong></div>`;
     const wc = M.contact === "wechat";
+    // 2026-12-24: the first thing offered is having it done (/start, the store already on it, paid with no account first);
+    // the plan by email is the second. Until then the plan's only button took an email address
     c2 = M.sent
       ? `<div class="sp-rep">${who}<p class="sp-say">${esc(mnFill(wc ? "mn.doneW" : "mn.done", {c: M.val.trim()}))}</p></div>` + (wc ? "" : `<a class="btn b-ink mn-open" href="/app/" data-track="handoff_app">${t("q.go")}</a>`)
       : `<div class="sp-rep">${who}<p class="sp-say">${t("mn.offer")}</p></div>
-         <form class="mn-f" id="mnForm" novalidate><label class="sr" for="mnIn">${wc ? t("q.wechat") : t("q.email")}</label><input class="mn-in" id="mnIn" ${wc ? 'autocomplete="off"' : 'type="email" autocomplete="email" inputmode="email"'} autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="${wc ? t("q.wechatph") : t("q.emailph")}" value="${esc(M.val)}" ${M.err ? 'aria-invalid="true"' : ""}><button type="submit" class="btn b-ink">${t("mn.send")}</button></form>
+         <div class="mn-buy"><a class="btn b-ink mn-go" href="${esc(mnStart())}" data-track="plan_start">${t("mn.go")}</a><p>${t("mn.price")}</p></div>
+         <p class="mn-or">${t("mn.or")}</p>
+         <form class="mn-f" id="mnForm" novalidate><label class="sr" for="mnIn">${wc ? t("q.wechat") : t("q.email")}</label><input class="mn-in" id="mnIn" ${wc ? 'autocomplete="off"' : 'type="email" autocomplete="email" inputmode="email"'} autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="${wc ? t("q.wechatph") : t("q.emailph")}" value="${esc(M.val)}" ${M.err ? 'aria-invalid="true"' : ""}><button type="submit" class="btn b-out">${t("mn.send")}</button></form>
          <p class="qerr mn-err" id="mnErr" ${M.err ? "" : "hidden"}>${wc ? t("q.errWechat") : t("q.errEmail")}</p>
          <p class="mn-fine"><span>${t("q.free")}</span><button type="button" class="mn-alt" data-mct="${wc ? "email" : "wechat"}">${wc ? t("mn.useE") : t("mn.useW")}</button></p>`;
   } else plan += `<p class="mn-hint">${t("mn.hint")}</p>`;
@@ -2637,6 +2643,24 @@ function mnRender(){
   const note = document.getElementById("mnNote");
   if (note) note.innerHTML = kd ? `${t("mn.note")} <a href="${esc(kd.u[i])}" data-track="page_plan_guide">${t("mn.guide")}</a>` : "";
   const rs = document.getElementById("vRestart"); if (rs) rs.setAttribute("aria-label", t("mn.back"));
+  mnBar = kd && !M.sent ? {text: title, go: mnStart()} : null; updateMbar();
+}
+/** The pay page (site/start.js), in the language on the screen; mnStart opens it on the plan's own store. */
+const startAt = q => `/start?${q ? q + "&" : ""}lang=${L() ? "zh" : "en"}${HANT_PAGE ? "#script=hant" : ""}`;
+const mnStart = () => startAt(`kind=${M.kind}&city=${M.city[0]}`);
+document.querySelector(".prbtn")?.addEventListener("click", e => { e.currentTarget.href = startAt(""); });
+/** The plan on the screen in one line, as the app reads it back (src/plan/line.ts): the business and the place with the
+ *  state or country that settles it ("Milk tea shop in Tampa, FL"), in their own words where those name the place.
+ *  site/start.js line() writes the same one; scripts/pay-walk.mjs holds the two together. */
+function mnLine(){
+  const c = M.city, k = mnIdx.kinds.find(x => x[0] === M.kind), us = c[5] === "United States", st = c[7] || "", said = M.text;
+  if (said) {
+    const at = said.toLowerCase().indexOf(c[1].toLowerCase()), rest = at < 0 ? "" : said.slice(at + c[1].length);
+    if (at >= 0 && /^\s*,/.test(rest)) return said.slice(0, 160);
+    if (at >= 0) return (said.slice(0, at + c[1].length) + ", " + (us ? st : c[5]) + rest.replace(new RegExp("^\\s+" + st + "\\b"), "")).slice(0, 160);
+    if (said.includes(c[2])) return said.slice(0, 160);
+  }
+  return L() ? k[2] + "，" + (us ? "" : c[6]) + c[2] : mnCap(k[1]) + " in " + c[1] + (us ? (st && !c[1].endsWith(st) ? ", " + st : "") : ", " + c[5]);
 }
 function mnSubmit(){
   const wc = M.contact === "wechat", v = M.val.trim();
@@ -2653,12 +2677,15 @@ function mnSubmit(){
   track("plan_request_submitted", {source, audience: audienceOf(source), preferred_language: lang, contact_method: M.contact, industry: Q.industry, market: Q.market, kind: M.kind, via: "page_plan"});
   sendLead(leadRow());
   submitted = true; qStep = 4;
-  if (!wc) try { localStorage.setItem("placetta-handoff", JSON.stringify({v: 1, at: Date.now(), email: v, company: "", market: M.city[1], industry: Q.industry, opening: "", plang: lang})); } catch(e){}
+  if (!wc) try { localStorage.setItem("placetta-handoff", JSON.stringify({v: 1, at: Date.now(), email: v, company: "", market: M.city[1] + (M.city[7] && !M.city[1].endsWith(M.city[7]) ? ", " + M.city[7] : ""), industry: Q.industry, opening: "", plang: lang, line: mnLine()})); } catch(e){}
   try { localStorage.setItem("placetta-sent", "1"); localStorage.removeItem("placetta-draft"); } catch(e){}
   M.sent = true; M.err = false; mnRender(); if (typeof updateResume === "function") updateResume();
 }
+/** What they typed goes to the pay page with them, in this browser, never in the address. */
+function mnKeep(){ try { const was = JSON.parse(localStorage.getItem("placetta-start") || "null") || {}; localStorage.setItem("placetta-start", JSON.stringify(Object.assign({}, was, {v: 1, at: Date.now(), kind: M.kind, city: M.city[0], typed: M.text}))); } catch(e){} }
 document.getElementById("mnApp")?.addEventListener("click", e => {
   if (!M) return;
+  if (e.target.closest(".mn-go")) { mnKeep(); return; }
   const k = e.target.closest("[data-mk]"), c = e.target.closest("[data-mc]"), ct = e.target.closest("[data-mct]");
   if (k) { M.kind = k.dataset.mk; M.want = M.kind; track("page_plan_kind", {source: M.src, city: M.city[0], kind: M.kind}); mnRender(); return; }
   if (c) { mnOpen(M.text, M.src, [c.dataset.mc, M.want]); return; }
@@ -2727,6 +2754,9 @@ Object.assign(T.zh, {"final.h": "<span class=\"l1\">下一座城市在等您。<
 Object.assign(T.zh, {"hero.h1": "把品牌開到<br><em>您想去的每一座城市。</em>", "hero.sub": "選好城市，快哉的 AI 代理 Odelia 梳理在當地開店所需的每一項執照，用當地語言逐項準備，經您確認後提交。中英文均可。", "hero.subm": "選好城市，Odelia 辦好在當地開店所需的每一項執照。您只需確認。", "lp99.demo": "看一家門店從想法走到開業。"});
 Object.assign(T.en, {"foot.store": "Open a store in the USA", "foot.tm": "US trademark", "foot.l1": "L-1 visa guide"});
 Object.assign(T.zh, {"foot.store": "美國開店", "foot.tm": "美國商標註冊", "foot.l1": "L1簽證", "foot.pricing": "價格"});
+// 2026-12-24: paying is one press from the plan and from the price (/start, docs/PRICING.md "Paying before an account")
+Object.assign(T.en, {"mn.offer": "I can prepare each one for your address and file it when you approve.", "mn.go": "Have Odelia file them", "mn.price": "$149 a store a month, billed yearly. No account needed first.", "mn.or": "Not yet? I'll send you the plan, free.", "price.go": "Get the store plan", "price.free": "Or see your plan free first"});
+Object.assign(T.zh, {"mn.offer": "我可以按您的地址逐項準備，經您批准後提交。", "mn.go": "交給 Odelia 辦理", "mn.price": "每家門店每月 149 美元，按年付費，無需先註冊。", "mn.or": "還沒決定？我把計劃免費發給您。", "price.go": "開通門店方案", "price.free": "或先免費查看計劃"});
 Object.assign(T.en, {"pt97.wh": "Partnered with AWS.", "pt97.wp": "Amazon Web Services runs the cloud that millions of businesses around the world are built on."});
 Object.assign(T.zh, {"pt97.wh": "攜手 AWS。", "pt97.wp": "亞馬遜雲科技（AWS）是全球數以百萬計企業所依託的雲平臺。"});
 /* the wedge (the founder, 2026-12-21): Chinese brands opening stores in the USA, said first on the homepage */

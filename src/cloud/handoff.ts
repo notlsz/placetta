@@ -8,9 +8,11 @@ const AUTO = "placetta-autostart";
 const DAYS = 3;
 
 /** What the website saves (see site/index.html, submit()). */
-type Saved = { v: 1; at: number; email?: string; company?: string; market?: string; industry?: string; opening?: string; plang?: string; sell?: string };
+type Saved = { v: 1; at: number; email?: string; company?: string; market?: string; industry?: string; opening?: string; plang?: string; sell?: string; line?: string };
 
-export type Handoff = { email: string; brand: string; place: string; sell: string; other: string; when: number; lang?: Lang; industry?: string };
+/** line: what they typed or picked there, whole ("Milk tea shop in Los Angeles"). It says more than the parts: until
+ *  2026-12-23 only the city's name and "food" came over, so the app asked again and then refused the city for its state. */
+export type Handoff = { email: string; brand: string; place: string; sell: string; other: string; when: number; lang?: Lang; industry?: string; line: string };
 
 const PLACES: Record<string, string> = { "San Francisco Bay Area": "San Francisco, CA", "Several markets": "" };
 const SELL: Record<string, [string, string]> = { retail: ["Retail", ""], health: ["other", "Health and wellness"], fitness: ["other", "Fitness"] };
@@ -36,8 +38,14 @@ export function readHandoff(): Handoff | null {
       when: WHEN[clip(s.opening, 10)] ?? -1,
       lang: s.plang === "zh" || s.plang === "en" ? s.plang : undefined,
       industry: clip(s.industry, 20) || undefined,
+      line: clip(s.line, 160).replace(/\s+/g, " "),
     };
   } catch { return null; }
+}
+
+/** Their store for the website's pay page (site/start.js reads this key): kept in this browser, never in the address. */
+export function payFirst(line: string) {
+  try { const was = JSON.parse(localStorage.getItem("placetta-start") ?? "null") as object | null; localStorage.setItem("placetta-start", JSON.stringify({ ...was, v: 1, at: Date.now(), kind: "", city: "", typed: line.slice(0, 160) })); } catch { /* storage blocked: the pay page asks */ }
 }
 
 /** Once the workspace exists the answers are used up; the agent starts on the next screen. */

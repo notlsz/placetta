@@ -563,6 +563,14 @@ export const termsAgreed = {
   take: () => { try { const v = localStorage.getItem(TERMS_AGREED); localStorage.removeItem(TERMS_AGREED); return v; } catch { return null; } },
 };
 
+/** The Filing Authorization's note was beside the button that made this account (src/cloud/Root.tsx): its workspace can
+ *  open at once from the line they already gave. Kept like the Terms, until the first sign-in. */
+const FILING_AGREED = "placetta-filing-agreed";
+export const filingAgreed = {
+  set: (version: string) => { try { localStorage.setItem(FILING_AGREED, version); } catch { /* storage blocked */ } },
+  take: () => { try { const v = localStorage.getItem(FILING_AGREED); localStorage.removeItem(FILING_AGREED); return v; } catch { return null; } },
+};
+
 /** What's saved: the workspace minus the audit trail (kept server side) and anything derived from filings. */
 import { stripState as strip } from "../core";
 

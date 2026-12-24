@@ -160,6 +160,16 @@
   };
   // a renewal date that has passed since the page was built comes off it
   document.querySelectorAll("[data-due]").forEach(x => { const t = new Date(), p = n => String(n).padStart(2, "0"); if (x.dataset.due < t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate())) x.remove(); });
+  // a guide to one business in one city (/guides/los-angeles/milk-tea-shop.html): someone who has read what it takes can
+  // have it done from here, without the form. The pay page opens on this store (site/start.js). The guides in the other
+  // languages are published in them, so the line is only on the ones this file has words for
+  document.querySelectorAll('form[data-lead] input[name="business"]').forEach(b => {
+    const [city, kind] = location.pathname.replace(/\.html$/, "").split("/").slice(-2), btn = b.form.querySelector("button[type=submit]");
+    if (WORLD || !btn || !b.value || b.value !== kind || b.form.dataset.file) return;
+    const p = document.createElement("p"), a = document.createElement("a");
+    p.className = "cv-now"; a.href = "/start?kind=" + encodeURIComponent(kind) + "&city=" + encodeURIComponent(city) + "&lang=" + (zh ? "zh" : "en") + (/^\/guides\/zh-hant\//.test(location.pathname) ? "#script=hant" : ""); a.dataset.track = "guide_start"; a.textContent = zh ? "或直接交给 Odelia 办理" : "Or have Odelia file them now";
+    p.append(a); btn.after(p);
+  });
   document.querySelectorAll("form[data-lead]").forEach(form => {
     let started = false, seen = "";
     form.addEventListener("input", () => { if (!started) { started = true; track("lead_form_start"); } }, { once: false });

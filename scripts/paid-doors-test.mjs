@@ -43,4 +43,15 @@ for (const f of readdirSync(DIR)) for (const file of f === "_shared" || existsSy
   }
 }
 if (inside < 4) { bad++; console.log(`FAIL  only ${inside} calls between functions found: the pattern no longer reads them`); } else console.log(`ok    ${inside} calls between functions, each with the key its gateway asks for`);
+/* A wallet pays in a window of its own (Google Pay outside Chrome, Link), and a page sent with Cross-Origin-Opener-Policy:
+   same-origin can't hear back from it: the visas page was, until 2026-12-24 (developers.google.com/pay/api/web/support/
+   troubleshooting; docs.stripe.com/payments/link/card-element-link). The website lets its own windows answer; the app,
+   which opens agencies' pages, doesn't. Read the way each host does: the last rule that matches wins. */
+const rules = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).headers;
+const header = (path, key) => rules.filter(h => new RegExp(`^${h.source}$`).test(path)).flatMap(h => h.headers).filter(x => x.key === key).at(-1)?.value;
+for (const [path, want] of [["/start", "same-origin-allow-popups"], ["/visas", "same-origin-allow-popups"], ["/app/", "same-origin"]]) { const got = header(path, "Cross-Origin-Opener-Policy"); if (got !== want) { bad++; console.log(`FAIL  ${path} is sent with Cross-Origin-Opener-Policy: ${got}, not ${want}`); } }
+for (const path of ["/start", "/visas"]) if (!/script-src[^;]*https:\/\/js\.stripe\.com/.test(header(path, "Content-Security-Policy") ?? "") || !/payment=\(self "https:\/\/js\.stripe\.com"\)/.test(header(path, "Permissions-Policy") ?? "")) { bad++; console.log(`FAIL  ${path} can't load Stripe, or may not ask a wallet to pay`); }
+// and the file the live host's function reads says the same (scripts/cloudflare-pages.mjs writes it on every build)
+const made = await import("../functions/_generated.js");
+if (made.COMMON_HEADERS["Cross-Origin-Opener-Policy"] !== header("/start", "Cross-Origin-Opener-Policy") || made.APP_HEADERS?.["Cross-Origin-Opener-Policy"] !== "same-origin" || made.APP_HEADERS["Content-Security-Policy"] !== header("/app/", "Content-Security-Policy")) { bad++; console.log("FAIL  functions/_generated.js is behind vercel.json: node scripts/cloudflare-pages.mjs"); }
 console.log(bad ? `${bad} failed` : `${n} functions that cost money, each behind the plan`); process.exit(bad ? 1 : 0);

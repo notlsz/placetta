@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DoneBot } from "../Bot";
 import { B, type Bi } from "../model";
 import type { Lang } from "../i18n";
 import { I } from "../ui";
 import { consentLine } from "../contract.ts";
-import { PLAN_STORE_YEAR_SAVES_USD, PLAN_STORE_YEAR_USD, planChargeUsd, planTerms, SIMPLE, type PlanInterval } from "../pricing.ts";
+import { LICENSE_LINE, PLAN_STORE_YEAR_SAVES_USD, PLAN_STORE_YEAR_USD, planChargeUsd, planTerms, SIMPLE, type PlanInterval } from "../pricing.ts";
 import * as api from "./api";
 import { normalize } from "./session";
+import { track } from "../track";
 import { PlanBuild } from "./PlanBuild";
 import "./paywall.css";
 
@@ -26,7 +27,14 @@ import "./paywall.css";
 
    Second pass, Dec 4 (the founder: "Make it look 9.5 exceptional like anthropic and openai ours look shit now"), side
    by side with Claude's pricing page: the plan as one white card named in the serif, "Everything in your free plan,
-   plus:", the checkbox unboxed, the price on the button, ten or more stores as their own row (docs/COMPARE-ALL.md). */
+   plus:", the checkbox unboxed, the price on the button, ten or more stores as their own row (docs/COMPARE-ALL.md).
+
+   Third pass, Dec 23 (the founder: "make people pay now"), after a press on a phone sent nothing: the price sat 2.6
+   screens under the plan with nothing above it saying so, monthly hid behind a switch, and Start without the box ticked
+   answered with one small line under the button. Now the price and Start are on the first screen (a bar at the thumb on a
+   phone, the card beside the plan on a laptop), both ways to pay show what is charged today, and a press without the box
+   points at the box, then goes on by itself once it's ticked. Coming back from Stripe with the Back button finds the
+   button ready again. */
 
 export function Verified({ lang, email, fresh, texted, onGo, onSignOut }: { lang: Lang; email: string; fresh: boolean; texted?: boolean; onGo: () => void; onSignOut: () => void }) {
   const L = (x: Bi) => x[lang];
@@ -58,10 +66,12 @@ const INCLUDED: [string, string][] = [
   ["Your document vault", "文件库"],
 ];
 
-export function Paywall({ lang, email, row, rows, pending, onPaid, onSwitch, onHq, onSignOut }: {
+export function Paywall({ lang, email, row, rows, pending, settle, onPaid, onSwitch, onHq, onSignOut }: {
   lang: Lang; email: string; row: api.WorkspaceRow; rows: api.WorkspaceRow[];
   /** back from Stripe's checkout: the payment may still be on its way */
   pending: boolean;
+  /** a plan paid on the website before the account, still on its way from the bank: asked for again while this waits */
+  settle?: (ws: string) => Promise<unknown>;
   onPaid: () => void; onSwitch: (id: string) => void; onSignOut: () => void;
   /** franchisees shared their stores with this email: headquarters sees them free, as the site says, plan or not */
   onHq?: () => void;
@@ -76,24 +86,50 @@ export function Paywall({ lang, email, row, rows, pending, onPaid, onSwitch, onH
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [ask, setAsk] = useState(false);   // Start was pressed before the box was ticked: the box is pointed at, and ticking it goes on
+  const box = useRef<HTMLInputElement>(null), buy = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null), shown = useRef(false);
+  const [away, setAway] = useState(false);   // the button to pay is off the screen: the bar holds the price and Start
+  useEffect(() => {
+    const el = go.current;
+    if (!el || typeof IntersectionObserver !== "function") return;
+    // on the screen is nearly all of it, clear of the header: an edge of the button at the bottom isn't something to press
+    const io = new IntersectionObserver(([e]) => { const here = e.intersectionRatio >= .9; setAway(!here); if (here && !shown.current) { shown.current = true; track("pay_reached", { where: "app" }); } }, { threshold: [0, .9], rootMargin: "-64px 0px 0px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => { track("pay_view", { where: "app" }); }, []);
+  // back from Stripe with the Back button: the page comes back as it was left, so the button is made ready again
+  useEffect(() => {
+    const back = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false); };
+    window.addEventListener("pageshow", back);
+    return () => window.removeEventListener("pageshow", back);
+  }, []);
   // back from Stripe: look again every few seconds until the plan is on (the webhook can take a moment)
   const [waited, setWaited] = useState(0);
   useEffect(() => {
     if (!pending) return;
     let alive = true;
+    let n = 0;
     const t = window.setInterval(() => {
+      if (settle && n++ % 5 === 0) void settle(row.id).catch(() => undefined);
       void api.paywallStatus(row.id).then(s => { if (alive && s.paid) onPaid(); }).catch(() => undefined);   // the next look is three seconds away
       setWaited(w => w + 1);
     }, 3000);
     return () => { alive = false; window.clearInterval(t); };
-  }, [pending, row.id, onPaid]);
+  }, [pending, row.id, onPaid]);   // eslint-disable-line react-hooks/exhaustive-deps
   const monthly = interval === "month", charge = planChargeUsd(interval, n), chain = n >= SIMPLE.chainMinStores;
-  const start = async () => {
-    if (!agreed) { setErr(L(B("Check the box to agree to the renewal terms.", "请勾选同意续费条款。"))); return; }
-    setBusy(true); setErr("");
-    try { location.assign((await api.planCheckout(row.id, n, interval, zh ? "zh" : "en")).url); }
-    catch (e) { const x = e as api.ApiError; setErr((zh && x.message_zh) || x.message); setBusy(false); }
+  const start = async (ticked = agreed) => {
+    if (busy || pending) return;
+    if (!ticked) { track("pay_unticked", { where: "app" }); setAsk(true); setErr(""); box.current?.focus({ preventScroll: true }); box.current?.scrollIntoView?.({ block: "center", behavior: "smooth" }); return; }
+    setBusy(true); setErr(""); setAsk(false); track("pay_start", { where: "app", interval, stores: n });
+    // Stripe's page is a second away; twenty without an answer is a press that went nowhere, so say so
+    const slow = new Promise<never>((_, no) => window.setTimeout(() => no({ code: "slow", message: "Checkout didn't open. Nothing was charged. Try again.", message_zh: "付款页未能打开，未收取任何费用。请重试。" } as api.ApiError), 20_000));
+    try { location.assign((await Promise.race([api.planCheckout(row.id, n, interval, zh ? "zh" : "en"), slow])).url); }
+    catch (e) { const x = e as api.ApiError; track("pay_error", { where: "app", code: x.code ?? "" }); setErr((zh && x.message_zh) || x.message); setBusy(false); }
   };
+  const tick = (on: boolean) => { setAgreed(on); setErr(""); if (on && ask) void start(true); };
+  const pick = (v: PlanInterval) => { setInterval_(v); setErr(""); track("pay_option", { where: "app", interval: v }); };
+  const toPay = () => { buy.current?.scrollIntoView({ block: "center", behavior: "smooth" }); if (!agreed) window.setTimeout(() => box.current?.focus({ preventScroll: true }), 450); };
   const demo = `mailto:support@placetta.com?subject=${encodeURIComponent(zh ? "快哉演示" : "Placetta demo")}`;
 
   // the store plan as Anthropic's and OpenAI's plans read: its name and the billing switch on one line, the price large,
@@ -109,31 +145,34 @@ export function Paywall({ lang, email, row, rows, pending, onPaid, onSwitch, onH
       <h2 id="pay-h">{L(B("Have Odelia do all of it", "让 Odelia 全部办好"))}</h2>
       <p className="pay-sub">{L(B("Your plan stays free. On the store plan, Odelia fills each application with you, files it once you approve, and keeps every renewal on time.", "上面的计划免费，并一直为您保留。开通门店方案后，Odelia 与您一起填写每份申请，经您批准后提交，并按时完成每一次续期。"))}</p>
       <div className="pay-card">
-        <div className="pay-top">
-          <span className="pay-name">{L(B("Store plan", "门店方案"))}</span>
-          <div className="seg sm" role="group" aria-label={L(B("Billing", "计费方式"))}>
-            <button type="button" aria-pressed={!monthly} onClick={() => setInterval_("year")}>{L(B("Yearly", "按年"))}</button>
-            <button type="button" aria-pressed={monthly} onClick={() => setInterval_("month")}>{L(B("Monthly", "按月"))}</button>
-          </div>
+        <span className="pay-name">{L(B("Store plan", "门店方案"))}</span>
+        {/* both ways to pay, each with what it charges today: the choice is read, not found behind a switch */}
+        <div className="pay-opts" role="radiogroup" aria-label={L(B("Billing", "计费方式"))}>
+          {([["year", B("Yearly", "按年"), SIMPLE.planStoreMonthUsd, B(`${money(PLAN_STORE_YEAR_USD)} a store today. Saves ${money(PLAN_STORE_YEAR_SAVES_USD)} a year.`, `今天每家门店付 ${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} 美元，每年省 ${PLAN_STORE_YEAR_SAVES_USD} 美元。`)],
+            ["month", B("Monthly", "按月"), SIMPLE.planStoreMonthlyUsd, B(`${money(SIMPLE.planStoreMonthlyUsd)} a store today. Cancel anytime.`, `今天每家门店付 ${SIMPLE.planStoreMonthlyUsd} 美元，可随时取消。`)]] as [PlanInterval, Bi, number, Bi][]).map(([v, name, usd, line]) => (
+            <label key={v} className={"pay-opt" + (interval === v ? " on" : "")}>
+              <input type="radio" name="pay-interval" value={v} checked={interval === v} onChange={() => pick(v)} />
+              <span className="po-tx"><b>{L(name)}</b><small>{L(line)}</small></span>
+              <span className="po-usd"><b>{money(usd)}</b><small>{L(B("a store a month", "/店/月"))}</small></span>
+            </label>
+          ))}
         </div>
-        <p className="pay-price"><b>{money(monthly ? SIMPLE.planStoreMonthlyUsd : SIMPLE.planStoreMonthUsd)}</b><span>{L(B("a store a month", "/店/月"))}</span></p>
-        <p className="pay-bill">{monthly
-          ? L(B("Billed monthly. Cancel anytime.", "按月计费，可随时取消。"))
-          : <>{L(B(`Billed yearly, ${money(PLAN_STORE_YEAR_USD)} a store. `, `按年计费，每家门店 ${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} 美元。`))}<span className="pay-save">{L(B(`Save ${money(PLAN_STORE_YEAR_SAVES_USD)} a store a year`, `每家门店每年节省 ${PLAN_STORE_YEAR_SAVES_USD} 美元`))}</span></>}</p>
-        {/* Anthropic's "Everything in Free, plus:": what the plan adds to the free plan above it */}
-        <p className="pay-plus">{L(B("Everything in your free plan, plus:", "免费计划的全部内容，另加："))}</p>
-        <ul className="pay-in">{INCLUDED.map(([en, z], i) => <li key={i}><I.check />{zh ? z : en}</li>)}</ul>
-        {owner ? <div className="pay-buy">
+        {owner ? <div className="pay-buy" ref={buy}>
           <p className="pay-terms">{L(planTerms(interval, n))}{chain ? L(B(" Every new license is included.", "每项新执照均包含在内。")) : ""}</p>
-          <label className="pay-agree"><input type="checkbox" checked={agreed} onChange={e => { setAgreed(e.target.checked); setErr(""); }} /><span>{L(consentLine)}</span></label>
-          <button type="button" className="sbtn ink big pay-go" disabled={busy || pending} onClick={() => void start()} data-pay-start="">
-            {busy ? "…" : monthly ? L(B(`Start for ${money(charge)} a month`, `开通，每月 ${charge.toLocaleString("en-US")} 美元`)) : L(B(`Start for ${money(charge)} a year`, `开通，每年 ${charge.toLocaleString("en-US")} 美元`))}
+          <label className={"pay-agree" + (ask && !agreed ? " ask" : "")}><input ref={box} type="checkbox" checked={agreed} aria-invalid={ask && !agreed} aria-describedby={ask && !agreed ? "pay-ask" : undefined} onChange={e => tick(e.target.checked)} /><span>{L(consentLine)}</span></label>
+          {ask && !agreed && <p className="pay-ask" id="pay-ask" role="alert">{L(B("Tick the box to agree, and you go straight to payment.", "勾选即表示同意，随后直接前往付款。"))}</p>}
+          <button ref={go} type="button" className="sbtn ink big pay-go" disabled={busy || pending} onClick={() => void start()} data-pay-start="">
+            {busy ? L(B("Opening checkout…", "正在打开付款页…")) : monthly ? L(B(`Start for ${money(charge)} a month`, `开通，每月 ${charge.toLocaleString("en-US")} 美元`)) : L(B(`Start for ${money(charge)} a year`, `开通，每年 ${charge.toLocaleString("en-US")} 美元`))}
           </button>
           {err && <p className="gate-err" role="alert">{err}</p>}
           <p className="pay-safe"><I.lock />{L(B("Payments by Stripe. Placetta never sees your card.", "付款由 Stripe 处理，快哉看不到您的卡号。"))}</p>
         </div> : (
           <p className="pay-terms pay-owner" role="status">{L(B(`Only an owner of ${row.name} can start the plan. Ask them to open Placetta and start it; you're in as soon as it's on.`, `只有“${row.name}”的所有者可以开通方案。请让所有者打开快哉开通；开通后您即可进入。`))}</p>
         )}
+        {/* Anthropic's "Everything in Free, plus:": what the plan adds to the free plan above it. Under the button since
+            2026-12-24: over it, a laptop's first screen ended before Start */}
+        <p className="pay-plus">{L(B("Everything in your free plan, plus:", "免费计划的全部内容，另加："))}</p>
+        <ul className="pay-in">{INCLUDED.map(([en, z], i) => <li key={i}><I.check />{zh ? z : en}</li>)}</ul>
       </div>
       {/* ten or more stores, as Claude's and ChatGPT's team plans sit beside the personal one: a quiet row, its own button */}
       <div className="pay-team">
@@ -141,7 +180,7 @@ export function Paywall({ lang, email, row, rows, pending, onPaid, onSwitch, onH
           <span>{L(B("Every new license is included. Write to ", "每项新执照全部包含。请写信至 "))}<span className="pay-mail">support@placetta.com</span></span></p>
         <a className="sbtn line pay-demo" href={demo}>{L(B("Book a demo", "预约演示"))}</a>
       </div>
-      <p className="pay-fine">{L(B(`On the plan, each new license is ${money(SIMPLE.licenseOnApprovalUsd)} (${money(SIMPLE.complexOnApprovalUsd)} for a liquor license, building plan review or import permit), charged only when the agency approves it. Government fees at cost.`, `开通方案后，每项新执照 ${SIMPLE.licenseOnApprovalUsd} 美元（酒类执照、建筑图纸审查或进口许可为 ${SIMPLE.complexOnApprovalUsd} 美元），仅在机构批准时收费。政府规费按实际金额。`))}</p>
+      <p className="pay-fine">{L(LICENSE_LINE)}</p>
       <div className="pay-foot">
         <span>{L(B("Signed in as ", "当前账户："))}<b>{email}</b></span>
         {(rows.length > 1 || onHq) && <span className="pay-other">
@@ -152,6 +191,11 @@ export function Paywall({ lang, email, row, rows, pending, onPaid, onSwitch, onH
       </div>
     </section>
   );
+  // on the first screen, while the button to pay is further down: the price, and a press that goes to it
+  const bar = owner && away && !pending && (
+    <div className="pay-bar"><p><b>{L(B(`${money(SIMPLE.planStoreMonthUsd)} a store a month`, `每店每月 ${SIMPLE.planStoreMonthUsd} 美元`))}</b><span>{L(B(`Billed yearly, or ${money(SIMPLE.planStoreMonthlyUsd)} monthly`, `按年付费；按月为 ${SIMPLE.planStoreMonthlyUsd} 美元`))}</span></p>
+      <button type="button" className="sbtn ink" onClick={toPay} data-pay-bar="">{L(B("Start with Odelia", "开通 Odelia"))}</button></div>
+  );
   const none = () => undefined;
-  return <PlanBuild lang={lang} ws={ws} place={place} instant busy={false} err="" onBack={none} onNext={none} onSkip={none} actions={pay} />;
+  return <PlanBuild lang={lang} ws={ws} place={place} instant busy={false} err="" onBack={none} onNext={none} onSkip={none} actions={<>{pay}{bar}</>} />;
 }

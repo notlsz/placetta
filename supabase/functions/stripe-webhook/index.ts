@@ -9,6 +9,8 @@ import { visaFromSession, type Data } from "../visa/order.ts";
 import { recordVisa } from "../visa/record.ts";
 import { serviceFromSession } from "../service/order.ts";
 import { recordService } from "../service/record.ts";
+import { startFromSession } from "../buy/logic.ts";
+import { recordStart } from "../buy/record.ts";
 import visaData from "../../../site/data/visas.json" with { type: "json" };
 import { reconcile, STRIPE_VERSION, type CardPurchase } from "../_shared/issuing.ts";
 
@@ -40,6 +42,8 @@ Deno.serve((req) => handle(req, {
   visaPaid: async (o) => { const v = visaFromSession(o); if (v) await recordVisa(admin, env, v, visaData as unknown as Data); },
   // a paid one-click service: the same way (../service/record.ts)
   servicePaid: async (o) => { const v = serviceFromSession(o); if (v) await recordService(admin, env, v); },
+  // the store plan paid on /start: kept once, with the payer's email and the team's task (../buy/record.ts)
+  startPaid: async (o) => { const p = startFromSession(o); if (p) await recordStart(admin, env, p); },
   // every paid checkout, into the website's event log: what was bought, for how much, and, when the page sent them, the
   // visitor and the source that first brought them (site/track.js), so revenue is credited to its channel
   sold: async (o) => {
