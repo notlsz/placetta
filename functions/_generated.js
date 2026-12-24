@@ -1,6 +1,10 @@
 // Written by scripts/cloudflare-pages.mjs from vercel.json. Do not edit.
 export const PROXIES = [
   [
+    "/opening-orders/go",
+    "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/opening-orders"
+  ],
+  [
     "/i18n-api",
     "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/i18n"
   ],
