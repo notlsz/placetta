@@ -11,6 +11,7 @@
 //   --pace    the model writes at Claude's speed instead of at once
 //   --profile V8's profile of every instance, into dir; --agent: another build of agent.js (one with its names left in)
 import { ROOT, signJwt, startStack, userJwt } from "./infra.ts";
+import { writeYardstick } from "./yardstick.ts";
 const arg = (k: string) => { const i = Deno.args.indexOf("--" + k); return i < 0 ? "" : Deno.args[i + 1]; };
 const SERVICE_KEY = await signJwt({ role: "service_role" }), ANON_KEY = await signJwt({ role: "anon" }), APP = "https://app.placetta.test", PROXY = "http://127.0.0.1:24395/";
 const ENV: Record<string, string> = { SUPABASE_URL: "http://127.0.0.1:24321", SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY, SUPABASE_ANON_KEY: ANON_KEY, ANTHROPIC_API_KEY: "sk-ant-e2e", APP_ORIGINS: APP, OAUTH_STATE_SECRET: "e2e-oauth-state-secret-0123456789abcdef", SEND_HOLD_MINUTES: "0" };
@@ -80,11 +81,15 @@ await Deno.writeTextFile(`${work}/repo/supabase/functions/agent-run/metered.ts`,
 {
   const r = await new Deno.Command(bin, { cwd: `${work}/repo`, args: ["bundle", "--entrypoint", "supabase/functions/agent-run/metered.ts", "--output", `${work}/agent-run.eszip`], env: { DENO_DIR: `${work}/deno`, DENO_TLS_CA_STORE: "system" }, stdout: "piped", stderr: "piped" }).output();
   if (!r.success) throw new Error("packaging failed: " + new TextDecoder().decode(r.stderr).slice(-800));
+  await writeYardstick(ROOT, `${work}/yard`);
+  const y = await new Deno.Command(bin, { cwd: `${work}/yard`, args: ["bundle", "--entrypoint", "index.js", "--output", `${work}/yard.eszip`], env: { DENO_DIR: `${work}/deno`, DENO_TLS_CA_STORE: "system" }, stdout: "piped", stderr: "piped" }).output();
+  if (!y.success) throw new Error("packaging the yardstick failed: " + new TextDecoder().decode(y.stderr).slice(-800));
 }
 await Deno.mkdir(`${work}/main`); await Deno.mkdir(`${work}/events`);
 // the platform's part: an instance per request (as a cold one is), with the limits Supabase documents
-await Deno.writeTextFile(`${work}/main/index.ts`, `const z = await Deno.readFile("${work}/agent-run.eszip"), envVars = Object.entries(Deno.env.toObject());
-Deno.serve(async (req) => { const w = await (globalThis as any).EdgeRuntime.userWorkers.create({ servicePath: "agent-run", memoryLimitMb: 256, workerTimeoutMs: ${Number(arg("clock") || (on("pace") ? 60_000 : 9_000))}, noModuleCache: false, envVars: [...envVars, ["ODELIA_HEAVY_MS", req.headers.get("x-room")]], forceCreate: true, cpuTimeSoftLimitMs: Number(req.headers.get("x-limit")) / 2, cpuTimeHardLimitMs: Number(req.headers.get("x-limit")), maybeEszip: z, maybeEntrypoint: "file:///src/supabase/functions/agent-run/metered.ts" }); return await w.fetch(req); });`);
+await Deno.writeTextFile(`${work}/main/index.ts`, `const z = await Deno.readFile("${work}/agent-run.eszip"), y = await Deno.readFile("${work}/yard.eszip"), envVars = Object.entries(Deno.env.toObject());
+Deno.serve(async (req) => { if (new URL(req.url).pathname === "/yardstick") { const w = await (globalThis as any).EdgeRuntime.userWorkers.create({ servicePath: "yardstick", memoryLimitMb: 256, workerTimeoutMs: 6000, noModuleCache: false, envVars: [], forceCreate: true, cpuTimeSoftLimitMs: 10000, cpuTimeHardLimitMs: 20000, maybeEszip: y, maybeEntrypoint: "file:///src/index.js" }); return await w.fetch(req); }
+  const w = await (globalThis as any).EdgeRuntime.userWorkers.create({ servicePath: "agent-run", memoryLimitMb: 256, workerTimeoutMs: ${Number(arg("clock") || (on("pace") ? 60_000 : 9_000))}, noModuleCache: false, envVars: [...envVars, ["ODELIA_HEAVY_MS", req.headers.get("x-room")]], forceCreate: true, cpuTimeSoftLimitMs: Number(req.headers.get("x-limit")) / 2, cpuTimeHardLimitMs: Number(req.headers.get("x-limit")), maybeEszip: z, maybeEntrypoint: "file:///src/supabase/functions/agent-run/metered.ts" }); return await w.fetch(req); });`);
 await Deno.writeTextFile(`${work}/events/index.ts`, `const m = new (globalThis as any).EventManager();
 for await (const d of m) if (d) { const k = d.event_type ?? Object.keys(d.event ?? {})[0], e = d.event?.[k] ?? d.event; console.log("@@" + JSON.stringify({ k, id: d.metadata?.execution_id, cpu: e?.cpu_time_used, reason: e?.reason, boot: e?.boot_time, msg: e?.msg ?? e?.exception })); }`);
 const er = new Deno.Command(bin, { args: ["start", "--ip", "127.0.0.1", "-p", "24601", "--main-service", `${work}/main`, "--event-worker", `${work}/events`, "--policy", "per_worker", ...(arg("profile") ? ["--inspect-wait=127.0.0.1:9400"] : [])], env: { ...ENV, DENO_DIR: `${work}/deno`, DENO_TLS_CA_STORE: "system" }, stdout: "piped", stderr: "piped" }).spawn();
@@ -170,6 +175,13 @@ const heard = () => { first ||= performance.now() - asked; return true; };
   for (let i = 0; i < 300 && (alive > 0 || !instances.length); i++) await new Promise((x) => setTimeout(x, 200));
   console.log(`${"starting".padEnd(16)} ${"".padEnd(8)} ${instances.map((x) => x.used + " ms of CPU").join(" | ")}`);
 }
+async function yardstick() {
+  const n = instances.length; await real("http://127.0.0.1:24601/yardstick", { method: "POST", body: "{}" }).then((r) => r.text());
+  for (let i = 0; i < 300 && (alive > 0 || instances.length === n); i++) await new Promise((x) => setTimeout(x, 50));
+  return instances.splice(n)[0]?.used ?? 0;
+}
+const again = async () => { const n = instances.length; await fetch(`${gw.GATEWAY}/functions/v1/agent-run`, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` }, body: "{}" }).then((r) => r.body?.cancel()); for (let i = 0; i < 300 && (alive > 0 || instances.length === n); i++) await new Promise((x) => setTimeout(x, 100)); return instances.splice(n)[0]?.used ?? 0; };
+for (let k = 0; k < 6; k++) console.log("yardstick", await yardstick(), "start", await again(), "mix", Math.round(pace() * 10) / 10);
 /** One job in a business of its own: what the owner asks, then their answers. */
 async function job(c: (typeof CASES)[number], how: Run, tries = 1): Promise<void> {
   limit = Math.round(HARD * (how.share ?? 1)); room = how.room ?? 0.45;
