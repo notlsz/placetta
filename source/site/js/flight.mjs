@@ -66,5 +66,7 @@ $("#over").addEventListener("click", () => mode("fly")); for (const b of documen
 wire($("#ftool"), w, async t => { await load(); if (!P[t.from] || !P[t.to]) return toast(w.scanNo.failed); Object.assign(S, { from: t.from, to: t.to, air: airline(t.air) ? t.air : "", n: Math.max(1, Math.min(9, t.names.length)) }); pass = t; mate = false; go(); });
 let loading; const load = () => loading ||= ports().then(p => { P = p; });
 if (Q.get("f")) mem.set("from", Q.get("f").replace(/\W/g, "").slice(0, 20));
-share(); tool(); load().then(() => { const m = unpack(Q.get("m")); if (m && P[m.from] && P[m.to]) { Object.assign(S, m); mate = true; tool(); } }).catch(() => {});
+share(); tool(); load().then(() => { const m = unpack(Q.get("m")); if (m && P[m.from] && P[m.to]) { Object.assign(S, m); mate = !Q.has("own"); return tool(); }
+  // From the list of every flight: what the file knows is filled in, and the next question is asked.
+  const [a, b, c, d] = (Q.get("r") || "").split("."); if (P[a] && P[b]) { Object.assign(S, { from: a, to: b, air: airline(c) ? c : null, what: WHATS.includes(d) ? d : "" }); tool(); } }).catch(() => {});
 if (location.hash === "#stuck") mode("card");
