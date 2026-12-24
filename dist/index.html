@@ -113,6 +113,7 @@
       <p class="fine" id="gTell" hidden></p>
       <button class="btn dark wide" id="gSend" type="button">Send it as a gift</button>
       <button class="btn plain" id="gSee" type="button">See how it opens</button>
+      <button class="btn plain" id="gFilm" type="button" hidden><span>Make it a film for the chat</span></button>
       <h3>Something to unwrap</h3>
       <p>Print this card on plain paper and fold it twice, with the moon facing out. Their phone opens the gift from inside it.</p>
       <button class="btn dark wide" id="gCard" type="button"><span>Print the card</span></button>
@@ -212,7 +213,7 @@
 <footer class="foot"><p>Moon maps: NASA’s Scientific Visualization Studio. NASA doesn’t endorse this shop. City list: GeoNames, CC BY 4.0. Stars: XHIP catalogue, prepared by <a href="/sky/LICENSE.txt">d3-celestial</a>, © Olaf Frohn. Piano: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand</a> by Alexander Holm, CC BY 3.0.</p><p><a href="/tonight">Tonight’s sky</a> <a href="/birthday-moon">Birthday moon</a> <a href="/star-map">Star map</a> <a href="/2027">2027 moon calendar</a> <a href="/match">Moon match</a> <a href="/terms">Terms</a> <a href="/privacy">Privacy</a> <a href="/zh" lang="zh-Hans">中文</a></p></footer>
 <div class="bar" id="bar0" hidden><a class="btn dark" id="pick0" href="#start"><span>Pick your night</span><span>from $15</span></a></div>
 <div class="bar" id="bar" hidden><button class="btn dark" id="buy2" type="button"><span data-what></span><span data-cost></span></button></div>
-<dialog class="save" id="save" aria-labelledby="sTip"><img id="sPic" alt="Your print"><p id="sTip"></p><button class="btn dark wide" id="sGo" type="button">Save it</button><button class="btn plain" id="sLink" type="button">Copy the link</button><button class="txt" id="sClose" type="button">Close</button></dialog>
+<dialog class="save" id="save" aria-labelledby="sTip"><img id="sPic" alt="Your print"><video id="sVid" playsinline controls hidden></video><p id="sTip"></p><button class="btn dark wide" id="sGo" type="button">Save it</button><button class="btn plain" id="sLink" type="button">Copy the link</button><button class="txt" id="sClose" type="button">Close</button></dialog>
 <script>window.WHM={api:true,payLink:"https://buy.stripe.com/00wfZj5GW7S433Zbew0x203",nightLink:"https://buy.stripe.com/bJe00l2uKdcoawr5Uc0x204"}</script><script type="module" src="/app.js"></script>
 </body>
 </html>
