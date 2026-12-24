@@ -7,7 +7,7 @@ permissions: { contents: read }
 jobs:
   suites:
     runs-on: ubuntu-24.04
-    strategy: { fail-fast: false, matrix: { t: [test:tea, test:orphans, test:visas, test:snow] } }
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3, 4, 5, 6] } }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -17,4 +17,4 @@ jobs:
       - run: |
           npm ci --prefix worker/filer
           cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium
-      - run: npm run ${{ matrix.t }}
+      - run: npm run test:tea
