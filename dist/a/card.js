@@ -31,8 +31,8 @@ function draw(c,W,H,t,s,o){o=o||{};const wide=W>H*1.08,d=wide?Math.min(H*.86,W*.
  /* gold leaf, let go when they meet */
  if(!o.still&&t>2.45&&t<5.4){const T=t-2.45;for(const b of BITS){const l=clamp((2.75*b.f+.4-T)/.5);if(!l)continue;const x=cx+Math.cos(b.a)*b.v*d*.62*(1-Math.exp(-2.6*T)),y=cy+Math.sin(b.a)*b.v*d*.62*(1-Math.exp(-2.6*T))+d*.16*T*T,z=b.s*d*.82;c.save();c.globalAlpha=l;c.translate(x,y);c.rotate(b.q+b.w*T);c.fillStyle=b.k;c.beginPath();c.ellipse(0,0,z,z*(.3+.5*Math.abs(Math.cos(b.q+5*T))),0,0,Math.PI*2);c.fill();c.restore()}}
  /* each family's own picture, name and words */
- const room=wide?d*G*.86:d*.74,side=(im,n,p,x,y,flip,ink)=>{c.fillStyle=ink;const pic={im,H:d*(wide?.34:.31)},nm=n?[measure(c,n,d*.125,room)]:[],pm=[measure(c,p,d*.058,room*.94)];pile(c,flip?[...nm,...pm,...(im?[pic]:[])]:[...(im?[pic]:[]),...nm,...pm],x,y,d*(wide?.036:.026))};
- const off=d*(1-G)/2;side(s.ia,s.na,s.pa,wide?ax-off:cx,wide?cy:ay-off-d*.004,0,IVORY);side(s.ib,s.nb,s.pb,wide?bx+off:cx,wide?cy:by+off+d*.004,!wide,EBONY);c.restore();
+ const room=wide?d*.42:d*.74,side=(im,n,p,x,y,flip,ink)=>{c.fillStyle=ink;const pic={im,H:d*(wide?.34:.31)},nm=n?[measure(c,n,d*.125,room)]:[],pm=[measure(c,p,d*(wide?.052:.058),wide?d*.29:room*.94)];pile(c,flip?[...nm,...pm,...(im?[pic]:[])]:[...(im?[pic]:[]),...nm,...pm],x,y,d*(wide?.036:.026))};
+ const off=d*(1-G)/2*(wide?.88:1);side(s.ia,s.na,s.pa,wide?ax-off:cx,wide?cy:ay-off-d*.004,0,IVORY);side(s.ib,s.nb,s.pb,wide?bx+off:cx,wide?cy:by+off+d*.004,!wide,EBONY);c.restore();
  const p=(t-2.65)/.75;if(p>0){const z=.55+.45*spring(p),lens=wide?d*(1-G)*.8:d*.66;c.save();c.globalAlpha=clamp(p*5);c.translate(cx,cy);c.scale(z,z);c.fillStyle=GOLD;pile(c,[measure(c,s.d[0],d*.05,lens*.8),measure(c,s.d[1],d*(wide?.12:.165),lens),measure(c,s.d[2],d*.062,lens*.7)],0,0,d*.03);c.restore()}
  const q=soft((t-3.2)/.6);if(q>0){c.globalAlpha=q;c.fillStyle=EBONY;const m=wide?(H-d)/2+d*.02:(H-d*(1+G))/2;const a=measure(c,s.top,Math.min(d*.075,m*.5),W*.8);text(c,a,cx,m*.54+(1-q)*m*.2);if(s.city)text(c,measure(c,s.city,Math.min(d*.06,m*.4),W*.8),cx,H-m*.54-(1-q)*m*.2)}
  if(o.preview){c.globalAlpha=.13;c.fillStyle="#B98A5E";c.font='400 '+d*.17+'px "Marcellus"';c.textAlign="center";c.textBaseline="middle";c.translate(cx,cy);c.rotate(-.42);for(let r=-3;r<=3;r++)c.fillText("Both Mothers",r%2?d*.2:-d*.2,r*d*.36)}
@@ -45,7 +45,7 @@ function player(cv,get){let s=null,t0=0,run=0,seen=false,want=false;const size=(
  const play=()=>{if(!s){want=true;return}if(still){paint(DUR);return}run=1;requestAnimationFrame(n=>{t0=n;step(n)})};
  const load=async again=>{const n=await ready(scene(get()));s=n;if(n.late)n.late().then(v=>{if(v&&s===n&&!run&&cv.width>1)paint(DUR)});cv.setAttribute("aria-label",[n.top,n.na,n.nb,...n.d,n.city].filter(Boolean).join(", "));if(again||want||(seen&&!run)){if(again||want){want=false;if(seen)play();else paint(DUR)}else paint(DUR)}};
  if(root.IntersectionObserver)new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!seen){seen=true;if(s)play();else want=true}},{threshold:.35}).observe(cv);else seen=true;
- cv.addEventListener("click",play);addEventListener("resize",()=>{if(s&&!run)paint(DUR)});return{load,play,get scene(){return s}}}
+ cv.addEventListener("click",()=>{play();if(s&&DR.chime&&!still)DR.chime("meet")});addEventListener("resize",()=>{if(s&&!run)paint(DUR)});return{load,play,get scene(){return s}}}
 const sure=async q=>{const s=await ready(scene(q));if(s.late)await s.late();return s};
 async function picture(q,W,H){const s=await sure(q),c=document.createElement("canvas");c.width=W||1080;c.height=H||1920;draw(c.getContext("2d"),c.width,c.height,DUR,s,{still:1});return c}
 /* ---- the video. Frames are encoded one by one, so a slow phone makes the same film as a fast one. */
