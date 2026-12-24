@@ -1,5 +1,5 @@
 /* the family pages: on top of style.css */
-.fav .stage{margin-top:-8px}.fav .stage img{object-fit:cover}.fav #hero{padding-bottom:64px}
+.fav .say{position:relative;z-index:1}.fav .stage{margin-top:-8px}.fav .stage img{object-fit:contain}.fav .stage img.wide{object-fit:cover}.fav #cv{background:center/contain no-repeat}.fav #hero{padding-bottom:64px}
 .nm{font-family:var(--head);font-weight:400;font-size:24px}html:lang(zh) .nm{font-weight:900;font-size:22px}
 #name{font-size:24px}
 .more{display:grid;gap:14px;max-height:0;overflow:hidden;opacity:0;visibility:hidden;margin:-14px -4px 0;padding:0 4px;transition:max-height .4s,opacity .3s,margin .4s}.named .more{max-height:260px;opacity:1;visibility:visible;margin-top:0;padding-bottom:4px}
@@ -39,10 +39,11 @@
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:6;background:#221508;color:#fff;font-weight:700;border-radius:26px;padding:14px 24px;line-height:1.3;max-width:calc(100vw - 32px);text-align:center}
 #sheet{position:fixed;inset:0;z-index:7;background:#140c04e6;display:grid;place-content:center;justify-items:center;gap:18px;padding:20px;cursor:pointer}#sheet[hidden]{display:none}#sheet img{display:block;max-width:100%;max-height:78svh;border-radius:20px;-webkit-touch-callout:default;cursor:default}#sheet p{color:#fff;font-weight:700;font-size:18px;line-height:1.35;text-align:center}
 footer nav{display:flex;gap:22px}
+#rules:has(#rulesL:empty),#faq:has(#faqL:empty){display:none}
 
 @media(max-width:900px){
   /* one box and one button on the first screen; how much to pay comes once there's a name */
-  .fav .stage{margin:-6px auto 0}.fav #hero .stage canvas,.fav #hero .stage img{aspect-ratio:1/.79}#form:not(.named) #pick{display:none}
+  .fav .stage{margin:-6px auto 0}.fav #hero .stage canvas,.fav #hero .stage img{aspect-ratio:1/.79}.fav #hero #cv{background-size:auto 104%}#fam:not(:has(.fr)){min-height:100svh}#form:not(.named) #pick{display:none}
   .chat{grid-template-columns:minmax(0,1fr);gap:26px;margin-top:28px;max-width:440px;margin-inline:auto}
   .msg{width:min(100%,330px)}.msg.me{justify-self:end}.msg.me b{text-align:right}.msg.me p{margin-left:auto}
   #paper{grid-template-columns:minmax(0,1fr);gap:28px}
