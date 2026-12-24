@@ -64,6 +64,8 @@ h1{font:400 clamp(58px,10.4vw,132px)/.98 var(--display);letter-spacing:-.012em;m
 .board{position:absolute;left:24.6%;right:24.6%;top:56%;height:19.6%;display:flex;align-items:center;justify-content:center;text-align:center;color:#17224D;font:400 calc(var(--fs,9)*1cqw)/1.06 var(--display);text-wrap:balance}
 .cap{display:block;text-align:center;font-weight:600;font-size:clamp(15px,1.25vw,18px);line-height:1.35;max-width:17.5em;margin:10px auto 0;padding:0 4px;text-wrap:balance;position:relative}
 .plot .cap{color:var(--soft)}
+/* Chinese: end a line at the punctuation, not in the middle of a word */
+:lang(zh) :is(.plot .cap,.robots,.now,.mine h2,.mine p,.fine){word-break:keep-all;overflow-wrap:anywhere}
 @media(hover:hover){.stall a:hover .who img{transform:translateY(-9%)}.stall a:hover .g{transform:translateY(-10%) rotate(-5deg)}.stall a:hover .g2{transform:translateY(-10%) rotate(5deg)}.stall a:hover .cap{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}.plot a:hover .booth{transform:rotate(-1.5deg)}}
 .plot .booth{transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
 .zzz{position:absolute;right:21%;top:33%;width:13%;height:auto;opacity:calc(1 - var(--open));transition:opacity .4s;animation:z 3.6s calc(var(--i)*400ms) ease-in-out infinite}
