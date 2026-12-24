@@ -1,6 +1,6 @@
 // The cash claim: a short form, the letter writing itself beside it, and three PDFs.
-import { F, cash, land } from "./fly-words.mjs"; import { fill, money, day } from "./words.mjs"; import { lates, WHATS, NOTICE, WHY, FEE, pack } from "./owed.mjs"; import { airline, find } from "./airlines.mjs"; import { PAY, HOME } from "./config.mjs"; import { W } from "./words.mjs";
-import { esc, mem, toast, copy, today, addDays, ports, port, place, findPort, combo, files, readFile, save } from "./ui.mjs"; import { facts, claim, build, KIND } from "./letters.mjs"; import { clean } from "./packet.mjs"; import { sky, verdict } from "./sky.mjs";
+import { F, cash, land } from "./fly-words.mjs"; import { fill, money, day } from "./words.mjs"; import { lates, WHATS, NOTICE, WHY, FEE, pack, unpack } from "./owed.mjs"; import { airline, find } from "./airlines.mjs"; import { PAY, HOME } from "./config.mjs"; import { W } from "./words.mjs";
+import { esc, mem, toast, copy, today, addDays, ports, port, place, findPort, combo, files, readFile, save, inapp, stepOut } from "./ui.mjs"; import { facts, claim, build, KIND } from "./letters.mjs"; import { clean } from "./packet.mjs"; import { sky, verdict } from "./sky.mjs";
 const L = document.documentElement.lang.startsWith("zh") ? "zh" : "en", w = F[L], c = w.c, k = W[L].c, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], Q = new URLSearchParams(location.search);
 const uid = () => Math.random().toString(36).slice(2, 10), blank = () => ({ air: "", airname: "", flight: "", from: "", to: "", date: "", what: "", notice: "", late: "", exact: "", why: "", who: "", others: "", ref: "", email: "", ccy: "", costs: [], docs: { pass: [], told: [] }, off: {} });
 const SAMPLE = { airname: "Blauwing Air", flight: "BW 641", from: "AMS", to: "JFK", date: "2026-11-20T13:15", what: "late", late: "h4", exact: "4:35", why: "broken", who: "Sam Rivera", others: "Alex Rivera", ref: "SAMPLE", email: "sam@example.com", ccy: "EUR", costs: [{ what: "food", date: "2026-11-20", where: "Dinner at Schiphol", amount: "46.80", files: ["meal"] }] };
@@ -76,7 +76,9 @@ document.addEventListener("click", async e => {
 });
 if (Q.get("f")) mem.set("from", Q.get("f").replace(/\W/g, "").slice(0, 20));
 if (/^cs_(live|test)_\w{10,}$/.test(Q.get("paid") || "")) { mem.set("paidcash", Q.get("paid")); mem.set("going", null); history.replaceState(null, "", location.pathname); }
-P = await ports(); const from = mem.get("flight");
+P = await ports(); const m = unpack(Q.get("m")), kept = mem.get("flight"), from = m && P[m.from] && P[m.to] ? { ...m, date: kept?.from === m.from && kept?.to === m.to ? kept.date : "" } : kept, out = inapp && !mem.get("here") && !paid();
+// Someone who already paid here and checked another flight can start a second claim.
+if (paid() && from?.from && !Q.has("paid") && (f.from !== from.from || f.to !== from.to)) { if (confirm(c.fresh)) { mem.set("paidcash", null); f = { ...f, exact: "", flight: "", ref: "", date: "", airname: "", costs: [], docs: { pass: [], told: [] } }; } else mem.set("flight", null); }
 // Arriving from the check: bring its answers, keep the names already typed.
-if (from?.from && !Q.has("paid") && !paid()) { const same = f.from === from.from && f.to === from.to; for (const q of ["from", "to", "air", "what", "notice", "late", "why"]) f[q] = from[q] || ""; if (from.date) f.date = from.date; if (!same) { f.exact = ""; f.flight = ""; if (!from.date) f.date = ""; if (isSample()) f = { ...f, who: "", others: "", ref: "", email: "", costs: [], airname: "" }; } mem.set("flight", null); }
-form(); sum(); weather();
+if (from?.from && !Q.has("paid") && !paid()) { const same = f.from === from.from && f.to === from.to; for (const q of ["from", "to", "air", "what", "notice", "late", "why"]) f[q] = from[q] || ""; if (from.date) f.date = from.date; if (!same) { f.exact = ""; f.flight = ""; if (!from.date) f.date = ""; if (isSample()) f = { ...f, who: "", others: "", ref: "", email: "", costs: [], airname: "" }; } mem.set("flight", null); if (!out) history.replaceState(null, "", location.pathname); }
+const go = () => { form(); sum(); weather(); }; out ? stepOut(w, () => { history.replaceState(null, "", location.pathname); go(); }) : go();

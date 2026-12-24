@@ -3,7 +3,7 @@ import { W, fill, money, day } from "./words.mjs";
 import { PAY, HOME } from "./config.mjs";
 import * as wx from "./weather.mjs";
 import { facts, story, span, build, clean } from "./packet.mjs";
-import { SAMPLE, WEATHER } from "./sample.mjs";
+import { SAMPLE, WEATHER } from "./sample.mjs"; import { inapp, stepOut } from "./ui.mjs"; import { F } from "./fly-words.mjs";
 const L = document.documentElement.lang.startsWith("zh") ? "zh" : "en", w = W[L], c = w.c, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"]/g, q => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[q]);
 const mem = { get: k => { try { return JSON.parse(localStorage.getItem("wpt." + k)); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem("wpt." + k) : localStorage.setItem("wpt." + k, JSON.stringify(v)); } catch {} } };
@@ -128,4 +128,4 @@ else if (/^cs_(live|test)_\w{10,}$/.test(Q.get("paid") || "")) { mem.set("paid",
 ports = Object.fromEntries((await (await fetch("js/airports.json")).json()).map(a => [a[0], { code: a[0], city: a[1].split(/[,(\/]/)[0].trim(), name: a[2], country: a[3], tz: a[4], station: a[5] }]));
 try { slow = await (await fetch("js/faa.json")).json(); } catch {}
 if (card(location.hash.slice(1))?.h) f.card = location.hash.slice(1); if (!f.card) f.card = "chase-sapphire-preferred";
-form(); sum(); weather();
+const go = () => { form(); sum(); weather(); }; inapp && !mem.get("here") && !paid() ? stepOut(F[L], go) : go();

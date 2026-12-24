@@ -5,6 +5,20 @@ export const esc = s => String(s ?? "").replace(/[&<>"]/g, q => ({ "&": "&amp;",
 export const mem = { get: k => { try { return JSON.parse(localStorage.getItem("wpt." + k)); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem("wpt." + k) : localStorage.setItem("wpt." + k, JSON.stringify(v)); } catch {} } };
 export const toast = t => { const e = document.createElement("div"); e.className = "toast"; e.setAttribute("role", "status"); e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 2800); };
 export const copy = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok); } catch { prompt("", t); } };
+// Browsers inside other apps can't save a file, so a buyer there would pay and get nothing. They're asked to step out before typing anything.
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA);
+export const wechat = /MicroMessenger/i.test(UA);
+export const inapp = !self.claude && (wechat || /Instagram|FBAN|FBAV|FB_IAB|\bLine\/|TikTok|musical_ly|Bytedance|Weibo|xhsdiscover|XiaoHongShu|\bQQ\/|LinkedInApp|Twitter|Snapchat|Pinterest|Barcelona|; wv\)/i.test(UA) || IOS && !/Safari\//.test(UA) && !navigator.standalone);
+export function stepOut(w, carryOn) {
+  const o = w.out, main = document.querySelector("main"), box = document.createElement("section"); box.id = "out"; box.className = "wrap";
+  box.innerHTML = `<div><h2>${o.h}</h2><p>${wechat ? o.wechat : o.other}</p><div><button type="button" class="btn" id="outC">${o.copy}</button><button type="button" class="link" id="outS">${o.stay}</button></div></div><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M4 26h32L23 13l8-9 29 28-29 28-8-9 13-13H4z"/></svg>`;
+  main.hidden = true; main.before(box); box.querySelector("#outC").addEventListener("click", () => copy(location.href, o.copied)); box.querySelector("#outS").addEventListener("click", () => { mem.set("here", 1); box.remove(); main.hidden = false; carryOn(); });
+}
+// A picture to press and hold, where a page can't share or save one by itself.
+export async function hold(blob, w) {
+  const src = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); }), d = document.createElement("dialog"); d.id = "hold"; d.innerHTML = `<div class="in"><img alt="" src="${src}"><p>${w.out.hold}</p></div><button type="button" class="btn">${w.out.close}</button>`; document.body.append(d);
+  d.querySelector("button").addEventListener("click", () => d.close()); d.addEventListener("close", () => d.remove()); d.showModal();
+}
 export const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, "0")).join("-"); };
 export const addDays = (iso, n) => { const [y, m, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
 export async function ports(root = "") { return Object.fromEntries((await (await fetch(root + "js/airports.json")).json()).map(a => [a[0], { code: a[0], city: a[1].split(/[,(\/]/)[0].trim(), name: a[2], country: a[3], tz: a[4], station: a[5], big: a[6], lat: a[7], lon: a[8], zh: CITY[a[0]] || "" }])); }

@@ -1,4 +1,4 @@
-// The three letters for a cash claim, and the PDFs, made on the traveler's own device. Every rule and ruling named here is on the pages listed in owed.mjs or in the European Commission's summary of rulings.
+// The three letters for a cash claim, and the PDFs, made on the traveler's own device. The rules come from the pages listed in owed.mjs. The rulings were checked on December 23, 2026: the Court of Justice's own notices or the European Commission's summaries, the UK Supreme Court's page for Lipton, and the Civil Aviation Authority's report for Huzar.
 import { owed, LAW, LATE, EU } from "./owed.mjs"; import { airline } from "./airlines.mjs"; import { clean, span } from "./packet.mjs"; import * as wx from "./weather.mjs";
 const long = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" }); };
 const SIGN = { EUR: "€", GBP: "£", CAD: "CA$", USD: "$" };
