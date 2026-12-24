@@ -24,7 +24,27 @@ export const PLACE_AS: Record<string, string> = { FO: "DK", GL: "DK", AX: "FI", 
 export const ETA_PAGE: Record<string, [string, string]> = {
   US: ["ESTA", "https://esta.cbp.dhs.gov/"], PR: ["ESTA", "https://esta.cbp.dhs.gov/"], VI: ["ESTA", "https://esta.cbp.dhs.gov/"], CA: ["eTA", "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta.html"],
   AU: ["ETA or eVisitor", "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601"], NZ: ["NZeTA", "https://www.immigration.govt.nz/"],
+  LK: ["ETA", "https://eta.gov.lk/"],
   GB: ["ETA", "https://www.gov.uk/eta"], GG: ["UK ETA", "https://www.gov.uk/eta"], JE: ["UK ETA", "https://www.gov.uk/eta"], IM: ["UK ETA", "https://www.gov.uk/eta"],
+};
+
+/** Trips a government's own page settles where the two readings of the record don't: `c` the letter it gives them
+ *  (scripts/visa-need.mjs), taken only while the record's latest reading says that too, or still says `was`. The page and
+ *  Odelia give these words and this page in the record's place. Read on 2026-12-24 in the search engine's copy. */
+export type GovSays = { c: string; was?: string; say: Bi; url: string };
+export const GOV_SAYS: Record<string, GovSays> = {
+  // the record still calls it a visa on arrival; the Department of Immigration and Emigration's notice of May 25, 2026 and its
+  // embassy in Muscat's of August 16, 2026 both ask every visitor for the ETA before the trip
+  "*>LK": { c: "t", was: "a", say: B("Sri Lanka's Department of Immigration and Emigration asks for the ETA before you travel. For tourists from 40 countries it is free.", "斯里兰卡移民局要求旅客在出行前取得 ETA。其中 40 个国家的游客免费。"), url: "https://eta.gov.lk/" },
+  "CN>PH": { c: "D", say: B("The Philippines' foreign ministry: since January 16, 2026 Chinese nationals enter without a visa for up to 14 days.", "菲律宾外交部：自 2026 年 1 月 16 日起，中国公民可免签入境，停留不超过 14 天。"), url: "https://tokyo.philembassy.net/consular-section/services/visa/visa-free-entry-for-temporary-visits/" },
+  "IN>PH": { c: "D", say: B("The Philippines' foreign ministry: Indian nationals enter without a visa for 14 days, for tourism. It can't be extended.", "菲律宾外交部：印度公民可免签入境旅游 14 天，不得延期。"), url: "https://dfa.gov.ph/dfa-news/statements-and-advisoriesupdate/36660-visa-free-privileges-for-indian-nationals-entering-the-philippines" },
+  ...Object.fromEntries(["US", "CA", "AU"].map((f) => [f + ">BR", { c: "e", say: B("Brazil's foreign ministry: since April 10, 2025 travelers on United States, Canadian and Australian passports need a visa, and apply for it online.", "巴西外交部：自 2025 年 4 月 10 日起，持美国、加拿大和澳大利亚护照者须办理签证，可在线申请。"), url: "https://www.gov.br/mre/pt-br/consulado-miami/information-about-visas-in-english/electronic-visitor-visa-e-visa" }])),
+};
+/** What a government's own page settles for a trip, by the passport the record knows it under: only where the table says
+ *  what that page does. Sri Lanka's "every visitor asks for the ETA" isn't shown to a passport the record says needs a visa. */
+export const govSays = (t: NeedTable, from: string, to: string): GovSays | null => {
+  const g = GOV_SAYS[(PASSPORT_AS[from] ?? from) + ">" + to] ?? GOV_SAYS["*>" + to];
+  return g && g.c === letterOf(t, from, to) ? g : null;
 };
 
 /** A government's list of who enters without a visa that names everyone it covers: a passport not on it needs one. */
@@ -47,12 +67,15 @@ export const PERMITS: Record<string, Bi> = {
 
 const KIND: Record<string, Need["k"]> = { a: "arrival", e: "evisa", t: "eta", v: "visa", x: "no", "?": "changed", "0": "free", "-": "free" };
 const mac = (c: string) => (c === "MO" ? "MAC" : c);
+/** The table's letter for a passport and a place, "." where it has no line for them. */
+function letterOf(t: NeedTable, from: string, to: string): string {
+  const f = mac(from), d = mac(to), i = t.pass.split(" ").indexOf((t.as ?? PASSPORT_AS)[f] ?? f), row = t.to[d] ?? t.to[(t.place ?? PLACE_AS)[d] ?? ""];
+  return i >= 0 && row ? row[i] : ".";
+}
 /** What the record says for a passport and a place; null where it has no line for them. */
 export function needOf(t: NeedTable, from: string, to: string): Need | null {
-  const f = mac(from), d = mac(to);
-  if ((t.permit ?? PERMITS)[f + ">" + d]) return { k: "permit" };
-  const as = t.as ?? PASSPORT_AS, i = t.pass.split(" ").indexOf(as[f] ?? f), row = t.to[d] ?? t.to[(t.place ?? PLACE_AS)[d] ?? ""];
-  const c = i >= 0 && row ? row[i] : ".";
+  if ((t.permit ?? PERMITS)[mac(from) + ">" + mac(to)]) return { k: "permit" };
+  const c = letterOf(t, from, to);
   if (t.days[c]) return { k: "free", days: t.days[c] };
   return KIND[c] ? { k: KIND[c] } : null;
 }
@@ -81,6 +104,10 @@ export function answerFor<R extends NeedRoute>(place: NeedPlace<R>, who: string,
   if (place.code !== who && eea.includes(place.code) && (eea.includes(who) || (who !== "FO" && eea.includes(as[who] ?? "")))) return { st: "free", move: true, r: null, r0: null };
   let d = needOf(t, who, place.code);
   const own = fits[0]?.only ? fits[0] : null;
+  // a list of who may use an e-visa isn't a list of who needs one: where today's record says this passport enters without
+  // a visa, or that the rule moved, the two are at odds and it is read first (Russia's e-visa was sold to Chinese
+  // travellers, who have entered without one since December 1, 2025)
+  if (own && !own.free && (d?.k === "free" || d?.k === "changed")) return place.advise ? { st: null, r: own, also: null } : { st: "changed", r: null, r0: own };
   if (own) return { st: "own", r: own, also: own.free ? null : paid.find((x) => x !== own) ?? null, days: d?.days, none: !!own.free && (!d || d.k === "free" || d.k === "changed") };
   const list = place.routes.find((x) => x.full) ?? null, r0 = list ?? first;
   // a complete list that doesn't name this passport settles what the record can't: a visa. Where the record still says
@@ -92,7 +119,7 @@ export function answerFor<R extends NeedRoute>(place: NeedPlace<R>, who: string,
   const mine = paid.filter((x) => (x.on ?? "").includes(LETTER[d.k]!)), r = mine[0] ?? null;
   if (d.k === "free" && !r) return { st: "free", days: d.days, r: null, r0, also: paid.find((x) => x.auth) ?? null };
   if (r && (r.sell || place.advise)) return { st: null, r, also: mine[1] ?? null, needs: d.k === "arrival" ? "arr_too" : r.auth ? "yours_eta" : "yours" };
-  if (d.k === "arrival" || d.k === "eta") return { st: d.k, r: null, r0 };
+  if (d.k === "arrival" || d.k === "eta") return { st: d.k, r: null, r0: r ?? r0 };
   return { st: "need", r: null, r0 };
 }
 /** Whether something is for sale after that answer: a route Odelia prepares, or a visa no route here covers. */

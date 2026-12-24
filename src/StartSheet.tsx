@@ -93,7 +93,10 @@ export function StartSheet({ kind, onClose }: { kind: StartKind; onClose: () => 
             <button type="button" aria-pressed={where === "inside"} onClick={() => setWhere("inside")}>{zh ? "目前在美国境内" : "In the US now"}</button>
           </div>
         )}
-        {trip && <p className="st-say" role="status">{b(trip.need.say)}{trip.need.record && <small>{zh ? "依据公开的入境规定记录，2025 年 1 月与 2026 年 12 月两次一致；以政府官方页面为准。" : "From the public record of entry rules, the same in January 2025 and December 2026; the government's page has the last word."}</small>}
+        {trip && <p className="st-say" role="status">{b(trip.need.say)}
+          {trip.need.card && <small className="st-do"><b>{zh ? "落地前" : "Before landing"}</b> {b(trip.need.card.say)} <a href={trip.need.card.url} target="_blank" rel="noopener noreferrer">{new URL(trip.need.card.url).host.replace(/^www\./, "")}</a></small>}
+          {trip.need.gov && <small>{b(trip.need.gov.say)}</small>}
+          {trip.need.record && <small>{zh ? "依据公开的入境规定记录，2025 年 1 月与 2026 年 12 月两次一致；以政府官方页面为准。" : "From the public record of entry rules, the same in January 2025 and December 2026; the government's page has the last word."}</small>}
           {!trip.need.record && trip.need.list && <small>{zh ? "依据该国政府公布的名单。" : "From the government's own list."}</small>}
           {trip.need.page && <a className="st-link" href={trip.need.page} target="_blank" rel="noopener noreferrer">{zh ? "政府官方页面" : "The government's page"}</a>}</p>}
         {trip?.settled ? null : routes.length === 0 ? (

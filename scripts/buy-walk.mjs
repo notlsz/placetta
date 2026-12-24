@@ -140,6 +140,17 @@ await visitor(390, "a link in words of its own", async (p, { open, shot }) => {
   await open("/app/?line=" + encodeURIComponent("Packaging factory in Fresno, CA")); await plan(p, "a business with no guide", 0, 0, /Fresno, CA/); ok(!(await p.locator(".rd-ahead").count()), "a factory: no picture of somebody else's shop"); await p.locator("[data-plan-start]").click(); await p.waitForURL(/\/start/);
   await p.waitForFunction(() => [...document.querySelectorAll("[data-start] [data-title]")].some(x => x.offsetParent && /Packaging factory in Fresno, CA/.test(x.textContent)), null, { timeout: 8000 }); ok(true, "a business with no guide, in a town with none: their own words are over the price");
 });
+/* in the seconds after a new version goes live, its page can be there before all of its parts are (docs/LESSONS.md, 2026-12-24) */
+await visitor(390, "a part of the app that isn't there yet", async (p, { open, shot }) => {
+  let first = 0, turned = 0; await p.route(/\/assets\/After-[^/]+\.js/, r => { first ||= Date.now(); if (Date.now() - first < 5000) { turned++; return r.fulfill({ status: 404, contentType: "text/html", body: "not found" }); } return r.fallback(); });
+  await open("/app/?line=" + encodeURIComponent("Boba shop in Tampa, FL")); const waiting = await p.locator("[role=alert]").count(); await shot("waiting"); await plan(p, "a part that arrives late", 0, 0, /Tampa, FL/);
+  ok(!waiting && turned >= 3 && !(await p.locator("[role=alert]").count()), "a part that takes five seconds to arrive: the page waits for it, opens on the plan, and never says it broke", `turned away ${turned} times`);
+});
+await visitor(390, "a part of the app that never comes", async (p, { open, shot }) => {
+  await p.route(/\/assets\/After-[^/]+\.js/, r => r.fulfill({ status: 404, contentType: "text/html", body: "not found" }));
+  await open("/app/?line=" + encodeURIComponent("Boba shop in Tampa, FL")); const said = await p.getByText("Something on this page broke").waitFor({ timeout: 40000 }).then(() => true, () => false); await shot("broke");
+  ok(said, "a part that never comes: after half a minute it says so, with a way to reload, and doesn't reload for ever");
+});
 await visitor(1280, "a link that only names a city", async (p, { open }) => {
   await open("/app/?line=Los+Angeles%2C+CA"); await p.locator("[data-plan-ask]").waitFor({ timeout: 15000 });
   ok(/Los Angeles/.test(await p.locator("h1").first().innerText()) && !(await p.locator("#ask-where").count()), "a link that only names a city: asked what, not where", await p.locator("h1").first().innerText());

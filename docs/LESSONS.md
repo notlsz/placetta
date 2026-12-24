@@ -15286,3 +15286,73 @@ Where a frame happened to end in that last bit, nothing took it. The test had sa
 Rule: what runs toward a place ends on it, not near it: the last bit is taken whole. A test that fails one time in ten is
 telling the truth about one visit in ten until someone has shown otherwise, and a chance is tried hundreds of times on a
 clock of our own, not once on the machine's.
+
+## 2026-12-24: the visa answer said "nothing to prepare" to people who had something to prepare
+What was wrong, hours after the page began to say whether a passport needs a visa: it sold Russia's e-visa to Chinese
+travelers, who have entered without one since December 2025, and Paraguay's to Americans, because those governments' lists of
+who may use the e-visa name them. It told 173 passports that Sri Lanka's visa is given at the border, when that government asks
+for the ETA before the trip. And "Nothing to prepare before you go" stood over places that ask every visitor for a form
+online first.
+Why: a list of who may apply was read as a list of who must. Where two readings of the record differed, the stricter was
+kept, with "on arrival" counted as stricter than "an authorization": for the traveler it is the looser of the two, the one
+that says to do nothing. And the question asked was "do I need a visa", when the traveler's is "what do I do before I fly".
+Rule: of two rules that disagree, the page keeps the one that leaves the traveler with something to do, or says it is being
+read; never the one that sends them to the airport empty-handed. A government's list is used for what it is a list of.
+An answer that says nothing is needed has to have looked at everything that could be, and says so where it hasn't.
+
+## 2026-12-24: what was sold as checked by Odelia was checked by nobody (caught before anyone paid)
+What was wrong: for 8,890 trips /visas sells "Odelia checks and prepares it", and its emails said she "is reading the
+government's own rule for your passport now". Nothing read anything: the order became a task for the team. And whatever was
+prepared lived in one open tab. The page said "it's in your inbox too" with the mail switched off, so a traveler who paid,
+sent the trip and closed the page had nothing. An order's twelve tries at the email were used up in the first hour, so
+turning the mail on later would have sent nothing either. The free half was the same: on one trip in five the page promised
+that Odelia "reads the government's own page and writes back", and nothing read it and nobody could write. And no person was
+told of any of it: the team's task sat in a table.
+Why: each step was tested up to the one after it, with the mail on in every test, and the last step, what the customer has in
+hand, was a sentence on a page and not a check.
+Rule: a paid order is followed to what the customer holds when it is over, with everything off that is off in production.
+What we say she is doing is a call in the code. A page says "in your inbox" only when the email went, and what was paid for
+is on the customer's own device before that. What waits for a person reaches one by a way that works today.
+
+## 2026-12-24: twelve seconds after a push, the plan page said it was broken
+What was wrong: the live page a visitor's plan opens on, looked at 12 seconds after Cloudflare said the new version was up, showed
+"Something on this page broke". The page itself was the new one; one of its parts (`typos-….js`) wasn't on the server
+nearest the visitor yet. Half a minute later it opened. It can happen after any push, and there are many a day.
+Why: a part that isn't there was read as one case, an old version left open, which one reload settles. So the page loaded
+itself again once, a second later, met the same gap and gave up. And the several parts a screen asks for at once each
+counted as a reload.
+Rule: what a new version needs may arrive after the page that asks for it. The page loads itself again at once, then after
+3, 6 and 12 seconds, saying it is opening all the while, and only then says it broke (src/cloud/later.ts). Look at the live
+page right after a push, not only once it has settled: that is when the next visitor comes too.
+
+## 2026-12-24: "most for up to 90 days", said of 87 passports when the number was known for five
+What was wrong: a country's visa page tells how many passports need no visa there and how long most of them may stay. On 19
+pages the second half wasn't so. Thailand's said "87 passports need no visa, most for up to 90 days": the record had that number
+for five of them.
+Why: the commonest number was taken from the passports that have one, and the sentence was about all of them. Every fact on the
+page was checked against its source; the word that counted them wasn't.
+Rule: a word that counts (most, many, all, usually) is a number too. It is worked out from everything the sentence is about, and
+left out where the record doesn't cover more than half.
+
+## 2026-12-24: asked about one passport, she read the page about all of them (caught in trial, before a customer's trip)
+What was wrong, on ten trips read on production as a test: for a Pakistani passport to Türkiye she kept two sentences on how
+long a passport must be valid, one thing said twice, and a third on refunds. For a Nigerian to Thailand she kept a line about
+translating papers. A row naming their own country was never looked for. Both would have been shown as "What the government says"
+and called read. For Japan, Korea and Kuwait, whose sites turn programs away or need a browser, she had nothing at all.
+Why: she looked for "visa", "fee" and "time", which are on every row, and not for the traveler's country, by the names their own
+language gives it. "Read" meant that something was found, not that the question was answered. And one Chinese sentence in three
+had an English comma in it.
+Rule: a question about one of many looks for that one, by every name it goes by (research/nationals.ts). A thing is called
+answered only when what was asked is in it; anything less is shown as part of an answer, and a person has the rest. What a page
+won't let a program read may be found in a search of that government's own pages; then it says so and asks the reader to open it.
+
+## 2026-12-24: the foot of the page stood on another edge than its head
+What was wrong: on ten pages (visas, partners, pricing, about and the like) the header began 40px from the edge of a laptop and the
+footer 144, and the language button hung at the window's edge, 336px outside the page on a wide screen. On phones the footer of
+the landing stood 8px in from everything above it, and on phones under 376 wide the fourth seal of each row was cut off. The
+second line of the headline began 3px outside the first.
+Why: each was right by itself. The footer had a width of its own from when these pages had another header, the button was put
+after the footer and not in it, and the headline's 3px was set by eye for an earlier line of words. The alignment check looks at
+what stands side by side, never at what stands above what.
+Rule: a page has one left edge and one right edge, and the first and last thing on it stand on both. It is measured
+(scripts/orphans.mjs), on nine pages at eight widths. An offset set by eye is measured again when the words change.

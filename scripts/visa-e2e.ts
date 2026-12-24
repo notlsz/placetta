@@ -86,8 +86,9 @@ for (const purpose of ["visit", "work"] as Purpose[]) {
         ok(JSON.stringify(got) === JSON.stringify(lib), "exact", `${c} as ${n} (${purpose}, ${lang}): the answer names exactly the library's routes for that passport`, { got, lib });
         // a route limited to other passports is never offered; one barred to this passport never is
         for (const id of got) { const v = VISAS.find(x => x.id === id)!; ok(!v.only || v.only.nationals.includes(n), "only", `${id} isn't offered to ${n}`); ok(!v.notFor?.includes(n), "only", `${id} is barred to ${n}`); }
-        // every route named carries its source and the day its sentence was seen
-        ok(a.covered ? a.sources.length >= Math.max(1, got.length) && a.sources.every(s => /^https:\/\//.test(s.url) && s.read) && a.sources.filter(s => s.quote).length >= got.length : !got.length, "sourced", `${c} as ${n}: every route named has its page, its sentence and the day it was seen`);
+        // every route named carries its source and the day its sentence was seen; a government page whose words settle the
+        // trip (src/visas/need.ts GOV_SAYS) is linked with no day, since the nightly reader hasn't read it
+        ok(a.covered ? a.sources.length >= Math.max(1, got.length) && a.sources.every(s => /^https:\/\//.test(s.url) && (s.read || s.url === trip?.gov?.url)) && a.sources.filter(s => s.quote).length >= got.length : !got.length, "sourced", `${c} as ${n}: every route named has its page, its sentence and the day it was seen`);
         // a passport that needs no visa is told so first, and is never pointed at a visa to apply for
         if (trip) {
           const st = trip.answer.st, said = lang === "zh" ? a.text.zh : a.text.en, first = c === "GE" ? said : said.split(/\n|(?<=[.。])\s*/)[0]; // Georgia is answered twice, the US state first
@@ -125,12 +126,26 @@ for (const [q, from, to, st] of [
   ["US passport holder going to Vietnam, do I need a visa?", "US", "VN", null], ["My Nigerian friend wants to visit Turkey, does she need a visa?", "NG", "TR", "need"],
   ["I hold a New Zealand passport and I'm going to Australia, do I need a visa?", "NZ", "AU", "free"], ["I'm a German citizen. Do I need a visa to visit France?", "DE", "FR", "free"],
   ["持美国护照去法国需要签证吗？", "US", "FR", "own"], ["我是中国公民，去日本旅游需要签证吗？", "CN", "JP", "need"],
+  ["Do I need a visa for Sri Lanka with a US passport?", "US", "LK", "eta"], ["I'm American, do I need a visa to visit Brazil?", "US", "BR", "need"],
+  ["持中国护照去菲律宾旅游需要签证吗？", "CN", "PH", "free"], ["Do I need a visa for Russia with a Chinese passport?", "CN", "RU", "changed"], ["Do I need a visa for Namibia on a German passport?", "DE", "NA", "arrival"],
 ] as [string, string, string, string | null][]) {
   const a = visaAnswer(q, { home: "San Jose, CA", today: TODAY });
   ok(a?.purpose === "visit" && a.country === to && a.from === from && visitNeed(to, from, TODAY).answer.st === st, "asked plainly", `"${q}": a ${from} passport to ${to}`, [a?.purpose, a?.from, a?.country, visitNeed(to, from, TODAY).answer.st]);
 }
 for (const [q, from, to] of [["Which work visa does my Thai restaurant need for a cook from Mexico?", "MX", "US"], ["Can I bring my cook from China to the US on a visa?", "CN", "US"], ["Which visa does a French engineer need to work in Japan?", "FR", "JP"], ["Do I need a work visa for Mexico?", undefined, "MX"]] as [string, string | undefined, string][]) {
   const a = visaAnswer(q, { home: "San Jose, CA", today: TODAY }); ok(a?.purpose === "work" && a.country === to && a.from === from, "asked plainly", `"${q}": work in ${to}, from ${from ?? "unsaid"}`, [a?.purpose, a?.from, a?.country]);
+}
+
+/* The free form a government asks of every visitor before landing (src/visas/arrival.ts) is said with the answer, in both
+   languages, with the government's own address, visa or none; and what settles a trip is said in that government's words. */
+for (const [from, to, en, zh] of [["US", "TH", /Before landing: .*tdac\.immigration\.go\.th/, /落地前：.*tdac\.immigration\.go\.th/], ["CN", "SG", /eservices\.ica\.gov\.sg/, /eservices\.ica\.gov\.sg/], ["NG", "TH", /Before landing: /, /落地前：/],
+  ["US", "LK", /asks for the ETA before you travel/, /出行前取得 ETA/], ["US", "BR", /since April 10, 2025/, /自 2025 年 4 月 10 日起/], ["CN", "PH", /for up to 14 days[\s\S]*etravel\.gov\.ph/, /14 天[\s\S]*etravel\.gov\.ph/]] as [string, string, RegExp, RegExp][]) {
+  const a = visaAnswer(VISIT_ASK(from, to), { home: "San Jose, CA", today: TODAY });
+  ok(a && en.test(a.text.en) && zh.test(a.text.zh), "before landing", `a ${from} passport to ${to}: the answer says it, in both languages`, a?.text);
+}
+for (const [from, to, not] of [["SG", "MY", /MDAC/], ["CN", "HK", /Before landing/], ["NG", "LK", /asks for the ETA before you travel/], ["US", "FR", /Before landing/]] as [string, string, RegExp][]) {
+  const a = visaAnswer(`I'm a citizen of ${plainEn(from)}. Do I need a visa to visit ${plainEn(to)}?`, { home: "San Jose, CA", today: TODAY });
+  ok(a?.from === from && a.country === to && !not.test(a.text.en), "before landing", `a ${from} passport to ${to}: not told what isn't asked of it`, a?.text.en);
 }
 
 /* -------------------------------------------------- 3 and 4: pick every route; the application opens; nothing is submitted */

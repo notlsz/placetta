@@ -410,6 +410,8 @@ jobs:
         run: node scripts/check-dependabot.mjs
       - name: Evidence collector, log export, access review and key minting tests
         run: node --test scripts/soc2-evidence.test.mjs scripts/log-export.test.mjs scripts/access-review.test.mjs scripts/mint-role-key.test.mjs
+      - name: What the public issue about a waiting customer may say
+        run: node --test scripts/waiting.test.mjs
       - name: Every schedule is one the lateness check can read
         run: node --test scripts/schedule-age.test.mjs
       - name: Every page is opened by the fit check
