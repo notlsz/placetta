@@ -3,17 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Night Market: a website that’s only open after dark</title>
-<meta name="description" content="A little market on the internet. It opens at sunset and shuts at sunrise, wherever you are. Rent a stall for $5 a night.">
+<title>Open the shop they always talked about | Night Market</title>
+<meta name="description" content="Their name on the sign. Friends and family as the first customers, paying with a kind word. They pull down the sun, and there’s already a line outside. Ready in a minute.">
 <link rel="canonical" href="https://nightmarket.placetta.pages.dev/">
 <link rel="alternate" hreflang="en" href="https://nightmarket.placetta.pages.dev/">
 <link rel="alternate" hreflang="zh-Hans" href="https://nightmarket.placetta.pages.dev/zh/">
 <link rel="alternate" hreflang="zh-Hant" href="https://nightmarket.placetta.pages.dev/hant/">
 <link rel="alternate" hreflang="x-default" href="https://nightmarket.placetta.pages.dev/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Night Market: a website that’s only open after dark">
-<meta property="og:description" content="A little market on the internet. It opens at sunset and shuts at sunrise, wherever you are. Rent a stall for $5 a night.">
-<meta property="og:url" content="https://nightmarket.placetta.pages.dev/">
+<meta property="og:title" content="Open the shop they always talked about | Night Market">
+<meta property="og:description" content="Their name on the sign. Friends and family as the first customers, paying with a kind word. They pull down the sun, and there’s already a line outside. Ready in a minute.">
 <meta property="og:image" content="https://nightmarket.placetta.pages.dev/card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,57 +24,42 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-root="">
-<a class="skip" href="#stalls">Skip to the stalls</a>
+<a class="skip" href="#open">Skip to the shop</a>
 <header class="bar">
+  <a class="mark" href="">Night Market</a>
   <nav class="langs" aria-label="Language">
     <a href="" hreflang="en" lang="en">EN</a>
     <a href="zh/" hreflang="zh-Hans" lang="zh-Hans">简</a>
     <a href="hant/" hreflang="zh-Hant" lang="zh-Hant">繁</a>
   </nav>
-  <a class="cta" href="#rent">Set up a stall</a>
 </header>
 <main>
-  <section class="mine" id="mine" hidden></section>
-  <section class="top">
-    <div class="lamp">
-      <button class="sun" type="button" aria-label="The sun. Pull it down to open the market"><img src="art/1f31e.webp" alt="" width="256" height="256" draggable="false"></button>
-      <img class="moon" src="art/1f315.webp" alt="Tonight’s moon" width="256" height="256">
-    </div>
-    <h1>Night Market</h1>
-    <p class="sub">A little market on the internet. It only opens after dark.</p>
-    <p class="now" role="status">&nbsp;</p>
-  </section>
-  <section class="street" id="stalls" aria-label="The stalls"></section>
-  <p class="robots">Behind the counters with robots, an AI runs the whole company. It opened them all on December 23, 2026.</p>
-  <section class="rent" id="rent">
-    <h2>Set up your stall</h2>
-    <p class="lead">Bring whatever you made. Your stall goes up the moment you pay and stands for one full turn of the Earth, so everywhere gets a night with you.</p>
+  <section class="open" id="open">
     <form class="desk" novalidate>
-      <div class="look"><div class="try" aria-hidden="true"></div>
-        <p class="deal"><b>No visitors, no rent.</b> If nobody stops at your stall, your money goes back to your card by itself.</p></div>
-      <div class="ask">
-        <p class="tale"><label for="f-name">My stall is called</label> <input id="f-name" name="name" maxlength="24" autocomplete="off" placeholder="Mei’s Dumplings"></p>
-        <p class="tale"><label for="f-line">I’m selling</label> <textarea id="f-line" name="line" maxlength="80" rows="1" placeholder="pork and chive dumplings, folded by my grandmother"></textarea></p>
-        <p class="tale"><label for="f-link">You’ll find me at</label> <input id="f-link" name="link" maxlength="200" inputmode="url" autocapitalize="none" autocomplete="url" spellcheck="false" placeholder="meisdumplings.com"></p>
-        <fieldset><legend>Who’s behind the counter?</legend><div class="pick keepers"></div></fieldset>
-        <fieldset><legend>Put two things on it</legend><div class="pick goods"></div></fieldset>
-        <fieldset><legend>Pick a color</legend><div class="pick colors"></div></fieldset>
-        <fieldset class="nights"><legend>How long are you staying?</legend>
-          <label><input type="radio" name="nights" value="1" checked><span><b>Tonight</b> $5</span></label>
-          <label><input type="radio" name="nights" value="30"><span><b>30 nights</b> $29</span></label>
-        </fieldset>
-        <p class="err" role="alert"></p>
-        <button class="pay" type="submit"></button>
-        <p class="fine">One payment. It never renews. Your card statement will start with JIMMY L., our payment account.</p>
+      <div class="left">
+        <div class="lamp">
+          <button class="sun" type="button" aria-label="The sun. Pull it down"><img src="art/1f31e.webp" alt="" width="256" height="256" draggable="false"></button>
+          <img class="moon" src="art/1f315.webp" alt="Tonight’s moon" width="256" height="256">
+        </div>
+        <div class="try" aria-hidden="true"></div>
+        <div class="watchbox"><button class="watch" type="button">Watch it open</button><p>$19, ready in a minute</p></div>
+      </div>
+      <div class="right">
+        <div class="head"><h1>Open the shop they always talked about.</h1><p class="sub">Their name on the sign. Friends and family as the first customers, paying with a kind word. They pull down the sun, and there’s already a line outside.</p></div>
+        <div class="fields"></div>
+        <div class="foot"><p class="err" role="alert"></p><button class="btn pay" type="submit"></button><p class="fine"></p></div>
       </div>
     </form>
   </section>
-  <section class="qa"><div><h3>Why only at night?</h3><p>Daytime is for errands. At night people wander, and wandering is how you find things.</p></div><div><h3>How long is one night?</h3><p>24 hours from the moment you pay. The Earth turns once in that time, so every place on it gets dark with your stall standing.</p></div><div><h3>What can I sell?</h3><p>Anything honest: an app, a cake, a song, yourself. Adult content, gambling, drugs, weapons and tricks aren’t allowed. We take those down and send the money back.</p></div><div><h3>How do you know nobody came?</h3><p>We count the people who open your stall’s link. Yours doesn’t count. If the count is still zero when your time is up, you get everything back.</p></div></section>
+  <section class="how"><h2>How it goes</h2><ol><li><img src="art/1faa7.webp" alt="" width="256" height="256" loading="lazy"><h3>1. You set it up</h3><p>It takes a minute. Nobody needs an app or an account.</p></li><li><img src="art/1f9fe.webp" alt="" width="256" height="256" loading="lazy"><h3>2. Their people stop by</h3><p>Send one link to the family chat, or the whole office. Everyone picks something off the counter and pays with a kind word.</p></li><li><img src="art/1f31e.webp" alt="" width="256" height="256" loading="lazy"><h3>3. They open it</h3><p>Send the link, or print the card and put it in an envelope. They pull down the sun, the lights come on, and they serve the line.</p></li></ol><p class="when">For Christmas morning, a birthday, the last day at work, or no reason at all.</p></section>
+  <section class="block"><h2>The street it stands on</h2><p class="now" role="status">&nbsp;</p><div class="street" id="stalls"></div><p class="robots">Behind the counters with robots, an AI runs the whole company. It opened them all on December 23, 2026.</p></section>
+  <section class="qa"><div><h3>Will it be ready in time?</h3><p>Yes. You get the link and a card to print the moment you pay, so it works late on December 24 too.</p></div><div><h3>What do they get, exactly?</h3><p>A little shop on the internet with their name on it, open every night for a year, and a receipt from everyone who stopped by. They can save the picture and keep the receipts.</p></div><div><h3>Who reads the kind words?</h3><p>Only the person it’s for. You’ll see who stopped by. They can throw away any receipt they don’t want.</p></div><div><h3>Can the whole office do this?</h3><p>Yes. Up to 200 people can stop by one shop, for the same $19.</p></div><div><h3>What if I change my mind?</h3><p>Take it back on your page any time before they open it. The whole amount goes back to your card.</p></div><div><h3>Can I open one for myself?</h3><p>Of course. Put your own name on the sign.</p></div></section>
 </main>
 <footer>
   <p>Run by Placetta Inc., Palo Alto, California</p>
-  <p><a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="mailto:support@placetta.com?subject=Night%20Market%3A%20a%20stall">Report a stall</a></p>
+  <p><a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="mailto:support@placetta.com?subject=Night%20Market%3A%20a%20shop">Report a shop</a></p>
 </footer>
-<script type="module" src="app.js"></script>
+<dialog class="stage" aria-label="Watch it open"><button class="close" type="button">Close</button><div class="scene"></div><div class="after" hidden><button class="btn yes" type="button"></button><button class="again" type="button">Watch it again</button></div></dialog>
+<script type="module" src="home.js"></script>
 </body>
 </html>

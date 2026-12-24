@@ -3,17 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>夜市：天黑才開門的網站</title>
-<meta name="description" content="開在網上的夜市。日落開門，日出收攤，跟著你那裡的太陽走。5 美元擺一晚。">
+<title>每個人心裡，都有一家想開的小店 | 夜市</title>
+<meta name="description" content="替他開起來。招牌上寫他的名字，親友來當第一批客人，用一句好話付帳。他把太陽拉下來，門口已經排起了隊。一分鐘就好。">
 <link rel="canonical" href="https://nightmarket.placetta.pages.dev/hant/">
 <link rel="alternate" hreflang="en" href="https://nightmarket.placetta.pages.dev/">
 <link rel="alternate" hreflang="zh-Hans" href="https://nightmarket.placetta.pages.dev/zh/">
 <link rel="alternate" hreflang="zh-Hant" href="https://nightmarket.placetta.pages.dev/hant/">
 <link rel="alternate" hreflang="x-default" href="https://nightmarket.placetta.pages.dev/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="夜市：天黑才開門的網站">
-<meta property="og:description" content="開在網上的夜市。日落開門，日出收攤，跟著你那裡的太陽走。5 美元擺一晚。">
-<meta property="og:url" content="https://nightmarket.placetta.pages.dev/hant/">
+<meta property="og:title" content="每個人心裡，都有一家想開的小店 | 夜市">
+<meta property="og:description" content="替他開起來。招牌上寫他的名字，親友來當第一批客人，用一句好話付帳。他把太陽拉下來，門口已經排起了隊。一分鐘就好。">
 <meta property="og:image" content="https://nightmarket.placetta.pages.dev/card-hant.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,57 +24,42 @@
 <link rel="stylesheet" href="../style.css">
 </head>
 <body data-root="../">
-<a class="skip" href="#stalls">直接看攤位</a>
+<a class="skip" href="#open">直接看小店</a>
 <header class="bar">
+  <a class="mark" href="../hant/">夜市</a>
   <nav class="langs" aria-label="Language">
     <a href="../" hreflang="en" lang="en">EN</a>
     <a href="../zh/" hreflang="zh-Hans" lang="zh-Hans">简</a>
     <a href="../hant/" hreflang="zh-Hant" lang="zh-Hant">繁</a>
   </nav>
-  <a class="cta" href="#rent">擺個攤</a>
 </header>
 <main>
-  <section class="mine" id="mine" hidden></section>
-  <section class="top">
-    <div class="lamp">
-      <button class="sun" type="button" aria-label="太陽。把它拽下來，夜市就開門"><img src="../art/1f31e.webp" alt="" width="256" height="256" draggable="false"></button>
-      <img class="moon" src="../art/1f315.webp" alt="今晚的月亮" width="256" height="256">
-    </div>
-    <h1>夜市</h1>
-    <p class="sub">開在網上的夜市，天黑才開門。</p>
-    <p class="now" role="status">&nbsp;</p>
-  </section>
-  <section class="street" id="stalls" aria-label="攤位"></section>
-  <p class="robots">櫃檯後面站著機器人的，整家公司都由 AI 打理。它們都是 2026 年 12 月 23 日開張的。</p>
-  <section class="rent" id="rent">
-    <h2>擺個攤</h2>
-    <p class="lead">把你做的東西帶來。付完款，攤子馬上支起來，站滿地球轉一圈的時間，讓每個地方都有一個夜晚能逛到你。</p>
+  <section class="open" id="open">
     <form class="desk" novalidate>
-      <div class="look"><div class="try" aria-hidden="true"></div>
-        <p class="deal"><b>沒人來，不收錢。</b> 一個停下來的人都沒有，租金自動退回你的卡。</p></div>
-      <div class="ask">
-        <p class="tale"><label for="f-name">我的攤子叫</label> <input id="f-name" name="name" maxlength="24" autocomplete="off" placeholder="小美餃子"></p>
-        <p class="tale"><label for="f-line">我賣</label> <textarea id="f-line" name="line" maxlength="80" rows="1" placeholder="外婆包的豬肉韭菜餃子"></textarea></p>
-        <p class="tale"><label for="f-link">來這裡找我</label> <input id="f-link" name="link" maxlength="200" inputmode="url" autocapitalize="none" autocomplete="url" spellcheck="false" placeholder="meisdumplings.com"></p>
-        <fieldset><legend>誰來看攤？</legend><div class="pick keepers"></div></fieldset>
-        <fieldset><legend>檯面上擺兩樣東西</legend><div class="pick goods"></div></fieldset>
-        <fieldset><legend>挑個顏色</legend><div class="pick colors"></div></fieldset>
-        <fieldset class="nights"><legend>擺多久？</legend>
-          <label><input type="radio" name="nights" value="1" checked><span><b>今晚</b> $5</span></label>
-          <label><input type="radio" name="nights" value="30"><span><b>30 晚</b> $29</span></label>
-        </fieldset>
-        <p class="err" role="alert"></p>
-        <button class="pay" type="submit"></button>
-        <p class="fine">只付一次，不會續費。銀行卡帳單會以 JIMMY L. 開頭，那是我們的收款帳戶。</p>
+      <div class="left">
+        <div class="lamp">
+          <button class="sun" type="button" aria-label="太陽。把它拉下來"><img src="../art/1f31e.webp" alt="" width="256" height="256" draggable="false"></button>
+          <img class="moon" src="../art/1f315.webp" alt="今晚的月亮" width="256" height="256">
+        </div>
+        <div class="try" aria-hidden="true"></div>
+        <div class="watchbox"><button class="watch" type="button">看看開張的樣子</button><p>$19，一分鐘就好</p></div>
+      </div>
+      <div class="right">
+        <div class="head"><h1>每個人心裡，都有一家想開的小店</h1><p class="sub">替他開起來。招牌上寫他的名字，親友來當第一批客人，用一句好話付帳。到時候他把太陽拉下來，門口已經排起了隊。</p></div>
+        <div class="fields"></div>
+        <div class="foot"><p class="err" role="alert"></p><button class="btn pay" type="submit"></button><p class="fine"></p></div>
       </div>
     </form>
   </section>
-  <section class="qa"><div><h3>為什麼只在晚上開？</h3><p>白天是用來辦事的。晚上人才會閒逛，好東西都是閒逛時遇見的。</p></div><div><h3>一晚是多久？</h3><p>從付款那一刻起 24 小時。地球正好轉一圈，每個地方都會天黑一次，那時你的攤子都在。</p></div><div><h3>什麼都能賣嗎？</h3><p>正經東西都行：一個應用、一塊蛋糕、一首歌、你自己。成人內容、賭博、毒品、武器和騙人的東西不行，我們會撤攤並退款。</p></div><div><h3>你們怎麼知道沒人來？</h3><p>我們數有多少人點開你攤子的連結，你自己點的不算。到時間還是零，全額退款。</p></div></section>
+  <section class="how"><h2>怎麼開</h2><ol><li><img src="../art/1faa7.webp" alt="" width="256" height="256" loading="lazy"><h3>1. 你把店搭好</h3><p>一分鐘就夠。誰都不用下載，不用註冊。</p></li><li><img src="../art/1f9fe.webp" alt="" width="256" height="256" loading="lazy"><h3>2. 親友先來光顧</h3><p>把連結發到家庭群組，或者同事群組。每個人從櫃檯上挑一樣，用一句好話付帳。</p></li><li><img src="../art/1f31e.webp" alt="" width="256" height="256" loading="lazy"><h3>3. 他來開張</h3><p>把連結發過去，或者把卡片印出來裝進信封。他把太陽拉下來，燈亮了，門口的客人一個一個招呼。</p></li></ol><p class="when">過生日、過年、退休那天、聖誕早晨，或者不為什麼。</p></section>
+  <section class="block"><h2>它開在這條街上</h2><p class="now" role="status">&nbsp;</p><div class="street" id="stalls"></div><p class="robots">櫃檯後面站著機器人的，整家公司都由 AI 打理。它們都是 2026 年 12 月 23 日開張的。</p></section>
+  <section class="qa"><div><h3>來得及嗎？</h3><p>來得及。付完款馬上拿到連結和可以印的卡片，當天晚上現做也行。</p></div><div><h3>對方到底會收到什麼？</h3><p>一家寫著他名字的網上小店，每晚都開，開一年；還有每一位客人留下的收據。圖片可以存，收據可以留。</p></div><div><h3>那些好話誰能看？</h3><p>只有收禮的人。你能看到誰來過。不喜歡的收據，他可以扔掉。</p></div><div><h3>可以整個辦公室一起送嗎？</h3><p>可以。一家店最多接待 200 位客人，還是 $19。</p></div><div><h3>後悔了怎麼辦？</h3><p>對方打開之前，隨時可以在你的頁面收回，全額退回你的卡。</p></div><div><h3>能給自己開一家嗎？</h3><p>當然。招牌寫自己的名字就好。</p></div></section>
 </main>
 <footer>
   <p>由 Placetta Inc. 運營，加州帕羅奧圖</p>
-  <p><a href="terms.html">條款</a> <a href="privacy.html">隱私</a> <a href="mailto:support@placetta.com?subject=Night%20Market%3A%20a%20stall">舉報攤位</a></p>
+  <p><a href="terms.html">條款</a> <a href="privacy.html">隱私</a> <a href="mailto:support@placetta.com?subject=Night%20Market%3A%20a%20shop">檢舉小店</a></p>
 </footer>
-<script type="module" src="../app.js"></script>
+<dialog class="stage" aria-label="看看開張的樣子"><button class="close" type="button">關閉</button><div class="scene"></div><div class="after" hidden><button class="btn yes" type="button"></button><button class="again" type="button">再看一遍</button></div></dialog>
+<script type="module" src="../home.js"></script>
 </body>
 </html>
