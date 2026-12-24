@@ -191,7 +191,7 @@ input::placeholder{color:#767c81;opacity:1}
 /* the sample on the front page, big enough to read on a phone */
 .excerpt{margin:0;background:var(--sign);border-radius:14px;padding:30px 30px 20px}.excerpt .sheets{display:grid;gap:14px}.excerpt .paper{margin:0;min-height:0;font-size:16px;line-height:1.5;padding:26px 26px 22px}.excerpt h3{font-size:21px;line-height:1.25}.excerpt dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;font-size:16px;line-height:1.35;margin:0}.excerpt dd{margin:0;font-weight:800;text-align:end}.excerpt figcaption{margin-top:14px;font-size:15px;font-weight:600;line-height:1.4}
 @media(max-width:560px){.excerpt{padding:16px 16px 16px}.excerpt .paper{padding:22px 20px 18px}}
-@media(max-width:880px){#sell .wrap{display:flex;flex-direction:column;gap:0}#sell .wrap>div{display:contents}#sell h2{order:1}#sell .lead{order:2}#sell .excerpt,#sell .pages{order:3;margin:28px 0 6px}#sell .gets{order:4}#sell .start{order:5}}
+@media(max-width:880px){#sell .wrap{display:flex;flex-direction:column;gap:0}#sell .wrap>div{display:contents}#sell h2{order:1}#sell .lead{order:2}#sell .excerpt,#sell .pages{order:4;margin:0 0 30px}#sell .gets{order:3}#sell .start{order:5}#sell .also{order:6;margin-top:22px}}
 /* the same sky, two stories */
 #logo .rank li{grid-template-columns:186px minmax(0,1fr) 46px}#logo .rank{width:100%}#same .wrap{align-items:center}#same p+p{margin-top:16px}.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 64px;margin:40px 0 44px}.pairs h3{font-size:21px}.pairs .rank{margin-top:14px}#pairs .lead,#whyit .lead{max-width:40em;margin-top:14px;font-size:20px;line-height:1.45}#logo .wrap>div p+p{margin-top:14px}#how p{max-width:46em;margin-top:16px;line-height:1.55}#truth .start .link{font-size:18px}#whyit .start{margin-top:26px}
 @media(max-width:880px){.pairs{grid-template-columns:minmax(0,1fr);gap:34px;margin:32px 0 36px}}
@@ -206,3 +206,4 @@ input::placeholder{color:#767c81;opacity:1}
 .gets.pics li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 16px;align-items:center}.gets.pics p{grid-column:2}#tally .end{margin-top:28px}#tally .end .btn{width:100%}#tally .end p{margin-top:12px;color:var(--soft);font-size:15.5px;line-height:1.4}#usM{margin-bottom:26px}
 @media(max-width:880px){#sell .wrap{align-items:stretch}}#tagain{margin-top:10px}#tally:empty~div:not(:empty)>h2:first-child{margin-top:0}#tally:empty~#tsees:not(:empty)+div>h2:first-child{margin-top:36px}
 .three~.fl{margin-top:18px}@media(min-width:881px){.claim .intro{padding-top:16px}}
+.excerpt dl .sum{font-size:21px;font-weight:900;margin-top:6px}

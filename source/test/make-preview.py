@@ -22,11 +22,11 @@ sub(r'<script type="module" src="js/truth\.mjs"></script>','''<script type="modu
 // The page itself runs on the live site. Here the board moves, and the button carries the flight over.
 import { flip } from "./js/board.mjs";
 const $ = q => document.querySelector(q), abc = "ABCDEFGHIJKLMNOPRSTUW", go = $("#tgo"), home = "https://iou.placetta.pages.dev/";
-flip($("[data-r=told]"), "WEATHER", abc, { fast: true }); setTimeout(() => flip($("[data-r=filed]"), "IT WAS US", abc), 900);
+flip($("[data-r=told]"), "WEATHER", abc, { fast: true }); setTimeout(() => flip($("[data-r=filed]"), "IT WAS US", abc), 900); setTimeout(() => flip($("[data-r=owe]"), "IOU $244", "0123456789$"), 2300);
 const set = () => { const f = $("#tno").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ""), d = $("#ton").value; go.href = home + (/^[A-Z0-9]{2}\\d{1,4}$/.test(f) && d ? `?x=${f}.${d}` : ""); };
 $("#tform").addEventListener("input", set); $("#tform").addEventListener("submit", e => { e.preventDefault(); set(); go.click(); });
 </script>''')
 print(sorted(set(re.findall(r'(?:href|src)="(?!https?:|mailto:|#|data:)([^"]*)"',s))))
 open(R+'tmp/art/index.html','w',encoding='utf8').write(s)
-for f in ('style.css','js/board.mjs','fonts/overpass.woff2','img/icon.svg','img/icon.png','img/ticket.webp','img/cash.webp','img/bed.webp','img/eyes.webp','img/snow.webp','img/tower.webp','img/wrench.webp','img/pilot.webp','img/ask.webp'): shutil.copy(R+'side/dist/'+f,R+'tmp/art/'+f)
+for f in ['style.css','js/board.mjs','fonts/overpass.woff2','img/icon.svg','img/icon.png']+sorted(set(re.findall(r'src="(img/[^"]+)"',s))): shutil.copy(R+'side/dist/'+f,R+'tmp/art/'+f)
 css=open(R+'tmp/art/style.css',encoding='utf8').read()+'\n#tform a.btn{display:grid;place-items:center;text-decoration:none}\n'; open(R+'tmp/art/style.css','w',encoding='utf8').write(css)
