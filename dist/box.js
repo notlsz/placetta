@@ -1,0 +1,34 @@
+// The box the game comes in: their name, their face, one of one. Drawn on a canvas, so what you see is also the picture you can send.
+{
+const FAT = 'Dela, Heavy, Han, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif', INK = FACE.INK;
+/* box, its top, its side, the band, the words on the band, the window behind the face (two flat tones), the page around it */
+const LOOKS = [["#ff4f38", "#ff8570", "#c93119", "#ffd12e", INK, "#7fd0ff", "#97daff", "#ffd24d"], ["#2b5bff", "#6f90ff", "#1b3ec2", "#ff8fbe", INK, "#ffd12e", "#ffdc5e", "#ffb7d3"], ["#0fa565", "#4fc793", "#0a7a49", "#ffe14d", INK, "#ff9d7a", "#ffb094", "#ffcfae"], ["#8450ee", "#ab86f7", "#6335c4", "#86f0c6", INK, "#ffbfdb", "#ffcfe4", "#bff3dc"], ["#ff8a1f", "#ffb064", "#cf650a", INK, "#fff", "#a4e2ff", "#bdeaff", "#c2e8ff"], ["#ff62a6", "#ff95c4", "#d43b80", "#ffffff", INK, "#ffe14d", "#ffe97d", "#d9cfff"], ["#2a2758", "#524e8a", "#171438", "#ffd12e", INK, "#7be3c3", "#97ebd1", "#ffb9a3"]];
+const poly = (g, c, ...p) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); };
+const fit = (g, s, max, room) => { g.font = `${max}px ${FAT}`; const q = g.measureText(s).width; return q > room ? max * room / q : max; };
+/** The name in one line, or in two when that lets it be bigger. */
+const rows = (g, name, max, room) => { const one = fit(g, name, max, room), at = name.lastIndexOf(" "); if (one > max * .62 || at < 1) return { z: one, l: [name] }; const cut = [name.slice(0, at), name.slice(at + 1)], z = Math.min(...cut.map(s => fit(g, s, max * .47, room))); return z > one * 1.15 ? { z, l: cut } : { z: one, l: [name] }; };
+/** Paints the box into 640 by 780. o: {name, code, band, one, tag, blink} */
+const paint = (g, o) => { const c = LOOKS[FACE.boxed(o.code)], caps = o.name.toUpperCase(), X = 44, Y = 84, W = 486, H = 652, D = 66, U = 48; g.textBaseline = "alphabetic"; g.lineJoin = "round";
+  poly(g, "rgba(35,32,74,.16)", [X + 30, Y + H], [X + W, Y + H], [X + W + D + 40, Y + H - U + 6], [X + W + D + 40, Y + H - U + 34], [X + W + 34, Y + H + 28], [X + 30, Y + H + 28]);
+  poly(g, c[1], [X, Y], [X + W, Y], [X + W + D, Y - U], [X + D, Y - U]); poly(g, c[2], [X + W, Y], [X + W + D, Y - U], [X + W + D, Y + H - U], [X + W, Y + H]);
+  // the side, with the name on it
+  g.save(); g.transform(D / W, -U / W, 0, 1, X + W, Y); g.translate(W / 2, H / 2 + 6); g.rotate(Math.PI / 2); const zs = fit(g, caps, 168, H * .72); g.scale(1, W / D * .62); g.textAlign = "center"; g.fillStyle = "#fff"; g.globalAlpha = .92; g.font = `${Math.min(zs, 46)}px ${FAT}`; g.fillText(caps, 0, Math.min(zs, 46) * .36); g.restore(); g.globalAlpha = 1;
+  g.fillStyle = c[0]; g.fillRect(X, Y, W, H);
+  // the window: a flat burst, and the face in front of it
+  const wy = Y + 246, wh = H - 246; g.save(); g.beginPath(); g.rect(X, wy, W, wh); g.clip(); g.fillStyle = c[5]; g.fillRect(X, wy, W, wh); g.fillStyle = c[6]; for (let i = 0; i < 9; i++) { const a = Math.PI + i * Math.PI / 9 + .12, b = a + Math.PI / 18, cx = X + W / 2, cy = wy + wh - 40; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * 700, cy + Math.sin(a) * 700); g.lineTo(cx + Math.cos(b) * 700, cy + Math.sin(b) * 700); g.fill(); }
+  g.translate(X + W / 2 - 226, wy + wh - 418); g.scale(1.13, 1.13); g.translate(0, o.hop || 0); FACE.draw(FACE.canvas(g), o.code); g.restore();
+  // the name and the band under it
+  const r = rows(g, caps, 158, W - 56), lh = r.z * 1.02, block = lh * r.l.length, top = Y + 26 + (160 - block) / 2; g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `${r.z}px ${FAT}`; r.l.forEach((s, i) => g.fillText(s, X + W / 2, top + lh * i + r.z * .87));
+  g.fillStyle = c[3]; g.fillRect(X, Y + 186, W, 62); g.fillStyle = c[4]; const zb = fit(g, o.band, 38, W - 60); g.font = `${zb}px ${FAT}`; g.fillText(o.band, X + W / 2, Y + 186 + 31 + zb * .36);
+  // one of one, and the price
+  if (o.one) { g.font = `25px ${FAT}`; const w = g.measureText(o.one).width + 34; g.fillStyle = "#fff"; g.beginPath(); g.roundRect(X + 20, Y + H - 62, w, 42, 12); g.fill(); g.fillStyle = INK; g.textAlign = "left"; g.fillText(o.one, X + 37, Y + H - 32); }
+  if (o.tag) { g.save(); g.translate(X + W - 66, wy + 62); g.rotate(.2); g.fillStyle = "#fff"; g.beginPath(); for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, q = i % 2 ? 62 : 74; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.fill(); g.fillStyle = INK; g.textAlign = "center"; const z = fit(g, o.tag, 56, 104); g.font = `${z}px ${FAT}`; g.fillText(o.tag, 0, z * .36); g.restore(); } };
+/** Where the face sits, so a tap can find the hair or the mouth. */
+const spot = (x, y) => { const a = (x - (44 + 243 - 226)) / 1.13, b = (y - (84 + 652 - 418)) / 1.13; return x > 44 && x < 530 && y > 330 && y < 736 ? [a, b] : null; };
+const draw = (cv, o) => { const w = cv.clientWidth || 640, k = Math.min(3, self.devicePixelRatio || 1) * w / 640; if (cv.width !== Math.round(640 * k)) { cv.width = Math.round(640 * k); cv.height = Math.round(780 * k); } const g = cv.getContext("2d"); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, 640, 780); paint(g, o); };
+/** The letters a box needs, fetched before it is drawn. */
+const letters = o => Promise.all([document.fonts.load("50px Dela", "Ag$1"), document.fonts.load("50px Heavy", o.band + (o.one || "")), document.fonts.load("50px Han", o.name + o.band + (o.one || ""))]).catch(() => {});
+/** The box as a picture to send, on its own color, with words under it. */
+const picture = async (o, line, url) => { await letters(o); await document.fonts.load("50px Heavy", line).catch(() => {}); await document.fonts.load("50px Han", line).catch(() => {}); const c = document.createElement("canvas"); c.width = 1080; c.height = 1440; const g = c.getContext("2d"); g.fillStyle = LOOKS[FACE.boxed(o.code)][7]; g.fillRect(0, 0, 1080, 1440); g.save(); g.translate(120, 30); g.scale(1.36, 1.36); paint(g, o); g.restore(); g.fillStyle = INK; const q = url && self.QR ? QR(url) : null; let x = 540, room = 960; if (q) { const n = q.length, k = 176 / n; g.fillStyle = "#fff"; g.beginPath(); g.roundRect(70, 1176, 212, 212, 26); g.fill(); g.fillStyle = INK; q.forEach((r, y) => r.forEach((v, i) => { if (v) g.fillRect(Math.floor(88 + i * k), Math.floor(1194 + y * k), Math.ceil(k), Math.ceil(k)); })); x = 322; room = 690; } g.textAlign = q ? "left" : "center"; const ls = line.split("\n"), z = Math.min(...ls.map(s => fit(g, s, q ? 52 : 60, room))); g.font = `${z}px ${FAT}`; ls.forEach((s, i) => g.fillText(s, x, 1282 + (i - (ls.length - 1) / 2) * z * 1.28 + z * .36)); const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .93)); return { blob, src: URL.createObjectURL(blob) }; };
+self.BOX = { draw, paint, fit, spot, letters, picture, page: code => LOOKS[FACE.boxed(code)][7], side: code => LOOKS[FACE.boxed(code)][0], FAT };
+}

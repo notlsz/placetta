@@ -1,0 +1,9 @@
+// Three games it made from one line each. Anybody can put a name in and send them on, free.
+self.PRACTICE = [
+  { id: "dad", src: "practice/dad.html", art: "dad", face: ["Titan", "titan-one"], box: [[20, 268, 126, 78], [14, 270, 118, 96]],
+    pass: { en: { at: "dad", who: "Dad", rest: "cheats at cards", put: "Put your dad in it", h: "Send it to your dad.", hn: "Send it to {n}.", a: "Think you’d catch him?", b: "Scan to play, or put\nyour own dad in it." }, zh: { at: "baba", who: "爸爸", rest: "又耍赖", put: "换成我爸", h: "发给你爸。", hn: "发给{n}。", a: "你能抓到几次？", b: "长按扫码就能玩，\n也能换成你家的人。" } }, cap: { en: "An AI made this from one line about a dad.", zh: "AI 凭一句话，给一位爸爸做了这个。", hant: "AI 憑一句話，給一位爸爸做了這個。" } },
+  { id: "grandma", src: "practice/grandma.html", art: "grandma-{l}", ink: "#c93a1f", face: ["Bowl", "bowlby-one"], box: [[24, 262, 128, 84], [16, 262, 118, 96]],
+    pass: { en: { at: "grandma", who: "Grandma", rest: "is always right", put: "Put your grandma in it", h: "Send it to your grandma.", hn: "Send it to {n}.", a: "You won’t win.", b: "Scan to play, or put\nyour own grandma in it." }, zh: { at: "nainai", who: "奶奶", rest: "永远是对的", put: "换成我奶奶", h: "发给奶奶。", hn: "发给{n}。", a: "你能吵赢她吗？", b: "长按扫码就能玩，\n也能换成你家的人。" } }, cap: { en: "An AI made this from one line about a grandma.", zh: "AI 凭一句话，给一位奶奶做了这个。", hant: "AI 憑一句話，給一位奶奶做了這個。" } },
+  { id: "biscuit", src: "practice/biscuit.html", art: "biscuit-{c}", face: ["Shrik", "shrikhand"], box: [[40, 410, 200, 104], [30, 420, 196, 140]],
+    pass: { en: { at: "biscuit", who: "Biscuit", rest: "steals socks", put: "Put your dog in it", h: "Who needs to see this?", hn: "Show {n} off.", a: "Help {n} get away.", b: "Scan to play, or put\nyour own dog in it." }, zh: { at: "doudou", who: "豆豆", rest: "偷袜子", put: "换成我家狗", h: "发给养狗的朋友。", hn: "晒一晒{n}。", a: "帮{n}叼几只？", b: "长按扫码就能玩，\n也能换成你家狗。" } }, cap: { en: "An AI made this from one line about a dog.", zh: "AI 凭一句话，给一只狗做了这个。", hant: "AI 憑一句話，給一隻狗做了這個。" } },
+];

@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /mine
+Disallow: /play
+
+Sitemap: https://somebody.placetta.pages.dev/sitemap.xml
