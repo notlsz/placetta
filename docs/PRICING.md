@@ -26,6 +26,11 @@ each number is in `docs/PRICING-RESEARCH.md`; how the team quotes it is in `docs
 | Plan preview | Free | Never |
 | Government, agency and notary fees | At cost, never marked up | Paid by the business to the agency, or passed through at cost |
 
+The pay page (/start) starts on Monthly since 2026-12-24: a stranger's first payment is $179, one month's, and Yearly stands
+beside it with the $360 a year it saves. Nothing in the list changed. Before, Yearly was chosen for them and the first
+number a stranger met was $1,788. One constant sets it (`FIRST` in scripts/seo/start-page.mjs); a link can still choose
+(`?billing=year`). To judge it: payments per visit to /start, and how many monthly stores take Yearly later.
+
 Paid customers only (the founder, 2026-12-04: "we only offer our service to paid customers"). Without the store plan
 (or a comp), a workspace has its plan preview and nothing else: no Odelia, no filings, no team work. The database
 refuses them (`plan_paid`, `ai_budget` with no allowance, `can_file_app`; migration 20261204150000_paid_only) and the

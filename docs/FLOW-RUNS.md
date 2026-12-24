@@ -376,6 +376,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-24, the founder's session (what a stranger can buy today, and why anyone should back it): the first screen has three
+  doors over one box: a store's licenses, a visa, and the FDA's renewal until its last order. Under the tea house, the
+  wall: every form in the library whose sentence is current, one sheet each, swept with a finger or searched; a store and
+  a city keep that store's forms and lead to the pay page. The pay page starts on Monthly ($179 today), with Yearly beside
+  it (docs/PRICING.md). /why, in three languages, is the case for Placetta in a minute, with nothing on it that can't be
+  checked. The Traditional info pages are Traditional from header to footer. New walk: `npm run test:doors` (120). Five
+  lessons (docs/LESSONS.md, 2026-12-24).
 - 2026-12-24, the fixing task (08:48 UTC): Virginia's renamed registration site was still the old one in the address
   the filer opens and in a gold case; both fixed, and the gold cases are now re-read with the library. The watch: no
   "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,
@@ -3859,3 +3866,9 @@ Open:
   sign and on to the account. The answer over the list now keeps its place while the list is found: the page used to climb
   as rows came in and drop 20 to 65 pixels when they were done. Walked at 390 and 1280 in both languages (test:buy, 127
   checks), through Stripe to a workspace of that name (test:pay, 126), and measured at 375, 768, 1024 and 1280.
+- 2026-12-24, evening (founder: "only if the hero section now gets higher conversions for visitors"): the first screen shows the
+  work. Los Angeles County's own permit application fills itself in beside the box, by the code that fills a customer's,
+  up to the line the owner signs. A store typed in the box turns it to that city's own form with the store's name on it (17
+  forms cover the 55 American cities in the plans), and the plan that opens keeps it at the head of the list. The
+  visa's and the FDA's doors carry that government's own sentence. The plan's price line says both prices, as the pay page
+  does. Walked at 1440, 1280, 1024, 768, 390, 375 and 320 in English and both kinds of Chinese (test:doors).

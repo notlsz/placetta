@@ -64,8 +64,9 @@ for (const [w, h, path] of [[375, 740, "/?xmas=1"], [768, 1024, "/?xmas=1"], [12
   // the drift is on the card, to the pixel, wherever the page is scrolled to
   const held = []; for (const y of [0, .3, .6, 1, 1.6]) { await p.evaluate(y => scrollTo(0, innerHeight * y), y); await p.waitForTimeout(60); held.push(await p.evaluate(() => { const c = document.getElementById("spCard").getBoundingClientRect(), d = [...document.querySelectorAll(".sp-pin > .snow-dr")][0].getBoundingClientRect(), up = window.placettaSnow.page.look().ledges[1].cap + 6; return Math.abs(d.top + up - c.top) + Math.abs(d.left + 12 - c.left - (d.width - 24 - c.width) / -2); })); }
   ok(held.every(v => v < 2), `${at}: the drift stays on the card while the page scrolls and the card holds still`, held.map(v => v.toFixed(1)).join()); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(100);
-  const L = s.ledges[1]; await p.mouse.move(L.x + 20, L.y - 8); await p.mouse.move(L.x + L.w - 60, L.y - 8, { steps: 30 });
-  const swept = await look(p); ok(swept.ledges[1].sum < L.sum * .6, `${at}: a cursor sweeps it away`, `${L.sum.toFixed(0)} to ${swept.ledges[1].sum.toFixed(0)}`);
+  // on a small phone the card starts a little under the first screen (2026-12-24, the three doors): it is brought up first
+  const L = s.ledges[1], dy = Math.max(0, Math.round(L.y - h + 160)); await p.evaluate((y) => scrollTo(0, y), dy); await p.waitForTimeout(100); await p.mouse.move(L.x + 20, L.y - dy - 8); await p.mouse.move(L.x + L.w - 60, L.y - dy - 8, { steps: 30 });
+  const swept = await look(p); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(100); ok(swept.ledges[1].sum < L.sum * .6, `${at}: a cursor sweeps it away`, `${L.sum.toFixed(0)} to ${swept.ledges[1].sum.toFixed(0)}`);
   await p.click("#top .starter input"); await p.keyboard.type("Tea shop in Austin"); const used = await look(p);
   ok(used.ledges[0].sum === 0 && await p.inputValue("#top .starter input") === "Tea shop in Austin", `${at}: the box takes a press and typing, and the drift slides off it`);
   const now = await p.evaluate(() => ["#top h1", "#top .starter", "#spCard"].map(s => document.querySelector(s).getBoundingClientRect().top));

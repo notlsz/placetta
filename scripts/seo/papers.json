@@ -1,0 +1,19 @@
+[
+ {"id": "lac-health-permit", "crop": [24, 10, 566, 752], "set": {"ownership_type": "LLC", "application_date": "01/04/2027", "business_address": "100 Main St, Suite 8, Los Angeles, CA 90012"}, "tel": "213", "seals": [[28, 12, 66, 66], [526, 12, 60, 66]]},
+ {"id": "oc-health-permit", "crop": [12, 8, 588, 772], "set": {"ownership_type": "LLC"}, "tel": "949", "seals": [[18, 20, 86, 68]]},
+ {"id": "sf-dph-plan-check", "crop": [36, 6, 536, 776], "set": {"will_cook": "No"}, "tel": "415", "seals": [[28, 6, 76, 74]]},
+ {"id": "ny-dol-100", "crop": [14, 6, 586, 776], "seals": [[232, 8, 88, 52]]},
+ {"id": "hou-food-dealer", "crop": [14, 6, 586, 776], "seals": [[14, 6, 150, 44], [14, 734, 100, 54], [430, 730, 170, 56]]},
+ {"id": "aus-food-permit", "crop": [6, 6, 598, 776], "seals": [[8, 8, 166, 68]]},
+ {"id": "tx-ap201", "crop": [22, 10, 566, 762], "set": {"officer2_position": "Managing Member"}, "seals": [[26, 26, 86, 88], [408, 14, 180, 44]]},
+ {"id": "sea-business-license", "crop": [22, 6, 566, 776], "seals": [[32, 8, 34, 34]]},
+ {"id": "bos-food-permit", "page": 2, "crop": [48, 6, 512, 706], "seals": [[70, 16, 56, 58]]},
+ {"id": "il-tax", "crop": [10, 6, 592, 780], "seals": [[16, 14, 30, 44]]},
+ {"id": "fl-dbpr", "page": 1, "crop": [18, 10, 576, 720]},
+ {"id": "snhd-plan-review", "crop": [12, 6, 588, 776], "seals": [[14, 8, 74, 42]]},
+ {"id": "nj-reg", "page": 9, "crop": [6, 6, 600, 776], "set": {"ownership": "LLC (1065 Filer)", "seasonal": "No"}},
+ {"id": "az-tpt", "crop": [14, 6, 586, 776], "set": {"acquired": "No", "contractor": "No"}, "seals": [[66, 64, 58, 50]]},
+ {"id": "md-cra", "crop": [14, 14, 584, 764]},
+ {"id": "fulton-plan-review", "crop": [24, 20, 560, 740], "seals": [[30, 30, 96, 58]]},
+ {"id": "irs-ss4", "crop": [22, 20, 568, 752]}
+]
