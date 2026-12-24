@@ -14888,7 +14888,8 @@ looked like a photograph, and that was the one every score had been given to.
 Why: the pictures were judged one by one, each at its best. The bare room still had a little light from lamps it hasn't got
 yet, and it was exposed for the patch of sun by the window.
 Rule: the state a person sees first is looked at first, at full size, and scored on its own. An empty room is lit by daylight
-only, exposed for itself and balanced to it (`empty` in src/road/gl.ts); the lamps bring their warmth when they hang there.
+only, exposed for itself and balanced to it (`bare` in scripts/store-photo/views.json); the lamps bring their warmth when
+they hang there.
 
 ## 2026-12-23: the only press on Pay went nowhere, and said so in one small line
 What was wrong: on a phone, someone pressed Start on the app's pay screen without the renewal box ticked. The answer was
@@ -15060,9 +15061,10 @@ could be pressed: "Store tools" didn't open in thirty seconds. CI's own machines
 different press each time, once on main and once in a push, and was run again as if it were luck.
 Why: such a machine was given fewer and smaller pictures, and what one of them costs there was never measured. The failing
 press was on the sheet above the picture, so nothing pointed at the picture.
-Rule: a picture nobody needs in order to act is not drawn where drawing it stops them from acting (`noCard`, src/road/
-RoadView.tsx: the words and the bar say all of it). A test that fails now and then is a page that is slow now and then:
-time the step it stops on (frames in two seconds, the longest task) before running it again.
+Rule: a picture nobody needs in order to act is not drawn where drawing it stops them from acting. A test that fails now and
+then is a page that is slow now and then: time the step it stops on (frames in two seconds, the longest task) before running
+it again. The same day the store became photographs (the entry on three rounds, below), which no processor has to draw, so a
+computer without a card has its picture back, and the same eight presses in `test:crash` hold it to that.
 
 ## 2026-12-24: two sessions built the way to pay on the same evening
 What was wrong: this one and another each built paying without an account, with its own function, table and card. Hours of
@@ -15071,3 +15073,30 @@ same plan on two different screens.
 Why: a task that takes hours was started from main and compared with main again only when it was pushed.
 Rule: on a task longer than an hour, `git fetch` and read `git log HEAD..origin/main --stat` before each part, not only at
 the push. When another change does the same thing, the one on main is the base and only what it lacks is brought over.
+
+## 2026-12-23: three rounds of making a drawing look like a photograph, when it could have been one
+What was wrong: the store's view was drawn by the visitor's own device, up to sixty times a second, and each round made that
+drawing dearer and a little closer to real. It was scored 9.5 inside and 8.5 outside, and the founder's answer was "make it
+identical to real life" and, in the same line, to take a fraction of the compute.
+Why: the way of drawing was borrowed with the standard. A car draws live because its road is new every instant. In a store
+nothing changes while someone looks at it but which license is approved. The two halves of the ask seemed to pull apart only
+because the drawing was live.
+Rule: before anything is drawn live, write down what changes while a person watches it. What doesn't is made once, offline,
+at whatever it costs, and shipped as a picture; what does is laid over it. A street exists: somebody has photographed it, so
+look for the photograph before building the houses.
+
+## 2026-12-23: news about something else cut the way into the store short
+What was wrong: the way in from the street (the block from the air, the street, opening day, today) jumped to its last
+picture two seconds in, on the sample business.
+Why: the effect that answers a tap listed the function that shows a picture among its reasons to run. That function was made
+again with every piece of news in the workspace, and the sample's Odelia makes news every few seconds.
+Rule: an effect that moves what someone is looking at runs for what the picture shows (the place, the day, the licenses'
+states), never for a function rebuilt with the data. A film of the whole way, frame by frame, is part of looking at it.
+
+## 2026-12-23: one type carried the whole app up to the server (caught before it shipped)
+What was wrong: the street's function weighed 11.5 MB, over twice what Supabase takes. It reads one small file of the app
+(`src/road/where.ts`), and that file took a type from the app's model.
+Why: a type-only import is erased in a bundle, so it was thought to cost nothing. A function that isn't bundled is uploaded
+with every file Deno can reach from it, types and all. Its tests passed, and its size wasn't measured until push.sh did.
+Rule: a file the server reads as it is imports nothing from the app, not even a type, and says so at its top. After changing
+one, run `npm run test:ci-local -- --only functions` (a minute), not only the function's tests.
