@@ -1,0 +1,7 @@
+# Kindly Reply
+
+Finds the US federal "sources sought" notices a company fits and writes its reply from public records. Free to read, $49 for the Word and PDF files with the email ready to send, refundable for 30 days.
+
+- https://kindlyreply.placetta.pages.dev/open : every open sources sought notice, in plain words
+- https://kindlyreply.placetta.pages.dev/c/<UEI> : the notices that fit one company, by its SAM.gov Unique Entity ID
+- https://kindlyreply.placetta.pages.dev/r/<UEI>/<notice id> : that company's reply to one notice

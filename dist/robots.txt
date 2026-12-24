@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /r/
+Disallow: /c/
+Sitemap: https://kindlyreply.placetta.pages.dev/sitemap.xml
