@@ -13,3 +13,11 @@
 /zh/keys/*
   X-Robots-Tag: noindex
   Referrer-Policy: no-referrer
+/yours/*
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
+/zh/yours/*
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
+/in-sw.js
+  Cache-Control: no-cache
