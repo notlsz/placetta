@@ -15109,3 +15109,13 @@ had been given that number.
 Why: both work nearly every time, so neither had been read again.
 Rule: a file read by a program is read for what it does, never for what its comments say (scripts/ci-local.mjs drops them). A
 test's fixed port is under 32768, where no outgoing connection is ever put (`freePort`, scripts/e2e/infra.ts; 24321).
+
+## 2026-12-24: a side street was going to be shown as the customer's own (caught before anyone saw it)
+What was wrong: the finder of street photographs had been tried on pictures made up for its tests and on two real streets. On
+real addresses the first picture was a bicycle rack in Flushing and a fire station in Chicago, and in Paris three of the four
+were side streets round the corner, each under the customer's own street name. The archive also turned about half the
+questions away for one second, and that was taken as "no pictures today".
+Why: near, recent and free could add up to more than "it says it is this street". The code had been read; what it picked
+hadn't been looked at.
+Rule: what a ranking puts first is looked at, on ten real places, before anyone is shown it. What must be true is a
+condition, never a number that others can outweigh. A service that says "ask again in a second" is asked again.

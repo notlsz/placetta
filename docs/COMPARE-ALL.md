@@ -577,8 +577,13 @@ and no cups.
 
 **Free to run.** The room's photographs are ours and ship with the app. A customer's street is looked for once
 (`supabase/functions/street`: the Census Bureau's geocoder or OpenStreetMap's for where it is, then Wikimedia Commons for
-pictures taken within 350 metres, ranked by whether they name the street, how near and how lately). What we keep is where
-the pictures are and who took them. No key and no model.
+pictures taken within 350 metres that say they are of that street: a view along it first, then a building on it, then how
+near and how lately). What we keep is where the pictures are and who took them. No key and no model.
+
+**Read on fourteen real addresses (December 24).** Nine had photographs of their own street: Paris, Chicago, Flushing, San
+Gabriel, San Francisco, New York, Boston, Seattle, Los Angeles. Five, in San José and four suburbs, had only the block from
+the air. KartaView answers without a key and knows streets Commons doesn't; of eight of its pictures two were upside down
+and two taken at night, so it isn't used until something looks at each one first.
 
 **Measured against the live version it replaces** (the same visit in both, built the same way, on a machine with no
 graphics card: into the store, every license in turn, opening day, then standing still, 90 seconds in all, December 23):

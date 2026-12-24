@@ -19,9 +19,24 @@ Deno.test("a picture that can't be credited, or isn't free, or isn't a photograp
 });
 Deno.test("a street is known by any of its spellings", () => {
   assertEquals(streetWords("41-28 North Main Street, Flushing"), ["main", "st"]); assertEquals(streetWords("Suite 5, 200 First Ave"), ["1st", "ave"]); assertEquals(streetWords("12 Rue de Rivoli, Paris"), ["rue", "de", "rivoli"]); assertEquals(streetWords("南京西路 1266 号，上海")[0], "南京西路");
-  const a = worth(file("North 1st Street at St John.jpg"), AT, streetWords("100 N First St, San Jose"))!, b = worth(file("Somewhere else entirely.jpg", { cats: "" }), AT, streetWords("100 N First St, San Jose"))!; assert(a.score > b.score + 30);
+  const a = worth(file("North 1st Street at St John.jpg"), AT, streetWords("100 N First St, San Jose"))!, b = worth(file("Somewhere else entirely.jpg", { cats: "" }), AT, streetWords("100 N First St, San Jose")); assert(a && !b);
 });
 Deno.test("nothing that says it is this street: nothing is shown as it", () => { assertEquals(best([file("Q44 bus.jpg", { cats: "Buses", when: "" }), file("A nice day.jpg", { cats: "", lat: 40.7635 })], AT, "39-01 Main St, Flushing"), []); assertEquals(best([], AT, "39-01 Main St"), []); });
+// real answers for real addresses, read one by one on December 24: the first two of these were shown as the customer's street
+Deno.test("a side street round the corner is as near, and isn't theirs", () => {
+  const paris = streetWords("36 Rue de Rivoli, 75004 Paris, France"), rivoli = file("Intersection Rue de Rivoli et Rue Vieille-du-Temple (juillet 2025).JPG", { cats: "Rue de Rivoli (Paris)|Paris photographs", when: "2025-07-12 14:00:00", about: "Sight of Rue de Rivoli" }), side = file("Rue Cloche Perce - Paris IV (FR75) - 2021-06-05 - 1.jpg", { cats: "Rue Cloche-Perce (Paris)", when: "2021-06-05", about: "Rue Cloche-Perce, Paris." }), station = file("Japantown Ayer VTA 1628 02.jpg", { cats: "Japantown (VTA)", when: "2016-01-01", license: "CC0" });
+  assertEquals(best([side, rivoli, station], AT, "36 Rue de Rivoli, 75004 Paris, France").map(x => x.link), [rivoli.imageinfo[0].descriptionurl]); assertEquals(worth(side, AT, paris), null); assertEquals(worth(station, AT, streetWords("600 N 1st St, San Jose, CA 95112")), null);
+});
+Deno.test("a view along the street first, then a building on it, then whatever stood or drove there", () => {
+  const o = { cats: "Wentworth Avenue (Chicago)|Main Street (Queens)", when: "2025-08-31" }, order = (names: [string, string][]) => best(names.map(([t, about]) => file(t, { ...o, about })), AT, "2215 S Wentworth Ave, Chicago, IL").map(x => decodeURIComponent(x.link.split("File:")[1]).replace(/_/g, " "));
+  assertEquals(order([["Chicago Fire Department Station 8, Cermak Road and Wentworth Avenue.jpg", "Built in 1936"], ["Wentworth Avenue from Archer Avenue, Chinatown.jpg", ""]])[0], "Wentworth Avenue from Archer Avenue, Chinatown.jpg");
+  for (const about of ["Bicycle racks at Wentworth Avenue", "A Q58 local bus entering service on Wentworth Avenue", "An NYPD SkyWatch tower on Wentworth Avenue"]) assertEquals(order([["Wentworth Av 41st Rd 03.jpg", about], ["Wentworth Avenue, October 2025.jpg", "People crossing Wentworth Avenue"]])[0], "Wentworth Avenue, October 2025.jpg", about);
+});
+Deno.test("turned away for a second, it is asked again; turned away for a minute, it isn't", async () => {
+  const no = (s: string) => new Response("too many", { status: 429, headers: { "retry-after": s } }), yes = () => new Response(JSON.stringify({ query: { pages: [file("Main St 37th Av 14.jpg")] } })); let n = 0; const waits: number[] = [], rest = (ms: number) => { waits.push(ms); return Promise.resolve(); };
+  assertEquals((await shotsNear(AT, "39-01 Main St", () => Promise.resolve(++n < 3 ? no("1") : yes()), rest)).length, 1); assertEquals([n, waits], [3, [1700, 1700]]);
+  for (const [s, asked] of [["45", 1], ["", 1], ["1", 3]] as const) { n = 0; let threw = false; await shotsNear(AT, "39-01 Main St", () => { n++; return Promise.resolve(no(s)); }, rest).catch(() => { threw = true; }); assertEquals([threw, n], [true, asked], `retry-after ${s}`); }
+});
 Deno.test("one question, to the archive alone, and what it answers is what the page takes", async () => {
   const urls: string[] = [], ask: Ask = (u, i) => { urls.push(u); assert(/Placetta\/1\.0 \(https/.test(new Headers(i?.headers).get("user-agent") ?? "")); return Promise.resolve(new Response(JSON.stringify({ query: { pages: [file("Main St 37th Av 14.jpg")] } }))); }, shots = await shotsNear(AT, "39-01 Main St, Flushing, NY", ask);
   assertEquals(urls.length, 1); const u = new URL(urls[0]); assertEquals([u.host, u.searchParams.get("ggscoord"), u.searchParams.get("ggslimit")], ["commons.wikimedia.org", "40.76138|-73.83089", "50"]); assert(!/39-01|Main/.test(decodeURIComponent(urls[0])), "the address itself never leaves");
