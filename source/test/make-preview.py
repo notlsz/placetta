@@ -1,6 +1,6 @@
 """side/dist -> tmp/art: the front page as a private preview, where every button opens the live site. python3 test/make-preview.py"""
 import re,shutil,os
-R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; LIVE='https://whopaystonight.placetta.pages.dev'; shutil.rmtree(R+'tmp/art',ignore_errors=True)
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; LIVE='https://iou.placetta.pages.dev'; shutil.rmtree(R+'tmp/art',ignore_errors=True)
 for d in ('img','js','fonts'): os.makedirs(R+'tmp/art/'+d)
 s=open(R+'side/dist/index.html',encoding='utf8').read()
 s=s.replace('<script src="js/go.js"></script>','')
@@ -21,7 +21,7 @@ sub(r'<button type="button" class="btn alt" id="tpostB" hidden>.*?</button>','')
 sub(r'<script type="module" src="js/truth\.mjs"></script>','''<script type="module">
 // The page itself runs on the live site. Here the board moves, and the button carries the flight over.
 import { flip } from "./js/board.mjs";
-const $ = q => document.querySelector(q), abc = "ABCDEFGHIJKLMNOPRSTUW", go = $("#tgo"), home = "https://whopaystonight.placetta.pages.dev/";
+const $ = q => document.querySelector(q), abc = "ABCDEFGHIJKLMNOPRSTUW", go = $("#tgo"), home = "https://iou.placetta.pages.dev/";
 flip($("[data-r=told]"), "WEATHER", abc, { fast: true }); setTimeout(() => flip($("[data-r=filed]"), "IT WAS US", abc), 900);
 const set = () => { const f = $("#tno").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ""), d = $("#ton").value; go.href = home + (/^[A-Z0-9]{2}\\d{1,4}$/.test(f) && d ? `?x=${f}.${d}` : ""); };
 $("#tform").addEventListener("input", set); $("#tform").addEventListener("submit", e => { e.preventDefault(); set(); go.click(); });

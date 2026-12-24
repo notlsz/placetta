@@ -1,6 +1,6 @@
 // The live site's pay button, from a customer's phone: fill the form, tap it, and read Stripe's own page. Nothing is paid.
 import { chromium } from "playwright-core"; import assert from "node:assert/strict";
-const O = process.argv[2] || "https://whopaystonight.placetta.pages.dev", b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"], ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}) });
+const O = process.argv[2] || "https://iou.placetta.pages.dev", b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"], ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}) });
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: "America/Los_Angeles", ignoreHTTPSErrors: true }), p = await c.newPage(), err = []; p.on("pageerror", e => err.push(e.message));
 for (const [lang, path, label] of [["en", "/claim#chase-sapphire-preferred", /Download my claim, \$19/], ["zh", "/claim-zh#chase-sapphire-preferred", /19/]]) {
   await p.goto(O + path, { waitUntil: "load" }); await p.waitForSelector("#who");

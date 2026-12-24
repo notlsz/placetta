@@ -74,6 +74,6 @@ export async function build(f, ports, weather, files, lib, fonts, today) {
     else { const im = F.type === "image/png" ? await doc.embedPng(F.bytes) : await doc.embedJpg(F.bytes); page(); put(t, { b: 1, s: 12 }); y -= 12; const bw = W - 2 * M, bh = y - M - 10, s = Math.min(bw / im.width, bh / im.height, 1.5); p.drawImage(im, { x: M + (bw - im.width * s) / 2, y: y - im.height * s, width: im.width * s, height: im.height * s }); }
   }
   const all = doc.getPages(); all.forEach((q, i) => { const t = `Page ${i + 1} of ${all.length}`; q.drawText(clean(tag), { x: M, y: 34, size: 8.5, font: R, color: soft }); q.drawText(t, { x: W - M - R.widthOfTextAtSize(t, 8.5), y: 34, size: 8.5, font: R, color: soft }); });
-  doc.setTitle(`Trip delay claim, ${who}`); doc.setAuthor(who); doc.setCreator("Who Pays Tonight"); doc.setProducer("Who Pays Tonight");
+  doc.setTitle(`Trip delay claim, ${who}`); doc.setAuthor(who); doc.setCreator("IOU"); doc.setProducer("IOU");
   return { bytes: await doc.save(), pages: all.length, x };
 }

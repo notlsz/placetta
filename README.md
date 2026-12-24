@@ -1,4 +1,4 @@
-# Who Pays Tonight
+# IOU
 
 The finished files of a small site, on a side branch that shares nothing with the rest of this repository. Don't merge it.
 
