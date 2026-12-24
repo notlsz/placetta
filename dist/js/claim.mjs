@@ -89,7 +89,7 @@ export async function save(bytes, n) {
 async function get() {
   const x = facts(f, ports), m = missing(x); if (busy) return;
   if (m.length) { const e = m[0] === "costs" ? $("[data-c=amount]") : $("#" + m[0]); e.scrollIntoView({ block: "center" }); e.focus({ preventScroll: true }); return; }
-  if (!paid() && !isSample()) { if (!PAY.link) return toast(c.locked); mem.set("claim", f); mem.set("lang", L); location.href = PAY.link + "?client_reference_id=" + [mem.get("from") || "direct", f.card, L].join("_").replace(/[^\w-]/g, ""); return; }
+  if (!paid() && !isSample()) { if (!PAY.link) return toast(c.locked); mem.set("claim", f); mem.set("lang", L); mem.set("going", "card"); location.href = PAY.link + "?client_reference_id=" + [mem.get("from") || "direct", f.card, L].join("_").replace(/[^\w-]/g, ""); return; }
   busy = 1; sum(); try { const ft = async n => new Uint8Array(await (await fetch(`fonts/overpass-${n}.ttf`)).arrayBuffer()), d = new Date(), t = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(q => String(q).padStart(2, "0")).join("-"); const r = await build(f, ports, skies(), file, { pdf: self.PDFLib, fontkit: self.fontkit }, { r: await ft(400), b: await ft(700) }, t); await save(r.bytes, `Trip delay claim ${clean(f.who)} ${f.plan.slice(0, 10)}.pdf`.normalize("NFD").replace(/[^\w .-]/g, "")); } catch (e) { console.error(e); toast(c.bad); } busy = 0; sum();
 }
 
@@ -122,8 +122,9 @@ document.addEventListener("click", async e => {
   if (a === "cal") { const { ics } = await import("./ics.mjs"), x = facts(f, ports); ics([{ date: x.d.tell, title: `Last day to tell ${x.desk.name} about the delay` }, { date: x.d.send, title: "Last day to send the claim papers" }], "claim-dates"); }
 });
 const Q = new URLSearchParams(location.search); if (Q.get("f")) mem.set("from", Q.get("f").replace(/\W/g, "").slice(0, 20));
-if (Q.has("paid") && L === "en" && mem.get("lang") === "zh") { mem.set("lang", null); location.replace("claim-zh" + location.search); }
-if (/^cs_(live|test)_\w{10,}$/.test(Q.get("paid") || "")) { mem.set("paid", Q.get("paid")); history.replaceState(null, "", location.pathname); }
+if (Q.has("paid") && mem.get("going") === "cash") { mem.set("going", null); location.replace((mem.get("lang") === "zh" ? "cash-zh" : "cash") + location.search); }
+else if (Q.has("paid") && L === "en" && mem.get("lang") === "zh") { mem.set("lang", null); location.replace("claim-zh" + location.search); }
+else if (/^cs_(live|test)_\w{10,}$/.test(Q.get("paid") || "")) { mem.set("paid", Q.get("paid")); history.replaceState(null, "", location.pathname); }
 ports = Object.fromEntries((await (await fetch("js/airports.json")).json()).map(a => [a[0], { code: a[0], city: a[1].split(/[,(\/]/)[0].trim(), name: a[2], country: a[3], tz: a[4], station: a[5] }]));
 try { slow = await (await fetch("js/faa.json")).json(); } catch {}
 if (card(location.hash.slice(1))?.h) f.card = location.hash.slice(1); if (!f.card) f.card = "chase-sapphire-preferred";

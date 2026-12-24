@@ -1,5 +1,7 @@
 # Who Pays Tonight
 
+Free check of who owes a passenger for a late, cancelled or overbooked flight. Airlines: €250 to €600 under Regulation (EC) 261/2004, £220 to £520 under UK261, CA$400 to CA$1,000 under Canada's Air Passenger Protection Regulations, and bumping compensation in the US and Canada. It also writes the claim, the answer to a refusal and the complaint as PDFs for $19, for the whole booking. Start at https://whopaystonight.placetta.pages.dev/.
+
 Free checker for credit card trip delay cover in the United States: which cards pay for a hotel, meals, toiletries and medicine when a flight is delayed or cancelled, after how many hours, up to how much, and by when to tell the bank. It also builds the claim as one PDF for $19.
 
 - [Chase Sapphire Preferred](https://whopaystonight.placetta.pages.dev/cards/chase-sapphire-preferred): over 12 hours or overnight, up to $500 per covered traveler, tell the bank within 60 days. Source: Chase Sapphire Preferred Guide to Benefits, in effect 10/01/24.

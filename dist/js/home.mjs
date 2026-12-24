@@ -62,5 +62,6 @@ $("#send").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(text + " " + url); toast(w.copied); } catch { prompt("", text + " " + url); }
 });
 $("#cal").addEventListener("click", async () => { const { ics } = await import("./ics.mjs"); const k = card(S.card) || card("chase-sapphire-preferred"), d = deadlines(k, today()); ics([{ date: d.tell, title: L === "zh" ? "最后一天：通知银行航班延误" : "Last day to tell the bank about your flight delay", note: home() }], "claim-date"); });
+document.addEventListener("cards", () => { if (S.why) answer(); });
 const pre = card(body.dataset.card || location.hash.slice(1)); if (pre && $("#tool")) { S.bank = pre.bank; S.card = pre.id; if (!pre.h) { S.wait = "night"; S.why = "weather"; answer(); } }
 if (!S.why) tool();
