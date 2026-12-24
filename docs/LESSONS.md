@@ -15345,3 +15345,14 @@ had an English comma in it.
 Rule: a question about one of many looks for that one, by every name it goes by (research/nationals.ts). A thing is called
 answered only when what was asked is in it; anything less is shown as part of an answer, and a person has the rest. What a page
 won't let a program read may be found in a search of that government's own pages; then it says so and asks the reader to open it.
+
+## 2026-12-24: the foot of the page stood on another edge than its head
+What was wrong: on ten pages (visas, partners, pricing, about and the like) the header began 40px from the edge of a laptop and the
+footer 144, and the language button hung at the window's edge, 336px outside the page on a wide screen. On phones the footer of
+the landing stood 8px in from everything above it, and on phones under 376 wide the fourth seal of each row was cut off. The
+second line of the headline began 3px outside the first.
+Why: each was right by itself. The footer had a width of its own from when these pages had another header, the button was put
+after the footer and not in it, and the headline's 3px was set by eye for an earlier line of words. The alignment check looks at
+what stands side by side, never at what stands above what.
+Rule: a page has one left edge and one right edge, and the first and last thing on it stand on both. It is measured
+(scripts/orphans.mjs), on nine pages at eight widths. An offset set by eye is measured again when the words change.
