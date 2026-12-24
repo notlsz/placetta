@@ -391,6 +391,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   on their listed days, 2 not read), New York's unemployment page no longer carried one's sentence, which now quotes
   the one the library holds. `npm run proof:read` reads the gold cases too from now on. Lesson and three properties
   added (docs/LESSONS.md, 2026-12-24, "Virginia renamed"). Not widened: today's widening was the 00:48 run's.
+- 2026-12-24, the founder's session (visas, the tea house, the snow, the landing): the visa flow answers before it sells.
+  Every passport to every place (54,000 trips) is the same answer on /visas, at its checkout and in the app; 8,850 trips
+  that need no visa are no longer offered for a fee, and a passport that needs one always has something to order
+  (docs/VISAS.md, "Whether a passport needs one, said first"). Odelia reads "with a US passport" as the passport and not
+  the place. The app's "Get a visa" sheet says the answer before it lists a route. New walks: `test:tea` (51),
+  `test:orphans`, and the nightly issue "Visa rules that moved" (quality.yml). The five presses on "Pay $67" on Dec 21
+  (Cambodia, the nonprofit rate) were the organization's name left empty: the page said so under the button, in a line that
+  read like a label. The field itself asks now, on the screen and in focus (`test:visas`). Left open: Brazil's e-visa for US, Canadian
+  and Australian passports is "read first" until its page is in the library; arrival cards aren't mentioned anywhere.
 - 2026-12-24, the fixing task (04:48 UTC): the nightly walk would have stopped on Stores; another session shipped the
   same fix while this one was checking its own, so main's is the base and only what it lacked went in. The watch: no
   "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,

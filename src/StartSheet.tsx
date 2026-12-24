@@ -5,7 +5,7 @@ import { SetSheet } from "./SetUI";
 import { I, Select } from "./ui";
 import { daysFromNow, fmtDay, nDays } from "./time";
 import { nextRenewal } from "./doNext";
-import { PATENT_FEES, renewable, sheetCountries, sheetPassports, startItin, startPatent, startRenewals, startTrademark, startVisa, markGuess, visaChoices, visaForm, type PatentEntity, type VisaWhere } from "./start";
+import { PATENT_FEES, renewable, sheetCountries, sheetPassports, startItin, startPatent, startRenewals, startTrademark, startVisa, markGuess, tripFor, visaChoices, visaForm, type PatentEntity, type VisaWhere } from "./start";
 import { countryOf, visaCountryName, type Purpose } from "./visas";
 import "./start.css";
 
@@ -36,7 +36,10 @@ export function StartSheet({ kind, onClose }: { kind: StartKind; onClose: () => 
   const [purpose, setPurpose] = useState<Purpose>("work");
   // the passport decides which routes fit: a visa-free stay for Chinese citizens isn't offered to everyone else
   const [from, setFrom] = useState("");
-  const routes = useMemo(() => (kind === "visa" ? visaChoices(country, today, from || undefined, purpose) : []), [kind, country, today, purpose, from]);
+  // a trip on a known passport is answered first (src/visas/need.ts): an American going to France needs no visa, so none is
+  // offered to start, and a passport that needs one sees its own route only
+  const trip = useMemo(() => (kind === "visa" && purpose === "visit" && from && from !== country ? tripFor(country, from, today) : null), [kind, country, today, purpose, from]);
+  const routes = useMemo(() => (trip ? trip.routes : kind === "visa" ? visaChoices(country, today, from || undefined, purpose) : []), [kind, country, today, purpose, from, trip]);
   const countries = useMemo(() => sheetCountries(home, purpose).map(c => ({ c, name: visaCountryName(c) })), [home, purpose]);
   const passports = useMemo(() => sheetPassports().map(c => ({ c, name: c ? visaCountryName(c) : B("Any passport", "任意护照") })), []);
 
@@ -90,8 +93,11 @@ export function StartSheet({ kind, onClose }: { kind: StartKind; onClose: () => 
             <button type="button" aria-pressed={where === "inside"} onClick={() => setWhere("inside")}>{zh ? "目前在美国境内" : "In the US now"}</button>
           </div>
         )}
-        {routes.length === 0 ? (
-          <p className="st-none">{purpose === "visit"
+        {trip && <p className="st-say" role="status">{b(trip.need.say)}{trip.need.record && <small>{zh ? "依据公开的入境规定记录，2025 年 1 月与 2026 年 12 月两次一致；以政府官方页面为准。" : "From the public record of entry rules, the same in January 2025 and December 2026; the government's page has the last word."}</small>}
+          {!trip.need.record && trip.need.list && <small>{zh ? "依据该国政府公布的名单。" : "From the government's own list."}</small>}
+          {trip.need.page && <a className="st-link" href={trip.need.page} target="_blank" rel="noopener noreferrer">{zh ? "政府官方页面" : "The government's page"}</a>}</p>}
+        {trip?.settled ? null : routes.length === 0 ? (
+          <p className="st-none">{trip ? null : purpose === "visit"
             ? (zh ? `资料库中暂无${b(visaCountryName(country))}当前已核实的出行签证途径。` : `No travel route for ${b(visaCountryName(country))} is verified in the library today.`)
             : zh ? `资料库中暂无${b(visaCountryName(country))}当前已核实的工作签证途径。` : `No work route for ${b(visaCountryName(country))} is verified in the library today.`}
             {" "}<button type="button" className="st-link" onClick={() => { onClose(); go("odelia"); }}>{zh ? "让 Odelia 现在去官方页面查" : "Have Odelia read the government's page now"}</button></p>

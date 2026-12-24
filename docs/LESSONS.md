@@ -15222,3 +15222,56 @@ Rule: a yardstick is a piece of the thing measured, on the same engine and by th
 form drawn, filled and written on Supabase's runtime), taken again before every retry. A check that times something first runs
 where it will live without holding anything (`continue-on-error`), and holds a deploy once its numbers there are known. In CI,
 one instance more than a job should take is a warning; a job that doesn't end is a failure.
+## 2026-12-24: visas were sold to passports that need none
+What was wrong: /visas showed a place's visa to every passport, with a price and a Pay button, and one small line under it:
+"Whether your passport needs this visa is on the source page." An American going to France saw a Schengen visa and "Pay
+$99". Checked against a public record of entry rules, 8,850 of the 37,000 trips it offered to prepare for a fee needed no
+visa. A route with no list of its own was offered to everybody, so Chinese travelers, who need a visa for Korea, were sold
+the K-ETA only visa-free visitors use, and 80 nationalities were sold a Türkiye e-visa its portal refuses. The other way,
+1,300 trips that do need a visa showed a page with nothing to order. Kazakhstan's QazETA was sold at $99: it is free, and
+voluntary until June 30, 2027.
+Why: every route had been read at its source and every route was right. Nobody had asked the question a traveler asks first,
+because the library holds routes, not passports, and the line that said so was counted as honesty.
+Rule: before anything has a price, the page says whether this person needs it. The answer is worked out once
+(src/visas/need.ts), the page's copy is checked against it on every passport and every place, and the checkout refuses what
+the page doesn't offer. A line that tells the customer to go and find out is a question we haven't answered.
+
+## 2026-12-24: "with a US passport" was read as going to the US
+What was wrong: "Do I need a visa for France with a US passport?" was answered with the United States' four work visas. The
+words before "passport" were taken from the nearest capital letter, so the nationality was "France with a US". "Indian"
+alone was read as Indiana and "German" as a parish in the Isle of Man. And a question with no word like "visit" in it was
+taken to be about hiring.
+Why: 5,500 questions were asked of it in the test, all in one sentence the test wrote: "I'm a citizen of X. Do I need a visa
+to visit Y?" Nobody talks like that.
+Rule: a reader is tried on the way people ask, in their own order, case and shortcuts, not on a template repeated for
+every country. A nationality is looked up as a people before it is looked up as a place.
+
+## 2026-12-24: the opening plan was over in one flick
+What was wrong: the shop on the landing was built permit by permit as the page scrolled, and all eight permits went by in
+340px, two fifths of a screen. On a trackpad it was finished before the first line was read (the founder: "make the scroll
+animation slower on mobile and laptop").
+Why: it was tuned by scrolling slowly, watching it. The people it is for throw the page.
+Rule: what moves with the scroll is held still while it moves, has room of its own for every step, and has a top speed.
+Tested by throwing the page past it in one go.
+
+## 2026-12-24: the first picture was a mirror image, and the headline left one word behind
+What was wrong: the film behind the headline ran mirrored, with the signs in the street backwards, blinked black when it
+started and each time it came round, and showed another café's name. At nearly every laptop's width the headline's last word,
+"of.", stood alone on a third line. In Chinese the price broke as 149 美 over 元, and headings were slanted by the browser,
+which Chinese type never is.
+Why: each was right at the one width, or the one moment, it was looked at.
+Rule: a film is looked at frame by frame at its start, its end and where it comes round, and read like a page. A large line
+of text is read at every width (npm run test:orphans).
+
+## 2026-12-24: the card that stands still grew by a line (caught before it was live)
+What was wrong: the opening plan holds still on the screen while it is read, and its words had a set room, 152px in English
+and 112 in Chinese. On phones under 360 wide, and with a wider Chinese font than the one here, some of the 17 things Odelia
+says there took a line more: the card grew by 5 to 36px in the middle of the plan, and the end of the scroll came before the
+eighth permit. The test had passed in five sizes, all in this machine's fonts.
+And a throw of snow was tested by counting crumbs: the ball flew over the card's end and never came down on it, and the
+crumbs it drops on its way passed for the burst, on 99 runs in 100.
+Why: both were tried on one machine only. Trying the new browser suites on CI's own machine, from a side branch, showed
+both in four minutes; on main they would have cost an hour each and held every deploy.
+Rule: a box that must not change its size takes it from everything it will hold, measured where it is shown (thFit in
+site/landing.js), never from a number set by eye. A layout is tried in a wider font than ours (scripts/tea-test.mjs). A
+suite that is new to CI runs on CI's machine from a side branch before it goes to main.

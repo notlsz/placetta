@@ -24078,16 +24078,6 @@
   "context": "obtain an eta-il(electronic travel authorization) to enter the state of israel. an approved eta-il, indicates that you are allowed to travel to israel and stay for up to 90 days per visit. all travelers to israel must have a valid visa or eta-il approval before they s"
  },
  {
-  "id": "visa:kz-qazeta",
-  "read": "https://www.gov.kz/org/mfa-amman/press/article/details/254014?lang=en",
-  "quote": "The electronic prior entry permit to the Republic of Kazakhstan applies to foreign citizens from countries with a visa-free entry regime to Kazakhstan (85 countries).",
-  "checked": "2026-12-24",
-  "method": "curl",
-  "found": true,
-  "sha256": "b5b050fe28d2dfe5",
-  "context": "update: 04 november 2026 number of views: 73 persons subject to the requirement the electronic prior entry permit to the republic of kazakhstan applies to foreign citizens from countries with a visa-free entry regime to kazakhstan (85 countries). stage of launching from 1 november 2026 – aktau international airport and the r"
- },
- {
   "id": "visa:sa-evisa",
   "read": "https://visa.visitsaudi.com/",
   "quote": "The eVisa will be a one-year, multiple entry visa, allowing tourists to spend up to 90 days in the country.",
@@ -25960,5 +25950,69 @@
   "found": true,
   "sha256": "077d8c2759f986f5",
   "context": ") tax. preferred & easiest: register online through employer self service (ess) the fastest and easiest way to register is through ess. online registration lets you: establish your employer account update your busin"
+ },
+ {
+  "id": "visa:eu-visa-exempt",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230",
+  "quote": "Nationals of third countries listed in Annex II shall be exempt from the requirement set out in Article 3(1)",
+  "checked": "2026-12-24",
+  "method": "webfetch",
+  "found": true,
+  "note": "read whole, list and note, with WebFetch on 2026-12-24"
+ },
+ {
+  "id": "visa:cn-unilateral-visa-free",
+  "read": "https://s.nia.gov.cn/mps/zcjd/202507/t20250750_1011.html",
+  "quote": "上述国家人员持普通护照来华经商、旅游观光、探亲访友、交流访问、过境不超过30日，可免签入境。",
+  "checked": "2026-12-24",
+  "method": "webfetch",
+  "found": true,
+  "note": "read whole, list and note, with WebFetch on 2026-12-24"
+ },
+ {
+  "id": "visa:jp-visa-exempt",
+  "read": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+  "quote": "Japan has reciprocal visa exemption arrangements with 74 countries and regions listed in the table below.",
+  "checked": "2026-12-24",
+  "method": "webfetch",
+  "found": true,
+  "note": "read whole, list and note, with WebFetch on 2026-12-24"
+ },
+ {
+  "id": "visa:gb-eta",
+  "read": "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-eta-national-list",
+  "quote": "Nationalities of the following locations (including countries and associated territories) are subject to the requirement to obtain an ETA for travel to the UK",
+  "checked": "2026-12-24",
+  "method": "webfetch",
+  "found": true,
+  "note": "read whole, list and note, with WebFetch on 2026-12-24"
+ },
+ {
+  "id": "visa:kz-qazeta:more1",
+  "read": "https://www.gov.kz/org/mfa-amman/press/article/details/254014?lang=en",
+  "quote": "The electronic prior entry permit to the Republic of Kazakhstan applies to foreign citizens from countries with a visa-free entry regime to Kazakhstan (85 countries).",
+  "checked": "2026-12-24",
+  "method": "curl",
+  "found": true,
+  "sha256": "b5b050fe28d2dfe5",
+  "context": "update: 04 november 2026 number of views: 73 persons subject to the requirement the electronic prior entry permit to the republic of kazakhstan applies to foreign citizens from countries with a visa-free entry regime to kazakhstan (85 countries). stage of launching from 1 november 2026 – aktau international airport and the r"
+ },
+ {
+  "id": "visa:kz-qazeta",
+  "read": "https://www.gov.kz/org/mfa/press/article/details/253813?lang=en",
+  "quote": "Possession of the electronic authorization will become mandatory from 1 July 2027.",
+  "checked": "2026-12-24",
+  "method": "webfetch",
+  "found": true,
+  "note": "read in WebSearch's copy of the page on 2026-12-24"
+ },
+ {
+  "id": "visa:kr-k-eta:more2",
+  "read": "https://www.k-eta.go.kr/portal/board/viewboarddetail.do?bbsSn=332884&tmpltNm=notice&locale=EN",
+  "quote": "The exemption will remain in effect until December 31, 2027 (KST).",
+  "checked": "2026-12-24",
+  "method": "webfetch",
+  "found": true,
+  "note": "read in WebSearch's copy of the page on 2026-12-24"
  }
 ]
