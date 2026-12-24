@@ -47,6 +47,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .real img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .25s}
 .real.bare{box-shadow:none}.real.bare img{opacity:0}
 .real.bare canvas{box-shadow:0 1px 3px rgba(70,35,0,.3),0 20px 40px -14px rgba(70,35,0,.4)}
+.real.solo{aspect-ratio:2/1}.real.solo canvas{inset:0;width:100%;height:100%}
 .hero .real{width:min(860px,100%);margin:28px auto 0}
 
 .form{width:min(980px,100%);margin:38px auto 0;text-align:center}
@@ -183,12 +184,12 @@ dialog .row{margin-top:18px;justify-content:space-between}
 .doc p{margin-top:8px}
 .lost{text-align:center;padding-block:80px 120px}.lost .btn{margin-top:28px}
 
-@media (min-width:1180px){.hero .say{max-width:none}.hero .say h1{font-size:49px;white-space:nowrap}:lang(zh-Hans) .hero .say h1,:lang(zh-Hant) .hero .say h1{font-size:45px}.hero .say p{margin-top:10px;max-width:760px;text-wrap:balance}.hero .real{width:clamp(640px,calc((100vh - 452px)*1.667),790px);margin-top:20px}.form{margin-top:22px}}
+@media (min-width:1180px){.hero .say{max-width:none}.hero .say h1{font-size:49px;white-space:nowrap}:lang(zh-Hans) .hero .say h1,:lang(zh-Hant) .hero .say h1{font-size:45px}.hero .say p{margin-top:10px;max-width:760px;text-wrap:balance}.hero .real{width:clamp(640px,calc((100vh - 452px)*1.667),790px);margin-top:20px}.hero .real.solo{width:clamp(640px,calc((100vh - 452px)*2),880px)}.form{margin-top:22px}}
 @media (max-width:860px){
   body{font-size:17px}
   .top{padding-block:12px}.brand{font-size:31px}.langs{gap:14px;font-size:15px}
   .hero{padding-bottom:44px}
-  .hero .real{width:calc(100% + 24px);margin:20px -12px 0}
+  .hero .real{width:calc(100% + 24px);margin:20px -12px 0}.hero .real.solo{width:100%;margin:24px 0 0}
   .ways{grid-template-columns:1fr;gap:12px;margin-top:30px}
   .pin{position:sticky;top:6px;z-index:4}
   .form{margin-top:24px}
