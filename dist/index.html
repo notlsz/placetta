@@ -4,54 +4,66 @@
 <meta charset="utf-8">
 <title>You wrote a tree</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Open a thesis, a novel or your vows in Word and see its rings. Free, and the file never leaves your device.">
+<meta name="description" content="Write a few lines and watch them grow into a tree, or open a thesis, a novel or your vows. Free, and nothing you write is sent anywhere.">
 <meta property="og:title" content="You wrote a tree.">
-<meta property="og:description" content="Every time you saved, Word left a ring in the file. Open something you wrote and see what you grew.">
+<meta property="og:description" content="Write to someone you love, or open something you’ve already written. Every save grows a ring.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://count-the-rings.placetta.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#bfe9ff">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="preload" href="fonts/national-park-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="preload" href="fonts/national-park-centered-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tree.css">
 </head>
-<body class="tree">
-<header class="top"><a class="brand" href="./"><canvas id="mark" width="80" height="80" aria-hidden="true"></canvas><span data-t="name">Count the Rings</span></a><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="zh" lang="zh-CN">简</button><button type="button" data-l="hant" lang="zh-Hant">繁</button></div></header>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="./"><canvas id="mark" width="80" height="80" aria-hidden="true"></canvas><span data-t="name">Count the Rings</span></a>
+  <nav><a href="#keep" data-t="n_prints">Prints</a><a href="#gift" id="n-gift" data-t="n_gifts">Gifts</a><a href="accused" id="n-acc" data-t="n_acc">Accused of using AI?</a></nav>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="zh" lang="zh-CN">简</button><button type="button" data-l="hant" lang="zh-Hant">繁</button></div>
+  <button type="button" class="btn small" id="go-top" data-t="write">Start writing</button>
+</div></header>
+<input type="file" id="file" class="sr" accept=".docx,.docm,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
 <main>
 
 <section class="hero" id="hero">
-  <div class="say">
-    <h1 id="h1">You wrote a tree.</h1>
-    <p class="sub" id="sub">Every time you saved, Word left a ring in the file. Open your thesis, your novel or your vows, and see what you grew.</p>
-    <label class="btn" for="file"><span data-t="open">Open your Word file</span></label>
-    <input type="file" id="file" class="sr" accept=".docx,.docm,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-    <p class="err" id="err" role="alert" hidden></p>
-    <p class="note" data-t="note">Free to look. Your file never leaves this device.</p>
+  <h1 id="h1">You wrote a tree.</h1>
+  <p class="sub" id="sub">Write to someone you love, or open something you’ve already written. Every save grows a ring. Then hang it on the wall.</p>
+  <div class="acts"><button type="button" class="btn big" id="go-write"><b data-t="write">Start writing</b> <span data-t="free">It’s free</span></button><label class="btn big line" for="file" data-t="open">Open your Word file</label></div>
+  <p class="note" data-t="note">Nothing you write is sent to us.</p>
+  <p class="err" id="err" role="alert" hidden></p>
+
+  <div class="stage" id="stage">
+    <div class="doc" id="doc">
+      <div class="bar"><span class="nm" id="d-name"></span><span class="sv" id="d-save" role="status"></span></div>
+      <div class="sheet"><div class="back" id="back" aria-hidden="true"></div><textarea id="ink" spellcheck="false" autocomplete="off" autocapitalize="sentences" maxlength="4000"></textarea></div>
+      <div class="bar low"><span id="d-words"></span></div>
+    </div>
+    <div class="grow"><canvas id="live" role="img"></canvas><p class="many" id="live-n"></p></div>
+    <div class="tip" id="tip" hidden><p class="th" id="tip-h"></p><p id="tip-p"></p><button type="button" class="btn small" id="tip-b"></button></div>
   </div>
-  <div class="slab"><canvas id="demo" role="img" aria-label="A slice of a tree"></canvas></div>
-  <p class="cap" id="cap"></p>
+  <p class="proof" id="proof" data-t="proof"></p>
 </section>
 
 <section class="wait" id="wait" hidden><h2 id="wait-h"></h2></section>
 
-<section class="gifted" id="giftdesk" hidden>
+<section class="gifted two" id="giftdesk" hidden>
   <div class="card5"><canvas id="gcard" role="img"></canvas></div>
   <div class="say">
     <h2 data-t="gd_h">Your gift is ready to send.</h2><p class="lead" data-t="gd_p"></p>
     <div class="fld"><label for="g-to" data-t="gd_to">To</label><input id="g-to" maxlength="40" autocomplete="off"></div>
     <div class="fld"><label for="g-from" data-t="gd_from">From</label><input id="g-from" maxlength="40" autocomplete="name"></div>
-    <div class="acts"><button type="button" class="btn" id="g-get" data-t="gd_get">Download the card</button><button type="button" class="btn soft" id="g-copy" data-t="gd_copy">Copy the link</button></div>
-    <div class="keep"><p data-t="keep_g"></p><button type="button" class="plain" id="g-back" data-t="back"></button><p id="g-back-t" role="status"></p></div>
+    <div class="acts"><button type="button" class="btn" id="g-get" data-t="gd_get">Download the card</button><button type="button" class="btn line" id="g-copy" data-t="gd_copy">Copy the link</button></div>
+    <div class="keepit"><p data-t="keep_g"></p><button type="button" class="plain" id="g-back" data-t="back"></button><p id="g-back-t" role="status"></p></div>
   </div>
 </section>
 
-<section class="result" id="result" hidden aria-live="polite">
+<section class="result two" id="result" hidden aria-live="polite">
   <div class="say">
-    <p class="big" id="r-n"></p>
+    <p class="huge" id="r-n"></p>
     <h1 id="r-h"></h1>
     <p class="sub" id="r-p"></p>
-    <div class="acts"><a class="btn" id="r-hang" href="#maker" data-t="hang">Hang it up</a><button type="button" class="btn soft" id="r-friend" data-t="friend">Show a friend</button><button type="button" class="btn soft" id="r-pic" data-t="pic">Save a picture</button></div>
+    <div class="acts"><a class="btn" id="r-hang" href="#maker" data-t="hang">Hang it up</a><button type="button" class="btn line" id="r-friend" data-t="friend">Show a friend</button><button type="button" class="btn line" id="r-pic" data-t="pic">Save a picture</button></div>
     <label class="plain" for="file" data-t="again">Open another file</label>
   </div>
   <div class="mine"><canvas id="mine" role="img"></canvas>
@@ -64,50 +76,62 @@
   <div class="paper tale"><p id="tale"></p></div>
 </section>
 
-<section class="maker" id="maker" hidden>
+<section class="maker two" id="maker" hidden>
   <div class="frame"><canvas id="print" role="img"></canvas></div>
   <form class="say" id="m-form" novalidate>
     <h2 id="m-h"></h2>
     <div class="fld"><span class="lab" id="c-lab" data-t="f_color">Color</span><div class="cols" id="cols" role="group" aria-labelledby="c-lab"></div></div>
-    <div class="fld"><label for="m-title" data-t="f_title">Title</label><input id="m-title" maxlength="140" autocomplete="off"></div>
+    <div class="fld" id="m-wrap" hidden><span class="lab" id="w-lab" data-t="f_words">Under the tree</span><div class="seg" role="group" aria-labelledby="w-lab"><button type="button" id="w-with" data-t="w_with" aria-pressed="true">Your words</button><button type="button" id="w-only" data-t="w_only" aria-pressed="false">Just a title</button></div></div>
+    <div class="fld" id="m-t"><label for="m-title" data-t="f_title">Title</label><input id="m-title" maxlength="140" autocomplete="off"></div>
     <div class="fld"><label for="m-name" data-t="f_name">Name and year</label><input id="m-name" maxlength="70" autocomplete="off"></div>
-    <div class="fld"><label for="m-line" data-t="f_line">One more line, if you like</label><input id="m-line" maxlength="110" autocomplete="off"><div class="tips" id="tips"></div></div>
-    <div id="m-pay" class="pay"><button type="submit" class="btn" id="buy" data-t="buy">Get my print for $19</button><p class="note" id="buy-p" data-t="buy_p"></p></div>
+    <div class="fld" id="m-more"><label for="m-line" data-t="f_line">One more line, if you like</label><input id="m-line" maxlength="110" autocomplete="off"><div class="tips" id="tips"></div></div>
+    <div id="m-pay" class="pay"><div class="acts"><button type="submit" class="btn" id="buy" data-t="buy">Get my print for $19</button><button type="button" class="btn line" id="send" data-t="send">Send a free picture</button></div><p class="note"><b id="buy-now"></b> <span data-t="buy_p"></span> <span id="send-p" data-t="send_p"></span></p></div>
     <div id="m-get" class="pay" hidden>
       <div class="fld"><label for="size" data-t="size">Size</label><select id="size"></select></div>
-      <div class="acts"><button type="button" class="btn" id="jpg" data-t="jpg">Download JPG</button><button type="button" class="btn soft" id="pdf" data-t="pdf">Download PDF</button></div>
+      <div class="acts"><button type="button" class="btn" id="jpg" data-t="jpg">Download JPG</button><button type="button" class="btn line" id="pdf" data-t="pdf">Download PDF</button></div>
       <p class="err" id="m-err" role="alert" hidden></p>
       <p class="note"><span data-t="kinds"></span> <span data-t="today"></span></p>
-      <div class="keep" id="m-keep"><p data-t="keep"></p><button type="button" class="plain" id="m-back" data-t="back"></button><p id="m-back-t" role="status"></p></div>
+      <div class="keepit" id="m-keep"><p data-t="keep"></p><button type="button" class="plain" id="m-back" data-t="back"></button><p id="m-back-t" role="status"></p></div>
     </div>
   </form>
 </section>
 
+<section class="keep" id="keep">
+  <h2 data-t="k_h">Keep&nbsp;it, give&nbsp;it, or&nbsp;prove&nbsp;it.</h2>
+  <div class="three" id="gift">
+    <article><canvas id="k1" role="img"></canvas><div><h3></h3><p></p><p class="price"></p><button type="button" class="btn" id="k-print"></button></div></article>
+    <article><canvas id="k2" role="img"></canvas><div><h3></h3><p></p><p class="price"></p><a class="btn" id="g-buy" href="#gift"></a></div></article>
+    <article><canvas id="k3" role="img"></canvas><div><h3></h3><p></p><p class="price"></p><a class="btn" id="a-go" href="accused"></a></div></article>
+  </div>
+  <p class="note" id="soon" data-t="soon" hidden></p>
+</section>
+
+<section class="row two flip" id="letter">
+  <div class="show pink"><canvas id="lettr" role="img"></canvas></div>
+  <div class="say"><h2 data-t="b_h">A letter that grew.</h2><p class="lead" data-t="b_p"></p><button type="button" class="btn" id="go-letter" data-t="b_btn">Write a letter</button></div>
+</section>
+
+<section class="row two" id="why">
+  <div class="say"><h2 data-t="a_h">The part you couldn’t leave alone.</h2><p class="lead" data-t="a_p"></p><label class="btn line" for="file" data-t="open">Open your Word file</label></div>
+  <div class="show" id="show"><div class="paper"><p id="tale0"></p></div><div class="pop"><p class="th" id="pop-n"></p><p data-t="a_c"></p></div></div>
+</section>
+
 <section class="wall" id="wall">
   <div class="head"><h2 data-t="wall_h">Years of work, on one wall.</h2><p class="lead" data-t="wall_p"></p></div>
-  <div class="room" id="room"><canvas id="roomc" role="img"></canvas></div>
-  <div class="foot"><p class="price" data-t="price">$19, once</p><div class="acts"><label class="btn" for="file" data-t="make">Make yours</label><a class="btn soft" href="#gift" data-t="give">Give one</a></div><p class="note" data-t="samples">Sample prints</p></div>
+  <div class="room"><canvas id="roomc" role="img"></canvas></div>
+  <p class="note" data-t="samples">Sample prints</p>
 </section>
 
-<section class="why" id="why">
-  <h2 data-t="why_h">Every save leaves a ring</h2>
-  <p class="lead" data-t="why_p"></p>
-  <div class="paper tale"><p id="tale0"></p></div>
-  <p class="hook" data-t="why_c"></p>
+<section class="row two flip" id="quiet">
+  <div class="show off"><canvas id="offc" role="img"></canvas><div class="pop a"><p class="th" data-t="c_off">Internet off</p></div><div class="pop b"><p class="th" data-t="c_on">Still growing</p></div></div>
+  <div class="say"><h2 data-t="c_h">Nobody else reads it.</h2><p class="lead" data-t="c_p"></p></div>
 </section>
-
-<section class="gift" id="gift">
-  <div class="say"><h2 data-t="g_h">A gift that can’t arrive late.</h2><p class="lead" data-t="g_p"></p><div class="acts"><label class="btn" for="file" data-t="g_make">Make one for them</label><a class="btn soft" id="g-buy" href="#gift" data-t="g_btn">Send a card for $19</a></div><p class="note" id="soon" data-t="soon" hidden></p></div>
-  <div class="card5"><canvas id="gsample" role="img"></canvas></div>
-</section>
-
-<section class="acc" id="acc"><h2 data-t="a_h">Accused of using AI?</h2><p class="lead" data-t="a_p"></p><a class="btn" id="a-go" href="accused" data-t="a_btn">Check my paper</a></section>
 
 <section class="faq" id="faq"><h2 data-t="faq_h">Good questions</h2><div class="qa" id="qa"></div></section>
 
-<section class="end" id="end"><canvas id="last" aria-hidden="true"></canvas><h2 data-t="end_h">What did you write?</h2><label class="btn" for="file" data-t="open">Open your Word file</label></section>
+<section class="end" id="end"><canvas id="last" aria-hidden="true"></canvas><h2 data-t="end_h">What will you write?</h2><div class="acts"><button type="button" class="btn sun" id="go-end" data-t="write">Start writing</button><label class="btn ghost" for="file" data-t="open">Open your Word file</label></div></section>
 </main>
-<footer><a href="accused" data-t="accused">For the accused</a><a href="terms.html" data-t="terms">Terms</a><a href="privacy.html" data-t="privacy">Privacy</a><a href="mailto:support@placetta.com">support@placetta.com</a></footer>
+<footer><a href="accused" id="f-acc" data-t="accused">For the accused</a><a href="terms.html" data-t="terms">Terms</a><a href="privacy.html" data-t="privacy">Privacy</a><a href="mailto:support@placetta.com">support@placetta.com</a></footer>
 <div class="over" id="over" hidden><p data-t="drop">Drop it here</p></div>
 <script src="js/config.js"></script>
 <script src="js/demo.js"></script>

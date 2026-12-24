@@ -14,8 +14,21 @@
   const font = (w, s) => `${w} ${s}px ${FAM}`;
   /* Breaks a line at spaces, and between characters in Chinese and Japanese, keeping closing marks with the character before them. */
   function wrap(c, t, max) { const bits = t.trim().match(/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef][，。、；：！？）」』》”’…]*|[^\s\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]+|\s+/gu) || [], out = []; let l = ""; for (const b of bits) { if (l && c.measureText((l + b).trimEnd()).width > max) { out.push(l.trimEnd()); l = b.trimStart(); } else l += b; } if (l.trim()) out.push(l.trimEnd()); return out; }
+  const SERIF = `"Source Serif 4","Songti SC","Noto Serif SC","Noto Serif CJK SC","PMingLiU",Georgia,serif`, serif = s => `400 ${s}px ${SERIF}`;
+  /* The tree with a short text under it. The tree gives up room until the words fit, and only then do the words get smaller. */
+  const LEAD = 1.46, GAP = .68;
+  function layLetter(c, W, H, o) {
+    const m = W * .1, room = W - 2 * m, foot = H - m * (o.phone ? 1.9 : 1) - (o.site ? W * .045 : 0), head = o.phone ? H * .25 : m * .5, f = W * .034, text = o.letter.replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim(), t = (o.title || "").trim(); let ts = W * .062, tl = [];
+    if (t) for (;;) { c.font = font(800, ts); tl = wrap(c, t, room); if (tl.length <= 2 || ts < W * .036) break; ts *= .94; }
+    const set = q => { c.font = serif(q); const out = []; for (const p of text.split("\n")) { if (!p.trim()) { out.push(null); continue; } out.push(...wrap(c, p, room)); } return out; }, tall = (l, q) => l.reduce((a, x) => a + q * (x === null ? GAP : LEAD), 0), under = tl.length ? tl.length * ts * 1.06 + ts * .35 : 0;
+    let q, R = 0, body; const fits = () => head + 2.62 * R + W * .02 + under + tall(body, q) + f * 2.6 <= foot, tryAll = (Rs, from, to) => { for (const k of Rs) for (q = W * from; q >= W * to - 1e-6; q *= .95) { R = W * k; body = set(q); if (fits()) return true; } return false; };
+    tryAll([.36, .34, .32, .3, .28, .26], .038, .03) || tryAll([.24, .22, .2, .18], .034, .024) || tryAll([.175], .026, .0125);
+    const used = 2.62 * R + W * .02 + under + tall(body, q), spare = Math.max(0, foot - f * 2.6 - head - used), top = head + spare * .45 + 2.62 * R + W * .02;
+    return { letter: true, m, f, foot, R, x: W / 2, y: head + spare * .45 + 1.42 * R, top, ts, tl, q, body, nm: (o.name || "").trim() };
+  }
   /* o: { title, name, line (a dedication or a sentence), count (words such as "612 rings"), plan, color, grow, site, phone } */
   function lay(c, W, H, o) {
+    if ((o.letter || "").trim()) return layLetter(c, W, H, o);
     const m = W * .085, room = W - 2 * m, tall = H / W; let s = W * .1, lines; const title = (o.title || "").trim();
     c.font = font(800, s); for (;;) { c.font = font(800, s); lines = title ? wrap(c, title, room) : []; if (s < W * .034 || (lines.length <= (s > W * .062 ? 2 : 3) && lines.every(l => c.measureText(l).width <= room))) break; s *= .94; } lines = lines.slice(0, 4);
     /* even lines, so no word is left alone at the end */
@@ -26,6 +39,7 @@
     return { m, s, lines, f, foot, lead, top, R, x: W / 2, y, nm, q, more };
   }
   function words(c, W, H, o, L) {
+    if (L.letter) { c.fillStyle = o.color.ink; c.textBaseline = "alphabetic"; c.textAlign = "left"; let y = L.top; c.font = font(800, L.ts); for (const l of L.tl) { y += L.ts * 1.06; c.fillText(l, L.m - L.ts * .03, y - L.ts * .2); } if (L.tl.length) y += L.ts * .35; c.font = serif(L.q); for (const l of L.body) { if (l === null) { y += L.q * GAP; continue; } y += L.q * LEAD; c.fillText(l, L.m, y - L.q * .4); } let f = L.f; c.font = font(600, f); while (f > W * .018 && (L.nm ? c.measureText(L.nm).width + W * .04 : 0) + c.measureText(o.count).width > W - 2 * L.m) { f *= .95; c.font = font(600, f); } if (L.nm) c.fillText(L.nm, L.m, L.foot); c.textAlign = "right"; c.fillText(o.count, W - L.m, L.foot); c.textAlign = "left"; if (o.site) { c.font = font(600, W * .024); c.globalAlpha = .75; c.fillText(o.site, L.m, H - L.m * .62); c.globalAlpha = 1; } return; }
     const ink = o.color.ink; c.fillStyle = ink; c.textBaseline = "alphabetic"; c.textAlign = "left"; c.font = font(800, L.s); L.lines.forEach((t, i) => c.fillText(t, L.m - L.s * .03, L.top + L.lead * (i + 1) - L.s * .12));
     c.font = font(500, L.q); L.more.forEach((t, i) => c.fillText(t, L.m, L.top + L.lead * L.lines.length + L.q * (1.3 + i * 1.28)));
     c.font = font(600, L.f); if (L.nm) { c.fillText(L.nm, L.m, L.foot); c.textAlign = "right"; c.fillText(o.count, W - L.m, L.foot); c.textAlign = "left"; } else c.fillText(o.count, L.m, L.foot);
@@ -55,7 +69,7 @@
     a.out.push(`q ${k.toFixed(6)} 0 0 ${(-k).toFixed(6)} 0 ${(z.h * 72).toFixed(3)} cm`); a.fillStyle = o.color.bg; a.beginPath(); a.moveTo(-5, -5); a.lineTo(W + 5, -5); a.lineTo(W + 5, H + 5); a.lineTo(-5, H + 5); a.closePath(); a.fill(); Rings.draw(a, o.plan, { x: L.x, y: L.y, R: L.R, sprig: true, pal: o.color.pal, gap: .26 / (L.R / W * z.w * 25.4) }); a.out.push("Q");
     pg.node.addContentStream(doc.context.register(doc.context.flateStream(a.out.join("\n"))));
     /* words are placed as a sharp picture, so every alphabet comes out right */
-    const y0 = Math.max(0, L.top - L.s * .3), hh = H - y0, q = Math.min(z.w * 300 / W, Math.sqrt(12e6 / (W * hh))); cv.width = Math.round(W * q); cv.height = Math.round(hh * q); c.setTransform(q, 0, 0, q, 0, -y0 * q); words(c, W, H, o, L); pg.drawImage(await doc.embedPng(cv.toDataURL("image/png")), { x: 0, y: 0, width: z.w * 72, height: hh * k });
+    const y0 = Math.max(0, L.top - (L.letter ? L.ts * .3 : L.s * .3)), hh = H - y0, q = Math.min(z.w * 300 / W, Math.sqrt(12e6 / (W * hh))); cv.width = Math.round(W * q); cv.height = Math.round(hh * q); c.setTransform(q, 0, 0, q, 0, -y0 * q); words(c, W, H, o, L); pg.drawImage(await doc.embedPng(cv.toDataURL("image/png")), { x: 0, y: 0, width: z.w * 72, height: hh * k });
     doc.setTitle(o.title || "Rings"); doc.setCreator("Count the Rings"); doc.setProducer("Count the Rings"); if (o.name) doc.setAuthor(o.name); return new Blob([await doc.save()], { type: "application/pdf" });
   }
   /* ---------- the wall ---------- */
@@ -69,5 +83,5 @@
     const M = x + w * (side ? .47 : .52); c.strokeStyle = "#e8b91f"; c.lineWidth = u * .07; c.beginPath(); c.arc(M + u * .5, y - u * .25, u * .13, -1.4, 1.4); c.stroke(); box(c, M, y - u * .48, u * .5, u * .48, [u * .04, u * .04, u * .12, u * .12], "#ffd84d"); box(c, M, y - u * .48, u * .5, u * .09, u * .04, "#e8b91f");
     const P = x + w * .84; Rings.sprig(c, P, y - u * .5, u * .86, .22); Rings.sprig(c, P - u * .03, y - u * .46, u * .62, -.9, ["#5fd98a", "#2bab63"]); c.fillStyle = "#d9674a"; c.beginPath(); c.moveTo(P - u * .29, y - u * .42); c.lineTo(P + u * .29, y - u * .42); c.lineTo(P + u * .21, y); c.lineTo(P - u * .21, y); c.closePath(); c.fill(); box(c, P - u * .33, y - u * .54, u * .66, u * .15, u * .03, "#c2553a");
   }
-  return { COLORS, SIZES, PHONE, draw, jpg, pdf, pixels, wrap, font, frame, shelf };
+  return { COLORS, SIZES, PHONE, draw, jpg, pdf, pixels, wrap, font, serif, frame, shelf, box };
 });

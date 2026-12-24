@@ -10,27 +10,30 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://count-the-rings.placetta.pages.dev/og-accused.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#bfe9ff">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="preload" href="fonts/national-park-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/national-park-centered-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top"><a class="brand" href="./"><canvas id="mark" width="80" height="80" aria-hidden="true"></canvas><span data-t="name">Count the Rings</span></a><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="zh" lang="zh-CN">简</button><button type="button" data-l="hant" lang="zh-Hant">繁</button></div></header>
+<header class="top"><div class="in">
+  <a class="brand" href="./"><canvas id="mark" width="80" height="80" aria-hidden="true"></canvas><span data-t="name">Count the Rings</span></a>
+  <nav><a href="./" data-t="n_tree">Grow a tree</a><a href="#get" data-t="n_get">What your professor gets</a><a href="guide.html" data-t="guide">Free guide</a></nav>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="zh" lang="zh-CN">简</button><button type="button" data-l="hant" lang="zh-Hant">繁</button></div>
+  <label class="btn small" for="file" data-t="open">Open your Word file</label>
+</div></header>
+<input type="file" id="file" class="sr" accept=".docx,.docm,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
 <main>
 
 <section class="hero" id="hero">
-  <div class="say">
-    <h1 data-t="h1">You already handed in the&nbsp;evidence.</h1>
-    <p class="sub" data-t="sub">Accused of using AI? Your Word file kept a record of you writing it. Open it and count the rings.</p>
-    <label class="btn" for="file"><span data-t="open">Open your Word file</span></label>
-    <input type="file" id="file" class="sr" accept=".docx,.docm,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-    <p class="err" id="err" role="alert" hidden></p>
-    <p class="note" data-t="note">Free to look. Your file never leaves this device.</p>
-  </div>
-  <div class="slab"><canvas id="demo" role="img" aria-label="A slice of a tree with 59 rings"></canvas></div>
-  <p class="cap" data-t="cap">A real paper from before ChatGPT, with 59 rings.</p>
+  <h1 data-t="h1">You already handed in the&nbsp;evidence.</h1>
+  <p class="sub" data-t="sub">Accused of using AI? Your Word file kept a record of you writing it. Open it and count the rings.</p>
+  <div class="acts"><label class="btn big" for="file"><b data-t="open">Open your Word file</b> <span data-t="free">It’s free</span></label><a class="btn big line" href="sample.pdf" target="_blank" rel="noopener" data-t="see">See a sample file</a></div>
+  <p class="note" data-t="note">Your file never leaves this device.</p>
+  <p class="err" id="err" role="alert" hidden></p>
+  <div class="stage"><canvas id="demo" role="img" aria-label="A paper filling in save by save beside a slice of a tree with 59 rings"></canvas><div class="tip"><p class="th" data-t="s_h">59 saves</p><p data-t="s_p">No single one holds more than 8% of the paper.</p></div></div>
+  <p class="proof" data-t="cap">A real paper from before ChatGPT, with 59 rings.</p>
 </section>
 
 <section class="result" id="result" hidden aria-live="polite">

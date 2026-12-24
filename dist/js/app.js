@@ -12,7 +12,14 @@
   function fit(cv) { const r = cv.getBoundingClientRect(), k = Math.min(2.5, devicePixelRatio || 1), w = Math.round(r.width * k), h = Math.round(r.height * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } const c = cv.getContext("2d"); c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, r.width, r.height); return [c, r.width, r.height]; }
   const demoPlan = () => Rings.plan(DEMO.sizes.length ? DEMO.sizes : [900, 300, 700, 120, 400, 900, 200, 600, 350, 800], DEMO.key);
   function slab(cv, plan, o = {}) { const [c, w, h] = fit(cv); if (!w || !h) return; const s = Math.min(w, h); Rings.draw(c, plan, { x: w / 2, y: h * (o.sprig === false ? .485 : .515), R: s * (o.sprig === false ? .435 : .405), sprig: true, ...o }); }
-  function hero(grow = 1) { const cv = $("demo"); if (!cv.offsetParent) return; const [c, w, h] = fit(cv), small = innerWidth <= 860; const R = small ? w * .425 : Math.min(h * .565, w * .37); Rings.draw(c, demoPlan(), { x: small ? w * .5 : w - R * .44, y: small ? h * .535 : Math.max(h * .66, R * 1.32), R, grow, sprig: true, sprigAt: small ? -.86 : -2.2 }); }
+/* Which words went in when is made up for the drawing. The 59 rings beside it are a real paper's. */
+  const SHEET = (() => { let a = 7; const r = () => { a = Math.imul(a ^ a >>> 15, 2246822519) + 0x9e3779b9 | 0; return ((a ^ a >>> 13) >>> 0) / 4294967296; }, T = ["#ffdf94", "#bfe6ff", "#bdeecb", "#ffcbd9", "#e0d3ff", "#ffd1b0", "#e6ece8"], out = []; let last = -1; for (let row = 0; row < 11; row++) { const end = row % 5 === 4 ? .46 + r() * .2 : 1; let x = 0; while (x < end - .02) { let w = .1 + r() * .24; if (end - x - w < .09) w = end - x; w = Math.min(w, end - x); let k = Math.floor(r() * T.length); if (k === last) k = (k + 1) % T.length; last = k; out.push({ row, x, w, k: T[k], at: r() * .92 }); x += w; } } return out; })();
+  function hero(grow = 1) {
+    const cv = $("demo"); if (!cv.offsetParent) return; const [c, w, h] = fit(cv), small = innerWidth <= 860, x = w * (small ? .05 : .057), pw = w * (small ? .5 : .46), y = h * (small ? .1 : .115), box = (X, Y, W1, H1, r) => { c.beginPath(); c.roundRect(X, Y, W1, H1, r); c.fill(); };
+    c.save(); c.shadowColor = "rgba(14,42,29,.26)"; c.shadowBlur = 34; c.shadowOffsetY = 14; c.fillStyle = "#fff"; box(x, y, pw, h * 1.1, 14); c.restore(); const m = pw * .09, lh = (h - y) / 12.4, bh = lh * .56; c.fillStyle = "#0e2a1d"; box(x + m, y + m * .95, pw * .42, bh * .92, 4);
+    for (const q of SHEET) { const g = Math.max(0, Math.min(1, (grow - q.at) / .08)); if (g <= 0) continue; c.fillStyle = q.k; const X = x + m + q.x * (pw - 2 * m), W1 = q.w * (pw - 2 * m) - pw * .008; box(X, y + m * .95 + lh * (q.row + 1.45), Math.max(2, W1 * g), bh, bh * .28); }
+    Rings.draw(c, demoPlan(), { x: w * (small ? .775 : .765), y: h * (small ? .5 : .53), R: small ? w * .172 : Math.min(h * .385, w * .19), grow, sprig: true, gap: small ? .03 : undefined });
+  }
   const ease = t => 1 - Math.pow(1 - t, 3);
   function run(ms, f) { if (CALM) return f(1); const t0 = performance.now(); (function go(t) { const x = Math.min(1, (t - t0) / ms); f(ease(x)); if (x < 1) requestAnimationFrame(go); })(t0); }
   function still() { hero(); slab($("mark"), Rings.plan([5, 9, 14, 20, 30], "mark"), { sprig: true, crack: false }); slab($("one"), Rings.plan([100], "one"), { crack: false, sprig: false }); slab($("many"), demoPlan(), { sprig: false }); slab($("last"), demoPlan()); if (P) mine(); if (D) card(); }
@@ -153,7 +160,7 @@
   let rs; addEventListener("resize", () => { clearTimeout(rs); rs = setTimeout(() => { still(); bars(); }, 120); });
   let saved; try { saved = localStorage.getItem("lang"); } catch (_) {} const nav = (navigator.languages || [navigator.language || "en"]).find(x => /^(zh|en)/i.test(x)) || "en";
   lang(Q.get("lang") || saved || (!/^zh/i.test(nav) ? "en" : /hant|tw|hk|mo/i.test(nav) ? "hant" : "zh"));
-  (document.fonts?.ready || Promise.resolve()).then(() => { still(); if (!$("hero").hidden) run(1700, hero); });
+  (document.fonts?.ready || Promise.resolve()).then(() => { still(); if (!$("hero").hidden) run(3200, hero); });
   if (/^cs_(live|test)_\w{10,}$/.test(Q.get("paid") || "") && TILL) paid(Q.get("paid"));
   else if (Q.has("go")) kept().then(f => { if (f && f.u8) take({ name: f.name, size: f.u8.length, arrayBuffer: async () => f.u8.buffer.slice(f.u8.byteOffset, f.u8.byteOffset + f.u8.byteLength) }); });
   window.RINGS = { take, get data() { return D; } };

@@ -11,8 +11,7 @@
     for (const n of sizes) { c += n; t.push(Math.sqrt(c / sum)); }
     const wave = [2, 3, 5, 7, 11].map((k, i) => ({ k, a: [.034, .024, .011, .007, .004][i] * (.6 + r() * .8), p: r() * 6.283 }));
     const edge = [17, 23, 31].map((k, i) => ({ k, a: [.006, .005, .004][i], p: r() * 6.283 }));
-    const off = { a: r() * 6.283, d: .05 + r() * .07 }, tone = sizes.map(() => Math.floor(r() * 3));
-    const crack = { a: r() * 6.283, l: .34 + r() * .26 };
+    const off = { a: r() * 6.283, d: .05 + r() * .07 }, crack = { a: r() * 6.283, l: .34 + r() * .26 }, tone = sizes.map(() => Math.floor(r() * 3));
     const shape = Array.from({ length: N }, (_, i) => { const th = i / N * 6.28318; return { x: Math.cos(th), y: Math.sin(th), w: wave.reduce((s, q) => s + q.a * Math.sin(q.k * th + q.p), 0), e: edge.reduce((s, q) => s + q.a * Math.sin(q.k * th + q.p), 0) }; });
     /* A long file has more rings than the eye can follow. The biggest batch in each stretch gets a strong line, and stretches of small batches run darker, the way slow years do in a real tree. */
     const n = sizes.length, bold = new Uint8Array(n), long = n > 130;
