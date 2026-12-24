@@ -15311,3 +15311,13 @@ hand, was a sentence on a page and not a check.
 Rule: a paid order is followed to what the customer holds when it is over, with everything off that is off in production.
 What we say she is doing is a call in the code. A page says "in your inbox" only when the email went, and what was paid for
 is on the customer's own device before that.
+## 2026-12-24: twelve seconds after a push, the plan page said it was broken
+What was wrong: the live page a visitor's plan opens on, looked at 12 seconds after Cloudflare said the new version was up, showed
+"Something on this page broke". The page itself was the new one; one of its parts (`typos-….js`) wasn't on the server
+nearest the visitor yet. Half a minute later it opened. It can happen after any push, and there are many a day.
+Why: a part that isn't there was read as one case, an old version left open, which one reload settles. So the page loaded
+itself again once, a second later, met the same gap and gave up. And the several parts a screen asks for at once each
+counted as a reload.
+Rule: what a new version needs may arrive after the page that asks for it. The page loads itself again at once, then after
+3, 6 and 12 seconds, saying it is opening all the while, and only then says it broke (src/cloud/later.ts). Look at the live
+page right after a push, not only once it has settled: that is when the next visitor comes too.
