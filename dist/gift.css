@@ -12,6 +12,6 @@ html:has(.gift){background:#ffd24d}
 .gift footer{background:none}
 @media(max-width:900px){
   .g-main{display:block;padding:84px 18px 40px;max-width:520px}.g-main h1{font-size:clamp(38px,10.6vw,56px)}.g-sub{margin-top:12px;font-size:18px}
-  .box{display:block;width:min(100%,360px,38svh);min-width:236px;margin:14px auto 0}#g-form{margin-top:8px}#g-form label{margin:14px 0 7px;font-size:17px}#g-form textarea{min-height:84px}
+  .box{display:block;width:min(80%,300px,35svh);min-width:220px;margin:10px auto 0}#g-form{margin-top:8px}#g-form label{margin:14px 0 7px;font-size:17px}#g-form textarea{min-height:84px}
   .proof{margin-top:32px}.proof img{width:120px}.gift footer{padding-left:18px;padding-right:18px}
 }
