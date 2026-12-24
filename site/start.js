@@ -29,6 +29,7 @@
       "bary": "Billed yearly",
       "barm": "Billed monthly",
       "bar": "{p} a store a month",
+      "bary_p": "{p} a store a year",
     },
     zh: {
       "h": "把{k}开到{c}。",
@@ -48,6 +49,7 @@
       "bary": "按年付费",
       "barm": "按月付费",
       "bar": "每家门店每月 {p}",
+      "bary_p": "每家门店每年 {p}",
     },
   };
   // what to call the business inside "Your …, open in …", where the guides' own name is a list or a trade
@@ -133,7 +135,7 @@
       const back = $("[data-back]"); back.hidden = !S.back; text(back, S.back ? W.back : "");
       const free = $("[data-free]"); free.href = c && k ? "/app/" : l ? "/zh?start=plan" : "/?start=plan";
       const bar = r.parentElement.querySelector("[data-bar]");
-      text(bar.querySelector("[data-bar-p]"), put(W.bar, { p: usdOf(l, C.month) })); text(bar.querySelector("[data-bar-s]"), S.interval === "month" ? W.barm : W.bary);
+      text(bar.querySelector("[data-bar-p]"), put(S.interval === "year" ? W.bary_p : W.bar, { p: usdOf(l, C.month) })); text(bar.querySelector("[data-bar-s]"), S.interval === "month" ? W.barm : W.bary);
       const bg = bar.querySelector("[data-bar-go]"); text(bg, pay); bg.disabled = S.busy;
     });
     wallets();

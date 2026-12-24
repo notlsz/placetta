@@ -87,7 +87,7 @@ const WALKS = {
     const { p, end } = await person(), mail = "stranger@goldenox.example";
     ok("stranger: the homepage's plan offers to have it done, and the pay page shows that store", await fromHome(p, "Milk tea shop in Los Angeles"), (await text(p)).slice(0, 200));
     ok("stranger: the headline is their store's", /Your milk tea shop, open in Los Angeles\./.test(await p.locator(V + "h1").innerText()), await p.locator(V + "h1").innerText());
-    ok("stranger: the price, what's due and the license fee are beside the button", /\$149/.test(await p.locator(V + "[data-pay]").innerText()) && /Due today\s*\$1,788/.test(await p.locator(V + "[data-pay]").innerText()) && /Plus each new license, from \$149/.test(await p.locator(V + "[data-pay]").innerText()));
+    ok("stranger: the price, what's due and the license fee are beside the button", /\$149/.test(await p.locator(V + "[data-pay]").innerText()) && /Due today\s*\$1,490/.test(await p.locator(V + "[data-pay]").innerText()) && /Plus each new license, from \$149/.test(await p.locator(V + "[data-pay]").innerText()));
     ok("stranger: on a phone, the price and Pay are at the thumb before any scroll", await p.locator(BAR).isVisible()); await shot(p, "1-start");
     const before = (await stripe()).sessions.length;
     await p.locator(BAR + " [data-bar-go]").click(); await p.waitForTimeout(400);
@@ -100,7 +100,7 @@ const WALKS = {
     const asked = (await stripe()).asked.filter(x => x.path === "checkout/sessions" && x.method === "POST").at(-1).body;
     ok("stranger: Stripe is asked for one store at the approved yearly price", Object.values(asked.line_items).map(x => `${x.price} ${x.quantity}`).join() === "price_plan 1" && asked.mode === "subscription", JSON.stringify(asked.line_items) + li.length);
     ok("stranger: the renewal terms and when they were agreed to are kept with the payment", /Renews every year/.test(s.metadata.renewal_terms) && Math.abs(Date.now() - Date.parse(s.metadata.renewal_consent)) < 120000, JSON.stringify(s.metadata));
-    ok("stranger: Stripe's own page says the price of one store first", /\$149 a store a month, billed yearly/.test(await p.locator("#msg").innerText()), await p.locator("#msg").innerText());
+    ok("stranger: Stripe's own page says the price of one store first", /\$1,490 a store a year, billed yearly/.test(await p.locator("#msg").innerText()), await p.locator("#msg").innerText());
     await payAt(p, mail);
     ok("stranger: after paying, the app knows who they are and what they're opening", await appear(p, "#gate-pw", 25000) && (await text(p)).includes(mail) && /Milk tea shop in Los Angeles, CA/.test(await text(p)), (await text(p)).slice(0, 400));
     ok("stranger: the payment's key is off the address", !/paid=|cs_/.test(p.url()), p.url());
@@ -123,9 +123,9 @@ const WALKS = {
     const { p, end } = await person({ lang: "zh", width: 1280 }), mail = "li@harborcafe.example";
     ok("chinese: 泽西市 is read on the homepage and the pay page", await fromHome(p, "在泽西市开奶茶店", "zh") && /把奶茶店开到泽西市/.test(await p.locator(V + "h1").innerText()), (await text(p)).slice(0, 200));
     await p.locator(V + "input[value=month]").check(); await p.locator(V + '[data-step="1"]').click();
-    ok("chinese: two stores by the month are $358 today, and the terms say so", (await p.locator(V + "[data-due]").innerText()) === "$358" && /2 家门店：每月 358 美元/.test(await p.locator(V + "[data-terms]").innerText()), await p.locator(V + "[data-pay]").innerText()); await shot(p, "5-chinese");
+    ok("chinese: two stores by the month are $298 today, and the terms say so", (await p.locator(V + "[data-due]").innerText()) === "$298" && /2 家门店：每月 298 美元/.test(await p.locator(V + "[data-terms]").innerText()), await p.locator(V + "[data-pay]").innerText()); await shot(p, "5-chinese");
     ok("chinese: to Stripe", await toStripe(p)); const s = await last();
-    ok("chinese: Stripe is asked for two, in Chinese", s.metadata.stores === "2" && s.metadata.interval === "month" && s.metadata.lang === "zh" && (await p.locator("#qty").innerText()) === "2" && /每家门店每月 179 美元/.test(await p.locator("#msg").innerText()), JSON.stringify(s.metadata));
+    ok("chinese: Stripe is asked for two, in Chinese", s.metadata.stores === "2" && s.metadata.interval === "month" && s.metadata.lang === "zh" && (await p.locator("#qty").innerText()) === "2" && /每家门店每月 149 美元/.test(await p.locator("#msg").innerText()), JSON.stringify(s.metadata));
     await payAt(p, mail); ok("chinese: a password opens the workspace", await setPassword(p), (await text(p)).slice(0, 400));
     const [w] = await owned(mail);
     ok("chinese: it's named for the shop, in Jersey City, with both stores paid", w?.paid === true && w.plan === "store_monthly" && w.bought === 2 && /奶茶店/.test(w.name) && !/市奶茶店$/.test(w.name.replace("泽西市", "")), JSON.stringify(w));
@@ -232,7 +232,7 @@ const WALKS = {
   async page() {   // the page by itself: links that name a store, its limits, and its width
     const { p, end } = await person({ width: 1280 });
     await p.goto(base + "/start?for=hot%20pot%20restaurant%20in%20houston&stores=10&billing=month"); await appear(p, V + ".st-row");
-    ok("the page: a link in a chat opens on the store it names", /Your hot pot restaurant, open in Houston/.test(await p.locator(V + "h1").innerText()) && (await p.locator(V + "[data-due]").innerText()) === "$1,790", await p.locator(V + "h1").innerText());
+    ok("the page: a link in a chat opens on the store it names", /Your hot pot restaurant, open in Houston/.test(await p.locator(V + "h1").innerText()) && (await p.locator(V + "[data-due]").innerText()) === "$1,490", await p.locator(V + "h1").innerText());
     ok("the page: at ten stores every new license is included", /Every new license is included\./.test(await p.locator(V + "[data-plus]").innerText()));
     for (let i = 0; i < 45; i++) await p.locator(V + '[data-step="1"]').click({ force: true }).catch(() => {});
     ok(`the page: stops at ${MAX} stores, as the server does`, (await p.locator(V + "[data-stores]").innerText()) === String(MAX) && new RegExp(`MAX_STORES = ${MAX};`).test(readFileSync(join(ROOT, "supabase/functions/buy/logic.ts"), "utf8")));
