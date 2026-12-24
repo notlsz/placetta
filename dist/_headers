@@ -1,8 +1,12 @@
 /*
+  X-Robots-Tag: all
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+/work*
+  X-Robots-Tag: noindex
 /mine*
+  X-Robots-Tag: noindex
   Referrer-Policy: no-referrer
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://esquxzcfsylffuijvzec.supabase.co; frame-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
 /fonts/*
