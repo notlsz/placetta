@@ -4,6 +4,7 @@
 
 Run by Placetta Inc., Palo Alto, California. Free check: type a shop's website and see sites that copy it. $99 once to take down one fake (letters to the registrar, host, Google and Microsoft, robot checks, automatic refund if it's still up after 14 days). $49 a month to watch for new fakes.
 
+- [Somebody copied my shop, what now?](https://fakemustache.placetta.pages.dev/copied): eight free steps, who can switch a fake off, and a copyright notice to copy
 - [Free check](https://fakemustache.placetta.pages.dev/): find sites pretending to be a shop
 - [Terms](https://fakemustache.placetta.pages.dev/terms)
 - [Privacy](https://fakemustache.placetta.pages.dev/privacy)
