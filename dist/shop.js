@@ -33,7 +33,7 @@ function draw(force) {
     const gone = ok.filter((x) => x.sold && x !== l), back = past.filter((x) => !x.sold && x !== l);
     $("#none").hidden = ok.some((x) => x.sold); $("#gone").hidden = !gone.length; $("#gonecards").innerHTML = gone.reverse().map((x) => `<article class="lot"><img src="${C.root}lots/${x.id}.webp" alt=""><div><strong>${x.name}</strong><span>${T("Taken for", "成交价")} ${money(x.sold.cents)}</span></div></article>`).join("");
     $("#back").hidden = !back.length; $("#backcards").innerHTML = back.reverse().map((x) => `<article class="lot"><img src="${C.root}lots/${x.id}.webp" alt=""><div><strong>${x.name}</strong><button class="btn" data-take="${x.id}">${T(`Take it for ${money(priceAt(x, t))}`, `${money(priceAt(x, t))} 拿下`)}</button></div></article>`).join("");
-    document.title = state === "open" ? `${money(p)} ${T("and falling: ", "还在降：")}${l.name}` : C.t.title; shown = key; if (bidding.on) price();
+    document.title = state === "open" ? `${money(p)} ${T("and falling: ", "还在降：")}${l.name}` : C.t.title; shown = key; if (bidding.on) price(); if (!first) stick();
   }
   const left = span(60000 - ((t - l.opens) % 60000)), low = p !== null && p <= l.floor;
   if (state === "soon") put($("#cd"), span(l.opens - t));
@@ -42,7 +42,7 @@ function draw(force) {
 }
 
 /* the sign you can write on */
-function dress() { const c = cur.colors ?? []; $("#sw").innerHTML = c.map((x) => `<button type="button" role="radio" data-c="${x}" style="background:${x}" aria-label="${x}"></button>`).join(""); $("#sw").hidden = !c.length; $("#call").placeholder = cur.name; $("#call").value = mine.name ?? ""; $("#call").readOnly = !!cur.sold; name(); $("#glass iframe")?.remove(); $$("#glass img").forEach((x) => (x.style.visibility = "")); glass(); }
+function dress() { const c = cur.colors ?? []; $("#sw").innerHTML = c.map((x) => `<button type="button" role="radio" data-c="${x}" style="background:${x}" aria-label="${cur[C.lang].paints?.[c.indexOf(x)] ?? x}"></button>`).join(""); $("#sw").hidden = !c.length; $("#call").placeholder = cur.name; $("#call").value = mine.name ?? ""; $("#call").readOnly = !!cur.sold; name(); $("#glass iframe")?.remove(); $$("#glass img").forEach((x) => (x.style.visibility = "")); glass(); }
 function name(save) {
   const n = (mine.name || cur.name).trim(), c = cur.colors?.includes(mine.color) ? mine.color : cur.colors?.[0]; $$("[data-name]").forEach((x) => put(x, n)); if (c) $("#store").style.setProperty("--c", c); $$("#sw button").forEach((b) => b.setAttribute("aria-checked", b.dataset.c === c));
   if (save) { try { localStorage.setItem("no:mine", JSON.stringify(mine)); } catch {} ping("name"); } // the shop in the window hears about it and repaints itself
@@ -78,7 +78,7 @@ $("#pic").onclick = $("#peek").onclick = () => enter(true); $("#walk").onclick =
 if (Date.now() > Date.parse(C.tree)) $("#gift").hidden = true;
 addEventListener("pageshow", (e) => { if (e.persisted) { shown = ""; $$("#take,#hold,[data-now]").forEach((b) => (b.disabled = false)); look(); } }); // back from Stripe
 draw(); look(); setInterval(draw, 1000); setInterval(look, 20000); document.addEventListener("visibilitychange", () => document.hidden || look());
-// the price follows you down the page, and steps aside when a real button is in view
-const seen = new Set(), stick = () => ($("#stick").hidden = document.body.dataset.state !== "open" || seen.size > 0 || scrollY < 200), eye = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))); stick(); }); eye.observe($("#say")); eye.observe($("#last")); addEventListener("scroll", stick, { passive: true });
+// whenever no buying button is on the screen, a slim bar carries the price and one
+const seen = new Set(), stick = () => ($("#stick").hidden = document.body.dataset.state !== "open" || seen.size > 0 || bidding.on), eye = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))); stick(); }, { threshold: 0.5 }); [$("#take"), $("#last .btn")].forEach((x) => eye.observe(x));
 if (matchMedia("(min-width:821px) and (prefers-reduced-motion:no-preference)").matches && !navigator.connection?.saveData) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); enter(false); } }, { threshold: 0.45 }).observe($("#frame")); // on a laptop the door is open when you get there
 try { if (!sessionStorage.getItem("no:v")) { sessionStorage.setItem("no:v", "1"); ping("visit"); } } catch {}

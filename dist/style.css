@@ -112,9 +112,10 @@ body:has(>.plain){min-height:100svh;display:flex;flex-direction:column}body>.pla
 
 @media (max-width:820px){
   body{font-size:19px}.board{min-height:0;padding-bottom:var(--gut)}.bar{height:60px}
-  .letters{flex-direction:column;font-size:48.5vw;gap:.03em;margin:0 -.02em;padding-bottom:.07em}.letters.one{font-size:46vw}
-  :lang(zh-Hans) .letters{font-size:44.5vw;line-height:.98;margin:-.04em 0 .05em}:lang(zh-Hans) .letters.one{font-size:29.6vw}
-  .card{grid-template-columns:minmax(0,1fr);gap:30px}.price b{font-size:26vw}.price s{font-size:23px}.price{gap:8px 16px;flex-wrap:wrap}.price .tick{width:100%}.tick{font-size:19px}.price .at{font-size:21px}.bidding .what{display:block}
+  .letters{flex-direction:column;font-stretch:100%;font-size:31.2vw;letter-spacing:-.02em;gap:.04em;margin:0 -.02em;padding-bottom:.09em}.letters.one{font-size:30vw}
+  :lang(zh-Hans) .letters{font-size:44.5vw;line-height:.98;transform:scaleY(.6);transform-origin:0 0;margin:-1vw 0 -33vw}:lang(zh-Hans) .letters.one{font-size:29.6vw;margin-bottom:-11vw}
+  .card{padding:18px 20px 22px;grid-template-columns:minmax(0,1fr);gap:30px}.say{gap:14px}.intro{gap:8px}h1.hand{font-size:clamp(28px,7.9vw,40px)}.what{font-size:18px;line-height:1.36}
+  .price{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}.price b{font-size:min(23.5vw,150px);grid-row:1/span 2}.price s{font-size:24px;justify-self:start;align-self:end}.price .tick{align-self:start;word-break:keep-all}.price b:last-child{align-self:center}.tick{font-size:17px}.price .at{font-size:20px;align-self:end}.bidding .what{display:block}
   .go .btn{width:100%}.go{gap:12px}.once{text-align:center}.last .tick{width:100%;text-align:center}.bid output{font-size:25vw}
   .sw button{width:44px;height:44px}.sw{width:100%;justify-content:space-between}.fascia input{height:68px;font-size:32px;padding:0 116px 0 16px}
   .glass{aspect-ratio:16/10}.pic{min-height:0}.row{grid-template-columns:minmax(0,1fr)}
@@ -124,7 +125,12 @@ body:has(>.plain){min-height:100svh;display:flex;flex-direction:column}body>.pla
   .deed .letters{flex-direction:row}footer{padding-bottom:110px}
 }
 @media (max-width:360px){.sw button{width:38px;height:38px}}
-@media (min-width:821px) and (max-height:760px){.letters{font-size:min(26.7vw,46vh);justify-content:flex-start;gap:.2em}}
+/* a short screen: the sign goes wide instead of tall, so the button is on the first screen */
+@media (min-width:821px) and (max-height:870px){
+  .bar{height:58px}.letters{font-stretch:100%;font-size:17.1vw;letter-spacing:-.02em}.letters.one{font-size:17.1vw}
+  :lang(zh-Hans) .letters,:lang(zh-Hans) .letters.one{font-size:22.5vw;transform:scaleY(.6);transform-origin:0 0;margin-bottom:-8.7vw}
+  .card{padding-top:clamp(16px,1.8vw,26px);padding-bottom:clamp(16px,1.8vw,26px)}.say{gap:12px}.intro{gap:8px}.price b{font-size:clamp(84px,8vw,124px)}.fascia input{height:64px}.pic{min-height:210px}.board{padding-bottom:20px}
+}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 .flip{animation:flip .5s}@keyframes flip{0%{transform:translateY(-.12em) rotate(-3deg);opacity:.2}60%{transform:rotate(1deg)}100%{transform:none;opacity:1}}
 @media print{body>*:not(main),main>*:not(.deed),.stick{display:none!important}main{padding:0!important}.deed{-webkit-print-color-adjust:exact;print-color-adjust:exact;page-break-inside:avoid}@page{margin:14mm}}
