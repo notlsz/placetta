@@ -15212,3 +15212,13 @@ Rule: a wait on a person has an end. A business day after the time given, the ow
 without it (`gloveLate`, file/logic.ts; `specialistLate`, monitor/initiative.ts), and the team still has it. What waits is
 counted beside Queue wherever a member of the team is in the app (`team_waiting`). A promised day is a business day:
 src/holidays.ts, one list for the app, the functions and the database.
+
+## 2026-12-24: a new check held every deploy, because its yardstick measured the wrong engine
+What was wrong: `test:cpu` gives an instance production's processor time, brought to the speed of the machine it runs on. On
+GitHub's it gave 456 ms where about 850 was right, so every job died on it, and nothing deployed for anyone until it was mended.
+Why: the speed was a loop of patterns and new code timed by the test's own Deno, which GitHub's machine ran 2.4 times as fast
+as this one, while it started the function itself only a fifth faster. And the check had only ever run where it was written.
+Rule: a yardstick is a piece of the thing measured, on the same engine and by the same meter (`RULER`, scripts/e2e/cpu.ts: a
+form drawn, filled and written on Supabase's runtime), taken again before every retry. A check that times something first runs
+where it will live without holding anything (`continue-on-error`), and holds a deploy once its numbers there are known. In CI,
+one instance more than a job should take is a warning; a job that doesn't end is a failure.

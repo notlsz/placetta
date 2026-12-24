@@ -340,7 +340,10 @@ jobs:
           PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/run.ts
       # What a job costs the server (scripts/e2e/cpu.ts): on Supabase's own runtime, at the limits production gives an
       # instance, every job ends done, and one that needs more than an instance crosses to the next with nothing done twice
+      # It warns and doesn't hold a deploy until a few runs have shown its yardstick holds on GitHub's machines: its first
+      # one failed there on limits half the size of production's (docs/LESSONS.md, 2026-12-24)
       - name: Processor time of a job
+        continue-on-error: true
         run: |
           PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
           PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/cpu.ts
