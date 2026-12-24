@@ -343,10 +343,10 @@
   window.placettaSnow = { start, button };
 
   // the landing: the start box in the hero, and the sample plan's card under it, where the run is
-  const hero = document.getElementById("top"), box = document.querySelector("#top .starter"), card = document.getElementById("spCard");
+  const hero = document.getElementById("top"), box = document.querySelector("#top .desk") || document.querySelector("#top .starter"), card = document.getElementById("spCard");
   if (!hero || !box || !hero.classList.contains("hero")) return;
   // never deeper than the room above the box: the words over it stay in the clear
-  const room = () => { const b = box.getBoundingClientRect(), a = [...document.querySelectorAll("#top .hsub,#top .hsubm,#top h1")].map(x => x.getBoundingClientRect()).filter(r => r.width && r.bottom <= b.top + 1 && r.right > b.left).map(r => r.bottom); return a.length ? b.top - Math.max(...a) : 20; };
+  const room = () => { const b = box.getBoundingClientRect(), a = [...document.querySelectorAll("#top .hsub,#top .hsubm,#top .hhow,#top h1")].map(x => x.getBoundingClientRect()).filter(r => r.width && r.bottom <= b.top + 1 && r.right > b.left).map(r => r.bottom); return a.length ? b.top - Math.max(...a) : 20; };
   const video = document.getElementById("hVid"), snow = start({ over: hero, behind: hero.querySelector(".hin"), stage: card || box, wrap: card && card.closest(".sp-stage"), photo: (video && video.poster) || "/media/street.webp", hands: true, target: box.querySelector("input"), z: 4,
     ledges: [{ el: box, get cap() { return clamp(room() - 5, 0, 19); } }, ...(card ? [{ el: card, get cap() { return window.innerWidth < 700 ? 25 : 38; }, ride: true }] : [])] });
   if (!snow) return;

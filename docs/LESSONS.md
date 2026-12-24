@@ -15383,3 +15383,87 @@ Why: the question was whether a visa is needed, and "which visa it is and where 
 Rule: an answer says for whom. A sentence that names neither the traveler's passport nor everyone who comes is a fact about a
 visa and not about them: shown as part of an answer, with the question still open (`saysWhom` in research/logic.ts, beside the
 second reading).
+## 2026-12-24: the first screen never said what is for sale
+What was wrong: the landing's first screen said where a brand ends up, and nowhere what Placetta does or what can be bought
+today. A visa, sold on its own page, was a word in the menu. The FDA's renewal, which the law puts at December 31, was a line
+in the price table, far down. A visitor had to scroll and read to learn there was something to buy.
+Why: every page was built, scored and tested by itself, and each passed. Nobody asked of the first screen the two questions
+a stranger asks: what do you do, and what can I have done today?
+Rule: the first screen names each thing that is sold, the price it starts from and what happens if it can't be done, and
+leads to its page in one press. What has a deadline is on it while the deadline is open, counts the days, and closes
+itself with the page it leads to. What it says is held to what that page and its checkout say (npm run test:seo, "the
+first screen's doors say what their pages sell"; npm run test:doors).
+
+## 2026-12-24: "charged only when it's approved", and the terms say otherwise
+What was wrong: the price card said a new license is "charged only when it's approved". The terms, the approval card and
+src/pricing.ts (OUTCOME_RULE) charge it too when the agency turns it down for the owner's own reasons: zoning, wrong
+information, or the owner withdrew it. The Chinese never said "only".
+Why: the sentence was shortened for the card, and the word that went in to make it stronger made it untrue.
+Rule: a price is shortened by leaving words out, never by adding one. "Only", "never", "always" and "every" about money
+are checked against the terms (npm run test:seo).
+
+## 2026-12-24: India's forms stood under Indiana (found building the wall of forms)
+What was wrong: on the guides' own form pages, forms of India, Moldova and the Seychelles were labelled Indiana, Maryland
+and South Carolina. IN, MD and SC are both a country's code and a state's.
+Why: the place was looked up in the table of US states first, without asking which country the form is from.
+Rule: two letters are a state only inside the United States. A list of everything, seen at once, finds what page-by-page
+checks don't: the wall showed the three in a minute.
+
+## 2026-12-24: Traditional pages with a Simplified header
+What was wrong: the pages at /zh-hant/ built on the info pages' shell (the FDA renewal, the store, the trademark) had a
+Traditional article under a Simplified menu and footer, and said lang="zh-CN" to screen readers once their script ran.
+Why: the article is turned to Traditional when it's built, and the shell's words are written by its script, in Simplified.
+Rule: a page published in Traditional says so to the switch (data-zh-script) and runs Traditional copies of the scripts
+that write on it (pinHant in scripts/seo/build.mjs). npm run test:doors reads /zh-hant/why from its header to its footer.
+
+## 2026-12-24: a page was about to promise a number no page would print (caught before it was live)
+What was wrong: /why asks to be judged on one number, the share of filings an agency approves the first time, and points to
+/stats for it. /stats had five lines and that wasn't one of them, and nothing in the database worked it out. The growth log
+said this week's FDA renewals would count toward /stats; they're kept in a table /stats never reads.
+Why: the sentence was written from memory of what /stats is for, not from the page.
+Rule: a page that points to another for a fact is checked against that page before it's published: open it and find the
+line. The number and the count of renewals now have theirs (20261224200000_first_time_yes.sql), and test:seo holds the two
+pages together.
+
+## 2026-12-24: the first screen asked before it showed anything
+What was wrong: the first screen said what is for sale and at what price, and still asked a stranger to type before it
+showed them any work. Typing brought a list of licenses, and our own page for investors says "software sells lists". The
+finished thing, an agency's own form filled in, was three steps past the payment, where nobody who hadn't paid could see it.
+Why: the page was written from what a visitor should do, not from what they should see. The product held 101 agency PDFs
+and knew where every answer goes on them, and the website had never been told.
+Rule: the first screen shows the finished work, made by the code that makes a customer's (scripts/seo/papers.mts takes the
+answers from src/forms/fill.ts), before it asks for anything; what a visitor types changes that work in front of them.
+An example says it is one, its shop is made up, and its answers agree with each other: a form with an LLC's name and "sole
+proprietor" ticked is worse than none.
+
+## 2026-12-24: an answer lost its last letter to the browser's clock (caught before it was live)
+What was wrong: the answers on that form are written letter by letter, a stepped clip that opens to the end. About one in
+three stayed one step short for good: "Mei Che", "(213) 555-014". The animation said it had finished; its clock had stopped
+at 3402.9999999999995 of 3403 milliseconds, and a stepped animation rounds that down to the step before.
+Why: it was looked at while it played, and the end was taken for granted. A smooth animation hides the same rounding.
+Rule: a stepped animation ends past the last thing it has to show, so one step short is still whole. A test reads the page
+after everything on it has finished, not while it moves (npm run test:doors, "once written, every answer is whole").
+
+## 2026-12-24: "your visa, ready" (caught before it was live)
+What was wrong: the visa's door on the new first screen promised "Your visa, ready", and what is sold is the application:
+Odelia prepares it and the traveler submits it, as /visas answers when asked. The Chinese said it right.
+Why: the headline was written to match the other two, and nobody read it against the page behind the door.
+Rule: a door's words are read against the answers of the page it opens, in both languages, before a price stands beside them.
+
+## 2026-12-24: the first screen dropped 40px at 1024 (caught before it was live)
+What was wrong: with the form beside it, the column that holds the three ready plans is 519px wide on a small laptop. Two of
+them fit. The third fell to a line of its own the moment the plans arrived, a second or two in, and pushed everything
+under it down 40px. A line in the tagline had also been cut into two pieces to keep three words together, and the second
+piece moved 20px when the page's font arrived.
+Why: the new layout was looked at once it had settled, at every width, and never while it loaded. The row that waits for
+the plans was still as tall as the one line it had needed in the old, wider column.
+Rule: whatever is written in after the page draws takes the room that was kept for it: where fewer fit, fewer are shown.
+Words are kept together with spaces that don't break, not with an element of their own.
+
+## 2026-12-24: a deadline that fit here was cut on CI's machine (caught in trial)
+What was wrong: "Dec 31, 11:59 PM ET" had 18px to spare on a 375px phone here, and lost its end on CI's machine, whose
+browser sets each letter to a whole pixel.
+Why: 18px is less than the difference between two fonts, and a visitor's phone picks its own.
+Rule: a fact in a narrow box is written short enough to keep a quarter of the box free, and what qualifies it (the time
+zone) goes in its label. A browser test that measures words starts its browser with --font-render-hinting=none, as
+visitors' browsers do. A suite that is new to CI is tried there from a side branch first: that is what found this.
