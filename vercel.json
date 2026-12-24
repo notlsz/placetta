@@ -667,6 +667,15 @@
       ]
     },
     {
+      "source": "/pull-list/(.*)",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(), camera=(self), geolocation=(), payment=()"
+        }
+      ]
+    },
+    {
       "source": "/app/(.*)",
       "headers": [
         {

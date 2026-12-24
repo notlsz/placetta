@@ -4,6 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { addressBox, addressOf, composedFields, composedValue, countryCodeOf, siteCountry, dateOf, datePart, dateFormat, deriveValue, derivedOption, nameOf, namePart, partsCover, personField, readingsFor, shownOnPage, telOf, telPart, usAddressOf, type FieldText } from "../src/derive.ts";
+import { plainName } from "../src/derive.ts";
 import { fieldFor, optionFor, reviewMismatch, type Control } from "../src/guards.ts";
 import type { Payload } from "../src/types.ts";
 
@@ -2291,4 +2292,25 @@ test("a seat beside a phone, a count or an ID says whose it is; 'X number of the
   }
   // a glued email word asks for an email, never the address ("전자우편주소", "电子邮件地址")
   for (const l of ["전자우편주소", "电子邮件地址"]) { assert.ok(ok("contato@sabordocerrado.example", l), l); assert.equal(ok(seat, l), false, l); }
+});
+
+test("an approved date whose numbers leave two readings is read as its own line says, else as the agency reads it, else in no part box", () => {
+  const box = (label: string, max?: number) => ({ selector: label, label, name: "", id: "", type: "text", tag: "input", hint: "", autocomplete: "", value: "", required: false, ...(max ? { max } : {}) }) as Control;
+  const three = [box("Month", 2), box("Day", 2), box("Year", 4)], P1 = (en: string, zh = "") => ({ fields: [{ label: { en, zh }, value: "03/08/1990" }] }) as never;
+  const reads = (p: never, site: string) => ["03", "08"].map((v) => (fieldFor(v, p, three[0], three, site) ? v : "")).join("") + "|" + ["03", "08"].map((v) => (fieldFor(v, p, three[1], three, site) ? v : "")).join("") + "|" + (fieldFor("1990", p, three[2], three, site) ? "1990" : "");
+  assert.equal(reads(P1("Date of birth (mm/dd/yyyy)"), "https://x.test/"), "03|08|1990");
+  assert.equal(reads(P1("Date of birth (dd/mm/yyyy)"), "https://x.test/"), "08|03|1990");
+  assert.equal(reads(P1("Date of birth", "出生日期（日/月/年）"), "https://evisa.test/"), "08|03|1990");
+  assert.equal(reads(P1("Date of birth"), "https://dos.ny.gov/"), "03|08|1990", "a US agency reads the month first");
+  assert.equal(reads(P1("Date of birth"), "https://aca-prod.accela.com/SF"), "03|08|1990");
+  assert.equal(reads(P1("Date of birth"), "https://x.test/"), "||", "nobody can tell: it goes to the person");
+  assert.equal(reads(P1("Date of birth (dd/mm/yyyy)"), "https://dos.ny.gov/"), "08|03|1990", "what the owner approved wins over the agency's habit");
+});
+
+test("a box's name in the page's code: the site's machinery isn't English", () => {
+  const box = (label: string, over: Partial<Control>) => ({ selector: label, label, name: "", id: "", type: "text", tag: "input", hint: "", autocomplete: "", value: "", required: false, ...over }) as Control;
+  const p = { fields: [{ label: { en: "Surname", zh: "姓" }, value: "Chen" }, { label: { en: "Given names", zh: "名" }, value: "Mei" }] } as never;
+  assert.ok(fieldFor("Chen", p, box("Surname:", { id: "ctl00_PlaceHolderMain_attributes_txtLast", name: "ctl00$PlaceHolderMain$attributes$txtLast" })), "every box on an Accela portal carries the platform's own words");
+  assert.equal(fieldFor("Chen", p, box("Father's surname", {})), null, "somebody else's surname is still somebody else's");
+  assert.deepEqual(["ctl00_PlaceHolderMain_q1", "q12_year", "q12y", "mat-input-4", "applicant[last_name]", "address1"].map(plainName), ["", "year", "", "input", "applicant_last_name", "address1"]);
 });

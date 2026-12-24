@@ -1022,6 +1022,9 @@ export async function uploadForm(ws: string, appId: string, name: string, bytes:
   return path;
 }
 
+/** The real street around an address, read once from the open map by the server and kept there (src/road/place.ts). */
+export const streetOf = (address: string) => fn<{ place: unknown }>("street", { address }).then(x => x.place);
+
 async function fn<T>(name: string, body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase().functions.invoke(name, { body });
   if (error) {

@@ -16,6 +16,7 @@ import { FilerLabeler, FilerModel } from "./model.ts";
 import { Router, usableSeats } from "./llm.ts";
 import { PLAYBOOKS, playbookFor } from "./playbooks.ts";
 import { nearestForm, type Outline } from "./nearest.ts";
+import type { Lexicon } from "./mold.ts";
 import { checkAll, findingsOf, probeDue, probesOf } from "./probe.ts";
 import { ParkLot, type Route, Worker, type Session } from "./run.ts";
 import { dbKey, SupabaseStore } from "./store.ts";
@@ -180,6 +181,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
     return library.list;
   };
+  // The words confirmed filings proved mean an approved line, for a page nobody has filed (mold.ts sight): read the same way.
+  // Without them (a database older than the function) she still fills the boxes asked in an approved line's own words.
+  let words: { at: number; map: Lexicon } = { at: 0, map: new Map() };
+  const lexicon = async () => {
+    if (Date.now() - words.at > 15 * 60_000) {
+      const map = await store0.lexicon().catch((e) => { console.error("filer: lexicon", e instanceof Error ? e.message : e); return null; });
+      words = { at: Date.now(), map: map ?? words.map };
+    }
+    return words.map;
+  };
   const lock = new KeyLock();
   // a run waiting on a person parks its browser here and frees its slot for the next filing (run.ts ParkLot)
   const park = new ParkLot(4, (p) => live.close(p.liveToken));
@@ -192,7 +203,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // one router per slot: its filing steps and teach mode's labels share the order and which seats are sitting out
     const router = new Router();
     const w = new Worker({ signer, store, model: new FilerModel(router), open, portalOf: (id) => DEST[id]?.portal ?? null,
-      routeOf, altOf, playbookOf: playbookFor, analogOf: async (w) => nearestForm(w, PLAYBOOKS, await learned()), lock, park, labeler: new FilerLabeler(router).label, live, cards: cardsOn(process.env), ...settings() });
+      routeOf, altOf, playbookOf: playbookFor, analogOf: async (w) => nearestForm(w, PLAYBOOKS, await learned()), lexiconOf: lexicon, lock, park, labeler: new FilerLabeler(router).label, live, cards: cardsOn(process.env), ...settings() });
     for (;;) {
       try {
         health.running++;
