@@ -125,10 +125,10 @@ legend{font-weight:700;font-size:19px;padding:0;margin:0 0 10px}
 .tell h1{font-size:clamp(32px,min(6.2svh,7.6vw),60px);margin-top:6px;position:relative;z-index:3}.tell p{font-size:clamp(17px,2.3svh,21px);font-weight:600;margin-top:8px;min-height:1.5em;color:var(--soft)}
 .spot{position:relative;align-self:end;z-index:2;pointer-events:none}
 .scene .lights{position:absolute;left:-30px;right:-30px;top:-2px;width:calc(100% + 60px);height:64px}
-.plat .booth{max-width:none;width:min(84vw,calc((100svh - 372px)*.88),470px)}
-.queue{position:absolute;left:50%;bottom:0;height:0}
+.plat .booth{max-width:none;width:clamp(150px,min(90vw,calc(65svh - 150px)),470px)}
+.queue{position:absolute;left:50%;bottom:-9px;height:0}   /* in front of the shop, and never taller than the space under its sign */
 .cust{position:absolute;bottom:0;left:0;width:0;transition:transform 1s cubic-bezier(.4,.1,.3,1)}
-.cust img{width:clamp(46px,7.6svh,64px);margin-left:calc(clamp(46px,7.6svh,64px)/-2);scale:-1 1;animation:step .5s calc(var(--w,0)*-90ms) ease-in-out infinite alternate}
+.cust img{width:var(--a,54px);margin-left:calc(var(--a,54px)/-2);scale:-1 1;animation:step .5s calc(var(--w,0)*-90ms) ease-in-out infinite alternate}
 .cust.on img{animation:hop .55s .75s cubic-bezier(.3,0,.4,1) 2}
 @keyframes hop{50%{transform:translateY(-34%)}}
 @keyframes step{from{transform:rotate(-3.5deg)}to{transform:translateY(-3px) rotate(3.5deg)}}
@@ -143,7 +143,7 @@ legend{font-weight:700;font-size:19px;padding:0;margin:0 0 10px}
 .flakes.far{inset:-380px 0 0;opacity:.35;background-image:radial-gradient(2px 2px at 104px 184px,#fff 96%,transparent),radial-gradient(3px 3px at 173px 97px,#fff 96%,transparent),radial-gradient(2px 2px at 173px 155px,#fff 96%,transparent),radial-gradient(2px 2px at 58px 184px,#fff 96%,transparent),radial-gradient(2px 2px at 81px 300px,#fff 96%,transparent),radial-gradient(2px 2px at 311px 329px,#fff 96%,transparent),radial-gradient(2px 2px at 12px 329px,#fff 96%,transparent),radial-gradient(3px 3px at 35px 242px,#fff 96%,transparent);background-size:370px 370px;animation:fall2 38s linear infinite}
 @keyframes fall{to{transform:translate(46px,540px)}}@keyframes fall2{to{transform:translate(-30px,370px)}}
 
-[data-page=for] .air{padding-top:max(56px,2.4svh)}[data-page=for] .plat .booth{width:min(84vw,calc((100svh - 408px)*.88),470px)}
+[data-page=for] .air{padding-top:max(56px,2.4svh)}[data-page=for] .plat .booth{width:clamp(150px,min(90vw,calc(65svh - 184px)),470px)}
 /* a receipt */
 .rc{display:block;position:relative;background:#FFFDF6;color:#17224D;font:500 15px/1.5 var(--till);text-align:left;padding:24px 22px 30px;-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,conic-gradient(from -45deg at 50% 100%,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 9px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,conic-gradient(from -45deg at 50% 100%,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 9px repeat-x}
 .rs{display:block;font:400 24px/1.1 var(--display);text-align:center;margin-bottom:14px}
@@ -157,6 +157,7 @@ dialog.stage{border:0;padding:0;margin:0;width:100vw;max-width:none;height:100vh
 dialog.stage::backdrop{background:#111A3A}
 .stage .close{all:unset;cursor:pointer;position:absolute;right:14px;top:10px;z-index:9;min-height:44px;padding:0 14px;display:flex;align-items:center;font-weight:700;color:var(--ink);background:var(--cream);border-radius:22px}.stage .close:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 .stage .scene{height:100%}
+.stage .acts{padding-bottom:calc(max(18px,3.4svh) + 46px);min-height:calc(126px + max(18px,3.4svh))}.stage .slip{bottom:calc(134px + max(18px,3.4svh))}.stage .plat .booth{width:clamp(150px,min(90vw,calc(65svh - 190px)),470px)}   /* room for the offer, so nobody in line stands behind it */
 .stage .after{position:absolute;left:0;right:0;bottom:0;padding:14px 20px max(18px,3.4svh);z-index:8;display:grid;gap:2px;justify-items:center;color:var(--cream)}
 .stage .after .btn{max-width:380px;background:var(--amber);color:var(--ink)}
 .stage .again,.links button,.links a{all:unset;cursor:pointer;font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}.links :focus-visible,.stage .again:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:6px}
@@ -230,6 +231,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;margin:0 10px}
   .edit{display:flex}.edit .look{order:1}.edit .ask{order:2}
 }
 @media(max-width:420px){.give .btns{grid-template-columns:1fr}}
+@media(max-width:340px){.tell h1{font-size:26px}}
 @media(max-height:640px){.scene .tell p{min-height:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}html{scroll-behavior:auto}.walk,.flakes{display:none}}
 @media print{@page{size:5in 7in;margin:0}body{background:#fff}body>*:not(main),.give,.edit{display:none!important}main,#yours{display:block;padding:0;margin:0}.print{display:block;width:5in;height:7in}}
