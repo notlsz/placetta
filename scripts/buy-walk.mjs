@@ -18,6 +18,7 @@
    The app is the preview build (VITE_PREVIEW=1: its backend stays in the browser). The website is site/, under
    vercel.json's Content-Security-Policy. Nothing leaves this machine.
 
+   A page that asks for an address after something else is walked that far first (`office`, for /government).
    Before it: npm run beam && npm run site:check && npm run guides:build && npm run seo.
    --dir <folder>  an existing preview build (the folder that holds app/)   --out <folder>  keep a screenshot of each step */
 import { spawnSync } from "node:child_process";
@@ -169,8 +170,11 @@ await visitor(390, "the app with nothing said", async (p, { open, shot }) => {
   const scripts = f => [...readFileSync(join(SITE, f), "utf8").matchAll(/<(?:script|link)[^>]*(?:src|href)="([^"?]+\.js)/g)].map(([, u]) => join(SITE, u.startsWith("/") ? u : join(f, "..", u))).filter(existsSync).map(at => readFileSync(at, "utf8"));
   const how = f => { const js = scripts(f); return [js.some(x => x.includes("/email-check.js")), js.some(x => /mailSlip/.test(x))]; }, boxed = pages.filter(f => /type="?email/.test(readFileSync(join(SITE, f), "utf8")) || how(f)[1]);
   ok(boxed.length >= 7 && boxed.every(f => how(f).filter(Boolean).length === 1), `every page with an email box asks about a slip, one way only (${boxed.length} pages)`, boxed.filter(f => how(f).filter(Boolean).length !== 1).map(f => `${f} ${how(f)}`)); }
-for (const w of [390, 1280]) for (const [u, form, extra] of [["/partners", "form[data-pt-form], form", {}], ["/sponsor", "form[data-sp-quick]", {}], ["/government", "form[data-gov-quick]", {}]]) await visitor(w, `a mistyped address on ${u}`, async (p, { open, sent, shot }) => {
-  await open(u); const f = p.locator(form).filter({ has: p.locator("input[type=email]") }).first(), box = f.locator("input[type=email]");
+/* /government asks for an address once it has something to give: an office is found first, and its quote is behind the box */
+const WHO = { first: "Jane", last: "Okafor", org: "Test College" };
+const office = async p => { await p.fill("article:not([hidden]) [role=combobox]", "San Jose"); await p.locator("article:not([hidden]) [role=option]").first().waitFor({ timeout: 8000 }); await p.keyboard.press("Enter"); await p.locator("article:not([hidden]) form[data-gov-quick]").waitFor({ timeout: 8000 }); };
+for (const w of [390, 1280]) for (const [u, form, extra, first] of [["/partners", "form[data-pt-form], form", {}], ["/sponsor", "form[data-sp-quick]", {}], ["/government", "form[data-gov-quick]", {}, office], ["/universities", "form[data-uni-form]", WHO], ["/nonprofits", "form[data-np-form]", WHO]]) await visitor(w, `a mistyped address on ${u}`, async (p, { open, sent, shot }) => {
+  await open(u); if (first) await first(p); const f = p.locator(form).filter({ has: p.locator("input[type=email]") }).first(), box = f.locator("input[type=email]");
   if (!(await box.isVisible())) { ok(false, `${u} at ${w}: an email box in view`); return; }
   for (const [k, v] of Object.entries(extra)) await f.locator(`[name=${k}]`).fill(v);
   const before = p.url(); await box.click(); await p.waitForTimeout(250); await box.fill("jane@gmail.con"); await box.blur(); await p.waitForTimeout(80);

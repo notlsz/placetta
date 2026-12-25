@@ -1284,6 +1284,13 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         for (const n of names) seen.set(n, (seen.get(n) ?? 0) + 1);
         forEvery("look: package.json names each script once", [...seen], ([n, k]) => k === 1 || `${n}: ${k} times, and only the last one runs`);
       }
+      // Dec 25: CI calls some checks by their file and not by an npm name, so a push, which reads the names, ran none of them and
+      // didn't say so; one went red on a page that was already live. Each is run before a push or is on the list of why not.
+      {
+        const steps = readFileSync(".github/workflows/ci.yml", "utf8").split("\n").filter(l => !/^\s*#/.test(l)).join("\n"), here = readFileSync("scripts/ci-local.mjs", "utf8") + readFileSync("scripts/test-db-local.sh", "utf8");
+        const files = [...new Set(steps.match(/scripts\/[\w./-]+\.(?:mjs|mts|cjs|ts|sh|py)/g) ?? [])];
+        forEvery("push: every check CI calls by its file runs before a push, or says why not", files, f => here.includes(f) || (f === "scripts/buy-walk.mjs" && here.includes('"test:buy"')) || `${f} is only in ci.yml: add it to CMD or NOT_HERE in scripts/ci-local.mjs`);
+      }
       // Dec 25: on a laptop every info page's words began 16 px to the right of the logo over them, and 8 px to its left at 1024: the
       // header and the page each had a width of their own. They are one measure, at every width a header changes at.
       {

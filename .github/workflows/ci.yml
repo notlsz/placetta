@@ -403,7 +403,8 @@ jobs:
           fi
           PG_BIN=$PG_BIN PLAYWRIGHT=$PWD/worker/filer/node_modules/playwright-core/index.mjs node scripts/pay-walk.mjs
       # the home page, a guide, a link with someone's own words and the app opened with nothing, each to that store's plan and
-      # its pay page; and a mistyped address asked about, once, on every form (scripts/buy-walk.mjs)
+      # its pay page; and a mistyped address asked about, once, on every form (scripts/buy-walk.mjs). A push that touches the
+      # website runs this one too (scripts/ci-local.mjs)
       - name: Every way in ends on the visitor's plan and its pay page
         run: PLAYWRIGHT=$PWD/worker/filer/node_modules/playwright-core/index.mjs node scripts/buy-walk.mjs
   # docs/soc2/policies/secure-development.md and vulnerability-management.md

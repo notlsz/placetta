@@ -15840,3 +15840,14 @@ lasts 360, so it ends at 560. Alone the check passed; with CI's suites run four 
 screen, twice in a row, and held a push whose change touched no page.
 Rule: a check that measures what an animation moves waits for the animations that end (`document.getAnimations()`, each one's
 `finished`), never a fixed number of milliseconds; a check that fails only under load is a check that guessed a time.
+## 2026-12-25: CI's walk of the forms went red on a page that was already live
+What was wrong: the new `/government` asks which office you are before it asks for an address. `scripts/buy-walk.mjs`, which types a
+mistyped address into each page's box, looked for the box at once and found it hidden: 2 of its 125 checks failed on ab976d0df. The page
+was right (an office found, the slip is asked about under the box); the walk knew the old first screen. But the server functions wait for a
+commit CI has passed, so the note that tells the team about these requests stayed undeployed until the walk was put right.
+Why nothing said so before the push: `scripts/push.sh` runs every `npm run test:*` CI names, and this walk is called by its file, in a
+job named "pay". Fifteen more files were called that way and left out in silence. The two new pages have a box too, and weren't on the
+walk's list.
+Rule: a check CI calls by its file is either run by `scripts/ci-local.mjs` or on its `NOT_HERE` list with the reason, and
+`npm run test:lessons` compares the two. A push that touches the website runs `npm run test:buy`. A page that gains a form is added to
+that walk in the same commit.
