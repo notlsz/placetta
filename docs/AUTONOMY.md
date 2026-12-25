@@ -389,9 +389,12 @@ item in a row on one axis, one focus per screen).
     county prepare_application with no store named carry the job's store into the controls (ControlCtx.store, pinStore in
     src/autonomy.ts), so Never and Always allow rules, Ask me first's suite check and the changes card read the store the
     tool changes, and a held call approved later with no job running changes that store.)
-107. An address abroad written in its own script on one line: "东京都渋谷区道玄坂2-1-1" or "서울특별시 강남구 테헤란로 152" has
-    no commas, so farRead finds no city in it and it stays a fact with a hint to call update_store. Read the prefecture,
-    city and ward from the line's own order (zhFold, ZH_CITIES and the registry's city names), so a store there takes it too.
+107. (Done 2026-12-25 13:00 UTC for Japan and China: a one-line address in its own script, "東京都渋谷区道玄坂2-1-1",
+    "〒150-0043 東京都…", "上海市浦东新区世纪大道100号", is cut where its place words end (src/geo/eastLine.ts) and read by
+    farRead, so the store there takes it as typed, a floor added is a fix, another street a move card with its street in
+    the line's order, and 日本 before the line counts as the country written. Korean lines are cut too, but South Korea and
+    Taiwan are not countries update_store moves a store to (COUNTRIES), so they change nothing until they are; Kyoto
+    (京都府京都市…) and Kanagawa (神奈川県横浜市…) are cut but farPlace reads neither prefecture or city yet, now item 132.)
 108. The postal code and province on a confirmed move abroad: move_store writes street, city and country, so "1 Rue de
     Rivoli, 75001 Paris, France" confirmed is stored without 75001, and a form that asks for the postal code is typed. Carry
     the whole address the owner gave through the card (a zip or postal field on the change), as a US move keeps its ZIP.
@@ -478,6 +481,10 @@ item in a row on one axis, one focus per screen).
     whose address that is (addressFact's same-place rule), so "Scan 0042.pdf" with San Jose's address is San Jose's.
 131. An upload in a store's job is that store's: a file sent to a store's bot with no application lands in Documents
     with no store. Tie it to the job's store (a store field on Doc, read first by docStores), so the next job finds it.
+132. Kyoto and Yokohama written in Japanese: farPlace reads 京都府, 京都市, 神奈川県 and 横浜市 as no place (京都 is left out
+    because 北京都 holds it; 横浜 is in ABROAD_CITIES but 横浜市, 神奈川県 isn't read), so "京都府京都市中京区…" and
+    "神奈川県横浜市西区…" cut by eastLine still change no store. Read a prefecture with its 府 or 県 and a city with its 市 as
+    places, in an address only (farRead), never in what finds a place in a sentence.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -634,6 +641,20 @@ item in a row on one axis, one focus per screen).
 
 
 ## Log
+
+- 2026-12-25 13:00 UTC (Dec 25 8 am, Eastern), autonomy builder: an address in Japan or China written in its own script on
+  one line lands on its store (item 107; no open owner asks read this run; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104
+  still wait). Before, "東京都渋谷区道玄坂2-1-1" or "上海市浦东新区世纪大道100号" remembered as the address had no commas, so
+  farRead found no city, the store kept "Tokyo, Japan" and its open forms their empty or city-only lines, and the owner
+  typed the street on each (1 touch a form). Now src/geo/eastLine.ts cuts the line where its own place words end (都道府県,
+  省, 市, 区, 郡, 县; in Korean 특별시, 광역시, 도, 시, 구, 군), largest first, only when the street has an address number (2-1-1,
+  100号; never "上海市有2家店"), and farRead reads it as it reads "2-1-1 Dogenzaka, Shibuya, Tokyo": the store and its open
+  forms take the line as typed with the postal code kept (0 touches), a floor added is a fix, another street a move card
+  with its street in the line's own order, the same place in Latin letters still asks, and a US store moves only with 日本
+  written. 8 new checks in npm run test:agent fail without it (2 more read the cutter). No screen changed, so no
+  screenshots. Score 9.5: Sierra's and Decagon's agents take a customer's address as the customer writes it; Korea and
+  Taiwan wait on being countries a store can be in, and Kyoto and Yokohama on farPlace (item 132).
+
 - 2026-12-25 09:00 UTC (Dec 25 4 am, Eastern), autonomy builder: a store's bot finds its own store's documents first
   (item 128; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99, 104 and 107
   to 127's open ones still wait). Before, find_documents in Flushing's job listed every store's "lease" newest first and

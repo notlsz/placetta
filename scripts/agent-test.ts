@@ -22,6 +22,7 @@ import { momentsFor, type RunLog } from "../src/replay";
 import { applyVerdict } from "../src/harness";
 import { family, proven } from "../src/jobs";
 import { applyChange, confirmChange, normalizeState, type Step } from "../src/core";
+import { eastLine } from "../src/geo/eastLine";
 import { addressFact, confirmFact, factContactWhat, factStores, factToStore, labelSaysWhose } from "../src/storeContact";
 import { docStores } from "../src/storeDocs";
 import { addUsed, sourceLinks, usedBy } from "../src/sources";
@@ -4448,6 +4449,31 @@ async function addressByFact() {
   ok(upMv.w.approvals[0]?.change?.op === "move_store" && upMv.w.stores![0].address === TK, "update_store abroad: another street is still a move on its card");
   const upAskTk = await agent({ ws: { ...tk.w, controls: { autonomy: "ask" as const } }, prompt: "3rd floor.", script: [() => ask(["update_store", { store_id: "tk", address: "2-1-1 Dogenzaka 3F, Shibuya", city: "Tokyo", country: "Japan" }]), () => say("Done.")] });
   eq([upAskTk.w.approvals.map(a => a.change?.op), upAskTk.w.stores![0].address], [["held"], TK], "Ask me first: the floor added abroad waits on the changes card");
+
+  // item 107: the address written in its own script on one line, largest place first, with no commas
+  const JA = "東京都渋谷区道玄坂2-1-1";
+  eq([eastLine(JA), eastLine("〒150-0043 東京都渋谷区道玄坂2-1-1")?.post, eastLine("大阪府大阪市北区梅田1-1")?.units, eastLine("上海市浦东新区世纪大道100号")?.units, eastLine("广东省深圳市南山区科技园路1号")?.units, eastLine("서울특별시 강남구 테헤란로 152")?.units, eastLine("日本東京都渋谷区道玄坂2-1-1")?.country],
+    [{ units: ["東京都", "渋谷区"], street: "道玄坂2-1-1", sep: "", line: JA }, "〒150-0043", ["大阪府", "大阪市", "北区"], ["上海市", "浦东新区"], ["广东省", "深圳市", "南山区"], ["서울특별시", "강남구"], "日本"],
+    "a one-line address in Japanese, Chinese or Korean is cut where its own place words end, largest first");
+  eq(["在东京开奶茶店", "我们在上海市有2家店", "东京都", "東京都渋谷区", "Tokyo, Japan", "136-20 Roosevelt Ave, Flushing, NY 11354", "東京都渋谷区道玄坂2-1-1, Japan"].map(x => eastLine(x)), [null, null, null, null, null, null, null],
+    "a sentence, a count, a city alone, a place with no number, a line in Latin letters and a line already between commas are no such address");
+  const jaFix = await go({ label: "Address", value: JA }, tokyo), jp = callNamed(jaFix, "remember")[0];
+  ok(jp.ok && jaFix.w.stores![0].address === `${JA}, Japan` && line(jaFix.w, "tax") === `${JA}, Japan` && line(jaFix.w, "health") === `${JA}, Japan` && !jaFix.w.approvals.length && jaFix.w.apps.find(a => a.id === "health")!.status === "draft",
+    "abroad, in its own script: a store with only its city takes the street from the one line, as typed, and its open forms do too", [jp.parsed, jaFix.w.stores![0].address]);
+  const jaPost = await go({ label: "Address", value: `〒150-0043 ${JA}` }, tokyo);
+  ok(jaPost.w.stores![0].address === `〒150-0043 ${JA}, Japan`, "the postal code written before it is kept", jaPost.w.stores![0].address);
+  const jaFloor = await go({ label: "Address", value: `${JA} 3階` }, jaFix.w), jaSame = await go({ label: "Address", value: JA }, jaFix.w);
+  ok(jaFloor.w.stores![0].address === `${JA} 3階, Japan` && !jaFloor.w.approvals.length && jaSame.w.stores![0].address === `${JA}, Japan` && !jaSame.w.approvals.length, "a floor added is a fix, the same line again changes nothing", [jaFloor.w.stores![0].address, jaSame.w.approvals.length]);
+  const jaGinza = await go({ label: "Address", value: "東京都中央区銀座5-1" }, jaFix.w), jg = jaGinza.w.approvals[0];
+  ok(jg?.change?.op === "move_store" && jg.change.city === "Tokyo" && jg.change.country?.en === "Japan" && jg.change.address === "中央区銀座5-1" && jaGinza.w.stores![0].address === `${JA}, Japan`, "another street there is a move card, its street in the line's own order, and nothing changes before it", jg?.change);
+  const jaLatin = await go({ label: "Address", value: JA }, tk.w);
+  ok(jaLatin.w.approvals[0]?.change?.op === "move_store" && jaLatin.w.stores![0].address === TK, "the same place in another script is not proven the same street: it asks, on the move card");
+  const jaUs = await go({ label: "Address", value: JA }, one), jaUsLand = await go({ label: "Address", value: `日本${JA}` }, one);
+  ok(!jaUs.w.approvals.length && jaUs.w.stores![0].address === OLD && jaUsLand.w.approvals[0]?.change?.country?.en === "Japan" && jaUsLand.w.stores![0].address === OLD, "a US store moves abroad only by a country written, 日本 before the line counts as written", [jaUs.w.approvals.length, jaUsLand.w.approvals[0]?.change]);
+  const sh = workspace({ ...tokyo, stores: [st("sh", "Shanghai", "Shanghai, China", ["tax", "health"])] }), shFix = await go({ label: "地址", value: "上海市浦东新区世纪大道100号" }, sh);
+  ok(shFix.w.stores![0].address === "上海市浦东新区世纪大道100号, China" && line(shFix.w, "tax") === "上海市浦东新区世纪大道100号, China", "in Chinese too: 上海市浦东新区世纪大道100号 goes on the Shanghai store", shFix.w.stores![0].address);
+  const twoEast = workspace({ ...tokyo, stores: [st("tk", "Tokyo", `${JA}, Japan`, ["tax", "health"]), st("sh", "Shanghai", "Shanghai, China", [])] }), pickEast = await go({ label: "Address", value: `${JA} 3階` }, twoEast);
+  ok(pickEast.w.stores![0].address === `${JA} 3階, Japan` && pickEast.w.stores![1].address === "Shanghai, China", "two stores abroad: the one on that street takes it", pickEast.w.stores!.map(s => s.address));
 }
 async function contactByFact() {
   console.log("\n# A phone or hours remembered as a fact: one store takes it, several are asked about");
