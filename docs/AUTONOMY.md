@@ -653,7 +653,8 @@ item in a row on one axis, one focus per screen).
   with its street in the line's own order, the same place in Latin letters still asks, and a US store moves only with 日本
   written. 8 new checks in npm run test:agent fail without it (2 more read the cutter). No screen changed, so no
   screenshots. Score 9.5: Sierra's and Decagon's agents take a customer's address as the customer writes it; Korea and
-  Taiwan wait on being countries a store can be in, and Kyoto and Yokohama on farPlace (item 132).
+  Taiwan wait on being countries a store can be in, and Kyoto and Yokohama on farPlace (item 132). Also: test:visas
+  measured the stamp mid-thump under CI's load and held this push twice; it now waits for the animation (lesson added).
 
 - 2026-12-25 09:00 UTC (Dec 25 4 am, Eastern), autonomy builder: a store's bot finds its own store's documents first
   (item 128; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99, 104 and 107

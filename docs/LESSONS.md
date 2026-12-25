@@ -15833,3 +15833,10 @@ What was wrong: the papers round each little building are placed in percent of t
 the papers grow while the picture shrinks, so one lay on another's title and a third lost its check mark at the edge of the screen.
 Rule: things placed in percent whose words don't shrink are measured against each other at 320, 360, 390 and 520, not only looked at on one
 phone (`npm run test:who`, "no paper covers another or leaves the screen").
+
+## 2026-12-25: a test measured the visa stamp before it landed, and failed only on a busy machine
+What was wrong: `npm run test:visas` waited 420 ms after each answer for "the stamp has landed", but the stamp's thump starts at 200 ms and
+lasts 360, so it ends at 560. Alone the check passed; with CI's suites run four at a time it measured the stamp still scaled up past a 320
+screen, twice in a row, and held a push whose change touched no page.
+Rule: a check that measures what an animation moves waits for the animations that end (`document.getAnimations()`, each one's
+`finished`), never a fixed number of milliseconds; a check that fails only under load is a check that guessed a time.
