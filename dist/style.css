@@ -165,7 +165,7 @@ body[data-view=gift] .top,body[data-view=gift] .foot,body[data-view=gift] main>s
 body[data-view=gift] .giftBar .btn:not(:focus-visible){outline:0}
 @media (max-width:900px){
   body{font-size:18px}
-  .top{justify-content:space-between}.toplink.more{display:none}.uCode{display:none}
+  .top{justify-content:space-between;gap:14px}.toplink.more{display:none}.uCode{display:none}
   .hero{flex-direction:column;align-items:stretch;justify-content:flex-end}
   /* sized so that the button is on the first screen even with a browser's own bars around it */
   .heroMoon{--d:min(112vw,43svh);right:calc(var(--d)*-.2);top:calc(var(--d)*-.17)}
@@ -192,7 +192,7 @@ body[data-view=gift] .giftBar .btn:not(:focus-visible){outline:0}
   .strip{width:180%;max-width:none;margin-left:-40%}
   body[data-view=make] .foot{padding-bottom:110px}
 }
-@media (max-width:389px){.edit .seg.when button{font-size:15px;padding:0 4px}}@media (max-width:349px){.edit .seg.when{grid-auto-flow:row}}@media (max-width:389px){.mark{font-size:22px}.toplink{font-size:16px}.top{gap:14px}}@media (max-width:359px){.mark{font-size:20px}}
+@media (max-width:389px){.edit .seg.when button{font-size:15px;padding:0 4px}}@media (max-width:349px){.edit .seg.when{grid-auto-flow:row}}@media (max-width:430px){body:not([data-view=start]) .toplink{font-size:16px}}@media (max-width:389px){.mark{font-size:22px}.toplink{font-size:16px}}@media (max-width:374px){.mark:has(.the){flex-direction:column;align-items:flex-start}}@media (max-width:359px){.mark{font-size:20px}}
 @media (max-width:420px){.offer button{padding:16px 14px 18px}.offer b{font-size:18px}.offer span{font-size:16px;line-height:1.35}.when{grid-template-columns:1.5fr .85fr 1.1fr;gap:8px}.fld input,.fld select{padding-left:14px;padding-right:8px;font-size:19px}.fld select{padding-right:30px;background-position:right 11px center!important}.fld>span{left:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .about,.month{padding:clamp(72px,8vw,120px) var(--gut) 0}.about .lead{margin-top:18px;max-width:40em}
