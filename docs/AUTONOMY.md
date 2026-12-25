@@ -381,9 +381,10 @@ item in a row on one axis, one focus per screen).
     says it. (Other languages done 2026-12-24 21:00 UTC: "Teléfono de Queens", "Queens 매장 전화번호", "Öffnungszeiten San
     Jose", "Queensの電話" and the phone and hours words of the languages site/locale.js lists name the store's phone or
     hours and whose they are, src/contactWords.ts; a mobile, a fax, an owner's, a landlord's or staff's in them is no store's.)
-105. The rest of a store's bot's tools: check_stores, store_checks, where_we_stand and the other reads whose store_id is
-    optional read every store when none is given, so a store's bot sees the other stores' gaps and may report them as its
-    own. In a store's job, read its store when none is given, and leave the main Odelia's reads as they are.
+105. (Done 2026-12-25 01:00 UTC: in a store's job, check_stores, store_checks, check_progress, where_we_stand,
+    value_report, answer_questionnaire and city_records with no store named read the job's store alone and say so
+    (only_store, scope), src/live.ts readSid and ownRead; store_id given still reads that store, and the main Odelia's
+    reads still read every store. Remainder, now item 128.)
 106. Which store an update_store with no store_id is, under Ask me first: in a store's job the tool takes the job's store
     (item 92), but the Ask me first check reads a suite as a fix only when store_id is given or the business has one
     store, so a store's bot adding a suite with no store_id among several stores changes it without the changes card. Give
@@ -465,6 +466,10 @@ item in a row on one axis, one focus per screen).
     address ("prepare the Flushing health permit") is for no store until the application is added to one, so "Never
     prepare anything for the Queens store" reads only the words. Read the call's address or city through addressFact's
     same-place rule, so the application the call would add to a store is held as that store's own are.
+128. A store's bot's documents: find_documents in a store's job returns every store's "lease" or "certificate", newest
+    first, so the Flushing job may read San Jose's lease as its own. Lead with the documents of the job's store (those
+    tied to its applications, or whose name or label names it by addressFact's same-place rule), mark the rest as
+    other stores', and leave the main Odelia's search as it is.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -622,6 +627,17 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-25 01:00 UTC (Dec 24 8 pm, Eastern), autonomy builder: a store's bot reads its own store (item 105; no
+  open owner asks; items 1 to 5, 12, 16, 17, 76, 88 and 99 still wait on the founder, a key, a page that opens or item 38;
+  104's remainder waits on a public ZIP to neighborhood list). Before, seven reads whose store_id is optional
+  (check_stores, store_checks, check_progress, where_we_stand, value_report, answer_questionnaire, city_records) read every
+  store in a store's job, so the San Jose job saw Flushing's failing logs and its permit and could report them as San
+  Jose's, and city_records with nothing named threw back to ask which store. Now, with no store named, each reads the
+  job's store and says so (only_store, scope), src/live.ts readSid and ownRead; store_id still picks another store, and
+  the main Odelia's reads are unchanged. Reads that leaked other stores into a store's job: 7 to 0; city_records'
+  "pass store_id or an address" in a store's job: gone. 10 new checks in npm run test:agent (5 fail without it).
+  Score 9.5: as Sierra's and Decagon's agents answer inside the account they were opened for; find_documents is next
+  (item 128).
 - 2026-12-24 21:00 UTC (Dec 24 4 pm, Eastern), autonomy builder: a store's phone and hours remembered in another of
   the languages Placetta speaks land on that store (item 104, its languages half; no open owner asks, the feedback query
   read 0 rows; items 1 to 5, 12, 16, 17, 76, 88 and 99 still wait on the founder, a key, a page that opens or item 38).

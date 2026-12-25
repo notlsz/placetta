@@ -1342,7 +1342,14 @@ export const LOCAL_US: OfficialForm[] = [
     how: B("Every business operating in the city needs one, after its Certificate of Use. Apply online with the EIN and, for a restaurant, the state food service license; the city emails an invoice, and the interim receipt comes by email once it's paid. A Miami-Dade County receipt is needed as well.", "在市内经营的每家企业都须办理，须先取得使用证。在线申请时提供 EIN，餐厅还须提供州餐饮服务执照；市政府通过电子邮件寄送账单，付款后通过电子邮件发送临时收据。另须办理迈阿密戴德县营业税收据。"),
     url: "https://us.openforms.com/Form/98a6acf3-a616-4139-857d-68f4d9a4e51e", info: "https://www.miami.gov/Business/Business-Tax-Receipt-BTR",
     fee: null, takes: B("The city doesn't publish how long approval takes; the interim receipt is emailed after payment.", "市政府未公布审批时间；付款后通过电子邮件发送临时收据。"), takesDays: null,
-    takesSource: SRC17("https://www.miami.gov/Business/Business-Tax-Receipt-BTR"), checked: "page", fields: [],
+    takesSource: SRC17("https://www.miami.gov/Business/Business-Tax-Receipt-BTR"), checked: "page",
+    // the city's own guide for new businesses (Human Services, ACCESS Miami: "Renewing Your Business Tax Receipt", read
+    // 2026-12-24 with WebFetch and found there by the re-read's own reader): every receipt ends on September 30, and
+    // one renewed late pays 10% for October. The receipt page itself (and its new address, /Business-Licenses/Business-Licensing/
+    // Get-a-Business-Tax-Receipt-BTR) states no term.
+    renews: B("Every year by September 30.", "每年 9 月 30 日前。"),
+    renewsProof: { quote: "All Business Tax Receipts expire on September 30th.", read: "https://www.miami.gov/files/assets/public/v/1/document-resources/pdf-docs/human-services/miami-business-solutions-guide_508.pdf", checked: "2026-12-24" },
+    fields: [],
     after: [
       { form: "mia-cu", label: B("Certificate of Use issued", "已取得使用证") },
       { form: "fl-dbpr", label: B("State food service license, for a restaurant", "州餐饮服务执照（餐厅）") },
