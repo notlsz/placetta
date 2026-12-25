@@ -37,7 +37,12 @@ async function onRequest(ctx) {
     return new Response(r2.body, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=30", "x-plain": "1", "X-Robots-Tag": "noindex" } });
   };
   const AT = globalThis.FM_API ?? API, r = n ? await kept(ctx, `/card/${n}.jpg`, async () => {
-    const r2 = await fetch(`${AT}?card=${n}`, { signal: AbortSignal.timeout(25e3) }).catch(() => null);
+    let r2 = null;
+    for (let i = 0; i < 5; i++) {
+      r2 = await fetch(`${AT}?card=${n}`, { signal: AbortSignal.timeout(15e3) }).catch(() => null);
+      if (r2 && r2.status < 500) break;
+      await new Promise((f) => setTimeout(f, 300 + 350 * i + Math.random() * 400));
+    }
     return r2?.ok && /image\/jpeg/.test(r2.headers.get("content-type") ?? "") ? new Response(await r2.arrayBuffer(), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400", "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff" } }) : plain();
   }) : await plain();
   return ctx.request.method === "HEAD" ? new Response(null, r) : r;

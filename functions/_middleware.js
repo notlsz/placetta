@@ -59,7 +59,7 @@ async function onRequest(ctx) {
   if (!d) return ctx.next();
   const at = `/${m[1] ? m[1].toLowerCase() + "/" : ""}${d}`;
   if (p !== at) return Response.redirect(url.origin + at, 302);
-  const r = await kept(ctx, `${at}?${"62f602418bc2cdbc"}`, () => page(ctx.env, url, (s) => dress(s, d, at), 3600, `/${m[1] ? m[1] + "/" : ""}`));
+  const r = await kept(ctx, `${at}?${"b17e883b8bc2cdbc"}`, () => page(ctx.env, url, (s) => dress(s, d, at), 3600, `/${m[1] ? m[1] + "/" : ""}`));
   return ctx.request.method === "HEAD" ? new Response(null, r) : r;
 }
 export {
