@@ -86,6 +86,10 @@
       "p_free_n": "places where none of us needs a visa",
       "p_free_nh": "places where none of us needs another visa",
       "p_scan": "Scan to add your passport",
+      "spin": "Spin the globe",
+      "again": "Spin again",
+      "landed": "The globe stopped here.",
+      "life": { "whale": "No passport. Goes everywhere.", "boat": "Taking the long way round.", "turtle": "In no hurry at all.", "dolphin": "Already at the beach.", "penguin": "Always overdressed.", "bear": "Finds everywhere else too warm." },
     },
     zh: {
       "you": "你",
@@ -153,6 +157,10 @@
       "p_free_n": "个地方，我们都免签",
       "p_free_nh": "个地方，我们都不用再办签证",
       "p_scan": "扫码加上你的护照",
+      "spin": "转一转",
+      "again": "再转一次",
+      "landed": "地球仪停在了这里。",
+      "life": { "whale": "没有护照，哪儿都能去。", "boat": "慢慢开，绕远路。", "turtle": "一点也不着急。", "dolphin": "已经在海边了。", "penguin": "永远穿得这么正式。", "bear": "去哪儿都嫌热。" },
     },
   };
   const W = r => WORDS[+r.dataset.l ? "zh" : "en"], L = r => +r.dataset.l;
@@ -194,7 +202,8 @@
     if (r._g || r._making) return; r._making = true;
     try {
       const w = await loadShapes(), c = r.querySelector("[data-globe]");
-      r._g = window.plGlobe(c, w, { pick: cc => pick(cc, "globe"), hover: cc => tip(r, cc) });
+      const near = r.querySelector("[data-further]");
+      r._g = window.plGlobe(c, w, { pick: cc => pick(cc, "globe"), hover: cc => tip(r, cc), picture: pictureOf, name: cc => inScript(nameOf(cc, L(r))), close: z => { if (near) near.disabled = z < 1.04; r.classList.toggle("wd-near", z > 1.12); }, life: name => aside(r, name) });
       if (S.people.length > 1 || S.people.some(p => p.has)) r._g.turn(r._g.side(of("free"), [...new Set(passports())]), true); else r._g.look(passports(), true);   // a trip opens on its greenest side
       show(r); r.classList.add("wd-on");
     } catch { /* no globe: the list under it says the same */ }
@@ -202,8 +211,27 @@
   }
   function show(r) {
     if (!r._g) return;
+    r._g.stand(r._stand || []);
     r._g.paint(S.group, S.from || passports()[0], S.kind === "want" ? null : S.kind === "free" ? null : S.kind);
     r._g.faces(S.people.map((p, i) => ({ key: p.key, cc: p.cc, img: picture(p.face) })));
+  }
+  /* the picture that stands on a place, as the row under the globe shows it */
+  const pictureOf = c => (BIG[c] ? `/img/visas/${BIG[c]}.webp` : window.vzPicOf ? window.vzPicOf(c) : null);
+  // words drawn on the globe itself: turned to Traditional where the page is (site/hant.js turns what is written, not what is drawn)
+  const inScript = t => { const h = window.PlacettaHant; try { return h && h.on && h.on() ? h.to(t) : t; } catch { return t; } };
+  /* a whale has something to say when it is tapped */
+  let asideT = 0; function aside(r, name) {
+    const t = r.querySelector("[data-tip]"), w = W(r).life[name]; if (!t || !w || S.at) return;
+    t.innerHTML = `<b>${esc(w)}</b>`; t.hidden = false; clearTimeout(asideT); asideT = setTimeout(() => { if (t.textContent === w) t.hidden = true; }, 2600); V.track("world_life", { name });
+  }
+  /* "Where shall we go?" The globe answers: it spins and stops on a place that asks nobody here for a visa */
+  let been = [];
+  function whirl(r) {
+    if (!r._g || r._g.busy) return; const g = r._g, all = of("free").filter(c => !passports().includes(c)), safe = all.filter(c => !LAST.has(c)), good = safe.filter(pictureOf), from = good.length > 3 ? good : safe.length > 2 ? safe : all, left = from.filter(c => !been.includes(c)), list = left.length ? left : from; if (!list.length) return;
+    const c = list[Math.floor(Math.random() * list.length)]; been = [c, ...been].slice(0, Math.min(8, Math.floor(from.length / 2)));
+    if (S.at) pick(null); g.busy = true; V.track("world_spin", { to: c, people: S.people.length });
+    g.whirl(c, () => { g.busy = false; pick(c, "spin"); });
+    setTimeout(() => { g.busy = false; }, 4200);
   }
   function tip(r, cc) {
     const t = r.querySelector("[data-tip]"); if (!t) return;
@@ -291,6 +319,8 @@
       return `<li><a href="${V.open ? "#check-" + (l ? "zh" : "en") : "/visas#to=" + c + (me() ? "&from=" + me().cc : "")}" data-at="${c}"><span class="vz-tile" style="--t:${TINTS[(c.charCodeAt(0) * 7 + c.charCodeAt(1)) % 8]}">${pic}</span><span class="vz-pl"><b>${esc(nameOf(c, l))}</b></span><span class="vz-pk">${esc(line(c, r))}</span></a>`
         + (together ? `<button type="button" class="wd-h" data-want="${c}" aria-pressed="${mine}" aria-label="${esc(w.heart)}: ${esc(nameOf(c, l))}">${HEART}${h.length ? `<b>${h.length}</b>` : ""}</button>` : "") + "</li>";
     }).join("");
+    r._stand = list.filter(c => pictureOf(c)); if (r._g) r._g.stand(r._stand);
+    const spin = r.querySelector("[data-spin]"); if (spin) spin.hidden = !of("free").some(c => !passports().includes(c));
     const b = r.querySelector("[data-every]"); b.hidden = list.length <= FEW; b.textContent = S.all ? w.less : w.every.replace("{n}", list.length); b.setAttribute("aria-expanded", String(S.all));
   }
   /* one place, and what each traveler needs there */
@@ -300,7 +330,7 @@
     el.innerHTML = `<div class="wd-c-h">${flag(c, 32)}<h3>${esc(nameOf(c, l))}</h3><button type="button" class="wd-x" data-shut aria-label="${esc(w.close)}">${X}</button></div>`
       + `<ul>${S.people.map(p => { const x = S.ways[keyOf(p)][c]; return `<li><img src="${face(p.face)}" alt="" width="32" height="32" decoding="async"><span>${p.mine ? w.you : esc(V.passport(p.cc)[1 + l])}</span><b class="wd-w-${x.k}"><i aria-hidden="true"></i>${esc(V.say(x, l))}</b></li>`; }).join("")}</ul>`
       + (held ? `<p class="wd-c-us">${esc(held.say[l])} <a href="${esc(held.url)}" target="_blank" rel="noopener" translate="no" data-no-hant>${esc(held.url.replace(/^https:\/\/(www\.)?/, "").split("/")[0])}</a></p>` : "")
-      + `<div class="wd-c-f">${S.people.length > 1 ? `<button type="button" class="wd-want" data-want="${c}" aria-pressed="${want}">${HEART}<span>${h.length === S.people.length ? w.all_want : h.length ? w.hearts.replace("{n}", h.length) : w.heart}</span></button>` : ""}<a class="gv-btn" data-go="${c}" href="${V.open ? "#check-" + (l ? "zh" : "en") : "/visas#to=" + c + (mine ? "&from=" + mine.cc : "")}">${go}</a></div>`;
+      + `<div class="wd-c-f">${S.spun === c ? `<button type="button" class="wd-want wd-again" data-spin aria-label="${esc(w.again)}"><img src="/img/globe/die.webp" alt="" width="24" height="24"></button>` : ""}${S.people.length > 1 ? `<button type="button" class="wd-want" data-want="${c}" aria-pressed="${want}">${HEART}<span>${h.length === S.people.length ? w.all_want : h.length ? w.hearts.replace("{n}", h.length) : w.heart}</span></button>` : ""}<a class="gv-btn" data-go="${c}" href="${V.open ? "#check-" + (l ? "zh" : "en") : "/visas#to=" + c + (mine ? "&from=" + mine.cc : "")}">${go}</a></div>`;
   }
   /* the visas on an invitation: what they have ticked there, else what this device knows, else what the friend who added them said. It is
      filled in for them to see and change, never lost by a press on "Add me" */
@@ -337,7 +367,7 @@
     if (S.id && S.seat != null) send("me", { cc });
   }
   function pick(cc, how) {
-    S.at = cc && S.group[cc] ? cc : null;
+    S.at = cc && S.group[cc] ? cc : null; if (S.at !== S.spun || how !== "spin") S.spun = how === "spin" ? S.at : null;
     for (const r of roots) { card(r); tip(r, null); if (r._g) r._g.go(S.at, passports()); }
     if (S.at) V.track("world_pick", { to: S.at, people: S.people.length, how });
   }
@@ -466,6 +496,9 @@
       if ((x = b("[data-want]"))) { e.preventDefault(); want(x.dataset.want); return; }
       if ((x = b("[data-at]"))) { e.preventDefault(); pick(x.dataset.at, "list"); const c = r.querySelector(".wd-globe"), k = c.getBoundingClientRect(); if (k.top < 64 || k.bottom > innerHeight) c.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); return; }
       if ((x = b("[data-drop]"))) { const p = S.people.find(q => q.key === x.dataset.drop); S.people = S.people.filter(q => q !== p); all(p && p.cc); if (S.id && p && p.seat) send("drop", { seat: p.seat }); return; }
+      if (b("[data-spin]")) { whirl(r); const c = r.querySelector(".wd-globe").getBoundingClientRect(); if (c.top < 0 || c.top > innerHeight * 0.5) r.querySelector(".wd-globe").scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); return; }
+      if (b("[data-closer]")) { if (r._g) r._g.closer(1.8); return; }
+      if (b("[data-further]")) { if (r._g) r._g.closer(1 / 1.8); return; }
       if ((x = b("[data-join]"))) { const cc = x.dataset.join, has = comes(cc); S.invited = false; if (V.setFrom) V.setFrom(cc, "globe"); V.setHas(has, "join"); V.track("world_join", { cc });
         if (!S.id) { if (joinHere(cc)) { all(cc); if (S.lost) start(S.lost); } else { S.invited = true; say(r, W(r).full); } return; }
         S.me = S.me || uuid(); kept("pl-trip:" + S.id, S.me); send("join", { cc, ...own(has) }).then(() => { if (!me()) { S.invited = true; roots.forEach(invited); say(r, W(r).off); } }); return; }

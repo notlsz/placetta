@@ -37,6 +37,8 @@ const WHERE: Bi = B("What's the business address?", "公司地址在哪里？");
 
 /** A heading as it breaks: in Chinese a number stays with the word it counts ("4 名员工"), whichever line that is. */
 export const whole = (h: string): string => h.replace(/(\d) (?=[㐀-鿿])/g, "$1\u00A0");
+/** A heading over a decision. One that runs long is set smaller on a phone, so the paper and the button stay with it. */
+const Head = ({ h }: { h: string }) => <h2 id="dk-q" className={h.length > (/[㐀-鿿]/.test(h) ? 26 : 60) ? "long" : undefined}>{whole(h)}</h2>;
 /** What the paper shows for each line of an application. */
 export const valuesOn = (a: Application): Record<string, string> => Object.fromEntries(a.fields.filter(f => !isBlank(f.value)).map(f => [f.id, f.value]));
 const written = (a: Application) => a.fields.filter(f => !isBlank(f.value) && !BY_HAND.test(f.value)).length;
@@ -135,10 +137,12 @@ function Frame({ left, cap, note, thing, shelf, title, data }: { left: ReactNode
   return (
     <section className="dk" data-do-next={data} aria-labelledby="dk-q">
       {title && <h1 className="vh">{title}</h1>}
-      <div className="dk-l">{left}</div>
-      <div className="dk-r">
-        <p className="dk-cap"><b>{cap}</b>{note && <span>{note}</span>}</p>
-        {thing}
+      <div className="dk-top">
+        <div className="dk-l">{left}</div>
+        <div className="dk-r">
+          <p className="dk-cap"><b>{cap}</b>{note && <span>{note}</span>}</p>
+          {thing}
+        </div>
       </div>
       {shelf}
     </section>
@@ -252,7 +256,7 @@ export function HomeDesk({ hello, title, first, ready, under }: {
     <>
       {hello}
       <div className="dk-ready">
-        <h2 id="dk-q">{whole(ready.h)}</h2>
+        <Head h={ready.h} />
         <p className="dk-why">{ready.why}</p>
         <div className="dk-act">{ready.act}</div>
         {rest.length > 0 && <button type="button" className="dk-more" onClick={() => { setMost(rest.length); setMine("all"); }}><I.pencil /><span>{zh ? `签字时还要手写 ${hand} 栏。先在这里回答 ${rest.length} 个小问题${onlySsn ? "，就只剩社会安全号" : "，少写几栏"}。` : `You'd write ${plural(hand, "line")} by hand when you sign. ${rest.length === 1 ? "Answer 1 quick question" : `Answer ${rest.length} quick questions`} here${onlySsn ? " and only the Social Security number is left" : " instead"}.`}</span></button>}
@@ -284,7 +288,7 @@ export function ThingDesk({ hello, title, next, thing, form, at, under }: { hell
   const { ws, lang, openApp } = useApp();
   return <Frame title={title} data={next.key === "calm" ? undefined : next.key} cap={form ? called(form, lang) : thing.cap[lang]} note={thing.note?.[lang]}
     thing={form ? <SheetView official={form.official!} values={valuesOn(form)} lang={lang} how="whole" live={false} className="dk-sv" label={lang === "zh" ? `${form.name.zh}，机构原表格` : `${form.name.en}, the agency's own form`} /> : <OnDesk thing={thing} label={thing.cap[lang]} />}
-    left={<>{hello}<div className="dk-ready"><h2 id="dk-q">{whole(next.h)}</h2><p className="dk-why">{next.why}</p>{next.act && <div className="dk-act">{next.act}</div>}</div></>}
+    left={<>{hello}<div className="dk-ready"><Head h={next.h} /><p className="dk-why">{next.why}</p>{next.act && <div className="dk-act">{next.act}</div>}</div></>}
     shelf={<Shelf apps={ws.apps} lang={lang} at={at} onOpen={id => openApp(id, "form")}>{under}</Shelf>} />;
 }
 const YOU: Bi = B("You edited", "您修改的");

@@ -7,7 +7,7 @@
 
 /* a traveller has one thing to do here: the business links step aside (the menu on a phone keeps them), and the Visas
    menu stays, the way to another country (site/nav.css, 2026-12-20) */
-.snw .snav nav > :not(.dd){display:none}
+.snw .snav nav > :not(.dd),.snw .snav nav > .dd:not(:last-of-type){display:none}
 
 .gv .vz-flag{display:block;flex:none;border-radius:4px;box-shadow:0 0 0 1px rgba(20,20,19,.1);object-fit:cover}
 .vz-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

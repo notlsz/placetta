@@ -131,7 +131,6 @@ const FOLD = (n) => `clip-path:polygon(0 0,calc(100% - ${n}px) 0,100% ${n}px,100
 const CSS = `/* /why, built by scripts/seo/why.mjs: don't edit here. On the government page's type and buttons (government.css). One
    motif, the wall's own paper sheet: whole on the wall, cut in four, and one laid on another. */
 .gvm{overflow-x:clip}
-@media (min-width:1024px){.gv .wy-hero .gv-w,.gv .wy-sec .gv-w{max-width:1264px}}
 .wy-sec{padding-block:56px}
 .wy-sec h2{text-wrap:balance}
 .gv .wy-sec h2{font-size:clamp(36px,4.4vw,60px);line-height:1.06}

@@ -117,6 +117,7 @@ import { withFound } from "./placesFound";
 import { closedOnto } from "./placesClosed";
 import { countyFor, nycCity, storeAddress, twinStore, withStore, type NewStore } from "./newStore";
 import { addressAnswer, addressFact, addressFix, addressSaid, moveLeaves, updateAddress, contactClean, contactSaid, contactSet, factContactWhat, factStore, factStores, factToStore, labelSaysWhose, type ContactWhat } from "./storeContact";
+import { ownFirst } from "./storeDocs";
 import { staffForModel, cleanPlaceName } from "./appWords";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { hireReports, hireReportsForModel } from "./newHireReport";
@@ -3079,10 +3080,15 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         S("searching", L(words.length ? `Looking for ${words.join(" ")} in Documents` : "Listing Documents", words.length ? `在文件中查找：${words.join(" ")}` : "列出文件"), "files");
         const apps = new Map(get().apps.map(a => [a.id, a]));
         const hay = (d: Doc) => [d.name, d.tag.en, d.tag.zh, d.app ? apps.get(d.app)?.name.en ?? "" : "", d.app ? apps.get(d.app)?.name.zh ?? "" : ""].join(" ").toLowerCase();
-        const found = get().docs.filter(d => (!kind || d.kind === kind) && words.every(w => hay(d).includes(w)))
-          .sort((a, b) => b.at.localeCompare(a.at)).slice(0, 25);
+        const hits = get().docs.filter(d => (!kind || d.kind === kind) && words.every(w => hay(d).includes(w))).sort((a, b) => b.at.localeCompare(a.at));
+        // a store's bot (item 128): its own store's documents first, then the business's, then the other stores', each
+        // marked, so the Flushing job never reads San Jose's lease as its own; the main Odelia's list is as it was
+        const mine = (get().stores ?? []).length > 1 ? ownStore() : undefined, sorted = mine ? ownFirst(get(), hits, mine.id) : undefined;
+        const found = (sorted?.docs ?? hits).slice(0, 25), names = new Map((get().stores ?? []).map(s => [s.id, s.name[lang]]));
+        const whose = (d: Doc) => { const sid = sorted?.whose.get(d.id); return !mine ? {} : sid === mine.id ? { store: mine.name[lang] } : sid ? { other_store: names.get(sid) } : { store: "whole business" }; };
         mark();
-        return { found: found.length, documents: found.map(d => ({ name: d.name, kind: d.kind, label: d.tag[lang], added: d.at.slice(0, 10), by: d.by, ...(d.app && apps.get(d.app) ? { application: apps.get(d.app)!.name[lang] } : {}), fillable: FILLABLE.test(d.name), ...(/\.(ics|csv|xlsx)$/i.test(d.name) ? { records: true } : {}) })) };
+        return { found: found.length, ...(mine ? { only_store: mine.name.en, scope: `This is ${mine.name.en}'s job: its own documents come first. One marked other_store is that store's, never this one's: don't read, fill or send it as ${mine.name.en}'s unless the person says to.` } : {}),
+          documents: found.map(d => ({ name: d.name, kind: d.kind, label: d.tag[lang], added: d.at.slice(0, 10), by: d.by, ...(d.app && apps.get(d.app) ? { application: apps.get(d.app)!.name[lang] } : {}), ...whose(d), fillable: FILLABLE.test(d.name), ...(/\.(ics|csv|xlsx)$/i.test(d.name) ? { records: true } : {}) })) };
       },
     },
     {

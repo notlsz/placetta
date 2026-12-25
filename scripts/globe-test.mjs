@@ -17,6 +17,12 @@
     10. on /visas each shortcut and each destination in the list says what this passport needs before it is chosen, "bali" finds
         Indonesia, and an answer can be passed on;
     11. less motion asked for: it neither turns by itself nor flies; off the screen it draws nothing.
+    12. a machine that can't keep up gets a globe that rests sharp;
+    13. the lit globe (site/globe-gl.js): every country is cut out whole, faces outward, and knows its neighbors; drawn on a card,
+        it is the color the answer is; a machine with no card, or whose card goes away, has the plain one;
+    14. a hand on it: two fingers and the buttons come closer, the wheel alone scrolls the page, names and pictures keep out of
+        each other's way, and it is whole again once it has left the screen;
+    15. the spin stops on a place that asks nobody on the trip for a visa, and a whale has something to say.
    The group's own function (visa_group) is played here by a stand-in with the same rules; supabase/tests/visa_groups.sql
    holds the real one to them. Before it: npm run site:check && npm run seo. Exits 1 on any failure. */
 import { execFileSync } from "node:child_process";
@@ -44,6 +50,9 @@ const G = globalThis.__globe, W = JSON.parse(readFileSync("site/data/world.json"
   for (const R of [0, -5, NaN, Infinity, 1, 0.001, 4000]) go({ R });
   for (const now of [0, NaN, -1e9, 1e15, Infinity]) go({ now, ways: [{ from: "US", to: "TH", t0: 0, ms: 900 }, { from: "TH", to: "TH", t0: 0, ms: 0 }, { from: "NZ", to: "ES", t0: 500, ms: 1000 }, { from: "??", to: "US", t0: 0, ms: 1 }], faces: [{ cc: "US", img, t0: 0 }, { cc: "US", img, t0: NaN }, { cc: "ZZ", img, t0: 0 }, { cc: "KI", img: null, t0: 0 }] });
   for (let t = 0; t <= 1500; t += 25) go({ now: t, m: G.turn(100, 10), ways: ["US", "CN", "IN", "GB", "NZ", "GL", "AQ"].map(from => ({ from, to: "TH", t0: 200, ms: 900 })), at: "TH" });
+  // what stands on it, from every distance, with numbers that aren't
+  const marks = codes.slice(0, 40).map((cc, i) => ({ cc, img, t: [0, 0.3, 1, 1.2, NaN][i % 5] })), life = [[0, 0], [180, 89], [-60, -80]].map(([a, b], i) => ({ img, at_: G.unit(a, b), size: [32, 0, NaN][i], beat: i, hop: i * 500 }));
+  for (const far of [G.stand(1), G.stand(2.5), G.stand(7), 1, 0.5, NaN, Infinity]) for (const now of [0, 900, NaN, 1e12]) go({ m: G.turn(30, 40, far), now, marks, life, clouds: [{ lng: 0, lat: 10, size: 60, pace: 1, img }, { lng: NaN, lat: 0, size: 60, pace: 1, img }], names: [{ text: "France", x: 3, y: 4, t: 0.5, s: 12, w: 600 }, { text: "", x: NaN, y: 0, t: 1, s: 0, w: 600 }], party: [{ t0: now - 300, vx: 3, vy: -4, s: 8, r: 1, vr: 3, c: "#fff" }], jet: img, lit: far === G.stand(2.5), at: "FR", hot: "ES", W: 600, H: 600 });
   // a change halfway, from and to every color
   for (const p of Object.values(places)) { p.from = G.COLOR.first; p.to = G.COLOR.free; p.t0 = 900; } go({}); go({ calm: true });
   ok(!threw && calls.fill > 5000, "drawn at every turn, at no size and with numbers that aren't: the canvas is never handed a bad one", threw);
@@ -52,6 +61,37 @@ const G = globalThis.__globe, W = JSON.parse(readFileSync("site/data/world.json"
   ok(!off.length && G.under(1.2, 0, G.turn(0, 0)) === null, "a tap finds the place it is on, and nothing off the globe", off.join(" "));
   const long = Math.max(...Object.values(places).flatMap(p => p.rings.flat().map(r => { let most = 0; for (let i = 3; i < r.length; i += 3) most = Math.max(most, G.apart([r[i], r[i + 1], r[i + 2]], [r[i - 3], r[i - 2], r[i - 1]])); return most; })));
   ok(long < 0.13, "no border cuts through the globe, across the date line either", long);
+}
+
+/* 13a the cutting ---------------------------------------------------- */
+{
+  runInThisContext(readFileSync("site/globe-gl.js", "utf8")); const { mesh, flat } = globalThis.__globeGL, F = JSON.parse(readFileSync("site/data/world-fine.json", "utf8")), M = {}, codes = Object.keys(G.build(W)), mod = { exports: {} };
+  new Function("module", "exports", readFileSync("site/vendor/earcut.min.js", "utf8"))(mod, mod.exports); const earcut = mod.exports.default || mod.exports;
+  const t0 = performance.now(); let slices = 0; for (const _ of mesh(F, codes, earcut, M)) slices++; const ms = performance.now() - t0;
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], S = 32767, at = i => [M.top[i * 3] / S, M.top[i * 3 + 1] / S, M.top[i * 3 + 2] / S];
+  // the area under every country's triangles, on the ball, against the area its borders enclose (Green's theorem along each border, on the ball)
+  const got = {}, inward = {}; let longest = 0; for (let i = 0; i < M.tri.length; i += 3) { const [a, b, c] = [at(M.tri[i]), at(M.tri[i + 1]), at(M.tri[i + 2])], k = codes[M.who[M.tri[i]]], v = dot(a, cross(b, c)); got[k] = (got[k] || 0) + 2 * Math.atan2(v, 1 + dot(a, b) + dot(b, c) + dot(c, a)); if (v < -1e-7) inward[k] = (inward[k] || 0) + 1; longest = Math.max(longest, G.apart(a, b), G.apart(b, c), G.apart(c, a)); }
+  const L = F.arcs.map(a => { const o = []; let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) o.push([(x += a[i]) / F.q, (y += a[i + 1]) / F.q]); return o; }), RAD = Math.PI / 180;
+  const ringArea = r => { let sum = 0, round = 0; for (let i = 0; i < r.length; i++) { const [x, y] = r[i], [X, Y] = r[(i + 1) % r.length]; let d = X - x; if (d > 180) d -= 360; if (d < -180) d += 360; round += d; const n = Math.max(1, Math.ceil(Math.abs(d) / 2)); for (let j = 0; j < n; j++) { const p = (y + (Y - y) * (j / n)) * RAD, q = (y + (Y - y) * ((j + 1) / n)) * RAD; sum += d / n * RAD * (Math.sin(p) + Math.sin(q)) / 2; } } return Math.abs(round) > 180 ? 2 * Math.PI - Math.abs(sum) : Math.abs(sum); };
+  const want = {}; for (const [cc, polys] of Object.entries(F.shapes)) for (const poly of polys) poly.forEach((ring, i) => { const r = ring.flatMap(k => (k < 0 ? [...L[~k]].reverse() : L[k]).slice(0, -1)); want[cc] = (want[cc] || 0) + (i ? -1 : 1) * ringArea(r); });
+  // a country smaller than a thousandth of France is a few points: its border may cross itself where it was simplified
+  const off = Object.keys(want).filter(c => Math.abs((got[c] || 0) - want[c]) > Math.max(want[c] * 0.012, 4e-6)).map(c => `${c} ${((got[c] || 0) / want[c]).toFixed(3)}`);
+  ok(Object.keys(want).length > 230 && !off.length && want.AQ > 0.28, `${Object.keys(want).length} countries cut into ${(M.tri.length / 3).toLocaleString("en-US")} pieces, each covering what its border encloses`, off.join("; "));
+  ok(!Object.values(inward).some(n => n > 2) && longest < 0.2, "every piece faces outward, and none is long enough to sink into the ball", JSON.stringify([inward, longest]));
+  // each piece of border knows the country on its left and on its right: a step to either side lands there
+  const rings = Object.entries(F.shapes).map(([cc, polys]) => [codes.indexOf(cc) < 0 ? 255 : codes.indexOf(cc), polys.map(p => p.map(ring => { const r = flat(ring.flatMap(k => (k < 0 ? [...L[~k]].reverse() : L[k]).slice(0, -1))), d = r[0][0] - r[r.length - 1][0], xs = r.map(q => q[0]); if (Math.abs(d) > 180) { const to = r[0][0] - Math.sign(d) * 360; r.push([to, r[0][1]], [to, -90], [r[0][0], -90]); } return { r, a: Math.min(...xs), b: Math.max(...xs) }; }))]);
+  const inRing = ({ r, a, b }, x0, y) => { for (const x of [x0 - 360, x0, x0 + 360]) { if (x < a || x > b) continue; let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > y !== r[j][1] > y && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; if (c) return true; } return false; };
+  const who = (x, y) => { for (const [k, polys] of rings) for (const p of polys) if (inRing(p[0], x, y) && !p.slice(1).some(h => inRing(h, x, y))) return k; return 255; };
+  let right = 0, asked = 0; const amiss = {}; const N = M.from.length / 3; for (let i = 7; i < N; i += 61) {
+    const a = [0, 1, 2].map(k => M.from[i * 3 + k] / S), b = [0, 1, 2].map(k => M.to[i * 3 + k] / S), ll = v => [Math.atan2(v[1], v[0]) / RAD, Math.asin(Math.max(-1, Math.min(1, v[2]))) / RAD], [x1, y1] = ll(a), [x2, y2] = ll(b), cos = Math.cos((y1 + y2) / 2 * RAD), dx = (x2 - x1) * cos, dy = y2 - y1, n = Math.hypot(dx, dy); if (n < 0.12 || Math.abs(x2 - x1) > 90 || Math.abs(y1) > 80) continue;
+    const e = 0.02, mx = (x1 + x2) / 2, my = (y1 + y2) / 2, l = who(mx - dy / n * e / cos, my + dx / n * e), r = who(mx + dy / n * e / cos, my - dx / n * e); if (l === r) continue; asked++; if (l === M.sides[i * 2] && r === M.sides[i * 2 + 1]) right++; else { const k = `${codes[M.sides[i * 2]] || "sea"}|${codes[M.sides[i * 2 + 1]] || "sea"} is ${codes[l] || "sea"}|${codes[r] || "sea"}`; amiss[k] = (amiss[k] || 0) + 1; }
+  }
+  ok(asked > 150 && right / asked > 0.985, `each border knows its two sides: ${right} of ${asked} looked at`, JSON.stringify(amiss).slice(0, 380));
+  ok(ms < 1500 && slices > 200, `cut in ${Math.round(ms)} ms, in ${slices} slices with room for a hand between them`);
+  const kb = f => Math.round(statSync(join(SITE, f)).size / 1024); ok(kb("img/globe/ground.webp") <= 120 && kb("data/world-fine.json") <= 190 && kb("globe-gl.js") <= 36 && kb("vendor/earcut.min.js") <= 14, `light enough for a phone: ground ${kb("img/globe/ground.webp")} KB, borders ${kb("data/world-fine.json")} KB before the wire shrinks them`);
+  // closer and further: a point and the place under it stay each other's at every distance
+  let worst = 0; for (const z of [1, 1.3, 2, 3.7, 7]) for (let lng = -170; lng < 180; lng += 23) for (let lat = -65; lat <= 75; lat += 14) { const m = G.turn(lng, lat, G.stand(z)); for (const [a, b] of [[0, 0], [2, 1], [-4, 3], [7, -5]]) { const v = G.unit(lng + a, lat + b), [x, y, zz] = G.see(v, m); if (zz <= 0.02) continue; const u = G.under(x, y, m); worst = Math.max(worst, u ? Math.hypot(((u[0] - lng - a + 540) % 360) - 180, u[1] - lat - b) : 99); } }
+  ok(worst < 1e-6 && Math.abs(G.larger(G.turn(0, 0, G.stand(3))) - 3) < 1e-6, "as close as it goes, a finger still finds the place under it", worst);
 }
 
 /* 3 ------------------------------------------------------------------ */
@@ -300,6 +340,59 @@ for (const up of ["off", "blank"]) { // 8. no server
   const size = () => p.evaluate(s => { const c = document.querySelector(s + " canvas"); return +(c.width / Math.round(c.getBoundingClientRect().width)).toFixed(2); }, p.at), rest = await size(), f0 = await p.evaluate(() => window.__frames); await p.waitForTimeout(700); const f1 = await p.evaluate(() => window.__frames);
   await p.evaluate(() => { window.vzVisa.world.kind = "free"; document.querySelector("#world-en [data-rail] [data-at]").click(); }); let least = 9; for (let i = 0; i < 6; i++) { await p.waitForTimeout(130); least = Math.min(least, await size()); } await p.waitForTimeout(3500); const after = await size();
   ok(rest === 1 && f1 - f0 <= 2 && least >= 0.75 && least < 1 && after === 1, "on a slow machine it holds still and sharp, softens only while it turns, and is sharp again", JSON.stringify([rest, f1 - f0, least, after])); await p.context().close();
+}
+{ // 13b. lit, by a card (Chromium's own software one, asked for by name): each country is the color its answer is, and the sea is sea
+  const lit = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
+  const see = async (force, more) => { const c = await lit.newContext({ viewport: { width: 1280, height: 860 }, ...more }), p = await c.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(String(e).slice(0, 200))); p.on("console", m => { if (m.type() === "error" && /webgl|shader|Content Security/i.test(m.text())) p.errs.push(m.text().slice(0, 200)); });
+    await p.route(/supabase\.co|googletagmanager|_vercel|js\.stripe/, r => r.fulfill({ status: 200, contentType: /\.js/.test(r.request().url()) ? "text/javascript" : "application/json", headers: HEAD, body: /\.js/.test(r.request().url()) ? "" : "{}" }));
+    await p.addInitScript(f => { let g; Object.defineProperty(window, "plGlobe", { configurable: true, get: () => g, set: v => { g = v; g.force = f; } }); localStorage.setItem("pl-passport", "US"); }, force); await p.goto(BASE + "/together"); p.at = "#world-en"; await ready(p); return p; };
+  const p = await see(true); await p.waitForSelector(".wd-is-lit", { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(1500);
+  const said = Object.fromEntries(CODES.map(c => [c, way(c, "US").k])), big = "US CA MX BR AR CO PE FR ES DE TR KZ MN DZ EG SA IN CN RU AU ZA TZ ET NG NA ID TH VN MG LY CL SE FI PL UA IR PK KE GL".split(" ");
+  const out = await p.evaluate(async codes => {
+    const g = document.querySelector("#world-en")._g, c = document.querySelector("#world-en .wd-lit"); if (!g || !c) return null; const G = window.plGlobe.math, seen = {}; g.hold(true); g.stand([]); g.faces([]);
+    const read = () => { const k = document.createElement("canvas"); k.width = c.width; k.height = c.height; const x = k.getContext("2d", { willReadFrequently: true }); x.drawImage(c, 0, 0); return x; };
+    for (const cc of [...codes, "sea"]) {
+      const at = cc === "sea" ? { lng: -140, lat: 0 } : g.places[cc]; g.turn({ lng: at.lng, lat: Math.max(-60, Math.min(70, at.lat)) }, true); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const box = c.parentElement.getBoundingClientRect(), r = c.getBoundingClientRect(), d = c.width / r.width, R = box.width / 2 / 1.07, m = G.turn(at.lng, Math.max(-60, Math.min(70, at.lat))), [x, y] = G.see(G.unit(at.lng, at.lat), m), X = (box.left - r.left + box.width / 2 + x * R) * d, Y = (box.top - r.top + box.height / 2 - y * R) * d;
+      await new Promise(f => requestAnimationFrame(f)); let k; for (let i = 0; i < 4; i++) { g.wake(); k = await new Promise(f => requestAnimationFrame(() => f(read().getImageData(Math.round(X) - 3, Math.round(Y) - 3, 7, 7).data))); if (k[3]) break; }
+      const n = [0, 0, 0, 0]; for (let i = 0; i < k.length; i++) n[i % 4] += k[i] / 49; seen[cc] = n.map(Math.round);
+    }
+    return { seen, wide: c.width, over: document.documentElement.scrollWidth - innerWidth };
+  }, big);
+  const kind = ([r, g, b]) => (g > r + 45 && g > b + 25 ? (r > 120 ? "easy" : "free") : r > b + 90 && g > b + 50 ? "home" : b > r + 70 ? "sea" : "pale"), wants = k => (k === "free" || k === "easy" || k === "home" ? k : "pale");
+  const wrong = out ? [...big.filter(c => kind(out.seen[c]) !== wants(said[c])).map(c => `${c} is ${said[c]}, drawn ${out.seen[c]}`), ...(kind(out.seen.sea) === "sea" ? [] : [`sea ${out.seen.sea}`])] : ["not lit"];
+  ok(out && !wrong.length && out.over <= 0 && !p.errs.length, `lit: ${big.length} countries across the world are the color of their answer, and the sea is sea`, wrong.join("; ") + p.errs.join(" | "));
+  // the card goes away (a phone short of memory does this): the plain globe takes over, and nothing is lost
+  const after = await p.evaluate(async () => { document.querySelector("#world-en .wd-lit").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext(); await new Promise(r => setTimeout(r, 900)); const g = document.querySelector("#world-en")._g, c = document.querySelector("#world-en canvas[data-globe]"), x = c.getContext("2d").getImageData(c.width >> 1, c.height >> 1, 1, 1).data; return [g.view().lit, !!document.querySelector("#world-en .wd-lit"), x[3]]; });
+  ok(!after[0] && !after[1] && after[2] === 255 && !p.errs.length, "a card that goes away leaves the plain globe in its place", JSON.stringify([after, p.errs])); await p.context().close();
+  const q = await see(false); await q.waitForTimeout(2600); const plain = await q.evaluate(() => [document.querySelector("#world-en")._g.view().lit, !!document.querySelector(".wd-lit")]); ok(!plain[0] && !plain[1] && !q.errs.length, "a machine that would draw it in software keeps the plain one", JSON.stringify([plain, q.errs])); await q.context().close(); await lit.close();
+}
+{ // 14. a hand on it
+  const p = await open("/together", { w: 1280, h: 860 }); await ready(p); await p.waitForTimeout(1900); const box = await p.evaluate(s => { const r = document.querySelector(s + " .wd-globe").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }, p.at), view = q => q.evaluate(s => document.querySelector(s)._g.view(), q.at);
+  await p.mouse.move(box.x, box.y); const y0 = await p.evaluate(() => scrollY); await p.mouse.wheel(0, 180); await p.waitForTimeout(300); const y1 = await p.evaluate(() => scrollY), a = await view(p); await p.evaluate(y => scrollTo({ top: y, behavior: "instant" }), y0);
+  await p.evaluate(s => document.querySelector(s)._g.turn({ lng: 12, lat: 46 }, true), p.at); for (let i = 0; i < 2; i++) await p.click(p.at + " [data-closer]"); await p.waitForTimeout(1400); const c = await view(p);
+  const clear = await p.evaluate(s => { const r = document.querySelector(s), g = r._g, G = window.plGlobe.math, v = g.view(); return { off: document.querySelector(s + " [data-further]").disabled, kinds: v.marks.map(c => window.vzVisa.world.group[c]) }; }, p.at);
+  ok(y1 > y0 + 60 && a.close === 1 && c.close > 3 && c.names.length > 6 && c.marks.length > 8 && !clear.off && clear.kinds.every(k => k === "free"), "the wheel scrolls the page; the buttons come closer, and the names of the places are there to read", JSON.stringify([y0, y1, a.close, c, clear]));
+  await p.click(p.at + " [data-further]"); await p.click(p.at + " [data-further]"); await p.waitForTimeout(900); const back = await view(p); ok(back.close === 1 && back.names.length === 0 && (await p.evaluate(s => document.querySelector(s + " [data-further]").disabled, p.at)), "and all the way back out", JSON.stringify(back));
+  await p.keyboard.down("Control"); await p.mouse.move(box.x, box.y); for (let i = 0; i < 6; i++) await p.mouse.wheel(0, -60); await p.keyboard.up("Control"); await p.waitForTimeout(700); const pad = await view(p); await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" })); await p.waitForTimeout(400); const gone = await view(p);
+  ok(pad.close > 1.8 && gone.close === 1 && !p.errs.length, "a pinch on a laptop's pad does it too, and off the screen it is a whole globe again", JSON.stringify([pad.close, gone.close, p.errs])); await p.context().close();
+  // two fingers on a phone; and one finger turns it without taking the page's own scroll
+  const t = await open("/together"); await ready(t); await t.waitForTimeout(1900); await t.evaluate(s => document.querySelector(s + " .wd-globe").scrollIntoView({ block: "center", behavior: "instant" }), t.at); const g = await t.evaluate(s => { const r = document.querySelector(s + " .wd-globe").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, t.at), cdp = await t.context().newCDPSession(t), touch = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+  const was = await view(t); await touch("touchStart", [[g[0] + 60, g[1]]]); for (let i = 1; i <= 8; i++) { await touch("touchMove", [[g[0] + 60 - i * 12, g[1] + 1]]); await t.waitForTimeout(16); } await touch("touchEnd", []); await t.waitForTimeout(80); const turned = await view(t);
+  await touch("touchStart", [[g[0] - 30, g[1]], [g[0] + 30, g[1]]]); for (let i = 1; i <= 8; i++) { await touch("touchMove", [[g[0] - 30 - i * 9, g[1]], [g[0] + 30 + i * 9, g[1]]]); await t.waitForTimeout(16); } await touch("touchEnd", []); await t.waitForTimeout(500); const two = await view(t), way_ = await t.evaluate(s => { const c = document.querySelector(s + " .wd-hand"), b = document.querySelector(s + " [data-further]"); return [getComputedStyle(c).touchAction, getComputedStyle(b.parentElement).visibility, document.documentElement.scrollWidth - innerWidth]; }, t.at);
+  ok(Math.abs(((turned.lng - was.lng + 540) % 360) - 180) > 12 && two.close > 2.2 && way_[0] === "none" && way_[1] === "visible" && way_[2] <= 0 && !t.errs.length, "on a phone one finger turns it, two come closer, and there is a way back out", JSON.stringify([was.lng, turned.lng, two.close, way_, t.errs])); await t.context().close();
+}
+{ // 15. the spin, and the whale
+  for (const [locale, w, h] of [["en-US", 1280, 860], ["zh-CN", 390, 844]]) {
+    const p = await open("/together", { locale, w, h }); await ready(p); await add(p, locale === "en-US" ? "China" : "印度"); const who = locale === "en-US" ? ["US", "CN"] : ["CN", "IN"], seen = [];
+    for (let i = 0; i < 3; i++) { await p.evaluate(s => { const c = document.querySelector(s + " [data-card]"); (c.hidden ? document.querySelector(s + " .wd-spin") : c.querySelector("[data-spin]")).click(); }, p.at); await p.waitForFunction(s => !document.querySelector(s + " [data-card]").hidden && document.querySelector(s + " [data-card] [data-spin]"), p.at, { timeout: 12000 }).catch(() => {}); seen.push(await p.evaluate(() => window.vzVisa.world.at)); await p.waitForTimeout(120); }
+    await p.waitForTimeout(500);   // the sheet has come up
+    const free = seen.map(c => { let k = "home"; for (const x of who) { const z = way(c, x).k; if (RANK[z] > RANK[k]) k = z; } return k; }), fit = await p.evaluate(s => { const c = document.querySelector(s + " [data-card]").getBoundingClientRect(); return c.left >= 0 && c.right <= innerWidth + 0.5 && c.bottom <= innerHeight + 0.5; }, p.at);
+    ok(seen.every(Boolean) && new Set(seen).size === 3 && free.every(k => k === "free") && !seen.some(c => ["HT", "SY", "YE", "UA"].includes(c)) && fit && !p.errs.length, `${w}: three spins stop on three places where neither needs a visa: ${seen.join(", ")}`, JSON.stringify([seen, free, fit, p.errs])); await p.context().close();
+  }
+  const p = await open("/together", { w: 1280, h: 860 }); await ready(p); await p.evaluate(s => { const g = document.querySelector(s)._g; g.hold(true); g.turn({ lng: -158, lat: 30 }, true); }, p.at); await p.waitForTimeout(400);
+  const at = await p.evaluate(s => { const r = document.querySelector(s + " .wd-globe").getBoundingClientRect(), v = document.querySelector(s)._g.view(), G = window.plGlobe.math, [x, y] = G.see(G.unit(-158, 30), G.turn(v.lng, v.lat)), R = r.width / 2 / 1.07; return [r.left + r.width / 2 + x * R, r.top + r.height / 2 - y * R - 12]; }, p.at);
+  await p.mouse.click(at[0], at[1]); await p.waitForTimeout(150); const words = await p.evaluate(s => { const t = document.querySelector(s + " [data-tip]"); return t.hidden ? "" : t.textContent; }, p.at); ok(/passport/i.test(words) && !p.errs.length, `the whale says "${words}"`, JSON.stringify([at, words, p.errs])); await p.context().close();
 }
 await b.close(); server.close();
 console.log(`\n${good} held, ${bad} didn't`); process.exit(bad ? 1 : 0);

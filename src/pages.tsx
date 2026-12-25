@@ -51,6 +51,7 @@ import { SignButton } from "./SignDoc";
 import { AlsoNeed } from "./AlsoNeed";
 import { findItAsk } from "./StillNeeded";
 import { headline, nextRenewal, todos, type Todo } from "./doNext";
+import { blanksOf } from "./letters";
 import { readPasted, type Read } from "./intakeParse";
 import { SuggestInput } from "./Suggest";
 import { factSource, kindSource, placeSource, remember } from "./suggestions";
@@ -316,7 +317,7 @@ export function TodoButton({ x, big }: { x: Todo; big?: boolean }) {
     const missing = x.app?.checklist.find(c => c.state === "missing" && !c.dep);
     return <>{btn(t("upload"), () => (x.app && missing ? pick.current?.click() : x.app && openApp(x.app.id, "check")))}{x.app && missing && picker(x.app.id, missing.id)}</>;
   }
-  return btn(big ? b(B("Review and approve", "查看并批准")) : t("approve"), () => openApproval(a.id));
+  return btn(blanksOf(a).length ? b(B("Fill in the blanks", "填写空白处")) : big ? b(B("Review and approve", "查看并批准")) : t("approve"), () => openApproval(a.id));
 }
 
 /** Why it's first, in one short line: its date, that the opening waits on it, or what happens once you act. Nothing
@@ -328,10 +329,10 @@ export function whyLine(x: Todo, lang: "en" | "zh", t: (k: Key) => string): Reac
   const due = x.due && x.days != null ? (x.days < 0 ? (zh ? `已过期 ${-x.days} 天。` : `${-x.days} day${x.days === -1 ? "" : "s"} late.`) : zh ? `${fmtIn(x.days, lang)}到期。` : `Due ${fmtIn(x.days, lang).toLowerCase()}.`) : "";
   if (x.blocks) parts.push(zh ? "开业日期取决于它。" : "Your opening waits on this.");
   if (x.kind === "approval") {
-    const a = x.a, fee = a.kind === "pay" ? a.fee ?? 0 : x.app && a.kind === "file" ? feeTotal(x.app) : 0;
+    const a = x.a, fee = a.kind === "pay" ? a.fee ?? 0 : x.app && a.kind === "file" ? feeTotal(x.app) : 0, gaps = blanksOf(a).length;
     const say = {
       file: zh ? "已填好，批准后提交。" : "Filled in. Filed once you approve.",
-      send: zh ? "批准后才会发出。" : "Sent once you approve.",
+      send: gaps ? (zh ? `还有 ${gaps} 处空白，填好才能发出。` : `${gaps} blank${gaps === 1 ? "" : "s"} to fill in before it can go.`) : zh ? "批准后才会发出。" : "Sent once you approve.",
       upload: zh ? "缺少它就交不了申请。" : "The application needs it.",
       pay: zh ? "付款后机构才会继续。" : "The agency waits on payment.",
       change: zh ? "您确认前不会更改。" : "Nothing changes until you confirm.",

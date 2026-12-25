@@ -1,7 +1,6 @@
 /* /why, built by scripts/seo/why.mjs: don't edit here. On the government page's type and buttons (government.css). One
    motif, the wall's own paper sheet: whole on the wall, cut in four, and one laid on another. */
 .gvm{overflow-x:clip}
-@media (min-width:1024px){.gv .wy-hero .gv-w,.gv .wy-sec .gv-w{max-width:1264px}}
 .wy-sec{padding-block:56px}
 .wy-sec h2{text-wrap:balance}
 .gv .wy-sec h2{font-size:clamp(36px,4.4vw,60px);line-height:1.06}
@@ -169,7 +168,8 @@ html[lang^="zh"] .gv .wy-cut li{padding:26px 24px}
  .wl-st{flex-direction:column;align-items:stretch;align-self:start}
  .wl-go{justify-content:center}
 }
-@media (max-width:359px){.wl-ft{flex-wrap:wrap}.wl-ft p{flex:1 1 100%}}
+/* a sheet too narrow for its fee and two buttons in one line gives the fee a line of its own */
+@media (max-width:359px),(min-width:1000px) and (max-width:1179px){.wl-ft{flex-wrap:wrap}.wl-ft p{flex:1 1 100%}}
 /* /wall:css */
 .gv .wy-hero{padding-block:20px 56px}
 .gv .wy-top h1{font-size:clamp(40px,4.7vw,64px);line-height:1.04}

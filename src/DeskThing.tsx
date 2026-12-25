@@ -6,6 +6,7 @@ import { isBlank } from "./core";
 import { BY_HAND } from "./guard";
 import { money } from "./time";
 import type { Job } from "./jobs";
+import { atBlanks } from "./letters";
 import { I } from "./ui";
 import "./sheet.css";
 import "./desk.css";
@@ -26,6 +27,8 @@ const said = (a: Approval, id: string) => a.data?.find(f => f.id === id)?.value.
 /** Everyone it goes to, by the names on it. */
 export const people = (to: string): string[] => to.split(/\s*[,;，；、]\s*/).filter(Boolean);
 export const isMail = (a: Approval): boolean => !!said(a, "subject") || /@/.test(said(a, "to"));
+/** The words with what's still blank in them lit, as the lines left to the pen are on a form. */
+const inked = (t: string): ReactNode => atBlanks(t).map((x, i) => (i % 2 ? <mark key={i} className="dt-gap">{x}</mark> : x));
 /** A text as it lands on their phone, or an email on its page: the words are the approval's own, so an edit beside it
  *  shows here as it's typed. */
 export function Letter({ a, lang, files = [] }: { a: Approval; lang: Lang; files?: Doc[] }) {
@@ -34,8 +37,8 @@ export function Letter({ a, lang, files = [] }: { a: Approval; lang: Lang; files
   if (isMail(a)) return (
     <div className="dt-paper dt-mail">
       <p className="dt-to"><span>{zh ? "收件人" : "To"}</span><b>{to.join(", ") || "…"}</b></p>
-      {subject && <h3>{subject}</h3>}
-      <p className="dt-words">{msg}</p>
+      {subject && <h3>{inked(subject)}</h3>}
+      <p className="dt-words">{inked(msg)}</p>
       {clips}
     </div>
   );
@@ -43,7 +46,7 @@ export function Letter({ a, lang, files = [] }: { a: Approval; lang: Lang; files
     <div className="dt-text">
       {/* one row of names: six on a computer, three on a phone, and how many more */}
       <ul className="dt-who">{to.slice(0, 6).map((x, i) => <li key={x} className={i > 2 ? "wide" : undefined}>{x}</li>)}{to.length > 3 && <li className="slim">+{to.length - 3}</li>}{to.length > 6 && <li className="wide">+{to.length - 6}</li>}</ul>
-      <p className="dt-bubble">{msg}</p>
+      <p className="dt-bubble">{inked(msg)}</p>
       {clips}
       {from && <p className="dt-from">{zh ? `发件人：${from}` : `From ${from}`}</p>}
     </div>
@@ -55,7 +58,9 @@ export function Letter({ a, lang, files = [] }: { a: Approval; lang: Lang; files
 /** The page's title: the form's own, or the application's name where the form only has a number ("DOS-1336-f"). */
 export const slipTitle = (a: Application): Bi => (a.form && /\S\s+\S/.test(a.form.en) ? a.form : a.name);
 export type SlipRow = { id: string; label: string; value: string; hand?: boolean; est?: boolean };
-export const slipRows = (a: Application, lang: Lang): SlipRow[] => a.fields.map(f => ({ id: f.id, label: f.label[lang], value: isBlank(f.value) ? "" : f.value, hand: BY_HAND.test(f.value), est: !!f.confirm }));
+/** "Organization Type: Organization Type (check one)", as some sites' lines come: the heading once. */
+const once = (label: string) => label.replace(/^(.{3,60}?)\s*[:：]\s*(?=\1)/i, "");
+export const slipRows = (a: Application, lang: Lang): SlipRow[] => a.fields.map(f => ({ id: f.id, label: once(f.label[lang]), value: isBlank(f.value) ? "" : f.value, hand: BY_HAND.test(f.value), est: !!f.confirm }));
 /** An application an agency takes on its own site: its lines and what goes in each, in the order they're asked. */
 export function Slip({ title, by, rows, lang, focus, onPick, className }: { title: string; by?: string; rows: SlipRow[]; lang: Lang; focus?: string | null; onPick?: (id: string) => void; className?: string }) {
   const zh = lang === "zh";

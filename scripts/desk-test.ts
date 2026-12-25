@@ -13,6 +13,12 @@ import { rules } from "../src/live";
 import { calledNow, isBlank } from "../src/core";
 import { BY_HAND } from "../src/guard";
 import { linesOf as onSheet } from "../src/forms/fill";
+import { atBlanks, blanksIn, blanksOf, fillFirst, hasBlank, splitSubject, tidyLetter } from "../src/letters";
+import { addApproval, normalizeState } from "../src/core";
+import { preflight } from "../src/smart";
+import { decideCall, newRunPolicy } from "../src/security/policy";
+import { slipRows } from "../src/DeskThing";
+import type { Approval } from "../src/model";
 
 let bad = 0, n = 0;
 const ok = (c: unknown, m: string) => { n++; if (!c) { bad++; console.log("FAIL " + m); } };
@@ -276,5 +282,47 @@ for (const f of FORMS) for (const x of f.fields) {
   ok(!q.hint || (!/^(es|s)$/i.test(q.hint.en) && !/^[a-z]/.test(q.hint.en)), `${at}: the hint is "${q.hint?.en}"`);
 }
 ok(asked > 4000, `only ${asked} lines can be answered on their form`);
+
+// a message that waits for a yes: its subject on its own line, however it was drafted, and what's still blank in it said
+{
+  const L = (en: string, zh = en) => ({ en, zh }), card = (to: string, msg: string, subject?: string): Approval => ({ id: "ap-msg-1", kind: "send", title: L("First note to the members' club"), does: [], action: L("Approve & send"),
+    data: [{ id: "to", label: L("To"), value: to }, ...(subject === undefined ? [] : [{ id: "subject", label: L("Subject"), value: subject }]), { id: "msg", label: L("Message"), value: msg }] });
+  const at = (a: Approval, id: string) => a.data!.find(f => f.id === id)?.value, order = (a: Approval) => a.data!.map(f => f.id).join();
+  for (const [msg, subject, rest] of [
+    ["Subject: Group dinners for your members\n\nHello,\nWe are opening.", "Group dinners for your members", "Hello,\nWe are opening."],
+    ["**Subject:** Group dinners\n\nHello,", "Group dinners", "Hello,"], ["SUBJECT LINE: Group dinners\nHello,", "Group dinners", "Hello,"], ["  Subject:  Re: Permit 24-118 \r\n\r\nHello,", "Re: Permit 24-118", "Hello,"],
+    ["主题：会员聚餐\n\n您好，", "会员聚餐", "您好，"], ["**主題：** 會員聚餐\n您好，", "會員聚餐", "您好，"], ["标题: 会员聚餐\n\n您好，", "会员聚餐", "您好，"],
+  ]) {
+    const s = splitSubject(msg); ok(s?.subject === subject && s.msg === rest, `"${msg.slice(0, 40)}" splits as ${JSON.stringify(s)}`);
+    const t = tidyLetter(card("info@club.example", msg)); ok(at(t, "subject") === subject && at(t, "msg") === rest && order(t) === "to,subject,msg", `on the card: ${JSON.stringify(t.data)}`);
+    ok(JSON.stringify(tidyLetter(t)) === JSON.stringify(t), "tidied twice is tidied once");
+  }
+  // left alone: no such line, nothing under it, the word inside a sentence, a text to a phone, and a card of another kind
+  for (const msg of ["Hello,\nWe are opening.", "Subject: Group dinners", "Subject to your approval, we open in May.\nHello,", "Re: Permit 24-118\nHello,", "The subject: dinners\nHello,"]) ok(splitSubject(msg) === null, `"${msg.slice(0, 40)}" was split`);
+  const sms = card("Wang (contractor), (213) 555-0142", "Subject: hood\nHello,"); ok(tidyLetter(sms) === sms, "a text has no subject to split off");
+  const filed = { ...card("info@club.example", "Subject: x\nHello,"), kind: "file" as const }; ok(tidyLetter(filed) === filed, "only a message is touched");
+  // a subject already there is kept, an empty one is filled, and the line leaves the message either way
+  ok(at(tidyLetter(card("a@b.example", "Subject: Two\nHello,", "One")), "subject") === "One" && at(tidyLetter(card("a@b.example", "Subject: Two\nHello,", "One")), "msg") === "Hello,", "the subject the card has is kept");
+  { const t = tidyLetter(card("a@b.example", "Subject: Two\nHello,", " ")); ok(at(t, "subject") === "Two" && order(t) === "to,subject,msg", `an empty subject is filled once: ${JSON.stringify(t.data)}`); }
+  // put up by anything, or saved before this rule: the card the owner reads, and what is sent, has it on its line
+  const w0 = normalizeState("Shop", {}), put = addApproval(card("info@club.example", "Subject: Dinners\n\nHello,"))(w0).approvals[0], old = normalizeState("Shop", { approvals: [card("info@club.example", "Subject: Dinners\n\nHello,")] }).approvals[0];
+  ok([put, old].every(a => at(a, "subject") === "Dinners" && at(a, "msg") === "Hello,"), "a new card and an old one both come tidied");
+
+  const gaps = "A set menu at [price per head] for up to [number] guests, [offer] for members, from [opening date].\n[Your name], [Restaurant name], [Address], again at [price per head]";
+  const c = card("info@club.example", gaps, "Dinners from TBD");
+  ok(blanksOf(c).length === 8 && blanksOf(c)[0] === "TBD" && blanksIn(gaps).length === 7, `blanks: ${blanksOf(c).join(" ")}`);
+  ok(atBlanks(gaps).join("") === gaps && atBlanks(gaps).every((x, i) => (i % 2 === 1) === (hasBlank(x) && blanksIn(x)[0] === x)), "the pieces lit are the blanks, and together they are the message");
+  ok(blanksOf(card("info@club.example", "Hello,\nWe open in May (2027).")).length === 0 && blanksOf({ ...c, kind: "change" }).length === 0, "a finished message has none");
+  for (const [k, en, zh] of [[1, "Fill in [a] first.", "请先填写 [a]。"], [2, "Fill in [a] and [b] first.", "请先填写 [a] 和 [b]。"], [3, "Fill in [a], [b] and 1 more first.", "请先填写 [a]、[b] 等 3 处。"]] as const) { const f = fillFirst(["[a]", "[b]", "[c]"].slice(0, k)); ok(f.en === en && f.zh === zh, `${k}: ${f.en} / ${f.zh}`); }
+  // what the desk counts is what the check refuses: never "Review and approve" on a message that can't go
+  for (const m of [gaps, "Hello [name],", "价格待定，您好", "We open on TBD.", "Hello,\nWe open in May."]) { const a = card("info@club.example", m, "Dinners"); ok((blanksOf(a).length > 0) === preflight({ ...w0, approvals: [a] }, a, "2026-12-25").errors.some(e => e.kind === "placeholder"), `the desk and the check disagree on "${m}"`); }
+
+  // the owner's own language, all of it: the warning about an address nobody named was English on a Chinese card
+  const d = decideCall(newRunPolicy({ id: "o", role: "owner" }), "draft_message", { to: "info@club.example", message: "Hello," });
+  ok(d.allow && d.notes?.length === 1 && /isn't one of the business's saved contacts/.test(d.notes[0].en) && /不在企业已存的联系人中/.test(d.notes[0].zh) && !/isn't/.test(d.notes[0].zh), `the note: ${JSON.stringify(d)}`);
+  // a site's line that repeats its heading says it once
+  const row = (label: string) => slipRows({ fields: [{ id: "a", label: L(label), value: "" }] } as unknown as Parameters<typeof slipRows>[0], "en")[0].label;
+  for (const [a, b] of [["Organization Type: Organization Type (check one)", "Organization Type (check one)"], ["Organization Type: Non-profit", "Organization Type: Non-profit"], ["Business Name", "Business Name"], ["组织类型：组织类型（选一项）", "组织类型（选一项）"]]) ok(row(a) === b, `"${a}" reads "${row(a)}"`);
+}
 console.log(bad ? `${bad} of ${n} failed` : `ok   ${n} checks: an answer beside the form fills what it fills at sign-up (slowest ${slow.toFixed(0)} ms)`);
 process.exit(bad ? 1 : 0);

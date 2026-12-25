@@ -1177,6 +1177,8 @@ row, why Placetta (the price and the two weeks inside its four reasons), four US
 of four required boxes. The long page's parts are kept in scripts/seo/build.mjs behind `GOV_FULL`. Devin's government
 page is about as long. Score for length and clarity: 9 (was 6 at thirteen parts).
 
+(Dec 25: the page was built again, section 15; the long page's parts are in git and no longer in the builder.)
+
 Still open: the security table is no longer on the government page, but /trust and the home page's footer must agree.
 The table said SOC 2 Type I and GovRAMP were "Not yet" while the footer shows seals for SOC 2 and FedRAMP. One of the
 two is wrong, and a public buyer will check.
@@ -1272,6 +1274,7 @@ product. Make visas 100,000x better." None of the companies he named sells trave
 | Part | What works there | Placetta, before | Now | Score |
 | --- | --- | --- | --- | --- |
 | "Where can I go?" | The passport maps color a flat world for one passport | A list of eight places and a folded list of the rest | A globe to turn, colored for your passport before you touch it; the number of places in each kind, and how many nobody has settled | 9.4 |
+| The globe itself (Dec 25: "as good as apple maps but more fun like pampam city, amoamoamo, and zenly") | Apple Maps: a lit ball, real relief, a sea with depth, a camera that leans in. Pampam, amo and Zenly: solid 3D things to poke, places with a face, surprise | One flat color a country, drawn in 2D; it could be turned and nothing else | Drawn on the graphics card: the real mountains, the sea by its depth, every country cut out and standing at a height that says how free it is. A picture on the places that need no visa, names as you come closer, two fingers to come in, a die that spins it to a place that asks none of you for a visa, a whale that has no passport either. The plain globe stays wherever there is no card for it | 9.4 |
 | Two people, two passports | The maps put two passports in two columns, for the reader to compare | Not answered | A friend's passport in two taps, and one globe for both; up to twelve people | 9.5 |
 | Deciding together | Airbnb: one shared list, everybody marks what they like | Nothing to share but the page | One link with no account and no names: everyone adds their own passport in their own language and marks where they want to go, and all the screens follow; it opens with our server out of reach | 9.4 |
 | Something to send | A result card made for a phone | A link | The globe on its greenest side, the count and a code to scan, drawn on the phone; pressed and held inside WeChat; the phone's own share sheet opens on the press | 9.4 |
@@ -1317,3 +1320,30 @@ down: you watch a cursor. So the app's own screen became the work, and nothing h
 Without the last column ours is 9.4. What holds it under 9.5: of the 180 forms a new business's answers fill, 101 have a
 page of the agency's own to show, and the other 79 are the lines its website asks, on a sheet of ours; and no customer
 has used it yet. Theirs are scored for this job, a business's filings; at driving a Mac, Skydive has no equal here.
+
+## 15. Government, universities and nonprofits: a page that answers (Dec 25)
+
+The founder: "Make for government page 100,000x better than opengov.com, anthropic, devin.ai, openai, sierra.ai, and perplexity. Make
+conversions 100,000x higher on gov page dont delete the quotes", "Make a page for education / universities page where we can provide
+discounted rate ... For university entrepreneurship centers, we can provide heavily discounted opportunities and assistance", "Make a
+page for nonprofits". Read that day: [OpenGov](https://opengov.com), [Claude for government](https://claude.com/solutions/government),
+[Claude for nonprofits](https://claude.com/solutions/nonprofits), [Claude for education](https://www.anthropic.com/education),
+[ChatGPT Edu](https://openai.com/index/introducing-chatgpt-edu/), [Perplexity for government](https://www.perplexity.ai/hub/blog/introducing-perplexity-for-government)
+and [Devin for government](https://devin.ai/government). Shapes and habits only; no word, picture or claim is theirs.
+
+What they share is what a buyer gives and what comes back: a name, an email and a wait. OpenGov asks for a demo, Anthropic and OpenAI
+for a conversation with a team, Devin and Perplexity for an email. Ours gives something back at every press, before it asks for anything:
+
+| Part | What works there | Placetta, before | Now | Score |
+| --- | --- | --- | --- | --- |
+| The first screen, government | Devin: one line and one button. Anthropic: a named official's words first | A work email, answered later | "Find your office": the building's sign takes the office's name, its own forms go up in the air, and the page says how many of its pages are read already (121 American offices, 866 pages) | 9.5 |
+| Proof | OpenGov: numbers and three stories. Anthropic: a row of named customers | Eight officials on their own governments' programs | The same eight, a row to swipe on a phone; and the office's own pages with the sentence taken from each, its address and the day it was read | 9.2 |
+| The reason to act | OpenGov: savings from customers | "An incomplete file costs your office twice" | The office's own four numbers, a pile that grows with them, and a plain word to a small office that the $2,500 review suits it better | 9.3 |
+| Buying | Anthropic: how to buy, then contact sales. Perplexity: a federal schedule | "We'll send a written quote" | The quote: a PDF made on the visitor's machine in a second, at the two published prices, with their numbers and their pages on it; what procurement, IT, legal and the counter will each ask | 9.4 |
+| Universities | Anthropic: discounted rates for students, faculty credits, ambassadors, "speak with our team". OpenAI: "contact our team" | Nothing | A team's own stand on the green, with its name on the sign and the filings its city asks for; a picture and a link to pass on; an assignment a professor can copy; a center's rate, a session a term and a person to write to | 9.4 |
+| Nonprofits | Anthropic: the price on the page, fifteen named people, tutorials | Nothing but a box to tick on /visas | What starting costs in each state with its page, a list to paste in the board's minutes, and a team's visas with the 25% already off | 9.3 |
+
+Overall 9.4. What holds it under 9.5, and none of it is on the page: no city, university or nonprofit has used Placetta yet, so there is
+no customer to name where the others name fifteen; the two rates for universities have no number, because the founder hasn't set one; and
+nobody has pressed "Get the quote" yet, so what it converts isn't known. The counts to watch: `gov_office`, `gov_quote`, `uni_city`,
+`uni_picture`, `np_state` in the page events, and `plan_requests` by `source`.

@@ -263,6 +263,8 @@
     return [...score].sort((a, b) => b[1] - a[1]).map(x => x[0]);
   };
   window.vzPic = pic;
+  // the address of a place's own picture, for the globe to stand it there (a flag on a pole it isn't)
+  window.vzPicOf = code => { const c = code === "MAC" ? "mo" : code.toLowerCase(); return ICON.has(c) ? `/img/visas/i-${c}.webp` : null; };
   document.addEventListener("pointerdown", e => { if (open && !open.pop.contains(e.target) && !open.btn.contains(e.target)) close(); });
   addEventListener("resize", () => { if (open && !matchMedia("(max-width:699px)").matches) document.documentElement.classList.remove("vp-lock"); });
   // the page's language switch hides one card and shows the other

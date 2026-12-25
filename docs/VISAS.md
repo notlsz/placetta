@@ -736,6 +736,27 @@ no names.
 was when it was sent. Where the server can't be reached, or no longer has the trip, the link opens on those, and whoever adds their
 passport begins the trip again under the same ten letters, so everyone with the link still meets there.
 
+**The lit globe (2026-12-25).** The founder: "make globe look as good as apple maps but more fun like pampam city, amoamoamo, and
+zenly". Two canvases, one on the other. `site/globe-gl.js` draws the ball on the machine's graphics card: the sea by its depth, 238
+countries cut out of the ball and standing above it (higher the freer they are, highest when picked), the real mountains as light and
+shade, a sun at the top left, the air round the edge. `site/globe.js` draws what stands on it: everyone's animal, a picture on each place
+that needs no visa (as many as have room, the best known first), the planes, clouds, and six things that live in the sea and on the ice
+and answer when they are tapped. Nothing in it is anyone else's art: the borders and the ground are Natural Earth's (public domain,
+`scripts/world-shapes.mjs`, `scripts/globe-ground.py`), the pictures Microsoft's Fluent Emoji (MIT, `site/img/globe/LICENSE`), the
+triangulator Mapbox's earcut (ISC, `site/vendor/earcut.min.js`).
+- *Closer.* Two fingers, a pinch on a laptop's pad, a double tap, or the buttons. The ball stays the size it is and the eye comes nearer,
+  so a globe a phone wide can show one country and is still a globe. Past the first step one finger turns it every way, names appear,
+  and there is a button back out. The wheel alone always scrolls the page.
+- *Spin.* It goes round twice and stops on a place that asks nobody on the trip for a visa (never one most governments warn their
+  people off while there is another), and the place's card opens. "Where shall we go?" is then one press for a table of friends.
+- *Weight.* The page starts with the plain globe (world.json, 28 KB on the wire). The lit one is fetched only when the globe is on the
+  screen and the browser has a card for it: about 170 KB on the wire, once. It fades in over the plain one.
+- *When it can't.* No WebGL2, software drawing, data saver, a card that goes away, or a machine that falls behind even at a softer
+  picture: the plain globe stays or comes back, with the same hand, spin, names and pictures.
+- To see it on a machine without a card (a test, a container): set `window.plGlobe.force = true` before the globe is made, and start
+  Chromium with `--use-angle=swiftshader --enable-unsafe-swiftshader`. `npm run test:globe` does, and reads the color of 40 countries
+  off the picture against their answers.
+
 **One rule.** Every color is `WAY` in `site/visas.js`, the same answer the search gives, in one word; `npm run test:globe`
 compares 54,250 of them. For several people the one with the most to do decides. A place with no settled record is never green:
 the line under the globe says how many there are, and how many turn a passport away. "Do not travel" places come last in the row.

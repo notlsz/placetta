@@ -78,3 +78,12 @@ html[lang^="zh"] .snav .wm .wm-zh{display:block}
 .snav .dd-side .dd-all{margin-top:6px;font-weight:500}
 .snav .dd-p a:focus-visible{outline:2px solid #0F0E0D;outline-offset:2px;border-radius:6px}
 @media (prefers-reduced-motion:reduce){.snav .dd-p,.snav .dd-t::after{transition:none}}
+/* the Customers menu: the stories, and the three pages made for somebody (2026-12-25). Its small 3D pictures are asked for
+   when it opens, so no page pays for them while it loads. */
+.snav .dd-who{grid-template-columns:repeat(2,248px);grid-template-rows:none;gap:6px 10px;padding:14px}
+.snav .dd-who .dd-big,.snav .dd-who .dd-big+.dd-big{position:relative;grid-column:auto;margin:0;gap:3px;padding:12px 12px 12px 64px}
+.snav .dd-who .dd-big::before{content:"";position:absolute;left:12px;top:13px;width:40px;height:40px;background:center/contain no-repeat}
+.snav .dd:hover .dd-who a:nth-child(1)::before,.snav .dd.open .dd-who a:nth-child(1)::before{background-image:url(/img/places/m-cu.webp)}
+.snav .dd:hover .dd-who a:nth-child(2)::before,.snav .dd.open .dd-who a:nth-child(2)::before{background-image:url(/img/places/m-gov.webp)}
+.snav .dd:hover .dd-who a:nth-child(3)::before,.snav .dd.open .dd-who a:nth-child(3)::before{background-image:url(/img/places/u-session.webp)}
+.snav .dd:hover .dd-who a:nth-child(4)::before,.snav .dd.open .dd-who a:nth-child(4)::before{background-image:url(/img/places/m-np.webp)}

@@ -23,6 +23,7 @@ import { applyVerdict } from "../src/harness";
 import { family, proven } from "../src/jobs";
 import { applyChange, confirmChange, normalizeState, type Step } from "../src/core";
 import { addressFact, confirmFact, factContactWhat, factStores, factToStore, labelSaysWhose } from "../src/storeContact";
+import { docStores } from "../src/storeDocs";
 import { addUsed, sourceLinks, usedBy } from "../src/sources";
 import { apiModel, DOCS_PER_RUN, factFor, liveAgent, makeTools, messagesModel, pdfPages, READ_ONLY, rules, runAll, runTool, type Block, type Made, type Role, type Services } from "../src/live";
 import { MAX_TOOLS, tokenLimit, TOKEN_LIMIT_DEFAULT } from "../supabase/functions/agent-run/limits";
@@ -798,7 +799,7 @@ async function writing() {
     json: () => ({ fields: [{ label: "Premises address", value: "136-20 Roosevelt Ave, Flushing, NY 11354", quote: "Premises: 136-20 Roosevelt Ave, Flushing, NY 11354" }, { label: "Business name", value: "Lucky Leaf Tea LLC", quote: "made up words" }], facts: [{ label: "Lease ends", value: "2031-08-31", quote: "Term ends 2031-08-31" }] }),
     script: [
       () => ask(["draft_document", { title: "Landlord consent request", content: letter, file_name: "landlord-consent.docx", application_id: "a1", checklist_item: "c0" }], ["draft_document", { title: "x", content: letter, application_id: "a1", checklist_item: "c9" }], ["draft_document", { title: "Short", content: "too short" }]),
-      () => ask(["draft_message", { to: "Wang (contractor)", message: "Can you send the signed hood installation invoice by Friday?", title: "Ask the contractor for the hood invoice" }], ["send_email", { to: "landlord at example", subject: "Consent", body: "Hi" }], ["send_email", { to: "landlord@example.com", subject: "Consent letter", body: "Please sign the attached consent letter.", title: "Ask the landlord for consent" }]),
+      () => ask(["draft_message", { to: "Wang (contractor)", message: "Can you send the signed hood installation invoice by Friday?", title: "Ask the contractor for the hood invoice" }], ["send_email", { to: "landlord at example", subject: "Consent", body: "Hi" }], ["send_email", { to: "landlord@example.com", subject: "Consent letter", body: "Please sign the attached consent letter.", title: "Ask the landlord for consent" }], ["draft_message", { to: "events@members-club.example", message: "Subject: Group dinners for your members\n\nHello,\n\nWe open in spring and would like to host you.", title: "First note to the members' club" }]),
       () => ask(["add_calendar_event", { title: "Pre-permit inspection", date: "2026-11-20", application_id: "a1" }], ["find_files", { query: "lease" }]),
       c => ask(["import_file", { source: "gdrive", file_id: (c.out("find_files").files as { id: string }[])[0].id, application_id: "a1", checklist_item: "c1" }], ["get_income", { year: 1999 }], ["get_income", { year: 2025 }], ["get_bank", { days: 400 }], ["get_bank", { days: 30 }]),
       () => say("Drafted the consent letter and attached it, queued the contractor message and the landlord email for your approval, added the inspection to your calendar, imported the lease and read last year's income."),
@@ -812,6 +813,8 @@ async function writing() {
   ok(!callNamed(r, "draft_document")[2].ok, "a document needs its full text");
   const msg = w.approvals.find(a => a.kind === "send" && a.data?.some(d => d.value.includes("hood")));
   ok(msg, "draft_message puts the message up for approval");
+  const club = w.approvals.find(a => a.title.en === "First note to the members' club");
+  eq(club?.data?.map(d => [d.id, d.value]), [["to", "events@members-club.example"], ["subject", "Group dinners for your members"], ["msg", "Hello,\n\nWe open in spring and would like to host you."]], "a subject typed on the message's first line goes on the email's own line");
   const se = callNamed(r, "send_email");
   ok(!se[0].ok && /email address/.test(se[0].out), "send_email without an address is an error");
   ok(w.approvals.some(a => a.kind === "send" && a.data?.some(d => d.value === "landlord@example.com")), "send_email waits for approval");
@@ -4632,6 +4635,30 @@ async function contactByFactForStore() {
     ok(!recAll.ok, "without a store's job, city_records with nothing named still asks for a store or an address");
     const other = await read("store_checks", { store_id: "fl" });
     ok(names(other).size === 1 && names(other).has(FL) && other.parsed?.only_store === undefined, "a store's job: store_id given still reads that store", other.parsed);
+  }
+  // item 128: a store's bot's find_documents leads with its own store's documents and marks the other stores'
+  {
+    const doc = (id: string, name: string, at: string, app?: string, tag = "Uploaded") => ({ id, name, kind: "pdf" as const, size: 100, by: "you" as const, at, tag: same(tag), ...(app ? { app } : {}) });
+    const docs = [doc("d-fl", "flushing-lease.pdf", "2026-12-20T00:00:00Z"), doc("d-q", "Queens certificate.pdf", "2026-12-19T00:00:00Z"), doc("d-zh", "法拉盛租约.pdf", "2026-12-18T00:00:00Z"),
+      doc("d-sjapp", "lease.pdf", "2026-12-17T00:00:00Z", "sj-health"), doc("d-biz", "lease-guaranty.pdf", "2026-12-16T00:00:00Z"), doc("d-sj", "san-jose-lease.pdf", "2026-12-01T00:00:00Z"),
+      doc("d-first", "first-aid-certificate.pdf", "2026-11-30T00:00:00Z"), doc("d-ca", "california-sellers-permit.pdf", "2026-11-29T00:00:00Z")];
+    const ws = { ...twoJob, docs } as Workspace;
+    const whose = docStores(ws);
+    ok(whose.get("d-fl") === "fl" && whose.get("d-q") === "fl" && whose.get("d-zh") === "fl" && whose.get("d-sjapp") === "sj" && whose.get("d-sj") === "sj" && whose.get("d-ca") === "sj" && whose.get("d-biz") === "" && whose.get("d-first") === "",
+      "whose a document is: by its application, the store's own name, a place only its address is in (Queens, 法拉盛, California); a street word or nothing is the business's", [...whose]);
+    const nyTwo = { ...ws, stores: [fl, { ...sj, id: "bk", name: same("Brooklyn, Court St"), address: "100 Court St, Brooklyn, NY 11201" }] } as Workspace;
+    ok(docStores(nyTwo, [doc("x", "new-york-state-tax.pdf", "2026-12-01T00:00:00Z")]).get("x") === "", "a place both stores are in (New York) is neither's");
+    const find = (o: Record<string, unknown>, q = "lease") => agent({ ws, prompt: "Pull up our lease.", script: [() => ask(["find_documents", { query: q }]), () => say("Here.")], ...o } as Parameters<typeof agent>[0]).then(r => callNamed(r, "find_documents")[0]);
+    type Row = { name: string; store?: string; other_store?: string };
+    const sjFind = await find(child), sjRows = (sjFind.parsed?.documents ?? []) as Row[];
+    ok(sjFind.ok && sjRows.map(d => d.name).join() === "lease.pdf,san-jose-lease.pdf,lease-guaranty.pdf,flushing-lease.pdf" && sjFind.parsed?.only_store === "San Jose, First St",
+      "San Jose's job: its two leases first (the newest of all is Flushing's), then the business's, then Flushing's last", sjRows.map(d => d.name));
+    ok(sjRows[0].store === "San Jose, First St" && sjRows[2].store === "whole business" && sjRows[3].other_store === "Flushing, Main St" && sjRows[3].store === undefined, "each is marked: this store's, the business's, another store's", sjRows);
+    const flRows = ((await find({ child: { job: "job-sj", store: "fl" } })).parsed?.documents ?? []) as Row[];
+    ok(flRows[0].name === "flushing-lease.pdf" && flRows[0].store === "Flushing, Main St" && flRows.slice(-2).every(d => d.other_store === "San Jose, First St"), "Flushing's job: Flushing's lease first, San Jose's two marked as San Jose's", flRows.map(d => [d.name, d.other_store]));
+    const main = await find({}), mainRows = (main.parsed?.documents ?? []) as Row[];
+    ok(mainRows.map(d => d.name).join() === "flushing-lease.pdf,lease.pdf,lease-guaranty.pdf,san-jose-lease.pdf" && mainRows.every(d => d.store === undefined && d.other_store === undefined) && main.parsed?.only_store === undefined,
+      "the main Odelia's find_documents is as it was: newest first, nothing marked (the test would pass without item 128 only here)", mainRows.map(d => d.name));
   }
 }
 // A store's phone or hours said to Odelia (docs/AUTONOMY.md item 78, 2026-12-19): update_store takes them and the
