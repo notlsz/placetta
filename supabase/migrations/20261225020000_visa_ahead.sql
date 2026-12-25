@@ -63,3 +63,42 @@ revoke all on function public.visa_ahead_next(), public.visa_tick() from public,
 grant execute on function public.visa_ahead_next() to service_role;
 revoke all on function public.visa_ways(text) from public;
 grant execute on function public.visa_ways(text) to anon, authenticated, service_role;
+
+-- security_posture() as in 20261223150000_world_facts, with visa_group and visa_ways on the list of what the public may call
+create or replace function public.security_posture() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  out jsonb; buckets jsonb := '[]'::jsonb;
+  -- the functions anyone may call without signing in, each on purpose: the public incident log, a guide's view count, a
+  -- partner code's name, a proof page and a trust page by their unguessable tokens, the website's gated numbers,
+  -- whether an email's domain signs in by SSO, a text-to-start link's preview, what a country's government says on its
+  -- own public pages, a trip friends share by its link, and what readings of public pages settled for a passport
+  ok_fns text[] := array['incident_log_public', 'page_hit', 'partner_lookup', 'proof_page', 'public_outcomes', 'sso_for_email', 'text_start_peek', 'trust_page', 'trust_request', 'visa_group', 'visa_ways', 'world_says'];
+begin
+  if to_regclass('storage.buckets') is not null then
+    execute $q$select coalesce(jsonb_agg(id order by id), '[]'::jsonb) from storage.buckets where public and id <> 'official-forms'$q$ into buckets;
+  end if;
+  select jsonb_build_object(
+    'tables_without_rls', coalesce((select jsonb_agg(c.relname order by c.relname) from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity), '[]'::jsonb),
+    'definer_functions_without_search_path', coalesce((select jsonb_agg(p.proname order by p.proname) from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'public' and p.prosecdef and not coalesce(p.proconfig::text ~ 'search_path', false)), '[]'::jsonb),
+    'public_definer_functions_not_listed', coalesce((select jsonb_agg(distinct p.proname) from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'public' and p.prosecdef and pg_catalog.has_function_privilege('anon', p.oid, 'execute') and p.proname <> all (ok_fns)), '[]'::jsonb),
+    'public_table_grants_not_listed', coalesce((select jsonb_agg(c.relname || ':' || v.priv order by c.relname, v.priv)
+        from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+        cross join (values ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE'), ('TRUNCATE')) v(priv)
+        where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm') and pg_catalog.has_table_privilege('anon', c.oid, v.priv)
+          and not (c.relname = 'plan_requests' and v.priv = 'INSERT')), '[]'::jsonb),
+    'public_policies_not_listed', coalesce((select jsonb_agg(p.tablename || ': ' || p.policyname order by p.tablename, p.policyname) from pg_catalog.pg_policies p
+        where p.schemaname = 'public' and (p.roles && array['anon', 'public']::name[]) and not (p.tablename = 'plan_requests' and p.cmd = 'INSERT')), '[]'::jsonb),
+    'public_buckets_not_listed', buckets,
+    'definer_views_people_can_read', coalesce((select jsonb_agg(c.relname order by c.relname) from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relkind = 'v'
+          and not coalesce((select o.option_value::boolean from pg_catalog.pg_options_to_table(c.reloptions) o where o.option_name = 'security_invoker'), false)
+          and (pg_catalog.has_table_privilege('anon', c.oid, 'SELECT') or pg_catalog.has_table_privilege('authenticated', c.oid, 'SELECT'))), '[]'::jsonb)
+  ) into out;
+  return out;
+end $$;
+revoke execute on function public.security_posture() from public, anon, authenticated;
+grant execute on function public.security_posture() to service_role;

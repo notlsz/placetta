@@ -15579,3 +15579,11 @@ Why: OpenCC gives 签 alone the wrong one of its two characters and reads 求签
 one spelling the dictionary gets right.
 Rule: a character that splits in two is tested in the words the page is about, alone and beside its neighbors, not in one compound.
 The three converters carry one rule for it, as they do for 後 (hantAfter).
+
+## 2026-12-25: one of two lists, again (caught by the push)
+What was wrong: two functions the public may call were added to the list in the test and not to the list `security_posture()` reads
+every night on the live database. It would have raised a task about both, every night, for nothing.
+Why: the lesson of December 23 says to run the whole database suite on the day a function is written. The files that seemed to be
+about it were run, and the one that failed is named after something else.
+Rule: the database suite is run whole. Two lists that must agree are compared by a check that needs no database
+(`npm run test:lessons`, "what the public may call is the same list every night and in the tests").
