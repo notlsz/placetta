@@ -18,7 +18,7 @@ button,input,select{font:inherit;color:inherit}
 .oo{display:inline-flex;gap:1px;margin:0 1px;align-self:baseline}
 .oo canvas{width:.53em;height:.53em;display:block;border-radius:50%;transform:translateY(.015em)}.oo canvas:not(.on){background:currentColor}
 .toplink{white-space:nowrap;text-decoration:none;font-size:18px;line-height:1}
-.toplink+.toplink{margin-left:-6px}.toplink:hover{text-decoration:underline;text-underline-offset:4px}
+.toplink+.toplink{margin-left:-6px}@media (max-width:1120px){.toplink+.toplink+.toplink+.toplink+.toplink+.toplink{display:none}}.toplink:hover{text-decoration:underline;text-underline-offset:4px}
 
 .hero{position:relative;min-height:100svh;background:var(--sky);color:var(--skyInk);overflow:hidden;display:flex;align-items:center;transition:background-color .5s}
 .heroMoon{--d:min(106vh,64vw);position:absolute;width:var(--d);height:var(--d);right:calc(var(--d)*-.27);top:calc(50% - var(--d)/2);mix-blend-mode:screen}
