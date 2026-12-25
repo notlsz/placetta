@@ -765,6 +765,8 @@
     try {
       const r = await fetch(URL_, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) });
       if (!r.ok && r.status !== 409) throw new Error(String(r.status));
+      // the team hears of it the minute it's saved (supabase/functions/intent): it gets the saved row's id, and nothing else
+      if (r.ok) fetch(URL_.replace("rest/v1/plan_requests", "functions/v1/intent"), { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lead: row.client_id }) }).catch(() => { /* it's saved all the same */ });
       sent[v.to.code] = true; email = ""; track("visa_request", { to: v.to.code, from: v.from ? v.from.code : null, route: row.answers.route }); drawAll();
     } catch { say(W.err, true); btn.disabled = false; }
   }

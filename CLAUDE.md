@@ -27,7 +27,7 @@ Any logo, ours, a sponsor's, a customer's or an agency's, on any page, at any wi
 
 ## What the build makes is not in the repo
 
-`site/guides/` (6,760 files), `site/stores-check.js`, `site/email-check.js`, `site/delaware.js`, `site/beam.js`, `dist-single/` and Odelia's server copy (the six
+`site/guides/` (6,760 files), `site/stores-check.js`, `site/email-check.js`, `site/delaware.js`, `site/plan.js`, `site/beam.js`, `dist-single/` and Odelia's server copy (the six
 bundles `npm run build:agent` writes under `supabase/functions/`) are built, never committed. Run `npm run build:agent`
 before the deno tests, `test:e2e` or `test:qa` on a fresh checkout (the last two do it themselves).
 The deploy builds the guides (`npm run guides:build`, the same bytes every time), so the live pages don't depend on a

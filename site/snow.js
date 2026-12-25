@@ -318,8 +318,6 @@
       get on() { return on; },
       set(v) { on = !!v; for (const c of made) c.style.display = on ? "" : "none"; if (on) { still = false; slow = 0; measure(); go2(); } },
       stop() { dead = true; cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); outs.forEach(f => f()); made.forEach(c => c.remove()); },
-      /** The card holds a visitor's own plan: the drift comes off it, and the lion and the run with it. */
-      clear(v) { for (const L of ledges) if (L.el === stage) { if (v) { slide(L); L.off = true; run = null; } else { L.busy = L.off = false; } } wake(); },
       /** For scripts/snow-test.mjs: where everything is, on the page. */
       look: () => { const s = stage.getBoundingClientRect(), X = s.left + (o.fixed ? 0 : scrollX), Y = s.top + (o.fixed ? 0 : scrollY); return { ledges: ledges.map(L => ({ x: X + L.x, y: Y + L.y, w: L.w, cap: L.cap, top: Math.max(...L.h), sum: L.h.reduce((a, b) => a + b, 0) })), flakes: flakes.length || pales.length, bits: bits.length, balls: balls.length, skier: run && { x: X + her().x, y: Y + her().y, at: run.s, f: run.f }, lion: lionAt && { x: X + lionAt.x, y: Y + lionAt.y, s: lionAt.s, tilt: lion }, ready: ready(), pale, still, running: !!raf }; },
       go: () => { const L = ledges.find(q => q.ride); if (L) go(L); wake(); },
@@ -350,7 +348,6 @@
   const video = document.getElementById("hVid"), snow = start({ over: hero, behind: hero.querySelector(".hin"), stage: card || box, wrap: card && card.closest(".sp-stage"), photo: (video && video.poster) || "/media/street.webp", hands: true, target: box.querySelector("input"), z: 4,
     ledges: [{ el: box, get cap() { return clamp(room() - 5, 0, 19); } }, ...(card ? [{ el: card, get cap() { return window.innerWidth < 700 ? 25 : 38; }, ride: true }] : [])] });
   if (!snow) return;
-  if (card) { const own = () => snow.clear(card.classList.contains("mine")); new MutationObserver(own).observe(card, { attributes: true, attributeFilter: ["class"] }); if (card.classList.contains("mine")) own(); }
   const b = button(snow, "snow-b"); hero.appendChild(b);
   // on the hero's first line, whatever the width and the language: the snowflake's middle is that line's middle
   const line = document.querySelector("#top .htrust"), place = () => { const r = line && line.getBoundingClientRect(); if (r && r.height) b.style.top = r.top + r.height / 2 - hero.getBoundingClientRect().top - 22 + "px"; };

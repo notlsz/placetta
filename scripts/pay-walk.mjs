@@ -4,7 +4,7 @@
    the way Stripe does and sends signed webhooks (scripts/e2e/stripe.ts). No money, no account anywhere.
 
    What it holds:
-     from the homepage's plan to Stripe is three screens; the pay page shows their own store; a press before the renewal
+     from the homepage to Stripe is four screens, the free plan's own page among them; the pay page shows their own store; a press before the renewal
      box is ticked says so at the box and goes on once it is; the price at Stripe is src/pricing.ts's and the terms are
      kept with the payment; after paying, a password opens a workspace with the store in it and the plan on;
      in Chinese too, by the month, for two stores; paid from the app's own pay screen; by a wallet on the page itself;
@@ -59,11 +59,11 @@ const appear = (p, sel, ms = 20000) => p.locator(sel).first().waitFor({ timeout:
 const V = "[data-start]:visible ", BAR = "[data-block]:not([hidden]) .st-bar.on";   // the page holds both languages; the one on the screen
 const session = p => p.evaluate(() => { const k = Object.keys(localStorage).find(x => /-auth-token$/.test(x)); return k ? JSON.parse(localStorage.getItem(k)) : null; });
 const last = async () => (await stripe()).sessions.at(-1);
-/** The homepage's plan, then its first button: the pay page with their store on it. */
+/** The homepage's line opens the free plan's own page (/plan); its first button is the pay page with their store on it. */
 async function fromHome(p, say, lang = "en") {
   await p.goto(base + (lang === "zh" ? "/zh" : "/")); await p.locator("#st-hero").fill(say); await p.locator("#st-hero").press("Enter");
-  if (!(await appear(p, ".mn-go"))) return false;
-  await p.locator(".mn-go").click(); await p.waitForURL(/\/start/); return appear(p, V + ".st-row");
+  if (!(await appear(p, ".pn-i"))) return false;
+  await p.locator(".pn-offer [data-hire]").click(); await p.waitForURL(/\/start/); return appear(p, V + ".st-row");
 }
 /** Tick the terms and press Pay: Stripe's page. */
 async function toStripe(p) { await p.locator(V + "[data-tick]").check(); await p.locator(V + "[data-go]").click(); return p.waitForURL(/\/stripe\//, { timeout: 25000 }).then(() => true, () => false); }
@@ -97,7 +97,7 @@ const WALKS = {
     await p.locator(V + "[data-tick]").check();
     ok("stranger: ticking it goes straight to Stripe", await p.waitForURL(/\/stripe\//, { timeout: 25000 }).then(() => true, () => false));
     const seen = [...new Set(p.screens.map(x => x.replace(/^\/stripe\/.*/, "Stripe").replace(/^about:blank$/, "")).filter(x => x && x !== "blank"))];
-    ok(`stranger: from the homepage to Stripe is three screens (${seen.join(", ")})`, seen.length <= 3, seen.join());
+    ok(`stranger: from the homepage to Stripe is four screens (${seen.join(", ")})`, seen.length <= 4, seen.join());
     const s = await last(), li = Object.values(s.line_items ?? {});
     const asked = (await stripe()).asked.filter(x => x.path === "checkout/sessions" && x.method === "POST").at(-1).body;
     ok("stranger: Stripe is asked for one store at the approved monthly price", Object.values(asked.line_items).map(x => `${x.price} ${x.quantity}`).join() === "price_planMonthly 1" && asked.mode === "subscription", JSON.stringify(asked.line_items) + li.length);
@@ -174,9 +174,9 @@ const WALKS = {
   },
   async guide() {   // from a guide, in one press; and an address mistyped on Stripe's page
     const { p, end } = await person(); await p.goto(base + "/guides/san-jose/restaurant.html"); await p.locator(".promise a.btn").click();
-    ok("guide: one press on a guide opens that store's plan, with no account", await appear(p, "[data-plan-build=done]") && /licenses to open in San Jose, CA/.test(await text(p)) && !(await p.locator("#gate-email, #gate-pw").count()), (await text(p)).slice(0, 300));
-    await p.locator(".rd-name").fill("Harbor Bowl");   // what they call it, typed on the sign over the plan (src/road/Ahead.tsx)
-    await p.locator("[data-plan-start]").click(); await p.waitForURL(/\/start/); ok("guide: and its button opens the pay page on that store, by the name they gave it", await appear(p, V + ".st-row") && /^Harbor Bowl, open in San Jose\.$/.test(await p.locator(V + "h1").innerText()), await p.locator(V + "h1").innerText());
+    ok("guide: one press on a guide opens that store's plan, with no account", await appear(p, ".pn-i") && /\/plan\?kind=restaurant&city=san-jose$/.test(p.url()) && !(await p.locator("#gate-email, #gate-pw, input[type=email]").count()), p.url());
+    await p.locator("[data-name]").fill("Harbor Bowl");   // what they call it, typed on the sign over the plan (src/site/plan.ts)
+    await p.locator(".pn-offer [data-hire]").click(); await p.waitForURL(/\/start/); ok("guide: and its button opens the pay page on that store, by the name they gave it", await appear(p, V + ".st-row") && /^Harbor Bowl, open in San Jose\.$/.test(await p.locator(V + "h1").innerText()), await p.locator(V + "h1").innerText());
     ok("guide: to Stripe", await toStripe(p)); await payAt(p, "jane.typo@gmail.con");
     ok("guide: back from Stripe, the mistyped address is asked about before an account is made on it", await appear(p, "#gate-pw", 25000) && /Did you mean jane\.typo@gmail\.com/.test(await text(p)), (await text(p)).slice(0, 400)); await shot(p, "15-mistyped");
     await p.locator(".email-fix button").click(); ok("guide: one tap, a password, and the workspace opens on the right one", await setPassword(p) && (await owned("jane.typo@gmail.com"))[0]?.paid === true && !(await owned("jane.typo@gmail.con")).length, (await text(p)).slice(0, 300));
@@ -261,11 +261,11 @@ const WALKS = {
     ok("the page: at ten stores every new license is included", /Every new license is included\./.test(await p.locator(V + "[data-plus]").innerText()));
     for (let i = 0; i < 45; i++) await p.locator(V + '[data-step="1"]').click({ force: true }).catch(() => {});
     ok(`the page: stops at ${MAX} stores, as the server does`, (await p.locator(V + "[data-stores]").innerText()) === String(MAX) && new RegExp(`MAX_STORES = ${MAX};`).test(readFileSync(join(ROOT, "supabase/functions/buy/logic.ts"), "utf8")));
-    // the same line is written on the homepage (for the plan by email) and here (for the payment)
+    // the same line goes with a plan kept for later (/plan's own form) and with the payment
     for (const [say, want] of [["milk tea shop in tampa", "milk tea shop in tampa, FL"], ["Milk tea shop in Los Angeles, CA 90012, 20 seats", "Milk tea shop in Los Angeles, CA 90012, 20 seats"], ["boba in nyc", "Milk tea shop in New York City, NY"], ["Restaurant in Toronto", "Restaurant in Toronto, Canada"]]) {
-      await p.goto(base + "/"); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.locator("#st-hero").fill(say); await p.locator("#st-hero").press("Enter"); await appear(p, ".mn-go");
-      await p.fill("#mnIn", "line@goldenox.example"); await p.locator("#mnForm button[type=submit]").click(); await p.waitForFunction(() => localStorage.getItem("placetta-handoff")); const home = await p.evaluate(() => JSON.parse(localStorage.getItem("placetta-handoff")).line);
-      await p.evaluate(() => localStorage.clear()); await p.reload(); await p.locator("#st-hero").fill(say); await p.locator("#st-hero").press("Enter"); await appear(p, ".mn-go"); await p.locator(".mn-go").click(); await p.waitForURL(/\/start/); await appear(p, V + ".st-row"); await p.locator(V + "[data-tick]").check(); await p.locator(V + "[data-go]").click(); await p.waitForURL(/\/stripe\//); const paid = (await last()).metadata.line;
+      await p.goto(base + "/"); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.locator("#st-hero").fill(say); await p.locator("#st-hero").press("Enter"); await appear(p, ".pn-i");
+      await p.fill("[data-contact]", "line@goldenox.example"); await p.locator("[data-keep] button[type=submit]").click(); await p.waitForFunction(() => localStorage.getItem("placetta-handoff")); const home = await p.evaluate(() => JSON.parse(localStorage.getItem("placetta-handoff")).line);
+      await p.evaluate(() => localStorage.clear()); await p.goto(base + "/"); await p.locator("#st-hero").fill(say); await p.locator("#st-hero").press("Enter"); await appear(p, ".pn-i"); await p.locator(".pn-offer [data-hire]").click(); await p.waitForURL(/\/start/); await appear(p, V + ".st-row"); await p.locator(V + "[data-tick]").check(); await p.locator(V + "[data-go]").click(); await p.waitForURL(/\/stripe\//); const paid = (await last()).metadata.line;
       ok(`the page: "${say}" is kept as "${want}", on both`, home === want && paid === want, JSON.stringify({ home, paid }));
     }
     for (const [width, height] of [[375, 667], [768, 1024], [1280, 620], [1366, 657], [1440, 789], [1920, 950]]) {   // Pay is on the screen, or its bar is, wherever they are

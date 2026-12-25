@@ -247,6 +247,10 @@ jobs:
       # examples; then the page is walked as a founder walks it (scripts/delaware-page-test.mjs)
       - name: The Delaware page counts what the law says
         run: npm run test:delaware
+      # /plan is a store's whole plan with no email: every one of the 2,598 is read, then the page is walked from the home page
+      # to the picture people send, whose code is read off its own pixels (scripts/plan-page-test.mjs)
+      - name: The free plan is whole, is theirs, and can be sent
+        run: npm run test:plan-page
       # the Customers page moves as claude.com/customers does: each beat of a panel's arrival at set times, one panel
       # per push of the wheel, the "Count on Placetta" band arriving when it comes into view, and nothing moving with
       # reduced motion (scripts/count-on-test.mjs; docs/LESSONS.md, 2026-12-07: the hero copied Anthropic's last frame)

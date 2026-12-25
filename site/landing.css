@@ -4301,57 +4301,7 @@ body:has(.hero.l10) .ctas .starter button{border-radius:14px!important}
   body .hero.l10 .hbot{bottom:calc(28px + var(--ov) + 12px)!important}
   body .hero.l10 .hl{bottom:calc(150px + var(--ov) + 12px)!important}
 }
-/* land11 (Dec 3): Odelia answers on the page. The plan window under the hero becomes the visitor's own plan, in the
-   sample's own parts (bubble, reply, rows), so it reads as the same product. */
-.sp-win.mine>.sp-app:not(.mn-app){display:none}
-.sp-win.mine #vPlay{display:none}
-.mn-app[hidden]{display:none!important}
-.mn-app .sp-top .orb{width:36px;height:36px;flex:none}
-.mn-body{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:22px 28px 28px}
-.mn-c1,.mn-c2{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:start;min-width:0}
-.mn-app .sp-ask{opacity:1}
-.mn-app .sp-rep,.mn-app .sp-plan{opacity:1;transform:none}
-.mn-app .sp-say{text-wrap:pretty}
-.mn-chips{display:flex;flex-wrap:wrap;gap:8px}
-.mn-chips button{height:38px;padding:0 15px;border-radius:999px;border:0;background:#fff;box-shadow:0 0 0 1px rgba(15,27,51,.14);font:inherit;font-size:14.5px;line-height:1;color:var(--ink);cursor:pointer;transition:box-shadow .15s,background-color .15s}
-.mn-chips button:hover{box-shadow:0 0 0 1px var(--ink);background:#F6F7F9}
-.mn-chips button:focus-visible,.mn-alt:focus-visible,.rd-c:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.mn-plan .sp-rn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mn-fee{font-size:13.5px;line-height:1.4;color:var(--ink);font-variant-numeric:tabular-nums}
-.mn-more{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--ink2)}
-.mn-hint{margin:6px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink2)}
-.mn-plan .sp-proj strong{white-space:nowrap}
-/* the plan's first offer is having it done (2026-12-24); the plan by email comes second and looks it */
-.mn-buy{display:grid;gap:10px}
-.mn-buy .mn-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:0 20px;border-radius:14px;font-size:16.5px;font-weight:600;line-height:22px}
-.mn-buy p,.mn-or{margin:0;font-size:14px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
-.mn-buy p{text-align:center;text-wrap:balance}
-.mn-or{margin-top:4px;font-size:15px;color:var(--ink)}
-.mn-or+.mn-f{margin-top:-8px}
-.mn-f{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 18px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(15,27,51,.16),0 2px 8px -2px rgba(15,27,51,.08);transition:box-shadow .15s}
-.mn-f:focus-within{box-shadow:0 0 0 2px var(--ink)}
-.mn-in{flex:1 1 auto;min-width:0;height:40px;padding:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;line-height:40px;color:var(--ink)}
-.mn-in::placeholder{color:var(--muted)}
-.mn-f .btn{flex:none;height:40px;padding:0 16px;border-radius:12px;white-space:nowrap}
-.mn-err{margin:-8px 0 0}
-.mn-fine{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin:-6px 2px 0;font-size:12.5px;line-height:1.5;color:var(--ink2)}
-.mn-alt{padding:0;border:0;background:none;font:inherit;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.mn-alt:hover{color:var(--ink)}
-.mn-open{justify-self:start;height:44px;padding:0 20px;display:inline-flex;align-items:center}
-#mnNote a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-@media (min-width:900px){
-  .mn-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:32px;row-gap:22px;padding:26px 16px 16px 28px}
-  .mn-c1{grid-column:1;grid-row:1;margin-top:4px}
-  .mn-c2{grid-column:1;grid-row:2;align-self:end;padding-bottom:12px}
-  .mn-plan{grid-column:2;grid-row:1/span 2;padding:24px 24px 22px}
-}
-@media (max-width:767px){
-  .mn-body{gap:18px;padding:18px 14px 16px}
-  .mn-app .sp-row{min-height:0;padding-block:6px}
-  .mn-app .sp-top .orb{width:30px;height:30px}
-  .mn-f{padding-left:14px}
-  .mn-f .btn{padding:0 12px}
-}
+.rd-c:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* ready plans: six equal cards, each a real plan with its own counts */
 .rd-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .rd-c{display:flex;flex-direction:column;gap:6px;min-height:184px;padding:24px 24px 22px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(15,27,51,.06),0 1px 2px rgba(15,27,51,.04);text-decoration:none;color:inherit;transition:box-shadow .2s,transform .2s}
@@ -4365,8 +4315,6 @@ html[lang^="zh"] .rd-c b{font-family:var(--zhserif);font-weight:500;letter-spaci
 @media (max-width:1023px){.rd-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:599px){.rd-g{grid-template-columns:minmax(0,1fr)}.rd-c{min-height:0}}
 @media (prefers-reduced-motion:reduce){.rd-c,.rd-c i span{transition:none}.rd-c:hover{transform:none}}
-.mn-app .sp-rep,.mn-app .sp-ask,.mn-app .sp-plan{grid-row:auto;grid-column:auto}
-@media (min-width:900px){.mn-app .mn-plan{grid-column:2;grid-row:1/span 2}.mn-app .mn-c2{align-self:start;padding-bottom:12px}.mn-body{grid-template-rows:auto 1fr}}
 .rd-g{grid-auto-rows:1fr}
 /* land12 (Dec 3): the founder, with a phone screenshot: "fix landing page mobile and desktop, make it convert like
    grokbot.com". Their first screen is a label, a line, a headline, one sentence and one filled button, then the product.
@@ -5084,7 +5032,6 @@ html.hv body #life .sub{max-width:46ch}
    agency and, once a stop is ticked, the day it was approved in place of the same word eight times. */
 html.hv body #how.sps .sp-win{border-radius:20px!important}
 html.hv body #how.sps .sp-od{flex:none;display:block;width:24px;height:24px}
-html.hv body #how.sps .mn-app .sp-top .sp-od{width:36px;height:36px}
 html.hv body #how.sps .sp-who{gap:8px;margin-bottom:6px}
 html.hv body #how.sps .sp-say{line-height:1.55;text-wrap:pretty}
 html.hv body #how.sps .sp-ask{max-width:min(88%,440px);padding:10px 16px;border-radius:18px 18px 5px 18px;background:var(--card)}
@@ -5213,7 +5160,6 @@ html body #hdr nav .dd:hover .dd-who a:nth-child(4)::before,html body #hdr nav .
    celadon field; the words on the left, the shop on the right, and the path of eight stones that leads to its door along
    the bottom. A part of the drawing is a line until its permit is approved (.on), then it is the thing itself. */
 html.hv body #how.sps #spCard.tea{--field:#C9DCD3;--ground:#B4CFC3;--line:#6F958A;--tink:#14211D;--tsoft:rgba(20,33,29,.74);container:tea/inline-size;overflow:hidden;background:var(--field)!important;box-shadow:none!important;color:var(--tink)}
-html.hv body #how.sps #spCard.tea.mine{background:#fff!important;color:inherit;box-shadow:rgba(0,0,0,.6) 0 30px 70px -34px!important}
 .teas{position:relative;display:block}
 #thApp p{margin:0;color:inherit}
 #thApp .tea-id{display:flex;align-items:center;gap:12px;padding:16px 16px 0}
@@ -5311,7 +5257,7 @@ html.hv body #how.sps #spCard.tea.mine{background:#fff!important;color:inherit;b
 }
 @media (prefers-reduced-motion:no-preference) and (scripting:enabled) and (max-width:767px){.sp-stage:not(:has(>.sp-pin>.mine))::after{height:calc(9*clamp(88px,14svh,124px))}}
 /* the window is the page's own width now: the shop needs the room */
-@media (min-width:1000px){html.hv body #how.sps .sp-stage{padding:0!important}html.hv body #how.sps #spCard.tea{width:auto;max-width:none;margin:0!important;border-radius:24px}html.hv body #how.sps #spCard.tea.mine{max-width:1000px;margin:0 auto!important}}
+@media (min-width:1000px){html.hv body #how.sps .sp-stage{padding:0!important}html.hv body #how.sps #spCard.tea{width:auto;max-width:none;margin:0!important;border-radius:24px}}
 @media (max-width:999px){html.hv body #how.sps .sp-stage{padding:0!important}html.hv body #how.sps #spCard.tea{max-width:none;border-radius:20px}}
 
 /* ======================= product pictures (land22, Dec 23) =======================
@@ -5511,11 +5457,6 @@ html.hv body #top.hero.l10 .desk .btn:hover{background:#2A2825!important}
 @media (min-width:768px) and (max-width:1023px){#top .pap-w{aspect-ratio:auto;height:440px;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}}
 @media (max-width:767px){#top .pap{margin-top:16px}#top .pap figcaption{margin-bottom:9px}#top .pap figcaption small{display:none}}
 /* the same sheet at the head of the visitor's own list (mnRender): the part with their name on it */
-.mn-pap{margin:0 0 20px;color:var(--ink2)}
-.mn-pap figcaption b{color:var(--ink)}
-.mn-pap .pap-w{aspect-ratio:auto;height:228px;box-shadow:0 1px 2px rgba(15,14,13,.06),0 14px 34px -18px rgba(15,14,13,.28)}
-.mn-pap .pap-s{margin-top:calc((8 - var(--ny)) * 1.3%)}
-@media (max-width:767px){.mn-pap{margin-bottom:14px}.mn-pap .pap-w{height:190px}.mn-pap .pap-s{width:138%;margin-top:calc((8 - var(--ny)) * 1.79%)}.mn-pap figcaption small{display:none}}
 /* wall:css (Dec 24): the wall of forms, on the landing and /why (scripts/seo/why.mjs copies this block) */
 .wl{padding-block:clamp(72px,8vw,116px)}
 .wl-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.82fr);gap:16px 64px;align-items:end;margin:0 0 clamp(28px,3.4vw,44px)}

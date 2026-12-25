@@ -70,3 +70,23 @@ Deno.test("a government, a university and a nonprofit are each told apart, with 
   // every other request reads as it did
   assert(leadAlert(LEAD).subject === leadAlert({ ...LEAD, source: "landing" }).subject);
 });
+
+Deno.test("each page's request is told as it was asked, with one question back, in the reader's language", () => {
+  const none = { ...LEAD, company: null, answers: {} as Record<string, unknown> };
+  const want: [string, Record<string, unknown>, string, RegExp, RegExp][] = [
+    ["visas", { market: "Japan", answers: { passport: "United States" } }, "New request: a visa for Japan, ops@acme.cn", /When do you fly\?$/, /您哪天出发？$/],
+    ["visas", { market: "Japan" }, "New request: a visa for Japan, ops@acme.cn", /which passport do you hold\?$/, /持哪国护照？$/],
+    ["partner", { company: "Lin Realty" }, "New request: the partner program, Lin Realty", /How many openings/, /多少家店？$/],
+    ["sponsor", { company: "Acme POS" }, "New request: sponsoring Placetta, Acme POS", /Which readers/, /哪些读者看到您？$/],
+    ["plan_page", { company: "Moon Tea", market: "San Jose", page_url: "https://www.placetta.com/plan?kind=milk-tea-shop&city=san-jose", answers: { business: "milk tea shop", place: "San Jose", city: "san-jose", done: 3, of: 16, open: "2027-04" } },
+      "New request: a plan kept, milk tea shop in San Jose, Moon Tea", /^Your plan for a milk tea shop in San Jose is saved: https:\/\/www\.placetta\.com\/plan\?kind=milk-tea-shop&city=san-jose Do you have the space yet\?$/, /店面定了吗？$/],
+  ];
+  for (const [source, more, subject, en, zh] of want) {
+    const a = leadAlert({ ...none, ...more, source } as never), z = leadAlert({ ...none, ...more, source, page_lang: "zh-Hant" } as never);
+    assertEquals(a.subject, subject); assert(en.test(a.draft.body), a.draft.body); assert(zh.test(z.draft.body), z.draft.body);
+    assert((a.draft.body.match(/\?/g) ?? []).length - (source === "plan_page" ? 1 : 0) === 1, "one question: " + a.draft.body);
+    assert(!/asked for a plan\b/.test(a.text) && a.text.includes(a.draft.body), a.text);
+  }
+  const p = leadAlert({ ...none, source: "plan_page", company: "Moon Tea", market: "San Jose", answers: { business: "auto repair shop", place: "San Jose", done: 3, of: 16, open: "2027-04" } } as never);
+  assert(p.text.startsWith("Moon Tea kept a plan: auto repair shop in San Jose, 3 of 16 filings done, opening 2027-04.")); assert(/Your plan for an auto repair shop/.test(p.draft.body));
+});

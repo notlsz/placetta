@@ -15899,3 +15899,50 @@ The fix: the registration is a service of its own (/fda-registration), and the r
 clock turns the pages, not a build: the same bytes are right on both sides of the date, in the guides too (data-due, data-from).
 Rule: whatever closes on a date says what is next, with a price and a button, and the test opens the page on the day after.
 Delaware's page closes the same way in February, onto the state's own site.
+## 2026-12-24: what people came for was free, and nobody got to the end of it
+What was wrong: people came to the site, some pressed something, and next to nobody got to see a plan. The home page answered a typed
+line in under a second, below the first screen, with five filings of sixteen, and asked for an email for the rest. What it
+showed had no address: it couldn't be kept, opened on another day or sent to anybody.
+Why: the free plan was built as a form with a preview on it. Each part of it had a test and passed. None asked what a visitor
+leaves with.
+The fix: the plan is a page of its own (/plan, src/site/plan.ts), and it is whole: every filing in order with what it is, its
+time, its fee and the agency's own page, no email and no account. Its address is the plan: the business and the city in the
+open part, the name on the sign and the ticks after the #, which a browser sends to nobody. So a bookmark, a reload and a
+friend all have the same one. Every door on the site leads there.
+Rule: what is free is whole, and has an address. Its test counts the presses from the home page to the last line of it.
+## 2026-12-24: three things a stranger would have met on the way to it (caught in trial)
+One press asked twice. site/late.js holds a press that comes before the page's scripts have run, and asks again when they have.
+When the page's own script had run and the last one hadn't, the form heard the press too: two page loads, and one visitor
+counted as two. The hold now stops the press whole.
+The first touch of the box could stop the page's script. What fetches the next page early called a `const` written a hundred lines
+further down, and with words already in the box it ran before that line: four of the first eight presses did nothing. A name
+used by something that can run early is a function declaration.
+The same question for ever. A nail salon in Chicago (a pair with no guide), or any town we've no guide to, was asked "Where will it
+be?", and the way out of that led back to the box that asks it. They go to the app's own plan now, which draws any business in
+any place with no account.
+Rule: walk the pairs that aren't there as well as the ones that are, and press the button while the page is still loading.
+## 2026-12-24: a request sent from five pages reached a table and nobody (found before a stranger's did)
+What was wrong: a traveller's request on /visas, an office's on /government, a partner's and a sponsor's were saved and told no
+one. The home page's told the team that somebody hot was on the site, never what they asked for, and nothing at all of a visitor
+with Do Not Track on.
+Why: the same fault was found on December 23 in the guides and fixed in the guides. Its test read the guides.
+The fix: every page sends the team the saved row's id (supabase/functions/intent), and the email says what was asked for in the
+words of that page, with a first reply that has one question in it.
+Rule: a fault found on one page is looked for on every page that does the same thing, and the check finds those pages by
+reading the code, not from a list somebody remembered.
+## 2026-12-25: the site was 75 files from the most its host takes (caught before the push)
+What was wrong: a build held 19,925 files and the host takes 20,000. The files of the version a push replaces, kept so the app
+goes on working in a tab that is open (2026-12-24, "the page outlived its files"), had 55 places and need 108. And 76 more
+files, from any of the sessions that push here, would have stopped every deploy.
+Why: each city's plan was written twice, once for each kind of Chinese: 171 files. The host counts them after the push, in a log
+nobody reads; nothing counted them before.
+The fix: a city's file holds both, the Traditional only where it is written differently (src/site/planLink.ts, inHant; 1.1 KB
+more over the wire). A build is 19,754 files, with room for the whole of the last version. `npm run test:host` counts them on every push
+and goes red while there is still room.
+Found on the way: on the Traditional plan, "How to fill it in" led to the Simplified guide, and a guide that is kept out of
+search was linked at an address with nothing on it. Every link in every city's file is looked for now, in all three scripts.
+The wall of forms reads those files too, and was missing from the list of readers made by hand: a search for the path in everything
+that ships found it before a test did. It looked forms up by their words, so a maker in Los Angeles was shown Orange County's air
+permit, which has the same title and agency. It looks them up by id now.
+Rule: a build has a number of files as well as a size. Before a file for each city, each form or each language, look for the one that is
+read anyway. Before a file moves or goes, search for its path in every folder that ships.

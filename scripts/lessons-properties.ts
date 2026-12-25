@@ -6283,6 +6283,17 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
       : fresh?.kind === "drift" && fresh.severity === "high";
     return (ok && held === null) || `${name}: sweep ${fresh?.kind}/${fresh?.severity} and ${old?.kind}/${old?.severity} when old, proof-read walled ${is}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
+
+/* 2026-12-24: a request saved on /visas, /government, /partners or /sponsor told nobody, and the home page's said only that
+   somebody hot was here: the fix of the day before had covered the page that was looked at. Every script that saves a
+   request sends the team that request, whatever page it's on. */
+{
+  const site = readdirSync("site").filter(f => /\.js$/.test(f) && !/\.hant\.js$|^(plan|beam|stores-check|email-check|delaware)\.js$/.test(f)).map(f => "site/" + f), src = readdirSync("src/site").filter(f => /\.tsx?$/.test(f)).map(f => "src/site/" + f);
+  const saves = [...site, "scripts/guides.js", ...src].filter(f => { const t = readFileSync(f, "utf8"); return /rest\/v1\/(plan_requests|\$\{leads\.table\})/i.test(t); });
+  forEvery("requests: every page that saves one tells the team the minute it's saved", saves, f => { const t = readFileSync(f, "utf8"); return (/functions\/v1\/intent/.test(t) && /\{ ?lead: /.test(t)) || `${f} saves a request and tells nobody which`; });
+  forEvery("requests: and the pages that save one are the ones we know", ["at least seven"], () => saves.length >= 7 || `only ${saves.join(", ")}`);
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

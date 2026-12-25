@@ -140,7 +140,7 @@
       if (!S.busy) text(go, pay);
       go.disabled = S.busy;
       const back = $("[data-back]"); back.hidden = !S.back; text(back, S.back ? W.back : "");
-      const free = $("[data-free]"); free.href = c && k ? "/app/" : l ? "/zh?start=plan" : "/?start=plan";
+      const free = $("[data-free]"); free.href = (l ? (document.documentElement.dataset.zhScript === "hant" ? "/zh-hant" : "/zh") : "") + "/plan" + (c && k ? "?kind=" + S.kind + "&city=" + S.city : "");
       const bar = r.parentElement.querySelector("[data-bar]");
       text(bar.querySelector("[data-bar-p]"), put(W.bar, { p: usdOf(l, C.month) })); text(bar.querySelector("[data-bar-s]"), S.interval === "month" ? W.barm : W.bary);
       const bg = bar.querySelector("[data-bar-go]"); text(bg, pay); bg.disabled = S.busy;

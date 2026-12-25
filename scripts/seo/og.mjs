@@ -2,12 +2,14 @@
 /* Draws the social cards (1200x630) in a headless browser: site/media/og-home.png (the landing page's own headline),
    site/guides/og.png (the guides' title and their real counts from site/guides/data.json, so the card never shows
    a stale number), and one for each page that sells a single thing (site/media/og-<page>.png, -zh and -hant): most people
-   meet those as a link in a text message, so the picture says the whole offer. Run after npm run guides when the counts
-   change: node scripts/seo/og.mjs (--offers draws only the offers' cards)
+   meet those as a link in a text message, so the picture says the whole offer; and the free plan's own
+   (site/media/og-plan.jpg, -zh and -hant), with the front the plan page itself draws. Run after npm run guides when the
+   counts change: node scripts/seo/og.mjs (--offers draws only the offers' cards, --plan only the plan's)
    Needs Playwright: set PLAYWRIGHT to its index.mjs if `import("playwright")` can't find it.
    The fonts are the site's own (site/fonts, npm run fonts), served to the page on a local origin; nothing is fetched
    from Google Fonts or anywhere else, and the card waits for the fonts before it is drawn. */
-import { readFileSync, copyFileSync } from "node:fs";
+import { readFileSync, copyFileSync, writeFileSync } from "node:fs";
+import { buildSync } from "esbuild";
 const pw = await import(process.env.PLAYWRIGHT || "playwright");
 const cov = JSON.parse(readFileSync("site/guides/data.json", "utf8")).coverage;
 const mark = readFileSync("site/favicon.svg", "utf8");
@@ -45,6 +47,20 @@ const OFFERS = {
     en: { eye: "FDA food facility registration", big: "New or expired,<br>get registered", foot: "$149, back in full if the FDA doesn't confirm it", size: 132 },
     zh: { eye: "FDA 食品设施注册", big: "新设施或已失效，<br>都能办好", foot: "149 美元，FDA 未予确认则全额退还", size: 104 } },
 };
+/* the free plan's card: what it is on the left, and on the right the front from the page, with the sign waiting for a name */
+const PLAN = {
+  en: { h: "Every permit to open your store, in order", p: "Free. No email, no account.", name: "Your name here", words: { big: "Coming soon", small: "to your city" } },
+  zh: { h: "开店要办的每一项<br>按顺序列好", p: "免费，不用留邮箱，也不用注册", name: "您的店名", words: { big: "即将开业", small: "您的城市" } },
+};
+const planCard = (w, lang) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/fonts/fonts-zh-web.css"><link rel="stylesheet" href="/fonts/fonts-zh.css">
+<style>html,body{margin:0}body{width:1200px;height:630px;background:#FAFAF8;color:#141413;font-family:Inter,"Noto Sans SC",${lang === "zh-Hant" ? '"Noto Sans CJK TC",' : ""}"Noto Sans CJK SC",sans-serif}
+.t{position:absolute;left:0;top:0;bottom:0;width:570px;box-sizing:border-box;padding:64px 44px 66px 64px;display:flex;flex-direction:column}
+.b{display:flex;align-items:center;gap:12px;font:500 32px/1 Inter,sans-serif;letter-spacing:-.5px}.b svg{width:32px;height:32px}
+h1{margin:auto 0 0;font:400 72px/1.04 Newsreader,Georgia,serif;letter-spacing:-.03em;text-wrap:balance}
+html[lang^=zh] h1{font:600 56px/1.28 Inter,"Noto Sans SC",${lang === "zh-Hant" ? '"Noto Sans CJK TC",' : ""}"Noto Sans CJK SC",sans-serif;letter-spacing:0}
+p{margin:26px 0 0;font-size:29px;line-height:1.3;color:#5E5D59}canvas{position:absolute;left:570px;top:0;width:630px;height:630px}</style></head>
+<body><div class="t"><div class="b">${mark.replace(/<\?xml[^>]*>/, "").replace(/<style>[\s\S]*?<\/style>/, "<style>path{fill:#141413}</style>")}placetta</div><h1>${w.h}</h1><p>${w.p}</p></div><canvas></canvas></body></html>`;
 const ORIGIN = "http://og.local";
 const browser = await pw.chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
@@ -54,9 +70,22 @@ await page.route("**/*", route => {
   if (u.origin !== ORIGIN) return route.abort();
   if (u.pathname === "/") return route.fulfill({ contentType: "text/html; charset=utf-8", body: html });
   if (/^\/fonts\/[\w./-]+$/.test(u.pathname) && !u.pathname.includes("..")) return route.fulfill({ path: "site" + u.pathname, contentType: u.pathname.endsWith(".css") ? "text/css" : "font/woff2" });
+  if (u.pathname === "/media/plan/shop-shut.jpg") return route.fulfill({ path: "site" + u.pathname, contentType: "image/jpeg" });
   return route.fulfill({ status: 404, body: "" });
 });
 const { toHant } = await import("../hant.mjs");
+const drawPlan = async () => {
+  const code = buildSync({ entryPoints: ["src/site/front.ts"], bundle: true, write: false, format: "iife", globalName: "Front", target: "es2020" }).outputFiles[0].text, deep = o => JSON.parse(toHant(JSON.stringify(o)));
+  for (const [l, w, lang] of [["", PLAN.en, "en"], ["-zh", PLAN.zh, "zh-CN"], ["-hant", deep(PLAN.zh), "zh-Hant"]]) {
+    html = planCard(w, lang); await page.goto(ORIGIN + "/", { waitUntil: "networkidle" }); await page.evaluate(() => document.fonts.ready); await page.addScriptTag({ content: code });
+    await page.evaluate(async w => { const i = new Image(); i.src = "/media/plan/shop-shut.jpg"; await i.decode(); await Promise.all(['600 60px "Inter"', '400 120px "Newsreader"', '700 90px "Noto Sans SC"'].map(f => document.fonts.load(f, w.words.big + w.name)));
+      Front.square(document.querySelector("canvas"), { shut: i, scene: "shop", name: w.name, sign: 1, off: [], whole: 0, words: w.words }, 630); }, w);
+    if (await page.evaluate(() => { const t = document.querySelector(".t"); return t.scrollHeight > 630 || document.querySelector("h1").getBoundingClientRect().top < 120; })) throw new Error(`og: og-plan${l} doesn't fit its card`);
+    writeFileSync(`site/media/og-plan${l}.jpg`, await page.screenshot({ type: "jpeg", quality: 88 })); console.log("og:", `site/media/og-plan${l}.jpg`);
+  }
+};
+if (!process.argv.includes("--offers")) await drawPlan();
+if (process.argv.includes("--plan")) { await browser.close(); process.exit(0); }
 for (const [name, words] of Object.entries(OFFERS)) for (const [l, o] of [["", words.en], ["-zh", words.zh], ["-hant", Object.fromEntries(Object.entries(words.zh).map(([k, v]) => [k, typeof v === "string" ? toHant(v) : Array.isArray(v) ? v.map(([a, b]) => [toHant(a), b]) : v]))]]) {
   html = offer({ ...o, lang: { "": "en", "-zh": "zh-CN", "-hant": "zh-Hant" }[l] });
   await page.goto(ORIGIN + "/", { waitUntil: "networkidle" }); await page.evaluate(() => document.fonts.ready);

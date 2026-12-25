@@ -179,7 +179,7 @@ const cityOf = (where: string) => { const c = usPlace(where).city; if (c) return
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
 const addDays = (iso: string, n: number) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const BUFFER = 7;            // a week to gather documents and fix what the agency bounces, as in src/plan.ts
-const AFTER_OPENING = 88;    // library order from which forms are yearly taxes and reports, not steps to open
+export const AFTER_OPENING = 88;    // library order from which forms are yearly taxes and reports, not steps to open
 const YEARLY_TO = 90;        // and up to here they are due every year from every business like it; past it, labels and rules
 const FEE_SET = B("Set by the agency's fee schedule. Odelia confirms it before you pay.", "按机构收费标准计算，付款前 Odelia 会确认。");
 const FEE_PUB = B("The agency's published fee. Odelia confirms it before you pay.", "机构公布的费用，付款前 Odelia 会确认。");

@@ -8,7 +8,7 @@
 
    What it holds:
      1. every way in ends on the plan, with no account and its price and "Have Odelia file them" on it, and that button
-        opens the pay page on the same store: the home page's plan, saved with an email or a WeChat ID; a business's guide,
+        opens the pay page on the same store: the free plan's own page (/plan) from the home page, a business's guide,
         a city's guide, a guide's form with a full address, with a neighborhood, a page in Japanese; counted in presses;
      2. a link that carries someone's words (/app/?line=: an AI assistant's answer, a partner's plan box, a message from
         us) and the app opened with nothing at all end on the plan too, never on a password form; what was said there is
@@ -84,37 +84,54 @@ const plan = async (p, name, presses, most, want) => {
   ok(want.test(h) && hint.includes(String(SIMPLE.planStoreMonthUsd)) && await p.locator("[data-plan-start]").isVisible() && presses <= most, `${name}: the plan for that place, with its price and the way to pay, in ${most} press${most === 1 ? "" : "es"} or fewer`, `${presses}: ${h} | ${hint}`);
   ok(await fits(p) <= 0, `${name}: the plan fits the screen`, await fits(p));
 };
-/** The plan's first button: the pay page, with the same store on it. */
+/** The free plan's own page (/plan, scripts/plan-page-test.mjs holds the rest of it): every filing, the price, the pay page. */
+const page = async (p, name, presses, most, want, say = "") => {
+  await p.locator(".pn-i").first().waitFor({ timeout: 15000 }); const h = await p.locator("[data-h]").evaluate(e => { const c = e.cloneNode(true); c.querySelectorAll("select").forEach(x => x.remove()); return c.textContent; }), offer = p.locator(".pn-offer");
+  ok(want.test(h) && await p.locator(".pn-i").count() > 2 && (await offer.innerText()).includes(String(SIMPLE.planStoreMonthUsd)) && await offer.locator("[data-hire]").isVisible() && presses <= most && !(await p.locator("input[type=email], input[type=password]").count()), `${name}: the plan for that place, with its price and the way to pay, in ${most} press${most === 1 ? "" : "es"} or fewer`, `${presses}: ${h}`);
+  if (say) ok(await p.locator("[data-name]").inputValue() === say, `${name}: with the name they typed on its sign`, await p.locator("[data-name]").inputValue()); ok(await fits(p) <= 0, `${name}: the plan fits the screen`, await fits(p));
+};
+const hire = async (p, name, store) => {
+  await p.locator(".pn-offer [data-hire]").click(); await p.waitForURL(/\/start/, { timeout: 8000 }); const V = "[data-start]:visible "; await p.locator(V + ".st-row").first().waitFor({ timeout: 8000 }).catch(() => undefined);
+  const h = await p.locator(V + "h1").innerText(); ok(store.test(h) && await p.locator(V + "[data-go]").count() === 1, `${name}: the pay page opens on that store`, h); ok(!/[?&](for|line|n)=/.test(p.url()), `${name}: what they typed stays out of the address`, p.url());
+};
+/** The app's plan, its first button: the pay page, with the same store on it. */
 const toPay = async (p, name, store) => {
   await p.locator("[data-plan-start]").click(); await p.waitForURL(/\/start/, { timeout: 8000 }); const V = "[data-start]:visible ";
   await p.locator(V + ".st-row").first().waitFor({ timeout: 8000 }).catch(() => undefined);
   const h = await p.locator(V + "h1").innerText(); ok(store.test(h) && await p.locator(V + "[data-go]").count() === 1, `${name}: the pay page opens on that store`, h);
   ok(!/[?&](for|line)=/.test(p.url()), `${name}: what they typed stays out of the address`, p.url());
 };
-/** The box under the home page's plan takes an email or a WeChat ID, and starts on WeChat in Chinese. */
-const by = async (p, way) => { const b = p.locator(`[data-mct="${way}"]`); if (await b.count()) await b.click(); };
-const line = async (p, s) => { await p.fill("#st-hero", s); await p.keyboard.press("Enter"); await p.locator(".mn-go").waitFor({ timeout: 8000 }); };
+const line = async (p, s) => { await p.fill("#st-hero", s); await p.keyboard.press("Enter"); await p.waitForURL(/\/plan\?/, { timeout: 8000 }); };
+const keep = async (p, who) => { await p.fill("[data-contact]", who); await p.locator("[data-keep] button[type=submit]").click(); await p.waitForTimeout(400); };
 await visitor(390, "home, an email", async (p, { open, sent, shot }) => {
-  await open("/"); await line(p, "nail salon in Houston"); await shot("window"); await p.fill("#mnIn", "owner@shop.example"); await p.keyboard.press("Enter"); await p.locator(".mn-open").waitFor({ timeout: 5000 });
-  ok(sent.leads.length === 1 && sent.leads[0].email === "owner@shop.example", "home, someone who isn't ready: the team has their address", JSON.stringify(sent.leads)); await p.click(".mn-open"); await plan(p, "home, saved with an email", 3, 3, /Houston, TX/); await shot("plan"); await toPay(p, "home, saved with an email", /nail salon, open in Houston/);
+  await open("/"); await line(p, "Petal nail salon in Houston"); await page(p, "home, one line", 1, 1, /nail salon.*Houston/, "Petal nail salon"); await shot("plan"); await keep(p, "owner@shop.example");
+  ok(sent.leads.length === 1 && sent.leads[0].email === "owner@shop.example" && sent.leads[0].company === "Petal nail salon", "home, someone who isn't ready: the team has their address and their store's name", JSON.stringify(sent.leads)); await hire(p, "home, one line", /nail salon, open in Houston/);
 });
 await visitor(1280, "home zh, WeChat", async (p, { open, sent, shot }) => {
-  await open("/zh"); await line(p, "法拉盛 火锅店"); await by(p, "wechat"); await p.fill("#mnIn", "lin_hotpot88"); await p.keyboard.press("Enter"); await p.locator(".mn-open").waitFor({ timeout: 5000 }); await shot("saved");
-  ok(sent.leads.length === 1 && sent.leads[0].wechat === "lin_hotpot88", "home in Chinese, a WeChat ID: the team has it", JSON.stringify(sent.leads)); await p.click(".mn-open"); await plan(p, "home in Chinese, saved with a WeChat ID", 3, 3, /纽约/); await toPay(p, "home in Chinese", /火锅店开到/);
+  await open("/zh"); await line(p, "法拉盛 火锅店"); await page(p, "home in Chinese", 1, 1, /纽约.*火锅店/); await keep(p, "lin_hotpot88"); await shot("saved");
+  ok(sent.leads.length === 1 && sent.leads[0].wechat === "lin_hotpot88", "home in Chinese, a WeChat ID: the team has it", JSON.stringify(sent.leads)); await hire(p, "home in Chinese", /火锅店开到/);
 });
 await visitor(390, "home, a Chinese keyboard's address", async (p, { open, sent }) => {
-  await open("/zh"); await line(p, "洛杉矶 奶茶店"); await by(p, "email"); await p.evaluate(() => { const i = document.getElementById("mnIn"); i.value = "lin＠qq。com"; i.dispatchEvent(new Event("input", { bubbles: true })); }); await p.locator("#mnForm button[type=submit]").click(); await p.locator(".mn-open").waitFor({ timeout: 5000 });
+  await open("/zh"); await line(p, "洛杉矶 奶茶店"); await p.locator(".pn-i").first().waitFor({ timeout: 15000 }); await keep(p, "lin＠qq。com");
   ok(sent.leads.length === 1 && sent.leads[0].email === "lin@qq.com", "home, an address typed on a Chinese keyboard is saved as it was meant", JSON.stringify(sent.leads));
 });
+/* a business and a city with no ready list of ours together (a nail salon in Chicago), and a town that isn't one of ours: one
+   press all the same, onto the app's own plan, never the same question again (docs/LESSONS.md, 2026-12-24) */
+await visitor(390, "home, no ready list", async (p, { open, shot }) => {
+  await open("/"); await p.fill("#st-hero", "nail salon in Chicago"); await p.keyboard.press("Enter"); await p.waitForURL(/\/app\//, { timeout: 8000 }); await plan(p, "a pair with no ready list", 1, 1, /Chicago, IL/); await shot("plan"); await toPay(p, "a pair with no ready list", /nail salon in Chicago, IL|nail salon, open in Chicago/i);
+  await open("/"); await p.fill("#st-hero", "nail salon in Boise, ID"); await p.keyboard.press("Enter"); await p.waitForURL(/\/app\//, { timeout: 8000 }); await plan(p, "a town that isn't one of ours", 1, 1, /Boise, ID/); await shot("boise");
+  await open("/plan?kind=nail-salon"); await p.fill("[data-find]", "Boise"); await p.locator("[data-none] a").click(); await p.waitForURL(/\/app\//, { timeout: 8000 }); await p.locator("[data-plan-ask], [data-plan-build=done]").first().waitFor({ timeout: 15000 }); await shot("boise-alone"); ok(!(await p.locator("#gate-email, #gate-pw").count()), "a town typed on the plan's own page: the app goes on from it, with no account");
+});
+await visitor(1280, "home zh, no ready list", async (p, { open, shot }) => { await open("/zh"); await p.fill("#st-hero", "芝加哥 美甲店"); await p.keyboard.press("Enter"); await p.waitForURL(/\/app\//, { timeout: 8000 }); await plan(p, "a pair with no ready list, in Chinese", 1, 1, /Chicago, IL|芝加哥/); await shot("plan"); });
 await visitor(390, "a business's guide", async (p, { open, shot }) => {
   await open("/guides/houston/restaurant.html"); ok(!(await p.locator(".dock").isVisible()), "a guide's first screen: the floating button stays away while the page's own is there"); await shot("guide");
   await p.evaluate(() => scrollTo(0, 1600)); await p.waitForTimeout(350); ok(await p.locator(".dock").isVisible(), "and comes once the page's own has scrolled away");
-  await p.click(".dock"); await plan(p, "a business's guide", 1, 1, /Houston, TX/); await toPay(p, "a business's guide", /restaurant, open in Houston/);
+  await p.click(".dock"); await page(p, "a business's guide", 1, 1, /restaurant.*Houston/); await hire(p, "a business's guide", /restaurant, open in Houston/);
 });
-await visitor(1280, "a business's guide zh", async (p, { open }) => { await open("/guides/zh/houston/hot-pot-restaurant.html"); await p.locator(".promise a.btn").click(); await plan(p, "a business's guide in Chinese", 1, 1, /休斯顿/); await toPay(p, "a business's guide in Chinese", /休斯顿/); });
+await visitor(1280, "a business's guide zh", async (p, { open }) => { await open("/guides/zh/houston/hot-pot-restaurant.html"); await p.locator(".promise a.btn").click(); await page(p, "a business's guide in Chinese", 1, 1, /休斯顿.*火锅店/); await hire(p, "a business's guide in Chinese", /休斯顿/); });
 await visitor(390, "a city's guide", async (p, { open, shot }) => {
-  await open("/guides/san-jose/index.html"); await p.locator(".promise a.btn").click(); await p.locator("[data-plan-ask]").waitFor({ timeout: 15000 }); await shot("ask");
-  ok(/San Jose/.test(await p.locator("h1").first().innerText()) && !(await p.locator("#ask-where").count()), "a city's guide: asked only what they are opening, never where again"); await p.locator(".chips.ex .chip").nth(1).click(); await plan(p, "a city's guide", 2, 2, /San Jose, CA/); await toPay(p, "a city's guide", /San Jose/);
+  await open("/guides/san-jose/index.html"); await p.locator(".promise a.btn").click(); await p.getByText("What are you opening in San Jose?").waitFor({ timeout: 15000 }); await shot("ask");
+  ok(!(await p.locator("[data-where]").isVisible()), "a city's guide: asked only what they are opening, never where again"); await p.locator('[data-k="restaurant"]').click(); await page(p, "a city's guide", 2, 2, /restaurant.*San Jose/); await hire(p, "a city's guide", /San Jose/);
 });
 await visitor(1280, "a guide's form, an address", async (p, { open, sent }) => {
   await open("/guides/san-jose/restaurant.html"); await p.fill("form[data-lead] [name=address]", "150 N First St, San Jose, CA 95113"); await p.click("form[data-lead] [type=submit]"); await plan(p, "a guide's form with a full address and no email", 1, 1, /San Jose, CA/);

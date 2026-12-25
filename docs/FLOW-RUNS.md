@@ -3978,3 +3978,11 @@ Open:
   forms cover the 55 American cities in the plans), and the plan that opens keeps it at the head of the list. The
   visa's and the FDA's doors carry that government's own sentence. The plan's price line says both prices, as the pay page
   does. Walked at 1440, 1280, 1024, 768, 390, 375 and 320 in English and both kinds of Chinese (test:doors).
+- 2026-12-24, night (founder: "Make it 100,000x better people use us, tell their friends"): the free plan is a page, /plan, in
+  three scripts. A line typed on the home page, or two taps, opens every filing for one of 25 businesses in one of 171 cities,
+  with no email. The store's name goes up on a photographed front and on the agency's own form in the list; what's done is
+  ticked and takes paper off the windows; "Send" makes the picture to post, whose code opens the plan for whoever sees it,
+  and one press there starts theirs. The window under the home page's hero is gone, and the guides, the price pages and the
+  pay page lead here too. Measured on a local build: the list in 0.22 s on a laptop, 0.66 s on a phone on 4G, 1.9 s on a slow one,
+  323 KB, nothing moves; from the press on the home page, 0.44 s in the middle of 60. Walked at 320 to 1920 in all three
+  scripts (test:plan-page, 112 checks), and on to a paid workspace (test:buy, test:pay). Not yet seen: a real phone, WeChat itself, a stranger.

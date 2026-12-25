@@ -14,7 +14,7 @@ import { anyCountry } from "../src/geo/allCountries.ts";
 import { FORMS, METHOD, formById, formsFor, placesOf, type Needs, type OfficialForm, type Segment } from "../src/forms/registry.ts";
 import { kindFactsAt, type KindFact, type StoreKind } from "../src/forms/kinds.ts";
 import { proofCurrent } from "../src/plan/ask.ts";
-import { fixedFoodStep } from "../src/plan/preview.ts";
+import { AFTER_OPENING, fixedFoodStep } from "../src/plan/preview.ts";
 import { parsePlace, SELLS } from "../src/plan/line.ts";
 import { ASSEMBLY_AT } from "../src/plan/seats.ts";
 import { B } from "../src/bi.ts";
@@ -22,7 +22,7 @@ import { ANSWERS } from "./guides-answers.mts";
 import { WORLD_AGENCY, WORLD_FORMS, WORLD_LANGS, WORLD_TOPICS, worldHub, worldOf, worldPath, type WL, type WorldOffer } from "./guides-world.mts";
 // the site's address and the company entity: one place for every canonical, sitemap and JSON-LD (scripts/seo/config.mjs)
 import { BAIDU_META, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, websiteLd } from "./seo/config.mjs";
-import { hantAlternates, hantData, hantPath } from "./hant.mjs";
+import { hantAlternates, hantData, hantPath, toHant } from "./hant.mjs";
 // what a page may offer its reader (one filing at its published price, a visa, or nothing) and when a licence falls due
 import { DUE, RENEWAL_USD, daysTo, dueOf, offerOf, type Offer } from "./guides-offer.mts";
 
@@ -314,7 +314,7 @@ ${[crumbs, ...o.ld].map(ldTag).join("\n")}
     <a href="${base(l)}/" data-to="forms">${UI.forms[l]}</a>
   </nav>
   <a class="lang" href="${o.alt}" hreflang="${l === "zh" ? "en" : "zh-CN"}">${UI.other[l]}</a>${l === "zh" ? `<a class="lang" href="?script=hans" lang="zh-Hans" data-no-hant>简体</a><a class="lang" href="?script=hant" lang="zh-Hant" data-no-hant>繁體</a>` : `<a class="lang" href="${o.noindex ? o.alt + "?script=hant" : hantPath(o.alt)}" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>`}
-  ${o.ctx?.sale || o.ctx?.renewals ? `<a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="nav_cta">${UI.plan[l]}</a>` : `<a class="btn" href="/app/"${planAttr(l, o.ctx?.place, o.ctx?.biz)} data-track="nav_cta">${UI.plan[l]}</a>`}
+  ${o.ctx?.sale || o.ctx?.renewals ? `<a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="nav_cta">${UI.plan[l]}</a>` : `${planLink(l, "btn", "nav_cta", o.ctx?.place, o.ctx?.biz)}${UI.plan[l]}</a>`}
 </div></header>
 <main id="main">
 <nav class="crumbs wrap" aria-label="Breadcrumb"><ol>${o.crumbs.map(([n, p, to], i) => (i < o.crumbs.length - 1 ? `<li><a href="${p}"${to ? ` data-to="${to}"` : ""}>${esc(n)}</a></li>` : `<li aria-current="page">${esc(n)}</li>`)).join("")}</ol></nav>
@@ -322,7 +322,7 @@ ${o.body}
 <section class="wrap helpful" data-helpful hidden><p>${l === "zh" ? "这一页对您有帮助吗？" : "Was this page helpful?"}</p><button type="button" class="hbtn">${l === "zh" ? "有帮助" : "Yes, it helped"}</button><span class="hcount" aria-live="polite"></span></section>
 ${convert(l, o.ctx ?? {}, o.kind)}
 </main>
-${o.ctx?.sale ? saleLink(o.ctx.sale, l, "dock", "dock_sale") : o.ctx?.renewals ? `<a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${RENEW_CTA[l]}</a>` : `<a class="dock" href="/app/"${planAttr(l, o.ctx?.place, o.ctx?.biz)} data-track="dock_cta">${esc(cityName ? (l === "zh" ? `获取${cityName}的开店方案` : `Get my plan for ${cityName}`) : UI.plan[l])}</a>`}
+${o.ctx?.sale ? saleLink(o.ctx.sale, l, "dock", "dock_sale") : o.ctx?.renewals ? `<a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${RENEW_CTA[l]}</a>` : `${planLink(l, "dock", "dock_cta", o.ctx?.place, o.ctx?.biz)}${esc(cityName ? (l === "zh" ? `获取${cityName}的开店方案` : `Get my plan for ${cityName}`) : UI.plan[l])}</a>`}
 <footer class="foot"><div class="wrap">
   ${sponsors(l)}
   <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
@@ -442,6 +442,13 @@ const appSays = (b: Biz) => APP_SAYS[b.slug] ?? b.name;
 /** On a button that opens the plan in one press (scripts/guides.js): where and what the page is about, as the app reads them. */
 const planAttr = (l: L, place?: Place, biz?: Biz) => ` data-plan="${esc(place ? appPlace(place) : "")}" data-sell="${esc(biz ? t(appSays(biz), l) : "")}"`;
 
+/** Where that button goes: the free plan's own page (/plan, scripts/seo/plan-page.mjs), on this business and this city. A
+ *  business with no list in that city opens it on the city, which offers the ones it has. Not followed: the page is one
+ *  page whatever its address asks for, and 5,000 guides would hand a crawler 2,598 copies of it. */
+const planHref = (l: L, place?: Place, biz?: Biz) => { const has = !!place && placesUsed.includes(place), kind = !!biz && (!has || guides.some(g => g.place === place && g.biz === biz)) && guides.some(g => g.biz === biz);
+  return `${l === "zh" ? "/zh" : ""}/plan?${[kind ? `kind=${biz!.slug}` : "", has ? `city=${place!.slug}` : "", "from=guide"].filter(Boolean).join("&amp;")}`; };
+const planLink = (l: L, cls: string, track: string, place?: Place, biz?: Biz) => `<a class="${cls}" href="${planHref(l, place, biz)}" rel="nofollow"${planAttr(l, place, biz)} data-track="${track}">`;
+
 /** The one conversion on every page: the plan for your exact address, prefilled from the page; on a page about a filing
  *  Placetta sells, that filing (saleBox). */
 function convert(l: L, c: Ctx, kind = "") {
@@ -522,7 +529,7 @@ const hero = (title: string, dek: string, bits: string[]) => `<header class="her
    opening, and, for Los Angeles and New York City only, the World Bank's building-permit days. No rent, no "verified
    today", no timer: none of those has a source yet. */
 const PERMIT_DAYS: Record<string, number> = { "los-angeles": 68, "new-york-city": 89 };
-const promise = (l: L, city: string, place: Place, biz?: Biz) => `<section class="promise wrap"><a class="btn big" href="/app/"${planAttr(l, place, biz)} data-track="hero_plan">${l === "zh" ? `免费获取${city}的申请清单` : `Get my ${city} permit plan, free`}</a>
+const promise = (l: L, city: string, place: Place, biz?: Biz) => `<section class="promise wrap">${planLink(l, "btn big", "hero_plan", place, biz)}${l === "zh" ? `免费获取${city}的申请清单` : `Get my ${city} permit plan, free`}</a>
 <ul class="pr-points"><li>${l === "zh" ? "无需绑卡" : "No card needed"}</li><li>${l === "zh" ? "每项执照获批后才收 149 美元" : "$149 a license, charged only when it's approved"}</li><li>${l === "zh" ? "未经您批准，绝不提交或付款" : "Nothing filed or paid without your approval"}</li></ul></section>`;
 const costBar = (l: L, slugOf: string, city: string) => {
   const days = PERMIT_DAYS[slugOf];
@@ -1912,21 +1919,32 @@ const data = {
 };
 writeFileSync("site/guides/data.json", JSON.stringify(data)); // its addresses keep .html: the landing page and the guides build their links from them (local servers serve files by name)
 
-/* The landing page's own plan (site/landing.js, "land11"): a visitor types a city and a business and Odelia answers on
-   the page. One small file per city, in both languages, from the same forms and sentences the guides print, so the
+/* The free plan (/plan, src/site/plan.ts; the pay page and the home page read the same files): a business and a city, and
+   every filing is on the page. One small file per city, in both languages, from the same forms and sentences the guides print, so the
    page never states a filing, an agency or a fee the guide doesn't. plan/index.json is the list it matches against. */
 mkdirSync("site/guides/plan", { recursive: true });
 const PLAN_ALIASES: Record<string, string[]> = { "new-york-city": ["nyc", "new york", "manhattan", "brooklyn", "queens", "flushing", "法拉盛", "纽约"], "los-angeles": ["la", "l.a.", "hollywood"], "houston": [] };
+/** The Traditional reader's address of a Chinese guide: its own page, or, for one kept out of search, which has none, the
+ *  Simplified one that turns as it opens (scripts/hant.mjs, hantOnOpen). */
+const inHantAt = (path: string): string => JSON.parse(hantData(JSON.stringify(path), NOINDEX));
+/** z: the Traditional of each Chinese sentence of a filing, in the order they stand in it, 0 where the two are written the
+ *  same (src/site/planLink.ts, inHant). A second file a city held these until 2026-12-25: 171 of the 20,000 the host takes. */
+const planHant = (f: OfficialForm) => { const zh = [t(f.title, "zh"), t(f.agency, "zh"), fee(f, "zh"), ...[f.plain ?? f.how, METHOD[f.method], f.takes, f.renews].map(x => (x ? t(x, "zh") : ""))].map(s => { const h = toHant(s); return h === s ? 0 : h; }); while (zh.length && !zh[zh.length - 1]) zh.pop(); return zh; };
+/** What the free plan page says about a filing once it's opened (/plan, src/site/plan.ts), in the library's own words:
+ *  its id, what it is (the line a person would say to an owner, else how it's filed), how it's filed, the time and the
+ *  renewal where the agency states them, the page to file on, and whether it comes after opening day (y, the app's own line
+ *  for that, src/plan/preview.ts AFTER_OPENING). z and s: for a reader of Traditional Chinese; s marks a form whose Chinese
+ *  page is kept out of search, so it has no Traditional one. */
+const planMore = (f: OfficialForm) => { const two = (x?: Bi) => (x ? [t(x, "en"), t(x, "zh")] : undefined), z = planHant(f), form = formPath(f, "zh");
+  return { i: f.id, p: two(f.plain ?? f.how), m: two(METHOD[f.method]), t: two(f.takes), r: two(f.renews), u: new URL(f.url).href, ...(f.order >= AFTER_OPENING ? { y: 1 } : {}), ...(z.length ? { z } : {}), ...(/#script=hant$/.test(inHantAt(form)) ? { s: 1 } : {}) }; };
 const planCost = (forms: OfficialForm[], l: L) => { const c = costOf(forms); return [c.fixed.length ? money(c.total, c.cur) : "", c.varies.length, c.free.length]; };
 for (const p of placesUsed) {
   const gs = guides.filter(g => g.place === p), table: OfficialForm[] = [];
   const at = (f: OfficialForm) => { let i = table.indexOf(f); if (i < 0) i = table.push(f) - 1; return i; };
-  const kinds = Object.fromEntries(gs.map(g => [g.biz.slug, { a: [guideAnswer(g, "en"), guideAnswer(g, "zh")], f: g.forms.map(at), k: agencyNames(g.forms, "en").length, c: planCost(g.forms, "en"), u: [guidePath(g, "en"), guidePath(g, "zh")] }]));
+  const kinds = Object.fromEntries(gs.map(g => [g.biz.slug, { f: g.forms.map(at), k: agencyNames(g.forms, "en").length, c: planCost(g.forms, "en"), u: [guidePath(g, "en"), guidePath(g, "zh"), inHantAt(guidePath(g, "zh"))] }]));
   const planJson = JSON.stringify({ n: [p.name.en, p.name.zh], d: TODAY, partial: !!p.partial,
-    f: table.map(f => [t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh")]), g: kinds });
+    f: table.map(f => [t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh"), planMore(f)]), g: kinds });
   writeFileSync(`site/guides/plan/${p.slug}.json`, planJson);
-  // the same file for /zh-hant, which converts nothing while it loads (site/hant.js; docs/LESSONS.md, 2026-12-10)
-  writeFileSync(`site/guides/plan/${p.slug}.hant.json`, hantData(planJson, NOINDEX));
 }
 // ready plans the landing page offers by name: the first of each pair that exists
 const PLAN_READY: [string, string][] = [["los-angeles", "milk-tea-shop"], ["new-york-city", "restaurant"], ["houston", "hot-pot-restaurant"], ["san-francisco", "tech-office"], ["los-angeles", "furniture-showroom"], ["new-york-city", "nail-salon"], ["houston", "warehouse-3pl"], ["seattle", "coffee-shop"]];

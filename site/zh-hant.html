@@ -48,7 +48,7 @@
 <link rel="stylesheet" href="/fonts/fonts-zh.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=45cdfc4963">
+<link rel="stylesheet" href="/landing.css?v=79b432db63">
 <!-- on a phone the serif (273 KB, two files) is asked for once the first screen is drawn, not in a race with it: until
      site/late.js marks the page (html.fl) the headings are set in the serif's stand-ins, which keep its line breaks, so
      nothing moves when it arrives (docs/LESSONS.md, 2026-12-12). Wider screens preload it and are not held. Without
@@ -295,17 +295,12 @@ body .edge + .vdemo{margin-top:56px!important}
           <ol class="tea-path" id="thPath" aria-label="8 項執照和許可，按辦理順序" data-i18n-aria="th.aria"><li><button type="button" data-k="0"><i aria-hidden="true"></i><span class="sr">Foreign LLC registration, CA Secretary of State, </span><small>Nov 29</small></button></li><li><button type="button" data-k="1"><i aria-hidden="true"></i><span class="sr">Seller's permit, CDTFA, </span><small>Dec 6</small></button></li><li><button type="button" data-k="2"><i aria-hidden="true"></i><span class="sr">Business tax certificate, City of San José, </span><small>Dec 13</small></button></li><li><button type="button" data-k="3"><i aria-hidden="true"></i><span class="sr">Health permit plan check, Santa Clara County DEH, </span><small>Jan 17</small></button></li><li><button type="button" data-k="4"><i aria-hidden="true"></i><span class="sr">Tenant improvement permit, San José Building Division, </span><small>Jan 31</small></button></li><li><button type="button" data-k="5"><i aria-hidden="true"></i><span class="sr">Fire clearance, San José Fire Department, </span><small>Feb 7</small></button></li><li><button type="button" data-k="6"><i aria-hidden="true"></i><span class="sr">Sign permit, City of San José, </span><small>Feb 7</small></button></li><li><button type="button" data-k="7"><i aria-hidden="true"></i><span class="sr">Certificate of occupancy, After final inspection, </span><small>Mar 7</small></button></li></ol>
           <span class="tea-od" id="thOd" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#od-av"/></svg></span>
         </div>
-        <div class="sp-app mn-app" id="mnApp" hidden>
-          <div class="sp-top"><svg class="sp-od" viewBox="0 0 100 100" aria-hidden="true"><use href="#od-av"/></svg><div class="sp-id"><b id="mnTitle"></b><small id="mnSub"></small></div></div>
-          <div class="mn-body" id="mnBody"></div>
-        </div>
         <div class="sp-ctl">
           <button type="button" id="vRestart" aria-label="重播" data-i18n-aria="aria.restart"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5"/></svg></button>
           <button type="button" id="vPlay" aria-label="暫停" data-i18n-aria="aria.pause"><svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor" id="vIcon"><rect x="1" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/></svg></button>
         </div>
       </div>
       <p class="fnote sp-note" data-i18n="th.note">示例計劃。日期為預估，非承諾。</p>
-      <p class="fnote sp-note" id="mnNote" hidden></p>
     </div></div>
   </div>
 </section>
@@ -826,7 +821,7 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<link rel="preload" as="script" href="/landing.hant.js?v=baf63c6f53" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/landing.hant.js?v=0c961d7bda" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/crew.hant.js?v=f30ae5aacd" fetchpriority="low" data-late>
-<script defer src="/wall.hant.js?v=3b2674bdb0"></script>
+<script defer src="/wall.hant.js?v=d187637cd7"></script>
 <script defer src="/late.js"></script>

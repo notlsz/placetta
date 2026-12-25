@@ -1347,3 +1347,23 @@ Overall 9.4. What holds it under 9.5, and none of it is on the page: no city, un
 no customer to name where the others name fifteen; the two rates for universities have no number, because the founder hasn't set one; and
 nobody has pressed "Get the quote" yet, so what it converts isn't known. The counts to watch: `gov_office`, `gov_quote`, `uni_city`,
 `uni_picture`, `np_state` in the page events, and `plan_requests` by `source`.
+
+## 16. The free plan, at an address of its own (Dec 24, night)
+
+The founder: "Make it 100,000x better people use us, tell their friends because ours is just so easy to use, so exceptional of a
+product." No site was read again for this: the standard is what people already pass on by themselves, a small finished thing
+that is theirs, with a way in for whoever gets it.
+
+| Part | Before | Now | Score |
+| --- | --- | --- | --- |
+| Getting it | One press, then an email for eleven filings of sixteen | One press, all of them | 9.6 |
+| Keeping it | No address, gone with the tab | The address is the plan; back tomorrow, it's there | 9.5 |
+| Making it theirs | A headline with the city in it | Their name on a photographed sign, and on the agency's own form, as they type | 9.5 |
+| Progress | None until an account | Tick a filing: paper comes off the glass, and the last one opens the door | 9.4 |
+| Telling somebody | Nothing to send | Two presses: a picture with their name, whose code opens the plan | 9.4 |
+| What the friend gets | The home page | "This is Moon Tea's plan", and one press for their own | 9.4 |
+| No ready list | The same question again | The app's own plan, for any business in any place | 9.3 |
+
+What holds it under 9.5 as a whole: nobody outside has used it. It has been looked at in a browser on a workbench, not on a
+founder's phone, nor in WeChat. Watch `plan_named`, `plan_sent` and `plan_own` (a friend who started one): that last number is the
+only score that counts.

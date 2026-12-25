@@ -480,7 +480,7 @@ function track(event, data){ window.dataLayer.push(Object.assign({event, lang, t
   try { sid = localStorage.getItem("placetta-vid"); if (!sid) { sid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/[^a-z0-9-]/gi, "").slice(0, 36); localStorage.setItem("placetta-vid", sid); } } catch(e){ return; }
   function who(){ try { var s = JSON.parse(localStorage.getItem("sb-esquxzcfsylffuijvzec-auth-token") || "null"); if (s && s.user && s.user.email) return s.user.email; var h = JSON.parse(localStorage.getItem("placetta-handoff") || "null"); return h && h.email || null; } catch(e){ return null; } }
   function send(sig){ if (sent[sig]) return; sent[sig] = 1; try { fetch(URL_, {method: "POST", keepalive: true, headers: {"content-type": "application/json"}, body: JSON.stringify({s: sid, sig: sig, path: location.pathname, ref: document.referrer ? new URL(document.referrer).host : "", email: who()})}).catch(function(){}); } catch(e){} }
-  var FWD = {price_plan_click:1, value_calc:1, rent_calculator:1, sample_plan_click:1, form_open:1, starter_submit:1, plan_request_submitted:1};
+  var FWD = {price_plan_click:1, value_calc:1, rent_calculator:1, sample_plan_click:1, form_open:1, starter_submit:1};   // a request itself goes with the row it's saved as (hearLead)
   onTrack = function(ev){ if (FWD[ev]) send(ev); };
   var p = document.getElementById("pricing"), tm;
   if (p && "IntersectionObserver" in window) new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) tm = setTimeout(function(){ send("pricing_view"); }, 3000); else clearTimeout(tm); }); }, {threshold: .35}).observe(p);
@@ -528,7 +528,7 @@ const BOOK_URL = { en: "", zh: "" };
 const BOOK_MAIL = { en: "mailto:support@placetta.com?subject=Placetta%20demo", zh: "mailto:support@placetta.com?subject=%E5%BF%AB%E5%93%89%E6%BC%94%E7%A4%BA%EF%BC%88%E4%B8%AD%E6%96%87%EF%BC%89" };
 function applyBook(){ const u = BOOK_URL[lang] || BOOK_URL.en || BOOK_MAIL[lang] || BOOK_MAIL.en, web = /^https:\/\//.test(u);
   document.querySelectorAll("a[data-book]").forEach(a => { a.href = u; if (web) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); } }); }
-function applyAll(){ if (typeof mnRender === "function") { mnRender(); mnReady(); } applyStatic(); if (typeof drPaint === "function") drPaint(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderCl === "function") renderCl(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
+function applyAll(){ if (typeof mnReady === "function") mnReady(); applyStatic(); if (typeof drPaint === "function") drPaint(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderCl === "function") renderCl(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
 function setLang(l){ if (l === lang) return; if (ONZH && l === "en") { try { localStorage.setItem("placetta-lang", "en"); } catch(e){} location.href = "/" + location.search + location.hash; return; } lang = l; try { localStorage.setItem("placetta-lang", l); } catch(e){} track("language_switch", {to: l}); applyAll(); if (typeof renderMap === "function") renderMap(); if (!document.getElementById("modal").hidden) renderStep(); if (typeof updateResume === "function") updateResume(); }
 document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); const m = document.getElementById("lMenu"), lb = document.getElementById("lBtn"); if (m) m.hidden = true; if (lb) lb.setAttribute("aria-expanded","false"); }));
 // the footer's language picker (site/locale.js): English or Chinese switch the page's own words; the 33 others are
@@ -1090,12 +1090,20 @@ function leadRow(){
     company: Q.company || null, website: Q.website || null, answers: Object.assign({}, Q), utm,
     page_url: location.href.slice(0, 500), referrer: document.referrer.slice(0, 500) || null, user_agent: navigator.userAgent.slice(0, 300)};
 }
+/** The team hears of a request the minute it's saved (supabase/functions/intent, 2026-12-24): it gets the saved row's id
+    and reads the row itself. Until then this page told them only that somebody hot was here, and nothing at all of a
+    visitor with Global Privacy Control or Do Not Track on; that visitor's request now goes as the id alone. */
+function hearLead(row){
+  let s = null; try { if (!(navigator.globalPrivacyControl || navigator.doNotTrack === "1" || window.doNotTrack === "1")) s = localStorage.getItem("placetta-vid"); } catch(e){}
+  fetch(`${LEADS.url}/functions/v1/intent`, {method: "POST", keepalive: true, headers: {"content-type": "application/json"},
+    body: JSON.stringify(Object.assign({lead: row.client_id}, s ? {s, sig: "plan_request_submitted", path: location.pathname, email: row.email} : {}))}).catch(() => {});
+}
 function postLead(row){
   if (!LEADS.url || !LEADS.key) return Promise.resolve(false);
   return fetch(`${LEADS.url}/rest/v1/${LEADS.table}`, {method: "POST", keepalive: true,
       headers: {"apikey": LEADS.key, "Content-Type": "application/json", "Prefer": "return=minimal"}, body: JSON.stringify(row)})
     // saved, or already saved by an earlier retry; a 400 means the row itself was refused, so retrying cannot help
-    .then(r => r.ok ? "saved" : r.status === 409 ? "dup" : (r.status === 400 || r.status === 422) ? "refused" : false).catch(() => false);
+    .then(r => { if (r.ok) hearLead(row); return r; }).then(r => r.ok ? "saved" : r.status === 409 ? "dup" : (r.status === 400 || r.status === 422) ? "refused" : false).catch(() => false);
 }
 function outbox(){ try { return JSON.parse(localStorage.getItem(OUTBOX) || "[]"); } catch(e){ return []; } }
 function setOutbox(a){ try { if (a.length) localStorage.setItem(OUTBOX, JSON.stringify(a.slice(-20))); else localStorage.removeItem(OUTBOX); } catch(e){} }
@@ -1134,7 +1142,6 @@ function beamLoad(){ return beamP || (beamP = new Promise(r => { const sc = docu
 function beam(on){ if (!on && !beamP) return; beamLoad().then(() => window.placettaBeam && window.placettaBeam(on && !modal.hidden)); }
 whenLoaded(() => setTimeout(() => (window.requestIdleCallback || setTimeout)(beamLoad), 2500));
 function openForm(src, preset){
-  if (src === "mobile_bar" && mnBar) { mnKeep(); track("plan_start", {source: src}); location.href = mnBar.go; return; }
   source = src; lastFocus = document.activeElement; leaveShown = false;
   if (submitted && qStep > 3){ Q = blankQ(); qStep = 0; submitted = false; try { localStorage.removeItem("placetta-sent"); } catch(e){} }
   if (qStep <= 3) submitted = false;
@@ -1175,18 +1182,31 @@ addEventListener("keydown", e => {
   if (e.key === "Tab"){ const f = [...document.getElementById("sheet").querySelectorAll('button:not([disabled]),input,summary,a[href]')].filter(x => x.offsetParent !== null); if (!f.length) return;
     if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length-1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length-1]) { e.preventDefault(); f[0].focus(); } }
 });
-document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openForm(b.dataset.open)));
+document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => { if (b.id === "mbarB" && inProgress()) openForm(b.dataset.open); else { track("plan_door", {source: b.dataset.open}); location.href = planAt(b.dataset.open); } }));
 // plan buttons are re-rendered on every language switch, so they are handled by delegation
-["tiers", "tiers2"].filter(id => document.getElementById(id)).forEach(id => document.getElementById(id).addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) { track("price_plan_click", {plan: b.textContent}); openForm(b.dataset.open); } }));
-/** One line typed into a box (the hero's, the closing one, the footer's, or a footer's on another page via /?ask=):
-    a line that names a city or a business is answered on the page (land11); anything else opens the steps. */
+["tiers", "tiers2"].filter(id => document.getElementById(id)).forEach(id => document.getElementById(id).addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) { track("price_plan_click", {plan: b.textContent}); location.href = planAt(b.dataset.open); } }));
+/** The plan's own page (/plan, src/site/plan.ts) in the language on the screen, on the store they named. The name goes after
+    the #, which a browser never sends to anybody. */
+const planAt = (from, kind, city, name) => { const q = [kind && "kind=" + kind, city && "city=" + city, from && "from=" + encodeURIComponent(from)].filter(Boolean).join("&"); return drFdaAt("/plan") + (q ? "?" + q : "") + (name ? "#n=" + encodeURIComponent(name).replace(/%20/g, "+") : ""); };
+/** A line as the app reads it: with the state or the country put in where they left it out (src/site/planLink.ts, lineOf). */
+function mnLine(v, c, k){
+  const us = c[5] === "United States", st = us ? c[7] : c[5], at = v.toLowerCase().indexOf(c[1].toLowerCase()), rest = at < 0 ? "" : v.slice(at + c[1].length);
+  if (at >= 0) return /^\s*,/.test(rest) ? v : v.slice(0, at + c[1].length) + ", " + st + rest;
+  return L() ? k[2] + "，" + (us ? "" : c[6]) + c[2] : mnCap(k[1]) + " in " + c[1] + ", " + st;
+}
+/** One line typed into a box (the hero's, the closing one, the footer's, or a footer's on another page via /?ask=): one that
+    names a city or a business opens its plan, and an empty one opens the page that asks for each with a tap. Anything else
+    ("a drone school in Boise") goes to the team through the steps, as it always has. */
 function startPlan(v, src, inp){
   track("starter_submit", {source: src, has_market: !!v});
-  if (!v && !Q.market){ openForm(src); return; }
-  const clear = () => { if (inp) { inp.value = ""; inp.blur(); } };
-  const classic = () => { openForm(src, v || null); if (inp) inp.value = ""; };
-  if (!v || typeof mnOpen !== "function" || !document.getElementById("mnApp")) { classic(); return; }
-  mnOpen(v, src).then(ok => { if (ok) clear(); else classic(); }).catch(classic);
+  if (!v) { location.href = planAt(src); return; }
+  const classic = () => { openForm(src, v); if (inp) inp.value = ""; };
+  mnIndex().then(idx => { const c = idx && mnCity(v), k = idx && mnKind(v), kd = k && idx.kinds.findIndex(x => x[0] === k); if (!c && !k) { classic(); return; }
+    // a pair with no ready list, or a place that isn't one of ours: the app draws that plan itself, for any place, with no account
+    if (k && (c ? !c[4].includes(kd) : /\b(?:in|at|near)\s+\S|在\S/i.test(v))) { track("plan_no_list", {source: src, kind: k, city: c ? c[0] : null}); location.href = "/app/?line=" + encodeURIComponent((c ? mnLine(v, c, idx.kinds[kd]) : v).slice(0, 140)).replace(/%20/g, "+"); return; }
+    // the line itself waits in this browser: it can say more than two names do ("CA 90012, 20 seats"), and the pay page and the app read it
+    if (c && k) try { localStorage.setItem("placetta-typed", JSON.stringify({v: v.slice(0, 160), kind: k, city: c[0], at: Date.now()})); } catch(e){}
+    location.href = planAt(src, k, c && c[0], c ? paperName(v, c) : ""); }).catch(classic);
 }
 document.querySelectorAll("form.starter, form.fask").forEach(f => f.addEventListener("submit", e => {
   e.preventDefault(); const inp = f.querySelector("input"), v = inp.value.trim();
@@ -1204,16 +1224,16 @@ function updateResume(){
   updateMbar();
 }
 document.getElementById("resume")?.addEventListener("click", () => openForm("resume_chip"));
-var mnBar = null;   // a visitor's own plan is on the page (mnRender): the bar names it and goes to the pay page
+const inProgress = () => !submitted && qStep >= 1 && qStep <= 3;
 function updateMbar(){
   const bar = document.getElementById("mbar"); if (!bar) return;
   const top = document.getElementById("top"), ctas = document.querySelector(".ctas");   // /more.html has neither: the bar shows there
   const hero = top ? top.getBoundingClientRect() : {bottom: -1}, fin = ctas ? ctas.getBoundingClientRect() : {top: Infinity};
-  const inProg = !submitted && qStep >= 1 && qStep <= 3;
-  document.getElementById("mbarT").textContent = mnBar ? mnBar.text : inProg ? t("mbar.r").replace("{n}", qStep + 1) : t("mbar.t");
-  document.getElementById("mbarB").textContent = mnBar ? t("mn.go") : inProg ? t("mbar.rb") : t("mbar.b");
+  const inProg = inProgress();
+  document.getElementById("mbarT").textContent = inProg ? t("mbar.r").replace("{n}", qStep + 1) : t("mbar.t");
+  document.getElementById("mbarB").textContent = inProg ? t("mbar.rb") : t("mbar.b");
   // not over the tea house while it holds still: the path it would cover is the plan (2026-12-24)
-  const held = !mnBar && vHeld() && vStage.getBoundingClientRect().bottom > innerHeight * .8;
+  const held = vHeld() && vStage.getBoundingClientRect().bottom > innerHeight * .8;
   bar.classList.toggle("show", modal.hidden && hero.bottom < 0 && !held && fin.top > innerHeight - 40);
 }
 addEventListener("scroll", () => requestAnimationFrame(updateMbar), {passive:true});
@@ -2541,34 +2561,16 @@ new IntersectionObserver(es => es.forEach(e => {
 if (RM && document.getElementById("newRow")){ document.getElementById("newRow").classList.add("open"); }
 new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting && !fDone){ fDone = true; o.disconnect(); if (RM) { document.getElementById("frNew").classList.add("open"); renderFrRow(false); } else renderFrRow(true); } }), {threshold:.4}).observe(document.getElementById("frBox"));
 addEventListener("resize", fitTable);
-/* ============ land11 (Dec 3): Odelia answers on the page ============
-   A visitor types what they are opening and where, and the plan window under the hero becomes their own plan: the
-   filings for that business in that city, with each agency and fee, from the files the guides are built from
-   (site/guides/plan/, scripts/build-guides.mts). No model is called. The email is asked after the answer, and the
-   request is saved the way the steps save it (sendLead). A line that names neither a city nor a business opens the
-   steps as before, so nobody meets a dead end. */
+/* ============ what they typed, read ============
+   A line in a box names a business and a city, in the visitor's own words; the guides' index (/guides/plan/index.json) says
+   which of ours they are. The answer is the plan's own page (planAt). Until 2026-12-24 it was drawn in the window under the
+   hero: five filings of sixteen, an email box for the rest, and no address to send to anybody. */
 Object.assign(T.en, {"st.ph": "What are you opening, and where?", "st.phs": "Business and city",
-  "mn.title": "{k} in {c}", "mn.sub": "Your plan, from the agencies' own pages, checked {d}", "mn.reqs": "What you file", "mn.count": "{n} filings",
-  "mn.more": "and {n} more, in order, in your plan", "mn.fees": "Fixed government fees", "mn.feesn": "{n} more are set by your space or business", "mn.feesv": "Set by your space",
-  "mn.askKind": "What are you opening in {c}?", "mn.askCity": "Where are you opening your {k}?", "mn.noKind": "I don't have the verified list for a {k} in {c} yet. Pick the closest one, or tell me more and I'll build yours.",
-  "mn.else": "Something else", "mn.elseCity": "Another city", "mn.hint": "Tell me what you are opening and the list fills in here.",
-  "mn.offer": "I can prepare each one for your address and file it when you approve. Where should I send your plan?",
-  "mn.send": "Send my plan", "mn.useW": "Use WeChat instead", "mn.useE": "Use email instead",
-  "mn.done": "Saved for {c}. Open your plan and I fill in each one for your address: the agency, the fee, the order and how long it takes.",
-  "mn.doneW": "Saved. We will message you on WeChat at {c} with your plan.",
-  "mn.note": "Filings and fees come from each agency's own page. Your plan confirms each one for your address.", "mn.guide": "Read the full guide", "mn.back": "Back to the sample plan",
+  "mn.title": "{k} in {c}",
   "rd.h": "Start with a plan that knows your business.", "rd.sub": "Each one lists what that business files in that city, from the agencies' own pages. Open one, or type yours at the top.",
   "rd.n": "{n} filings with {k} agencies", "rd.f": "About {f} in fixed government fees", "rd.fv": "Fees are set by the space", "rd.go": "Open this plan", "hx.l": "Or open one", "hx.aria": "Ready plans"});
 Object.assign(T.zh, {"st.ph": "您要開什麼店？開在哪裡？", "st.phs": "業務和城市",
-  "mn.title": "在{c}開{k}", "mn.sub": "您的計劃，依據各機構官網，{d}已核對", "mn.reqs": "需要辦理的申請", "mn.count": "共 {n} 項",
-  "mn.more": "另有 {n} 項，按順序列在您的計劃裡", "mn.fees": "固定金額的政府規費", "mn.feesn": "另有 {n} 項按場所或業務計算", "mn.feesv": "按場所計算",
-  "mn.askKind": "您要在{c}開什麼店？", "mn.askCity": "您的{k}要開在哪裡？", "mn.noKind": "{c}的{k}，我還沒有核實過的清單。請選最接近的一項，或告訴我更多，我來為您梳理。",
-  "mn.else": "其他業務", "mn.elseCity": "其他城市", "mn.hint": "告訴我您要開什麼店，清單會顯示在這裡。",
-  "mn.offer": "我可以按您的地址逐項準備，經您批准後提交。計劃發到哪裡？",
-  "mn.send": "把計劃發給我", "mn.useW": "改用微信", "mn.useE": "改用郵箱",
-  "mn.done": "已保存到 {c}。打開計劃後，我會按您的地址逐項補全：主管機構、費用、順序和所需時間。",
-  "mn.doneW": "已保存。我們會通過微信 {c} 把計劃發給您。",
-  "mn.note": "申請和費用均來自各機構官網。您的計劃會按具體地址逐項確認。", "mn.guide": "閱讀完整指南", "mn.back": "返回示例計劃",
+  "mn.title": "在{c}開{k}",
   "rd.h": "從一份懂您行業的計劃開始。", "rd.sub": "每份計劃列出該行業在該城市需要辦理的申請，均來自各機構官網。打開一份，或在頁面頂部輸入您的業務。",
   "rd.n": "{k} 個機構，{n} 項申請", "rd.f": "固定金額的政府規費約 {f}", "rd.fv": "費用按場所計算", "rd.go": "打開這份計劃", "hx.l": "或直接打開", "hx.aria": "現成計劃"});
 // the words people use for each kind of business the guides cover; the longest match wins
@@ -2583,13 +2585,9 @@ const MN_SYN = {"milk-tea-shop": ["milk tea", "bubble tea", "boba", "tea shop", 
   "nail-salon": ["nail", "manicure", "美甲"], "hair-salon": ["hair", "barber", "美髮", "理髮"], "medical-device-importer": ["medical device", "醫療器械"],
   "auto-repair-shop": ["auto repair", "car repair", "mechanic", "auto shop", "汽修", "修車"], "light-manufacturing": ["manufactur", "factory", "plant", "工廠", "製造"],
   "furniture-showroom": ["furniture showroom", "showroom", "furniture", "傢俱展廳", "展廳", "傢俱"], "furniture-importer": ["furniture import", "傢俱進口"], "furniture-maker": ["furniture maker", "furniture factory", "傢俱製造", "傢俱廠"]};
-// the kinds offered first when the visitor named only a city, and the cities offered when they named only a business
-const MN_KINDS = ["restaurant", "milk-tea-shop", "coffee-shop", "retail-store", "nail-salon", "tech-office", "warehouse-3pl", "furniture-showroom", "light-manufacturing", "importer-ecommerce", "bakery", "hair-salon"];
-const MN_CITIES = ["los-angeles", "new-york-city", "san-francisco", "houston", "seattle", "chicago"];
-const MN_IND = {food: "fb", retail: "retail", beauty: "health", health: "health"};   // the steps' own industry values, so a request reads the same either way
-let mnIdx = null, mnIdxP = null, M = null;
+let mnIdx = null, mnIdxP = null;
 // On a page published in Traditional (/zh-hant) this script's own Chinese is Traditional (scripts/hant.mjs hantScript:
-// site/landing.hant.js), and so are the plan files it reads (.hant.json). What a reader types is read in Traditional
+// site/landing.hant.js), and so is the plans' index it reads (.hant.json). What a reader types is read in Traditional
 // too, so a Simplified 紐約 still finds 紐約: the dictionary is fetched when the reader first steps into a text box.
 const HANT_PAGE = document.documentElement.getAttribute("data-zh-script") === "hant";
 const typedZh = s => (HANT_PAGE && window.PlacettaHant && window.PlacettaHant.to ? window.PlacettaHant.to(String(s || "")) : s);
@@ -2616,126 +2614,10 @@ const mnCap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const mnKindName = s => { const k = mnIdx.kinds.find(x => x[0] === s); return k ? k[1 + L()] : s; };
 const mnDay = d => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(d || ""); if (!m) return ""; return lang === "zh" ? `${+m[2]} 月 ${+m[3]} 日` : `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2] - 1]} ${+m[3]}`; };
 const mnFill = (k, o) => Object.keys(o).reduce((s, x) => s.split("{" + x + "}").join(o[x]), t(k));
-/** Opens the visitor's plan in the window. preset: [city slug, kind slug] from a ready plan. False when there is nothing to show. */
-async function mnOpen(text, src, preset){
-  const idx = await mnIndex(); if (!idx) return false;
-  const c = preset ? idx.cities.find(x => x[0] === preset[0]) : mnCity(text), k = preset ? preset[1] : mnKind(text);
-  if (!c && !k) return false;
-  let data = null;
-  if (c) { data = await fetch("/guides/plan/" + c[0] + MN_JSON).then(r => r.ok ? r.json() : null).catch(() => null); if (!data || !data.g) return false; }
-  M = {text: String(text || "").slice(0, 200), src, city: c || null, data, kind: c && k && data.g[k] ? k : null, want: k || null, sent: false, err: false, val: "",
-    contact: (lang === "zh") ? "wechat" : "email"};
-  mnShow(); return true;
-}
-function mnShow(){
-  const card = document.getElementById("spCard"), app = document.getElementById("mnApp"), note = document.getElementById("mnNote"); if (!card || !app) return;
-  card.classList.add("mine"); app.hidden = false;
-  const sn = document.querySelector(".sp-note:not(#mnNote)"); if (sn) sn.hidden = true; if (note) note.hidden = false;
-  mnRender();
-  const y = card.getBoundingClientRect().top + scrollY - (innerWidth < 768 ? 84 : 104);
-  scrollTo({top: Math.max(0, y), behavior: RM ? "auto" : "smooth"});
-  track("page_plan_shown", {source: M.src, city: M.city ? M.city[0] : null, kind: M.kind, asked_kind: M.want, typed: !!M.text});
-}
-function mnExit(){
-  const card = document.getElementById("spCard"), app = document.getElementById("mnApp"), note = document.getElementById("mnNote");
-  M = null; mnBar = null; updateMbar(); if (card) card.classList.remove("mine"); if (app) app.hidden = true; if (note) note.hidden = true;
-  const sn = document.querySelector(".sp-note:not(#mnNote)"); if (sn) sn.hidden = false;
-}
-function mnRender(){
-  const body = document.getElementById("mnBody"); if (!body || !M || !mnIdx) return;
-  const i = L(), c = M.city, cn = c ? c[1 + i] : "", kd = M.kind ? M.data.g[M.kind] : null;
-  const nm = c && paperReady ? paperName(M.text, c) : "";   // their store's own name, when they gave one
-  const title = c && M.kind ? mnFill("mn.title", {k: nm || (i ? mnKindName(M.kind) : mnCap(mnKindName(M.kind))), c: cn}) : c ? cn : mnCap(mnKindName(M.want));
-  document.getElementById("mnTitle").textContent = title;
-  document.getElementById("mnSub").textContent = kd ? mnFill("mn.sub", {d: mnDay(M.data.d)}) : "";
-  const say = kd ? kd.a[i] : !c ? mnFill("mn.askCity", {k: mnKindName(M.want)}) : M.want && !M.data.g[M.want] ? mnFill("mn.noKind", {k: mnKindName(M.want), c: cn}) : mnFill("mn.askKind", {c: cn});
-  let chips = "";
-  if (!c) chips = MN_CITIES.map(s => mnIdx.cities.find(x => x[0] === s)).filter(Boolean).map(x => `<button type="button" data-mc="${x[0]}">${esc(x[1 + i])}</button>`).join("") + `<button type="button" data-melse>${t("mn.elseCity")}</button>`;
-  else if (!kd) { const have = Object.keys(M.data.g); chips = MN_KINDS.filter(s => have.includes(s)).concat(have.filter(s => !MN_KINDS.includes(s))).slice(0, 8).map(s => `<button type="button" data-mk="${s}">${esc(mnCap(mnKindName(s)))}</button>`).join("") + `<button type="button" data-melse>${t("mn.else")}</button>`; }
-  const who = '<p class="sp-who"><svg class="sp-od" viewBox="0 0 100 100" aria-hidden="true"><use href="#od-av"/></svg><b>Odelia</b></p>';
-  let plan = `<div class="sp-ph"><b>${t("mn.reqs")}</b><em>${kd ? mnFill("mn.count", {n: kd.f.length}) : ""}</em></div>`, c2 = "";
-  if (kd){
-    const rows = kd.f.map(n => M.data.f[n]), show = rows.slice(0, innerWidth < 768 ? 5 : 8), more = rows.length - show.length;   // a phone shows five, so the question after the list is one thumb away
-    plan += `<div class="sp-rows">${show.map(r => `<div class="sp-row"><div class="sp-rn"><b>${esc(r[i])}</b><small title="${esc(r[2 + i])}">${esc(r[2 + i])}</small></div><div class="sp-rs"><span class="mn-fee">${esc(r[4 + i])}</span></div></div>`).join("")}</div>`
-      + (more > 0 ? `<p class="mn-more">${mnFill("mn.more", {n: more})}</p>` : "")
-      + `<div class="sp-proj"><span><small>${t("mn.fees")}</small><em>${kd.c[1] ? mnFill("mn.feesn", {n: kd.c[1]}) : ""}</em></span><strong>${esc(kd.c[0] || t("mn.feesv"))}</strong></div>`;
-    const wc = M.contact === "wechat";
-    // 2026-12-24: the first thing offered is having it done (/start, the store already on it, paid with no account first);
-    // the plan by email is the second. Until then the plan's only button took an email address
-    c2 = M.sent
-      ? `<div class="sp-rep">${who}<p class="sp-say">${esc(mnFill(wc ? "mn.doneW" : "mn.done", {c: M.val.trim()}))}</p></div><a class="btn b-ink mn-open" href="/app/" data-track="handoff_app">${t("q.go")}</a>`
-      : `<div class="sp-rep">${who}<p class="sp-say">${t("mn.offer")}</p></div>
-         <div class="mn-buy"><a class="btn b-ink mn-go" href="${esc(mnStart())}" data-track="plan_start">${t("mn.go")}</a><p>${t("mn.price")}</p></div>
-         <p class="mn-or">${t("mn.or")}</p>
-         <form class="mn-f" id="mnForm" novalidate><label class="sr" for="mnIn">${wc ? t("q.wechat") : t("q.email")}</label><input class="mn-in" id="mnIn" ${wc ? 'autocomplete="off"' : 'type="email" autocomplete="email" inputmode="email"'} autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="${wc ? t("q.wechatph") : t("q.emailph")}" value="${esc(M.val)}" ${M.err ? 'aria-invalid="true"' : ""}><button type="submit" class="btn b-out">${t("mn.send")}</button></form>
-         <p class="qerr mn-err" id="mnErr" ${M.err ? "" : "hidden"}>${wc ? t("q.errWechat") : t("q.errEmail")}</p>
-         <p class="mn-fine"><span>${t("q.free")}</span><button type="button" class="mn-alt" data-mct="${wc ? "email" : "wechat"}">${wc ? t("mn.useE") : t("mn.useW")}</button></p>`;
-  } else plan += `<p class="mn-hint">${t("mn.hint")}</p>`;
-  body.innerHTML = `<div class="mn-c1"><div class="sp-ask"><span>${esc(M.text || title)}</span></div><div class="sp-rep">${who}<p class="sp-say">${esc(say)}</p></div>${chips ? `<div class="mn-chips" role="group">${chips}</div>` : ""}</div>
-    <div class="sp-plan mn-plan">${plan}</div>${c2 ? `<div class="mn-c2">${c2}</div>` : ""}`;
-  // their own form at the head of the list, with their words on it
-  const pid = kd && paperReady ? paperOf(c, M.kind) : "", ph = body.querySelector(".mn-plan");
-  if (pid) paperGet(pid).then(j => { if (!j || !ph.isConnected) return; const f = paperFacts(M.text, c), fig = document.createElement("figure"); fig.className = "pap mn-pap" + (M.drawn ? "" : " turn"); M.drawn = true;
-    fig.innerHTML = `<figcaption><span>${mnFill("pap.one", {f: PAPERS[pid][i], n: kd.f.length})}</span><small>${t("pap.light")}</small></figcaption><div class="pap-w" style="${PAPER_DRAW.size(j)};--ny:${(j.y / j.h * 100).toFixed(1)}"><div class="pap-s">${PAPER_DRAW.sheet(pid, j, f, {alt: mnFill("pap.alt", {f: PAPERS[pid][i]}), sign: t("pap.sign"), name: t("pap.name"), quick: true})}</div></div>`; ph.prepend(fig); });
-  const note = document.getElementById("mnNote");
-  if (note) note.innerHTML = kd ? `${t("mn.note")} <a href="${esc(kd.u[i])}" data-track="page_plan_guide">${t("mn.guide")}</a>` : "";
-  const rs = document.getElementById("vRestart"); if (rs) rs.setAttribute("aria-label", t("mn.back"));
-  mnBar = kd && !M.sent ? {text: title, go: mnStart()} : null; updateMbar();
-}
-/** The pay page (site/start.js), in the language on the screen; mnStart opens it on the plan's own store. */
+/** The pay page (site/start.js), in the language on the screen. */
 const startAt = q => `/start?${q ? q + "&" : ""}lang=${L() ? "zh" : "en"}${HANT_PAGE ? "#script=hant" : ""}`;
-const mnStart = () => startAt(`kind=${M.kind}&city=${M.city[0]}`);
 document.querySelector(".prbtn")?.addEventListener("click", e => { e.currentTarget.href = startAt(""); });
-/** The plan on the screen in one line, as the app reads it back (src/plan/line.ts): the business and the place with the
- *  state or country that settles it ("Milk tea shop in Tampa, FL"), in their own words where those name the place.
- *  site/start.js line() writes the same one; scripts/pay-walk.mjs holds the two together. */
-function mnLine(){
-  const c = M.city, k = mnIdx.kinds.find(x => x[0] === M.kind), us = c[5] === "United States", st = c[7] || "", said = M.text;
-  if (said) {
-    const at = said.toLowerCase().indexOf(c[1].toLowerCase()), rest = at < 0 ? "" : said.slice(at + c[1].length);
-    if (at >= 0 && /^\s*,/.test(rest)) return said.slice(0, 160);
-    if (at >= 0) return (said.slice(0, at + c[1].length) + ", " + (us ? st : c[5]) + rest.replace(new RegExp("^\\s+" + st + "\\b"), "")).slice(0, 160);
-    if (said.includes(c[2])) return said.slice(0, 160);
-  }
-  return L() ? k[2] + "，" + (us ? "" : c[6]) + c[2] : mnCap(k[1]) + " in " + c[1] + (us ? (st && !c[1].endsWith(st) ? ", " + st : "") : ", " + c[5]);
-}
-function mnSubmit(){
-  const wc = M.contact === "wechat", v = wc ? M.val.trim() : mailTidy(M.val);
-  if (!(wc ? /^[A-Za-z0-9_+\-]{5,30}$/.test(v) : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))) {
-    M.err = true; mnRender(); const inp = document.getElementById("mnIn"); if (inp) inp.focus();
-    track("form_validation_error", {step: 4, field: M.contact, source: M.src}); return;
-  }
-  const slip = wc || slipSeen === v ? "" : mailSlip(v);
-  if (slip) { slipSeen = v; const er = document.getElementById("mnErr"); if (er) { er.innerHTML = slipLine(slip); er.hidden = false; track("form_email_slip", {step: 4, source: M.src}); return; } }
-  const sector = (mnIdx.kinds.find(x => x[0] === M.kind) || [])[3];
-  Q = Object.assign(blankQ(), {market: M.city[1], industry: MN_IND[sector] || "other", contact: M.contact, email: wc ? "" : v, wechat: wc ? v : "", plang: lang,
-    city: M.city[0], kind: M.kind, asked: M.text, via: "page_plan"});
-  source = M.src;
-  track("plan_request_submitted", {source, audience: audienceOf(source), preferred_language: lang, contact_method: M.contact, industry: Q.industry, market: Q.market, kind: M.kind, via: "page_plan"});
-  sendLead(leadRow());
-  submitted = true; qStep = 4;
-  try { localStorage.setItem("placetta-handoff", JSON.stringify({v: 1, at: Date.now(), email: wc ? "" : v, company: "", market: M.city[1] + (M.city[7] && !M.city[1].endsWith(M.city[7]) ? ", " + M.city[7] : ""), industry: Q.industry, opening: "", plang: lang, line: mnLine()})); } catch(e){}
-  try { localStorage.setItem("placetta-sent", "1"); localStorage.removeItem("placetta-draft"); } catch(e){}
-  M.sent = true; M.err = false; mnRender(); if (typeof updateResume === "function") updateResume();
-}
-/** What they typed goes to the pay page with them, in this browser, never in the address. */
-function mnKeep(){ try { const was = JSON.parse(localStorage.getItem("placetta-start") || "null") || {}; localStorage.setItem("placetta-start", JSON.stringify(Object.assign({}, was, {v: 1, at: Date.now(), kind: M.kind, city: M.city[0], typed: M.text}))); } catch(e){} }
-document.getElementById("mnApp")?.addEventListener("click", e => {
-  if (!M) return;
-  if (e.target.closest(".mn-go")) { mnKeep(); return; }
-  const k = e.target.closest("[data-mk]"), c = e.target.closest("[data-mc]"), ct = e.target.closest("[data-mct]");
-  if (k) { M.kind = k.dataset.mk; M.want = M.kind; track("page_plan_kind", {source: M.src, city: M.city[0], kind: M.kind}); mnRender(); return; }
-  if (c) { mnOpen(M.text, M.src, [c.dataset.mc, M.want]); return; }
-  if (ct) { M.contact = ct.dataset.mct; M.val = ""; M.err = false; mnRender(); const inp = document.getElementById("mnIn"); if (inp) inp.focus(); return; }
-  const fx = e.target.closest("[data-fix]");
-  if (fx) { M.val = fx.dataset.fix; mnSubmit(); return; }
-  if (e.target.closest("[data-melse]")) { const src = M.src, pre = M.city ? M.city[1] : (M.text || null); mnExit(); openForm(src, pre); }
-});
-document.getElementById("mnApp")?.addEventListener("input", e => { if (M && e.target.id === "mnIn") { M.val = e.target.value; if (M.err) { M.err = false; const er = document.getElementById("mnErr"); if (er) er.hidden = true; e.target.removeAttribute("aria-invalid"); } } });
-document.getElementById("mnApp")?.addEventListener("submit", e => { e.preventDefault(); if (M) mnSubmit(); });
-// the window's restart button leaves the visitor's plan and goes back to the sample
-document.addEventListener("click", e => { if (M && e.target.closest("#vRestart")) { e.stopImmediatePropagation(); mnExit(); const rs = document.getElementById("vRestart"); if (rs) rs.setAttribute("aria-label", t("aria.restart")); } }, true);
-/* ready plans: six named plans with their own counts, from plan/index.json. Each is a link to its guide; on this page it opens in the window. */
+/* ready plans: six named plans with their own counts, from plan/index.json. Each is a link to its guide; a press opens the plan itself (planAt). */
 function mnReady(){
   const g = document.getElementById("rdG"), sec = document.getElementById("ready"); if (!g || !sec) return;
   if (!mnIdx) { if (!mnIdxP) mnIndex().then(j => { if (j) mnReady(); }); return; }
@@ -2756,17 +2638,20 @@ function mnReady(){
 document.getElementById("hxR")?.addEventListener("click", e => {
   const a = e.target.closest("a[data-rc]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   e.preventDefault(); track("hero_ready_open", {city: a.dataset.rc, kind: a.dataset.rk});
-  mnOpen("", "hero_ready", [a.dataset.rc, a.dataset.rk]).then(ok => { if (!ok) location.href = a.href; });
+  location.href = planAt("hero_ready", a.dataset.rk, a.dataset.rc);
 });
 document.getElementById("rdG")?.addEventListener("click", e => {
   const a = e.target.closest("a[data-rc]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   e.preventDefault(); track("ready_plan_open", {city: a.dataset.rc, kind: a.dataset.rk});
-  mnOpen("", "ready", [a.dataset.rc, a.dataset.rk]).then(ok => { if (!ok) location.href = a.href; });
+  location.href = planAt("ready", a.dataset.rk, a.dataset.rc);
 });
-if (document.getElementById("mnApp")) {
+if (document.getElementById("st-hero") || document.getElementById("st-final")) {
   // the list of cities and kinds loads when the page is idle, and at the latest when the box is touched
   (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => mnIndex().then(() => mnReady()));
-  ["st-hero", "st-final"].forEach(id => { const el = document.getElementById(id); if (!el) return; el.addEventListener("focus", () => mnIndex(), {once: true}); if (entered(el)) mnIndex(); });
+  // the first touch of a box fetches the plan's page too, so the answer is there as the button is let go
+  const near = () => { mnIndex(); if (near.done) return; near.done = true; for (const [href, as] of [[drFdaAt("/plan"), "document"], ["/plan.js", "script"], ["/plan.css", "style"], ["/media/plan/shop-shut.avif", "image"]]) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = href; l.as = as; document.head.appendChild(l); } };
+  ["st-hero", "st-final"].forEach(id => { const el = document.getElementById(id); if (!el) return; el.addEventListener("focus", near, {once: true}); if (entered(el)) near(); });
+  document.getElementById("hxR")?.addEventListener("pointerover", near, {once: true, passive: true});
 }
 // land10d: each partner card says what the partner does, once; the shared second sentence is gone
 Object.assign(T.en, {"pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people.", "pt97.th": "Partnered with TikTok.", "pt97.tp": "Odelia prepares the company, licenses and FDA filings a brand needs before its first sale on TikTok.", "pt97.bh": "Partnered with BP.", "pt97.bp": "bp supplies energy to homes, businesses and cities around the world.", "pt97.sh": "Partnered with Siemens.", "pt97.sp": "Siemens' technology runs factories, power grids, trains and hospitals around the world.", "pt97.ih": "Partnered with Intuit.", "pt97.zh": "Partnered with Zoe Atkin.", "pt97.fh": "Partnered with Fernando Mendoza.", "lf.k": "What Odelia does", "lf.more": "See all 16 services", "lf.h": "From the first permit to the last day.", "lf.sub": "Odelia works your side of the lease, for the whole life of a store. Nothing is filed, paid or sent without your approval.", "lf.1h": "Open", "lf.1p": "Every license a new store needs, on the agency's own form, filed in the right order.", "lf.2h": "Renew", "lf.2p": "Every expiry date watched, and each renewal prepared before it's due.", "lf.3h": "Inspections", "lf.3p": "The store made ready from the agency's own checklist, and every citation fixed.", "lf.4h": "Lease", "lf.4p": "Your lease read against your licenses, and every lease date on the calendar.", "lf.5h": "Repairs", "lf.5p": "Contractors whose licenses she checked, and a permit when the work needs one.", "lf.6h": "Rent and fees", "lf.6p": "Rent, royalties, agency fees and taxes on one calendar, with a warning before each.", "lf.7h": "Books", "lf.7p": "Sales, payroll and income read from your apps into the returns that depend on them.", "lf.8h": "Close or move", "lf.8p": "Every license cancelled or transferred in order, and the record for your deposit.", "za.k": "Athletes", "za.h": "Olympic medallist Zoe Atkin joins Placetta.", "za.d": "The halfpipe world champion and an Olympic medallist at Milano Cortina 2026, with our partner Tor Labs.", "za.s1": "World champion", "za.s1d": "Halfpipe, 2025", "za.s2": "Gold", "za.s2d": "X Games Aspen 2026", "za.s3": "Olympic medal", "za.s3d": "Milano Cortina 2026", "pt97.fp": "Heisman winner and the first pick of the 2026 NFL Draft, with our partner Tor Labs.", "pt97.zp": "Halfpipe world champion and Olympic medallist, with our partner Tor Labs.", "fc.l": "Security and compliance", "fc.soc": "SOC 2 Type I", "fc.csa": "CSA STAR Level 1", "fc.pci": "PCI DSS", "fc.gdpr": "GDPR", "fc.ai": "EU AI Act", "fc.st": "In progress", "pt97.ip": "Intuit's QuickBooks keeps the books for millions of small businesses around the world.", "pt97.more": "See more partners", "pt97.less": "See fewer partners"});
@@ -2792,8 +2677,8 @@ Object.assign(T.zh, {"hero.h1": "把品牌開到<br><em>您想去的每一座城
 Object.assign(T.en, {"foot.store": "Open a store in the USA", "foot.tm": "US trademark", "foot.l1": "L-1 visa guide"});
 Object.assign(T.zh, {"foot.store": "美國開店", "foot.tm": "美國商標註冊", "foot.l1": "L1簽證", "foot.pricing": "價格"});
 // 2026-12-24: paying is one press from the plan and from the price (/start, docs/PRICING.md "Paying before an account")
-Object.assign(T.en, {"mn.offer": "I can prepare each one for your address and file it when you approve.", "mn.go": "Have Odelia file them", "mn.price": "$179 a month, or $149 a month billed yearly. No account needed first.", "mn.or": "Not yet? Save your plan, free.", "mn.send": "Save my plan", "mn.doneW": "Saved. We'll message you on WeChat at {c}. Your plan is ready now.", "q.goW": "Saved for {c}. We'll message you there. Nothing is filed without your approval.", "price.go": "Get the store plan", "price.free": "Or see your plan free first"});
-Object.assign(T.zh, {"mn.offer": "我可以按您的地址逐項準備，經您批准後提交。", "mn.go": "交給 Odelia 辦理", "mn.price": "每家門店每月 179 美元，按年付費則每月 149 美元，無需先註冊。", "mn.or": "還沒決定？先免費保存計劃。", "mn.send": "保存計劃", "mn.doneW": "已保存。我們會通過微信 {c} 聯繫您。計劃現在就可以打開。", "q.goW": "已保存：{c}。我們會通過微信聯繫您。未經您批准，不會提交任何申請。", "price.go": "開通門店方案", "price.free": "或先免費查看計劃"});
+Object.assign(T.en, {"q.goW": "Saved for {c}. We'll message you there. Nothing is filed without your approval.", "price.go": "Get the store plan", "price.free": "Or see your plan free first"});
+Object.assign(T.zh, {"q.goW": "已保存：{c}。我們會通過微信聯繫您。未經您批准，不會提交任何申請。", "price.go": "開通門店方案", "price.free": "或先免費查看計劃"});
 Object.assign(T.en, {"pt97.wh": "Partnered with AWS.", "pt97.wp": "Amazon Web Services runs the cloud that millions of businesses around the world are built on."});
 Object.assign(T.zh, {"pt97.wh": "攜手 AWS。", "pt97.wp": "亞馬遜雲科技（AWS）是全球數以百萬計企業所依託的雲平臺。"});
 /* the wedge (the founder, 2026-12-21): Chinese brands opening stores in the USA, said first on the homepage */
@@ -2877,7 +2762,8 @@ let paperReady = false;
 const DOORS = ["store", "visa", "fda"], drId = {store: "Store", visa: "Visa", fda: "Fda"};
 let drPlaces = null, drTrip = {from: "", to: ""};
 /** An FDA page's address in the page's own script. */
-const drFdaAt = p => (L() ? (document.documentElement.lang === "zh-Hant" ? "/zh-hant" : "/zh") : "") + p;
+// a declaration, not a const: a box already being typed in asks for the plan's address before the script gets here
+function drFdaAt(p){ return (L() ? (document.documentElement.lang === "zh-Hant" ? "/zh-hant" : "/zh") : "") + p; }
 const drShut = () => Date.now() >= Date.parse(document.getElementById("drFda").dataset.until);
 /** What is left of the FDA's own days, on its door; past the last order the door leads to the registration instead. */
 function drClock(){
@@ -2928,7 +2814,6 @@ function drOpen(d, focus){
   if (d === "fda" && drShut()) { if (!focus) { track("hero_door", {door: "fda-registration", from: hDoor}); location.href = drFdaAt("/fda-registration"); } else document.getElementById("drFda").focus(); return; }
   const top = document.getElementById("top"), desk = document.getElementById("desk"), was = hDoor;
   hDoor = d; if (d === "visa") drLoad(); desk.classList.add("used"); track("hero_door", {door: d, from: was});
-  if (typeof M !== "undefined" && M && d !== "store") mnExit();
   if (RM) drPaint(); else { top.classList.add("swap"); setTimeout(() => { drPaint(); requestAnimationFrame(() => top.classList.remove("swap")); }, 170); }
   if (focus) setTimeout(() => document.getElementById("dr" + drId[d]).focus(), RM ? 0 : 180);
 }
@@ -2983,7 +2868,7 @@ async function paperTyped(text){
   if (!String(text || "").trim()) { paperTurn("lac-health-permit", null); return; }
   if (!mnIdx && !(await mnIndex())) return; const c = mnCity(text), k = mnKind(text), id = paperOf(c, k), f = paperFacts(text, id ? c : null, c);
   if (!id && !f.name) { if (!c) paperTurn(paperNow.id, paperNow.f && paperNow.f.city ? paperNow.f : null, paperNow.n); return; }
-  const data = id && k ? await fetch("/guides/plan/" + c[0] + MN_JSON).then(r => r.ok ? r.json() : null).catch(() => null) : null, el = document.getElementById("st-hero");
+  const data = id && k ? await fetch("/guides/plan/" + c[0] + ".json").then(r => r.ok ? r.json() : null).catch(() => null) : null, el = document.getElementById("st-hero");
   if (el && el.value !== text) return;   // they went on typing while it loaded
   paperTurn(id || paperNow.id, f, data && data.g[k] ? data.g[k].f.length : 0);
 }
