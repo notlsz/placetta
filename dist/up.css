@@ -52,7 +52,7 @@ body:lang(ja){font-family:Jost,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP"
 .all{background:#000;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,6vw,110px);align-items:center;padding:clamp(76px,9vw,150px) var(--gut)}.all .lead{margin-top:20px}.all .btn{margin-top:32px;width:min(100%,540px)}.all .soon{margin-top:14px}
 .crowd{justify-self:center;width:min(100%,520px)}.crowd canvas{display:block;width:100%;height:auto;aspect-ratio:1}.crowd p{min-height:2.7em;padding:0 10px;text-align:center;font-size:clamp(20px,1.7vw,25px);line-height:1.35;font-weight:500;text-wrap:balance}
 .year{background:var(--fog);color:var(--ink)}.year .lead{margin-top:20px}.year .btn{margin-top:32px;width:min(100%,540px)}.year .soon{margin-top:14px;color:#56608F}
-.left{background:#fff;color:var(--ink)}.left .lead{margin-top:20px}
+.left{background:#fff;color:var(--ink)}.left .lead{margin-top:20px}.left .btn{margin-top:32px;width:min(100%,540px)}
 .last{background:#000}.last .lead{margin-top:16px;font-size:clamp(24px,2.4vw,36px);line-height:1.25;font-weight:500}.last .btn{margin-top:32px;width:min(100%,540px)}
 .qa{background:var(--fog);color:var(--ink);display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:12px clamp(32px,6vw,110px);align-items:start;padding:clamp(76px,9vw,150px) var(--gut)}
 .qa h2{grid-row:1/span 12}.qa details{background:#fff;border-radius:18px;padding:0 24px;grid-column:2}
