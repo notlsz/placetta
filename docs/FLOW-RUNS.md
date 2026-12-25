@@ -165,8 +165,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Apply-Manage and Compliance pages; the payment page answers 403; try the municipal code, Title 6). San Antonio's
   food licensing pages (sanantonio.gov/Health/FoodLicensing and its FAQs) answer curl with 403: read them with WebFetch
   from a search's link. San José's fire protection system permit is a construction permit for the
-  build-out, not a licence that renews: off this list. Next: Miami's and Henderson's licence pages with WebFetch.
-  Done: San Francisco's health permit (2026-12-24: yearly by March 31, on the Treasurer & Tax Collector's Licenses
+  build-out, not a licence that renews: off this list. Next: Henderson's licence pages with WebFetch.
+  Done: the City of Miami's business tax receipt (2026-12-25: every year by September 30, from the city's guide for
+  new businesses, a PDF on miami.gov by Human Services' ACCESS Miami, under "Renewing Your Business Tax Receipt": "All
+  Business Tax Receipts expire on September 30th."; read with WebFetch and found there by the re-read's own reader.
+  The receipt page states no term, and it has a second address now,
+  miami.gov/Business-Licenses/Business-Licensing/Get-a-Business-Tax-Receipt-BTR, while the one the library links answered
+  curl 403 and was not read this run: check which the city keeps); San Francisco's health permit (2026-12-24: yearly by March 31, on the Treasurer & Tax Collector's Licenses
   and Permits page, "License renewal fees are due on March 31 each year.", the page naming Public Health among the
   departments it bills for and saying a licence waived to $0 still gets its certificate; the department's fee
   schedule of 9-1-26 lists restaurants under "Annual License Fees" for April 1 to March 31 at $0; the permit page
@@ -376,6 +381,28 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-25, the fixing task (00:48 UTC): the nightly sweep called Hong Kong's MPF enrolment changed when it had only
+  been refused. "Quality sweep: facts to re-read" (#292) listed `hk-mpf-enrol` as high; what the sweep got was the
+  site's firewall page, 730 bytes answered 200 ("This page can't be displayed ... The incident ID is: N/A."), and the
+  same page came back here on the first try. The re-read's reader knew that page as a wall and the sweep's did not:
+  it does now (`blocked`, src/qa/sweep.ts), as a page not read, quiet while the sentence is fresh. The sentence is on
+  the MPFA's page (found by the re-read on Dec 24), so the library is unchanged and the next sweep should close #292.
+  Lesson, row and a property that asks both readers about the page as served (docs/LESSONS.md, 2026-12-24, "a
+  firewall's page"). The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held (484
+  places, 11 kinds, 5,324 plans, baseline met). "Nightly flow walk failing" (#281) is open on the missing guides file
+  the 20:48 run fixed (50c3640, pushed during this run; the same fix was made here and dropped for theirs): the 07:43
+  UTC walk should close it. CI passed five times after 9a5d2c6 (#291), then failed on 59259cd at one line
+  of `test:doors` ("a small phone, in Chinese: the FDA's door counts the days left", empty): the walk read the first
+  screen 900 ms after opening it, before the landing's late script (site/late.js, 2.5 s at most) had written the days.
+  It passed here twice on CI's Chromium as it was; its `open` now waits for the page's own word that the late scripts
+  have run (lesson, 2026-12-25). CI on 50c3640 was still running at the push. 3 of 15 schedules were late at the start (the
+  sentinel 3.4 h and waiting.yml, never started, among them); the watch's two checks were run here. No
+  full re-read: the sources carry today's date by the reader's clock (Dec 24, Eastern). Widened (Open work, renewal
+  rules): the City of Miami's business tax receipt renews every year by September 30, from the city's own guide ("All
+  Business Tax Receipts expire on September 30th."); Odelia now dates its renewal instead of leaving the line empty. Before the push, on the merged tree:
+  types, sectors, agent (4,841), lessons (741 properties), home, smart, edges, invariants, jurisdictions, registry,
+  accuracy, 1,108 deno tests, the build, the leak test and test:seo passed, with forms, plan, documents and the
+  renewal walk and `test:doors` (204) in CI's Chromium. Not run here: `test:pay` (this machine has no `playwright` package for it).
 - 2026-12-24, the founder's session (what a stranger can buy today, and why anyone should back it): the first screen has three
   doors over one box: a store's licenses, a visa, and the FDA's renewal until its last order. Under the tea house, the
   wall: every form in the library whose sentence is current, one sheet each, swept with a finger or searched; a store and

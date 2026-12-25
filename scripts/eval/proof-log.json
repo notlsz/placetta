@@ -26000,5 +26000,15 @@
   "found": true,
   "sha256": "1b891e480452bf5f",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
+ },
+ {
+  "id": "renews:mia-btr",
+  "read": "https://www.miami.gov/files/assets/public/v/1/document-resources/pdf-docs/human-services/miami-business-solutions-guide_508.pdf",
+  "quote": "All Business Tax Receipts expire on September 30th.",
+  "checked": "2026-12-24",
+  "method": "curl",
+  "found": true,
+  "sha256": "6401d07cf028fb3d",
+  "context": "p://www.miamigov.com/nets/about/contact.html renewing your business tax receipt all business tax receipts expire on september 30th. all paperwork needs to be mailed at least 60 days prior to expiration. all busi"
  }
 ]

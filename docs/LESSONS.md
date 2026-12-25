@@ -15479,3 +15479,28 @@ Rule: a suite runs in every workflow that names it, and each of those builds wha
 check reading a file under site/guides/ builds the guides first (`npm run beam && npm run site:check && npm run
 guides:build`), and a property holds that over every workflow, so the next check that reads a built file is caught in
 CI on the push that adds it.
+
+## 2026-12-24: a firewall's page stood where an agency's page is, and the nightly sweep called the rule changed
+What was wrong: "Quality sweep: facts to re-read" listed hk-mpf-enrol as high: the words "employers are required to
+enrol both their full-time and part-time employees" not on the MPFA's page. They are: the re-read found them the same
+day. What the sweep got was 730 bytes, answered 200: "This page can't be displayed. Contact support for additional
+information. The incident ID is: N/A.", the site's firewall refusing that reader (read the same from here just after 01:00 UTC
+on 2026-12-25).
+Why: two readers each keep their own list of what a refusal looks like. The re-read's (`WALL` in
+scripts/eval/proof-read.py) had "incident id"; the sweep's (`blocked` in src/qa/sweep.ts) did not, and a short page
+with no script that lacks the sentence is, rightly, a changed rule.
+Fix: the sweep knows the firewall's page (by either of its two sentences, on a page under 20,000 characters): a page
+not read, low while the sentence is fresh and a person's three weeks before it lapses.
+Rule: a refusal one reader learns, the other learns in the same commit, and the property asks both readers about the
+page as it was served. A page that really dropped the sentence, short or long, is still a changed rule.
+
+## 2026-12-25: a walk read the first screen before the page's late script had run, and CI went red on a page that was right
+What was wrong: CI on 59259cd failed `npm run test:doors` on one line of 204: "a small phone, in Chinese: the FDA's
+door counts the days left", with nothing where "剩 7 天" stands. The same walk passed here twice on CI's Chromium.
+Why: the landing's script runs late by design (site/late.js: after the first paint and its fonts, at the first touch,
+or after 2.5 seconds) and writes the days on the door when it does. The walk opened the page and read it after a fixed
+900 ms: enough on most machines, not on a busy one. The next line passed because a press starts the script.
+Fix: the walk's `open` waits for the page's own word that its late scripts have run (`window.placettaLate`), then
+reads.
+Rule: a walk that reads what a late script writes waits for the page's signal, never a number of milliseconds. A page
+that defers work says when it is done, and its tests ask it.

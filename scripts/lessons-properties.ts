@@ -6199,6 +6199,28 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   forEvery("the walk: a flow that stops says how long the page went without answering", ["entryTypes: [\"longtask\"]", "__qaFroze", "the page didn't answer for", "the page isn't answering at all"], w => walk.includes(w) || `scripts/qa-walk.mjs no longer has ${w}`);
 }
 
+// 2026-12-24: a firewall's own page stood where Hong Kong's MPF page is, answered 200, and the nightly sweep called the
+// rule changed ("Quality sweep: facts to re-read", high). The re-read's reader knew that page as a wall; the sweep's didn't.
+{
+  const FIREWALL = `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><META HTTP-EQUIV="CONTENT-TYPE" CONTENT="TEXT/HTML; CHARSET=utf-8"/><title>Error</title></head><body><H2>Error</H2><table summary="Error" border="0" bgcolor="#FEEE7A" cellpadding="0" cellspacing="0" width="400"><tr><td><table summary="Error" border="0" cellpadding="3" cellspacing="1"><tr valign="top" bgcolor="#FBFFDF" align="left"><td><STRONG>Error</STRONG></td></tr><tr valign="top" bgcolor="#FFFFFF"><td>This page can't be displayed. Contact support for additional information.<br/>The incident ID is: N/A.</td></tr></table></td></tr></table></body></html>`;
+  const LONG = "The Authority reviews each scheme every year and publishes what it finds. ".repeat(300);
+  const cases: [string, string, boolean][] = [
+    ["the firewall's page as served", FIREWALL, true],
+    ["the same page with a typographic apostrophe and an incident number", FIREWALL.replace("can't", "can\u2019t").replace("N/A", "7734002291155"), true],
+    ["the same page with the apostrophe as an entity and no incident line", FIREWALL.replace("can't", "can&#39;t").replace(/<br\/>The incident ID is: N\/A\./, ""), true],
+    ["a short page that says the scheme ended", "<html><body><p>The enrolment scheme has ended.</p></body></html>", false],
+    ["a full page that no longer says it", `<html><body><p>${LONG}</p></body></html>`, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([bool(m.walled(t)) for t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => c[1])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("sweep: a firewall's own page where an agency's page is (answered 200) is a page not read, never a changed rule, and a page that really dropped the sentence still is one", cases.map((c, i) => [...c, got[i]] as const), ([name, t, wall, is]) => {
+    const proof = (checked: string) => ({ id: "hk-mpf-enrol", url: "https://www.mpfa.example.hk/employers-enrolment-for-employees", quote: "employers are required to enrol both their full-time and part-time employees", checked });
+    const fresh = sweepFinding(proof("2026-12-24"), { status: 200, text: t }, "2026-12-24"), old = sweepFinding(proof("2026-10-01"), { status: 200, text: t }, "2026-12-24");
+    const held = sweepFinding(proof("2026-12-24"), { status: 200, text: `<html><body><p>${LONG} Except for exempt persons, ${proof("").quote} aged 18 to 64.</p></body></html>` }, "2026-12-24");
+    const ok = wall ? fresh?.kind === "unreachable" && fresh.severity === "low" && old?.kind === "unreachable" && old.severity === "medium" && is === true
+      : fresh?.kind === "drift" && fresh.severity === "high";
+    return (ok && held === null) || `${name}: sweep ${fresh?.kind}/${fresh?.severity} and ${old?.kind}/${old?.severity} when old, proof-read walled ${is}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));
