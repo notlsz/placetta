@@ -14,9 +14,11 @@
 import { B, type Bi } from "../bi";
 import { filingBlockers, isBlank } from "../core";
 import { countyOf, stateCode } from "../counties";
+import { US_STATE_NAMES } from "../forms/usplace";
 import { addressProblems } from "../forms/addressCheck";
-import { BAKES, CANDY_STORES, CATERING, CONVENIENCE_STORES, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAL_KITS, MEAL_PREP, MEAT_STORES, PRODUCE_STORES, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, foodTrade, formById, ownWords, segmentOf, type FormField, type OfficialForm, NO_ALCOHOL_WORDS } from "../forms/registry";
-import { BY_HAND } from "../guard";
+import { BAKES, CANDY_STORES, CATERING, CONVENIENCE_STORES, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAL_KITS, MEAL_PREP, MEAT_STORES, PRODUCE_STORES, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, foodTrade, formById, formsEntity, ownWords, segmentOf, type FormField, type OfficialForm, NO_ALCOHOL_WORDS } from "../forms/registry";
+import { doesFor } from "../approvalRoute";
+import { BY_HAND, SECRET_LINE } from "../guard";
 import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
 import { OTHER_SCRIPT } from "../validate";
@@ -31,7 +33,7 @@ import { LAW_FIRM_NAMED, firmNamed, tradesOf, type TradeKey } from "../forms/tra
 import { firmTwin } from "../forms/twins";
 import { DRINKS, MEALS } from "./line";
 import { MOBILE } from "./preview";
-import { daysFromNow, money } from "../time";
+import { daysFromNow } from "../time";
 import { premisesParts, premisesValue } from "../premisesLine";
 
 /** What the person told us at sign-up. Everything but what and where is optional. */
@@ -39,6 +41,7 @@ export type Signup = {
   what: string;              // their own words: "Milk tea shop", "奶茶店"
   where: string;             // "Flushing, NY"
   legal?: string;            // the legal business name, as registered; empty when it isn't formed yet or wasn't given
+  planned?: string;          // the name they'll give the company, when it isn't formed yet: for the papers that form it only
   owner?: string;            // the owner's full name
   address?: string;          // the store's address, as typed
   brand?: string;            // the name on the sign, when they gave one
@@ -129,6 +132,14 @@ const KINDS: [RegExp, Kind][] = [
 export const BUSINESS_KINDS: readonly (readonly [RegExp, Kind])[] = KINDS;
 const CONDIMENT = /\b(?:sauces?|seasonings?|spices?|marinades?|condiments?|dressings?|dry rubs?)\b|底料|调料|酱料/i, MEAL_KEYS = new Set(["restaurant", "bar", "mobile"]);
 const RETAIL: Kind = { key: "retail", activity: "Retail store", sells: "Retail goods", irs: "Retail", food: false, prepares: false };
+// and what the line names as neither goods, a shop nor any kind here: nothing is said for it, and Odelia asks. Until
+// 2026-12-24 every line nothing matched was a shop: the first screen's own "AI startup (C-corp)", 投资公司, 生物科技实验室 and
+// 太阳能安装公司 went on the SS-4 as "Retail", selling "Retail goods"
+const UNSURE: Kind = { key: "unsure", activity: "", sells: "", irs: "", food: false, prepares: false };
+/** Work that is no shop and that no kind here names, in the firm's own words: a startup of any sort, a holding company, a
+ *  data centre, a laboratory, a charity, a podcast. A line that also names a shop or its goods is still a shop. */
+const NO_SHOP = /\b(?:start-?ups?|holdings?|crypto\w*|blockchain|web3|data cent(?:er|re)s?|robotics|drones?|semiconductors?|labs?|laborator(?:y|ies)|r ?& ?d|research|non-?profits?|charit(?:y|ies)|foundation|church(?:es)?|temple|mosque|podcasts?|newsletters?|youtube channel|nursing agency|think tank|incubators?|accelerators?|co-?working)\b|初创|创业公司|控股|区块链|加密货币|数据中心|机器人|无人机|芯片|半导体|实验室|研究院|研究所|基金会|协会|非营利|播客|孵化器|共享办公/i;
+const NAMES_SHOP = /\b(?:\w*shops?|\w*stores?|\w*marts?|retail\w*|boutiques?|brands?|sell(?:s|ing|ers?)|goods|merch\w*|products?|suppl(?:y|ies)|equipment|parts|dealers?)\b|店|铺|舖|卖|賣|零售|专卖|品牌|用品|销售/i;
 // a plant that makes food and a wholesaler that sells it (foodTrade, src/forms/registry.ts): manufacturing and wholesale on
 // the IRS's line 16, with no NAICS code until the owner says what it makes (until 2026-12-09 a cookie factory went on the
 // forms as a snack bar, NAICS 722515, and a noodle factory as a full-service restaurant)
@@ -191,7 +202,7 @@ const TRADE_KIND: Record<TradeKey, TradeKind | ((w: string) => TradeKind)> = {
   massage: { activity: "Massage", sells: "Massage", irs: "Other: Massage" },
   tattoo: { activity: "Tattoo studio", sells: "Tattooing and body piercing", irs: "Other: Tattooing and body piercing" },
   // landscaping is no construction on the IRS's list (NAICS puts it with building services)
-  contractor: w => /landscap/i.test(w) ? { activity: "Landscaping", sells: "Landscaping services", irs: "Other: Landscaping services" }
+  contractor: w => /\bsolar\b/i.test(w) ? { activity: "Solar installation", sells: "Solar panel installation", irs: "Construction" } : /landscap/i.test(w) ? { activity: "Landscaping", sells: "Landscaping services", irs: "Other: Landscaping services" }
     : { activity: "Contractor", sells: "Construction work", irs: "Construction", naics: [
       [/\bplumb|\bhvac\b|\bheating\b|air[- ]?condition|水管|暖通/i, "238220", "Plumbing, Heating, and Air-Conditioning Contractors"],
       [/\belectric|电工/i, "238210", "Electrical Contractors and Other Wiring Installation Contractors"]] },
@@ -315,6 +326,11 @@ const SERVICE_KINDS: [RegExp, ServiceKind][] = [
   [/\btranslat\w*|\binterpret(?:ers?|ing|ation)\b|翻译/i, { key: "translation", activity: "Translation agency", sells: "Translation and interpretation", irs: "Other: Translation services", naics: [[/./, "541930", "Translation and Interpretation Services"]] }],
   [/\b(?:custom )?software (?:development|engineering|company|studio|agency|firm|consult\w*)\b|\bapps? (?:development|developers?|studio)\b|\bweb(?:site)? (?:design|development|developers?)(?: (?:studios?|agency|agencies|firms?|company|services))?\b|\bweb (?:agency|studio)\b|\b(?:it|tech|technology|computer) (?:services|support|solutions|consult\w*)\b|\bmanaged it\b|软件开发|网站(?:设计|建设|开发)/i, { key: "software", activity: "Software and IT services", sells: "Software development and IT services", irs: "Other: Software and IT services", naics: [
     [/software (?:development|engineering)|\bcustom software|\bapps? develop|\bweb(?:site)? (?:design|develop)|软件开发|网站/i, "541511", "Custom Computer Programming Services"]] }],
+  // a company that makes software, and the startups that do (the first screen's example, "AI startup (C-corp)")
+  [/\b(?:ai|a\.i\.|tech|software|saas|app|internet|fintech|edtech|healthtech|proptech|legaltech|web3|cloud) (?:startups?|start-ups?|compan(?:y|ies)|labs?)\b|\bartificial intelligence\b|\bsaas\b|\bgame (?:studios?|developers?)\b|软件(?:公司|企业)|人工智能|\bAI ?(?:初创|创业|公司|企业)|科技(?:初创|创业)|互联网公司|游戏(?:公司|工作室|开发)/i, { key: "software", activity: "Software company", sells: "Software", irs: "Other: Software" }],
+  [/\b(?:investment|venture capital|vc|private equity|hedge) (?:compan(?:y|ies)|firms?|funds?|groups?|holdings?|office)\b|\bfamily office\b|投资(?:公司|管理|集团|基金)|(?:私募|风险|创业投资)基金|家族办公室/i, { key: "investment", activity: "Investment company", sells: "Investment management", irs: "Finance & insurance" }],
+  [/\bbiotech(?:nology)?\b|\b(?:life sciences?|bioscience|genomics) (?:labs?|compan(?:y|ies)|startups?)\b|生物(?:科技|技术|医药)/i, { key: "biotech", activity: "Biotechnology laboratory", sells: "Biotechnology research and development", irs: "Other: Biotechnology research" }],
+  [/太阳能.*(?:安装|工程)|光伏.*(?:安装|工程)/, { key: "solar", activity: "Solar installation", sells: "Solar panel installation", irs: "Construction" }],
   [/\bmarketing consult\w*|\badvertising\b|\bmarketing\b(?! (?:research|materials?|supplies))|\bseo (?:agency|services|firm|company)\b|\bsocial media (?:marketing|management|agency)\b|\bpublic relations\b|\bpr (?:firm|agency)\b|\bbranding (?:agency|studio|firm)\b|营销|广告|公关/i, { key: "marketing", activity: "Marketing agency", sells: "Marketing and advertising", irs: "Other: Marketing and advertising", naics: [
     [/\badvertising agenc|广告公司/i, "541810", "Advertising Agencies"], [/\bpublic relations|\bpr (?:firm|agency)|公关/i, "541820", "Public Relations Agencies"], [/\bmarketing consult/i, "541613", "Marketing Consulting Services"]] }],
   [/\barchitect(?:ure|ural)? (?:firm|studio|office|practice|services)\b|建筑设计/i, { key: "architecture", activity: "Architecture firm", sells: "Architectural services", irs: "Other: Architectural services", naics: [[/./, "541310", "Architectural Services"]] }],
@@ -398,7 +414,7 @@ function serviceKind(what: string): Kind | null {
 }
 /** The kinds of a business that cares for people, which an animal's business is not ("Salon for dogs", "Hotel for
  *  cats"), and the plain shop or seller a line falls back to. */
-const FOR_PEOPLE = new Set(["retail", "seller", "salon", "barber", "spa", "nails", "fitness", "education", "childCare", "careHome", "homeCare", "lodging",
+const FOR_PEOPLE = new Set(["retail", "unsure", "seller", "salon", "barber", "spa", "nails", "fitness", "education", "childCare", "careHome", "homeCare", "lodging",
   "massage", "clinic", "funeral", "ambulance"]);
 /** A resting place for animals: a pet cemetery or crematory (NAICS counts pet cemeteries and crematories with people's,
  *  and keeps them out of pet care). */
@@ -467,7 +483,7 @@ export function kindOf(line: string): Kind {
   // (a maker that serves a bar or a restaurant pours nothing itself: until 2026-12-10 "Brewery serving restaurants"
   // went on the SS-4 as a restaurant, and "Distillery serving bars" as a bar)
   const k00 = makerKind(firm) ?? (trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
-    : plant ? plantKind(what, listed) : (!listed || listed.key === "seller") && (tradeKind(what) || svc) || listed || RETAIL);
+    : plant ? plantKind(what, listed) : (!listed || listed.key === "seller") && (tradeKind(what) || svc) || listed || (NO_SHOP.test(firm) && !NAMES_SHOP.test(firm) ? UNSURE : RETAIL));
   // an animal's daycare, hotel, spa, salon, gym or school is pet care, and its hospital, dentist or chiropractor a
   // vet's, as "Dog daycare" and "Animal hospital" are (src/forms/animals.ts): until 2026-12-10 "Daycare for dogs" went
   // on the SS-4 as a child care centre, "Salon for dogs" as a beauty salon and "Gym for dogs" as a fitness centre
@@ -478,8 +494,11 @@ export function kindOf(line: string): Kind {
   // onto the SS-4's line 10 and the state's activity line as typed). Their own words in letters the form prints: until
   // 2026-12-10 "Phở restaurant" went onto the SS-4 as "Ph restaurant" and kept it from being ready
   // (src/forms/printable.ts)
-  const own = OTHER_SCRIPT.test(what) ? undefined : printable(what.trim().replace(/\s+/g, " "));
-  return own && own.length <= 80 ? { ...k, activity: own.charAt(0).toUpperCase() + own.slice(1) } : k;
+  // without the kind of corporation they said it is ("AI startup (C-corp)"), which its own line asks
+  const own = OTHER_SCRIPT.test(what) ? undefined : printable(what.replace(/\s*[(（]\s*[a-z]?[- ]?corp(?:oration)?\.?\s*[)）]/i, "").trim().replace(/\s+/g, " "));
+  // a brand sells what it's a brand of ("Laundry detergent brand")
+  const goods = k === RETAIL ? /^([a-z][a-z &'-]{2,40}?) brand$/i.exec(own ?? "")?.[1] : undefined;
+  return { ...k, ...(goods ? { sells: goods.charAt(0).toUpperCase() + goods.slice(1) } : {}), ...(own && own.length <= 80 ? { activity: own.charAt(0).toUpperCase() + own.slice(1) } : {}) };
 }
 
 /* --------------------------------------------------------------- the address */
@@ -488,35 +507,83 @@ export function kindOf(line: string): Kind {
  *  the one line's "Flushing, NY". An address written in Chinese characters or another script that isn't the Latin
  *  alphabet isn't read: US forms take it in English. */
 export function parseAddress(text: string | undefined, where: string): Addr | null {
-  const [wCity = "", wState = ""] = where.split(",").map(s => s.trim());
-  const base: Addr = { city: wCity, state: stateCode(wState) || wState.toUpperCase() };
+  const [wCity = "", wState = ""] = where.split(",").map(s => s.trim()), home = stateCode(wState);
+  const base: Addr = { city: wCity, state: home || wState.toUpperCase() };
   // as the form prints it: a Chinese keyboard's "１３６－２０ Roosevelt Ave，Flushing，NY １１３５４" is read as typed in
   // half-width (until the bug hunt of 2026-12-10 it read as no street and no ZIP: src/forms/printable.ts asPrinted)
-  const t = asPrinted(text ?? "").trim().replace(/\s+/g, " ").replace(/,\s*(usa|us|united states)$/i, "");
+  const t = asPrinted(text ?? "").trim().replace(/\s+/g, " ").replace(/,\s*(usa|us|united states)$/i, "").replace(/(\d{5}(?:-\d{4})?) (?:usa|us|united states)$/i, "$1");
   if (!t || OTHER_SCRIPT.test(t)) return null;
   const parts = t.split(",").map(s => s.trim()).filter(Boolean);
+  if (!parts.length) return base;   // a comma and nothing else
   let zip: string | undefined, state: string | undefined, city: string | undefined;
   // the last part: "NY 11354", "New York 11354", "NY" or "11354"
   const last = parts[parts.length - 1];
   const m = /^(.*?)\s*(\d{5}(?:-\d{4})?)$/.exec(last);
-  const head = m ? m[1] : last;
-  if (parts.length > 1 && (stateCode(head) || (!head && m))) {
+  // a ZIP still being typed, or a digit short ("CA 9001"), is no ZIP yet and no part of the street
+  const part = !m && home ? /^(.*?)\s*\d{1,4}$/.exec(last) : null, own = (x: string) => x.toLowerCase() === wCity.toLowerCase(), many = parts.length > 1;
+  const short = part && (many ? stateCode(part[1]) || own(part[1]) || (!part[1] && parts.length > 2) || stateEnds(part[1], home, true) : stateEnds(part[1], home, false)) ? part : null;
+  const head = m ? m[1] : short ? short[1] : last, before = parts[parts.length - 2] ?? "";
+  // "Los Angeles CA 90012": no comma before the state, the way most people type it. Until 2026-12-25 all of it went on the
+  // form's street line, and the city line had no ZIP
+  const run = home && !stateCode(head) ? stateEnds(head, home, !!m) : null, cut = run && splitCity(run.rest, wCity, many);
+  if (run && cut) {
+    zip = m?.[2]; state = run.state; city = cut.city;
+    parts.pop();
+    if (cut.street) parts.push(cut.street);
+  } else if (many && (stateCode(head) || (!head && (m || short)))) {
     if (m) zip = m[2];
     state = stateCode(head) || undefined;
     parts.pop();
+    // "Los Angeles, CA, 90012": the state had a comma of its own. "Suite 5, New York, 10001" is the city
+    if (!state && parts.length > 2 && stateCode(parts[parts.length - 1]) && !/\d/.test(parts[parts.length - 2])) state = stateCode(parts.pop()!);
     if (parts.length > 1) city = parts.pop();
+  } else if (many && head && (m ? !/\d/.test(head) && !UNIT_WORD.test(head) : short && own(head))) {
+    zip = m?.[2]; city = head; parts.pop();   // "136 N Broadway, Los Angeles 90012"
+  } else if (parts.length > 2 && home && !/\d/.test(before) && [home, STATE_NAME[home] ?? home].some(n => n.toLowerCase().startsWith(last.toLowerCase()))) {
+    parts.pop(); city = parts.pop();   // the state still being typed: "Los Angeles, C"
   } else if (parts.length > 1 && !/\d/.test(last)) {
     city = parts.pop();          // "136-20 Roosevelt Ave, Flushing"
   } else if (parts.length === 1) {
     const z = /\s(\d{5}(?:-\d{4})?)$/.exec(parts[0]);   // "136-20 Roosevelt Ave 11354"
     if (z) { zip = z[1]; parts[0] = parts[0].slice(0, z.index).trim(); }
   }
+  // "LA" is Los Angeles to someone opening there, not Louisiana; a form takes the city's whole name
+  if (home === "CA" && state === "LA" && !city) { state = "CA"; city = "Los Angeles"; }
+  city = city && (SHORT_CITY[`${city.toLowerCase().replace(/\./g, "")}|${state ?? home}`] ?? (city.toLowerCase() === wCity.toLowerCase() ? wCity : city));
   let street = parts.join(", ");
   // "136-20 Roosevelt Ave Flushing, NY 11354": the city ran into the street
   const c = city ?? base.city;
   if (!city && c && street.toLowerCase().endsWith(" " + c.toLowerCase())) street = street.slice(0, -c.length).trim();
   // a street address has a number in it; "Flushing, NY" alone is a place, not a street
   return { street: /\d/.test(street) ? street : undefined, city: city ?? base.city, state: state ?? base.state, zip };
+}
+const SHORT_CITY: Record<string, string> = { "la|CA": "Los Angeles", "sf|CA": "San Francisco", "nyc|NY": "New York", "ny|NY": "New York", "philly|PA": "Philadelphia", "vegas|NV": "Las Vegas" };
+/** Text that ends in a state with no comma before it ("Los Angeles CA"): what's before it, and the state. A state's name
+ *  has to be the plan's own ("Port Washington" in New York is a town); a code is one when a ZIP follows it, too. */
+function stateEnds(text: string, home: string, zip: boolean): { rest: string; state: string } | null {
+  const w = text.trim().split(" ");
+  for (const n of [3, 2, 1]) {
+    if (w.length <= n) continue;
+    const said = w.slice(-n).join(" "), st = /^washington,? d/i.test(said) ? "" : stateCode(said);   // the city, then the state
+    if (st && (st === home || (zip && /^[a-z]{2}\.?$/i.test(said)))) return { rest: w.slice(0, -n).join(" ").replace(/,$/, ""), state: st };
+  }
+  return null;
+}
+const STATE_NAME: Record<string, string> = Object.fromEntries(Object.entries(US_STATE_NAMES).map(([n, c]) => [c, n]));
+const UNIT_WORD = /^(?:ste|suite|unit|apt|bldg|building|fl|floor|rm|room|space|spc|lot|no|number|pmb|#|(?:p\.?\s?o\.? )?box)\.?\s*#?$/i;
+const STREET_SUFFIX = "(?:st|street|ave|avenue|blvd|boulevard|rd|road|dr|drive|ln|lane|way|ct|court|pl|place|pkwy|parkway|hwy|highway|ter|terrace|cir|circle|plaza|plz|sq|square|broadway|pike|tpke|turnpike|walk|row|loop|alley)";
+const UNIT = "(?:ste|suite|unit|apt|bldg|building|fl|floor|rm|room|space|spc|#)\\.?\\s*#?\\s*[\\w-]+";
+const AFTER_STREET = new RegExp(`^(\\d.*\\b${STREET_SUFFIX}\\b\\.?(?: (?:n|s|e|w|ne|nw|se|sw)\\b\\.?)?(?: ${UNIT})?|${UNIT}|\\d+(?:st|nd|rd|th) (?:fl|floor)\\b\\.?) ([a-z][a-z .'-]{2,})$`, "i");
+/** The city at the end of what comes before the state, and the street before it, if any: the plan's own city, a part with
+ *  no number in it, or what follows the street's last word ("136 N Broadway Pasadena"). Null when no city can be told
+ *  from the street ("100 Oak" of "100 Oak Ct" is no city). */
+function splitCity(text: string, own: string, alone: boolean): { street: string; city: string } | null {
+  const l = text.toLowerCase(), o = own.toLowerCase();
+  if (o && l === o) return { street: "", city: own };
+  if (o && l.endsWith(" " + o)) return { street: text.slice(0, -own.length).trim().replace(/,$/, ""), city: own };
+  if (alone && !/\d/.test(text)) return { street: "", city: text };
+  const m = AFTER_STREET.exec(text);
+  return m ? { street: m[1].trim(), city: m[2].trim() } : null;
 }
 const fullAddress = (a: Addr) => `${a.street}, ${a.city}, ${a.state}${a.zip ? " " + a.zip : ""}`;
 const cityLine = (a: Addr) => `${a.city}, ${a.state} ${a.zip}`;
@@ -531,7 +598,7 @@ const usDate = (iso: string) => `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.sl
  *  the contacts, counts, money and times nobody gave. Checked against the line's section and label together. */
 const NEVER = /\b(ssn|social security|itin|f?ein|employer identification|tax id|taxpayer|d-u-n-s|duns|driver|passport|file number|entity number|account number|permit number|license number|certificate number|project number|routing|bank|phone|telephone|cell|fax|e-?mail|website|seats?|seating|birth|dob|hours|days|square f|sq\.? ?ft|floors?|employees|wages|payroll|sales|income|rent|cost|assets|amount|capacity|staff|customers)\b|#/i;
 /** The lines an SS-4 asks for a Social Security number or ITIN on: only ever "By hand", never a number. */
-export const SECRET_LINE = /\b(ssn|social security|itin)\b/i;
+export { SECRET_LINE };
 /** A line that asks for an EIN: never filled, not even "By hand" (there is none yet). A yes-or-no question about one
  *  ("Has the entity ... ever applied for and received an EIN?") asks for an answer, not the number. */
 const EIN_WORDS = /\b(f?ein)\b|employer identification|federal tax id/i;
@@ -561,11 +628,56 @@ function ss4(id: string, c: Ctx, has: (id: string) => boolean): Answer {
   }
 }
 
+/* What a label can ask that no signup answer settles, whatever words of a name or an address it also holds. Until
+   2026-12-24 a line was read for the words it had and not for whose they were, or how many things it asked: Illinois's
+   second organizer and both organizers' addresses took the owner's name, Florida's "Previous business name, or None" the
+   new company's, a grease trap's and a mop sink's "location" and a permit's "square footage of the business location" the
+   store's address, and Alameda County's "Alcoholic beverages served on premises?" the address too. Every line an answer
+   fills is now on a list somebody read (scripts/answers-lines.json, npm run test:answers). */
+/** Someone else's name or place, or this business's own under another name or at another time. */
+const NOT_THEIRS = /\b(previous|former|prior|predecessor|transferor|from whom|remodel|contractor|attorney|representative|supervis(or|ion)|daily operations|insurer|disposal|lend(er|ing)|architect|engineer|agent|contact|notices to|directors?|authorized to execute|other persons|in-care-of|care of|headquarters|if different from|individual petitioner|reporting corporation)\b/;
+/** A question, a count, a measure, a thing in the room, a document: not a name and not an address. */
+const NOT_A_PLACE = /\?|square f|how many|number of|\btotal\b|existing|\bsinks?\b|heater|\btrap\b|machine|equipment|slicer|\bexam\b|description|activit|alcohol|\bplan of\b|proof|statement|certificate|seller's permit|tenancy|transparen|cross street|parking|parcel number( of| \(if)|\b(ubi|id|lin)\b|return (address|correspondence|the filed)|correspondence|during the stay|other [a-z ]*locations?|if 4a is not|withholding/;
+/** Several answers in one line, in a pattern the label spells out ("'name; street; city, ST ZIP'"), of which signup has some. */
+const PATTERN = /'[^']*;[^']*'|"[^"]*, [^"]*name[^"]*"|name, address, city|and address$|and (ownership information|county$|legal description)|, county and /;
+
+/** Lines the three answers settle whole, by the label's own words, each read beside the form it's on (2026-12-24: 129 lines
+ *  no pattern below reached, like "Signer: printed name" and "Licensee (owner or operator) legal name"). */
+const EXACT = new Map<string, "entity" | "licensee" | "name" | "brand" | "owner" | "title" | "ownerTitle" | "no" | "addressCounty">(([
+  // the company's registered name, when it is a company
+  ["entity", ["Corporation or LLC name (must match the business license)", "Legal entity or owner name", "Name of the corporation, LLC, partnership, LLP, LLLP or joint venture", "Corporate or entity name (as on the state business license)",
+    "Owner or entity name", "Corporation name", "Name (the entity's name, or the owner's or partners' names if not an entity)", "Business entity name (with Limited Liability Company, Limited Liability, LLC, L.L.C. or Co.)", "The exact name of the limited liability company",
+    "Ownership entity name", "Owner/Corporation/LLC name", "Owner's name (the corporation, LLC, partnership or individual)", "Corporation, LLC or partnership name (or None for a sole proprietor)", "Owner that is an entity: its name, or None",
+    "Owner or corporation name", "Owner: individuals or corporate name"]],
+  // the business's legal name, or the owner's own when it has none
+  ["licensee", ["Licensee (owner or operator) legal name", "Business Legal Name", "Legal company name", "Legal name of the taxpayer or employer", "Employer name", "Business Name (as shown on your income tax return)", "Workers' compensation affidavit: business or organization name"]],
+  ["name", ["Name of facility", "Bus Name", "Establishment or corporation name"]],
+  ["brand", ["Fictitious name to be registered", "Fictitious Firm Name"]],
+  // the owner, who signs and applies for their own store
+  ["owner", ["Signer: printed name", "Printed name of signer", "Full name of the person signing", "Print or type name of the person signing", "Print name of the person signing", "Typed or printed name of the member or authorized representative signing",
+    "Print name of the applicant", "Applicant: printed name", "Printed name of applicant", "Applicant printed name", "Applicant name (print)", "Applicant name (print) for the certification", "Applicant's name, as printed in the declaration and under the signature",
+    "Applicant name", "Name of each organizer, one per line (up to three); all organizers sign page 2", "Partner, officer or managing member 1: name", "Owner, partner or officer 1: name", "Responsible party 1: name", "Responsible party: name",
+    "Governing person 1: name", "Name of owner", "Owner's name", "Owner or operator name(s)", "Name of the owner, a partner or the principal officer"]],
+  ["title", ["Signer: title", "Applicant's title", "Applicant title", "Title or position of the person signing", "Title of the owner, partner or officer signing", "Title of the owner, partner or principal officer who signs", "Owner, partner or officer 1: title",
+    "Governing person 1: title", "Title/capacity of signer", "Responsible party 1: title", "Responsible party: title"]],
+  ["ownerTitle", ["Owner or applicant: \"print name, title\" (pages 1 and 2)", "Owner: \"name, title\"", "Owners or officers: 'name, title'", "Owners, partners or officers: 'name, title'", "Owners, members or officers: 'name, title'",
+    "Business owners or officers, one per line (up to three): 'name, title'", "Person signing: 'name, title'", "Applicant signing: 'name, title'", "Print Full Name, Title (authorized registrant)", "Applicant name (print) and title"]],
+  // a store at a street address is nobody's home, as "Home-based business?" is answered below
+  ["no", ["Is the business address a residential address?", "Is the mailing address a residential address?", "Is the physical address an employee's home?"]],
+  ["addressCounty", ["Establishment address, city, ZIP and county", "Facility address, city, state, ZIP and county"]],
+] as const).flatMap(([k, labels]) => labels.map(x => [x.toLowerCase(), k] as const)));
+
 /** The answer for one line of any other form, from its label (and its section, for what to stay away from). */
-function line(f: FormField, c: Ctx): Answer {
+function line(f: FormField, c: Ctx, form = ""): Answer {
   const l = f.label.en.toLowerCase().replace(/\s+/g, " ").trim();
   const ctx = `${f.id} ${f.line} ${f.label.en}`.toLowerCase();
   const a = c.addr, legal = c.legal, owner = c.owner;
+  const exact = EXACT.get(l);
+  if (exact) {
+    const v = exact === "entity" ? (c.llc || c.corp ? legal : undefined) : exact === "licensee" ? legal || owner : exact === "name" ? c.brand || legal : exact === "brand" ? c.brand : exact === "owner" ? owner
+      : exact === "title" ? owner && "Owner" : exact === "ownerTitle" ? owner && `${owner}, Owner` : exact === "no" ? a?.street && "No" : a?.street && c.county ? `${fullAddress(a)}, ${c.county}` : undefined;
+    return v ? { v } : null;
+  }
   if (NEVER.test(ctx)) return null;
   // the date the application is made
   if (/^date$|^date of (application|request)$|^application date$/.test(l)) return { v: usDate(c.today) };
@@ -573,28 +685,40 @@ function line(f: FormField, c: Ctx): Answer {
   // why: a store still opening is a new business (an open one may be a new location or a new owner, so it's left)
   if (/^reason for applying$/.test(l) && f.options) return c.open ? null : f.options.some(o => /^new business$/i.test(o)) ? { v: "New business" } : null;
   // the business's legal name, and the name on the sign
-  if (/^legal name and (trade name|dba)$/.test(l)) return legal ? { v: c.brand ? `${legal} DBA ${c.brand}` : legal } : null;
+  if (/^(business )?legal name and (trade name|dba)$|^name of firm as it should appear on the license, and dba$/.test(l)) return legal ? { v: c.brand ? `${legal} DBA ${c.brand}` : legal } : null;
+  // the registered name wherever the line asks for that one ("Business name, exactly as filed with the NY Secretary of
+  // State", "Business name: full legal name", "Business name (with its designator, e.g. LLC)")
+  if (/^business name[^?]*(exactly as filed|full legal name|with its designator)|^legal (business|or corporate) name\b/.test(l)) return legal ? { v: legal } : null;
   if (/^(legal name|legal name of (the )?(entity|business|organization|filing entity)|legal name of organization|entity name|llc name|limited liability company name|name of (the )?(entity|limited liability company)|importer\/business\/private party name|business entity\/owner|business entity or owner, as on the ownership documents|legal owner of establishment)\b/.test(l))
     return legal ? { v: legal } : null;
+  // the owner of a store a company runs is the company, where the line says so
+  if (/^owner name \(corporation, llc name/.test(l)) return legal || owner ? { v: legal || owner! } : null;
   if (/^(business owner or corporation name|owner 1 \(the person, or the company|business owner \(the person, or the company)/.test(l)) return legal && (c.llc || c.corp) ? { v: legal } : null;
   // one line that asks for the name and the address together, in its own order (docs/AUTONOMY.md item 96): "Trade
   // name/DBA and business location street address" took the name alone, "General excise business location: 'address;
   // name'" the address alone
   const both = premisesParts(f.label.en);
   if (both?.parts.includes("name")) { const v = premisesValue(f.label.en, { name: c.brand || legal, address: a?.street ? fullAddress(a) : undefined }); return v ? { v } : null; }
+  // a name on the sign that isn't the legal one, only when they gave one ("Trade name, if different from the business
+  // name", "Fictitious Business Name(s)", "Registered trade name of the business, or None")
+  if (/^(registered )?trade name\b|^fictitious business name(\(s\))?$/.test(l) && !NOT_THEIRS.test(l)) return c.brand ? { v: c.brand } : null;
   if (/business name|name of (the )?business|facility name|establishment name|name of establishment|business owner \(dba\)/.test(l)) {
-    const name = c.brand || legal;
+    if (NOT_THEIRS.test(l) || PATTERN.test(l) || /proof|statement|certificate based/.test(l)) return null;
+    // the registered name where the line asks for that one, and on every IRS form; the name on the sign elsewhere
+    const name = form.startsWith("irs-") ? legal : c.brand || legal;
     if (!name) return null;
     // a line that also asks where ("Business name and business location (number, street, city, state, zip)", Fremont)
-    // takes both or waits for the street
-    if (/address|location|street/.test(l)) return a?.street ? { v: `${name}, ${fullAddress(a)}` } : null;
+    // takes both or waits for the street; one that asks for the name "at this location" takes the name
+    if (/(\band|,) (the )?(business |mailing |facility |street )*(address|location|street)\b/.test(l)) return a?.street ? { v: `${name}, ${fullAddress(a)}` } : null;
     return { v: name };
   }
-  if (/\b(dba|trade name|assumed name|doing business as)\b/.test(l)) return c.brand ? { v: c.brand } : null;
+  if (/\b(dba|trade name|assumed name|doing business as)\b/.test(l)) return c.brand && !NOT_THEIRS.test(l) && !PATTERN.test(l) && !/certificate|proof|organization name|owner name|not available/.test(l) ? { v: c.brand } : null;
   // the owner, by name
   if (/^(name of responsible party|applicant'?s full name|name of the person signing|owner name|owner or officers|owner or authorized name|printed name of the person signing|type or print name|organizer name and signature|organizer( \(electronic signature\))?|owner\/location manager: printed name|i _+ am the business owner)/.test(l))
-    return owner ? { v: owner } : null;
-  if (/name and title/.test(l)) return owner ? { v: `${owner}, Owner` } : null;
+    // the first of them, and only the name: not a second organizer, nor anyone's address or company; and where the line
+    // spells out 'name, title', both
+    return !owner || /organizer 2|address|company|\(individuals\)/.test(l) ? null : { v: /'name, title'|^organizer 1: name and title/.test(l) ? `${owner}, Organizer` : owner };
+  if (/name and title/.test(l)) return owner && !/signer [2-9]/.test(l) && !PATTERN.test(l) && (/^(signer 1|authorized representative's name)\b/.test(l) || !NOT_THEIRS.test(l)) ? { v: `${owner}, Owner` } : null;
   if (/^(title|title of the person signing|officer: company position title)$/.test(l)) return owner ? { v: "Owner" } : null;
   if (/^officer: first name$/.test(l)) return owner && owner.includes(" ") ? { v: owner.split(" ")[0] } : null;
   if (/^officer: last name$/.test(l)) return owner && owner.includes(" ") ? { v: owner.split(" ").slice(1).join(" ") } : null;
@@ -603,22 +727,27 @@ function line(f: FormField, c: Ctx): Answer {
   if (/^number of physical locations/.test(l)) return { v: "1" };
   if (/^home-based business\?$/.test(l)) return a?.street ? { v: "No" } : null;
   if (/^prepackaged foods only\?$/.test(l)) return c.kind.prepares ? { v: "No" } : null;
-  if (/food service\?$|serv(e|es|ing) food\?$/.test(l)) return { v: c.kind.food ? "Yes" : "No" };
+  if (/food service\?$|serv(e|es|ing) food\?$/.test(l) && !/outdoor|cater|planning/.test(l)) return { v: c.kind.food ? "Yes" : "No" };
   // New York's sales tax registration asks it (DTF-17, line 43a): yes for a store that says it sells tobacco; anyone else
   // answers it themselves, since a grocery or a gas station may well sell cigarettes
   if (/^sells? cigarettes or tobacco\?$/.test(l) && c.kind.tobacco) return { v: "Yes" };
   // the store's address, never anyone else's (the owner's home, an agent's office, the billing address)
   if (/address|premises|location|street|house number|^city$|^state(\/province)?$|^zip( code)?$|county|country iso|city, state|city\/st\/zip/.test(l)
-    && !/owner|home|residen|responsible|agent|officer|member|manager|governing|billing|previous|prior|contractor|supplier|bookkeeper|books|records|foreign|shareholder|related|organizer|registered office|statutory|landlord|process|job|lessee|applicant|each location|period|office_|office address|sign|facade|incorporat|organization|formation|jurisdiction|if (different|any|applicable)|if not the same|counties/.test(ctx)) {
+    && !/owner|home|residen|responsible|agent|officer|member|manager|governing|billing|previous|prior|contractor|supplier|bookkeeper|books|records|foreign|shareholder|related|organizer|registered office|statutory|landlord|process|job|lessee|applicant|each location|period|office_|office address|sign|facade|incorporat|organization|\bformation|jurisdiction|if (different|any|applicable)|if not the same|counties/.test(ctx) && !NOT_THEIRS.test(l) && !NOT_A_PLACE.test(l) && !PATTERN.test(l)) {
     if (/country iso/.test(l)) return a ? { v: "US" } : null;
-    if (/county/.test(l)) return c.county ? { v: /state/.test(l) && c.state ? `${c.county}, ${c.state}` : c.county } : null;
-    if (/city, state,? (and )?zip|city\/st\/zip/.test(l)) return a?.street && a.zip ? { v: cityLine(a) } : null;
+    if (/county/.test(l) && !/^(\w+ )?county\b/.test(l) && !/address|location|street/.test(l)) return null;
+    if (/^(\w+ )?county\b/.test(l) && !/permit|select/.test(l)) return c.county ? { v: /state/.test(l) && c.state ? `${c.county}, ${c.state}` : c.county } : null;
+    // "City, state and ZIP" is the last line of an address; "Street, city, state and ZIP" and "Location Address, City,
+    // State, Zip" are all of it (until 2026-12-24 eight such lines went on without the street)
+    if (/city, state,? (and )?zip|city\/st\/zip/.test(l) && !/(address|street|number|unit)\b[^:;]*,[^:;]*\bcity\b/.test(l)) return a?.street && a.zip && !/or none$/.test(l) ? { v: cityLine(a) } : null;
     if (/^zip( code)?$/.test(l)) return a?.street && a.zip ? { v: a.zip } : null;
     if (/^city$/.test(l)) return a?.street ? { v: a.city } : null;
     if (/^state(\/province)?$/.test(l)) return a?.street ? { v: a.state } : null;
     if (!a?.street || !/address|premises|location|street|house number/.test(l)) return null;
-    if (/street address 1|^mailing address \(room|house number and street|^street address( of business)?$/.test(l)) return { v: a.street };
-    return { v: fullAddress(a) };
+    // New York's building forms ask for the number and the street apart ("136-20" and "Roosevelt Ave")
+    if (/^(house number|street name)$/.test(l)) { const m = /^(\d[\w-]*)\s+(\S.*)$/.exec(a.street); return m ? { v: l === "street name" ? m[2] : m[1] } : null; }
+    if (/street address 1|^mailing address \(room|house number and street|^street address( of business)?$|^number,? (and )?street|^street\/p\.o\. box$/.test(l)) return { v: a.street };
+    return { v: /zip,? (and )?county$/.test(l) ? c.county ? `${fullAddress(a)}, ${c.county}` : "" : fullAddress(a) };
   }
   // what it is
   if (/naics/.test(l)) {
@@ -644,14 +773,18 @@ function line(f: FormField, c: Ctx): Answer {
     const o = f.options.find(x => (c.kind.food && /^food facility$/i.test(x)) || (c.kind.key === "bakery" && /^bakery$/i.test(x)) || (c.kind.key === "restaurant" && /^restaurant$/i.test(x)) || (c.kind.key === "caterer" && /^caterers?$/i.test(x)) || (c.kind.key === "grocery" && /^(grocery|supermarket)$/i.test(x)) || (c.kind.key === "convenience" && /^convenience store$/i.test(x)));
     return o ? { v: o } : null;
   }
+  if (/types? of food establishment/.test(l)) return c.kind.food && !/checkbox/.test(l) ? { v: c.kind.activity } : null;   // what it is, not what it sells
   if (/food types|types? of food/.test(l)) return c.kind.food ? { v: c.kind.sells } : null;
   if (/principal line of merchandise|products (to be )?sold|products\/services|what you sell/.test(l)) return { v: c.kind.sells };
-  if (/business activities|brief business description|type of business|intended use|usage of the building|proposed use/.test(l)) return { v: c.kind.activity };
+  if (/business activities|brief business description|type of business|intended use|usage of the building|proposed use/.test(l)) return /detailed|current use|present use|residential|zoned|use category/.test(l) ? null : { v: c.kind.activity };
   // the kind of company, from the legal name's own ending (LLC, Inc.)
-  if (/type of entity|entity type|ownership type|type of ownership|org(anization)? type|type of company|^legal entity$|taxpayer type/.test(l)) {
+  if (/type of entity|entity type|ownership type|type of ownership|org(anization)? type|type of company|^legal entity$|taxpayer type|^business entity$|^applicant type$|^business's legal structure$/.test(l)) {
     if (!c.llc && !c.corp) return null;
     if (!f.options) return { v: c.llc ? "Limited liability company" : "Corporation" };
-    const o = f.options.find(x => c.llc ? /\bllc\b|limited liability company/i.test(x) && !/professional|partnership/i.test(x) : /^corporation$|^for-profit corporation$/i.test(x));
+    // the box that says LLC and no more: how one is taxed, and by how many it's owned, is the owner's to say (until
+    // 2026-12-24 Illinois took "LLC taxed as a corporation", Oregon "LLC-Corporation", New Jersey "LLC (Single Member)" and
+    // Virginia "Sole proprietor (or single-member LLC taxed as an individual)", the first box with an LLC in it)
+    const o = f.options.find(x => c.llc ? /^(corp\/)?(llc|l\.l\.c\.|limited liability (company|co\.?))( \((llc|limited liability company)\))?$/i.test(x.trim()) : /^corporation$|^for-profit corporation$/i.test(x));
     return o ? { v: o } : null;
   }
   return null;
@@ -661,6 +794,9 @@ function line(f: FormField, c: Ctx): Answer {
 
 const words = (s: string | undefined) => (s ?? "").trim().replace(/\s+/g, " ");
 const isUs = (f: OfficialForm) => /^[A-Z]{2,4}$/.test(f.where) && !/^(GB|FR|DE|ES|IT|NL|IE|BE|PT|AT|SE|DK|FI|PL|CZ|HU|GR|CN|HK|SG|JP|KR|AU|CA|MX|AE)$/.test(f.where);
+
+/** A visa, an ITIN or a worker's petition asks about a person: a store's name and street are nobody's address. */
+const PERSONAL = /^(visa-|irs-w7|uscis-)/;
 
 /** Fills every line the signup settles, on every application in the plan, and picks the first win. */
 export function prefill(apps: Application[], s: Signup): Prefilled {
@@ -677,17 +813,25 @@ export function prefill(apps: Application[], s: Signup): Prefilled {
     kind: kindOf(s.what), llc: /\b(l\.?l\.?c\.?|limited liability company)$/i.test(legal), corp: /\b(inc\.?|incorporated|corp\.?|corporation)$/i.test(legal),
     open: !!s.open, today,
   };
+  // a name for a company that doesn't exist yet goes on the papers that form it, with the ending the state wants, and on
+  // nothing else: the IRS and the tax offices take the name as registered
+  const planned = legal ? "" : words(s.planned);
+  const forming = (form: OfficialForm): Ctx => {
+    const corp = /incorporation|corporation/i.test(form.title.en) && !/llc|limited liability/i.test(form.title.en);
+    const name = /\b(l\.?l\.?c\.?|limited liability company|inc\.?|incorporated|corp\.?|corporation)$/i.test(planned) ? planned : `${planned} ${corp ? "Inc." : "LLC"}`;
+    return { ...ctx, legal: name, llc: !corp, corp };
+  };
   let filled = 0;
   const out = apps.map(a => {
     const form = a.official ? formById(a.official) : undefined;
-    if (!form || !a.fields.length) return a;
+    if (!form || !a.fields.length || PERSONAL.test(form.id)) return a;
     const fields: Field[] = a.fields.map(x => ({ ...x }));
-    const has = (id: string) => fields.some(y => y.id === id && !isBlank(y.value));
+    const has = (id: string) => fields.some(y => y.id === id && !isBlank(y.value)), on = planned && formsEntity(form) ? forming(form) : ctx;
     for (const fl of fields) {
       if (!isBlank(fl.value)) continue;
       const def = form.fields.find(y => y.id === fl.id);
       if (!def) continue;
-      const ans = form.id === "irs-ss4" ? ss4(fl.id, ctx, has) : line(def, ctx);
+      const ans = form.id === "irs-ss4" ? ss4(fl.id, ctx, has) : line(def, on, form.id);
       if (!ans || isBlank(ans.v)) continue;
       // a line with printed choices takes one of them; a US agency's form takes English letters (no Chinese
       // characters and, since 2026-12-10, no other script that isn't the Latin alphabet: src/validate.ts OTHER_SCRIPT)
@@ -744,7 +888,7 @@ function firstWin(apps: Application[], c: Ctx, s: Signup, today: string): { app:
     const app: Application = { ...cand.a, fields, status: "ready", next: B("Ready to file. Waiting for your approval", "可以提交，等待您批准") };
     if (filingBlockers(app).empty.length || filingBlockers(app).missing.length) continue;
     if (addressProblems(cand.form.id, Object.fromEntries(fields.map(f => [f.id, f.value]))).length) continue;
-    const approval = approvalFor(app, byHand);
+    const approval = approvalFor(app);
     // the same second look Odelia's request gets, against a workspace holding just this plan
     const store: Store = { id: "store", name: { en: c.addr?.city ?? "", zh: c.addr?.city ?? "" }, address: c.addr?.street ? fullAddress(c.addr) : s.where, stage: "opening", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: apps.map(a => a.id) };
     const w = { business: { en: c.brand ?? c.legal ?? "", zh: c.brand ?? c.legal ?? "" }, apps: apps.map(a => (a.id === app.id ? app : a)), approvals: [approval], stores: [store], deadlines: [],
@@ -753,6 +897,17 @@ function firstWin(apps: Application[], c: Ctx, s: Signup, today: string): { app:
     return { app, approval, win: { app: app.id, filled: fields.filter(f => !isBlank(f.value) && !BY_HAND.test(f.value)).length, byHand, lines: fields.length } };
   }
   return null;
+}
+
+/** An application whose every line is answered, put up for its owner's yes: the same card and the same second look as the
+ *  first one's (src/firstAnswers.ts `readied`). null when anything is still missing or the check finds an error. */
+export function putUp(ws: Workspace, a: Application, today = daysFromNow(0)): { app: Application; approval: Approval } | null {
+  const form = a.official ? formById(a.official) : undefined;
+  if (!form || !a.fields.length) return null;
+  const app: Application = { ...a, status: "ready", next: B("Ready to file. Waiting for your approval", "可以提交，等待您批准") }, left = filingBlockers(app);
+  if (left.empty.length || left.missing.length || addressProblems(form.id, Object.fromEntries(app.fields.map(f => [f.id, f.value]))).length) return null;
+  const approval = approvalFor(app);
+  return preflight({ ...ws, apps: ws.apps.map(x => (x.id === app.id ? app : x)), approvals: [approval, ...ws.approvals] }, approval, today).errors.length ? null : { app, approval };
 }
 
 /** "the seller's permit" mid-sentence; a Title Case name ("Application for Employer Identification Number (EIN)") keeps
@@ -769,21 +924,7 @@ export function filledName(a: Pick<Application, "name" | "form">): Bi {
 }
 
 /** The approval card, the shape Odelia's request_filing_approval puts up in an account, with what happens on approval. */
-function approvalFor(a: Application, byHand: number): Approval {
-  const fee = a.fees.reduce((t, f) => t + f.amount, 0);
-  const site = a.source.label || a.agency.en;
-  return {
-    id: "ap-" + a.id, kind: "file", app: a.id, title: B(`File the ${mid(a.name.en)}`, `提交${a.name.zh}`), agency: a.agency, action: B("Approve & file", "批准并提交"),
-    does: [
-      B("Placetta checks it against the agency's current requirements", "快哉对照机构现行要求逐项核对"),
-      B(`Placetta submits the application below to ${site} by email, fax, certified mail or the agency's site, with its attachments, and saves the confirmation`, `快哉通过邮件、传真、挂号信或机构网站向 ${site} 提交下方申请及附件，并保存回执`),
-      B("If the agency asks for a CAPTCHA, an identity check, a payment or a handwritten signature, Placetta asks you to do that one step", "如机构要求验证码、身份验证、付款或手写签名，快哉会请您完成这一步"),
-      ...(byHand ? [B(`When you sign, you write the ${byHand} line${byHand === 1 ? "" : "s"} marked "By hand", such as the Social Security number, on the signed copy`, `签字时，您在签字件上手写标有“By hand”的 ${byHand} 栏，例如社会安全号`)] : []),
-      ...(fee ? [B(`The agency's fee (about ${money(fee, a.currency)}) is paid by you directly to the agency, through the payment link we send`, `机构费用（约 ${money(fee, a.currency)}）由您通过我们发送的付款链接直接支付给机构`)] : []),
-      B("The receipt and every status change appear here", "收据和每次状态变化都会显示在这里"),
-    ],
-  };
-}
+const approvalFor = (a: Application): Approval => ({ id: "ap-" + a.id, kind: "file", app: a.id, title: B(`File the ${mid(a.name.en)}`, `提交${a.name.zh}`), agency: a.agency, action: B("Approve & file", "批准并提交"), does: doesFor(a) });
 
 /* --------------------------------------------------------------- time to plan */
 

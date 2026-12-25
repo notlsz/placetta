@@ -13,9 +13,21 @@ When something breaks in production, add an entry there.
 Every lesson has a row in [docs/LESSONS-TESTS.md](docs/LESSONS-TESTS.md): its property in `npm run test:lessons`,
 its detector in `npm run test:edges`, or why it has neither. Add the row with the lesson.
 
+## Logos are never cut (the founder, 2026-12-25: "ensure these never happens again anywhere, create a rule")
+
+Any logo, ours, a sponsor's, a customer's or an agency's, on any page, at any width, is drawn whole. In practice:
+- A window onto a shared drawing (`<svg viewBox><use href="…#symbol">`) starts at `0 0` and has the symbol's own width and height.
+- A logo file holds shapes, never live type (`<text>`): each phone has its own font, and a wider one runs out of the frame.
+- A logo's `<img>` keeps its proportions (`width: auto`, or `object-fit: contain` where a `max-width` can hold it), and no box over
+  it hides part of it.
+- Run `npm run test:logos` after adding or moving a logo, or touching a header or a footer. It is in CI, and
+  `scripts/fit-check.mjs` reports a cut logo on any page it opens, the app's too.
+- In a box whose height comes from `aspect-ratio`, center with `position: absolute; inset: 0; margin: auto` or flex, never a grid: on
+  an iPhone a grid leaves it at the top. A picture's shadow is a gradient under it, never `filter: drop-shadow`.
+
 ## What the build makes is not in the repo
 
-`site/guides/` (6,760 files), `site/stores-check.js`, `site/beam.js`, `dist-single/` and Odelia's server copy (the six
+`site/guides/` (6,760 files), `site/stores-check.js`, `site/email-check.js`, `site/delaware.js`, `site/plan.js`, `site/beam.js`, `dist-single/` and Odelia's server copy (the six
 bundles `npm run build:agent` writes under `supabase/functions/`) are built, never committed. Run `npm run build:agent`
 before the deno tests, `test:e2e` or `test:qa` on a fresh checkout (the last two do it themselves).
 The deploy builds the guides (`npm run guides:build`, the same bytes every time), so the live pages don't depend on a
@@ -31,7 +43,8 @@ Vercel paused all of placetta.com for 30 days when a middleware that ran on ever
 4 hours of CPU (docs/LESSONS.md, 2026-12-12, two entries). A page visit runs no code of ours, on either host: on
 Vercel the one middleware matches `/app/region.json` only, with no function and no cron (`npm run test:agent`
 checks); on Cloudflare Pages `functions/[[path]].js` runs only on the paths `_routes.json` names
-(`scripts/cloudflare-pages.mjs` writes it from `vercel.json`). A redirect or a header is a line in `vercel.json`,
+(`scripts/cloudflare-pages.mjs` writes it from `vercel.json`; the app's own page is a file, and each build keeps the last
+version's app files, so a page never outlives them; `npm run test:host`). A redirect or a header is a line in `vercel.json`,
 written plainly enough for that script to carry; anything else is done at build time or on Supabase.
 Measure speed, layout and links on a local build (`npm run beam && npm run site:check && npm run guides:build`, then
 serve `site/`). The live site is measured once per deploy, three runs a page at most, never in a loop: our own

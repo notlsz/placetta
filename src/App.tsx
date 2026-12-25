@@ -10,7 +10,7 @@ import { expediteStep } from "./expedite";
 import { expediteOptions, extraFee } from "./forms/expedite";
 import { speakTag } from "./langs";
 import { audit, demoAgent, dropApproval, setApp, setFact, setField, type AgentBackend, type AgentEvent, type Reply, type Request, type Step } from "./agent";
-import { blockersSay, readyToFile, takenBack } from "./core";
+import { blockersSay, calledNow, readyToFile, takenBack } from "./core";
 import { confirmFact } from "./storeContact";
 import { openLocations } from "./replicate";
 import { emptyBook, keepChat } from "./memory";
@@ -1394,7 +1394,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         if (mail && email) {
           const emails = to.split(/[,;\s]+/).filter(x => /\S+@\S+\.\S+/.test(x));
           await api.integration(cloud.wsId, "mail_send", { kind: mail.kind, to: emails.length > 1 ? emails : email, subject, body, approved: true, ...(files.length ? { attachments: files.map(d => ({ path: d.path })) } : {}), ...(a.app ? { app_id: a.app } : {}) });
-          setWs(x => audit("you", B("Approved and sent", "批准并发送"), a.title, same(email))(dropApproval(id)(x)));
+          setWs(x => audit("you", B("Approved and sent", "批准后已发送"), a.title, same(email))(dropApproval(id)(x)));
           say(lang === "zh" ? `已从 ${mail.account ?? "您的邮箱"} 发出。对方回复时，Odelia 会第一时间告诉您。` : `Sent from ${mail.account ?? "your mailbox"}. Odelia tells you as soon as they reply.`);
         } else {
           const copied = await copyText(body);
@@ -1929,16 +1929,16 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           : <span className="side-tools">{/* the bell opens Odelia's updates, with its count (Nov 2: no longer a tab) */}{!slim && bell}<button type="button" className="slimb" onClick={() => setSlimPref(v => !v)} aria-label={t(slim ? "expandMenu" : "collapseMenu")} title={t(slim ? "expandMenu" : "collapseMenu")} aria-expanded={!slim}><I.panel /></button></span>}
       </div>
       {cloud ? (
-        <Menu className="wsname-wrap" buttonClass="wsname" label={b(B("Workspaces", "工作区"))} button={<><b>{b(view_.business)}</b><span>{wsSub}</span><I.chev /></>}
+        <Menu className="wsname-wrap" buttonClass="wsname" label={b(B("Workspaces", "工作区"))} button={<><b>{b(calledNow(view_))}</b><span>{wsSub}</span><I.chev /></>}
           items={[
-            ...cloud.workspaces.map(x => ({ key: x.id, label: x.name, picked: x.id === cloud.wsId, onPick: () => { if (x.id !== cloud.wsId) cloud.switchTo(x.id); } })),
+            ...cloud.workspaces.map(x => ({ key: x.id, label: x.id === cloud.wsId ? b(calledNow(view_)) : x.name, picked: x.id === cloud.wsId, onPick: () => { if (x.id !== cloud.wsId) cloud.switchTo(x.id); } })),
             { key: "new", label: b(B("New business", "新建企业")), icon: <I.plus />, onPick: () => cloud.newWorkspace() },
             { key: "site", label: b(B("Placetta website", "快哉官网")), icon: <I.globe />, href: "/" },
             { key: "out", label: b(B("Sign out", "退出登录")), icon: <I.logout />, onPick: () => cloud.signOut() },
           ]} />
       ) : (
         <div className="wsname-wrap">
-          <button type="button" className="wsname" disabled><b>{b(view_.business)}</b><span>{wsSub}</span></button>
+          <button type="button" className="wsname" disabled><b>{b(calledNow(view_))}</b><span>{wsSub}</span></button>
         </div>
       )}
       {!phone && (

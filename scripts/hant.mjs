@@ -21,7 +21,9 @@ let CONV = null;
 /** OpenCC reads 天后 (the goddess) and 元后 (an empress) as words, so the search pages said "提交申請 22 天后即可開業" and
  *  "超過 100 美元后" in Simplified 后 (Dec 9, bug hunt). The same rule as site/hant.js after() and src/hantText.ts hantAfter. */
 export const hantAfter = s => s.replace(/([0-9\uFF10-\uFF19一二三四五六七八九十百千万萬两兩几幾数數半多今明昨前每那这這当當整聊些个個第期拜]\s*)天后(?![宫宮站庙廟诞誕娘古])/g, "$1天後")
-  .replace(/([0-9\uFF10-\uFF19十百千万萬美港欧歐加澳日新台韩韓坡币幣]\s*)元后/g, "$1元後");
+  .replace(/([0-9\uFF10-\uFF19十百千万萬美港欧歐加澳日新台韩韓坡币幣]\s*)元后/g, "$1元後")
+  // a visa or a signature (免簽, 落地簽, 要求簽證), never a label or a lot (標籤, 抽籤): OpenCC wrote 免籤 (2026-12-25)
+  .replace(/(.?)籤(?=(.?))/g, (m, a, b) => /[標書抽牙竹便價藥木棉搖吊浮掛中靈詩]/.test(a) || (a === "求" && b !== "證") || /[詩筒文條]/.test(b) ? m : a + "簽");
 /** The cn → tw converter from the site's own copy of OpenCC (site/vendor/opencc-cn2t.js). */
 export function toHant(s) {
   if (!CONV) {
@@ -47,8 +49,8 @@ export const hantScript = js => toHant(js);
  *  without .html, that have no Traditional file. */
 export const hantOnOpen = (text, none) => (!none?.size ? text : text.replace(/\/guides\/zh-hant(\/[a-z0-9\/-]+?)(\.html)?(#[\w-]*)?(?=["&\\])/g, (m, p, x = "") => (none.has("/guides/zh" + p) || none.has(`/guides/zh${p}.html`) ? `/guides/zh${p}${x}#script=hant` : m)));
 
-/** A data file the Traditional page reads (the landing's plan files, site/guides/plan/*.hant.json): its Chinese in
- *  Traditional, its links to the Traditional guides. */
+/** A data file the Traditional page reads (the plans' index and the wall's rows, site/guides/plan/*.hant.json): its Chinese
+ *  in Traditional, its links to the Traditional guides. A city's own file holds both (src/site/planLink.ts, inHant). */
 export const hantData = (json, none) => hantOnOpen(toHant(json).replace(/\/guides\/zh(?=[\/"])/g, "/guides/zh-hant"), none);
 
 /** The Traditional address of a Simplified one: /zh → /zh-hant, /guides/zh/… → /guides/zh-hant/…; anything else unchanged. */
@@ -77,10 +79,10 @@ export function hantPage(html, { zhPath, origin }) {
   // the pay page is one page in every script: a link from here opens it in Traditional (site/hant.js reads the hash)
   h = h.replace(/href="\/start\?lang=zh"/g, 'href="/start?lang=zh#script=hant"');
   h = h.replace(new RegExp(`(${esc(origin)}|href="|href=&quot;)/guides/zh(?=[/"#?&])`, "g"), "$1/guides/zh-hant");
-  // the FDA renewal has its own Traditional page (scripts/seo/fda.mjs)
-  h = h.replaceAll('href="/zh/fda-renewal"', 'href="/zh-hant/fda-renewal"');
-  // and so does why Placetta (scripts/seo/why.mjs)
-  h = h.replaceAll('href="/zh/why"', 'href="/zh-hant/why"');
+  // a page of its own has its Traditional twin: what is sold on one (scripts/seo/fda.mjs, scripts/seo/delaware.mjs), and why
+  // Placetta (scripts/seo/why.mjs)
+  h = h.replace(/href="\/zh\/(fda-renewal|fda-registration|delaware|why)"/g, 'href="/zh-hant/$1"');
+  h = h.replace(/href="\/zh\/plan(?=["?#])/g, 'href="/zh-hant/plan');   // the free plan, on the business and city it names
   // a guide's own script, in Traditional (buildGuides writes it)
   h = h.replace(/src="\/guides\/guides\.js"/, 'src="/guides/guides.hant.js"');
   h = h.replace(/data-index="\/guides\/search-zh\.json"/, 'data-index="/guides/search-zh-hant.json"');

@@ -21,4 +21,12 @@ ok(list.length > 30 && !loose.length, "every component's stylesheet is named in 
 ok(list.indexOf("src/severity.css") > list.indexOf("src/settings.css") && list.indexOf("src/polish95.css") > list.indexOf("src/leads.css"), "the passes that decide come after the components' own styles");
 const later = read("src/cloud/later.ts"), root = read("src/cloud/Root.tsx");
 ok(/withStyles\(\(\) => import\("\.\/After"\)\)/.test(later) && /withStyles\(\(\) => import\("\.\.\/App"\)\)/.test(later) && !/import\("\.\.\/App"\)|import\("\.\/After"\)/.test(root), "no screen past sign-in draws before the whole stylesheet is here");
+// a visitor's plan is drawn before anyone has an account: it must not wait for the workspace behind the account
+// (docs/LESSONS.md, 2026-12-24: FirstRun asked Settings for one word, and a phone fetched all of it)
+const plan = new Set(), way = ["src/cloud/After.tsx"], from = new Map(); while (way.length) { const f = way.pop(); if (plan.has(f)) continue; plan.add(f); for (const i of I[f]?.imports ?? []) if (i.kind === "import-statement" && !plan.has(i.path)) { from.set(i.path, from.get(i.path) ?? f); way.push(i.path); } }
+const behind = [...plan].filter(f => /^src\/(App|pages|Settings|Headquarters|Stores|Partner|Drawer|AgentPanel|live|harness|agent)\.tsx?$/.test(f)), trail = f => { const t = [f]; while (from.has(t[0]) && t.length < 12) t.unshift(from.get(t[0])); return t.map(x => x.replace(/^src\//, "")).join(" > "); };
+ok(plan.size > 20 && !behind.length, "a visitor's plan brings nothing of the workspace with it", behind.map(trail).join("; "));
+const after = Object.keys(outs).find(k => outs[k].entryPoint === "src/cloud/After.tsx"), got = new Set(), q = [after]; while (q.length) { const k = q.pop(); if (!k || got.has(k)) continue; got.add(k); for (const i of outs[k].imports) if (i.kind === "import-statement" && outs[i.path]) q.push(i.path); }
+const extra = Math.round([...got].filter(k => !seen.has(k)).reduce((n, k) => n + outs[k].bytes, 0) / 1024);
+ok(extra > 100 && extra <= 5900, `and adds ${extra} KB of code to the page (5,900 at most, most of it the forms library)`);
 console.log(bad ? `${bad} failed` : "all passed"); process.exit(bad ? 1 : 0);

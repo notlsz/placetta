@@ -6,7 +6,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { client, ensurePaymentMethodsDaily, openCheckout } from "../_shared/stripe_catalog.ts";
 import { configStore } from "../_shared/stripe_db.ts";
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
-import { renewalDetails } from "../../../src/services/sell.ts";
+import { serviceDetails, serviceOf } from "../../../src/services/sell.ts";
 import { detailEmails, serviceCheckoutParams, serviceFromSession, serviceOrder } from "./order.ts";
 import { recordService } from "./record.ts";
 
@@ -60,12 +60,14 @@ Deno.serve(async (req) => {
     }
     if (b.action === "receipt") return json(200, { ok: true, order });
     if (!order) return fail(404, "That order isn't open. Write to support@placetta.com with your order number.", "找不到这笔订单。请附上订单号写信至 support@placetta.com。");
-    const d = renewalDetails(b.details, order.qty);
+    const sold = serviceOf(order.service);
+    if (!sold) return fail(404, "That order isn't open. Write to support@placetta.com with your order number.", "找不到这笔订单。请附上订单号写信至 support@placetta.com。");
+    const d = serviceDetails(sold.id, b.details, order.qty);
     if ("error" in d) return fail(400, d.error, d.zh);
     const lang = b.lang === "zh" ? "zh" : "en";
     const { data: got, error } = await admin.rpc("service_order_details", { p_session: sid, p_details: d.details });
     if (error || !got) return fail(404, "That order isn't open. Write to support@placetta.com with your order number.", "找不到这笔订单。请附上订单号写信至 support@placetta.com。");
-    const r = got as { ref: string; saved: boolean }, m = detailEmails(d.details, r.ref, lang);
+    const r = got as { ref: string; saved: boolean }, m = detailEmails(sold.id, d.details, r.ref, lang);
     if (r.saved && systemMailReady(env)) {
       const from = env("MAIL_FROM")!;
       await sendEmail(env, { from, to: [env("ORDERS_ALERT_TO") || env("INTENT_ALERT_TO") || "jim.lau@placetta.com"], subject: m.team.subject, text: m.team.text, replyTo: d.details.email }).catch(() => null);

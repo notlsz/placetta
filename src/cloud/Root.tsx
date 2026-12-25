@@ -25,7 +25,7 @@ import { captureRef, embedLine } from "../referral";
 import { partnerMe } from "./partnersApi";
 import { captureMcpAuth, pendingMcpAuth } from "./mcpRequest";
 import { landingWorkspace } from "./link";
-import { app, later, withStyles } from "./later";
+import { app, hq, later, partners, withStyles } from "./later";
 
 /* Sign-in is its own small download (docs/LESSONS.md, 2026-12-23): this file and what it imports. Everything after it
    (onboarding, the paywall, the workspace itself, and the filing engine they share) is one more, src/cloud/After.tsx,
@@ -35,8 +35,8 @@ const App = lazy(app);
 const PlanFirst = lazy(() => later().then(m => ({ default: m.PlanFirst })));
 const ClaimStart = lazy(() => later().then(m => ({ default: m.ClaimStart })));
 const Onboard = lazy(() => later().then(m => ({ default: m.Onboard })));
-const HqHome = lazy(() => later().then(m => ({ default: m.HqHome })));
-const PartnerHome = lazy(() => later().then(m => ({ default: m.PartnerHome })));
+const HqHome = lazy(() => hq().then(m => ({ default: m.HqHome })));
+const PartnerHome = lazy(() => partners().then(m => ({ default: m.PartnerHome })));
 const McpConsent = lazy(() => later().then(m => ({ default: m.McpConsent })));
 const Verified = lazy(() => later().then(m => ({ default: m.Verified })));
 const Paywall = lazy(() => later().then(m => ({ default: m.Paywall })));
@@ -191,6 +191,8 @@ const mainland = (() => { try { return /^Asia\/(Shanghai|Chongqing|Chungking|Har
 function SignIn({ lang, start, note, paid, onPlan }: { lang: Lang; start?: StartPeek | null; note?: string; paid?: PaidPeek | null;
   /** someone new, with nothing to sign in to: their plan first (src/cloud/After.tsx, PlanFirst) */ onPlan?: () => void }) {
   const L = (x: Bi) => x[lang];
+  // on the sign-in screen: the rest comes while they type, so it's here when they're in
+  useEffect(() => { const t = setTimeout(() => { void later().then(app).catch(() => undefined); }, 1200); return () => clearTimeout(t); }, []);
   const [hand] = useState(readHandoff);
   // the line someone arrived with (a partner's plan box, or a link an AI assistant gave them: ?line=): say their plan
   // is waiting, so the sign-in screen isn't the first thing that forgets what they came for
@@ -502,8 +504,11 @@ type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welco
   | { k: "early"; email: string; waitlisted: boolean };
 
 /** Someone who'll need the rest at once: signed in on this device already, or arriving with a plan or a link. */
-const expected = () => { try { return !!readHandoff() || !!pendingStart() || !!pendingPaid() || Object.keys(localStorage).some(k => /-auth-token$/.test(k)); } catch { return false; } };
-if (typeof location !== "undefined" && expected()) { void later().catch(() => undefined); void app().catch(() => undefined); }
+const theirs = () => { try { return !!pendingStart() || !!pendingPaid() || Object.keys(localStorage).some(k => /-auth-token$/.test(k)); } catch { return false; } };
+const expected = () => { try { return theirs() || !!readHandoff() || !!embedLine(); } catch { return false; } };
+// a visitor with a plan and no account needs the plan, not the workspace: that comes once they're signing in (SignIn).
+// Until 2026-12-24 it came with the plan, 800 KB of it, on the same phone line
+if (typeof location !== "undefined" && expected()) { void later().catch(() => undefined); if (theirs()) void app().catch(() => undefined); }
 
 export function CloudRoot() {
   const [lang, setLangState] = useState<Lang>(() => readHandoff()?.lang ?? readLang());
@@ -550,13 +555,6 @@ export function CloudRoot() {
     }, () => setPaid({ state: "paid" })).finally(() => clearTimeout(late));
     return () => clearTimeout(late);
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
-  // on the sign-in screen: the rest comes while they type, so it's here when they're in
-  useEffect(() => {
-    if (phase.k !== "signin") return;
-    const t = setTimeout(() => { void later().then(app).catch(() => undefined); }, 1200);
-    return () => clearTimeout(t);
-  }, [phase.k]);
-
   const open = useCallback(async (wsId: string, notice?: string) => {
     setPhase({ k: "loading" });
     try {

@@ -761,7 +761,10 @@ forEvery("place: a city's name typed without its accents is still that city", WO
 {
   const cases: [string, string][] = [["提交申请 22 天后即可开业", "提交申請 22 天後即可開業"], ["支付工资超过 100 美元后 15 天内", "支付工資超過 100 美元後 15 天內"],
     ["超过 1 万美元后才须缴纳", "超過 1 萬美元後才須繳納"], ["今天后到期", "今天後到期"], ["几十天后", "幾十天後"], ["１０天后", "１０天後"], ["5 千元后", "5 千元後"],
-    ["半天后", "半天後"], ["星期天后", "星期天後"], ["天后宫", "天后宮"], ["天后站", "天后站"], ["歌坛天后", "歌壇天后"], ["皇后区", "皇后區"]];
+    ["半天后", "半天後"], ["星期天后", "星期天後"], ["天后宫", "天后宮"], ["天后站", "天后站"], ["歌坛天后", "歌壇天后"], ["皇后区", "皇后區"],
+    // 2026-12-25: every Traditional visa page said 免籤 (a label) for visa-free, and 要求籤證 for "requires a visa"
+    ["免签", "免簽"], ["你们都免签。", "你們都免簽。"], ["可办理落地签。", "可辦理落地簽。"], ["电子签", "電子簽"], ["喀麦隆要求签证的外国公民", "喀麥隆要求簽證的外國公民"], ["变更签证类型", "變更簽證類型"], ["免签，落地签", "免簽，落地簽"], ["已签的文件", "已簽的文件"],
+    ["标签", "標籤"], ["带标签的行", "帶標籤的行"], ["书签", "書籤"], ["抽签", "抽籤"], ["牙签", "牙籤"], ["求签", "求籤"], ["价签", "價籤"]];
   const run = spawnSync("node", ["--input-type=module", "-e", `const {toHant}=await import(${JSON.stringify(pathToFileURL("scripts/hant.mjs").href)});console.log(JSON.stringify(${JSON.stringify(cases.map(c => c[0]))}.map(toHant)))`], { encoding: "utf8" });
   const pages: string[] = run.status === 0 ? JSON.parse(run.stdout) : [];
   forEvery("script: the search pages' 繁 says 後 after a count, a day or an amount, and keeps 天后宫 hers", cases.map((c, i) => [...c, pages[i]] as const), ([hans, want, is]) =>
@@ -770,6 +773,8 @@ forEvery("place: a city's name typed without its accents is still that city", WO
   const rule = (s: string) => (s.match(/\[[^\]]+\]\\s\*\)天后\(\?!\[[^\]]+\]\)/) || [""])[0] + (s.match(/\[[^\]]+\]\\s\*\)元后/) || [""])[0];
   forEvery("script: site/hant.js, scripts/hant.mjs and src/hantText.ts carry the same 后 rule", [["hant.js", js], ["hant.mjs", mjs]] as const, ([f, s]) =>
     (rule(s) !== "" && rule(s) === rule(ts)) || `${f}'s 后 rule differs from src/hantText.ts hantAfter`);
+  const lot = (s: string) => (s.match(/\/\(\.\?\)籤\(\?=\(\.\?\)\)\/g, [^;]*?(\/\[標[^:]*\? m : a \+ "簽")/) || [])[1] ?? "";
+  forEvery("script: and the same 簽 rule", [["hant.js", js], ["hant.mjs", mjs]] as const, ([f, s]) => (lot(s) !== "" && lot(s) === lot(ts)) || `${f}'s 簽 rule differs from src/hantText.ts hantAfter`);
   forEvery("script: forHantReader's converter goes through hantAfter", [ts], (s) => !/made\.tw = w\.OpenCC\.Converter/.test(s) || "forHantReader stores OpenCC's bare converter");
 }
 
@@ -1260,8 +1265,65 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const rows = readFileSync("docs/LESSONS-TESTS.md", "utf8").split("\n").filter(l => l.startsWith("| ") && !l.startsWith("| Lesson")).map(l => l.split("|")[1].trim());
         const backlog = new Set<string>((JSON.parse(readFileSync("scripts/eval/lessons-backlog.json", "utf8")) as { missing: string[] }).missing);
         const covered = (h: string) => { const a = words(h); return rows.some(r => { const b = words(r); let n = 0; for (const w of a) if (b.has(w)) n++; return n / Math.max(1, Math.min(a.size, b.size)) >= 0.6; }); };
+        // a helper run twice put seven of yesterday's lessons in a second time (2026-12-24)
+        forEvery("lessons: no lesson is written twice", heads, h => heads.indexOf(h) === heads.lastIndexOf(h) || `${h}: twice in docs/LESSONS.md`);
         forEvery("lessons: every lesson has its row in LESSONS-TESTS.md, or is on the backlog, which only shrinks", heads, h =>
           covered(h) ? (!backlog.has(h) || `${h}: has its row now; take it off scripts/eval/lessons-backlog.json`) : backlog.has(h) || `${h}: no row in docs/LESSONS-TESTS.md`);
+      }
+      // Dec 25: in Safari's engine (WebKitGTK 2.52) a picture with a soft shadow, far down the page and not drawn yet, also paints
+      // that shadow's box at the top left corner of the screen: a grey square behind the logo on /visas and /together. On a layer of
+      // its own it doesn't. The blurred shadow on the ground under the globe did the same; it is a gradient now.
+      {
+        const rules = ["site/visas.css", "site/world.css"].flatMap(f => [...readFileSync(f, "utf8").matchAll(/([^{}\n]+)\{([^{}]*[^-]filter:\s*(?:drop-shadow|blur)[^{}]*)\}/g)].map(m => [f, m[1].trim(), m[2]] as const)).filter(([, sel]) => !/\.vz-out$/.test(sel));   // the card itself opens on the screen
+        forEvery("look: a picture's soft shadow is on a layer of its own", rules, ([f, sel, body]) => /will-change:\s*filter/.test(body) || `${f} ${sel}: a filter without will-change: filter`);
+      }
+      // Dec 25: a new check took a name package.json already had. JSON keeps the last of two keys without a word, so the older
+      // check would have stopped running with every run still green.
+      {
+        const names = [...readFileSync("package.json", "utf8").matchAll(/^ {4}"([^"]+)":/gm)].map(m => m[1]), seen = new Map<string, number>();
+        for (const n of names) seen.set(n, (seen.get(n) ?? 0) + 1);
+        forEvery("look: package.json names each script once", [...seen], ([n, k]) => k === 1 || `${n}: ${k} times, and only the last one runs`);
+      }
+      // Dec 25: CI calls some checks by their file and not by an npm name, so a push, which reads the names, ran none of them and
+      // didn't say so; one went red on a page that was already live. Each is run before a push or is on the list of why not.
+      {
+        const steps = readFileSync(".github/workflows/ci.yml", "utf8").split("\n").filter(l => !/^\s*#/.test(l)).join("\n"), here = readFileSync("scripts/ci-local.mjs", "utf8") + readFileSync("scripts/test-db-local.sh", "utf8");
+        const files = [...new Set(steps.match(/scripts\/[\w./-]+\.(?:mjs|mts|cjs|ts|sh|py)/g) ?? [])];
+        forEvery("push: every check CI calls by its file runs before a push, or says why not", files, f => here.includes(f) || (f === "scripts/buy-walk.mjs" && here.includes('"test:buy"')) || `${f} is only in ci.yml: add it to CMD or NOT_HERE in scripts/ci-local.mjs`);
+      }
+      // Dec 25: on a laptop every info page's words began 16 px to the right of the logo over them, and 8 px to its left at 1024: the
+      // header and the page each had a width of their own. They are one measure, at every width a header changes at.
+      {
+        const nav = readFileSync("site/nav.css", "utf8"), page = readFileSync("site/government.css", "utf8");
+        const snav = Number(nav.match(/\.snav\{[^}]*max-width:(\d+)px/)?.[1]), np = Number(nav.match(/--np:(\d+)px\}/)?.[1]);
+        const wide = page.match(/@media \(min-width:1024px\)\{\.gv-w\{max-width:(\d+)px;padding-left:(\d+)px;padding-right:(\d+)px\}\}/)?.slice(1).map(Number) ?? [];
+        forEvery("look: a page's words start under the logo", [["the header", [snav, np, np]]] as [string, number[]][], ([, h]) => (h.every(n => n > 0) && h.join() === wide.join()) || `the header is ${h.join(", ")} and the page ${wide.join(", ")} (width, left, right)`);
+      }
+      // Dec 25, the founder's phone: every picture on /visas hung from the top of its tile. On an iPhone a grid whose height comes
+      // from aspect-ratio gives its row no height to center in; a desktop's browser and our own copy of Safari's engine both
+      // center it, so no screenshot here shows it. What stands in such a box is placed (position: absolute; inset: 0; margin:
+      // auto) or centered by a flex row. And the shadow filtered from each picture left a grey box behind it there: a picture's
+      // shadow is a gradient on the ground under it.
+      {
+        const sheets = [...readdirSync("site").filter(f => /\.(css|html)$/.test(f)).map(f => `site/${f}`), "scripts/guides.css", "scripts/seo/stories.mjs", ...readdirSync("src").filter(f => f.endsWith(".css")).map(f => `src/${f}`)];
+        const boxes: [string, string, string][] = [], filtered: [string, string][] = [];
+        for (const f of sheets) {
+          const t = readFileSync(f, "utf8"), css = (f.endsWith(".html") ? [...t.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join("\n") : t).replace(/\/\*[\s\S]*?\*\//g, "");
+          const said = new Map<string, string>();
+          for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) for (const q of m[1].split(",")) { const sel = q.trim().replace(/\s+/g, " "); said.set(sel, (said.get(sel) ?? "") + ";" + m[2]); if (/(^|[\s>+~])img(?![\w-])[^\s>+~]*$/.test(sel) && /(^|;|\s)filter:\s*drop-shadow/.test(m[2])) filtered.push([f, sel]); }
+          for (const [sel, d] of said) if (/aspect-ratio:\s*[\d.]/.test(d)) boxes.push([f, sel, d]);
+        }
+        forEvery("look: nothing is centered by a grid in a box whose height comes from aspect-ratio", boxes, ([f, sel, d]) => !(/display:\s*(inline-)?grid/.test(d) && /(place|align)-(items|content):\s*center/.test(d)) || `${f} ${sel}: on an iPhone what it holds stays at the top`);
+        forEvery("look: a picture's shadow is drawn on the ground, not filtered from it", [["", ""] as [string, string], ...filtered], ([f, sel]) => !f || `${f} ${sel}: filter: drop-shadow on a picture`);
+      }
+      // Dec 25: two functions the public may call went on the test's list and not on the list security_posture() reads every
+      // night, so the live database would have raised a task about them. The two lists name the same functions.
+      {
+        const names = (sql: string, from: string, to: string) => { const i = sql.lastIndexOf(from); return i < 0 ? [] : [...sql.slice(i + from.length, sql.indexOf(to, i + from.length)).matchAll(/'([a-z_]+)'/g)].map(m => m[1]); };
+        const newest = readdirSync("supabase/migrations").filter(f => f.endsWith(".sql")).sort().reverse().map(f => readFileSync(`supabase/migrations/${f}`, "utf8")).find(t => t.includes("function public.security_posture() returns"))!;
+        const nightly = names(newest, "ok_fns text[] := array[", "]"), tested = names(readFileSync("supabase/tests/security_audit.sql", "utf8"), "and p.proname not in (", ")");
+        forEvery("database: what the public may call is the same list every night and in the tests", [...new Set([...nightly, ...tested, "world_says"])], n =>
+          !nightly.includes(n) ? `${n}: not in ok_fns, security_posture()'s newest migration` : tested.includes(n) || `${n}: not in supabase/tests/security_audit.sql`);
       }
       // Dec 5: a database check was renamed (videos joined the documents bucket) and the restore drill's list of checks
       // that can't pass on a restored copy still named it the old way, so CI's database job failed on a known limit.
@@ -6221,6 +6283,17 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
       : fresh?.kind === "drift" && fresh.severity === "high";
     return (ok && held === null) || `${name}: sweep ${fresh?.kind}/${fresh?.severity} and ${old?.kind}/${old?.severity} when old, proof-read walled ${is}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
+
+/* 2026-12-24: a request saved on /visas, /government, /partners or /sponsor told nobody, and the home page's said only that
+   somebody hot was here: the fix of the day before had covered the page that was looked at. Every script that saves a
+   request sends the team that request, whatever page it's on. */
+{
+  const site = readdirSync("site").filter(f => /\.js$/.test(f) && !/\.hant\.js$|^(plan|beam|stores-check|email-check|delaware)\.js$/.test(f)).map(f => "site/" + f), src = readdirSync("src/site").filter(f => /\.tsx?$/.test(f)).map(f => "src/site/" + f);
+  const saves = [...site, "scripts/guides.js", ...src].filter(f => { const t = readFileSync(f, "utf8"); return /rest\/v1\/(plan_requests|\$\{leads\.table\})/i.test(t); });
+  forEvery("requests: every page that saves one tells the team the minute it's saved", saves, f => { const t = readFileSync(f, "utf8"); return (/functions\/v1\/intent/.test(t) && /\{ ?lead: /.test(t)) || `${f} saves a request and tells nobody which`; });
+  forEvery("requests: and the pages that save one are the ones we know", ["at least seven"], () => saves.length >= 7 || `only ${saves.join(", ")}`);
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

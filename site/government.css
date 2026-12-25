@@ -16,9 +16,11 @@ html[lang^="zh"] .gv li{padding-left:0}
 .gv :where(p){color:inherit}
 .gv :where(a){color:inherit}
 .gv p{text-wrap:pretty}
+.gv h3{text-wrap:balance}
 .gv-w{max-width:1232px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 @media (min-width:640px){.gv-w{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}}
-@media (min-width:1024px){.gv-w{padding-left:32px;padding-right:32px}}
+/* the header's own measure (site/nav.css .snav): the page's words start under the logo's first stroke and end under the last button */
+@media (min-width:1024px){.gv-w{max-width:1280px;padding-left:40px;padding-right:40px}}
 
 /* type: Anthropic's serif for the big lines, Devin's two tones (the quiet half in gray, which only large type may
    use: small gray text is --fg3, 4.9:1 on the page) */
@@ -220,6 +222,8 @@ html[lang^="zh"] .gv h2{font-size:clamp(28px,3vw,40px)}
 .gv-opts{margin-top:10px;display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .gv-opts.c1{grid-template-columns:minmax(0,1fr)}
 @media (min-width:640px){.gv-opts.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.gv-opts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.gv-opts.c1{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* five in two columns: the first takes a line, so none is left over */
+@media (max-width:639px){.gv-opts:not(.c1)>label:first-child:nth-last-child(5){grid-column:1/-1}}
 .gv-opts label{position:relative;display:block;font-weight:400}
 .gv-opts input{position:absolute;opacity:0;width:1px;height:1px}
 .gv-opts span{display:flex;align-items:center;min-height:44px;height:100%;padding:10px 14px;border-radius:12px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #DCDAD2;font-size:14px;line-height:20px;color:var(--fg);cursor:pointer;transition:box-shadow .15s,background-color .15s}

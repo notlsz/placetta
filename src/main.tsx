@@ -14,6 +14,8 @@ import "./presence.css";     // Odelia's cursor, her frame with her name on its 
 import "./formsheet.css";    // the Application tab: the agency's form as one white sheet, no stripes (Dec 17)
 import "./severity.css";     // three light tones, warning yellow, hazard orange, alert red (last: it decides)
 import "./cloud/paywall.css";
+import "./sheet.css";        // an agency's own page, written on (src/SheetView.tsx)
+import "./desk.css";         // the desk: the work itself as the screen (src/Desk.tsx), over the passes above
 import { Guard } from "./SafeBoundary";
 import { cloudConfigured, preparePreview } from "./cloud/api";
 import { CloudRoot } from "./cloud/Root";

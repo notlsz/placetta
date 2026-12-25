@@ -9,7 +9,8 @@
 //   - the source audit (src/forms/audit.ts) found every entry it fixes;
 //   - the entries this audit added carry no bullet or dot separators and no leading zeros in their copy.
 import { readFileSync } from "node:fs";
-import { AUDIT_MISSING, ENTITY_MISSING, FORMS, formsFor, placesOf } from "../src/forms/registry";
+import { AUDIT_MISSING, ENTITY_MISSING, FEES_MISSING, FORMS, formsFor, placesOf } from "../src/forms/registry";
+import { FEES, SPAN } from "../src/forms/fees";
 import { KIND_FACTS } from "../src/forms/kinds";
 import { CITIES, COUNTRIES, STATES, EU_MEMBERS } from "../src/forms/world";
 import { allCountries } from "../src/geo/allCountries";
@@ -73,6 +74,21 @@ for (const k of KIND_FACTS) {
 if (AUDIT_MISSING.length) fail(`the audit fixes entries the registry doesn't have: ${AUDIT_MISSING.join(", ")}`);
 // company filings that enrich an entry the registry lacks, or whose fee read now differs from the one it had
 for (const m of ENTITY_MISSING) fail(`company filing: ${m}`);
+
+// every fee read on an agency's page has its form, its page and its day, and both ends of a range stand in the note a
+// person reads, or are the sum of two numbers that do (src/forms/fees.ts)
+if (FEES_MISSING.length) fail(`fees.ts prices forms the registry doesn't have, or that already had an amount: ${FEES_MISSING.join(", ")}`);
+for (const [id, x] of Object.entries(FEES)) {
+  if (!/^https:\/\//.test(x.read) || !DAY.test(x.checked) || x.checked > today || !x.quote.trim() || x.quote.trim().split(/\s+/).length >= 25) fail(`${id}: its fee has no page, day or short quote`);
+  if ((x.fee === undefined) === (x.span === undefined)) fail(`${id}: one amount or a range, never both or neither`);
+}
+for (const [id, ends] of Object.entries(SPAN)) {
+  const f = FORMS.find(g => g.id === id); if (!f) { fail(`a fee range for ${id}, which the registry doesn't have`); continue; }
+  if (f.fee !== null) fail(`${id} has one amount and a range`);
+  for (const l of ["en", "zh"] as const) { const ns = (f.feeNote?.[l] ?? "").replace(/(\d),(?=\d{3})/g, "$1").match(/\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+    for (const n of ends) if (n !== undefined && !ns.includes(n) && !ns.some((a, i) => ns.some((b, j) => i !== j && Math.abs(a + b - n) < .005))) fail(`${id}: ${n} isn't in its ${l} note`); }
+  if (ends[1] !== undefined && ends[1] < ends[0]) fail(`${id}: its range runs backwards`);
+}
 
 // the entries this audit added: bilingual copy, no bullet or dot separators, no leading zeros
 for (const f of [...US_GAPS, ...INTL_FORMS, ...MEXICO_GAPS, ...FINISH_FORMS, ...VERIFY_FORMS]) {
