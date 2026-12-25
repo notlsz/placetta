@@ -5,6 +5,7 @@ import type { Lang } from "./i18n";
 import type { Cite } from "./sources";
 import { nowIso } from "./time";
 import { B, same } from "./bi";
+import { tidyLetter } from "./letters";
 export { takenBack } from "./takenBack.ts";
 import { countyOf } from "./counties";
 
@@ -115,7 +116,7 @@ export const restoreAside = (id: string): P => w => {
   return { ...w, closed: w.closed.filter(x => x !== a), approvals: [open, ...w.approvals.filter(x => x.id !== id)] };
 };
 /** Stamped with when it was asked, so Home can say how long it has waited (src/monthly.ts). */
-export const addApproval = (a: Approval): P => w => ({ ...w, approvals: w.approvals.some(x => x.id === a.id) ? w.approvals : [{ ...a, at: a.at ?? nowIso() }, ...w.approvals] });
+export const addApproval = (a: Approval): P => w => ({ ...w, approvals: w.approvals.some(x => x.id === a.id) ? w.approvals : [{ ...tidyLetter(a), at: a.at ?? nowIso() }, ...w.approvals] });
 export const addTask = (t: Task): P => w => ({ ...w, running: [t, ...w.running.filter(x => x.id !== t.id)] });
 export const dropTask = (id: string): P => w => ({ ...w, running: w.running.filter(x => x.id !== id) });
 export const addDeadline = (d: Deadline): P => w => ({ ...w, deadlines: [...w.deadlines.filter(x => x.id !== d.id), d] });
@@ -197,7 +198,7 @@ export function resolveDeps(apps: Application[]): Application[] {
 export function normalizeState(name: string, s: Partial<Workspace>): Workspace {
   return {
     business: s.business ?? same(name), goal: s.goal ?? same(""), locations: s.locations ?? [], apps: resolveDeps(s.apps ?? []), docs: s.docs ?? [],
-    deadlines: s.deadlines ?? [], nudges: s.nudges ?? [], approvals: s.approvals ?? [], closed: s.closed ?? [], audit: [],
+    deadlines: s.deadlines ?? [], nudges: s.nudges ?? [], approvals: (s.approvals ?? []).map(tidyLetter), closed: s.closed ?? [], audit: [],
     facts: s.facts ?? [], running: s.running ?? [], connections: s.connections ?? [], stores: s.stores, meta: s.meta, memories: s.memories, chats: s.chats, skills: s.skills, skillsAuto: s.skillsAuto, spend: s.spend, jobs: s.jobs, routines: s.routines,
     firstPlan: s.firstPlan, entities: s.entities, runs: s.runs, controls: s.controls, undo: s.undo, ...(s.runLog ? { runLog: s.runLog } : {}), ...(s.agentMemory ? { agentMemory: s.agentMemory } : {}), ...(s.bookings ? { bookings: s.bookings } : {}), ...(s.appeals ? { appeals: s.appeals } : {}), ...(s.declined ? { declined: s.declined } : {}),
     // every field a workspace saves comes back when it loads (Dec 4: these four were left off, so leads, plan review

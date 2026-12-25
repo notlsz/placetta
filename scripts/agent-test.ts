@@ -798,7 +798,7 @@ async function writing() {
     json: () => ({ fields: [{ label: "Premises address", value: "136-20 Roosevelt Ave, Flushing, NY 11354", quote: "Premises: 136-20 Roosevelt Ave, Flushing, NY 11354" }, { label: "Business name", value: "Lucky Leaf Tea LLC", quote: "made up words" }], facts: [{ label: "Lease ends", value: "2031-08-31", quote: "Term ends 2031-08-31" }] }),
     script: [
       () => ask(["draft_document", { title: "Landlord consent request", content: letter, file_name: "landlord-consent.docx", application_id: "a1", checklist_item: "c0" }], ["draft_document", { title: "x", content: letter, application_id: "a1", checklist_item: "c9" }], ["draft_document", { title: "Short", content: "too short" }]),
-      () => ask(["draft_message", { to: "Wang (contractor)", message: "Can you send the signed hood installation invoice by Friday?", title: "Ask the contractor for the hood invoice" }], ["send_email", { to: "landlord at example", subject: "Consent", body: "Hi" }], ["send_email", { to: "landlord@example.com", subject: "Consent letter", body: "Please sign the attached consent letter.", title: "Ask the landlord for consent" }]),
+      () => ask(["draft_message", { to: "Wang (contractor)", message: "Can you send the signed hood installation invoice by Friday?", title: "Ask the contractor for the hood invoice" }], ["send_email", { to: "landlord at example", subject: "Consent", body: "Hi" }], ["send_email", { to: "landlord@example.com", subject: "Consent letter", body: "Please sign the attached consent letter.", title: "Ask the landlord for consent" }], ["draft_message", { to: "events@members-club.example", message: "Subject: Group dinners for your members\n\nHello,\n\nWe open in spring and would like to host you.", title: "First note to the members' club" }]),
       () => ask(["add_calendar_event", { title: "Pre-permit inspection", date: "2026-11-20", application_id: "a1" }], ["find_files", { query: "lease" }]),
       c => ask(["import_file", { source: "gdrive", file_id: (c.out("find_files").files as { id: string }[])[0].id, application_id: "a1", checklist_item: "c1" }], ["get_income", { year: 1999 }], ["get_income", { year: 2025 }], ["get_bank", { days: 400 }], ["get_bank", { days: 30 }]),
       () => say("Drafted the consent letter and attached it, queued the contractor message and the landlord email for your approval, added the inspection to your calendar, imported the lease and read last year's income."),
@@ -812,6 +812,8 @@ async function writing() {
   ok(!callNamed(r, "draft_document")[2].ok, "a document needs its full text");
   const msg = w.approvals.find(a => a.kind === "send" && a.data?.some(d => d.value.includes("hood")));
   ok(msg, "draft_message puts the message up for approval");
+  const club = w.approvals.find(a => a.title.en === "First note to the members' club");
+  eq(club?.data?.map(d => [d.id, d.value]), [["to", "events@members-club.example"], ["subject", "Group dinners for your members"], ["msg", "Hello,\n\nWe open in spring and would like to host you."]], "a subject typed on the message's first line goes on the email's own line");
   const se = callNamed(r, "send_email");
   ok(!se[0].ok && /email address/.test(se[0].out), "send_email without an address is an error");
   ok(w.approvals.some(a => a.kind === "send" && a.data?.some(d => d.value === "landlord@example.com")), "send_email waits for approval");

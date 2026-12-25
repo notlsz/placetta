@@ -2,6 +2,7 @@
    and one sheet; no boxes around either. */
 .page.home.desk-home { display: block; box-sizing: border-box; width: 100%; max-width: 1144px; margin: 0 auto; padding: 36px 32px 170px; }   /* the end clears the chat bar, as every page does (styles.css) */
 .dk { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); column-gap: 56px; row-gap: 26px; align-items: center; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; }
+.dk-top { display: contents; }
 .dk-l { min-width: 0; }
 .dk-r { min-width: 0; }
 .dk-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 2px 10px; font-size: 14px; line-height: 20px; color: var(--ink2); }
@@ -75,6 +76,12 @@ html[lang^="zh"] .dk :is(.dk-ask, .dk-ready) h2 { font-family: inherit; font-siz
      that stayed took half a phone's screen, and "Later" went under it. It covers what scrolls under it to the screen's
      edges, without leaving the column */
   .desk-home .dk:has(.dk-ask) .dk-r { position: sticky; top: 0; z-index: 3; background: var(--bg); box-shadow: -16px 0 0 var(--bg), 16px 0 0 var(--bg); }
+  /* the words and their button get their room first, and the thing on the desk what's left of the screen: three lines of
+     title over a long email put the button under the chat bar (Dec 25). --bars is what the phone's own rows take: the
+     header, the chat bar and the tabs */
+  .page.home.desk-home { --bars: 212px; }
+  .dk .dk-ready h2.long { font-size: 22px; line-height: 28px; }
+  html[lang^="zh"] .dk .dk-ready h2.long { font-size: 20px; line-height: 28px; }
   .dk-cap { margin: 0 2px 8px; font-size: 13.5px; }
   .dk-sv { height: clamp(168px, 31svh, 280px); }
   .dk-hi { display: none; }   /* the greeting gives way to the form, but not the news that the list changed */
@@ -124,6 +131,7 @@ html[lang^="zh"] .dt-paper { font-family: Helvetica, Arial, "PingFang SC", "Micr
 .dt-paper h3 { margin: 0; font: 700 18px/23px Helvetica, Arial, "PingFang SC", sans-serif; letter-spacing: 0; color: #14171B; text-wrap: balance; }
 .dt-by { margin: 0 0 4px; font-size: 12px; line-height: 16px; color: #4B5563; }
 .dt-words { margin: 14px 0 0; color: #1B3FC4; white-space: pre-line; overflow-wrap: anywhere; }
+.dt-gap { padding: 1px 3px; margin: 0 -1px; border-radius: 3px; background: #F6E09A; color: #4A3A05; -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* still blank: the yellow of a line left to the pen */
 .dt-small { margin: 14px 0 0; font-size: 12.5px; line-height: 18px; color: #4B5563; }
 /* a text: who gets it, then the words in their bubble */
 .dt-text { display: flex; flex-direction: column; align-items: stretch; width: min(370px, 100%); max-height: 100%; }
@@ -169,11 +177,22 @@ html[lang^="zh"] .dt-paper { font-family: Helvetica, Arial, "PingFang SC", "Micr
 @media (max-width: 859px) {
   .dk-r > .dt { height: auto; min-height: clamp(168px, 31svh, 280px); max-height: 46svh; padding: 16px; border-radius: 14px; }
   .dk-r > .dt.dt-scroll { height: clamp(168px, 31svh, 280px); min-height: 0; max-height: none; }   /* a website's lines take what a form takes: the question stays on the screen */
+  /* a swipe that starts on the paper moves the page once the paper is at its end; and whatever is on the desk scrolls
+     when the words leave it less room than it needs */
+  .dk-r > .dt, .dk-r > .dt.dt-scroll { overscroll-behavior: auto; }
+  .dk-r > .dt:has(> .dt-papers, > .dt-text) { overflow-y: auto; place-items: safe center; scrollbar-width: none; } .dk-r .dt-papers { height: auto; } .dk-r .dt-text { max-height: none; }
   .dt-who { gap: 5px; margin-bottom: 14px; } .dt-who li { padding: 4px 10px; font-size: 13px; }
   .dt-paper { padding: 18px 18px; } .dt-slip dl { gap: 10px; margin-top: 14px; }
   .dt-papers ul { grid-template-columns: repeat(var(--p), minmax(0, 104px)); gap: 14px; } .dt-papers li:nth-child(n + 4) { display: none; } .dt-name { font-size: 12.5px; line-height: 16px; margin-top: 8px; }
 }
 
+@media (max-width: 859px) and (min-height: 540px) {
+  .desk-home .dk:has(.dk-ready) > .dk-top { display: flex; flex-direction: column; gap: 18px; max-height: calc(100svh - var(--bars) - env(safe-area-inset-bottom, 0px)); }
+  .desk-home .dk:has(.dk-more) > .dk-top { max-height: calc(100svh - var(--bars) - env(safe-area-inset-bottom, 0px) + 84px); }   /* the quieter button under it may wait below */
+  .desk-home .dk:has(.dk-ready) :is(.dk-l, .dk-cap) { flex: none; }
+  .desk-home .dk:has(.dk-ready) .dk-r { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 96px; }
+  .desk-home .dk:has(.dk-ready) .dk-r > :is(.dt, .dt.dt-scroll, .dk-sv) { flex: 0 1 auto; min-height: 0; }
+}
 /* a phone with its browser's bars showing is about 660px high, and the one button a desk has must be on it: the chat bar
    steps aside while a question is being answered (Odelia's tab stays), and the thing on the desk gives way */
 @media (max-width: 640px) {
@@ -181,18 +200,21 @@ html[lang^="zh"] .dt-paper { font-family: Helvetica, Arial, "PingFang SC", "Micr
   .page.home.desk-home:has(.dk-ask) { padding-bottom: 112px; }
 }
 @media (max-width: 640px) and (max-height: 760px) {
-  .page.home.desk-home { padding-top: 6px; }
-  .dk { gap: 12px; } .dk-cap { margin-bottom: 6px; } .dk-sv { height: clamp(150px, 26svh, 200px); }
+  .page.home.desk-home { --bars: 206px; padding-top: 6px; }
+  .dk { gap: 12px; } .desk-home .dk:has(.dk-ready) > .dk-top { gap: 12px; } .dk-cap { margin-bottom: 6px; } .dk-sv { height: clamp(150px, 26svh, 200px); }
   .dk-ask .dk-picks { margin-top: 14px; } .dk-in { margin-top: 10px; height: 50px; } .dk-act { margin-top: 12px; }
-  .dk-r > .dt { min-height: 150px; padding: 12px; }
+  .dk-r > .dt { min-height: 150px; padding: 12px; } .dk-r > .dt.dt-scroll { height: clamp(150px, 26svh, 200px); }
   .dt-who { margin-bottom: 9px; } .dt-bubble { padding: 10px 14px 11px; font-size: 14.5px; line-height: 19px; } .dt-from { display: none; }
   .dt-papers { gap: 12px; } .dt-papers ul { grid-template-columns: repeat(var(--p), minmax(0, 84px)); } .dt-name { -webkit-line-clamp: 2; }
   .dt-paper { padding: 14px 16px; } .dt-sum { margin-top: 12px; font-size: 32px; line-height: 38px; }
 }
+/* three buttons keep to one row on a narrow phone */
+@media (max-width: 380px) { .dk-act { gap: 6px 2px; } .dk .dk-act .lnk.quiet { padding: 0 8px; } }
 /* and on the smallest, the chat bar waits in its tab */
 @media (max-width: 640px) and (max-height: 600px) {
   body:has(.desk-home .dk) .dockbar { display: none; }
-  .dk-r > .dt { min-height: 132px; } .dk-sv { height: 124px; } .dk-in { margin-top: 10px; height: 48px; } .dk-act, .dk-picks { margin-top: 10px; } .dk-step { margin-bottom: 4px; }
+  .page.home.desk-home { --bars: 130px; }
+  .dk-r > .dt { min-height: 132px; } .dk-sv, .dk-r > .dt.dt-scroll { height: 124px; } .dk-in { margin-top: 10px; height: 48px; } .dk-act, .dk-picks { margin-top: 10px; } .dk-step { margin-bottom: 4px; }
 }
 
 /* an application opened (src/Drawer.tsx): its form to read and write on, its facts beside it */

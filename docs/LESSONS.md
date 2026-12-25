@@ -15757,3 +15757,31 @@ app's too. No logo file holds live type. In a box whose height comes from `aspec
 inset: 0; margin: auto`) or centered by flex, never by a grid; a picture's shadow is drawn on the ground under it, never filtered from
 it (`npm run test:lessons`). A photo from the founder's phone is worth more than any screenshot made here: ask what it shows that ours
 can't.
+
+## 2026-12-25: a real title ran three lines, and the button went back under the chat bar (caught before it was live)
+
+**What happened.** The new Home was on its way to the site when it was opened with a real workspace's data in place of the
+sample's. Its first item was an email with a three-line title, and "Review and approve" was cut in half by the chat bar on
+a phone 844 px high; at 664 it wasn't on the screen. The check written that morning for this very thing had passed.
+
+**Why.** The check pressed through the sample's own items, and the sample's titles are two lines at most. An email or a
+text took up to 46% of the screen whatever stood under it, so each line of title pushed the button down by one.
+
+**Rule.** The words and their button get their room first, and what they are about takes what's left (`.dk-top` in
+src/desk.css). A layout is checked with the longest words it can be given, not with the sample's: 27 to 122 letters, in
+English and Chinese, on four phones. And a new screen is opened with a real workspace's data before it is called done.
+
+## 2026-12-25: an email's subject was the first line of its message, and a message with blanks said "Review and approve"
+
+**What happened.** The same workspace had notes drafted as "Subject: Group dinners for your members", then the message.
+Approved, each would have gone out under the card's own title, with "Subject: ..." as the first thing its reader saw. They
+still had "[price per head]" and "[Your name]" in them. The check before sending refuses those, but Home offered "Review
+and approve" and said "Sent once you approve", and the reason came after the press, without naming a blank. On a Chinese
+owner's card, the warning about an address nobody had named was in English.
+
+**Why.** The tool has a subject of its own and the model may write one in the message anyway; nothing looked. The
+check, Home's words and the page each had their own idea of a finished message.
+
+**Rule.** What a message is, is read in one place (`src/letters.ts`): a subject typed in the message goes on its own line,
+on new cards and old ones; a blank is lit on the page, counted on Home and named by the check, and the button says "Fill in
+the blanks". The security rules' notes to an owner are written in both languages (`Decision.notes`, src/security/policy.ts).
