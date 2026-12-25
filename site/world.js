@@ -28,6 +28,9 @@
       "mine": "Your passport",
       "change": "Change your passport",
       "drop": "Remove this passport",
+      "us": "US visa",
+      "us_l": "Has a US visa or green card",
+      "us_me": "I have a US visa or green card",
       "full": "Twelve people is the most one trip holds.",
       "free": "No visa",
       "easy": "Online or on arrival",
@@ -82,6 +85,9 @@
       "mine": "你的护照",
       "change": "更换你的护照",
       "drop": "移除这本护照",
+      "us": "美国签证",
+      "us_l": "持有美国签证或绿卡",
+      "us_me": "我有美国签证或绿卡",
       "full": "一次旅行最多 12 个人。",
       "free": "免签",
       "easy": "在线或落地办理",
@@ -141,17 +147,19 @@
   const tenLetters = () => [...crypto.getRandomValues(new Uint8Array(10))].map(x => "abcdefghjkmnpqrstuvwxyz23456789"[x % 31]).join("");
   const me = () => S.people.find(p => p.mine), passports = () => S.people.map(p => p.cc);
   const isPassport = c => !!c && !!V.passport(c);
+  // a passport with a United States visa or green card opens more than the passport alone (site/visas.js HELD): the two are kept apart
+  const keyOf = p => p.cc + (p.us ? "+" : ""), forget = cc => { delete S.ways[cc]; delete S.ways[cc + "+"]; };
 
   /* what everyone needs, place by place: the one with the most to do decides */
   function work() {
-    for (const cc of new Set(passports())) if (!S.ways[cc]) { const o = (S.ways[cc] = {}); for (const c of S.codes) o[c] = V.way(c, cc); }
-    const ws = passports().map(cc => S.ways[cc]); S.group = {};
+    for (const p of S.people) { const q = keyOf(p); if (!S.ways[q]) { const o = (S.ways[q] = {}); for (const c of S.codes) o[c] = V.way(c, p.cc, p.us); } }
+    const ws = S.people.map(p => S.ways[keyOf(p)]); S.group = {};
     for (const c of S.codes) { let k = "home"; for (const w of ws) if (RANK[w[c].k] > RANK[k]) k = w[c].k; S.group[c] = ws.length ? k : "open"; }
   }
   /* what Odelia has read since for a passport on this trip: where it settles a place, the globe turns there too */
   const heard = new Set();
   function hearOf() {
-    for (const cc of new Set(passports())) if (!heard.has(cc)) { heard.add(cc); V.learn(cc).then(any => { if (any) { delete S.ways[cc]; if (passports().includes(cc)) { work(); soft(); } } }); }
+    for (const cc of new Set(passports())) if (!heard.has(cc)) { heard.add(cc); V.learn(cc).then(any => { if (any) { forget(cc); if (passports().includes(cc)) { work(); soft(); } } }); }
   }
   const wants = c => S.people.filter(p => (p.wants || []).includes(c));
   const of = k => (k === "want" ? S.codes.filter(c => wants(c).length).sort((a, b) => wants(b).length - wants(a).length) : S.codes.filter(c => S.group[c] === k));
@@ -185,14 +193,22 @@
   /* one place in one line: this traveler's own words when alone, the group's when not */
   function line(c, r) {
     const l = L(r);
-    if (S.people.length === 1) return V.say(S.ways[passports()[0]][c], l);
+    if (S.people.length === 1) return V.say(S.ways[keyOf(S.people[0])][c], l);
     const k = S.group[c]; return k === "home" || k === "free" ? V.say({ k: "free" }, l) : k === "easy" ? W(r).easy : k === "first" ? W(r).first : V.say({ k }, l);
   }
 
   /* ---- the page around it */
+  /* A United States visa or green card opens places the passport doesn't: said on each face it does something for. Everybody says it
+     for themselves, and for a friend they added */
+  const CHECK = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>', PLUS = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  const usOf = (p, w) => V.helps(p.cc).length < 2 ? "" : p.mine || !p.taken ? `<button type="button" class="wd-us" data-us-of="${p.key}" aria-pressed="${!!p.us}" aria-label="${esc(p.mine ? w.us_me : w.us_l)}">${p.us ? CHECK : PLUS}<span>${w.us}</span></button>` : p.us ? `<span class="wd-us wd-us-on">${CHECK}<span>${w.us}</span></span>` : "";
+  function hasUs(p, on, how) {
+    p.us = on; work(); for (const r of roots) people(r); soft(); if (p.mine && V.us() !== on) V.setUs(on, how || "globe");
+    if (S.id && (p.mine || p.seat)) send("us", { seat: p.seat, on });
+  }
   function people(r) {
     const w = W(r), l = L(r), ul = r.querySelector("[data-people]");
-    ul.innerHTML = S.people.map((p, i) => `<li class="wd-p" data-i="${i}"><${p.mine ? `button type="button" data-mine aria-label="${esc(w.change)}"` : "div"} class="wd-who"><span class="wd-face"><img src="${face(p.face)}" alt="" width="72" height="72" decoding="async">${flag(p.cc, 24)}</span><b>${p.mine ? w.you : w.friend}</b><span class="wd-cc">${esc(V.passport(p.cc)[1 + l])}</span></${p.mine ? "button" : "div"}>${p.mine || p.taken ? "" : `<button type="button" class="wd-x" data-drop="${p.key}" aria-label="${esc(w.drop)}: ${esc(V.passport(p.cc)[1 + l])}">${X}</button>`}</li>`).join("")
+    ul.innerHTML = S.people.map((p, i) => `<li class="wd-p" data-i="${i}"><${p.mine ? `button type="button" data-mine aria-label="${esc(w.change)}"` : "div"} class="wd-who"><span class="wd-face"><img src="${face(p.face)}" alt="" width="72" height="72" decoding="async">${flag(p.cc, 24)}</span><b>${p.mine ? w.you : w.friend}</b><span class="wd-cc">${esc(V.passport(p.cc)[1 + l])}</span></${p.mine ? "button" : "div"}>${usOf(p, w)}${p.mine || p.taken ? "" : `<button type="button" class="wd-x" data-drop="${p.key}" aria-label="${esc(w.drop)}: ${esc(V.passport(p.cc)[1 + l])}">${X}</button>`}</li>`).join("")
       + (S.people.length < MOST ? `<li class="wd-p"><button type="button" class="wd-who wd-add" data-add><span class="wd-face"><svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"><rect x="8" y="8" width="56" height="56" rx="18" fill="none" stroke="currentColor" stroke-opacity=".34" stroke-width="1.6" stroke-dasharray="5 5"/><path d="M36 27v18M27 36h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>${w.add}</b><span class="wd-cc"></span></button></li>` : "");
     const list = () => V.data().passports.map(p => [p[0], p[1], p[2]]), add = ul.querySelector("[data-add]"), mine = ul.querySelector("[data-mine]");
     for (const old of r.querySelectorAll(".vp-pop")) old.remove();
@@ -239,15 +255,16 @@
   /* one place, and what each traveler needs there */
   function card(r) {
     const el = r.querySelector("[data-card]"), c = S.at, w = W(r), l = L(r); el.hidden = !c; r.classList.toggle("wd-open", !!c); if (!c) { el.innerHTML = ""; return; }
-    const mine = me(), way = mine && S.ways[mine.cc][c], h = wants(c), want = h.some(p => p.mine), go = !way ? w.rule : way.k === "open" ? w.ask : way.k === "easy" || way.k === "first" ? w.ready : w.rule;
+    const mine = me(), way = mine && S.ways[keyOf(mine)][c], by = S.people.find(p => S.ways[keyOf(p)][c].us), held = by && V.held(c, by.cc), h = wants(c), want = h.some(p => p.mine), go = !way ? w.rule : way.k === "open" ? w.ask : way.k === "easy" || way.k === "first" ? w.ready : w.rule;
     el.innerHTML = `<div class="wd-c-h">${flag(c, 32)}<h3>${esc(nameOf(c, l))}</h3><button type="button" class="wd-x" data-shut aria-label="${esc(w.close)}">${X}</button></div>`
-      + `<ul>${S.people.map(p => { const x = S.ways[p.cc][c]; return `<li><img src="${face(p.face)}" alt="" width="32" height="32" decoding="async"><span>${p.mine ? w.you : esc(V.passport(p.cc)[1 + l])}</span><b class="wd-w-${x.k}"><i aria-hidden="true"></i>${esc(V.say(x, l))}</b></li>`; }).join("")}</ul>`
+      + `<ul>${S.people.map(p => { const x = S.ways[keyOf(p)][c]; return `<li><img src="${face(p.face)}" alt="" width="32" height="32" decoding="async"><span>${p.mine ? w.you : esc(V.passport(p.cc)[1 + l])}</span><b class="wd-w-${x.k}"><i aria-hidden="true"></i>${esc(V.say(x, l))}</b></li>`; }).join("")}</ul>`
+      + (held ? `<p class="wd-c-us">${esc(held[l])} <a href="${esc(held[3])}" target="_blank" rel="noopener" translate="no" data-no-hant>${esc(held[3].replace(/^https:\/\/(www\.)?/, "").split("/")[0])}</a></p>` : "")
       + `<div class="wd-c-f">${S.people.length > 1 ? `<button type="button" class="wd-want" data-want="${c}" aria-pressed="${want}">${HEART}<span>${h.length === S.people.length ? w.all_want : h.length ? w.hearts.replace("{n}", h.length) : w.heart}</span></button>` : ""}<a class="gv-btn" data-go="${c}" href="${V.open ? "#check-" + (l ? "zh" : "en") : "/visas#to=" + c + (mine ? "&from=" + mine.cc : "")}">${go}</a></div>`;
   }
   function invited(r) {
-    const el = r.querySelector("[data-come]"); if (!el) return; const w = W(r), l = L(r), show_ = S.invited && !me(); el.hidden = !show_; if (!show_) { el.innerHTML = ""; return; }
+    const el = r.querySelector("[data-come]"); if (!el) return; const w = W(r), l = L(r), show_ = S.invited && !me(); el.hidden = !show_; document.documentElement.classList.remove("wd-asked", "wd-asked-us"); if (!show_) { el.innerHTML = ""; return; }
     const cc = isPassport(S.guess) ? S.guess : "US";
-    el.innerHTML = `<p><b>${w.come}</b><span>${w.come_p}</span></p><div class="wd-j"><button type="button" class="wd-j-p" data-join-p>${flag(cc, 24)}<span>${esc(V.passport(cc)[1 + l])}</span><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="gv-btn" data-join="${cc}">${w.join}</button></div>`;
+    el.innerHTML = `<p><b>${w.come}</b><span>${w.come_p}</span></p><div class="wd-j"><button type="button" class="wd-j-p" data-join-p>${flag(cc, 24)}<span>${esc(V.passport(cc)[1 + l])}</span><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="gv-btn" data-join="${cc}">${w.join}</button></div>${V.helps(cc).length > 1 ? `<label class="wd-j-us"><input type="checkbox" data-join-us${V.us() ? " checked" : ""}> <span>${w.us_me}</span></label>` : ""}`;
     window.vzPickPassport(el.querySelector("[data-join-p]"), l ? "zh" : "en", w.mine, V.data().passports, x => { S.guess = x; roots.forEach(invited); });
   }
   function all(from) { S.from = from || null; work(); hearOf(); for (const r of roots) { people(r); numbers(r); places(r); card(r); invited(r); show(r); } }
@@ -267,10 +284,10 @@
   /* on a trip only the link carries: the seat with this passport is theirs, or a new one */
   function joinHere(cc) {
     let m = S.people.find(p => p.cc === cc); if (!m) { if (S.people.length >= MOST) return false; m = person(cc); S.people.push(m); }
-    m.mine = true; S.people.sort((a, b) => !!b.mine - !!a.mine); return true;
+    m.mine = true; m.us = m.us || (V.us() && cc !== "US"); S.people.sort((a, b) => !!b.mine - !!a.mine); return true;
   }
   function setMine(cc, quiet) {
-    const m = me(); if (m) m.cc = cc; else S.people.unshift(person(cc, { mine: true }));
+    const m = me(), us = V.us() && cc !== "US"; if (m) Object.assign(m, { cc, us }); else S.people.unshift(person(cc, { mine: true, us }));
     if (!quiet && V.setFrom) V.setFrom(cc, "globe");
     all(cc); for (const r of roots) if (r._g && !S.at) r._g.look(cc);
     if (S.id && S.seat != null) send("me", { cc });
@@ -288,7 +305,7 @@
 
   /* ---- the link everyone shares: ten letters for the trip as it changes, and the passports as they are now, so it opens on
      something wherever our server can't be reached (many networks in mainland China) */
-  const link = () => PAGE + "#" + (S.id ? S.id + "." : "with=") + passports().join(".");
+  const link = () => PAGE + "#" + (S.id ? S.id + "." : "with=") + S.people.map(p => p.cc + (p.us ? "-US" : "")).join(".");
   async function call(act, arg) {
     const r = await fetch(RPC, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_id: S.id, p_me: S.me, p_act: act, p_arg: arg || {} }) });
     if (!r.ok) throw new Error(String(r.status)); return r.json();
@@ -299,17 +316,17 @@
   function take(g) {
     // an empty answer is a trip the server doesn't have (it never heard of it, or it ended): what is on the screen stays
     if (!g || !Array.isArray(g.people) || !g.people.length) return g;
-    const had = JSON.stringify(S.people.map(p => [p.seat, p.cc, p.mine, p.wants, p.taken])); let fresh = null;
-    const list = g.people.filter(p => isPassport(p.cc)).map(p => { const h = S.people.find(x => x.seat === p.seat) || null; if (!h && !p.mine) fresh = p.cc; return { key: h ? h.key : "s" + p.seat, seat: p.seat, cc: p.cc, mine: !!p.mine, taken: !!p.taken, wants: p.wants || [], face: (p.seat - 1) % MOST }; });
+    const had = JSON.stringify(S.people.map(p => [p.seat, p.cc, p.mine, p.wants, p.taken, !!p.us])); let fresh = null;
+    const list = g.people.filter(p => isPassport(p.cc)).map(p => { const h = S.people.find(x => x.seat === p.seat) || null; if (!h && !p.mine) fresh = p.cc; return { key: h ? h.key : "s" + p.seat, seat: p.seat, cc: p.cc, mine: !!p.mine, taken: !!p.taken, us: !!p.us, wants: p.wants || [], face: (p.seat - 1) % MOST }; });
     list.sort((a, b) => b.mine - a.mine || a.seat - b.seat);
     const mine = list.find(p => p.mine); S.seat = mine ? mine.seat : null;
-    if (JSON.stringify(list.map(p => [p.seat, p.cc, p.mine, p.wants, p.taken])) === had) return g;
+    if (JSON.stringify(list.map(p => [p.seat, p.cc, p.mine, p.wants, p.taken, !!p.us])) === had) return g;
     const same = JSON.stringify(list.map(p => p.cc)) === JSON.stringify(passports()) && list.length === S.people.length;
     S.people = list; if (same) { work(); for (const r of roots) people(r); soft(); } else all(fresh || (list[0] && list[0].cc));
     return g;
   }
   /* the trip as it stands here, for the server: said when it is made, and again if it turns out it never heard */
-  const whole = () => ({ cc: me().cc, wants: me().wants, with: S.people.filter(p => !p.mine).map(p => p.cc) });
+  const whole = () => ({ cc: me().cc, us: !!me().us, wants: me().wants, with: S.people.filter(p => !p.mine).map(p => p.cc + (p.us ? "+" : "")) });
   let lookT = 0, quiet = 0;
   function watch() {
     clearTimeout(lookT); if (!S.id) return;
@@ -396,13 +413,14 @@
   for (const r of roots) {
     r.addEventListener("click", e => {
       const t = e.target, b = s => t.closest(s); let x;
+      if ((x = b("[data-us-of]"))) { const p = S.people.find(q => q.key === x.dataset.usOf); if (p) { hasUs(p, !p.us); const y = r.querySelector(`[data-us-of="${p.key}"]`); if (y) y.focus({ preventScroll: true }); } return; }
       if ((x = b("[data-kind]"))) { S.kind = x.dataset.kind; S.all = false; soft(); const y = r.querySelector(`[data-kind="${S.kind}"]`); if (y) y.focus({ preventScroll: true }); return; }
       if ((x = b("[data-want]"))) { e.preventDefault(); want(x.dataset.want); return; }
       if ((x = b("[data-at]"))) { e.preventDefault(); pick(x.dataset.at, "list"); const c = r.querySelector(".wd-globe"), k = c.getBoundingClientRect(); if (k.top < 64 || k.bottom > innerHeight) c.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); return; }
       if ((x = b("[data-drop]"))) { const p = S.people.find(q => q.key === x.dataset.drop); S.people = S.people.filter(q => q !== p); all(p && p.cc); if (S.id && p && p.seat) send("drop", { seat: p.seat }); return; }
-      if ((x = b("[data-join]"))) { const cc = x.dataset.join; S.invited = false; if (V.setFrom) V.setFrom(cc, "globe"); V.track("world_join", { cc });
+      if ((x = b("[data-join]"))) { const cc = x.dataset.join, tick = r.querySelector("[data-join-us]"), us = !!tick && tick.checked; S.invited = false; if (V.setFrom) V.setFrom(cc, "globe"); if (tick) V.setUs(us, "join"); V.track("world_join", { cc });
         if (!S.id) { if (joinHere(cc)) { all(cc); if (S.lost) start(S.lost); } else { S.invited = true; say(r, W(r).full); } return; }
-        S.me = S.me || uuid(); kept("pl-trip:" + S.id, S.me); send("join", { cc }).then(() => { if (!me()) { S.invited = true; roots.forEach(invited); say(r, W(r).off); } }); return; }
+        S.me = S.me || uuid(); kept("pl-trip:" + S.id, S.me); send("join", { cc, us }).then(() => { if (!me()) { S.invited = true; roots.forEach(invited); say(r, W(r).off); } }); return; }
       if (b("[data-shut]")) { pick(null); return; }
       if (b("[data-every]")) { S.all = !S.all; roots.forEach(places); return; }
       if (b("[data-invite]")) { invite(r, false); return; }
@@ -416,10 +434,8 @@
   const say = (r, t) => { const el = r.querySelector("[data-say]"); if (el) { el.textContent = t; el.hidden = !t; } };
 
   /* what the address says of a trip: its ten letters, and the passports that came with them */
-  const said = () => /^(?:([a-z2-9]{10})(?=\.|$)|with=)\.?([A-Z.]*)$/.exec(location.hash.slice(1)) || [, "", ""];
-  /* opened from a friend's link: the invitation stands in its place from the first moment, so nothing under it moves when the
-     answers arrive and the passport fills in */
-  { const [, id, carried] = said(); if (id ? !kept("pl-trip:" + id) : carried) for (const r of roots) { const el = r.querySelector("[data-come]"), w = W(r); if (el) { el.hidden = false; el.innerHTML = `<p><b>${w.come}</b><span>${w.come_p}</span></p><div class="wd-j"><button type="button" class="wd-j-p" disabled aria-hidden="true"><span></span></button><button type="button" class="gv-btn" disabled>${w.join}</button></div>`; } } }
+  const said = () => /^(?:([a-z2-9]{10})(?=\.|$)|with=)\.?([A-Z.-]*)$/.exec(location.hash.slice(1)) || [, "", ""];
+  // opened from a friend's link, the invitation is in the page before the first paint (site/asked.js), and filled in here
 
   /* ---- the start: the passport the page already knows, or the trip in the address */
   async function begin() {
@@ -435,13 +451,14 @@
       } catch (e) { S.id = ""; S.me = ""; S.lost = carried ? id : ""; if (e.message === "gone" && !carried) roots.forEach(r => say(r, W(r).gone)); }
     }
     // no trip to be had from the server: the passports the link carries, and whoever opens it is asked for theirs
-    if (!S.people.length) (carried || "").split(".").filter(isPassport).slice(0, MOST).forEach(cc => S.people.push(person(cc)));
-    if (!S.people.length) S.people.push(person(isPassport(S.guess) ? S.guess : "US", { mine: true }));
+    if (!S.people.length) (carried || "").split(".").map(x => x.split("-")).filter(x => isPassport(x[0])).slice(0, MOST).forEach(([cc, us]) => S.people.push(person(cc, { us: us === "US" })));
+    if (!S.people.length) { const cc = isPassport(S.guess) ? S.guess : "US"; S.people.push(person(cc, { mine: true, us: V.us() && cc !== "US" })); }
     else if (!S.id) { if (own) { joinHere(isPassport(S.guess) ? S.guess : S.people[0].cc); start(S.lost); } else S.invited = true; }
     all(); for (const r of roots) { r.classList.add("wd-ready"); if (r.offsetParent && S.near) globe(r); }
     // the passport changed in the search above changes here too, and a trip read just now turns its place
-    V.hear(read => { if (read && S.ways[read]) { delete S.ways[read]; if (passports().includes(read)) { work(); soft(); } }
-      const f = V.from(), m = me(); if (f && m && f !== m.cc && !S.id) { m.cc = f; all(f); for (const r of roots) if (r._g && !S.at) r._g.look(f); } });
+    V.hear(read => { if (read && (S.ways[read] || S.ways[read + "+"])) { forget(read); if (passports().includes(read)) { work(); soft(); } }
+      const u = me(); if (u && V.us() !== u.us && u.cc !== "US") hasUs(u, V.us(), "answer");
+      const f = V.from(), m = me(); if (f && m && f !== m.cc && !S.id) { Object.assign(m, { cc: f, us: V.us() && f !== "US" }); all(f); for (const r of roots) if (r._g && !S.at) r._g.look(f); } });
   }
   const near = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { S.near = true; begin().then(() => { if (S.group && S.codes.length) globe(e.target); }); } }, { rootMargin: "700px 0px" });
   roots.forEach(r => near.observe(r));

@@ -1276,9 +1276,10 @@ product. Make visas 100,000x better." None of the companies he named sells trave
 | Deciding together | Airbnb: one shared list, everybody marks what they like | Nothing to share but the page | One link with no account and no names: everyone adds their own passport in their own language and marks where they want to go, and all the screens follow; it opens with our server out of reach | 9.4 |
 | Something to send | A result card made for a phone | A link | The globe on its greenest side, the count and a code to scan, drawn on the phone; pressed and held inside WeChat; the phone's own share sheet opens on the press | 9.4 |
 | The answer | iVisa and Atlys: nationality and destination, then a page | After choosing both | Before: a word on each shortcut and beside every place in the list; "Bali" and "清迈" find their country | 9.5 |
+| A visa already in the passport | The maps have a separate checker for it, or a footnote | Not asked: a Mexican visa was offered to people Mexico asks none of | One small "US visa" under a face: ten more places for an Indian passport, each on its government's own words; asked before a price | 9.4 |
 | Trips with a settled answer | Not said | 79% of all; the popular ones not counted | 98.7% of 6,016 popular trips; Odelia reads the other 77 before anyone asks, twelve a day | 9.2 |
 | Getting the visa from there | A family applies in one go at Atlys | One traveler, one order | The place's card says who needs one, and each opens their own; one order for several people isn't there | 8.8 |
 | After paying | A referral code | Nothing | "Is anyone coming with you?": the place, for their own passport | 9.2 |
 
 Overall 9.3. What holds it under 9.5: no group outside the company has used a link yet; it was tried on emulated phones and not on
-a founder's; one payment for a whole family isn't built; and what a visa already in the passport opens elsewhere isn't answered.
+a founder's; one payment for a whole family isn't built; and of the visas a traveler may already hold, only a United States one is asked about.

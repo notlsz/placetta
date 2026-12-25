@@ -11,7 +11,7 @@ html[lang^="zh"] .gv .wd-head h1{font-size:clamp(32px,4.6vw,60px);line-height:1.
 .gv .wd-head .gv-sub{margin-top:14px;max-width:30em;text-wrap:balance}
 
 /* who is going */
-.gv .wd-people{display:flex;flex-direction:row;gap:8px;margin:0;padding:6px 0 2px;list-style:none;overflow-x:auto;scrollbar-width:none}
+.gv .wd-people{display:flex;flex-direction:row;gap:8px;margin:0;padding:6px 0 6px;list-style:none;overflow-x:auto;scrollbar-width:none}
 .wd-people::-webkit-scrollbar{display:none}
 .wd-p{position:relative;flex:none}
 .wd-who{display:flex;flex-direction:column;align-items:center;gap:0;box-sizing:border-box;width:96px;margin:0;padding:6px 4px 8px;border:0;border-radius:18px;background:transparent;font-family:var(--sans);color:var(--fg);text-align:center}
@@ -29,6 +29,18 @@ button.wd-who:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
 .wd-x{display:grid;place-items:center;width:32px;height:32px;margin:0;padding:0;border:0;background:transparent;color:var(--fg2);cursor:pointer}
 .wd-x:hover{color:var(--fg)}
 .wd-x:focus-visible{outline:2px solid var(--fg);outline-offset:-2px;border-radius:10px}
+.wd-us{display:flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;height:32px;margin:0 auto;padding:0 11px 0 8px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(20,20,19,.16);font:500 13px/18px var(--sans);color:var(--fg2);white-space:nowrap;cursor:pointer;transition:background-color .15s,color .15s}
+html[lang^="zh"] .wd-us{font-family:var(--zh)}
+button.wd-us{position:relative}
+button.wd-us::after{content:"";position:absolute;inset:-6px -4px}
+button.wd-us:hover{color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.wd-us[aria-pressed="true"],.wd-us-on{background:#E3F4E9;box-shadow:none;color:#1C6B3C}
+.wd-us:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.wd-us-on{cursor:default}
+.wd-j-us{display:flex;align-items:center;gap:10px;flex:1 1 100%;min-height:32px;font-size:15px;line-height:22px;color:var(--fg);cursor:pointer}
+.wd-j-us input{flex:none;width:20px;height:20px;margin:0;accent-color:#0F0E0D}
+.gv .wd-c-us{margin:10px 0 0;font-size:14px;line-height:20px;color:var(--fg2)}
+.wd-c-us a{color:var(--fg);text-underline-offset:3px}
 .wd-p .wd-x{position:absolute;top:-6px;right:-6px}
 @media (hover:hover) and (pointer:fine){.wd-p .wd-x{opacity:0;transition:opacity .15s}.wd-p:hover .wd-x,.wd-p .wd-x:focus-visible{opacity:1}}
 .wd-ready .wd-p{animation:wd-pop .5s cubic-bezier(.2,1.5,.4,1) both}
@@ -96,6 +108,9 @@ html[lang^="zh"] .wd-k{font-family:var(--zh)}
 /* a friend who opened the link */
 .wd-come{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding:16px 18px;border-radius:20px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(20,20,19,.08),0 18px 40px -22px rgba(18,28,54,.34)}
 .wd-come[hidden]{display:none}
+/* before the first paint (site/asked.js): the invitation as it will stand, and room for the question about a US visa where it is asked */
+.wd-asked .wd-come[hidden]{display:flex!important}
+.wd-asked:not(.wd-asked-us) .wd-come[hidden] .wd-j-us{display:none}
 .gv .wd-come p{display:flex;flex-direction:column;gap:2px;margin:0;font-size:15px;line-height:22px;color:var(--fg2)}
 .wd-come p span{text-wrap:balance}
 .wd-come p b{font-size:17px;font-weight:600;line-height:24px;color:var(--fg)}
@@ -138,6 +153,7 @@ html[lang^="zh"] .wd-every{font-family:var(--zh)}
 html[lang^="zh"] .vz-on button{font-family:var(--zh)}
 .vz-on button:hover{background:#FFFFFF}
 .vz-on button:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+.vz-on svg,.vz-on img{flex:none}
 .vz-on svg{margin-left:4px}
 @media (max-width:480px){.vz-on{flex-wrap:nowrap}.vz-on button{flex:1 1 auto;justify-content:center;min-width:0;padding:0 12px;font-size:14px;white-space:nowrap}.vz-on img{width:24px;height:24px}}
 

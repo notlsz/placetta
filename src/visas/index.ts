@@ -13,7 +13,7 @@ import { VISA_PORTAL_OF } from "../forms/visaPortals";
 import { US_STATE_NAMES } from "../forms/usplace";
 import NEED_FILE from "./need.json";
 import { arrivalCard, type ArrivalCard } from "./arrival";
-import { answerFor, ETA_PAGE, govSays, PERMITS, PLACE_AS, type Answer, type GovSays, type NeedRoute, type NeedTable } from "./need";
+import { answerFor, ETA_PAGE, govSays, heldSays, PERMITS, PLACE_AS, type Answer, type GovSays, type HeldSays, type NeedRoute, type NeedTable } from "./need";
 import { NOT_SOLD, visaMarks } from "./sell";
 
 /** Countries the forms library doesn't name (it has no filings there yet) but a visa route here covers. */
@@ -307,7 +307,9 @@ const RECORD_SAYS = B("This comes from the public record of entry rules, the sam
 const RECORD_FORM = B("Some countries also ask every visitor for a free arrival form online.", "有些国家还要求所有旅客在线填写免费的入境申报。");
 /** gov: the government's own words, in the record's place where they settle the trip. card: the form this passport fills in
  *  online before landing, visa or none (src/visas/arrival.ts). */
-export type VisitNeed = { answer: Answer<NeedRoute & { opt?: VisaOption }>; say: Bi; record: boolean; list: boolean; page?: string; named: VisaOption[]; gov?: GovSays; card?: ArrivalCard };
+export type VisitNeed = { answer: Answer<NeedRoute & { opt?: VisaOption }>; say: Bi; record: boolean; list: boolean; page?: string; named: VisaOption[]; gov?: GovSays; card?: ArrivalCard; us?: HeldSays };
+/** "a US visa", "my green card", "美国签证": something the traveler holds, when the question also names somewhere else to go. */
+const US_HELD = /\b(?:an?\s+|my\s+)?(?:valid\s+)?(?:u\.?s\.?(?:a\.?)?|united states|american)\s+(?:(?:tourist|visitor|student|work|multiple[- ]entry|b1\/?b2|f-?1|h-?1b|l-?1|j-?1|o-?1)\s+)?visas?\b|\bgreen[ -]?cards?\b|美[国國]的?(?:有效|旅游|旅遊|商务|商務|学生|學生|工作)?[签簽][证證]|美[签簽]|[绿綠]卡/gi;
 export function visitNeed(to: string, from: string, today: string): VisitNeed {
   const held = !!adviserRule(PLACE_AS[to] === "GB" ? "GB" : to, today) || !!NOT_SOLD[to], place = held ? { advise: 1 } : undefined;
   const routes = visaRoutes({ to, today, purpose: "visit" }).map(x => ({ ...visaMarks({ id: x.route.id, name: [x.route.name.en], online: VISA_PORTAL_OF[x.route.id] ? 1 : 0, only: x.route.only?.nationals, notFor: x.route.notFor }, place), opt: x }));
@@ -332,7 +334,9 @@ export function visitNeed(to: string, from: string, today: string): VisitNeed {
   const gov = a.st === "own" || k === "changed" ? null : govSays(NEED, from, to), there = k === "arrival" && (a.r0?.on ?? "").includes("a");
   const record = !a.move && !gov && !there && !["own", "permit", "changed"].includes(k) && !(a.st === "own") && !a.r0?.full;
   const card = k === "no" || k === "permit" ? null : arrivalCard(to, from);
-  return { answer: a, say: k === "need" && a.needs === "arr_too" ? B(`${says.need.en} It can usually be had on arrival too.`, `${says.need.zh}通常也可办理落地签证。`) : says[k], record, page: gov ? gov.url : k === "eta" && eta ? eta[1] : (a.r0 ?? (a.st === "own" ? a.r : null))?.opt?.route.url, list: !!a.r0?.full || a.st === "own" || there, named, ...(gov ? { gov } : {}), ...(card ? { card } : {}) };
+  // a United States visa or green card that does for this trip: said wherever something would otherwise be applied for
+  const us = held || ["free", "move", "no", "permit"].includes(k) ? null : heldSays(from, to);
+  return { answer: a, say: k === "need" && a.needs === "arr_too" ? B(`${says.need.en} It can usually be had on arrival too.`, `${says.need.zh}通常也可办理落地签证。`) : says[k], record, page: gov ? gov.url : k === "eta" && eta ? eta[1] : (a.r0 ?? (a.st === "own" ? a.r : null))?.opt?.route.url, list: !!a.r0?.full || a.st === "own" || there, named, ...(gov ? { gov } : {}), ...(card ? { card } : {}), ...(us ? { us } : {}) };
 }
 
 export type VisaAnswer = { country: string; from?: string; purpose: Purpose; covered: boolean; text: Bi; texts: Bi[]; sources: Cite[]; routes: string[] };
@@ -350,7 +354,9 @@ export function visaAnswer(q: string, o: { home?: string; today?: string } = {})
     }
   }
   const today = o.today ?? new Date().toISOString().slice(0, 10);
-  const nat = nationalityIn(q);
+  // "a Chinese passport and a US visa, to Mexico": the visa is something they hold, not where they are going
+  const bare = nationalityIn(q.replace(US_HELD, " ")), else_ = US_HELD.test(q) ? countryOf(bare.rest) : undefined, holds = !!else_ && else_ !== "US"; US_HELD.lastIndex = 0;
+  const nat = holds ? bare : nationalityIn(q);
   const to = countryOf(nat.rest) ?? (o.home ? countryOf(o.home) : undefined);
   if (!to) return null;
   const purpose = purposeOf(q), visit = purpose === "visit";
@@ -361,7 +367,11 @@ export function visaAnswer(q: string, o: { home?: string; today?: string } = {})
   // what every visitor fills in before landing, and what the answer rests on: the government's own words, or the record
   const card = need?.card ? [B(`Before landing: ${need.card.say.en} The form: ${need.card.url}`, `落地前：${need.card.say.zh}填写网址：${need.card.url}`)] : [];
   const rests = need?.gov ? [need.gov.say] : need?.record ? [need.card ? RECORD_SAYS : B(`${RECORD_SAYS.en} ${RECORD_FORM.en}`, RECORD_SAYS.zh + RECORD_FORM.zh)] : [];
-  const govPage: Cite[] = need?.gov ? [{ title: `${name.en.replace(/^the /, "The ")}: the government's page`, url: need.gov.url }] : [];
+  const usPage: Cite[] = need?.us ? [{ title: `${name.en.replace(/^the /, "The ")}: on a United States visa already held`, url: need.us.url }] : [];
+  const govPage: Cite[] = [...(need?.gov ? [{ title: `${name.en.replace(/^the /, "The ")}: the government's page`, url: need.gov.url }] : []), ...usPage];
+  // they said they hold one, and it does for this trip: that is the answer, and nothing is offered
+  if (need?.us && holds) return { country: to, from: nat.code, purpose, covered: true, ...joined([B(`Your United States visa or green card can take the place of a visa for ${name.en}. ${need.us.say.en}`, `持有美国签证或绿卡，前往${name.zh}可以不用另办签证。${need.us.say.zh}`), ...card]), sources: usPage, routes: [] };
+  if (need?.us) rests.unshift(B(`If you have a United States visa or green card, you may not need this one. ${need.us.say.en}`, `如果您持有美国签证或绿卡，可能不需要另办签证。${need.us.say.zh}`));
   // the rule moved, or no record has it: nothing is answered at once; the government's page is read first
   if (need?.answer.st === "changed") return { country: to, from: nat.code, purpose, covered: false, ...joined([need.say, ...card]), sources: [], routes: [] };
   if (!all.length) {

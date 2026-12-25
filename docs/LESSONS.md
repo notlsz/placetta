@@ -15563,3 +15563,10 @@ it goes to Files, where nobody looks for a picture.
 Why: it was tried in a phone-sized Chrome.
 Rule: a thing made to be sent is tried where it is sent. Inside another app's browser the picture is pressed and held, which works only
 when it is in its own address (data:), and the page says so; an iPhone keeps it from its share sheet.
+
+## 2026-12-25: a visa sold to somebody who may already hold what does in its place
+What was wrong: a Chinese or Indian traveler going to Mexico was offered a Mexican visa for $49. Mexico asks for none from anybody who
+holds a valid United States visa, and most of our visitors on those passports live in the United States. Nobody had bought one.
+Why: the question was "does this passport need a visa?", and the answer was right for the passport. What else is in it was never asked.
+Rule: before a price, the page asks whatever would make the thing unnecessary. A rule read about one country is read to its
+exceptions, and an exception most of our customers fall under is a question on the page, not a line in its notes.

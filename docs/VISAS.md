@@ -740,7 +740,7 @@ passport begins the trip again under the same ten letters, so everyone with the 
 compares 54,250 of them. For several people the one with the most to do decides. A place with no settled record is never green:
 the line under the globe says how many there are, and how many turn a passport away. "Do not travel" places come last in the row.
 
-**What is kept.** The trip's ten letters, for each person a country code, the places they marked, and a key made on their phone
+**What is kept.** The trip's ten letters, for each person a country code, whether they have a US visa, the places they marked, and a key made on their phone
 that is never shown to anyone (`public.visa_groups`, `visa_group_people`, 20261225010000_visa_groups.sql). No name, no email, no
 passport number, no address. One function reads and writes it (`visa_group`): twelve people a trip, 240 changes an hour on a link,
 forty new links an hour from one address, 4,000 a day in all, and a trip nobody opens for 180 days is deleted. An empty or failed
@@ -752,8 +752,8 @@ Netherlands stand on their own, Crimea with Ukraine. It is drawn on a plain canv
 graphics card, holds still when less motion is asked for, and draws nothing while it is off the screen. The faces are
 Microsoft's Fluent emoji (MIT, `site/img/friends/LICENSE`).
 
-**Not done.** What a visa already in a passport opens elsewhere (a valid US visa admits its holder to a dozen countries): it needs
-each government's own page first. Two passports held by one person: the page says to try each and keep the one that turns more
+**Not done.** What a Schengen, British, Canadian or Japanese visa opens elsewhere (a US visa is in, below): the ten governments
+below name most of them on the same pages. Two passports held by one person: the page says to try each and keep the one that turns more
 of the globe green.
 
 ## Read ahead (2026-12-24)
@@ -768,3 +768,38 @@ day at most, about $1.20, and each again after three weeks. What a reading settl
 tourists from outside Africa must"), the reading is kept as part of an answer and settles nothing (`heldTo` in
 supabase/functions/research/logic.ts). On December 24 a page for travelers from outside Africa had told Nigerians they need an
 authorization for Kenya, which lets them in without one.
+
+## With a US visa (2026-12-25)
+
+Most people who will share a trip here live in the United States: an American, a friend on a student visa, a friend with a green
+card. Until today the globe showed all of them Mexico in white, and the search offered a Chinese passport a Mexican visa for $49,
+though Mexico asks none of anybody who holds a valid United States visa.
+
+**The rule** (`US_VISA` in src/visas/need.ts, `heldSays`; the page's copy is `HELD` in site/visas.js, compared on every trip by
+`npm run test:visas`). Ten places, each with that government's own sentence, its page, the days where it says them, and its
+conditions in plain words: Mexico, Costa Rica, Panama, the Dominican Republic, Belize, Albania (not for Iranian passports),
+Montenegro, Serbia, Georgia, and Peru for Chinese and Indian passports. A green card counts at all of them. It only ever opens a
+place: it never changes an answer that needs no visa already, a permit, or an entry that is barred.
+
+| | Passport alone | With a US visa |
+|---|---|---|
+| China | 44 places with no visa | 51 |
+| India | 23 | 33 |
+| An American, a Chinese and an Indian friend, together | 15 | 25 |
+
+**Where it is asked.**
+
+- On /visas, before a price: "Have a US visa or green card?" where it does something for that passport and place. "Yes" shows that
+  government's words and takes the price away; said once, it holds for every place, on that device only (`pl-us`).
+- On the globe, a small "US visa" under each face it opens two places or more for. Everybody says it for themselves, and for a
+  friend they added; whoever joins is asked with their passport. The place's card gives the government's condition.
+- In a link: `#k3v9x2m7qa.US.CN-US`. On the server: `visa_group_people.us`, yes or no (20261225030000_visa_group_us.sql). Never a
+  number, a kind or a date, and never for an American passport.
+- Odelia: "I have a Chinese passport and a US visa. Do I need a visa for Mexico?" is about Mexico, and the visa is the answer. "Do I
+  need a US visa?" is still about the United States. Whoever doesn't say they have one is told what it would do.
+- The app's "Get a visa" sheet, and the ten countries' own pages (/visas/mexico, "With a US visa or green card").
+
+**Sources.** Read on 2026-12-25 in the search engine's copy of each page, so they carry no "seen at source" stamp, but for the
+Dominican Republic's and Belize's, which are sentences the library reads every night. Colombia names the same visas for some
+passports in Resolution 5488 of 2022; its page couldn't be opened that day, so it isn't here. Next: `npm run proof:read` on the
+eight, then the other visas the same pages name.

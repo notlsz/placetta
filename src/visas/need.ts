@@ -55,6 +55,39 @@ export const govSays = (t: NeedTable, from: string, to: string): GovSays | null 
   return g && g.c === letterOf(t, from, to) ? g : null;
 };
 
+/** A United States visa or green card in the traveler's hands that does in place of a visa for this trip (docs/VISAS.md, "With a
+ *  US visa"): what the government that is visited says of it in plain words with its conditions, its own sentence and its page.
+ *  `days` the longest stay where it says one, `only` the passports it covers, `not` the ones it leaves out. Nothing is sold to
+ *  somebody who has one. Read on 2026-12-25 in the search engine's copy of each page; the Dominican Republic's and Belize's are
+ *  sentences the library reads every night (src/visas/world.ts). */
+export type HeldSays = { say: Bi; quote: string; url: string; days?: number; only?: string[]; not?: string[] };
+export const US_VISA: Record<string, HeldSays> = {
+  MX: { days: 180, say: B("Mexico asks for no visa of its own while your United States visa or green card is valid, for visits up to 180 days.", "美国签证或绿卡在有效期内，即可免签入境墨西哥，停留不超过 180 天。"),
+    quote: "All foreign visitors, regardless of their nationality, traveling to Mexico for tourism, business or in transit to another destination, are exempt from presenting a Mexican visa as long as they have a valid visa issued by any the following countries: Canada, Japan, the United States of America, the United Kingdom or any of the countries comprising the Schengen Area", url: "https://consulmex.sre.gob.mx/toronto/index.php/en/servicesforeigners/visas?id=225" },
+  CR: { say: B("Costa Rica asks for no visa of its own if your United States visa or residence allows several entries and is still valid.", "持允许多次入境且仍在有效期内的美国签证或居留许可，即可免签入境哥斯达黎加。"),
+    quote: "Las personas nacionales de los países con requerimiento de visa consular o restringida que cumplan con alguna de las excepciones establecidas a continuación, podrán prescindir de las visas consulares o visas restringidas para ingresar a territorio costarricense", url: "https://migracion.go.cr/visas/" },
+  PA: { say: B("Panama lets you in on a United States visa that allows several entries, has been used there before and has six more months to run, or on a green card.", "持多次入境美国签证（曾在美国使用过，且入境巴拿马时有效期不少于六个月）或绿卡，即可免签入境巴拿马。"),
+    quote: "The visa granted by the countries mentioned in the previous article must be a multiple entry visa, has been used previously in the territory of the granting State and its validity shall not be less than six (6) months at the time of entering Panamanian territory.", url: "https://www.embassyofpanama.org/visas-1" },
+  DO: { say: B("With a United States visa that allows several entries, or a green card, the Dominican Republic asks only for your passport and its tourist card.", "持多次入境美国签证或绿卡，入境多米尼加只需护照和旅游卡。"),
+    quote: "Pueden ingresar solo con pasaporte válido y una Tarjeta de Turismo para fines turísticos.", url: "https://servicios360.mirex.gob.do/visas/" },
+  BZ: { days: 30, say: B("Belize asks for no visa for visits up to 30 days if your United States visa allows several entries, or you have a green card.", "持多次入境美国签证或绿卡，可免签入境伯利兹，停留不超过 30 天。"),
+    quote: "Exemption for Belize Entry Visa for visits not exceeding 30 days.", url: "https://immigration.gov.bz/visa/visa-who-qualify/" },
+  AL: { days: 90, not: ["IR"], say: B("Albania asks for no visa if your United States visa allows several entries and you've already used it there, or you have a green card.", "持多次入境且曾在美国使用过的美国签证，或持绿卡，即可免签入境阿尔巴尼亚。"),
+    quote: "Foreign nationals holding a valid multiple-entry visa or valid residence permit, including documents issued in electronic format, by a Member State of the European Union, the United States of America, or the United Kingdom of Great Britain and Northern Ireland.", url: "https://punetejashtme.gov.al/en/regjimi-i-vizave-per-te-huajt/" },
+  ME: { days: 30, say: B("Montenegro asks for no visa while your United States visa or green card is valid, for visits up to 30 days.", "美国签证或绿卡在有效期内，即可免签入境黑山，停留不超过 30 天。"),
+    quote: "Holders of travel documents with a valid Schengen visa, a valid visa from the United States, the United Kingdom of Great Britain and Northern Ireland, or the Republic of Ireland, as well as residence permits from those countries, may enter and stay in, or transit through, the territory of Montenegro for up to 30 days", url: "https://www.gov.me/en/diplomatic-missions/embassies-and-consulates-of-montenegro/united-kingdom-of-great-britain-and-northern-ireland" },
+  RS: { days: 90, say: B("Serbia asks for no visa while your United States visa or green card is valid, for visits up to 90 days in six months.", "美国签证或绿卡在有效期内，即可免签入境塞尔维亚，六个月内停留不超过 90 天。"),
+    quote: "On basis of this decision, the above-mentioned categories of foreign nationals may, without prior visa application, enter, transit and stay in the Republic of Serbia up to 90 days during a six-month period, and within validity of said visas", url: "https://www.mfa.gov.rs/en/citizens/travel-serbia/visa-requirements" },
+  GE: { days: 90, say: B("Georgia asks for no visa while your United States visa or green card is valid, for visits up to 90 days in any 180.", "美国签证或绿卡在有效期内，即可免签入境格鲁吉亚，任意 180 天内停留不超过 90 天。"),
+    quote: "Aliens holding a visa and/or a residence permit of any country listed in the annex may enter and stay in Georgia without visa for 90 calendar days in any 180-day period.", url: "https://matsne.gov.ge/en/document/view/2867377" },
+  PE: { only: ["CN", "IN"], say: B("Chinese and Indian citizens visit Peru with no visa of its own on a United States visa with at least six more months to run, or a green card.", "中国和印度公民持有效期不少于六个月的美国签证或绿卡，即可免签入境秘鲁。"),
+    quote: "Holders of a visa, with at least six (6) months of validity, for the United States of America, Canada, the United Kingdom of Great Britain and Northern Ireland, Australia or of a state that belongs to the Schengen area.", url: "https://www.consulado.pe/es/hamburgo/tramite/Paginas/Visas/Issuance-of-Business-Visa.aspx" },
+};
+/** What a United States visa or green card does for a trip on this passport, or null. */
+export const heldSays = (from: string, to: string): HeldSays | null => {
+  const h = US_VISA[to]; return h && from && from !== "US" && from !== to && (!h.only || h.only.includes(from)) && !(h.not ?? []).includes(from) ? h : null;
+};
+
 /** A government's list of who enters without a visa that names everyone it covers: a passport not on it needs one. */
 export const FULL = new Set(["eu-visa-exempt", "jp-visa-exempt", "gb-eta"]);
 
