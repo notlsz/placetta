@@ -15959,3 +15959,15 @@ and the day. "Varies" is 2.9% of lines now, each over a note that says how. Stil
 Found on the way: Hong Kong's total added up forming a company there and registering one from abroad, which nobody does both of. And
 "Official page" led to the portal's sign-in where the agency has a page about the filing: both are linked now, each by its name.
 Rule: a blank in the library says why it is blank. One word for what we know and for what we don't is an answer to neither.
+
+## 2026-12-25: a night's break on another name of the site was read as a rule gone (the fourth notice the list of words missed)
+What was wrong: Thailand's foreign ministry closed every embassy's site from 15:00 UTC for a night. Each page, the one that holds China's
+visa-free entry too, was sent to maintenance-page.thaiembassy.org/, which answered 200 with the hours ("System maintenance is scheduled
+to improve performance"). The nightly sweep called the rule changed, high ("Quality sweep: facts to re-read"). The sentence had been
+read on its page eleven hours before. Nobody was told anything wrong: the plan kept its sentence.
+Why: the words were not on the list ("under maintenance" was, "maintenance is scheduled" wasn't), and the rule that doesn't depend on
+words, a link that ended on its site's home page, asked for the same host. The break stood on another name of the same site.
+Rule: a site is one site under its names: the same host, a name under it, or two names under a parent that is the site's own. A
+country's shelf (go.th, gov.uk) is not a site, so one ministry's page that ends on another's home page is still read as it is. In both
+readers (`sentHome` in src/qa/sweep.ts, `sent_home` in scripts/eval/proof-read.py), with the notice's words added to both lists.
+`npm run test:lessons`, "re-read: a site's page that ended on the home page of the site's other name, or on the hours of a break".

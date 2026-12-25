@@ -483,6 +483,38 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     return (downPage(page.text) === notice && is[0] === unread && sweepOk && held === null && own) || `${name}: down ${downPage(page.text)}, sent home ${sentHome(ASKED, landed)}, proof-read walled ${is[0]}, sweep ${f?.kind}/${f?.severity}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
 
+// 2026-12-25: Thailand's foreign ministry closed every embassy's site for a night and sent each page to another name of
+// the same site, maintenance-page.thaiembassy.org/, which answered 200 with the hours of the break ("System maintenance is
+// scheduled to improve performance"). Neither the words nor the address were held (the home page was on another host),
+// and the sweep called China's visa-free entry to Thailand changed, high. A site is one site under its names; a
+// country's shelf (go.th, gov.uk) is not a site, so one ministry's page that ends on another's home page is still read.
+{
+  const NOTICE = "กระทรวงการต่างประเทศ Ministry of Foreign Affairs of the Kingdom of Thailand ปิดปรับปรุงระบบชั่วคราวเพื่อเพิ่มประสิทธิภาพ ในวันที่ 25–26 ธ.ค. 2569 เวลา 22.00 – 08.00 น. (เวลาประเทศไทย) System maintenance is scheduled to improve performance. 25 DEC 2026, 22:00 hrs. – 26 DEC 2026, 08:00 hrs. (Thailand time, GMT+7)";
+  const PAD = "Copyright 2012–2024 Ministry of Foreign Affairs, Kingdom of Thailand. All rights reserved. Sri Ayudhya Road, Bangkok 10400. ".repeat(14);
+  const OTHER = "Royal Thai Embassy news, consular services, visas for foreigners, legalization and Thai passports. ".repeat(40);
+  const Q = "will be exempted from visa requirement for entry into, exit from, or transit through the Kingdom of Thailand for each single stay not exceeding thirty (30) days";
+  const ASKED = "https://hochiminh.thaiembassy.example.org/th/content/agreement-between-the-government-of-the-kingdom-of";
+  // [name, the address asked, the page's words, where the read ended, is it a page not read, is it the site's own notice]
+  const cases: [string, string, string, string, boolean, boolean][] = [
+    ["the night's break as served, on the site's other name", ASKED, `${NOTICE} ${PAD}`, "https://maintenance-page.thaiembassy.example.org/", true, true],
+    ["the same words at the page's own address", ASKED, `${NOTICE} ${PAD}`, ASKED, true, true],
+    ["sent to the site's other name with no notice at all", ASKED, OTHER, "https://maintenance-page.thaiembassy.example.org/", true, false],
+    ["sent up to the name the embassy's own sits under", ASKED, OTHER, "https://www.thaiembassy.example.org/en/", true, false],
+    ["a ministry's page that ended on another ministry's home page", "https://www.mfa.go.th/en/page/visa-exemption", OTHER, "https://www.immigration.go.th/", false, false],
+    ["the page at its own address, without the sentence", ASKED, OTHER, ASKED, false, false],
+    ["the page moved to another page of the site's other name", ASKED, OTHER, "https://consular.thaiembassy.example.org/th/content/agreement", false, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nout=[]\nfor asked,t,landed in json.load(sys.stdin):\n    m.SENT_HOME.clear()\n    if m.sent_home(asked,landed): m.SENT_HOME.add(asked)\n    out.append(bool(m.walled(t,asked)))\nprint(json.dumps(out))"], { input: JSON.stringify(cases.map(c => [c[1], c[2], c[3]])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a site's page that ended on the home page of the site's other name, or on the hours of a break, is a page not read in both readers", cases.map((c, i) => [...c, got[i]] as const), ([name, asked, t, landed, unread, notice, is]) => {
+    const proof = { id: "visa:th-cn-visa-free", url: asked, quote: Q, checked: "2026-12-24" };
+    const page = { status: 200, text: `<html><head><title>กระทรวงการต่างประเทศ</title></head><body><p>${t}</p></body></html>`, url: landed };
+    const f = sweepFinding(proof, page, "2026-12-25");
+    const sweepOk = !unread ? f?.kind === "drift" && f.severity === "high" : f?.kind === "unreachable" && f.severity === (notice ? "low" : "medium");
+    const held = sweepFinding(proof, { ...page, text: `<p>${t} ${Q}</p>` }, "2026-12-25");
+    return (downPage(page.text) === notice && is === unread && sweepOk && held === null) || `${name}: down ${downPage(page.text)}, sent home ${sentHome(asked, landed)}, proof-read walled ${is}, sweep ${f?.kind}/${f?.severity}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
+
 // 2026-12-09: the autonomy builder read its one new proof (New York City's Place of Assembly page) with proof-read.py
 // against the real log and checks files, and the script wrote a log of one entry and a checks file of one claim: every
 // other claim in the app would have abstained. A read of fewer than half the log keeps every entry it didn't read; a

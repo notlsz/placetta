@@ -108,7 +108,7 @@ export function gatePage(html: string): boolean {
  *  wasn't read, which is not the rule changing: read as drift, the Mississippi notice failed the nightly two nights
  *  running. Short pages only, so a real page that mentions maintenance is still read. The same words as WALL's stand-ins
  *  in scripts/eval/proof-read.py: the two readers judge the same pages. */
-const DOWN = /portail de secours|temporarily (?:unavailable|offline|out of service)|(?:under|down for|en cours de) maintenance|(?:services?|systems?|website|site|portal) (?:is|are) (?:currently |temporarily )?offline|(?:taken|took|brought) [^.]{0,80}offline|unavailable until further notice|prac(?:e|ami|ach) serwisow|przerw(?:a|y|ie|\u0119) (?:serwisow|techniczn|konserwacyjn)|(?:czasowo|tymczasowo|b\u0119dzie|jest) niedost\u0119pn|wartungsarbeiten|vor\u00fcbergehend nicht (?:verf\u00fcgbar|erreichbar)|temporairement indisponible|(?:en|em|in) (?:mantenimiento|manuten\u00e7\u00e3o|manutenzione)|temporalmente (?:no disponible|fuera de servicio)|temporariamente indispon\u00edvel|temporaneamente non disponibile|tijdelijk niet beschikbaar|\u30e1\u30f3\u30c6\u30ca\u30f3\u30b9\u4e2d|\u7cfb\u7edf\u7ef4\u62a4|\u7cfb\u7d71\u7dad\u8b77|\u7f51\u7ad9\u7ef4\u62a4|\uc810\uac80 ?\uc911|bak\u0131m \u00e7al\u0131\u015fmas\u0131/i;
+const DOWN = /portail de secours|temporarily (?:unavailable|offline|out of service)|(?:under|down for|en cours de) maintenance|maintenance is scheduled|scheduled (?:system |site )?maintenance|\u0e1b\u0e34\u0e14\u0e1b\u0e23\u0e31\u0e1a\u0e1b\u0e23\u0e38\u0e07|(?:services?|systems?|website|site|portal) (?:is|are) (?:currently |temporarily )?offline|(?:taken|took|brought) [^.]{0,80}offline|unavailable until further notice|prac(?:e|ami|ach) serwisow|przerw(?:a|y|ie|\u0119) (?:serwisow|techniczn|konserwacyjn)|(?:czasowo|tymczasowo|b\u0119dzie|jest) niedost\u0119pn|wartungsarbeiten|vor\u00fcbergehend nicht (?:verf\u00fcgbar|erreichbar)|temporairement indisponible|(?:en|em|in) (?:mantenimiento|manuten\u00e7\u00e3o|manutenzione)|temporalmente (?:no disponible|fuera de servicio)|temporariamente indispon\u00edvel|temporaneamente non disponibile|tijdelijk niet beschikbaar|\u30e1\u30f3\u30c6\u30ca\u30f3\u30b9\u4e2d|\u7cfb\u7edf\u7ef4\u62a4|\u7cfb\u7d71\u7dad\u8b77|\u7f51\u7ad9\u7ef4\u62a4|\uc810\uac80 ?\uc911|bak\u0131m \u00e7al\u0131\u015fmas\u0131/i;
 export function downPage(html: string): boolean {
   const t = pageWords(html);
   return t.length < 6000 && DOWN.test(t);
@@ -124,8 +124,16 @@ export function sentHome(asked: string, landed?: string): boolean {
   if (!landed) return false;
   try {
     const a = new URL(asked), l = new URL(landed), host = (h: string) => h.toLowerCase().replace(/^www\./, "");
-    return host(a.hostname) === host(l.hostname) && HOME.test(l.pathname) && !HOME.test(a.pathname);
+    return sameSite(host(a.hostname), host(l.hostname)) && HOME.test(l.pathname) && !HOME.test(a.pathname);
   } catch { return false; }
+}
+/** One site under two names: the same host, a host and one name under it, or two names under one parent that is a
+ *  site's own (thaiembassy.org) and not a country's shelf (gov.uk, go.th). Thailand's foreign ministry sent every
+ *  embassy's page (hochiminh.thaiembassy.org/...) to maintenance-page.thaiembassy.org/ for a night on 2026-12-25. */
+const SHELF = /^(?:gov|govt|go|gob|gouv|gv|co|com|org|or|ac|edu|net|ne|nic|mil|state)\.[a-z]{2}$/;
+function sameSite(a: string, l: string): boolean {
+  const up = (h: string) => h.split(".").slice(1).join("."), own = (h: string) => h.split(".").length >= 2 && !SHELF.test(h);
+  return a === l || (own(a) && up(l) === a) || (own(l) && up(a) === l) || (own(up(a)) && up(a) === up(l));
 }
 
 /** The proof log's verdict on each sentence (scripts/eval/proof-log.json, npm run proof:read): one it last saw only in a
