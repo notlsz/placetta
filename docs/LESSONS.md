@@ -15889,3 +15889,13 @@ The fix: one block a path (`headersOf`). Before it was turned on again, all 16,7
 walked with it in Cloudflare's runtime, every kind of page, its buttons pressed: nothing was refused.
 Rule: a setting translated for another host is tested in that host's reading of it, and looked at once on the live site
 (`curl -I`). That its source is right proves nothing.
+## 2026-12-24: the one page anyone could pay on was about to close onto a mailbox (caught a week before)
+What was wrong: /fda-renewal takes no order after noon on December 31, when a renewal can no longer be sent in time. From that
+minute it said "we can help you register again" and gave an email address. The quarter of facilities that miss the date find
+out in January, with a shipment stopped, and that is when they'd pay most. The page would have sent every one of them away.
+Why: the page was built around its deadline, and its last state was written as an ending. The test asked only that it take no
+order after the date, "with somewhere to write".
+The fix: the registration is a service of its own (/fda-registration), and the renewal's closed card is a button to it. The
+clock turns the pages, not a build: the same bytes are right on both sides of the date, in the guides too (data-due, data-from).
+Rule: whatever closes on a date says what is next, with a price and a button, and the test opens the page on the day after.
+Delaware's page closes the same way in February, onto the state's own site.

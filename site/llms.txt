@@ -23,6 +23,8 @@ Free license guides: 171 cities in 29 countries (55 in the US), 25 kinds of busi
 - [License guides, city by city](https://www.placetta.com/guides/): every city, business and official form
 - [License renewal deadlines](https://www.placetta.com/guides/renewal-deadlines): the US licenses, registrations and yearly reports that fall due on a fixed day, by month, each with its agency's rule (as a calendar file: https://www.placetta.com/guides/renewal-deadlines.ics)
 - [FDA food facility registration renewal](https://www.placetta.com/guides/answers/renew-fda-food-facility-registration): due December 31 of every even-numbered year, how to do it, and what a missed one means
+- [FDA food facility registration, new or expired](https://www.placetta.com/fda-registration): $149 a facility, back in full if the FDA doesn't confirm it; the FDA itself charges nothing
+- [Delaware franchise tax calculator](https://www.placetta.com/delaware): what a Delaware corporation owes by authorized shares and by assumed par value capital, free, and the annual report due March 1 filled in for $99
 - [Full text of the answers and city guides](https://www.placetta.com/llms-full.txt)
 - [Structured data for all guides](https://www.placetta.com/guides/data.json)
 

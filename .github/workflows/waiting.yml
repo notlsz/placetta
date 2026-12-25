@@ -6,6 +6,13 @@ name: Waiting for a person
 on:
   schedule:
     - cron: "13,43 * * * *"
+  # GitHub starts this repository's timed runs when it can: every 15 minutes asked, every 4 to 5 hours had (Dec 24), and this
+  # one hadn't started once in its first two hours. A paid order can't wait that long, so every push asks as well, when its
+  # CI ends and when it's deployed: some forty times on a working day
+  workflow_run:
+    workflows: ["CI", "Deploy site", "IndexNow"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 concurrency:
   group: waiting

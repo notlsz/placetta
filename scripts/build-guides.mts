@@ -1452,11 +1452,18 @@ ${more.html}
   const formDesc = (f: OfficialForm, l: L) => { const name = t(f.title, l); return l === "zh" ? `${t(f.agency, l)}的${name}：谁需要办、如何办理、费用、所需时间${f.fields.length ? "和表格逐行说明" : ""}。` : `${name} from ${t(f.agency, l)}: who files it, how, the fee and how long it takes${f.fields.length ? ", with each line of the form" : ""}.`; };
   formDescs[l] = (() => { const n = new Map<string, number>(); for (const x of FORMS) { const k = formDesc(x, l); n.set(k, (n.get(k) ?? 0) + 1); } return n; })();
   formTitles[l] = (() => { const n = new Map<string, number>(); for (const x of FORMS) { const k = formPlainTitle(x, l); n.set(k, (n.get(k) ?? 0) + 1); } return n; })();
-  /* The renewal Placetta sells in one tap (scripts/seo/fda.mjs, its own page): said where people read about that form, with
-     the free way beside it. After the FDA's deadline the page itself says what is left to do. */
-  const oneTap = (ids: string[]) => !ids.includes("fda-ffr") ? "" : l === "zh"
-    ? `<section class="note" data-due="2026-12-31"><h2>2026 年续期截止 12 月 31 日</h2><p>10 月 1 日之前注册的设施今年都须续期，否则注册失效。<a href="/zh/fda-renewal" data-track="guide_fda_renewal">交给快哉办理，99 美元</a>，也可以在 FDA 官网免费自行办理。</p></section>\n`
-    : `<section class="note" data-due="2026-12-31"><h2>The 2026 renewal closes December 31</h2><p>Every facility registered before October 1 renews this year, or its registration expires. <a href="/fda-renewal" data-track="guide_fda_renewal">Have Placetta do it for $99</a>, or do it yourself, free, on the FDA's site.</p></section>\n`;
+  /* What Placetta sells in one tap on a page of its own (scripts/seo/fda.mjs, scripts/seo/delaware.mjs), said where people
+     read about that form, with the free way beside it. Each has its days: a note is taken off the page once its day has
+     passed (data-due), and one that starts later waits for it (data-from; scripts/guides.js), so a page built before
+     December 31 still sends January's reader to the registration. */
+  const oneTap = (ids: string[]) => ids.includes("de-corp-form") ? (l === "zh"
+    ? `<section class="note" data-due="2027-02-26"><h2>公司年报截止 3 月 1 日</h2><p>特拉华州按授权股数寄账单，一千万股为 85,165 美元；用法律允许的另一种方法计算，通常只需 400 美元。<a href="/zh/delaware" data-track="guide_delaware">免费算一算</a>，也可以由快哉填好年报，99 美元。</p></section>\n`
+    : `<section class="note" data-due="2027-02-26"><h2>The yearly report is due March 1</h2><p>The state bills by authorized shares, $85,165 for ten million. Counted the other way the law allows, it's often $400. <a href="/delaware" data-track="guide_delaware">Count yours free</a>, and have the report filled in for $99 if you like.</p></section>\n`)
+    : !ids.includes("fda-ffr") ? "" : l === "zh"
+    ? `<section class="note" data-from="2027-01-01" hidden><h2>错过了 12 月 31 日？须重新注册</h2><p>FDA 将失效的注册视为未注册。<a href="/zh/fda-registration" data-track="guide_fda_registration">交给快哉重新注册，149 美元</a>，FDA 未予确认则全额退还；也可以在 FDA 官网免费自行办理。</p></section>
+<section class="note" data-due="2026-12-31"><h2>2026 年续期截止 12 月 31 日</h2><p>10 月 1 日之前注册的设施今年都须续期，否则注册失效。<a href="/zh/fda-renewal" data-track="guide_fda_renewal">交给快哉办理，99 美元</a>，也可以在 FDA 官网免费自行办理。</p></section>\n`
+    : `<section class="note" data-from="2027-01-01" hidden><h2>Missed December 31? Register again</h2><p>The FDA counts an expired registration as none. <a href="/fda-registration" data-track="guide_fda_registration">Have Placetta register it again for $149</a>, back in full if the FDA doesn't confirm it, or do it yourself, free, on the FDA's site.</p></section>
+<section class="note" data-due="2026-12-31"><h2>The 2026 renewal closes December 31</h2><p>Every facility registered before October 1 renews this year, or its registration expires. <a href="/fda-renewal" data-track="guide_fda_renewal">Have Placetta do it for $99</a>, or do it yourself, free, on the FDA's site.</p></section>\n`;
   for (const f of FORMS) {
     const name = t(f.title, l);
     const plain = formPlainTitle(f, l);

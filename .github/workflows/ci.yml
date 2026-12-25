@@ -241,8 +241,12 @@ jobs:
       - name: Links land where they point
         run: npm run test:site-links
       # the page that takes a payment in one tap: its price, its dates and every step a buyer walks (docs/LESSONS.md, 2026-12-23)
-      - name: The FDA renewal page sells what it says
+      - name: The FDA pages sell what they say, before the deadline and after it
         run: npm run test:renewal
+      # Delaware's tax, counted in the reader's own browser, is the server's on 600 companies and the state's worked
+      # examples; then the page is walked as a founder walks it (scripts/delaware-page-test.mjs)
+      - name: The Delaware page counts what the law says
+        run: npm run test:delaware
       # the Customers page moves as claude.com/customers does: each beat of a panel's arrival at set times, one panel
       # per push of the wheel, the "Count on Placetta" band arriving when it comes into view, and nothing moving with
       # reduced motion (scripts/count-on-test.mjs; docs/LESSONS.md, 2026-12-07: the hero copied Anthropic's last frame)

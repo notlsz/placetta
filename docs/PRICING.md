@@ -44,6 +44,21 @@ on her own are included in it. The plan preview stays the free entry point. The 
 government fees at cost are the founder's numbers, unchanged: each sits inside the range of the real alternatives
 (`docs/PRICING-RESEARCH.md`).
 
+### Sold on a page of its own (2026-12-23 and 24)
+
+One thing, one price, one button, no account. The catalog is `src/services/sell.ts`; the checkout, its emails and the
+team's steps are `supabase/functions/service`; each page's walk is `npm run test:renewal` or `npm run test:delaware`.
+
+| Page | Price | Taken | Open |
+| --- | --- | --- | --- |
+| `/fda-renewal`: an FDA food facility's renewal | $99 a facility, the published renewal | When ordered. Back in full if it can't be submitted before the FDA's deadline | Until noon Eastern on December 31, 2026; then the page leads to the next row |
+| `/fda-registration`: the same registration made new, for a new facility or one that expired | $149 a facility, the published new registration | When ordered. Back in full if the FDA doesn't confirm it | Always |
+| `/delaware`: a Delaware corporation's annual report, filled in on the state's site and signed and paid there by the buyer | $99, the published renewal | When ordered. Back in full if Delaware doesn't accept the amount we work out | Until noon Eastern on February 26, 2027 |
+
+A new registration on its own page is paid when it's ordered, where the app charges one on the agency's decision: WeChat
+Pay and Alipay can't hold a payment for later, and the refund leaves the buyer in the same place. Claude's call on
+2026-12-24, for the founder to confirm; the Terms don't mention pages of their own yet.
+
 ## Outcome pricing (2026-10-28)
 
 The founder's decision of 2026-10-28, copying Sierra and Decagon (pay per resolution), corrected by him the same day:

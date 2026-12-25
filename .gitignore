@@ -31,6 +31,7 @@ site/guides/
 site/stores-check.js
 site/email-check.js
 site/qr.js
+site/delaware.js
 dist-single/
 leads/
 .claude/worktrees/

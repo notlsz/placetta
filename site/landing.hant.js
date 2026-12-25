@@ -2801,8 +2801,9 @@ Object.assign(T.en, {"hero.sub": "Built for Chinese brands opening stores in the
 Object.assign(T.zh, {"hero.sub": "專為中國品牌出海美國而建：簽證、執照、許可、商標，<span class=\"keep\">一次建成，處處開業。</span>", "hero.subm": "專為中國品牌出海美國而建，<span class=\"keep\">一次建成，處處開業。</span>"});
 /* land23 (Dec 24): three doors on the first screen, one box. Every word of a door is what that door sells: what Odelia
    does, when it's charged, and what happens if it can't be done. Prices: src/pricing.ts, src/visas/sell.ts (the lowest
-   tier, held by npm run test:seo) and scripts/seo/fda.mjs. The FDA's door closes by itself when its orders do. */
-Object.assign(T.en, {"foot.why": "Why Placetta", "dr.l": "What do you need today?", "dr.store": "Open a store", "dr.visa": "Get a visa", "dr.fda": "FDA renewal", "dr.see": "See my licenses",
+   tier, held by npm run test:seo) and scripts/seo/fda.mjs. When the FDA's last renewal order is taken its door turns by
+   itself into a link to the registration, for whoever missed the date (/fda-registration). */
+Object.assign(T.en, {"foot.why": "Why Placetta", "dr.l": "What do you need today?", "dr.store": "Open a store", "dr.visa": "Get a visa", "dr.fda": "FDA renewal", "dr.reg": "FDA registration", "dr.see": "See my licenses",
   "hero.how": "Odelia files each license, and you pay when it's approved.",
   "dr.note.store": "Free list, no card. Then from $149 a store a month.",
   "dr.h1.visa": "Your visa papers, ready<br><em>before your bags are.</em>", "dr.sub.visa": "Find out whether your passport needs a visa, free.", "dr.how.visa": "Odelia prepares the application in two business days, from $29.",
@@ -2812,7 +2813,7 @@ Object.assign(T.en, {"foot.why": "Why Placetta", "dr.l": "What do you need today
   "pv.cap": "What Odelia does for a visa", "pv.said": "<b>{c}'s own words</b>, read {d}", "pv.1": "Odelia prepares it", "pv.1p": "Every answer, from the government's own page.", "pv.2": "You check it and submit", "pv.2p": "On the government's site. Its fee goes straight to them.", "pv.3": "From $29", "pv.from": "From ${n}", "pv.3p": "Your fee back if Odelia can't prepare it.", "pv.a": "Read it on {h}",
   "pf.cap": "<b>The FDA's own words</b>, read Dec 24", "pf.l": "A registration not renewed by December 31, 11:59 PM Eastern is", "pf.z": "", "pf.a": "Read it on fda.gov", "pf.1": "We check it first", "pf.1p": "Your DUNS number has to match your registration.", "pf.2": "You approve every line", "pf.2p": "You sign in yourself. We never take your password.", "pf.3": "You keep the proof", "pf.3p": "The FDA's confirmation, the day it's submitted.",
   "pap.n": "Example: <b>{f}</b>, filled in by Odelia", "pap.one": "<b>{f}</b>, 1 of your {n} filings", "pap.yours": "<b>{f}</b>, with your store on it", "pap.light": "Light: examples", "pap.sign": "You sign here", "pap.name": "Your store's name", "pap.alt": "{f}, filled in by Odelia for a made-up tea house"});
-Object.assign(T.zh, {"foot.why": "為什麼是快哉", "dr.l": "您今天要辦什麼？", "dr.store": "開店", "dr.visa": "辦簽證", "dr.fda": "FDA 續期", "dr.see": "查看所需執照",
+Object.assign(T.zh, {"foot.why": "為什麼是快哉", "dr.l": "您今天要辦什麼？", "dr.store": "開店", "dr.visa": "辦簽證", "dr.fda": "FDA 續期", "dr.reg": "FDA 註冊", "dr.see": "查看所需執照",
   "hero.how": "每一項執照都由 Odelia 辦理，獲批後才收取該項費用。",
   "dr.note.store": "清單免費，無需銀行卡。之後每店每月 149 美元起。",
   "dr.h1.visa": "行李還沒收好，<br><em>簽證材料已經備齊。</em>", "dr.sub.visa": "您的護照要不要簽證，以政府官網為準，先查清楚。", "dr.how.visa": "Odelia 兩個工作日內備齊材料，29 美元起。",
@@ -2875,13 +2876,16 @@ const PAPER_DRAW = {
 let paperReady = false;
 const DOORS = ["store", "visa", "fda"], drId = {store: "Store", visa: "Visa", fda: "Fda"};
 let drPlaces = null, drTrip = {from: "", to: ""};
-/** What is left of the FDA's own days, on its door; past the last order the door is gone. */
+/** An FDA page's address in the page's own script. */
+const drFdaAt = p => (L() ? (document.documentElement.lang === "zh-Hant" ? "/zh-hant" : "/zh") : "") + p;
+const drShut = () => Date.now() >= Date.parse(document.getElementById("drFda").dataset.until);
+/** What is left of the FDA's own days, on its door; past the last order the door leads to the registration instead. */
 function drClock(){
   const d = document.getElementById("drFda"), e = document.getElementById("drLeft"); if (!d || !e) return;
-  const now = Date.now(), left = Math.floor((Date.parse(d.dataset.deadline) - now) / 864e5);
-  d.hidden = now >= Date.parse(d.dataset.until);
-  e.textContent = left > 1 ? t("dr.days").replace("{n}", left) : left === 1 ? t("dr.day") : t("dr.last"); e.hidden = false;
-  if (d.hidden && hDoor === "fda") drOpen("store");
+  const left = Math.floor((Date.parse(d.dataset.deadline) - Date.now()) / 864e5), shut = drShut(), w = d.querySelector("[data-i18n]"), k = shut ? "dr.reg" : "dr.fda";
+  e.textContent = left > 1 ? t("dr.days").replace("{n}", left) : left === 1 ? t("dr.day") : t("dr.last"); e.hidden = shut;
+  d.href = drFdaAt(shut ? "/fda-registration" : "/fda-renewal"); if (w.dataset.i18n !== k || w.textContent !== t(k)) { w.dataset.i18n = k; w.textContent = t(k); }
+  if (shut && hDoor === "fda") { hDoor = "store"; drPaint(); }
 }
 function drSelects(){
   const f = document.getElementById("drFrom"), g = document.getElementById("drTo"); if (!f || !g) return;
@@ -2916,11 +2920,12 @@ function drPaint(){
   const top = document.getElementById("top"); if (!top || !document.getElementById("desk")) return; top.dataset.door = hDoor;
   set(top.querySelector("h1"), s ? "hero.h1" : "dr.h1." + hDoor); set(top.querySelector(".hsubm"), s ? "hero.subm" : "dr.sub." + hDoor); set("hHow", s ? "hero.how" : "dr.how." + hDoor);
   for (const d of DOORS) { const a = document.getElementById("dr" + drId[d]), p = document.getElementById("drp" + drId[d]), on = d === hDoor; a.setAttribute("aria-selected", String(on)); a.tabIndex = on ? 0 : -1; p.hidden = !on; }
-  document.getElementById("drFdaGo").href = L() ? (document.documentElement.lang === "zh-Hant" ? "/zh-hant/fda-renewal" : "/zh/fda-renewal") : "/fda-renewal";
+  document.getElementById("drFdaGo").href = drFdaAt("/fda-renewal");
   drClock(); drSelects(); drChips(); drVisaSays(); renderHeroTrust(); if (paperReady) paperSays();
 }
 function drOpen(d, focus){
   if (!DOORS.includes(d) || d === hDoor) return;
+  if (d === "fda" && drShut()) { if (!focus) { track("hero_door", {door: "fda-registration", from: hDoor}); location.href = drFdaAt("/fda-registration"); } else document.getElementById("drFda").focus(); return; }
   const top = document.getElementById("top"), desk = document.getElementById("desk"), was = hDoor;
   hDoor = d; if (d === "visa") drLoad(); desk.classList.add("used"); track("hero_door", {door: d, from: was});
   if (typeof M !== "undefined" && M && d !== "store") mnExit();

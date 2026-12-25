@@ -7,7 +7,7 @@
    case in a minute. This holds:
      1. the doors: each says what its own page sells, opens by press and by arrow keys, and nothing on the card's top edge
         moves from one to the next; a trip chosen on the first screen reaches the visa page; the FDA's door counts the
-        days, and is gone once an order can no longer be filed in time;
+        days, and leads to the registration once a renewal can no longer be filed in time;
      2. the wall: a store and a city keep exactly the forms the guides list for that store, and its button carries the
         store to the pay page; a word finds forms, a nonsense word says so; a color keeps its own number of forms;
      3. it stops moving by itself once a person has taken over, and never moves with less motion asked for;
@@ -90,7 +90,10 @@ for (const path of ["/index.html", "/zh.html"]) for (const w of [320, 344, 375, 
 { // the last order, then after it
   const late = new Date(Date.parse(FDA.ordersUntil) + 60000).toISOString(), last = new Date(Date.parse(FDA.ordersUntil) - 3600000).toISOString();
   const p = await open("/index.html", 1280, 800, { now: last }), a = await doors(p); ok(a.open.includes("fda"), `the FDA's door is open an hour before the last order (${a.left})`); await done(p, "the last hour");
-  const q = await open("/index.html", 1280, 800, { now: late }), c = await doors(q); ok(c.open.join() === "store,visa" && c.on === "store", "after the last order it's gone, and two doors remain", JSON.stringify(c)); await done(q, "after the last order");
+  // the renewal is over, and whoever missed it has somewhere to go: the same door, to the registration
+  const q = await open("/index.html", 1280, 800, { now: late }), c = await doors(q), says = await q.innerText("#drFda"); ok(c.open.join() === "store,visa,fda" && c.on === "store" && /FDA registration/.test(says) && !/day|Today/.test(says), "after the last order its door says registration, with no days left on it", JSON.stringify([c, says]));
+  await Promise.all([q.waitForURL(/\/fda-registration$/, { timeout: 8000 }), q.click("#drFda")]); ok(/get registered with the FDA/i.test(await q.innerText("h1")), "and it leads there"); await done(q, "after the last order");
+  const z = await open("/zh.html", 1280, 800, { now: late }); ok(/FDA 注册/.test(await z.innerText("#drFda")) && await z.getAttribute("#drFda", "href") === "/zh/fda-registration", "in Chinese too", await z.innerText("#drFda")); await done(z, "after the last order, in Chinese");
 }
 
 /* 2. the wall, on the landing page and on /why */
