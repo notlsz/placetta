@@ -211,13 +211,16 @@ needs no visa is still offered one. Each list below fixes that for its destinati
 1. [ ] By January 5, 2027: read CBP's temporary final rule on foreign importers of record when the Federal Register
    publishes it, and correct the answer in `scripts/guides-answers.mts` and `scripts/guides-world.mts`
    (`foreign-importer-of-record-rule-2027`) and `importNote` in `scripts/build-guides.mts`. Until then they say "CBP plans".
-2. [ ] Schengen (29 destinations): Annex II of Regulation (EU) 2018/1806, consolidated 30.12.2025, read from EUR-Lex.
-   The fetch service was rate-limited on 2026-12-20 and the German and Spanish ministry copies were unreadable or
-   undated, so it is not in yet. A visa-free route (`only` = Annex II), `notFor` on eu-schengen-visa, EU and EFTA
-   citizens' own route.
-3. [ ] United Kingdom: the visa national list (Immigration Rules, Appendix Visitor: Visa national list) and the ETA.
-4. [ ] Japan: the Ministry of Foreign Affairs' visa exemption list.
-5. [ ] China: the unilateral visa-free list and the 240-hour transit list (the National Immigration Administration).
+2. [x] Schengen (29 destinations): Annex II of Regulation (EU) 2018/1806, consolidated 30.12.2025, read whole on
+   2026-12-24 (`eu-visa-exempt` in `src/visas/world.ts`, a complete list: FULL in `src/visas/need.ts`). Nauru and the
+   other Annex II states whose exemption waits on an agreement are left out until it is in force.
+3. [x] United Kingdom: the Immigration Rules' ETA list of 83, read 2026-12-24 (`gb-eta`, a complete list: a passport not
+   on it is a visa national).
+4. [x] Japan: the Ministry of Foreign Affairs' list of 74, read 2026-12-24 (`jp-visa-exempt`).
+5. [x] China: the unilateral list of 50 (`cn-unilateral-visa-free`, 2026-12-24) and the 240-hour transit list of 57
+   (NIA notices No. 2 of 2025 and No. 4 of 2026, read 2026-12-24 evening): told on China's visit visa and on
+   /visas/china, and never an answer to a visit (`VISA_TRANSIT` in `src/visas/routeTable.ts`). On branch
+   `growth/2026-12-24`, waiting for the push.
 6. [ ] Canada (eTA or visa, IRPR), Australia (ETA, eVisitor), South Korea (K-ETA exemptions), Thailand, Singapore,
    Malaysia, Türkiye, Mexico, Saudi Arabia, the UAE, Indonesia, India: one a day.
 7. [ ] Once 2 to 6 are in: a page per destination and passport for the 20 passports in the founder's lists of
@@ -282,3 +285,13 @@ needs no visa is still offered one. Each list below fixes that for its destinati
 - 2026-12-23: Search Console read (report of Dec 17): 4,960 pages indexed, 8,220 found and not yet read, 0 links from other sites. Every internal link now names the page itself (docs/LESSONS.md). Score: on the page 9.5, being found 3; links from other sites are now the limit.
 - 2026-12-23: the filing pages sell their filing, renewal deadlines, the FDA renewal in 12 languages, city and state
   answers, requests that reach a person (above). The baseline is with the founder.
+- 2026-12-24 (evening, the daily growth queue): China's 240-hour visa-free transit. Items 2 to 4 and China's list of 50
+  were already on main from the day's earlier work (commit 9a5d2c6) but not ticked here, so the run first ported the
+  Dec 21 Schengen branch before finding that (docs/LESSONS.md, 2026-12-24 evening); the queue is now ticked. New: the
+  National Immigration Administration's 57 countries (notice No. 2 of 2025 lists 55, No. 4 of 2026 adds Kyrgyzstan and
+  Vietnam from August 20, 2026), 65 ports, the onward-ticket rule and what still needs a visa: 8 sentences, all read
+  with curl today on nia.gov.cn and s.nia.gov.cn (proof-log.json). On /visas/china in English and Chinese, with its own
+  FAQ ("Can I transit China without a visa?"), each line linked to its notice. A US passport is still told it needs a
+  visa for a visit: test:visa-e2e checks that. Score against iVisa, VisaHQ and Trip.com's transit pages: 9.0 (every
+  line quoted from the law and linked, both languages; the /visas search box doesn't yet ask "transit or visit").
+

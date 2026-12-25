@@ -707,3 +707,22 @@ nothing was found is tried twice a day at most, so a robot can't run up the bill
 paid for and never opened, and every question left on a page in the last week: since when, by when, what to do, which table.
 Every half hour .github/workflows/waiting.yml asks whether anyone is waiting and opens an issue when someone new is, so GitHub
 writes to the owner with no mail of ours. The repository is public: the issue and its log say only that someone waits.
+
+## Passing through China without a visa (2026-12-24, evening)
+
+The daily growth queue's China item (docs/growth/VISIBILITY.md). `VISA_TRANSIT.CN` in `src/visas/routeTable.ts`: the
+National Immigration Administration's 240-hour visa-free transit for 57 countries (`CN_TRANSIT_240`), from notice No. 2
+of 2025 (the list of 55) and No. 4 of 2026 (Kyrgyzstan and Vietnam from August 20, 2026; 65 ports), and the rule's own
+page on s.nia.gov.cn (a valid passport and an onward ticket with a fixed date and seat to a third country or region).
+Eight sentences, each read with curl on 2026-12-24.
+
+- Transit is not a visit, so it settles no one's "do I need a visa": the lines ride on `cn-visit` (Odelia says them with
+  China's visit visa) and on the page as their own section and FAQ (`visaTransit` in `src/visas/index.ts`, `transit` on
+  the place in site/data/visas.json, rendered by scripts/seo/build.mjs). Nothing is sold for it.
+- Fail closed like a route: no section at all once the first sentence (the count of 57) is past the proof window, and
+  only the current lines otherwise.
+- test:visa-e2e: the list holds 57, no transit country is taken off China's visit visa, and a US passport to China is
+  shown the visit visa and no visa-free route.
+- Not in yet: the 24-hour transit (the rule's page still says 55 countries and 60 ports, older than the 2026 notice), the
+  ports and regions by province, and Hainan's 30-day entry for 61 countries.
+

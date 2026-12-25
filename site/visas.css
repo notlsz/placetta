@@ -582,3 +582,7 @@ html[lang^="zh"] .vp-l [role=option]{font-family:var(--zh)}
 .vd-who summary::-webkit-details-marker{display:none}
 .vd-who summary small{font-size:15px;font-weight:400;color:var(--fg3);font-variant-numeric:tabular-nums}
 .vd-who p{margin:0;padding:0 20px 18px;font-size:14.5px;line-height:23px;color:var(--fg2);text-wrap:pretty}
+
+/* visa-free transit on a destination page (scripts/seo/build.mjs, transit) */
+.gv .vd-transit p { max-width: 760px; margin: 0 0 10px; line-height: 1.6; text-wrap: pretty; }
+.gv .vd-transit a { font-size: 14px; color: var(--fg3); }

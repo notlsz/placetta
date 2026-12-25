@@ -15,6 +15,7 @@ import NEED_FILE from "./need.json";
 import { arrivalCard, type ArrivalCard } from "./arrival";
 import { answerFor, ETA_PAGE, govSays, PERMITS, PLACE_AS, type Answer, type GovSays, type NeedRoute, type NeedTable } from "./need";
 import { NOT_SOLD, visaMarks } from "./sell";
+import { VISA_TRANSIT } from "./routeTable";
 
 /** Countries the forms library doesn't name (it has no filings there yet) but a visa route here covers. */
 const MORE_COUNTRIES: { code: string; en: string; zh: string; names: RegExp }[] = [
@@ -229,6 +230,13 @@ export function visaRoutes(o: { to: string; from?: string; today: string; purpos
     out.push({ route: v, seen, facts, fee: v.fee && current(v.fee.proof, o.today) ? v.fee : undefined, takes: v.takes && current(v.takes.proof, o.today) ? v.takes : undefined });
   }
   return out.sort((a, b) => Number(!!a.route.countries) - Number(!!b.route.countries));
+}
+/** Who may pass through `to` without a visa, said only while the rule's first sentence is current, and then only the
+ *  sentences that are (VISA_TRANSIT). Passing through to a third country is not a visit, so no visit answer reads it. */
+export function visaTransit(to: string, today: string): { nationals: string[]; facts: VisaFact[] } | null {
+  const t = VISA_TRANSIT[to];
+  if (!t || !t.lines.length || !current(t.lines[0].proof, today)) return null;
+  return { nationals: t.nationals, facts: t.lines.flatMap(m => { const d = current(m.proof, today); return d ? [{ says: m.text, source: m.proof.read, quote: m.proof.quote, seen: d }] : []; }) };
 }
 /** Who may advise on immigration for pay there, when the country restricts it and the rule's sentence is current. */
 export const adviserRule = (country: string, today: string) => { const a = ADVISER_RULES.find(x => x.country === country); return a && current(a.proof, today) ? a : undefined; };

@@ -20,6 +20,7 @@ import { instantLane } from "../src/instantLane";
 import { sheetCountries, sheetPassports, startVisa, tripFor, visaChoices, visaForm } from "../src/start";
 import { routeOf } from "../src/approvalRoute";
 import { VISAS } from "../src/visas/routes";
+import { CN_TRANSIT_240 } from "../src/visas/routeTable";
 import { PORTAL_FIELDS, VISA_PORTAL_FORMS, VISA_PORTAL_OF } from "../src/forms/visaPortals";
 import { VISA_LINES } from "../src/visas/prepare";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, caseSteps, handling, visaAnswer, visaCountryName, visaRoutes, visitNeed, type Purpose } from "../src/visas";
@@ -261,6 +262,18 @@ for (const pb of VISA_PLAYBOOKS) {
     ok(/dry run/.test(d?.notReady ?? "") && /own id in FILER_AGENCIES/.test(d?.notReady ?? ""), "worker", `${id}: its dry run is on record, and only its own id switches it on`);
     ok(pb.guides.length > 0 && pb.guides.every((g) => /^https:\/\//.test(g)), "worker", `${id}: written from the portal's published guide`);
   }
+}
+
+/* -------------------------------------------------- China's 240-hour transit is not a visit */
+// the National Immigration Administration's 57 (notices No. 2 of 2025 and No. 4 of 2026, read 2026-12-24) are told on
+// China's visit visa; passing through to a third country settles no one's visit, so a US passport is still shown the visa
+{
+  ok(CN_TRANSIT_240.length === 57 && new Set(CN_TRANSIT_240).size === 57, "transit", "China's 240-hour transit list holds the 57 countries", CN_TRANSIT_240.length);
+  const cn = VISAS.find((v) => v.id === "cn-visit");
+  ok(cn?.more?.some((m) => /240 hours/.test(m.text.en)), "transit", "China's visit visa tells the 240-hour transit rule");
+  ok(!cn?.notFor?.some((c) => CN_TRANSIT_240.includes(c)), "transit", "no transit country is taken off China's visit visa", cn?.notFor);
+  const us = visaRoutes({ to: "CN", from: "US", today: TODAY, purpose: "visit" });
+  ok(us.some((o) => o.route.id === "cn-visit") && !us.some((o) => visaFree({ id: o.route.id, name: o.route.name })), "transit", "a US passport to China is shown the visit visa, and no visa-free route", us.map((o) => o.route.id));
 }
 
 /* -------------------------------------------------- the score */

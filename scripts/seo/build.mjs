@@ -1560,7 +1560,13 @@ function visaDestPage(p) {
     [l === "zh" ? `去${nm(l)}需要签证吗？` : `Do I need a visa for ${the}?`, needs(l)],
     [l === "zh" ? `去${nm(l)}办什么签证？` : `What visa do I apply for to visit ${the}?`, via(l) + visa(l)],
     ...(card ? [[l === "zh" ? `去${nm(l)}落地前要填什么？` : `What do I fill in before landing in ${the}?`, `${card[L(l)]}${l === "zh" ? "填写网址：" : " The form: "}${card[2]}`]] : []),
-    [l === "zh" ? `${nm(l)}签证由谁签发？` : `Who issues the visa for ${the}?`, p.routes.map(r => l === "zh" ? `${r.name[1]}：${r.agency[1]}（${r.url}）。` : `${r.name[0]}: ${r.agency[0]} (${r.url}).`).join(" ")]];
+    [l === "zh" ? `${nm(l)}签证由谁签发？` : `Who issues the visa for ${the}?`, p.routes.map(r => l === "zh" ? `${r.name[1]}：${r.agency[1]}（${r.url}）。` : `${r.name[0]}: ${r.agency[0]} (${r.url}).`).join(" ")],
+    // visa-free transit (src/visas/index.ts visaTransit): only for a trip on to a third country, so it answers its own question
+    ...(p.transit ? [[l === "zh" ? `过境${nm(l)}可以免签吗？` : `Can I transit ${the} without a visa?`, p.transit.lines.map(t => t[L(l)]).join(l === "zh" ? "" : " ")]] : [])];
+  const transit = l => !p.transit ? "" : `<h2>${l === "zh" ? `过境${esc(nm(l))}免签` : `Passing through ${esc(the)} without a visa`}</h2>
+<div class="vd-transit">${p.transit.lines.map(t => `<p>${esc(t[L(l)])} ${pageAt(t[2])}</p>`).join("")}</div>
+<p class="vd-meta">${l === "zh" ? `每句均依据所链接的政府页面，读取于 ${day(p.transit.lines.map(t => t[3]).sort().pop(), l)}。` : `Each line is from the government page linked beside it, read on ${day(p.transit.lines.map(t => t[3]).sort().pop(), l)}.`}</p>
+`;
   const body = l => `<div class="vd">
 <p class="vd-crumb"><a href="/visas.html">${l === "zh" ? "旅行签证" : "Travel visas"}</a></p>
 <h1>${l === "zh" ? `${esc(nm(l))}签证要求` : `${esc(nm(l))} visa requirements`}</h1>
@@ -1576,7 +1582,7 @@ ${own.map(g => `<p class="vd-meta">${esc(g[L(l)])} ${pageAt(g[2])}</p>\n`).join(
 <div class="vd-scroll"><table class="vd-table"><thead><tr><th>${l === "zh" ? "签证" : "Visa"}</th><th>${l === "zh" ? "适用于" : "Who it's for"}</th><th>${l === "zh" ? "签发机构" : "Issued by"}</th><th>${l === "zh" ? "政府规费" : "Government fee"}</th><th>${l === "zh" ? "在线申请" : "Online"}</th><th>${l === "zh" ? "官方页面" : "Official page"}</th></tr></thead><tbody>
 ${p.routes.map(r => `<tr><td>${esc(r.name[L(l)])}</td><td>${esc(r.who[L(l)])} ${esc(forWho(r, l))}</td><td>${esc(r.agency[L(l)])}</td><td>${esc(fee(r, l))}</td><td>${r.online ? (l === "zh" ? "是" : "Yes") : (l === "zh" ? "见官方页面" : "See the official page")}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener" translate="no">${esc(r.host)}</a></td></tr>`).join("\n")}
 </tbody></table></div>
-<h2>${l === "zh" ? "政府原文" : "In the government's own words"}</h2>
+${transit(l)}<h2>${l === "zh" ? "政府原文" : "In the government's own words"}</h2>
 ${p.via ? `<figure class="vd-quote"><blockquote cite="${esc(p.via[3])}" translate="no">“${esc(p.via[4])}”</blockquote><figcaption>${l === "zh" ? `经${esc(p.via[2])}入境，` : `Entry through ${esc(p.via[1])}, `}<a href="${esc(p.via[3])}" target="_blank" rel="noopener" translate="no">${esc(new URL(p.via[3]).host.replace(/^www\./, ""))}</a>${l === "zh" ? `，读取于 ${day(p.via[5], l)}` : `, read ${day(p.via[5], l)}`}</figcaption></figure>\n` : ""}${p.routes.map(r => `<figure class="vd-quote"><blockquote cite="${esc(r.url)}" translate="no">“${esc(r.quote)}”</blockquote><figcaption>${esc(r.name[L(l)])}${l === "zh" ? "，" : ", "}<a href="${esc(r.url)}" target="_blank" rel="noopener" translate="no">${esc(r.host)}</a>${l === "zh" ? `，读取于 ${day(r.seen, l)}` : `, read ${day(r.seen, l)}`}</figcaption></figure>`).join("\n")}
 <h2>${l === "zh" ? "常见问题" : "Questions"}</h2>
 <div class="vd-faq">${faq(l).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>

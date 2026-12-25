@@ -12,8 +12,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 const out = join(mkdtempSync(join(tmpdir(), "visa-site-")), "v.mjs");
-await build({ stdin: { contents: `export { visaRoutes, visaCountryName, VISIT_COUNTRIES, adviserRule } from "./src/visas/index.ts"; export { TERRITORIES, VIA, US_FEDERAL } from "./src/visas/territories.ts"; export { VISA_PORTAL_OF, VISA_PORTAL_URL } from "./src/forms/visaPortals.ts"; export { allCountries } from "./src/geo/allCountries.ts"; export { ARRIVAL_CARDS } from "./src/visas/arrival.ts"; export { GOV_SAYS, PASSPORT_AS, PLACE_AS, PERMITS, ETA_PAGE, EEA } from "./src/visas/need.ts"; export { visaMarks, NOT_SOLD, visaKind, visaPrice, VISA_PRICES, NGO_OFF } from "./src/visas/sell.ts"; export { EMBARGO } from "./src/geo/world.ts";`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "silent" });
-const { ARRIVAL_CARDS, GOV_SAYS, PASSPORT_AS, PLACE_AS, PERMITS, ETA_PAGE, EEA, visaMarks, TERRITORIES, VIA, US_FEDERAL, visaRoutes, visaCountryName, VISIT_COUNTRIES, VISA_PORTAL_OF, VISA_PORTAL_URL, adviserRule, allCountries, NOT_SOLD, visaKind, visaPrice, VISA_PRICES, NGO_OFF, EMBARGO } = await import(pathToFileURL(out).href);
+await build({ stdin: { contents: `export { visaRoutes, visaCountryName, VISIT_COUNTRIES, adviserRule, visaTransit } from "./src/visas/index.ts"; export { TERRITORIES, VIA, US_FEDERAL } from "./src/visas/territories.ts"; export { VISA_PORTAL_OF, VISA_PORTAL_URL } from "./src/forms/visaPortals.ts"; export { allCountries } from "./src/geo/allCountries.ts"; export { ARRIVAL_CARDS } from "./src/visas/arrival.ts"; export { GOV_SAYS, PASSPORT_AS, PLACE_AS, PERMITS, ETA_PAGE, EEA } from "./src/visas/need.ts"; export { visaMarks, NOT_SOLD, visaKind, visaPrice, VISA_PRICES, NGO_OFF } from "./src/visas/sell.ts"; export { EMBARGO } from "./src/geo/world.ts";`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "silent" });
+const { visaTransit, ARRIVAL_CARDS, GOV_SAYS, PASSPORT_AS, PLACE_AS, PERMITS, ETA_PAGE, EEA, visaMarks, TERRITORIES, VIA, US_FEDERAL, visaRoutes, visaCountryName, VISIT_COUNTRIES, VISA_PORTAL_OF, VISA_PORTAL_URL, adviserRule, allCountries, NOT_SOLD, visaKind, visaPrice, VISA_PRICES, NGO_OFF, EMBARGO } = await import(pathToFileURL(out).href);
 const today = new Date().toISOString().slice(0, 10);
 const host = (u) => { try { return new URL(u).host.replace(/^www\./, ""); } catch { return ""; } };
 const nameOf = (code) => { const n = visaCountryName(code); return [n.en.replace(/^the /, ""), n.zh]; };
@@ -32,7 +32,10 @@ for (const code of VISIT_COUNTRIES) {
   // and its price, by the kind of visa (src/visas/sell.ts VISA_PRICES): [Standard, Express], in dollars
   // entry with nothing to apply for, and an authorization asked for even without a visa: the page and the checkout ask both
   for (const r of routes) { Object.assign(r, visaMarks(r, rule ? { advise: 1 } : undefined)); if (r.sell) r.price = [visaPrice(visaKind(r), "standard", code), visaPrice(visaKind(r), "express", code)]; }
-  places.push({ code, name: nameOf(code), routes, ...(rule ? { advise: [rule.text.en, rule.text.zh, rule.url] } : {}) });
+  // who may pass through without a visa (src/visas/index.ts visaTransit): told on the page, never a visit's answer
+  const tr = visaTransit(code, today);
+  places.push({ code, name: nameOf(code), routes, ...(rule ? { advise: [rule.text.en, rule.text.zh, rule.url] } : {}),
+    ...(tr && tr.facts.length ? { transit: { only: tr.nationals, lines: tr.facts.map((f) => [f.says.en, f.says.zh, f.source, f.seen]) } } : {}) });
 }
 // a place entered only through another (src/visas/territories.ts VIA): that country's routes, at this place's price,
 // with the official page that says whose rules apply

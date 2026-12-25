@@ -26000,5 +26000,85 @@
   "found": true,
   "sha256": "1b891e480452bf5f",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
+ },
+ {
+  "id": "visa:cn-visit:more2",
+  "read": "https://www.nia.gov.cn/n794014/n1050181/n1050489/c1796294/content.html",
+  "quote": "240小时过境免签政策适用国家增至57国",
+  "checked": "2026-12-24",
+  "method": "curl",
+  "found": true,
+  "sha256": "e5fe033511be8035",
+  "context": "和海南30天入境免签政策适用国家的公告 2026年第4号 自2026年8月20日起，对吉尔吉斯斯坦、越南公民实施240小时过境免签政策和海南30天入境免签政策。240小时过境免签政策适用国家增至57国，海南30天入境免签政策适用国家增至61国。吉尔吉斯斯坦、越南公民持普通护照和确定日期及行程的联程客票，从中国过境前往第三国或地区，可从北京、上海等65个对外开"
+ },
+ {
+  "id": "visa:cn-visit:more3",
+  "read": "https://s.nia.gov.cn/mps/zcjd/202506/t20250550_1010.html",
+  "quote": "相关国家人员持本人有效国际旅行证件和确定日期及座位的联程客票，从中国过境前往第三国或地区",
+  "checked": "2026-12-24",
+  "method": "curl",
+  "found": true,
+  "sha256": "662a718b19b89c67",
+  "context": "离开口岸限定区域，应当向口岸出入境边防检查机关申请办理临时入境许可。二、240小时过境免签 目前，中国已对美国、俄罗斯、英国等55国实施240小时过境免签政策，相关国家人员持本人有效国际旅行证件和确定日期及座位的联程客票，从中国过境前往第三国或地区，可从24个省份60个开放口岸中的任一口岸免签入境，并在规定区域停留活动不超过10天。停留期间可从事旅游、商务、访问、探亲等活动，工作、学习、新闻采访等需事先批"
+ },
+ {
+  "id": "visa:cn-visit:more4",
+  "read": "https://www.nia.gov.cn/n794014/n1050181/n1050489/c1796294/content.html",
+  "quote": "可从北京、上海等65个对外开放口岸免签入境，并在规定区域内免签停留不超过240小时",
+  "checked": "2026-12-24",
+  "method": "curl",
+  "found": true,
+  "sha256": "e5fe033511be8035",
+  "context": "境免签政策适用国家增至57国，海南30天入境免签政策适用国家增至61国。吉尔吉斯斯坦、越南公民持普通护照和确定日期及行程的联程客票，从中国过境前往第三国或地区，可从北京、上海等65个对外开放口岸免签入境，并在规定区域内免签停留不超过240小时。两国公民持普通护照可由海南省对外开放口岸入境，在海南省行政区域内免签停留不超过30天。适用上述2项免签政策来华可从事旅游、商贸、访问、探亲等短期活动，工作、学"
+ },
+ {
+  "id": "visa:cn-visit:more5",
+  "read": "https://www.nia.gov.cn/n794014/n1050181/n1050489/c1796294/content.html",
+  "quote": "工作、学习、新闻采访等需事先批准的事由仍应在来华前办妥签证",
+  "checked": "2026-12-24",
+  "method": "curl",
+  "found": true,
+  "sha256": "e5fe033511be8035",
+  "context": "40小时。两国公民持普通护照可由海南省对外开放口岸入境，在海南省行政区域内免签停留不超过30天。适用上述2项免签政策来华可从事旅游、商贸、访问、探亲等短期活动，工作、学习、新闻采访等需事先批准的事由仍应在来华前办妥签证。特此公告。国家移民管理局 2026年8月20日 版权所有：国家移民管理局"
+ },
+ {
+  "id": "visa:cn-visit:more6",
+  "read": "https://www.nia.gov.cn/n897453/c1722957/content.html",
+  "quote": "Europe (40 countries): Austria, Belgium, Czech Republic, Denmark, Estonia, Finland, France, Germany, Greece, Hungary, Iceland, Italy, Latvia, Lithuania, Luxembourg, Malta, the Netherlands, Poland, Portugal, Slovakia, Slovenia, Spain, Sweden, Switzerland, Monaco, Russia, the United Kingdom, Ireland, Cyprus, Bulgaria, Romania, Ukraine, Serbia, Croatia, Bosnia and Herzegovina, Montenegro, North Macedonia, Albania, Belarus, Norway.",
+  "checked": "2026-12-24",
+  "method": "curl",
+  "found": true,
+  "sha256": "ec81b18c2fbbf51a",
+  "context": "this expands the list of eligible countries to 55. the full list is as follows: europe (40 countries): austria, belgium, czech republic, denmark, estonia, finland, france, germany, greece, hungary, iceland, italy, latvia, lithuania, luxembourg, malta, the netherlands, poland, portugal, slovakia, slovenia, spain, sweden, switzerland, monaco, russia, the united kingdom, ireland, cyprus, bulgaria, romania, ukraine, serbia, croatia, bosnia and herzegovina, montenegro, north macedonia, albania, belarus, norway. americas ( 6 countries): the united states, canada, brazil, mexico, argentina, "
+ },
+ {
+  "id": "visa:cn-visit:more7",
+  "read": "https://www.nia.gov.cn/n897453/c1722957/content.html",
+  "quote": "the United States, Canada, Brazil, Mexico, Argentina, Chile.",
+  "checked": "2026-12-24",
+  "method": "curl",
+  "found": true,
+  "sha256": "ec81b18c2fbbf51a",
+  "context": "montenegro, north macedonia, albania, belarus, norway. americas ( 6 countries): the united states, canada, brazil, mexico, argentina, chile. oceania ( 2 countries): australia, new zealand. asia ( 7 countries): republic o"
+ },
+ {
+  "id": "visa:cn-visit:more8",
+  "read": "https://www.nia.gov.cn/n897453/c1722957/content.html",
+  "quote": "Australia, New Zealand. Asia ( 7 countries): Republic of Korea, Japan, Singapore, Brunei, United Arab Emirates, Qatar, Indonesia.",
+  "checked": "2026-12-24",
+  "method": "curl",
+  "found": true,
+  "sha256": "ec81b18c2fbbf51a",
+  "context": "nited states, canada, brazil, mexico, argentina, chile. oceania ( 2 countries): australia, new zealand. asia ( 7 countries): republic of korea, japan, singapore, brunei, united arab emirates, qatar, indonesia. announcement is hereby given. national immigration administration june 12, 2025"
+ },
+ {
+  "id": "visa:cn-visit:more9",
+  "read": "https://www.nia.gov.cn/n794014/n1050181/n1050489/c1796294/content.html",
+  "quote": "自2026年8月20日起，对吉尔吉斯斯坦、越南公民实施240小时过境免签政策和海南30天入境免签政策。",
+  "checked": "2026-12-24",
+  "method": "curl",
+  "found": true,
+  "sha256": "e5fe033511be8035",
+  "context": "手机版 政务公开 > 通告公告 > 正文 国家移民管理局关于增加吉尔吉斯斯坦、越南为240小时过境免签和海南30天入境免签政策适用国家的公告 2026年第4号 自2026年8月20日起，对吉尔吉斯斯坦、越南公民实施240小时过境免签政策和海南30天入境免签政策。240小时过境免签政策适用国家增至57国，海南30天入境免签政策适用国家增至61国。吉尔吉斯斯坦、越南公民持普通护照和确定日期及行程的联程客票，从中国过境前往第"
  }
 ]

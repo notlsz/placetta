@@ -51,6 +51,30 @@ const GB_VISIT = "https://www.gov.uk/standard-visitor", DE_VISIT = "https://www.
 const NO_VISIT = "https://www.udi.no/en/want-to-apply/visit-and-holiday/", SG_VISIT = "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements";
 const HK_VISIT = "https://www.immd.gov.hk/eng/services/visas/visit-transit/visit-visa-entry-permit.html", CL_TRANS = "https://serviciomigraciones.cl/permanencia-transitoria/";
 
+/* China's 240-hour visa-free transit (the National Immigration Administration, read 2026-12-24): its notice No. 2 of
+   2025 lists 55 countries, and No. 4 of 2026 adds Kyrgyzstan and Vietnam from August 20, 2026 (57). Only for a trip
+   through China to a third country or region, so it is told on China's visit visa and settles no one's visit. */
+const CN_TRANSIT_55 = "https://www.nia.gov.cn/n897453/c1722957/content.html";
+const CN_TRANSIT_57 = "https://www.nia.gov.cn/n794014/n1050181/n1050489/c1796294/content.html";
+const CN_TRANSIT_RULE = "https://s.nia.gov.cn/mps/zcjd/202506/t20250550_1010.html";
+/** The 57 countries of China's 240-hour visa-free transit, in the notices' order. */
+export const CN_TRANSIT_240 = ["AT", "BE", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IS", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "SK",
+  "SI", "ES", "SE", "CH", "MC", "RU", "GB", "IE", "CY", "BG", "RO", "UA", "RS", "HR", "BA", "ME", "MK", "AL", "BY", "NO",
+  "US", "CA", "BR", "MX", "AR", "CL", "AU", "NZ", "KR", "JP", "SG", "BN", "AE", "QA", "ID", "KG", "VN"];
+const CN_TRANSIT_LINES = [
+  { text: B("Passing through: citizens of 57 countries may transit China without a visa, for up to 240 hours.", "过境：57 个国家的公民可在中国过境免签，停留不超过 240 小时。"), proof: { quote: "240小时过境免签政策适用国家增至57国", read: CN_TRANSIT_57 } },
+  { text: B("It needs a valid passport and an onward ticket with a fixed date and seat to a third country or region.", "须持有效国际旅行证件和确定日期及座位的联程客票，前往第三国或地区。"), proof: { quote: "相关国家人员持本人有效国际旅行证件和确定日期及座位的联程客票，从中国过境前往第三国或地区", read: CN_TRANSIT_RULE } },
+  { text: B("Entry is at one of 65 open ports, Beijing and Shanghai among them, staying within the permitted area.", "可从北京、上海等 65 个对外开放口岸免签入境，并在规定区域内停留。"), proof: { quote: "可从北京、上海等65个对外开放口岸免签入境，并在规定区域内免签停留不超过240小时", read: CN_TRANSIT_57 } },
+  { text: B("Work, study and news reporting still need a visa before coming.", "工作、学习、新闻采访等仍须在来华前办妥签证。"), proof: { quote: "工作、学习、新闻采访等需事先批准的事由仍应在来华前办妥签证", read: CN_TRANSIT_57 } },
+  { text: B("Europe (40): Austria, Belgium, Czechia, Denmark, Estonia, Finland, France, Germany, Greece, Hungary, Iceland, Italy, Latvia, Lithuania, Luxembourg, Malta, the Netherlands, Poland, Portugal, Slovakia, Slovenia, Spain, Sweden, Switzerland, Monaco, Russia, the United Kingdom, Ireland, Cyprus, Bulgaria, Romania, Ukraine, Serbia, Croatia, Bosnia and Herzegovina, Montenegro, North Macedonia, Albania, Belarus, Norway.", "欧洲（40 国）：奥地利、比利时、捷克、丹麦、爱沙尼亚、芬兰、法国、德国、希腊、匈牙利、冰岛、意大利、拉脱维亚、立陶宛、卢森堡、马耳他、荷兰、波兰、葡萄牙、斯洛伐克、斯洛文尼亚、西班牙、瑞典、瑞士、摩纳哥、俄罗斯、英国、爱尔兰、塞浦路斯、保加利亚、罗马尼亚、乌克兰、塞尔维亚、克罗地亚、波黑、黑山、北马其顿、阿尔巴尼亚、白俄罗斯、挪威。"), proof: { quote: "Europe (40 countries): Austria, Belgium, Czech Republic, Denmark, Estonia, Finland, France, Germany, Greece, Hungary, Iceland, Italy, Latvia, Lithuania, Luxembourg, Malta, the Netherlands, Poland, Portugal, Slovakia, Slovenia, Spain, Sweden, Switzerland, Monaco, Russia, the United Kingdom, Ireland, Cyprus, Bulgaria, Romania, Ukraine, Serbia, Croatia, Bosnia and Herzegovina, Montenegro, North Macedonia, Albania, Belarus, Norway.", read: CN_TRANSIT_55 } },
+  { text: B("The Americas (6): the United States, Canada, Brazil, Mexico, Argentina, Chile.", "美洲（6 国）：美国、加拿大、巴西、墨西哥、阿根廷、智利。"), proof: { quote: "the United States, Canada, Brazil, Mexico, Argentina, Chile.", read: CN_TRANSIT_55 } },
+  { text: B("Oceania (2): Australia, New Zealand. Asia (7): South Korea, Japan, Singapore, Brunei, the United Arab Emirates, Qatar, Indonesia.", "大洋洲（2 国）：澳大利亚、新西兰。亚洲（7 国）：韩国、日本、新加坡、文莱、阿联酋、卡塔尔、印度尼西亚。"), proof: { quote: "Australia, New Zealand. Asia ( 7 countries): Republic of Korea, Japan, Singapore, Brunei, United Arab Emirates, Qatar, Indonesia.", read: CN_TRANSIT_55 } },
+  { text: B("Kyrgyzstan and Vietnam since August 20, 2026.", "自 2026 年 8 月 20 日起新增吉尔吉斯斯坦、越南。"), proof: { quote: "自2026年8月20日起，对吉尔吉斯斯坦、越南公民实施240小时过境免签政策和海南30天入境免签政策。", read: CN_TRANSIT_57 } },
+];
+/** Visa-free transit, by destination: who may pass through without a visa, and the sentences that say so. Told on
+ *  the destination's page and by Odelia; never an answer to a visit (src/visas/index.ts visaTransit). */
+export const VISA_TRANSIT: Record<string, { nationals: string[]; lines: typeof CN_TRANSIT_LINES }> = { CN: { nationals: [...CN_TRANSIT_240], lines: structuredClone(CN_TRANSIT_LINES) } };
+
 /** The member states that apply the EU Blue Card directive: every member but Denmark and Ireland (the directive's own recitals). */
 export const BLUE_CARD_STATES = ["AT", "BE", "BG", "HR", "CY", "CZ", "EE", "FI", "FR", "DE", "GR", "HU", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"];
 
@@ -451,7 +475,10 @@ export const OWN_VISAS: VisaRoute[] = [
     employer: B("Neither visa allows working in China: that needs a work permit and a residence permit.", "两种签证均不允许在中国工作；工作须取得工作许可和居留许可。"),
     agency: B("State Council of China (Regulations on the Administration of the Entry and Exit of Foreigners)", "中华人民共和国国务院（《外国人入境出境管理条例》）"), url: CN_REGS,
     proof: { quote: "M字签证，发给入境进行商业贸易活动的人员。", read: CN_REGS },
-    more: [{ text: B("The L visa is issued to people entering for tourism.", "L 字签证发给入境旅游的人员。"), proof: { quote: "L字签证，发给入境旅游的人员", read: CN_REGS } }], notFor: ["HK", "MAC", "TW"] },
+    more: [{ text: B("The L visa is issued to people entering for tourism.", "L 字签证发给入境旅游的人员。"), proof: { quote: "L字签证，发给入境旅游的人员", read: CN_REGS } },
+      // passing through to a third country is not a visit: the 240-hour transit rule is told here, and nobody's answer for
+      // a visit changes (CN_TRANSIT_240)
+      ...CN_TRANSIT_LINES], notFor: ["HK", "MAC", "TW"] },
   { id: "tw-employment-permit", country: "TW", short: "Employment permit (Employment Service Act)", name: B("Employment permit for a foreign worker", "聘雇外国人工作许可"), kind: "skilled",
     who: B("A foreign worker an employer in Taiwan will hire.", "台湾雇主拟聘雇的外国人。"),
     employer: B("The employer applies for the employment permit before the person starts work; hiring without one is not allowed unless the Act exempts the case.", "雇主须在该人士开始工作前申请许可；除法律另有规定外，未经许可不得聘雇。"),

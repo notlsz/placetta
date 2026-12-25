@@ -15479,3 +15479,14 @@ Rule: a suite runs in every workflow that names it, and each of those builds wha
 check reading a file under site/guides/ builds the guides first (`npm run beam && npm run site:check && npm run
 guides:build`), and a property holds that over every workflow, so the next check that reads a built file is caught in
 CI on the push that adds it.
+
+## 2026-12-24 (evening): a daily run began redoing work that was already live, because the queue wasn't ticked
+What was wrong: the growth queue in docs/growth/VISIBILITY.md still showed Schengen, the UK, Japan and China's list as
+open, though the day's earlier commit had put all four on main (as complete lists, in src/visas/world.ts). The evening
+run took "Schengen" as open and started porting the Dec 21 branch, which would have added a second Annex II route
+beside the live one, each with its own passports.
+Why: the run checked the queue and the git log for the item's words, and the earlier commit named neither the queue nor
+the regulation in its message.
+Rule: work that closes a queue item ticks it in the same commit. A run checks the code itself (the source page's address
+in src/visas, `grep -rn` on it) before it calls an item open.
+
