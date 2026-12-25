@@ -361,7 +361,7 @@
     // an empty answer is a trip the server doesn't have (it never heard of it, or it ended): what is on the screen stays
     if (!g || !Array.isArray(g.people) || !g.people.length) return g;
     const had = JSON.stringify(S.people.map(p => [p.seat, p.cc, p.mine, p.wants, p.taken, p.has || ""])); let fresh = null;
-    const list = g.people.filter(p => isPassport(p.cc)).map(p => { const h = S.people.find(x => x.seat === p.seat) || null; if (!h && !p.mine) fresh = p.cc; return { key: h ? h.key : "s" + p.seat, seat: p.seat, cc: p.cc, mine: !!p.mine, taken: !!p.taken, has: V.fit(p.cc, p.has || (p.us ? "-US" : "")), wants: p.wants || [], face: (p.seat - 1) % MOST }; });
+    const list = g.people.filter(p => isPassport(p.cc)).map(p => { const h = S.people.find(x => x.seat === p.seat) || null; if (!h && !p.mine) fresh = p.cc; return { key: h ? h.key : "s" + p.seat, seat: p.seat, cc: p.cc, mine: !!p.mine, taken: !!p.taken, has: V.fit(p.cc, "has" in p ? p.has : h && h.cc === p.cc ? h.has : p.us ? "-US" : ""), wants: p.wants || [], face: (p.seat - 1) % MOST }; });
     list.sort((a, b) => b.mine - a.mine || a.seat - b.seat);
     const mine = list.find(p => p.mine); S.seat = mine ? mine.seat : null;
     if (JSON.stringify(list.map(p => [p.seat, p.cc, p.mine, p.wants, p.taken, p.has || ""])) === had) return g;
@@ -369,8 +369,10 @@
     S.people = list; if (same) { work(); for (const r of roots) people(r); soft(); } else all(fresh || (list[0] && list[0].cc));
     return g;
   }
+  // the site can go live an hour before the server does: the passports stand by themselves, the visas beside them, and a US one is also said the old way
+  const own = has => ({ has: has || "", us: /-US\b/.test(has || "") });
   /* the trip as it stands here, for the server: said when it is made, and again if it turns out it never heard */
-  const whole = () => ({ cc: me().cc, has: me().has || "", wants: me().wants, with: S.people.filter(p => !p.mine).map(keyOf) });
+  const whole = () => { const rest = S.people.filter(p => !p.mine); return { cc: me().cc, ...own(me().has), wants: me().wants, with: rest.map(p => p.cc), with_has: rest.map(p => p.has || "") }; };
   let lookT = 0, quiet = 0;
   function watch() {
     clearTimeout(lookT); if (!S.id) return;
@@ -466,7 +468,7 @@
       if ((x = b("[data-drop]"))) { const p = S.people.find(q => q.key === x.dataset.drop); S.people = S.people.filter(q => q !== p); all(p && p.cc); if (S.id && p && p.seat) send("drop", { seat: p.seat }); return; }
       if ((x = b("[data-join]"))) { const cc = x.dataset.join, has = comes(cc); S.invited = false; if (V.setFrom) V.setFrom(cc, "globe"); V.setHas(has, "join"); V.track("world_join", { cc });
         if (!S.id) { if (joinHere(cc)) { all(cc); if (S.lost) start(S.lost); } else { S.invited = true; say(r, W(r).full); } return; }
-        S.me = S.me || uuid(); kept("pl-trip:" + S.id, S.me); send("join", { cc, has }).then(() => { if (!me()) { S.invited = true; roots.forEach(invited); say(r, W(r).off); } }); return; }
+        S.me = S.me || uuid(); kept("pl-trip:" + S.id, S.me); send("join", { cc, ...own(has) }).then(() => { if (!me()) { S.invited = true; roots.forEach(invited); say(r, W(r).off); } }); return; }
       if (b("[data-shut]")) { pick(null); return; }
       if (b("[data-every]")) { S.all = !S.all; roots.forEach(places); return; }
       if (b("[data-invite]")) { invite(r, false); return; }

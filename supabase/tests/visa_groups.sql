@@ -66,6 +66,9 @@ begin
   m := public.visa_group('hasvisa234', x, 'me', '{"cc": "CA"}'); ok := ok and (select p ->> 'has' from jsonb_array_elements(m -> 'people') p where (p ->> 'mine')::boolean) = '-SCH';
   res := res || jsonb_build_object('the visas in each passport: said by whoever holds it, in one order, never its own country''s', ok);
 
+  m := public.visa_group('withhas234', a, 'start', '{"cc": "US", "has": "", "us": false, "with": ["CN", "IN", "CN"], "with_has": ["-US-SCH", "", "-XX-GB"]}');
+  res := res || jsonb_build_object('the friends'' visas come beside their passports, in the same order', (select string_agg(p ->> 'cc' || (p ->> 'has'), ',' order by (p ->> 'seat')::int) from jsonb_array_elements(m -> 'people') p) = 'US,CN-US-SCH,IN,CN-GB');
+
   -- what isn't a link, a passport or an act
   ok := public.visa_group('../x', a, 'start', '{"cc": "US"}') = '{"people": []}' and public.visa_group(null, a, 'see') = '{"people": []}';
   begin perform public.visa_group('bcdefgh234', a, 'start', '{"cc": "United States"}'); ok := false; exception when others then null; end;

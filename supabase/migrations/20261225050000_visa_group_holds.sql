@@ -4,7 +4,8 @@
 --
 --   visa_holds(cc, said)         "US-SCH" or "-US-SCH" as a list, in one order, only kinds there are, never the passport's own country's
 --   visa_group_people.holds      that list, in place of the column `us`
---   visa_group(...)              start, join, add and me take "has"; start's friends are written "CN-US-SCH"; 'has' {seat, has} changes it.
+--   visa_group(...)              start, join, add and me take "has"; start's friends are in "with" and their visas, in the same order, in
+--                                "with_has" (or both in one, "CN-US-SCH"); 'has' {seat, has} changes it.
 --                                A page opened before this one still says "us", "CN+" and 'us' {seat, on}, and still reads `us`
 --
 -- Safe to run twice.
@@ -61,7 +62,7 @@ begin
     -- the friends it was made with, once, when it is made
     if p_act = 'start' and not there and jsonb_typeof(p_arg -> 'with') = 'array' then
       insert into public.visa_group_people (group_id, seat, cc, holds)
-        select p_id, (next - 1 + x.i)::smallint, split_part(y.v, '-', 1), public.visa_holds(split_part(y.v, '-', 1), y.v)
+        select p_id, (next - 1 + x.i)::smallint, split_part(y.v, '-', 1), public.visa_holds(split_part(y.v, '-', 1), y.v || '-' || coalesce(p_arg -> 'with_has' ->> (x.i - 1)::int, ''))
           from jsonb_array_elements_text(p_arg -> 'with') with ordinality x (v, i) cross join lateral (select upper(replace(x.v, '+', '-US')) as v) y where x.i <= 11 and y.v ~ '^[A-Z]{2,3}(-[A-Z]{2,3}){0,7}$';
     end if;
     if p_act = 'add' and mine is not null and n < 12 and c ~ '^[A-Z]{2,3}$' then insert into public.visa_group_people (group_id, seat, cc, holds) values (p_id, next, c, h); end if;

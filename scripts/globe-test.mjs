@@ -106,7 +106,7 @@ const trips = new Map();
 function group({ p_id, p_me, p_act = "see", p_arg = {} }) {
   const fit = (cc, has) => Object.keys(D.need.held.v).filter(v => v !== cc && String(has || "").split("-").includes(v)).map(v => "-" + v).join("");
   let g = trips.get(p_id); const all = () => ({ people: (g || []).map(p => ({ seat: p.seat, cc: p.cc, has: p.has, us: /-US/.test(p.has), mine: !!p.me && p.me === p_me, taken: !!p.me, wants: p.wants })) }), has = fit(p_arg.cc, p_arg.has);
-  if (!g && p_act === "start") { g = [{ seat: 1, cc: p_arg.cc, has, me: p_me, wants: p_arg.wants || [] }, ...(p_arg.with || []).map((x, i) => { const cc = x.split("-")[0]; return { seat: i + 2, cc, has: fit(cc, x), me: null, wants: [] }; })]; trips.set(p_id, g); return all(); }
+  if (!g && p_act === "start") { g = [{ seat: 1, cc: p_arg.cc, has, me: p_me, wants: p_arg.wants || [] }, ...(p_arg.with || []).map((x, i) => { const cc = x.split("-")[0]; return { seat: i + 2, cc, has: fit(cc, x + "-" + ((p_arg.with_has || [])[i] || "")), me: null, wants: [] }; })]; trips.set(p_id, g); return all(); }
   if (!g || p_act === "see") return all();
   const mine = g.find(p => p.me === p_me), next = Math.max(...g.map(p => p.seat)) + 1;
   if ((p_act === "join" || p_act === "start") && !mine) { const kept = g.find(p => !p.me && p.cc === p_arg.cc); if (kept) { kept.me = p_me; if ("has" in p_arg) kept.has = has; } else g.push({ seat: next, cc: p_arg.cc, has, me: p_me, wants: [] }); }
@@ -213,6 +213,15 @@ for (const up of ["off", "blank"]) { // 8. no server
   const q = await open("/together"); await ready(q); ok(!(await q.$(q.at + " [data-has-of]")), "an American, whom none of them opens anything for, isn't asked"); await q.context().close();
   // from a visa's own page to the globe: that one is ticked, and what was said before stays
   const g2 = await open("/visas/with-a-schengen-visa", { locale: "zh-CN", w: 1280, h: 800 }); await g2.evaluate(() => localStorage.setItem("pl-has", "-US")); await g2.click('article:not([hidden]) .vd-cta a'); await g2.waitForSelector("#world-zh.wd-on", { timeout: 20000 }); await g2.waitForTimeout(900); g2.at = "#world-zh"; ok((await num(g2)) === together(["CN-US-SCH"]).free && (await g2.evaluate(() => localStorage.getItem("pl-has"))) === "-US-SCH" && !g2.errs.length, "a visa's own page leads to the globe with it ticked", JSON.stringify([await num(g2), g2.errs])); await g2.context().close();
+  // the site an hour ahead of the server (yesterday's function: a passport only by its two letters, a US visa as yes or no, no word of any other): nobody is
+  // dropped from the trip and nothing that was ticked goes from the screen
+  const o = await open("/together", { locale: "zh-CN", w: 1280, h: 800 }), olds = new Map(); await o.route(/rpc\/visa_group$/, r => { if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: HEAD }); const { p_id, p_me, p_act = "see", p_arg = {} } = JSON.parse(r.request().postData()); let g = olds.get(p_id);
+    if (p_act === "has") return r.fulfill({ status: 400, contentType: "application/json", headers: HEAD, body: '{"message":"Nothing to do."}' });
+    if (!g && p_act === "start") olds.set(p_id, g = [{ seat: 1, cc: p_arg.cc, us: p_arg.us === true, me: p_me, wants: [] }, ...p_arg.with.map((x, i) => [x, i]).filter(([x]) => /^[A-Z]{2,3}[+]?$/.test(x)).map(([x, i]) => ({ seat: i + 2, cc: x.replace("+", ""), us: /\+$/.test(x), me: null, wants: [] }))]);
+    return r.fulfill({ status: 200, contentType: "application/json", headers: HEAD, body: JSON.stringify({ people: (g || []).map(p => ({ seat: p.seat, cc: p.cc, us: p.us, mine: p.me === p_me, taken: !!p.me, wants: p.wants })) }) }); });
+  await ready(o); await add(o, "印度"); for (const [i, v] of [[0, "SCH"], [1, "US"]]) { await o.evaluate(([s, i]) => [...document.querySelectorAll(s + " [data-has-of]")][i].click(), [o.at, i]); await o.waitForTimeout(200); await o.click(`dialog [data-v="${v}"]`); await o.click("dialog .gv-btn"); await o.waitForTimeout(200); }
+  const full = await num(o); await o.evaluate(s => { navigator.share = undefined; document.querySelector(s + " [data-invite]").click(); }, o.at); await o.waitForTimeout(9200); await o.keyboard.press("Escape");
+  ok(full === together(["CN-SCH", "IN-US"]).free && (await num(o)) === full && (await people(o)).length === 2 && [...olds.values()][0].length === 2 && [...olds.values()][0].map(x => x.cc).join() === "CN,IN" && !o.errs.length, "with yesterday's server behind it, everyone stays on the trip and what they ticked stays on the screen", JSON.stringify([full, await num(o), await people(o), [...olds.values()][0], o.errs])); await o.context().close();
   // yesterday's link for a US visa still says the same
   const y = await open("/together#with=CN-US.IN"); await ready(y); ok((await num(y)) === together(["CN-US", "IN"]).free, "a link made the day before opens the same"); await y.context().close();
 }

@@ -15729,3 +15729,16 @@ Why: every walk was in Chromium, on a fast screen; and a press on a row works wh
 Rule: a new page is walked in WebKit too (`apt-get install webkit2gtk-driver xvfb`, then `npm run walk:webkit`): every iPhone, and WeChat
 on one, is WebKit. A setting that gives something up under strain is looked at where it stays, not where it passes. A test that opens
 a list checks that its rows can be seen, not only pressed.
+
+## 2026-12-25: 34 milliseconds for a scroll that took longer
+What was wrong: CI went red on another session's change with "1 stayed shut" of 200 arrivals at the tea house. The page follows the
+browser's scroll event; the test scrolled, waited 34 ms and ran its own clock. On a busy machine the event came later than that.
+Rule: a test waits for the thing the page waits for (the event, the answer, the element), with a time only as the point where it
+gives up. One failure in 200 is read to its cause before anything is run again.
+
+## 2026-12-25: a page can be live an hour before its own database (caught before it was pushed)
+What was wrong: the site is put live when any CI run on main passes; the functions and migrations wait for the run of their own
+commit. A page that writes "CN-US-SCH" to the server would have met yesterday's function, which takes two letters or nothing, and
+the friend with that visa would have been left out of the trip.
+Rule: a page is tried against the server that is live now, not only its own. What is new goes beside what the old one reads (the
+passport alone in `with`, the visas in `with_has`), and what an old answer doesn't mention stays as it is on the screen.
