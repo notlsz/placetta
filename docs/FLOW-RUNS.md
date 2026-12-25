@@ -58,6 +58,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- The buy walk beside another build (2026-12-25): `scripts/ci-local.mjs` runs `test:buy` in the same queue as `test:invite`,
+  and both build the app in Vite's default mode. Started together, the second stops at once ("Found another Vite build
+  process for this project"; seen once here, 2026-12-25, with the two side by side). Have the walk wait for the other
+  build and try again (ten minutes at most), or build once for both.
 - The processor test in CI (2026-12-24): "Processor time of a job" warns and doesn't hold a deploy (`continue-on-error`,
   .github/workflows/ci.yml), because its first yardstick was wrong on GitHub's machines. Read three of its runs there ("the
   yardstick ... ms"): when every job ends done on each, take the `continue-on-error` line out, in a push that has other work.
@@ -381,6 +385,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-25, the fixing task (the 12:48 UTC run, after its push): CI went red on main and the founder's session fixed
+  it first. CI's pay job failed on ab976d0 at "/government at 390: an email box in view": the new page asks for the
+  office before the address, and the buy walk looked for the box on arrival. The same fix was made here (the walk
+  chooses an office; 133 of 133) and dropped for theirs (0e28f92, which also has a push run that walk). The nightly
+  walk passed on ab976d0 at 15:12 UTC and closed #281. One thing seen here is left under Open work: run beside
+  `test:invite`, the buy walk's build stopped on Vite's one-build-at-a-time lock.
 - 2026-12-25, the fixing task (12:48 UTC): nothing stopped and nothing was changed. The watch: no "Jurisdiction watch
   failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). "Nightly
   flow walk failing" (#281) is open on the Dec 24 walk's one line (the guides file its lessons stage read, fixed in
