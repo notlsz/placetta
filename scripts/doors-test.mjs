@@ -7,7 +7,7 @@
    case in a minute. This holds:
      1. the doors: each says what its own page sells, opens by press and by arrow keys, and nothing on the card's top edge
         moves from one to the next; a trip chosen on the first screen reaches the visa page; the FDA's door counts the
-        days, and is gone once an order can no longer be filed in time;
+        days, and leads to the registration once a renewal can no longer be filed in time;
      2. the wall: a store and a city keep exactly the forms the guides list for that store, and its button carries the
         store to the pay page; a word finds forms, a nonsense word says so; a color keeps its own number of forms;
      3. it stops moving by itself once a person has taken over, and never moves with less motion asked for;
@@ -90,24 +90,33 @@ for (const path of ["/index.html", "/zh.html"]) for (const w of [320, 344, 375, 
 { // the last order, then after it
   const late = new Date(Date.parse(FDA.ordersUntil) + 60000).toISOString(), last = new Date(Date.parse(FDA.ordersUntil) - 3600000).toISOString();
   const p = await open("/index.html", 1280, 800, { now: last }), a = await doors(p); ok(a.open.includes("fda"), `the FDA's door is open an hour before the last order (${a.left})`); await done(p, "the last hour");
-  const q = await open("/index.html", 1280, 800, { now: late }), c = await doors(q); ok(c.open.join() === "store,visa" && c.on === "store", "after the last order it's gone, and two doors remain", JSON.stringify(c)); await done(q, "after the last order");
+  // the renewal is over, and whoever missed it has somewhere to go: the same door, to the registration
+  const q = await open("/index.html", 1280, 800, { now: late }), c = await doors(q), says = await q.innerText("#drFda"); ok(c.open.join() === "store,visa,fda" && c.on === "store" && /FDA registration/.test(says) && !/day|Today/.test(says), "after the last order its door says registration, with no days left on it", JSON.stringify([c, says]));
+  await Promise.all([q.waitForURL(/\/fda-registration$/, { timeout: 8000 }), q.click("#drFda")]); ok(/get registered with the FDA/i.test(await q.innerText("h1")), "and it leads there"); await done(q, "after the last order");
+  const z = await open("/zh.html", 1280, 800, { now: late }); ok(/FDA 注册/.test(await z.innerText("#drFda")) && await z.getAttribute("#drFda", "href") === "/zh/fda-registration", "in Chinese too", await z.innerText("#drFda")); await done(z, "after the last order, in Chinese");
 }
 
 /* 2. the wall, on the landing page and on /why */
 const wall = p => p.evaluate(() => { const r = document.querySelector("[data-wall]"), $ = s => r.querySelector(s); return { title: $("[data-f=title]").innerText, quote: $("[data-f=quote]").innerText, read: $("[data-f=read]").href, found: $("[data-found]").innerText, store: $("[data-store]").hidden ? "" : $("[data-store]").innerText.replace(/\s+/g, " "), go: $("[data-store] a").getAttribute("href"), n: +r.dataset.n }; });
 const reach = async p => { for (let i = 0; i < 2; i++) { await p.evaluate(() => { const r = document.querySelector("[data-wall]").getBoundingClientRect(); scrollTo(0, scrollY + r.top - 20); }); await p.waitForTimeout(700); } };
 const counts = plan("wall.json"), seattle = plan("seattle.json").g["coffee-shop"];
-for (const [path, w, h, ask, name] of [["/index.html", 1440, 900, "coffee shop in Seattle", "the landing, a laptop"], ["/index.html", 390, 844, "coffee shop in Seattle", "the landing, a phone"], ["/zh.html", 390, 844, "西雅图咖啡店", "the landing, a phone, in Chinese"], ["/why.html", 1280, 800, "coffee shop in Seattle", "/why, a laptop"], ["/zh/why.html", 1280, 800, "西雅图咖啡店", "/why, in Chinese"], ["/zh-hant/why.html", 390, 844, "西雅圖咖啡店", "/why, a phone, in Traditional Chinese"]]) {
+for (const [path, w, h, ask, name] of [["/index.html", 1440, 900, "coffee shop in Seattle", "the landing, a laptop"], ["/index.html", 390, 844, "coffee shop in Seattle", "the landing, a phone"], ["/zh.html", 390, 844, "西雅图咖啡店", "the landing, a phone, in Chinese"], ["/why.html", 1280, 800, "coffee shop in Seattle", "/why, a laptop"], ["/why.html", 1024, 768, "coffee shop in Seattle", "/why, a tablet on its side"], ["/zh/why.html", 1280, 800, "西雅图咖啡店", "/why, in Chinese"], ["/zh-hant/why.html", 390, 844, "西雅圖咖啡店", "/why, a phone, in Traditional Chinese"]]) {
   const p = await open(path, w, h); await reach(p);
   const a = await wall(p); ok(a.n === counts.n && a.quote.length > 10 && /^https:\/\//.test(a.read), `${name}: the first sheet is there, with the agency's sentence and its page`, JSON.stringify(a));
   await p.fill("[data-find]", ask); await p.waitForTimeout(1300); const s = await wall(p);
   ok(s.store.includes(String(seattle.f.length)) && s.go === "/start?for=" + encodeURIComponent("coffee shop in Seattle"), `${name}: a store and a city keep that store's ${seattle.f.length} forms, and the button carries it to the pay page`, JSON.stringify(s));
+  const long = plan(path.includes("zh") ? "wall-zh.json" : "wall-en.json").rows.map(r => r[5]).sort((x, y) => y.length - x.length).slice(0, 3), cut = await p.evaluate(long => { const b = document.querySelector("[data-f=fee]"), was = b.textContent, bad = long.filter(t => { b.textContent = t; const r = document.createRange(); r.selectNodeContents(b); return b.scrollWidth > b.clientWidth + 1 || r.getBoundingClientRect().right > document.querySelector("[data-f=how]").getBoundingClientRect().left && r.bottom > document.querySelector("[data-f=how]").getBoundingClientRect().top; }); b.textContent = was; return bad; }, long); ok(!cut.length, `${name}: the longest fee is never cut (${long[0]})`, cut.join(", "));
   await p.fill("[data-find]", "zzqx"); await p.waitForTimeout(700); const none = await wall(p); ok(!none.store && none.found.length > 6 && !/\d/.test(none.found), `${name}: a word no form holds is answered in words`, none.found);
   await p.fill("[data-find]", ""); await p.waitForTimeout(500); await p.click('[data-band-b="0"]'); await p.waitForTimeout(700);
   const fed = await p.evaluate(() => [document.querySelector('[data-band-b="0"]').getAttribute("aria-pressed"), document.querySelector("[data-sheet]").dataset.band]); ok(fed.join() === "true,0", `${name}: a color keeps its own forms and shows one of them`, fed.join());
   ok((await over(p)) <= 0, `${name}: nothing is wider than the window`, await over(p));
   if (path.includes("hant")) { const t = await p.evaluate(() => [document.documentElement.lang, document.querySelector("header").innerText + document.querySelector("footer").innerText + document.querySelector("[data-sheet]").innerText]); ok(t[0] === "zh-Hant" && !/[运户価价页隐条申务签证见问题录获计划办张规费]/.test(t[1].replace(/简|申/g, "")), `${name}: Traditional from header to footer`, t[1].replace(/\s+/g, " ").slice(0, 300)); }
   await done(p, name);
+}
+{ // a store's forms are found on the wall by their ids: by their words, a maker in Los Angeles was shown Orange County's air permit
+  const rows = plan("wall-en.json").rows, id = new Set(rows.map(r => r[0])), words = new Set(rows.map(r => r[1] + "|" + r[2])), off = []; let n = 0;
+  for (const c of plan("index.json").cities) for (const f of plan(c[0] + ".json").f) { n++; if (words.has(f[0] + "|" + f[2]) !== id.has(f[6].i)) off.push(`${c[0]}: ${f[6].i}`); }
+  ok(n > 2000 && !off.length, `every form of every city's plan that the wall holds is found there by its id (${n.toLocaleString("en")} looked up)`, off.slice(0, 5).join(", "));
 }
 { // a word finds forms by what's written on them
   const p = await open("/why.html", 1280, 800); await reach(p); await p.fill("[data-find]", "liquor"); await p.waitForTimeout(700); const s = await wall(p); ok(+s.found.replace(/\D/g, "") >= 5, `"liquor" finds forms (${s.found})`, s.found); await done(p, "a word");
@@ -144,7 +153,7 @@ for (const [path, w, h, name] of [["/index.html", 1440, 900, "a laptop"], ["/ind
     ok(s.id === id && s.mine.length && s.mine.every(x => mine.includes(x)) && mine.every(x => s.mine.includes(x)) && s.ex > 0 && s.n === drawn(id).on.length, `"${typed}" turns it to ${id}, with their words in ink and the example's lighter`, JSON.stringify(s));
     ok(n ? s.says.includes(String(n)) : !/\d/.test(s.says), n ? `  and says it is one of ${n} filings, as the plan does` : "  and claims no count it hasn't made", s.says); ok(!s.cut.length && !s.out.length && !s.hits.length, "  with nothing cut", JSON.stringify([s.cut, s.out, s.hits]));
   }
-  await p.fill("#st-hero", "<img src=x onerror=alert(1)> in Seattle"); await p.waitForTimeout(1200); ok(await p.evaluate(() => !document.querySelector("#pap .pap-i img") && !document.querySelector("#mnApp img[src=x]")), "what a visitor types is written as words, never as markup");
+  await p.fill("#st-hero", "<img src=x onerror=alert(1)> in Seattle"); await p.waitForTimeout(1200); ok(await p.evaluate(() => !document.querySelector("#pap .pap-i img")), "what a visitor types is written as words, never as markup");
   await p.fill("#st-hero", "Boba shop in Tokyo"); await p.waitForTimeout(900); const abroad = await sheetOf(p); await p.fill("#st-hero", ""); await p.waitForTimeout(1600); const back = await sheetOf(p);
   ok(back.id === "lac-health-permit" && back.ex === 0 && !back.mine.length, "an empty box brings the example back", JSON.stringify([abroad.id, back]));
   const js = readFileSync(join(SITE, "landing.js"), "utf8"), of = new Function("mnIdx", `const PAPER_CITY = ${cutDecl(js, "PAPER_CITY").code}, PAPER_STATE = ${cutDecl(js, "PAPER_STATE").code}, PAPER_ANY = ${cutDecl(js, "PAPER_ANY").code}; ${/^const paperOf = .*$/m.exec(js)[0]} return paperOf;`)(idx), names = new Function(`return ${cutDecl(js, "PAPERS").code}`)();
@@ -152,8 +161,8 @@ for (const [path, w, h, name] of [["/index.html", 1440, 900, "a laptop"], ["/ind
   ok(us.length > 40 && !none.length && idx.cities.filter(c => c[5] !== "United States").every(c => !of(c, "restaurant")), `each of the ${us.length} cities in the United States has a form of its own agencies to turn to, and no city abroad borrows one`, none.slice(0, 5).join(", "));
   const food = us.filter(c => kinds.filter(k => k && idx.kinds.find(x => x[0] === k)[3] !== "food").some(k => /health|food|dbpr|fulton|snhd|sf-dph/.test(of(c, k)))); ok(!food.length, "and no business that serves no food is shown a food permit", food.map(c => c[0]).join(", "));
   await p.mouse.move(5, 5); await p.hover('#hxR a[data-rc="new-york-city"]'); await p.waitForTimeout(1900); const chip = await sheetOf(p); ok(chip.id === "ny-dol-100" && chip.ex === 0, "a ready plan under the pointer shows its city's form", JSON.stringify(chip));
-  await p.fill("#st-hero", "Luna Coffee in Seattle"); await p.keyboard.press("Enter"); await p.waitForTimeout(2600); const kept = await p.evaluate(() => { const f = document.querySelector("#mnApp .mn-pap"); return f && [document.getElementById("mnTitle").textContent, [...f.querySelectorAll(".me")].map(e => e.textContent).join("/"), f.querySelector(".pap-w").getBoundingClientRect().height > 150]; });
-  ok(kept && kept[0] === "Luna Coffee in Seattle" && kept[1].includes("Luna Coffee") && kept[2], "the plan opens on their own store, its form at the head of the list", JSON.stringify(kept)); ok(idx.kinds.length > 10, "the plans' own list of businesses was read"); await done(p, "the visitor's own words");
+  await p.fill("#st-hero", "Luna Coffee in Seattle"); await p.keyboard.press("Enter"); await p.waitForURL(/\/plan\?/, { timeout: 8000 }); await p.locator(".pn-i").first().waitFor({ timeout: 8000 }); const kept = await p.evaluate(() => [location.search, document.querySelector("[data-name]").value, document.querySelectorAll(".pn-i").length]);
+  ok(kept[0] === "?kind=coffee-shop&city=seattle" && kept[1] === "Luna Coffee" && kept[2] === plan("seattle.json").g["coffee-shop"].f.length, "the plan opens on their own store, the whole of it, its name on the sign", JSON.stringify(kept)); ok(idx.kinds.length > 10, "the plans' own list of businesses was read"); await done(p, "the visitor's own words");
 }
 { // less motion, and the other two doors
   const p = await open("/index.html", 1280, 800, { calm: true }), s = await sheetOf(p); ok(!s.cut.length && !s.faint && s.n > 30, "with less motion asked for, the form is there already filled in", JSON.stringify(s));

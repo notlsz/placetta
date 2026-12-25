@@ -385,13 +385,16 @@ item in a row on one axis, one focus per screen).
     value_report, answer_questionnaire and city_records with no store named read the job's store alone and say so
     (only_store, scope), src/live.ts readSid and ownRead; store_id given still reads that store, and the main Odelia's
     reads still read every store. Remainder, now item 128.)
-106. Which store an update_store with no store_id is, under Ask me first: in a store's job the tool takes the job's store
-    (item 92), but the Ask me first check reads a suite as a fix only when store_id is given or the business has one
-    store, so a store's bot adding a suite with no store_id among several stores changes it without the changes card. Give
-    the controls the job's store (ControlCtx), so the check reads the same store the tool will change.
-107. An address abroad written in its own script on one line: "东京都渋谷区道玄坂2-1-1" or "서울특별시 강남구 테헤란로 152" has
-    no commas, so farRead finds no city in it and it stays a fact with a hint to call update_store. Read the prefecture,
-    city and ward from the line's own order (zhFold, ZH_CITIES and the registry's city names), so a store there takes it too.
+106. (Done 2026-12-25 05:00 UTC: a store's bot's update_store, remember with a label that says nobody's, and city or
+    county prepare_application with no store named carry the job's store into the controls (ControlCtx.store, pinStore in
+    src/autonomy.ts), so Never and Always allow rules, Ask me first's suite check and the changes card read the store the
+    tool changes, and a held call approved later with no job running changes that store.)
+107. (Done 2026-12-25 13:00 UTC for Japan and China: a one-line address in its own script, "東京都渋谷区道玄坂2-1-1",
+    "〒150-0043 東京都…", "上海市浦东新区世纪大道100号", is cut where its place words end (src/geo/eastLine.ts) and read by
+    farRead, so the store there takes it as typed, a floor added is a fix, another street a move card with its street in
+    the line's order, and 日本 before the line counts as the country written. Korean lines are cut too, but South Korea and
+    Taiwan are not countries update_store moves a store to (COUNTRIES), so they change nothing until they are; Kyoto
+    (京都府京都市…) and Kanagawa (神奈川県横浜市…) are cut but farPlace reads neither prefecture or city yet, now item 132.)
 108. The postal code and province on a confirmed move abroad: move_store writes street, city and country, so "1 Rue de
     Rivoli, 75001 Paris, France" confirmed is stored without 75001, and a form that asks for the postal code is typed. Carry
     the whole address the owner gave through the card (a zip or postal field on the change), as a US move keeps its ZIP.
@@ -466,10 +469,22 @@ item in a row on one axis, one focus per screen).
     address ("prepare the Flushing health permit") is for no store until the application is added to one, so "Never
     prepare anything for the Queens store" reads only the words. Read the call's address or city through addressFact's
     same-place rule, so the application the call would add to a store is held as that store's own are.
-128. A store's bot's documents: find_documents in a store's job returns every store's "lease" or "certificate", newest
-    first, so the Flushing job may read San Jose's lease as its own. Lead with the documents of the job's store (those
-    tied to its applications, or whose name or label names it by addressFact's same-place rule), mark the rest as
-    other stores', and leave the main Odelia's search as it is.
+128. (Done 2026-12-25 09:00 UTC: in a store's job, find_documents lists that store's documents first, the business's
+    next and the other stores' last, each marked (store, other_store); whose a document is comes from its application's
+    store or a name only that store has, its own or a place only its address is in (src/storeDocs.ts docStores).)
+129. A store's bot's other document reads: review_documents with none named reads every store's files, and
+    fill_document, read_records and send attach take any store's by name. In a store's job, review its own store's and
+    the business's files when none are named, and say when a file named is another store's (docStores) before it is
+    filled or sent as this store's.
+130. A document's store from what it says: docStores reads only the name, label and application; review_documents
+    already reads the premises address on a lease or certificate (business_facts Address). Tie the document to the store
+    whose address that is (addressFact's same-place rule), so "Scan 0042.pdf" with San Jose's address is San Jose's.
+131. An upload in a store's job is that store's: a file sent to a store's bot with no application lands in Documents
+    with no store. Tie it to the job's store (a store field on Doc, read first by docStores), so the next job finds it.
+132. Kyoto and Yokohama written in Japanese: farPlace reads 京都府, 京都市, 神奈川県 and 横浜市 as no place (京都 is left out
+    because 北京都 holds it; 横浜 is in ABROAD_CITIES but 横浜市, 神奈川県 isn't read), so "京都府京都市中京区…" and
+    "神奈川県横浜市西区…" cut by eastLine still change no store. Read a prefecture with its 府 or 県 and a city with its 市 as
+    places, in an address only (farRead), never in what finds a place in a sentence.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -627,6 +642,41 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-25 13:00 UTC (Dec 25 8 am, Eastern), autonomy builder: an address in Japan or China written in its own script on
+  one line lands on its store (item 107; no open owner asks read this run; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104
+  still wait). Before, "東京都渋谷区道玄坂2-1-1" or "上海市浦东新区世纪大道100号" remembered as the address had no commas, so
+  farRead found no city, the store kept "Tokyo, Japan" and its open forms their empty or city-only lines, and the owner
+  typed the street on each (1 touch a form). Now src/geo/eastLine.ts cuts the line where its own place words end (都道府県,
+  省, 市, 区, 郡, 县; in Korean 특별시, 광역시, 도, 시, 구, 군), largest first, only when the street has an address number (2-1-1,
+  100号; never "上海市有2家店"), and farRead reads it as it reads "2-1-1 Dogenzaka, Shibuya, Tokyo": the store and its open
+  forms take the line as typed with the postal code kept (0 touches), a floor added is a fix, another street a move card
+  with its street in the line's own order, the same place in Latin letters still asks, and a US store moves only with 日本
+  written. 8 new checks in npm run test:agent fail without it (2 more read the cutter). No screen changed, so no
+  screenshots. Score 9.5: Sierra's and Decagon's agents take a customer's address as the customer writes it; Korea and
+  Taiwan wait on being countries a store can be in, and Kyoto and Yokohama on farPlace (item 132). Also: test:visas
+  measured the stamp mid-thump under CI's load and held this push twice; it now waits for the animation (lesson added).
+
+- 2026-12-25 09:00 UTC (Dec 25 4 am, Eastern), autonomy builder: a store's bot finds its own store's documents first
+  (item 128; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99, 104 and 107
+  to 127's open ones still wait). Before, find_documents in Flushing's job listed every store's "lease" newest first and
+  unmarked, so San Jose's newer lease came first and could be read, filled or attached as Flushing's. Now
+  src/storeDocs.ts reads whose each document is (its application's store, or a name only that store has: its own name
+  without the street, or a place only its address is in, "Queens", 法拉盛, "California"); in a store's job its own come
+  first, the business's next, the other stores' last, marked store or other_store with a scope note; the main Odelia's
+  list is unchanged. Another store's document listed first in a store's job: 1 of 1 search to 0; unmarked: 4 of 4 to
+  0. 6 new checks in npm run test:agent (3 fail without it), lesson and row added. No screen changed. Score 9.5: as
+  Sierra's and Decagon's agents answer inside the account they were opened for; items 129 to 131 next.
+
+- 2026-12-25 05:00 UTC (Dec 25 midnight, Eastern), autonomy builder: a store's bot's held change is that store's (item
+  106; no open owner asks; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, in a store's job under Ask
+  me first, update_store, remember and a city permit with no store named were held as given, with no store: approved
+  later (src/held.ts, no job), seats came back "I made 0 of the 1 changes you approved", the phone landed on no store, a
+  Never on that store didn't stop its own bot, and a suite went through with no card. Now the controls are told the job's
+  store (ControlCtx.store from serverRun's child) and write it into the call before any rule, check or card reads it
+  (pinStore). Approved changes from a store's job lost: 2 of 2 kinds to 0; a Never on the store skipped by its bot: 1 to
+  0; a suite changed with no card under Ask me first: 1 to 0. 6 new checks in npm run test:agent (5 fail without it),
+  lesson and row added. Score 9.5: as Sierra's and Decagon's agents carry the account they were opened for into every
+  approval they queue; find_documents (item 128) and item 107 are next.
 - 2026-12-25 01:00 UTC (Dec 24 8 pm, Eastern), autonomy builder: a store's bot reads its own store (item 105; no
   open owner asks; items 1 to 5, 12, 16, 17, 76, 88 and 99 still wait on the founder, a key, a page that opens or item 38;
   104's remainder waits on a public ZIP to neighborhood list). Before, seven reads whose store_id is optional

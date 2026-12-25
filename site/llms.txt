@@ -23,6 +23,8 @@ Free license guides: 171 cities in 29 countries (55 in the US), 25 kinds of busi
 - [License guides, city by city](https://www.placetta.com/guides/): every city, business and official form
 - [License renewal deadlines](https://www.placetta.com/guides/renewal-deadlines): the US licenses, registrations and yearly reports that fall due on a fixed day, by month, each with its agency's rule (as a calendar file: https://www.placetta.com/guides/renewal-deadlines.ics)
 - [FDA food facility registration renewal](https://www.placetta.com/guides/answers/renew-fda-food-facility-registration): due December 31 of every even-numbered year, how to do it, and what a missed one means
+- [FDA food facility registration, new or expired](https://www.placetta.com/fda-registration): $149 a facility, back in full if the FDA doesn't confirm it; the FDA itself charges nothing
+- [Delaware franchise tax calculator](https://www.placetta.com/delaware): what a Delaware corporation owes by authorized shares and by assumed par value capital, free, and the annual report due March 1 filled in for $99
 - [Full text of the answers and city guides](https://www.placetta.com/llms-full.txt)
 - [Structured data for all guides](https://www.placetta.com/guides/data.json)
 
@@ -205,9 +207,18 @@ Each page gives the visa route for that destination, who issues it, the governme
 - [Zambia visa requirements](https://www.placetta.com/visas/zambia)
 - [Zimbabwe visa requirements](https://www.placetta.com/visas/zimbabwe)
 
+## Where a visa you already have lets you go
+Each page gives the countries that let a visitor in on that visa instead of asking for their own, with each government's own sentence and conditions, and how many places it adds to sixteen passports.
+- [Countries you can visit with a US visa](https://www.placetta.com/visas/with-a-us-visa)
+- [Countries you can visit with a Schengen visa](https://www.placetta.com/visas/with-a-schengen-visa)
+- [Countries you can visit with a UK visa](https://www.placetta.com/visas/with-a-uk-visa)
+- [Countries you can visit with a Canadian visa](https://www.placetta.com/visas/with-a-canadian-visa)
+- [Countries you can visit with a Japanese visa](https://www.placetta.com/visas/with-a-japanese-visa)
+
 ## For agents
 Every page of the website and the Help Center has a Markdown copy beside it, the page's name with .md (a folder's page: index.md): [https://www.placetta.com/index.md](https://www.placetta.com/index.md), [a help article](https://www.placetta.com/help/essentials/sign-in/index.md). The city guides and answers have none (the host takes 20,000 files); their full text is in [llms-full.txt](https://www.placetta.com/llms-full.txt) and their data in [guides/data.json](https://www.placetta.com/guides/data.json).
 - [Setup guide for agents](https://www.placetta.com/SKILL.md): connect Placetta's MCP server (https://www.placetta.com/mcp) to Claude, ChatGPT, Claude Code, Codex, Cursor or any MCP client, then map, price and start a business's licenses; the landing page's "Start with your agent" hands a person this guide
+- [The free plan, ready to open](https://www.placetta.com/plan): every filing to open one of 25 kinds of business in one of 171 cities, in order, each with its agency, fee and official page; no email or account. Link a person straight to theirs: https://www.placetta.com/plan?kind=milk-tea-shop&city=san-jose (Chinese: /zh/plan, /zh-hant/plan). The names of both are in [guides/plan/index.json](https://www.placetta.com/guides/plan/index.json), and each city's filings in guides/plan/<city>.json
 - [What agents may read and use](https://www.placetta.com/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
 - [News, guides and help as they change](https://www.placetta.com/feed.xml) (Atom; [RSS](https://www.placetta.com/rss.xml))
 - [The plan preview and Partner API (OpenAPI)](https://www.placetta.com/openapi.json)
@@ -576,8 +587,10 @@ Each state also has a guide per kind of business: the federal and state filings 
 - [I didn't get a sign-in email](https://www.placetta.com/help/trouble/no-email/)
 - [I forgot my password](https://www.placetta.com/help/trouble/password/)
 
-## For government
-- [Placetta for government](https://www.placetta.com/government): AI services for permit offices. Applications checked against the office's own checklists before they're filed, answers for applicants in English or Chinese, a Monday report for the permit team, and a 90-day pilot for one permit type at $9,500, half of it due only if returns fall.
+## For government, universities and nonprofits
+- [Placetta for government](https://www.placetta.com/government): AI services for permit offices. Find a US city, county or state and see which of its own permit pages Placetta has read, with the sentence taken from each; applications checked against the office's own checklists before they're filed; answers for applicants in English or Chinese; a Monday report; a two-week page review at $2,500, or a 90-day pilot for one permit type at $9,500, half of it due only if returns fall. The page writes a quote as a PDF at once.
+- [Placetta for universities](https://www.placetta.com/universities): every filing a student team needs to open, by idea and city or campus, free; a discounted rate for universities and a heavily discounted one, with a session each term, for entrepreneurship centers (agreed in writing); an assignment any class can copy.
+- [Placetta for nonprofits](https://www.placetta.com/nonprofits): what it takes to start a nonprofit in each US state, with the fee and the official page; 25% off Placetta's fee on visas for staff of nonprofits, NGOs and humanitarian organizations.
 - [Sponsor the guides](https://www.placetta.com/sponsor): for companies whose products owners use to open and run a business. A logo and link in the "Sponsored by" strip on every guide, in every language, marked rel="sponsored"; sponsors never change what a guide says; priced by written quote.
 
 ## Trust

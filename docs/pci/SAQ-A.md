@@ -7,8 +7,14 @@ wizard pre-fills SAQ A for Stripe Checkout accounts. Nothing here has been submi
 
 SAQ A fits a merchant whose card acceptance is fully outsourced to a PCI DSS compliant processor. Placetta:
 
-- Takes payment only through Stripe Checkout (`supabase/functions/billing`). No Placetta page loads Stripe.js or a
-  card form, and Placetta keeps only Stripe's ids for a saved card. Stripe's PCI guide lists Checkout under SAQ A.
+- Takes payment only through Stripe: its hosted Checkout page (`supabase/functions/billing`) and, since December 21 on
+  /visas and December 23 on /start, its own wallet buttons (Apple Pay, Google Pay, Link). Those two pages load Stripe.js
+  from js.stripe.com, and the buttons are drawn in Stripe's frames. No Placetta page has a card field of its own, and
+  Placetta keeps only Stripe's ids for a saved card. Stripe's PCI guide lists Checkout under SAQ A.
+- Has one more thing to confirm before signing, because of those buttons. SAQ A asks a merchant whose own page holds a
+  provider's embedded payment form to confirm its site isn't open to script attacks that could reach it, by its own
+  protections or by the provider's word for its form (PCI SSC FAQ 1588, pcisecuritystandards.org/faqs/1588). A shop that
+  only redirects is exempt, which is what this draft described until December 24.
 - Pays agency fees the way consumer agents do: the owner approves the fee with one tap (or a standing grant), then
   `spend` charges the owner's saved card through Stripe and makes a one-time virtual card for that fee alone, which
   the filer types on the agency's payment page. Every such card belongs to Placetta's own Issuing cardholder
@@ -22,7 +28,8 @@ SAQ A fits a merchant whose card acceptance is fully outsourced to a PCI DSS com
 
 - Business: Placetta Inc., 9 W 57th St, Fl 48, New York, NY 10019. Market-entry licensing software (SaaS).
 - Channel: e-commerce only (card-not-present). No card-present terminals, no mail or phone orders.
-- Payment page: fully hosted by Stripe Checkout (Stripe is a PCI DSS Level 1 service provider).
+- Payment page: hosted by Stripe Checkout, or Stripe's wallet buttons in its own frames on /visas and /start (Stripe is
+  a PCI DSS Level 1 service provider).
 - Card data stored electronically: none. Paper card data: none.
 - Third parties that touch card data: Stripe only.
 - Card for agency fees: Placetta's own Stripe Issuing virtual cards, one per approved fee, closed after use.
@@ -36,8 +43,9 @@ SAQ A fits a merchant whose card acceptance is fully outsourced to a PCI DSS com
 - Has confirmed the third party is PCI DSS compliant: yes (Stripe's attestation, stripe.com/docs/security).
 - Retains only paper reports or receipts with card data, not received electronically: none kept.
 - All elements of the payment page come from Stripe; the redirecting page is protected from script attacks: yes.
-  The site is static files on Cloudflare Pages and Vercel with a strict Content-Security-Policy (vercel.json), and
-  no third-party scripts run on the page that sends people to Checkout.
+  The site is static files on Cloudflare Pages and Vercel with a strict Content-Security-Policy (vercel.json; `npm run
+  test:host` holds that Cloudflare sends it), and the only outside script on a page that takes payment is Stripe's own. From
+  2026-12-12 to 2026-12-24 Cloudflare sent the site's pages without that policy (docs/LESSONS.md, 2026-12-24).
 
 ## Part 3: requirements
 

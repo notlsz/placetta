@@ -55,9 +55,10 @@ function homeNextTests(ok: Ok) {
     const h = render(SAMPLE_WS, lang);
     ok(count(h, PRIMARY) === 1, `${lang}: the sample shows exactly one primary "Do this next" button`, count(h, PRIMARY));
     ok(count(h, /data-do-next=/g) === 1 && !h.includes("hm-calm"), `${lang}: one "Do this next" card, no calm state`);
-    ok(h.includes(lang === "en" ? "Do this next" : "下一步"), `${lang}: the card is labeled`);
-    // one thing at a time (Dec 3): no list after the card, only a line with how many are left and that Odelia does the rest
-    ok(!h.includes("hm-needs") && count(h, /class="hm-after"/g) === 1 && h.includes(lang === "en" ? "one at a time." : "一次一步。") && h.includes("hm-now-b"), `${lang}: one step on screen, the rest counted in one line, and what Odelia is on shown beside it`);
+    // the thing itself is the screen (Dec 24, src/Desk.tsx): the text to staff as it goes out, never a card about it
+    ok(count(h, /class="dt"/g) === 1 && h.includes("California requires a food handler card") && ["C. Ortiz", "D. Nguyen", "E. Chen", "F. Patel"].every(x => new RegExp(`<li(?: class="wide")?>${x.replace(".", "\\.")}</li>`).test(h)) && h.includes('<li class="slim">+1</li>'), `${lang}: the message is on the desk, word for word, with everyone it goes to`);
+    // one thing at a time (Dec 3): no list after it, only how many there are; every form in the plan under it
+    ok(!h.includes("hm-needs") && h.includes(lang === "en" ? "5 things need you." : "有 5 件事需要您") && count(h, /data-app="/g) === SAMPLE_WS.apps.length && h.includes("hm-now-b"), `${lang}: one step on screen, the rest counted in one line, every form under it, and what Odelia is on`, count(h, /data-app="/g));
     ok(!h.includes("hm-ideas"), `${lang}: no ideas competing with the one step`);
     ok(!/[·•]/.test(words(h)), `${lang}: no bullet or dot separators`);
     ok(!/(^|[^\d.,:$])0\d/.test(words(h)), `${lang}: no leading zeros`);
@@ -82,7 +83,7 @@ function homeNextTests(ok: Ok) {
   ok(doNext(calm, today) === null, "nothing pending: nothing to do next");
   for (const lang of ["en", "zh"] as Lang[]) {
     const h = render(calm, lang);
-    ok(count(h, PRIMARY) === 0 && h.includes("hm-calm") && h.includes(lang === "en" ? "You&#x27;re all set." : "都办好了。") && h.includes(lang === "en" ? "Odelia will tell you when something needs you." : "Odelia 会告诉您"), `${lang}: the calm state, with no primary button`);
+    ok(count(h, PRIMARY) === 0 && !h.includes("data-do-next") && count(h, /class="(dt|sv dk-sv)"/g) === 1 && h.includes(lang === "en" ? "You&#x27;re all set." : "都办好了。") && h.includes(lang === "en" ? "Odelia will tell you when something needs you." : "Odelia 会告诉您"), `${lang}: the calm state, with no primary button, on what an agency has now or gave last`);
     ok(h.includes(lang === "en" ? "Next renewal:" : "下次续期"), `${lang}: the calm state names the next renewal`);
   }
   ok(nextRenewal(calm, today)?.id === "dl-marco", "the next renewal is the soonest one from today", nextRenewal(calm, today)?.id);
@@ -168,6 +169,21 @@ function cssNameTests(ok: Ok) {
     for (const [k, v] of bare(f)) if (/display\s*:/.test(v) && /display\s*:/.test(base.get(k) ?? "")) hits.push(`${f} .${k}`);
   ok(global.includes("styles.css") && base.size > 100, "the base sheet was read", base.size);
   ok(hits.length === 0, "no component sheet lays out a bare class styles.css lays out", hits);
+  // one name, two things, in one sheet: .sh-note was a caption pinned to a corner and, 450 lines on, a note with margins,
+  // so the note took the corner too and printed over the form (2026-12-24)
+  const twice = (css: string): string[] => {
+    let flat = "", depth = 0; css = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (let i = 0; i < css.length; i++) {
+      if (css[i] === "@" && depth === 0) { const j = css.indexOf("{", i), k = css.indexOf(";", i); if (j < 0 || (k !== -1 && k < j)) { if (k < 0) break; i = k; continue; } let n = 1, e = j + 1; while (n && e < css.length) { if (css[e] === "{") n++; else if (css[e] === "}") n--; e++; } i = e - 1; continue; }
+      if (css[i] === "{") depth++; if (css[i] === "}") depth--; flat += css[i];
+    }
+    const rules = new Map<string, string[]>(); for (const m of flat.matchAll(/(?<=^|\}|\n)\s*\.([\w-]+)\s*\{([^}]*)\}/g)) rules.set(m[1], [...(rules.get(m[1]) ?? []), m[2]]);
+    const pinned = (b: string) => /(?:^|;)\s*position\s*:\s*(absolute|fixed)/.test(b), placed = (b: string) => /(?:^|;)\s*(display|margin|padding)\s*:/.test(b) && !/(?:^|;)\s*position\s*:/.test(b);
+    return [...rules].filter(([, bs]) => bs.some(pinned) && bs.some(placed)).map(([k]) => `.${k}`);
+  };
+  ok(twice(".a { position: absolute; right: 10px; }\n@media (max-width: 9px) { .a { margin: 0; } }\n.a { margin: 10px 0 0; padding: 4px; }").join() === ".a" && !twice(".a { position: absolute; }\n@media (max-width: 9px) { .a { margin: 0; } }").length, "a class pinned in one place and laid out in another is caught, and a phone's own rule isn't");
+  const both = readdirSync(dir).filter(x => x.endsWith(".css")).flatMap(f => twice(readFileSync(new URL(f, dir), "utf8")).map(k => `${f} ${k}`));
+  ok(both.length === 0, "no sheet uses one name for a pinned thing and for one in the flow", both);
 }
 
 /* As few steps as the facts allow (2026-12-03). A question is asked only when its answer isn't here yet and can change

@@ -27,7 +27,9 @@ A step here is one thing typed or one tap. Typing a line and pressing Enter is o
 | First plan: yes-or-no questions, a service (salon, barber, gym, laundromat) | 6 | **2** | 2 | Four questions about products were asked of businesses with no products |
 | First plan: yes-or-no questions, a shop that sells goods | up to 7 | up to 7 | up to 7 | Each one turns a licence on or off; any the line already answers is not asked |
 | First plan: the plan | 1 tap | 1 | 1 | They read the plan before giving more |
-| First application: legal name, owner, address | 3 screens, always | **0 to 3** | 0 to 3 | A screen is skipped when the first screen, a paste or a document already gave its answer; what was read is shown beside the question, a tap from changing |
+| First application: legal name, owner, address | 3 screens, always | **0 to 3** | 0 to 3 | Asked beside the agency's own form, each answer landing in its box and on every other form that asks (Dec 24, src/Desk.tsx). One already given on the first screen, in a paste or in a document isn't asked |
+| First application: what only the owner can answer (the EIN's nine lines) | 9 lines by hand on the signed copy | **0 to 9 taps** | 0 | Optional: each is a tap or a word, and only the Social Security number is left for the pen |
+| A company that isn't formed yet: its papers, in California and New York | A conversation with Odelia | **5 to 7 taps** | 2 | The owner and the store's address are offered as answers; the rest (who runs it, who accepts legal papers) only they know |
 | Approve a filing | 2 (open it, approve) | 2 | 2 | Seeing it and saying yes. It sends itself after the hold |
 | Upload a document | 2 (Upload, pick the file) | 2 | 2 | A thing only they hold |
 | Find licences | 2 (open Find, one line) | 2 | 2 | |

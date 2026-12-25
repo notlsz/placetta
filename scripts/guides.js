@@ -172,8 +172,10 @@
     fetch(SUPA + "/functions/v1/intent", { method: "POST", keepalive: true, headers: { "content-type": "application/json" },
       body: JSON.stringify(Object.assign({ lead: row.client_id }, s ? { s, sig: "plan_request_submitted", path: location.pathname, email: row.email } : {})) }).catch(() => {});
   };
-  // a renewal date that has passed since the page was built comes off it
-  document.querySelectorAll("[data-due]").forEach(x => { const t = new Date(), p = n => String(n).padStart(2, "0"); if (x.dataset.due < t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate())) x.remove(); });
+  // a renewal date that has passed since the page was built comes off it, and what follows it takes its place that day
+  { const t = new Date(), p = n => String(n).padStart(2, "0"), today = t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate());
+    document.querySelectorAll("[data-due]").forEach(x => { if (x.dataset.due < today) x.remove(); });
+    document.querySelectorAll("[data-from]").forEach(x => { if (x.dataset.from <= today) x.hidden = false; }); }
   // a guide to one business in one city (/guides/los-angeles/milk-tea-shop.html): someone who has read what it takes can
   // have it done from here, without the form. The pay page opens on this store (site/start.js). The guides in the other
   // languages are published in them, so the line is only on the ones this file has words for

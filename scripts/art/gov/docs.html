@@ -65,13 +65,14 @@ const menu = sheet(1024, 1320, "#FBF5EA", (c, w) => {
 const equip = sheet(1024, 1320, "#FCFBF8", (c, w) => {
   txt(c, "EQUIPMENT LIST", 80, 120, `600 40px ${SANS}`); txt(c, "Plan review, sheet 3 of 4", 80, 168, `400 30px ${SANS}`, MID);
   const cols = [80, 470, 650, 830], top = 240, rh = 104, rows = ["Walk-in cooler", "Range, six burner", "Exhaust hood", "Three-compartment sink", "Hand sink", "Reach-in freezer", "Dishwasher", "Prep table"];
-  // the make and model columns are empty: the check flags them
-  c.fillStyle = "rgba(217,164,65,0.34)"; c.fillRect(cols[1] - 16, top + 16, cols[3] - cols[1] - 10, rh * rows.length + 8); c.strokeStyle = "#C98A1B"; c.lineWidth = 5; c.strokeRect(cols[1] - 16, top + 16, cols[3] - cols[1] - 10, rh * rows.length + 8);
+  // the make and model columns are empty: the check flags them. With &full=1 they have been filled in, and nothing is flagged.
+  const full = q.get("full"), mk = ["Norda", "Caldo", "Venta", "Lavara", "Pura", "Glacea", "Tersa", "Banco"];
+  if (!full) { c.fillStyle = "rgba(217,164,65,0.34)"; c.fillRect(cols[1] - 16, top + 16, cols[3] - cols[1] - 10, rh * rows.length + 8); c.strokeStyle = "#C98A1B"; c.lineWidth = 5; c.strokeRect(cols[1] - 16, top + 16, cols[3] - cols[1] - 10, rh * rows.length + 8); }
   txt(c, "ITEM", cols[0], top, `600 26px ${SANS}`, MID); txt(c, "MAKE", cols[1], top, `600 26px ${SANS}`, MID); txt(c, "MODEL", cols[2], top, `600 26px ${SANS}`, MID); txt(c, "NSF", cols[3], top, `600 26px ${SANS}`, MID);
   line(c, 80, top + 24, w - 80, top + 24, 3, INK);
   rows.forEach((r, i) => { const y = top + 24 + rh * (i + 1);
     txt(c, r, cols[0], y - 36, `400 32px ${SANS}`);
-    line(c, cols[1], y - 40, cols[1] + 120, y - 40, 3, "#C4A25A"); line(c, cols[2], y - 40, cols[2] + 120, y - 40, 3, "#C4A25A");
+    if (full) { txt(c, mk[i], cols[1], y - 36, `600 32px ${SANS}`); txt(c, "M" + (412 + i * 137), cols[2], y - 36, `400 32px ${SANS}`); } else { line(c, cols[1], y - 40, cols[1] + 120, y - 40, 3, "#C4A25A"); line(c, cols[2], y - 40, cols[2] + 120, y - 40, 3, "#C4A25A"); }
     c.strokeStyle = "#2F6B45"; c.lineWidth = 6; c.lineCap = "round"; c.beginPath(); c.moveTo(cols[3] + 8, y - 52); c.lineTo(cols[3] + 24, y - 36); c.lineTo(cols[3] + 54, y - 70); c.stroke();
     line(c, 80, y, w - 80, y, 2, LITE); });
 });

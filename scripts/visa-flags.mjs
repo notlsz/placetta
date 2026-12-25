@@ -1,5 +1,6 @@
 /* The small flags the /visas page draws beside a passport and a destination: one for every code in
-   site/data/visas.json (its places and its passports), written to site/img/flags/s/<code>.webp at 120 x 90, which is
+   site/data/visas.json (its places, its passports and, since 2026-12-24, the 74 places with no checked route: the list of
+   destinations showed a broken picture beside 33 of them) and the EU's, for a Schengen visa somebody already has, written to site/img/flags/s/<code>.webp at 120 x 90, which is
    sharp at the 40 px the page draws them on a phone with three device pixels to one.
 
    They are flag-icons' 4x3 drawings (MIT, the same set and version as site/img/flags/*.svg; site/img/flags/LICENSE),
@@ -10,14 +11,14 @@
    Run by hand when the data gains a country (the set is not a dependency of this repo):
      npm pack flag-icons@7.2.3 && tar -xzf flag-icons-7.2.3.tgz        (anywhere outside the repo)
      PLAYWRIGHT=<playwright/index.mjs> FLAGS=<package/flags/4x3> node scripts/visa-flags.mjs
-   `--check` only reports the codes that have no file yet (exit 1 when there are any). */
+   `--new` makes only the ones that have no file yet; `--check` only reports them (exit 1 when there are any). */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const NO_FLAG = new Set(["TW"]);
 export const flagFile = (code) => (code === "MAC" ? "mo" : code.toLowerCase());
 const data = JSON.parse(readFileSync("site/data/visas.json", "utf8"));
-const codes = [...new Set([...data.places.map((p) => p.code), ...data.passports.map((p) => p[0])])].filter((c) => !NO_FLAG.has(c)).sort();
+const codes = [...new Set([...data.places.map((p) => p.code), ...data.passports.map((p) => p[0]), ...data.more.map((m) => m[0]), "EU"])].filter((c) => !NO_FLAG.has(c)).sort();
 const out = "site/img/flags/s";
 
 if (process.argv.includes("--check")) {
@@ -28,11 +29,12 @@ if (process.argv.includes("--check")) {
   const from = process.env.FLAGS;
   if (!from || !process.env.PLAYWRIGHT) { console.log("Set FLAGS to flag-icons' flags/4x3 folder and PLAYWRIGHT to playwright's index.mjs."); process.exit(1); }
   const { chromium } = await import(process.env.PLAYWRIGHT);
-  const browser = await chromium.launch({ channel: "chromium" });
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: "chromium" });
   const page = await browser.newPage();
   mkdirSync(out, { recursive: true });
   let made = 0, bytes = 0; const none = [];
   for (const code of codes) {
+    if (process.argv.includes("--new") && existsSync(join(out, flagFile(code) + ".webp"))) continue;
     const file = join(from, flagFile(code) + ".svg");
     if (!existsSync(file)) { none.push(code); continue; }
     const b64 = await page.evaluate(async (svg) => {

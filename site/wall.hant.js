@@ -152,8 +152,10 @@
   cv.addEventListener("pointerleave", off); cv.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") off(); }); cv.addEventListener("pointercancel", off);
 
   /* ---- a store: "milk tea shop in Los Angeles" keeps only the forms that store files, in the order it files them. The
-     businesses, the cities and each city's list are the guides' own (/guides/plan/), read as the pay page reads them */
-  let idx = null, idxAt = "", plan = null, pool = null; const plans = {}, file = n => "/guides/plan/" + n + (hant() ? ".hant" : "") + ".json";
+     businesses, the cities and each city's list are the guides' own (/guides/plan/), read as the pay page reads them; the
+     index has a Traditional twin, and a city's file is one for every language: a form is found by its id, never its words
+     (by its words, Los Angeles was shown Orange County's air permit, which has the same title and the same agency) */
+  let idx = null, idxAt = "", plan = null, pool = null; const plans = {}, file = n => "/guides/plan/" + n + (n === "index" && hant() ? ".hant" : "") + ".json";
   const fold = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[.,，。、]/g, " ").replace(/\s+/g, " ").trim();
   const get = u => plans[u] || (plans[u] = fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => { delete plans[u]; return null; }));
   function named(t) {
@@ -164,7 +166,7 @@
     if (!t) return null; if (idxAt !== file("index")) { idx = await get(file("index")); idxAt = idx ? file("index") : ""; } if (!idx) return null;
     const a = typeof t === "string" ? named(t) : t; if (!a.city || !a.kind) return null;
     const p = await get(file(a.city)), kd = p && p.g[a.kind], c = idx.cities.find(x => x[0] === a.city), k = idx.kinds.find(x => x[0] === a.kind), l = zh() ? 1 : 0; if (!kd || !data) return null;
-    const by = new Map(data.rows.map((r, i) => [r[1] + "|" + r[2], i])), list = kd.f.map(i => by.get(p.f[i][l] + "|" + p.f[i][2 + l])).filter(i => i !== undefined);
+    const by = new Map(data.rows.map((r, i) => [r[0], i])), list = kd.f.map(i => by.get((p.f[i][6] || {}).i)).filter(i => i !== undefined);
     return list.length > 2 ? { list, n: kd.f.length, k: k[1 + l], c: c[1 + l], href: "/start?for=" + encodeURIComponent(k[1] + " in " + c[1]) } : null;
   }
   const till = $("[data-store]"), legend = $("[data-legend]");

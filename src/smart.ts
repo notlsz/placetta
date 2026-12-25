@@ -6,6 +6,7 @@
 //   suggestions:   the next asks from the workspace's own state, not a fixed list
 // Pure functions: the app, the agent's tools, the monitor and the tests all call them; nothing here talks to a server.
 import { cardFiles } from "./sendFiles";
+import { blanksIn, fillFirst, hasBlank } from "./letters";
 import { B, type Bi } from "./bi";
 import { fmtDay } from "./time";
 import { awayKey } from "./connectorFacts";
@@ -138,7 +139,6 @@ const RULES: Rule[] = [
     } },
 ];
 
-const PLACEHOLDER = /\[[^\]]{1,40}\]|\{[^}]{1,40}\}|<[^>]{1,40}>|\bTBD\b|\bXXX+\b|待定|待补充/;
 
 const STOP = new Set(["the", "and", "for", "with", "from", "this", "that", "inc", "llc", "corp", "company", "street", "avenue", "road", "suite", "floor"]);
 /** A line filled from a document, read again against the document's own words (the quote kept with it): every number
@@ -185,7 +185,7 @@ export function preflight(w: Workspace, a: Approval, today: string): Preflight {
     // received an EIN?") answered "No" used to be read as a malformed EIN
     const choices = offForm?.fields.find(x => x.id === f.id)?.options;
     if (choices?.some(c => c.toLowerCase() === v.trim().toLowerCase()) || (/\?\s*$/.test(label) && /^(yes|no|y|n|是|否)$/i.test(v.trim()))) continue;
-    if (PLACEHOLDER.test(v)) { add(err(f.label, B("Still has a placeholder in it.", "仍包含占位文字。")), f.id, "placeholder"); continue; }
+    if (hasBlank(v)) { add(err(f.label, a.kind === "send" ? fillFirst(blanksIn(v)) : B("Still has a placeholder in it.", "仍包含占位文字。")), f.id, "placeholder"); continue; }
     // the line against its source: a value read from a document must say what the document's own words say
     if (f.quote) { const s = sourceCheck(f, v); if (s) { add(s, f.id, "source"); continue; } }
     // a US agency's own form takes English letters (src/validate.ts latin); abroad, the agency's own script is fine

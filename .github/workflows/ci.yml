@@ -166,6 +166,10 @@ jobs:
         run: npm run test:minify
       - name: Every page draws from its first response (the build's last step)
         run: npm run test:fast
+      # the settings files the live host is given, read the way it reads them, and the last version's files kept for a page
+      # that outlives them (docs/LESSONS.md, 2026-12-24)
+      - name: What the live host is told, and the app's page after a push
+        run: npm run test:host
       - name: Sign-in is its own small download
         run: npm run test:startup && npm run test:paid && npm run test:links
       - name: Production build
@@ -193,6 +197,10 @@ jobs:
       # off where less motion is asked for, not fetched out of season (scripts/snow-test.mjs)
       - name: The snow is never in the way
         run: npm run test:snow
+      # the globe on /visas and /together: drawn at its extremes on a canvas that throws, never a color the answer
+      # disagrees with, and the link friends share walked by three people (scripts/globe-test.mjs)
+      - name: The globe says what the answer says, and friends can share it
+        run: npm run test:globe
       # the opening plan on the landing goes at a person's pace on a phone, a tablet and a laptop: held still, every permit
       # seen however fast the page is thrown (scripts/tea-test.mjs)
       - name: The tea house opens permit by permit
@@ -201,6 +209,15 @@ jobs:
       # exactly its own forms, the FDA's door closes itself after the last order (scripts/doors-test.mjs)
       - name: The first screen sells what it says, and the wall can be checked
         run: npm run test:doors
+      # every logo whole: each logo file inside its own window, and every logo on every kind of page inside its window, its
+      # boxes and the screen, at five widths (scripts/logo-test.mjs; the founder's phone, 2026-12-25)
+      - name: No logo is cut
+        run: npm run test:logos
+      # the pages for government, universities and nonprofits: an office finds its own forms and leaves with its quote as a
+      # file, a student team's stand opens from the link it was sent, a state's fee is the one on its page, and each
+      # request is kept once and told to the team once (scripts/who-test.mjs)
+      - name: Government, universities and nonprofits get an answer
+        run: npm run test:who
       # no large line of text leaves one word alone, or cuts a Chinese word, at eleven widths (scripts/orphans.mjs)
       - name: No heading leaves a word alone on a line
         run: npm run test:orphans
@@ -224,8 +241,16 @@ jobs:
       - name: Links land where they point
         run: npm run test:site-links
       # the page that takes a payment in one tap: its price, its dates and every step a buyer walks (docs/LESSONS.md, 2026-12-23)
-      - name: The FDA renewal page sells what it says
+      - name: The FDA pages sell what they say, before the deadline and after it
         run: npm run test:renewal
+      # Delaware's tax, counted in the reader's own browser, is the server's on 600 companies and the state's worked
+      # examples; then the page is walked as a founder walks it (scripts/delaware-page-test.mjs)
+      - name: The Delaware page counts what the law says
+        run: npm run test:delaware
+      # /plan is a store's whole plan with no email: every one of the 2,598 is read, then the page is walked from the home page
+      # to the picture people send, whose code is read off its own pixels (scripts/plan-page-test.mjs)
+      - name: The free plan is whole, is theirs, and can be sent
+        run: npm run test:plan-page
       # the Customers page moves as claude.com/customers does: each beat of a panel's arrival at set times, one panel
       # per push of the wheel, the "Count on Placetta" band arriving when it comes into view, and nothing moving with
       # reduced motion (scripts/count-on-test.mjs; docs/LESSONS.md, 2026-12-07: the hero copied Anthropic's last frame)
@@ -390,7 +415,8 @@ jobs:
           fi
           PG_BIN=$PG_BIN PLAYWRIGHT=$PWD/worker/filer/node_modules/playwright-core/index.mjs node scripts/pay-walk.mjs
       # the home page, a guide, a link with someone's own words and the app opened with nothing, each to that store's plan and
-      # its pay page; and a mistyped address asked about, once, on every form (scripts/buy-walk.mjs)
+      # its pay page; and a mistyped address asked about, once, on every form (scripts/buy-walk.mjs). A push that touches the
+      # website runs this one too (scripts/ci-local.mjs)
       - name: Every way in ends on the visitor's plan and its pay page
         run: PLAYWRIGHT=$PWD/worker/filer/node_modules/playwright-core/index.mjs node scripts/buy-walk.mjs
   # docs/soc2/policies/secure-development.md and vulnerability-management.md
