@@ -4,7 +4,8 @@
    one side can't break the other.
    npm run test:places            (PLACETTA_NO_PLACES_DB=1 to see what the lists alone read) */
 import { CITIES, placeGuess, placeTypos, worldPlaces } from "../src/forms/world";
-import { codeAbroad, gazetteerLoaded, placesNamed } from "../src/geo/gazetteer";
+import { readFileSync } from "node:fs";
+import { codeAbroad, countyStates, gazetteerLoaded, isSubdivision, loadGazetteer, nameKeys, placeKey, placesNamed, regionsNamed } from "../src/geo/gazetteer";
 import { stateOf } from "../src/plan/preview";
 import { countryOf } from "../src/visas/index";
 import { placeOfAddress } from "../src/forms/addressCheck";
@@ -87,7 +88,7 @@ for (const [t, st, cc, addr] of OTHERS) {
   if (a !== st || b !== cc || (addr !== "US" && c !== addr) || (addr === "US" && c === "abroad")) bad.push(`readers(${t}): state ${a ?? "-"}, country ${b ?? "-"}, address ${c}; want ${st ?? "-"}, ${cc ?? "-"}, ${addr}`);
 }
 if (process.env.PLACETTA_NO_PLACES_DB !== "1") {
-  if (!gazetteerLoaded()) bad.push("the places database didn't load (public/data/places-v1.json)");
+  if (!gazetteerLoaded()) bad.push("the places database didn't load (public/data/places-v2.json)");
   else if (!placesNamed("Ulsan").some(x => x.country === "KR")) bad.push("the places database has no Ulsan");
   // 2026-12-14: a slip of the finger is read as the place meant, as a phone's keyboard reads a key beside the one meant
   // (src/geo/typos.ts); a part that names something, a street, a number or a town before its state's code is left alone
@@ -155,6 +156,35 @@ if (process.env.PLACETTA_NO_PLACES_DB !== "1") {
   for (const [line, where, what] of TOWNS) { const s = readStart(line); if (s?.where !== where || s.what !== what) bad.push(`readers(${line}): ${s ? `"${s.what}" in ${s.where}` : "nothing"}, want "${what}" in ${where}`); }
   // another state's town of the same Chinese name, and a state's name that holds a town's, are not the list's town
   for (const [line, not] of [["德州阿灵顿奶茶店", "Arlington, VA"], ["新泽西市场推广公司", "Jersey City, NJ"], ["在洛杉矶注册品牌", "Los Angeles, CA"]]) { const s = readStart(line); if (s?.where === not) bad.push(`readers(${line}): "${s.what}" in ${s.where}, which it isn't`); }
+  // 2026-12-24: the file the readers use (places-v2.json) is places-v1.json filed by name, so nothing has to file it at
+  // every server start. Whatever was found the old way, every place, division and county by every name, is found the same.
+  {
+    const v1 = JSON.parse(readFileSync("public/data/places-v1.json", "utf8")) as { cities: Record<string, string>; regions: Record<string, string>; counties: Record<string, string> };
+    const old = { places: new Map<string, unknown[]>(), regions: new Map<string, unknown[]>(), counties: new Map<string, string[]>() }, codes = new Map<string, Set<string>>();
+    const push = <T,>(m: Map<string, T[]>, k: string, v: T) => { if (k) m.set(k, [...(m.get(k) ?? []), v]); };
+    for (const [country, rows] of Object.entries(v1.cities)) for (const row of rows.split(";")) { const [name, region, pop] = row.split("|"); if (name) push(old.places, placeKey(name), { name, country, region: region ?? "", pop: Number(pop) || 1 }); }
+    for (const l of old.places.values()) (l as { pop: number }[]).sort((x, y) => y.pop - x.pop);
+    for (const [country, rows] of Object.entries(v1.regions)) for (const row of rows ? rows.split(";") : []) {
+      const [code, name, other, zh] = row.split("|"), r = { country, code, name }, whole = placeKey(name);
+      codes.set(country, (codes.get(country) ?? new Set()).add(code));
+      for (const n of new Set([name, other, zh].filter(Boolean).map(placeKey))) push(old.regions, n, r);
+      const bare = whole.replace(/\s+(state|province|region|prefecture|oblast|county|district|governorate|department|territory)$/, "").replace(/^(region|state|province) (of )?/, "");
+      if (bare !== whole) push(old.regions, bare, r);
+    }
+    for (const [state, rows] of Object.entries(v1.counties)) for (const n of rows.split(";")) push(old.counties, placeKey(n), state);
+    let wrong = 0, first = "";
+    const same = (what: string, a: unknown, b: unknown) => { if (JSON.stringify(a) !== JSON.stringify(b)) { wrong++; first ||= `${what}: ${JSON.stringify(a).slice(0, 160)}, was ${JSON.stringify(b).slice(0, 160)}`; } };
+    for (const [k, l] of old.places) same(k, placesNamed(k), l);
+    for (const [k, l] of old.regions) same(k, regionsNamed(k).map(({ country, code, name }) => ({ country, code, name })), l);
+    for (const [k, l] of old.counties) same(k, countyStates(k), l);
+    for (const [c, s] of codes) for (const code of s) if (/^[A-Z]+$/.test(code) && !isSubdivision(c, code)) { wrong++; first ||= `${c}-${code} is not a division`; }
+    const keys = new Set(nameKeys()); for (const k of [...old.places.keys(), ...old.regions.keys()]) if (!keys.has(k)) { wrong++; first ||= `no ${k} among the names a slip is read against`; }
+    if (wrong || old.places.size < 32_000 || keys.size !== new Set([...old.places.keys(), ...old.regions.keys()]).size) bad.push(`the places filed by name: ${wrong} differ from the database, first ${first}`);
+    // and taking it in costs next to nothing: it is parsed, and a shelf opened for the name asked (140 ms until then)
+    const file = JSON.parse(readFileSync("public/data/places-v2.json", "utf8")), t0 = performance.now();
+    loadGazetteer(file); placesNamed("Houston"); regionsNamed("Texas"); placesNamed("Jersey City");
+    if (performance.now() - t0 > 12) bad.push(`the places database took ${(performance.now() - t0).toFixed(0)} ms to take in and find three names, want under 12`);
+  }
   // and fast: a place read whole, slips and neighbourhoods included, in well under a millisecond on average
   const lines = WHERE.map(x => x[0].replace(/^.*?\bin\s+/, "")), w0 = performance.now();
   for (let r = 0; r < 20; r++) for (const l of lines) worldPlaces(placeTypos(`${l}${" ".repeat(r + 1)}`).text);

@@ -117,7 +117,7 @@ async function saveOrder(row: Record<string, unknown>, answer: Record<string, un
 Deno.serve(async (req) => {
   try {
     // the open places database, from the site, once per isolate (src/geo/gazetteer.ts)
-    await preloadGazetteer(`${appOriginsSetting((k) => Deno.env.get(k)).split(",")[0]}/app/data/places-v1.json`, 3000);
+    await preloadGazetteer(`${appOriginsSetting((k) => Deno.env.get(k)).split(",")[0]}/app/data/places-v2.json`, 3000);
     return await handle(req, deps);
   } catch (e) {
     console.error("mcp:", String((e as Error)?.message ?? e).slice(0, 200));

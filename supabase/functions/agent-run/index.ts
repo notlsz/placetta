@@ -62,7 +62,7 @@ import { wechatAccount, wechatSender } from "../_shared/wechat_db.ts";
 import { telegramBot, telegramSender } from "../_shared/telegram_db.ts";
 import { teamsServiceOk } from "../_shared/teams.ts";
 import { recentTurns } from "../_shared/continuity.ts";
-import { claim, type Lease, type RunsTable, saveOnto, stamp } from "./lease.ts";
+import { claim, landedOrBusy, type Lease, type RunsTable, saveOnto, stamp } from "./lease.ts";
 import { deliverNotice } from "../_shared/business_rules.ts";
 import { filledLines, formAttachments, linkForms, type FilledForm } from "../_shared/form_links.ts";
 import type { Attachment } from "../_shared/mail.ts";
@@ -76,7 +76,7 @@ import { loadMemory, saveRun, type RunMemory } from "./agent.js";
 import { autofileAll, type AutofileIO } from "./agent.js";
 import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
-import { instantLane, preloadGazetteer, templateLane } from "./agent.js";
+import { heavyRoom, holdBreath, instantLane, preloadGazetteer, templateLane } from "./agent.js";
 import { announced, announcedByText, earlierRuns, jobCarries, renewalClaim, renewalNews, renewalStuck, renewalTries, resumedJob, stillWaiting, TEXT_CARDS, type Claim } from "./agent.js";
 import { teamLists, teamOnto } from "./agent.js";
 import { STORED_COLS, type StoredRow, withStored } from "./agent.js";
@@ -111,7 +111,11 @@ const MODEL = env("AGENT_MODEL", "claude-sonnet-5-5"), MODEL_DEEP = env("AGENT_M
 const SAVER_MAX_TOKENS = 2000;
 /** Work per instance before saving and handing over (the free plan stops an instance at 150 s). */
 const CHUNK_MS = Number(env("AGENT_CHUNK_SECONDS", "70")) * 1000;
-const STALE_MS = 3 * 60_000, MAX_ATTEMPTS = 8;
+/** How long a run may go without a word from the instance working it (three renewals missed) before another takes it. */
+const STALE_MS = 90_000;
+/** Instances in a row that may take a run without finishing one round of it: past that it's told, not tried again.
+ *  (agent_runs.attempts counts them; every saved round starts the count again.) */
+const MAX_ATTEMPTS = 5;
 /** How often a streaming answer's draft is saved for the app to show. */
 const DRAFT_MS = 300;
 /** How often a working instance renews its lease even when it has nothing else to save (a long model call). */
@@ -157,6 +161,29 @@ async function handOver(runId: string, token: string | null, ticket: string | nu
     body: JSON.stringify({ action: "continue", run_id: runId, ...(token ? { token } : {}), ...(ticket ? { ticket } : {}) }),
   }).catch((e) => console.error("hand over", String(e).slice(0, 120)));
 }
+
+/* The runs this instance is working, and how each is passed on. Supabase gives an instance 2 seconds of processor time in
+   its whole life, warns it at nine tenths of that ("beforeunload"), and then stops it in the middle of whatever it is
+   doing. Until 2026-12-24 nobody listened: the run sat there until the watchdog noticed, three to nine minutes later, and
+   the next instance could die at the same step ("25 minutes of working, then it stopped"). Now the last thing an instance
+   does is hand its runs to a fresh one, with 2 seconds of its own. What one job costs is measured by npm run test:cpu. */
+type Pass = (why: string, stopped: Promise<void>) => Promise<boolean>;
+const inHand = new Map<string, Pass>();
+let warned = false;
+/** Every run in hand leaves for a fresh instance. Heavy work stops at its next breath meanwhile (src/breath.ts): what is
+ *  left of this instance's time is for handing them over. */
+const leave = (why: string) => {
+  const held = holdBreath();
+  bg((async () => {
+    const gone = await Promise.all([...inHand.values()].map((pass) => pass(why, held.stopped).catch((e) => { console.error("pass on", String(e).slice(0, 160)); return true; })));
+    if (gone.every(Boolean)) held.end(); else held.goOn();   // one that has ended is still telling the person, here
+  })());
+};
+addEventListener("beforeunload", (e) => { warned = true; leave(String((e as CustomEvent<{ reason?: string } | null>).detail?.reason ?? "")); });
+/** An agency's form is most of what a job costs: 0.2 to 0.7 seconds of an instance's 2 to fill and check one in production.
+ *  Beside starting and the rest of a job there is room for this much of that; a form that wouldn't fit goes to a fresh
+ *  instance before it is started, not when it is half done. */
+heavyRoom(Number(env("ODELIA_HEAVY_MS")) || 900, () => leave("no room for another form"));
 
 /** agent_runs for the lease (lease.ts): reads, and updates that only apply while their conditions hold. */
 const runsTable: RunsTable<Run> = {
@@ -375,14 +402,20 @@ async function teamWeek(ws: string): Promise<{ changed: boolean; added: number; 
 }
 
 async function servicesFor(ws: string, run: Run, token: string | null): Promise<Services> {
-  const { data: filings } = await admin.from("filings").select(FILING_COLS).eq("workspace_id", ws).order("approved_at", { ascending: false });
-  // Connected apps act as the person, so they need the person's session: runs the monitor starts don't touch them. (The
-  // one background read, "team" above, goes through integrations team_read: who works, from an account an owner connected.)
-  const { data: ints } = token ? await admin.from("integrations").select("kind, status").eq("workspace_id", ws) : { data: [] as { kind: string; status: string }[] };
   // A request that came by text, call, email or chat has no session, but may read from the apps connected through their
   // own MCP servers, as the member who asked: the integrations function checks it with the monitor key, offers only the
   // tools that read, and refuses plain SMS (integrations/mcp.ts mcpRemote).
   const remote = !token && !!run.created_by && !!run.channel && run.channel !== "app";
+  const [{ data: filings }, { data: ints }, { data: servers }] = await Promise.all([
+    admin.from("filings").select(FILING_COLS).eq("workspace_id", ws).order("approved_at", { ascending: false }),
+    // Connected apps act as the person, so they need the person's session: runs the monitor starts don't touch them. (The
+    // one background read, "team" above, goes through integrations team_read: who works, from an account an owner connected.)
+    token ? admin.from("integrations").select("kind, status").eq("workspace_id", ws) : { data: [] as { kind: string; status: string }[] },
+    // Whether any app is connected through its own MCP server. With none there is no list of tools to ask the integrations
+    // function for: a second function, usually started cold for it, that every run waited on before its first model call,
+    // for a business with nothing connected too (docs/LESSONS.md, 2026-12-24).
+    token || (remote && run.state?.plainSms !== true) ? admin.from("mcp_servers").select("id").eq("workspace_id", ws).eq("status", "connected").limit(1) : { data: [] as { id: string }[] },
+  ]);
   const viaMonitor = async <T>(body: Record<string, unknown>): Promise<T> => {
     const res = await fetch(`${SUPABASE_URL}/functions/v1/integrations`, {
       method: "POST",
@@ -393,17 +426,21 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
     if (!res.ok) throw new Error(out?.error?.message ?? `That didn't work (${res.status}).`);
     return out as T;
   };
+  // the tools of the apps that are connected, asked for now, beside the run's other first reads, and met before its first
+  // model call (a table that couldn't be read is asked about, as if one were)
+  type Listed = { tools?: Record<string, unknown>[] };
+  const listed: Promise<Record<string, unknown>[]> = servers && !servers.length ? Promise.resolve([]) : (async () => {
+    if (!token) return (await viaMonitor<Listed>({ action: "mcp_tools" })).tools ?? [];
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/integrations`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, apikey: env("SUPABASE_ANON_KEY") }, body: JSON.stringify({ workspace_id: ws, action: "mcp_tools" }) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out?.error?.message ?? `That didn't work (${res.status}).`);
+    return (out as Listed).tools ?? [];
+  })();
+  listed.catch(() => undefined);   // met where it's used; never unhandled if the run ends first
   return {
     filings: () => (filings ?? []) as ReturnType<Services["filings"]>,
     connected: () => (ints ?? []).filter((i) => i.status === "connected").map((i) => i.kind),
-    async mcpTools() {
-      type Listed = { tools: Record<string, unknown>[] };
-      if (!token) return remote ? (await viaMonitor<Listed>({ action: "mcp_tools" })).tools : [];
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/integrations`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, apikey: env("SUPABASE_ANON_KEY") }, body: JSON.stringify({ workspace_id: ws, action: "mcp_tools" }) });
-      const out = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(out?.error?.message ?? `That didn't work (${res.status}).`);
-      return (out as Listed).tools ?? [];
-    },
+    mcpTools: () => listed,
     async integration<T>(action: string, body: Record<string, unknown>) {
       if (!token && remote && action === "mcp_call") return await viaMonitor<T>({ ...body, action });
       if (!token) throw new Error("Connected apps aren't available to background checks.");
@@ -840,7 +877,7 @@ function familyTable(run: Run | null): FamilyDb {
 /** Starts the store runs waiting their turn in a workspace, as far as its cap allows. They start without the person's
  *  session, so connected apps (mail, drives) stay with runs the person started themselves. */
 async function startQueued(ws: string) {
-  for (const s of await fill(familyTable(null), ws, PARALLEL, STALE_MS).catch(() => [])) bg(work(s.id, null, s.ticket));
+  for (const s of await fill(familyTable(null), ws, PARALLEL, STALE_MS).catch(() => [])) bg(handOver(s.id, null, s.ticket));
 }
 /** After a run ends: its slot is free for the next store run waiting its turn, and when it was the last store of a
  *  split, the run that split them wakes to write the summary. */
@@ -853,6 +890,9 @@ async function afterRun(run: Run) {
 /** The first words of a reply, for the run that split the work. */
 const replyText = (r: unknown) => ((r as { text?: { en?: string }[] } | null)?.text ?? []).map((t) => t.en ?? "").join(" ").trim();
 
+/** The open places database, from the site, once per isolate (src/geo/gazetteer.ts): places are read as in the app. */
+const places = async () => { if (appOrigin(env)) await preloadGazetteer(`${appOrigin(env)}/app/data/places-v2.json`, 3000); };
+
 /** Work on a run until it's done, stopped, or time to hand over. Only with the run's lease (lease.ts): a run someone
  *  else holds, or one already finished, is left alone. */
 export async function work(runId: string, token: string | null, ticket: string | null = null) {
@@ -861,11 +901,14 @@ export async function work(runId: string, token: string | null, ticket: string |
   const { run, lease } = claimed;
   const ws = run.workspace_id;
   const until = Date.now() + CHUNK_MS;
+  // Instances in a row that got through no round of it: something in this step is more than an instance can do.
+  if (run.attempts > MAX_ATTEMPTS) { await gaveUp(run, lease); return; }
   const lostLease = () => err("lease_lost", "Another instance took the run over.");
 
   // Speed (Perplexity's and Claude's pattern: say what's happening before the first lookup): the reads a run needs before
   // its first model call go out together, not one after another, and a fresh run shows its first step at once instead
   // of after them and the connected apps' tool lists. Each read's failure is still met where it was before.
+  const placesP = places();
   const rowP = admin.from("workspaces").select("name, state").eq("id", ws).maybeSingle();
   const who0P = actorOf(admin as never, run);
   const svcP = servicesFor(ws, run, token);
@@ -883,6 +926,7 @@ export async function work(runId: string, token: string | null, ticket: string |
   }
   const { data: row } = await rowP;
   await firstP;   // it lands before any later write of the steps, which always carries it
+  await placesP;
   if (!row) { await lease.write({ status: "failed", error: "The workspace is gone." }, { running: true }); await afterRun(run); return; }
   // Documents as the person sees it: every stored file, not only those the saved state lists (src/storedDocs.ts). Laid
   // over what this run reads; only its own changes are saved, so nothing is copied into the state.
@@ -907,7 +951,7 @@ export async function work(runId: string, token: string | null, ticket: string |
     if (saveError) return;
     // Changes from an instance that lost the run would repeat the other one's work.
     if (lease.lost) throw lostLease();
-    const batch = pending.splice(0);
+    const batch = pending.splice(0); atRest = null;   // saved with the round, or as far as it had come
     if (!batch.length) return;
     // Several jobs can run at once: each saves its own changes onto the newest state, and only if nobody saved in
     // between (updated_at unchanged); otherwise it reads again and re-applies them. It never writes over someone
@@ -950,6 +994,38 @@ export async function work(runId: string, token: string | null, ticket: string |
 
   // Stop when the person says so, or when another instance has the run; renew the lease through long model calls.
   const ctl = new AbortController();
+  // This instance is about to be stopped, or has no room for the next form: the run goes to a fresh one. In the middle of
+  // a model call at once, from the last round. In the middle of the tools, the round is given a moment to land first
+  // (lease.ts landedOrBusy; the round loop then pauses by itself: tired, below), unless it is heavy work, which stops at
+  // its next breath: then what its tools have done so far goes along (atRest), and the next instance does only the rest.
+  let thinking = false, saving = 0, landed: () => void = () => undefined, landing = new Promise<void>((r) => { landed = r; });
+  let atRest: { state: RunState; patches: number; steps: number } | null = null, leaving = false;
+  const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+  /** Saves the work and where the conversation is (with what it has cost), so a fresh instance can carry on from there.
+   *  (Something got done here: the instances in a row that got nothing done are counted from nought again.) */
+  const keep = async (st: RunState) => {
+    await save();
+    await flushLog();
+    if (!(await lease.write({ state: st, steps, draft, attempts: 0, updated_at: new Date().toISOString() })) && lease.lost) throw lostLease();
+  };
+  inHand.set(runId, async (why, stopped) => {
+    if (saving) await Promise.race([landing, wait(700)]);   // the last round is on its way to the database: that waits, it doesn't work
+    else if (!thinking) await Promise.race([landedOrBusy(landing, { most: 700, busy: 25 }), stopped]);
+    const cut = atRest; atRest = null;
+    if (cut) {
+      leaving = true;   // from here this round is the next instance's: it can't land here as well (round, below)
+      // the changes of a tool that is in the middle of its work aren't part of it: it runs again, whole, over there
+      pending.length = cut.patches; steps.length = cut.steps;
+      await keep(cut.state).catch((e) => console.error("pass on", runId, String(e).slice(0, 160)));
+    }
+    let next = await lease.pass();
+    for (let k = 0; k < 3 && !next && cut && !lease.lost; k++) { await wait(100); next = await lease.pass(); }
+    if (!next && !cut) return false;   // it ended, was handed on meanwhile, or is someone else's
+    inHand.delete(runId); clearInterval(watchStop); ctl.abort();
+    console.log("run passed on", runId, why, cut ? `(${cut.state.half?.ending ? "filling its forms" : `${Object.keys(cut.state.half?.done ?? {}).length} of ${cut.state.half?.turn.filter((b) => b.type === "tool_use").length} tools done`})` : "");
+    if (next) await handOver(runId, token, next);   // (no answer from the database: the watchdog takes it, from what was saved)
+    return true;
+  });
   let renewed = Date.now();
   const watchStop = setInterval(async () => {
     const { data } = await admin.from("agent_runs").select("status").eq("id", runId).maybeSingle();
@@ -984,7 +1060,8 @@ export async function work(runId: string, token: string | null, ticket: string |
         await save();   // the store jobs are in the workspace before their runs start
         const out = await spawn(fam, { ws, parent: run.id, cap: PARALLEL, staleMs: STALE_MS }, children.map((c) => ({ job: c.job, store: c.store, prompt: c.prompt, title: c.title })));
         // started by this run for the same person: they carry its session, so connected apps work for them too
-        for (const s of out.runs) bg(work(s.id, token, s.ticket));
+        // (each on an instance of its own: worked here they'd share this one's 2 seconds of processor time)
+        for (const s of out.runs) bg(handOver(s.id, token, s.ticket));
         return { started: out.started, queued: out.queued };
       };
     }
@@ -1012,23 +1089,24 @@ export async function work(runId: string, token: string | null, ticket: string |
     const recalling = !state.rounds && !state.recalled ? recallFor(run, cur, who) : null;
     const memory = await memP;
     const out = await runRounds({
-      state, ws: () => cur, lang: run.lang, deep: run.deep, account: true, svc, signal: ctl.signal, until, maxTokens: TASK_TOKENS,
+      state, ws: () => cur, lang: run.lang, deep: run.deep, account: true, svc, signal: ctl.signal, until, tired: () => warned, maxTokens: TASK_TOKENS,
       // tools by intent is the default (a cold run costs what its prefix weighs, and most runs start cold); set
       // ODELIA_TOOLS=stable to offer every group every time once runs come minutes apart around the clock (above about
       // 80% of runs finding a warm cache, one stable tool list is cheaper again: docs/UNIT-ECONOMICS.md)
       ...(Deno.env.get("ODELIA_TOOLS") === "stable" ? { toolLoading: "stable" as const } : {}),
       apply: (p) => { cur = p(cur); pending.push(p); },
       step: (s) => { steps.push(s); flush(); },
-      // after each round: save the work and where the conversation is (with what it has cost), so a fresh instance can carry on
       round: async (st) => {
-        await save();
-        await flushLog();
-        if (!(await lease.write({ state: st, steps, draft, updated_at: new Date().toISOString() })) && lease.lost) throw lostLease();
+        if (leaving) throw lostLease();
+        saving++;
+        try { await keep(st); } finally { saving--; landed(); landing = new Promise<void>((r) => { landed = r; }); }
       },
+      savable: (st) => { atRest = { state: st, patches: pending.length, steps: steps.length }; },
       draft: (t) => { draft = t; flush(); },
       send: async (body, deep, role, onText) => {
+        thinking = true;
         try { return await model(ws, body, deep, location, ctl.signal, role ?? mainRole, who, onText) as never; }
-        finally { state.spent = who.spent; state.events = who.events; }
+        finally { thinking = false; state.spent = who.spent; state.events = who.events; }
       },
       // Every channel, so a request from outside the app gets the remote rules (src/serverRun.ts).
       channel: run.channel ?? "app",
@@ -1110,8 +1188,8 @@ export async function work(runId: string, token: string | null, ticket: string |
     bg(learnFixes(run, state));
   } catch (e) {
     clearTimeout(flushT);
-    // An instance that lost the run says and saves nothing: the one holding it does.
-    if (lease.lost) return;
+    // An instance that lost the run, or handed it on, says and saves nothing: the one holding it does.
+    if (lease.lost || leaving) return;
     await commit().catch(() => undefined);
     const code = (e as { code?: string }).code;
     ended = true;
@@ -1130,12 +1208,30 @@ export async function work(runId: string, token: string | null, ticket: string |
       if (failed) await renewalFailed(run, cur).catch((x) => console.error("renewal failed", String(x).slice(0, 120)));
     }
   } finally {
+    inHand.delete(runId);
     clearInterval(watchStop); clearTimeout(flushT); await flushing;
     // done, waiting, handed to a fresh instance, failed or stopped: the app reads the row now instead of at its next poll
     if (!lease.lost) push.end("saved");
     await flushLog().catch(() => undefined);
     if (ended && !lease.lost) await afterRun(run);
   }
+}
+
+/** A run no instance gets through: it stops here and says so, its model calls are given back (it stopped on our side), and
+ *  the person who asked from outside the app hears it there, as with any failure. */
+const STOPPED = "The agent stopped responding. Try again.";
+async function gaveUp(run: Run, lease: Lease) {
+  console.error("run given up", run.id, run.attempts, `round ${run.state?.rounds ?? 0}`);
+  const events = run.state?.events ?? [], free = events.length > 0 && await refundFailed(run.workspace_id, events);
+  if (!(await lease.write({ status: "failed", error: free ? `${STOPPED} ${NOT_CHARGED_EN}` : STOPPED, state: null, draft: null, updated_at: new Date().toISOString() }, { running: true }))) return;
+  await textBack(run, SAY.failed[run.lang], []).catch(() => undefined);
+  if (run.channel === "email") await mailBack(run, SAY.failed[run.lang], []).catch(() => undefined);
+  if (CHATS.has(run.channel ?? "")) await chatBack(run, SAY.failed[run.lang], []).catch(() => undefined);
+  if (run.title) {   // a renewal she started on her own: tried again, or its owner told
+    const { data: row } = await admin.from("workspaces").select("name, state").eq("id", run.workspace_id).maybeSingle();
+    if (row) await renewalFailed(run, normalizeState(row.name, row.state ?? {})).catch((x) => console.error("renewal failed", String(x).slice(0, 120)));
+  }
+  await afterRun(run);
 }
 
 /** The tools a finished run called and how many returned an error, for the team's Agent health page. Best effort:
@@ -1508,8 +1604,7 @@ async function mailForms(run: Run, forms: FilledForm[]) {
 export async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return fail(405, "bad_request", "Use POST.");
-  // the open places database, from the site, once per isolate (src/geo/gazetteer.ts): places are read as in the app
-  if (appOrigin(env)) await preloadGazetteer(`${appOrigin(env)}/app/data/places-v1.json`, 3000);
+  void places();   // read while the request is checked; what reads a place waits for it (below, and in work)
   // Messages are text and short; files go through Documents. Anything bigger is not a conversation.
   if (tooLarge(req.headers.get("content-length"))) return fail(413, "bad_request", "That request is too large. Upload files to Documents instead of pasting them.");
   let body: Record<string, unknown>;
@@ -1519,6 +1614,8 @@ export async function handle(req: Request): Promise<Response> {
     body = JSON.parse(raw);
   } catch { return fail(400, "bad_request", "Send JSON."); }
   const action = String(body.action ?? "start");
+  // (a run waits for the places beside its own first reads: work, above)
+  if (["text_approve", "team", "settle", "learn", "selftest"].includes(action)) await places();
 
   // text_approve: an owner replied "YES 4821" from their verified number (odelia-sms), with the monitor key
   if (action === "text_approve") {
@@ -1568,15 +1665,10 @@ export async function handle(req: Request): Promise<Response> {
     }
     if (action === "watchdog") {
       const cutoff = new Date(Date.now() - STALE_MS).toISOString();
-      const { data: stale } = await admin.from("agent_runs").select("id, attempts, heartbeat_at").eq("status", "running").lt("heartbeat_at", cutoff).limit(20);
+      const { data: stale } = await admin.from("agent_runs").select("id").eq("status", "running").lt("heartbeat_at", cutoff).limit(20);
       for (const r of stale ?? []) {
         // Only if it's still the same quiet run: an instance may have taken it up since the list was read.
-        if (r.attempts >= MAX_ATTEMPTS) {
-          const { data: dead } = await admin.from("agent_runs").update({ status: "failed", error: "The agent stopped responding. Try again." }).eq("id", r.id).eq("status", "running").eq("heartbeat_at", r.heartbeat_at).select("workspace_id, state");
-          // it stopped on our side: its model calls are given back
-          for (const d of dead ?? []) { const ev = (d.state as RunState | null)?.events; if (ev?.length) await refundFailed(String(d.workspace_id), ev); }
-        }
-        else await handOver(r.id, null, null);   // no ticket: it's taken only while its holder is still quiet
+        await handOver(r.id, null, null);   // no ticket: it's taken only while its holder is still quiet; past MAX_ATTEMPTS whoever takes it ends it (gaveUp)
       }
       // Store bots: runs waiting their turn start where there's room, and a run whose stores all finished (its wake-up
       // lost with an instance) is woken.

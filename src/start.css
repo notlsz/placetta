@@ -31,6 +31,14 @@
   .st-list button { align-items: flex-start; flex-direction: column; gap: 6px; }
   .st-go { justify-self: stretch; }
 }
+/* the trip's answer, before anything is offered to start */
+.st-say { margin: 0; font-size: 15px; line-height: 1.5; font-weight: 500; color: var(--ink); text-wrap: pretty; }
+.st-say small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.45; font-weight: 400; color: var(--ink3); }
+/* what is still to do, visa or none: read as an instruction, not as a footnote */
+.st-say .st-do { margin: 8px 0; font-size: 14px; line-height: 1.5; color: var(--ink2); }
+.st-say .st-do b { margin-right: 4px; font-weight: 600; color: var(--ink); }
+.st-say .st-do a { color: inherit; }
+.st-say .st-link { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 400; }
 /* a quieter line under a choice: after .st-none, whose size and colour it changes */
 .st-none.st-small { font-size: 13px; line-height: 1.45; color: var(--ink3); }
 

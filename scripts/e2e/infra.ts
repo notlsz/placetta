@@ -1,5 +1,5 @@
 // The local stack for the end-to-end test: a throwaway Postgres cluster with every migration applied, PostgREST in
-// front of it, JWTs signed with the test secret, and a stand-in for the Supabase gateway at 127.0.0.1:54321.
+// front of it, JWTs signed with the test secret, and a stand-in for the Supabase gateway at 127.0.0.1:24321.
 import postgres from "npm:postgres@3.4.5";
 
 export const ROOT = new URL("../../", import.meta.url).pathname.replace(/\/$/, "");
@@ -51,11 +51,14 @@ async function run(cmd: string, args: string[], o: { asPostgres?: boolean; env?:
   return text;
 }
 
-async function freePort(): Promise<number> {
-  const l = Deno.listen({ hostname: "127.0.0.1", port: 0 });
-  const p = (l.addr as Deno.NetAddr).port;
-  l.close();
-  return p;
+/** Every port these stacks listen on is under 32768, where the system never picks one for an outgoing connection. The
+ *  gateway was on 54321, and CI's pay job stopped at "Address already in use" when one of the stack's own connections to its
+ *  database had been handed that number (Dec 24). */
+function freePort(): number {
+  for (let i = 0; ; i++) {
+    const p = 25000 + Math.floor(Math.random() * 7000);
+    try { Deno.listen({ hostname: "127.0.0.1", port: p }).close(); return p; } catch (e) { if (i > 50) throw e; }
+  }
 }
 
 async function pgBin(): Promise<string> {
@@ -106,7 +109,7 @@ export async function startStack(log: (s: string) => void, o: { /** Supabase's o
     const uid = Number((await run("id", ["-u", "postgres"])).trim()), gid = Number((await run("id", ["-g", "postgres"])).trim());
     await Deno.chown(dir, uid, gid);
   }
-  const pgPort = await freePort();
+  const pgPort = freePort();
   const stops: (() => Promise<void>)[] = [];
   const stop = async () => { for (const s of stops.reverse()) await s().catch((e) => console.error("teardown:", String(e).slice(0, 200))); };
   try {
@@ -138,7 +141,7 @@ export async function startStack(log: (s: string) => void, o: { /** Supabase's o
       create role authenticator login noinherit; end if; end $$;
       grant anon, authenticated, service_role to authenticator;`);
 
-    const restPort = await freePort();
+    const restPort = freePort();
     const pgrst = new Deno.Command(await postgrestBin(), {
       env: {
         PGRST_DB_URI: `postgres://authenticator@127.0.0.1:${pgPort}/postgres`, PGRST_DB_SCHEMAS: "public", PGRST_DB_ANON_ROLE: "anon",

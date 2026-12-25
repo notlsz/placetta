@@ -1,7 +1,7 @@
 #!/bin/bash
 # npm run scan:local: OWASP ZAP (baseline, then active) and nuclei (safe templates) against LOCAL targets only:
 #   the built site and app, served from dist/ with vercel.json's headers   http://127.0.0.1:4173  (scripts/scan/serve-dist.mjs)
-#   the edge functions, PostgREST and a throwaway database                  http://127.0.0.1:54321 (scripts/scan/backend.ts)
+#   the edge functions, PostgREST and a throwaway database                  http://127.0.0.1:24321 (scripts/scan/backend.ts)
 # Reports go to scan-results/ (not committed). Never point it at production: scan-production.yml does the passive part
 # there, by hand only.
 #
@@ -13,7 +13,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 OUT=${OUT:-$PWD/scan-results}; mkdir -p "$OUT"
-SITE=http://127.0.0.1:4173 API=http://127.0.0.1:54321
+SITE=http://127.0.0.1:4173 API=http://127.0.0.1:24321
 SCAN=${SCAN:-all}
 pids=()
 cleanup() { for p in "${pids[@]}"; do kill "$p" 2>/dev/null; done; wait 2>/dev/null; }

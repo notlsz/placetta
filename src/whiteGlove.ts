@@ -15,3 +15,11 @@ export function startsBy(t: { detail: unknown }, now = Date.now()): { text: Bi; 
   const zh = new Intl.DateTimeFormat("zh-CN", { timeZone: NY, weekday: "short", hour: "numeric", minute: "2-digit", hourCycle: "h23" }).format(at);
   return { soon: left <= 40 * 60e3, text: B(`start by ${en} ET`, `美东 ${zh} 前开始`) };
 }
+
+/** Who has a filing on the "team" channel: a Placetta specialist, or the owner with their packet, by the last word on it. Until
+ *  2026-12-24 every one of them read "sent by you", a specialist's too. */
+export function byHand(f: { channel?: string | null; agent_log?: { kind: string; ref?: string }[] | null }): boolean {
+  if ((f.channel ?? "team") !== "team") return false;
+  const last = [...(f.agent_log ?? [])].reverse().find(e => ["white_glove", "as_agent", "take_over", "you_sent", "needs_you", "wet_signature"].includes(e.kind));
+  return !!last && ["white_glove", "as_agent", "take_over"].includes(last.kind);
+}

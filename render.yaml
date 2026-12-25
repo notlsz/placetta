@@ -34,6 +34,7 @@ services:
         - src/renewal.ts
         - src/fieldMask.ts
         - src/banking.ts
+        - src/lateWords.ts
         - supabase/functions/_shared/public_host.ts
         - supabase/functions/_shared/web/link.ts
         - supabase/functions/_shared/web/open.ts

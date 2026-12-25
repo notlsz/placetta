@@ -12,6 +12,7 @@
 <link rel="icon" type="image/svg+xml" href="/opening-orders/icon.svg">
 <link rel="preload" as="font" type="font/woff2" href="/opening-orders/gabarito.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/opening-orders/figtree.woff2" crossorigin>
 <link rel="stylesheet" href="/opening-orders/page.css">
+<script src="/opening-orders/hold.js"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "Opening Orders", "alternateName": "首单", "description": "Ten new coffee, tea and dessert shops every Monday, picked for what you sell, with who to call and what to say. 309 are still being built. See three free, no card. Then $29 for this week’s ten, or $99 a month for every area.", "url": "https://www.placetta.com/opening-orders/", "image": "https://www.placetta.com/opening-orders/share.jpg", "brand": {"@type": "Brand", "name": "Opening Orders"}, "offers": [{"@type": "Offer", "name": "This week’s ten, once", "price": "29", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://www.placetta.com/opening-orders/", "seller": {"@type": "Organization", "name": "Placetta", "url": "https://www.placetta.com/"}}, {"@type": "Offer", "name": "Ten new shops every Monday, in every area", "price": "99", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://www.placetta.com/opening-orders/", "seller": {"@type": "Organization", "name": "Placetta", "url": "https://www.placetta.com/"}, "priceSpecification": {"@type": "UnitPriceSpecification", "price": "99", "priceCurrency": "USD", "unitCode": "MON"}}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Should I start with $29 or $99?", "acceptedAnswer": {"@type": "Answer", "text": "$29 is one list: ten shops picked today for what you sell. $99 a month brings ten new ones every Monday, in every area you deliver to, with the full list to download. If you start with $29 and want more, it comes off your first month."}}, {"@type": "Question", "name": "Where do the shops come from?", "acceptedAnswer": {"@type": "Answer", "text": "Public records: building permits, food permits, sales tax permits and business licenses from ten government agencies. Every shop links to its record, so you can check it yourself."}}, {"@type": "Question", "name": "How do you know a shop is new?", "acceptedAnswer": {"@type": "Answer", "text": "We check every address against older permits. A shop that was already there says so, with the year it started if we have it, and never leads your ten. If its permit is now in another name, it may be choosing suppliers again."}}, {"@type": "Question", "name": "How early will I hear in my area?", "acceptedAnswer": {"@type": "Answer", "text": "In Texas, New York City, Los Angeles, San Francisco, Chicago, Seattle, Philadelphia and Boston we read building permits, so you hear while the shop is being built. In Florida and Santa Clara County you hear when the shop is licensed."}}, {"@type": "Question", "name": "Will I be able to reach every shop?", "acceptedAnswer": {"@type": "Answer", "text": "Right now 492 of the 979 come with a phone, an email, a page, the owner’s other shop, or the state record that names who’s opening it. For the rest you get the builder or designer on the permit, or the address and a search. When a record names a private person, we send you to the record instead of copying it."}}, {"@type": "Question", "name": "How sure are the dates?", "acceptedAnswer": {"@type": "Answer", "text": "Some come from the owner, through the state or city. Where the record gives none, we estimate and say “we’d guess”. When we say shops usually pick something about now, that’s our rule of thumb. Plans slip, so check with the shop before you ship."}}, {"@type": "Question", "name": "How do I cancel or get my money back?", "acceptedAnswer": {"@type": "Answer", "text": "Both are on your page. Cancel the monthly plan any time and it stops at the end of the month you paid for. In your first 30 days you can also refund yourself: one tap sends your money back to your card and closes your page. That works once per customer."}}, {"@type": "Question", "name": "Is this every new shop in America?", "acceptedAnswer": {"@type": "Answer", "text": "No. It covers all of Texas and Florida, plus New York City, Los Angeles, San Francisco, Santa Clara County, Chicago, Philadelphia, Seattle and Boston."}}, {"@type": "Question", "name": "Who’s behind this?", "acceptedAnswer": {"@type": "Answer", "text": "Placetta, the company that gets new stores their licenses and permits. Write to support@placetta.com and we’ll answer."}}]}</script>
 <script defer src="/track.js"></script>
 </head>
@@ -30,6 +31,7 @@
       <label for="ar"><span class="en">Where do you deliver?</span><span class="zh">您送哪里？</span><span class="sel" style="display:block"><select id="ar"></select></span></label>
       <a class="btn" id="try" href="#gate"><span class="en">Open three, free</span><span class="zh">免费看 3 家</span></a>
     </div>
+    <p class="swap" id="swap" hidden><button type="button"><span class="en">Change what you sell or where</span><span class="zh">改卖的东西或地区</span></button></p>
     <p class="count" id="count" aria-live="polite"></p>
   </div>
   <div class="street" id="street" role="group" aria-label="Real shops in this area"></div>
@@ -40,9 +42,10 @@
   <div class="note"><div class="tabs" id="ml" role="group"><button data-l="en">English</button><button data-l="zh">中文</button><button data-l="es">Español</button></div>
     <p class="m" id="msg"></p>
     <p class="gl" id="gl" hidden></p>
-    <label for="co"><span class="en">Try it with your company’s name</span><span class="zh">填上您的公司名试试</span><input id="co" maxlength="60" autocomplete="organization"></label></div>
+    <label for="co" id="cl"><span class="en">Try it with your company’s name</span><span class="zh">填上您的公司名试试</span><input id="co" maxlength="60" autocomplete="organization"></label></div>
 </div>
 <div class="in">
+  <button class="nx" id="nx" type="button" hidden></button>
   <form class="gate" id="gate" novalidate>
     <div><h3 id="gt"></h3><p id="gp"></p></div>
     <div><div class="row"><label for="em"><span class="en">Your work email</span><span class="zh">您的邮箱</span><input type="email" id="em" name="email" autocomplete="email" maxlength="200" placeholder="you@company.com"></label><button class="btn" type="submit" id="go"></button></div>
@@ -50,7 +53,7 @@
   </form>
   <div class="gate" id="next" hidden>
     <div><h3 id="nt"></h3><p id="np"></p></div>
-    <div class="two"><a class="btn buy" rel="nofollow" href="#price"><span class="en">Open all ten, $29</span><span class="zh">打开全部 10 家，29 美元</span></a><a class="btn alt buy" data-plan="month" href="#price"><span class="en">Ten every Monday, $99 a month</span><span class="zh">每周一 10 家，99 美元 30 天</span></a></div>
+    <div class="two"><a class="btn buy" rel="nofollow" href="#price"><span class="en">Open all ten, $29</span><span class="zh">打开全部 10 家，29 美元</span></a><a class="btn alt buy" data-plan="month" href="#price"><span class="en">Every Monday, $99 a month</span><span class="zh">每周一 10 家，99 美元 30 天</span></a></div>
   </div>
 </div></section>
 <section class="early in pad">

@@ -42,7 +42,7 @@ import {
 import { DEST, destFor, staleDestinations, TEAM_ONLY, type Dest } from "./destinations.ts";
 import { sendEmail as sendSystemEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
-import { reviewDue, asAgent, nameOnPaper, gloveUntilOn, rerouteToGlove, whiteGlove, whiteGloveDue, whiteGloveLine,
+import { reviewDue, asAgent, nameOnPaper, gloveUntilOn, GLOVE_FOR_HER, GLOVE_LATE, rerouteToGlove, weSaidWeFile, WHITE_GLOVE, whiteGlove, whiteGloveDue, whiteGloveLine,
   afterHold, askedToResubmit, type Bi, canFaxSignedFor, canMakeAccount, CHANNEL_SAID, check, DUPLICATE_REF, emailFor, envFrom, fallback, faxFailures, faxFile, faxTo, feeBlocks, type Filing,
   handBackDue, handoffPacket, waitForStart, hasLoginFor, holds, isForeign, type LogEntry, mailOutcome, mailTo, OWNER_REF, pick, type Refusal, refusalOf, sentByYou, signedCopy,
   TEACH_REFUSED, teachRefusal, teamApproved, whyYours, YOURS_REF, selfFileScope, workerOn, workerState,
@@ -155,23 +155,28 @@ async function isSynthetic(ws: string): Promise<boolean> {
   return synthCache.get(ws)!;
 }
 
-async function teamTask(f: Filing, kind: string, title: string, detail?: unknown) {
+/** key, when it isn't the kind: one open task per key and attempt. again: a task closed before is open again, because the
+    filing is back with the team (a hand-back closed a line earlier used to leave nobody with it). */
+async function teamTask(f: Filing, kind: string, title: string, detail?: unknown, o: { key?: string; again?: boolean } = {}) {
   if (await isSynthetic(f.workspace_id)) return;   // a probe never puts work on the team
   const { data, error } = await admin.from("team_tasks").upsert(
-    { kind, filing_id: f.id, workspace_id: f.workspace_id, title, detail: detail ?? null, dedupe: `${kind}:${f.id}:${f.attempts}` },
-    { onConflict: "dedupe", ignoreDuplicates: true },
+    { kind, filing_id: f.id, workspace_id: f.workspace_id, title, detail: detail ?? null, dedupe: `${o.key ?? kind}:${f.id}:${f.attempts}`, ...(o.again ? { done_at: null, done_by: null } : {}) },
+    { onConflict: "dedupe", ignoreDuplicates: !o.again },
   ).select("id");
   if (error) { console.error("team task insert failed:", error.code ?? ""); return; }
   if (data?.length) await alertTeam(f, kind, title);   // only the first time, never for a repeat
 }
 
-/** Odelia isn't sending this one: the business sends it itself. She puts the filled form and a packet in Documents (why,
-    where and how the agency takes it, the signature, the fee, what goes with it), the owners hear about it the way they
-    chose (the needs_you stage alert), and "I've sent it" marks it submitted so she tracks it like her own. check:
-    something may already have reached the agency, so the packet says to look first. The status stays as it was: a
+/** Odelia isn't sending this one. When the owner's card said Placetta does (logic.ts weSaidWeFile), a specialist files it,
+    and `why` goes to the team. Otherwise the business sends it itself: she puts the filled form and a packet in Documents
+    (why, where and how the agency takes it, the signature, the fee, what goes with it), the owners hear about it the way
+    they chose (the needs_you stage alert), and "I've sent it" marks it submitted so she tracks it like her own.
+    check: something may already have reached the agency, so the packet says to look first, and nobody else sends it.
+    late: a specialist or Placetta's check kept the owner waiting, so they may send it now. The status stays as it was: a
     request nobody has started can still be canceled. */
-async function toYou(f: Filing, why: Bi, opts: { check?: boolean; expect?: Record<string, unknown> } = {}) {
+async function toYou(f: Filing, why: Bi, opts: { check?: boolean; late?: boolean; expect?: Record<string, unknown> } = {}) {
   const d = destFor(f.payload.official, f.payload);
+  if (!opts.check && !opts.late && weSaidWeFile(f, d)) return await toWhiteGlove(f, opts.expect, why);
   const t = TEAM_ONLY[f.payload.official ?? ""];
   const packet = handoffPacket(f, d, why, { check: opts.check, agencyWhy: t?.why, agencySource: t?.source });
   // Saved with the filing's documents (not as its receipt: nothing has reached the agency yet).
@@ -196,15 +201,16 @@ async function toTeamAsAgent(f: Filing) {
 /** White glove (logic.ts whiteGlove): no route Odelia may use on her own, so a Placetta specialist files it by hand. It
     goes on the team's queue (a "handoff" task, the detail marked white_glove) and the owner is told who has it; nothing
     comes back to them unless the agency needs their signature or its fee. */
-async function toWhiteGlove(f: Filing, expect: Record<string, unknown> = {}) {
+async function toWhiteGlove(f: Filing, expect: Record<string, unknown> = {}, why?: Bi) {
   const t = f.title.en || f.payload.official || "a filing";
   // when a specialist starts (whiteGloveDue: within the business hour, or 10am the next business morning); the queue
   // counts down to it, and the monitor reminds the team 30 minutes before and tells everyone at the time
   const dueAt = whiteGloveDue(new Date()).toISOString();
-  await teamTask(f, "handoff", t.slice(0, 200), { white_glove: true, official: f.payload.official ?? null, due_at: dueAt });
-  const line = whiteGloveLine(dueAt);
+  await teamTask(f, "handoff", t.slice(0, 200), { white_glove: true, official: f.payload.official ?? null, due_at: dueAt, ...(why ? { why: why.en.slice(0, 500) } : {}) }, { key: "glove", again: true });
+  const line = whiteGloveLine(dueAt, why ? GLOVE_FOR_HER : WHITE_GLOVE);
+  // "requested" again when Odelia had begun: it is new in the team's queue, with its Start button and its reminders
   return view(await step(f, log(line.en, line.zh, "white_glove"),
-    { ...expect, channel: "team", requirements_checked: true, agent_state: "handoff", handoff_url: null }));
+    { ...expect, channel: "team", requirements_checked: true, agent_state: "handoff", handoff_url: null, ...(f.status === "in_progress" ? { status: "requested" } : {}) }));
 }
 
 async function needsYou(f: Filing, en: string, zh: string, handoff_url: string | null = null, kind = "needs_you") {
@@ -1216,8 +1222,8 @@ async function applyMailEvent(f: Filing, me: MailEvent, purpose: "filing" | "sig
 }
 
 /** Runs that stopped partway (the function was killed between steps): a start that never picked a channel, a fax
-    whose failure was recorded but not resent, an email or letter that never confirmed. Nothing is sent again; the team
-    the business gets the packet, told to check with the agency first when anything may have left. */
+    whose failure was recorded but not resent, an email or letter that never confirmed. Nothing is sent again by itself:
+    when anything may have left, the business gets the packet and checks with the agency first; else as toYou decides. */
 async function lostRuns(): Promise<number> {
   const before = new Date(Date.now() - 15 * 60 * 1000).toISOString();
   const { data, error } = await admin.from("filings").select(COLS).eq("agent_state", "running").lt("updated_at", before)
@@ -1245,7 +1251,7 @@ async function lostRuns(): Promise<number> {
 /** The agency's site failed before anything was submitted: Placetta sends it another way the agency takes (email, fax or
     certified mail, after the same undo window and the same checks), or prepares the owner's packet when only the
     business may send it. Nothing is ever sent twice: only a filing with no submit on record, by a compare-and-set on
-    its hand-back. When there's no other way, the business gets the packet, and it says why. */
+    its hand-back. When there's no other way, a specialist files it when the owner's card said Placetta does (toYou). */
 async function reroute(f: Filing) {
   const e = env();
   const d = destFor(f.payload.official, f.payload);
@@ -1290,8 +1296,8 @@ async function closeHandoffTasks(f: Filing) {
 
 /** Every filing left with Placetta (a portal run's hand-back, a check that ran long, anything else): the agency's site
     failed, so it's tried another way once; something may have reached the agency, so the business checks first; or
-    the business sends it with the packet. Placetta's check of a form's first filings is left alone for REVIEW_HOURS,
-    and a filing the Placetta team took over by hand stays theirs. */
+    a specialist files it (toYou). Placetta's check of a form's first filings is left alone for REVIEW_HOURS, and a filing
+    the Placetta team has by hand stays theirs, unless nobody has started it a business day after the owner's time. */
 async function handBacks(): Promise<number> {
   const { data, error } = await admin.from("filings").select(COLS).eq("agent_state", "handoff")
     .not("status", "in", "(canceled,submitted,accepted,rejected)").order("updated_at").limit(100);
@@ -1304,11 +1310,13 @@ async function handBacks(): Promise<number> {
     const was = { expect: { expect_agent_state: "handoff" } };
     try {
       if (due === "reroute") await reroute(r);
+      // nobody on the team has started it: the owner hears so and may send it now. The team's task stays open, first in line
+      else if (due === "glove_late") await toYou(r, GLOVE_LATE, { ...was, late: true });
       else {
         await closeHandoffTasks(r);
         if (due === "review_late") {
           await admin.from("team_tasks").update({ done_at: new Date().toISOString() }).eq("filing_id", r.id).eq("kind", "review").is("done_at", null);
-          await toYou(r, bi("Placetta's check of this form's first filings took longer than a day, so it's yours to send.", "快哉对这种表格首批申请的核对超过一天，请您自行提交。"), was);
+          await toYou(r, bi("Placetta's check of this form's first filings took longer than a day, so it's yours to send.", "快哉对这种表格首批申请的核对超过一天，请您自行提交。"), { ...was, late: true });
         } else if (due === "check") await toYou(r, bi("Something may already have reached the agency.", "可能已有内容送达机构。"), { ...was, check: true });
         else {
           await toYou(r, bi("Odelia couldn't finish sending this one herself.", "Odelia 未能自行完成提交。"), was);

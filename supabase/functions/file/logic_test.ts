@@ -1,7 +1,9 @@
 // deno test supabase/functions/file/logic_test.ts
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
-import { DEST, destinationProblems, staleDestinations, TO_VERIFY, type Dest } from "./destinations.ts";
-import { reviewDue, TWO_KEY_CLEAN,
+import ROUTES from "../../../src/forms/filingRoutes.json" with { type: "json" };
+import { DEST, destFor, destinationProblems, staleDestinations, TO_VERIFY, type Dest } from "./destinations.ts";
+import { accountOf } from "./accounts.ts";
+import { reviewDue, TWO_KEY_CLEAN, GLOVE_FOR_HER, GLOVE_LATE, gloveLate, weSaidWeFile, wetPath,
   afterHold, asAgent, entityName, nameOnPaper, whiteGlove, WHITE_GLOVE, whiteGloveDue, whiteGloveLine, askedToResubmit, canFaxSigned, canFaxSignedFor, check, emailFor, envFrom, faxFailures, faxFile, faxTo, feeBlocks, type Filing, hasLoginFor, holdMinutes,
   fallback, handBackDue, handoffPacket, holds, isForeign, killSwitchOn, selfFileScope, workerOn, workerState, mailOutcome, mailTo, OWNER_REF, ownerPacket, pick, PORTAL_FAILED, refusalOf, REVIEW_HOURS, rerouteDue,
   sentByYou, signedCopy, teachRefusal, teamApproved, waysToSend, whyYours, YOURS_REF, checkCents, checkPayee, lobCheckBody, captchaPlan, pastRejectionProblems, riskRows, secretOn,
@@ -636,6 +638,60 @@ Deno.test("white glove: no checked route goes to a Placetta specialist, never a 
   assertEquals(due("2026-12-06T18:00:00Z"), "2026-12-07T15:00:00.000Z", "Sunday: Monday 10am ET");
   assertEquals(due("2026-07-10T23:30:00Z"), "2026-07-13T14:00:00.000Z", "summer Friday 7:30pm EDT: Monday 10am EDT");
   assertEquals(whiteGloveLine("not a date"), WHITE_GLOVE);
+});
+
+Deno.test("what the owner's card said Placetta files, Placetta files: by Odelia, or by a specialist when she can't", () => {
+  // form by form, the rule is the card's (src/approvalRoute.ts reads the same file): "Odelia files online", "Odelia mails it",
+  // "You sign it, then Odelia faxes it"
+  const WE = new Set(["portal", "email", "fax", "mail", "faxSigned", "emailSigned"]);
+  const say = (id: string, over: Partial<Filing["payload"]> = {}) => {
+    // the IRS's service centers go by the business's state (Dest.byState): an address in the first one listed
+    const st = DEST[id]?.byState;
+    const p = { official: id, fields: (st?.from ?? []).map((x) => ({ id: x, label: b(x), value: `City, ${st!.groups[0].states[0]} 00000` })), ...over };
+    const f = filing(p);
+    return weSaidWeFile(f, destFor(id, f.payload));
+  };
+  let we = 0;
+  for (const [id, route] of Object.entries(ROUTES as Record<string, string>)) {
+    assertEquals(say(id), WE.has(route), `${id}: the card says ${route}`);
+    if (say(id)) { we++; assert(say(id, { attachments: [{ name: "lease.pdf", path: "p" }] }), `${id}: attachments don't change who files it`); }
+  }
+  assert(we > 350, `${we} forms`);
+  // the owner's own stays the owner's: a packet only they may send, their identity documents, a site only they may sign in
+  // to, a service that never said a filer may act, no destination at all
+  const f = filing();
+  assert(weSaidWeFile(f, dest()) && weSaidWeFile(f, dest({ portal: "city.example.gov" })));
+  for (const [why, d] of [["owner", dest({ owner: { why: "in person", steps: [] } } as unknown as Partial<Dest>)], ["ids", dest({ signature: "wet", ids: "passport" })], ["not ready", dest({ portal: "city.example.gov", notReady: "unconfirmed" })],
+    ["ID.me", dest({ portal: "city.example.gov", account: "individual" })], ["a fee in person", dest({ payment: "in_person" })]] as [string, Dest][]) assert(!weSaidWeFile(f, d), why);
+  assert(!weSaidWeFile(f, undefined));
+  for (const [id, d] of Object.entries(DEST)) if (d.portal && accountOf(d) === "individual") assert(!say(id), `${id}: only the owner may sign in`);
+  // a form that needs ink: Placetta's to send when the agency takes a copy, the owner's to post when it wants the original
+  assertEquals(wetPath(f, dest({ signature: "wet" }), ENV, { mailConnected: false }).path, "photo");
+  assert(weSaidWeFile(f, dest({ signature: "wet" })) && !weSaidWeFile(f, dest({ signature: "wet", fax: undefined })));
+  // the owner's sentence says who and why, in both languages, and never sends them anywhere
+  assert(/^Odelia can't send this one herself today, so a Placetta specialist files it for you by hand\. /.test(GLOVE_FOR_HER.en) && /快哉专员/.test(GLOVE_FOR_HER.zh));
+  assert(/starts on it by Mon, Dec 7, 6:00 PM ET\.$/.test(whiteGloveLine("2026-12-07T23:00:00Z", GLOVE_FOR_HER).en) && /herself today/.test(whiteGloveLine("2026-12-07T23:00:00Z", GLOVE_FOR_HER).en));
+  for (const t of [GLOVE_FOR_HER, GLOVE_LATE]) assert(!/yourself|packet|send it/i.test(t.en) && !/自行提交|材料包/.test(t.zh.replace("Odelia 今天无法自行提交", "")), t.en);
+});
+
+Deno.test("a specialist's promise: never on a holiday, and when nobody has started a business day after it, the owner hears so", () => {
+  const due = (iso: string) => whiteGloveDue(new Date(iso)).toISOString();
+  // Christmas 2026 is a Friday: the owner who approved on Christmas Eve was told Christmas Day, 10am
+  assertEquals(due("2026-12-24T23:30:00Z"), "2026-12-28T15:00:00.000Z", "Christmas Eve 6:30pm ET: Monday");
+  assertEquals(due("2026-12-25T17:00:00Z"), "2026-12-28T15:00:00.000Z", "Christmas noon: Monday");
+  assertEquals(due("2027-01-01T03:30:00Z"), "2027-01-04T15:00:00.000Z", "New Year's Eve 10:30pm ET: Monday");
+  assertEquals(due("2027-07-02T23:30:00Z"), "2027-07-06T14:00:00.000Z", "July 4, 2027 is a Sunday, observed on Monday: Tuesday");
+  assertEquals(due("2026-12-24T15:00:00Z"), "2026-12-24T16:00:00.000Z", "Christmas Eve 10am ET is a business day");
+  const late = (at: string, now: string) => gloveLate(at, Date.parse(now));
+  // approved Monday 10am ET: due 11am, late a business day after (the hour it would have on that day too)
+  assert(!late("2026-12-07T15:00:00Z", "2026-12-08T16:59:00Z") && late("2026-12-07T15:00:00Z", "2026-12-08T17:00:00Z"));
+  // approved Friday 5:30pm ET: due 6:30pm, and nobody is late over a weekend
+  assert(!late("2026-12-04T22:30:00Z", "2026-12-07T14:59:00Z") && late("2026-12-04T22:30:00Z", "2026-12-07T15:00:00Z"));
+  assert(!late("2026-12-24T23:30:00Z", "2026-12-29T15:59:00Z") && late("2026-12-24T23:30:00Z", "2026-12-29T16:00:00Z"), "over Christmas");
+  assert(!gloveLate(undefined, Date.now()) && !gloveLate("soon", Date.now()));
+  // the sweep says so once: only while nobody has started, and not once the owner has been told (needs_you) or a person has it
+  const h = (over: Partial<Filing>, kind = "white_glove") => handBackDue(filing({}, { channel: "team", agent_state: "handoff", agent_log: [{ en: "", zh: "", kind, at: "2026-12-07T15:00:00Z" }], ...over }), Date.parse("2026-12-09T15:00:00Z"));
+  assertEquals([h({}), h({ status: "in_progress" }), h({ agent_state: "needs_you" }), h({ status: "submitted" }), h({}, "take_over"), h({}, "as_agent")], ["glove_late", null, null, null, null, null]);
 });
 
 Deno.test("a fee that goes with a mailed form: a Lob check under the fee authority and cap, only with checks on; otherwise the team as today", () => {

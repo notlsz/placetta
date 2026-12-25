@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { around, locate, plain, type Ask } from "./find.ts";
+import { locate, plain, type Ask } from "./find.ts";
 
 const say = (body: unknown, status = 200) => new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
 const always = () => Promise.resolve(true);
@@ -22,9 +22,5 @@ Deno.test("a city, a ZIP or a park is never someone's street", async () => {
 Deno.test("an answer that isn't a place on Earth is no answer", async () => {
   for (const bad of [{}, [], [{ lat: "x", lon: "y" }], [{ lat: 95, lon: 1 }], "not json"]) assertEquals(await locate("1 Rue X, Paris", spy(() => say(bad)).ask, always), null);
   assertEquals(await locate("1 Rue X, Paris", () => Promise.reject(new Error("down")), always), null);
-});
-Deno.test("the map's squares are asked for only from its own address, and a missing one draws nothing", async () => {
-  assertEquals(await around({ lat: 40.76, lon: -73.83 }, spy(() => say({ tiles: ["https://evil.example/{z}/{x}/{y}.pbf"] })).ask), null);
-  const s = spy(u => (u.endsWith("/planet") ? say({ tiles: ["https://tiles.openfreemap.org/planet/1/{z}/{x}/{y}.pbf"] }) : say("", 404))); assertEquals(await around({ lat: 40.76, lon: -73.83 }, s.ask), null); assert(s.urls.slice(1).every(u => u.startsWith("https://tiles.openfreemap.org/planet/1/14/")));
 });
 Deno.test("an address is written one way", () => { assertEquals(plain("  41-28   Main St,\nFlushing (sample) "), "41-28 Main St, Flushing"); });

@@ -17,12 +17,13 @@ import { SAMPLE, type Workspace } from "../src/model";
 import { isBlank } from "../src/core";
 import { BY_HAND } from "../src/guard";
 import { instantLane } from "../src/instantLane";
-import { sheetCountries, sheetPassports, startVisa, visaChoices, visaForm } from "../src/start";
+import { sheetCountries, sheetPassports, startVisa, tripFor, visaChoices, visaForm } from "../src/start";
 import { routeOf } from "../src/approvalRoute";
 import { VISAS } from "../src/visas/routes";
 import { PORTAL_FIELDS, VISA_PORTAL_FORMS, VISA_PORTAL_OF } from "../src/forms/visaPortals";
 import { VISA_LINES } from "../src/visas/prepare";
-import { VISA_COUNTRIES, VISIT_COUNTRIES, caseSteps, handling, visaAnswer, visaCountryName, visaRoutes, type Purpose } from "../src/visas";
+import { VISA_COUNTRIES, VISIT_COUNTRIES, caseSteps, handling, visaAnswer, visaCountryName, visaRoutes, visitNeed, type Purpose } from "../src/visas";
+import { visaFree } from "../src/visas/sell";
 import { VISA_DEST } from "../supabase/functions/file/dest/visas";
 import LIVE from "./eval/visa-live.json";
 import { VISA_PLAYBOOKS } from "../worker/filer/src/visaPlaybooks.ts";
@@ -69,7 +70,9 @@ for (const purpose of ["visit", "work"] as Purpose[]) {
     const nats = [...new Set([...PANEL, ...VISAS.filter(v => (v.kind === "visit") === (purpose === "visit") && (v.country === c || v.countries?.includes(c))).flatMap(v => v.only?.nationals ?? [])])]
       .filter(n => n !== c && ASK[n]);
     for (const n of nats) {
-      const lib = visaRoutes({ to: c, from: n, today: TODAY, purpose }).map(x => x.route.id).sort();
+      // a visit: only the routes that are this passport's, by the same rule as /visas (src/visas/need.ts answerFor)
+      const trip = purpose === "visit" ? visitNeed(c, n, TODAY) : undefined;
+      const lib = (trip ? trip.answer.st === "changed" ? [] : trip.named : visaRoutes({ to: c, from: n, today: TODAY, purpose })).map(x => x.route.id).sort();
       for (const [lang, q] of [["en", purpose === "visit" ? VISIT_ASK(n, c) : WORK_ASK(n, c)], ["zh", purpose === "visit" ? VISIT_ASK_ZH(n, c) : WORK_ASK_ZH(n, c)]] as const) {
         asked++;
         const a = visaAnswer(q, { home: "San Jose, CA", today: TODAY });
@@ -83,8 +86,16 @@ for (const purpose of ["visit", "work"] as Purpose[]) {
         ok(JSON.stringify(got) === JSON.stringify(lib), "exact", `${c} as ${n} (${purpose}, ${lang}): the answer names exactly the library's routes for that passport`, { got, lib });
         // a route limited to other passports is never offered; one barred to this passport never is
         for (const id of got) { const v = VISAS.find(x => x.id === id)!; ok(!v.only || v.only.nationals.includes(n), "only", `${id} isn't offered to ${n}`); ok(!v.notFor?.includes(n), "only", `${id} is barred to ${n}`); }
-        // every route named carries its source and the day its sentence was seen
-        ok(a.covered ? a.sources.length >= got.length && a.sources.every(s => /^https:\/\//.test(s.url) && s.quote && s.read) : !got.length, "sourced", `${c} as ${n}: every route named has its page, its sentence and the day it was seen`);
+        // every route named carries its source and the day its sentence was seen; a government page whose words settle the
+        // trip (src/visas/need.ts GOV_SAYS) is linked with no day, since the nightly reader hasn't read it
+        ok(a.covered ? a.sources.length >= Math.max(1, got.length) && a.sources.every(s => /^https:\/\//.test(s.url) && (s.read || s.url === trip?.gov?.url)) && a.sources.filter(s => s.quote).length >= got.length : !got.length, "sourced", `${c} as ${n}: every route named has its page, its sentence and the day it was seen`);
+        // a passport that needs no visa is told so first, and is never pointed at a visa to apply for
+        if (trip) {
+          const st = trip.answer.st, said = lang === "zh" ? a.text.zh : a.text.en, first = c === "GE" ? said : said.split(/\n|(?<=[.。])\s*/)[0]; // Georgia is answered twice, the US state first
+          const none = st === "free" || trip.answer.none, need = st === "need" || (st === null && !!trip.answer.r && !trip.answer.r.auth && !!trip.answer.needs);
+          if (none) ok(/don't need a visa|travel freely|无需签证/.test(first) && got.every(id => { const v = VISAS.find(x => x.id === id)!; return visaFree({ id: v.id, name: [v.name.en] }) || /qazeta|ease|k-eta|eta/.test(v.id); }), "need", `${c} as ${n} (${lang}): told first that no visa is needed, and shown none to apply for`, [first, got]);
+          if (need) ok(/need a visa before they travel|出行前须取得.*签证/.test(first), "need", `${c} as ${n} (${lang}): told first that a visa is needed`, first);
+        }
         // the instant lane answers a plain question from the library, in the language asked
         if (a.covered) {
           const lane = instantLane(q, { home: "San Jose, CA", today: TODAY });
@@ -107,6 +118,35 @@ for (const purpose of ["visit", "work"] as Purpose[]) {
   }
 }
 console.log(`   ${asked} questions asked`);
+/* The way people really ask (2026-12-24): the passport comes with "with", "on" or "I'm", in any case, and nobody says
+   "visit". "Do I need a visa for France with a US passport?" was answered with the United States' work visas. */
+for (const [q, from, to, st] of [
+  ["Do I need a visa for France with a US passport?", "US", "FR", "own"], ["do i need a visa for japan on my indian passport", "IN", "JP", "need"],
+  ["I have a British passport, can I go to China without a visa?", "GB", "CN", "own"], ["I'm Thai, do I need a visa for Korea?", "TH", "KR", null],
+  ["US passport holder going to Vietnam, do I need a visa?", "US", "VN", null], ["My Nigerian friend wants to visit Turkey, does she need a visa?", "NG", "TR", "need"],
+  ["I hold a New Zealand passport and I'm going to Australia, do I need a visa?", "NZ", "AU", "free"], ["I'm a German citizen. Do I need a visa to visit France?", "DE", "FR", "free"],
+  ["持美国护照去法国需要签证吗？", "US", "FR", "own"], ["我是中国公民，去日本旅游需要签证吗？", "CN", "JP", "need"],
+  ["Do I need a visa for Sri Lanka with a US passport?", "US", "LK", "eta"], ["I'm American, do I need a visa to visit Brazil?", "US", "BR", "need"],
+  ["持中国护照去菲律宾旅游需要签证吗？", "CN", "PH", "free"], ["Do I need a visa for Russia with a Chinese passport?", "CN", "RU", "changed"], ["Do I need a visa for Namibia on a German passport?", "DE", "NA", "arrival"],
+] as [string, string, string, string | null][]) {
+  const a = visaAnswer(q, { home: "San Jose, CA", today: TODAY });
+  ok(a?.purpose === "visit" && a.country === to && a.from === from && visitNeed(to, from, TODAY).answer.st === st, "asked plainly", `"${q}": a ${from} passport to ${to}`, [a?.purpose, a?.from, a?.country, visitNeed(to, from, TODAY).answer.st]);
+}
+for (const [q, from, to] of [["Which work visa does my Thai restaurant need for a cook from Mexico?", "MX", "US"], ["Can I bring my cook from China to the US on a visa?", "CN", "US"], ["Which visa does a French engineer need to work in Japan?", "FR", "JP"], ["Do I need a work visa for Mexico?", undefined, "MX"]] as [string, string | undefined, string][]) {
+  const a = visaAnswer(q, { home: "San Jose, CA", today: TODAY }); ok(a?.purpose === "work" && a.country === to && a.from === from, "asked plainly", `"${q}": work in ${to}, from ${from ?? "unsaid"}`, [a?.purpose, a?.from, a?.country]);
+}
+
+/* The free form a government asks of every visitor before landing (src/visas/arrival.ts) is said with the answer, in both
+   languages, with the government's own address, visa or none; and what settles a trip is said in that government's words. */
+for (const [from, to, en, zh] of [["US", "TH", /Before landing: .*tdac\.immigration\.go\.th/, /落地前：.*tdac\.immigration\.go\.th/], ["CN", "SG", /eservices\.ica\.gov\.sg/, /eservices\.ica\.gov\.sg/], ["NG", "TH", /Before landing: /, /落地前：/],
+  ["US", "LK", /asks for the ETA before you travel/, /出行前取得 ETA/], ["US", "BR", /since April 10, 2025/, /自 2025 年 4 月 10 日起/], ["CN", "PH", /for up to 14 days[\s\S]*etravel\.gov\.ph/, /14 天[\s\S]*etravel\.gov\.ph/]] as [string, string, RegExp, RegExp][]) {
+  const a = visaAnswer(VISIT_ASK(from, to), { home: "San Jose, CA", today: TODAY });
+  ok(a && en.test(a.text.en) && zh.test(a.text.zh), "before landing", `a ${from} passport to ${to}: the answer says it, in both languages`, a?.text);
+}
+for (const [from, to, not] of [["SG", "MY", /MDAC/], ["CN", "HK", /Before landing/], ["NG", "LK", /asks for the ETA before you travel/], ["US", "FR", /Before landing/]] as [string, string, RegExp][]) {
+  const a = visaAnswer(`I'm a citizen of ${plainEn(from)}. Do I need a visa to visit ${plainEn(to)}?`, { home: "San Jose, CA", today: TODAY });
+  ok(a?.from === from && a.country === to && !not.test(a.text.en), "before landing", `a ${from} passport to ${to}: not told what isn't asked of it`, a?.text.en);
+}
 
 /* -------------------------------------------------- 3 and 4: pick every route; the application opens; nothing is submitted */
 console.log("\n3-4. Pick every route: the application opens, filled only from what was said; nothing is submitted");
@@ -163,6 +203,21 @@ for (const c of VISIT_COUNTRIES) for (const n of ["CN", "HK", "US"]) {
     if (app?.official) ok(app.fields.find(f => f.id === "vp_nationality")?.value === visaCountryName(n).en.replace(/^the /, "") && app.fields.find(f => f.id === "vp_nationality")?.confirm, "home", `${x.route.id} as ${n}: the passport picked fills the nationality line, marked to confirm`);
   }
 }
+
+/* Every passport to every country with a route, on the app's own sheet: the answer first, and a route to start only where
+   there is something to apply for (2026-12-24: an American picking France was offered a Schengen application). */
+let trips = 0, none = 0;
+for (const c of VISIT_COUNTRIES) if (c !== "EU") for (const n of passports.slice(1)) {
+  if (n === c) continue;
+  trips++;
+  const t = tripFor(c, n, TODAY), free = t.need.answer.st === "free" || !!t.need.answer.none;
+  if (free) none++;
+  if (t.need.say.en.length < 40 || /[{}]|undefined/.test(t.need.say.en + t.need.say.zh) || (free && t.routes.some(x => x.fee || !/ease|qazeta|eta/.test(x.route.id))) || (t.settled && t.routes.length) || (!t.settled && !t.routes.length && !["need", "changed"].includes(t.need.answer.st ?? "")))
+    ok(false, "sheet", `${n} to ${c}: answered first, and nothing to start when no visa is needed`, [t.need.answer.st, t.need.say.en, t.routes.map(x => x.route.id)]);
+}
+ok(trips > 30000 && none > 8000, "sheet", "every passport to every country was looked at", [trips, none]);
+ok(tripFor("FR", "US", TODAY).settled && tripFor("FR", "CN", TODAY).routes[0]?.route.id === "eu-schengen-visa" && tripFor("VN", "US", TODAY).routes[0]?.route.id === "vn-evisa" && !tripFor("KR", "CN", TODAY).routes.length, "sheet", "France: nothing to start on a US passport, the Schengen visa on a Chinese one");
+console.log(`   ${trips} trips on the app's sheet, ${none} of them with no visa to apply for`);
 
 /* -------------------------------------------------- 5: a portal form goes only to the government's own host */
 console.log("\n5. Each portal form goes only to the host its government page names");

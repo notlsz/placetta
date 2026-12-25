@@ -6,6 +6,7 @@
 //   mkdir -p src/all-the-cities src/cities.json src/iso3166-2-db   (and untar each into its folder)
 //   npm i --prefix src/all-the-cities/package pbf@3                 (all-the-cities reads its file with pbf)
 //   node scripts/places/build-gazetteer.mjs src
+//   node scripts/places/index-gazetteer.mjs                         (files it by name: places-v2.json, what readers load)
 //
 //   all-the-cities  GeoNames "cities1000": every place of 1,000 people or more, with its country, first-level division
 //                   and population (data GeoNames, CC BY 4.0; the package MIT)

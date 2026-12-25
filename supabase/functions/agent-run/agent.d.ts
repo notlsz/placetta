@@ -7,7 +7,7 @@ export type Reply = { text: Bi[]; approvals?: string[]; apps?: string[]; files?:
 export type Audit = { id: string; at: string; actor: "you" | "agent" | "agency" | "team" | "placetta"; action: Bi; object: Bi; detail?: Bi };
 export type Workspace = { audit: Audit[]; meta?: { city?: string; region?: string; what?: string; entity?: string }; [k: string]: unknown };
 export type Turn = { role: "user" | "assistant"; content: string };
-export type RunState = { messages: { role: string; content: unknown }[]; rounds: number; plainSms?: boolean; spent?: number; events?: number[]; toolCalls?: number; toolErrors?: number; trace?: unknown[]; [k: string]: unknown };
+export type RunState = { messages: { role: string; content: unknown }[]; rounds: number; plainSms?: boolean; spent?: number; events?: number[]; toolCalls?: number; toolErrors?: number; trace?: unknown[]; half?: { turn: { type: string }[]; done: Record<string, unknown>; ending?: boolean }; [k: string]: unknown };
 export type Block = { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown>; citations?: { url?: string; title?: string }[] };
 /** What a model call is for; the server routes each role to its own model (../_shared/llm.ts). */
 export type Role = "plan" | "review" | "extract" | "translate" | "draft" | "short" | "watch" | "deep" | "appeal";
@@ -68,7 +68,7 @@ export declare function stripState(w: Workspace): Record<string, unknown>;
 export declare function startState(history: Turn[], prompt: string): RunState;
 export declare function runRounds(o: {
   state: RunState; ws: () => Workspace; apply: (p: (w: Workspace) => Workspace) => void; step: (s: Step) => void; draft?: (text: string) => void;
-  send: Send; lang: "en" | "zh"; deep: boolean; account: boolean; svc?: Services; files?: Map<string, File>; signal: AbortSignal; until: number;
+  send: Send; lang: "en" | "zh"; deep: boolean; account: boolean; svc?: Services; files?: Map<string, File>; signal: AbortSignal; until: number; tired?: () => boolean; savable?: (state: RunState) => void;
   round?: (state: RunState) => Promise<void>;
   research?: boolean; maxRounds?: number; maxTokens?: number;
   channel?: Channel;
@@ -239,6 +239,8 @@ export declare function teamLists(w: Workspace): string[];
 export declare function teamOnto(w: Workspace, read: { source: string; people: { id: string; name: string; email?: string; jobs?: string[] }[]; books?: { name: string; email?: string; hired?: string }[] }): { ws: Workspace; changes: { app: string; added: string[]; reached: string[]; dated: string[]; undated: string[] }[]; update: { title: { en: string; zh: string }; body: { en: string; zh: string } } | null };
 /** Loads the open places database from the site (src/geo/gazetteer.ts); false when it can't be fetched in time. */
 export declare function preloadGazetteer(url?: string, ms?: number): Promise<boolean>;
+export declare function holdBreath(): { stopped: Promise<void>; goOn(): void; end(): void };
+export declare function heavyRoom(ms: number, full: () => void): void;
 /** What the owner hears when a renewal she started by herself ends, and which of a run's cards still wait (src/renewalNews.ts). */
 export declare function renewalNews(w: Workspace, key: string, expires: string, today: string, o: { title: Bi; said: Bi; cards?: string[] }): { stage: "waiting" | "filed" | "preparing" | "none"; title: Bi; body: Bi };
 export declare function renewalStuck(title: Bi, expires: string, tries: number): { title: Bi; body: Bi } | null;

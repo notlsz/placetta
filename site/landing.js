@@ -88,7 +88,7 @@ en:{
  "price.risk":"Not ready? Your plan preview is free: every license a store needs, with agency fees and timelines.", "price.an.l":"A store waiting on permits", "price.an.v":"$15,000<small class=\"pmper\">a month</small>", "price.an.s":"in rent, with no sales. The example store in \"The cost of waiting\".", "price.an.l2":"Placetta for one location, billed yearly", "price.an.v2":"$5,127", "price.an.s2":"One month of waiting costs more than two restaurant openings, each with a year of Placetta.", "price.m.h":"The math on waiting", "price.m.sub":"One month of waiting costs more than a restaurant opening and a full year with Odelia.", "price.m.bad":"Without Odelia", "price.m.good":"With Odelia", "price.m.s1":"Rent with no sales, for every month a permit runs late. The example store waited 8 months.", "price.m.s2":"A restaurant opening, 9 licenses at $149 and 2 plan reviews at $999 ($3,339), plus its first year on the store plan ($1,788).", "price.m.s3":"Each new license charged when it's approved, filed and tracked to approval", "price.ex.l":"A permit expediter, per restaurant", "price.ex.v":"$2,000 to $7,500", "price.ex.s":"Typical permit expediter fee per restaurant opening, before agency fees. <a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">Source: PermitPlace</a>", "price.ex.l2":"Placetta, a typical restaurant opening", "price.ex.v2":"$3,339", "price.ex.s2":"9 licenses at $149 and 2 building plan reviews at $999, each filed and tracked to approval. From Placetta's own plan for a restaurant in San José. Agency fees at cost.", "price.f1q":"Is the plan preview free?", "price.f1a":"Yes. Every license a store needs, with agency fees and timelines, costs nothing. You pay when you start the store plan or approve a filing.", "price.f2q":"Who pays government fees?", "price.f2a":"You pay each agency directly, through the payment link we send. Estimated fees are in your plan upfront.", "price.f3q":"What if a filing is rejected?", "price.f3a":"Odelia reads the agency's reason, corrects the application with you and resubmits it, and our team steps in when the agency needs a person. Nothing is filed without your approval.", "price.fine":"The store plan includes Odelia, with a monthly allowance per store. Government fees go straight to each agency at cost, and attorneys and customs brokers bill you directly.", "price.hq":"10 or more stores on the plan? Every new license is included. <a href=\"mailto:support@placetta.com?subject=Odelia%20for%20franchisors\" data-track=\"price_scale\">Book a demo</a>", "price.entry":"<b>Not ready for a plan?</b> Your plan preview is free: every license for any market, ready in minutes.",
  "bel.ya":"Approval", "bel.yf":"Filing", "bel.yr":"Rule", "bel.sa":"Granted by the agency", "bel.sf":"Odelia prepares and files it", "bel.sr":"Odelia checks you meet it", "bel.cases":"Example plans", "bel.crit2":"Sets the payout cycle", "bel.tag":"Case study", "bel.tabs":"Markets", "bel.crit":"Sets the launch date", "bel.src":"Source: ", "bel.srcs":"Sources: ", "bel.btn":"Plan my next markets",
  "mon.allm":"All markets", "mon.sample":"See a sample alert", "mon.none2":"No deadlines in this market in the next 6 months.", "mon.al.to":"To: your team", "mon.al.subj":"Action needed: {t}", "mon.al.note":"Sample alert built from a real, sourced rule change.", "mon.body3":"Every rule change in your markets, with what it means for your stores and what to do next.", "mon.app":"Placetta Monitor",
- "mbar.t":"$149 a store a month, new licenses $149 when approved, plan preview free",
+ "mbar.t":"$149 a store a month\nNew licenses $149, when approved",
  "cta.free":"Get your free plan",
  "mon.l.aff2":"Affects", "mon.due":"Deadline in {n} days", "mon.due1":"Deadline in 1 day", "mon.duet":"Deadline today", "mon.dayn":"days left", "mon.day1":"day left",
  "ts.tabs":"Stories",
@@ -193,7 +193,7 @@ zh:{
  "price.risk":"还没准备好？计划预览免费：门店所需的每一项执照，附机构规费与时间。", "price.an.l":"一家等待许可的门店", "price.an.v":"15,000 美元<small class=\"pmper\">每月</small>", "price.an.s":"房租照付，却没有营业收入（即“等待的代价”中的示例门店）。", "price.an.l2":"快哉单店套餐，按年计费", "price.an.v2":"5,127 美元", "price.an.s2":"多等一个月的损失，超过两家餐厅开业再各加一年快哉的费用。", "price.m.h":"等待的账单", "price.m.sub":"多等一个月的房租，就超过一家餐厅开业加上一整年 Odelia 的费用。", "price.m.bad":"没有 Odelia", "price.m.good":"有 Odelia", "price.m.s1":"许可每晚一个月，就多付一个月没有营业收入的房租。示例门店等了 8 个月。", "price.m.s2":"一家餐厅开业：9 项执照每项 149 美元，2 项图纸审查每项 999 美元（3,339 美元），加上首年门店方案（1,788 美元）。", "price.m.s3":"每项新执照在获批时收费，提交并跟踪至获批", "price.ex.l":"许可代办公司，每家餐厅", "price.ex.v":"2,000 至 7,500 美元", "price.ex.s":"许可代办公司的常见收费，每家餐厅一次开店，不含政府规费。<a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">来源：PermitPlace</a>", "price.ex.l2":"快哉，一次典型的餐厅开业", "price.ex.v2":"3,339 美元", "price.ex.s2":"9 项执照每项 149 美元，2 项建筑图纸审查每项 999 美元，逐项提交并跟踪至获批。依据快哉为圣何塞一家餐厅制定的计划。机构规费按实际金额。", "price.f1q":"计划预览免费吗？", "price.f1a":"免费。门店所需的每一项执照，附机构规费与时间，不收任何费用。开通门店方案或批准申报时才付费。", "price.f2q":"政府规费由谁支付？", "price.f2a":"由您通过我们发送的付款链接直接支付给各机构。预估费用会提前列在计划中。", "price.f3q":"申请被退回怎么办？", "price.f3a":"Odelia 会读取机构给出的原因，与您一起修正后重新提交；如机构需要专人处理，由我们的团队接手。未经您批准，不会提交任何申请。", "price.fine":"门店方案包含 Odelia，每家门店每月有额度。政府规费按实际金额直接支付给各机构，律师和报关行直接向您收费。", "price.hq":"方案内有 10 家及以上门店？每项新执照全部包含。<a href=\"mailto:support@placetta.com?subject=Odelia%20for%20franchisors\" data-track=\"price_scale\">预约演示</a>", "price.entry":"<b>还没准备好订阅？</b>计划预览免费：任一市场的全部执照，几分钟即可生成。",
  "bel.ya":"审批", "bel.yf":"备案", "bel.yr":"合规", "bel.sa":"由机构批准", "bel.sf":"Odelia 准备并提交", "bel.sr":"Odelia 核对是否达标", "bel.cases":"示例方案", "bel.crit2":"决定付款周期", "bel.tag":"客户案例", "bel.tabs":"市场", "bel.crit":"决定上线时间", "bel.src":"来源：", "bel.srcs":"来源：", "bel.btn":"规划我的下一个市场",
  "mon.allm":"全部市场", "mon.sample":"查看提醒示例", "mon.none2":"该市场未来 6 个月没有截止日期。", "mon.al.to":"收件人：您的团队", "mon.al.subj":"需要处理：{t}", "mon.al.note":"示例提醒，内容来自真实且附来源的规则变化。", "mon.body3":"您所在市场的每项规则变化，附上对门店的影响和下一步建议。", "mon.app":"快哉监测",
- "mbar.t":"每家门店每月 149 美元，新执照获批时 149 美元，计划预览免费",
+ "mbar.t":"每家门店每月 149 美元\n新执照获批时 149 美元",
  "cta.free":"获取免费开店计划",
  "mon.l.aff2":"涉及", "mon.due":"距截止还有 {n} 天", "mon.due1":"距截止还有 1 天", "mon.duet":"今天截止", "mon.dayn":"天后截止", "mon.day1":"天后截止",
  "ts.tabs":"故事",
@@ -282,7 +282,7 @@ Object.assign(T.zh, {"diff.src": "来源：<a href=\"https://permitplace.com/per
 // the store plan month to month (founder, 2026-10-23): the pricing card's Yearly and Monthly choice
 Object.assign(T.en, {"price.int": "Billing", "price.yr": "Yearly", "price.mo": "Monthly", "price.mv": "$179", "price.mps": "Billed monthly, cancel anytime", "c96.c2y": "Billed yearly, plus $149 a license when approved", "c96.c2m": "$179 a store a month", "c96.c2ms": "Billed monthly, cancel anytime, plus $149 a license when approved"});
 Object.assign(T.zh, {"price.int": "计费方式", "price.yr": "按年", "price.mo": "按月", "price.mv": "179 美元", "price.mps": "按月计费，可随时取消", "c96.c2y": "按年计费，另加每项执照获批时 149 美元", "c96.c2m": "每家门店每月 179 美元", "c96.c2ms": "按月计费，可随时取消，另加每项执照获批时 149 美元"});
-Object.assign(T.en, {"map.ccnt": "{m}: {n} city and county permits and filings in our form library, plus the state's {s} and {f} federal.", "map.ccnt0": "{m}: its city and county forms are researched when you start a plan there.", "map.cnt": "{m}: {n} permits and filings in our form library, {s} state and {l} city and county, plus {f} federal.", "map.cnt0": "{m}: {f} federal filings in our form library. Its state and city forms are researched when you start a plan.", "map.tipn": "{n} state and local forms", "final.h": "<span class=\"l1\">Stop paying rent on an empty store.</span><span class=\"l2\">Hire Odelia.</span>", "wt.h": "Answer from the app your team already uses", "ch.aria": "Channels", "ch.wechat": "WeChat", "ch.slack": "Slack", "ch.lark": "Lark / 飞书", "ch.wa": "WhatsApp", "ch.im": "iMessage", "ch.mail": "Email", "ch.tel": "Phone", "ch.note": "Text Odelia on WhatsApp or iMessage, email her, call her, or add her to your team's Slack or Lark. Our team is on WeChat.", "ch.add": "Add us on WeChat", "ch.qr": "Scan with WeChat to add Placetta", "price.x": "Less than an expediter, for every store you open.", "price.xsub": "A permit expediter charges $2,000 to $7,500 to open one restaurant, before agency fees, in one city. On Placetta a typical restaurant opening is $3,339, each license charged when it's approved, and nothing for one turned down because of a mistake on our side.", "price.src": "Source: <a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">PermitPlace, permit expediter costs</a>", "price.lu": "per store a month", "price.lic": "Plus $149 for each new license, charged only when it's approved.", "price.inc": "Included", "price.i1": "Every license and renewal date tracked, with alerts", "price.i2": "Renewals Odelia files on her own, included", "price.i3": "Staff certificates and vendor proof for every store", "price.i4": "Rule-change alerts for your markets", "price.i5": "Your document vault, and Odelia for your whole team", "price.i6": "English and Chinese, for your whole team", "price.more": "More plans", "price.moresub": "Renewals outside the plan, and the free plan preview.", "fr.hqv": "Headquarters sees each store's status, never its documents.", "sec.trust": "Visit our Trust Center", "sec.soc": "In preparation. We have no SOC 2 report yet, and our Trust Center shows where each control stands.", "sec.det": "Details →", "mon.st": "Store affected", "mon.usd": "At stake", "mon.save": "You could save", "mon.smp": "Sample", "pt.f5": "Hours of operation", "pt.who": "Your answer, in WeChat", "pt.tr": "Translated from your answer in Chinese", "pt.rc": "Application received", "pt.rc1": "Confirmation no.", "pt.rc2": "Form", "pt.rc3": "Submitted", "pt.rc3v": "Oct 18, 2026, 10:42 AM", "pt.rcs": "Sample receipt, saved to your documents", "hw.more": "3 more, through the certificate of occupancy", "hw.mo": "January 2027", "ts.h": "Don't just take our word for it.", "in.h": "Every kind of store has its own permits.", "in.pm": "Permits", "app.ask": "Opening a tea house in San José. What do I need?"});
+Object.assign(T.en, {"map.ccnt": "{m}: {n} city and county permits and filings in our form library, plus the state's {s} and {f} federal.", "map.ccnt0": "{m}: its city and county forms are researched when you start a plan there.", "map.cnt": "{m}: {n} permits and filings in our form library, {s} state and {l} city and county, plus {f} federal.", "map.cnt0": "{m}: {f} federal filings in our form library. Its state and city forms are researched when you start a plan.", "map.tipn": "{n} state and local forms", "final.h": "<span class=\"l1\">Stop paying rent on an empty store.</span><span class=\"l2\">Hire Odelia.</span>", "wt.h": "Answer from the app your team already uses", "ch.aria": "Channels", "ch.wechat": "WeChat", "ch.slack": "Slack", "ch.lark": "Lark / 飞书", "ch.wa": "WhatsApp", "ch.im": "iMessage", "ch.mail": "Email", "ch.tel": "Phone", "ch.note": "Text Odelia on WhatsApp or iMessage, email her, call her, or add her to your team's Slack or Lark. Our team is on WeChat.", "ch.add": "Add us on WeChat", "ch.qr": "Scan with WeChat to add Placetta", "price.x": "Less than an expediter, for every store you open.", "price.xsub": "A permit expediter charges $2,000 to $7,500 to open one restaurant, before agency fees, in one city. On Placetta a typical restaurant opening is $3,339, each license charged when it's approved, and nothing for one turned down because of a mistake on our side.", "price.src": "Source: <a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">PermitPlace, permit expediter costs</a>", "price.lu": "per store a month", "price.lic": "Plus $149 for each new license, charged when it's approved.", "price.inc": "Included", "price.i1": "Every license and renewal date tracked, with alerts", "price.i2": "Renewals Odelia files on her own, included", "price.i3": "Staff certificates and vendor proof for every store", "price.i4": "Rule-change alerts for your markets", "price.i5": "Your document vault, and Odelia for your whole team", "price.i6": "English and Chinese, for your whole team", "price.more": "More plans", "price.moresub": "Renewals outside the plan, and the free plan preview.", "fr.hqv": "Headquarters sees each store's status, never its documents.", "sec.trust": "Visit our Trust Center", "sec.soc": "In preparation. We have no SOC 2 report yet, and our Trust Center shows where each control stands.", "sec.det": "Details →", "mon.st": "Store affected", "mon.usd": "At stake", "mon.save": "You could save", "mon.smp": "Sample", "pt.f5": "Hours of operation", "pt.who": "Your answer, in WeChat", "pt.tr": "Translated from your answer in Chinese", "pt.rc": "Application received", "pt.rc1": "Confirmation no.", "pt.rc2": "Form", "pt.rc3": "Submitted", "pt.rc3v": "Oct 18, 2026, 10:42 AM", "pt.rcs": "Sample receipt, saved to your documents", "hw.more": "3 more, through the certificate of occupancy", "hw.mo": "January 2027", "ts.h": "Don't just take our word for it.", "in.h": "Every kind of store has its own permits.", "in.pm": "Permits", "app.ask": "Opening a tea house in San José. What do I need?"});
 Object.assign(T.zh, {"map.ccnt": "{m}：我们的表格库中有市县级许可与申报 {n} 项，另有州级 {s} 项和联邦 {f} 项。", "map.ccnt0": "{m}：在您开始计划时，我们会逐项调研当地市县的表格。", "map.cnt": "{m}：我们的表格库中有 {n} 项许可与申报，州级 {s} 项，市县级 {l} 项，另有联邦 {f} 项。", "map.cnt0": "{m}：表格库中有联邦 {f} 项。该州和城市的表格会在您开始计划时逐项调研。", "map.tipn": "州和地方表格 {n} 项", "final.h": "<span class=\"l1\">别再为空店付房租。</span><span class=\"l2\">让 Odelia 加入您的团队。</span>", "wt.h": "在团队常用的应用里直接回复", "ch.aria": "沟通渠道", "ch.wechat": "微信", "ch.slack": "Slack", "ch.lark": "飞书", "ch.wa": "WhatsApp", "ch.im": "iMessage", "ch.mail": "邮件", "ch.tel": "电话", "ch.note": "在 WhatsApp 或 iMessage 上给 Odelia 发消息、发邮件、打电话，或把她加入团队的 Slack 或飞书。我们的团队在微信上。", "ch.add": "添加我们的微信", "ch.qr": "用微信扫码添加快哉", "price.x": "每开一家店，都比代办公司更省。", "price.xsub": "许可代办公司办一家餐厅开业收费 2,000 至 7,500 美元，不含政府规费，且只做一个城市。在快哉，一次典型的餐厅开业为 3,339 美元，每项执照在获批时收费，因我们的失误被退回的不收费。", "price.src": "来源：<a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">PermitPlace，许可代办费用</a>", "price.lu": "每家门店每月", "price.lic": "每办一张新执照另收 149 美元，批准了才收费。", "price.inc": "包含", "price.i1": "跟踪每一项执照与续期日期，并提醒", "price.i2": "Odelia 自行提交的续期，全部包含", "price.i3": "每家门店的员工证书与供应商凭证", "price.i4": "您所在市场的规则变化提醒", "price.i5": "文件库，以及全团队可用的 Odelia", "price.i6": "中英文双语，全团队可用", "price.more": "更多方案", "price.moresub": "方案外的续期，以及免费的计划预览。", "fr.hqv": "总部能看到每家门店的进度，但看不到门店的文件。", "sec.trust": "查看信任中心", "sec.soc": "准备中。我们目前还没有 SOC 2 报告，信任中心列出了每项控制的进展。", "sec.det": "详情 →", "mon.st": "受影响门店", "mon.usd": "涉及金额", "mon.save": "可节省", "mon.smp": "示例", "pt.f5": "营业时间", "pt.who": "您在微信里的回答", "pt.tr": "根据您的中文回答译成英文", "pt.rc": "申请已受理", "pt.rc1": "受理编号", "pt.rc2": "表格", "pt.rc3": "提交时间", "pt.rc3v": "2026年10月18日 上午10:42", "pt.rcs": "示例回执，已存入您的文件", "hw.more": "还有 3 项，直到使用许可证", "hw.mo": "2027年1月", "ts.h": "别只听我们说。", "in.h": "每一种店，都有自己的一套许可。", "in.pm": "许可", "app.ask": "我要在圣何塞开一家茶饮店，需要办哪些手续？"});
 /* land95 (Oct 21): the trust and security sections, and the folds and tabs that shorten the page */
 Object.assign(T.en, {"sc.ip": "In place", "sc.in": "Each control here is marked as it stands today.", "sc.rp": "Report a security issue", "sc.ct": "Security contact", "sc.p1": "Encrypted in transit with TLS 1.2 or newer, and at rest", "sc.p2": "Saved agency logins kept in Supabase Vault, readable only by our server", "sc.p3": "Two-step sign-in for your team, and required for our staff before they open customer records", "sc.p4": "Card payments handled by Stripe; we never see full card numbers", "sc.p5": "Placetta doesn't use your content to train AI models, and doesn't sell it", "sc.p6": "Every sign-in recorded in the audit trail", "sc.p7": "SOC 2 Type I audit", "sc.p8": "Written confirmation from each AI provider that it keeps none of what we send", "sc.sh": "Where your data goes", "sc.s1": "Database, files and sign-in, in its US East region", "sc.s2": "Hosts placetta.com and the app", "sc.s3": "Plan payments", "sc.s4": "Sign-in links, reminders and filing updates by email", "sc.s5": "Claude AI models", "sc.s6": "Runs portal filing, in Oregon", "sc.sa": "All subprocessors, and the AI models used only when needed", "trust.in": "Licensed people step in wherever the law requires them."});
@@ -356,7 +356,7 @@ Object.assign(T.en, {"hc.hit": "A restaurant in {city} needs <b>{n} licenses and
   "pb.sh": "Never without you", "pb.s1": "Odelia never signs, attests, pays or submits without your approval", "pb.s1s": "You see each application first. Nothing is filed until you say so.", "pb.s2": "Odelia always says she's an AI agent", "pb.s2s": "Every time she calls an agency for you.", "pb.s3": "Every action on the record", "pb.s3s": "An append-only audit trail you can export as CSV.",
   "tr97.accs": "For your whole team, with every action on the record, exportable as CSV."});
 Object.assign(T.zh, {"hc.hit": "在 {city} 开一家餐厅，需要办理 <b>{n} 项执照和许可</b>。免费计划逐项列出，附办理机构、规费和时间。",
-  "pb.h": "您要付的费用", "pb.p1": "每家门店每月 149 美元", "pb.p1s": "按年计费，或按月 179 美元，可随时取消。", "pb.p2": "每项执照 149 美元，获批时才收取", "pb.p2s": "酒类执照、建筑图纸审查或进口许可每项 999 美元。如因我们的失误被退回，您无需付费。", "pb.p3": "没有点数，不按用量计费", "pb.p3s": "政府规费按实际金额，由您直接支付给各机构。",
+  "pb.h": "您要付的费用", "pb.p1": "每家门店每月 <span class=\"keep\">149 美元</span>", "pb.p1s": "按年计费，或按月 179 美元，可随时取消。", "pb.p2": "每项执照 149 美元，获批时才收取", "pb.p2s": "酒类执照、建筑图纸审查或进口许可每项 999 美元。如因我们的失误被退回，您无需付费。", "pb.p3": "没有点数，不按用量计费", "pb.p3s": "政府规费按实际金额，由您直接支付给各机构。",
   "pb.sh": "每一步都经过您", "pb.s1": "未经您批准，Odelia 绝不签署、声明、付款或提交", "pb.s1s": "每份申请先给您过目，您确认后才提交。", "pb.s2": "Odelia 始终表明自己是 AI 助手", "pb.s2s": "她每次替您致电机构时都会说明。", "pb.s3": "每个操作都有记录", "pb.s3s": "只增不改的审计记录，可导出为 CSV。",
   "tr97.accs": "适用于整个团队，每个操作都有记录，可导出为 CSV。"});
 /* land9 (Oct 29): the home page keeps the hero, proof, how it works, price, FAQ and the last call; the rest is on /more.html, one quiet row of links away */
@@ -502,7 +502,7 @@ function applyStatic(){
   const lCur = document.getElementById("lCur"); if (lCur) lCur.textContent = lang === "zh" ? "中文" : "EN";
   document.querySelectorAll("a[data-legal]").forEach(a => { a.href = a.dataset.legal + "?lang=" + lang; });
 }
-const phS = matchMedia("(max-width:639px)");
+const phS = matchMedia("(max-width:639px),(min-width:1024px) and (max-width:1279px)");   // where the box is too narrow for the whole question
 function applyPh(){ document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPhS && phS.matches ? el.dataset.i18nPhS : el.dataset.i18nPh); }); }
 phS.addEventListener("change", applyPh);
 /* land9 (Oct 29): h is each logo's height for one optical size (equal ink at height ~ 1/sqrt(width/height)), shown in one
@@ -528,7 +528,7 @@ const BOOK_URL = { en: "", zh: "" };
 const BOOK_MAIL = { en: "mailto:support@placetta.com?subject=Placetta%20demo", zh: "mailto:support@placetta.com?subject=%E5%BF%AB%E5%93%89%E6%BC%94%E7%A4%BA%EF%BC%88%E4%B8%AD%E6%96%87%EF%BC%89" };
 function applyBook(){ const u = BOOK_URL[lang] || BOOK_URL.en || BOOK_MAIL[lang] || BOOK_MAIL.en, web = /^https:\/\//.test(u);
   document.querySelectorAll("a[data-book]").forEach(a => { a.href = u; if (web) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); } }); }
-function applyAll(){ if (typeof mnRender === "function") { mnRender(); mnReady(); } applyStatic(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderCl === "function") renderCl(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
+function applyAll(){ if (typeof mnRender === "function") { mnRender(); mnReady(); } applyStatic(); if (typeof drPaint === "function") drPaint(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderCl === "function") renderCl(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
 function setLang(l){ if (l === lang) return; if (ONZH && l === "en") { try { localStorage.setItem("placetta-lang", "en"); } catch(e){} location.href = "/" + location.search + location.hash; return; } lang = l; try { localStorage.setItem("placetta-lang", l); } catch(e){} track("language_switch", {to: l}); applyAll(); if (typeof renderMap === "function") renderMap(); if (!document.getElementById("modal").hidden) renderStep(); if (typeof updateResume === "function") updateResume(); }
 document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); const m = document.getElementById("lMenu"), lb = document.getElementById("lBtn"); if (m) m.hidden = true; if (lb) lb.setAttribute("aria-expanded","false"); }));
 // the footer's language picker (site/locale.js): English or Chinese switch the page's own words; the 33 others are
@@ -538,12 +538,11 @@ document.getElementById("lBtn")?.addEventListener("click", e => { const m = docu
 
 /* ============ video-style sample plan ============ */
 const DUR = 18; let vt = RM ? DUR : -1.8, vPlaying = false, vVisible = false, vLast = 0;
-/* vMode: "wait" (empty, until it scrolls into view), "intro" (types the city and maps the licenses, a few seconds),
-   "scroll" (each license checks itself off as the visitor scrolls past, vt eased toward vTarget), "time" (the play
-   button: runs on its own clock, as before), "still" (reduced motion: the finished plan, nothing moves) */
+/* vMode: "wait" (empty, until it scrolls into view), "intro" (a moment on the question, after Restart), "scroll" (each
+   license checks itself off as the visitor scrolls, at a pace that can be read), "time" (the play button: runs on its
+   own clock), "still" (reduced motion: the finished plan, nothing moves) */
 let vMode = RM ? "still" : "wait", vTarget = 0;
-/* the intro runs on negative time: the line types itself (-INTRO to -INTRO+TYPE), then the rows land one by one with their dates */
-const INTRO = 1.8, TYPE = .8, vSeen = {v: false}, VSPD = 1.8;
+const INTRO = 1.8, vSeen = {v: false};
 const W0 = Date.UTC(2026, 10, 16); // week 1 of the sample plan starts Mon Nov 16, 2026, so week 16 ends in Mar 2027
 function wkDates(w){ const a = new Date(W0 + (w[0] - 1) * 6048e5), b = new Date(W0 + (w[1] * 7 - 1) * 864e5), zh = lang === "zh";
   if (zh) return `${a.getUTCMonth() + 1}月${a.getUTCDate()}日至${b.getUTCMonth() !== a.getUTCMonth() ? (b.getUTCMonth() + 1) + "月" : ""}${b.getUTCDate()}日`;
@@ -560,7 +559,7 @@ function renderApp(){
   const path = document.getElementById("thPath"); if (!path) return;   // the sample plan is on the home page
   const i = L(), app = document.getElementById("thApp");
   path.querySelectorAll("button").forEach((b, k) => { const r = PLAN[k]; b.querySelector(".sr").textContent = r.n[i] + (i ? "，" : ", ") + r.a[i] + (i ? "，" : ", "); b.querySelector("small").textContent = wkEnd(r.w); b.title = r.n[i]; });
-  app.dataset.k = ""; paintApp(); renderHow();
+  app.dataset.k = ""; thFit(true); paintApp(); renderHow();
 }
 /* how it works (Oct 18): card 1 shows the sample plan's first rows with their dates and status; card 3 a month of renewals */
 function renderHow(){
@@ -571,6 +570,19 @@ function renderHow(){
     cal.innerHTML = `<p class="hwmo">${t("hw.mo")}</p><div class="hwg">${wd.map(d => `<i>${d}</i>`).join("")}${Array.from({length: 5}, () => "<span></span>").join("")}${Array.from({length: 31}, (_, k) => `<span${mk[k + 1] ? ` class="${mk[k + 1]}"` : ""}>${k + 1}</span>`).join("")}</div>`; }
 }
 const thFill = (k, r) => t(k).replace("{a}", r.a[L()]).replace("{d}", L() ? wkEnd(r.w).replace(/\d+/g, " $& ").trimEnd() : wkEnd(r.w).replace(" ", "\u00a0"));
+/* the words' own room (2026-12-24): the tallest of the 17 things she says here, at this width and in this device's own
+   fonts, kept from the start. With another Chinese font one permit took a line more, and the card that stands still while
+   it is read grew under the reader's eyes. All of them are laid out once, out of sight. */
+let thFor = "";
+function thFit(again){
+  const say = document.getElementById("thSay"); if (!say || !say.clientWidth) return;
+  const i = L(), wide = getComputedStyle(say).width, is = wide + lang; if (is === thFor && !again) return; thFor = is;   // to the fraction: a third of a pixel can make a line
+  const box = document.createElement("div"), n = PLAN.length - 1; box.setAttribute("aria-hidden", "true"); box.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;width:${wide}`;
+  const put = (h, p) => { const d = document.createElement("div"); d.innerHTML = '<p class="tea-h"></p><p class="tea-p"></p>'; d.children[0].textContent = h; d.children[1].textContent = p; box.append(d); };
+  put(t("th.0h"), t("th.0p")); PLAN.forEach((r, k) => { put(r.n[i], k === n ? t("th.8r") : thFill("th.rv", r)); if (k < n) put(r.n[i], thFill("th.ap", r) + "\n" + t("th." + (k + 1))); else put(t("th.8h"), t("th.8p")); });
+  say.append(box); const high = Math.ceil(Math.max(...[...box.children].map(d => d.getBoundingClientRect().height))); box.remove(); say.style.setProperty("--say", high + "px");
+}
+document.fonts?.addEventListener?.("loadingdone", () => thFit(true));
 let thAt = -1;
 function paintApp(){
   const app = document.getElementById("thApp"); if (!app) return;
@@ -592,28 +604,53 @@ function paintApp(){
   if (thAt >= 0 && !RM && od.animate) od.animate([{transform: "none"}, {transform: "translateY(-30px) rotate(-5deg)", offset: .45}, {transform: "translateY(0) scale(1.08,.9)", offset: .86}, {transform: "none"}], {duration: 620, easing: "cubic-bezier(.35,0,.3,1)"});
   thAt = done;
 }
-document.getElementById("thPath")?.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; vMode = "time"; setPlay(false); vt = PLAN[+b.dataset.k].d + .01; paintApp(); });
+/* Where the plan is, counted in permits (2026-12-24): 3.4 is four tenths of the way from the third approval to the
+   fourth. The scroll and the play button both move along this, so each permit gets the same room and the same time,
+   however many weeks it takes. Two limits keep it slow enough to read, on a phone and on a laptop:
+     distance  the shop holds still under the header while the visitor scrolls 9 steps of about a seventh of a screen
+               each (site/landing.css, .sp-pin); all 8 used to go by in four tenths of one screen;
+     time      however fast the scroll, a permit takes about .8 s, .35 s when the scroll is far ahead. */
+const STOPS = [0, ...PLAN.map(r => r.d)], LASTP = PLAN.length, vClamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const vStep = v => { if (!(v > 0)) return 0; for (let k = 1; k <= LASTP; k++) if (v < STOPS[k]) return k - 1 + (v - STOPS[k - 1]) / (STOPS[k] - STOPS[k - 1]); return LASTP; };
+const vTime = u => { if (u >= LASTP) return DUR; const k = Math.floor(Math.max(0, u)); return STOPS[k] + (Math.max(0, u) - k) * (STOPS[k + 1] - STOPS[k]); };
+const vPin = document.querySelector("#how .sp-pin"), vStage = vPin && vPin.parentElement;
+let vRun = 0, vTop = 0, vFrom = 0, vHold = 0, vRaf = 0;
+// how far it holds, and where; the card's height is told to the stylesheet, which places it (a phone too short for all of it keeps its foot in view)
+function vMeasure(){ if (!vPin) return; thFit(); vStage.style.setProperty("--ch", vPin.offsetHeight + "px"); const c = getComputedStyle(vPin); vRun = c.position === "sticky" ? vStage.offsetHeight - vPin.offsetHeight : 0; vTop = parseFloat(c.top) || 0; }
+const vHeld = () => vRun > 120;
+if (vPin) { vMeasure(); if ("ResizeObserver" in window) new ResizeObserver(vMeasure).observe(vPin); addEventListener("resize", vMeasure, {passive: true}); }
+document.getElementById("thPath")?.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const k = +b.dataset.k + 1;
+  if (vHeld()) { vMode = "scroll"; setPlay(false); scrollTo({top: scrollY + vStage.getBoundingClientRect().top - vTop + vRun * V_FULL * (k + .02) / LASTP, behavior: "smooth"}); vWake(); return; }
+  vMode = "time"; setPlay(false); vt = PLAN[k - 1].d + .01; paintApp(); });
+/** What moves next, if anything does; a frame is only asked for while something is left to play. */
 function vLoop(ts){
-  if (!vVisible) vLast = 0;
-  else if (vMode === "intro"){ if (vLast) vt += (ts - vLast) / 1000; vLast = ts; if (vt >= 0){ vt = 0; vMode = "scroll"; setPlay(false); vScrollTarget(); } paintApp(); }
-  else if (vMode === "scroll"){ vLast = 0; const d = vTarget - vt; if (Math.abs(d) > .005){ vt += Math.sign(d) * Math.min(Math.abs(d), Math.max(.04, Math.abs(d) * .12)); paintApp(); } }
-  else if (vMode === "time" && vPlaying){ if (vLast) { vt += (ts - vLast) / 1000 * (vt < 0 ? 1 : VSPD); if (vt > DUR + 3) vt = -INTRO; } vLast = ts; paintApp(); }
-  else vLast = 0;
-  requestAnimationFrame(vLoop);
+  vRaf = 0; if (!vVisible) { vLast = 0; return; }
+  const dt = vLast ? vClamp((ts - vLast) / 1000, 0, .05) : 0; vLast = ts; let more = false;
+  if (vMode === "intro"){ vt += dt; more = true; if (vt >= 0){ vt = 0; vMode = "scroll"; setPlay(false); vScrollTarget(); } paintApp(); }
+  // the last bit is taken whole: where a frame ended a hair short of the eighth permit the plan stopped there and the shop stayed shut, one visit in ten at 60 frames a second and one in five at 120
+  else if (vMode === "scroll"){ const u = vStep(vt), d = vTarget - u, far = Math.abs(d), go = dt * (1.25 + vClamp((far - 1.5) * .35, 0, 1.6)); if (far > 1e-6){ vt = vTime(far - go < .01 ? vTarget : u + Math.sign(d) * go); paintApp(); more = true; } }
+  else if (vMode === "time" && vPlaying){ more = true; const u = vStep(vt); if (vt < 0) vt += dt; else if (u < LASTP) { vt = vTime(u + dt * .45); vHold = 0; } else if ((vHold += dt) > 4) { vHold = 0; vt = -INTRO; } paintApp(); }
+  if (more) vWake(); else vLast = 0;
 }
+const vWake = () => { if (!vRaf && vVisible) vRaf = requestAnimationFrame(vLoop); };
 /* today's one thing: the cards change only while the picture is on screen */
 if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("on", e.isIntersecting)), {threshold: .35}).observe(document.getElementById("ftDay"));
-/* the scroll moment: the shop's roof travelling from three quarters down the screen to a third down it runs the plan from
-   the first permit to the last, so nothing is approved before the shop it changes is on screen. A passive scroll listener
-   reads it only while the IntersectionObserver below says the card is on screen; nothing else on the page moves with it. */
-function vScrollTarget(){ const c = document.querySelector("#thApp .tea-scene"); if (!c) return; const y = c.getBoundingClientRect().top, H = innerHeight;
-  vTarget = Math.min(1, Math.max(0, (H * .74 - y) / (H * .4))) * DUR; }
-addEventListener("scroll", () => { if (vVisible && vMode === "scroll") vScrollTarget(); }, {passive: true});
+/* the scroll moment: from the point where the shop comes to rest to just before it goes on, the plan runs from the first
+   permit to the last, and the open shop holds for the last part. Where nothing is held (an older browser), the shop's roof
+   travelling up the screen runs it. A passive listener reads it only while the card is on the screen. */
+const V_FULL = .9;
+function vScrollTarget(){
+  if (vHeld()) { vTarget = vClamp((vTop - vStage.getBoundingClientRect().top) / vRun / V_FULL, 0, 1) * LASTP; return; }
+  const c = document.querySelector("#thApp .tea-scene"); if (!c) return; const y = c.getBoundingClientRect().top, H = innerHeight;
+  vTarget = vClamp((H * .8 - y) / (H * .72), 0, 1) * LASTP; }
+addEventListener("scroll", () => { if (!vVisible) return;
+  if (vMode === "time" && vHeld() && Math.abs(scrollY - vFrom) > 60) { vMode = "scroll"; setPlay(false); }   // the hand on the page leads again
+  if (vMode === "scroll") { vScrollTarget(); vWake(); } }, {passive: true});
 function setPlay(p){ vPlaying = p; const ic = document.getElementById("vIcon"), b = document.getElementById("vPlay"); if (!ic || !b) return;
   ic.innerHTML = p ? '<rect x="1" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/>' : '<path d="M2 1.2v11.6a.8.8 0 0 0 1.2.7l9-5.8a.8.8 0 0 0 0-1.4l-9-5.8A.8.8 0 0 0 2 1.2z"/>';
   b.setAttribute("aria-label", t(p ? "aria.pause" : "aria.play")); }
-document.getElementById("vPlay")?.addEventListener("click", () => { if (vMode === "time") setPlay(!vPlaying); else { const run = vMode !== "intro"; vMode = "time"; setPlay(run); } });
-document.getElementById("vRestart")?.addEventListener("click", () => { vt = -INTRO; vMode = RM ? "time" : "intro"; setPlay(RM); paintApp(); });
+document.getElementById("vPlay")?.addEventListener("click", () => { vFrom = scrollY; if (vMode === "time") setPlay(!vPlaying); else { const run = vMode !== "intro"; vMode = "time"; setPlay(run); } if (vPlaying && vStep(vt) >= LASTP) vt = 0; vWake(); });
+document.getElementById("vRestart")?.addEventListener("click", () => { vFrom = scrollY; vt = -INTRO; vMode = RM ? "time" : "intro"; setPlay(RM); paintApp(); vWake(); });
 
 /* ============ cost of waiting: month visual + rent calculator ============ */
 let sIdx = 0, rent = 15000;
@@ -770,6 +807,7 @@ const CHANGES = [
   { d: "2026-12-01", url: "https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Signs.aspx", src: ["City of Dallas", "达拉斯市政府"],
     en: "Dallas raised its sign permit fee from $281 to $296. We corrected it the same day.", zh: "达拉斯把招牌许可费从 281 美元调到了 296 美元，我们当天已更正。" },
 ];
+let hDoor = "store";   // which of the hero's three doors is open (land23, near the end of this file)
 /* the hero's three facts (Dec 1): each one checkable on the page it links to, the forms count and its day read from
    the same proof log as the numbers further down (scripts/seo/build.mjs writes them on #pfRow) */
 function renderHeroTrust(){
@@ -777,7 +815,7 @@ function renderHeroTrust(){
   const n = pf && +pf.dataset.forms ? Number(pf.dataset.forms).toLocaleString("en-US") : "", d = pf ? pfDay(pf.dataset.read) : "";
   const ck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
   // the forms line is plain text (the founder, 2026-12-01: "make this not clickable")
-  const items = [n && [t("htr.forms").replace("{n}", n).replace("{d}", d), null], [t("htr.appr"), "/trust"]].filter(Boolean);
+  const items = [n && [t("htr.forms").replace("{n}", n).replace("{d}", d), null], [t("dr.note." + hDoor), null]].filter(Boolean);
   el.innerHTML = items.map(([x, href]) => `<li>${ck}${href ? `<a href="${href}">${esc(x)}</a>` : `<span>${esc(x)}</span>`}</li>`).join("");
 }
 function renderProof(){ ckDays();
@@ -861,10 +899,10 @@ if (io && !RM) document.querySelectorAll(".rv").forEach(el => { if (el.getBoundi
 // the finished plan is the still frame; the first time it scrolls into view (motion allowed) it plays from the typed line
 // land10c: on the landing the sample plan rises out of the hero, so the question types itself as soon as its top strip shows
 const V_START = document.querySelector(".hero.l10") ? .08 : .3;
-new IntersectionObserver(es => es.forEach(e => { vVisible = e.isIntersecting; if (vVisible && !vSeen.v && e.intersectionRatio >= V_START){ vSeen.v = true; if (vMode === "wait"){ vt = 0; vMode = "scroll"; vScrollTarget(); paintApp(); } } if (vVisible && vMode === "scroll") vScrollTarget(); }), {threshold: [0, V_START]}).observe(document.getElementById("spCard"));
+new IntersectionObserver(es => es.forEach(e => { vVisible = e.isIntersecting; if (vVisible && !vSeen.v && e.intersectionRatio >= V_START){ vSeen.v = true; if (vMode === "wait"){ vt = 0; vMode = "scroll"; vScrollTarget(); paintApp(); } } if (vVisible && vMode === "scroll") vScrollTarget(); vWake(); }), {threshold: [0, V_START]}).observe(document.getElementById("spCard"));
 
 /* ============ sample-plan links ============ */
-document.addEventListener("click", e => { if (e.target.closest('a[data-sec="sample"]')) { track("sample_plan_click", {}); vt = -INTRO; vMode = RM ? "time" : "intro"; setPlay(RM); } });
+document.addEventListener("click", e => { if (e.target.closest('a[data-sec="sample"]')) { track("sample_plan_click", {}); vFrom = scrollY; vt = -INTRO; vMode = RM ? "time" : "intro"; setPlay(RM); vWake(); } });
 
 /* ============ plan request: 4 quick steps ============ */
 const MARKETS = [["Los Angeles, CA","加州洛杉矶"],["New York, NY","纽约"],["San Francisco Bay Area","旧金山湾区"],["Houston, TX","得州休斯顿"],["Seattle, WA","华盛顿州西雅图"],["Several markets","多个市场"]];
@@ -1174,7 +1212,9 @@ function updateMbar(){
   const inProg = !submitted && qStep >= 1 && qStep <= 3;
   document.getElementById("mbarT").textContent = mnBar ? mnBar.text : inProg ? t("mbar.r").replace("{n}", qStep + 1) : t("mbar.t");
   document.getElementById("mbarB").textContent = mnBar ? t("mn.go") : inProg ? t("mbar.rb") : t("mbar.b");
-  bar.classList.toggle("show", modal.hidden && hero.bottom < 0 && fin.top > innerHeight - 40);
+  // not over the tea house while it holds still: the path it would cover is the plan (2026-12-24)
+  const held = !mnBar && vHeld() && vStage.getBoundingClientRect().bottom > innerHeight * .8;
+  bar.classList.toggle("show", modal.hidden && hero.bottom < 0 && !held && fin.top > innerHeight - 40);
 }
 addEventListener("scroll", () => requestAnimationFrame(updateMbar), {passive:true});
 
@@ -2604,7 +2644,8 @@ function mnExit(){
 function mnRender(){
   const body = document.getElementById("mnBody"); if (!body || !M || !mnIdx) return;
   const i = L(), c = M.city, cn = c ? c[1 + i] : "", kd = M.kind ? M.data.g[M.kind] : null;
-  const title = c && M.kind ? mnFill("mn.title", {k: i ? mnKindName(M.kind) : mnCap(mnKindName(M.kind)), c: cn}) : c ? cn : mnCap(mnKindName(M.want));
+  const nm = c && paperReady ? paperName(M.text, c) : "";   // their store's own name, when they gave one
+  const title = c && M.kind ? mnFill("mn.title", {k: nm || (i ? mnKindName(M.kind) : mnCap(mnKindName(M.kind))), c: cn}) : c ? cn : mnCap(mnKindName(M.want));
   document.getElementById("mnTitle").textContent = title;
   document.getElementById("mnSub").textContent = kd ? mnFill("mn.sub", {d: mnDay(M.data.d)}) : "";
   const say = kd ? kd.a[i] : !c ? mnFill("mn.askCity", {k: mnKindName(M.want)}) : M.want && !M.data.g[M.want] ? mnFill("mn.noKind", {k: mnKindName(M.want), c: cn}) : mnFill("mn.askKind", {c: cn});
@@ -2632,6 +2673,10 @@ function mnRender(){
   } else plan += `<p class="mn-hint">${t("mn.hint")}</p>`;
   body.innerHTML = `<div class="mn-c1"><div class="sp-ask"><span>${esc(M.text || title)}</span></div><div class="sp-rep">${who}<p class="sp-say">${esc(say)}</p></div>${chips ? `<div class="mn-chips" role="group">${chips}</div>` : ""}</div>
     <div class="sp-plan mn-plan">${plan}</div>${c2 ? `<div class="mn-c2">${c2}</div>` : ""}`;
+  // their own form at the head of the list, with their words on it
+  const pid = kd && paperReady ? paperOf(c, M.kind) : "", ph = body.querySelector(".mn-plan");
+  if (pid) paperGet(pid).then(j => { if (!j || !ph.isConnected) return; const f = paperFacts(M.text, c), fig = document.createElement("figure"); fig.className = "pap mn-pap" + (M.drawn ? "" : " turn"); M.drawn = true;
+    fig.innerHTML = `<figcaption><span>${mnFill("pap.one", {f: PAPERS[pid][i], n: kd.f.length})}</span><small>${t("pap.light")}</small></figcaption><div class="pap-w" style="${PAPER_DRAW.size(j)};--ny:${(j.y / j.h * 100).toFixed(1)}"><div class="pap-s">${PAPER_DRAW.sheet(pid, j, f, {alt: mnFill("pap.alt", {f: PAPERS[pid][i]}), sign: t("pap.sign"), name: t("pap.name"), quick: true})}</div></div>`; ph.prepend(fig); });
   const note = document.getElementById("mnNote");
   if (note) note.innerHTML = kd ? `${t("mn.note")} <a href="${esc(kd.u[i])}" data-track="page_plan_guide">${t("mn.guide")}</a>` : "";
   const rs = document.getElementById("vRestart"); if (rs) rs.setAttribute("aria-label", t("mn.back"));
@@ -2702,7 +2747,7 @@ function mnReady(){
   // three plans live on as the chips below (the founder: "copy anthropic.com and sierra.ai so we are 9")
   // land12: the first three, as one-tap chips under the hero's box, so a visitor gets a plan without typing
   const hx = document.getElementById("hx"), hr = document.getElementById("hxR");
-  if (hx && hr) {
+  if (hx && hr && hDoor === "store") {
     hr.innerHTML = items.slice(0, 3).map(r => { const c = mnIdx.cities.find(x => x[0] === r[0]); if (!c) return "";
       return `<a href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}.html" data-rc="${r[0]}" data-rk="${r[1]}">${esc(mnFill("mn.title", {k: i ? mnKindName(r[1]) : mnCap(mnKindName(r[1])), c: c[1 + i]}))}</a>`; }).join("");
     hr.setAttribute("aria-label", t("hx.aria")); hx.classList.remove("hx-wait"); hx.hidden = !hr.children.length;
@@ -2747,14 +2792,204 @@ Object.assign(T.zh, {"hero.h1": "把品牌开到<br><em>您想去的每一座城
 Object.assign(T.en, {"foot.store": "Open a store in the USA", "foot.tm": "US trademark", "foot.l1": "L-1 visa guide"});
 Object.assign(T.zh, {"foot.store": "美国开店", "foot.tm": "美国商标注册", "foot.l1": "L1签证", "foot.pricing": "价格"});
 // 2026-12-24: paying is one press from the plan and from the price (/start, docs/PRICING.md "Paying before an account")
-Object.assign(T.en, {"mn.offer": "I can prepare each one for your address and file it when you approve.", "mn.go": "Have Odelia file them", "mn.price": "$149 a store a month, billed yearly. No account needed first.", "mn.or": "Not yet? Save your plan, free.", "mn.send": "Save my plan", "mn.doneW": "Saved. We'll message you on WeChat at {c}. Your plan is ready now.", "q.goW": "Saved for {c}. We'll message you there. Nothing is filed without your approval.", "price.go": "Get the store plan", "price.free": "Or see your plan free first"});
-Object.assign(T.zh, {"mn.offer": "我可以按您的地址逐项准备，经您批准后提交。", "mn.go": "交给 Odelia 办理", "mn.price": "每家门店每月 149 美元，按年付费，无需先注册。", "mn.or": "还没决定？先免费保存计划。", "mn.send": "保存计划", "mn.doneW": "已保存。我们会通过微信 {c} 联系您。计划现在就可以打开。", "q.goW": "已保存：{c}。我们会通过微信联系您。未经您批准，不会提交任何申请。", "price.go": "开通门店方案", "price.free": "或先免费查看计划"});
+Object.assign(T.en, {"mn.offer": "I can prepare each one for your address and file it when you approve.", "mn.go": "Have Odelia file them", "mn.price": "$179 a month, or $149 a month billed yearly. No account needed first.", "mn.or": "Not yet? Save your plan, free.", "mn.send": "Save my plan", "mn.doneW": "Saved. We'll message you on WeChat at {c}. Your plan is ready now.", "q.goW": "Saved for {c}. We'll message you there. Nothing is filed without your approval.", "price.go": "Get the store plan", "price.free": "Or see your plan free first"});
+Object.assign(T.zh, {"mn.offer": "我可以按您的地址逐项准备，经您批准后提交。", "mn.go": "交给 Odelia 办理", "mn.price": "每家门店每月 179 美元，按年付费则每月 149 美元，无需先注册。", "mn.or": "还没决定？先免费保存计划。", "mn.send": "保存计划", "mn.doneW": "已保存。我们会通过微信 {c} 联系您。计划现在就可以打开。", "q.goW": "已保存：{c}。我们会通过微信联系您。未经您批准，不会提交任何申请。", "price.go": "开通门店方案", "price.free": "或先免费查看计划"});
 Object.assign(T.en, {"pt97.wh": "Partnered with AWS.", "pt97.wp": "Amazon Web Services runs the cloud that millions of businesses around the world are built on."});
 Object.assign(T.zh, {"pt97.wh": "携手 AWS。", "pt97.wp": "亚马逊云科技（AWS）是全球数以百万计企业所依托的云平台。"});
 /* the wedge (the founder, 2026-12-21): Chinese brands opening stores in the USA, said first on the homepage */
-Object.assign(T.en, {"hero.sub": "Built for Chinese brands opening stores in the USA: visas, licenses, permits, trademarks. Copy. Paste. Open.", "hero.subm": "Built for Chinese brands opening in the USA. Copy. Paste. Open."});
-Object.assign(T.zh, {"hero.sub": "专为中国品牌出海美国而建：签证、执照、许可、商标，一次建成，处处开业。", "hero.subm": "专为中国品牌出海美国而建，一次建成，处处开业。"});
-applyAll(); fitTable(); bindCounters(); setPlay(vPlaying); onScroll(); requestAnimationFrame(vLoop); updateResume(); startScene(); renderMap();
+Object.assign(T.en, {"hero.sub": "Built for Chinese brands opening stores in the USA: visas, licenses, permits, trademarks. Copy. Paste. Open.", "hero.subm": "Built for Chinese brands opening in the USA. Copy.\u00a0Paste.\u00a0Open."});
+Object.assign(T.zh, {"hero.sub": "专为中国品牌出海美国而建：签证、执照、许可、商标，<span class=\"keep\">一次建成，处处开业。</span>", "hero.subm": "专为中国品牌出海美国而建，<span class=\"keep\">一次建成，处处开业。</span>"});
+/* land23 (Dec 24): three doors on the first screen, one box. Every word of a door is what that door sells: what Odelia
+   does, when it's charged, and what happens if it can't be done. Prices: src/pricing.ts, src/visas/sell.ts (the lowest
+   tier, held by npm run test:seo) and scripts/seo/fda.mjs. The FDA's door closes by itself when its orders do. */
+Object.assign(T.en, {"foot.why": "Why Placetta", "dr.l": "What do you need today?", "dr.store": "Open a store", "dr.visa": "Get a visa", "dr.fda": "FDA renewal", "dr.see": "See my licenses",
+  "hero.how": "Odelia files each license, and you pay when it's approved.",
+  "dr.note.store": "Free list, no card. Then from $149 a store a month.",
+  "dr.h1.visa": "Your visa papers, ready<br><em>before your bags are.</em>", "dr.sub.visa": "Find out whether your passport needs a visa, free.", "dr.how.visa": "Odelia prepares the application in two business days, from $29.",
+  "dr.note.visa": "Free to check. Your fee back if Odelia can't prepare it.", "dr.from": "Passport", "dr.to": "Going to", "dr.where": "Where to?", "dr.pass": "Your passport", "dr.check": "Check my visa", "dr.pop": "Popular",
+  "dr.h1.fda": "Still on the shelf<br><em>on January 1.</em>", "dr.sub.fda": "Every FDA-registered food facility must renew by December 31.", "dr.how.fda": "We check it, prepare it, and submit it when you say yes.",
+  "dr.note.fda": "Your fee back in full if we can't submit it in time.", "dr.dl": "Deadline, Eastern time", "dr.due": "Dec 31, 11:59 PM", "dr.renew": "Renew for $99", "dr.days": "{n} days", "dr.day": "1 day", "dr.last": "Today", "dr.who": "Factories, packers, importers, food warehouses. Not restaurants or shops.",
+  "pv.cap": "What Odelia does for a visa", "pv.said": "<b>{c}'s own words</b>, read {d}", "pv.1": "Odelia prepares it", "pv.1p": "Every answer, from the government's own page.", "pv.2": "You check it and submit", "pv.2p": "On the government's site. Its fee goes straight to them.", "pv.3": "From $29", "pv.from": "From ${n}", "pv.3p": "Your fee back if Odelia can't prepare it.", "pv.a": "Read it on {h}",
+  "pf.cap": "<b>The FDA's own words</b>, read Dec 24", "pf.l": "A registration not renewed by December 31, 11:59 PM Eastern is", "pf.z": "", "pf.a": "Read it on fda.gov", "pf.1": "We check it first", "pf.1p": "Your DUNS number has to match your registration.", "pf.2": "You approve every line", "pf.2p": "You sign in yourself. We never take your password.", "pf.3": "You keep the proof", "pf.3p": "The FDA's confirmation, the day it's submitted.",
+  "pap.n": "Example: <b>{f}</b>, filled in by Odelia", "pap.one": "<b>{f}</b>, 1 of your {n} filings", "pap.yours": "<b>{f}</b>, with your store on it", "pap.light": "Light: examples", "pap.sign": "You sign here", "pap.name": "Your store's name", "pap.alt": "{f}, filled in by Odelia for a made-up tea house"});
+Object.assign(T.zh, {"foot.why": "为什么是快哉", "dr.l": "您今天要办什么？", "dr.store": "开店", "dr.visa": "办签证", "dr.fda": "FDA 续期", "dr.see": "查看所需执照",
+  "hero.how": "每一项执照都由 Odelia 办理，获批后才收取该项费用。",
+  "dr.note.store": "清单免费，无需银行卡。之后每店每月 149 美元起。",
+  "dr.h1.visa": "行李还没收好，<br><em>签证材料已经备齐。</em>", "dr.sub.visa": "您的护照要不要签证，以政府官网为准，先查清楚。", "dr.how.visa": "Odelia 两个工作日内备齐材料，29 美元起。",
+  "dr.note.visa": "免费查询。Odelia 无法准备的，全额退款。", "dr.from": "护照", "dr.to": "目的地", "dr.where": "去哪里？", "dr.pass": "选择护照", "dr.check": "查我的签证", "dr.pop": "热门",
+  "dr.h1.fda": "元旦那天，<br><em>食品照常在货架上。</em>", "dr.sub.fda": "凡在 FDA 注册的食品设施，都须在 12 月 31 日前续期。", "dr.how.fda": "我们核对、备好，您点头后提交。",
+  "dr.note.fda": "未能及时提交，全额退款。", "dr.dl": "截止时间（美东）", "dr.due": "12 月 31 日 23:59", "dr.renew": "99 美元续期", "dr.days": "剩 {n} 天", "dr.day": "剩 1 天", "dr.last": "今天截止", "dr.who": "适用于工厂、分装厂、进口商，以及存放食品的仓库。餐厅和零售店无需办理。",
+  "pv.cap": "Odelia 如何为您办签证", "pv.said": "<b>{c}官方原文</b>，{d}核对", "pv.1": "Odelia 备齐材料", "pv.1p": "每一项都以政府官网为准。", "pv.2": "您核对并提交", "pv.2p": "在政府官网提交，规费直接付给对方政府。", "pv.3": "29 美元起", "pv.from": "{n} 美元起", "pv.3p": "Odelia 无法准备的，全额退款。", "pv.a": "到 {h} 核对原文",
+  "pf.cap": "<b>FDA 官网原文</b>，12 月 24 日核对", "pf.l": "美东时间 12 月 31 日 23:59 前未续期的注册，将被", "pf.z": "视为失效，并从您的账户中移除。 ", "pf.a": "到 fda.gov 核对原文", "pf.1": "先核对", "pf.1p": "邓白氏编码须与注册信息一致。", "pf.2": "每一项由您确认", "pf.2p": "由您本人登录，我们从不索取密码。", "pf.3": "凭证归您保存", "pf.3p": "提交当天，把 FDA 的确认发给您。",
+  "pap.n": "示例：<b>{f}</b>，由 Odelia 填写", "pap.one": "<b>{f}</b>，您 {n} 项申请之一", "pap.yours": "<b>{f}</b>，已写上您的店", "pap.light": "浅色为示例", "pap.sign": "您在此签字", "pap.name": "您的店名", "pap.alt": "{f}，由 Odelia 为一家虚构的茶馆填写"});
+/* land24 (Dec 24): the work itself, on the first screen. A visitor had to type before the page showed them anything, and
+   what it showed was a list, which is what we say other software sells. Now one of the agencies' own forms fills itself
+   in beside the box, by the code that fills a customer's (npm run seo:papers: the picture, and where
+   each answer lands). It arrives as Los Angeles County's; a store typed in the box, or a ready plan under the pointer,
+   turns it to that city's own, with the visitor's words on it in ink and the example's answers lighter. */
+const PAPERS = {
+  "lac-health-permit": ["LA County's own form", "洛杉矶县官方表格"], "oc-health-permit": ["Orange County's own form", "橙县官方表格"], "sf-dph-plan-check": ["San Francisco's own form", "旧金山官方表格"],
+  "ny-dol-100": ["New York State's own form", "纽约州官方表格"], "hou-food-dealer": ["Houston's own form", "休斯顿官方表格"], "aus-food-permit": ["Austin's own form", "奥斯汀官方表格"],
+  "tx-ap201": ["Texas's own form", "得克萨斯州官方表格"], "sea-business-license": ["Seattle's own form", "西雅图官方表格"], "bos-food-permit": ["Boston's own form", "波士顿官方表格"],
+  "il-tax": ["Illinois's own form", "伊利诺伊州官方表格"], "fl-dbpr": ["Florida's own form", "佛罗里达州官方表格"], "snhd-plan-review": ["Las Vegas's own form", "拉斯维加斯官方表格"],
+  "nj-reg": ["New Jersey's own form", "新泽西州官方表格"], "az-tpt": ["Arizona's own form", "亚利桑那州官方表格"], "md-cra": ["Maryland's own form", "马里兰州官方表格"],
+  "fulton-plan-review": ["Fulton County's own form", "富尔顿县官方表格"], "irs-ss4": ["The IRS's own form", "美国国税局官方表格"]
+};
+// whose sheet a city turns to: the food permit of its own health department, else what any business in the state files
+const PAPER_CITY = {"los-angeles": "lac-health-permit", arcadia: "lac-health-permit", alhambra: "lac-health-permit", torrance: "lac-health-permit", glendale: "lac-health-permit", "san-gabriel": "lac-health-permit",
+  irvine: "oc-health-permit", "san-francisco": "sf-dph-plan-check", houston: "hou-food-dealer", austin: "aus-food-permit", seattle: "sea-business-license", boston: "bos-food-permit", miami: "fl-dbpr", tampa: "fl-dbpr", orlando: "fl-dbpr",
+  "las-vegas": "snhd-plan-review", henderson: "snhd-plan-review", atlanta: "fulton-plan-review"};
+const PAPER_STATE = {NY: "ny-dol-100", TX: "tx-ap201", IL: "il-tax", NJ: "nj-reg", AZ: "az-tpt", MD: "md-cra"};
+const PAPER_ANY = ["sea-business-license"];   // a city's sheet that any business there files, food or not
+/** Drawn the same by the build (scripts/seo/build.mjs takes this object as it stands) and by the page. */
+const PAPER_DRAW = {
+  esc: s => String(s).split("&").join("&amp;").split("<").join("&lt;").split('"').join("&quot;"),
+  pc: (n, of) => +(n / of * 100).toFixed(2) + "%",
+  /** The answers, in the order a pen reaches them. f: the visitor's own words ({name, city, st}); what they haven't
+   *  said yet stays the example's, lighter. ph: what stands where a store's name goes until there is one. */
+  rows(j, f, ph) {
+    const { esc, pc } = this;
+    return j.on.map((r, i) => {
+      if (typeof r[3] !== "string") return `<b style="left:${pc(r[0], j.w)};top:${pc(r[1], j.h)};width:${pc(r[2], j.w)};height:${pc(r[3], j.h)};--i:${i}"${f ? ' class="ex"' : ""}></b>`;
+      const [x, y, size, text, k, w, cells] = r, at = f && f.city && f.st ? f.city + ", " + f.st : "";
+      const mine = f && (k === "n" || (k === "c" && f.city) || (k === "s" && f.st) || (k === "a" && at)), say = !mine ? text : k === "n" ? f.name || ph : k === "c" ? f.city : k === "s" ? f.st : at;
+      const s = +Math.max(5, Math.min(k === "n" ? Math.max(size, 9) : size, (w - 3) / Math.max(1, say.length * .54))).toFixed(1), cls = [cells ? "cb" : "", f && !mine ? "ex" : "", mine ? (k !== "n" ? "me" : f.name ? "me nm" : "me nm ask") : ""].filter(Boolean).join(" ");
+      return `<i style="left:${pc(x, j.w)};top:${pc(y - s * .85, j.h)};--s:${s};--i:${i}${cells ? `;width:${pc(w, j.w)};--c:${cells}` : ""}"${cls ? ` class="${cls}"` : ""}>${cells ? [...say].slice(0, cells).map(c => `<u>${esc(c)}</u>`).join("") : esc(say)}</i>`;
+    }).join("");
+  },
+  /** The sheet's own measures, and where it's cut: below the line the owner signs, or the last answer. */
+  size(j) { const l = j.on[j.on.length - 1]; return `--w:${j.w};--cut:${Math.round(Math.min(j.h, j.sign ? j.sign[1] + j.sign[3] + 16 : Math.max(j.w, l[1] + 46)))}`; },
+  /** Odelia is the pen: she goes from answer to answer and comes to rest where the owner signs. */
+  fly(j) {
+    const u = n => +(n / j.w * 100).toFixed(1) + "cqw", at = (x, y) => `transform:translate(calc(${u(x)} - 50%),calc(${u(y)} - 96%))`, n = j.on.length, step = Math.max(1, Math.round(n / 14)), out = [];
+    for (let i = 0; i < n; i += step) { const r = j.on[i], t = typeof r[3] === "string"; out.push(`${+((i + .6) / n * 92).toFixed(1)}%{${at(t ? r[0] + Math.min(r[5], r[3].length * r[2] * .5) : r[0] + r[2], t ? r[1] - r[2] : r[1])}}`); }
+    const e = j.sign || (r => typeof r[3] === "string" ? [r[0], r[1], Math.min(r[5], r[3].length * r[2] * .5), 0] : r)(j.on[n - 1]);
+    return `@keyframes papFly{0%{${at(j.w * .5, 0)}}${out.join("")}100%{transform:translate(calc(${u(e[0] + e[2])} - ${j.sign ? 96 : 50}%),calc(${u(e[1] + (e[3] || 0) / 2)} - ${j.sign ? 50 : 96}%))}}`;
+  },
+  /** The sheet's inside: the picture, the answers, the line the owner signs, and Odelia. */
+  sheet(id, j, f, w) {
+    const { esc, pc } = this, n = j.on.length;
+    return `<style>${this.fly(j)}</style><img src="/img/paper/${id}.webp" width="${Math.round(j.w * 5 / 3)}" height="${Math.round(j.h * 5 / 3)}" alt="${esc(w.alt)}" decoding="async" fetchpriority="low"><div class="pap-i" aria-hidden="true" style="--n:${n};--d:${Math.min(95, Math.round((f || w.quick ? 1500 : 3200) / n))}ms">${this.rows(j, f, w.name)}${j.sign ? `<em style="left:${pc(j.sign[0], j.w)};top:${pc(j.sign[1] - 2, j.h)};width:${pc(j.sign[2], j.w)};height:${pc(j.sign[3] + 4, j.h)}"><span>${esc(w.sign)}</span></em>` : ""}<span class="pap-o"><svg viewBox="0 0 100 100"><use href="#od-av"/></svg></span></div>`;
+  },
+};
+let paperReady = false;
+const DOORS = ["store", "visa", "fda"], drId = {store: "Store", visa: "Visa", fda: "Fda"};
+let drPlaces = null, drTrip = {from: "", to: ""};
+/** What is left of the FDA's own days, on its door; past the last order the door is gone. */
+function drClock(){
+  const d = document.getElementById("drFda"), e = document.getElementById("drLeft"); if (!d || !e) return;
+  const now = Date.now(), left = Math.floor((Date.parse(d.dataset.deadline) - now) / 864e5);
+  d.hidden = now >= Date.parse(d.dataset.until);
+  e.textContent = left > 1 ? t("dr.days").replace("{n}", left) : left === 1 ? t("dr.day") : t("dr.last"); e.hidden = false;
+  if (d.hidden && hDoor === "fda") drOpen("store");
+}
+function drSelects(){
+  const f = document.getElementById("drFrom"), g = document.getElementById("drTo"); if (!f || !g) return;
+  const i = L() ? 2 : 1, opt = (rows, first) => `<option value="">${esc(first)}</option>` + rows.map(r => `<option value="${r[0]}">${esc(r[i])}</option>`).join("");
+  const by = rows => rows.slice().sort((a, b) => a[i].localeCompare(b[i], L() ? "zh" : "en"));
+  f.innerHTML = opt(drPlaces ? by(drPlaces.from) : [], t("dr.pass")); g.innerHTML = opt(drPlaces ? by(drPlaces.to) : [], t("dr.where"));
+  f.value = drTrip.from; g.value = drTrip.to; for (const s of [f, g]) s.parentElement.classList.toggle("none", !s.value);
+}
+function drLoad(){
+  if (drPlaces) return; drPlaces = undefined;
+  // the same first guess the visa page makes: the passport chosen before, else the language's own country
+  let kept = ""; try { kept = localStorage.getItem("pl-passport") || ""; } catch(e){}
+  drTrip.from = kept || (L() ? "CN" : (navigator.language || "").split("-")[1] || "");
+  fetch("/data/places.json").then(r => r.ok ? r.json() : null).then(j => { drPlaces = j; if (j && !j.from.some(x => x[0] === drTrip.from)) drTrip.from = ""; drSelects(); drChips(); drVisaSays(); }).catch(() => { drPlaces = null; });
+}
+/** The row under the headline: ready plans for a store, the trips people ask for most for a visa, who it's for with the FDA. */
+function drChips(){
+  const hx = document.getElementById("hx"), r = document.getElementById("hxR"), l = hx && hx.querySelector("[data-i18n]"); if (!hx || !r || !l) return;
+  l.dataset.i18n = hDoor === "visa" ? "dr.pop" : "hx.l"; l.hidden = hDoor === "fda"; l.textContent = t(l.dataset.i18n);
+  if (hDoor === "store") { mnReady(); return; }
+  r.innerHTML = hDoor === "fda" ? `<span class="drw">${esc(t("dr.who"))}</span>` : ((drPlaces && drPlaces.pop[L() ? "zh" : "en"]) || []).map(c => { const p = drPlaces.to.find(x => x[0] === c); return p ? `<a href="/visas?to=${c}" data-dt="${c}">${esc(p[L() ? 2 : 1])}</a>` : ""; }).join("");
+  hx.hidden = false; hx.classList.remove("hx-wait");
+}
+/** The sheet beside the visa's door: the government's own sentence for the trip in the box, or for the trip asked for most. */
+function drVisaSays(){
+  const q = document.getElementById("pvQ"); if (!q || !drPlaces || !drPlaces.say) return; const i = L(), c = drTrip.to || (drPlaces.pop[i ? "zh" : "en"] || []).find(x => drPlaces.say[x]), r = drPlaces.say[c], place = drPlaces.to.find(x => x[0] === c);
+  q.hidden = !r; const cap = document.getElementById("pvC"); if (!r || !place) { cap.textContent = t("pv.cap"); document.getElementById("pvP").textContent = t("pv.3"); return; }
+  const a = q.querySelector("a"); cap.innerHTML = mnFill("pv.said", {c: esc(place[1 + i]), d: mnDay(r[5])}); document.getElementById("pvN").textContent = r[i]; q.querySelector("mark").textContent = `“${r[2].replace(/\.$/, "")}”`; a.href = r[4]; a.textContent = mnFill("pv.a", {h: r[3]}); document.getElementById("pvP").textContent = mnFill("pv.from", {n: r[6]});
+}
+function drPaint(){
+  const s = hDoor === "store", set = (id, k) => { const e = typeof id === "string" ? document.getElementById(id) : id; if (e) { e.dataset.i18n = k; e.innerHTML = t(k); } };
+  const top = document.getElementById("top"); if (!top || !document.getElementById("desk")) return; top.dataset.door = hDoor;
+  set(top.querySelector("h1"), s ? "hero.h1" : "dr.h1." + hDoor); set(top.querySelector(".hsubm"), s ? "hero.subm" : "dr.sub." + hDoor); set("hHow", s ? "hero.how" : "dr.how." + hDoor);
+  for (const d of DOORS) { const a = document.getElementById("dr" + drId[d]), p = document.getElementById("drp" + drId[d]), on = d === hDoor; a.setAttribute("aria-selected", String(on)); a.tabIndex = on ? 0 : -1; p.hidden = !on; }
+  document.getElementById("drFdaGo").href = L() ? (document.documentElement.lang === "zh-Hant" ? "/zh-hant/fda-renewal" : "/zh/fda-renewal") : "/fda-renewal";
+  drClock(); drSelects(); drChips(); drVisaSays(); renderHeroTrust(); if (paperReady) paperSays();
+}
+function drOpen(d, focus){
+  if (!DOORS.includes(d) || d === hDoor) return;
+  const top = document.getElementById("top"), desk = document.getElementById("desk"), was = hDoor;
+  hDoor = d; if (d === "visa") drLoad(); desk.classList.add("used"); track("hero_door", {door: d, from: was});
+  if (typeof M !== "undefined" && M && d !== "store") mnExit();
+  if (RM) drPaint(); else { top.classList.add("swap"); setTimeout(() => { drPaint(); requestAnimationFrame(() => top.classList.remove("swap")); }, 170); }
+  if (focus) setTimeout(() => document.getElementById("dr" + drId[d]).focus(), RM ? 0 : 180);
+}
+{ const desk = document.getElementById("desk"); if (desk) {
+  desk.addEventListener("click", e => { const a = e.target.closest(".door"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); drOpen(a.dataset.door); });
+  desk.addEventListener("pointerover", e => { if (e.target.closest("#drVisa")) drLoad(); }, {passive: true});
+  desk.addEventListener("keydown", e => { if (!e.target.closest(".door") || !["ArrowLeft", "ArrowRight", "Home", "End", " ", "Enter"].includes(e.key)) return;
+    const open = DOORS.filter(d => !document.getElementById("dr" + drId[d]).hidden), at = open.indexOf(e.target.closest(".door").dataset.door); e.preventDefault();
+    drOpen(e.key === "Home" ? open[0] : e.key === "End" ? open[open.length - 1] : e.key === "ArrowLeft" ? open[(at + open.length - 1) % open.length] : e.key === "ArrowRight" ? open[(at + 1) % open.length] : open[at], true); });
+  desk.addEventListener("change", e => { const s = e.target.closest("select"); if (!s) return; drTrip[s.name] = s.value; s.parentElement.classList.toggle("none", !s.value); if (s.name === "to") drVisaSays(); if (s.name === "from" && s.value) try { localStorage.setItem("pl-passport", s.value); } catch(x){} });
+  document.getElementById("drpVisa").addEventListener("submit", e => { e.preventDefault(); track("hero_visa_check", {to: drTrip.to || null, from: drTrip.from || null});
+    if (!drTrip.to) { const g = document.getElementById("drTo"); g.focus(); try { g.showPicker(); } catch(x){} return; }
+    location.href = "/visas?to=" + drTrip.to + (drTrip.from ? "&from=" + drTrip.from : ""); });
+  document.getElementById("drFdaGo").addEventListener("click", () => track("hero_fda_go", {}));
+  document.getElementById("hxR").addEventListener("click", e => { const a = e.target.closest("a[data-dt]"); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.button) { e.preventDefault(); track("hero_visa_check", {to: a.dataset.dt, from: drTrip.from || null, how: "popular"}); location.href = "/visas?to=" + a.dataset.dt + (drTrip.from ? "&from=" + drTrip.from : ""); } });
+  setInterval(drClock, 6e4);
+} }
+paperReady = true;
+const paperGot = {}, paperNow = {id: "lac-health-permit", key: "", f: null, n: 0};
+const paperGet = id => paperGot[id] || (paperGot[id] = Promise.all([fetch(`/img/paper/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => null), new Promise(ok => { const im = new Image(); im.onload = im.onerror = () => ok(); im.src = `/img/paper/${id}.webp`; })]).then(x => x[0]));
+/** The caption: whose form it is, and whose answers are on it. */
+function paperSays(){
+  const fig = document.getElementById("pap"); if (!fig) return; const q = e => fig.querySelector(e), {id, f, n} = paperNow, name = PAPERS[id][L()];
+  q("figcaption span").innerHTML = mnFill(f ? (n ? "pap.one" : "pap.yours") : "pap.n", {f: name, n}); q("figcaption small").textContent = t("pap.light"); q("figcaption small").hidden = !f;
+  const im = q("img"), y = q("em span"), ask = q(".ask"); if (im) im.alt = mnFill("pap.alt", {f: name}); if (y) y.textContent = t("pap.sign"); for (const e of fig.querySelectorAll(".ask")) e.textContent = t("pap.name");
+}
+/** Turns to another agency's form, or writes the visitor's words on the one that's there. */
+async function paperTurn(id, f, n){
+  const fig = document.getElementById("pap"), key = JSON.stringify([id, f, n || 0]); if (!fig || !PAPERS[id] || key === paperNow.key) return;
+  const turn = id !== paperNow.id; paperNow.key = key;
+  const j = await paperGet(id); if (!j || paperNow.key !== key) return;
+  Object.assign(paperNow, {id, f, n: n || 0, j});
+  const s = fig.querySelector(".pap-s"), w = {alt: "", sign: t("pap.sign"), name: t("pap.name"), quick: true};
+  if (turn) { s.parentElement.style.cssText = PAPER_DRAW.size(j); s.innerHTML = PAPER_DRAW.sheet(id, j, f, w); fig.dataset.id = id; s.classList.remove("still"); fig.classList.remove("turn"); void fig.offsetWidth; fig.classList.add("turn"); track("hero_sheet", {form: id, typed: !!f}); }
+  else { s.classList.add("still"); const box = s.querySelector(".pap-i"), rest = [...box.children].filter(e => e.matches("em,.pap-o")); box.innerHTML = PAPER_DRAW.rows(j, f, w.name); box.append(...rest); }
+  paperSays();
+}
+/** The store's name in what they typed, when there is one: the words before the place that aren't a kind of business. */
+const PAPER_PLAIN = "a an the my our new small first second third next opening open shop store place house bar truck location chinese japanese korean thai vietnamese italian mexican indian american asian sushi ramen pho pizza burger taco bbq seafood vegan fried chicken cafe café".split(" ");
+function paperName(text, c){
+  let s = String(text || "").split(/[,@]|\s(?:in|at|near)\s/i)[0].trim();
+  if (c) for (const n of [c[1], c[2]].concat(c[3])) { const at = mnFold(s).indexOf(mnFold(n)); if (at === 0) return ""; if (at > 0) s = s.slice(0, at).trim(); }
+  s = s.replace(/\s+(in|at|near)$/i, "").trim(); if (!/[a-z]/i.test(s) || mnCjk(s.replace(/[À-ÿ’]/g, "")) || s.length > 40) return "";
+  const known = PAPER_PLAIN.concat(...mnIdx.kinds.map(k => k[1].split(/\s+/)), ...Object.values(MN_SYN).map(a => a.join(" ").split(/\s+/)));
+  return s.toLowerCase().split(/\s+/).some(w => !known.some(k => k.startsWith(w))) ? s : "";
+}
+/** The visitor's own words, as a form takes them: their store's name, and the place when it's one of ours. */
+const paperFacts = (text, c, by) => ({name: paperName(text, by || c), city: c ? (c[0] === "new-york-city" ? "New York" : c[1]) : "", st: c ? c[7] : ""});
+const paperOf = (c, k) => { if (!c || c[5] !== "United States") return ""; const food = !k || (mnIdx.kinds.find(x => x[0] === k) || [])[3] === "food", at = PAPER_CITY[c[0]], st = PAPER_STATE[c[7]]; return at && (food || PAPER_ANY.includes(at)) ? at : st || "irs-ss4"; };
+/** What they typed, as it's typed. A place abroad, or none yet, leaves the sheet where it is. */
+async function paperTyped(text){
+  if (!String(text || "").trim()) { paperTurn("lac-health-permit", null); return; }
+  if (!mnIdx && !(await mnIndex())) return; const c = mnCity(text), k = mnKind(text), id = paperOf(c, k), f = paperFacts(text, id ? c : null, c);
+  if (!id && !f.name) { if (!c) paperTurn(paperNow.id, paperNow.f && paperNow.f.city ? paperNow.f : null, paperNow.n); return; }
+  const data = id && k ? await fetch("/guides/plan/" + c[0] + MN_JSON).then(r => r.ok ? r.json() : null).catch(() => null) : null, el = document.getElementById("st-hero");
+  if (el && el.value !== text) return;   // they went on typing while it loaded
+  paperTurn(id || paperNow.id, f, data && data.g[k] ? data.g[k].f.length : 0);
+}
+{ const el = document.getElementById("st-hero"), hr = document.getElementById("hxR"), fig = document.getElementById("pap"); if (el && fig) {
+  let wait = 0; el.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(() => paperTyped(el.value), 90); });
+  // a ready plan under the pointer shows its city's form before it's opened
+  if (hr) hr.addEventListener("pointerover", e => { const a = e.target.closest("a[data-rc]"); clearTimeout(wait); if (!a || e.pointerType !== "mouse" || !mnIdx || el.value.trim()) return;
+    wait = setTimeout(() => { const id = paperOf(mnIdx.cities.find(x => x[0] === a.dataset.rc), a.dataset.rk); if (id) paperTurn(id, null); }, 140); });
+  fig.addEventListener("click", () => { el.focus({preventScroll: innerWidth >= 768}); });
+} }
+applyAll(); fitTable(); bindCounters(); setPlay(vPlaying); onScroll(); vWake(); updateResume(); startScene(); renderMap();
 (function signedIn(){
   // Someone already signed in to the app on this site sees "Open app" instead of "Log in".
   try {

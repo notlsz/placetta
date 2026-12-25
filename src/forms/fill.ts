@@ -1,9 +1,11 @@
+import { pdfLib } from "./pdfZip";
+import { breath } from "../breath";
 import { asPrinted } from "./printable";
 import { addressProblems } from "./addressCheck";
 import type { Field } from "../model";
 import { formById } from "./registry";
 import { MAPS } from "./maps";
-import { pdfLibWriter, writeAnswers, type FormMap, type Spot, type Writer } from "./boxes";
+import { indexed, pdfLibWriter, writeAnswers, type FormMap, type Spot, type Writer } from "./boxes";
 import { BY_HAND } from "../guard";
 
 /* Fills the official PDF itself: the agency's own form, downloaded from the agency (federal forms are public domain),
@@ -230,7 +232,8 @@ export async function fillForm(formId: string, fields: Field[], load: LoadPdf = 
   if (!file) return null;
   const bytes = await load(file);
   if (!bytes) throw new Error(`The official ${formById(formId)?.form ?? formId} PDF didn't load.`);
-  const { PDFDocument, StandardFonts } = await import("pdf-lib");
+  const { PDFDocument, StandardFonts } = await pdfLib();
+  await breath();   // each step below is heavy: on the server the instance has to be able to hear between them (src/breath.ts)
   const form = formById(formId), map = MAPS[formId];
   const values = valuesOf(fields), skipped: string[] = [];
   // an address the agency doesn't accept on its line never goes on the agency's form (the app and Odelia already say why)
@@ -240,19 +243,23 @@ export async function fillForm(formId: string, fields: Field[], load: LoadPdf = 
   let pdf: Uint8Array;
   if (form?.fill) {
     const doc = await PDFDocument.load(bytes);
-    const f = doc.getForm();
+    await breath();
+    const f = indexed(doc.getForm());
     const font = await doc.embedFont(StandardFonts.Helvetica);
     // the same writer as the mapped forms: a box this revision doesn't have is skipped, and a long answer shrinks to fit its box
     runFill(formId, values, recorder(real, pdfLibWriter(f, doc, font) as Sink));
+    await breath();
     pdf = await doc.save();
   } else {
     const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
-    const f = doc.getForm();
+    await breath();
+    const f = indexed(doc.getForm());
     const font = await doc.embedFont(StandardFonts.Helvetica);
     runFill(formId, values, recorder(real, pdfLibWriter(f, doc, font) as Sink));
     // XFA forms (the IRS's and Arizona's) would show their own empty copy in Acrobat; drop it so the filled boxes show.
     try { f.deleteXFA(); } catch { /* no XFA */ }
     try { f.updateFieldAppearances(); } catch { /* a box with an odd font keeps its own look */ }
+    await breath();
     pdf = await doc.save();
   }
   // the dry run and the real one write the same things in the same order: the real one says which boxes the PDF had
@@ -260,7 +267,7 @@ export async function fillForm(formId: string, fields: Field[], load: LoadPdf = 
 }
 
 export async function fillMapped(bytes: Uint8Array, map: FormMap, fields: Field[]): Promise<{ pdf: Uint8Array; filled: Set<string> }> {
-  const { PDFDocument, StandardFonts } = await import("pdf-lib");
+  const { PDFDocument, StandardFonts } = await pdfLib();
   const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
   const form = doc.getForm();
   const font = await doc.embedFont(StandardFonts.Helvetica);
@@ -288,7 +295,7 @@ export const signSpotOf = (formId: string) => formById(formId)?.sign ?? MAPS[for
 export async function stampSignature(pdfBytes: Uint8Array, png: Uint8Array, formId: string, today = new Date()): Promise<Uint8Array | null> {
   const spot = signSpotOf(formId);
   if (!spot) return null;
-  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { PDFDocument, StandardFonts, rgb } = await pdfLib();
   const doc = await PDFDocument.load(pdfBytes);
   const page = doc.getPages()[spot.page];
   if (!page) return null;
