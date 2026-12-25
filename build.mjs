@@ -6,6 +6,8 @@ const commit = readFileSync('COMMIT', 'utf8').trim();
 if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error('COMMIT must be a full commit id');
 const env = Object.fromEntries(['PATH', 'HOME', 'USER', 'LANG', 'TMPDIR', 'NODE_EXTRA_CA_CERTS', 'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY'].filter(k => process.env[k]).map(k => [k, process.env[k]]));
 env.CI = '1';
+// Where a shared link's picture is, until belluh.com answers again (docs/hosting.md in Belluh's repository)
+env.SITE_URL = 'https://belluh-next.placetta.pages.dev';
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { stdio: 'inherit', env, cwd });
 for (const d of ['source', 'dist']) rmSync(d, { recursive: true, force: true });
 run('git', ['init', '-q', 'source']);
