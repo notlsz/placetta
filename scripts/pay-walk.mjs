@@ -246,7 +246,7 @@ const WALKS = {
   },
   async inapp() {   // the app's own pay screen, reached through the free plan, on a phone; left open for hours
     const { p, end } = await person(), mail = "free.first@goldenox.example"; await p.clock.install(); p.fake = true; await onboardFree(p, mail);
-    ok("in the app: the price and Start are on the first screen, on Monthly as on the website", await p.locator(".pay-bar").isVisible() && /\$179 a store a month/.test(await p.locator(".pay-bar").innerText()), (await text(p)).slice(0, 200)); await shot(p, "11-app-pay");
+    ok("in the app: the price and Start are on the first screen, on Monthly as on the website", await p.locator(".pay-bar").isVisible() && /\$149 a store a month/.test(await p.locator(".pay-bar").innerText()), (await text(p)).slice(0, 200)); await shot(p, "11-app-pay");
     const before = (await stripe()).sessions.length; await p.locator("[data-pay-bar]").click(); await p.clock.runFor(1200); await p.locator("[data-pay-start]").click();
     ok("in the app: Start before the box is ticked says so at the box and sends nothing", await appear(p, "#pay-ask", 4000) && (await stripe()).sessions.length === before); await shot(p, "12-app-tick");
     await p.clock.fastForward("02:30:00"); await p.locator(".pay-agree input").check();
