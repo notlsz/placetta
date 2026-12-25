@@ -302,7 +302,7 @@ html[lang^="zh"] .vz-stamp{font-family:var(--zh);font-size:12px;letter-spacing:.
 .gv .vz-price { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; }
 .gv .vz-price div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0; }
 .gv .vz-price dt { margin: 0; font-size: 15px; line-height: 22px; color: var(--fg2); }
-.gv .vz-price dt { flex: 1 1 52%; min-width: 0; }
+.gv .vz-price dt { flex: 1 1 52%; min-width: min-content; }
 .gv .vz-price dd { flex: 0 1 auto; min-width: 0; text-wrap: balance; margin: 0; font-size: 15px; line-height: 22px; color: var(--fg); text-align: right; }
 .gv .vz-price .vz-price-due { margin-top: 4px; padding-top: 14px; box-shadow: inset 0 1px 0 rgba(20, 20, 19, .08); }
 .gv .vz-price .vz-price-due dt, .gv .vz-price .vz-price-due dd { font-size: 16px; font-weight: 600; color: var(--fg); }

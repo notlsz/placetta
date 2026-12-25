@@ -1579,7 +1579,7 @@ const TOGETHER = {
     end: { h: "有人需要签证？", h2: "交给 Odelia 准备。", cta: "查签证" } },
 };
 const togetherBody = l => { const t = TOGETHER[l], i = l === "zh" ? 1 : 0; return `<section class="wd wd-top" id="world-${l}" data-world data-l="${i}"><div class="gv-w">
-${worldBlock(l, `<h1>${t.h1}</h1><p class="gv-sub">${t.lead}</p>`, true)}
+${worldBlock(l, `<h1>${t.h1.replace("一起去哪？", "<span>一起去哪？</span>")}</h1><p class="gv-sub">${t.lead}</p>`, true)}
 </div></section>
 <section class="gv-sec" id="how-${l}"><div class="gv-w">
 <div class="gv-head"><h2>${t.how.h}</h2></div>

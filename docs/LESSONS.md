@@ -15570,3 +15570,12 @@ holds a valid United States visa, and most of our visitors on those passports li
 Why: the question was "does this passport need a visa?", and the answer was right for the passport. What else is in it was never asked.
 Rule: before a price, the page asks whatever would make the thing unnecessary. A rule read about one country is read to its
 exceptions, and an exception most of our customers fall under is a question on the page, not a line in its notes.
+
+## 2026-12-25: every Traditional visa page called visa-free a label
+What was wrong: in Traditional, 免签 (visa-free) read 免籤, 落地签 read 落地籤, and 要求签证 (requires a visa) read 要求籤證. 籤 is a label or
+a lot drawn at a temple; a visa is 簽. It was on /visas, the country pages and the Traditional home page, for readers in Hong Kong
+and Taiwan, since the day those pages had Chinese.
+Why: OpenCC gives 签 alone the wrong one of its two characters and reads 求签 (to draw lots) inside 要求签证. The tests held 簽證, the
+one spelling the dictionary gets right.
+Rule: a character that splits in two is tested in the words the page is about, alone and beside its neighbors, not in one compound.
+The three converters carry one rule for it, as they do for 後 (hantAfter).
