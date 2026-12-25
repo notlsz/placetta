@@ -1,13 +1,13 @@
 # Fake Mustache
 
-> Somebody copies your shop, takes the money and ships nothing. Type your website, see the fakes for free, and get one taken down for $99. Still up in 14 days? The money comes back by itself.
+> Type your address and watch us rob you. The stolen copy grows a giant mustache, tells everybody it’s a fake and sends them back to you. One line of code makes it real.
 
-Run by Placetta Inc., Palo Alto, California. Free check: type a shop's website and see sites that copy it. $99 once to take down one fake (letters to the registrar, host, Google and Microsoft, robot checks, automatic refund if it's still up after 14 days). $49 a month to watch for new fakes.
+Run by Placetta Inc., Palo Alto, California. Rob your own website: type an address and watch a pretend thief copy it, free. The trap, part of the $49 monthly watch: one line of code that does nothing on the real address, and on any copy that keeps the page's code it covers the page with a giant fake mustache, blocks its forms, tells the owner the copy's address and sends visitors to the real site. We tried it on ourselves five ways (saved in Chrome, wget, website-scraper, a live proxy, SingleFile); it went off on four, and SingleFile got away because it strips all code. Free check: see sites that copy a shop. $99 once to take down one fake (letters to the registrar, host, Google and Microsoft, robot checks, automatic refund if it's still up after 14 days). $49 a month to watch for new fakes, trap included.
 
 - [Is this shop real?](https://fakemustache.placetta.pages.dev/real): a shopper pastes any store's address and hears if it's one of the fakes we've caught, how old its name is, and whether an older shop looks the same. Link straight to an answer with https://fakemustache.placetta.pages.dev/real?the-shop.com
 - [Inside the fake shop factory](https://fakemustache.placetta.pages.dev/factory): 5842 fake shops of the DoppelCart network moved to new machines in one night, December 21 to 22, 2026, and how we know they belong together
 - [Somebody copied my shop, what now?](https://fakemustache.placetta.pages.dev/copied): eight free steps, who can switch a fake off, and a copyright notice to copy
-- [Free check](https://fakemustache.placetta.pages.dev/): find sites pretending to be a shop
+- [Rob your own website](https://fakemustache.placetta.pages.dev/): the drill, the trap, and the free check. Link straight to a robbery with https://fakemustache.placetta.pages.dev/?rob=the-site.com
 - [Terms](https://fakemustache.placetta.pages.dev/terms)
 - [Privacy](https://fakemustache.placetta.pages.dev/privacy)
 - Chinese: https://fakemustache.placetta.pages.dev/zh/ and https://fakemustache.placetta.pages.dev/hant/

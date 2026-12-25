@@ -1,6 +1,6 @@
 /*
   ! X-Robots-Tag
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://esquxzcfsylffuijvzec.supabase.co; font-src 'self'; connect-src https://esquxzcfsylffuijvzec.supabase.co https://cloudflare-dns.com https://dns.google https://dns.alidns.com https://rdap.verisign.com https://rdap.gmoregistry.net https://rdap.radix.host https://rdap.publicinterestregistry.org; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-yIr1PAFqVVto4TjVZMxVUnSXtndmgtuTgWL5UXsAJVE=' https://fakemustache.placetta.pages.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' https://fakemustache.placetta.pages.dev; connect-src https://esquxzcfsylffuijvzec.supabase.co https://cloudflare-dns.com https://dns.google https://dns.alidns.com https://rdap.verisign.com https://rdap.gmoregistry.net https://rdap.radix.host https://rdap.publicinterestregistry.org; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), camera=(), microphone=()
