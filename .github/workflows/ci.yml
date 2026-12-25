@@ -205,6 +205,10 @@ jobs:
       # exactly its own forms, the FDA's door closes itself after the last order (scripts/doors-test.mjs)
       - name: The first screen sells what it says, and the wall can be checked
         run: npm run test:doors
+      # every logo whole: each logo file inside its own window, and every logo on every kind of page inside its window, its
+      # boxes and the screen, at five widths (scripts/logo-test.mjs; the founder's phone, 2026-12-25)
+      - name: No logo is cut
+        run: npm run test:logos
       # no large line of text leaves one word alone, or cuts a Chinese word, at eleven widths (scripts/orphans.mjs)
       - name: No heading leaves a word alone on a line
         run: npm run test:orphans

@@ -282,3 +282,10 @@ needs no visa is still offered one. Each list below fixes that for its destinati
 - 2026-12-23: Search Console read (report of Dec 17): 4,960 pages indexed, 8,220 found and not yet read, 0 links from other sites. Every internal link now names the page itself (docs/LESSONS.md). Score: on the page 9.5, being found 3; links from other sites are now the limit.
 - 2026-12-23: the filing pages sell their filing, renewal deadlines, the FDA renewal in 12 languages, city and state
   answers, requests that reach a person (above). The baseline is with the founder.
+- 2026-12-25: Five pages people look up and pass on: "Countries you can visit with a US visa" (Schengen, UK, Canadian,
+  Japanese), `/visas/with-a-us-visa` and its four, English and Chinese on one address, the Chinese title as it is asked
+  there (有美国签证或绿卡，还能免签去哪些国家). Each gives what the visa adds to sixteen passports, counted by the same rule as the globe,
+  and what each government asks in its own sentence; its button opens the globe with that visa ticked. Linked from the
+  globe, the ten countries' pages, the sitemap and `llms.txt`. The Visas menu names the friends page on every page. To
+  watch on the first of the month: whether any of the five is indexed, and how many reach the globe from one (`#has=` in
+  the address).

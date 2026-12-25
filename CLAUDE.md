@@ -13,6 +13,18 @@ When something breaks in production, add an entry there.
 Every lesson has a row in [docs/LESSONS-TESTS.md](docs/LESSONS-TESTS.md): its property in `npm run test:lessons`,
 its detector in `npm run test:edges`, or why it has neither. Add the row with the lesson.
 
+## Logos are never cut (the founder, 2026-12-25: "ensure these never happens again anywhere, create a rule")
+
+Any logo, ours, a sponsor's, a customer's or an agency's, on any page, at any width, is drawn whole. In practice:
+- A window onto a shared drawing (`<svg viewBox><use href="…#symbol">`) starts at `0 0` and has the symbol's own width and height.
+- A logo file holds shapes, never live type (`<text>`): each phone has its own font, and a wider one runs out of the frame.
+- A logo's `<img>` keeps its proportions (`width: auto`, or `object-fit: contain` where a `max-width` can hold it), and no box over
+  it hides part of it.
+- Run `npm run test:logos` after adding or moving a logo, or touching a header or a footer. It is in CI, and
+  `scripts/fit-check.mjs` reports a cut logo on any page it opens, the app's too.
+- In a box whose height comes from `aspect-ratio`, center with `position: absolute; inset: 0; margin: auto` or flex, never a grid: on
+  an iPhone a grid leaves it at the top. A picture's shadow is a gradient under it, never `filter: drop-shadow`.
+
 ## What the build makes is not in the repo
 
 `site/guides/` (6,760 files), `site/stores-check.js`, `site/beam.js`, `dist-single/` and Odelia's server copy (the six

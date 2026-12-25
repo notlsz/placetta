@@ -1345,10 +1345,17 @@ const VISA_DATA = JSON.parse(readFileSync("site/data/visas.json", "utf8"));
 const VISA_JS = {}; runInNewContext(readFileSync("site/visas.js", "utf8"), VISA_JS);
 const VISA_HOSTS = new Set(VISA_DATA.places.flatMap(p => p.routes.map(r => r.host)));
 const visaPlace = c => VISA_DATA.places.find(p => p.code === c);
-// the places a United States visa or green card opens by itself (src/visas/need.ts US_VISA), for everyone and for some passports
-const US_OPENS = l => { const L = l === "zh" ? 1 : 0, all = Object.entries(VISA_DATA.need.us), nm = c => { const n = VISA_DATA.places.find(p => p.code === c).name; return L ? n[1] : VISA_JS.__visaThe(n[0]); };
-  const free = all.filter(([, h]) => !h[5]).map(([c]) => nm(c)), some = all.filter(([, h]) => h[5]).map(([c, h]) => L ? `${nm(c)}（限${h[5].map(x => VISA_DATA.passports.find(p => p[0] === x)[2]).join("、")}护照）` : `${nm(c)} on a ${h[5].map(x => ({ CN: "Chinese", IN: "Indian" })[x] || x).join(" or ")} passport`);
-  return { n: all.length, names: L ? [...free, ...some].join("、") : free.join(", ") + ", and " + some.join(", ") }; };
+/* The visas somebody may already have (src/visas/need.ts VISAS_HELD, HELD_RULES): what one opens besides its own country, for everyone and
+   for some passports; and several of them named in one breath, for a country's own page. */
+const HELD = VISA_DATA.need.held, heldPlace = (c, l) => { const n = VISA_DATA.places.find(p => p.code === c).name; return l === "zh" ? n[1] : VISA_JS.__visaThe(n[0]); };
+const listOf = (xs, l, or) => l === "zh" ? xs.join("、") : xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${or} ${xs[xs.length - 1]}`;
+const HELD_OPENS = (v, l) => { const all = Object.entries(HELD.by).flatMap(([c, rs]) => rs.filter(h => h[0].includes(v)).map(h => [c, h]));
+  const free = all.filter(([, h]) => !h[6]).map(([c]) => heldPlace(c, l)), some = all.filter(([, h]) => h[6]).map(([c, h]) => l === "zh" ? `${heldPlace(c, l)}（限${h[6].map(x => VISA_DATA.passports.find(p => p[0] === x)[2]).join("、")}护照）` : `${heldPlace(c, l)} on a ${h[6].map(x => ({ CN: "Chinese", IN: "Indian" })[x] || x).join(" or ")} passport`);
+  return l === "zh" ? [...free, ...some].join("、") : free.join(", ") + (some.length ? ", and " + some.join(", ") : ""); };
+const heldNames = (by, l) => { const short = by.filter(v => v !== "US").map(v => HELD.v[v][l === "zh" ? 1 : 0].replace(/ visa$|签证$/, "")), us = by.includes("US") ? HELD.v.US[l === "zh" ? 3 : 2] : "";
+  return !short.length ? us : l === "zh" ? `${us ? us + "，或" : ""}${short.join("、")}签证` : `${us ? us + ", or your " : ""}${listOf(short, l, "or")} visa`; };
+const HELD_LINKS = ["US", "SCH", "GB", "CA", "JP"].map(v => [v, `/visas/with-a-${HELD.v[v][0].toLowerCase().replace(/ /g, "-")}`]);   // each has a page of its own (visaHeldPage)
+const heldSay = (h, by, l) => h[l === "zh" ? 2 : 1].replace("{v}", heldNames(by, l));
 const visaSlug = p => p.name[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const visaFlag = c => `/img/flags/s/${c === "MAC" ? "mo" : c.toLowerCase()}.webp`;
 const visaHas = list => list.filter(c => visaPlace(Array.isArray(c) ? c[0] : c));
@@ -1380,7 +1387,7 @@ const VISA = {
       odelia: ["The official application, never a look-alike", "The visa that fits, with the sentence that says so", "Explained in English or Chinese", "Your application prepared for you to check"] },
     faq: { h: "Questions travellers ask", groups: [["", [
       ["Do I need a visa at all?", "Choose your passport and your destination and the page says so first, before any price. Where a government publishes its own list of who needs none, the answer comes from that list. Everywhere else it comes from a public record of entry rules, used only where it said the same in January 2025 and in December 2026, with a link to the government's page. Where a rule moved lately, Odelia reads it for you, free."],
-      ["I have a US visa or green card. Do I still need another one?", `For ${US_OPENS("en").n} countries, often not: ${US_OPENS("en").names}. Each sets its own condition, such as a visa that allows several entries, and the page shows it in that government's own words before any price.`],
+      ["I already have a US visa, a green card or a Schengen visa. Do I still need another one?", `Often not. A US visa or green card also opens ${HELD_OPENS("US", "en")}. A Schengen visa covers the 29 Schengen countries, and ${HELD_OPENS("SCH", "en")}. UK, Canadian, Japanese, Australian and Irish visas open some of these too. Each government sets its own condition, such as a visa that allows several entries, and the page shows it in that government's own words before any price.`],
       ["Is Placetta a government site?", "No. Placetta is a private company. Odelia works from each government's own pages and links you to them, and the visa is always applied for on the government's own site."],
       ["Which countries can I go to?", `Every country. ${VISA_DATA.countries} are checked against the government's own page and read again every night. For the other ${VISA_DATA.more.length}, Odelia reads that government's rule for your passport when you order, and if you don't need a visa your fee comes back in full.`],
       ["Do you submit the application for me?", "Not today. Odelia prepares your answers and you submit them on the government's portal. We'll say so here when that changes."],
@@ -1413,7 +1420,7 @@ const VISA = {
       odelia: ["只用官方申请入口，绝不是仿冒网站", "适合你的签证，并附上原文依据", "用中文或英文讲清楚", "申请材料替你准备好，等你核对"] },
     faq: { h: "旅客常问的问题", groups: [["", [
       ["我到底要不要签证？", "选好护照和目的地，页面会先告诉你，然后才有价格。政府公布了免签名单的，依据就是那份名单；其他地方依据公开的入境规定记录，且只采用 2025 年 1 月与 2026 年 12 月两次一致的内容，并附上政府官方页面的链接。规定最近有变化的，由 Odelia 免费替你查阅。"],
-      ["我有美国签证或绿卡，还需要另办签证吗？", `有 ${US_OPENS("zh").n} 个国家往往不需要：${US_OPENS("zh").names}。各国条件不同，例如须为可多次入境的签证；页面会在显示价格之前，引用该国政府的原文说明。`],
+      ["我已有美国签证、绿卡或申根签证，还需要另办签证吗？", `往往不用。美国签证或绿卡还能去${HELD_OPENS("US", "zh")}。申根签证可以去 29 个申根国家，还能去${HELD_OPENS("SCH", "zh")}。英国、加拿大、日本、澳大利亚和爱尔兰签证也能去其中一些地方。各国条件不同，例如须为可多次入境的签证；页面会在显示价格之前，引用该国政府的原文说明。`],
       ["快哉是政府网站吗？", "不是。快哉是一家私营公司。Odelia 依据各国政府的官方页面工作并附上链接，签证始终在该国政府的官方网站申请。"],
       ["可以去哪些国家？", `所有国家。其中 ${VISA_DATA.countries} 个已按政府官方页面核对，并且每晚重新核对。其余 ${VISA_DATA.more.length} 个，Odelia 会在你下单时查阅该国政府针对你护照的规定；如果你不需要签证，服务费全额退还。`],
       ["你们替我提交申请吗？", "目前不替。Odelia 为你准备好答案，由你在政府的官方系统提交。以后有变化，我们会在这里说明。"],
@@ -1432,13 +1439,15 @@ const VZ_NO = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true
    browser uses (site/visas.js WAY), so it says something before any script runs and nothing jumps when one does. */
 const WORLD = {
   en: { first: "US", you: "You", add: "Add a friend", kinds: { free: "No visa", easy: "Online or on arrival", first: "Visa first" }, n: "places you can enter with no visa", show: "Show on the globe",
-    invite: "Invite friends", pic: "Save the picture", note: "Entry rules for a short visit, not travel advice.", come: ["A friend is planning a trip with you", "Add your passport to see where all of you can go.", "Add me", "I have a US visa or green card"], globe: n => `A globe. ${n} places in green need no visa. The list under it says the same.`, rest: (n, shut) => `${n} more have no settled record yet. Pick one and Odelia reads its rule.${shut ? ` Not open to this passport: ${shut}.` : ""}` },
+    invite: "Invite friends", pic: "Save the picture", note: "Entry rules for a short visit, not travel advice.", come: ["A friend is planning a trip with you", "Add your passport to see where all of you can go.", "Add me", "I have a visa"], globe: n => `A globe. ${n} places in green need no visa. The list under it says the same.`, rest: (n, shut) => `${n} more have no settled record yet. Pick one and Odelia reads its rule.${shut ? ` Not open to this passport: ${shut}.` : ""}` },
   zh: { first: "CN", you: "你", add: "加上朋友", kinds: { free: "免签", easy: "在线或落地办理", first: "先办签证" }, n: "个地方，你免签就能去", show: "在地球仪上显示",
-    invite: "邀请朋友", pic: "保存图片", note: "这里说的是短期访问的入境规定，不是旅行安全建议。", come: ["朋友想和你一起旅行", "加上你的护照，看看大家都能去哪。", "加入", "我有美国签证或绿卡"], globe: n => `地球仪，绿色的 ${n} 个地方免签，下方列表内容相同。`, rest: (n, shut) => `另有 ${n} 个地方的规定尚无定论，选中后由 Odelia 查阅。${shut ? `不接受这本护照入境的地方：${shut} 个。` : ""}` },
+    invite: "邀请朋友", pic: "保存图片", note: "这里说的是短期访问的入境规定，不是旅行安全建议。", come: ["朋友想和你一起旅行", "加上你的护照，看看大家都能去哪。", "加入", "我有签证"], globe: n => `地球仪，绿色的 ${n} 个地方免签，下方列表内容相同。`, rest: (n, shut) => `另有 ${n} 个地方的规定尚无定论，选中后由 Odelia 查阅。${shut ? `不接受这本护照入境的地方：${shut} 个。` : ""}` },
 };
 const WORLD_TINT = ["#F6E7E1", "#E4EDDF", "#ECE8F3", "#DFEEEA", "#F3EBDA", "#DEE9F4", "#F5E9D8", "#F8E8DA"];
-// the passports a United States visa opens two places or more for (site/world.js asks only those), so an invitation keeps room for the question from the first moment
-const WORLD_US = VISA_DATA.passports.map(p => p[0]).filter(who => Object.keys(VISA_DATA.need.us).filter(c => VISA_JS.__visaWay(VISA_DATA.places.find(p => p.code === c) || { code: c, routes: [] }, who, VISA_DATA.need, true).us).length > 1).join(" ");
+// the passports asked about a visa they may already have (site/world.js asksHas), so an invitation keeps room for it from the first moment
+const heldWays = (who, has) => [...VISA_DATA.places, ...VISA_DATA.more.map(m => ({ code: m[0], routes: [], ...(m[3] ? { advise: [m[3], m[4], m[5]] } : {}) }))].map(p => VISA_JS.__visaWay(p, who, VISA_DATA.need, has));
+const WORLD_HAS = VISA_DATA.passports.map(p => p[0]).filter(who => Object.keys(HELD.v).some(v => { const w = heldWays(who, "-" + v).filter(x => x.v); return w.length >= 8 || w.filter(x => !x.own).length >= 2; })).join(" ");
+const heldFree = has => heldWays("CN", has).filter(w => w.k === "free").length;
 const WORLD_FEW = { en: ["MX", "CA", "GB", "FR", "IT", "JP", "ES", "DE", "GR", "PT", "KR", "TH"], zh: ["TH", "SG", "MY", "AE", "MU", "MV", "RS", "GE", "MA", "PH", "BS", "FJ"] };
 const worldBlock = (l, head, asked) => {
   const w = WORLD[l], i = l === "zh" ? 1 : 0, all = [...VISA_DATA.places, ...VISA_DATA.more.map(m => ({ code: m[0], name: [m[1], m[2]], routes: [], ...(m[3] ? { advise: [m[3], m[4], m[5]] } : {}) }))];
@@ -1450,7 +1459,7 @@ const worldBlock = (l, head, asked) => {
   const few = WORLD_FEW[l].map(c => all.find(p => p.code === c)).filter(p => p && way[p.code].k === "free").slice(0, 12);
   return `<div class="wd-in">
 <div class="wd-head">${head}</div>
-<div class="wd-come" data-come hidden>${w.come && asked ? `<p><b>${w.come[0]}</b><span>${w.come[1]}</span></p><div class="wd-j"><button type="button" class="wd-j-p" disabled aria-hidden="true"><span></span></button><button type="button" class="gv-btn" disabled>${w.come[2]}</button></div><label class="wd-j-us"><input type="checkbox" disabled> <span>${w.come[3]}</span></label>` : ""}</div>
+<div class="wd-come" data-come hidden>${w.come && asked ? `<p><b>${w.come[0]}</b><span>${w.come[1]}</span></p><div class="wd-j"><button type="button" class="wd-j-p" disabled aria-hidden="true"><span></span></button><button type="button" class="gv-btn" disabled>${w.come[2]}</button></div><div class="wd-j-us"><span class="wd-us"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>${w.come[3]}</span></span></div>` : ""}</div>
 <ul class="wd-people" data-people data-hscroll><li class="wd-p"><div class="wd-who"><span class="wd-face"><img src="/img/friends/fox.webp" alt="" width="72" height="72" decoding="async">${flag(w.first, 24)}</span><b>${w.you}</b><span class="wd-cc">${esc(holder[1 + i])}</span></div></li><li class="wd-p"><div class="wd-who wd-add"><span class="wd-face"><svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"><rect x="8" y="8" width="56" height="56" rx="18" fill="none" stroke="currentColor" stroke-opacity=".34" stroke-width="1.6" stroke-dasharray="5 5"/><path d="M36 27v18M27 36h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>${w.add}</b><span class="wd-cc"></span></div></li></ul>
 <div class="wd-globe"><canvas data-globe width="620" height="620" role="img" aria-label="${w.globe(of("free").length)}"></canvas><p class="wd-tip" data-tip hidden></p><div class="wd-card" data-card hidden></div></div>
 <p class="wd-num"><b data-n data-v="${of("free").length}">${of("free").length}</b><span data-n-t>${w.n}</span></p>
@@ -1462,7 +1471,8 @@ const worldBlock = (l, head, asked) => {
 ${few.map(p => `<li><a href="${visaPlace(p.code) ? "/visas/" + visaSlug(p) : "/visas.html?to=" + p.code.toLowerCase()}" data-at="${p.code}"><span class="vz-tile" style="--t:${WORLD_TINT[(p.code.charCodeAt(0) * 7 + p.code.charCodeAt(1)) % 8]}">${pic(p.code)}</span><span class="vz-pl"><b>${esc(p.name[i])}</b></span><span class="vz-pk">${esc(VISA_JS.__visaSay(way[p.code], i))}</span></a></li>`).join("\n")}
 </ul>
 <button type="button" class="wd-every" data-every hidden></button>
-<p class="wd-note"><span data-rest>${w.rest(of("open").length, of("no").length)}</span> <span>${w.note}</span></p>`;
+<p class="wd-note"><span data-rest>${w.rest(of("open").length, of("no").length)}</span> <span>${w.note}</span></p>
+<p class="wd-note wd-else"><span>${l === "zh" ? "已经有签证？看看还能去哪：" : "Already have a visa? See where it lets you go:"}</span> ${HELD_LINKS.map(([v, href]) => `<a href="${href}">${l === "zh" ? HELD.v[v][1] : HELD.v[v][0]}</a>`).join(" ")}</p>`;
 };
 const visaBody = l => {
   const v = VISA[l], k = v.pick, id = s => `${s}-${l}`, i = l === "zh" ? 1 : 0;
@@ -1559,8 +1569,8 @@ const TOGETHER = {
     faq: { h: "Questions friends ask", qs: [
       ["Where do the answers come from?", "Where a government publishes its own list of who needs no visa, from that list. Everywhere else from a public record of entry rules, used only where it said the same in January 2025 and in December 2026. Open a place to see its rule and its government's page."],
       ["Is it free?", "Yes. Placetta earns a fee only when someone has Odelia prepare a visa, and the page shows it before you pay."],
-      ["One of us has a US visa or green card. Does it count?", `Yes. Press "US visa" under that face. ${US_OPENS("en").n} countries let its holder in without a visa of their own, Mexico and Costa Rica among them, and the globe adds the ones that passport needs one for. Open a place to see its government's condition.`],
-      ["What do you keep?", "Which countries the passports are from, whether one has a US visa in it, and the places you mark. No names, no accounts, no passport numbers. A link nobody has used for 180 days is deleted."],
+      ["One of us already has a visa. Does it count?", `Yes. Press "Has a visa" under that face and tick the ones they have. A visa opens the country that gave it, and the places whose government takes it instead of its own. A Chinese passport goes to ${heldFree("")} places with no visa; with a US visa in it, to ${heldFree("-US")}; with a Schengen visa, to ${heldFree("-SCH")}. Open a place to see its government's condition.`],
+      ["What do you keep?", "Which countries the passports are from, which of seven kinds of visa are already in them, and the places you mark. No names, no accounts, no passport or visa numbers. A link nobody has used for 180 days is deleted."],
       ["Does green mean safe?", "No. Green means no visa for a short visit. Read your own government's travel advice before you book."],
       ["What if one of us has two passports?", "Try each one. Keep the one that turns more of the globe green."]] },
     end: { h: "One of you needs a visa?", h2: "Odelia gets it ready.", cta: "Check my visa" } },
@@ -1572,8 +1582,8 @@ const TOGETHER = {
     faq: { h: "朋友们常问的问题", qs: [
       ["这些答案从哪里来？", "政府公布了免签名单的，依据就是那份名单；其他地方依据公开的入境规定记录，且只采用 2025 年 1 月与 2026 年 12 月两次一致的内容。点开一个地方，就能看到规定和该国政府的页面。"],
       ["要收费吗？", "不收费。只有当有人请 Odelia 准备签证时，快哉才收取服务费，并且付款前会先显示金额。"],
-      ["有人持有美国签证或绿卡，算数吗？", `算。点一下头像下面的“美国签证”。有 ${US_OPENS("zh").n} 个国家允许持有者免签入境，墨西哥和哥斯达黎加就在其中；这本护照原本需要签证的地方，地球仪会随之变绿。点开一个地方，就能看到该国政府的条件。`],
-      ["你们会保存什么？", "只保存护照所属的国家或地区、是否持有美国签证，以及你们标出的地方。没有姓名，没有账号，也没有护照号码。链接连续 180 天无人使用就会删除。"],
+      ["有人已经有签证了，算数吗？", `算。点一下头像下面的“有签证”，勾选已有的签证。签证除了能去签发国，还能去承认它的地方：中国护照有 ${heldFree("")} 个地方免签，加上美国签证是 ${heldFree("-US")} 个，加上申根签证是 ${heldFree("-SCH")} 个。点开一个地方，就能看到该国政府的条件。`],
+      ["你们会保存什么？", "只保存护照所属的国家或地区、已有七类签证中的哪几类，以及你们标出的地方。没有姓名，没有账号，也没有护照或签证号码。链接连续 180 天无人使用就会删除。"],
       ["绿色代表安全吗？", "不代表。绿色只表示短期访问免签。预订之前，请先查看本国政府的旅行提醒。"],
       ["如果有人持两本护照呢？", "两本都试一试，留下让地球仪更绿的那一本。"]] },
     end: { h: "有人需要签证？", h2: "交给 Odelia 准备。", cta: "查签证" } },
@@ -1599,7 +1609,7 @@ infoPage({
   file: "site/together.html", path: "/together.html", title: "Where can we all go?", titleZh: "我们能一起去哪？", type: "WebPage",
   desc: "Friends with different passports, one trip: add everyone's passport and see every place that lets all of you in without a visa. Free, no account.",
   en: togetherBody("en"), zh: togetherBody("zh"), wide: true, image: ORIGIN + "/media/og-together.jpg",
-  headExtra: `\n<script src="/asked.js" data-us="${WORLD_US}"></script>\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<link rel="stylesheet" href="/world.css">\n<script src="/visas.js" defer></script>\n<script src="/visas-pick.js" defer></script>\n<script src="/globe.js" defer></script>\n<script src="/world.js" defer></script>\n`,
+  headExtra: `\n<script src="/asked.js" data-has="${WORLD_HAS}"></script>\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<link rel="stylesheet" href="/world.css">\n<script src="/visas.js" defer></script>\n<script src="/visas-pick.js" defer></script>\n<script src="/globe.js" defer></script>\n<script src="/world.js" defer></script>\n`,
   extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/together.html#faq", mainEntity: TOGETHER.en.faq.qs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
 });
 
@@ -1650,11 +1660,11 @@ function visaDestPage(p) {
   // settles where the record doesn't (src/visas/need.ts GOV_SAYS): each said once, with its page
   const card = (VISA_DATA.cards || {})[p.code], pageAt = u => `<a href="${esc(u)}" target="_blank" rel="noopener" translate="no">${esc(new URL(u).host.replace(/^www\./, ""))}</a>`;
   const own = [...new Map(Object.entries(VISA_DATA.need.gov || {}).filter(([k]) => k.endsWith(">" + p.code)).map(([, g]) => [g[0], g])).values()];
-  // a United States visa or green card that does in place of its visa: what most people who live in the US ask first
-  const usv = VISA_DATA.need.us[p.code];
+  // a visa somebody already has that does in place of this one: what most people who live in the US or in Europe ask first
+  const rules = HELD.by[p.code] || [], heldBy = v => rules.find(h => h[0].includes(v)), quotes = [...new Map(rules.map(h => [h[3], h])).values()];
   const faq = l => [
     [l === "zh" ? `去${nm(l)}需要签证吗？` : `Do I need a visa for ${the}?`, needs(l)],
-    ...(usv ? [[l === "zh" ? `有美国签证或绿卡，去${nm(l)}还需要签证吗？` : `Do I need a visa for ${the} if I have a US visa or green card?`, usv[L(l)]]] : []),
+    ...["US", "SCH"].filter(heldBy).map(v => [l === "zh" ? `有${HELD.v[v][3]}，去${nm(l)}还需要签证吗？` : `Do I need a visa for ${the} if I have a ${HELD.v[v][2]}?`, heldSay(heldBy(v), [v], l)]),
     [l === "zh" ? `去${nm(l)}办什么签证？` : `What visa do I apply for to visit ${the}?`, via(l) + visa(l)],
     ...(card ? [[l === "zh" ? `去${nm(l)}落地前要填什么？` : `What do I fill in before landing in ${the}?`, `${card[L(l)]}${l === "zh" ? "填写网址：" : " The form: "}${card[2]}`]] : []),
     [l === "zh" ? `${nm(l)}签证由谁签发？` : `Who issues the visa for ${the}?`, p.routes.map(r => l === "zh" ? `${r.name[1]}：${r.agency[1]}（${r.url}）。` : `${r.name[0]}: ${r.agency[0]} (${r.url}).`).join(" ")]];
@@ -1669,9 +1679,10 @@ ${card ? `<p class="vd-land"><b>${l === "zh" ? "落地前" : "Before landing"}</
 ${own.map(g => `<p class="vd-meta">${esc(g[L(l)])} ${pageAt(g[2])}</p>\n`).join("")}<p class="vd-meta">${(() => { const d1 = day(VISA_DATA.need.read[0], l), d2 = day(VISA_DATA.need.read[1], l), own = ownList && ownList.agency[L(l)];
     return l === "zh" ? `${ownList ? `${ownList.free ? "免签名单" : "旅行许可名单"}依据${esc(own)}的官方页面，读取于 ${day(ownList.seen, l)}；其余依据` : "依据"}公开的入境规定记录，${d1}与${d2}两次一致。规定可能变化，预订前请再看一眼政府页面。`
       : `${ownList ? `The ${ownList.free ? "visa-free" : "authorization"} list is the government's own (${esc(own)}), read on ${day(ownList.seen, l)}. The rest is` : "This is"} the public record of entry rules, the same on ${d1} and ${d2}. Rules can change: look at the government's page before you book.`; })()}</p>
-${usv ? `<h2 id="us-visa">${l === "zh" ? "有美国签证或绿卡" : "With a US visa or green card"}</h2>
-<p class="vd-us">${esc(usv[L(l)])}</p>
-<figure class="vd-quote"><blockquote cite="${esc(usv[3])}" translate="no">“${esc(usv[2])}”</blockquote><figcaption>${pageAt(usv[3])}</figcaption></figure>
+${rules.length ? `<h2 id="held">${l === "zh" ? "已有其他国家的签证" : "With a visa you already have"}</h2>
+${rules.map(h => `<p class="vd-us">${esc(heldSay(h, h[0], l))}</p>`).join("\n")}
+${quotes.map(h => `<figure class="vd-quote"><blockquote cite="${esc(h[4])}" translate="no">“${esc(h[3])}”</blockquote><figcaption>${pageAt(h[4])}</figcaption></figure>`).join("\n")}
+<p class="vd-more">${l === "zh" ? "还能去哪：" : "Where else it goes: "}${HELD_LINKS.filter(([v]) => rules.some(h => h[0].includes(v))).map(([v, href]) => `<a href="${href}">${esc(HELD.v[v][L(l)])}</a>`).join(" ")}</p>
 ` : ""}<h2>${l === "zh" ? `${esc(nm(l))}的签证途径` : `Visa routes for ${esc(the)}`}</h2>
 <div class="vd-scroll"><table class="vd-table"><thead><tr><th>${l === "zh" ? "签证" : "Visa"}</th><th>${l === "zh" ? "适用于" : "Who it's for"}</th><th>${l === "zh" ? "签发机构" : "Issued by"}</th><th>${l === "zh" ? "政府规费" : "Government fee"}</th><th>${l === "zh" ? "在线申请" : "Online"}</th><th>${l === "zh" ? "官方页面" : "Official page"}</th></tr></thead><tbody>
 ${p.routes.map(r => `<tr><td>${esc(r.name[L(l)])}</td><td>${esc(r.who[L(l)])} ${esc(forWho(r, l))}</td><td>${esc(r.agency[L(l)])}</td><td>${esc(fee(r, l))}</td><td>${r.online ? (l === "zh" ? "是" : "Yes") : (l === "zh" ? "见官方页面" : "See the official page")}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener" translate="no">${esc(r.host)}</a></td></tr>`).join("\n")}
@@ -1693,6 +1704,54 @@ ${p.via ? `<figure class="vd-quote"><blockquote cite="${esc(p.via[3])}" translat
   put(`site${path}.html`, out.get(`site${path}.html`).replace(/(href|src)="(?![a-z]+:|\/|#)([^"]+)"/g, '$1="/$2"'));
 }
 VISA_DATA.places.forEach(visaDestPage);
+
+/* "Countries you can visit with a US visa": what a visa somebody already has opens, passport by passport, and what each of those
+   governments asks, in its own words (src/visas/need.ts HELD_RULES). People look this up and send it on; five visas have enough to say. */
+const HELD_ASKED = ["CN", "IN", "PH", "VN", "ID", "TH", "TR", "EG", "PK", "BD", "ZA", "CO", "MA", "LK", "KE", "KZ"];
+const heldPath = v => HELD_LINKS.find(x => x[0] === v)[1], HELD_PAGES = HELD_LINKS.map(x => x[0]);
+function visaHeldPage(v) {
+  const L = l => (l === "zh" ? 1 : 0), short = l => HELD.v[v][L(l)], name = l => HELD.v[v][2 + L(l)], rules = Object.entries(HELD.by).flatMap(([c, rs]) => rs.filter(h => h[0].includes(v)).map(h => [c, h])), n = rules.length, only = (l, h) => h[6] ? (l === "zh" ? `（限${h[6].map(x => VISA_DATA.passports.find(p => p[0] === x)[2]).join("、")}护照）` : ` (${h[6].map(x => ({ CN: "Chinese", IN: "Indian" })[x] || x).join(" and ")} passports)`) : "";
+  const all = who => heldWays(who, ""), free = (who, has) => heldWays(who, has).filter(w => w.k === "free").length, rows = HELD_ASKED.map(who => [who, free(who, ""), free(who, "-" + v)]).filter(([, a, b]) => b - a >= 2), up = rows[0];
+  const own = { US: ["the United States, Puerto Rico, Guam, the Northern Marianas and the US Virgin Islands", "美国、波多黎各、关岛、北马里亚纳群岛和美属维尔京群岛"], SCH: ["the 29 Schengen countries, for up to 90 days in any 180", "29 个申根国家（任意 180 天内不超过 90 天）"], GB: ["the United Kingdom", "英国"], CA: ["Canada", "加拿大"], JP: ["Japan", "日本"] }[v];
+  const several = l => rules.filter(([, h]) => /several entries/.test(h[1])).map(([c]) => heldPlace(c, l)), who0 = l => VISA_DATA.passports.find(p => p[0] === up[0])[1 + L(l)], adj = l => l === "zh" ? `${who0(l)}护照` : "A Chinese passport";
+  const title = l => l === "zh" ? `有${name("zh")}，还能免签去哪些国家` : `Countries you can visit with a ${short("en")}`;
+  const lead = l => l === "zh" ? `${name("zh")}除了能去${own[1]}，还有 ${n} 个国家承认它，不用另办签证：${HELD_OPENS(v, "zh")}。${adj("zh")}原本有 ${up[1]} 个地方免签，加上${short("zh")}是 ${up[2]} 个。`
+    : `A ${name("en")} covers ${own[0]}. ${n} more countries let you in on it instead of asking for a visa of their own: ${HELD_OPENS(v, "en")}. ${adj("en")} goes from ${up[1]} places with no visa to ${up[2]}.`;
+  const faq = l => l === "zh" ? [
+    ...(v === "US" ? [["绿卡也算吗？", "算。上面这些国家都承认有效的美国绿卡，出行时请带上卡片原件和护照。"]] : []),
+    ["签证必须能多次入境吗？", several("zh").length ? `有的国家要求：${several("zh").join("、")}。其他国家要求签证在有效期内。以上每个国家的条件都写在它的名字下面。` : "上面这些国家要求签证在有效期内。每个国家的条件都写在它的名字下面。"],
+    ["签证过期了还能用吗？", "不能。入境当天签证必须仍在有效期内。"],
+    ["还需要准备什么？", "护照和签证原件。有些国家还要求所有旅客在线填写免费的入境申报，在签证页选好护照和目的地就能看到。"]] : [
+    ...(v === "US" ? [["Does a green card count?", "Yes. Each of these countries takes a valid US green card too. Carry the card itself with your passport."]] : []),
+    ["Does the visa have to allow several entries?", several("en").length ? `For some, yes: ${listOf(several("en"), "en", "and")}. The others ask for a valid one. What each country asks is under its name above.` : "These countries ask for a valid one. What each asks is under its name above."],
+    ["Can I use a visa that has expired?", "No. It has to be valid on the day you arrive."],
+    ["What else do I need?", "Your passport and the visa itself. Some countries also ask every visitor for a free arrival form online: choose your passport and your destination on the visas page to see it."]];
+  const at = u => `<a href="${esc(u)}" target="_blank" rel="noopener" translate="no">${esc(new URL(u).host.replace(/^www\./, ""))}</a>`;
+  const body = l => `<div class="vd">
+<p class="vd-crumb"><a href="/visas.html">${l === "zh" ? "旅行签证" : "Travel visas"}</a></p>
+<h1>${esc(title(l))}</h1>
+<p class="vd-answer">${esc(lead(l))}</p>
+<div class="vd-cta"><a class="gv-btn" href="/together#has=${v}">${l === "zh" ? "查我的护照" : "See it for my passport"}</a><span>${l === "zh" ? "地球仪上变绿的地方，你都不用再办签证。免费，不用注册。" : "The globe turns green where you need no other visa. Free, with no account."}</span></div>
+<h2>${l === "zh" ? "不同护照能多去多少地方" : "What it adds to your passport"}</h2>
+<table class="vd-table vd-t3"><thead><tr><th>${l === "zh" ? "护照" : "Passport"}</th><th>${l === "zh" ? "免签" : "No visa"}</th><th>${l === "zh" ? `有${esc(short(l))}` : `With a ${esc(short(l))}`}</th></tr></thead><tbody>
+${rows.map(([who, a, b]) => `<tr><td>${esc(VISA_DATA.passports.find(p => p[0] === who)[1 + L(l)])}</td><td>${a}</td><td>${b}</td></tr>`).join("\n")}
+</tbody></table>
+<h2>${l === "zh" ? "每个国家的条件" : "What each country asks"}</h2>
+${rules.map(([c, h]) => `<h3 class="vd-c"><a href="/visas/${visaSlug(visaPlace(c))}">${esc(visaPlace(c).name[L(l)])}</a>${esc(only(l, h))}</h3>
+<p class="vd-us">${esc(heldSay(h, [v], l))}</p>
+<figure class="vd-quote"><blockquote cite="${esc(h[4])}" translate="no">“${esc(h[3])}”</blockquote><figcaption>${at(h[4])}</figcaption></figure>`).join("\n")}
+<h2>${l === "zh" ? "常见问题" : "Questions"}</h2>
+<div class="vd-faq">${faq(l).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
+<p class="vd-fine">${l === "zh" ? "以上是短期访问的入境规定，可能随时变化，订票前请以该国政府的页面为准。快哉是一家私营公司，不是政府机构。" : "These are rules for a short visit, and they can change: the government's page is the final word before you book. Placetta is a private company, not a government agency."}</p>
+<p class="vd-more">${HELD_PAGES.filter(x => x !== v).map(x => `<a href="${heldPath(x)}">${l === "zh" ? `有${esc(HELD.v[x][1])}` : `With a ${esc(HELD.v[x][0])}`}</a>`).join(" ")}</p>
+</div>`;
+  const path = heldPath(v), desc = `${n} countries let you in on a ${name("en")} instead of asking for their own. See which, on your passport, in each government's own words.`;
+  infoPage({ file: `site${path}.html`, path, title: title("en"), titleZh: title("zh"), type: "WebPage", wide: true, desc,
+    headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n`, en: body("en"), zh: body("zh"),
+    extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", mainEntity: faq("en").map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] });
+  put(`site${path}.html`, out.get(`site${path}.html`).replace(/(href|src)="(?![a-z]+:|\/|#)([^"]+)"/g, '$1="/$2"'));
+}
+HELD_PAGES.forEach(visaHeldPage);
 
 /* The page Stripe returns a paid visa order to (supabase/functions/visa): the order number, what was bought, the day
    it is due and what happens next, read back from the order itself (site/visas-thanks.js). For one buyer: noindex. */
@@ -2024,7 +2083,7 @@ for (const lang of ["en", "zh", "hant"]) {
 }
 const MONEY_PATHS = MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant]);
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(FDA_PATHS), ...Object.values(WHY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(FDA_PATHS), ...Object.values(WHY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
@@ -2074,6 +2133,10 @@ ${DESCRIPTION_ZH}快哉为每个门店地址梳理所需的全部执照、许可
 ## Travel visas by destination
 Each page gives the visa route for that destination, who issues it, the government fee, whether it is applied for online, the government's own sentence and the day it was read; Odelia prepares the application from the trip details.
 ${[...VISA_DATA.places].sort((a, b) => a.name[0].localeCompare(b.name[0])).map(p => `- [${p.name[0]} visa requirements](${ORIGIN}/visas/${visaSlug(p)})`).join("\n")}
+
+## Where a visa you already have lets you go
+Each page gives the countries that let a visitor in on that visa instead of asking for their own, with each government's own sentence and conditions, and how many places it adds to sixteen passports.
+${HELD_PAGES.map(v => `- [Countries you can visit with a ${HELD.v[v][0]}](${ORIGIN}${heldPath(v)})`).join("\n")}
 
 ## For agents
 Every page of the website and the Help Center has a Markdown copy beside it, the page's name with .md (a folder's page: index.md): [${ORIGIN}/index.md](${ORIGIN}/index.md), [a help article](${ORIGIN}/help/essentials/sign-in/index.md). The city guides and answers have none (the host takes 20,000 files); their full text is in [llms-full.txt](${ORIGIN}/llms-full.txt) and their data in [guides/data.json](${ORIGIN}/guides/data.json).

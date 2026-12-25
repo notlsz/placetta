@@ -15701,3 +15701,59 @@ stopped short. Waiting 0 or 4 ms on purpose gives the same numbers.
 
 **Rule.** A check waits for the thing (the scroll event, the class, the request), never for a time it usually takes. When a
 check fails once in many, its numbers are read before it is run again: they say whether the page or the check is at fault.
+## 2026-12-25: half of what was asked was asked about one country (caught the same night)
+What was wrong: "a visa you already have" was built as "a US visa you already have". The globe kept the United States itself white for
+somebody with a visa for it, and a Schengen visa, which opens 29 countries by itself and Mexico besides, was never asked about: its
+holder was still offered a Mexican visa for $49, under a quotation that says Schengen.
+Why: the rule was written from the case in mind (a student in California) and not from the sentence on the page.
+Rule: a rule taken from a sentence covers everything the sentence names, or the page says what it leaves out. And the first thing a
+permission does is what it was given for: a test starts there.
+
+## 2026-12-25: a question before one price and beside another (caught the same night)
+What was wrong: "Have a US visa?" stood above the form's price, as yesterday's lesson says, and on a phone the bar at the thumb said
+"Pay $49" while the question was still on its way up the screen.
+Rule: what has to come first is checked against every place the price stands, not the one being worked on. The bar shows no price
+until the question has gone by (`npm run test:visas`).
+
+## 2026-12-25: an old article printed above the new one
+What was wrong: Panama was said to ask for a US visa that allows several entries, has been used and has six more months to run. It
+stopped asking for that on October 28, 2024. The embassy's page prints both articles, the old one first.
+Rule: where a page shows a rule and then how it was changed, the change is the rule. A page about a decree is read for "modified",
+"replaced" and its latest date before a sentence is taken from it.
+
+## 2026-12-25: the first look in Safari's engine
+What was wrong: three things a whole day of Chromium hadn't shown. A picture's soft shadow, far down the page, also painted a grey
+square behind the logo. The globe, on a machine that draws slowly, was made of squares: it goes softer while it turns, and it turns
+all the time. The list of visas opened one row high, because its class was the heart button's.
+Why: every walk was in Chromium, on a fast screen; and a press on a row works whether anyone can see it or not.
+Rule: a new page is walked in WebKit too (`apt-get install webkit2gtk-driver xvfb`, then `npm run walk:webkit`): every iPhone, and WeChat
+on one, is WebKit. A setting that gives something up under strain is looked at where it stays, not where it passes. A test that opens
+a list checks that its rows can be seen, not only pressed.
+
+## 2026-12-25: a page can be live an hour before its own database (caught before it was pushed)
+What was wrong: the site is put live when any CI run on main passes; the functions and migrations wait for the run of their own
+commit. A page that writes "CN-US-SCH" to the server would have met yesterday's function, which takes two letters or nothing, and
+the friend with that visa would have been left out of the trip.
+Rule: a page is tried against the server that is live now, not only its own. What is new goes beside what the old one reads (the
+passport alone in `with`, the visas in `with_has`), and what an old answer doesn't mention stays as it is on the screen.
+
+## 2026-12-25: the logo was cut on 6,700 pages, and every picture on a phone hung from the top of its tile
+What was wrong: the founder opened the site on his iPhone. The logo at the top and the bottom of every guide was missing its first
+bar; ByteDance, in the strip of sponsors, was missing its last letter; the pictures on /visas stuck to the top of their tiles, with a
+grey box behind some of them; the guides' header went grey over the black section.
+Why: four causes, none of which anything here could see.
+The logo: on December 12 it moved into one shared file. A shared drawing (`<symbol>`) is always laid at 0 0, but the window on each
+page kept the drawing's own corner, 42 -32, so the first 42 units were outside it. In place, the right size, and short a piece.
+The sponsor: its name was live type in an SVG, drawn in whatever font the phone has. An iPhone's is wider than the frame.
+The pictures: a grid centers in the height it has, and on an iPhone a height that comes from `aspect-ratio` doesn't count. Chromium
+and our copy of Safari's engine (newer than his phone) both center it, so no screenshot here ever showed it.
+The grey: `filter: drop-shadow` on a picture, and a glass header over black.
+Measuring every logo for the first time found more: DJI's was cut top and bottom on the customers' wall, Ralph Lauren's N was
+touching its edge, and three customers' logos were squeezed on a 320 px phone.
+Rule: "Logos are never cut" in CLAUDE.md. `npm run test:logos` draws each logo file with its window opened wider (nothing may turn up
+outside), checks every window onto the wordmark, and measures every logo on every kind of page at five widths: inside its own window,
+inside every box over it, inside the screen, in its own proportions. `scripts/fit-check.mjs` asks the same of any page it opens, the
+app's too. No logo file holds live type. In a box whose height comes from `aspect-ratio`, things are placed (`position: absolute;
+inset: 0; margin: auto`) or centered by flex, never by a grid; a picture's shadow is drawn on the ground under it, never filtered from
+it (`npm run test:lessons`). A photo from the founder's phone is worth more than any screenshot made here: ask what it shows that ours
+can't.

@@ -28,7 +28,7 @@ html[lang^="zh"] .gv .vz-hero h1{font-size:clamp(31px,4.4vw,56px);line-height:1.
 .vz-sky-bg img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 100%;animation:vz-settle 1.8s cubic-bezier(.2,.7,.2,1) both}
 @keyframes vz-settle{from{transform:scale(1.06)}to{transform:none}}
 .vz-defs{position:absolute}
-.vz-obj{display:none;position:absolute;pointer-events:none;filter:drop-shadow(0 16px 18px rgba(18,28,54,.32))}
+.vz-obj{display:none;position:absolute;pointer-events:none}
 @media (min-width:1240px){
   .vz-obj{display:block}
   .vz-plane{top:20px;right:40px;width:112px;height:112px;transform:rotate(8deg);animation:vz-fly 1.1s cubic-bezier(.2,.7,.2,1) .15s both}
@@ -202,8 +202,15 @@ html[lang^="zh"] .vz-stamp{font-family:var(--zh);font-size:12px;letter-spacing:.
 @media (min-width:768px){.vz-places{grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 24px}}
 .vz-places a{display:flex;flex-direction:column;gap:4px;color:var(--fg);text-decoration:none;border-radius:20px}
 .vz-places a:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
-.vz-tile{display:grid;place-items:center;aspect-ratio:4/3;margin-bottom:10px;border-radius:20px;background:var(--t,var(--tile))}
-.vz-tile img{width:42%;max-width:124px;height:auto;filter:drop-shadow(0 10px 12px rgba(20,20,19,.16));transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+/* A tile's picture is placed in its middle, not centered by a grid: a grid whose height comes from aspect-ratio has no
+   height to center in on an iPhone, and every picture hung from the top of its tile. Its shadow is drawn on the ground
+   under it and not filtered from the picture: there the filter left a grey box behind it. (the founder's phone,
+   2026-12-25; docs/LESSONS.md; `npm run test:lessons` holds both for every stylesheet) */
+.vz-tile{position:relative;display:block;aspect-ratio:4/3;margin-bottom:10px;border-radius:20px;background:var(--t,var(--tile))}
+.vz-tile::before{content:"";position:absolute;top:73%;left:28%;right:28%;height:13%;background:radial-gradient(closest-side,rgba(20,20,19,.2),rgba(20,20,19,0))}
+.vz-tile>img,.vz-tile>.vp-fl{position:absolute;inset:0;margin:auto}
+.vz-tile>.vp-fl{width:max-content;height:max-content}
+.vz-tile img{width:42%;max-width:124px;height:auto;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .vz-places a:hover .vz-tile img{transform:translateY(-4px) scale(1.05)}
 .vz-pl{display:flex;align-items:center;gap:10px;font-size:17px;line-height:24px}
 .vz-pl b{font-weight:500}
@@ -227,7 +234,7 @@ html[lang^="zh"] .vz-stamp{font-family:var(--zh);font-size:12px;letter-spacing:.
 /* ---- three steps, no rules between them */
 .vz-steps{display:grid;gap:44px 32px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:768px){.vz-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.vz-steps img{display:block;width:72px;height:72px;filter:drop-shadow(0 8px 10px rgba(20,20,19,.14))}
+.vz-steps img{box-sizing:content-box;display:block;width:72px;height:72px;padding-bottom:5px;background:radial-gradient(closest-side,rgba(20,20,19,.2),rgba(20,20,19,0)) 50% 100%/60px 12px no-repeat}
 .vz-steps .gv-when{margin-top:22px}
 .gv .vz-steps h3{margin-top:8px;font-size:21px;line-height:28px;text-wrap:balance}
 .vz-steps li>p:not(.gv-when){margin-top:8px;max-width:23em;font-size:16px;line-height:25px;color:var(--fg2)}
@@ -340,8 +347,8 @@ html[lang^="zh"] .vz-stamp{font-family:var(--zh);font-size:12px;letter-spacing:.
 .gv .vt-lead[hidden] { display: none; }
 .gv .vt-order { display: flex; flex-direction: column; margin: 24px 0 0; padding: 0; }
 .gv .vt-order[hidden] { display: none; }
-.gv .vt-art { display: grid; place-items: center; aspect-ratio: 3 / 2; margin: 0; border-radius: 12px; background: #EFEDE6; overflow: hidden; }
-.gv .vt-art img { display: block; max-width: 100%; }
+.gv .vt-art { position: relative; aspect-ratio: 3 / 2; margin: 0; border-radius: 12px; background: #EFEDE6; overflow: hidden; }
+.gv .vt-art img { position: absolute; inset: 0; display: block; max-width: 100%; margin: auto; }
 .gv .vt-art img[hidden] { display: none; }
 .gv .vt-art [data-pic] { width: 46%; height: auto; }
 .gv .vt-art [data-bigflag] { width: 36%; height: auto; border-radius: 10px; box-shadow: 0 0 0 1px rgba(20, 20, 19, .08), 0 10px 24px -12px rgba(20, 20, 19, .4); }
@@ -428,6 +435,15 @@ html[lang^="zh"] .gv .vt h2 { font-size: 20px; font-weight: 600; line-height: 1.
 .gv .vd-table th { padding: 0 16px 10px 0; font-size: 13px; font-weight: 600; color: var(--fg2); text-align: left; vertical-align: bottom; }
 .gv .vd-table td { padding: 14px 16px 14px 0; vertical-align: top; color: var(--fg); box-shadow: inset 0 1px 0 rgba(20, 20, 19, .1); }
 .gv .vd-table td:first-child { font-weight: 600; }
+.gv .vd-t3 { min-width: 0; max-width: 560px; font-variant-numeric: tabular-nums; }
+.gv .vd-t3 th:not(:first-child), .gv .vd-t3 td:not(:first-child) { width: 30%; }
+.gv .vd-t3 td { padding: 8px 16px 8px 0; font-size: 16px; box-shadow: none; }
+.gv .vd-t3 td:first-child { font-weight: 400; }
+.gv .vd-t3 td:last-child { font-weight: 600; }
+.gv .vd-c { margin: 36px 0 8px; font: 600 19px/1.35 var(--sans); letter-spacing: -.01em; }
+.gv .vd-c a { color: inherit; text-decoration: none; }
+.gv .vd-c a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.gv .vd-more a { margin-right: 14px; }
 .gv .vd-us { margin: 0 0 16px; font-size: 17px; line-height: 1.6; color: var(--fg); }
 .gv .vd-quote { margin: 0 0 20px; }
 .gv .vd-quote blockquote { margin: 0; padding-left: 18px; box-shadow: inset 3px 0 0 #D97757; font-size: 17px; line-height: 1.6; color: var(--fg); }
@@ -483,7 +499,11 @@ html[lang^="zh"] .gv .vd h2 { font-size: 22px; }
 .gv .vz-have { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; grid-column: 1 / -1; margin: 2px 22px 22px; padding: 16px 18px; border-radius: 14px; background: #EEF7F1; }
 .gv .vz-have p { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 15px; line-height: 22px; color: var(--fg2); }
 .gv .vz-have b { font-size: 16px; font-weight: 600; color: var(--fg); }
-.gv .vz-have button { flex: none; box-sizing: border-box; height: 44px; margin: 0; padding: 0 20px; border: 0; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(20, 20, 19, .2); font: 500 15px/20px var(--sans); color: var(--fg); cursor: pointer; }
+.gv .vz-have-b { display: flex; flex-wrap: wrap; gap: 8px; }
+.gv .vz-have-b button { display: inline-flex; align-items: center; gap: 8px; }
+.gv .vz-have-b img { flex: none; width: 20px; height: 15px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(20, 20, 19, .08); }
+.gv .vz-have-b img + span { margin-right: 2px; }
+.gv .vz-have button { flex: none; box-sizing: border-box; height: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(20, 20, 19, .2); font: 500 15px/20px var(--sans); color: var(--fg); cursor: pointer; }
 .gv .vz-have button:hover { box-shadow: inset 0 0 0 1px var(--fg); }
 .gv .vz-have button:focus-visible, .gv .vz-no-us:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .gv .vz-no-us { justify-self: start; height: 36px; margin: 0; padding: 0; border: 0; background: none; font: 500 14px/20px var(--sans); color: var(--fg2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

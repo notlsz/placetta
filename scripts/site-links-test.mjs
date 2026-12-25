@@ -51,9 +51,9 @@ const cfg = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".woff2": "font/woff2", ".ico": "image/x-icon", ".mp4": "video/mp4", ".webm": "video/webm", ".txt": "text/plain", ".xml": "application/xml" };
 const fileAt = p => { const f = join(SITE, p); if (!f.startsWith(SITE)) return null; if (existsSync(f) && statSync(f).isFile()) return f; const i = join(f, "index.html"); return existsSync(i) ? i : null; };
 const patternOf = src => new RegExp("^" + src.replace(/\//g, "\\/").replace(/:([a-zA-Z]+)(\([^)]*\))?([+*])?/g, (m, n, rx, q) => rx ? rx : q === "+" ? "(.+)" : q === "*" ? "(.*)" : "([^/]+)") + "\\/?$");
-/** The file a path is served from: the file itself, its folder's index.html, or a rewrite's destination. */
+/** The file a path is served from: the file itself, its folder's index.html, its name without .html (cleanUrls), or a rewrite's destination. */
 export function route(path) {
-  const f = fileAt(path); if (f) return f;
+  const f = fileAt(path) ?? (cfg.cleanUrls && !path.endsWith("/") ? fileAt(path + ".html") : null); if (f) return f;
   for (const r of cfg.rewrites) {
     if (r.has || /^https?:/.test(r.destination)) continue;
     const m = path.match(patternOf(r.source)); if (!m) continue;
@@ -88,6 +88,12 @@ for (const f of walk(SITE)) {
 for (const [key, from] of targets) {
   const [path, id] = key.split("#"), f = route(path || "/");
   if (!f) { fail(`${key} (linked from ${from}): no page`); continue; }
+  // "#has=SCH" isn't a part of the page: it hands the page an answer (which visa is held), and a script of the page's reads it
+  if (/^[a-z]+=/.test(id)) {
+    targets.delete(key); const name = id.split("=")[0], html = readFileSync(f, "utf8"), scripts = [...html.matchAll(/<script[^>]*\ssrc="(\/[^"?]+\.js)/g)].map(m => fileAt(m[1])).filter(Boolean);
+    if (!scripts.some(x => readFileSync(x, "utf8").includes(`#${name}=`))) fail(`${key} (linked from ${from}): no script of that page reads #${name}=`);
+    continue;
+  }
   if (!new RegExp(`\\sid="${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`).test(readFileSync(f, "utf8"))) fail(`${key} (linked from ${from}): no element with that id`);
 }
 ok(`${targets.size} links to a part of a page read`);
