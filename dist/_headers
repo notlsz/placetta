@@ -14,6 +14,8 @@
   Cache-Control: public, max-age=604800
 /hi-zh.mp3
   Cache-Control: public, max-age=604800
+/n/*
+  Cache-Control: public, max-age=604800
 /p/*
   Cache-Control: public, max-age=604800
 /room/*
