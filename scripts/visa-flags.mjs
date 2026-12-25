@@ -1,6 +1,6 @@
 /* The small flags the /visas page draws beside a passport and a destination: one for every code in
    site/data/visas.json (its places, its passports and, since 2026-12-24, the 74 places with no checked route: the list of
-   destinations showed a broken picture beside 33 of them), written to site/img/flags/s/<code>.webp at 120 x 90, which is
+   destinations showed a broken picture beside 33 of them) and the EU's, for a Schengen visa somebody already has, written to site/img/flags/s/<code>.webp at 120 x 90, which is
    sharp at the 40 px the page draws them on a phone with three device pixels to one.
 
    They are flag-icons' 4x3 drawings (MIT, the same set and version as site/img/flags/*.svg; site/img/flags/LICENSE),
@@ -18,7 +18,7 @@ import { join } from "node:path";
 export const NO_FLAG = new Set(["TW"]);
 export const flagFile = (code) => (code === "MAC" ? "mo" : code.toLowerCase());
 const data = JSON.parse(readFileSync("site/data/visas.json", "utf8"));
-const codes = [...new Set([...data.places.map((p) => p.code), ...data.passports.map((p) => p[0]), ...data.more.map((m) => m[0])])].filter((c) => !NO_FLAG.has(c)).sort();
+const codes = [...new Set([...data.places.map((p) => p.code), ...data.passports.map((p) => p[0]), ...data.more.map((m) => m[0]), "EU"])].filter((c) => !NO_FLAG.has(c)).sort();
 const out = "site/img/flags/s";
 
 if (process.argv.includes("--check")) {

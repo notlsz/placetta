@@ -219,7 +219,10 @@
       if (layers.size > 3) layers.clear();
       const l = { sea: make(sea), shade: make(shade) }; layers.set(k, l); return l;
     }
-    /* sharp at rest; while it turns on a machine that can't keep up, a little softer */
+    /* sharp at rest. On a machine that can't keep up it is a little softer while somebody turns it, and doesn't drift by itself:
+       an ornament that stutters, or is never sharp, is worse than one that holds still. One screen dot for each is as far as it goes
+       on an ordinary screen: half of that is a globe made of squares. */
+    const least = () => (window.devicePixelRatio || 1) < 1.5 ? 0.75 : 0.5;
     function picture(now, moving) {
       const d = Math.round(clamp(window.devicePixelRatio || 1, 1, 2) * (moving ? s.q : 1) * 100) / 100, [cx, cy] = mid(), W = Math.round(s.W * d), H = Math.round(s.H * d);
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
@@ -238,13 +241,13 @@
       const on_ = s.go || s.hand || Math.abs(s.drift) > 1 || now < s.until, idle = !on_ && spinning(now);
       // only drifting: every other frame is plenty
       s.odd = !s.odd;
-      if (!(idle && s.odd)) picture(now, on_ || idle);
+      if (!(idle && s.odd)) picture(now, on_);
       if (on_ || idle) {
-        if (dt > 0 && s.q > 0.5) { s.slow = s.slow * 0.9 + (dt > 0.034 ? 0.1 : 0); if (s.slow > 0.55) { s.q = Math.max(0.5, s.q - 0.25); s.slow = 0; } }
+        if (dt > 0 && s.q > least()) { s.slow = s.slow * 0.9 + (dt > 0.034 ? 0.1 : 0); if (s.slow > 0.55) { s.q = Math.max(least(), s.q - (1 - least()) / 2); s.slow = 0; } }
         s.raf = requestAnimationFrame(frame);
       } else if (s.q < 1) picture(now, false);
     }
-    const spinning = now => s.spin && !calm && !s.at && !s.hot && !s.hand && now > s.quiet;
+    const spinning = now => s.spin && !calm && s.q > least() && !s.at && !s.hot && !s.hand && now > s.quiet;
     function wake() { if (!s.raf && s.seen && !document.hidden) { s.last = performance.now(); s.raf = requestAnimationFrame(frame); } }
 
     const spot = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };

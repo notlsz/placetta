@@ -111,7 +111,7 @@ function.
 Added 2026-12-23: `world_says` (one country's facts from its government's public pages, each with its sentence and link;
 the table itself, the researcher's jobs and its costs stay on the server).
 Added 2026-12-25: `visa_ways` (what Odelia's readings came to for one passport, a word for each country) and `visa_group` (a trip
-friends share by its link: country codes, whether a passport has a US visa in it, the places marked). The link is the only way in,
+friends share by its link: country codes, which of seven kinds of visa are in a passport, the places marked). The link is the only way in,
 ten letters out of 31, 820 trillion of them; it answers with no key, name or address, never tells a trip that doesn't exist from
 one that ended, takes 40 new links an hour from one address and 240 changes an hour on one, and nobody can change a seat another
 person has taken (supabase/tests/visa_groups.sql).

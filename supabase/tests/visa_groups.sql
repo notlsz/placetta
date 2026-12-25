@@ -14,7 +14,7 @@ begin
   res := res || jsonb_build_object('nor does joining it', m = '{"people": []}' and not exists (select 1 from public.visa_groups));
   m := public.visa_group(g, a, 'start', '{"cc": "US", "with": ["CN", "IN", "nope!", "GB"], "wants": ["JP", "th", "<b>"]}');
   res := res || jsonb_build_object('made with the friends already added, and what isn''t a country is left out', jsonb_array_length(m -> 'people') = 4
-    and m -> 'people' -> 0 = '{"cc": "US", "us": false, "mine": true, "seat": 1, "taken": true, "wants": ["JP", "TH"]}'::jsonb and m -> 'people' -> 1 ->> 'cc' = 'CN' and (m -> 'people' -> 1 ->> 'taken') = 'false');
+    and m -> 'people' -> 0 = '{"cc": "US", "us": false, "has": "", "mine": true, "seat": 1, "taken": true, "wants": ["JP", "TH"]}'::jsonb and m -> 'people' -> 1 ->> 'cc' = 'CN' and (m -> 'people' -> 1 ->> 'taken') = 'false');
   res := res || jsonb_build_object('nobody is ever shown a key', m::text !~ a::text and public.visa_group(g, null, 'see')::text !~ a::text);
   m := public.visa_group(g, null, 'see');
   res := res || jsonb_build_object('whoever has the link sees who is on it, and is nobody on it', jsonb_array_length(m -> 'people') = 4 and not (m::text ~ '"mine": true'));
@@ -56,6 +56,15 @@ begin
   m := public.visa_group('usvisa2345', x, 'us', '{"on": true}'); ok := ok and (select p ->> 'us' from jsonb_array_elements(m -> 'people') p where (p ->> 'mine')::boolean) = 'true';
   m := public.visa_group('usvisa2345', x, 'me', '{"cc": "US"}'); ok := ok and (select p ->> 'us' from jsonb_array_elements(m -> 'people') p where (p ->> 'mine')::boolean) = 'false';
   res := res || jsonb_build_object('a US visa is said for oneself or for a friend who hasn''t come, and never for an American', ok);
+
+  -- which visas are in a passport: in one order, only kinds there are, never the passport's own country's; a friend's until they come and say it themselves
+  perform public.visa_group('hasvisa234', a, 'start', '{"cc": "US", "has": "-US-SCH", "with": ["CN-SCH-US", "GB-GB-US", "IN-XX-JP", "BR-<b>", "FR+"]}'); m := public.visa_group('hasvisa234', a, 'see');
+  ok := (select string_agg(p ->> 'cc' || (p ->> 'has'), ',' order by (p ->> 'seat')::int) from jsonb_array_elements(m -> 'people') p) = 'US-SCH,CN-US-SCH,GB-US,IN-JP,FR-US';
+  m := public.visa_group('hasvisa234', x, 'join', '{"cc": "CN", "has": "CA-SCH"}'); ok := ok and (select p ->> 'has' from jsonb_array_elements(m -> 'people') p where (p ->> 'mine')::boolean) = '-SCH-CA' and jsonb_array_length(m -> 'people') = 5;
+  perform public.visa_group('hasvisa234', a, 'has', '{"seat": 2, "has": "-US"}'); m := public.visa_group('hasvisa234', a, 'has', '{"seat": 4, "has": ""}');
+  ok := ok and (select string_agg(p ->> 'cc' || (p ->> 'has'), ',' order by (p ->> 'seat')::int) from jsonb_array_elements(m -> 'people') p) = 'US-SCH,CN-SCH-CA,GB-US,IN,FR-US';
+  m := public.visa_group('hasvisa234', x, 'me', '{"cc": "CA"}'); ok := ok and (select p ->> 'has' from jsonb_array_elements(m -> 'people') p where (p ->> 'mine')::boolean) = '-SCH';
+  res := res || jsonb_build_object('the visas in each passport: said by whoever holds it, in one order, never its own country''s', ok);
 
   -- what isn't a link, a passport or an act
   ok := public.visa_group('../x', a, 'start', '{"cc": "US"}') = '{"people": []}' and public.visa_group(null, a, 'see') = '{"people": []}';

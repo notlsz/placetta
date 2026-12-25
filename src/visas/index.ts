@@ -13,7 +13,7 @@ import { VISA_PORTAL_OF } from "../forms/visaPortals";
 import { US_STATE_NAMES } from "../forms/usplace";
 import NEED_FILE from "./need.json";
 import { arrivalCard, type ArrivalCard } from "./arrival";
-import { answerFor, ETA_PAGE, govSays, heldSays, PERMITS, PLACE_AS, type Answer, type GovSays, type HeldSays, type NeedRoute, type NeedTable } from "./need";
+import { answerFor, ETA_PAGE, govSays, heldBy, heldNames, heldSays, PERMITS, PLACE_AS, VISAS_HELD, type Answer, type GovSays, type NeedRoute, type NeedTable, type VisaHeld } from "./need";
 import { NOT_SOLD, visaMarks } from "./sell";
 
 /** Countries the forms library doesn't name (it has no filings there yet) but a visa route here covers. */
@@ -307,9 +307,26 @@ const RECORD_SAYS = B("This comes from the public record of entry rules, the sam
 const RECORD_FORM = B("Some countries also ask every visitor for a free arrival form online.", "有些国家还要求所有旅客在线填写免费的入境申报。");
 /** gov: the government's own words, in the record's place where they settle the trip. card: the form this passport fills in
  *  online before landing, visa or none (src/visas/arrival.ts). */
-export type VisitNeed = { answer: Answer<NeedRoute & { opt?: VisaOption }>; say: Bi; record: boolean; list: boolean; page?: string; named: VisaOption[]; gov?: GovSays; card?: ArrivalCard; us?: HeldSays };
-/** "a US visa", "my green card", "美国签证": something the traveler holds, when the question also names somewhere else to go. */
-const US_HELD = /\b(?:an?\s+|my\s+)?(?:valid\s+)?(?:u\.?s\.?(?:a\.?)?|united states|american)\s+(?:(?:tourist|visitor|student|work|multiple[- ]entry|b1\/?b2|f-?1|h-?1b|l-?1|j-?1|o-?1)\s+)?visas?\b|\bgreen[ -]?cards?\b|美[国國]的?(?:有效|旅游|旅遊|商务|商務|学生|學生|工作)?[签簽][证證]|美[签簽]|[绿綠]卡/gi;
+export type VisitNeed = { answer: Answer<NeedRoute & { opt?: VisaOption }>; say: Bi; record: boolean; list: boolean; page?: string; named: VisaOption[]; gov?: GovSays; card?: ArrivalCard; held?: { by: VisaHeld[]; names: Bi; say: Bi; url: string } };
+/** "a US visa", "my green card", "申根签证": a visa the traveler already has, when the question also names somewhere to go. Any but the
+ *  United States' has to be said to be had ("I have a Chinese passport and a Schengen visa"): "a Japanese visa and a Korean visa"
+ *  is somebody asking for two. What is needed, got or applied for is never had. */
+const visaOf = (en: string, zh: string) => new RegExp(`\\b(?:an?\\s+|my\\s+)?(?:valid\\s+)?(?:multiple[- ]entry\\s+)?(?:${en})\\s+(?:(?:tourist|visitor|student|work|multiple[- ]entry|b1\\/?b2|f-?1|h-?1b|l-?1|j-?1|o-?1)\\s+)?visas?\\b|${zh}`, "gi"), ZH_KIND = "的?(?:有效|旅游|旅遊|商务|商務|学生|學生|工作|多次)?[签簽][证證]";
+const HELD_SAID: [VisaHeld, RegExp][] = [
+  ["US", visaOf("u\\.?s\\.?(?:a\\.?)?|united states|american", `\\bgreen[ -]?cards?\\b|美[国國]${ZH_KIND}|美[签簽]|[绿綠]卡`)],
+  ["SCH", visaOf("schengen|eu|european", `(?:申根|欧盟|歐盟)(?:国家|國家)?${ZH_KIND}|申根[签簽]`)],
+  ["GB", visaOf("u\\.?k\\.?|british|united kingdom", `英[国國]${ZH_KIND}|英[签簽]`)],
+  ["CA", visaOf("canadian|canada", `加拿大${ZH_KIND}|加[签簽]`)],
+  ["JP", visaOf("japanese|japan", `日本${ZH_KIND}|日[签簽]`)],
+  ["AU", visaOf("australian|australia", `澳(?:大利亚|大利亞|洲)${ZH_KIND}|澳[签簽]`)],
+  ["IE", visaOf("irish|ireland", `(?:爱尔兰|愛爾蘭)${ZH_KIND}`)],
+];
+const HAD = /\b(?:have|has|hold|holds|holding|got|with|on)\b[^.?!]{0,60}$|[有持拿][^。？！?!]{0,12}$/i, SOUGHT = /\b(?:needs?|get|getting|appl(?:y|ying)(?:\s+for)?|requires?|want)\s*$|(?:需要|要|办|辦|办理|辦理|申请|申請|用)$/i;
+function hadIn(q: string): { has: VisaHeld[]; rest: string } {
+  const has: VisaHeld[] = []; let rest = q;
+  for (const [v, re] of HELD_SAID) rest = rest.replace(re, (m: string, at: number, all: string) => { const before = all.slice(0, at); if (SOUGHT.test(before) || (v !== "US" && !HAD.test(before))) return m; if (!has.includes(v)) has.push(v); return " "; });
+  return { has, rest };
+}
 export function visitNeed(to: string, from: string, today: string): VisitNeed {
   const held = !!adviserRule(PLACE_AS[to] === "GB" ? "GB" : to, today) || !!NOT_SOLD[to], place = held ? { advise: 1 } : undefined;
   const routes = visaRoutes({ to, today, purpose: "visit" }).map(x => ({ ...visaMarks({ id: x.route.id, name: [x.route.name.en], online: VISA_PORTAL_OF[x.route.id] ? 1 : 0, only: x.route.only?.nationals, notFor: x.route.notFor }, place), opt: x }));
@@ -334,9 +351,9 @@ export function visitNeed(to: string, from: string, today: string): VisitNeed {
   const gov = a.st === "own" || k === "changed" ? null : govSays(NEED, from, to), there = k === "arrival" && (a.r0?.on ?? "").includes("a");
   const record = !a.move && !gov && !there && !["own", "permit", "changed"].includes(k) && !(a.st === "own") && !a.r0?.full;
   const card = k === "no" || k === "permit" ? null : arrivalCard(to, from);
-  // a United States visa or green card that does for this trip: said wherever something would otherwise be applied for
-  const us = held || ["free", "move", "no", "permit"].includes(k) ? null : heldSays(from, to);
-  return { answer: a, say: k === "need" && a.needs === "arr_too" ? B(`${says.need.en} It can usually be had on arrival too.`, `${says.need.zh}通常也可办理落地签证。`) : says[k], record, page: gov ? gov.url : k === "eta" && eta ? eta[1] : (a.r0 ?? (a.st === "own" ? a.r : null))?.opt?.route.url, list: !!a.r0?.full || a.st === "own" || there, named, ...(gov ? { gov } : {}), ...(card ? { card } : {}), ...(us ? { us } : {}) };
+  // a visa somebody may already have that does for this trip: said wherever something would otherwise be applied for
+  const by = held || ["free", "move", "no", "permit"].includes(k) ? [] : heldBy(from, to), h = heldSays(from, to, by);
+  return { answer: a, say: k === "need" && a.needs === "arr_too" ? B(`${says.need.en} It can usually be had on arrival too.`, `${says.need.zh}通常也可办理落地签证。`) : says[k], record, page: gov ? gov.url : k === "eta" && eta ? eta[1] : (a.r0 ?? (a.st === "own" ? a.r : null))?.opt?.route.url, list: !!a.r0?.full || a.st === "own" || there, named, ...(gov ? { gov } : {}), ...(card ? { card } : {}), ...(h ? { held: { by, names: heldNames(by), say: h.say, url: h.url } } : {}) };
 }
 
 export type VisaAnswer = { country: string; from?: string; purpose: Purpose; covered: boolean; text: Bi; texts: Bi[]; sources: Cite[]; routes: string[] };
@@ -354,9 +371,8 @@ export function visaAnswer(q: string, o: { home?: string; today?: string } = {})
     }
   }
   const today = o.today ?? new Date().toISOString().slice(0, 10);
-  // "a Chinese passport and a US visa, to Mexico": the visa is something they hold, not where they are going
-  const bare = nationalityIn(q.replace(US_HELD, " ")), else_ = US_HELD.test(q) ? countryOf(bare.rest) : undefined, holds = !!else_ && else_ !== "US"; US_HELD.lastIndex = 0;
-  const nat = holds ? bare : nationalityIn(q);
+  // "a Chinese passport and a US visa, to Mexico": the visa is something they have, not where they are going
+  const had = hadIn(q), bare = nationalityIn(had.rest), has = had.has.length && countryOf(bare.rest) ? had.has : [], nat = has.length ? bare : nationalityIn(q);
   const to = countryOf(nat.rest) ?? (o.home ? countryOf(o.home) : undefined);
   if (!to) return null;
   const purpose = purposeOf(q), visit = purpose === "visit";
@@ -367,11 +383,13 @@ export function visaAnswer(q: string, o: { home?: string; today?: string } = {})
   // what every visitor fills in before landing, and what the answer rests on: the government's own words, or the record
   const card = need?.card ? [B(`Before landing: ${need.card.say.en} The form: ${need.card.url}`, `落地前：${need.card.say.zh}填写网址：${need.card.url}`)] : [];
   const rests = need?.gov ? [need.gov.say] : need?.record ? [need.card ? RECORD_SAYS : B(`${RECORD_SAYS.en} ${RECORD_FORM.en}`, RECORD_SAYS.zh + RECORD_FORM.zh)] : [];
-  const usPage: Cite[] = need?.us ? [{ title: `${name.en.replace(/^the /, "The ")}: on a United States visa already held`, url: need.us.url }] : [];
-  const govPage: Cite[] = [...(need?.gov ? [{ title: `${name.en.replace(/^the /, "The ")}: the government's page`, url: need.gov.url }] : []), ...usPage];
-  // they said they hold one, and it does for this trip: that is the answer, and nothing is offered
-  if (need?.us && holds) return { country: to, from: nat.code, purpose, covered: true, ...joined([B(`Your United States visa or green card can take the place of a visa for ${name.en}. ${need.us.say.en}`, `持有美国签证或绿卡，前往${name.zh}可以不用另办签证。${need.us.say.zh}`), ...card]), sources: usPage, routes: [] };
-  if (need?.us) rests.unshift(B(`If you have a United States visa or green card, you may not need this one. ${need.us.say.en}`, `如果您持有美国签证或绿卡，可能不需要另办签证。${need.us.say.zh}`));
+  const heldPage = (url?: string): Cite[] => url ? [{ title: `${name.en.replace(/^the /, "The ")}: on a visa already held`, url }] : [];
+  const govPage: Cite[] = [...(need?.gov ? [{ title: `${name.en.replace(/^the /, "The ")}: the government's page`, url: need.gov.url }] : []), ...heldPage(need?.held?.url)];
+  // they said they have one, and it does for this trip: that is the answer, and nothing is offered. One given for this very place first
+  const own = visit && nat.code && nat.code !== to ? has.find(v => VISAS_HELD[v].own.includes(to)) : undefined, does = need?.held && nat.code ? heldSays(nat.code, to, has) : null;
+  if (own) return { country: to, from: nat.code, purpose, covered: true, ...joined([B(`Your ${VISAS_HELD[own].name.en} is what ${name.en} asks for. Check its dates and how many entries it allows before you book.`, `前往${name.zh}需要的正是${VISAS_HELD[own].name.zh}。订票前请核对有效期和可入境次数。`), ...card]), sources: [], routes: [] };
+  if (does) return { country: to, from: nat.code, purpose, covered: true, ...joined([B(`Your ${VISAS_HELD[does.v].name.en} can take the place of a visa for ${name.en}. ${does.say.en}`, `持有${VISAS_HELD[does.v].name.zh}，前往${name.zh}可以不用另办签证。${does.say.zh}`), ...card]), sources: heldPage(does.url), routes: [] };
+  if (need?.held) rests.unshift(B(`If you have ${need.held.names.en}, you may not need this one. ${need.held.say.en}`, `如果您持有${need.held.names.zh}，可能不需要另办签证。${need.held.say.zh}`));
   // the rule moved, or no record has it: nothing is answered at once; the government's page is read first
   if (need?.answer.st === "changed") return { country: to, from: nat.code, purpose, covered: false, ...joined([need.say, ...card]), sources: [], routes: [] };
   if (!all.length) {

@@ -15701,3 +15701,31 @@ stopped short. Waiting 0 or 4 ms on purpose gives the same numbers.
 
 **Rule.** A check waits for the thing (the scroll event, the class, the request), never for a time it usually takes. When a
 check fails once in many, its numbers are read before it is run again: they say whether the page or the check is at fault.
+## 2026-12-25: half of what was asked was asked about one country (caught the same night)
+What was wrong: "a visa you already have" was built as "a US visa you already have". The globe kept the United States itself white for
+somebody with a visa for it, and a Schengen visa, which opens 29 countries by itself and Mexico besides, was never asked about: its
+holder was still offered a Mexican visa for $49, under a quotation that says Schengen.
+Why: the rule was written from the case in mind (a student in California) and not from the sentence on the page.
+Rule: a rule taken from a sentence covers everything the sentence names, or the page says what it leaves out. And the first thing a
+permission does is what it was given for: a test starts there.
+
+## 2026-12-25: a question before one price and beside another (caught the same night)
+What was wrong: "Have a US visa?" stood above the form's price, as yesterday's lesson says, and on a phone the bar at the thumb said
+"Pay $49" while the question was still on its way up the screen.
+Rule: what has to come first is checked against every place the price stands, not the one being worked on. The bar shows no price
+until the question has gone by (`npm run test:visas`).
+
+## 2026-12-25: an old article printed above the new one
+What was wrong: Panama was said to ask for a US visa that allows several entries, has been used and has six more months to run. It
+stopped asking for that on October 28, 2024. The embassy's page prints both articles, the old one first.
+Rule: where a page shows a rule and then how it was changed, the change is the rule. A page about a decree is read for "modified",
+"replaced" and its latest date before a sentence is taken from it.
+
+## 2026-12-25: the first look in Safari's engine
+What was wrong: three things a whole day of Chromium hadn't shown. A picture's soft shadow, far down the page, also painted a grey
+square behind the logo. The globe, on a machine that draws slowly, was made of squares: it goes softer while it turns, and it turns
+all the time. The list of visas opened one row high, because its class was the heart button's.
+Why: every walk was in Chromium, on a fast screen; and a press on a row works whether anyone can see it or not.
+Rule: a new page is walked in WebKit too (`apt-get install webkit2gtk-driver xvfb`, then `npm run walk:webkit`): every iPhone, and WeChat
+on one, is WebKit. A setting that gives something up under strain is looked at where it stays, not where it passes. A test that opens
+a list checks that its rows can be seen, not only pressed.

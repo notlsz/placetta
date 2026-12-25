@@ -1270,6 +1270,13 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         forEvery("lessons: every lesson has its row in LESSONS-TESTS.md, or is on the backlog, which only shrinks", heads, h =>
           covered(h) ? (!backlog.has(h) || `${h}: has its row now; take it off scripts/eval/lessons-backlog.json`) : backlog.has(h) || `${h}: no row in docs/LESSONS-TESTS.md`);
       }
+      // Dec 25: in Safari's engine (WebKitGTK 2.52) a picture with a soft shadow, far down the page and not drawn yet, also paints
+      // that shadow's box at the top left corner of the screen: a grey square behind the logo on /visas and /together. On a layer of
+      // its own it doesn't. The blurred shadow on the ground under the globe did the same; it is a gradient now.
+      {
+        const rules = ["site/visas.css", "site/world.css"].flatMap(f => [...readFileSync(f, "utf8").matchAll(/([^{}\n]+)\{([^{}]*[^-]filter:\s*(?:drop-shadow|blur)[^{}]*)\}/g)].map(m => [f, m[1].trim(), m[2]] as const)).filter(([, sel]) => !/\.vz-out$/.test(sel));   // the card itself opens on the screen
+        forEvery("look: a picture's soft shadow is on a layer of its own", rules, ([f, sel, body]) => /will-change:\s*filter/.test(body) || `${f} ${sel}: a filter without will-change: filter`);
+      }
       // Dec 25: two functions the public may call went on the test's list and not on the list security_posture() reads every
       // night, so the live database would have raised a task about them. The two lists name the same functions.
       {
