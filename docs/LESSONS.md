@@ -15851,3 +15851,10 @@ walk's list.
 Rule: a check CI calls by its file is either run by `scripts/ci-local.mjs` or on its `NOT_HERE` list with the reason, and
 `npm run test:lessons` compares the two. A push that touches the website runs `npm run test:buy`. A page that gains a form is added to
 that walk in the same commit.
+
+## 2026-12-25: a check that the globe turns failed on a busy machine, where the globe rests on purpose
+What was wrong: `npm run test:globe` counted the frames the globe drew in 600 ms. Beside another browser suite on two processors the frames
+came slowly, the globe did what it does on a slow phone (it holds still and stays sharp), and the count was 1. The same tree had passed
+half an hour before, so a push that was right was held for a round of checks.
+Rule: a check of what something does when all is well gives it a clock that says all is well, and waits for the thing instead of counting
+in a fixed time. What it does when the machine is slow is a check of its own, with a slowness of its own making (check 12 there).

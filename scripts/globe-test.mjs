@@ -331,7 +331,10 @@ for (const up of ["off", "blank"]) { // 8. no server
 }
 { // 11. less motion, and off the screen
   const p = await open("/together", { w: 1280, h: 800, reducedMotion: "reduce" }); await ready(p); await p.waitForTimeout(700); const a = await p.evaluate(() => window.__frames); await p.waitForTimeout(900); const c = await p.evaluate(() => window.__frames);
-  const q = await open("/together", { w: 1280, h: 800 }); await ready(q); await q.waitForTimeout(1500); const s = await q.evaluate(() => window.__frames); await q.waitForTimeout(600); const s2 = await q.evaluate(() => window.__frames); await q.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" })); await q.waitForTimeout(500); const d = await q.evaluate(() => window.__frames); await q.waitForTimeout(700); const e = await q.evaluate(() => window.__frames);
+  // on a machine that can't keep up the globe rests, as it should (12): so here a frame is 16 ms long however long this machine
+  // took over it, and the frames are waited for, not counted in a fixed time
+  const q = await open("/together", { w: 1280, h: 800 }); await q.addInitScript(() => { const f = window.requestAnimationFrame; let t = 0; window.requestAnimationFrame = x => f.call(window, now => { t = t ? t + 16 : now; x(t); }); }); await q.reload(); await ready(q); await q.waitForTimeout(1500);
+  const s = await q.evaluate(() => window.__frames); await q.waitForFunction(n => window.__frames > n + 3, s, { timeout: 20000 }).catch(() => {}); const s2 = await q.evaluate(() => window.__frames); await q.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" })); await q.waitForTimeout(500); const d = await q.evaluate(() => window.__frames); await q.waitForTimeout(700); const e = await q.evaluate(() => window.__frames);
   ok(c - a <= 1, "with less motion asked for it holds still", `${c - a} frames`); ok(s2 - s > 3 && e - d <= 1, "it turns while it is looked at and draws nothing off the screen", JSON.stringify([s2 - s, e - d]));
   await p.context().close(); await q.context().close();
 }
