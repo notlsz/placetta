@@ -371,5 +371,12 @@ for (const r of results) {
   for (const f of r.fails.slice(0, 25)) console.log(`       ${f}`);
   if (r.fails.length > 25) console.log(`       … and ${r.fails.length - 25} more`);
 }
+// /why says how many official PDFs Odelia fills and how many answers were read back off them (scripts/seo/forms-count.json).
+// The numbers are a full run's own: `--count` writes them, and a page that claims more than this run did fails the run.
+if (!only.length) {
+  const did = { forms: new Set(results.filter(r => !r.fails.length).map(r => MAPS[r.id]?.pdf ?? r.id)).size, answers: results.filter(r => !r.fails.length).reduce((n, r) => n + r.writes, 0) }, at = "scripts/seo/forms-count.json";
+  if (argv.includes("--count")) { writeFileSync(at, JSON.stringify(did) + "\n"); console.log(`${at}: ${did.forms} PDFs, ${did.answers} answers read back`); }
+  else { const said = JSON.parse(readFileSync(at, "utf8")); if (said.forms > did.forms || said.answers > did.answers) { bad++; console.log(`FAIL /why claims ${said.forms} PDFs and ${said.answers} answers; this run read back ${did.answers} on ${did.forms}. Run npm run test:forms -- --count, then npm run seo.`); } }
+}
 console.log(`\n${results.length - bad} of ${results.length} forms filled and read back correctly${pngDir ? `; filled PDFs and pages in ${pngDir}` : ""}`);
 if (bad) process.exitCode = 1;

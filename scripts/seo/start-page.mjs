@@ -17,6 +17,9 @@ const { SIMPLE, PLAN_STORE_YEAR_USD, PLAN_STORE_YEAR_SAVES_USD, planChargeUsd, p
 
 /** The most stores one checkout takes (supabase/functions/buy/logic.ts MAX_STORES; scripts/pay-walk.mjs holds the two together). */
 export const MAX = 50;
+/** What a stranger starts on: by the month, so the first payment is one month's and not a year's (Dec 24). Yearly is beside
+ *  it with what it saves. site/start.js reads the choice from the page, so this is the only place it's set. */
+export const FIRST = "month";
 const num = n => n.toLocaleString("en-US"), usd = n => "$" + num(n);
 
 /** The renewal terms as two templates, one store and several, cut from the words the checkout keeps. Filled back in for
@@ -50,7 +53,7 @@ const WORDS = {
     know: [["What isn't in the price?", LICENSE_LINE.en],
       ["Can I stop?", "Yes, in Settings, Billing, with one click. Your plan runs to the end of the term you paid for, and that term isn't refunded."],
       ["A question first?", `Write to <a href="mailto:support@placetta.com">support@placetta.com</a>.`]],
-    free: "Not ready to pay? See your plan free", barP: `${usd(PLAN_STORE_YEAR_USD)} a store a year`, barS: "Billed yearly", nojs: `This page needs JavaScript to take a payment. Write to <a href="mailto:support@placetta.com">support@placetta.com</a> and we'll send you an invoice.`,
+    free: "Not ready to pay? See your plan free", barP: `${usd(FIRST === "month" ? SIMPLE.planStoreMonthlyUsd : PLAN_STORE_YEAR_USD)} a store a year`, barS: FIRST === "month" ? "Billed monthly" : "Billed yearly", nojs: `This page needs JavaScript to take a payment. Write to <a href="mailto:support@placetta.com">support@placetta.com</a> and we'll send you an invoice.`,
   },
   zh: {
     h: "让下一家店顺利开业。", lead: "Odelia 找出需要的每一项执照，按顺序办理，您点头后才提交。",
@@ -70,7 +73,7 @@ const WORDS = {
     know: [["价格不包含什么？", LICENSE_LINE.zh],
       ["可以停用吗？", "可以，在“设置 > 账单”中点一下即可。方案会用到已付款周期结束，该周期的费用不予退还。"],
       ["想先问问？", `请写信至 <a href="mailto:support@placetta.com">support@placetta.com</a>。`]],
-    free: "还没准备好付款？先免费查看计划", barP: `每家门店每年 ${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} 美元`, barS: "按年付费", nojs: `本页需要启用 JavaScript 才能付款。请写信至 <a href="mailto:support@placetta.com">support@placetta.com</a>，我们会给您发送账单。`,
+    free: "还没准备好付款？先免费查看计划", barP: `每家门店每年 ${FIRST === "month" ? SIMPLE.planStoreMonthlyUsd : PLAN_STORE_YEAR_USD.toLocaleString("en-US")} 美元`, barS: FIRST === "month" ? "按月付费" : "按年付费", nojs: `本页需要启用 JavaScript 才能付款。请写信至 <a href="mailto:support@placetta.com">support@placetta.com</a>，我们会给您发送账单。`,
   },
 };
 
@@ -83,7 +86,7 @@ export function startBody(l, T) {
   const w = WORDS[l], id = k => `st-${k}-${l}`, zh = l === "zh", inside = [1, 2, 3, 4, 5, 6].map(n => T["price.i" + n]);
   if (inside.some(x => !x)) throw new Error("/start: the landing's pricing card no longer says what the plan includes (price.i1 to price.i6)");
   const cfg = { year: { month: PLAN_STORE_YEAR_USD, unit: PLAN_STORE_YEAR_USD, terms: termsOf("year", l) }, month: { month: SIMPLE.planStoreMonthlyUsd, unit: SIMPLE.planStoreMonthlyUsd, terms: termsOf("month", l) }, max: MAX, chain: SIMPLE.chainMinStores, saves: PLAN_STORE_YEAR_SAVES_USD };
-  const opt = (v, name, why, per) => `<label class="st-opt"><input type="radio" name="interval" value="${v}"${v === "year" ? " checked" : ""}><span class="st-opt-n">${name}</span><b class="st-opt-p">${usd(per)}</b><span class="st-opt-w"${v === "year" ? ` data-saves="${why}"` : ""}>${why.replace("{p}", num(PLAN_STORE_YEAR_SAVES_USD))}</span><span class="st-opt-u">${v === "year" ? w.peryr : w.per}</span></label>`;
+  const opt = (v, name, why, per) => `<label class="st-opt"><input type="radio" name="interval" value="${v}"${v === FIRST ? " checked" : ""}><span class="st-opt-n">${name}</span><b class="st-opt-p">${usd(per)}</b><span class="st-opt-w"${v === "year" ? ` data-saves="${why}"` : ""}>${why.replace("{p}", num(PLAN_STORE_YEAR_SAVES_USD))}</span><span class="st-opt-u">${v === "year" ? w.peryr : w.per}</span></label>`;
   return `<div class="gv-w st" data-start data-l="${zh ? 1 : 0}" data-cfg='${JSON.stringify(cfg).replace(/'/g, "&#39;")}'>
 <header class="st-head">
 <h1 data-h>${w.h}</h1>
@@ -101,13 +104,13 @@ export function startBody(l, T) {
 <form class="st-card" data-pay novalidate aria-labelledby="${id("card")}">
 <div class="st-what"><img src="/img/services/open.webp" alt="" width="76" height="76" fetchpriority="high"><p><b id="${id("card")}" data-title>${w.card}</b><span>${w.plan}</span></p></div>
 <p class="st-back" data-back role="status" hidden></p>
-<div class="st-opts" role="radiogroup" aria-label="${w.pay}">${opt("year", w.year, w.saves, PLAN_STORE_YEAR_USD)}${opt("month", w.month, w.any, SIMPLE.planStoreMonthlyUsd)}</div>
+<div class="st-opts" role="radiogroup" aria-label="${w.pay}">${opt("month", w.month, w.any, SIMPLE.planStoreMonthlyUsd)}${opt("year", w.year, w.saves, PLAN_STORE_YEAR_USD)}</div>
 <div class="st-n"><p><b id="${id("n")}">${w.stores}</b><span>${w.chain}</span></p><div class="st-step" role="group" aria-labelledby="${id("n")}"><button type="button" data-step="-1" aria-label="${w.fewer}" disabled><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><output data-stores aria-live="polite">1</output><button type="button" data-step="1" aria-label="${w.more}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8h9M8 3.5v9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
-<p class="st-due"><span>${w.due}</span><b data-due>${usd(PLAN_STORE_YEAR_USD)}</b></p>
+<p class="st-due"><span>${w.due}</span><b data-due>${usd(cfg[FIRST].unit)}</b></p>
 <p class="st-plus" data-plus data-some="${w.plus}" data-every="${w.all}">${w.plus}</p>
-<label class="st-agree" data-agree><input type="checkbox" data-tick aria-describedby="${id("ask")}"><span><span data-terms>${planTerms("year", 1)[l]}</span> <b>${consentLine[l]}</b></span></label>
+<label class="st-agree" data-agree><input type="checkbox" data-tick aria-describedby="${id("ask")}"><span><span data-terms>${planTerms(FIRST, 1)[l]}</span> <b>${consentLine[l]}</b></span></label>
 <p class="st-ask" id="${id("ask")}" data-ask role="alert" hidden>${w.ask}</p>
-<button class="gv-btn st-pay" type="submit" data-go data-t="${w.btn}">${w.btn.replace("{p}", usd(PLAN_STORE_YEAR_USD))}</button>
+<button class="gv-btn st-pay" type="submit" data-go data-t="${w.btn}">${w.btn.replace("{p}", usd(cfg[FIRST].unit))}</button>
 <div class="st-xp" data-wallets hidden></div>
 <p class="gv-status st-status" data-status role="status" aria-live="polite"></p>
 <p class="st-other" data-other hidden><a class="st-free" data-acct href="/app/?account=1">${w.other}</a></p>
@@ -120,5 +123,5 @@ export function startBody(l, T) {
 <section class="st-next" aria-labelledby="${id("next")}"><h2 id="${id("next")}">${w.nextH}</h2><ol>${w.next.map(([a, b], i) => `<li><span class="st-i" aria-hidden="true">${i + 1}</span><p><b>${a}</b><span>${b}</span></p></li>`).join("")}</ol></section>
 <section class="st-know" aria-labelledby="${id("know")}"><h2 id="${id("know")}">${w.knowH}</h2><dl>${w.know.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join("")}</dl><p><a class="st-free" data-free href="${zh ? "/zh" : "/"}?start=plan">${w.free}</a></p></section>
 </div>
-<div class="st-bar" data-bar aria-hidden="true"><p><b data-bar-p>${w.barP}</b><span data-bar-s>${w.barS}</span></p><button type="button" class="gv-btn" data-bar-go tabindex="-1">${w.btn.replace("{p}", usd(PLAN_STORE_YEAR_USD))}</button></div>`;
+<div class="st-bar" data-bar aria-hidden="true"><p><b data-bar-p>${w.barP}</b><span data-bar-s>${w.barS}</span></p><button type="button" class="gv-btn" data-bar-go tabindex="-1">${w.btn.replace("{p}", usd(cfg[FIRST].unit))}</button></div>`;
 }

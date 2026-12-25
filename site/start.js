@@ -67,7 +67,7 @@
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1), num = n => n.toLocaleString("en-US");
   const put = (s, o) => Object.keys(o).reduce((x, k) => x.split("{" + k + "}").join(o[k]), s);
   const cfgs = roots.map(r => JSON.parse(r.dataset.cfg)), MAX = cfgs[0].max;
-  const S = { kind: "", city: "", typed: "", stores: 1, interval: "year", agreed: false, asked: false, all: false, busy: false, back: false };
+  const S = { kind: "", city: "", typed: "", stores: 1, interval: (roots[0].querySelector("input[name=interval]:checked") || { value: "month" }).value, agreed: false, asked: false, all: false, busy: false, back: false };
   const here = () => roots.find(r => r.offsetParent !== null) || roots[0];
   const usdOf = (l, n) => (l ? num(n) + " 美元" : "$" + num(n));
 
@@ -111,13 +111,17 @@
   /* ---- drawing: the words change in place, so nothing a person is touching is redrawn under them */
   const text = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
   const first = roots.map(r => ({ h: r.querySelector("[data-h]").textContent, lead: r.querySelector("[data-lead]").textContent, title: r.querySelector("[data-title]").textContent }));
+  /* a link that names a store ("coffee shop in Seattle", or its two slugs) has the headline right before the lists have
+     arrived, so nothing under it moves when they do. The words are the link's, so they're letters only, and once the lists
+     are here only a business and a city they hold are ever shown */
+  const told = () => { const m = S.kind && S.city ? [0, S.kind.replace(/-/g, " "), S.city.replace(/-/g, " ")] : /^([a-z][a-z '&-]{2,38}) in ([a-z][a-z .'-]{1,38})$/i.exec(S.typed); return !idx && m ? { k: m[1].toLowerCase(), c: m[2].replace(/(^|[ -])([a-z])/g, (x, a, b) => a + b.toUpperCase()) } : null; };
   function draw() {
     const c = cityOf(), k = kindOf(), got = c && plans[S.city] && plans[S.city].got, kd = got && k && got.g[S.kind];
     roots.forEach((r, i) => {
       const l = +r.dataset.l, W = WORDS[l ? "zh" : "en"], C = cfgs[i][S.interval], $ = s => r.querySelector(s), name = k && ((CALL[S.kind] || [])[l] || k[1 + l]);
       const ks = $("[data-kind]"), cs = $("[data-city]"); ks.value = S.kind; cs.value = S.city;
       ks.parentElement.classList.toggle("none", !S.kind); cs.parentElement.classList.toggle("none", !S.city);
-      text($("[data-h]"), c && k ? put(W.h, { k: name, c: c[1 + l] }) : first[i].h);
+      text($("[data-h]"), c && k ? put(W.h, { k: name, c: c[1 + l] }) : !l && told() ? put(W.h, told()) : first[i].h);
       text($("[data-lead]"), kd ? put(got.partial ? W.part : W.lead, { n: kd.f.length, a: kd.k }) : first[i].lead);
       text($("[data-title]"), c && k ? put(W.title, { k: l ? name : cap(name), c: c[1 + l] }) : S.typed && !(c && k) ? S.typed : first[i].title);
       list($("[data-list]"), $("[data-rows]"), kd, got, l, W);
@@ -280,7 +284,7 @@
   if (paid && /^cs_(test|live)_[A-Za-z0-9]{8,200}$/.test(paid.id || "")) for (const r of roots) {   // paid already on this browser: the way in, never a second payment
     r.querySelector("[data-pay]").hidden = true; r.querySelector("[data-paid]").hidden = false; r.querySelector("[data-open]").href = "/app/?paid=" + encodeURIComponent(paid.id);
   }
-  if (was) Object.assign(S, { typed: String(was.typed || "").slice(0, 160), stores: Math.min(MAX, Math.max(1, Math.round(+was.stores) || 1)), interval: was.interval === "month" ? "month" : "year" });
+  if (was) Object.assign(S, { typed: String(was.typed || "").slice(0, 160), stores: Math.min(MAX, Math.max(1, Math.round(+was.stores) || 1)), interval: /^(year|month)$/.test(was.interval) ? was.interval : S.interval });
   if (/^\d{1,2}$/.test(q.get("stores") || "")) S.stores = Math.min(MAX, Math.max(1, +q.get("stores")));
   if (/^(year|month)$/.test(q.get("billing") || "")) S.interval = q.get("billing");
   S.back = q.has("back");
