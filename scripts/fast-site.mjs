@@ -15,6 +15,8 @@ import postcss from "postcss";
  *       does every picture a page or a sheet names (site/img, logos, media): the edge keeps a picture for a day and serves
  *       it stale for a week, so one changed in place is asked for at a new address and nobody is shown the old one
  *       (docs/LESSONS.md, 2026-12-20 and 2026-12-23). A picture named only by a script is not: it still gets a new name.
+ *       A script that another script loads (`x.src = "/snow.js"`) is asked for by its content's hash too, so what was shipped
+ *       is what a returning visitor sees: the snow was kept for four hours, the language button's code for a day.
  *    4. A photo with an AVIF copy beside it (a third to a fifth of the JPEG) is offered as that copy; the one a page opens
  *       with is asked for from the head.
  *    5. The page a visitor points at is built ahead, whole, in the background (speculation rules, "prerender"), so the
@@ -77,7 +79,7 @@ export function picturesNamed(text, name) {
 
 export function fastSite(root) {
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => { const p = join(dir, d.name); return d.isDirectory() ? (p === join(root, "app") || p === join(root, "trip") ? [] : walk(p)) : p.endsWith(".html") ? [p] : []; });
-  const files = new Map(), guides = join(root, "guides") + "/", stats = { pages: 0, inlined: 0, split: 0, first: 0 };
+  const files = new Map(), guides = join(root, "guides") + "/", stats = { pages: 0, inlined: 0, split: 0, first: 0, told: 0 };
   const load = (abs) => { if (!files.has(abs)) { const f = join(root, abs); files.set(abs, existsSync(f) && statSync(f).isFile() ? readFileSync(f, "utf8") : null); } return files.get(abs); };
   const hash = new Map(), versioned = (abs) => { if (!hash.has(abs)) { const c = load(abs); hash.set(abs, c === null ? "" : createHash("sha256").update(c).digest("hex").slice(0, 10)); } return hash.get(abs) ? `${abs}?v=${hash.get(abs)}` : abs; };
   // a picture's address with its bytes' hash; null for what isn't one of the site's own pictures, or isn't there
@@ -91,6 +93,13 @@ export function fastSite(root) {
     const css = load("/" + d.name), named = picturesNamed(css, picture((u) => (u.startsWith("/") ? u : "/" + posix.join("", u))));
     if (named !== css) { files.set("/" + d.name, named); writeFileSync(join(root, d.name), named); }
   }
+  // what a script loads is named before the script itself is, so a change in the one is a new address for both
+  const told = new Set(), names = (abs) => {
+    if (told.has(abs)) return; told.add(abs); const js = load(abs); if (js === null) return;
+    const out = js.replace(/(\.src\s*=\s*)(["'`])(\/[\w-]+(?:\.[\w-]+)*\.js)\2/g, (m, a, q, u) => { if (u === abs || load(u) === null) return m; names(u); stats.told++; return `${a}${q}${versioned(u)}${q}`; });
+    if (out !== js) { files.set(abs, out); writeFileSync(join(root, abs), out); }
+  };
+  for (const d of readdirSync(root, { withFileTypes: true })) if (d.isFile() && d.name.endsWith(".js")) names("/" + d.name);
   const shell = join(root, "app", "index.html"), ahead = existsSync(shell) ? [...readFileSync(shell, "utf8").matchAll(/(?:src|href)="(\/app\/assets\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]) : [];
   if (ahead.length) { files.set("/warm.js", warm(ahead)); writeFileSync(join(root, "warm.js"), warm(ahead)); }
   if (existsSync(shell)) writeFileSync(shell, appShell(readFileSync(shell, "utf8"), load, signInNames((f) => readFileSync(new URL("../" + f, import.meta.url), "utf8"))));
@@ -112,7 +121,7 @@ export function fastSite(root) {
     if (ahead.length && !file.startsWith(join(root, "email") + "/")) html = html.replace("</head>", () => `<script defer src="${versioned("/warm.js")}"></script></head>`);
     if (html !== src) { writeFileSync(file, html); stats.pages++; }
   }
-  console.log(`fast: ${stats.pages} pages, ${stats.inlined} small sheets inside their pages, ${stats.split} pages draw their first screen from ${Math.round(stats.first / 1024 / (stats.split || 1))} KB of rules`);
+  console.log(`fast: ${stats.pages} pages, ${stats.inlined} small sheets inside their pages, ${stats.split} pages draw their first screen from ${Math.round(stats.first / 1024 / (stats.split || 1))} KB of rules, ${stats.told} scripts loaded by another asked for by their content`);
   return stats;
 }
 /** What the sign-in screens are drawn by: every word in these files counts as a class they could use. */

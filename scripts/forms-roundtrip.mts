@@ -15,6 +15,8 @@ import { FORMS } from "../src/forms/registry.ts";
 import { MAPS } from "../src/forms/maps/index.ts";
 import { fillForm, fillMapped, fillOfficial, valuesOf } from "../src/forms/fill.ts";
 import { readBack } from "../src/forms/readback.ts";
+import { packWith } from "../src/forms/pdfZip.ts";
+import { deflateSync } from "node:zlib";
 import { layout, pdfLibWriter, writeAnswers, type FormMap, type Spot, type Writer } from "../src/forms/boxes.ts";
 import { addressProblems } from "../src/forms/addressCheck.ts";
 import type { Field } from "../src/model.ts";
@@ -344,6 +346,23 @@ for (const id of ids) {
     if (r) r.fails.push(fail); else results.push({ id, kind: "?", lines: 0, mapped: 0, unmapped: 0, writes: 0, fails: [fail] });
   }
 }
+/* The server packs a filled file with its runtime's own zlib (src/forms/pdfZip.ts): every mapped form once more that way.
+   The app's read-back (pdf-lib unpacks it) finds nothing wrong, and another reader (pdf.js) reads the same words off it
+   as off the file packed here before the swap. Last, because the swap holds for the rest of the process. */
+const packed: [string, Field[], string][] = [];
+const load = async (file: string) => new Uint8Array(readFileSync(`public/forms/${file}`)), readAs = async (pdf: Uint8Array) => (await textItems(pdf)).items.map(page => page.map(x => x.str).join(" ")).join("\n");
+for (const id of ids.filter(x => MAPS[x] && !CODE[x])) {
+  const form = FORMS.find(f => f.id === id)!, fields: Field[] = form.fields.map(f => ({ id: f.id, label: f.label, value: sample(form, f, "b") })), app = await fillForm(id, fields, load);
+  if (app) packed.push([id, fields, await readAs(app.pdf)]);
+}
+let natively = 0;
+packWith(await import("pdf-lib"), b => { natively++; return deflateSync(b); });
+for (const [id, fields, before] of packed) {
+  const r = results.find(x => x.id === id)!, n = natively, app = (await fillForm(id, fields, load))!;
+  if (natively === n) r.fails.push("[server's packing] nothing went through it: pdf-lib's insides changed (src/forms/pdfZip.ts)");
+  for (const x of (await readBack(id, app)).issues) r.fails.push(`[server's packing] the read-back finds ${x.id} ${x.kind}`);
+  if (await readAs(app.pdf) !== before) r.fails.push("[server's packing] another reader reads other words off it");
+}
 let bad = 0;
 for (const r of results) {
   const ok = !r.fails.length;
@@ -351,6 +370,13 @@ for (const r of results) {
   console.log(`${ok ? "ok  " : "FAIL"} ${r.id.padEnd(26)} ${r.kind.padEnd(19)} lines ${String(r.lines).padStart(2)}  mapped ${String(r.mapped).padStart(2)}  no place ${String(r.unmapped).padStart(2)}  writes checked ${r.writes}`);
   for (const f of r.fails.slice(0, 25)) console.log(`       ${f}`);
   if (r.fails.length > 25) console.log(`       … and ${r.fails.length - 25} more`);
+}
+// /why says how many official PDFs Odelia fills and how many answers were read back off them (scripts/seo/forms-count.json).
+// The numbers are a full run's own: `--count` writes them, and a page that claims more than this run did fails the run.
+if (!only.length) {
+  const did = { forms: new Set(results.filter(r => !r.fails.length).map(r => MAPS[r.id]?.pdf ?? r.id)).size, answers: results.filter(r => !r.fails.length).reduce((n, r) => n + r.writes, 0) }, at = "scripts/seo/forms-count.json";
+  if (argv.includes("--count")) { writeFileSync(at, JSON.stringify(did) + "\n"); console.log(`${at}: ${did.forms} PDFs, ${did.answers} answers read back`); }
+  else { const said = JSON.parse(readFileSync(at, "utf8")); if (said.forms > did.forms || said.answers > did.answers) { bad++; console.log(`FAIL /why claims ${said.forms} PDFs and ${said.answers} answers; this run read back ${did.answers} on ${did.forms}. Run npm run test:forms -- --count, then npm run seo.`); } }
 }
 console.log(`\n${results.length - bad} of ${results.length} forms filled and read back correctly${pngDir ? `; filled PDFs and pages in ${pngDir}` : ""}`);
 if (bad) process.exitCode = 1;

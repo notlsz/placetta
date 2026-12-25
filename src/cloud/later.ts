@@ -1,11 +1,19 @@
-/** A part of the app that isn't there any more, because a new version went live while the sign-in screen was open: load
- *  the new version, once a minute at most. Only for what opens before a workspace does, when nothing can be lost. */
+/** A part of the app that isn't there: a new version went live while this screen was open, and the old part is gone; or it went
+ *  live seconds ago, and the new part hasn't reached the server nearest this person yet (docs/LESSONS.md, 2026-12-24).
+ *  Loading the page again settles the first at once and the second within seconds, so it is loaded again at once, then after
+ *  3, 6 and 12 seconds, with the screen still saying it is opening, and only then said to be broken. Counted over two
+ *  minutes. Only for what opens before a workspace does, when nothing can be lost. */
+const WAITS = [0, 3000, 6000, 12000];
+let going = false;   // several parts ask at once, and one missing file fails them all: it's one loading again, not one each
 const orReload = <T,>(load: () => Promise<T>) => (): Promise<T> => load().catch((e: unknown) => {
-  const at = "placetta-reloaded";
-  try { if (Date.now() - Number(sessionStorage.getItem(at) ?? 0) < 60_000) throw e; sessionStorage.setItem(at, String(Date.now())); } catch { throw e; }
-  if (navigator.onLine === false) throw e;
-  location.reload();
-  return new Promise<T>(() => undefined);
+  const at = "placetta-reloaded", never = new Promise<T>(() => undefined); if (going) return never; let n = 0, since = Date.now();
+  try {
+    const [times, from] = (sessionStorage.getItem(at) ?? "").split(",").map(Number);
+    if (times > 0 && Date.now() - from < 120_000) { n = times; since = from; }
+    if (n >= WAITS.length || navigator.onLine === false) throw e;
+    sessionStorage.setItem(at, `${n + 1},${since}`);
+  } catch { throw e; }
+  going = true; setTimeout(() => location.reload(), WAITS[n]); return never;
 });
 /** The app's whole stylesheet. The page arrives with sign-in's own rules inside it and only names this sheet
  *  (scripts/fast-site.mjs appShell), so it never shares the line with the form's code: it's asked for with the first part

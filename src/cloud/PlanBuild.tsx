@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AgentBot } from "../Bot";
 import type { Lang } from "../i18n";
 import type { Workspace } from "../model";
@@ -10,6 +10,8 @@ import { estimateSay } from "../smart";
 import { HingeLine } from "../OpeningEstimate";
 import { placeLabel, zhPlace } from "../plan/line";
 import { SIMPLE } from "../pricing.ts";
+import { Guard } from "../SafeBoundary";
+import { pictured } from "../road/ahead.ts";
 import "../firstrun.css";
 
 /* Right after what and where: Odelia builds the plan in front of the owner (Devin's first session: give it the task,
@@ -24,13 +26,17 @@ import "../firstrun.css";
    cards: every figure is from the plan (src/firstRun.ts), and the list carries only one number per row. */
 
 const STEP_MS = 100, MAX_MS = 1600;
+/** Their own store on the day it opens, with its name over the door: over a visitor's list, for the kinds of store the photographs are of. */
+const Ahead = lazy(() => import("../road/Ahead"));
 
-export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext, onSkip, onStart, visitor, actions }: {
+export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext, onSkip, onStart, visitor, brand = "", onBrand, actions }: {
   lang: Lang; ws: Workspace; place: string; instant?: boolean; busy: boolean; err: string; onBack: () => void; onNext: () => void; onSkip: () => void;
   /** Before sign-up (src/cloud/Root.tsx PlanFirst): the plan is the same; the buttons save it, and the hint says what an account adds. */
   visitor?: boolean;
   /** The visitor's first choice: the website's pay page, with this store on it (/start). Saving the plan free is the second. */
   onStart?: () => void;
+  /** What a visitor calls their store, and what to do when they say: given, their plan opens on a picture of it. */
+  brand?: string; onBrand?: (name: string) => void;
   /** In place of the buttons and their hint: the paywall's plan (src/cloud/Paywall.tsx) under the same free plan. */
   actions?: ReactNode;
 }) {
@@ -49,6 +55,7 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
     return () => window.clearTimeout(t);
   }, [shown, apps.length]);
   const done = shown >= apps.length;
+  const pic = !!visitor && !!onBrand && pictured(ws);
   // who does it, in a word or two (the full route is the row's title, as the approval card states it: src/approvalRoute.ts)
   const WHO: Record<Who, [string, string]> = {
     odelia: zh ? ["Odelia 提交", "Odelia 直接提交"] : ["Odelia files", "Odelia files it herself"],
@@ -77,21 +84,22 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
   // the city as the owner reads it: 洛杉矶, not Los Angeles, CA
   const at = zh ? zhPlace(place) ?? placeLabel(place) : placeLabel(place);
   return (
-    <div className="gate-card wide pv" data-plan-build={done ? "done" : "building"}>
-      {done ? (
-        <header className="pv-head">
+    <div className={"gate-card wide pv" + (pic ? " pv-pic" : "")} data-plan-build={done ? "done" : "building"}>
+      {/* the answer keeps its place while the list is found, unseen, so nothing under it moves when it appears */}
+      <div className="pv-top">
+        <header className="pv-head" data-wait={!done || undefined} aria-hidden={!done || undefined}>
           <h1 aria-live="polite">{zh ? `在${/^[A-Za-z0-9]/.test(at) ? " " + at + " " : at}开业需要 ${n} 项执照和许可` : `${n} license${n === 1 ? "" : "s"} to open in ${at}`}</h1>
           <p className="pv-facts">
             {f.opening && <span>{zh ? "预计开业" : "Opening"} <b>{fmtDay(f.opening, lang, true)}</b></span>}
             {f.published > 0 && <span>{zh ? "机构费用" : "Agency fees"} <b>{money(f.agencyUSD)}</b> <small>{f.unpublished ? (zh ? `另有 ${f.unpublished} 项由机构定价` : `plus ${f.unpublished} set by the agency`) : (zh ? "全部已公布" : "all published")}</small></span>}
           </p>
         </header>
-      ) : (
-        <header className="pv-building">
+        {!done && <header className="pv-building">
           <span className="pv-bot" aria-hidden="true"><AgentBot size={40} busy interactive={false} /></span>
           <p aria-live="polite"><b>{zh ? "Odelia 正在梳理您的计划…" : "Odelia is building your plan…"}</b> {zh ? `已找到 ${shown} 项` : `Found ${shown} so far`}</p>
-        </header>
-      )}
+        </header>}
+      </div>
+      {pic && <Guard quiet><Suspense fallback={<div className="rd-stage rd-ahead" aria-hidden="true" />}><Ahead ws={ws} lang={lang} done={done} brand={brand} onBrand={onBrand!} /></Suspense></Guard>}
       <ul className="pv-list" aria-label={zh ? "开业所需的执照和许可，按机构要求的顺序" : "Licenses and permits to open, in the order the agencies want them"}>
         {apps.slice(0, shown).map((a, i) => {
           const who = whoFiles(a), fe = fee(a), [word, full] = WHO[who];

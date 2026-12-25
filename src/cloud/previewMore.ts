@@ -8,6 +8,7 @@
  * staff email (mei@placetta.com is Mei); the database keeps it in
  * staff_emails.first_name.
  * ------------------------------------------------------------------ */
+import { oneBusinessDay } from "../escalate";
 
 type Row = Record<string, unknown> & { id?: string | number };
 type Claims = { sub: string; aal: string };
@@ -31,14 +32,6 @@ const code8 = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => C
 const hex = (n: number) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, "0")).join("");
 async function sha256(s: string) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(d), b => b.toString(16).padStart(2, "0")).join(""); }
 const firstName = (email: string) => { const p = email.split("@")[0].split(/[._-]/)[0]; return /^[a-z]{2,20}$/i.test(p) ? p[0].toUpperCase() + p.slice(1).toLowerCase() : null; };
-/** One business day later; a weekend request is due Monday evening (New York time is close enough for the preview). */
-export function oneBusinessDay(at: Date): Date {
-  const d = new Date(at), wd = d.getDay();
-  if (wd === 6 || wd === 0) { d.setDate(d.getDate() + (wd === 6 ? 2 : 1)); d.setHours(18, 0, 0, 0); return d; }
-  d.setDate(d.getDate() + 1);
-  if (d.getDay() === 6) d.setDate(d.getDate() + 2);
-  return d;
-}
 const pctl = (xs: number[], p: number) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b), i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return Math.round((s[lo] + (s[hi] - s[lo]) * (i - lo)) * 10) / 10; };
 const r1 = (n: number) => Math.round(n * 10) / 10, r4 = (n: number) => Math.round(n * 1e4) / 1e4;
 

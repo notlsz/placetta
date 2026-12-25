@@ -1299,7 +1299,11 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         // Maryland's foreign LLC registration and Chicago's mobile food page were found at their new addresses.)
         // (2026-12-23, later: Maryland's Articles came off: the new revision (Charter Legal I Rev. 05/2026) is the copy
         // the app fills, mapped box by box, and its fee line is quoted from dat.maryland.gov/media/155.)
-        const KNOWN_MOVED = ["major:cn-trademark"];
+        // (2026-12-24. On: Mississippi's employer FAQ (`ms-mdes-ui`). It hasn't moved: after a cyberattack the department
+        // took down "our website at mdes.ms.gov and all online employment, unemployment, and tax services"
+        // (mdes.ms.gov/important-update, read that day), so every old address answers 404 under a three-page site. It
+        // comes off when the FAQ is read again at its address; its last-seen day, December 13, stands until then.)
+        const KNOWN_MOVED = ["major:cn-trademark", "ms-mdes-ui"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
@@ -1358,6 +1362,30 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         // (a gone page answers 404 one run and 403 the next, so "still gone" is: still carried on its last-seen day)
         forEvery("moved pages: the named list only holds pages not read again since", KNOWN_MOVED, id =>
           log.some(e => e.id === id && /last seen/.test(e.note ?? "")) || `${id}: read again in scripts/eval/proof-log.json; take it off KNOWN_MOVED`);
+        // Dec 24: Virginia's Employment Commission replaced iFile/iReg (on the tax department's site) with its own Employer
+        // Self Service. The re-read saw the sentence leave the page that day; the old name was also in the step's words,
+        // in the address the filer opens and in a gold case, and nothing ties those to the sentence. And the gold cases'
+        // own sentences (scripts/eval/strict) had not been read since October 22: the daily re-read never read them,
+        // so New York's reworded page went unseen for as long. A name an agency retired is gone from every place that
+        // carried it, and the gold cases are read on the days the library is.
+        {
+          const RETIRED: [string, RegExp, string][] = [["va-vec", /\biFile\b|\biReg\b|business\.tax\.virginia\.gov/i, "Employer Self Service (employerselfservice.vec.virginia.gov)"]];
+          const gold = readdirSync("scripts/eval/strict").filter(f => f.endsWith(".json")).map(f => readFileSync(`scripts/eval/strict/${f}`, "utf8"));
+          const rowOf = (text: string, id: string) => { const i = text.indexOf(`"key": "${id}"`); return i < 0 ? "" : text.slice(i, text.indexOf("}", i)); };
+          forEvery("retired names: a portal an agency replaced is named nowhere: the step's words, its sentence, the address the filer opens, the gold cases", RETIRED, ([id, old, now]) => {
+            const f = FORMS.find(x => x.id === id), d = (DEST as Record<string, unknown>)[id];
+            const where = [["the step", JSON.stringify([f?.how, f?.url, f?.proof?.quote])], ["the filer's destination", JSON.stringify(d ?? "")], ...gold.map(g => ["a gold case", rowOf(g, id)])].filter(([, text]) => old.test(text)).map(([name]) => name);
+            return (!!f && where.length === 0) || `${id}: ${f ? where.join(", ") + " still name" : "the form is gone; take the row off RETIRED, which named"} what the agency replaced with ${now}`;
+          });
+          const strict = JSON.parse(readFileSync("scripts/eval/strict-log.json", "utf8")) as { id: string; checked: string; method: string; note?: string }[];
+          const read = (l: { checked: string; method: string; note?: string }[]) => l.filter(e => e.method === "curl" && !/last seen/.test(e.note ?? ""));
+          const newest = read(log as never).map(e => e.checked).sort().pop() ?? "";
+          const days = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+          forEvery("re-read: a gold case's sentence is read within a week of the library's newest reading", read(strict), e =>
+            days(e.checked, newest) <= 7 || `${e.id}: read ${e.checked}, the library ${newest}; npm run strict:read (npm run proof:read runs it too)`);
+          const scripts = (JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> }).scripts;
+          forEvery("re-read: the command that re-reads the library re-reads the gold cases", [scripts["proof:read"] ?? ""], s => /npm run strict:read/.test(s) || "proof:read no longer runs strict:read");
+        }
       }
       // Dec 5, the jurisdiction sweep's first run: a city's name matched before the country named after it, so "San José,
       // Costa Rica" was planned as California, "Valencia, Venezuela" as Spain, and a Canadian province's name or code was
@@ -6132,6 +6160,14 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
     if (!b) return !must || `"${line}" isn't read`;
     return (a.city === b.city && a.state === b.state && !!whatSaid(line)) || (!must && b.city === "Oakland") || `"${line}" is read as ${readLine(line).place}`;
   });
+}
+
+/* 2026-12-24: a picture that froze the page on a computer with no graphics card. The nightly walk's Stores flow stopped on
+   it at both widths in both languages and said only "Timeout 12000ms exceeded". A flow that stops now says how long the
+   page went without answering (seen: "the page didn't answer for 6.4 s on /app/stores"), so the next one names its cause. */
+{
+  const walk = readFileSync("scripts/qa-walk.mjs", "utf8");
+  forEvery("the walk: a flow that stops says how long the page went without answering", ["entryTypes: [\"longtask\"]", "__qaFroze", "the page didn't answer for", "the page isn't answering at all"], w => walk.includes(w) || `scripts/qa-walk.mjs no longer has ${w}`);
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

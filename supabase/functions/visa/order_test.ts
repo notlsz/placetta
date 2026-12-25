@@ -1,8 +1,9 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { EXPRESS_VERSION, orderRef, preparedFor, visaCheckoutParams, visaExpressParams, visaEmails, visaFromSession, visaOrder, type Data, tripDetails } from "./order.ts";
+import { askedTrip, EXPRESS_VERSION, orderRef, preparedFor, visaCheckoutParams, visaExpressParams, visaEmails, visaFromSession, visaOrder, type Data, tripDetails } from "./order.ts";
 import { preparedText, VISA_LINES } from "../../../src/visas/prepare.ts";
 import { recordVisa } from "./record.ts";
 import { COUNTRY_PRICES, VISA_PRICES, VISA_TIERS, visaKind, visaPrice, visaSellable } from "../../../src/visas/sell.ts";
+import { answerFor, sells } from "../../../src/visas/need.ts";
 import raw from "../../../site/data/visas.json" with { type: "json" };
 
 const data = raw as unknown as Data;
@@ -202,12 +203,31 @@ Deno.test("prepared with no account: every portal route's form answered line for
     assert(!pass.value && pass.yours, `${r.id}: the passport number is the traveler's`);
     assert(pr.attach.some((a) => /invitation/.test(a[0])), `${r.id}: a business trip lists the invitation letter`);
   }
+  // the visa isn't the last thing asked: India's e-Arrival card is the last step, with the government's own address, in
+  // the email too; a country with no such form keeps its own last step
+  const inR = portals.find((x) => x.p.code === "IN")!, last = preparedFor({ route: inR.r.id, to: "IN", from: "US" }, t, data, "mei@example.com")!;
+  assert(/^Before landing: .*e-Arrival card/.test(last.steps.at(-1)![0]) && /^落地前：/.test(last.steps.at(-1)![1]) && /^https:\/\/indianvisaonline\.gov\.in\//.test(last.steps.at(-1)![2] ?? ""), "India: the arrival card is the last step");
+  assert(/6\. Before landing: .*https:\/\/indianvisaonline\.gov\.in\/earrival\//.test(preparedText(last, 0, "India", "PV-AAAA-BBBB")), "and the email says it, with the address");
+  const keR = portals.find((x) => x.p.code === "KE")!;
+  assert(preparedFor({ route: keR.r.id, to: "KE", from: "US" }, t, data, "mei@example.com")!.steps.every((s) => !/Before landing/.test(s[0])), "Kenya: nothing said about a form it doesn't ask for");
   // a route with no online form still says where to apply and answers what it can
   const consular = data.places.flatMap((p) => p.routes.filter((r) => r.sell && !r.portal && !r.only).map((r) => ({ p, r })))[0];
   const pc = preparedFor({ route: consular.r.id, to: consular.p.code, from: "CN" }, t, data, null)!;
   assert(!pc.where.online && pc.where.url === consular.r.url && pc.lines.find((l) => l.id === "vp_email")!.yours, "no email given: that line is the traveler's, never guessed");
-  // a check order and an unknown route: the team prepares those
-  assertEquals(preparedFor({ route: "check", to: "AF", from: "CN" }, t, data, null), null);
+  // a trip Odelia checks first: the traveler's own lines at once, and what that government says as soon as she has read it.
+  // It is never called ready by itself, and until there is a page no step sends anyone to a page that isn't there
+  const kw = preparedFor({ route: "check", to: "KW", from: "CN" }, t, data, "mei@example.com")!;
+  assert(kw.where.url === "" && !kw.rule && !kw.ready && !kw.where.online && kw.lines.length === VISA_LINES.length && kw.steps.every((s) => !/page, above/.test(s[0])), "before she has read it: the lines, no page, no rule");
+  const read = { at: "2026-12-24T19:00:00Z", page: "https://www.moi.gov.kw/visas", facts: [{ kind: "rule", say_en: "Chinese citizens apply for a visit visa online.", say_zh: "中国公民须在线申请访问签证。", quote: "Visit visas are applied for online.", url: "https://www.moi.gov.kw/visas", agency_en: "Ministry of Interior", agency_zh: "内政部" },
+    { kind: "fee", say_en: "It is free.", say_zh: "免费。", quote: "Free", url: "http://not-https.example/x", agency_en: "x", agency_zh: "x" }] };
+  const kr = preparedFor({ route: "check", to: "KW", from: "CN", checked: read }, t, data, "mei@example.com")!;
+  assert(kr.where.url === read.page && kr.rule?.length === 1 && !kr.ready && /page, above/.test(kr.steps[0][0]), "read: her page and the government's sentence, and only from an https page");
+  const said = preparedText(kr, 0, "Kuwait", "PV-AAAA-BBBB");
+  assert(/What the government's own pages say:\n- Chinese citizens apply for a visit visa online\. https:\/\/www\.moi\.gov\.kw\/visas/.test(said) && !/not-https/.test(said) && !/undefined|\n\n\n\n/.test(preparedText(kw, 1, "科威特", "PV-AAAA-BBBB")), "the email says it with the page, and one with nothing read yet has no hole in it");
+  // where a government's own page settles the trip (GOV_SAYS), that page is there from the start
+  assert(/gov\.br\//.test(preparedFor({ route: "check", to: "BR", from: "US" }, t, data, null)!.where.url), "Brazil for an American: the foreign ministry's page at once");
+  assertEquals(preparedFor({ route: "check", to: "ZZ", from: "CN" }, t, data, null), null);
+  // an unknown route: the team prepares it
   assertEquals(preparedFor({ route: "nope", to: consular.p.code, from: "CN" }, t, data, null), null);
   // the email: both languages, the form's address, never a passport number line with a value
   const text = preparedText(preparedFor({ route: portals[0].r.id, to: portals[0].p.code, from: "CN" }, t, data, "mei@example.com")!, 0, "Vietnam", "PV-AAAA-BBBB");
@@ -309,4 +329,50 @@ Deno.test("the website's visitor and first source ride to Stripe, so a payment i
   assertEquals([p["metadata[pl_sid]"], p["metadata[pl_vid]"], p["metadata[pl_src]"]], ["sess-12345678", "vis-12345678", "google/cpcscript"]);
   const bad = visaCheckoutParams(visaOrder({ ...ok, sid: "x", vid: "../../" }, data) as Exclude<ReturnType<typeof visaOrder>, { error: string }>, "https://www.placetta.com");
   assertEquals([bad["metadata[pl_sid]"], bad["metadata[pl_vid]"]], [undefined, undefined]);
+});
+
+/* 2026-12-24: 8,850 of the 37,000 trips the page offered to prepare for a fee needed no visa (an American going to France
+   was shown a $99 Schengen visa), and a route with no list of its own was sold to every passport (Korea's K-ETA to
+   Chinese travellers, who need a visa; Türkiye's e-visa to nationalities it refuses). */
+Deno.test("nothing is sold where the passport needs nothing, and never another nationality's visa", () => {
+  const say = (from: string, to: string, route: string) => { const o = visaOrder({ from, to, route, tier: "standard" }, data, "2026-12-24"); return "error" in o ? o.error : o.route.id; };
+  const no = (from: string, to: string, route: string, why: RegExp) => { const e = say(from, to, route); assert(why.test(e), `${from} to ${to} (${route}): ${e}`); };
+  no("US", "FR", "eu-schengen-visa", /needs nothing prepared|doesn't need a visa/);
+  no("DE", "FR", "eu-schengen-visa", /doesn't need a visa/);
+  no("GB", "CN", "cn-visit", /needs nothing prepared/);
+  no("US", "JP", "check", /needs nothing prepared/);
+  no("CN", "KR", "kr-k-eta", /isn't for your passport/);
+  no("PK", "TR", "tr-evisa", /isn't for your passport/);
+  no("US", "KZ", "kz-qazeta", /doesn't need a visa/);
+  no("CN", "HK", "hk-visit", /travel permit/);
+  no("IL", "DZ", "dz-visa", /barred or suspended/);
+  no("US", "NP", "check", /on arrival/);
+  no("US", "SR", "check", /has changed/);
+  no("GB", "GG", "gg-uk-visa", /page has every step/);
+  assertEquals([say("CN", "FR", "eu-schengen-visa"), say("CN", "JP", "check"), say("CN", "KR", "check"), say("PK", "TR", "check"), say("BR", "KR", "kr-k-eta"), say("US", "CN", "cn-visit"), say("US", "VN", "vn-evisa"), say("CN", "KW", "check")],
+    ["eu-schengen-visa", "check", "check", "check", "kr-k-eta", "cn-visit", "vn-evisa", "check"], "the ones that do need one can be ordered");
+});
+Deno.test("read while you wait: only a trip nobody has an answer for, and never one the page answers, sells or can't touch", () => {
+  assertEquals(askedTrip({ to: "sr", from: "us" }, data), { to: "SR", from: "US" }); assertEquals(askedTrip({ to: "RU", from: "CN" }, data), { to: "RU", from: "CN" });
+  for (const [to, from] of [["FR", "US"], ["KW", "CN"], ["TH", "US"], ["GB", "RU"], ["US", "SR"], ["CU", "US"], ["SR", "IR"], ["SR", ""], ["", "US"], ["ZZ", "US"]]) assertEquals(askedTrip({ to, from }, data), null, `${from} to ${to}`);
+  let n = 0; for (const p of [...data.places.map((x) => x.code), ...(data.more ?? []).map((m) => m[0])]) for (const [f] of data.passports) if (askedTrip({ to: p, from: f }, data)) n++;
+  assert(n > 8000 && n < 12000, `${n} trips can be read on the spot`); console.log(`   ${n} trips can be read on the spot`);
+});
+
+Deno.test("every passport to every place: an order is taken exactly where the page offers one, for the route it names", () => {
+  const places = [...data.places, ...(data.more ?? []).map((m) => ({ code: m[0], name: [m[1], m[2]], routes: [], ...(m[3] ? { advise: 1 } : {}) }))];
+  let pairs = 0, sold = 0, wrong = 0; const first: string[] = [];
+  for (const p of places) for (const [from] of data.passports) {
+    if (from === p.code) continue;
+    pairs++;
+    const a = answerFor(p, from, data.need!), open = sells(a) && !p.advise && !data.blocked?.[from] && !data.blocked?.[p.code];
+    const offered = open ? (a.st === "need" ? ["check"] : [a.r!.id, a.also?.sell ? a.also.id : ""]) : [];
+    if (open) sold++;
+    for (const route of ["check", ...p.routes.map((r) => r.id)]) {
+      const o = visaOrder({ from, to: p.code, route, tier: "standard" }, data, "2026-12-24"), took = !("error" in o);
+      if (took !== offered.includes(route)) { wrong++; if (first.length < 8) first.push(`${from} to ${p.code} ${route}: ${took ? "taken" : (o as { error: string }).error} (${a.st})`); }
+    }
+  }
+  assertEquals(wrong, 0, first.join("; "));
+  assert(pairs > 53_000 && sold > 15_000 && sold < 28_000, `${pairs} pairs, ${sold} with something to prepare`);
 });

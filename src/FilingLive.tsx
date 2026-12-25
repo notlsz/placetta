@@ -17,6 +17,7 @@ export { masked };
 import { OdeliaBrowser, embedUrl, type PaneMode, type PanePage } from "./OdeliaBrowser";
 import { RECORDING_KINDS } from "./recordingConsent";
 import * as api from "./cloud/api";
+import { byHand } from "./whiteGlove.ts";
 
 /*
  * Watch it file. Every filing, live while it runs and replayable after: each page of the agency's site with what was
@@ -37,6 +38,8 @@ export type Run = {
   confirmation?: string; sample: boolean; filing?: Filing; receipt?: string; pdf?: string;
   /** The agency guide's pages, when the run follows one (src/filingProgress.ts). */
   outline?: string[];
+  /** A Placetta specialist files it, or filed it, by hand (byHand). */
+  hand?: boolean;
 };
 
 /* ------------------------------ take control ------------------------------ */
@@ -61,6 +64,7 @@ const hostOf = (u?: string | null) => { try { return u ? new URL(/^https?:/i.tes
 const isImg = (p?: string | null) => !!p && /\.(png|jpe?g|webp)$/i.test(p);
 const CHAN: Record<string, Bi> = {
   portal: B("on the agency's site", "在机构网站上"), email: B("by email", "通过邮件"), fax: B("by fax", "通过传真"), mail: B("by certified mail", "通过挂号信"), team: B("sent by you", "由您提交"),
+  hand: B("by a Placetta specialist", "由快哉专员提交"),
 };
 
 /** An account's filing, from the log the file function and the portal worker write as they go. */
@@ -116,7 +120,7 @@ function fromFiling(f: Filing, app: Application): Run {
     : f.status === "submitted" || f.status === "accepted" || st === "done" ? "done"
     : st === "held" ? "held" : st === "needs_you" ? "needs_you" : st === "running" ? "running" : st === "queued" ? "queued"
     : st === "failed" ? "failed" : "team";
-  return { app, host, channel: f.channel ?? "team", state, events, frames, confirmation: f.confirmation_number ?? undefined, sample: false, filing: f, receipt: f.receipt_path ?? undefined, pdf: f.payload?.pdf_path, outline: outlineOf(f.agent_log) };
+  return { app, host, channel: f.channel ?? "team", state, events, frames, confirmation: f.confirmation_number ?? undefined, sample: false, filing: f, receipt: f.receipt_path ?? undefined, pdf: f.payload?.pdf_path, outline: outlineOf(f.agent_log), hand: byHand(f) };
 }
 
 const PAGES = [B("About the business", "企业信息"), B("Application details", "申请详情"), B("Owners and contacts", "负责人与联系方式")];
@@ -315,7 +319,7 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
   const teamOnIt = state === "running" && !!lastCheck && ["waiting", "opened"].includes(lastCheck.ref ?? "");
   const head: Record<State, Bi> = {
     queued: B("Starting", "即将开始"), running: B("Filing now", "正在提交"), needs_you: B("Needs you for one step", "需要您完成一步"),
-    done: B("Submitted", "已提交"), team: B("With Placetta for a check", "快哉正在核对"), stopped: B("Stopped before anything was sent", "已在发送前停止"), failed: B("Didn't go through", "未能完成"),
+    done: B("Submitted", "已提交"), team: run.hand ? B("With a Placetta specialist", "快哉专员办理中") : B("With Placetta for a check", "快哉正在核对"), stopped: B("Stopped before anything was sent", "已在发送前停止"), failed: B("Didn't go through", "未能完成"),
     held: B("Approved, waiting before it's sent", "已批准，等待发送"),
   };
   const evIndex = (e: Ev) => run.events.indexOf(e);
@@ -356,7 +360,7 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
       <header className="fl-h">
         <span className="fl-dot" aria-hidden="true" />
         <span className="fl-t">
-          <b aria-live="polite">{b(mine ? B("You have control", "您已接管") : head[state])}<em>{b(CHAN[run.channel] ?? CHAN.team)}{run.host && run.channel === "portal" ? `, ${run.host}` : ""}</em></b>
+          <b aria-live="polite">{b(mine ? B("You have control", "您已接管") : head[state])}{run.hand && state === "team" ? null : <em>{b(run.hand ? CHAN.hand : CHAN[run.channel] ?? CHAN.team)}{run.host && run.channel === "portal" ? `, ${run.host}` : ""}</em>}</b>
           {!embedded && <small>{b(run.app.name)}, {b(run.app.agency)}</small>}
         </span>
         {run.sample && <span className="tag">{zh ? "示例" : "Sample"}</span>}

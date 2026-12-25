@@ -10,6 +10,7 @@
    "Czech Republic", "DR Congo"). Currency codes are ISO 4217. */
 
 import { WORLD_COUNTRIES } from "../visas/countries.ts";
+import { late } from "../lateWords.ts";
 
 export type AnyCountry = { code: string; en: string; zh: string; currency: string; names: RegExp };
 
@@ -271,21 +272,36 @@ export function countryInOtherWords(part: string): AnyCountry | undefined {
 const NOT_BARE = new Set(["georgia"]);
 
 // NFC at the end puts Korean letters back together: NFD splits 서울 into its jamo, so until 2026-12-09 no name in Korean matched
-const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[łŁ]/g, "l").replace(/[’‘]/g, "'").toLowerCase().normalize("NFC");
+// (a name in plain English letters has nothing to fold: most have none, and eight patterns over each of 5,000 took 12 ms)
+const ENGLISH = /^[\x00-\x7f]*$/;
+const plain = (s: string) => ENGLISH.test(s) ? s.toLowerCase() : s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[łŁ]/g, "l").replace(/[’‘]/g, "'").toLowerCase().normalize("NFC");
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const dn = (locale: string) => { try { return new Intl.DisplayNames([locale], { type: "region" }); } catch { return null; } };
+/** Each country's name in English, Simplified and Traditional Chinese, as the Unicode CLDR has it. The server's build works
+ *  them out and writes them in (scripts/build-agent.mjs, "code|English|简体|繁體;"): asking the runtime for three languages'
+ *  names took 10 ms of every start. Anywhere else they are asked for here. */
+declare const __COUNTRY_NAMES__: string | undefined;
+export const countryNames = (): string => {
+  const say = [dn("en"), dn("zh-Hans"), dn("zh-Hant")], of = (d: Intl.DisplayNames | null, code: string) => { try { return (code !== "XK" && d?.of(code)) || ""; } catch { return ""; } };
+  return LIST.map(([code]) => [code, ...say.map(d => of(d, code))].join("|")).join(";");
+};
 
 const OWN_ZH = new Map<string, string[]>();
-let built: { all: AnyCountry[]; names: [string, AnyCountry, RegExp | null][]; regions: Set<string>; extra: [AnyCountry, RegExp][]; any: RegExp } | null = null;
+let built: { all: AnyCountry[]; names: [string, AnyCountry][]; regions: Set<string>; extra: [AnyCountry, string][]; extras: RegExp } | null = null;
+/** Whether a text holds a name: a Latin one as a whole word, any other anywhere. */
+const holds = (t: string, n: string) => {
+  if (!/[a-z]/.test(n)) return t.includes(n);
+  const letter = (c: string) => c >= "a" && c <= "z";   // a text is read in small letters, its accents off (plain)
+  for (let i = t.indexOf(n); i >= 0; i = t.indexOf(n, i + 1)) if (!(i > 0 && letter(t[i - 1])) && !(i + n.length < t.length && letter(t[i + n.length]))) return true;
+  return false;
+};
 function build() {
   if (built) return built;
-  const en = dn("en"), hans = dn("zh-Hans"), hant = dn("zh-Hant");
-  const all: AnyCountry[] = [], names: [string, AnyCountry, RegExp | null][] = [];
-  const extra: [AnyCountry, RegExp][] = [];
+  const said = new Map((typeof __COUNTRY_NAMES__ === "string" ? __COUNTRY_NAMES__ : countryNames()).split(";").map(r => { const [code, ...n] = r.split("|"); return [code, n]; }));
+  const all: AnyCountry[] = [], names: [string, AnyCountry][] = [];
+  const extra: [AnyCountry, string][] = [];
   for (const [code, currency] of LIST) {
-    const iso = code === "XK" ? undefined : code;
-    const cldr = (d: Intl.DisplayNames | null) => { try { return (iso && d?.of(iso)) || ""; } catch { return ""; } };
-    const e = cldr(en), zs = cldr(hans), zt = cldr(hant);
+    const [e, zs, zt] = said.get(code) ?? ["", "", ""];
     // "Hong Kong SAR China" and "中国香港特别行政区" are the region's formal names: the everyday one is shown
     const shown = SHOWN[code] ?? (e.replace(/\s*\(.*\)$/, "").replace(/ & /g, " and ").replace(/^St\. /, "Saint ") || code);
     const zh = (ALSO[code] ?? []).find(a => /[㐀-鿿]/.test(a)) ?? (zs || shown);
@@ -296,18 +312,18 @@ function build() {
     const theirs = WORLD_COUNTRIES.find(x => x.code === code || (code === "MO" && x.code === "MAC"))?.names.source;
     // its regions place a text in it, read longest first with the names: "new south wales" before England's "wales"
     const regions = (REGIONS[code] ?? []).map(plain), rl = regions.filter(x => /[a-z]/.test(x)).sort((a, b) => b.length - a.length), rc = regions.filter(x => !/[a-z]/.test(x));
+    // its pattern is made when it is asked for: most readings name one country, and making all 216 took 3 ms of every start
+    let made: RegExp | undefined;
     const c: AnyCountry = { code, en: shown, zh, currency,
-      names: new RegExp([theirs ?? "", latin.length || rl.length ? `(?<![a-z])(?:${[...latin, ...rl].sort((a, b) => b.length - a.length).map(esc).join("|")})(?![a-z])` : "", ...[...cjk, ...rc].map(esc)].filter(Boolean).join("|") || "(?!)", "i") };
+      get names() { return made ??= new RegExp([theirs ?? "", latin.length || rl.length ? `(?<![a-z])(?:${[...latin, ...rl].sort((a, b) => b.length - a.length).map(esc).join("|")})(?![a-z])` : "", ...[...cjk, ...rc].map(esc)].filter(Boolean).join("|") || "(?!)", "i"); } };
     all.push(c);
     OWN_ZH.set(code, [...new Set([zs, zt, ...(ALSO[code] ?? [])].map(plain))].filter(x => /[㐀-鿿]/.test(x)).sort((a, b) => b.length - a.length));
-    for (const n of [...set, ...regions]) names.push([n, c, /[a-z]/.test(n) ? new RegExp(`(?<![a-z])${esc(n)}(?![a-z])`) : null]);
-    if (theirs) extra.push([c, new RegExp(theirs, "i")]);
+    for (const n of [...set, ...regions]) names.push([n, c]);
+    if (theirs) extra.push([c, theirs]);
   }
   // the longest name first: "papua new guinea" before "guinea", "south sudan" before "sudan", 多米尼加共和国 before 多米尼加
   names.sort((a, b) => b[0].length - a[0].length);
-  // one test for "names any country at all", so a US address costs one match
-  const any = new RegExp(all.map(c => c.names.source).join("|"), "i");
-  return (built = { all, names, regions: new Set(Object.values(REGIONS).flat().map(plain)), extra, any });
+  return (built = { all, names, regions: new Set(Object.values(REGIONS).flat().map(plain)), extra, extras: late(extra.map(([, x]) => x).join("|"), "i") });
 }
 
 /** Every country but the United States. */
@@ -328,13 +344,13 @@ export function countryNamed(text: string): AnyCountry | undefined {
   const t = plain(text ?? "").replace(HOLDS_A_COUNTRY, " ");
   if (!t.trim()) return undefined;
   const b = build();
-  if (!b.any.test(t)) return undefined;
   // the longest name wins; a name only the visa library's pattern knows ("Seoul") comes after
-  for (const [n, c, re] of b.names) if (re ? re.test(t) : t.includes(n)) {
+  for (const [n, c] of b.names) if (holds(t, n)) {
     // 中国香港, "Macau, China": the region named beside the country is the place
     if (c.code === "CN") { const region = b.all.find(x => (x.code === "HK" || x.code === "MO" || x.code === "TW") && x.names.test(t)); if (region) return region; }
     return c;
   }
-  for (const [c, re] of b.extra) if (re.test(t)) return c;
+  // (one test for all of them first: a US address names none, and pays for one)
+  if (b.extras.test(t)) for (const [c, x] of b.extra) if (new RegExp(x, "i").test(t)) return c;
   return undefined;
 }

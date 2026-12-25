@@ -132,10 +132,24 @@ await visitor(390, "a link with their words", async (p, { open, shot }) => {
   ok(!/line=/.test(p.url()), "a link with their words: the address is tidied", p.url());
   await open("/app/?line=" + encodeURIComponent("洛杉矶 餐厅")); await plan(p, "a newer link, in Chinese", 0, 0, /Los Angeles, CA|洛杉矶/);
 });
-await visitor(390, "a link in words of its own", async (p, { open }) => {
-  await open("/app/?line=" + encodeURIComponent("Boba shop in Tampa, FL")); await plan(p, "a boba shop", 0, 0, /Tampa, FL/); await toPay(p, "a boba shop", /milk tea shop, open in Tampa/);
-  await open("/app/?line=" + encodeURIComponent("Packaging factory in Fresno, CA")); await plan(p, "a business with no guide", 0, 0, /Fresno, CA/); await p.locator("[data-plan-start]").click(); await p.waitForURL(/\/start/);
+await visitor(390, "a link in words of its own", async (p, { open, shot }) => {
+  await open("/app/?line=" + encodeURIComponent("Boba shop in Tampa, FL")); await plan(p, "a boba shop", 0, 0, /Tampa, FL/);
+  // their own store on the day it opens, over the list: the name goes up on the sign as it's typed, and on to the account
+  await p.locator('.rd-ahead .rd-cam[data-day="opening"] .rd-sign').waitFor({ timeout: 15000 }); await p.fill(".rd-name", "Lucky Panda Tea"); await p.waitForTimeout(150); const sign = await p.locator(".rd-ahead .rd-cam").last().locator(".rd-sign").innerText(), kept = await p.evaluate(() => JSON.parse(localStorage.getItem("placetta-handoff") || "{}").company);
+  ok(sign === "Lucky Panda Tea" && kept === sign && await fits(p) <= 0, "a boba shop: the name they type is on the sign over the door, and kept for the account", `${sign} | ${kept}`); await shot("sign"); await toPay(p, "a boba shop", /milk tea shop, open in Tampa/);
+  await open("/app/?line=" + encodeURIComponent("Packaging factory in Fresno, CA")); await plan(p, "a business with no guide", 0, 0, /Fresno, CA/); ok(!(await p.locator(".rd-ahead").count()), "a factory: no picture of somebody else's shop"); await p.locator("[data-plan-start]").click(); await p.waitForURL(/\/start/);
   await p.waitForFunction(() => [...document.querySelectorAll("[data-start] [data-title]")].some(x => x.offsetParent && /Packaging factory in Fresno, CA/.test(x.textContent)), null, { timeout: 8000 }); ok(true, "a business with no guide, in a town with none: their own words are over the price");
+});
+/* in the seconds after a new version goes live, its page can be there before all of its parts are (docs/LESSONS.md, 2026-12-24) */
+await visitor(390, "a part of the app that isn't there yet", async (p, { open, shot }) => {
+  let first = 0, turned = 0; await p.route(/\/assets\/After-[^/]+\.js/, r => { first ||= Date.now(); if (Date.now() - first < 5000) { turned++; return r.fulfill({ status: 404, contentType: "text/html", body: "not found" }); } return r.fallback(); });
+  await open("/app/?line=" + encodeURIComponent("Boba shop in Tampa, FL")); const waiting = await p.locator("[role=alert]").count(); await shot("waiting"); await plan(p, "a part that arrives late", 0, 0, /Tampa, FL/);
+  ok(!waiting && turned >= 3 && !(await p.locator("[role=alert]").count()), "a part that takes five seconds to arrive: the page waits for it, opens on the plan, and never says it broke", `turned away ${turned} times`);
+});
+await visitor(390, "a part of the app that never comes", async (p, { open, shot }) => {
+  await p.route(/\/assets\/After-[^/]+\.js/, r => r.fulfill({ status: 404, contentType: "text/html", body: "not found" }));
+  await open("/app/?line=" + encodeURIComponent("Boba shop in Tampa, FL")); const said = await p.getByText("Something on this page broke").waitFor({ timeout: 40000 }).then(() => true, () => false); await shot("broke");
+  ok(said, "a part that never comes: after half a minute it says so, with a way to reload, and doesn't reload for ever");
 });
 await visitor(1280, "a link that only names a city", async (p, { open }) => {
   await open("/app/?line=Los+Angeles%2C+CA"); await p.locator("[data-plan-ask]").waitFor({ timeout: 15000 });

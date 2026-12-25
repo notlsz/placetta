@@ -5,6 +5,7 @@ WORKDIR /app
 COPY src/renewal.ts src/renewal.ts
 COPY src/fieldMask.ts src/fieldMask.ts
 COPY src/banking.ts src/banking.ts
+COPY src/lateWords.ts src/lateWords.ts
 COPY supabase/functions/_shared/public_host.ts supabase/functions/_shared/public_host.ts
 COPY supabase/functions/_shared/web/link.ts supabase/functions/_shared/web/link.ts
 COPY supabase/functions/_shared/web/open.ts supabase/functions/_shared/web/open.ts

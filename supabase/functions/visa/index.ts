@@ -6,9 +6,10 @@
 // once (visa_order_record says which call made it).
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { cardNamed, client, ensurePaymentMethodsDaily, openCheckout } from "../_shared/stripe_catalog.ts";
-import { EXPRESS_VERSION, preparedFor, tripDetails, visaCheckoutParams, visaExpressParams, visaFromSession, visaOrder, type Data } from "./order.ts";
+import { askedTrip, EXPRESS_VERSION, preparedFor, tripDetails, visaCheckoutParams, visaExpressParams, visaFromSession, visaOrder, type Data } from "./order.ts";
 import { configStore } from "../_shared/stripe_db.ts";
-import { prepareAndTell, reconcile, sweep, type Deps } from "./sweep.ts";
+import { placeName, prepareAndTell, reconcile, sweep, type Deps } from "./sweep.ts";
+import { preparedText } from "../../../src/visas/prepare.ts";
 import { recordVisa } from "./record.ts";
 import data from "../../../site/data/visas.json" with { type: "json" };
 
@@ -27,9 +28,17 @@ Deno.serve(async (req) => {
   const fail = (status: number, message: string, zh: string) => json(status, { error: { message, message_zh: zh } });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
   if (req.method !== "POST") return fail(405, "Use POST.", "请使用 POST。");
-  if (!env("STRIPE_SECRET_KEY")) return fail(503, "Visa orders aren't open yet. Nothing was charged.", "签证订单尚未开放，未收取任何费用。");
   const b = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!b) return fail(400, "Send JSON.", "请发送 JSON。");
+  // a trip nobody has an answer for yet: Odelia reads that government's own pages now, free, and the page asks again until
+  // she has (visa_read_ask, migration 20261224070000: what stands is given at once, and how many readings may start)
+  if (b.action === "ask") {
+    const t = askedTrip(b, data as unknown as Data);
+    if (!t) return fail(400, "This trip already has an answer on the page.", "这一行程在页面上已有答案。");
+    const { data: got, error } = await admin.rpc("visa_read_ask", { p_to: t.to, p_from: t.from, p_ip: (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() });
+    return json(200, { ok: true, ...(error || !got ? { state: "none" } : got as Record<string, unknown>) });
+  }
+  if (!env("STRIPE_SECRET_KEY")) return fail(503, "Visa orders aren't open yet. Nothing was charged.", "签证订单尚未开放，未收取任何费用。");
   const stripe = client(env);
 
   // the database's three-minute job (visa_tick): what paid orders still need, and once an hour Stripe's list against ours
@@ -50,6 +59,8 @@ Deno.serve(async (req) => {
       const v = s ? visaFromSession(s) : null;
       if (v) { await recordVisa(admin, env, v, data as unknown as Data); ({ data: order } = await admin.rpc("visa_order_by_session", { p_session: sid })); }
     }
+    // a trip she checks first: she starts reading that government's pages the moment the traveler lands here
+    if ((order as { checking?: boolean } | null)?.checking) await admin.rpc("visa_check_start", { p_session: sid });
     return json(200, { ok: true, order: order ?? null });
   }
 
@@ -68,13 +79,15 @@ Deno.serve(async (req) => {
     const { data: order } = await admin.rpc("visa_order_by_session", { p_session: sid });
     const s = await stripe.get(`checkout/sessions/${encodeURIComponent(sid)}`).catch(() => null) as { customer_details?: { email?: string } | null; metadata?: Record<string, string> } | null;
     const email = s?.customer_details?.email ?? null, l = s?.metadata?.lang === "zh" ? 1 : 0;
-    const o = order as { route: string; to: string; from: string } | null;
+    const o = order as { route: string; to: string; from: string; checked?: unknown } | null;
     // prepared, kept and mailed the way the sweep does it (sweep.ts); if this stops half way, or the email fails, the
     // order stays due and the sweep finishes it. A second send of the same trip only draws the application again.
-    const row = o && { session: sid, ref: r.ref, route: o.route, to: o.to, from: o.from, email, lang: l ? "zh" : "en" };
-    const { prepared, status } = !row ? { prepared: null, status: "preparing" }
-      : r.saved ? await prepareAndTell(deps, row, d.details) : { prepared: preparedFor(row, d.details, data as unknown as Data, email), status: "preparing" };
-    return json(200, { ok: true, ref: r.ref, saved: r.saved, status, prepared });
+    const row = o && { session: sid, ref: r.ref, route: o.route, to: o.to, from: o.from, email, lang: l ? "zh" : "en", checked: o.checked };
+    const { prepared, status, mailed } = !row ? { prepared: null, status: "preparing", mailed: false }
+      : r.saved ? await prepareAndTell(deps, row, d.details) : { prepared: preparedFor(row, d.details, data as unknown as Data, email), status: "preparing", mailed: false };
+    // `text` is the traveler's copy to keep; `mailed` is said only when it went, so the page never promises an inbox
+    return json(200, { ok: true, ref: r.ref, saved: r.saved, status, prepared, mailed: mailed && !!email,
+      text: prepared && o ? preparedText(prepared, l, placeName(data as unknown as Data, o.to, l), r.ref) : null });
   }
 
   // one tap on /visas (Apple Pay, Google Pay, Link): a session the wallet buttons on the page pay, priced here exactly as

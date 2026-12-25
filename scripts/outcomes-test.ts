@@ -64,6 +64,12 @@ export function outcomesTests(ok: Ok, eq: Eq) {
       { form: "ca-llc-1", metric: "days", placetta: 3, n: 21, kind: "diy", provider: "California Secretary of State", baseline: 5, unit: "calendar", source_url: "https://www.sos.ca.gov/x", read_on: "2026-10-28" },
       { form: "irs-ss4", metric: "price", placetta: 299, n: 25, kind: "expediter", provider: "LegalZoom", baseline: 79, unit: null, source_url: "https://legalzoom.com/x", read_on: "2026-10-28" }] }, false);
   ok(full.metrics.licenses_approved === "25 (25 filings)" && full.metrics.median_days === "6 days (25 filings)" && full.metrics.human_free_pct === "80% (30 filings)", "with 20 or more, each number shows with its sample", full.metrics);
+  // the number /why asks to be judged on, and the FDA's renewals on their own line (2026-12-24)
+  const first = view({ min_n: 20, first_time_pct: { n: 45, value: 93 }, fda_renewals: { n: 20, value: 20 } }, false), firstZh = view({ min_n: 20, first_time_pct: { n: 45, value: 93 }, fda_renewals: { n: 20, value: 20 } }, true);
+  ok(first.metrics.first_time_pct === "93% (45 decided)" && first.metrics.fda_renewals === "20 facilities" && first.metrics.licenses_approved === null, "approved the first time says how many were decided, and renewals are never counted as licenses", first.metrics);
+  ok(firstZh.metrics.first_time_pct === "93%（45 份已有结果的申请）" && firstZh.metrics.fda_renewals === "20 处设施", "and in Chinese", firstZh.metrics);
+  const early = view({ min_n: 20, first_time_pct: { n: 19, value: 100 }, fda_renewals: { n: 3, value: 3 } }, false);
+  ok(early.metrics.first_time_pct === null && early.metrics.fda_renewals === null, "19 of 19 is not printed: the promise is 20, good or bad", early.metrics);
   const hours = full.comparisons.find(c => c.text.startsWith("EIN") && c.text.includes("hours"));
   ok(hours && hours.text.includes("217 times less of the owner's time") && hours.source === "https://www.irs.gov/instructions/iss4", "the owner-time ratio is computed from the two numbers (8.68 / 0.04 = 217) and cites the IRS", hours?.text);
   const biz = full.comparisons.find(c => c.text.includes("business days"));
@@ -84,7 +90,7 @@ export function outcomesTests(ok: Ok, eq: Eq) {
   // the static pages: the stats page holds only its placeholders, and no page claims a multiple
   const page = readFileSync("site/stats.html", "utf8");
   const cells = [...page.matchAll(/<td data-value>([^<]*)<\/td>/g)].map(m => m[1]);
-  ok(cells.length === 10 && cells.every(c => c === "We publish this once we have 20 filings." || c === "满 20 份申请后公布。"), "every result on the static page is the placeholder, in English and Chinese", cells);
+  ok(cells.length === 14 && cells.every(c => c === "We publish this once we have 20 filings." || c === "满 20 份申请后公布。"), "every result on the static page is the placeholder, in English and Chinese", cells);
   const cmp = [...page.matchAll(/<div data-comparisons>([\s\S]*?)<\/div>/g)].map(m => m[1].replace(/<[^>]+>/g, ""));
   ok(cmp.length === 2 && cmp.every(c => (c.match(/\d+/g) ?? []).every(d => d === "20")), "the comparison section prints no number but the 20 it waits for", cmp);
   const pages = ["site/index.html", "site/zh.html", "site/stats.html", "site/about.html", "site/trust.html", "site/ai.html", "site/editorial.html"];

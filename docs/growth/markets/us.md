@@ -49,6 +49,18 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-24, evening: the first screen shows the finished form before it asks for anything. An American city typed in its box
+  brings that city's own: the health departments of Los Angeles County, Orange County, San Francisco, Houston, Austin, Las
+  Vegas, Boston and Fulton County, Seattle's business license, Florida's restaurant license, the state registrations of New
+  York, Texas, Illinois, New Jersey, Arizona and Maryland, and the IRS's EIN application everywhere else. To add one: a line
+  in `scripts/seo/papers.json`, its name in `site/landing.js` (PAPERS, PAPER_CITY), `npm run seo:papers`, `npm run seo`.
+- 2026-12-24: what the landing sells, said first. A store's licenses, a visa and the FDA's renewal are three doors on the first
+  screen. The renewal is the nearest thing to a proof this market offers: due December 31, 2026 for every registered food
+  facility, one form, and the FDA answers the day it's submitted. At 20 facilities
+  confirmed, /stats prints the count on a line of its own; it is never added to the licenses. Rule learned: against expediters, don't claim to be cheaper. A restaurant's eleven licenses
+  come to $3,339, inside PermitPlace's $2,000 to $7,500. Say what comes with it: the agency's own sentence
+  beside each rule, a price due when the agency approves, and the renewals after.
+
 - 2026-12-18: food trucks, where Placetta files itself (no partner, no licensed filer: the owner signs, Odelia prepares). The vehicle's own health permit is in the library for Texas (state, DSHS), Florida (state, DBPR), Los Angeles County, New York City (license and unit permit; street permits are waitlisted, Restricted Area ones aren't), Chicago, King County (Seattle, Bellevue), Southern Nevada (Las Vegas, Henderson) and Maricopa County (Phoenix), each quoted from the agency's page (src/forms/mobileFood.ts). 23 city guides and a business hub; Odelia's truck plans in those places now claim the permit instead of abstaining. Next: Denver, Portland, the other California counties, Atlanta, Philadelphia, DC.
 
 - 2026-12-18: availability, not a wave. European businesses entering the US can read the ten questions they ask first

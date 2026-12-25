@@ -501,6 +501,9 @@ const where = (f: OfficialForm, l: L) => {
   const city = CITIES.find(c => c.code === f.where), country = usState ? undefined : COUNTRIES.find(c => c.code === f.where);
   if (city) return l === "zh" ? city.zh : city.en;
   if (country) return l === "zh" ? `${country.zh}全国` : `${country.en}, national`;
+  // India, Moldova and Seychelles aren't on the short list of countries, so until 2026-12-24 their visa forms fell
+  // through to the state with the same code: "Where it applies: Indiana", "Maryland", "South Carolina"
+  if (US_STATES[f.where] && !usState) return nationName(f.where, l) ?? f.where;
   const us: Record<string, Bi> = { NY: B("New York State", "纽约州"), NYC: B("New York City", "纽约市"), CA: B("California", "加州"), LA: B("City of Los Angeles", "洛杉矶市"), LAC: B("Los Angeles County", "洛杉矶县"), TX: B("Texas", "德州"), HOU: B("Houston", "休斯顿") };
   return us[f.where]?.[l] ?? US_STATES[f.where]?.[l] ?? WHERE_MORE[f.where]?.[l] ?? countyName(f.where, l) ?? nationName(f.where, l) ?? f.where;
 };
@@ -1923,6 +1926,29 @@ const planIndex = JSON.stringify({ d: TODAY,
   ready: PLAN_READY.flatMap(([ps, bs]) => { const g = guides.find(x => x.place.slug === ps && x.biz.slug === bs); return g ? [[ps, bs, g.forms.length, agencyNames(g.forms, "en").length, planCost(g.forms, "en")[0]]] : []; }) });
 writeFileSync("site/guides/plan/index.json", planIndex);
 writeFileSync("site/guides/plan/index.hant.json", hantData(planIndex, NOINDEX));
+
+/* The wall of forms on the landing page and /why (site/wall.js): every form in the library whose own sentence on the
+   agency's page is current today, one row each, one file a language, read only when the wall comes near the screen.
+   Rows: id, title, agency, place, band (0 federal, 1 a state's, 2 a county's or city's, 3 Hong Kong, Macau and the
+   mainland, 4 the rest of the world), fee, the sentence, the page it's on, the day it was read. A form whose sentence
+   is older than the rule allows (src/plan/ask.ts proofCurrent) isn't on the wall, so "check any one" stays true. */
+// a state's code can be a country's (CA, DE, IN): where() above settles the name, and the currency settles the side
+const US_LOCAL = new Set(["NYC", "LA", "HOU", "LOU", "LVC", "CLK", "LACU"]);
+const inUS = (f: OfficialForm) => f.where === "US" || ((f.currency ?? "USD") === "USD" && (!!US_STATES[f.where] || !!COUNTIES[f.where] || US_LOCAL.has(f.where) || CITIES.find(x => x.code === f.where)?.country === "US"));
+const MX_STATES = new Set(["NLE", "JAL", "ROO", "MEX", "QUE", "BCN"]);
+const wallNation = (f: OfficialForm) => (inUS(f) ? "US" : f.where === "EU" ? "" : MX_STATES.has(f.where) ? "MX" : CITIES.find(c => c.code === f.where)?.country ?? (f.where === "MAC" ? "MO" : f.where.split("-")[0]));
+const wall = FORMS.flatMap(f => { const seen = f.proof && proofCurrent(f.proof, TODAY); if (!f.proof || !seen) return [];
+  const band = f.where === "US" ? 0 : inUS(f) ? (f.level === "state" || f.level === "federal" ? 1 : 2) : ["HK", "MAC", "CN"].includes(f.where.split("-")[0]) || CITIES.find(x => x.code === f.where)?.country === "CN" ? 3 : 4;
+  return [{ f, seen, band }]; }).sort((a, b) => a.band - b.band || where(a.f, "en").localeCompare(where(b.f, "en")));
+for (const l of ["en", "zh"] as const) {
+  const rows = JSON.stringify({ d: TODAY, n: wall.length, agencies: new Set(wall.map(x => x.f.agency.en)).size, sites: new Set(wall.map(x => new URL(x.f.proof!.read).host.replace(/^www\./, ""))).size,
+    bands: [0, 1, 2, 3, 4].map(b => wall.filter(x => x.band === b).length), rows: wall.map(({ f, seen, band }) => [f.id, t(f.title, l), t(f.agency, l), where(f, l).replace(/, national$|全国$/, ""), band, fee(f, l), f.proof!.quote, f.proof!.read, seen]) });
+  writeFileSync(`site/guides/plan/wall-${l}.json`, rows);
+  if (l === "zh") writeFileSync("site/guides/plan/wall-zh.hant.json", hantData(rows, NOINDEX));
+}
+// what the pages say about the wall, so no number on them is typed by hand (scripts/seo/build.mjs)
+writeFileSync("site/guides/plan/wall.json", JSON.stringify({ d: TODAY, read: wall.map(x => x.seen).sort().pop(), n: wall.length, agencies: new Set(wall.map(x => x.f.agency.en)).size, sites: new Set(wall.map(x => new URL(x.f.proof!.read).host.replace(/^www\./, ""))).size,
+  bands: [0, 1, 2, 3, 4].map(b => wall.filter(x => x.band === b).length), countries: new Set(wall.map(x => wallNation(x.f)).filter(Boolean)).size }));
 
 const indexed = (g: Guide) => !dupGuide.has(g);
 // dated by its pages' last change, not by the day it was built: a build on the next day (in UTC) with nothing changed

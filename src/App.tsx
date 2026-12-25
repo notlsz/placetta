@@ -92,6 +92,7 @@ import { normalize, withServer, type CloudSession } from "./cloud/session";
 import { Plans } from "./cloud/Plans";
 import { Queue, QueueLocked } from "./cloud/Ops";
 import { PartnerPage, usePartnerMe } from "./Partner";
+import { byHand } from "./whiteGlove.ts";
 /* Owner controls: Plan first, Ask me first, Always allow, business rules and Undo (src/autonomy.ts, src/rewind.ts) */
 import { approvePlan, autoOk, markSecond, secondStep, workPrompt } from "./autonomy";
 import { autopilotOn } from "./autopilot";
@@ -305,6 +306,18 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const canQueue = !!(cloud?.me.staff || cloud?.me.staff_email), canHq = !!cloud?.hq.length || !cloud;
   // a partner account (src/Partner.tsx) gets a nav entry; anyone signed in can open /app/partner to sign up
   const partnerMe = usePartnerMe(!!cloud);
+  // what waits on the Placetta team, counted beside Queue for a member of it: asked on arrival, when they come back to the
+  // tab and every three minutes (a customer's filing a specialist files has no other way to reach them while email is off)
+  const [teamOpen, setTeamOpen] = useState(0);
+  useEffect(() => {
+    if (!canQueue || !cloud) return;
+    let live = true;
+    const ask = () => { if (!document.hidden) void api.teamWaiting().then(n => { if (live) setTeamOpen(n); }).catch(() => {}); };
+    ask();
+    const t = window.setInterval(ask, 180_000);
+    document.addEventListener("visibilitychange", ask);
+    return () => { live = false; clearInterval(t); document.removeEventListener("visibilitychange", ask); };
+  }, [canQueue, !!cloud, view === "queue"]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if ((view === "queue" && !canQueue) || (view === "hq" && !canHq)) { setView("overview"); setSub(undefined); setRoute("overview", undefined, true); }
     else if (view !== "settings") setRoute(view, sub, true);
@@ -1105,6 +1118,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       const st = v?.filing.agent_state, last = v?.filing.agent_log?.at(-1);
       return !v
         ? B(`Approved. Odelia couldn't start sending the ${app.name.en.toLowerCase()} just now; ask her to try again in a minute.`, `已批准。Odelia 暂时无法开始提交${app.name.zh}，请稍后让她重试。`)
+        // a specialist has it (file/index.ts toWhiteGlove): who files it and by when they start, as the filing says it
+        : st === "handoff" && last && byHand(v.filing) ? B(`Approved. ${last.en}`, `已批准。${last.zh}`)
         : st === "handoff"
         ? B(`Approved. Placetta checks the first filings of each form before Odelia sends them on her own, and the ${app.name.en.toLowerCase()} is in that check. It goes once checked, usually within a business day.`, `已批准。Odelia 自动提交每种表格的前几份时，快哉会先核对，${app.name.zh}正在核对中，核对后即发送，通常在一个工作日内。`)
         : st === "needs_you" && last ? B(`One step needs you first: ${last.en}`, `需要您先完成一步：${last.zh}`)
@@ -1945,7 +1960,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         <li><a {...navLink("finances")} aria-current={view === "finances" ? "page" : undefined} title={slim ? (lang === "zh" ? "财务" : "Finances") : undefined}><I.card /><span>{lang === "zh" ? "财务" : "Finances"}</span><em className="nav-beta">Beta</em></a></li>
         {canHq && (moreOpen || phone || !SIDE_MORE) && <li><a {...navLink("hq")} aria-current={view === "hq" ? "page" : undefined} title={slim ? t("nav_hq") : undefined}><I.hq /><span>{t("nav_hq")}</span></a></li>}
         {!!partnerMe && <li><a {...navLink("partner")} aria-current={view === "partner" ? "page" : undefined} title={slim ? b(B("Partner", "合作伙伴")) : undefined}><I.user /><span>{b(B("Partner", "合作伙伴"))}</span></a></li>}
-        {(cloud?.me.staff || cloud?.me.staff_email) && <li><a {...navLink("queue")} aria-current={view === "queue" ? "page" : undefined} title={slim ? t("nav_queue") : undefined}><I.queue /><span>{t("nav_queue")}</span></a></li>}
+        {(cloud?.me.staff || cloud?.me.staff_email) && <li><a {...navLink("queue")} aria-current={view === "queue" ? "page" : undefined} title={slim ? t("nav_queue") : undefined}><I.queue /><span>{t("nav_queue")}</span>{teamOpen && view !== "queue" ? <em>{teamOpen}</em> : null}</a></li>}
       </ul>
       {phone && <>
         <p className="nav-h">{t("nav_more")}</p>

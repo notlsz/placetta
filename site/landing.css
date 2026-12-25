@@ -327,8 +327,8 @@ html[lang^="zh"] .t28.t44{letter-spacing:0;line-height:1.2}
 footer{position:relative;width:100%;overflow:hidden}
 .fin{padding-top:24px}
 @media (min-width:1024px){.fin{padding-top:36px}}
-.frow{display:flex;flex-direction:column;gap:48px;padding-inline:8px}
-@media (min-width:1024px){.frow{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:40px;padding-inline:0}}
+.frow{display:flex;flex-direction:column;gap:48px}
+@media (min-width:1024px){.frow{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:40px}}
 .flog{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px}
 .fslogan{flex-basis:100%;order:3;font-family:var(--zh);font-size:14px;letter-spacing:.2em;color:var(--ink2)}
 .flog p{font-size:23.7px;line-height:1;font-weight:510;letter-spacing:-.2px}
@@ -347,8 +347,7 @@ footer{position:relative;width:100%;overflow:hidden}
 .flinks .col.w{flex:none;width:auto;min-width:130px}
 .flinks a,.flinks button{text-decoration:none;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
 .flinks a:hover,.flinks button:hover{opacity:.7}
-.disc{margin-top:40px;padding-inline:8px;display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.4;color:var(--muted);max-width:760px}
-@media (min-width:1024px){.disc{padding-inline:0}}
+.disc{margin-top:40px;display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.4;color:var(--muted);max-width:760px}
 .fwm{pointer-events:none;position:relative;height:.86em;width:100%;overflow:hidden;user-select:none;font-size:23.5vw;line-height:1;margin-top:72px}
 @media (min-width:1024px){.fwm{margin-top:8px}}
 .fwm p{position:absolute;left:50%;top:.07em;transform:translateX(-50%);height:.933em;width:calc(.933em * 3.765);font-size:inherit;line-height:0;overflow:hidden;color:transparent;text-indent:-9999px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 -720 3463.8 920%22%3E%3Cpath d=%22M3463.8 -0.0 L3325.2 -0.4 L3312.6 0.0 L3301.4 1.4 L3278.5 6.2 L3263.0 8.4 L3241.9 9.8 L3219.7 9.9 L3198.1 8.8 L3178.1 6.2 L3156.9 1.6 L3138.6 -4.1 L3119.2 -12.2 L3100.9 -22.2 L3083.7 -33.9 L3075.6 -40.4 L3066.4 -48.7 L3052.1 -63.6 L3038.1 -81.7 L3027.0 -99.4 L3016.6 -120.2 L3011.8 -132.0 L3007.5 -144.2 L3003.7 -156.7 L3000.6 -169.6 L2997.9 -182.8 L2995.9 -196.3 L2993.3 -224.9 L2992.8 -240.6 L2992.9 -262.1 L2994.5 -292.1 L2998.3 -319.5 L3001.6 -334.8 L3004.9 -347.5 L3008.8 -359.9 L3013.3 -372.0 L3018.4 -383.7 L3024.0 -395.0 L3030.2 -406.0 L3036.9 -416.6 L3050.7 -434.8 L3059.0 -444.0 L3067.9 -452.8 L3077.2 -461.0 L3085.4 -467.4 L3095.6 -474.5 L3104.4 -479.9 L3115.4 -485.9 L3124.9 -490.4 L3134.6 -494.4 L3146.6 -498.6 L3156.9 -501.6 L3169.5 -504.6 L3193.6 -508.4 L3217.2 -509.9 L3241.9 -509.8 L3260.7 -508.6 L3280.6 -505.9 L3304.2 -501.0 L3318.2 -499.7 L3463.8 -500.0 Z M3300.2 -98.1 L3311.0 -100.4 L3319.6 -103.5 L3327.2 -107.8 L3333.5 -113.3 L3339.0 -120.4 L3343.2 -128.6 L3346.5 -138.5 L3348.8 -149.7 L3350.7 -167.8 L3351.6 -192.0 L3351.5 -314.4 L3350.6 -333.5 L3349.1 -348.3 L3346.6 -360.7 L3343.2 -371.4 L3340.3 -377.4 L3336.6 -383.1 L3332.2 -388.0 L3327.2 -392.2 L3321.3 -395.7 L3315.1 -398.3 L3307.9 -400.4 L3299.3 -402.0 L3287.1 -403.2 L3272.9 -403.8 L3214.9 -403.7 L3204.8 -402.8 L3194.6 -401.1 L3185.5 -398.8 L3176.1 -395.4 L3165.0 -389.9 L3154.3 -382.8 L3144.8 -374.4 L3135.8 -364.1 L3127.7 -352.3 L3121.1 -339.9 L3115.4 -325.9 L3111.1 -311.3 L3107.5 -293.6 L3105.5 -274.8 L3104.8 -253.1 L3105.3 -228.7 L3106.9 -210.8 L3109.6 -195.2 L3113.5 -180.0 L3118.8 -165.3 L3124.1 -154.1 L3129.9 -144.1 L3136.4 -135.1 L3144.2 -126.2 L3152.1 -119.0 L3160.7 -112.7 L3169.5 -107.6 L3179.2 -103.4 L3187.7 -100.6 L3197.1 -98.4 L3206.2 -97.1 L3216.5 -96.2 L3272.9 -96.2 L3288.4 -96.8 Z M2744.6 -500.0 L2744.6 -638.2 L2856.6 -650.0 L2856.6 -500.0 L2950.6 -500.0 L2950.6 -397.0 L2856.6 -397.0 L2856.6 -0.0 L2744.6 -0.0 L2744.6 -397.0 L2650.6 -397.0 L2650.6 -500.0 Z M2388.6 -500.0 L2388.6 -638.2 L2500.6 -650.0 L2500.6 -500.0 L2594.6 -500.0 L2594.6 -397.0 L2500.6 -397.0 L2500.6 -0.0 L2388.6 -0.0 L2388.6 -397.0 L2294.6 -397.0 L2294.6 -500.0 Z M2262.9 -232.6 L2261.6 -210.5 L1906.3 -210.5 L1909.8 -191.2 L1915.2 -173.0 L1921.9 -157.1 L1930.4 -142.4 L1940.2 -129.8 L1951.4 -119.0 L1963.5 -110.6 L1970.7 -106.7 L1977.5 -103.8 L1988.2 -100.3 L1998.9 -98.0 L2011.2 -96.5 L2025.0 -96.0 L2039.4 -96.2 L2052.5 -97.4 L2064.9 -99.7 L2075.8 -103.0 L2084.6 -106.7 L2093.5 -111.6 L2101.6 -117.2 L2109.7 -124.2 L2117.1 -132.0 L2123.8 -140.7 L2129.8 -150.4 L2134.9 -160.1 L2221.6 -87.3 L2211.7 -73.3 L2201.1 -60.5 L2189.6 -48.7 L2177.1 -37.7 L2163.8 -27.8 L2149.7 -19.0 L2134.9 -11.3 L2119.4 -4.8 L2103.2 0.5 L2086.5 4.6 L2069.1 7.6 L2053.2 9.2 L2033.6 10.0 L2009.2 9.6 L1990.7 8.1 L1973.2 5.5 L1960.4 2.7 L1950.1 -0.1 L1938.0 -4.1 L1928.1 -7.9 L1918.6 -12.2 L1907.4 -18.0 L1896.7 -24.4 L1886.4 -31.4 L1878.2 -37.7 L1868.8 -45.8 L1859.9 -54.5 L1851.5 -63.6 L1837.5 -81.7 L1830.6 -92.2 L1824.3 -103.1 L1814.3 -124.1 L1809.6 -136.1 L1805.5 -148.3 L1802.0 -161.0 L1799.0 -173.9 L1794.7 -200.9 L1793.1 -217.5 L1792.4 -232.6 L1792.4 -267.4 L1794.2 -294.4 L1798.1 -321.7 L1800.9 -334.8 L1804.3 -347.5 L1811.9 -370.0 L1821.4 -391.3 L1832.8 -411.3 L1846.2 -430.0 L1854.2 -439.5 L1861.3 -447.0 L1870.3 -455.6 L1878.2 -462.3 L1895.0 -474.5 L1905.6 -481.0 L1914.8 -485.9 L1934.0 -494.4 L1954.2 -501.1 L1964.6 -503.7 L1977.5 -506.2 L2002.1 -509.2 L2030.9 -510.0 L2057.8 -508.8 L2082.2 -505.5 L2103.2 -500.5 L2123.3 -493.7 L2142.4 -485.0 L2160.4 -474.5 L2177.1 -462.3 L2192.6 -448.5 L2206.6 -433.2 L2220.2 -414.8 L2231.0 -396.9 L2241.0 -375.9 L2248.5 -355.8 L2254.9 -332.6 L2259.1 -310.5 L2261.8 -287.3 L2263.1 -262.1 Z M2144.3 -313.5 L2140.2 -327.0 L2136.3 -336.8 L2131.4 -346.8 L2126.0 -355.9 L2120.2 -364.1 L2113.8 -371.6 L2106.9 -378.4 L2099.3 -384.5 L2091.8 -389.4 L2083.7 -393.7 L2074.7 -397.4 L2066.0 -400.0 L2056.4 -402.0 L2047.0 -403.2 L2036.1 -403.9 L2022.9 -404.0 L2011.2 -403.5 L2001.5 -402.4 L1992.8 -400.8 L1983.8 -398.4 L1975.5 -395.4 L1967.0 -391.4 L1959.3 -386.8 L1952.2 -381.6 L1945.6 -375.8 L1938.9 -368.7 L1932.8 -360.9 L1927.1 -352.3 L1921.9 -342.9 L1917.7 -333.7 L1914.0 -323.6 L1911.0 -313.5 Z M1748.3 -79.9 L1735.6 -63.6 L1727.2 -54.5 L1718.3 -45.8 L1710.5 -39.0 L1700.6 -31.4 L1690.3 -24.4 L1679.6 -18.0 L1670.4 -13.1 L1658.9 -7.9 L1649.1 -4.1 L1637.0 -0.1 L1624.5 3.2 L1611.7 5.9 L1598.6 7.8 L1573.0 9.8 L1543.3 9.7 L1529.2 8.8 L1515.8 7.3 L1502.7 5.1 L1490.0 2.2 L1477.7 -1.4 L1467.7 -4.8 L1456.0 -9.6 L1444.7 -15.0 L1433.7 -21.1 L1423.2 -27.8 L1413.2 -35.2 L1403.6 -43.1 L1394.5 -51.5 L1385.9 -60.5 L1377.9 -70.0 L1370.4 -80.0 L1363.4 -90.4 L1356.1 -103.1 L1350.3 -114.4 L1345.2 -126.1 L1340.6 -138.1 L1336.0 -152.5 L1332.6 -165.2 L1329.4 -180.5 L1325.6 -207.9 L1324.0 -237.9 L1324.3 -272.6 L1326.4 -299.1 L1330.7 -326.1 L1333.7 -339.0 L1337.2 -351.7 L1341.3 -363.9 L1346.0 -375.9 L1351.3 -387.5 L1357.1 -398.7 L1363.4 -409.6 L1370.4 -420.0 L1377.9 -430.0 L1385.9 -439.5 L1394.5 -448.5 L1402.0 -455.6 L1411.5 -463.6 L1419.8 -469.8 L1430.2 -476.7 L1439.1 -482.0 L1450.3 -487.8 L1459.8 -492.1 L1479.7 -499.3 L1490.0 -502.2 L1502.7 -505.1 L1524.7 -508.4 L1548.2 -509.9 L1577.9 -509.6 L1600.8 -507.6 L1622.4 -503.7 L1634.9 -500.5 L1645.1 -497.3 L1664.7 -489.5 L1683.2 -479.9 L1700.6 -468.6 L1716.7 -455.6 L1724.3 -448.5 L1732.9 -439.5 L1740.9 -430.0 L1748.3 -420.1 L1664.3 -344.5 L1658.3 -355.0 L1651.3 -364.9 L1643.5 -373.7 L1635.6 -381.0 L1626.9 -387.3 L1617.3 -392.8 L1607.5 -397.0 L1596.6 -400.3 L1584.2 -402.6 L1569.5 -403.8 L1549.2 -403.8 L1534.5 -402.6 L1522.2 -400.3 L1511.3 -397.0 L1500.6 -392.4 L1490.2 -386.2 L1483.1 -381.0 L1476.6 -375.1 L1470.6 -368.7 L1465.1 -361.7 L1459.9 -354.1 L1455.1 -345.8 L1450.8 -336.8 L1446.9 -327.0 L1443.8 -317.6 L1441.2 -307.5 L1437.6 -286.1 L1436.0 -263.9 L1436.0 -236.1 L1437.6 -213.9 L1440.9 -193.9 L1446.1 -175.3 L1453.2 -158.1 L1457.2 -150.4 L1462.1 -142.4 L1466.9 -135.9 L1472.6 -129.1 L1478.7 -122.9 L1484.6 -117.8 L1491.8 -112.7 L1498.7 -108.6 L1509.2 -103.8 L1519.9 -100.3 L1530.7 -98.0 L1543.0 -96.5 L1559.4 -96.0 L1575.8 -96.5 L1588.1 -98.0 L1600.0 -100.6 L1610.5 -104.2 L1620.0 -108.6 L1628.6 -113.8 L1637.1 -120.3 L1644.8 -127.7 L1651.9 -135.9 L1658.3 -145.0 L1664.3 -155.5 Z M1233.9 -0.0 L1095.3 -0.4 L1082.7 0.0 L1071.5 1.4 L1048.6 6.2 L1033.1 8.4 L1012.0 9.8 L989.8 9.9 L968.3 8.8 L948.2 6.2 L927.0 1.6 L908.7 -4.1 L889.3 -12.2 L871.0 -22.2 L853.8 -33.9 L845.7 -40.4 L836.5 -48.7 L822.2 -63.6 L808.2 -81.7 L797.1 -99.4 L786.7 -120.2 L781.9 -132.0 L777.6 -144.2 L773.8 -156.7 L770.7 -169.6 L768.1 -182.8 L766.0 -196.3 L763.4 -224.9 L763.0 -240.6 L763.0 -262.1 L764.7 -292.1 L768.5 -319.5 L771.7 -334.8 L775.0 -347.5 L778.9 -359.9 L783.4 -372.0 L788.5 -383.7 L794.1 -395.0 L800.3 -406.0 L807.0 -416.6 L820.9 -434.8 L829.2 -444.0 L838.0 -452.8 L847.3 -461.0 L855.5 -467.4 L865.7 -474.5 L874.5 -479.9 L885.5 -485.9 L895.0 -490.4 L904.7 -494.4 L916.7 -498.6 L927.0 -501.6 L939.6 -504.6 L963.7 -508.4 L987.3 -509.9 L1012.0 -509.8 L1030.8 -508.6 L1050.8 -505.9 L1074.3 -501.0 L1088.3 -499.7 L1233.9 -500.0 Z M1070.4 -98.1 L1081.1 -100.4 L1089.7 -103.5 L1097.3 -107.8 L1103.6 -113.3 L1109.1 -120.4 L1113.3 -128.6 L1116.6 -138.5 L1118.9 -149.7 L1120.8 -167.8 L1121.7 -192.0 L1121.6 -314.4 L1120.8 -333.5 L1119.2 -348.3 L1116.8 -360.7 L1113.3 -371.4 L1110.4 -377.4 L1106.7 -383.1 L1102.3 -388.0 L1097.3 -392.2 L1091.5 -395.7 L1085.3 -398.3 L1078.0 -400.4 L1069.4 -402.0 L1057.2 -403.2 L1043.0 -403.8 L985.0 -403.7 L974.9 -402.8 L964.7 -401.1 L955.6 -398.8 L946.3 -395.4 L935.1 -389.9 L924.4 -382.8 L915.0 -374.4 L905.9 -364.1 L897.8 -352.3 L891.2 -339.9 L885.5 -325.9 L881.2 -311.3 L877.7 -293.6 L875.6 -274.8 L874.9 -253.1 L875.4 -228.7 L877.0 -210.8 L879.7 -195.2 L883.6 -180.0 L888.9 -165.3 L894.2 -154.1 L900.1 -144.1 L906.5 -135.1 L914.3 -126.2 L922.2 -119.0 L930.8 -112.7 L939.6 -107.6 L949.3 -103.4 L957.8 -100.6 L967.2 -98.4 L976.3 -97.1 L986.7 -96.2 L1043.0 -96.2 L1058.5 -96.8 Z M673.0 -720.0 L673.0 -0.0 L561.0 -0.0 L561.0 -720.0 Z M112.0 -500.0 L138.6 -499.6 L152.6 -500.1 L162.4 -501.4 L178.9 -505.1 L191.9 -507.3 L205.4 -508.8 L219.4 -509.7 L238.7 -510.0 L254.0 -509.6 L268.0 -508.6 L281.3 -506.9 L298.6 -503.7 L313.1 -499.9 L327.2 -495.2 L340.8 -489.5 L353.9 -483.0 L366.5 -475.6 L378.4 -467.4 L391.3 -456.9 L401.9 -447.0 L413.1 -434.8 L423.3 -421.7 L432.6 -407.8 L440.8 -393.2 L448.1 -377.9 L454.3 -361.9 L459.5 -345.4 L463.7 -328.3 L467.0 -310.5 L469.3 -292.1 L470.6 -272.6 L471.0 -246.5 L470.5 -224.9 L469.0 -205.6 L466.6 -187.2 L463.7 -171.7 L460.1 -156.7 L455.7 -142.2 L451.3 -130.0 L445.5 -116.3 L438.8 -103.1 L431.5 -90.4 L424.5 -80.0 L415.7 -68.4 L407.6 -59.0 L397.4 -48.7 L388.2 -40.4 L376.8 -31.4 L366.5 -24.4 L353.9 -17.0 L342.7 -11.3 L329.2 -5.6 L315.2 -0.7 L300.7 3.2 L285.7 6.2 L270.2 8.4 L256.4 9.5 L238.7 10.0 L219.4 9.7 L205.4 8.8 L189.7 6.9 L174.6 4.2 L162.0 1.1 L147.8 -3.4 L136.0 -7.9 L124.5 -13.1 L112.0 -19.9 L112.0 200.0 L0.0 200.0 L0.0 -500.0 Z M112.2 -310.3 L112.3 -185.6 L113.2 -166.5 L114.9 -150.7 L117.6 -137.7 L121.5 -126.7 L126.5 -117.8 L133.3 -110.4 L141.3 -104.9 L148.0 -101.9 L155.1 -99.8 L163.6 -98.1 L173.0 -97.0 L197.6 -96.1 L247.3 -96.2 L263.0 -97.8 L277.2 -100.9 L290.6 -105.8 L302.2 -112.1 L312.5 -119.7 L322.3 -129.1 L331.0 -139.9 L338.2 -151.3 L344.6 -164.2 L350.0 -178.8 L354.0 -193.9 L356.7 -209.4 L358.5 -228.7 L359.0 -253.1 L358.3 -274.8 L356.3 -293.6 L353.1 -310.1 L348.4 -325.9 L342.2 -340.9 L335.0 -354.1 L328.6 -363.4 L321.6 -371.6 L314.0 -379.1 L306.3 -385.1 L297.9 -390.4 L288.6 -395.0 L278.3 -398.8 L268.0 -401.3 L256.2 -403.1 L242.1 -403.9 L200.2 -403.9 L178.0 -403.3 L165.5 -402.2 L155.1 -400.2 L146.1 -397.3 L138.6 -393.5 L134.2 -390.4 L129.9 -386.3 L126.2 -381.6 L122.9 -376.3 L120.1 -370.1 L118.0 -363.8 L114.7 -348.3 L113.1 -332.2 Z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 -720 3463.8 920%22%3E%3Cpath d=%22M3463.8 -0.0 L3325.2 -0.4 L3312.6 0.0 L3301.4 1.4 L3278.5 6.2 L3263.0 8.4 L3241.9 9.8 L3219.7 9.9 L3198.1 8.8 L3178.1 6.2 L3156.9 1.6 L3138.6 -4.1 L3119.2 -12.2 L3100.9 -22.2 L3083.7 -33.9 L3075.6 -40.4 L3066.4 -48.7 L3052.1 -63.6 L3038.1 -81.7 L3027.0 -99.4 L3016.6 -120.2 L3011.8 -132.0 L3007.5 -144.2 L3003.7 -156.7 L3000.6 -169.6 L2997.9 -182.8 L2995.9 -196.3 L2993.3 -224.9 L2992.8 -240.6 L2992.9 -262.1 L2994.5 -292.1 L2998.3 -319.5 L3001.6 -334.8 L3004.9 -347.5 L3008.8 -359.9 L3013.3 -372.0 L3018.4 -383.7 L3024.0 -395.0 L3030.2 -406.0 L3036.9 -416.6 L3050.7 -434.8 L3059.0 -444.0 L3067.9 -452.8 L3077.2 -461.0 L3085.4 -467.4 L3095.6 -474.5 L3104.4 -479.9 L3115.4 -485.9 L3124.9 -490.4 L3134.6 -494.4 L3146.6 -498.6 L3156.9 -501.6 L3169.5 -504.6 L3193.6 -508.4 L3217.2 -509.9 L3241.9 -509.8 L3260.7 -508.6 L3280.6 -505.9 L3304.2 -501.0 L3318.2 -499.7 L3463.8 -500.0 Z M3300.2 -98.1 L3311.0 -100.4 L3319.6 -103.5 L3327.2 -107.8 L3333.5 -113.3 L3339.0 -120.4 L3343.2 -128.6 L3346.5 -138.5 L3348.8 -149.7 L3350.7 -167.8 L3351.6 -192.0 L3351.5 -314.4 L3350.6 -333.5 L3349.1 -348.3 L3346.6 -360.7 L3343.2 -371.4 L3340.3 -377.4 L3336.6 -383.1 L3332.2 -388.0 L3327.2 -392.2 L3321.3 -395.7 L3315.1 -398.3 L3307.9 -400.4 L3299.3 -402.0 L3287.1 -403.2 L3272.9 -403.8 L3214.9 -403.7 L3204.8 -402.8 L3194.6 -401.1 L3185.5 -398.8 L3176.1 -395.4 L3165.0 -389.9 L3154.3 -382.8 L3144.8 -374.4 L3135.8 -364.1 L3127.7 -352.3 L3121.1 -339.9 L3115.4 -325.9 L3111.1 -311.3 L3107.5 -293.6 L3105.5 -274.8 L3104.8 -253.1 L3105.3 -228.7 L3106.9 -210.8 L3109.6 -195.2 L3113.5 -180.0 L3118.8 -165.3 L3124.1 -154.1 L3129.9 -144.1 L3136.4 -135.1 L3144.2 -126.2 L3152.1 -119.0 L3160.7 -112.7 L3169.5 -107.6 L3179.2 -103.4 L3187.7 -100.6 L3197.1 -98.4 L3206.2 -97.1 L3216.5 -96.2 L3272.9 -96.2 L3288.4 -96.8 Z M2744.6 -500.0 L2744.6 -638.2 L2856.6 -650.0 L2856.6 -500.0 L2950.6 -500.0 L2950.6 -397.0 L2856.6 -397.0 L2856.6 -0.0 L2744.6 -0.0 L2744.6 -397.0 L2650.6 -397.0 L2650.6 -500.0 Z M2388.6 -500.0 L2388.6 -638.2 L2500.6 -650.0 L2500.6 -500.0 L2594.6 -500.0 L2594.6 -397.0 L2500.6 -397.0 L2500.6 -0.0 L2388.6 -0.0 L2388.6 -397.0 L2294.6 -397.0 L2294.6 -500.0 Z M2262.9 -232.6 L2261.6 -210.5 L1906.3 -210.5 L1909.8 -191.2 L1915.2 -173.0 L1921.9 -157.1 L1930.4 -142.4 L1940.2 -129.8 L1951.4 -119.0 L1963.5 -110.6 L1970.7 -106.7 L1977.5 -103.8 L1988.2 -100.3 L1998.9 -98.0 L2011.2 -96.5 L2025.0 -96.0 L2039.4 -96.2 L2052.5 -97.4 L2064.9 -99.7 L2075.8 -103.0 L2084.6 -106.7 L2093.5 -111.6 L2101.6 -117.2 L2109.7 -124.2 L2117.1 -132.0 L2123.8 -140.7 L2129.8 -150.4 L2134.9 -160.1 L2221.6 -87.3 L2211.7 -73.3 L2201.1 -60.5 L2189.6 -48.7 L2177.1 -37.7 L2163.8 -27.8 L2149.7 -19.0 L2134.9 -11.3 L2119.4 -4.8 L2103.2 0.5 L2086.5 4.6 L2069.1 7.6 L2053.2 9.2 L2033.6 10.0 L2009.2 9.6 L1990.7 8.1 L1973.2 5.5 L1960.4 2.7 L1950.1 -0.1 L1938.0 -4.1 L1928.1 -7.9 L1918.6 -12.2 L1907.4 -18.0 L1896.7 -24.4 L1886.4 -31.4 L1878.2 -37.7 L1868.8 -45.8 L1859.9 -54.5 L1851.5 -63.6 L1837.5 -81.7 L1830.6 -92.2 L1824.3 -103.1 L1814.3 -124.1 L1809.6 -136.1 L1805.5 -148.3 L1802.0 -161.0 L1799.0 -173.9 L1794.7 -200.9 L1793.1 -217.5 L1792.4 -232.6 L1792.4 -267.4 L1794.2 -294.4 L1798.1 -321.7 L1800.9 -334.8 L1804.3 -347.5 L1811.9 -370.0 L1821.4 -391.3 L1832.8 -411.3 L1846.2 -430.0 L1854.2 -439.5 L1861.3 -447.0 L1870.3 -455.6 L1878.2 -462.3 L1895.0 -474.5 L1905.6 -481.0 L1914.8 -485.9 L1934.0 -494.4 L1954.2 -501.1 L1964.6 -503.7 L1977.5 -506.2 L2002.1 -509.2 L2030.9 -510.0 L2057.8 -508.8 L2082.2 -505.5 L2103.2 -500.5 L2123.3 -493.7 L2142.4 -485.0 L2160.4 -474.5 L2177.1 -462.3 L2192.6 -448.5 L2206.6 -433.2 L2220.2 -414.8 L2231.0 -396.9 L2241.0 -375.9 L2248.5 -355.8 L2254.9 -332.6 L2259.1 -310.5 L2261.8 -287.3 L2263.1 -262.1 Z M2144.3 -313.5 L2140.2 -327.0 L2136.3 -336.8 L2131.4 -346.8 L2126.0 -355.9 L2120.2 -364.1 L2113.8 -371.6 L2106.9 -378.4 L2099.3 -384.5 L2091.8 -389.4 L2083.7 -393.7 L2074.7 -397.4 L2066.0 -400.0 L2056.4 -402.0 L2047.0 -403.2 L2036.1 -403.9 L2022.9 -404.0 L2011.2 -403.5 L2001.5 -402.4 L1992.8 -400.8 L1983.8 -398.4 L1975.5 -395.4 L1967.0 -391.4 L1959.3 -386.8 L1952.2 -381.6 L1945.6 -375.8 L1938.9 -368.7 L1932.8 -360.9 L1927.1 -352.3 L1921.9 -342.9 L1917.7 -333.7 L1914.0 -323.6 L1911.0 -313.5 Z M1748.3 -79.9 L1735.6 -63.6 L1727.2 -54.5 L1718.3 -45.8 L1710.5 -39.0 L1700.6 -31.4 L1690.3 -24.4 L1679.6 -18.0 L1670.4 -13.1 L1658.9 -7.9 L1649.1 -4.1 L1637.0 -0.1 L1624.5 3.2 L1611.7 5.9 L1598.6 7.8 L1573.0 9.8 L1543.3 9.7 L1529.2 8.8 L1515.8 7.3 L1502.7 5.1 L1490.0 2.2 L1477.7 -1.4 L1467.7 -4.8 L1456.0 -9.6 L1444.7 -15.0 L1433.7 -21.1 L1423.2 -27.8 L1413.2 -35.2 L1403.6 -43.1 L1394.5 -51.5 L1385.9 -60.5 L1377.9 -70.0 L1370.4 -80.0 L1363.4 -90.4 L1356.1 -103.1 L1350.3 -114.4 L1345.2 -126.1 L1340.6 -138.1 L1336.0 -152.5 L1332.6 -165.2 L1329.4 -180.5 L1325.6 -207.9 L1324.0 -237.9 L1324.3 -272.6 L1326.4 -299.1 L1330.7 -326.1 L1333.7 -339.0 L1337.2 -351.7 L1341.3 -363.9 L1346.0 -375.9 L1351.3 -387.5 L1357.1 -398.7 L1363.4 -409.6 L1370.4 -420.0 L1377.9 -430.0 L1385.9 -439.5 L1394.5 -448.5 L1402.0 -455.6 L1411.5 -463.6 L1419.8 -469.8 L1430.2 -476.7 L1439.1 -482.0 L1450.3 -487.8 L1459.8 -492.1 L1479.7 -499.3 L1490.0 -502.2 L1502.7 -505.1 L1524.7 -508.4 L1548.2 -509.9 L1577.9 -509.6 L1600.8 -507.6 L1622.4 -503.7 L1634.9 -500.5 L1645.1 -497.3 L1664.7 -489.5 L1683.2 -479.9 L1700.6 -468.6 L1716.7 -455.6 L1724.3 -448.5 L1732.9 -439.5 L1740.9 -430.0 L1748.3 -420.1 L1664.3 -344.5 L1658.3 -355.0 L1651.3 -364.9 L1643.5 -373.7 L1635.6 -381.0 L1626.9 -387.3 L1617.3 -392.8 L1607.5 -397.0 L1596.6 -400.3 L1584.2 -402.6 L1569.5 -403.8 L1549.2 -403.8 L1534.5 -402.6 L1522.2 -400.3 L1511.3 -397.0 L1500.6 -392.4 L1490.2 -386.2 L1483.1 -381.0 L1476.6 -375.1 L1470.6 -368.7 L1465.1 -361.7 L1459.9 -354.1 L1455.1 -345.8 L1450.8 -336.8 L1446.9 -327.0 L1443.8 -317.6 L1441.2 -307.5 L1437.6 -286.1 L1436.0 -263.9 L1436.0 -236.1 L1437.6 -213.9 L1440.9 -193.9 L1446.1 -175.3 L1453.2 -158.1 L1457.2 -150.4 L1462.1 -142.4 L1466.9 -135.9 L1472.6 -129.1 L1478.7 -122.9 L1484.6 -117.8 L1491.8 -112.7 L1498.7 -108.6 L1509.2 -103.8 L1519.9 -100.3 L1530.7 -98.0 L1543.0 -96.5 L1559.4 -96.0 L1575.8 -96.5 L1588.1 -98.0 L1600.0 -100.6 L1610.5 -104.2 L1620.0 -108.6 L1628.6 -113.8 L1637.1 -120.3 L1644.8 -127.7 L1651.9 -135.9 L1658.3 -145.0 L1664.3 -155.5 Z M1233.9 -0.0 L1095.3 -0.4 L1082.7 0.0 L1071.5 1.4 L1048.6 6.2 L1033.1 8.4 L1012.0 9.8 L989.8 9.9 L968.3 8.8 L948.2 6.2 L927.0 1.6 L908.7 -4.1 L889.3 -12.2 L871.0 -22.2 L853.8 -33.9 L845.7 -40.4 L836.5 -48.7 L822.2 -63.6 L808.2 -81.7 L797.1 -99.4 L786.7 -120.2 L781.9 -132.0 L777.6 -144.2 L773.8 -156.7 L770.7 -169.6 L768.1 -182.8 L766.0 -196.3 L763.4 -224.9 L763.0 -240.6 L763.0 -262.1 L764.7 -292.1 L768.5 -319.5 L771.7 -334.8 L775.0 -347.5 L778.9 -359.9 L783.4 -372.0 L788.5 -383.7 L794.1 -395.0 L800.3 -406.0 L807.0 -416.6 L820.9 -434.8 L829.2 -444.0 L838.0 -452.8 L847.3 -461.0 L855.5 -467.4 L865.7 -474.5 L874.5 -479.9 L885.5 -485.9 L895.0 -490.4 L904.7 -494.4 L916.7 -498.6 L927.0 -501.6 L939.6 -504.6 L963.7 -508.4 L987.3 -509.9 L1012.0 -509.8 L1030.8 -508.6 L1050.8 -505.9 L1074.3 -501.0 L1088.3 -499.7 L1233.9 -500.0 Z M1070.4 -98.1 L1081.1 -100.4 L1089.7 -103.5 L1097.3 -107.8 L1103.6 -113.3 L1109.1 -120.4 L1113.3 -128.6 L1116.6 -138.5 L1118.9 -149.7 L1120.8 -167.8 L1121.7 -192.0 L1121.6 -314.4 L1120.8 -333.5 L1119.2 -348.3 L1116.8 -360.7 L1113.3 -371.4 L1110.4 -377.4 L1106.7 -383.1 L1102.3 -388.0 L1097.3 -392.2 L1091.5 -395.7 L1085.3 -398.3 L1078.0 -400.4 L1069.4 -402.0 L1057.2 -403.2 L1043.0 -403.8 L985.0 -403.7 L974.9 -402.8 L964.7 -401.1 L955.6 -398.8 L946.3 -395.4 L935.1 -389.9 L924.4 -382.8 L915.0 -374.4 L905.9 -364.1 L897.8 -352.3 L891.2 -339.9 L885.5 -325.9 L881.2 -311.3 L877.7 -293.6 L875.6 -274.8 L874.9 -253.1 L875.4 -228.7 L877.0 -210.8 L879.7 -195.2 L883.6 -180.0 L888.9 -165.3 L894.2 -154.1 L900.1 -144.1 L906.5 -135.1 L914.3 -126.2 L922.2 -119.0 L930.8 -112.7 L939.6 -107.6 L949.3 -103.4 L957.8 -100.6 L967.2 -98.4 L976.3 -97.1 L986.7 -96.2 L1043.0 -96.2 L1058.5 -96.8 Z M673.0 -720.0 L673.0 -0.0 L561.0 -0.0 L561.0 -720.0 Z M112.0 -500.0 L138.6 -499.6 L152.6 -500.1 L162.4 -501.4 L178.9 -505.1 L191.9 -507.3 L205.4 -508.8 L219.4 -509.7 L238.7 -510.0 L254.0 -509.6 L268.0 -508.6 L281.3 -506.9 L298.6 -503.7 L313.1 -499.9 L327.2 -495.2 L340.8 -489.5 L353.9 -483.0 L366.5 -475.6 L378.4 -467.4 L391.3 -456.9 L401.9 -447.0 L413.1 -434.8 L423.3 -421.7 L432.6 -407.8 L440.8 -393.2 L448.1 -377.9 L454.3 -361.9 L459.5 -345.4 L463.7 -328.3 L467.0 -310.5 L469.3 -292.1 L470.6 -272.6 L471.0 -246.5 L470.5 -224.9 L469.0 -205.6 L466.6 -187.2 L463.7 -171.7 L460.1 -156.7 L455.7 -142.2 L451.3 -130.0 L445.5 -116.3 L438.8 -103.1 L431.5 -90.4 L424.5 -80.0 L415.7 -68.4 L407.6 -59.0 L397.4 -48.7 L388.2 -40.4 L376.8 -31.4 L366.5 -24.4 L353.9 -17.0 L342.7 -11.3 L329.2 -5.6 L315.2 -0.7 L300.7 3.2 L285.7 6.2 L270.2 8.4 L256.4 9.5 L238.7 10.0 L219.4 9.7 L205.4 8.8 L189.7 6.9 L174.6 4.2 L162.0 1.1 L147.8 -3.4 L136.0 -7.9 L124.5 -13.1 L112.0 -19.9 L112.0 200.0 L0.0 200.0 L0.0 -500.0 Z M112.2 -310.3 L112.3 -185.6 L113.2 -166.5 L114.9 -150.7 L117.6 -137.7 L121.5 -126.7 L126.5 -117.8 L133.3 -110.4 L141.3 -104.9 L148.0 -101.9 L155.1 -99.8 L163.6 -98.1 L173.0 -97.0 L197.6 -96.1 L247.3 -96.2 L263.0 -97.8 L277.2 -100.9 L290.6 -105.8 L302.2 -112.1 L312.5 -119.7 L322.3 -129.1 L331.0 -139.9 L338.2 -151.3 L344.6 -164.2 L350.0 -178.8 L354.0 -193.9 L356.7 -209.4 L358.5 -228.7 L359.0 -253.1 L358.3 -274.8 L356.3 -293.6 L353.1 -310.1 L348.4 -325.9 L342.2 -340.9 L335.0 -354.1 L328.6 -363.4 L321.6 -371.6 L314.0 -379.1 L306.3 -385.1 L297.9 -390.4 L288.6 -395.0 L278.3 -398.8 L268.0 -401.3 L256.2 -403.1 L242.1 -403.9 L200.2 -403.9 L178.0 -403.3 L165.5 -402.2 L155.1 -400.2 L146.1 -397.3 L138.6 -393.5 L134.2 -390.4 L129.9 -386.3 L126.2 -381.6 L122.9 -376.3 L120.1 -370.1 L118.0 -363.8 L114.7 -348.3 L113.1 -332.2 Z%22/%3E%3C/svg%3E") center/contain no-repeat;background-image:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%),linear-gradient(#D9DEE7,#F4F5F7);background-repeat:no-repeat;background-size:200% 100%,100% 100%;background-position:130% 0,0 0;animation:fshine 10s linear infinite}
@@ -2617,7 +2616,7 @@ html[lang^="zh"] .sc95b b{font-family:var(--zhserif);letter-spacing:0;font-size:
 @media (min-width:768px){#pricing .prlist+.more95,#pmCalc+.more95,#invR+.more95{display:none}}
 @media (max-width:1023px){#agTabs.fold95:not(.open95)>.agb:nth-of-type(n+5):not([aria-selected="true"],[aria-expanded="true"]){display:none}}
 @media (min-width:1024px){#agTabs+.more95{display:none}}
-#pricing .prlist+.more95{margin-top:4px}
+#pricing .prlist+.more95{margin-top:4px;padding-inline:26px 0} /* under the list's words, past the 16px tick and its 10px gap */
 #pmCalc+.more95{justify-self:start}
 @media (max-width:767px){#invR+.more95{display:flex;margin:16px auto 0}}
 
@@ -2704,7 +2703,7 @@ html[lang^="zh"] .sc95b b{font-family:var(--zhserif);letter-spacing:0;font-size:
   /* seven rows, not six: a thirteenth link ("For government") opened a third column and squeezed the first to 70px,
      so "Customers" ran out of its box (fit check, 2026-12-16). test:seo counts the links against twice the rows.
      Eight since the fifteenth ("Flights and hotels", 2026-12-17): the rows are raised with the link, never after. */
-  .flinks{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(9,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
+  .flinks{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(10,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
   .flinks .col>*{min-height:44px;display:inline-flex;align-items:center}
   .flinks .pair,.flinks .col{display:contents}
   .flinks a,.flinks button{min-height:44px;display:inline-flex;align-items:center}
@@ -3145,7 +3144,7 @@ html[lang^="zh"] .c96ch b{font-family:var(--zhserif);font-weight:500;font-size:2
 }
 /* testimonial portraits wait for the stories to come near (the script adds .near at 600px) */
 #tsSec:not(.near) .tsbg,#tsSec:not(.near) .tsav{background-image:none!important}
-/* the phone film is its own portrait crop of the store front (media/hero-open-m.mp4) */
+/* the phone film is its own portrait crop of the store front (media/street-m.mp4) */
 @media (max-width:767px){.hvid{object-position:50% 55%}}
 /* phones: the live demo is the product card itself, full width, one surface. No phone drawn inside the phone, no
    browser dots, no blurred photo behind it, no grey band under it: the plan fills in where you read it, and the
@@ -3916,7 +3915,9 @@ html body .mbar{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(
   border:1px solid rgba(255,255,255,.82);border-radius:20px;background:rgba(255,255,255,.76);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(15,27,51,.04),0 0 0 1px rgba(15,27,51,.05),0 14px 36px -14px rgba(15,27,51,.34);transform:translateY(calc(100% + 32px))}
 html body .mbar.show{transform:none}
-html body .mbar p{color:var(--ink)}
+/* the price on one line and the fee that follows it on the next: three tiny lines ending in "free" said less (2026-12-24) */
+html body .mbar p{color:var(--ink3,#6B6A66);font-size:12.5px;line-height:17px;white-space:pre-line}
+html body .mbar p::first-line{font-size:14px;font-weight:600;color:var(--ink)}
 html body .mbar .btn{border-radius:14px;min-height:44px}
 
 /* ===== Dec 2: what Odelia does, all of it open (Grok Bot's page shows every capability as a card with the product in
@@ -4404,7 +4405,8 @@ html body .hero .htr:empty{min-height:20px}
 .hx a:hover{background:rgba(255,255,255,.24)}
 .hx a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 /* 3 the italic line starts on the first line's edge: an italic capital leans away from it */
-@media (min-width:768px){html:not([lang^="zh"]) body .hero.l10 h1 em{margin-left:-.085em}}
+/* the slanted i starts under the Y's own ink: measured, 39.4 against 39.3 at 1280 (it stood 3px outside) */
+@media (min-width:768px){html:not([lang^="zh"]) body .hero.l10 h1 em{margin-left:-.04em}}
 @media (min-width:1024px){
   /* the words' half stays calm to the end of the longest line */
   body .hero.l10::after{background:linear-gradient(90deg,rgba(6,12,24,.88) 0%,rgba(6,12,24,.86) 58%,rgba(6,12,24,.5) 80%,rgba(6,12,24,.34) 100%)!important}
@@ -4535,6 +4537,10 @@ html.hv body .hero.l10 .hk10 span{color:rgba(255,255,255,.74)!important}
 html.hv body .hero.l10 h1{grid-column:1;grid-row:2/span 5;margin:0!important;max-width:none!important;font-family:var(--serif)!important;font-weight:300!important;font-size:clamp(46px,5.3vw,70px)!important;line-height:1.04!important;letter-spacing:-.015em!important;color:#fff!important;text-shadow:none!important;text-wrap:balance}
 html.hv body .hero.l10 h1 em{color:#fff!important;font-style:italic}
 html[lang^="zh"].hv body .hero.l10 h1{font-family:var(--zhserif)!important;font-weight:400!important;font-size:clamp(40px,4.6vw,60px)!important;line-height:1.16!important;letter-spacing:0!important}
+/* the second line is one line (2026-12-24): at 70px "of." stood alone on a third at nearly every laptop's width, and on a
+   phone the Chinese broke inside the word for city (npm run test:orphans looks for both, at every width) */
+.keep{white-space:nowrap}
+@media (min-width:1024px){html.hv body .hero.l10 h1 em{display:block;white-space:nowrap}}
 html.hv body .hero.l10 .hsub{grid-column:2;grid-row:2;display:block!important;margin:8px 0 0!important;max-width:none!important;font-size:19px!important;line-height:27px!important;letter-spacing:-.005em;color:rgba(255,255,255,.92)!important;text-shadow:none!important}
 html.hv body .hero.l10 .hsubm{display:none!important}
 html.hv body .hero.l10 .stwrap{display:contents!important}
@@ -4703,7 +4709,8 @@ html.hv body footer .fwm p{background:none!important;-webkit-background-clip:bor
   html.hv body .hero.l10 .hstack{text-align:left!important}
   html.hv body .hero.l10 .hk10{width:100%!important;align-self:stretch!important;justify-content:flex-start!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:baseline!important;margin-bottom:16px!important;white-space:nowrap}
   html.hv body .hero.l10 h1{font-size:clamp(38px,11.4vw,48px)!important;text-wrap:balance}
-  html[lang^="zh"].hv body .hero.l10 h1{font-size:clamp(32px,9.6vw,40px)!important}
+  html[lang^="zh"].hv body .hero.l10 h1{font-size:clamp(27px,8.7vw,40px)!important}
+  html[lang^="zh"].hv body .hero.l10 h1 em{white-space:nowrap}
   html.hv body .hero.l10 .hsub{display:none!important}
   html.hv body .hero.l10 .hsubm{display:block!important;max-width:none!important;width:100%!important;margin:16px 0 0!important;font-size:18px!important;line-height:25px!important;color:rgba(255,255,255,.92)!important;text-shadow:none!important;text-align:left!important;text-wrap:pretty}
   html.hv body .hero.l10 .starter{margin-top:20px!important;height:56px!important}
@@ -4773,7 +4780,7 @@ html.hv body #partners .pt97c h3{margin-bottom:28px!important}
 /* the crew: one quiet row, not a section of its own weight */
 html.hv body main>#crew#crew#crew{margin-top:clamp(56px,7vw,88px)!important}
 html.hv body #crew .h2{font-size:clamp(26px,2.6vw,34px)!important}
-html.hv body #crew .cr-row{margin-top:20px!important;transform:scale(.86);transform-origin:50% 0}
+html.hv body #crew .cr-row{margin-top:20px!important}
 @media (max-width:1023px){html.hv body .hero.l10 .hin{padding-top:112px!important}}
 @media (max-width:767px){html.hv body .hero.l10 .hin{padding-top:92px!important}}
 html.hv body #partners .pt97c{min-height:0!important;padding-bottom:28px!important}
@@ -4926,24 +4933,30 @@ html.hv body #case #cs10 .cs10k .howtry{line-height:24px}
 @media (min-width:1024px){html:not([lang^="zh"]) .pt97more .pt97a{min-height:42px;align-items:flex-start}}
 /* the footer's question box (claude.com's "How can I help you today?", for permits, Dec 7): a plain form to the home
    page (/?ask=...), where Odelia answers it as she answers the hero's box */
-.fask{order:4;flex:0 0 100%;position:relative;display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%;max-width:420px;height:60px;margin:10px 0 0;padding:0 10px 0 18px;border:0;border-radius:14px;background:#ECEEF2;transition:background .2s,box-shadow .2s}
-.fask:hover{background:#E6E9EE}
+.fask{order:4;flex:0 0 100%;position:relative;display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%;max-width:420px;height:60px;margin:10px 0 0;padding:0 10px 0 18px;border:0;border-radius:14px;background:var(--card,#F2F1EF);transition:background .2s,box-shadow .2s}
+.fask:hover{background:#EBE9E6}
 .fask:focus-within{background:#fff;box-shadow:0 2px 14px rgba(15,27,51,.1)}
 .fask label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .fask input{flex:1 1 auto;min-width:0;height:100%;margin:0;padding:0;border:0;background:none;outline:0;font:inherit;font-size:16px;line-height:normal;color:var(--ink,#0F1B33);text-overflow:ellipsis}
-.fask input::placeholder{color:#5E6679;opacity:1}
+.fask input::placeholder{color:var(--muted,#6D6B65);opacity:1}
 .fask button{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:10px;background:var(--ink,#0F1B33);color:#fff;cursor:pointer;transition:opacity .2s}
 .fask button:hover{opacity:.85}
 .fask button:focus-visible{outline:2px solid var(--ink,#0F1B33);outline-offset:2px}
 .fask svg{display:block;width:16px;height:16px}
 /* the slogan in Chinese is Su Shi's own couplet, the one our name comes from (一点浩然气，千里快哉风, Dec 7): set in the
    Chinese serif, as the English is in Newsreader, not in the bold sans every other footer line uses */
-html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","Songti SC","STSong",serif;font-weight:400;font-size:24px;line-height:1.3;letter-spacing:.06em}
+html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","Songti SC","STSong",serif;font-weight:400;font-size:clamp(20px,6.2vw,24px);line-height:1.3;letter-spacing:.06em}
+/* Chinese has no italic: a browser slants the characters by machine. The second half of a heading keeps its place on
+   its own line instead (2026-12-24: "比" ended the price's first line, slanted, away from the words it compares) */
+html[lang^="zh"] body :is(h1,h2,h3) em,html.hv[lang^="zh"] body .hero.l10 h1 em{font-style:normal!important}
+html[lang^="zh"] body #priceH em{display:block}
+/* the price in Chinese is four figures wide of the dollar sign's: on one line, never 149 美 over 元 (2026-12-24) */
+html[lang^="zh"] body #prV{white-space:nowrap;font-size:clamp(52px,16vw,64px)}
+@media (min-width:1024px){html[lang^="zh"] body #prV{font-size:clamp(60px,5.6vw,80px)}}
 
 /* The footer's foot: "Designed in USA" and the language picker (site/locale.js draws it and keeps its look), bottom
    right, the way OpenAI's and Anthropic's footers end. */
-.fbase{display:flex;justify-content:space-between;align-items:center;gap:16px 24px;flex-wrap:wrap;margin-top:18px;padding-inline:8px}
-@media (min-width:1024px){.fbase{padding-inline:0}}
+.fbase{display:flex;justify-content:space-between;align-items:center;gap:16px 24px;flex-wrap:wrap;margin-top:18px}
 .fbase .fmade{margin:0!important}
 .fbase .fcp{margin:0;font-size:12.5px;line-height:1.4;color:var(--muted)}
 .flocale{margin-left:auto}
@@ -4951,11 +4964,16 @@ html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","So
   .fbase{flex-direction:column;align-items:flex-start;margin-top:14px}
   .flocale{margin-left:0}
 }
+/* a link in the footer is one line where there is room for it, a label isn't said again by its own heading, and a note's last
+   word isn't left alone */
+@media (min-width:1024px){html.hv body footer .col a{white-space:nowrap}}
+html.hv body #security .sh .hv-k{display:none}
+.faqcta p{text-wrap:balance}
 /* a language read right to left: the page mirrors, the picker's list too */
 
 /* security and compliance, under the footer links (Dec 13, seals Dec 14): a row of quiet monochrome seals like
    anthropic.com's, devin.ai's and sierra.ai's, each linking to /trust; the founder confirmed all five are in hand (Dec 14) */
-.fcomp{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;margin-top:40px;padding-inline:8px}
+.fcomp{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;margin-top:40px}
 .fc{display:block;color:var(--ink,#111);opacity:.78;text-decoration:none;transition:opacity .2s}
 .fc:hover,.fc:focus-visible{opacity:1}
 .fc svg{display:block;width:76px;height:76px;overflow:visible}
@@ -4965,8 +4983,9 @@ html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","So
 .fc-r{fill:currentColor;font-size:6.1px;font-weight:600;letter-spacing:1.3px;text-anchor:middle;text-transform:uppercase}
 .fc-b{fill:currentColor;font-weight:700;letter-spacing:.3px;text-anchor:middle}
 .fc-s{fill:currentColor;font-size:6.2px;font-weight:600;letter-spacing:1.1px;text-anchor:middle}
-@media (max-width:767px){.fcomp{display:grid;grid-template-columns:repeat(4,64px);justify-content:start;gap:18px 24px}}
-@media (min-width:768px){.fcomp{padding-inline:0;gap:20px 32px}}
+/* four across and inside the page's margins from 320px on: the fourth was cut by the edge of a phone under 376 wide */
+@media (max-width:767px){.fcomp{display:grid;grid-template-columns:repeat(4,64px);justify-content:start;gap:18px min(24px,calc((100vw - 296px)/3))}}
+@media (min-width:768px){.fcomp{gap:20px 32px}}
 
 .pt97l span.pt97za{font-size:24px;letter-spacing:-.01em;white-space:nowrap}
 
@@ -5048,12 +5067,14 @@ html.hv body #security .ctr::before{border-radius:0 0 32px 32px}
    Sierra's and Anthropic's lists stand on the ground. */
 html.hv body #life .lf19g{list-style:none;margin:clamp(40px,5vw,64px) 0 -44px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
 html.hv body #life .lf19g li{display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:0;align-content:start;justify-items:start;margin:0;padding:0}
-html.hv body #life .lf19g svg{width:32px;height:32px;margin-bottom:18px;color:var(--ink)}
+/* each job is an object, not a line drawing (2026-12-24: scripts/art/life; the founder likes Pampam's and Airbnb's) */
+html.hv body #life .lf19g img{display:block;width:84px;height:84px;margin:0 0 14px -4px}
 html.hv body #life .lf19g h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(21px,2vw,26px);line-height:1.15;letter-spacing:-.01em;color:var(--ink)}
 html[lang^="zh"].hv body #life .lf19g h3{font-family:var(--zhserif);letter-spacing:0;line-height:1.3}
 html.hv body #life .lf19g p{margin:10px 0 44px;max-width:30ch;font-size:15px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
 html.hv body #life .sub{max-width:46ch}
 @media (min-width:768px){html.hv body #life .lf19g{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 40px;margin-bottom:-56px}html.hv body #life .lf19g p{margin-bottom:56px}}
+@media (min-width:1024px){html.hv body #life .lf19g img{width:104px;height:104px;margin:0 0 18px -6px}}
 
 /* land20 (2026-12-16): the sample plan as a route (the founder: "make this visual look exceptional ... right now it
    looks like shit", of the phone's list of eight green "Approved"s in a grey box). Each license is a stop on one line,
@@ -5129,6 +5150,8 @@ html.hv body #how.sps .sp-steps li.d i{background-image:url("data:image/svg+xml,
 .htrust{margin:0 0 14px;color:rgba(255,255,255,.82);font:500 14px/20px var(--sans);letter-spacing:-.1px;text-shadow:0 1px 8px rgba(0,0,0,.3)}
 html.hv body .hero.l10 .htrust{grid-column:1;grid-row:1;align-self:end;margin:0 0 16px!important}
 @media (max-width:767px){.htrust{margin-bottom:10px;font-size:13px}}
+/* the smallest phones (320 wide): the whole of "Business and city" in the box, and the snow's button clear of the line beside it */
+@media (max-width:359px){.htrust{font-size:12px}html.hv body #top.hero.l10 form.starter{padding-left:6px!important}html.hv body #top.hero.l10 form.starter input{padding:0 0 0 8px!important}html.hv body #top.hero.l10 form.starter .btn{padding:0 12px!important;font-size:15px!important}}
 /* Google's Preferred Sources deeplink in the footer's last row (developers.google.com/search/docs/appearance/preferred-sources), in ink like every footer link */
 footer .fbase a.fps{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;line-height:1.4;text-decoration:none}
 .fbase .fps .psg{width:14px;height:14px;flex:none}
@@ -5190,11 +5213,11 @@ html.hv body #how.sps #spCard.tea.mine{background:#fff!important;color:inherit;b
 #thApp .tea-id small{font-weight:400;font-size:13.5px;line-height:1.4;color:var(--tsoft)}
 #thApp .tea-t{padding:22px 16px 0}
 #thApp .tea-ask{display:inline-block;max-width:270px;padding:11px 16px;border-radius:20px 20px 20px 6px;background:#fff;font-size:15.5px;line-height:1.4}
-.tea-say{min-height:152px;margin-top:20px}
+.tea-say{min-height:max(152px,var(--say,0px));margin-top:20px}   /* --say: the tallest of what is said here (landing.js, thFit) */
 #thApp .tea-h{font-family:Newsreader,"Newsreader Georgia",Georgia,serif;font-size:34px;line-height:1.06;font-weight:300;letter-spacing:-.02em;text-wrap:balance}
 #thApp .tea-p{margin-top:10px;font-size:16px;line-height:1.45;color:var(--tsoft);white-space:pre-line;text-wrap:pretty}
 :lang(zh) #thApp .tea-h{font-size:29px;line-height:1.28;letter-spacing:0}
-:lang(zh) .tea-say{min-height:112px}
+:lang(zh) .tea-say{min-height:max(112px,var(--say,0px))}
 .tea-scene{position:relative;margin:2px -5% 0}
 .tea-art{display:block;width:100%;height:auto;overflow:visible}
 .tea-art .hill{fill:var(--ground)}
@@ -5240,7 +5263,7 @@ html.hv body #how.sps #spCard.tea.mine{background:#fff!important;color:inherit;b
 @container tea (min-width:520px){
  #thApp .tea-id{padding:22px 24px 0}#thApp .tea-t{padding:26px 24px 0}
  #thApp .tea-ask{max-width:none;font-size:16px}
- .tea-say{min-height:112px}
+ .tea-say{min-height:max(112px,var(--say,0px))}
  #thApp .tea-h{font-size:42px}
  .tea-path{padding:20px 16px 20px}
  .tea-path i{width:46px;height:15px}
@@ -5252,7 +5275,7 @@ html.hv body #how.sps #spCard.tea.mine{background:#fff!important;color:inherit;b
  .teas.open .tea-od{bottom:118px}
 }
 @container tea (min-width:760px){
- .teas{height:clamp(540px,53cqw,636px)}
+ .teas{height:clamp(540px,min(53cqw,100svh - 128px),636px)}
  #thApp .tea-id{padding:28px 32px 0}
  #thApp .tea-t{position:relative;z-index:1;width:38cqw;padding:clamp(28px,5cqw,64px) 0 0 32px}
  #thApp .tea-ask{white-space:nowrap}
@@ -5267,6 +5290,16 @@ html.hv body #how.sps #spCard.tea.mine{background:#fff!important;color:inherit;b
  .teas:not(.open)[style*="--at: 0"] .tea-od,.teas:not([style*="--at"]) .tea-od{left:calc(20px + (100% - 20px - 39.6cqw)*.0625);opacity:1}
  .teas.open .tea-od{left:calc(100% + 1.5cqw - 64cqw + 32cqw);bottom:122px}
 }
+/* it holds still while the plan runs (2026-12-24; the founder: "scroll on landing page animation slower on mobile and
+   laptop"): the card rests between the header and the foot of the screen for nine steps of scroll, one a permit and one
+   for the open shop, and a phone too short for all of it keeps the headline, the shop and the path in view. --ch is the
+   card's height (landing.js, vMeasure). A visitor's own plan is read, not played, and an older browser, no script or
+   less motion asked for has no run. */
+@media (prefers-reduced-motion:no-preference) and (scripting:enabled){
+ .sp-stage:not(:has(>.sp-pin>.mine))::after{content:"";display:block;height:calc(9*clamp(104px,15svh,148px))}
+ .sp-stage:not(:has(>.sp-pin>.mine))>.sp-pin{position:sticky;top:min(calc((100svh + 68px - var(--ch,668px))/2),calc(100svh - var(--ch,668px) - 12px))}
+}
+@media (prefers-reduced-motion:no-preference) and (scripting:enabled) and (max-width:767px){.sp-stage:not(:has(>.sp-pin>.mine))::after{height:calc(9*clamp(88px,14svh,124px))}}
 /* the window is the page's own width now: the shop needs the room */
 @media (min-width:1000px){html.hv body #how.sps .sp-stage{padding:0!important}html.hv body #how.sps #spCard.tea{width:auto;max-width:none;margin:0!important;border-radius:24px}html.hv body #how.sps #spCard.tea.mine{max-width:1000px;margin:0 auto!important}}
 @media (max-width:999px){html.hv body #how.sps .sp-stage{padding:0!important}html.hv body #how.sps #spCard.tea{max-width:none;border-radius:20px}}
@@ -5295,3 +5328,252 @@ html.hv body #does .ft-s .o2,html.hv body #does .ft-s .o3{opacity:0}
 @keyframes ftCard2{0%,30%{opacity:0;transform:translateY(26px);animation-timing-function:cubic-bezier(.2,.8,.2,1)}36%,95%{opacity:1;transform:none}100%{opacity:0;transform:none}}
 @keyframes ftCard3{0%,62%{opacity:0;transform:translateY(26px);animation-timing-function:cubic-bezier(.2,.8,.2,1)}68%,95%{opacity:1;transform:none}100%{opacity:0;transform:none}}
 @media (max-width:767px){html.hv body #does .ft-s{border-radius:20px!important}html.hv body #does .ft-s.sky{min-height:min(100vw,400px)}html.hv body #does .ft-s picture{max-width:400px;padding-top:6px}}
+
+/* ======================= the desk (land23, Dec 24) =======================
+   The first screen said where a brand ends up and never what Placetta does or what can be bought today, and most people
+   never scroll past it. It now holds three doors over one box: a store's licenses, a visa, and the FDA's renewal while its deadline is open. Each door says what
+   Odelia does, when it's charged, and what happens if it can't be done. The founder's line stays as he wrote it. */
+html.hv body #top.hero.l10 .hstack{grid-template-rows:none!important;grid-auto-rows:auto;gap:0 64px!important}
+html.hv body #top.hero.l10 .htrust{grid-column:1;grid-row:1}
+html.hv body #top.hero.l10 h1{grid-column:1;grid-row:2/span 3}
+html.hv body #top.hero.l10 .hsubm{grid-column:2;grid-row:1/span 2;margin:0!important;min-height:58px}
+html.hv body #top.hero.l10 .hhow{grid-column:2;grid-row:3;margin:10px 0 0!important;font-size:15px!important;line-height:22px!important;color:rgba(255,255,255,.8)!important;text-wrap:pretty}
+html.hv body #top.hero.l10 .desk{grid-column:2;grid-row:4;margin:20px 0 0;padding:8px;border-radius:20px;background:#fff;color:#0F0E0D;box-shadow:0 24px 60px -28px rgba(0,0,0,.55)}
+html.hv body #top.hero.l10 .htr{grid-column:2;grid-row:5;margin:14px 0 0!important}
+html.hv body #top.hero.l10 .hx{grid-column:1;grid-row:4/span 2;align-self:end;margin:32px 0 0!important;padding:0!important;flex-wrap:wrap}
+html.hv body #top.hero.l10 .stalt{display:none!important}
+/* three plans fit this column from 1180px. Below it the third fell to a line of its own the moment the plans arrived and
+   pushed the page down 40px (docs/LESSONS.md, 2026-12-24, "a row that waits"): two there, in English, whose names are longest */
+@media (min-width:1024px) and (max-width:1199px){html.hv[lang="en"] body #top.hero.l10 .hx-r a[data-rc]:nth-child(n+3){display:none}}
+html.hv body #top.hero.l10 .hx>span[hidden]{display:none!important}
+html.hv body #top.hero.l10 .hx .drw{color:rgba(255,255,255,.8);font-size:14px;line-height:21px;text-wrap:pretty}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.doors:has(>.door[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+.door{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 11px;border-radius:14px;color:#6B6862;font-size:14px;line-height:18px;font-weight:500;text-align:center;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s,color .2s}
+.door[hidden]{display:none}
+.door img{display:block;width:60px;height:60px;margin:-4px 0;object-fit:contain;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.door:hover{color:#0F0E0D}
+.door:hover img{transform:translateY(-2px) scale(1.06)}
+.door[aria-selected="true"]{background:#F3F1EC;color:#0F0E0D}
+.door:focus-visible{outline:2px solid #0F0E0D;outline-offset:-2px}
+.door em{position:absolute;top:7px;right:max(4px,calc(50% - 60px));padding:0 7px;border-radius:9px;background:#F6E09A;color:#0F0E0D;font-style:normal;font-size:11px;line-height:18px;font-weight:600;white-space:nowrap}
+.door em[hidden]{display:none}
+@keyframes drHop{0%{transform:none}35%{transform:translateY(-7px) scale(1.05)}70%{transform:translateY(1px) scale(.98)}100%{transform:none}}
+@media (prefers-reduced-motion:no-preference){.desk.used .door[aria-selected="true"] img{animation:drHop .5s cubic-bezier(.3,.8,.3,1)}}
+/* the box under the doors: the same height and the same dark button for all three */
+html.hv body #top.hero.l10 .desk .starter{margin:8px 0 0!important;height:52px!important;padding:0!important;border-radius:12px!important;gap:8px;display:flex!important}
+html.hv body #top.hero.l10 .desk .starter[hidden],.drf[hidden]{display:none!important}
+html.hv body #top.hero.l10 .desk .starter input{flex:1;min-width:0;height:52px!important;padding:0 2px 0 16px!important;border-radius:12px!important;background:#F3F1EC!important}
+html.hv body #top.hero.l10 .desk .starter input:focus{outline:2px solid #0F0E0D;outline-offset:-2px}
+html.hv body #top.hero.l10 .desk .btn{flex:none;display:inline-flex;align-items:center;justify-content:center;height:52px!important;padding:0 18px!important;border:0!important;border-radius:12px!important;background:#0F0E0D!important;color:#fff!important;font-size:15px!important;line-height:20px;font-weight:600!important;white-space:nowrap;text-decoration:none;box-shadow:none!important}
+html.hv body #top.hero.l10 .desk .btn:hover{background:#2A2825!important}
+.drf{display:flex;gap:8px;margin:8px 0 0}
+.drs{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;height:52px;margin:0;padding:0 14px;border-radius:12px;background:#F3F1EC;color:#0F0E0D}
+.drs small{font-size:11px;line-height:14px;font-weight:500;color:#6B6862}
+.drs select,.drs b{display:block;width:100%;margin:0;padding:0;border:0;background:none;color:#0F0E0D;font:inherit;font-size:15px;line-height:20px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drs select{position:absolute;inset:0;height:100%;padding:17px 30px 3px 14px;border-radius:12px;-webkit-appearance:none;appearance:none;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230F0E0D' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 11px center/12px 12px}
+.drs small{position:relative;z-index:1;pointer-events:none;margin-top:-20px}
+.drd small{margin-top:0}
+.drs select:focus-visible{outline:2px solid #0F0E0D;outline-offset:-2px}
+.drs select option{color:#0F0E0D}
+.drs.none select{color:#6B6862}
+@media (prefers-reduced-motion:no-preference){.desk.used :is(h1,.hhow){transition:opacity .2s}#top.swap :is(h1,.hsubm,.hhow,.htr){opacity:0}#top :is(h1,.hsubm,.hhow,.htr){transition:opacity .18s}}
+@media (max-width:1023px){
+ html.hv body #top.hero.l10 .hstack>*,html.hv body #top.hero.l10 .stwrap>*{grid-column:1!important;grid-row:auto!important}
+ html.hv body #top.hero.l10 .hsubm{margin:18px 0 0!important}
+ html.hv body #top.hero.l10 .desk{width:100%;max-width:560px}
+ html.hv body #top.hero.l10 .hx{margin-top:22px!important}
+}
+@media (max-width:767px){
+ html.hv body #top.hero.l10 .hsubm{margin:14px 0 0!important}
+ html.hv body #top.hero.l10 .hhow{margin:8px 0 0!important}
+ html.hv body #top.hero.l10 .desk{margin:18px 0 0;border-radius:18px}
+ .door{padding:8px 2px 9px;font-size:13px;line-height:17px;gap:5px}
+ .door img{width:54px;height:54px}
+ .door em{top:4px;right:max(3px,calc(50% - 53px));padding:0 6px;font-size:10.5px;line-height:17px}
+ html.hv body #top.hero.l10 .desk .btn{padding:0 15px!important}
+ .drf#drpVisa{flex-wrap:wrap}
+ .drf#drpVisa .drs{flex:1 1 calc(50% - 4px)}
+ .drf#drpVisa .btn{flex:1 1 100%!important}
+ .drs b{font-size:14px}
+ html.hv body #top.hero.l10 .hsubm{min-height:50px}
+ html.hv body #top.hero.l10 .hhow{min-height:44px}
+ /* the promise sits right under the box it's about; the ready plans after it, without a label of their own */
+ html.hv body #top.hero.l10 .htr{order:1;margin-top:12px!important}
+ html.hv body #top.hero.l10 .hx{order:2;margin-top:16px!important}
+ html.hv body #top.hero.l10 .hx>span:first-child{display:none!important}
+ html.hv body #top.hero.l10 .hx.hx-wait{min-height:32px!important}
+}
+@media (max-width:374px){
+ .door{font-size:12px}.door>span{white-space:nowrap}
+ html.hv body #top.hero.l10 .desk .starter{height:auto!important;flex-wrap:wrap}html.hv body #top.hero.l10 .desk .starter :is(input,button){flex:1 1 100%!important}
+ .drf#drpFda{flex-wrap:wrap}.drf#drpFda .drd,html.hv body #top.hero.l10 .desk .drf#drpFda .btn{flex:1 1 100%!important}
+}
+
+/* paper:css (Dec 24): one of the agencies' own forms, filling itself in (site/landing.js PAPER_DRAW draws it; /why copies
+   this block). The answers are sized in the sheet's own width, so they sit on their lines at any size. */
+.pap{margin:0;min-width:0}
+.pap figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:0 16px;margin:0 0 12px;font-size:13px;line-height:18px}
+.pap figcaption b{font-weight:600}
+.pap figcaption small{font-size:12px;opacity:.75;white-space:nowrap}
+.pap-w{position:relative;aspect-ratio:var(--w)/var(--cut);overflow:hidden;border-radius:3px;background:#fff;box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
+.pap-s{position:relative;container-type:inline-size;width:100%}
+.pap-s>img{display:block;width:100%;height:auto}
+.pap-i{position:absolute;inset:0}
+.pap-i>*{position:absolute}
+.pap-i>i{font:500 9px/1 Helvetica,Arial,sans-serif;font-size:calc(var(--s) * 100cqw / var(--w));white-space:nowrap;color:#1B3FC4}
+.pap-i>.cb{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));text-align:center}
+.pap-i u{text-decoration:none}
+.pap-i>b{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231B3FC4' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5l4.2 4.6L16.5 4.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.pap-i>.ex{opacity:.4}
+.pap-i>.me{background:#FBEDB9;box-shadow:0 0 0 .16em #FBEDB9;font-weight:600}
+.pap-i>.nm{font-size:max(10.5px,calc(var(--s) * 100cqw / var(--w)))}
+.pap-i>.ask{color:#0F0E0D;background:#F6E09A;box-shadow:0 0 0 .22em #F6E09A}
+.pap-i>em{display:flex;align-items:center;background:#F6E09A;color:#0F0E0D;font-style:normal;font-weight:600;font-size:max(10px,2.5cqw);line-height:1}
+.pap-i>em span{padding-left:.7em;white-space:nowrap}
+.pap-o{top:0;left:0;width:max(26px,7cqw);aspect-ratio:1;filter:drop-shadow(0 4px 8px rgba(15,14,13,.25))}
+.pap-o svg{display:block;width:100%;height:100%}
+@media (prefers-reduced-motion:no-preference){
+ .pap-i>:is(i,b){animation:papInk .3s steps(12,end) both;animation-delay:calc(.7s + var(--i) * var(--d))}
+ .pap-i>b{animation:papTick .22s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.7s + var(--i) * var(--d))}
+ .pap-i>.ex{--o:.4}
+ .pap-i>em{animation:papSign .4s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(.9s + var(--n) * var(--d))}
+ .pap-o{animation:papFly calc(var(--n) * var(--d) + .4s) cubic-bezier(.4,.1,.6,.9) .7s both}
+ .pap.turn .pap-i>:is(i,b){animation-delay:calc(.12s + var(--i) * var(--d))}
+ .pap.turn .pap-i>em{animation-delay:calc(.3s + var(--n) * var(--d))}
+ .pap.turn .pap-o{animation-delay:.12s}
+ .pap.turn .pap-s{animation:papTurn .34s cubic-bezier(.2,.8,.2,1)}
+ .still .pap-i>*{animation-duration:1ms!important;animation-delay:0s!important}
+}
+@media (prefers-reduced-motion:reduce){.pap-o{animation:papFly 1ms both}}
+/* past the last letter on purpose: Chrome can stop a stepped animation one step short of its end (its clock rounds down),
+   and an answer then lost its last letter for good */
+@keyframes papInk{0%{clip-path:inset(-20% 100% -20% 0)}100%{clip-path:inset(-20% -16% -20% -4%)}}
+@keyframes papTick{0%{opacity:0;transform:scale(.3)}100%{opacity:var(--o,1);transform:none}}
+@keyframes papSign{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
+@keyframes papTurn{0%{opacity:.2;transform:translateY(10px)}100%{opacity:1;transform:none}}
+/* /paper:css */
+/* where the sheet stands on the first screen: beside the words from a laptop up, right under the box below that. The next
+   card slides over its foot, just under the line the owner signs. */
+#top .pap{cursor:pointer;color:rgba(255,255,255,.8)}
+#top .pap figcaption b{color:#fff}
+#top:is([data-door="visa"],[data-door="fda"]) #pap,#top:not([data-door="fda"]) #papFda,#top:not([data-door="visa"]) #papVisa{display:none}
+/* the other two doors: the government's own sentence, and what Odelia does about it */
+#top .pap-f{cursor:auto}
+.pap-f .pap-w{aspect-ratio:auto}
+.pf{padding:34px 34px 30px;color:#0F0E0D}
+.pf p{margin:0}
+.pf-l{font-size:15px;line-height:22px;color:#4A4742;text-wrap:pretty}
+.pf-q{margin:10px 0 14px;font-family:var(--serif);font-weight:300;font-size:clamp(25px,2.35vw,33px);line-height:1.34;letter-spacing:-.01em;text-wrap:pretty}
+.pf-q mark{background:#FBEDB9;color:inherit;padding:.02em .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pf-a{font-size:14px;line-height:20px;color:#4A4742}
+.pf-a span:not(:empty){display:block;margin-bottom:4px}
+.pf-a a{color:#0F0E0D;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.pf>div:not([hidden])+.pf-s,.pf-a+.pf-s{margin-top:30px}
+.pf-q:has(mark:empty){display:none}
+.pf-s{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.pf-s li{display:grid;gap:2px;font-size:15px;line-height:21px}
+.pf-s b{font-weight:600}
+.pf-s span{color:#6B6862}
+@media (min-width:1024px){
+ html.hv #top{--pw:clamp(340px,min(36vw,calc((100svh - 200px) * .76)),500px)}
+ html.hv body #top.hero.l10{min-height:calc(var(--pw) * 1.242 + 306px)!important}
+ html.hv body #top.hero.l10 .hstack{grid-template-columns:minmax(0,1fr) var(--pw)!important;gap:0 56px!important}
+ html.hv body #top.hero.l10 .hstack>:not(.pap),html.hv body #top.hero.l10 .stwrap>*{grid-column:1!important;grid-row:auto!important}
+ html.hv body #top.hero.l10 h1{font-size:clamp(40px,4.9vw,64px)!important}
+ html.hv body #top.hero.l10 .hsubm{margin:22px 0 0!important;min-height:0;font-size:20px!important;line-height:28px!important}
+ html.hv body #top.hero.l10 .hhow{margin:4px 0 0!important}
+ html.hv body #top.hero.l10 .desk{width:100%;max-width:600px;margin:22px 0 0}
+ html.hv body #top.hero.l10 .htr{order:1;margin:12px 0 0!important}
+ html.hv body #top.hero.l10 .hx{order:2;align-self:start;margin:16px 0 0!important}
+ html.hv body #top.hero.l10 .hx>span[data-i18n="hx.l"]{display:none!important}
+ html.hv body #top.hero.l10 .hbot{margin:26px 0 0!important;width:calc(100% - var(--pw) - 56px)!important}
+ html.hv body #top.hero.l10 .pap{grid-column:2!important;grid-row:1/span 12!important;align-self:start;height:0}
+ #top .pap-w{aspect-ratio:auto}
+ #top .snow-b{right:calc(max(40px,50% - 600px) + var(--pw) + 44px)}
+}
+@media (min-width:1024px) and (max-width:1239px){html.hv body #top.hero.l10 .hsubm{min-height:56px}}
+@media (max-width:1023px){
+ #top .pap{width:100%;max-width:560px;margin-top:18px}
+ html.hv body #top.hero.l10 .htr{order:1;margin-top:16px!important}
+ html.hv body #top.hero.l10 .hx{order:2}
+}
+@media (min-width:768px) and (max-width:1023px){#top .pap-w{aspect-ratio:auto;height:440px;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}}
+@media (max-width:767px){#top .pap{margin-top:16px}#top .pap figcaption{margin-bottom:9px}#top .pap figcaption small{display:none}}
+/* the same sheet at the head of the visitor's own list (mnRender): the part with their name on it */
+.mn-pap{margin:0 0 20px;color:var(--ink2)}
+.mn-pap figcaption b{color:var(--ink)}
+.mn-pap .pap-w{aspect-ratio:auto;height:228px;box-shadow:0 1px 2px rgba(15,14,13,.06),0 14px 34px -18px rgba(15,14,13,.28)}
+.mn-pap .pap-s{margin-top:calc((8 - var(--ny)) * 1.3%)}
+@media (max-width:767px){.mn-pap{margin-bottom:14px}.mn-pap .pap-w{height:190px}.mn-pap .pap-s{width:138%;margin-top:calc((8 - var(--ny)) * 1.79%)}.mn-pap figcaption small{display:none}}
+/* wall:css (Dec 24): the wall of forms, on the landing and /why (scripts/seo/why.mjs copies this block) */
+.wl{padding-block:clamp(72px,8vw,116px)}
+.wl-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.82fr);gap:16px 64px;align-items:end;margin:0 0 clamp(28px,3.4vw,44px)}
+.wl .wl-top h2{margin:0!important;max-width:none!important;text-align:left!important;font-size:clamp(34px,4.3vw,58px)!important;line-height:1.05!important}
+.wl-sub [data-w=src]{display:block}
+.wl-sub{margin:0 0 6px;font-size:17px;line-height:26px;color:var(--ink2,#56534D);text-wrap:pretty}
+.wl-g{display:grid;grid-template-columns:minmax(0,1.86fr) minmax(0,1fr);gap:clamp(28px,3.4vw,48px);align-items:stretch}
+.wl-box{position:relative;min-height:452px;align-self:center}
+.wl-box canvas{display:block;width:100%;height:452px;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wl-od{position:absolute;top:0;left:0;width:44px;height:44px;opacity:0;pointer-events:none;will-change:transform}
+.wl-od svg{display:block;width:100%;height:100%;overflow:visible}
+.wl-s{--c:#F6E09A;--f:#E2C35A;position:relative;display:flex;flex-direction:column;min-height:452px;margin:0;padding:30px 30px 26px;border-radius:22px 0 22px 22px;background:var(--c);color:#0F0E0D;clip-path:polygon(0 0,calc(100% - 52px) 0,100% 52px,100% 100%,0 100%);transition:background-color .3s}
+.wl-s::before{content:"";position:absolute;top:0;right:0;width:52px;height:52px;border-radius:0 0 0 12px;background:var(--f);transition:background-color .3s}
+.wl-s[data-band="1"]{--c:#BFDDF0;--f:#8FC0DF}.wl-s[data-band="2"]{--c:#C4DCD0;--f:#93BDA9}.wl-s[data-band="3"]{--c:#F6CDB8;--f:#E8A688}.wl-s[data-band="4"]{--c:#D6CEEE;--f:#B2A4DC}
+.wl-s :is(p,h2,h3,blockquote){margin:0}
+.wl-pl{padding-right:44px;font-size:14px;line-height:20px;font-weight:600}
+.wl .wl-s :is(h2,h3){margin:16px 0 6px;font-family:var(--serif);font-weight:400;font-size:27px;line-height:31px;letter-spacing:-.01em;color:#0F0E0D;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.wl-ag{font-size:14px;line-height:20px;color:rgba(15,14,13,.7);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wl-s blockquote{margin:22px 0 16px;padding:0;border:0;font-family:var(--serif);font-weight:400;font-size:19px;line-height:27px;color:#0F0E0D;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.wl-src{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;line-height:22px}
+.wl-src a{color:#0F0E0D;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;overflow-wrap:anywhere}
+.wl-src span{color:rgba(15,14,13,.7)}
+.wl-ft{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:22px}
+.wl-ft p{flex:1;min-width:0}
+.wl-ft small{display:block;font-size:12px;line-height:16px;color:rgba(15,14,13,.7)}
+.wl-ft b{display:block;font-size:16px;line-height:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-how,.wl-nx{flex:none;display:inline-flex;align-items:center;height:44px;padding:0 16px;border:0;border-radius:12px;font:inherit;font-size:14px;line-height:20px;font-weight:600;color:#0F0E0D;text-decoration:none;white-space:nowrap;cursor:pointer;background:rgba(255,255,255,.55);transition:background-color .2s}
+.wl-how:hover{background:rgba(255,255,255,.85)}
+.wl-nx{background:#0F0E0D;color:#fff}.wl-nx:hover{background:#2A2825}
+.wl-b{display:grid;grid-template-columns:minmax(0,1.86fr) minmax(0,1fr);gap:14px clamp(28px,3.4vw,48px);align-items:center;margin-top:22px}
+.wl-f{position:relative;grid-column:2;grid-row:1;margin:0}
+.wl-f input{display:block;width:100%;height:48px;margin:0;padding:0 88px 0 16px;border:0;border-radius:12px;background:#fff;box-shadow:0 1px 2px rgba(15,14,13,.05),0 10px 26px -16px rgba(15,14,13,.3);color:#0F0E0D;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+.wl-f input::-webkit-search-cancel-button{display:none}
+.wl-f input:focus{outline:2px solid #0F0E0D;outline-offset:-2px}
+.wl-f output{position:absolute;right:16px;top:0;max-width:92px;font-size:14px;line-height:48px;color:#6B6862;white-space:nowrap;pointer-events:none}
+.wl-l{display:flex;flex-wrap:wrap;gap:0 2px;margin-left:-10px;grid-column:1;grid-row:1}
+.wl-l.away{visibility:hidden}
+.wl-st{grid-column:1;grid-row:1;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px 24px}
+.wl-st[hidden]{display:none}
+.wl-st p{margin:0;font-size:18px;line-height:26px;color:var(--ink2,#56534D);text-wrap:balance}
+.wl-st b{font-weight:600;color:#0F0E0D}
+.wl-go{flex:none;display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:12px;background:#0F0E0D;color:#fff;font-size:15px;line-height:20px;font-weight:600;text-decoration:none;white-space:nowrap}
+.wl-go:hover{background:#2A2825}
+.wl-l button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--ink2,#56534D);font:inherit;font-size:14px;line-height:20px;white-space:nowrap;cursor:pointer;transition:background-color .2s,color .2s}
+.wl-l button:hover{color:#0F0E0D}
+.wl-l button[aria-pressed="true"]{background:#0F0E0D;color:#fff}
+.wl-l i{width:12px;height:15px;border-radius:2px;clip-path:polygon(0 0,68% 0,100% 27%,100% 100%,0 100%)}
+.wl-l b{font-weight:500;color:#8C8982;font-variant-numeric:tabular-nums}
+.wl-l button[aria-pressed="true"] b{color:rgba(255,255,255,.7)}
+.wl :is(a,button):focus-visible{outline:2px solid #0F0E0D;outline-offset:2px}
+@keyframes wlTurn{0%{transform:perspective(900px) rotateY(-9deg) translateX(-10px);opacity:.35}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:no-preference){.wl-s.turn{animation:wlTurn .42s cubic-bezier(.2,.8,.2,1);transform-origin:0 50%}}
+:lang(zh) .wl-s :is(h2,h3,blockquote){font-family:var(--zhserif,var(--serif))}
+:lang(zh) .wl .wl-s :is(h2,h3){font-size:24px;line-height:32px}
+@media (max-width:999px){.wl-g,.wl-top,.wl-b{grid-template-columns:minmax(0,1fr)}.wl-s{min-height:0}.wl-f{grid-column:1;grid-row:1}.wl-l,.wl-st{grid-column:1;grid-row:2}}
+@media (max-width:639px){
+ .wl .wl-top h2{font-size:clamp(36px,10.4vw,46px)!important}
+ .wl-sub{font-size:16px;line-height:24px}
+ .wl-g{gap:20px}
+ .wl-box{min-height:316px}.wl-box canvas{height:316px}
+ .wl-s{min-height:392px;padding:24px 22px 20px}
+ .wl .wl-s :is(h2,h3){font-size:25px;line-height:29px}
+ .wl-s blockquote{font-size:18px;line-height:25px;margin:18px 0 14px}
+ .wl-how,.wl-nx{padding:0 13px}
+ .wl-b{margin-top:22px}
+ .wl-l{margin-right:-10px}.wl-l button{padding:0 9px;gap:7px}
+ .wl-st{flex-direction:column;align-items:stretch;align-self:start}
+ .wl-go{justify-content:center}
+}
+@media (max-width:359px){.wl-ft{flex-wrap:wrap}.wl-ft p{flex:1 1 100%}}
+/* /wall:css */
