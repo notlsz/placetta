@@ -381,6 +381,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-25, the fixing task (08:48 UTC): nothing stopped and nothing was changed. The watch: no "Jurisdiction watch
+  failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). "Nightly
+  flow walk failing" (#281) is open for the same one reason: GitHub had not started the 07:43 UTC walk by 10:00 UTC,
+  and its stages passed here with the guides built. CI passed on 24e8ad2 and on the three commits before it. 3 of 15
+  schedules were late (log-export 5.6 h, the sentinel 7.1 h, waiting.yml 6.1 h); the watch's two checks were run here.
+  The walk passed on 24e8ad2 and again on the 04:48 run's commit (1c7b1dd, pushed during this run): types, sectors,
+  agent (4,859), lessons (744 properties), home, smart, edges, invariants, jurisdictions, registry, accuracy, 1,110
+  deno tests, the build and the leak test. No re-read: the 04:48 run read every source on today's date, and the one
+  started here was stopped when its commit arrived. Not widened: today's widening was the 00:48 run's. Nothing new
+  for the founder (#289 and #293 are the Render deploy hook already listed below).
 - 2026-12-25, the fixing task (04:48 UTC): nothing stopped, and the library's sources were read again on the new day.
   The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324
   plans, baseline met). "Nightly flow walk failing" (#281) is still open only because the 07:43 UTC walk had not run
