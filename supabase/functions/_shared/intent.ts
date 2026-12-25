@@ -67,8 +67,9 @@ export function alertFor(v: { company?: string | null; domain?: string | null; e
 /* A request someone sent from a page (2026-12-23). The guides' leads went into plan_requests and told no one. The page
    sends the saved row's id; the row is what is read, never the caller's words. */
 export type Lead = {
-  client_id: string; created_at: string; page_lang?: string | null; market?: string | null; email?: string | null; wechat?: string | null; company?: string | null;
-  answers?: { file?: string | null; name?: string | null; need?: string | null; business?: string | null; city?: string | null } | null;
+  client_id: string; created_at: string; source?: string | null; page_lang?: string | null; market?: string | null; email?: string | null; wechat?: string | null; company?: string | null;
+  answers?: { file?: string | null; name?: string | null; need?: string | null; business?: string | null; city?: string | null;
+    first?: string | null; last?: string | null; role?: string | null; note?: string | null; teams?: number | null; quote?: string | null; kind?: string | null; numbers?: Record<string, number> | null } | null;
   utm?: Record<string, string> | null; page_url?: string | null; referrer?: string | null;
 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -78,21 +79,41 @@ export const leadId = (b: unknown): string | null => { const x = String((b as { 
 export const freshLead = (r: { created_at: string }, now: Date) => { const age = now.getTime() - Date.parse(r.created_at); return age >= -60_000 && age < 600_000; };
 const line = (x: unknown, n: number) => String(x ?? "").replace(/[\r\n\t]+/g, " ").trim().slice(0, n);
 
+/* /government, /universities and /nonprofits (2026-12-25): who is asking, what for, and a first reply that asks one thing.
+   The government page has already handed over its quote, so the reply is about the permit type and never the price. */
+const ROLE: Record<string, string> = { center: "for an entrepreneurship center", class: "for a class", campus: "for dining, shops or travel", spinout: "for spinouts", team: "for a student team", start: "to start up", place: "to open a place", renew: "to stay current", event: "for an event", travel: "for a team's visas" };
+function groupAsk(r: Lead, zh: boolean): { what: string; body: string; more: string[] } | null {
+  const a = r.answers ?? {}, org = line(r.company, 80), role = ROLE[line(a.role, 20)] ?? "", name = [line(a.first, 60), line(a.last, 60)].filter(Boolean).join(" "), n = a.numbers;
+  const more = [...(name ? [`Name: ${name}`] : []), ...(role ? [`What for: ${role}`] : []), ...(a.teams ? [`Teams this term: ${Number(a.teams) || 0}`] : []), ...(n ? [`Their numbers: ${Object.entries(n).map(([k, v]) => `${line(k, 10)} ${Number(v) || 0}`).join(", ")}`] : []), ...(a.note ? [`They wrote: ${line(a.note, 900)}`] : [])];
+  if (r.source === "government") {
+    const no = line(a.quote, 20), kind = a.kind === "review" ? "the page review" : "the 90-day pilot";
+    return { what: no ? `a quote, and has it: ${kind}, ${no}` : "a government pilot", more,
+      body: zh ? `${no ? `您的报价单编号是 ${no}。` : `已收到${org || "您"}的来信。`}您想先从哪种许可开始？回复一个清单链接，我们就定下开始日期。`
+        : `${no ? `Your quote is ${no}.` : `Got your note${org ? ` from ${org}` : ""}.`} Which permit type would you start with? Reply with one link to its checklist, and we'll set a start date.` };
+  }
+  if (r.source === "university") return { what: `a university rate${role ? " " + role : ""}`, more,
+    body: a.role === "center" ? (zh ? `已收到${org || "您"}的来信。这学期大约有多少支学生团队？回复一个数字，我们就把贵中心的价格书面发给您。` : `Got your note${org ? ` from ${org}` : ""}. About how many student teams do you have this term? Reply with the number, and we'll send your center's rate in writing.`)
+      : (zh ? `已收到${org || "您"}的来信。最想先办哪一件？回复一句话，我们就把高校价格书面发给您。` : `Got your note${org ? ` from ${org}` : ""}. What would you like off your desk first? Reply in a line, and we'll send your university rate in writing.`) };
+  if (r.source === "nonprofit") return { what: `help for a nonprofit${role ? " " + role : ""}`, more,
+    body: zh ? `已收到${org || "您"}的来信。请回复所在的州，以及要开办或续期的事项，我们会把所需手续和书面报价发给您。` : `Got your note${org ? ` from ${org}` : ""}. Reply with your state and what you're opening or renewing, and we'll send what it takes and a price in writing.` };
+  return null;
+}
+
 /** The email the team gets: what was asked for, by whom, from which page, and a first reply in the reader's language,
  *  two sentences and one ask (the founder's rule for client replies). It states nothing the request didn't. */
 export function leadAlert(r: Lead) {
   const a = r.answers ?? {}, zh = /^zh/i.test(r.page_lang ?? ""), who = line(r.company, 120) || line(r.email, 200) || line(r.wechat, 100) || "Someone";
-  const name = line(a.name, 160), renewal = a.need === "renewal", what = a.file ? `${name || line(a.file, 80)}${renewal ? " (renewal)" : ""}` : `a plan${a.business ? ` for ${line(a.business, 60)}` : ""}${a.city ? ` in ${line(a.city, 60)}` : ""}`;
+  const name = line(a.name, 160), renewal = a.need === "renewal", group = groupAsk(r, zh), what = group ? group.what : a.file ? `${name || line(a.file, 80)}${renewal ? " (renewal)" : ""}` : `a plan${a.business ? ` for ${line(a.business, 60)}` : ""}${a.city ? ` in ${line(a.city, 60)}` : ""}`;
   const draft = {
     subject: zh ? `${line(r.company, 80) || "您的申请"} x 快哉` : `${line(r.company, 80) || "Your filing"} x Placetta`,
-    body: a.file
+    body: group ? group.body : a.file
       ? (zh ? `已收到您的申请：${name}${renewal ? "（续期）" : ""}。请回复企业的法定名称和${renewal ? "现有的执照号或注册号" : "地址"}，我们填好表格后发给您过目，今天不收取任何费用。`
         : `Got your request: ${name}${renewal ? ", renewal" : ""}. Reply with the business's legal name and ${renewal ? "the current license or registration number" : "address"}, and we'll fill the form and send it to you to approve. Nothing is charged today.`)
       : (zh ? "已收到您的开店方案申请。请回复具体地址，我们会把每一项申请列给您。" : "Got your request for a plan. Reply with the exact address, and we'll send you every filing it takes."),
   };
   const from = Object.entries(r.utm ?? {}).map(([k, v]) => `${line(k, 20)}=${line(v, 60)}`).join(", ") || line(r.referrer, 200) || "direct or unknown";
   const text = [`${who} asked for ${what}.`, "", `Email: ${line(r.email, 320) || "none"}`, ...(r.wechat ? [`WeChat: ${line(r.wechat, 100)}`] : []), `Where: ${line(r.market, 200) || "not given"}`,
-    `Page: ${line(r.page_url, 300)}`, `Came from: ${from}`, `Language: ${zh ? "Chinese" : line(r.page_lang, 10) || "en"}`, "",
+    `Page: ${line(r.page_url, 300)}`, `Came from: ${from}`, `Language: ${zh ? "Chinese" : line(r.page_lang, 10) || "en"}`, ...(group ? group.more : []), "",
     "Reply while they still have the page open. A first reply, ready to send:", "", `Subject: ${draft.subject}`, "", draft.body].join("\n");
   // a reply goes straight to them, when what they typed is an address and nothing else
   const reply = String(r.email ?? "").trim(), replyTo = /^[^\s@,;:<>"()]{1,64}@[^\s@,;:<>"()]{1,190}\.[a-z]{2,}$/i.test(reply) ? reply : undefined;

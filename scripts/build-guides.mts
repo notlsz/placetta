@@ -1954,6 +1954,31 @@ for (const l of ["en", "zh"] as const) {
 writeFileSync("site/guides/plan/wall.json", JSON.stringify({ d: TODAY, read: wall.map(x => x.seen).sort().pop(), n: wall.length, agencies: new Set(wall.map(x => x.f.agency.en)).size, sites: new Set(wall.map(x => new URL(x.f.proof!.read).host.replace(/^www\./, ""))).size,
   bands: [0, 1, 2, 3, 4].map(b => wall.filter(x => x.band === b).length), countries: new Set(wall.map(x => wallNation(x.f)).filter(Boolean)).size }));
 
+/* The American offices whose own pages have been read, by place (/government, site/government.js): a buyer finds their
+   city, county or state and sees which of its pages Odelia has read, the sentence she took from each and the day. The
+   same rows as the wall, so nothing is claimed here that the wall can't show. Cities and counties are one file, the
+   states another, fetched only when a state is picked. */
+const OFFICE_ST: Record<string, string> = { NYC: "NY", LA: "CA", HOU: "TX", LVC: "NV", CLK: "NV", LACU: "CA" };
+const officeState = (w: string) => (w === "LOU" ? "LA" : w !== "LA" && US_STATES[w] ? w : "");
+type Office = { slug: string; en: string; zh: string; st: string; kind: "city" | "county" | "state"; rows: string[][] };
+const offices = new Map<string, Office>();
+for (const { f, seen } of wall) {
+  if (!inUS(f) || f.where === "US") continue;
+  const own = officeState(f.where), st = own || OFFICE_ST[f.where] || COUNTIES[f.where]?.state || (CITIES.find(c => c.code === f.where) as { state?: string } | undefined)?.state;
+  if (!st || !US_STATES[st]) continue;
+  const en = own ? US_STATES[st].en : (COUNTIES[f.where]?.en ?? where(f, "en")), zh = own ? US_STATES[st].zh : (COUNTIES[f.where]?.zh ?? where(f, "zh")), key = slug(own ? en : `${en} ${st}`);
+  if (!offices.has(key)) offices.set(key, { slug: key, en, zh, st, kind: own ? "state" : /County\b/.test(en) ? "county" : "city", rows: [] });
+  offices.get(key)!.rows.push([t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh"), f.proof!.quote, f.proof!.read, seen]);
+}
+// a page whose proof is a whole sentence comes before one proved by the words of a link ("Signs - Sign Permit Application")
+const says = (q: string) => (q.trim().split(/\s+/).length > 6 ? 0 : 1);
+for (const o of offices.values()) o.rows.sort((a, b) => says(String(a[6])) - says(String(b[6])));
+const officeList = [...offices.values()].sort((a, b) => a.en.localeCompare(b.en)), officeRows = (k: boolean) => Object.fromEntries(officeList.filter(o => (o.kind === "state") === k).map(o => [o.slug, o.rows]));
+mkdirSync("site/guides/offices", { recursive: true });
+writeFileSync("site/guides/offices/local.json", JSON.stringify({ d: TODAY, states: Object.fromEntries(Object.entries(US_STATES).map(([k, v]) => [k, [v.en, v.zh]])),
+  places: officeList.map(o => [o.slug, o.en, o.zh, o.st, o.kind, o.rows.length, new Set(o.rows.map(r => r[2])).size, o.rows.map(r => r[8]).sort().pop()]), rows: officeRows(false) }));
+writeFileSync("site/guides/offices/states.json", JSON.stringify({ d: TODAY, rows: officeRows(true) }));
+
 const indexed = (g: Guide) => !dupGuide.has(g);
 // dated by its pages' last change, not by the day it was built: a build on the next day (in UTC) with nothing changed
 // wrote a new date here, and push.sh's unpinned build and CI's pinned one disagreed on the file (2026-12-09)

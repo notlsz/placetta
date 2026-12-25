@@ -209,6 +209,11 @@ jobs:
       # boxes and the screen, at five widths (scripts/logo-test.mjs; the founder's phone, 2026-12-25)
       - name: No logo is cut
         run: npm run test:logos
+      # the pages for government, universities and nonprofits: an office finds its own forms and leaves with its quote as a
+      # file, a student team's stand opens from the link it was sent, a state's fee is the one on its page, and each
+      # request is kept once and told to the team once (scripts/who-test.mjs)
+      - name: Government, universities and nonprofits get an answer
+        run: npm run test:who
       # no large line of text leaves one word alone, or cuts a Chinese word, at eleven widths (scripts/orphans.mjs)
       - name: No heading leaves a word alone on a line
         run: npm run test:orphans

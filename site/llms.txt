@@ -580,8 +580,10 @@ Each state also has a guide per kind of business: the federal and state filings 
 - [I didn't get a sign-in email](https://www.placetta.com/help/trouble/no-email/)
 - [I forgot my password](https://www.placetta.com/help/trouble/password/)
 
-## For government
-- [Placetta for government](https://www.placetta.com/government): AI services for permit offices. Applications checked against the office's own checklists before they're filed, answers for applicants in English or Chinese, a Monday report for the permit team, and a 90-day pilot for one permit type at $9,500, half of it due only if returns fall.
+## For government, universities and nonprofits
+- [Placetta for government](https://www.placetta.com/government): AI services for permit offices. Find a US city, county or state and see which of its own permit pages Placetta has read, with the sentence taken from each; applications checked against the office's own checklists before they're filed; answers for applicants in English or Chinese; a Monday report; a two-week page review at $2,500, or a 90-day pilot for one permit type at $9,500, half of it due only if returns fall. The page writes a quote as a PDF at once.
+- [Placetta for universities](https://www.placetta.com/universities): every filing a student team needs to open, by idea and city or campus, free; a discounted rate for universities and a heavily discounted one, with a session each term, for entrepreneurship centers (agreed in writing); an assignment any class can copy.
+- [Placetta for nonprofits](https://www.placetta.com/nonprofits): what it takes to start a nonprofit in each US state, with the fee and the official page; 25% off Placetta's fee on visas for staff of nonprofits, NGOs and humanitarian organizations.
 - [Sponsor the guides](https://www.placetta.com/sponsor): for companies whose products owners use to open and run a business. A logo and link in the "Sponsored by" strip on every guide, in every language, marked rel="sponsored"; sponsors never change what a guide says; priced by written quote.
 
 ## Trust

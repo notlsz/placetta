@@ -15794,3 +15794,42 @@ Fix: src/storeDocs.ts reads whose each document is (its application's store, or 
 name, a place only its address is in), and in a store's job find_documents puts that store's first, the business's
 next and the other stores' last, each marked; the main Odelia's list is unchanged.
 Rule: when a job is scoped to one store, every read it makes is scoped or marked, including those with no store field.
+## 2026-12-25: a taller canvas swallowed the taps under it (caught before it was pushed)
+What was wrong: the globe's canvas grew past the ball's edge, so the air round it and the animals that stand on it could be drawn
+whole. On a phone it then lay over "I have a visa", under the ball: the button could be seen and not pressed.
+Why: the part of a page that is drawn on and the part that is pressed were one element, and only the drawing was looked at.
+Rule: a canvas that is larger than what it shows takes no presses itself (`pointer-events: none`); a plain box the size of the thing
+takes them (`.wd-hand`). `npm run test:globe` presses every button near the ball at every width.
+
+## 2026-12-25: a list closed on somebody who came straight back
+What was wrong: the box that finds an office closes its list a moment after it is left, so that a press on a row still counts. Leave it
+and step back in within that moment, and the list closed under the new words: Enter did nothing.
+Why: the timer that closes was started and never taken back.
+Rule: whatever is put off with a timer is called off by whatever makes it wrong (`clearTimeout` where the box is entered). A test that
+types faster than a person finds these; `npm run test:who` picks twice in a row without waiting.
+
+## 2026-12-25: a picture with a shape and a least height was wider than the phone
+What was wrong: a figure had `aspect-ratio: 5 / 4` and `min-height: 330px`. On a phone the height won and the shape then set the width:
+413 px of a 390 px screen, and the whole page zoomed out to 429 to fit it.
+Rule: a box takes its height from its shape or from a least height, never both; where the least height is wanted, `aspect-ratio: auto`.
+A new page is looked at with `document.documentElement.scrollWidth` beside it at 320 and 390 (`npm run test:who`, `scripts/fit-check.mjs`).
+
+## 2026-12-25: a second script by a name that was taken (caught the same hour)
+What was wrong: a new check was added to package.json as `test:places`. There was one already, the gazetteer's. JSON keeps the last of two
+keys and says nothing, so the older check would have stopped running in CI with every run still green.
+Rule: package.json holds each name once (`npm run test:lessons`, "look: package.json names each script once"). Before a script is named,
+its name is looked for.
+
+## 2026-12-25: the logo and the words under it started 16 px apart on every info page
+What was wrong: on a laptop the header began at 40 px and the page's words at 56; at 1024 wide it was 40 and 32. Sixteen pages had it, for
+weeks, and one of them (/why) had been given a rule of its own that hid it there. The home page and Customers were right.
+Why: the header and the page each had a width and a margin of their own (1280 with 40, 1232 with 32). `fit-check --align` compares things
+that stand in one row; an edge shared by two things a screen apart is nobody's row.
+Rule: a page's body has its header's measure, in one line of `site/government.css`. A page that needs its own exception to line up is
+telling you the shared rule is wrong. `npm run test:lessons` holds the two together, and `npm run test:who` measures them in a browser.
+
+## 2026-12-25: papers in the air covered each other on a phone (caught before it was pushed)
+What was wrong: the papers round each little building are placed in percent of the picture, and their words have a least size. On a phone
+the papers grow while the picture shrinks, so one lay on another's title and a third lost its check mark at the edge of the screen.
+Rule: things placed in percent whose words don't shrink are measured against each other at 320, 360, 390 and 520, not only looked at on one
+phone (`npm run test:who`, "no paper covers another or leaves the screen").

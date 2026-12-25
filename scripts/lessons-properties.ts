@@ -1277,6 +1277,21 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const rules = ["site/visas.css", "site/world.css"].flatMap(f => [...readFileSync(f, "utf8").matchAll(/([^{}\n]+)\{([^{}]*[^-]filter:\s*(?:drop-shadow|blur)[^{}]*)\}/g)].map(m => [f, m[1].trim(), m[2]] as const)).filter(([, sel]) => !/\.vz-out$/.test(sel));   // the card itself opens on the screen
         forEvery("look: a picture's soft shadow is on a layer of its own", rules, ([f, sel, body]) => /will-change:\s*filter/.test(body) || `${f} ${sel}: a filter without will-change: filter`);
       }
+      // Dec 25: a new check took a name package.json already had. JSON keeps the last of two keys without a word, so the older
+      // check would have stopped running with every run still green.
+      {
+        const names = [...readFileSync("package.json", "utf8").matchAll(/^ {4}"([^"]+)":/gm)].map(m => m[1]), seen = new Map<string, number>();
+        for (const n of names) seen.set(n, (seen.get(n) ?? 0) + 1);
+        forEvery("look: package.json names each script once", [...seen], ([n, k]) => k === 1 || `${n}: ${k} times, and only the last one runs`);
+      }
+      // Dec 25: on a laptop every info page's words began 16 px to the right of the logo over them, and 8 px to its left at 1024: the
+      // header and the page each had a width of their own. They are one measure, at every width a header changes at.
+      {
+        const nav = readFileSync("site/nav.css", "utf8"), page = readFileSync("site/government.css", "utf8");
+        const snav = Number(nav.match(/\.snav\{[^}]*max-width:(\d+)px/)?.[1]), np = Number(nav.match(/--np:(\d+)px\}/)?.[1]);
+        const wide = page.match(/@media \(min-width:1024px\)\{\.gv-w\{max-width:(\d+)px;padding-left:(\d+)px;padding-right:(\d+)px\}\}/)?.slice(1).map(Number) ?? [];
+        forEvery("look: a page's words start under the logo", [["the header", [snav, np, np]]] as [string, number[]][], ([, h]) => (h.every(n => n > 0) && h.join() === wide.join()) || `the header is ${h.join(", ")} and the page ${wide.join(", ")} (width, left, right)`);
+      }
       // Dec 25, the founder's phone: every picture on /visas hung from the top of its tile. On an iPhone a grid whose height comes
       // from aspect-ratio gives its row no height to center in; a desktop's browser and our own copy of Safari's engine both
       // center it, so no screenshot here shows it. What stands in such a box is placed (position: absolute; inset: 0; margin:

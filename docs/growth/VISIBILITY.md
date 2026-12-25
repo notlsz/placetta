@@ -289,3 +289,8 @@ needs no visa is still offered one. Each list below fixes that for its destinati
   globe, the ten countries' pages, the sitemap and `llms.txt`. The Visas menu names the friends page on every page. To
   watch on the first of the month: whether any of the five is indexed, and how many reach the globe from one (`#has=` in
   the address).
+- 2026-12-25: `/universities` (also `/education`) and `/nonprofits`, English and Chinese on one address, and `/government` built again.
+  Each answers a search on the page: what a student business needs in a city (173 campuses find theirs), what starting a nonprofit costs
+  in each state with the official page, which of an American office's own permit pages have been read. In the sitemap, `llms.txt`, the
+  home page's footer and a Customers menu on every page. To watch: whether "start a nonprofit in {state} fee" reaches `/nonprofits`; if it
+  does, a page a state is the next step (the fees are on file for 24).

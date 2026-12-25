@@ -832,6 +832,20 @@ group("the government page is short", () => {
   check("the questions in the structured data are the ones on the page", !!ld && ld.mainEntity.length === shown.length && ld.mainEntity.every((q, i) => q.name === shown[i]), `${ld?.mainEntity.length} listed, ${shown.length} shown`);
 });
 
+// Universities and nonprofits (the founder, 2026-12-25: "we can provide discounted rate", "heavily discounted opportunities
+// and assistance" for entrepreneurship centers). He hasn't set a number, so none is printed: the universities page names no
+// percentage and no price, and the only one on the nonprofits page is the visa rate the checkout already takes off.
+group("the universities and nonprofits pages promise no rate that isn't set", () => {
+  const plain = f => read(f).replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, ""), art = (h, l) => { const at = h.indexOf(`<article data-block="${l}"`); return h.slice(at, h.indexOf("</article>", at)).replace(/<[^>]+>/g, " "); };
+  const u = plain("site/universities.html"), n = plain("site/nonprofits.html"), js = read("site/universities.js"), ngo = JSON.parse(read("site/data/visas.json")).ngo;
+  for (const l of ["en", "zh"]) {
+    check(`universities, ${l}: discounted, and heavily for centers, with no number`, (l === "en" ? /[Hh]eavily discounted/ : /大幅折扣/).test(art(u, l)) && !/\d\s?%|\$\s?\d|\d 美元|\bpercent\b|[一二三四五六七八九]折/.test(art(u, l)), (art(u, l).match(/.{20}(\d\s?%|\$\s?\d|\d 美元|percent).{10}/) || [""])[0]);
+    const pc = [...art(n, l).matchAll(/(\d+)\s?%/g)].map(m => +m[1]); check(`nonprofits, ${l}: the only rate named is the checkout's ${ngo}%`, pc.length > 0 && pc.every(x => x === ngo), pc.join(", "));
+    for (const [f, h] of [["universities", u], ["nonprofits", n]]) { const at = h.indexOf(`<article data-block="${l}"`), a = h.slice(at, h.indexOf("</article>", at)); check(`${f}, ${l}: seven parts and seven questions at most`, (a.match(/<section\b/g) || []).length <= 7 && (a.match(/<details>/g) || []).length <= 7 && (a.match(/<details>/g) || []).length > 0); }
+  }
+  check("and the page's script names none either", !/\d\s?% off|heavily discounted at/i.test(js));
+});
+
 // The services page: sixteen services in each language, each with its own picture, and every picture is in the repo
 // (the founder, 2026-12-16: "for each of the 16 services add a custom designed emoji").
 group("the services page shows sixteen services, each with its own picture", () => {
@@ -976,7 +990,7 @@ group("the build stays under the host's 20,000 files", () => {
 });
 
 group("a wide page keeps clear of the legal pages' bare rules", () => {
-  for (const f of ["site/government.html", "site/visas.html"]) {
+  for (const f of ["site/government.html", "site/universities.html", "site/nonprofits.html", "site/visas.html"]) {
     const n = (read(f).match(/<article\b/g) || []).length;
     check(`${f}: its two language articles and no other`, n === 2, n);
   }

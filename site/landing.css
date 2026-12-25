@@ -2703,7 +2703,7 @@ html[lang^="zh"] .sc95b b{font-family:var(--zhserif);letter-spacing:0;font-size:
   /* seven rows, not six: a thirteenth link ("For government") opened a third column and squeezed the first to 70px,
      so "Customers" ran out of its box (fit check, 2026-12-16). test:seo counts the links against twice the rows.
      Eight since the fifteenth ("Flights and hotels", 2026-12-17): the rows are raised with the link, never after. */
-  .flinks{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(10,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
+  .flinks{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(11,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
   .flinks .col>*{min-height:44px;display:inline-flex;align-items:center}
   .flinks .pair,.flinks .col{display:contents}
   .flinks a,.flinks button{min-height:44px;display:inline-flex;align-items:center}
@@ -5180,6 +5180,15 @@ html body #hdr nav .dd-side a:hover{opacity:.6!important}
 html body #hdr nav .dd-side .dd-all{margin-top:6px;font-weight:500}
 html body #hdr nav .dd-p a:focus-visible{outline:2px solid #0F0E0D;outline-offset:2px;border-radius:6px}
 @media (prefers-reduced-motion:reduce){html body #hdr nav .dd-p,html body #hdr nav .dd-t::after{transition:none}}
+/* the Customers menu: the stories, and the three pages made for somebody (2026-12-25). Its small 3D pictures are asked for
+   when it opens, so no page pays for them while it loads. */
+html body #hdr nav .dd-who{grid-template-columns:repeat(2,248px);grid-template-rows:none;gap:6px 10px;padding:14px}
+html body #hdr nav .dd-who .dd-big,html body #hdr nav .dd-who .dd-big+.dd-big{position:relative;grid-column:auto;margin:0;gap:3px;padding:12px 12px 12px 64px}
+html body #hdr nav .dd-who .dd-big::before{content:"";position:absolute;left:12px;top:13px;width:40px;height:40px;background:center/contain no-repeat}
+html body #hdr nav .dd:hover .dd-who a:nth-child(1)::before,html body #hdr nav .dd.open .dd-who a:nth-child(1)::before{background-image:url(/img/places/m-cu.webp)}
+html body #hdr nav .dd:hover .dd-who a:nth-child(2)::before,html body #hdr nav .dd.open .dd-who a:nth-child(2)::before{background-image:url(/img/places/m-gov.webp)}
+html body #hdr nav .dd:hover .dd-who a:nth-child(3)::before,html body #hdr nav .dd.open .dd-who a:nth-child(3)::before{background-image:url(/img/places/u-session.webp)}
+html body #hdr nav .dd:hover .dd-who a:nth-child(4)::before,html body #hdr nav .dd.open .dd-who a:nth-child(4)::before{background-image:url(/img/places/m-np.webp)}
 
 /* AWS beside Intuit (2026-12-22): the mark is taller than a wordmark, so it sits a little higher */
 .pt97l img.pt97aw{height:34px}
@@ -5576,5 +5585,6 @@ html.hv body #top.hero.l10 .desk .btn:hover{background:#2A2825!important}
  .wl-st{flex-direction:column;align-items:stretch;align-self:start}
  .wl-go{justify-content:center}
 }
-@media (max-width:359px){.wl-ft{flex-wrap:wrap}.wl-ft p{flex:1 1 100%}}
+/* a sheet too narrow for its fee and two buttons in one line gives the fee a line of its own */
+@media (max-width:359px),(min-width:1000px) and (max-width:1179px){.wl-ft{flex-wrap:wrap}.wl-ft p{flex:1 1 100%}}
 /* /wall:css */

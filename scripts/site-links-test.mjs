@@ -82,6 +82,7 @@ const walk = (d, out = []) => { for (const n of readdirSync(d)) { const p = join
 const targets = new Map();   // "/more.html#trust" -> the first page linking to it
 for (const f of walk(SITE)) {
   for (const m of readFileSync(f, "utf8").matchAll(/href="(\/[^"#?]*)#([^"]+)"/g)) {
+    if (m[1].endsWith(".svg")) continue;   // a part of a shared drawing, not of a page: npm run test:logos draws those
     const key = `${m[1]}#${m[2]}`; if (!targets.has(key)) targets.set(key, f.slice(SITE.length));
   }
 }
@@ -310,12 +311,12 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
   const SKIP = new Set(["index.html", "zh.html", "zh-hant.html", "more.html", "404.html", "assistants.html"]);
   const pages = [...readdirSync(SITE).filter(n => n.endsWith(".html") && !SKIP.has(n) && !/^(yandex_[0-9a-f]+|naver[0-9a-f]+|google[0-9a-f]+)\.html$/.test(n)).map(n => "/" + n),
     ...readdirSync(join(SITE, "customers")).filter(n => existsSync(join(SITE, "customers", n, "index.html"))).map(n => `/customers/${n}/index.html`)];
-  const LINKS = ["/how-it-works", "/customers", "/visas", "/pricing", "/faq"];  // the Visas menu's panel (.dd-p) is not counted (Dec 20)
+  const LINKS = ["/how-it-works", "/customers", "/visas", "/pricing", "/faq"];  // the Customers and Visas menus' panels (.dd-p) are not counted (Dec 20, Dec 25)
   let bad = 0;
   for (const pg of pages) {
     const h = readFileSync(join(SITE, pg), "utf8"), i = h.indexOf('<div class="snw">'), j = h.indexOf("</div><!-- /snw -->", i);
     const bar = i < 0 || j < 0 ? "" : h.slice(i, h.indexOf("</header>", i));
-    const links = [...bar.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)][0]?.[1].replace(/<div class="dd-p">[\s\S]*?<\/div><\/div><\/div>/, "").match(/href="([^"]+)"/g)?.map(x => x.slice(6, -1)) ?? [];
+    const links = [...bar.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)][0]?.[1].replace(/<div class="dd-p">[\s\S]*?<\/div><\/div><\/div>/g, "").match(/href="([^"]+)"/g)?.map(x => x.slice(6, -1)) ?? [];
     const why = !bar ? "no shared header" : !/href="\/nav\.css"/.test(h) || !/src="\/nav\.js"/.test(h) ? "nav.css or nav.js not linked"
       : JSON.stringify(links) !== JSON.stringify(LINKS) ? `links ${links.join(", ")}` : !/href="\/app\/"/.test(bar) || !/href="\/#top"/.test(bar) ? "no Log in or Get my plan" : "";
     if (why) { bad++; fail(`${pg}: the site's header`, why); }
@@ -356,7 +357,7 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
       else if (w < 1024) {
         await p.click(".snav .mnb");
         const m = await p.evaluate(() => { const s = document.getElementById("snSheet"); return { open: !s.hidden, links: s.querySelectorAll("nav a").length, langs: s.querySelectorAll("[data-lang]").length, cta: !!s.querySelector(".cta") }; });
-        if (!m.open || m.links !== 7 || m.langs < 2 || !m.cta) fail(where, `the menu ${JSON.stringify(m)}`);
+        if (!m.open || m.links !== 10 || m.langs < 2 || !m.cta) fail(where, `the menu ${JSON.stringify(m)}`);
         else ok(`${where}: the menu opens with its links, the language and Get my plan${r.text !== null ? ", the wordmark over the text" : ""}`);
       } else {
         await p.click(".snav .sl [data-lang='zh']"); await p.waitForTimeout(150);
