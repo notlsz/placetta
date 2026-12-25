@@ -77,7 +77,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { econTests } from "./econ-test";
 import { edgeTests } from "./edge-test";
 import type { Actor } from "../src/security/policy";
-import { ruleMatches as ownerRuleMatches, addRule, allowOptions, allowRule, autoOk, denyRule, untilFor, HOUSE_MAX, houseBrief, houseCheck, jobsDone, markSecond, planApprovalId, runMode, secondStep, workPrompt } from "../src/autonomy";
+import { ruleMatches as ownerRuleMatches, addRule, allowOptions, allowRule, autoOk, denyRule, untilFor, HOUSE_MAX, houseBrief, houseCheck, jobsDone, markSecond, pinStore, planApprovalId, runMode, secondStep, workPrompt } from "../src/autonomy";
 import { addUndo, undoRun } from "../src/rewind";
 import { deadlineEvents, fire, matches as ruleMatches, noticeText, validRule, type Notice } from "../src/businessRules";
 import { commandsFor, expandCommand, matchCommands } from "../src/commands";
@@ -4577,6 +4577,36 @@ async function contactByFactForStore() {
   const permit = await agent({ ws: twoJob, prompt: "Add the city's sign permit.", child: child.child, script: [() => ask(["prepare_application", { name: "Sign permit", agency: "City of San José Planning", level: "city" }]), () => say("Added.")] } as Parameters<typeof agent>[0]);
   const added = permit.w.apps.find(a => a.name.en === "Sign permit");
   ok(!!added && (permit.w.stores![1].apps ?? []).includes(added.id) && !(permit.w.stores![0].apps ?? []).includes(added.id), "a store's job: a city permit with no store named goes under its store", callNamed(permit, "prepare_application")[0].out);
+  // item 106: under Ask me first, a store's bot's change with no store named is read and held as the job's store's
+  {
+    const askJob = { ...twoJob, controls: { autonomy: "ask" as const } } as Workspace, SJ_STE = "1 N First St Ste 200, San Jose, CA 95113";
+    const upJob = (input: Record<string, unknown>, ws: Workspace = askJob, o: Record<string, unknown> = child) => agent({ ws, prompt: "Add Suite 200 to our address.", script: [() => ask(["update_store", input]), () => say("Waiting for approval.")], ...o } as Parameters<typeof agent>[0]);
+    const ste = await upJob({ address: "1 N First St Ste 200", city: "San Jose", state: "CA" });
+    const card = ste.w.approvals.find(a => a.change?.op === "held"), calls = card?.change?.op === "held" ? card.change.calls : [];
+    ok(!!card && ste.w.stores![1].address === "1 N First St, San Jose, CA 95113" && ste.w.stores![0].address === fl.address && callNamed(ste, "update_store")[0].parsed?.waiting_for_owner_approval === true,
+      "Ask me first, a store's job: a suite with no store_id among two stores waits on the changes card, nothing changed yet", [ste.w.approvals.map(a => a.change?.op), ste.w.stores!.map(s => s.address)]);
+    ok(calls.length === 1 && calls[0].input.store_id === "sj" && /San Jose/.test(card?.does[0]?.en ?? ""), "the held call names the job's store, and the card says which store", [calls, card?.does]);
+    if (card) {
+      const ap = await agent({ ws: ste.w, prompt: "/apply " + card.id, script: [] });
+      ok(ap.w.stores![1].address === SJ_STE && ap.w.stores![0].address === fl.address && !ap.w.approvals.some(a => a.id === card.id), "approved later with no job running, the suite goes on San Jose alone", [ap.w.stores!.map(s => s.address), textOf(ap)]);
+    }
+    const seats = await agent({ ws: askJob, prompt: "We seat 40 here.", ...child, script: [() => ask(["update_store", { seats: 40 }]), () => say("Waiting.")] } as Parameters<typeof agent>[0]);
+    const sc = seats.w.approvals.find(a => a.change?.op === "held"), sa = sc ? await agent({ ws: seats.w, prompt: "/apply " + sc.id, script: [] }) : seats;
+    ok(seats.w.stores![1].seats === undefined && sa.w.stores![1].seats === 40 && sa.w.stores![0].seats === undefined, "seats held in a store's job are that store's once approved (before, the approval ran with no store and changed nothing)", [textOf(sa), sa.w.stores!.map(s => s.seats)]);
+    const ph = await agent({ ws: askJob, prompt: "Our number is (408) 555-0142.", ...child, script: [() => ask(["remember", { label: "Phone", value: "(408) 555-0142" }]), () => say("Waiting.")] } as Parameters<typeof agent>[0]);
+    const pc = ph.w.approvals.find(a => a.change?.op === "held"), pa = pc ? await agent({ ws: ph.w, prompt: "/apply " + pc.id, script: [] }) : ph;
+    ok(pa.w.stores![1].phone === "(408) 555-0142" && pa.w.stores![0].phone === OLD && pa.w.facts.find(f => f.label.en === "Phone")?.value.en === OLD, "a phone held in a store's job goes on that store once approved, not on the business or the other store", [pa.w.stores!.map(s => s.phone), textOf(pa)]);
+    const nev = { ...twoJob, controls: { rules: [{ id: "n1", kind: "deny" as const, action: "stores" as const, target: "San Jose", label: same("Never change the San Jose store"), at: "2026-12-24T00:00:00Z" }] } } as Workspace;
+    const stop = await agent({ ws: nev, prompt: "We seat 40 here.", ...child, script: [() => ask(["update_store", { seats: 40 }]), () => say("Stopped.")] } as Parameters<typeof agent>[0]);
+    ok(!callNamed(stop, "update_store")[0].ok && stop.w.stores![1].seats === undefined, "a Never on the San Jose store stops its own bot's change with no store named", callNamed(stop, "update_store")[0].out);
+    const flBot = await agent({ ws: nev, prompt: "We seat 40 here.", child: { job: "job-sj", store: "fl" }, script: [() => ask(["update_store", { seats: 40 }]), () => say("Saved.")] } as Parameters<typeof agent>[0]);
+    ok(callNamed(flBot, "update_store")[0].ok && flBot.w.stores![0].seats === 40, "and not Flushing's bot");
+    const lord = { label: "Landlord phone", value: NEW }, fed = { official_form_id: "irs-ss4" };
+    ok(pinStore(two, undefined, "update_store", { seats: 4 }).store_id === undefined && pinStore(two, "sj", "update_store", { store_id: "fl" }).store_id === "fl" && pinStore(two, "sj", "remember", lord).store_id === undefined
+      && pinStore(two, "sj", "remember", { label: "Hours", value: "9-5" }).store_id === "sj" && pinStore(two, "sj", "prepare_application", { name: "Sign permit", agency: "City", level: "city" }).store_id === "sj"
+      && pinStore(two, "gone", "update_store", { seats: 4 }).store_id === undefined && pinStore(two, "sj", "add_deadline", { title: "x" }).store_id === undefined && pinStore(two, "sj", "prepare_application", fed).store_id === undefined,
+      "which calls take the job's store: the main Odelia's, a named store, somebody else's phone, a federal form and other tools are left as they are");
+  }
   ok(!labelSaysWhose(two, "Phone") && !labelSaysWhose(two, "Address") && !labelSaysWhose(two, "地址") && !labelSaysWhose(two, "营业时间") && labelSaysWhose(two, "Mailing address") && labelSaysWhose(two, "Flushing address") && labelSaysWhose(two, "Landlord phone") && labelSaysWhose(two, "Legal name"), "which labels say whose they are");
   ok(ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "Flushing" } as never, "remember", { label: "Flushing phone", value: NEW }, two) && !ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "Flushing" } as never, "remember", { label: "San Jose phone", value: NEW }, two),
     "a Never on changing the Flushing store stops this way in too, and only for that store");

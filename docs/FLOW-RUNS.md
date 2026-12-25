@@ -381,6 +381,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-25, the fixing task (04:48 UTC): nothing stopped, and the library's sources were read again on the new day.
+  The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324
+  plans, baseline met). "Nightly flow walk failing" (#281) is still open only because the 07:43 UTC walk had not run
+  since the missing guides file was fixed (50c3640): the same stages passed here with the guides built, so that walk
+  should close it. CI passed on the head of main (fe8bf37) and on the two commits before it. 4 of 15 schedules were
+  late (the heartbeat 3.9 h, the watch 5.2 h, the sentinel 3.1 h, waiting.yml 2.1 h); the watch's two checks were run
+  here. The walk passed: sectors, agent (4,851), lessons (741 properties), home, smart, edges, invariants,
+  jurisdictions. The re-read (Dec 25 by the reader's clock): 2,617 proofs, 2,467 found today with curl, 50 by WebFetch
+  and 12 in a browser on their listed days, 88 not readable today (last-seen day kept), none missing its sentence; the
+  two pages that answer not found are the two already under Open work (`ms-mdes-ui`, `major:cn-trademark`). Gold
+  cases: 236, 226 with curl, 9 by WebFetch, 1 not readable today (Florida's workers' compensation page), none missing.
+  The guides and site/llms-full.txt carry the new day. Before the push, on the tree merged with the founder's session
+  (twice: main moved during the run): types, the walk again (lessons 744 properties), 1,110 deno tests, the build, the
+  leak test and test:seo (417) passed. Nothing fixed, nothing for the founder. Not
+  widened: today's widening was the 00:48 run's (Miami's renewal).
 - 2026-12-25, the fixing task (00:48 UTC): the nightly sweep called Hong Kong's MPF enrolment changed when it had only
   been refused. "Quality sweep: facts to re-read" (#292) listed `hk-mpf-enrol` as high; what the sweep got was the
   site's firewall page, 730 bytes answered 200 ("This page can't be displayed ... The incident ID is: N/A."), and the

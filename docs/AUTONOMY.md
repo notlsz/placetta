@@ -385,10 +385,10 @@ item in a row on one axis, one focus per screen).
     value_report, answer_questionnaire and city_records with no store named read the job's store alone and say so
     (only_store, scope), src/live.ts readSid and ownRead; store_id given still reads that store, and the main Odelia's
     reads still read every store. Remainder, now item 128.)
-106. Which store an update_store with no store_id is, under Ask me first: in a store's job the tool takes the job's store
-    (item 92), but the Ask me first check reads a suite as a fix only when store_id is given or the business has one
-    store, so a store's bot adding a suite with no store_id among several stores changes it without the changes card. Give
-    the controls the job's store (ControlCtx), so the check reads the same store the tool will change.
+106. (Done 2026-12-25 05:00 UTC: a store's bot's update_store, remember with a label that says nobody's, and city or
+    county prepare_application with no store named carry the job's store into the controls (ControlCtx.store, pinStore in
+    src/autonomy.ts), so Never and Always allow rules, Ask me first's suite check and the changes card read the store the
+    tool changes, and a held call approved later with no job running changes that store.)
 107. An address abroad written in its own script on one line: "东京都渋谷区道玄坂2-1-1" or "서울특별시 강남구 테헤란로 152" has
     no commas, so farRead finds no city in it and it stays a fact with a hint to call update_store. Read the prefecture,
     city and ward from the line's own order (zhFold, ZH_CITIES and the registry's city names), so a store there takes it too.
@@ -627,6 +627,16 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-25 05:00 UTC (Dec 25 midnight, Eastern), autonomy builder: a store's bot's held change is that store's (item
+  106; no open owner asks; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, in a store's job under Ask
+  me first, update_store, remember and a city permit with no store named were held as given, with no store: approved
+  later (src/held.ts, no job), seats came back "I made 0 of the 1 changes you approved", the phone landed on no store, a
+  Never on that store didn't stop its own bot, and a suite went through with no card. Now the controls are told the job's
+  store (ControlCtx.store from serverRun's child) and write it into the call before any rule, check or card reads it
+  (pinStore). Approved changes from a store's job lost: 2 of 2 kinds to 0; a Never on the store skipped by its bot: 1 to
+  0; a suite changed with no card under Ask me first: 1 to 0. 6 new checks in npm run test:agent (5 fail without it),
+  lesson and row added. Score 9.5: as Sierra's and Decagon's agents carry the account they were opened for into every
+  approval they queue; find_documents (item 128) and item 107 are next.
 - 2026-12-25 01:00 UTC (Dec 24 8 pm, Eastern), autonomy builder: a store's bot reads its own store (item 105; no
   open owner asks; items 1 to 5, 12, 16, 17, 76, 88 and 99 still wait on the founder, a key, a page that opens or item 38;
   104's remainder waits on a public ZIP to neighborhood list). Before, seven reads whose store_id is optional
