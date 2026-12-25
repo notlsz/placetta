@@ -19,12 +19,14 @@ import { BAIDU_META, GA4_ID, CLARITY_ID, BAIDU_TONGJI_ID, YANDEX_METRICA_ID, AHR
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch, toHant } from "../hant.mjs";
 import { MONEY, TM } from "./money.mjs";
-import { FDA, fdaBody, fdaFaq, FDA_META, FDA_PATHS, fdaThanks } from "./fda.mjs";
+import { FDA, fdaBody, fdaFaq, FDA_META, FDA_PATHS, fdaThanks, REG, REG_META, REG_PATHS } from "./fda.mjs";
+import { DE, deBody, deFaq, DE_META, DE_PATHS, deThanks } from "./delaware.mjs";
+import { PLAN_EARLY, PLAN_META, PLAN_PATHS, planBody } from "./plan-page.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
 import { giftBody, giftThanksBody, referBody } from "./rewards-pages.mjs";
 import { startBody } from "./start-page.mjs";
 import { wallAttrs, wallBody } from "./wall.mjs";
-import { paperFigure } from "./paper.mjs";
+import { paperFigure, paperFiles, PAPERS } from "./paper.mjs";
 import { odSymbol, whyBody, whyCss, WHY_META, WHY_PATHS } from "./why.mjs";
 import { GOV_META, govBody, govFaq, OK as GOV_OK } from "./government.mjs";
 import { UNI_META, uniBody, uniFaq } from "./universities.mjs";
@@ -1637,7 +1639,7 @@ const MONEY_CSS = `<style>.mlead{font-size:1.1em}.mcta{display:flex;flex-wrap:wr
 function moneyPage(m, lang) {
   const path = m[lang], zhish = lang !== "en", L = lang === "en" ? "en" : "zh";
   // the pay page is one page in every script: a link from the Traditional page opens it in Traditional (site/hant.js)
-  const conv = x => lang === "hant" ? toHant(x).replace(/href="\/start\?lang=zh"/g, 'href="/start?lang=zh#script=hant"') : x;
+  const conv = x => lang === "hant" ? toHant(x).replace(/href="\/start\?lang=zh"/g, 'href="/start?lang=zh#script=hant"').replace(/href="\/zh\/(fda-renewal|fda-registration|delaware)"/g, 'href="/zh-hant/$1"') : x;
   const title = conv(m.title[L]), desc = conv(m.desc[L]), h1 = conv(m.h1[L]), body = conv(m.body[L].join("\n"));
   const htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang], store = L;
   let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
@@ -1666,29 +1668,51 @@ function moneyPage(m, lang) {
   put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), m.zh) : lang === "zh" ? zhShell(html) : html);
 }
 for (const m of MONEY) for (const lang of ["en", "zh", "hant"]) if (!(lang === "en" && m.enExists)) moneyPage(m, lang);
-/* ------------------------------------------------------------ the FDA renewal (scripts/seo/fda.mjs), one page a language */
+/* ------------------------------------------------------------ what is sold on a page of its own, one page a language:
+   the FDA renewal and registration (scripts/seo/fda.mjs), Delaware's report (scripts/seo/delaware.mjs). Prices and dates
+   are src/services/sell.ts's, held to it by test:renewal and test:delaware */
 const FDA_HEAD = `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/fda-renewal.css">\n<script src="/fda-renewal.js" defer></script>\n`;
-for (const lang of ["en", "zh", "hant"]) {
-  const path = FDA_PATHS[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x) : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang];
-  const title = conv(FDA_META.title[L]), desc = conv(FDA_META.desc[L]);
+const DE_HEAD = `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/fda-renewal.css">\n<link rel="stylesheet" href="/delaware.css">\n<script src="/delaware.js" defer></script>\n`;
+/** A page of its own in one language: the info pages' shell, its own body, and the other two languages a press away.
+ *  carry: the language button takes the address's own part along (a plan is in its address). */
+function onePage({ paths, meta, body, headExtra, og, ogx = "png", ld, carry, early = "" }, lang) {
+  const path = paths[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x).replace(/href="\/zh\//g, 'href="/zh-hant/') : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang];
+  const title = conv(meta.title[L]), desc = conv(meta.desc[L]), go = carry ? "to[k]+location.search+location.hash" : "to[k]";
   let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
-    + `<main class="gvm">\n<article lang="${htmlLang}" class="gv">\n${conv(fdaBody(L))}\n</article>\n` + shellFoot;
+    + `<main class="gvm">\n<article lang="${htmlLang}" class="gv">\n${conv(body(L, lang))}\n</article>\n` + shellFoot;
   html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
-    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")}catch(e){}</script>\n</head>`)
-    .replace("</body>", `<script>(function(){var to=${JSON.stringify(FDA_PATHS)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=to[k]}},true)})})()</script>\n</body>`)
+    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")${early && ";" + early}}catch(e){}</script>\n</head>`)
+    .replace("</body>", `<script>(function(){var to=${JSON.stringify(paths)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=${go}}},true)})})()</script>\n</body>`)
     .replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
   const d = dated(path, html);
-  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", extra: SERIF_PRELOAD + "\n" + moneyAlts(FDA_PATHS) + FDA_HEAD, ld: [
-    { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [title.replace(/[｜|:：].*$/, "").trim(), path]]),
-    { "@context": "https://schema.org", "@type": "Service", "@id": ORIGIN + path + "#service", name: "FDA food facility registration renewal, 2026", serviceType: "FDA food facility registration renewal", provider: { "@id": ORG_ID }, areaServed: "Worldwide", availableLanguage: ["English", "Chinese"], url: ORIGIN + path,
-      offers: { "@type": "Offer", price: FDA.usd, priceCurrency: "USD", availabilityEnds: FDA.ordersUntil, priceSpecification: { "@type": "UnitPriceSpecification", price: FDA.usd, priceCurrency: "USD", unitText: "facility" }, seller: { "@id": ORG_ID } } },
-    { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", inLanguage: htmlLang, mainEntity: fdaFaq(L).map(([q, a]) => ({ "@type": "Question", name: conv(q), acceptedAnswer: { "@type": "Answer", text: conv(a) } })) }] }), "</title>");
-  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), FDA_PATHS.zh) : lang === "zh" ? zhShell(html) : html);
+  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", image: `${ORIGIN}/media/${og}${{ en: "", zh: "-zh", hant: "-hant" }[lang]}.${ogx}`, extra: SERIF_PRELOAD + "\n" + moneyAlts(paths) + headExtra, ld: [
+    { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [title.replace(/[｜|:：].*$/, "").trim(), path]]), ...ld({ path, htmlLang, L, conv })] }), "</title>");
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), paths.zh) : lang === "zh" ? zhShell(html) : html);
 }
-infoPage({ file: "site/fda-renewal-thanks.html", path: "/fda-renewal-thanks.html", title: "Your FDA renewal order", titleZh: "您的 FDA 续期订单", type: "WebPage", wide: true, headExtra: FDA_HEAD,
-  desc: "Your FDA food facility renewal order: tell us the facility, and see what has to be settled before it is submitted.", en: fdaThanks("en"), zh: fdaThanks("zh") });
-put("site/fda-renewal-thanks.html", out.get("site/fda-renewal-thanks.html").replace('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">', '<meta name="robots" content="noindex">'));
+const sellPage = ({ faq, name, unit, usd, until, ...page }, lang) => onePage({ ...page, ld: ({ path, htmlLang, L, conv }) => [
+  { "@context": "https://schema.org", "@type": "Service", "@id": ORIGIN + path + "#service", name, serviceType: name.replace(/, 2026$/, ""), provider: { "@id": ORG_ID }, areaServed: "Worldwide", availableLanguage: ["English", "Chinese"], url: ORIGIN + path,
+    offers: { "@type": "Offer", price: usd, priceCurrency: "USD", ...(until ? { availabilityEnds: until } : {}), priceSpecification: { "@type": "UnitPriceSpecification", price: usd, priceCurrency: "USD", unitText: unit }, seller: { "@id": ORG_ID } } },
+  { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", inLanguage: htmlLang, mainEntity: faq(L).map(([q, a]) => ({ "@type": "Question", name: conv(q), acceptedAnswer: { "@type": "Answer", text: conv(a) } })) }] }, lang);
+const SELL = [
+  { paths: FDA_PATHS, meta: FDA_META, body: l => fdaBody(l), faq: l => fdaFaq(l), headExtra: FDA_HEAD, name: "FDA food facility registration renewal, 2026", unit: "facility", usd: FDA.usd, until: FDA.ordersUntil, og: "og-fda-renewal" },
+  { paths: REG_PATHS, meta: REG_META, body: l => fdaBody(l, true), faq: l => fdaFaq(l, true), headExtra: FDA_HEAD, name: "FDA food facility registration", unit: "facility", usd: REG.usd, og: "og-fda-registration" },
+  { paths: DE_PATHS, meta: DE_META, body: deBody, faq: deFaq, headExtra: DE_HEAD, name: "Delaware annual report and franchise tax, 2026", unit: "company", usd: DE.usd, until: DE.ordersUntil, og: "og-delaware" },
+];
+for (const x of SELL) for (const lang of ["en", "zh", "hant"]) sellPage(x, lang);
+/* ------------------------------------------------------------ a store's whole plan, free, at an address of its own
+   (scripts/seo/plan-page.mjs, src/site/plan.ts). The first choices are names from the guides' own index */
+const PLAN_INDEX = JSON.parse(readFileSync("site/guides/plan/index.json", "utf8")), LEADS = new Function("return (" + cutDecl(readFileSync("site/landing.js", "utf8"), "LEADS").code + ")")();
+for (const lang of ["en", "zh", "hant"]) onePage({ paths: PLAN_PATHS, meta: PLAN_META, og: "og-plan", ogx: "jpg", carry: true, early: PLAN_EARLY, headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/plan.css">\n<link rel="preload" as="fetch" href="/guides/plan/index${lang === "hant" ? ".hant" : ""}.json" crossorigin="anonymous">\n<script src="/plan.js" defer></script>\n`,
+  body: (l, of) => planBody(l, { leads: LEADS, kinds: PLAN_INDEX.kinds, cities: PLAN_INDEX.cities, papers: PAPERS, hant: of === "hant" }),
+  ld: ({ path, htmlLang }) => [{ "@context": "https://schema.org", "@type": "WebApplication", "@id": ORIGIN + path + "#app", name: "Placetta plan", applicationCategory: "BusinessApplication", operatingSystem: "Any", inLanguage: htmlLang, isAccessibleForFree: true, url: ORIGIN + path, offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, provider: { "@id": ORG_ID } }] }, lang);
+{ const p = paperFiles(); put("site/paper.js", p.js); put("site/paper.css", p.css); }
+/* one buyer's page after paying, never for search */
+const thanksPage = o => { infoPage({ type: "WebPage", wide: true, ...o }); put(o.file, out.get(o.file).replace('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">', '<meta name="robots" content="noindex">')); };
+thanksPage({ file: "site/fda-renewal-thanks.html", path: "/fda-renewal-thanks.html", title: "Your FDA order", titleZh: "您的 FDA 订单", headExtra: FDA_HEAD,
+  desc: "Your FDA food facility order: tell us the facility, and see what has to be settled before it is submitted.", en: fdaThanks("en"), zh: fdaThanks("zh") });
+thanksPage({ file: "site/delaware-thanks.html", path: "/delaware-thanks.html", title: "Your Delaware report", titleZh: "您的特拉华州年报", headExtra: DE_HEAD,
+  desc: "Your Delaware annual report order: tell us about the company, and see what has to be settled before it is filled in.", en: deThanks("en"), zh: deThanks("zh") });
 /* ------------------------------------------------------------ why Placetta (scripts/seo/why.mjs), one page a language, built as the FDA page is */
 put("site/why.css", whyCss(readFileSync("site/landing.css", "utf8")));
 for (const lang of ["en", "zh", "hant"]) {
@@ -1708,7 +1732,7 @@ for (const lang of ["en", "zh", "hant"]) {
 }
 const MONEY_PATHS = MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant]);
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(FDA_PATHS), ...Object.values(WHY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
@@ -1752,6 +1776,8 @@ ${DESCRIPTION_ZH}快哉为每个门店地址梳理所需的全部执照、许可
 - [License guides, city by city](${ORIGIN}/guides/): every city, business and official form
 - [License renewal deadlines](${ORIGIN}/guides/renewal-deadlines): the US licenses, registrations and yearly reports that fall due on a fixed day, by month, each with its agency's rule (as a calendar file: ${ORIGIN}/guides/renewal-deadlines.ics)
 - [FDA food facility registration renewal](${ORIGIN}/guides/answers/renew-fda-food-facility-registration): due December 31 of every even-numbered year, how to do it, and what a missed one means
+- [FDA food facility registration, new or expired](${ORIGIN}/fda-registration): $149 a facility, back in full if the FDA doesn't confirm it; the FDA itself charges nothing
+- [Delaware franchise tax calculator](${ORIGIN}/delaware): what a Delaware corporation owes by authorized shares and by assumed par value capital, free, and the annual report due March 1 filled in for $99
 - [Full text of the answers and city guides](${ORIGIN}/llms-full.txt)
 - [Structured data for all guides](${ORIGIN}/guides/data.json)
 
@@ -1766,6 +1792,7 @@ ${HELD_PAGES.map(v => `- [Countries you can visit with a ${HELD.v[v][0]}](${ORIG
 ## For agents
 Every page of the website and the Help Center has a Markdown copy beside it, the page's name with .md (a folder's page: index.md): [${ORIGIN}/index.md](${ORIGIN}/index.md), [a help article](${ORIGIN}/help/essentials/sign-in/index.md). The city guides and answers have none (the host takes 20,000 files); their full text is in [llms-full.txt](${ORIGIN}/llms-full.txt) and their data in [guides/data.json](${ORIGIN}/guides/data.json).
 - [Setup guide for agents](${ORIGIN}/SKILL.md): connect Placetta's MCP server (${ORIGIN}/mcp) to Claude, ChatGPT, Claude Code, Codex, Cursor or any MCP client, then map, price and start a business's licenses; the landing page's "Start with your agent" hands a person this guide
+- [The free plan, ready to open](${ORIGIN}/plan): every filing to open one of ${PLAN_INDEX.kinds.length} kinds of business in one of ${PLAN_INDEX.cities.length} cities, in order, each with its agency, fee and official page; no email or account. Link a person straight to theirs: ${ORIGIN}/plan?kind=milk-tea-shop&city=san-jose (Chinese: /zh/plan, /zh-hant/plan). The names of both are in [guides/plan/index.json](${ORIGIN}/guides/plan/index.json), and each city's filings in guides/plan/<city>.json
 - [What agents may read and use](${ORIGIN}/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
 - [News, guides and help as they change](${ORIGIN}/feed.xml) (Atom; [RSS](${ORIGIN}/rss.xml))
 - [The plan preview and Partner API (OpenAPI)](${ORIGIN}/openapi.json)

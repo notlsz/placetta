@@ -121,7 +121,7 @@ export function startBody(l, T) {
 <section class="st-list" data-list hidden aria-labelledby="${id("list")}"><h2 id="${id("list")}">${w.listH}</h2><div data-rows></div></section>
 <section class="st-in" aria-labelledby="${id("in")}"><h2 id="${id("in")}">${w.inH}</h2><ul>${inside.map(x => `<li>${TICK}<span>${x}</span></li>`).join("")}</ul></section>
 <section class="st-next" aria-labelledby="${id("next")}"><h2 id="${id("next")}">${w.nextH}</h2><ol>${w.next.map(([a, b], i) => `<li><span class="st-i" aria-hidden="true">${i + 1}</span><p><b>${a}</b><span>${b}</span></p></li>`).join("")}</ol></section>
-<section class="st-know" aria-labelledby="${id("know")}"><h2 id="${id("know")}">${w.knowH}</h2><dl>${w.know.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join("")}</dl><p><a class="st-free" data-free href="${zh ? "/zh" : "/"}?start=plan">${w.free}</a></p></section>
+<section class="st-know" aria-labelledby="${id("know")}"><h2 id="${id("know")}">${w.knowH}</h2><dl>${w.know.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join("")}</dl><p><a class="st-free" data-free href="${zh ? "/zh" : ""}/plan">${w.free}</a></p></section>
 </div>
 <div class="st-bar" data-bar aria-hidden="true"><p><b data-bar-p>${w.barP}</b><span data-bar-s>${w.barS}</span></p><button type="button" class="gv-btn" data-bar-go tabindex="-1">${w.btn.replace("{p}", usd(cfg[FIRST].unit))}</button></div>`;
 }

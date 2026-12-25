@@ -709,7 +709,7 @@ nothing was found is tried twice a day at most, so a robot can't run up the bill
 
 **Who waits for a person.** `select jsonb_pretty(public.people_waiting())` lists every paid order she couldn't finish, every plan
 paid for and never opened, and every question left on a page in the last week: since when, by when, what to do, which table.
-Every half hour .github/workflows/waiting.yml asks whether anyone is waiting and opens an issue when someone new is, so GitHub
+Every half hour, as often as GitHub starts it, and after every push's CI and deploy, .github/workflows/waiting.yml asks whether anyone is waiting and opens an issue when someone new is, so GitHub
 writes to the owner with no mail of ours. The repository is public: the issue and its log say only that someone waits.
 
 ## Where can we all go? (2026-12-24)

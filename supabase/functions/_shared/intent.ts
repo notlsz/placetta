@@ -64,12 +64,14 @@ export function alertFor(v: { company?: string | null; domain?: string | null; e
   return { subject: `Hot visitor: ${who} (${did[0] || "on the site"})`, text, draft: { subject, body: draft } };
 }
 
-/* A request someone sent from a page (2026-12-23). The guides' leads went into plan_requests and told no one. The page
-   sends the saved row's id; the row is what is read, never the caller's words. */
+/* A request someone sent from a page (2026-12-23). The guides' leads went into plan_requests and told no one; nor, until
+   2026-12-24, did a traveller's on /visas, an office's on /government, a partner's or a sponsor's. The page sends the
+   saved row's id; the row is what is read, never the caller's words. */
 export type Lead = {
   client_id: string; created_at: string; source?: string | null; page_lang?: string | null; market?: string | null; email?: string | null; wechat?: string | null; company?: string | null;
   answers?: { file?: string | null; name?: string | null; need?: string | null; business?: string | null; city?: string | null;
-    first?: string | null; last?: string | null; role?: string | null; note?: string | null; teams?: number | null; quote?: string | null; kind?: string | null; numbers?: Record<string, number> | null } | null;
+    first?: string | null; last?: string | null; role?: string | null; note?: string | null; teams?: number | null; quote?: string | null; kind?: string | null; numbers?: Record<string, number> | null;
+    place?: string | null; passport?: string | null; open?: string | null; done?: number | null; of?: number | null } | null;
   utm?: Record<string, string> | null; page_url?: string | null; referrer?: string | null;
 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -99,12 +101,32 @@ function groupAsk(r: Lead, zh: boolean): { what: string; body: string; more: str
   return null;
 }
 
+/** What someone asked for on the other pages that aren't about one filing (/visas, /partners, /sponsor, /plan), and the first
+ *  reply to it: what we got, and one question. Null for the rest, which leadAlert words itself. */
+function asked(r: Lead, zh: boolean): { short: string; says: string; subject: string; body: string; more?: string } | null {
+  const a = r.answers ?? {}, to = line(r.market, 80), co = line(r.company, 80), titled = (en: string, cn: string) => (zh ? `${co || cn} x 快哉` : `${co || en} x Placetta`);
+  if (r.source === "visas") {
+    const p = line(a.passport, 60), trip = to || "a trip";
+    return { short: `a visa for ${trip}`, says: `asked about a visa for ${trip}${p ? `, on a passport of ${p}` : ""}.`, subject: zh ? `您的签证${to ? `：${to}` : ""}` : `Your visa for ${to || "your trip"}`,
+      body: zh ? `已收到您的签证咨询${to ? `（${to}）` : ""}。您哪天出发${p ? "" : "，持哪国护照"}？` : `Got your request about a visa for ${to || "your trip"}. When do you fly${p ? "" : ", and which passport do you hold"}?` };
+  }
+  if (r.source === "partner") return { short: "the partner program", says: "applied to join the partner program.", subject: titled("Your application", "您的合作申请"), body: zh ? "已收到您的合作申请。您的客户未来一年大约要开多少家店？" : "Got your application to partner with us. How many openings do your clients have in the next year?" };
+  if (r.source === "sponsor") return { short: "sponsoring Placetta", says: "asked to sponsor Placetta.", subject: titled("Your sponsorship", "您的赞助意向"), body: zh ? "已收到您的赞助意向。您最想让哪些读者看到您？" : "Got your note about sponsoring Placetta. Which readers do you most want to reach?" };
+  // a plan kept from its own page (/plan): they have the whole list already, so the reply gives it back and asks about the space
+  if (r.source === "plan_page") {
+    const b = line(a.business, 60) || "store", c = line(a.place, 60) || to || "their city", link = line(r.page_url, 200);
+    return { short: `a plan kept, ${b} in ${c}`, says: `kept a plan: ${b} in ${c}, ${Number(a.done) || 0} of ${Number(a.of) || 0} filings done, opening ${line(a.open, 7) || "not said"}.`, subject: titled("Your plan", "您的开店计划"),
+      body: zh ? `您的开店计划已保存：${link} 店面定了吗？` : `Your plan for ${/^[aeiou]/i.test(b) ? "an" : "a"} ${b} in ${c} is saved: ${link} Do you have the space yet?` };
+  }
+  return null;
+}
+
 /** The email the team gets: what was asked for, by whom, from which page, and a first reply in the reader's language,
  *  two sentences and one ask (the founder's rule for client replies). It states nothing the request didn't. */
 export function leadAlert(r: Lead) {
   const a = r.answers ?? {}, zh = /^zh/i.test(r.page_lang ?? ""), who = line(r.company, 120) || line(r.email, 200) || line(r.wechat, 100) || "Someone";
-  const name = line(a.name, 160), renewal = a.need === "renewal", group = groupAsk(r, zh), what = group ? group.what : a.file ? `${name || line(a.file, 80)}${renewal ? " (renewal)" : ""}` : `a plan${a.business ? ` for ${line(a.business, 60)}` : ""}${a.city ? ` in ${line(a.city, 60)}` : ""}`;
-  const draft = {
+  const name = line(a.name, 160), renewal = a.need === "renewal", group = groupAsk(r, zh), own = group ? null : asked(r, zh), what = group ? group.what : a.file ? `${name || line(a.file, 80)}${renewal ? " (renewal)" : ""}` : `a plan${a.business ? ` for ${line(a.business, 60)}` : ""}${a.city ? ` in ${line(a.city, 60)}` : ""}`;
+  const draft = own ? { subject: own.subject, body: own.body } : {
     subject: zh ? `${line(r.company, 80) || "您的申请"} x 快哉` : `${line(r.company, 80) || "Your filing"} x Placetta`,
     body: group ? group.body : a.file
       ? (zh ? `已收到您的申请：${name}${renewal ? "（续期）" : ""}。请回复企业的法定名称和${renewal ? "现有的执照号或注册号" : "地址"}，我们填好表格后发给您过目，今天不收取任何费用。`
@@ -112,12 +134,12 @@ export function leadAlert(r: Lead) {
       : (zh ? "已收到您的开店方案申请。请回复具体地址，我们会把每一项申请列给您。" : "Got your request for a plan. Reply with the exact address, and we'll send you every filing it takes."),
   };
   const from = Object.entries(r.utm ?? {}).map(([k, v]) => `${line(k, 20)}=${line(v, 60)}`).join(", ") || line(r.referrer, 200) || "direct or unknown";
-  const text = [`${who} asked for ${what}.`, "", `Email: ${line(r.email, 320) || "none"}`, ...(r.wechat ? [`WeChat: ${line(r.wechat, 100)}`] : []), `Where: ${line(r.market, 200) || "not given"}`,
+  const text = [own ? `${who} ${own.says}` : `${who} asked for ${what}.`, "", `Email: ${line(r.email, 320) || "none"}`, ...(r.wechat ? [`WeChat: ${line(r.wechat, 100)}`] : []), `Where: ${line(r.market, 200) || "not given"}`,
     `Page: ${line(r.page_url, 300)}`, `Came from: ${from}`, `Language: ${zh ? "Chinese" : line(r.page_lang, 10) || "en"}`, ...(group ? group.more : []), "",
     "Reply while they still have the page open. A first reply, ready to send:", "", `Subject: ${draft.subject}`, "", draft.body].join("\n");
   // a reply goes straight to them, when what they typed is an address and nothing else
   const reply = String(r.email ?? "").trim(), replyTo = /^[^\s@,;:<>"()]{1,64}@[^\s@,;:<>"()]{1,190}\.[a-z]{2,}$/i.test(reply) ? reply : undefined;
-  return { subject: `New request: ${line(what, 90)}, ${line(who, 60)}`, text, draft, replyTo };
+  return { subject: `New request: ${line(own?.short ?? what, 90)}, ${line(who, 60)}`, text, draft, replyTo };
 }
 
 /** One request body, cleaned: a short session id, a known signal, a same-site path. */

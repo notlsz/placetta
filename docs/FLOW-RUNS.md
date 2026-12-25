@@ -58,6 +58,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- The buy walk beside another build (2026-12-25): `scripts/ci-local.mjs` runs `test:buy` in the same queue as `test:invite`,
+  and both build the app in Vite's default mode. Started together, the second stops at once ("Found another Vite build
+  process for this project"; seen once here, 2026-12-25, with the two side by side). Have the walk wait for the other
+  build and try again (ten minutes at most), or build once for both.
 - The processor test in CI (2026-12-24): "Processor time of a job" warns and doesn't hold a deploy (`continue-on-error`,
   .github/workflows/ci.yml), because its first yardstick was wrong on GitHub's machines. Read three of its runs there ("the
   yardstick ... ms"): when every job ends done on each, take the `continue-on-error` line out, in a push that has other work.
@@ -381,6 +385,25 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-25, the fixing task (the 12:48 UTC run, after its push): CI went red on main and the founder's session fixed
+  it first. CI's pay job failed on ab976d0 at "/government at 390: an email box in view": the new page asks for the
+  office before the address, and the buy walk looked for the box on arrival. The same fix was made here (the walk
+  chooses an office; 133 of 133) and dropped for theirs (0e28f92, which also has a push run that walk). The nightly
+  walk passed on ab976d0 at 15:12 UTC and closed #281. One thing seen here is left under Open work: run beside
+  `test:invite`, the buy walk's build stopped on Vite's one-build-at-a-time lock.
+- 2026-12-25, the fixing task (12:48 UTC): nothing stopped and nothing was changed. The watch: no "Jurisdiction watch
+  failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). "Nightly
+  flow walk failing" (#281) is open on the Dec 24 walk's one line (the guides file its lessons stage read, fixed in
+  50c3640); GitHub had not started today's 07:43 UTC walk by 14:43 UTC, and the same stages passed here with the
+  guides built. CI passed on 6bff8ec (queued an hour, then an hour in its app job); the runs on 8ebd0ba and 60e413f
+  were cancelled by the pushes after them, and ab976d0's was still running. 5 of 15 schedules were late (the
+  heartbeat 6.6 h, the watch 7.6 h, log-export 3.4 h, the sentinel 5.3 h, waiting.yml 3.9 h); the watch's two checks
+  were run here. The walk passed three times as main moved under it (6bff8ec, 60e413f, ab976d0, the founder's
+  session): types, sectors, agent (4,866), lessons (749 properties), home, smart, edges, invariants, jurisdictions,
+  registry, accuracy, 1,111 deno tests, the build and the leak test. No re-read: 2,095 of the 2,236 recorded
+  sentences carry today's date from the 04:48 run. Not widened: today's widening was the 00:48 run's. Nothing new
+  for the founder (#289 and #293 are the Render deploy hook already listed below; #292 and #294 are the Hong Kong
+  MPF page the 00:48 run taught the sweep to read as a wall, for today's 16:38 UTC sweep to close).
 - 2026-12-25, the fixing task (08:48 UTC): nothing stopped and nothing was changed. The watch: no "Jurisdiction watch
   failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). "Nightly
   flow walk failing" (#281) is open for the same one reason: GitHub had not started the 07:43 UTC walk by 10:00 UTC,
@@ -3955,3 +3978,13 @@ Open:
   forms cover the 55 American cities in the plans), and the plan that opens keeps it at the head of the list. The
   visa's and the FDA's doors carry that government's own sentence. The plan's price line says both prices, as the pay page
   does. Walked at 1440, 1280, 1024, 768, 390, 375 and 320 in English and both kinds of Chinese (test:doors).
+- 2026-12-24, night (founder: "Make it 100,000x better people use us, tell their friends"): the free plan is a page, /plan, in
+  three scripts. A line typed on the home page, or two taps, opens every filing for one of 25 businesses in one of 171 cities,
+  with no email. The store's name goes up on a photographed front and on the agency's own form in the list; what's done is
+  ticked and takes paper off the windows; "Send" makes the picture to post, whose code opens the plan for whoever sees it,
+  and one press there starts theirs. The window under the home page's hero is gone, and the guides, the price pages and the
+  pay page lead here too. Measured on a local build: the list in 0.22 s on a laptop, 0.66 s on a phone on 4G, 1.9 s on a slow one,
+  323 KB, nothing moves; from the press on the home page, 0.44 s in the middle of 60. Walked at 320 to 1920 in all three
+  scripts (test:plan-page, 119 checks), and on to a paid workspace (test:buy, test:pay). Half of the lines gave the fee as
+  "Varies"; 2.9% do now (src/forms/fees.ts). Next here: read the fees behind the 23.9% that link to the agency's page instead,
+  Hong Kong's and Britain's first (16 of 25 and 9 of 13 for a restaurant). Not yet seen: a real phone, WeChat itself, a stranger.

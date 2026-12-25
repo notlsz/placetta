@@ -14304,6 +14304,8 @@ or push.sh; "Deploy site" is the Vercel hook, unset, so its success meant nothin
 test:seo` "the build stays under the host's 20,000 files" fails with room to spare.
 Rule: a push isn't shipped until the live site serves it. After a push, fetch a file the push added before saying it's
 live; and when the test above fails, cut files or move to a host plan with a higher cap, never add past it.
+On 2026-12-24 the 690 files that test added for everything beside site/ had become 889, so it would have passed a build 149
+files over. It counts those folders now: a number measured once is a date, not a constant.
 ## 2026-12-21: a chain's apps were read again at every load
 What was wrong: the app reads each connected location app once per store and keeps a mark for each ("square:<store>"),
 and the list was cut to its last 200. Past that (67 stores with three apps, 200 with one) the first marks fell off, so
@@ -15833,3 +15835,127 @@ What was wrong: the papers round each little building are placed in percent of t
 the papers grow while the picture shrinks, so one lay on another's title and a third lost its check mark at the edge of the screen.
 Rule: things placed in percent whose words don't shrink are measured against each other at 320, 360, 390 and 520, not only looked at on one
 phone (`npm run test:who`, "no paper covers another or leaves the screen").
+
+## 2026-12-25: a test measured the visa stamp before it landed, and failed only on a busy machine
+What was wrong: `npm run test:visas` waited 420 ms after each answer for "the stamp has landed", but the stamp's thump starts at 200 ms and
+lasts 360, so it ends at 560. Alone the check passed; with CI's suites run four at a time it measured the stamp still scaled up past a 320
+screen, twice in a row, and held a push whose change touched no page.
+Rule: a check that measures what an animation moves waits for the animations that end (`document.getAnimations()`, each one's
+`finished`), never a fixed number of milliseconds; a check that fails only under load is a check that guessed a time.
+## 2026-12-25: CI's walk of the forms went red on a page that was already live
+What was wrong: the new `/government` asks which office you are before it asks for an address. `scripts/buy-walk.mjs`, which types a
+mistyped address into each page's box, looked for the box at once and found it hidden: 2 of its 125 checks failed on ab976d0df. The page
+was right (an office found, the slip is asked about under the box); the walk knew the old first screen. But the server functions wait for a
+commit CI has passed, so the note that tells the team about these requests stayed undeployed until the walk was put right.
+Why nothing said so before the push: `scripts/push.sh` runs every `npm run test:*` CI names, and this walk is called by its file, in a
+job named "pay". Fifteen more files were called that way and left out in silence. The two new pages have a box too, and weren't on the
+walk's list.
+Rule: a check CI calls by its file is either run by `scripts/ci-local.mjs` or on its `NOT_HERE` list with the reason, and
+`npm run test:lessons` compares the two. A push that touches the website runs `npm run test:buy`. A page that gains a form is added to
+that walk in the same commit.
+
+## 2026-12-25: a check that the globe turns failed on a busy machine, where the globe rests on purpose
+What was wrong: `npm run test:globe` counted the frames the globe drew in 600 ms. Beside another browser suite on two processors the frames
+came slowly, the globe did what it does on a slow phone (it holds still and stays sharp), and the count was 1. The same tree had passed
+half an hour before, so a push that was right was held for a round of checks.
+Rule: a check of what something does when all is well gives it a clock that says all is well, and waits for the thing instead of counting
+in a fixed time. What it does when the machine is slow is a check of its own, with a slowness of its own making (check 12 there).
+## 2026-12-24: the page outlived its files
+What was wrong: Cloudflare said the 12:39 push was up at 12:43:17. At 12:43:26 and at 12:43:44 placetta.com/app/ still
+answered with the page of the version before, and the files that page names already answered 404. Whoever opened the app then
+saw Placetta's mark pulse and nothing else, for as long as they watched: the missing script was the one everything starts
+from, the retry of the entry above included. At 12:46:04 it was over. (That morning it had been the other way round: a new
+page, before one of its files.) Main takes twenty pushes on a quiet day.
+Why: the app's page came from a function and its files from the host's file store, and each turns to a new version in its own
+time. And a version's files left with it. They are named by their content, so a page from the version before, handed out or
+still open in a tab, names files that are nowhere.
+The fix, in three parts: the app's page and its data are plain files as well, from the same store as its code
+(`routesOf`, scripts/cloudflare-pages.mjs; the function answers only links deeper into the app). Each build keeps the files
+of the version it replaces, in the room the host's 20,000 leave (scripts/last-version.mjs; it is Cloudflare's own advice).
+And a small script whose name never changes opens the page again when the app's own can't be fetched, and says so
+(site/app-boot.js). Tried with that morning's build and the next one in Cloudflare's own runtime, halfway through a push:
+nothing after 20 seconds as it was, the plan in 2 as it is; new page and old files for four seconds, the plan in 9.
+Rule: a page and the files it names come from one place, and a version's files outlive it by one version. What has to work
+when the app's code is missing can't be part of the app's code.
+## 2026-12-24: for twelve days the site's pages went out without its security headers
+What was wrong: from the move to Cloudflare on December 12, every page outside the app and Pull List (home, guides, visas, the
+pay pages) was sent without the Content-Security-Policy, without X-Frame-Options (any site could have framed them), and
+without the Permissions-Policy and Cross-Origin-Opener-Policy vercel.json asks for. docs/pci/SAQ-A.md said they had a strict
+policy. Found by chance, comparing two answers of the host's runtime for something else.
+Why: vercel.json speaks of the whole site in three rules, so the script wrote three `/*` blocks into `_headers`, and Pages
+keeps only the last block of a path and says nothing. The last was one header long. Every test read vercel.json, and every
+walk sent its policy from a server of ours; nothing read `_headers` as the host reads it, or a live page's own headers.
+The fix: one block a path (`headersOf`). Before it was turned on again, all 16,707 pages were read against the policy and 348
+walked with it in Cloudflare's runtime, every kind of page, its buttons pressed: nothing was refused.
+Rule: a setting translated for another host is tested in that host's reading of it, and looked at once on the live site
+(`curl -I`). That its source is right proves nothing.
+## 2026-12-24: the one page anyone could pay on was about to close onto a mailbox (caught a week before)
+What was wrong: /fda-renewal takes no order after noon on December 31, when a renewal can no longer be sent in time. From that
+minute it said "we can help you register again" and gave an email address. The quarter of facilities that miss the date find
+out in January, with a shipment stopped, and that is when they'd pay most. The page would have sent every one of them away.
+Why: the page was built around its deadline, and its last state was written as an ending. The test asked only that it take no
+order after the date, "with somewhere to write".
+The fix: the registration is a service of its own (/fda-registration), and the renewal's closed card is a button to it. The
+clock turns the pages, not a build: the same bytes are right on both sides of the date, in the guides too (data-due, data-from).
+Rule: whatever closes on a date says what is next, with a price and a button, and the test opens the page on the day after.
+Delaware's page closes the same way in February, onto the state's own site.
+## 2026-12-24: what people came for was free, and nobody got to the end of it
+What was wrong: people came to the site, some pressed something, and next to nobody got to see a plan. The home page answered a typed
+line in under a second, below the first screen, with five filings of sixteen, and asked for an email for the rest. What it
+showed had no address: it couldn't be kept, opened on another day or sent to anybody.
+Why: the free plan was built as a form with a preview on it. Each part of it had a test and passed. None asked what a visitor
+leaves with.
+The fix: the plan is a page of its own (/plan, src/site/plan.ts), and it is whole: every filing in order with what it is, its
+time, its fee and the agency's own page, no email and no account. Its address is the plan: the business and the city in the
+open part, the name on the sign and the ticks after the #, which a browser sends to nobody. So a bookmark, a reload and a
+friend all have the same one. Every door on the site leads there.
+Rule: what is free is whole, and has an address. Its test counts the presses from the home page to the last line of it.
+## 2026-12-24: three things a stranger would have met on the way to it (caught in trial)
+One press asked twice. site/late.js holds a press that comes before the page's scripts have run, and asks again when they have.
+When the page's own script had run and the last one hadn't, the form heard the press too: two page loads, and one visitor
+counted as two. The hold now stops the press whole.
+The first touch of the box could stop the page's script. What fetches the next page early called a `const` written a hundred lines
+further down, and with words already in the box it ran before that line: four of the first eight presses did nothing. A name
+used by something that can run early is a function declaration.
+The same question for ever. A nail salon in Chicago (a pair with no guide), or any town we've no guide to, was asked "Where will it
+be?", and the way out of that led back to the box that asks it. They go to the app's own plan now, which draws any business in
+any place with no account.
+Rule: walk the pairs that aren't there as well as the ones that are, and press the button while the page is still loading.
+## 2026-12-24: a request sent from five pages reached a table and nobody (found before a stranger's did)
+What was wrong: a traveller's request on /visas, an office's on /government, a partner's and a sponsor's were saved and told no
+one. The home page's told the team that somebody hot was on the site, never what they asked for, and nothing at all of a visitor
+with Do Not Track on.
+Why: the same fault was found on December 23 in the guides and fixed in the guides. Its test read the guides.
+The fix: every page sends the team the saved row's id (supabase/functions/intent), and the email says what was asked for in the
+words of that page, with a first reply that has one question in it.
+Rule: a fault found on one page is looked for on every page that does the same thing, and the check finds those pages by
+reading the code, not from a list somebody remembered.
+## 2026-12-25: the site was 75 files from the most its host takes (caught before the push)
+What was wrong: a build held 19,925 files and the host takes 20,000. The files of the version a push replaces, kept so the app
+goes on working in a tab that is open (2026-12-24, "the page outlived its files"), had 55 places and need 108. And 76 more
+files, from any of the sessions that push here, would have stopped every deploy.
+Why: each city's plan was written twice, once for each kind of Chinese: 171 files. The host counts them after the push, in a log
+nobody reads; nothing counted them before.
+The fix: a city's file holds both, the Traditional only where it is written differently (src/site/planLink.ts, inHant; 1.1 KB
+more over the wire). A build is 19,754 files, with room for the whole of the last version. `npm run test:host` counts them on every push
+and goes red while there is still room.
+Found on the way: on the Traditional plan, "How to fill it in" led to the Simplified guide, and a guide that is kept out of
+search was linked at an address with nothing on it. Every link in every city's file is looked for now, in all three scripts.
+The wall of forms reads those files too, and was missing from the list of readers made by hand: a search for the path in everything
+that ships found it before a test did. It looked forms up by their words, so a maker in Los Angeles was shown Orange County's air
+permit, which has the same title and agency. It looks them up by id now.
+Rule: a build has a number of files as well as a size. Before a file for each city, each form or each language, look for the one that is
+read anyway. Before a file moves or goes, search for its path in every folder that ships.
+## 2026-12-25: half of the free plan's price column said "Varies" (found before it was live)
+What was wrong: on 2,598 plans, 10,722 of 21,644 lines gave the fee as "Varies": 8 of 13 in Los Angeles, 9 of 16 in San José, 21 of 25
+in Hong Kong. It was said of an employer's return, which nobody pays to file.
+Why: in the library a fee of null means "no one amount", and it also means "nobody has read it". One word stood for both, and for three
+things more: a range the form's own note gave and the page didn't show; a price somebody else sets (an insurer, a surety, an
+exam); an agency whose page names no fee.
+The fix: src/forms/fees.ts says which of them it is, in two or three words, on the plan, the guides and the wall. What the fee goes by
+opens with the filing. One nobody here has read is a link to the page that has it. Fourteen were read that day on the
+agencies' own schedules, Los Angeles County's and Santa Clara County's first, and laid over the library with the page, the line
+and the day. "Varies" is 2.9% of lines now, each over a note that says how. Still unread: 23.9% of lines, 8.5% of them in American cities.
+Found on the way: Hong Kong's total added up forming a company there and registering one from abroad, which nobody does both of. And
+"Official page" led to the portal's sign-in where the agency has a page about the filing: both are linked now, each by its name.
+Rule: a blank in the library says why it is blank. One word for what we know and for what we don't is an answer to neither.

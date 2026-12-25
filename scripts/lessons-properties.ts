@@ -1284,6 +1284,13 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         for (const n of names) seen.set(n, (seen.get(n) ?? 0) + 1);
         forEvery("look: package.json names each script once", [...seen], ([n, k]) => k === 1 || `${n}: ${k} times, and only the last one runs`);
       }
+      // Dec 25: CI calls some checks by their file and not by an npm name, so a push, which reads the names, ran none of them and
+      // didn't say so; one went red on a page that was already live. Each is run before a push or is on the list of why not.
+      {
+        const steps = readFileSync(".github/workflows/ci.yml", "utf8").split("\n").filter(l => !/^\s*#/.test(l)).join("\n"), here = readFileSync("scripts/ci-local.mjs", "utf8") + readFileSync("scripts/test-db-local.sh", "utf8");
+        const files = [...new Set(steps.match(/scripts\/[\w./-]+\.(?:mjs|mts|cjs|ts|sh|py)/g) ?? [])];
+        forEvery("push: every check CI calls by its file runs before a push, or says why not", files, f => here.includes(f) || (f === "scripts/buy-walk.mjs" && here.includes('"test:buy"')) || `${f} is only in ci.yml: add it to CMD or NOT_HERE in scripts/ci-local.mjs`);
+      }
       // Dec 25: on a laptop every info page's words began 16 px to the right of the logo over them, and 8 px to its left at 1024: the
       // header and the page each had a width of their own. They are one measure, at every width a header changes at.
       {
@@ -6276,6 +6283,17 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
       : fresh?.kind === "drift" && fresh.severity === "high";
     return (ok && held === null) || `${name}: sweep ${fresh?.kind}/${fresh?.severity} and ${old?.kind}/${old?.severity} when old, proof-read walled ${is}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
+
+/* 2026-12-24: a request saved on /visas, /government, /partners or /sponsor told nobody, and the home page's said only that
+   somebody hot was here: the fix of the day before had covered the page that was looked at. Every script that saves a
+   request sends the team that request, whatever page it's on. */
+{
+  const site = readdirSync("site").filter(f => /\.js$/.test(f) && !/\.hant\.js$|^(plan|beam|stores-check|email-check|delaware)\.js$/.test(f)).map(f => "site/" + f), src = readdirSync("src/site").filter(f => /\.tsx?$/.test(f)).map(f => "src/site/" + f);
+  const saves = [...site, "scripts/guides.js", ...src].filter(f => { const t = readFileSync(f, "utf8"); return /rest\/v1\/(plan_requests|\$\{leads\.table\})/i.test(t); });
+  forEvery("requests: every page that saves one tells the team the minute it's saved", saves, f => { const t = readFileSync(f, "utf8"); return (/functions\/v1\/intent/.test(t) && /\{ ?lead: /.test(t)) || `${f} saves a request and tells nobody which`; });
+  forEvery("requests: and the pages that save one are the ones we know", ["at least seven"], () => saves.length >= 7 || `only ${saves.join(", ")}`);
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

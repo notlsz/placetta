@@ -396,7 +396,10 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   for (const w of [320, 375, 414, 768, 1024, 1280, 1440, 1920]) {
     const p = await open(w, 800), wideAt = [];
     for (const [from, to] of [["US", "ID"], ["US", "JP"], ["CN", "JP"], ["US", "KZ"], ["GB", "US"], ["CN", "HK"], ["US", "SR"], ["DE", "FR"]]) {
-    await p.selectOption(p.art + " [data-from]", from); await p.selectOption(p.art + " [data-to]", to); await p.waitForTimeout(420); // the stamp has landed
+    await p.selectOption(p.art + " [data-from]", from); await p.selectOption(p.art + " [data-to]", to); await p.waitForTimeout(420);
+    // the stamp has landed: its thump (.2s delay, .36s) ends at 560ms, past the 420ms above, and on a busy machine later
+    // still, when it is still scaled up and reached past a 320 screen (2026-12-25); every animation that ends is waited for
+    await p.evaluate(() => Promise.all(document.getAnimations().filter((x) => Number.isFinite(x.effect?.getComputedTiming().endTime)).map((x) => x.finished.catch(() => {}))));
     const m = await p.evaluate((a) => { const de = document.documentElement; const wide = [...document.querySelectorAll(a + " *")].filter((e) => { if (!e.offsetParent) return false; if (e.closest(".vz-hosts, .vz-try, .wd-rail, .wd-people")) return false;   // rows that scroll sideways under a thumb
  const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 0.5 || r.left < -0.5); }).slice(0, 3).map((e) => e.className || e.tagName); return { sx: de.scrollWidth - innerWidth, wide }; }, p.art);
     if (m.sx !== 0 || m.wide.length) wideAt.push(from + ">" + to + JSON.stringify(m)); }
