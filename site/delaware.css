@@ -1,0 +1,37 @@
+/* /delaware (scripts/seo/delaware.mjs), over the pages that sell (fda-renewal.css): the count in the order's own card. Every
+   row is a name on the left and its number on the right, on one center line. */
+.gv .de-hero h1{max-width:10.5em}
+.de-nb{display:inline-block}
+.de-nums{display:grid;gap:12px}
+.de-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;font-size:16px;line-height:22px;color:var(--fg);cursor:text}
+.de-in{display:flex;align-items:center;flex:none;width:168px;height:46px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(20,20,19,.18)}
+.de-in:focus-within{box-shadow:inset 0 0 0 2px var(--fg)}
+.de-in i{flex:none;padding-left:14px;font-style:normal;color:var(--fg3)}
+.de-in input{flex:1;min-width:0;width:100%;height:46px;padding:0 14px;border:0;border-radius:14px;background:none;outline:0;font:500 16px/1.3 var(--sans);font-variant-numeric:tabular-nums;color:var(--fg);text-align:right;-webkit-appearance:none;appearance:none}
+.de-in i+input{padding-left:6px}
+.de-in input[type=date]{padding:0 10px;font-weight:400}
+.de-in input[type=date]::-webkit-date-and-time-value{text-align:right}
+.de-more summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;line-height:22px;color:var(--fg2);cursor:pointer;list-style:none}
+.de-more summary::-webkit-details-marker{display:none}
+.de-more summary::after{content:"+";font-size:18px;font-weight:300;line-height:22px;color:var(--fg3)}
+.de-more[open] summary::after{content:"\2212"}
+.de-more summary:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:8px}
+.gv .de-hint{margin:4px 0 12px;font-size:13px;line-height:18px;color:var(--fg3);text-align:right}
+.de-out{margin-top:20px;padding-top:4px;container-type:inline-size}
+.gv .de-bill,.gv .de-owe{display:flex;align-items:baseline;justify-content:space-between;gap:16px;font-size:16px;line-height:24px;color:var(--fg)}
+.de-bill s{font-size:20px;line-height:24px;font-variant-numeric:lining-nums tabular-nums;color:var(--fg2);text-decoration:none}
+.de-bill s.off{text-decoration:line-through;text-decoration-thickness:1px;color:var(--fg3)}
+.gv .de-owe{flex-wrap:wrap;margin-top:14px;font-weight:500}
+.de-owe span{flex:none}
+.de-owe b{font:400 min(64px,17cqw)/1.05 var(--serif);letter-spacing:-.03em;color:var(--clay);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;margin-left:auto}
+.gv .de-say{margin-top:12px;font-size:14px;line-height:20px;color:var(--fg2);min-height:40px}
+.de-card .fr-closed{margin-top:20px}
+.de-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px}
+.gv .de-end .gv-btn{height:56px;padding-inline:32px;font-size:17px}
+@media (max-width:480px){.de-card{padding:24px}.de-row{gap:12px}.de-in{width:138px}}
+/* after paying */
+.fr-f textarea{display:block;width:100%;min-height:112px;padding:13px 16px;border:0;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(20,20,19,.18);font:400 16px/1.45 var(--sans);color:var(--fg);resize:vertical;-webkit-appearance:none;appearance:none}
+.fr-f textarea:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+.fr-f input:disabled{background:var(--tile);color:var(--fg3)}
+.fr-check.de-nopar{align-items:center;margin:0;min-height:50px;align-self:end}
+.fr-check.de-nopar input{margin:0}

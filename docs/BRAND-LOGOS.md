@@ -495,3 +495,14 @@ Government logos: the national emblem (国徽) and US federal seals are never on
 Not on the wall yet: Lao Gan Ma (laoganma.com.cn answered 403 to every request on 2026-12-06) and Wuqiong (its site answers with a verification page, which isn't worked around). Stanley, Hydro Flask and Juewei (绝味) were already on the wall.
 
 Not on the wall yet: AG1 (drinkag1.com answered 429 to an automated read on 2026-12-22, which isn't worked around, and Commons has no file found).
+
+## The sponsors' strip (2026-12-25)
+
+`scripts/sponsors/<name>.svg`, shown on every guide. Each is the brand's mark and its name as shapes, 24 units tall, the name's
+capitals 14 units tall in all three. Drawings from @lobehub/icons-static-svg 1.107.0 (MIT), which redraws the brands' own logos:
+`bytedance-color` + `bytedance-text` in the blue of `bytedance-brand-color` (#325AB4); `alibaba-text` beside the mark already here
+(#FF6A00); DeepSeek's file is unchanged. ByteDance's and Alibaba's names were live type until this day and ran out of the frame on an
+iPhone (docs/LESSONS.md).
+
+Windows opened to the whole of their ink on the same day: `brands/dji.svg` (it was cut top and bottom), `brands/ralph-lauren.svg`,
+`brands/accf.svg`. `npm run test:logos` holds every file to it.

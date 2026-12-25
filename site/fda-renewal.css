@@ -1,5 +1,6 @@
-/* /fda-renewal (scripts/seo/fda.mjs), on the government page's type and buttons (government.css). Two columns that share
-   a center, one white card for the order, and room instead of lines. */
+/* /fda-renewal, /fda-registration (scripts/seo/fda.mjs) and /delaware (scripts/seo/delaware.mjs), on the government page's
+   type and buttons (government.css). Two columns that share a center, one white card for the order, and room instead of
+   lines. */
 .fr-two{display:grid;gap:40px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:900px){.fr-two{grid-template-columns:minmax(0,1fr) 400px;gap:80px;align-items:center}}
 .fr-hero{padding-block:40px 72px}
@@ -12,6 +13,7 @@ html[lang^="zh"] .gv .fr-say h1,html[lang^="zh"] .gv .fr-thanks h1{font-family:v
 .gv .fr-left{display:flex;align-items:baseline;gap:12px;font-size:20px;line-height:1;font-weight:500;color:var(--fg)}
 .fr-left b{font:400 76px/1 var(--serif);letter-spacing:-.03em;color:var(--clay);font-variant-numeric:lining-nums tabular-nums}
 .fr-left b:empty{display:none}
+@media (max-width:360px){.fr-left b{font-size:58px}}
 .gv .fr-until{margin-top:12px;font-size:14px;line-height:20px;color:var(--fg3)}
 .fr-qty{display:flex;align-items:center;justify-content:space-between;margin-top:28px;font-size:16px;line-height:44px;color:var(--fg)}
 .fr-step{display:flex;align-items:center;gap:6px}
@@ -22,6 +24,8 @@ html[lang^="zh"] .gv .fr-say h1,html[lang^="zh"] .gv .fr-thanks h1{font-family:v
 .gv .fr-pay{width:100%;height:56px;margin-top:20px;gap:7px;font-size:17px}
 .gv .fr-pay span{line-height:1}
 .gv .fr-back{margin-top:16px;font-size:14px;line-height:20px;color:var(--fg2);text-align:center;text-wrap:balance}
+.gv .fr-instead{margin-top:14px;font-size:14px;line-height:20px;color:var(--fg2);text-align:center;text-wrap:balance}
+.gv .fr-instead[hidden]{display:none}
 .gv .fr-err{margin-top:14px;font-size:14px;line-height:20px;color:#A83A22}
 .fr-closed p{font-size:18px;line-height:27px;margin-bottom:22px}
 .fr-sec{padding-block:44px}
@@ -63,6 +67,7 @@ html[lang^="zh"] .gv .fr-say h1,html[lang^="zh"] .gv .fr-thanks h1{font-family:v
 .fr-thanks fieldset{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);border:0;margin:32px 0 0;padding:0;min-width:0}
 @media (min-width:600px){.fr-thanks fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}.fr-wide{grid-column:1/-1}}
 .fr-thanks legend{padding:0;margin-bottom:14px;font-size:19px;line-height:26px;font-weight:500;color:var(--fg)}
+.fr-thanks [data-for][hidden]{display:none}
 .fr-f{display:block}
 .fr-f span{display:block;margin-bottom:6px;font-size:14px;line-height:20px;color:var(--fg2)}
 .fr-f input{display:block;width:100%;height:50px;padding:0 16px;border:0;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(20,20,19,.18);font:400 16px/1.3 var(--sans);color:var(--fg);-webkit-appearance:none;appearance:none}

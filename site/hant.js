@@ -18,7 +18,9 @@
   if (window.PlacettaHant) return;
   function after(s) {
     return s.replace(/([0-9\uFF10-\uFF19一二三四五六七八九十百千万萬两兩几幾数數半多今明昨前每那这這当當整聊些个個第期拜]\s*)天后(?![宫宮站庙廟诞誕娘古])/g, "$1天後")
-      .replace(/([0-9\uFF10-\uFF19十百千万萬美港欧歐加澳日新台韩韓坡币幣]\s*)元后/g, "$1元後");
+      .replace(/([0-9\uFF10-\uFF19十百千万萬美港欧歐加澳日新台韩韓坡币幣]\s*)元后/g, "$1元後")
+      // a visa or a signature (免簽, 落地簽, 要求簽證), never a label or a lot (標籤, 抽籤): OpenCC wrote 免籤
+      .replace(/(.?)籤(?=(.?))/g, function (m, a, b) { return /[標書抽牙竹便價藥木棉搖吊浮掛中靈詩]/.test(a) || (a === "求" && b !== "證") || /[詩筒文條]/.test(b) ? m : a + "簽"; });
   }
   var KEY = "placetta-zh-script";
   var read = function () { if (PINNED) return true; try { return localStorage.getItem(KEY) === "hant"; } catch (e) { return false; } };

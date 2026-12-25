@@ -64,8 +64,6 @@ const settle = (kb, kw, from, to, b) => {
 const FIRST = [
   // Cabo Verde: since January 1, 2026 its listed nationalities need a visa from an embassy first (ease.gov.cv, cv-ease)
   (from, to, c) => to === "CV" && c === "a",
-  // Sri Lanka has long let these three in without its ETA, and its notices of 2026 speak of every visitor
-  (from, to) => to === "LK" && ["MV", "SC", "SG"].includes(from),
   // Malaysia's visa-free entry for Indian passports runs to December 31, 2026
   (from, to) => to === "MY" && from === "IN",
 ];
@@ -74,10 +72,12 @@ const lib_ = join(mkdtempSync(join(tmpdir(), "visa-need-")), "n.mjs");
 await build({ entryPoints: [new URL("../src/visas/need.ts", import.meta.url).pathname], bundle: true, platform: "node", format: "esm", outfile: lib_, logLevel: "error" });
 const { GOV_SAYS } = await import(pathToFileURL(lib_).href);
 const settled = (p, d, kw, w) => { const g = GOV_SAYS[p + ">" + d] ?? GOV_SAYS["*>" + d], c = kw === "f" ? LETTER[w] || "0" : kw; return g && (c === g.c || (g.was && c === g.was)) ? g.c : null; };
-const pass = [...new Set([...base.keys()].map((k) => k.split(">")[0]))].sort(), dest = [...new Set([...base.keys()].map((k) => k.split(">")[1]))].sort(), to = {}, n = {};
+const pass = [...new Set([...base.keys()].map((k) => k.split(">")[0]))].sort(), dest = [...new Set([...base.keys()].map((k) => k.split(">")[1]))].sort(), to = {}, n = {}, late = {};
 for (const d of dest) to[d] = pass.map((p) => {
   const b = base.get(p + ">" + d), w = now.get(p + ">" + d), kb = kind(b), kw = kind(w), c = kb === "-" ? "-" : kb === "." || kw === "." ? "." : kb !== kw ? settle(kb, kw, p, d, b) : kb === "f" ? (b === w && LETTER[b]) || "0" : kb;
   const said = c === "-" ? c : FIRST.some((f) => f(p, d, c)) ? "?" : settled(p, d, kw, w) ?? c;
+  // what the record says today about a trip that is read first: never shown, only what a reading is held against (src/visas/checked.ts sure)
+  if (said === "?" && kw !== ".") late[p + ">" + d] = kw === "f" ? LETTER[w] || "0" : kw;
   n[said] = (n[said] ?? 0) + 1; return said;
 }).join("");
 if (process.argv.includes("--check")) {
@@ -91,4 +91,5 @@ if (process.argv.includes("--check")) {
   process.exit(cost.length ? 1 : 0);
 }
 writeFileSync(FILE, JSON.stringify({ source: "Passport Index dataset, 12 January 2025 (MIT, github.com/ilyankou/passport-index-dataset), kept only where the index read again on the second date still says the same, or a government's own page settles it. scripts/visa-need.mjs", read: ["2025-01-12", stamp], days: DAYS, pass: pass.join(" "), to }) + "\n");
+writeFileSync(new URL("../supabase/functions/research/late.json", import.meta.url), JSON.stringify({ at: stamp, late }) + "\n");
 console.log(`src/visas/need.json: ${pass.length} passports, ${dest.length} places, both records as of ${stamp}`, JSON.stringify(n));

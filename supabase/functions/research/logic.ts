@@ -24,6 +24,8 @@
    the model has no tool but the form it fills in, and what it returns is checked as above. */
 import { bestLines, governmentName, type Opened, type Reader } from "../_shared/web/open.ts";
 import { quoteOn, sentences } from "../_shared/web/read.ts";
+import { alikeWay, type Way, wayOf } from "../../../src/visas/checked.ts";
+import { EEA } from "../../../src/visas/need.ts";
 
 export const TOPICS = ["company", "license", "food", "tax", "hire", "foreign", "visit", "work"] as const;
 export type Topic = typeof TOPICS[number];
@@ -306,6 +308,28 @@ export function agreed(raw: unknown, f: Fact[], people = "", no: (x: Fact, why: 
     if (!ok) { no(x, [...(["says_all", "stands_alone", "for_newcomer", "acts", "keep"] as const).filter((k) => j[k] !== true), ...(j.old === false ? [] : ["old"]), ...(whole || saysPlace(x.say_en, place) ? [] : [`reach: ${place || "none"}`]), ...(kept.has(Number(j.same_as) || 0) ? ["same"] : [])].join(", ")); return []; }
     kept.add(i + 1); return [{ ...x, kind: toldBy(x.kind, j.tells, x.say_en), ...(typeof j.answers === "boolean" ? { answers: j.answers && saysWhom(x.say_en, people) } : {}) }];
   });
+}
+/** Does the sentence name the traveler's own people, in English? */
+export const names = (en: string, people = "") => people.split("|").some((x) => x.length > 2 && /^[\x20-\x7e]+$/.test(x) && new RegExp(`(?<![A-Za-z])${x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i").test(en));
+/** A page for travelers from somewhere else ("tourist outside Africa") doesn't answer one who isn't. */
+const ELSEWHERE = /(?:outside|non)[-_ ]?(?:of[-_ ])?(?:the[-_ ])?(africa|african|eu|europe|european|schengen|asean)/i;
+const AFRICA = new Set("DZ AO BJ BW BF BI CV CM CF TD KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW".split(" ")), ASEAN = new Set("BN KH ID LA MM MY PH SG TH TL VN".split(" "));
+const among = (what: string, from: string) => /afric/i.test(what) ? AFRICA.has(from) : /asean/i.test(what) ? ASEAN.has(from) : EEA.includes(from);
+/** What was found, held against today's public record of entry rules (late.json, one letter a trip; undefined where it has
+ *  none). A sentence said of everyone ("all visitors must have an eTA") that the record contradicts for this passport isn't its
+ *  answer: Kenya's was told to Nigerians, whom Kenya lets in without one (2026-12-25). One that names the traveler's own
+ *  people stands, and then the way isn't given for the globe, since the two disagree. */
+export function heldTo(facts: Fact[], letter: string | undefined, from: string, people = "", no: (x: Fact, why: string) => void = () => {}): { facts: Fact[]; way: Way | null } {
+  let doubt = false;
+  const left = facts.filter((f) => {
+    if (!f.answers) return true;
+    const else_ = ELSEWHERE.exec(f.url), w = wayOf([f]), own = names(f.say_en, people);
+    if (else_ && among(else_[1], from)) { no(f, "a page for travelers from elsewhere"); return false; }
+    if (!w || !letter || alikeWay(w, letter)) return true;
+    if (own) { doubt = true; return true; }
+    no(f, "today's record says otherwise"); return false;
+  });
+  return { facts: left, way: doubt ? null : wayOf(left) };
 }
 const linksIn = (text: string) => [...text.matchAll(/https:\/\/[^\s<>"'`)\]]+/g)].map((m) => m[0].replace(/[.,;:]+$/, ""));
 /** Where to read after a search: the government's own addresses its answer names, best first, then the ones its results

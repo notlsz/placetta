@@ -125,7 +125,8 @@ export function preloadGazetteer(url = "/app/data/places-v2.json", ms = 8000): P
       // a timer of its own, cleared when the fetch ends, so nothing is left running after it (a server's tests check that)
       const stop = new AbortController(), timer = setTimeout(() => stop.abort(), ms);
       try {
-        const res = await fetch(url, { signal: stop.signal });
+        // behind whatever the first screen still waits for: a phone's line is one, and nothing on it waits for this
+        const res = await fetch(url, { signal: stop.signal, priority: "low" } as RequestInit);
         if (!res.ok) { await res.body?.cancel(); return false; }
         loadGazetteer(await res.json());
         return true;

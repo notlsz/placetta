@@ -9,6 +9,11 @@ export const PAPERS = read("PAPERS"), DRAW = read("PAPER_DRAW"), PAPER = "lac-he
 export const paperData = id => JSON.parse(readFileSync(`site/img/paper/${id}.json`, "utf8"));
 const put = (s, o) => Object.keys(o).reduce((x, k) => x.split("{" + k + "}").join(o[k]), s);
 
+/** The same drawing for the free plan's page (/plan, src/site/plan.ts), which loads these two when a row that has a form is
+ *  opened: the code as it stands in landing.js, and the styles between its paper:css marks. */
+export const paperFiles = () => { const css = readFileSync("site/landing.css", "utf8"), a = css.indexOf("/* paper:css"), z = css.indexOf("/* /paper:css */"); if (a < 0 || z < a) throw new Error("paper: landing.css lost its paper:css marks");
+  const made = "/* Written by scripts/seo/build.mjs from site/landing."; return { js: `${made}js, PAPER_DRAW: change it there. */\nself.placettaPaper = ${cutDecl(JS, "PAPER_DRAW").code};\n`, css: `${made}css, paper:css: change it there. */\n${css.slice(a, z)}/* /paper:css */\n` }; };
+
 /** i: 0 English, 1 Chinese. get: the page's words. */
 export function paperFigure(i, get, { id = PAPER, attrs = 'id="pap"' } = {}) {
   const j = paperData(id), name = PAPERS[id][i];

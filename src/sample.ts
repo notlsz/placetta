@@ -15,7 +15,7 @@ const OFFICIAL: Record<string, string> = {
 const ADDR = "100 N First St, San Jose, CA 95113";
 const ANSWERS: Record<string, Record<string, string>> = {
   ein: { l1: "Moonleaf Tea LLC", l2: "Moonleaf Tea", l4a: "100 N First St", l4b: "San Jose, CA 95113", l6: "Santa Clara County, CA", l7a: "Mei Lin", l7b: "By hand",
-    l8a: "Yes", l8b: "1", l8c: "Yes", l9a: "Other: Foreign-owned U.S. disregarded entity", l10: "Started a new milk tea shop", l11: "09/01/2026", l12: "December", l13: "6",
+    l8a: "Yes", l8b: "1", l8c: "Yes", l9a: "Other: Foreign-owned U.S. disregarded entity", l10: "Milk tea shop", l11: "09/01/2026", l12: "December", l13: "6",
     l15: "11/15/2026", l16: "Accommodation & food service", l17: "Milk tea, fruit tea and snacks, made to order", l18: "No", sign: "Mei Lin, Managing Member", phone: "(408) 555-0142" },
   edd: { request_type: "Register for a New Employer Account Number", employer_type: "COMMERCIAL", taxpayer_type: "Limited Liability Company (LLC)", first_payroll_date: "2026-11-15",
     // Nov 2: an LLC answers the sole-owner, co-owner and sibling-partnership lines "Not applicable", the officer line says

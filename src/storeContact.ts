@@ -14,6 +14,7 @@ import { simpPlace } from "./zhFold";
 import { COUNTRIES } from "./forms/world-forms";
 import { isCountryName, countryInOtherWords } from "./geo/allCountries";
 import { farPlace } from "./plan/line";
+import { eastParts } from "./geo/eastLine";
 import type { Approval, Store, Workspace } from "./model";
 import { HOURS_LINE, MORE_THAN_PLACE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, notStoreHoursLine, notStorePhoneLine, keptKey, awayKey, awayLines, samePhone, samePlace, storeLine, tradeName } from "./connectorFacts";
 import { premisesValue } from "./premisesLine";
@@ -348,8 +349,11 @@ const unPost = (x: string) => x.replace(/^〒?\s*\d[\d-]{2,}\s+/, "").replace(/\
  *  United States, a country with no city, or a country update_store can't move a store to. named: the country is written,
  *  not only implied by the city. */
 function farRead(t: string): FarAddress | null {
-  const parts = String(t ?? "").normalize("NFKC").replace(/\s*\([^)]*\)\s*$/, "").split(/[,，]/).map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
-  if (!parts.length || usRead(parts.join(", "))) return null;
+  const raw = String(t ?? "").normalize("NFKC").replace(/\s*\([^)]*\)\s*$/, "").split(/[,，]/).map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (!raw.length || usRead(raw.join(", "))) return null;
+  // a line in its own script, largest place first ("東京都渋谷区道玄坂2-1-1", item 107): read in the order below, the street
+  // written back in the line's own order, and the line kept as typed
+  const east = eastParts(raw), parts = east?.parts ?? raw;
   const last = parts[parts.length - 1], named = isCountryName(unPost(last)) || !!countryInOtherWords(unPost(last));
   for (let k = 1; k <= Math.min(3, parts.length); k++) {
     const place = parts.slice(-k).map(unPost).filter(Boolean);
@@ -360,12 +364,18 @@ function farRead(t: string): FarAddress | null {
     const c = COUNTRIES.find(x => x.en.toLowerCase() === land.toLowerCase()) ?? COUNTRIES.find(x => x.names.test(land));
     if (!c || c.code === "US") return null;
     // the whole address as written, postal code and province kept, ending in the country's English name as a store's does
+    if (east) {
+      const before = parts.slice(0, -k), head = before.slice(0, east.at), tail = before.slice(east.at).map((x, j) => (j ? x.replace(/\s+\d[\d-]{2,}$/, "") : x)).reverse().join(east.east.sep);
+      const typed = [...raw.slice(0, east.index), `${east.east.post ? `${east.east.post} ` : ""}${east.east.line}`, ...raw.slice(east.index + 1)];
+      const lastRaw = typed[typed.length - 1], landOnly = typed.length > 1 && (isCountryName(unPost(lastRaw)) || !!countryInOtherWords(unPost(lastRaw)));
+      return { street: [...head, tail].filter(Boolean).join(", "), city: far.city, country: { en: c.en, zh: c.zh }, code: c.code, named, whole: [...(landOnly ? typed.slice(0, -1) : typed), c.en].join(", ") };
+    }
     return { street: parts.slice(0, -k).join(", "), city: far.city, country: { en: c.en, zh: c.zh }, code: c.code, named, whole: [...(named ? parts.slice(0, -1) : parts), c.en].join(", ") };
   }
   return null;
 }
 /** A street abroad as words to compare, any spelling of its numbers and marks aside. */
-const farWords = (s: string) => new Set(String(s ?? "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean));
+const farWords = (s: string) => { const raw = String(s ?? "").normalize("NFKC").split(/[,，]/).map(x => x.trim()).filter(Boolean); return new Set((eastParts(raw)?.parts ?? raw).join(" ").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean)); };
 
 export type AddressFact = { kind: "none" | "other" | "same" | "fix" | "move" | "clash"; store?: Store; value: string; to?: UsAddress; abroad?: { street: string; city: string; country: { en: string; zh: string } } };
 /** What an address remembered as a fact ("our address is ...") means for a store (docs/AUTONOMY.md item 86, 2026-12-21).

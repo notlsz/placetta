@@ -140,6 +140,15 @@ plan sends the reader to the page.
   is Los Angeles ("Hollywood, LA", "Santa Monica, LA"), and so is "LA", "L.A." or "DTLA" said alone; after any other
   place, and after one Louisiana has too (Arcadia, Westlake, Venice), it is Louisiana, unless a California ZIP follows.
   Every reader calls it first. Verified for every name on both lists (`test:lessons`).
+  A Los Angeles neighbourhood that no other California town shares a name with is Los Angeles before the state too ("Van
+  Nuys, CA", "San Pedro, CA"), and Queens's postal names are New York City ("Maspeth, NY", "Ozone Park, NY":
+  `NYC_HOOD`, `src/forms/registry.ts`). Brentwood, Fairfax, Bellerose and New Hyde Park are elsewhere as well, so only a
+  ZIP makes them the city's. Verified for thirty-nine names and nine that only look like them (`test:desk`).
+- `src/plan/town.ts` `townOf`: the plan is for the town the store's address is in, whatever city the first line named: a
+  known town with its own government ("Alhambra" of a plan for Los Angeles), another state's, or a ZIP outside the city
+  it's mailed as (the Las Vegas Strip). A neighbourhood the tables don't know keeps the plan its city was given. The
+  address itself is read the ways people type it (`parseAddress`, `src/plan/prefill.ts`). Verified for eight moves, given
+  at sign-up and four ways after it (`test:desk`).
 - `src/plan/line.ts` `farPlace`, `farIn`: sign-up reads a place with the plan engine's own reader, so what starts an
   account is what the plan is made for. A cuisine is not a place ("Thai restaurant", 韩国料理店).
 - `src/plan/line.ts` `stated`, `farIn`, `businessOf`, and `countryInOtherWords` (src/geo/allCountries.ts): a first line

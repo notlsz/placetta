@@ -5,6 +5,7 @@ do $test$
 declare
   res jsonb := '{}'::jsonb; ok boolean; m jsonb; i int; u uuid := gen_random_uuid(); inst uuid := '00000000-0000-0000-0000-000000000000';
 begin
+  delete from public.visa_ahead;   -- the ticks here are about paid trips; reading ahead has its own checks (visa_reads.sql)
   for i in 1..6 loop
     perform public.visa_order_record('cs_sweep_' || i, 'PV-SWPA-BBB' || (i + 1), 4900, case when i = 5 then 'check' else 'vn-evisa' end, 'VN', 'US', 'standard', null, 'a' || i || '@b.test', 'en', '2027-04-20', 'Vietnam e-visa');
   end loop;

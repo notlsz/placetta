@@ -13,8 +13,10 @@
     set(); new MutationObserver(set).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
   const meta = () => ({ page_url: location.href.slice(0, 500), referrer: document.referrer.slice(0, 500) || null, user_agent: navigator.userAgent.slice(0, 300) });
+  // the team hears of it the minute it's saved (supabase/functions/intent): it gets the saved row's id, and nothing else
+  const tell = id => { fetch(URL_.replace("rest/v1/plan_requests", "functions/v1/intent"), { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lead: id }) }).catch(() => { /* it's saved all the same */ }); };
   const send = async row => { const r = await fetch(URL_, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) });
-    if (!r.ok && r.status !== 409) throw new Error(String(r.status)); };
+    if (!r.ok && r.status !== 409) throw new Error(String(r.status)); if (r.ok) tell(row.client_id); };
   const langOf = f => (f.closest("article") || document.documentElement).lang || "en";
   const base = f => ({ client_id: uuid(), source: "sponsor", page_lang: langOf(f), industry: "sponsor", contact_method: "email", ...meta() });
   const wire = (f, row, done) => {

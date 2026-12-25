@@ -14,6 +14,7 @@ import { ORG_ID, ORIGIN } from "./seo/config.mjs";
 import { hantData, hantScript, toHant } from "./hant.mjs";
 import { FDA } from "./seo/fda.mjs";
 import { WHY } from "./seo/why.mjs";
+import { inHant } from "../src/site/planLink.ts";
 
 let fails = 0, passes = 0;
 const results = [];
@@ -314,7 +315,7 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
     const dek = strip((b.match(/<p class="dek">([\s\S]*?)<\/p>/) ?? [])[1] ?? ""), words = dek.split(/\s+/).length;
     if (words < 20 || words > 90) note("opening answer is a 20-90 word passage", `${f} (${words})`);
     if (!/<table/.test(b)) note("fees and timelines in a table", f);
-    if (!/\$|€|£|¥|AED|SAR|QAR|Free|Varies/.test(dek + strip(b).slice(0, 4000))) note("numbers present", f);
+    if (!/\$|€|£|¥|AED|SAR|QAR|Free|Varies|own page/.test(dek + strip(b).slice(0, 4000))) note("numbers present", f);
     const alt = (h.match(/<link rel="alternate" hreflang="zh-CN" href="([^"]+)"/) ?? [])[1];
     if (!alt || !existsSync(fileFor(alt)) || !read(fileFor(alt)).includes(`hreflang="en" href="${urlFor(f)}"`)) note("reciprocal EN/ZH hreflang", f);
     if (!/hreflang="x-default"/.test(h)) note("x-default hreflang", f);
@@ -610,14 +611,19 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     }
     const js = read("site/landing.js"), hjs = read("site/landing.hant.js");
     check("landing.hant.js says in Traditional what landing.js says (a line it changes holds Chinese)", js.split("\n").length === hjs.split("\n").length && js.split("\n").every((l, i) => l === hjs.split("\n")[i] || /[\u4e00-\u9fff]/.test(l)));
-    check("the landing reads typed Chinese in the page's script, and the Traditional page reads the Traditional plan files", /const typedZh = s => \(HANT_PAGE && window\.PlacettaHant/.test(js) && js.includes('fetch("/guides/plan/index" + MN_JSON)') && js.includes('fetch("/guides/plan/" + c[0] + MN_JSON)') && ["mnFold(typedZh(text))", "fold(typedZh(typed))", "fold(typedZh(q))"].every(x => js.includes(x)));
+    check("the landing reads typed Chinese in the page's script, and the Traditional page reads the Traditional plan files", /const typedZh = s => \(HANT_PAGE && window\.PlacettaHant/.test(js) && js.includes('fetch("/guides/plan/index" + MN_JSON)') && js.includes('fetch("/guides/plan/" + c[0] + ".json")') && ["mnFold(typedZh(text))", "fold(typedZh(typed))", "fold(typedZh(q))"].every(x => js.includes(x)));
     const alias = /const ALIAS = \{([\s\S]*?)\};/.exec(js)?.[1] ?? "", keys = [...alias.matchAll(/"([^"]*[\u4e00-\u9fff][^"]*)":/g)].map(m => m[1]);
     check("every Chinese city name people type is in the table in both scripts", keys.length > 40 && keys.every(k => keys.includes(toHant(k))), keys.filter(k => !keys.includes(toHant(k))).join(", "));
     // a guide kept out of search has no Traditional file: a link to it opens the Simplified one, turned as it loads
     const asTwins = x => x.replace(/\/guides\/zh(\/[a-z0-9/-]+(?:\.html)?)#script=hant/g, "/guides/zh-hant$1");
-    const plans = readdirSync("site/guides/plan").filter(f => f.endsWith(".json") && !f.endsWith(".hant.json") && !/^wall(-en)?\.json$/.test(f));   // the wall's counts and its English rows hold no Chinese
-    const off = plans.filter(f => !existsSync(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`) || asTwins(read(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`)) !== hantData(read(`site/guides/plan/${f}`)));
-    check(`each of the ${plans.length} plan files has its Traditional twin (.hant.json), linking the Traditional guides`, plans.length > 100 && !off.length && read("site/guides/plan/los-angeles.hant.json").includes("/guides/zh-hant/") && !asTwins(read("site/guides/plan/los-angeles.hant.json")).includes('"/guides/zh/'), off.slice(0, 5).join(", "));
+    const twins = ["index.json", "wall-zh.json"], plans = readdirSync("site/guides/plan").filter(f => f.endsWith(".json")), cities = plans.filter(f => !/^(index|wall)/.test(f));
+    const off = twins.filter(f => !existsSync(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`) || asTwins(read(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`)) !== hantData(read(`site/guides/plan/${f}`)));
+    check("the plans' index and the wall's rows have their Traditional twins (.hant.json)", !off.length, off.join(", "));
+    // a city's file holds both kinds of Chinese (2026-12-25: a second file a city was 171 of the host's 20,000)
+    const bothOff = cities.flatMap(f => { const c = JSON.parse(read(`site/guides/plan/${f}`)), h = inHant(c), bad = []; if (/\.hant\./.test(f)) return [`${f}: a second file`];
+      c.f.forEach((r, i) => { const q = h.f[i], both = [[r[1], q[1]], [r[3], q[3]], [r[5], q[5]], ...["p", "m", "t", "r"].map(k => [r[6][k]?.[1], q[6][k]?.[1]])]; if (both.some(([a, b]) => (a ? toHant(a) : a) !== b)) bad.push(`${f}: ${r[0]}`); const page = `/guides/zh/forms/${r[6].i}.html`; if (!pages.has("site" + page) || !!r[6].s === existsSync("site" + page.replace("/zh/", "/zh-hant/"))) bad.push(`${f}: ${r[6].i} says ${r[6].s ? "no" : "a"} Traditional page`); });
+      for (const [k, g] of Object.entries(c.g)) if (g.u.length !== 3 || !existsSync("site" + g.u[1]) || (/#script=hant$/.test(g.u[2]) ? existsSync("site" + g.u[1].replace("/zh/", "/zh-hant/")) : !existsSync("site" + g.u[2] + (/\.html$/.test(g.u[2]) ? "" : ".html")))) bad.push(`${f}: ${k} ${g.u}`); return bad; });
+    check(`each of the ${cities.length} cities' plans says the same in both kinds of Chinese, and leads to guides that are there`, cities.length > 100 && !bothOff.length, bothOff.slice(0, 5).join(", "));
     const hidden = [...pages.keys()].filter(f => f.startsWith("site/guides/zh/") && /<meta name="robots" content="noindex/.test(pages.get(f))), twin = f => f.replace("site/guides/zh/", "site/guides/zh-hant/");
     const paths = new Set(hidden.map(f => "/guides/zh-hant/" + f.slice("site/guides/zh/".length).replace(/\.html$/, ""))), dead = [];
     for (const [f, h] of pages) if (h.includes("/guides/zh-hant/")) for (const [, u] of h.matchAll(/(?:href="|"url":"|"item":")(?:https:\/\/www\.placetta\.com)?(\/guides\/zh-hant\/[a-z0-9/-]+)/g)) if (paths.has(u)) dead.push(`${f} ${u}`);
@@ -636,7 +642,7 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
 group("the landing answers on the page, from the guides' own files", () => {
   for (const f of ["site/index.html", "site/zh.html"]) {
     const h = read(f);
-    check(`${f}: the visitor's plan window`, h.includes('id="mnApp"') && h.includes('id="mnBody"'));
+    check(`${f}: a line typed there opens the plan's own page, not a window on this one`, !/id="mn(App|Body|Note)"/.test(h) && read("site/landing.js").includes('drFdaAt("/plan")') && existsSync("site" + (f === "site/zh.html" ? "/zh" : "") + "/plan.html"));
     check(`${f}: ready plans`, h.includes('id="ready"') && h.includes('id="rdG"'));
     check(`${f}: the four commitments`, h.includes('id="commitments"'));
   }
@@ -645,8 +651,9 @@ group("the landing answers on the page, from the guides' own files", () => {
   let bad = [];
   for (const c of idx.cities) {
     let d; try { d = JSON.parse(read(`site/guides/plan/${c[0]}.json`)); } catch { bad.push(`${c[0]}: no file`); continue; }
-    if (!Array.isArray(d.f) || d.f.some(r => r.length !== 6 || r.some(x => typeof x !== "string" || !x))) bad.push(`${c[0]}: a filing lacks a name, an agency or a fee in one language`);
-    for (const [k, g] of Object.entries(d.g)) if (!g.a?.[0] || !g.a?.[1] || !g.f?.length || g.f.some(n => !d.f[n]) || !idx.kinds.some(x => x[0] === k)) bad.push(`${c[0]}/${k}`);
+    if (!Array.isArray(d.f) || d.f.some(r => r.length !== 7 || r.slice(0, 6).some(x => typeof x !== "string" || !x))) bad.push(`${c[0]}: a filing lacks a name, an agency or a fee in one language`);
+    if (d.f?.some(r => !r[6]?.i || !/^https?:\/\/[^/]+\.[a-z]/.test(r[6].u) || [r[6].p, r[6].m].some(x => !x?.[0] || !x?.[1]))) bad.push(`${c[0]}: a filing lacks what it is, how it's filed or the agency's page`);
+    for (const [k, g] of Object.entries(d.g)) if (!g.f?.length || g.f.some(n => !d.f[n]) || !idx.kinds.some(x => x[0] === k)) bad.push(`${c[0]}/${k}`);
     if (c[4].some(n => !d.g[idx.kinds[n]?.[0]])) bad.push(`${c[0]}: the list offers a kind its file lacks`);
   }
   check("every city's plan file is whole, in both languages", !bad.length, bad.slice(0, 5).join("; "));
@@ -741,7 +748,7 @@ group("the landing stands on white: no dark ground, no blank box, and the hero s
   // Dec 23, land21: the window is the tea house. The question, the first line, the whole drawing and all eight days are
   // in the page itself, so it is full before any script runs; the script only colors in what is approved
   for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
-    const h = read(f), app = h.slice(h.indexOf('id="thApp"'), h.indexOf('id="mnApp"'));
+    const h = read(f), app = h.slice(h.indexOf('id="thApp"'), h.indexOf('class="sp-ctl"'));
     check(`${f}: the product window is never blank: the question, the first line, the shop's drawing and all eight permits are in the page`, /id="appAsk"[^>]*>[^<]{10,}</.test(app) && /class="tea-h"[^>]*>[^<]{6,}</.test(app) && [0, 1, 2, 3, 4, 5, 6, 7].every((k) => app.includes(`class="pt p${k}`) && app.includes(`data-k="${k}"`)), app.length);
   }
   check("the shop's drawing is the one its script makes, and it asks nothing of the reader's network", (() => { execFileSync("node", ["scripts/tea-house.mjs", "--check"], { stdio: "pipe" }); return !/<image|href="http/.test(read("site/index.html").split("<!-- tea-house -->")[1].split("<!-- /tea-house -->")[0]); })());
@@ -830,6 +837,20 @@ group("the government page is short", () => {
   const ld = [...h.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(m => JSON.parse(m[1])).find(x => x["@type"] === "FAQPage");
   const en = h.slice(h.indexOf('<article data-block="en"'), h.indexOf("</article>")), shown = [...en.matchAll(/<summary>([^<]+)<\/summary>/g)].map(m => m[1].replace(/&amp;/g, "&"));
   check("the questions in the structured data are the ones on the page", !!ld && ld.mainEntity.length === shown.length && ld.mainEntity.every((q, i) => q.name === shown[i]), `${ld?.mainEntity.length} listed, ${shown.length} shown`);
+});
+
+// Universities and nonprofits (the founder, 2026-12-25: "we can provide discounted rate", "heavily discounted opportunities
+// and assistance" for entrepreneurship centers). He hasn't set a number, so none is printed: the universities page names no
+// percentage and no price, and the only one on the nonprofits page is the visa rate the checkout already takes off.
+group("the universities and nonprofits pages promise no rate that isn't set", () => {
+  const plain = f => read(f).replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, ""), art = (h, l) => { const at = h.indexOf(`<article data-block="${l}"`); return h.slice(at, h.indexOf("</article>", at)).replace(/<[^>]+>/g, " "); };
+  const u = plain("site/universities.html"), n = plain("site/nonprofits.html"), js = read("site/universities.js"), ngo = JSON.parse(read("site/data/visas.json")).ngo;
+  for (const l of ["en", "zh"]) {
+    check(`universities, ${l}: discounted, and heavily for centers, with no number`, (l === "en" ? /[Hh]eavily discounted/ : /大幅折扣/).test(art(u, l)) && !/\d\s?%|\$\s?\d|\d 美元|\bpercent\b|[一二三四五六七八九]折/.test(art(u, l)), (art(u, l).match(/.{20}(\d\s?%|\$\s?\d|\d 美元|percent).{10}/) || [""])[0]);
+    const pc = [...art(n, l).matchAll(/(\d+)\s?%/g)].map(m => +m[1]); check(`nonprofits, ${l}: the only rate named is the checkout's ${ngo}%`, pc.length > 0 && pc.every(x => x === ngo), pc.join(", "));
+    for (const [f, h] of [["universities", u], ["nonprofits", n]]) { const at = h.indexOf(`<article data-block="${l}"`), a = h.slice(at, h.indexOf("</article>", at)); check(`${f}, ${l}: seven parts and seven questions at most`, (a.match(/<section\b/g) || []).length <= 7 && (a.match(/<details>/g) || []).length <= 7 && (a.match(/<details>/g) || []).length > 0); }
+  }
+  check("and the page's script names none either", !/\d\s?% off|heavily discounted at/i.test(js));
 });
 
 // The services page: sixteen services in each language, each with its own picture, and every picture is in the repo
@@ -938,8 +959,11 @@ group("every customer story is on one template, with a full related row", () => 
 // no other, and a list the visas page lays out with flex says which way it runs.
 // The host (Cloudflare Pages, free plan) takes 20,000 files and refuses the whole deploy past that: on 2026-12-21 the
 // build reached 20,073 and nothing deployed for hours while every suite passed (docs/LESSONS.md). site/ is most of the
-// build; the app, the trip preview and the Markdown copies add about 690 (19,908 built from 19,218 that day). Fails
-// with room to spare, so the limit is met here and not on the live site.
+// build, and the folders beside it that the build copies in are counted too: three days later one number stood for all of
+// them, 690, and they were 889, so a build 149 files over would have passed here (2026-12-24). What is left to a number
+// is what only the build makes: the app's own files and its PDF reader's (305), the Markdown copies (98), the scripts moved
+// out of pages (26), the trip preview (3). Fails with room to spare, so the limit is met here and not on the live site,
+// and so the last version's code has a place in the new one (scripts/last-version.mjs, about 50 files).
 /* What a page about one filing offers (scripts/guides-offer.mts, 2026-12-23): the published price or nothing, a request
    that says what happens next, a city only where the filing is a city's, and renewal days that match the calendar. */
 group("a page about one filing offers that filing, at the published price", () => {
@@ -971,12 +995,13 @@ group("a page about one filing offers that filing, at the published price", () =
 });
 
 group("the build stays under the host's 20,000 files", () => {
-  const n = readdirSync("site", { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).length;
-  check(`site/ holds ${n} files; with the app and the copies about ${n + 690} of 20,000`, n + 690 <= 19950, String(n));
+  const files = (d) => readdirSync(d, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).length;
+  const n = files("site"), beside = files("public") + files("opening-orders") + files("pull-list"), all = n + beside + 450;
+  check(`site/ holds ${n} files and the folders beside it ${beside}; with what the build makes about ${all} of 20,000`, all <= 19950, String(all));
 });
 
 group("a wide page keeps clear of the legal pages' bare rules", () => {
-  for (const f of ["site/government.html", "site/visas.html"]) {
+  for (const f of ["site/government.html", "site/universities.html", "site/nonprofits.html", "site/visas.html"]) {
     const n = (read(f).match(/<article\b/g) || []).length;
     check(`${f}: its two language articles and no other`, n === 2, n);
   }

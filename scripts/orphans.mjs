@@ -13,7 +13,7 @@ import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 const ROOT = resolve(new URL("..", import.meta.url).pathname), SITE = join(ROOT, "site"), arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1].split(",") : d; };
-const PATHS = arg("--paths", ["/index.html", "/zh.html", "/zh-hant.html", "/visas.html", "/partners.html", "/pricing.html", "/why.html", "/zh/why.html"]), WIDTHS = arg("--widths", ["320", "375", "390", "430", "768", "1024", "1280", "1366", "1440", "1536", "1920"]).map(Number);
+const PATHS = arg("--paths", ["/index.html", "/zh.html", "/zh-hant.html", "/visas.html", "/together.html", "/partners.html", "/pricing.html", "/why.html", "/zh/why.html", "/government.html", "/universities.html", "/nonprofits.html"]), WIDTHS = arg("--widths", ["320", "375", "390", "430", "768", "1024", "1280", "1366", "1440", "1536", "1920"]).map(Number);
 /** Left on purpose, with the reason: a name that can't stand anywhere else. */
 const FINE = [/^Partnered with \/ (AWS|NVIDIA)\.$/];
 const { chromium } = await import(process.env.PLAYWRIGHT || "playwright").catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")));
@@ -51,7 +51,7 @@ for (const path of PATHS) for (const w of WIDTHS) {
    language button hung at the window's edge, 336px outside the page on a wide screen; on phones the footer stood 8px in from
    everything above it, and under 376 wide the fourth seal of each row was cut by the edge. So: the footer's first line starts
    where the wordmark does, nothing in it passes the page's margin, and from 1024px the last button ends where the header's does. */
-const EDGE_PATHS = arg("--edges", ["/index.html", "/zh.html", "/visas.html", "/partners.html", "/pricing.html", "/customers.html", "/about.html", "/start.html", ...(existsSync(join(SITE, "guides/index.html")) ? ["/guides/index.html"] : [])]), EDGE_WIDTHS = [320, 360, 390, 768, 1024, 1280, 1512, 1920]; let edges = 0;
+const EDGE_PATHS = arg("--edges", ["/index.html", "/zh.html", "/visas.html", "/together.html", "/partners.html", "/pricing.html", "/customers.html", "/about.html", "/start.html", "/universities.html", ...(existsSync(join(SITE, "guides/index.html")) ? ["/guides/index.html"] : [])]), EDGE_WIDTHS = [320, 360, 390, 768, 1024, 1280, 1512, 1920]; let edges = 0;
 for (const path of EDGE_PATHS) for (const w of EDGE_WIDTHS) {
   const ctx = await b.newContext({ viewport: { width: w, height: 860 }, reducedMotion: "reduce" }), p = await ctx.newPage();
   await p.route(/\.(mp4|webm|webp|avif|jpg|png)(\?|$)|supabase\.co|googletag/, (r) => r.abort());

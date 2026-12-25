@@ -1,18 +1,20 @@
 #!/usr/bin/env node
-/* npm run test:renewal: the FDA renewal page (/fda-renewal) sells what it says, in a real browser.
+/* npm run test:renewal: the FDA's two pages (/fda-renewal, /fda-registration) sell what they say, in a real browser.
 
-   Why: it is the shortest way anyone can pay Placetta, and it has a last day. This walks it as a buyer does:
+   Why: they are the shortest way anyone can pay Placetta, and the renewal has a last day: whoever missed it has to find the
+   registration on January 1 without a build or a push. This walks them as a buyer does:
      1. the price, the days left and the closing time on the page are the server's (src/services/sell.ts);
      2. one tap pays: the button sends the service and how many facilities, never a price, and opens Stripe's page;
      3. a payment page that doesn't open says so and leaves the button working;
-     4. after December 31 the page takes no order, and before it counts the days to the FDA's own deadline;
+     4. after December 31 the renewal takes no order and opens the registration instead, which has no last day; before it,
+        the renewal counts the days to the FDA's own deadline and the registration points at the cheaper renewal;
      5. after paying: the order read back, the facilities, and what has to be settled first said at once;
      6. it says the FDA charges nothing, that anyone can do it alone, and that Placetta isn't the FDA, in each language;
      7. English, Simplified and Traditional Chinese, at eight widths, nothing past the screen, one line per row.
    Served from site/ under vercel.json's Content-Security-Policy, as production serves it. Nothing leaves the machine.
    Before it: npm run beam && npm run site:check && npm run guides:build && npm run seo. SHOTS=<dir> keeps pictures. */
 import { SERVICES } from "../src/services/sell.ts";
-import { FDA } from "./seo/fda.mjs";
+import { FDA, REG } from "./seo/fda.mjs";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
@@ -35,7 +37,7 @@ const server = createServer((req, res) => {
   res.writeHead(200, { "content-type": TYPES[".html"], "content-security-policy": CSP }); res.end(html);
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const BASE = `http://127.0.0.1:${server.address().port}`, S = SERVICES["fda-food-renewal"];
+const BASE = `http://127.0.0.1:${server.address().port}`, S = SERVICES["fda-food-renewal"], R = SERVICES["fda-food-registration"];
 const b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 let pass = 0, fail = 0; const ok = (c, m, more = "") => { if (c) pass++; else fail++; console.log((c ? "ok   " : "FAIL ") + m + (c || !more ? "" : "  -> " + String(more).slice(0, 300))); };
 
@@ -50,7 +52,7 @@ const open = async (path, w, h, opt = {}) => {
     const say = (o, status = 200) => r.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(o) });
     if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" } });
     if (x.action === "checkout") return p.fail ? say({ error: { code: "payment_failed", message: "The payment page didn't open. Try again in a minute. Nothing was charged.", message_zh: "没有打开付款页面。" } }, 502) : say({ ok: true, url: BASE + "/fda-renewal-thanks.html?session_id=cs_test_abcdefghijklmnop" });
-    if (x.action === "receipt") return say({ ok: true, order: { ref: "PS-ABCD-EFGH", service: S.id, qty: opt.qty ?? 1, cents: 9900 * (opt.qty ?? 1), deadline: S.deadline, status: "paid", lang: "en", details: p.done } });
+    if (x.action === "receipt") return say({ ok: true, order: { ref: "PS-ABCD-EFGH", service: (opt.of ?? S).id, qty: opt.qty ?? 1, cents: (opt.of ?? S).usd * 100 * (opt.qty ?? 1), status: "paid", lang: "en", details: p.done } });
     if (x.action === "details") { p.done = true; return say({ ok: true, saved: true, checks: [{ level: "stop", en: "Lotus Foods needs a DUNS number.", zh: "Lotus Foods 需要邓白氏编码。" }] }); }
     return say({ error: { code: "bad_request", message: "no" } }, 400);
   });
@@ -65,6 +67,8 @@ const NOW = "2026-12-23T18:00:00Z";
   const html = readFileSync(join(SITE, "fda-renewal.html"), "utf8");
   ok(html.includes(`data-usd="${S.usd}"`) && html.includes(`data-deadline="${S.deadline}"`), "and they're what was built");
   ok(/"price":99/.test(html) && /<link rel="canonical" href="https:\/\/www\.placetta\.com\/fda-renewal"/.test(html), "search sees the price and one address for the page");
+  const reg = readFileSync(join(SITE, "fda-registration.html"), "utf8");
+  ok(REG.usd === R.usd && REG.max === R.max && R.ordersUntil === null && reg.includes(`data-usd="${R.usd}"`) && !/data-until/.test(reg) && /"price":149/.test(reg) && !/availabilityEnds/.test(reg), "the registration's price is the server's, and it has no last day", JSON.stringify([REG, R]));
 }
 { // 2 and 3. one tap
   const p = await open("/fda-renewal", 1280, 800, { now: NOW });
@@ -84,9 +88,20 @@ const NOW = "2026-12-23T18:00:00Z";
 { // 4. the last day, and after
   for (const [now, days, say, openCard] of [["2026-12-30T16:00:00Z", "1", "day left", true], ["2026-12-31T06:00:00Z", "", "Last day", true], ["2026-12-31T17:01:00Z", null, null, false], ["2027-02-01T00:00:00Z", null, null, false]]) {
     const p = await open("/fda-renewal", 1280, 800, { now }), c = p.locator("[data-fda]").first();
-    ok(await c.locator("[data-open]").isVisible() === openCard && await c.locator("[data-closed]").isVisible() === !openCard && (!openCard || ((await c.locator("[data-days]").textContent()) === days && (await c.locator("[data-left]").textContent()) === say)), `${now}: ${openCard ? say : "closed, with somewhere to write"}`, await c.innerText());
+    ok(await c.locator("[data-open]").isVisible() === openCard && await c.locator("[data-closed]").isVisible() === !openCard && (!openCard || ((await c.locator("[data-days]").textContent()) === days && (await c.locator("[data-left]").textContent()) === say)), `${now}: ${openCard ? say : "closed, with somewhere to go"}`, await c.innerText());
+    if (!openCard) ok(await c.locator("[data-closed] a").getAttribute("href") === R.page && /\$149/.test(await c.locator("[data-closed] a").textContent()), `${now}: the way forward is the registration, at its price`);
     await p.context().close();
+    // the registration, the same day: open, and the cheaper renewal said only while there is one
+    const g = await open("/fda-registration", 1280, 800, { now }), k = g.locator("[data-fda]").first();
+    ok(await k.locator(".fr-pay").isVisible() && await k.locator("[data-before]").isVisible() === openCard, `${now}: a registration can be ordered${openCard ? ", and whoever is registered is sent to the $99 renewal" : ", with no word of a renewal that's over"}`, await k.innerText());
+    if (SHOTS && now === "2027-02-01T00:00:00Z") await g.screenshot({ path: join(SHOTS, "reg-1280-top.png") });
+    await g.context().close();
   }
+  const p = await open("/zh/fda-registration", 390, 844, { now: "2027-01-04T15:00:00Z" });
+  await p.locator("[data-more]").first().click(); ok(await p.locator("[data-total]").nth(1).textContent() === "$298", "two registrations: $298, on both cards");
+  await Promise.all([p.waitForURL(/fda-renewal-thanks/, { timeout: 8000 }), p.locator(".fr-pay").first().click()]);
+  const c = p.calls.find((x) => x.action === "checkout"); ok(c && c.service === R.id && c.qty === 2 && c.lang === "zh" && !("usd" in c), "January's order is a registration, never the closed renewal", JSON.stringify(c));
+  await p.context().close();
 }
 { // 5. after paying
   const p = await open("/fda-renewal-thanks.html?session_id=cs_test_abcdefghijklmnop", 1280, 900, { now: NOW });
@@ -107,20 +122,28 @@ const NOW = "2026-12-23T18:00:00Z";
   await two.locator(art + "[data-add]").click();
   ok(await two.locator(art + "[data-fac]").count() === 2 && !(await two.locator(art + "[data-add]").isVisible()), "two paid for: two facilities, and no third");
   if (SHOTS) await two.screenshot({ path: join(SHOTS, "thanks-390.png"), fullPage: true });
+  // the same page after a registration: it asks what the facility makes, not what has changed
+  ok(await p.locator("html").evaluate(() => 1) === 1 && /What it makes/.test(await (async () => { const g = await open("/fda-renewal-thanks.html?session_id=cs_test_abcdefghijklmnop", 1280, 900, { now: "2027-01-04T15:00:00Z", of: R }); await g.waitForSelector(art + "[data-form]:not([hidden])");
+    const f = g.locator(art + "[data-form]"), seen = await f.innerText(); await f.locator("[name=contact]").fill("Mei Chen"); await f.locator("[name=email]").fill("mei@lotus.example"); await f.locator("[name=name]").fill("Lotus Foods"); await f.locator("[name=address]").fill("88 Harbor Road, Oakland, CA 94607"); await f.locator("[name=does]").fill("Packs dried noodles"); await f.locator("[name=authorized]").check();
+    if (SHOTS) await g.screenshot({ path: join(SHOTS, "reg-thanks-1280.png"), fullPage: true });
+    await f.locator("[type=submit]").click(); await g.waitForSelector(art + "[data-done]:not([hidden])"); const sent = g.calls.find((x) => x.action === "details").details.facilities[0];
+    return sent.does === "Packs dried noodles" && !/since you last renewed/.test(seen) && /Old FDA registration number/.test(seen) && await g.locator(art + "[data-paid]").textContent() === "$149" ? seen : "no: " + seen; })()), "after a registration: $149 read back, what the facility makes, and the old number only if it had one");
   const none = await open("/fda-renewal-thanks.html", 390, 844, { now: NOW });
   ok(/can't find this order/.test(await none.locator(art + "[data-status]").textContent()), "no order: it says so");
   ok(/noindex/.test(readFileSync(join(SITE, "fda-renewal-thanks.html"), "utf8")), "the thank-you page is for one buyer, never for search");
 }
 { // 6. honest, in each language
-  for (const [path, free, own, not] of [["/fda-renewal", /The FDA charges nothing/, /by yourself, free, on the FDA's site/, /aren't connected with the FDA/], ["/zh/fda-renewal", /FDA 对续期不收任何费用/, /免费自行办理/, /与 FDA 无隶属关系/], ["/zh-hant/fda-renewal", /FDA 對續期不收任何費用/, /免費自行辦理/, /與 FDA 無隸屬關係/]]) {
+  for (const [path, free, own, not] of [["/fda-renewal", /The FDA charges nothing/, /by yourself, free, on the FDA's site/, /aren't connected with the FDA/], ["/zh/fda-renewal", /FDA 对续期不收任何费用/, /免费自行办理/, /与 FDA 无隶属关系/], ["/zh-hant/fda-renewal", /FDA 對續期不收任何費用/, /免費自行辦理/, /與 FDA 無隸屬關係/],
+    ["/fda-registration", /The FDA charges nothing/, /by yourself, free, on the FDA's site/, /aren't connected with the FDA/], ["/zh/fda-registration", /FDA 对注册不收任何费用/, /免费自行办理/, /与 FDA 无隶属关系/], ["/zh-hant/fda-registration", /FDA 對註冊不收任何費用/, /免費自行辦理/, /與 FDA 無隸屬關係/]]) {
     const p = await open(path, 1280, 900, { now: NOW }), said = await p.locator("article").innerText();
+    if (path.startsWith("/zh-hant")) ok(!/href="\/zh\//.test(await p.locator("article").innerHTML()), `${path}: its links stay in Traditional`);
     ok(free.test(said) && own.test(said) && not.test(said), `${path}: free from the FDA, do it yourself, not the FDA`);
-    if (path !== "/fda-renewal") ok(!/\b(Renew|Facilities|days left|Questions)\b/.test(said), `${path}: nothing left in English`);
+    if (path.startsWith("/zh")) ok(!/\b(Renew|Facilities|days left|Questions)\b/.test(said), `${path}: nothing left in English`);
     await p.context().close();
   }
 }
 { // 7. eight widths
-  for (const [path, l] of [["/fda-renewal", "en"], ["/zh/fda-renewal", "zh"], ["/fda-renewal-thanks.html?session_id=cs_test_abcdefghijklmnop", "thanks"]]) for (const w of [320, 375, 414, 768, 1024, 1280, 1440, 1920]) {
+  for (const [path, l] of [["/fda-renewal", "en"], ["/zh/fda-renewal", "zh"], ["/fda-registration", "reg"], ["/zh/fda-registration", "reg-zh"], ["/fda-renewal-thanks.html?session_id=cs_test_abcdefghijklmnop", "thanks"]]) for (const w of [320, 375, 414, 768, 1024, 1280, 1440, 1920]) {
     const p = await open(path, w, 900, { now: NOW });
     if (l === "thanks") await p.waitForSelector(art + "[data-form]:not([hidden])");
     const bad = await p.evaluate(() => {

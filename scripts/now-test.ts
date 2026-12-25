@@ -6,6 +6,7 @@ import type { Workspace } from "../src/model";
 import type { Lang } from "../src/i18n";
 import type { Job } from "../src/jobs";
 
+const count1 = (h: string, re: RegExp) => (h.match(re) ?? []).length;
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
 const B = (en: string, zh = en) => ({ en, zh });
 const none: NowInput = { busy: false, live: null, tasks: [], chiefs: [], jobs: [], agency: [], needs: { n: 0 }, queued: 0 };
@@ -46,12 +47,12 @@ export function nowTests(ok: Ok, render: (ws: Workspace, lang: Lang) => string) 
     ok(/hm-now-b[^>]*aria-expanded="false"/.test(h) && !h.includes("hm-now-pop"), `${lang}: the list is closed until asked for`);
     // one headline a screen (Dec 3): the greeting comes before the one step, what she is on comes after it, and the
     // step carries a single filled button
-    const hi = h.indexOf("part-hi"), step = h.indexOf('class="dtn"'), on = h.indexOf("part-now");
+    const hi = h.indexOf('class="dk-hi"'), step = h.indexOf('class="dk-ready"'), on = h.indexOf("hm-now s-");
     ok(hi > 0 && hi < step && step < on, `${lang}: greeting, then the one step, then what she is on`, [hi, step, on]);
     ok((h.match(/class="pill ink/g) ?? []).length === 1, `${lang}: one filled button on Home`, (h.match(/class="pill ink/g) ?? []).length);
     const stopped = render({ ...SAMPLE_WS, running: [], jobs: [], apps: SAMPLE_WS.apps.map(a => (a.status === "review" || a.status === "filing" ? { ...a, status: "ready" } : a)) as Workspace["apps"] }, lang);
     ok(stopped.includes("hm-now s-you") && stopped.includes(NOW_WORD.you[lang]) && /cloud-svg ask/.test(stopped), `${lang}: with nothing running and approvals open, she is waiting on you and looks up`);
     const quiet = render({ ...SAMPLE_WS, running: [], jobs: [], approvals: [], apps: SAMPLE_WS.apps.map(a => ({ ...a, status: "approved", checklist: a.checklist.map(c => ({ ...c, state: "have" })) })) as Workspace["apps"] }, lang);
-    ok(!quiet.includes("hm-now-b") && quiet.includes("hm-hi-hello") && quiet.includes("hm-odelia"), `${lang}: with nothing open the first line is only the greeting, and the way to her stays`);
+    ok(!quiet.includes("hm-now-b") && quiet.includes('class="dk-hi"') && count1(quiet, /data-app="/g) === SAMPLE_WS.apps.length, `${lang}: with nothing open the first line is only the greeting, and no line says she is on something`);
   }
 }
