@@ -428,6 +428,15 @@ html[lang^="zh"] .gv .vt h2 { font-size: 20px; font-weight: 600; line-height: 1.
 .gv .vd-table th { padding: 0 16px 10px 0; font-size: 13px; font-weight: 600; color: var(--fg2); text-align: left; vertical-align: bottom; }
 .gv .vd-table td { padding: 14px 16px 14px 0; vertical-align: top; color: var(--fg); box-shadow: inset 0 1px 0 rgba(20, 20, 19, .1); }
 .gv .vd-table td:first-child { font-weight: 600; }
+.gv .vd-t3 { min-width: 0; max-width: 560px; font-variant-numeric: tabular-nums; }
+.gv .vd-t3 th:not(:first-child), .gv .vd-t3 td:not(:first-child) { width: 30%; }
+.gv .vd-t3 td { padding: 8px 16px 8px 0; font-size: 16px; box-shadow: none; }
+.gv .vd-t3 td:first-child { font-weight: 400; }
+.gv .vd-t3 td:last-child { font-weight: 600; }
+.gv .vd-c { margin: 36px 0 8px; font: 600 19px/1.35 var(--sans); letter-spacing: -.01em; }
+.gv .vd-c a { color: inherit; text-decoration: none; }
+.gv .vd-c a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.gv .vd-more a { margin-right: 14px; }
 .gv .vd-us { margin: 0 0 16px; font-size: 17px; line-height: 1.6; color: var(--fg); }
 .gv .vd-quote { margin: 0 0 20px; }
 .gv .vd-quote blockquote { margin: 0; padding-left: 18px; box-shadow: inset 3px 0 0 #D97757; font-size: 17px; line-height: 1.6; color: var(--fg); }

@@ -821,6 +821,9 @@ It only ever opens a place: it never changes an answer that needs no visa alread
   France, it is what France asks for. "Do I need a Schengen visa for France?" is somebody who has none. Whoever doesn't say they
   have one is told what it would do.
 - The app's "Get a visa" sheet, and the ten countries' own pages (/visas/mexico, "With a visa you already have").
+- A page for each of the five that open most, for whoever looks it up: `/visas/with-a-us-visa`, `-schengen-`, `-uk-`, `-canadian-` and
+  `-japanese-` (`visaHeldPage` in scripts/seo/build.mjs): what it adds to sixteen passports and what each government asks. Its button
+  opens the globe with that visa ticked (`/together#has=SCH`).
 
 **Sources.** Read on 2026-12-25 in the search engine's copy of each page, so they carry no "seen at source" stamp, but for the
 Dominican Republic's and Belize's, which are sentences the library reads every night. Panama's page prints the old article (several

@@ -195,7 +195,7 @@
     try {
       const w = await loadShapes(), c = r.querySelector("[data-globe]");
       r._g = window.plGlobe(c, w, { pick: cc => pick(cc, "globe"), hover: cc => tip(r, cc) });
-      if (S.people.length > 1) r._g.turn(r._g.side(of("free"), [...new Set(passports())]), true); else r._g.look(passports(), true);   // a trip opens on its greenest side
+      if (S.people.length > 1 || S.people.some(p => p.has)) r._g.turn(r._g.side(of("free"), [...new Set(passports())]), true); else r._g.look(passports(), true);   // a trip opens on its greenest side
       show(r); r.classList.add("wd-on");
     } catch { /* no globe: the list under it says the same */ }
     r._making = false;

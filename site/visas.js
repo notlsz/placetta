@@ -667,6 +667,9 @@
     if (has === picked.has) return; picked.has = has; try { if (has) localStorage.setItem("pl-has", has); else localStorage.removeItem("pl-has"); } catch { /* asked again next time */ }
     drawAll(!!picked.to); tell(picked.from); track("visa_has", { n: HOLDS(has).length, from: picked.from || null, to: picked.to || null, how });
   }
+  // a page about a visa hands it on (/visas/with-a-schengen-visa to /together#has=SCH): that one is ticked, and what was said before stays
+  let handed = false;
+  function brought() { const m = !handed && /^#has=([A-Z]{2,3})$/.exec(location.hash); handed = true; if (m && data.need.held.v[m[1]]) { const has = fit(picked.from || guess(), picked.has + "-" + m[1]); if (has) setHas(has, "page"); } }
   // each visa that opens something this passport doesn't, the most first: how many places, and how many of them its own
   const COUNTED = {};
   function visas(who) {
@@ -679,7 +682,7 @@
     picked.from = code; try { localStorage.setItem("pl-passport", code); } catch { /* remembered next time only where storage works */ }
     drawAll(!!picked.to); tell(); if (picked.to) track("visa_pick", { to: picked.to, from: code || null, how });
   }
-  window.vzVisa = { answers, guess, track, the: THE, flag: flagSrc, noFlag: NO_FLAG, place: code => place(code), passport: code => passport(code), data: () => data, use: d => { data = data || d; },
+  window.vzVisa = { answers, guess, track, the: THE, flag: flagSrc, noFlag: NO_FLAG, place: code => place(code), passport: code => passport(code), data: () => data, use: d => { data = data || d; brought(); },
     way: (code, who, has) => { const p = place(code); return p && wayOf(p, who, has); }, has: () => picked.has, setHas, fit, visas, visa: v => data.need.held.v[v], held: (code, who, has) => data && HELD(data.need, who, code, has), learn, say: SAY, from: () => picked.from, setFrom, hear: f => { hears.push(f); if (data) f(); },
     open: cards.length ? (code, how) => { choose(code, how); const card = cardNow(); if (card) show(card); } : null };
   // a choice made anywhere on the page (the search, a popular place, a picture, the list of every country)
@@ -913,7 +916,7 @@
     const linked = has("[data-to]", up(q.get("to"))) ? up(q.get("to")) : "";
     for (const c of cards) c.querySelector("[data-from]").value = picked.from;
     answers().then(d => {
-      data = d; tell();
+      data = d; brought(); tell();
       if (linked && !picked.to) { picked.to = linked; track("visa_pick", { to: linked, from: picked.from || null, how: "link" }); }
       if (picked.to || later) drawAll(!!picked.to);
     }).catch(() => { failed = true; drawAll(); });

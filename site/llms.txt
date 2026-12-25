@@ -205,6 +205,14 @@ Each page gives the visa route for that destination, who issues it, the governme
 - [Zambia visa requirements](https://www.placetta.com/visas/zambia)
 - [Zimbabwe visa requirements](https://www.placetta.com/visas/zimbabwe)
 
+## Where a visa you already have lets you go
+Each page gives the countries that let a visitor in on that visa instead of asking for their own, with each government's own sentence and conditions, and how many places it adds to sixteen passports.
+- [Countries you can visit with a US visa](https://www.placetta.com/visas/with-a-us-visa)
+- [Countries you can visit with a Schengen visa](https://www.placetta.com/visas/with-a-schengen-visa)
+- [Countries you can visit with a UK visa](https://www.placetta.com/visas/with-a-uk-visa)
+- [Countries you can visit with a Canadian visa](https://www.placetta.com/visas/with-a-canadian-visa)
+- [Countries you can visit with a Japanese visa](https://www.placetta.com/visas/with-a-japanese-visa)
+
 ## For agents
 Every page of the website and the Help Center has a Markdown copy beside it, the page's name with .md (a folder's page: index.md): [https://www.placetta.com/index.md](https://www.placetta.com/index.md), [a help article](https://www.placetta.com/help/essentials/sign-in/index.md). The city guides and answers have none (the host takes 20,000 files); their full text is in [llms-full.txt](https://www.placetta.com/llms-full.txt) and their data in [guides/data.json](https://www.placetta.com/guides/data.json).
 - [Setup guide for agents](https://www.placetta.com/SKILL.md): connect Placetta's MCP server (https://www.placetta.com/mcp) to Claude, ChatGPT, Claude Code, Codex, Cursor or any MCP client, then map, price and start a business's licenses; the landing page's "Start with your agent" hands a person this guide
