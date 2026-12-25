@@ -433,9 +433,6 @@ html[lang^="zh"] .gv .vt h2 { font-size: 20px; font-weight: 600; line-height: 1.
 .gv .vd-quote figcaption { margin-top: 8px; padding-left: 18px; font-size: 13.5px; color: var(--fg2); }
 .gv .vd-fine { margin-top: 40px; font-size: 13px; line-height: 1.6; color: var(--fg3); }
 .gv .vd-more { margin-top: 12px; font-size: 15px; }
-.gv .vz-dest { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 24px; margin: 24px 0 0; padding: 0; list-style: none; }
-.gv .vz-dest a { font-size: 15px; color: var(--fg); text-decoration: none; }
-.gv .vz-dest a:hover { text-decoration: underline; }
 html[lang^="zh"] .gv .vd h1 { font-weight: 600; letter-spacing: 0; line-height: 1.25; font-size: clamp(30px, 4.4vw, 44px); }
 html[lang^="zh"] .gv .vd h2 { font-size: 22px; }
 .gv .vd-faq details { padding: 16px 0; box-shadow: inset 0 -1px 0 rgba(20, 20, 19, .1); }
@@ -481,6 +478,7 @@ html[lang^="zh"] .gv .vd h2 { font-size: 22px; }
 .gv .vt-said small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--fg2); overflow-wrap: anywhere; }
 .gv .vt-said a { color: inherit; }
 .gv .vt-save { width: 100%; margin-top: 32px; border: 0; cursor: pointer; }
+.gv .vt-sec button.vt-alt { width: 100%; margin-top: 16px; border: 0; cursor: pointer; }
 .gv .vt-save + .vt-note { margin-top: 12px; }
 @media (max-width: 560px) { .gv .vt-ans div { grid-template-columns: minmax(0, 1fr); gap: 4px; } .gv .vt-ans dd { justify-content: space-between; text-align: left; } }
 /* The trip, in the fewest steps (the founder, 2026-12-20: "make tell us your trip 9.5, as few steps as possible"): two

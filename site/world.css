@@ -1,0 +1,200 @@
+/* The globe on /visas and /together (site/world.js, site/globe.js): the travelers, the count, the three ways in, the row of
+   places, the card of one place and the picture to send. The page's own paper, serif and pills (site/government.css,
+   site/visas.css); the globe is the one bright thing. Faces are stickers, so nothing sits in a circle; what stands in a row
+   shares one line; no color is said without its word beside it. */
+.wd{--free:#2DB268;--easy:#9FE0B8;--first:#FFFFFF;--open:#E8EEF3}
+.gv .wd-in{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.wd-top{padding-block:20px 24px}
+.gv .wd-head h1{margin:0;font-size:clamp(40px,4.8vw,68px);line-height:1.02;letter-spacing:-.028em}
+html[lang^="zh"] .gv .wd-head h1{font-size:clamp(32px,4.6vw,60px);line-height:1.2;letter-spacing:0}
+.gv .wd-head h2{margin:0}
+.gv .wd-head .gv-sub{margin-top:14px;max-width:30em;text-wrap:balance}
+
+/* who is going */
+.gv .wd-people{display:flex;flex-direction:row;gap:8px;margin:0;padding:6px 0 2px;list-style:none;overflow-x:auto;scrollbar-width:none}
+.wd-people::-webkit-scrollbar{display:none}
+.wd-p{position:relative;flex:none}
+.wd-who{display:flex;flex-direction:column;align-items:center;gap:0;box-sizing:border-box;width:96px;margin:0;padding:6px 4px 8px;border:0;border-radius:18px;background:transparent;font-family:var(--sans);color:var(--fg);text-align:center}
+html[lang^="zh"] .wd-who{font-family:var(--zh)}
+button.wd-who{cursor:pointer;transition:background-color .16s}
+button.wd-who:hover{background:rgba(20,20,19,.045)}
+button.wd-who:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+.wd-face{position:relative;display:block;width:72px;height:72px;margin-bottom:8px}
+.wd-face>img:first-child,.wd-face>svg{display:block;width:72px;height:72px;filter:drop-shadow(0 4px 6px rgba(20,34,60,.16))}
+.wd-face>svg{filter:none;color:var(--fg2)}
+.wd-add:hover .wd-face>svg{color:var(--fg)}
+.gv .wd-face .vz-flag{position:absolute;right:-1px;bottom:1px;width:24px;height:18px;box-shadow:0 0 0 2px #FFFFFF,0 2px 5px rgba(20,20,19,.24)}
+.wd-who b{font-size:14px;font-weight:600;line-height:20px;white-space:nowrap}
+.wd-cc{display:block;width:100%;min-height:18px;overflow:hidden;font-size:13px;line-height:18px;color:var(--fg2);text-overflow:ellipsis;white-space:nowrap}
+.wd-x{display:grid;place-items:center;width:32px;height:32px;margin:0;padding:0;border:0;background:transparent;color:var(--fg2);cursor:pointer}
+.wd-x:hover{color:var(--fg)}
+.wd-x:focus-visible{outline:2px solid var(--fg);outline-offset:-2px;border-radius:10px}
+.wd-p .wd-x{position:absolute;top:-6px;right:-6px}
+@media (hover:hover) and (pointer:fine){.wd-p .wd-x{opacity:0;transition:opacity .15s}.wd-p:hover .wd-x,.wd-p .wd-x:focus-visible{opacity:1}}
+.wd-ready .wd-p{animation:wd-pop .5s cubic-bezier(.2,1.5,.4,1) both}
+.wd-ready .wd-p[data-i="0"]{animation:none}
+@keyframes wd-pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+
+/* the globe */
+.wd-globe{position:relative;justify-self:center;width:100%;max-width:700px;aspect-ratio:1}
+.wd-globe::after{content:"";position:absolute;z-index:-1;left:22%;right:22%;bottom:-2.4%;height:5%;border-radius:50%;background:rgba(24,46,80,.16);filter:blur(14px)}
+.wd-globe canvas{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 50%,#BEDCF4 0,#B4D5F0 66.6%,transparent 66.9%);touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab}
+.wd-on .wd-globe canvas{background:none}
+.gv .wd-tip{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px;border-radius:12px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(20,20,19,.07),0 10px 28px -10px rgba(18,28,54,.34);font-size:14px;line-height:20px;white-space:nowrap;color:var(--fg);pointer-events:none}
+.gv .wd-tip[hidden]{display:none}
+.wd-tip b{font-weight:600}
+.wd-tip span{color:var(--fg2)}
+
+/* one place, and what each traveler needs there */
+.wd-card{position:absolute;z-index:3;left:50%;bottom:0;transform:translateX(-50%);box-sizing:border-box;width:min(400px,94%);padding:16px 18px 18px;border-radius:22px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(20,20,19,.07),0 26px 60px -20px rgba(18,28,54,.42),0 4px 12px rgba(18,28,54,.07);animation:wd-up .32s cubic-bezier(.2,.8,.2,1) both}
+.wd-card[hidden]{display:none}
+@keyframes wd-up{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.wd-c-h{display:flex;align-items:center;gap:12px;min-height:32px}
+.gv .wd-c-h .vz-flag{width:32px;height:24px}
+.gv .wd-c-h h3{flex:1;min-width:0;margin:0;font-family:var(--sans);font-size:19px;font-weight:600;line-height:26px;letter-spacing:-.01em}
+html[lang^="zh"] .gv .wd-c-h h3{font-family:var(--zh)}
+.wd-c-h .wd-x{margin-right:-8px}
+.gv .wd-card ul{margin:10px 0 0;padding:0;list-style:none;max-height:216px;overflow-y:auto}
+.wd-card li{display:flex;align-items:center;gap:10px;min-height:36px;font-size:15px;line-height:22px;color:var(--fg)}
+.wd-card li img{flex:none;width:30px;height:30px}
+.wd-card li>span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wd-card li b{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-weight:500;color:var(--fg2);white-space:nowrap}
+.wd-card li b i,.wd-k i{flex:none;box-sizing:border-box;width:12px;height:12px;border-radius:4px;background:var(--open);box-shadow:inset 0 0 0 1px rgba(20,20,19,.22)}
+.wd-w-free i,.wd-w-home i,.wd-k-free i{background:var(--free)!important;box-shadow:none!important}
+.wd-w-home i{background:#FFCB3D!important}
+.wd-w-easy i,.wd-k-easy i{background:var(--easy)!important}
+.wd-w-first i,.wd-k-first i{background:var(--first)!important}
+.wd-card li b.wd-w-free{color:var(--fg)}
+.wd-c-f{display:flex;align-items:center;gap:10px;margin-top:14px}
+.gv .wd-c-f .gv-btn{flex:1;height:46px;padding:0 18px;font-size:15px;text-align:center;justify-content:center}
+.wd-want,.wd-2{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;height:46px;margin:0;padding:0 18px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(20,20,19,.18);font:500 15px/20px var(--sans);color:var(--fg);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .16s}
+html[lang^="zh"] :is(.wd-want,.wd-2){font-family:var(--zh)}
+.wd-2:hover,.wd-want:hover{background:#F2F1ED}
+.wd-2:focus-visible,.wd-want:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.wd-2[hidden]{display:none}
+.wd-want svg,.wd-h svg{color:rgba(20,20,19,.3)}
+.wd-want[aria-pressed="true"] svg,.wd-h[aria-pressed="true"] svg{color:#F2416C}
+
+/* the count, and the three ways in */
+.gv .wd-num{display:flex;align-items:baseline;gap:14px;margin:0;color:var(--fg)}
+.wd-num b{font-family:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Newsreader DejaVu","Iowan Old Style",Georgia,serif;font-size:clamp(68px,6.4vw,92px);font-weight:400;line-height:.86;letter-spacing:-.04em;font-variant-numeric:lining-nums;margin-left:-.035em}
+.wd-num span{max-width:13em;font-size:17px;line-height:24px;color:var(--fg);text-wrap:balance}
+.wd-kinds{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.wd-k{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:0 16px;border:0;border-radius:14px;background:transparent;box-shadow:inset 0 0 0 1px rgba(20,20,19,.13);font:500 16px/22px var(--sans);color:var(--fg);text-align:left;cursor:pointer;transition:background-color .16s,box-shadow .16s}
+html[lang^="zh"] .wd-k{font-family:var(--zh)}
+.wd-k:hover{background:#FFFFFF}
+.wd-k[aria-pressed="true"]{background:#FFFFFF;box-shadow:inset 0 0 0 1.6px var(--fg)}
+.wd-k:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.wd-k i{width:16px;height:16px;border-radius:5px}
+.wd-k-want i{background:#F2416C;box-shadow:none}
+.wd-k b{margin-left:auto;font-weight:500;color:var(--fg2);font-variant-numeric:tabular-nums}
+.wd-do{display:flex;flex-wrap:wrap;gap:10px}
+.gv .wd-do .gv-btn,.gv .wd-do .wd-2{height:52px;padding:0 24px;font-size:16px}
+.gv .wd-say{margin:0;font-size:15px;line-height:22px;color:var(--fg2)}
+.gv .wd-say[hidden]{display:none}
+
+/* a friend who opened the link */
+.wd-come{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding:16px 18px;border-radius:20px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(20,20,19,.08),0 18px 40px -22px rgba(18,28,54,.34)}
+.wd-come[hidden]{display:none}
+.gv .wd-come p{display:flex;flex-direction:column;gap:2px;margin:0;font-size:15px;line-height:22px;color:var(--fg2)}
+.wd-come p span{text-wrap:balance}
+.wd-come p b{font-size:17px;font-weight:600;line-height:24px;color:var(--fg)}
+.wd-j{display:flex;align-items:center;gap:10px;flex:1 1 auto;justify-content:flex-end}
+.wd-j-p{display:inline-flex;align-items:center;gap:10px;flex:1 1 auto;box-sizing:border-box;height:48px;min-width:0;max-width:260px;margin:0;padding:0 14px;border:0;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(20,20,19,.2);font:500 16px/22px var(--sans);color:var(--fg);cursor:pointer}
+html[lang^="zh"] .wd-j-p{font-family:var(--zh)}
+.wd-j-p span{flex:1;min-width:0;overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap}
+.wd-j-p:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.gv .wd-j .gv-btn{flex:none;height:48px;padding:0 24px}
+
+/* the row of places */
+.gv .wd-rail{display:grid;grid-auto-flow:column;grid-auto-columns:148px;grid-template-columns:none;gap:14px;margin:28px calc(50% - 50vw) 0;padding:2px 20px 6px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:20px;scrollbar-width:none;list-style:none}
+.wd-rail::-webkit-scrollbar{display:none}
+.wd-rail li{position:relative;scroll-snap-align:start;min-width:0}
+.wd-rail .vz-tile{margin-bottom:8px}
+.wd-rail .vz-tile img{width:auto;height:64px;max-width:none}
+.gv .wd-rail .vz-tile .vp-fl img{width:64px;height:48px;border-radius:7px;filter:drop-shadow(0 6px 10px rgba(20,20,19,.16))}
+.wd-rail .vz-pl{font-size:16px;line-height:22px}
+.wd-rail .vz-pl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wd-h{position:absolute;top:2px;right:2px;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:44px;height:44px;margin:0;padding:0 10px;border:0;background:transparent;font:600 13px/18px var(--sans);color:var(--fg);cursor:pointer}
+.wd-h svg{transition:transform .2s cubic-bezier(.2,1.6,.4,1)}
+.wd-h:hover svg{transform:scale(1.14)}
+.wd-h:focus-visible{outline:2px solid var(--fg);outline-offset:-4px;border-radius:14px}
+.wd-every{display:inline-flex;align-items:center;height:42px;margin:22px 0 0;padding:0 18px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(20,20,19,.16);font:500 15px/20px var(--sans);color:var(--fg);cursor:pointer}
+html[lang^="zh"] .wd-every{font-family:var(--zh)}
+.wd-every:hover{background:#F2F1ED}
+.wd-every:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.wd-every[hidden]{display:none}
+.gv .wd-note{margin:22px 0 0;max-width:46em;font-size:14px;line-height:21px;color:var(--fg2)}
+.wd .vz-all{margin-top:22px}
+/* the list of every place says the same as the globe */
+.wd .vz-all a[data-way]::before{content:"";display:inline-block;width:10px;height:10px;margin-right:9px;border-radius:3px;background:var(--open);box-shadow:inset 0 0 0 1px rgba(20,20,19,.2)}
+.wd .vz-all a[data-way="free"]::before,.wd .vz-all a[data-way="home"]::before{background:var(--free);box-shadow:none}
+.wd .vz-all a[data-way="easy"]::before{background:var(--easy)}
+.wd .vz-all a[data-way="first"]::before{background:var(--first)}
+
+/* under an answer: a friend's passport, or the place sent to them */
+.vz-on{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;filter:none}
+.vz-on button{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;height:44px;margin:0;padding:0 18px 0 12px;border:0;border-radius:999px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);font:500 15px/20px var(--sans);color:var(--fg);cursor:pointer;transition:background-color .15s}
+html[lang^="zh"] .vz-on button{font-family:var(--zh)}
+.vz-on button:hover{background:#FFFFFF}
+.vz-on button:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+.vz-on svg{margin-left:4px}
+@media (max-width:480px){.vz-on{flex-wrap:nowrap}.vz-on button{flex:1 1 auto;justify-content:center;min-width:0;padding:0 12px;font-size:14px;white-space:nowrap}.vz-on img{width:24px;height:24px}}
+
+/* what the lists and the shortcuts say for this passport */
+.vz-try button small{font-size:13px;font-weight:500;color:var(--fg2)}
+.vz-try button[data-way="free"] small{color:#1C7A45}
+.vz-try button[hidden]{display:none}
+/* one line of them, whatever they say: the last that doesn't fit waits below the fold of the row */
+@media (min-width:860px){.gv .vz-try{max-width:940px;max-height:44px;padding:4px;margin:-4px 0;box-sizing:border-box;overflow:hidden}}
+.vp-n small{margin-left:8px;font-size:13px;color:var(--fg2)}
+.vp-w{flex:none;margin-left:auto;padding-left:12px;font-size:13px;line-height:18px;color:var(--fg2);white-space:nowrap}
+.vp-w-free{color:#1C7A45}
+.vp-w+.vp-ok{margin-left:8px}
+
+/* the picture to send */
+.wd-dlg{box-sizing:border-box;width:min(820px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:26px;background:#FFFFFF;color:var(--fg);box-shadow:0 40px 100px -30px rgba(18,28,54,.5);overflow:auto}
+.wd-dlg::backdrop{background:rgba(15,20,32,.42)}
+.wd-d{position:relative;display:grid;gap:22px;padding:22px}
+.wd-d>.wd-x{position:absolute;top:12px;right:12px;width:44px;height:44px}
+.wd-shot{display:grid;place-items:center;aspect-ratio:3/4;width:100%;max-width:340px;margin-inline:auto;border-radius:16px;overflow:hidden;background:#F2F1ED}
+.wd-shot img{display:block;width:100%;height:100%;object-fit:cover}
+.gv .wd-shot p{margin:0;font-size:14px;color:var(--fg2)}
+.wd-d-s{display:flex;flex-direction:column;gap:12px}
+.gv .wd-d-s h2{margin:0;padding-right:44px;font-size:clamp(26px,3vw,34px);line-height:1.14}
+.gv .wd-d-s p{margin:0 0 4px;font-size:16px;line-height:24px;color:var(--fg2)}
+.gv .wd-d-s .wd-hold{margin:2px 0 0;font-size:15px;line-height:22px;color:var(--fg)}
+.wd-hold[hidden]{display:none}
+.wd-url{padding:13px 16px;border-radius:12px;background:#F5F4F1;font-size:15px;line-height:22px;overflow-wrap:anywhere}
+.gv .wd-d-s .gv-btn,.wd-d-s .wd-2{width:100%;height:50px;font-size:16px}
+
+@media (min-width:700px){
+  .wd-d{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px;padding:28px;align-items:center}
+  .wd-kinds{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:768px){
+  .gv .wd-rail{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 20px;margin:44px 0 0;padding:0;overflow:visible}
+  .wd-rail .vz-tile img{height:76px}
+}
+@media (min-width:1024px){
+  .gv .wd-in{grid-template-columns:minmax(0,1fr) minmax(0,1.42fr);grid-template-areas:"head globe" "come globe" "people globe" "num globe" "kinds globe" "do globe" "say globe" ". globe";grid-template-rows:repeat(7,auto) 1fr;gap:20px 48px;align-items:start}
+  .wd-head{grid-area:head;padding-top:12px}.wd-come{grid-area:come;box-sizing:border-box;max-width:420px}.wd-j{flex:1 1 100%}.wd-j-p{max-width:none}.gv .wd-people{grid-area:people;margin-left:-12px}.wd-globe{grid-area:globe;align-self:start;margin-top:clamp(48px,calc(94px - (100vw - 1024px)*.172),94px)}.gv .wd-num{grid-area:num;margin-top:8px}.wd-kinds{grid-area:kinds;grid-template-columns:minmax(0,1fr);max-width:420px;gap:6px}.wd-k{min-height:44px}.wd-do{grid-area:do}.gv .wd-say{grid-area:say}
+  .gv .wd-people{flex-wrap:wrap;overflow:visible}
+  .gv .wd-rail{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:60px}
+  .wd-open .wd-tip{display:none}
+}
+@media (max-width:699px){
+  .gv .wd-globe{width:calc(100% + 24px);max-width:none;margin-inline:-12px}
+  .gv .wd-in{gap:18px}
+  .gv .wd-people{margin-inline:calc(50% - 50vw);padding-inline:8px}
+  /* one place, at the thumb: the globe stays in sight above it */
+  .wd-card{position:fixed;z-index:60;left:0;right:0;bottom:0;transform:none;width:auto;padding:14px 20px calc(18px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;box-shadow:0 -18px 50px -16px rgba(18,28,54,.4),0 0 0 1px rgba(20,20,19,.06);animation-name:wd-sheet}
+  @keyframes wd-sheet{from{transform:translateY(60%)}to{transform:none}}
+  .wd-do{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .gv .wd-do .gv-btn{justify-content:center;text-align:center}
+  .gv .wd-do .wd-2{padding:0 18px}
+  .wd-k{min-height:52px}
+  .wd-j{flex:1 1 100%}
+  .wd-j-p{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){.wd-card,.wd-ready .wd-p{animation:none}.wd-h svg{transition:none}}

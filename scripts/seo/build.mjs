@@ -1350,8 +1350,7 @@ const visaFlag = c => `/img/flags/s/${c === "MAC" ? "mo" : c.toLowerCase()}.webp
 const visaHas = list => list.filter(c => visaPlace(Array.isArray(c) ? c[0] : c));
 // where the shortcuts under the search go: for a Chinese reader, where Chinese travellers go most (src/visas/world.ts)
 const VISA_CHIPS = { en: visaHas(["JP", "VN", "FR", "US", "TR", "IN"]), zh: visaHas(["JP", "TH", "VN", "SG", "MY", "FR"]) };
-// the eight pictured places: each has a route for every passport, a picture in site/img/visas (its LICENSE), and a
-// quiet solid tint taken from that picture
+// the pictures and tints of eight places, for the page after a purchase (site/visas-thanks.js)
 const VISA_TILES = visaHas([["JP", "d-jp", "#F6E7E1"], ["VN", "d-vn", "#E4EDDF"], ["FR", "d-fr", "#ECE8F3"], ["US", "d-us", "#DFEEEA"], ["TR", "d-tr", "#F3EBDA"], ["ID", "d-id", "#DEE9F4"], ["EG", "d-eg", "#F5E9D8"], ["IN", "d-in", "#F8E8DA"]]);
 const VISA_STRIP = [...new Map(visaHas(["JP", "VN", "FR", "US", "TR", "ID", "IN", "EG", "KE", "SG", "MY", "TH", "BR", "MX", "LK", "KH", "AU", "GB", "CA", "NZ"])
   .map(c => [visaPlace(c).routes[0].host, c])).entries()].map(([host, c]) => [c, host]);
@@ -1367,7 +1366,7 @@ const VISA = {
         [String(VISA_DATA.countries + VISA_DATA.more.length), "destinations: first whether your passport needs a visa at all, then what it takes"],
         ["31,000+", `businesses the team has worked with since 2016. <a href="/about">About us</a>`],
         ["0", "passport numbers asked for. You type yours on the government's own site"]] },
-    places: { h: "Where to next?", p: "Pick a place and its visa prints at the top of the page.", all: n => `All ${n} countries` },
+    places: { h: "See where you can go.", h2: "Then add your friends.", p: "Green needs no visa. Tap a country, or add a friend's passport to see where you can both go.", all: n => `All ${n} countries` },
     how: { h: "Three steps.", h2: "One of them is yours.", step: n => `Step ${n}`, rows: [
       ["step-map", "Say where you're going", "Your passport and your destination. The page says first whether you need a visa at all."],
       ["step-source", "Odelia reads the source and prepares it", "She finds the visa that fits on the government's own page and prepares the application from what you told her."],
@@ -1399,7 +1398,7 @@ const VISA = {
         [String(VISA_DATA.countries + VISA_DATA.more.length), "个目的地：先告诉你这本护照要不要签证，再说怎么办"],
         ["31,000+", `家企业：团队自 2016 年以来服务过的数量。<a href="/about">关于我们</a>`],
         ["0", "我们索要护照号码的次数。号码由你自己在政府网站填写"]] },
-    places: { h: "下一站去哪？", p: "点选一个目的地，它的签证会显示在页面顶部。", all: n => `全部 ${n} 个国家` },
+    places: { h: "看看你能去哪。", h2: "再加上你的朋友。", p: "绿色的地方免签。点选一个国家，或加上朋友的护照，看看你们都能去哪。", all: n => `全部 ${n} 个国家` },
     how: { h: "三步完成。", h2: "只有一步需要你。", step: n => `第 ${n} 步`, rows: [
       ["step-map", "告诉她你要去哪里", "选好护照和目的地，页面先告诉你到底要不要签证。"],
       ["step-source", "Odelia 查阅官方原文并准备材料", "她在该国政府的官方页面找到适合你的签证，并根据你提供的信息准备好申请表。"],
@@ -1422,6 +1421,41 @@ const VISA = {
   },
 };
 const VZ_NO = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+/* The globe and everything around it (site/globe.js, site/world.js, site/world.css), on /visas under the search and at the
+   top of /together. It is published filled in for the passport most readers of that language hold, by the same rule the
+   browser uses (site/visas.js WAY), so it says something before any script runs and nothing jumps when one does. */
+const WORLD = {
+  en: { first: "US", you: "You", add: "Add a friend", kinds: { free: "No visa", easy: "Online or on arrival", first: "Visa first" }, n: "places you can enter with no visa", show: "Show on the globe",
+    invite: "Invite friends", pic: "Save the picture", note: "Entry rules for a short visit, not travel advice.", globe: n => `A globe. ${n} places in green need no visa. The list under it says the same.`, rest: (n, shut) => `${n} more have no settled record yet. Pick one and Odelia reads its rule.${shut ? ` Not open to this passport: ${shut}.` : ""}` },
+  zh: { first: "CN", you: "你", add: "加上朋友", kinds: { free: "免签", easy: "在线或落地办理", first: "先办签证" }, n: "个地方，你免签就能去", show: "在地球仪上显示",
+    invite: "邀请朋友", pic: "保存图片", note: "这里说的是短期访问的入境规定，不是旅行安全建议。", globe: n => `地球仪，绿色的 ${n} 个地方免签，下方列表内容相同。`, rest: (n, shut) => `另有 ${n} 个地方的规定尚无定论，选中后由 Odelia 查阅。${shut ? `不接受这本护照入境的地方：${shut} 个。` : ""}` },
+};
+const WORLD_TINT = ["#F6E7E1", "#E4EDDF", "#ECE8F3", "#DFEEEA", "#F3EBDA", "#DEE9F4", "#F5E9D8", "#F8E8DA"];
+const WORLD_FEW = { en: ["MX", "CA", "GB", "FR", "IT", "JP", "ES", "DE", "GR", "PT", "KR", "TH"], zh: ["TH", "SG", "MY", "AE", "MU", "MV", "RS", "GE", "MA", "PH", "BS", "FJ"] };
+const worldBlock = (l, head) => {
+  const w = WORLD[l], i = l === "zh" ? 1 : 0, all = [...VISA_DATA.places, ...VISA_DATA.more.map(m => ({ code: m[0], name: [m[1], m[2]], routes: [], ...(m[3] ? { advise: [m[3], m[4], m[5]] } : {}) }))];
+  const way = Object.fromEntries(all.map(p => [p.code, VISA_JS.__visaWay(p, w.first, VISA_DATA.need)])), of = k => all.filter(p => way[p.code].k === k), flag = (c, n) => `<img class="vz-flag" src="${visaFlag(c)}" alt="" width="${n}" height="${n * .75}" loading="lazy" decoding="async">`;
+  const holder = VISA_DATA.passports.find(p => p[0] === w.first), 
+    // a place's own picture, the small one, or its flag (site/visas-pick.js vzPic draws the same three)
+    pic = c => { const k = c.toLowerCase(), has = f => existsSync(`site/img/visas/${f}-${k}.webp`), n = has("d") ? 256 : 96; return has("d") || has("i") ? `<img src="/img/visas/${has("d") ? "d" : "i"}-${k}.webp" alt="" width="${n}" height="${n}" loading="lazy" decoding="async">`
+      : `<span class="vp-i vp-fl"><img src="${visaFlag(c)}" alt="" width="64" height="48" loading="lazy" decoding="async"></span>`; };
+  const few = WORLD_FEW[l].map(c => all.find(p => p.code === c)).filter(p => p && way[p.code].k === "free").slice(0, 12);
+  return `<div class="wd-in">
+<div class="wd-head">${head}</div>
+<div class="wd-come" data-come hidden></div>
+<ul class="wd-people" data-people data-hscroll><li class="wd-p"><div class="wd-who"><span class="wd-face"><img src="/img/friends/fox.webp" alt="" width="72" height="72" decoding="async">${flag(w.first, 24)}</span><b>${w.you}</b><span class="wd-cc">${esc(holder[1 + i])}</span></div></li><li class="wd-p"><div class="wd-who wd-add"><span class="wd-face"><svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"><rect x="8" y="8" width="56" height="56" rx="18" fill="none" stroke="currentColor" stroke-opacity=".34" stroke-width="1.6" stroke-dasharray="5 5"/><path d="M36 27v18M27 36h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>${w.add}</b><span class="wd-cc"></span></div></li></ul>
+<div class="wd-globe"><canvas data-globe width="620" height="620" role="img" aria-label="${w.globe(of("free").length)}"></canvas><p class="wd-tip" data-tip hidden></p><div class="wd-card" data-card hidden></div></div>
+<p class="wd-num"><b data-n data-v="${of("free").length}">${of("free").length}</b><span data-n-t>${w.n}</span></p>
+<div class="wd-kinds" data-kinds role="group" aria-label="${w.show}">${["free", "easy", "first"].map(k => `<button type="button" class="wd-k wd-k-${k}" data-kind="${k}" aria-pressed="${k === "free"}"><i aria-hidden="true"></i><span>${w.kinds[k]}</span><b>${of(k).length}</b></button>`).join("")}</div>
+<div class="wd-do"><button type="button" class="gv-btn" data-invite>${w.invite}</button><button type="button" class="wd-2" data-pic>${w.pic}</button></div>
+<p class="wd-say" data-say role="status" hidden></p>
+</div>
+<ul class="vz-places wd-rail" data-rail data-hscroll>
+${few.map(p => `<li><a href="${visaPlace(p.code) ? "/visas/" + visaSlug(p) : "/visas.html?to=" + p.code.toLowerCase()}" data-at="${p.code}"><span class="vz-tile" style="--t:${WORLD_TINT[(p.code.charCodeAt(0) * 7 + p.code.charCodeAt(1)) % 8]}">${pic(p.code)}</span><span class="vz-pl"><b>${esc(p.name[i])}</b></span><span class="vz-pk">${esc(VISA_JS.__visaSay(way[p.code], i))}</span></a></li>`).join("\n")}
+</ul>
+<button type="button" class="wd-every" data-every hidden></button>
+<p class="wd-note"><span data-rest>${w.rest(of("open").length, of("no").length)}</span> <span>${w.note}</span></p>`;
+};
 const visaBody = l => {
   const v = VISA[l], k = v.pick, id = s => `${s}-${l}`, i = l === "zh" ? 1 : 0;
   const by = (a, b) => a.localeCompare(b, i ? "zh-Hans-CN" : "en");
@@ -1452,11 +1486,15 @@ const visaBody = l => {
 <label class="vz-seg"><span>${k.to}</span><select data-to name="to" required><option value="">${k.toPh}</option>${dests.map(p => opt(p.code, p.name[i])).join("")}</select></label>
 <button class="vz-find" type="submit">${k.btn}</button>
 </form>
-<div class="vz-try" role="group" aria-label="${k.try}">${VISA_CHIPS[l].map(c => `<button type="button" data-pick="${c}" aria-pressed="false">${flag(c, 24)}<span>${esc(visaPlace(c).name[i])}</span></button>`).join("")}</div>
+<div class="vz-try" data-hscroll role="group" aria-label="${k.try}">${VISA_CHIPS[l].map(c => `<button type="button" data-pick="${c}" aria-pressed="false">${flag(c, 24)}<span>${esc(visaPlace(c).name[i])}</span></button>`).join("")}</div>
 <div class="vz-out" data-out aria-live="polite">${example}</div>
 <svg class="vz-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="${id("vz-ink")}" x="-6%" y="-12%" width="112%" height="124%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".9" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.5 0 0 0 1.72" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg>
 </div>
 <p class="vz-fine">${v.fine}</p>
+</div></section>
+<section class="gv-sec wd" id="${id("world")}" data-world data-l="${i}"><div class="gv-w">
+${worldBlock(l, `<h2>${v.places.h} <span class="m">${v.places.h2}</span></h2><p class="gv-sub">${v.places.p}</p>`)}
+<details class="vz-all"><summary>${v.places.all(dests.length)}</summary><ul>${dests.map(p => `<li><a href="#${id("check")}" data-pick="${p.code}">${esc(p.name[i])}</a></li>`).join("")}</ul></details>
 </div></section>
 <section class="gv-sec vz-sec-proof" id="${id("proof")}"><div class="gv-w">
 <div class="gv-head"><h2>${v.proof.h} <span class="m">${v.proof.h2}</span></h2></div>
@@ -1465,13 +1503,6 @@ const visaBody = l => {
 </div>
 <div class="vz-hosts" translate="no" data-no-hant><div class="vz-hosts-in"><ul>${strip}</ul><ul aria-hidden="true">${strip}</ul></div></div>
 </section>
-<section class="gv-sec" id="${id("places")}"><div class="gv-w">
-<div class="gv-head"><h2>${v.places.h}</h2><p class="gv-sub">${v.places.p}</p></div>
-<ul class="vz-places">
-${VISA_TILES.map(([c, img, tint]) => { const p = visaPlace(c), r = p.routes.find(x => !x.only) || p.routes[0]; return `<li><a href="#${id("check")}" data-pick="${c}"><span class="vz-tile" style="--t:${tint}"><img src="/img/visas/${img}.webp" alt="" width="256" height="256" loading="lazy" decoding="async"></span><span class="vz-pl">${flag(c, 24)}<b>${esc(p.name[i])}</b></span><span class="vz-pk">${esc(r.name[i])}</span></a></li>`; }).join("\n")}
-</ul>
-<details class="vz-all"><summary>${v.places.all(dests.length)}</summary><ul>${dests.map(p => `<li><a href="#${id("check")}" data-pick="${p.code}">${esc(p.name[i])}</a></li>`).join("")}</ul></details>
-</div></section>
 <section class="gv-sec" id="${id("how")}"><div class="gv-w">
 <div class="gv-head"><h2>${v.how.h} <span class="m">${v.how.h2}</span></h2></div>
 <ol class="vz-steps">
@@ -1493,7 +1524,7 @@ ${v.faq.groups.map(([, qs]) => `<div class="gv-faq-g">${qs.map(([q, a]) => `<det
 </div></section>
 <section class="gv-sec" id="${id("every")}"><div class="gv-w">
 <div class="gv-head"><h2>${l === "zh" ? "各目的地的签证规定" : "Visa rules for every destination"}</h2></div>
-<ul class="vz-dest">${[...VISA_DATA.places].sort((a, b) => a.name[0].localeCompare(b.name[0])).map(p => `<li><a href="/visas/${visaSlug(p)}">${esc(p.name[l === "zh" ? 1 : 0])}</a></li>`).join("")}</ul>
+<details class="vz-all"><summary>${l === "zh" ? `全部 ${VISA_DATA.places.length} 个目的地` : `All ${VISA_DATA.places.length} destinations`}</summary><ul>${[...VISA_DATA.places].sort((a, b) => a.name[0].localeCompare(b.name[0])).map(p => `<li><a href="/visas/${visaSlug(p)}">${esc(p.name[l === "zh" ? 1 : 0])}</a></li>`).join("")}</ul></details>
 </div></section>
 <section class="gv-end"><div class="gv-w">
 <h2><span class="m">${v.end.h}</span> ${v.end.h2}</h2>
@@ -1505,8 +1536,61 @@ infoPage({
   file: "site/visas.html", path: "/visas.html", title: "Travel visas, prepared for you", titleZh: "旅行签证，替你备好", type: "WebPage",
   desc: `See whether your passport needs a visa, and which one, from the government's own page. Odelia prepares it for you. ${VISA_DATA.countries} countries checked at the source.`,
   en: visaBody("en"), zh: visaBody("zh"), wide: true, image: ORIGIN + "/media/og-visas.jpg",
-  headExtra: `\n<link rel="preload" as="image" href="/media/customers-sky.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<script src="/visas.js" defer></script>\n<script src="/visas-pick.js" defer></script>\n`,
+  headExtra: `\n<link rel="preload" as="image" href="/media/customers-sky.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<link rel="stylesheet" href="/world.css">\n<script src="/visas.js" defer></script>\n<script src="/visas-pick.js" defer></script>\n<script src="/globe.js" defer></script>\n<script src="/world.js" defer></script>\n`,
   extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/visas.html#faq", mainEntity: VISA.en.faq.groups.flatMap(([, qs]) => qs).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
+});
+
+/* "Where can we all go?" (/together, 2026-12-24): the globe on a page of its own, so the link friends send opens on it and
+   shows its own picture in a chat. What the link carries and what is kept: docs/VISAS.md, "Where can we all go?". */
+const TOGETHER = {
+  en: { eye: "Placetta Visas", h1: "Where can we all go?", lead: "Add everyone's passport. The globe turns green where none of you needs a visa.",
+    how: { h: "Settle it in one link.", step: n => `Step ${n}`, rows: [
+      ["step-map", "Add the passports", "Yours and your friends'. Only which country, never a number."],
+      ["step-pen", "Send the link", "Everyone adds themselves and marks where they want to go. No account and no names."],
+      ["plane", "Get the visas", "Whoever needs one can have Odelia prepare it from the same page."]] },
+    faq: { h: "Questions friends ask", qs: [
+      ["Where do the answers come from?", "Where a government publishes its own list of who needs no visa, from that list. Everywhere else from a public record of entry rules, used only where it said the same in January 2025 and in December 2026. Open a place to see its rule and its government's page."],
+      ["Is it free?", "Yes. Placetta earns a fee only when someone has Odelia prepare a visa, and the page shows it before you pay."],
+      ["What do you keep?", "Which countries the passports are from and the places you mark. No names, no accounts, no passport numbers. A link nobody has used for 180 days is deleted."],
+      ["Does green mean safe?", "No. Green means no visa for a short visit. Read your own government's travel advice before you book."],
+      ["What if one of us has two passports?", "Try each one. Keep the one that turns more of the globe green."]] },
+    end: { h: "One of you needs a visa?", h2: "Odelia gets it ready.", cta: "Check my visa" } },
+  zh: { eye: "快哉签证", h1: "我们能一起去哪？", lead: "加上每个人的护照，地球仪上变绿的地方，你们都免签。",
+    how: { h: "一个链接就能定下来。", step: n => `第 ${n} 步`, rows: [
+      ["step-map", "加上护照", "你的和朋友的。只需要选国家或地区，不用填号码。"],
+      ["step-pen", "发出链接", "每个人自己加入，标出想去的地方。不用注册，也不用填姓名。"],
+      ["plane", "办好签证", "谁需要签证，就在同一个页面交给 Odelia 准备。"]] },
+    faq: { h: "朋友们常问的问题", qs: [
+      ["这些答案从哪里来？", "政府公布了免签名单的，依据就是那份名单；其他地方依据公开的入境规定记录，且只采用 2025 年 1 月与 2026 年 12 月两次一致的内容。点开一个地方，就能看到规定和该国政府的页面。"],
+      ["要收费吗？", "不收费。只有当有人请 Odelia 准备签证时，快哉才收取服务费，并且付款前会先显示金额。"],
+      ["你们会保存什么？", "只保存护照所属的国家或地区，以及你们标出的地方。没有姓名，没有账号，也没有护照号码。链接连续 180 天无人使用就会删除。"],
+      ["绿色代表安全吗？", "不代表。绿色只表示短期访问免签。预订之前，请先查看本国政府的旅行提醒。"],
+      ["如果有人持两本护照呢？", "两本都试一试，留下让地球仪更绿的那一本。"]] },
+    end: { h: "有人需要签证？", h2: "交给 Odelia 准备。", cta: "查签证" } },
+};
+const togetherBody = l => { const t = TOGETHER[l], i = l === "zh" ? 1 : 0; return `<section class="wd wd-top" id="world-${l}" data-world data-l="${i}"><div class="gv-w">
+${worldBlock(l, `<h1>${t.h1}</h1><p class="gv-sub">${t.lead}</p>`)}
+</div></section>
+<section class="gv-sec" id="how-${l}"><div class="gv-w">
+<div class="gv-head"><h2>${t.how.h}</h2></div>
+<ol class="vz-steps">
+${t.how.rows.map(([img, h, p], n) => `<li><img src="/img/visas/${img}.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><p class="gv-when">${t.how.step(n + 1)}</p><h3>${h}</h3><p>${p}</p></li>`).join("\n")}
+</ol>
+</div></section>
+<section class="gv-sec" id="faq-${l}"><div class="gv-w gv-split">
+<div class="gv-split-h"><h2>${t.faq.h}</h2></div>
+<div><div class="gv-faq-g">${t.faq.qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></div>
+</div></section>
+<section class="gv-end"><div class="gv-w">
+<h2><span class="m">${t.end.h}</span> ${t.end.h2}</h2>
+<div class="gv-ctas"><a class="gv-btn" href="/visas.html">${t.end.cta}</a></div>
+</div></section>`; };
+infoPage({
+  file: "site/together.html", path: "/together.html", title: "Where can we all go?", titleZh: "我们能一起去哪？", type: "WebPage",
+  desc: "Friends with different passports, one trip: add everyone's passport and see every place that lets all of you in without a visa. Free, no account.",
+  en: togetherBody("en"), zh: togetherBody("zh"), wide: true, image: ORIGIN + "/media/og-together.jpg",
+  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<link rel="stylesheet" href="/world.css">\n<script src="/visas.js" defer></script>\n<script src="/visas-pick.js" defer></script>\n<script src="/globe.js" defer></script>\n<script src="/world.js" defer></script>\n`,
+  extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/together.html#faq", mainEntity: TOGETHER.en.faq.qs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
 });
 
 /* One page per destination (/visas/<country>), Dec 18, 2026: the visas page answers in the browser, so search and AI
@@ -1664,6 +1748,7 @@ const visaThanks = l => {
 <section class="vt-next">
 <div class="vt-sec"><h2>${zh ? "Odelia 负责准备" : "Odelia is preparing it"}</h2><p>${zh ? "她用你的资料填写该国政府的官方表格，并对照官方页面核对每一行。" : "She fills the government's own form from your details, and checks every line against its official page."}</p></div>
 <div class="vt-sec"><h2>${zh ? "接下来会怎样" : "Know what to expect"}</h2><p>${zh ? "备好日期前，你会拿到全部材料，以及在官方网站提交的每一步。如果 Odelia 无法准备，服务费全额退还。" : "By the ready date you have everything, with each step to submit it on the government's own site. If Odelia can't prepare it, every dollar comes back."}</p></div>
+<div class="vt-sec" data-with hidden><h2>${zh ? "有人和你一起去吗？" : "Is anyone coming with you?"}</h2><p data-with-p></p><button type="button" class="vt-alt" data-with-send>${zh ? "发给同行的人" : "Send them the trip"}</button></div>
 <div class="vt-sec"><h2>${zh ? "客户支持" : "Customer support"}</h2><p class="vt-links"><a href="/help/">${zh ? "访问帮助中心" : "Visit Help Center"}</a><a data-mail href="mailto:support@placetta.com">${zh ? "联系快哉" : "Contact Placetta"}</a></p></div>
 </section>
 </div>`;
@@ -1923,7 +2008,7 @@ for (const lang of ["en", "zh", "hant"]) {
 }
 const MONEY_PATHS = MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant]);
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(FDA_PATHS), ...Object.values(WHY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/sponsor.html", "/visas.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(FDA_PATHS), ...Object.values(WHY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {

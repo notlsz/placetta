@@ -587,9 +587,11 @@ Odelia's answers and on the app's "Get a visa" sheet:
    Where the two readings disagree and a government's own page settles it, that page's words are given in the record's
    place, with the page (`GOV_SAYS`): Sri Lanka's ETA is asked for before the trip and not at the border, Americans,
    Canadians and Australians need a visa for Brazil, and Chinese and Indian travelers enter the Philippines without one for
-   14 days.
+   14 days. Added later that day: Americans stay in Qatar 90 days, Chinese travelers in Brazil 30, Brazilians and Turks enter
+   Indonesia, citizens of twelve European countries enter Vietnam until August 14, 2028, Indians get the Maldives' visa on
+   arrival, and Australians stay in Chile 90 days.
 4. **Neither**: "Odelia reads this one first", free. The rule moved between the two readings, or no record has a line for the
-   place (975 pairs, and the small territories). So is a trip where a government's list of who may use its e-visa names a
+   place (954 pairs, and the small territories). So is a trip where a government's list of who may use its e-visa names a
    passport that today's record lets in without one (Chinese travelers to Russia, Americans to Paraguay): a list of who may
    apply isn't a list of who must.
 
@@ -621,7 +623,7 @@ fee, how long it takes, what else to know, a row each with the page it stands on
 rests on. The visit topic goes to the front of the researcher's line with 20261224060000_visa_check.sql: 209 of 211 countries had
 never been looked at for it.
 
-**What isn't in the read log yet.** The twelve forms' pages and the four `GOV_SAYS` sentences were read on 2026-12-24 in the
+**What isn't in the read log yet.** The twelve forms' pages and the `GOV_SAYS` sentences were read on 2026-12-24 in the
 search engine's copy, not by the reader that stamps a proof. So they carry no "seen at source" stamp or day, and the nightly
 re-read doesn't watch them. Next: open each with the reader (`npm run proof:read`) and move them into the library as routes.
 
@@ -668,7 +670,9 @@ function with the monitor key, from SQL. It keeps nothing and answers with what 
 ## Read while you wait (2026-12-24)
 
 One trip in five on /visas has no answer to give: the rule moved between the two readings of the record, or no record has a
-line for the place (10,693 of them can be read; the rest are under an embargo or a law on paid advice). The page said "Odelia
+line for the place (about 10,700 of them can be read; the rest are under an embargo or a law on paid advice). Most of those are
+between small territories: of 6,016 trips between the 69 passports that travel most and the 93 places they go most, 98.7%
+are answered at once (`node scripts/visa-ahead.mjs`). The page said "Odelia
 reads this one first, free", took an email, and nobody could write back. Now the traveler presses "Read it now":
 
 - the visa function's `ask` (no order, no email, only the two country codes) goes to `visa_read_ask`
@@ -707,3 +711,60 @@ nothing was found is tried twice a day at most, so a robot can't run up the bill
 paid for and never opened, and every question left on a page in the last week: since when, by when, what to do, which table.
 Every half hour .github/workflows/waiting.yml asks whether anyone is waiting and opens an issue when someone new is, so GitHub
 writes to the owner with no mail of ours. The repository is public: the issue and its log say only that someone waits.
+
+## Where can we all go? (2026-12-24)
+
+The founder: "Make it 100,000x better people use us, tell their friends because ours is just so easy to use." A visa answer is
+looked up once and forgotten. The question a group of friends really has is where all of them can go, and no two of them can
+work it out from their own passport. So the page answers that one, and the answer is a thing to send.
+
+**What a traveler sees.** On /visas, right under the search, a globe (`site/globe.js`, `site/world.js`, `site/world.css`): green
+where their passport needs no visa, mint where it is done online or on arrival, white where the visa comes first, and the number
+of each. A friend's passport takes two taps, and the globe turns to what works for everyone: 113 places need no visa on an
+American passport, 44 on a Chinese one, 33 on both. A place opens a card with what each person needs, a heart, and the way to
+the rule or to Odelia preparing that visa. The search says it before anything is tapped, too: a word on every shortcut and beside
+every place in the list ("No visa", "e-Visa", "Visa first"), and "Bali" or "清迈" finds its country.
+
+**What they send.** "Invite friends" opens the phone's own share sheet with `placetta.com/together#`, ten letters and the passports
+so far (`#k3v9x2m7qa.US.CN`): whoever opens it adds their own passport in their own language and marks where they want to go, and
+everybody's globe turns within seconds. "Save the picture" draws the globe on its greenest side, the count and a code that opens the
+trip, for WeChat, where a picture travels and a link doesn't. Inside an app's own browser a download goes nowhere, so there the
+picture is pressed and held, and it is in its own address so that this saves it; an iPhone keeps it from its share sheet. No account,
+no names.
+
+**A link that always opens.** The ten letters are the trip as it changes, on our server; the passports beside them are the trip as it
+was when it was sent. Where the server can't be reached, or no longer has the trip, the link opens on those, and whoever adds their
+passport begins the trip again under the same ten letters, so everyone with the link still meets there.
+
+**One rule.** Every color is `WAY` in `site/visas.js`, the same answer the search gives, in one word; `npm run test:globe`
+compares 54,250 of them. For several people the one with the most to do decides. A place with no settled record is never green:
+the line under the globe says how many there are, and how many turn a passport away. "Do not travel" places come last in the row.
+
+**What is kept.** The trip's ten letters, for each person a country code, the places they marked, and a key made on their phone
+that is never shown to anyone (`public.visa_groups`, `visa_group_people`, 20261225010000_visa_groups.sql). No name, no email, no
+passport number, no address. One function reads and writes it (`visa_group`): twelve people a trip, 240 changes an hour on a link,
+forty new links an hour from one address, 4,000 a day in all, and a trip nobody opens for 180 days is deleted. An empty or failed
+answer never takes anyone off the screen.
+
+**The map.** `site/data/world.json` (27 KB as sent) is made by `npm run site:world` from Natural Earth's public-domain shapes
+(world-atlas, 50m), with the places the visa library names: France's overseas departments, Svalbard and the Caribbean
+Netherlands stand on their own, Crimea with Ukraine. It is drawn on a plain canvas, 16 ms a frame on a phone-sized screen with no
+graphics card, holds still when less motion is asked for, and draws nothing while it is off the screen. The faces are
+Microsoft's Fluent emoji (MIT, `site/img/friends/LICENSE`).
+
+**Not done.** What a visa already in a passport opens elsewhere (a valid US visa admits its holder to a dozen countries): it needs
+each government's own page first. Two passports held by one person: the page says to try each and keep the one that turns more
+of the globe green.
+
+## Read ahead (2026-12-24)
+
+Of the trips people take most, 77 have no settled answer. Odelia now reads those before anyone asks: `visa_tick` starts the next
+one when nobody is waiting for a reading of their own (`visa_ahead`, `visa_ahead_next`, 20261225020000_visa_ahead.sql), twelve a
+day at most, about $1.20, and each again after three weeks. What a reading settles goes to the globe, the shortcuts and the list
+(`visa_ways`), for everyone on that passport. After a change to the library, `node scripts/visa-ahead.mjs` prints the list again.
+
+**Held to the record.** A reading comes down to one word (`Way` in src/visas/checked.ts). Where today's public record
+(`supabase/functions/research/late.json`, written with the library) says otherwise, or the sentence is about somebody else ("all
+tourists from outside Africa must"), the reading is kept as part of an answer and settles nothing (`heldTo` in
+supabase/functions/research/logic.ts). On December 24 a page for travelers from outside Africa had told Nigerians they need an
+authorization for Kenya, which lets them in without one.
