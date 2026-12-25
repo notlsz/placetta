@@ -21,7 +21,9 @@ let CONV = null;
 /** OpenCC reads 天后 (the goddess) and 元后 (an empress) as words, so the search pages said "提交申請 22 天后即可開業" and
  *  "超過 100 美元后" in Simplified 后 (Dec 9, bug hunt). The same rule as site/hant.js after() and src/hantText.ts hantAfter. */
 export const hantAfter = s => s.replace(/([0-9\uFF10-\uFF19一二三四五六七八九十百千万萬两兩几幾数數半多今明昨前每那这這当當整聊些个個第期拜]\s*)天后(?![宫宮站庙廟诞誕娘古])/g, "$1天後")
-  .replace(/([0-9\uFF10-\uFF19十百千万萬美港欧歐加澳日新台韩韓坡币幣]\s*)元后/g, "$1元後");
+  .replace(/([0-9\uFF10-\uFF19十百千万萬美港欧歐加澳日新台韩韓坡币幣]\s*)元后/g, "$1元後")
+  // a visa or a signature (免簽, 落地簽, 要求簽證), never a label or a lot (標籤, 抽籤): OpenCC wrote 免籤 (2026-12-25)
+  .replace(/(.?)籤(?=(.?))/g, (m, a, b) => /[標書抽牙竹便價藥木棉搖吊浮掛中靈詩]/.test(a) || (a === "求" && b !== "證") || /[詩筒文條]/.test(b) ? m : a + "簽");
 /** The cn → tw converter from the site's own copy of OpenCC (site/vendor/opencc-cn2t.js). */
 export function toHant(s) {
   if (!CONV) {

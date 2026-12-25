@@ -15467,3 +15467,123 @@ Why: 18px is less than the difference between two fonts, and a visitor's phone p
 Rule: a fact in a narrow box is written short enough to keep a quarter of the box free, and what qualifies it (the time
 zone) goes in its label. A browser test that measures words starts its browser with --font-render-hinting=none, as
 visitors' browsers do. A suite that is new to CI is tried there from a side branch first: that is what found this.
+## 2026-12-24: two new properties read a built file, and the nightly walk stopped before one of them ran
+What was wrong: the two properties added with the plan handoff ("every city the website offers", "a city alone says where
+and not what") read `site/guides/plan/index.json`, which the build writes and the repository doesn't hold. CI builds the
+guides before `npm run test:lessons`; the nightly walk (.github/workflows/flows-nightly.yml) never did. Its
+`test:lessons` stopped on the missing file at 15:13 UTC, so not one of 725 properties was checked that night, and
+"Nightly flow walk failing" (#281) stayed open on a product that had nothing wrong.
+Why: the same mistake as 2026-12-23 ("a new check passed on a built tree"), one step along. That rule was written for a
+check that names a file; these checks read one, and they were run where CI runs them, not everywhere the suite runs.
+Rule: a suite runs in every workflow that names it, and each of those builds what the suite reads. A job that runs a
+check reading a file under site/guides/ builds the guides first (`npm run beam && npm run site:check && npm run
+guides:build`), and a property holds that over every workflow, so the next check that reads a built file is caught in
+CI on the push that adds it.
+
+## 2026-12-24: a firewall's page stood where an agency's page is, and the nightly sweep called the rule changed
+What was wrong: "Quality sweep: facts to re-read" listed hk-mpf-enrol as high: the words "employers are required to
+enrol both their full-time and part-time employees" not on the MPFA's page. They are: the re-read found them the same
+day. What the sweep got was 730 bytes, answered 200: "This page can't be displayed. Contact support for additional
+information. The incident ID is: N/A.", the site's firewall refusing that reader (read the same from here just after 01:00 UTC
+on 2026-12-25).
+Why: two readers each keep their own list of what a refusal looks like. The re-read's (`WALL` in
+scripts/eval/proof-read.py) had "incident id"; the sweep's (`blocked` in src/qa/sweep.ts) did not, and a short page
+with no script that lacks the sentence is, rightly, a changed rule.
+Fix: the sweep knows the firewall's page (by either of its two sentences, on a page under 20,000 characters): a page
+not read, low while the sentence is fresh and a person's three weeks before it lapses.
+Rule: a refusal one reader learns, the other learns in the same commit, and the property asks both readers about the
+page as it was served. A page that really dropped the sentence, short or long, is still a changed rule.
+
+## 2026-12-25: a walk read the first screen before the page's late script had run, and CI went red on a page that was right
+What was wrong: CI on 59259cd failed `npm run test:doors` on one line of 204: "a small phone, in Chinese: the FDA's
+door counts the days left", with nothing where "剩 7 天" stands. The same walk passed here twice on CI's Chromium.
+Why: the landing's script runs late by design (site/late.js: after the first paint and its fonts, at the first touch,
+or after 2.5 seconds) and writes the days on the door when it does. The walk opened the page and read it after a fixed
+900 ms: enough on most machines, not on a busy one. The next line passed because a press starts the script.
+Fix: the walk's `open` waits for the page's own word that its late scripts have run (`window.placettaLate`), then
+reads.
+Rule: a walk that reads what a late script writes waits for the page's signal, never a number of milliseconds. A page
+that defers work says when it is done, and its tests ask it.
+## 2026-12-24: a page for other people's travelers answered for ours (one reading on production, corrected)
+What was wrong: Odelia read that a Nigerian traveler needs an authorization for Kenya. The words were Kenya's own, on a page for
+tourists from outside Africa. Kenya lets Nigerians in without one, and today's public record says so.
+Why: the checks asked whether a sentence is about everybody or about this passport. "All visitors must have an approved eTA" is
+about everybody, and nothing asked who the page it stands on is for, or what the record already says.
+Rule: a reading is held against the record before it settles anything: where the two disagree it is shown as part of an answer and
+colors nothing. A page whose address or sentence says who it leaves out doesn't answer for the people it leaves out.
+
+## 2026-12-24: an empty reply took everyone off the trip (caught before it was live)
+What was wrong: the page a group of friends shares asks the server who is on the trip every eight seconds. A reply with nobody in it
+cleared the screen, for the person who had just added everyone.
+Why: "nobody" and "I don't know" came back in the same shape, and the page believed both.
+Rule: an empty answer to "what is there?" never removes what a person put on the screen. Only an answer that names what is left does.
+
+## 2026-12-24: the globe said "visa first" where nobody had read a rule (caught before it was live)
+What was wrong: three small territories were white on the globe, "visa first", with no record behind them.
+Why: the rule that puts a color on an answer had a last line, "otherwise a visa", and what reached it was not a visa but a gap.
+Rule: the last line of a rule that turns facts into words is "we don't know". A color, a word or a price needs a fact of its own.
+
+## 2026-12-24: 33 places with a broken flag (caught before it was live)
+What was wrong: the picker lists 250 places and 33 of them, Guam to the Åland Islands, had no picture: an empty square beside the name.
+Why: the flags were made for the passports, and a list of places is longer than a list of passports.
+Rule: a set of pictures is made from the list that shows them, and its check reads that list.
+
+## 2026-12-24: a script shared by two pages took the second one's address (caught before it was live)
+What was wrong: the header's button on /visas goes to the search on that page (#check-en). The friends page runs the same script and has
+no such search, so the button would have led nowhere and replaced the ten letters that are the trip.
+Why: the script was written for one page and never asked which page it was on. Beside it, Macau's code was turned from the page's MAC
+to the more usual MO on its way to a table that keeps MAC, so that passport would have heard nothing of what was read for it.
+Rule: a script that moves to a second page is read once for what it assumes of the first. A code is sent as the page writes it, or
+changed in the one place that keeps it.
+
+## 2026-12-24: a test that forgave what it was there to catch
+What was wrong: Escape closed a place on the globe only while the focus was on the globe. Safari leaves the focus on the page when a
+link is pressed, so there it did nothing. The test pressed Escape and, if the card was still open, pressed its x and called that closed.
+Why: the way out was written while the test was being made to pass, and the "or" stayed.
+Rule: a check holds one thing. A second way to pass is a second check, with its own name.
+
+## 2026-12-24: an old script answered to a new one's name (caught at once)
+What was wrong: a helper that adds today's lessons was to be written over yesterday's file of the same name. The write was refused, the
+next command ran the file anyway, and yesterday's seven lessons went into this file a second time.
+Why: the two commands were sent together, and the second didn't depend on the first having worked.
+Rule: a command that runs what the one before it wrote is joined to it, so it stops when that stops. A helper that adds to a file
+first checks that what it adds isn't there.
+
+## 2026-12-24: a link only our server could open (caught before it was live)
+What was wrong: a trip's link was ten letters, and what they stood for was kept on our server. The page made the letters itself so the
+share sheet could open at once, and said nothing if the server never heard of them. On a network that can't reach it (many in
+mainland China, some offices), the person sent a link that opened on nothing.
+Why: "works with no server" had been tested for the person who makes the trip and never for the one who gets the link.
+Rule: a link carries enough to open by itself, and the server makes it better. What is sent is tested from the other end, with the
+server off.
+
+## 2026-12-24: a picture that couldn't be saved where most of them are sent (caught before it was live)
+What was wrong: "Save the picture" is a download, and inside WeChat's own browser a download does nothing and says nothing. On an iPhone
+it goes to Files, where nobody looks for a picture.
+Why: it was tried in a phone-sized Chrome.
+Rule: a thing made to be sent is tried where it is sent. Inside another app's browser the picture is pressed and held, which works only
+when it is in its own address (data:), and the page says so; an iPhone keeps it from its share sheet.
+
+## 2026-12-25: a visa sold to somebody who may already hold what does in its place
+What was wrong: a Chinese or Indian traveler going to Mexico was offered a Mexican visa for $49. Mexico asks for none from anybody who
+holds a valid United States visa, and most of our visitors on those passports live in the United States. Nobody had bought one.
+Why: the question was "does this passport need a visa?", and the answer was right for the passport. What else is in it was never asked.
+Rule: before a price, the page asks whatever would make the thing unnecessary. A rule read about one country is read to its
+exceptions, and an exception most of our customers fall under is a question on the page, not a line in its notes.
+
+## 2026-12-25: every Traditional visa page called visa-free a label
+What was wrong: in Traditional, 免签 (visa-free) read 免籤, 落地签 read 落地籤, and 要求签证 (requires a visa) read 要求籤證. 籤 is a label or
+a lot drawn at a temple; a visa is 簽. It was on /visas, the country pages and the Traditional home page, for readers in Hong Kong
+and Taiwan, since the day those pages had Chinese.
+Why: OpenCC gives 签 alone the wrong one of its two characters and reads 求签 (to draw lots) inside 要求签证. The tests held 簽證, the
+one spelling the dictionary gets right.
+Rule: a character that splits in two is tested in the words the page is about, alone and beside its neighbors, not in one compound.
+The three converters carry one rule for it, as they do for 後 (hantAfter).
+
+## 2026-12-25: one of two lists, again (caught by the push)
+What was wrong: two functions the public may call were added to the list in the test and not to the list `security_posture()` reads
+every night on the live database. It would have raised a task about both, every night, for nothing.
+Why: the lesson of December 23 says to run the whole database suite on the day a function is written. The files that seemed to be
+about it were run, and the one that failed is named after something else.
+Rule: the database suite is run whole. Two lists that must agree are compared by a check that needs no database
+(`npm run test:lessons`, "what the public may call is the same list every night and in the tests").

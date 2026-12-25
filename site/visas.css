@@ -302,7 +302,7 @@ html[lang^="zh"] .vz-stamp{font-family:var(--zh);font-size:12px;letter-spacing:.
 .gv .vz-price { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; }
 .gv .vz-price div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0; }
 .gv .vz-price dt { margin: 0; font-size: 15px; line-height: 22px; color: var(--fg2); }
-.gv .vz-price dt { flex: 1 1 52%; min-width: 0; }
+.gv .vz-price dt { flex: 1 1 52%; min-width: min-content; }
 .gv .vz-price dd { flex: 0 1 auto; min-width: 0; text-wrap: balance; margin: 0; font-size: 15px; line-height: 22px; color: var(--fg); text-align: right; }
 .gv .vz-price .vz-price-due { margin-top: 4px; padding-top: 14px; box-shadow: inset 0 1px 0 rgba(20, 20, 19, .08); }
 .gv .vz-price .vz-price-due dt, .gv .vz-price .vz-price-due dd { font-size: 16px; font-weight: 600; color: var(--fg); }
@@ -428,14 +428,12 @@ html[lang^="zh"] .gv .vt h2 { font-size: 20px; font-weight: 600; line-height: 1.
 .gv .vd-table th { padding: 0 16px 10px 0; font-size: 13px; font-weight: 600; color: var(--fg2); text-align: left; vertical-align: bottom; }
 .gv .vd-table td { padding: 14px 16px 14px 0; vertical-align: top; color: var(--fg); box-shadow: inset 0 1px 0 rgba(20, 20, 19, .1); }
 .gv .vd-table td:first-child { font-weight: 600; }
+.gv .vd-us { margin: 0 0 16px; font-size: 17px; line-height: 1.6; color: var(--fg); }
 .gv .vd-quote { margin: 0 0 20px; }
 .gv .vd-quote blockquote { margin: 0; padding-left: 18px; box-shadow: inset 3px 0 0 #D97757; font-size: 17px; line-height: 1.6; color: var(--fg); }
 .gv .vd-quote figcaption { margin-top: 8px; padding-left: 18px; font-size: 13.5px; color: var(--fg2); }
 .gv .vd-fine { margin-top: 40px; font-size: 13px; line-height: 1.6; color: var(--fg3); }
 .gv .vd-more { margin-top: 12px; font-size: 15px; }
-.gv .vz-dest { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 24px; margin: 24px 0 0; padding: 0; list-style: none; }
-.gv .vz-dest a { font-size: 15px; color: var(--fg); text-decoration: none; }
-.gv .vz-dest a:hover { text-decoration: underline; }
 html[lang^="zh"] .gv .vd h1 { font-weight: 600; letter-spacing: 0; line-height: 1.25; font-size: clamp(30px, 4.4vw, 44px); }
 html[lang^="zh"] .gv .vd h2 { font-size: 22px; }
 .gv .vd-faq details { padding: 16px 0; box-shadow: inset 0 -1px 0 rgba(20, 20, 19, .1); }
@@ -481,6 +479,18 @@ html[lang^="zh"] .gv .vd h2 { font-size: 22px; }
 .gv .vt-said small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--fg2); overflow-wrap: anywhere; }
 .gv .vt-said a { color: inherit; }
 .gv .vt-save { width: 100%; margin-top: 32px; border: 0; cursor: pointer; }
+/* asked before a price: a US visa or green card that does for this trip */
+.gv .vz-have { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; grid-column: 1 / -1; margin: 2px 22px 22px; padding: 16px 18px; border-radius: 14px; background: #EEF7F1; }
+.gv .vz-have p { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 15px; line-height: 22px; color: var(--fg2); }
+.gv .vz-have b { font-size: 16px; font-weight: 600; color: var(--fg); }
+.gv .vz-have button { flex: none; box-sizing: border-box; height: 44px; margin: 0; padding: 0 20px; border: 0; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(20, 20, 19, .2); font: 500 15px/20px var(--sans); color: var(--fg); cursor: pointer; }
+.gv .vz-have button:hover { box-shadow: inset 0 0 0 1px var(--fg); }
+.gv .vz-have button:focus-visible, .gv .vz-no-us:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.gv .vz-no-us { justify-self: start; height: 36px; margin: 0; padding: 0; border: 0; background: none; font: 500 14px/20px var(--sans); color: var(--fg2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.gv .vz-no-us:hover { color: var(--fg); }
+@media (min-width: 860px) { .gv .vz-have { margin: 2px 28px 24px 30px; } }
+html[lang^="zh"] .gv .vz-have button, html[lang^="zh"] .gv .vz-no-us { font-family: var(--zh); }
+.gv .vt-sec button.vt-alt { width: 100%; margin-top: 16px; border: 0; cursor: pointer; }
 .gv .vt-save + .vt-note { margin-top: 12px; }
 @media (max-width: 560px) { .gv .vt-ans div { grid-template-columns: minmax(0, 1fr); gap: 4px; } .gv .vt-ans dd { justify-content: space-between; text-align: left; } }
 /* The trip, in the fewest steps (the founder, 2026-12-20: "make tell us your trip 9.5, as few steps as possible"): two

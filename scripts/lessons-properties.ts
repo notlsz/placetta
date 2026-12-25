@@ -761,7 +761,10 @@ forEvery("place: a city's name typed without its accents is still that city", WO
 {
   const cases: [string, string][] = [["提交申请 22 天后即可开业", "提交申請 22 天後即可開業"], ["支付工资超过 100 美元后 15 天内", "支付工資超過 100 美元後 15 天內"],
     ["超过 1 万美元后才须缴纳", "超過 1 萬美元後才須繳納"], ["今天后到期", "今天後到期"], ["几十天后", "幾十天後"], ["１０天后", "１０天後"], ["5 千元后", "5 千元後"],
-    ["半天后", "半天後"], ["星期天后", "星期天後"], ["天后宫", "天后宮"], ["天后站", "天后站"], ["歌坛天后", "歌壇天后"], ["皇后区", "皇后區"]];
+    ["半天后", "半天後"], ["星期天后", "星期天後"], ["天后宫", "天后宮"], ["天后站", "天后站"], ["歌坛天后", "歌壇天后"], ["皇后区", "皇后區"],
+    // 2026-12-25: every Traditional visa page said 免籤 (a label) for visa-free, and 要求籤證 for "requires a visa"
+    ["免签", "免簽"], ["你们都免签。", "你們都免簽。"], ["可办理落地签。", "可辦理落地簽。"], ["电子签", "電子簽"], ["喀麦隆要求签证的外国公民", "喀麥隆要求簽證的外國公民"], ["变更签证类型", "變更簽證類型"], ["免签，落地签", "免簽，落地簽"], ["已签的文件", "已簽的文件"],
+    ["标签", "標籤"], ["带标签的行", "帶標籤的行"], ["书签", "書籤"], ["抽签", "抽籤"], ["牙签", "牙籤"], ["求签", "求籤"], ["价签", "價籤"]];
   const run = spawnSync("node", ["--input-type=module", "-e", `const {toHant}=await import(${JSON.stringify(pathToFileURL("scripts/hant.mjs").href)});console.log(JSON.stringify(${JSON.stringify(cases.map(c => c[0]))}.map(toHant)))`], { encoding: "utf8" });
   const pages: string[] = run.status === 0 ? JSON.parse(run.stdout) : [];
   forEvery("script: the search pages' 繁 says 後 after a count, a day or an amount, and keeps 天后宫 hers", cases.map((c, i) => [...c, pages[i]] as const), ([hans, want, is]) =>
@@ -770,6 +773,8 @@ forEvery("place: a city's name typed without its accents is still that city", WO
   const rule = (s: string) => (s.match(/\[[^\]]+\]\\s\*\)天后\(\?!\[[^\]]+\]\)/) || [""])[0] + (s.match(/\[[^\]]+\]\\s\*\)元后/) || [""])[0];
   forEvery("script: site/hant.js, scripts/hant.mjs and src/hantText.ts carry the same 后 rule", [["hant.js", js], ["hant.mjs", mjs]] as const, ([f, s]) =>
     (rule(s) !== "" && rule(s) === rule(ts)) || `${f}'s 后 rule differs from src/hantText.ts hantAfter`);
+  const lot = (s: string) => (s.match(/\/\(\.\?\)籤\(\?=\(\.\?\)\)\/g, [^;]*?(\/\[標[^:]*\? m : a \+ "簽")/) || [])[1] ?? "";
+  forEvery("script: and the same 簽 rule", [["hant.js", js], ["hant.mjs", mjs]] as const, ([f, s]) => (lot(s) !== "" && lot(s) === lot(ts)) || `${f}'s 簽 rule differs from src/hantText.ts hantAfter`);
   forEvery("script: forHantReader's converter goes through hantAfter", [ts], (s) => !/made\.tw = w\.OpenCC\.Converter/.test(s) || "forHantReader stores OpenCC's bare converter");
 }
 
@@ -1260,8 +1265,19 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const rows = readFileSync("docs/LESSONS-TESTS.md", "utf8").split("\n").filter(l => l.startsWith("| ") && !l.startsWith("| Lesson")).map(l => l.split("|")[1].trim());
         const backlog = new Set<string>((JSON.parse(readFileSync("scripts/eval/lessons-backlog.json", "utf8")) as { missing: string[] }).missing);
         const covered = (h: string) => { const a = words(h); return rows.some(r => { const b = words(r); let n = 0; for (const w of a) if (b.has(w)) n++; return n / Math.max(1, Math.min(a.size, b.size)) >= 0.6; }); };
+        // a helper run twice put seven of yesterday's lessons in a second time (2026-12-24)
+        forEvery("lessons: no lesson is written twice", heads, h => heads.indexOf(h) === heads.lastIndexOf(h) || `${h}: twice in docs/LESSONS.md`);
         forEvery("lessons: every lesson has its row in LESSONS-TESTS.md, or is on the backlog, which only shrinks", heads, h =>
           covered(h) ? (!backlog.has(h) || `${h}: has its row now; take it off scripts/eval/lessons-backlog.json`) : backlog.has(h) || `${h}: no row in docs/LESSONS-TESTS.md`);
+      }
+      // Dec 25: two functions the public may call went on the test's list and not on the list security_posture() reads every
+      // night, so the live database would have raised a task about them. The two lists name the same functions.
+      {
+        const names = (sql: string, from: string, to: string) => { const i = sql.lastIndexOf(from); return i < 0 ? [] : [...sql.slice(i + from.length, sql.indexOf(to, i + from.length)).matchAll(/'([a-z_]+)'/g)].map(m => m[1]); };
+        const newest = readdirSync("supabase/migrations").filter(f => f.endsWith(".sql")).sort().reverse().map(f => readFileSync(`supabase/migrations/${f}`, "utf8")).find(t => t.includes("function public.security_posture() returns"))!;
+        const nightly = names(newest, "ok_fns text[] := array[", "]"), tested = names(readFileSync("supabase/tests/security_audit.sql", "utf8"), "and p.proname not in (", ")");
+        forEvery("database: what the public may call is the same list every night and in the tests", [...new Set([...nightly, ...tested, "world_says"])], n =>
+          !nightly.includes(n) ? `${n}: not in ok_fns, security_posture()'s newest migration` : tested.includes(n) || `${n}: not in supabase/tests/security_audit.sql`);
       }
       // Dec 5: a database check was renamed (videos joined the documents bucket) and the restore drill's list of checks
       // that can't pass on a restored copy still named it the old way, so CI's database job failed on a known limit.
@@ -6092,6 +6108,35 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   });
 }
 
+/* 2026-12-24: two properties added that day read site/guides/plan/index.json, which is built and never committed. CI builds
+   the guides first; the nightly walk didn't, so its test:lessons stopped on a missing file before one property ran. In
+   every workflow, a job that runs a check reading a built guides file builds the guides before it. */
+{
+  const pkg = JSON.parse(readFileSync("package.json", "utf8")).scripts as Record<string, string>;
+  const builds = /guides:build|npm run (?:-s )?guides\b|seo:all|npm run (?:-s )?seo\b/;
+  const expand = (name: string, seen = new Set<string>()): string[] => { if (seen.has(name) || !pkg[name]) return []; seen.add(name); return [pkg[name], ...[...pkg[name].matchAll(/npm run (?:-s )?([\w:-]+)/g)].flatMap(m => expand(m[1], seen))]; };
+  const buildsThem = (name: string) => builds.test(`npm run ${name}`) || expand(name).some(c => builds.test(c));
+  // the script files a stage runs that read a file under site/guides/ without asking whether it is there
+  const readers = (name: string) => buildsThem(name) ? [] : [...new Set(expand(name).flatMap(c => [...c.matchAll(/scripts\/[\w./-]+\.(?:ts|mjs)/g)].map(m => m[0])))].filter(f => {
+    try { return readFileSync(f, "utf8").split("\n").some(l => /["'`]site\/guides\//.test(l) && /readFileSync|\bread\(/.test(l) && !/existsSync/.test(l)); } catch { return false; } });
+  const runs: [string, string, string, string, boolean][] = [];
+  for (const f of readdirSync(".github/workflows").filter(f => /\.ya?ml$/.test(f))) {
+    const wf = readFileSync(`.github/workflows/${f}`, "utf8"), jobs = wf.slice(Math.max(0, wf.search(/^jobs:/m))).split(/^(?=  [\w-]+:\s*$)/m);
+    for (const job of jobs) {
+      const lines = job.split("\n"); let built = false;
+      for (const l of lines) {
+        if (/^\s*#/.test(l)) continue;
+        const names = [...[...l.matchAll(/npm run (?:-s )?"?([\w:-]+)/g)].map(m => m[1]), ...(/for t in ([^;]+); do/.exec(l)?.[1].trim().split(/\s+/) ?? [])];
+        for (const n of names) { if (buildsThem(n)) built = true; else for (const r of readers(n)) runs.push([f, lines[0].trim(), n, r, built]); }
+        if (builds.test(l)) built = true;
+      }
+    }
+  }
+  forEvery("fresh checkout: every workflow job that runs a check reading a built guides file builds the guides before it (ci.yml, flows-nightly.yml)",
+    runs.some(r => r[0] === "flows-nightly.yml") && runs.some(r => r[0] === "ci.yml") ? runs : [["", "", "", "the checks that read site/guides/ weren't found in ci.yml and flows-nightly.yml", false] as [string, string, string, string, boolean]],
+    ([f, job, n, r, built]) => built || `${f}, ${job} npm run ${n}: ${r} reads site/guides/ and nothing built it first (npm run beam && npm run site:check && npm run guides:build)`);
+}
+
 /* 2026-12-24: the website handed over "San Jose", the app reads "San Jose, CA", and everyone who asked for a plan in 53 US
    cities was shown a password form. Every city the home page and the guides offer is read by the app, and the plan for
    every kind of business there holds licenses, in the words each page hands over. */
@@ -6170,6 +6215,28 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   forEvery("the walk: a flow that stops says how long the page went without answering", ["entryTypes: [\"longtask\"]", "__qaFroze", "the page didn't answer for", "the page isn't answering at all"], w => walk.includes(w) || `scripts/qa-walk.mjs no longer has ${w}`);
 }
 
+// 2026-12-24: a firewall's own page stood where Hong Kong's MPF page is, answered 200, and the nightly sweep called the
+// rule changed ("Quality sweep: facts to re-read", high). The re-read's reader knew that page as a wall; the sweep's didn't.
+{
+  const FIREWALL = `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><META HTTP-EQUIV="CONTENT-TYPE" CONTENT="TEXT/HTML; CHARSET=utf-8"/><title>Error</title></head><body><H2>Error</H2><table summary="Error" border="0" bgcolor="#FEEE7A" cellpadding="0" cellspacing="0" width="400"><tr><td><table summary="Error" border="0" cellpadding="3" cellspacing="1"><tr valign="top" bgcolor="#FBFFDF" align="left"><td><STRONG>Error</STRONG></td></tr><tr valign="top" bgcolor="#FFFFFF"><td>This page can't be displayed. Contact support for additional information.<br/>The incident ID is: N/A.</td></tr></table></td></tr></table></body></html>`;
+  const LONG = "The Authority reviews each scheme every year and publishes what it finds. ".repeat(300);
+  const cases: [string, string, boolean][] = [
+    ["the firewall's page as served", FIREWALL, true],
+    ["the same page with a typographic apostrophe and an incident number", FIREWALL.replace("can't", "can\u2019t").replace("N/A", "7734002291155"), true],
+    ["the same page with the apostrophe as an entity and no incident line", FIREWALL.replace("can't", "can&#39;t").replace(/<br\/>The incident ID is: N\/A\./, ""), true],
+    ["a short page that says the scheme ended", "<html><body><p>The enrolment scheme has ended.</p></body></html>", false],
+    ["a full page that no longer says it", `<html><body><p>${LONG}</p></body></html>`, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([bool(m.walled(t)) for t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => c[1])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("sweep: a firewall's own page where an agency's page is (answered 200) is a page not read, never a changed rule, and a page that really dropped the sentence still is one", cases.map((c, i) => [...c, got[i]] as const), ([name, t, wall, is]) => {
+    const proof = (checked: string) => ({ id: "hk-mpf-enrol", url: "https://www.mpfa.example.hk/employers-enrolment-for-employees", quote: "employers are required to enrol both their full-time and part-time employees", checked });
+    const fresh = sweepFinding(proof("2026-12-24"), { status: 200, text: t }, "2026-12-24"), old = sweepFinding(proof("2026-10-01"), { status: 200, text: t }, "2026-12-24");
+    const held = sweepFinding(proof("2026-12-24"), { status: 200, text: `<html><body><p>${LONG} Except for exempt persons, ${proof("").quote} aged 18 to 64.</p></body></html>` }, "2026-12-24");
+    const ok = wall ? fresh?.kind === "unreachable" && fresh.severity === "low" && old?.kind === "unreachable" && old.severity === "medium" && is === true
+      : fresh?.kind === "drift" && fresh.severity === "high";
+    return (ok && held === null) || `${name}: sweep ${fresh?.kind}/${fresh?.severity} and ${old?.kind}/${old?.severity} when old, proof-read walled ${is}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

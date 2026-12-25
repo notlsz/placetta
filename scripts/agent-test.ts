@@ -4580,6 +4580,29 @@ async function contactByFactForStore() {
   ok(!labelSaysWhose(two, "Phone") && !labelSaysWhose(two, "Address") && !labelSaysWhose(two, "地址") && !labelSaysWhose(two, "营业时间") && labelSaysWhose(two, "Mailing address") && labelSaysWhose(two, "Flushing address") && labelSaysWhose(two, "Landlord phone") && labelSaysWhose(two, "Legal name"), "which labels say whose they are");
   ok(ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "Flushing" } as never, "remember", { label: "Flushing phone", value: NEW }, two) && !ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "Flushing" } as never, "remember", { label: "San Jose phone", value: NEW }, two),
     "a Never on changing the Flushing store stops this way in too, and only for that store");
+  // item 105: a store's bot's reads with no store named read its own store; the main Odelia's still read every store
+  {
+    const read = (tool: string, input: Record<string, unknown> = {}, o: Record<string, unknown> = child) => agent({ ws: twoJob, prompt: "Where do we stand?", script: [() => ask([tool, input]), () => say("Here it is.")], ...o } as Parameters<typeof agent>[0]).then(r => callNamed(r, tool)[0]);
+    const SJ = "San Jose, First St", FL = "Flushing, Main St";
+    const chk = await read("store_checks"), chkAll = await read("store_checks", {}, {});
+    const names = (c: typeof chk) => new Set(((c.parsed?.checks ?? []) as { store: string }[]).map(k => k.store));
+    ok(chk.ok && chk.parsed?.only_store === SJ && names(chk).size === 1 && names(chk).has(SJ), "a store's job: store_checks with no store_id reads its store alone, and says so", chk.parsed);
+    ok(names(chkAll).has(FL) && names(chkAll).has(SJ) && chkAll.parsed?.only_store === undefined, "without a store's job, store_checks still reads every store (the test would pass without item 105 only here)");
+    const prog = await read("check_progress"), progAll = await read("check_progress", {}, {});
+    const progApps = (c: typeof prog) => ((c.parsed?.applications ?? []) as { id: string }[]).map(a => a.id);
+    ok((prog.parsed?.store as { id?: string } | undefined)?.id === "sj" && progApps(prog).join() === "sj-health" && prog.parsed?.only_store === SJ, "a store's job: check_progress reads its store's applications only", prog.parsed);
+    ok(progApps(progAll).length === 2 && progAll.parsed?.store === undefined, "without a store's job, check_progress reads both stores");
+    const stand = await read("where_we_stand"), standAll = await read("where_we_stand", {}, {});
+    ok(stand.ok && !JSON.stringify(stand.parsed?.places).includes("Flushing") && !/New York/.test(JSON.stringify(stand.parsed?.places)) && stand.parsed?.only_store === SJ, "a store's job: where_we_stand stands for its store's place alone", stand.parsed);
+    ok(/New York|Flushing/.test(JSON.stringify(standAll.parsed?.places)), "without a store's job, where_we_stand names every place", standAll.parsed);
+    const val = await read("value_report");
+    ok(val.ok && val.parsed?.store === SJ && val.parsed?.stores === undefined, "a store's job: value_report is its store's", val.parsed);
+    const rec = await read("city_records"), recAll = await read("city_records", {}, {});
+    ok(rec.ok && rec.parsed?.address === sj.address, "a store's job: city_records with no store or address reads its store's address", rec.parsed);
+    ok(!recAll.ok, "without a store's job, city_records with nothing named still asks for a store or an address");
+    const other = await read("store_checks", { store_id: "fl" });
+    ok(names(other).size === 1 && names(other).has(FL) && other.parsed?.only_store === undefined, "a store's job: store_id given still reads that store", other.parsed);
+  }
 }
 // A store's phone or hours said to Odelia (docs/AUTONOMY.md item 78, 2026-12-19): update_store takes them and the
 // correction reaches the store and every open line that held the old one, in one call, as the store's page does.

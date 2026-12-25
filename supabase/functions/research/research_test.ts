@@ -1,10 +1,10 @@
 // What the world researcher keeps, and what it throws away (logic.ts). No network: a small world of pages and a model
 // that answers what each test tells it to.
-import { addressesIn, agreed, alike, checkSystem, checkUser, dated, ENOUGH, type Fact, type Held, type IO, kindOf, numbersOf, numbersStand, official, pickSystem, pickUser, research, saysPlace, saysWhom, toldBy, unfit, verified, visitLens, wholeOf, zhMarks } from "./logic.ts";
+import { addressesIn, agreed, alike, checkSystem, checkUser, dated, ENOUGH, type Fact, type Held, heldTo, type IO, kindOf, numbersOf, numbersStand, official, pickSystem, pickUser, research, saysPlace, saysWhom, toldBy, unfit, verified, visitLens, wholeOf, zhMarks } from "./logic.ts";
 import { LISTS, nationals, UNDER } from "./nationals.ts";
 import { groupsOf, passages } from "../_shared/web/read.ts";
 import VISAS from "../../../site/data/visas.json" with { type: "json" };
-import { checkedOf, pageOf } from "../../../src/visas/checked.ts";
+import { checkedOf, pageOf, wayOf } from "../../../src/visas/checked.ts";
 import { type Net, Reader } from "../_shared/web/open.ts";
 
 const eq = (a: unknown, b: unknown, m = "") => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m}\n got ${JSON.stringify(a)}\nwant ${JSON.stringify(b)}`); };
@@ -204,6 +204,35 @@ Deno.test("an answer says whose passport it is about: how a visa is applied for,
   const no: string[] = []; agreed({ pairs: [{ ...yes(1).pairs[0], acts: false, reach: "Accra" }, { ...yes(2).pairs[0], old: true }] }, [f[0], f[0], f[0]], "", (_x, why) => no.push(why)); eq(no, ["acts, reach: Accra", "old", "no answer"], "whoever tries a trip by hand is told why a sentence wasn't signed");
 });
 
+Deno.test("an answer in one word for the globe, from what governments wrote on 2026-12-25", () => {
+  const way = (...says: string[]) => wayOf(says.map((say_en) => ({ say_en, answers: true })));
+  eq(way("US nationals may enter Qatar for 90 days without a visa."), { k: "free", days: 90 }, "Qatar");
+  eq(way("Chinese citizens visiting Brazil for tourism, business, crew duty, transit, or artistic or sports activities need no short-stay visa; the exemption does not cover work.",
+    "Chinese nationals staying over 30 days per migratory year, or for other purposes, must apply for a visa through the Visa Center appointment portal."), { k: "free" }, "a longer stay's visa isn't a visitor's");
+  eq(way("Indian citizens are exempt from needing a visa to enter Malaysia until 31 December 2026."), { k: "free" }, "a date isn't a number of days");
+  eq(way("From 17 September 2025, Australian citizens do not need a visa to enter Chile for less than 90 days."), { k: "free", days: 90 }, "Chile");
+  eq(way("From 3 July 2025, Indonesia's immigration ministry lets holders of Brazilian and Turkish passports visit without a visit visa."), { k: "free" }, "Indonesia");
+  eq(way("The visa exemption for citizens of 12 countries, including the Netherlands, applies from 15 August 2025 to the end of 14 August 2028."), { k: "free" }, "Vietnam");
+  eq(way("Suriname replaced the visa with an Entry Fee; travelers need no visa but must pay it and show the voucher at airline check-in."), { k: "free" }, "Suriname");
+  eq(way("Tourist visas are granted to tourists of all nationalities on arrival, so no pre-approval is needed for the visa."), { k: "easy", by: "arr" }, "the Maldives");
+  eq(way("Singapore nationals, like most foreign nationals, must get an Electronic Travel Authorization (ETA) before arriving in Sri Lanka."), { k: "easy", by: "eta" }, "Sri Lanka");
+  eq(way("Mexican citizens must apply for an e-visa before they travel."), { k: "easy", by: "evi" }, "an e-visa");
+  eq(way("Chinese passport holders must get a visa before any visit to Japan."), { k: "first" }, "Japan");
+  eq(way("Nobody may enter without a visa."), { k: "first" }, "a no isn't a yes");
+  eq([way("The visa costs US$50."), way("Citizens of Kenya need no visa.", "Every visitor needs a visa."), way()], [null, null, null], "nothing plain, or two things at once, is no answer");
+});
+Deno.test("a reading is held against today's record: what is said of everyone and isn't so for this passport is no answer", () => {
+  const f = keep(pick({}))[0], say = (say_en: string, url = "https://immigration.go.ke/eta/") => ({ ...f, say_en, url, answers: true }), ng = nationals("NG", "Nigeria");
+  // Nigeria to Kenya, read on production on 2026-12-25, from a page for tourists from outside Africa: Kenya lets Nigerians in without one
+  const eta = "All visitors, including infants and children, must have an approved eTA before starting their journey to Kenya.", why: string[] = [];
+  eq(heldTo([say(eta, "https://etakenya.go.ke/apply/tourist-outside-africa?type=tourist")], "E", "NG", ng, (_x, w) => why.push(w)), { facts: [], way: null }, "a page for others");
+  eq(heldTo([say(eta), { ...say("It costs $30."), answers: false }], "E", "NG", ng, (_x, w) => why.push(w)).facts.length, 1, "and one said of everyone, where the record lets them in; the fee stays");
+  eq(why, ["a page for travelers from elsewhere", "today's record says otherwise"], "each said why");
+  eq(heldTo([say(eta)], "t", "US", nationals("US", "United States")).way, { k: "easy", by: "eta" }, "an American needs it, and both say so");
+  const own = heldTo([say("Nigerian citizens must have an approved eTA.")], "E", "NG", ng); eq([own.facts.length, own.way], [1, null], "a sentence that names them stands, and the globe waits");
+  eq(heldTo([say("US nationals may enter Qatar for 90 days without a visa.")], "a", "US", nationals("US", "United States")).way, { k: "free", days: 90 }, "on arrival or none: nothing to do before the trip either way");
+  eq(heldTo([say("Every visitor needs no visa.")], undefined, "US", "").way, { k: "free" }, "a place the record has no line for has only the government's word");
+});
 Deno.test("the pages that list every nationality are a government's own, by their name", () => {
   for (const [cc, urls] of Object.entries(LISTS)) for (const u of urls) ok(official(u, new Set(["u.ae"]), cc), `${cc} ${u}`);
 });

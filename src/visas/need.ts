@@ -30,7 +30,7 @@ export const ETA_PAGE: Record<string, [string, string]> = {
 
 /** Trips a government's own page settles where the two readings of the record don't: `c` the letter it gives them
  *  (scripts/visa-need.mjs), taken only while the record's latest reading says that too, or still says `was`. The page and
- *  Odelia give these words and this page in the record's place. Read on 2026-12-24 in the search engine's copy. */
+ *  Odelia give these words and this page in the record's place. The first five were read on 2026-12-24 in the search engine's copy. */
 export type GovSays = { c: string; was?: string; say: Bi; url: string };
 export const GOV_SAYS: Record<string, GovSays> = {
   // the record still calls it a visa on arrival; the Department of Immigration and Emigration's notice of May 25, 2026 and its
@@ -38,6 +38,14 @@ export const GOV_SAYS: Record<string, GovSays> = {
   "*>LK": { c: "t", was: "a", say: B("Sri Lanka's Department of Immigration and Emigration asks for the ETA before you travel. For tourists from 40 countries it is free.", "斯里兰卡移民局要求旅客在出行前取得 ETA。其中 40 个国家的游客免费。"), url: "https://eta.gov.lk/" },
   "CN>PH": { c: "D", say: B("The Philippines' foreign ministry: since January 16, 2026 Chinese nationals enter without a visa for up to 14 days.", "菲律宾外交部：自 2026 年 1 月 16 日起，中国公民可免签入境，停留不超过 14 天。"), url: "https://tokyo.philembassy.net/consular-section/services/visa/visa-free-entry-for-temporary-visits/" },
   "IN>PH": { c: "D", say: B("The Philippines' foreign ministry: Indian nationals enter without a visa for 14 days, for tourism. It can't be extended.", "菲律宾外交部：印度公民可免签入境旅游 14 天，不得延期。"), url: "https://dfa.gov.ph/dfa-news/statements-and-advisoriesupdate/36660-visa-free-privileges-for-indian-nationals-entering-the-philippines" },
+  // read by Odelia on that government's own page on 2026-12-25 (a trip's reading, docs/VISAS.md), and what today's record says too
+  "US>QA": { c: "A", was: "a", say: B("Qatar's Ministry of Interior: United States citizens enter for 90 days without a visa.", "卡塔尔内政部：美国公民可免签入境，停留 90 天。"), url: "https://portal.moi.gov.qa/wps/portal/MOIInternet/departmentcommittees/ganationalborderexpatriateaffairs/" },
+  "CN>BR": { c: "B", say: B("Brazil's embassy in Beijing: Chinese citizens visit for tourism or business without a visa, for up to 30 days in a year. Work needs one.", "巴西驻华大使馆：中国公民赴巴西旅游或商务可免签，每年累计停留不超过 30 天。工作须办理签证。"), url: "https://www.gov.br/mre/pt-br/embaixada-pequim/setor-consular-2/novas-regras-de-visto-para-nacionais-chineses-4e2d56fd516c6c118d745df47b7e8bc165b089c4" },
+  ...Object.fromEntries(["BR", "TR"].map((f) => [f + ">ID", { c: "0", was: "B", say: B("Indonesia's immigration ministry: since July 3, 2025 travelers on Brazilian and Turkish passports visit without a visa.", "印度尼西亚移民部：自 2025 年 7 月 3 日起，持巴西和土耳其护照者可免签访问。"), url: "https://tribratanews.polri.go.id/article/indonesia-bebaskan-visa-kunjungan-untuk-wna-brasil-dan-turki-per-3-juli-89621" }])),
+  ...Object.fromEntries(["BE", "BG", "HR", "CZ", "HU", "LU", "NL", "PL", "RO", "SK", "SI", "CH"].map((f) => [f + ">VN", { c: "0", was: "K", say: B("Vietnam's foreign ministry: citizens of 12 European countries, yours among them, visit without a visa from August 15, 2025 to August 14, 2028.", "越南外交部：自 2025 年 8 月 15 日至 2028 年 8 月 14 日，包括贵国在内的 12 个欧洲国家的公民可免签访问。"), url: "https://mofa.gov.vn/tin-chi-tiet/chi-tiet/viet-nam-mien-thi-thuc-theo-chuong-trinh-kich-cau-phat-trien-du-lich-cho-cong-dan-12-nuoc-bi-bulgaria-croatia-sec-hungary-luxembourg-ha-lan-ba-lan-romania-slovakia-slovenia-va-thuy-sy-57388-595.html" }])),
+  "IN>MV": { c: "a", was: "A", say: B("The Maldives gives tourists of every nationality their visa when they land, with nothing to approve before the trip. Fill in its Traveller Declaration in the 4 days before you land.", "马尔代夫为所有国籍的游客办理落地签证，出行前无需审批。请在抵达前 4 天内填写旅客申报表。"), url: "https://www.immigration.gov.mv/visa/tourist-visa" },
+  // the same reading, in the search engine's copy of the embassy's page
+  "AU>CL": { c: "A", say: B("Chile's embassy in Canberra: since September 17, 2025 Australian citizens need no visa for visits under 90 days.", "智利驻堪培拉大使馆：自 2025 年 9 月 17 日起，澳大利亚公民入境停留少于 90 天无需签证。"), url: "https://www.chile.gob.cl/canberra/visas/visa" },
   ...Object.fromEntries(["US", "CA", "AU"].map((f) => [f + ">BR", { c: "e", say: B("Brazil's foreign ministry: since April 10, 2025 travelers on United States, Canadian and Australian passports need a visa, and apply for it online.", "巴西外交部：自 2025 年 4 月 10 日起，持美国、加拿大和澳大利亚护照者须办理签证，可在线申请。"), url: "https://www.gov.br/mre/pt-br/consulado-miami/information-about-visas-in-english/electronic-visitor-visa-e-visa" }])),
 };
 /** What a government's own page settles for a trip, by the passport the record knows it under: only where the table says
@@ -45,6 +53,39 @@ export const GOV_SAYS: Record<string, GovSays> = {
 export const govSays = (t: NeedTable, from: string, to: string): GovSays | null => {
   const g = GOV_SAYS[(PASSPORT_AS[from] ?? from) + ">" + to] ?? GOV_SAYS["*>" + to];
   return g && g.c === letterOf(t, from, to) ? g : null;
+};
+
+/** A United States visa or green card in the traveler's hands that does in place of a visa for this trip (docs/VISAS.md, "With a
+ *  US visa"): what the government that is visited says of it in plain words with its conditions, its own sentence and its page.
+ *  `days` the longest stay where it says one, `only` the passports it covers, `not` the ones it leaves out. Nothing is sold to
+ *  somebody who has one. Read on 2026-12-25 in the search engine's copy of each page; the Dominican Republic's and Belize's are
+ *  sentences the library reads every night (src/visas/world.ts). */
+export type HeldSays = { say: Bi; quote: string; url: string; days?: number; only?: string[]; not?: string[] };
+export const US_VISA: Record<string, HeldSays> = {
+  MX: { days: 180, say: B("Mexico asks for no visa of its own while your United States visa or green card is valid, for visits up to 180 days.", "美国签证或绿卡在有效期内，即可免签入境墨西哥，停留不超过 180 天。"),
+    quote: "All foreign visitors, regardless of their nationality, traveling to Mexico for tourism, business or in transit to another destination, are exempt from presenting a Mexican visa as long as they have a valid visa issued by any the following countries: Canada, Japan, the United States of America, the United Kingdom or any of the countries comprising the Schengen Area", url: "https://consulmex.sre.gob.mx/toronto/index.php/en/servicesforeigners/visas?id=225" },
+  CR: { say: B("Costa Rica asks for no visa of its own if your United States visa or residence allows several entries and is still valid.", "持允许多次入境且仍在有效期内的美国签证或居留许可，即可免签入境哥斯达黎加。"),
+    quote: "Las personas nacionales de los países con requerimiento de visa consular o restringida que cumplan con alguna de las excepciones establecidas a continuación, podrán prescindir de las visas consulares o visas restringidas para ingresar a territorio costarricense", url: "https://migracion.go.cr/visas/" },
+  PA: { say: B("Panama lets you in on a United States visa that allows several entries, has been used there before and has six more months to run, or on a green card.", "持多次入境美国签证（曾在美国使用过，且入境巴拿马时有效期不少于六个月）或绿卡，即可免签入境巴拿马。"),
+    quote: "The visa granted by the countries mentioned in the previous article must be a multiple entry visa, has been used previously in the territory of the granting State and its validity shall not be less than six (6) months at the time of entering Panamanian territory.", url: "https://www.embassyofpanama.org/visas-1" },
+  DO: { say: B("With a United States visa that allows several entries, or a green card, the Dominican Republic asks only for your passport and its tourist card.", "持多次入境美国签证或绿卡，入境多米尼加只需护照和旅游卡。"),
+    quote: "Pueden ingresar solo con pasaporte válido y una Tarjeta de Turismo para fines turísticos.", url: "https://servicios360.mirex.gob.do/visas/" },
+  BZ: { days: 30, say: B("Belize asks for no visa for visits up to 30 days if your United States visa allows several entries, or you have a green card.", "持多次入境美国签证或绿卡，可免签入境伯利兹，停留不超过 30 天。"),
+    quote: "Exemption for Belize Entry Visa for visits not exceeding 30 days.", url: "https://immigration.gov.bz/visa/visa-who-qualify/" },
+  AL: { days: 90, not: ["IR"], say: B("Albania asks for no visa if your United States visa allows several entries and you've already used it there, or you have a green card.", "持多次入境且曾在美国使用过的美国签证，或持绿卡，即可免签入境阿尔巴尼亚。"),
+    quote: "Foreign nationals holding a valid multiple-entry visa or valid residence permit, including documents issued in electronic format, by a Member State of the European Union, the United States of America, or the United Kingdom of Great Britain and Northern Ireland.", url: "https://punetejashtme.gov.al/en/regjimi-i-vizave-per-te-huajt/" },
+  ME: { days: 30, say: B("Montenegro asks for no visa while your United States visa or green card is valid, for visits up to 30 days.", "美国签证或绿卡在有效期内，即可免签入境黑山，停留不超过 30 天。"),
+    quote: "Holders of travel documents with a valid Schengen visa, a valid visa from the United States, the United Kingdom of Great Britain and Northern Ireland, or the Republic of Ireland, as well as residence permits from those countries, may enter and stay in, or transit through, the territory of Montenegro for up to 30 days", url: "https://www.gov.me/en/diplomatic-missions/embassies-and-consulates-of-montenegro/united-kingdom-of-great-britain-and-northern-ireland" },
+  RS: { days: 90, say: B("Serbia asks for no visa while your United States visa or green card is valid, for visits up to 90 days in six months.", "美国签证或绿卡在有效期内，即可免签入境塞尔维亚，六个月内停留不超过 90 天。"),
+    quote: "On basis of this decision, the above-mentioned categories of foreign nationals may, without prior visa application, enter, transit and stay in the Republic of Serbia up to 90 days during a six-month period, and within validity of said visas", url: "https://www.mfa.gov.rs/en/citizens/travel-serbia/visa-requirements" },
+  GE: { days: 90, say: B("Georgia asks for no visa while your United States visa or green card is valid, for visits up to 90 days in any 180.", "美国签证或绿卡在有效期内，即可免签入境格鲁吉亚，任意 180 天内停留不超过 90 天。"),
+    quote: "Aliens holding a visa and/or a residence permit of any country listed in the annex may enter and stay in Georgia without visa for 90 calendar days in any 180-day period.", url: "https://matsne.gov.ge/en/document/view/2867377" },
+  PE: { only: ["CN", "IN"], say: B("Chinese and Indian citizens visit Peru with no visa of its own on a United States visa with at least six more months to run, or a green card.", "中国和印度公民持有效期不少于六个月的美国签证或绿卡，即可免签入境秘鲁。"),
+    quote: "Holders of a visa, with at least six (6) months of validity, for the United States of America, Canada, the United Kingdom of Great Britain and Northern Ireland, Australia or of a state that belongs to the Schengen area.", url: "https://www.consulado.pe/es/hamburgo/tramite/Paginas/Visas/Issuance-of-Business-Visa.aspx" },
+};
+/** What a United States visa or green card does for a trip on this passport, or null. */
+export const heldSays = (from: string, to: string): HeldSays | null => {
+  const h = US_VISA[to]; return h && from && from !== "US" && from !== to && (!h.only || h.only.includes(from)) && !(h.not ?? []).includes(from) ? h : null;
 };
 
 /** A government's list of who enters without a visa that names everyone it covers: a passport not on it needs one. */

@@ -55,10 +55,24 @@
       root.querySelector("[data-status]").hidden = true; root.querySelector("[data-going]").hidden = false;
       root.querySelector(".vt-order").hidden = false;
       if (o.route === "check") check(root, zh, o);
-      trip(root, zh);
+      trip(root, zh); along(root, zh, o);
     });
     follow(o);
     try { (window.dataLayer = window.dataLayer || []).push({ event: "visa_paid", value: o.cents / 100, currency: "USD", transaction_id: o.ref }); } catch (e) {}
+  };
+  /* Whoever is coming too: the same place, answered for their own passport. The link says where and nothing about the order. */
+  var along = function (root, zh, o) {
+    var box = root.querySelector("[data-with]"); if (!box) return;
+    var to = nameOf(o.to, zh ? 1 : 0), b = box.querySelector("[data-with-send]"), url = "https://www.placetta.com/visas#to=" + o.to;
+    var text = zh ? "一起去" + to + "。看看你的护照需不需要签证。" : "Coming to " + the(to) + " with me? See what your passport needs.", was = b.textContent;
+    box.querySelector("[data-with-p]").textContent = zh ? "把行程发给对方，对方会看到自己的护照去" + to + "需要什么。" : "They see what their own passport needs for " + the(to) + ".";
+    box.hidden = false;
+    b.onclick = function () {
+      try { (window.dataLayer = window.dataLayer || []).push({ event: "visa_send", to: o.to, how: "paid" }); } catch (e) {}
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) { navigator.share({ text: text, url: url }).catch(function () {}); return; }
+      var ok = function () { b.textContent = zh ? "链接已复制" : "Link copied"; setTimeout(function () { b.textContent = was; }, 1800); }, no = function () { b.textContent = url; };
+      try { navigator.clipboard.writeText(text + " " + url).then(ok, no); } catch (e) { no(); }
+    };
   };
   /* A trip Odelia checks first: she reads that government's own pages for this passport from the moment it is paid
      (supabase/functions/research, "check"), and what she found shows here by itself: each sentence in its own words, the
