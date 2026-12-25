@@ -255,7 +255,9 @@ export const applyChange = (c: Change): P => w => {
     // a move outside the US names its country in place of a state (2026-12-04)
     const abroad = !!c.country;
     const nyc = !abroad && c.state.toUpperCase() === "NY" && /^(new york|nyc|manhattan|brooklyn|queens|bronx|the bronx|staten island|flushing|astoria|long island city)$/i.test(c.city);
-    const address = [c.address, c.city, abroad ? c.country!.en : `${c.state.toUpperCase()}${c.zip ? ` ${c.zip}` : ""}`].filter(Boolean).join(", ");
+    // abroad, the whole line the owner gave (its postal code and province) when it ends in that country (item 108)
+    const line = abroad && c.line && c.line.split(/[,，]/).pop()!.trim() === c.country!.en && c.line.length <= 200 ? c.line : "";
+    const address = line || [c.address, c.city, abroad ? c.country!.en : `${c.state.toUpperCase()}${c.zip ? ` ${c.zip}` : ""}`].filter(Boolean).join(", ");
     const name = c.name ?? (c.address ? `${c.city}, ${c.address.split(",")[0].replace(/^\d+\s+/, "")}` : c.city);
     const stores = (w.stores ?? []).map(x => (x.id === c.store ? { ...x, name: same(name), address, plannedOpen: c.planned_open ?? x.plannedOpen, rules: nyc ? ["nyc_grades", "nyc_fww"] as Store["rules"] : [] } : x));
     const added = w.locations.some(l => l.name.en.toLowerCase() === c.city.toLowerCase()) ? w.locations : [...w.locations, { id: c.city.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: same(c.city), county: abroad ? c.country! : countyOf(c.city, c.state), state: "active" as const }];

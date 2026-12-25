@@ -155,7 +155,7 @@ export type Approval = {
 };
 /** A change to something that already exists, which the agent only makes after you confirm it. */
 export type Change =
-  | { op: "move_store"; store: string; name?: string; address?: string; city: string; state: string; /** a move outside the US: the country, and state is "" */ country?: { en: string; zh: string }; /** the new place's ZIP, kept on the address */ zip?: string; /** asked for from outside the app: only an owner confirms it */ via?: string; planned_open?: string }
+  | { op: "move_store"; store: string; name?: string; address?: string; city: string; state: string; /** a move outside the US: the country, and state is "" */ country?: { en: string; zh: string }; /** the new place's ZIP, kept on the address */ zip?: string; /** a move abroad: the whole address as the owner gave it, ending in the country's English name, so its postal code and province are kept (docs/AUTONOMY.md item 108) */ line?: string; /** asked for from outside the app: only an owner confirms it */ via?: string; planned_open?: string }
   | { op: "remove_store"; store: string }
   | { op: "remove_app"; app: string; reason?: string }
   | { op: "set_budgets"; budgets: Budget[] }

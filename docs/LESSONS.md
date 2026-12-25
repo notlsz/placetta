@@ -15971,3 +15971,14 @@ Rule: a site is one site under its names: the same host, a name under it, or two
 country's shelf (go.th, gov.uk) is not a site, so one ministry's page that ends on another's home page is still read as it is. In both
 readers (`sentHome` in src/qa/sweep.ts, `sent_home` in scripts/eval/proof-read.py), with the notice's words added to both lists.
 `npm run test:lessons`, "re-read: a site's page that ended on the home page of the site's other name, or on the hours of a break".
+
+## 2026-12-25: a move abroad's card said one address and its confirmation wrote another (caught before an owner met it)
+What was wrong: "1 Rue de Rivoli, 75001 Paris, France" remembered for a store in Tokyo put up a move card whose To said exactly that.
+Confirmed, the store and its open forms were at "1 Rue de Rivoli, Paris, France": the change carried a street, a city and a country,
+and the record was put back together from those three, so the postal code and a province ("ON M5H 2N2") were gone, and every form
+that asks for the postal code was typed again. Through update_store, "1 Rue de Rivoli, 75001 Paris" with the city Paris was written
+"..., 75001 Paris, Paris, France". A US move kept its ZIP on the change all along; a move abroad had no field for what was left over.
+Rule: what a confirmation writes is what its card said. A change carries the value the card shows (move_store's `line`, the whole
+address as read), and the record is never rebuilt from the parts the card was made from. A street that already names its city is
+given only its country. `npm run test:agent`, "a move abroad confirmed keeps 75001: the card's To, the store and its open state form
+all say the address as given".

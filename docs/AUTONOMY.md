@@ -395,9 +395,10 @@ item in a row on one axis, one focus per screen).
     the line's order, and 日本 before the line counts as the country written. Korean lines are cut too, but South Korea and
     Taiwan are not countries update_store moves a store to (COUNTRIES), so they change nothing until they are; Kyoto
     (京都府京都市…) and Kanagawa (神奈川県横浜市…) are cut but farPlace reads neither prefecture or city yet, now item 132.)
-108. The postal code and province on a confirmed move abroad: move_store writes street, city and country, so "1 Rue de
-    Rivoli, 75001 Paris, France" confirmed is stored without 75001, and a form that asks for the postal code is typed. Carry
-    the whole address the owner gave through the card (a zip or postal field on the change), as a US move keeps its ZIP.
+108. (Done 2026-12-25 21:00 UTC: a move abroad carries the whole address the card shows (move_store's line), so
+    "1 Rue de Rivoli, 75001 Paris, France" confirmed is the store's and its open forms' address with 75001, a province
+    ("ON M5H 2N2") and a 〒 code kept; through update_store a street that already names its city takes only the country.
+    Remainder, now item 133: a postal code written before a letter, as Argentina's "C1043".)
 109. A legal name with another entity suffix: the line check's name rule compares nameKey, which drops LLC, Inc, Corp
     and the rest, so "Moonleaf Tea Inc" on a form for "Moonleaf Tea LLC" passes with no warning, on the card and under
     Autopilot. Agencies match it to the registration letter for letter: read the suffix as part of the name (a missing
@@ -485,6 +486,10 @@ item in a row on one axis, one focus per screen).
     because 北京都 holds it; 横浜 is in ABROAD_CITIES but 横浜市, 神奈川県 isn't read), so "京都府京都市中京区…" and
     "神奈川県横浜市西区…" cut by eastLine still change no store. Read a prefecture with its 府 or 県 and a city with its 市 as
     places, in an address only (farRead), never in what finds a place in a sentence.
+133. Postal codes with a letter in front: "Av. Corrientes 1234, C1043 Buenos Aires, Argentina" is read as no city
+    (unPost in src/storeContact.ts takes digits first, Canada's and the UK's shapes), so the address waits as "other" and
+    the owner is asked. Read each country's own post office page that day for the shape (Correo Argentino's CPA, the
+    Netherlands' 1234 AB, Ireland's Eircode) before adding it, and only when the city then reads as farPlace's.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -641,6 +646,18 @@ item in a row on one axis, one focus per screen).
 
 
 ## Log
+
+- 2026-12-25 21:00 UTC (Dec 25 4 pm, Eastern), autonomy builder: a move abroad keeps the postal code and province the
+  owner gave (item 108; the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before,
+  "1 Rue de Rivoli, 75001 Paris, France" put up a move card whose To said exactly that, and confirming it wrote "1 Rue de
+  Rivoli, Paris, France" on the store and its open forms, rebuilt from the change's street, city and country, so a form
+  asking for the postal code was typed (1 touch a form; the same for Toronto's "ON M5H 2N2" and Tokyo's 〒 code), and
+  update_store's "1 Rue de Rivoli, 75001 Paris" with city Paris was written with Paris twice. Now move_store carries line,
+  the whole address as read (src/model.ts, live.ts for remember and update_store), which core.ts writes when it ends in
+  the card's country, and updateAddress gives a street that already names its city only the country (0 touches; the
+  card's To and the confirmed record are the same string). 7 new checks in npm run test:agent, 5 fail without it;
+  lesson and row added. No screen changed, so no screenshots. Score 9.5: as Sierra's and Decagon's agents write back the
+  record they read back to the customer; letter-first postal codes (Buenos Aires's C1043) next, item 133.
 
 - 2026-12-25 13:00 UTC (Dec 25 8 am, Eastern), autonomy builder: an address in Japan or China written in its own script on
   one line lands on its store (item 107; no open owner asks read this run; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104

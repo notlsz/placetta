@@ -441,7 +441,11 @@ export function updateAddress(w: Workspace, storeId: string, address: string, ci
   const s = (w.stores ?? []).find(x => x.id === storeId), street = String(address ?? "").trim();
   // abroad (item 94): the street, city and country as one line; a fuller street there is a fix too, and the same one nothing
   if (s && street && city && country && !state) {
-    const f = addressFact(w, "Address", COUNTRIES.find(c => c.en === country)?.names.test(street.split(/[,，]/).pop() ?? "") ? street : `${street}, ${city}, ${country}`, storeId);
+    // a street that already names its city after the first part ("1 Rue de Rivoli, 75001 Paris", "100 Queen St W, Toronto,
+    // ON M5H 2N2") takes only the country, so the city, its province and postal code aren't written twice (item 108)
+    const bits = street.split(/[,，]/).map(x => x.trim()), tail = bits[bits.length - 1];
+    const line = COUNTRIES.find(c => c.en === country)?.names.test(tail) ? street : bits.slice(1).some(b => unPost(b).toLowerCase() === city.toLowerCase()) ? `${street}, ${country}` : `${street}, ${city}, ${country}`;
+    const f = addressFact(w, "Address", line, storeId);
     return f.abroad ? f : null;
   }
   if (!s || !street || !city || !state) return null;
