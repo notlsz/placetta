@@ -127,14 +127,20 @@ function setAt(node: unknown, p: string[], k: number, val: unknown, present: boo
  */
 export function recorder(seed: UndoRec[] = []) {
   const recs = new Map<string, UndoRec>(seed.map(r => [r.p.join(SEP), r]));
+  // What she left at each path since the record was last read. Its fingerprint is worked out then, once: every change to
+  // an application used to fingerprint the whole application again (docs/LESSONS.md, 2026-12-24). The workspace's values
+  // are never changed in place, so the one kept here is the one she left.
+  const left = new Map<UndoRec, unknown>();
+  const settled = () => { for (const [r, v] of left) r.h = fingerprint(v); left.clear(); return [...recs.values()]; };
   const note = (f: Found, n: unknown) => {
     // a path inside one already recorded (an application she added, then filled): that record carries it
-    for (let k = f.p.length - 1; k > 0; k--) { const up = recs.get(f.p.slice(0, k).join(SEP)); if (up) { up.h = fingerprint(getAt(n, up.p)); return; } }
+    for (let k = f.p.length - 1; k > 0; k--) { const up = recs.get(f.p.slice(0, k).join(SEP)); if (up) { left.set(up, getAt(n, up.p)); return; } }
     const key = f.p.join(SEP), had = recs.get(key);
-    if (had) { had.h = fingerprint(getAt(n, f.p)); return; }
+    if (had) { left.set(had, getAt(n, f.p)); return; }
     // a value that held what looks like a Social Security number is never copied into the undo record (or put back)
     if (f.had && SECRETISH.test(stable(f.b))) return;
-    recs.set(key, { p: f.p, had: f.had, ...(f.had ? { b: f.b } : {}), h: fingerprint(getAt(n, f.p)), ...(f.i !== undefined ? { i: f.i } : {}) });
+    const r: UndoRec = { p: f.p, had: f.had, ...(f.had ? { b: f.b } : {}), h: "", ...(f.i !== undefined ? { i: f.i } : {}) };
+    recs.set(key, r); left.set(r, getAt(n, f.p));
   };
   return {
     wrap<W extends Workspace>(p: (w: W) => W): (w: W) => W {
@@ -147,7 +153,7 @@ export function recorder(seed: UndoRec[] = []) {
         return n;
       };
     },
-    recs: () => [...recs.values()],
+    recs: settled,
     size: () => recs.size,
   };
 }

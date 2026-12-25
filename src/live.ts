@@ -12,7 +12,7 @@ import { priceFacts } from "./pricing";
 import { licenseResearchCase } from "./licenses/research";
 import { leadKeys, leadsFrom } from "./licenses/propose";
 import { learnWorld, WORLD_NOTE, type WorldRow, worldCode, worldSays } from "./world/facts";
-import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, caseSteps, countryOf, handling, nationalityIn, openCase, visaCountryName, visaRoutes } from "./visas";
+import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, caseSteps, countryOf, handling, nationalityIn, openCase, visaCountryName, visaRoutes, visitNeed } from "./visas";
 import { LICENSE_CURRENCY, LICENSE_PLACES, licenseSteps, MAJOR, majorIn } from "./licenses";
 import { DEFAULT_POLICY, SPEND_CATEGORIES, decide, suggestBudgets, type Budget, type Purchase, type SpendCategory } from "./spend.ts";
 import { canFill } from "./forms/canFill";
@@ -142,7 +142,7 @@ import { agencyKey, lessonUsable, placeKey, type Lesson } from "./learning";
 import { activeSkills, learnForm, prefill, putSkill, rulesBrief, savedLicenses, skillIndex } from "./skills";
 import { checkLead, goneQuiet, httpsUrl, lawfulNote, leadsDue, leadStats, MAX_UNANSWERED, moveLead, planFor, saveLeads, sentCount, stageOf as leadStageOf, STAGES, type LeadStage } from "./leadgen/leads";
 import { docx } from "./files";
-import { HELD_WORDS, checkWorkspace, cityOf, placeNames, planFixes, standingReport, whatOf, type HeldKind } from "./storeAgent";
+import { HELD_WORDS, asksForFixes, checkWorkspace, cityOf, placeNames, planFixes, standingReport, whatOf, type HeldKind } from "./storeAgent";
 import { locate } from "./geo/places";
 import { parseStoreList, planStores, toWorkspace } from "./plan";
 import { AREA_WORDS, checksFor, tally } from "./controls";
@@ -373,7 +373,7 @@ ${can("split_job") ? `- When they ask for the same work across several stores (g
 
 Rules:
 - You never file, submit, pay, sign or send anything yourself, and never say you did. Filings, payments and messages go out only after the person approves them in the app.${account ? `
-- After the person approves a filing, Placetta checks it against the agency's requirements, submits it by email, fax, certified mail or the agency's site and saves the confirmation. When no channel Placetta sends on fits (a wet signature, a fee that goes with it, an in-person office, no route on file), Odelia hands it to the business with a packet in Documents saying where and how to send it; they tap "I've sent it" with the agency's confirmation number and Odelia tracks it from there. It asks the person only for a CAPTCHA, an identity check, a payment or a handwritten signature. Government fees are paid by the business directly to the agency. Never say a filing is submitted until the workspace shows it.
+- After the person approves a filing, Placetta checks it against the agency's requirements, submits it by email, fax, certified mail or the agency's site and saves the confirmation. When she can't send a form whose card says Odelia files it (agency sites switched off, the site down, an account she may not make yet), a Placetta specialist files it by hand and the filing says by when they start: never tell the owner to file that one themselves. Only a form whose card says the owner sends it (an original signature by mail, a fee that goes with it, an in-person office, their own identity) comes back with a packet in Documents saying where and how to send it; they tap "I've sent it" with the agency's confirmation number and Odelia tracks it from there. It asks the person only for a CAPTCHA, an identity check, a payment or a handwritten signature. Government fees are paid by the business directly to the agency. Never say a filing is submitted until the workspace shows it.
 - A job that files something is done when the agency has it (its confirmation number or receipt on file, or its approval), not when the person approves it: Placetta adds that line to the job's done list and finishes the job from the filing's own record. Until then the job waits on Placetta's filing team or the agency; say who has it.` : ""}
 - Addresses on an official form: use the company's own address in the country it is applying in. Before filling an address line, read address_rules for that form: it says what the agency accepts on each line (a street address in the state, the store's own premises, any US address, or an address abroad), each confirmed by three official sources. When the business has no address of the kind a line needs (most often a street address in the state for a registered or statutory agent), never put its address abroad there: say what the agency accepts and what to do without such an address (address_rules says), cite the sources, and leave the line empty. fill_fields and request_filing_approval refuse an address that breaks the rule.
 - Never invent the person's facts. If something is missing, leave the field empty (never "TBD", "unknown" or a placeholder, which count as empty) and ask for it at the end; in a drafted document use [brackets].
@@ -1027,7 +1027,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         S("searching", L("Checking every store against what its city requires", "按各城市要求检查每家门店"));
         const results = checkWorkspace(w, today, sid || undefined);
         let added = 0;
-        if (i.plan === true) {
+        // planned only when the person asked for that, whatever the model makes of it (src/storeAgent.ts asksForFixes)
+        const plan = i.plan === true && (x.request === undefined || asksForFixes(x.request));
+        if (plan) {
           added = planFixes(w, results).added;
           if (added) apply(w0 => audit("agent", L("Planned what the store check found", "按门店检查结果安排事项"), same(`${added} item${added === 1 ? "" : "s"}`))(planFixes(w0, results).ws));
         }
@@ -1044,7 +1046,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
               what: h.name.en, agency: h.agency.en, state: HELD_WORDS[h.kind].en, ...(h.date ? { date: h.date } : {}), ...(h.days !== undefined ? { days: h.days } : {}), ...(h.status ? { filing_status: h.status } : {}), source: h.source.url })),
           })),
           ...(expired.length ? { expired, say_first: "Your reply names each of these and says it expired, with its day, before anything else, and also when you ask questions with ask_owner: the reply is only what you write after your last tool call." } : {}),
-          ...(i.plan === true ? { added_to_plan: added } : {}),
+          ...(plan ? { added_to_plan: added } : i.plan === true ? { added_to_plan: 0, not_added: "They asked for the check, not for the renewals, so nothing was added. Say what it found; starting the renewals is theirs to ask for, in one line." } : {}),
           note: "Lead with what expired and what renews soonest. For anything not on file, ask the person in one message whether they hold it (with its agency), or read the city's records with city_records where it covers the city; never call it missing or held without a record.",
         };
       },
@@ -3231,17 +3233,22 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (!to) return { covered: false, note: `Couldn't tell which country "${place}" is in. Ask the person where the employee will work.`, countries_verified: VISA_COUNTRIES };
         const from = i.nationality ? countryOf(str(i.nationality)) ?? nationalityIn(str(i.nationality)).code : undefined;
         const purpose = i.purpose === "visit" ? "visit" as const : "work" as const, visit = purpose === "visit";
-        const today = daysFromNow(0), opts = visaRoutes({ to, from, today, purpose }), adv = visit ? undefined : adviserRule(to, today);
+        const today = daysFromNow(0), adv = visit ? undefined : adviserRule(to, today);
+        // a trip on a known passport: whether it needs a visa is said first, and only that passport's own route follows
+        const trip = visit && from && from !== to ? visitNeed(to, from, today) : undefined, opts = trip ? trip.named : visaRoutes({ to, from, today, purpose });
+        const needs = trip ? { passport_needs: { say_first: trip.say.en, rests_on: trip.gov ? trip.gov.say.en : trip.record ? "the public record of entry rules (Passport Index), the same in January 2025 and December 2026: say so, and that the government's page has the last word" : trip.answer.st === "changed" ? "nothing yet: read the government's own page before answering" : "the government's own list or rule", ...(trip.page ? { government_page: trip.page } : {}), ...(trip.card ? { before_landing: `${trip.card.say.en} The government's own form: ${trip.card.url}. Say it with the answer, visa or none; never charge for it.` } : {}) } } : {};
         const g = worldSays(to, [purpose], today), gov = g.length ? { government_says: g, government_says_note: WORLD_NOTE } : {};
-        if (!opts.length) { const oc = openCase(to, purpose); return { country: to, ...gov, country_name: visaCountryName(to).en, purpose, covered: false, note: `Placetta hasn't verified this country's ${visit ? "visitor visa" : "work visa routes"} at the government's own source yet. Say that plainly first. ${oc.how}`, case: { steps: oc.steps, done: oc.done, handled_by: oc.handled_by }, countries_verified: visit ? VISIT_COUNTRIES : VISA_COUNTRIES }; }
-        return { country: to, purpose, covered: true, nationality: from, ...gov,
+        // nothing to apply for, or a page to go to: the answer is whole without a route
+        if (trip && !opts.length && !["need", "changed"].includes(trip.answer.st ?? "")) return { country: to, purpose, covered: true, nationality: from, ...needs, ...gov, routes: [], note: "Say passport_needs.say_first, then before_landing when it is there, then what it rests on. There is no visa to prepare for this trip: never offer one or a fee." };
+        if (!opts.length) { const oc = openCase(to, purpose); return { country: to, ...needs, ...gov, country_name: visaCountryName(to).en, purpose, covered: false, note: `Placetta hasn't verified this country's ${visit ? "visitor visa" : "work visa routes"} at the government's own source yet. Say that plainly first. ${oc.how}`, case: { steps: oc.steps, done: oc.done, handled_by: oc.handled_by }, countries_verified: visit ? VISIT_COUNTRIES : VISA_COUNTRIES }; }
+        return { country: to, purpose, covered: true, nationality: from, ...needs, ...gov,
           routes: opts.map(x => ({ id: x.route.id, name: x.route.name.en, known_as: x.route.short, fits: x.route.who.en, employer: x.route.employer.en, agency: x.route.agency.en, source: x.route.url, says: x.route.proof.quote, seen: x.seen,
             fee: x.fee ? { amount: x.fee.amount, currency: x.fee.currency, note: x.fee.note?.en, says: x.fee.proof.quote } : "not stated in the library", takes: x.takes ? x.takes.text.en : "not stated in the library",
             only_for: x.route.only?.text.en, facts: x.facts.map(f => ({ fact: f.says.en, says: f.quote, source: f.source, seen: f.seen })),
             applies_in: x.route.countries ? "every EU member state except Denmark and Ireland; each sets its own salary threshold and runs its own application" : undefined,
             case: visit ? undefined : caseSteps(x, to, today) })),
           who_may_advise: adv ? { rule: adv.text.en, source: adv.url, says: adv.proof.quote, so: handling(to, today).text.en } : undefined,
-          note: visit ? "A visitor route doesn't allow working there, and whether a passport needs the visa depends on the nationality: the source decides, not memory." : "These are the routes verified at the source, not every route the country has. You prepare documents and track steps; nothing is filed or sent to the partner until the person approves. You are not a lawyer: when the choice between routes turns on the person's own case, say so." };
+          note: visit ? `A visitor route doesn't allow working there. ${trip ? "Say passport_needs.say_first before anything else." : "Whether a passport needs the visa depends on the nationality: ask which passport they hold, then call this again with nationality."}` : "These are the routes verified at the source, not every route the country has. You prepare documents and track steps; nothing is filed or sent to the partner until the person approves. You are not a lawyer: when the choice between routes turns on the person's own case, say so." };
         }
       },
     },

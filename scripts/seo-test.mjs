@@ -12,6 +12,8 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { ORG_ID, ORIGIN } from "./seo/config.mjs";
 import { hantData, hantScript, toHant } from "./hant.mjs";
+import { FDA } from "./seo/fda.mjs";
+import { WHY } from "./seo/why.mjs";
 
 let fails = 0, passes = 0;
 const results = [];
@@ -257,7 +259,7 @@ group("landing page readable without JavaScript", () => {
   // the description names Placetta and what it does; since 2026-12-19 it opens with the owner's outcome (the founder's wording)
   check("description meta says what Placetta is", /\bPlacetta (finds|gets|is)\b/.test(metaOf(h, "name", "description") ?? ""));
   check("crawlable links to the content", ["/guides/", "/about.html", "/help/"].every(p => b.includes(`href="${p}"`)) && (b.match(/href="\/guides\/[^"]+"/g) ?? []).length >= 10);
-  check("hero poster preloaded", h.includes('rel="preload" as="image" href="/media/hero-poster.webp"'));
+  check("hero poster preloaded", h.includes('rel="preload" as="image" href="/media/street.webp"'));
   check("social card image exists", existsSync("site/media/og-home.png") && existsSync("site/guides/og.png"));
   // the page's script is its own file since land9 (site/landing.js), shared by /, /zh and /more.html
   check("the page links its script and stylesheet with a version", /href="\/landing\.js\?v=[0-9a-f]{10}"/.test(h) && /href="\/landing\.css\?v=[0-9a-f]{10}"/.test(h));
@@ -613,7 +615,7 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     check("every Chinese city name people type is in the table in both scripts", keys.length > 40 && keys.every(k => keys.includes(toHant(k))), keys.filter(k => !keys.includes(toHant(k))).join(", "));
     // a guide kept out of search has no Traditional file: a link to it opens the Simplified one, turned as it loads
     const asTwins = x => x.replace(/\/guides\/zh(\/[a-z0-9/-]+(?:\.html)?)#script=hant/g, "/guides/zh-hant$1");
-    const plans = readdirSync("site/guides/plan").filter(f => f.endsWith(".json") && !f.endsWith(".hant.json"));
+    const plans = readdirSync("site/guides/plan").filter(f => f.endsWith(".json") && !f.endsWith(".hant.json") && !/^wall(-en)?\.json$/.test(f));   // the wall's counts and its English rows hold no Chinese
     const off = plans.filter(f => !existsSync(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`) || asTwins(read(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`)) !== hantData(read(`site/guides/plan/${f}`)));
     check(`each of the ${plans.length} plan files has its Traditional twin (.hant.json), linking the Traditional guides`, plans.length > 100 && !off.length && read("site/guides/plan/los-angeles.hant.json").includes("/guides/zh-hant/") && !asTwins(read("site/guides/plan/los-angeles.hant.json")).includes('"/guides/zh/'), off.slice(0, 5).join(", "));
     const hidden = [...pages.keys()].filter(f => f.startsWith("site/guides/zh/") && /<meta name="robots" content="noindex/.test(pages.get(f))), twin = f => f.replace("site/guides/zh/", "site/guides/zh-hant/");
@@ -980,6 +982,56 @@ group("a wide page keeps clear of the legal pages' bare rules", () => {
   }
   const loose = [...read("site/visas.css").matchAll(/([^{}]*\bul\b[^{}]*)\{([^}]*display:flex[^}]*)\}/g)].filter(m => !/flex-direction/.test(m[2])).map(m => m[1].trim());
   check("visas.css: a list laid out with flex states its direction", !loose.length, loose.join(" | "));
+});
+
+// The first screen's three doors (2026-12-24, land23): what a door says is what its own page sells, down to the dollar and
+// the minute, and nothing on the page says a license is charged "only" when approved: the terms charge it too when the
+// agency turns it down for the owner's own reasons (src/pricing.ts, OUTCOME_RULE.other).
+group("the first screen's doors say what their pages sell", () => {
+  const js = read("site/landing.js"), word = (k, l) => { const m = [...js.matchAll(new RegExp(`"${k.replace(/\./g, "\\.")}": "([^"]*)"`, "g"))].map(x => x[1]); return m[l]; };
+  const visas = JSON.parse(read("site/data/visas.json")), least = Math.min(...visas.places.flatMap(p => p.routes.filter(r => r.sell && r.price).map(r => r.price[0])));
+  check(`the visa door's "from" price is the least any trip costs ($${least})`, word("dr.how.visa", 0).includes(`from $${least}.`) && word("dr.how.visa", 1).includes(`${least} 美元起`), word("dr.how.visa", 0));
+  const places = JSON.parse(read("site/data/places.json")), sold = new Set(visas.places.filter(p => p.routes.some(r => r.sell)).map(p => p.code));
+  check("the places a visa is most asked for are all ones it's sold to", ["en", "zh"].every(l => places.pop[l].length >= 4 && places.pop[l].every(c => sold.has(c))), JSON.stringify(places.pop));
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
+    const h = read(f), desk = h.slice(h.indexOf('id="desk"'), h.indexOf('id="hx"') > h.indexOf('id="desk"') ? h.indexOf('id="hx"') : undefined);
+    check(`${f}: a store, a visa, the FDA, each a link to its own page before any script runs`, /id="drStore"[^>]*href="\/start"|href="\/start"[^>]*id="drStore"/.test(h) && /href="\/visas"/.test(desk) && /href="\/(zh\/|zh-hant\/)?fda-renewal"/.test(desk));
+    check(`${f}: the FDA's door closes when its page does`, h.includes(`data-deadline="${FDA.deadline}"`) && h.includes(`data-until="${FDA.ordersUntil}"`));
+  }
+  check(`the FDA's door says its page's price ($${FDA.usd})`, word("dr.renew", 0) === `Renew for $${FDA.usd}` && word("dr.renew", 1) === `${FDA.usd} 美元续期`);
+  const only = ["site/index.html", "site/landing.js", "site/why.html", "site/start.html", "site/pricing.html"].filter(f => /charged only when (it's|it is|the agency) approve|only (pay|charged) (when|if) (it's|it is) approved/i.test(read(f)));
+  check('nothing says a license is charged "only" when approved', !only.length, only.join(", "));
+});
+
+// The wall of forms (2026-12-24): its count is a claim, so it is counted, never written. Every sheet has the agency's
+// sentence, its page and the day it was read, no older than the library allows; and a form is never filed under a state
+// that only shares its country's letters (IN is Indiana and India; docs/LESSONS.md, 2026-12-24).
+group("the wall of forms holds what it says", () => {
+  const c = JSON.parse(read("site/guides/plan/wall.json")), en = JSON.parse(read("site/guides/plan/wall-en.json")).rows, zh = JSON.parse(read("site/guides/plan/wall-zh.json")).rows, hosts = new Set(en.map(r => new URL(r[7]).host.replace(/^www\./, "")));
+  check(`${c.n} sheets, ${c.agencies} agencies, ${c.sites} websites: counted from the rows`, c.n === en.length && en.length === zh.length && c.agencies === new Set(en.map(r => r[2])).size && c.sites === hosts.size && c.bands.reduce((a, b) => a + b, 0) === c.n, JSON.stringify([c, en.length, zh.length, new Set(en.map(r => r[2])).size, hosts.size]));
+  const bad = en.filter(r => !/^https:\/\//.test(r[7]) || r[6].trim().length < 8 || !DATE.test(r[8]) || Date.parse(today) - Date.parse(r[8]) > 90 * 864e5); check("every sheet has the agency's sentence, its page and a day within 90", !bad.length, bad.slice(0, 4).map(r => r[0]).join(", "));
+  const abroad = en.filter(r => r[4] >= 3 && /^(Indiana|Maryland|South Carolina|Georgia|Delaware|Alabama|Montana|Colorado|Louisiana|Missouri|Maine|Virginia|Nebraska)$/.test(r[3]) && !/^ge-/.test(r[0])); check("no country's form stands under a state's name", !abroad.length, abroad.slice(0, 4).map(r => r[0] + " " + r[3]).join(", "));
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html", "site/why.html", "site/zh/why.html", "site/zh-hant/why.html"]) {
+    const h = read(f), at = h.indexOf("data-wall "), sec = h.slice(at, h.indexOf("</section>", at));
+    check(`${f}: says the count, and shows a first sheet, with no script`, at > 0 && sec.includes(`data-n="${c.n}"`) && strip(sec).includes(c.n.toLocaleString("en-US")) && /<blockquote data-f="quote">[^<]{12,}</.test(sec) && /data-f="read" href="https:/.test(sec));
+  }
+  const css = read("site/landing.css"), one = t => t.slice(t.indexOf("/* wall:css"), t.indexOf("/* /wall:css */")); check("the wall's styles are one set, on both pages", one(css).length > 2000 && one(css) === one(read("site/why.css")));
+});
+
+// /why (2026-12-24): the case for Placetta in a minute, for whoever may back it. Nothing on it that can't be checked: the
+// prices are src/pricing.ts's, the rest is counted or linked, what isn't proven is said, no person is named, and nothing
+// is offered to investors.
+group("/why says only what can be checked", () => {
+  for (const [f, l] of [["site/why.html", "en"], ["site/zh/why.html", "zh"], ["site/zh-hant/why.html", "hant"]]) {
+    const h = read(f), said = strip(h.slice(h.indexOf("<article"), h.lastIndexOf("</article>")));
+    check(`${f}: the price of an opening and the range beside it are src/pricing.ts's`, [WHY.total, WHY.low, WHY.high].every(n => said.includes(n.toLocaleString("en-US"))) && said.includes(String(WHY.licenses)) && h.includes('href="https://permitplace.com/permit-expediter-cost-guide/"'));
+    check(`${f}: outside numbers are linked to the Census`, (h.match(/href="https:\/\/www\.census\.gov\/[^"]+"/g) || []).length === 2);
+    check(`${f}: says the number that isn't proven yet, and where it will be`, /href="\/stats"/.test(h) && (l === "en" ? /It isn't here yet/ : l === "zh" ? /暂时还没有/ : /暫時還沒有/).test(said));
+    check(`${f}: names no person, no backer and no round`, !/Thiel|Musk|Altman|Hassabis|Amodei|Larry|Bezos|Sequoia|SoftBank|a16z|valuation|raising|invest(or|ment|ing)?\b|equity|SAFE\b|估值|融资|融資|投资|投資|股权|股權/i.test(said));
+  }
+  // the number it asks to be judged on has a line on the page it points to, filled by the database and by nobody's hand
+  check("/stats has the line /why promises, and the database counts it", /<tr data-metric="first_time_pct">/.test(read("site/stats.html")) && /first_time_pct/.test(read("site/stats.js")) && /'first_time_pct'/.test(read("supabase/migrations/20261224200000_first_time_yes.sql")));
+  check("the footer leads to it", /href="\/why"[^>]*data-i18n="foot\.why"/.test(read("site/index.html")) && /href="\/zh\/why"/.test(read("site/zh.html")) && /href="\/zh-hant\/why"/.test(read("site/zh-hant.html")));
 });
 
 for (const r of results) console.log("  " + r);

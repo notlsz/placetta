@@ -323,8 +323,9 @@
     ".pl-locale-ln b{font-weight:inherit}.pl-locale-ln span{color:#5B6378}.pl-locale-ln small{flex-basis:100%;font-size:12.5px;color:#9AA1AE}",
     ".pl-locale-none{padding:12px;color:#5B6378;font-size:14px}",
     /* a page without its own place for it: the foot of its footer, on the right, at the footer's own width */
-    ".pl-locale-foot{display:flex;justify-content:flex-end;box-sizing:border-box;width:100%;margin:0 auto;padding:20px 24px 28px}",
+    ".pl-locale-foot{display:flex;flex:0 0 100%;grid-column:1/-1;justify-content:flex-end;box-sizing:border-box;width:100%;margin:0 auto;padding:20px 24px 28px}",
     "@media (max-width:720px){.pl-locale-foot{justify-content:flex-start;padding:16px 20px 24px}}",
+    ".pl-locale-in{padding:12px 0 0}",
   ].join("\n");
   (function () { var st = document.createElement("style"); st.setAttribute("data-pl-rtl", ""); st.setAttribute("data-pl-locale", ""); st.textContent = BASE_CSS; (document.head || root).appendChild(st); })();
 
@@ -555,7 +556,11 @@
     // a page with no place of its own for the picker (About, Help, the guides, the legal pages): the foot of its footer
     if (!els.length && !document.querySelector("[data-no-locale-picker]")) {
       var foot = document.querySelector("body > footer, footer.site, footer");
-      if (foot && !foot.closest("#root")) { var d = document.createElement("div"); d.className = "pl-locale-foot"; var m = document.createElement("div"); m.setAttribute("data-locale-picker", ""); d.appendChild(m); foot.appendChild(d); els = [m]; }
+      // in the footer's own column where it has one, so the page's last line ends on the edge its first line does: it hung at the
+      // window's edge, 336px outside the page on a wide screen
+      if (foot && !foot.closest("#root")) {
+        var col = foot.querySelector(":scope > .lw, :scope > .wrap, :scope > .ctr"), d = document.createElement("div"); d.className = col ? "pl-locale-foot pl-locale-in" : "pl-locale-foot"; var m = document.createElement("div"); m.setAttribute("data-locale-picker", ""); d.appendChild(m); (col || foot).appendChild(d); els = [m];
+      }
     }
     for (var i = 0; i < els.length; i++) mount(els[i]);
   }

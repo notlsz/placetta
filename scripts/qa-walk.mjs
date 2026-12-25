@@ -303,6 +303,11 @@ async function contextFor(combo, { tour = false, storage } = {}) {
   await ctx.addInitScript(({ lang, tour }) => {
     try { localStorage.setItem("placetta-lang", lang); localStorage.setItem("placetta-agent-lang", lang); if (!tour) localStorage.setItem("placetta-tour-1", "1"); } catch { /* blocked */ }
   }, { lang: combo.lang, tour });
+  // the longest the page went without answering, kept for a flow that stops: "Timeout 12000ms exceeded" names no cause,
+  // and on 2026-12-24 the cause was a picture that froze Stores four seconds at a time (docs/LESSONS.md)
+  await ctx.addInitScript(() => {
+    try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.duration > (window.__qaFroze?.[0] ?? 0)) window.__qaFroze = [Math.round(e.duration), location.pathname]; }).observe({ entryTypes: ["longtask"] }); } catch { /* no observer here */ }
+  });
   const appBase = combo.build === "site" ? null : combo.base;
   if (appBase) await ctx.route(u => u.href.startsWith(appBase), async route => {
     if (route.request().resourceType() !== "document") return route.continue();
@@ -1776,11 +1781,11 @@ async function worker() {
     if (i >= work.length) return;
     const { c, f } = work[i];
     const t0 = Date.now();
-    let ctx;
+    let ctx, at = null;
     try {
       const storage = c.build === "preview" && !f.name.startsWith("signup") && f.name !== "staff-ops" ? await previewAccount(c) : undefined;
       ctx = await contextFor(c, { tour: !!f.tour, storage });
-      const page = await ctx.newPage();
+      const page = at = await ctx.newPage();
       page.setDefaultTimeout(12000);
       page.setDefaultNavigationTimeout(30000);
       // the website's page carries its videos and images: it's ready to use well before all of them load
@@ -1805,8 +1810,11 @@ async function worker() {
       }
       await f.run(w);
     } catch (e) {
-      findings.push({ key: `${f.name}|${tag(c)}|crash`, flow: f.name, step: "-", build: c.build, lang: c.lang, widths: [c.width], kind: "step", detail: `the flow stopped: ${(e.message || String(e)).split("\n")[0]}` });
-      console.log(`  FIND ${tag(c)} ${f.name} stopped: ${(e.message || String(e)).split("\n")[0]}`);
+      // a page that stopped answering says so: the longest its main thread was held, when that was a second or more
+      const froze = at ? await Promise.race([at.evaluate(() => window.__qaFroze ?? null).catch(() => null), new Promise(r => setTimeout(() => r("held"), 6000))]) : null;
+      const why = froze === "held" ? "; the page isn't answering at all" : froze && froze[0] >= 1000 ? `; the page didn't answer for ${(froze[0] / 1000).toFixed(1)} s on ${froze[1]}` : "";
+      findings.push({ key: `${f.name}|${tag(c)}|crash`, flow: f.name, step: "-", build: c.build, lang: c.lang, widths: [c.width], kind: "step", detail: `the flow stopped: ${(e.message || String(e)).split("\n")[0]}${why}` });
+      console.log(`  FIND ${tag(c)} ${f.name} stopped: ${(e.message || String(e)).split("\n")[0]}${why}`);
     } finally {
       await ctx?.close().catch(() => {});
     }

@@ -47,8 +47,13 @@ jobs:
       # the landing form and these workflows, each held to the country a place is in (docs/RELEASE-CHECKLIST.md).
       # Known gaps ratchet: scripts/prevention/known-gaps.json
       - run: npm run test:prevention
-      # addresses from every continent, read through the open places database (public/data/places-v1.json, src/geo/gazetteer.ts)
+      # addresses from every continent, read through the open places database (public/data/places-v2.json, src/geo/gazetteer.ts),
+      # which finds what places-v1 does for every name in it
       - run: npm run test:places
+      # patterns that compile only what the text could match (src/lateWords.ts) answer as the plain ones do
+      - run: npm run test:late
+      # a run cut off at any point and carried on by a fresh server instance ends as if nobody had cut it (src/serverRun.ts, half)
+      - run: npm run test:handover
       # the agent loop against a scripted model that misbehaves on purpose: approvals, made-up ids, planted
       # instructions, SSNs, remote channels, limits, racing runs, Chinese, every tool, model failover
       - run: npm run test:extreme
@@ -188,6 +193,21 @@ jobs:
       # off where less motion is asked for, not fetched out of season (scripts/snow-test.mjs)
       - name: The snow is never in the way
         run: npm run test:snow
+      # the opening plan on the landing goes at a person's pace on a phone, a tablet and a laptop: held still, every permit
+      # seen however fast the page is thrown (scripts/tea-test.mjs)
+      - name: The tea house opens permit by permit
+        run: npm run test:tea
+      # the first screen's three doors, the wall of forms and /why: each door says what its page sells, a store keeps
+      # exactly its own forms, the FDA's door closes itself after the last order (scripts/doors-test.mjs)
+      - name: The first screen sells what it says, and the wall can be checked
+        run: npm run test:doors
+      # no large line of text leaves one word alone, or cuts a Chinese word, at eleven widths (scripts/orphans.mjs)
+      - name: No heading leaves a word alone on a line
+        run: npm run test:orphans
+      # the visas page: every passport to every place answered as the checkout answers it, each kind of answer drawn as
+      # itself, and a price only where there is something to prepare (scripts/visas-page-test.mjs)
+      - name: Whether a passport needs a visa is said before a price
+        run: npm run test:visas
       # the 35 languages: the website's picker (bottom right of the footer) and Settings > Language, each switching the
       # whole screen and back; the 32 beyond English and Chinese translated from the catalog of the screens' English,
       # with the server answered by the test (scripts/locale-test.mjs)
@@ -326,6 +346,22 @@ jobs:
         run: |
           PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
           PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/team.ts
+      # The backend end to end (scripts/e2e/run.ts): app chat, texts, calls, billing, a filing from the owner's approval to the
+      # agency or a specialist, headquarters and deletion, on the real functions and database. Outside CI it had been red
+      # for nineteen days with nobody looking (docs/LESSONS.md, 2026-12-24)
+      - name: End to end
+        run: |
+          PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/run.ts
+      # What a job costs the server (scripts/e2e/cpu.ts): on Supabase's own runtime, at the limits production gives an
+      # instance, every job ends done, and one that needs more than an instance crosses to the next with nothing done twice
+      # It warns and doesn't hold a deploy until a few runs have shown its yardstick holds on GitHub's machines: its first
+      # one failed there on limits half the size of production's (docs/LESSONS.md, 2026-12-24)
+      - name: Processor time of a job
+        continue-on-error: true
+        run: |
+          PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/cpu.ts
   # A stranger pays for the store plan, from the homepage to an open workspace (scripts/pay-walk.mjs), in 17 situations:
   # Supabase's own auth server, every migration, the real functions and a Stripe on the runner; no money, no account
   # anywhere. Called by its file, not as "npm run test:pay": a push runs every suite this file names that way
@@ -378,6 +414,8 @@ jobs:
         run: node scripts/check-dependabot.mjs
       - name: Evidence collector, log export, access review and key minting tests
         run: node --test scripts/soc2-evidence.test.mjs scripts/log-export.test.mjs scripts/access-review.test.mjs scripts/mint-role-key.test.mjs
+      - name: What the public issue about a waiting customer may say
+        run: node --test scripts/waiting.test.mjs
       - name: Every schedule is one the lateness check can read
         run: node --test scripts/schedule-age.test.mjs
       - name: Every page is opened by the fit check

@@ -148,8 +148,9 @@ html:not([lang^="zh"]) :is(.sd-head h1, .m-h h2, .sh-h h2) { font-family: var(--
 
 .page.home.simple-home .hm-hi.part-hi { order: 1; flex-direction: column; align-items: center; gap: 18px; margin: auto 0 0; line-height: 1; }
 .page.home.simple-home .part-hi .hm-hi-bot { width: 48px; height: 48px; margin: 0; }
-.page.home.simple-home .part-hi .hm-hi-tx { flex: none; justify-content: center; }
-.page.home.simple-home .part-hi .hm-hi-hello { font-family: var(--serif); font-size: 40px; line-height: 46px; font-weight: 400; letter-spacing: -.02em; font-variation-settings: "opsz" 48; color: var(--ink); text-align: center; text-wrap: balance; }
+/* a long first name wraps: "Good afternoon, Christopher." ran off both sides of a phone (docs/FLOW-RUNS.md, 2026-12-10) */
+.page.home.simple-home .part-hi .hm-hi-tx { flex: 0 1 auto; justify-content: center; align-items: center; min-width: 0; max-width: 100%; }
+.page.home.simple-home .part-hi .hm-hi-hello { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: var(--serif); font-size: 40px; line-height: 46px; font-weight: 400; letter-spacing: -.02em; font-variation-settings: "opsz" 48; color: var(--ink); text-align: center; text-wrap: balance; }
 html[lang^="zh"] .page.home.simple-home .part-hi .hm-hi-hello { font-family: inherit; font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: 0; }
 .page.home.simple-home:is(.has-next, .home) .hm-hello h1 { order: 2; margin: 8px 0 0; font-family: inherit; font-size: 17px; line-height: 26px; font-weight: 400; letter-spacing: 0; color: var(--ink2); text-align: center; }
 .page.home.simple-home:is(.has-next, .home) .hm-hello h1 em { font-size: 15px; line-height: 22px; font-weight: 400; color: var(--ink3); }

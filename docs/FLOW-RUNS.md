@@ -58,37 +58,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
-- The production probe of 2026-12-14 (02:10 UTC, 2 of 4, issue #263), not fixed yet. One: "store-tools", asked "Check
-  every store we run against what its city requires, and tell me only what needs me.", came back with a renewal
-  application nobody asked for (`rn-st-fl-nyc-fse`). Only `planFixes` makes that id, and in a live run only when
-  the model sends `plan: true` to check_stores (src/live.ts); the prompt and the tool's description both say "only
-  when asked", so the rule is held by the model's reading alone and it slipped once (the check passed on December
-  11, 12 and 13). To do: hold it in code, the way `add` on plan_stores should be held too: `plan` counts only when
-  the person's own message asks to fix, renew or add (in every language the app speaks), and otherwise the tool
-  reads and says the fix is theirs to ask for; with a property in `npm run test:lessons`. Two, the cause found on
-  2026-12-16 (docs/LESSONS.md, "killed for CPU"): the follow-up run after the customer's answers "still going after
-  9 minutes" ("wa-bls" on December 14, "lv-food" at 04:51 and 20:01 UTC on December 16). The function's log for the
-  last one: its instance was shut down with "CPU Time exceeded" at 2,014 ms of CPU, 64 seconds in; the watchdog took
-  the run up 7 minutes later and that instance was shut down the same way in 10 seconds (2,063 ms). Supabase gives
-  an instance 2 seconds of CPU. Measured that day: instances of agent-run that ended normally had used 800 to 1,600
-  ms; loading agent.js (3.9 MB) costs 340 to 650 ms of CPU under deno on this task's machine; filling and reading
-  back one form costs 260 to 860 ms there for the largest PDFs (Las Vegas's packet 1.4 MB, Washington's 1.1 MB,
-  Nevada's two at 4.3 MB), before a single answer is written. So a run that fills a large form has no room, and a
-  customer's would stop the same way: about 25 minutes of "working" (8 tries, 3 minutes apart), then "The agent
-  stopped responding." To do, in this order, each measured on the function's own runtime before the next: (a) fill
-  and read back in a function of their own, called by agent-run, so the PDF's cost has its own 2 seconds and the
-  small bundle that does it loads in little (fill.ts, readback.ts, the maps; not agent.js); (b) a run whose instance
-  ended twice without a heartbeat at the same step stops there and says so, instead of six more tries; (c) a budget
-  in CI: load the bundle and fill the largest form under deno, and fail when the two together pass a line set from
-  the function's own numbers. Not done by the fixing task on 2026-12-16: it moves where production fills a form, and
-  nothing here measures CPU the way the function's host does, so it could not be confirmed before a push.
-  Again on 2026-12-23 (17:32 UTC probe, 3 of 4, issue #288): "tx-foreign-llc" (Texas Form 304, a 0.7 MB PDF, not
-  one of the large ones) "still going after 9 minutes". The function's log for 17:33 to 17:43 UTC: two instances of
-  agent-run shut down with "CPU Time exceeded", the second 27 seconds after it started and 19 seconds after it took
-  the run up. So the room is short on an ordinary form too. The decision is under "Waiting on the founder".
-- Home's greeting at 375px (2026-12-10, found by the autonomy builder): "Good afternoon, christopher." doesn't wrap and
-  runs off both sides, the bot cut at the left (measured -13 to 388; "alessandra" -7 to 382, "michael" 9 to 366, in the
-  preview build). The sample's "Mei" never shows it. Let the line wrap or shrink, and give the walk a long first name.
+- The processor test in CI (2026-12-24): "Processor time of a job" warns and doesn't hold a deploy (`continue-on-error`,
+  .github/workflows/ci.yml), because its first yardstick was wrong on GitHub's machines. Read three of its runs there ("the
+  yardstick ... ms"): when every job ends done on each, take the `continue-on-error` line out, in a push that has other work.
 - The header's size (2026-12-10): it is 27,000 bytes on every page (both wordmarks' paths written out), so it arrives across
   the browser's first two reads. What that moved is fixed: the corner is drawn once its last button is in (`site/nav.css`,
   docs/LESSONS.md "half a header"), so the check can't fail on it. Still worth doing for the first paint: keep each
@@ -150,10 +122,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   where the server's loop accepts it (src/serverRun.ts): a question with Chinese in it and a reply with almost none
   is asked once more for the same reply in Chinese, with a test on the scripted model.
 
-- `npm run test:e2e`: 5 checks of "f. filing" fail on main since the white-glove change (803951e6f): a filing with no
-  route Odelia may use now goes to a Placetta specialist, while the checks still expect it to go back to the business
-  with a packet. Decide which the product means (the white-glove commit says the specialist), then make the checks say
-  it. Not in CI, so nothing else catches it.
 - Pennsylvania (2026-12-05): the Department of Agriculture's page names the counties whose own health department
   licenses food places instead (Allegheny, Bucks, Chester, Delaware, Erie, Montgomery, Philadelphia). Their main
   towns are mapped (src/forms/usplace.ts) and the plan names "<County> health department" for them; read each
@@ -284,7 +252,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Trademark Law on gov.cn (`major:cn-trademark`, last seen 2026-12-16): the 2013 page answers not found; find the
   law's Article 18 on gov.cn, cnipa.gov.cn or the National People's Congress's law database and re-read it there
   (the market regulator's copy, gkml.samr.gov.cn/nsjg/tssps/202004/t20200420_314426.html, did not answer this
-  task's reader on 2026-12-23: not read). Maryland's Articles of Organization (`md-llc`) came off the same day: the
+  task's reader on 2026-12-23: not read). On the list since 2026-12-24: Mississippi's employer FAQ (`ms-mdes-ui`,
+  last seen 2026-12-13). It hasn't moved: the department's notice (mdes.ms.gov/important-update) says a cyberattack
+  took "our website at mdes.ms.gov and all online employment, unemployment, and tax services" offline, with no date
+  for their return; the site is three pages and the tax portal answers 521. The row still says "filed online". When
+  the site is back, re-read the FAQ at its address and take the row off the list; if the department publishes
+  another way for a new employer to register meanwhile, put that in the row with its sentence. Maryland's Articles of Organization (`md-llc`) came off the same day: the
   department's rebuilt site holds a new revision (Charter Legal I Rev. 05/2026, dat.maryland.gov/media/155), with
   other boxes than the August 2024 one the app filled; the new one is the copy the app fills now, mapped box by box
   and looked at filled, and its fee is quoted from it ("Standard Filing • Fee: $100 • Processing time: 6 to 8
@@ -370,12 +343,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   set". One time: Render, placetta-filer, Settings, Deploy Hook, copy the URL; GitHub, Settings, Secrets and
   variables, Actions, New repository secret `RENDER_FILER_DEPLOY_HOOK`. Or press Manual Deploy in Render now. Until
   then the worker runs whatever commit Render last built.
-- A run killed for CPU, on production (Open work, first item, part two; issues #263 and #288): the probe's follow-up
-  run has stopped this way on Washington's, Las Vegas's and now Texas's form (December 14, 16 and 23), and a
-  customer's would too: about 25 minutes of "working", then "The agent stopped responding." The fix moves where
-  the server fills a form, and only production's own runtime can measure it, so the fixing task has held it back
-  since December 16 instead of shipping it unmeasured. Say "ship the fill split" (here or in the task's prompt) and
-  the next run builds it, pushes it when every suite passes, and reads the function's log on the probe after.
 - The fixing task's saved prompt lists the suites to run before a push (its Step 1 and Step 4) and leaves out
   `npm run test:accuracy` and `npm run test:registry`; on 2026-12-09 a push that passed the whole list failed the
   accuracy test in CI. The task runs both now because docs/LESSONS.md says so, but the prompt is the founder's: add
@@ -409,6 +376,86 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-24, the founder's session (what a stranger can buy today, and why anyone should back it): the first screen has three
+  doors over one box: a store's licenses, a visa, and the FDA's renewal until its last order. Under the tea house, the
+  wall: every form in the library whose sentence is current, one sheet each, swept with a finger or searched; a store and
+  a city keep that store's forms and lead to the pay page. The pay page starts on Monthly ($179 today), with Yearly beside
+  it (docs/PRICING.md). /why, in three languages, is the case for Placetta in a minute, with nothing on it that can't be
+  checked. The Traditional info pages are Traditional from header to footer. New walk: `npm run test:doors` (120). Five
+  lessons (docs/LESSONS.md, 2026-12-24).
+- 2026-12-24, the fixing task (08:48 UTC): Virginia's renamed registration site was still the old one in the address
+  the filer opens and in a gold case; both fixed, and the gold cases are now re-read with the library. The watch: no
+  "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,
+  baseline met). CI passed on 10a3e935. 2 of 14 schedules late (the watch 5.3 h, the log export 6 h); the watch's two
+  checks were run here. "Nightly flow walk failing" (#281) is still open because GitHub had not started today's walk
+  by 11:00 UTC: the whole walk was run here on CI's Chromium (sectors, agent, lessons, home, abroad 38 of 38, leads,
+  registry, accuracy, the sample QA walk: 0 findings over 17 flows and 1,678 screens), so the next walk should close
+  it. The re-read was run here too and found what the 04:48 run found (Virginia's sentence, Mississippi's 404); that
+  run pushed first, so its row, log and Open work entry are the base. What it lacked: the filer still opened
+  www.business.tax.virginia.gov for `va-vec` (now employerselfservice.vec.virginia.gov, from the Commission's "Register
+  a business online through Employer Self Service (ESS)", read today), and the Arlington gold case still quoted the
+  old sentence. The gold cases had not been re-read since October 22: read today (236, 225 with curl, 9 by WebFetch
+  on their listed days, 2 not read), New York's unemployment page no longer carried one's sentence, which now quotes
+  the one the library holds. `npm run proof:read` reads the gold cases too from now on. Lesson and three properties
+  added (docs/LESSONS.md, 2026-12-24, "Virginia renamed"). Not widened: today's widening was the 00:48 run's.
+- 2026-12-24, the founder's session (visas, the tea house, the snow, the landing): the visa flow answers before it sells.
+  Every passport to every place (54,000 trips) is the same answer on /visas, at its checkout and in the app; 8,850 trips
+  that need no visa are no longer offered for a fee, and a passport that needs one always has something to order
+  (docs/VISAS.md, "Whether a passport needs one, said first"). Odelia reads "with a US passport" as the passport and not
+  the place. The app's "Get a visa" sheet says the answer before it lists a route. New walks: `test:tea` (51),
+  `test:orphans`, and the nightly issue "Visa rules that moved" (quality.yml). The five presses on "Pay $67" on Dec 21
+  (Cambodia, the nonprofit rate) were the organization's name left empty: the page said so under the button, in a line that
+  read like a label. The field itself asks now, on the screen and in focus (`test:visas`). A second pass
+  the same day: what a government's own page settles (Sri Lanka's ETA, Brazil for Americans, Canadians and Australians, the
+  Philippines for Chinese and Indians), e-visas no longer sold to a passport let in without one (China to Russia), and the free
+  form twelve governments ask of every visitor before landing, on the page, in Odelia's answers and as the last step of what
+  she prepares (docs/VISAS.md, "Before landing"). Left open: those pages aren't in the read log yet, so the nightly re-read
+  doesn't watch them. A third: a trip sold as "Odelia checks and prepares it" (8,890 of them) is read by her, on that
+  government's own pages and for that passport, from the moment it is paid, and shows on the thank-you page by itself; the
+  prepared application stays on the traveler's device and saves as a file, so nothing about it needs the email
+  (docs/VISAS.md, "A trip Odelia checks, read by herself"). A fourth: the one trip in five with no answer on record is read on
+  the spot, one press and no email ("Read while you wait"), and .github/workflows/waiting.yml tells the owner through GitHub
+  when a paid order or a question waits for a person.
+- 2026-12-24, the fixing task (04:48 UTC): the nightly walk would have stopped on Stores; another session shipped the
+  same fix while this one was checking its own, so main's is the base and only what it lacked went in. The watch: no
+  "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,
+  baseline met). 2 of 14 schedules late (the heartbeat 3.4 h, the sentinel 3 h); the watch's two checks were run
+  here. CI passed on aff17277. "Nightly flow walk failing" (#281) is still open from the Dec 23 walk; its three
+  causes stay fixed (`test:abroad` 38 of 38 on CI's Chromium). The walk: every Step 1 suite, `test:registry`,
+  `test:accuracy` and `test:leads` passed; `test:qa:sample` on b15d20f1 did not: 12 findings, the Stores flow
+  stopped at both widths in both languages ("Timeout 12000ms exceeded") and four flows beside it timed out. Cause,
+  measured: "Step inside" drawn on the processor where there is no graphics card, the first look 8.8 s and twelve
+  more 3.8 to 4.6 s each with the page held. d6fc1d0 (the pay session, 06:53 UTC) gives such a machine no picture;
+  this run's own version of that was dropped. Brought over: a flow that stops now says how long the page went
+  without answering (scripts/qa-walk.mjs; a property; added to that lesson and its row). Walked on the fix: 0
+  findings over 17 flows and 1,678 screens. The re-read (2,610 sentences, 2,471 found today by curl): one sentence
+  had left its page. Virginia's Employment Commission renamed iFile/iReg: "The fastest and easiest way to register
+  is through ESS." The row says Employer Self Service now, with that sentence, read today. Mississippi's employer
+  FAQ answers 404: the department took its site and tax services offline after a cyberattack (Open work, moved
+  pages). Seven pages newly refused the reader (Berlin 2, Vienna, Brunei, Senegal, Uzbekistan 2): last-seen days
+  kept. Not widened: today's widening was done at 00:48.
+- 2026-12-24, what a customer approved is filed (the same request, its second half): `npm run test:e2e` was brought up to
+  date, and the first thing it showed was the step a customer pays for. On a day Odelia can't use the agency's site, an
+  approved filing went back to the owner with a packet, on 409 forms whose card says Placetta sends it, while the
+  Terms, Settings and the plan say our team files it. Now a specialist does (`weSaidWeFile`, file/logic.ts, held to the
+  cards form by form), new in the queue, with its own task and its Start button after a run that failed. A specialist
+  nobody has heard from a business day after the time the owner was given: the owner is told it's on us and may send it, or
+  Odelia goes on without the answer. No promise falls on a weekend or a federal holiday. The queue's count shows beside
+  Queue in the app. `test:e2e` runs in CI now. Still on the founder: email is off, so that count is the only word the team
+  gets, and the portal worker isn't deployed from pushes, so filings on agency sites are the team's by hand until it is.
+- 2026-12-24, a customer's job ends however long it is (the founder: "make placetta and odelia 100,000x better", read as:
+  find what most stops a paying customer from getting a license through Odelia, and fix that first). It was the server:
+  Supabase stops an instance at 2 seconds of processor time, and a job that needs more never ended, because every fresh
+  instance began again from the start. That is what "Production probe failing" (#263, #288) had been saying since
+  December 14, and what an opening in Houston or Seattle, all its forms in one run, met every time on Supabase's own
+  runtime at production's limits. Now a run is saved between two tools and between two forms, an instance that is warned
+  hands it on, and the next does only the rest (docs/LESSONS.md, six entries of this date). The same job costs about a
+  third less, a dead one is taken up within a few minutes instead of nine, and nothing waits on the integrations function
+  when nothing is connected. `npm run test:cpu` runs nine jobs on that runtime at those limits, in CI now;
+  `npm run test:handover` cuts a run at every point and asks for the same end. Also fixed: checking the stores added
+  renewals nobody asked for, and Home's greeting ran off a phone for a long first name. The two probe issues close
+  themselves at the first whole probe after the deploy: if one is still open two days later, read the function's shutdown
+  lines for "CPUTime" before anything else. Not measured yet: production's own processor time after the change.
 - 2026-12-24, the fixing task (00:48 UTC): nothing had stopped; San Francisco's health permit now carries its
   renewal rule. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places,
   11 kinds, 5,324 plans, baseline met). CI passed on 21019464 and was running on a80696a0 (another session's, the
@@ -430,9 +477,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   the Stores picture that froze a computer with no graphics card for a minute (and failed CI now and then). The presses from
   each way in are in docs/PRICING.md, held by `npm run test:buy`. Not measured yet: whether people pay. From December 21 to
   24, 63 visits had a person in them (a click, a scroll or a field), 34 pressed something, and nobody asked for a plan: too
-  few to tell one page from another, so more visitors is the next job. `test:e2e` has six checks from before the
-  specialists' route (a filing Odelia can't send goes to a specialist, not back to the owner) and isn't in CI: bring it up
-  to date or retire it.
+  few to tell one page from another, so more visitors is the next job. `test:e2e` had six checks from before the
+  specialists' route and wasn't in CI: brought up to date in the entry above.
 - 2026-12-24, paying for the store plan: from the homepage's plan to Stripe is three screens (it was 16), with no account
   first (/start, docs/PRICING.md "Paying before an account"). `npm run test:pay` walks it in 15 situations: a stranger on
   a phone, in Chinese by the month for two stores, a wallet, leaving Stripe, a lost webhook, a bank that pays later, a used
@@ -3815,4 +3861,14 @@ Open:
   the specialist's own browser (tested in Chromium on a page built eight ways: label, wrapping label, placeholder, table,
   select, radio group, date, a framework's field and a frame; passport and agreement fields untouched; submit never
   pressed; expires after 12 hours). Walked in staff-ops at 1280, 768 and 375 in both languages.
-
+- 2026-12-24 (founder: "get me customers", "make everything photorealistic"): a visitor's plan opens on a picture of their own
+  store, drawn while the licenses are found and finished when the list is, with a field for its name, which goes up on the
+  sign and on to the account. The answer over the list now keeps its place while the list is found: the page used to climb
+  as rows came in and drop 20 to 65 pixels when they were done. Walked at 390 and 1280 in both languages (test:buy, 127
+  checks), through Stripe to a workspace of that name (test:pay, 126), and measured at 375, 768, 1024 and 1280.
+- 2026-12-24, evening (founder: "only if the hero section now gets higher conversions for visitors"): the first screen shows the
+  work. Los Angeles County's own permit application fills itself in beside the box, by the code that fills a customer's,
+  up to the line the owner signs. A store typed in the box turns it to that city's own form with the store's name on it (17
+  forms cover the 55 American cities in the plans), and the plan that opens keeps it at the head of the list. The
+  visa's and the FDA's doors carry that government's own sentence. The plan's price line says both prices, as the pay page
+  does. Walked at 1440, 1280, 1024, 768, 390, 375 and 320 in English and both kinds of Chinese (test:doors).

@@ -9,7 +9,8 @@
    one. A line we have no answer for is said plainly, never guessed. Nothing is submitted: Placetta never presses send
    on a government form for a traveler.
 
-   No imports, so the Deno function and the app's bundle read the same file. */
+   No imports but a type, so the Deno function and the app's bundle read the same file. */
+import type { Checked } from "./checked.ts";
 
 export type Pair = [string, string];
 /** The lines an online visa application asks, the same on every portal Placetta prepares for, in the order they ask. */
@@ -44,10 +45,13 @@ export type Prepared = {
   where: { url: string; online: boolean; agency: Pair };
   /** every line of the form, answered, in the form's order; `yours` marks a line the traveler writes themselves */
   lines: { id: string; label: Pair; value: string; yours?: Pair }[];
+  /** what the government's own pages say for this passport, when the trip was one Odelia read first (src/visas/checked.ts) */
+  rule?: { say: Pair; quote: string; url: string; /** found in a search engine's copy of the page */ via?: "search" }[];
   /** what to have at hand while filling it in */
   attach: Pair[];
-  /** the steps, in order, ending where Placetta stops: the traveler submits and pays on the government's page */
-  steps: Pair[];
+  /** the steps, in order, ending where Placetta stops: the traveler submits and pays on the government's page. A third
+   *  value is the address the step opens. */
+  steps: (Pair | [string, string, string])[];
   /** something to fix before applying (a passport that runs out too soon) */
   warn: Pair[];
   /** how many lines Odelia answered, of the lines that aren't the traveler's by design */
@@ -80,6 +84,10 @@ const split = (t: Trip): [string, string] => {
 export function prepareVisa(o: {
   route: { name: Pair | string[]; url: string; agency: Pair | string[]; portal?: string; business?: boolean };
   passport: Pair | string[]; email: string | null; trip: Trip;
+  /** the free form that government asks of every visitor before landing (src/visas/arrival.ts arrivalCard) */
+  card?: { say: { en: string; zh: string }; url: string } | null;
+  /** what Odelia read for this passport on that government's own pages */
+  checked?: Checked | null;
 }): Prepared {
   const t = o.trip, [s0, g0] = split(t), surname = passportLetters(s0), given = passportLetters(g0), online = !!o.route.portal;
   const NONE: Pair = ["Not given yet: write it on the form", "尚未提供：请在表格上填写"];
@@ -101,6 +109,8 @@ export function prepareVisa(o: {
     if (t.expires <= end) warn.push(["Your passport runs out before the trip ends. Renew it before applying: no visa is issued on it.", "护照在行程结束前到期。请先换发护照再申请：过期护照无法签发签证。"]);
     else if (months(end, t.expires) < 6) warn.push(["Your passport runs out less than six months after the trip. Many countries refuse entry on that: check the government's page, or renew first.", "护照在行程结束后不足六个月到期。许多国家会因此拒绝入境：请查看政府官方页面，或先换发护照。"]);
   }
+  // she read that government's pages and none of them says whether this passport needs a visa: a person settles that first
+  if (o.checked && !o.checked.facts.some((f) => f.answers)) warn.push(["Those pages don't say whether your passport needs a visa. Our team confirms it and writes to you before you apply.", "这些页面没有写明你的护照是否需要签证。团队会先行确认，并在你申请前写信告知。"]);
   // what the visa is for, checked against why they're going: a trip the route doesn't say it covers is the team's to look at
   if (t.purpose === "business" && !o.route.business && !/business|商务/i.test(`${o.route.name[0]} ${o.route.name[1] ?? ""}`))
     warn.push(["Odelia couldn't confirm this visa covers a business trip. The team checks the government's page before you apply, and writes if another visa fits.", "Odelia 无法确认此签证是否涵盖商务出行。团队会在你申请前核对政府官方页面，如有更合适的签证会写信告知。"]);
@@ -109,20 +119,23 @@ export function prepareVisa(o: {
   const attach: Pair[] = [["Your passport's photo page, a clear scan", "护照资料页，清晰扫描件"], ["A recent passport-style photo", "近期证件照"]];
   if (o.route.business || t.purpose === "business") attach.push(["For business: the invitation letter from the company you're visiting", "商务出行：所拜访公司出具的邀请函"]);
   if (t.purpose === "family") attach.push(["For a family visit: your host's name, address and phone", "探亲访友：接待人的姓名、地址和电话"]);
-  const steps: Pair[] = online ? [
-    ["Open the government's form from the button here.", "点击此处按钮，打开政府官方表格。"],
+  const steps: Prepared["steps"] = online ? [
+    ["Open the government's form, above.", "打开上方的政府官方表格。"],
     ["Copy each answer into the line with the same name, in the same order.", "将每一项答案复制到名称相同的栏目中，顺序一致。"],
     ["Type your passport number yourself, and attach the passport page and photo.", "亲自填写护照号码，并上传护照资料页和照片。"],
     ["Read the declaration, accept it if it's true, and pay the government's fee on its page.", "阅读声明，如属实则确认，并在政府页面支付官方费用。"],
     ["Keep the receipt the portal gives you. Reply to Placetta's email with it and Odelia tracks the decision.", "保存网站给出的回执。回复快哉的邮件并附上回执，Odelia 会跟进审批结果。"],
   ] : [
-    ["Read the government's page from the button here: it says where this visa is applied for.", "点击此处按钮阅读政府官方页面：页面说明在哪里申请此签证。"],
+    ...(o.route.url ? [["Read the government's page, above: it says where this visa is applied for.", "先阅读上方的政府官方页面：页面说明在哪里申请此签证。"] as Pair] : []),
     ["Use these answers on its form, line for line.", "按栏目逐项使用这些答案填写其表格。"],
     ["Write your passport number yourself, and bring or attach the passport page and photo.", "亲自填写护照号码，并携带或上传护照资料页和照片。"],
     ["Sign the declaration if it's true, and pay the government's fee where it says.", "如声明属实请签署，并按页面说明支付官方费用。"],
   ];
+  // the visa isn't the last thing asked: a traveler with an approved one still fills this in before landing
+  if (o.card) steps.push([`Before landing: ${o.card.say.en}`, `落地前：${o.card.say.zh}`, o.card.url]);
   return {
     where: { url: o.route.portal || o.route.url, online, agency: [o.route.agency[0], o.route.agency[1] ?? o.route.agency[0]] },
+    ...(o.checked ? { rule: o.checked.facts.map((f) => ({ say: [f.say_en, f.say_zh] as Pair, quote: f.quote, url: f.url, ...(f.via ? { via: f.via } : {}) })) } : {}),
     lines, attach, steps, warn, filled: by.filter((l) => l.value).length, of: by.length,
     ready: online && by.every((l) => l.value) && !warn.length,
   };
@@ -131,11 +144,13 @@ export function prepareVisa(o: {
 /** The prepared application as plain text, for the traveler's email. */
 export function preparedText(p: Prepared, l: 0 | 1, place: string, ref: string): string {
   const head = l ? `你的${place}签证申请已由 Odelia 准备好（订单 ${ref}）。` : `Odelia has prepared your ${place} visa application (order ${ref}).`;
-  const where = l ? `${p.where.online ? "政府在线表格" : "政府官方页面"}：${p.where.url}` : `${p.where.online ? "The government's online form" : "The government's page"}: ${p.where.url}`;
+  const where = !p.where.url ? "" : l ? `${p.where.online ? "政府在线表格" : "政府官方页面"}：${p.where.url}` : `${p.where.online ? "The government's online form" : "The government's page"}: ${p.where.url}`;
+  // what that government says for this passport, each sentence with the page it is on
+  const rule = p.rule?.length ? `${l ? "政府官方页面的规定：" : "What the government's own pages say:"}\n${p.rule.map((r) => `- ${r.say[l]} ${r.url}${r.via ? (l ? "（来自搜索结果，请打开原文确认）" : " (found in a search: open it to confirm)") : ""}`).join("\n")}` : "";
   const rows = p.lines.map((x) => `${x.label[l]}${l ? "：" : ": "}${x.value || x.yours![l]}`).join("\n");
-  const steps = p.steps.map((s, i) => `${i + 1}. ${s[l]}`).join("\n");
-  const warn = p.warn.length ? `\n${p.warn.map((w) => w[l]).join("\n")}\n` : "";
+  const steps = p.steps.map((s, i) => `${i + 1}. ${s[l]}${s[2] ? ` ${s[2]}` : ""}`).join("\n");
+  const warn = p.warn.map((w) => w[l]).join("\n");
   const have = (l ? "准备好：\n" : "Have at hand:\n") + p.attach.map((a) => `- ${a[l]}`).join("\n");
   const end = l ? "政府收费直接付给政府。快哉从不代你提交，也从不索取护照号码。直接回复本邮件即可联系我们。" : "The government's fee is paid to the government. Placetta never submits for you and never asks for your passport number. Reply to this email to reach us.";
-  return `${head}\n${warn}\n${where}\n\n${l ? "你的答案：" : "Your answers:"}\n${rows}\n\n${have}\n\n${l ? "步骤：" : "Steps:"}\n${steps}\n\n${end}`;
+  return [head, warn, where, rule, `${l ? "你的答案：" : "Your answers:"}\n${rows}`, have, `${l ? "步骤：" : "Steps:"}\n${steps}`, end].filter(Boolean).join("\n\n");
 }

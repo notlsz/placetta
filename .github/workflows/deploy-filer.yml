@@ -13,6 +13,7 @@ on:
       - src/renewal.ts
       - src/banking.ts
       - src/fieldMask.ts
+      - src/lateWords.ts
       - supabase/functions/_shared/agent_inbox.ts
       - supabase/functions/_shared/ai_cost.ts
       - supabase/functions/_shared/asks.ts

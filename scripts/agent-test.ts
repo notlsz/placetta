@@ -1305,7 +1305,12 @@ async function storeTools() {
     apps: [app("ein", "approved", { official: "irs-ss4" }), app("fse", "approved", { official: "nyc-fse" }), app("dtf", "review", { official: "ny-dtf-17" }), app("dba", "approved", { official: "tx-503" })],
     deadlines: [{ id: "dl-fse", date: day(-10), kind: "renewal", app: "fse", title: same("Renew the Food Service Establishment Permit") }],
   });
-  const r = await agent({ ws: base, svc, prompt: "Check every store we run against what its city requires, and tell me only what needs me.", script: [
+  // the probe's own words, and a model that plans the fixes all the same (issue #263, 2026-12-14): nothing is added
+  for (const [prompt, want] of [["Check every store we run against what its city requires, and tell me only what needs me.", 0], ["按各城市的要求检查我们的每家门店，只告诉我需要我处理的。", 0], ["Which permits renew this quarter?", 0], ["Check our stores and start the renewals.", 2], ["Yes, please", 2], ["检查门店并安排续期", 2], ["Revisa las tiendas y renueva lo vencido", 2]] as [string, number][]) {
+    const q = await agent({ ws: base, svc, prompt, script: [() => ask(["check_stores", { plan: true }]), () => say("Checked.")] }), got = callNamed(q, "check_stores")[0].parsed!;
+    ok(got.added_to_plan === want && q.w.apps.length + q.w.deadlines.length === base.apps.length + base.deadlines.length + want && (want > 0) !== !!got.not_added, `"${prompt.slice(0, 48)}": ${want ? "what the check found is planned" : "a check adds nothing, whatever the model asks for"}`, { got: got.added_to_plan, not_added: got.not_added });
+  }
+  const r = await agent({ ws: base, svc, prompt: "Check every store we run against what its city requires, and add the renewals.", script: [
     () => ask(["check_stores", {}], ["store_checks", { only_problems: true }], ["where_we_stand", {}], ["where_we_stand", { place: "Texas" }], ["where_we_stand", { place: "Atlantis" }], ["check_stores", { store_id: "ghost" }]),
     () => ask(["check_stores", { plan: true }]),
     () => ask(["check_stores", { plan: true }]),
@@ -3094,7 +3099,22 @@ async function addresses() {
     type C = { case?: { steps: string[]; handled_by: string; partner?: string } };
     ok((gb.parsed.routes as C[]).every(x => x.case?.handled_by === "partner" && /no firm named yet/.test(String(x.case.partner)) && x.case.steps.some(st => /licensed immigration partner/.test(st))), "the UK restricts who may advise: each case goes to a licensed immigration partner, and no firm is claimed");
     ok((us.parsed.routes as C[]).every(x => x.case?.handled_by === "prepare" && !x.case.partner && x.case.steps.length >= 4), "where no restriction is on record she prepares, and the employer or the worker files after approval");
-    ok(jpVisit.ok && jpVisit.parsed?.covered === true && jpVisit.parsed.purpose === "visit" && (jpVisit.parsed.routes as (R & C)[]).every(x => x.id === "jp-temporary-visitor" && !x.case), "a short visit gets the visitor route, not the work routes, and no employee case", jpVisit.out?.slice(0, 200));
+    ok(jpVisit.ok && jpVisit.parsed?.covered === true && jpVisit.parsed.purpose === "visit" && (jpVisit.parsed.routes as (R & C)[]).map(x => x.id).sort().join() === "jp-temporary-visitor,jp-visa-exempt" && (jpVisit.parsed.routes as (R & C)[]).every(x => !x.case) && /ask which passport they hold/.test(String(jpVisit.parsed.note)), "a short visit gets the visitor routes, not the work routes, no employee case, and the passport is asked for", jpVisit.out?.slice(0, 200));
+    // the passport known, the answer comes before any route (2026-12-24: "whether a passport needs it depends on the nationality")
+    type P = { passport_needs?: { say_first: string; rests_on: string }; routes?: R[]; covered?: boolean; note?: string };
+    const rt = await agent({ ws: wsV, prompt: "Which visas do these four trips need?", script: [() => ask(["visa_options", { country: "France", nationality: "United States", purpose: "visit" }], ["visa_options", { country: "France", nationality: "China", purpose: "visit" }], ["visa_options", { country: "Japan", nationality: "Chinese", purpose: "visit" }], ["visa_options", { country: "Kuwait", nationality: "China", purpose: "visit" }]), () => say("The American needs none for France. The other three need a visa.")] });
+    const [usFr, cnFr, cnJp, cnKw] = callNamed(rt, "visa_options").map(x => x.parsed as P);
+    ok(/don't need a visa/.test(String(usFr?.passport_needs?.say_first)) && usFr?.covered === true && !(usFr.routes ?? []).some(x => x.id === "eu-schengen-visa"), "an American going to France is told first that no visa is needed, and is given none to apply for", JSON.stringify(usFr)?.slice(0, 300));
+    ok(/need a visa before they travel/.test(String(cnFr?.passport_needs?.say_first)) && (cnFr?.routes ?? []).map(x => x.id).join() === "eu-schengen-visa", "a Chinese traveler to France: the Schengen visa and nothing else", JSON.stringify(cnFr)?.slice(0, 300));
+    ok(/isn't on the government's own list/.test(String(cnJp?.passport_needs?.say_first)) && cnJp?.covered === false && /need a visa before they travel to Kuwait/.test(String(cnKw?.passport_needs?.say_first)) && cnKw?.covered === false, "a visa needed and no route of this passport's in the library: said so, and she reads the government's page", JSON.stringify([cnJp, cnKw])?.slice(0, 300));
+    // the free form asked of every visitor, and a trip a government's own page settles (2026-12-24, src/visas/arrival.ts, GOV_SAYS)
+    const rf = await agent({ ws: wsV, prompt: "Four more trips: what does each need?", script: [() => ask(["visa_options", { country: "Thailand", nationality: "United States", purpose: "visit" }], ["visa_options", { country: "Brazil", nationality: "United States", purpose: "visit" }], ["visa_options", { country: "Sri Lanka", nationality: "United States", purpose: "visit" }], ["visa_options", { country: "Russia", nationality: "China", purpose: "visit" }]), () => say("Thailand needs no visa but its arrival card. Brazil needs a visa, Sri Lanka an ETA. Russia I read first.")] });
+    type F = P & { passport_needs?: { say_first: string; rests_on: string; before_landing?: string; government_page?: string } };
+    const [usTh, usBr, usLk, cnRu] = callNamed(rf, "visa_options").map(x => x.parsed as F);
+    ok(/don't need a visa/.test(String(usTh?.passport_needs?.say_first)) && /arrival card \(TDAC\).*https:\/\/tdac\.immigration\.go\.th.*never charge/.test(String(usTh?.passport_needs?.before_landing)) && /before_landing/.test(String(usTh?.note)), "no visa for Thailand, and still its arrival card to fill in, with the government's own address and no fee", JSON.stringify(usTh)?.slice(0, 400));
+    ok(/need a visa before they travel to Brazil/.test(String(usBr?.passport_needs?.say_first)) && /^Brazil's foreign ministry: since April 10, 2025/.test(String(usBr?.passport_needs?.rests_on)) && /gov\.br/.test(String(usBr?.passport_needs?.government_page)), "an American to Brazil: a visa, on Brazil's foreign ministry's word and page", JSON.stringify(usBr)?.slice(0, 400));
+    ok(/\(ETA\) before they travel/.test(String(usLk?.passport_needs?.say_first)) && /asks for the ETA before you travel/.test(String(usLk?.passport_needs?.rests_on)), "Sri Lanka: the ETA before the trip, never \"on arrival\"", JSON.stringify(usLk)?.slice(0, 400));
+    ok(cnRu?.covered === false && /changed lately/.test(String(cnRu?.passport_needs?.say_first)) && !(cnRu?.routes ?? []).length, "a Chinese traveler to Russia: read first, never Russia's e-visa from its list", JSON.stringify(cnRu)?.slice(0, 400));
     ok(keVisit.ok && keVisit.parsed?.covered === false && keVisit.parsed.purpose === "visit", "a country whose visitor visa isn't verified yet says so (Kuwait; Saudi Arabia's was checked 2026-12-21)");
     ok(rv.w.apps.length === 0, "looking up visa routes changes nothing in the workspace");
   }
@@ -4499,11 +4519,40 @@ async function contactByFactForStore() {
   }
   const hz = await go({ label: "皇后區營業時間", value: "MON-SUN 09:00-22:00" });
   ok(hz.w.stores![0].hours === "MON-SUN 09:00-22:00" && hz.w.stores![1].hours === undefined, "and its hours, in Traditional characters");
+  // item 104: the other languages Placetta speaks name a store's phone and hours too, and whose they are
+  for (const label of ["Teléfono de Queens", "Téléphone de Queens", "Telefone da loja de Queens", "Telefonnummer Flushing", "Номер телефона Queens", "Số điện thoại Queens", "Queens 매장 전화번호", "Queens โทรศัพท์", "Queensの電話"]) {
+    const r = await go({ label, value: NEW }), c = callNamed(r, "remember")[0];
+    ok(c.ok && c.parsed?.on_store === "Flushing, Main St" && c.parsed?.ask === undefined && r.w.stores![0].phone === NEW && line(r.w, "fl-health") === NEW && r.w.stores![1].phone === OLD && line(r.w, "sj-health") === OLD, `"${label}" is the Flushing store's phone, in one call`, c.parsed);
+  }
+  for (const [label, id] of [["Horario de Queens", 0], ["Öffnungszeiten San Jose", 1], ["Orari di apertura Queens", 0], ["Giờ mở cửa San Jose", 1], ["法拉盛店の営業時間", 0]] as const) {
+    const r = await go({ label, value: "MON-SUN 09:00-22:00" });
+    ok(r.w.stores![id].hours === "MON-SUN 09:00-22:00" && r.w.stores![1 - id].hours === undefined, `"${label}" is that store's hours alone`, r.w.stores!.map(s => s.hours));
+  }
+  for (const label of ["Teléfono del propietario", "Celular", "Teléfono del arrendador", "Telefon des Vermieters", "휴대폰 번호", "Horario del personal", "携帯電話"]) {
+    const r = await go({ label, value: /Horario/.test(label) ? "MON-FRI 09:00-17:00" : NEW }, one), c = callNamed(r, "remember")[0];
+    ok(c.ok && r.w.stores![0].phone === OLD && r.w.stores![0].hours === undefined && line(r.w, "fl-health") === OLD && c.parsed?.on_store === undefined && c.parsed?.also_on_store === undefined, `"${label}" is someone else's, kept as a fact and never on the store`, c.parsed);
+  }
+  ok(factContactWhat("Teléfono") === "phone" && factContactWhat("전화번호") === "phone" && factContactWhat("Öffnungszeiten") === "hours" && factContactWhat("เวลาทำการ") === "hours" && factContactWhat("営業時間") === "hours" && !factStores(two, "Teléfono").names && !factStores(two, "영업시간").names, "a phone or hours in another language with no store named says nobody's in particular");
+  for (const label of ["Teléfono", "전화번호"]) { const r = await go({ label, value: NEW }, one); ok(r.w.stores![0].phone === NEW && line(r.w, "fl-health") === NEW, `"${label}" with one store is that store's`); }
   const el = st("el", "Elmhurst", "82-10 Broadway, Elmhurst, NY 11373", [], OLD), q2 = await go({ label: "Queens phone", value: NEW }, { ...two, stores: [fl, sj, el] });
   ok(q2.w.stores!.every(s => s.phone === OLD) && JSON.stringify(callNamed(q2, "remember")[0].parsed?.stores_not_changed) === JSON.stringify(["Flushing, Main St", "Elmhurst"]), "two stores in Queens: neither changes and she asks which of those two", callNamed(q2, "remember")[0].parsed);
   for (const label of ["Queens landlord phone", "法拉盛房东电话", "Queens Village phone", "Brooklyn phone", "Queens Blvd phone", "New York State phone"]) ok(!factToStore(one, label, NEW).what, `"${label}" is not the Flushing store's`);
   ok(ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "the Queens store" } as never, "update_store", { store_id: "fl", phone: NEW }, two) && !ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "the Queens store" } as never, "update_store", { store_id: "sj", phone: NEW }, two)
     && ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "法拉盛" } as never, "remember", { label: "Queens phone", value: NEW }, two), "a Never on the Queens store covers the Flushing one, and no other");
+  // item 103: a Never that names a store by a place it's in stops a filing, a fill or a deadline for that store's applications
+  {
+    const dls = { ...two, deadlines: [{ id: "d-fl", date: "2027-01-10", kind: "renewal" as const, title: same("Health permit renewal"), app: "fl-health" }] } as Workspace;
+    const never = (action: string, target: string) => ({ id: "r", kind: "deny", action, target } as never);
+    for (const target of ["the Queens store", "Queens", "法拉盛", "皇后区的店", "the NYC store"]) {
+      ok(ownerRuleMatches(never("filing", target), "request_filing_approval", { application_id: "fl-health" }, dls) && !ownerRuleMatches(never("filing", target), "request_filing_approval", { application_id: "sj-health" }, dls),
+        `"Never file for ${target}" stops the Flushing store's filing, and not San Jose's`);
+      ok(ownerRuleMatches(never("applications", target), "fill_fields", { application_id: "fl-health", fields: [] }, dls) && ownerRuleMatches(never("deadlines", target), "edit_deadline", { deadline_id: "d-fl", date: "2027-02-01" }, dls)
+        && !ownerRuleMatches(never("applications", target), "fill_fields", { application_id: "sj-health", fields: [] }, dls), `"${target}": filling its form and moving its deadline stop too, San Jose's don't`);
+    }
+    ok(denyRule({ ...dls, controls: { rules: [{ ...never("filing", "the Queens store"), label: same("x"), at: "2026-12-24T00:00:00Z" }] } } as Workspace, "request_filing_approval", { application_id: "fl-health" })?.id === "r", "denyRule finds it as the agent loop asks");
+    for (const target of ["Brooklyn", "Queens landlord", "the Astoria store", "health permit"]) ok(!ownerRuleMatches(never("filing", target), "request_filing_approval", { application_id: "fl-health" }, dls), `"Never file for ${target}" doesn't stop the Flushing store's filing`);
+    ok(ownerRuleMatches(never("filing", "Flushing"), "request_filing_approval", { application_id: "fl-health" }, dls), "the store's own name in the rule stops its application by the application's id alone");
+  }
   // item 92: in a store's job (a store's bot), a phone, hours, address, seats or city permit with no store named is the job's store's
   const kid = { id: "job-sj", title: same("San Jose's part"), status: "working" as const, steps: [], started: "2026-12-22T00:00:00Z", updated: "2026-12-22T00:00:00Z", store: "sj", parent: "job-all" };
   const twoJob = { ...two, jobs: [kid] } as Workspace, child = { child: { job: "job-sj", store: "sj" } };

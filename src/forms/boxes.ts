@@ -232,6 +232,20 @@ export function writeAnswers(map: FormMap, values: Record<string, string>, w: Wr
   return done;
 }
 
+/** pdf-lib's form with its boxes found by name in one look: pdf-lib reads every box of the form again for each line
+ *  written (Washington's application: 47 lines, 300 boxes). The first box of a name is the one that counts, as pdf-lib
+ *  has it. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function indexed<F extends { getFields(): any[]; getFieldMaybe(name: string): any }>(form: F): F {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let by: Map<string, any> | null = null;
+  form.getFieldMaybe = (name: string) => {
+    if (!by) { by = new Map(); for (const f of form.getFields()) { const n = f.getName(); if (!by.has(n)) by.set(n, f); } }
+    return by.get(name);
+  };
+  return form;
+}
+
 /** pdf-lib's form as a Writer: a box this revision doesn't have is skipped, never an error. With the document and an
  *  embedded font it also prints on flat forms. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

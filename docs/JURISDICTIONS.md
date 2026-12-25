@@ -52,7 +52,6 @@ China; Newcastle, New South Wales ...), and the sample reading a mapping request
 
 | Issue | Way to fix | Who |
 |---|---|---|
-| `npm run test:e2e`: 5 "f. filing" checks fail on main since the white-glove change (a filing with no route goes to a specialist; the checks expect the business to get a packet) | Decide which the product means (the white-glove commit says the specialist), then make the checks say it | fixing task |
 | The six Pennsylvania counties' own food permits | Read each county health department's page, add its form with its sentence | fixing task, one a run |
 | 62 lessons have no row saying what test holds them | scripts/eval/lessons-backlog.json; each: read the lesson's Rules, find or write its test, add the row | fixing task, one a run |
 | Early access is built and off | `update public.app_settings set early_access = true where id;` | the founder |

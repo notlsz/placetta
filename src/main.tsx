@@ -26,7 +26,7 @@ import { preloadGazetteer } from "./geo/gazetteer";
 const idle = (globalThis as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
 // after the first screen: nothing here is asked for while the app's own code is still on its way (docs/LESSONS.md, 2026-12-22)
 const afterLoad = (f: () => void) => { if (document.readyState === "complete") idle(f); else addEventListener("load", () => idle(f), { once: true }); };
-afterLoad(() => void preloadGazetteer(`${import.meta.env.BASE_URL ?? "/app/"}data/places-v1.json`).then(ok => {
+afterLoad(() => void preloadGazetteer(`${import.meta.env.BASE_URL ?? "/app/"}data/places-v2.json`).then(ok => {
   // and the index a slip of the finger is read against (src/geo/typos.ts), built while the page is idle, so a mistyped
   // city is read at once when it comes
   if (ok) idle(() => void import("./geo/typos").then(m => m.warmSlips()));

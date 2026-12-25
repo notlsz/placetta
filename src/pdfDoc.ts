@@ -1,4 +1,4 @@
-import { PDFArray, PDFDocument, PDFName, PDFString, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import type { PDFDocument, PDFFont, PDFPage } from "pdf-lib";
 
 /* A small page-layout engine over pdf-lib, for the documents Placetta makes itself (the license report, a signing
    record): real text a reader can select and search, links that open, and Chinese.
@@ -13,7 +13,10 @@ import { PDFArray, PDFDocument, PDFName, PDFString, StandardFonts, rgb, type PDF
 
 export type Rgb = [number, number, number];
 export const hex = (h: string): Rgb => { const n = parseInt(h.replace("#", ""), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
-const ink = (c: Rgb) => rgb(c[0], c[1], c[2]);
+/** pdf-lib, loaded by Paper's first page and not before: Odelia's server copy holds this file in one bundle with everything
+ *  else, so naming it in an import at the top made every run load it (70 ms of the 2 seconds a run may use), PDF or not. */
+let L: typeof import("pdf-lib");
+const ink = (c: Rgb) => L.rgb(c[0], c[1], c[2]);
 
 export class PdfFontsUnavailable extends Error { constructor(why: string) { super(`pdf fonts unavailable: ${why}`); this.name = "PdfFontsUnavailable"; } }
 
@@ -67,11 +70,12 @@ export class Paper {
   /** Start a document. `text` is every string that will be drawn (so the right font slices are loaded before the
    *  first line is measured). */
   static async open(o: { title: string; subject?: string; lang?: string; text: string; files?: FontFiles; onPage?: (p: Paper) => void; serif?: boolean }): Promise<Paper> {
-    const doc = await PDFDocument.create();
+    L ??= await import("pdf-lib");
+    const doc = await L.PDFDocument.create();
     doc.setTitle(o.title); doc.setAuthor("Placetta"); doc.setCreator("Placetta"); doc.setProducer("Placetta");
     if (o.subject) doc.setSubject(o.subject);
     if (o.lang) doc.setLanguage(o.lang);
-    const helv = await doc.embedFont(StandardFonts.Helvetica), helvB = await doc.embedFont(StandardFonts.HelveticaBold);
+    const helv = await doc.embedFont(L.StandardFonts.Helvetica), helvB = await doc.embedFont(L.StandardFonts.HelveticaBold);
     const latin = new Set(helv.getCharacterSet());
     const need = new Set<number>();
     for (const ch of o.text) { const cp = ch.codePointAt(0)!; if (cp > 0x20 && !latin.has(cp)) need.add(cp); }
@@ -232,9 +236,9 @@ export class Paper {
     if (!/^https?:\/\//i.test(url)) return;
     const ctx = this.doc.context;
     const a = ctx.register(ctx.obj({ Type: "Annot", Subtype: "Link", Rect: [x, this.H - y - h, x + w, this.H - y], Border: [0, 0, 0],
-      A: { Type: "Action", S: "URI", URI: PDFString.of(url) } }));
-    const annots = this.page.node.lookupMaybe(PDFName.of("Annots"), PDFArray);
-    if (annots) annots.push(a); else this.page.node.set(PDFName.of("Annots"), ctx.obj([a]));
+      A: { Type: "Action", S: "URI", URI: L.PDFString.of(url) } }));
+    const annots = this.page.node.lookupMaybe(L.PDFName.of("Annots"), L.PDFArray);
+    if (annots) annots.push(a); else this.page.node.set(L.PDFName.of("Annots"), ctx.obj([a]));
   }
 
   /** Finish: run `footer` on every page (it gets the page number and the count), and return the file. */
