@@ -299,6 +299,20 @@ function codeAfterTown(text: string): string {
   if (text.slice(end).trim().slice(0, 2) !== t.state) return text;
   return `${text.slice(0, end)},${text.slice(end)}`;
 }
+/** The City of Los Angeles's neighbourhoods whose own names go on an address ("6400 Van Nuys Blvd, Van Nuys, CA 91401") and
+ *  that no other town in California has: Brentwood, Fairfax, Del Rey, Westwood and Mission Hills are elsewhere too. */
+const LA_MAIL = new Set(("hollywood,north hollywood,east hollywood,van nuys,sherman oaks,encino,tarzana,reseda,northridge,chatsworth,canoga park," +
+  "woodland hills,west hills,winnetka,porter ranch,granada hills,north hills,panorama city,pacoima,arleta,sylmar,sun valley,sunland,tujunga," +
+  "studio city,valley village,valley glen,toluca lake,lake view terrace,lake balboa,san pedro,wilmington,harbor city,harbor gateway," +
+  "pacific palisades,playa del rey,playa vista,venice,mar vista,eagle rock,echo park,silver lake,los feliz,boyle heights,koreatown,little tokyo").split(","));
+/** "Van Nuys, CA" is in the City of Los Angeles, unless its ZIP is somewhere else's. Until 2026-12-25 it was planned as a town
+ *  nobody had read, with four rows to be confirmed in place of the city's own steps. */
+function hoodInLA(text: string): string {
+  const m = /^(.*?)([^,]+?)(\s*,\s*(?:ca|calif\.?|california)\.?)(\s+(\d{5})(?:-\d{4})?)?([\s?!.]*)$/i.exec(text);
+  if (!m || (m[5] && !/^9[01]/.test(m[5]))) return text;
+  const name = (/\b(?:in|at|near)\s+(.+)$/i.exec(m[2])?.[1] ?? m[2]).trim().toLowerCase().replace(/\s+/g, " ");
+  return LA_MAIL.has(name) ? `${m[1]}${m[2]}, Los Angeles${m[3]}${m[4] ?? ""}${m[6]}` : text;
+}
 /** Los Angeles where people write it as "LA", Louisiana's postal code: "Hollywood, LA" and "Santa Monica, LA" are in
  *  California ("Hollywood, Los Angeles, CA", "Santa Monica, CA"), and so are "Los Angeles, LA", "Bakery in LA", "L.A."
  *  and "DTLA"; a town Louisiana has too ("Arcadia, LA", "Venice, LA") and every other town stays in Louisiana, unless
@@ -310,7 +324,7 @@ function codeAfterTown(text: string): string {
  *  read as no city at all.
  *  The registry, the plan, sign-up and the agent read places through here, so each reads it the same way. */
 export function losAngelesSaid(text: string): string {
-  text = codeAfterTown(hoodSaid(text, knownTown));
+  text = hoodInLA(codeAfterTown(hoodSaid(text, knownTown)));
   if (!text || !/\bl\.?\s?a\b|dtla/i.test(text)) return text;
   for (const [re, to] of LA_PARTS) if (re.test(text)) return text.replace(re, to);
   if (LA_THEN_CA.test(text)) return text.replace(LA_THEN_CA, "$1Los Angeles");

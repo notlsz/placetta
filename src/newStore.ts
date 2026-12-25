@@ -5,6 +5,7 @@
 import { same, type Bi } from "./bi";
 import { audit } from "./core";
 import { countyOf } from "./counties";
+import { placesOf } from "./forms/registry";
 import type { Audit, Store, Workspace } from "./model";
 
 /** A street address that already ends in its city and region ("4250 Barranca Pkwy, Irvine, CA 92604") is kept as it is;
@@ -30,7 +31,7 @@ export type NewStore = { id: string; name: string; address: string; city: string
   /** the US state's code, or "" abroad, with the country in `land` */
   state: string; land?: Bi; stage: "open" | "opening"; planned?: string; seats?: number; addressFrom?: string; cityId: string };
 /** Whether New York City's own rules (letter grades, Fair Workweek) go on a store in this city. */
-export const nycCity = (city: string, state: string) => state === "NY" && /^(new york|new york city|nyc|manhattan|brooklyn|queens|bronx|the bronx|staten island|flushing|astoria|long island city|elmhurst|jackson heights|sunset park)$/i.test(city);
+export const nycCity = (city: string, state: string) => state === "NY" && placesOf(`${city}, NY`).includes("NYC");
 export const countyFor = (n: Pick<NewStore, "city" | "state" | "land">): Bi => n.land ?? countyOf(n.city, n.state);
 
 export const withStore = (n: NewStore, by: Audit["actor"]) => (w: Workspace): Workspace => audit(by, { en: "Added a store", zh: "添加门店" }, same(n.name), same(n.address))({

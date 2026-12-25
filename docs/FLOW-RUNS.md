@@ -418,6 +418,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   types, sectors, agent (4,841), lessons (741 properties), home, smart, edges, invariants, jurisdictions, registry,
   accuracy, 1,108 deno tests, the build, the leak test and test:seo passed, with forms, plan, documents and the
   renewal walk and `test:doors` (204) in CI's Chromium. Not run here: `test:pay` (this machine has no `playwright` package for it).
+- 2026-12-24, the founder's session (the app after signing in, and the way from the first screen to paying): every screen
+  after sign-in opens on the work itself, the agency's own page or the message or the papers, with one thing to do beside
+  it (src/Desk.tsx; docs/COMPARE-ALL.md, 14). The three sign-up answers, and the EIN's nine, are asked on the form they
+  fill. A company that isn't formed yet has its papers finished the same way in California and New York; elsewhere Odelia
+  still finishes them. A visitor's plan shows its first form being filled and names the yearly tax the website counted;
+  a phone downloads 0.8 MB less before it. The approval says how this form is filed. An address is read the ways people
+  type it, and the plan goes with it: a store in Alhambra on a plan for Los Angeles takes Alhambra's licenses, at sign-up
+  and on Home alike (src/plan/town.ts); Queens's postal names are New York City and Van Nuys is Los Angeles. An answer a
+  form can't take (Chinese characters, no street number) stays in its box with why. New: test:desk, test:answers and
+  test:sheet, inside test:plan and test:forms. The browser walk gives the three answers on Home
+  (`signup-first-answers`), on a phone 664 px high too. Nine lessons. Still open: the other states' papers for forming an LLC
+  have no plain questions yet (AZ, FL, IL, MD, MA, NJ, PA, TX and WA have a page to ask them on); a name that
+  may be a town of its own or a part of the city (Shafter, La Jolla) keeps the plan, says so, and is Odelia's to find out.
 - 2026-12-24, the founder's session (what a stranger can buy today, and why anyone should back it): the first screen has three
   doors over one box: a store's licenses, a visa, and the FDA's renewal until its last order. Under the tea house, the
   wall: every form in the library whose sentence is current, one sheet each, swept with a finger or searched; a store and

@@ -1,7 +1,7 @@
 import { HomeSnow } from "./Snow";
 import { Guard } from "./SafeBoundary";
 import { nOf } from "./count.ts";
-import { ApprovedMoment } from "./Approved";
+import { ApprovedLine, ApprovedMoment } from "./Approved";
 import { sampleScope } from "./sampleScope";
 import { FILLABLE } from "./docFill";
 import { HomeNow } from "./HomeNow";
@@ -41,7 +41,7 @@ import { hrefOf, plainClick } from "./route";
 import { HomeMetrics } from "./Metrics";
 import { HeldSends, LocalHold, useApprovalHold } from "./SendHold";
 import { CostLine } from "./CostToOpen";
-import { FirstAction, FirstRunHead, FirstRunMore, untilSay, useFirstRun } from "./FirstRun";
+import { firstActionOf, FirstRunHead, FirstRunMore, untilSay, useFirstRun } from "./FirstRun";
 import { headLine, isFirstRun, splitLine } from "./firstRun.ts";
 import { firstSentence } from "./phrase";
 /* Team review: the review table, comments on documents, and the Mine filter (src/ReviewTable.tsx, src/Comments.tsx) */
@@ -60,6 +60,11 @@ import { RenewalRunway } from "./RenewalRunway";
 import { runway } from "./runway";
 import { renewable, startEin, usBusiness } from "./start";
 import { StartSheet, type StartKind } from "./StartSheet";
+import { askable, HomeDesk, onDesk, readyLine, ThingDesk } from "./Desk";
+import { ownersLines } from "./plain";
+import { Steps, thingOfApp, thingOfApproval, type Thing } from "./DeskThing";
+import { cardFiles } from "./sendFiles";
+import { openQuestions, paperApp } from "./firstAnswers";
 import { DoneScreen } from "./DoneScreen";
 import { LicenseLedger } from "./LicenseLedger";
 
@@ -403,7 +408,7 @@ function WorkLine({ title, status, children, onOpen }: { title: string; status: 
 const CLASSIC_HOME = false as boolean;
 
 export function Overview() {
-  const { t, b, ws, lang, go, ask, busy, live, updates, queued, editWs, openApp } = useApp();
+  const { t, b, ws, lang, go, ask, busy, live, updates, queued, editWs, openApp, upload } = useApp();
   const n = ws.apps.length;
   /* Time to plan: from the signup press (src/cloud/Root.tsx) to this plan on screen, recorded once in the workspace,
      with one line in the audit trail, and the first win's approval request logged the way Odelia's is. */
@@ -431,6 +436,9 @@ export function Overview() {
   const [more, setMoreState] = useState(readMore);
   const setMore = (v: boolean) => { setMoreState(v); try { localStorage.setItem(HOME_MORE, v ? "1" : "0"); } catch { /* storage blocked */ } };
   const ev = useEvidence();
+  // a new plan with answers still to give that would fill its forms: they're asked beside the form (src/Desk.tsx)
+  const asksHere = useMemo(() => { const p = isFirstRun(ws) ? paperApp(ws) : undefined; return !!p && (onDesk(p) || (askable(p) && (openQuestions(ws).length > 0 || ownersLines(p).length > 0))); }, [ws]);
+  const me = useContext(CollabCtx)?.me;
   if (!n) return <Welcome />;
   const zh = lang === "zh";
   /* the first run (src/firstRun.ts): a plan written at sign-up with nothing filed yet leads with the outcome */
@@ -520,6 +528,65 @@ export function Overview() {
     needs: { n: ordered.length, first: top ? headline(top) : undefined },
   });
 
+  /* The desk (src/Desk.tsx): Home's one thing is a form, so Home is the form: a new plan's first questions beside the
+     first application they fill, or a finished application beside the button that files it. Anything else that's next
+     (a message, a document, a payment) keeps its card. */
+  const toFile = !CLASSIC_HOME && top?.kind === "approval" && top.a.kind === "file" && onDesk(top.app) ? top : null;
+  const setAside = () => setLater(l => [...l.filter(k => k !== top!.key), top!.key]);
+  const howMany = ordered.length > 1 ? (zh ? `有 ${ordered.length} 件事需要您，先做这一件。` : `${ordered.length} things need you.`) : "";
+  // what she's doing now, under the sheets; the approval that just came in is in the line over it, its tick on its sheet
+  const nowLine = !firstRun && now.state !== "idle" ? <HomeNow hi="" now={now} /> : null;
+  const under = <>{!firstRun && <ApprovedLine />}{firstRun ? <DeskPlan landing={landing} /> : landing && !zh ? `${approved} of ${n} approved. Opening around ${fmtDay(landing, lang, daysUntil(landing) > 300)}.` : landing ? `已批准 ${approved}/${n} 项，预计 ${fmtDay(landing, lang, daysUntil(landing) > 300)}前后开业。` : zh ? `已批准 ${approved}/${n} 项。` : `${approved} of ${n} approved.`}{" "}<button type="button" className="lnk" onClick={() => go("permits")}>{zh ? "查看全部执照" : "See every license"}</button></>;
+  /* Nothing waits on the owner. A new plan with no form to show starts with Odelia's first step on it; an old one shows
+     what is with an agency now, or the license that came through last, with the next renewal beside it. */
+  const start = !CLASSIC_HOME && firstRun && !top && !asksHere ? firstActionOf(ws.apps) : null;
+  const resting = !CLASSIC_HOME && !firstRun && !top ? withAgency.find(onDesk) ?? withAgency[0] ?? [...done].reverse().find(onDesk) ?? done[done.length - 1] : undefined;
+  if (start || resting) {
+    const app = (start?.app ?? resting)!, by = resting ? decision(resting.id) : undefined, filed = !!resting && FILED.includes(resting.status) && resting.status !== "approved";
+    const next = start ? { key: "first", h: b(start.h), why: b(start.why), act: <button type="button" className="pill ink dtn-go" disabled={busy} onClick={() => ask(b(start.say))}><span>{b(start.act)}</span></button> }
+      : { key: "calm", h: zh ? "都办好了。" : "You're all set.", act: null, why: <>{zh ? "有需要您处理的事，Odelia 会告诉您。" : "Odelia will tell you when something needs you."}{renewal && <span className="dk-then">{zh ? `下次续期：${b(renewal.title)}，${fmtDay(renewal.date, lang, true)}` : `Next renewal: ${b(renewal.title)}, ${fmtDay(renewal.date, lang, true)}`}</span>}</> };
+    const say = filed ? (by ? B(`Decision expected ${fmtDay(by.date, "en")}`, `预计 ${fmtDay(by.date, "zh")} 出结果`) : B("With the agency", "机构审核中")) : resting ? B("Approved", "已批准") : undefined;
+    return (
+      <div className={"page home desk-home" + (nowLine ? " has-now" : "")}>
+        <DoneScreen />
+        <Guard quiet><HomeSnow key={top?.key ?? "none"} /></Guard>
+        <ThingDesk title={biz} at={app.id} form={onDesk(app) ? app : undefined} thing={{ ...thingOfApp(app, lang), ...(say ? { note: say } : {}) }} under={under} next={next}
+          hello={<p className="dk-hi"><span>{greeting(me?.name, zh)}{zh ? "" : " "}{firstRun ? <DeskCount /> : null}</span>{firstRun && <DeskNews />}</p>} />
+        {nowLine}
+        <HomeStart />
+      </div>
+    );
+  }
+  if (!CLASSIC_HOME && top && !toFile && (!asksHere || top.kind === "approval")) {
+    const onFiles = (item: string, files: File[]) => { if (top.app) upload(top.app.id, item, files); };
+    const thing: Thing = top.kind === "approval" ? thingOfApproval(top.a, top.app, lang, { files: top.a.kind === "send" ? cardFiles(top.a, ws).files : undefined, onFiles, busy })
+      : top.kind === "doc" ? thingOfApp(top.app, lang, { docs: true, item: top.item, onFiles, busy }) : { cap: B("The job", "任务"), node: <Steps job={top.job} lang={lang} /> };
+    return (
+      <div className={"page home desk-home" + (nowLine ? " has-now" : "")}>
+        <DoneScreen />
+        <Guard quiet><HomeSnow key={top?.key ?? "none"} /></Guard>
+        <ThingDesk title={biz} at={top.app?.id} thing={thing} under={under} hello={<p className="dk-hi">{greeting(me?.name, zh)}{zh ? "" : " "}{howMany}</p>}
+          next={{ key: top.key, h: b(headline(top)), why: whyLine(top, lang, t), act: <><TodoButton x={top} big />{top.kind === "doc" && <button type="button" className="lnk quiet" disabled={busy} onClick={() => ask(b(findItAsk(top.label, top.app.name)))}>{zh ? "帮我找" : "Find it for me"}</button>}{ordered.length > 1 && <button type="button" className="lnk quiet" onClick={setAside}>{top.kind === "doc" ? (zh ? "跳过" : "Skip") : zh ? "稍后" : "Later"}</button>}</> }} />
+        {nowLine}
+        <HomeStart />
+      </div>
+    );
+  }
+  if (!CLASSIC_HOME && (toFile || (asksHere && top?.kind !== "approval"))) {
+    return (
+      <div className={"page home desk-home" + (nowLine ? " has-now" : "")}>
+        <DoneScreen />
+        <Guard quiet><HomeSnow key={top?.key ?? "none"} /></Guard>
+        {/* one desk from the first question to the yes: the same sheet stays on it, and isn't written over again */}
+        <HomeDesk key="desk" title={biz} first={!toFile} hello={<p className="dk-hi"><span>{greeting(me?.name, zh)}{zh ? "" : " "}{toFile && howMany ? howMany : firstRun ? <DeskCount /> : null}</span>{firstRun && !(toFile && howMany) && <DeskNews />}</p>}
+          ready={toFile ? { app: toFile.app!, key: toFile.key, h: b(readyLine(toFile.app!)), why: whyLine(toFile, lang, t), act: <><TodoButton x={toFile} big />{ordered.length > 1 && <button type="button" className="lnk quiet" onClick={setAside}>{zh ? "稍后" : "Later"}</button>}</> } : undefined}
+          under={under} />
+        {nowLine}
+        {!firstRun && <HomeStart />}
+      </div>
+    );
+  }
+
   return (
     <div className={"page home" + (CLASSIC_HOME ? "" : " simple-home") + (top ? " has-next" : "")}>
       {CLASSIC_HOME ? firstRun && <FirstRunHead /> : <HomeHello need={ordered.length} firstRun={firstRun} landing={landing} n={n} approved={approved} agency={agency} now={now} />}
@@ -529,7 +596,7 @@ export function Overview() {
       {!CLASSIC_HOME && !top && <div id="hm-ask" className="hm-ask" />}
       {!CLASSIC_HOME && <Guard quiet><HomeSnow key={top ? "task" : "ask"} /></Guard>}
       <DoneScreen />
-      {top ? <DoNextCard x={top} n={ordered.length} docs={docAt} title={biz} onLater={() => setLater(l => [...l.filter(k => k !== top.key), top.key])} /> : firstRun && !mine ? <FirstAction title={biz} /> : (
+      {top ? <DoNextCard x={top} n={ordered.length} docs={docAt} title={biz} onLater={() => setLater(l => [...l.filter(k => k !== top.key), top.key])} /> : (
         <section className="hm-calm" aria-live="polite">
           <h1 className="vh">{biz}</h1>
           <span className="hm-calm-i" aria-hidden="true"><I.check /></span>
@@ -720,6 +787,31 @@ function GoalTile({ n, approved, agency, landing }: { n: number; approved: numbe
   );
 }
 
+/** "Good evening, Mei." by the clock where they are, with their name when it's known. */
+const greeting = (name: string | undefined, zh: boolean): string => {
+  const hr = new Date().getHours(), said = (name ?? "").trim().split(/\s+/)[0], first = said.charAt(0).toUpperCase() + said.slice(1);
+  return zh ? `${hr < 12 ? "早上好" : hr < 18 ? "下午好" : "晚上好"}${first ? `，${first}` : ""}。` : `${hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening"}${first ? `, ${first}` : ""}.`;
+};
+/** On the desk of a new plan: how many licenses there are, and under the sheets who does them and when it can open. */
+function DeskCount() {
+  const { b, lang, ws } = useApp(), f = useFirstRun(), at = ws.firstPlan?.where ?? "", most = useRef({ at, n: 0 });
+  most.current = { at, n: most.current.at === at ? Math.max(most.current.n, f.permits) : f.permits };
+  // a company that exists doesn't have to be formed: said when the list gets shorter in front of them
+  const off = ws.firstPlan?.moved || ws.firstPlan?.unsure ? 0 : most.current.n - f.permits;
+  return <>{b(headLine(f))}{off > 0 && (lang === "zh" ? `公司已成立，少办 ${off} 项。` : ` ${off} came off: the company already exists.`)}</>;
+}
+/** A store in another town than their first line named takes that town's licenses (src/plan/town.ts): said, on a phone too.
+ *  A name that may be a town or a part of the city is said to be what it is, a thing Odelia finds out first. */
+function DeskNews() {
+  const { lang, ws } = useApp(), fp = ws.firstPlan, zh = lang === "zh", city = (fp?.where ?? "").split(",")[0], town = zh ? fp?.whereZh ?? ` ${city}` : city;
+  const news = fp?.moved ? (zh ? `门店在${town}，清单已换成当地的。` : `The store is in ${town}, so the list is now ${town}'s.`)
+    : fp?.unsure ? (zh ? `地址在 ${fp.unsure}，Odelia 会先核实由哪里发照。` : `The address is in ${fp.unsure}. Odelia checks whose licenses apply there first.`) : "";
+  return news ? <span className="dk-news">{zh ? "" : " "}{news}</span> : null;
+}
+function DeskPlan({ landing }: { landing: string | null }) {
+  const { b, lang } = useApp(), f = useFirstRun(), split = splitLine(f), zh = lang === "zh";
+  return <>{split ? b(split) : b(headLine(f))}{landing ? (zh ? `预计 ${fmtDay(landing, lang, daysUntil(landing) > 300)}前后可以开业。` : ` Opening around ${fmtDay(landing, lang, daysUntil(landing) > 300)}.`) : ""}</>;
+}
 function HomeHello({ need, firstRun, now }: { need: number; firstRun: boolean; landing?: string | null; n?: number; approved?: number; agency?: number; now: Now }) {
   const { b, lang, ws } = useApp();
   const f = useFirstRun();

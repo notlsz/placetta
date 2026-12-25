@@ -1283,3 +1283,36 @@ product. Make visas 100,000x better." None of the companies he named sells trave
 
 Overall 9.3. What holds it under 9.5: no group outside the company has used a link yet; it was tried on emulated phones and not on
 a founder's; one payment for a whole family isn't built; and of the visas a traveler may already hold, only a United States one is asked about.
+
+## 14. The app after signing in, against Groktimus and OpenAI's Skydive (Dec 24)
+
+The founder: "make the ui after logging in also 100,000x better than groktimus, openai skydive". Both were read, not used:
+Groktimus is a model shown playing Diablo IV on a stream, with no product to open
+([aitoolranked](https://aitoolranked.com/news/groktimus-diablo-iv-ai-what-it-is-how-it-works-computer-use),
+[aiwiki](https://aiwiki.ai/wiki/groktimus)); Skydive is a mode of ChatGPT's Mac app, from the $100 plan, that works the
+cursor while you watch and asks before it sends or deletes
+([TechRepublic](https://www.techrepublic.com/article/news-openai-skydive-chatgpt-mac-voice-control/),
+[Mac Observer](https://www.macobserver.com/news/openai-launches-skydive-to-control-your-mac-in-real-time-with-chatgpt/)).
+
+What they get right is that the work is on the screen. What they can't do is show more than one window of it, or be put
+down: you watch a cursor. So the app's own screen became the work, and nothing has to be watched:
+
+| Part | Groktimus, Skydive | Placetta, before | Now |
+| --- | --- | --- | --- |
+| What you look at | Your own screen, with a second cursor on it | A card about the work | The work: the agency's own page, the text as it will land, the papers wanted, the bill (src/Desk.tsx, src/DeskThing.tsx) |
+| One answer | Goes in one box of one window | Filled the forms out of sight | Lands in its box as it's typed, and on every other form that asks, each a small sheet under it |
+| Taking over | Move the mouse | Edit, in a list | Touch any line of the form (src/SheetView.tsx) |
+| Before it's sent | Skydive asks; Groktimus was shown a game | The answers in a list | The page itself, with what will be on it, beside one button; what is left for the pen is marked where it goes |
+| Nothing to do | An empty box to talk to | "You're all set" | "You're all set", beside what an agency has now |
+| Where | A Mac | Anywhere | Anywhere: on a phone the form stays at the top and the question comes to it |
+
+| | Clear in 5 s | One next action | Live status | Checking the work | Approval | Phone | Craft | Proven in use | Average |
+|---|---|---|---|---|---|---|---|---|---|
+| Placetta, now | 9.5 | 9.5 | 9 | 9.5 | 9.5 | 9.5 | 9 | 2 | **8.4** |
+| Placetta, Dec 3 | 9 | 9 | 9 | 9 | 9 | 7 | 8 | 2 | **7.8** |
+| OpenAI Skydive | 8 | 5 | 9 | 6 | 8 | 1 | 9 | 6 | **6.5** |
+| Groktimus | 7 | 2 | 9 | 3 | 2 | 1 | 7 | 3 | **4.3** |
+
+Without the last column ours is 9.4. What holds it under 9.5: of the 180 forms a new business's answers fill, 101 have a
+page of the agency's own to show, and the other 79 are the lines its website asks, on a sheet of ours; and no customer
+has used it yet. Theirs are scored for this job, a business's filings; at driving a Mac, Skydive has no equal here.

@@ -4,12 +4,13 @@
 // facts and the record of the first plan. No model is called. Pure: the caller saves the result.
 import { B, same, type Bi } from "../bi";
 import { normalizeState } from "../core";
-import type { Store, Workspace } from "../model";
+import type { FirstPlan, Store, Workspace } from "../model";
 import { nowIso } from "../time";
-import { NYC, STATES, zhPlace } from "./line";
+import { STATES, zhPlace } from "./line";
 import { FROM_SIGNUP, parseAddress, prefill, type Prefilled } from "./prefill";
 import { companyHome, FOREIGN_OWNED_LABEL, previewPlan, type PreviewPlan } from "./preview";
 import { intakeAnswers, type Intake } from "./intake";
+import { placeOf, townOf, unsureOf } from "./town";
 
 export type FirstInput = {
   what: string;              // what it is, in their words ("Milk tea shop", "奶茶店")
@@ -20,6 +21,7 @@ export type FirstInput = {
   months?: number | null;    // when they want to open, in months from now; 0 when already open; null when not sure
   legal?: string;            // the legal business name, when formed
   notFormed?: boolean;       // they said the company isn't formed yet
+  planned?: string;          // and the name they'll give it
   formedIn?: string;         // where the existing company was formed: a state ("DE", "Delaware") or "abroad"
   corp?: boolean;            // the company is a corporation (or will be one), not an LLC
   owner?: string;            // the owner's full name
@@ -29,18 +31,35 @@ export type FirstInput = {
 };
 export type First = { name: string; state: Workspace; plan: PreviewPlan; filled: Prefilled };
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "store";
+/** The fact that keeps the name a company will be formed under, until it is. */
+export const PLANNED: Bi = B("Planned company name", "拟用公司名称");
+/** The state's name on the workspace's place ("California"), and New York City's own rules for a store there: letter
+ *  grades and the Fair Workweek law, by the plan's own reading of the place (a shop in Elmhurst too). */
+export const stateNamed = (state: string) => STATES.find(s => s[0] === state)?.[1] ?? state;
+export const cityRules = (places: readonly string[]): Store["rules"] => (places.includes("NYC") ? ["nyc_grades", "nyc_fww"] : []);
+/** What a business is called until it's named: "Milk tea shop in Los Angeles", "洛杉矶奶茶店". */
+export const lineName = (what: string, city: string, state: string, lang: "en" | "zh") => (lang === "zh" ? `${zhPlace(`${city}, ${state}`) ?? city}${what}` : `${what} in ${city}`);
+/** What the workspace keeps of its first plan, beside the applications: how many, the opening, what's due every year, and
+ *  what applies beyond the permits. */
+export const planRecord = (plan: PreviewPlan): Pick<FirstPlan, "apps" | "projectedOpen" | "yearly" | "also" | "why"> => ({
+  apps: plan.apps.length, projectedOpen: plan.projectedOpen ?? undefined, ...(plan.yearly.length ? { yearly: plan.yearly } : {}),
+  also: plan.also.map(r => ({ id: r.id, group: r.group, line: r.line, verified: r.verified, sources: r.sources })), why: plan.have.manufactures ? "manufactures" : plan.have.imports ? "imports" : "sells",
+});
+export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "store";
 
 /** The workspace a new business starts with: its name, and the state saved for it. */
 export function firstWorkspace(o: FirstInput): First {
-  const { what, city, state, lang } = o;
+  // the plan is for the town the address is in, whatever city the line named (src/plan/town.ts)
+  const { what, lang } = o, said = `${o.city}, ${o.state}`, given = parseAddress((o.address ?? "").trim(), said), town = townOf(given, { where: said }), unsure = unsureOf(given, { where: said });
+  const { city, state } = town ?? o;
   const now = o.now ?? new Date();
   // no name yet is fine: one is made from the line, and it can be renamed any time
   // a place abroad carries its Chinese name ("澳门奶茶店", not "Macau奶茶店")
-  const brand = o.brand?.trim() || (lang === "zh" ? `${zhPlace(`${city}, ${state}`) ?? city}${what}` : `${what} in ${city}`);
+  const brand = o.brand?.trim() || lineName(what, city, state, lang);
   const legal = o.notFormed ? "" : (o.legal ?? "").trim();
+  const planned = legal ? "" : (o.planned ?? "").trim();
   const owner = (o.owner ?? "").trim(), addressText = (o.address ?? "").trim();
-  const st = STATES.find(s => s[0] === state)?.[1] ?? state, nyc = state === "NY" && NYC.test(city);
+  const st = stateNamed(state);
   const month = o.months ? new Date(now.getTime() + o.months * 30.4 * 864e5) : null;
   const monthIso = month ? month.toISOString().slice(0, 7) : "";
   const monthEn = month ? month.toLocaleDateString("en-US", { month: "long", year: "numeric" }) : "";
@@ -49,31 +68,34 @@ export function firstWorkspace(o: FirstInput): First {
   const place = `${city}, ${state}`;
   // the store's street and ZIP, read from the address (a street with no number, or one in Chinese characters, isn't one)
   const addr = parseAddress(addressText, place);
-  const street = addr?.street ?? "";
+  // and its town as its own mail has it ("Flushing" of a plan for New York), on the store as on every form
+  const street = addr?.street ?? "", inUS = STATES.some(x => x[0] === state), at = street && inUS ? addr! : { city, state };
   const store: Store = {
-    id: slug(city), name: same(street ? `${city}, ${street}` : city), address: street ? `${street}, ${city}, ${state}${addr?.zip ? " " + addr.zip : ""}` : [addressText, city, state].filter(Boolean).join(", "),
-    stage: open ? "open" : "opening", plannedOpen: monthIso ? monthIso + "-15" : undefined, rules: nyc ? ["nyc_grades", "nyc_fww"] : [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [],
+    id: slug(city), name: same(street ? `${at.city}, ${street}` : city), address: street ? `${street}, ${at.city}, ${at.state}${addr?.zip ? " " + addr.zip : ""}` : [addressText, city, state].filter(Boolean).join(", "),
+    stage: open ? "open" : "opening", plannedOpen: monthIso ? monthIso + "-15" : undefined, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [],
   };
   // The instant plan, from Placetta's registry and before any model call: every permit for this kind of business in
   // this place, in order, with fees and times, so the first screen already shows the work. Odelia verifies each one
   // against the agency when the plan starts; the rows stay, marked preview until then.
   const ans = o.intake ? intakeAnswers(what, o.intake) : {};
-  const plan = previewPlan(what, place, store.plannedOpen, { entity: legal, storeId: store.id, ...ans, ...(legal && o.formedIn ? { formedIn: o.formedIn } : {}), ...(o.corp !== undefined ? { corp: o.corp } : {}) });
+  const made = { ...ans, ...(o.corp !== undefined ? { corp: o.corp } : {}) };
+  const plan = previewPlan(what, placeOf({ where: place, zip: town?.zip }), store.plannedOpen, { entity: legal, storeId: store.id, ...made, ...(legal && o.formedIn ? { formedIn: o.formedIn } : {}) });
   // Then every line the answers settle, on every form, and the first win put up for approval (src/plan/prefill.ts).
-  const filled = prefill(plan.apps, { what, where: place, legal, owner, address: addressText, brand: o.brand?.trim() ?? "", open });
+  const filled = prefill(plan.apps, { what, where: place, legal, planned, owner, address: addressText, brand: o.brand?.trim() ?? "", open });
   store.apps = filled.apps.map(a => a.id);
+  store.rules = cityRules(plan.places);
   if (!open && plan.projectedOpen) store.projectedOpen = plan.projectedOpen;
   const ws: Workspace = normalizeState(brand, {
     business: same(brand), goal: month ? B(`Open by ${monthEn}`, `${monthZh}开业`) : same(""),
     locations: [{ id: slug(city), name: same(city), county: same(st), state: "active" }],
     apps: filled.apps, deadlines: plan.deadlines, approvals: filled.approvals,
-    firstPlan: { at: nowIso(), what, where: place, whereZh: zhPlace(place), apps: plan.apps.length, opening: store.plannedOpen, projectedOpen: plan.projectedOpen ?? undefined, filled: filled.filled, win: filled.win?.app,
-      also: plan.also.map(r => ({ id: r.id, group: r.group, line: r.line, verified: r.verified, sources: r.sources })), why: plan.have.manufactures ? "manufactures" : plan.have.imports ? "imports" : "sells" },
+    firstPlan: { at: nowIso(), what, where: place, whereZh: zhPlace(place), ...(town ? { ...(town.zip ? { zip: town.zip } : {}), ...(town.city !== o.city ? { moved: o.city } : {}) } : unsure ? { unsure } : {}), ...(Object.keys(made).length ? { made } : {}), opening: store.plannedOpen, filled: filled.filled, win: filled.win?.app, ...planRecord(plan) },
     facts: [
       ...(legal ? [{ id: "f-name", group: "business" as const, label: B("Legal name", "法定名称"), value: same(legal), source: FROM_SIGNUP }] : []),
       // the state the company was formed in: the fact entityNeed reads (src/entityHome.ts) for every later store
       ...(legal && o.formedIn ? [{ id: "f-formed-in", group: "business" as const, label: B("State of formation", "成立州"), value: same(o.formedIn), source: FROM_SIGNUP }] : []),
       ...(o.notFormed ? [{ id: "f-formed", group: "business" as const, label: B("Company formed", "公司是否已成立"), value: B("Not yet", "尚未成立"), source: FROM_SIGNUP }] : []),
+      ...(planned ? [{ id: "f-planned", group: "business" as const, label: PLANNED, value: same(planned), source: FROM_SIGNUP }] : []),
       // who owns it, when the intake asked or the words said: what find_official_forms reads for Form 5472 later
       ...(ans.foreignOwned !== undefined && !(legal && o.formedIn && companyHome(o.formedIn, place) === "abroad") ? [{ id: "f-foreign-owned", group: "business" as const, label: FOREIGN_OWNED_LABEL,
         value: ans.foreignOwned ? B("Yes, 25% or more is owned outside the US", "是，25% 或以上由美国境外持有") : B("No", "否"), source: o.intake?.foreignOwned !== undefined ? FROM_SIGNUP : B("You told me", "您告诉我的") }] : []),

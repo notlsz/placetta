@@ -1,0 +1,249 @@
+/* The desk (src/Desk.tsx): a question, the form it goes on, and every form in the plan under both. One column of words
+   and one sheet; no boxes around either. */
+.page.home.desk-home { display: block; box-sizing: border-box; width: 100%; max-width: 1144px; margin: 0 auto; padding: 36px 32px 170px; }   /* the end clears the chat bar, as every page does (styles.css) */
+.dk { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); column-gap: 56px; row-gap: 26px; align-items: center; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; }
+.dk-l { min-width: 0; }
+.dk-r { min-width: 0; }
+.dk-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 2px 10px; font-size: 14px; line-height: 20px; color: var(--ink2); }
+.dk-cap b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--ink); }
+.dk-cap span { flex: none; font-variant-numeric: tabular-nums; }
+.dk-sv { height: clamp(300px, calc(100svh - 372px), 600px); }
+@media (min-width: 860px) { .has-now .dk-sv, .has-now .dk-r > .dt { height: clamp(300px, calc(100svh - 408px), 600px); } }
+/* what she's doing now, in one line under the sheets, her cloud beside it */
+.desk-home > .hm-now { display: flex; align-items: center; justify-content: center; gap: 11px; max-width: none; margin: 14px 0 0; padding: 0; font-size: 14px; line-height: 21px; }
+.desk-home > .hm-now .hm-hi-bot { width: 26px; height: 26px; margin: -6px 0; } .desk-home > .hm-now .hm-hi-hello:empty { display: none; } .desk-home > .hm-now .hm-hi-tx { flex: 0 1 auto; min-width: 0; }
+.desk-home > .hm-now .hm-now-pop { top: auto; bottom: calc(100% + 8px); left: 0; right: 0; margin-inline: auto; text-align: left; }
+
+/* the words */
+.dk-hi { margin: 0 0 22px; font-size: 15px; line-height: 22px; color: var(--ink2); }
+.dk-step { margin: 0 0 8px; font-size: 14px; line-height: 20px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.dk :is(.dk-ask, .dk-ready) h2 { margin: 0; font-family: var(--serif); font-size: 34px; line-height: 40px; font-weight: 400; letter-spacing: -.018em; color: var(--ink); text-align: left; text-wrap: balance; }
+html[lang^="zh"] .dk :is(.dk-ask, .dk-ready) h2 { font-family: inherit; font-size: 27px; line-height: 37px; font-weight: 600; letter-spacing: 0; word-break: keep-all; overflow-wrap: anywhere; }   /* a line ends at a comma, not inside a form's name */
+.dk-ask h2 { animation: dk-in .36s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes dk-in { from { opacity: 0; transform: translateY(6px); } }
+.dk-in { box-sizing: border-box; display: block; width: 100%; height: 54px; margin: 20px 0 0; padding: 0 16px; border: 0; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .16); color: var(--ink); font: inherit; font-size: 17px; line-height: 24px; outline: none; transition: box-shadow .15s; }
+.dk-in:focus { box-shadow: 0 0 0 2px var(--accent); }
+.dk-in::placeholder { color: var(--ink3); opacity: .8; }
+.dk-hint { margin: 10px 2px 0; font-size: 14px; line-height: 21px; color: var(--ink2); }
+.dk-hint.miss { color: var(--ink); font-weight: 500; }
+.dk-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.dk-picks .chip { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; height: 46px; padding: 0 20px; font-size: 16px; }
+.dk-picks .chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.dk-act { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 20px; }
+.dk .dk-act .lnk.quiet { display: inline-flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 99px; color: var(--ink2); font-size: 15px; text-decoration: none; }
+.dk .dk-act > .lnk.quiet:first-child { margin-left: -12px; }
+.dk-ask .sel { margin-top: 14px; }
+.dk .dk-act .lnk.quiet:hover:not(:disabled) { background: rgba(var(--e), .05); color: var(--ink); }
+/* what this one answer does: the reason to give it */
+.dk-say { display: flex; align-items: center; gap: 8px; margin: 22px 0 0; font-size: 14px; line-height: 20px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.dk-say svg { flex: none; width: 16px; height: 16px; color: var(--accent); }
+.dk-why { margin: 12px 0 0; font-size: 16px; line-height: 24px; color: var(--ink2); }
+.dk-more { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 0 9px; margin: 22px 0 0; padding: 0; border: 0; background: none; color: var(--ink2); font: inherit; font-size: 14px; line-height: 21px; text-align: left; cursor: pointer; }
+.dk-more svg { width: 16px; height: 16px; margin-top: 2.5px; color: var(--accent); }
+.dk-more:hover span { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(var(--e), .35); }
+
+/* every form, small: blue where it's written */
+.dk-shelf { position: relative; grid-column: 1 / -1; min-width: 0; }
+.dk-sheets { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 76px)); justify-content: space-between; gap: 14px 12px; margin: 0; padding: 0; list-style: none; }
+.dk-sheets.many { justify-content: start; }
+.dk-sheets li { position: relative; min-width: 0; container-type: inline-size; }
+.dk-sheets :is(button, .dk-face) { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
+.dk-sheets button { cursor: pointer; }
+.dk-paper { box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; gap: 5.6cqw; width: 100%; aspect-ratio: 17 / 22; overflow: hidden; padding: 14cqw 13cqw 0; border-radius: 3px; background: #fff; box-shadow: 0 0 0 1px rgba(20, 32, 50, .09), 0 3px 9px -4px rgba(20, 32, 50, .2); transition: transform .2s ease, box-shadow .2s ease; }
+.dk-paper i { flex: none; display: block; height: 3.9cqw; border-radius: 1px; background: #E3E7EB; }
+.dk-paper b { display: block; height: 100%; border-radius: 1px; background: #1B3FC4; transform-origin: 0 50%; transition: transform .45s cubic-bezier(.3, .1, .16, 1); }
+.dk-sheet.is-none .dk-paper { align-items: center; justify-content: center; padding: 0; background: none; box-shadow: inset 0 0 0 1px rgba(var(--e), .12); color: var(--ink3); }
+.dk-sheet.is-none .dk-paper svg { width: 20px; height: 20px; }
+.dk-sheets button:hover .dk-paper { transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(20, 32, 50, .12), 0 10px 18px -8px rgba(20, 32, 50, .3); }
+.dk-sheet.is-at .dk-paper { box-shadow: 0 0 0 2px var(--accent), 0 3px 9px -4px rgba(20, 32, 50, .2); }
+.dk-sheet.is-hit:not(.is-at) .dk-paper { background: #FFFBEA; }
+.dk-mark { position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .12); color: var(--ink2); }
+.dk-mark.ok { background: var(--accent); box-shadow: 0 0 0 2px var(--bg); color: var(--card); }
+.dk-mark svg { width: 12px; height: 12px; }
+.dk-pen { position: absolute; left: 0; top: 0; width: 26px; height: 26px; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.dk-pen.on { opacity: 1; }
+.dk-shelf-say { margin: 18px 0 0; font-size: 14px; line-height: 21px; color: var(--ink2); text-align: center; text-wrap: balance; }
+.dk-shelf-say :is(.lnk, .lnk.quiet) { font-size: inherit; }
+:root[data-theme="dark"] .dk-paper { background: #F1F3F5; } :root[data-theme="dark"] .dk-sheet.is-hit:not(.is-at) .dk-paper { background: #FBF3D6; }
+
+@media (max-width: 1099px) { .dk { grid-template-columns: minmax(250px, 320px) minmax(0, 1fr); column-gap: 36px; } .dk :is(.dk-ask, .dk-ready) h2 { font-size: 30px; line-height: 36px; } }
+@media (max-width: 859px) {
+  .page.home.desk-home { padding: 12px 16px 196px; }
+  .dk { display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
+  .dk-r { order: -1; margin: 0; padding: 4px 0 10px; }
+  /* pinned only while a question is being answered, since the answer lands on it as it's typed: a text or a finished form
+     that stayed took half a phone's screen, and "Later" went under it. It covers what scrolls under it to the screen's
+     edges, without leaving the column */
+  .desk-home .dk:has(.dk-ask) .dk-r { position: sticky; top: 0; z-index: 3; background: var(--bg); box-shadow: -16px 0 0 var(--bg), 16px 0 0 var(--bg); }
+  .dk-cap { margin: 0 2px 8px; font-size: 13.5px; }
+  .dk-sv { height: clamp(168px, 31svh, 280px); }
+  .dk-hi { display: none; }   /* the greeting gives way to the form, but not the news that the list changed */
+  .dk-hi:has(.dk-news) { display: block; margin: 0 0 10px; font-size: 14px; line-height: 20px; }
+  .dk-hi:has(.dk-news) > span:not(.dk-news) { display: none; }
+  .dk :is(.dk-ask, .dk-ready) h2 { font-size: 27px; line-height: 33px; }
+  html[lang^="zh"] .dk :is(.dk-ask, .dk-ready) h2 { font-size: 23px; line-height: 32px; }
+  .dk-in { margin-top: 14px; height: 52px; }
+  .dk-act { margin-top: 14px; } .dk-say { margin-top: 14px; }
+  .dk-sheets { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 14px; }
+  .dk-shelf { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .dk-ask h2, .dk-paper b { animation: none; transition: none; } }
+
+/* the approval (src/Drawer.tsx ApproveModal): the form to read on the left, the decision on the right */
+.modal.wide.ap-desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 468px); width: min(1240px, 100%); height: min(860px, 100%); max-height: 100%; }
+.ap-desk > :is(.sp, .dt) { height: 100%; border-radius: 0; }
+.ap-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.ap-side .m-h { padding: 26px 26px 6px; } .ap-side .m-body { padding: 4px 26px 22px; } .ap-side .m-f { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px 26px 18px; }
+.ap-side .m-f p { max-width: none; } .ap-side .m-btns { justify-content: flex-end; }
+.kv.data > .on-paper { cursor: default; border-radius: 10px; transition: background-color .12s; }
+.kv.data > .is-lit { background: #FBEDB9; }
+:root[data-theme="dark"] .kv.data > .is-lit { background: rgba(246, 224, 154, .18); }
+.ap-side .m-f { padding: 14px 26px; } .ap-promise { margin: 22px 0 0; }
+.ap-side .files { grid-template-columns: minmax(0, 1fr); }   /* one under the other: a column this narrow left the third alone */
+@media (max-width: 899px) {
+  /* one scroll: the form stays at the top, the answers go by under it, the buttons stay at the bottom */
+  .modal.wide.ap-desk { display: block; height: auto; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  .ap-desk > .sv { position: sticky; top: 0; z-index: 2; height: min(31svh, 270px); border-radius: 0; box-shadow: 0 1px 0 rgba(var(--e), .1); }
+  .ap-side { display: block; } .ap-side .m-body { overflow: visible; }
+  .ap-side .m-h, .ap-side .m-body { padding-left: 20px; padding-right: 20px; }
+  .ap-side .m-f { position: sticky; bottom: 0; z-index: 2; padding: 12px 20px; }
+}
+
+/* what's on the desk when it isn't an agency's page (src/DeskThing.tsx): a text, an email, a website's answers, papers,
+   a bill. The same desk, the same white paper, the same blue ink. */
+.dt { position: relative; box-sizing: border-box; display: grid; place-items: center; overflow: hidden; padding: 24px; border-radius: 18px; background: #EDEEEB; color: #14171B; }
+:root[data-theme="dark"] .dt { background: #14181D; }
+.dk-r > .dt { height: clamp(300px, calc(100svh - 372px), 600px); }
+/* a page longer than the desk runs off its edge, as paper does, and scrolls */
+.dt:has(> .dt-slip, > .dt-mail, > .dt-steps) { overflow-y: auto; overscroll-behavior: contain; place-items: safe center; scrollbar-width: none; } .dt > :is(.dt-slip, .dt-mail, .dt-steps) { max-height: none; }
+.dt.dt-scroll { overflow: auto; overscroll-behavior: contain; place-items: safe center; outline: 0; }
+.dt.dt-scroll:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.dt-paper { box-sizing: border-box; width: min(460px, 100%); max-height: 100%; overflow: hidden; padding: 26px 28px; border-radius: 3px; background: #fff; box-shadow: 0 1px 2px rgba(20, 32, 50, .12), 0 14px 34px -12px rgba(20, 32, 50, .28); font: 500 14px/20px Helvetica, Arial, sans-serif; }
+html[lang^="zh"] .dt-paper { font-family: Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif; }
+.dt-scroll > .dt-paper { width: min(620px, 100%); max-height: none; overflow: visible; }
+.dt-paper h3 { margin: 0; font: 700 18px/23px Helvetica, Arial, "PingFang SC", sans-serif; letter-spacing: 0; color: #14171B; text-wrap: balance; }
+.dt-by { margin: 0 0 4px; font-size: 12px; line-height: 16px; color: #4B5563; }
+.dt-words { margin: 14px 0 0; color: #1B3FC4; white-space: pre-line; overflow-wrap: anywhere; }
+.dt-small { margin: 14px 0 0; font-size: 12.5px; line-height: 18px; color: #4B5563; }
+/* a text: who gets it, then the words in their bubble */
+.dt-text { display: flex; flex-direction: column; align-items: stretch; width: min(370px, 100%); max-height: 100%; }
+.dt-who { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
+.dt-who li { padding: 5px 12px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1px rgba(20, 32, 50, .06); font-size: 13.5px; line-height: 18px; color: #14171B; }
+.dt-who .slim { display: none; } @media (max-width: 480px) { .dt-who .wide { display: none; } .dt-who .slim { display: block; } }
+.dt-bubble { margin: 0; padding: 13px 17px 14px; border-radius: 22px 22px 6px 22px; background: #1B3FC4; color: #fff; font-size: 15.5px; line-height: 22px; white-space: pre-line; overflow-wrap: anywhere; box-shadow: 0 10px 26px -14px rgba(27, 63, 196, .7); }
+.dt-from { margin: 10px 4px 0; font-size: 12.5px; line-height: 18px; text-align: right; color: #5B6470; } :root[data-theme="dark"] .dt-from { color: #A7B0BB; }
+.dt-clips { display: grid; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
+.dt-clips li { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 13px; line-height: 18px; color: #4B5563; }
+.dt-clips svg { flex: none; width: 14px; height: 14px; } .dt-clips span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-to { display: flex; gap: 8px; margin: 0 0 12px; font-size: 13px; line-height: 19px; } .dt-to span { flex: none; color: #4B5563; } .dt-to b { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+/* a website's lines: what it asks over what goes in */
+.dt-slip dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 14px; margin: 20px 0 0; }
+.dt-slip dl > div { min-width: 0; border-radius: 4px; } .dt-slip .long { grid-column: 1 / -1; }
+.dt-slip dt { margin: 0 0 4px; font-size: 11.5px; line-height: 15px; color: #374151; }
+.dt-slip dd { display: flex; align-items: center; justify-content: space-between; gap: 10px; box-sizing: border-box; min-height: 34px; margin: 0; padding: 7px 10px; border-radius: 4px; background: #F1F3F6; color: #1B3FC4; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.dt-slip dd.hand { background: #FBEDB9; color: #6B5410; font-size: 12px; } .dt-slip dd em { flex: none; font-style: normal; font-size: 11.5px; color: #6B5410; }
+.dt-slip .is-lit dd { background: #F6E09A; } .dt-slip [data-line] { transition: background-color .12s; }
+/* papers in, and papers wanted */
+.dt-papers { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; width: 100%; height: 100%; }
+.dt-papers ul { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 132px)); justify-content: center; gap: 18px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.dt-papers li { min-width: 0; container-type: inline-size; }
+.dt-papers :is(button, .dt-face) { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: center; }
+.dt-papers button { cursor: pointer; }
+.dt-doc { position: relative; box-sizing: border-box; display: flex; flex-direction: column; gap: 7cqw; width: 100%; aspect-ratio: 17 / 22; padding: 14cqw 13cqw; border-radius: 3px; background: #fff; box-shadow: 0 1px 2px rgba(20, 32, 50, .12), 0 10px 22px -12px rgba(20, 32, 50, .3); }
+.dt-doc i { display: block; height: 3.4cqw; border-radius: 2px; background: #DDE2E8; } .dt-doc i:nth-of-type(2n) { width: 76%; }
+.dt-papers .want .dt-doc { align-items: center; justify-content: center; padding: 0; border: 1.5px dashed #98A2AF; background: rgba(255, 255, 255, .5); box-shadow: none; color: #4B5563; transition: background-color .15s, border-color .15s; }
+.dt-papers .want .dt-doc svg { width: 24px; height: 24px; }
+.dt-papers .want.is-now .dt-doc { border-color: #1B3FC4; background: #fff; color: #1B3FC4; }
+.dt-papers .want button:hover .dt-doc, .dt-papers .want.is-over .dt-doc { border-color: #1B3FC4; background: #FFFBEA; color: #1B3FC4; }
+.dt-touch { display: none; } @media (hover: none) { .dt-mouse { display: none; } .dt-touch { display: inline; } }
+.dt-name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 10px 0 0; font-size: 13px; line-height: 17px; color: #14171B; text-wrap: balance; } :root[data-theme="dark"] .dt-name { color: #E7EAEE; }
+.dt-drop { margin: 0; font-size: 13px; line-height: 18px; color: #5B6470; text-align: center; } :root[data-theme="dark"] .dt-drop { color: #A7B0BB; }
+/* a bill, a job, a rule */
+.dt-bill { width: min(340px, 100%); } .dt-sum { margin: 22px 0 0; font-size: 38px; line-height: 44px; color: #1B3FC4; font-variant-numeric: tabular-nums; }
+.dt-steps ol { display: grid; gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; }
+.dt-steps li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 0 11px; color: #14171B; } .dt-steps li:not(.done):not(.is-now) { color: #5B6470; }
+.dt-box { box-sizing: border-box; display: grid; place-items: center; width: 15px; height: 15px; margin-top: 2.5px; border: 1.3px solid #14171B; border-radius: 1px; background: #fff; }
+.dt-box svg { width: 11px; height: 10px; overflow: visible; fill: none; stroke: #1B3FC4; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.dt-steps .is-now span:last-child { box-decoration-break: clone; -webkit-box-decoration-break: clone; justify-self: start; padding: 0 5px; margin: 0 -5px; border-radius: 2px; background: #F6E09A; }
+.dt-rule blockquote { margin: 16px 0 0; padding: 0; font-size: 16px; line-height: 23px; color: #14171B; } .dt-rule .lnk { display: inline-flex; align-items: center; gap: 5px; margin-top: 16px; font-size: 13px; color: #1B3FC4; } .dt-rule .lnk svg { width: 12px; height: 12px; }
+@media (max-width: 859px) {
+  .dk-r > .dt { height: auto; min-height: clamp(168px, 31svh, 280px); max-height: 46svh; padding: 16px; border-radius: 14px; }
+  .dk-r > .dt.dt-scroll { height: clamp(168px, 31svh, 280px); min-height: 0; max-height: none; }   /* a website's lines take what a form takes: the question stays on the screen */
+  .dt-who { gap: 5px; margin-bottom: 14px; } .dt-who li { padding: 4px 10px; font-size: 13px; }
+  .dt-paper { padding: 18px 18px; } .dt-slip dl { gap: 10px; margin-top: 14px; }
+  .dt-papers ul { grid-template-columns: repeat(var(--p), minmax(0, 104px)); gap: 14px; } .dt-papers li:nth-child(n + 4) { display: none; } .dt-name { font-size: 12.5px; line-height: 16px; margin-top: 8px; }
+}
+
+/* a phone with its browser's bars showing is about 660px high, and the one button a desk has must be on it: the chat bar
+   steps aside while a question is being answered (Odelia's tab stays), and the thing on the desk gives way */
+@media (max-width: 640px) {
+  body:has(.desk-home .dk-ask) .dockbar { display: none; }
+  .page.home.desk-home:has(.dk-ask) { padding-bottom: 112px; }
+}
+@media (max-width: 640px) and (max-height: 760px) {
+  .page.home.desk-home { padding-top: 6px; }
+  .dk { gap: 12px; } .dk-cap { margin-bottom: 6px; } .dk-sv { height: clamp(150px, 26svh, 200px); }
+  .dk-ask .dk-picks { margin-top: 14px; } .dk-in { margin-top: 10px; height: 50px; } .dk-act { margin-top: 12px; }
+  .dk-r > .dt { min-height: 150px; padding: 12px; }
+  .dt-who { margin-bottom: 9px; } .dt-bubble { padding: 10px 14px 11px; font-size: 14.5px; line-height: 19px; } .dt-from { display: none; }
+  .dt-papers { gap: 12px; } .dt-papers ul { grid-template-columns: repeat(var(--p), minmax(0, 84px)); } .dt-name { -webkit-line-clamp: 2; }
+  .dt-paper { padding: 14px 16px; } .dt-sum { margin-top: 12px; font-size: 32px; line-height: 38px; }
+}
+/* and on the smallest, the chat bar waits in its tab */
+@media (max-width: 640px) and (max-height: 600px) {
+  body:has(.desk-home .dk) .dockbar { display: none; }
+  .dk-r > .dt { min-height: 132px; } .dk-sv { height: 124px; } .dk-in { margin-top: 10px; height: 48px; } .dk-act, .dk-picks { margin-top: 10px; } .dk-step { margin-bottom: 4px; }
+}
+
+/* an application opened (src/Drawer.tsx): its form to read and write on, its facts beside it */
+.sheet.sh-desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); width: min(1260px, 100%); }
+.sh-desk > .sp { height: 100%; } .sh-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.lp { margin: 0 0 22px; } .lp > .sv { height: min(34svh, 300px); margin: 0 0 14px; }
+.lp :is(.dk-ask) h2 { margin: 0; font-family: var(--serif); font-size: 25px; line-height: 31px; font-weight: 400; letter-spacing: -.016em; text-wrap: balance; }
+html[lang^="zh"] .lp .dk-ask h2 { font-family: inherit; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: 0; }
+.lp .dk-in { height: 48px; margin-top: 14px; font-size: 16px; } .lp .dk-picks { margin-top: 14px; } .lp .dk-act { margin-top: 14px; } .lp .dk-act .lnk.quiet { display: inline-flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 99px; color: var(--ink2); font-size: 15px; text-decoration: none; }
+.lp-tip { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 14px; line-height: 21px; color: var(--ink2); } .lp-tip svg { flex: none; width: 16px; height: 16px; color: var(--accent); }
+.lp-hand { margin: 0; padding: 14px 16px; border-radius: 14px; background: #FBEDB9; color: #3F3308; font-size: 14px; line-height: 21px; } .lp-hand .lnk { color: inherit; }
+.paper dl > .pen { cursor: pointer; border-radius: 10px; transition: background-color .12s; } .paper dl > .pen:hover { background: rgba(var(--e), .035); } .paper dl > .is-lit, .paper dl > .is-lit:hover { background: #FBEDB9; }
+:root[data-theme="dark"] .paper dl > .is-lit { background: rgba(246, 224, 154, .18); }
+.sh-side .sh-h .seg.tabs { gap: 14px; } .sh-side .sh-h .seg.tabs button { font-size: 13.5px; }
+@media (max-width: 480px) { .sh-f.sh-f-pv { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 18px; } .sh-f.sh-f-pv > span { font-size: 13px; line-height: 18px; } .sh-f.sh-f-pv .pill { width: 100%; height: 44px; } }
+
+/* a visitor's plan (src/cloud/PlanBuild.tsx, PlanDesk.tsx): the store and its first application side by side, one size */
+.pv-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 22px 0 0; }
+.pv-two .rd-stage.rd-ahead { margin: 0; }
+.pd-paper { position: relative; min-width: 0; } .pd-paper > .sv { height: clamp(236px, 40vw, 340px); }
+.pd-cap { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; height: 44px; margin: 0; padding: 0 18px; border-radius: 99px; background: rgba(255, 255, 255, .96); box-shadow: 0 1px 2px rgba(8, 10, 14, .12), 0 8px 24px -10px rgba(8, 10, 14, .42); font-size: 14px; line-height: 20px; color: #4B5563; }
+.pd-cap b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: #14171B; } .pd-cap span { flex: none; font-variant-numeric: tabular-nums; }
+.pd-paper .sv-turn { display: none; }
+.pv-desk > .dk-shelf { margin-top: 26px; } .pv-desk > .dk-shelf .dk-sheets { grid-template-columns: repeat(var(--n), minmax(0, 60px)); }
+@media (min-width: 1000px) {
+  .gate .gate-card.wide.pv-desk:not(:has(> .pay)) { width: min(1060px, 100%); }
+  .pv-two:not(.one) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } .pv-two .rd-stage.rd-ahead, .pd-paper > .sv { height: clamp(280px, calc(100svh - 440px), 420px); }
+  .pv-desk:not(:has(> .pay)) > .pv-list { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 44px; } .pv-desk:not(:has(> .pay)) > .pv-list li { grid-template-columns: 22px minmax(0, 1fr) 92px 100px; }
+}
+@media (max-width: 640px) { .pv-two .rd-stage.rd-ahead { height: 236px; } .pd-paper > .sv { height: 250px; } .pv-desk > .dk-shelf .dk-sheets { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; } }
+
+/* the same desk while signing up (src/cloud/MoreStep.tsx): the page around it is the gate's */
+.gate .gate-card.wide.dk-sign { width: min(1100px, 100%); gap: 0; }
+.dk-sign .dk-l { align-self: center; } .dk-sign .dk-sv { height: clamp(280px, calc(100svh - 400px), 520px); }
+.gate .gate-card.dk-sign input.dk-in { height: 54px; padding: 0 16px; border-radius: 14px; font-size: 17px; box-shadow: 0 0 0 1px rgba(var(--e), .16); } .gate .gate-card.dk-sign input.dk-in:focus { box-shadow: 0 0 0 2px var(--accent); }
+.dk-paste { margin: 22px 0 0; font-size: 14px; line-height: 21px; color: var(--ink2); } .dk-paste p { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 0 9px; margin: 0; } .dk-paste p > svg { width: 16px; height: 16px; margin-top: 2.5px; color: var(--accent); } .dk-paste .dk-read { margin-top: 8px; } .dk-paste .lnk { font-size: inherit; }
+.dk-paste textarea { box-sizing: border-box; display: block; width: 100%; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .16); color: var(--ink); font: inherit; font-size: 15px; line-height: 22px; resize: vertical; outline: 0; } .dk-paste textarea:focus { box-shadow: 0 0 0 2px var(--accent); } .dk-paste .dk-act { margin-top: 10px; }
+.dk-sign.is-over .dk-r > .sv { box-shadow: 0 0 0 2px var(--accent); }
+.dk-sign .onb-who { margin-top: 14px; } .dk-sign .dk-shelf-say .lnk.quiet { margin: 0 8px; }
+@media (max-width: 859px) { .gate .gate-card.wide.dk-sign { width: 100%; } .dk-sign .dk-sv { height: clamp(168px, 31svh, 280px); } .dk-sign .dk-r { position: static; margin: 0; padding: 0; background: none; box-shadow: none; } }
+/* the words over a form shown alone, or beside its price; the short tag where a photograph stands beside it */
+.pv-two.one .pd-cap, .pv:has(> .pay) .pd-cap { position: static; order: -1; height: auto; margin: 0 2px 10px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink2); } .pv-two.one .pd-cap b, .pv:has(> .pay) .pd-cap b { color: var(--ink); } .pv-two.one .pd-paper { display: flex; flex-direction: column; }
+.pv-two:not(.one) .pd-cap { right: auto; justify-content: flex-start; max-width: calc(100% - 24px); gap: 14px; }
+.dk-then { display: block; margin-top: 6px; color: var(--ink3); }
+.desk-home > .hm-start { margin: 30px 0 0; } .desk-home .hm-start-g { justify-content: center; } .desk-home .hm-start-g button { height: 34px; padding: 0 14px 0 11px; font-size: 13.5px; font-weight: 400; color: var(--ink2); } .desk-home .hm-start-g button svg { width: 15px; height: 15px; color: var(--ink3); }
+/* what the second check found: words and one button, no box with a colored edge; under the words on a phone */
+.sn-app .ck-list { gap: 0; } .sn-app .ck-list .ck, .sn-app .ck-list .ck.warn, .sn-app .ck-list .ck.fail { gap: 18px; padding: 8px 0; border-radius: 0; background: none; box-shadow: none; }
+.sn-app .ck-list .ck.warn .ck-tag { color: var(--warm-dot); } .sn-app .ck-list .ck.fail .ck-tag { color: var(--warm); }
+@media (max-width: 560px) { .sn-app .ck-list .ck { flex-direction: column; align-items: flex-start; gap: 10px; } }
+/* the snow's switch: at the foot of the window, where the desk's own words never are */
+@media (min-width: 900px) { .desk-home .hm-snow-b { top: auto; bottom: 4px; right: 20px; width: 36px; height: 36px; } }
+/* in the dark, only what is a sheet of paper is lit: a paper still wanted, and a step with no form, are outlines */
+:root[data-theme="dark"] .dt-papers .want:not(.is-now) .dt-doc { background: rgba(255, 255, 255, .05); border-color: #5C6672; color: #A7B0BB; }
+:root[data-theme="dark"] .dk-sheet.is-none .dk-paper { background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); color: #A7B0BB; }

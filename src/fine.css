@@ -39,8 +39,9 @@
 
 /* 1. the ground: flat paper, no wash; whatever fades into the page fades into paper */
 :root:not([data-theme="dark"]) .content.wash { background: var(--bg); }
-.dockbar::before, .content.wash ~ .dockbar::before { background: linear-gradient(rgba(250, 249, 245, 0), var(--bg) 50%); }
-:root[data-theme="dark"] .dockbar::before { background: linear-gradient(rgba(14, 17, 22, 0), var(--bg) 50%); }
+/* whole by the bar's own top edge (102 of its 150 px up), so what scrolls behind it never shows as slivers along it */
+.dockbar::before, .content.wash ~ .dockbar::before { background: linear-gradient(rgba(250, 249, 245, 0), var(--bg) 28%); }
+:root[data-theme="dark"] .dockbar::before { background: linear-gradient(rgba(14, 17, 22, 0), var(--bg) 28%); }
 
 /* 2. the serif: a page's title, the one step, the calm line, the large numbers */
 html:not([lang^="zh"]) :is(.ph h1, .page.home > .dtn h2, .hm-calm h2, .set h1, .settings h1, .wm-card h3) {

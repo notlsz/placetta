@@ -296,3 +296,16 @@ export const applyChange = (c: Change): P => w => {
     { ...(gone.official ? { official: gone.official } : {}), name: gone.name, ...(store ? { store } : {}), ...(c.reason ? { reason: c.reason.slice(0, 200) } : {}), at: new Date().toISOString() }].slice(-100) : w.declined;
   return { ...w, apps: w.apps.filter(a => a.id !== c.app), approvals: w.approvals.filter(a => a.app !== c.app), ...(declined ? { declined } : {}) };
 };
+
+/** Whether the workspace still carries its own line for a name ("Milk tea shop in Los Angeles", "洛杉矶奶茶店": src/plan/start.ts
+ *  lineName), so nobody has named it. */
+export function calledByLine(ws: Workspace): boolean {
+  const fp = ws.firstPlan, n = ws.business.en.trim().toLowerCase(), city = (fp?.where.split(",")[0] ?? "").trim();
+  return !!fp && [`${fp.what} in ${city}`, `${city}${fp.what}`, ...(fp.whereZh ? [`${fp.whereZh}${fp.what}`] : [])].some(x => x.toLowerCase() === n);
+}
+/** What the business is called on screen: its own name, or its company's (formed or planned) from the moment the owner
+ *  gives one. Only what is shown: `business` keeps the line, which many reads take the kind of business from. */
+export function calledNow(ws: Workspace): Bi {
+  const own = ws.meta?.entity || ws.facts.find(f => f.id === "f-planned")?.value.en || "";
+  return own && calledByLine(ws) ? same(own) : ws.business;
+}

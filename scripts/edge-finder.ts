@@ -69,9 +69,9 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
   const L = "2026-10-31: forms library, a name line that also asks for the street waits for it";
   let n = 0;
   for (const f of forms) {
-    const lines = (f.full.fields ?? []).filter(o => /name/i.test(o.label.en) && /address|location|street/i.test(o.label.en));
+    const lines = (f.full.fields ?? []).filter(o => /name/i.test(o.label.en) && /address|location|street/i.test(o.label.en.replace(/ at this location\b/i, "")));   // Arizona asks the name "at this location", not where
     if (!lines.length) continue;
-    const app = { id: "a-" + f.id, official: f.id, name: B(f.id, f.id), fields: lines.map(o => ({ id: o.id, label: o.label, value: "" })), checklist: [], fees: [], status: "todo" };
+    const app = { id: "a-" + f.id, official: f.id, name: B(f.id, f.id), agency: B("An agency", "机构"), source: { label: "agency.gov", url: "" }, fields: lines.map(o => ({ id: o.id, label: o.label, value: "" })), checklist: [], fees: [], status: "todo" };
     const out = prefill([app as never], { what: "milk tea shop", where: "San Jose, CA", legal: "Moonleaf Tea LLC" }).apps[0];
     for (const x of out.fields) { n++; if (x.value) add("name-without-street", L, "error", f.id, `"${x.label.en}" was filled with "${x.value}" before the owner gave a street address`, "src/plan/prefill.ts: a business-name line that also asks where takes both or waits"); }
   }
