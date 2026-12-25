@@ -189,6 +189,11 @@
       "permanent": true
     },
     {
+      "source": "/together",
+      "destination": "/together.html",
+      "permanent": true
+    },
+    {
       "source": "/visas-thanks",
       "destination": "/visas-thanks.html",
       "permanent": false

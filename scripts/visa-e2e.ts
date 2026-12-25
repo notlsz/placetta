@@ -24,6 +24,7 @@ import { PORTAL_FIELDS, VISA_PORTAL_FORMS, VISA_PORTAL_OF } from "../src/forms/v
 import { VISA_LINES } from "../src/visas/prepare";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, caseSteps, handling, visaAnswer, visaCountryName, visaRoutes, visitNeed, type Purpose } from "../src/visas";
 import { visaFree } from "../src/visas/sell";
+import { heldSays, US_VISA } from "../src/visas/need";
 import { VISA_DEST } from "../supabase/functions/file/dest/visas";
 import LIVE from "./eval/visa-live.json";
 import { VISA_PLAYBOOKS } from "../worker/filer/src/visaPlaybooks.ts";
@@ -88,7 +89,7 @@ for (const purpose of ["visit", "work"] as Purpose[]) {
         for (const id of got) { const v = VISAS.find(x => x.id === id)!; ok(!v.only || v.only.nationals.includes(n), "only", `${id} isn't offered to ${n}`); ok(!v.notFor?.includes(n), "only", `${id} is barred to ${n}`); }
         // every route named carries its source and the day its sentence was seen; a government page whose words settle the
         // trip (src/visas/need.ts GOV_SAYS) is linked with no day, since the nightly reader hasn't read it
-        ok(a.covered ? a.sources.length >= Math.max(1, got.length) && a.sources.every(s => /^https:\/\//.test(s.url) && (s.read || s.url === trip?.gov?.url)) && a.sources.filter(s => s.quote).length >= got.length : !got.length, "sourced", `${c} as ${n}: every route named has its page, its sentence and the day it was seen`);
+        ok(a.covered ? a.sources.length >= Math.max(1, got.length) && a.sources.every(s => /^https:\/\//.test(s.url) && (s.read || s.url === trip?.gov?.url || s.url === trip?.us?.url)) && a.sources.filter(s => s.quote).length >= got.length : !got.length, "sourced", `${c} as ${n}: every route named has its page, its sentence and the day it was seen`);
         // a passport that needs no visa is told so first, and is never pointed at a visa to apply for
         if (trip) {
           const st = trip.answer.st, said = lang === "zh" ? a.text.zh : a.text.en, first = c === "GE" ? said : said.split(/\n|(?<=[.。])\s*/)[0]; // Georgia is answered twice, the US state first
@@ -118,6 +119,25 @@ for (const purpose of ["visit", "work"] as Purpose[]) {
   }
 }
 console.log(`   ${asked} questions asked`);
+/* A United States visa or green card already held (2026-12-25): Mexico and nine others let its holder in without a visa of their
+   own, and until then a Chinese traveler with one was sold a Mexican visa. Said by everyone on the panel, in both languages: it
+   leads the answer where that government says so, nowhere else, and "do I need a US visa?" is never somebody who has one. */
+{
+  let held = 0; const HAVE = { en: ["and I have a US visa", "and I'm a green card holder"], zh: ["有美国签证", "持有美国绿卡"] };
+  for (const c of [...Object.keys(US_VISA), "FR", "JP", "BR"]) for (const n of PANEL) { if (n === c || n === "US") continue;
+    const trip = visitNeed(c, n, TODAY), us = trip.us, dest = c === "GE" ? ["Tbilisi", "第比利斯"] : [plainEn(c), zhName(c)];
+    if (us) held++; ok(!us || heldSays(n, c) === us, "held", `${n} to ${c}: the government's own rule`);
+    for (const i of [0, 1]) for (const [lang, q] of [["en", `${ASK[n].en} ${HAVE.en[i]}. Do I need a visa to visit ${dest[0]}?`], ["zh", `${ASK[n].zh}，${HAVE.zh[i]}，去${dest[1]}旅游需要签证吗？`]] as const) {
+      const a = visaAnswer(q, { home: "San Jose, CA", today: TODAY }), said = a ? (lang === "zh" ? a.text.zh : a.text.en) : "";
+      ok(a?.country === c, "held", `"${q}" is about ${c}`, a?.country);
+      ok(us ? /^(Your United States visa or green card can take the place|持有美国签证或绿卡)/.test(said) && a?.sources[0]?.url === us.url && !a.routes.length : !/take the place of a visa|可以不用另办签证/.test(said), "held", `"${q}"`, said.slice(0, 160));
+    }
+    const plain = visaAnswer(VISIT_ASK(n, c), { home: "San Jose, CA", today: TODAY });
+    if (c !== "GE") ok(!us === !/If you have a United States visa or green card/.test(plain?.text.en ?? ""), "held", `${n} to ${c}: somebody who didn't say so is asked`, plain?.text.en.slice(0, 200));
+  }
+  for (const n of PANEL) if (n !== "US") for (const q of [`${ASK[n].en}. Do I need a US visa?`, `${ASK[n].zh}，去美国旅游需要签证吗？`, `${ASK[n].en}. How do I get a US visa?`]) { const a = visaAnswer(q, { today: TODAY }); ok(!a || a.country === "US", "held", `"${q}" is about the United States`, a?.country); }
+  ok(held > 30, "held", "the panel holds trips a US visa opens", held);
+}
 /* The way people really ask (2026-12-24): the passport comes with "with", "on" or "I'm", in any case, and nobody says
    "visit". "Do I need a visa for France with a US passport?" was answered with the United States' work visas. */
 for (const [q, from, to, st] of [

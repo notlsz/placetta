@@ -1,0 +1,268 @@
+#!/usr/bin/env node
+/* npm run test:globe: the globe on /visas and /together, and the link friends share (docs/VISAS.md, "Where can we all go?").
+     1. its shapes are what scripts/world-shapes.mjs makes, and every place on /visas has a point;
+     2. it is drawn at its extremes (no size, no number, every turn, a country behind the edge) on a canvas that throws on a
+        negative radius or a number that isn't one: docs/LESSONS.md, "Every third-party visual";
+     3. a color never disagrees with the answer: across every passport and place, green is never sold a visa, what is sold is
+        never green, and what several travelers see is what the one with the most to do needs;
+   and in a real browser, on the page as built, under the site's Content-Security-Policy, at a phone's, a tablet's and a
+   laptop's width, in English and Chinese:
+     4. the page says something before any script: the same count the script then shows;
+     5. a friend's passport changes the count to the rule's own, their face stands in the row, and it can be taken off again;
+     6. a place tapped says what each traveler needs, and Escape puts it away;
+     7. the link is made on the press, before any server answers; the friend who opens it joins with one press, takes the seat
+        already kept for that passport, and what they mark reaches the first;
+     8. a server that can't be reached, or that knows nothing of the trip, takes nobody off the screen;
+     9. the picture is drawn with a code to the same link, and nothing of it leaves the page;
+    10. on /visas each shortcut and each destination in the list says what this passport needs before it is chosen, "bali" finds
+        Indonesia, and an answer can be passed on;
+    11. less motion asked for: it neither turns by itself nor flies; off the screen it draws nothing.
+   The group's own function (visa_group) is played here by a stand-in with the same rules; supabase/tests/visa_groups.sql
+   holds the real one to them. Before it: npm run site:check && npm run seo. Exits 1 on any failure. */
+import { execFileSync } from "node:child_process";
+import { createServer } from "node:http";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { extname, join, resolve } from "node:path";
+import { runInThisContext } from "node:vm";
+
+const ROOT = resolve(new URL("..", import.meta.url).pathname), SITE = join(ROOT, "site"); process.chdir(ROOT);
+let bad = 0, good = 0; const ok = (c, m, more = "") => { if (c) good++; else bad++; console.log((c ? "ok   " : "FAIL ") + m + (c || !more ? "" : "  -> " + String(more).slice(0, 400))); };
+
+/* 1 ------------------------------------------------------------------ */
+{ let out = "", held = true; try { out = execFileSync(process.execPath, ["scripts/world-shapes.mjs", "--check"], { encoding: "utf8" }); } catch (e) { held = false; out = e.stderr || e.message; } ok(held, "the shapes are the ones the script makes, a point for every place", out.trim()); }
+
+/* 2 ------------------------------------------------------------------ */
+runInThisContext(readFileSync("site/globe.js", "utf8")); runInThisContext(readFileSync("site/visas.js", "utf8"));
+const G = globalThis.__globe, W = JSON.parse(readFileSync("site/data/world.json", "utf8")), D = JSON.parse(readFileSync("site/data/visas.json", "utf8"));
+{
+  const calls = { arc: 0, lineTo: 0, fill: 0 }, fine = (n, a) => { for (const x of a) if (typeof x === "number" && !Number.isFinite(x)) throw new Error(`${n}(${a.join(", ")})`); };
+  const grad = { addColorStop: (t, c) => { fine("addColorStop", [t]); if (t < 0 || t > 1 || !c) throw new Error("addColorStop " + t); } };
+  const ctx = new Proxy({}, { get: (o, k) => k in o ? o[k] : (...a) => { fine(k, a); if (k === "arc" && a[2] < 0) throw new Error("arc radius " + a[2]); if (k === "ellipse" && (a[2] < 0 || a[3] < 0)) throw new Error("ellipse radius"); if (k === "createRadialGradient") { if (a[2] < 0 || a[5] < 0) throw new Error("gradient radius"); return grad; } if (k in calls) calls[k]++; }, set: (o, k, v) => { if (typeof v === "number" && !Number.isFinite(v)) throw new Error(`${String(k)} = ${v}`); o[k] = v; return true; } });
+  const places = G.build(W), codes = Object.keys(W.pins), img = { naturalWidth: 192 }; let threw = "";
+  const go = o => { try { G.draw(ctx, { places, m: G.turn(0, 0), cx: 300, cy: 300, R: 280, now: 1000, ...o }); } catch (e) { threw = threw || e.message; } };
+  for (let lng = -180; lng <= 180; lng += 15) for (const lat of [-90, -70, -20, 0, 20, 78, 90]) go({ m: G.turn(lng, lat), at: codes[Math.abs(lng) % 250], hot: codes[(Math.abs(lng) + 7) % 250] });
+  for (const R of [0, -5, NaN, Infinity, 1, 0.001, 4000]) go({ R });
+  for (const now of [0, NaN, -1e9, 1e15, Infinity]) go({ now, ways: [{ from: "US", to: "TH", t0: 0, ms: 900 }, { from: "TH", to: "TH", t0: 0, ms: 0 }, { from: "NZ", to: "ES", t0: 500, ms: 1000 }, { from: "??", to: "US", t0: 0, ms: 1 }], faces: [{ cc: "US", img, t0: 0 }, { cc: "US", img, t0: NaN }, { cc: "ZZ", img, t0: 0 }, { cc: "KI", img: null, t0: 0 }] });
+  for (let t = 0; t <= 1500; t += 25) go({ now: t, m: G.turn(100, 10), ways: ["US", "CN", "IN", "GB", "NZ", "GL", "AQ"].map(from => ({ from, to: "TH", t0: 200, ms: 900 })), at: "TH" });
+  // a change halfway, from and to every color
+  for (const p of Object.values(places)) { p.from = G.COLOR.first; p.to = G.COLOR.free; p.t0 = 900; } go({}); go({ calm: true });
+  ok(!threw && calls.fill > 5000, "drawn at every turn, at no size and with numbers that aren't: the canvas is never handed a bad one", threw);
+  const near = (a, b) => Math.abs(a - b) < 0.2; let off = [];
+  for (const [cc, [lng, lat]] of Object.entries(W.pins)) { const m = G.turn(lng + 9, G.clamp(lat - 7, -80, 80)), [x, y, z] = G.see(G.unit(lng, lat), m), u = G.under(x, y, m); if (z <= 0 || !u || !near(((u[0] - lng + 540) % 360) - 180, 0) || !near(u[1], lat)) off.push(cc); }
+  ok(!off.length && G.under(1.2, 0, G.turn(0, 0)) === null, "a tap finds the place it is on, and nothing off the globe", off.join(" "));
+  const long = Math.max(...Object.values(places).flatMap(p => p.rings.flat().map(r => { let most = 0; for (let i = 3; i < r.length; i += 3) most = Math.max(most, G.apart([r[i], r[i + 1], r[i + 2]], [r[i - 3], r[i - 2], r[i - 1]])); return most; })));
+  ok(long < 0.13, "no border cuts through the globe, across the date line either", long);
+}
+
+/* 3 ------------------------------------------------------------------ */
+const P = Object.fromEntries(D.places.map(p => [p.code, p])), CODES = [...D.places.map(p => p.code), ...D.more.map(m => m[0])], WAY = globalThis.__visaWay, RANK = { home: 0, free: 1, easy: 2, open: 3, first: 4, no: 5 };
+const MORE = Object.fromEntries(D.more.map(m => [m[0], { code: m[0], routes: [], ...(m[3] ? { advise: [m[3], m[4], m[5]] } : {}) }])), way = (c, who, us) => WAY(P[c] || MORE[c], who, D.need, us);
+// "CN+" is a Chinese passport with a United States visa or green card in it
+const together = who => { const n = {}; for (const c of CODES) { let k = "home"; for (const w of who) { const x = way(c, w.replace("+", ""), w.endsWith("+")).k; if (RANK[x] > RANK[k]) k = x; } n[k] = (n[k] || 0) + 1; } return n; };
+{
+  const wrong = [], seen = {}; let n = 0;
+  for (const [who] of D.passports) for (const c of CODES) {
+    const p = P[c] || MORE[c], w = way(c, who), a = globalThis.__visaAnswer(p, who, D.need), sold = a.st === "need" || (a.r && a.r.sell && (!a.st || a.st === "own")); n++; seen[w.k] = (seen[w.k] || 0) + 1;
+    if (!(w.k in RANK) || !globalThis.__visaSay(w, 0) || !globalThis.__visaSay(w, 1) || !globalThis.__visaSay(w, 0, true) || !globalThis.__visaSay(w, 1, true)) wrong.push(`${who}>${c} says nothing`);
+    if (sold && (w.k === "free" || w.k === "home") && c !== who) wrong.push(`${who}>${c} is sold and green`);
+    if ((a.st === "free" || (a.st === "own" && !!a.r.free)) !== (w.k === "free") && c !== who) wrong.push(`${who}>${c} ${a.st} but ${w.k}`);
+    if (c !== who && ((a.st === "changed" || (!a.st && !a.needs && !(a.r && a.r.only))) !== (w.k === "open") || (a.st === "no") !== (w.k === "no"))) wrong.push(`${who}>${c} ${a.st} but ${w.k}`);
+  }
+  ok(!wrong.length && n > 50000, `green, mint and white say what the answer says, for ${n} trips`, wrong.slice(0, 6).join("; "));
+  // the side a picture shows: never less green in sight than from anyone's own country
+  const pl = G.build(W), few = [["US"], ["CN"], ["IN"], ["GB", "IN"], ["US", "CN", "IN"], ["JP", "BR"], ["NG", "US"]].flatMap(who => {
+    const free = CODES.filter(c => { let k = "home"; for (const w of who) { const x = way(c, w).k; if (RANK[x] > RANK[k]) k = x; } return k === "free"; }).map(c => pl[c]).filter(x => x && x.pin), big = v => free.reduce((n, x) => { const d = x.pin[0] * v[0] + x.pin[1] * v[1] + x.pin[2] * v[2]; return n + (d > 0.25 ? d * (3 + Math.min(x.size, 14) ** 1.5) : 0); }, 0);
+    const s = G.side(free, []), at = big(G.unit(s.lng, s.lat)); return who.filter(w => big(pl[w].pin) > at * 1.03).map(w => who.join("+") + " from " + w); });
+  ok(!few.length && G.side([], []).lat === 10, "the picture faces the side with the most green on it", few.join("; "));
+  // a US visa only ever opens a place, only the ones a government says so of, and never for an American
+  const bad = [], opened = new Set(); for (const [who] of D.passports) for (const c of CODES) { const a = way(c, who), b = way(c, who, true); if (b.us) { opened.add(c); if (!["first", "easy", "open"].includes(a.k) || who === "US" || !globalThis.__visaHeld(D.need, who, c) || !/US visa/.test(globalThis.__visaSay(b, 0))) bad.push(`${who}>${c}`); } else if (JSON.stringify(a) !== JSON.stringify(b)) bad.push(`${who}>${c} changed`); }
+  ok(!bad.length && [...opened].sort().join() === Object.keys(D.need.us).sort().join() && Object.values(D.need.us).every(h => h[0] && h[1] && h[2].length > 40 && h[2].length < 420 && /^https:\/\/[^/]*(gob|gov|go\.cr|embassyofpanama\.org|consulado\.pe)/.test(h[3])), `a US visa opens ${opened.size} places, each on its own government's words`, bad.slice(0, 5).join("; "));
+  const usv = together(["CN+"]); ok(usv.free > together(["CN"]).free + 4 && together(["US", "CN+", "IN+"]).free >= together(["US", "CN", "IN"]).free + 8, `with one, a Chinese passport opens ${usv.free} and not ${together(["CN"]).free}; an American, a Chinese and an Indian friend ${together(["US", "CN+", "IN+"]).free} and not ${together(["US", "CN", "IN"]).free}`);
+  const us = together(["US"]), both = together(["US", "CN"]), cn = together(["CN"]);
+  ok(both.free <= Math.min(us.free, cn.free) && both.free > 0 && both.free < us.free, `two passports open what both open: ${us.free} and ${cn.free}, together ${both.free}`);
+}
+
+/* the page ---------------------------------------------------------- */
+const { chromium } = await import(process.env.PLAYWRIGHT || "playwright").catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")));
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webp": "image/webp", ".avif": "image/avif", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const CSP = JSON.parse(readFileSync("vercel.json", "utf8")).headers.find(h => h.source === "/((?!app/).*)").headers.find(h => h.key === "Content-Security-Policy").value;
+const server = createServer((req, res) => {
+  const u = decodeURIComponent(new URL(req.url, "http://x").pathname); let f = join(SITE, u); if (existsSync(f + ".html")) f += ".html";
+  if (!f.startsWith(SITE) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { "content-type": TYPES[extname(f)] || "application/octet-stream", ...(f.endsWith(".html") ? { "content-security-policy": CSP } : {}) }); res.end(readFileSync(f));
+});
+await new Promise(r => server.listen(0, "127.0.0.1", r));
+const BASE = `http://127.0.0.1:${server.address().port}`, b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+/* the group's function, as supabase/migrations/20261225010000_visa_groups.sql has it, in memory */
+const trips = new Map();
+function group({ p_id, p_me, p_act = "see", p_arg = {} }) {
+  let g = trips.get(p_id); const all = () => ({ people: (g || []).map(p => ({ seat: p.seat, cc: p.cc, us: !!p.us, mine: !!p.me && p.me === p_me, taken: !!p.me, wants: p.wants })) }), us = p_arg.cc !== "US" && p_arg.us === true;
+  if (!g && p_act === "start") { g = [{ seat: 1, cc: p_arg.cc, us, me: p_me, wants: p_arg.wants || [] }, ...(p_arg.with || []).map((x, i) => ({ seat: i + 2, cc: x.replace("+", ""), us: /\+$/.test(x), me: null, wants: [] }))]; trips.set(p_id, g); return all(); }
+  if (!g || p_act === "see") return all();
+  const mine = g.find(p => p.me === p_me), next = Math.max(...g.map(p => p.seat)) + 1;
+  if ((p_act === "join" || p_act === "start") && !mine) { const kept = g.find(p => !p.me && p.cc === p_arg.cc); if (kept) { kept.me = p_me; if ("us" in p_arg) kept.us = us; } else g.push({ seat: next, cc: p_arg.cc, us, me: p_me, wants: [] }); }
+  if (mine && p_act === "me") mine.cc = p_arg.cc; if (mine && p_act === "want") mine.wants = p_arg.wants; if (mine && p_act === "add") g.push({ seat: next, cc: p_arg.cc, us, me: null, wants: [] });
+  if (mine && p_act === "us") { const p = g.find(q => q.seat === (p_arg.seat || mine.seat) && (!q.me || q.me === p_me)); if (p && p.cc !== "US") p.us = p_arg.on === true; }
+  if (mine && p_act === "drop") trips.set(p_id, g = g.filter(p => p.seat !== p_arg.seat || (p.me && p.me !== p_me)));
+  return all();
+}
+const HEAD = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+const open = async (path, { w = 390, h = 844, locale = "en-US", server: up = "on", ...more } = {}) => {
+  const c = await b.newContext({ viewport: { width: w, height: h }, locale, ...(w < 1000 ? { hasTouch: true, isMobile: true } : {}), permissions: ["clipboard-read", "clipboard-write"], ...more }), p = await c.newPage(); p.errs = []; p.asked = []; p.ways = {};
+  p.on("pageerror", e => p.errs.push(String(e).slice(0, 200))); p.on("console", m => { if (m.type() === "error" && /Content Security|canvas/i.test(m.text()) && !/inline script/i.test(m.text())) p.errs.push(m.text().slice(0, 200)); });
+  p.on("response", r => { if (r.status() === 404 && r.url().startsWith(BASE)) p.errs.push("missing " + r.url().slice(BASE.length)); });   // a picture the page names and nobody made (Serbia's, 2026-12-24)
+  await p.addInitScript(() => { window.__sent = []; navigator.share = async d => { window.__sent.push(d); }; const f = window.requestAnimationFrame; window.__frames = 0; window.requestAnimationFrame = x => { window.__frames++; return f.call(window, x); }; });
+  await p.route(/supabase\.co|googletagmanager|_vercel|js\.stripe/, r => {
+    const u = r.request().url(); if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: HEAD });
+    if (/rpc\/visa_group$/.test(u)) { const q = JSON.parse(r.request().postData()); p.asked.push(q.p_act || "see"); return up === "off" ? r.abort() : r.fulfill({ status: 200, contentType: "application/json", headers: HEAD, body: JSON.stringify(up === "blank" ? { people: [] } : group(q)) }); }
+    if (/rpc\/visa_ways$/.test(u)) { const q = JSON.parse(r.request().postData()); return r.fulfill({ status: 200, contentType: "application/json", headers: HEAD, body: JSON.stringify(up === "ways" && q.p_from === "US" ? { UZ: { k: "free", days: 30 }, ZZ: { k: "nonsense" }, FR: { k: "first" } } : {}) }); }
+    return r.fulfill({ status: 200, contentType: /\.js/.test(u) ? "text/javascript" : "application/json", headers: HEAD, body: /\.js/.test(u) ? "" : "[]" });
+  });
+  await p.goto(BASE + path); p.l = locale.startsWith("zh") ? "zh" : "en"; p.at = `#world-${p.l}`; return p;
+};
+const ready = async p => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: "start", behavior: "instant" }), p.at); await p.waitForSelector(p.at + ".wd-on", { timeout: 20000 }); await p.waitForTimeout(500); };
+const num = p => p.evaluate(s => +document.querySelector(s + " [data-n]").dataset.v, p.at);
+const people = p => p.evaluate(s => [...document.querySelectorAll(s + " .wd-p .wd-cc")].map(x => x.textContent).filter(Boolean), p.at);
+const add = async (p, name) => { await p.click(p.at + " [data-add]"); await p.keyboard.type(name); await p.keyboard.press("Enter"); await p.waitForTimeout(250); };
+
+for (const [w, h, locale, path] of [[375, 740, "en-US", "/together"], [768, 1024, "zh-CN", "/together"], [1280, 800, "en-US", "/together"], [1280, 800, "zh-CN", "/visas"], [375, 740, "en-US", "/visas"]]) {
+  const p = await open(path, { w, h, locale }), at = `${path} in ${locale.startsWith("zh") ? "Chinese" : "English"} at ${w}`, mine = locale.startsWith("zh") ? "CN" : "US", other = mine === "CN" ? ["日本", "JP"] : ["China", "CN"];
+  const still = await p.evaluate(async l => { const d = new DOMParser().parseFromString(await (await fetch(location.pathname)).text(), "text/html"), q = d.querySelector(`#world-${l}`); return [+q.querySelector("[data-n]").textContent, q.querySelectorAll("[data-rail] li").length, q.querySelector("canvas").getAttribute("aria-label")]; }, p.l);
+  await ready(p); const one = await num(p), want = together([mine]).free;
+  ok(still[0] === want && one === want && still[1] >= 8 && still[2].includes(String(want)), `${at}: ${want} places before any script and after it`, JSON.stringify([still, one, want]));
+  await add(p, other[0]); const two = await num(p), pair = together([mine, other[1]]);
+  ok(two === pair.free && (await people(p)).length === 2 && (await p.evaluate(s => [...document.querySelectorAll(s + " [data-kind] b")].map(x => +x.textContent).join(), p.at)) === [pair.free, pair.easy, pair.first].join(), `${at}: with a friend's passport, ${two} where neither needs a visa`, JSON.stringify([two, pair, await people(p), await p.evaluate(s => [...document.querySelectorAll(s + " [data-kind] b")].map(x => x.textContent), p.at)]));
+  await p.evaluate(s => document.querySelector(s + " [data-rail] [data-at]").click(), p.at); await p.waitForTimeout(350);
+  const card = await p.evaluate(s => { const c = document.querySelector(s + " [data-card]"), r = c.getBoundingClientRect(); return { on: !c.hidden, rows: c.querySelectorAll("li").length, says: [...c.querySelectorAll("li b")].map(x => x.textContent), in: r.left >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5, over: document.documentElement.scrollWidth - innerWidth }; }, p.at);
+  ok(card.on && card.rows === 2 && card.says.every(Boolean) && card.in && card.over <= 0, `${at}: a place says what each of them needs, inside the screen`, JSON.stringify(card));
+  // the press above left the focus on the page, as Safari does with every link: Escape still closes the place, and so does its x
+  const shutAt = () => p.evaluate(s => document.querySelector(s + " [data-card]").hidden, p.at);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(50); const byKey = await shutAt();
+  await p.evaluate(s => document.querySelector(s + " [data-rail] [data-at]").click(), p.at); await p.waitForTimeout(50); const back = !(await shutAt());
+  await p.evaluate(s => document.querySelector(s + " [data-shut]").click(), p.at); const gone = byKey && back && (await shutAt());
+  // every place is counted once: the three kinds, the ones nobody has settled, the ones that turn a passport away, and home
+  const note = (await p.evaluate(s => document.querySelector(s + " [data-rest]").textContent, p.at)).match(/\d+/g).map(Number), left = CODES.length - pair.free - pair.easy - pair.first - (pair.home || 0);
+  ok(note.reduce((x, y) => x + y) === left && note[0] === pair.open && (note[1] || 0) === (pair.no || 0), `${at}: the line under it counts the rest, ${note.join(" and ")}`, JSON.stringify([note, pair]));
+  await p.evaluate(s => document.querySelector(s + " [data-drop]").click(), p.at); await p.waitForTimeout(100);
+  ok(gone && (await num(p)) === want && (await people(p)).length === 1 && !p.errs.length, `${at}: put away, and the friend taken off again, it is as it was`, p.errs.join(" | "));
+  await p.context().close();
+}
+
+{ // 7. the link
+  const a = await open("/together"); await ready(a); await add(a, "India");
+  await a.evaluate(s => document.querySelector(s + " [data-rail] [data-want]").click(), a.at);
+  const t = await a.evaluate(async s => { document.querySelector(s + " [data-invite]").click(); return { sent: window.__sent[0], here: location.hash }; }, a.at);
+  ok(t.sent && /^https:\/\/www\.placetta\.com\/together#[a-z2-9]{10}\.US\.IN$/.test(t.sent.url) && t.here === "#" + t.sent.url.split("#")[1], "the share sheet opens on the press with the trip's own address, before a server answers", JSON.stringify(t));
+  await a.waitForTimeout(400); const id = t.here;
+  const f = await open("/together" + id, { locale: "en-IN" }); await ready(f);
+  const asks = await f.evaluate(s => document.querySelector(s + " [data-come]").textContent, f.at); await f.click(f.at + " [data-join]"); await f.waitForTimeout(400);
+  ok(/India/.test(asks) && (await people(f)).join() === "India,United States" && trips.get(id.slice(1, 11)).length === 2, "the friend is asked with their own passport filled in, and takes the seat kept for it", JSON.stringify([asks, await people(f)]));
+  const z = await open("/together" + id, { locale: "zh-CN", w: 1280, h: 800 }); await ready(z); await z.click(z.at + " [data-join]"); await z.waitForTimeout(400);
+  await z.evaluate(s => document.querySelector(s + ' [data-rail] [data-want]').click(), z.at); await z.waitForTimeout(8600);
+  ok((await people(a)).join() === "United States,India,China" && (await num(a)) === together(["US", "IN", "CN"]).free && (await a.evaluate(s => +document.querySelector(s + ' [data-kind="want"] b').textContent, a.at)) >= 1, "a third joins in Chinese, and the first sees them and what they marked without touching anything", JSON.stringify(await people(a)));
+  await f.reload(); await ready(f); ok((await people(f))[0] === "India" && (await f.evaluate(s => document.querySelector(s + " [data-come]").hidden, f.at)), "opened again, it knows them");
+  ok(![a, f, z].some(p => p.errs.length), "no error on any of the three", [a, f, z].flatMap(p => p.errs).join(" | ")); for (const p of [a, f, z]) await p.context().close();
+}
+for (const up of ["off", "blank"]) { // 8. no server
+  const p = await open("/together", { server: up }); await ready(p); await add(p, "China"); const n = await num(p); await p.evaluate(s => document.querySelector(s + " [data-invite]").click(), p.at); await p.waitForTimeout(900);
+  ok((await people(p)).length === 2 && (await num(p)) === n && n > 0 && !p.errs.length, `the server ${up === "off" ? "can't be reached" : "has never heard of the trip"}: everyone stays on the screen`, p.errs.join(" | ")); await p.context().close();
+}
+{ // 8b. the link where our server can't be reached, and for a trip it doesn't have: it opens on the passports it carries
+  const p = await open("/together#abcdefghjk.US.CN", { server: "off", locale: "en-IN" }); await ready(p); await p.waitForTimeout(1500);
+  const was = [(await people(p)).join(), await num(p), await p.evaluate(s => document.querySelector(s + " [data-come]").textContent, p.at)]; await p.click(p.at + " [data-join]"); await p.waitForTimeout(300);
+  ok(was[0] === "United States,China" && was[1] === together(["US", "CN"]).free && /India/.test(was[2]) && (await people(p)).join() === "India,United States,China" && (await num(p)) === together(["US", "CN", "IN"]).free && !p.errs.length, "with no server the link still opens on everyone's passports, and a friend adds theirs", JSON.stringify([was, await people(p), p.errs]));
+  await p.evaluate(s => document.querySelector(s + " [data-invite]").click(), p.at); await p.waitForTimeout(100); const on = await p.evaluate(() => window.__sent.map(x => x.url.split("#")[1]));
+  ok(on[0] === "abcdefghjk.IN.US.CN", "and passes on the same trip, with theirs in it", JSON.stringify(on)); await p.context().close();
+  // the server has never heard of this one: the first to add a passport begins it under the same ten letters, the next finds them there
+  const q = await open("/together#mnpqrstuvw.US.CN.IN", { locale: "zh-CN" }); await ready(q); await q.waitForTimeout(300); const said = await q.evaluate(s => (document.querySelector(s + " [data-say]") || {}).textContent, q.at);
+  await q.click(q.at + " [data-join]"); await q.waitForTimeout(500); const z = await open("/together#mnpqrstuvw.US.CN.IN", { locale: "en-IN" }); await ready(z); await z.click(z.at + " [data-join]"); await z.waitForTimeout(500);
+  const g = trips.get("mnpqrstuvw") || []; ok(!said && (await people(q))[0] === "中国" && g.length === 3 && g.filter(x => x.me).map(x => x.cc).sort().join() === "CN,IN" && (await people(z)).join() === "India,China,United States", "a trip the server doesn't have begins again from its own link, and everyone meets there", JSON.stringify([said, g, await people(z)]));
+  await q.context().close(); await z.context().close();
+}
+{ // 8d. a US visa in a passport: said on one's own face or a friend's, in the link, by whoever joins, and in the place's card
+  const p = await open("/together", { locale: "zh-CN", w: 1280, h: 800 }); await ready(p); const was = await num(p);
+  await p.click(p.at + " [data-us-of]"); await p.waitForTimeout(900); const now = await num(p), kept = await p.evaluate(() => localStorage.getItem("pl-us"));
+  await p.evaluate(s => { const S = window.vzVisa.world; S.all = true; document.querySelector(s + " [data-every]") && 0; }, p.at); await p.evaluate(() => window.vzVisa.together("MX")); await p.waitForTimeout(900);
+  const card = await p.evaluate(s => { const c = document.querySelector(s + " [data-card]"); return [c.querySelector("h3").textContent, c.querySelector("li b").textContent, (c.querySelector(".wd-c-us") || {}).textContent || "", c.getBoundingClientRect().bottom <= innerHeight + 1]; }, p.at);
+  ok(was === together(["CN"]).free && now === together(["CN+"]).free && kept === "1" && card[0] === "墨西哥" && /美国签证/.test(card[1]) && /180 天.*consulmex/.test(card[2]), "one press says a passport has a US visa in it: more green, and the card gives that government's words", JSON.stringify([was, now, kept, card]));
+  await p.keyboard.press("Escape"); await p.keyboard.press("Escape"); await add(p, "印度"); await p.evaluate(s => [...document.querySelectorAll(s + " [data-us-of]")][1].click(), p.at); await p.waitForTimeout(200);
+  await p.evaluate(s => { navigator.share = undefined; document.querySelector(s + " [data-invite]").click(); }, p.at); await p.waitForTimeout(300); const url = await p.evaluate(() => document.querySelector("dialog .wd-url").textContent.trim());
+  ok(/#[a-z2-9]{10}\.CN-US\.IN-US$/.test(url) && (await num(p)) === together(["CN+", "IN+"]).free, "a friend's too, and the link says so", JSON.stringify([url, await num(p)]));
+  const id = url.split("#")[1].slice(0, 10), f = await open("/together#" + url.split("#")[1], { locale: "en-IN" }); await ready(f); const tick = await f.evaluate(s => { const x = document.querySelector(s + " [data-join-us]"); return x && !x.checked; }, f.at);
+  await f.check(f.at + " [data-join-us]"); await f.click(f.at + " [data-join]"); await f.waitForTimeout(500); const g = trips.get(id) || [];
+  ok(tick && g.filter(x => x.me && x.us).length === 2 && g.length === 2 && (await num(f)) === together(["CN+", "IN+"]).free, "whoever joins says it for themselves", JSON.stringify([tick, g]));
+  await f.click(f.at + " [data-us-of]"); await f.waitForTimeout(400); ok((await num(f)) === together(["CN+", "IN"]).free && trips.get(id).find(x => x.cc === "IN").us === false, "and can take it back"); ok(![p, f].some(x => x.errs.length), "no error on either", [...p.errs, ...f.errs].join(" | "));
+  await p.context().close(); await f.context().close();
+}
+{ // 8c. the page holds still while an invitation loads: it stands in its place before the answers do
+  const p = await open("/together", { w: 375, h: 740 }); await p.route(/data\/visas\.json/, async r => { await new Promise(f => setTimeout(f, 700)); await r.continue(); });
+  await p.addInitScript(() => { window.__moved = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__moved += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+  await p.addInitScript(() => localStorage.setItem("pl-passport", "IN"));   // the longest invitation: this passport is asked about a US visa too
+  await p.goto(BASE + "/together#k3v9x2m7qa.US.CN"); await p.reload(); const words = () => p.evaluate(() => { const e = document.querySelector("#world-en [data-come]"); return getComputedStyle(e).display === "none" ? "" : e.textContent.replace(/\s+/g, " "); }), early = await words(); await ready(p); await p.waitForTimeout(600);
+  // the words in the page and the script's own are the same, but for the passport the script fills in
+  const moved = await p.evaluate(() => window.__moved); ok(early.length > 80 && (await words()).replace("India", "") === early && moved < 0.05, "a friend's invitation is there from the first moment, and the page doesn't jump", JSON.stringify([early, moved]));
+  await p.click(p.at + " [data-join]"); await p.waitForTimeout(300); ok((await words()) === "" && (await people(p))[0] === "India", "and it goes once they are in"); await p.context().close();
+  const q = await open("/together#to=nothing"); ok(await q.evaluate(() => getComputedStyle(document.querySelector("#world-en [data-come]")).display === "none"), "nobody is invited by an address that carries no trip"); await q.context().close();
+}
+{ // the passports in the address themselves, and an address that is nobody's
+  const p = await open("/together#with=GB.BR.XX.<b>"); await ready(p); const q = await open("/together#with=GB.BR.JP"); await ready(q);
+  ok((await people(p)).length === 1 && (await people(q)).length === 3 && (await num(q)) === together(["GB", "BR", "JP"]).free && !p.errs.length, "a link that carries the passports opens on them, and one that doesn't read opens a new trip", JSON.stringify([await people(p), await people(q)]));
+  await p.context().close(); await q.context().close();
+}
+{ // 9. the picture
+  const p = await open("/together", { w: 1280, h: 800 }); await ready(p); await add(p, "China"); const before = p.asked.length; await p.click(p.at + " [data-pic]"); await p.waitForSelector("dialog [data-save]:not([hidden])", { timeout: 20000 });
+  const pic = await p.evaluate(async () => { const a = document.querySelector("dialog [data-save]"), i = new Image(); i.src = a.href; await i.decode(); const c = document.createElement("canvas"); c.width = 1080; c.height = 1440; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(i, 0, 0);
+    // every square of the code against the link's own, read at its middle: what a scanner sees is what was sent
+    const q = window.plQr("https://www." + document.querySelector("dialog .wd-url").textContent.trim()), m = Math.round(228 / q.length); let off = 0; q.forEach((row, j) => row.forEach((on, k) => { const d = x.getImageData(1010 - m * (q.length - k) + (m >> 1), 1352 - m * (q.length - j) + (m >> 1), 1, 1).data; if ((d[0] < 120) !== on) off++; }));
+    return { w: i.naturalWidth, h: i.naturalHeight, blob: a.href.startsWith("blob:"), name: a.download, squares: q.length ** 2, off }; }).catch(e => ({ e: e.message }));
+  const link = await p.evaluate(async () => { document.querySelector("dialog [data-copy]").click(); await new Promise(r => setTimeout(r, 120)); return [await navigator.clipboard.readText(), document.querySelector("dialog .wd-url").textContent.trim(), location.hash]; });
+  ok(pic.w === 1080 && pic.h === 1440 && pic.blob && /\.jpg$/.test(pic.name) && pic.squares > 500 && pic.off === 0 && link[0].endsWith(link[2]) && link[1].endsWith(link[2]) && p.asked.slice(before).every(x => ["start", "see"].includes(x)) && !p.errs.length, "the picture is made on the device, 1080 by 1440, with the link beside it", JSON.stringify([pic, link, p.errs]));
+  await p.keyboard.press("Escape"); await p.waitForTimeout(80); ok(!(await p.$("dialog")), "and Escape puts it away"); await p.context().close();
+  // inside WeChat a download goes nowhere: the picture is pressed and held, which needs it in its own address. An iPhone keeps it from its share sheet
+  const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)", saw = {};
+  for (const [name, userAgent] of [["wechat", UA + " Mobile/15E148 MicroMessenger/8.0.54(0x18003630) NetType/WIFI Language/zh_CN"], ["iphone", UA + " Version/18.1 Mobile/15E148 Safari/604.1"]]) {
+    const q = await open("/together", { locale: "zh-CN", userAgent }); await q.evaluate(wechat => { if (wechat) navigator.share = undefined; navigator.canShare = d => !wechat && !!(d && d.files); }, name === "wechat"); await ready(q); await q.click(q.at + " [data-pic]"); await q.waitForSelector("dialog [data-shot] img", { timeout: 20000 }); await q.waitForTimeout(100);
+    saw[name] = await q.evaluate(() => { const d = document.querySelector("dialog"), a = d.querySelector("[data-save]"), on = e => !!e && !e.hidden && e.getClientRects().length > 0; if (on(a)) a.click(); return { save: on(a), hold: on(d.querySelector("[data-hold]")), src: d.querySelector("[data-shot] img").src.slice(0, 15), files: window.__sent.filter(x => x.files).map(x => x.files[0].name + " " + (x.files[0].size > 60000)).join(), fits: d.scrollWidth <= d.clientWidth + 1 }; });
+    if (q.errs.length) saw[name].errs = q.errs; await q.context().close();
+  }
+  ok(JSON.stringify(saw.wechat) === JSON.stringify({ save: false, hold: true, src: "data:image/jpeg", files: "", fits: true }) && JSON.stringify(saw.iphone) === JSON.stringify({ save: true, hold: false, src: "data:image/jpeg", files: "placetta-together.jpg true", fits: true }), "in WeChat the picture is pressed and held; an iPhone keeps it from its share sheet", JSON.stringify(saw));
+}
+{ // 10. /visas
+  const p = await open("/visas", { w: 1280, h: 800, server: "ways" }); await p.waitForFunction(() => document.querySelector("#check-en .vz-try small"), null, { timeout: 15000 });
+  const said = await p.evaluate(() => [...document.querySelectorAll("#check-en .vz-try [data-pick]")].filter(x => !x.hidden).map(x => [x.dataset.pick, x.querySelector("small").textContent])), right = said.every(([c, t]) => t === globalThis.__visaSay(way(c, "US"), 0, true));
+  ok(said.length >= 4 && right, "each shortcut says what this passport needs before it is pressed", JSON.stringify(said));
+  await p.click("#check-en [data-for=to]"); await p.waitForTimeout(100); const list = await p.evaluate(() => [...document.querySelectorAll(".vp-pop:not([hidden]) [role=option]")].slice(0, 40).map(x => [x.dataset.v, (x.querySelector(".vp-w") || {}).textContent]));
+  ok(list.length === 40 && list.every(([c, t]) => t === globalThis.__visaSay(way(c, "US"), 0, true) || c === "UZ"), "and so does each destination in the list", JSON.stringify(list.slice(0, 4)));
+  const find = async q => { await p.fill(".vp-pop:not([hidden]) input", q); await p.waitForTimeout(60); return p.evaluate(() => { const x = document.querySelector(".vp-pop:not([hidden]) [role=option]"); return x ? x.dataset.v + (x.querySelector("small") ? " " + x.querySelector("small").textContent : "") : ""; }); };
+  const towns = []; for (const [q, w] of [["bali", "ID Bali"], ["tokyo", "JP Tokyo"], ["machu", "PE Machu Picchu"], ["paris", "FR Paris"], ["indo", "ID"], ["清迈", "TH Chiang Mai"], ["niger", "NE"], ["zzzz", ""]]) { const g = await find(q); if (g !== w) towns.push(`${q}: ${g}`); }
+  ok(!towns.length, "a city, an island or a sight finds its country, and a country's own name comes first", towns.join("; "));
+  await find("bali"); await p.keyboard.press("Enter"); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector("#check-en [data-send]").click()); await p.waitForTimeout(100);
+  ok(/for Indonesia\? .* https:\/\/www\.placetta\.com\/visas#to=ID$/.test(await p.evaluate(() => navigator.clipboard.readText())), "the answer can be passed on: the place, for a friend's own passport", await p.evaluate(() => navigator.clipboard.readText()));
+  await p.evaluate(() => document.querySelector("#check-en [data-mate]").click()); await p.waitForSelector("#world-en.wd-on", { timeout: 20000 }); await p.waitForTimeout(1200);
+  ok(await p.evaluate(() => !document.querySelector("#world-en [data-card]").hidden && !!document.querySelector("article:not([hidden]) .vp-pop:not([hidden])")), "a friend's passport is asked for beside it, with the place on the globe");
+  const learnt = await p.evaluate(() => [window.vzVisa.way("UZ", "US"), window.vzVisa.way("FR", "US").k]); ok(learnt[0].k === "free" && learnt[0].days === 30 && learnt[1] === "free", "what Odelia has read since settles what the record left open, and nothing else", JSON.stringify(learnt));
+  ok(!p.errs.length, "no error on /visas", p.errs.join(" | ")); await p.context().close();
+}
+{ // 10b. a reading somebody asks for turns its place, for a passport the page writes MAC; the friends page's button leads to the search
+  const p = await open("/visas", { w: 1280, h: 800 }), sent = [];
+  await p.route(/functions\/v1\/visa$/, r => { const q = r.request().method() === "POST" ? JSON.parse(r.request().postData() || "{}") : {}; sent.push(q);
+    return r.fulfill({ status: r.request().method() === "OPTIONS" ? 204 : 200, contentType: "application/json", headers: HEAD, body: JSON.stringify({ state: "read", checked: { way: { k: "free", days: 30 }, facts: [{ text: "Up to 30 days.", text_zh: "最多 30 天。", quote: "30 days", url: "https://www.mfa.gov.az/en", kind: "need" }] } }) }); });
+  p.on("request", r => { if (/visa_ways$/.test(r.url()) && r.method() === "POST") sent.push(JSON.parse(r.postData())); });
+  await p.waitForFunction(() => window.vzVisa && window.vzVisa.data(), null, { timeout: 15000 }); await p.evaluate(() => window.vzVisa.setFrom("MAC", "test")); await ready(p);
+  const was = await p.evaluate(() => [window.vzVisa.world.group.AZ, +document.querySelector("#world-en [data-n]").dataset.v]);
+  await p.evaluate(() => { window.vzVisa.open("AZ", "test"); document.querySelector("#check-en [data-read-now]").click(); }); await p.waitForFunction(() => window.vzVisa.world.group.AZ === "free", null, { timeout: 8000 }).catch(() => {});
+  const is = await p.evaluate(() => [window.vzVisa.world.group.AZ, +document.querySelector("#world-en [data-n]").dataset.v]);
+  ok(was[0] === "open" && is[0] === "free" && is[1] === was[1] + 1, "a rule read while somebody waits turns its place green there and then", JSON.stringify([was, is]));
+  ok(sent.some(x => x.p_from === "MAC") && sent.some(x => x.action === "ask" && x.from === "MAC") && !sent.some(x => x.p_from === "MO"), "readings are asked for under the page's own code for Macau", JSON.stringify(sent.map(x => x.p_from || x.from)));
+  await p.context().close();
+  const q = await open("/together", { w: 1280, h: 800 }); await ready(q); const to = await q.evaluate(() => [location.hash, document.querySelector(".snav .cta").getAttribute("href")]);
+  ok(to[1] === "/visas", "the header's button on the friends page opens the search, and never the trip's own address", JSON.stringify(to)); await q.context().close();
+}
+{ // 11. less motion, and off the screen
+  const p = await open("/together", { w: 1280, h: 800, reducedMotion: "reduce" }); await ready(p); await p.waitForTimeout(700); const a = await p.evaluate(() => window.__frames); await p.waitForTimeout(900); const c = await p.evaluate(() => window.__frames);
+  const q = await open("/together", { w: 1280, h: 800 }); await ready(q); await q.waitForTimeout(1500); const s = await q.evaluate(() => window.__frames); await q.waitForTimeout(600); const s2 = await q.evaluate(() => window.__frames); await q.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" })); await q.waitForTimeout(500); const d = await q.evaluate(() => window.__frames); await q.waitForTimeout(700); const e = await q.evaluate(() => window.__frames);
+  ok(c - a <= 1, "with less motion asked for it holds still", `${c - a} frames`); ok(s2 - s > 3 && e - d <= 1, "it turns while it is looked at and draws nothing off the screen", JSON.stringify([s2 - s, e - d]));
+  await p.context().close(); await q.context().close();
+}
+await b.close(); server.close();
+console.log(`\n${good} held, ${bad} didn't`); process.exit(bad ? 1 : 0);

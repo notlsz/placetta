@@ -761,7 +761,10 @@ forEvery("place: a city's name typed without its accents is still that city", WO
 {
   const cases: [string, string][] = [["提交申请 22 天后即可开业", "提交申請 22 天後即可開業"], ["支付工资超过 100 美元后 15 天内", "支付工資超過 100 美元後 15 天內"],
     ["超过 1 万美元后才须缴纳", "超過 1 萬美元後才須繳納"], ["今天后到期", "今天後到期"], ["几十天后", "幾十天後"], ["１０天后", "１０天後"], ["5 千元后", "5 千元後"],
-    ["半天后", "半天後"], ["星期天后", "星期天後"], ["天后宫", "天后宮"], ["天后站", "天后站"], ["歌坛天后", "歌壇天后"], ["皇后区", "皇后區"]];
+    ["半天后", "半天後"], ["星期天后", "星期天後"], ["天后宫", "天后宮"], ["天后站", "天后站"], ["歌坛天后", "歌壇天后"], ["皇后区", "皇后區"],
+    // 2026-12-25: every Traditional visa page said 免籤 (a label) for visa-free, and 要求籤證 for "requires a visa"
+    ["免签", "免簽"], ["你们都免签。", "你們都免簽。"], ["可办理落地签。", "可辦理落地簽。"], ["电子签", "電子簽"], ["喀麦隆要求签证的外国公民", "喀麥隆要求簽證的外國公民"], ["变更签证类型", "變更簽證類型"], ["免签，落地签", "免簽，落地簽"], ["已签的文件", "已簽的文件"],
+    ["标签", "標籤"], ["带标签的行", "帶標籤的行"], ["书签", "書籤"], ["抽签", "抽籤"], ["牙签", "牙籤"], ["求签", "求籤"], ["价签", "價籤"]];
   const run = spawnSync("node", ["--input-type=module", "-e", `const {toHant}=await import(${JSON.stringify(pathToFileURL("scripts/hant.mjs").href)});console.log(JSON.stringify(${JSON.stringify(cases.map(c => c[0]))}.map(toHant)))`], { encoding: "utf8" });
   const pages: string[] = run.status === 0 ? JSON.parse(run.stdout) : [];
   forEvery("script: the search pages' 繁 says 後 after a count, a day or an amount, and keeps 天后宫 hers", cases.map((c, i) => [...c, pages[i]] as const), ([hans, want, is]) =>
@@ -770,6 +773,8 @@ forEvery("place: a city's name typed without its accents is still that city", WO
   const rule = (s: string) => (s.match(/\[[^\]]+\]\\s\*\)天后\(\?!\[[^\]]+\]\)/) || [""])[0] + (s.match(/\[[^\]]+\]\\s\*\)元后/) || [""])[0];
   forEvery("script: site/hant.js, scripts/hant.mjs and src/hantText.ts carry the same 后 rule", [["hant.js", js], ["hant.mjs", mjs]] as const, ([f, s]) =>
     (rule(s) !== "" && rule(s) === rule(ts)) || `${f}'s 后 rule differs from src/hantText.ts hantAfter`);
+  const lot = (s: string) => (s.match(/\/\(\.\?\)籤\(\?=\(\.\?\)\)\/g, [^;]*?(\/\[標[^:]*\? m : a \+ "簽")/) || [])[1] ?? "";
+  forEvery("script: and the same 簽 rule", [["hant.js", js], ["hant.mjs", mjs]] as const, ([f, s]) => (lot(s) !== "" && lot(s) === lot(ts)) || `${f}'s 簽 rule differs from src/hantText.ts hantAfter`);
   forEvery("script: forHantReader's converter goes through hantAfter", [ts], (s) => !/made\.tw = w\.OpenCC\.Converter/.test(s) || "forHantReader stores OpenCC's bare converter");
 }
 
@@ -1260,8 +1265,19 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const rows = readFileSync("docs/LESSONS-TESTS.md", "utf8").split("\n").filter(l => l.startsWith("| ") && !l.startsWith("| Lesson")).map(l => l.split("|")[1].trim());
         const backlog = new Set<string>((JSON.parse(readFileSync("scripts/eval/lessons-backlog.json", "utf8")) as { missing: string[] }).missing);
         const covered = (h: string) => { const a = words(h); return rows.some(r => { const b = words(r); let n = 0; for (const w of a) if (b.has(w)) n++; return n / Math.max(1, Math.min(a.size, b.size)) >= 0.6; }); };
+        // a helper run twice put seven of yesterday's lessons in a second time (2026-12-24)
+        forEvery("lessons: no lesson is written twice", heads, h => heads.indexOf(h) === heads.lastIndexOf(h) || `${h}: twice in docs/LESSONS.md`);
         forEvery("lessons: every lesson has its row in LESSONS-TESTS.md, or is on the backlog, which only shrinks", heads, h =>
           covered(h) ? (!backlog.has(h) || `${h}: has its row now; take it off scripts/eval/lessons-backlog.json`) : backlog.has(h) || `${h}: no row in docs/LESSONS-TESTS.md`);
+      }
+      // Dec 25: two functions the public may call went on the test's list and not on the list security_posture() reads every
+      // night, so the live database would have raised a task about them. The two lists name the same functions.
+      {
+        const names = (sql: string, from: string, to: string) => { const i = sql.lastIndexOf(from); return i < 0 ? [] : [...sql.slice(i + from.length, sql.indexOf(to, i + from.length)).matchAll(/'([a-z_]+)'/g)].map(m => m[1]); };
+        const newest = readdirSync("supabase/migrations").filter(f => f.endsWith(".sql")).sort().reverse().map(f => readFileSync(`supabase/migrations/${f}`, "utf8")).find(t => t.includes("function public.security_posture() returns"))!;
+        const nightly = names(newest, "ok_fns text[] := array[", "]"), tested = names(readFileSync("supabase/tests/security_audit.sql", "utf8"), "and p.proname not in (", ")");
+        forEvery("database: what the public may call is the same list every night and in the tests", [...new Set([...nightly, ...tested, "world_says"])], n =>
+          !nightly.includes(n) ? `${n}: not in ok_fns, security_posture()'s newest migration` : tested.includes(n) || `${n}: not in supabase/tests/security_audit.sql`);
       }
       // Dec 5: a database check was renamed (videos joined the documents bucket) and the restore drill's list of checks
       // that can't pass on a restored copy still named it the old way, so CI's database job failed on a known limit.

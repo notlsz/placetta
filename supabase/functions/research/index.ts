@@ -20,12 +20,13 @@ import { costOf, type Usage } from "../_shared/ai_cost.ts";
 import { ANTHROPIC_MODELS, callModel } from "../_shared/llm.ts";
 import { Reader } from "../_shared/web/open.ts";
 import { serverNet } from "../browse/net.ts";
-import { AGAIN, ASK, isTopic, research, visitLens, type Fact, type IO, type Report, type Topic } from "./logic.ts";
-import { MOST_FACTS, pageOf } from "../../../src/visas/checked.ts";
+import { AGAIN, ASK, heldTo, isTopic, research, visitLens, type Fact, type IO, type Report, type Topic } from "./logic.ts";
+import { MOST_FACTS, pageOf, type Way } from "../../../src/visas/checked.ts";
 import { PASSPORT_AS } from "../../../src/visas/need.ts";
 import { LISTS, nationals, UNDER } from "./nationals.ts";
 import VISAS from "../../../site/data/visas.json" with { type: "json" };
 import HOSTS from "./hosts.json" with { type: "json" };
+import LATE from "./late.json" with { type: "json" };
 import STARTS from "./starts.json" with { type: "json" };
 
 const env = (k: string) => Deno.env.get(k);
@@ -133,18 +134,20 @@ const libraryPages = (cc: string, from: string): string[] => { const v = VISAS a
 /** A paid trip, read for its passport (src/visas/checked.ts). The daily cap is the schedule's own; a paid order isn't held
  *  back by it, and the database starts one at most three times. */
 async function checkTrip(to: string, from: string, session: string | null, keep: boolean, tune: Tune = {}) {
-  const s = starts[to] ?? {}, it = io(tune), lib = libraryPages(to, from); let kept: Fact[] = [], rep: Report | null = null;
+  const s = starts[to] ?? {}, it = io(tune), lib = libraryPages(to, from); let kept: Fact[] = [], rep: Report | null = null, way: Way | null = null;
   // Réunion's rule is on France's pages, and a Greenlander's passport is Danish
-  const by = UNDER[to], held = PASSPORT_AS[from], country = nameOf(to) + (by ? ` (${nameOf(by[0])})` : ""), passport = held ? `${nameOf(held)}, held by someone from ${nameOf(from)}` : nameOf(from);
+  const by = UNDER[to], held = PASSPORT_AS[from], country = nameOf(to) + (by ? ` (${nameOf(by[0])})` : ""), passport = held ? `${nameOf(held)}, held by someone from ${nameOf(from)}` : nameOf(from), people = nationals(held ?? from, nameOf(held ?? from));
   const known = new Set([...knownOf(to), ...(MINISTRY[to] ?? []), ...(by?.[1] ?? []), ...lib.map((u) => new URL(u).hostname.toLowerCase().replace(/^www\./, ""))]);
   // what is already held about visiting this country is read for this passport too: its pages are where to begin
   const { data: near } = await admin.from("world_facts").select("url").eq("cc", to).eq("topic", "visit").is("gone_at", null).limit(12);
   it.held = () => Promise.resolve([]);
   it.save = ({ facts }) => { kept = facts.slice(0, MOST_FACTS); return Promise.resolve(kept.length); };
-  try { rep = await research(it, { cc: to, country, topic: "visit", known, ask: true, lens: visitLens(country, passport, nationals(held ?? from, nameOf(held ?? from))),
+  try { rep = await research(it, { cc: to, country, topic: "visit", known, ask: true, lens: visitLens(country, passport, people),
     starts: [...new Set([...(LISTS[to] ?? []), ...lib, ...(near ?? []).map((x) => String(x.url)), ...(s.visit ?? []), ...(s.visa ?? [])])].slice(0, 9) }); }
   catch (e) { console.error("research: check", to, from, String(e).slice(0, 300)); }
-  const checked = { at: new Date().toISOString(), page: pageOf(kept), facts: kept.map(({ kind, say_en, say_zh, quote, url, agency_en, agency_zh, answers, via }) => ({ kind, say_en, say_zh, quote, url, agency_en, agency_zh, ...(answers ? { answers } : {}), ...(via ? { via } : {}) })),
+  // held against today's record: what is said of everyone and isn't so for this passport is no answer (scripts/visa-need.mjs)
+  ({ facts: kept, way } = heldTo(kept, (LATE.late as Record<string, string>)[`${held ?? from}>${to}`], held ?? from, people, (x, why) => rep?.refused.push({ say: x.say_en, why })));
+  const checked = { at: new Date().toISOString(), page: pageOf(kept), ...(way ? { way } : {}), facts: kept.map(({ kind, say_en, say_zh, quote, url, agency_en, agency_zh, answers, via }) => ({ kind, say_en, say_zh, quote, url, agency_en, agency_zh, ...(answers ? { answers } : {}), ...(via ? { via } : {}) })),
     ...(rep ? { usd: Math.round(rep.usd * 1000) / 1000, read: rep.read, note: rep.note ?? "" } : { note: "it broke" }),
     // only for whoever tries a trip by hand: what the second reading wouldn't sign
     ...(rep && !session && !keep ? { refused: rep.refused.slice(0, 12), ms: rep.ms } : {}) };

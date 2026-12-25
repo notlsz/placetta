@@ -193,6 +193,10 @@ jobs:
       # off where less motion is asked for, not fetched out of season (scripts/snow-test.mjs)
       - name: The snow is never in the way
         run: npm run test:snow
+      # the globe on /visas and /together: drawn at its extremes on a canvas that throws, never a color the answer
+      # disagrees with, and the link friends share walked by three people (scripts/globe-test.mjs)
+      - name: The globe says what the answer says, and friends can share it
+        run: npm run test:globe
       # the opening plan on the landing goes at a person's pace on a phone, a tablet and a laptop: held still, every permit
       # seen however fast the page is thrown (scripts/tea-test.mjs)
       - name: The tea house opens permit by permit

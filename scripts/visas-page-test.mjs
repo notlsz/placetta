@@ -57,8 +57,8 @@ let pass = 0, fail = 0; const ok = (c, m, more = "") => { if (c) pass++; else { 
   ok(["standard", "express"].every((k) => tierOf(k)[0] === pageT[k] && tierOf(k)[1] === pageD[k]), "the page's prices and days are the server's", JSON.stringify([pageT, pageD, tierOf("standard"), tierOf("express")]));
   // every passport to every place: the page's copy of the rule against the one the checkout reads (2026-12-24)
   const lib = join(mkdtempSync(join(tmpdir(), "need-")), "n.mjs");
-  await build({ stdin: { contents: 'export { answerFor, govSays, needOf, sells } from "./src/visas/need.ts"; export { arrivalCard, ARRIVAL_CARDS } from "./src/visas/arrival.ts";', resolveDir: ROOT, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: lib, logLevel: "error" });
-  const { answerFor, sells, govSays, needOf, arrivalCard, ARRIVAL_CARDS } = await import(lib), page = globalThis.__visaAnswer;
+  await build({ stdin: { contents: 'export { answerFor, govSays, heldSays, needOf, sells } from "./src/visas/need.ts"; export { arrivalCard, ARRIVAL_CARDS } from "./src/visas/arrival.ts";', resolveDir: ROOT, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: lib, logLevel: "error" });
+  const { answerFor, sells, govSays, heldSays, needOf, arrivalCard, ARRIVAL_CARDS } = await import(lib), page = globalThis.__visaAnswer;
   const places = [...d.places, ...d.more.map((m) => ({ code: m[0], name: [m[1], m[2]], routes: [], ...(m[3] ? { advise: 1 } : {}) }))];
   const plain = (a) => JSON.stringify([a.st, a.r?.id ?? null, a.r0?.id ?? null, a.also?.id ?? null, a.days ?? null, a.needs ?? null, !!a.move, !!a.none]);
   let pairs = 0; const off = [], count = {};
@@ -71,8 +71,9 @@ let pass = 0, fail = 0; const ok = (c, m, more = "") => { if (c) pass++; else { 
   for (const p of places) for (const [who] of d.passports) {
     const c = globalThis.__visaCard(d, p.code, who), c2 = arrivalCard(p.code, who), g = globalThis.__visaGov(d.need, who, p.code), g2 = govSays(d.need, who, p.code), st = answerFor(p, who, d.need).st;
     if (c) cards++; if (g && st !== "own") govs++;   // a route of its own that names the passport is quoted instead
+    const h = globalThis.__visaHeld(d.need, who, p.code), h2 = heldSays(who, p.code); if ((h && h[2] + h[3]) !== (h2 ? h2.quote + h2.url : null)) offG.push(`${who} to ${p.code} with a US visa`);
     if ((c && c[0]) !== (c2 ? c2.say.en : null) || (c && c[2]) !== (c2 ? c2.url : null)) offC.push(`${who} to ${p.code}`);
-    if ((g && g[0]) !== (g2 ? g2.say.en : null) || (g && !["eta", "free", "need", "own"].includes(st) && st !== null)) offG.push(`${who} to ${p.code} (${st})`);
+    if ((g && g[0]) !== (g2 ? g2.say.en : null) || (g && !["eta", "free", "need", "own", "arrival"].includes(st) && st !== null)) offG.push(`${who} to ${p.code} (${st})`);
   }
   ok(!offC.length && cards > 2400 && Object.values(ARRIVAL_CARDS).every((c) => c.url.startsWith("https://") && c.read.startsWith("https://")), `the arrival form is named to the same ${cards} trips by the page and by Odelia, each with the government's own address`, offC.slice(0, 4).join("; "));
   ok(!offG.length && govs > 170, `a government's own words stand beside ${govs} answers, and only beside the answer they give`, offG.slice(0, 4).join("; "));
@@ -94,6 +95,8 @@ const open = async (w, h, lang = "en", opt = {}) => {
   // the visa function (supabase/functions/visa): a checkout opens the thank-you page; a receipt is the order just paid
   // what a country's government says, for a place with no checked route (world_says): Haiti has a sentence, the rest don't
   p.says = [];
+  // what Odelia's readings have settled for a passport since (visa_ways): nothing here; scripts/globe-test.mjs has it
+  await p.route("**/rest/v1/rpc/visa_ways", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: "{}" }));
   await p.route("**/rest/v1/rpc/world_says", (r) => { const cc = JSON.parse(r.request().postData() || "{}").p_cc; p.says.push(cc);
     r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(cc === "KW" || cc === "SR" ? [
       { cc, topic: "visit", kind: "fee", say_en: "A visit visa costs KWD 3.", say_zh: "访问签证费用为 3 科威特第纳尔。", quote: "Visit visa | KWD 3", url: "https://www.moi.gov.kw/fees", agency_en: "MOI", agency_zh: "MOI", read_at: "2026-12-23" },
@@ -144,10 +147,12 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.selectOption(p.art + " [data-to]", "GA"); await p.waitForTimeout(400);
   ok(!(await p.locator(p.art + " .vz-say, " + p.art + " .vz-q").count()) && p.says.filter((c) => c === "HT").length === 1, "one nobody has read about claims nothing, and each place is asked about once", p.says.join());
   // the pictures further down
-  await p.click(p.art + ' .vz-places [data-pick="EG"]'); await p.waitForTimeout(900);
+  // (the globe's row since 2026-12-24: the place, what is needed there, and one press to have it; scripts/globe-test.mjs has the rest)
+  await p.evaluate((a) => document.querySelector(a + " [data-world]").scrollIntoView({ block: "start", behavior: "instant" }), p.art); await p.waitForSelector(p.art + " .wd-on", { timeout: 20000 });
+  await p.click(p.art + ' [data-kind="easy"]'); await p.click(p.art + " [data-every]"); await p.click(p.art + ' .wd-rail [data-at="EG"]'); await p.waitForTimeout(500); await p.click(p.art + " .wd-card [data-go]"); await p.waitForTimeout(1200);
   const r = await p.evaluate((a) => { const o = document.querySelector(a + " [data-out]").getBoundingClientRect(); return { top: o.top, bottom: o.bottom, h: innerHeight, name: document.querySelector(a + " .vz-name").innerText }; }, p.art);
   // all of it when it fits; a pass taller than the screen under the header (Egypt's is 717px of 800) starts right under it
-  ok(r.name === "Egypt e-Visa" && r.top >= 60 && (r.bottom <= r.h + 1 || (r.bottom - r.top > r.h - 90 && r.top <= 100)), "a picture further down prints its visa and brings it into view", JSON.stringify(r));
+  ok(r.name === "Egypt e-Visa" && r.top >= 60 && (r.bottom <= r.h + 1 || (r.bottom - r.top > r.h - 90 && r.top <= 100)), "a place on the globe prints its visa and brings it into view", JSON.stringify(r));
   await p.evaluate((a) => { document.querySelector(a + " .vz-all").open = true; }, p.art);
   await p.click(p.art + ' .vz-all [data-pick="KE"]'); await p.waitForTimeout(900);
   ok((await txt(p, ".vz-name")) === "Electronic Travel Authorisation (eTA)", "any of the 124 countries in the list does the same");
@@ -167,7 +172,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   ok(p.posts.length === 1 && row.source === "visas" && row.email === "traveller@example.com" && row.answers.going_to_code === "JP" && row.answers.passport_code === "US" && row.answers.route && !JSON.stringify(row).match(/passport_number|passportNo/i), "Enter sends one row: the email, the trip and the route, and no passport number", JSON.stringify(row).slice(0, 200));
   ok(/Odelia is on it/.test(await txt(p, ".vz-ask")) && !(await p.locator(p.art + " [data-out] input[name=email]").count()), "the page says it is received, and offers another country");
   const dl = await p.evaluate(() => (window.dataLayer || []).filter((x) => /^visa_/.test(x.event)).map((x) => x.event + ":" + (x.to || "") + ":" + (x.how || "")));
-  ok(dl.includes("visa_pick:JP:popular") && dl.includes("visa_pick:EG:list") && dl.includes("visa_pick:KE:list") && dl.some((x) => x.startsWith("visa_request:JP")), "each choice and the request are counted for the funnel", dl.join(" "));
+  ok(dl.includes("visa_pick:JP:popular") && dl.includes("visa_pick:EG:globe") && dl.includes("visa_pick:KE:list") && dl.some((x) => x.startsWith("visa_request:JP")), "each choice and the request are counted for the funnel", dl.join(" "));
   // countries that restrict paid advice; a passport with no checked route
   await p.selectOption(p.art + " [data-to]", "GB"); await p.waitForTimeout(300);
   const gb = await p.evaluate((a) => { const k = document.querySelector(a + " .vz-ask"); const l = k.querySelector("a"); return { form: !!k.querySelector("input"), href: l && l.href, target: l && l.target, text: k.innerText.replace(/\s+/g, " "), dep: !!document.querySelector(a + " .vz-dep") }; }, p.art);
@@ -213,6 +218,10 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.waitForTimeout(1500); p.art = 'article[data-block="en"]';
   const t = await p.evaluate(() => { const r = [...document.querySelectorAll("[data-visa-thanks]")].find((x) => x.offsetParent); return r && { ref: r.querySelector("[data-ref]").textContent, trip: r.querySelector("[data-from]").textContent + " to " + r.querySelector("[data-to]").textContent, what: r.querySelector("[data-what]").textContent + ", " + r.querySelector("[data-tier]").textContent, paid: r.querySelector("[data-paid]").textContent, robots: document.querySelector('meta[name="robots"]').content }; });
   ok(t && t.ref === "PV-7KQM-R2XN" && /United States passport to Kenya/.test(t.trip) && /Express/.test(t.what) && t.paid === "$49.00" && t.robots === "noindex", "the thank-you page shows the order: its number, the trip, the speed and what was paid", JSON.stringify(t));
+  // whoever is coming too gets the place, for their own passport, and nothing of the order
+  const along = await p.evaluate(async () => { const r = [...document.querySelectorAll("[data-visa-thanks]")].find((x) => x.offsetParent), box = r.querySelector("[data-with]"), b = r.querySelector("[data-with-send]"); let got = "";
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t) => { got = t; } } }); b.click(); await new Promise((f) => setTimeout(f, 60)); return { on: !!box.offsetParent, says: box.querySelector("p").textContent, got, then: b.textContent }; });
+  ok(along.on && /passport needs for Kenya\./.test(along.says) && along.got === "Coming to Kenya with me? See what your passport needs. https://www.placetta.com/visas#to=KE" && along.then === "Link copied", "and whoever is coming too can be sent the place, with nothing of the order in the link", JSON.stringify(along));
   // the trip, right there: one short form, sent once, and Odelia starts without an email back and forth
   const form = p.locator("[data-trip-form]:visible");
   ok(await form.count() === 1, "the trip form shows as soon as the order is confirmed");
@@ -385,7 +394,8 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
     const p = await open(w, 800), wideAt = [];
     for (const [from, to] of [["US", "ID"], ["US", "JP"], ["CN", "JP"], ["US", "KZ"], ["GB", "US"], ["CN", "HK"], ["US", "SR"], ["DE", "FR"]]) {
     await p.selectOption(p.art + " [data-from]", from); await p.selectOption(p.art + " [data-to]", to); await p.waitForTimeout(420); // the stamp has landed
-    const m = await p.evaluate((a) => { const de = document.documentElement; const wide = [...document.querySelectorAll(a + " *")].filter((e) => { if (!e.offsetParent) return false; if (e.closest(".vz-hosts, .vz-try")) return false; const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 0.5 || r.left < -0.5); }).slice(0, 3).map((e) => e.className || e.tagName); return { sx: de.scrollWidth - innerWidth, wide }; }, p.art);
+    const m = await p.evaluate((a) => { const de = document.documentElement; const wide = [...document.querySelectorAll(a + " *")].filter((e) => { if (!e.offsetParent) return false; if (e.closest(".vz-hosts, .vz-try, .wd-rail, .wd-people")) return false;   // rows that scroll sideways under a thumb
+ const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 0.5 || r.left < -0.5); }).slice(0, 3).map((e) => e.className || e.tagName); return { sx: de.scrollWidth - innerWidth, wide }; }, p.art);
     if (m.sx !== 0 || m.wide.length) wideAt.push(from + ">" + to + JSON.stringify(m)); }
     ok(!wideAt.length, `${w} wide: nothing reaches past the screen, for eight kinds of answer`, wideAt.join(" "));
     await p.context().close();
@@ -409,7 +419,9 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   const p = await open(375, 740, "en", { touch: true });
   const bar = () => p.evaluate((a) => { const e = document.querySelector(a + " .vz-bar"); const r = e.getBoundingClientRect(); return { on: e.classList.contains("on"), vis: getComputedStyle(e).visibility, top: Math.round(r.top), h: innerHeight }; }, p.art);
   ok(!(await bar()).on, "on a phone the bar stays away while the search is on screen");
-  await p.evaluate((a) => document.querySelector(a + " #places-en").scrollIntoView(), p.art); await p.waitForTimeout(700);
+  await p.evaluate((a) => document.querySelector(a + " .wd-globe").scrollIntoView({ block: "center" }), p.art); await p.waitForTimeout(700);
+  ok(!(await bar()).on, "it stays away while the globe is on the screen");
+  await p.evaluate((a) => document.querySelector(a + " #proof-en").scrollIntoView(), p.art); await p.waitForTimeout(700);
   const b1 = await bar(); ok(b1.on && b1.vis === "visible" && b1.top < b1.h, "scrolled past the search, the bar comes up at the thumb", JSON.stringify(b1));
   await p.click(p.art + " .vz-bar a"); await p.waitForTimeout(1300);
   const back = await p.evaluate((a) => ({ y: Math.round(document.querySelector(a + " .vz-sky").getBoundingClientRect().top), focus: document.activeElement && (document.activeElement.dataset.for || document.activeElement.getAttribute("name")) }), p.art);
@@ -445,7 +457,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
     const q = (s) => [...document.querySelectorAll(a + " " + s)], mid = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }, spread = (xs) => Math.round((Math.max(...xs) - Math.min(...xs)) * 10) / 10;
     const rect = (e) => e.getBoundingClientRect();
     return {
-      pill: spread([...q(".vz-seg"), ...q(".vz-find")].map(mid)), chips: spread(q(".vz-try button").map(mid)), chipIn: Math.max(...q(".vz-try button").map((b) => spread([...b.children].map(mid)))),
+      pill: spread([...q(".vz-seg"), ...q(".vz-find")].map(mid)), chips: spread(q(".vz-try button").filter((b) => b.offsetHeight && mid(b) < rect(b.parentElement).bottom).map(mid)), chipIn: Math.max(...q(".vz-try button").map((b) => spread([...b.children].map(mid)))),
       place: Math.max(...q(".vz-place").map((b) => spread([...b.children].map(mid)))), ask: q(".vz-buy").length ? Math.max(spread([q(".vz-buy-a")[0], q(".vz-buy-b")[0]].map((e) => rect(e).top)), ...q(".vz-tier").map((t) => spread([t.querySelector(".vz-tier-n"), t.querySelector(".vz-tier-p")].map(mid))), ...q(".vz-price div").map((d) => spread([...d.children].map((e) => rect(e).top)))) : spread([q(".vz-ask-t")[0], q(".vz-ask-f input")[0], q(".vz-ask-f button")[0]].map(mid)),
       tier: q(".vz-tier").length ? [spread(q(".vz-tier").map((e) => rect(e).width)), spread(q(".vz-tier").map((e) => rect(e).height))] : [0, 0],
       tiles: [spread(q(".vz-tile").map((e) => rect(e).width)), spread(q(".vz-tile").map((e) => rect(e).height))], tileRow: spread(q(".vz-places li").slice(0, 4).map((e) => rect(e).top)), pl: Math.max(...q(".vz-pl").map((b) => spread([...b.children].map(mid)))),
@@ -489,8 +501,8 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   const z = await open(1280, 860, "zh", { q: "?from=CN" });
   await z.click(z.art + ' .vp-b[data-for="to"]'); await z.waitForTimeout(250);
   await z.keyboard.type("japan"); await z.waitForTimeout(100);
-  const zh = await z.evaluate(() => { const pop = document.querySelector(".vp-pop:not([hidden])"); return { ph: pop.querySelector("input").placeholder, first: pop.querySelector("[role=option]").textContent }; });
-  ok(zh.ph === "搜索目的地" && zh.first === "日本", "in Chinese the panel speaks Chinese, and an English name still finds the country", JSON.stringify(zh));
+  const zh = await z.evaluate(() => { const pop = document.querySelector(".vp-pop:not([hidden])"); return { ph: pop.querySelector("input").placeholder, first: pop.querySelector("[role=option] .vp-n").textContent, need: pop.querySelector("[role=option] .vp-w").textContent }; });
+  ok(zh.ph === "搜索目的地" && zh.first === "日本" && zh.need === "需签证", "in Chinese the panel speaks Chinese, and an English name still finds the country", JSON.stringify(zh));
   await z.context().close();
 }
 { // 6. the keyboard, and a reader who asked for less motion
@@ -504,5 +516,25 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   const still = await c.evaluate((a) => ({ strip: getComputedStyle(document.querySelector(a + " .vz-hosts-in")).animationName, plane: getComputedStyle(document.querySelector(a + " .vz-plane")).animationName, copy: getComputedStyle(document.querySelector(a + " .vz-hosts ul[aria-hidden]")).display }), c.art);
   ok(still.strip === "none" && still.plane === "none" && still.copy === "none", "with less motion asked for, nothing moves by itself", JSON.stringify(still));
   await c.context().close();
+}
+{ // a United States visa already held: asked before a price, and nothing is sold to somebody who has one (Mexico, 2026-12-25)
+  for (const [w, h, lang, q, says, days] of [[375, 740, "en", "?from=CN&to=MX", /You don't need another visa/, /180 days/], [1280, 800, "zh", "?from=CN&to=MX", /不需要另办签证/, /180 天/]]) {
+    const p = await open(w, h, lang, { q }), at = `${lang === "en" ? "a phone" : "a laptop, in Chinese"}`; await p.waitForTimeout(400);
+    const was = await p.evaluate((a) => { const o = document.querySelector(a + " [data-out]"), q = o.querySelector(".vz-have"), pay = o.querySelector(".vz-pay"), r = q && q.getBoundingClientRect(); return { asked: !!q && !!pay && r.bottom <= pay.getBoundingClientRect().top, tall: q ? Math.round(q.querySelector("button").getBoundingClientRect().height) : 0, chips: [...document.querySelectorAll(a + " .vz-try [data-pick]")].map((x) => x.textContent).join("|"),
+      over: [...o.querySelectorAll("button, a")].filter((x) => x.offsetParent && x.scrollWidth > x.clientWidth + 1).map((x) => x.innerText.trim()).join() }; }, p.art);
+    ok(was.asked && was.tall >= 44 && !was.over, `${at}: a Chinese passport going to Mexico is asked for a US visa before the price`, JSON.stringify(was));
+    await p.click(p.art + ' [data-us="1"]'); await p.waitForTimeout(300);
+    const is = await p.evaluate((a) => { const o = document.querySelector(a + " [data-out]"); return { t: o.innerText.replace(/\s+/g, " "), pay: !!o.querySelector(".vz-pay, input[name=email]"), link: (o.querySelector(".vz-src a") || {}).href || "", bar: [...document.querySelectorAll("[data-bar-pay]")].every((x) => x.hidden || !x.offsetParent), kept: localStorage.getItem("pl-us"), over: [...o.querySelectorAll("button, a")].filter((x) => x.offsetParent && x.scrollWidth > x.clientWidth + 1).map((x) => x.innerText.trim()).join(), wide: document.documentElement.scrollWidth - innerWidth }; }, p.art);
+    ok(says.test(is.t) && days.test(is.t) && !is.pay && is.bar && /^https:\/\/consulmex\.sre\.gob\.mx\//.test(is.link) && is.kept === "1" && !is.over && is.wide <= 0, `${at}: "yes" says Mexico's own rule and takes the price away`, JSON.stringify({ ...is, t: is.t.slice(0, 160) }));
+    await p.selectOption(p.art + " [data-to]", "CR"); await p.waitForTimeout(250); const cr = await txt(p, ".vz-name"); await p.selectOption(p.art + " [data-to]", "JP"); await p.waitForTimeout(250); const jp = await p.evaluate((a) => [document.querySelector(a + " .vz-name").innerText, !!document.querySelector(a + " .vz-have"), !!document.querySelector(a + " .vz-pay")], p.art);
+    ok(says.test(cr) && !says.test(jp[0]) && !jp[1] && jp[2], `${at}: said once, it holds for Costa Rica, and changes nothing for Japan`, JSON.stringify([cr, jp]));
+    await p.selectOption(p.art + " [data-to]", "MX"); await p.waitForTimeout(250); await p.click(p.art + ' [data-us="0"]'); await p.waitForTimeout(250);
+    ok((await p.locator(p.art + " [data-out] .vz-pay").count()) === 1 && !p.errs.length && !p.posts.length, `${at}: and taken back, the price is there again`, p.errs.join(" | ")); await p.context().close();
+  }
+  // never asked where it does nothing: an American, a passport that needs no visa there, the ones a government leaves out
+  const p = await open(1280, 800); const off = [];
+  for (const [f, t] of [["US", "BR"], ["FR", "MX"], ["IR", "AL"], ["NG", "PE"], ["CN", "FR"], ["CN", "GE"]]) { await p.selectOption(p.art + " [data-from]", f); await p.selectOption(p.art + " [data-to]", t); await p.waitForTimeout(120); if (await p.locator(p.art + " [data-out] .vz-have").count()) off.push(`${f} to ${t}`); }
+  await p.selectOption(p.art + " [data-from]", "IN"); await p.selectOption(p.art + " [data-to]", "GE"); await p.waitForTimeout(150); const ge = await p.locator(p.art + " [data-out] .vz-have").count();
+  ok(!off.length && ge === 1, "asked only where a US visa opens something for that passport", off.join("; ") + " " + ge); await p.context().close();
 }
 console.log(`\ntest:visas: ${pass} passed, ${fail} failed`); await b.close(); server.close(); process.exit(fail ? 1 : 0);
