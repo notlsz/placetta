@@ -53,7 +53,7 @@ const WORDS = {
     know: [["What isn't in the price?", LICENSE_LINE.en],
       ["Can I stop?", "Yes, in Settings, Billing, with one click. Your plan runs to the end of the term you paid for, and that term isn't refunded."],
       ["A question first?", `Write to <a href="mailto:support@placetta.com">support@placetta.com</a>.`]],
-    free: "Not ready to pay? See your plan free", barP: `${usd(FIRST === "month" ? SIMPLE.planStoreMonthlyUsd : PLAN_STORE_YEAR_USD)} a store a year`, barS: FIRST === "month" ? "Billed monthly" : "Billed yearly", nojs: `This page needs JavaScript to take a payment. Write to <a href="mailto:support@placetta.com">support@placetta.com</a> and we'll send you an invoice.`,
+    free: "Not ready to pay? See your plan free", barP: FIRST === "month" ? `${usd(SIMPLE.planStoreMonthlyUsd)} a store a month` : `${usd(PLAN_STORE_YEAR_USD)} a store a year`, barS: FIRST === "month" ? "Billed monthly" : "Billed yearly", nojs: `This page needs JavaScript to take a payment. Write to <a href="mailto:support@placetta.com">support@placetta.com</a> and we'll send you an invoice.`,
   },
   zh: {
     h: "让下一家店顺利开业。", lead: "Odelia 找出需要的每一项执照，按顺序办理，您点头后才提交。",
@@ -73,7 +73,7 @@ const WORDS = {
     know: [["价格不包含什么？", LICENSE_LINE.zh],
       ["可以停用吗？", "可以，在“设置 > 账单”中点一下即可。方案会用到已付款周期结束，该周期的费用不予退还。"],
       ["想先问问？", `请写信至 <a href="mailto:support@placetta.com">support@placetta.com</a>。`]],
-    free: "还没准备好付款？先免费查看计划", barP: `每家门店每年 ${FIRST === "month" ? SIMPLE.planStoreMonthlyUsd : PLAN_STORE_YEAR_USD.toLocaleString("en-US")} 美元`, barS: FIRST === "month" ? "按月付费" : "按年付费", nojs: `本页需要启用 JavaScript 才能付款。请写信至 <a href="mailto:support@placetta.com">support@placetta.com</a>，我们会给您发送账单。`,
+    free: "还没准备好付款？先免费查看计划", barP: FIRST === "month" ? `每家门店每月 ${SIMPLE.planStoreMonthlyUsd} 美元` : `每家门店每年 ${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} 美元`, barS: FIRST === "month" ? "按月付费" : "按年付费", nojs: `本页需要启用 JavaScript 才能付款。请写信至 <a href="mailto:support@placetta.com">support@placetta.com</a>，我们会给您发送账单。`,
   },
 };
 
