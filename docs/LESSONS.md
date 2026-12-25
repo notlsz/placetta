@@ -15587,3 +15587,17 @@ Why: the lesson of December 23 says to run the whole database suite on the day a
 about it were run, and the one that failed is named after something else.
 Rule: the database suite is run whole. Two lists that must agree are compared by a check that needs no database
 (`npm run test:lessons`, "what the public may call is the same list every night and in the tests").
+
+## 2026-12-25: a store's bot's change, held for approval, was approved and then not made (caught before an owner met it)
+What was wrong: under Ask me first, a store's bot that set its store's seats, phone or a suite with no store named put
+the call on the changes card as it was given, with no store. Approved later, the call runs with no job (src/held.ts,
+"/apply"), so "seats 40" came back "I made 0 of the 1 changes you approved" and the phone was approved and landed on no
+store. The same calls also passed a Never rule on that store, and a suite added that way went through Ask me first with
+no card, because the controls read the store from store_id or a one-store business only.
+Why: item 92 taught the tools that a store's job means its store when none is named (src/live.ts ownStore), and the
+controls around the tools (src/autonomy.ts withControls) were not told which store the job is for.
+Fix: the controls get the job's store (ControlCtx.store, from serverRun's child) and write it into the call before any
+rule, check or card reads it (pinStore): update_store always, remember when the label says nobody's, prepare_application
+for a city or county filing. The held call carries the store, so the approval changes that store.
+Rule: whatever a tool infers from the run (the job's store, the person, the channel), the controls and anything that
+replays the call later must be given too, written into the call itself, never left to the run that made it.
