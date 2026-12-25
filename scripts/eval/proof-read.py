@@ -41,6 +41,10 @@ cbp-5106 cbp-301 cbp-ace fda-ffr ca-cdph-pfr ca-edd-de1 co-tax co-ui tx-twc chi-
 cup-license cup-building dly-license dly-building fre-business-tax tor-license gln-brc mil-license smc-health-permit ca-abc""".split())
 # pages that refuse curl, read word for word through WebFetch (asked whether the exact sentence is on the page), by day
 WEBFETCH_SEEN = {
+    # two fee schedules (src/forms/fees.ts, 2026-12-25): Los Angeles County's and San José's sites refuse curl and a
+    # browser in a data centre; each table read row by row with WebFetch
+    "https://admin.publichealth.lacounty.gov/eh/docs/permit/public-health-financial-management-fee-schedule.pdf": "2026-12-25",
+    "https://sanjoseca.gov/your-government/departments-offices/finance/business-tax-registration/business-tax-rates": "2026-12-25",
     # who needs no visa (src/visas/world.ts, 2026-12-24): the EU's Annex II, China's list of 50, Japan's of
     # 74 and the United Kingdom's ETA list of 83, each read whole with WebFetch, name by name
     "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230": "2026-12-24",

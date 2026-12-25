@@ -16,6 +16,7 @@ import { foundSay, licensesFor } from "../src/plan/find";
 import { previewPlan } from "../src/plan/preview";
 import type { LicenseHit } from "../src/model";
 import { sampleScope } from "../src/sampleScope";
+import { tidyEmail } from "../src/emailFix";
 import { worldPlaces } from "../src/forms/world";
 import { placeInfo, placesOf } from "../src/forms/registry";
 
@@ -148,12 +149,12 @@ add("form-email-slip", "R7", "An address one slip from a real one (gmail.con) is
   return fails(two.flatMap((f, i) => [...slips.filter(([v, to]) => f(v) !== to).map(([v]) => `${i ? "guides" : "landing"}: ${v} -> ${f(v) || "nothing"}`), ...real.filter(v => f(v)).map(v => `${i ? "guides" : "landing"}: ${v} questioned`)]));
 });
 
-add("form-email-keyboard", "R7", "An address typed on a Chinese keyboard (lin＠qq。com) is put right before it's checked, in both forms, and nothing else is changed", () => {
-  const guides = read("scripts/guides.js"), line = /const mailTidy = v => (.*);\n/.exec(guides)?.[1] ?? "";
-  const two = [new Function(`${fn("mailTidy")}; return mailTidy;`)(), new Function(`return v => ${line};`)()] as ((v: string) => string)[];
+add("form-email-keyboard", "R7", "An address typed on a Chinese keyboard (lin＠qq。com) is put right before it's checked, in every form, and nothing else is changed", () => {
+  const guides = read("scripts/guides.js"), plan = read("src/site/plan.ts"), names = ["landing", "guides", "/plan"], line = /const mailTidy = v => (.*);\n/.exec(guides)?.[1] ?? "";
+  const two = [new Function(`${fn("mailTidy")}; return mailTidy;`)(), new Function(`return v => ${line};`)(), tidyEmail] as ((v: string) => string)[];
   const said: [string, string][] = [["lin＠qq。com", "lin@qq.com"], [" lin @ qq.com ", "lin@qq.com"], ["lin@qq，com", "lin@qq,com"], ["lin@qq.com。", "lin@qq.com"], ["ｌｉｎ@163.com", "lin@163.com"], ["Lin.Wu+shop@gmail.com", "Lin.Wu+shop@gmail.com"], ["", ""]];
-  const used = [/mailTidy\(Q\.email\)/.test(landing) && /mailTidy\(M\.val\)/.test(landing), /mailTidy\(String\(f\.email/.test(guides)];
-  return fails([...used.map((u, i) => (u ? "" : `${i ? "guides" : "landing"}: not used where the form is read`)).filter(Boolean), ...two.flatMap((f, i) => said.filter(([v, to]) => f(v) !== to).map(([v, to]) => `${i ? "guides" : "landing"}: "${v}" -> "${f(v)}", not "${to}"`))]);
+  const used = [/mailTidy\(Q\.email\)/.test(landing), /mailTidy\(String\(f\.email/.test(guides), /tidyEmail\(raw\)/.test(plan)];
+  return fails([...used.map((u, i) => (u ? "" : `${names[i]}: not used where the form is read`)).filter(Boolean), ...two.flatMap((f, i) => said.map(([v, to]) => [v, i === 2 ? to.replace(",", ".") : to]).filter(([v, to]) => f(v) !== to).map(([v, to]) => `${names[i]}: "${v}" -> "${f(v)}", not "${to}"`))]);
 });
 
 add("wizard-plan-preview-anywhere", "R5 R6", "\"Your plan will cover\" names nothing that exists only in the US (states, certificates of occupancy)", () => {

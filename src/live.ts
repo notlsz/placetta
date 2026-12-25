@@ -117,12 +117,14 @@ import { withFound } from "./placesFound";
 import { closedOnto } from "./placesClosed";
 import { countyFor, nycCity, storeAddress, twinStore, withStore, type NewStore } from "./newStore";
 import { addressAnswer, addressFact, addressFix, addressSaid, moveLeaves, updateAddress, contactClean, contactSaid, contactSet, factContactWhat, factStore, factStores, factToStore, labelSaysWhose, type ContactWhat } from "./storeContact";
+import { ownFirst } from "./storeDocs";
 import { staffForModel, cleanPlaceName } from "./appWords";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { hireReports, hireReportsForModel } from "./newHireReport";
 import { replyMoment, scrubStep, traced } from "./replay";
 import { webTools, type Browse } from "./webTools";
 import { emailsIn, injected, keptOut, SECRET_WHY } from "./guard";
+import { doesFor } from "./approvalRoute";
 import { newFormDraft, type KnownBoxes } from "./forms/newForm";
 import { formPrint } from "./forms/formPrint";
 /** A box's words that say what it asks but not whose ("City", "Telephone", "Name"): its section's heading decides
@@ -276,7 +278,9 @@ function snapshot(w: Workspace, lang: Lang) {
     business: b(w.business), goal: b(w.goal), today: daysFromNow(0),
     locations: w.locations.map(l => `${b(l.name)} (${b(l.county)})`),
     // preview: listed from Placetta's registry at sign-up, before anyone verified it with the agency (src/plan/preview.ts)
-    ...(w.firstPlan ? { first_plan: { at: w.firstPlan.at.slice(0, 10), what: w.firstPlan.what, where: w.firstPlan.where, preview_applications: w.apps.filter(a => a.preview).length, opening: w.firstPlan.opening } } : {}),
+    ...(w.firstPlan ? { first_plan: { at: w.firstPlan.at.slice(0, 10), what: w.firstPlan.what, where: w.firstPlan.where, preview_applications: w.apps.filter(a => a.preview).length, opening: w.firstPlan.opening,
+      // an address whose town may license its own shops, or be a part of the plan's city (src/plan/town.ts unsureOf)
+      ...(w.firstPlan.unsure ? { whose_licenses: `The store's address is in ${w.firstPlan.unsure}, and this plan was made for ${w.firstPlan.where}. Before you prepare any city or county form, find out from official pages which government licenses a business at that address (that town, the city, or the county where it is unincorporated), tell the person, and offer to change the plan to it.` } : {}) } } : {}),
     applications: w.apps.map(a => ({
       id: a.id, name: b(a.name), official_form: a.official, agency: b(a.agency), level: a.level, status: a.status, next: a.next ? b(a.next) : undefined, preview: a.preview || undefined,
       // the filing's real state, so nothing filed, approved or denied is suggested again as if it were new
@@ -705,6 +709,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
   const findStore = (id: unknown) => { const all = get().stores ?? [], st = all.find(s => s.id === str(id)); if (!st) throw new Error(`No store "${str(id)}". ${all.length ? `Stores: ${all.map(x => `"${x.id}" (${x.name.en})`).join(", ")}.` : "There are no stores yet: add_store first."}`); return st; };
   /** The store a tool names, or in a store's job with none named, the job's own (never for removing one). */
   const findOwnStore = (id: unknown) => findStore(str(id) || ownStore()?.id);
+  /** A read whose store_id is optional (check_stores, store_checks, value_report, answer_questionnaire, city_records,
+   *  check_progress, where_we_stand): in a store's job with none given, the job's own store, so a store's bot never
+   *  reports the other stores' gaps as its own; the main Odelia still reads every store (docs/AUTONOMY.md item 105). */
+  const readSid = (id: unknown) => str(id, 80) || ownStore()?.id || "";
+  const ownRead = (id: unknown) => !str(id, 80) && ownStore() ? { only_store: ownStore()!.name.en, scope: `This is ${ownStore()!.name.en}'s job, so this read is that store's alone. Say what it found as this store's; the other stores are their own jobs'. Pass store_id only when the person asks about another store.` } : {};
   /** A change waiting for the person's confirmation already: asking twice puts two cards in front of them. */
   const pendingChange = (match: (c: Change) => boolean) => get().approvals.find(a => a.kind === "change" && a.change && match(a.change));
   /** A business fact or the business's name, asked for from outside the app: a forwarded or forged message could
@@ -1020,7 +1029,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       }, required: [] },
       execute(i) {
         const w = get(), today = daysFromNow(0);
-        const sid = str(i.store_id, 80);
+        const sid = readSid(i.store_id);
         if (sid && !(w.stores ?? []).some(st => st.id === sid)) throw new Error(`No store "${sid}". The stores are: ${(w.stores ?? []).map(st => `${st.id} (${st.name.en})`).join(", ") || "none yet"}.`);
         if (!(w.stores ?? []).length) throw new Error("There are no stores yet. Add one with add_store, or plan new ones with plan_stores.");
         if (!whatOf(w)) throw new Error("What does the business do? Ask the person in one line (a milk tea shop, a restaurant, a retail store): what a store needs depends on it.");
@@ -1037,7 +1046,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // what expired, one line each, ready to say: the production probe's check came back twice (2026-12-08) with the
         // questions asked and the expired permit never named
         const expired = results.flatMap(r => r.items.filter(h => h.kind === "lapsed").map(h => `${r.store.name.en}: ${h.name.en} expired on ${h.date}${h.days !== undefined ? (h.days >= 0 ? " (today)" : ` (${-h.days} day${h.days === -1 ? "" : "s"} ago)`) : ""}`));
-        return {
+        return { ...ownRead(i.store_id),
           stores: results.map(r => ({
             store: r.store.name.en, store_id: r.store.id, city: r.city || null,
             ...(r.read ? {} : { note: r.city ? `Placetta's registry has no rows for ${r.city} yet: look up what it requires with find_official_forms.` : "Its address has no city and state to read: fix it with update_store." }),
@@ -1056,13 +1065,13 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       description: "Every check Placetta runs on the business's stores, store by store: each license held and current, renewals on time, proof on file, sources read, staff certificates, daily logs and mock inspections, each passing, warning or failing with why and what Odelia can do about it. Pass store_id for one store and only_problems: true for the warnings and fails. Use it for 'are we compliant', 'what's failing' or before an inspection.",
       inputSchema: { type: "object", properties: { store_id: { type: "string" }, only_problems: { type: "boolean" } }, required: [] },
       execute(i) {
-        const w = get(), today = daysFromNow(0), sid = str(i.store_id, 80);
+        const w = get(), today = daysFromNow(0), sid = readSid(i.store_id);
         if (sid && !(w.stores ?? []).some(st => st.id === sid)) throw new Error(`No store "${sid}". The stores are: ${(w.stores ?? []).map(st => `${st.id} (${st.name.en})`).join(", ") || "none yet"}.`);
         const all = checksFor(w, today, sid ? { store: sid } : {});
         const t = tally(all), name = (id: string) => (w.stores ?? []).find(st => st.id === id)?.name.en ?? id;
         const shown = (i.only_problems === true ? all.filter(c => c.state !== "pass") : all).slice(0, 80);
         mark();
-        return { passing: t.pass, warnings: t.warn, failing: t.fail, total: t.total,
+        return { ...ownRead(i.store_id), passing: t.pass, warnings: t.warn, failing: t.fail, total: t.total,
           checks: shown.map(c => ({ store: name(c.store), area: AREA_WORDS[c.area].en, state: c.state, check: c.title.en, why: c.why.en, ...(c.fix ? { odelia_can: c.fix.en } : {}), ...(c.app ? { application_id: c.app } : {}) })),
           ...(all.length > shown.length && i.only_problems !== true ? { more: all.length - shown.length } : {}) };
       },
@@ -1072,12 +1081,14 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       description: "Where the business stands, place by place: worldwide, each country and each city it has stores in, with how many stores are ready, getting ready, with the agency or need the owner, and the one thing that needs the owner in each place. Pass place for one (a country, a city or a US state). For 'how are we doing in Texas', 'where are we behind', 'what needs me'.",
       inputSchema: { type: "object", properties: { place: { type: "string", description: "One place: a country ('China'), a city ('Flushing') or a US state ('Texas', 'TX')" } }, required: [] },
       execute(i) {
-        const w = get(), today = daysFromNow(0), place = str(i.place, 80);
+        const all = get(), today = daysFromNow(0), place = str(i.place, 80), own = place ? undefined : ownStore();
+        // a store's job with no place named stands for its store alone (item 105)
+        const w = own ? { ...all, stores: [own] } : all;
         if (!(w.stores ?? []).length) return { places: [], note: "There are no stores yet." };
         const places = standingReport(w, today, place || undefined);
         if (!places) throw new Error(`No store is in "${place}". The places with stores are: ${placeNames(w, today).join("; ") || "none placed yet"}.`);
         mark();
-        return { places };
+        return { ...(own ? ownRead("") : {}), places };
       },
     },
     {
@@ -1088,7 +1099,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         save: { type: "boolean", description: "Save the answers to Documents as a spreadsheet" },
       }, required: ["questions"] },
       async execute(i) {
-        const w = get(), today = daysFromNow(0), sid = str(i.store_id, 80);
+        const w = get(), today = daysFromNow(0), sid = readSid(i.store_id);
         if (sid && !(w.stores ?? []).some(st => st.id === sid)) throw new Error(`No store "${sid}".`);
         const qs = splitQuestions(str(i.questions, 30_000)).slice(0, 120);
         if (!qs.length) throw new Error("No questions in that. Paste them one per line or numbered.");
@@ -1106,7 +1117,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         }
         mark();
         const n = (k: string) => rows.filter(r => r.state === k).length;
-        return { answered: n("answered"), to_confirm: n("confirm"), open: n("open"), withheld: n("withheld"),
+        return { ...ownRead(i.store_id), answered: n("answered"), to_confirm: n("confirm"), open: n("open"), withheld: n("withheld"),
           answers: rows.map(r => ({ n: r.n, question: r.q, state: r.state, ...(r.answer ? { answer: r.answer.en } : {}), ...(r.from ? { from: r.from.en } : {}), ...(r.ask ? { ask_the_person: r.ask.en } : {}) })),
           ...(saved ? { saved_to_documents: saved } : {}),
           note: "Give the answered ones as they are, ask the person the open ones in one message, and say plainly what was withheld and why." };
@@ -1117,7 +1128,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       description: "What Placetta has delivered for the business, store by store and in all: approvals and how fast against other businesses, filings, renewals done and coming, agency notices handled and fines avoided, and hours saved with how they're counted. Pass store_id for one store. With save: true it's saved to Documents as a Word file to send an owner, a franchisor or a lender.",
       inputSchema: { type: "object", properties: { store_id: { type: "string" }, save: { type: "boolean" } }, required: [] },
       async execute(i) {
-        const w = get(), today = daysFromNow(0), sid = str(i.store_id, 80);
+        const w = get(), today = daysFromNow(0), sid = readSid(i.store_id);
         if (sid && !(w.stores ?? []).some(st => st.id === sid)) throw new Error(`No store "${sid}". The stores are: ${(w.stores ?? []).map(st => `${st.id} (${st.name.en})`).join(", ") || "none yet"}.`);
         const all = valueReport(valueInputOf(w, x.svc ? x.svc.filings() as never : null, []), today);
         const r = sid ? { ...all, stores: all.stores.filter(st => st.id === sid) } : all;
@@ -1136,7 +1147,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           made.files.push(name); saved = name;
         }
         mark();
-        return { as_of: today, empty: r.empty, ...(sid ? { store: who } : {}), overall: lines(top), hours_counted_as: top.hours.formula.en,
+        return { ...ownRead(i.store_id), as_of: today, empty: r.empty, ...(sid ? { store: who } : {}), overall: lines(top), hours_counted_as: top.hours.formula.en,
           ...(sid ? {} : { stores: r.stores.map(st => ({ store: st.name.en, stage: st.stage, lines: lines(st) })) }), ...(saved ? { saved_to_documents: saved } : {}),
           ...(r.empty ? { note: "Nothing has been filed or approved yet, so there's nothing to report: say so in one line." } : {}) };
       },
@@ -1600,18 +1611,12 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (g.empty_fields.length || g.missing_documents.length) throw new Error(`Not ready to file. ${g.empty_fields.length ? `Empty fields: ${g.empty_fields.join("; ")}. ` : ""}${g.missing_documents.length ? `Missing documents: ${g.missing_documents.join("; ")}. ` : ""}Fill what you can from the workspace, then ask the person for the rest in one question.`);
         const fee = a.fees.reduce((s, f) => s + f.amount, 0);
         const does = arr(i.what_happens).map(s => same(str(s, 200))).filter(s => s.en);
-        const site = a.source.label || a.agency.en;
         const ap: Approval = {
           id: usedIds(get()).has("ap-" + a.id) ? freshId(get(), "ap-" + a.id) : "ap-" + a.id, kind: "file", app: a.id, title: L(`File the ${nm(a)}`, `提交${nm(a)}`), agency: a.agency, action: B("Approve & file", "批准并提交"),
           // for these exact answers, and the filled form's version they make (src/forms/versions.ts)
           ...(formOf(a) ? { hash, version: latestVersion(a)?.hash === hash ? latestVersion(a)!.n : (latestVersion(a)?.n ?? 0) + 1 } : { hash }),
-          does: account ? [
-            L("Placetta checks it against the agency's current requirements", "快哉对照机构现行要求逐项核对"),
-            L(`Placetta submits the application below to ${site} by email, fax, certified mail or the agency's site, with its attachments, and saves the confirmation`, `快哉通过邮件、传真、挂号信或机构网站向 ${site} 提交下方申请及附件，并保存回执`),
-            L("If the agency asks for a CAPTCHA, an identity check, a payment or a handwritten signature, Placetta asks you to do that one step", "如机构要求验证码、身份验证、付款或手写签名，快哉会请您完成这一步"),
-            ...(fee ? [L(`The agency's fee (about ${money(fee, a.currency)}) is paid by you directly to the agency, through the payment link we send`, `机构费用（约 ${money(fee, a.currency)}）由您通过我们发送的付款链接直接支付给机构`)] : []),
-            L("The receipt and every status change appear here", "收据和每次状态变化都会显示在这里"),
-          ] : does.length ? does : [L(`Submit the application below to ${a.agency.en}`, `向${a.agency.zh}提交下方申请`), ...(fee ? [L(`Send you the agency's own payment link for its ${money(fee, a.currency)} fee: you pay the agency directly`, `向您发送机构官方付款链接，${money(fee, a.currency)} 费用由您直接支付给机构`)] : []), L("Save the receipt to Documents", "将收据保存到文件")],
+          // with an account, who does what between the yes and the agency, by this form's own route (src/approvalRoute.ts)
+          does: account ? doesFor(a) : does.length ? does : [L(`Submit the application below to ${a.agency.en}`, `向${a.agency.zh}提交下方申请`), ...(fee ? [L(`Send you the agency's own payment link for its ${money(fee, a.currency)} fee: you pay the agency directly`, `向您发送机构官方付款链接，${money(fee, a.currency)} 费用由您直接支付给机构`)] : []), L("Save the receipt to Documents", "将收据保存到文件")],
         };
         // a second look at every line before the person sees it: what's wrong goes back to Odelia, not to them
         const pf = preflight(get(), ap, daysFromNow(0));
@@ -1675,7 +1680,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const id = freshId(get(), "ap-msg");
         S("composing", L(`Drafting a message to ${to}`, `起草发给 ${to} 的消息`));
         apply(w => audit("agent", L("Drafted message", "起草消息"), same(to))(addApproval({
-          id, kind: "send", title: same(str(i.title, 120) || (lang === "zh" ? `发消息给 ${to}` : `Message to ${to}`)), action: B("Approve & send", "批准并发送"),
+          id, kind: "send", title: same(str(i.title, 120) || (lang === "zh" ? `发消息给 ${to}` : `Message to ${to}`)), action: B("Approve & send", "批准发送"),
           ...(files.length ? { files: files.map(d => d.id) } : {}),
           does: [L("Send the message below once you approve", "您批准后发送下方消息"), ...(files.length ? [L(`Attach ${files.map(d => d.name).join(", ")}`, `附上 ${files.map(d => d.name).join("、")}`)] : []), ...(spoken.does ? [spoken.does] : []), ...flagLine()],
           data: [{ id: "to", label: L("To", "收件人"), value: to }, ...(str(i.subject) ? [{ id: "subject", label: L("Subject", "主题"), value: str(i.subject, 200).replace(/[\r\n]+/g, " ") }] : []), { id: "msg", label: L("Message", "内容"), value: body }],
@@ -2633,7 +2638,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       inputSchema: { type: "object", properties: { store_id: { type: "string" }, address: { type: "string", description: "Street address with city, state and ZIP, when there's no store yet" }, days: { type: "number", description: "How far back, default 365" } } },
       async execute(i) {
         const stores = get().stores ?? [];
-        const st = str(i?.store_id) ? stores.find(x => x.id === str(i.store_id) || x.name.en.toLowerCase() === str(i.store_id).toLowerCase()) : undefined;
+        const st = str(i?.store_id) ? stores.find(x => x.id === str(i.store_id) || x.name.en.toLowerCase() === str(i.store_id).toLowerCase()) : str(i?.address, 200) ? undefined : ownStore();
         const address = st?.address ?? str(i?.address, 200);
         if (!address) throw new Error(`Pass store_id or an address. Stores: ${stores.map(x => `"${x.id}" (${x.address})`).join(", ") || "none"}.`);
         if (!recordsCity(address)) return { address, covered: false, note: "The city's open records are read for New York City, San Francisco, Los Angeles and Austin. For this address, check the agency's own lookup page." };
@@ -2642,7 +2647,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const recs = await cityRecords(address, { days: Math.max(7, Math.min(3650, Number(i?.days) || 365)) });
           mark();
           const t = (v: unknown) => { const ing = take(str(v, 600), { source: "records", from: recordsCity(address) ?? "city" }, `the city's records for ${address}`); return ing.detection.verdict === "clean" ? ing.plain : ing.text; };
-          return { address, covered: true, records: recs.map(r => ({ kind: r.kind, title: t(r.title), status: r.status, date: r.date, detail: t(r.detail), needs_attention: r.urgent || undefined, see: r.url })),
+          return { ...(st && st === ownStore() && !str(i?.store_id) ? ownRead("") : {}), address, covered: true, records: recs.map(r => ({ kind: r.kind, title: t(r.title), status: r.status, date: r.date, detail: t(r.detail), needs_attention: r.urgent || undefined, see: r.url })),
             note: recs.length ? undefined : "Nothing published for this address in that period. A new application can take a few days to appear." };
         } catch (e) {
           return { address, covered: true, error: `The city's records didn't answer (${(e as Error).message}). Try again later or use the agency's lookup page.` };
@@ -2655,7 +2660,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       inputSchema: { type: "object", properties: { store_id: { type: "string", description: "Only this store, by id, name or city" } } },
       execute(i) {
         const all = get(), today = daysFromNow(0), stores = all.stores ?? [];
-        const q = str(i?.store_id).toLowerCase();
+        const q = readSid(i?.store_id).toLowerCase();
         const hits = q ? stores.filter(x => x.id.toLowerCase() === q).concat(stores.filter(x => x.id.toLowerCase() !== q && (x.name.en.toLowerCase().includes(q) || x.address.toLowerCase().includes(q)))) : [];
         if (q && hits.length > 1 && hits[0].id.toLowerCase() !== q) throw new Error(`"${str(i?.store_id)}" matches ${hits.length} stores: ${hits.map(x => `"${x.id}" (${x.name.en}, ${x.address})`).join(", ")}. Pass one store_id, or leave it out for all.`);
         const pick = hits[0];
@@ -2693,7 +2698,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
             hinge_sources: p.hinge.map(h => ({ application_id: h.app, time: h.timing.say[lang], source: h.timing.source ?? null, kind: h.timing.kind })) };
         };
         mark();
-        return {
+        return { ...ownRead(i?.store_id),
           today, ...(pick ? { store: { id: pick.id, name: pick.name[lang], address: pick.address, stage: pick.stage, planned_open: pick.plannedOpen, opening: opening(pick) } } : stores.length ? { stores: stores.map(x => ({ id: x.id, name: x.name[lang], stage: x.stage, planned_open: x.plannedOpen, opening: opening(x) })) } : {}),
           counts: { done: count("done"), with_agency: count("agency"), with_placetta_team: count("placetta_team"), waiting_on_the_person: count("you"), for_odelia_to_prepare: count("odelia"), waiting_on_someone_else: count("someone_else") },
           applications: apps,
@@ -3075,10 +3080,15 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         S("searching", L(words.length ? `Looking for ${words.join(" ")} in Documents` : "Listing Documents", words.length ? `在文件中查找：${words.join(" ")}` : "列出文件"), "files");
         const apps = new Map(get().apps.map(a => [a.id, a]));
         const hay = (d: Doc) => [d.name, d.tag.en, d.tag.zh, d.app ? apps.get(d.app)?.name.en ?? "" : "", d.app ? apps.get(d.app)?.name.zh ?? "" : ""].join(" ").toLowerCase();
-        const found = get().docs.filter(d => (!kind || d.kind === kind) && words.every(w => hay(d).includes(w)))
-          .sort((a, b) => b.at.localeCompare(a.at)).slice(0, 25);
+        const hits = get().docs.filter(d => (!kind || d.kind === kind) && words.every(w => hay(d).includes(w))).sort((a, b) => b.at.localeCompare(a.at));
+        // a store's bot (item 128): its own store's documents first, then the business's, then the other stores', each
+        // marked, so the Flushing job never reads San Jose's lease as its own; the main Odelia's list is as it was
+        const mine = (get().stores ?? []).length > 1 ? ownStore() : undefined, sorted = mine ? ownFirst(get(), hits, mine.id) : undefined;
+        const found = (sorted?.docs ?? hits).slice(0, 25), names = new Map((get().stores ?? []).map(s => [s.id, s.name[lang]]));
+        const whose = (d: Doc) => { const sid = sorted?.whose.get(d.id); return !mine ? {} : sid === mine.id ? { store: mine.name[lang] } : sid ? { other_store: names.get(sid) } : { store: "whole business" }; };
         mark();
-        return { found: found.length, documents: found.map(d => ({ name: d.name, kind: d.kind, label: d.tag[lang], added: d.at.slice(0, 10), by: d.by, ...(d.app && apps.get(d.app) ? { application: apps.get(d.app)!.name[lang] } : {}), fillable: FILLABLE.test(d.name), ...(/\.(ics|csv|xlsx)$/i.test(d.name) ? { records: true } : {}) })) };
+        return { found: found.length, ...(mine ? { only_store: mine.name.en, scope: `This is ${mine.name.en}'s job: its own documents come first. One marked other_store is that store's, never this one's: don't read, fill or send it as ${mine.name.en}'s unless the person says to.` } : {}),
+          documents: found.map(d => ({ name: d.name, kind: d.kind, label: d.tag[lang], added: d.at.slice(0, 10), by: d.by, ...(d.app && apps.get(d.app) ? { application: apps.get(d.app)!.name[lang] } : {}), ...whose(d), fillable: FILLABLE.test(d.name), ...(/\.(ics|csv|xlsx)$/i.test(d.name) ? { records: true } : {}) })) };
       },
     },
     {
@@ -4138,7 +4148,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const id = freshId(get(), "ap-mail");
           S("composing", L(`Writing an email to ${to.join(", ")}`, `撰写发给 ${to.join("、")} 的邮件`), "mail");
           apply(w => audit("agent", L("Drafted an email", "起草邮件"), same(subject), same(to.join(", ")))(addApproval({
-            id, kind: "send", title: same(str(i.title, 120) || subject), action: B("Approve & send", "批准并发送"),
+            id, kind: "send", title: same(str(i.title, 120) || subject), action: B("Approve & send", "批准发送"),
             does: [mail === "mailbox" ? L("Send it from your mailbox", "从您的邮箱发送") : mail ? L(`Send it from your ${APP_NAMES[mail]}`, `从您的 ${APP_NAMES[mail]} 发送`) : L("Open it in your email app, ready to send", "在您的邮件应用中打开，随时可发送"), ...flagLine()],
             data: [{ id: "to", label: L("To", "收件人"), value: to.join(", ") }, { id: "subject", label: L("Subject", "主题"), value: subject }, { id: "msg", label: L("Message", "内容"), value: body }],
           })(w)));

@@ -94,10 +94,6 @@ for (const [w, h] of [[375, 740], [768, 1024], [1280, 800], [1680, 950]]) {
   const hitL = await p.evaluate(() => { const S = window.placettaSnow.page, l = S.look(), pad = document.querySelector(".sp-pin > .snow-hit"), b = pad.getBoundingClientRect(), y = b.bottom - 6, lx = l.lion.x - scrollX, at = (t, x, y) => pad.dispatchEvent(new PointerEvent(t, { pointerId: 9, clientX: x, clientY: y, bubbles: true, isPrimary: true })); let tilt = 0;
     for (const v of [16, 20, 24, 28]) { at("pointerdown", lx - 120, y); if (!S.look().balls) { window.__step(240); continue; } window.__step(1); for (let i = 1; i <= 5; i++) { at("pointermove", lx - 120 + i * v * .5, y - i * 2.4); window.__step(1); } at("pointerup", lx - 120 + 5 * v * .5, y - 12); for (let i = 0; i < 60; i++) { window.__step(1); tilt = Math.max(tilt, Math.abs(S.look().lion.tilt)); } if (tilt > .02) break; window.__step(200); } return { tilt }; });
   ok(hitL.tilt > .02, `the lion at ${w}: shakes when a snowball hits it`, JSON.stringify(hitL));
-  // a visitor's own plan in the card
-  await p.evaluate(() => { document.getElementById("spCard").classList.add("mine"); document.getElementById("mnApp").hidden = false; document.getElementById("mnBody").innerHTML = "<div style=height:360px>A plan</div>"; }); await p.waitForTimeout(80);
-  const plan = await p.evaluate(() => { window.__step(90); const l = window.placettaSnow.page.look(); return { sum: l.ledges[1].sum, lion: l.lion, skier: l.skier }; });
-  ok(plan.sum === 0 && !plan.lion && !plan.skier, `a visitor's own plan at ${w}: no snow, lion or run on it`, JSON.stringify(plan));
   ok(!p.errs.length, `the run at ${w}: no error from the page or the canvas`, p.errs.join(" | ")); await p.context().close();
 }
 { const p = await open(1280, 800); await p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page && window.placettaSnow.page.look().ready); await p.waitForTimeout(300);

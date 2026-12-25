@@ -26,9 +26,10 @@
       if (held) setTimeout(function () { if (held.requestSubmit) held.requestSubmit(); else held.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); }, 0); }
     for (var i = 0; i < links.length; i++) { var s = document.createElement("script"); s.src = links[i].href; s.async = false; s.onload = s.onerror = one; document.head.appendChild(s); }
   }
-  // a plan asked for before the scripts have run: held, and asked again once they have
+  // a plan asked for before the scripts have run: held, and asked again once they have. Held whole: when the page's own
+  // script had run and the one after it hadn't, the form heard the press too, and one press asked twice
   var held = null;
-  function hold(e) { var f = e.target; if (window.placettaLate === "done" || !(f && f.matches && f.matches("form.starter"))) return; e.preventDefault(); held = f; go(); }
+  function hold(e) { var f = e.target; if (window.placettaLate === "done" || !(f && f.matches && f.matches("form.starter"))) return; e.preventDefault(); e.stopImmediatePropagation(); held = f; go(); }
   addEventListener("submit", hold, true);
   // one more frame after the paint, so the frame is on the screen before the script starts
   function soon() { requestAnimationFrame(function () { setTimeout(go, 0); }); }

@@ -16,6 +16,7 @@
 import { B, type Bi } from "./bi";
 import type { Application, Approval, Workspace } from "./model";
 import { formById } from "./forms/registry";
+import { daysUntil } from "./time";
 import { costToOpen } from "./cost";
 import { workspaceEstimate, type Evidence, type Hinge } from "./smart";
 import { readiness } from "./stores.ts";
@@ -156,6 +157,14 @@ export function headLine(f: FirstRun, open = false): Bi {
   return B(`${s(f.permits, "license or permit", "licenses and permits")} to ${open ? "operate" : "open"}.`, `${open ? "经营" : "开业"}需要办 ${f.permits} 项执照和许可。`);
 }
 
+/** What's due every year beside the permits, named once under them: the website counts it with the filings, so the plan
+ *  has to say where it went. null where nothing is. */
+export function yearlyLine(ws: Workspace): Bi | null {
+  const forms = (ws.firstPlan?.yearly ?? []).map(formById).filter((f): f is NonNullable<typeof f> => !!f);
+  if (!forms.length) return null;
+  return B(`Also due every year: ${forms.map(f => `${f.title.en}, ${f.agency.en}`).join("; ")}.`, `每年另需办理：${forms.map(f => `${f.title.zh}，${f.agency.zh}`).join("；")}。`);
+}
+
 /** Who does what, in one breath: "Odelia does the paperwork on 9. 3 are yours." Her share is what she files today,
  *  files on the agency's site, or prepares for you to send; never what she only confirms. null when she has none. */
 export function splitLine(f: FirstRun): Bi | null {
@@ -177,4 +186,12 @@ export function nowLine(ws: Workspace, f: FirstRun, running?: Bi | null): Bi {
   const next = ws.approvals[0];
   if (next) return B(`Waiting for you on "${next.title.en}". Nothing is sent until you approve.`, `等您处理“${next.title.zh}”。未经您批准，什么都不会发出。`);
   return B("Ready to fill your first application when you say go. Nothing is filed until you approve.", "您一声令下，她就开始填写第一份申请。未经您批准，什么都不会提交。");
+}
+
+/** "about 11 weeks", or days when it's close. */
+export function untilSay(iso: string): Bi {
+  const d = Math.max(0, daysUntil(iso));
+  if (d < 21) return B(`in about ${d} day${d === 1 ? "" : "s"}`, `约 ${d} 天后`);
+  const w = Math.round(d / 7);
+  return B(`in about ${w} weeks`, `约 ${w} 周后`);
 }

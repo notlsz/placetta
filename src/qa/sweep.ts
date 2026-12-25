@@ -148,7 +148,9 @@ export function browserSeen(log: { read: string; quote: string; checked: string;
 /** One rule against its page today. null: it holds, and was read recently enough. */
 export function sweepFinding(p: Proofed, page: Page, today: string, staleDays = 90): Finding | null {
   // a page that blocks robots (an "Access Denied" or a challenge) is unreachable, never a changed rule
-  const blocked = /access denied|request rejected|attention required|verify you are (a )?human|are you a robot|captcha/i.test(page.text.slice(0, 3000)) && page.text.length < 20000;
+  // (a firewall's own page too: "This page can't be displayed ... The incident ID is: N/A." stood where Hong Kong's MPF
+  // page is on 2026-12-24, answered 200, and was read as the sentence gone; the re-read's WALL already knew it)
+  const blocked = /access denied|request rejected|attention required|verify you are (a )?human|are you a robot|captcha|incident id|this page can(?:'|&#39;|&rsquo;|\u2019)?t be displayed/i.test(page.text.slice(0, 3000)) && page.text.length < 20000;
   // a sentence only a browser can read (the page refuses this reader) stops being stated staleDays after it was last
   // seen: three weeks before that, the nightly issue asks a person to read it again, so it never lapses unnoticed
   const age = daysBetween(p.checked, today), lapses = staleDays - age;

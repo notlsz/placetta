@@ -1,7 +1,6 @@
 /* /why, built by scripts/seo/why.mjs: don't edit here. On the government page's type and buttons (government.css). One
    motif, the wall's own paper sheet: whole on the wall, cut in four, and one laid on another. */
 .gvm{overflow-x:clip}
-@media (min-width:1024px){.gv .wy-hero .gv-w,.gv .wy-sec .gv-w{max-width:1264px}}
 .wy-sec{padding-block:56px}
 .wy-sec h2{text-wrap:balance}
 .gv .wy-sec h2{font-size:clamp(36px,4.4vw,60px);line-height:1.06}
@@ -125,7 +124,7 @@ html[lang^="zh"] .gv .wy-cut li{padding:26px 24px}
 .wl-ft{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:22px}
 .wl-ft p{flex:1;min-width:0}
 .wl-ft small{display:block;font-size:12px;line-height:16px;color:rgba(15,14,13,.7)}
-.wl-ft b{display:block;font-size:16px;line-height:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-ft b{display:block;font-size:16px;line-height:22px;font-weight:600;text-wrap:balance}
 .wl-how,.wl-nx{flex:none;display:inline-flex;align-items:center;height:44px;padding:0 16px;border:0;border-radius:12px;font:inherit;font-size:14px;line-height:20px;font-weight:600;color:#0F0E0D;text-decoration:none;white-space:nowrap;cursor:pointer;background:rgba(255,255,255,.55);transition:background-color .2s}
 .wl-how:hover{background:rgba(255,255,255,.85)}
 .wl-nx{background:#0F0E0D;color:#fff}.wl-nx:hover{background:#2A2825}
@@ -169,7 +168,8 @@ html[lang^="zh"] .gv .wy-cut li{padding:26px 24px}
  .wl-st{flex-direction:column;align-items:stretch;align-self:start}
  .wl-go{justify-content:center}
 }
-@media (max-width:359px){.wl-ft{flex-wrap:wrap}.wl-ft p{flex:1 1 100%}}
+/* on a narrow sheet the fee stands over the two buttons, never cut to fit beside them */
+@media (max-width:429px),(min-width:1000px) and (max-width:1239px){.wl-ft{flex-wrap:wrap}.wl-ft p{flex:1 1 100%}}
 /* /wall:css */
 .gv .wy-hero{padding-block:20px 56px}
 .gv .wy-top h1{font-size:clamp(40px,4.7vw,64px);line-height:1.04}

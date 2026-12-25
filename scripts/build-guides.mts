@@ -14,15 +14,16 @@ import { anyCountry } from "../src/geo/allCountries.ts";
 import { FORMS, METHOD, formById, formsFor, placesOf, type Needs, type OfficialForm, type Segment } from "../src/forms/registry.ts";
 import { kindFactsAt, type KindFact, type StoreKind } from "../src/forms/kinds.ts";
 import { proofCurrent } from "../src/plan/ask.ts";
-import { fixedFoodStep } from "../src/plan/preview.ts";
+import { AFTER_OPENING, fixedFoodStep } from "../src/plan/preview.ts";
 import { parsePlace, SELLS } from "../src/plan/line.ts";
 import { ASSEMBLY_AT } from "../src/plan/seats.ts";
+import { feeSays, ITS_PAGE, NO_FILING, NONE_LISTED, VARIES } from "../src/forms/fees.ts";
 import { B } from "../src/bi.ts";
 import { ANSWERS } from "./guides-answers.mts";
 import { WORLD_AGENCY, WORLD_FORMS, WORLD_LANGS, WORLD_TOPICS, worldHub, worldOf, worldPath, type WL, type WorldOffer } from "./guides-world.mts";
 // the site's address and the company entity: one place for every canonical, sitemap and JSON-LD (scripts/seo/config.mjs)
 import { BAIDU_META, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, websiteLd } from "./seo/config.mjs";
-import { hantAlternates, hantData, hantPath } from "./hant.mjs";
+import { hantAlternates, hantData, hantPath, toHant } from "./hant.mjs";
 // what a page may offer its reader (one filing at its published price, a visa, or nothing) and when a licence falls due
 import { DUE, RENEWAL_USD, daysTo, dueOf, offerOf, type Offer } from "./guides-offer.mts";
 
@@ -206,7 +207,11 @@ const BRAND_INLINE = (priv.match(/<span class="wm">[\s\S]*?<\/svg><\/span>/) ?? 
 // they still take the text colour (2026-12-12).
 const WM_SVGS = [...BRAND_INLINE.matchAll(/<svg class="(wm-[a-z]+)" viewBox="([^"]+)"[^>]*>([\s\S]*?)<\/svg>/g)];
 const WORDMARK_SPRITE = `<svg xmlns="http://www.w3.org/2000/svg">${WM_SVGS.map(([, id, vb, body]) => `<symbol id="${id}" viewBox="${vb}">${body}</symbol>`).join("")}</svg>`;
-const BRAND = WM_SVGS.length ? `<span class="wm">${WM_SVGS.map(([, id, vb]) => `<svg class="${id}" viewBox="${vb}" aria-hidden="true"><use href="/guides/wordmark.svg#${id}"/></svg>`).join("")}</span>` : BRAND_INLINE;
+/* The window on the page starts at 0 0, whatever corner the drawing's own box starts at: a <symbol> is always laid at
+   0 0, so a window that started where the drawing does (42 -32) cut the logo's first bar off on 6,700 pages (the
+   founder's phone, 2026-12-25; docs/LESSONS.md). `npm run test:logos` measures every logo on every kind of page. */
+const boxOf = (vb: string) => { const [, , w, h] = vb.trim().split(/[\s,]+/).map(Number); return `0 0 ${w} ${h}`; };
+const BRAND = WM_SVGS.length ? `<span class="wm">${WM_SVGS.map(([, id, vb]) => `<svg class="${id}" viewBox="${boxOf(vb)}" aria-hidden="true"><use href="/guides/wordmark.svg#${id}"/></svg>`).join("")}</span>` : BRAND_INLINE;
 const FAVICON = (priv.match(/<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>/g) ?? []).join("\n");
 // self-hosted (npm run fonts): no request to Google Fonts, so no third party sees each visit
 const FONTS = "/fonts/fonts.css";
@@ -310,7 +315,7 @@ ${[crumbs, ...o.ld].map(ldTag).join("\n")}
     <a href="${base(l)}/" data-to="forms">${UI.forms[l]}</a>
   </nav>
   <a class="lang" href="${o.alt}" hreflang="${l === "zh" ? "en" : "zh-CN"}">${UI.other[l]}</a>${l === "zh" ? `<a class="lang" href="?script=hans" lang="zh-Hans" data-no-hant>简体</a><a class="lang" href="?script=hant" lang="zh-Hant" data-no-hant>繁體</a>` : `<a class="lang" href="${o.noindex ? o.alt + "?script=hant" : hantPath(o.alt)}" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>`}
-  ${o.ctx?.sale || o.ctx?.renewals ? `<a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="nav_cta">${UI.plan[l]}</a>` : `<a class="btn" href="/app/"${planAttr(l, o.ctx?.place, o.ctx?.biz)} data-track="nav_cta">${UI.plan[l]}</a>`}
+  ${o.ctx?.sale || o.ctx?.renewals ? `<a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="nav_cta">${UI.plan[l]}</a>` : `${planLink(l, "btn", "nav_cta", o.ctx?.place, o.ctx?.biz)}${UI.plan[l]}</a>`}
 </div></header>
 <main id="main">
 <nav class="crumbs wrap" aria-label="Breadcrumb"><ol>${o.crumbs.map(([n, p, to], i) => (i < o.crumbs.length - 1 ? `<li><a href="${p}"${to ? ` data-to="${to}"` : ""}>${esc(n)}</a></li>` : `<li aria-current="page">${esc(n)}</li>`)).join("")}</ol></nav>
@@ -318,7 +323,7 @@ ${o.body}
 <section class="wrap helpful" data-helpful hidden><p>${l === "zh" ? "这一页对您有帮助吗？" : "Was this page helpful?"}</p><button type="button" class="hbtn">${l === "zh" ? "有帮助" : "Yes, it helped"}</button><span class="hcount" aria-live="polite"></span></section>
 ${convert(l, o.ctx ?? {}, o.kind)}
 </main>
-${o.ctx?.sale ? saleLink(o.ctx.sale, l, "dock", "dock_sale") : o.ctx?.renewals ? `<a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${RENEW_CTA[l]}</a>` : `<a class="dock" href="/app/"${planAttr(l, o.ctx?.place, o.ctx?.biz)} data-track="dock_cta">${esc(cityName ? (l === "zh" ? `获取${cityName}的开店方案` : `Get my plan for ${cityName}`) : UI.plan[l])}</a>`}
+${o.ctx?.sale ? saleLink(o.ctx.sale, l, "dock", "dock_sale") : o.ctx?.renewals ? `<a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${RENEW_CTA[l]}</a>` : `${planLink(l, "dock", "dock_cta", o.ctx?.place, o.ctx?.biz)}${esc(cityName ? (l === "zh" ? `获取${cityName}的开店方案` : `Get my plan for ${cityName}`) : UI.plan[l])}</a>`}
 <footer class="foot"><div class="wrap">
   ${sponsors(l)}
   <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
@@ -438,6 +443,13 @@ const appSays = (b: Biz) => APP_SAYS[b.slug] ?? b.name;
 /** On a button that opens the plan in one press (scripts/guides.js): where and what the page is about, as the app reads them. */
 const planAttr = (l: L, place?: Place, biz?: Biz) => ` data-plan="${esc(place ? appPlace(place) : "")}" data-sell="${esc(biz ? t(appSays(biz), l) : "")}"`;
 
+/** Where that button goes: the free plan's own page (/plan, scripts/seo/plan-page.mjs), on this business and this city. A
+ *  business with no list in that city opens it on the city, which offers the ones it has. Not followed: the page is one
+ *  page whatever its address asks for, and 5,000 guides would hand a crawler 2,598 copies of it. */
+const planHref = (l: L, place?: Place, biz?: Biz) => { const has = !!place && placesUsed.includes(place), kind = !!biz && (!has || guides.some(g => g.place === place && g.biz === biz)) && guides.some(g => g.biz === biz);
+  return `${l === "zh" ? "/zh" : ""}/plan?${[kind ? `kind=${biz!.slug}` : "", has ? `city=${place!.slug}` : "", "from=guide"].filter(Boolean).join("&amp;")}`; };
+const planLink = (l: L, cls: string, track: string, place?: Place, biz?: Biz) => `<a class="${cls}" href="${planHref(l, place, biz)}" rel="nofollow"${planAttr(l, place, biz)} data-track="${track}">`;
+
 /** The one conversion on every page: the plan for your exact address, prefilled from the page; on a page about a filing
  *  Placetta sells, that filing (saleBox). */
 function convert(l: L, c: Ctx, kind = "") {
@@ -469,7 +481,18 @@ function convert(l: L, c: Ctx, kind = "") {
 }
 
 const money = (n: number, cur = "USD") => new Intl.NumberFormat("en-US", { style: "currency", currency: cur, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
-const fee = (f: OfficialForm, l: L) => (f.fee === null ? (l === "zh" ? "视情况而定" : "Varies") : f.fee === 0 ? (l === "zh" ? "免费" : "Free") : money(f.fee, f.currency ?? "USD"));
+/** What a fee column says: the amount, the range the form's own note gives, or in two words what sets it (src/forms/fees.ts). */
+const fee = (f: OfficialForm, l: L) => {
+  if (f.fee !== null) return f.fee === 0 ? (l === "zh" ? "免费" : "Free") : money(f.fee, f.currency ?? "USD");
+  const s = feeSays(f), m = (n: number) => money(n, f.currency ?? "USD"); if ("word" in s) return t(s.word, l);
+  const [lo, hi] = s.span; return hi === lo ? m(lo) : hi === undefined ? (l === "zh" ? `${m(lo)} 起` : `From ${m(lo)}`) : l === "zh" ? `${m(lo)} 至 ${m(hi)}` : `${m(lo)} to ${m(hi)}`;
+};
+/** An agency that names no fee, or a rule with nothing to file: neither free in so many words nor a fee that varies. */
+const noFee = (f: OfficialForm) => { const s = feeSays(f); return "word" in s && (s.word === NO_FILING || s.word === NONE_LISTED); };
+/** Nobody here has read it yet: the column sends them to the page that has it. */
+const isUnread = (f: OfficialForm) => { const s = feeSays(f); return "word" in s && s.word === ITS_PAGE; };
+/** The same inside a sentence: the amount or the range, else that it varies. */
+const feeSaid = (f: OfficialForm, l: L) => (f.fee === null && "word" in feeSays(f) ? t(VARIES, l) : fee(f, l));
 const formPath = (f: OfficialForm, l: L) => `${base(l)}/forms/${f.id}.html`;
 const answerPath = (s: string, l: L) => `${base(l)}/answers/${s}.html`;
 const cityPath = (p: Place, l: L) => `${base(l)}/${p.slug}/`;
@@ -518,7 +541,7 @@ const hero = (title: string, dek: string, bits: string[]) => `<header class="her
    opening, and, for Los Angeles and New York City only, the World Bank's building-permit days. No rent, no "verified
    today", no timer: none of those has a source yet. */
 const PERMIT_DAYS: Record<string, number> = { "los-angeles": 68, "new-york-city": 89 };
-const promise = (l: L, city: string, place: Place, biz?: Biz) => `<section class="promise wrap"><a class="btn big" href="/app/"${planAttr(l, place, biz)} data-track="hero_plan">${l === "zh" ? `免费获取${city}的申请清单` : `Get my ${city} permit plan, free`}</a>
+const promise = (l: L, city: string, place: Place, biz?: Biz) => `<section class="promise wrap">${planLink(l, "btn big", "hero_plan", place, biz)}${l === "zh" ? `免费获取${city}的申请清单` : `Get my ${city} permit plan, free`}</a>
 <ul class="pr-points"><li>${l === "zh" ? "无需绑卡" : "No card needed"}</li><li>${l === "zh" ? "每项执照获批后才收 149 美元" : "$149 a license, charged only when it's approved"}</li><li>${l === "zh" ? "未经您批准，绝不提交或付款" : "Nothing filed or paid without your approval"}</li></ul></section>`;
 const costBar = (l: L, slugOf: string, city: string) => {
   const days = PERMIT_DAYS[slugOf];
@@ -538,10 +561,16 @@ const sourcing = (l: L, advice = false) => `<p class="fine">${l === "zh"
   ? `${advice ? "这是一般信息，不是法律或税务意见。" : ""}每项申请都链接到机构官网，事实只取自官方表格和机构页面。各机构要求可能变化，提交前请以机构官网为准。研究由全球研究负责人 Elizabeth von der Leyen 领导。<a href="/editorial.html">我们如何核对来源</a>`
   : `${advice ? "General information, not legal or tax advice. " : ""}Every filing links to the agency's own page, and every fact comes from an official form or agency page. Agency requirements change; check the agency's page before you file. Research led by Elizabeth von der Leyen, Head of Global Research. <a href="/editorial.html">How we source and check these guides</a>`}</p>`;
 const bitsFor = (l: L, n: number) => [`${UI.updated[l]} ${day(l)}`, l === "zh" ? `${n} 项申请` : `${n} filing${n === 1 ? "" : "s"}`, l === "zh" ? "来源：各机构官网" : "Sources: the agencies' own sites"];
+/** What a list costs. A company formed there and one registered from abroad are two ways in, and nobody pays for both: Hong
+ *  Kong's list holds the two, so its total is for the first (2026-12-25: it added them up). */
 function costOf(forms: OfficialForm[]) {
-  const fixed = forms.filter(f => typeof f.fee === "number" && f.fee > 0), free = forms.filter(f => f.fee === 0), varies = forms.filter(f => f.fee === null);
-  return { total: fixed.reduce((s, f) => s + (f.fee as number), 0), fixed, free, varies, cur: forms.find(f => f.currency)?.currency ?? "USD" };
+  const formed = forms.some(f => f.needs?.newEntity && f.fee), fixed = forms.filter(f => typeof f.fee === "number" && f.fee > 0 && !(formed && f.needs?.foreignEntity)), free = forms.filter(f => f.fee === 0), open = forms.filter(f => f.fee === null && !noFee(f)), unread = open.filter(isUnread), varies = open.filter(f => !isUnread(f));
+  return { total: fixed.reduce((s, f) => s + (f.fee as number), 0), fixed, free, varies, unread, cur: forms.find(f => f.currency)?.currency ?? "USD" };
 }
+/** The fees beside the total, in a sentence: how many go by the store, how many only the agency's page gives, how many are free. */
+const restSay = (c: ReturnType<typeof costOf>, l: L, more = true) => { const v = c.varies.length, u = c.unread.length, z = c.free.length, w = more ? " more" : "";
+  return l === "zh" ? [v ? `${more ? "另有 " : ""}${v} 项按场所或业务计算` : "", u ? `${more && !v ? "另有 " : ""}${u} 项见机构官网` : "", z ? `${z} 项免费` : ""].filter(Boolean).join("，")
+    : listEn([v ? `${v}${w} ${v === 1 ? "is" : "are"} set by the space or the business` : "", u ? `${u}${v ? "" : w} ${u === 1 ? "is" : "are"} on the agency's own page` : "", z ? `${z} ${z === 1 ? "is" : "are"} free` : ""].filter(Boolean)); };
 const steps = (forms: OfficialForm[], l: L) => `<ol class="steps">${forms.map((f, i) => `<li id="s${i + 1}"><span class="n" aria-hidden="true">${i + 1}</span><div class="step">
 <h2><a href="${formPath(f, l)}">${esc(t(f.title, l))}</a></h2>
 <p class="by">${esc(t(f.agency, l))}<span>${esc(where(f, l))}</span></p>
@@ -554,7 +583,7 @@ const rail = (forms: OfficialForm[], l: L, extra = "") => {
   return `<aside class="rail"><div class="rail-in">
 <p class="rail-h">${UI.onPage[l]}</p>
 <ol>${forms.map((f, i) => `<li><a role="link" tabindex="0" data-to="s${i + 1}">${esc(t(f.title, l))}</a></li>`).join("")}</ol>
-<div class="sum"><p>${l === "zh" ? "固定政府规费" : "Fixed government fees"}</p><b>${c.total || !c.varies.length ? money(c.total, c.cur) : (l === "zh" ? "视业务而定" : "Varies")}</b><small>${l === "zh" ? `另有 ${c.varies.length} 项视业务而定，${c.free.length} 项免费` : `${c.varies.length} more depend on the business; ${c.free.length} are free`}</small><a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="rail_cta">${UI.plan[l]}</a></div>
+<div class="sum"><p>${l === "zh" ? "固定政府规费" : "Fixed government fees"}</p><b>${c.total || !(c.varies.length + c.unread.length) ? money(c.total, c.cur) : c.varies.length ? (l === "zh" ? "视业务而定" : "Varies") : (l === "zh" ? "见各机构官网" : "On each agency's page")}</b><small>${restSay(c, l, !!c.total)}</small><a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="rail_cta">${UI.plan[l]}</a></div>
 ${extra}
 </div></aside>`;
 };
@@ -711,10 +740,11 @@ const agencyNames = (forms: OfficialForm[], l: L) => [...new Set(forms.map(f => 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const listEn = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 /** The fee picture in one sentence, from the forms' own fees. */
-function feeLine(forms: OfficialForm[], l: L) {
-  const c = costOf(forms);
-  if (l === "zh") return [c.fixed.length ? `有固定金额的政府规费合计约 ${money(c.total, c.cur)}` : "没有固定金额的政府规费", c.varies.length ? `${c.varies.length} 项按场所或业务计算` : "", c.free.length ? `${c.free.length} 项免费` : ""].filter(Boolean).join("，") + "。";
-  const parts = [c.fixed.length ? `the fixed government fees add up to about ${money(c.total, c.cur)}` : "none of them has a fixed government fee", c.varies.length ? `${plural(c.varies.length, "fee is", "fees are")} set by the space or the business` : "", c.free.length ? `${plural(c.free.length, "filing is", "filings are")} free` : ""].filter(Boolean);
+/** short: a page that opens on a second long sentence leaves out the fees only the agency's page gives; its table has them. */
+function feeLine(forms: OfficialForm[], l: L, short = false) {
+  const c = costOf(forms); if (short && (c.fixed.length || c.varies.length)) c.unread = [];
+  if (l === "zh") return [c.fixed.length ? `有固定金额的政府规费合计约 ${money(c.total, c.cur)}` : c.unread.length ? "" : "没有固定金额的政府规费", c.varies.length ? `${c.varies.length} 项按场所或业务计算` : "", c.unread.length ? `${c.unread.length} 项的费用见各机构官网${c.fixed.length || c.varies.length ? "" : "，链接在下方"}` : "", c.free.length ? `${c.free.length} 项免费` : ""].filter(Boolean).join("，") + "。";
+  const parts = [c.fixed.length ? `the fixed government fees add up to about ${money(c.total, c.cur)}` : c.unread.length ? "" : "no government fee is one fixed amount", c.varies.length ? `${plural(c.varies.length, "fee is", "fees are")} set by the space or the business` : "", !c.unread.length ? "" : c.varies.length ? `${c.unread.length} ${c.unread.length === 1 ? "is" : "are"} on the agency's own page` : `${plural(c.unread.length, "fee is", "fees are")} on the agency's own page${c.fixed.length ? "" : ", linked below"}`, c.free.length ? `${plural(c.free.length, "filing is", "filings are")} free` : ""].filter(Boolean);
   const s = listEn(parts);
   return s.charAt(0).toUpperCase() + s.slice(1) + ".";
 }
@@ -974,8 +1004,8 @@ ${byTotal.map(([n, xs]) => `<tr><th scope="row">${money(n, xs[0].c.cur)}</th><td
 </tbody></table></div><p class="fine">${zh ? "取自各机构官网。按场所或业务计算的规费、装修、保险和顾问费用另计。" : "From the agencies' own pages. Fees set by the space or the business, build-out, insurance and advisers are on top."}</p></section>` : "";
   const qa: [string, string][] = [];
   if (general) qa.push([zh ? `在${city}开店需要营业执照吗？` : `Do I need a business license in ${city}?`, zh
-    ? `需要。${city}的${t(general.title, l)}由${t(general.agency, l)}办理。${endDot(t(general.how, l), l)}政府规费：${fee(general, l)}。${general.renews ? endDot(t(general.renews, l), l) : ""}`
-    : `Yes. The filing is the ${lower1(t(general.title, l))}, from ${t(general.agency, l).replace(/^(?:The |(?=City of |County of |Office of ))/, "the ")}. ${endDot(t(general.how, l), l)} Government fee: ${fee(general, l).toLowerCase()}.${general.renews ? " " + endDot(t(general.renews, l), l) : ""}`]);
+    ? `需要。${city}的${t(general.title, l)}由${t(general.agency, l)}办理。${endDot(t(general.how, l), l)}政府规费：${feeSaid(general, l)}。${general.renews ? endDot(t(general.renews, l), l) : ""}`
+    : `Yes. The filing is the ${lower1(t(general.title, l))}, from ${t(general.agency, l).replace(/^(?:The |(?=City of |County of |Office of ))/, "the ")}. ${endDot(t(general.how, l), l)} Government fee: ${feeSaid(general, l).toLowerCase()}.${general.renews ? " " + endDot(t(general.renews, l), l) : ""}`]);
   // what everyone files, then what a restaurant and a shop add: the first thing asked of a city, answered from its guides
   const adds = ["restaurant", "retail-store"].map(slug => gs.find(g => g.biz.slug === slug)).filter((g): g is Guide => !!g).map(g => ({ g, more: g.forms.filter(f => !every.includes(f)) })).filter(x => x.more.length);
   if (every.length && adds.length) qa.push([zh ? `在${city}开店需要哪些执照？` : `What licenses do I need to start a business in ${city}?`, zh
@@ -993,8 +1023,8 @@ ${list}
 ${qa.length ? faqHtml(l, qa) : ""}
 ${near.length ? `<section class="more"><h2>${zh ? "附近城市" : p.country === "US" && US_STATES[stateOf(p)] ? `More cities in ${esc(US_STATES[stateOf(p)].en)}` : `More cities in ${esc(countryName(p.country).en)}`}</h2><ul class="links">${near.map(x => `<li><a href="${cityPath(x, l)}">${esc(x.name[l])}</a></li>`).join("")}</ul></section>` : ""}
 ${sourcing(l)}`;
-  const desc = p.partial || !general ? "" : zh ? `${city}营业执照与许可：${t(general.title, l)}（${fee(general, l)}），以及 ${gs.length} 类业务的完整申请清单、政府规费和续期日期，均附机构官方链接。`
-    : `${city} business license and permits: the ${lower1(t(general.title, l))} (${fee(general, l).toLowerCase()}), then every filing, fee and renewal date for ${gs.length} kinds of business, with the agencies' own links.`;
+  const desc = p.partial || !general ? "" : zh ? `${city}营业执照与许可：${t(general.title, l)}（${feeSaid(general, l)}），以及 ${gs.length} 类业务的完整申请清单、政府规费和续期日期，均附机构官方链接。`
+    : `${city} business license and permits: the ${lower1(t(general.title, l))} (${feeSaid(general, l).toLowerCase()}), then every filing, fee and renewal date for ${gs.length} kinds of business, with the agencies' own links.`;
   return { html, qa, desc, all };
 }
 /* ------------------------------------------------------------ what a form's page says beyond its sheet (2026-12-23)
@@ -1354,7 +1384,7 @@ ${sourcing(l)}
   /* topics in a city */
   for (const tp of topicPages) {
     const city = tp.place.name[l], title = tp.topic.title(city, l);
-    let lead = `${t(tp.topic.dek, l)} ${l === "zh" ? `${city}共 ${tp.forms.length} 项相关申请。${feeLine(tp.forms, l)}` : `${city} has ${plural(tp.forms.length, "filing", "filings")} on this. ${feeLine(tp.forms, l)}`}`;
+    let lead = `${t(tp.topic.dek, l)} ${l === "zh" ? `${city}共 ${tp.forms.length} 项相关申请。${feeLine(tp.forms, l, !!tp.place.partial)}` : `${city} has ${plural(tp.forms.length, "filing", "filings")} on this. ${feeLine(tp.forms, l, !!tp.place.partial)}`}`;
     if (tp.topic.slug === "permit-costs") lead = l === "zh" ? `在${city}，${feeLine(tp.forms, l)}${t(ON_TOP, l)}` : `In ${city}, ${feeLine(tp.forms, l).replace(/^./, ch => ch.toLowerCase())} ${t(ON_TOP, l)}`;
     const desc = `${lead} ${l === "zh" ? `共 ${tp.forms.length} 项申请，附官方链接。` : `${tp.forms.length} filings with official links.`}`.slice(0, 300);
     const body = `${hero(title, [lead, partialNote(tp.place, l)].filter(Boolean).join(" "), [...bitsFor(l, tp.forms.length), ...checkedBit(tp.forms, l)])}
@@ -1448,11 +1478,18 @@ ${more.html}
   const formDesc = (f: OfficialForm, l: L) => { const name = t(f.title, l); return l === "zh" ? `${t(f.agency, l)}的${name}：谁需要办、如何办理、费用、所需时间${f.fields.length ? "和表格逐行说明" : ""}。` : `${name} from ${t(f.agency, l)}: who files it, how, the fee and how long it takes${f.fields.length ? ", with each line of the form" : ""}.`; };
   formDescs[l] = (() => { const n = new Map<string, number>(); for (const x of FORMS) { const k = formDesc(x, l); n.set(k, (n.get(k) ?? 0) + 1); } return n; })();
   formTitles[l] = (() => { const n = new Map<string, number>(); for (const x of FORMS) { const k = formPlainTitle(x, l); n.set(k, (n.get(k) ?? 0) + 1); } return n; })();
-  /* The renewal Placetta sells in one tap (scripts/seo/fda.mjs, its own page): said where people read about that form, with
-     the free way beside it. After the FDA's deadline the page itself says what is left to do. */
-  const oneTap = (ids: string[]) => !ids.includes("fda-ffr") ? "" : l === "zh"
-    ? `<section class="note" data-due="2026-12-31"><h2>2026 年续期截止 12 月 31 日</h2><p>10 月 1 日之前注册的设施今年都须续期，否则注册失效。<a href="/zh/fda-renewal" data-track="guide_fda_renewal">交给快哉办理，99 美元</a>，也可以在 FDA 官网免费自行办理。</p></section>\n`
-    : `<section class="note" data-due="2026-12-31"><h2>The 2026 renewal closes December 31</h2><p>Every facility registered before October 1 renews this year, or its registration expires. <a href="/fda-renewal" data-track="guide_fda_renewal">Have Placetta do it for $99</a>, or do it yourself, free, on the FDA's site.</p></section>\n`;
+  /* What Placetta sells in one tap on a page of its own (scripts/seo/fda.mjs, scripts/seo/delaware.mjs), said where people
+     read about that form, with the free way beside it. Each has its days: a note is taken off the page once its day has
+     passed (data-due), and one that starts later waits for it (data-from; scripts/guides.js), so a page built before
+     December 31 still sends January's reader to the registration. */
+  const oneTap = (ids: string[]) => ids.includes("de-corp-form") ? (l === "zh"
+    ? `<section class="note" data-due="2027-02-26"><h2>公司年报截止 3 月 1 日</h2><p>特拉华州按授权股数寄账单，一千万股为 85,165 美元；用法律允许的另一种方法计算，通常只需 400 美元。<a href="/zh/delaware" data-track="guide_delaware">免费算一算</a>，也可以由快哉填好年报，99 美元。</p></section>\n`
+    : `<section class="note" data-due="2027-02-26"><h2>The yearly report is due March 1</h2><p>The state bills by authorized shares, $85,165 for ten million. Counted the other way the law allows, it's often $400. <a href="/delaware" data-track="guide_delaware">Count yours free</a>, and have the report filled in for $99 if you like.</p></section>\n`)
+    : !ids.includes("fda-ffr") ? "" : l === "zh"
+    ? `<section class="note" data-from="2027-01-01" hidden><h2>错过了 12 月 31 日？须重新注册</h2><p>FDA 将失效的注册视为未注册。<a href="/zh/fda-registration" data-track="guide_fda_registration">交给快哉重新注册，149 美元</a>，FDA 未予确认则全额退还；也可以在 FDA 官网免费自行办理。</p></section>
+<section class="note" data-due="2026-12-31"><h2>2026 年续期截止 12 月 31 日</h2><p>10 月 1 日之前注册的设施今年都须续期，否则注册失效。<a href="/zh/fda-renewal" data-track="guide_fda_renewal">交给快哉办理，99 美元</a>，也可以在 FDA 官网免费自行办理。</p></section>\n`
+    : `<section class="note" data-from="2027-01-01" hidden><h2>Missed December 31? Register again</h2><p>The FDA counts an expired registration as none. <a href="/fda-registration" data-track="guide_fda_registration">Have Placetta register it again for $149</a>, back in full if the FDA doesn't confirm it, or do it yourself, free, on the FDA's site.</p></section>
+<section class="note" data-due="2026-12-31"><h2>The 2026 renewal closes December 31</h2><p>Every facility registered before October 1 renews this year, or its registration expires. <a href="/fda-renewal" data-track="guide_fda_renewal">Have Placetta do it for $99</a>, or do it yourself, free, on the FDA's site.</p></section>\n`;
   for (const f of FORMS) {
     const name = t(f.title, l);
     const plain = formPlainTitle(f, l);
@@ -1474,7 +1511,7 @@ ${f.plain ? `<section><h2>${l === "zh" ? "这是什么" : "What it is"}</h2><p>$
 <div><dt>${l === "zh" ? "机构" : "Agency"}</dt><dd>${esc(t(f.agency, l))}</dd></div>
 <div><dt>${l === "zh" ? "适用地区" : "Where it applies"}</dt><dd>${esc(where(f, l))}</dd></div>
 <div><dt>${l === "zh" ? "办理方式" : "How it's filed"}</dt><dd>${esc(t(METHOD[f.method], l))}</dd></div>
-<div><dt>${l === "zh" ? "费用" : "Fee"}</dt><dd>${fee(f, l)}${f.feeNote ? `<small>${esc(t(f.feeNote, l))}</small>` : ""}</dd></div>
+<div><dt>${l === "zh" ? "费用" : "Fee"}</dt><dd>${f.fee === null && fee(f, "en") === ITS_PAGE.en ? `<a href="${esc(f.info || f.url)}" rel="noopener">${l === "zh" ? "见机构官网" : "On the agency's page"}</a>` : fee(f, l)}${f.feeNote ? `<small>${esc(t(f.feeNote, l))}</small>` : ""}</dd></div>
 ${f.takes ? `<div><dt>${l === "zh" ? "所需时间" : "How long it takes"}</dt><dd>${esc(t(f.takes, l))}</dd></div>` : ""}
 ${f.renews ? `<div><dt>${l === "zh" ? "续期" : "Renewal"}</dt><dd>${esc(t(f.renews, l))}</dd></div>` : ""}
 </dl>
@@ -1522,8 +1559,8 @@ ${users.length ? `<aside class="rail"><div class="rail-in"><p class="rail-h">${l
     if (a.cost) {
       const g = findGuide(a.cost.place, "restaurant")!; const c = costOf(g.forms); forms = g.forms; rel.unshift(g); place = g.place;
       short = l === "zh"
-        ? `${g.place.name.zh}开餐厅的 ${g.forms.length} 项申请中，固定政府规费合计约 ${money(c.total, c.cur)}（${c.fixed.map(f => `${t(f.title, l)} ${money(f.fee as number, c.cur)}`).join("，")}）。另有 ${c.varies.length} 项按场所或业务计算，${c.free.length} 项免费。装修、保险和顾问费用不在其内。`
-        : `Across the ${g.forms.length} filings a restaurant in ${g.place.name.en} makes, the fixed government fees add up to about ${money(c.total, c.cur)} (${c.fixed.map(f => `${lower1(t(f.title, l))} ${money(f.fee as number, c.cur)}`).join(", ")}). ${c.varies.length} more are set by the space or the business, and ${c.free.length} are free. Build-out, insurance and adviser costs are on top.`;
+        ? `${g.place.name.zh}开餐厅的 ${g.forms.length} 项申请中，固定政府规费合计约 ${money(c.total, c.cur)}（${c.fixed.map(f => `${t(f.title, l)} ${money(f.fee as number, c.cur)}`).join("，")}）。${restSay(c, l)}。装修、保险和顾问费用不在其内。`
+        : `Across the ${g.forms.length} filings a restaurant in ${g.place.name.en} makes, the fixed government fees add up to about ${money(c.total, c.cur)} (${c.fixed.map(f => `${lower1(t(f.title, l))} ${money(f.fee as number, c.cur)}`).join(", ")}). ${restSay(c, l)}. Build-out, insurance and adviser costs are on top.`;
     }
     const q = a.q[l];
     const items = forms.map(f => `<li><h3><a href="${formPath(f, l)}">${esc(t(f.title, l))}</a></h3><p class="by">${esc(t(f.agency, l))}<span>${esc(where(f, l))}</span></p><p>${esc(t(f.how, l))}</p>${facts(f, l)}<p class="src"><a href="${esc(f.url)}" rel="noopener">${l === "zh" ? "机构官网" : "The agency's site"}</a></p></li>`).join("");
@@ -1901,21 +1938,35 @@ const data = {
 };
 writeFileSync("site/guides/data.json", JSON.stringify(data)); // its addresses keep .html: the landing page and the guides build their links from them (local servers serve files by name)
 
-/* The landing page's own plan (site/landing.js, "land11"): a visitor types a city and a business and Odelia answers on
-   the page. One small file per city, in both languages, from the same forms and sentences the guides print, so the
+/* The free plan (/plan, src/site/plan.ts; the pay page and the home page read the same files): a business and a city, and
+   every filing is on the page. One small file per city, in both languages, from the same forms and sentences the guides print, so the
    page never states a filing, an agency or a fee the guide doesn't. plan/index.json is the list it matches against. */
 mkdirSync("site/guides/plan", { recursive: true });
 const PLAN_ALIASES: Record<string, string[]> = { "new-york-city": ["nyc", "new york", "manhattan", "brooklyn", "queens", "flushing", "法拉盛", "纽约"], "los-angeles": ["la", "l.a.", "hollywood"], "houston": [] };
-const planCost = (forms: OfficialForm[], l: L) => { const c = costOf(forms); return [c.fixed.length ? money(c.total, c.cur) : "", c.varies.length, c.free.length]; };
+/** The Traditional reader's address of a Chinese guide: its own page, or, for one kept out of search, which has none, the
+ *  Simplified one that turns as it opens (scripts/hant.mjs, hantOnOpen). */
+const inHantAt = (path: string): string => JSON.parse(hantData(JSON.stringify(path), NOINDEX));
+/** What the agency says of its fee, where that's more than the amount beside it. */
+const feeNoteOf = (f: OfficialForm) => (f.feeNote && !/^(?:free|no fee|\$[\d.,]+ (?:filing|application|plan review) fee)\.?$/i.test(f.feeNote.en) ? f.feeNote : undefined);
+/** z: the Traditional of each Chinese sentence of a filing, in the order they stand in it, 0 where the two are written the
+ *  same (src/site/planLink.ts, inHant). A second file a city held these until 2026-12-25: 171 of the 20,000 the host takes. */
+const planHant = (f: OfficialForm) => { const zh = [t(f.title, "zh"), t(f.agency, "zh"), fee(f, "zh"), ...[f.plain ?? f.how, METHOD[f.method], f.takes, f.renews, feeNoteOf(f)].map(x => (x ? t(x, "zh") : ""))].map(s => { const h = toHant(s); return h === s ? 0 : h; }); while (zh.length && !zh[zh.length - 1]) zh.pop(); return zh; };
+/** What the free plan page says about a filing once it's opened (/plan, src/site/plan.ts), in the library's own words:
+ *  its id, what it is (the line a person would say to an owner, else how it's filed), how it's filed, the time, the renewal
+ *  and what sets the fee (n) where the agency states them, the page to file on, the agency's page about it where that's
+ *  another one (w), and whether it comes after opening day (y, the app's own line for that, src/plan/preview.ts AFTER_OPENING). z and s: for a reader of Traditional Chinese; s marks a form whose Chinese
+ *  page is kept out of search, so it has no Traditional one. */
+const planMore = (f: OfficialForm) => { const two = (x?: Bi) => (x ? [t(x, "en"), t(x, "zh")] : undefined), z = planHant(f), form = formPath(f, "zh");
+  return { i: f.id, p: two(f.plain ?? f.how), m: two(METHOD[f.method]), t: two(f.takes), r: two(f.renews), n: two(feeNoteOf(f)), u: new URL(f.url).href, ...(f.info && new URL(f.info).href !== new URL(f.url).href ? { w: new URL(f.info).href } : {}), ...(f.order >= AFTER_OPENING ? { y: 1 } : {}), ...(z.length ? { z } : {}), ...(/#script=hant$/.test(inHantAt(form)) ? { s: 1 } : {}) }; };
+/** The fixed fees added up, how many more depend on the store, how many are free. */
+const planCost = (forms: OfficialForm[], l: L) => { const c = costOf(forms); return [c.fixed.length ? money(c.total, c.cur) : "", c.varies.length + c.unread.length, c.free.length]; };
 for (const p of placesUsed) {
   const gs = guides.filter(g => g.place === p), table: OfficialForm[] = [];
   const at = (f: OfficialForm) => { let i = table.indexOf(f); if (i < 0) i = table.push(f) - 1; return i; };
-  const kinds = Object.fromEntries(gs.map(g => [g.biz.slug, { a: [guideAnswer(g, "en"), guideAnswer(g, "zh")], f: g.forms.map(at), k: agencyNames(g.forms, "en").length, c: planCost(g.forms, "en"), u: [guidePath(g, "en"), guidePath(g, "zh")] }]));
+  const kinds = Object.fromEntries(gs.map(g => [g.biz.slug, { f: g.forms.map(at), k: agencyNames(g.forms, "en").length, c: planCost(g.forms, "en"), u: [guidePath(g, "en"), guidePath(g, "zh"), inHantAt(guidePath(g, "zh"))] }]));
   const planJson = JSON.stringify({ n: [p.name.en, p.name.zh], d: TODAY, partial: !!p.partial,
-    f: table.map(f => [t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh")]), g: kinds });
+    f: table.map(f => [t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh"), planMore(f)]), g: kinds });
   writeFileSync(`site/guides/plan/${p.slug}.json`, planJson);
-  // the same file for /zh-hant, which converts nothing while it loads (site/hant.js; docs/LESSONS.md, 2026-12-10)
-  writeFileSync(`site/guides/plan/${p.slug}.hant.json`, hantData(planJson, NOINDEX));
 }
 // ready plans the landing page offers by name: the first of each pair that exists
 const PLAN_READY: [string, string][] = [["los-angeles", "milk-tea-shop"], ["new-york-city", "restaurant"], ["houston", "hot-pot-restaurant"], ["san-francisco", "tech-office"], ["los-angeles", "furniture-showroom"], ["new-york-city", "nail-salon"], ["houston", "warehouse-3pl"], ["seattle", "coffee-shop"]];
@@ -1950,6 +2001,31 @@ for (const l of ["en", "zh"] as const) {
 writeFileSync("site/guides/plan/wall.json", JSON.stringify({ d: TODAY, read: wall.map(x => x.seen).sort().pop(), n: wall.length, agencies: new Set(wall.map(x => x.f.agency.en)).size, sites: new Set(wall.map(x => new URL(x.f.proof!.read).host.replace(/^www\./, ""))).size,
   bands: [0, 1, 2, 3, 4].map(b => wall.filter(x => x.band === b).length), countries: new Set(wall.map(x => wallNation(x.f)).filter(Boolean)).size }));
 
+/* The American offices whose own pages have been read, by place (/government, site/government.js): a buyer finds their
+   city, county or state and sees which of its pages Odelia has read, the sentence she took from each and the day. The
+   same rows as the wall, so nothing is claimed here that the wall can't show. Cities and counties are one file, the
+   states another, fetched only when a state is picked. */
+const OFFICE_ST: Record<string, string> = { NYC: "NY", LA: "CA", HOU: "TX", LVC: "NV", CLK: "NV", LACU: "CA" };
+const officeState = (w: string) => (w === "LOU" ? "LA" : w !== "LA" && US_STATES[w] ? w : "");
+type Office = { slug: string; en: string; zh: string; st: string; kind: "city" | "county" | "state"; rows: string[][] };
+const offices = new Map<string, Office>();
+for (const { f, seen } of wall) {
+  if (!inUS(f) || f.where === "US") continue;
+  const own = officeState(f.where), st = own || OFFICE_ST[f.where] || COUNTIES[f.where]?.state || (CITIES.find(c => c.code === f.where) as { state?: string } | undefined)?.state;
+  if (!st || !US_STATES[st]) continue;
+  const en = own ? US_STATES[st].en : (COUNTIES[f.where]?.en ?? where(f, "en")), zh = own ? US_STATES[st].zh : (COUNTIES[f.where]?.zh ?? where(f, "zh")), key = slug(own ? en : `${en} ${st}`);
+  if (!offices.has(key)) offices.set(key, { slug: key, en, zh, st, kind: own ? "state" : /County\b/.test(en) ? "county" : "city", rows: [] });
+  offices.get(key)!.rows.push([t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh"), f.proof!.quote, f.proof!.read, seen]);
+}
+// a page whose proof is a whole sentence comes before one proved by the words of a link ("Signs - Sign Permit Application")
+const says = (q: string) => (q.trim().split(/\s+/).length > 6 ? 0 : 1);
+for (const o of offices.values()) o.rows.sort((a, b) => says(String(a[6])) - says(String(b[6])));
+const officeList = [...offices.values()].sort((a, b) => a.en.localeCompare(b.en)), officeRows = (k: boolean) => Object.fromEntries(officeList.filter(o => (o.kind === "state") === k).map(o => [o.slug, o.rows]));
+mkdirSync("site/guides/offices", { recursive: true });
+writeFileSync("site/guides/offices/local.json", JSON.stringify({ d: TODAY, states: Object.fromEntries(Object.entries(US_STATES).map(([k, v]) => [k, [v.en, v.zh]])),
+  places: officeList.map(o => [o.slug, o.en, o.zh, o.st, o.kind, o.rows.length, new Set(o.rows.map(r => r[2])).size, o.rows.map(r => r[8]).sort().pop()]), rows: officeRows(false) }));
+writeFileSync("site/guides/offices/states.json", JSON.stringify({ d: TODAY, rows: officeRows(true) }));
+
 const indexed = (g: Guide) => !dupGuide.has(g);
 // dated by its pages' last change, not by the day it was built: a build on the next day (in UTC) with nothing changed
 // wrote a new date here, and push.sh's unpinned build and CI's pinned one disagreed on the file (2026-12-09)
@@ -1964,8 +2040,8 @@ for (const l of ["en", "zh"] as L[]) {
   const text = (a: (typeof ANSWERS)[number]) => {
     if (!a.cost) return clean(a.a[l]);
     const g = findGuide(a.cost.place, "restaurant")!, c = costOf(g.forms);
-    return l === "zh" ? `${g.place.name.zh}开餐厅的 ${g.forms.length} 项申请中，固定政府规费合计约 ${money(c.total, c.cur)}；另有 ${c.varies.length} 项按场所或业务计算，${c.free.length} 项免费。`
-      : `Across the ${g.forms.length} filings a restaurant in ${g.place.name.en} makes, the fixed government fees add up to about ${money(c.total, c.cur)}; ${c.varies.length} more depend on the space or business and ${c.free.length} are free.`;
+    return l === "zh" ? `${g.place.name.zh}开餐厅的 ${g.forms.length} 项申请中，固定政府规费合计约 ${money(c.total, c.cur)}；${restSay(c, l)}。`
+      : `Across the ${g.forms.length} filings a restaurant in ${g.place.name.en} makes, the fixed government fees add up to about ${money(c.total, c.cur)}; ${restSay(c, l)}.`;
   };
   const items = ANSWERS.map(a => ({ a, path: answerPath(a.slug, l), dd: NEXT_DATES[answerPath(a.slug, l)] }))
     .sort((x, y) => (y.dd?.p ?? "").localeCompare(x.dd?.p ?? "") || (y.dd?.d ?? "").localeCompare(x.dd?.d ?? "")).slice(0, 50);
@@ -2003,7 +2079,7 @@ Updated ${LAST_CHANGE}. Source: ${ORIGIN}/guides/. Publisher: Placetta (${ORIGIN
 
 ## Answers
 ${ANSWERS.map(a => {
-  if (a.cost) { const g = findGuide(a.cost.place, "restaurant")!; const c = costOf(g.forms); return `### ${a.q.en}\nAcross the ${g.forms.length} filings a restaurant in ${g.place.name.en} makes, the fixed government fees add up to about ${money(c.total, c.cur)}; ${c.varies.length} more depend on the space or business and ${c.free.length} are free. ${ORIGIN}${answerPath(a.slug, "en")}`; }
+  if (a.cost) { const g = findGuide(a.cost.place, "restaurant")!; const c = costOf(g.forms); return `### ${a.q.en}\nAcross the ${g.forms.length} filings a restaurant in ${g.place.name.en} makes, the fixed government fees add up to about ${money(c.total, c.cur)}; ${restSay(c, "en")}. ${ORIGIN}${answerPath(a.slug, "en")}`; }
   return `### ${a.q.en}\n${clean(a.a.en)} ${ORIGIN}${answerPath(a.slug, "en")}`;
 }).join("\n\n")}
 

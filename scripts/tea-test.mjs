@@ -81,9 +81,12 @@ for (const [w, h, path, wide, name] of [[320, 660, "/index.html", 0, "320 wide"]
   const r = await p.evaluate(async ({ first, run }) => {
     let q = [], t = performance.now(); window.requestAnimationFrame = (f) => q.push(f); window.cancelAnimationFrame = () => {};
     const on = () => document.querySelectorAll("#thPath li.on").length, wait = () => new Promise((r) => setTimeout(r, 34));
+    // the page hears of a scroll on the browser's own next frame, which on a busy machine comes later than 34 ms: wait for that, not for a time
+    const to = (y) => new Promise((r) => { if (Math.abs(scrollY - y) < 1) { r(); return; } addEventListener("scroll", () => r(), { once: true }); setTimeout(r, 5000); scrollTo(0, y); });
     const play = (ms) => { let n = on(), same = 0; for (let i = 0; i < 3000 && same < 1600; i++) { t += ms; const f = q; q = []; f.forEach((x) => x(t)); const m = on(); same = m === n ? same + ms : 0; n = m; } return n; };
-    await wait(); const ends = [], rates = [1000 / 30, 1000 / 60, 1000 / 75, 1000 / 90, 1000 / 120, 1000 / 144];
-    for (let i = 0; i < 200; i++) { const ms = rates[i % rates.length]; scrollTo(0, first + run * .9 * (.55 + .4 * ((i * .618) % 1))); await wait(); const m = play(ms); scrollTo(0, first + run - 4); await wait(); ends.push([m, play(ms), Math.round(1000 / ms)]); }
+    await to(first + run * .3); for (let k = 0; k < 100 && !play(16); k++) await wait();   // the card is on the screen and the page has seen that it is
+    const ends = [], rates = [1000 / 30, 1000 / 60, 1000 / 75, 1000 / 90, 1000 / 120, 1000 / 144];
+    for (let i = 0; i < 200; i++) { const ms = rates[i % rates.length]; await to(first + run * .9 * (.55 + .4 * ((i * .618) % 1))); const m = play(ms); await to(first + run - 4); ends.push([m, play(ms), Math.round(1000 / ms)]); }
     return ends;
   }, { first, run });
   const shut = r.filter((x) => x[1] !== 8);

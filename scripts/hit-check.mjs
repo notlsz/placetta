@@ -95,6 +95,46 @@ const taps = p => p.evaluate(async MIN => {
   return out;
 }, MIN);
 
+/** The one button a desk has (src/Desk.tsx) is on the first screen whole, over the chat bar and the tabs, for each thing
+ *  that waits: until 2026-12-25, with a browser's bars showing (this phone's 664 px), "Review and approve" sat half under
+ *  the chat bar, and the first question's Next was under it altogether. And whatever the title says: the sample's are
+ *  short, and the first real workspace's ran three lines and pushed the button back under it, so each thing is measured
+ *  again with titles up to the longest one there is (120 letters), in English and Chinese, on four phones. Returns the
+ *  ones that aren't. */
+const PHONES = [[390, 664], [390, 844], [360, 640], [320, 568]];
+const LONG = ["Ask the city for its building permit fees and how long the plan review takes, then send the drawings to the county as well", "请向市政府询问门店装修许可的费用和审核时间，然后把图纸一并寄给县环境卫生部门审核，再确认开业之前还要交哪些费用"];
+const roomOf = (p, title) => p.evaluate(title => {
+  const q = document.querySelector("#dk-q"), go = document.querySelector(".dk-act .pill.ink"), ready = !!q?.closest(".dk-ready"), was = q && [q.textContent, q.className, document.documentElement.lang];
+  if (!go || (title && !ready)) return null;
+  if (title) { q.textContent = title; q.className = title.length > (/[㐀-鿿]/.test(title) ? 26 : 60) ? "long" : ""; if (/[㐀-鿿]/.test(title)) document.documentElement.lang = "zh-Hans"; }
+  const bar = [...document.querySelectorAll(".dockbar .c-edge")].map(e => e.getBoundingClientRect()).filter(x => x.width > innerWidth * .6 && x.top > innerHeight / 2)[0];
+  const over = [...document.querySelectorAll("nav")].map(e => e.getBoundingClientRect()).filter(x => x.width > innerWidth * .6 && x.top > innerHeight / 2).map(x => x.top);
+  // over the chat bar the page fades for 24 px: a button in it looks half gone
+  const top = Math.min(innerHeight - 8, ...over.map(x => x - 8), ...(bar ? [bar.top - 24] : [])), thing = document.querySelector(".dk-r > :is(.dt, .sv)")?.getBoundingClientRect(), shelf = document.querySelector(".dk-shelf")?.getBoundingClientRect(), act = document.querySelector(".dk-act").getBoundingClientRect();
+  const r = { name: go.textContent.trim(), of: q?.textContent.trim() ?? "", room: Math.round(top - go.getBoundingClientRect().bottom), thing: thing ? Math.round(thing.height) : 999, clear: !shelf || shelf.top >= act.bottom - 1 };
+  if (title) { q.textContent = was[0]; q.className = was[1]; document.documentElement.lang = was[2]; }
+  return r;
+}, title);
+let measured = 0;
+const firstScreens = async p => {
+  const out = [], size = p.viewportSize();
+  for (let i = 0; i < 6; i++) {
+    if (i) { const later = p.locator(".dk-act .lnk", { hasText: /^(Later|稍后)/ }).first(); if (!(await later.count())) break; await later.click(); await p.waitForTimeout(450); }
+    for (const [w, h] of PHONES) {
+      await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(120);
+      await p.evaluate(() => (document.querySelector("main") ?? document.scrollingElement).scrollTo(0, 0)); await p.waitForTimeout(80);
+      for (const title of [null, LONG[0].slice(0, 64), LONG[0].slice(0, 90), LONG[0], LONG[1].slice(0, 27), LONG[1]]) {
+        const r = await roomOf(p, title); if (!r) continue; measured++;
+        const at = `${w}x${h}, "${r.of.length > 60 ? r.of.slice(0, 57) + "..." : r.of}"`;
+        if (r.room < 0) out.push(`${at}: "${r.name}" is ${-r.room}px too low for the first screen`);
+        else if (!r.clear) out.push(`${at}: "${r.name}" lies over the small sheets`);
+        else if (r.thing < 60) out.push(`${at}: what the button is for is ${r.thing}px high`);
+      }
+    }
+  }
+  await p.setViewportSize(size);
+  return out;
+};
 let failed = 0, moved = 0, checked = 0;
 const ctx = await context(URL_), page = await ctx.newPage();
 const ctxB = BEFORE && await context(BEFORE), pageB = ctxB && await ctxB.newPage();
@@ -116,6 +156,7 @@ for (const path of PAGES) {
   }
   await page.evaluate(() => scrollTo(0, 0));
   const rows = await taps(page);
+  if (!path) { const low = await firstScreens(page); failed += low.length; for (const l of low) console.log(`home: ${l}`); }
   checked += rows.length;
   const bad = rows.filter(r => r.wrapped ? !r.ok : r.miss.length);
   const tight = rows.filter(r => r.shared?.length);
@@ -128,5 +169,6 @@ for (const path of PAGES) {
   if (!bad.length && !tight.length) console.log(`${label}: ${rows.length} link${rows.length === 1 ? "" : "s"}, every one takes a 44px tap`);
 }
 await browser.close();
+if (measured) console.log(`\nthe one button on Home: ${measured} first screens measured`);
 console.log(`\n${checked} links on ${PAGES.length} pages: ${failed ? failed + " miss" : "none miss"}${BEFORE ? `; ${moved ? moved + " moved" : "nothing moved"}` : ""}`);
 process.exit(failed || moved ? 1 : 0);

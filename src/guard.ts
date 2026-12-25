@@ -142,6 +142,8 @@ export const sensitiveTopic = (t: string) => SENSITIVE.test(String(t ?? "").repl
 
 /** "By hand": the line is answered, and the signer writes it on the printed copy (an SSN, an ITIN, a passport number).
  *  It counts as filled, nothing is printed in that box, and the format checks before approval leave it alone. */
+/** A line for a number Placetta never takes: the signer writes it by hand. */
+export const SECRET_LINE = /\b(ssn|social security|itin)\b/i;
 export const BY_HAND = /^(by hand|written by hand|(the )?signer (writes|fills)( it)?( in)? by hand|手写|由签署人手写|签署人手写)\.?$/i;
 export const SECRET_WHY = "Placetta never keeps a Social Security number or ITIN, or a driver's license, passport or ID number. Write \"By hand\" on that line: the signer writes the number on the signed copy (or \"Foreign\" when there is none).";
 export const SECRET_NOTE: Bi = B("Placetta never keeps a Social Security number or ITIN, or a driver's license, passport or ID number. Write \"By hand\" here; the signer writes it on the signed copy.", "快哉从不保存社会安全号、ITIN、驾照号、护照号或身份证号。此处请填“By hand”，由签署人在签字件上手写。");

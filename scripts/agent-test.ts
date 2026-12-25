@@ -22,7 +22,9 @@ import { momentsFor, type RunLog } from "../src/replay";
 import { applyVerdict } from "../src/harness";
 import { family, proven } from "../src/jobs";
 import { applyChange, confirmChange, normalizeState, type Step } from "../src/core";
+import { eastLine } from "../src/geo/eastLine";
 import { addressFact, confirmFact, factContactWhat, factStores, factToStore, labelSaysWhose } from "../src/storeContact";
+import { docStores } from "../src/storeDocs";
 import { addUsed, sourceLinks, usedBy } from "../src/sources";
 import { apiModel, DOCS_PER_RUN, factFor, liveAgent, makeTools, messagesModel, pdfPages, READ_ONLY, rules, runAll, runTool, type Block, type Made, type Role, type Services } from "../src/live";
 import { MAX_TOOLS, tokenLimit, TOKEN_LIMIT_DEFAULT } from "../supabase/functions/agent-run/limits";
@@ -77,7 +79,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { econTests } from "./econ-test";
 import { edgeTests } from "./edge-test";
 import type { Actor } from "../src/security/policy";
-import { ruleMatches as ownerRuleMatches, addRule, allowOptions, allowRule, autoOk, denyRule, untilFor, HOUSE_MAX, houseBrief, houseCheck, jobsDone, markSecond, planApprovalId, runMode, secondStep, workPrompt } from "../src/autonomy";
+import { ruleMatches as ownerRuleMatches, addRule, allowOptions, allowRule, autoOk, denyRule, untilFor, HOUSE_MAX, houseBrief, houseCheck, jobsDone, markSecond, pinStore, planApprovalId, runMode, secondStep, workPrompt } from "../src/autonomy";
 import { addUndo, undoRun } from "../src/rewind";
 import { deadlineEvents, fire, matches as ruleMatches, noticeText, validRule, type Notice } from "../src/businessRules";
 import { commandsFor, expandCommand, matchCommands } from "../src/commands";
@@ -798,7 +800,7 @@ async function writing() {
     json: () => ({ fields: [{ label: "Premises address", value: "136-20 Roosevelt Ave, Flushing, NY 11354", quote: "Premises: 136-20 Roosevelt Ave, Flushing, NY 11354" }, { label: "Business name", value: "Lucky Leaf Tea LLC", quote: "made up words" }], facts: [{ label: "Lease ends", value: "2031-08-31", quote: "Term ends 2031-08-31" }] }),
     script: [
       () => ask(["draft_document", { title: "Landlord consent request", content: letter, file_name: "landlord-consent.docx", application_id: "a1", checklist_item: "c0" }], ["draft_document", { title: "x", content: letter, application_id: "a1", checklist_item: "c9" }], ["draft_document", { title: "Short", content: "too short" }]),
-      () => ask(["draft_message", { to: "Wang (contractor)", message: "Can you send the signed hood installation invoice by Friday?", title: "Ask the contractor for the hood invoice" }], ["send_email", { to: "landlord at example", subject: "Consent", body: "Hi" }], ["send_email", { to: "landlord@example.com", subject: "Consent letter", body: "Please sign the attached consent letter.", title: "Ask the landlord for consent" }]),
+      () => ask(["draft_message", { to: "Wang (contractor)", message: "Can you send the signed hood installation invoice by Friday?", title: "Ask the contractor for the hood invoice" }], ["send_email", { to: "landlord at example", subject: "Consent", body: "Hi" }], ["send_email", { to: "landlord@example.com", subject: "Consent letter", body: "Please sign the attached consent letter.", title: "Ask the landlord for consent" }], ["draft_message", { to: "events@members-club.example", message: "Subject: Group dinners for your members\n\nHello,\n\nWe open in spring and would like to host you.", title: "First note to the members' club" }]),
       () => ask(["add_calendar_event", { title: "Pre-permit inspection", date: "2026-11-20", application_id: "a1" }], ["find_files", { query: "lease" }]),
       c => ask(["import_file", { source: "gdrive", file_id: (c.out("find_files").files as { id: string }[])[0].id, application_id: "a1", checklist_item: "c1" }], ["get_income", { year: 1999 }], ["get_income", { year: 2025 }], ["get_bank", { days: 400 }], ["get_bank", { days: 30 }]),
       () => say("Drafted the consent letter and attached it, queued the contractor message and the landlord email for your approval, added the inspection to your calendar, imported the lease and read last year's income."),
@@ -812,6 +814,8 @@ async function writing() {
   ok(!callNamed(r, "draft_document")[2].ok, "a document needs its full text");
   const msg = w.approvals.find(a => a.kind === "send" && a.data?.some(d => d.value.includes("hood")));
   ok(msg, "draft_message puts the message up for approval");
+  const club = w.approvals.find(a => a.title.en === "First note to the members' club");
+  eq(club?.data?.map(d => [d.id, d.value]), [["to", "events@members-club.example"], ["subject", "Group dinners for your members"], ["msg", "Hello,\n\nWe open in spring and would like to host you."]], "a subject typed on the message's first line goes on the email's own line");
   const se = callNamed(r, "send_email");
   ok(!se[0].ok && /email address/.test(se[0].out), "send_email without an address is an error");
   ok(w.approvals.some(a => a.kind === "send" && a.data?.some(d => d.value === "landlord@example.com")), "send_email waits for approval");
@@ -4445,6 +4449,31 @@ async function addressByFact() {
   ok(upMv.w.approvals[0]?.change?.op === "move_store" && upMv.w.stores![0].address === TK, "update_store abroad: another street is still a move on its card");
   const upAskTk = await agent({ ws: { ...tk.w, controls: { autonomy: "ask" as const } }, prompt: "3rd floor.", script: [() => ask(["update_store", { store_id: "tk", address: "2-1-1 Dogenzaka 3F, Shibuya", city: "Tokyo", country: "Japan" }]), () => say("Done.")] });
   eq([upAskTk.w.approvals.map(a => a.change?.op), upAskTk.w.stores![0].address], [["held"], TK], "Ask me first: the floor added abroad waits on the changes card");
+
+  // item 107: the address written in its own script on one line, largest place first, with no commas
+  const JA = "東京都渋谷区道玄坂2-1-1";
+  eq([eastLine(JA), eastLine("〒150-0043 東京都渋谷区道玄坂2-1-1")?.post, eastLine("大阪府大阪市北区梅田1-1")?.units, eastLine("上海市浦东新区世纪大道100号")?.units, eastLine("广东省深圳市南山区科技园路1号")?.units, eastLine("서울특별시 강남구 테헤란로 152")?.units, eastLine("日本東京都渋谷区道玄坂2-1-1")?.country],
+    [{ units: ["東京都", "渋谷区"], street: "道玄坂2-1-1", sep: "", line: JA }, "〒150-0043", ["大阪府", "大阪市", "北区"], ["上海市", "浦东新区"], ["广东省", "深圳市", "南山区"], ["서울특별시", "강남구"], "日本"],
+    "a one-line address in Japanese, Chinese or Korean is cut where its own place words end, largest first");
+  eq(["在东京开奶茶店", "我们在上海市有2家店", "东京都", "東京都渋谷区", "Tokyo, Japan", "136-20 Roosevelt Ave, Flushing, NY 11354", "東京都渋谷区道玄坂2-1-1, Japan"].map(x => eastLine(x)), [null, null, null, null, null, null, null],
+    "a sentence, a count, a city alone, a place with no number, a line in Latin letters and a line already between commas are no such address");
+  const jaFix = await go({ label: "Address", value: JA }, tokyo), jp = callNamed(jaFix, "remember")[0];
+  ok(jp.ok && jaFix.w.stores![0].address === `${JA}, Japan` && line(jaFix.w, "tax") === `${JA}, Japan` && line(jaFix.w, "health") === `${JA}, Japan` && !jaFix.w.approvals.length && jaFix.w.apps.find(a => a.id === "health")!.status === "draft",
+    "abroad, in its own script: a store with only its city takes the street from the one line, as typed, and its open forms do too", [jp.parsed, jaFix.w.stores![0].address]);
+  const jaPost = await go({ label: "Address", value: `〒150-0043 ${JA}` }, tokyo);
+  ok(jaPost.w.stores![0].address === `〒150-0043 ${JA}, Japan`, "the postal code written before it is kept", jaPost.w.stores![0].address);
+  const jaFloor = await go({ label: "Address", value: `${JA} 3階` }, jaFix.w), jaSame = await go({ label: "Address", value: JA }, jaFix.w);
+  ok(jaFloor.w.stores![0].address === `${JA} 3階, Japan` && !jaFloor.w.approvals.length && jaSame.w.stores![0].address === `${JA}, Japan` && !jaSame.w.approvals.length, "a floor added is a fix, the same line again changes nothing", [jaFloor.w.stores![0].address, jaSame.w.approvals.length]);
+  const jaGinza = await go({ label: "Address", value: "東京都中央区銀座5-1" }, jaFix.w), jg = jaGinza.w.approvals[0];
+  ok(jg?.change?.op === "move_store" && jg.change.city === "Tokyo" && jg.change.country?.en === "Japan" && jg.change.address === "中央区銀座5-1" && jaGinza.w.stores![0].address === `${JA}, Japan`, "another street there is a move card, its street in the line's own order, and nothing changes before it", jg?.change);
+  const jaLatin = await go({ label: "Address", value: JA }, tk.w);
+  ok(jaLatin.w.approvals[0]?.change?.op === "move_store" && jaLatin.w.stores![0].address === TK, "the same place in another script is not proven the same street: it asks, on the move card");
+  const jaUs = await go({ label: "Address", value: JA }, one), jaUsLand = await go({ label: "Address", value: `日本${JA}` }, one);
+  ok(!jaUs.w.approvals.length && jaUs.w.stores![0].address === OLD && jaUsLand.w.approvals[0]?.change?.country?.en === "Japan" && jaUsLand.w.stores![0].address === OLD, "a US store moves abroad only by a country written, 日本 before the line counts as written", [jaUs.w.approvals.length, jaUsLand.w.approvals[0]?.change]);
+  const sh = workspace({ ...tokyo, stores: [st("sh", "Shanghai", "Shanghai, China", ["tax", "health"])] }), shFix = await go({ label: "地址", value: "上海市浦东新区世纪大道100号" }, sh);
+  ok(shFix.w.stores![0].address === "上海市浦东新区世纪大道100号, China" && line(shFix.w, "tax") === "上海市浦东新区世纪大道100号, China", "in Chinese too: 上海市浦东新区世纪大道100号 goes on the Shanghai store", shFix.w.stores![0].address);
+  const twoEast = workspace({ ...tokyo, stores: [st("tk", "Tokyo", `${JA}, Japan`, ["tax", "health"]), st("sh", "Shanghai", "Shanghai, China", [])] }), pickEast = await go({ label: "Address", value: `${JA} 3階` }, twoEast);
+  ok(pickEast.w.stores![0].address === `${JA} 3階, Japan` && pickEast.w.stores![1].address === "Shanghai, China", "two stores abroad: the one on that street takes it", pickEast.w.stores!.map(s => s.address));
 }
 async function contactByFact() {
   console.log("\n# A phone or hours remembered as a fact: one store takes it, several are asked about");
@@ -4577,9 +4606,86 @@ async function contactByFactForStore() {
   const permit = await agent({ ws: twoJob, prompt: "Add the city's sign permit.", child: child.child, script: [() => ask(["prepare_application", { name: "Sign permit", agency: "City of San José Planning", level: "city" }]), () => say("Added.")] } as Parameters<typeof agent>[0]);
   const added = permit.w.apps.find(a => a.name.en === "Sign permit");
   ok(!!added && (permit.w.stores![1].apps ?? []).includes(added.id) && !(permit.w.stores![0].apps ?? []).includes(added.id), "a store's job: a city permit with no store named goes under its store", callNamed(permit, "prepare_application")[0].out);
+  // item 106: under Ask me first, a store's bot's change with no store named is read and held as the job's store's
+  {
+    const askJob = { ...twoJob, controls: { autonomy: "ask" as const } } as Workspace, SJ_STE = "1 N First St Ste 200, San Jose, CA 95113";
+    const upJob = (input: Record<string, unknown>, ws: Workspace = askJob, o: Record<string, unknown> = child) => agent({ ws, prompt: "Add Suite 200 to our address.", script: [() => ask(["update_store", input]), () => say("Waiting for approval.")], ...o } as Parameters<typeof agent>[0]);
+    const ste = await upJob({ address: "1 N First St Ste 200", city: "San Jose", state: "CA" });
+    const card = ste.w.approvals.find(a => a.change?.op === "held"), calls = card?.change?.op === "held" ? card.change.calls : [];
+    ok(!!card && ste.w.stores![1].address === "1 N First St, San Jose, CA 95113" && ste.w.stores![0].address === fl.address && callNamed(ste, "update_store")[0].parsed?.waiting_for_owner_approval === true,
+      "Ask me first, a store's job: a suite with no store_id among two stores waits on the changes card, nothing changed yet", [ste.w.approvals.map(a => a.change?.op), ste.w.stores!.map(s => s.address)]);
+    ok(calls.length === 1 && calls[0].input.store_id === "sj" && /San Jose/.test(card?.does[0]?.en ?? ""), "the held call names the job's store, and the card says which store", [calls, card?.does]);
+    if (card) {
+      const ap = await agent({ ws: ste.w, prompt: "/apply " + card.id, script: [] });
+      ok(ap.w.stores![1].address === SJ_STE && ap.w.stores![0].address === fl.address && !ap.w.approvals.some(a => a.id === card.id), "approved later with no job running, the suite goes on San Jose alone", [ap.w.stores!.map(s => s.address), textOf(ap)]);
+    }
+    const seats = await agent({ ws: askJob, prompt: "We seat 40 here.", ...child, script: [() => ask(["update_store", { seats: 40 }]), () => say("Waiting.")] } as Parameters<typeof agent>[0]);
+    const sc = seats.w.approvals.find(a => a.change?.op === "held"), sa = sc ? await agent({ ws: seats.w, prompt: "/apply " + sc.id, script: [] }) : seats;
+    ok(seats.w.stores![1].seats === undefined && sa.w.stores![1].seats === 40 && sa.w.stores![0].seats === undefined, "seats held in a store's job are that store's once approved (before, the approval ran with no store and changed nothing)", [textOf(sa), sa.w.stores!.map(s => s.seats)]);
+    const ph = await agent({ ws: askJob, prompt: "Our number is (408) 555-0142.", ...child, script: [() => ask(["remember", { label: "Phone", value: "(408) 555-0142" }]), () => say("Waiting.")] } as Parameters<typeof agent>[0]);
+    const pc = ph.w.approvals.find(a => a.change?.op === "held"), pa = pc ? await agent({ ws: ph.w, prompt: "/apply " + pc.id, script: [] }) : ph;
+    ok(pa.w.stores![1].phone === "(408) 555-0142" && pa.w.stores![0].phone === OLD && pa.w.facts.find(f => f.label.en === "Phone")?.value.en === OLD, "a phone held in a store's job goes on that store once approved, not on the business or the other store", [pa.w.stores!.map(s => s.phone), textOf(pa)]);
+    const nev = { ...twoJob, controls: { rules: [{ id: "n1", kind: "deny" as const, action: "stores" as const, target: "San Jose", label: same("Never change the San Jose store"), at: "2026-12-24T00:00:00Z" }] } } as Workspace;
+    const stop = await agent({ ws: nev, prompt: "We seat 40 here.", ...child, script: [() => ask(["update_store", { seats: 40 }]), () => say("Stopped.")] } as Parameters<typeof agent>[0]);
+    ok(!callNamed(stop, "update_store")[0].ok && stop.w.stores![1].seats === undefined, "a Never on the San Jose store stops its own bot's change with no store named", callNamed(stop, "update_store")[0].out);
+    const flBot = await agent({ ws: nev, prompt: "We seat 40 here.", child: { job: "job-sj", store: "fl" }, script: [() => ask(["update_store", { seats: 40 }]), () => say("Saved.")] } as Parameters<typeof agent>[0]);
+    ok(callNamed(flBot, "update_store")[0].ok && flBot.w.stores![0].seats === 40, "and not Flushing's bot");
+    const lord = { label: "Landlord phone", value: NEW }, fed = { official_form_id: "irs-ss4" };
+    ok(pinStore(two, undefined, "update_store", { seats: 4 }).store_id === undefined && pinStore(two, "sj", "update_store", { store_id: "fl" }).store_id === "fl" && pinStore(two, "sj", "remember", lord).store_id === undefined
+      && pinStore(two, "sj", "remember", { label: "Hours", value: "9-5" }).store_id === "sj" && pinStore(two, "sj", "prepare_application", { name: "Sign permit", agency: "City", level: "city" }).store_id === "sj"
+      && pinStore(two, "gone", "update_store", { seats: 4 }).store_id === undefined && pinStore(two, "sj", "add_deadline", { title: "x" }).store_id === undefined && pinStore(two, "sj", "prepare_application", fed).store_id === undefined,
+      "which calls take the job's store: the main Odelia's, a named store, somebody else's phone, a federal form and other tools are left as they are");
+  }
   ok(!labelSaysWhose(two, "Phone") && !labelSaysWhose(two, "Address") && !labelSaysWhose(two, "地址") && !labelSaysWhose(two, "营业时间") && labelSaysWhose(two, "Mailing address") && labelSaysWhose(two, "Flushing address") && labelSaysWhose(two, "Landlord phone") && labelSaysWhose(two, "Legal name"), "which labels say whose they are");
   ok(ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "Flushing" } as never, "remember", { label: "Flushing phone", value: NEW }, two) && !ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "Flushing" } as never, "remember", { label: "San Jose phone", value: NEW }, two),
     "a Never on changing the Flushing store stops this way in too, and only for that store");
+  // item 105: a store's bot's reads with no store named read its own store; the main Odelia's still read every store
+  {
+    const read = (tool: string, input: Record<string, unknown> = {}, o: Record<string, unknown> = child) => agent({ ws: twoJob, prompt: "Where do we stand?", script: [() => ask([tool, input]), () => say("Here it is.")], ...o } as Parameters<typeof agent>[0]).then(r => callNamed(r, tool)[0]);
+    const SJ = "San Jose, First St", FL = "Flushing, Main St";
+    const chk = await read("store_checks"), chkAll = await read("store_checks", {}, {});
+    const names = (c: typeof chk) => new Set(((c.parsed?.checks ?? []) as { store: string }[]).map(k => k.store));
+    ok(chk.ok && chk.parsed?.only_store === SJ && names(chk).size === 1 && names(chk).has(SJ), "a store's job: store_checks with no store_id reads its store alone, and says so", chk.parsed);
+    ok(names(chkAll).has(FL) && names(chkAll).has(SJ) && chkAll.parsed?.only_store === undefined, "without a store's job, store_checks still reads every store (the test would pass without item 105 only here)");
+    const prog = await read("check_progress"), progAll = await read("check_progress", {}, {});
+    const progApps = (c: typeof prog) => ((c.parsed?.applications ?? []) as { id: string }[]).map(a => a.id);
+    ok((prog.parsed?.store as { id?: string } | undefined)?.id === "sj" && progApps(prog).join() === "sj-health" && prog.parsed?.only_store === SJ, "a store's job: check_progress reads its store's applications only", prog.parsed);
+    ok(progApps(progAll).length === 2 && progAll.parsed?.store === undefined, "without a store's job, check_progress reads both stores");
+    const stand = await read("where_we_stand"), standAll = await read("where_we_stand", {}, {});
+    ok(stand.ok && !JSON.stringify(stand.parsed?.places).includes("Flushing") && !/New York/.test(JSON.stringify(stand.parsed?.places)) && stand.parsed?.only_store === SJ, "a store's job: where_we_stand stands for its store's place alone", stand.parsed);
+    ok(/New York|Flushing/.test(JSON.stringify(standAll.parsed?.places)), "without a store's job, where_we_stand names every place", standAll.parsed);
+    const val = await read("value_report");
+    ok(val.ok && val.parsed?.store === SJ && val.parsed?.stores === undefined, "a store's job: value_report is its store's", val.parsed);
+    const rec = await read("city_records"), recAll = await read("city_records", {}, {});
+    ok(rec.ok && rec.parsed?.address === sj.address, "a store's job: city_records with no store or address reads its store's address", rec.parsed);
+    ok(!recAll.ok, "without a store's job, city_records with nothing named still asks for a store or an address");
+    const other = await read("store_checks", { store_id: "fl" });
+    ok(names(other).size === 1 && names(other).has(FL) && other.parsed?.only_store === undefined, "a store's job: store_id given still reads that store", other.parsed);
+  }
+  // item 128: a store's bot's find_documents leads with its own store's documents and marks the other stores'
+  {
+    const doc = (id: string, name: string, at: string, app?: string, tag = "Uploaded") => ({ id, name, kind: "pdf" as const, size: 100, by: "you" as const, at, tag: same(tag), ...(app ? { app } : {}) });
+    const docs = [doc("d-fl", "flushing-lease.pdf", "2026-12-20T00:00:00Z"), doc("d-q", "Queens certificate.pdf", "2026-12-19T00:00:00Z"), doc("d-zh", "法拉盛租约.pdf", "2026-12-18T00:00:00Z"),
+      doc("d-sjapp", "lease.pdf", "2026-12-17T00:00:00Z", "sj-health"), doc("d-biz", "lease-guaranty.pdf", "2026-12-16T00:00:00Z"), doc("d-sj", "san-jose-lease.pdf", "2026-12-01T00:00:00Z"),
+      doc("d-first", "first-aid-certificate.pdf", "2026-11-30T00:00:00Z"), doc("d-ca", "california-sellers-permit.pdf", "2026-11-29T00:00:00Z")];
+    const ws = { ...twoJob, docs } as Workspace;
+    const whose = docStores(ws);
+    ok(whose.get("d-fl") === "fl" && whose.get("d-q") === "fl" && whose.get("d-zh") === "fl" && whose.get("d-sjapp") === "sj" && whose.get("d-sj") === "sj" && whose.get("d-ca") === "sj" && whose.get("d-biz") === "" && whose.get("d-first") === "",
+      "whose a document is: by its application, the store's own name, a place only its address is in (Queens, 法拉盛, California); a street word or nothing is the business's", [...whose]);
+    const nyTwo = { ...ws, stores: [fl, { ...sj, id: "bk", name: same("Brooklyn, Court St"), address: "100 Court St, Brooklyn, NY 11201" }] } as Workspace;
+    ok(docStores(nyTwo, [doc("x", "new-york-state-tax.pdf", "2026-12-01T00:00:00Z")]).get("x") === "", "a place both stores are in (New York) is neither's");
+    const find = (o: Record<string, unknown>, q = "lease") => agent({ ws, prompt: "Pull up our lease.", script: [() => ask(["find_documents", { query: q }]), () => say("Here.")], ...o } as Parameters<typeof agent>[0]).then(r => callNamed(r, "find_documents")[0]);
+    type Row = { name: string; store?: string; other_store?: string };
+    const sjFind = await find(child), sjRows = (sjFind.parsed?.documents ?? []) as Row[];
+    ok(sjFind.ok && sjRows.map(d => d.name).join() === "lease.pdf,san-jose-lease.pdf,lease-guaranty.pdf,flushing-lease.pdf" && sjFind.parsed?.only_store === "San Jose, First St",
+      "San Jose's job: its two leases first (the newest of all is Flushing's), then the business's, then Flushing's last", sjRows.map(d => d.name));
+    ok(sjRows[0].store === "San Jose, First St" && sjRows[2].store === "whole business" && sjRows[3].other_store === "Flushing, Main St" && sjRows[3].store === undefined, "each is marked: this store's, the business's, another store's", sjRows);
+    const flRows = ((await find({ child: { job: "job-sj", store: "fl" } })).parsed?.documents ?? []) as Row[];
+    ok(flRows[0].name === "flushing-lease.pdf" && flRows[0].store === "Flushing, Main St" && flRows.slice(-2).every(d => d.other_store === "San Jose, First St"), "Flushing's job: Flushing's lease first, San Jose's two marked as San Jose's", flRows.map(d => [d.name, d.other_store]));
+    const main = await find({}), mainRows = (main.parsed?.documents ?? []) as Row[];
+    ok(mainRows.map(d => d.name).join() === "flushing-lease.pdf,lease.pdf,lease-guaranty.pdf,san-jose-lease.pdf" && mainRows.every(d => d.store === undefined && d.other_store === undefined) && main.parsed?.only_store === undefined,
+      "the main Odelia's find_documents is as it was: newest first, nothing marked (the test would pass without item 128 only here)", mainRows.map(d => d.name));
+  }
 }
 // A store's phone or hours said to Odelia (docs/AUTONOMY.md item 78, 2026-12-19): update_store takes them and the
 // correction reaches the store and every open line that held the old one, in one call, as the store's page does.

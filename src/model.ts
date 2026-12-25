@@ -349,7 +349,9 @@ export type Workspace = {
 /** The plan a new workspace starts with: what and where the person typed, when, and how many permits the registry listed.
  *  filled: the form lines filled from the signup answers (src/plan/prefill.ts); win: the application put up for approval
  *  at sign-up, if one was; ms: from the signup press to the plan on Home, recorded once by Home. */
-export type FirstPlan = { at: string; what: string; where: string; whereZh?: string; apps: number; opening?: string; projectedOpen?: string; filled?: number; win?: string; ms?: number;
+export type FirstPlan = { at: string; what: string; where: string; whereZh?: string; /** when only the ZIP says whose steps apply (src/plan/town.ts) */ zip?: string; /** the city the first line named, when the address was in another town and the plan went with it */ moved?: string; /** the town the address names, when it isn't known whether it licenses its own shops */ unsure?: string; /** what the plan was made with beside its line, so it can be made again for another town */ made?: import("./plan/preview").PreviewOptions; apps: number; opening?: string; projectedOpen?: string; filled?: number; win?: string; ms?: number;
+  /** What's due every year once it runs (California's $800 LLC tax), by form: beside the permits, never one of them. */
+  yearly?: string[];
   /** Beyond the permits (src/plan/also.ts): conditional filings, labels, workplace rules and what an agency decides, each
    *  line with its sources; `why` says whether the labels are because the business makes, imports or sells its products. */
   also?: AlsoLine[]; why?: "manufactures" | "imports" | "sells" };
@@ -730,7 +732,7 @@ export const SAMPLE: Workspace = /* @__PURE__ */ (() => ({
       does: [B("The county plan check can't be filed without them, and it sets your opening date", "缺少这两份文件就无法提交县政府的图纸审查，而它决定了您的开业日期")],
     },
     {
-      id: "a-staff", kind: "send", title: B("Text 4 staff about food handler cards", "短信提醒 4 名员工办理食品从业人员卡"), action: B("Approve & send", "批准并发送"),
+      id: "a-staff", kind: "send", title: B("Text 4 staff about food handler cards", "短信提醒 4 名员工办理食品从业人员卡"), action: B("Approve & send", "批准发送"),
       does: [B("Send one text to each person below from your shop's number", "以门店号码给下方每人发送一条短信"), B("Collect their cards as they reply and add them to the checklist", "收到回复后收集证书并加入清单")],
       data: [
         F("to", "To", "收件人", "C. Ortiz, D. Nguyen, E. Chen, F. Patel"), F("from", "From", "发件人", "Moonleaf Tea, (408) •••-0192"),
