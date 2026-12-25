@@ -182,7 +182,7 @@ html[lang^="zh"] .hero h1 { word-break: keep-all; max-width: 13em; letter-spacin
 .pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 40px; border-radius: 999px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: background .2s, opacity .2s; }
 .pill.primary { padding: 0 8px 0 17px; background: var(--sky); color: var(--ink); }
 .pill.primary:hover:not(:disabled) { background: var(--hover-sky); }
-.pill.ink { padding: 0 8px 0 18px; background: var(--ink); color: var(--on-ink); }
+.pill.ink { padding: 0 18px; background: var(--ink); color: var(--on-ink); }   /* its arrow is gone (fine.css), so its words sit in the middle */
 .pill.ink:hover:not(:disabled) { background: var(--ink-hover); }
 .pill.quiet { gap: 6px; padding: 0 15px; background: var(--mist2); color: var(--ink); }
 .pill.quiet:hover:not(:disabled) { background: var(--hover-mist); }
@@ -705,7 +705,7 @@ dd.src-q { border-left: 0; padding: 0; margin: 0; }
 .ap-hand ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.45; color: var(--ink2); }
 .kv.data > div { grid-template-columns: 172px minmax(0, 1fr); border-radius: 12px; }
 .kv.data dd { font-size: 14.5px; }
-.m-body .files { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.m-body .files { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
 .m-f { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px 16px 30px; border-top: 1px solid var(--line); background: var(--card2); }
 .m-f p { margin: 0; max-width: 40ch; font-size: 12.5px; color: var(--ink3); }
 .m-btns { display: flex; gap: 8px; flex: none; }
@@ -1032,7 +1032,7 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 /* ------------------------------ sign in and onboarding ------------------------------ */
 .gate { min-height: 100%; display: flex; flex-direction: column; background: radial-gradient(1200px 600px at 50% -200px, #E1E9F4 0%, rgba(225, 238, 252, .5) 45%, rgba(var(--w), 0) 75%) no-repeat, var(--bg); }
 .gate-top { display: flex; align-items: center; justify-content: space-between; padding: 22px 28px; color: var(--ink); }
-.gate-main { flex: 1; display: grid; place-items: center; padding: 20px 16px 40px; }
+.gate-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 20px 16px 40px; }
 .gate-card { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(420px, 100%); text-align: center; }
 .gate-card.wide { width: min(640px, 100%); text-align: left; align-items: stretch; }
 .gate-card h1 { margin: 6px 0 0; font: 400 34px/1.12 var(--display); letter-spacing: -.035em; }
@@ -1690,7 +1690,7 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .sh-row.hi { background: var(--sky-wash); box-shadow: 0 0 0 2px var(--blue); }
 .sh-btn { align-self: flex-end; margin-top: 8px; padding: 7px 18px; border-radius: 8px; background: var(--ink); color: var(--on-ink); font-size: 12.5px; }
 .sh-ok { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in oklab, #3F9A62 16%, transparent); color: #2F7D4F; }
-.sh-note { position: absolute; right: 10px; bottom: 8px; font-style: normal; font-size: 11px; color: var(--ink3); }
+.shot .sh-note { position: absolute; right: 10px; bottom: 8px; font-style: normal; font-size: 11px; color: var(--ink3); }
 .shot.sm { pointer-events: none; }
 .shot.draw.sm { width: 256px; height: 168px; transform: scale(.25); transform-origin: 0 0; }
 .shot.blank { display: grid; place-items: center; min-height: 240px; padding: 30px; background: var(--mist); text-align: center; }
@@ -2027,6 +2027,9 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 /* Onboarding in one line */
 .onb input.onb-line { height: 58px; font-size: 18px; padding: 0 18px; border-radius: 16px; }
 .onb .chips.ex { margin-top: -8px; }
+/* five answers: three and two, never four and one; two by two on a phone, with "not sure" across both */
+.onb .more-box .chips:has(> :nth-child(5):last-child) { display: grid; grid-template-columns: repeat(3, max-content); }
+@media (max-width: 480px) { .onb .more-box .chips:has(> :nth-child(5):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .onb .more-box .chips > :nth-child(5):last-child { grid-column: 1 / -1; } }
 .onb .chips.ex .chip { font-size: 13px; color: var(--ink2); }
 /* Still needed: every missing line and document in one list, any order, each one Odelia can be asked to find */
 .still .sec-h { align-items: center; }

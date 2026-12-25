@@ -236,7 +236,7 @@ section("uploads: a Chinese PDF that names a standard character map is read");
   const task = pdfjs.getDocument({ data: bytes.slice(), verbosity: 0 }), opened = await task.promise;
   ok(typeof (opened as { destroy?: unknown }).destroy !== "function" ? !/void doc\.destroy\(/.test(render) && (render.match(/task\.destroy\?\.\(\)/g) ?? []).length === 2 : true, "the reader closes a PDF the way this pdf.js closes one (never doc.destroy(), which it doesn't have)");
   await task.destroy();
-  ok(/cMapUrl: BASE \+ "cmaps\/"/.test(render) && /cMapPacked: true/.test(render) && (render.match(/getDocument\(\{ data: bytes\.slice\(\), \.\.\.OPEN \}\)/g) ?? []).length === 2, "the app opens every PDF with the maps");
+  ok(/cMapUrl: BASE \+ "cmaps\/"/.test(render) && /cMapPacked: true/.test(render) && (render.match(/getDocument\(/g) ?? []).length >= 3 && (render.match(/getDocument\(\{ data: bytes\.slice\(\), \.\.\.OPEN \}\)/g) ?? []).length === (render.match(/getDocument\(/g) ?? []).length, "the app opens every PDF with the maps");
   ok(/\["wasm", "standard_fonts", "cmaps"\]/.test(vite) && fs.existsSync(root + "cmaps/UniGB-UCS2-H.bcmap") && fs.existsSync(root + "cmaps/Adobe-GB1-UCS2.bcmap"), "the build ships the maps next to the app");
   const pages = fs.readFileSync("src/pages.tsx", "utf8");
   ok(/if \(unread\.length\) upload\("", "", unread, "facts"\);/.test(pages) && !/Add it under Documents/.test(pages), "a file Business facts can't read goes to Documents itself, for its facts; the person is never told to take it there");

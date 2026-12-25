@@ -167,14 +167,14 @@ export function AppArtifact({ a }: { a: Application }) {
 }
 
 /** Centered dialog: the only surface with a shadow. Esc and the backdrop close it. */
-export function Modal({ label, onClose, children, wide }: { label: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+export function Modal({ label, onClose, children, wide, className }: { label: string; onClose: () => void; children: ReactNode; wide?: boolean; className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   // Escape closes this window and nothing under it: the key is marked handled, so the drawer below (Sheet) leaves it
   // (Dec 5: closing Odelia's browser with Escape closed the licence drawer under it too)
   useLayer(box, e => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); onClose(); } });
   const el = (
     <div className="scrim" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={box} className={"modal" + (wide ? " wide" : "")} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>
+      <div ref={box} className={"modal" + (wide ? " wide" : "") + (className ? " " + className : "")} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>
     </div>
   );
   // on the page itself, not inside whatever card opened it: a replay opened from a filing in the chat was clipped by the
@@ -183,12 +183,12 @@ export function Modal({ label, onClose, children, wide }: { label: string; onClo
 }
 
 /** Right-hand sheet for an application. */
-export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ label, onClose, children, className }: { label: string; onClose: () => void; children: ReactNode; className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   useLayer(box, e => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".modal, .voice")) onClose(); });
   return (
     <div className="scrim right" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={box} className="sheet" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>
+      <div ref={box} className={"sheet" + (className ? " " + className : "")} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>
     </div>
   );
 }

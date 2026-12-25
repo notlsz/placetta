@@ -2,7 +2,12 @@ import { checkAddress, RULE_LABEL } from "./forms/addressCheck";
 import { docsMissing, isOpen, shortName as stepShort, waitLine, waitsOn } from "./turn";
 import { FilingChargeSection } from "./FilingCharge";
 import { canFill, onlineOnly, ONLINE_ONLY } from "./forms/canFill";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Ask, FOLLOWS, fileLine, onDesk, valuesOn } from "./Desk";
+import { letters, readied } from "./firstAnswers";
+import { askLine, follows, nearOf } from "./plain";
+import { OnDesk, Slip, slipRows, slipTitle, thingOfApproval } from "./DeskThing";
+import { SheetPages, SheetView } from "./SheetView";
 import { signSpotOf } from "./forms/fill";
 import { signRule } from "./forms/esign";
 import { billLaterNote } from "./forms/billLater";
@@ -37,7 +42,7 @@ import { OdeliaBrowser, embedUrl } from "./OdeliaBrowser";
 import { cardFiles, SENDS_MAIL } from "./sendFiles";
 import { FileCard, I, LevelTag, Modal, Pill, Sheet, StatusChip, feeText, feeTotal } from "./ui";
 import { INK, RouteLine } from "./pages";
-import { audit, filingBlockers, setCheck } from "./core";
+import { audit, filingBlockers, setCheck, isBlank } from "./core";
 import { findItAsk } from "./StillNeeded";
 import { clockDays, clockLine } from "./staffClock";
 import { B } from "./bi";
@@ -92,6 +97,21 @@ export function AppDrawer({ id, tab, edit, version, onTab, onClose }: { id: stri
     if (s && m && s.scrollTop > m.offsetTop) s.scrollTop = m.offsetTop;
   };
   const a = ws.apps.find(x => x.id === id);
+  /* An application opens on its form: the agency's own page with what's on it, beside everything about it (a phone has it
+     over its lines). Touch a line on the paper, or its row, and it's asked in plain words; the letters land as typed. */
+  const wide = useWide(1100), sheet = !!a && onDesk(a), [line, setLine] = useState<string | null>(null), [text, setText] = useState("");
+  const typed = line && text.trim() ? { [line]: text } : {}, penOk = !!a && !["approved", "review", "filing"].includes(a.status);
+  const pen = (lid: string | null) => {
+    const v = lid ? a?.fields.find(f => f.id === lid)?.value ?? "" : "";
+    setLine(lid); setText(BY_HAND.test(v) || isBlank(v) ? "" : v);
+    if (lid && tab !== "form") onTab("form");   // a line touched while reading the fees: its question is on the form's tab
+    if (lid) requestAnimationFrame(() => { const s = scroller.current, m = tabMark.current; if (s && m && s.scrollTop !== m.offsetTop) s.scrollTo({ top: m.offsetTop, behavior: "smooth" }); });
+  };
+  useEffect(() => { setLine(null); setText(""); }, [id]);
+  // a phone opens it at the form: its name and the tabs stay on top, the rest about it is a scroll up
+  useLayoutEffect(() => { const s = scroller.current, m = tabMark.current; if (s && m && sheet && !wide && tab === "form") s.scrollTop = m.offsetTop; }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // "Edit first" on an approval, or an application just started: straight to the first line still empty
+  useEffect(() => { const f = edit && sheet && penOk ? a?.fields.find(x => isBlank(x.value) && askLine(a.official!, x.id)) : undefined; if (f) pen(f.id); }, [id, edit]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!a) return null;
   const talk = team.openCount({ kind: "app", id });
   const appr = ws.approvals.find(x => x.app === id && x.kind !== "upload");
@@ -112,8 +132,8 @@ export function AppDrawer({ id, tab, edit, version, onTab, onClose }: { id: stri
     { k: "receipt", l: cloud?.filings.some(x => x.app_id === a.id && x.status !== "canceled") ? (zh ? "证明" : "Proof") : t("tab_receipt") },
     { k: "comments", l: zh ? "评论" : "Comments", n: talk ? String(talk) : undefined },
   ];
-  return (
-    <Sheet label={b(a.name)} onClose={onClose}>
+  const facts = (
+    <>
       <div className={"sh-top sh-pin" + (mini ? " mini" : "")}>
         <span className="sh-chips"><LevelTag l={a.level} /><StatusChip s={a.status} a={a} /></span>
         <b className="sh-mini" aria-hidden={!mini}>{b(a.name)}</b>
@@ -154,7 +174,8 @@ export function AppDrawer({ id, tab, edit, version, onTab, onClose }: { id: stri
       <div className="sh-body">
         {tab === "progress" && <Progress a={a} />}
         {tab === "check" && <Checklist a={a} />}
-        {tab === "form" && <FormPreview key={a.id + String(edit)} a={a} startEdit={edit} version={version} />}
+        {tab === "form" && sheet && <LinePen a={a} line={line} text={text} setText={setText} pen={pen} ok={penOk} wide={wide} />}
+        {tab === "form" && <FormPreview key={a.id + String(edit && !sheet)} a={a} startEdit={edit && !sheet} version={version} sheet={sheet} line={line} pen={sheet && penOk ? pen : undefined} />}
         {tab === "fees" && <Fees a={a} />}
         {tab === "receipt" && <ProofPanel a={a} fallback={<Receipt a={a} />} />}
         {tab === "comments" && <AppComments a={a} />}
@@ -173,7 +194,47 @@ export function AppDrawer({ id, tab, edit, version, onTab, onClose }: { id: stri
           <Pill kind="ink" disabled={busy} onClick={fillAndFile}>{WHO_SAYS[who].act[lang]}</Pill>
         </footer>
       ) : null}
+    </>
+  );
+  if (!sheet || !wide) return <Sheet label={b(a.name)} onClose={onClose}>{facts}</Sheet>;
+  return (
+    <Sheet label={b(a.name)} onClose={onClose} className="sh-desk">
+      <SheetPages key={a.id} official={a.official!} values={{ ...valuesOn(a), ...typed }} lang={lang} focus={line} every={penOk} onPick={penOk ? pen : undefined} label={zh ? `${a.name.zh}，机构原表格` : `${a.name.en}, the agency's own form`} />
+      <div className="sh-side">{facts}</div>
     </Sheet>
+  );
+}
+
+/** Wide enough for the paper and the words beside it. */
+function useWide(min: number): boolean {
+  const q = `(min-width: ${min}px)`, read = () => typeof window !== "undefined" && !!window.matchMedia?.(q).matches, [on, set] = useState(read);
+  useEffect(() => { const m = window.matchMedia?.(q), f = () => set(read()); m?.addEventListener?.("change", f); return () => m?.removeEventListener?.("change", f); }, [q]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return on;
+}
+
+/** The touched line, asked beside the paper it's on; then the next empty one, until they stop. */
+function LinePen({ a, line, text, setText, pen, ok, wide }: { a: Application; line: string | null; text: string; setText: (v: string) => void; pen: (id: string | null) => void; ok: boolean; wide: boolean }) {
+  const { lang, ws, editWs, editFields, busy, cloud } = useApp(), zh = lang === "zh", q = line ? askLine(a.official!, line, nearOf(ws, cloud?.email)) : null, f = a.fields.find(x => x.id === line);
+  const vals = { ...valuesOn(a), ...(line && text.trim() ? { [line]: text } : {}) };
+  const save = (typed: string) => {
+    if (!line) return;
+    const v = q?.put?.(typed) ?? typed;
+    const next = { ...valuesOn(a), [line]: v }, more = follows(a.official, next, ws), from = a.fields.findIndex(x => x.id === line);
+    editFields(a.id, { [line]: v });
+    // what follows from it, and the approval's words once less is left to write by hand; nothing when the line wasn't
+    // saved (a workspace on hold takes no edits)
+    editWs(w => w.apps.find(x => x.id === a.id)?.fields.find(y => y.id === line)?.value === f?.value ? w : readied({ ...w, apps: w.apps.map(x => (x.id !== a.id ? x : { ...x, fields: x.fields.map(y => (more[y.id] ? { ...y, value: more[y.id], from: FOLLOWS } : y)) })) }, a.id));
+    const open = [...a.fields.slice(from + 1), ...a.fields.slice(0, from)].find(x => isBlank(x.value) && !more[x.id] && x.id !== line && askLine(a.official!, x.id));
+    pen(open?.id ?? null);
+  };
+  return (
+    <div className={"lp" + (line ? " on" : "")}>
+      {!wide && <SheetView official={a.official!} values={vals} lang={lang} focus={line} how={line ? "close" : "whole"} live={false} onPick={ok ? pen : undefined} label={zh ? `${a.name.zh}，机构原表格` : `${a.name.en}, the agency's own form`} />}
+      {q ? <Ask lang={lang} id={q.id} q={q.q} hint={q.hint?.[lang]} as={q.as} picks={q.picks} lead={q.lead} other={q.other} auto={q.auto} value={text} onValue={setText} check={letters} onNext={save} busy={busy} next={B("Save", "保存")}>
+        <button type="button" className="lnk quiet" onClick={() => pen(null)}>{zh ? "完成" : "Done"}</button>
+      </Ask> : line && f ? <p className="lp-hand"><b>{f.label[lang]}</b> {zh ? "这一栏由签署人在签字时手写，快哉从不保存。" : "The signer writes this one by hand when they sign. Placetta never stores it."} <button type="button" className="lnk quiet" onClick={() => pen(null)}>{zh ? "知道了" : "OK"}</button></p>
+        : ok ? <p className="lp-tip"><I.pencil /><span>{zh ? "点表格上的任意一栏即可填写或修改。" : "Touch any line on the form to fill it in or change it."}</span></p> : null}
+    </div>
   );
 }
 
@@ -391,7 +452,8 @@ function AwayRow({ a, field }: { a: Application; field: string }) {
   );
 }
 
-function FormPreview({ a, startEdit, version }: { a: Application; startEdit: boolean; version?: number }) {
+/** `sheet`: the form itself is open beside or over these lines; `pen` asks the line whose row is touched. */
+function FormPreview({ a, startEdit, version, sheet, line, pen }: { a: Application; startEdit: boolean; version?: number; sheet?: boolean; line?: string | null; pen?: (id: string) => void }) {
   const { b, t, lang, say, editFields, downloadApp, cloud } = useApp();
   const [making, setMaking] = useState(false);
   const canEdit = !["approved", "review"].includes(a.status) && a.fields.length > 0;
@@ -434,7 +496,7 @@ function FormPreview({ a, startEdit, version }: { a: Application; startEdit: boo
             {off.info !== (off.pdf ?? off.url) && <a className="pill quiet sm" href={off.info} target="_blank" rel="noopener noreferrer">{lang === "zh" ? "机构说明" : "Agency page"}<I.ext /></a>}
           </div>
           {/* the agency's own form as filled, page by page, with its versions; or, for a filing only taken online, the answers as a plain page */}
-          {canFill(off) && a.fields.some(f => f.value) && <FilledStatus a={a} version={version} />}
+          {canFill(off) && a.fields.some(f => f.value) && <FilledStatus a={a} version={version} bare={sheet} />}
           {!canFill(off) && onlineOnly(off) && a.fields.length > 0 && <OnlineAnswers a={a} />}
         </div>
       )}
@@ -442,7 +504,7 @@ function FormPreview({ a, startEdit, version }: { a: Application; startEdit: boo
         <div className="paper-h"><span>{b(a.agency)}</span><b>{b(a.form ?? a.name)}</b></div>
         <dl>
           {a.fields.map(f => (
-            <div key={f.id} className={f.value ? "" : "empty"}>
+            <div key={f.id} className={[!f.value && "empty", pen && !edit && "pen", line === f.id && "is-lit"].filter(Boolean).join(" ")} onClick={pen && !edit ? e => { if (!(e.target as HTMLElement).closest("button, a, input, select, textarea")) pen(f.id); } : undefined}>
               <dt>{b(f.label)}</dt>
               <dd>
                 {edit ? <FieldEdit f={f} value={vals[f.id] ?? ""} onValue={x => setVals(v => ({ ...v, [f.id]: x }))} onEnter={save} label={b(f.label)} options={off?.fields.find(x => x.id === f.id)?.options} />
@@ -537,6 +599,15 @@ export function ApproveModal({ id, onClose }: { id: string; onClose: () => void 
   // Sign once: the signature this owner adopted, placed with this one tap where the agency takes an electronic signature
   const [saved, setSaved] = useState<{ by: string } | null>(null);
   const [redraw, setRedraw] = useState(false);
+  const [lit, setLit] = useState<string | null>(null);   // the line pointed at, on the list or on the paper
+  const small = typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 899px)").matches, column = useRef<HTMLDivElement>(null);
+  useEffect(() => {   // on a phone: the answer in the middle of the screen is the line the paper shows
+    const rows = small ? [...(column.current?.querySelectorAll<HTMLElement>(".on-paper") ?? [])] : [];
+    if (!rows.length || typeof IntersectionObserver !== "function") return;
+    const seen = new Set<Element>(), io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); const mid = rows.find(r => seen.has(r)); setLit(mid ? mid.id.slice(5) : null); }, { rootMargin: "-62% 0px -30% 0px" });
+    rows.forEach(r => io.observe(r));
+    return () => io.disconnect();
+  }, [small, id]);
   const allow = useRef<(() => void) | null>(null);   // Always allow, ticked on this card (src/AllowRule.tsx): added on approve
   useEffect(() => {
     const ap = ws.approvals.find(x => x.id === id), app0 = ap?.app ? ws.apps.find(x => x.id === ap.app) : undefined;
@@ -569,11 +640,17 @@ export function ApproveModal({ id, onClose }: { id: string; onClose: () => void 
   const held = app && a.kind === "file" ? holdsFor(ws, app.id, daysFromNow(0)).filter(x => !x.kind.startsWith("line.") && !x.kind.startsWith("read.") && x.kind !== "ready.missing") : [];
   const blocked = left.empty.length + left.missing.length + pf.errors.length + held.length > 0 || !gate.ok || (!!risk && riskBlocks(risk, override));
   const zh = lang === "zh";
-  return (
-    <Modal label={b(a.title)} onClose={onClose} wide>
+  // the filing itself beside the decision: the agency's own form with these answers on it (src/SheetView.tsx)
+  const paper = app && a.kind === "file" && onDesk(app) ? app : null;
+  // no page of the agency's to draw, and room beside the words: the message as they'll get it (edited here, it changes
+  // there), the lines that go into the agency's site, or its bill
+  const slip = !paper && !small && app && a.kind === "file" && app.fields.length > 0 ? app : null, thing = !paper && !small && !slip && (a.kind === "send" || a.kind === "pay" || (a.kind === "change" && !!a.data?.length)) ? thingOfApproval(a, app, lang, { files: atts }) : null;
+  const two = !!(paper || slip || thing), promise = <>{t("ap_note")} {cloud ? (a.kind === "file" ? t("ap_team") : "") : t("ap_sim")}</>;
+  const side = (
+    <>
       <header className="m-h">
         <span className="m-eyebrow"><I.lock />{t("ap_title")}</span>
-        <h2>{b(a.title)}</h2>
+        <h2>{b(paper ? fileLine(paper) : a.title)}</h2>
         <p>{[a.agency && b(a.agency), app?.form && b(app.form)].filter(Boolean).join(lang === "zh" ? "。" : ". ")}</p>
         <p className="appr-tx ap-route"><RouteLine a={a} app={app} noFaster={!!app && a.kind === "file" && choices(app).length > 0} /></p>
         <button type="button" className="icbtn close" onClick={onClose} aria-label={t("close")}><I.x /></button>
@@ -615,11 +692,11 @@ export function ApproveModal({ id, onClose }: { id: string; onClose: () => void 
           <h3>{t("ap_does")}</h3>
           <ol className="does">{a.does.map((d, i) => <li key={i}>{b(d)}</li>)}{app && a.kind === "file" && (() => { const x = expediteStep(app); return x ? <li data-expedite-step="">{b(x)}</li> : null; })()}</ol>
         </section>
-        <section>
+        {!slip && <section>
           <h3>{a.kind === "send" ? (zh ? "发送内容（可直接修改）" : "What will be sent (edit it here)") : t("ap_data")}</h3>
           {a.kind === "send"
             ? <SendFields a={a} />
-            : <dl className="kv data">{data.filter(f => !(a.kind === "file" && BY_HAND.test(f.value.trim()))).map(f => <div key={f.id} className={f.confirm ? "est" : undefined}><dt>{b(f.label)}</dt><dd>{f.value || t("empty")}{f.confirm && <em className="est-tag">{zh ? "待确认" : "Estimate"}</em>}</dd></div>)}</dl>}
+            : <dl className="kv data">{data.filter(f => !(a.kind === "file" && BY_HAND.test(f.value.trim()))).map(f => <div key={f.id} id={"ap-l-" + f.id} className={[f.confirm && "est", paper && "on-paper", lit === f.id && "is-lit"].filter(Boolean).join(" ") || undefined} onMouseEnter={paper ? () => setLit(f.id) : undefined} onClick={paper ? () => setLit(f.id) : undefined}><dt>{b(f.label)}</dt><dd>{f.value || t("empty")}{f.confirm && <em className="est-tag">{zh ? "待确认" : "Estimate"}</em>}</dd></div>)}</dl>}
           {/* the lines the signer writes on the signed copy (an SSN, and on a form filled at sign-up whatever only the
               owner knows): listed together, so what Placetta sends and what you write are plain to see */}
           {a.kind === "file" && (() => {
@@ -638,6 +715,7 @@ export function ApproveModal({ id, onClose }: { id: string; onClose: () => void 
               : <p className="note">{zh ? "连接 Gmail、Outlook、QQ 邮箱、163 邮箱或企业邮箱后，批准即可直接发送并跟踪回复。" : "Connect Gmail, Outlook, or a QQ, 163 or company mailbox, and approving sends it for you and tracks the reply."} <button type="button" className="linkbtn" onClick={() => { onClose(); openSettings(go, "integrations"); }}>{zh ? "去连接" : "Connect now"}</button></p>;
           })()}
         </section>
+        }
         {atts.length > 0 && (
           <section>
             <h3>{t("ap_att")}</h3>
@@ -672,9 +750,10 @@ export function ApproveModal({ id, onClose }: { id: string; onClose: () => void 
             {!fee && (() => { const later = billLaterNote(app.official, daysFromNow(0)); return later && <p className="note">{b(later)}</p>; })()}
           </section>
         )}
+        {(two || small) && <p className="note ap-promise">{promise}</p>}
       </div>
       <footer className="m-f">
-        <p>{cloud?.termsHold && <span className="ap-hold" role="note">{lang === "zh" ? "请先在页面顶部接受更新后的条款，然后再批准。" : "Accept the updated Terms at the top of the page to approve this."} </span>}{t("ap_note")} {cloud ? (a.kind === "file" ? t("ap_team") : "") : t("ap_sim")}</p>
+        {(!(two || small) || cloud?.termsHold) && <p>{cloud?.termsHold && <span className="ap-hold" role="note">{lang === "zh" ? "请先在页面顶部接受更新后的条款，然后再批准。" : "Accept the updated Terms at the top of the page to approve this."} </span>}{!(two || small) && promise}</p>}
         <div className="m-btns">
           {/* not now: nothing is sent, and the card waits where it was */}
           <button type="button" className="pill quiet ap-deny" onClick={onClose}>{zh ? "暂不" : "Not now"}</button>
@@ -682,6 +761,23 @@ export function ApproveModal({ id, onClose }: { id: string; onClose: () => void 
           <Pill kind="ink" disabled={busy || blocked || (needSig && !sig) || !!cloud?.termsHold} onClick={() => { allow.current?.(); approve(a.id, sig ?? undefined, risk && a.kind === "file" ? riskFlags(risk, override && risk.level === "high" ? { at: new Date().toISOString() } : undefined) : undefined); onClose(); }}>{b(a.action)}</Pill>
         </div>
       </footer>
+    </>
+  );
+  if (!two) return <Modal label={b(a.title)} onClose={onClose} wide>{side}</Modal>;
+  if (!paper) return (
+    <Modal label={b(a.title)} onClose={onClose} wide className="ap-desk">
+      {slip ? <OnDesk scroll label={zh ? `${slip.name.zh}，将按此填写` : `${slip.name.en}, as it goes to the agency`} thing={{ cap: slip.name, node: <Slip title={b(slipTitle(slip))} by={b(slip.agency)} rows={slipRows(slip, lang)} lang={lang} /> }} /> : <OnDesk scroll label={b(thing!.cap)} thing={thing!} />}
+      <div className="ap-side">{side}</div>
+    </Modal>
+  );
+  const asFiled = zh ? `${paper.name.zh}，机构原表格，将按此提交` : `${paper.name.en}, the agency's own form, as it will be filed`;
+  return (
+    <Modal label={b(a.title)} onClose={onClose} wide className="ap-desk">
+      {/* wide: the whole form to read, page by page. On a phone it stays on top, and as the answers scroll by it turns to
+          the line being read */}
+      {small ? <SheetView official={paper.official!} values={valuesOn(paper)} lang={lang} focus={lit} how={lit ? "close" : "whole"} live={false} label={asFiled} />
+        : <SheetPages official={paper.official!} values={valuesOn(paper)} lang={lang} focus={lit} onPick={id => { setLit(id); document.getElementById("ap-l-" + id)?.scrollIntoView({ block: "center", behavior: "smooth" }); }} label={asFiled} />}
+      <div className="ap-side" ref={column}>{side}</div>
     </Modal>
   );
 }

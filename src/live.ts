@@ -123,6 +123,7 @@ import { hireReports, hireReportsForModel } from "./newHireReport";
 import { replyMoment, scrubStep, traced } from "./replay";
 import { webTools, type Browse } from "./webTools";
 import { emailsIn, injected, keptOut, SECRET_WHY } from "./guard";
+import { doesFor } from "./approvalRoute";
 import { newFormDraft, type KnownBoxes } from "./forms/newForm";
 import { formPrint } from "./forms/formPrint";
 /** A box's words that say what it asks but not whose ("City", "Telephone", "Name"): its section's heading decides
@@ -276,7 +277,9 @@ function snapshot(w: Workspace, lang: Lang) {
     business: b(w.business), goal: b(w.goal), today: daysFromNow(0),
     locations: w.locations.map(l => `${b(l.name)} (${b(l.county)})`),
     // preview: listed from Placetta's registry at sign-up, before anyone verified it with the agency (src/plan/preview.ts)
-    ...(w.firstPlan ? { first_plan: { at: w.firstPlan.at.slice(0, 10), what: w.firstPlan.what, where: w.firstPlan.where, preview_applications: w.apps.filter(a => a.preview).length, opening: w.firstPlan.opening } } : {}),
+    ...(w.firstPlan ? { first_plan: { at: w.firstPlan.at.slice(0, 10), what: w.firstPlan.what, where: w.firstPlan.where, preview_applications: w.apps.filter(a => a.preview).length, opening: w.firstPlan.opening,
+      // an address whose town may license its own shops, or be a part of the plan's city (src/plan/town.ts unsureOf)
+      ...(w.firstPlan.unsure ? { whose_licenses: `The store's address is in ${w.firstPlan.unsure}, and this plan was made for ${w.firstPlan.where}. Before you prepare any city or county form, find out from official pages which government licenses a business at that address (that town, the city, or the county where it is unincorporated), tell the person, and offer to change the plan to it.` } : {}) } } : {}),
     applications: w.apps.map(a => ({
       id: a.id, name: b(a.name), official_form: a.official, agency: b(a.agency), level: a.level, status: a.status, next: a.next ? b(a.next) : undefined, preview: a.preview || undefined,
       // the filing's real state, so nothing filed, approved or denied is suggested again as if it were new
@@ -1607,18 +1610,12 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (g.empty_fields.length || g.missing_documents.length) throw new Error(`Not ready to file. ${g.empty_fields.length ? `Empty fields: ${g.empty_fields.join("; ")}. ` : ""}${g.missing_documents.length ? `Missing documents: ${g.missing_documents.join("; ")}. ` : ""}Fill what you can from the workspace, then ask the person for the rest in one question.`);
         const fee = a.fees.reduce((s, f) => s + f.amount, 0);
         const does = arr(i.what_happens).map(s => same(str(s, 200))).filter(s => s.en);
-        const site = a.source.label || a.agency.en;
         const ap: Approval = {
           id: usedIds(get()).has("ap-" + a.id) ? freshId(get(), "ap-" + a.id) : "ap-" + a.id, kind: "file", app: a.id, title: L(`File the ${nm(a)}`, `提交${nm(a)}`), agency: a.agency, action: B("Approve & file", "批准并提交"),
           // for these exact answers, and the filled form's version they make (src/forms/versions.ts)
           ...(formOf(a) ? { hash, version: latestVersion(a)?.hash === hash ? latestVersion(a)!.n : (latestVersion(a)?.n ?? 0) + 1 } : { hash }),
-          does: account ? [
-            L("Placetta checks it against the agency's current requirements", "快哉对照机构现行要求逐项核对"),
-            L(`Placetta submits the application below to ${site} by email, fax, certified mail or the agency's site, with its attachments, and saves the confirmation`, `快哉通过邮件、传真、挂号信或机构网站向 ${site} 提交下方申请及附件，并保存回执`),
-            L("If the agency asks for a CAPTCHA, an identity check, a payment or a handwritten signature, Placetta asks you to do that one step", "如机构要求验证码、身份验证、付款或手写签名，快哉会请您完成这一步"),
-            ...(fee ? [L(`The agency's fee (about ${money(fee, a.currency)}) is paid by you directly to the agency, through the payment link we send`, `机构费用（约 ${money(fee, a.currency)}）由您通过我们发送的付款链接直接支付给机构`)] : []),
-            L("The receipt and every status change appear here", "收据和每次状态变化都会显示在这里"),
-          ] : does.length ? does : [L(`Submit the application below to ${a.agency.en}`, `向${a.agency.zh}提交下方申请`), ...(fee ? [L(`Send you the agency's own payment link for its ${money(fee, a.currency)} fee: you pay the agency directly`, `向您发送机构官方付款链接，${money(fee, a.currency)} 费用由您直接支付给机构`)] : []), L("Save the receipt to Documents", "将收据保存到文件")],
+          // with an account, who does what between the yes and the agency, by this form's own route (src/approvalRoute.ts)
+          does: account ? doesFor(a) : does.length ? does : [L(`Submit the application below to ${a.agency.en}`, `向${a.agency.zh}提交下方申请`), ...(fee ? [L(`Send you the agency's own payment link for its ${money(fee, a.currency)} fee: you pay the agency directly`, `向您发送机构官方付款链接，${money(fee, a.currency)} 费用由您直接支付给机构`)] : []), L("Save the receipt to Documents", "将收据保存到文件")],
         };
         // a second look at every line before the person sees it: what's wrong goes back to Odelia, not to them
         const pf = preflight(get(), ap, daysFromNow(0));
@@ -1682,7 +1679,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const id = freshId(get(), "ap-msg");
         S("composing", L(`Drafting a message to ${to}`, `起草发给 ${to} 的消息`));
         apply(w => audit("agent", L("Drafted message", "起草消息"), same(to))(addApproval({
-          id, kind: "send", title: same(str(i.title, 120) || (lang === "zh" ? `发消息给 ${to}` : `Message to ${to}`)), action: B("Approve & send", "批准并发送"),
+          id, kind: "send", title: same(str(i.title, 120) || (lang === "zh" ? `发消息给 ${to}` : `Message to ${to}`)), action: B("Approve & send", "批准发送"),
           ...(files.length ? { files: files.map(d => d.id) } : {}),
           does: [L("Send the message below once you approve", "您批准后发送下方消息"), ...(files.length ? [L(`Attach ${files.map(d => d.name).join(", ")}`, `附上 ${files.map(d => d.name).join("、")}`)] : []), ...(spoken.does ? [spoken.does] : []), ...flagLine()],
           data: [{ id: "to", label: L("To", "收件人"), value: to }, ...(str(i.subject) ? [{ id: "subject", label: L("Subject", "主题"), value: str(i.subject, 200).replace(/[\r\n]+/g, " ") }] : []), { id: "msg", label: L("Message", "内容"), value: body }],
@@ -4145,7 +4142,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const id = freshId(get(), "ap-mail");
           S("composing", L(`Writing an email to ${to.join(", ")}`, `撰写发给 ${to.join("、")} 的邮件`), "mail");
           apply(w => audit("agent", L("Drafted an email", "起草邮件"), same(subject), same(to.join(", ")))(addApproval({
-            id, kind: "send", title: same(str(i.title, 120) || subject), action: B("Approve & send", "批准并发送"),
+            id, kind: "send", title: same(str(i.title, 120) || subject), action: B("Approve & send", "批准发送"),
             does: [mail === "mailbox" ? L("Send it from your mailbox", "从您的邮箱发送") : mail ? L(`Send it from your ${APP_NAMES[mail]}`, `从您的 ${APP_NAMES[mail]} 发送`) : L("Open it in your email app, ready to send", "在您的邮件应用中打开，随时可发送"), ...flagLine()],
             data: [{ id: "to", label: L("To", "收件人"), value: to.join(", ") }, { id: "subject", label: L("Subject", "主题"), value: subject }, { id: "msg", label: L("Message", "内容"), value: body }],
           })(w)));

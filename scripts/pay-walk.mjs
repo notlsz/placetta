@@ -176,7 +176,7 @@ const WALKS = {
     const { p, end } = await person(); await p.goto(base + "/guides/san-jose/restaurant.html"); await p.locator(".promise a.btn").click();
     ok("guide: one press on a guide opens that store's plan, with no account", await appear(p, "[data-plan-build=done]") && /licenses to open in San Jose, CA/.test(await text(p)) && !(await p.locator("#gate-email, #gate-pw").count()), (await text(p)).slice(0, 300));
     await p.locator(".rd-name").fill("Harbor Bowl");   // what they call it, typed on the sign over the plan (src/road/Ahead.tsx)
-    await p.locator("[data-plan-start]").click(); await p.waitForURL(/\/start/); ok("guide: and its button opens the pay page on that store", await appear(p, V + ".st-row") && /Your restaurant, open in San Jose/.test(await p.locator(V + "h1").innerText()), await p.locator(V + "h1").innerText());
+    await p.locator("[data-plan-start]").click(); await p.waitForURL(/\/start/); ok("guide: and its button opens the pay page on that store, by the name they gave it", await appear(p, V + ".st-row") && /^Harbor Bowl, open in San Jose\.$/.test(await p.locator(V + "h1").innerText()), await p.locator(V + "h1").innerText());
     ok("guide: to Stripe", await toStripe(p)); await payAt(p, "jane.typo@gmail.con");
     ok("guide: back from Stripe, the mistyped address is asked about before an account is made on it", await appear(p, "#gate-pw", 25000) && /Did you mean jane\.typo@gmail\.com/.test(await text(p)), (await text(p)).slice(0, 400)); await shot(p, "15-mistyped");
     await p.locator(".email-fix button").click(); ok("guide: one tap, a password, and the workspace opens on the right one", await setPassword(p) && (await owned("jane.typo@gmail.com"))[0]?.paid === true && !(await owned("jane.typo@gmail.con")).length, (await text(p)).slice(0, 300));
@@ -246,7 +246,7 @@ const WALKS = {
   },
   async inapp() {   // the app's own pay screen, reached through the free plan, on a phone; left open for hours
     const { p, end } = await person(), mail = "free.first@goldenox.example"; await p.clock.install(); p.fake = true; await onboardFree(p, mail);
-    ok("in the app: the price and Start are on the first screen", await p.locator(".pay-bar").isVisible() && /\$149 a store a month/.test(await p.locator(".pay-bar").innerText()), (await text(p)).slice(0, 200)); await shot(p, "11-app-pay");
+    ok("in the app: the price and Start are on the first screen, on Monthly as on the website", await p.locator(".pay-bar").isVisible() && /\$179 a store a month/.test(await p.locator(".pay-bar").innerText()), (await text(p)).slice(0, 200)); await shot(p, "11-app-pay");
     const before = (await stripe()).sessions.length; await p.locator("[data-pay-bar]").click(); await p.clock.runFor(1200); await p.locator("[data-pay-start]").click();
     ok("in the app: Start before the box is ticked says so at the box and sends nothing", await appear(p, "#pay-ask", 4000) && (await stripe()).sessions.length === before); await shot(p, "12-app-tick");
     await p.clock.fastForward("02:30:00"); await p.locator(".pay-agree input").check();

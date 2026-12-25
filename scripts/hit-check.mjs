@@ -95,6 +95,22 @@ const taps = p => p.evaluate(async MIN => {
   return out;
 }, MIN);
 
+/** The one button a desk has (src/Desk.tsx) is on the first screen whole, over the chat bar and the tabs, for each thing
+ *  that waits: until 2026-12-25, with a browser's bars showing (this phone's 664 px), "Review and approve" sat half under
+ *  the chat bar, and the first question's Next was under it altogether. Returns the ones that aren't. */
+const firstScreens = async p => {
+  const out = [];
+  for (let i = 0; i < 6; i++) {
+    if (i) { const later = p.locator(".dk-act .lnk", { hasText: /^(Later|稍后)/ }).first(); if (!(await later.count())) break; await later.click(); await p.waitForTimeout(450); }
+    await p.evaluate(() => (document.querySelector("main") ?? document.scrollingElement).scrollTo(0, 0)); await p.waitForTimeout(150);
+    const r = await p.evaluate(() => {
+      const go = document.querySelector(".dk-act .pill.ink"), over = [...document.querySelectorAll(".dockbar .c-edge, nav")].map(e => e.getBoundingClientRect()).filter(x => x.width > innerWidth * .6 && x.top > innerHeight / 2).map(x => x.top);
+      return go && { name: go.textContent.trim(), of: document.querySelector("#dk-q")?.textContent.trim() ?? "", room: Math.round(Math.min(innerHeight, ...over) - go.getBoundingClientRect().bottom) };
+    });
+    if (r && r.room < 8) out.push(`"${r.name}" of "${r.of}" is ${8 - r.room}px too low for the first screen`);
+  }
+  return out;
+};
 let failed = 0, moved = 0, checked = 0;
 const ctx = await context(URL_), page = await ctx.newPage();
 const ctxB = BEFORE && await context(BEFORE), pageB = ctxB && await ctxB.newPage();
@@ -116,6 +132,7 @@ for (const path of PAGES) {
   }
   await page.evaluate(() => scrollTo(0, 0));
   const rows = await taps(page);
+  if (!path) { const low = await firstScreens(page); failed += low.length; for (const l of low) console.log(`home: ${l}`); }
   checked += rows.length;
   const bad = rows.filter(r => r.wrapped ? !r.ok : r.miss.length);
   const tight = rows.filter(r => r.shared?.length);

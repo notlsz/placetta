@@ -49,6 +49,11 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-25: the plan goes with the store's address. Owners say the big city and open beside it: "Los Angeles" and an address
+  in Alhambra, Monterey Park or Arcadia, "San Jose" and Cupertino, "Dallas" and Plano, "New York" and Fort Lee or Great Neck.
+  Each of those licenses its own shops, and until now the plan kept the big city's. It changes with the address, at sign-up and
+  after, and says so (`src/plan/town.ts`). Queens's postal names (Maspeth, Ozone Park, Little Neck) are New York City, and the
+  Valley's (Van Nuys, Encino) are Los Angeles. Rule learned: ask for the address early. It decides more than the city does.
 - 2026-12-24, evening: the first screen shows the finished form before it asks for anything. An American city typed in its box
   brings that city's own: the health departments of Los Angeles County, Orange County, San Francisco, Houston, Austin, Las
   Vegas, Boston and Fulton County, Seattle's business license, Florida's restaurant license, the state registrations of New

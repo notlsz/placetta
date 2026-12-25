@@ -1023,7 +1023,12 @@ const NYC = /\b(new york city|nyc|manhattan|brooklyn|queens|bronx|staten island|
 /** A New York City address: a borough or neighborhood by name, "New York, NY" (Manhattan's postal city), or a
     New York ZIP code inside the five boroughs (100-104 Manhattan, Bronx and Staten Island; 111-114 and 116 Queens and
     Brooklyn; 11004-11005 Glen Oaks and Floral Park, Queens). */
-const NYC_HOOD = /\b(jackson heights|forest hills|bayside|jamaica|corona|sunnyside|ridgewood|woodside|rego park|fresh meadows|whitestone|college point|williamsburg|bushwick|bensonhurst|bay ridge|park slope|greenpoint|harlem|tribeca|soho|chelsea|midtown|financial district|lower east side|upper (east|west) side)\b/;
+// (Queens's mail is addressed by neighbourhood, so its postal names are here; "Bellerose", "Floral Park" and "New Hyde Park"
+// are Nassau County's villages too, and only a ZIP tells. Until 2026-12-25 "Maspeth, NY" and "Ozone Park, NY" weren't New York City)
+const NYC_HOOD = /\b(jackson heights|forest hills|bayside|jamaica|corona|sunnyside|ridgewood|woodside|rego park|fresh meadows|whitestone|college point|maspeth|middle village|(?:south )?ozone park|howard beach|woodhaven|(?:south )?richmond hill|kew gardens(?: hills)?|little neck|douglaston|glen oaks|oakland gardens|(?:saint|st\.?) albans|cambria heights|springfield gardens|rosedale|hollis|far rockaway|rockaway park|arverne|breezy point|williamsburg|bushwick|bensonhurst|bay ridge|park slope|greenpoint|harlem|tribeca|soho|chelsea|midtown|financial district|lower east side|upper (east|west) side)\b/;
+/** One of those names as the town itself, right before the state: "Richmond Hill, NY" isn't a shop named for Richmond
+ *  (src/forms/world.ts, namesOut, takes a business's name out first). */
+const NYC_HOOD_TOWN = new RegExp(`(?:^|,)\\s*${NYC_HOOD.source.replace(/\\b/g, "")}\\s*,\\s*(?:ny|new york)\\b`, "i");
 function inNYC(w: string, ny: boolean): boolean {
   if (!ny) return false;
   if (NYC.test(w) || /\bnew york,?\s*(ny|new york)\b/.test(w)) return true;
@@ -1061,7 +1066,7 @@ export function placesOf(place: string): Where[] {
     const said = up?.state ?? world.town?.state ?? world.state, at = world.town ? world.town.names.reduce((v, n) => drop(v, n), loc) : loc;
     const ny = said ? said === "NY" : NYC.test(at) || /,\s*ny\b|new york|纽约/.test(at);
     if (ny) out.push("NY");
-    if (inNYC(at, ny)) out.push("NYC");
+    if (inNYC(at, ny) || (ny && NYC_HOOD_TOWN.test(place))) out.push("NYC");
     // the City of Los Angeles itself (its own business tax, LADBS and alcohol CUP); other county cities get the county's
     // steps. "LA" is the city only when no other word of the name follows it ("La Jolla" is San Diego's, "La Crosse" is in
     // Wisconsin), and the city is in California: until 2026-12-09 "a cafe in La Jolla" took the City of Los Angeles's

@@ -15601,3 +15601,90 @@ rule, check or card reads it (pinStore): update_store always, remember when the 
 for a city or county filing. The held call carries the store, so the approval changes that store.
 Rule: whatever a tool infers from the run (the job's store, the person, the channel), the controls and anything that
 replays the call later must be given too, written into the call itself, never left to the run that made it.
+
+## 2026-12-24: the store's address went on the grease trap's line
+What was wrong: a store's address was written wherever a form's line said "location", and one of those asks where the
+grease trap is. The owner's name went on a second organizer's line, and a business Placetta didn't know was put down as
+"Retail".
+Why: the patterns that fill a form (src/plan/prefill.ts) were each written against the line they were meant for, and
+nobody had read the other lines they match.
+Rule: every line an answer fills is on a list somebody has read, with its form, its label and the answer that goes there
+(scripts/answers-lines.json, 659 lines on 180 forms). A pattern that starts filling another line fails until that line
+has been read (npm run test:answers). What isn't known is left open: a guess on a form is an answer nobody gave.
+
+## 2026-12-24: an application's notes were printed over its form
+What was wrong: in the live app, the notes under an application's title sat on top of the form below them.
+Why: .sh-note was two things in one stylesheet: a caption pinned to a picture's corner, and 450 lines further on, a note
+with margins. The note took the corner too. The check for shared names compared sheets with each other, never a sheet with itself.
+Rule: a class that pins something is named for the thing it's inside (.shot .sh-note). npm run test:home reads every sheet
+for a name that is pinned in one rule and laid out in another.
+
+## 2026-12-24: a visitor's first plan downloaded the workspace behind the sign-in
+What was wrong: a phone asked for 3.6 MB before its first plan, and most of it was the app a visitor doesn't have yet:
+Settings, Headquarters, the partner's home, and 270 KB of legal text nobody had opened.
+Why: the plan's page imported one word from the first-run card, which imported Settings, which imports everything. Each
+import was small and none was looked at from the visitor's end.
+Rule: what a screen waits for is measured from that screen. npm run test:startup follows every import from the visitor's
+plan and fails when one reaches the workspace, naming the way it got there.
+
+## 2026-12-24: the card said eleven lines when one was left (caught before it was live)
+What was wrong: the approval said "you write the 11 lines marked by hand" after its owner had answered ten of them.
+Why: the card's words were written when it went up, and the answers came later.
+Rule: a number on a card is said from the record as it stands (`readied`, src/firstAnswers.ts), never from the day the
+card was made. The same card listed every way a form can be sent, "by email, fax, certified mail or the agency's site",
+over a form the owner has to sign. It now says this form's own route, on the plan's cards and Odelia's alike
+(`doesFor`, src/approvalRoute.ts).
+
+## 2026-12-24: "Not formed yet" stopped asking in New York (caught before it was live)
+What was wrong: the questions are asked beside the form they fill, and New York's papers for an LLC have no page to show:
+the state takes them on its own site. In New York, Virginia, Utah and Hawaii, pressing "Not formed yet" ended the questions.
+Why: it was walked in Los Angeles.
+Rule: a flow that depends on what a form has is walked once with a form that hasn't. npm run test:desk forms a company in
+California and New York to the last line, with a person and with a registered agent company.
+
+## 2026-12-24: the form opened on its cover sheet (caught before it was live)
+What was wrong: 18 of the 104 forms begin with a cover sheet, instructions or a note that says "the form you are looking
+for begins on the next page". The screen showed that page.
+Rule: a form is shown from its first page with a line of its own on it (`mainPage`, src/sheet.ts), and npm run test:sheet
+says which forms skip a page and fails if one skips a line.
+
+## 2026-12-24: a type check that read no files
+What was wrong: `npx tsc --noEmit -p .` was run after every change for an evening and always passed. The project's root
+config only points at others, so it checked nothing, and a missing name was found in the browser.
+Rule: the type check is `npx tsc -b`, as the build runs it. A check that has never failed is broken once on purpose.
+
+## 2026-12-25: "Los Angeles CA 90012" went on the street's line, and an Alhambra shop kept Los Angeles's licenses
+
+**What happened.** Watching a film of the first minute after signing in, I saw the whole address sit on the EIN
+application's street line while its ZIP was being typed. Trying the ways people type an address found the rest, and all of
+it was live. "136 N Broadway, Los Angeles CA 90012", with no comma before CA, as most people write it, went whole on
+the street's line of every form, with no ZIP on the city's. "LA 90012" was Louisiana, and "Los Angeles, CA, 90012" was a
+city named CA. Then the worse one: an owner whose first line says "Los Angeles" and whose store is at "500 W Main St,
+Alhambra" had Alhambra on the forms and the City of Los Angeles's tax certificate and building permit on the plan.
+Alhambra licenses its own shops. And a shop in the Bronx, Jamaica or Elmhurst had New York City's steps and two more rows
+saying its city's weren't known; one in Maspeth or Ozone Park wasn't in New York City at all; one in "Van Nuys, CA" wasn't
+in Los Angeles. An answer in Chinese was taken without a word and written nowhere.
+
+**Why.** The reader was written for the address in its placeholder, and every test typed an address that way. The plan was
+made once, from the first line, and the address was a thing to write on forms: nothing asked whether the two named the
+same city. A neighbourhood's name was in one list (whose steps apply) and not in the other (is the city covered), so the
+plan had both answers.
+
+**Rule.** A box people type into is tested with what people type: without the commas, in one run, abbreviated, half done,
+in Chinese (seventy-five addresses in `npm run test:desk`). The plan follows the address (`src/plan/town.ts`), at sign-up
+and after, to the same plan either way; where the tables can't tell a town from a neighbourhood, the owner is told and
+Odelia finds out before a city's form is prepared. A postal name is read as the city whose licenses apply there. An answer a form
+can't take stays in its box, and the line under it says what is missing.
+
+## 2026-12-25: the button was under the chat bar on a phone with its browser's bars showing (caught before it was live)
+
+**What happened.** The new Home was looked at on a phone 844 px high, the size of the glass. In Safari with its bars
+showing the page has 664. There the first question's Next was under the chat bar, "Review and approve" was half under it,
+and "Later" went beneath the message, which stayed pinned to the top while the rest scrolled. Every picture had looked right.
+
+**Why.** Phones were checked by their screen's height, and a browser takes a fifth of it. The panel was pinned so an answer
+could be seen landing on the form; it stayed pinned when there was no answer to give.
+
+**Rule.** A phone is checked at 664 px high as well as 844, and the one button a screen has must be on it, over the chat
+bar and the tabs. Something is pinned only while what's under it needs it. While a question is being answered the chat bar
+steps aside; Odelia keeps her tab.
