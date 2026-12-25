@@ -98,6 +98,7 @@
     <p class="lead" id="mMore"></p>
     <p class="get" id="mGet">付款后马上拿到打印文件和一条礼物链接。附近的照相馆或图文店就能打印，相框在哪家店买都行。</p>
     <div id="moons"></div>
+    <div class="who" id="who" hidden></div>
     <button class="btn plain" id="addMoon" type="button">再加一个月亮</button>
     <label class="lab" for="title">写一句话</label>
     <input class="field" id="title" maxlength="80" autocomplete="off">
@@ -179,6 +180,10 @@
   <button class="gBack" id="gBack" type="button" hidden>返回</button><button class="gBack gSound" id="gSound" type="button" hidden>声音：开</button><div class="giftBar"><button class="btn" id="gOpen" type="button">打开</button></div>
 </section>
 
+<section class="faces" id="faces">
+  <div class="twin"><img src="/p/face-0.webp" width="900" height="1020" loading="lazy" alt=""><img src="/p/face-1.webp" width="900" height="1020" loading="lazy" alt="墙上挂着一张装了框的图，蒙娜丽莎的脸从巴黎某一晚真实的月亮里浮了出来"></div>
+  <div class="onFace"><h2>把 TA 的脸放进月亮里</h2><p class="lead">宝宝、狗狗，或者你们俩。选一张照片，那张脸就从那一晚真实的月亮里浮出来，环形山都还在。三个孩子，三个出生的夜晚，也能放进同一张图里。</p><button class="btn dark" type="button" data-who><span>选一张照片</span><span>先看不要钱</span></button><p class="err" role="alert" hidden></p><p class="fine">照片一直留在你的手机里；如果买下来，随订单走的只有月亮里那张小小的灰色的脸。</p></div>
+</section>
 </main>
 
 <footer class="foot" id="foot">

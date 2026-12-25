@@ -78,6 +78,7 @@
     <p class="lead" id="mMore"></p>
     <p class="get" id="mGet">付款后马上拿到打印文件和一条礼物链接。附近的照相馆或图文店就能打印，相框在哪家店买都行。</p>
     <div id="moons"></div>
+    <div class="who" id="who" hidden></div>
     <button class="btn plain" id="addMoon" type="button">再加一个月亮</button>
     <label class="lab" for="title">写一句话</label>
     <input class="field" id="title" maxlength="80" autocomplete="off">
@@ -176,6 +177,10 @@
 </div></div>
 <div class="takeRoom" id="takeRoom" hidden></div>
 <!--/take-->
+<section class="faces" id="faces">
+  <div class="twin"><img src="/p/face-0.webp" width="900" height="1020" loading="lazy" alt=""><img src="/p/face-1.webp" width="900" height="1020" loading="lazy" alt="墙上挂着一张装了框的图，蒙娜丽莎的脸从巴黎某一晚真实的月亮里浮了出来"></div>
+  <div class="onFace"><h2>把 TA 的脸放进月亮里</h2><p class="lead">宝宝、狗狗，或者你们俩。选一张照片，那张脸就从那一晚真实的月亮里浮出来，环形山都还在。三个孩子，三个出生的夜晚，也能放进同一张图里。</p><button class="btn dark" type="button" data-who><span>选一张照片</span><span>先看不要钱</span></button><p class="err" role="alert" hidden></p><p class="fine">照片一直留在你的手机里；如果买下来，随订单走的只有月亮里那张小小的灰色的脸。</p></div>
+</section>
 <section class="panel night" id="tonightGift">
   <div class="phone"><div class="stage"><canvas id="demo" role="img" aria-label="一条礼物链接正在打开：时间往回走，2017年11月26日的月亮升起来，整片星空在四周展开，然后浮现几行字"></canvas><p class="run" aria-hidden="true"></p><p class="uSay" aria-hidden="true"></p></div></div>
   <div><h2>让 TA 在那一晚的星空下，听到你</h2><p class="lead">发一条链接。时间往回走，月亮升起来，那一晚的星星在 TA 四周亮起。然后，TA 听到你的声音，你每说一句，月亮就亮一下。现在就能发过去，到那天才打开。</p><div class="pair"><button class="btn" id="sample2" type="button">打开一份听听</button><a class="btn glass" href="#start">挑你们的那一晚</a></div></div>
@@ -209,8 +214,9 @@
   <details><summary>谁能听到我录的话？</summary><p>只有你，和拿到礼物链接的人。付款之前，录音只留在你的手机里；付款之后，我们把它存在不公开的文件夹里，链接打开时才能播放。随时可以在你的页面上去掉，去掉就删除了。不想开口也没关系，写下来，字会在星空下一行一行浮现。</p></details>
   <details><summary>能到那天才打开吗？</summary><p>能。现在就把链接发过去，选好打开的时间：生日零点、跨年零点，哪天几点都行。在那之前，对方只看得到一个慢慢变圆的月亮和倒计时。</p></details>
   <details><summary>真的是那一晚吗？</summary><p>是的。按你的日期和城市，我们算出月相、倾角、大小，还有不用望远镜能看到的每一颗星当时的位置，和那时在天上的行星。知道具体时间就填上，我们按那一刻来画。只有一处不是原样：星空里的月亮画得比真实大好几倍，好让你一眼找到它。</p></details>
+  <details><summary>能放一张脸进去吗？</summary><p>可以，放在月亮那张图里。选一张照片，拖到合适的位置就行。一个人、正对镜头、光线好的照片效果最好。一张图上有几个月亮，就能放几张脸：每个孩子，都在自己出生那晚的月亮里。不另外收钱，礼物链接和手机壁纸里也都有。</p></details>
   <details><summary>如果那晚是新月呢？</summary><p>那你的月亮就是暗的，只有一点从地球反射过去的微光。我们照实画。这样的图很安静，也很美。</p></details>
-  <details><summary>买了以后还能改吗？</summary><p>文字和天色随时能改。日期和城市以购买时为准。</p></details>
+  <details><summary>买了以后还能改吗？</summary><p>文字和天色随时能改。日期、城市和月亮里的脸，以购买时为准。</p></details>
   <details><summary>对方不喜欢怎么办？</summary><p>付款前你就能看到整张图。要是还不喜欢，不管什么原因，30 天内写信到 <a href="mailto:support@placetta.com">support@placetta.com</a>，全额退款。</p></details>
   <details><summary>你们会留下我的日期和名字吗？</summary><p>我们没有客户数据库。图的内容只在你自己的链接里，以及 Stripe 的付款记录里，别处都没有。</p></details>
 </section>
