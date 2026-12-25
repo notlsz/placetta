@@ -466,10 +466,18 @@ item in a row on one axis, one focus per screen).
     address ("prepare the Flushing health permit") is for no store until the application is added to one, so "Never
     prepare anything for the Queens store" reads only the words. Read the call's address or city through addressFact's
     same-place rule, so the application the call would add to a store is held as that store's own are.
-128. A store's bot's documents: find_documents in a store's job returns every store's "lease" or "certificate", newest
-    first, so the Flushing job may read San Jose's lease as its own. Lead with the documents of the job's store (those
-    tied to its applications, or whose name or label names it by addressFact's same-place rule), mark the rest as
-    other stores', and leave the main Odelia's search as it is.
+128. (Done 2026-12-25 09:00 UTC: in a store's job, find_documents lists that store's documents first, the business's
+    next and the other stores' last, each marked (store, other_store); whose a document is comes from its application's
+    store or a name only that store has, its own or a place only its address is in (src/storeDocs.ts docStores).)
+129. A store's bot's other document reads: review_documents with none named reads every store's files, and
+    fill_document, read_records and send attach take any store's by name. In a store's job, review its own store's and
+    the business's files when none are named, and say when a file named is another store's (docStores) before it is
+    filled or sent as this store's.
+130. A document's store from what it says: docStores reads only the name, label and application; review_documents
+    already reads the premises address on a lease or certificate (business_facts Address). Tie the document to the store
+    whose address that is (addressFact's same-place rule), so "Scan 0042.pdf" with San Jose's address is San Jose's.
+131. An upload in a store's job is that store's: a file sent to a store's bot with no application lands in Documents
+    with no store. Tie it to the job's store (a store field on Doc, read first by docStores), so the next job finds it.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -626,6 +634,16 @@ item in a row on one axis, one focus per screen).
 
 
 ## Log
+- 2026-12-25 09:00 UTC (Dec 25 4 am, Eastern), autonomy builder: a store's bot finds its own store's documents first
+  (item 128; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99, 104 and 107
+  to 127's open ones still wait). Before, find_documents in Flushing's job listed every store's "lease" newest first and
+  unmarked, so San Jose's newer lease came first and could be read, filled or attached as Flushing's. Now
+  src/storeDocs.ts reads whose each document is (its application's store, or a name only that store has: its own name
+  without the street, or a place only its address is in, "Queens", 法拉盛, "California"); in a store's job its own come
+  first, the business's next, the other stores' last, marked store or other_store with a scope note; the main Odelia's
+  list is unchanged. Another store's document listed first in a store's job: 1 of 1 search to 0; unmarked: 4 of 4 to
+  0. 6 new checks in npm run test:agent (3 fail without it), lesson and row added. No screen changed. Score 9.5: as
+  Sierra's and Decagon's agents answer inside the account they were opened for; items 129 to 131 next.
 
 - 2026-12-25 05:00 UTC (Dec 25 midnight, Eastern), autonomy builder: a store's bot's held change is that store's (item
   106; no open owner asks; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, in a store's job under Ask

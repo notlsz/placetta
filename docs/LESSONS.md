@@ -15785,3 +15785,12 @@ check, Home's words and the page each had their own idea of a finished message.
 **Rule.** What a message is, is read in one place (`src/letters.ts`): a subject typed in the message goes on its own line,
 on new cards and old ones; a blank is lit on the page, counted on Home and named by the check, and the button says "Fill in
 the blanks". The security rules' notes to an owner are written in both languages (`Decision.notes`, src/security/policy.ts).
+## 2026-12-25: a store's bot could read another store's lease as its own (caught before an owner met it)
+What was wrong: find_documents listed every store's files newest first, unmarked, so in Flushing's job "the lease"
+could be San Jose's lease, read, filled or attached as Flushing's.
+Why: item 105 scoped the reads that take a store_id to the job's store, and find_documents takes none, so it was left
+reading the whole business; a document's store was nowhere on it but in its application or its name.
+Fix: src/storeDocs.ts reads whose each document is (its application's store, or a name only one store has: its own
+name, a place only its address is in), and in a store's job find_documents puts that store's first, the business's
+next and the other stores' last, each marked; the main Odelia's list is unchanged.
+Rule: when a job is scoped to one store, every read it makes is scoped or marked, including those with no store field.
