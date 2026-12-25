@@ -3,4 +3,7 @@ Allow: /
 Disallow: /desk
 Disallow: /zh/desk
 Disallow: /hant/desk
+Disallow: /shell
+Disallow: /list
 Sitemap: https://fakemustache.placetta.pages.dev/sitemap.xml
+Sitemap: https://fakemustache.placetta.pages.dev/fakes.xml
