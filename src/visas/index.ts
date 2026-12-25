@@ -12,7 +12,8 @@ import { I129_ID } from "../forms/visa";
 import { VISA_PORTAL_OF } from "../forms/visaPortals";
 import { US_STATE_NAMES } from "../forms/usplace";
 import NEED_FILE from "./need.json";
-import { answerFor, ETA_PAGE, PERMITS, PLACE_AS, type Answer, type NeedRoute, type NeedTable } from "./need";
+import { arrivalCard, type ArrivalCard } from "./arrival";
+import { answerFor, ETA_PAGE, govSays, PERMITS, PLACE_AS, type Answer, type GovSays, type NeedRoute, type NeedTable } from "./need";
 import { NOT_SOLD, visaMarks } from "./sell";
 
 /** Countries the forms library doesn't name (it has no filings there yet) but a visa route here covers. */
@@ -303,7 +304,10 @@ const NEED = NEED_FILE as NeedTable & { source: string };
 const RECORD: Cite = { title: "Public record of entry rules (Passport Index dataset)", url: "https://github.com/ilyankou/passport-index-dataset", read: NEED.read[1] };
 const RECORD_SAYS = B("This comes from the public record of entry rules, the same in January 2025 and December 2026. Rules can change, so look at the government's own page before booking.",
   "以上依据公开的入境规定记录，2025 年 1 月与 2026 年 12 月两次一致。规定可能变化，预订前请再查看政府官方页面。");
-export type VisitNeed = { answer: Answer<NeedRoute & { opt?: VisaOption }>; say: Bi; record: boolean; list: boolean; page?: string; named: VisaOption[] };
+const RECORD_FORM = B("Some countries also ask every visitor for a free arrival form online.", "有些国家还要求所有旅客在线填写免费的入境申报。");
+/** gov: the government's own words, in the record's place where they settle the trip. card: the form this passport fills in
+ *  online before landing, visa or none (src/visas/arrival.ts). */
+export type VisitNeed = { answer: Answer<NeedRoute & { opt?: VisaOption }>; say: Bi; record: boolean; list: boolean; page?: string; named: VisaOption[]; gov?: GovSays; card?: ArrivalCard };
 export function visitNeed(to: string, from: string, today: string): VisitNeed {
   const held = !!adviserRule(PLACE_AS[to] === "GB" ? "GB" : to, today) || !!NOT_SOLD[to], place = held ? { advise: 1 } : undefined;
   const routes = visaRoutes({ to, today, purpose: "visit" }).map(x => ({ ...visaMarks({ id: x.route.id, name: [x.route.name.en], online: VISA_PORTAL_OF[x.route.id] ? 1 : 0, only: x.route.only?.nationals, notFor: x.route.notFor }, place), opt: x }));
@@ -313,7 +317,7 @@ export function visitNeed(to: string, from: string, today: string): VisitNeed {
   const says: Record<string, Bi> = {
     move: B(`${F} passport holders travel freely in ${T.en}: no visa, and the 90-day limit for other visitors doesn't apply.`, `持${f.zh}护照可自由前往${T.zh}：无需签证，其他旅客的 90 天限制也不适用。`),
     free,
-    arrival: B(`${F} passport holders can get their visa for ${T.en} on arrival, so nothing has to be applied for before the trip.`, `持${f.zh}护照可在抵达${T.zh}时办理落地签证，出行前无需申请。`),
+    arrival: B(`${F} passport holders can get their visa for ${T.en} on arrival, at the border.`, `持${f.zh}护照可在抵达${T.zh}时在口岸办理落地签证。`),
     eta: B(`${F} passport holders don't need a visa for a short visit to ${T.en}, but they need its online travel authorization${eta ? ` (${eta[0]})` : ""} before they travel${eta ? `, on the government's own site: ${eta[1]}` : ""}.`, `持${f.zh}护照短期前往${T.zh}无需签证，但出行前须在线办理旅行许可${eta ? `（${eta[0]}），在政府官网申请：${eta[1]}` : ""}。`),
     no: B(`The public record of entry rules shows entry to ${T.en} barred or suspended for ${F} passport holders. Ask its embassy before booking anything.`, `公开的入境规定记录显示，${T.zh}禁止或暂停持${f.zh}护照者入境。预订前请先咨询其使馆。`),
     permit: B(`From ${F} to ${T.en} the trip runs on a travel permit, not a visa: ${PERMITS[`${from}>${to}`]?.en ?? ""}.`, `从${f.zh}前往${T.zh}使用的是通行证，而非签证：${PERMITS[`${from}>${to}`]?.zh ?? ""}。`),
@@ -324,9 +328,11 @@ export function visitNeed(to: string, from: string, today: string): VisitNeed {
     own: B(`${T.en.replace(/^the /, "The ")}'s own rules name ${F} passports for this route.`, `${T.zh}的规定中，这一途径适用于${f.zh}护照。`),
   };
   const k = a.st === "own" ? (a.none ? "free" : a.r?.auth ? "auth" : "own") : a.st === null ? (a.needs ? (a.r?.auth ? "auth" : "need") : "changed") : a.move ? "move" : a.st;
-  // a list or a route of the government's own is its proof; the rest rests on the record, and says so
-  const record = !a.move && !["own", "permit", "changed"].includes(k) && !(a.st === "own") && !a.r0?.full;
-  return { answer: a, say: k === "need" && a.needs === "arr_too" ? B(`${says.need.en} It can usually be had on arrival too.`, `${says.need.zh}通常也可办理落地签证。`) : says[k], record, page: k === "eta" && eta ? eta[1] : (a.r0 ?? (a.st === "own" ? a.r : null))?.opt?.route.url, list: !!a.r0?.full || a.st === "own", named };
+  // a list, a route or a page of the government's own is its proof; the rest rests on the record, and says so
+  const gov = a.st === "own" || k === "changed" ? null : govSays(NEED, from, to), there = k === "arrival" && (a.r0?.on ?? "").includes("a");
+  const record = !a.move && !gov && !there && !["own", "permit", "changed"].includes(k) && !(a.st === "own") && !a.r0?.full;
+  const card = k === "no" || k === "permit" ? null : arrivalCard(to, from);
+  return { answer: a, say: k === "need" && a.needs === "arr_too" ? B(`${says.need.en} It can usually be had on arrival too.`, `${says.need.zh}通常也可办理落地签证。`) : says[k], record, page: gov ? gov.url : k === "eta" && eta ? eta[1] : (a.r0 ?? (a.st === "own" ? a.r : null))?.opt?.route.url, list: !!a.r0?.full || a.st === "own" || there, named, ...(gov ? { gov } : {}), ...(card ? { card } : {}) };
 }
 
 export type VisaAnswer = { country: string; from?: string; purpose: Purpose; covered: boolean; text: Bi; texts: Bi[]; sources: Cite[]; routes: string[] };
@@ -351,14 +357,18 @@ export function visaAnswer(q: string, o: { home?: string; today?: string } = {})
   const name = visaCountryName(to), all = visaRoutes({ to, from: nat.code, today, purpose });
   // the passport is known: whether it needs one comes first, and only that passport's own route is named
   const need = visit && nat.code && nat.code !== to ? visitNeed(to, nat.code, today) : undefined, opts = need ? need.named : all;
+  const joined = (texts: Bi[]) => ({ texts, text: { en: texts.map(t => t.en).join("\n\n"), zh: texts.map(t => t.zh).join("\n\n") } });
+  // what every visitor fills in before landing, and what the answer rests on: the government's own words, or the record
+  const card = need?.card ? [B(`Before landing: ${need.card.say.en} The form: ${need.card.url}`, `落地前：${need.card.say.zh}填写网址：${need.card.url}`)] : [];
+  const rests = need?.gov ? [need.gov.say] : need?.record ? [need.card ? RECORD_SAYS : B(`${RECORD_SAYS.en} ${RECORD_FORM.en}`, RECORD_SAYS.zh + RECORD_FORM.zh)] : [];
+  const govPage: Cite[] = need?.gov ? [{ title: `${name.en.replace(/^the /, "The ")}: the government's page`, url: need.gov.url }] : [];
   // the rule moved, or no record has it: nothing is answered at once; the government's page is read first
-  if (need?.answer.st === "changed") return { country: to, from: nat.code, purpose, covered: false, text: need.say, texts: [need.say], sources: [], routes: [] };
+  if (need?.answer.st === "changed") return { country: to, from: nat.code, purpose, covered: false, ...joined([need.say, ...card]), sources: [], routes: [] };
   if (!all.length) {
     const text = visit
       ? B(`I haven't verified ${name.en}'s visitor visa at the government's own source yet, so I won't state one from memory. I can research the official pages for you now.`, `我尚未在${name.zh}政府的官方来源核实其访客签证，因此不会凭记忆作答。我可以现在为您查阅官方页面。`)
       : B(`I haven't verified ${name.en}'s work visa routes at the government's own source yet, so I won't state one from memory. I can research the official pages for you now.`, `我尚未在${name.zh}政府的官方来源核实其工作签证途径，因此不会凭记忆作答。我可以现在为您查阅官方页面。`);
-    const known = need ? [need.say, ...(need.record ? [RECORD_SAYS] : [])] : [], texts = [...known, text];
-    return { country: to, from: nat.code, purpose, covered: false, text: { en: texts.map(t => t.en).join("\n\n"), zh: texts.map(t => t.zh).join("\n\n") }, texts, sources: [], routes: [] };
+    return { country: to, from: nat.code, purpose, covered: false, ...joined([...(need ? [need.say, ...card, ...rests] : []), text]), sources: govPage, routes: [] };
   }
   const n = opts.length;
   const lead = need ? need.say : visit
@@ -370,9 +380,9 @@ export function visaAnswer(q: string, o: { home?: string; today?: string } = {})
       `${v.name.zh}：${v.who.zh}${v.employer.zh}${fee.zh}${x.takes?.text.zh ?? ""}${need ? "" : v.only?.text.zh ?? ""}`);
   };
   const adv = visit ? undefined : adviserRule(to, today);
-  const texts = [lead, ...opts.map(para), ...(need?.record ? [RECORD_SAYS] : []), ...(adv ? [B(`${adv.text.en} ${handling(to, today).text.en}`, `${adv.text.zh}${handling(to, today).text.zh}`)] : []), need ? TAIL_TRIP : visit ? TAIL_VISIT : adv ? TAIL_PARTNER : TAIL];
+  const texts = [lead, ...opts.map(para), ...card, ...rests, ...(adv ? [B(`${adv.text.en} ${handling(to, today).text.en}`, `${adv.text.zh}${handling(to, today).text.zh}`)] : []), need ? TAIL_TRIP : visit ? TAIL_VISIT : adv ? TAIL_PARTNER : TAIL];
   const sources: Cite[] = [...opts.map(x => ({ title: `${x.route.short}: ${x.route.agency.en}`, url: x.route.url, quote: x.route.proof.quote, read: x.seen })),
-    ...(need && !opts.length && need.answer.r0?.opt ? [{ title: `${need.answer.r0.opt.route.short}: ${need.answer.r0.opt.route.agency.en}`, url: need.answer.r0.opt.route.url, quote: need.answer.r0.opt.route.proof.quote, read: need.answer.r0.opt.seen }] : []), ...(need && (need.record || need.answer.move) ? [RECORD] : []),
+    ...(need && !opts.length && need.answer.r0?.opt ? [{ title: `${need.answer.r0.opt.route.short}: ${need.answer.r0.opt.route.agency.en}`, url: need.answer.r0.opt.route.url, quote: need.answer.r0.opt.route.proof.quote, read: need.answer.r0.opt.seen }] : []), ...govPage, ...(need && (need.record || need.answer.move) ? [RECORD] : []),
     ...(adv ? [{ title: "Who may give immigration advice", url: adv.url, quote: adv.proof.quote, read: current(adv.proof, today) }] : [])];
-  return { country: to, from: nat.code, purpose, covered: true, text: { en: texts.map(t => t.en).join("\n\n"), zh: texts.map(t => t.zh).join("\n\n") }, texts, sources, routes: opts.map(x => x.route.id) };
+  return { country: to, from: nat.code, purpose, covered: true, ...joined(texts), sources, routes: opts.map(x => x.route.id) };
 }

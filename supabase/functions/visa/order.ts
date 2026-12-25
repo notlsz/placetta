@@ -4,7 +4,9 @@
 // visa/index.ts and the Stripe webhook do the calls. Tested in order_test.ts.
 import { CHECK_ROUTE, CHECK_TIER, NGO_OFF, VISA_TIERS, ngoPrice, visaBlocked, visaKind, visaKindOf, visaPrice, visaTier, type VisaTier } from "../../../src/visas/sell.ts";
 import { prepareVisa, type Prepared, type Trip } from "../../../src/visas/prepare.ts";
-import { answerFor, fitsOf, sells, type NeedTable } from "../../../src/visas/need.ts";
+import { arrivalCard } from "../../../src/visas/arrival.ts";
+import { checkedOf } from "../../../src/visas/checked.ts";
+import { answerFor, fitsOf, govSays, sells, type NeedTable } from "../../../src/visas/need.ts";
 
 export type Route = { id: string; name: string[]; agency: string[]; url: string; fee?: [number, string]; online?: number; price?: [number, number]; portal?: string; business?: number; sell?: number; free?: number; auth?: number; on?: string; full?: number; only?: string[]; notFor?: string[] };
 export type Place = { code: string; name: string[]; routes: Route[]; advise?: unknown };
@@ -24,6 +26,15 @@ const NOT_NEEDED: Record<string, { error: string; zh: string }> = {
 };
 const CHECK = (): Route => ({ id: CHECK_ROUTE, name: ["Visa check and preparation", "签证核查与准备"], agency: ["", ""], url: "" });
 export type VisaOrder = { route: Route; place: Place; from: string; fromName: string; tier: VisaTier; email: string | null; travel: string | null; lang: "en" | "zh"; ngo?: string | null; track?: Record<string, string> };
+
+/** The trip the page asks Odelia to read now, free (visa "ask"): only one whose rule moved or isn't on record, so nobody
+ *  has an answer to give yet. Null for any other: the page already says what is known. */
+export function askedTrip(b: Record<string, unknown>, data: Data): { to: string; from: string } | null {
+  const to = String(b.to ?? "").toUpperCase(), from = String(b.from ?? "").toUpperCase(), extra = data.more?.find((m) => m[0] === to);
+  const place: Place | undefined = data.places.find((p) => p.code === to) ?? (extra ? { code: to, name: [extra[1], extra[2]], routes: [], ...(extra[3] ? { advise: extra.slice(3) } : {}) } : undefined);
+  if (!place || place.advise || !data.need || !data.passports.some((p) => p[0] === from) || visaBlocked(data.blocked ?? {}, from, to)) return null;
+  return answerFor(place, from, data.need).st === "changed" ? { to, from } : null;
+}
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** The order from the page's request, checked against the published data, or why not. */
@@ -203,13 +214,20 @@ export function tripDetails(x: unknown, today = new Date().toISOString().slice(0
 }
 
 /** The application Odelia prepares from the trip details, the moment they're in: the government's form and every line
- *  of it answered (src/visas/prepare.ts). Null for a trip Odelia reads the rule for first (the check order), and for an
- *  order whose route is no longer in the published data: the team prepares those. */
-export function preparedFor(o: { route: string; to: string; from: string }, trip: Trip, data: Data, email: string | null): Prepared | null {
-  if (o.route === CHECK_ROUTE) return null;
-  const route = data.places.find((p) => p.code === o.to)?.routes.find((r) => r.id === o.route);
-  const pass = data.passports.find((p) => p[0] === o.from);
+ *  of it answered (src/visas/prepare.ts). For a trip she reads the rule for first (the check order): the same lines, with
+ *  what that government's pages say once she has read them (`checked`, from the order) and the page to apply at, or the one
+ *  the library knows until then. Null for an order whose route is no longer in the published data: the team prepares it. */
+export function preparedFor(o: { route: string; to: string; from: string; checked?: unknown }, trip: Trip, data: Data, email: string | null): Prepared | null {
+  const pass = data.passports.find((p) => p[0] === o.from), place = data.places.find((p) => p.code === o.to);
+  if (o.route === CHECK_ROUTE) {
+    const more = data.more?.find((m) => m[0] === o.to), name = place?.name ?? more?.slice(1, 3);
+    if (!pass || !name) return null;
+    const checked = checkedOf(o.checked), f = checked?.facts[0], known = data.need ? govSays(data.need, o.from, o.to)?.url ?? (place ? answerFor(place, o.from, data.need).r0?.url : undefined) : undefined;
+    return prepareVisa({ route: { name: [`Visa for ${name[0]}`, `${name[1]}签证`], url: checked?.page ?? known ?? "", agency: f ? [f.agency_en, f.agency_zh] : ["", ""] },
+      passport: [pass[1], pass[2]], email, trip, card: arrivalCard(o.to, o.from), checked });
+  }
+  const route = place?.routes.find((r) => r.id === o.route);
   if (!route || !pass) return null;
   return prepareVisa({ route: { name: route.name, url: route.url, agency: route.agency, ...(route.portal ? { portal: route.portal } : {}), business: !!route.business },
-    passport: [pass[1], pass[2]], email, trip });
+    passport: [pass[1], pass[2]], email, trip, card: arrivalCard(o.to, o.from) });
 }

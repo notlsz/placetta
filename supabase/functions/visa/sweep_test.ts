@@ -52,11 +52,26 @@ Deno.test("one order that breaks doesn't stop the others", async () => {
   const r = await sweep(w.deps); assertEquals([r.prepared, r.failed], [5, 1]);
 });
 
-Deno.test("paid and left: the reminder carries the way back and never asks for a passport number; a check order is left to the team", async () => {
+Deno.test("paid and left: the reminder carries the way back and never asks for a passport number; and carries no dots", async () => {
   const w = world(1), row = [...w.rows.values()][0]; row.kind = "nudge"; row.details = null; row.lang = "en";
   assertEquals((await sweep(w.deps)).nudged, 1); assertEquals(row.nudges, 1);
   assert(mine(w)[0].text.includes(`https://www.placetta.com/visas-thanks.html?session_id=${row.session}#trip`)); assert(/never ask for your passport number/.test(mine(w)[0].text)); assert(!/[·—]/.test(mine(w)[0].text));
-  const c = await prepareAndTell(w.deps, { ...row, route: "check" }, trip); assertEquals([c.prepared, c.mailed], [null, false]);
+});
+
+Deno.test("a trip Odelia checks first is written to the traveler once she has read the rule, never before", async () => {
+  const w = world(1), row = [...w.rows.values()][0], o = { ...row, route: "check", to: "KW", from: "CN" };
+  const c = await prepareAndTell(w.deps, o, trip); assert(c.prepared && !c.prepared.rule); assertEquals([c.mailed, mine(w).length, row.status], [false, 0, "preparing"]);
+  const checked = { at: "2026-12-24T19:00:00Z", page: "https://www.moi.gov.kw/visas", facts: [{ kind: "rule", say_en: "Chinese citizens apply for a visit visa online.", say_zh: "中国公民须在线申请访问签证。", quote: "Visit visas are applied for online.", url: "https://www.moi.gov.kw/visas", agency_en: "Ministry of Interior", agency_zh: "内政部" }] };
+  const r = await prepareAndTell(w.deps, { ...o, lang: "en", checked }, trip); assertEquals([r.mailed, mine(w).length, r.status], [true, 1, "preparing"]);
+  assert(mine(w)[0].text.includes("Chinese citizens apply for a visit visa online. https://www.moi.gov.kw/visas"), "with what the government says and its page");
+});
+
+Deno.test("with the mail off an order waits for it, and goes out when it comes on", async () => {
+  const w = world(2), env = w.deps.env, waits: string[] = [], rpc = w.deps.db.rpc;
+  w.deps.db.rpc = (fn, a) => { if (fn === "visa_order_wait") waits.push(String(a?.p_session)); return rpc(fn, a); };
+  w.deps.env = () => undefined; const r = await sweep(w.deps);
+  assertEquals([r.prepared, r.failed, waits.length, w.sent.length], [0, 2, 2, 0]); assert([...w.rows.values()].every((x) => x.prepared && !x.mailed));
+  w.deps.env = env; w.release(); assertEquals((await sweep(w.deps)).prepared, 2); assertEquals(mine(w).length, 2);
 });
 
 Deno.test("Stripe's list against ours: a payment whose webhook never came becomes an order, once, across pages", async () => {

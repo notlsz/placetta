@@ -23,6 +23,9 @@ import { FDA, fdaBody, fdaFaq, FDA_META, FDA_PATHS, fdaThanks } from "./fda.mjs"
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
 import { giftBody, giftThanksBody, referBody } from "./rewards-pages.mjs";
 import { startBody } from "./start-page.mjs";
+import { wallAttrs, wallBody } from "./wall.mjs";
+import { paperFigure } from "./paper.mjs";
+import { odSymbol, whyBody, whyCss, WHY_META, WHY_PATHS } from "./why.mjs";
 
 const CHECK = process.argv.includes("--check");
 const TODAY = process.env.SEO_TODAY ?? new Date().toISOString().slice(0, 10);
@@ -106,7 +109,7 @@ const { T, FAQ, TIERS } = landingData(landingJs);
 /** The page's own script and stylesheet, each linked with a version from its content, so a deploy never pairs a page with
  *  an old copy of either. */
 const assetV = f => createHash("sha256").update(read(f)).digest("hex").slice(0, 10);
-const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/(src|href)="\/landing\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/(src|href)="\/crew\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/crew.js?v=${assetV(CREW_JS)}"`);
+const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/(src|href)="\/landing\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/(src|href)="\/crew\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/crew.js?v=${assetV(CREW_JS)}"`).replace(/src="\/wall\.js(\?v=[0-9a-f]+)?"/, `src="/wall.js?v=${assetV("site/wall.js")}"`);
 /** The copy the script sets (data-i18n, aria labels, placeholders), written into html[lo, hi) in one language. */
 function fillCopy(html, lo, hi, get) {
   const ok = k => typeof get(k) === "string";
@@ -170,9 +173,13 @@ function demoFill(html, i, get) {
   const pf = /<div class="pfrow" id="pfRow"[^>]*>/.exec(html)?.[0] ?? "", forms = +(/data-forms="(\d+)"/.exec(pf)?.[1] ?? 0), read = /data-read="([^"]*)"/.exec(pf)?.[1] ?? "";
   const day = read ? (x => (i ? `${x.getUTCMonth() + 1} 月 ${x.getUTCDate()} 日` : x.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })))(new Date(read + "T12:00:00Z")) : "";
   const ck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
-  const items = [forms && [get("htr.forms").replace("{n}", forms.toLocaleString("en-US")).replace("{d}", day), null], [get("htr.appr"), "/trust"]].filter(Boolean);
+  const items = [forms && [get("htr.forms").replace("{n}", forms.toLocaleString("en-US")).replace("{d}", day), null], [get("dr.note.store"), null]].filter(Boolean);
   html = html.replace(/(<ul class="htr" id="hTrust"[^>]*>)[\s\S]*?(<\/ul>)/, (_, open, close) => open + items.map(([x, href]) => `<li>${ck}${href ? `<a href="${href}">${esc1(x)}</a>` : `<span>${esc1(x)}</span>`}</li>`).join("") + close);
   html = fillDiv(html, '<div class="sp-rows" id="appRows">', rows);
+  // the wall of forms (Dec 24), counted when the guides were built
+  html = html.replace(/<section class="sec wl" id="wall"[^>]*>/, `<section class="sec wl" id="wall" ${wallAttrs(i ? "zh" : "en")} aria-labelledby="wallH">`)
+    .replace(/(<!-- wall -->)[\s\S]*?(<!-- \/wall -->)/, (_, a, b) => `${a}\n${wallBody(i ? "zh" : "en")}\n${b}`);
+  html = html.replace(/(<!-- paper -->)[\s\S]*?(<!-- \/paper -->)/, (_, a, z) => a + paperFigure(i, get) + z);
   return fillDiv(html, '<div class="sp-steps" id="vSteps">', steps);
 }
 {
@@ -267,7 +274,7 @@ const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every l
   }
   page = page.replace('<p class="prps" id="prPs">Billed yearly</p>', '<p class="prps" id="prPs">按年计费</p>');
   // the footer's money links go to the Chinese pages on /zh (the founder, 2026-12-21: 美国开店 / 美国商标注册 / 价格 / L1签证)
-  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"')
+  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"').replace('href="/why"', 'href="/zh/why"')
     .replace(/<a href="\/pricing" data-sec="pricing" data-i18n="foot.pricing">/g, '<a href="/zh/pricing" data-sec="pricing" data-i18n="foot.pricing">');
   const d = dated("/zh", versioned(page));
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
@@ -285,7 +292,7 @@ const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every l
     // and its script is the landing's own with its Chinese in Traditional (scripts/hant.mjs hantScript), so the page
     // doesn't write Simplified over itself and convert it back
     let hant = hantPage(hantUnswitch(page), { zhPath: "/zh", origin: ORIGIN });
-    for (const [src, name] of [[LANDING_JS, "landing"], [CREW_JS, "crew"]]) {
+    for (const [src, name] of [[LANDING_JS, "landing"], [CREW_JS, "crew"], ["site/wall.js", "wall"]]) {
       const js = hantScript(read(src));
       put(`site/${name}.hant.js`, js);
       // the page names its script on a preload it runs after the first paint (site/late.js), or on a <script>
@@ -1523,7 +1530,8 @@ function visaDestPage(p) {
       : a.st === "no" || a.st === "permit" ? a.st : a.st === "changed" || (a.st === null && !a.needs) ? "read" : "need";
     who[k].push(c); if (k === "free" && n && n.days) stays[n.days] = (stays[n.days] || 0) + 1;
   }
-  const usual = +(Object.entries(stays).sort((a, b) => b[1] - a[1])[0] || [0])[0], ownList = p.routes.find(r => r.only && r.free && r.only.length > 5) || p.routes.find(r => r.full);
+  // "most for up to 90 days" only where that stay is on record for most of them: on many pages it was for five of eighty
+  const top = Object.entries(stays).sort((a, b) => b[1] - a[1])[0], usual = top && top[1] * 2 > who.free.length ? +top[0] : 0, ownList = p.routes.find(r => r.only && r.free && r.only.length > 5) || p.routes.find(r => r.full);
   const BIG = ["US", "CN", "IN", "GB", "DE", "FR", "CA", "AU", "JP", "KR", "BR", "MX", "ID", "VN", "PH", "TH", "MY", "SG", "TW", "HK", "RU", "TR", "SA", "AE", "NG", "PK", "BD"];
   const some = (k, l, n = 6) => { const big = BIG.filter(c => who[k].includes(c)).slice(0, n); return l === "zh" ? passName(big, l) : big.map(c => VISA_JS.__visaThe(passName([c], l))).join(", ").replace(/, ([^,]+)$/, " and $1"); };
   const count = (k, l, en, one, zh) => !who[k].length ? "" : l === "zh" ? `${who[k].length} 种护照${zh}${some(k, l) ? `，包括${some(k, l)}` : ""}。` : ` ${who[k].length} ${who[k].length === 1 ? one : en}${some(k, l) ? `, among them ${some(k, l)}` : ""}.`;
@@ -1544,19 +1552,24 @@ function visaDestPage(p) {
       ? (main.free ? `${n}。${main.who[1]}${main.stay[1]}` : `要办理的是${n}，由${main.agency[1]}签发${f ? `，政府规费 ${f}` : ""}${main.online ? "，可在线申请" : ""}。${main.stay[1]}`) + (p.routes.length > 1 ? `我们核实了 ${p.routes.length} 种途径，见下表。` : "")
       : (main.free ? `${n}. ${main.who[0]} ${main.stay[0]}` : `What you apply for is the ${n}, from ${/^the /i.test(by) ? by : "the " + by}${f ? `, for a government fee of ${f}` : ""}${main.online ? ", online" : ""}. ${main.stay[0]}`) + (p.routes.length > 1 ? ` We have verified ${p.routes.length} routes, in the table below.` : ""); };
   const answer = l => via(l) + needs(l) + (l === "zh" ? "" : " ") + visa(l);
+  // the free form every visitor fills in before landing (src/visas/arrival.ts), and what this government's own page
+  // settles where the record doesn't (src/visas/need.ts GOV_SAYS): each said once, with its page
+  const card = (VISA_DATA.cards || {})[p.code], pageAt = u => `<a href="${esc(u)}" target="_blank" rel="noopener" translate="no">${esc(new URL(u).host.replace(/^www\./, ""))}</a>`;
+  const own = [...new Map(Object.entries(VISA_DATA.need.gov || {}).filter(([k]) => k.endsWith(">" + p.code)).map(([, g]) => [g[0], g])).values()];
   const faq = l => [
     [l === "zh" ? `去${nm(l)}需要签证吗？` : `Do I need a visa for ${the}?`, needs(l)],
     [l === "zh" ? `去${nm(l)}办什么签证？` : `What visa do I apply for to visit ${the}?`, via(l) + visa(l)],
+    ...(card ? [[l === "zh" ? `去${nm(l)}落地前要填什么？` : `What do I fill in before landing in ${the}?`, `${card[L(l)]}${l === "zh" ? "填写网址：" : " The form: "}${card[2]}`]] : []),
     [l === "zh" ? `${nm(l)}签证由谁签发？` : `Who issues the visa for ${the}?`, p.routes.map(r => l === "zh" ? `${r.name[1]}：${r.agency[1]}（${r.url}）。` : `${r.name[0]}: ${r.agency[0]} (${r.url}).`).join(" ")]];
   const body = l => `<div class="vd">
 <p class="vd-crumb"><a href="/visas.html">${l === "zh" ? "旅行签证" : "Travel visas"}</a></p>
 <h1>${l === "zh" ? `${esc(nm(l))}签证要求` : `${esc(nm(l))} visa requirements`}</h1>
 <p class="vd-answer">${esc(answer(l))}</p>
-<p class="vd-meta">${l === "zh" ? `依据官方页面，核对于 ${day(main.seen, l)}` : `Checked against the official page on ${day(main.seen, l)}`}</p>
+${card ? `<p class="vd-land"><b>${l === "zh" ? "落地前" : "Before landing"}</b> ${esc(card[L(l)])} ${pageAt(card[2])}</p>\n` : ""}<p class="vd-meta">${l === "zh" ? `依据官方页面，核对于 ${day(main.seen, l)}` : `Checked against the official page on ${day(main.seen, l)}`}</p>
 <div class="vd-cta"><a class="gv-btn" href="/visas.html?to=${p.code.toLowerCase()}">${l === "zh" ? "查我的护照" : "Check my passport"}</a><span>${(() => { const ps = p.routes.filter(r => r.sell && r.price).map(r => r.price[0]), lo = ps.length ? Math.min(...ps) : VISA_DATA.check; return p.advise ? (l === "zh" ? "查询免费。这个国家的签证快哉不收费代办，我们为你指向政府的官方页面。" : "Checking is free. Placetta doesn't prepare this one for a fee: we show you the government's own page.") : l === "zh" ? `查询免费。如果需要签证，由 Odelia 代为准备，${lo} 美元起，无法准备时全额退款。` : `Checking is free. If you need one, Odelia prepares it from $${lo}, and your fee comes back in full if she can't.`; })()}</span></div>
 <h2>${l === "zh" ? `谁去${esc(nm(l))}需要签证` : `Who needs a visa for ${esc(the)}`}</h2>
 <div class="vd-who">${lists(l)}</div>
-<p class="vd-meta">${(() => { const d1 = day(VISA_DATA.need.read[0], l), d2 = day(VISA_DATA.need.read[1], l), own = ownList && ownList.agency[L(l)];
+${own.map(g => `<p class="vd-meta">${esc(g[L(l)])} ${pageAt(g[2])}</p>\n`).join("")}<p class="vd-meta">${(() => { const d1 = day(VISA_DATA.need.read[0], l), d2 = day(VISA_DATA.need.read[1], l), own = ownList && ownList.agency[L(l)];
     return l === "zh" ? `${ownList ? `${ownList.free ? "免签名单" : "旅行许可名单"}依据${esc(own)}的官方页面，读取于 ${day(ownList.seen, l)}；其余依据` : "依据"}公开的入境规定记录，${d1}与${d2}两次一致。规定可能变化，预订前请再看一眼政府页面。`
       : `${ownList ? `The ${ownList.free ? "visa-free" : "authorization"} list is the government's own (${esc(own)}), read on ${day(ownList.seen, l)}. The rest is` : "This is"} the public record of entry rules, the same on ${d1} and ${d2}. Rules can change: look at the government's page before you book.`; })()}</p>
 <h2>${l === "zh" ? `${esc(nm(l))}的签证途径` : `Visa routes for ${esc(the)}`}</h2>
@@ -1598,9 +1611,15 @@ const visaThanks = l => {
 <dl class="vt-rows"><div><dt>${zh ? "已付（美元）" : "Amount (USD)"}</dt><dd data-paid></dd></div><div><dt>${zh ? "订单号" : "Order code"}</dt><dd data-ref></dd></div></dl>
 <a class="vt-alt" data-mail href="mailto:support@placetta.com">${zh ? "关于这笔订单联系我们" : "Ask about this order"}</a>
 </article>
+<section class="vt-check" data-check hidden aria-live="polite">
+<h2 class="vt-h2" data-check-h></h2>
+<p class="vt-note" data-check-p></p>
+<p class="vt-bar" data-check-bar aria-hidden="true"><i></i></p>
+<ul class="vt-said" data-check-list></ul>
+</section>
 <form class="vt-form" id="trip" data-trip-form hidden novalidate>
 <h2 class="vt-h2">${zh ? "告诉我们你的行程" : "Tell us your trip"}</h2>
-<p class="vt-note">${zh ? "一分钟。发送后 Odelia 当场在本页备好申请，并发到你的邮箱，无需注册。我们从不索要护照号码。" : "One minute. Odelia prepares your application right here the moment you send it, and emails it to you. No account, and never your passport number."}</p>
+<p class="vt-note">${zh ? "一分钟。发送后 Odelia 当场在本页备好申请，无需注册。我们从不索要护照号码。" : "One minute. Odelia prepares your application right here the moment you send it. No account, and never your passport number."}</p>
 <fieldset class="vt-grp"><legend>${zh ? "与护照一致" : "As on your passport"}</legend>
 <label class="vt-f"><span>${zh ? "姓" : "Surname"}</span><input placeholder=" " name="surname" autocomplete="family-name" required maxlength="60"></label>
 <label class="vt-f"><span>${zh ? "名" : "Given names"}</span><input placeholder=" " name="given" autocomplete="given-name" required maxlength="80"></label>
@@ -1631,7 +1650,7 @@ const visaThanks = l => {
 <p class="vt-lead" data-trip-done role="status" hidden>${zh ? "收到了。Odelia 已开始准备，备好后会写信给你。" : "Got it. Odelia is preparing it now, and writes to you when it's ready."}</p>
 <section class="vt-prep" data-prep hidden aria-labelledby="vt-prep-h">
 <h2 class="vt-h2" id="vt-prep-h">${zh ? "你的申请已备好" : "Your application is ready to send"}</h2>
-<p class="vt-note" data-prep-lead>${zh ? "每一项都已按政府表格的顺序填好。复制到官方表格，亲自填写护照号码，确认声明，并在那里付费。我们也已发到你的邮箱。" : "Every line is answered, in the order the government's form asks. Copy them into its form, type your passport number yourself, accept the declaration, and pay there. It's in your inbox too."}</p>
+<p class="vt-note" data-prep-lead>${zh ? "每一项都已按政府表格的顺序填好。复制到官方表格，亲自填写护照号码，确认声明，并在那里付费。" : "Every line is answered, in the order the government's form asks. Copy them into its form, type your passport number yourself, accept the declaration, and pay there."}</p>
 <p class="vt-warn" data-prep-warn role="alert" hidden></p>
 <a class="vt-main" data-prep-go href="#" target="_blank" rel="noopener">${zh ? "打开政府官方表格" : "Open the government's form"}</a>
 <dl class="vt-ans" data-prep-lines></dl>
@@ -1639,6 +1658,8 @@ const visaThanks = l => {
 <ul class="vt-have" data-prep-attach></ul>
 <h3 class="vt-h3">${zh ? "步骤" : "Steps"}</h3>
 <ol class="vt-steps" data-prep-steps></ol>
+<button type="button" class="vt-alt vt-save" data-prep-save hidden>${zh ? "保存一份" : "Save a copy"}</button>
+<p class="vt-note" data-prep-keep></p>
 </section>
 <section class="vt-next">
 <div class="vt-sec"><h2>${zh ? "Odelia 负责准备" : "Odelia is preparing it"}</h2><p>${zh ? "她用你的资料填写该国政府的官方表格，并对照官方页面核对每一行。" : "She fills the government's own form from your details, and checks every line against its official page."}</p></div>
@@ -1770,14 +1791,16 @@ infoPage({
 
 /* ------------------------------------------------------------ measured results (site/stats.js fills them in) */
 // Every number on this page is measured on real filings and shown only with 20 or more behind it (public_outcomes in
-// supabase/migrations/20261105091400_outcomes.sql). Until then the line says so. Nothing here is typed by hand.
+// supabase/migrations/20261224200000_first_time_yes.sql). Until then the line says so. Nothing here is typed by hand.
 const WAIT = ["We publish this once we have 20 filings.", "满 20 份申请后公布。"];
 const statRows = l => [
+  ["first_time_pct", "Approved by the agency the first time", "机构第一次就批准的比例"],
   ["licenses_approved", "Licenses approved by the agency", "机构已批准的许可证"],
   ["median_days", "Median days from submission to approval", "从提交到批准的天数中位数"],
   ["human_free_pct", "Filed with no person handling it after the owner's approval", "店主批准后全程无人经手的申请"],
   ["owner_touches", "Times the owner touched a license", "每张许可证店主操作次数"],
   ["owner_hours", "Owner's hours per license", "每张许可证店主所花小时"],
+  ["fda_renewals", "FDA food facility renewals the FDA has confirmed", "FDA 已确认的食品设施注册续期"],
 ].map(([k, en, zh]) => `<tr data-metric="${k}"><th scope="row">${l ? zh : en}</th><td data-value>${WAIT[l]}</td></tr>`).join("");
 infoPage({
   file: "site/stats.html", path: "/stats.html", title: "Placetta's measured results", titleZh: "快哉的实测结果", type: "WebPage",
@@ -1788,7 +1811,7 @@ infoPage({
 <h2>Against the alternative</h2>
 <div data-comparisons><p>We publish a comparison once we have 20 filings of a form and a public source for the other side: the agency's published processing time, an expediter's published price, or the agency's own estimate of the hours it takes to do yourself.</p></div>
 <h2>How it is measured</h2>
-<p>Days are counted from the day a filing reached the agency to the day the agency approved it. An owner touch is an approval, an upload, picking up something Odelia handed back, or an answer; hours are estimated per touch. "No person" means nobody at Placetta and nothing more from the owner after the approval. Comparisons name their source and the day it was read.</p>
+<p>"The first time" means the license's first filing came back approved: never returned, never asked for more, never sent twice, whoever was at fault. Days are counted from the day a filing reached the agency to the day the agency approved it. An owner touch is an approval, an upload, picking up something Odelia handed back, or an answer; hours are estimated per touch. "No person" means nobody at Placetta and nothing more from the owner after the approval. Comparisons name their source and the day it was read.</p>
 <p><a href="/about.html">About Placetta</a>, <a href="/editorial.html">how we source and check the guides</a>, <a href="/trust">trust and security</a>.</p>
 <script src="/stats.js" defer></script>
 </div>`,
@@ -1798,7 +1821,7 @@ infoPage({
 <h2>与其他办法对比</h2>
 <div data-comparisons><p>某张表格满 20 份申请、且另一方有公开来源（机构公布的办理时间、代办公司公布的价格，或机构自己估算的办理小时数）后，我们才公布对比。</p></div>
 <h2>如何测量</h2>
-<p>天数从申请送达机构之日算到机构批准之日。店主操作指一次批准、一次上传、处理 Odelia 交回的事项或一次回复；小时数按每次操作估算。“无人经手”指店主批准后，快哉无人参与，店主也无需再做任何事。每项对比都注明来源和读取日期。</p>
+<p>“第一次就批准”指该许可证的第一份申请直接获批：没有被退回，没有被要求补充，也没有重新提交，无论责任在谁。天数从申请送达机构之日算到机构批准之日。店主操作指一次批准、一次上传、处理 Odelia 交回的事项或一次回复；小时数按每次操作估算。“无人经手”指店主批准后，快哉无人参与，店主也无需再做任何事。每项对比都注明来源和读取日期。</p>
 <p><a href="/about.html">关于快哉</a>、<a href="/editorial.html">我们如何核对来源</a>、<a href="/trust">信任与安全</a>。</p>
 </div>`,
 });
@@ -1813,6 +1836,18 @@ function moneyAlts(m) {
   return [`<link rel="alternate" hreflang="en" href="${ORIGIN}${m.en}">`, `<link rel="alternate" hreflang="zh-Hans" href="${ORIGIN}${m.zh}">`,
     `<link rel="alternate" hreflang="zh-Hant" href="${ORIGIN}${m.hant}">`, `<link rel="alternate" hreflang="x-default" href="${ORIGIN}${m.en}">`].join("\n");
 }
+/* A Traditional page on the info pages' shell keeps to one script: nothing on it is converted in the browser (site/hant.js,
+   PINNED), and the scripts that write Chinese on it are Traditional copies, like the landing page's. Until Dec 24 its
+   header and footer were Simplified over a Traditional article. */
+for (const n of ["legal", "nav", "fda-renewal"]) put(`site/${n}.hant.js`, hantScript(readFileSync(`site/${n}.js`, "utf8")));
+/* and a Chinese page says its menu and footer in Chinese before any script runs (Dec 24): they were English until nav.js and
+   legal.js wrote over them, and the header moved as the words changed length. The words are those scripts' own. */
+const NAV_T = new Function("return (" + cutDecl(readFileSync("site/nav.js", "utf8").replace("var T = ", "const T = "), "T").code + ")")(), LEGAL_UI = new Function("return (" + cutDecl(readFileSync("site/legal.js", "utf8"), "UI").code + ")")();
+const zhShell = (html, conv = x => x) => html.replace(/(<[^<>]*\sdata-n="([^"]+)"[^<>]*>)[^<]*(?=<)/g, (m, a, k) => NAV_T[k] ? a + esc(conv(NAV_T[k][1])) : m)
+  .replace(/(<[^<>]*\sdata-ui="([^"]+)"[^<>]*>)[^<]*(?=<)/g, (m, a, k) => LEGAL_UI.zh[k] ? a + esc(conv(LEGAL_UI.zh[k])) : m)
+  .replace(/<[^<>]*\sdata-n-aria="([^"]+)"[^<>]*>/g, (m, k) => NAV_T[k] ? m.replace(/\saria-label="[^"]*"/, ` aria-label="${esc(conv(NAV_T[k][1]))}"`) : m)
+  .replace(/(data-lang="en" aria-pressed=")true"/g, '$1false"').replace(/(<button[^<>]*data-lang="zh" aria-pressed=")false("[^<>]*>)/g, (m, a, b) => (/data-script="hant"/.test(b) === (conv("简") !== "简") ? a + "true" + b : m));
+const pinHant = (html, hans) => html.replace(/<html lang="zh-Hant"/, `<html lang="zh-Hant" data-zh-script="hant" data-hans="${hans}"`).replace(/src="\/?(legal|nav|fda-renewal|wall)\.js(\?v=[0-9a-f]+)?"/g, 'src="/$1.hant.js"');
 const MONEY_CSS = `<style>.mlead{font-size:1.1em}.mcta{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0}.mcta .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;text-decoration:none;font-weight:600}.mcta .b-ink{background:#1f2a37;color:#fff}.mcta .b-out{border:1px solid currentColor;color:inherit}.moffers{display:grid;grid-template-columns:1fr;gap:16px;margin:24px 0}@media(min-width:600px){.moffers{grid-template-columns:1fr 1fr}}.moff{border:1px solid rgba(0,0,0,.12);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}.moff h2{margin:0;font-size:1rem;font-weight:500}.moff p{margin:0}.moff .mp{font-size:1.6rem;font-weight:600}.moff .mp small{font-size:.9rem;font-weight:400}.moff a{margin-top:auto}.mtw{overflow-x:auto}.mtw table{width:100%;border-collapse:collapse}.mtw th,.mtw td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid rgba(0,0,0,.08)}</style>`;
 function moneyPage(m, lang) {
   const path = m[lang], zhish = lang !== "en", L = lang === "en" ? "en" : "zh";
@@ -1843,7 +1878,7 @@ function moneyPage(m, lang) {
           offer("Complex license", 999, "license"), offer("Renewal outside the plan", 99, "renewal"), offer("US trademark, one class, all in", TM.class, "class"), offer("US trademark and DBA", TM.dba)] });
   }
   html = block(html, "head", head({ path, title, desc, zh: zhish, locale: zhish ? "zh_CN" : "en_US", extra: SERIF_PRELOAD + "\n" + moneyAlts(m), ld }), "</title>");
-  put(`site${path}.html`, html);
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), m.zh) : lang === "zh" ? zhShell(html) : html);
 }
 for (const m of MONEY) for (const lang of ["en", "zh", "hant"]) if (!(lang === "en" && m.enExists)) moneyPage(m, lang);
 /* ------------------------------------------------------------ the FDA renewal (scripts/seo/fda.mjs), one page a language */
@@ -1864,14 +1899,31 @@ for (const lang of ["en", "zh", "hant"]) {
     { "@context": "https://schema.org", "@type": "Service", "@id": ORIGIN + path + "#service", name: "FDA food facility registration renewal, 2026", serviceType: "FDA food facility registration renewal", provider: { "@id": ORG_ID }, areaServed: "Worldwide", availableLanguage: ["English", "Chinese"], url: ORIGIN + path,
       offers: { "@type": "Offer", price: FDA.usd, priceCurrency: "USD", availabilityEnds: FDA.ordersUntil, priceSpecification: { "@type": "UnitPriceSpecification", price: FDA.usd, priceCurrency: "USD", unitText: "facility" }, seller: { "@id": ORG_ID } } },
     { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", inLanguage: htmlLang, mainEntity: fdaFaq(L).map(([q, a]) => ({ "@type": "Question", name: conv(q), acceptedAnswer: { "@type": "Answer", text: conv(a) } })) }] }), "</title>");
-  put(`site${path}.html`, html);
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), FDA_PATHS.zh) : lang === "zh" ? zhShell(html) : html);
 }
 infoPage({ file: "site/fda-renewal-thanks.html", path: "/fda-renewal-thanks.html", title: "Your FDA renewal order", titleZh: "您的 FDA 续期订单", type: "WebPage", wide: true, headExtra: FDA_HEAD,
   desc: "Your FDA food facility renewal order: tell us the facility, and see what has to be settled before it is submitted.", en: fdaThanks("en"), zh: fdaThanks("zh") });
 put("site/fda-renewal-thanks.html", out.get("site/fda-renewal-thanks.html").replace('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">', '<meta name="robots" content="noindex">'));
+/* ------------------------------------------------------------ why Placetta (scripts/seo/why.mjs), one page a language, built as the FDA page is */
+put("site/why.css", whyCss(readFileSync("site/landing.css", "utf8")));
+for (const lang of ["en", "zh", "hant"]) {
+  const path = WHY_PATHS[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x) : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang];
+  const title = conv(WHY_META.title[L]), desc = conv(WHY_META.desc[L]);
+  let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
+    + `<main class="gvm">\n${odSymbol(readFileSync("site/index.html", "utf8"))}\n<article lang="${htmlLang}" class="gv">\n${conv(whyBody(L))}\n</article>\n` + shellFoot;
+  html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
+    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")}catch(e){}</script>\n</head>`)
+    .replace("</body>", `<script>(function(){var to=${JSON.stringify(WHY_PATHS)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=to[k]}},true)})})()</script>\n<script>(function(){var p=document.getElementById("whyPap");if(!p||!window.IntersectionObserver)return;p.classList.add("wait");new IntersectionObserver(function(e,o){if(e.some(function(x){return x.isIntersecting})){p.classList.remove("wait");o.disconnect()}},{threshold:.25}).observe(p)})()</script>\n</body>`)
+    .replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
+  const d = dated(path, html);
+  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", extra: SERIF_PRELOAD + "\n" + moneyAlts(WHY_PATHS) + `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/why.css">\n<script src="/wall.js" defer></script>\n`, ld: [
+    { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [title.replace(/[｜|:：].*$/, "").trim(), path]])] }), "</title>");
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), WHY_PATHS.zh) : lang === "zh" ? zhShell(html) : html);
+}
 const MONEY_PATHS = MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant]);
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(FDA_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/sponsor.html", "/visas.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(FDA_PATHS), ...Object.values(WHY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/sponsor.html", "/visas.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {

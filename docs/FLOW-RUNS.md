@@ -376,6 +376,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-24, the founder's session (what a stranger can buy today, and why anyone should back it): the first screen has three
+  doors over one box: a store's licenses, a visa, and the FDA's renewal until its last order. Under the tea house, the
+  wall: every form in the library whose sentence is current, one sheet each, swept with a finger or searched; a store and
+  a city keep that store's forms and lead to the pay page. The pay page starts on Monthly ($179 today), with Yearly beside
+  it (docs/PRICING.md). /why, in three languages, is the case for Placetta in a minute, with nothing on it that can't be
+  checked. The Traditional info pages are Traditional from header to footer. New walk: `npm run test:doors` (120). Five
+  lessons (docs/LESSONS.md, 2026-12-24).
 - 2026-12-24, the fixing task (08:48 UTC): Virginia's renamed registration site was still the old one in the address
   the filer opens and in a gold case; both fixed, and the gold cases are now re-read with the library. The watch: no
   "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,
@@ -398,8 +405,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   the place. The app's "Get a visa" sheet says the answer before it lists a route. New walks: `test:tea` (51),
   `test:orphans`, and the nightly issue "Visa rules that moved" (quality.yml). The five presses on "Pay $67" on Dec 21
   (Cambodia, the nonprofit rate) were the organization's name left empty: the page said so under the button, in a line that
-  read like a label. The field itself asks now, on the screen and in focus (`test:visas`). Left open: Brazil's e-visa for US, Canadian
-  and Australian passports is "read first" until its page is in the library; arrival cards aren't mentioned anywhere.
+  read like a label. The field itself asks now, on the screen and in focus (`test:visas`). A second pass
+  the same day: what a government's own page settles (Sri Lanka's ETA, Brazil for Americans, Canadians and Australians, the
+  Philippines for Chinese and Indians), e-visas no longer sold to a passport let in without one (China to Russia), and the free
+  form twelve governments ask of every visitor before landing, on the page, in Odelia's answers and as the last step of what
+  she prepares (docs/VISAS.md, "Before landing"). Left open: those pages aren't in the read log yet, so the nightly re-read
+  doesn't watch them. A third: a trip sold as "Odelia checks and prepares it" (8,890 of them) is read by her, on that
+  government's own pages and for that passport, from the moment it is paid, and shows on the thank-you page by itself; the
+  prepared application stays on the traveler's device and saves as a file, so nothing about it needs the email
+  (docs/VISAS.md, "A trip Odelia checks, read by herself"). A fourth: the one trip in five with no answer on record is read on
+  the spot, one press and no email ("Read while you wait"), and .github/workflows/waiting.yml tells the owner through GitHub
+  when a paid order or a question waits for a person.
 - 2026-12-24, the fixing task (04:48 UTC): the nightly walk would have stopped on Stores; another session shipped the
   same fix while this one was checking its own, so main's is the base and only what it lacked went in. The watch: no
   "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,
@@ -3850,3 +3866,9 @@ Open:
   sign and on to the account. The answer over the list now keeps its place while the list is found: the page used to climb
   as rows came in and drop 20 to 65 pixels when they were done. Walked at 390 and 1280 in both languages (test:buy, 127
   checks), through Stripe to a workspace of that name (test:pay, 126), and measured at 375, 768, 1024 and 1280.
+- 2026-12-24, evening (founder: "only if the hero section now gets higher conversions for visitors"): the first screen shows the
+  work. Los Angeles County's own permit application fills itself in beside the box, by the code that fills a customer's,
+  up to the line the owner signs. A store typed in the box turns it to that city's own form with the store's name on it (17
+  forms cover the 55 American cities in the plans), and the plan that opens keeps it at the head of the list. The
+  visa's and the FDA's doors carry that government's own sentence. The plan's price line says both prices, as the pay page
+  does. Walked at 1440, 1280, 1024, 768, 390, 375 and 320 in English and both kinds of Chinese (test:doors).

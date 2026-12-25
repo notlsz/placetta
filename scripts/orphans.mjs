@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* npm run test:orphans: no heading on the website leaves its last word alone on a line, and no Chinese word is cut.
+/* npm run test:orphans: no heading on the website leaves its last word alone on a line, no Chinese word is cut, and the foot
+   of a page stands under its head.
 
    Why (2026-12-24): the headline's "of." stood alone on a third line at nearly every laptop's width, and nobody saw it,
    because it fitted at the one width each change was looked at. In Chinese a line can break inside a word, so the price
@@ -12,7 +13,7 @@ import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 const ROOT = resolve(new URL("..", import.meta.url).pathname), SITE = join(ROOT, "site"), arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1].split(",") : d; };
-const PATHS = arg("--paths", ["/index.html", "/zh.html", "/zh-hant.html", "/visas.html", "/partners.html", "/pricing.html"]), WIDTHS = arg("--widths", ["320", "375", "390", "430", "768", "1024", "1280", "1366", "1440", "1536", "1920"]).map(Number);
+const PATHS = arg("--paths", ["/index.html", "/zh.html", "/zh-hant.html", "/visas.html", "/partners.html", "/pricing.html", "/why.html", "/zh/why.html"]), WIDTHS = arg("--widths", ["320", "375", "390", "430", "768", "1024", "1280", "1366", "1440", "1536", "1920"]).map(Number);
 /** Left on purpose, with the reason: a name that can't stand anywhere else. */
 const FINE = [/^Partnered with \/ (AWS|NVIDIA)\.$/];
 const { chromium } = await import(process.env.PLAYWRIGHT || "playwright").catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")));
@@ -46,6 +47,26 @@ for (const path of PATHS) for (const w of WIDTHS) {
   for (const s of r.out) if (!FINE.some((f) => f.test(s))) (seen[`${path}  ${s}`] ??= []).push(w);
   await ctx.close();
 }
+/* The foot of a page stands under its head (2026-12-24): on ten pages the header began 40px in and the footer 144, and the
+   language button hung at the window's edge, 336px outside the page on a wide screen; on phones the footer stood 8px in from
+   everything above it, and under 376 wide the fourth seal of each row was cut by the edge. So: the footer's first line starts
+   where the wordmark does, nothing in it passes the page's margin, and from 1024px the last button ends where the header's does. */
+const EDGE_PATHS = arg("--edges", ["/index.html", "/zh.html", "/visas.html", "/partners.html", "/pricing.html", "/customers.html", "/about.html", "/start.html", ...(existsSync(join(SITE, "guides/index.html")) ? ["/guides/index.html"] : [])]), EDGE_WIDTHS = [320, 360, 390, 768, 1024, 1280, 1512, 1920]; let edges = 0;
+for (const path of EDGE_PATHS) for (const w of EDGE_WIDTHS) {
+  const ctx = await b.newContext({ viewport: { width: w, height: 860 }, reducedMotion: "reduce" }), p = await ctx.newPage();
+  await p.route(/\.(mp4|webm|webp|avif|jpg|png)(\?|$)|supabase\.co|googletag/, (r) => r.abort());
+  await p.goto(BASE + path, { waitUntil: "load" }); await p.waitForTimeout(400);
+  const m = await p.evaluate(() => {
+    const on = (e) => e.checkVisibility() && e.getBoundingClientRect().width > 0, R = (e) => e.getBoundingClientRect(), wide = document.documentElement.clientWidth, foot = [...document.querySelectorAll("footer")].filter(on).pop();
+    const head = [...document.querySelectorAll("header a, header button, nav a, nav button")].filter(on).filter((e) => R(e).top < 90), said = foot ? [...foot.querySelectorAll("a, p, button")].filter(on).filter((e) => !e.closest(".fwm") && e.innerText.trim()) : [], own = said.filter((e) => getComputedStyle(e).display !== "inline").map((e) => R(e).left);
+    return head.length && said.length ? [Math.min(...head.map((e) => R(e).left)), wide - Math.max(...head.map((e) => R(e).right)), Math.min(...said.map((e) => R(e).left)), Math.min(...said.map((e) => wide - R(e).right)), ...own.filter((x) => x > Math.min(...own) + 1.5 && x < Math.min(...own) + 24)].map((x) => Math.round(x)) : null;
+  });
+  edges++;
+  if (!m) (seen[`${path}  no header or no footer to measure`] ??= []).push(w);
+  else if (m.length > 4) (seen[`${path}  a line of the footer starts ${m[4]} in, the rest ${m[2]}`] ??= []).push(w);
+  else if (Math.abs(m[2] - m[0]) > 1 || m[3] < m[0] - 1 || (w >= 1024 && Math.abs(m[3] - m[1]) > 1)) (seen[`${path}  the footer isn't under the header: ${m[0]} and ${m[1]} from the edges, ${m[2]} and ${m[3]} below`] ??= []).push(w);
+  await ctx.close();
+}
 for (const [k, w] of Object.entries(seen)) console.log(`FAIL ${w.join(",")} wide  ${k}`);
-console.log(`\ntest:orphans: ${looked} large lines of text read on ${PATHS.length} pages at ${WIDTHS.length} widths, ${Object.keys(seen).length} left with a word alone`);
+console.log(`\ntest:orphans: ${looked} large lines of text read on ${PATHS.length} pages at ${WIDTHS.length} widths, and the head and foot of ${EDGE_PATHS.length} pages at ${EDGE_WIDTHS.length}: ${Object.keys(seen).length} wrong`);
 await b.close(); server.close(); process.exit(Object.keys(seen).length || looked < 300 ? 1 : 0);

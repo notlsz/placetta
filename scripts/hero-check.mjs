@@ -11,7 +11,8 @@
    every laptop up to 1536x864. The text was pinned to the hero's bottom edge, so anything added made it grow upward.
    Screenshots had been taken at 375, 768 and 1280 wide but only on a tall window, where it fit.
    2026-12-03: the sample plan's window was pulled up into the hero for laptops and phones; between 768 and 1023 wide
-   the hero is laid out differently and the window covered the brand logos. Tablets are in SIZES for that. */
+   the hero is laid out differently and the window covered the brand logos. Tablets are in SIZES for that.
+   2026-12-24: the box stands inside a white card with three doors (.desk), so it's the card that starts on the column. */
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg("url", "http://localhost:8765"), pages = arg("pages", "/index.html,/zh.html").split(",");
 const SIZES = [[1024, 768], [1280, 720], [1280, 800], [1366, 768], [1440, 900], [1536, 864], [1920, 1080], [768, 1024], [820, 1180], [900, 700], [390, 844], [375, 667]];
@@ -33,7 +34,7 @@ for (const path of pages) for (const [w, h] of SIZES) {
     // 2026-12-03 (land13): the hero is set left, the way Harvey sets its own, so on a phone every line starts on the
     // column's left edge; a centred hero (the page without the hv class) still has to share the screen's middle
     const left = (document.querySelector(".hero .hstack") || document.body).getBoundingClientRect().left, setLeft = document.documentElement.classList.contains("hv");
-    const off = innerWidth < 768 ? [".hero .hk10", ".hero h1", ".hero .hsubm", ".hero .starter", ".hero .stalt a", ".hero .htr"].filter(s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return false; return setLeft ? Math.abs(e.getBoundingClientRect().left - left) > 1.5 || getComputedStyle(e).textAlign === "center" : Math.abs(mid(e) - innerWidth / 2) > 1.5; }) : [];
+    const off = innerWidth < 768 ? [".hero .hk10", ".hero h1", ".hero .hsubm", ".hero .hhow", document.querySelector(".hero .desk") ? ".hero .desk" : ".hero .starter", ".hero .stalt a", ".hero .htr"].filter(s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return false; return setLeft ? Math.abs(e.getBoundingClientRect().left - left) > 1.5 || getComputedStyle(e).textAlign === "center" : Math.abs(mid(e) - innerWidth / 2) > 1.5; }) : [];
     const st = document.querySelector(".hero .starter"), bt = st && st.querySelector("button");
     const boxOk = !st || (getComputedStyle(st).backgroundColor === "rgb(255, 255, 255)" && getComputedStyle(bt).color === "rgb(255, 255, 255)" && bt.getBoundingClientRect().height >= 44);
     return { off, boxOk, hdr: box("#hdr"), top: first ? Math.round(first.getBoundingClientRect().top) : null, brands: box(".hero .hbot"), hero: box(".hero"),

@@ -13,7 +13,8 @@
      3. scrolled back, it runs back; a stone on the path leads to its own permit; Play runs it, and a scroll takes over;
      4. the card is the same height from the first frame to the last, so nothing under it moves, also on a narrow phone
         and where the device's own font is wider than the one here (on CI's machine a permit in Chinese took a line more);
-     5. with less motion asked for, nothing is held and nothing runs by itself.
+     5. the end is the end: arriving there from anywhere, at any frame rate, the shop opens;
+     6. with less motion asked for, nothing is held and nothing runs by itself.
    Served from site/ here; nothing leaves the machine. Exits 1 on any failure.
    Playwright: $PLAYWRIGHT, then the project's, then the filer's playwright-core. */
 import { createServer } from "node:http";
@@ -72,6 +73,22 @@ for (const [w, h, path, wide, name] of [[320, 660, "/index.html", 0, "320 wide"]
   for (let k = 0; k <= 24; k++) { await p.evaluate((y) => scrollTo(0, y), from + 4 + (run - 8) * k / 24); await p.waitForTimeout(k ? 420 : 900); tall.push((await at(p)).pin); said.add(await p.evaluate(() => document.getElementById("thSay").innerText)); }
   ok(run > 400 && said.size >= 12 && Math.max(...tall) - Math.min(...tall) <= 1, `${name}: one height through ${said.size} of the 17 things she says`, [...new Set(tall)].join(" "));
   await p.context().close();
+}
+// 5: 200 arrivals at the end, on a clock of our own, at 30 to 144 frames a second. One in ten stopped a five-hundredth
+// short of the eighth permit at 60, one in five at 120, and the shop stayed shut (2026-12-24)
+{
+  const p = await open(1280, 720, "/index.html"), a = await at(p), run = a.stage - a.pin, first = a.top - (await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#how .sp-pin")).top)));
+  const r = await p.evaluate(async ({ first, run }) => {
+    let q = [], t = performance.now(); window.requestAnimationFrame = (f) => q.push(f); window.cancelAnimationFrame = () => {};
+    const on = () => document.querySelectorAll("#thPath li.on").length, wait = () => new Promise((r) => setTimeout(r, 34));
+    const play = (ms) => { let n = on(), same = 0; for (let i = 0; i < 3000 && same < 1600; i++) { t += ms; const f = q; q = []; f.forEach((x) => x(t)); const m = on(); same = m === n ? same + ms : 0; n = m; } return n; };
+    await wait(); const ends = [], rates = [1000 / 30, 1000 / 60, 1000 / 75, 1000 / 90, 1000 / 120, 1000 / 144];
+    for (let i = 0; i < 200; i++) { const ms = rates[i % rates.length]; scrollTo(0, first + run * .9 * (.55 + .4 * ((i * .618) % 1))); await wait(); const m = play(ms); scrollTo(0, first + run - 4); await wait(); ends.push([m, play(ms), Math.round(1000 / ms)]); }
+    return ends;
+  }, { first, run });
+  const shut = r.filter((x) => x[1] !== 8);
+  ok(r.length === 200 && !shut.length && r.every((x) => x[0] >= 3 && x[0] < 8), `the end is the end: ${r.length} arrivals at 30 to 144 frames a second, the shop open after every one`, `${shut.length} stayed shut: ${JSON.stringify(shut.slice(0, 6))}; from ${Math.min(...r.map((x) => x[0]))} to ${Math.max(...r.map((x) => x[0]))}`);
+  ok(!p.errs.length, "the end is the end: no script error", p.errs.join(" | ")); await p.context().close();
 }
 for (const [w, h] of [[390, 740], [1280, 720]]) {
   const p = await open(w, h, "/index.html", true), a = await at(p);

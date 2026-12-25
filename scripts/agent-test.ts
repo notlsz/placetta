@@ -3107,6 +3107,14 @@ async function addresses() {
     ok(/don't need a visa/.test(String(usFr?.passport_needs?.say_first)) && usFr?.covered === true && !(usFr.routes ?? []).some(x => x.id === "eu-schengen-visa"), "an American going to France is told first that no visa is needed, and is given none to apply for", JSON.stringify(usFr)?.slice(0, 300));
     ok(/need a visa before they travel/.test(String(cnFr?.passport_needs?.say_first)) && (cnFr?.routes ?? []).map(x => x.id).join() === "eu-schengen-visa", "a Chinese traveler to France: the Schengen visa and nothing else", JSON.stringify(cnFr)?.slice(0, 300));
     ok(/isn't on the government's own list/.test(String(cnJp?.passport_needs?.say_first)) && cnJp?.covered === false && /need a visa before they travel to Kuwait/.test(String(cnKw?.passport_needs?.say_first)) && cnKw?.covered === false, "a visa needed and no route of this passport's in the library: said so, and she reads the government's page", JSON.stringify([cnJp, cnKw])?.slice(0, 300));
+    // the free form asked of every visitor, and a trip a government's own page settles (2026-12-24, src/visas/arrival.ts, GOV_SAYS)
+    const rf = await agent({ ws: wsV, prompt: "Four more trips: what does each need?", script: [() => ask(["visa_options", { country: "Thailand", nationality: "United States", purpose: "visit" }], ["visa_options", { country: "Brazil", nationality: "United States", purpose: "visit" }], ["visa_options", { country: "Sri Lanka", nationality: "United States", purpose: "visit" }], ["visa_options", { country: "Russia", nationality: "China", purpose: "visit" }]), () => say("Thailand needs no visa but its arrival card. Brazil needs a visa, Sri Lanka an ETA. Russia I read first.")] });
+    type F = P & { passport_needs?: { say_first: string; rests_on: string; before_landing?: string; government_page?: string } };
+    const [usTh, usBr, usLk, cnRu] = callNamed(rf, "visa_options").map(x => x.parsed as F);
+    ok(/don't need a visa/.test(String(usTh?.passport_needs?.say_first)) && /arrival card \(TDAC\).*https:\/\/tdac\.immigration\.go\.th.*never charge/.test(String(usTh?.passport_needs?.before_landing)) && /before_landing/.test(String(usTh?.note)), "no visa for Thailand, and still its arrival card to fill in, with the government's own address and no fee", JSON.stringify(usTh)?.slice(0, 400));
+    ok(/need a visa before they travel to Brazil/.test(String(usBr?.passport_needs?.say_first)) && /^Brazil's foreign ministry: since April 10, 2025/.test(String(usBr?.passport_needs?.rests_on)) && /gov\.br/.test(String(usBr?.passport_needs?.government_page)), "an American to Brazil: a visa, on Brazil's foreign ministry's word and page", JSON.stringify(usBr)?.slice(0, 400));
+    ok(/\(ETA\) before they travel/.test(String(usLk?.passport_needs?.say_first)) && /asks for the ETA before you travel/.test(String(usLk?.passport_needs?.rests_on)), "Sri Lanka: the ETA before the trip, never \"on arrival\"", JSON.stringify(usLk)?.slice(0, 400));
+    ok(cnRu?.covered === false && /changed lately/.test(String(cnRu?.passport_needs?.say_first)) && !(cnRu?.routes ?? []).length, "a Chinese traveler to Russia: read first, never Russia's e-visa from its list", JSON.stringify(cnRu)?.slice(0, 400));
     ok(keVisit.ok && keVisit.parsed?.covered === false && keVisit.parsed.purpose === "visit", "a country whose visitor visa isn't verified yet says so (Kuwait; Saudi Arabia's was checked 2026-12-21)");
     ok(rv.w.apps.length === 0, "looking up visa routes changes nothing in the workspace");
   }
@@ -4511,6 +4519,21 @@ async function contactByFactForStore() {
   }
   const hz = await go({ label: "皇后區營業時間", value: "MON-SUN 09:00-22:00" });
   ok(hz.w.stores![0].hours === "MON-SUN 09:00-22:00" && hz.w.stores![1].hours === undefined, "and its hours, in Traditional characters");
+  // item 104: the other languages Placetta speaks name a store's phone and hours too, and whose they are
+  for (const label of ["Teléfono de Queens", "Téléphone de Queens", "Telefone da loja de Queens", "Telefonnummer Flushing", "Номер телефона Queens", "Số điện thoại Queens", "Queens 매장 전화번호", "Queens โทรศัพท์", "Queensの電話"]) {
+    const r = await go({ label, value: NEW }), c = callNamed(r, "remember")[0];
+    ok(c.ok && c.parsed?.on_store === "Flushing, Main St" && c.parsed?.ask === undefined && r.w.stores![0].phone === NEW && line(r.w, "fl-health") === NEW && r.w.stores![1].phone === OLD && line(r.w, "sj-health") === OLD, `"${label}" is the Flushing store's phone, in one call`, c.parsed);
+  }
+  for (const [label, id] of [["Horario de Queens", 0], ["Öffnungszeiten San Jose", 1], ["Orari di apertura Queens", 0], ["Giờ mở cửa San Jose", 1], ["法拉盛店の営業時間", 0]] as const) {
+    const r = await go({ label, value: "MON-SUN 09:00-22:00" });
+    ok(r.w.stores![id].hours === "MON-SUN 09:00-22:00" && r.w.stores![1 - id].hours === undefined, `"${label}" is that store's hours alone`, r.w.stores!.map(s => s.hours));
+  }
+  for (const label of ["Teléfono del propietario", "Celular", "Teléfono del arrendador", "Telefon des Vermieters", "휴대폰 번호", "Horario del personal", "携帯電話"]) {
+    const r = await go({ label, value: /Horario/.test(label) ? "MON-FRI 09:00-17:00" : NEW }, one), c = callNamed(r, "remember")[0];
+    ok(c.ok && r.w.stores![0].phone === OLD && r.w.stores![0].hours === undefined && line(r.w, "fl-health") === OLD && c.parsed?.on_store === undefined && c.parsed?.also_on_store === undefined, `"${label}" is someone else's, kept as a fact and never on the store`, c.parsed);
+  }
+  ok(factContactWhat("Teléfono") === "phone" && factContactWhat("전화번호") === "phone" && factContactWhat("Öffnungszeiten") === "hours" && factContactWhat("เวลาทำการ") === "hours" && factContactWhat("営業時間") === "hours" && !factStores(two, "Teléfono").names && !factStores(two, "영업시간").names, "a phone or hours in another language with no store named says nobody's in particular");
+  for (const label of ["Teléfono", "전화번호"]) { const r = await go({ label, value: NEW }, one); ok(r.w.stores![0].phone === NEW && line(r.w, "fl-health") === NEW, `"${label}" with one store is that store's`); }
   const el = st("el", "Elmhurst", "82-10 Broadway, Elmhurst, NY 11373", [], OLD), q2 = await go({ label: "Queens phone", value: NEW }, { ...two, stores: [fl, sj, el] });
   ok(q2.w.stores!.every(s => s.phone === OLD) && JSON.stringify(callNamed(q2, "remember")[0].parsed?.stores_not_changed) === JSON.stringify(["Flushing, Main St", "Elmhurst"]), "two stores in Queens: neither changes and she asks which of those two", callNamed(q2, "remember")[0].parsed);
   for (const label of ["Queens landlord phone", "法拉盛房东电话", "Queens Village phone", "Brooklyn phone", "Queens Blvd phone", "New York State phone"]) ok(!factToStore(one, label, NEW).what, `"${label}" is not the Flushing store's`);

@@ -15275,3 +15275,195 @@ both in four minutes; on main they would have cost an hour each and held every d
 Rule: a box that must not change its size takes it from everything it will hold, measured where it is shown (thFit in
 site/landing.js), never from a number set by eye. A layout is tried in a wider font than ours (scripts/tea-test.mjs). A
 suite that is new to CI runs on CI's machine from a side branch before it goes to main.
+
+## 2026-12-24: the shop stayed shut one visit in ten (caught by CI before it was live)
+What was wrong: the opening plan ends on the open shop. Scrolled to its end, it stopped a five-hundredth of a permit short
+of the eighth in one visit in ten at 60 frames a second and one in five at 120, and the shop never opened, however long the
+visitor stayed.
+Why: each frame takes a step toward the place the page has reached, and stopped when less than two thousandths were left.
+Where a frame happened to end in that last bit, nothing took it. The test had said so three times, one run in ten ("then
+7"), and was taken for impatient: its wait was made longer, twice.
+Rule: what runs toward a place ends on it, not near it: the last bit is taken whole. A test that fails one time in ten is
+telling the truth about one visit in ten until someone has shown otherwise, and a chance is tried hundreds of times on a
+clock of our own, not once on the machine's.
+
+## 2026-12-24: the visa answer said "nothing to prepare" to people who had something to prepare
+What was wrong, hours after the page began to say whether a passport needs a visa: it sold Russia's e-visa to Chinese
+travelers, who have entered without one since December 2025, and Paraguay's to Americans, because those governments' lists of
+who may use the e-visa name them. It told 173 passports that Sri Lanka's visa is given at the border, when that government asks
+for the ETA before the trip. And "Nothing to prepare before you go" stood over places that ask every visitor for a form
+online first.
+Why: a list of who may apply was read as a list of who must. Where two readings of the record differed, the stricter was
+kept, with "on arrival" counted as stricter than "an authorization": for the traveler it is the looser of the two, the one
+that says to do nothing. And the question asked was "do I need a visa", when the traveler's is "what do I do before I fly".
+Rule: of two rules that disagree, the page keeps the one that leaves the traveler with something to do, or says it is being
+read; never the one that sends them to the airport empty-handed. A government's list is used for what it is a list of.
+An answer that says nothing is needed has to have looked at everything that could be, and says so where it hasn't.
+
+## 2026-12-24: what was sold as checked by Odelia was checked by nobody (caught before anyone paid)
+What was wrong: for 8,890 trips /visas sells "Odelia checks and prepares it", and its emails said she "is reading the
+government's own rule for your passport now". Nothing read anything: the order became a task for the team. And whatever was
+prepared lived in one open tab. The page said "it's in your inbox too" with the mail switched off, so a traveler who paid,
+sent the trip and closed the page had nothing. An order's twelve tries at the email were used up in the first hour, so
+turning the mail on later would have sent nothing either. The free half was the same: on one trip in five the page promised
+that Odelia "reads the government's own page and writes back", and nothing read it and nobody could write. And no person was
+told of any of it: the team's task sat in a table.
+Why: each step was tested up to the one after it, with the mail on in every test, and the last step, what the customer has in
+hand, was a sentence on a page and not a check.
+Rule: a paid order is followed to what the customer holds when it is over, with everything off that is off in production.
+What we say she is doing is a call in the code. A page says "in your inbox" only when the email went, and what was paid for
+is on the customer's own device before that. What waits for a person reaches one by a way that works today.
+
+## 2026-12-24: twelve seconds after a push, the plan page said it was broken
+What was wrong: the live page a visitor's plan opens on, looked at 12 seconds after Cloudflare said the new version was up, showed
+"Something on this page broke". The page itself was the new one; one of its parts (`typos-….js`) wasn't on the server
+nearest the visitor yet. Half a minute later it opened. It can happen after any push, and there are many a day.
+Why: a part that isn't there was read as one case, an old version left open, which one reload settles. So the page loaded
+itself again once, a second later, met the same gap and gave up. And the several parts a screen asks for at once each
+counted as a reload.
+Rule: what a new version needs may arrive after the page that asks for it. The page loads itself again at once, then after
+3, 6 and 12 seconds, saying it is opening all the while, and only then says it broke (src/cloud/later.ts). Look at the live
+page right after a push, not only once it has settled: that is when the next visitor comes too.
+
+## 2026-12-24: "most for up to 90 days", said of 87 passports when the number was known for five
+What was wrong: a country's visa page tells how many passports need no visa there and how long most of them may stay. On 19
+pages the second half wasn't so. Thailand's said "87 passports need no visa, most for up to 90 days": the record had that number
+for five of them.
+Why: the commonest number was taken from the passports that have one, and the sentence was about all of them. Every fact on the
+page was checked against its source; the word that counted them wasn't.
+Rule: a word that counts (most, many, all, usually) is a number too. It is worked out from everything the sentence is about, and
+left out where the record doesn't cover more than half.
+
+## 2026-12-24: asked about one passport, she read the page about all of them (caught in trial, before a customer's trip)
+What was wrong, on ten trips read on production as a test: for a Pakistani passport to Türkiye she kept two sentences on how
+long a passport must be valid, one thing said twice, and a third on refunds. For a Nigerian to Thailand she kept a line about
+translating papers. A row naming their own country was never looked for. Both would have been shown as "What the government says"
+and called read. For Japan, Korea and Kuwait, whose sites turn programs away or need a browser, she had nothing at all.
+Why: she looked for "visa", "fee" and "time", which are on every row, and not for the traveler's country, by the names their own
+language gives it. "Read" meant that something was found, not that the question was answered. And one Chinese sentence in three
+had an English comma in it.
+Rule: a question about one of many looks for that one, by every name it goes by (research/nationals.ts). A thing is called
+answered only when what was asked is in it; anything less is shown as part of an answer, and a person has the rest. What a page
+won't let a program read may be found in a search of that government's own pages; then it says so and asks the reader to open it.
+
+## 2026-12-24: the foot of the page stood on another edge than its head
+What was wrong: on ten pages (visas, partners, pricing, about and the like) the header began 40px from the edge of a laptop and the
+footer 144, and the language button hung at the window's edge, 336px outside the page on a wide screen. On phones the footer of
+the landing stood 8px in from everything above it, and on phones under 376 wide the fourth seal of each row was cut off. The
+second line of the headline began 3px outside the first.
+Why: each was right by itself. The footer had a width of its own from when these pages had another header, the button was put
+after the footer and not in it, and the headline's 3px was set by eye for an earlier line of words. The alignment check looks at
+what stands side by side, never at what stands above what.
+Rule: a page has one left edge and one right edge, and the first and last thing on it stand on both. It is measured
+(scripts/orphans.mjs), on nine pages at eight widths. An offset set by eye is measured again when the words change.
+
+## 2026-12-24: the snow a returning visitor kept
+What was wrong: new snow and a new skier went live at 19:36 UTC, and whoever had opened the page in the four hours before went on
+seeing the old ones. The language button's new place in the footer was live too, and the edge would have gone on handing out
+yesterday's script for a day.
+Why: every file a page names is asked for by its content's hash, so a new one is a new address. A script that another script
+loads (`s.src = "/snow.js"`) was named by hand, with no hash, and kept for as long as the browser or the edge was told to.
+Rule: everything is asked for by its content, whoever names it (scripts/fast-site.mjs does the scripts now). After a deploy the
+question isn't only whether the new file is on the server, but what someone who was here this morning gets.
+
+## 2026-12-24: three readings in eight stopped halfway, with nothing said (caught in trial)
+What was wrong: eight trips were read at the same moment as a test, and three were cut off. A traveler would have waited three and
+a half minutes and been told she couldn't confirm it. The job that starts paid trips started four at once.
+Why: Supabase gives an instance two seconds of processor time, not a request, and requests that come together share one. One
+reading takes half a second to a second and a quarter; it had only ever been tried alone. And one that is cut off can't say so:
+the row went on saying "reading" for four minutes, longer than the page waits.
+Rule: what has a limit is tried by several at once. Heavy work starts ten seconds apart, and the page is told to wait its turn.
+What can stop without a word is started again soon enough to answer the person who is still there.
+
+## 2026-12-24: how to buy an e-visa, told to people who may not need one (caught in trial)
+What was wrong: asked about a Chinese passport to Russia, she found that government's e-visa page and called "A unified e-visa is
+applied for online" the answer. Every word is on the page. Chinese travelers have entered Russia without a visa since December
+2025, and a reader would have taken it for "you need one".
+Why: the question was whether a visa is needed, and "which visa it is and where to get it" had been allowed as an answer to it.
+Rule: an answer says for whom. A sentence that names neither the traveler's passport nor everyone who comes is a fact about a
+visa and not about them: shown as part of an answer, with the question still open (`saysWhom` in research/logic.ts, beside the
+second reading).
+## 2026-12-24: the first screen never said what is for sale
+What was wrong: the landing's first screen said where a brand ends up, and nowhere what Placetta does or what can be bought
+today. A visa, sold on its own page, was a word in the menu. The FDA's renewal, which the law puts at December 31, was a line
+in the price table, far down. A visitor had to scroll and read to learn there was something to buy.
+Why: every page was built, scored and tested by itself, and each passed. Nobody asked of the first screen the two questions
+a stranger asks: what do you do, and what can I have done today?
+Rule: the first screen names each thing that is sold, the price it starts from and what happens if it can't be done, and
+leads to its page in one press. What has a deadline is on it while the deadline is open, counts the days, and closes
+itself with the page it leads to. What it says is held to what that page and its checkout say (npm run test:seo, "the
+first screen's doors say what their pages sell"; npm run test:doors).
+
+## 2026-12-24: "charged only when it's approved", and the terms say otherwise
+What was wrong: the price card said a new license is "charged only when it's approved". The terms, the approval card and
+src/pricing.ts (OUTCOME_RULE) charge it too when the agency turns it down for the owner's own reasons: zoning, wrong
+information, or the owner withdrew it. The Chinese never said "only".
+Why: the sentence was shortened for the card, and the word that went in to make it stronger made it untrue.
+Rule: a price is shortened by leaving words out, never by adding one. "Only", "never", "always" and "every" about money
+are checked against the terms (npm run test:seo).
+
+## 2026-12-24: India's forms stood under Indiana (found building the wall of forms)
+What was wrong: on the guides' own form pages, forms of India, Moldova and the Seychelles were labelled Indiana, Maryland
+and South Carolina. IN, MD and SC are both a country's code and a state's.
+Why: the place was looked up in the table of US states first, without asking which country the form is from.
+Rule: two letters are a state only inside the United States. A list of everything, seen at once, finds what page-by-page
+checks don't: the wall showed the three in a minute.
+
+## 2026-12-24: Traditional pages with a Simplified header
+What was wrong: the pages at /zh-hant/ built on the info pages' shell (the FDA renewal, the store, the trademark) had a
+Traditional article under a Simplified menu and footer, and said lang="zh-CN" to screen readers once their script ran.
+Why: the article is turned to Traditional when it's built, and the shell's words are written by its script, in Simplified.
+Rule: a page published in Traditional says so to the switch (data-zh-script) and runs Traditional copies of the scripts
+that write on it (pinHant in scripts/seo/build.mjs). npm run test:doors reads /zh-hant/why from its header to its footer.
+
+## 2026-12-24: a page was about to promise a number no page would print (caught before it was live)
+What was wrong: /why asks to be judged on one number, the share of filings an agency approves the first time, and points to
+/stats for it. /stats had five lines and that wasn't one of them, and nothing in the database worked it out. The growth log
+said this week's FDA renewals would count toward /stats; they're kept in a table /stats never reads.
+Why: the sentence was written from memory of what /stats is for, not from the page.
+Rule: a page that points to another for a fact is checked against that page before it's published: open it and find the
+line. The number and the count of renewals now have theirs (20261224200000_first_time_yes.sql), and test:seo holds the two
+pages together.
+
+## 2026-12-24: the first screen asked before it showed anything
+What was wrong: the first screen said what is for sale and at what price, and still asked a stranger to type before it
+showed them any work. Typing brought a list of licenses, and our own page for investors says "software sells lists". The
+finished thing, an agency's own form filled in, was three steps past the payment, where nobody who hadn't paid could see it.
+Why: the page was written from what a visitor should do, not from what they should see. The product held 101 agency PDFs
+and knew where every answer goes on them, and the website had never been told.
+Rule: the first screen shows the finished work, made by the code that makes a customer's (scripts/seo/papers.mts takes the
+answers from src/forms/fill.ts), before it asks for anything; what a visitor types changes that work in front of them.
+An example says it is one, its shop is made up, and its answers agree with each other: a form with an LLC's name and "sole
+proprietor" ticked is worse than none.
+
+## 2026-12-24: an answer lost its last letter to the browser's clock (caught before it was live)
+What was wrong: the answers on that form are written letter by letter, a stepped clip that opens to the end. About one in
+three stayed one step short for good: "Mei Che", "(213) 555-014". The animation said it had finished; its clock had stopped
+at 3402.9999999999995 of 3403 milliseconds, and a stepped animation rounds that down to the step before.
+Why: it was looked at while it played, and the end was taken for granted. A smooth animation hides the same rounding.
+Rule: a stepped animation ends past the last thing it has to show, so one step short is still whole. A test reads the page
+after everything on it has finished, not while it moves (npm run test:doors, "once written, every answer is whole").
+
+## 2026-12-24: "your visa, ready" (caught before it was live)
+What was wrong: the visa's door on the new first screen promised "Your visa, ready", and what is sold is the application:
+Odelia prepares it and the traveler submits it, as /visas answers when asked. The Chinese said it right.
+Why: the headline was written to match the other two, and nobody read it against the page behind the door.
+Rule: a door's words are read against the answers of the page it opens, in both languages, before a price stands beside them.
+
+## 2026-12-24: the first screen dropped 40px at 1024 (caught before it was live)
+What was wrong: with the form beside it, the column that holds the three ready plans is 519px wide on a small laptop. Two of
+them fit. The third fell to a line of its own the moment the plans arrived, a second or two in, and pushed everything
+under it down 40px. A line in the tagline had also been cut into two pieces to keep three words together, and the second
+piece moved 20px when the page's font arrived.
+Why: the new layout was looked at once it had settled, at every width, and never while it loaded. The row that waits for
+the plans was still as tall as the one line it had needed in the old, wider column.
+Rule: whatever is written in after the page draws takes the room that was kept for it: where fewer fit, fewer are shown.
+Words are kept together with spaces that don't break, not with an element of their own.
+
+## 2026-12-24: a deadline that fit here was cut on CI's machine (caught in trial)
+What was wrong: "Dec 31, 11:59 PM ET" had 18px to spare on a 375px phone here, and lost its end on CI's machine, whose
+browser sets each letter to a whole pixel.
+Why: 18px is less than the difference between two fonts, and a visitor's phone picks its own.
+Rule: a fact in a narrow box is written short enough to keep a quarter of the box free, and what qualifies it (the time
+zone) goes in its label. A browser test that measures words starts its browser with --font-render-hinting=none, as
+visitors' browsers do. A suite that is new to CI is tried there from a side branch first: that is what found this.

@@ -197,6 +197,10 @@ jobs:
       # seen however fast the page is thrown (scripts/tea-test.mjs)
       - name: The tea house opens permit by permit
         run: npm run test:tea
+      # the first screen's three doors, the wall of forms and /why: each door says what its page sells, a store keeps
+      # exactly its own forms, the FDA's door closes itself after the last order (scripts/doors-test.mjs)
+      - name: The first screen sells what it says, and the wall can be checked
+        run: npm run test:doors
       # no large line of text leaves one word alone, or cuts a Chinese word, at eleven widths (scripts/orphans.mjs)
       - name: No heading leaves a word alone on a line
         run: npm run test:orphans
@@ -410,6 +414,8 @@ jobs:
         run: node scripts/check-dependabot.mjs
       - name: Evidence collector, log export, access review and key minting tests
         run: node --test scripts/soc2-evidence.test.mjs scripts/log-export.test.mjs scripts/access-review.test.mjs scripts/mint-role-key.test.mjs
+      - name: What the public issue about a waiting customer may say
+        run: node --test scripts/waiting.test.mjs
       - name: Every schedule is one the lateness check can read
         run: node --test scripts/schedule-age.test.mjs
       - name: Every page is opened by the fit check

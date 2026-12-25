@@ -46,7 +46,7 @@ function fillCompany(){
 function setLang(l){
   lang = l;
   try { localStorage.setItem("placetta-lang", l); } catch (e) {}
-  document.documentElement.lang = l === "zh" ? "zh-CN" : "en";
+  document.documentElement.lang = l !== "zh" ? "en" : /^\/zh-hant(\/|$)/.test(location.pathname) ? "zh-Hant" : "zh-CN"; // a Traditional page keeps its own script
   document.querySelectorAll("[data-block]").forEach(b => { b.hidden = b.dataset.block !== l; });
   document.querySelectorAll("[data-ui]").forEach(el => { el.textContent = UI[l][el.dataset.ui]; });
   document.querySelectorAll(".lt [data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));

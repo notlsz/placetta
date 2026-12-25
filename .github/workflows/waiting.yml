@@ -1,0 +1,24 @@
+# Someone is waiting for a person: a paid order Odelia couldn't finish, a plan nobody opened, a question left on a page.
+# Placetta's own email is off until RESEND_API_KEY is set, so nobody was told; GitHub writes to the owner when an issue
+# opens. The issue is public and says only that someone waits and how to see who (scripts/waiting.mjs). It closes by itself.
+# It needs only the SUPABASE_ACCESS_TOKEN the deploy already uses. Actions are pinned to full commit SHAs.
+name: Waiting for a person
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: waiting
+  cancel-in-progress: false
+permissions: { contents: read, issues: write }
+jobs:
+  ask:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - name: Is anyone waiting?
+        env: { SUPABASE_ACCESS_TOKEN: "${{ secrets.SUPABASE_ACCESS_TOKEN }}", GH_TOKEN: "${{ github.token }}" }
+        run: node scripts/waiting.mjs
