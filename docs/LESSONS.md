@@ -15467,3 +15467,40 @@ Why: 18px is less than the difference between two fonts, and a visitor's phone p
 Rule: a fact in a narrow box is written short enough to keep a quarter of the box free, and what qualifies it (the time
 zone) goes in its label. A browser test that measures words starts its browser with --font-render-hinting=none, as
 visitors' browsers do. A suite that is new to CI is tried there from a side branch first: that is what found this.
+## 2026-12-24: two new properties read a built file, and the nightly walk stopped before one of them ran
+What was wrong: the two properties added with the plan handoff ("every city the website offers", "a city alone says where
+and not what") read `site/guides/plan/index.json`, which the build writes and the repository doesn't hold. CI builds the
+guides before `npm run test:lessons`; the nightly walk (.github/workflows/flows-nightly.yml) never did. Its
+`test:lessons` stopped on the missing file at 15:13 UTC, so not one of 725 properties was checked that night, and
+"Nightly flow walk failing" (#281) stayed open on a product that had nothing wrong.
+Why: the same mistake as 2026-12-23 ("a new check passed on a built tree"), one step along. That rule was written for a
+check that names a file; these checks read one, and they were run where CI runs them, not everywhere the suite runs.
+Rule: a suite runs in every workflow that names it, and each of those builds what the suite reads. A job that runs a
+check reading a file under site/guides/ builds the guides first (`npm run beam && npm run site:check && npm run
+guides:build`), and a property holds that over every workflow, so the next check that reads a built file is caught in
+CI on the push that adds it.
+
+## 2026-12-24: a firewall's page stood where an agency's page is, and the nightly sweep called the rule changed
+What was wrong: "Quality sweep: facts to re-read" listed hk-mpf-enrol as high: the words "employers are required to
+enrol both their full-time and part-time employees" not on the MPFA's page. They are: the re-read found them the same
+day. What the sweep got was 730 bytes, answered 200: "This page can't be displayed. Contact support for additional
+information. The incident ID is: N/A.", the site's firewall refusing that reader (read the same from here just after 01:00 UTC
+on 2026-12-25).
+Why: two readers each keep their own list of what a refusal looks like. The re-read's (`WALL` in
+scripts/eval/proof-read.py) had "incident id"; the sweep's (`blocked` in src/qa/sweep.ts) did not, and a short page
+with no script that lacks the sentence is, rightly, a changed rule.
+Fix: the sweep knows the firewall's page (by either of its two sentences, on a page under 20,000 characters): a page
+not read, low while the sentence is fresh and a person's three weeks before it lapses.
+Rule: a refusal one reader learns, the other learns in the same commit, and the property asks both readers about the
+page as it was served. A page that really dropped the sentence, short or long, is still a changed rule.
+
+## 2026-12-25: a walk read the first screen before the page's late script had run, and CI went red on a page that was right
+What was wrong: CI on 59259cd failed `npm run test:doors` on one line of 204: "a small phone, in Chinese: the FDA's
+door counts the days left", with nothing where "剩 7 天" stands. The same walk passed here twice on CI's Chromium.
+Why: the landing's script runs late by design (site/late.js: after the first paint and its fonts, at the first touch,
+or after 2.5 seconds) and writes the days on the door when it does. The walk opened the page and read it after a fixed
+900 ms: enough on most machines, not on a busy one. The next line passed because a press starts the script.
+Fix: the walk's `open` waits for the page's own word that its late scripts have run (`window.placettaLate`), then
+reads.
+Rule: a walk that reads what a late script writes waits for the page's signal, never a number of milliseconds. A page
+that defers work says when it is done, and its tests ask it.
