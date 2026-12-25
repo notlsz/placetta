@@ -330,6 +330,7 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
       return json(t("filings").map((f): Row => ({ ...f, business: t("workspaces").find(w => w.id === f.workspace_id)?.name ?? "", approver_email: userOf(String(f.approved_by))?.email ?? null, assignee_email: f.assigned_to ? userOf(String(f.assigned_to))?.email ?? null : null }))
         .sort((a, b) => ((order.indexOf(String(a.status)) + 5) % 9) - ((order.indexOf(String(b.status)) + 5) % 9)));
     }
+    case "team_waiting": return json(staffEmail(c.sub) ? (db.tables.team_tasks ?? []).filter(x => !x.done_at).length : 0);
     case "team_tasks_open": {
       if (!isStaff(c)) return pgErr("Placetta team only.");
       // Two clearly labeled examples the first time, so the team's section shows in the preview.

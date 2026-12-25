@@ -6,13 +6,15 @@
 // lines about a licensed trade took that trade's licence, and 141 of 238 about a food or drink business took its food or
 // liquor steps), since only "X for Y" and a few words before "consulting" were read as clients (CLIENTS,
 // src/forms/registry.ts). A line that joins two businesses keeps both: "Pharmacy and consulting", "Pharmacy with
-// consulting services", "Hotel, event planning". No imports: the trades, the sectors and the segment all read through it.
+// consulting services", "Hotel, event planning". One import, which has none: the trades, the sectors and the segment all
+// read through it.
+import { late } from "../lateWords";
 
 /** The services whose clients a line can name before them (English, and the German words that read the same way). */
 const HEAD = String.raw`(?:consult(?:ing|ancy|ancies|ants?)|accounting|accountants?|bookkeep(?:ing|ers?)|billing|payroll|tax (?:preparation|preparers?|prep|services|advis[eo]rs?)|cpas?|law (?:firms?|offices?|practices?|group)|lawyers?|attorneys?|legal (?:services|counsel)|insurance|(?<!\b(?:dental|teeth|tooth|ear|facial|skin|colon|deep|dry)\s)cleaning|janitorial|web(?:site)? (?:design|development)|(?:it|tech|technology|computer) (?:services|support|solutions)|(?:software|app) development|marketing|advertising|seo|branding|public relations|pr (?:firms?|agency|agencies)|copywriting|social media(?: management)?|photograph(?:y|ers?)|videograph(?:y|ers?)|video production|graphic design|interior design|design (?:studios?|agency|agencies|firms?)|training|coaching|tutoring|recruit(?:ing|ment|ers?)|staffing|headhunt\w*|translation|interpret(?:ing|ers?)|compliance|licensing|audit(?:ing|ors?|s)?|apprais(?:als?|ers?|ing)|podcasts?|newsletters?|(?<!\b(?:gun|guns|firearms?|rifles?|pistols?|handguns?|ammo)\s)magazines?|zines?|blogs?|vlogs?|(?:youtube|tiktok|instagram|facebook|twitch) (?:channels?|accounts?|pages?)|websites?|review (?:sites?|websites?|apps?|blogs?)|(?:radio|tv|television|web) (?:shows?|series)|guides?|guidebooks?|director(?:y|ies)|associations?|guilds?|federations?|chambers? of commerce|business brok(?:ers?|erage)|real estate(?: (?:brok(?:ers?|erage)|agents?|agency|agencies|investors?|investments?|developers?|development))?|realtors?|(?:investment|private equity|venture capital|vc) (?:funds?|firms?|groups?|companies)|investors?|(?:permit|license|licensing|code) expedit(?:ers?|ing|ors?)|expedit(?:ers?|ors?)|pest (?:control|management)|exterminat(?:ors?|ing|ion)|grease (?:traps?|trap (?:cleaning|pumping)|collection|recycling)|linens?(?: (?:suppl(?:y|ies)|rentals?))?|laundry(?=\s+services?\b)|signage|signs?|sign (?:makers?|shops?|painters?)|uniforms?(?: suppl(?:y|iers?))?|loyalty(?: (?:programs?|apps?|platforms?|cards?))?|gift cards?|pos (?:systems?|resellers?)|software|apps?|saas|beratung|buchhaltung|reinigung|schulung(?:en)?|versicherung(?:en)?|werbung|fotografie|kanzlei)`;
 /** What may follow the service and still be its name: "firm", "services", "agency", "LLC". */
 const TAIL = String.raw`(?:\s+(?:firms?|services?|company|companies|co\.?|agency|agencies|group|solutions|studios?|partners|associates|practice|office|center|centre|llc|l\.l\.c\.|inc\.?|ltd\.?|business|specialists?|experts?|professionals?|team|network|consultants?|programs?|academy|school|courses?|brok(?:ers?|erage)|agents?|publishing))*`;
-const BEFORE = new RegExp(String.raw`^(.+?)\s+(${HEAD}${TAIL})[\s.,;:!]*$`, "i");
+const BEFORE = late(String.raw`^(.+?)\s+(${HEAD}${TAIL})[\s.,;:!]*$`, "i");
 /** The service, then whom it serves: "Consulting for breweries", "Staffing agency for nursing homes", "Software for
  *  bars", "Pest control serving restaurants". */
 /** The words that come between a service and whom it serves. One list, read the same way here, in the kind and in the
@@ -23,7 +25,7 @@ export const SERVES = String.raw`(?:for|serving|helping|that (?:serves?|helps?)|
  *  estate", "Equipment for restaurants", "Brewery serving restaurants". Read only before "for" and the words like it,
  *  where the firm's own words come first: before a trade ("Master plumber", "Home inspector") a word is the trade's. */
 const FIRM = String.raw`(?:plumb(?:ers?|ing)|electricians?|electrical|contractors?|locksmiths?|notar(?:y|ies)(?: publics?)?|roof(?:ers?|ing)|hvac|surveyors?|investigators?|security(?: guards?)?|guards?|movers?|moving|inspectors?|brokers?|agen(?:ts?|cy|cies)|designers?|trainers?|djs?|planners?|painters?|landscap(?:ers?|ing)|handym[ae]n|tutors?|translators?|couriers?|architects?|architecture|engineers?|engineering|deliver(?:y|ies)|drivers?|equipment|suppl(?:y|ies|iers?)|distributors?|wholesal(?:e|ers?)|vendors?|caterers?|catering|printers?|printing|repair(?:s|men)?|technicians?|mechanics?|installers?|installation|maintenance|brew(?:er(?:y|ies|s)?|ing)|winer(?:y|ies)|cider(?:y|ies)|meader(?:y|ies)|distiller(?:y|ies|s)?|roaster(?:y|ies|s)?|manufactur(?:ers?|ing)|makers?|producers?)`;
-const FOR = new RegExp(String.raw`^((?:.*?\s)?(?:${HEAD}|${FIRM})${TAIL})\s+${SERVES}\s+\S`, "i");
+const FOR = late(String.raw`^((?:.*?\s)?(?:${HEAD}|${FIRM})${TAIL})\s+${SERVES}\s+\S`, "i");
 /** The businesses whose own licence a trade's line can name before the trade, as its clients: "Restaurant plumber",
  *  "Bar POS installer", "Pharmacy electrical contractor", "Brewery locksmith". Only these, at the start of the line:
  *  before a trade any other word is the trade's own ("Master plumber", "Home inspector", "Auto mechanic"). */
@@ -38,7 +40,7 @@ const WORK = String.raw`(?:construction|remodel(?:l?ing)|renovations?|maintenanc
 /** Or after the thing it works on: "Restaurant equipment repair", "Bar HVAC repair", "Coffee shop espresso machine
  *  repair". */
 const WORKS_ON = String.raw`(?:${TRADE}|equipment|appliances?|hoods?|pos|ice machines?|coolers?|freezers?|ovens?|fryers?|(?:espresso|coffee) machines?)\s+(?:repairs?|rentals?|installations?|maintenance)`;
-const CLIENTS_FIRST = new RegExp(String.raw`^${CLIENT}\s+((?:.*?\s)?(?:${TRADE}${TAIL}|${WORKS_ON}${TAIL}|${WORK}${TAIL.replace(/\*$/, "+")}))[\s.,;:!]*$`, "i");
+const CLIENTS_FIRST = late(String.raw`^${CLIENT}\s+((?:.*?\s)?(?:${TRADE}${TAIL}|${WORKS_ON}${TAIL}|${WORK}${TAIL.replace(/\*$/, "+")}))[\s.,;:!]*$`, "i");
 /** Whether a line starts with one of those businesses: "Restaurant" in "Restaurant construction". */
 const CLIENT_START = new RegExp(String.raw`^${CLIENT}\s`, "i");
 export const startsWithClient = (line: string): boolean => CLIENT_START.test((line || "").trim());
@@ -48,23 +50,23 @@ const BEFORE_ZH = /^(.+?)(管理咨询(?:公司)?|咨询(?:公司|服务|顾问|
 const COMPOUND = /^(\p{L}{3,}?)(beratung|buchhaltung|reinigung|schulung|versicherung|werbung|fotografie)$/iu;
 /** The languages that name the service first and its clients after a word for "for" or "of": "Consultoría para
  *  restaurantes", "Limpieza de hoteles", "Nettoyage d'hôtels", "Consulenza per ristoranti", "Beratung für Apotheken". */
-const AFTER = /^((?:consultor[ií]a|consultores|asesor[ií]a|asesores|contabilidad|contadores|limpieza|formaci[oó]n|capacitaci[oó]n|seguros|abogados?|marketing|publicidad|fotograf[ií]a|conseil|cabinet (?:de conseil|comptable|d'avocats)|comptabilit[eé]|expert-comptable|nettoyage|formation|assurances?|avocats?|publicit[eé]|consulenza|consulenti|contabilit[aà]|pulizi[ae]|formazione|assicurazioni|avvocat[oi]|studio legale|consultoria|contabilidade|limpeza|forma[cç][aã]o|advogados?|beratung|buchhaltung|reinigung|schulung(?:en)?|versicherung(?:en)?|werbung)(?:\s+[\p{L}-]+)?)\s+(?:para|de|del|de la|de los|de las|pour|des|du|d'|en|per|dei|delle|degli|da|dos|das|em|f[uü]r|von)\s*\S.*$/iu;
+const AFTER = late(/^((?:consultor[ií]a|consultores|asesor[ií]a|asesores|contabilidad|contadores|limpieza|formaci[oó]n|capacitaci[oó]n|seguros|abogados?|marketing|publicidad|fotograf[ií]a|conseil|cabinet (?:de conseil|comptable|d'avocats)|comptabilit[eé]|expert-comptable|nettoyage|formation|assurances?|avocats?|publicit[eé]|consulenza|consulenti|contabilit[aà]|pulizi[ae]|formazione|assicurazioni|avvocat[oi]|studio legale|consultoria|contabilidade|limpeza|forma[cç][aã]o|advogados?|beratung|buchhaltung|reinigung|schulung(?:en)?|versicherung(?:en)?|werbung)(?:\s+[\p{L}-]+)?)\s+(?:para|de|del|de la|de los|de las|pour|des|du|d'|en|per|dei|delle|degli|da|dos|das|em|f[uü]r|von)\s*\S.*$/iu);
 /** A trade or a supplier in the languages that name it first and its clients after a word for "for": "Fontanero para
  *  restaurantes", "Plombier pour bars", "Klempner für Apotheken", "Elettricista per hotel", "Cerrajero para bares".
  *  Only after a word for "for": "de", "des" and "von" can name its goods ("Proveedor de vinos"). A distributor stays
  *  out, as it can carry the drink its clients pour. */
 const TRADE_ABROAD = String.raw`(?:constructoras?|contratistas?|plomer(?:o|os|a|as|[ií]a)|fontaner(?:o|os|a|as|[ií]a)|electricistas?|alba[ñn]il(?:es)?|plombiers?|plomberie|[ée]lectriciens?|chauffagistes?|couvreurs?|ma[çc]ons?|klempner\p{L}*|elektriker\p{L}*|elektroinstallat\p{L}*|sanit[äa]r\p{L}*|installateur(?:e|en|s)?|dachdecker\p{L}*|bauunternehm\p{L}*|idraulic[oi]|elettricist[ai]|impres[ae] edil[ei]|encanador(?:es)?|canalizador(?:es)?|eletricistas?|empreiteir[oa]s?|cerrajer(?:o|os|a|as|[ií]a)|serruriers?|serrurerie|schl[üu]sseldienst\p{L}*|schlosser\p{L}*|fabbr[oi]|chaveir[oa]s?|serralheir[oa]s?|mudanzas?|d[ée]m[ée]nage(?:ment|ments|urs?)|umzug\p{L}*|traslochi|mudan[çc]as|seguridad|vigilantes?|s[ée]curit[ée]|gardiennage|sicherheitsdienst\p{L}*|wachdienst\p{L}*|vigilanza|sicurezza|seguran[çc]a|proveedor(?:es)?|fournisseurs?|lieferant(?:en)?|fornitor[ei]|fornecedor(?:es)?|instalador(?:es)?|installat(?:eurs?|or[ei])|pintor(?:es)?|peintres?|maler(?:betrieb)?|pittor[ei]|carpinter(?:o|os|[ií]a)|menuisiers?|tischler\p{L}*|falegnam[ei]|mec[áa]nicos?|m[ée]caniciens?|mechaniker|meccanic[oi])`;
-const FOR_ABROAD = new RegExp(String.raw`^((?:.*?\s)?${TRADE_ABROAD}(?:\s+[\p{L}-]+)?)\s+(?:para|pour|per|f(?:ü|ue?)r)\s+\S.*$`, "iu");
+const FOR_ABROAD = late(String.raw`^((?:.*?\s)?${TRADE_ABROAD}(?:\s+[\p{L}-]+)?)\s+(?:para|pour|per|f(?:ü|ue?)r)\s+\S.*$`, "iu");
 /** Clients named with "my" or "our", in any of these languages, are the writer's own business, not a firm's clients:
  *  "Plombier pour mon bar", "Elettricista per il mio ristorante", "Fornecedor para o meu restaurante" and "Plumber for
  *  my restaurant" ask for a trade for a bar or a restaurant. Until 2026-12-10 the first three, read as a plumber, an
  *  electrician and a supplier (tradeFirst), lost the bar's and the restaurant's own steps. */
 const MINE = String.raw`(?:my|our|mi|mis|nuestr[oa]s?|mon|ma|mes|notre|nos|mein(?:e|en|em|er|es)?|unser(?:e|en|em|er|es)?|(?:(?:il|la|i|le|lo|gli)\s+)?(?:mio|mia|miei|mie|nostr[oaie])|(?:(?:o|a|os|as)\s+)?(?:meu|minha|meus|minhas|noss[oa]s?))`;
-const OWN_CLIENTS = new RegExp(String.raw`(?:^|\s)(?:${SERVES}|para|pour|per|f(?:ü|ue?)r|de|del|des|du|dei|delle|degli|da|dos|das|em|von)\s+${MINE}(?=\s|$)`, "iu");
+const OWN_CLIENTS = late(String.raw`(?:^|\s)(?:${SERVES}|para|pour|per|f(?:ü|ue?)r|de|del|des|du|dei|delle|degli|da|dos|das|em|von)\s+${MINE}(?=\s|$)`, "iu");
 /** A line that asks for a trade rather than names one, in the languages tradeFirst reads: "Busco fontanero para ...",
  *  "Je cherche un plombier pour ...", "Ich suche einen Elektriker für ...", "Cerco un idraulico per ...", "Preciso de um
  *  encanador para ...", "Contratar electricista para ..." (the English ones are SEEKING and ASKING_FOR, src/plan/line.ts). */
-const SEEKS_ABROAD = /^(?:(?:yo|je|j'|nous|ich|wir|io|eu|n[oó]s)\s*)?(?:busc(?:o|amos|ando)|necesit(?:o|amos|ando)|contrat(?:ar|o|amos|ando)|quiero|queremos|cherch(?:e|ons|ant)|recherch(?:e|ons|ant)|ai besoin|avons besoin|besoin|such(?:e|en)|brauch(?:e|en)|cerc(?:o|hiamo|asi)|ho bisogno|abbiamo bisogno|serve|prec(?:iso|isamos|isa-se)|procur(?:o|amos|a-se)|contrata-se|se busca|se necesita|on cherche)(?=\s|$)/iu;
+const SEEKS_ABROAD = late(/^(?:(?:yo|je|j'|nous|ich|wir|io|eu|n[oó]s)\s*)?(?:busc(?:o|amos|ando)|necesit(?:o|amos|ando)|contrat(?:ar|o|amos|ando)|quiero|queremos|cherch(?:e|ons|ant)|recherch(?:e|ons|ant)|ai besoin|avons besoin|besoin|such(?:e|en)|brauch(?:e|en)|cerc(?:o|hiamo|asi)|ho bisogno|abbiamo bisogno|serve|prec(?:iso|isamos|isa-se)|procur(?:o|amos|a-se)|contrata-se|se busca|se necesita|on cherche)(?=\s|$)/iu);
 
 /** Words that join two businesses, so that both are the firm's own. */
 const JOIN = /\b(?:and|with|plus|also|or|as well as|und|et|avec|mit|con|y)\b|[&+\/,;|]|和|及|与|兼|并|、|，|；/i;

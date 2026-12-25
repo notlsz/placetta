@@ -116,6 +116,8 @@ table.subs{width:100%;margin-top:12px;border-collapse:collapse;font-size:14px;li
 /* footer */
 .lf{padding:28px 0 40px;font-size:13px;color:var(--muted)}
 .lf .lw{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;max-width:1040px}
+/* the foot of the page stands under its head: the header's own column (nav.css .snav), and the language in it (locale.js) */
+@media (min-width:1024px){.lf .lw{box-sizing:border-box;max-width:1280px;padding-inline:40px}}
 .lf a{text-decoration:none;color:var(--ink2)}
 .lf a:hover{color:var(--ink)}
 .lf .cp{margin-left:auto}

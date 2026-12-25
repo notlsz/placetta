@@ -35,7 +35,9 @@ h1{font-size:clamp(42px,7.2vw,82px)}
 .sel{position:relative;margin-top:6px}
 .sel::after{content:"";position:absolute;right:20px;top:20px;width:10px;height:10px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg);pointer-events:none}
 .sel select{appearance:none;-webkit-appearance:none;width:100%;min-height:56px;padding:0 44px 0 18px;border:0;border-radius:14px;background:#fff;font-weight:700;font-size:18px;cursor:pointer;text-overflow:ellipsis}
-.count{margin-top:22px;font-weight:600;font-size:18px;min-height:28px}
+.count{margin-top:22px;font-weight:600;font-size:18px;min-height:28px}.count:empty{display:none}
+.pick[hidden]{display:none}.swap{margin-top:14px}.swap button{min-height:44px;padding:0;border:0;background:none;font-size:16px;text-align:start;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.hold .say,.hold .pick,.hold .count,.hold .street,.hold main{visibility:hidden}
 .street{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-top:18px;padding-inline:max(5vw,18px,calc((100vw - 1180px)/2 + 5vw));scrollbar-width:none;border-bottom:22px solid var(--ink)}
 .street::-webkit-scrollbar{display:none}
 .shop{flex:none;width:clamp(178px,17.500vw,214px);padding:0;border:0;background:none;cursor:pointer;scroll-snap-align:center;display:block}
@@ -62,7 +64,9 @@ h1{font-size:clamp(42px,7.2vw,82px)}
 .tabs button{min-height:44px;padding:0 14px;border:0;border-radius:11px;background:none;font-weight:700;font-size:16px;line-height:1;cursor:pointer;white-space:nowrap}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
 .note .m{margin-top:12px;font-size:19px;min-height:150px}.note .gl{margin-top:10px;font-size:15px;line-height:1.5;color:#5a5548}
-.note label{display:block;margin-top:14px;font-weight:600;font-size:16px}
+.note label{display:block;margin-top:14px;font-weight:600;font-size:16px}.note label[hidden]{display:none}
+.nx{display:grid;grid-template-columns:44px minmax(0,1fr) 24px;gap:14px;align-items:center;width:100%;margin-top:20px;border:0;border-radius:16px;background:#2e2c27;color:#fff;padding:12px 18px 12px 12px;text-align:start;font-family:Gabarito,Figtree,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-weight:700;font-size:20px;line-height:1.2;cursor:pointer}
+.nx[hidden]{display:none}.nx:hover{background:#3a372f}.nx svg{display:block}.nx .k{width:44px;height:44px;border-radius:11px}
 .note input{display:block;width:100%;min-height:52px;margin-top:6px;border:0;border-radius:12px;background:var(--soft);padding:0 16px}
 .gate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px clamp(28px,5vw,72px);align-items:center;margin-top:30px;background:var(--sun);color:var(--ink);border-radius:18px;padding:24px 26px;scroll-margin-top:20px}
 .gate h3{font-size:clamp(24px,2.6vw,30px);line-height:1.12;text-wrap:balance}.gate p{margin-top:8px}

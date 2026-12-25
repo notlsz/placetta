@@ -1,7 +1,7 @@
 // deno test monitor/initiative_test.ts: the morning's moves with a stand-in database and mailbox.
 import { deepStrictEqual as assertEquals, match as assertMatch, ok as assert } from "node:assert";
 import { toldOf } from "../_shared/opening.js";
-import { holdKey, initiative, movePrompt, sendHeldAsks, specialistWake, type ChaseRow, type HeldAsk, type InitIO } from "./initiative.ts";
+import { holdKey, initiative, movePrompt, sendHeldAsks, specialistLate, specialistWake, type ChaseRow, type HeldAsk, type InitIO } from "./initiative.ts";
 
 const lease = { id: "lease", label: { en: "Signed lease", zh: "租约" }, state: "missing" };
 const plans = { id: "plans", label: { en: "Scaled floor plan", zh: "平面图" }, state: "missing" };
@@ -169,4 +169,16 @@ Deno.test("the prompts: drafting an ask never files, a renewal is prepared and n
   assertMatch(w.prompt, /Mei, a Placetta specialist says changes are needed/);
   assertMatch(w.prompt, /Carry on with job job-1/);
   assertMatch(w.prompt, /Never file, pay or send anything to an agency without the owner's approval/);
+  // nobody answered in time: she says so and goes on, never waiting and never guessing
+  const l = specialistLate({ app_id: "hp", title: { en: "Health permit", zh: "卫生许可" }, note: "Is a hearing needed?", job_id: "job-1" });
+  assertMatch(l.prompt, /application hp \("Is a hearing needed\?"\) hasn't answered by the time you gave the owner/);
+  assertMatch(l.prompt, /Don't wait for it and don't guess/);
+  assertMatch(l.prompt, /it's on Placetta/);
+  assertMatch(l.prompt, /job job-1: set_plan it running again/);
+  // one the owner asked for themselves: she reads it for them, and says it's late all the same
+  const mine = specialistLate({ app_id: "hp", title: { en: "Health permit", zh: "卫生许可" }, note: "Is the seating count right?", job_id: null, asked_by_agent: false });
+  assertMatch(mine.prompt, /^The owner asked a Placetta specialist to look at application hp \("Is the seating count right\?"\), and nobody has/);
+  assertMatch(mine.prompt, /late and that it's on Placetta/);
+  assertEquals(l.title, { en: "Going on without the specialist: Health permit", zh: "不再等专员，继续办理：卫生许可" });
+  assert(!/job/.test(specialistLate({ app_id: "workspace", title: { en: "t", zh: "t" }, note: null, job_id: null }).prompt.split("Then carry on")[1]), "no job, none named");
 });

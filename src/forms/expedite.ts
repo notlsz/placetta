@@ -96,7 +96,9 @@ const LAC_TIERS: [string, number, number][] = [
   ["Restaurant/Caterer - Remodel: 300 Sq. Ft. or less", 315, 473],
   ["Restaurant/Caterer - Remodel: 301 - 500 Sq. Ft.", 1044, 1566],
 ];
-const usd = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// whole dollars as the form prints them, "$1,044.00": written out here because toLocaleString makes a formatter per call,
+// and these 33 cost every server start 14 ms
+const usd = (n: number) => "$" + String(n).replace(/\B(?=(\d{3})+$)/g, ",") + ".00";
 const LAC_MAP = Object.fromEntries(LAC_TIERS.map(([k, r, e]) => [`${k} - ${usd(r)}`, `${k} (Expedited) - ${usd(e)}`]));
 const LAC_EXTRA = Object.fromEntries(LAC_TIERS.map(([k, r, e]) => [`${k} - ${usd(r)}`, e - r]));
 

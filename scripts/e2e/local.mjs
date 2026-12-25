@@ -6,7 +6,7 @@ import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 
-export const ROOT = resolve(new URL("../..", import.meta.url).pathname), API = "http://127.0.0.1:54321";
+export const ROOT = resolve(new URL("../..", import.meta.url).pathname), API = "http://127.0.0.1:24321";
 const GOTRUE = "v2.188.1", LIVE = "https://esquxzcfsylffuijvzec.supabase.co";
 
 /** The auth server, from Supabase's image on ghcr.io, kept in node_modules/.cache; or the folder given. */

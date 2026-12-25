@@ -40,11 +40,13 @@ http on a web port, looked up before the request and again on each redirect, ref
 (`_shared/public_host.ts`), a size limit, and no cookie or header of anyone's. No customer's name, file or answer is in a
 request `research` makes: it has no workspace at all. How she behaves on a page is in [ODELIA-WEB.md](ODELIA-WEB.md).
 
-`street` reads the shapes of the buildings around a store's address, once per address (`supabase/functions/street`). It
-asks three hosts and no others: `geocoding.geo.census.gov` for an American address, `nominatim.openstreetmap.org` for the
-rest (at most one question a second), and `tiles.openfreemap.org` for the map itself. What leaves is the address alone:
-not whose it is, not the store's name, not who opened the page. What is kept is public map data under the address's
-fingerprint. The browser asks none of them (`npm run test:road` checks), so no line in the CSP is needed.
+`street` finds photographs of the street a store is on, once per address (`supabase/functions/street`). It asks three
+hosts and no others: `geocoding.geo.census.gov` for an American address, `nominatim.openstreetmap.org` for the rest (at
+most one question a second), and `commons.wikimedia.org` for pictures taken near that point. The first two are sent the
+address alone, the third only the point: not whose it is, not the store's name, not who opened the page. What is kept is
+where each picture is and who took it, under the address's fingerprint. The page then loads the pictures themselves from
+`thumb.wikimedia.org` or `upload.wikimedia.org`, and the block from the air from `imagery.nationalmap.gov` (U.S. Geological
+Survey), which the CSP's `img-src` allows; `npm run test:road` checks that `src/road` asks for nothing else.
 
 ## The guards
 

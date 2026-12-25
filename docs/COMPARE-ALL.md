@@ -550,45 +550,70 @@ Not copied, and why:
 
 ### Step inside: the store as it will open (Dec 23)
 
-The founder: "Make our map as good as tesla reality view, but make it free to run", then "better more realistic than
-reality view and obviously in a way that works for us not autopilot but makes sense under scope of what we do".
+The founder: "Make our map as good as tesla reality view, but make it free to run", then "more realistic than reality view
+and obviously in a way that works for us not autopilot", then "make it identical to real life", in a fraction of the
+compute, the time and the storage.
 
-Two versions came before this one, and both borrowed the wrong half. The first was a clean clay city, the look Tesla had
-just replaced (Reality View, FSD v15, Nov 2026: a photoreal picture from above the car, made by a neural net in real
-time, soft and smeared in the frames we looked at). The second was the store's own real street in its own light, with the
-licenses as gates across the road. A driver looks at a road because he is on it. Someone opening a store isn't: what they
-see when they close their eyes is the room, finished, with the lights on. So the view is that room, on its own street, and
-what is missing from it is what isn't approved yet.
+Three versions came before this one. A clay city, the look Tesla had just replaced. The store's street as a road, with the
+licenses as gates across it: a driver looks at a road because he is on it, and someone opening a store isn't. The room
+itself, drawn live in the browser with light worked out beforehand: close to a photograph inside, not outside, and drawn
+hundreds of times a minute. The last two asks look opposed, more real and less work, and they are the same ask once you
+see that nothing in a store changes while you look at it but which license is approved. So it is photographs.
 
 | Reality View | Here |
 |---|---|
-| Shows a driver the road he is on | Shows an owner the store they are opening: its real block from above, its front, then inside (`visit.ts`) |
-| The path, and what stops the car | Every license where it lives: a sign permit is the sign over the door, a plan check the kitchen, a fire inspection the hood and the extinguisher, a seller's permit the till, whatever must be posted a frame on the wall (`parts.ts`) |
-| Solid lines for what is certain | Approved is solid. Not yet approved is still a drawing, in the color of whoever has it: amber waits on the owner, blue is Odelia's or the agency's, gray waits for another. In an open store the papers that run out within 30 days are outlined in amber where they hang |
-| What is ahead in the next seconds | One tap from today to opening day: the drawings turn real, one after another, and the lamps come up. The last step is that morning from behind your own counter, with your street outside |
-| A photoreal picture, a little out of focus | Light that has gone round the room the way light does, worked out once by a simulator and kept as five small pictures (`scripts/store-light`); terrazzo, oak, tile, steel and cloth drawn from numbers, sharp to the pixel (`indoor.ts`); a lens with one thing sharp and walls kept upright |
-| The real street, from eight cameras | The store's real street through its window, from the open map: every building's outline and height, the crossings, the bus stops, the kinds of shops (`place.ts`, `town.ts`), in the light there right now (`sun.ts`) |
-| A car's computer | Any browser. Standing still, the picture is drawn 56 times, each through another point of the lens, and the looks are added up the way film does; then it isn't drawn again (`gl.ts`) |
+| Shows a driver the road he is on | Shows an owner the store they are opening: its block from the air, its street, then inside, on opening day and today |
+| The path, and what stops the car | Every license where it lives: a sign permit is the sign over the door, a plan check the kitchen, a fire inspection the hood, a seller's permit the till, whatever must be posted a frame on the wall (`parts.ts`). Touch the thing and you are at its license |
+| Solid lines for what is certain | Approved is in the photograph. Not yet approved is a drawing on the bare room, in the color of whoever has it: amber waits on the owner, blue is Odelia's or the agency's, gray waits for another. In an open store the papers that run out within 30 days are outlined where they hang |
+| What is ahead in the next seconds | One tap from today to opening day. The last step is that morning from behind your own counter, with your street in the window |
+| A picture of the world made by a neural net, in real time | Photographs. The street is one somebody took there. The room is a typical shop photographed by a light simulator from seven places, finished and bare: light that has gone round the room the way light does, real glass, a lens with one thing sharp (`scripts/store-photo`) |
+| Eight cameras and a car's computer | An `<img>`, moved by the browser. Nothing runs on a clock, nothing is drawn through a graphics card, and standing still costs nothing (`stage.ts`) |
 
-**What is real and what is drawn.** The streets, the outlines, the heights and the kinds of shops are the map's
-(© OpenStreetMap contributors, OpenMapTiles; credited on the picture). The licenses, whose move each is and the opening
-day are the workspace's. The room is a drawn, typical shop, not a picture of the owner's own: it carries their name and
-color, their licenses, and nothing that isn't theirs is asserted (the menu has no words, a frame on the wall is a plain
-card with the license's name, never an imitation of a certificate). A liquor shelf, tables outside, a scale or a stage
-speaker is there only with the license for it, and a store with no food license has no kitchen and no cups.
+**What is real and what isn't.** The street's photograph and the block from the air are real, and the page names who took
+them. The licenses, whose move each is and the opening day are the workspace's. The room is a rendering of a typical shop,
+not the owner's own, and the page says so under it: it carries their name on the sign and the screen, their licenses on
+the wall as our own plain cards, no real shop's name, no item and no price. A store with no food license has no kitchen
+and no cups.
 
-**Free to run.** A store's street is read once by the server (`supabase/functions/street`: the Census Bureau's geocoder
-for American addresses, OpenStreetMap's for the rest, then OpenFreeMap's tiles; about 20 KB a store) and kept in our own
-table under the address's fingerprint. After that nobody is asked for anything: no map service, no key, no model. The
-light is five pictures of our own, 322 KB together, asked for only when the store comes into view. It loads only on
-Stores and a store's page, stops when it is off screen, draws smaller on a machine that can't keep up while it moves, and
-gives still pictures to one without a graphics card or to someone who asked for less motion. Where WebGL2 is missing, the
-words, the button and the bar of licenses are all still there.
+**Free to run.** The room's photographs are ours and ship with the app. A customer's street is looked for once
+(`supabase/functions/street`: the Census Bureau's geocoder or OpenStreetMap's for where it is, then Wikimedia Commons for
+pictures taken within 350 metres that say they are of that street: a view along it first, then a building on it, then how
+near and how lately). What we keep is where the pictures are and who took them. No key and no model.
+
+**Read on fourteen real addresses (December 24).** Nine had photographs of their own street: Paris, Chicago, Flushing, San
+Gabriel, San Francisco, New York, Boston, Seattle, Los Angeles. Five, in San José and four suburbs, had only the block from
+the air. KartaView answers without a key and knows streets Commons doesn't; of eight of its pictures two were upside down
+and two taken at night, so it isn't used until something looks at each one first.
+
+**Measured against the live version it replaces** (the same visit in both, built the same way, on a machine with no
+graphics card: into the store, every license in turn, opening day, then standing still, 90 seconds in all, December 23):
+
+| | Drawn live | Photographs |
+|---|---|---|
+| Pictures made during the visit, as a computer with a graphics card is asked for them | 3,015 | 16 |
+| Processor time for the view itself, on this machine, where the old one fell back to 98 small pictures | 27.0 s | about 5.5 s (4.8 to 6.3 over three visits) |
+| The longest the page was held on it, so that nothing could be pressed | four to five seconds, over and over for a minute (LESSONS.md, 2026-12-24) | 0.07 s on the sharpest screen, nothing to measure on a phone's or an ordinary one |
+| Standing still | up to 30 pictures a second for half a minute | nothing |
+| First picture, once the page has the space for it | 1.4 s | 0.07 s |
+| Downloaded for the first view | 421 KB | 240 KB on a phone or an ordinary screen, 475 KB on a sharp one |
+| Kept by us for a customer's street | about 60 KB | about 3 KB |
+| Pictures that ship with the app | 0.3 MB | 2.1 MB, both sizes of everything; no visit loads them all |
+
+The last line went up: that is the price of photographs, paid once.
+
+**Over a visitor's plan (December 24).** Someone who asks what it takes to open a tea shop, a café, a bakery or a restaurant
+sees it before they have an account (`src/road/Ahead.tsx`, over the list in `src/cloud/PlanBuild.tsx`). While Odelia finds
+the licenses the store is a drawing on a bare shop; when the list is whole it is the day it opens. They type its name and it
+goes up over the door, and the account they make has it already, paid or free. It is the same photograph for everyone, 87 KB
+with its code, a third of a second after the plan, and nothing on the page moves to make room for it. A truck, a kitchen
+with no door, a salon, a clinic, a factory and an importer get the list without it: it would be somebody else's shop
+(`ahead.ts`). Held by `npm run test:buy`, `npm run test:pay` ("the name they put on the sign") and `npm run test:road`.
 
 Weakest today: it is one room for every store that sells food or drink, and the same room without its kitchen for the
-rest; a salon or a clinic deserves its own. The faces of the buildings outside are drawn to suit the place, not copied
-from it. Not yet measured on real phones. Tests: `npm run test:road`; `npm run road:places` reads the two sample streets
-again; `npm run store:light` works the light out again after a change to the room.
+rest; a salon or a clinic deserves its own. It is always a clear afternoon. Many streets outside city centers have no
+free photograph yet, and then the window shows only light; the next step is the owner's own picture of the place, with
+the licenses hung on what is in it. Not yet seen on a real phone. Tests: `npm run test:road`, the walk "Into the store
+from its street" in `npm run test:crash`; after a change to the room, `npm run store:photos <folder>`.
 
 ### The world map on Stores (Dec 3)
 
@@ -1217,3 +1242,23 @@ the right with the choice, what's due today, and one button that says the amount
 
 Score against them, honestly: 9.3. Short of 9.5: no customer's own words about it yet, and no real payment has gone
 through it, only a stand-in for Stripe.
+
+## 12. The landing's first minute, the snow, and what a passport needs (Dec 24)
+
+The founder: "make qinghuan teahouse scroll slower on mobile and laptop", "make snow and ski effect like anthropic", "make
+placetta.com look better", "make all visas work more accurately end to end". Anthropic's holiday page is the standard for
+the snow (snow that falls and settles on the prompt box, and a crowd to grab and toss); its drawings are its own and none of
+them is copied here. The visa sellers read the same day are iVisa and Atlys, for shape only.
+
+| Part | What works there | Placetta, before | Now | Score |
+| --- | --- | --- | --- | --- |
+| A story told by scrolling | Apple, Stripe: the picture holds still, one step has one screenful's worth of room | Eight permits in 340px, over in a flick | Held still; 105px a permit on a phone, 109 to 150 on a laptop and a tablet; thrown past, every permit is still seen for a third of a second or more | 9.4 |
+| Holiday snow | Anthropic: it falls, settles, can be played with, and never covers a word | Flat flakes over the page, a drawing that slid | Flakes lit by the street behind them; drifts on the box and the shop's card that are swept, ploughed and thrown; Odelia skis them, lands a flip and stops at the end; a snow lion to build | 9.3 |
+| The picture behind the headline | A film that is right on every frame | Mirrored, a black blink at each turn, another shop's sign | The right way round, held still, one seamless loop | 9.3 |
+| The headline | One thought a line, at every width | "of." alone on a third line | Two lines from 768 to 1920, in both languages | 9.5 |
+| "From the first permit to the last day" | OpenAI and Anthropic draw one family of objects | Eight thin line icons | Eight objects rendered in one light | 9.3 |
+| "Do I need a visa?" | iVisa and Atlys answer it first, then sell | A visa and a price for every passport | Answered first for every passport and place, with the government's list or the record it rests on, and no price where there is nothing to prepare | 9.4 |
+
+What holds each under 9.5: the snow was looked at in software rendering, not on a founder's phone; the film is an old clip
+made right, not a new one shot for this; the visa answer rests on a government's own list for the 41 places where the library holds one
+and on a public record for the rest.

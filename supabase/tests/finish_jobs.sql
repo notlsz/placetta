@@ -51,5 +51,18 @@ begin
   res := res || jsonb_build_object('three failures are due', public.filing_reroute_due());
   perform public.filing_agent_step(h, '{"en":"The Placetta team took over this filing","zh":"快哉团队已接手","kind":"take_over"}', '{"agent_state":"handoff","channel":"team"}');
   res := res || jsonb_build_object('a take-over ends it', not public.filing_reroute_due());
+
+  -- a specialist files it (file/index.ts toWhiteGlove): the team has it, so it isn't due for as long as it waits; a day
+  -- on with nobody started it is, so the owner hears so (logic.ts gloveLate counts the business days); started, it isn't
+  -- (20261224050000_specialist_late)
+  update public.filings set status = 'requested', channel = 'team', agent_state = 'handoff',
+    agent_log = jsonb_build_array(jsonb_build_object('at', now() - interval '2 hours', 'kind', 'white_glove', 'en', 'A specialist files it', 'zh', '由专员提交')) where id = h;
+  res := res || jsonb_build_object('with a specialist, it isn''t due', not public.filing_reroute_due());
+  update public.filings set agent_log = jsonb_build_array(jsonb_build_object('at', now() - interval '25 hours', 'kind', 'white_glove', 'en', 'A specialist files it', 'zh', '由专员提交')) where id = h;
+  res := res || jsonb_build_object('a day on with nobody started, it is', public.filing_reroute_due());
+  update public.filings set status = 'in_progress' where id = h;
+  res := res || jsonb_build_object('once a specialist has started, it isn''t', not public.filing_reroute_due());
+  update public.filings set status = 'requested', agent_log = jsonb_build_array(jsonb_build_object('at', now() - interval '25 hours', 'kind', 'as_agent', 'en', 'Sent as your agent', 'zh', '以代理人身份提交')) where id = h;
+  res := res || jsonb_build_object('sent as the business''s agent, it is the team''s', not public.filing_reroute_due());
   raise exception 'TEST_RESULTS %', res;
 end $test$;

@@ -48,7 +48,7 @@ html[lang^="zh"] .gv h2{font-size:clamp(28px,3vw,40px)}
 @media (min-width:1024px){.gv-sec{padding-block:112px}}
 .gv-hero+.gv-sec{padding-top:24px}
 @media (min-width:1024px){.gv-hero+.gv-sec{padding-top:40px}}
-.gv-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px;margin-bottom:48px}
+.gv-head{display:flex;flex-wrap:wrap;align-items:flex-end;align-items:last baseline;justify-content:space-between;gap:24px 48px;margin-bottom:48px}
 @media (min-width:1024px){.gv-head{margin-bottom:64px}}
 .gv-head h2{max-width:22em}
 .gv-sub{max-width:30em;font-size:15px;line-height:24px;color:var(--fg2)}

@@ -7,7 +7,8 @@ import { signSpotOf } from "./forms/fill";
 import { signRule } from "./forms/esign";
 import { billLaterNote } from "./forms/billLater";
 import { adoptedPng } from "./adoptedSignature";
-import { routeOf } from "./approvalRoute";
+import { routeOf, takesSaid } from "./approvalRoute";
+import { byHand } from "./whiteGlove.ts";
 import { whoFiles, WHO_SAYS } from "./firstRun.ts";
 
 /** The form goes as Placetta's own copy of the PDF, which carries the signature: by email, fax or certified mail. */
@@ -264,7 +265,7 @@ function Progress({ a }: { a: Application }) {
       act: pay ? { l: zh ? "去付款" : "Pay the agency", go: () => openApproval(pay.id) } : undefined },
     { k: "agency", s: st === "approved" ? "done" : st === "review" ? "now" : "next",
       t: zh ? "机构审核" : "The agency reviews it",
-      d: f?.submitted_at ? [zh ? `${day(f.submitted_at)} 提交` : `Submitted ${day(f.submitted_at)}`, f.confirmation_number ? (zh ? `确认号 ${f.confirmation_number}` : `confirmation ${f.confirmation_number}`) : "", tbc ? "" : zh ? `通常需要：${b(a.est).replace(/^通常(需要)?[：:]?/, "")}` : /^usually/i.test(b(a.est)) ? b(a.est).replace(/^U/, "u") : `usually takes ${b(a.est)}`].filter(Boolean).join(zh ? "，" : ", ") : tbc ? undefined : (zh ? `通常需要：${b(a.est).replace(/^通常(需要)?[：:]?/, "")}` : /^usually/i.test(b(a.est)) ? b(a.est) : `Usually takes ${b(a.est)}`) },
+      d: f?.submitted_at ? [zh ? `${day(f.submitted_at)} 提交` : `Submitted ${day(f.submitted_at)}`, f.confirmation_number ? (zh ? `确认号 ${f.confirmation_number}` : `confirmation ${f.confirmation_number}`) : "", tbc ? "" : b(takesSaid(a.est)).replace(/^Usually/, "usually").replace(/[.。]$/, "")].filter(Boolean).join(zh ? "，" : ", ") : tbc ? undefined : b(takesSaid(a.est)) },
     { k: "done", s: st === "approved" ? "done" : "next", t: zh ? "批准并发证" : "Approved and issued",
       d: st === "approved" ? [f?.decided_at ? day(f.decided_at) : "", a.renews ? b(a.renews) : ""].filter(Boolean).join(zh ? "。" : ". ") : a.renews ? (zh ? `续期：${b(a.renews)}` : `Renewal: ${b(a.renews)}`) : undefined },
   ];
@@ -285,9 +286,10 @@ function Progress({ a }: { a: Application }) {
       {f && f.status !== "requested" && <StatusTimeline a={a} filing={f} />}
       {f?.agent_state === "needs_you" && <FinishStep f={f} />}
       {f && cloud?.owner && f.channel === "team" && f.status === "submitted" && !f.confirmation_number && <AddConfirmation f={f} />}
-      {f && cloud?.owner && f.channel === "team" && (f.agent_state === "handoff" || f.agent_state === "needs_you") && !!f.portal_url && !f.submit_clicked_at && ["requested", "in_progress"].includes(f.status) && <TeachStep f={f} />}
+      {f && cloud?.owner && f.channel === "team" && f.agent_state === "needs_you" && !!f.portal_url && !f.submit_clicked_at && ["requested", "in_progress"].includes(f.status) && <TeachStep f={f} />}
       <FilingLive app={a.id} embedded />
-      <AskSpecialist app={a} />
+      {/* a specialist who has the filing already reviews it as they file it */}
+      {!(f && byHand(f) && !["accepted", "rejected"].includes(f.status)) && <AskSpecialist app={a} />}
       {f?.note && f.status !== "needs_info" && <p className="note">{zh ? "团队备注：" : "From the team: "}{f.note}</p>}
     </div>
   );

@@ -31,6 +31,8 @@ const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
 /** The ASCII a run of Unicode tag characters spells (how "ASCII smuggling" hides words). */
 function tagText(s: string): string {
+  // every one of them starts with this half: text without it (nearly all of it) isn't read letter by letter
+  if (!s.includes("\udb40")) return "";
   let out = "";
   for (const ch of s) { const c = ch.codePointAt(0)!; if (c >= 0xE0020 && c <= 0xE007E) out += String.fromCharCode(c - 0xE0000); }
   return out;
