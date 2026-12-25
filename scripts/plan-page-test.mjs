@@ -50,14 +50,18 @@ const J = (f) => JSON.parse(readFileSync(join(SITE, f), "utf8"));
 
 const IDX = J("guides/plan/index.json"), HIDX = J("guides/plan/index.hant.json");
 { // 2. every plan
-  let plans = 0, rows = 0; const bad = [];
+  let plans = 0, rows = 0, lines = 0, vague = 0; const bad = [], mute = new Set(), dead = [];
   for (const [i, c] of IDX.cities.entries()) for (const [hant, l] of [[false, 0], [false, 1], [true, 1]]) {
     const got = J(`guides/plan/${c[0]}.json`), j = hant ? inHant(got) : got; if (hant && HIDX.cities[i][0] !== c[0]) bad.push("order " + c[0]); if (hant && JSON.stringify(j).includes("们")) bad.push(c[0] + ": Simplified left in the Traditional");
-    if (!l) { rows += j.f.length; plans += Object.keys(j.g).length; }
+    if (!l) { rows += j.f.length; plans += Object.keys(j.g).length; for (const f of j.f) { if (f[4] === "Varies" && !f[6].n) mute.add(f[6].i); if (f[6].w === f[6].u) dead.push(f[6].i); } for (const g of Object.values(j.g)) for (const n of g.f) { lines++; if (j.f[n][4] === "Varies") vague++; } }
     for (const f of j.f) { const m = f[6]; if (!f[l] || !f[2 + l] || !f[4 + l] || !m?.i || !m.p?.[l] || !m.m?.[l] || !/^https?:\/\/[^/]+\.[a-z]/.test(m.u ?? "")) bad.push(`${c[0]} ${f[0]} ${JSON.stringify(m).slice(0, 80)}`); }
     for (const [k, g] of Object.entries(j.g)) { if (!g.f.length || g.f.some((n) => !j.f[n])) bad.push(`${c[0]}/${k} empty`); if (new Set(g.f.map((n) => short(j.f[n][6].i))).size !== g.f.length) bad.push(`${c[0]}/${k}: two filings share a tick`); if (!IDX.kinds.some((x) => x[0] === k)) bad.push(`${c[0]}/${k}: no such business`); }
   }
   ok(!bad.length && plans > 2500, `${plans} plans in ${IDX.cities.length} cities, ${rows} filings: each says what it is, how it's filed, its fee and the agency's own page, in three scripts`, bad.slice(0, 4).join(" | "));
+  // half of these lines said "Varies" on 2026-12-25, over notes that gave the range and over fees nobody had read
+  ok(!mute.size && vague < lines * .05, `"Varies" is ${(vague / lines * 100).toFixed(1)}% of ${lines.toLocaleString("en")} lines, and only over a note that says how`, [...mute].slice(0, 5).join(", "));
+  ok(!dead.length, "the page about a filing is given apart only where it isn't the page it's filed on", dead.slice(0, 5).join(", "));
+  { const sj = J("guides/plan/san-jose.json"), la = J("guides/plan/los-angeles.json"), f = (c, id) => c.f.find((r) => r[6].i === id); ok(/^\$[\d,]+ to \$[\d,]+$/.test(f(sj, "scc-health-permit")[4]) && /^From \$[\d,]+$/.test(f(la, "lac-health-permit")[4]) && f(la, "ca-workers-comp")[4] === "Insurer's price" && /seats/.test(f(la, "lac-health-permit")[6].n[0]), "a health permit says what it costs, from the county's own schedule, and an insurer's price is called one", JSON.stringify([f(sj, "scc-health-permit")[4], f(la, "lac-health-permit")[4]])); }
   const ks = IDX.kinds.map((k) => k[0]), cs = IDX.cities.map((c) => c[0]);
   ok(FIRST_KINDS.every((k) => ks.includes(k) && existsSync(join(SITE, `img/kinds/${k}.webp`))) && FIRST_CITIES.en.every((c) => cs.includes(c)) && FIRST_CITIES.zh.every((c) => cs.includes(c)) && FIRST_KINDS.every((k) => FIRST_CITIES.en.every((c) => J(`guides/plan/${c}.json`).g[k] || true)), "the first twelve businesses have their pictures, and the first cities are ones we list");
   ok(String(Object.keys(WORDS.en).sort()) === String(Object.keys(WORDS.zh).sort()), "every word is in both languages");
@@ -115,12 +119,20 @@ const glass = (p) => p.evaluate(async () => { const c = document.querySelector("
   await q.locator('[data-k="milk-tea-shop"]').click(); await q.locator('[data-c="san-jose"]').waitFor(); ok(await h1(q) === WORDS.en.askCity, "one tap: then where"); await q.locator('[data-c="san-jose"]').click(); await ready(q);
   const n = J("guides/plan/san-jose.json").g["milk-tea-shop"].f.length; ok(await count(q) === n && at(q) === "/plan?kind=milk-tea-shop&city=san-jose", `two taps: all ${n} filings, at an address of their own`, at(q));
   ok(await q.locator(".pn-i.now").count() === 1 && await q.locator(".pn-i.now .pn-more").isVisible() && /Start here/.test(await q.locator(".pn-i.now").innerText()), "it says which one to start with, and that one is open");
-  const link = q.locator(".pn-i.now [data-site]"); ok(/^https:\/\//.test(await link.getAttribute("href")) && await link.getAttribute("target") === "_blank" && /noopener/.test(await link.getAttribute("rel")), "with the agency's own page a press away");
+  const links = await q.locator(".pn-i.now .pn-links [data-site]").evaluateAll((as) => as.map((a) => [a.dataset.site, a.href, a.target, a.rel])); ok(links.map((x) => x[0]).join() === "file,page" && links.every((x) => /^https:\/\//.test(x[1]) && x[2] === "_blank" && /noopener/.test(x[3])) && links[0][1] !== links[1][1], "with where to file it, and the agency's own page about it, a press away", JSON.stringify(links));
   await q.goBack(); await q.locator('[data-c="san-jose"]').waitFor(); ok(await h1(q) === WORDS.en.askCity, "Back goes back a step, not off the page"); await q.context().close();
 
   const z = await open("/zh/plan"); await z.locator('[data-k="hot-pot-restaurant"]').click(); await z.fill("[data-find]", "法拉盛"); ok(await z.locator("[data-c]").first().innerText().then((x) => /纽约/.test(x)), "法拉盛 finds New York"); await z.press("[data-find]", "Enter"); await ready(z); ok(/^在纽约市开火锅店$/.test(await h1(z)), "and Enter takes it", await h1(z)); await z.context().close();
   const m = await open("/plan?kind=milk-tea-shop"); await m.locator("[data-find]").waitFor(); await m.fill("[data-find]", "zuric"); ok((await m.locator("[data-c]").allInnerTexts()).join().includes("Zurich") || await m.locator("[data-none]").isVisible(), "a few letters find a city"); await m.context().close();
   const g = await open("/guides/san-jose/milk-tea-shop"); await g.locator(".promise a.btn").click(); await g.waitForURL(/\/plan\?kind=milk-tea-shop&city=san-jose/); await ready(g); ok(await count(g) === n && !/from=/.test(at(g)), "a guide's own button opens that store's plan, at a clean address", at(g)); await g.context().close();
+}
+{ // 4a. what a filing costs, where the agency sets no one amount
+  const p = await open("/plan?kind=milk-tea-shop&city=san-jose", 375, 812); await ready(p); const row = (t) => p.locator(".pn-i", { has: p.locator("b", { hasText: t }) }).first();
+  const r = row("Food facility plan check"); await r.locator(".pn-row").click(); const said = await r.innerText(), em = await r.locator("em").evaluate((e) => { const c = document.createRange(); c.selectNodeContents(e); return [new Set([...c.getClientRects()].map((x) => Math.round(x.top))).size, e.getBoundingClientRect().width, getComputedStyle(e).color]; });
+  ok(/\$2,030.to\s\$4,496/.test(said) && /Fee\s+By size and risk/.test(said), "opened, it says what the fee goes by, in the agency's own steps", said.slice(0, 200)); ok(em[0] === 2 && em[1] < 90, "on a phone a range stands on two lines, broken after \"to\"", em.join());
+  const ins = await row("Workers' compensation").locator("em").evaluate((e) => [e.className, e.innerText, getComputedStyle(e).color, e.getClientRects().length]); ok(ins[0] === "soft" && /^Insurer's.price$/.test(ins[1]) && ins[2] !== em[2], "what sets a price is quieter than a price", ins.join(" | ")); await p.context().close();
+  const x = await open("/plan?kind=coffee-shop&city=london", 1280, 900); await ready(x); const a = await x.locator(".pn-i em a").evaluateAll((as) => as.map((n) => [n.innerText.replace(/\u00a0/g, " "), n.href, n.target, n.rel, n.getAttribute("aria-label"), Math.round(n.getBoundingClientRect().height)]));
+  ok(a.length > 2 && a.every((n) => n[0] === "See its page" && /^https:\/\//.test(n[1]) && n[2] === "_blank" && /noopener/.test(n[3]) && n[4].length > 20 && n[5] >= 40), `a fee nobody here has read is a way to the page that has it (${a.length} of London's)`, JSON.stringify(a.slice(0, 2))); await x.context().close();
 }
 { // 4b. the second in which the home page's own script has run and the one after it hasn't (site/late.js): one press, one page
   const ctx = await context(390, 844), p = await ctx.newPage(); let go; const held = new Promise((r) => { go = r; }), loads = []; await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort()); await p.route(/\/crew(\.hant)?\.js/, async (r) => { await Promise.race([held, new Promise((x) => setTimeout(x, 9000))]); await r.continue(); });

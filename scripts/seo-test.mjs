@@ -315,7 +315,7 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
     const dek = strip((b.match(/<p class="dek">([\s\S]*?)<\/p>/) ?? [])[1] ?? ""), words = dek.split(/\s+/).length;
     if (words < 20 || words > 90) note("opening answer is a 20-90 word passage", `${f} (${words})`);
     if (!/<table/.test(b)) note("fees and timelines in a table", f);
-    if (!/\$|€|£|¥|AED|SAR|QAR|Free|Varies/.test(dek + strip(b).slice(0, 4000))) note("numbers present", f);
+    if (!/\$|€|£|¥|AED|SAR|QAR|Free|Varies|own page/.test(dek + strip(b).slice(0, 4000))) note("numbers present", f);
     const alt = (h.match(/<link rel="alternate" hreflang="zh-CN" href="([^"]+)"/) ?? [])[1];
     if (!alt || !existsSync(fileFor(alt)) || !read(fileFor(alt)).includes(`hreflang="en" href="${urlFor(f)}"`)) note("reciprocal EN/ZH hreflang", f);
     if (!/hreflang="x-default"/.test(h)) note("x-default hreflang", f);

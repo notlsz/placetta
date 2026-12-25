@@ -1362,6 +1362,7 @@ that is theirs, with a way in for whoever gets it.
 | Progress | None until an account | Tick a filing: paper comes off the glass, and the last one opens the door | 9.4 |
 | Telling somebody | Nothing to send | Two presses: a picture with their name, whose code opens the plan | 9.4 |
 | What the friend gets | The home page | "This is Moon Tea's plan", and one press for their own | 9.4 |
+| What it costs | "Varies" on half of the lines | An amount, a range or "Free" on 54%, who sets it on 22%, a link to the page that has it on the rest | 9.2 |
 | No ready list | The same question again | The app's own plan, for any business in any place | 9.3 |
 
 What holds it under 9.5 as a whole: nobody outside has used it. It has been looked at in a browser on a workbench, not on a

@@ -114,9 +114,13 @@ function start(R: HTMLElement): void {
   }
   h.addEventListener("change", (e) => { const s = e.target as HTMLSelectElement; pick({ [s.dataset.to!]: s.value }, "heading"); });
 
+  /** A fee breaks after "to" and nowhere else: "$2,030 to" over "$4,496" on a phone, "Insurer's price" on one line. */
+  const price = (s: string) => esc(s).replace(/ /g, "\u00a0").replace(/(\u00a0(?:to|\u81f3))\u00a0/, "$1 ");
+  /** A fee nobody here has read yet is a way to it: the agency's own page, a tap away (src/forms/fees.ts, ITS_PAGE). */
+  const cost = (r: Row) => (r[4] === "See its page" ? `<a href="${esc(r[6].w ?? r[6].u)}" target="_blank" rel="noopener" data-site="fee" aria-label="${esc(`${w.fee}: ${r[l]}. ${w.site}`)}">${price(r[4 + l] as string)}</a>` : price(r[4 + l] as string));
   function row(r: Row, first: boolean): string {
     const m = r[6], id = short(m.i), on = isDone(r), wide = opened === id, fact = (t: string, v?: [string, string]) => (v ? `<div><dt>${t}</dt><dd>${esc(v[l])}</dd></div>` : "");
-    return `<li class="pn-i${on ? " on" : ""}${first ? " now" : ""}${wide ? " wide" : ""}" data-id="${id}"><button type="button" class="pn-tick" role="checkbox" aria-checked="${on}" aria-label="${esc(`${w.done}: ${r[l]}`)}"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="12.25"/><path d="M8.6 14.4l3.7 3.7 7.2-8"/></svg></button><button type="button" class="pn-row" aria-expanded="${wide}" aria-controls="pn-${id}">${first ? `<i>${doneOf() ? w.next : w.first}</i>` : ""}<b>${esc(r[l])}</b><small>${esc(r[2 + l])}</small></button><em>${esc(r[4 + l])}</em><div class="pn-more" id="pn-${id}"${wide ? "" : " hidden"}>${m.p ? `<p>${esc(m.p[l])}</p>` : ""}<dl>${fact(w.takes, m.t)}${fact(w.renews, m.r)}${fact(w.how, m.m)}</dl><p class="pn-links"><a href="${esc(m.u)}" target="_blank" rel="noopener" data-site>${w.site}</a><a href="/guides/${!zh ? "" : hant && !m.s ? "zh-hant/" : "zh/"}forms/${esc(m.i)}.html${hant && m.s ? "#script=hant" : ""}" data-fill>${w.fill}</a></p>${PAPER[m.i] ? `<figure class="pap pn-pap" data-paper="${esc(m.i)}"></figure>` : ""}</div></li>`;
+    return `<li class="pn-i${on ? " on" : ""}${first ? " now" : ""}${wide ? " wide" : ""}" data-id="${id}"><button type="button" class="pn-tick" role="checkbox" aria-checked="${on}" aria-label="${esc(`${w.done}: ${r[l]}`)}"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="12.25"/><path d="M8.6 14.4l3.7 3.7 7.2-8"/></svg></button><button type="button" class="pn-row" aria-expanded="${wide}" aria-controls="pn-${id}">${first ? `<i>${doneOf() ? w.next : w.first}</i>` : ""}<b>${esc(r[l])}</b><small>${esc(r[2 + l])}</small></button><em${/\d/.test(r[4]) || r[4] === "Free" ? "" : ' class="soft"'}>${cost(r)}</em><div class="pn-more" id="pn-${id}"${wide ? "" : " hidden"}>${m.p ? `<p>${esc(m.p[l])}</p>` : ""}<dl>${fact(w.fee, m.n)}${fact(w.takes, m.t)}${fact(w.renews, m.r)}${fact(w.how, m.m)}</dl><p class="pn-links">${m.w && m.m?.[0] !== "Nothing to file" ? `<a href="${esc(m.u)}" target="_blank" rel="noopener" data-site="file">${/\.pdf$/i.test(m.u) ? w.form : w.file}</a>` : ""}<a href="${esc(m.w ?? m.u)}" target="_blank" rel="noopener" data-site="page">${w.site}</a><a href="/guides/${!zh ? "" : hant && !m.s ? "zh-hant/" : "zh/"}forms/${esc(m.i)}.html${hant && m.s ? "#script=hant" : ""}" data-fill>${w.fill}</a></p>${PAPER[m.i] ? `<figure class="pap pn-pap" data-paper="${esc(m.i)}"></figure>` : ""}</div></li>`;
   }
 
   /* the agency's own form with their store on it. Seventeen are pictures with a place for every answer (site/img/paper,
@@ -137,8 +141,8 @@ function start(R: HTMLElement): void {
     const drawn = R.querySelector<HTMLElement>(".pn-i.wide [data-paper]"); line.innerHTML = to.map((r) => row(r, r === next)).join(""); later.innerHTML = aft.map((r) => row(r, r === next)).join(""); later.hidden = $("[data-after]").hidden = !aft.length; counted();
     if (drawn?.firstChild) R.querySelector(`.pn-i.wide [data-paper="${drawn.dataset.paper}"]`)?.replaceWith(drawn); paper();
   }
-  const counted = () => { const g = plan()!, n = g.f.length, d = doneOf(), all = d === n, s = all ? w.all : put(w.count, { d, n }), free = !g.c[0] && !g.c[1]; count.textContent = s;
-    $("[data-sub]").textContent = all ? w.allp : put(city!.partial ? w.part : free ? w.subfree : !g.c[0] ? w.subv : g.c[1] ? w.sub : w.subf, { n, g: g.k, f: g.c[0], v: g.c[1], c: cityName() }); document.querySelector("[data-bar-n]")!.textContent = s;
+  const counted = () => { const g = plan()!, n = g.f.length, d = doneOf(), all = d === n, s = all ? w.all : put(w.count, { d, n }), [sum, more, free] = g.c; count.textContent = s;
+    $("[data-sub]").textContent = all ? w.allp : put(city!.partial ? w.part : free === n ? w.subfree : sum ? (more ? w.sub : w.subf) : more ? w.subv : w.subn, { n, g: g.k, f: sum, c: cityName() }); document.querySelector("[data-bar-n]")!.textContent = s;
     // with everything done there is nothing left to file, and every permit still renews
     for (const o of R.querySelectorAll("[data-offer]")) o.textContent = all ? w.renew : w.offer; $("[data-offerp]").textContent = all ? w.renewp : w.offerp; };
   function draw(): void {
@@ -151,7 +155,7 @@ function start(R: HTMLElement): void {
   R.addEventListener("click", (e) => {
     const t = e.target as HTMLElement, li = t.closest<HTMLElement>(".pn-i"); if (!li) return; const id = li.dataset.id!;
     if (t.closest(".pn-tick")) { tick(id); return; }
-    if (t.closest("[data-site]")) track("plan_site", { id }); if (t.closest(".pn-row")) { opened = opened === id ? "-" : id; if (opened === id) track("plan_open", { id }); for (const x of R.querySelectorAll<HTMLElement>(".pn-i")) { const on = x.dataset.id === opened; x.classList.toggle("wide", on); x.querySelector(".pn-row")!.setAttribute("aria-expanded", String(on)); x.querySelector<HTMLElement>(".pn-more")!.hidden = !on; } paper(); }
+    const out = t.closest<HTMLElement>("[data-site]"); if (out) track("plan_site", { id, to: out.dataset.site }); if (t.closest(".pn-row")) { opened = opened === id ? "-" : id; if (opened === id) track("plan_open", { id }); for (const x of R.querySelectorAll<HTMLElement>(".pn-i")) { const on = x.dataset.id === opened; x.classList.toggle("wide", on); x.querySelector(".pn-row")!.setAttribute("aria-expanded", String(on)); x.querySelector<HTMLElement>(".pn-more")!.hidden = !on; } paper(); }
   });
   function tick(id: string): void {
     const on = !P.done.includes(id); P.done = on ? [...P.done, id] : P.done.filter((x) => x !== id); if (on && opened === id) opened = ""; keep();

@@ -75,8 +75,13 @@ export async function answerChecks(): Promise<Check[]> {
     check("Texas sales tax permit time: about 2 to 3 weeks, comptroller.texas.gov cited", /2 to 3 weeks/.test(said(r)) && cites(r, "tx-ap201"), r);
   }
   {
+    // until 2026-12-25 this said the county "doesn't publish a fixed fee", and the check held it to that; it publishes a schedule
     const r = await ask("How much is the LA County health permit?");
-    check("a fee the agency doesn't publish is never given a number", !DOLLARS.test(said(r)) && /doesn't publish a fixed fee/.test(said(r)) && cites(r, "lac-health-permit"), r);
+    check("LA County health permit fee: the county's own schedule, by seats and risk, with its date", /\$719 to \$1,206/.test(said(r)) && /March 2024/.test(said(r)) && cites(r, "lac-health-permit"), r);
+  }
+  {
+    const r = await ask("How much is the food dealer permit in Houston?");
+    check("a fee nobody here has read is never given a number, nor said to be unpublished", !DOLLARS.test(said(r)) && /no confirmed amount/.test(said(r)) && !/doesn't publish/.test(said(r)) && cites(r, "hou-food-dealer"), r);
   }
   {
     const r = await ask("Do I need a business license in Las Vegas?");

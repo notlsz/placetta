@@ -3985,4 +3985,6 @@ Open:
   and one press there starts theirs. The window under the home page's hero is gone, and the guides, the price pages and the
   pay page lead here too. Measured on a local build: the list in 0.22 s on a laptop, 0.66 s on a phone on 4G, 1.9 s on a slow one,
   323 KB, nothing moves; from the press on the home page, 0.44 s in the middle of 60. Walked at 320 to 1920 in all three
-  scripts (test:plan-page, 112 checks), and on to a paid workspace (test:buy, test:pay). Not yet seen: a real phone, WeChat itself, a stranger.
+  scripts (test:plan-page, 119 checks), and on to a paid workspace (test:buy, test:pay). Half of the lines gave the fee as
+  "Varies"; 2.9% do now (src/forms/fees.ts). Next here: read the fees behind the 23.9% that link to the agency's page instead,
+  Hong Kong's and Britain's first (16 of 25 and 9 of 13 for a restaurant). Not yet seen: a real phone, WeChat itself, a stranger.

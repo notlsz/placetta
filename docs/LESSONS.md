@@ -15946,3 +15946,16 @@ that ships found it before a test did. It looked forms up by their words, so a m
 permit, which has the same title and agency. It looks them up by id now.
 Rule: a build has a number of files as well as a size. Before a file for each city, each form or each language, look for the one that is
 read anyway. Before a file moves or goes, search for its path in every folder that ships.
+## 2026-12-25: half of the free plan's price column said "Varies" (found before it was live)
+What was wrong: on 2,598 plans, 10,722 of 21,644 lines gave the fee as "Varies": 8 of 13 in Los Angeles, 9 of 16 in San José, 21 of 25
+in Hong Kong. It was said of an employer's return, which nobody pays to file.
+Why: in the library a fee of null means "no one amount", and it also means "nobody has read it". One word stood for both, and for three
+things more: a range the form's own note gave and the page didn't show; a price somebody else sets (an insurer, a surety, an
+exam); an agency whose page names no fee.
+The fix: src/forms/fees.ts says which of them it is, in two or three words, on the plan, the guides and the wall. What the fee goes by
+opens with the filing. One nobody here has read is a link to the page that has it. Fourteen were read that day on the
+agencies' own schedules, Los Angeles County's and Santa Clara County's first, and laid over the library with the page, the line
+and the day. "Varies" is 2.9% of lines now, each over a note that says how. Still unread: 23.9% of lines, 8.5% of them in American cities.
+Found on the way: Hong Kong's total added up forming a company there and registering one from abroad, which nobody does both of. And
+"Official page" led to the portal's sign-in where the agency has a page about the filing: both are linked now, each by its name.
+Rule: a blank in the library says why it is blank. One word for what we know and for what we don't is an answer to neither.

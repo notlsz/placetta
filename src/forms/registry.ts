@@ -14,6 +14,7 @@ import { NY_CA_FORMS } from "./ny-ca";
 import { MARKETS_US } from "./markets-us";
 import { LINES } from "./lines";
 import { PLAIN } from "./plain";
+import { applyFees } from "./fees";
 import { MAPS } from "./maps";
 import { FURNITURE, FURNITURE_FORMS } from "./furniture";
 import { PRODUCT_FORMS } from "./states/products";
@@ -606,6 +607,8 @@ for (const f of FORMS) {
   f.fields = m.lines.map(l => ({ id: l.id, line: l.line, label: B(l.en, l.zh), ...(l.options ? { options: l.options } : {}), ...(l.hint ? { hint: B(l.hint.en, l.hint.zh) } : {}) }));
   f.checked = "form";
 }
+// What a filing costs, read on the agency's own page where the library had no amount (src/forms/fees.ts)
+export const FEES_MISSING = applyFees(FORMS);
 // What each form is, the way a person would say it (src/forms/plain.ts): shown on the instant plan a new workspace starts with.
 for (const f of FORMS) { const p = PLAIN[f.id]; if (p && !f.plain) f.plain = p; }
 // The sentence on each source page that states the requirement, with the day it was read (src/forms/proof.ts). A proof

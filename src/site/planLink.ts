@@ -11,7 +11,7 @@ export const EMPTY: Plan = { kind: "", city: "", name: "", sign: 1, open: "", do
 
 /** What a city's file holds (guides/plan/<city>.json, scripts/build-guides.mts): its filings, and for each kind of business
  *  which of them, how many agencies, the fees and its guide. */
-export type More = { i: string; p?: [string, string]; m?: [string, string]; t?: [string, string]; r?: [string, string]; u: string; y?: 1; z?: (string | 0)[]; s?: 1 };
+export type More = { i: string; p?: [string, string]; m?: [string, string]; t?: [string, string]; r?: [string, string]; n?: [string, string]; u: string; w?: string; y?: 1; z?: (string | 0)[]; s?: 1 };
 export type Row = [string, string, string, string, string, string, More];
 export type City = { d: string; partial: boolean; f: Row[]; g: Record<string, { f: number[]; k: number; c: [string, number, number]; u: [string, string, string] }> };
 /** The same file for a reader of Traditional Chinese: each filing's z holds the Traditional of its Chinese, in the order it
@@ -19,7 +19,7 @@ export type City = { d: string; partial: boolean; f: Row[]; g: Record<string, { 
 export function inHant(c: City): City {
   const f = c.f.map((r): Row => {
     const z = r[6].z ?? [], o = [...r] as Row, m = (o[6] = { ...r[6] }), two = (v: [string, string] | undefined, i: number): [string, string] | undefined => (v && z[i] ? [v[0], z[i] as string] : v);
-    [1, 3, 5].forEach((at, i) => { if (z[i]) o[at] = z[i] as string; }); m.p = two(m.p, 3); m.m = two(m.m, 4); m.t = two(m.t, 5); m.r = two(m.r, 6); return o;
+    [1, 3, 5].forEach((at, i) => { if (z[i]) o[at] = z[i] as string; }); m.p = two(m.p, 3); m.m = two(m.m, 4); m.t = two(m.t, 5); m.r = two(m.r, 6); m.n = two(m.n, 7); return o;
   });
   return { ...c, f, g: Object.fromEntries(Object.entries(c.g).map(([k, g]) => [k, { ...g, u: [g.u[0], g.u[2], g.u[2]] as [string, string, string] }])) };
 }
