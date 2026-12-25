@@ -6092,6 +6092,35 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   });
 }
 
+/* 2026-12-24: two properties added that day read site/guides/plan/index.json, which is built and never committed. CI builds
+   the guides first; the nightly walk didn't, so its test:lessons stopped on a missing file before one property ran. In
+   every workflow, a job that runs a check reading a built guides file builds the guides before it. */
+{
+  const pkg = JSON.parse(readFileSync("package.json", "utf8")).scripts as Record<string, string>;
+  const builds = /guides:build|npm run (?:-s )?guides\b|seo:all|npm run (?:-s )?seo\b/;
+  const expand = (name: string, seen = new Set<string>()): string[] => { if (seen.has(name) || !pkg[name]) return []; seen.add(name); return [pkg[name], ...[...pkg[name].matchAll(/npm run (?:-s )?([\w:-]+)/g)].flatMap(m => expand(m[1], seen))]; };
+  const buildsThem = (name: string) => builds.test(`npm run ${name}`) || expand(name).some(c => builds.test(c));
+  // the script files a stage runs that read a file under site/guides/ without asking whether it is there
+  const readers = (name: string) => buildsThem(name) ? [] : [...new Set(expand(name).flatMap(c => [...c.matchAll(/scripts\/[\w./-]+\.(?:ts|mjs)/g)].map(m => m[0])))].filter(f => {
+    try { return readFileSync(f, "utf8").split("\n").some(l => /["'`]site\/guides\//.test(l) && /readFileSync|\bread\(/.test(l) && !/existsSync/.test(l)); } catch { return false; } });
+  const runs: [string, string, string, string, boolean][] = [];
+  for (const f of readdirSync(".github/workflows").filter(f => /\.ya?ml$/.test(f))) {
+    const wf = readFileSync(`.github/workflows/${f}`, "utf8"), jobs = wf.slice(Math.max(0, wf.search(/^jobs:/m))).split(/^(?=  [\w-]+:\s*$)/m);
+    for (const job of jobs) {
+      const lines = job.split("\n"); let built = false;
+      for (const l of lines) {
+        if (/^\s*#/.test(l)) continue;
+        const names = [...[...l.matchAll(/npm run (?:-s )?"?([\w:-]+)/g)].map(m => m[1]), ...(/for t in ([^;]+); do/.exec(l)?.[1].trim().split(/\s+/) ?? [])];
+        for (const n of names) { if (buildsThem(n)) built = true; else for (const r of readers(n)) runs.push([f, lines[0].trim(), n, r, built]); }
+        if (builds.test(l)) built = true;
+      }
+    }
+  }
+  forEvery("fresh checkout: every workflow job that runs a check reading a built guides file builds the guides before it (ci.yml, flows-nightly.yml)",
+    runs.some(r => r[0] === "flows-nightly.yml") && runs.some(r => r[0] === "ci.yml") ? runs : [["", "", "", "the checks that read site/guides/ weren't found in ci.yml and flows-nightly.yml", false] as [string, string, string, string, boolean]],
+    ([f, job, n, r, built]) => built || `${f}, ${job} npm run ${n}: ${r} reads site/guides/ and nothing built it first (npm run beam && npm run site:check && npm run guides:build)`);
+}
+
 /* 2026-12-24: the website handed over "San Jose", the app reads "San Jose, CA", and everyone who asked for a plan in 53 US
    cities was shown a password form. Every city the home page and the guides offer is read by the app, and the plan for
    every kind of business there holds licenses, in the words each page hands over. */
@@ -6170,6 +6199,28 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   forEvery("the walk: a flow that stops says how long the page went without answering", ["entryTypes: [\"longtask\"]", "__qaFroze", "the page didn't answer for", "the page isn't answering at all"], w => walk.includes(w) || `scripts/qa-walk.mjs no longer has ${w}`);
 }
 
+// 2026-12-24: a firewall's own page stood where Hong Kong's MPF page is, answered 200, and the nightly sweep called the
+// rule changed ("Quality sweep: facts to re-read", high). The re-read's reader knew that page as a wall; the sweep's didn't.
+{
+  const FIREWALL = `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><META HTTP-EQUIV="CONTENT-TYPE" CONTENT="TEXT/HTML; CHARSET=utf-8"/><title>Error</title></head><body><H2>Error</H2><table summary="Error" border="0" bgcolor="#FEEE7A" cellpadding="0" cellspacing="0" width="400"><tr><td><table summary="Error" border="0" cellpadding="3" cellspacing="1"><tr valign="top" bgcolor="#FBFFDF" align="left"><td><STRONG>Error</STRONG></td></tr><tr valign="top" bgcolor="#FFFFFF"><td>This page can't be displayed. Contact support for additional information.<br/>The incident ID is: N/A.</td></tr></table></td></tr></table></body></html>`;
+  const LONG = "The Authority reviews each scheme every year and publishes what it finds. ".repeat(300);
+  const cases: [string, string, boolean][] = [
+    ["the firewall's page as served", FIREWALL, true],
+    ["the same page with a typographic apostrophe and an incident number", FIREWALL.replace("can't", "can\u2019t").replace("N/A", "7734002291155"), true],
+    ["the same page with the apostrophe as an entity and no incident line", FIREWALL.replace("can't", "can&#39;t").replace(/<br\/>The incident ID is: N\/A\./, ""), true],
+    ["a short page that says the scheme ended", "<html><body><p>The enrolment scheme has ended.</p></body></html>", false],
+    ["a full page that no longer says it", `<html><body><p>${LONG}</p></body></html>`, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([bool(m.walled(t)) for t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => c[1])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("sweep: a firewall's own page where an agency's page is (answered 200) is a page not read, never a changed rule, and a page that really dropped the sentence still is one", cases.map((c, i) => [...c, got[i]] as const), ([name, t, wall, is]) => {
+    const proof = (checked: string) => ({ id: "hk-mpf-enrol", url: "https://www.mpfa.example.hk/employers-enrolment-for-employees", quote: "employers are required to enrol both their full-time and part-time employees", checked });
+    const fresh = sweepFinding(proof("2026-12-24"), { status: 200, text: t }, "2026-12-24"), old = sweepFinding(proof("2026-10-01"), { status: 200, text: t }, "2026-12-24");
+    const held = sweepFinding(proof("2026-12-24"), { status: 200, text: `<html><body><p>${LONG} Except for exempt persons, ${proof("").quote} aged 18 to 64.</p></body></html>` }, "2026-12-24");
+    const ok = wall ? fresh?.kind === "unreachable" && fresh.severity === "low" && old?.kind === "unreachable" && old.severity === "medium" && is === true
+      : fresh?.kind === "drift" && fresh.severity === "high";
+    return (ok && held === null) || `${name}: sweep ${fresh?.kind}/${fresh?.severity} and ${old?.kind}/${old?.severity} when old, proof-read walled ${is}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));
