@@ -15688,3 +15688,16 @@ could be seen landing on the form; it stayed pinned when there was no answer to 
 **Rule.** A phone is checked at 664 px high as well as 844, and the one button a screen has must be on it, over the chat
 bar and the tabs. Something is pinned only while what's under it needs it. While a question is being answered the chat bar
 steps aside; Odelia keeps her tab.
+
+## 2026-12-25: a check that waited 34 ms for a scroll held main for an hour
+
+**What happened.** CI's run on 24e8ad219e stopped at "The tea house opens permit by permit": one arrival in 200 stayed on
+the sixth permit, `[6,6,120]`, and the site's deploy was held while the run was tried again. Nothing was wrong with the page.
+
+**Why.** The check scrolled, waited 34 ms and then ran the plan on a clock of its own. A page hears of a scroll on the
+browser's next frame, and a busy machine can take longer than that. The number it started from and the number it ended on
+were the same, which says the plan was never told to move; the fault this check was written for would have moved it and
+stopped short. Waiting 0 or 4 ms on purpose gives the same numbers.
+
+**Rule.** A check waits for the thing (the scroll event, the class, the request), never for a time it usually takes. When a
+check fails once in many, its numbers are read before it is run again: they say whether the page or the check is at fault.
