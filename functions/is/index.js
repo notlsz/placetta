@@ -47,8 +47,8 @@ function many(list, shell) {
     b: `<section class="sec"><div class="wrap"><ul class="wall" id="list">${all.map((x) => `<li><b>${esc(x.s)}</b>${x.s === x.r ? "" : `<span>${esc(x.r)}</span>`}${x.f.map((f) => `<a href="/is/${esc(f)}">${esc(f)}</a>`).join("")}</li>`).join("")}</ul></div></section>`
   });
 }
-var page = async (env, url, fill, keep = 3600) => {
-  const r = await env.ASSETS.fetch(new URL("/shell", url)), h = new Headers(r.headers);
+var page = async (env, url, fill, keep = 3600, from = "/shell") => {
+  const r = await env.ASSETS.fetch(new URL(from, url)), h = new Headers(r.headers);
   for (const k of ["etag", "content-length", "content-encoding", "last-modified"]) h.delete(k);
   h.set("Content-Type", "text/html; charset=utf-8");
   h.set("Cache-Control", `public, max-age=300, s-maxage=${keep}`);
@@ -58,7 +58,7 @@ async function kept(ctx, path, make) {
   const c = globalThis.caches?.default, key = new Request(new URL(path, ctx.request.url).href), had = await c?.match(key).catch(() => null);
   if (had) return had;
   const r = await make();
-  if (c && r.status === 200) ctx.waitUntil(c.put(key, r.clone()).catch(() => 0));
+  if (c && r.status === 200 && !r.headers.get("x-plain")) ctx.waitUntil(c.put(key, r.clone()).catch(() => 0));
   return r;
 }
 

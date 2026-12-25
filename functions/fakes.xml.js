@@ -25,7 +25,7 @@ async function kept(ctx, path, make) {
   const c = globalThis.caches?.default, key = new Request(new URL(path, ctx.request.url).href), had = await c?.match(key).catch(() => null);
   if (had) return had;
   const r = await make();
-  if (c && r.status === 200) ctx.waitUntil(c.put(key, r.clone()).catch(() => 0));
+  if (c && r.status === 200 && !r.headers.get("x-plain")) ctx.waitUntil(c.put(key, r.clone()).catch(() => 0));
   return r;
 }
 

@@ -50,8 +50,8 @@ function one(c, shell) {
 <section class="sec"><div class="wrap"><div class="cards"><a class="plan" href="/caught?${esc(c.id)}"><h3>Is ${esc(s)} your shop?</h3><p>See what it took from you and who can switch it off. Reporting it yourself is free.</p><span class="btn">Show me</span></a><a class="plan k" href="/"><h3>Got a website of your own?</h3><p>Rob it before somebody else does. You’ll see what a thief would get, and how the copy gives itself away.</p><span class="btn">Rob my website</span></a></div><p class="note wrong">Did we get this one wrong? Write to <a href="mailto:support@placetta.com">support@placetta.com</a> and a person will fix it. <a href="/is">See the whole list</a></p></div></section>`
   });
 }
-var page = async (env, url, fill, keep = 3600) => {
-  const r = await env.ASSETS.fetch(new URL("/shell", url)), h = new Headers(r.headers);
+var page = async (env, url, fill, keep = 3600, from = "/shell") => {
+  const r = await env.ASSETS.fetch(new URL(from, url)), h = new Headers(r.headers);
   for (const k of ["etag", "content-length", "content-encoding", "last-modified"]) h.delete(k);
   h.set("Content-Type", "text/html; charset=utf-8");
   h.set("Cache-Control", `public, max-age=300, s-maxage=${keep}`);
@@ -61,7 +61,7 @@ async function kept(ctx, path, make) {
   const c = globalThis.caches?.default, key = new Request(new URL(path, ctx.request.url).href), had = await c?.match(key).catch(() => null);
   if (had) return had;
   const r = await make();
-  if (c && r.status === 200) ctx.waitUntil(c.put(key, r.clone()).catch(() => 0));
+  if (c && r.status === 200 && !r.headers.get("x-plain")) ctx.waitUntil(c.put(key, r.clone()).catch(() => 0));
   return r;
 }
 

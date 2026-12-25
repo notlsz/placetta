@@ -8,7 +8,7 @@ Run by Placetta Inc., Palo Alto, California. Rob your own website: type an addre
 - [The fake shop list](https://fakemustache.placetta.pages.dev/is): every fake we've matched to the real shop's own product, with a page for each, such as https://fakemustache.placetta.pages.dev/is/vacy.shop
 - [Inside the fake shop factory](https://fakemustache.placetta.pages.dev/factory): 5842 fake shops of the DoppelCart network moved to new machines in one night, December 21 to 22, 2026, and how we know they belong together
 - [Somebody copied my shop, what now?](https://fakemustache.placetta.pages.dev/copied): eight free steps, who can switch a fake off, and a copyright notice to copy
-- [Rob your own website](https://fakemustache.placetta.pages.dev/): the drill, the trap, and the free check. Link straight to a robbery with https://fakemustache.placetta.pages.dev/?rob=the-site.com
+- [Rob your own website](https://fakemustache.placetta.pages.dev/): the drill, the trap, and the free check. Link straight to a robbery by putting any address after ours: https://fakemustache.placetta.pages.dev/the-site.com
 - [Terms](https://fakemustache.placetta.pages.dev/terms)
 - [Privacy](https://fakemustache.placetta.pages.dev/privacy)
 - Chinese: https://fakemustache.placetta.pages.dev/zh/ and https://fakemustache.placetta.pages.dev/hant/
