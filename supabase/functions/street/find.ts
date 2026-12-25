@@ -1,8 +1,7 @@
-// Where an address is, and the shapes around it. Two free public sources, each asked once per address and never again:
-// the U.S. Census Bureau's geocoder for American addresses, OpenStreetMap's (Nominatim, at most one question a second, as
-// its rules ask) for the rest; then OpenFreeMap's squares of the open map, read by the same code the app draws from.
-// A city or a ZIP on its own isn't a street: nothing is drawn as someone's own street from it.
-import { fromTiles, hasStreet, tilesFor, type Place } from "../../../src/road/place.ts";
+// Where an address is. Two free public sources, each asked once per address and never again: the U.S. Census Bureau's
+// geocoder for American addresses, OpenStreetMap's (Nominatim, at most one question a second, as its rules ask) for the
+// rest. A city or a ZIP on its own isn't a street: nothing is shown as someone's own street from it.
+import { hasStreet } from "../../../src/road/where.ts";
 
 export type Ask = (url: string, init?: RequestInit) => Promise<Response>;
 export type Found = { lat: number; lon: number; from: "census" | "osm" };
@@ -25,12 +24,4 @@ export async function locate(address: string, ask: Ask, wait: () => Promise<bool
   const j = await json(ask, `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=0&q=${encodeURIComponent(a)}`).catch(() => null) as { lat?: unknown; lon?: unknown; category?: unknown; addresstype?: unknown }[] | null;
   const f = Array.isArray(j) ? j[0] : null; if (!f || /^(boundary|natural|waterway)$/.test(String(f.category)) || /^(city|town|village|suburb|county|state|country|postcode|municipality|region|province|city_district|borough|quarter|neighbourhood)$/.test(String(f.addresstype))) return null;
   const lat = near(f.lat, 84), lon = near(f.lon, 180); return lat !== null && lon !== null ? { lat, lon, from: "osm" } : null;
-}
-
-const MOST = 4_000_000;   // one square, in bytes: the busiest city's is under a megabyte
-export async function around(at: { lat: number; lon: number }, ask: Ask): Promise<Place | null> {
-  const doc = await json(ask, "https://tiles.openfreemap.org/planet") as { tiles?: unknown } | null, base = Array.isArray(doc?.tiles) ? String(doc!.tiles[0]) : ""; if (!/^https:\/\/tiles\.openfreemap\.org\/[\w/.-]+\{z\}\/\{x\}\/\{y\}\.pbf$/.test(base)) return null;
-  const got = await Promise.all(tilesFor(at.lat, at.lon).map(async t => { const r = await ask(base.replace("{z}", String(t.z)).replace("{x}", String(t.x)).replace("{y}", String(t.y)), { headers: { "User-Agent": AGENT }, signal: AbortSignal.timeout(12_000) }); if (!r.ok) { await r.body?.cancel(); return null; } const bytes = new Uint8Array(await r.arrayBuffer()); return bytes.length && bytes.length < MOST ? { ...t, bytes } : null; }));
-  const tiles = got.filter(t => t !== null); if (!tiles.length || tiles.length < got.length) return null;   // a square missing would leave half the street out
-  return fromTiles(tiles, at.lat, at.lon);
 }

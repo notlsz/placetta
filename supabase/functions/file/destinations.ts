@@ -1014,12 +1014,13 @@ export const DEST: Record<string, Dest> = {
     checked: "2026-10-18", source: "https://www.tax.virginia.gov/register-business-virginia",
   },
   "va-vec": {
-    // "Register a business online through iFile/iReg" (www.business.tax.virginia.gov), or "Mail a completed VEC FC-27 form
+    // "Register a business online through Employer Self Service (ESS)" (employerselfservice.vec.virginia.gov; until
+    // December 2026 the page said iFile/iReg, on the tax department's site), or "Mail a completed VEC FC-27 form
     // to: Virginia Employment Commission, Employer Accounts, P.O. Box 26441, Richmond, VA 23261-6441".
-    portal: "www.business.tax.virginia.gov", portalUrl: "https://www.business.tax.virginia.gov/",
+    portal: "employerselfservice.vec.virginia.gov", portalUrl: "https://employerselfservice.vec.virginia.gov/welcome",
     mail: { name: "Virginia Employment Commission", line1: "Employer Accounts", line2: "P.O. Box 26441", city: "Richmond", state: "VA", zip: "23261-6441" },
     signature: "wet", payment: "none", onBehalf: "unstated",
-    checked: "2026-10-18", source: "https://vec.virginia.gov/tax-filing-registration",
+    checked: "2026-12-24", source: "https://vec.virginia.gov/tax-filing-registration",
   },
   "arl-plan-review": {
     // "Submit your plans and the Food Service Plan Review Application using the Permit Arlington Customer Portal"

@@ -8,7 +8,7 @@ import { placeSource } from "../suggestions";
 import { B, type Bi } from "../model";
 import type { Lang } from "../i18n";
 import * as api from "./api";
-import { consumeHandoff, keepHandoff, payFirst, readHandoff, type Handoff } from "./handoff";
+import { consumeHandoff, keepBrand, keepHandoff, payFirst, readHandoff, type Handoff } from "./handoff";
 import { firstPlanClock } from "../plan/prefill";
 import { parsePlace, placeLabel, placeRead, readLine, SELLS, STATES, streetIn, whatSaid, zhPlace, zipIn } from "../plan/line";
 import { placeGuess } from "../forms/world";
@@ -166,7 +166,7 @@ export function PlanFirst({ lang, children }: { lang: Lang; children: React.Reac
   }, [shown]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!open) return <>{children}</>;
   if (!plan) return <PlanAsk lang={lang} sell={said.sell} place={said.place} onSay={(sell, place) => setSaid({ line: "", sell, place })} onAccount={() => setOpen(false)} />;
-  return <PlanBuild lang={lang} ws={plan.ws} place={plan.place} busy={false} err="" visitor
+  return <PlanBuild lang={lang} ws={plan.ws} place={plan.place} busy={false} err="" visitor brand={hand.brand} onBrand={keepBrand}
     onBack={() => { location.href = "/"; }} onNext={() => setOpen(false)} onSkip={() => setOpen(false)}
     onStart={() => { payFirst(plan.say, readLine(plan.say).sell || said.sell); location.href = `/start?lang=${lang}`; }} />;
 }

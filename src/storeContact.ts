@@ -17,6 +17,7 @@ import { farPlace } from "./plan/line";
 import type { Approval, Store, Workspace } from "./model";
 import { HOURS_LINE, MORE_THAN_PLACE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, notStoreHoursLine, notStorePhoneLine, keptKey, awayKey, awayLines, samePhone, samePlace, storeLine, tradeName } from "./connectorFacts";
 import { premisesValue } from "./premisesLine";
+import { worldContactWhat, worldNotStore, worldOut } from "./contactWords";
 
 export type ContactWhat = "phone" | "hours";
 export type ContactLine = { application: string; name: Bi; line: string };
@@ -133,14 +134,16 @@ const foldLabel = (l: string) => simpPlace(l).replace(/电話/g, "电话").repla
 
 /** Which of a store's two lines a business fact names (docs/AUTONOMY.md item 81, 2026-12-20): "Phone", "Business
  *  phone", "Telephone", "电话" the store's phone; "Hours", "Business hours", "Opening hours", "营业时间" its hours. Null
- *  for anything else, an owner's cell, a fax or staff hours among them, the same exclusions the forms' lines use. A
+ *  for anything else, an owner's cell, a fax or staff hours among them, the same exclusions the forms' lines use. In
+ *  the other languages Placetta speaks too, by src/contactWords.ts: "Teléfono", "전화번호", "Öffnungszeiten". A
  *  label can still name whose it is ("Flushing phone", "Landlord phone"): factStores reads that. */
 export function factContactWhat(label: string): ContactWhat | null {
   const l = foldLabel(String(label ?? "")).trim();
-  if (!l || l.length > 60) return null;
+  if (!l || l.length > 60 || worldNotStore(l)) return null;
   if (PHONE_LINE.test(l) && !NOT_STORE_PHONE.test(l) && !/\b(number of|carrier|plan|bill)\b/i.test(l)) return "phone";
   if ((HOURS_LINE.test(l) || /\b(hours|opening times?)\b|营业时间/i.test(l)) && !NOT_STORE_HOURS.test(l) && !/\b(number|total)\b/i.test(l)) return "hours";
-  return null;
+  // the other languages Placetta speaks: "Teléfono", "전화번호", "Öffnungszeiten" (item 104, src/contactWords.ts)
+  return NOT_STORE_PHONE.test(l) || NOT_STORE_HOURS.test(l) ? null : worldContactWhat(String(label ?? ""));
 }
 
 /** The words a label uses for any store's phone or hours, which say nothing about whose it is. */
@@ -153,10 +156,12 @@ const wordsOf = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300
  *  "business hours". names: true, it says whose, and `stores` are the ones whose name or address holds every word of
  *  it: "Flushing phone" the Flushing store's, "Landlord phone" or "Sign contractor telephone" nobody's here, so a number
  *  that belongs to someone else never lands on a store. A store is also named by a place its address is in and doesn't
- *  spell (item 91): "Queens phone" or 法拉盛电话 for a store recorded as "Flushing, NY 11354"; two there, both fit. */
+ *  spell (item 91): "Queens phone" or 法拉盛电话 for a store recorded as "Flushing, NY 11354"; two there, both fit. In
+ *  the other languages Placetta speaks too (item 104): "Teléfono de Queens", "Queens 전화번호". */
 export function factStores(w: Workspace, label: string): { names: boolean; stores: Store[] } {
   const zhOf = (t: string) => t.replace(PLAIN_ZH, " ").match(/[\u3400-\u9fff]+/g) ?? [], enOf = (t: string) => wordsOf(t).filter(x => !PLAIN.has(x));
-  const said = foldLabel(label), zh = zhOf(said), words = enOf(said);
+  // "Teléfono de Queens", "Queens 전화": the other languages' words for a phone or hours say no more than "phone" (item 104)
+  const said = foldLabel(worldOut(label)), zh = zhOf(said), words = enOf(said);
   // "Main phone" is the business's own; "Main St phone" a street's
   if (!zh.length && (!words.length || (words.length === 1 && words[0] === "main"))) return { names: false, stores: [] };
   const holds = (text: string, rest = said) => { const on = new Set(wordsOf(text)), t = simpPlace(text); return enOf(rest).every(x => on.has(x)) && zhOf(rest).every(x => x.length > 1 && t.includes(x)); };

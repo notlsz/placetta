@@ -68,6 +68,10 @@
 .pv-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; margin: 12px 0 0; font-size: 14.5px; color: var(--ink2); }
 .pv-facts b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .pv-facts small { font-size: 13.5px; color: var(--ink3); }
+.pv-top { display: grid; }
+.pv-top > * { grid-area: 1 / 1; min-width: 0; }
+.pv-head[data-wait] { visibility: hidden; }
+.pv-pic { align-self: start; }   /* with a picture it starts where it will end, and doesn't climb the page as its list grows */
 .pv-building { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .pv-bot { flex: none; display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; }
 .pv-building p { margin: 0; font-size: 14.5px; color: var(--ink3); }

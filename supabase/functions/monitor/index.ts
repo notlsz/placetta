@@ -53,7 +53,7 @@ import { stageAlert, stageUpdates, type StageFiling, type StageUpdate } from "./
 import { goodNews, ownerWorthy } from "./quiet.ts";
 import { inspectionWork, PREP } from "./inspections.ts";
 import { runStatusChecks, type StatusFiling, type StatusIO, type StatusRun, type WsState } from "./status_checks.ts";
-import { initiative, movePrompt, sendHeldAsks, specialistWake, type ChaseRow, type HeldAsk, type InitIO } from "./initiative.ts";
+import { initiative, movePrompt, sendHeldAsks, specialistLate, specialistWake, type ChaseRow, type HeldAsk, type InitIO } from "./initiative.ts";
 import { holdMinutes } from "../file/logic.ts";
 import { rungMail, rungOf, type WhiteGloveTask } from "./white_glove.ts";
 import { carryDaily, carryOutbox, carryPickups, type Start } from "./carry.ts";
@@ -675,7 +675,7 @@ function statusIO(start: (ws: string, prompt: string, title: Bi) => Promise<stri
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "Use POST." });
   // the open places database, from the site, once per isolate (src/geo/gazetteer.ts)
-  if (APP) await preloadGazetteer(`${APP}/app/data/places-v1.json`, 3000);
+  if (APP) await preloadGazetteer(`${APP}/app/data/places-v2.json`, 3000);
   const { data: okKey } = await admin.rpc("monitor_key_ok", { p_key: req.headers.get("x-monitor-key") ?? "" });
   if (okKey !== true) return json(401, { error: "unauthorized" });
 
@@ -1303,6 +1303,17 @@ Deno.serve(async (req) => {
       const w = specialistWake(r);
       if (await start(r.workspace_id, w.prompt, w.title)) moved++;
       else await admin.from("specialist_reviews").update({ woke_at: null }).eq("id", r.id);
+    }
+    // One nobody answered by the time the owner was given (within the last week), hers or one the owner asked for: she says so
+    // and goes on without it, once.
+    const { data: lates } = await admin.from("specialist_reviews").select("id, workspace_id, app_id, title, note, job_id, asked_by_agent")
+      .eq("status", "requested").is("late_at", null).lt("due_at", started.toISOString()).gt("due_at", new Date(started.getTime() - 7 * 864e5).toISOString()).limit(20);
+    for (const r of (lates ?? []) as { id: string; workspace_id: string; app_id: string; title: Bi; note: string | null; job_id: string | null; asked_by_agent: boolean }[]) {
+      const { data: mine } = await admin.from("specialist_reviews").update({ late_at: started.toISOString() }).eq("id", r.id).eq("status", "requested").is("late_at", null).select("id");
+      if (!mine?.length) continue;
+      const w = specialistLate(r);
+      if (await start(r.workspace_id, w.prompt, w.title)) moved++;
+      else await admin.from("specialist_reviews").update({ late_at: null }).eq("id", r.id);
     }
     // Jobs she stopped partway (a run out of time or out of steps, or one that died): picked back up, at most once a day
     // each and MAX_RESUMES times in all; after that they wait for the person (src/finish.ts resumable). Each pick-up

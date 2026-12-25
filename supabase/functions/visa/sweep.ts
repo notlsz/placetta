@@ -6,14 +6,16 @@
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { preparedText, type Prepared } from "../../../src/visas/prepare.ts";
 import { preparedFor, tripAt, visaFromSession, type Data, type TripDetails } from "./order.ts";
+import { checkedOf } from "../../../src/visas/checked.ts";
+import { CHECK_ROUTE } from "../../../src/visas/sell.ts";
 import { recordVisa } from "./record.ts";
 import { startFromSession } from "../buy/logic.ts";
 import { recordStart } from "../buy/record.ts";
 
 type Rpc = { rpc(fn: string, args?: Record<string, unknown>): PromiseLike<{ data: unknown; error: { message: string } | null }> };
 export type Deps = { db: Rpc; env: (k: string) => string | undefined; data: Data; site: string; f?: typeof fetch };
-export type Due = { kind: "prepare" | "nudge"; session: string; ref: string; route: string; to: string; from: string; email: string | null; lang: string; details: TripDetails | null; prepared: boolean; due: string };
-type Order = Pick<Due, "session" | "ref" | "route" | "to" | "from" | "email" | "lang">;
+export type Due = { kind: "prepare" | "nudge"; session: string; ref: string; route: string; to: string; from: string; email: string | null; lang: string; details: TripDetails | null; prepared: boolean; checked?: unknown; due: string };
+type Order = Pick<Due, "session" | "ref" | "route" | "to" | "from" | "email" | "lang" | "checked">;
 
 export const placeName = (data: Data, code: string, l: 0 | 1) => data.places.find((p) => p.code === code)?.name[l] ?? data.more?.find((m) => m[0] === code)?.[1 + l] ?? code;
 /** The application made from the trip, kept on the order, and sent to the traveler and the team. `mailed` is false when
@@ -21,7 +23,10 @@ export const placeName = (data: Data, code: string, l: 0 | 1) => data.places.fin
 export async function prepareAndTell(d: Deps, o: Order, trip: TripDetails, again = false): Promise<{ prepared: Prepared | null; status: string; mailed: boolean }> {
   const l = o.lang === "zh" ? 1 : 0, place = placeName(d.data, o.to, l), prepared = preparedFor(o, trip, d.data, o.email);
   let status = "preparing", mailed = false;
-  if (prepared) {
+  // a trip Odelia checks first goes out once she has read the rule: until then the page shows the traveler's own lines
+  // and that she is reading, and nothing is called prepared
+  const read = o.route !== CHECK_ROUTE || !!checkedOf(o.checked);
+  if (prepared && read) {
     const { data: m } = await d.db.rpc("visa_order_prepared", { p_session: o.session, p_ready: prepared.ready,
       p_note: prepared.ready ? "Prepared by Odelia: every line of the online form answered." : `Prepared by Odelia: ${prepared.of - prepared.filled} line(s) open, ${prepared.warn.length} to check.` });
     status = (m as { status?: string } | null)?.status ?? status;
@@ -31,13 +36,16 @@ export async function prepareAndTell(d: Deps, o: Order, trip: TripDetails, again
   if (mail && !again) await sendEmail(d.env, { from, to: [d.env("ORDERS_ALERT_TO") || d.env("INTENT_ALERT_TO") || "jim.lau@placetta.com"],
     subject: `Trip details in: ${o.ref}${!prepared ? " (prepare it)" : status === "ready" ? " (ready, spot check)" : " (prepared, finish it)"}`,
     text: Object.entries(trip).map(([k, v]) => `${k}: ${v}`).join("\n") + (prepared ? `\n\n${preparedText(prepared, 0, placeName(d.data, o.to, 0), o.ref)}` : "") }, opt);
-  if (prepared && mail && o.email) {
+  if (prepared && read && mail && o.email) {
     const replyTo = d.env("SUPPORT_REPLY_TO") || d.env("ORDERS_REPLY_TO") || "support@placetta.com";
     const r = await sendEmail(d.env, { from, to: [o.email], replyTo, subject: l ? `你的${place}签证申请已准备好（${o.ref}）` : `Your ${place} visa application is ready to send (${o.ref})`, text: preparedText(prepared, l, place, o.ref) }, opt);
     // an address that can't take mail is done trying: the page showed the application, and the team has it
     mailed = r.ok || r.status === 422;
-  } else mailed = !!prepared && !o.email;
+  } else mailed = !!prepared && read && !o.email;
   if (mailed) await d.db.rpc("visa_order_mailed", { p_session: o.session });
+  // no mail can go out at all yet: looked at again in an hour, not a failed try. With the mail off an order used up its
+  // twelve in an hour and would never have been written to once it came on (2026-12-24)
+  else if (prepared && read && !mail) await d.db.rpc("visa_order_wait", { p_session: o.session });
   return { prepared, status, mailed };
 }
 

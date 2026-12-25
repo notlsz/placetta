@@ -31,7 +31,7 @@ const auth = await authServer(opt("auth"));
 const stack = spawn("deno", ["run", "-A", "--no-check", "--no-lock", "--node-modules-dir=none", join(ROOT, "scripts/e2e/signin.ts"), auth, WORK], { stdio: ["pipe", "pipe", "pipe"] });
 let log = ""; stack.stderr.on("data", d => (log += d));
 const env = await new Promise((yes, no) => { let b = ""; stack.stdout.on("data", d => { b += d; const m = /READY (\{.*\})/.exec(b); if (m) yes(JSON.parse(m[1])); }); stack.on("exit", () => no(new Error("the stack didn't start:\n" + log.slice(-3000)))); });
-const API = "http://127.0.0.1:54321", APP = `http://127.0.0.1:${env.app}`;
+const API = "http://127.0.0.1:24321", APP = `http://127.0.0.1:${env.app}`;
 const db = async q => { const r = await (await fetch(`http://127.0.0.1:${env.control}/sql`, { method: "POST", body: q })).json(); if (r.error) throw new Error(r.error); return r; };
 const paid = async () => (await fetch(`http://127.0.0.1:${env.control}/paid`)).json();
 const as = async w => (await fetch(`http://127.0.0.1:${env.providers}/as`, { method: "POST", body: JSON.stringify(w) })).json();
