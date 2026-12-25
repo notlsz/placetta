@@ -15742,3 +15742,24 @@ commit. A page that writes "CN-US-SCH" to the server would have met yesterday's 
 the friend with that visa would have been left out of the trip.
 Rule: a page is tried against the server that is live now, not only its own. What is new goes beside what the old one reads (the
 passport alone in `with`, the visas in `with_has`), and what an old answer doesn't mention stays as it is on the screen.
+
+## 2026-12-25: the logo was cut on 6,700 pages, and every picture on a phone hung from the top of its tile
+What was wrong: the founder opened the site on his iPhone. The logo at the top and the bottom of every guide was missing its first
+bar; ByteDance, in the strip of sponsors, was missing its last letter; the pictures on /visas stuck to the top of their tiles, with a
+grey box behind some of them; the guides' header went grey over the black section.
+Why: four causes, none of which anything here could see.
+The logo: on December 12 it moved into one shared file. A shared drawing (`<symbol>`) is always laid at 0 0, but the window on each
+page kept the drawing's own corner, 42 -32, so the first 42 units were outside it. In place, the right size, and short a piece.
+The sponsor: its name was live type in an SVG, drawn in whatever font the phone has. An iPhone's is wider than the frame.
+The pictures: a grid centers in the height it has, and on an iPhone a height that comes from `aspect-ratio` doesn't count. Chromium
+and our copy of Safari's engine (newer than his phone) both center it, so no screenshot here ever showed it.
+The grey: `filter: drop-shadow` on a picture, and a glass header over black.
+Measuring every logo for the first time found more: DJI's was cut top and bottom on the customers' wall, Ralph Lauren's N was
+touching its edge, and three customers' logos were squeezed on a 320 px phone.
+Rule: "Logos are never cut" in CLAUDE.md. `npm run test:logos` draws each logo file with its window opened wider (nothing may turn up
+outside), checks every window onto the wordmark, and measures every logo on every kind of page at five widths: inside its own window,
+inside every box over it, inside the screen, in its own proportions. `scripts/fit-check.mjs` asks the same of any page it opens, the
+app's too. No logo file holds live type. In a box whose height comes from `aspect-ratio`, things are placed (`position: absolute;
+inset: 0; margin: auto`) or centered by flex, never by a grid; a picture's shadow is drawn on the ground under it, never filtered from
+it (`npm run test:lessons`). A photo from the founder's phone is worth more than any screenshot made here: ask what it shows that ours
+can't.

@@ -28,7 +28,8 @@ html[lang^="zh"] .wm .wm-en{display:none}
 html[lang^="zh"] .wm .wm-zh{display:block;height:20px}
 
 /* top bar */
-.top{position:sticky;top:0;z-index:10;background:rgba(245,245,244,.86);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent}
+/* solid, not glass: over the page's black section the glass showed a grey smudge round the logo (the founder's phone, 2026-12-25) */
+.top{position:sticky;top:0;z-index:10;background:var(--paper)}
 .top .wrap{display:flex;align-items:center;gap:28px;height:64px}
 .top .brand{display:inline-flex;text-decoration:none}
 .topnav{display:flex;gap:22px;font-size:14.5px;color:var(--ink2)}
@@ -238,7 +239,7 @@ html[lang^="zh"] .city-page h2:not(.sec){letter-spacing:0;line-height:1.25}
 .btn.ghost:hover{background:var(--tint)}
 
 /* the conversion */
-.convert{background:var(--navy);color:#fff;scroll-margin-top:64px}
+.convert{overflow:hidden;background:var(--navy);color:#fff;scroll-margin-top:64px}
 .convert .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;padding-top:72px;padding-bottom:72px}
 @media (min-width:960px){.convert .wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,420px);gap:72px;align-items:start}}
 .cv-copy h2{font:400 clamp(32px,4vw,52px)/1.05 var(--serif);letter-spacing:-.035em;margin:0;max-width:18ch}
@@ -261,11 +262,11 @@ html[lang^="zh"] .cv-copy h2{letter-spacing:0;line-height:1.3}
 .cv-fix{display:inline;padding:0;border:0;background:none;font:inherit;font-weight:500;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .sum .btn{margin-top:14px;width:100%}
 
-/* sticky call to action on phones. It comes in once the page's own button has scrolled away and leaves again at the form
+/* sticky call to action on phones, as wide as the page's column (.wrap's 16px). It comes in once the page's own button has scrolled away and leaves again at the form
    it leads to (guides.js): over the first screen it covered the promises under the headline, and said the button twice. */
 .dock{display:none}
 @media (max-width:760px){
-  .dock{display:flex;position:fixed;z-index:9;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:52px;align-items:center;justify-content:center;border-radius:999px;background:var(--navy);color:#fff;font:500 15.5px/1 var(--sans);text-decoration:none;box-shadow:0 10px 30px rgba(15,27,51,.28);visibility:hidden;opacity:0;transform:translateY(10px);transition:opacity .18s ease,transform .18s ease,visibility 0s .18s}
+  .dock{display:flex;position:fixed;z-index:9;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));height:52px;align-items:center;justify-content:center;border-radius:999px;background:var(--navy);color:#fff;font:500 15.5px/1 var(--sans);text-decoration:none;box-shadow:0 10px 30px rgba(15,27,51,.28);visibility:hidden;opacity:0;transform:translateY(10px);transition:opacity .18s ease,transform .18s ease,visibility 0s .18s}
   .dock.on{visibility:visible;opacity:1;transform:none;transition-delay:0s}
   body{padding-bottom:76px}
   .top .btn{display:none}
@@ -353,7 +354,7 @@ a[data-to]{cursor:pointer}
 .cv-faq details{padding:12px 0;box-shadow:inset 0 1px 0 var(--rule)}
 .cv-faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;list-style:none}
 .cv-faq summary::-webkit-details-marker{display:none}
-.cv-faq summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.cv-faq summary::after{content:"";flex:none;width:8px;height:8px;margin-right:2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
 .cv-faq details[open] summary::after{transform:translateY(1px) rotate(-135deg)}
 .cv-faq p{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--ink2)}
 @media (prefers-reduced-motion:reduce){.cv-faq summary::after{transition:none}}

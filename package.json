@@ -128,6 +128,7 @@
     "test:snow": "node scripts/snow-test.mjs",
     "walk:webkit": "node scripts/webkit-walk.mjs",
     "test:globe": "node scripts/globe-test.mjs",
+    "test:logos": "node scripts/logo-test.mjs",
     "site:check": "esbuild src/site/stores-check.ts src/site/email-check.ts src/site/qr.ts --bundle --minify --format=iife --target=es2020 --outdir=site --log-level=warning",
     "leads:fda": "node scripts/fda-leads.mjs",
     "test:fda": "node --test scripts/fda-leads.test.mjs scripts/filer-behind.test.mjs",

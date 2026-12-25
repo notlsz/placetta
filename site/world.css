@@ -21,8 +21,10 @@ button.wd-who{cursor:pointer;transition:background-color .16s}
 button.wd-who:hover{background:rgba(20,20,19,.045)}
 button.wd-who:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
 .wd-face{position:relative;display:block;width:72px;height:72px;margin-bottom:8px}
-.wd-face>img:first-child,.wd-face>svg{display:block;width:72px;height:72px;filter:drop-shadow(0 4px 6px rgba(20,34,60,.16));will-change:filter}
-.wd-face>svg{filter:none;color:var(--fg2)}
+.wd-face::before{content:"";position:absolute;left:10px;right:10px;bottom:-5px;height:13px;background:radial-gradient(closest-side,rgba(20,34,60,.24),rgba(20,34,60,0))}
+.wd-add .wd-face::before{display:none}
+.wd-face>img:first-child,.wd-face>svg{position:relative;display:block;width:72px;height:72px}
+.wd-face>svg{color:var(--fg2)}
 .wd-add:hover .wd-face>svg{color:var(--fg)}
 .gv .wd-face .vz-flag{position:absolute;right:-1px;bottom:1px;width:24px;height:18px;box-shadow:0 0 0 2px #FFFFFF,0 2px 5px rgba(20,20,19,.24)}
 .wd-who b{font-size:14px;font-weight:600;line-height:20px;white-space:nowrap}
@@ -127,13 +129,16 @@ html[lang^="zh"] .wd-j-p{font-family:var(--zh)}
 .wd-j-p:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .gv .wd-j .gv-btn{flex:none;height:48px;padding:0 24px}
 
-/* the row of places */
-.gv .wd-rail{display:grid;grid-auto-flow:column;grid-auto-columns:148px;grid-template-columns:none;gap:14px;margin:28px calc(50% - 50vw) 0;padding:2px 20px 6px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:20px;scrollbar-width:none;list-style:none}
+/* the row of places: its first tile starts where the page's text does (.gv-w's margin) */
+.gv .wd-rail{--edge:max(16px,env(safe-area-inset-left,0px))}
+@media (min-width:640px){.gv .wd-rail{--edge:max(24px,env(safe-area-inset-left,0px))}}
+.gv .wd-rail{display:grid;grid-auto-flow:column;grid-auto-columns:148px;grid-template-columns:none;gap:14px;margin:28px calc(50% - 50vw) 0;padding:2px var(--edge) 6px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:var(--edge);scrollbar-width:none;list-style:none}
 .wd-rail::-webkit-scrollbar{display:none}
 .wd-rail li{position:relative;scroll-snap-align:start;min-width:0}
 .wd-rail .vz-tile{margin-bottom:8px}
 .wd-rail .vz-tile img{width:auto;height:64px;max-width:none}
-.gv .wd-rail .vz-tile .vp-fl img{width:64px;height:48px;border-radius:7px;filter:drop-shadow(0 6px 10px rgba(20,20,19,.16));will-change:filter}
+.gv .wd-rail .vz-tile .vp-fl img{width:64px;height:48px;border-radius:7px;box-shadow:0 0 0 1px rgba(20,20,19,.06),0 8px 16px -4px rgba(20,20,19,.22)}
+.wd-rail .vz-tile:has(.vp-fl)::before{display:none}
 .wd-rail .vz-pl{font-size:16px;line-height:22px}
 .wd-rail .vz-pl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wd-h{position:absolute;top:2px;right:2px;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:44px;height:44px;margin:0;padding:0 10px;border:0;background:transparent;font:600 13px/18px var(--sans);color:var(--fg);cursor:pointer}
@@ -204,9 +209,9 @@ html[lang^="zh"] .wd-v li button{font-family:var(--zh)}
 @media (max-width:400px){.wd-v li small{display:none}}
 .wd-d{position:relative;display:grid;gap:22px;padding:22px}
 .wd-d>.wd-x{position:absolute;top:12px;right:12px;width:44px;height:44px}
-.wd-shot{display:grid;place-items:center;aspect-ratio:3/4;width:100%;max-width:340px;margin-inline:auto;border-radius:16px;overflow:hidden;background:#F2F1ED}
+.wd-shot{position:relative;aspect-ratio:3/4;width:100%;max-width:340px;margin-inline:auto;border-radius:16px;overflow:hidden;background:#F2F1ED}
 .wd-shot img{display:block;width:100%;height:100%;object-fit:cover}
-.gv .wd-shot p{margin:0;font-size:14px;color:var(--fg2)}
+.gv .wd-shot p{position:absolute;top:50%;left:16px;right:16px;margin:0;transform:translateY(-50%);font-size:14px;text-align:center;color:var(--fg2)}
 .wd-d-s{display:flex;flex-direction:column;gap:12px}
 .gv .wd-d-s h2{margin:0;padding-right:44px;font-size:clamp(26px,3vw,34px);line-height:1.14}
 .gv .wd-d-s p{margin:0 0 4px;font-size:16px;line-height:24px;color:var(--fg2)}

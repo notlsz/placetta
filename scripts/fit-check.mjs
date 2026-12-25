@@ -30,6 +30,8 @@
                illustration marked to bleed off the edge (data-bleed, the cards around Finances' start)
      text      text that runs out of its own box without an ellipsis
      strip     a drawer or dialog whose content scrolls in a box under half its height while the rest stands still
+     logo      a logo drawn short of a piece: cut by its own window, by a box over it or by the screen, or squeezed
+               (scripts/logo-measure.mjs; the founder's phone, Dec 25)
      moves     what a flow says holds still while a control is worked, and didn't: the button that goes to the next
                license ran out from under the pointer when a longer line pushed it down (Dec 23)
    Findings go to <out>/findings.json, with a screenshot of each page that has any, the offenders outlined.
@@ -66,6 +68,7 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { logoFaults } from "./logo-measure.mjs";
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
@@ -1033,6 +1036,7 @@ async function record(p, W, name) {
   const ATTR = ALIGN ? "data-al" : "data-fit";
   await p.evaluate(a => document.querySelectorAll(`[${a}]`).forEach(e => e.removeAttribute(a)), ATTR);
   const { out: found, notes } = ALIGN ? { out: await p.evaluate(align, INDENT_OK), notes: [] } : await p.evaluate(check, SIDEWAYS_OK);
+  if (!ALIGN) for (const x of (await p.evaluate(logoFaults)).faults) found.push({ kind: "logo", sel: x.who, text: x.fault, detail: `${x.how}, at ${x.at.join(", ")}` });
   for (const [sel, at] of stood) if (at.size > 1) found.push({ kind: "moves", sel, text: "", detail: `stood at ${[...at].sort((x, y) => x - y).join(", ")} px as it was worked` }); stood.clear();
   for (const f of found) { const k = (byKind[f.kind] ??= {}); k[W] = (k[W] ?? 0) + 1; }
   for (const n of notes) scrolls.push({ page: name, width: W, ...n });

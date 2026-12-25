@@ -206,7 +206,11 @@ const BRAND_INLINE = (priv.match(/<span class="wm">[\s\S]*?<\/svg><\/span>/) ?? 
 // they still take the text colour (2026-12-12).
 const WM_SVGS = [...BRAND_INLINE.matchAll(/<svg class="(wm-[a-z]+)" viewBox="([^"]+)"[^>]*>([\s\S]*?)<\/svg>/g)];
 const WORDMARK_SPRITE = `<svg xmlns="http://www.w3.org/2000/svg">${WM_SVGS.map(([, id, vb, body]) => `<symbol id="${id}" viewBox="${vb}">${body}</symbol>`).join("")}</svg>`;
-const BRAND = WM_SVGS.length ? `<span class="wm">${WM_SVGS.map(([, id, vb]) => `<svg class="${id}" viewBox="${vb}" aria-hidden="true"><use href="/guides/wordmark.svg#${id}"/></svg>`).join("")}</span>` : BRAND_INLINE;
+/* The window on the page starts at 0 0, whatever corner the drawing's own box starts at: a <symbol> is always laid at
+   0 0, so a window that started where the drawing does (42 -32) cut the logo's first bar off on 6,700 pages (the
+   founder's phone, 2026-12-25; docs/LESSONS.md). `npm run test:logos` measures every logo on every kind of page. */
+const boxOf = (vb: string) => { const [, , w, h] = vb.trim().split(/[\s,]+/).map(Number); return `0 0 ${w} ${h}`; };
+const BRAND = WM_SVGS.length ? `<span class="wm">${WM_SVGS.map(([, id, vb]) => `<svg class="${id}" viewBox="${boxOf(vb)}" aria-hidden="true"><use href="/guides/wordmark.svg#${id}"/></svg>`).join("")}</span>` : BRAND_INLINE;
 const FAVICON = (priv.match(/<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>/g) ?? []).join("\n");
 // self-hosted (npm run fonts): no request to Google Fonts, so no third party sees each visit
 const FONTS = "/fonts/fonts.css";
