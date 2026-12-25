@@ -21,8 +21,10 @@ button.wd-who{cursor:pointer;transition:background-color .16s}
 button.wd-who:hover{background:rgba(20,20,19,.045)}
 button.wd-who:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
 .wd-face{position:relative;display:block;width:72px;height:72px;margin-bottom:8px}
-.wd-face>img:first-child,.wd-face>svg{display:block;width:72px;height:72px;filter:drop-shadow(0 4px 6px rgba(20,34,60,.16))}
-.wd-face>svg{filter:none;color:var(--fg2)}
+.wd-face::before{content:"";position:absolute;left:10px;right:10px;bottom:-5px;height:13px;background:radial-gradient(closest-side,rgba(20,34,60,.24),rgba(20,34,60,0))}
+.wd-add .wd-face::before{display:none}
+.wd-face>img:first-child,.wd-face>svg{position:relative;display:block;width:72px;height:72px}
+.wd-face>svg{color:var(--fg2)}
 .wd-add:hover .wd-face>svg{color:var(--fg)}
 .gv .wd-face .vz-flag{position:absolute;right:-1px;bottom:1px;width:24px;height:18px;box-shadow:0 0 0 2px #FFFFFF,0 2px 5px rgba(20,20,19,.24)}
 .wd-who b{font-size:14px;font-weight:600;line-height:20px;white-space:nowrap}
@@ -33,13 +35,18 @@ button.wd-who:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
 .wd-us{display:flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;height:32px;margin:0 auto;padding:0 11px 0 8px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(20,20,19,.16);font:500 13px/18px var(--sans);color:var(--fg2);white-space:nowrap;cursor:pointer;transition:background-color .15s,color .15s}
 html[lang^="zh"] .wd-us{font-family:var(--zh)}
 button.wd-us{position:relative}
+/* a face with a pill is as wide as the longest pill, so nothing moves when its words change, and the first one's pill stands on the page's margin */
+.wd-p-has{min-width:112px}
+.wd-p-has .wd-who{margin-inline:auto}
+.wd-p-has:first-child{margin-left:12px}
+@media (max-width:999px){.wd-p-has:first-child{margin-left:8px}}
 button.wd-us::after{content:"";position:absolute;inset:-6px -4px}
 button.wd-us:hover{color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
-.wd-us[aria-pressed="true"],.wd-us-on{background:#E3F4E9;box-shadow:none;color:#1C6B3C}
+.wd-us[data-on="true"],.wd-us-on{background:#E3F4E9;box-shadow:none;color:#1C6B3C}
 .wd-us:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .wd-us-on{cursor:default}
-.wd-j-us{display:flex;align-items:center;gap:10px;flex:1 1 100%;min-height:32px;font-size:15px;line-height:22px;color:var(--fg);cursor:pointer}
-.wd-j-us input{flex:none;width:20px;height:20px;margin:0;accent-color:#0F0E0D}
+.wd-j-us{display:flex;flex:1 1 100%;min-height:32px}
+.wd-j-us .wd-us{margin:0}
 .gv .wd-c-us{margin:10px 0 0;font-size:14px;line-height:20px;color:var(--fg2)}
 .wd-c-us a{color:var(--fg);text-underline-offset:3px}
 .wd-p .wd-x{position:absolute;top:-6px;right:-6px}
@@ -50,9 +57,30 @@ button.wd-us:hover{color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
 
 /* the globe */
 .wd-globe{position:relative;justify-self:center;width:100%;max-width:700px;aspect-ratio:1}
-.wd-globe::after{content:"";position:absolute;z-index:-1;left:22%;right:22%;bottom:-2.4%;height:5%;border-radius:50%;background:rgba(24,46,80,.16);filter:blur(14px)}
-.wd-globe canvas{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 50%,#BEDCF4 0,#B4D5F0 66.6%,transparent 66.9%);touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab}
-.wd-on .wd-globe canvas{background:none}
+.wd-globe::after{content:"";position:absolute;z-index:-1;left:14%;right:14%;bottom:-6.6%;height:13.4%;background:radial-gradient(closest-side,rgba(24,46,80,.125) 0,rgba(24,46,80,.11) 34%,rgba(24,46,80,.05) 68%,rgba(24,46,80,0) 100%)}
+/* the ball before any script has drawn it, where it will be */
+.wd-globe::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,#6DBAF1 0,#4C9FE3 66%,transparent 66.3%)}
+.wd-on .wd-globe::before{display:none}
+/* a little wider than the ball's box: what stands at its edge stands past it. The lit ball lies under the one that carries the
+   faces, and the hand takes hold of the ball alone (3.3% in: .wd-globe is 1.07 balls wide) */
+.wd-globe canvas{position:absolute;left:-2%;top:-10%;display:block;width:104%;height:115%;pointer-events:none}
+.wd-hand{position:absolute;inset:3.3%;border-radius:50%;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab}
+/* spin it, and closer or further: at its lower corners, where a ball leaves room */
+.wd-tools{position:absolute;z-index:2;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none}
+.wd-tools button{pointer-events:auto;margin:0;padding:0;border:0;background:#FFFFFF;color:var(--fg);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wd-spin{display:inline-flex;align-items:center;gap:9px;height:54px;padding:0 22px 0 14px!important;border-radius:999px;box-shadow:0 0 0 1px rgba(20,20,19,.06),0 14px 30px -12px rgba(18,28,54,.42),0 2px 6px rgba(18,28,54,.08);font:600 16px/22px var(--sans);transition:transform .22s cubic-bezier(.2,1.5,.4,1)}
+html[lang^="zh"] .wd-spin{font-family:var(--zh)}
+.wd-spin[hidden]{display:none}
+.wd-spin img{display:block;width:30px;height:30px;transition:transform .55s cubic-bezier(.2,1.3,.4,1)}
+.wd-spin:hover img{transform:rotate(180deg)}
+.wd-spin:active{transform:scale(.95)}
+.wd-zoom{display:flex;flex-direction:column;border-radius:999px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(20,20,19,.06),0 14px 30px -12px rgba(18,28,54,.42),0 2px 6px rgba(18,28,54,.08)}
+.wd-zoom button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px}
+.wd-zoom button:hover{background:#F2F1ED}
+.wd-zoom button:disabled{color:rgba(20,20,19,.26);background:none;cursor:default}
+.wd-tools button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.gv .wd-again{flex:none;width:46px;padding:0}
+.gv .wd-again img{display:block;width:24px;height:24px}
 .gv .wd-tip{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px;border-radius:12px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(20,20,19,.07),0 10px 28px -10px rgba(18,28,54,.34);font-size:14px;line-height:20px;white-space:nowrap;color:var(--fg);pointer-events:none}
 .gv .wd-tip[hidden]{display:none}
 .wd-tip b{font-weight:600}
@@ -111,7 +139,7 @@ html[lang^="zh"] .wd-k{font-family:var(--zh)}
 .wd-come[hidden]{display:none}
 /* before the first paint (site/asked.js): the invitation as it will stand, and room for the question about a US visa where it is asked */
 .wd-asked .wd-come[hidden]{display:flex!important}
-.wd-asked:not(.wd-asked-us) .wd-come[hidden] .wd-j-us{display:none}
+.wd-asked:not(.wd-asked-has) .wd-come[hidden] .wd-j-us{display:none}
 .gv .wd-come p{display:flex;flex-direction:column;gap:2px;margin:0;font-size:15px;line-height:22px;color:var(--fg2)}
 .wd-come p span{text-wrap:balance}
 .wd-come p b{font-size:17px;font-weight:600;line-height:24px;color:var(--fg)}
@@ -122,13 +150,16 @@ html[lang^="zh"] .wd-j-p{font-family:var(--zh)}
 .wd-j-p:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .gv .wd-j .gv-btn{flex:none;height:48px;padding:0 24px}
 
-/* the row of places */
-.gv .wd-rail{display:grid;grid-auto-flow:column;grid-auto-columns:148px;grid-template-columns:none;gap:14px;margin:28px calc(50% - 50vw) 0;padding:2px 20px 6px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:20px;scrollbar-width:none;list-style:none}
+/* the row of places: its first tile starts where the page's text does (.gv-w's margin) */
+.gv .wd-rail{--edge:max(16px,env(safe-area-inset-left,0px))}
+@media (min-width:640px){.gv .wd-rail{--edge:max(24px,env(safe-area-inset-left,0px))}}
+.gv .wd-rail{display:grid;grid-auto-flow:column;grid-auto-columns:148px;grid-template-columns:none;gap:14px;margin:28px calc(50% - 50vw) 0;padding:2px var(--edge) 6px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:var(--edge);scrollbar-width:none;list-style:none}
 .wd-rail::-webkit-scrollbar{display:none}
 .wd-rail li{position:relative;scroll-snap-align:start;min-width:0}
 .wd-rail .vz-tile{margin-bottom:8px}
 .wd-rail .vz-tile img{width:auto;height:64px;max-width:none}
-.gv .wd-rail .vz-tile .vp-fl img{width:64px;height:48px;border-radius:7px;filter:drop-shadow(0 6px 10px rgba(20,20,19,.16))}
+.gv .wd-rail .vz-tile .vp-fl img{width:64px;height:48px;border-radius:7px;box-shadow:0 0 0 1px rgba(20,20,19,.06),0 8px 16px -4px rgba(20,20,19,.22)}
+.wd-rail .vz-tile:has(.vp-fl)::before{display:none}
 .wd-rail .vz-pl{font-size:16px;line-height:22px}
 .wd-rail .vz-pl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wd-h{position:absolute;top:2px;right:2px;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:44px;height:44px;margin:0;padding:0 10px;border:0;background:transparent;font:600 13px/18px var(--sans);color:var(--fg);cursor:pointer}
@@ -140,7 +171,9 @@ html[lang^="zh"] .wd-every{font-family:var(--zh)}
 .wd-every:hover{background:#F2F1ED}
 .wd-every:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 .wd-every[hidden]{display:none}
+.gv .wd-else a{display:inline-block;margin:0 10px 0 0;color:var(--fg);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .gv .wd-note{margin:22px 0 0;max-width:46em;font-size:14px;line-height:21px;color:var(--fg2)}
+.gv .wd-else{margin-top:10px}
 .wd .vz-all{margin-top:22px}
 /* the list of every place says the same as the globe */
 .wd .vz-all a[data-way]::before{content:"";display:inline-block;width:10px;height:10px;margin-right:9px;border-radius:3px;background:var(--open);box-shadow:inset 0 0 0 1px rgba(20,20,19,.2)}
@@ -172,11 +205,34 @@ html[lang^="zh"] .vz-on button{font-family:var(--zh)}
 /* the picture to send */
 .wd-dlg{box-sizing:border-box;width:min(820px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:26px;background:#FFFFFF;color:var(--fg);box-shadow:0 40px 100px -30px rgba(18,28,54,.5);overflow:auto}
 .wd-dlg::backdrop{background:rgba(15,20,32,.42)}
+/* the visas already in a passport: a short list beside the globe, which turns as they are ticked; a sheet at the thumb on a phone */
+.wd-has{width:min(440px,calc(100vw - 32px))}
+.wd-has::backdrop{background:rgba(15,20,32,.16)}
+@media (min-width:1000px){.wd-has{margin:auto auto auto max(32px,calc(50vw - 600px))}}
+.wd-v{position:relative;display:grid;gap:16px;padding:26px 22px 22px}
+.wd-v>.wd-x{position:absolute;top:12px;right:12px;width:44px;height:44px}
+.gv .wd-v h2{margin:0;padding-right:40px;font-size:27px;line-height:1.16}
+.gv .wd-v p{margin:-8px 0 0;font-size:16px;line-height:24px;color:var(--fg2)}
+.gv .wd-v ul{display:grid;gap:2px;margin:0 -12px;padding:0;list-style:none}
+.gv .wd-v li{margin:0;padding:0}
+.wd-v li button{display:grid;grid-template-columns:28px minmax(0,1fr) auto 16px;align-items:center;gap:12px;box-sizing:border-box;width:100%;height:48px;margin:0;padding:0 12px;border:0;border-radius:12px;background:none;font:500 16px/22px var(--sans);color:var(--fg);text-align:left;cursor:pointer}
+html[lang^="zh"] .wd-v li button{font-family:var(--zh)}
+.wd-v li button:hover{background:#F4F3F0}
+.wd-v li button[aria-pressed="true"]{background:#E3F4E9}
+.wd-v li button:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+.wd-v li b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wd-v li span{font-size:15px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.wd-v li small{font-size:inherit}
+.wd-v li i{display:flex;color:#1C6B3C;visibility:hidden}
+.wd-v li button[aria-pressed="true"] i{visibility:visible}
+.gv .wd-v .gv-btn{width:100%;height:50px;font-size:16px}
+@media (max-width:600px){.wd-has{width:100vw;margin:auto auto 0;border-radius:24px 24px 0 0}.wd-v{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:400px){.wd-v li small{display:none}}
 .wd-d{position:relative;display:grid;gap:22px;padding:22px}
 .wd-d>.wd-x{position:absolute;top:12px;right:12px;width:44px;height:44px}
-.wd-shot{display:grid;place-items:center;aspect-ratio:3/4;width:100%;max-width:340px;margin-inline:auto;border-radius:16px;overflow:hidden;background:#F2F1ED}
+.wd-shot{position:relative;aspect-ratio:3/4;width:100%;max-width:340px;margin-inline:auto;border-radius:16px;overflow:hidden;background:#F2F1ED}
 .wd-shot img{display:block;width:100%;height:100%;object-fit:cover}
-.gv .wd-shot p{margin:0;font-size:14px;color:var(--fg2)}
+.gv .wd-shot p{position:absolute;top:50%;left:16px;right:16px;margin:0;transform:translateY(-50%);font-size:14px;text-align:center;color:var(--fg2)}
 .wd-d-s{display:flex;flex-direction:column;gap:12px}
 .gv .wd-d-s h2{margin:0;padding-right:44px;font-size:clamp(26px,3vw,34px);line-height:1.14}
 .gv .wd-d-s p{margin:0 0 4px;font-size:16px;line-height:24px;color:var(--fg2)}
@@ -194,6 +250,7 @@ html[lang^="zh"] .vz-on button{font-family:var(--zh)}
   .wd-rail .vz-tile img{height:76px}
 }
 @media (min-width:1024px){
+  .wd-globe canvas{left:-5%;width:110%}
   .gv .wd-in{grid-template-columns:minmax(0,1fr) minmax(0,1.42fr);grid-template-areas:"head globe" "come globe" "people globe" "num globe" "kinds globe" "do globe" "say globe" ". globe";grid-template-rows:repeat(7,auto) 1fr;gap:20px 48px;align-items:start}
   .wd-head{grid-area:head;padding-top:12px}.wd-come{grid-area:come;box-sizing:border-box;max-width:420px}.wd-j{flex:1 1 100%}.wd-j-p{max-width:none}.gv .wd-people{grid-area:people;margin-left:-12px}.wd-globe{grid-area:globe;align-self:start;margin-top:clamp(48px,calc(94px - (100vw - 1024px)*.172),94px)}.gv .wd-num{grid-area:num;margin-top:8px}.wd-kinds{grid-area:kinds;grid-template-columns:minmax(0,1fr);max-width:420px;gap:6px}.wd-k{min-height:44px}.wd-do{grid-area:do}.gv .wd-say{grid-area:say}
   .gv .wd-people{flex-wrap:wrap;overflow:visible}
@@ -202,6 +259,12 @@ html[lang^="zh"] .vz-on button{font-family:var(--zh)}
 }
 @media (max-width:699px){
   .gv .wd-globe{width:calc(100% + 24px);max-width:none;margin-inline:-12px}
+  .wd-globe canvas{left:-1%;top:-15%;width:102%;height:118%}
+  .wd-tools{left:12px;right:12px}
+  /* two fingers do it on a phone; the way back out is a button once somebody is close */
+  .wd-zoom{visibility:hidden}
+  .wd-near .wd-zoom{visibility:visible}
+  .wd-zoom [data-closer]{display:none}
   .gv .wd-in{gap:18px}
   .gv .wd-people{margin-inline:calc(50% - 50vw);padding-inline:8px}
   /* one place, at the thumb: the globe stays in sight above it */
@@ -214,4 +277,4 @@ html[lang^="zh"] .vz-on button{font-family:var(--zh)}
   .wd-j{flex:1 1 100%}
   .wd-j-p{max-width:none}
 }
-@media (prefers-reduced-motion:reduce){.wd-card,.wd-ready .wd-p{animation:none}.wd-h svg{transition:none}}
+@media (prefers-reduced-motion:reduce){.wd-card,.wd-ready .wd-p{animation:none}.wd-h svg,.wd-spin,.wd-spin img{transition:none}}

@@ -17,8 +17,8 @@ const usdZh = n => n.toLocaleString("en-US") + " 美元";
 
 const TM_GUIDE = { en: "/guides/answers/us-trademark-for-chinese-companies.html", zh: "/guides/zh/answers/us-trademark-for-chinese-companies.html" };
 const CTA = {
-  en: `<p class="mcta"><a class="btn b-ink" href="/?start=plan">Get my free plan preview</a> <a class="btn b-out" href="mailto:support@placetta.com?subject=Placetta%20quote">Ask for a quote</a></p>`,
-  zh: `<p class="mcta"><a class="btn b-ink" href="/zh?start=plan">免费获取开店许可清单</a> <a class="btn b-out" href="mailto:support@placetta.com?subject=%E5%BF%AB%E5%93%89%E6%8A%A5%E4%BB%B7">咨询报价</a></p>`,
+  en: `<p class="mcta"><a class="btn b-ink" href="/plan">Get my free plan preview</a> <a class="btn b-out" href="mailto:support@placetta.com?subject=Placetta%20quote">Ask for a quote</a></p>`,
+  zh: `<p class="mcta"><a class="btn b-ink" href="/zh/plan">免费获取开店许可清单</a> <a class="btn b-out" href="mailto:support@placetta.com?subject=%E5%BF%AB%E5%93%89%E6%8A%A5%E4%BB%B7">咨询报价</a></p>`,
 };
 const tmNote = {
   en: `Trademark prices depend on the partner US attorney who files for you: we confirm the final price before you pay, and nothing is charged until you approve it.`,
@@ -29,8 +29,8 @@ const table = (head, rows) => `<div class="mtw"><table><thead><tr>${head.map(h =
 /* On the pages about opening a store, the first button takes the store plan's payment (/start, with no account first,
    2026-12-24); the free preview and a quote come after it. The trademark page keeps CTA: a store plan isn't a trademark. */
 const START = {
-  en: `<p class="mcta"><a class="btn b-ink" href="/start">Get the store plan</a> <a class="btn b-out" href="/?start=plan">Get my free plan preview</a> <a class="btn b-out" href="mailto:support@placetta.com?subject=Placetta%20quote">Ask for a quote</a></p>`,
-  zh: `<p class="mcta"><a class="btn b-ink" href="/start?lang=zh">开通门店方案</a> <a class="btn b-out" href="/zh?start=plan">免费获取开店许可清单</a> <a class="btn b-out" href="mailto:support@placetta.com?subject=%E5%BF%AB%E5%93%89%E6%8A%A5%E4%BB%B7">咨询报价</a></p>`,
+  en: `<p class="mcta"><a class="btn b-ink" href="/start">Get the store plan</a> <a class="btn b-out" href="/plan">Get my free plan preview</a> <a class="btn b-out" href="mailto:support@placetta.com?subject=Placetta%20quote">Ask for a quote</a></p>`,
+  zh: `<p class="mcta"><a class="btn b-ink" href="/start?lang=zh">开通门店方案</a> <a class="btn b-out" href="/zh/plan">免费获取开店许可清单</a> <a class="btn b-out" href="mailto:support@placetta.com?subject=%E5%BF%AB%E5%93%89%E6%8A%A5%E4%BB%B7">咨询报价</a></p>`,
 };
 /* the catalog, one row per service: name, price, who does it */
 const catalog = {
@@ -38,8 +38,10 @@ const catalog = {
     ["Free plan preview", "Free", "Placetta"],
     ["Store plan", `${usd(P.store)} a store a month, billed yearly; ${usd(P.monthly)} month to month`, "Placetta"],
     ["New license, permit or registration", `${usd(P.license)}, charged when the agency approves it`, "Placetta"],
+    ["FDA food facility registration, new or expired", `${usd(P.license)}, back in full if the FDA doesn't confirm it. <a href="/fda-registration">Order it</a>`, "Placetta"],
     ["Complex license: liquor license, building plan review or import permit", `${usd(P.complex)}`, "Placetta"],
-    ["Renewal outside the plan", `${usd(P.renewal)}. <a href="/fda-renewal">FDA food facility, due December 31</a>`, "Placetta"],
+    ["Renewal outside the plan", `${usd(P.renewal)}. <a href="/fda-renewal">FDA food facility</a>`, "Placetta"],
+    ["Delaware corporation's annual report", `${usd(P.renewal)}. <a href="/delaware">Count the tax free</a>`, "Placetta"],
     ["US trademark, one class, all in", `${usd(TM.class)}`, "Partner US attorney"],
     ["US trademark and DBA", `${usd(TM.dba)}`, "Partner US attorney, with Placetta"],
   ]),
@@ -47,18 +49,20 @@ const catalog = {
     ["免费开店许可清单", "免费", "快哉自办"],
     ["门店方案", `每家门店每月 ${usdZh(P.store)}，按年计费；按月付费 ${usdZh(P.monthly)}`, "快哉自办"],
     ["新执照、许可或登记", `每项 ${usdZh(P.license)}，机构批准后才收取`, "快哉自办"],
+    ["FDA 食品设施注册，新注册或失效后重新注册", `${usdZh(P.license)}，FDA 未予确认则全额退还。<a href="/zh/fda-registration">立即办理</a>`, "快哉自办"],
     ["复杂执照：酒类执照、建筑图纸审查或进口许可", `每项 ${usdZh(P.complex)}`, "快哉自办"],
-    ["方案外续期", `每次 ${usdZh(P.renewal)}。<a href="/zh/fda-renewal">FDA 食品设施续期，12 月 31 日截止</a>`, "快哉自办"],
+    ["方案外续期", `每次 ${usdZh(P.renewal)}。<a href="/zh/fda-renewal">FDA 食品设施续期</a>`, "快哉自办"],
+    ["特拉华州公司年报", `${usdZh(P.renewal)}。<a href="/zh/delaware">免费计算税额</a>`, "快哉自办"],
     ["美国商标注册，单一类别全包", usdZh(TM.class), "合作美国律师"],
     ["美国商标注册 + DBA 品牌名", usdZh(TM.dba), "合作美国律师与快哉"],
   ]),
 };
 const offersRow = {
-  en: [["Free compliance check", "Free", "Every license, permit and registration your store needs, in the order agencies want them.", "/?start=plan", "Get it free"],
+  en: [["Free compliance check", "Free", "Every license, permit and registration your store needs, in the order agencies want them.", "/plan", "Get it free"],
     ["Store plan", `${usd(P.store)}<small> a store a month</small>`, `Billed yearly, or ${usd(P.monthly)} month to month. Every license and renewal date tracked, and the renewals Odelia files on her own.`, "/start", "Start with one store"],
     ["Trademark, all in", `${usd(TM.class)}<small> a class</small>`, "Search, the USPTO fee, a partner US attorney, a substantive refusal response and the Statement of Use.", "/us-trademark-for-chinese-companies", "See what's included"],
     ["Trademark and DBA", `${usd(TM.dba)}`, "Your US trademark, plus the DBA that lets your store trade under the brand name.", "/us-trademark-for-chinese-companies", "See what's included"]],
-  zh: [["免费合规检查", "免费", "列出您的门店所需的每一项执照、许可和登记，按各机构要求的顺序排好。", "/zh?start=plan", "免费获取"],
+  zh: [["免费合规检查", "免费", "列出您的门店所需的每一项执照、许可和登记，按各机构要求的顺序排好。", "/zh/plan", "免费获取"],
     ["门店方案", `${usdZh(P.store)}<small>/门店/月</small>`, `按年计费，或按月 ${usdZh(P.monthly)}。跟踪每一项执照和续期日期，到期续期由 Odelia 自动办理。`, "/start?lang=zh", "从一家门店开始"],
     ["商标全包", `${usdZh(TM.class)}<small>/类</small>`, "含商标检索、USPTO 官费、合作美国律师、实质性驳回答复和使用声明。", "/zh/us-trademark", "查看包含内容"],
     ["商标 + DBA", usdZh(TM.dba), "美国商标注册，加上让门店以品牌名经营的 DBA 登记。", "/zh/us-trademark", "查看包含内容"]],

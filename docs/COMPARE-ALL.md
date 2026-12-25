@@ -1177,6 +1177,8 @@ row, why Placetta (the price and the two weeks inside its four reasons), four US
 of four required boxes. The long page's parts are kept in scripts/seo/build.mjs behind `GOV_FULL`. Devin's government
 page is about as long. Score for length and clarity: 9 (was 6 at thirteen parts).
 
+(Dec 25: the page was built again, section 15; the long page's parts are in git and no longer in the builder.)
+
 Still open: the security table is no longer on the government page, but /trust and the home page's footer must agree.
 The table said SOC 2 Type I and GovRAMP were "Not yet" while the footer shows seals for SOC 2 and FedRAMP. One of the
 two is wrong, and a public buyer will check.
@@ -1272,14 +1274,97 @@ product. Make visas 100,000x better." None of the companies he named sells trave
 | Part | What works there | Placetta, before | Now | Score |
 | --- | --- | --- | --- | --- |
 | "Where can I go?" | The passport maps color a flat world for one passport | A list of eight places and a folded list of the rest | A globe to turn, colored for your passport before you touch it; the number of places in each kind, and how many nobody has settled | 9.4 |
+| The globe itself (Dec 25: "as good as apple maps but more fun like pampam city, amoamoamo, and zenly") | Apple Maps: a lit ball, real relief, a sea with depth, a camera that leans in. Pampam, amo and Zenly: solid 3D things to poke, places with a face, surprise | One flat color a country, drawn in 2D; it could be turned and nothing else | Drawn on the graphics card: the real mountains, the sea by its depth, every country cut out and standing at a height that says how free it is. A picture on the places that need no visa, names as you come closer, two fingers to come in, a die that spins it to a place that asks none of you for a visa, a whale that has no passport either. The plain globe stays wherever there is no card for it | 9.4 |
 | Two people, two passports | The maps put two passports in two columns, for the reader to compare | Not answered | A friend's passport in two taps, and one globe for both; up to twelve people | 9.5 |
 | Deciding together | Airbnb: one shared list, everybody marks what they like | Nothing to share but the page | One link with no account and no names: everyone adds their own passport in their own language and marks where they want to go, and all the screens follow; it opens with our server out of reach | 9.4 |
 | Something to send | A result card made for a phone | A link | The globe on its greenest side, the count and a code to scan, drawn on the phone; pressed and held inside WeChat; the phone's own share sheet opens on the press | 9.4 |
 | The answer | iVisa and Atlys: nationality and destination, then a page | After choosing both | Before: a word on each shortcut and beside every place in the list; "Bali" and "清迈" find their country | 9.5 |
-| A visa already in the passport | The maps have a separate checker for it, or a footnote | Not asked: a Mexican visa was offered to people Mexico asks none of | One small "US visa" under a face: ten more places for an Indian passport, each on its government's own words; asked before a price | 9.4 |
+| A visa already in the passport | The maps have a separate checker for it, or a footnote | Not asked: a Mexican visa was offered to people Mexico asks none of | "I have a visa" under a face: seven to tick, how many places each opens said beside it, and the globe turns to the country that gave it and greens from there. A Chinese passport: 44 places, 56 with a US visa, 82 with a Schengen one. Each on its government's own words; asked before a price | 9.6 |
 | Trips with a settled answer | Not said | 79% of all; the popular ones not counted | 98.7% of 6,016 popular trips; Odelia reads the other 77 before anyone asks, twelve a day | 9.2 |
 | Getting the visa from there | A family applies in one go at Atlys | One traveler, one order | The place's card says who needs one, and each opens their own; one order for several people isn't there | 8.8 |
 | After paying | A referral code | Nothing | "Is anyone coming with you?": the place, for their own passport | 9.2 |
 
-Overall 9.3. What holds it under 9.5: no group outside the company has used a link yet; it was tried on emulated phones and not on
-a founder's; one payment for a whole family isn't built; and of the visas a traveler may already hold, only a United States one is asked about.
+Overall 9.4. Walked in Safari's own engine too (WebKitGTK 2.52), where it turned up three things Chromium hid. What holds it under 9.5: no
+group outside the company has used a link yet, it hasn't been in anybody's hand on a real iPhone, and one payment for a whole family
+isn't built.
+
+## 14. The app after signing in, against Groktimus and OpenAI's Skydive (Dec 24)
+
+The founder: "make the ui after logging in also 100,000x better than groktimus, openai skydive". Both were read, not used:
+Groktimus is a model shown playing Diablo IV on a stream, with no product to open
+([aitoolranked](https://aitoolranked.com/news/groktimus-diablo-iv-ai-what-it-is-how-it-works-computer-use),
+[aiwiki](https://aiwiki.ai/wiki/groktimus)); Skydive is a mode of ChatGPT's Mac app, from the $100 plan, that works the
+cursor while you watch and asks before it sends or deletes
+([TechRepublic](https://www.techrepublic.com/article/news-openai-skydive-chatgpt-mac-voice-control/),
+[Mac Observer](https://www.macobserver.com/news/openai-launches-skydive-to-control-your-mac-in-real-time-with-chatgpt/)).
+
+What they get right is that the work is on the screen. What they can't do is show more than one window of it, or be put
+down: you watch a cursor. So the app's own screen became the work, and nothing has to be watched:
+
+| Part | Groktimus, Skydive | Placetta, before | Now |
+| --- | --- | --- | --- |
+| What you look at | Your own screen, with a second cursor on it | A card about the work | The work: the agency's own page, the text as it will land, the papers wanted, the bill (src/Desk.tsx, src/DeskThing.tsx) |
+| One answer | Goes in one box of one window | Filled the forms out of sight | Lands in its box as it's typed, and on every other form that asks, each a small sheet under it |
+| Taking over | Move the mouse | Edit, in a list | Touch any line of the form (src/SheetView.tsx) |
+| Before it's sent | Skydive asks; Groktimus was shown a game | The answers in a list | The page itself, with what will be on it, beside one button; what is left for the pen is marked where it goes |
+| Nothing to do | An empty box to talk to | "You're all set" | "You're all set", beside what an agency has now |
+| Where | A Mac | Anywhere | Anywhere: on a phone the form stays at the top and the question comes to it |
+
+| | Clear in 5 s | One next action | Live status | Checking the work | Approval | Phone | Craft | Proven in use | Average |
+|---|---|---|---|---|---|---|---|---|---|
+| Placetta, now | 9.5 | 9.5 | 9 | 9.5 | 9.5 | 9.5 | 9 | 2 | **8.4** |
+| Placetta, Dec 3 | 9 | 9 | 9 | 9 | 9 | 7 | 8 | 2 | **7.8** |
+| OpenAI Skydive | 8 | 5 | 9 | 6 | 8 | 1 | 9 | 6 | **6.5** |
+| Groktimus | 7 | 2 | 9 | 3 | 2 | 1 | 7 | 3 | **4.3** |
+
+Without the last column ours is 9.4. What holds it under 9.5: of the 180 forms a new business's answers fill, 101 have a
+page of the agency's own to show, and the other 79 are the lines its website asks, on a sheet of ours; and no customer
+has used it yet. Theirs are scored for this job, a business's filings; at driving a Mac, Skydive has no equal here.
+
+## 15. Government, universities and nonprofits: a page that answers (Dec 25)
+
+The founder: "Make for government page 100,000x better than opengov.com, anthropic, devin.ai, openai, sierra.ai, and perplexity. Make
+conversions 100,000x higher on gov page dont delete the quotes", "Make a page for education / universities page where we can provide
+discounted rate ... For university entrepreneurship centers, we can provide heavily discounted opportunities and assistance", "Make a
+page for nonprofits". Read that day: [OpenGov](https://opengov.com), [Claude for government](https://claude.com/solutions/government),
+[Claude for nonprofits](https://claude.com/solutions/nonprofits), [Claude for education](https://www.anthropic.com/education),
+[ChatGPT Edu](https://openai.com/index/introducing-chatgpt-edu/), [Perplexity for government](https://www.perplexity.ai/hub/blog/introducing-perplexity-for-government)
+and [Devin for government](https://devin.ai/government). Shapes and habits only; no word, picture or claim is theirs.
+
+What they share is what a buyer gives and what comes back: a name, an email and a wait. OpenGov asks for a demo, Anthropic and OpenAI
+for a conversation with a team, Devin and Perplexity for an email. Ours gives something back at every press, before it asks for anything:
+
+| Part | What works there | Placetta, before | Now | Score |
+| --- | --- | --- | --- | --- |
+| The first screen, government | Devin: one line and one button. Anthropic: a named official's words first | A work email, answered later | "Find your office": the building's sign takes the office's name, its own forms go up in the air, and the page says how many of its pages are read already (121 American offices, 866 pages) | 9.5 |
+| Proof | OpenGov: numbers and three stories. Anthropic: a row of named customers | Eight officials on their own governments' programs | The same eight, a row to swipe on a phone; and the office's own pages with the sentence taken from each, its address and the day it was read | 9.2 |
+| The reason to act | OpenGov: savings from customers | "An incomplete file costs your office twice" | The office's own four numbers, a pile that grows with them, and a plain word to a small office that the $2,500 review suits it better | 9.3 |
+| Buying | Anthropic: how to buy, then contact sales. Perplexity: a federal schedule | "We'll send a written quote" | The quote: a PDF made on the visitor's machine in a second, at the two published prices, with their numbers and their pages on it; what procurement, IT, legal and the counter will each ask | 9.4 |
+| Universities | Anthropic: discounted rates for students, faculty credits, ambassadors, "speak with our team". OpenAI: "contact our team" | Nothing | A team's own stand on the green, with its name on the sign and the filings its city asks for; a picture and a link to pass on; an assignment a professor can copy; a center's rate, a session a term and a person to write to | 9.4 |
+| Nonprofits | Anthropic: the price on the page, fifteen named people, tutorials | Nothing but a box to tick on /visas | What starting costs in each state with its page, a list to paste in the board's minutes, and a team's visas with the 25% already off | 9.3 |
+
+Overall 9.4. What holds it under 9.5, and none of it is on the page: no city, university or nonprofit has used Placetta yet, so there is
+no customer to name where the others name fifteen; the two rates for universities have no number, because the founder hasn't set one; and
+nobody has pressed "Get the quote" yet, so what it converts isn't known. The counts to watch: `gov_office`, `gov_quote`, `uni_city`,
+`uni_picture`, `np_state` in the page events, and `plan_requests` by `source`.
+
+## 16. The free plan, at an address of its own (Dec 24, night)
+
+The founder: "Make it 100,000x better people use us, tell their friends because ours is just so easy to use, so exceptional of a
+product." No site was read again for this: the standard is what people already pass on by themselves, a small finished thing
+that is theirs, with a way in for whoever gets it.
+
+| Part | Before | Now | Score |
+| --- | --- | --- | --- |
+| Getting it | One press, then an email for eleven filings of sixteen | One press, all of them | 9.6 |
+| Keeping it | No address, gone with the tab | The address is the plan; back tomorrow, it's there | 9.5 |
+| Making it theirs | A headline with the city in it | Their name on a photographed sign, and on the agency's own form, as they type | 9.5 |
+| Progress | None until an account | Tick a filing: paper comes off the glass, and the last one opens the door | 9.4 |
+| Telling somebody | Nothing to send | Two presses: a picture with their name, whose code opens the plan | 9.4 |
+| What the friend gets | The home page | "This is Moon Tea's plan", and one press for their own | 9.4 |
+| What it costs | "Varies" on half of the lines | An amount, a range or "Free" on 54%, who sets it on 22%, a link to the page that has it on the rest | 9.2 |
+| No ready list | The same question again | The app's own plan, for any business in any place | 9.3 |
+
+What holds it under 9.5 as a whole: nobody outside has used it. It has been looked at in a browser on a workbench, not on a
+founder's phone, nor in WeChat. Watch `plan_named`, `plan_sent` and `plan_own` (a friend who started one): that last number is the
+only score that counts.

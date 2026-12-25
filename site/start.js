@@ -13,6 +13,7 @@
   const WORDS = {
     en: {
       "h": "Your {k}, open in {c}.",
+      "hb": "{b}, open in {c}.",
       "lead": "{n} filings with {a} agencies. Odelia does them in order, and files only when you say yes.",
       "part": "The first {n} filings, with {a} agencies. Odelia finds the rest for your address, and files only when you say yes.",
       "title": "{k}, {c}",
@@ -32,6 +33,7 @@
     },
     zh: {
       "h": "把{k}开到{c}。",
+      "hb": "把{b}开到{c}。",
       "lead": "{a} 个机构，{n} 项申请。Odelia 按顺序办理，您点头后才提交。",
       "part": "先列出 {a} 个机构的 {n} 项申请。其余的由 Odelia 按您的地址查清，您点头后才提交。",
       "title": "{c}{k}",
@@ -65,6 +67,8 @@
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1), num = n => n.toLocaleString("en-US");
   const put = (s, o) => Object.keys(o).reduce((x, k) => x.split("{" + k + "}").join(o[k]), s);
   const cfgs = roots.map(r => JSON.parse(r.dataset.cfg)), MAX = cfgs[0].max;
+  /** What they called their store on their plan (the app keeps it beside the line): the page they pay on is that store's. */
+  const NAMED = String((kept(HAND, 3) || {}).company || "").replace(/\s+/g, " ").trim().slice(0, 40);
   const S = { kind: "", city: "", typed: "", stores: 1, interval: (roots[0].querySelector("input[name=interval]:checked") || { value: "month" }).value, agreed: false, asked: false, all: false, busy: false, back: false };
   const here = () => roots.find(r => r.offsetParent !== null) || roots[0];
   const usdOf = (l, n) => (l ? num(n) + " 美元" : "$" + num(n));
@@ -119,9 +123,9 @@
       const l = +r.dataset.l, W = WORDS[l ? "zh" : "en"], C = cfgs[i][S.interval], $ = s => r.querySelector(s), name = k && ((CALL[S.kind] || [])[l] || k[1 + l]);
       const ks = $("[data-kind]"), cs = $("[data-city]"); ks.value = S.kind; cs.value = S.city;
       ks.parentElement.classList.toggle("none", !S.kind); cs.parentElement.classList.toggle("none", !S.city);
-      text($("[data-h]"), c && k ? put(W.h, { k: name, c: c[1 + l] }) : !l && told() ? put(W.h, told()) : first[i].h);
+      text($("[data-h]"), c && k ? (NAMED ? put(W.hb, { b: NAMED, c: c[1 + l] }) : put(W.h, { k: name, c: c[1 + l] })) : !l && told() ? put(W.h, told()) : first[i].h);
       text($("[data-lead]"), kd ? put(got.partial ? W.part : W.lead, { n: kd.f.length, a: kd.k }) : first[i].lead);
-      text($("[data-title]"), c && k ? put(W.title, { k: l ? name : cap(name), c: c[1 + l] }) : S.typed && !(c && k) ? S.typed : first[i].title);
+      text($("[data-title]"), c && k ? (NAMED || put(W.title, { k: l ? name : cap(name), c: c[1 + l] })) : S.typed && !(c && k) ? S.typed : first[i].title);
       list($("[data-list]"), $("[data-rows]"), kd, got, l, W);
       // the money: what's due, the terms the box agrees to, and the same amount on both buttons
       const due = "$" + num(C.unit * S.stores), go = $("[data-go]"), pay = put(go.dataset.t, { p: due });
@@ -136,7 +140,7 @@
       if (!S.busy) text(go, pay);
       go.disabled = S.busy;
       const back = $("[data-back]"); back.hidden = !S.back; text(back, S.back ? W.back : "");
-      const free = $("[data-free]"); free.href = c && k ? "/app/" : l ? "/zh?start=plan" : "/?start=plan";
+      const free = $("[data-free]"); free.href = (l ? (document.documentElement.dataset.zhScript === "hant" ? "/zh-hant" : "/zh") : "") + "/plan" + (c && k ? "?kind=" + S.kind + "&city=" + S.city : "");
       const bar = r.parentElement.querySelector("[data-bar]");
       text(bar.querySelector("[data-bar-p]"), put(W.bar, { p: usdOf(l, C.month) })); text(bar.querySelector("[data-bar-s]"), S.interval === "month" ? W.barm : W.bary);
       const bg = bar.querySelector("[data-bar-go]"); text(bg, pay); bg.disabled = S.busy;

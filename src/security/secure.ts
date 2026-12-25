@@ -144,11 +144,11 @@ function reason(s: Shield, d: Extract<Decision, { allow: false }>, input: Record
  *  only read. */
 /** A saved lead's own published contact, as save_leads or update_lead checked it against the page it is on: the
  *  addresses a draft tied to that lead may go to (decideCall's published). */
-export function publishedFor(w: Workspace | undefined, leadId: unknown): Record<string, string> | undefined {
+export function publishedFor(w: Workspace | undefined, leadId: unknown): Record<string, Bi> | undefined {
   const l = typeof leadId === "string" && leadId ? (w?.leads ?? []).find(x => x.id === leadId && !x.optedOut) : undefined;
   if (!l?.contact || !l.contact_source) return undefined;
-  const out: Record<string, string> = {};
-  for (const e of emailsIn(l.contact)) out[e.toLowerCase()] = `${l.name} publishes on ${l.contact_source}`;
+  const out: Record<string, Bi> = {};
+  for (const e of emailsIn(l.contact)) out[e.toLowerCase()] = B(`${l.name} publishes on ${l.contact_source}`, ` ${l.name} 在 ${l.contact_source} 上公布的地址`);
   return Object.keys(out).length ? out : undefined;
 }
 
@@ -177,7 +177,7 @@ export function secureTools(tools: Tool[], s: Shield, o: { get?: () => Workspace
       // a message to someone the business never named: the owner sees that on the card before approving it
       const id = out && typeof out === "object" ? String((out as Record<string, unknown>).approval_id ?? "") : "";
       if (d.notes?.length && id && o.apply) {
-        const line: Bi = B(`Check before approving: ${d.notes.join("; ")}.`, `批准前请核对：${d.notes.join("；")}。`);
+        const line: Bi = B(`Check before approving: ${d.notes.map(n => n.en).join("; ")}.`, `批准前请核对：${d.notes.map(n => n.zh).join("；")}。`);
         o.apply(w => ({ ...w, approvals: w.approvals.map(a => (a.id === id && !a.does.some(x => x.en === line.en) ? { ...a, does: [...a.does, line] } : a)) }));
       }
       return out;

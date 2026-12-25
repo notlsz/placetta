@@ -1270,6 +1270,52 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         forEvery("lessons: every lesson has its row in LESSONS-TESTS.md, or is on the backlog, which only shrinks", heads, h =>
           covered(h) ? (!backlog.has(h) || `${h}: has its row now; take it off scripts/eval/lessons-backlog.json`) : backlog.has(h) || `${h}: no row in docs/LESSONS-TESTS.md`);
       }
+      // Dec 25: in Safari's engine (WebKitGTK 2.52) a picture with a soft shadow, far down the page and not drawn yet, also paints
+      // that shadow's box at the top left corner of the screen: a grey square behind the logo on /visas and /together. On a layer of
+      // its own it doesn't. The blurred shadow on the ground under the globe did the same; it is a gradient now.
+      {
+        const rules = ["site/visas.css", "site/world.css"].flatMap(f => [...readFileSync(f, "utf8").matchAll(/([^{}\n]+)\{([^{}]*[^-]filter:\s*(?:drop-shadow|blur)[^{}]*)\}/g)].map(m => [f, m[1].trim(), m[2]] as const)).filter(([, sel]) => !/\.vz-out$/.test(sel));   // the card itself opens on the screen
+        forEvery("look: a picture's soft shadow is on a layer of its own", rules, ([f, sel, body]) => /will-change:\s*filter/.test(body) || `${f} ${sel}: a filter without will-change: filter`);
+      }
+      // Dec 25: a new check took a name package.json already had. JSON keeps the last of two keys without a word, so the older
+      // check would have stopped running with every run still green.
+      {
+        const names = [...readFileSync("package.json", "utf8").matchAll(/^ {4}"([^"]+)":/gm)].map(m => m[1]), seen = new Map<string, number>();
+        for (const n of names) seen.set(n, (seen.get(n) ?? 0) + 1);
+        forEvery("look: package.json names each script once", [...seen], ([n, k]) => k === 1 || `${n}: ${k} times, and only the last one runs`);
+      }
+      // Dec 25: CI calls some checks by their file and not by an npm name, so a push, which reads the names, ran none of them and
+      // didn't say so; one went red on a page that was already live. Each is run before a push or is on the list of why not.
+      {
+        const steps = readFileSync(".github/workflows/ci.yml", "utf8").split("\n").filter(l => !/^\s*#/.test(l)).join("\n"), here = readFileSync("scripts/ci-local.mjs", "utf8") + readFileSync("scripts/test-db-local.sh", "utf8");
+        const files = [...new Set(steps.match(/scripts\/[\w./-]+\.(?:mjs|mts|cjs|ts|sh|py)/g) ?? [])];
+        forEvery("push: every check CI calls by its file runs before a push, or says why not", files, f => here.includes(f) || (f === "scripts/buy-walk.mjs" && here.includes('"test:buy"')) || `${f} is only in ci.yml: add it to CMD or NOT_HERE in scripts/ci-local.mjs`);
+      }
+      // Dec 25: on a laptop every info page's words began 16 px to the right of the logo over them, and 8 px to its left at 1024: the
+      // header and the page each had a width of their own. They are one measure, at every width a header changes at.
+      {
+        const nav = readFileSync("site/nav.css", "utf8"), page = readFileSync("site/government.css", "utf8");
+        const snav = Number(nav.match(/\.snav\{[^}]*max-width:(\d+)px/)?.[1]), np = Number(nav.match(/--np:(\d+)px\}/)?.[1]);
+        const wide = page.match(/@media \(min-width:1024px\)\{\.gv-w\{max-width:(\d+)px;padding-left:(\d+)px;padding-right:(\d+)px\}\}/)?.slice(1).map(Number) ?? [];
+        forEvery("look: a page's words start under the logo", [["the header", [snav, np, np]]] as [string, number[]][], ([, h]) => (h.every(n => n > 0) && h.join() === wide.join()) || `the header is ${h.join(", ")} and the page ${wide.join(", ")} (width, left, right)`);
+      }
+      // Dec 25, the founder's phone: every picture on /visas hung from the top of its tile. On an iPhone a grid whose height comes
+      // from aspect-ratio gives its row no height to center in; a desktop's browser and our own copy of Safari's engine both
+      // center it, so no screenshot here shows it. What stands in such a box is placed (position: absolute; inset: 0; margin:
+      // auto) or centered by a flex row. And the shadow filtered from each picture left a grey box behind it there: a picture's
+      // shadow is a gradient on the ground under it.
+      {
+        const sheets = [...readdirSync("site").filter(f => /\.(css|html)$/.test(f)).map(f => `site/${f}`), "scripts/guides.css", "scripts/seo/stories.mjs", ...readdirSync("src").filter(f => f.endsWith(".css")).map(f => `src/${f}`)];
+        const boxes: [string, string, string][] = [], filtered: [string, string][] = [];
+        for (const f of sheets) {
+          const t = readFileSync(f, "utf8"), css = (f.endsWith(".html") ? [...t.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join("\n") : t).replace(/\/\*[\s\S]*?\*\//g, "");
+          const said = new Map<string, string>();
+          for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) for (const q of m[1].split(",")) { const sel = q.trim().replace(/\s+/g, " "); said.set(sel, (said.get(sel) ?? "") + ";" + m[2]); if (/(^|[\s>+~])img(?![\w-])[^\s>+~]*$/.test(sel) && /(^|;|\s)filter:\s*drop-shadow/.test(m[2])) filtered.push([f, sel]); }
+          for (const [sel, d] of said) if (/aspect-ratio:\s*[\d.]/.test(d)) boxes.push([f, sel, d]);
+        }
+        forEvery("look: nothing is centered by a grid in a box whose height comes from aspect-ratio", boxes, ([f, sel, d]) => !(/display:\s*(inline-)?grid/.test(d) && /(place|align)-(items|content):\s*center/.test(d)) || `${f} ${sel}: on an iPhone what it holds stays at the top`);
+        forEvery("look: a picture's shadow is drawn on the ground, not filtered from it", [["", ""] as [string, string], ...filtered], ([f, sel]) => !f || `${f} ${sel}: filter: drop-shadow on a picture`);
+      }
       // Dec 25: two functions the public may call went on the test's list and not on the list security_posture() reads every
       // night, so the live database would have raised a task about them. The two lists name the same functions.
       {
@@ -6237,6 +6283,17 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
       : fresh?.kind === "drift" && fresh.severity === "high";
     return (ok && held === null) || `${name}: sweep ${fresh?.kind}/${fresh?.severity} and ${old?.kind}/${old?.severity} when old, proof-read walled ${is}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
+
+/* 2026-12-24: a request saved on /visas, /government, /partners or /sponsor told nobody, and the home page's said only that
+   somebody hot was here: the fix of the day before had covered the page that was looked at. Every script that saves a
+   request sends the team that request, whatever page it's on. */
+{
+  const site = readdirSync("site").filter(f => /\.js$/.test(f) && !/\.hant\.js$|^(plan|beam|stores-check|email-check|delaware)\.js$/.test(f)).map(f => "site/" + f), src = readdirSync("src/site").filter(f => /\.tsx?$/.test(f)).map(f => "src/site/" + f);
+  const saves = [...site, "scripts/guides.js", ...src].filter(f => { const t = readFileSync(f, "utf8"); return /rest\/v1\/(plan_requests|\$\{leads\.table\})/i.test(t); });
+  forEvery("requests: every page that saves one tells the team the minute it's saved", saves, f => { const t = readFileSync(f, "utf8"); return (/functions\/v1\/intent/.test(t) && /\{ ?lead: /.test(t)) || `${f} saves a request and tells nobody which`; });
+  forEvery("requests: and the pages that save one are the ones we know", ["at least seven"], () => saves.length >= 7 || `only ${saves.join(", ")}`);
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

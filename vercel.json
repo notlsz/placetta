@@ -184,6 +184,21 @@
       "permanent": true
     },
     {
+      "source": "/universities",
+      "destination": "/universities.html",
+      "permanent": true
+    },
+    {
+      "source": "/education",
+      "destination": "/universities.html",
+      "permanent": true
+    },
+    {
+      "source": "/nonprofits",
+      "destination": "/nonprofits.html",
+      "permanent": true
+    },
+    {
       "source": "/visas",
       "destination": "/visas.html",
       "permanent": true
@@ -777,6 +792,15 @@
     },
     {
       "source": "/track.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/app-boot.js",
       "headers": [
         {
           "key": "Cache-Control",

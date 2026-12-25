@@ -49,6 +49,46 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-25: three pages for people who send us others. An office finds itself among 121 whose pages are read and leaves with a
+  written quote; a university entrepreneurship center gets a heavily discounted rate for every team it sends, a session a term and
+  a person who answers (`/universities`); a nonprofit sees what its state charges to start (`/nonprofits`). A center is the one to win
+  first: one yes brings a term's worth of teams, and each team's stand is a picture and a link they pass on. The two rates have no
+  number until the founder sets them. Rule learned: give the buyer something with their own name on it before asking for theirs.
+- 2026-12-25: the plan goes with the store's address. Owners say the big city and open beside it: "Los Angeles" and an address
+  in Alhambra, Monterey Park or Arcadia, "San Jose" and Cupertino, "Dallas" and Plano, "New York" and Fort Lee or Great Neck.
+  Each of those licenses its own shops, and until now the plan kept the big city's. It changes with the address, at sign-up and
+  after, and says so (`src/plan/town.ts`). Queens's postal names (Maspeth, Ozone Park, Little Neck) are New York City, and the
+  Valley's (Van Nuys, Encino) are Los Angeles. Rule learned: ask for the address early. It decides more than the city does.
+- 2026-12-24: the first order, on the founder's ask. Counted that day: no paid order yet on any page, five plan requests
+  since launch, and almost nobody but us on the pages that take money. So the pages don't sell yet, people do; what sells
+  is a date they can't miss, one price, no account. Three such dates (src/services/sell.ts, docs/PRICING.md):
+  1. The FDA's renewal, December 31 ($99). About 100,000 foreign facilities are due each round and about 25,000 don't
+     make it, by the count of the largest agent in the trade (https://www.forbes.com/sites/paulnoble/2026/10/29/fda-compliance-is-now-a-supply-chain-data-problem-2028-will-prove-it/).
+     Published prices elsewhere run from $100 to $900 a facility.
+  2. The same facilities in January, registering again ($149): an expired registration counts as none (21 CFR 1.241(b)),
+     no number comes until the DUNS address matches and the U.S. agent says yes (1.231(a)(3) and (5)), and food from an
+     unregistered facility abroad can be held at the port (1.285). It surfaces weeks later, as a stopped shipment.
+  3. Delaware's annual report, March 1 ($99). The state bills by authorized shares, $85,165 for ten million; by assumed
+     par value capital a young company often owes $400 (https://corp.delaware.gov/frtaxcalc/). The count is free on
+     /delaware. A report saved on the state's site reopens for two weeks by its session number, so we fill it in and the
+     buyer reads, signs and pays there: no password, no card, no call.
+  Who to ask first: people the founder knows, then owner-run importers. One importer's yes reaches every plant it buys
+  from: ask each for proof it renewed, free, and the ones that didn't can order. Customs brokers hear of a lapse first.
+  Learned: Delaware tells companies to distrust any mail about this report that isn't the state's or their registered
+  agent's (https://corp.delaware.gov/consumeralert/). Never write to a stranger about it: people the founder knows, and
+  whoever finds the page. Its LLC tax is $400 now (June 1, no report), not the $300 most pages still say.
+  When an importer says yes, each supplier gets this, in its own language, the same day, with the importer named and only
+  after the importer has sent the list. The answer is a confirmation from the FDA, an order, or nothing; the importer gets
+  the list back with one of the three beside each name.
+  - English: "[Importer] asked us to make sure your FDA registration is renewed before December 31 at 11:59 PM Eastern, so
+    your next shipment clears. Could you send me the FDA's confirmation, or a screenshot of it? If it isn't renewed yet, we
+    can do it with you on a short call today for $99, or you can do it free on the FDA's site."
+  - 中文："[进口商] 请我们确认贵司的 FDA 注册已在 12 月 31 日前续期，以便下一批货顺利清关。能否把 FDA 的续期确认信息或截图发给我？
+    如果还没续，我们今天就能在一次简短通话中帮您办好，99 美元一处；您也可以在 FDA 官网免费自行办理。"
+  - Italiano: "[Importatore] ci ha chiesto di verificare che la vostra registrazione FDA sia rinnovata entro il 31 dicembre
+    alle 23:59, ora di New York, così la prossima spedizione passa senza problemi. Può inviarmi la conferma della FDA, o uno
+    screenshot? Se non è ancora rinnovata, possiamo farlo insieme oggi in una breve chiamata per 99 dollari, oppure può farlo
+    gratis sul sito della FDA."
 - 2026-12-24, evening: the first screen shows the finished form before it asks for anything. An American city typed in its box
   brings that city's own: the health departments of Los Angeles County, Orange County, San Francisco, Houston, Austin, Las
   Vegas, Boston and Fulton County, Seattle's business license, Florida's restaurant license, the state registrations of New
@@ -60,7 +100,6 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
   confirmed, /stats prints the count on a line of its own; it is never added to the licenses. Rule learned: against expediters, don't claim to be cheaper. A restaurant's eleven licenses
   come to $3,339, inside PermitPlace's $2,000 to $7,500. Say what comes with it: the agency's own sentence
   beside each rule, a price due when the agency approves, and the renewals after.
-
 - 2026-12-18: food trucks, where Placetta files itself (no partner, no licensed filer: the owner signs, Odelia prepares). The vehicle's own health permit is in the library for Texas (state, DSHS), Florida (state, DBPR), Los Angeles County, New York City (license and unit permit; street permits are waitlisted, Restricted Area ones aren't), Chicago, King County (Seattle, Bellevue), Southern Nevada (Las Vegas, Henderson) and Maricopa County (Phoenix), each quoted from the agency's page (src/forms/mobileFood.ts). 23 city guides and a business hub; Odelia's truck plans in those places now claim the permit instead of abstaining. Next: Denver, Portland, the other California counties, Atlanta, Philadelphia, DC.
 
 - 2026-12-18: availability, not a wave. European businesses entering the US can read the ten questions they ask first

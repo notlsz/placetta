@@ -49,8 +49,8 @@ export const hantScript = js => toHant(js);
  *  without .html, that have no Traditional file. */
 export const hantOnOpen = (text, none) => (!none?.size ? text : text.replace(/\/guides\/zh-hant(\/[a-z0-9\/-]+?)(\.html)?(#[\w-]*)?(?=["&\\])/g, (m, p, x = "") => (none.has("/guides/zh" + p) || none.has(`/guides/zh${p}.html`) ? `/guides/zh${p}${x}#script=hant` : m)));
 
-/** A data file the Traditional page reads (the landing's plan files, site/guides/plan/*.hant.json): its Chinese in
- *  Traditional, its links to the Traditional guides. */
+/** A data file the Traditional page reads (the plans' index and the wall's rows, site/guides/plan/*.hant.json): its Chinese
+ *  in Traditional, its links to the Traditional guides. A city's own file holds both (src/site/planLink.ts, inHant). */
 export const hantData = (json, none) => hantOnOpen(toHant(json).replace(/\/guides\/zh(?=[\/"])/g, "/guides/zh-hant"), none);
 
 /** The Traditional address of a Simplified one: /zh → /zh-hant, /guides/zh/… → /guides/zh-hant/…; anything else unchanged. */
@@ -79,10 +79,10 @@ export function hantPage(html, { zhPath, origin }) {
   // the pay page is one page in every script: a link from here opens it in Traditional (site/hant.js reads the hash)
   h = h.replace(/href="\/start\?lang=zh"/g, 'href="/start?lang=zh#script=hant"');
   h = h.replace(new RegExp(`(${esc(origin)}|href="|href=&quot;)/guides/zh(?=[/"#?&])`, "g"), "$1/guides/zh-hant");
-  // the FDA renewal has its own Traditional page (scripts/seo/fda.mjs)
-  h = h.replaceAll('href="/zh/fda-renewal"', 'href="/zh-hant/fda-renewal"');
-  // and so does why Placetta (scripts/seo/why.mjs)
-  h = h.replaceAll('href="/zh/why"', 'href="/zh-hant/why"');
+  // a page of its own has its Traditional twin: what is sold on one (scripts/seo/fda.mjs, scripts/seo/delaware.mjs), and why
+  // Placetta (scripts/seo/why.mjs)
+  h = h.replace(/href="\/zh\/(fda-renewal|fda-registration|delaware|why)"/g, 'href="/zh-hant/$1"');
+  h = h.replace(/href="\/zh\/plan(?=["?#])/g, 'href="/zh-hant/plan');   // the free plan, on the business and city it names
   // a guide's own script, in Traditional (buildGuides writes it)
   h = h.replace(/src="\/guides\/guides\.js"/, 'src="/guides/guides.hant.js"');
   h = h.replace(/data-index="\/guides\/search-zh\.json"/, 'data-index="/guides/search-zh-hant.json"');

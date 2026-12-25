@@ -112,7 +112,7 @@
     const w = W[lang], opts = [...sel.options].filter(o => o.value), cur = sel.value;
     // beside a destination, what this passport needs there: the answer, before it is chosen
     const V = window.vzVisa, who = sel.matches("[data-to]") && V && V.data() ? V.from() : "";
-    const what = code => { const x = who && V.way(code, who, V.us()); return x ? `<span class="vp-w vp-w-${x.k}">${esc(V.say(x, lang === "zh" ? 1 : 0, true))}</span>` : ""; };
+    const what = code => { const x = who && V.way(code, who, V.has()); return x ? `<span class="vp-w vp-w-${x.k}">${esc(V.say(x, lang === "zh" ? 1 : 0, true))}</span>` : ""; };
     const row = (o, i, why) => `<li role="option" id="vp${uid}-${i}" data-v="${o.value}" aria-selected="${o.value === cur}">${pic(o.value)}<span class="vp-n">${esc(o.textContent)}${why ? `<small>${esc(why)}</small>` : ""}</span>${what(o.value)}${o.value === cur ? '<svg class="vp-ok" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ""}</li>`;
     const head = t => `<li class="vp-h" role="presentation">${esc(t)}</li>`;
     let i = 0, html = "";
@@ -263,6 +263,8 @@
     return [...score].sort((a, b) => b[1] - a[1]).map(x => x[0]);
   };
   window.vzPic = pic;
+  // the address of a place's own picture, for the globe to stand it there (a flag on a pole it isn't)
+  window.vzPicOf = code => { const c = code === "MAC" ? "mo" : code.toLowerCase(); return ICON.has(c) ? `/img/visas/i-${c}.webp` : null; };
   document.addEventListener("pointerdown", e => { if (open && !open.pop.contains(e.target) && !open.btn.contains(e.target)) close(); });
   addEventListener("resize", () => { if (open && !matchMedia("(max-width:699px)").matches) document.documentElement.classList.remove("vp-lock"); });
   // the page's language switch hides one card and shows the other

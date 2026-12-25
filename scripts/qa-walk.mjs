@@ -335,6 +335,8 @@ function listen(page, w, combo) {
 }
 
 /* -------------------------------- the preview's account -------------------------------- */
+/** The button under a sign-up question: on the desk (src/Desk.tsx), or on the card a plan with no form to show asks on. */
+const ANSWER = "form.onb button[type=submit], form.dk-ask button[type=submit]";
 async function signUp(p, w, { email = "qa@example.com", line, answers = true, notFormed = false, skip = false } = {}) {
   await p.goto(w.base);
   const appear = (sel, ms = 15000) => p.locator(sel).first().waitFor({ timeout: ms }).then(() => true, () => false);
@@ -362,15 +364,16 @@ async function signUp(p, w, { email = "qa@example.com", line, answers = true, no
     else await p.waitForTimeout(400);
   }
   if (!(await appear("#onb-legal"))) return null;
-  if (notFormed) await p.locator(".onb-pair .chip").click();
-  // the last screen asks one question at a time (src/cloud/MoreStep.tsx): the legal name, the owner, the address
-  if (answers) for (const [id, v] of notFormed ? [["#onb-owner", "Mei Chen"], ["#onb-address", "1 N First St, San Jose, CA 95113"]] : [["#onb-legal", "Lucky Leaf Tea LLC"], ["#onb-owner", "Mei Chen"], ["#onb-address", "1 N First St, San Jose, CA 95113"]]) {
+  if (notFormed) { await p.locator(".onb-pair .chip, .dk-ask .lnk.quiet").first().click(); await p.waitForTimeout(300); }
+  // the last screen asks one question at a time beside the first form (src/cloud/MoreStep.tsx): the legal name, or the one
+  // it will have; the owner; the address
+  if (answers) for (const [id, v] of notFormed ? [["#onb-planned", "Lucky Leaf Tea LLC"], ["#onb-owner", "Mei Chen"], ["#onb-address", "1 N First St, San Jose, CA 95113"]] : [["#onb-legal", "Lucky Leaf Tea LLC"], ["#onb-owner", "Mei Chen"], ["#onb-address", "1 N First St, San Jose, CA 95113"]]) {
     if (!(await appear(id, 5000))) break;
     await p.fill(id, v);
-    if (id !== "#onb-address") { await p.click("form.onb button[type=submit]"); await p.waitForTimeout(200); }
+    if (id !== "#onb-address") { await p.click(ANSWER); await p.waitForTimeout(300); }
   }
   const t0 = Date.now();
-  if (skip) await p.locator(".onb-skipall").click(); else await p.click("form.onb button[type=submit]");
+  if (skip) await p.locator(".onb-skipall").click(); else await p.click(ANSWER);
   // Home, with the plan on it
   await p.locator("main.content h1").first().waitFor({ timeout: 15000 }).catch(() => {});
   return Date.now() - t0;
@@ -519,11 +522,11 @@ flow("signup-one-line", ["preview"], async w => {
   for (const [id, v] of [["#onb-legal", "Lucky Leaf Tea LLC"], ["#onb-owner", "Mei Chen"], ["#onb-address", "1 N First St, San Jose, CA 95113"]]) {
     await p.locator(id).waitFor({ timeout: 5000 }).catch(() => {});
     await p.fill(id, v);
-    if (id !== "#onb-address") { await p.click("form.onb button[type=submit]"); await p.waitForTimeout(200); }
+    if (id !== "#onb-address") { await p.click(ANSWER); await p.waitForTimeout(300); }
   }
   const t0 = Date.now();
-  await p.click("form.onb button[type=submit]");
-  const ein = p.locator(".dtn, .appr", { hasText: /EIN|Employer Identification|雇主识别/ }).first();
+  await p.click(ANSWER);
+  const ein = p.locator(".desk-home .dk, .dtn, .appr", { hasText: /EIN|Employer Identification|雇主识别/ }).first();
   const ok = await ein.waitFor({ timeout: 8000 }).then(() => true, () => false);
   const ms = Date.now() - t0;
   await w.look("home after sign-up");
@@ -591,6 +594,37 @@ flow("signup-existing-stores", ["preview"], async w => {
   await w.expect(await p.locator("main.content h1").count(), "no Home after turning the store check into a plan");
 });
 
+/* Home's first minute (src/Desk.tsx), for someone who skipped the questions at sign-up: three answers given beside the form
+   they fill finish the first application. On a phone with its browser's bars showing (664 px high) each question stands
+   whole with its button: until 2026-12-25 Next was under the chat bar. The store is in another town than the first line. */
+flow("signup-first-answers", ["preview"], async w => {
+  const p = w.p;
+  if ((await signUp(p, w, { email: `desk-${Date.now()}@example.com`, line: w.L("Milk tea shop in Los Angeles, CA", "奶茶店，加州洛杉矶"), skip: true })) == null) return w.record("step", "couldn't reach the second screen to skip it");
+  await w.skipTour();
+  if (w.phone) await p.setViewportSize({ width: p.viewportSize().width, height: 664 });
+  const box = p.locator(".dk-ask #dk-in");
+  if (!(await w.expect(await box.waitFor({ timeout: 15000 }).then(() => true, () => false), "Home asks nothing beside the form after Skip"))) return;
+  const written = async () => Number((/\d+/.exec(await p.locator(".dk-cap span").first().innerText().catch(() => "")) ?? ["0"])[0]);
+  let had = await written();
+  for (const [said, v] of [["legal name", "Lucky Leaf Tea LLC"], ["owner", "Mei Chen"], ["address", "500 W Main St, Alhambra CA 91801"]]) {
+    if (w.phone) {
+      const low = await p.evaluate(() => { const go = document.querySelector(".dk-ask button[type=submit]")?.getBoundingClientRect().bottom ?? 9999, over = [...document.querySelectorAll(".dockbar .c-edge, nav")].map(e => e.getBoundingClientRect()).filter(r => r.width > innerWidth * .6 && r.top > innerHeight / 2).map(r => r.top); return Math.round(go - Math.min(innerHeight, ...over)); });
+      await w.expect(low <= 0, `the ${said} question's button is ${low}px below a short phone's first screen`);
+    }
+    await box.fill(v); await p.waitForTimeout(700); await w.look(`the ${said}, on the form as it's typed`);
+    await p.locator(".dk-ask button[type=submit]").click(); await p.waitForTimeout(1400);
+    const n = await written();
+    await w.expect(n > had, `the ${said} wrote nothing on the form: ${had} lines, then ${n}`);
+    had = n;
+  }
+  await w.look("the first application is ready");
+  await w.expect(await p.locator(".dk-ready .dk-act .pill.ink").count(), "three answers didn't finish the first application");
+  await w.see(w.L("The store is in Alhambra", "门店在阿罕布拉"), "Home doesn't say the store's town changed the list");
+  await p.locator(".dk-act .pill.ink").first().click();
+  await w.expect(await p.locator(".ap-desk :is(.sv, .sp)").first().waitFor({ timeout: 8000 }).then(() => true, () => false), "the approval doesn't show the form itself");
+  await w.look("the approval, beside the form");
+});
+
 /** The free store check (in sign-up, on Stores and on the website): two stores, what each holds, then the gaps.
  *  Leaves it on the results, where the caller applies them (or not). */
 async function storeCheck(w, within = "") {
@@ -625,16 +659,18 @@ async function storeCheck(w, within = "") {
 }
 
 /* ---------- Home ---------- */
+/** The one thing that's next: on the desk since Dec 24 (src/Desk.tsx), on a card before it. */
+const NEXT = ".desk-home .dk, .dtn";
 flow("home-needs-you", ["sample"], async w => {
   const p = w.p;
   await w.go("");
   await w.look("home");
   // The simple Home (since Dec 3) shows one card at a time, and Later (Skip, on a document) brings the next one up; the
   // classic Home listed them behind "See all". The walk still looked for the list and found nothing (Dec 9).
-  const simple = async () => (await p.locator(".dtn").count()) > 0;
+  const simple = async () => (await p.locator(NEXT).count()) > 0;
   const bringUp = async re => {
-    for (let i = 0; i < 12 && !re.test(await p.locator(".dtn").first().innerText().catch(() => "")); i++) {
-      const later = p.locator(".dtn-act button").filter({ hasText: new RegExp(`^(${w.L("Later|Skip", "稍后|跳过")})$`) });
+    for (let i = 0; i < 12 && !re.test(await p.locator(NEXT).first().innerText().catch(() => "")); i++) {
+      const later = p.locator(".dk-act button, .dtn-act button").filter({ hasText: new RegExp(`^(${w.L("Later|Skip", "稍后|跳过")})$`) });
       if (!(await later.count())) break;
       await later.first().click(); await p.waitForTimeout(250);
     }
@@ -650,7 +686,7 @@ flow("home-needs-you", ["sample"], async w => {
   };
   const sign = new RegExp(w.L("sign permit", "招牌许可"), "i");
   let card;
-  if (await simple()) { await bringUp(sign); card = p.locator(".dtn").filter({ hasText: sign }).first(); }
+  if (await simple()) { await bringUp(sign); card = p.locator(NEXT).filter({ hasText: sign }).first(); }
   else {
     await w.tap(new RegExp("^" + w.L("See all", "查看全部")), { optional: true, what: "See all in Waiting on you" });
     card = p.locator(".appr").filter({ hasText: sign }).first();
@@ -685,7 +721,7 @@ flow("home-needs-you", ["sample"], async w => {
   await w.go("");
   const upName = new RegExp(`^(${w.L("Upload|Photo or file", "上传|拍照或上传")})`);
   let up;
-  if (await simple()) { await bringUp(new RegExp(w.L("Photo or file", "拍照或上传"))); up = p.locator(".dtn").filter({ has: p.getByRole("button", { name: upName }) }).first(); }
+  if (await simple()) { await bringUp(new RegExp(w.L("Photo or file", "拍照或上传"))); up = p.locator(NEXT).filter({ has: p.getByRole("button", { name: upName }) }).first(); }
   else up = p.locator(".appr").filter({ has: p.getByRole("button", { name: upName }) }).first();
   if (await w.expect(await up.count(), "no Upload card in Needs you")) {
     const fc = p.waitForEvent("filechooser", { timeout: 10000 }).catch(() => null);
@@ -847,14 +883,18 @@ flow("home-sections", ["sample", "preview"], async w => {
  *  Get a visa, Trademark) opens its sheet or page. */
 async function simpleHome(w) {
   const p = w.p;
-  await w.expect(await p.locator("main .hm-hello h1").filter({ visible: true }).count(), "Home has no headline");
-  if (await w.tap(p.locator("main .win-see"), { optional: true, what: "the win's link" })) {
+  await w.expect(await p.locator("main #dk-q, main .hm-hello h1").filter({ visible: true }).count(), "Home has no headline");
+  // every form in the plan is a sheet on the desk, and each opens its application
+  const sheets = p.locator("main .dk-sheets button"), nSheets = await sheets.count();
+  if (w.combo.build === "sample") await w.expect(nSheets >= 6, `Home shows ${nSheets} of the plan's forms`);
+  if (nSheets) { await sheets.first().click(); await p.waitForTimeout(500); await w.look("a sheet opened"); await w.expect(await w.dialogOpen(), "a sheet on Home opened nothing"); await w.close(); await w.go(""); }
+  if (await w.tap(p.locator("main .win-see, main .dk-shelf-say .lnk").filter({ hasText: new RegExp(w.L("is in\\.", "已办好")) }), { optional: true, what: "the win's link" })) {
     await w.look("the win's license");
     await w.expect(await w.dialogOpen(), "the win's link opened nothing");
     await w.close();
   }
   await w.go("");
-  if (await w.tap(p.locator("main .hm-after .lnk"), { optional: true, what: "See the full list" })) {
+  if (await w.tap(p.locator("main .hm-after .lnk, main .dk-shelf-say .lnk").filter({ hasText: new RegExp(w.L("full list|every license", "查看全部")) }), { optional: true, what: "See the full list" })) {
     await p.waitForTimeout(400); await w.look("the full list");
     await w.expect(/\/permits\/?$/.test(new URL(p.url()).pathname), `"See the full list" went to ${new URL(p.url()).pathname}`);
   }
@@ -870,7 +910,8 @@ async function simpleHome(w) {
   await w.go("");
   const starts = () => p.locator("main .hm-start button").filter({ visible: true });
   const ns = await starts().count();
-  await w.expect(ns >= 4, `Home has ${ns} quick starts`);
+  // (a new business's first run has one thing to do and no quick starts under it: src/pages.tsx, Dec 24)
+  await w.expect(ns >= 4 || (w.combo.build !== "sample" && !ns), `Home has ${ns} quick starts`);
   for (let i = 0; i < ns; i++) {
     await w.go("");
     const b = starts().nth(i), label = (await b.innerText().catch(() => "")).trim(), before = p.url();

@@ -1,0 +1,40 @@
+/* The agency's form on its desk (src/SheetView.tsx). The page is laid out in the PDF's own points and moved by one
+   transform, the camera; the ink is letters over it in the blue a form is filled in, the same as on the website's sheet. */
+.sv { position: relative; overflow: hidden; border-radius: 18px; background: #EDEEEB; isolation: isolate; contain: strict; }
+:root[data-theme="dark"] .sv { background: #14181D; }
+.sv-page { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #fff; border-radius: 3px; box-shadow: 0 1px 2px rgba(20, 32, 50, .12), 0 14px 34px -12px rgba(20, 32, 50, .28); opacity: 0; transition: transform .72s cubic-bezier(.3, .1, .16, 1), opacity .3s ease; }
+.sv.on .sv-page { opacity: 1; }
+.sv-pic, .sv-pic > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 3px; }
+.sv-lit { position: absolute; border-radius: 2px; background: #F6E09A; mix-blend-mode: multiply; pointer-events: none; animation: sv-in .32s ease both; }
+.sv-inks { position: absolute; inset: 0; pointer-events: none; color: #1B3FC4; font: 500 10px/1 Helvetica, Arial, sans-serif; }
+.sv-ink { position: absolute; white-space: pre; line-height: 1.2; }
+.sv-comb { display: flex; } .sv-comb b { flex: none; font-weight: 500; text-align: center; }
+.sv-tick { position: absolute; overflow: visible; fill: none; stroke: #1B3FC4; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sv-hand { position: absolute; box-sizing: border-box; display: flex; align-items: center; overflow: hidden; padding: 0 3px; border-radius: 2px; background: #FBEDB9; color: #6B5410; font: 500 7px/8px Helvetica, Arial, sans-serif; font-style: normal; white-space: nowrap; mix-blend-mode: multiply; }
+.sv-hand.tall { align-items: flex-start; padding-top: 3px; } .sv-hand.tick { margin: -1.5px; padding: 1.5px; box-sizing: content-box; }
+/* her letters follow her: uncovered left to right, one after another */
+.sv-ink.new { animation: sv-write var(--took) steps(var(--n)) var(--late) both; }
+.sv-tick.new { stroke-dasharray: 13; animation: sv-draw var(--took) ease-out var(--late) both; }
+@keyframes sv-write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -4px -20% 0); } }
+@keyframes sv-draw { from { stroke-dashoffset: 13; } to { stroke-dashoffset: 0; } }
+@keyframes sv-in { from { opacity: 0; } }
+.sv-od { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; }
+.sv-od i { position: absolute; left: 0; top: 0; transform: scale(var(--s)) translate(2px, -30px); transform-origin: 0 0; }
+/* a line you can take: its box answers to the finger */
+.sv-hit { position: absolute; margin: 0; padding: 0; border: 0; border-radius: 2px; background: none; cursor: text; }
+.sv-hit:hover { background: rgba(77, 115, 163, .12); }
+.sv-turn { position: absolute; left: 50%; bottom: 10px; z-index: 2; display: flex; align-items: center; gap: 2px; height: 32px; padding: 0 4px; border-radius: 99px; background: rgba(255, 255, 255, .94); box-shadow: 0 2px 10px rgba(20, 32, 50, .16); color: #333; font-size: 12.5px; white-space: nowrap; transform: translateX(-50%); }
+.sv-turn button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.sv-turn button:hover:not(:disabled) { background: rgba(20, 32, 50, .07); } .sv-turn button:disabled { opacity: .3; cursor: default; }
+.sv-turn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* the page before it's drawn: a sheet of paper, nothing pretending to be printed on it */
+.sv-wait { position: absolute; left: 20px; right: 20px; top: 20px; bottom: -40px; border-radius: 3px; background: #fff; box-shadow: 0 1px 2px rgba(20, 32, 50, .12); }
+@media (max-width: 480px) { .sv { border-radius: 14px; } .sv-wait { left: 10px; right: 10px; top: 10px; } }
+@media (prefers-reduced-motion: reduce) { .sv-page { transition: opacity .2s ease; } .sv-lit { animation: none; } .sv-ink.new, .sv-tick.new { animation: none; } }
+/* the form to read through (SheetPages): the page itself scrolls, nothing moves by itself */
+.sp { position: relative; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; background: #EDEEEB; outline: 0; }
+:root[data-theme="dark"] .sp { background: #14181D; }
+.sp:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.sp-page { position: relative; overflow: hidden; border-radius: 3px; background: #fff; box-shadow: 0 1px 2px rgba(20, 32, 50, .12), 0 14px 34px -14px rgba(20, 32, 50, .28); }
+.sp-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.sp-in > * { opacity: 0; transition: opacity .25s ease; } .sp-page.on .sp-in > * { opacity: 1; }

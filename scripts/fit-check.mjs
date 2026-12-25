@@ -30,6 +30,8 @@
                illustration marked to bleed off the edge (data-bleed, the cards around Finances' start)
      text      text that runs out of its own box without an ellipsis
      strip     a drawer or dialog whose content scrolls in a box under half its height while the rest stands still
+     logo      a logo drawn short of a piece: cut by its own window, by a box over it or by the screen, or squeezed
+               (scripts/logo-measure.mjs; the founder's phone, Dec 25)
      moves     what a flow says holds still while a control is worked, and didn't: the button that goes to the next
                license ran out from under the pointer when a longer line pushed it down (Dec 23)
    Findings go to <out>/findings.json, with a screenshot of each page that has any, the offenders outlined.
@@ -66,6 +68,7 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { logoFaults } from "./logo-measure.mjs";
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
@@ -639,6 +642,8 @@ function align(INDENT_OK) {
     if (!shown(el)) continue;
     const s = css(el);
     if (!((/flex/.test(s.display) && s.flexDirection.startsWith("row") && s.flexWrap === "wrap") || /grid/.test(s.display))) continue;
+    // a list read down its columns (a plan's licenses, 1 to 8 and 9 to 15) ends its first column one lower: nothing is orphaned
+    if (/grid/.test(s.display) && s.gridAutoFlow.startsWith("column")) continue;
     const items = kids(el).filter(inFlow);
     if (items.length < 3 || new Set(items.map(k => `${k.tagName}.${[...k.classList].sort().join(".")}`)).size !== 1) continue;
     const rows = [];
@@ -657,6 +662,8 @@ function align(INDENT_OK) {
 
 /* -------------------------------- getting around -------------------------------- */
 const settle = p => p.waitForTimeout(450);
+/** The button under a sign-up question: on the desk (src/Desk.tsx), or on the card a plan with no form to show asks on. */
+const ANSWER = "form.onb button[type=submit], form.dk-ask button[type=submit]";
 const tourOff = async p => { const s = p.locator(".tour-skip"); if (await s.count() && await s.first().isVisible()) { await s.first().click(); await settle(p); } };
 const open = async (p, path) => {
   await p.goto(URL_ + path); await p.waitForLoadState("networkidle").catch(() => {});
@@ -667,6 +674,8 @@ const open = async (p, path) => {
 };
 /** Finances at one of its steps (the start, the goals, linking, the page itself): the step is kept in this browser, so
  *  it's set before the page opens. */
+/** Home's next thing, n presses of Later on. */
+const later = async (p, n) => { await open(p, ""); for (let i = 0; i < n; i++) { const l = p.locator(".dk-act .lnk.quiet").last(); if (!(await l.count())) return false; await l.click(); await settle(p); } return true; };
 const finances = async (p, stage) => {
   await p.goto(URL_);
   await p.evaluate(st => { try { localStorage.setItem("placetta-finances:sample", JSON.stringify({ stage: st, goals: ["accounts", "where"] })); } catch { /* storage blocked */ } }, stage);
@@ -791,6 +800,13 @@ const STATES = [
     await btn.first().click(); await settle(p);
     return (await p.locator(".vl-wrap .menu").count()) > 0;
   } },
+  /* the desk (src/Desk.tsx, Dec 24): each kind of thing it holds, one press of Later after another; an approval beside its
+     message and beside a filing's lines; an application open on its own form, and one line of it being answered */
+  ...[1, 2, 4].map(n => ({ name: "desk-later-" + n, go: p => later(p, n) })),
+  { name: "desk-approve-text", go: async p => { await open(p, ""); return click(p, ".dk-act .dtn-go"); } },
+  { name: "desk-approve-lines", go: async p => (await later(p, 4)) && click(p, ".dk-act .dtn-go") },
+  { name: "desk-application", go: async p => { await open(p, ""); return (await click(p, ".dk-sheets [data-app=edd] button")) && !!(await p.locator(".sp[data-ready], .lp .sv[data-ready]").first().waitFor({ timeout: 12000 }).then(() => 1, () => 0)); } },
+  { name: "desk-line", go: async p => { await open(p, ""); if (!(await click(p, ".dk-sheets [data-app=edd] button"))) return false; await p.locator(".sp[data-ready], .lp .sv[data-ready]").first().waitFor({ timeout: 12000 }).catch(() => 0); const l = p.locator(".sv-hit").nth(2); if (!(await l.count())) return false; await l.click({ force: true }); await settle(p); return (await p.locator(".lp.on").count()) > 0; } },
   { name: "ws-menu", go: async p => { await open(p, ""); const w = p.locator("button.wsname:not(:disabled)"); if (!(await w.count())) return false; return viaMenu(p, "button.wsname"); } },
   /* Home's starts and the sheet each opens (src/StartSheet.tsx; the founder, 2026-12-09: licenses, permits, trademarks,
      patents, EIN and ITIN): the patent's three fees on one line, the ITIN's two choices, the trademark's and the visa's */
@@ -1020,6 +1036,7 @@ async function record(p, W, name) {
   const ATTR = ALIGN ? "data-al" : "data-fit";
   await p.evaluate(a => document.querySelectorAll(`[${a}]`).forEach(e => e.removeAttribute(a)), ATTR);
   const { out: found, notes } = ALIGN ? { out: await p.evaluate(align, INDENT_OK), notes: [] } : await p.evaluate(check, SIDEWAYS_OK);
+  if (!ALIGN) for (const x of (await p.evaluate(logoFaults)).faults) found.push({ kind: "logo", sel: x.who, text: x.fault, detail: `${x.how}, at ${x.at.join(", ")}` });
   for (const [sel, at] of stood) if (at.size > 1) found.push({ kind: "moves", sel, text: "", detail: `stood at ${[...at].sort((x, y) => x - y).join(", ")} px as it was worked` }); stood.clear();
   for (const f of found) { const k = (byKind[f.kind] ??= {}); k[W] = (k[W] ?? 0) + 1; }
   for (const n of notes) scrolls.push({ page: name, width: W, ...n });
@@ -1104,9 +1121,9 @@ async function gate(W) {
     ["paywall", async () => {
       await p.evaluate(() => sessionStorage.setItem("placetta-preview-paywall", "1"));
       for (const [id, v] of [["#onb-owner", "Mei Chen"], ["#onb-address", "18800 Colima Rd, Rowland Heights, CA 91748"]]) {
-        await p.click("form.onb button[type=submit]"); await p.locator(id).waitFor({ timeout: 5000 }); await p.fill(id, v);
+        await p.click(ANSWER); await p.locator(id).waitFor({ timeout: 5000 }); await p.fill(id, v);
       }
-      await p.click("form.onb button[type=submit]");
+      await p.click(ANSWER);
       await p.locator(".pay").first().waitFor({ timeout: 15000 }); await settle(p); return true;
     }],
   ];

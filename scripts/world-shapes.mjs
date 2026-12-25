@@ -6,11 +6,14 @@
    and Mayotte from France, Svalbard from Norway, the Caribbean Netherlands from the Netherlands), because each has an entry
    rule of its own. Northern Cyprus and Somaliland are drawn with Cyprus and Somalia, and Crimea with Ukraine: the entry rules
    on /visas are those governments'.
-   node scripts/world-shapes.mjs writes site/data/world.json; --check exits 1 when the file isn't what this makes, or a
-   place on /visas has no point. */
+   node scripts/world-shapes.mjs writes site/data/world.json and site/data/world-fine.json; --check exits 1 when a file isn't
+   what this makes, or a place on /visas has no point. */
 import { readFileSync, writeFileSync } from "node:fs";
 
-const FILE = "site/data/world.json", Q = 20 /* steps in a degree */, TOL = 0.13 /* degrees a border may move */, SPECK = 0.09 /* square degrees */;
+/* Two sizes: the light one the page starts with (and finds a tapped place on), and the fine one the lit globe is cut from
+   (site/globe-gl.js), fetched after it. q: steps in a degree; tol: degrees a border may move; speck: square degrees */
+const SIZES = [{ file: "site/data/world.json", q: 20, tol: 0.13, speck: 0.09 }, { file: "site/data/world-fine.json", q: 50, tol: 0.042, speck: 0.01, fine: true }];
+let TOL = 0;
 const topo = JSON.parse(readFileSync("node_modules/world-atlas/countries-50m.json", "utf8"));
 const visas = JSON.parse(readFileSync("site/data/visas.json", "utf8"));
 const PLACES = [...visas.places.map((p) => p.code), ...visas.more.map((m) => m[0])];
@@ -24,7 +27,7 @@ const SPLIT = [["FR", -56, 1, -50, 7, "GF"], ["FR", -62, 15.6, -60.9, 16.8, "GP"
 // places with no shape in the source
 const POINT = { GI: [-5.35, 36.14], TV: [179.2, -8.52], TK: [-171.85, -9.17], BV: [3.36, -54.42], UM: [-177.38, 28.2], CX: [105.63, -10.49], CC: [96.83, -12.17], GP: [-61.55, 16.25], MQ: [-61, 14.65], RE: [55.53, -21.12], YT: [45.15, -12.82], BQ: [-68.27, 12.18] };
 // where a hand would put its finger, when the middle of the largest piece isn't it
-const PIN = { US: [-98.5, 39.5], CA: [-106, 56], RU: [95, 61], NO: [9.5, 61.5], NZ: [172, -42], MY: [102, 4], ID: [113.9, -1.5], CL: [-71, -33], GB: [-1.8, 53], FR: [2.5, 46.6], JP: [138, 36.3], VN: [106, 16], HR: [16, 45.4], KI: [173, 1.4], FJ: [178, -17.8], AQ: [0, -85], SJ: [16, 78.7], GS: [-36.8, -54.4], TF: [69.3, -49.3], PH: [122, 14], PT: [-8, 39.6], ES: [-3.7, 40], EC: [-78.5, -1.6], IT: [12.6, 42.8] };
+const PIN = { AQ: [0, -85], US: [-98.5, 39.5], CA: [-106, 56], RU: [95, 61], NO: [9.5, 61.5], NZ: [172, -42], MY: [102, 4], ID: [113.9, -1.5], CL: [-71, -33], GB: [-1.8, 53], FR: [2.5, 46.6], JP: [138, 36.3], VN: [106, 16], HR: [16, 45.4], KI: [173, 1.4], FJ: [178, -17.8], AQ: [0, -85], SJ: [16, 78.7], GS: [-36.8, -54.4], TF: [69.3, -49.3], PH: [122, 14], PT: [-8, 39.6], ES: [-3.7, 40], EC: [-78.5, -1.6], IT: [12.6, 42.8] };
 
 const { scale: [sx, sy], translate: [tx, ty] } = topo.transform;
 /** A line that steps over the date line keeps counting (181, not -179), so Chukotka and Fiji stay one piece. */
@@ -61,11 +64,17 @@ const polys = {};   // place -> polygons, each [outer ring, ...holes] as arc num
 for (const g of topo.objects.countries.geometries) {
   const name = g.properties.name; let cc = NAMED[name] ?? (name === "Indian Ocean Ter." ? "IOT" : N[g.id]);
   if (!cc && name !== "Siachen Glacier") throw new Error("no place for " + g.id + " " + name);
-  for (const poly of g.type === "Polygon" ? [g.arcs] : g.arcs ?? []) {
+  for (const whole of g.type === "Polygon" ? [g.arcs] : g.arcs ?? []) {
+    // the source draws the pole itself as Antarctica's outer line and the coast as a hole in it: the mainland was left out as a
+    // speck until 2026-12-25. The coast is the outline; it goes once round the world and closes on itself
+    const poly = whole.filter((r) => points(r).some(([, y]) => Math.abs(y) < 89.5)); if (!poly.length) continue;
     const [mx, my] = middle(points(poly[0])), s = SPLIT.find(([from, w, so, e, n]) => from === cc && mx > w && mx < e && my > so && my < n);
     (polys[s ? s[5] : cc ?? "-"] ??= []).push(poly);
   }
 }
+let bad = 0;
+for (const { file: FILE, q: Q, tol, speck: SPECK, fine } of SIZES) {
+TOL = tol;
 const arcs = [], at = new Map();
 const use = (i) => { const k = i < 0 ? ~i : i; if (!at.has(k)) { at.set(k, arcs.length); arcs.push(thin(raw[k])); } const n = at.get(k); return i < 0 ? ~n : n; };
 const shapes = {}, pins = {};
@@ -80,9 +89,10 @@ const lost = PLACES.filter((c) => !pins[c]);
 if (lost.length) throw new Error("no point on the globe for " + lost.join(" "));
 // each border as steps from the last point, in twentieths of a degree
 const steps = arcs.map((a) => { let x = 0, y = 0; const o = []; a.forEach(([lng, lat], i) => { const X = Math.round(lng * Q), Y = Math.round(lat * Q); if (i && X === x && Y === y && i < a.length - 1) return; o.push(X - x, Y - y); x = X; y = Y; }); return o; });
-const out = JSON.stringify({ q: Q, arcs: steps, shapes, pins: Object.fromEntries(PLACES.map((c) => [c, pins[c].map((v, i) => Math.round(v * (i === 2 ? 100 : 10)) / (i === 2 ? 100 : 10))])) }) + "\n";
+const out = JSON.stringify(fine ? { q: Q, arcs: steps, shapes } : { q: Q, arcs: steps, shapes, pins: Object.fromEntries(PLACES.map((c) => [c, pins[c].map((v, i) => Math.round(v * (i === 2 ? 100 : 10)) / (i === 2 ? 100 : 10))])) }) + "\n";
 if (process.argv.includes("--check")) {
   let had = ""; try { had = readFileSync(FILE, "utf8"); } catch { /* not made yet */ }
-  if (had !== out) { console.error(`${FILE} is not what scripts/world-shapes.mjs makes: run npm run site:world`); process.exit(1); }
-  console.log(`${FILE}: current, ${PLACES.length} places`);
+  if (had !== out) { console.error(`${FILE} is not what scripts/world-shapes.mjs makes: run npm run site:world`); bad = 1; } else console.log(`${FILE}: current, ${PLACES.length} places`);
 } else { writeFileSync(FILE, out); console.log(`${FILE}: ${Object.keys(shapes).length} shapes, ${PLACES.length} places, ${steps.reduce((n, a) => n + a.length / 2, 0)} points, ${(out.length / 1024).toFixed(0)} KB`); }
+}
+process.exit(bad);

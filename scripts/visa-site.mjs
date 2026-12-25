@@ -12,8 +12,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 const out = join(mkdtempSync(join(tmpdir(), "visa-site-")), "v.mjs");
-await build({ stdin: { contents: `export { visaRoutes, visaCountryName, VISIT_COUNTRIES, adviserRule } from "./src/visas/index.ts"; export { TERRITORIES, VIA, US_FEDERAL } from "./src/visas/territories.ts"; export { VISA_PORTAL_OF, VISA_PORTAL_URL } from "./src/forms/visaPortals.ts"; export { allCountries } from "./src/geo/allCountries.ts"; export { ARRIVAL_CARDS } from "./src/visas/arrival.ts"; export { GOV_SAYS, PASSPORT_AS, PLACE_AS, PERMITS, ETA_PAGE, EEA, US_VISA } from "./src/visas/need.ts"; export { visaMarks, NOT_SOLD, visaKind, visaPrice, VISA_PRICES, NGO_OFF } from "./src/visas/sell.ts"; export { EMBARGO } from "./src/geo/world.ts";`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "silent" });
-const { ARRIVAL_CARDS, GOV_SAYS, PASSPORT_AS, PLACE_AS, PERMITS, ETA_PAGE, EEA, US_VISA, visaMarks, TERRITORIES, VIA, US_FEDERAL, visaRoutes, visaCountryName, VISIT_COUNTRIES, VISA_PORTAL_OF, VISA_PORTAL_URL, adviserRule, allCountries, NOT_SOLD, visaKind, visaPrice, VISA_PRICES, NGO_OFF, EMBARGO } = await import(pathToFileURL(out).href);
+await build({ stdin: { contents: `export { visaRoutes, visaCountryName, VISIT_COUNTRIES, adviserRule } from "./src/visas/index.ts"; export { TERRITORIES, VIA, US_FEDERAL } from "./src/visas/territories.ts"; export { VISA_PORTAL_OF, VISA_PORTAL_URL } from "./src/forms/visaPortals.ts"; export { allCountries } from "./src/geo/allCountries.ts"; export { ARRIVAL_CARDS } from "./src/visas/arrival.ts"; export { GOV_SAYS, PASSPORT_AS, PLACE_AS, PERMITS, ETA_PAGE, EEA, HELD_RULES, VISAS_HELD } from "./src/visas/need.ts"; export { visaMarks, NOT_SOLD, visaKind, visaPrice, VISA_PRICES, NGO_OFF } from "./src/visas/sell.ts"; export { EMBARGO } from "./src/geo/world.ts";`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "silent" });
+const { ARRIVAL_CARDS, GOV_SAYS, PASSPORT_AS, PLACE_AS, PERMITS, ETA_PAGE, EEA, HELD_RULES, VISAS_HELD, visaMarks, TERRITORIES, VIA, US_FEDERAL, visaRoutes, visaCountryName, VISIT_COUNTRIES, VISA_PORTAL_OF, VISA_PORTAL_URL, adviserRule, allCountries, NOT_SOLD, visaKind, visaPrice, VISA_PRICES, NGO_OFF, EMBARGO } = await import(pathToFileURL(out).href);
 const today = new Date().toISOString().slice(0, 10);
 const host = (u) => { try { return new URL(u).host.replace(/^www\./, ""); } catch { return ""; } };
 const nameOf = (code) => { const n = visaCountryName(code); return [n.en.replace(/^the /, ""), n.zh]; };
@@ -59,8 +59,10 @@ const blocked = Object.fromEntries(EMBARGO.countries.map((e) => [e.cc, [e.progra
 // which passport needs a visa where (src/visas/need.ts): what the page says before it offers anything
 const N = JSON.parse(readFileSync("src/visas/need.json", "utf8"));
 const need = { read: N.read, days: N.days, pass: N.pass, as: PASSPORT_AS, place: PLACE_AS, eta: ETA_PAGE, gov: Object.fromEntries(Object.entries(GOV_SAYS).map(([k, g]) => [k, [g.say.en, g.say.zh, g.url, g.c]])), eea: EEA, permit: Object.fromEntries(Object.entries(PERMITS).map(([k, v]) => [k, [v.en, v.zh]])),
-  // what a United States visa or green card already does for a trip: plain words, that government's sentence and page, the longest stay, the passports it is for, the ones it leaves out
-  us: Object.fromEntries(Object.entries(US_VISA).map(([k, h]) => [k, [h.say.en, h.say.zh, h.quote, h.url, h.days ?? 0, h.only ?? 0, h.not ?? 0]])), to: N.to };
+  // the visas a traveler may already hold: what each is called and the places it is given for; and where one does in place of a visa,
+  // by place: the visas it is said of, plain words, that government's sentence and page, the longest stay, the passports it is for, the ones it leaves out
+  held: { v: Object.fromEntries(Object.entries(VISAS_HELD).map(([k, v]) => [k, [v.short.en, v.short.zh, v.name.en, v.name.zh, v.own]])),
+    by: Object.fromEntries(Object.entries(HELD_RULES).map(([k, rs]) => [k, rs.map((h) => [h.by, h.say.en, h.say.zh, h.quote, h.url, h.days ?? 0, h.only ?? 0, h.not ?? 0])])) }, to: N.to };
 const data = { check: VISA_PRICES.check.standard, ngo: NGO_OFF, countries: places.length, online: places.flatMap((p) => p.routes).filter((r) => r.online).length, sell: places.flatMap((p) => p.routes).filter((r) => r.sell).length, places, more, blocked, passports, need,
   // the free form every visitor fills in online before landing (src/visas/arrival.ts)
   cards: Object.fromEntries(Object.entries(ARRIVAL_CARDS).map(([k, c]) => [k, [c.say.en, c.say.zh, c.url, ...(c.except ? [c.except] : [])]])) };
