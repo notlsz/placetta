@@ -42,7 +42,9 @@ async function open(path, w, h, { now = DAY, calm = false } = {}) {
   await c.addInitScript(t => { const D = Date, d = t - D.now(); window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + d); } static now() { return D.now() + d; } }; }, Date.parse(now));
   const p = await c.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(String(e).slice(0, 200)));
   await p.route(/\.(mp4|webm)(\?|$)|supabase\.co|googletag/, r => r.abort());
-  await p.goto(BASE + path + (path.includes("why") ? "" : "?xmas=0")); await p.waitForTimeout(900);
+  // the landing's script runs late on purpose (site/late.js: after the first paint, 2.5 s at most) and says when it has:
+  // read after that, not after a guess. On CI's machine 900 ms was once too few and the FDA's door had no days (2026-12-25)
+  await p.goto(BASE + path + (path.includes("why") ? "" : "?xmas=0")); await p.waitForFunction(() => window.placettaLate !== "loading", null, { timeout: 15000 }); await p.waitForTimeout(900);
   await p.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; });
   return p;
 }
