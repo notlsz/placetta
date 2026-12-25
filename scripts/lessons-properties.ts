@@ -1323,6 +1323,12 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const files = [...new Set(steps.match(/scripts\/[\w./-]+\.(?:mjs|mts|cjs|ts|sh|py)/g) ?? [])];
         forEvery("push: every check CI calls by its file runs before a push, or says why not", files, f => here.includes(f) || (f === "scripts/buy-walk.mjs" && here.includes('"test:buy"')) || `${f} is only in ci.yml: add it to CMD or NOT_HERE in scripts/ci-local.mjs`);
       }
+      // Dec 25: two suites were stopped half way, the files they bundle themselves into stayed at the root, and the next commit took
+      // 313,000 lines of them. Each such file is one git doesn't see.
+      {
+        const outs = [...new Set([...readFileSync("package.json", "utf8").matchAll(/--outfile=(\.[\w-]+\.mjs)/g)].map(m => m[1]))], rule = readFileSync(".gitignore", "utf8").split("\n").includes("/.*.mjs");
+        forEvery("push: what a stopped test leaves at the root is ignored", outs, f => rule || `${f} isn't ignored: a stopped run leaves it for the next git add`);
+      }
       // Dec 25: on a laptop every info page's words began 16 px to the right of the logo over them, and 8 px to its left at 1024: the
       // header and the page each had a width of their own. They are one measure, at every width a header changes at.
       {

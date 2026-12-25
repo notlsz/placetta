@@ -15982,3 +15982,21 @@ Rule: what a confirmation writes is what its card said. A change carries the val
 address as read), and the record is never rebuilt from the parts the card was made from. A street that already names its city is
 given only its country. `npm run test:agent`, "a move abroad confirmed keeps 75001: the card's To, the store and its open state form
 all say the address as given".
+## 2026-12-25: in Chinese the free plan's ticks stood 8 px left of their title, 14 on a laptop, and it went live that way
+What was wrong: on /zh/plan and /zh-hant/plan every row of the list began left of the heading over it, and on a laptop the open row's
+tick touched the edge of its card. The English page was right.
+Why: government.css takes the left padding off every list item in Chinese (`html[lang^="zh"] .gv li`), written for another page and
+more specific than the page's own `.gv .pn-i`. The suite walked three scripts at eight widths and read every row up and down, never
+side to side; the pictures were looked at one script at a time, and nothing in one of them says where the other's edge is.
+The fix: the rows keep their padding in Chinese too (site/plan.css). `npm run test:plan-page` holds the ticks under the title and the
+fees under the count in each script at each width: 16 of its 24 walks failed before the fix. Every left edge on /plan, /delaware,
+/fda-registration and /fda-renewal was then compared between English and Chinese, and this was the only one out of place.
+Rule: a page in three scripts is one page. Hold its edges as well as its lines, and compare the scripts with each other.
+
+## 2026-12-25: a stopped test left its bundle at the root, and the next commit took 313,000 lines of it (caught before the push)
+What was wrong: `.agent-test.mjs` and `.late-words-test.mjs` were in two commits about to be pushed.
+Why: a suite bundles itself into a hidden file at the root and deletes it when it ends. Two were stopped half way, because main had
+moved, and `git add -A` took what they left while a merge was being settled. The next run of the same suite deleted the file, which
+is how it showed: a tree that should have been clean wasn't.
+The fix: `/.*.mjs` is ignored. After a merge, the names a commit adds are read before it is pushed (`git diff --name-status origin/main`).
+Rule: what a tool leaves behind when it is stopped is ignored by name, not cleaned up by the run that never finished.
