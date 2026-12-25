@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "./ctx";
 import { B, type Bi } from "./bi";
-import { daysFromNow, daysUntil, fmtDay, money } from "./time";
+import { daysFromNow, fmtDay, money } from "./time";
 import { I } from "./ui";
 import { useEvidence } from "./evidence";
 import { taskVerb } from "./tasks";
-import { canFileLine, firstRunFacts, firstToFill, needLine, nowLine, restLine, whoFiles, type FirstRun } from "./firstRun.ts";
+import type { Application } from "./model";
+import { canFileLine, firstRunFacts, firstToFill, needLine, nowLine, restLine, untilSay, whoFiles, type FirstRun } from "./firstRun.ts";
 import { CheckList, ChecksSheet } from "./Checks";
 import { TrustShare } from "./TrustShare";
 import { openSettings } from "./Settings";
@@ -25,13 +26,7 @@ export function useFirstRun(): FirstRun {
   return useMemo(() => firstRunFacts(ws, daysFromNow(0), ev), [ws, ev]);
 }
 
-/** "about 11 weeks", or days when it's close. */
-export function untilSay(iso: string): Bi {
-  const d = Math.max(0, daysUntil(iso));
-  if (d < 21) return B(`in about ${d} day${d === 1 ? "" : "s"}`, `约 ${d} 天后`);
-  const w = Math.round(d / 7);
-  return B(`in about ${w} weeks`, `约 ${w} 周后`);
-}
+export { untilSay };
 
 /** The three numbers an owner asks first: what the agencies charge, when it opens, how ready it is. Each from the plan;
  *  a number that isn't known isn't shown. */
@@ -92,43 +87,23 @@ export function FirstRunHead() {
 
 /** With nothing waiting on the owner yet (they skipped the three answers), the first action is still one button: have
  *  Odelia fill the first application she can file herself. Never "You're all set" on a plan with nothing filed. */
-export function FirstAction({ title }: { title: string }) {
-  const { b, lang, busy, ask, ws } = useApp();
-  const zh = lang === "zh";
+export function firstActionOf(apps: Application[]): { app: Application; h: Bi; why: Bi; act: Bi; say: Bi } | null {
   // one she files, else one she prepares for the owner to send; a step that is the owner's own (a counter visit, a
   // certificate) or not confirmed yet comes last. Seen 2026-12-03 in a real browser: Macau's first application was
   // the company registration, which is handed in in person. The order is src/firstRun.ts firstToFill's.
-  const app = firstToFill(ws.apps);
+  const app = firstToFill(apps);
   if (!app) return null;
   // nothing in the plan is confirmed yet (a country the registry doesn't hold): the first thing she does is read the
   // agency's own page, not fill a form nobody has seen. The step is named without its "We'll confirm with" tail.
   if (whoFiles(app) === "confirm") {
     const step = B(app.name.en.replace(/:\s*We'll confirm with .*$/, ""), app.name.zh.replace(/：我们会向.*核实$/, ""));
-    const confirm = () => ask(b(B(`Confirm the first step of my plan, ${step.en.toLowerCase()}: find ${app.agency.en}'s own official page, tell me what it requires with the sentence and the link, then prepare it for my approval.`, `核实我计划的第一步“${step.zh}”：找到${app.agency.zh}的官方页面，告诉我它的要求并附上原文和链接，再准备好提交给我批准。`)));
-    return (
-      <section className="dtn" data-do-next="first" aria-labelledby="dtn-h">
-        <h1 className="vh">{title}</h1>
-        <p className="dtn-k">{zh ? "下一步" : "Do this next"}</p>
-        <h2 id="dtn-h">{zh ? `核实您的第一步：${step.zh}` : `Confirm your first step: ${step.en}`}</h2>
-        <p className="dtn-why">{zh ? "快哉的登记库还没有收录这里的要求。Odelia 会查阅机构的官方页面，把原文和链接给您，再准备申请。未经您批准，不会提交。" : "Placetta's registry doesn't hold this place's requirements yet. Odelia reads the agency's own page, shows you its words and the link, then prepares the application. Nothing is filed until you approve."}</p>
-        <div className="dtn-act">
-          <button type="button" className="pill ink dtn-go" disabled={busy} onClick={confirm}><span>{zh ? "让 Odelia 核实" : "Have Odelia confirm it"}</span><i aria-hidden="true"><I.arrow /></i></button>
-        </div>
-      </section>
-    );
+    return { app, h: B(`Confirm your first step: ${step.en}`, `核实您的第一步：${step.zh}`), act: B("Have Odelia confirm it", "让 Odelia 核实"),
+      why: B("Placetta's registry doesn't hold this place's requirements yet. Odelia reads the agency's own page, shows you its words and the link, then prepares the application. Nothing is filed until you approve.", "快哉的登记库还没有收录这里的要求。Odelia 会查阅机构的官方页面，把原文和链接给您，再准备申请。未经您批准，不会提交。"),
+      say: B(`Confirm the first step of my plan, ${step.en.toLowerCase()}: find ${app.agency.en}'s own official page, tell me what it requires with the sentence and the link, then prepare it for my approval.`, `核实我计划的第一步“${step.zh}”：找到${app.agency.zh}的官方页面，告诉我它的要求并附上原文和链接，再准备好提交给我批准。`) };
   }
-  const go = () => ask(b(B(`Fill the ${app.name.en} from my business facts, put it up for my approval, and tell me what you still need from me.`, `用我的资料填写${app.name.zh}，提交给我批准，并告诉我还需要我提供什么。`)));
-  return (
-    <section className="dtn" data-do-next="first" aria-labelledby="dtn-h">
-      <h1 className="vh">{title}</h1>
-      <p className="dtn-k">{zh ? "下一步" : "Do this next"}</p>
-      <h2 id="dtn-h">{zh ? `填写您的第一份申请：${app.name.zh}` : `Fill your first application: ${app.name.en}`}</h2>
-      <p className="dtn-why">{zh ? "Odelia 用您的资料填写，缺什么会一次问清。填好后由您批准才会提交。" : "Odelia fills it from what you've told her and asks once for anything missing. Nothing is filed until you approve."}</p>
-      <div className="dtn-act">
-        <button type="button" className="pill ink dtn-go" disabled={busy} onClick={go}><span>{zh ? "让 Odelia 填写" : "Have Odelia fill it"}</span><i aria-hidden="true"><I.arrow /></i></button>
-      </div>
-    </section>
-  );
+  return { app, h: B(`Fill your first application: ${app.name.en}`, `填写您的第一份申请：${app.name.zh}`), act: B("Have Odelia fill it", "让 Odelia 填写"),
+    why: B("Odelia fills it from what you've told her and asks once for anything missing. Nothing is filed until you approve.", "Odelia 用您的资料填写，缺什么会一次问清。填好后由您批准才会提交。"),
+    say: B(`Fill the ${app.name.en} from my business facts, put it up for my approval, and tell me what you still need from me.`, `用我的资料填写${app.name.zh}，提交给我批准，并告诉我还需要我提供什么。`) };
 }
 
 const SKIP = "placetta-setup-skip-";

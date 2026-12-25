@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { GateBot } from "./GateBot";
-import { LegalBody } from "../Legal";
-import { LEGAL, UPDATED } from "../legal.ts";
+import { UPDATED } from "../legalVersion.ts";
 import { I, Select } from "../ui";
 import { SuggestInput } from "../Suggest";
 import { placeSource } from "../suggestions";
@@ -13,7 +12,7 @@ import { firstPlanClock } from "../plan/prefill";
 import { parsePlace, placeLabel, placeRead, readLine, SELLS, STATES, streetIn, whatSaid, zhPlace, zipIn } from "../plan/line";
 import { placeGuess } from "../forms/world";
 import { firstWorkspace } from "../plan/start";
-import { MoreStep } from "./MoreStep";
+import { MoreStep, type More } from "./MoreStep";
 import { PlanBuild } from "./PlanBuild";
 import { useWorld } from "./useWorld";
 import { track } from "../track";
@@ -24,19 +23,22 @@ import { claimStart, clearStart, type StartClaim, type StartPeek } from "./textS
 // Partners and the store check (src/Partner.tsx, src/StoresCheck.tsx): the referral a new workspace came through, and
 // the onboarding path for businesses that already run stores
 import { embedLine } from "../referral";
-import { claimReferral, ReferralConsent } from "../Partner";
+import { claimReferral, ReferralConsent } from "../ReferralConsent";
 import { existingWorkspace, StoresCheck } from "../StoresCheck";
 import { KINDS as STORE_KINDS, toPlan, type StoreResult } from "../plan/existing";
 import { FilingAuthNote, TermsCheck } from "./Root";
+import { withStyles } from "./later";
 
 /* Everything a person meets after signing in and before their workspace (src/cloud/Root.tsx loads it behind the sign-in
-   form): the plan they came with, claiming a texted one, onboarding, the paywall, early access, partners. */
-export { HqHome } from "../Headquarters";
-export { PartnerHome } from "../Partner";
+   form): the plan they came with, claiming a texted one, onboarding, the paywall, early access. A visitor's plan is
+   drawn from this file, so nothing here may bring in the signed-in app (src/Settings.tsx, src/pages.tsx): until
+   2026-12-24 two small helpers did, and a phone downloaded all of it before its first plan. */
 export { Paywall, Verified } from "./Paywall";
 export { EarlyAccess } from "./EarlyAccess";
 export { AddEmail } from "./AddEmail";
 export { McpConsent } from "./McpConsent";
+/** The legal texts are 270 KB: fetched when someone opens one, as on the sign-in form. */
+const LegalText = lazy(withStyles(() => import("./LegalText")));
 
 /** Nov 2: the plan before the account. Someone who answered the website's questions (src/cloud/handoff.ts) sees their
  *  whole plan first, built locally from the registry (src/plan/start.ts, no model call, nothing saved), the way Genspark
@@ -144,7 +146,7 @@ export function PlanFirst({ lang, children }: { lang: Lang; children: React.Reac
   const read = useWorld(said.place);   // the country's own pages, read by the researcher: the plan is drawn again once they answer
   const plan = useMemo(() => {
     const whole = settledLine(said.line, lang);   // the whole line, as they typed it: more than its parts
-    if (whole) return { ws: firstWorkspace({ what: whole.what, city: whole.city, state: whole.state, lang, brand: hand.brand, months: whole.open ? 0 : null, address: whole.address, intake: {} }).state, place: `${whole.city}, ${whole.state}`, say: said.line };
+    if (whole) { const make = (b: string) => firstWorkspace({ what: whole.what, city: whole.city, state: whole.state, lang, brand: b, months: whole.open ? 0 : null, address: whole.address, intake: {} }).state; return { ws: make(hand.brand), make, place: `${whole.city}, ${whole.state}`, say: said.line }; }
     const at = parsePlace(said.place) ?? parsePlace(readLine(said.place).place);
     if (!at) return null;
     const chip = SELLS.find(x => x.en === said.sell);
@@ -152,9 +154,13 @@ export function PlanFirst({ lang, children }: { lang: Lang; children: React.Reac
     if (!what) return null;
     try {
       const months = hand.when >= 0 ? WHEN[hand.when]?.months ?? null : null;
-      return { ws: firstWorkspace({ what, city: at.city, state: at.state, lang, brand: hand.brand, months, notFormed: false, legal: "", owner: "", address: "", intake: {} }).state, place: `${at.city}, ${at.state}`, say: sayStore(what, `${at.city}, ${at.state}`, lang) || `${what}${lang === "zh" ? "，" : " in "}${at.city}, ${at.state}` };
+      const make = (b: string) => firstWorkspace({ what, city: at.city, state: at.state, lang, brand: b, months, notFormed: false, legal: "", owner: "", address: "", intake: {} }).state;
+      return { ws: make(hand.brand), make, place: `${at.city}, ${at.state}`, say: sayStore(what, `${at.city}, ${at.state}`, lang) || `${what}${lang === "zh" ? "，" : " in "}${at.city}, ${at.state}` };
     } catch { return null; }
   }, [hand, said, lang, read]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // the name they give their store, on the forms as they type it (src/cloud/PlanDesk.tsx); the list stays as it is
+  const [brand, setBrand] = useState(hand.brand), named = useDeferredValue(brand).trim();
+  const desk = useMemo(() => { try { return named && plan ? plan.make(named) : undefined; } catch { return undefined; } }, [plan, named]);
   const [open, setOpen] = useState(true);
   const shown = open && !!plan;
   useEffect(() => {
@@ -166,7 +172,7 @@ export function PlanFirst({ lang, children }: { lang: Lang; children: React.Reac
   }, [shown]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!open) return <>{children}</>;
   if (!plan) return <PlanAsk lang={lang} sell={said.sell} place={said.place} onSay={(sell, place) => setSaid({ line: "", sell, place })} onAccount={() => setOpen(false)} />;
-  return <PlanBuild lang={lang} ws={plan.ws} place={plan.place} busy={false} err="" visitor brand={hand.brand} onBrand={keepBrand}
+  return <PlanBuild lang={lang} ws={plan.ws} desk={desk} place={plan.place} busy={false} err="" visitor brand={hand.brand} onBrand={b => { setBrand(b); keepBrand(b); }}
     onBack={() => { location.href = "/"; }} onNext={() => setOpen(false)} onSkip={() => setOpen(false)}
     onStart={() => { payFirst(plan.say, readLine(plan.say).sell || said.sell); location.href = `/start?lang=${lang}`; }} />;
 }
@@ -191,7 +197,6 @@ export function ClaimStart({ lang, email, token, peek, onDone, onSkip }: { lang:
   const [err, setErr] = useState("");
   const [gone, setGone] = useState(false);
   const [doc, setDoc] = useState<string | null>(null);
-  const d = LEGAL.find(x => x.id === doc);
   const phone = peek.channel !== "wechat" && !!peek.phone_last4;
   const n = peek.permits ?? 0;
   const place = zh ? peek.place_zh || peek.place : peek.place;
@@ -244,14 +249,7 @@ export function ClaimStart({ lang, email, token, peek, onDone, onSkip }: { lang:
       {gone && <div className="onb-act"><button type="button" className="sbtn ink big" onClick={() => onSkip()}>{L(B("Continue", "继续"))}</button></div>}
       {err && <p className="gate-err" role="alert">{err}</p>}
       <p className="onb-who">{L(B(`Signed in as ${email}`, `已登录 ${email}`))}</p>
-      {d && (
-        <div className="scrim" onMouseDown={e => { if (e.target === e.currentTarget) setDoc(null); }}>
-          <div className="modal wide" role="dialog" aria-modal="true" aria-label={d.title[lang]}>
-            <header className="m-h"><h2>{d.title[lang]}</h2><button type="button" className="icbtn close" onClick={() => setDoc(null)} aria-label="Close">×</button></header>
-            <div className="m-body legal"><LegalBody text={d.body[lang]} /></div>
-          </div>
-        </div>
-      )}
+      {doc && <Suspense fallback={null}><LegalText id={doc} lang={lang} onClose={() => setDoc(null)} /></Suspense>}
     </div>
   );
 }
@@ -280,12 +278,13 @@ function OnbProgress({ lang, step }: { lang: Lang; step: 1 | 2 }) {
    parser (src/plan/line.ts) and builds its own plan from the registry: a factory gets the stormwater and air permits,
    a C-corp the Articles of Incorporation. */
 const EXAMPLES: Bi[] = [
+  // three short ones, then two and two: no example left alone on its row
   B("Milk tea shop in Flushing, NY", "奶茶店，纽约法拉盛"),
+  B("Biotech lab in San Diego, CA", "生物科技实验室，圣地亚哥"),
+  B("Solar installer in Austin, TX", "太阳能安装公司，德州奥斯汀"),
   B("Packaging factory in Los Angeles, CA", "包装工厂，洛杉矶"),
   B("AI startup (C-corp) in San Francisco, CA", "AI 初创公司（C 型公司），加州旧金山"),
   B("Investment company in New York, NY", "投资公司，纽约"),
-  B("Biotech lab in San Diego, CA", "生物科技实验室，圣地亚哥"),
-  B("Solar installer in Austin, TX", "太阳能安装公司，德州奥斯汀"),
   B("Laundry detergent brand in Houston, TX", "洗衣液品牌，德州休斯顿"),
 ];
 
@@ -333,7 +332,6 @@ export function Onboard({ lang, email, agreedAtSignup = false, note, line: given
   const signedUpAgreed = agreedAtSignup || !!saved.agreed;
   const [agree, setAgree] = useState(signedUpAgreed), [ask, setAsk] = useState(false);
   const [doc, setDoc] = useState<string | null>(null);
-  const d = LEGAL.find(x => x.id === doc);
   const parsed = parsePlace(placeNow);
   const needState = !!placeNow.trim() && !parsed && !placeNow.includes(",");
   const what = sellNow === "other" ? otherNow.trim() : f.sell ? SELLS.find(x => x.en === sellNow)?.[lang === "zh" ? "zh" : "en"] ?? "" : own && own.length <= 60 ? own : SELLS.find(x => x.en === sellNow)?.[lang === "zh" ? "zh" : "en"] ?? "";
@@ -341,7 +339,7 @@ export function Onboard({ lang, email, agreedAtSignup = false, note, line: given
   const streetNow = f.street.trim() || streetIn(line);
   // The second screen: optional answers that let Placetta fill a real application before the plan appears.
   const [step, setStep] = useState<"line" | "about" | "build" | "more">(saved.step === "more" ? "more" : "line");
-  const [more, setMore] = useState({ legal: "", notFormed: false, owner: "", address: "", ...(saved.more as object) });
+  const [more, setMore] = useState<More>({ legal: "", notFormed: false, planned: "", owner: "", address: "", ...(saved.more as object) });
   // the intake (src/plan/intake.ts): yes-or-no questions one at a time, only those that apply to what they're opening
   const [intake, setIntake] = useState<Intake>({});
   const [qi, setQi] = useState(0);
@@ -379,23 +377,23 @@ export function Onboard({ lang, email, agreedAtSignup = false, note, line: given
   const [files, setFiles] = useState<File[]>([]);
   /** The plan, the store and the facts, built the same way as for a business that texted Odelia (src/plan/start.ts).
    *  skip: the three answers left out (only what the first screen's details box had). The live build shows this plan. */
-  const build = (city: string, state: string, skip: boolean) => {
-    const notFormed = !skip && more.notFormed;
+  const build = (city: string, state: string, skip: boolean, m: More = more) => {
+    const notFormed = !skip && m.notFormed;
     return firstWorkspace({
       what, city, state, lang, brand: f.brand.trim(), months: WHEN[whenNow]?.months ?? null, notFormed,
-      legal: notFormed ? "" : (skip ? "" : more.legal.trim()) || f.entity.trim(), owner: skip ? "" : more.owner.trim(),
-      address: (skip ? "" : more.address.trim()) || (streetNow ? `${streetNow}, ${city}, ${state}` : ""),
+      legal: notFormed ? "" : (skip ? "" : m.legal.trim()) || f.entity.trim(), planned: notFormed ? (m.planned ?? "").trim() : "", owner: skip ? "" : m.owner.trim(),
+      address: (skip ? "" : m.address.trim()) || (streetNow ? `${streetNow}, ${city}, ${state}` : ""),
       intake: Object.fromEntries(Object.entries(intake).filter(([k]) => questions.some(q => q.key === k))),
     });
   };
-  const create = async (skip = false) => {
+  const create = async (skip = false, m: More = more) => {
     const at = settle();
     if (!at) return;
     const { city, state } = at;
     // the time to plan runs from this press to the plan on Home (src/pages.tsx reads it)
     firstPlanClock.start();
     setBusy(true); setErr("");
-    const { name: brand, state: ws } = build(city, state, skip);
+    const { name: brand, state: ws } = build(city, state, skip, m);
     // the EIN, website and phone read from a paste or a document, as business facts with the words they came from
     const extra = ([["ein", B("EIN", "EIN")], ["website", B("Website", "网站")], ["phone", B("Phone", "电话")]] as const)
       .filter(([k, label]) => found[k] && !ws.facts.some(x => x.label.en === label.en))
@@ -439,14 +437,7 @@ export function Onboard({ lang, email, agreedAtSignup = false, note, line: given
       <FilingAuthNote lang={lang} onDoc={setDoc} />
     </div>
   );
-  const docModal = d && (
-    <div className="scrim" onMouseDown={e => { if (e.target === e.currentTarget) setDoc(null); }}>
-      <div className="modal wide" role="dialog" aria-modal="true" aria-label={d.title[lang]}>
-        <header className="m-h"><h2>{d.title[lang]}</h2><button type="button" className="icbtn close" onClick={() => setDoc(null)} aria-label="Close">×</button></header>
-        <div className="m-body legal"><LegalBody text={d.body[lang]} /></div>
-      </div>
-    </div>
-  );
+  const docModal = doc && <Suspense fallback={null}><LegalText id={doc} lang={lang} onClose={() => setDoc(null)} /></Suspense>;
   if (mode === "existing") {
     return (
       <div className="gate-card wide">
@@ -490,9 +481,9 @@ export function Onboard({ lang, email, agreedAtSignup = false, note, line: given
     const ex = parsed ?? { city: placeNow.replace(/,.*$/, "").trim() || "Flushing", state: f.state || "NY" };
     return (
       <MoreStep lang={lang} more={more} setMore={setMore} found={found} setFound={setFound} files={files} setFiles={setFiles} busy={busy} err={err} email={email}
-        placeholder={`38 Main St, ${ex.city}, ${ex.state}`}
+        placeholder={`38 Main St, ${ex.city}, ${ex.state}`} ws={what && city0 && state0 ? build(city0, state0, false).state : undefined}
         onBack={() => { setErr(""); setStep("build"); }}
-        onSkip={() => void create(true)} onDone={() => void create()} />
+        onSkip={() => void create(true)} onDone={m => void create(false, m)} />
     );
   }
   return (

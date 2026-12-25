@@ -51,9 +51,10 @@ const cfg = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".woff2": "font/woff2", ".ico": "image/x-icon", ".mp4": "video/mp4", ".webm": "video/webm", ".txt": "text/plain", ".xml": "application/xml" };
 const fileAt = p => { const f = join(SITE, p); if (!f.startsWith(SITE)) return null; if (existsSync(f) && statSync(f).isFile()) return f; const i = join(f, "index.html"); return existsSync(i) ? i : null; };
 const patternOf = src => new RegExp("^" + src.replace(/\//g, "\\/").replace(/:([a-zA-Z]+)(\([^)]*\))?([+*])?/g, (m, n, rx, q) => rx ? rx : q === "+" ? "(.+)" : q === "*" ? "(.*)" : "([^/]+)") + "\\/?$");
-/** The file a path is served from: the file itself, its folder's index.html, or a rewrite's destination. */
+/** The file a path is served from: the file itself, its folder's index.html, a rewrite's destination, or, as both hosts do
+ *  it (vercel.json, cleanUrls; Cloudflare Pages by itself), the page of that name: /plan is plan.html. */
 export function route(path) {
-  const f = fileAt(path); if (f) return f;
+  const f = fileAt(path) ?? (cfg.cleanUrls && !path.endsWith("/") ? fileAt(path + ".html") : null); if (f) return f;
   for (const r of cfg.rewrites) {
     if (r.has || /^https?:/.test(r.destination)) continue;
     const m = path.match(patternOf(r.source)); if (!m) continue;
@@ -82,12 +83,19 @@ const walk = (d, out = []) => { for (const n of readdirSync(d)) { const p = join
 const targets = new Map();   // "/more.html#trust" -> the first page linking to it
 for (const f of walk(SITE)) {
   for (const m of readFileSync(f, "utf8").matchAll(/href="(\/[^"#?]*)#([^"]+)"/g)) {
+    if (m[1].endsWith(".svg")) continue;   // a part of a shared drawing, not of a page: npm run test:logos draws those
     const key = `${m[1]}#${m[2]}`; if (!targets.has(key)) targets.set(key, f.slice(SITE.length));
   }
 }
 for (const [key, from] of targets) {
   const [path, id] = key.split("#"), f = route(path || "/");
   if (!f) { fail(`${key} (linked from ${from}): no page`); continue; }
+  // "#has=SCH" isn't a part of the page: it hands the page an answer (which visa is held), and a script of the page's reads it
+  if (/^[a-z]+=/.test(id)) {
+    targets.delete(key); const name = id.split("=")[0], html = readFileSync(f, "utf8"), scripts = [...html.matchAll(/<script[^>]*\ssrc="(\/[^"?]+\.js)/g)].map(m => fileAt(m[1])).filter(Boolean);
+    if (!scripts.some(x => readFileSync(x, "utf8").includes(`#${name}=`))) fail(`${key} (linked from ${from}): no script of that page reads #${name}=`);
+    continue;
+  }
   if (!new RegExp(`\\sid="${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`).test(readFileSync(f, "utf8"))) fail(`${key} (linked from ${from}): no element with that id`);
 }
 ok(`${targets.size} links to a part of a page read`);
@@ -268,12 +276,16 @@ for (const w of WIDTHS) {
   else ok(`${w}px: /government.html is spaced the same in Chinese as in English (${at.en.length} blocks)`);
 }
 
+/** A line typed on the home page opens the free plan's own page (/plan, site/plan.js): its heading and its filings as text,
+ *  once they are there; "" when it never came. The names it can be changed to aren't what it says, so they're left out. */
+const planSaid = (p, ms = 12000) => p.waitForURL(/\/plan\?/, { timeout: ms }).then(() => p.locator(".pn-i").first().waitFor({ timeout: ms })).then(() => p.evaluate(() => { const r = document.querySelector("[data-plan]").cloneNode(true); r.querySelectorAll("select, [data-ask]").forEach((x) => x.remove()); return [r.querySelector("[data-h]").textContent, r.textContent].map((x) => x.replace(/\s+/g, " ").trim()); })).catch(() => ["", ""]);
+
 /* ------------------------------------------------------------ 5. a question asked in any footer lands on Odelia's answer
    The footer's box (claude.com's "How can I help you today?", for permits, Dec 7) is a plain form to the home page,
-   which answers it as it answers the hero's box: the plan window opens with the city and the business named, and the
-   question leaves the address bar. Sent empty, it goes nowhere. In Chinese, every word of the footer is Chinese (the
+   which answers it as it answers the hero's box: the plan's own page opens (/plan, 2026-12-24) with the city and the
+   business named, and the question isn't in its address. Sent empty, it goes nowhere. In Chinese, every word of the footer is Chinese (the
    Customers page's footer stayed English until then; LESSONS, 2026-12-07). */
-for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San Jose", /San Jose/], ["/customers", "zh", "在旧金山开奶茶店", /旧金山/], ["/customers/wakimasu/", "zh", "在洛杉矶开咖啡店", /洛杉矶/], ["/news/funding/", "en", "a bakery in Seattle", /Seattle/], ["/", "en", "coffee shop in Houston", /Houston/], ["/more.html", "en", "nail salon in Chicago", /./]]) {
+for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San Jose", /San Jose/], ["/customers", "zh", "在旧金山开奶茶店", /旧金山/], ["/customers/wakimasu/", "zh", "在洛杉矶开咖啡店", /洛杉矶/], ["/news/funding/", "en", "a bakery in Seattle", /Seattle/], ["/", "en", "coffee shop in Houston", /Houston/], ["/more.html", "en", "nail salon in Houston", /Houston/]]) {
   const p = await page(1280, lang), where = `the footer of ${from} (${lang})`;
   await p.goto(BASE + from, { waitUntil: "networkidle" });
   if (!(await p.$("footer form.fask #fask"))) { fail(where, "no question box"); await p.context().close(); continue; }
@@ -284,9 +296,8 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
   await p.click("#fask"); await p.keyboard.press("Enter"); await p.waitForTimeout(300);
   if (new URL(p.url()).pathname !== new URL(BASE + from).pathname) fail(where, `an empty question went to ${p.url()}`);
   await p.fill("#fask", q); await p.keyboard.press("Enter");
-  await p.waitForFunction(() => { const a = document.getElementById("mnApp"), m = document.getElementById("modal"); return (a && !a.hidden) || (m && !m.hidden); }, null, { timeout: 8000 }).catch(() => {});
-  const r = await p.evaluate(() => ({ path: location.pathname, search: location.search, app: !!document.getElementById("mnApp") && !document.getElementById("mnApp").hidden,
-    modal: !!document.getElementById("modal") && !document.getElementById("modal").hidden, title: document.getElementById("mnTitle")?.textContent || "" }));
+  await Promise.race([p.waitForURL(/\/plan\?/, { timeout: 9000 }), p.waitForFunction(() => { const m = document.getElementById("modal"); return m && !m.hidden; }, null, { timeout: 9000 })]).catch(() => {});
+  const title = /\/plan$/.test(new URL(p.url()).pathname) ? (await planSaid(p, 8000))[0] : "", r = { ...await p.evaluate(() => ({ path: location.pathname, search: location.search, modal: !!document.getElementById("modal") && !document.getElementById("modal").hidden })), app: !!title, title };
   if (!(r.app && want.test(r.title)) && !(from === "/more.html" && r.modal)) fail(where, `"${q}" got ${JSON.stringify(r)}`);
   else if (/ask=/.test(r.search)) fail(where, `the question stayed in the address: ${r.search}`);
   else ok(`${where}: "${q}" ${r.app ? "opened the plan: " + r.title : "opened the steps"}`);
@@ -304,12 +315,12 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
   const SKIP = new Set(["index.html", "zh.html", "zh-hant.html", "more.html", "404.html", "assistants.html"]);
   const pages = [...readdirSync(SITE).filter(n => n.endsWith(".html") && !SKIP.has(n) && !/^(yandex_[0-9a-f]+|naver[0-9a-f]+|google[0-9a-f]+)\.html$/.test(n)).map(n => "/" + n),
     ...readdirSync(join(SITE, "customers")).filter(n => existsSync(join(SITE, "customers", n, "index.html"))).map(n => `/customers/${n}/index.html`)];
-  const LINKS = ["/how-it-works", "/customers", "/visas", "/pricing", "/faq"];  // the Visas menu's panel (.dd-p) is not counted (Dec 20)
+  const LINKS = ["/how-it-works", "/customers", "/visas", "/pricing", "/faq"];  // the Customers and Visas menus' panels (.dd-p) are not counted (Dec 20, Dec 25)
   let bad = 0;
   for (const pg of pages) {
     const h = readFileSync(join(SITE, pg), "utf8"), i = h.indexOf('<div class="snw">'), j = h.indexOf("</div><!-- /snw -->", i);
     const bar = i < 0 || j < 0 ? "" : h.slice(i, h.indexOf("</header>", i));
-    const links = [...bar.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)][0]?.[1].replace(/<div class="dd-p">[\s\S]*?<\/div><\/div><\/div>/, "").match(/href="([^"]+)"/g)?.map(x => x.slice(6, -1)) ?? [];
+    const links = [...bar.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)][0]?.[1].replace(/<div class="dd-p">[\s\S]*?<\/div><\/div><\/div>/g, "").match(/href="([^"]+)"/g)?.map(x => x.slice(6, -1)) ?? [];
     const why = !bar ? "no shared header" : !/href="\/nav\.css"/.test(h) || !/src="\/nav\.js"/.test(h) ? "nav.css or nav.js not linked"
       : JSON.stringify(links) !== JSON.stringify(LINKS) ? `links ${links.join(", ")}` : !/href="\/app\/"/.test(bar) || !/href="\/#top"/.test(bar) ? "no Log in or Get my plan" : "";
     if (why) { bad++; fail(`${pg}: the site's header`, why); }
@@ -350,7 +361,7 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
       else if (w < 1024) {
         await p.click(".snav .mnb");
         const m = await p.evaluate(() => { const s = document.getElementById("snSheet"); return { open: !s.hidden, links: s.querySelectorAll("nav a").length, langs: s.querySelectorAll("[data-lang]").length, cta: !!s.querySelector(".cta") }; });
-        if (!m.open || m.links !== 7 || m.langs < 2 || !m.cta) fail(where, `the menu ${JSON.stringify(m)}`);
+        if (!m.open || m.links !== 10 || m.langs < 2 || !m.cta) fail(where, `the menu ${JSON.stringify(m)}`);
         else ok(`${where}: the menu opens with its links, the language and Get my plan${r.text !== null ? ", the wordmark over the text" : ""}`);
       } else {
         await p.click(".snav .sl [data-lang='zh']"); await p.waitForTimeout(150);
@@ -450,7 +461,6 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
     await p.locator("#st-hero").click();
     return { ctx, p, seen, release, state: await p.evaluate(() => window.placettaLate) };
   };
-  const plan = (p) => p.waitForFunction(() => { const a = document.getElementById("mnApp"); return a && !a.hidden && document.getElementById("mnTitle").textContent; }, null, { timeout: 12000 }).then((h) => h.jsonValue()).catch(() => "");
   // the Traditional page: the box is entered before the script exists; the dictionary still comes, and the plan opens
   { const { ctx, p, seen, state, release } = await early("/zh-hant");
     if (state !== "loading") bad.push(`/zh-hant: the box was entered with the scripts already ${state}; the step no longer tests the early moment`);
@@ -458,14 +468,14 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
     await p.waitForFunction(() => !!window.OpenCC, null, { timeout: 15000 }).catch(() => {});
     if (!seen.dict) bad.push("/zh-hant: a box entered before the scripts ran never fetched the dictionary");
     await p.locator("#st-hero").fill("在纽约市开餐厅"); await p.locator("#st-hero").press("Enter");
-    const shown = await plan(p); if (!/紐約/.test(shown + await p.evaluate(() => document.getElementById("mnBody")?.textContent ?? ""))) bad.push(`/zh-hant: 在纽约市开餐厅 after an early entry opened "${String(shown).slice(0, 40)}"`);
+    const [shown] = await planSaid(p); if (!/紐約/.test(shown)) bad.push(`/zh-hant: 在纽约市开餐厅 after an early entry opened "${String(shown).slice(0, 40)}"`);
     await ctx.close(); }
   // the home page: the plan is asked for before the script exists; it is held, not posted, and opens once the script runs
   { const { ctx, p, seen, state, release } = await early("/");
     if (state !== "loading") bad.push(`/: the box was entered with the scripts already ${state}; the step no longer tests the early moment`);
     await p.locator("#st-hero").fill("restaurant in New York"); await p.locator("#st-hero").press("Enter");
     release();
-    const shown = await plan(p), at = new URL(p.url()).pathname;
+    const [shown] = await planSaid(p), at = new URL(p.url()).pathname;
     if (seen.posts) bad.push("/: a plan asked for before the scripts ran posted the form to the page");
     if (!shown) bad.push(`/: a plan asked for before the scripts ran never opened (the page is at ${at})`);
     await ctx.close(); }
@@ -613,11 +623,9 @@ if (existsSync(join(SITE, "guides/plan/index.hant.json"))) {
     await p.waitForFunction(() => !!window.OpenCC, null, { timeout: 15000 }).catch(() => {});
     await p.locator("#st-hero").fill("在纽约市开餐厅");
     await p.locator("#st-hero").press("Enter");
-    const shown = await p.waitForFunction(() => { const a = document.getElementById("mnApp"); return a && !a.hidden && document.getElementById("mnTitle").textContent; }, null, { timeout: 8000 }).then(h => h.jsonValue()).catch(() => "");
-    const body = await p.evaluate(() => document.getElementById("mnBody")?.textContent ?? "");
+    const [shown, body] = await planSaid(p);
     if (!seen.dict) bad.push("/zh-hant: entering the city box didn't fetch the dictionary");
-    // the reader's own words are shown back as typed; everything the page says around them is Traditional
-    const said = (shown + body).split("在纽约市开餐厅").join(""), simp = said.match(/[开门厅许证业办请续营册记录执费规纽约]/g);
+    const said = body, simp = said.match(/[开门厅许证业办请续营册记录执费规纽约]/g);
     if (!/紐約州/.test(said) || simp) bad.push(`/zh-hant: 在纽约市开餐厅 typed in Simplified opened "${String(shown).slice(0, 40)}"${simp ? `, with ${simp.join("")} in Simplified` : ""}`);
     await ctx.close();
   }

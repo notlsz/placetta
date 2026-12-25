@@ -320,7 +320,7 @@ html[lang^="zh"] .st h1{font-family:var(--zhserif);font-weight:500;font-size:cla
 .st-cv,.st-tile{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--cbg);color:var(--cline)}
 .st-cv{max-width:1088px;margin:clamp(48px,6vw,88px) auto 0;height:clamp(240px,36vw,500px);border-radius:24px}
 .st-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.st-cv img{position:relative;display:block;height:var(--lh);width:auto;max-width:82%}
+.st-cv img{position:relative;display:block;height:var(--lh);width:auto;max-width:82%;object-fit:contain}
 
 /* the facts and the three numbers: four equal columns, each on its own hairline */
 .st-fact{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));max-width:1088px;margin:clamp(40px,4vw,56px) auto 0}

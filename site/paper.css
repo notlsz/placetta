@@ -1,0 +1,44 @@
+/* Written by scripts/seo/build.mjs from site/landing.css, paper:css: change it there. */
+/* paper:css (Dec 24): one of the agencies' own forms, filling itself in (site/landing.js PAPER_DRAW draws it; /why copies
+   this block). The answers are sized in the sheet's own width, so they sit on their lines at any size. */
+.pap{margin:0;min-width:0}
+.pap figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:0 16px;margin:0 0 12px;font-size:13px;line-height:18px}
+.pap figcaption b{font-weight:600}
+.pap figcaption small{font-size:12px;opacity:.75;white-space:nowrap}
+.pap-w{position:relative;aspect-ratio:var(--w)/var(--cut);overflow:hidden;border-radius:3px;background:#fff;box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
+.pap-s{position:relative;container-type:inline-size;width:100%}
+.pap-s>img{display:block;width:100%;height:auto}
+.pap-i{position:absolute;inset:0}
+.pap-i>*{position:absolute}
+.pap-i>i{font:500 9px/1 Helvetica,Arial,sans-serif;font-size:calc(var(--s) * 100cqw / var(--w));white-space:nowrap;color:#1B3FC4}
+.pap-i>.cb{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));text-align:center}
+.pap-i u{text-decoration:none}
+.pap-i>b{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231B3FC4' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5l4.2 4.6L16.5 4.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.pap-i>.ex{opacity:.4}
+.pap-i>.me{background:#FBEDB9;box-shadow:0 0 0 .16em #FBEDB9;font-weight:600}
+.pap-i>.nm{font-size:max(10.5px,calc(var(--s) * 100cqw / var(--w)))}
+.pap-i>.ask{color:#0F0E0D;background:#F6E09A;box-shadow:0 0 0 .22em #F6E09A}
+.pap-i>em{display:flex;align-items:center;background:#F6E09A;color:#0F0E0D;font-style:normal;font-weight:600;font-size:max(10px,2.5cqw);line-height:1}
+.pap-i>em span{padding-left:.7em;white-space:nowrap}
+.pap-o{top:0;left:0;width:max(26px,7cqw);aspect-ratio:1;filter:drop-shadow(0 4px 8px rgba(15,14,13,.25))}
+.pap-o svg{display:block;width:100%;height:100%}
+@media (prefers-reduced-motion:no-preference){
+ .pap-i>:is(i,b){animation:papInk .3s steps(12,end) both;animation-delay:calc(.7s + var(--i) * var(--d))}
+ .pap-i>b{animation:papTick .22s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.7s + var(--i) * var(--d))}
+ .pap-i>.ex{--o:.4}
+ .pap-i>em{animation:papSign .4s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(.9s + var(--n) * var(--d))}
+ .pap-o{animation:papFly calc(var(--n) * var(--d) + .4s) cubic-bezier(.4,.1,.6,.9) .7s both}
+ .pap.turn .pap-i>:is(i,b){animation-delay:calc(.12s + var(--i) * var(--d))}
+ .pap.turn .pap-i>em{animation-delay:calc(.3s + var(--n) * var(--d))}
+ .pap.turn .pap-o{animation-delay:.12s}
+ .pap.turn .pap-s{animation:papTurn .34s cubic-bezier(.2,.8,.2,1)}
+ .still .pap-i>*{animation-duration:1ms!important;animation-delay:0s!important}
+}
+@media (prefers-reduced-motion:reduce){.pap-o{animation:papFly 1ms both}}
+/* past the last letter on purpose: Chrome can stop a stepped animation one step short of its end (its clock rounds down),
+   and an answer then lost its last letter for good */
+@keyframes papInk{0%{clip-path:inset(-20% 100% -20% 0)}100%{clip-path:inset(-20% -16% -20% -4%)}}
+@keyframes papTick{0%{opacity:0;transform:scale(.3)}100%{opacity:var(--o,1);transform:none}}
+@keyframes papSign{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
+@keyframes papTurn{0%{opacity:.2;transform:translateY(10px)}100%{opacity:1;transform:none}}
+/* /paper:css */

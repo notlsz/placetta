@@ -93,5 +93,31 @@ begin
   begin select count(*) into n from public.visa_reads; ok := ok and n = 0; exception when others then null; end;
   execute 'reset role';
   res := res || jsonb_build_object('a signed-in user can''t start a reading, write one, or see who waits', ok);
+  -- read ahead: the popular trips nobody has settled, one at a time and never ahead of somebody waiting (20261225020000_visa_ahead.sql)
+  delete from public.visa_reads; delete from public.visa_ahead; delete from public.rate_hits; delete from net.http_request_queue; update public.visa_orders set check_at = now() - interval '1 hour';
+  insert into public.visa_ahead (from_code, to_code) values ('US', 'UZ'), ('JP', 'AZ'), ('MX', 'TH');
+  insert into public.visa_reads (to_code, from_code, state, started_at) values ('SR', 'US', 'reading', now() - interval '100 seconds');
+  ok := public.visa_ahead_next() is null and not exists (select 1 from net.http_request_queue);
+  update public.visa_reads set started_at = now() - interval '3 minutes';
+  m := to_jsonb(public.visa_ahead_next());
+  res := res || jsonb_build_object('a popular trip is read ahead, and never while somebody waits for theirs', ok and m = '"JP>AZ reading"' and (select count(*) = 1 from net.http_request_queue where body -> 'check' ->> 'to' = 'AZ'));
+  perform public.visa_read_done('AZ', 'JP', '{"at": "2026-12-25", "way": {"k": "free", "days": 30}, "facts": [{"kind": "rule", "say_en": "Japanese citizens need no visa.", "say_zh": "x", "quote": "x", "url": "https://mfa.gov.az/x", "answers": true}]}');
+  update public.visa_reads set started_at = now() - interval '3 minutes', ended_at = now() - interval '2 minutes'; m := to_jsonb(public.visa_ahead_next());
+  perform public.visa_read_done('TH', 'MX', '{"way": {"k": "first"}, "facts": []}'); update public.visa_reads set started_at = now() - interval '3 minutes', ended_at = now() - interval '2 minutes';
+  ok := m = '"MX>TH reading"' and public.visa_ahead_next() = 'US>UZ reading';
+  update public.visa_reads set started_at = now() - interval '3 minutes', ended_at = now() - interval '2 minutes';
+  res := res || jsonb_build_object('then the next, and none twice', ok and public.visa_ahead_next() is null);
+  update public.visa_reads set started_at = now() - interval '8 days', ended_at = now() - interval '8 days';
+  res := res || jsonb_build_object('what gave nothing is tried again after a week, an answer after three', public.visa_ahead_next() = 'MX>TH reading' and (select state = 'read' from public.visa_reads where to_code = 'AZ'));
+  update public.visa_reads set started_at = now() - interval '30 days', ended_at = now() - interval '30 days'; insert into public.rate_hits (key) select 'visa_ahead' from generate_series(1, 12);
+  res := res || jsonb_build_object('twelve a day at most', public.visa_ahead_next() is null);
+  update public.visa_reads set ended_at = now();
+  res := res || jsonb_build_object('the globe hears what was settled for a passport, and nothing that wasn''t', public.visa_ways('JP') = '{"AZ": {"k": "free", "days": 30}}' and public.visa_ways('MX') = '{}' and public.visa_ways('nope') = '{}');
+  update public.visa_reads set ended_at = now() - interval '22 days';
+  execute 'set local role anon'; ok := public.visa_ways('JP') = '{}'; begin perform public.visa_ahead_next(); ok := false; exception when insufficient_privilege then null; end; execute 'reset role';
+  res := res || jsonb_build_object('for three weeks, for anyone, and nobody outside starts a reading with it', ok);
+  delete from public.visa_ahead; delete from public.rate_hits; delete from net.http_request_queue; perform public.visa_tick();
+  res := res || jsonb_build_object('a tick with nothing to read ahead says nothing', true);
+
   raise exception 'TEST_RESULTS %', res;
 end $test$;

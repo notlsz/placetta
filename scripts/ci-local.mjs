@@ -14,7 +14,7 @@
    Exits 1 when any fails. */
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { availableParallelism } from "node:os";
 
 const args = process.argv.slice(2);
@@ -45,8 +45,24 @@ const CMD = {
   // the security job's gitleaks step, over the commits about to be pushed (2026-12-17: a vendored folder went to main
   // unscanned and that job went red on a placeholder); skips itself where gitleaks isn't installed
   "secret scan (gitleaks)": ["bash", ["scripts/secret-scan-local.sh"]],
+  // the small checks CI's jobs call by their file, which the pattern above can't see: three seconds here, or an hour later there
+  "tools (node --test)": ["node", ["--test", "scripts/agent-ready.test.mjs", "scripts/soc2-evidence.test.mjs", "scripts/log-export.test.mjs", "scripts/access-review.test.mjs", "scripts/mint-role-key.test.mjs", "scripts/waiting.test.mjs", "scripts/schedule-age.test.mjs", "scripts/fit-pages.test.mjs"]],
+  "dependabot": ["node", ["scripts/check-dependabot.mjs"]],
+};
+// CI calls these by their file too, and a push doesn't run them: why, for each. `npm run test:lessons` holds this and the lists
+// above to ci.yml, so a new one is decided on, never missed
+const NOT_HERE = {
+  "scripts/pay-walk.mjs": "Postgres, Deno and a browser together",
+  "scripts/tenancy/run.ts": "Postgres and Deno together", "scripts/e2e/team.ts": "the same", "scripts/e2e/run.ts": "the same", "scripts/e2e/cpu.ts": "the same, and it holds nothing up in CI either",
+  "scripts/restore-selftest.sh": "a backup and its restore: by hand when a migration makes something outside the public schema",
 };
 for (const k of Object.keys(CMD)) if (!skip.has(k) && !only.size) tests.unshift(k);
+// CI's walk from every way in to the pay page, and a mistyped address on every form (scripts/buy-walk.mjs, in its "pay" job). It
+// needs a browser and no database, so a push that changes the website runs it here. 2026-12-25: /government asked for an office
+// before an address, everything here passed, and that walk said so in CI once the page was already live
+const WALK = "test:buy", SITE = /^(site\/|vercel\.json$|scripts\/(seo\/|build-guides|guides|buy-walk)|src\/(site|start|plan)\/|src\/(emailFix|pricing)\.ts$)/;
+const touches = () => { try { return execFileSync("git", ["diff", "--name-only", "origin/main"], { encoding: "utf8" }).split("\n").some(f => SITE.test(f)); } catch { return true; } };
+if (!skip.has(WALK) && (only.size ? only.has(WALK) : touches())) tests.push(WALK);
 // CI installs package-lock.json's packages; a machine that has others tests something CI doesn't run, and can stop before
 // what CI would find (2026-12-24: a package added that day was missing here, and its error hid a failing test behind it)
 const behind = Object.entries(JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url), "utf8")).packages).filter(([k, v]) => k.startsWith("node_modules/") && !v.link && !v.optional).flatMap(([k, v]) => {
@@ -108,5 +124,6 @@ const queue = [...tests].filter(t => t !== FN);
 const WORKERS = Math.max(1, Math.min(4, availableParallelism()));
 await Promise.all(Array.from({ length: WORKERS }, async () => { for (let t; (t = queue.shift());) { const r = await run(t); if (r.code !== 0) failed.push(r); } }));
 for (const f of failed) console.log(`\n--- ${f.t}\n${f.out.split("\n").filter(l => /FAIL|Error|error|failed|^XX |too large|^\$ /.test(l)).slice(-15).join("\n")}`);
+if (!only.size) console.log(`\nonly CI runs: ${Object.entries(NOT_HERE).map(([f, why]) => `${f} (${why})`).join("; ")}`);
 console.log(`\n${tests.length - failed.length} of ${tests.length} suites passed${failed.length ? `; failed: ${failed.map(f => f.t).join(", ")}` : ""}`);
 process.exit(failed.length ? 1 : 0);

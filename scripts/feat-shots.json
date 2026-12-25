@@ -1,56 +1,56 @@
 {
-  "home": "ca3ad449f88106ee",
+  "home": "3373f597ac848c49",
   "licenses": "395d560515cf0869",
   "report": "857b6783a92bafe1",
-  "form": "d2d0e761c2795e55",
+  "form": "607fa313d83692ca",
   "size": {
     "home-en.webp": [
       1280,
-      652
+      1046
     ],
     "home-next-en.webp": [
       1280,
-      1304
+      2092
     ],
     "licenses-en.webp": [
       1280,
-      892
+      890
     ],
     "form-en.webp": [
       1280,
-      785
+      940
     ],
     "report-en.webp": [
       1520,
-      1101
+      1100
     ],
     "home-en-m.webp": [
       960,
-      880
+      1425
     ],
     "home-next-en-m.webp": [
       960,
-      1760
+      2850
     ],
     "licenses-en-m.webp": [
       960,
-      1066
+      1065
     ],
     "form-en-m.webp": [
       960,
-      1077
+      1100
     ],
     "report-en-m.webp": [
       960,
-      1026
+      1024
     ],
     "home-zh.webp": [
       1280,
-      664
+      1044
     ],
     "home-next-zh.webp": [
       1280,
-      1328
+      2088
     ],
     "licenses-zh.webp": [
       1280,
@@ -58,7 +58,7 @@
     ],
     "form-zh.webp": [
       1280,
-      779
+      940
     ],
     "report-zh.webp": [
       1520,
@@ -66,11 +66,11 @@
     ],
     "home-zh-m.webp": [
       960,
-      900
+      1420
     ],
     "home-next-zh-m.webp": [
       960,
-      1800
+      2840
     ],
     "licenses-zh-m.webp": [
       960,
@@ -78,7 +78,7 @@
     ],
     "form-zh-m.webp": [
       960,
-      1029
+      1100
     ],
     "report-zh-m.webp": [
       960,
@@ -86,11 +86,11 @@
     ],
     "home-hant.webp": [
       1280,
-      664
+      1044
     ],
     "home-next-hant.webp": [
       1280,
-      1328
+      2088
     ],
     "licenses-hant.webp": [
       1280,
@@ -98,7 +98,7 @@
     ],
     "form-hant.webp": [
       1280,
-      779
+      940
     ],
     "report-hant.webp": [
       1520,
@@ -106,11 +106,11 @@
     ],
     "home-hant-m.webp": [
       960,
-      900
+      1420
     ],
     "home-next-hant-m.webp": [
       960,
-      1800
+      2840
     ],
     "licenses-hant-m.webp": [
       960,
@@ -118,7 +118,7 @@
     ],
     "form-hant-m.webp": [
       960,
-      1028
+      1100
     ],
     "report-hant-m.webp": [
       960,
