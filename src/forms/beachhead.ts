@@ -308,6 +308,12 @@ export const BEACHHEAD: OfficialForm[] = [
     how: B("Register with the State of Nevada first, then apply online; conditional licenses need their inspections approved within 60 days.", "先在内华达州登记，再在线申请；有条件执照须在 60 天内通过检查。"),
     url: "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license", info: "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license", fee: null,
     after: [{ form: "nv-silverflume", label: B("State business license", "州营业执照") }],
+    // Business Licensing's FAQs, "Business License: How long is a license good for?" (read 2026-12-25 with WebFetch, which
+    // gave its stored copy; the city's site answers curl 403): six months, renewed semiannually; gaming licences three
+    // months. A payment not in the office by the due date pays 10%, with no grace period. No page says which day the six
+    // months end, so no date is read from this line and Odelia asks for the one printed on the license
+    renews: B("Every six months, by the date printed on the license.", "每六个月续期，日期以执照所印为准。"),
+    renewsProof: { quote: "All licenses issued by City of Henderson, except for gaming business licenses, are valid for six months", read: "https://www.cityofhenderson.com/government/departments/business-licensing/faqs", checked: "2026-12-25" },
     proof: P("register your business with the State of Nevada prior to applying for a Henderson business license.", "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license") }),
   f({ id: "bel-license", form: "Bellevue business license (FileLocal)", title: B("City of Bellevue business license", "贝尔维尤市营业执照"),
     agency: B("City of Bellevue Finance, Tax Division", "贝尔维尤市财政局税务处"), level: "city", where: "BEL", segments: ALL, method: "online", order: 55,

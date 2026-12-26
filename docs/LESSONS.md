@@ -16061,3 +16061,15 @@ looks the same. 59 places came back. With motion off it is drawn once more when 
 Rule: pictures that are only ever drawn together are one file. Something drawn once is drawn again when what it is made of arrives.
 Found on the way: a server test compared a date as words, and one version of Deno writes "Friday, 12 PM" where another writes
 "Friday 12 PM". A date in a test is compared without what a locale's data may change.
+## 2026-12-25: the watcher stopped before it wrote anything, twice in a day (a line gone quiet under a long test)
+What was wrong: Sentinel's hunt (scripts/sentinel-hunt.mjs) ended "fetch failed" at 09:02 and 21:41 UTC, both at its first call to
+GitHub after its test of the half hour ("write EPIPE", then "write ETIMEDOUT"). The hunt asks GitHub for the newest runs, then runs
+one suite with nothing else moving (seven minutes that morning), then asks for its open issues: by then the connection kept open from
+the first calls was gone, and the question was written to it. Nothing was opened, kept or closed on either run, so "CI failed on
+main" (#297) stayed open over a green main, and a real finding would have waited for the next run GitHub started, hours later.
+Rule: a call made after a long silence is asked again when the line drops, on a new connection, and only what threw without an
+answer: a status is the answer. Only reads: a write asked twice opens one finding's issue twice, and the read before the first
+write has already put a live connection in its place (`again`, scripts/sentinel-issues.mjs; every call gives up after 30 seconds).
+`npm run test:sentinel`, "a read whose connection dropped twice is asked a third time and answers", "a line that stays down stops
+the run after three asks", "an answer with a status is the answer: asked once", "the hunt asks GitHub's reads again and its
+writes once".

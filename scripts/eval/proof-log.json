@@ -26018,5 +26018,14 @@
   "found": true,
   "sha256": "1b891e480452bf5f",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
+ },
+ {
+  "id": "renews:hen-license",
+  "read": "https://www.cityofhenderson.com/government/departments/business-licensing/faqs",
+  "quote": "All licenses issued by City of Henderson, except for gaming business licenses, are valid for six months",
+  "checked": "2026-12-25",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-25"
  }
 ]
