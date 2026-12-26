@@ -260,6 +260,13 @@ jobs:
       # to the picture people send, whose code is read off its own pixels (scripts/plan-page-test.mjs)
       - name: The free plan is whole, is theirs, and can be sent
         run: npm run test:plan-page
+      # "Type it once" on that plan: what one set of answers writes on the agencies' own 73 forms, each line held to the
+      # choices its form prints and to what the product writes there; then the page as a stranger uses it, to the saved
+      # PDFs read back box by box, and nothing they typed in any request (scripts/once-test.ts, once-page-test.mjs)
+      - name: One set of answers fills every form it says it does
+        run: npm run test:once
+      - name: The free forms are filled in as they type, saved as they look, and stay on their device
+        run: npm run test:once-page
       # the Customers page moves as claude.com/customers does: each beat of a panel's arrival at set times, one panel
       # per push of the wheel, the "Count on Placetta" band arriving when it comes into view, and nothing moving with
       # reduced motion (scripts/count-on-test.mjs; docs/LESSONS.md, 2026-12-07: the hero copied Anthropic's last frame)

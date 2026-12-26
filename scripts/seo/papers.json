@@ -6,7 +6,7 @@
  {"id": "hou-food-dealer", "crop": [14, 6, 586, 776], "seals": [[14, 6, 150, 44], [14, 734, 100, 54], [430, 730, 170, 56]]},
  {"id": "aus-food-permit", "crop": [6, 6, 598, 776], "seals": [[8, 8, 166, 68]]},
  {"id": "tx-ap201", "crop": [22, 10, 566, 762], "set": {"officer2_position": "Managing Member"}, "seals": [[26, 26, 86, 88], [408, 14, 180, 44]]},
- {"id": "sea-business-license", "crop": [22, 6, 566, 776], "seals": [[32, 8, 34, 34]]},
+ {"id": "wa-bls", "page": 2, "crop": [12, 6, 588, 776], "tel": "206", "seals": [[528, 6, 76, 38]]},
  {"id": "bos-food-permit", "page": 2, "crop": [48, 6, 512, 706], "seals": [[70, 16, 56, 58]]},
  {"id": "il-tax", "crop": [10, 6, 592, 780], "seals": [[16, 14, 30, 44]]},
  {"id": "fl-dbpr", "page": 1, "crop": [18, 10, 576, 720]},

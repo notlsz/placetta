@@ -1,7 +1,7 @@
 """A form drawn ahead (src/stills): the picture of its first page, so the first form a new customer sees is there at
 once, without a PDF reader of two megabytes (src/SheetView.tsx). Run it when the agency revises the form:
 
-    python3 scripts/sheet-still.py irs-ss4 src/forms/pdf/irs-fss4.pdf
+    python3 scripts/sheet-still.py irs-ss4 src/forms/pdf/irs-fss4-2026-12.pdf
 
 It writes src/stills/<form>.webp (1400 px wide, eight greys, lossless: a printed page is ink and paper), and then the
 boxes beside it with the app's own reader (npm run test:sheet -- --still). Needs poppler and Pillow. """

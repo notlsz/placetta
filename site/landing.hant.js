@@ -121,7 +121,7 @@ en:{
  "ft.k":"Product","ft.h":"Every license, handled in one place.",
  "ft.sub":"Licenses, permits, trademarks, EIN and ITIN: Odelia fills each on the agency's own form. For a patent, she lays out every step and fee, and the inventor files it in their own name.",
  "ft.1h":"Today's one thing","ft.1p":"Open the dashboard and see what needs you now, with the day it is due.",
- "ft.2h":"The agency's own form, filled","ft.2p":"Odelia opens the agency's form with your records already on it, and asks only for what is missing.",
+ "ft.2h":"The agency's own form, filled","ft.2p":"Odelia opens the agency's form with your records already on it, and asks only for what is missing.","ft.2go":"Fill in yours, free",
  "ft.3h":"Every license and renewal","ft.3p":"One list for every store, with who has it and what happens next.",
  "ft.4h":"A report you can hand over","ft.4p":"Download it as a PDF or a spreadsheet for a landlord, a lender or headquarters.",
  "cm.1h":"Every rule has a source.",
@@ -226,7 +226,7 @@ zh:{
   "ft.k":"產品","ft.h":"每一張執照，一處辦妥。",
   "ft.sub":"執照、許可證、商標、EIN 和 ITIN：Odelia 用各機構自己的表格逐項填好。專利則由她列出每一步和每項費用，由發明人以本人名義提交。",
   "ft.1h":"今天要辦的一件事","ft.1p":"打開首頁，就能看到現在需要您處理的事，以及它的截止日期。",
-  "ft.2h":"機構的原表，已經填好","ft.2p":"Odelia 打開機構的官方表格，填入您已有的資料，只問還缺的內容。",
+  "ft.2h":"機構的原表，已經填好","ft.2p":"Odelia 打開機構的官方表格，填入您已有的資料，只問還缺的內容。","ft.2go":"免費填寫您的",
   "ft.3h":"每一張執照和續期","ft.3p":"所有門店一張清單：誰在辦，下一步是什麼。",
   "ft.4h":"一份可以直接交出去的報告","ft.4p":"下載 PDF 或表格，交給房東、貸款方或總部。",
  "cm.1h":"每條要求，都有出處。",
@@ -2659,17 +2659,16 @@ Object.assign(T.zh, {"foot.why": "為什麼是快哉", "foot.door": "檢查員�
 const PAPERS = {
   "lac-health-permit": ["LA County's own form", "洛杉磯縣官方表格"], "oc-health-permit": ["Orange County's own form", "橙縣官方表格"], "sf-dph-plan-check": ["San Francisco's own form", "舊金山官方表格"],
   "ny-dol-100": ["New York State's own form", "紐約州官方表格"], "hou-food-dealer": ["Houston's own form", "休斯頓官方表格"], "aus-food-permit": ["Austin's own form", "奧斯汀官方表格"],
-  "tx-ap201": ["Texas's own form", "得克薩斯州官方表格"], "sea-business-license": ["Seattle's own form", "西雅圖官方表格"], "bos-food-permit": ["Boston's own form", "波士頓官方表格"],
+  "tx-ap201": ["Texas's own form", "得克薩斯州官方表格"], "wa-bls": ["Washington's own form", "華盛頓州官方表格"], "bos-food-permit": ["Boston's own form", "波士頓官方表格"],
   "il-tax": ["Illinois's own form", "伊利諾伊州官方表格"], "fl-dbpr": ["Florida's own form", "佛羅里達州官方表格"], "snhd-plan-review": ["Las Vegas's own form", "拉斯維加斯官方表格"],
   "nj-reg": ["New Jersey's own form", "新澤西州官方表格"], "az-tpt": ["Arizona's own form", "亞利桑那州官方表格"], "md-cra": ["Maryland's own form", "馬里蘭州官方表格"],
   "fulton-plan-review": ["Fulton County's own form", "富爾頓縣官方表格"], "irs-ss4": ["The IRS's own form", "美國國稅局官方表格"]
 };
 // whose sheet a city turns to: the food permit of its own health department, else what any business in the state files
 const PAPER_CITY = {"los-angeles": "lac-health-permit", arcadia: "lac-health-permit", alhambra: "lac-health-permit", torrance: "lac-health-permit", glendale: "lac-health-permit", "san-gabriel": "lac-health-permit",
-  irvine: "oc-health-permit", "san-francisco": "sf-dph-plan-check", houston: "hou-food-dealer", austin: "aus-food-permit", seattle: "sea-business-license", boston: "bos-food-permit", miami: "fl-dbpr", tampa: "fl-dbpr", orlando: "fl-dbpr",
+  irvine: "oc-health-permit", "san-francisco": "sf-dph-plan-check", houston: "hou-food-dealer", austin: "aus-food-permit", boston: "bos-food-permit", miami: "fl-dbpr", tampa: "fl-dbpr", orlando: "fl-dbpr",
   "las-vegas": "snhd-plan-review", henderson: "snhd-plan-review", atlanta: "fulton-plan-review"};
-const PAPER_STATE = {NY: "ny-dol-100", TX: "tx-ap201", IL: "il-tax", NJ: "nj-reg", AZ: "az-tpt", MD: "md-cra"};
-const PAPER_ANY = ["sea-business-license"];   // a city's sheet that any business there files, food or not
+const PAPER_STATE = {NY: "ny-dol-100", TX: "tx-ap201", IL: "il-tax", NJ: "nj-reg", AZ: "az-tpt", MD: "md-cra", WA: "wa-bls"};
 /** Drawn the same by the build (scripts/seo/build.mjs takes this object as it stands) and by the page. */
 const PAPER_DRAW = {
   esc: s => String(s).split("&").join("&amp;").split("<").join("&lt;").split('"').join("&quot;"),
@@ -2839,6 +2838,8 @@ const paperGet = id => paperGot[id] || (paperGot[id] = Promise.all([fetch(`/img/
 function paperSays(){
   const fig = document.getElementById("pap"); if (!fig) return; const q = e => fig.querySelector(e), {id, f, n} = paperNow, name = PAPERS[id][L()];
   q("figcaption span").innerHTML = mnFill(f ? (n ? "pap.one" : "pap.yours") : "pap.n", {f: name, n}); q("figcaption small").textContent = t("pap.light"); q("figcaption small").hidden = !f;
+  // that very form, theirs to fill in, with the store's name on it when they've written one
+  const go = document.getElementById("papGo"); if (go) go.href = drFdaAt("/plan?form=" + id + "&from=home") + (f && f.name ? "#n=" + encodeURIComponent(f.name).replace(/%20/g, "+") : "");
   const im = q("img"), y = q("em span"), ask = q(".ask"); if (im) im.alt = mnFill("pap.alt", {f: name}); if (y) y.textContent = t("pap.sign"); for (const e of fig.querySelectorAll(".ask")) e.textContent = t("pap.name");
 }
 /** Turns to another agency's form, or writes the visitor's words on the one that's there. */
@@ -2852,7 +2853,7 @@ async function paperTurn(id, f, n){
   else { s.classList.add("still"); const box = s.querySelector(".pap-i"), rest = [...box.children].filter(e => e.matches("em,.pap-o")); box.innerHTML = PAPER_DRAW.rows(j, f, w.name); box.append(...rest); }
   paperSays();
 }
-const paperOf = (c, k) => { if (!c || c[5] !== "United States") return ""; const food = !k || (mnIdx.kinds.find(x => x[0] === k) || [])[3] === "food", at = PAPER_CITY[c[0]], st = PAPER_STATE[c[7]]; return at && (food || PAPER_ANY.includes(at)) ? at : st || "irs-ss4"; };
+const paperOf = (c, k) => { if (!c || c[5] !== "United States") return ""; const food = !k || (mnIdx.kinds.find(x => x[0] === k) || [])[3] === "food", at = PAPER_CITY[c[0]], st = PAPER_STATE[c[7]]; return at && food ? at : st || "irs-ss4"; };
 /** What they typed, as it's typed. A place abroad, or none yet, leaves the sheet where it is. */
 async function paperTyped(text){
   // a name goes on an American form when its letters are Latin: the one on the sign, or the one in the line
@@ -2870,6 +2871,8 @@ async function paperTyped(text){
   el.addEventListener("input", again); if (si) si.addEventListener("input", again); if (el.value || sgName()) again();
   // it is filled in when it's first seen, not behind the visitor's back
   new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); fig.classList.add("go"); } }, {threshold: .35}).observe(fig);
+  const go = document.getElementById("papGo"), fill = how => track("paper_fill", {form: paperNow.id, how, typed: !!(paperNow.f && paperNow.f.name)});
+  if (go) { go.addEventListener("click", () => fill("link")); fig.addEventListener("click", () => { fill("sheet"); location.href = go.href; }); }
 } }
 applyAll(); fitTable(); bindCounters(); setPlay(vPlaying); onScroll(); vWake(); updateResume(); startScene(); renderMap();
 (function signedIn(){

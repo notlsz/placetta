@@ -110,7 +110,12 @@
       k.disabled = c.disabled = false;
     });
   }
-  const plan = city => plans[city] || (plans[city] = fetch("/guides/plan/" + city + ".json").then(r => (r.ok ? r.json() : null)).then(j => (j && j.g ? (plans[city].got = j) : null)).catch(() => { delete plans[city]; return null; }));
+  /* an American city has a file of its own; elsewhere a country's cities share one, named last on the city's row of the
+     index: r is its rows, and a city's f says which of them are its own */
+  const cities = fetch("/guides/plan/index.json").then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const plan = city => plans[city] || (plans[city] = cities.then(i => { const c = i && i.cities && i.cities.find(x => x[0] === city), at = c && c[9];
+    return fetch("/guides/plan/" + (at || city) + ".json").then(r => (r.ok ? r.json() : null)).then(j => { const own = j && at ? j.c[city] : j; return own && at ? { ...own, f: own.f.map(n => j.r[n]) } : own; });
+  }).then(j => (j && j.g ? (plans[city].got = j) : null)).catch(() => { delete plans[city]; return null; }));
 
   /* ---- drawing: the words change in place, so nothing a person is touching is redrawn under them */
   const text = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
@@ -299,7 +304,7 @@
   Object.assign(S, asked.kind || asked.city ? asked : words || !was ? {} : { kind: slug(was.kind), city: slug(was.city) });
   if (S.city) plan(S.city).then(() => idx && draw());
   draw();
-  fetch("/guides/plan/index.json").then(r => (r.ok ? r.json() : null)).then(j => {
+  cities.then(j => {
     if (!j || !j.cities || !j.kinds) return;
     idx = j; choices();
     if (S.typed && !S.kind && !S.city) { Object.assign(S, named(S.typed)); if (!S.kind && was && was.sell && was.typed === S.typed) S.kind = named(was.sell).kind; }   // words with no slugs: the app's free plan, a link's "for"

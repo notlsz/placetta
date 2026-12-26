@@ -104,6 +104,9 @@ export function attachFor(attach: Bi[] | undefined, w: Pick<Workspace, "stores" 
 
 /** A label that asks for more than one thing: "Business phone and email", "name, title, SSN or ITIN, address". */
 export const COMPOUND = /,|\band\b|\//i;
+/** A label that asks for an email among other things: "attention; email; street, city, ST ZIP". What it says in parentheses
+ *  and its "or None" don't count. */
+const EMAIL_IS = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i, withEmail = (label: string) => /[,;/]|\band\b/i.test(label.replace(/\([^)]*\)/g, " ").replace(/,?\s*or none\b.*$/i, ""));
 const PHONE_IN = /(^|\D)(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}(\D|$)/;
 type Rule = { kind: string; test: RegExp; skip?: RegExp; check: (v: string, ctx: { w: Workspace; app?: Application; today: string; label: string }) => Check | null | undefined };
 const err = (label: Bi, note: Bi): Check => ({ level: "error", label, note });
@@ -130,8 +133,16 @@ const RULES: Rule[] = [
     } },
   // a section named "Email Communication" over a name or a phone line isn't an email line (Florida's DR-1)
   // ...and a yes/no question about email ("secure email: Yes/No", Florida's DR-1) takes Yes or No (probe, 2026-10-30)
-  { kind: "email", test: /e-?mail/i, skip: /person who|telephone|\bphone\b|\bname\b|yes\s*\/\s*no|\?/i, check: (v, c) => /^(yes|no|y|n|是|否)$/i.test(v.trim()) && /\b(secure|consent|agree|opt|receive|by e-?mail)\b/i.test(c.label) ? null : /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.trim()) ? null : err(B(c.label, c.label), B("That isn't an email address.", "这不是有效的电子邮箱地址。")) },
-  { kind: "phone", test: /phone|telephone|mobile|\bcell\b|\bfax\b/i, check: (v, c) => {
+  { kind: "email", test: /e-?mail/i, skip: /person who|telephone|\bphone\b|\bname\b|yes\s*\/\s*no|opting out of e-?mail|\?/i, check: (v, c) => {
+      if (/^(yes|no|y|n|是|否)$/i.test(v.trim()) && /\b(secure|consent|agree|opt|receive|by e-?mail)\b/i.test(c.label) || EMAIL_IS.test(v.trim())) return null;
+      // a line that asks for an email among other things holds one somewhere. Until 2026-12-25 the whole line had to be one,
+      // so Washington's certificate of formation, its return address written as its label asks, never went up for approval
+      if (withEmail(c.label)) { const at = v.split(/[\s;,/]+/).filter(x => x.includes("@")); if (at.every(x => EMAIL_IS.test(x.replace(/^[<(]|[>).]+$/g, "")))) return at.length ? null : warn(B(c.label, c.label), B("No email address in it.", "其中没有电子邮箱地址。")); }
+      return err(B(c.label, c.label), B("That isn't an email address.", "这不是有效的电子邮箱地址。"));
+    } },
+  // "Mobile vendor?" and "a mobile food unit" aren't phones: until 2026-12-25 "No" on the first and the address on the second
+  // were refused as not 10 digits, so Fort Worth's certificate of occupancy and Minneapolis's plan review never went up
+  { kind: "phone", test: /phone|telephone|\bcell\b|\bfax\b|\bmobile( (number|no|#)|\s*$)/i, check: (v, c) => {
       const d = digits(v);
       if (d.length === 10 || (d.length === 11 && d.startsWith("1"))) return null;
       // "Business phone and email", or an owner line with a phone and a home address: the street number and ZIP add
@@ -148,7 +159,10 @@ const RULES: Rule[] = [
       : /^\d{5}(-\d{4})?$/.test(v.trim()) ? null : err(B(c.label, c.label), B("A ZIP code is 5 digits (or ZIP+4).", "邮编为 5 位数字（或 ZIP+4）。")) },
   { kind: "state", test: /^state$|^state of (formation|incorporation|organization)$/i, check: (v, c) =>
       US_STATES.includes(v.trim().toUpperCase()) || STATE_NAMES.test(v.trim()) ? null : warn(B(c.label, c.label), B("Not a US state as written. Check the spelling or use the two-letter code.", "不是规范的美国州名。请检查拼写或使用两字母代码。")) },
-  { kind: "date", test: /date|expir|opening|start|effective|\bdob\b|birth/i, skip: /update|candidate|mandate/i, check: (v, c) => {
+  { kind: "date", test: /date|expir|opening|start|effective|\bdob\b|birth/i, skip: /update|candidate|mandate|consolidated|\btime\b|\bhours\b/i, check: (v, c) => {
+      // "MM/DD" alone (a fiscal year's end) and a date among other answers ("date, state") read as they're asked
+      if (/\bMM\/DD\b(?!\/)/i.test(c.label) && /^(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])$/.test(v.trim())) return null;
+      if (COMPOUND.test(c.label) && !parseDate(v) && v.split(/[,;\n]/).some(x => parseDate(x.trim()))) return null;
       const d = parseDate(v);
       if (!d) return /^\d|[A-Za-z]{3,}\s+\d|\d{4}年/.test(v.trim()) ? warn(B(c.label, c.label), B("Couldn't read this as a date. Write it as 2026-11-02.", "无法识别为日期。请写成 2026-11-02 这样的格式。")) : null;
       if (/expir/i.test(c.label) && d < c.today) return err(B(c.label, c.label), B(`Expired on ${d}. The agency will reject an expired document.`, `已于 ${d} 过期。机构会拒收过期文件。`));
@@ -175,6 +189,10 @@ const RULES: Rule[] = [
       const ks = nameSuffix(known), vs = nameSuffix(v);
       if (nameKey(known) === nameKey(v) && ks && vs && ks !== vs)
         return { ...warn(B(c.label, c.label), B(`Ends in another entity type than the legal name on file, "${known}". Agencies match it to the state registration letter for letter.`, `结尾的公司类型与登记的法定名称“${known}”不同。机构会逐字核对州注册记录。`)), key };
+      // a line that asks for the name and the address holds the name among them (its own ", LLC" with it)
+      if (COMPOUND.test(c.label) && v.split(/[;\n]|,(?!\s*(?:inc|incorporated|corp|corporation|co|company|ltd|limited|p?\.?\s?l\.?l\.?c|l\.?l\.?p|l\.?p)\b)/i).some(x => sameLegalName(x, known))) return null;
+      // and the applicant can be the person who owns it
+      if (/applicant/i.test(c.label) && c.w.facts.some(x => x.id === "f-owner" && nameKey(x.value.en) === nameKey(v))) return null;
       return { ...warn(B(c.label, c.label), B(`Differs from the legal name on file, "${known}". Agencies match it to the state registration letter for letter.`, `与登记的法定名称“${known}”不一致。机构会逐字核对州注册记录。`)), key };
     } },
 ];
@@ -216,6 +234,7 @@ export function preflight(w: Workspace, a: Approval, today: string): Preflight {
     checked++;
     if (isBlank(v)) continue;   // empty lines are filingBlockers' job, shown above the checks
     if (/^(n\/?a|none|not applicable|无|不适用)$/i.test(v.trim())) continue;   // a real answer: there isn't one
+    if (/^same\b/i.test(v.trim()) && /\bsame\b/i.test(f.label.en)) continue;   // the line takes "Same" for the address above it
     // a Social Security number or ITIN, on any line or in a message: Placetta never keeps or sends one (src/guard.ts)
     if (keptOut(f.label.en, v)) { add(err(f.label, SECRET_NOTE), f.id, "secret"); continue; }
     // "By hand" answers a line the signer writes on the signed copy (SS-4 line 7b, as Odelia is told to fill it). The

@@ -39,6 +39,8 @@ site/where.js
 site/sign.js
 site/where.txt
 site/flag.js
+site/desk.js
+site/desk-pdf.js
 dist-single/
 leads/
 .claude/worktrees/
@@ -76,3 +78,4 @@ supabase/functions/i18n/catalog.json
 # Cloudflare Pages local state
 .wrangler/
 dist-extension/
+forms-fresh.json

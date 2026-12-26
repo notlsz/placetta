@@ -219,6 +219,16 @@
       "permanent": true
     },
     {
+      "source": "/ein",
+      "destination": "/plan?form=irs-ss4",
+      "permanent": false
+    },
+    {
+      "source": "/zh/ein",
+      "destination": "/zh/plan?form=irs-ss4",
+      "permanent": false
+    },
+    {
       "source": "/giftcards",
       "destination": "/giftcards.html",
       "permanent": true

@@ -86,6 +86,16 @@ html[lang^="zh"] .gv .pn-head h1{font-size:clamp(31px,3.9vw,50px);line-height:1.
 .gv .pn-guest{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 16px 14px 20px;font-size:16px;line-height:23px;color:var(--fg)}
 .gv .pn-guest .gv-btn{flex:none}
 
+/* "Type it once" (desk.ts): the agencies' own forms, filled in, and the way in */
+.gv .pn-once{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:6px 18px;margin-bottom:34px}
+.pn-once img{display:block;width:100%;height:auto}
+.gv .pn-once h2{font-size:27px;line-height:1.16}
+.gv .pn-once p{margin-top:6px;font-size:15.5px;line-height:23px;color:var(--fg2)}
+.gv .pn-once .gv-btn{height:48px;margin-top:14px;padding:0 22px;border-radius:14px;font-size:16.5px;font-weight:600}
+@media (min-width:768px){.gv .pn-once{grid-template-columns:232px minmax(0,1fr);gap:0 36px;margin-bottom:48px}.gv .pn-once h2{font-size:38px}.gv .pn-once p{margin-top:10px;font-size:17px;line-height:26px}.gv .pn-once .gv-btn{height:52px;margin-top:18px}}
+.gv .gv-btn.busy{opacity:.7;cursor:progress}
+.gv .pn-here{height:44px;margin-top:12px;border-radius:13px}
+
 /* the filings: a tick, what it is, what it costs. The one to do next is open, and only one is open at a time */
 .pn-list header{display:flex;align-items:center;justify-content:space-between;gap:20px}
 .gv .pn-list h2{font-size:clamp(27px,2.6vw,36px)}
@@ -166,6 +176,8 @@ html[lang^="zh"] .gv .pn-more dl>div{grid-template-columns:40px minmax(0,1fr)}
 
 /* sending it: the picture itself, and three ways out */
 .pn-held{overflow:hidden}
+/* one form by itself (/plan?form=…): nothing of the plan shows on the way to it */
+.pn-one body>:not(dialog){visibility:hidden}
 .pn-sheet{box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:0;border:0;border-radius:28px;background:#FAFAF9;color:var(--fg);box-shadow:0 40px 100px -30px rgba(10,14,22,.6);overflow:auto;overscroll-behavior:contain}
 .pn-sheet::backdrop{background:rgba(22,28,38,.56)}
 .pn-shin{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:18px}
@@ -193,7 +205,7 @@ html[lang^="zh"] .gv .pn-more dl>div{grid-template-columns:40px minmax(0,1fr)}
 @page{margin:16mm 15mm}
 @media print{
   .gv .pn-head h1[data-store]:not([data-store=""])::before{content:attr(data-store);display:block;font-size:34pt}
-  .snw,footer,.pn-card,.pn-end,.pn-bar,.pn-ask,.pn-sheet,.gv .pn-links [data-fill],.pn-pap{display:none!important}
+  .snw,footer,.pn-card,.pn-end,.pn-bar,.pn-ask,.pn-sheet,.pn-once,.pn-here,.gv .pn-links [data-fill],.pn-pap{display:none!important}
   .pn{display:block;max-width:none;padding:0}
   .gv .pn-head h1{font-size:26pt}
   .pn-pick{background:none}

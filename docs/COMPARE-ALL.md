@@ -1474,3 +1474,32 @@ what a partner is for the customer, or what a partner would earn. So ours does t
 
 Overall 9.0. What holds it back is proof: Anthropic lists firms that sell with it and OpenAI prints what their customers got. We have no
 partner who has brought a store yet. The first one, named, with what they earned, belongs in the tenth place on that wall.
+
+## 20. Type it once: the plan's own forms, filled in (Dec 25, night)
+
+The founder: "Make it 100,000x better people use us, tell their friends because ours is just so easy to use." The plan said which
+filings there are. Filling them in was still theirs: eight papers for one milk tea shop in Los Angeles, each asking the same
+name, address and phone. What a stranger finds for that elsewhere, read on December 25, 2026: a business license report for $149
+once on ZenBusiness's price page ($99 on its page about the service), LegalZoom's for $99.99 by ZenBusiness's account, each a
+list with the applications to fill in; and PDF fillers (Acrobat, WPS, UPDF), which copy one file's answers to another once
+somebody has found both.
+
+| Part | Elsewhere | Here | Score |
+| --- | --- | --- | --- |
+| What it costs | $99 to $149 for the list | Nothing, and no account | 9.7 |
+| The work | Each form, by hand | Nine screens; 20 answers, written in 110 places: seven forms (eight once 2027's tax voucher is out), and one sheet of answers to copy | 9.5 |
+| Seeing it | A report by email | The agency's own form in front of them, written on as they type, and which others took it | 9.5 |
+| Trust | A file uploaded, or an order placed | Nothing typed leaves the browser: a test reads every request it makes. A Social Security number is for the pen | 9.6 |
+| In Chinese | None seen | The questions in Chinese, the form in the English it takes; both scripts | 9.5 |
+| What's left | Not said | On each form: its own questions, the usual answers, what's for the pen, the architect or later, and the parts we can't fill in yet | 9.5 |
+| Then | Theirs | Save, send to a phone's other apps, or copy each answer into the agency's site; or Odelia takes the answers with her, and the account's forms have every line the free ones had | 9.5 |
+| Reach | Every state, as a list | 73 forms: every one of the 1,230 American plans has at least one. For 19 more filings, made online on an agency's own site, the answers laid out to copy: New York City has two forms and three of those. Abroad, none | 9.2 |
+| One form | A blank PDF from the agency, or a filler that asks them to find it and type in its boxes | Each of the 92 opens from its own guide page on that one form (`/plan?form=ca-llc-1`): California's LLC in six screens, the EIN in eight, the next one asking only what the last didn't. `placetta.com/ein` is the IRS's | 9.6 |
+| This year's form | A blank PDF from wherever it was found | Each of the 104 PDFs we write on compared with the agency's own every night (`npm run forms:fresh`): on the first night five had been revised, the IRS's EIN form among them, and all five are the new ones now. A paper that is one year's goes only to a store that needs that year's: until California posts 2027's LLC tax voucher, a new store in Los Angeles has seven forms, and is told why. Four agencies can't be read from here | 9.6 |
+| Before and after | A form by itself says neither | "First, form the company", with the state's own form a press away, for somebody who hasn't one; and the fax number, the address or the inbox a signed one goes to, read on the agency's page | 9.5 |
+
+Overall 9.5, by us: nobody outside has used it. It has been walked in Safari's engine (`npm run walk:webkit`), not on a real iPhone or in
+WeChat. Next, in this order: the first country abroad; the papers with parts we can't write on yet (`NO_BOX`,
+scripts/once/plan-forms.ts); the other 107 forms we can fill that no plan holds. Watch `once_open`, `once_done`,
+`once_saved`, `once_sent`, `once_shared` and `once_hire`: of a hundred who open it, how many finish, and how many of those hand it over.
+For a form by itself, `once_open` with its `form`, `hero_fill`, `paper_fill` (the form on the home page), `once_first` (the state's own paper, pressed first), `once_rest` and `lead_brought`.

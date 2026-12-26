@@ -27,6 +27,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 import { cutDecl } from "./seo/extract.mjs";
 import { FDA, REG } from "./seo/fda.mjs";
+import { cityPlan } from "./plan-files.mjs";
 const ROOT = resolve(new URL("..", import.meta.url).pathname), SITE = join(ROOT, "site");
 if (!existsSync(join(SITE, "guides/plan/wall.json"))) { console.error("Run npm run guides:build first: the wall reads the guides' plans."); process.exit(2); }
 const { chromium } = await import(process.env.PLAYWRIGHT || "playwright").catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")));
@@ -38,7 +39,7 @@ await new Promise(r => server.listen(0, "127.0.0.1", r));
 // none does (docs/LESSONS.md, 2026-12-10, "snapped widths"); the trial there read the deadline as cut (2026-12-24)
 const BASE = `http://127.0.0.1:${server.address().port}`, b = await chromium.launch({ args: ["--font-render-hinting=none"], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 let pass = 0, fail = 0; const ok = (c, m, more = "") => { c ? pass++ : fail++; console.log((c ? "ok   " : "FAIL ") + m + (c || !more ? "" : "  -> " + String(more).slice(0, 400))); };
-const DAY = "2026-12-24T18:00:00Z", plan = f => JSON.parse(readFileSync(join(SITE, "guides/plan", f), "utf8"));
+const DAY = "2026-12-24T18:00:00Z", plan = f => JSON.parse(readFileSync(join(SITE, "guides/plan", f), "utf8")), city = slug => cityPlan(slug, SITE);
 /** A page at a moment: the clock is the reader's own, so the doors read it as they would on that day. */
 async function open(path, w, h, { now = DAY, calm = false, js = true } = {}) {
   const c = await b.newContext({ javaScriptEnabled: js, viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, reducedMotion: calm ? "reduce" : "no-preference", locale: path.includes("zh") ? "zh-CN" : "en-US" });
@@ -188,6 +189,8 @@ for (const [path, w, h, ask, name] of [["/index.html", 1440, 900, "coffee shop i
   await p.fill("[data-find]", ask); await p.waitForTimeout(1300); const s = await wall(p);
   ok(s.store.includes(String(seattle.f.length)) && s.go === "/start?for=" + encodeURIComponent("coffee shop in Seattle"), `${name}: a store and a city keep that store's ${seattle.f.length} forms, and the button carries it to the pay page`, JSON.stringify(s));
   const long = plan(path.includes("zh") ? "wall-zh.json" : "wall-en.json").rows.map(r => r[5]).sort((x, y) => y.length - x.length).slice(0, 3), cut = await p.evaluate(long => { const b = document.querySelector("[data-f=fee]"), was = b.textContent, bad = long.filter(t => { b.textContent = t; const r = document.createRange(); r.selectNodeContents(b); return b.scrollWidth > b.clientWidth + 1 || r.getBoundingClientRect().right > document.querySelector("[data-f=how]").getBoundingClientRect().left && r.bottom > document.querySelector("[data-f=how]").getBoundingClientRect().top; }); b.textContent = was; return bad; }, long); ok(!cut.length, `${name}: the longest fee is never cut (${long[0]})`, cut.join(", "));
+  // a city abroad, whose plan is part of its country's file
+  const abroad = path.includes("zh") ? [path.includes("hant") ? "東京咖啡店" : "东京咖啡店", "coffee shop in Tokyo", "tokyo"] : ["coffee shop in London", "coffee shop in London", "london"], far = city(abroad[2]).g["coffee-shop"].f.length; await p.fill("[data-find]", abroad[0]); await p.waitForTimeout(1100); const o = await wall(p); ok(o.store.includes(String(far)) && o.go === "/start?for=" + encodeURIComponent(abroad[1]), `${name}: and one abroad keeps its ${far}`, JSON.stringify(o));
   await p.fill("[data-find]", "zzqx"); await p.waitForTimeout(700); const none = await wall(p); ok(!none.store && none.found.length > 6 && !/\d/.test(none.found), `${name}: a word no form holds is answered in words`, none.found);
   await p.fill("[data-find]", ""); await p.waitForTimeout(500); await p.click('[data-band-b="0"]'); await p.waitForTimeout(700);
   const fed = await p.evaluate(() => [document.querySelector('[data-band-b="0"]').getAttribute("aria-pressed"), document.querySelector("[data-sheet]").dataset.band]); ok(fed.join() === "true,0", `${name}: a color keeps its own forms and shows one of them`, fed.join());
@@ -197,7 +200,7 @@ for (const [path, w, h, ask, name] of [["/index.html", 1440, 900, "coffee shop i
 }
 { // a store's forms are found on the wall by their ids: by their words, a maker in Los Angeles was shown Orange County's air permit
   const rows = plan("wall-en.json").rows, id = new Set(rows.map(r => r[0])), words = new Set(rows.map(r => r[1] + "|" + r[2])), off = []; let n = 0;
-  for (const c of plan("index.json").cities) for (const f of plan(c[0] + ".json").f) { n++; if (words.has(f[0] + "|" + f[2]) !== id.has(f[6].i)) off.push(`${c[0]}: ${f[6].i}`); }
+  for (const c of plan("index.json").cities) for (const f of city(c[0]).f) { n++; if (words.has(f[0] + "|" + f[2]) !== id.has(f[6].i)) off.push(`${c[0]}: ${f[6].i}`); }
   ok(n > 2000 && !off.length, `every form of every city's plan that the wall holds is found there by its id (${n.toLocaleString("en")} looked up)`, off.slice(0, 5).join(", "));
 }
 { // a word finds forms by what's written on them
@@ -228,7 +231,7 @@ for (const [path, w, h, who] of [["/index.html", 1440, 900, "a laptop"], ["/inde
 }
 { // the visitor's own words, from the box and from the sign
   const p = await open("/index.html", 1280, 800), idx = plan("index.json"); await seen(p, 300);
-  for (const [typed, id, mine, city, kind] of [["Luna Coffee in Seattle", "sea-business-license", ["Luna Coffee", "Seattle", "WA"], "seattle", "coffee-shop"], ["Happy Lamb Hot Pot, Irvine", "oc-health-permit", ["Happy Lamb Hot Pot", "Irvine", "CA"], "irvine", "hot-pot-restaurant"], ["hot pot in Houston", "hou-food-dealer", ["Your store's name", "Houston, TX"], "houston", "hot-pot-restaurant"],
+  for (const [typed, id, mine, city, kind] of [["Luna Coffee in Seattle", "wa-bls", ["Luna Coffee", "Seattle", "WA"], "seattle", "coffee-shop"], ["Happy Lamb Hot Pot, Irvine", "oc-health-permit", ["Happy Lamb Hot Pot", "Irvine", "CA"], "irvine", "hot-pot-restaurant"], ["hot pot in Houston", "hou-food-dealer", ["Your store's name", "Houston, TX"], "houston", "hot-pot-restaurant"],
     ["Chinese restaurant in Queens", "ny-dol-100", ["Your store's name"], "new-york-city", "restaurant"], ["nail salon in Los Angeles", "irs-ss4", ["Your store's name", "Los Angeles, CA"], "los-angeles", "nail-salon"], ["Bright Dental in Denver", "irs-ss4", ["Bright Dental", "Denver, CO"], "", ""]]) {
     await p.fill("#st-hero", typed); await seen(p, 2300); const s = await sheetOf(p), n = city ? plan(city + ".json").g[kind].f.length : 0;
     ok(s.id === id && s.mine.length && s.mine.every(x => mine.includes(x)) && mine.every(x => s.mine.includes(x)) && s.ex > 0 && s.n === drawn(id).on.length, `"${typed}" turns it to ${id}, with their words in ink and the example's lighter`, JSON.stringify(s));
@@ -238,7 +241,7 @@ for (const [path, w, h, who] of [["/index.html", 1440, 900, "a laptop"], ["/inde
   await p.fill("#st-hero", ""); await p.waitForTimeout(1600); const back = await sheetOf(p); ok(back.id === "lac-health-permit" && back.ex === 0 && !back.mine.length, "an empty box brings the example back", JSON.stringify(back));
   await p.fill("#sgI", "Moonleaf Tea"); await p.fill("#st-hero", "restaurant in Houston"); await p.waitForTimeout(2000); const both = await sheetOf(p); ok(both.id === "hou-food-dealer" && both.mine.includes("Moonleaf Tea"), "the brand on the sign is on the city's own form", JSON.stringify(both.mine));
   await p.fill("#sgI", "清欢茶舍"); await p.waitForTimeout(1200); const cn = await sheetOf(p); ok(!cn.mine.some(x => /清/.test(x)), "a name an American form can't take isn't written on one", JSON.stringify(cn.mine));
-  const js = readFileSync(join(SITE, "landing.js"), "utf8"), of = new Function("mnIdx", `const PAPER_CITY = ${cutDecl(js, "PAPER_CITY").code}, PAPER_STATE = ${cutDecl(js, "PAPER_STATE").code}, PAPER_ANY = ${cutDecl(js, "PAPER_ANY").code}; ${/^const paperOf = .*$/m.exec(js)[0]} return paperOf;`)(idx), names = new Function(`return ${cutDecl(js, "PAPERS").code}`)();
+  const js = readFileSync(join(SITE, "landing.js"), "utf8"), of = new Function("mnIdx", `const PAPER_CITY = ${cutDecl(js, "PAPER_CITY").code}, PAPER_STATE = ${cutDecl(js, "PAPER_STATE").code}; ${/^const paperOf = .*$/m.exec(js)[0]} return paperOf;`)(idx), names = new Function(`return ${cutDecl(js, "PAPERS").code}`)();
   const us = idx.cities.filter(c => c[5] === "United States"), kinds = ["", ...idx.kinds.map(k => k[0])], none = us.flatMap(c => kinds.filter(k => { const id = of(c, k); return !(names[id] && names[id][0] && names[id][1] && existsSync(join(SITE, "img/paper", id + ".webp"))); }).map(k => `${c[0]} ${k}`));
   ok(us.length > 40 && !none.length && idx.cities.filter(c => c[5] !== "United States").every(c => !of(c, "restaurant")), `each of the ${us.length} cities in the United States has a form of its own agencies to turn to, and no city abroad borrows one`, none.slice(0, 5).join(", "));
   const food = us.filter(c => kinds.filter(k => k && idx.kinds.find(x => x[0] === k)[3] !== "food").some(k => /health|food|dbpr|fulton|snhd|sf-dph/.test(of(c, k)))); ok(!food.length, "and no business that serves no food is shown a food permit", food.map(c => c[0]).join(", ")); ok(idx.kinds.length > 10, "the plans' own list of businesses was read"); await done(p, "the visitor's own words");

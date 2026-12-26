@@ -6,17 +6,17 @@ import { B, type Bi } from "./bi";
 import { isBlank } from "./core";
 import { BY_HAND } from "./guard";
 import type { Application, Workspace } from "./model";
-import { SECRET_LINE } from "./plan/prefill";
+import { homeOf, SECRET_LINE } from "./plan/prefill";
 import { formById } from "./forms/registry";
 
 export type Pick = { v: string; l: Bi };
 /** lead: how many of many picks are answered with one tap; the rest are in a list under them (`other` names it). */
 export type Asked = { id: string; q: Bi; hint?: Bi; picks?: Pick[]; lead?: number; other?: Bi; as: "text" | "date" | "number" | "tel" | "pick"; auto?: string; /** an answer in the words the form takes */ put?: (v: string) => string };
 type Values = Record<string, string>;
-/** What the business already told us, offered as an answer in one tap: the owner, the store's address, their email. */
-export type Near = { owner?: string; address?: string; email?: string };
+/** What the business already told us, offered as an answer in one tap: the owner, the store's address and its state, their email. */
+export type Near = { owner?: string; address?: string; state?: string; email?: string };
 type Plain = Omit<Asked, "id"> & { when?: (v: Values) => boolean; near?: (n: Near) => Pick | false | undefined | "" };
-export const nearOf = (ws: Workspace | undefined, email?: string): Near => { const f = (id: string) => ws?.facts.find(x => x.id === id)?.value.en || undefined; return { owner: f("f-owner"), address: f("f-addr"), email }; };
+export const nearOf = (ws: Workspace | undefined, email?: string): Near => { const f = (id: string) => ws?.facts.find(x => x.id === id)?.value.en || undefined; return { owner: f("f-owner"), address: f("f-addr"), state: homeOf(f("f-formed-in")) ?? homeOf(/,\s*([A-Z]{2})(?:\s+\d{5}(?:-\d{4})?)?\s*$/.exec(f("f-addr") ?? "")?.[1]), email }; };
 
 const YES: Pick = { v: "Yes", l: B("Yes", "是") }, NO: Pick = { v: "No", l: B("No", "否") };
 const llc = (v: Values) => /^yes/i.test(v.l8a ?? "");
@@ -42,6 +42,7 @@ const PLAIN: Record<string, Record<string, Plain>> = {
     l2: { q: B("Is there a different name on the sign?", "招牌上用的是另一个名称吗？"), hint: B("The trade name, or DBA, if you use one.", "如果另有经营名称（DBA），请填写。"), as: "text", other: B("Moonleaf Tea", "Moonleaf Tea"), picks: [{ v: "N/A", l: B("No, the same name", "没有，用同一个名称") }] },
     l8b: { q: B("How many owners does the LLC have?", "这家 LLC 有几位所有人？"), hint: B("The form calls them members.", "表格上称为成员。"), as: "number", other: B("More", "更多"), picks: ["1", "2", "3"].map(v => ({ v, l: B(v, v) })), when: llc },
     l8c: { q: B("Was the LLC formed in the United States?", "这家 LLC 是在美国成立的吗？"), as: "pick", picks: [YES, NO], when: llc },
+    l9b: { q: B("Which state was the company formed in?", "公司是在哪个州成立的？"), hint: B("If it was formed abroad, the country.", "在境外成立的，请填国家。"), as: "text", other: B("Another state", "其他州"), near: n => n.state && { v: n.state, l: B(n.state, n.state) }, when: v => !/^sole/i.test(v.l9a ?? "") },
     l11: { q: B("When does the business start?", "业务从哪天开始？"), hint: B("The day it opened, or the day it will.", "已开业的填开业日期，还没开业的填计划日期。"), as: "date" },
     l12: { q: B("Which month does your accounting year end?", "会计年度在哪个月结束？"), hint: B("December, if you go by the calendar year.", "按日历年计算的，就是 12 月。"), as: "pick", lead: 1, other: B("Another month", "其他月份"), picks: ["December", ...MONTHS.slice(0, 11)].map(m => ({ v: m, l: B(m, `${MONTHS.indexOf(m) + 1} 月`) })) },
     l13: { q: B("How many employees in the next 12 months?", "未来 12 个月会有多少名员工？"), hint: B("The most you expect at once. 0 if none.", "同一时间最多的人数。没有就填 0。"), as: "number" },
@@ -70,6 +71,8 @@ export function follows(official: string | undefined, v: Values, ws?: Workspace)
     const abroad = /^yes/i.test(ws?.facts.find(f => f.id === "f-foreign-owned")?.value.en ?? "");
     out.l9a = n > 1 ? "Partnership" : abroad ? "Other: Foreign-owned U.S. disregarded entity" : "Other: Disregarded entity";
   }
+  // line 9b asks every kind of company where it was formed (the 2026 revision), and nobody who has none
+  if (open("l9b")) { const at = homeOf(ws?.facts.find(f => f.id === "f-formed-in")?.value.en); if (/^sole/i.test(out.l9a ?? v.l9a ?? "")) out.l9b = "N/A"; else if (at) out.l9b = at; }
   if (open("l15") && /^0+$/.test((v.l13 ?? "").trim())) out.l15 = "N/A";
   return out;
 }

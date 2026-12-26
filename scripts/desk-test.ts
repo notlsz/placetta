@@ -214,7 +214,7 @@ for (const [line, address, want] of [[["Los Angeles", "CA"], "501 Central Ave, S
 // a plan whose forms Placetta doesn't fill asks nothing here
 for (const [what, city, state] of [["Milk tea shop", "Toronto", "ON"], ["Milk tea shop", "Paris", "France"], ["奶茶店", "Tokyo", "Japan"]] as const) ok(openQuestions(firstWorkspace({ what, city, state, lang: "en", months: null, intake: {}, now: NOW }).state).length === 0, `${city}: asks a question that writes nothing`);
 ok(!openQuestions({ ...w0, firstPlan: undefined }).length && withAnswers({ ...w0, firstPlan: undefined }, { legal: "X LLC" }).facts.length === w0.facts.length, "a workspace with no first plan changed");
-ok(w0.apps.every(a => a.fields.every(f => !f.value || f.from?.en === FROM_SIGNUP.en)), "a line filled at sign-up doesn't say where it came from");
+ok(w0.apps.every(a => a.fields.every(f => !f.value || f.from?.en === FROM_SIGNUP.en || (f.from?.en === "Printed on the form" && /\(printed: /.test(f.label.en)))), "a line filled at sign-up doesn't say where it came from");
 // a company that isn't formed yet: the papers that form it are answered to the last line here, in plain words, with the
 // owner and the store one tap away, and then go up for a yes. A registered agent company goes on its own line of the form
 for (const [city, state, zip, firm] of [["Los Angeles", "CA", "90012", ""], ["San Jose", "CA", "95112", "Harbor Registered Agents Inc."], ["New York", "NY", "10013", ""]] as const) {

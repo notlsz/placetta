@@ -181,7 +181,7 @@ export const DEST: Record<string, Dest> = {
     },
     signature: "wet",                                 // until the IRS e-signature list includes Form SS-4
     payment: "none",
-    checked: "2026-10-07",                            // page last reviewed 28-Apr-2026
+    checked: "2026-12-25",                            // and in the instructions for the form (Rev. December 2026), "Apply by fax", "Apply by mail"
     source: "https://www.irs.gov/filing/where-to-file-your-taxes-for-form-ss-4",
   },
 
@@ -1839,16 +1839,16 @@ export const DEST: Record<string, Dest> = {
   "ga-dol": {
     // "You must complete an Application for GDOL Tax Account or Status Change (DOL-1A) form and return it to the Georgia
     // Department of Labor, Suite 850, 148 Andrew Young International Blvd., Atlanta, GA. 30303-1751." The forms page
-    // now publishes it as "Application for GDOL Tax Account or Status Change - DOL 1N" (Employer Status Report, R-3/13),
+    // now publishes it as "Application for GDOL Tax Account or Status Change - DOL 1N" (Employer Status Report, R-10-25),
     // which "must be signed by owner, partner or principal officer" and asks for a Social Security number that Placetta
     // never writes: the signer adds it by hand. The form itself (page 2) says "RETURN ORIGINAL WITHIN TEN (10) DAYS TO:
-    // Georgia Department of Labor, P O Box 740234, Atlanta, GA 30374-0234 OR FAX TO: Adjudication Section 404-232-3285";
-    // the mail address here is the FAQ's, the newer of the two.
+    // Georgia Department of Labor P.O. Box 740234 Atlanta, GA 30374-0234 OR FAX TO: Adjudication Section 404-232-3285";
+    // it's the form's own address here, printed on the October 2025 revision, newer than the FAQ's.
     fax: { us: "+14042323285" },
-    mail: { name: "Georgia Department of Labor", line1: "148 Andrew Young International Blvd NE", line2: "Suite 850", city: "Atlanta", state: "GA", zip: "30303-1751" },
+    mail: { name: "Georgia Department of Labor", line1: "P.O. Box 740234", city: "Atlanta", state: "GA", zip: "30374-0234" },
     signature: "wet", payment: "none", onBehalf: "unstated",
-    checked: "2026-10-24", source: "https://dol.georgia.gov/faqs-employers/employers-faqs-unemployment-insurance",
-    also: ["https://dol.georgia.gov/documents", "https://dol.georgia.gov/document/unemployment-tax/application-gdol-tax-account-or-status-change-dol-1n/download"],
+    checked: "2026-12-26", source: "https://dol.georgia.gov/document/unemployment-tax/application-gdol-tax-account-or-status-change-dol-1n/download",
+    also: ["https://dol.georgia.gov/documents", "https://dol.georgia.gov/faqs-employers/employers-faqs-unemployment-insurance"],
   },
   "cc-business-license": {
     // Step five of "A Step-By-Step Guide to Apply for a General Business License": "OPTION 1: APPLY ONLINE Apply online at

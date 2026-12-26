@@ -58,6 +58,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- Forms the agencies revise (2026-12-26): the nightly Quality run compares every PDF we write on with the agency's own
+  (`npm run forms:fresh`) and opens the issue "Forms the agencies revised". For each: save the new PDF in `public/forms` under a
+  name with its revision, map it (`src/forms/maps`, or `src/forms/coded.ts` for the SS-4 and the 5106; what the form says of itself is in
+  `research/lines`, then `python3 scripts/build-lines.py`), run `npm run test:forms`,
+  look at the filled pages, then `npm run once:pages`, `npm run seo:papers` and `npm run forms:learn`. Never write over the old name.
+  California's LLC tax voucher (`ca-ftb-3522`) and Seattle's license application are one year's papers (`year` in the library, 2026
+  now): when 2027's is out the issue names it. Move `year`, `pdf` and the file together, and read the fee on the agency's page.
+- Five old papers to take out (2026-12-26): `irs-fss4.pdf`, `nj-reg.pdf`, `sat-co.pdf`, `ga-dol.pdf` and `irs-5472.pdf` in `public/forms` are
+  last year's, kept for the deploy that replaced them, whose server functions ask for the old names until they're live. Delete
+  them in the next push after that one's functions deploy.
+- The free forms (2026-12-25, `src/site/desk.ts`): not yet opened on a real iPhone or inside WeChat, where the first question
+  asks for the browser. 107 more of the forms we can fill are on no plan, so none opens by itself: their lines would have to be
+  read beside each form first (`src/once/lines.ts`), as the 92's were.
 - The buy walk beside another build (2026-12-25): `scripts/ci-local.mjs` runs `test:buy` in the same queue as `test:invite`,
   and both build the app in Vite's default mode. Started together, the second stops at once ("Found another Vite build
   process for this project"; seen once here, 2026-12-25, with the two side by side). Have the walk wait for the other
