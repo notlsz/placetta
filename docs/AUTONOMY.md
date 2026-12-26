@@ -404,15 +404,17 @@ item in a row on one axis, one focus per screen).
     another entity type than the legal name on file") and Autopilot holds it for the owner's Use or Keep; "L.L.C.",
     "Limited Liability Company" and a name with no ending are the same name, and autoFixes writes the registered form when
     only dots, commas, case or spacing differ (sameLetters). Remainder, now item 134.)
-110. A warning answered once stays answered: an owner who keeps a legal name or a fee that differs on one card is asked
-    again on the next filing with the same line. Keep "kept" with the business's facts (lineAnswer, src/storeContact.ts,
-    is the pattern for addresses) so Autopilot reads the owner's answer instead of holding the next filing on it.
-111. The three premises lines still typed: Los Angeles County's fictitious business name statement ("Registrant Name, Name
-    of Business, Registrant Address; signed date and signature"), the State Liquor Authority's retail wine application
-    ("Premises Street Address, Name of Applicant, Trade Name (DBA), E-mail address") and South Coast AQMD's equipment
-    line ("... Contact Name, Title, Phone, Fax, E-Mail"). Each holds a person's name, title or email beside the
-    store's: read who the owner named as the contact (Context's owner and contact facts, coreFields' owner line) and
-    put that person's parts in only when Context has each one, so the line is whole or untouched, as item 96's are.
+110. (Done 2026-12-26 05:00 UTC: the owner's own approval of a card with a legal name or fee warning keeps that answer
+    with the business (Workspace.kept, src/keptLines.ts keepAnswered), so the next card with the same name over the same
+    legal name, or the same fee for the same form over the same published fee, asks nothing and Autopilot doesn't hold on
+    it; another name, a new legal name on file or a new published fee asks again. Remainder, now items 135 and 136.)
+111. The State Liquor Authority's retail wine line ("APPLICANT: Premises Street Address, Name of Applicant, Trade Name
+    (DBA), E-mail address", src/forms/lines.json) is still typed. Read the SLA's own instructions that day
+    (sla.ny.gov on-premises-instructions PDF, with its proof) for who "Name of Applicant" is (the entity or a person),
+    then put the store's address, that name, the trade name and the business email in only when Context has each one,
+    so the line is whole or untouched, as item 96's are. Settled on 2026-12-26 (09:00 run): Los Angeles County's
+    fictitious business name line ends "signed date and signature" and South Coast AQMD's two lines ask for a Fax, so
+    neither can be whole from the record; they stay a person's.
 112. The address a line asks for in parts: "city + zip" or "city/st/zip" beside the street is written whole today
     (the store's one address string). Where the line's own order splits street and city, write them as it asks, and
     hold any line whose parts the store's address can't be read into (an address abroad, no ZIP on file).
@@ -647,8 +649,33 @@ item in a row on one axis, one focus per screen).
     the entities on file with its own key, so "Moonleaf Tea" on file and QuickBooks' "Moonleaf Tea LLC" is a "check" the
     owner answers. Read them with sameLegalName: the same words with one ending missing is a match, and the entity on
     file takes the record's ending (with the quote), so the next form's name line is the registration letter for letter.
+135. Take a kept answer back: what an owner kept by approving (Workspace.kept) is in the audit trail, but nothing lists it or
+    lets it be asked again. Show the kept names and fees in Settings beside Autopilot's limits, each with "Ask again", so
+    the answer the owner gave once stays theirs to change without a support question.
+136. Kept by text and in a batch: an approval by text (src/textApprove.ts) or "Approve all" files the card but keeps
+    nothing, because the warnings weren't in front of the owner there. Put the name or fee warning in the text that asks
+    (and in the batch's list), and only then keep it, so an owner who answers from their phone isn't asked again either.
 
 ## Log
+
+- 2026-12-26 09:00 UTC (Dec 26 4 am, Eastern), autonomy builder: nothing shipped but this line. Item 110 was built a
+  second time here while the 05:00 run was still finishing it; that run pushed first, so this copy was dropped unpushed
+  (0 owner touches changed). Item 111 was read and narrowed: two of its three lines can never be whole from the record
+  (a signature, a fax), so it is now the SLA's line alone, and the SLA's instructions could not be opened by the reader
+  this run, so no agency fact was stated. Score: none, nothing built. Rule for the next run: fetch origin/main again
+  before building, and once more before the first test, so an item a longer run is still on isn't built twice.
+
+- 2026-12-26 05:00 UTC (Dec 26 12 am, Eastern), autonomy builder: a warning answered once stays answered (item 110; the
+  feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, an owner who kept
+  "Moonleaf Holdings Inc" over the legal name on file, or a $180 fee where the agency publishes $280, by approving that card,
+  was asked again on every next filing with the same line, and Autopilot held each one on it (1 ask and 1 held filing a
+  card). Now the owner's own approval in the app keeps the pair it was about with the business (src/keptLines.ts
+  keepAnswered, src/smart.ts nameKeptKey and feeKeptKey, Workspace.kept carried by normalizeState), with "Kept the name on
+  the form" in the audit trail: the next card with the same name or the same fee for the same form raises nothing and goes
+  alone under Autopilot (0 asks), while another name, a new legal name on file or a new published fee asks again, and an
+  approval Autopilot made keeps nothing. 11 new checks in npm run test:agent (3 fail without it); lesson and row added. No
+  screen changed, so no screenshots. Score 9.5: as Sierra's and Decagon's agents keep a customer's stated preference for
+  the next conversation, scoped to exactly what was asked; taking an answer back and answering by text are items 135, 136.
 
 - 2026-12-26 01:00 UTC (Dec 25 8 pm, Eastern), autonomy builder: another entity ending is another name (item 109; the
   feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, the name check dropped

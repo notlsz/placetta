@@ -41,6 +41,20 @@ cbp-5106 cbp-301 cbp-ace fda-ffr ca-cdph-pfr ca-edd-de1 co-tax co-ui tx-twc chi-
 cup-license cup-building dly-license dly-building fre-business-tax tor-license gln-brc mil-license smc-health-permit ca-abc""".split())
 # pages that refuse curl, read word for word through WebFetch (asked whether the exact sentence is on the page), by day
 WEBFETCH_SEEN = {
+    # two of the fee pages (src/forms/fees.ts) answer curl 403 from here, so the nightly re-read called their three new
+    # rows not found on their first night (2026-12-26). Each line asked of WebFetch word for word, on its copies of
+    # 2026-12-25: Santa Clara County's schedule has both lines; PHMSA's page has a table and not the sentence the row
+    # quoted, so the row quotes the table's note now
+    "https://files.santaclaracounty.gov/exjcpb1761/2026-08/feeschedule-fy27.pdf": "2026-12-25",
+    "https://www.phmsa.dot.gov/registration/registration-overview": "2026-12-25",
+    # sentences nearing their 90 days, each asked of WebFetch word for word on 2026-12-26 (its stored copy, which states
+    # no day of its own): Henderson's Apply page had changed since 2026-10-18 ("registered", and a comma after
+    # "license"); San José's business tax certificate (below) and Glendale's registration certificate stand as
+    # quoted; Daly City's sentence is on its page without its full stop (read at www.dalycity.org, the address a
+    # search gives for it)
+    "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license": "2026-12-26",
+    "https://www.glendaleca.gov/government/departments/community-development/licenses-permits-and-applications/license-and-permit-applications/business-registration-certificate": "2026-12-26",
+    "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement": "2026-12-26",
     # Henderson's business licence renews every six months (src/forms/beachhead.ts, hen-license, 2026-12-25): the city's
     # site answers curl 403; the FAQ's sentence was asked for word for word with WebFetch, which read its stored copy
     "https://www.cityofhenderson.com/government/departments/business-licensing/faqs": "2026-12-25",
@@ -95,7 +109,7 @@ WEBFETCH_SEEN = {
     "https://atlantaga.gov/government/departments/finance/office-of-revenue/frequently-asked-questions": "2026-10-21",
     "https://atlantaga.gov/home/showdocument?id=19215": "2026-10-21",
     "https://edd.ca.gov/en/payroll_taxes/am_i_required_to_register_as_an_employer": "2026-10-21",
-    "https://www.sanjoseca.gov/your-government/departments-offices/finance/business-tax-registration/register-for-a-business-tax-certificate": "2026-10-21",
+    "https://www.sanjoseca.gov/your-government/departments-offices/finance/business-tax-registration/register-for-a-business-tax-certificate": "2026-12-26",
     "https://www.chicago.gov/content/dam/city/depts/bacp/general/Retail%20Food%20Guide.pdf": "2026-10-21",
     # what differs by kind of food business (src/forms/kinds.ts): each page refused curl (403, or no connection)
     "https://agriculture.ny.gov/food-business-licensing": "2026-10-21",
@@ -113,7 +127,9 @@ WEBFETCH_SEEN = {
     # company formation and foreign qualification (src/forms/entities.ts): ilga.gov fails curl's certificate check and
     # sos.iowa.gov answers curl with 403; each sentence was read word for word with WebFetch
     "https://ilga.gov/Documents/legislation/ilcs/documents/080501800K50-10.htm": "2026-10-27",
-    "https://sos.iowa.gov/businesses/business-entity-forms-and-fees": "2026-10-27",
+    # Iowa's page read again on 2026-12-25 (WebFetch's copy of 23:37 UTC), each sentence asked word for word; the
+    # limited liability company's foreign line is written with a space before its hyphen now, as the corporation's is
+    "https://sos.iowa.gov/businesses/business-entity-forms-and-fees": "2026-12-25",
     # the plains states' filings (src/forms/states/plains.json): the Kansas Departments of Agriculture and Labor answer
     # curl with 403
     "https://www.agriculture.ks.gov/licenses/food-and-lodging-applications-and-licenses/license-information-food-safety": "2026-10-28",
@@ -274,7 +290,13 @@ def same_site(a, l):
 def text_of(url, ua=UA, lang=None):
     with tempfile.NamedTemporaryFile(delete=False) as t:
         path = t.name
-    r = subprocess.run(["curl", "-sS", "-L", "--compressed", "--max-time", "40", "-A", ua, *(["-H", "Accept-Language: " + lang] if lang else []), "-o", path, "-w", "%{http_code} %{url_effective}", url], capture_output=True, text=True)
+    ask = ["curl", "-sS", "-L", "--compressed", "--max-time", "40", "-A", ua, *(["-H", "Accept-Language: " + lang] if lang else []), "-o", path, "-w", "%{http_code} %{url_effective}", url]
+    r = subprocess.run(ask, capture_output=True, text=True)
+    if r.returncode == 35 and "dh key too small" in r.stderr:
+        # a server whose key exchange is older than this machine's OpenSSL takes by default (Mexico's wwwmat.sat.gob.mx,
+        # 2026-12-26: no connection here, the page in any browser). Asked once more at the older level; the certificate
+        # is checked as before
+        r = subprocess.run(ask[:1] + ["--ciphers", "DEFAULT@SECLEVEL=1"] + ask[1:], capture_output=True, text=True)
     data = open(path, "rb").read(); os.unlink(path)
     code, _, landed = r.stdout.partition(" ")
     if sent_home(url, landed):
@@ -516,6 +538,16 @@ def merged(log, before, partial):
     return [e for e in before if (e["id"], e["read"], e["quote"]) not in read] + log
 
 
+def going_quiet(log, today, warn=60, limit=90):
+    """[days left, id] for every sentence found but last seen `warn` days ago or more, soonest first. A sentence nobody
+    has seen for `limit` days stops being claimed (MAX_PROOF_AGE, src/plan/ask.ts), and the pages this script can't
+    read itself (WebFetch, a browser, a wall) keep their listed day, so each is named while there is still time to read
+    it again. Until 2026-12-26 nothing named them: 46 rows read between October 18 and 27 were due to go quiet from
+    January 16, and Henderson's sentence had changed on its page meanwhile (docs/LESSONS.md)."""
+    day = datetime.date.fromisoformat
+    return sorted([limit - (day(today) - day(e["checked"])).days, e["id"]] for e in log if e.get("found") and (day(today) - day(e["checked"])).days >= warn)
+
+
 def main():
     proofs = json.load(open(sys.argv[1]))
     here = os.path.dirname(os.path.abspath(__file__))
@@ -613,6 +645,9 @@ def main():
         # not a wall and not an outage: the agency took the page down or moved it. Each is to be found at its new address
         # (and its sentence read there) before its last-seen day runs out.
         print(f"{len(moved)} of the unreadable answered with a not-found page (find where each moved): {moved}")
+    late = going_quiet(log, today)
+    if late:
+        print(f"{len(late)} sentences were last seen 60 days ago or more and stop being claimed at 90 (days left, id): {late}")
 
 
 if __name__ == "__main__":

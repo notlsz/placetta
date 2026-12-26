@@ -62,6 +62,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   and both build the app in Vite's default mode. Started together, the second stops at once ("Found another Vite build
   process for this project"; seen once here, 2026-12-25, with the two side by side). Have the walk wait for the other
   build and try again (ten minutes at most), or build once for both.
+- The language walk beside other walks (2026-12-26): on `scripts/push.sh`'s second pass `test:locale` stopped once at
+  "its search box has the focus" with a TimeoutError (the website's picker, just opened, scripts/locale-test.mjs), on
+  two processors with another walk running; alone it passed, 176 of 176, and so did the pass before. Have it wait
+  for the list's box before it asks where the focus is.
 - The processor test in CI (2026-12-24): "Processor time of a job" warns and doesn't hold a deploy (`continue-on-error`,
   .github/workflows/ci.yml), because its first yardstick was wrong on GitHub's machines. Read three of its runs there ("the
   yardstick ... ms"): when every job ends done on each, take the `continue-on-error` line out, in a push that has other work.
@@ -210,6 +214,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   on the permit). Read on 2026-12-05 and found to state no term, so not to be tried again on these pages: Orange
   County's food facility health permit page (it says only "initial annual health permit"), and San Gabriel's Business
   License Requirements page and its 2023 Guidelines and Fees PDF (a Renewals section, no expiry day).
+- Sentences read by hand that near their 90 days (2026-12-26): the re-read now ends with every sentence last seen 60
+  days ago or more and the days it has left. 46 stood there on 2026-12-26, read between October 18 and 27 with
+  WebFetch or in a browser, due to stop being claimed from January 16. Read again that day: Henderson's Apply page
+  (its sentence had changed), Iowa's ten (one line respaced), San José's business tax certificate, Glendale's
+  registration certificate and Daly City's tenant improvement guide (its sentence has no full stop now). Still to
+  read again, a site or two a run, each quote asked for word for word, and its day moved in `WEBFETCH_SEEN` or
+  `BROWSER_SEEN` (scripts/eval/proof-read.py), by January 10: San José's other four (`sj-building-ti`,
+  `sj-building-final`, `sj-sign`, `sj-fire-systems`), Santa Clara County's three (`scc-*`), Fremont (a search gives
+  the business tax page, not the "apply" page the row cites), CBP's Form 5106 notice on govinfo.gov, Chicago's two,
+  Atlanta's two, Ireland's CRO, Auckland's food registration, California's two food-safety sections on leginfo (read
+  in a browser) and Illinois's five on ilga.gov (a search finds the Act's section at
+  ilga.gov/legislation/ilcs/fulltext?DocName=080501800K50-10, not the address the rows cite: move the rows there if
+  the sentences stand). Ten more are pages curl read until late October that refuse it now (Portugal's restaurant
+  guide, Guadalajara's two, Madrid's two, Italy's fire prevention page, Brazil's Redesim): try each with WebFetch.
+  WebFetch answers from a stored copy and often gives no day for it: say so beside the day.
 - A form's `info` page is never read again (2026-12-14): the re-read follows each proof's address, not the page a
   form links to as its information. San Mateo County's health permit linked to smchealth.org/my-ehs-online-portal,
   which has answered 404 since October (fixed: it links to the county's food program page, where its sentence is
@@ -390,6 +409,32 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-26, the fixing task (04:48 UTC): sentences nobody could re-read were growing old unnamed, and the fee
+  sentences had never been through the re-read; both are fixed, and the library's sources were read on the new day.
+  The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and its coverage check
+  held (484 places, 11 kinds, 5,324 plans, baseline met); CI passed on b60a9cc and was running on the commits after
+  it. 4 of 15 schedules were late at the start (the heartbeat 4.1 h, the watch 3.4 h, the sentinel 3.1 h, waiting.yml
+  2.5 h); the watch's two checks were run here. The re-read: 2,632 proofs, 2,350 found today with curl, 54 by
+  WebFetch and 12 in a browser on their listed days, 216 not readable today (last-seen day kept: Macau's portal
+  answered 405 to 92 of them, and the proxy dropped Zurich's and Bern's), none missing its sentence at the end; the
+  two that answer not found are the two under Open work. What it turned up: Henderson's licence quoted a sentence
+  its page no longer has ("registered", not "register"), read once with WebFetch on October 18 and never since. 46
+  sentences stood like that, due to stop being claimed from January 16 with no line saying so. The re-read now ends
+  with each one and the days it has left (`going_quiet`; lesson, row, one property); Henderson's, Iowa's ten, San
+  José's business tax, Glendale's and Daly City's were read again today, 32 are left under Open work. The 14 fee
+  sentences of December 25 met the re-read for the first time and four were called not found: Santa Clara County's
+  two lines are on its schedule (curl 403 here, read with WebFetch); PHMSA's page has a table, $275 and $2,600 with
+  the $25 in them, and not the sentence the row quoted, so the row quotes the table and says its amounts; Mexico's
+  SAT page gave no connection because its server's key exchange is older than this machine takes, and the reader
+  now asks such a server once more (found, "Trámite gratuito."). Gold cases: 236, 226 with curl, 9 by WebFetch, 1
+  not readable today (Denver's food licence page), none missing. Not widened: today's widening was the 00:48 run's
+  (Henderson's renewal, 670989c, the same rule this run had in hand and dropped for theirs). Before the push, on the
+  tree merged with main three times (670989c, a0be648, 5a1a004): types, sectors, agent (4,888), lessons (755
+  properties), home, smart, edges, invariants, jurisdictions, registry, accuracy, sentinel, 1,120 deno tests, the
+  build, the leak test and test:seo (445) passed. `scripts/push.sh` then ran CI's whole list and stopped on one line
+  of `test:visas` (the bar at the thumb, read 700 ms after a scroll, beside three other walks); it passed alone, and
+  the walk now waits for a bar that should be there (lesson). The second pass, after main moved (e19f36f, 62234d3),
+  stopped once on `test:locale` the same way (Open work); the third pushed. Nothing new for the founder.
 - 2026-12-26, the fixing task (00:48 UTC): the watcher that opens and closes the issues had stopped twice, and is
   fixed; Henderson's licence carries its renewal rule. The watch: no "Jurisdiction watch failing" issue; the sweep and
   its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). CI passed on 735a5fb, and the nightly walk

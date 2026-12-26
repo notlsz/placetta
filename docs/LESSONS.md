@@ -16089,6 +16089,26 @@ at 320: the hanging mark passes, and the same names held to one line (40 and 130
 `npm run test:plan-page`, "every step fits, and every row on one line" in three scripts at eight widths. `scripts/fit-check.mjs`
 asks the box the same way: when it calls a Chinese line cut, look at the last mark first.
 
+## 2026-12-26: a sentence only a person's reader can see grows old with nobody told
+What was found: Henderson's business licence quoted "register your business with the State of Nevada prior to applying for a
+Henderson business license." Its page says "If you have not registered your business with the State of Nevada prior to applying
+for a Henderson business license, ..." The city's site answers curl 403, so the row was read once with WebFetch, on October 18,
+and never again: the daily re-read can't fetch such a page, keeps the day it is listed with, and says only that it did. 46
+sentences stood like that, read between October 18 and 27 (Henderson, San José, Santa Clara County, Iowa, Illinois, Chicago,
+Atlanta and more), all due to stop being claimed between January 16 and 25 with no line anywhere saying so. The plan rows would
+have turned to "We'll confirm" one morning, and a sentence that had changed would have been claimed until then.
+Fix: Henderson's sentence is quoted as the page has it; Iowa's ten, San José's, Glendale's and Daly City's were read again (two
+more had changed by a space and a full stop). The re-read ends with every sentence last seen 60 days ago or more and the days each has
+left (`going_quiet`, scripts/eval/proof-read.py), and the fixing task reads those first.
+Found on the way: the fourteen fee sentences added on December 25 had never been through the re-read. On their first night
+three stood on pages that answer curl 403 from here and were called not found; read with WebFetch, Santa Clara County's two
+lines are on its schedule, and PHMSA's page has a table ($275 and $2,600, the $25 included) and not the sentence the row
+quoted, so the row quotes the table's note and says the table's amounts. Mexico's SAT page gave this
+machine no connection (its server's key exchange is older than OpenSSL takes by default); the reader asks such a server once
+more at the older level, the certificate checked as before, and found "Trámite gratuito." there.
+Rule: whatever a check can't do itself, it says by name and by date while there is still time to do it by hand. A new kind of
+sentence goes through the re-read in the push that adds it. A page read by
+hand is read again by hand before its 60th day, and its quote is asked for word for word, never as "is this still true".
 ## 2026-12-26: another shop's drawing was on our first screen for as long as the film was (found when the visitor's name went up)
 What was wrong: the film behind the headline is a real shop at night, and its window carried the drawing of the cafe that was in it.
 Two days before, the cafe's name had been painted out of the same window, and nobody asked what else in the picture was theirs: a
@@ -16169,3 +16189,22 @@ The fix: films are named by their bytes too (`PICTURE` in scripts/fast-site.mjs)
 its place, so a wrong one leaves the still street; and a phone turned on its side now asks for the other film, where it stretched its own.
 Rule: a rule about what the page loads is written for everything it loads, not for the kind that broke. The live look reads what it was
 given (a film's own width, a picture's bytes), not only whether something plays.
+## 2026-12-26: an owner's answer to a warning was asked again on the next card (caught before an owner met it)
+What was wrong: the line check's name and fee warnings hold a filing under Autopilot until the owner judges them, and the card
+says "Use the name on file or keep this one on the form, then approve." An owner who kept the name, by approving, was asked the
+same thing on the next filing with the same line, and Autopilot held it again, because nothing kept the answer. The address had
+its keep since item 87 (contactKept); the name and the fee had none.
+Rule: a question only the owner can answer is answered once, for exactly what was asked. The owner's own approval of a card
+with a name or fee warning keeps the pair it was about (src/keptLines.ts keepAnswered: this name over this legal name on file,
+this fee for this form over the fee its agency publishes; src/smart.ts nameKeptKey, feeKeptKey), with a line in the audit
+trail; another name, a new legal name on file or a new published fee asks again, and an approval Autopilot made answers
+nothing. A new field on the workspace goes in normalizeState too, or it is dropped on the first save. `npm run test:agent`,
+"the next filing with the same name goes alone", "the next filing of the same form with the same fee isn't held on it",
+"another name on the form is another question", "what was kept survives the workspace being saved and loaded".
+
+## 2026-12-26: a bar on its way read as a bar that never came (a check that held the push, and passed alone)
+What was found: `scripts/push.sh` stopped on one line of `test:visas`, "a phone: the bar at the thumb shows no price until the
+question has gone by": scrolled back to the top, the bar was read 700 ms later and wasn't on yet. The walk ran beside three
+others on two processors; alone it passed, 151 of 151, and CI passed on the same tree.
+Fix: where the bar should be there, the walk waits for it, 5 s at most; where it should not be, it is still read at 700 ms.
+Rule (the one of 2026-12-25, again): a check waits for the thing it reads, never for a number of milliseconds.
