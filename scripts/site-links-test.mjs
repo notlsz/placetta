@@ -154,7 +154,8 @@ for (const w of WIDTHS) {
     const [path, id] = key.split("#");
     await p.goto("about:blank");
     await p.goto(BASE + key, { waitUntil: "load" });
-    await p.waitForTimeout(700);
+    // the page glides to its part (scroll-behavior: smooth), for a second or more when it is far down: read it once it has stopped
+    await p.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); await wait(500); for (let was = -1, same = 0, n = 0; same < 2 && n < 30; n++) { same = scrollY === was ? same + 1 : 0; was = scrollY; await wait(100); } });
     const r = await p.evaluate(id => {
       const el = document.getElementById(id); if (!el) return { gone: true };
       const b = el.getBoundingClientRect(); let fold = null;
@@ -312,7 +313,8 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
    help center and the guides (each with a header of its own) now wears site/nav.css's bar and the landing's colours. */
 {
   // a search engine's verification file (yandex_*.html, naver*.html, google*.html) is the engine's bare page, not one of ours
-  const SKIP = new Set(["index.html", "zh.html", "zh-hant.html", "more.html", "404.html", "assistants.html"]);
+  // d.html is the screen the sign by the register opens: one thing on it, and no menu to press by mistake
+  const SKIP = new Set(["index.html", "zh.html", "zh-hant.html", "more.html", "404.html", "assistants.html", "d.html"]);
   const pages = [...readdirSync(SITE).filter(n => n.endsWith(".html") && !SKIP.has(n) && !/^(yandex_[0-9a-f]+|naver[0-9a-f]+|google[0-9a-f]+)\.html$/.test(n)).map(n => "/" + n),
     ...readdirSync(join(SITE, "customers")).filter(n => existsSync(join(SITE, "customers", n, "index.html"))).map(n => `/customers/${n}/index.html`)];
   const LINKS = ["/how-it-works", "/customers", "/visas", "/pricing", "/faq"];  // the Customers and Visas menus' panels (.dd-p) are not counted (Dec 20, Dec 25)

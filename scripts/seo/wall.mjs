@@ -2,16 +2,22 @@
    library's, counted when the guides are built (site/guides/plan/wall.json), and the first sheet is a real row, so the
    section says all it says to a reader, a crawler or an agent that runs no script. */
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { cutDecl } from "./extract.mjs";
 
 const JS = readFileSync("site/wall.js", "utf8"), WORDS = new Function("return (" + cutDecl(JS, "WORDS").code + ")")(), FIRST = new Function("return (" + cutDecl(JS, "FIRST").code + ")")();
 /** The counts come from the built guides, which are never in the repo: a checkout that hasn't built them, or built them
- *  before the wall was in them, builds them here once instead of stopping on a missing file. */
+ *  before the wall was in them or before the last reading, builds them here once instead of stopping on a missing file. */
 const PLAN = "site/guides/plan/wall.json";
+/** What the guides were built from: every day an agency's page was read (src/forms/proofChecks.json, written every night and committed on
+ *  main). On 2026-12-26 a push rebased onto a new night's reading, built these pages from the guides of the day before, and put the day
+ *  before's date back on six of them. */
+export const checksRead = () => createHash("sha1").update(readFileSync("src/forms/proofChecks.json")).digest("hex").slice(0, 12);
+const upToDate = () => existsSync(PLAN) && JSON.parse(readFileSync(PLAN, "utf8")).checks === checksRead();
 export const wallCount = () => {
-  if (!existsSync(PLAN)) {
-    console.log("seo: the guides aren't built here yet, so they are built first (npm run guides:build)");
+  if (!upToDate()) {
+    console.log("seo: the guides aren't built here yet, or were built before the forms were last read, so they are built first (npm run guides:build)");
     const r = spawnSync("npm", ["run", "-s", "guides:build"], { stdio: "inherit" });
     if (r.status || !existsSync(PLAN)) throw new Error(`npm run guides:build didn't write ${PLAN}, and npm run seo counts the forms from it`);
   }

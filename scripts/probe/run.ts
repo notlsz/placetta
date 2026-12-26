@@ -533,7 +533,7 @@ async function ownForm(): Promise<Result> {
   try {
     const owner = await person("fill");
     const ws = await workspace(owner, "Probe Fill Tea");
-    const bytes = new Uint8Array(readFileSync("public/forms/irs-fss4.pdf"));
+    const bytes = new Uint8Array(readFileSync("public/forms/irs-fss4-2026-12.pdf"));
     const name = "irs-ss4.pdf", path = `${ws}/${crypto.randomUUID()}/${name}`;
     const up = await owner.db.storage.from("documents").upload(path, new Blob([bytes], { type: "application/pdf" }), { contentType: "application/pdf" });
     if (!ok("the form is uploaded to Documents", !up.error, up.error?.message)) return r;
@@ -574,7 +574,7 @@ async function ownForm(): Promise<Result> {
     const form = (await PDFDocument.load(new Uint8Array(await data!.arrayBuffer()))).getForm();
     // by the end of the box's name: 4a and 4b sit inside Line4ReadOrder[0]
     const text = (id: string) => { const f = form.getFields().find((x) => x.getName().endsWith(`.${id}[0]`)); try { return f ? (form.getTextField(f.getName()).getText() ?? "") : "?"; } catch { return "?"; } };
-    // line 1 is f1_2, line 2 f1_3, 4a f1_5, 4b f1_6 (read off irs-fss4.pdf, December 2025 revision); the boxes' own
+    // line 1 is f1_2, line 2 f1_3, 4a f1_5, 4b f1_6 (read off irs-fss4-2026-12.pdf, the December 2026 revision); the boxes' own
     // names say none of it, so a value in its box means its label was read off the page
     ok("line 1 holds the legal name", /Probe Fill Tea LLC/i.test(text("f1_2")), text("f1_2"));
     ok("line 2 holds the trade name", /^Probe Fill Tea$/i.test(text("f1_3").trim()), text("f1_3"));

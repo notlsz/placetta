@@ -1,0 +1,42 @@
+# What people sell or do, typed with a town and nothing else (scripts/where-test.ts). None of these is a shop's name, so none is lit on
+# the sign, and each of them says what the business is, so nobody is asked again. Not written for the reader: in its first trial 81 of the
+# Chinese ones and 40 of the English ones went up on the sign.
+[trades]
+drones; chips; semiconductors; solar panels; ev chargers; batteries; robots; robotics; ai startup; software; saas; web design; graphic design; advertising; marketing; consulting; trading company;
+import export; wholesale; distribution; logistics; freight forwarding; cold storage; trucking; moving company; cleaning; janitorial; house cleaning; landscaping; construction; general contractor;
+plumbing; electrician; hvac; roofing; flooring; tiles; kitchen cabinets; lighting; furniture; mattresses; curtains; rugs; appliances; electronics; phones; phone repair; computer repair; cameras;
+eyewear; optometrist; watches; gold; jewelry; handbags; luggage; shoes; sneakers; kids clothes; lingerie; wedding dresses; hanfu; wigs; perfume; skincare; makeup; lash extensions; brows; waxing;
+tattoo; piercing; medspa; botox; weight loss; vitamins; supplements; protein powder; cbd; vape; cigars; hookah; wine; sake; soju; baijiu; tea leaves; tea wholesale; coffee roasting; snacks; frozen
+dumplings; frozen food; seafood; fruit; vegetables; meat; halal meat; butcher; eggs; tofu; noodles; rice; sauce; hot sauce; honey; candy; chocolate; ice cream; cakes; wedding cakes; cupcakes; bread;
+bagels; pastries; catering; meal prep; ghost kitchen; food hall; buffet; karaoke; arcade; escape room; board games; billiards; bowling; internet cafe; esports; cinema; theater; dance; ballet; music
+lessons; piano; art classes; pottery; yoga; pilates; boxing; martial arts; swimming; golf; tutoring; daycare; preschool; kindergarten; language school; driving school; travel agency; visa agency;
+immigration; law firm; accounting; insurance; real estate; mortgage; property management; airbnb; hostel; hotel; farm; greenhouse; fishing; pets; pet food; pet grooming; dog daycare; cat cafe;
+veterinary; pharmacy; chinese medicine; acupuncture; dentist; clinic; urgent care; lab; medical devices; diagnostics; vaccines; hospital; nursing home; home care; funeral; flowers; gifts; souvenirs;
+stationery; books; comics; anime; figurines; blind boxes; toys; lego; video games; musical instruments; bikes; ebikes; scooters; motorcycles; car parts; tires; car rental; used cars; car detailing;
+gas station; parking; laundry; dry cleaning; printing; packaging; plastics; injection molding; machining; furniture factory; garment factory; factory; recycling; water; oil; mining; crypto; bank; atm;
+money transfer; vending machines; photo booth; photography; video production; podcast studio; recording studio; coworking; event space; nightclub; bar; strip club; casino;
+充电桩; 无人机; 芯片; 太阳能; 月子中心; 足疗; 按摩; 棋牌室; 密室逃脱; 剧本杀; 民宿; 旅行社; 律师事务所; 会计事务所; 幼儿园; 培训机构; 代购; 物流; 货代; 电动车; 电子烟; 宠物; 服装; 珠宝; 茶叶; 白酒; 医疗器械; 软件; 直播; 影视; 画廊; 花店; 超市; 水果; 烘焙; 预制菜; 冷冻食品; 零食; 玩具; 家居; 建材; 瓷砖; 光伏;
+储能; 新能源; 汽车配件; 美容院; 美发; 理发; 健身房; 瑜伽; KTV; 酒吧; 餐车; 中药; 针灸; 牙科; 诊所; 养老院; 托儿所; 房地产; 酒店; 农场; 渔具; 乐器; 书店; 文具; 机器人; 人工智能; 游戏; 动漫; 手办; 潮玩; 盲盒; 汉服; 婚纱; 摄影; 鲜花; 蛋糕; 面包; 火锅; 烧烤; 麻辣烫; 米线; 小龙虾; 海鲜; 自助餐; 日料; 韩餐;
+川菜; 湘菜; 粤菜; 东北菜; 新疆菜; 清真; 素食; 咖啡; 奶茶; 果茶; 冰淇淋; 甜品; 茶馆; 茶楼; 早餐; 包子; 饺子; 馄饨; 凉皮; 肉夹馍; 煎饼; 炸鸡; 汉堡; 披萨; 寿司; 拉面; 桌球; 台球; 保龄球; 网吧; 网咖; 电竞; 电影院; 剧院; 舞蹈; 画室; 钢琴; 驾校; 汽修; 洗车; 修车; 二手车; 租车; 停车场; 加油站; 洗衣店; 干洗;
+清洁; 家政; 搬家; 装修; 装饰; 五金; 灯具; 家电; 手机; 电脑; 数码; 眼镜; 钟表; 黄金; 首饰; 包包; 箱包; 鞋; 童装; 内衣; 化妆品; 护肤品; 香水; 假发; 美甲; 美睫; 纹身; 纹绣; 医美; 减肥; 保健品; 按摩椅; 床垫; 沙发; 家具; 地毯; 窗帘; 厨具; 餐具; 包装; 印刷; 广告; 设计; 咨询; 贸易; 进出口; 外贸; 批发; 分销;
+代理; 投资; 基金; 保险; 贷款; 移民; 留学; 签证; 翻译; 劳务; 招聘; 仓储; 快递; 冷链; 食品厂; 服装厂; 玩具厂; 电子厂; 注塑; 模具; 机械; 锂电池; 充电宝; 路由器; 摄像头; 智能家居; 扫地机器人; 3D打印; 半导体; 生物科技; 制药; 疫苗; 实验室; 诊断试剂; 医院; 药房; 药店; 宠物医院; 宠物用品; 猫咖; 狗粮
+
+# Businesses with a shop's word in them that aren't that shop: a supplier, a machine, a factory, software. In the first trial each was given
+# the shop's own count of filings, "restaurant software" a restaurant's. No count we have is right for any of them.
+[not that shop]
+boba supplier; bubble tea supplies; tea supplier; tea factory; tea importer; coffee machines; coffee equipment; coffee importer; restaurant equipment; restaurant supply; restaurant consulting;
+restaurant design; restaurant furniture; restaurant software; restaurant pos; restaurant construction; restaurant cleaning; nail supply; nail polish brand; bakery equipment; bread factory; cake
+factory; noodle factory; dumpling factory; dumpling machine; sauce factory; toy factory; toy manufacturer; toy wholesaler; toy distributor; toy importer; hair extensions supplier; salon equipment;
+grocery distributor; supermarket equipment; hot pot base; hot pot soup base factory; hot pot sauce brand; ice cream machine; ice cream factory; food truck manufacturer; auto repair software; car
+repair app; office furniture; office cleaning; office supplies; office building; software for restaurants; app for restaurants; ai for restaurants; game store; video game store; board game store;
+clothing factory; clothing importer; clothing wholesaler; shoe factory; shoe importer; cosmetics factory; cosmetics distributor; cosmetics packaging; furniture wholesaler; furniture repair; factory
+cleaning; factory equipment; import consulting; coffee consulting; pizza oven; burger franchise; chicken farm; chicken processing plant; egg farm; tea farm; coffee farm; fish farm; sushi robot; ramen
+vending machine; bakery franchise; boba franchise; dessert factory; candy factory; milk tea powder; milk tea franchise; teahouse software; tea ceremony class; coffee class; baking class; sushi class;
+nail school; nail academy; hair school; beauty school; auto repair school; restaurant school; restaurant investor; restaurant tables; hair products; hair dye brand; retail display;
+奶茶原料; 奶茶设备; 奶茶机; 奶茶培训; 奶茶粉; 奶茶供应链; 咖啡机; 咖啡豆; 咖啡设备; 咖啡培训; 咖啡烘焙; 火锅底料; 火锅食材; 火锅设备; 火锅底料厂; 面包厂; 蛋糕厂; 饺子厂; 面条厂; 茶厂; 茶叶进口; 茶叶批发; 餐厅设备; 餐饮设备; 餐饮管理公司; 餐饮供应链; 餐饮培训; 餐饮软件; 餐厅装修; 餐厅设计; 餐厅家具; 餐车制造; 超市设备; 超市供应商;
+玩具厂; 玩具批发; 玩具进口; 玩具设计; 鞋厂; 鞋子批发; 服装厂; 服装批发; 服装进口; 化妆品厂; 化妆品包装; 化妆品批发; 美甲用品; 美甲培训; 美甲学校; 美发用品; 美发培训; 汽修设备; 汽修培训; 烧烤炉; 烧烤料; 炸鸡加盟; 汉堡加盟; 披萨炉; 寿司机器人; 拉面机; 办公室装修; 办公室家具; 办公家具; 办公用品; 游戏机; 游戏外设; 游戏充值; 家具批发;
+家具维修; 工厂设备; 工厂清洁; 进口报关; 进口食品; 进口红酒; 冰淇淋机; 冰淇淋厂; 甜品培训; 烘焙培训; 烘焙原料; 烘焙设备; 小吃培训; 麻辣烫加盟; 酒楼设备; 零售系统; 豆浆机; 煎饼机; 果茶原料; 茶饮原料; 茶饮供应链; 珍珠奶茶原料; 蛋糕模具; 餐饮投资; 餐饮集团
+
+# Real words a letter or two from a shop's own. In the first trial batteries were a bakery.
+[real words]
+batteries; deserts; stone; stove; storm; burner; cages; cases; desert; factor; score; story; stack; tracking; message; model; report; leader; vases; plates; piazza; electricity; clarity; crypts; barrel; pirates; brown; sewers; officer; broad; break

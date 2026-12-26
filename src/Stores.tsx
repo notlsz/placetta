@@ -44,6 +44,7 @@ import { addressAnswer, addressSaid, contactAnswer, contactSaid, contactSet, typ
 /* The world map loads only when the Stores page shows it (the outline of the world is 100 KB), inside a quiet boundary:
    if it can't draw, the list below is the page (docs/LESSONS.md, every visual that isn't ours to break sits in one). */
 const WorldMap = lazy(() => import("./WorldMap"));
+const DoorRow = lazy(() => import("./Door").then(m => ({ default: m.DoorRow })));
 
 /* Stores: every store inspection-ready every day. A score per store, today's logs, staff certificates, schedules,
    a mock inspection, and the three numbers that show the value: opened on time, stayed open, no fines. Each store has
@@ -468,6 +469,8 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
           </div>
         ))}
       </div>}
+
+      <Suspense fallback={null}><DoorRow id={s.id} /></Suspense>
 
       <StoreChecks s={s} />
 

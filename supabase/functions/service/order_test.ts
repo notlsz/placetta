@@ -78,7 +78,7 @@ Deno.test("each service sells at its published price, and only while it can stil
   const shut = serviceOrder({ service: S.id }, after); assert("error" in shut && /fda-registration/.test(shut.error) && /fda-registration/.test(shut.zh), "a closed renewal says where to go");
   // Delaware: the state's site shuts at 11:45 PM Eastern on March 1, and orders stop the Friday before
   assertEquals(new Date(D.deadline!).toLocaleString("en-US", { timeZone: "America/New_York" }), "3/1/2027, 11:45:00 PM");
-  assertEquals(new Date(D.ordersUntil!).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "long", hour: "numeric" }), "Friday 12 PM");
+  assertEquals(new Date(D.ordersUntil!).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "long", hour: "numeric" }).replace(",", ""), "Friday 12 PM");   // one version of Deno writes a comma there, another doesn't
   assert(openNow(D, new Date("2027-02-26T16:59:59Z")) && !openNow(D, new Date("2027-02-26T17:00:00Z")));
   assertEquals([dueOf(S), dueOf(D), dueOf(R, new Date("2027-01-04T15:00:00Z"))], [S.deadline, D.deadline, "2027-01-06T15:00:00.000Z"]);
   assert("error" in serviceOrder({ service: D.id, qty: 2 }, day), "one order, one company");
