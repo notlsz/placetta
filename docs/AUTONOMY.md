@@ -408,12 +408,13 @@ item in a row on one axis, one focus per screen).
     with the business (Workspace.kept, src/keptLines.ts keepAnswered), so the next card with the same name over the same
     legal name, or the same fee for the same form over the same published fee, asks nothing and Autopilot doesn't hold on
     it; another name, a new legal name on file or a new published fee asks again. Remainder, now items 135 and 136.)
-111. The three premises lines still typed: Los Angeles County's fictitious business name statement ("Registrant Name, Name
-    of Business, Registrant Address; signed date and signature"), the State Liquor Authority's retail wine application
-    ("Premises Street Address, Name of Applicant, Trade Name (DBA), E-mail address") and South Coast AQMD's equipment
-    line ("... Contact Name, Title, Phone, Fax, E-Mail"). Each holds a person's name, title or email beside the
-    store's: read who the owner named as the contact (Context's owner and contact facts, coreFields' owner line) and
-    put that person's parts in only when Context has each one, so the line is whole or untouched, as item 96's are.
+111. The State Liquor Authority's retail wine line ("APPLICANT: Premises Street Address, Name of Applicant, Trade Name
+    (DBA), E-mail address", src/forms/lines.json) is still typed. Read the SLA's own instructions that day
+    (sla.ny.gov on-premises-instructions PDF, with its proof) for who "Name of Applicant" is (the entity or a person),
+    then put the store's address, that name, the trade name and the business email in only when Context has each one,
+    so the line is whole or untouched, as item 96's are. Settled on 2026-12-26 (09:00 run): Los Angeles County's
+    fictitious business name line ends "signed date and signature" and South Coast AQMD's two lines ask for a Fax, so
+    neither can be whole from the record; they stay a person's.
 112. The address a line asks for in parts: "city + zip" or "city/st/zip" beside the street is written whole today
     (the store's one address string). Where the line's own order splits street and city, write them as it asks, and
     hold any line whose parts the store's address can't be read into (an address abroad, no ZIP on file).
@@ -656,6 +657,13 @@ item in a row on one axis, one focus per screen).
     (and in the batch's list), and only then keep it, so an owner who answers from their phone isn't asked again either.
 
 ## Log
+
+- 2026-12-26 09:00 UTC (Dec 26 4 am, Eastern), autonomy builder: nothing shipped but this line. Item 110 was built a
+  second time here while the 05:00 run was still finishing it; that run pushed first, so this copy was dropped unpushed
+  (0 owner touches changed). Item 111 was read and narrowed: two of its three lines can never be whole from the record
+  (a signature, a fax), so it is now the SLA's line alone, and the SLA's instructions could not be opened by the reader
+  this run, so no agency fact was stated. Score: none, nothing built. Rule for the next run: fetch origin/main again
+  before building, and once more before the first test, so an item a longer run is still on isn't built twice.
 
 - 2026-12-26 05:00 UTC (Dec 26 12 am, Eastern), autonomy builder: a warning answered once stays answered (item 110; the
   feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, an owner who kept
