@@ -1421,10 +1421,10 @@ answers with the count from that city's plan. Then they can send it, and whoever
 | One picture | Anthropic: a film. Sierra: two | A film, a headline over it, three doors, a form and a note | A real shop at night, its sign blank and lit with "Your brand"; one line, one box | 9.5 |
 | What they get | Alven: what it replaces, in one sentence | A sample form, somebody else's | Their own name in lights, first letter on the light box, "open in Los Angeles.", 13 filings with 10 agencies | 9.6 |
 | What it costs | None of the three says | Three prices in three doors | $149 a store a month under the box; a visa from $29 and the FDA's renewal at $99, its days counted, one press each | 9.5 |
-| Proof | Sierra: some thirty customers by name. Alven: 200,000 units, and a named investor | "Trusted by 31,000+ companies", brands it is built for | The same | 7.5 |
+| Proof | Sierra: some thirty customers by name, just under it. Alven: 200,000 units, and a named investor | "Trusted by 31,000+ companies", brands it is built for | The same | 7.5 |
 | Passing it on | None | The plan's link, a page later | "Send this to your partner": the link opens the shop with that name lit | 9.4 |
 | Speed | Not measured here | Largest picture in 2.4 s on a slow phone, 1.0 s on a laptop | 0.8 s and 0.4 s | 9.6 |
-| Every screen | | | Twenty sizes from 320 to 2,560 wide in three scripts (`test:hero`), 301 steps walked (`test:doors`), Safari's engine | 9.5 |
+| Every screen | | | Twenty sizes from 320 to 2,560 wide in three scripts (`test:hero`), 305 steps walked (`test:doors`), Safari's engine | 9.5 |
 
 Overall 9.4. What holds it under 9.5 is proof, and it isn't a matter of design: Sierra names thirty customers and we name none on this
 screen, and where the 31,000 come from is still to be written down (above). The first real shop that opened with us, named, with its

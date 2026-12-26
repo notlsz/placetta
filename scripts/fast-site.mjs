@@ -66,7 +66,8 @@ export function firstScreen(css, names) {
 /** Addresses inside a sheet are relative to the sheet; inside a page they'd be relative to the page. */
 const absolute = (css, sheet) => css.replace(/url\(\s*(['"]?)(?!data:|https?:|\/|#)([^'")]+)\1\s*\)/g, (_, q, u) => `url(${q}${posix.join(posix.dirname(sheet), u)}${q})`);
 
-const PICTURE = /^\/(?:img|logos|media)\/[^?#]+\.(?:webp|avif|png|jpe?g|svg|gif)$/i;
+// a film is a picture too (docs/LESSONS.md, 2026-12-26)
+const PICTURE = /^\/(?:img|logos|media)\/[^?#]+\.(?:webp|avif|png|jpe?g|svg|gif|mp4|webm)$/i;
 /** A piece of page or a sheet with every picture it names asked for by `name(address)`, which answers with the address to
  *  use, or null to leave it as it stands. Scripts are left alone: what they hold is data. */
 export function picturesNamed(text, name) {

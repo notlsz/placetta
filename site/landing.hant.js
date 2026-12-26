@@ -1309,7 +1309,12 @@ if (hRM.matches) { hVid.autoplay = false; hVid.removeAttribute("autoplay"); hVid
 hRM.addEventListener("change", () => { if (hRM.matches) hVid.pause(); else hPlay(); });
 new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) hPlay(); else hVid.pause(); })).observe(document.getElementById("top"));
 function startScene(){ hPlay(); }
-hVid.muted = true; hVid.defaultMuted = true; hVid.addEventListener("playing", () => hVid.classList.add("on"), {once: true});   // until then the page shows its first frame
+// until it plays the page shows its first frame. A phone's film is a window of the laptop's, laid where it was cut from
+// (site/landing.css): one of another shape than its place, an older film out of a browser's store, is never shown, and a phone
+// turned on its side asks for the other one
+hVid.muted = true; hVid.defaultMuted = true;
+hVid.addEventListener("playing", () => hVid.classList.toggle("on", Math.abs(hVid.videoWidth / hVid.videoHeight - hVid.clientWidth / hVid.clientHeight) < .03));
+matchMedia("(max-width:767px)").addEventListener("change", () => { hVid.classList.remove("on"); hVid.load(); hPlay(); });
 // if the phone refused to autoplay (iOS low-power mode), start the footage on the first touch or scroll
 /* the hero film plays on its own on every phone: muted and inline, started as soon as it can play, and again on the first touch where a phone blocks autoplay (Low Power Mode) */
 (() => { const kick = () => { const top = document.getElementById("top"); if (!top) return; const r = top.getBoundingClientRect(); if (hVid.paused && r.bottom > 0) hPlay(); }; ["loadedmetadata", "canplay"].forEach(ev => hVid.addEventListener(ev, kick)); ["touchstart", "touchend", "pointerdown", "click", "scroll", "visibilitychange", "pageshow"].forEach(ev => addEventListener(ev, kick, {passive: true})); kick(); })();
