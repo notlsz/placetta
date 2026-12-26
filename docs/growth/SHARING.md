@@ -58,3 +58,12 @@ Bengali, Hebrew. A line that is corrected is corrected in `scripts/seo/inspect-p
 Nothing is known yet about whether people share it. The page counts starts, ends, sends, copies and pictures by place
 (`inspect_start`, `inspect_end`, `inspect_send`, `inspect_copy`, `inspect_picture`, `inspect_owner`; `inspect_plan` is a press on "See what yours needs, free", which opens the free plan with one question left, the city): sends per finished game is the number to watch, and a
 place under a third of the average needs a different line, not a bigger button.
+
+## In whose words (2026-12-26)
+
+The game opens by itself in the language of whoever opens it. In 21 languages its words are written, not translated by the page
+(`scripts/i18n-own/<language>.json`, 187 lines each: the game, the home page's first screen, prices, 911): Arabic, Bangla, Danish, Dutch,
+Filipino, Finnish, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Norwegian, Portuguese (Brazil), Spanish (Spain and Latin
+America), Swedish, Thai, Turkish and Vietnamese. **No native speaker has read them.** Before a country's trailer is paid for or sent to a
+newspaper, one does, and what they change goes in that file. The other languages wait until nine lines in ten are translated, and are in
+English until then.

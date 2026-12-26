@@ -16757,3 +16757,70 @@ pages, and a source for every mark.
 
 **Rule.** A name goes on the wall whose words are true of it. If it isn't known which wall that is, it goes on the one that claims least, and the
 question is asked the same day.
+## 2026-12-26: half the website read in English in the 32 other languages, and nobody knew
+What broke: in Japanese the home page had 262 of its 504 lines, /government 52 of 239, /door 47 of 208, and the game, live that day, 38 of
+177. French had fewer. A visitor who chose their language read a page that changed languages from line to line.
+Why, three holes, each quiet:
+1. A line is translated when somebody asks for it, or when `scripts/i18n-warm.mjs` is run before anybody does. A person had to run it, and
+   nobody had since December 10. The rule was written that day ("a language is ready when its pages are translated before the first
+   visitor") and nothing kept it.
+2. A line with a value in it (`t => \`You found all seven in ${t} seconds.\``), a word handed to a script in an attribute (/plan's
+   `data-w`) and the sign's own file (`src/door/data.ts`) were never on the list the translator works from: 47, 70 and 100 lines.
+3. `test:locale` passed a page with six lines in ten translated.
+Fix: the list reads all three. `.github/workflows/languages.yml` fills every page in every language after each deploy of the server
+functions, which is what brings the translator its new list. A page is opened in a language that was only guessed for the visitor when nine
+lines in ten are ready, and stays in English otherwise.
+Rule: a step a person has to remember is a step that isn't done. When a rule needs an action, something runs the action, or the rule goes.
+
+## 2026-12-26: a machine's Japanese told a shop in California to call 119, and called a $29 price a monthly one
+What was wrong, found by reading the pages in Japanese beside the English after filling them in: "Call 911 now." said 119, which is Japan's
+number. "From $29" said 29 dollars a month. "Half the fee is due only if returns fall" said the opposite. "The inspector is here. You're
+not." said "No, that's wrong.", and "Press one." the digit 1. In Korean "$378 an hour" had been 508,000 won since December 10.
+Why: the translator was given lines one by one, with nothing about where each stands, and its answers were checked for placeholders and
+script, never for numbers. Nobody who could read them had.
+Fix: a translation that lost a number of the English isn't kept (`sameNumbers`) and isn't shown (site/locale.js), nor one that adds a month
+or a year to a price (`samePeriod`): 16 of the 110,889 on file, nearly all of them wrong. The translator is told the page, the lines before
+and after, and a note where a line reads two ways (`scripts/i18n-notes.json`), and a second model reads the website's lines beside the
+English. What the game says in the 44 places it is played in, the home page's first screen and the lines where a word costs money or safety
+are written, not translated by the page (`scripts/i18n-own`, 21 languages): no native has read them yet.
+Rule: before a language is filled in, one is, and is read beside the English. A number, a price, a condition or an emergency number is never
+left to a check that only looks at the shape of a line. 911 is 911 in every language: the reader is in the United States.
+
+## 2026-12-26: "Your brand" hung in English over the page in every other language
+What broke: the lit letters of the sign over the shop on the home page were written in the stylesheet (`content:"Your brand"`), so in 32
+languages the words on the wall were translated and the light over them was not, one drawn over the other, on the first thing anybody sees.
+The fix for that was waiting to be pushed when the sign became a built one the same afternoon, and its two words a picture: English again.
+Fix: once a page's words are in another language (`html.pl-said`, site/locale.js; or the browser's own translator) the picture gives way and
+the sign's maker hangs those words as it hangs a visitor's name (site/landing.js, `sgSays`), with their first letter on the light box.
+Rule: no words in a stylesheet, and none in a picture without its other languages. What a person reads is in the page, where the translator, a
+screen reader and a search can find it, and whatever draws it draws what the page says.
+
+## 2026-12-26: Japanese in Chinese letters (live since the pages had other languages)
+What was wrong: the pages' typefaces name Chinese ones ("Songti SC", "PingFang SC", "Noto Serif SC") for whatever Latin ones can't write. Those
+also write kana and kanji, the Chinese way, and a Japanese reader sees at once that nobody there made the page. The machine this is tested
+on has neither, so every picture looked right. site/hant.js made it worse: it added the Chinese typefaces' sheet for any language but English,
+so a phone reading Japanese set its headlines in a downloaded Chinese face, and one reading German fetched 760 KB of rules for nothing.
+Fix: that sheet is for pages in Chinese. While a page is in Japanese the Chinese names stand for the device's own Japanese typefaces
+(`lettersFor`, site/locale.js), and what is written in Japan's words on another language's page is set in them (site/inspect.css, inspect.js).
+Rule: a typeface is checked by the name the browser says it used, on a machine that has the wrong one too, never by how a picture looks.
+
+## 2026-12-26: in Arabic the street stood beside its own sign (live since the sign was)
+What was wrong: site/locale.js turns a page in Arabic around, and with it "left: 14.64%" on the light box and "left: 50%" on the film. The
+film moved 4% of its width to one side and the sign's letters did not; the letter for the light box was on the wrong wall.
+Fix: what is placed on the picture is placed with `inset`, which isn't turned. `npm run test:locale` measures all of it in both directions.
+Rule: the rule of the flag, above, was written for one page and looked for on that page. A fault found in one place is looked for in every
+place that is built the same way, the same day.
+
+## 2026-12-26: two sentences asked for each other forever (caught before it was live)
+What was wrong: `site/locale.js` was taught to know two sentences the list holds as one line. A line not translated yet was cut in two, put
+back together, found on the list, and cut again, without end: every page would have stayed in English, in every language, with an error for
+each line. Every check in Node passed, because in Node each line had a translation. `test:locale` in a browser, where translations arrive
+later as they do for people, went red on 22 checks.
+Rule: a change to the translator is tried with nothing translated yet, which is how every language and every new line begins.
+
+## 2026-12-26: "{0} for {1}" took a paragraph and turned it around
+What broke: the game's "Kitchen 2. A new one every day, the same for everybody." read in Japanese "everybody. 向け Kitchen 2. A new one every
+day, the same". The line wasn't on the list, and a label of one word, "{0} for {1}", was: it matched, and Japanese puts its halves the other
+way.
+Fix: a pattern with fewer than eight letters of its own is never a line of several sentences, nor one whose full stop would land in a slot.
+Rule: the less a pattern says, the less it may match. Text nothing knows stays in English, whole.

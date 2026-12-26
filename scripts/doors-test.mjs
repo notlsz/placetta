@@ -99,9 +99,9 @@ for (const [path, w, h, who] of [["/index.html", 1440, 900, "a laptop"], ["/inde
     ok(!off.length && await p.evaluate(() => !document.querySelector("#sgL *")), `at ${w}: short, long, Chinese, Arabic and marked-up names all stand inside the wall, as written`, off.join(" | ")); await done(p, `names at ${w}`); }
 }
 { // the box by itself: what it reads, what it doesn't, and a name in the line
-  const p = await open("/index.html", 1280, 800), say = async v => { await p.fill("#st-hero", v); await p.waitForTimeout(900); return first(p); }, base = await first(p);
-  const luna = await say("Luna Coffee in Seattle"); ok(luna.sign === "Luna Coffee" && luna.line === "open in Seattle." && luna.what.includes(String(plan("seattle.json").g["coffee-shop"].f.length)), "a name in the line goes up on the sign by itself", JSON.stringify(luna));
-  const tokyo = await say("boba shop in Tokyo"); ok(tokyo.line === "open in Tokyo." && tokyo.sign === YOU.en, "a place abroad opens there too, and a line with no name gives the sign back", JSON.stringify(tokyo));
+  const p = await open("/index.html", 1280, 800), say = async (v, city) => { await p.fill("#st-hero", v); await p.waitForTimeout(900); if (city) await p.waitForFunction(c => document.getElementById("sgH").textContent.includes(c), city, { timeout: 9000 }).catch(() => 0); return first(p); }, base = await first(p);
+  const luna = await say("Luna Coffee in Seattle", "Seattle"); ok(luna.sign === "Luna Coffee" && luna.line === "open in Seattle." && luna.what.includes(String(plan("seattle.json").g["coffee-shop"].f.length)), "a name in the line goes up on the sign by itself", JSON.stringify(luna));
+  const tokyo = await say("boba shop in Tokyo", "Tokyo"); ok(tokyo.line === "open in Tokyo." && tokyo.sign === YOU.en, "a place abroad opens there too, and a line with no name gives the sign back", JSON.stringify(tokyo));
   const drone = await say("a drone school"); ok(drone.line === base.line && drone.what === "Add the city to see every license it takes.", "a business with no town is asked for the town", JSON.stringify(drone));
   const supply = await say("restaurant software"); ok(supply.line === base.line && supply.what === "Add the city to see every license it takes.", "so is one the page has no name for", JSON.stringify(supply));
   const soft = await say("restaurant software in Austin"); ok(soft.line === "open in Austin." && soft.what === "See every license it takes there, free." && soft.sign === base.sign, "whoever sells to restaurants isn't given a restaurant's count", JSON.stringify(soft));

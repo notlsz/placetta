@@ -2715,8 +2715,12 @@ function drClock(){
    the letters that stood already stay lit, the new ones flicker on. The name is the visitor's own: it is kept in this browser
    and nowhere else, goes to the plan's page after the #, which a browser never sends to anybody, and is lit again when they
    come back. */
-const sg = {name: "", mine: false, at: null, what: null, other: false, n: 0, k: 0, wait: false, line: "", logo: null, pic: null, hung: null, run: 0, maker: null}, sgAt = id => document.getElementById(id);
+const sg = {name: "", mine: false, at: null, what: null, other: false, n: 0, k: 0, wait: false, line: "", logo: null, pic: null, hung: null, run: 0, maker: null, due: 0}, sgAt = id => document.getElementById(id);
 function sgName(){ return sg.name.trim(); }
+/** The page has been put in another language, by site/locale.js or by the browser's own translator. */
+const sgFar = () => /\b(pl-said|translated-(ltr|rtl))\b/.test(document.documentElement.className);
+/** What the maker is to hang: their name, or the page's own words where they are in another language, as there is no picture of those. */
+function sgSays(){ const l = sgAt("sgL"); return sgName() || (sgFar() && !l.classList.contains("dim") ? l.textContent.trim() : ""); }
 /** As large as the wall takes, whatever the name's length. */
 function sgFit(){
   const l = sgAt("sgL"), n = sgAt("sgN"); if (!l || !n) return; const x = l.parentElement; x.style.setProperty("--fit", 1);
@@ -2728,7 +2732,7 @@ function sgWrite(v, by){
   const l = sgAt("sgL"); if (!l) return; const s = String(v || "").replace(/\s+/g, " ").replace(/^ /, "").slice(0, 40), was = l.dataset.t || "", here = by === "hand";
   if (here && s.trim() && sg.logo) sgLogo(null); if (s !== sg.name) { sg.pic = null; l.closest(".sg-w").classList.remove("sent"); }
   if (by) sg.mine = here ? !!s.trim() : by === "link" || sg.mine; sg.name = s; l.closest(".sg-w").classList.toggle("named", !!s.trim());
-  if (!s) { l.removeAttribute("data-t"); l.textContent = here && document.activeElement === sgAt("sgI") ? "\u200b" : t("sg.you"); l.classList.toggle("dim", l.textContent === "\u200b"); sgFit(); }
+  if (!s) { const bare = here && document.activeElement === sgAt("sgI"); if (bare || was || l.classList.contains("dim") || !sgFar()) l.textContent = bare ? "\u200b" : t("sg.you"); l.removeAttribute("data-t"); l.classList.toggle("dim", bare); sgFit(); }
   else {
     l.classList.remove("dim"); l.textContent = s; l.dataset.t = s; sgFit();
     l.parentElement.classList.toggle("rtl", /[\u0590-\u08ff]/.test(s));
@@ -2737,29 +2741,31 @@ function sgWrite(v, by){
   sgBox();
   try { if (here) { if (s.trim()) localStorage.setItem("placetta-sign", s.trim()); else localStorage.removeItem("placetta-sign"); } } catch(e){}
 }
-/** The light box by the door: their logo where its shape fits, or the first letter of what is on the sign. The page's own is the sheet's (site/landing.css, .sg-m). */
+/** The light box by the door: their logo where its shape fits, or the first letter of what is on the sign (in Thai and Lao a vowel can be written before it). The page's own is the sheet's (site/landing.css, .sg-m). */
 function sgBox(){
-  const m = sgAt("sgM"), g = sg.logo, box = !!g && g.ratio < 1.9 && g.ratio > .4, one = ([...sgName()][0] || "").toUpperCase(); if (!m) return; if (m.textContent !== one) m.textContent = one;
+  const m = sgAt("sgM"), g = sg.logo, box = !!g && g.ratio < 1.9 && g.ratio > .4, one = ([...sgSays()].find(c => !/[\u0e40-\u0e44\u0ec0-\u0ec4]/.test(c)) || "").toUpperCase(); if (!m) return; if (m.textContent !== one) m.textContent = one;
   m.classList.toggle("mk", box); m.classList.toggle("no", !one && !box && (!!g || sgAt("sgL").classList.contains("dim"))); m.style.setProperty("--mk", box ? `url(${g.dark})` : "none");
 }
 /** Hangs what is written, or their logo, on the wall: two pictures laid over the film, the letters unlit and their light. The
     page's own two words were made ahead (site/landing.css, .sg-y). Until the maker is here the words themselves shine, and so
     they do in a browser that won't draw. Keys that come within one frame are one sign, so a slow phone keeps up with the hand.
+    In another language the page's words come a frame after English does (site/locale.js): what hangs there stays until then.
     was: how many of the letters stood there already. */
-function sgHang(was){
-  const n = sgAt("sgN"), l = sgAt("sgL"), x = l.parentElement, name = sgName(), blank = l.classList.contains("dim"), k = Math.min(1.6, Math.max(1, Math.round(devicePixelRatio * n.clientWidth / 940 * 10) / 10)), key = blank ? "" : [name, sg.logo ? sg.logo.art.length + sg.logo.art.slice(-40) : "", k, L()].join("|");
+function sgHang(was, late){
+  const n = sgAt("sgN"), l = sgAt("sgL"), x = l.parentElement, name = sgSays(), blank = l.classList.contains("dim"), k = Math.min(1.6, Math.max(1, Math.round(devicePixelRatio * n.clientWidth / 940 * 10) / 10)), key = blank ? "" : [name, sg.logo ? sg.logo.art.length + sg.logo.art.slice(-40) : "", k, L()].join("|");
+  clearTimeout(sg.due); if (!late && name && !sgName() && !sg.logo && name === t("sg.you")) { sg.due = setTimeout(() => sgHang(0, true), 900); return; }
   if (!name && !sg.logo && !blank) { sg.hung = null; sg.run++; n.classList.remove("own", "flat"); for (const c of n.querySelectorAll(".sg-z")) c.remove(); return; }
   if (sg.hung === key) return; sg.hung = key; const run = ++sg.run, put = z => { for (const c of n.querySelectorAll(".sg-z")) c.remove(); for (const c of z) n.append(c); n.classList.add("own"); n.classList.remove("flat"); };
   if (blank) { put([]); return; } if (!sg.maker || !n.classList.contains("own")) { n.classList.remove("own"); n.classList.add("flat"); }
   sgMaker().then(M => new Promise(ok => requestAnimationFrame(() => ok(M)))).then(M => (sg.maker = M) && run === sg.run ? M.draw({name, logo: sg.logo, k, font: getComputedStyle(x).fontFamily, was}) : null).then(h => {
     if (run !== sg.run) return; if (!h) { n.classList.remove("own"); n.classList.add("flat"); return; }
-    const fresh = !RM && !sg.logo && was < name.length && !x.classList.contains("rtl"), up = fresh && document.createElement("canvas"); h.off.className = "sg-z"; h.on.className = "sg-z on"; for (const c of [h.off, h.on]) c.setAttribute("aria-hidden", "true");
+    const fresh = !RM && !sg.logo && was < name.length && !/[\u0590-\u08ff]/.test(name), up = fresh && document.createElement("canvas"); h.off.className = "sg-z"; h.on.className = "sg-z on"; for (const c of [h.off, h.on]) c.setAttribute("aria-hidden", "true");
     if (up) { up.width = h.on.width; up.height = h.on.height; up.getContext("2d").drawImage(h.on, 0, 0); up.className = "sg-z nw go"; up.setAttribute("aria-hidden", "true"); for (const c of [h.on, up]) c.style.setProperty("--a", (was ? h.from * 100 : -5).toFixed(2) + "%"); up.addEventListener("animationend", () => { h.on.style.removeProperty("--a"); up.remove(); }); } put([h.off, h.on, up].filter(Boolean));
   }).catch(() => { if (run === sg.run) { n.classList.remove("own"); n.classList.add("flat"); } });
 }
 /** The page's own two words are a picture. Where it can't be had, the words themselves shine, so the headline never loses its first half. */
 function sgSeen(){
-  const y = document.querySelector(".sg-y"), from = y ? [...getComputedStyle(y, "::before").backgroundImage.matchAll(/url\("?([^")]+)/g)].map(x => x[1]) : []; if (!from.length) return;
+  if (sgFar()) return; const y = document.querySelector(".sg-y"), from = y ? [...getComputedStyle(y, "::before").backgroundImage.matchAll(/url\("?([^")]+)/g)].map(x => x[1]) : []; if (!from.length) return;
   const p = document.createElement("picture"), i = new Image(), s = document.createElement("source"); if (from[1]) { s.type = "image/avif"; s.srcset = from[0]; p.append(s); } p.append(i); i.onerror = () => y.parentElement.classList.add("bare"); i.src = from[from.length - 1];
 }
 /** The shop as it stands, for somebody else to open: the name and what the box says go after the #, which a browser sends to
@@ -2826,6 +2832,8 @@ async function sgRead(v){
 }
 { const i = sgAt("sgI"), box = sgAt("st-hero"), l = sgAt("sgL"); if (i && box && l) {
   let wait = 0; box.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(() => sgRead(box.value), 90); });
+  // the page's own words, put in another language: the sign takes them at their own length
+  new MutationObserver(() => { if (l.dataset.t) return; sgFit(); sgHang(0); sgBox(); }).observe(l, {childList: true, characterData: true, subtree: true});
   i.addEventListener("input", () => { sgWrite(i.value, "hand"); if (/^#n=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); if (sg.at && box.value) sgRead(box.value); });
   const open = () => { sgMaker(); if (!i.value) sgWrite("", "hand"); track("hero_sign_open", {}); };
   i.addEventListener("focus", open); if (entered(i)) open(); i.addEventListener("pointerenter", sgMaker, {once: true}); setTimeout(sgSeen, 4000);
@@ -2838,7 +2846,7 @@ async function sgRead(v){
   const sent = /^#n=/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)) : null, from = sent && !entered() ? (sent.get("n") || "").trim().slice(0, 40) : "", asked = sent && !entered() ? (sent.get("q") || "").trim().slice(0, 80) : "";
   if (from) { i.value = from; sgWrite(from, "link"); } if (asked) box.value = asked; if (from || asked) track("hero_sign_opened", {});
   let kept = ""; try { kept = localStorage.getItem("placetta-sign") || ""; } catch(e){} if (!i.value && kept && !entered(i)) i.value = kept.slice(0, 40);
-  if (i.value && !from) sgWrite(i.value, "hand"); if (box.value) sgRead(box.value);
+  if (i.value && !from) sgWrite(i.value, "hand"); if (box.value) sgRead(box.value); if (sgFar() && !sgName()) { sgFit(); sgHang(0); sgBox(); }
   sgAt("sgS").addEventListener("click", sgSend); sgAt("sgV").addEventListener("click", sgSave); sgAt("sgX").addEventListener("click", () => { sgLogo(null); i.focus({preventScroll: true}); });
   // a logo: picked (before this script was here, too), dropped on the shop, pasted, or left from the last visit
   const up = sgAt("sgU"), sec = sgAt("top"), w = l.closest(".sg-w"), pick = () => { const f = up.files && up.files[0]; if (f) sgTake(f, "pick"); up.value = ""; }; up.addEventListener("change", pick); if (up.files && up.files[0]) pick();
