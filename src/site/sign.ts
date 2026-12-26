@@ -26,7 +26,7 @@ export function solid(px: Uint8ClampedArray, w: number, h: number): Float32Array
   const g = commonest(px, edge), far = (i: number) => Math.hypot(px[i] - g[0], px[i + 1] - g[1], px[i + 2] - g[2]); if (g[3] < 0.55) return null; const ds: number[] = []; for (const i of every) { const d = far(i); if (d > 40) ds.push(d); } if (ds.length < every.length * 0.002) return null;
   ds.sort((a, b) => a - b); const top = Math.max(60, ds[Math.floor(ds.length * 0.9)]); for (let p = 0; p < v.length; p++) v[p] = rise(far(p * 4), Math.min(26, top * 0.25), Math.min(120, top * 0.7)); return v;
 }
-const WARM = [0.91, 0.783, 0.566];                                                  // the white of the letters, as light (lit.ts, FACE)
+const PRINT = [74, 64, 56], WARM = [0.91, 0.783, 0.566];                                                  // the white of the letters, as light (lit.ts, FACE)
 /** The colour each dot shines in. A sign maker keeps a brand's colours and gives up its black: black doesn't shine, so black on nothing is lit white, and black beside a lighter part of the same logo stays dark, as printed film does. */
 export function shine(px: Uint8ClampedArray, v: Float32Array, w: number, h: number): Uint8ClampedArray {
   const out = new Uint8ClampedArray(w * h * 4), top = (i: number) => Math.max(linear(px[i]), linear(px[i + 1]), linear(px[i + 2])); let rim = 0, beside = 0;
@@ -46,8 +46,8 @@ export async function logo(file: Blob): Promise<Art | null> {
     const i = await decode(url); if (!i) return null; const nw = i.naturalWidth || 1000, nh = i.naturalHeight || 1000, svg = /svg/.test(file.type), k = Math.min(svg ? 9 : 1.6, 900 / Math.max(nw, nh)), w = Math.max(8, Math.round(nw * k)), h = Math.max(8, Math.round(nh * k)), c = canvas(w, h), g = ctx(c); g.drawImage(i, 0, 0, w, h);
     const px = g.getImageData(0, 0, w, h).data, v = solid(px, w, h); if (!v) return null; let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (v[y * w + x] > 0.12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     const bw = x1 - x0 + 1, bh = y1 - y0 + 1; if (bw < 4 || bh < 4) return null; const lit = shine(px, v, w, h), ink = new Uint8ClampedArray(w * h * 4);
-    // on the light box it is printed: in its own colours where they are dark enough to see on a lit white sheet, in a dark ink where they aren't
-    for (let p = 0; p < v.length; p++) { if (v[p] < 0.02) continue; const y = 0.2126 * linear(px[p * 4]) + 0.7152 * linear(px[p * 4 + 1]) + 0.0722 * linear(px[p * 4 + 2]), t = rise(y, 0.3, 0.55); for (let n = 0; n < 3; n++) ink[p * 4 + n] = px[p * 4 + n] * (1 - t) + [58, 44, 28][n] * t; ink[p * 4 + 3] = v[p] * 255; }
+    // on the light box it is printed: in its own colours where they are dark enough to see on a lit white sheet, in a dark ink where they aren't; and never darker than 52, as light comes through any print, and as whoever walks past in front of it is darker than that (site/landing.css, .sg-m)
+    for (let p = 0; p < v.length; p++) { if (v[p] < 0.02) continue; const y = 0.2126 * linear(px[p * 4]) + 0.7152 * linear(px[p * 4 + 1]) + 0.0722 * linear(px[p * 4 + 2]), t = rise(y, 0.3, 0.55); for (let n = 0; n < 3; n++) ink[p * 4 + n] = Math.max(52, px[p * 4 + n] * (1 - t) + PRINT[n] * t); ink[p * 4 + 3] = v[p] * 255; }
     let pale = 0, all = 0; for (let p = 0; p < v.length; p++) if (v[p] > 0.9) { all++; if (0.2126 * linear(px[p * 4]) + 0.7152 * linear(px[p * 4 + 1]) + 0.0722 * linear(px[p * 4 + 2]) > 0.55) pale++; } if (pale < all * 0.8) for (let p = 0; p < v.length; p++) { const y = 0.2126 * linear(px[p * 4]) + 0.7152 * linear(px[p * 4 + 1]) + 0.0722 * linear(px[p * 4 + 2]); if (y > 0.6) ink[p * 4 + 3] *= 1 - rise(y, 0.6, 0.8); }    // white inside a coloured logo is the sheet itself
     const ratio = bw / bh, cut = (d: Uint8ClampedArray, tall: number, wide: number) => { const a = canvas(w, h); ctx(a).putImageData(new ImageData(d as Uint8ClampedArray<ArrayBuffer>, w, h), 0, 0); const H = Math.max(4, Math.round(Math.min(tall, wide / ratio))), o = canvas(H * ratio, H); ctx(o).drawImage(a, x0, y0, bw, bh, 0, 0, o.width, o.height); return o.toDataURL("image/png"); };
     return { v: 2, art: cut(lit, 210, 1400), dark: cut(ink, 240, 240), ratio };
@@ -98,9 +98,9 @@ export async function picture(s: Shop): Promise<Blob | null> {
   g.textAlign = "center"; g.textBaseline = "alphabetic"; const cx = w / 2;
   const fit = (text: string, font: (px: number) => string, px: number, max: number) => { g.font = font(px); const wide = g.measureText(text).width; if (wide > max) px = Math.max(14, (px * max) / wide); g.font = font(px); return px; };
   // the light box by the door: the logo when its shape fits there, else the name's first letter, printed on it as on the page (site/landing.css, .sg-m)
-  const small = s.logo && s.logo.ratio < 1.9 && s.logo.ratio > 0.4 ? await decode(s.logo.dark) : null, one = [...s.name.trim()][0]?.toUpperCase(); g.save(); g.globalCompositeOperation = "multiply"; g.translate(x0 + sw * 0.1739, y0 + sh * 0.4895); g.scale(0.865, 1);
+  const small = s.logo && s.logo.ratio < 1.9 && s.logo.ratio > 0.4 ? await decode(s.logo.dark) : null, one = [...s.name.trim()][0]?.toUpperCase(); g.save(); g.globalCompositeOperation = "darken"; g.translate(x0 + sw * 0.1739, y0 + sh * 0.4895); g.scale(0.865, 1);
   if (small && s.logo) { const bw = sw * 0.055 * 0.76, bh = bw / s.logo.ratio; g.globalAlpha = 0.94; g.drawImage(small, -bw / 2, -bh / 2, bw, bh); }
-  else if (one) { g.globalAlpha = 0.92; g.fillStyle = "#3A2C1C"; fit(one, p => `600 ${p}px ${s.fonts.sign}`, sh * 0.084, sw * 0.05); g.fillText(one, 0, sh * 0.0275); }
+  else if (one) { g.fillStyle = `rgb(${PRINT})`; fit(one, p => `600 ${p}px ${s.fonts.sign}`, sh * 0.084, sw * 0.05); g.fillText(one, 0, sh * 0.0275); }
   g.restore();
   // what is said under it
   g.fillStyle = "#fff"; const it = s.zh ? "" : "italic ", big = fit(s.line, p => `${it}400 ${p}px ${s.fonts.line}`, s.zh ? 84 : 104, w - 128); let y = y0 + sh * 0.995 + big * 0.5; g.fillText(s.line, cx, y); y += big * 0.36 + 34;

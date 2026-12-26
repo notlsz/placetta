@@ -4217,9 +4217,9 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
    browser has translated the page and the picture is in another language, the words themselves shine */
 .sg-n:is(.flat,.bare:not(.own)) .sg-l:not(.dim),:is(.translated-ltr,.translated-rtl) .sg-n:not(.own) .sg-l{color:var(--lit);text-shadow:0 0 .015em #fff,0 0 .09em rgba(255,222,160,.95),0 0 .3em rgba(255,184,92,.6),0 0 .85em rgba(255,150,62,.42),0 .016em .012em rgba(120,58,8,.55)}
 /* the first letter of what is on the sign, or their logo, printed on the light box by the way in; whoever walks past it still walks
-   in front of it. The box hangs at an angle to the street (scripts/art/lit/lightbox.py), so what is on it is seen narrower than it
-   is, and it is no sharper than the film round it. .no: nothing is on it (the wall is bare, or their logo is too wide for it) */
-.sg-m{position:absolute;left:14.64%;top:41.4%;width:5.5%;height:15.1%;padding-top:.24em;box-sizing:border-box;display:grid;place-items:center;font:600 calc(var(--sh)*.084)/1 var(--serif);color:#3A2C1C;mix-blend-mode:multiply;transform:scaleX(.865);filter:blur(calc(var(--sh)*.0005));opacity:.92}
+   in front of it, because it darkens only what is brighter than itself, and nobody out there is. The box hangs at an angle to the
+   street (scripts/art/lit/lightbox.py), so what is on it is seen narrower than it is, and it is no sharper than the film round it. .no: nothing is on it (the wall is bare, or their logo is too wide for it) */
+.sg-m{position:absolute;left:14.64%;top:41.4%;width:5.5%;height:15.1%;padding-top:.24em;box-sizing:border-box;display:grid;place-items:center;font:600 calc(var(--sh)*.084)/1 var(--serif);color:#4A4038;mix-blend-mode:darken;transform:scaleX(.865);filter:blur(calc(var(--sh)*.0005))}
 :lang(zh) .sg-m{padding-top:.3em}
 .sg-m:empty::before{content:"Y"}:lang(zh) .sg-m:empty::before{content:"您"}.sg-m.no::before{content:none}
 .sg-c{position:absolute;left:100%;top:.06em;width:.045em;min-width:2px;height:.9em;margin-left:.07em;border-radius:1px;background:var(--lit);box-shadow:0 0 .12em rgba(255,214,140,.9);opacity:0}
