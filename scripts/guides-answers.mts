@@ -409,6 +409,41 @@ export const ANSWERS: Answer[] = [
          zh: "两者都要，对象不同。至少一名业主或员工须通过认证机构的食品保护经理考试，在开业或更换业主后 60 天内取得，每 5 年更新。其他制作、储存或处理食品的员工须在入职 30 天内取得加州食品处理员卡，有效期 3 年；持有有效经理证书者免办。两者都须留存备检。" },
     forms: ["ca-food-manager", "ca-food-handler"], plan: [{ place: "los-angeles", seg: "restaurant" }, { place: "san-francisco", seg: "restaurant" }],
   },
+  {
+    slug: "boston-common-victualler-license",
+    q: { en: "Do I need a Common Victualler license to open a restaurant in Boston?", zh: "在波士顿开餐厅需要普通餐饮执照（Common Victualler）吗？" },
+    a: { en: "Yes, to sell food at a fixed location in Boston, seated or takeout; food trucks, bakeries without seating and convenience stores where prepared food is 10% or less of revenue are exempt. Apply to the Licensing Board with a signed lease or deed and a floor plan once the Certificate of Occupancy is in hand. It costs $100 plus $1 a seat, or $100 plus a $110 takeout fee with no seats, takes about 2 to 3 weeks, and must come before the food service health permit. A new address, or hours outside 6 a.m. to 11 p.m., also goes to a public hearing.",
+         zh: "需要。在波士顿固定场所销售食品（堂食或外带）都须办理；餐车、无座位的面包店，以及现做食品收入占 10% 或以下的便利店豁免。取得占用证后，向执照委员会提交已签署的租约或产权契据和平面图。费用为 100 美元另加每个座位 1 美元，无座位的为 100 美元另加 110 美元外带费，办理约 2 至 3 周，且须先于食品服务卫生许可取得。新地址或营业时间超出早 6 点至晚 11 点的，还须参加公开听证。" },
+    forms: ["bos-co", "bos-cv", "bos-food-permit"], plan: [{ place: "boston", seg: "restaurant" }],
+  },
+  {
+    slug: "philadelphia-commercial-activity-license",
+    q: { en: "Do I need a Commercial Activity License to do business in Philadelphia?", zh: "在费城经营需要商业活动许可证吗？" },
+    a: { en: "Yes. Any person or company that does business in Philadelphia needs one, including businesses based outside the city. Have an EIN or SSN and a Business Income and Receipts Tax (BIRT) ID first, and be current on city taxes. It's free, issued automatically online in eCLIPSE or while you wait at the Permit and License Center, and doesn't need to be renewed.",
+         zh: "需要。在费城经营的任何个人或公司都须持有，包括总部在市外的企业。须先取得 EIN 或 SSN 以及营业收入税（BIRT）编号，并已缴清市政税款。许可证免费，通过 eCLIPSE 在线申请自动签发，或在许可与执照中心现场办理当场取得，无需续期。" },
+    forms: ["phl-tax-account", "phl-cal"], plan: [{ place: "philadelphia", seg: "restaurant" }, { place: "philadelphia", seg: "retail" }],
+  },
+  {
+    slug: "denver-retail-food-license-cost",
+    q: { en: "How much does a retail food establishment license cost in Denver?", zh: "丹佛零售食品经营场所执照要多少钱？" },
+    a: { en: "A $150 application fee, plus $25 for each food activity on the application, such as cooking raw animal products, cooling cooked foods or reheating them. Apply online with Denver Business Licensing, with a copy of your Denver sales tax license if you sell taxable goods. The city aims to review a complete application within seven business days, then Development Services, the Fire Department, Public Health and Zoning inspect. The license renews every year.",
+         zh: "申请费 150 美元，申请表上每项食品经营活动另加 25 美元，例如烹制生的动物性食品、冷却熟食或复热熟食。向丹佛营业执照处在线申请，销售应税商品的须附丹佛销售税执照副本。市政府力争在七个工作日内审核完整申请，之后由开发服务、消防局、公共卫生局和分区部门检查。执照每年续期。" },
+    forms: ["den-tax", "den-zoning", "den-food-license"], plan: [{ place: "denver", seg: "restaurant" }],
+  },
+  {
+    slug: "nyc-place-of-assembly-permit",
+    q: { en: "Does my restaurant need a Place of Assembly permit in New York City?", zh: "纽约市的餐厅需要公共集会场所许可吗？" },
+    a: { en: "Yes if 75 or more members of the public gather indoors to eat or drink, or 200 or more outdoors. Apply for the Place of Assembly Certificate of Operation (PACO) in DOB NOW: Build; the Department of Buildings inspects before the first one and issues it for one year. Within that year the Fire Department's Place of Assembly Permit follows, renewed every year after its inspection.",
+         zh: "室内有 75 人或以上、或室外有 200 人或以上公众聚集用餐或饮酒的，需要。在 DOB NOW: Build 申请公共集会场所运营证（PACO）；建筑局在首次签发前检查，证书有效期一年。在这一年内还须取得消防局的公共集会场所许可，此后每年经消防局检查后续期。" },
+    forms: ["nyc-co", "nyc-paco"], plan: [{ place: "new-york-city", seg: "restaurant" }],
+  },
+  {
+    slug: "washington-dc-restaurant-business-license",
+    q: { en: "What business license does a restaurant need in Washington, DC?", zh: "在华盛顿特区开餐厅需要什么营业执照？" },
+    a: { en: "The Food Services basic business license, applied for online in BOSS. Have the Certificate of Occupancy, the approved DC Health inspection report, a DC Health food manager's certificate, tax registration with Clean Hands certification, and corporate registration if you have one; pick only the category the business was approved for. It costs $99 for 2 years or $198 for 4.",
+         zh: "餐饮服务基本营业执照，在 BOSS 在线申请。须备齐占用证、卫生局批准的检查报告、卫生局食品经理证书、税务登记及 Clean Hands 证明，以及公司登记（如有）；只能选择企业已获批准的类别。2 年期 99 美元，4 年期 198 美元。" },
+    forms: ["dc-co", "dc-otr", "dc-food-manager", "dc-food"], plan: [{ place: "washington-dc", seg: "restaurant" }],
+  },
   /* Southeast Asia for Chinese founders (2026-12-18): read from government and law-text pages, researched in
      /mnt/project-files/seo/sea-research/. Only what an official page states; anything unconfirmed was left out. */
   {
