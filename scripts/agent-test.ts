@@ -5394,7 +5394,7 @@ console.log("\n# Odelia takes the person to a place in the app (src/appPlaces.ts
   const { PLACES, findPlace, navAsk, placeById } = await import("../src/appPlaces");
   const { SETTINGS_SECTIONS } = await import("../src/settingsSections");
   // every place opens a page that exists, and every Settings place a section Settings shows
-  const views = new Set(["overview", "permits", "stores", "odelia", "find", "settings", "queue", "hq", "partner", "finances"]);
+  const views = new Set(["overview", "permits", "stores", "odelia", "find", "settings", "queue", "hq", "partner", "finances", "door"]);
   ok(PLACES.every(p => views.has(p.view)), "every place is on a page the app has", PLACES.filter(p => !views.has(p.view)).map(p => p.id));
   ok(PLACES.filter(p => p.view === "settings" && p.sub).every(p => SETTINGS_SECTIONS.includes(p.sub!)), "every Settings place is a section Settings shows", PLACES.filter(p => p.view === "settings" && p.sub && !SETTINGS_SECTIONS.includes(p.sub)).map(p => p.id));
   ok(new Set(PLACES.map(p => p.id)).size === PLACES.length, "no two places share an id");

@@ -16012,3 +16012,41 @@ src/smart.ts: each spelling of one word is one kind, PLLC is not LLC), and two n
 the endings agree where both write one (sameLegalName); a name written without its ending is still the same name. The fix Odelia
 makes alone is only for dots, commas, case and spacing with the same ending (sameLetters). `npm run test:agent`, "the same words
 with Inc for an LLC: it waits, as another name does"; `npm run test:risk`, "another entity ending is never changed silently".
+## 2026-12-25: our own counter was on the page that holds a manager's name and number (caught before it was live)
+What was wrong: the page the sign by the register opens (site/d.html) was written with nothing on it but itself. The site's build
+then put `/track.js` on it, as it does on every page. That script counts each press with the button's words and its link: "Call Mei",
+`tel:` and her number. /door says of the same details "We don't get a copy".
+Why: "every page" was a rule in the build, and nobody asks a rule which pages it is wrong for. The page was read when it was written,
+not after the build had finished with it.
+Fix: the page is on the list the build leaves alone (`GA_SKIP`, scripts/seo/build.mjs; `alone`, scripts/fast-site.mjs), and where a
+page shows what a visitor typed, `data-private` on that part keeps its words and links out of the counts (site/track.js).
+Rule: a promise about what isn't sent is tested on the built page, by listing every request it makes and by running our own counter
+over it with a name nobody else would have.
+
+## 2026-12-25: the first person's name was lost when a second was added (caught before it was live)
+What was wrong: on the sign's maker, a name and a number typed for the first person vanished the moment "Add someone" was pressed.
+Why: the button had been drawn while the list was empty, and it added to the list as it was then.
+Rule: a handler reads what is there when it is pressed, never what was there when it was drawn. A form's test types into the first
+row before it adds a second.
+
+## 2026-12-25: a business with two stores has two addresses, and one of them is read to 911
+What was found: "Someone is hurt" gives the words to say, with the store's address in them. For a business with several stores the app
+could only have guessed which one, and the first on the list is wrong for everyone standing in the others.
+Rule: an address, a phone or a dose that someone will act on in an emergency is never guessed. With more than one, the app asks, in one
+press, before it says anything (src/Door.tsx).
+
+## 2026-12-25: a check that used two rulers on one phone (caught before it was live)
+What was found: `scripts/fit-check.mjs --align` said two emoji in the phone on At the door's desk were 2.8px off center. They
+weren't. The phone is drawn at full size and shown at four fifths of it: a browser gives such an element's place as shown
+(`getBoundingClientRect`) and its size as drawn (`clientWidth`), and the check subtracted one from the other. The plain pass found a
+real one beside it: an emoji is a quarter wider than its font size, so a 26px emoji ran 2px out of its 30px box.
+Fix: the check turns every size it reads into shown pixels first (`inner`), and the box is as wide as the glyph.
+Rule: a finding is measured by hand once before the page is changed for it, and a check that is wrong is mended, never worked around.
+
+## 2026-12-25: a page eight pixels off the edges of every other (caught before it was live)
+What was found: from 1280px up, everything on /door started 8px to the right of the logo above it and the footer below it.
+Why: the page set its own width (1264px) on the shared column. It matched the day it was written; the same morning the shared column
+changed for every page at once (1280px), and a copy of a number doesn't hear about that. Nobody saw it: a whole page moved by 8px
+looks right on its own.
+Rule: a page never sets the width or the gutter of the shared column (`.gv-w`, site/government.css). Every new page is measured
+against its own header and footer, at each width.

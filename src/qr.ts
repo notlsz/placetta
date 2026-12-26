@@ -1,12 +1,12 @@
 /* A QR code for a status page's link, drawn in the browser so the link never leaves it for a third-party service.
    Byte mode, error correction level M (about 15% of the code can be scuffed or covered and it still reads: a sticker on
-   a storefront window), versions 1 to 10 (up to 213 bytes; a status link is about 80). Follows ISO/IEC 18004 the way
+   a storefront window), versions 1 to 25 (up to 997 bytes; a status link is about 80, the sign by the register, which carries the shop itself, 150 to 400). Follows ISO/IEC 18004 the way
    Project Nayuki's reference generator lays it out. The mask with the lowest penalty is chosen, as the standard asks.
-   Read back by OpenCV's decoder at versions 1, 4, 5, 6, 8 and 10 when written; scripts/compliance-test.ts holds its shape. */
+   Read back by OpenCV's decoder at versions 1, 4, 5, 6, 8 and 10 when written, and at every version from 9 to 25 on 2026-12-25; scripts/compliance-test.ts holds its shape. */
 
-const ECC_M = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
-const BLOCKS_M = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
-const MAX_VERSION = 10;
+const ECC_M = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28];
+const BLOCKS_M = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21];
+const MAX_VERSION = 25;
 
 const bit = (x: number, i: number) => ((x >>> i) & 1) !== 0;
 
@@ -49,7 +49,7 @@ function alignPositions(v: number, size: number): number[] {
   return out;
 }
 
-/** The code's modules, row by row: true is dark. Throws for text too long for version 10. */
+/** The code's modules, row by row: true is dark. Throws for text too long for version 25. */
 export function qrMatrix(text: string): boolean[][] {
   const bytes = Array.from(new TextEncoder().encode(text));
   let v = 1;

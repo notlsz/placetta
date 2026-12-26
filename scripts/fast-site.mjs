@@ -117,8 +117,10 @@ export function fastSite(root) {
     html = picturesNamed(photos(html, (abs) => load(abs) !== null), picture(at));
     // what's left is asked for by its content's name
     html = html.replace(/(<(?:script|link)\b[^>]*\b(?:src|href)=")([^"]+\.(?:js|css)(?:\?v=[\w.]*)?)(")/gi, (m, a, href, z) => { const abs = at(href); return !abs || abs.startsWith("/js/inline/") || load(abs) === null ? m : a + versioned(abs) + z; });
-    if (file.startsWith(join(root, "email") + "/")) { /* a message, not a page */ } else if (html.includes('<script type="speculationrules">')) html = html.replace(/<script type="speculationrules">[\s\S]*?<\/script>/, () => AHEAD); else html = html.replace("</head>", () => AHEAD + "</head>");
-    if (ahead.length && !file.startsWith(join(root, "email") + "/")) html = html.replace("</head>", () => `<script defer src="${versioned("/warm.js")}"></script></head>`);
+    // a message isn't a page, and the page the sign by the register opens (/d) leads nowhere and asks for nothing it doesn't use
+    const alone = file.startsWith(join(root, "email") + "/") || file === join(root, "d.html");
+    if (alone) { /* as it is */ } else if (html.includes('<script type="speculationrules">')) html = html.replace(/<script type="speculationrules">[\s\S]*?<\/script>/, () => AHEAD); else html = html.replace("</head>", () => AHEAD + "</head>");
+    if (ahead.length && !alone) html = html.replace("</head>", () => `<script defer src="${versioned("/warm.js")}"></script></head>`);
     if (html !== src) { writeFileSync(file, html); stats.pages++; }
   }
   console.log(`fast: ${stats.pages} pages, ${stats.inlined} small sheets inside their pages, ${stats.split} pages draw their first screen from ${Math.round(stats.first / 1024 / (stats.split || 1))} KB of rules, ${stats.told} scripts loaded by another asked for by their content`);

@@ -33,6 +33,8 @@ site/email-check.js
 site/qr.js
 site/delaware.js
 site/plan.js
+site/door.js
+site/door-maker.js
 dist-single/
 leads/
 .claude/worktrees/

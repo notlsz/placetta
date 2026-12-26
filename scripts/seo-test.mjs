@@ -130,7 +130,8 @@ group("every page is in sync with npm run seo", () => {
 /* ------------------------------------------------------------ every page */
 function walk(d, out = []) { for (const f of readdirSync(d)) { const p = d + "/" + f; if (statSync(p).isDirectory()) { if (f !== "app" && f !== "sponsors") walk(p, out); } else if (p.endsWith(".html")) out.push(p); } return out; }
 // a search engine's verification file (yandex_*.html, naver*.html, google*.html) is its own bare page, not one of ours
-const files = walk("site").filter(f => !/\/404\.html$/.test(f) && !/^site\/(app|legal)\//.test(f) && !/^site\/(yandex_[0-9a-f]+|naver[0-9a-f]+|google[0-9a-f]+)\.html$/.test(f));
+// and where the sign by the register leads (site/d.html) is a screen for whoever is on shift, never a search result
+const files = walk("site").filter(f => !/\/404\.html$/.test(f) && f !== "site/d.html" && !/^site\/(app|legal)\//.test(f) && !/^site\/(yandex_[0-9a-f]+|naver[0-9a-f]+|google[0-9a-f]+)\.html$/.test(f));
 const pages = new Map(files.map(f => [f, read(f)]));
 const hostRe = /https?:\/\/(?:www\.)?placetta\.com/g;
 
@@ -187,6 +188,13 @@ group("every address the engines read is the page itself, not a redirect", () =>
   check("Vercel would answer at the same addresses (cleanUrls)", JSON.parse(read("vercel.json")).cleanUrls === true);
 });
 
+group("the page the sign opens (/d) is for the person holding the phone, and for no one else", () => {
+  const h = read("site/d.html");
+  check("kept out of search, and of the sitemap", /<meta name="robots" content="noindex">/.test(h) && !read("site/sitemaps/pages.xml").includes("<loc>" + ORIGIN + "/d</loc>"));
+  check("no counter on it, ours or anyone's: its buttons hold a manager's name and number", !/track\.js|ga\.js|clarity|googletagmanager|speculationrules|https?:\/\/(?!www\.placetta\.com)/.test(h));
+  check("its few files and nothing else", [...h.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(u => u !== "/door#steps").sort().join() === "/door.css,/door.js,/favicon.svg,/fonts/fonts.css", [...h.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).join());
+  check("without scripts it still says 911, ask for ID, call your manager", /<noscript>[\s\S]*911[\s\S]*photo ID[\s\S]*manager/.test(h));
+});
 group(`every page (${files.length}): one h1, title, description, canonical, cards, JSON-LD, one origin`, () => {
   const bad = {};
   const note = (k, f) => { (bad[k] ??= []).push(f); };

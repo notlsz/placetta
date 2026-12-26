@@ -1,5 +1,5 @@
 import { nOf } from "./count.ts";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { instantLane } from "./instantLane";
 import { ZhButtons } from "./hant";
@@ -66,6 +66,9 @@ import { ReplayDrawer } from "./Watch";
 import { inChat, keepRun } from "./replay";
 import { PlaybooksPage } from "./Playbooks";
 import { FinancesPage } from "./Finances";
+import { doorAsk } from "./door/ask";
+import { doorHere } from "./door/where";
+import type { KindId } from "./door/data";
 import { CommandBar, useCommandKey } from "./CommandBar";
 import { Walkthrough } from "./Walkthrough";
 import { Headquarters } from "./Headquarters";
@@ -110,6 +113,9 @@ import { placesDue, placesOnto } from "./placesOnConnect";
 import { placesWaiting } from "./connectorFacts";
 import type { PlaceRecord } from "./connectorFacts";
 
+const door = () => import("./Door");
+const DoorPage = lazy(() => door().then(m => ({ default: m.DoorPage }))), DoorNow = lazy(() => door().then(m => ({ default: m.DoorNow })));
+
 const KEY = "placetta-api-key", KEY_MODEL = "placetta-api-model";
 const readKey = () => { try { return { key: localStorage.getItem(KEY) ?? "", model: localStorage.getItem(KEY_MODEL) ?? "" }; } catch { return { key: "", model: "" }; } };
 const readFlag = (k: string) => { try { return localStorage.getItem(k) === "1"; } catch { return false; } };
@@ -127,6 +133,7 @@ const NAV: { v: View; k: Key; Icon: () => React.ReactElement }[] = [
   { v: "overview", k: "nav_overview", Icon: I.overview },
   { v: "permits", k: "nav_apps", Icon: I.apps },
   { v: "stores", k: "nav_stores", Icon: I.store },
+  { v: "door", k: "nav_door", Icon: I.door },
   { v: "odelia", k: "nav_odelia", Icon: I.spark },
 ];
 /* The pages that moved under tabs, for anyone who knew them as entries of their own: a folded "More" group below the
@@ -342,6 +349,12 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   /* Team review (src/Comments.tsx): the comments, assignments and notices of this workspace, one store for every page.
      An @mention of Odelia on a permit starts her through ask (set below, once it exists). */
   const askRef = useRef<(text: string) => void>(() => undefined);
+  // someone official is at the store, or someone is hurt: the steps, over whatever was on the screen (src/Door.tsx)
+  const [doorNow, setDoorNow] = useState<{ n: number; kind?: KindId; store?: string } | null>(null);
+  const openDoor = useCallback((kind?: KindId, store?: string) => setDoorNow({ n: Date.now(), kind, store }), []);
+  const openDoorRef = useRef(openDoor); openDoorRef.current = openDoor;
+  // its files come down while nothing else does, so it opens at once when it's needed, on a bad signal too
+  useEffect(() => { const t = setTimeout(() => void door().catch(() => { /* fetched when it's opened */ }), 4000); return () => clearTimeout(t); }, []);
   const collab = useCollab({ cloud, ws: view_, lang, say, editWs: setWs, ask: text => askRef.current(text) });
   const collabRef = useRef(collab);
   collabRef.current = collab;
@@ -912,6 +925,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         if (st) { openStore(st.id); go("stores"); say(zhSaid ? `已为您打开：${st.name.zh}。` : `Here: ${st.name.en}.`); return; }
       }
     }
+    // "The inspector is here", "someone is hurt": the steps open over everything, before anything else is read (src/door/ask.ts)
+    const come = doorHere(wsRef.current) ? doorAsk(q) : null;
+    if (come) { openDoorRef.current(come === "who" ? undefined : come); return; }
     // "Where do I change my password", "open billing": taken there at once and pointed at (src/appPlaces.ts navAsk)
     const place = navAsk(q);
     // an account place asked for on the sample: what it is and that it opens in an account, at once (sampleAnswer)
@@ -1768,7 +1784,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     },
     dropKey: () => { setModel(null); setApiName(""); try { localStorage.removeItem(KEY); localStorage.removeItem(KEY_MODEL); } catch { /* storage blocked */ } },
     go, sub,
-    ask, queued, unqueue, sideJobs,
+    ask, openDoor, queued, unqueue, sideJobs,
     run: (req, shown) => { void run(req, shown); },
     openApp: (id, tab, edit) => { const a = wsRef.current.apps.find(x => x.id === id); setDrawer({ id, tab: tab ?? (a && a.status === "ready" ? "form" : a?.preview ? "fees" : "check"), edit: !!edit }); },
     openForm: (id, v) => setDrawer({ id, tab: "form", edit: false, v }),
@@ -1854,7 +1870,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     openLegal: id => setLegal(id),
     cloud: cloudCtx,
     updates, readUpdates,
-  }), [lang, t, b, view_, busy, step, uploading, model, apiName, deep, voiceOn, go, sub, ask, queued, unqueue, sideJobs, run, approve, approveAll, upload, sending, renameDoc, save, say, cloud, cloudCtx, updates, readUpdates, held, me]);
+  }), [lang, t, b, view_, busy, step, uploading, model, apiName, deep, voiceOn, go, sub, ask, openDoor, queued, unqueue, sideJobs, run, approve, approveAll, upload, sending, renameDoc, save, say, cloud, cloudCtx, updates, readUpdates, held, me]);
 
   /* page */
   const unread = updates.filter(u => !u.read).length;
@@ -1892,6 +1908,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     hq: cloud?.hq.length ? <Headquarters lang={lang} initial={cloud.hq} /> : !cloud ? <Headquarters lang={lang} initial={[]} sample={{ ws: view_, team: collab }} /> : <Overview />,
     partner: <PartnerPage lang={lang} sample={!cloud} />,
     finances: <FinancesPage />,
+    door: <Suspense fallback={null}><DoorPage /></Suspense>,
   }[view];
   // Home's count is everything waiting on the owner: the same list as Home's "Do this next" and "Waiting on you" and the
   // chat's greeting (src/doNext.ts todos), never the approvals alone
@@ -1902,7 +1919,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const current = (v: View) => view === v || (v === "permits" && view === "find");
   /* Stores is a place for every business again (Dec 3, later the same day): it holds the world map, which a business
      with one store opens on its own country. */
-  const nav = NAV;
+  const nav = doorHere(view_) ? NAV : NAV.filter(n => n.v !== "door");
   /* The bell: unread updates, always in reach (the sidebar's top on a desktop, the top bar on a phone). */
   const bell = (
     <a {...navLink("odelia", "updates")} className="bellb" aria-label={unread ? (lang === "zh" ? `${unread} 条新动态` : `${unread} new update${unread === 1 ? "" : "s"}`) : t("nav_updates")} title={t("nav_updates")}>
@@ -2021,7 +2038,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           {!panelOpen && !chatPage && view !== "settings" && ((dock: React.ReactElement) => (homeSlot ? createPortal(dock, homeSlot) : dock))(<div className="dockbar"><OdeliaHere feed={feed} onOpenChat={openChat} /><Composer variant="dock" tts={tts} asked={asked} lastReply={replyCtx} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className={"pn-never dock-never" + (grace ? " grace" : "")}><I.lock /><span>{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}{grace && <> {lang === "zh" ? `Odelia 免费用到 ${grace}。` : `Odelia is free here until ${grace}.`} <button type="button" className="lnk" onClick={() => go("settings", "billing")}>{lang === "zh" ? "开通门店方案" : "Start the store plan"}</button></>}</span></p>}</div>)}
           {toast && <div className="toast" role="status">{toast}</div>}
           {phone && (
-            <nav className="tabbar" aria-label={t("nav_more")}>
+            <nav className="tabbar" aria-label={t("nav_more")} style={{ "--n": nav.length } as React.CSSProperties}>
               {nav.map(n => (
                 <a key={n.v} {...navLink(n.v)} aria-current={current(n.v) ? "page" : undefined}>
                   {n.v === "odelia" ? <span className="nav-odelia" aria-hidden="true"><I.odelia />{busy && <i className="nav-live" />}</span> : <n.Icon />}
@@ -2051,6 +2068,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           </Modal>
         )}
         <CommandBar open={cmdk} setOpen={setCmdk} />
+        {doorNow && <Suspense fallback={null}><DoorNow key={doorNow.n} kind={doorNow.kind} store={doorNow.store} onClose={() => setDoorNow(null)} /></Suspense>}
         <Walkthrough />
       </div>
     </CollabCtx.Provider></AppCtx.Provider>

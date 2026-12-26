@@ -1368,3 +1368,39 @@ that is theirs, with a way in for whoever gets it.
 What holds it under 9.5 as a whole: nobody outside has used it. It has been looked at in a browser on a workbench, not on a
 founder's phone, nor in WeChat. Watch `plan_named`, `plan_sent` and `plan_own` (a friend who started one): that last number is the
 only score that counts.
+
+## 17. Someone walks in: the sign by the register (Dec 25)
+
+The founder: "make something employees and owners, management all find lifesaving, a real hero that saves their life not makes it
+better a little. That they tell all their friends and strangers".
+
+Everything before this helped the owner, at a desk, before an inspection. The moment that frightens a shop is another one: the
+inspector is at the counter, the owner is not, and the person who is there is new and may not speak much English. Sacramento County
+tells owners what they fear in its own guide: "I am not available", and that an employee may say or do the wrong thing. Its advice is
+to "train employees when to hit the panic button". This is the button.
+
+What there is for that moment today, from one search and the trade's own pages: a checklist to print and train from (the National
+Restaurant Association's for immigration visits; QSR Magazine's advice is to drill it like a fire drill), and codes on inspection
+grades, for customers to scan. They are read in advance by the person who is in charge, which is not who is at the counter.
+
+What was copied, and from where:
+
+| From | What | Here |
+| --- | --- | --- |
+| An AED on a wall | One object, in the open, that talks a stranger through it | The sign, and a screen that says one thing at a time |
+| A 911 call taker | "Tell me exactly what happened", and where, first | The address and the language to say, before anything else |
+| Google Translate, Apple's Translate | Shown big, said aloud, both languages on the screen | The English is said for them, with what it means under it |
+| Claude Duet, OpenAI Dots | Works for someone with no account, from a link | No app and no sign-up; the shop itself is in the code |
+| Zenly, amo | One friend shows another | The last screen sends it to someone who works in a shop |
+| Anthropic, Stripe | The product on the page, working | The phone on /door and the homepage is the real one |
+
+| | On the worst day | With no English | With no signal | With no account | For the owner | For ten stores | Craft | Proven in use | Average |
+|---|---|---|---|---|---|---|---|---|---|
+| The sign, now | 9.5 | 9.5 | 9 | 10 | 9 | 9 | 9.5 | 1 | **8.3** |
+| A checklist on the wall | 5 | 2 | 10 | 10 | 4 | 5 | 3 | 7 | **5.8** |
+| A general assistant (ChatGPT, Claude, Gemini) | 5 | 8 | 1 | 5 | 4 | 3 | 9 | 5 | **5.0** |
+| Training software (Jolt, Trainual and the like) | 4 | 5 | 3 | 2 | 6 | 8 | 7 | 8 | **5.4** |
+
+Without the last column ours is 9.4. What holds it back: no shop has used it yet; the steps are American only; Vietnamese, Korean,
+Tagalog and Arabic are not in it; and what staff do on their own phones is not seen by the owner unless they are called or sent the
+photos. The others are scored for this one moment, by us, from their public pages.

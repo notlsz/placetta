@@ -78,8 +78,17 @@ function homeNextTests(ok: Ok) {
   const hd = render(docOnly, "en");
   ok(count(hd, PRIMARY) === 1 && /dtn-go"[^>]*><span>Photo or file/.test(hd) && hd.includes("Find it for me"), "a missing document alone: one primary button, Photo or file, with Find it for me", count(hd, PRIMARY));
 
-  // nothing pending: the calm state, the next renewal, and no primary button
-  const calm: Workspace = { ...SAMPLE_WS, approvals: [], jobs: [], apps: SAMPLE_WS.apps.map(a => ({ ...a, checklist: a.checklist.map(c => ({ ...c, state: c.state === "missing" ? "have" : c.state })) })) as Workspace["apps"] };
+  // nothing pending, and a store that's open has no sign by its register (Dec 25, src/Door.tsx): that is the one step left
+  const quiet: Workspace = { ...SAMPLE_WS, approvals: [], jobs: [], apps: SAMPLE_WS.apps.map(a => ({ ...a, checklist: a.checklist.map(c => ({ ...c, state: c.state === "missing" ? "have" : c.state })) })) as Workspace["apps"] };
+  for (const lang of ["en", "zh"] as Lang[]) {
+    const h = render(quiet, lang);
+    ok(count(h, PRIMARY) === 1 && count(h, /data-do-next="door"/g) === 1 && h.includes(lang === "en" ? "Make it ours" : "做成我的") && h.includes(lang === "en" ? ">Later<" : ">稍后<") && h.includes(lang === "en" ? "You&#x27;re all set." : "都办好了。"), `${lang}: nothing pending, an open store with no sign: the sign, one button, and Later`, count(h, PRIMARY));
+  }
+  const abroad = render({ ...quiet, stores: quiet.stores!.map(x => ({ ...x, address: "10 Downing St, London, UK" })) }, "en");
+  ok(!abroad.includes('data-do-next="door"'), "the sign is never offered to a store abroad: its steps are American agencies'");
+
+  // the sign is up: the calm state, the next renewal, and no primary button
+  const calm: Workspace = { ...SAMPLE_WS, stores: SAMPLE_WS.stores!.map(x => ({ ...x, door: { store: "Moonleaf Tea", address: x.address, boss: [], sells: [], spots: {}, missing: [], paint: "blue", printed: today } })), approvals: [], jobs: [], apps: SAMPLE_WS.apps.map(a => ({ ...a, checklist: a.checklist.map(c => ({ ...c, state: c.state === "missing" ? "have" : c.state })) })) as Workspace["apps"] };
   ok(doNext(calm, today) === null, "nothing pending: nothing to do next");
   for (const lang of ["en", "zh"] as Lang[]) {
     const h = render(calm, lang);
