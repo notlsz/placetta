@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dumb-camera.placetta.pages.dev/sitemap.xml
