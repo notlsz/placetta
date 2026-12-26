@@ -97,6 +97,7 @@ export type OfficialForm = {
   how: Bi;                    // how it's filed, in one line
   url: string;                // where it's filed: the portal, or the official PDF
   pdf?: string;               // the official PDF
+  year?: number;              // that PDF is one year's paper (a tax year's voucher, a year's license): nobody who needs another year's is given it (src/once/year.ts)
   info: string;               // the agency's page about it
   fee: number | null;         // government fee in the local currency (USD unless currency says otherwise); null when it varies
   currency?: string;
@@ -200,16 +201,16 @@ const ALL: Segment[] = ["restaurant", "retail", "seller", "warehouse"];
 export const FORMS: OfficialForm[] = [
   /* ------------------------------- federal ------------------------------- */
   {
-    id: "irs-ss4", form: "Form SS-4 (Rev. December 2025)", title: B("Application for Employer Identification Number (EIN)", "雇主识别号（EIN）申请"),
+    id: "irs-ss4", form: "Form SS-4 (Rev. December 2026)", title: B("Application for Employer Identification Number (EIN)", "雇主识别号（EIN）申请"),
     agency: B("Internal Revenue Service", "美国国税局（IRS）"), level: "federal", where: "US", segments: ALL, method: "pdf_fax", order: 10,
-    how: B("Owners with an SSN or ITIN apply online. A company whose responsible party has neither (most China-based owners) faxes or mails Form SS-4, or calls the IRS international line.", "负责人有 SSN 或 ITIN 的可在线申请；负责人两者都没有的公司（多数中国股东）需传真或邮寄 SS-4 表，或致电 IRS 国际专线。"),
+    how: B("Owners with an SSN or ITIN apply online. A company whose responsible party has neither (most China-based owners) faxes or mails Form SS-4; only a company formed outside the U.S. can call the IRS for one.", "负责人有 SSN 或 ITIN 的可在线申请；负责人两者都没有的公司（多数中国股东）需传真或邮寄 SS-4 表；只有在美国境外成立的公司才能致电 IRS 申请。"),
     url: "https://www.irs.gov/pub/irs-pdf/fss4.pdf", pdf: "https://www.irs.gov/pub/irs-pdf/fss4.pdf", info: "https://www.irs.gov/forms-pubs/about-form-ss-4",
     fee: 0, feeNote: B("The IRS charges nothing. Sites that charge for an EIN are resellers.", "IRS 不收费。收费办理 EIN 的网站都是中介。"),
-    takes: B("Fax: about 4 business days. Mail: about 4 to 5 weeks. Phone: issued on the call.", "传真约 4 个工作日；邮寄约 4 至 5 周；电话当场发号。"),
+    takes: B("Fax: about 4 business days. Mail: about 4 to 5 weeks. Phone, for a company formed abroad: issued on the call.", "传真约 4 个工作日；邮寄约 4 至 5 周；在境外成立的公司可致电，当场发号。"),
     fill: "ss4", checked: "form",
     // The Signature line under "Name and title" (f1_44), checked by rendering page 1 with pdftoppm.
     sign: { page: 0, x: 100, y: 38, w: 215, h: 20, date: { x: 356, y: 41, size: 9 } },
-    foreign: B("Line 7b: a responsible party with no SSN or ITIN writes \"Foreign\" per the instructions. A single-member LLC owned by a foreign company checks \"Other\" on line 9a and writes \"Foreign-owned U.S. disregarded entity\", then files Form 5472 each year.", "第 7b 行：负责人没有 SSN 或 ITIN 时，按说明填写 \"Foreign\"。由外国公司单一持有的 LLC 在第 9a 行勾选 \"Other\"，填写 \"Foreign-owned U.S. disregarded entity\"，此后每年申报 5472 表。"),
+    foreign: B("Line 7d: a responsible party with no SSN or ITIN writes \"Foreign\" per the instructions. An LLC with one owner, from abroad, checks \"Other\" on line 9a and writes \"Foreign-owned U.S. disregarded entity-Form 5472\", then files Form 5472 each year.", "第 7d 行：负责人没有 SSN 或 ITIN 时，按说明填写 \"Foreign\"。由一位境外所有人单独持有的 LLC 在第 9a 行勾选 \"Other\"，填写 \"Foreign-owned U.S. disregarded entity-Form 5472\"，此后每年申报 5472 表。"),
     fields: [
       F("l1", "1", "Legal name of entity", "实体法定名称"),
       F("l2", "2", "Trade name of business (if different from line 1)", "营业名称（与第 1 行不同时）"),
@@ -218,13 +219,13 @@ export const FORMS: OfficialForm[] = [
       F("l5a", "5a", "Street address (if different; not a P.O. box)", "街道地址（如不同；不可用邮政信箱）"),
       F("l5b", "5b", "City, state, and ZIP code", "城市、州与邮编"),
       F("l6", "6", "County and state where principal business is located", "主要营业地所在县和州"),
-      F("l7a", "7a", "Name of responsible party", "负责人姓名"),
-      F("l7b", "7b", "SSN, ITIN, or EIN of responsible party", "负责人 SSN、ITIN 或 EIN", undefined, B("Placetta never stores an SSN or ITIN. Write \"Foreign\" if there is none, or \"By hand\" and the signer writes it on the signed copy.", "快哉从不保存 SSN 或 ITIN。没有时填写 \"Foreign\"；或填写 \"手写\"，由签署人在签字件上手写。")),
+      F("l7a", "7c", "Name of responsible party", "负责人姓名"),
+      F("l7b", "7d", "SSN, ITIN, or EIN of responsible party", "负责人 SSN、ITIN 或 EIN", undefined, B("Placetta never stores an SSN or ITIN. Write \"Foreign\" if there is none, or \"By hand\" and the signer writes it on the signed copy.", "快哉从不保存 SSN 或 ITIN。没有时填写 \"Foreign\"；或填写 \"手写\"，由签署人在签字件上手写。")),
       F("l8a", "8a", "Is this application for a limited liability company (LLC)?", "是否为有限责任公司（LLC）申请？", ["Yes", "No"]),
       F("l8b", "8b", "If 8a is \"Yes\", the number of LLC members", "若 8a 为\"是\"，LLC 成员人数"),
       F("l8c", "8c", "If 8a is \"Yes\", was the LLC organized in the United States?", "若 8a 为\"是\"，LLC 是否在美国成立？", ["Yes", "No"]),
       F("l9a", "9a", "Type of entity", "实体类型", ["Partnership", "Corporation (form 1120)", "Other: Foreign-owned U.S. disregarded entity", "Sole proprietor"]),
-      F("l9b", "9b", "If a corporation, state or foreign country where incorporated", "若为公司，注册所在州或国家"),
+      F("l9b", "9b", "State or foreign country where created, organized or incorporated", "成立、组建或注册所在的州或国家"),
       F("l10", "10", "Reason for applying: started new business (specify type)", "申请原因：新成立业务（注明类型）"),
       F("l11", "11", "Date business started or acquired (month, day, year)", "业务开始或收购日期（月、日、年）"),
       F("l12", "12", "Closing month of accounting year", "会计年度结束月份"),

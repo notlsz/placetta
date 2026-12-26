@@ -27,7 +27,7 @@ Any logo, ours, a sponsor's, a customer's or an agency's, on any page, at any wi
 
 ## What the build makes is not in the repo
 
-`site/guides/` (6,760 files), `site/stores-check.js`, `site/email-check.js`, `site/delaware.js`, `site/plan.js`, `site/door.js`,
+`site/guides/` (6,760 files), `site/stores-check.js`, `site/email-check.js`, `site/delaware.js`, `site/plan.js`, `site/desk.js`, `site/desk-pdf.js`, `site/door.js`,
 `site/door-maker.js`, `site/where.js`, `site/where.txt`, `site/sign.js`, `site/flag.js`, `site/beam.js`, `dist-single/` and Odelia's server copy (the six
 bundles `npm run build:agent` writes under `supabase/functions/`) are built, never committed. Run `npm run build:agent`
 before the deno tests, `test:e2e` or `test:qa` on a fresh checkout (the last two do it themselves).
@@ -36,6 +36,12 @@ copy in the repo. Before serving `site/` or running `test:seo` on a fresh checko
 `npm run beam && npm run site:check && npm run guides:build`.
 After changing what a guide says: `npm run seo:all` (the guides, then the sitemaps they re-date), then commit
 `scripts/guides-dates.json` and the changed files under `site/`.
+The forms the free plan fills in ("Type it once", `src/site/desk.ts`, `src/once/`) are packed by the same build, from the
+pictures in `scripts/once/pages/`. After a form's PDF or map changes, run `npm run once:pages`; `npm run test:once` fails
+until you do. A new form's lines go in `src/once/lines.ts`, read beside the form itself. A filing made on an agency's own
+site, with no paper of theirs in the repo, goes in `SITES` there: its answers go on a sheet of ours (`scripts/once/sheet.ts`).
+Each of them also opens by itself, at `/plan?form=<id>`, from its guide page: what it asks is worked out from its lines, so a
+new form needs nothing more for that.
 `dist/trip/` (placetta.com/trip/, Trip by Tor) is built last by `npm run build` from `trip/` and is never in `site/`.
 
 ## The site's host serves files, and the live site is not a test bench (2026-12-12)

@@ -25,6 +25,8 @@ import { WORLD_AGENCY, WORLD_FORMS, WORLD_LANGS, WORLD_TOPICS, worldHub, worldOf
 // the site's address and the company entity: one place for every canonical, sitemap and JSON-LD (scripts/seo/config.mjs)
 import { BAIDU_META, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, websiteLd } from "./seo/config.mjs";
 import { hantAlternates, hantData, hantPath, toHant } from "./hant.mjs";
+import { buildOnce } from "./once/build.ts";
+import { onPage, onSheet, twinOf } from "./once/plan-forms.ts";
 // what a page may offer its reader (one filing at its published price, a visa, or nothing) and when a licence falls due
 import { DUE, RENEWAL_USD, daysTo, dueOf, offerOf, type Offer } from "./guides-offer.mts";
 
@@ -367,7 +369,7 @@ const saleLink = (s: Sale, l: L, cls: string, track: string) => {
   return w.href ? `<a class="${cls}" href="${w.href}" data-track="${track}">${esc(w.btn)}</a>` : `<a class="${cls}" role="link" tabindex="0" data-to="get-plan" data-track="${track}">${esc(w.btn)}</a>`;
 };
 /** Under a form page's headline: the offer, the three promises that are true today, and the next renewal date when it's close. */
-function salePromise(s: Sale, l: L) {
+function salePromise(s: Sale, l: L, second = "") {
   const zh = l === "zh", f = s.forms[0], due = s.forms.length === 1 ? dueOf(f, TODAY) : null, first = renewFirst(s);
   const pts = first ? (zh ? ["经您批准后才收费", "未经您批准，绝不提交", "开始无需绑卡"] : ["Charged when you approve it", "Nothing filed without your approval", "No card needed to start"])
     : s.offer.kind === "visa"
@@ -376,7 +378,7 @@ function salePromise(s: Sale, l: L) {
   // the day is hidden by the page's script once it has passed (data-due), so a page built before it never misstates it
   const soon = due && s.offer.kind === "file" && daysTo(due.iso, TODAY) <= 130
     ? `<p class="due" data-due="${due.iso}">${zh ? `续期截止日期：<b>${fmtDay(due.iso, l)}</b>。${first ? `新办为 ${s.offer.usd} 美元，获批后收费。` : `快哉代办续期，${RENEWAL_USD} 美元。`}` : `Renewal due <b>${fmtDay(due.iso, l)}</b>. ${first ? `A new one is $${s.offer.usd}, charged when it's approved.` : `Placetta files the renewal for $${RENEWAL_USD}.`}`} <a href="${renewalsPath(l)}">${zh ? "查看全部续期日期" : "All renewal deadlines"}</a></p>` : "";
-  return `<section class="promise wrap">${saleLink(s, l, "btn big", "hero_sale")}
+  return `<section class="promise wrap">${saleLink(s, l, "btn big", "hero_sale")}${second}
 <ul class="pr-points">${pts.map(x => `<li>${x}</li>`).join("")}</ul>${soon}</section>`;
 }
 /** How it goes in, by the way the agency takes it. */
@@ -450,6 +452,19 @@ const planAttr = (l: L, place?: Place, biz?: Biz) => ` data-plan="${esc(place ? 
 const planHref = (l: L, place?: Place, biz?: Biz) => { const has = !!place && placesUsed.includes(place), kind = !!biz && (!has || guides.some(g => g.place === place && g.biz === biz)) && guides.some(g => g.biz === biz);
   return `${l === "zh" ? "/zh" : ""}/plan?${[kind ? `kind=${biz!.slug}` : "", has ? `city=${place!.slug}` : "", "from=guide"].filter(Boolean).join("&amp;")}`; };
 const planLink = (l: L, cls: string, track: string, place?: Place, biz?: Biz) => `<a class="${cls}" href="${planHref(l, place, biz)}" rel="nofollow"${planAttr(l, place, biz)} data-track="${track}">`;
+
+/** Straight to the agencies' own forms, filled in there from one set of answers (src/site/desk.ts), when its list holds any. */
+const formsLink = (l: L, place: Place, biz: Biz | undefined, forms: OfficialForm[]) => { const n = biz && place.country === "US" ? new Set(forms.map(f => f.id).filter(onPage).map(twinOf)).size : 0;
+  return n ? `<a class="btn big ghost" href="${planHref(l, place, biz).replace("from=guide", "forms=1&amp;from=guide")}" rel="nofollow" data-track="hero_forms">${l === "zh" ? `免费填好其中 ${n} 份表格` : n === 1 ? "Fill in its form, free" : `Fill in its ${n} forms, free`}</a>` : ""; };
+
+/** A form on its own page that a plan of ours fills in: there, by itself, free (/plan?form=, src/site/plan.ts). A filing made on an agency's own
+ *  site gets its answers laid out to copy. "" when neither: none of our American plans has it. */
+const fillsIn = (f: OfficialForm): "form" | "sheet" | "" => ((usedBy.get(f.id) ?? []).some(g => g.place.country === "US") ? onPage(f.id) ? "form" : onSheet(f.id) ? "sheet" : "" : "");
+/** The form's own number, as people type it: "Form SS-4 (Rev. December 2025)" is Form SS-4, "Articles of Organization (Form LLC-5.5)" is Form LLC-5.5. */
+const codeOf = (s: string) => /^(?:CBP )?Form (?=[\w.-]*\d|NJ-REG)[A-Z0-9][\w.-]*/.exec(s)?.[0] ?? /\((Form [A-Z]+-?[\d.]+|[A-Z]{2,4}(?:-[A-Z]{2})?-\d[\w/-]*)\)/.exec(s)?.[1] ?? /^[A-Z]{2,4}(?: [A-Z]{2})?[ -]\d[\w-]*/.exec(s)?.[0] ?? "";
+const fillHref = (f: OfficialForm, l: L) => `${l === "zh" ? "/zh" : ""}/plan?form=${twinOf(f.id)}&amp;from=guide`;
+/** named: on a page that isn't the form's own, the button says which. */
+const fillLink = (f: OfficialForm, l: L, cls: string, named = false) => { const w = fillsIn(f), code = named ? codeOf(f.form) : ""; return w ? `<a class="${cls}" href="${fillHref(f, l)}" rel="nofollow" data-track="hero_fill">${w === "form" ? (code ? (l === "zh" ? `免费填写 ${code}` : `Fill in ${code} free`) : named ? (l === "zh" ? "免费填好表格" : "Fill in the form, free") : l === "zh" ? "自己填写，免费" : "Fill it in yourself, free") : l === "zh" ? "排好我的答案，免费" : "Get my answers ready, free"}</a>` : ""; };
 
 /** The one conversion on every page: the plan for your exact address, prefilled from the page; on a page about a filing
  *  Placetta sells, that filing (saleBox). */
@@ -542,7 +557,7 @@ const hero = (title: string, dek: string, bits: string[]) => `<header class="her
    opening, and, for Los Angeles and New York City only, the World Bank's building-permit days. No rent, no "verified
    today", no timer: none of those has a source yet. */
 const PERMIT_DAYS: Record<string, number> = { "los-angeles": 68, "new-york-city": 89 };
-const promise = (l: L, city: string, place: Place, biz?: Biz) => `<section class="promise wrap">${planLink(l, "btn big", "hero_plan", place, biz)}${l === "zh" ? `免费获取${city}的申请清单` : `Get my ${city} permit plan, free`}</a>
+const promise = (l: L, city: string, place: Place, biz?: Biz, forms: OfficialForm[] = []) => `<section class="promise wrap"><div class="pr-go">${planLink(l, "btn big", "hero_plan", place, biz)}${l === "zh" ? `免费获取${city}的申请清单` : `Get my ${city} permit plan, free`}</a>${formsLink(l, place, biz, forms)}</div>
 <ul class="pr-points"><li>${l === "zh" ? "无需绑卡" : "No card needed"}</li><li>${l === "zh" ? "每项执照获批后才收 149 美元" : "$149 a license, charged only when it's approved"}</li><li>${l === "zh" ? "未经您批准，绝不提交或付款" : "Nothing filed or paid without your approval"}</li></ul></section>`;
 const costBar = (l: L, slugOf: string, city: string) => {
   const days = PERMIT_DAYS[slugOf];
@@ -1053,6 +1068,7 @@ function formFaq(f: OfficialForm, l: L, name: string, place: string): [string, s
   qa.push([zh ? `${it}要多少钱？` : `${it}: what does it cost?`, `${gov}${zh ? note.trim() : note}${ours}`]);
   const time = f.takes ? t(f.takes, l) : f.processing ? t(f.processing.standard, l) : "";
   if (time) qa.push([zh ? `${it}需要多长时间？` : `${it}: how long does it take?`, endDot(time, l) + (f.expedite?.length ? (zh ? `机构提供付费加急：${f.expedite.map(x => `${t(x.label, l)} ${money(x.feeUsd)}`).join("，")}。` : ` The agency sells faster service: ${listEn(f.expedite.map(x => `${t(x.label, l)} for ${money(x.feeUsd)}`))}.`) : "")]);
+  if (fillsIn(f) === "form") qa.splice(0, 0, [zh ? `${it}可以在网上填写吗？` : `${it}: can I fill it in online?`, zh ? "可以，免费。在快哉回答几个问题，官方表格会边答边填好，保存 PDF、签字后即可提交。无需注册账户，填写的内容只留在您的浏览器里。" : "Yes, free. Answer a few questions on Placetta and the agency's own form fills in as you type. Save the PDF, sign it and file it. There's no account, and what you type stays in your browser."]);
   const due = dueOf(f, TODAY);
   if (f.renews) qa.push([zh ? `${it}需要续期吗？` : `${it}: does it need renewing?`, endDot(t(f.renews, l), l) + (due ? (zh ? `下一个截止日期是 ${fmtDay(due.iso, l)}。` : ` The next deadline is ${fmtDay(due.iso, l)}.`) : "") + (offer?.kind === "file" && renewable(f) ? (zh ? `快哉代办续期，每次 ${RENEWAL_USD} 美元。` : ` Placetta files a renewal for $${RENEWAL_USD}.`) : "")]);
   if (offer?.kind === "file") qa.push([zh ? `快哉可以代办${it}吗？` : `${it}: can Placetta file it for me?`, `${zh ? "可以。" : "Yes. "}${saleLine({ offer, forms: [f] }, l)} ${zh ? `费用 ${offer.usd} 美元，获批后收取。您也可以自行向机构提交。` : `It costs $${offer.usd}, charged when it's approved. You can also file it yourself with the agency.`}`]);
@@ -1357,7 +1373,7 @@ for (const l of ["en", "zh"] as L[]) {
     const qs = ANSWERS.filter(a => a.forms.some(id => g.forms.some(f => f.id === id))).slice(0, 6);
     const tps = topicPages.filter(x => x.place === g.place);
     const body = `${hero(title, answer, [...bitsFor(l, g.forms.length), ...guideChecked(g, l)])}
-${promise(l, city, g.place, g.biz)}
+${promise(l, city, g.place, g.biz, g.forms)}
 ${g.place.country === "US" ? costBar(l, g.place.slug, city) : ""}
 <div class="cols wrap"><div class="main">
 ${glance(g.forms, l, [esc(partialNote(g.place, l)), esc(t(g.biz.note, l)), esc(alsoLine), dupLine].filter(Boolean).join(" "))}
@@ -1507,7 +1523,7 @@ ${more.html}
     const qs = ANSWERS.filter(a => a.forms.includes(f.id));
     const offer = offerOf(f), sale: Sale | undefined = offer ? { offer, forms: [f] } : undefined, qa = formFaq(f, l, name, at);
     const body = `${hero(title, t(f.how, l), [esc(t(f.agency, l)), esc(where(f, l)), `${UI.updated[l]} ${day(l)}`, ...checkedBit([f], l)])}
-${sale ? salePromise(sale, l) + "\n" : ""}<div class="cols wrap"><div class="main">
+${sale ? salePromise(sale, l, fillLink(f, l, "btn big ghost")) + "\n" : fillsIn(f) ? `<section class="promise wrap">${fillLink(f, l, "btn big")}<ul class="pr-points"><li>${l === "zh" ? "官方原表，边答边填好" : "The agency's own form, filled in as you type"}</li><li>${l === "zh" ? "无需注册账户" : "No account needed"}</li><li>${l === "zh" ? "填写内容不会离开您的设备" : "Nothing you type leaves your device"}</li></ul></section>\n` : ""}<div class="cols wrap"><div class="main">
 ${f.plain ? `<section><h2>${l === "zh" ? "这是什么" : "What it is"}</h2><p>${esc(t(f.plain, l))}</p></section>\n` : ""}<dl class="sheet">
 <div><dt>${l === "zh" ? "机构" : "Agency"}</dt><dd>${esc(t(f.agency, l))}</dd></div>
 <div><dt>${l === "zh" ? "适用地区" : "Where it applies"}</dt><dd>${esc(where(f, l))}</dd></div>
@@ -1518,7 +1534,7 @@ ${f.renews ? `<div><dt>${l === "zh" ? "续期" : "Renewal"}</dt><dd>${esc(t(f.re
 </dl>
 ${oneTap([f.id])}${agencySays(f, l)}${rushTable(f, l)}${f.after?.length ? `<section><h2>${l === "zh" ? "先办这一项" : "File this one first"}</h2><ul class="links">${f.after.map(x => formById(x.form)).filter((x): x is OfficialForm => !!x).map(x => `<li><a href="${formPath(x, l)}">${esc(t(x.title, l))}</a></li>`).join("")}</ul></section>` : ""}
 ${f.foreign ? `<section class="note"><h2>${l === "zh" ? "股东在境外时" : "When the owner is abroad"}</h2><p>${esc(t(f.foreign, l))}</p></section>` : ""}
-${f.fields.length ? `<section><h2>${l === "zh" ? "表格逐行说明" : "The form, line by line"}</h2><table class="lines"><thead><tr><th scope="col">${l === "zh" ? "行" : "Line"}</th><th scope="col">${l === "zh" ? "填写内容" : "What goes there"}</th></tr></thead><tbody>${f.fields.map(x => `<tr><th scope="row">${esc(x.line)}</th><td>${esc(t(x.label, l))}${x.options ? `<small>${esc(x.options.join(" / "))}</small>` : ""}${x.hint ? `<small>${esc(t(x.hint, l))}</small>` : ""}</td></tr>`).join("")}</tbody></table></section>` : ""}
+${f.fields.length ? `<section><h2>${l === "zh" ? "表格逐行说明" : "The form, line by line"}</h2>${fillsIn(f) ? `<p class="fill-in">${fillsIn(f) === "form" ? (l === "zh" ? "回答几个问题，这些内容会自动填进官方表格。" : "Answer a few questions and these go onto the agency's own form by themselves.") : l === "zh" ? "回答几个问题，这些答案会按顺序排好，点一下就能复制。" : "Answer a few questions and these are laid out for you, each one tap to copy."} <a href="${fillHref(f, l)}" rel="nofollow" data-track="lines_fill">${fillsIn(f) === "form" ? (l === "zh" ? "免费填写" : "Fill it in, free") : l === "zh" ? "免费排好" : "Get them ready, free"}</a></p>` : ""}<table class="lines"><thead><tr><th scope="col">${l === "zh" ? "行" : "Line"}</th><th scope="col">${l === "zh" ? "填写内容" : "What goes there"}</th></tr></thead><tbody>${f.fields.map(x => `<tr><th scope="row">${esc(x.line)}</th><td>${esc(t(x.label, l))}${x.options ? `<small>${esc(x.options.join(" / "))}</small>` : ""}${x.hint ? `<small>${esc(t(x.hint, l))}</small>` : ""}</td></tr>`).join("")}</tbody></table></section>` : ""}
 ${f.attach?.length ? `<section><h2>${l === "zh" ? "需要附上" : "What to attach"}</h2><ul class="plain">${f.attach.map(a => `<li>${esc(t(a, l))}</li>`).join("")}</ul></section>` : ""}
 <section><h2>${l === "zh" ? "官方链接" : "Official links"}</h2><ul class="links"><li><a href="${esc(f.url)}" rel="noopener">${l === "zh" ? "办理入口" : "Where it's filed"}</a></li>${f.info !== f.url ? `<li><a href="${esc(f.info)}" rel="noopener">${l === "zh" ? "机构说明页" : "The agency's page about it"}</a></li>` : ""}${f.pdf && f.pdf !== f.url ? `<li><a href="${esc(f.pdf)}" rel="noopener">${l === "zh" ? "官方 PDF" : "The official PDF"}</a></li>` : ""}</ul><p class="fine">${sourceNote(f, l)}</p></section>
 ${faqHtml(l, qa)}
@@ -1536,7 +1552,10 @@ ${users.length ? `<aside class="rail"><div class="rail-in"><p class="rail-h">${l
     // Placetta's own service on this page, at the price the page shows
     const ours = offer?.kind === "file" ? [{ "@context": "https://schema.org", "@type": "Service", name: l === "zh" ? `快哉代办：${name}` : `${name}, filed by Placetta`, serviceType: name, provider: { "@id": ORG_ID }, areaServed: where(f, l), url: ORIGIN + formPath(f, l),
       offers: { "@type": "Offer", price: offer.usd, priceCurrency: "USD", description: l === "zh" ? "机构批准后收费" : "Charged when the agency approves it" } }] : [];
-    write(formPath(f, l), page({ l, path: formPath(f, l), alt: formPath(f, o), title, desc, body, kind: "form", ctx: sale ? { sale } : {},
+    // what a searcher for the form itself is after: its number, and that it can be filled in from here (the headline still says what the page explains)
+    const fill = fillsIn(f) === "form", code = codeOf(f.form), lead = l === "zh" ? title.replace(/办理指南/, "").replace(code ? new RegExp(`，?${code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) : /$^/, "").replace("（）", "") : title.replace(/: how to .*$/, "");
+    const seo = !fill ? title : l === "zh" ? (code ? `免费填写 ${code}：${lead}` : `${lead}：免费填写与办理`) : code ? `Fill in ${code} free: ${lead}` : `${lead}: fill it in free`;
+    write(formPath(f, l), page({ l, path: formPath(f, l), alt: formPath(f, o), title, ...(seo !== title ? { seoTitle: clipTitle(seo) } : {}), desc: fill ? (l === "zh" ? `在这里免费填写官方表格，无需注册。${desc}` : `Fill in the official form here, free, with no account. ${desc}`) : desc, body, kind: "form", ctx: sale ? { sale } : {},
       ld: [articleLd({ l, path: formPath(f, l), title, desc, forms: [f], about: { "@type": "GovernmentService", name, url: f.info } }), svc, ld, faqLd(l, qa), ...ours],
       crumbs: [[UI.guides[l], base(l) + "/"], [UI.forms[l], `${base(l)}/`, "forms"], [f.form, formPath(f, l)]] }));
     urls.push({ path: formPath(f, l), alt: formPath(f, o), type: "form" });
@@ -1564,7 +1583,7 @@ ${users.length ? `<aside class="rail"><div class="rail-in"><p class="rail-h">${l
         : `Across the ${g.forms.length} filings a restaurant in ${g.place.name.en} makes, the fixed government fees add up to about ${money(c.total, c.cur)} (${c.fixed.map(f => `${lower1(t(f.title, l))} ${money(f.fee as number, c.cur)}`).join(", ")}). ${restSay(c, l)}. Build-out, insurance and adviser costs are on top.`;
     }
     const q = a.q[l];
-    const items = forms.map(f => `<li><h3><a href="${formPath(f, l)}">${esc(t(f.title, l))}</a></h3><p class="by">${esc(t(f.agency, l))}<span>${esc(where(f, l))}</span></p><p>${esc(t(f.how, l))}</p>${facts(f, l)}<p class="src"><a href="${esc(f.url)}" rel="noopener">${l === "zh" ? "机构官网" : "The agency's site"}</a></p></li>`).join("");
+    const items = forms.map(f => `<li><h3><a href="${formPath(f, l)}">${esc(t(f.title, l))}</a></h3><p class="by">${esc(t(f.agency, l))}<span>${esc(where(f, l))}</span></p><p>${esc(t(f.how, l))}</p>${facts(f, l)}<p class="src"><a href="${esc(f.url)}" rel="noopener">${l === "zh" ? "机构官网" : "The agency's site"}</a>${fillsIn(f) === "form" ? `<a href="${fillHref(f, l)}" rel="nofollow" data-track="card_fill">${l === "zh" ? "在这里免费填写" : "Fill it in here, free"}</a>` : ""}</p></li>`).join("");
     const body = `${hero(q, clean(short), [`${UI.updated[l]} ${day(l)}`, l === "zh" ? "来源：各机构官网" : "Sources: the agencies' own sites", ...checkedBit(forms, l)])}
 <div class="cols wrap"><div class="main">
 ${a.cost ? "" : oneTap(a.forms.slice(0, 1))}${forms.length ? `<section><h2>${l === "zh" ? (a.cost ? "每项申请及费用" : "相关表格") : (a.cost ? "Every filing and its fee" : "The forms involved")}</h2><ol class="cards">${items}</ol></section>` : ""}
@@ -1579,7 +1598,7 @@ ${sourcing(l, true)}
     const sale: Sale | undefined = first && sold.length <= 4 ? { offer: first, forms: sold } : undefined;
     const ld = faqLd(l, [[q, clean(short)]]);
     const wv = worldOf(a.slug), alts = wv ? WORLD_LANGS.map(x => [x.code, worldPath(x.code, wv.t[x.code].slug)] as [string, string]) : undefined;
-    write(answerPath(a.slug, l), page({ l, path: answerPath(a.slug, l), alt: answerPath(a.slug, o), title: q, desc: clean(short).slice(0, 155), body: sale ? body.replace('<div class="cols wrap">', () => salePromise(sale, l) + '\n<div class="cols wrap">') : body, kind: "answer", ctx: sale ? { sale } : { place }, alts,
+    write(answerPath(a.slug, l), page({ l, path: answerPath(a.slug, l), alt: answerPath(a.slug, o), title: q, desc: clean(short).slice(0, 155), body: sale ? body.replace('<div class="cols wrap">', () => salePromise(sale, l, fillsIn(forms[0]) === "form" ? fillLink(forms[0], l, "btn big ghost", true) : "") + '\n<div class="cols wrap">') : body, kind: "answer", ctx: sale ? { sale } : { place }, alts,
       ld: [articleLd({ l, path: answerPath(a.slug, l), title: q, desc: clean(short), forms, ...(place ? { about: placeLd(place, l) } : {}) }), ld],
       crumbs: [[UI.guides[l], base(l) + "/"], [UI.answers[l], `${base(l)}/`, "answers"], [q, answerPath(a.slug, l)]] }));
     urls.push({ path: answerPath(a.slug, l), alt: answerPath(a.slug, o), type: "answer" });
@@ -1955,29 +1974,39 @@ const planHant = (f: OfficialForm) => { const zh = [t(f.title, "zh"), t(f.agency
 /** What the free plan page says about a filing once it's opened (/plan, src/site/plan.ts), in the library's own words:
  *  its id, what it is (the line a person would say to an owner, else how it's filed), how it's filed, the time, the renewal
  *  and what sets the fee (n) where the agency states them, the page to file on, the agency's page about it where that's
- *  another one (w), and whether it comes after opening day (y, the app's own line for that, src/plan/preview.ts AFTER_OPENING). z and s: for a reader of Traditional Chinese; s marks a form whose Chinese
+ *  another one (w), whether it comes after opening day (y, the app's own line for that, src/plan/preview.ts AFTER_OPENING),
+ *  and whose paper the page fills in for it (o, scripts/once): its own, or the filing's it shares one with; q when there's no
+ *  paper, and what it lays out is the answers for the agency's own site; yr when that paper is one year's. z and s: for a reader of Traditional Chinese; s marks a form whose Chinese
  *  page is kept out of search, so it has no Traditional one. */
-const planMore = (f: OfficialForm) => { const two = (x?: Bi) => (x ? [t(x, "en"), t(x, "zh")] : undefined), z = planHant(f), form = formPath(f, "zh");
-  return { i: f.id, p: two(f.plain ?? f.how), m: two(METHOD[f.method]), t: two(f.takes), r: two(f.renews), n: two(feeNoteOf(f)), u: new URL(f.url).href, ...(f.info && new URL(f.info).href !== new URL(f.url).href ? { w: new URL(f.info).href } : {}), ...(f.order >= AFTER_OPENING ? { y: 1 } : {}), ...(z.length ? { z } : {}), ...(/#script=hant$/.test(inHantAt(form)) ? { s: 1 } : {}) }; };
+const planMore = (f: OfficialForm, us: boolean) => { const two = (x?: Bi) => (x ? [t(x, "en"), t(x, "zh")] : undefined), z = planHant(f), form = formPath(f, "zh");
+  return { i: f.id, p: two(f.plain ?? f.how), m: two(METHOD[f.method]), t: two(f.takes), r: two(f.renews), n: two(feeNoteOf(f)), u: new URL(f.url).href, ...(f.info && new URL(f.info).href !== new URL(f.url).href ? { w: new URL(f.info).href } : {}), ...(f.order >= AFTER_OPENING ? { y: 1 } : {}), ...(us && onPage(f.id) ? { o: twinOf(f.id), ...(f.year ? { yr: f.year } : {}) } : us && onSheet(f.id) ? { o: f.id, q: 1 } : {}), ...(z.length ? { z } : {}), ...(/#script=hant$/.test(inHantAt(form)) ? { s: 1 } : {}) }; };
 /** The fixed fees added up, how many more depend on the store, how many are free. */
 const planCost = (forms: OfficialForm[], l: L) => { const c = costOf(forms); return [c.fixed.length ? money(c.total, c.cur) : "", c.varies.length + c.unread.length, c.free.length]; };
+/** An American city has a file of its own. Abroad a country's cities share nearly every row (China's 42 hold 18 between
+ *  them), so they share a file, named last on the city's row of the index: r is the rows, and a city's f says which of
+ *  them are its own (src/site/planLink.ts, cityIn). */
+const abroad = new Map<string, { r: unknown[]; seen: Map<string, number>; c: Record<string, unknown> }>(), isUS = (p: (typeof placesUsed)[number]) => countryName(p.country).en === "United States", fileOf = (p: (typeof placesUsed)[number]) => `in-${slug(countryName(p.country).en)}`;
 for (const p of placesUsed) {
   const gs = guides.filter(g => g.place === p), table: OfficialForm[] = [];
   const at = (f: OfficialForm) => { let i = table.indexOf(f); if (i < 0) i = table.push(f) - 1; return i; };
   const kinds = Object.fromEntries(gs.map(g => [g.biz.slug, { f: g.forms.map(at), k: agencyNames(g.forms, "en").length, c: planCost(g.forms, "en"), u: [guidePath(g, "en"), guidePath(g, "zh"), inHantAt(guidePath(g, "zh"))] }]));
-  const planJson = JSON.stringify({ n: [p.name.en, p.name.zh], d: TODAY, partial: !!p.partial,
-    f: table.map(f => [t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh"), planMore(f)]), g: kinds });
-  writeFileSync(`site/guides/plan/${p.slug}.json`, planJson);
+  const city = { n: [p.name.en, p.name.zh], d: TODAY, partial: !!p.partial, f: table.map(f => [t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh"), planMore(f, isUS(p))]), g: kinds };
+  if (isUS(p)) { writeFileSync(`site/guides/plan/${p.slug}.json`, JSON.stringify(city)); continue; }
+  const file = abroad.get(fileOf(p)) ?? { r: [], seen: new Map(), c: {} }; abroad.set(fileOf(p), file);
+  file.c[p.slug] = { ...city, f: city.f.map(r => { const k = JSON.stringify(r); let i = file.seen.get(k); if (i === undefined) { i = file.r.push(r) - 1; file.seen.set(k, i); } return i; }) };
 }
+for (const [name, { r, c }] of abroad) writeFileSync(`site/guides/plan/${name}.json`, JSON.stringify({ r, c }));
 // ready plans the landing page offers by name: the first of each pair that exists
 const PLAN_READY: [string, string][] = [["los-angeles", "milk-tea-shop"], ["new-york-city", "restaurant"], ["houston", "hot-pot-restaurant"], ["san-francisco", "tech-office"], ["los-angeles", "furniture-showroom"], ["new-york-city", "nail-salon"], ["houston", "warehouse-3pl"], ["seattle", "coffee-shop"]];
 const planIndex = JSON.stringify({ d: TODAY,
-  cities: placesUsed.map(p => [p.slug, p.name.en, p.name.zh, [...new Set([...(CITIES.find(c => slug(c.en) === p.slug)?.aliases ?? []), ...(PLAN_ALIASES[p.slug] ?? [])].map(a => a.toLowerCase()))], guides.filter(g => g.place === p).map(g => BUSINESSES.indexOf(g.biz)), countryName(p.country).en, countryName(p.country).zh, stateOf(p), appPlace(p)]),   // the state's code, for a US city: "Milk tea shop in Tampa, FL" is read everywhere, "in Tampa" isn't
+  cities: placesUsed.map(p => [p.slug, p.name.en, p.name.zh, [...new Set([...(CITIES.find(c => slug(c.en) === p.slug)?.aliases ?? []), ...(PLAN_ALIASES[p.slug] ?? [])].map(a => a.toLowerCase()))], guides.filter(g => g.place === p).map(g => BUSINESSES.indexOf(g.biz)), countryName(p.country).en, countryName(p.country).zh, stateOf(p), appPlace(p), ...(isUS(p) ? [] : [fileOf(p)])]),   // the state's code, for a US city: "Milk tea shop in Tampa, FL" is read everywhere, "in Tampa" isn't
   // the last two: the app's own word for it (src/plan/line.ts SELLS), on the business that word means when it's said alone
   kinds: BUSINESSES.map(b => { const chip = BUSINESSES.find(x => x.chip === b.chip) === b ? SELLS.find(x => x.en === b.chip) : undefined; return [b.slug, b.name.en, b.name.zh, b.sector, appSays(b).en, appSays(b).zh, ...(chip ? [chip.en, chip.zh] : [])]; }),
   ready: PLAN_READY.flatMap(([ps, bs]) => { const g = guides.find(x => x.place.slug === ps && x.biz.slug === bs); return g ? [[ps, bs, g.forms.length, agencyNames(g.forms, "en").length, planCost(g.forms, "en")[0]]] : []; }) });
 writeFileSync("site/guides/plan/index.json", planIndex);
 writeFileSync("site/guides/plan/index.hant.json", hantData(planIndex, NOINDEX));
+// and the agencies' own forms, for the American plans to fill in (src/site/desk.ts)
+buildOnce();
 
 /* The wall of forms on the landing page and /why (site/wall.js): every form in the library whose own sentence on the
    agency's page is current today, one row each, one file a language, read only when the wall comes near the screen.

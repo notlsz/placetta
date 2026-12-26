@@ -103,13 +103,14 @@ const LAC_MAP = Object.fromEntries(LAC_TIERS.map(([k, r, e]) => [`${k} - ${usd(r
 const LAC_EXTRA = Object.fromEntries(LAC_TIERS.map(([k, r, e]) => [`${k} - ${usd(r)}`, e - r]));
 
 export const EXPEDITE: Record<string, Expedite[]> = {
-  // free and faster: the IRS issues an EIN online at once (an owner with an SSN or ITIN), or on the phone to an
-  // international applicant; Placetta's team does either with the owner
+  // free and faster: the IRS issues an EIN online at once (an owner with an SSN or ITIN), or on the phone to a company
+  // created outside the US (the SS-4's instructions, Rev. December 2026: "only for entities created or organized outside of
+  // the United States or U.S. territories"); Placetta's team does either with the owner
   "irs-ss4": [
     { id: "online", label: B("Online", "在线申请"), feeUsd: 0, turnaround: B("issued immediately", "当场签发"), hours: 0, span: cd(0, 0, 0), source: { url: IRS_EIN, quote: "an EIN is issued immediately", checked: CHECKED }, how: "team",
       only: B("Only when the responsible party has an SSN or ITIN.", "仅限负责人有 SSN 或 ITIN。") },
-    { id: "phone", label: B("By phone (international applicants)", "电话申请（境外申请人）"), feeUsd: 0, turnaround: B("issued during the call, 267-941-1099", "通话中签发，267-941-1099"), hours: 0, span: cd(0, 0, 0), source: { url: IRS_EIN, quote: "267-941-1099 (not a toll-free number)", checked: CHECKED }, how: "team",
-      only: B("For an applicant with no legal residence or place of business in the US.", "适用于在美国没有合法居所或营业地点的申请人。") },
+    { id: "phone", label: B("By phone (companies formed abroad)", "电话申请（境外公司）"), feeUsd: 0, turnaround: B("issued during the call, 267-941-1099", "通话中签发，267-941-1099"), hours: 0, span: cd(0, 0, 0), source: { url: IRS_EIN, quote: "267-941-1099 (not a toll-free number)", checked: CHECKED }, how: "team",
+      only: B("Only for a company created or organized outside the US.", "仅限在美国境外成立的公司。") },
   ],
   "lac-plan-check": [
     { id: "expedited", label: B("Expedited plan review", "加急图纸审查"), feeUsd: null, feeNote: B("50% more than the regular fee for the size: $1,530 becomes $2,295 for 501 to 1,999 sq ft.", "按面积档在常规费用上加 50%：501 至 1,999 平方英尺由 1,530 美元变为 2,295 美元。"),

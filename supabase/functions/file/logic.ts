@@ -341,7 +341,7 @@ const DATE_SHAPE = /\b\d{4}[-/.]\d{1,2}[-/.]\d{1,2}\b|\b\d{1,2}[-/.]\d{1,2}[-/.]
 /** A field's English and Chinese labels and its box id, read together as the line it is. */
 const lineOf = (x: { id?: string; label: { en: string; zh?: string } }) => [x.label.en, x.label.zh ?? "", x.id ?? ""].join(" \n ");
 
-/** The owner applies from outside the US: SS-4 line 7b says "Foreign", or the business has no US address. */
+/** The owner applies from outside the US: SS-4 line 7d (l7b) says "Foreign", or the business has no US address. */
 export function isForeign(p: Payload): boolean {
   if (p.us_address === false) return true;
   const l7b = p.fields?.find((x) => x.id === "l7b")?.value ?? "";

@@ -1,9 +1,9 @@
 {
  "form": "sat-co",
- "rev": "Certificate of Occupancy Application (Rev 9/26)",
- "pdf": "sat-co.pdf",
+ "rev": "Certificate of Occupancy Application (Rev 12/26)",
+ "pdf": "sat-co-2026-12.pdf",
  "url": "https://docsonline.sanantonio.gov/FileUploads/dsd/form_CertificateOfOccupancyApplication.pdf",
- "checked": "2026-10-18",
+ "checked": "2026-12-26",
  "notes": "City of San Antonio Development Services' certificate of occupancy application. A flat, print-only form: answers are printed in the cells and an X goes in the Y or N box of each question. The building number cell is too small to print in and is left blank, as are the applicant's signature and its date.",
  "lines": [
   {
@@ -413,9 +413,9 @@
    {
     "at": {
      "page": 0,
-     "x": 515,
+     "x": 531,
      "y": 640.2,
-     "w": 40
+     "w": 38
     },
     "if": "^(?!(none|no|n/?a)\\.?$)"
    }
@@ -446,7 +446,7 @@
      "page": 0,
      "x": 172,
      "y": 573.7,
-     "w": 128
+     "w": 150
     }
    }
   ],
@@ -454,9 +454,9 @@
    {
     "at": {
      "page": 0,
-     "x": 340,
+     "x": 366,
      "y": 573.7,
-     "w": 214
+     "w": 188
     }
    }
   ],

@@ -64,6 +64,23 @@ jobs:
 
           $body"
           if [ -n "$n" ]; then gh issue comment "$n" -R "$GITHUB_REPOSITORY" -b "$body"; else gh issue create -R "$GITHUB_REPOSITORY" -t "Quality sweep: facts to re-read" -b "$body"; fi
+      # Every PDF Placetta writes on, against the agency's own copy tonight (scripts/forms-fresh.mts): an agency that revises
+      # a form keeps most of its sentences, so the re-read above can pass on last year's paper. One issue says which forms to
+      # map again; it closes when none is left.
+      - name: The "Forms the agencies revised" issue
+        if: always()
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ github.token }}", RUN_URL: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" }
+        run: |
+          npm run -s forms:fresh -- --json || true
+          [ -f forms-fresh.json ] || exit 0
+          body=$(node -e 'const f=require("./forms-fresh.json").filter(x=>x.is==="revised");console.log(f.map(x=>"- **"+x.id+"**: "+x.why+"\n  "+x.url+" (ours: public/forms/"+x.file+")").join("\n").slice(0,60000))')
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "Forms the agencies revised in:title" --json number -q '.[0].number' || true)
+          if [ -z "$body" ]; then [ -n "$n" ] && gh issue close "$n" -R "$GITHUB_REPOSITORY" -c "Every form we fill is the agency's own again: $RUN_URL"; exit 0; fi
+          body="These forms aren't the ones on the agencies' sites any more ($RUN_URL). Save the new PDF under a name with its revision, map it, fill it with \`npm run test:forms\`, look at it, and draw it again (\`npm run once:pages\`, \`npm run seo:papers\`).
+
+          $body"
+          if [ -n "$n" ]; then gh issue comment "$n" -R "$GITHUB_REPOSITORY" -b "$body"; else gh issue create -R "$GITHUB_REPOSITORY" -t "Forms the agencies revised" -b "$body"; fi
       # Registry proposals from research (src/licenses/propose.ts): agency sentences Odelia read for licences in places
       # the library doesn't hold, which the library doesn't cite yet. One issue lists them for the fixing task
       # (docs/FLOW-RUNS.md) to re-read, prove and add; it closes when none is left. Read only.

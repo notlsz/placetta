@@ -8,12 +8,12 @@
 // for approval exactly the way Odelia's request_filing_approval puts one up (src/live.ts), with the same card and the
 // same check before approval. On a paper form the owner signs by hand (the IRS's Form SS-4 is faxed with a wet
 // signature), a line only the owner can answer is marked "By hand": the owner writes it on the signed copy, the way
-// Odelia answers line 7b of the SS-4. Placetta never prints anything in those boxes (src/forms/fill.ts).
+// Odelia answers line 7d of the SS-4. Placetta never prints anything in those boxes (src/forms/fill.ts).
 //
 // Pure functions: Root.tsx writes the result into the new workspace; the tests call them directly.
 import { B, type Bi } from "../bi";
 import { filingBlockers, isBlank } from "../core";
-import { countyOf, stateCode } from "../counties";
+import { countyAt, stateCode } from "../counties";
 import { US_STATE_NAMES } from "../forms/usplace";
 import { addressProblems } from "../forms/addressCheck";
 import { BAKES, CANDY_STORES, CATERING, CONVENIENCE_STORES, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAL_KITS, MEAL_PREP, MEAT_STORES, PRODUCE_STORES, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, foodTrade, formById, formsEntity, ownWords, segmentOf, type FormField, type OfficialForm, NO_ALCOHOL_WORDS } from "../forms/registry";
@@ -32,7 +32,7 @@ import { AUTO_WORDS, BARBER_WORDS, BARE_SALON, BEAUTY_WORDS, NAIL_WORDS, NOT_CAR
 import { LAW_FIRM_NAMED, firmNamed, tradesOf, type TradeKey } from "../forms/trades";
 import { firmTwin } from "../forms/twins";
 import { DRINKS, MEALS } from "./line";
-import { MOBILE } from "./preview";
+import { MOBILE, stateName } from "./preview";
 import { daysFromNow } from "../time";
 import { premisesParts, premisesValue } from "../premisesLine";
 
@@ -45,6 +45,7 @@ export type Signup = {
   owner?: string;            // the owner's full name
   address?: string;          // the store's address, as typed
   brand?: string;            // the name on the sign, when they gave one
+  formedIn?: string;         // where the company was formed, when sign-up asked: a state ("DE", "Delaware") or "abroad"
   open?: boolean;            // already open, so the reason for applying isn't a new business
   today?: string;            // YYYY-MM-DD, for tests
 };
@@ -61,6 +62,7 @@ export type Prefilled = {
 
 export const FROM_SIGNUP: Bi = B("From your signup", "来自您的注册信息");
 export const FROM_SIGNER: Bi = B("You write it on the signed copy", "您在签字件上手写");
+const PRINTED: Bi = B("Printed on the form", "表格上已印好");
 const HAND = "By hand";
 
 /* --------------------------------------------------------------- the kind of business */
@@ -136,9 +138,18 @@ const RETAIL: Kind = { key: "retail", activity: "Retail store", sells: "Retail g
 // 2026-12-24 every line nothing matched was a shop: the first screen's own "AI startup (C-corp)", 投资公司, 生物科技实验室 and
 // 太阳能安装公司 went on the SS-4 as "Retail", selling "Retail goods"
 const UNSURE: Kind = { key: "unsure", activity: "", sells: "", irs: "", food: false, prepares: false };
+/** An importer sells what it brings in to stores, to makers or to people, and its line doesn't say which: the IRS's line 16
+ *  and the NAICS code are theirs to answer, and what they import, where no kind above names it. Until 2026-12-25 every one
+ *  went on the SS-4 as "Retail", a medical device importer selling "Consumer goods", a furniture importer as a furniture
+ *  store. One that names its shop, or says it sells online, is a retailer, as before. */
+const imports = (what: string) => /\bimport(?!an[ct])|进口|進口|进出口|進出口/i.test(what) && !SELLS_ONLINE.test(what) && !SHOP_SAID.test(what);
+const asImporter = (k: Kind): Kind => { const { naics: _, ...x } = k; return { ...x, activity: "Import business", irs: "", ...(k.key === "seller" ? { sells: "" } : {}) }; };
+const SHOP_SAID = /\b(?:\w*shops?|\w*stores?|\w*marts?|showrooms?|dealer\w*|retail\w*|boutiques?|supermarkets?)\b|店|铺|舖|展厅|展廳|零售|超市/i;
+const SELLS_ONLINE = /e-?commerce|online|amazon|shopify|\bebay\b|tik ?tok|walmart|etsy|\btemu\b|\bshein\b|电商|電商|跨境|网店|網店|线上|線上|直播/i;
 /** Work that is no shop and that no kind here names, in the firm's own words: a startup of any sort, a holding company, a
- *  data centre, a laboratory, a charity, a podcast. A line that also names a shop or its goods is still a shop. */
-const NO_SHOP = /\b(?:start-?ups?|holdings?|crypto\w*|blockchain|web3|data cent(?:er|re)s?|robotics|drones?|semiconductors?|labs?|laborator(?:y|ies)|r ?& ?d|research|non-?profits?|charit(?:y|ies)|foundation|church(?:es)?|temple|mosque|podcasts?|newsletters?|youtube channel|nursing agency|think tank|incubators?|accelerators?|co-?working)\b|初创|创业公司|控股|区块链|加密货币|数据中心|机器人|无人机|芯片|半导体|实验室|研究院|研究所|基金会|协会|非营利|播客|孵化器|共享办公/i;
+ *  data centre, a laboratory, a charity, a podcast, an office. A line that also names a shop or its goods is still a shop.
+ *  (Until 2026-12-25 a "Tech office", one of the first twelve businesses the free plan offers, was one.) */
+const NO_SHOP = /\b(?:start-?ups?|offices?|headquarters|holdings?|crypto\w*|blockchain|web3|data cent(?:er|re)s?|robotics|drones?|semiconductors?|labs?|laborator(?:y|ies)|r ?& ?d|research|non-?profits?|charit(?:y|ies)|foundation|church(?:es)?|temple|mosque|podcasts?|newsletters?|youtube channel|nursing agency|think tank|incubators?|accelerators?|co-?working)\b|初创|创业公司|控股|区块链|加密货币|数据中心|机器人|无人机|芯片|半导体|实验室|研究院|研究所|基金会|协会|非营利|播客|孵化器|共享办公|办公室|辦公室|办事处|辦事處|总部|總部/i;
 const NAMES_SHOP = /\b(?:\w*shops?|\w*stores?|\w*marts?|retail\w*|boutiques?|brands?|sell(?:s|ing|ers?)|goods|merch\w*|products?|suppl(?:y|ies)|equipment|parts|dealers?)\b|店|铺|舖|卖|賣|零售|专卖|品牌|用品|销售/i;
 // a plant that makes food and a wholesaler that sells it (foodTrade, src/forms/registry.ts): manufacturing and wholesale on
 // the IRS's line 16, with no NAICS code until the owner says what it makes (until 2026-12-09 a cookie factory went on the
@@ -488,7 +499,7 @@ export function kindOf(line: string): Kind {
   // vet's, as "Dog daycare" and "Animal hospital" are (src/forms/animals.ts): until 2026-12-10 "Daycare for dogs" went
   // on the SS-4 as a child care centre, "Salon for dogs" as a beauty salon and "Gym for dogs" as a fitness centre
   const k0 = !k00.food && FOR_PEOPLE.has(k00.key) && servesAnimals(what) ? animalKind(what) ?? k00 : k00;
-  const k = sm.tobacco ? { ...k0, tobacco: true } : k0;
+  const k1 = k0.irs === "Retail" && imports(what) ? asImporter(k0) : k0, k = sm.tobacco ? { ...k1, tobacco: true } : k1;
   // their own words when they wrote in English ("Hot pot and skewers restaurant"); the kind's words otherwise, for
   // Chinese and for any other script that isn't the Latin alphabet (until 2026-12-10 "케이터링", "Кафе" or "مطعم" went
   // onto the SS-4's line 10 and the state's activity line as typed). Their own words in letters the form prints: until
@@ -590,7 +601,7 @@ const cityLine = (a: Addr) => `${a.city}, ${a.state} ${a.zip}`;
 
 /* --------------------------------------------------------------- one line at a time */
 
-type Ctx = { legal?: string; owner?: string; brand?: string; addr: Addr | null; state: string; county?: string; kind: Kind; llc: boolean; corp: boolean; open: boolean; today: string };
+type Ctx = { legal?: string; owner?: string; brand?: string; home?: string; addr: Addr | null; state: string; county?: string; kind: Kind; llc: boolean; corp: boolean; open: boolean; today: string };
 type Answer = { v: string; na?: boolean } | null;
 const usDate = (iso: string) => `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)}`;
 
@@ -604,6 +615,9 @@ export { SECRET_LINE };
 const EIN_WORDS = /\b(f?ein)\b|employer identification|federal tax id/i;
 export const einLine = (label: string) => EIN_WORDS.test(label) && !/\?\s*$/.test(label.trim());
 
+/** The state a company was formed in, by its name. Nothing when it was formed abroad, or when nobody said: that isn't
+ *  always the store's own state, so its owner is asked. */
+export const homeOf = (formedIn: string | undefined): string | undefined => stateName(stateCode(formedIn ?? ""))?.en;
 /** The SS-4, line by line: the first step of nearly every opening, so its lines are spelled out here. */
 function ss4(id: string, c: Ctx, has: (id: string) => boolean): Answer {
   const a = c.addr;
@@ -618,13 +632,14 @@ function ss4(id: string, c: Ctx, has: (id: string) => boolean): Answer {
     case "l7a": return c.owner ? { v: c.owner } : null;
     case "l8a": return c.llc ? { v: "Yes" } : c.corp ? { v: "No" } : null;
     case "l8b": case "l8c": return c.corp ? { v: "N/A", na: true } : null;
-    case "l9b": return c.llc ? { v: "N/A", na: true } : null;
+    // "All entity types" since the form's December 2026 revision; until then a corporation's line only
+    case "l9b": return c.legal && c.home ? { v: c.home } : null;
     // the box checked is "Started new business"; the line beside it asks for the type (src/forms/fill.ts writes it there)
     case "l10": return c.open ? null : { v: c.kind.activity };
     case "l16": return { v: c.kind.irs };
     case "l17": return { v: c.kind.sells };
     case "sign": return c.owner ? { v: `${c.owner}, Owner` } : null;
-    default: return null;   // 7b, 8b, 8c, 9a, 11, 12, 13, 15, 18 and the phone: only the owner knows
+    default: return null;   // 7d, 8b, 8c, 9a, 9b when sign-up didn't ask, 11, 12, 13, 15, 18 and the phone: only the owner knows
   }
 }
 
@@ -805,11 +820,11 @@ export function prefill(apps: Application[], s: Signup): Prefilled {
   const addr = parseAddress(s.address, s.where);
   const [wCity = "", wState = ""] = s.where.split(",").map(x => x.trim());
   const where = addr ?? { city: wCity, state: stateCode(wState) || wState.toUpperCase() };
-  const county = countyOf(where.city, where.state).en;
+  const county = countyAt(where.city, where.state, addr?.zip);
   const ctx: Ctx = {
-    legal: legal || undefined, owner: owner || undefined,
+    legal: legal || undefined, owner: owner || undefined, home: homeOf(s.formedIn),
     brand: brandIn && brandIn.toLowerCase() !== legal.toLowerCase() ? brandIn : undefined,
-    addr, state: where.state, county: /County|District/.test(county) ? county.replace(/,\s*[A-Z]{2}$/, "") : undefined,
+    addr, state: where.state, county: county || undefined,
     kind: kindOf(s.what), llc: /\b(l\.?l\.?c\.?|limited liability company)$/i.test(legal), corp: /\b(inc\.?|incorporated|corp\.?|corporation)$/i.test(legal),
     open: !!s.open, today,
   };
@@ -831,6 +846,10 @@ export function prefill(apps: Application[], s: Signup): Prefilled {
       if (!isBlank(fl.value)) continue;
       const def = form.fields.find(y => y.id === fl.id);
       if (!def) continue;
+      // a line the form has printed already is nobody's question (until 2026-12-25 California's LLC-1 asked every owner for
+      // the purpose statement it prints)
+      const printed = /\(printed: ([^)]+)\)$/.exec(def.label.en)?.[1];
+      if (printed) { fl.value = printed.charAt(0).toUpperCase() + printed.slice(1); fl.from = PRINTED; continue; }
       const ans = form.id === "irs-ss4" ? ss4(fl.id, ctx, has) : line(def, on, form.id);
       if (!ans || isBlank(ans.v)) continue;
       // a line with printed choices takes one of them; a US agency's form takes English letters (no Chinese

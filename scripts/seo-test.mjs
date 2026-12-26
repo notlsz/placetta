@@ -13,6 +13,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { ORG_ID, ORIGIN } from "./seo/config.mjs";
 import { hantData, hantScript, toHant } from "./hant.mjs";
 import { FDA, REG } from "./seo/fda.mjs";
+import { cityPlan } from "./plan-files.mjs";
 import { WHY } from "./seo/why.mjs";
 import { OFF as UNI_OFF } from "./seo/universities.mjs";
 import { inHant } from "../src/site/planLink.ts";
@@ -625,13 +626,13 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     check("every Chinese city name people type is in the table in both scripts", keys.length > 40 && keys.every(k => keys.includes(toHant(k))), keys.filter(k => !keys.includes(toHant(k))).join(", "));
     // a guide kept out of search has no Traditional file: a link to it opens the Simplified one, turned as it loads
     const asTwins = x => x.replace(/\/guides\/zh(\/[a-z0-9/-]+(?:\.html)?)#script=hant/g, "/guides/zh-hant$1");
-    const twins = ["index.json", "wall-zh.json"], plans = readdirSync("site/guides/plan").filter(f => f.endsWith(".json")), cities = plans.filter(f => !/^(index|wall)/.test(f));
+    const twins = ["index.json", "wall-zh.json"], plans = readdirSync("site/guides/plan").filter(f => f.endsWith(".json")), cities = JSON.parse(read("site/guides/plan/index.json")).cities.map(c => c[0]), seconds = plans.filter(f => /\.hant\./.test(f) && !twins.includes(f.replace(".hant", "")));
     const off = twins.filter(f => !existsSync(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`) || asTwins(read(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`)) !== hantData(read(`site/guides/plan/${f}`)));
     check("the plans' index and the wall's rows have their Traditional twins (.hant.json)", !off.length, off.join(", "));
     // a city's file holds both kinds of Chinese (2026-12-25: a second file a city was 171 of the host's 20,000)
-    const bothOff = cities.flatMap(f => { const c = JSON.parse(read(`site/guides/plan/${f}`)), h = inHant(c), bad = []; if (/\.hant\./.test(f)) return [`${f}: a second file`];
+    const bothOff = seconds.map(f => `${f}: a second file`).concat(cities.flatMap(f => { const c = cityPlan(f), h = inHant(c), bad = [];
       c.f.forEach((r, i) => { const q = h.f[i], both = [[r[1], q[1]], [r[3], q[3]], [r[5], q[5]], ...["p", "m", "t", "r"].map(k => [r[6][k]?.[1], q[6][k]?.[1]])]; if (both.some(([a, b]) => (a ? toHant(a) : a) !== b)) bad.push(`${f}: ${r[0]}`); const page = `/guides/zh/forms/${r[6].i}.html`; if (!pages.has("site" + page) || !!r[6].s === existsSync("site" + page.replace("/zh/", "/zh-hant/"))) bad.push(`${f}: ${r[6].i} says ${r[6].s ? "no" : "a"} Traditional page`); });
-      for (const [k, g] of Object.entries(c.g)) if (g.u.length !== 3 || !existsSync("site" + g.u[1]) || (/#script=hant$/.test(g.u[2]) ? existsSync("site" + g.u[1].replace("/zh/", "/zh-hant/")) : !existsSync("site" + g.u[2] + (/\.html$/.test(g.u[2]) ? "" : ".html")))) bad.push(`${f}: ${k} ${g.u}`); return bad; });
+      for (const [k, g] of Object.entries(c.g)) if (g.u.length !== 3 || !existsSync("site" + g.u[1]) || (/#script=hant$/.test(g.u[2]) ? existsSync("site" + g.u[1].replace("/zh/", "/zh-hant/")) : !existsSync("site" + g.u[2] + (/\.html$/.test(g.u[2]) ? "" : ".html")))) bad.push(`${f}: ${k} ${g.u}`); return bad; }));
     check(`each of the ${cities.length} cities' plans says the same in both kinds of Chinese, and leads to guides that are there`, cities.length > 100 && !bothOff.length, bothOff.slice(0, 5).join(", "));
     const hidden = [...pages.keys()].filter(f => f.startsWith("site/guides/zh/") && /<meta name="robots" content="noindex/.test(pages.get(f))), twin = f => f.replace("site/guides/zh/", "site/guides/zh-hant/");
     const paths = new Set(hidden.map(f => "/guides/zh-hant/" + f.slice("site/guides/zh/".length).replace(/\.html$/, ""))), dead = [];
@@ -659,7 +660,7 @@ group("the landing answers on the page, from the guides' own files", () => {
   check("plan/index.json lists the cities, the kinds and at least three ready plans", idx.cities.length >= 100 && idx.kinds.length >= 12 && idx.ready.length >= 3, `${idx.cities.length} cities, ${idx.kinds.length} kinds, ${idx.ready.length} ready`);
   let bad = [];
   for (const c of idx.cities) {
-    let d; try { d = JSON.parse(read(`site/guides/plan/${c[0]}.json`)); } catch { bad.push(`${c[0]}: no file`); continue; }
+    let d; try { d = cityPlan(c[0]); if (!d) throw 0; } catch { bad.push(`${c[0]}: no file`); continue; }
     if (!Array.isArray(d.f) || d.f.some(r => r.length !== 7 || r.slice(0, 6).some(x => typeof x !== "string" || !x))) bad.push(`${c[0]}: a filing lacks a name, an agency or a fee in one language`);
     if (d.f?.some(r => !r[6]?.i || !/^https?:\/\/[^/]+\.[a-z]/.test(r[6].u) || [r[6].p, r[6].m].some(x => !x?.[0] || !x?.[1]))) bad.push(`${c[0]}: a filing lacks what it is, how it's filed or the agency's page`);
     for (const [k, g] of Object.entries(d.g)) if (!g.f?.length || g.f.some(n => !d.f[n]) || !idx.kinds.some(x => x[0] === k)) bad.push(`${c[0]}/${k}`);

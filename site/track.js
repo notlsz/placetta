@@ -8,7 +8,10 @@
    the visa picks, the plan form's steps and abandons, the price clicks), and on leaving: the time on the page, the
    deepest scroll and the last thing done. No cookie, no IP address, no form contents: a random id kept for the tab's
    session, and an anonymous id for this browser so a return visit and a payment are tied to the first visit's source
-   (localStorage, never a cookie). Also: errors on the page, Core Web Vitals and rage clicks. Nothing at all is sent for a visitor with Global Privacy Control or Do Not Track on. */
+   (localStorage, never a cookie). Also: errors on the page, Core Web Vitals and rage clicks. Nothing at all is sent for a visitor with Global Privacy Control or Do Not Track on.
+   A part of a page marked data-private (the free plan's forms, src/site/desk.ts; the sign's maker and its phone) says nothing typed there leaves the
+   device, and what a button there says can be somebody's answer: a press inside it is counted by the button's own tracking name, or as "private", never by its
+   words or its link. And a plan's title, which can hold the store's name, isn't sent. */
 (function start() {
   // a page the browser built ahead of a click (the speculation rules, scripts/fast-site.mjs) is a visit only once it's opened
   if (document.prerendering) { document.addEventListener("prerenderingchange", start, { once: true }); return; }
@@ -29,6 +32,7 @@
     first = localStorage.getItem("pl-first") || "";
   } catch (e) {}
   window.plIds = function () { return { sid: sid, vid: vid }; };
+  var title = function () { return /(^|\/)plan\/?$/.test(location.pathname) ? "" : document.title; };
   var cut = function (s, k) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, k); };
   var lang = function () { return (document.documentElement.lang || "").slice(0, 8); };
   function flush(beacon) {
@@ -58,7 +62,7 @@
   if (ref === location.hostname.replace(/^www\./, "")) ref = "";
   var qs = new URLSearchParams(location.search), utm = {};
   ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "ref"].forEach(function (k) { if (qs.get(k)) utm[k.replace("utm_", "")] = qs.get(k); });
-  utm.ref_host = ref; utm.lang = lang(); utm.w = Math.round(innerWidth / 100) * 100; utm.title = document.title;
+  utm.ref_host = ref; utm.lang = lang(); utm.w = Math.round(innerWidth / 100) * 100; utm.title = title();
   // the visit's source: an ad or campaign tag first, then the site that linked here, else direct
   var src = utm.source ? utm.source + (utm.medium ? "/" + utm.medium : "") + (utm.campaign ? "/" + utm.campaign : "") : utm.gclid ? "google/cpc" : ref ? ref + "/referral" : "direct";
   utm.src = cut(src, 80);
@@ -75,8 +79,7 @@
   document.addEventListener("click", function (ev) {
     var el = ev.target && ev.target.closest ? ev.target.closest("a,button,[role=button],[data-track],summary,label,select") : null;
     if (!el) return;
-    // [data-private]: a part of the page that shows what the visitor typed (the sign's maker and its phone). Only the
-    // button's own tracking name is counted there, never its words or its link
+    // (inside a data-private part only the tracking name is counted: the note at the top)
     var priv = !!el.closest("[data-private]");
     var name = el.getAttribute("data-track") || el.getAttribute("data-sec") || (priv ? "private" : "");
     var href = !priv && el.tagName === "A" ? el.getAttribute("href") || "" : "";
@@ -129,7 +132,7 @@
 
   // a page that changes its address without loading (the app): each new screen is a view of its own
   var at = location.pathname;
-  function moved() { if (location.pathname === at) return; flush(true); at = location.pathname; deep = 0; marks = [25, 50, 75, 100]; add("view", "", { spa: true, title: document.title, src: first }); }
+  function moved() { if (location.pathname === at) return; flush(true); at = location.pathname; deep = 0; marks = [25, 50, 75, 100]; add("view", "", { spa: true, title: title(), src: first }); }
   ["pushState", "replaceState"].forEach(function (k) { var o = history[k]; history[k] = function () { var r = o.apply(this, arguments); setTimeout(moved, 0); return r; }; });
   addEventListener("popstate", function () { setTimeout(moved, 0); });
 

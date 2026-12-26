@@ -8,7 +8,7 @@
      box is ticked says so at the box and goes on once it is; the price at Stripe is src/pricing.ts's and the terms are
      kept with the payment; after paying, a password opens a workspace with the store in it and the plan on;
      in Chinese too, by the month, for two stores; paid from the app's own pay screen; by a wallet on the page itself;
-     from a guide in one press; an address mistyped at Stripe is put right before an account is made on it; someone who has
+     what they typed on the plan's own forms is in the account, when they asked for Odelia there; from a guide in one press; an address mistyped at Stripe is put right before an account is made on it; someone who has
      paid is never held at early access;
      leaving Stripe keeps what was chosen; a webhook that never came, a bank that sends the money later and a Stripe that
      doesn't answer each end well; a paid link opens one workspace, once; an account that already exists gets the plan
@@ -173,7 +173,7 @@ const WALKS = {
     ok("a used link: can't put the plan on another workspace", c.status >= 400 && !(await owned(mail)).some(x => x.paid), JSON.stringify(c)); await end("a used link");
   },
   async guide() {   // from a guide, in one press; and an address mistyped on Stripe's page
-    const { p, end } = await person(); await p.goto(base + "/guides/san-jose/restaurant.html"); await p.locator(".promise a.btn").click();
+    const { p, end } = await person(); await p.goto(base + "/guides/san-jose/restaurant.html"); await p.locator(".promise a[data-track=hero_plan]").click();
     ok("guide: one press on a guide opens that store's plan, with no account", await appear(p, ".pn-i") && /\/plan\?kind=restaurant&city=san-jose$/.test(p.url()) && !(await p.locator("#gate-email, #gate-pw, input[type=email]").count()), p.url());
     await p.locator("[data-name]").fill("Harbor Bowl");   // what they call it, typed on the sign over the plan (src/site/plan.ts)
     await p.locator(".pn-offer [data-hire]").click(); await p.waitForURL(/\/start/); ok("guide: and its button opens the pay page on that store, by the name they gave it", await appear(p, V + ".st-row") && /^Harbor Bowl, open in San Jose\.$/.test(await p.locator(V + "h1").innerText()), await p.locator(V + "h1").innerText());
@@ -182,6 +182,21 @@ const WALKS = {
     await p.locator(".email-fix button").click(); ok("guide: one tap, a password, and the workspace opens on the right one", await setPassword(p) && (await owned("jane.typo@gmail.com"))[0]?.paid === true && !(await owned("jane.typo@gmail.con")).length, (await text(p)).slice(0, 300));
     ok("guide: and the workspace has the name they put on the sign, not one made from their words", (await owned("jane.typo@gmail.com"))[0]?.name === "Harbor Bowl", JSON.stringify(await owned("jane.typo@gmail.com")));
     ok("guide: Stripe is told the right one too, so the receipts and renewal notices arrive", (await stripe()).asked.some(x => x.method === "POST" && /^customers\//.test(x.path) && x.body.email === "jane.typo@gmail.com")); await end("guide");
+  },
+  async typed() {   // they filled in the plan's own forms, free, and asked Odelia to take it from there: nobody asks them twice
+    const { p, end } = await person(), mail = "typed.once@goldenox.example", SAY = { made: "no", legal: "Lucky Leaf Tea", brand: "Lucky Leaf", who: "Mei Chen", street: "417 Juniper St", unit: "8", zip: "90012", phone: "2135550142", email: "mei@luckyleaf.example", from: "10:00", to: "21:00", space: "new", sqft: "1200", seats: "20", people: "6", owners: "1", abroad: "no", run: "owners", hs: "22 Oak Ave", hc: "Pasadena, CA 91101", agent: "owner" };
+    await p.goto(base + "/plan?kind=milk-tea-shop&city=los-angeles&forms=1"); await appear(p, ".dk .dk-form");
+    for (let i = 0; i < 12 && !(await p.locator(".dk[data-view=end]").count()); i++) {
+      for (const done = new Set(); ;) { const k = await p.evaluate(d => [...document.querySelectorAll(".dk-form [data-k]")].map(e => e.dataset.k).find(x => !d.includes(x)), [...done]); if (!k) break; done.add(k); const v = SAY[k], el = p.locator(`.dk-form [data-k="${k}"]`); if (v) await ((await el.evaluate(e => e.tagName)) === "DIV" ? el.locator(`[data-v="${v}"]`).click() : el.fill(v)); }
+      await p.locator(".dk-next").click(); await p.waitForTimeout(80);
+    }
+    await appear(p, ".dk-end [data-go]"); ok("typed: the button that hands them over says what goes with it", /She takes these answers/.test(await p.locator(".dk-say").innerText()) && !(await p.evaluate(() => localStorage.getItem("placetta-handoff"))), await p.locator(".dk-say").innerText());
+    await p.locator(".dk-end [data-go]").click(); await p.waitForURL(/\/start/); ok("typed: the pay page has their store, by the name on its sign", await appear(p, V + ".st-row") && /^Lucky Leaf, open in Los Angeles\.$/.test(await p.locator(V + "h1").innerText()) && !/Mei|Juniper/.test(p.url()), await p.locator(V + "h1").innerText());
+    await toStripe(p); await payAt(p, mail); ok("typed: paid, and in", await setPassword(p) && (await owned(mail))[0]?.paid === true, (await text(p)).slice(0, 300));
+    const w = (await db(`select w.state from auth.users u join public.workspace_members m on m.user_id = u.id join public.workspaces w on w.id = m.workspace_id where u.email = '${mail}'`))[0]?.state ?? {}, fact = re => (w.facts ?? []).find(f => re.test(f.label.en))?.value.en, on = id => (w.apps ?? []).find(a => a.official === id)?.fields?.map(f => f.value).join(" | ") ?? "";
+    ok("typed: the company, its owner, the address, the phone and the hours are the account's from the start", fact(/^Planned company name$/) === "Lucky Leaf Tea LLC" && fact(/^Owner$/) === "Mei Chen" && fact(/^Storefront$/) === "417 Juniper St, Suite 8, Los Angeles, CA 90012" && fact(/^Business phone$/) === "(213) 555-0142" && /10:00 AM to 9:00 PM/.test(fact(/^Hours$/) ?? "") && fact(/^Floor area$/) === "1200 sq ft", JSON.stringify((w.facts ?? []).map(f => [f.label.en, f.value.en])));
+    // (the EIN form takes the company's name once the state has formed it; the paper that forms it has it now)
+    ok("typed: and on the forms already", ["Lucky Leaf Tea LLC", "Mei Chen", "417 Juniper St, Suite 8"].every(x => on("ca-llc-1").includes(x)) && ["Mei Chen", "417 Juniper St, Suite 8", "Los Angeles County, CA"].every(x => on("irs-ss4").includes(x)), `${on("ca-llc-1")} // ${on("irs-ss4")}`); ok("typed: what waited in the browser is gone", !(await p.evaluate(() => localStorage.getItem("placetta-handoff")))); await shot(p, "16-typed-once"); await end("typed once");
   },
   async held() {   // early access is on: whoever hasn't paid waits, and whoever has doesn't
     await db("update public.app_settings set early_access = true where id returning 1");

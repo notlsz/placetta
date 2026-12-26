@@ -16417,3 +16417,212 @@ Rule: a script for a page imports the smallest module that knows the answer (`sr
 what the browser knows (`Intl.DisplayNames` has every country's name in every language). It is 10 KB now and reads more places. After
 adding a file to `npm run site:check`, look at its size.
 `npm run test:locale`, "flag.js, which a page loads, is built from code with no regex lookbehind".
+## 2026-12-25: a store in Pasadena, Texas, was in Los Angeles County
+What was wrong: `countyOf("Pasadena", "TX")` answered "Los Angeles County, TX", and Portland, Maine was in "Multnomah County, ME". The
+line stands under a store's name, on the EIN form's line 6 when the form is filled from it, and in what Odelia is told to look up.
+Why: the table was cities and their counties, one name to a city, with the state put after whatever it found, and
+the same city names stand in many states.
+The fix: the table is each state's counties and the cities in them (src/counties.ts), and a city in another state gets the state
+alone, as an unlisted one always did. Twelve cities the free plan offers had no county at all, and have one now.
+Rule: a place is a name and its state. A table keyed by the name alone is right until the second one is typed.
+`npm run test:lessons`, "counties: a city's county is its own state's, and a city of the same name in another state doesn't take it".
+
+## 2026-12-25: every office and every importer went on the EIN form as a retail store
+What was wrong: "Tech office", one of the first twelve businesses the free plan offers, was "Retail" on the SS-4's line 16, selling
+"Retail goods". So was an importer of medical devices, selling "Consumer goods"; a furniture importer had a furniture store's
+NAICS code. The day before, "AI startup (C-corp)" had been found doing the same, and the list it was fixed with had startups,
+laboratories and holding companies on it, and no office.
+Why: what no kind of business matched was a shop, and "import" was a word of the online seller's.
+The fix: an office is nobody's shop, so the owner is asked. An importer sells to stores, to makers or to people and its line
+doesn't say which: the IRS's line and the NAICS code are left to the owner, and so is what it imports, unless a kind names it. One
+that names its shop, or says it sells online, stays a retailer (src/plan/prefill.ts).
+Rule: on a form somebody signs, what the line doesn't say is a question, never the likeliest answer.
+`npm run test:lessons`, "kinds: an office or an importer isn't put down as a retail store on a federal form: the owner is asked".
+
+## 2026-12-25: a file moved, and two of the pages that read it weren't told (caught before the push)
+What was wrong: to stay inside the host's 20,000 files, the plans of the cities outside the United States went into one file a country.
+The plan and the pay page were taught to read it. The wall of forms and /universities went on asking for "london.json", and would
+have shown a visitor from London, Tokyo or Guangzhou nothing, without an error: both take a missing file for "no such store".
+Why: the rule had been written that same morning ("before a file moves or goes, search for its path in every folder that ships")
+and the search wasn't made. Neither page had a test on a city abroad, so every suite of theirs passed.
+The fix: both read the shared file. `npm run test:doors` asks each of the wall's seven pages for a coffee shop in London or Tokyo, and
+`npm run test:who` opens a campus in Guangzhou.
+Rule: the search for a path is a step of moving the file, not advice about it. And a page that shows less when a file is
+missing needs a test on each kind of file it reads.
+
+## 2026-12-25: a form we can fill isn't always a form they send (caught before it was live)
+What was wrong: filling in every form of a plan at once put New York's DTF-17 in a restaurant owner's hands. The PDF is the
+schedule for a business with several locations; the application itself is online only. Virginia takes its paper R-1 only from a
+business that can't register online, and a customs bond is written by a surety company.
+Why: the library knows which PDFs it has a map for, and that isn't the same list as the papers this person sends in.
+The fix: each is left off the page with its reason beside it (scripts/once/plan-forms.ts, NOT_HERE), found by reading what
+every form says about who files it. A company that's already formed isn't given the papers that form one, and is told so.
+Rule: before a form is handed to somebody, ask who sends it, not whether it can be filled.
+
+## 2026-12-25: twenty answers typed in WeChat, and then the file couldn't be saved (caught before it was live)
+What was wrong: "Type it once" said at its end that WeChat can't save a file and to open the page in a browser, where the
+answers, kept in WeChat's own storage, would have been gone.
+Why: the note stood where the problem shows, not where it can still be avoided. The picture people send of their plan is made for
+WeChat, whose code opens in WeChat's own browser.
+The fix: inside an app that can't save files the first question says so, before anything is typed. While the forms are open the
+address says forms=1, so "open in browser" opens on them.
+Rule: what will stop somebody at the end is said at the start.
+
+## 2026-12-25: a button stands its contents in the middle, so a row of cards wasn't a row (caught before it was live)
+What was wrong: eight filled-in forms on a table, and in one row two of them stood 9 px lower than the other two.
+Why: each card is a `<button>` stretched to its row's height, and a button centers what it holds, up and down: the two with a
+one-line title sat lower. fit-check --align reads text and controls, not where a picture starts.
+The fix: `align-items: start` on the grid. `npm run test:once-page` holds each row's sheets to one line and one size, and was seen to
+fail without it at every width.
+Rule: a card that is a button is laid out as a card: its grid starts it at the top.
+
+## 2026-12-25: a name used twice stopped the whole pay page (caught before the push)
+What was wrong: `const list` was added to site/start.js, which has had a `function list` further down for weeks. A browser refuses to read
+such a file at all: the pay page would have opened as it is written, "Your next store, open.", with no store, no price and no way
+to pay.
+Why: the change was three lines about where a city's plan is kept, so the plan page's suite was run and the pay page's wasn't.
+The scripts in site/ are written by hand and served as they are: nothing compiles them, so nothing reads them before a visitor does.
+The fix: the name. `npm run test:lessons` reads every script in site/ as a browser would, before it runs one.
+Rule: a file nobody compiles is parsed by a test. And after editing a page's script, its own suite runs first, whatever the
+change was for.
+
+## 2026-12-25: an answer that brought another form to the front wasn't written on it (caught before it was live)
+What was wrong: on the free forms, "Who runs it? The owners" moved the screen to California's LLC-1 with the right line marked and its
+box empty. The next answer, or the end, wrote it.
+Why: the form in front is written at once and the rest a moment later, all but "the one in front". By then the answer had put
+another form there, and it was the one passed over.
+The fix: what was written is remembered, not where the screen is. `npm run test:once-page`, "what was just answered is written on the
+form in front, on the marked line, in sight", for the last answer of every screen; it fails on that question without the fix.
+Rule: "all but the one I did" names the one that was done, never the one that is current now.
+
+## 2026-12-25: our own count of visits would have sent the answers the page says never leave (caught before it was live)
+What was wrong: the free forms say "Nothing you type leaves this device." site/track.js, on every page, sends the words on whatever is
+pressed. In the forms a button's words are somebody's answers: "Not yet", "The owners", and, on the buttons that copy a line for an
+agency's site, the company's name, the owner's and their address.
+Why: the test that nothing leaves read every request the page made and passed, because track.js runs on placetta.com only and the
+test isn't there. It was found by reading what loads on the page, line by line, beside the promise.
+The fix: a part of a page marked data-private is left out of the count, a rage click there says "private", and a plan's title, which can
+hold the store's name, isn't sent. `npm run test:once-page` now runs track.js as it runs live, presses every answer and an answer's
+copy three times, and looks for the words in all that was sent: two checks fail with the old file.
+Rule: a promise about what leaves the browser is tested with everything that is on the page live, our own scripts first. A script that
+knows it's being tested, by its host name or otherwise, is made to forget it there.
+
+## 2026-12-25: the check before an approval refused right answers, so three forms could never go up for one
+What was wrong: Washington's certificate of formation asks for its return address as "attention; email; street, city, ST ZIP". Written
+that way it was refused: "That isn't an email address." Fort Worth's certificate of occupancy asks "Mobile vendor?", Minneapolis's plan
+review for the address "for a mobile food unit": "No" and the address were each refused as "A US phone number has 10 digits". An opening
+time, "12/31" on a line that says MM/DD, and a date with its state were doubted as dates.
+Why: src/smart.ts knows what a line wants by a word in its label, and "mobile", "email" and "opening" are in labels that want something
+else. Its tests were wrong answers it has to catch and the few right ones production had tripped on (October 30, December 3), one form
+at a time. Nobody had run it over every form with right answers on it.
+The fix: a phone is a mobile number, not a mobile vendor; a line that asks for several things is right when the thing is among them;
+"Same" is an answer where the line offers it. `npm run test:once` fills 73 forms for four kinds of owner and four kinds of business as
+the free page fills them, and holds each to pass (1,032 fillings; red with the old rules).
+Rule: a check that can stop a filing is tested on right answers first, on every form there is. One it refuses is a form nobody can file.
+
+## 2026-12-25: after paying, the account asked again what the free forms had settled (caught before it was live)
+What was wrong: "Type it once" hands its answers to a paid account, and California's LLC-1, finished on the free page, came up there with
+"7 quick questions". One was the purpose statement, which the form has printed on it already.
+Why: only the four things sign-up asks were carried over. The lines a form asks by itself, the usual answers they took and the lines
+that aren't for them (a second owner's name, a corporation's date) stayed behind, and the test held only that the four had arrived.
+The fix: every line crosses over (src/once/hand.ts, `onForms`): what they answered, and "N/A" where the page knows the line isn't theirs.
+A line with a Social Security number is left to the pen, whole. `npm run test:once` compares the account with the page line by line on
+132 plans: nothing the page had is missing, and a form with nothing left to ask is up for a yes.
+Rule: when something is handed from one screen to another, the test compares the two whole, not the parts somebody thought of.
+
+## 2026-12-25: a form was called ready with parts of it bare (caught before it was live)
+What was wrong: Boston's food permit has four parts we have no box for: who owns it, its days, its type and the risk questions. The free
+page listed what was left for a pen, for an architect and for later, and said nothing of those four.
+Why: the page goes by the lines it can write on. A line with no box on our map was dropped when the page was built, before anything
+could count it.
+The fix: every such line has an owner in `NO_BOX` (scripts/once/plan-forms.ts): the pen, the EIN that comes later, the architect, or
+"Write these on the paper", where the page says we can't fill them in yet. A new line with no box fails `npm run test:once` until it has
+one.
+Rule: what a tool can't do is on the same list as what it can, or it will be taken for done.
+
+## 2026-12-25: every tick stood a box too low on the small sheets (caught before it was live)
+What was wrong: on the page of filled-in forms, the one people would send to a friend, "All LLC Member(s)" had its tick under the box, not
+in it, and so had every other tick. On the large sheet and in the saved PDF each was in its box.
+Why: a tick is a `<b>`, and so is a card's title: `.dk-card b { margin-top: 12px }` reached the ticks of the sheet inside the card. The
+test read the words on the sheets, not where they stood. It was seen in a frame of a film of the page, enlarged.
+The fix: `.dk-card > b`. `npm run test:once-page` measures all 132 answers and 18 ticks of eight sheets against the place each was given;
+it fails by 12 px with the old rule.
+Rule: a card's styles name its own children (`>`), never every tag inside it. A picture drawn with the page's own elements is measured on
+the page, where every other rule can reach it.
+
+## 2026-12-25: a date stood at the top of its box in Safari
+What was wrong: on the page a Delaware buyer fills in after paying, "Formed in 2026? The day" stood 12 px above the middle of its box. So
+did the opening day and both hours in the free forms, which weren't live yet. In Safari only.
+Why: Safari's own style makes a date a flex box and centers what's in it; ours said `display: block` for every input. Chromium centers
+it either way, and every suite runs in Chromium.
+The fix: `display: flex; align-items: center` for dates and times (site/desk.css, site/delaware.css). `npm run walk:webkit` now walks the
+free forms as well, from the first question to the eight saved PDFs, and reads off the picture where a date's text stands: 12 and 13 px
+off without the fix. In CI, where there's no Safari, `npm run test:once-page` and `npm run test:delaware` hold the style.
+Rule: a page with a new kind of control is walked in Safari's engine before it's called done. It took half a minute.
+
+## 2026-12-25: every store in New York City was in Manhattan's county
+What was wrong: the EIN form asks the county. "New York, NY 11354" is Flushing, in Queens; sign-up wrote "New York County, NY", which is
+Manhattan, and so did the free forms, which weren't live yet. "Atlanta, GA 30340" is Doraville, in DeKalb, and was in Fulton.
+Why: a county was looked up by its city's name. New York is five of them, and mail calls the towns around a city by its name.
+The fix: `countyAt` (src/counties.ts) goes by the ZIP code where a city has more than one county. Before there is one, and where a ZIP
+code crosses a line, no form is told a county: the owner is asked. `npm run test:lessons`, "counties", for twenty-one addresses and
+what sign-up writes; `npm run test:once`, for eight ZIP codes in New York and six elsewhere.
+Rule: what changes inside a city isn't looked up by the city's name. The morning's lesson was the same table (a Pasadena in Texas), and
+its test asked only about cities with one county.
+
+## 2026-12-25: a form by itself never asked whether it was for them (caught before it was live)
+What was wrong: opened on its own page, a form asks only what its lines read. Nothing on California's $800 LLC tax says what kind of
+company sends it, so nobody was asked, and a corporation would have been handed a form only an LLC files. Washington's license asks the
+state a company was formed in, but only once it has its date, which none of our sample owners had: that question was never found either.
+Why: on a whole plan another form asks both, so neither had ever been missing.
+The fix: what a form needs is what its lines read and what says whether it's for them (`needsOf`, src/once/lines.ts), read with owners
+who have answered everything.
+Rule: when a part is taken out of a whole, everything it had from the others is asked for again. The test answers only what the part
+asks, and holds it to what the whole says: `npm run test:once`, "a form by itself", 23,056 fillings of the 92.
+
+## 2026-12-26: five agencies had revised a form we fill, the IRS its EIN form, and nobody knew
+What was wrong: the IRS posted a new Form SS-4 on December 4. Its lines 7a and 7b are about an applicant who is a minor now, the
+responsible party moved to 7c and 7d, and line 9b asks every kind of company where it was formed. Odelia went on writing on last
+year's, and so did the free forms, which weren't live yet. New Jersey's NJ-REG (09/2026), San Antonio's certificate of occupancy
+(12/26), Georgia's DOL-1N (10-25, whose mail goes to another address) and the IRS's Form 5472 (December 2026) were superseded too. It was
+found by opening the IRS's page for another reason.
+Why: every night the sentences we quote are looked for again on the agencies' pages. A form that's revised keeps most of its sentences,
+and nothing compared the paper itself.
+The fix: all five are the agencies' current ones, mapped again, filled, read back and looked at. `npm run forms:fresh` downloads the PDF of
+every form we write on and compares its words and boxes with our copy; the nightly Quality run does it, and opens "Forms the agencies revised".
+Two more had an old address, or none: Sacramento's and Plano's, the same papers. Of 104, four agencies refuse it from here.
+Rule: what we write on is checked against the agency's own copy, whole. A revised form is saved under a name with its revision, and the
+old file stays for one deploy: the server's code reaches customers an hour after the site, and it asks for the name it knows.
+
+## 2026-12-26: "sign it and file it", said to somebody whose company didn't exist yet (caught before it was live)
+What was wrong: opened by itself, the EIN form asks "Is your company formed?" To "Not yet" it said, at the end: "Next, sign it in pen and
+file it." The IRS says to form the company first, and an application that comes before it may be delayed.
+Why: on a plan the paper that forms the company is the first on the list. Taken off the list, the form lost what comes before it.
+The fix: a form in the name of a company nobody has formed starts with "First, form the company", and a press on that state's own form,
+where it's one of ours (thirteen states). A plan says which goes first, by its name. And a signed form says where it's sent: the fax
+number, the address and the inbox the paid side sends it to, each read on the agency's page (supabase/functions/file/destinations.ts).
+Rule: a step taken out of a list takes along what has to come before it, and where it goes after.
+
+## 2026-12-26: owners with no Social Security number were told to call the IRS
+What was wrong: our guides and Odelia said, in twelve languages, that an owner with no SSN or ITIN gets an EIN by phone, fax or mail. On the
+phone the IRS takes only a company "created or organized outside of the United States". Someone from abroad with an LLC formed in Delaware
+would have waited on the line to be told no.
+Why: the IRS's page says a business whose principal place is outside the U.S. applies "by phone, fax or mail", and we read that as its
+owner's. The form's own instructions (December 2026) say which companies may call.
+The fix: each says fax or mail, and who may call. `npm run test:lessons`, "nobody is told to call the IRS for an EIN but a company formed
+abroad, in any language", reads all twenty-six sentences.
+Rule: who may use a route is part of the route. Quote the sentence that says who, not the one that says how.
+
+## 2026-12-26: a tax voucher for the year that was ending, filled in for a company that would start in the next (caught before it was live)
+What was wrong: a milk tea shop in Los Angeles got California's LLC tax voucher among its eight forms, with "TAXABLE YEAR 2026" and $800 on
+it. From December 17 a company that isn't formed yet owes nothing for 2026 (a tax year of 15 days or less with no business in it isn't
+taxed), and its first $800 is 2027's, on 2027's voucher, which the state hadn't posted. Seattle's license application was 2026's too, for
+a store opening in March. It was seen in a frame of a film of the page, reading what was printed on the paper.
+Why: the file was the agency's own, to the byte, so every check that compares files passed. Nothing knew that a paper can be the right
+file and the wrong year's.
+The fix: a paper that is one year's says so in the library (`year`), and src/once/year.ts says which year a store needs from its own day: the
+day the state formed the company, the day a store opens. Who needs another year's isn't given this one, in the count, on the shelf or in the
+files, and is told "The form for 2027 isn't out yet." `npm run forms:fresh` asks for next year's every night. The home page shows
+Washington's form to Seattle, not a paper that is wrong every January.
+Rule: read what's printed on a paper before it's handed to somebody, the year first. "Is it the agency's file?" isn't "is it this
+person's?"

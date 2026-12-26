@@ -128,9 +128,9 @@ await visitor(390, "a business's guide", async (p, { open, shot }) => {
   await p.evaluate(() => scrollTo(0, 1600)); await p.waitForTimeout(350); ok(await p.locator(".dock").isVisible(), "and comes once the page's own has scrolled away");
   await p.click(".dock"); await page(p, "a business's guide", 1, 1, /restaurant.*Houston/); await hire(p, "a business's guide", /restaurant, open in Houston/);
 });
-await visitor(1280, "a business's guide zh", async (p, { open }) => { await open("/guides/zh/houston/hot-pot-restaurant.html"); await p.locator(".promise a.btn").click(); await page(p, "a business's guide in Chinese", 1, 1, /休斯顿.*火锅店/); await hire(p, "a business's guide in Chinese", /休斯顿/); });
+await visitor(1280, "a business's guide zh", async (p, { open }) => { await open("/guides/zh/houston/hot-pot-restaurant.html"); await p.locator(".promise a[data-track=hero_plan]").click(); await page(p, "a business's guide in Chinese", 1, 1, /休斯顿.*火锅店/); await hire(p, "a business's guide in Chinese", /休斯顿/); });
 await visitor(390, "a city's guide", async (p, { open, shot }) => {
-  await open("/guides/san-jose/index.html"); await p.locator(".promise a.btn").click(); await p.getByText("What are you opening in San Jose?").waitFor({ timeout: 15000 }); await shot("ask");
+  await open("/guides/san-jose/index.html"); await p.locator(".promise a[data-track=hero_plan]").click(); await p.getByText("What are you opening in San Jose?").waitFor({ timeout: 15000 }); await shot("ask");
   ok(!(await p.locator("[data-where]").isVisible()), "a city's guide: asked only what they are opening, never where again"); await p.locator('[data-k="restaurant"]').click(); await page(p, "a city's guide", 2, 2, /restaurant.*San Jose/); await hire(p, "a city's guide", /San Jose/);
 });
 await visitor(1280, "a guide's form, an address", async (p, { open, sent }) => {

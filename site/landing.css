@@ -4055,6 +4055,9 @@ html.hv body #does .ft-s.ft-pap{display:block;height:clamp(420px,38vw,560px);ove
 .ft-pap .pap{width:100%;max-width:560px;margin:0 auto;padding:22px 20px 0;color:#5A3A28}
 .ft-pap .pap figcaption{margin-bottom:14px;font-size:14px;line-height:20px}
 .ft-pap .pap figcaption b{color:#0F0E0D}
+.ft-pap .pap-w{cursor:pointer}
+html.hv body #does .ft-go{display:block;width:max-content;margin-top:6px;padding:8px 0;color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+html.hv body #does .ft-go:hover{text-decoration-thickness:2px}
 .ft-pap .pap-w{box-shadow:0 1px 2px rgba(90,40,16,.12),0 26px 50px -26px rgba(90,40,16,.5)}
 @media (prefers-reduced-motion:no-preference){.ft-pap .pap:not(.go) .pap-i>*{animation-play-state:paused}}
 @media (max-width:767px){html.hv body #does .ft-s.ft-pap{height:min(112vw,470px)}.ft-pap .pap{padding:16px 14px 0}.ft-pap .pap figcaption{font-size:13.5px}.ft-pap .pap figcaption small{display:none}}

@@ -82,7 +82,7 @@ shenzhen:深圳大学, Shenzhen University
 wuhan:武汉大学, Wuhan University|华中科技大学, HUST
 chengdu:四川大学, Sichuan University`;
   const w = () => W[P.zh() ? "zh" : "en"], i = () => P.zh() ? 1 : 0, S = { city: "austin", idea: "coffee", name: "", near: false, teams: 12 };
-  let IX = null, D = null, own = false; const index = async () => IX || (IX = await P.json("/guides/plan/index.json")), city = () => IX && IX.cities.find(c => c[0] === S.city), plan = async () => { D = await P.json(`/guides/plan/${S.city}.json`); return D; };
+  let IX = null, D = null, own = false; const index = async () => IX || (IX = await P.json("/guides/plan/index.json")), city = () => IX && IX.cities.find(c => c[0] === S.city), plan = async () => { await index(); const c = city(), all = c && c[9], j = await P.json(`/guides/plan/${all || S.city}.json`), own = j && all ? j.c[S.city] : j; D = own && all ? { ...own, f: own.f.map(n => j.r[n]) } : own; return D; };   // outside the United States a country's cities share a file, named last on the city's row
   const has = idea => { const c = city(); return !c || c[4].some(k => IX.kinds[k][0] === KIND[idea]); };
   const title = () => S.name || P.to(w().names[S.idea]);
   const link = () => `https://www.placetta.com/universities#${S.city}/${S.idea}${S.name ? "/" + encodeURIComponent(S.name) : ""}`;
