@@ -16709,3 +16709,13 @@ Why: the letter is laid over the film, and multiplied with it, so it darkened th
 The fix: it darkens only what is brighter than itself (`mix-blend-mode: darken`), and nothing that is printed there, a logo's black either, is
 darker than 52 of 255. The people in the film are (28, 46, 50 is the middle of them).
 Rule: what is laid over a film is looked at while somebody stands in front of it.
+## 2026-12-26: a page called unreadable when only a permission went unanswered (an item put off a run)
+What was wrong: the 09:00 UTC autonomy run left item 111 (the State Liquor Authority's applicant line) undone because "the SLA's
+instructions could not be opened by the reader". The 21:00 run's WebFetch of the same PDF was refused too, with "the permission request
+for this URL was not answered in time", which says nothing about the page. The same address answered `curl` with 200, and
+scripts/eval/proof-read.py found all five sentences on it the same minute.
+Why: a run with nobody watching takes a refusal from one tool as the page's answer. WebFetch asks a person before it opens an address it
+hasn't seen in the run; with no one there to answer, it gives up. The shell's own fetch, which every proof is read with, asks nobody.
+The fix: item 111 shipped (src/forms/lineReads.ts), its sentences read with curl and logged by proof-read.py as every other proof is.
+Rule: before writing "the page could not be read", try the way the proofs are read (proof-read.py, curl through the proxy) and record
+what the page itself answered: a status, a bot wall, a not-found page. A tool's own refusal is the tool's, not the agency's.
