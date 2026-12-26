@@ -16701,3 +16701,11 @@ The fix: (1) the picture is drawn whole and offset. (2) AVIF, with its see-throu
 (3) In front of the old box a person is broad and darker than its white, and nothing else is.
 Rule: a size read off an `<img srcset>` is the page's, not the file's. A light that fades is looked at on black and on the wall, blown up. A
 thing taken out of a film is looked for in every frame where something crosses it, not in ten frames spread over it.
+
+## 2026-12-26: the letter on the light box was printed on whoever walked past it, too
+What was wrong: for a fifth of a second in every eleven the letter by the door stood on a man's pale hat. It was seen in the picture taken to
+check the live page, half an hour after the push; the page before it had done the same.
+Why: the letter is laid over the film, and multiplied with it, so it darkened the box and the man in front of it alike.
+The fix: it darkens only what is brighter than itself (`mix-blend-mode: darken`), and nothing that is printed there, a logo's black either, is
+darker than 52 of 255. The people in the film are (28, 46, 50 is the middle of them).
+Rule: what is laid over a film is looked at while somebody stands in front of it.

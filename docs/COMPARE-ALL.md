@@ -1470,11 +1470,10 @@ photographed in a light simulator (`scripts/art/lit`). None of the companies abo
 | The same camera | Dead sharp on a soft film | As soft as the film, rolling over to white as the film does | 9.6 |
 | Off | It wasn't there until it was lit | Dull letters hang on the dark shop, then flicker on, three times at most | 9.6 |
 | Anybody's name | Any, as type | Any name in any script, or a logo in its own colours (black isn't lit), built as they type in 0.06 s on a laptop and hung with the letters that stood still standing | 9.5 |
-| The box by the door | A white shape with a ragged edge | A light box in its frame, with the first letter, or their logo, printed on it | 9.4 |
+| The box by the door | A white shape with a ragged edge | A light box in its frame, with the first letter, or their logo, printed on it, and whoever walks by walks in front of it | 9.5 |
 
 Measured: on and round the letters it is 5.6 steps of 255 from the photograph unlit and 5.9 lit. Overall 9.5. What holds it back: the reference
-is itself a simulation, by a program that follows light, and no photograph of a sign in that street; a passer-by with a pale hat has the
-printed letter showing faintly through the hat for a fifth of a second; and a real sign is a little dirty.
+is itself a simulation, by a program that follows light, and no photograph of a sign in that street; and a real sign is a little dirty.
 
 ## 19. Partners on the home page, against Anthropic, OpenAI, Sierra and Stripe (Dec 26)
 
