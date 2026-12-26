@@ -7,7 +7,10 @@
                                 unicode-range, so a browser downloads only the chunks whose characters a page shows
                                 (an English page never fetches a Chinese chunk)
    - site/fonts/files/*.woff2   only the weights and subsets used: latin and latin-ext, plus the Chinese chunks of the
-                                SC fonts. No woff, no cyrillic, greek or vietnamese.
+                                SC fonts, and Inter's greek for the Greek guides (/guides/el/, 2026-12-18: without it a
+                                Greek page drew its accents apart from their letters on a device whose fallback font
+                                lacks them). Inter's cyrillic and vietnamese and Newsreader's vietnamese for the Russian and Vietnamese guides (2026-12-18). No woff;
+                                a page fetches one of these files only when it shows one of its letters.
    - site/fonts/LICENSES/       each family's SIL Open Font License, as the license asks
 
    Pages link it with <link rel="stylesheet" href="/fonts/fonts.css">. The family names are the ones the pages' CSS
@@ -24,8 +27,8 @@ export const FAMILIES = [
   { name: "Noto Serif SC", pkg: "@fontsource/noto-serif-sc", css: ["400.css", "500.css"], zh: true },
   { name: "IBM Plex Mono", pkg: "@fontsource/ibm-plex-mono", css: ["400.css", "500.css"] },
 ];
-/** A face is kept when its subset is latin, latin-ext, or one of the numbered Chinese chunks ([0] to [119]). */
-const KEEP = subset => subset === "latin" || subset === "latin-ext" || /^\[\d+\]$/.test(subset);
+/** A face is kept when its subset is latin, latin-ext, or one of the numbered Chinese chunks ([0] to [119]), Inter's greek, cyrillic and vietnamese, and Newsreader's vietnamese. */
+const KEEP = (subset, family) => subset === "latin" || subset === "latin-ext" || /^\[\d+\]$/.test(subset) || (subset === "greek" && family === "Inter") || ((subset === "cyrillic" || subset === "vietnamese") && family === "Inter") || (subset === "vietnamese" && family === "Newsreader");
 
 const OUT = "site/fonts", FILES = join(OUT, "files"), LIC = join(OUT, "LICENSES");
 const CHECK = process.argv.includes("--check");
@@ -126,7 +129,7 @@ export function build(root = "node_modules") {
         // labels look like "inter-latin-ext-wght-normal" or "noto-sans-sc-[42]-400-normal"
         const m = /-(\[\d+\]|latin-ext|latin|cyrillic-ext|cyrillic|greek-ext|greek|vietnamese|math|symbols)-(?:wght|opsz|standard|\d{3})-/.exec(label);
         if (!m) throw new Error(`${f.pkg}/${sheet}: can't tell the subset of "${label}"`);
-        if (!KEEP(m[1])) continue;
+        if (!KEEP(m[1], f.name)) continue;
         let rule = face
           .replace(/,\s*url\(\.\/files\/[^)]+\.woff\) format\('woff'\)/g, "")
           .replace(/url\(\.\/files\/([^)]+\.woff2)\)/g, (_x, file) => { files.set(file, join(dir, "files", file)); return `url(files/${file})`; });

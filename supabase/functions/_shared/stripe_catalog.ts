@@ -1,7 +1,8 @@
 // Placetta's price list in Stripe, found by lookup key so the only secret Stripe needs is STRIPE_SECRET_KEY.
 // A STRIPE_PRICE_* secret, when set, still wins (tests and any hand-made price). Otherwise the price is the active one
-// with its lookup key. The code never makes a price: the founder creates them in Stripe, and billing charges one only
-// when Stripe's amount, currency and interval are exactly the approved ones (src/pricing.ts).
+// with its lookup key. The code makes one price, the $149 license (ensureLicensePrice, the founder's yes of 2026-12-23);
+// the founder creates the rest in Stripe, and billing charges one only when Stripe's amount, currency and interval are
+// exactly the approved ones (src/pricing.ts).
 // The webhook endpoint is made by the code (ensureWebhook), and its signing secret kept in public.stripe_config
 // (service role only). billingHealth says whether all of it is in place, for staff and the monitor's daily run.
 import { LEGACY_LOOKUPS, SIMPLE_PRICE_ENV, type SimpleItem, stripePriceMatches } from "../../../src/pricing.ts";
@@ -28,8 +29,53 @@ export const WEBHOOK_EVENTS = [
   "checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed",
   "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted",
   "invoice.paid", "invoice.payment_failed", "charge.refunded",
+  // someone who opened Stripe's page and didn't pay: counted (stripe-webhook/index.ts left), so the last step before a
+  // payment is measured too. It is also the one event that needs no payment, so it proves the endpoint and its secret
+  "checkout.session.expired",
 ];
 export const VERSION = "2025-03-31.basil";
+
+/* What a buyer sees on Stripe's own page (docs/LESSONS.md, 2026-12-24). The Stripe account belongs to another business
+   name, so until 2026-12-24 everyone who pressed Pay on placetta.com landed on a page that said "Faramir" beside a blank
+   shop icon, and the charge would have read "JIMMY L" on their card. Each hosted checkout now carries Placetta's own name,
+   icon, colour and corners (branding_settings, from API version 2025-09-30.clover), and each card charge its name
+   (statement_descriptor_suffix; a subscription takes its product's, ensureCardNames below). A session drawn by our own
+   page (ui_mode elements) has no Stripe page to name: Stripe refuses the branding there, so it only gets the card name. */
+export const HOSTED_VERSION = "2025-09-30.clover";
+export const CARD_NAME = "PLACETTA";
+export const BRANDING: Record<string, string> = {
+  "branding_settings[display_name]": "Placetta",
+  "branding_settings[icon][type]": "url", "branding_settings[icon][url]": "https://www.placetta.com/icon-512.png",
+  "branding_settings[button_color]": "#1f2a37", "branding_settings[background_color]": "#ffffff",
+  "branding_settings[border_style]": "rounded", "branding_settings[font_family]": "inter",
+};
+/** A checkout's parameters with what the buyer's card statement says. Only a one-time payment takes it here. */
+export const cardNamed = (p: Record<string, string>): Record<string, string> =>
+  p.mode === "payment" ? { ...p, "payment_intent_data[statement_descriptor_suffix]": CARD_NAME } : p;
+/** The same checkout on Stripe's page as Placetta's own. From HOSTED_VERSION a subscription bills in Stripe's newer
+ *  "flexible" way unless it says otherwise; ours stay as every one before them (classic), so nothing about money moves. */
+export const hostedParams = (p: Record<string, string>): Record<string, string> => ({
+  ...cardNamed(p), ...BRANDING, ...(p.mode === "subscription" ? { "subscription_data[billing_mode][type]": "classic" } : {}),
+});
+type Poster = { post(path: string, params: Record<string, string>, idem?: string, version?: string): Promise<Record<string, unknown>> };
+/** Opens a hosted checkout. Tried as Placetta's page with `extra` (WeChat Pay's web client), then without it, then as it
+ *  was before any of this: whatever Stripe refuses about how the page looks, the sale is never lost to it. Only a refusal
+ *  (a 400) is tried again; an outage is the caller's to report. Each try has its own idempotency key, since Stripe
+ *  refuses one key with two sets of parameters. */
+export async function openCheckout(s: Poster, p: Record<string, string>, idem?: string, extra?: Record<string, string>): Promise<{ id: string; url: string; client_secret?: string }> {
+  const tries: [Record<string, string>, string | undefined, string | undefined][] = [
+    ...(extra ? [[{ ...hostedParams(p), ...extra }, idem && `${idem}-x`, HOSTED_VERSION] as [Record<string, string>, string | undefined, string]] : []),
+    [hostedParams(p), idem && `${idem}-b`, HOSTED_VERSION], [p, idem, undefined]];
+  let last: unknown;
+  for (const [params, key, version] of tries) {
+    try { return await s.post("checkout/sessions", params, key, version) as { id: string; url: string }; }
+    catch (e) {
+      if ((e as { status?: number }).status !== 400) throw e;
+      last = e; console.error("stripe: checkout refused, trying it plainer:", (e as Error).message.slice(0, 200));
+    }
+  }
+  throw last;
+}
 /** Single-use cards (_shared/issuing.ts) are on only with STRIPE_ISSUING_ON=1 (or the older STRIPE_ISSUING=on); then the
  *  webhook also needs these (the authorization request goes to the real-time endpoint set in Stripe's Issuing settings,
  *  this same function): an approved authorization freezes its card, a settled transaction is reconciled. */
@@ -49,8 +95,8 @@ export function client(env: Env, f: Fetch = fetch) {
     if (!r.ok) throw Object.assign(new Error(d?.error?.message ?? "Stripe error"), { status: r.status });
     return d;
   }
-  async function post(path: string, params: Record<string, string>, idem?: string) {
-    const r = await f(`https://api.stripe.com/v1/${path}`, { method: "POST", headers: headers({ "Content-Type": "application/x-www-form-urlencoded", ...(idem ? { "Idempotency-Key": idem } : {}) }), body: new URLSearchParams(params) });
+  async function post(path: string, params: Record<string, string>, idem?: string, version?: string) {
+    const r = await f(`https://api.stripe.com/v1/${path}`, { method: "POST", headers: headers({ "Content-Type": "application/x-www-form-urlencoded", ...(idem ? { "Idempotency-Key": idem } : {}), ...(version ? { "Stripe-Version": version } : {}) }), body: new URLSearchParams(params) });
     const d = await r.json();
     if (!r.ok) throw Object.assign(new Error(d?.error?.message ?? "Stripe error"), { status: r.status });
     return d;
@@ -99,6 +145,39 @@ export async function verifiedSimplePrice(item: SimpleItem, env: Env, f: Fetch =
   if (stripePriceMatches(p, { cents: d.cents, interval: d.interval })) return p.id;
   console.error("billing: price differs from the approved list", d.env, d.lookup);
   return null;
+}
+
+/** The price of a new license ($149, charged on the agency's decision), made in Stripe by the code, once: the founder said
+ *  yes to it on 2026-12-23. It is the one price the code makes, because without it nothing Placetta mainly sells could be
+ *  bought (every license fell back to "the team sends you a quote"). Exactly the approved amount and lookup key; one that
+ *  exists, active or archived, is never touched (an archived one still holds the key, and Stripe refuses the new one). */
+export async function ensureLicensePrice(env: Env, f: Fetch = fetch): Promise<"env" | "found" | "created" | "no_key"> {
+  const d = SIMPLE_PRICE_ENV.license;
+  if (!env("STRIPE_SECRET_KEY")) return "no_key";
+  if (env(d.env)) return "env";
+  if (await findByLookup(d.lookup, env, f)) return "found";
+  await client(env, f).post("prices", { currency: "usd", unit_amount: String(d.cents), lookup_key: d.lookup, nickname: "A new license, on the agency's decision",
+    "product_data[name]": "Placetta license, charged on the agency's decision", "product_data[statement_descriptor]": CARD_NAME, "metadata[placetta]": "1" }, `placetta-price-${d.lookup}-${d.cents}`);
+  return "created";
+}
+
+/** What a card statement says for the store plan and the rest of the list: a subscription's charge can't carry its own
+ *  words, so Stripe takes its product's. Only a product with none gets one; words someone wrote there stay. */
+export async function ensureCardNames(env: Env, f: Fetch = fetch): Promise<string[]> {
+  const out: string[] = [], s = client(env, f), seen = new Set<string>();
+  if (!env("STRIPE_SECRET_KEY")) return out;
+  for (const item of Object.keys(SIMPLE_PRICE_ENV) as SimpleItem[]) {
+    const d = SIMPLE_PRICE_ENV[item], id = env(d.env);
+    const p = (id ? await s.get(`prices/${encodeURIComponent(id)}`) : await findByLookup(d.lookup, env, f)) as { product?: string | { id: string } } | undefined;
+    const product = typeof p?.product === "string" ? p.product : p?.product?.id;
+    if (!product || seen.has(product)) continue;
+    seen.add(product);
+    const now = await s.get(`products/${encodeURIComponent(product)}`) as { statement_descriptor?: string | null };
+    if (now.statement_descriptor) continue;
+    await s.post(`products/${encodeURIComponent(product)}`, { statement_descriptor: CARD_NAME });
+    out.push(item);
+  }
+  return out;
 }
 
 /** Which item a Stripe price is: by the configured id, else by its lookup key. */
@@ -158,11 +237,56 @@ export async function ensureWebhook(env: Env, store: Store, url: string, f: Fetc
   return "created";
 }
 
+/* The ways customers can pay (the founder, 2026-12-21: Alipay, WeChat Pay and UnionPay for Chinese brands; ACH, bank
+   transfers with SWIFT wires and SEPA for companies; Apple Pay and Google Pay; everything paid out in USD). Placetta's
+   checkouts list no payment methods, so Stripe shows the ones switched on in the account's default payment method
+   configuration that fit each checkout: Alipay and WeChat Pay on one-time payments (not subscriptions), WeChat Pay for
+   consumers (visas), bank transfers where the checkout names a customer. On a US account each is charged in USD, the
+   customer seeing their own currency where the method shows one, and paid out in USD. UnionPay cards are cards.
+   ensurePaymentMethods turns each on, one at a time, so a method the account can't have yet (Stripe reviews Alipay and
+   WeChat Pay) doesn't stop the others; it changes nothing that is already on, and never turns anything off. */
+export const PAYMENT_METHODS = ["card", "apple_pay", "google_pay", "link", "alipay", "wechat_pay", "us_bank_account", "customer_balance", "sepa_debit", "ideal", "bancontact"] as const;
+export type MethodsResult = { config: string | null; on: string[]; turned_on: string[]; refused: { method: string; why: string }[] };
+export async function ensurePaymentMethods(env: Env, f: Fetch = fetch): Promise<MethodsResult> {
+  const out: MethodsResult = { config: null, on: [], turned_on: [], refused: [] };
+  if (!env("STRIPE_SECRET_KEY")) return out;
+  const s = client(env, f);
+  let list: { data?: Record<string, unknown>[] } | null = null;
+  try { list = await s.get("payment_method_configurations?limit=100"); }
+  catch (e) { if ((e as { status?: number }).status === 404) return out; throw e; }
+  const cfg = ((list?.data ?? []) as Record<string, unknown>[]).find((c) => c.is_default === true && !c.application && !c.parent) ?? null;
+  if (!cfg) return out;
+  out.config = String(cfg.id);
+  for (const m of PAYMENT_METHODS) {
+    const pref = (cfg[m] as { display_preference?: { preference?: string; value?: string } } | undefined)?.display_preference;
+    if (pref?.preference === "on" || pref?.value === "on") { out.on.push(m); continue; }
+    try {
+      await s.post(`payment_method_configurations/${encodeURIComponent(out.config)}`, { [`${m}[display_preference][preference]`]: "on" }, `placetta-pm-${out.config}-${m}-on`);
+      out.turned_on.push(m);
+    } catch (e) { out.refused.push({ method: m, why: (e as Error).message.slice(0, 160) }); }
+  }
+  return out;
+}
+/** At most once a day, and never in a payment's way: any failure is only logged. */
+export async function ensurePaymentMethodsDaily(env: Env, store: Store, f: Fetch = fetch, now = new Date()): Promise<MethodsResult | null> {
+  const day = now.toISOString().slice(0, 10);
+  if ((await store.get("payment_methods_day")) === day) return null;
+  try {
+    const r = await ensurePaymentMethods(env, f);
+    await store.set("payment_methods_day", day);
+    if (r.turned_on.length || r.refused.length) console.log("stripe: payment methods", JSON.stringify(r));
+    return r;
+  } catch (e) { console.error("stripe: payment methods", (e as Error).message.slice(0, 200)); return null; }
+}
+
 export type Health = {
   ok: boolean;
   checked_at: string;
   key: { set: boolean; mode: "live" | "test" | null };
   webhook: { exists: boolean; id: string | null; status: string | null; missing_events: string[]; how: string | null; error?: string };
+  payment_methods?: MethodsResult;
+  /** the $149 license price (ensureLicensePrice) and the products just given a card name (ensureCardNames) */
+  license_price?: string; card_names?: string[];
   secret: { stored: boolean; env: boolean };
   prices: { item: SimpleItem; lookup: string; found: boolean; ok: boolean; id: string | null }[];
   legacy_active: string[];
@@ -172,7 +296,7 @@ export type Health = {
 
 /** Is the key set, does the webhook exist with the right events, is the signing secret stored, are the prices found by
  *  lookup key at the approved amounts, and which legacy prices are still active in Stripe (to archive). With
- *  ensure=true it makes or repairs the webhook first (ensureWebhook). Never writes a price. */
+ *  ensure=true it makes or repairs the webhook first (ensureWebhook), and makes the $149 license price if there is none. */
 export async function billingHealth(env: Env, store: Store, url: string, o: { f?: Fetch; ensure?: boolean; now?: Date } = {}): Promise<Health> {
   const f = o.f ?? fetch;
   const key = env("STRIPE_SECRET_KEY") ?? "";
@@ -187,6 +311,12 @@ export async function billingHealth(env: Env, store: Store, url: string, o: { f?
   const s = client(env, f);
   if (o.ensure) {
     try { h.webhook.how = await ensureWebhook(env, store, url, f); } catch (e) { h.webhook.error = (e as Error).message.slice(0, 200); h.problems.push("Couldn't make the webhook: " + h.webhook.error); }
+  }
+  try { h.payment_methods = o.ensure ? await ensurePaymentMethods(env, f) : undefined; if (h.payment_methods?.refused.length) h.problems.push("Stripe refused payment methods: " + h.payment_methods.refused.map((r) => r.method).join(", ") + "."); }
+  catch (e) { h.problems.push("Couldn't read the payment methods: " + (e as Error).message.slice(0, 120)); }
+  if (o.ensure) {
+    try { h.license_price = await ensureLicensePrice(env, f); } catch (e) { h.problems.push("Couldn't make the $149 license price: " + (e as Error).message.slice(0, 120)); }
+    try { h.card_names = await ensureCardNames(env, f); } catch (e) { h.problems.push("Couldn't name the card charges: " + (e as Error).message.slice(0, 120)); }
   }
   h.secret.stored = !!(await store.get("webhook_secret"));
   try {

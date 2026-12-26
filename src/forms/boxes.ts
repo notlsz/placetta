@@ -25,7 +25,7 @@ export type Box =
     408-555-0142 (phone1, phone2, phone3: its three parts; phonelocal: 555-0142 after a printed area code), ein: an EIN
     as 12-3456789 (for boxes printed with the dashes in place). d1..d9: one digit of a number, for a form that prints
     each digit in its own box (the EIN and account numbers on Georgia's DOL-1N). */
-export type Pick = "street" | "city" | "state" | "zip" | "country" | "citystatezip" | "statezip" | "streetno" | "streetname" | "first" | "last" | "middle" | "mi" | "digits" | "head" | "tail" | "mm" | "dd" | "yyyy" | "yy" | "last1" | "date" | "phone" | "ein" | "phone1" | "phone2" | "phone3" | "phonelocal" | "ein1" | "ein2" | "zip5" | "zip4" | `line${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}` | `d${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
+export type Pick = "d1-6" | "d7-8" | "street" | "city" | "state" | "zip" | "country" | "citystatezip" | "statezip" | "streetno" | "streetname" | "first" | "last" | "middle" | "mi" | "digits" | "head" | "tail" | "mm" | "dd" | "yyyy" | "yy" | "last1" | "date" | "phone" | "ein" | "phone1" | "phone2" | "phone3" | "phonelocal" | "ein1" | "ein2" | "zip5" | "zip4" | `line${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}` | `d${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
 
 /** One line of a form as printed on its PDF: what Placetta asks, in English and Chinese. */
 export type MapLine = { id: string; line: string; en: string; zh: string; options?: string[]; hint?: { en: string; zh: string } };
@@ -185,6 +185,7 @@ function pick1(v: string, p: Pick): string {
     case "zip5": case "zip4": { const z = /(\d{5})(?:-(\d{4}))?\s*$/.exec(v.trim()); return z ? (p === "zip5" ? z[1] : z[2] ?? "") : ""; }
     // one digit of a number printed a digit to a box: empty when the number is shorter
     case "d1": case "d2": case "d3": case "d4": case "d5": case "d6": case "d7": case "d8": case "d9": return v.replace(/\D/g, "")[Number(p.slice(1)) - 1] ?? "";
+    case "d1-6": case "d7-8": { const d = v.replace(/\D/g, ""); return d.length === 8 ? (p === "d1-6" ? d.slice(0, 6) : d.slice(6)) : ""; }   // Georgia's account number, printed as six boxes and two
     case "line1": case "line2": case "line3": case "line4": case "line5": case "line6": case "line7": case "line8": case "line9":
       return v.split(/\n|;\s*/).map(x => x.trim()).filter(Boolean)[Number(p.slice(-1)) - 1] ?? "";
     case "mm": case "dd": case "yyyy": return date(v)?.[p] ?? "";
@@ -230,6 +231,20 @@ export function writeAnswers(map: FormMap, values: Record<string, string>, w: Wr
     for (const b of boxes) put(b, v, id);
   }
   return done;
+}
+
+/** pdf-lib's form with its boxes found by name in one look: pdf-lib reads every box of the form again for each line
+ *  written (Washington's application: 47 lines, 300 boxes). The first box of a name is the one that counts, as pdf-lib
+ *  has it. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function indexed<F extends { getFields(): any[]; getFieldMaybe(name: string): any }>(form: F): F {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let by: Map<string, any> | null = null;
+  form.getFieldMaybe = (name: string) => {
+    if (!by) { by = new Map(); for (const f of form.getFields()) { const n = f.getName(); if (!by.has(n)) by.set(n, f); } }
+    return by.get(name);
+  };
+  return form;
 }
 
 /** pdf-lib's form as a Writer: a box this revision doesn't have is skipped, never an error. With the document and an

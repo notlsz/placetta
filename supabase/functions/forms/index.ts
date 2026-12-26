@@ -8,6 +8,9 @@
 
 import { admin, CORS_HEADERS, HttpError, readBody, requireUser, serve } from "./shared.ts";
 import { allowed, fetchForm } from "./fetch.ts";
+// A form Placetta never mapped, worked out box by box (src/forms/newForm.ts, built by npm run build:agent): agent-run asks
+// here with the boxes it listed, so it doesn't carry the reader and its learned model (the 5 MB deploy limit).
+import { newFormDraft } from "./newform.js";
 
 const RATE_LIMIT = Math.max(1, Number(Deno.env.get("FORMS_PER_HOUR") ?? "60") || 60);
 
@@ -28,6 +31,18 @@ serve(async (req) => {
   }
 
   const body = await readBody(req);
+  // POST { action: "work_out", spots, labels, facts, apps, lang } with the monitor key: Odelia's server only
+  if (body.action === "work_out") {
+    if (!monitorKey) throw new HttpError("unauthorized", "Bad key.");
+    const list = <T,>(v: unknown, n: number): T[] => (Array.isArray(v) ? v.slice(0, n) : []) as T[];
+    const labels = body.labels && typeof body.labels === "object" ? body.labels as Record<string, string> : {};
+    const heads = body.heads && typeof body.heads === "object" ? body.heads as Record<string, string> : {};
+    const out = await (newFormDraft as (...a: unknown[]) => Promise<unknown>)(list(body.spots, 400), (w: string) => (typeof labels[w] === "string" ? labels[w].slice(0, 300) : undefined),
+      { facts: list(body.facts, 400), apps: list(body.apps, 300) }, body.lang === "zh" ? "zh" : "en",
+      (w: string) => (typeof heads[w] === "string" ? heads[w].slice(0, 120) : undefined),
+      body.known && typeof body.known === "object" && !Array.isArray(body.known) ? body.known : null);
+    return new Response(JSON.stringify(out), { headers: { ...CORS_HEADERS, "Content-Type": "application/json" } });
+  }
   const url = allowed(String(body.url ?? ""));
   if (!url) throw new HttpError("bad_request", "Only official government forms (https, .gov) can be fetched.", "只能获取政府官方表格（https、.gov）。");
   const got = await fetchForm(url);

@@ -15,7 +15,9 @@ import { proofCurrent } from "./plan/ask";
  * ------------------------------------------------------------------ */
 
 /** One thing a tool read in this run. keys: words a reply would use to talk about it (a form's number, title, agency). */
-export type Used = { kind: "form" | "page" | "doc"; label: string; url?: string; keys?: string[]; form?: string };
+export type Used = { kind: "form" | "page" | "doc"; label: string; url?: string; keys?: string[]; form?: string;
+  /** a sentence code found on the page in this run (read_web quotes), the day, and the link that opens the page at it */
+  quote?: string; read?: string; mark?: string };
 
 const host = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
 const official = (url: string) => /\.(gov|mil)$/.test(host(url)) || /\.[a-z]{2}\.us$/.test(host(url)) || /^(sccgov\.org|acgov\.org|sfgov\.org|nyc\.gov|santaclaracounty\.gov|ochealthinfo\.com|houstonpermittingcenter\.org|houstonhealth\.org|cityofirvine\.gov|sanjoseca\.gov)$/.test(host(url));
@@ -55,6 +57,14 @@ export function usedBy(tool: string, input: Record<string, unknown>, out: unknow
       return [...list(o.routes).map(x => obj(x).source), obj(o.who_may_advise).source].filter(isUrl).map(u => page(u as string));
     case "license_rules":
       return list(o.licenses).flatMap(x => [obj(x).apply_at, ...list(obj(x).facts).map(f => obj(f).source)]).filter(isUrl).slice(0, 6).map(u => page(u as string));
+    case "read_web": {
+      // the sentences checked against their pages come first, each with its words; then the pages that spoke to the question
+      const day = s(o.read_on, 10), ok = (x: Record<string, unknown>) => isUrl(x.url) && typeof x.lines === "string" && x.lines.includes("<untrusted-data") || isUrl(x.url) && typeof x.text === "string";
+      return [...list(o.quotes).map(obj).filter(q => q.on_page === true && isUrl(q.url)).map(q => ({ ...page(q.url as string), quote: s(q.quote, 400), read: day, ...(isUrl(q.link) ? { mark: q.link } : {}) })),
+        ...[...list(o.found), ...list(o.pages)].map(obj).filter(ok).map(x => page(x.url as string, s(x.title)))];
+    }
+    case "use_browser":
+      return isUrl(o.url) && !o.error ? [page(o.url, s(o.title))] : [];
     case "appeal_case":
       return [...list(o.sources).map(x => obj(x).url), o.source].filter(isUrl).map(u => page(u as string));
     case "inspection_guide":
@@ -92,14 +102,22 @@ export const citedPages = (cited: { url: string; title?: string }[]): Used[] => 
 
 /** Keep each thing once (a form looked up twice, a page fetched and cited). */
 export function addUsed(into: Used[], more: Used[]): Used[] {
-  for (const u of more) if (!into.some(x => x.kind === u.kind && (u.url ? x.url === u.url : x.label === u.label))) into.push(u);
+  for (const u of more) {
+    const had = into.find(x => x.kind === u.kind && (u.url ? x.url === u.url : x.label === u.label));
+    if (!had) into.push(u);
+    else if (u.quote && !had.quote) Object.assign(had, { quote: u.quote, read: u.read, ...(u.mark ? { mark: u.mark } : {}) });   // read first, its sentence checked after
+  }
   return into;
 }
 
+/** An amount in any country's money, written with its code (CHF 320, 5,000 THB): with only $ ¥ £ € and "dollars" here, a
+ *  fee quoted in the money of most countries went out with no source beside it (test:agent "read_web", 2026-12-23). */
+const CODED = /\b(?:AED|AFN|ALL|AMD|ANG|AOA|ARS|AUD|AWG|AZN|BAM|BBD|BDT|BGN|BHD|BIF|BMD|BND|BOB|BRL|BSD|BTN|BWP|BYN|BZD|CAD|CDF|CHF|CLP|CNY|RMB|COP|CRC|CUP|CVE|CZK|DJF|DKK|DOP|DZD|EGP|ERN|ETB|EUR|FJD|GBP|GEL|GHS|GMD|GNF|GTQ|GYD|HKD|HNL|HTG|HUF|IDR|ILS|INR|IQD|IRR|ISK|JMD|JOD|JPY|KES|KGS|KHR|KMF|KRW|KWD|KYD|KZT|LAK|LBP|LKR|LRD|LSL|LYD|MAD|MDL|MGA|MKD|MMK|MNT|MOP|MRU|MUR|MVR|MWK|MXN|MYR|MZN|NAD|NGN|NIO|NOK|NPR|NZD|OMR|PAB|PEN|PGK|PHP|PKR|PLN|PYG|QAR|RON|RSD|RUB|RWF|SAR|SBD|SCR|SEK|SGD|SLE|SOS|SRD|SZL|THB|TJS|TMT|TND|TOP|TRY|TTD|TWD|TZS|UAH|UGX|USD|UYU|UZS|VND|VUV|WST|XAF|XCD|XOF|XPF|YER|ZAR|ZMW) ?\d|\d ?(?:AED|AUD|BRL|CAD|CHF|CNY|RMB|CZK|DKK|EGP|EUR|GBP|HKD|HUF|IDR|ILS|INR|JPY|KES|KRW|MAD|MXN|MYR|NGN|NOK|NZD|PEN|PHP|PLN|QAR|RON|RUB|SAR|SEK|SGD|THB|TRY|TWD|UAH|USD|VND|XAF|XOF|ZAR)\b|[₹₩₫₺₴₦₱฿₡₲₸₼₾₪] ?\d|\d ?[₹₩₫₺₴₦₱฿₸₼₾₪]/;
 /** A reply that states a rule, a fee, a deadline or a requirement (what an agency asks, by when, for how much). */
 export function statesRule(text: string): boolean {
   const t = text.replace(/\s+/g, " ");
   if (!t.trim() || /^no changes\.?$/i.test(t.trim())) return false;
+  if (CODED.test(t)) return true;
   return /[$¥£€]\s?\d|\b\d[\d,.]* ?(usd|dollars?)\b|\bfees?\b|\bfree\b|\bdue\b|\bdeadline|\bexpir|\bwithin \d+ (business )?(days|weeks|months)|\b(takes|usually|processing) (about |around )?\d+|\b(must|required|requires|require)\b|\bneeds? to (be|file|have|get|register|apply|renew|pass)\b|\bhas to\b|\bby (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b20\d\d-\d\d-\d\d\b/i.test(t)
     || /费用|规费|收费|免费|截止|到期|续期|必须|要求|规定|办理时间|工作日|天内|周内|美元/.test(t);
 }
@@ -109,7 +127,7 @@ export function statesRule(text: string): boolean {
 export function pick(used: Used[], reply: string): Used[] {
   const said = reply.toLowerCase();
   const mentions = (u: Used) => (u.keys ?? []).some(k => k && k.length > 2 && said.includes(k.toLowerCase()));
-  const pages = used.filter(u => u.kind === "page").sort((a, b) => Number(official(b.url!)) - Number(official(a.url!)));
+  const pages = used.filter(u => u.kind === "page").sort((a, b) => Number(!!b.quote) - Number(!!a.quote) || Number(official(b.url!)) - Number(official(a.url!)));
   const forms = used.filter(u => u.kind === "form");
   const named = forms.filter(mentions);
   const docs = used.filter(u => u.kind === "doc");
@@ -149,7 +167,8 @@ export function formQuote(f: OfficialForm | undefined, url: string, on = today()
  *  channel), each with its quote and read date when the registry has them. */
 export const sourceLinks = (reply: string, used: Used[], on = today()): Cite[] =>
   statesRule(reply) ? pick(used, reply).filter(u => u.url).map(u => ({
-    title: u.kind === "form" ? u.label : host(u.url!), url: u.url!,
+    title: u.kind === "form" ? u.label : host(u.url!), url: u.mark ?? u.url!,
+    ...(u.kind === "page" && u.quote ? { quote: u.quote, read: u.read || on } : {}),
     ...(u.kind === "form" ? formQuote(u.form ? formById(u.form) : undefined, u.url!, on) : {}),
     keys: [...new Set([...(u.keys ?? []), ...(u.kind === "page" ? [host(u.url!)] : [])].filter(k => k && k.length > 2))],
   })) : [];

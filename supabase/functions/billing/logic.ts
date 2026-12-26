@@ -5,7 +5,7 @@ import { allowanceOf, approvalMatches, filingKindOf, filingModeOf, IN_PLAN, quot
 import { moduleById, moduleFactsOf, moduleQuantity, moduleQuote, type ModuleId, type ModuleQuote } from "../../../src/modules.ts";
 import { hqQuote, type BillTo } from "../../../src/hqPlan.ts";
 import { validTerm } from "../../../src/contract.ts";
-import { planNameOf, planTerms, type PlanInterval, PUBLISHED, storePlanItemOf, licenseQuoteLine, licenseTierOf, MODULE_PRICES, moduleStripeCents, moduleStripeInterval, OWNER_PRICE_ENV, SIMPLE, SIMPLE_PRICE_ENV, stripePriceMatches, TERM_PRICE_ENV, termYearCents, tierUsd,
+import { planCheckoutText, planDescription, planNameOf, planTerms, type PlanInterval, PUBLISHED, storePlanItemOf, licenseQuoteLine, licenseTierOf, MODULE_PRICES, moduleStripeCents, moduleStripeInterval, OWNER_PRICE_ENV, SIMPLE, SIMPLE_PRICE_ENV, stripePriceMatches, TERM_PRICE_ENV, termYearCents, tierUsd,
   type LicenseQuote, type LicenseTier, type SimpleItem } from "../../../src/pricing.ts";
 import { DEST } from "../file/destinations.ts";
 import { itemOf } from "../_shared/stripe_catalog.ts";
@@ -213,15 +213,31 @@ export function planIntervalOf(v: unknown): PlanInterval | null {
 
 /** The Stripe Checkout for the store plan: one price for every store, the plan named by its interval, and the renewal
  *  terms the person agreed to kept on the session and the subscription. */
-export function planCheckoutParams(o: { ws: string; back: string; price: string; qty: number; interval: PlanInterval; consentAt: string }): Record<string, string> {
+export function planCheckoutParams(o: { ws: string; back: string; price: string; qty: number; interval: PlanInterval; consentAt: string; lang?: "en" | "zh" }): Record<string, string> {
   const plan = planNameOf(o.interval), terms = planTerms(o.interval, o.qty).en;
   return {
+    // Stripe's headline is the total for every store; the line above its button says what one store costs first
+    "custom_text[submit][message]": planCheckoutText(o.interval, o.qty)[o.lang === "zh" ? "zh" : "en"],
+    "subscription_data[description]": planDescription(o.interval),
     // the session id comes back with the person, so the app confirms the plan at once (action "confirm")
     mode: "subscription", success_url: `${o.back}?billing=success&session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${o.back}?billing=cancel`, client_reference_id: o.ws,
     "metadata[workspace_id]": o.ws, "metadata[plan]": plan, "metadata[interval]": o.interval, "metadata[renewal_consent]": o.consentAt,
     ...(o.interval === "year" ? { "metadata[term_years]": "1" } : {}), "metadata[renewal_terms]": terms,
     "subscription_data[metadata][workspace_id]": o.ws, "subscription_data[metadata][plan]": plan, "subscription_data[metadata][interval]": o.interval,
     "line_items[0][price]": o.price, "line_items[0][quantity]": String(o.qty),
+  };
+}
+
+/** The store plan started straight on a saved card (billing plan_checkout, one tap): the subscription the Checkout
+ *  would make, with the same metadata and terms; error_if_incomplete so a card that needs the bank's check or is
+ *  refused leaves nothing open, and the person goes to Checkout instead. */
+export function planSubscriptionParams(o: { ws: string; price: string; qty: number; interval: PlanInterval; consentAt: string }): Record<string, string> {
+  const plan = planNameOf(o.interval);
+  return {
+    "items[0][price]": o.price, "items[0][quantity]": String(o.qty), payment_behavior: "error_if_incomplete", off_session: "true",
+    description: planDescription(o.interval),
+    "metadata[workspace_id]": o.ws, "metadata[plan]": plan, "metadata[interval]": o.interval, "metadata[renewal_consent]": o.consentAt,
+    "metadata[renewal_terms]": planTerms(o.interval, o.qty).en, ...(o.interval === "year" ? { "metadata[term_years]": "1" } : {}),
   };
 }
 

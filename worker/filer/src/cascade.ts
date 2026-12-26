@@ -7,6 +7,7 @@
 //                  guard refused, or the same action twice on a page that didn't change
 //                  a page with a CAPTCHA or an identity question the person just cleared, or that asks one in its words
 //                  a deficiency, correction or status page being read
+//                  a page she has to look at (sight.ts): drawn on a canvas, unnamed boxes, or a step that just failed
 // Each tier fails over through the vendors (llm.ts tierSeats: Gemini, OpenRouter, Muse) on errors and usage limits.
 // The guards (guards.ts, run.ts exec) apply to whatever is chosen, whichever tier chose it: a strong model gets no more
 // room than a fast one. The hand-back messages a person reads stay the fixed, bilingual ones (guards.ts mustStop): a
@@ -18,7 +19,7 @@ import { isFinal, mustStop, type PageState } from "./guards.ts";
 import type { CallCost, ModelTier, ToolCall, ToolDef } from "./llm.ts";
 
 export type Why =
-  | "review" | "final_submit" | "captcha" | "identity" | "deficiency"     // the page itself
+  | "sight" | "review" | "final_submit" | "captcha" | "identity" | "deficiency"     // the page itself
   | "need_person" | "invalid_call" | "guard" | "repeat";                  // the fast model's answer on it
 
 const REVIEW = /\b(review|summary|preview|verify (your|the) (information|application|entries|answers|details)|confirm (your|the) (information|application|details|entries)|before you submit|check your answers)\b/i;

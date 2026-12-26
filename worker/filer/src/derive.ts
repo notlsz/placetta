@@ -47,6 +47,26 @@ export function dateOf(value: string): Ymd | null {
   return null;
 }
 
+export type DateOrder = "mdy" | "dmy";
+const SAYS_MDY = /(?<![\p{L}])mm?\s*[\/.\-]\s*dd?(?![\p{L}])|month\s*[\/,]\s*day|月\s*[\/／]\s*日/iu, SAYS_DMY = /(?<![\p{L}])(dd?|jj?|tt?|gg?)\s*[\/.\-]\s*mm?(?![\p{L}])|day\s*[\/,]\s*month|日\s*[\/／]\s*月/iu;
+/** Which comes first in an approved date whose own numbers don't say (03/08/2025), the month or the day: what the line it
+ *  was approved in says ("Date of birth (mm/dd/yyyy)", "出生日期（月/日/年）"), else how the agency it goes to reads it. Null:
+ *  nobody can tell, and it goes in no box for one part of a date. Until 2026-12-23 every such date was refused there,
+ *  whatever the line said: one approved date in three, on every form with a box each for the month, day and year. */
+export function dateOrder(f: { label: { en: string; zh?: string }; order?: DateOrder | null }, site?: string): DateOrder | null {
+  if (f.order) return f.order;
+  const says = `${f.label.en} ${f.label.zh ?? ""}`, m = SAYS_MDY.test(says), d = SAYS_DMY.test(says);
+  return m !== d ? (m ? "mdy" : "dmy") : siteCountry(site) === "US" || US_HOSTS.test(site ?? "") ? "mdy" : null;
+}
+/** Hosts that only carry US agencies' forms, under names that don't say so. */
+const US_HOSTS = /^https?:\/\/([a-z0-9-]+\.)*(accela\.com|citizenserve\.com|mygovernmentonline\.org|tylerhost\.net|tylerportico\.com|viewpointcloud\.com|permiteyes\.us)([:\/]|$)/i;
+/** An approved line's date, read in its order when its numbers leave two. */
+export function dateIn(f: { label: { en: string; zh?: string }; value: string; order?: DateOrder | null }, site?: string): Ymd | null {
+  const t = dateOf(f.value); if (t) return t;
+  const m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(f.value.trim()), o = m ? dateOrder(f, site) : null;
+  return m && o ? (o === "mdy" ? ymd(+m[3], +m[1], +m[2]) : ymd(+m[3], +m[2], +m[1])) : null;
+}
+
 const pad = (n: number) => String(n).padStart(2, "0");
 /** An English month's name, in full or as the three letters forms print ("Sept" is not one). */
 const monthName = (m: number, form: "long" | "short") => { const n = EN_MONTHS[m - 1]; const w = form === "short" ? n.slice(0, 3) : n; return w[0].toUpperCase() + w.slice(1); };
@@ -99,7 +119,21 @@ function periodless(ws: string[]): string[] {
 const words = (s: string) => s.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 /** A field's words with any period's part word taken out ("fiscal year", "year end", "day care", "tag number"). */
 const dateWords = (s: string) => periodless(words(s));
-const said = (c: FieldText) => [c.label, c.name, c.id, c.hint].filter(Boolean).join(" ");
+/** A box's name in the page's code, read for words only a person wrote. Most of what stands there is the site's own
+ *  machinery, and it was read as English: every box on an Accela portal is "ctl00_PlaceHolderMain_…", so its "holder" made
+ *  each name box somebody else's, on hundreds of US city and county permit sites; and "q12y" was twelve years (the gym's
+ *  portals, 2026-12-23). What frameworks put in front goes, and so does a letter or two with a number. */
+const MACHINE = /(?:^|(?<=[_\-:.$]))(?:ctl\d+|(?:content)?place_?holder\w*?(?=[_$]|$)|main_?content|cph\w*?(?=[_$]|$)|wt\d+|wt(?:main)?content|j_idt?\d+|cdk|mat|mdc|mui|rc|ant|el|frm|form\d*|aspnetform|headlessui|react-select|combobox-(?:input|button|label))(?=[_\-:.$]|$)/gi;
+const plainKept = new Map<string, string>();
+export function plainName(raw: string | undefined): string {
+  if (!raw) return "";
+  const had = plainKept.get(raw); if (had !== undefined) return had;
+  const out = raw.replace(MACHINE, "").split(/[_\-:.$[\]]+/).filter((t) => t && !(/^[a-z]{0,2}\d+[a-z]{0,2}$/i.test(t) && !/^(dd|mm|yy|dt)\d+$/i.test(t))).join("_");
+  if (plainKept.size > 5000) plainKept.clear();
+  plainKept.set(raw, out);
+  return out;
+}
+const said = (c: FieldText) => [c.label, plainName(c.name), plainName(c.id), c.hint].filter(Boolean).join(" ");
 /** The label without what's in brackets: "Day (1 or 2 digits)" is "Day". */
 const bare = (label: string) => label.replace(/\([^)]*\)/g, " ").replace(/[:：*]/g, " ").trim();
 
@@ -111,7 +145,7 @@ const kindOf = (w: string): DatePart | null => (DAY.has(w) ? "day" : MONTH.has(w
 export function datePart(c: FieldText): DatePart | null {
   if (c.type === "date") return null;
   // its own words first; the hint only for a box whose own words name no part ("Enter 1 or 2 digits for the day")
-  const own0 = dateWords([c.label, c.name, c.id].filter(Boolean).join(" "));
+  const own0 = dateWords([c.label, plainName(c.name), plainName(c.id)].filter(Boolean).join(" "));
   const all = own0.some(kindOf) ? own0 : dateWords(said(c));
   const kinds = new Set(all.map(kindOf).filter((k): k is DatePart => !!k));
   if (kinds.size !== 1) return null;
@@ -394,8 +428,11 @@ function monthNames(m: number): string[] {
 }
 export function partRenderings(t: Ymd, part: DatePart, c: FieldText): string[] {
   const text = said(c);
-  if (part === "day") return [String(t.d), pad(t.d)];
-  if (part === "month") return [String(t.m), pad(t.m), ...monthNames(t.m)];
+  // typed into a box of its own, two digits, as every form's own check takes it; as it is where the form's example is
+  // ("For example: 4 28 1986") and in a list, where the option's own words decide
+  const two2 = (n: number) => (c.tag === "select" || /(?<!\d)[1-9] [0-3]?\d \d{4}(?!\d)/.test(text) ? [String(n), pad(n)] : [pad(n), String(n)]);
+  if (part === "day") return two2(t.d);
+  if (part === "month") return [...two2(t.m), ...monthNames(t.m)];
   const ey = eraYear(t, text);
   if (ERAS.some((e) => text.includes(e.name))) return ey === null ? [] : [String(ey)];
   const two = words(text).includes("yy") && !words(text).includes("yyyy") || c.max === 2;
@@ -635,7 +672,7 @@ const REST = /^(the )?(phone |tel[eé]fono |telefon )?(number|numero|número|num
 /** "Phone (include area code)", "Telefon mit Vorwahl": the whole number, area code and all. */
 const INCL = /(incl\w*|with|inkl\w*|mit|con|com|avec|plus)\.?\s+(the\s+|local\s+|der\s+|il\s+|el\s+|o\s+|le\s+)?(area|vorwahl|prefisso|prefijo|ddd|lada|c[oó]digo|indicatif)/i;
 /** What a box says of itself: its label without what's in brackets, its name and id (a hint says how, not what). */
-const ownSaid = (c: FieldText) => [bare(c.label), c.name, c.id].filter(Boolean).join(" ");
+const ownSaid = (c: FieldText) => [bare(c.label), plainName(c.name), plainName(c.id)].filter(Boolean).join(" ");
 
 type TelPart = "tel" | "tel_cc" | "tel_area" | "tel_local" | "tel_prefix" | "tel_line";
 const indexIn = (c: FieldText, page: FieldText[]) => { const i = page.indexOf(c); return i >= 0 ? i : page.findIndex((x) => !!c.selector && x.selector === c.selector); };
@@ -858,7 +895,7 @@ const FAMILY = W("last name|last names|lastname|lname|last nm|surname|surnames|s
 
 /** The box's own words, without numbering ("3. Prénom(s)" is "prénom") or what's in brackets. */
 const nameWords = (c: FieldText) => {
-  const w = words([bare(c.label), c.name, c.id].filter(Boolean).join(" "));
+  const w = words([bare(c.label), plainName(c.name), plainName(c.id)].filter(Boolean).join(" "));
   while (w.length > 1 && /^(\d+|[a-z])$/.test(w[0])) w.shift();
   return w.join(" ");
 };
@@ -998,7 +1035,7 @@ export function wholeNameBox(c: FieldText): "given_first" | "family_first" | "la
   // таковое имеется)"), is part of the whole name: a name without one is the whole of it (blind world set 8, Belarus)
   const whole = (t: string) => FAMILY_FIRST_WHOLE.test(t) ? t.replace(PATRONYMIC, " ") : t;
   if (NAME_NOT.test(whole(label)) || NAME_NOT.test(whole(hint))) return null;
-  const own = [label, c.name, c.id].filter(Boolean).join(" ");
+  const own = [label, plainName(c.name), plainName(c.id)].filter(Boolean).join(" ");
   // a declarant writes their whole name in the order the line asks for it ("JE SOUSSIGNE (NOM ET PRENOM)": the French
   // order, surname first), and given names first where it asks for none
   if (declarantBox(c)) return FAMILY_FIRST_WHOLE.test(own) ? "family_first" : "given_first";
@@ -1032,7 +1069,7 @@ function signerBox(c: FieldText, page: FieldText[]): boolean {
  *  label in two languages may ("Nom et Prénom / Name & surname"). */
 function composedRenderings(n: Composed, c: FieldText, page?: FieldText[]): string[] {
   const order = wholeNameBox(c) ?? (page && signerBox(c, page) ? "given_first" : null) ?? (personByRole(c, page ?? [c]) ? "given_first" : null);
-  const own = [c.label, c.name, c.id].filter(Boolean).join(" ");
+  const own = [c.label, plainName(c.name), plainName(c.id)].filter(Boolean).join(" ");
   // a business's whole name ("Full Name of Enterprise") is no person's, unless it names the person's role in it
   if (!order || (NAMES_BUSINESS.test(own) && !PERSON_ROLE.test(own) && !BUSINESS_PERSON.test(own))) return [];
   // nor is another person's: a box for a shareholder's or a secretary's name takes no director's parts
@@ -1507,7 +1544,7 @@ const UNIT_NO = /\b(suite|ste|apt|apartment|unit|room|rm|flat|floor)\.?\s*(numbe
 
 const ownLabel = (c: FieldText) => {
   const b = bare(c.label ?? "");
-  const t = /[\p{L}〒]/u.test(b) ? b : /[\p{L}〒]/u.test(c.label ?? "") ? (c.label ?? "").replace(/[()[\]:：*]/g, " ") : [c.name, c.id].filter(Boolean).join(" ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_\-.]/g, " ");
+  const t = /[\p{L}〒]/u.test(b) ? b : /[\p{L}〒]/u.test(c.label ?? "") ? (c.label ?? "").replace(/[()[\]:：*]/g, " ") : [plainName(c.name), plainName(c.id)].filter(Boolean).join(" ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_\-.]/g, " ");
   return t
     // "Place, for the UK this will be your town and county": an example for one country, not the box's part
     .replace(/,?\s*for (the |a |an )?[^,]{1,30}?,?\s*this (will be|is|would be) (your|the) [^,]*$/iu, "")
@@ -3099,6 +3136,10 @@ const ALSO: Partial<Record<Kind, Kind[]>> = { country: ["address"] };
 /** Whether the box names the kinds of value it takes and this approved value is of none of them. */
 function kindMisfits(f: { label: { en: string }; value: string }, c: FieldText, site?: string): boolean {
   if (c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? "")) return false;
+  // one part of an address approved on its own goes in the box for that part: "94607" approved as "ZIP code" was read as a
+  // bare number and refused in "ZIP code" (the gym, 2026-12-23)
+  const part = addressBox({ label: f.label.en });
+  if (part && ONE_PART.has(part) && addressBox(c) === part) return false;
   const v = valueKinds(f);
   if (!v.size) return false;
   const b = boxKinds(c, site);
@@ -3429,14 +3470,14 @@ export function readingsFor(p: Payload, c: FieldText, page: FieldText[] = [c], s
 
 /** What a recorded step types now (run.ts replay): the same part of the same approved value, written for the field as
  *  it is on this run's page. Null when the page no longer asks for that part, or asks for it differently. */
-export function deriveValue(approved: string, part: Part, c: FieldText, page: FieldText[] = [c], site?: string): string | null {
-  const r = recordedRenderings(approved, part, c, page, site);
+export function deriveValue(approved: string, part: Part, c: FieldText, page: FieldText[] = [c], site?: string, order?: DateOrder | null): string | null {
+  const r = recordedRenderings(approved, part, c, page, site, order);
   return r?.values.find((_, i) => (r.parts?.[i] ?? r.part) === part) ?? null;
 }
 
 /** For a dropdown, the option to pick: the one option that is a rendering of the recorded part. */
-export function derivedOption(approved: string, part: Part, c: FieldText, page: FieldText[] = [c], site?: string): string | null {
-  const r = recordedRenderings(approved, part, c, page, site);
+export function derivedOption(approved: string, part: Part, c: FieldText, page: FieldText[] = [c], site?: string, order?: DateOrder | null): string | null {
+  const r = recordedRenderings(approved, part, c, page, site, order);
   const values = r?.values.filter((_, i) => (r.parts?.[i] ?? r.part) === part) ?? [];
   if (!values.length) return null;
   const hits = (c.options ?? []).filter((o) => values.some((x) => same(x, o)));
@@ -3445,10 +3486,10 @@ export function derivedOption(approved: string, part: Part, c: FieldText, page: 
 
 /** The renderings of a recorded part: an amount's or an ID number's from that kind of value alone (an EIN also reads as
  *  a phone number when nothing says whose field it was). */
-const recordedRenderings = (approved: string, part: Part, c: FieldText, page: FieldText[], site?: string) =>
+const recordedRenderings = (approved: string, part: Part, c: FieldText, page: FieldText[], site?: string, order?: DateOrder | null) =>
   part === "num" || part.startsWith("id") ? numberRenderingsFor({ label: { en: "" }, value: approved }, c, site, part, page)
     : part === "country" || part === "yesno" || part === "choice" || part === "web" || part === "position" ? wordRenderingsFor({ label: { en: "" }, value: approved }, c, site, part, page)
-    : renderingsFor({ label: { en: "" }, value: approved }, c, page, site);
+    : renderingsFor({ label: { en: "" }, value: approved, order }, c, page, site);
 
 const PART_NAME: Record<Part, string> = { date: "as the form writes dates", day: "day", month: "month", year: "year", tel: "as the form writes numbers", tel_cc: "country code", tel_area: "area code", tel_local: "number without the area code", tel_prefix: "first three digits", tel_line: "last four digits",
   name_given: "first name", name_given_middle: "first and middle names", name_middle: "middle name", name_initial: "middle initial", name_family: "last name", name_family_suffix: "last name and suffix", name_family2: "second surname", name_suffix: "suffix", name_last_first: "last name first", name_whole: "full name", name_position: "full name and position",
@@ -3457,8 +3498,8 @@ const PART_NAME: Record<Part, string> = { date: "as the form writes dates", day:
 
 /** The ways an approved value may be written into this field, with the part each one covers (`parts`, where they differ
  *  from `part`: a given-names box may take "Robert" or "Robert J."). */
-function renderingsFor(f: { label: { en: string }; value: string }, c: FieldText, page: FieldText[], site?: string, v?: string): { part: Part; values: string[]; parts?: Part[] } | null {
-  const t0 = dateOf(f.value);
+function renderingsFor(f: { label: { en: string; zh?: string }; value: string; order?: DateOrder | null }, c: FieldText, page: FieldText[], site?: string, v?: string): { part: Part; values: string[]; parts?: Part[] } | null {
+  const t0 = dateIn(f, site);
   if (t0) {
     if (dateMisfits(f.label.en, c)) return null;
     // a date picker's value is ISO whatever its label says; any other box, in the calendar it writes
@@ -3580,13 +3621,13 @@ function countRenderings(value: string, label: string, c: FieldText): string[] {
 
 /** Whether the review page shows this approved date or number, in a way that can't be another one: the value itself,
  *  what this run typed for it, the date in a form that reads one way, or the phone number's digits in order. */
-export function shownOnPage(value: string, pageText: string, typed: string[] = []): boolean {
+export function shownOnPage(value: string, pageText: string, typed: string[] = [], order?: DateOrder | null): boolean {
   const text = pageText.replace(/\s+/g, " ").toLowerCase();
   // whole: 5/5/2026 is not shown by 15/5/2026, nor 415-555-0134 by 415-555-01345
   const esc = (x: string) => x.trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const whole = (x: string) => !!x.trim() && new RegExp(`(?<![\\p{N}a-z])${esc(x)}(?![\\p{N}a-z])`, "u").test(text);
   if (typed.some(whole)) return true;
-  const t = dateOf(value);
+  const t = dateIn({ label: { en: "" }, value, order });
   if (t) return dateRenderings(t, "free").some(whole);
   const nm = nameOf(value);
   if (nm) return [`${nm.family}, ${[nm.given, nm.middle, nm.suffix].filter(Boolean).join(" ")}`, `${nm.family} ${[nm.given, nm.middle].filter(Boolean).join(" ")}`].some(whole);

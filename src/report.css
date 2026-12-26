@@ -1,13 +1,26 @@
-/* The license report (src/LicenseReport.tsx): a paper on the app's mist. The PDF (src/reportPdf.ts) draws the same paper. */
+/* The license report (src/LicenseReport.tsx): a paper on the app's mist. The PDF (src/reportPdf.ts) draws the same paper.
+
+   Dec 17 (the founder: "same as report page it looks like shit. make it look exceptional like anthropic.com, sierra.ai,
+   and devin.ai"). The bare paper of Dec 3 had nothing for the eye to land on: a title and four numbers in grey on
+   ivory, and on the landing page's small picture of it, almost nothing at all. Now the paper has a cover, the one
+   solid block on it: ink, with the business in ivory serif, where and when, and the answer (the sentence, the bar,
+   the four numbers) inside it. Everything under the cover is still bare: no rule, no card, no box behind a license.
+   And a license is one line across: its words, where it stands, the fee, each in its own column, so the badges line
+   up down the page and the fees end on the paper's edge.
+
+   Dec 17, second pass (the founder: "Looks like shit. Design it like apple, airbnb, anthropic"). The ink cover read as
+   a dashboard card. What this is, is a document someone hands to a landlord, so it now looks like one: a white sheet on
+   a grey desk, as Apple's Pages and Preview show a page, with the paper's own margins. On it, one hue: the bar in ink
+   and its tint, the four numbers in the serif, where each license stands in plain colored words, not badges. */
 
 /* The paper's own palette: warm ivory, near-black ink, a serif for the title, the headings and the large numbers. */
-.lr-root { --lr-bg: #FAF9F5; --lr-card: #FFFFFF; --lr-fill: #F0EEE6; --lr-line: #E8E6DC; --lr-ink: #141413; --lr-ink2: #5E5D59; --lr-ink3: #87867F;
+.lr-root { --lr-desk: #EFEEE9; --lr-bg: #FAF9F5; --lr-card: #FFFFFF; --lr-fill: #F0EEE6; --lr-line: #E8E6DC; --lr-ink: #141413; --lr-ink2: #5E5D59; --lr-ink3: #87867F;
   --lr-ok-bg: #E4ECDB; --lr-ok: #3D5A27; --lr-mv-bg: #DCE7F3; --lr-mv: #2C5282; --lr-need-bg: #F7E1D6; --lr-need: #9C4221; --lr-td-bg: #EDEBE3; --lr-td: #5E5D59;
   --lr-head: "Newsreader", "Newsreader Georgia", "Newsreader Times", "Newsreader Noto", "Newsreader DejaVu", "Iowan Old Style", Georgia, "Noto Serif SC", "Songti SC", serif; --lr-head-w: 500; --lr-head-ls: -.02em;
-  position: fixed; inset: 0; z-index: 80; overflow-y: auto; background: var(--lr-bg); color: var(--lr-ink); outline: none; -webkit-overflow-scrolling: touch; }
+  position: fixed; inset: 0; z-index: 80; overflow-y: auto; background: var(--lr-desk); color: var(--lr-ink); outline: none; -webkit-overflow-scrolling: touch; }
 /* The bar: one line, every control 38px tall (the house field height) on the same centre line (the founder's alignment rule). Nearly opaque, so
    the paper scrolling under it never reads through as ghost text. Nothing in it wraps. */
-.lr-bar { position: sticky; top: 0; z-index: 2; background: color-mix(in srgb, var(--lr-bg) 94%, transparent); backdrop-filter: saturate(1.4) blur(20px); -webkit-backdrop-filter: saturate(1.4) blur(20px); }
+.lr-bar { position: sticky; top: 0; z-index: 2; background: color-mix(in srgb, var(--lr-desk) 94%, transparent); backdrop-filter: saturate(1.4) blur(20px); -webkit-backdrop-filter: saturate(1.4) blur(20px); }
 .lr-bar-in { max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 12px; min-height: 64px; box-sizing: border-box; }
 .lr-bar-t { flex: none; font-size: 15px; font-weight: 600; margin-right: 4px; color: var(--lr-ink); white-space: nowrap; line-height: 38px; }
 .lr-loc { flex: 0 1 320px; min-width: 160px; }
@@ -20,8 +33,8 @@
 .lr-acts { display: inline-flex; align-items: center; gap: 8px; }
 .lr-langs button { white-space: nowrap; }
 .lr-bar .icbtn.close { margin-left: 2px; }
-.lr-bar .seg { margin: 0; padding: 3px; background: var(--lr-fill); box-shadow: none; }
-.lr-root .pill.quiet { background: var(--lr-fill); color: var(--lr-ink); box-shadow: none; }
+.lr-bar .seg { margin: 0; padding: 3px; background: rgba(20, 20, 19, .06); box-shadow: none; }
+.lr-root .pill.quiet { background: #FFFFFF; color: var(--lr-ink); box-shadow: 0 0 0 1px rgba(20, 20, 19, .08); }
 .lr-root .pill.ink { background: var(--lr-ink); }
 /* the two downloads: the same height, icon and words centered on one line */
 .lr-dl { display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
@@ -32,11 +45,17 @@
 /* The paper. One column on its own ground, and the bare minimum on it (the founder, 2026-12-03: "no horizontal line",
    "stop using too many bentos, only bare minimum"). Nothing is ruled and nothing is boxed: no line under a heading or
    between rows, no panel, no card. Space does the dividing, and the one drawn thing is the progress bar. */
-.lr-paper { max-width: 760px; margin: 0 auto; padding: 64px 24px 120px; color: var(--lr-ink); font-variant-numeric: tabular-nums; }
+.lr-paper { box-sizing: border-box; max-width: 860px; margin: 24px auto 96px; padding: 72px 80px 88px; border-radius: 6px; background: #FFFFFF;
+  box-shadow: 0 0 0 1px rgba(20, 20, 19, .05), 0 1px 2px rgba(20, 20, 19, .04), 0 30px 60px -30px rgba(20, 20, 19, .22); color: var(--lr-ink); font-variant-numeric: tabular-nums; }
 .lr-zh { display: block; font-size: .9em; color: var(--lr-ink2); font-family: var(--zh); font-weight: 400; letter-spacing: 0; text-transform: none; }
 
+/* the cover: ink, a little wider than the words under it so its text starts on the paper's own left edge. Inside it
+   the paper's greys are the cover's ivories, and the bar's two colors are their light versions */
+/* the cover is the top of the sheet: no block of its own (the sheet is the one drawn thing) */
+.lr-cover { margin: 0; padding: 0; }
+
 /* the head: whose paper this is, the business large, then where and when */
-.lr-brand { margin: 0 0 72px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--lr-ink3); }
+.lr-brand { margin: 0 0 64px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--lr-ink3); }
 .lr-brand b { font-family: var(--lr-head); font-size: 22px; font-weight: var(--lr-head-w); color: var(--lr-ink); letter-spacing: -.01em; }
 .lr-brand .lr-zh { display: inline; margin-left: 8px; font-size: 1em; color: inherit; }
 .lr-brand > span { text-align: right; }
@@ -53,12 +72,13 @@
 
 /* the answer, bare: the sentence; how far along, as one bar; the four numbers in the same serif and the same size;
    then what the numbers don't say, in a sentence */
-.lr-sum { margin: 64px 0 0; }
+.lr-sum { margin: 56px 0 0; }
+.lr-after { margin: 40px 0 0; }
 .lr-big { margin: 0; font-family: var(--lr-head); font-size: 40px; line-height: 1.12; font-weight: var(--lr-head-w); letter-spacing: -.02em; }
 .lr-big .lr-zh { font-family: var(--lr-head); font-size: .52em; margin-top: 8px; }
-.lr-prog { display: flex; gap: 4px; height: 12px; margin: 28px 0 0; }
-.lr-prog i { display: block; flex-basis: 0; min-width: 12px; border-radius: 6px; }
-.lr-prog .ok { background: var(--lr-ok); } .lr-prog .mv { background: var(--lr-mv); } .lr-prog .td { background: #E4E1D6; }
+.lr-prog { display: flex; gap: 3px; height: 6px; margin: 28px 0 0; border-radius: 3px; overflow: hidden; }
+.lr-prog i { display: block; flex-basis: 0; min-width: 6px; }
+.lr-prog .ok { background: var(--lr-ink); } .lr-prog .mv { background: rgba(20, 20, 19, .34); } .lr-prog .td { background: rgba(20, 20, 19, .08); }
 .lr-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 36px 0 0; }
 .lr-figs > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .lr-figs dd { margin: 0; font-family: var(--lr-head); font-size: 48px; line-height: 1; font-weight: var(--lr-head-w); letter-spacing: -.025em; color: var(--lr-ink); }
@@ -67,14 +87,14 @@
 .lr-figs dt .lr-zh { font-size: .92em; }
 .lr-both .lr-figs dt { align-items: flex-start; } .lr-both .lr-figs dt .lr-sw { margin-top: 5px; }
 .lr-sw { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--lr-ink3); }
-.lr-sw.ok { background: var(--lr-ok); } .lr-sw.mv { background: var(--lr-mv); } .lr-sw.td { background: #C9C6B9; }
+.lr-sw.ok { background: var(--lr-ink); } .lr-sw.mv { background: rgba(20, 20, 19, .34); } .lr-sw.td { background: rgba(20, 20, 19, .12); }
 /* every location's count, taken apart: name on the left, "approved of total" on the right, no rules between */
-.lr-parts { margin: 36px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.lr-parts { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .lr-parts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
 .lr-parts dt { min-width: 0; font-size: 16px; line-height: 1.45; color: var(--lr-ink); }
 .lr-parts dd { margin: 0; flex: none; font-size: 15px; line-height: 1.45; color: var(--lr-ink2); text-align: right; }
 .lr-parts .lr-zh { font-size: .9em; }
-.lr-lede { margin: 32px 0 0; font-size: 16px; line-height: 1.55; color: var(--lr-ink2); text-wrap: pretty; }
+.lr-lede { margin: 24px 0 0; font-size: 16px; line-height: 1.55; color: var(--lr-ink2); text-wrap: pretty; }
 
 /* each level: a serif heading with its count in the same face, then its licenses on the bare paper. A license is its
    words on the left; where it stands as a badge, then the fee under it, on the right, both ending on the paper's edge.
@@ -85,7 +105,8 @@
 .lr-sec-note { margin: 10px 0 0; max-width: 560px; font-size: 15px; line-height: 1.5; color: var(--lr-ink3); text-wrap: pretty; }
 .lr-sec-note .lr-zh { margin-top: 2px; }
 .lr-list { display: flex; flex-direction: column; gap: 34px; margin-top: 30px; }
-.lr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main chip" "main fee"; grid-template-rows: auto 1fr; gap: 8px 32px; align-items: start; break-inside: avoid; page-break-inside: avoid; }
+.lr-row { display: grid; grid-template-columns: minmax(0, 1fr) 132px 158px; grid-template-areas: "main chip fee"; gap: 8px 16px; align-items: center; break-inside: avoid; page-break-inside: avoid; }
+.lr-both .lr-row { grid-template-columns: minmax(0, 1fr) 216px 150px; }
 .lr-main { grid-area: main; min-width: 0; }
 .lr-main h3 { margin: 0; font-size: 18px; font-weight: 550; line-height: 1.4; letter-spacing: -.01em; color: var(--lr-ink); }
 .lr-sub { margin: 3px 0 0; font-size: 15px; line-height: 1.45; color: var(--lr-ink2); }
@@ -93,15 +114,21 @@
 .lr-note.warn { color: var(--lr-need); }
 .lr-a { color: inherit; text-decoration: none; }
 .lr-a:hover { color: var(--lr-ink); text-decoration: underline; text-decoration-color: #C9C6B9; text-underline-offset: 3px; }
-.lr-chip { grid-area: chip; justify-self: end; display: inline-flex; align-items: center; min-height: 28px; padding: 3px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 500; line-height: 1.3; white-space: nowrap; background: var(--lr-td-bg); color: var(--lr-td); }
-.lr-chip.ok { background: var(--lr-ok-bg); color: var(--lr-ok); } .lr-chip.mv { background: var(--lr-mv-bg); color: var(--lr-mv); } .lr-chip.need { background: var(--lr-need-bg); color: var(--lr-need); }
+/* where a license stands: words in their tone, no badge (as on the Licenses page) */
+.lr-chip { grid-area: chip; justify-self: start; display: inline-flex; align-items: center; font-size: 14.5px; font-weight: 500; line-height: 1.35; white-space: nowrap; color: var(--lr-ink3); }
+.lr-chip.ok { color: var(--lr-ink2); } .lr-chip.mv { color: var(--lr-ink); } .lr-chip.need { color: #B4541A; }
 .lr-chip .lr-zh { display: inline; margin-left: 6px; font-size: .95em; color: inherit; }
-.lr-fee { grid-area: fee; justify-self: end; max-width: 220px; font-size: 14.5px; line-height: 1.4; color: var(--lr-ink2); text-align: right; }
+.lr-paper:not(.lr-both) .lr-fee { white-space: nowrap; }
+.lr-fee { grid-area: fee; justify-self: end; max-width: 100%; font-size: 14.5px; line-height: 1.4; color: var(--lr-ink2); text-align: right; }
 .lr-fee.lr-date { color: var(--lr-ink); font-weight: 500; }
 .lr-none { margin: 26px 0 0; color: var(--lr-ink2); font-size: 16px; }
 
 .lr-foot { margin-top: 88px; font-size: 13px; line-height: 1.6; color: var(--lr-ink3); max-width: 640px; }
 .lr-foot p { margin: 0 0 8px; }
+
+/* under 860 there is no room beside the paper for the cover to be wider than it by its whole padding: it is wider
+   by a little, and its words sit in from the paper's edge, as on a phone */
+@media (max-width: 920px) { .lr-paper { margin: 16px 16px 80px; padding: 56px 48px 72px; } }
 
 /* a tablet's bar: the title and Close on the first line, the controls on the second */
 /* a tablet's bar: what this is, the downloads and Close on the first line; which location and which language on the
@@ -126,14 +153,16 @@
   .lr-bar .seg.lr-langs button { flex: 1 1 0; justify-content: center; padding: 0 8px; }
   .lr-dock { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--lr-bg) 86%, transparent); backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px); }
   .lr-dock .lr-dl { flex: 1 1 0; min-height: 44px; height: 44px; font-size: 15px; }
-  .lr-paper { padding: 28px 16px 48px; }
-  .lr-brand { margin-bottom: 44px; }
+  .lr-paper { padding: 16px 16px 48px; }
+  .lr-paper { margin: 8px 8px 24px; padding: 32px 20px 40px; border-radius: 10px; }
+  .lr-after { margin-top: 28px; }
+  .lr-brand { margin-bottom: 40px; }
   .lr-head h1 { font-size: 40px; }
   .lr-co { font-size: 14px; margin-bottom: 10px; }
   .lr-meta { margin-top: 18px; }
-  .lr-sum { margin-top: 44px; }
+  .lr-sum { margin-top: 36px; }
   .lr-big { font-size: 30px; }
-  .lr-prog { margin-top: 22px; height: 10px; }
+  .lr-prog { margin-top: 22px; }
   .lr-prog i { border-radius: 5px; }
   .lr-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 16px; margin-top: 28px; }
   .lr-figs dd { font-size: 40px; }
@@ -143,7 +172,7 @@
   .lr-lv > h2 > span { font-size: 19px; }
   .lr-list { gap: 32px; margin-top: 24px; }
   /* a license on a phone: its words on top, then where it stands and the fee on one line, on the paper's two edges */
-  .lr-row { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "main main" "chip fee"; grid-template-rows: auto auto; gap: 12px; align-items: center; }
+  .lr-row, .lr-both .lr-row { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "main main" "chip fee"; grid-template-rows: auto auto; gap: 12px; align-items: center; }
   .lr-main h3 { font-size: 17px; }
   .lr-chip { justify-self: start; }
   .lr-fee { max-width: none; }
@@ -158,16 +187,18 @@
   .lr-root { position: static; overflow: visible; --lr-bg: #fff; background: #fff; }
   .lr-bar, .lr-dock { display: none !important; }
   .lr-paper { max-width: none; margin: 0; padding: 0; }
+  .lr-paper { box-shadow: none; border-radius: 0; }
+  .lr-after { margin-top: 18px; }
   .lr-brand { margin-bottom: 28px; }
   .lr-head h1 { font-size: 40px; }
   .lr-sum { margin-top: 26px; }
   .lr-big { font-size: 24px; } .lr-figs dd { font-size: 28px; } .lr-figs { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; margin-top: 22px; }
-  .lr-prog { margin-top: 14px; height: 7px; } .lr-lede { margin-top: 16px; font-size: 12px; }
+  .lr-prog { margin-top: 14px; height: 5px; } .lr-lede { margin-top: 16px; font-size: 12px; }
   .lr-lv { margin-top: 30px; } .lr-lv > h2 { font-size: 20px; break-after: avoid; page-break-after: avoid; }
   .lr-lv > h2 > span { font-size: 15px; }
   .lr-list { gap: 16px; margin-top: 14px; }
-  .lr-row { grid-template-columns: minmax(0, 1fr) auto !important; grid-template-areas: "main chip" "main fee" !important; }
-  .lr-main h3 { font-size: 13px; } .lr-sub { font-size: 11.5px; } .lr-note { font-size: 11px; } .lr-fee { font-size: 11.5px; } .lr-chip { font-size: 11px; min-height: 22px; justify-self: end !important; }
+  .lr-row { grid-template-columns: minmax(0, 1fr) 120px 120px !important; grid-template-areas: "main chip fee" !important; }
+  .lr-main h3 { font-size: 13px; } .lr-sub { font-size: 11.5px; } .lr-note { font-size: 11px; } .lr-fee { font-size: 11.5px; } .lr-chip { font-size: 11px; }
   .lr-a { color: inherit; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

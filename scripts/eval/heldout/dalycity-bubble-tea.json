@@ -163,7 +163,7 @@
       "source": "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement",
       "match": "(building permit|tenant improvement|build-?out).*(daly city)|(daly city).*(building permit|tenant improvement|build-?out)",
       "agencyMatch": "daly city",
-      "quote": "Restaurant applications require a set of plans reviewed and approved by the San Mateo County Health Department."
+      "quote": "Restaurant applications require a set of plans reviewed and approved by the San Mateo County Health Department"
     },
     {
       "key": "ca-workers-comp",

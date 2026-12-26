@@ -217,7 +217,9 @@ function report(FORMS, D, L, selfStep = () => undefined, A = null) {
   // "specialist": no destination Placetta has checked, and not the owner's own form (TEAM_ONLY) or a traveller's visa: a
   // Placetta specialist files it by hand (supabase/functions/file/logic.ts whiteGlove), so the card says so
   const ownApp = L.OWN_APPLICATION ?? /^visa-/;
-  const kind = (r) => (r.d?.notReady ? "notReady" : !r.d && !TEAM_ONLY[r.f.id] && !ownApp.test(r.f.id) ? "specialist" : r.route);
+  // a site only the owner may sign in to (ID.me, Login.gov): "Odelia files online" was on the cards of two IRS forms
+  // she would have handed back (2026-12-24, logic.ts weSaidWeFile)
+  const kind = (r) => (r.d?.notReady ? "notReady" : !r.d && !TEAM_ONLY[r.f.id] && !ownApp.test(r.f.id) ? "specialist" : r.route === "portal" && A?.accountOf?.(r.d) === "individual" ? "team" : r.route);
   for (const r of [...rows, ...abroad]) if (r.d?.notReady && !r.d.portal && !r.d.email && !r.d.fax && !r.d.mail) problems.push(`${r.f.id}: notReady on a destination with no channel`);
   const byId = [...rows, ...abroad.filter((r) => kind(r) !== "team")].map((r) => [r.f.id, kind(r)]).sort(([a], [b]) => a.localeCompare(b));
   const routesJson = "{\n" + byId.map(([id, r]) => `${JSON.stringify(id)}: ${JSON.stringify(r)}`).join(",\n") + "\n}\n";

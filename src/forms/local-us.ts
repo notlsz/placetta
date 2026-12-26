@@ -127,6 +127,12 @@ export const LOCAL_US: OfficialForm[] = [
     how: B("Apply online at least six weeks before opening, with your business account, location ID and federal tax ID, once a certified food safety manager is on staff.", "在开业前至少六周在线申请，需提供商业账户、营业地点编号和联邦税号，并已有一名持证食品安全经理。"),
     url: "https://sf.gov/get-health-permit-open-restaurant-bar-or-other-retail-food-location", info: "https://www.sfdph.org/dph/EH/Food/Permits/default.asp",
     fee: 470, feeNote: B("$470 application fee with the first inspection. The annual restaurant license fee is waived as of 2026.", "申请费 470 美元，含首次检查。自 2026 年起餐厅年度执照费豁免。"), checked: "page", fields: [],
+    // the Treasurer & Tax Collector bills the health department's licences once a year (its Licenses and Permits page
+    // names Public Health first among the departments it collects for, and says a licence whose fee is waived to $0
+    // still gets its certificate); the department's fee schedule lists restaurants under "Annual License Fees" for
+    // the licence year April 1 to March 31 (read 2026-12-23). The permit page itself states no term.
+    renews: B("Every year by March 31.", "每年 3 月 31 日前。"),
+    renewsProof: { quote: "License renewal fees are due on March 31 each year.", read: "https://sftreasurer.org/business/taxes-fees/licenses-and-permits", checked: "2026-12-23" },
   },
   {
     id: "sf-sign", form: "Sign and awning permit (PermitSF)", title: B("Sign and awning permit", "招牌及雨篷许可"),
@@ -804,6 +810,12 @@ export const LOCAL_US: OfficialForm[] = [
     how: B("After the rough plumbing, pre-final and final inspections (book each at least 48 hours ahead), complete the permit application; the permit is issued once the fees are paid.", "完成管道粗验、预终检和终检（每次至少提前 48 小时预约）后填写许可申请，缴清费用即签发许可证。"),
     url: "https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/", info: "https://deh.acgov.org/operations-assets/docs/plancheck/plan_check.pdf",
     fee: null, feeNote: B("Set by the county's fee schedule.", "按县收费表计算。"), checked: "page", fields: [],
+    // the department's billing page calls its permit fees annual, with no proration, and names food and beverage
+    // establishments first among the programs it bills (read 2026-12-16); the plan check guide, the food FAQ, the fee
+    // schedule and the change of ownership guide state no term and no day, so no date is read from this line and
+    // Odelia asks for the one printed on the permit
+    renews: B("Every year, by the date printed on the permit.", "每年续期，日期以许可证所印为准。"),
+    renewsProof: { quote: "Annual Permit Fees are non-refundable and non-transferrable to new owners or new locations.", read: "https://health.alamedacountyca.gov/billing-fees-permits/", checked: "2026-12-16" },
   },
 
   /* ------------------------------------------------- Sacramento and Sacramento County ------------------------------------------------- */
@@ -856,8 +868,8 @@ export const LOCAL_US: OfficialForm[] = [
     id: "sea-business-license", form: "Seattle Business License Tax Certificate (FileLocal)", title: B("Seattle business license tax certificate", "西雅图营业执照税证书"),
     agency: B("City of Seattle Finance, License and Tax Administration", "西雅图市财政局执照与税务管理处"), level: "city", where: "SEA", segments: [R, T, S, W], method: "online", order: 50,
     how: B("Apply online through FileLocal once the business has its Washington UBI number, or mail the paper application with payment. A physical business location is required; a P.O. box doesn't count.", "取得华盛顿州 UBI 号码后通过 FileLocal 在线申请，或将纸质申请连同付款邮寄。须有实际营业地址，邮政信箱不算。"),
-    url: "https://www.filelocal-wa.gov/Default_FileLocal.aspx", pdf: "https://www.seattle.gov/documents/Departments/CityFinance/Business%20Licenses/BLTC%20Application%20Packet-2026%20rate.pdf", info: "https://www.seattle.gov/licenses",
-    fee: 73, feeNote: B("$73 in the first year (half if you start July 1 or later); after that $73 to $3,210 by the prior year's Seattle taxable revenue, plus $10 for each branch (2026 rates).", "首年 73 美元（7 月 1 日及以后开业减半）；之后按上一年西雅图应税收入为 73 至 3,210 美元，每个分店另加 10 美元（2026 年费率）。"),
+    url: "https://www.filelocal-wa.gov/Default_FileLocal.aspx", pdf: "https://www.seattle.gov/documents/Departments/CityFinance/Business%20Licenses/BLTC%20Application%20Packet-2026%20rate.pdf", year: 2026, info: "https://www.seattle.gov/licenses",
+    fee: 76, feeNote: B("$76 in the first year for a store that opens in 2027 (half if it opens July 1 or later; in 2026 it was $73); after that $76 to $3,355 by the prior year's Seattle taxable revenue, plus $10 for each branch.", "2027 年开业的首年 76 美元（7 月 1 日及以后开业减半；2026 年为 73 美元）；之后按上一年西雅图应税收入为 76 至 3,355 美元，每个分店另加 10 美元。"),
     takes: B("Online, the license can usually be printed 2 to 3 business days after payment; by mail it takes one to six weeks.", "在线申请通常在付款后 2 至 3 个工作日内可打印执照；邮寄需一至六周。"), takesDays: 5,
     takesSource: SRC17("https://www.seattle.gov/licenses"),
     renews: B("Every year; all certificates expire December 31.", "每年续期；所有证书于 12 月 31 日到期。"), checked: "page", fields: [],
@@ -1167,7 +1179,7 @@ export const LOCAL_US: OfficialForm[] = [
   {
     id: "va-vec", form: "VEC FC-27 Report to Determine Liability", title: B("Unemployment insurance employer registration", "失业保险雇主登记"),
     agency: B("Virginia Employment Commission", "弗吉尼亚州就业委员会"), level: "state", where: "VA", segments: [R, T, S, W], needs: { employees: true }, method: "online", order: 60,
-    how: B("A business with employees in Virginia must by law register with the VEC: online through iFile and iReg, or by mailing the FC-27.", "在弗吉尼亚州雇有员工的企业依法须向就业委员会登记：通过 iFile 和 iReg 在线办理，或邮寄 FC-27 表。"),
+    how: B("A business with employees in Virginia must by law register with the VEC: online through Employer Self Service (ESS), or by mailing the FC-27.", "在弗吉尼亚州雇有员工的企业依法须向就业委员会登记：通过雇主自助服务系统（Employer Self Service，ESS）在线办理，或邮寄 FC-27 表。"),
     url: "https://vec.virginia.gov/tax-filing-registration", pdf: "https://vec.virginia.gov/sites/default/files/documents/fc_27new.pdf", info: "https://vec.virginia.gov/node/382",
     fee: null, feeNote: NO_FEE, checked: "page", fields: [],
   },
@@ -1330,7 +1342,14 @@ export const LOCAL_US: OfficialForm[] = [
     how: B("Every business operating in the city needs one, after its Certificate of Use. Apply online with the EIN and, for a restaurant, the state food service license; the city emails an invoice, and the interim receipt comes by email once it's paid. A Miami-Dade County receipt is needed as well.", "在市内经营的每家企业都须办理，须先取得使用证。在线申请时提供 EIN，餐厅还须提供州餐饮服务执照；市政府通过电子邮件寄送账单，付款后通过电子邮件发送临时收据。另须办理迈阿密戴德县营业税收据。"),
     url: "https://us.openforms.com/Form/98a6acf3-a616-4139-857d-68f4d9a4e51e", info: "https://www.miami.gov/Business/Business-Tax-Receipt-BTR",
     fee: null, takes: B("The city doesn't publish how long approval takes; the interim receipt is emailed after payment.", "市政府未公布审批时间；付款后通过电子邮件发送临时收据。"), takesDays: null,
-    takesSource: SRC17("https://www.miami.gov/Business/Business-Tax-Receipt-BTR"), checked: "page", fields: [],
+    takesSource: SRC17("https://www.miami.gov/Business/Business-Tax-Receipt-BTR"), checked: "page",
+    // the city's own guide for new businesses (Human Services, ACCESS Miami: "Renewing Your Business Tax Receipt", read
+    // 2026-12-24 with WebFetch and found there by the re-read's own reader): every receipt ends on September 30, and
+    // one renewed late pays 10% for October. The receipt page itself (and its new address, /Business-Licenses/Business-Licensing/
+    // Get-a-Business-Tax-Receipt-BTR) states no term.
+    renews: B("Every year by September 30.", "每年 9 月 30 日前。"),
+    renewsProof: { quote: "All Business Tax Receipts expire on September 30th.", read: "https://www.miami.gov/files/assets/public/v/1/document-resources/pdf-docs/human-services/miami-business-solutions-guide_508.pdf", checked: "2026-12-24" },
+    fields: [],
     after: [
       { form: "mia-cu", label: B("Certificate of Use issued", "已取得使用证") },
       { form: "fl-dbpr", label: B("State food service license, for a restaurant", "州餐饮服务执照（餐厅）") },
@@ -1550,7 +1569,7 @@ export const LOCAL_US: OfficialForm[] = [
     id: "pla-food-permit", form: "Food Service / Liquid Waste Generator Application (Jan. 2026)", title: B("Food establishment permit", "食品经营场所许可证"),
     agency: B("City of Plano Environmental Health and Sustainability", "普莱诺市环境卫生与可持续发展局"), level: "city", where: "PLA", segments: [R, T], needs: { food: true }, method: "pdf_mail", order: 76,
     how: B("Email the completed application to EnvHealth@Plano.gov with the owner's government ID, the Texas Sales and Use Tax Permit, the menu and the Certified Food Manager Certificate (an LLC adds its articles). The fee is paid by card over the phone or by check; the business may not open before its Certificate of Occupancy is issued.", "将填好的申请连同业主政府身份证件、德州销售与使用税许可证、菜单和注册食品经理证书（LLC 另附公司章程）发送至 EnvHealth@Plano.gov。费用通过电话刷卡或支票缴纳；取得占用证前不得开业。"),
-    url: "https://www.plano.gov/food-permits", info: "https://content.civicplus.com/api/assets/tx-plano/c39480c6-84db-4e2c-b253-d47e9ef3f83a",
+    url: "https://www.plano.gov/food-permits", pdf: "https://www.plano.gov/asset/71719162-74ec-449d-b745-9b6b1a479b12", info: "https://content.civicplus.com/api/assets/tx-plano/c39480c6-84db-4e2c-b253-d47e9ef3f83a",
     fee: null, feeNote: B("$240 to $640 for a food establishment by type, $295 to $750 for a retail food store (Resolution 2025-8-1(R)).", "食品经营场所按类型 240 至 640 美元，零售食品店 295 至 750 美元（第 2025-8-1(R) 号决议）。"), checked: "page", fields: [],
     // the application's own list (Jan. 2026): "copies of the Owner's government issued ID ..., Texas Sales and Use Tax
     // Permit, menu, and Certified Food Manager Certificate ... All Limited Liability Companies must provide a copy of

@@ -1,7 +1,7 @@
 // node --test scripts/agent-ready.test.mjs: the Markdown copies and the feeds (scripts/agent-ready.mjs) on a small built site.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { run, toMarkdown } from "./agent-ready.mjs";
@@ -35,9 +35,13 @@ test("every indexed page gets its copy and the links; the feeds carry news first
   page("/hidden.html", "Hidden", "2026-10-22", '<meta name="robots" content="noindex">');
   mkdirSync(join(d, "app"), { recursive: true }); writeFileSync(join(d, "app", "index.html"), "<html><head></head><body>app</body></html>");
   const r = run(d);
-  assert.equal(r.pages, 5);
-  assert.match(readFileSync(join(d, "guides/nyc/tea.md"), "utf8"), /^# Tea in NYC\n\nSource: https:\/\/www\.placetta\.com\/guides\/nyc\/tea\.html\nLast changed: 2026-10-20\n\n> About Tea in NYC\n\n# Tea in NYC\n\nBody of Tea in NYC\.\n$/);
-  assert.match(readFileSync(join(d, "guides/nyc/tea.html"), "utf8"), /<link rel="alternate" type="text\/markdown" href="\/guides\/nyc\/tea\.md">\n<link rel="alternate" type="application\/atom\+xml"[^>]*href="\/feed\.xml">\n/);
+  // the guides get no copy (16,000 pages on a host that takes 20,000 files: Cloudflare dropped them and every guide's link
+  // answered 404, docs/LESSONS.md 2026-12-18), and name none; they still name the feed
+  assert.equal(r.pages, 3);
+  assert.ok(!existsSync(join(d, "guides/nyc/tea.md")) && !existsSync(join(d, "guides/zh/nyc/tea.md")), "no Markdown copy of a guide");
+  assert.match(readFileSync(join(d, "guides/nyc/tea.html"), "utf8"), /canonical[^>]*>\n<link rel="alternate" type="application\/atom\+xml"[^>]*href="\/feed\.xml">\n/);
+  assert.ok(!readFileSync(join(d, "guides/nyc/tea.html"), "utf8").includes("text/markdown"), "a guide names no Markdown copy");
+  assert.match(readFileSync(join(d, "news/funding/index.md"), "utf8"), /^# Funding\n\nSource: https:\/\/www\.placetta\.com\/news\/funding\/\nLast changed: 2026-06-21\n\n> About Funding\n\n# Funding\n\nBody of Funding\.\n$/);
   assert.ok(readFileSync(join(d, "help/team/invite/index.md"), "utf8").includes("Body of Invite."));
   // a page that leaves out </head> still gets its links
   writeFileSync(join(d, "x.html"), '<html><title>X</title><link rel="canonical" href="https://www.placetta.com/x.html"><body><main><p>x</p></main>'); run(d);
@@ -47,6 +51,9 @@ test("every indexed page gets its copy and the links; the feeds carry news first
   const atom = readFileSync(join(d, "feed.xml"), "utf8");
   assert.deepEqual([...atom.matchAll(/<entry>\n<title>([^<]*)</g)].map(m => m[1]), ["Invite", "Tea in NYC", "Funding"]);
   assert.match(atom, /<updated>2026-10-21T00:00:00Z<\/updated>/);
+  // the feed names a Markdown copy only where there is one: the help article's, not the guide's
+  assert.match(atom, /<link rel="alternate" type="text\/markdown" href="https:\/\/www\.placetta\.com\/help\/team\/invite\/index\.md"\/>/);
+  assert.equal([...atom.matchAll(/type="text\/markdown"/g)].length, 2, "Invite and Funding, not Tea in NYC");
   const rss = readFileSync(join(d, "rss.xml"), "utf8");
   assert.equal([...rss.matchAll(/<item>/g)].length, 3);
   assert.match(rss, /<guid isPermaLink="true">https:\/\/www\.placetta\.com\/news\/funding\/<\/guid>/);

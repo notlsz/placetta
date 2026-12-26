@@ -1,6 +1,7 @@
 // Reads an agent reply aloud with an Azure neural voice (free tier: 500,000 characters a month).
 // Members only, short texts only, and a daily per-workspace character cap so the free tier lasts.
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
+import { unpaid } from "../_shared/paid.ts";
 import { accessRpc, WORKS } from "../_shared/access.ts";
 import { zdrAllows } from "../_shared/zdr.ts";
 import { callModel } from "../_shared/llm.ts";
@@ -99,7 +100,9 @@ async function member(req: Request, ws: string): Promise<Response | null> {
   if (access === "sso_required") return fail(401, "sso_required", "Your company requires single sign-on. Sign in with SSO to continue.");
   if (access === "age_required") return fail(403, "age_required", "Confirm you are 18 or older to continue. Sign in again to answer.");
   if (!WORKS.has(access)) return fail(403, "forbidden", "This isn't your workspace.");
-  return null;
+  // paid customers only: hearing and editing a dictation cost money
+  const no = await unpaid(admin, ws);
+  return no ? fail(no.status, no.code, no.message) : null;
 }
 async function budgetLeft(ws: string, need: number): Promise<boolean> {
   const today = new Date().toISOString().slice(0, 10);
@@ -319,6 +322,8 @@ Deno.serve(async (req) => {
   if (access === "sso_required") return fail(401, "sso_required", "Your company requires single sign-on. Sign in with SSO to continue.");
   if (access === "age_required") return fail(403, "age_required", "Confirm you are 18 or older to continue. Sign in again to answer.");
   if (!WORKS.has(access)) return fail(403, "forbidden", "This isn't your workspace.");
+  const no = await unpaid(admin, ws);
+  if (no) return fail(no.status, no.code, no.message);
   const today = new Date().toISOString().slice(0, 10);
   const { data: usage } = await admin.from("agent_usage").select("tts_chars").eq("workspace_id", ws).eq("day", today).maybeSingle();
   if ((usage?.tts_chars ?? 0) + text.length > DAILY_CHARS) return fail(429, "rate_limited", "Today's voice limit is reached.");

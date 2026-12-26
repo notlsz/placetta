@@ -224,7 +224,11 @@ function Detail({ f, me, onChange }: { f: api.QueueRow; me: string; onChange: ()
 
       <section className="q-steps">
         <h3>{closed ? (lang === "zh" ? "结果" : "Outcome") : lang === "zh" ? "办理" : "Work it"}</h3>
-        {f.status === "requested" && <Pill kind="ink" onClick={() => void act({ status: "in_progress", assigned_to: me }, lang === "zh" ? "已接手" : "Started")}>{lang === "zh" ? "接手办理" : "Start this filing"}</Pill>}
+        {f.status === "requested" && <Pill kind="ink" onClick={() => void act({ status: "in_progress", assigned_to: me }, lang === "zh" ? "已接手" : "Started").then(ok => {
+          // the owner had been told nobody had started and could send it (file/logic.ts gloveLate): it is the team's again on
+          // their card too, so it is never sent twice
+          if (ok && f.agent_state === "needs_you") return agent("take_over");
+        })}>{lang === "zh" ? "接手办理" : "Start this filing"}</Pill>}
         {closed ? (
           <div className={"q-done" + (f.status === "accepted" ? " good" : "")}>
             <b>{f.status === "accepted" ? (lang === "zh" ? "机构已批准" : "Approved by the agency") : f.status === "rejected" ? (lang === "zh" ? "被机构退回" : "Returned by the agency") : (lang === "zh" ? "客户已取消" : "Canceled by the customer")}</b>

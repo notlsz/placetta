@@ -166,8 +166,10 @@ const ZIP: Record<string, ZipRow> = {
 };
 const ZIP_STATE: Record<string, string> = { "30": "GA", "31": "GA", "97": "OR" };
 
-/** Chinese names for the places in the table (and the states they're in), so "加州罗兰岗" reads as Rowland Heights, CA. */
-const ZH_CITY: Record<string, string> = {
+/** Chinese names for the places in the table (and the states they're in), so "加州罗兰岗" reads as Rowland Heights, CA. The
+ *  first screen's reader (src/plan/line.ts, zhTown) reads them too: every US city the website offers is here or in
+ *  ZH_CITIES (src/geo/zhCities.ts), held by npm run test:places. */
+export const ZH_CITY: Record<string, string> = {
   // a town whose Chinese name holds a bigger city's comes first, since the first name found wins (北拉斯维加斯 holds 拉斯维加斯)
   迈阿密海滩: "Miami Beach, FL", 北拉斯维加斯: "North Las Vegas, NV", 南旧金山: "South San Francisco, CA",
   罗兰岗: "Rowland Heights, CA", 哈仙达岗: "Hacienda Heights, CA", 钻石吧: "Diamond Bar, CA", 核桃市: "Walnut, CA", 圣盖博: "San Gabriel, CA", 阿凯迪亚: "Arcadia, CA", 阿卡迪亚: "Arcadia, CA",
@@ -178,6 +180,10 @@ const ZH_CITY: Record<string, string> = {
   李堡: "Fort Lee, NJ", 爱迪生: "Edison, NJ", 泽西市: "Jersey City, NJ", 普莱诺: "Plano, TX", 糖城: "Sugar Land, TX", 休斯顿: "Houston, TX", 达拉斯: "Dallas, TX",
   德卢斯: "Duluth, GA", 亨德森: "Henderson, NV", 拉斯维加斯: "Las Vegas, NV", 贝尔维尤: "Bellevue, WA", 西雅图: "Seattle, WA", 昆西: "Quincy, MA", 波士顿: "Boston, MA",
   罗克维尔: "Rockville, MD", 洛克维尔: "Rockville, MD", 费尔法克斯: "Fairfax, VA", 安嫩代尔: "Annandale, VA",
+  // the rest of the US cities the website has guides for (2026-12-24)
+  华盛顿特区: "Washington, DC", 坦帕: "Tampa, FL", 奥兰多: "Orlando, FL", 萨克拉门托: "Sacramento, CA", 沙加缅度: "Sacramento, CA", 帕洛阿尔托: "Palo Alto, CA",
+  格伦代尔: "Glendale, CA", 圣马特奥: "San Mateo, CA", 阿灵顿: "Arlington, VA", 明尼阿波利斯: "Minneapolis, MN", 哥伦布: "Columbus, OH", 底特律: "Detroit, MI",
+  夏洛特: "Charlotte, NC", 纳什维尔: "Nashville, TN", 盐湖城: "Salt Lake City, UT",
 };
 export const ZH_STATE: Record<string, string> = { 加州: "CA", 加利福尼亚: "CA", 德州: "TX", 德克萨斯: "TX", 纽约州: "NY", 新泽西: "NJ", 华盛顿州: "WA", 内华达: "NV", 马萨诸塞: "MA", 麻省: "MA", 佐治亚: "GA", 乔治亚: "GA", 伊利诺伊: "IL", 宾夕法尼亚: "PA", 宾州: "PA", 佛罗里达: "FL", 佛州: "FL", 马里兰: "MD", 弗吉尼亚: "VA", 夏威夷: "HI", 犹他: "UT", 亚利桑那: "AZ",
   // last, so each wins over the shorter name inside it: 弗吉尼亚 in 西弗吉尼亚, 加州 in 阿拉斯加州 and 内布拉斯加州 (until
@@ -253,6 +259,8 @@ let LA_COUNTY: Set<string> | undefined;
 const laCounty = () => LA_COUNTY ??= new Set(Object.entries(CITY).filter(([k, r]) => r.county === "LAC" && k.endsWith("|CA")).map(([k]) => k.split("|")[0]));
 /** The places "LA" stands for Los Angeles after: the county's towns and the city's neighbourhoods (property tests). */
 export const losAngelesNames = (): string[] => [...laCounty(), ...LA_HOODS].filter(n => !LOUISIANA_TOO.has(n));
+/** The city's neighbourhoods alone, for the first box on the site (scripts/where-data.mts). */
+export const losAngelesHoods = (): string[] => [...LA_HOODS];
 const LA_END = /,\s*(?:la|l\.\s?a\.?)(\s+\d{5}(?:-\d{4})?)?([\s?!.]*)$/i;
 const LA_ALONE = /^((?:.*?\b(?:in|at|near)\s+)?)(?:la|l\.\s?a\.?|dtla|downtown (?:la|l\.\s?a\.?|los angeles))([\s?!.]*)$/i;
 /** "LA" after a name with no comma ("Santa Monica LA", "New Orleans LA"), with its ZIP or not: in capitals, as a code is
@@ -293,6 +301,20 @@ function codeAfterTown(text: string): string {
   if (text.slice(end).trim().slice(0, 2) !== t.state) return text;
   return `${text.slice(0, end)},${text.slice(end)}`;
 }
+/** The City of Los Angeles's neighbourhoods whose own names go on an address ("6400 Van Nuys Blvd, Van Nuys, CA 91401") and
+ *  that no other town in California has: Brentwood, Fairfax, Del Rey, Westwood and Mission Hills are elsewhere too. */
+const LA_MAIL = new Set(("hollywood,north hollywood,east hollywood,van nuys,sherman oaks,encino,tarzana,reseda,northridge,chatsworth,canoga park," +
+  "woodland hills,west hills,winnetka,porter ranch,granada hills,north hills,panorama city,pacoima,arleta,sylmar,sun valley,sunland,tujunga," +
+  "studio city,valley village,valley glen,toluca lake,lake view terrace,lake balboa,san pedro,wilmington,harbor city,harbor gateway," +
+  "pacific palisades,playa del rey,playa vista,venice,mar vista,eagle rock,echo park,silver lake,los feliz,boyle heights,koreatown,little tokyo").split(","));
+/** "Van Nuys, CA" is in the City of Los Angeles, unless its ZIP is somewhere else's. Until 2026-12-25 it was planned as a town
+ *  nobody had read, with four rows to be confirmed in place of the city's own steps. */
+function hoodInLA(text: string): string {
+  const m = /^(.*?)([^,]+?)(\s*,\s*(?:ca|calif\.?|california)\.?)(\s+(\d{5})(?:-\d{4})?)?([\s?!.]*)$/i.exec(text);
+  if (!m || (m[5] && !/^9[01]/.test(m[5]))) return text;
+  const name = (/\b(?:in|at|near)\s+(.+)$/i.exec(m[2])?.[1] ?? m[2]).trim().toLowerCase().replace(/\s+/g, " ");
+  return LA_MAIL.has(name) ? `${m[1]}${m[2]}, Los Angeles${m[3]}${m[4] ?? ""}${m[6]}` : text;
+}
 /** Los Angeles where people write it as "LA", Louisiana's postal code: "Hollywood, LA" and "Santa Monica, LA" are in
  *  California ("Hollywood, Los Angeles, CA", "Santa Monica, CA"), and so are "Los Angeles, LA", "Bakery in LA", "L.A."
  *  and "DTLA"; a town Louisiana has too ("Arcadia, LA", "Venice, LA") and every other town stays in Louisiana, unless
@@ -304,7 +326,7 @@ function codeAfterTown(text: string): string {
  *  read as no city at all.
  *  The registry, the plan, sign-up and the agent read places through here, so each reads it the same way. */
 export function losAngelesSaid(text: string): string {
-  text = codeAfterTown(hoodSaid(text, knownTown));
+  text = hoodInLA(codeAfterTown(hoodSaid(text, knownTown)));
   if (!text || !/\bl\.?\s?a\b|dtla/i.test(text)) return text;
   for (const [re, to] of LA_PARTS) if (re.test(text)) return text.replace(re, to);
   if (LA_THEN_CA.test(text)) return text.replace(LA_THEN_CA, "$1Los Angeles");

@@ -781,7 +781,8 @@ async function toolMatrix() {
     // a vendor payments export, for read_records (src/records.ts)
     ["vendor-payments.csv", fileOf("vendor-payments.csv", "Date,Vendor,Amount\n2026-11-02,Sunrise Packaging,1200.50\n2026-11-20,Golden Dairy,860.00\n")]]);
   const ws = workspace({
-    stores: [store("st1", "Flushing", "136-20 Roosevelt Ave, Flushing, NY 11354", ["a1"]), store("st2", "Houston", "5000 Westheimer Rd, Houston, TX 77056")],
+    // Houston is a copy of Flushing (replicate_store), for copy_answers
+    stores: [store("st1", "Flushing", "136-20 Roosevelt Ave, Flushing, NY 11354", ["a1"]), { ...store("st2", "Houston", "5000 Westheimer Rd, Houston, TX 77056"), replica: { source: "st1", at: "2026-12-18", reused: [] } }],
     apps: [app("a1", "draft", { checklist: [{ id: "c0", label: same("Lease"), state: "missing" }] }), app("a-done", "draft", { fields: [{ id: "a", label: same("Business name"), value: "Lucky Leaf" }] })],
     deadlines: [{ id: "dl1", date: "2027-01-10", kind: "due", title: same("Opening") }], docs: [doc("d1", "permit.txt"), { ...doc("d2", "lease.docx"), kind: "docx" as const }, { ...doc("d3", "vendor-payments.csv"), kind: "csv" as const }],
     memories: { u1: { settings: { searchChats: true, generate: true, sensitive: false }, files: [] } }, chats: { u1: [{ at: "2026-09-01T00:00:00Z", role: "you", text: "Our landlord is Mr. Zhou" }] },
@@ -842,6 +843,7 @@ async function toolMatrix() {
         ["seller_template", { template: "toy_cpc", answers: [{ label: "1", value: "Plush bear, model PB-01" }] }], bad("seller_template", { template: "no_such_template" }),
         ["license_rules", { question: "open a milk tea shop", place: "Shenzhen" }], bad("license_rules", { question: "" }),
         ["replicate_store", { store_id: "st1", places: ["Dallas"] }], bad("replicate_store", { store_id: "ghost", places: ["Dallas"] }),
+        ["copy_answers", { store_id: "st2" }], bad("copy_answers", { store_id: "st1" }),
         // the store tools, done by Odelia (src/storeAgent.ts)
         ["plan_stores", { stores: "Jamaica; 89-01 Sutphin Blvd, Jamaica, NY 11435; 2027-04-01", save: true }], bad("plan_stores", { stores: "Down the road" }),
         ["check_stores", { store_id: "st1" }], bad("check_stores", { store_id: "ghost" }),

@@ -17,7 +17,8 @@ import { domainOf } from "./agentCore";
 import type { Application, CheckItem, Field, Status, Workspace } from "./model";
 import { carryForward, renewalName } from "./renewCarry";
 import { runway, type RunwayItem } from "./runway";
-import { VISA_COUNTRIES, VISIT_COUNTRIES, countryOf, handling, visaCountryName, visaRoutes, type Purpose, type VisaOption } from "./visas";
+import { VISA_COUNTRIES, VISIT_COUNTRIES, countryOf, handling, visaCountryName, visaRoutes, visitNeed, type Purpose, type VisaOption, type VisitNeed } from "./visas";
+import { visaFree } from "./visas/sell";
 import { FROM_SIGNUP, parseAddress, prefill, type Signup } from "./plan/prefill";
 import { proofCurrent } from "./plan/ask";
 import { WORLD_COUNTRIES } from "./visas/countries";
@@ -76,6 +77,13 @@ export type VisaWhere = "abroad" | "inside";
 /** The routes for a country: to work (the default), or a short trip (Dec 3: travel visas too, founder's ask). */
 export function visaChoices(country: string, today: string, from?: string, purpose: Purpose = "work"): VisaOption[] {
   return visaRoutes({ to: country, from, today, purpose });
+}
+/** A trip on a known passport, answered before a route is offered (src/visas/need.ts, the same rule as /visas): what to
+ *  say first, the routes there is something to start for, and whether that answer is the whole of it (no visa needed, one
+ *  given at the border, a permit), so nothing is offered. */
+export function tripFor(country: string, from: string, today: string): { need: VisitNeed; routes: VisaOption[]; settled: boolean } {
+  const need = visitNeed(country, from, today), routes = need.named.filter(x => !visaFree({ id: x.route.id, name: [x.route.name.en] }));
+  return { need, routes, settled: !routes.length && !["need", "changed"].includes(need.answer.st ?? "") };
 }
 /** The countries the "Get a visa" sheet offers: the business's own first, then every country with a current route for
  *  that purpose (2026-12-04: the list was kept for work only, so 65 countries with a travel route couldn't be picked). */
@@ -221,7 +229,7 @@ export function markGuess(w: Workspace): string {
   const legal = (fact(/^legal name$|^entity name$/i) || w.entities?.[0]?.name || "").replace(/[,\s]+(l\.?l\.?c\.?|inc\.?|incorporated|corp\.?|corporation|co\.?|ltd\.?|limited|l\.?p\.?|llp)\s*$/i, "").trim();
   if (legal) return legal;
   const biz = w.business.en.trim(), what = (w.meta?.what ?? w.firstPlan?.what ?? "").trim().toLowerCase();
-  const described = (!!what && biz.toLowerCase().startsWith(what)) || /\b(restaurant|shop|store|cafe|café|bakery|salon|bar|studio|clinic|market|truck|business|company)\b.* in [A-Z]/.test(biz);
+  const described = (!!what && biz.toLowerCase().startsWith(what)) || /\b(restaurant|shop|store|cafe|café|bakery|salon|bar|studio|clinic|market|truck|business|company)(?![\p{L}\p{N}_]).* in [A-Z]/u.test(biz);
   return described ? "" : biz;
 }
 
@@ -315,7 +323,7 @@ function signupOf(w: Workspace, today: string): Signup {
   const owner = w.facts.find(f => /^owner|responsible|^contact name/i.test(f.label.en) && !isBlank(f.value.en) && !/^you\b/i.test(f.value.en) && !/•/.test(f.value.en));
   return {
     what: fact(w, /what you sell|activity|business type|products/i)?.value.en ?? "", where: m ? `${m[1]}, ${m[2]}` : "",
-    legal: named(w, LEGAL_NAME)?.value.en, owner: owner?.value.en, address: address || undefined, brand: w.business?.en, today,
+    legal: named(w, LEGAL_NAME)?.value.en, owner: owner?.value.en, address: address || undefined, brand: w.business?.en, today, formedIn: w.facts.find(f => f.id === "f-formed-in")?.value.en,
   };
 }
 

@@ -40,10 +40,14 @@ paths = [
 #   the legacy anon key of project esquxzcfsylffuijvzec (role "anon"), matched on its exact claims so a service_role
 #     key, or any other project's key, is still caught;
 #   the IndexNow key, which IndexNow requires us to publish at placetta.com/<key>.txt;
-#   Slack's documented placeholder webhook (T00000000/B00000000/XXXX...).
+#   Slack's documented placeholder webhook (T00000000/B00000000/XXXX...);
+#   the word "placeholder" after Stripe's test prefix: trip/server/livecheck.mjs sends it when no key is set, to
+#     prove Stripe refuses it (the vendored Trip by Tor, docs/TRIP.md). Only that exact value; any real sk_test_ or
+#     sk_live_ key is still caught.
 [[allowlists]]
 description = "public by design"
 regexes = [
+  '''sk_test_placeholder\b''',
   '''sb_publishable_[A-Za-z0-9_-]+''',
   '''eyJ[A-Za-z0-9_-]+\.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVzcXV4emNmc3lsZmZ1aWp2emVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA5OTEzMzQsImV4cCI6MjEwNjU2NzMzNH0\.[A-Za-z0-9_-]+''',
   '''c354f93ce636a507cf25b5fada30d1a5''',

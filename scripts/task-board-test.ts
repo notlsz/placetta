@@ -11,7 +11,7 @@ import { TasksPanel } from "../src/TasksPanel";
 import { SAMPLE_WS } from "../src/sample";
 import { S, fmt, type Lang } from "../src/i18n";
 import { todos } from "../src/doNext";
-import { ideas } from "../src/ideas";
+import { ideas } from "../src/ideas.ts";
 import { reconcile, type Job, type Routine } from "../src/jobs";
 import { daysFromNow } from "../src/time";
 import type { ChatLine, Workspace } from "../src/model";

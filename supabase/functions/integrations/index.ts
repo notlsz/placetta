@@ -1049,6 +1049,11 @@ const filesSearch: Action = async (c) => {
   const kind = kindParam(c.body.kind, ["gdrive", "dropbox"]);
   const query = text(c.body.query, "query", 1, 200);
   const conn = await openToRead(c, kind);
+  return ok({ files: await searchDrive(conn, kind, query) });
+};
+
+/** Files in the drive whose name holds the words, newest first (25 at most). */
+async function searchDrive(conn: Conn, kind: Kind, query: string): Promise<FileOut[]> {
   let files: FileOut[];
   if (kind === "gdrive") {
     const esc = query.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
@@ -1081,8 +1086,8 @@ const filesSearch: Action = async (c) => {
       .filter((m): m is DbxMeta => !!m && m[".tag"] === "file" && !!m.id && !!m.name)
       .map((m) => ({ id: m.id as string, name: m.name as string, size: m.size ?? null, modified: m.server_modified ?? null, mime: mimeOf(m.name as string) }));
   }
-  return ok({ files: files.slice(0, 25) });
-};
+  return files.slice(0, 25);
+}
 
 const TOO_BIG = () => new HttpError("bad_request", "Files over 25 MB can't be imported.");
 
@@ -1151,7 +1156,18 @@ const filesImport: Action = async (c) => {
   const fileId = idParam(c.body.file_id, "file_id", 300);
   const app = await findApp(c.ws, optText(c.body.app_id, "app_id", 100));
   const conn = await openToRead(c, kind);
+  const doc = await importDrive(conn, kind, fileId, c.ws, app, c.user.id);
+  await audit({
+    ...you(c),
+    action: { en: `Imported from ${NAMES[kind].en}`, zh: `从 ${NAMES[kind].zh} 导入` },
+    object: same(doc.name),
+    detail: app?.name ? { en: `For ${app.name.en ?? app.name.zh}`, zh: `用于 ${app.name.zh ?? app.name.en}` } : null,
+  });
+  return ok({ document: doc });
+};
 
+/** One file from the drive into Documents (storage and the documents row), for the application when there is one. */
+async function importDrive(conn: Conn, kind: Kind, fileId: string, ws: string, app: AppRef | null, by: string): Promise<{ id: string; name: string; path: string; size: number; mime: string; created_at: string }> {
   let name: string;
   let mime: string;
   let bytes: Uint8Array;
@@ -1190,7 +1206,7 @@ const filesImport: Action = async (c) => {
   }
 
   const display = name.trim().slice(0, 200) || "file";
-  const path = `${c.ws}/${crypto.randomUUID()}/${safeFileName(display)}`;
+  const path = `${ws}/${crypto.randomUUID()}/${safeFileName(display)}`;
   const up = await admin.storage.from("documents").upload(path, bytes, { contentType: mime, upsert: false });
   if (up.error) {
     console.error("storage upload failed:", up.error.message?.slice(0, 120) ?? "");
@@ -1198,23 +1214,51 @@ const filesImport: Action = async (c) => {
   }
   const { data: doc, error } = await admin
     .from("documents")
-    .insert({ workspace_id: c.ws, app_id: app ? String(app.id) : null, name: display, path, size: bytes.length, mime, source: "customer", uploaded_by: c.user.id })
-    .select("id, name, path, size, mime")
+    .insert({ workspace_id: ws, app_id: app ? String(app.id) : null, name: display, path, size: bytes.length, mime, source: "customer", uploaded_by: by })
+    .select("id, name, path, size, mime, created_at")
     .single();
   if (error || !doc) {
     await admin.storage.from("documents").remove([path]);
     console.error("documents insert failed:", error?.code ?? "");
     throw new Error("documents insert failed");
   }
+  return doc as { id: string; name: string; path: string; size: number; mime: string; created_at: string };
+}
 
-  await audit({
-    ...you(c),
-    action: { en: `Imported from ${NAMES[kind].en}`, zh: `从 ${NAMES[kind].zh} 导入` },
-    object: same(display),
-    detail: app?.name ? { en: `For ${app.name.en ?? app.name.zh}`, zh: `用于 ${app.name.zh ?? app.name.en}` } : null,
-  });
+/* The carry step (monitor/carry.ts, odelia-mail), with the monitor key: before the owner is asked for a paper an agency
+   wants, the drive an owner of the workspace connected is searched by name, and the one file whose name answers the ask
+   is brought into Documents for that application (_shared/carry_run.ts fromDrive). Only a drive an owner connected and
+   is still an owner of (mayReadUnattended), as the weekly team read; a member's drive waits for them to ask in the app.
+   Nothing leaves the workspace: the file is read into its own Documents, and the audit log says where it came from. */
+async function ownerDrives(ws: string) {
+  const { data: members } = await admin.from("workspace_members").select("user_id, role").eq("workspace_id", ws);
+  const owners = ((members ?? []) as { user_id: string; role: string }[]).filter((m) => m.role === "owner").map((m) => m.user_id);
+  return (await listIntegrations(ws, ["gdrive", "dropbox"])).filter((r) => mayReadUnattended(r, owners));
+}
+async function driveFind(body: Record<string, unknown>): Promise<Response> {
+  const ws = uuidParam(body.workspace_id, "workspace_id");
+  const query = text(body.query, "query", 1, 100);
+  const out: { source: string; id: string; name: string; modified: string | null }[] = [];
+  for (const row of await ownerDrives(ws)) {
+    try { for (const f of await searchDrive(await Conn.fromRow(row), row.kind as Kind, query)) out.push({ source: row.kind, id: f.id, name: f.name, modified: f.modified }); }
+    catch (e) { console.error("drive_find", row.kind, String((e as Error)?.message ?? e).slice(0, 120)); }
+  }
+  return ok({ files: out.slice(0, 40) });
+}
+async function driveTake(body: Record<string, unknown>): Promise<Response> {
+  const ws = uuidParam(body.workspace_id, "workspace_id");
+  const kind = kindParam(body.kind, ["gdrive", "dropbox"]);
+  const fileId = idParam(body.file_id, "file_id", 300);
+  const app = await findApp(ws, optText(body.app_id, "app_id", 100));
+  const row = (await ownerDrives(ws)).find((r) => r.kind === kind);
+  if (!row) throw new HttpError("not_connected", `No ${NAMES[kind].en} an owner connected.`);
+  const doc = await importDrive(await Conn.fromRow(row), kind, fileId, ws, app, row.connected_by!);
+  await audit({ workspace_id: ws, actor: "agent", actor_id: null,
+    action: { en: `Odelia brought a file in from ${NAMES[kind].en}`, zh: `Odelia 从 ${NAMES[kind].zh} 导入了文件` },
+    object: same(doc.name),
+    detail: { en: `An agency asked for it${app?.name ? ` about the ${app.name.en ?? app.name.zh}` : ""}`, zh: `机构要求提供${app?.name ? `（${app.name.zh ?? app.name.en}）` : ""}` } });
   return ok({ document: doc });
-};
+}
 
 // ------------------------------------------------------------------ books
 
@@ -1992,7 +2036,7 @@ const placesRead: Action = async (c) => {
   const only = c.body.source === undefined || c.body.source === null || c.body.source === "" ? null : kindParam(c.body.source, PLACE_KINDS);
   const rows = (await listIntegrations(c.ws, only ? [only] : PLACE_KINDS)).filter((r) => mayRead(c.access, r, c.user.id));
   if (!rows.length) throw new HttpError("not_connected", "Connect Google Business Profile, Clover, Shopify, Square or Toast in Settings.", "请在设置中连接 Google 商家资料、Clover、Shopify、Square 或 Toast。");
-  const places: Place[] = [], read: string[] = [], failed: string[] = [];
+  const places: Place[] = [], closed: Place[] = [], read: string[] = [], failed: string[] = [];
   for (const row of rows) {
     try {
       if (row.kind === "toast") {
@@ -2002,10 +2046,11 @@ const placesRead: Action = async (c) => {
       }
       const conn = await Conn.fromRow(row);
       const call: Call = (url, init) => conn.call(url, init ?? {}, 30000);
-      if (row.kind === "gbp") places.push(...await gbpPlaces(call));
+      // a location the app marks closed goes to `closed`, never to places (src/placesClosed.ts)
+      if (row.kind === "gbp") places.push(...await gbpPlaces(call, 3, closed));
       else if (row.kind === "clover") places.push(...await cloverPlaces(call, row.meta?.env === "sandbox" ? "https://apisandbox.dev.clover.com" : cloverApi(), String(row.meta?.merchant_id ?? "")));
-      else if (row.kind === "shopify") places.push(...await shopifyPlaces(call, String(row.meta?.shop ?? ""), SHOPIFY_VERSION()));
-      else if (row.kind === "square") places.push(...await squarePlaces(call, squareBaseOf(conn), SQUARE_VERSION()));
+      else if (row.kind === "shopify") places.push(...await shopifyPlaces(call, String(row.meta?.shop ?? ""), SHOPIFY_VERSION(), 2, closed));
+      else if (row.kind === "square") places.push(...await squarePlaces(call, squareBaseOf(conn), SQUARE_VERSION(), closed));
       read.push(NAMES[row.kind].en);
     } catch (e) {
       if (rows.length === 1) posFail(e);
@@ -2013,7 +2058,7 @@ const placesRead: Action = async (c) => {
       failed.push(NAMES[row.kind].en);
     }
   }
-  return ok({ places: places.slice(0, 200), read, ...(failed.length ? { failed } : {}) });
+  return ok({ places: places.slice(0, 200), read, ...(closed.length ? { closed: closed.slice(0, 60) } : {}), ...(failed.length ? { failed } : {}) });
 };
 
 /** The company's own record in Xero: legal name, addresses, phone, tax and registration numbers. Read only. */
@@ -2156,6 +2201,9 @@ serve(async (req) => {
     if (body.action === "inbox_sweep") return await inboxSweep();
     // agent-run "team": the weekly read of who works, for the staff-credential lists (src/staffRoster.ts teamOnto)
     if (body.action === "team_read") return await teamRead(uuidParam(body.workspace_id, "workspace_id"));
+    // the carry step: a paper an agency asks for, looked for in the drive an owner connected before the owner is asked
+    if (body.action === "drive_find") return await driveFind(body);
+    if (body.action === "drive_take") return await driveTake(body);
     if (body.action !== "mail_watch") throw new HttpError("bad_request", "The monitor may only watch mail.");
     return await mailWatch();
   }

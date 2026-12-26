@@ -1,6 +1,7 @@
 // Everything the worker reads or writes, behind one interface: Supabase in production, memory in tests.
 import type { Case, KnownStop } from "./cases.ts";
 import { outlineOfRow, type Outline } from "./nearest.ts";
+import type { Lexicon } from "./mold.ts";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { loginMatches } from "../../../supabase/functions/file/destinations.ts";
 import type { CardDetails, CardOutcome, FeeDecision } from "./card.ts";
@@ -81,6 +82,9 @@ export interface Store {
   /** Every form Odelia has filed or been taught on a live portal, as kinds of step only (nearest.ts;
    *  20261209130000_filer_outlines.sql): the outlines a portal with no steps starts from. */
   outlines?(): Promise<Outline[]>;
+  /** The words portals ask for an approved line in, proven by confirmed filings (mold.ts sight;
+   *  20261223140000_filer_lexicon.sql): what a page nobody has filed is read with first. */
+  lexicon?(): Promise<Lexicon>;
   /** Where earlier runs of this form on this portal stopped (the open cases, at most five; cases.ts knownLines;
    *  20261209140000_filer_cases_known.sql): the next run reads them before it starts. */
   knownStops?(f: Filing, host: string, official: string): Promise<KnownStop[]>;
@@ -306,6 +310,10 @@ export class SupabaseStore implements Store, StatusStore {
   async outlines() {
     const rows = await this.call<unknown[] | null>("filer_outlines", {}, "outlines");
     return (rows ?? []).map((r) => outlineOfRow(r as Record<string, unknown>)).filter((o): o is Outline => !!o);
+  }
+  async lexicon() {
+    const rows = await this.call<{ question?: unknown; line?: unknown }[] | null>("filer_lexicon", {}, "lexicon");
+    return new Map((rows ?? []).filter((r) => typeof r?.question === "string" && r.question).map((r) => [r.question as string, typeof r.line === "string" && r.line ? r.line : null] as const));
   }
   async heartbeat(info: Record<string, unknown>) {
     await this.call("filer_heartbeat", { p_info: info }, "heartbeat");

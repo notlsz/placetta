@@ -20,6 +20,9 @@
 import { B, type Bi } from "../bi";
 import type { FormField, OfficialForm } from "./registry";
 
+/* The lines an online visa application asks, the same on every portal here. The same lines, in the same order, as
+   src/visas/prepare.ts VISA_LINES, which /visas prepares a paid order from: scripts/visa-e2e.ts holds the two equal.
+   Kept as data here so this file packs into the agent (scripts/build-agent.mjs MUST_PACK). */
 const F = (id: string, en: string, zh: string, options?: string[], hint?: Bi): FormField => ({ id, line: "Online", label: B(en, zh), ...(options ? { options } : {}), ...(hint ? { hint } : {}) });
 
 /** The lines an online visa application asks, the same on every portal here. */
@@ -73,7 +76,7 @@ const ROWS: Row[] = [
   { route: "ug-tourist", where: "UG", cur: "UGX", form: "Uganda tourist visa (online)", title: ["Uganda tourist visa application", "乌干达旅游签证申请"], agency: ["Directorate of Citizenship and Immigration Control, Uganda", "乌干达公民与移民管理局"],
     portal: "https://www.visas.immigration.go.ug/#/apply", info: "https://www.immigration.go.ug/services/tourist-visa", plain: ["Uganda's tourist visa, applied for online: no visa is given on arrival.", "乌干达旅游签证，须在线申请：不办理落地签。"] },
   { route: "sc-visitor-permit", where: "SC", cur: "SCR", form: "Seychelles Travel Authorisation", title: ["Seychelles Travel Authorisation", "塞舌尔旅行授权"], agency: ["Immigration and Civil Status Department, Seychelles", "塞舌尔移民与民事登记局"],
-    portal: "https://seychelles.govtas.com/", info: "https://www.ics.gov.sc/visa-and-travel/visiting-seychelles", plain: ["The travel authorisation every visitor to Seychelles files before travelling.", "所有赴塞舌尔访客出行前须提交的旅行授权。"] },
+    portal: "https://seychelles.govtas.com/", info: "https://www.ics.gov.sc/", plain: ["The travel authorisation every visitor to Seychelles files before travelling.", "所有赴塞舌尔访客出行前须提交的旅行授权。"] },
   { route: "in-evisa", where: "IN", cur: "INR", form: "India e-Visa", title: ["India e-Visa application", "印度电子签证申请"], agency: ["Bureau of Immigration, Ministry of Home Affairs, India", "印度内政部移民局"],
     portal: "https://indianvisaonline.gov.in/evisa/tvoa.html", info: "https://indianvisaonline.gov.in/evisa/tvoa.html", plain: ["India's online visa for tourism, business, medical or conference trips.", "印度在线签证，用于旅游、商务、就医或会议。"], business: true },  { route: "ru-evisa", where: "RU", cur: "RUB", form: "Unified e-visa (Russian Federation)", title: ["Russia unified e-visa application", "俄罗斯统一电子签证申请"], agency: ["Consular Department, Ministry of Foreign Affairs of the Russian Federation", "俄罗斯联邦外交部领事司"],
     portal: "https://evisa.kdmid.ru/", info: "https://evisa.kdmid.ru/Home/Instruction", plain: ["Russia's online visa for 65 nationalities: one entry, up to 30 days.", "俄罗斯面向 65 国公民的在线签证：单次入境，最长 30 天。"], business: true },
@@ -130,7 +133,7 @@ const PROOF: Record<string, { quote: string; read: string; en?: string }> = {
   "ph-9a": { quote: "Welcome to the Philippine Visa Online Portal", read: "https://evisa.gov.ph/page/policy" },
   "tz-visa": { quote: "The first option is obtaining Visa by applying online through Tanzania Immigration Services official website (www.immigration.go.tz)", read: "https://www.immigration.go.tz/documents/Visa-guideline.pdf" },
   "ug-tourist": { quote: "This visa is granted to travelers coming to Uganda for tourism, medical treatment, family visit etc.", read: "https://www.immigration.go.ug/services/tourist-visa" },
-  "sc-visitor-permit": { quote: "Please click https://seychelles.govtas.com/ to complete your immigration forms.", read: "https://www.ics.gov.sc/visa-and-travel/visiting-seychelles" },
+  "sc-visitor-permit": { quote: "must be completed by all travellers before entering Seychelles and Seychellois before leaving Seychelles via the Seychelles Electronic Border System.", read: "https://www.ics.gov.sc/" },
   "in-evisa": { quote: "For e-Tourist and e-Business visa, Applicants of the eligible countries/territories may apply online minimum 4 days in advance of the date of arrival.", read: "https://indianvisaonline.gov.in/evisa/tvoa.html" },
   "ru-evisa": { quote: "The unified e-visa is valid for the entry into and exit from the Russian Federation only through the following state border crossing points", read: "https://evisa.kdmid.ru/Home/Instruction" },
   "mz-evisa": { quote: "Welcome to the new Mozambique visa platform, launched on 11 February 2026.", read: "https://evisa.gov.mz/" },
@@ -150,6 +153,10 @@ const PROOF: Record<string, { quote: string; read: string; en?: string }> = {
   "td-evisa": { quote: "Le suivi éditorial, graphique et technique est assuré par le Ministère des Affaires Etrangères", read: "https://www.evisa.td/legal-notice", en: "The site's editorial, design and technical upkeep is by the Ministry of Foreign Affairs" },
   "md-evisa": { quote: "10 lucruri pe care trebuie sa le cunoşti despre serviciul eVisa", read: "https://www.evisa.gov.md/", en: "10 things to know about the eVisa service" },
 };
+
+/** Each portal's own address and whether it takes business trips, by route id: what /visas prepares a paid order on
+ *  (scripts/visa-site.mjs writes it into site/data/visas.json). */
+export const VISA_PORTAL_URL: Record<string, { portal: string; business: boolean }> = Object.fromEntries(ROWS.map(r => [r.route, { portal: r.portal, business: !!r.business }]));
 
 /** The route a portal form applies for, by route id. */
 export const VISA_PORTAL_OF: Record<string, string> = Object.fromEntries(ROWS.map(r => [r.route, `visa-${r.route}`]));

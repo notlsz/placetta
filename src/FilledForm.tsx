@@ -104,7 +104,9 @@ function Pages({ d, failed, title }: { d: Drawn | null; failed: boolean; title: 
 
 /** On the sheet: the agency's own form as filled, page by page, the version picked (the newest unless another is
  *  chosen), what reading it back found, what changed in it (marked on the pages, with a close-up), and its download. */
-export function FilledStatus({ a, version }: { a: Application; version?: number }) {
+/** `bare`: the form itself is already open beside this (src/Drawer.tsx), so its pages are drawn here only for an older
+ *  version someone picked. */
+export function FilledStatus({ a, version, bare }: { a: Application; version?: number; bare?: boolean }) {
   const { b, lang, filledPdf, say, t } = useApp();
   const zh = lang === "zh";
   const versions = a.versions ?? [];
@@ -160,9 +162,9 @@ export function FilledStatus({ a, version }: { a: Application; version?: number 
       )}
       {!v && <p className="ff-read">{filling ? (zh ? "正在用这些答案填写机构表格……" : "Filling the agency's form with these answers…") : (zh ? "用现在的答案填写" : "Filled with the answers as they are now")}</p>}
       {v && filling && <p className="ff-read">{zh ? "答案有改动，正在填写新版本……" : "The answers changed. Filling the next version…"}</p>}
-      <Pages d={d} failed={failed} title={title} />
+      {(!bare || (!!v && v !== cur)) && <Pages d={d} failed={failed} title={title} />}
       <div className="off-act">
-        <button type="button" className="pill ink sm" onClick={() => void download()}><I.download />{v && v !== cur ? (zh ? `下载第 ${v.n} 版` : `Download version ${v.n}`) : (zh ? "下载已填写的官方表格" : "Download the filled official form")}</button>
+        <button type="button" className={"pill sm " + (bare ? "quiet" : "ink")} onClick={() => void download()}><I.download />{v && v !== cur ? (zh ? `下载第 ${v.n} 版` : `Download version ${v.n}`) : (zh ? "下载已填写的官方表格" : "Download the filled official form")}</button>
       </div>
     </div>
   );

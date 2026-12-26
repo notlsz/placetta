@@ -97,3 +97,102 @@ test("take control mid-run: the browser goes to the owner with the live view, no
   assert.equal(r?.kind, "submitted", "and the filing still went through");
   assert.equal(p.submissions, 1);
 });
+
+// Skydive's pause before a step that can't be undone (2026-12-23): Submit is counted down in her pill; Stop in it keeps
+// the filing from going in, and nothing is marked submitted until the countdown ends untouched.
+test("the countdown before Submit: Stop during it sends nothing; untouched, it submits", async () => {
+  const p = await startPortal(); portals.push(p);
+  const run = (id: string, stopIt: boolean) => {
+    const store = new One(filing(id));
+    const watch = setInterval(() => {
+      if (stopIt && store.f.agent_log.some((e) => e.kind === "submit_soon") && store.f.status !== "canceled") store.f.status = "canceled" as never;
+    }, 50);
+    return new Worker({ store, model: new Scripted(), open: openBrowser, portalOf: () => "127.0.0.1", startUrl: () => p.url + "/", dryRun: false, twoKey: 10, maxSteps: 80, maxMs: 120000,
+      holdMs: 30_000, pollMs: 100, submitGraceMs: 1200 }).run(store.f).then((r) => { clearInterval(watch); return { r, store }; });
+  };
+  const before = p.submissions;
+  const stopped = await run("g1", true);
+  assert.ok(stopped.store.f.agent_log.some((e) => e.kind === "submit_soon" && /Submitting in 1 seconds/.test(e.en)), "the countdown was shown");
+  assert.equal(stopped.r?.kind, "stopped");
+  assert.equal(stopped.store.f.submit_clicked_at, null, "nothing marked submitted");
+  assert.equal(p.submissions, before, "and nothing reached the agency");
+  const sent = await run("g2", false);
+  assert.equal(sent.r?.kind, "submitted");
+  assert.equal(p.submissions, before + 1);
+});
+
+// ---------------------------------------------------------------- the moment they touch it (2026-12-23)
+
+const ask = (spot?: [number, number, number, number]) => ({ en: "You took control.", zh: "您已接管。", kind: "take_control", ref: "owner@acme.test", ...(spot ? { spot } : {}) });
+type Held = { page: import("playwright-core").Page; at: number };
+/** A run whose owner, once handed the page, does `theirs` on it and hands it back. */
+async function taken(m: Model, store: One, theirs: (h: Held) => Promise<void> = async () => undefined, more: Record<string, unknown> = {}) {
+  const p = await startPortal(); portals.push(p);
+  let done = false; const held: Held[] = [], watched: string[] = [];
+  const live = { open: (page: Held["page"], _t: number, staff: unknown) => {
+    if (staff) { watched.push("w"); return { token: "w".repeat(32), url: "https://worker.test/live/w" }; }
+    held.push({ page, at: Date.now() }); void theirs(held[held.length - 1]).then(() => { done = true; });
+    return { token: "t".repeat(32), url: "https://worker.test/live/t" };
+  }, done: (t: string) => t.startsWith("t") && done, touched: () => 0, close() {} };
+  const r = await new Worker({ store, model: m, open: openBrowser, portalOf: () => "127.0.0.1", startUrl: () => p.url + "/", dryRun: false, twoKey: 10, maxSteps: 80, maxMs: 60_000, holdMs: 15_000, pollMs: 100, live: live as never, ...more }).run(store.f);
+  return { r, p, held, watched };
+}
+
+test("they touch it while she's thinking: the page is theirs at once, not when she's done", { timeout: 90_000 }, async () => {
+  const store = new One(filing("t1")); let asked = 0;
+  class Slow extends Scripted { n = 0; override async next(i: StepInput) { if (++this.n === 2) { asked = Date.now(); store.f.agent_log = [...store.f.agent_log, ask()]; await new Promise((r) => setTimeout(r, 12_000)); } return super.next(i); } }
+  const { r, held, watched } = await taken(new Slow(), store);
+  assert.equal(held.length, 1); assert.ok(held[0].at - asked < 2500, `handed over in ${held[0].at - asked} ms while the model took 12 s`);
+  assert.equal(r?.kind, "submitted"); assert.ok(watched.length >= 1, "her page was there to watch, live");
+});
+
+test("their click lands: the box they clicked has the caret; what they change stays, and she says so", { timeout: 90_000 }, async () => {
+  const store = new One(filing("t2")); let box = "", kept = "";
+  class Asks extends Scripted {
+    page: Held["page"] | null = null;
+    override async next(i: StepInput) {
+      const c = i.state.controls.find((x) => x.label === "Title");
+      if (c && !store.f.agent_log.some((e) => e.kind === "take_control")) {
+        const b = await this.page!.getByLabel("Title").boundingBox(), v = this.page!.viewportSize()!;
+        store.f.agent_log = [...store.f.agent_log, ask([(b!.x + 10) / v.width, (b!.y + b!.height / 2) / v.height, 0, 0])];
+        return { name: "wait", input: { ms: 50 } };
+      }
+      if (c?.value === "Director") kept = c.value;
+      if (c && kept && !this.notes.includes("tried")) { this.notes.push("tried"); return { name: "fill", input: { selector: c.selector, value: "Manager" } }; }
+      if (kept) { kept = `${c?.value ?? kept}`; return { name: "need_person", input: { reason: "r", message: "m" } }; }
+      return super.next(i);
+    }
+  }
+  const m = new Asks();
+  await taken(m, store, async ({ page }) => {
+    box = await page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.labels?.[0]?.textContent?.trim() ?? "");
+    if (box) { await page.keyboard.press("Control+A"); await page.keyboard.type("Director"); }
+  }, { holdMs: 3000, open: async (...a: Parameters<typeof openBrowser>) => { const s = await openBrowser(...a); m.page = s.page as never; return s; } });
+  assert.match(box, /Title/, "the caret is in the box they clicked");
+  assert.equal(kept, "Director", "she doesn't write over it");
+  assert.ok(store.f.agent_log.some((e) => e.kind === "your_change" && /Title/.test(e.en)), "and says what they changed");
+});
+
+test("the live page to watch: her cursor's place and the picture, and nothing pressed in it reaches the page", async () => {
+  const { LiveViews } = await import("../src/live.ts"); let clicks = 0;
+  const page = { screenshot: async () => new Uint8Array([1]), mouse: { click: async () => { clicks++; }, wheel: async () => { clicks++; } }, keyboard: { type: async () => { clicks++; }, press: async () => { clicks++; } }, viewportSize: () => null, url: () => "https://a.gov/x" };
+  const v = new LiveViews("https://w.example.com"), o = v.open(page, 1000, { shot: async () => new Uint8Array([2]), typingBlocked: async () => true }, undefined, undefined, () => ({ x: 0.5, y: 0.25 }))!, at = new URL(o.url).pathname;
+  for (const a of [{ kind: "click", x: 1, y: 1, w: 2, h: 2 }, { kind: "type", text: "x" }, { kind: "key", key: "Enter" }]) assert.equal((await v.handle("POST", at + "/act", JSON.stringify(a))).status, 403);
+  assert.equal((await v.handle("POST", at + "/done", "")).status, 403); assert.equal(v.done(o.token), false); assert.equal(clicks, 0);
+  assert.deepEqual((await v.handle("GET", at + "/frame.jpg", "")).body, new Uint8Array([2]), "the covered picture");
+  assert.deepEqual(JSON.parse(String((await v.handle("GET", at + "/at", "")).body)), { at: { x: 0.5, y: 0.25 } });
+  assert.match(String((await v.handle("GET", at, "")).body), /<body class="watch">/);
+});
+
+test("and in the steps she knows by heart, which she files without thinking", { timeout: 120_000 }, async () => {
+  const first = new One(filing("k1")); let skill: unknown = null; first.saveSkill = (async (x: unknown) => { skill = x; }) as never;
+  await taken(new Scripted(), first);
+  assert.ok(skill, "the first run was learned");
+  const store = new One(filing("k2")); store.skill = (async () => skill) as never; let failed = 0; store.skillFailed = async () => { failed++; return { disabled: false }; };
+  const step = store.step.bind(store); let asked = 0;
+  store.step = async (f, e, patch = {}) => { const r = await step(f, e, patch); if (!asked && e?.kind === "fill") { asked = Date.now(); store.f.agent_log = [...store.f.agent_log, ask()]; } return r; };
+  const { r, held, p } = await taken(new Scripted(), store);
+  assert.equal(held.length, 1, "handed over in the middle of a replay"); assert.ok(held[0].at - asked < 2500, `${held[0].at - asked} ms`);
+  const l = store.f.agent_log.map((e) => e.kind); assert.ok(l.indexOf("need_person") < l.indexOf("submit"), "before anything was sent");
+  assert.equal(r?.kind, "submitted"); assert.equal(p.submissions, 1); assert.equal(failed, 0, "not counted against the steps");
+});

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# A push to main goes through scripts/push.sh, which rebases and runs everything CI runs first.
+# Twice a bare `git push origin HEAD:main` put a tree on main that CI then failed (docs/LESSONS.md, 2026-12-07 and
+# 2026-12-16), and each time every deploy waited on the fix. This hook makes the rule a check: it refuses a push whose
+# target is main unless push.sh made it, and runs the edge finder (five seconds) on any other push, so a pull request
+# doesn't open red on a detector either. Turned on by `npm install` (package.json, postinstall: core.hooksPath).
+# A person who must push around it, and says why in the commit or the pull request: git push --no-verify.
+set -uo pipefail
+to_main=0
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  [ "$remote_ref" = "refs/heads/main" ] && to_main=1
+done
+if [ "$to_main" = 1 ] && [ "${PLACETTA_PUSH:-}" != "checked" ]; then
+  echo "pre-push: main takes pushes from scripts/push.sh only (it runs npm run test:ci-local on the rebased tree first)." >&2
+  echo "          Run: scripts/push.sh" >&2
+  exit 1
+fi
+if [ "$to_main" = 0 ] && [ -d node_modules ]; then
+  npm run -s test:edges > /tmp/pre-push-edges.$$ 2>&1 || { grep -E "^ERR|edge finder:" /tmp/pre-push-edges.$$ >&2; rm -f /tmp/pre-push-edges.$$; echo "pre-push: the edge finder found errors; nothing pushed." >&2; exit 1; }
+  rm -f /tmp/pre-push-edges.$$
+fi
+exit 0

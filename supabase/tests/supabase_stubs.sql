@@ -28,7 +28,7 @@ create table supabase_migrations.schema_migrations (version text primary key, st
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-create table auth.identities (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, provider text not null);
+create table auth.identities (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, provider text not null, identity_data jsonb);
 -- pg_net: requests are queued (net.http_request_queue) instead of sent; the e2e harness (scripts/e2e) delivers them.
 create schema if not exists net;
 create table net.http_request_queue (id bigserial primary key, method text not null default 'POST', url text not null, headers jsonb,
@@ -38,7 +38,7 @@ create function net.http_post(url text, body jsonb default '{}'::jsonb, params j
 language sql as $$ insert into net.http_request_queue (url, headers, body, timeout_milliseconds) values (url, headers, body, timeout_milliseconds) returning id $$;
 -- More of GoTrue's auth.users, for the functions that read or delete accounts.
 alter table auth.users add column if not exists phone text, add column if not exists deleted_at timestamptz,
-  add column if not exists last_sign_in_at timestamptz, add column if not exists is_anonymous boolean not null default false;
+  add column if not exists encrypted_password text, add column if not exists last_sign_in_at timestamptz, add column if not exists is_anonymous boolean not null default false;
 -- GoTrue's sessions and refresh tokens (revoke_sessions), and the SAML providers registered with `supabase sso add`.
 create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade, created_at timestamptz default now());
 create table auth.refresh_tokens (id bigserial primary key, token text, user_id varchar(255), session_id uuid references auth.sessions(id) on delete cascade, revoked boolean default false);

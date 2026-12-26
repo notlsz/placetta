@@ -1,0 +1,489 @@
+# What the site's first box makes of what people type: the line | the place (* when the free lists cover it) | the business (~ when it is
+# named and never counted) | the name for the sign. A line in Chinese, Japanese or Korean is shown its place in Chinese.
+# The first 247 lines were written on 2026-12-26 before the reader was, to see what the box of that day knew: 41% of them. The rest, from "thai
+# restaurant in Portland, Maine" on, were written with their answers before the reader was tried on them: it had 106 of 122 right the first time.
+milk tea shop in Los Angeles | Los Angeles * | milk-tea-shop | -
+boba shop los angeles | Los Angeles * | milk-tea-shop | -
+bubble tea in SF | San Francisco * | milk-tea-shop | -
+boba in nyc | New York * | milk-tea-shop | -
+coffee shop brooklyn | Brooklyn * | coffee-shop | -
+cafe in Seattle | Seattle * | coffee-shop | -
+a cafe in seattle wa | Seattle, WA * | coffee-shop | -
+restaurant in new york | New York * | restaurant | -
+hot pot restaurant houston | Houston * | hot-pot-restaurant | -
+hotpot in Houston TX | Houston, TX * | hot-pot-restaurant | -
+nail salon miami | Miami * | nail-salon | -
+hair salon in Dallas, TX | Dallas, TX * | hair-salon | -
+barbershop in Atlanta | Atlanta * | ~barbershop | -
+food truck austin | Austin * | food-truck | -
+taco truck in San Diego | San Diego * | food-truck | -
+bakery in Paris | Paris * | bakery | -
+bakery in san fran | San Francisco * | bakery | -
+ramen shop chicago | Chicago * | restaurant | -
+sushi restaurant Las Vegas | Las Vegas * | restaurant | -
+korean bbq in Irvine | Irvine * | restaurant | -
+bbq restaurant kansas city | Kansas City | restaurant | -
+pizza place in Brooklyn | Brooklyn * | restaurant | -
+pizzeria in Boston | Boston * | restaurant | -
+burger joint in Denver | Denver * | restaurant | -
+fried chicken franchise in Orlando | Orlando * | ~franchise | -
+ice cream shop in Portland | Portland * | dessert-shop | -
+dessert shop in San Gabriel | San Gabriel * | dessert-shop | -
+gym in Phoenix | Phoenix * | ~gym | -
+yoga studio in Santa Monica | Santa Monica | ~fitness studio | -
+dental clinic in San Jose | San Jose * | ~dental clinic | -
+medical spa in Beverly Hills | Beverly Hills | ~medical spa | -
+spa in Scottsdale | Scottsdale | ~spa | -
+hotel in Miami Beach | Miami Beach | ~hotel | -
+hotel in Dubai | Dubai * | ~hotel | -
+airbnb in Nashville | Nashville * | ~short-term rental | -
+bar in New Orleans | New Orleans | ~bar | -
+liquor store in Queens | Queens * | ~liquor store | -
+wine bar in Napa | Napa | ~bar | -
+brewery in Portland Oregon | Portland, OR * | ~brewery | -
+nightclub in Las Vegas | Las Vegas * | ~nightclub | -
+karaoke bar in Flushing | Flushing * | ~karaoke bar | -
+convenience store in Philadelphia | Philadelphia * | ~convenience store | -
+grocery store in Edison NJ | Edison, NJ * | grocery-store | -
+asian supermarket in Plano | Plano * | grocery-store | -
+pharmacy in Tampa | Tampa * | ~pharmacy | -
+daycare in San Diego | San Diego * | ~daycare | -
+tutoring center in Fremont | Fremont * | ~tutoring center | -
+massage parlor in Monterey Park | Monterey Park | ~massage studio | -
+tattoo shop in Austin | Austin * | ~tattoo shop | -
+pet store in Sacramento | Sacramento * | ~pet store | -
+dog grooming in Long Beach | Long Beach | ~pet grooming salon | -
+clothing store in SoHo | SoHo, New York * | retail-store | -
+fashion boutique in Beverly Hills | Beverly Hills | retail-store | -
+shoe store in Chicago | Chicago * | retail-store | -
+toy store in New Jersey | New Jersey | toy-store | -
+pop mart in Los Angeles | Los Angeles * | toy-store | Pop Mart
+cosmetics store in Koreatown | Koreatown, Los Angeles * | cosmetics-store | -
+skincare brand usa | the United States | ~cosmetics brand | -
+cosmetics brand in California | California | ~cosmetics brand | -
+warehouse in Ontario, California | Ontario, CA | ~warehouse | -
+warehouse in New Jersey | New Jersey | ~warehouse | -
+3pl warehouse in Houston | Houston * | ~warehouse | -
+factory in Texas | Texas | light-manufacturing | -
+battery factory in Georgia | Georgia | ~battery plant | -
+ev charger manufacturer in Phoenix | Phoenix * | ~EV charging company | -
+game studio in Seattle | Seattle * | game-studio | -
+tech office in San Francisco | San Francisco * | tech-office | -
+startup office in Palo Alto | Palo Alto * | tech-office | -
+law firm in Washington DC | Washington, DC * | ~law firm | -
+furniture showroom in High Point | High Point | furniture-showroom | -
+furniture store in Dallas | Dallas * | ~furniture store | -
+car dealership in Los Angeles | Los Angeles * | ~car dealership | -
+auto repair shop in San Antonio | San Antonio * | auto-repair-shop | -
+car wash in Tampa | Tampa * | ~car wash | -
+gas station in Fresno | Fresno | ~gas station | -
+import company in Los Angeles | Los Angeles * | importer-ecommerce | -
+amazon seller california | California | ~online store | -
+online store | - | ~online store | -
+ecommerce business in Delaware | Delaware | ~online store | -
+restaurant in London | London * | restaurant | -
+cafe in Tokyo | Tokyo * | coffee-shop | -
+ramen in Osaka | Osaka | restaurant | -
+coffee shop in Seoul | Seoul | coffee-shop | -
+milk tea shop in Toronto | Toronto * | milk-tea-shop | -
+bubble tea shop in Vancouver | Vancouver * | milk-tea-shop | -
+restaurant in Sydney | Sydney * | restaurant | -
+milk tea shop in Melbourne | Melbourne * | milk-tea-shop | -
+restaurant in Singapore | Singapore * | restaurant | -
+milk tea in Kuala Lumpur | Kuala Lumpur | milk-tea-shop | -
+coffee shop in Bangkok | Bangkok | coffee-shop | -
+restaurant in Bali | Bali | restaurant | -
+cafe in Ho Chi Minh City | Ho Chi Minh City | coffee-shop | -
+milk tea shop in Manila | Manila | milk-tea-shop | -
+milk tea shop in Jakarta | Jakarta | milk-tea-shop | -
+restaurant in Taipei | Taipei | restaurant | -
+restaurant in Mumbai | Mumbai | restaurant | -
+restaurant in Dubai | Dubai * | restaurant | -
+restaurant in Riyadh | Riyadh * | restaurant | -
+cafe in Istanbul | Istanbul * | coffee-shop | -
+restaurant in Berlin | Berlin * | restaurant | -
+bakery in Lyon | Lyon * | bakery | -
+store in Milan | Milan * | retail-store | -
+restaurant in Rome | Rome * | restaurant | -
+hotel in Barcelona | Barcelona * | ~hotel | -
+restaurant in Lisbon | Lisbon * | restaurant | -
+cafe in Amsterdam | Amsterdam * | coffee-shop | -
+restaurant in Sao Paulo | São Paulo | restaurant | -
+restaurant in Mexico City | Mexico City * | restaurant | -
+taqueria en Ciudad de México | Mexico City * | restaurant | -
+restaurante en Madrid | Madrid * | restaurant | -
+restaurant à Paris | Paris * | restaurant | -
+Café in München | Munich * | coffee-shop | -
+office in Hong Kong | Hong Kong * | tech-office | -
+factory in Vietnam | Vietnam | light-manufacturing | -
+warehouse in Rotterdam | Rotterdam * | ~warehouse | -
+shop in Tel Aviv | Tel Aviv | retail-store | -
+restaurant in Johannesburg | Johannesburg | restaurant | -
+restaurant in Lagos | Lagos | restaurant | -
+restaurant in Buenos Aires | Buenos Aires | restaurant | -
+洛杉矶 奶茶店 | 洛杉矶 * | milk-tea-shop | -
+在洛杉矶开奶茶店 | 洛杉矶 * | milk-tea-shop | -
+我想在纽约开一家火锅店 | 纽约 * | hot-pot-restaurant | -
+纽约 火锅店 | 纽约 * | hot-pot-restaurant | -
+旧金山 咖啡店 | 旧金山 * | coffee-shop | -
+西雅图奶茶 | 西雅图 * | milk-tea-shop | -
+湾区 奶茶店 | 湾区 | milk-tea-shop | -
+尔湾 甜品店 | 尔湾 * | dessert-shop | -
+法拉盛 餐厅 | 法拉盛 * | restaurant | -
+曼哈顿 川菜馆 | 曼哈顿 * | restaurant | -
+芝加哥 麻辣烫 | 芝加哥 * | restaurant | -
+休斯顿 烧烤店 | 休斯顿 * | restaurant | -
+达拉斯 超市 | 达拉斯 * | grocery-store | -
+拉斯维加斯 餐厅 | 拉斯维加斯 * | restaurant | -
+波士顿 面包店 | 波士顿 * | bakery | -
+圣何塞 餐厅 | 圣何塞 * | restaurant | -
+库比蒂诺 奶茶 | 库比蒂诺 * | milk-tea-shop | -
+阿罕布拉 茶饮店 | 阿罕布拉 * | milk-tea-shop | -
+蒙特利公园 餐馆 | 蒙特利公园 | restaurant | -
+新泽西 仓库 | 新泽西 | ~warehouse | -
+德州 工厂 | 德州 | light-manufacturing | -
+东京 奶茶店 | 东京 * | milk-tea-shop | -
+首尔 咖啡店 | 首尔 | coffee-shop | -
+新加坡 火锅店 | 新加坡 * | hot-pot-restaurant | -
+吉隆坡 奶茶店 | 吉隆坡 | milk-tea-shop | -
+曼谷 火锅店 | 曼谷 | hot-pot-restaurant | -
+伦敦 餐厅 | 伦敦 * | restaurant | -
+巴黎 茶馆 | 巴黎 * | milk-tea-shop | -
+悉尼 奶茶店 | 悉尼 * | milk-tea-shop | -
+墨尔本 火锅 | 墨尔本 * | hot-pot-restaurant | -
+温哥华 奶茶店 | 温哥华 * | milk-tea-shop | -
+多伦多 餐厅 | 多伦多 * | restaurant | -
+迪拜 餐厅 | 迪拜 * | restaurant | -
+美国 化妆品品牌 | 美国 | ~cosmetics brand | -
+亚马逊卖家 加州 | 加州 | ~online store | -
+洛杉磯 珍珠奶茶店 | 洛杉矶 * | milk-tea-shop | -
+紐約 餐廳 | 纽约 * | restaurant | -
+舊金山 茶館 | 旧金山 * | milk-tea-shop | -
+お茶屋をロサンゼルスで開く | 洛杉矶 * | milk-tea-shop | -
+ロサンゼルス ラーメン店 | 洛杉矶 * | restaurant | -
+ニューヨーク カフェ | 纽约 * | coffee-shop | -
+로스앤젤레스 카페 | 洛杉矶 * | coffee-shop | -
+뉴욕 치킨집 | 纽约 * | restaurant | -
+cafetería en Miami | Miami * | coffee-shop | -
+restaurante en Los Ángeles | Los Angeles * | restaurant | -
+tienda en Houston | Houston * | retail-store | -
+90012 | California | - | -
+milk tea shop 90012 | California | milk-tea-shop | -
+boba 94103 | San Francisco * | milk-tea-shop | -
+nail salon 10013 | New York * | nail-salon | -
+Los Angeles | Los Angeles * | - | -
+new york | New York * | - | -
+la | Los Angeles * | - | -
+texas | Texas | - | -
+california | California | - | -
+usa | the United States | - | -
+milk tea | - | milk-tea-shop | -
+restaurant | - | restaurant | -
+coffe shop in los angelos | Los Angeles * | coffee-shop | -
+resturant in new yrok | New York * | restaurant | -
+milktea store in san fransisco | San Francisco * | milk-tea-shop | -
+bublle tea huston | Houston * | milk-tea-shop | -
+open a restaurant | - | restaurant | -
+i want to open a boba shop in LA | Los Angeles * | milk-tea-shop | -
+We are a Chinese tea brand opening our first US store in LA next spring | Los Angeles * | milk-tea-shop | -
+opening second location in Brooklyn NY, restaurant with beer and wine | Brooklyn * | ~restaurant that serves alcohol | -
+HEYTEA in New York | New York * | milk-tea-shop | HEYTEA
+luckin coffee in manhattan | Manhattan * | coffee-shop | Luckin Coffee
+haidilao in irvine | Irvine * | hot-pot-restaurant | Haidilao
+starbucks in boston | Boston * | coffee-shop | Starbucks
+Chagee Los Angeles | Los Angeles * | milk-tea-shop | Chagee
+Molly Tea Seattle | Seattle * | milk-tea-shop | Molly Tea
+restaurant with alcohol in Chicago | Chicago * | ~restaurant that serves alcohol | -
+sidewalk cafe in Philadelphia | Philadelphia * | coffee-shop | -
+ghost kitchen in San Francisco | San Francisco * | ~ghost kitchen | -
+catering business in Atlanta | Atlanta * | ~catering company | -
+food stall in Queens Night Market | Queens * | ~food stall | -
+farmers market booth in Santa Monica | Santa Monica | ~food stall | -
+kiosk in a mall in Houston | Houston * | ~kiosk | -
+vending machines in Dallas | Dallas * | ~vending machine business | -
+massage in LA | Los Angeles * | ~massage studio | -
+acupuncture clinic in San Gabriel | San Gabriel * | ~acupuncture clinic | -
+smoke shop in Phoenix | Phoenix * | ~smoke shop | -
+cannabis dispensary in Oakland | Oakland * | ~cannabis store | -
+trucking company in Ontario CA | Ontario, CA | ~trucking company | -
+construction company in Houston | Houston * | ~construction company | -
+cleaning company in Miami | Miami * | ~cleaning company | -
+nail shop Jersey City | Jersey City * | nail-salon | -
+Hoboken cafe | Hoboken | coffee-shop | -
+restaurant in Honolulu | Honolulu | restaurant | -
+coffee shop in Anchorage | Anchorage | coffee-shop | -
+restaurant in Salt Lake City | Salt Lake City * | restaurant | -
+restaurant in Minneapolis | Minneapolis * | restaurant | -
+restaurant in Detroit | Detroit * | restaurant | -
+restaurant in Charlotte | Charlotte * | restaurant | -
+restaurant in Raleigh | Raleigh | restaurant | -
+restaurant in Columbus | Columbus * | restaurant | -
+restaurant in Indianapolis | Indianapolis | restaurant | -
+restaurant in St Louis | St. Louis | restaurant | -
+restaurant in Pittsburgh | Pittsburgh | restaurant | -
+restaurant in Cleveland | Cleveland | restaurant | -
+restaurant in Nashville | Nashville * | restaurant | -
+restaurant in New Haven | New Haven, CT | restaurant | -
+bubble tea in Ann Arbor | Ann Arbor | milk-tea-shop | -
+bubble tea in College Park | College Park, MD | milk-tea-shop | -
+boba in Champaign | Champaign | milk-tea-shop | -
+boba in Rowland Heights | Rowland Heights | milk-tea-shop | -
+boba in Arcadia | Arcadia * | milk-tea-shop | -
+boba in Diamond Bar | Diamond Bar | milk-tea-shop | -
+boba in Temple City | Temple City | milk-tea-shop | -
+boba in Pasadena | Pasadena, CA | milk-tea-shop | -
+boba in Glendale | Glendale, CA * | milk-tea-shop | -
+boba in Torrance | Torrance * | milk-tea-shop | -
+boba in Santa Clara | Santa Clara, CA | milk-tea-shop | -
+boba in Sunnyvale | Sunnyvale | milk-tea-shop | -
+boba in Milpitas | Milpitas * | milk-tea-shop | -
+boba in Berkeley | Berkeley | milk-tea-shop | -
+boba in Davis | Davis | milk-tea-shop | -
+boba in Bellevue | Bellevue * | milk-tea-shop | -
+boba in Quincy MA | Quincy, MA * | milk-tea-shop | -
+boba in Cambridge | Cambridge | milk-tea-shop | -
+boba in Fort Lee | Fort Lee * | milk-tea-shop | -
+boba in Katy | Katy | milk-tea-shop | -
+boba in Frisco | Frisco | milk-tea-shop | -
+boba in Carrollton | Carrollton, TX | milk-tea-shop | -
+boba in Duluth GA | Duluth, GA * | milk-tea-shop | -
+boba in Rockville | Rockville * | milk-tea-shop | -
+boba in Fairfax | Fairfax * | milk-tea-shop | -
+thai restaurant in Portland, Maine | Portland, ME | restaurant | -
+Sunrise Bakery, Oakland CA | Oakland, CA * | bakery | Sunrise Bakery
+open a cafe in downtown Sacramento | Sacramento * | coffee-shop | -
+boba tea in san jose california | San Jose, CA * | milk-tea-shop | -
+dumpling house in flushing queens | Flushing * | restaurant | -
+Peking duck restaurant Houston | Houston * | restaurant | -
+coffee roastery in Portland OR | Portland, OR * | ~coffee roastery | -
+bookstore in Asheville NC | Asheville, NC | ~bookstore | -
+hair salon in Paris, Texas | Paris, TX | hair-salon | -
+restaurant in Vancouver WA | Vancouver, WA | restaurant | -
+restaurant in Vancouver BC | Vancouver, Canada * | restaurant | -
+bubble tea in Birmingham | Birmingham * | milk-tea-shop | -
+bubble tea Birmingham Alabama | Birmingham, AL | milk-tea-shop | -
+Gong Cha in Manchester | Manchester * | milk-tea-shop | Gong Cha
+juice bar in Boise | Boise | ~juice bar | -
+hot pot in Rowland Heights CA | Rowland Heights, CA | hot-pot-restaurant | -
+nail salon in the bronx | the Bronx * | nail-salon | -
+nail salon in Queens New York | Queens * | nail-salon | -
+bakery williamsburg brooklyn | Williamsburg, New York * | bakery | -
+gym in Cincinnati Ohio | Cincinnati, OH | ~gym | -
+yoga studio in Boulder | Boulder | ~fitness studio | -
+steakhouse in Omaha | Omaha | restaurant | -
+Mixue in Melbourne | Melbourne * | milk-tea-shop | Mixue
+store in Copenhagen | Copenhagen * | retail-store | -
+restaurant in Prague | Prague | restaurant | -
+coffee shop in Vienna | Vienna * | coffee-shop | -
+noodle shop in Toronto Canada | Toronto, Canada * | restaurant | -
+bakery in Quebec City | Québec | bakery | -
+hotel in Phuket | Phuket | ~hotel | -
+restaurant in Cairo Egypt | Cairo, Egypt | restaurant | -
+warehouse in Laredo TX | Laredo, TX | ~warehouse | -
+warehouse in Savannah | Savannah | ~warehouse | -
+factory in Monterrey Mexico | Monterrey, Mexico * | light-manufacturing | -
+office in Austin | Austin * | tech-office | -
+pharmacy in Brooklyn | Brooklyn * | ~pharmacy | -
+grocery store in Quincy | Quincy * | grocery-store | -
+sushi place in Santa Fe | Santa Fe, NM | restaurant | -
+cafe in Bend Oregon | Bend, OR | coffee-shop | -
+cafe in Mobile, AL | Mobile, AL | coffee-shop | -
+mobile food truck in Tampa | Tampa * | food-truck | -
+Orange chicken restaurant in Fresno | Fresno | restaurant | -
+restaurant in Orange, CA | Orange, CA | restaurant | -
+buffalo wings restaurant in Cleveland | Cleveland | restaurant | -
+Nashville hot chicken in Los Angeles | Los Angeles * | restaurant | -
+Texas bbq in Chicago | Chicago * | restaurant | -
+Hong Kong style cafe in San Francisco | San Francisco * | coffee-shop | -
+Shanghai dumplings in Seattle | Seattle * | restaurant | -
+Taiwanese breakfast in Irvine | Irvine * | restaurant | -
+we're a boba brand from Taiwan opening in Texas | Texas | milk-tea-shop | -
+Chinese brand from Shenzhen, first store in Los Angeles | Los Angeles * | retail-store | -
+i need a liquor license in Miami | Miami * | ~place that serves alcohol | -
+how much does it cost to open a restaurant in Atlanta | Atlanta * | restaurant | -
+what permits do I need for a food truck in Denver? | Denver * | food-truck | -
+nail salon in Sacremento | Sacramento * | nail-salon | -
+resturant in Pheonix | Phoenix * | restaurant | -
+coffe shop in Seatle | Seattle * | coffee-shop | -
+bakery in Philidelphia | Philadelphia * | bakery | -
+boba shop in Berkely | Berkeley | milk-tea-shop | -
+restaurant in Cincinatti | Cincinnati | restaurant | -
+restaurant in Minnesota | Minnesota | restaurant | -
+store in Hawaii | Hawaii | retail-store | -
+restaurant in Alaska | Alaska | restaurant | -
+milk tea in the Bay Area | the Bay Area | milk-tea-shop | -
+cafe in Orange County | Orange County | coffee-shop | -
+restaurant in Silicon Valley | Silicon Valley | restaurant | -
+store in Canada | Canada | retail-store | -
+restaurants in the UK | the UK | restaurant | -
+store in Europe | Europe | retail-store | -
+restaurant in Southeast Asia | Southeast Asia | restaurant | -
+Blue Bottle Coffee in Kyoto | Kyoto | coffee-shop | Blue Bottle Coffee
+Din Tai Fung Las Vegas | Las Vegas * | restaurant | Din Tai Fung
+Happy Lemon in Boston | Boston * | milk-tea-shop | Happy Lemon
+Joe's Pizza in Hoboken NJ | Hoboken, NJ | restaurant | Joe's Pizza
+a tea shop called Moon & Leaf in Austin | Austin * | milk-tea-shop | Moon & Leaf
+drone store in Tulsa | Tulsa | ~drone store | -
+dog bakery in Denver | Denver * | ~pet food business | -
+charter school in Newark NJ | Newark, NJ | ~school | -
+law firm Chicago | Chicago * | ~law firm | -
+Pilates studio in West Hollywood | West Hollywood, CA | ~fitness studio | -
+med spa in Scottsdale AZ | Scottsdale, AZ | ~medical spa | -
+semiconductor factory in Arizona | Arizona | ~semiconductor plant | -
+solar installer in Las Vegas | Las Vegas * | ~solar company | -
+karaoke in koreatown | Koreatown, Los Angeles * | ~karaoke bar | -
+restaurant in Tribeca | Tribeca, New York * | restaurant | -
+wine bar in SoMa San Francisco | SoMa, San Francisco * | ~bar | -
+restaurant in Chinatown, Boston | Chinatown, Boston * | restaurant | -
+restaurant in Gangnam | Gangnam, Seoul | restaurant | -
+ramen in Shoreditch London | Shoreditch, London * | restaurant | -
+30303 cafe | Georgia | coffee-shop | -
+restaurant 10013 | New York * | restaurant | -
+喜茶 纽约 | 纽约 * | milk-tea-shop | 喜茶
+霸王茶姬 洛杉矶 | 洛杉矶 * | milk-tea-shop | 霸王茶姬
+海底捞 尔湾 | 尔湾 * | hot-pot-restaurant | 海底捞
+我们想在西雅图开一家面包店 | 西雅图 * | bakery | -
+在旧金山开酒吧 | 旧金山 * | ~bar | -
+新泽西 餐厅 | 新泽西 | restaurant | -
+德州 仓库 | 德州 | ~warehouse | -
+大阪 拉面店 | 大阪 | restaurant | -
+多伦多 奶茶 | 多伦多 * | milk-tea-shop | -
+法拉盛 美甲店 | 法拉盛 * | nail-salon | -
+圣地亚哥 火锅 | 圣地亚哥 * | hot-pot-restaurant | -
+費城 火鍋店 | 费城 * | hot-pot-restaurant | -
+西雅圖 咖啡店 | 西雅图 * | coffee-shop | -
+泰国 餐厅 | 泰国 | restaurant | -
+英国 奶茶店 | 英国 | milk-tea-shop | -
+加拿大 仓库 | 加拿大 | ~warehouse | -
+奶茶店 Berkeley | 伯克利 | milk-tea-shop | -
+tienda en Bogotá | Bogotá | retail-store | -
+panadería en Houston | Houston * | bakery | -
+cafe in Milano | Milan * | coffee-shop | -
+restaurant in Wien | Vienna * | restaurant | -
+Berkeley | Berkeley | - | -
+Tokyo | Tokyo * | - | -
+japan | Japan | - | -
+boba | - | milk-tea-shop | -
+my store | - | retail-store | -
+asdf | - | - | Asdf
+hello | - | - | -
+test | - | - | -
+Moon Tea | - | milk-tea-shop | Moon Tea
+restaurant in Moscow | Moscow, ID | restaurant | -
+restaurant in Tehran | - | restaurant | -
+# a state in small letters, America's territories, and names the world shares (2026-12-26, before the second first screen went live)
+columbus oh bakery | Columbus, OH * | bakery | -
+dallas tx restaurant | Dallas, TX * | restaurant | -
+miami fl nail salon | Miami, FL * | nail-salon | -
+kansas city mo bbq | Kansas City, MO | restaurant | -
+springfield il restaurant | Springfield, IL | restaurant | -
+arlington va boba | Arlington, VA * | milk-tea-shop | -
+aurora co boba tea | Aurora, CO | milk-tea-shop | -
+pasadena tx nail salon | Pasadena, TX | nail-salon | -
+richmond va bakery | Richmond, VA | bakery | -
+burlington vt cafe | Burlington, VT | coffee-shop | -
+salem ma cafe | Salem, MA | coffee-shop | -
+cambridge ma boba | Cambridge, MA | milk-tea-shop | -
+ontario ca restaurant | Ontario, CA | restaurant | -
+lafayette la bakery | Lafayette, LA | bakery | -
+boba shop irvine ca | Irvine, CA * | milk-tea-shop | -
+molly tea irvine ca | Irvine, CA * | milk-tea-shop | Molly Tea
+molly tea irvine ca milk tea | Irvine, CA * | milk-tea-shop | Molly Tea
+portland me coffee shop | Portland, ME | coffee-shop | -
+boston ma hair salon | Boston, MA * | hair-salon | -
+birmingham al restaurant | Birmingham, AL | restaurant | -
+wilmington de cafe | Wilmington, DE | coffee-shop | -
+honolulu hi poke | Honolulu, HI | restaurant | -
+tulsa ok bakery | Tulsa, OK | bakery | -
+boise id coffee | Boise, ID | coffee-shop | -
+salem or bakery | Salem, OR | bakery | -
+astoria or bakery | Astoria, OR | bakery | -
+gary in bakery | Gary, IN | bakery | -
+bend or coffee shop | Bend, OR | coffee-shop | -
+bakery in gary in | Gary, IN | bakery | -
+coffee or bakery in seattle | Seattle * | bakery | -
+bakery or cafe in Portland | Portland * | bakery | -
+bend or portland bakery | Portland * | bakery | -
+new york ny bakery | New York * | bakery | -
+new york ny 10013 dumplings | New York * | restaurant | -
+brooklyn ny bakery | Brooklyn * | bakery | -
+flushing ny hot pot | Flushing * | hot-pot-restaurant | -
+houston tx food truck | Houston, TX * | food-truck | -
+las vegas nv nail salon | Las Vegas, NV * | nail-salon | -
+chinatown ny bubble tea | Chinatown, New York * | milk-tea-shop | -
+san jose ca boba | San Jose, CA * | milk-tea-shop | -
+paris tx bakery | Paris, TX | bakery | -
+vancouver wa bakery | Vancouver, WA | bakery | -
+vancouver bc ramen | Vancouver, Canada * | restaurant | -
+toronto on boba | Toronto, Canada * | milk-tea-shop | -
+ottawa on restaurant | Ottawa, Canada | restaurant | -
+restaurant toronto on | Toronto, Canada * | restaurant | -
+restaurant in San Juan PR | San Juan, Puerto Rico | restaurant | -
+restaurant in San Juan, Puerto Rico | San Juan, Puerto Rico | restaurant | -
+san juan pr cafe | San Juan, Puerto Rico | coffee-shop | -
+cafe in Bayamon | Bayamón | coffee-shop | -
+cafe in Guam | Guam | coffee-shop | -
+cafe in Tamuning Guam | Tamuning, Guam | coffee-shop | -
+bakery in Puerto Rico | Puerto Rico | bakery | -
+restaurant in St Thomas USVI | the US Virgin Islands | restaurant | -
+restaurant in Saipan | Saipan | restaurant | -
+波多黎各 奶茶店 | 波多黎各 | milk-tea-shop | -
+塞班 餐厅 | 塞班 | restaurant | -
+关岛 餐馆 | 关岛 | restaurant | -
+圣胡安 餐厅 | 圣胡安 | restaurant | -
+bakery in Salem | Salem | bakery | -
+bakery in Alexandria | Alexandria, VA | bakery | -
+bakery in Alexandria Egypt | Alexandria, Egypt | bakery | -
+bakery in Odessa | Odessa | bakery | -
+bakery in Odessa Ukraine | Odessa, Ukraine | bakery | -
+bakery in Santa Cruz | Santa Cruz | bakery | -
+bakery in Georgetown | Georgetown | bakery | -
+bakery in Monrovia | Monrovia, CA | bakery | -
+bakery in Newcastle | Newcastle upon Tyne | bakery | -
+bakery in Leon | León de los Aldama | bakery | -
+bakery in Carolina | Carolina | bakery | -
+tea house, dallas, tx | Dallas, TX * | milk-tea-shop | -
+Dallas, TX | Dallas, TX * | - | -
+dallas, tx nail salon | Dallas, TX * | nail-salon | -
+dallas tx | Dallas, TX * | - | -
+fern tea dallas tx | Dallas, TX * | milk-tea-shop | Fern Tea
+Fern Tea Dallas TX | Dallas, TX * | milk-tea-shop | Fern Tea
+la ca boba | Los Angeles, CA * | milk-tea-shop | -
+la boba | Los Angeles * | milk-tea-shop | -
+los angeles ca 90012 bakery | Los Angeles, CA * | bakery | -
+open a bakery in austin tx next year | Austin, TX * | bakery | -
+i want to open a boba shop in fort worth tx in march | Fort Worth, TX * | milk-tea-shop | -
+Me Too Cafe in Boston | Boston * | coffee-shop | -
+Hi Poke in San Diego | San Diego * | restaurant | -
+Oh My Tea in Houston | Houston * | milk-tea-shop | Oh My Tea
+Ok Ramen in Irvine | Irvine * | restaurant | Ok Ramen
+La Boulangerie in Monroe | Monroe, LA | bakery | La Boulangerie
+Ma's Noodles in Quincy MA | Quincy, MA * | restaurant | Ma's Noodles
+Pa Pa Tea in Philadelphia | Philadelphia * | milk-tea-shop | Pa Pa Tea
+Al Baik in Dearborn MI | Dearborn, MI | - | Al Baik
+De Afghanan in Fremont | Fremont * | - | De Afghanan
+jackson ms tattoo shop | Jackson, MS | ~tattoo shop | -
+athens ga bakery | Athens, GA | bakery | -
+athens oh coffee | Athens, OH | coffee-shop | -
+rochester mn restaurant | Rochester, MN | restaurant | -
+rochester ny restaurant | Rochester, NY | restaurant | -
+portland or bubble tea | Portland, OR * | milk-tea-shop | -
+restaurant in Saint Croix | Saint Croix | restaurant | -
+restaurant in Newcastle Australia | Newcastle, Australia | restaurant | -
+dallas tx 75201 bakery | Dallas, TX * | bakery | -
+bakery 94107 | San Francisco * | bakery | -
+bakery san francisco ca 94107 | San Francisco, CA * | bakery | -
+# a name after "I want to open", written as a name is
+I want to open Golden Wok in Dallas, TX | Dallas, TX * | - | Golden Wok
+i want to open golden wok in dallas tx | Dallas, TX * | - | -
+I want to open a Drone School in Austin | Austin * | ~school | -
+I want to open Milk Tea Shop in Dallas | Dallas * | milk-tea-shop | -
+We are opening Luna Bakery in Fremont, CA | Fremont, CA * | bakery | Luna Bakery
+How do I open Panda Garden in Seattle | Seattle * | - | Panda Garden
+I want to bring Molly Tea to New York | New York * | milk-tea-shop | Molly Tea
+We want to bring our tea brand to Los Angeles | Los Angeles * | ~food brand | -
+Petal nail salon in Houston | Houston * | nail-salon | Petal nail salon
+Moonleaf milk tea shop in Irvine, CA | Irvine, CA * | milk-tea-shop | Moonleaf milk tea shop
+Drone shop in Austin | Austin * | ~drone shop | -
+Rooftop coffee shop in Austin | Austin * | coffee-shop | -
+petal nail salon in houston | Houston * | nail-salon | -

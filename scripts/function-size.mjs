@@ -12,7 +12,9 @@ const LIMIT = 4.6 * 1024 * 1024, HARD = 5 * 1000 * 1000;
 let bad = 0;
 for (const fn of readdirSync("supabase/functions").filter((d) => !d.startsWith("_") && existsSync(`supabase/functions/${d}/index.ts`)).sort()) {
   const info = JSON.parse(execFileSync(deno, ["info", "--json", `supabase/functions/${fn}/index.ts`], { maxBuffer: 64 * 1024 * 1024 }).toString());
-  const size = info.modules.filter((m) => m.specifier?.startsWith("file://")).reduce((s, m) => s + statSync(fileURLToPath(m.specifier)).size, 0);
+  // (a package an import names, npm:..., is fetched by Supabase and is not in the upload, though deno finds the copy in
+  // node_modules here and lists it as a file: 2026-12-24, pdf-lib's 0.5 MB)
+  const size = info.modules.filter((m) => m.specifier?.startsWith("file://") && !m.specifier.includes("/node_modules/")).reduce((s, m) => s + statSync(fileURLToPath(m.specifier)).size, 0);
   const over = size > LIMIT;
   if (over) bad++;
   // room left is said while there is little of it (2026-12-12: agent-run stood 4 KB under its line for nobody knows how

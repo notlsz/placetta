@@ -1,0 +1,207 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// The sixteen services on /services.html, each as one small object: soft, chunky and solid-colored, the way Airbnb
+// draws its categories, in the page's own colors (the government page's sky, sage, clay and gold on cream and ink).
+// One object per render, transparent and square: icon.html?k=<1..16>&s=<pixels>. See README.md beside this file.
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const q = new URLSearchParams(location.search), k = +(q.get("k") || 1), S = +(q.get("s") || 480);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(S, S);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.setClearColor(0, 0);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.3;
+const cam = new THREE.PerspectiveCamera(16, 1, 1, 100); cam.position.set(0, 0, 14.6); cam.lookAt(0, 0, 0);
+
+const SKY = 0x6A9BCC, SKY2 = 0xBFD8EE, SAGE = 0x5E9C84, CLAY = 0xD97757, GOLD = 0xE2B04A, GOLD2 = 0xC8943A, CREAM = 0xF4EFE6, OAT = 0xDCC49C,
+  WOOD = 0xD9B98A, INK = 0x2A2926, NAVY = 0x30507E, WHITE = 0xFFFFFF;
+const M = (c, o = {}) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.62, clearcoat: 0.16, clearcoatRoughness: 0.5, ...o });
+const rr = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; r = Math.min(r, w / 2, h / 2);
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r);
+  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
+const ext = (shape, d, bev, c, o) => { const b = Math.min(bev, d / 2 - 0.001);
+  const g = new THREE.ExtrudeGeometry(shape, { depth: d - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 8, curveSegments: 40 });
+  g.translate(0, 0, -(d - 2 * b) / 2); return new THREE.Mesh(g, c instanceof THREE.Material ? c : M(c, o)); };
+// a rounded box: w wide, h tall, d deep, corners r, edges softened by bev
+const slab = (w, h, d, r, c, bev = 0.06, o) => ext(rr(w - 2 * Math.min(bev, d / 2), h - 2 * Math.min(bev, d / 2), r), d, bev, c, o);
+const disc = (r, d, c, bev = 0.05, o) => { const s = new THREE.Shape(); s.absarc(0, 0, r - Math.min(bev, d / 2), 0, Math.PI * 2); return ext(s, d, bev, c, o); };
+const cyl = (r1, r2, h, c, o) => new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 56), M(c, o));
+const sph = (r, c, o) => new THREE.Mesh(new THREE.SphereGeometry(r, 56, 40), M(c, o));
+const tor = (R, r, c, arc = Math.PI * 2, o) => new THREE.Mesh(new THREE.TorusGeometry(R, r, 24, 72, arc), M(c, o));
+const root = new THREE.Group(); scene.add(root);
+const put = (m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, to = root) => { m.position.set(x, y, z); m.rotation.set(rx, ry, rz); to.add(m); return m; };
+// flat ink drawn on a face: a check, a letter, a few lines
+const decal = (w, h, draw) => { const cv = document.createElement("canvas"); cv.width = 512; cv.height = Math.round(512 * h / w); const c = cv.getContext("2d");
+  c.lineCap = "round"; c.lineJoin = "round"; draw(c, cv.width, cv.height);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false })); };
+const check = (size, color = "#FFFFFF", lw = 86) => decal(size, size, (c, W, H) => { c.strokeStyle = color; c.lineWidth = lw; c.beginPath(); c.moveTo(W * .22, H * .54); c.lineTo(W * .43, H * .73); c.lineTo(W * .79, H * .3); c.stroke(); });
+const hex = n => "#" + n.toString(16).padStart(6, "0");
+let turn = [-0.3, 0.44, 0.02];
+
+if (k === 1) { // Opening and compliance: a shop with its awning
+  put(slab(2.2, 1.55, 1.25, 0.14, CREAM), 0, -0.42, 0);
+  put(slab(2.3, 0.34, 1.35, 0.1, OAT), 0, 0.5, 0);
+  put(slab(1.2, 0.3, 0.1, 0.1, SAGE), 0, 0.5, 0.7);
+  for (let i = 0; i < 5; i++) put(slab(0.47, 0.62, 0.12, 0.08, i % 2 ? WHITE : CLAY, 0.05), -0.94 + i * 0.47, 0.12, 0.9, 0.62, 0, 0);
+  put(slab(0.56, 0.9, 0.08, 0.08, SKY), 0.58, -0.72, 0.63);
+  put(sph(0.045, GOLD), 0.42, -0.74, 0.7);
+  put(slab(0.86, 0.62, 0.08, 0.1, SKY2), -0.5, -0.56, 0.63);
+  put(slab(2.5, 0.12, 1.75, 0.06, OAT, 0.05, { clearcoat: 0, roughness: 0.8 }), 0, -1.24, 0.14);
+}
+if (k === 2) { // Payments: a card and a coin
+  turn = [-0.26, 0.4, -0.14];
+  const card = put(slab(2.35, 1.5, 0.14, 0.18, SKY), -0.1, 0.12, 0);
+  put(slab(0.46, 0.36, 0.06, 0.07, GOLD, 0.03), -0.68, 0.22, 0.08, 0, 0, 0, card);
+  for (let i = 0; i < 4; i++) put(slab(0.36, 0.1, 0.04, 0.05, WHITE, 0.02), -0.72 + i * 0.46, -0.3, 0.08, 0, 0, 0, card);
+  put(slab(0.5, 0.1, 0.04, 0.05, SKY2, 0.02), 0.72, 0.46, 0.08, 0, 0, 0, card);
+  put(disc(0.6, 0.18, GOLD, 0.07), 0.82, -0.62, 0.5, 0, -0.2, 0.14);
+  put(disc(0.4, 0.2, GOLD2, 0.05), 0.82, -0.62, 0.5, 0, -0.2, 0.14);
+}
+if (k === 3) { // Marketplaces: a shopping bag with an approved label
+  put(slab(1.75, 1.9, 0.95, 0.2, CLAY), 0, -0.3, 0);
+  put(tor(0.42, 0.065, INK, Math.PI), 0, 0.62, 0.3);
+  put(tor(0.42, 0.065, INK, Math.PI), 0, 0.62, -0.3);
+  put(disc(0.42, 0.08, CREAM, 0.03), 0, -0.3, 0.5);
+  put(check(0.62, hex(SAGE), 92), 0, -0.3, 0.55);
+}
+if (k === 4) { // Supply chain and logistics: a parcel
+  put(slab(2.0, 1.55, 1.6, 0.14, WOOD), 0, -0.1, 0);
+  put(slab(0.4, 1.58, 1.63, 0.1, CREAM, 0.03), 0, -0.1, 0);
+  put(slab(0.62, 0.42, 0.04, 0.06, WHITE, 0.02), 0.56, -0.52, 0.81);
+  put(decal(0.5, 0.3, (c, W, H) => { c.strokeStyle = "#8D8B84"; c.lineWidth = 34; for (const [y, x2] of [[.3, .9], [.7, .6]]) { c.beginPath(); c.moveTo(W * .1, H * y); c.lineTo(W * x2, H * y); c.stroke(); } }), 0.56, -0.52, 0.84);
+  put(decal(0.5, 0.5, (c, W, H) => { c.strokeStyle = "#A9825A"; c.lineWidth = 46; for (const x of [.3, .7]) { c.beginPath(); c.moveTo(W * x, H * .82); c.lineTo(W * x, H * .2); c.moveTo(W * (x - .16), H * .4); c.lineTo(W * x, H * .18); c.lineTo(W * (x + .16), H * .4); c.stroke(); } }), -0.58, 0.2, 0.815);
+}
+if (k === 5) { // Marketing: a megaphone
+  turn = [-0.12, -0.62, 0.26];
+  const horn = put(new THREE.Mesh(new THREE.CylinderGeometry(1.0, 0.3, 1.75, 64, 1), M(CLAY)), 0.1, 0.1, 0, 0, 0, -Math.PI / 2);
+  put(tor(1.0, 0.1, CREAM), 0, 0.875, 0, Math.PI / 2, 0, 0, horn);
+  put(disc(0.92, 0.06, 0xB85F45, 0.02), 0, 0.85, 0, Math.PI / 2, 0, 0, horn);
+  put(cyl(0.3, 0.26, 0.42, INK), 0, -1.05, 0, 0, 0, 0, horn);
+  put(slab(0.3, 0.8, 0.3, 0.12, INK), -0.42, -0.62, 0);
+}
+if (k === 6) { // Brand: a palette and its colors
+  turn = [-0.5, 0.3, -0.12];
+  const s = new THREE.Shape(); s.absellipse(0, 0, 1.3, 1.02, 0, Math.PI * 2);
+  const hole = new THREE.Path(); hole.absarc(-0.62, -0.3, 0.2, 0, Math.PI * 2, true); s.holes.push(hole);
+  put(ext(s, 0.18, 0.06, WOOD), 0, 0, 0);
+  [[CLAY, -0.6, 0.48], [GOLD, -0.08, 0.66], [SAGE, 0.48, 0.5], [SKY, 0.82, 0.06], [NAVY, 0.56, -0.44]].forEach(([c, x, y]) => { const b = sph(0.22, c); b.scale.z = 0.5; put(b, x, y, 0.12); });
+  const brush = new THREE.Group(); put(brush, 0.02, -0.28, 0.34, 0, 0, -0.75);
+  put(cyl(0.06, 0.075, 1.3, INK), 0, -0.2, 0, 0, 0, 0, brush); put(cyl(0.085, 0.085, 0.24, GOLD), 0, 0.56, 0, 0, 0, 0, brush);
+  const tip = sph(0.12, CLAY); tip.scale.y = 1.7; put(tip, 0, 0.82, 0, 0, 0, 0, brush);
+}
+if (k === 7) { // Strategy and market intelligence: three bars and the line over them
+  put(slab(2.4, 0.18, 1.0, 0.08, CREAM), 0, -1.08, 0);
+  [[SKY, -0.74, 0.75], [SAGE, 0, 1.2], [CLAY, 0.74, 1.75]].forEach(([c, x, h]) => put(slab(0.5, h, 0.52, 0.12, c), x, -0.99 + h / 2, 0));
+  const path = new THREE.CatmullRomCurve3([new THREE.Vector3(-1.05, -0.02, 0.42), new THREE.Vector3(-0.3, 0.42, 0.42), new THREE.Vector3(0.25, 0.7, 0.42), new THREE.Vector3(0.9, 1.22, 0.42)]);
+  put(new THREE.Mesh(new THREE.TubeGeometry(path, 40, 0.055, 16), M(INK)), 0, 0, 0);
+  put(new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.34, 32), M(INK)), 1.0, 1.31, 0.42, 0, 0, -0.9);
+  put(sph(0.09, INK), -1.05, -0.02, 0.42);
+}
+if (k === 8) { // New markets: a globe and a pin
+  turn = [-0.2, 0.3, 0.12];
+  put(sph(1.08, SKY), 0, -0.12, 0);
+  // land as a few overlapping patches each, so it reads as continents and not as spots
+  [[-0.55, 0.5, 0.68, 0.42, 0.3], [-0.3, 0.3, 0.9, 0.3, 0.34], [-0.62, 0.18, 0.76, 0.26, 0.22], [-0.2, -0.3, 0.93, 0.22, 0.36], [-0.3, -0.62, 0.72, 0.2, 0.24],
+   [0.42, 0.28, 0.86, 0.3, 0.26], [0.66, 0.5, 0.56, 0.3, 0.22], [0.6, 0.06, 0.8, 0.2, 0.3], [0.8, -0.42, 0.42, 0.24, 0.2], [0.3, -0.72, 0.62, 0.16, 0.12]].forEach(([x, y, z, a, b]) => {
+    const v = new THREE.Vector3(x, y, z).normalize(), m = sph(1, SAGE); m.scale.set(a, b, 0.06); m.position.copy(v.clone().multiplyScalar(1.055)).add(new THREE.Vector3(0, -0.12, 0)); m.lookAt(v.clone().multiplyScalar(3).add(new THREE.Vector3(0, -0.12, 0))); root.add(m); });
+  const pin = new THREE.Group(); put(pin, 0.52, 0.86, 0.62, 0.5, 0, -0.42);
+  put(sph(0.3, CLAY), 0, 0.34, 0, 0, 0, 0, pin); put(new THREE.Mesh(new THREE.ConeGeometry(0.245, 0.52, 40), M(CLAY)), 0, -0.02, 0, Math.PI, 0, 0, pin); put(sph(0.11, WHITE), 0, 0.36, 0.24, 0, 0, 0, pin);
+}
+if (k === 9) { // Company formation: an office with its windows lit
+  put(slab(1.55, 2.25, 1.15, 0.12, CREAM), 0, -0.02, 0);
+  put(slab(1.68, 0.18, 1.28, 0.07, OAT), 0, 1.14, 0);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) put(slab(0.28, 0.3, 0.06, 0.06, (r + c) % 3 === 0 ? GOLD : SKY, 0.03), -0.42 + c * 0.42, 0.68 - r * 0.46, 0.58);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) put(slab(0.26, 0.3, 0.06, 0.06, SKY, 0.03), 0.78, 0.68 - r * 0.46, 0.24 - c * 0.48, 0, Math.PI / 2, 0);
+  put(slab(0.42, 0.56, 0.06, 0.07, INK, 0.03), 0, -0.86, 0.58);
+  put(slab(2.0, 0.12, 1.55, 0.06, OAT, 0.05, { clearcoat: 0, roughness: 0.8 }), 0, -1.2, 0.1);
+}
+if (k === 10) { // Trademarks: a seal with its mark and ribbons
+  turn = [-0.2, 0.36, 0];
+  put(slab(0.46, 1.1, 0.08, 0.05, CLAY, 0.03), -0.34, -0.95, -0.1, 0, 0, -0.28);
+  put(slab(0.46, 1.1, 0.08, 0.05, CLAY, 0.03), 0.34, -0.95, -0.1, 0, 0, 0.28);
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; put(sph(0.2, GOLD), Math.cos(a) * 0.98, 0.22 + Math.sin(a) * 0.98, 0); }
+  put(disc(1.0, 0.24, GOLD, 0.08), 0, 0.22, 0);
+  put(disc(0.76, 0.3, CREAM, 0.06), 0, 0.22, 0);
+  put(decal(1.1, 1.1, (c, W, H) => { c.strokeStyle = "#2A2926"; c.fillStyle = "#2A2926"; c.lineWidth = 44; c.beginPath(); c.arc(W / 2, H / 2, W * .36, 0, Math.PI * 2); c.stroke();
+    c.font = `700 ${W * .46}px "Inter","Helvetica Neue",Arial,sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("R", W / 2, H * .525); }), 0, 0.22, 0.156);
+}
+if (k === 11) { // Storefront: a shop in a browser window
+  turn = [-0.24, 0.4, 0.02];
+  put(slab(2.45, 1.85, 0.16, 0.18, CREAM), 0, 0, 0);
+  put(slab(2.25, 0.3, 0.05, 0.1, OAT, 0.02), 0, 0.68, 0.09);
+  [CLAY, GOLD, SAGE].forEach((c, i) => put(sph(0.055, c), -0.94 + i * 0.17, 0.68, 0.13));
+  [SKY, SAGE, CLAY].forEach((c, i) => put(slab(0.64, 0.68, 0.07, 0.09, c, 0.03), -0.74 + i * 0.74, 0.02, 0.1));
+  put(slab(0.96, 0.26, 0.07, 0.13, INK, 0.03), 0, -0.62, 0.1);
+  const cur = new THREE.Shape(); cur.moveTo(0, 0); cur.lineTo(0, -0.62); cur.lineTo(0.16, -0.47); cur.lineTo(0.27, -0.72); cur.lineTo(0.37, -0.67); cur.lineTo(0.26, -0.43); cur.lineTo(0.46, -0.42); cur.closePath();
+  put(ext(cur, 0.08, 0.025, WHITE), 0.62, -0.38, 0.3);
+  put(ext(cur, 0.06, 0.02, INK), 0.6, -0.36, 0.25).scale.set(1.12, 1.12, 1);
+}
+if (k === 12) { // Product liability insurance: an umbrella
+  turn = [-0.34, 0.3, 0.3];
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(1.2, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2), M(SKY, { side: THREE.DoubleSide })); cap.scale.y = 0.86; put(cap, 0, 0.1, 0);
+  for (let i = 0; i < 4; i++) { const w = new THREE.Mesh(new THREE.SphereGeometry(1.205, 32, 32, i * Math.PI / 2 + 0.02, Math.PI / 4 - 0.04, 0, Math.PI / 2), M(SKY2)); w.scale.y = 0.863; put(w, 0, 0.1, 0); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; put(sph(0.075, SKY2), Math.cos(a) * 1.2, 0.1, Math.sin(a) * 1.2); }
+  put(sph(0.1, INK), 0, 1.14, 0);
+  put(cyl(0.06, 0.06, 2.05, INK), 0, 0.02, 0);
+  put(tor(0.2, 0.06, CLAY, Math.PI), 0.2, -1.0, 0, 0, 0, Math.PI);
+}
+if (k === 13) { // Visas: a passport with a boarding pass in it
+  turn = [-0.24, 0.42, -0.1];
+  const pass = put(slab(1.2, 2.1, 0.05, 0.1, CREAM, 0.02), 0.52, 0.3, -0.04, 0, 0, -0.42);
+  put(slab(1.3, 0.3, 0.02, 0.05, CLAY, 0.008), 0, 0.82, 0.03, 0, 0, 0, pass);
+  put(slab(1.56, 2.02, 0.12, 0.1, CREAM, 0.04), -0.1, -0.06, 0.02);
+  put(slab(1.6, 2.08, 0.07, 0.12, NAVY, 0.03), -0.12, -0.06, 0.12);
+  put(decal(0.9, 0.9, (c, W, H) => { c.strokeStyle = "#E2B04A"; c.lineWidth = 30; c.beginPath(); c.arc(W / 2, H / 2, W * .38, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.ellipse(W / 2, H / 2, W * .16, W * .38, 0, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(W * .12, H / 2); c.lineTo(W * .88, H / 2); c.stroke(); }), -0.12, 0.2, 0.16);
+  put(slab(0.8, 0.1, 0.03, 0.05, GOLD, 0.012), -0.12, -0.56, 0.16); put(slab(0.5, 0.1, 0.03, 0.05, GOLD, 0.012), -0.12, -0.76, 0.16);
+}
+if (k === 14) { // Product certification check: a report under a magnifying glass
+  turn = [-0.26, 0.4, -0.06];
+  put(slab(1.7, 2.1, 0.12, 0.12, CREAM), -0.22, 0.06, 0);
+  put(decal(1.3, 1.0, (c, W, H) => { c.strokeStyle = "#CFC6B5"; c.lineWidth = 34; [[.12, .92], [.36, .7], [.6, .92], [.84, .5]].forEach(([y, x2]) => { c.beginPath(); c.moveTo(W * .06, H * y); c.lineTo(W * x2, H * y); c.stroke(); }); }), -0.22, 0.42, 0.065);
+  put(disc(0.3, 0.08, SAGE, 0.03), -0.66, -0.6, 0.08); put(check(0.42, "#FFFFFF", 90), -0.66, -0.6, 0.125);
+  const g = new THREE.Group(); put(g, 0.52, -0.34, 0.5, 0, 0, 0);
+  put(tor(0.56, 0.1, INK), 0, 0, 0, 0, 0, 0, g);
+  put(disc(0.5, 0.04, SKY2, 0.01, { transparent: true, opacity: 0.55, roughness: 0.1, clearcoat: 1 }), 0, 0, 0, 0, 0, 0, g);
+  put(cyl(0.1, 0.1, 0.72, CLAY), 0.62, -0.62, 0, 0, 0, Math.PI / 4, g);
+}
+if (k === 15) { // Wholesale and retail: a shelf of goods
+  put(slab(0.14, 2.3, 0.85, 0.05, OAT), -1.1, 0, 0); put(slab(0.14, 2.3, 0.85, 0.05, OAT), 1.1, 0, 0);
+  [-1.02, -0.2, 0.62].forEach(y => put(slab(2.3, 0.13, 0.85, 0.05, OAT), 0, y, 0));
+  put(slab(0.56, 0.52, 0.5, 0.08, CLAY), -0.62, -0.69, 0.1); put(slab(0.56, 0.52, 0.5, 0.08, SKY), 0.02, -0.69, 0.1); put(slab(0.5, 0.36, 0.5, 0.08, GOLD), 0.64, -0.77, 0.1);
+  [[SAGE, -0.66], [GOLD, -0.22], [SAGE, 0.22], [CLAY, 0.66]].forEach(([c, x]) => { put(cyl(0.16, 0.16, 0.44, c), x, 0.09, 0.1); put(cyl(0.07, 0.09, 0.14, INK), x, 0.37, 0.1); });
+  put(slab(0.7, 0.36, 0.5, 0.08, SKY), -0.5, 0.86, 0.1); put(slab(0.46, 0.46, 0.5, 0.08, CLAY), 0.3, 0.91, 0.1);
+}
+if (k === 16) { // Hiring and payroll: a staff badge and a coin
+  turn = [-0.24, 0.42, 0.08];
+  put(slab(0.12, 0.9, 0.04, 0.04, SKY, 0.015), -0.2, 1.3, -0.04, 0, 0, 0.36); put(slab(0.12, 0.9, 0.04, 0.04, SKY, 0.015), 0.2, 1.3, -0.04, 0, 0, -0.36);
+  put(slab(1.5, 1.95, 0.13, 0.16, CREAM), 0, -0.14, 0);
+  put(slab(0.52, 0.2, 0.16, 0.08, INK, 0.04), 0, 0.82, 0.02);
+  put(disc(0.44, 0.06, SKY, 0.02), 0, 0.14, 0.08);
+  put(sph(0.17, WHITE), 0, 0.24, 0.13);
+  const sh = new THREE.Shape(); sh.absarc(0, 0, 0.3, 0, Math.PI); sh.closePath(); put(ext(sh, 0.06, 0.02, WHITE), 0, -0.2, 0.11);
+  put(slab(0.86, 0.11, 0.04, 0.05, OAT, 0.015), 0, -0.56, 0.08); put(slab(0.56, 0.11, 0.04, 0.05, OAT, 0.015), 0, -0.78, 0.08);
+  put(disc(0.5, 0.16, GOLD, 0.06), 0.82, -0.84, 0.42, 0, -0.2, 0.1); put(disc(0.33, 0.18, GOLD2, 0.04), 0.82, -0.84, 0.42, 0, -0.2, 0.1);
+}
+root.rotation.set(...turn);
+// every object fills the same share of its square, whatever its shape
+const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+const fit = +(q.get("fit") || 3.05) / Math.max(size.x, size.y);
+root.scale.setScalar(fit); root.position.sub(mid.multiplyScalar(fit));
+
+scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xB9B2A6, 1.5));
+const key = new THREE.DirectionalLight(0xFFF6EA, 1.9); key.position.set(-5, 7, 9); scene.add(key);
+const rim = new THREE.DirectionalLight(0xEAF0FF, 0.7); rim.position.set(7, -2, 4); scene.add(rim);
+renderer.render(scene, cam);
+window.probe = { k, w: +size.x.toFixed(2), h: +size.y.toFixed(2) };
+window.done = true;
+</script>
+</body></html>

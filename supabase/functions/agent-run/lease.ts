@@ -34,20 +34,31 @@ export type Lease = {
   write(fields: Record<string, unknown>, o?: { running?: boolean }): Promise<boolean>;
   /** Saves fields and leaves the run to whoever brings the ticket this returns (null when it couldn't). */
   release(fields: Record<string, unknown>): Promise<string | null>;
+  /** Leaves the run as it was last saved to whoever brings the ticket this returns, because this instance is about to be
+   *  stopped in the middle of it. From here on the lease reads as lost: whatever this instance still does saves nothing,
+   *  answers nobody and ends quietly. Null when there's nothing to pass on: the run has ended here, is someone else's, or
+   *  the database didn't answer (then it stays this instance's). */
+  pass(): Promise<string | null>;
 };
 
 export function leaseOn<R extends LeasedRun>(table: RunsTable<R>, id: string, held: string): Lease {
-  let lost = false, released = false, chain: Promise<unknown> = Promise.resolve();
+  let lost = false, released = false, over = false, chain: Promise<unknown> = Promise.resolve();
   // One write at a time, each conditional on the value the one before left. Resolves to the value it left, or null.
-  const put = (fields: Record<string, unknown>, o: { running?: boolean } = {}) => {
+  const put = (fields: Record<string, unknown>, o: { running?: boolean; pass?: boolean } = {}) => {
     const p = chain.then(async () => {
       // After a release nothing more is written: a late renewal would replace the ticket the next instance brings.
-      if (lost || released) return null;
+      // (And a run this instance has ended isn't passed on: what follows the end, telling the person, is still its own.)
+      if (lost || released || (o.pass && over)) return null;
       // Never the value held now: a write that leaves the value it found lets whoever held it before write again.
       const next = stampAfter(held);
       const n = await table.update(id, { ...fields, heartbeat_at: next }, { heartbeat_at: held, ...(o.running ? { status: "running" } : {}) });
       if (n === null) return null;   // no answer from the database: the lease may well still be ours
-      if (n > 0) { held = next; return next; }
+      if (n > 0) {
+        held = next;
+        if (o.pass) lost = true;
+        else if (typeof fields.status === "string" && fields.status !== "running") over = true;
+        return next;
+      }
       // Nothing matched. Without a status condition that can only mean someone else holds the run now; with one, the
       // run may just have been stopped, and either way this instance is done with it.
       lost = true;
@@ -65,7 +76,26 @@ export function leaseOn<R extends LeasedRun>(table: RunsTable<R>, id: string, he
       chain = chain.then(() => { released = true; });
       return await p;
     },
+    pass: () => put({}, { pass: true }),
   };
+}
+
+/**
+ * Waits for `landing`, the round in the works being saved, before an instance that was warned passes its run on: as long
+ * as `most` ms while the round only waits on someone else's server (that costs this instance nothing, and a round that
+ * lands isn't done twice), but no more than about `busy` ms of this instance's own work, which is what it is running out
+ * of. A turn of the event loop that comes late was spent working.
+ */
+export async function landedOrBusy(landing: Promise<unknown>, o: { most: number; busy: number }): Promise<void> {
+  let landed = false, spent = 0;
+  landing.then(() => { landed = true; }, () => { landed = true; });
+  const turn = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  for (const from = performance.now(); !landed && spent < o.busy && performance.now() - from < o.most;) {
+    const a = performance.now(); await turn(6);
+    const b = performance.now(); await turn(0);
+    const c = performance.now();
+    spent += c - b > 2.5 ? c - a : Math.max(0, b - a - 8);
+  }
 }
 
 /**

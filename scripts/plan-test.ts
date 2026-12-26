@@ -164,6 +164,14 @@ import { officialSource } from "./eval/official";
     eq(p.also.filter(a => /formula/i.test(a.id + a.line.en) || /11 or more other locations/.test(a.line.en)).map(a => a.id), [], `SF ${what}: no condition line says only chains file it`);
   }
   eq(previewPlan("Law office", "San Francisco, CA", "2027-04-01", { today: T }).apps.some(a => (a.official ?? a.id) === "sf-formula-retail"), false, "SF: a law office files no formula retail affidavit");
+  // Planning's affidavit lists the uses it controls (read 2026-12-18) and names no professional service or office: an
+  // accountant, a consultant, an architect or an agency is an office by its trade, not only by the word "office"; an
+  // office supply store is a shop by its counter (docs/AUTONOMY.md item 33, docs/LESSONS.md 2026-12-18)
+  const affidavit = (what: string) => previewPlan(what, "San Francisco, CA", "2027-04-01", { today: T }).apps.some(a => (a.official ?? a.id) === "sf-formula-retail");
+  for (const what of ["Consulting business", "Accounting firm", "CPA firm", "Architecture firm", "Engineering firm", "Marketing agency", "Bookkeeping", "Furniture store consulting", "会计师事务所", "咨询公司", "建筑设计事务所"])
+    eq(affidavit(what), false, `SF ${what}: an office files no formula retail affidavit`);
+  for (const what of ["Office supply store", "Post office box rental", "Design shop", "Architecture bookstore", "Clothing boutique", "Coffee shop"])
+    eq(affidavit(what), true, `SF ${what}: a counter that sells files the formula retail affidavit`);
   // a business whose own words say it has live entertainment (docs/AUTONOMY.md items 8 and 10, 2026-12-13): the city's
   // entertainment permit is a step, claimed from the page read that day, and the "if you plan" line isn't said beside it
   {
@@ -186,6 +194,43 @@ import { officialSource } from "./eval/official";
     }
     eq(facts("Restaurant", "Los Angeles, CA").includes("la-police-entertainment"), true, "LA restaurant whose words say nothing: the line keeps its \"if you plan\"");
     eq(previewPlan("Jazz bar", "Los Angeles, CA", "2027-04-01", { today: T13 }).conflicts, [], "LA jazz bar: the police permit is not read as the permit to open");
+  }
+  // Chicago's Public Place of Amusement license (docs/AUTONOMY.md item 35, 2026-12-18): a step for a restaurant whose
+  // words say live music, karaoke or a DJ, claimed from BACP's page; its exceptions said on it; the "if you plan" line
+  // only for one whose words say nothing
+  {
+    const T18 = "2026-12-18";
+    const plan = (what: string, where = "Chicago, IL") => previewPlan(what, where, "2027-04-01", { today: T18 });
+    const facts = (what: string) => ((plan(what) as unknown as { facts?: { id: string }[] }).facts ?? []).map(f => f.id);
+    for (const what of ["Restaurant with live music", "Karaoke restaurant", "Jazz bar", "Restaurant with a DJ on Fridays", "卡拉OK餐厅"]) {
+      const s = plan(what).apps.find(a => (a.official ?? a.id) === "chi-ppa");
+      eq([!!s, /We'll confirm/.test(s?.name.en ?? ""), s?.source?.quote], [true, false, "A Public Place of Amusement license (PPA) is required to produce, present, or conduct any type of amusement."], `Chicago ${what}: the Public Place of Amusement license is a step, claimed from BACP's sentence`);
+      eq(facts(what).includes("chi-amusement"), false, `Chicago ${what}: no "if you plan" line beside the step`);
+    }
+    const how = LIBRARY.find(f => f.id === "chi-ppa")!.how.en;
+    eq([/fewer than 100 people/.test(how), /eight or fewer/.test(how)], [true, true], "Chicago: the step says who the City Code leaves out");
+    for (const what of ["Restaurant", "Restaurant, no live music", "Food truck with live music", "DJ equipment store", "Live music booking agency"])
+      eq(plan(what).apps.some(a => (a.official ?? a.id) === "chi-ppa"), false, `Chicago ${what}: no Public Place of Amusement step`);
+    eq(facts("Restaurant").includes("chi-amusement"), true, "Chicago restaurant whose words say nothing: the line keeps its \"if you plan\"");
+    eq(plan("Restaurant with live music", "Houston, TX").apps.some(a => (a.official ?? a.id) === "chi-ppa"), false, "Houston: no Chicago license");
+  }
+  // New York City and Houston, live music (docs/AUTONOMY.md item 35, 2026-12-19): no City permit to file for the music
+  // itself, so no step; the line each city's own page supports, for a restaurant whether its words say music or not
+  {
+    const T19 = "2026-12-19";
+    const facts = (what: string, where: string) => ((previewPlan(what, where, "2027-04-01", { today: T19 }) as unknown as { facts?: { id: string }[] }).facts ?? []).map(f => f.id);
+    for (const what of ["Restaurant with live music", "Karaoke restaurant", "Restaurant", "Coffee shop"]) {
+      eq(facts(what, "New York, NY").includes("nyc-no-cabaret"), true, `NYC ${what}: no City cabaret license, said`);
+      eq(facts(what, "Houston, TX").includes("hou-sound-permit"), true, `Houston ${what}: the sound permit's condition, said`);
+    }
+    for (const what of ["Food truck with live music", "Retail store", "DJ equipment store"]) {
+      eq(facts(what, "New York, NY").includes("nyc-no-cabaret"), false, `NYC ${what}: no cabaret line`);
+      eq(facts(what, "Houston, TX").includes("hou-sound-permit"), false, `Houston ${what}: no sound permit line`);
+    }
+    eq(facts("Restaurant with live music", "Chicago, IL").some(id => id === "nyc-no-cabaret" || id === "hou-sound-permit"), false, "Chicago: neither city's line");
+    const hou = FACTS.find(k => k.id === "hou-sound-permit")!;
+    eq([/300 feet of a residence/.test(hou.text.en), /2 a\.m\. and 8 a\.m\./.test(hou.text.en)], [true, true], "Houston: the line names the permit's condition and the hours it never covers");
+    eq(previewPlan("Restaurant with live music", "New York, NY", "2027-04-01", { today: T19 }).apps.some(a => /cabaret/i.test(a.name.en)), false, "NYC: no cabaret step");
   }
   eq(["life-law-label", "life-tb117", "life-tsca-label"].every(id => sf.also.find(a => a.id === id)?.group === "labels"), true, "SF: the law label, TB 117-2013 and TSCA labels are labels");
   eq(sf.also.find(a => a.id === "life-prop65-furniture")?.group, "decides", "SF: Prop 65 is OEHHA's to decide");
@@ -405,7 +450,9 @@ import { kindFactsAt, kindsOf } from "../src/forms/kinds";
 // Seats that arrive after the plan (docs/AUTONOMY.md item 9, 2026-12-14): the floor plan's Seats fact, or a store's own
 // seats, puts the city's place of assembly permit in that store's plan by itself, with why, and the "if" line goes.
 import { firstWorkspace } from "../src/plan/start";
-import { seatsApplied, seatsSteps } from "../src/plan/seatsStep";
+import { seatsCarried, seatsCarry } from "../src/plan/seatsLines";
+import { seatsApplied, seatsSet, seatsSteps } from "../src/plan/seatsStep";
+import { docSeats } from "../src/plan/seatsDoc";
 {
   const T = "2026-12-14";
   const start = (what: string, city: string, state: string, months = 4) => firstWorkspace({ what, city, state, lang: "en", months, address: `500 Main St, ${city}, ${state}`, now: new Date("2026-12-14T12:00:00Z") }).state;
@@ -437,4 +484,110 @@ import { seatsApplied, seatsSteps } from "../src/plan/seatsStep";
     [[["ny", "nyc-paco"]], true, false], "the New York store's own 90 seats: its certificate goes on its plan, not the other store's");
   const ap = seatsApplied(seat(sf, "80"), T);
   eq([ap.ws.audit[0]?.action.en, ap.ws.audit[0]?.object.en, /says 80/.test(ap.ws.audit[0]?.detail?.en ?? "")], ["Added to the plan", "Fire Department place of assembly permit", true], "the audit trail says what was added and why");
+  // the owner's own count, typed on the store's page (docs/AUTONOMY.md item 36): that store alone, audited as theirs,
+  // and the permit the count now calls for added in the same change
+  const typed = seatsSet(two, "ny", 90, T), nyT = typed.ws.stores!.find(s => s.id === "ny")!;
+  eq([typed.ok, nyT.seats, typed.added.map(a => [a.store, a.form, a.seats]), nyT.apps!.includes(typed.added[0]?.app ?? "?"), typed.ws.stores!.find(s => s.id !== "ny")!.seats],
+    [true, 90, [["ny", "nyc-paco", 90]], true, undefined], "seats typed on the New York store's page: saved on it alone, and its Place of Assembly certificate is a step of its plan");
+  eq(typed.ws.audit.slice(0, 2).map(a => [a.actor, a.action.en]).reverse(), [["you", "Set how many it holds"], ["agent", "Added to the plan"]], "the audit trail: the owner set the count, then the step was added");
+  const lowT = seatsSet(two, "ny", 40, T);
+  eq([lowT.ok, lowT.ws.stores!.find(s => s.id === "ny")!.seats, lowT.added], [true, 40, []], "40 seats: saved, and nothing added (under New York City's 75)");
+  eq(seatsSet(typed.ws, "ny", 40, T).ws.apps.some(a => a.official === "nyc-paco"), true, "a lower count never takes a step out of the plan");
+  eq([seatsSet(two, "ny", 0, T).ok, seatsSet(two, "ny", 2.5, T).ok, seatsSet(two, "ny", 100000, T).ok, seatsSet(two, "nowhere", 90, T).ok, seatsSet(two, "ny", -3, T).ws === two],
+    [false, false, false, false, true], "a count that isn't 1 to 99,999 whole people, or a store that isn't there, changes nothing");
+  const cleared = seatsSet(typed.ws, "ny", undefined, T);
+  eq([cleared.ok, "seats" in cleared.ws.stores!.find(s => s.id === "ny")!, cleared.ws.audit[0].action.en], [true, false, "Cleared how many it holds"], "an empty count clears it, audited");
+  eq(seatsSet(typed.ws, "ny", 90, T).ws === typed.ws, true, "the same count again changes nothing");
+  // Seats said later reach the forms too (docs/AUTONOMY.md item 100): the store's own open lines that ask for seats alone
+  const F = (id: string, en: string, value = "", from?: string) => ({ id, label: B(en, en), value, ...(from ? { from: B(from, from) } : {}) });
+  const health = (status: string, fields: ReturnType<typeof F>[], id = "nyh") => ({ id, name: B("Health permit", "卫生许可"), status, fields, checklist: [], official: "x" }) as unknown as Workspace["apps"][number];
+  const withForms = (apps: Workspace["apps"], seats?: number): Workspace => ({ ...two, apps: [...two.apps, ...apps],
+    stores: two.stores.map(s => (s.id === "ny" ? { ...s, apps: apps.map(a => a.id), ...(seats ? { seats } : {}) } : s)) });
+  const form = withForms([health("draft", [F("seats", "Number of seats"), F("cap", "Seating capacity", "60"), F("out", "Number of seats outside"), F("both", "Seats and hours of operation"), F("ph", "Business phone")])]);
+  const set90 = seatsSet(form, "ny", 90, T), h90 = set90.ws.apps.find(a => a.id === "nyh")!;
+  eq([h90.fields.map(f => f.value), h90.fields[0].from?.en, set90.lines.map(l => l.line)], [["90", "60", "", "", ""], "From Stores", ["Number of seats"]],
+    "90 typed on the store's page goes on its health permit's empty seats line, From Stores; a count someone typed, the tables outside and a line asking for more stay");
+  const set60 = seatsSet(set90.ws, "ny", 60, T).ws.apps.find(a => a.id === "nyh")!;
+  eq(set60.fields.map(f => f.value).slice(0, 2), ["60", "60"], "corrected to 60: the 90 Placetta wrote follows it");
+  eq(seatsSet(set90.ws, "ny", undefined, T).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "", "cleared: the count Placetta wrote goes with it");
+  const typedIn = withForms([health("draft", [F("seats", "Number of seats", "85")])], 90);
+  eq(seatsSet(typedIn, "ny", 60, T).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "85", "a count someone typed on the form is never changed");
+  const copied = withForms([health("draft", [F("seats", "Number of seats", "90", "From this location's details")])], 90);
+  eq(seatsSet(copied, "ny", 70, T).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "70", "a copied store's count from its own form follows the corrected one");
+  for (const st of ["ready", "filing", "review", "approved"])
+    eq(seatsSet(withForms([health(st, [F("seats", "Number of seats")])]), "ny", 90, T).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "", `a form ${st} is never touched`);
+  const other = { ...form, stores: form.stores!.map(s => (s.id === "ny" ? { ...s, apps: [] } : { ...s, apps: [...(s.apps ?? []), "nyh"] })) };
+  eq(seatsSet(other, "ny", 90, T).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "", "another store's form never takes this store's count");
+  eq(seatsCarried(set90.lines)?.en, "The seats are on Health permit too.", "she says where the count went");
+  // a form made later takes the count on file, and with one store the Seats fact on file (a floor plan, the owner's answer)
+  const later = withForms([health("draft", [F("seats", "Number of seats")])], 120);
+  eq(seatsCarry(later, "ny", undefined, new Set(["nyh"])).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "120", "a form prepared after the count was given takes it");
+  const oneStore = { ...seat(sf, "80"), apps: [...sf.apps, health("draft", [F("seats", "Number of seats")], "sfh")] };
+  eq(seatsCarry(oneStore, oneStore.stores![0].id, undefined, new Set(["sfh"])).ws.apps.find(a => a.id === "sfh")!.fields[0].value, "80", "one store: the Seats fact fills its forms");
+  eq(seatsCarry(withForms([health("draft", [F("seats", "Number of seats")])]), "ny", undefined).lines, [], "no count on file: nothing filled");
+  // Seats read off a floor plan with several stores (docs/AUTONOMY.md item 118): the store the plan names takes the count
+  const plan = (seats: string, more: { label: string; value: string }[] = []) => [{ label: "Seats", value: seats, quote: `Seating: ${seats}` }, ...more.map(m => ({ ...m, quote: m.value }))];
+  const byApp = withForms([health("draft", [F("seats", "Number of seats")])]);
+  const pa = docSeats(byApp, { name: "pell-plan.pdf", app: "nyh" }, plan("90"));
+  eq([pa.kind, pa.kind === "store" && pa.store.id, pa.kind === "store" && pa.n, pa.kind === "store" && pa.by], ["store", "ny", 90, "application"], "a plan uploaded to the New York store's health permit: its 90 seats are that store's");
+  const pd = docSeats(two, { name: "plan.pdf" }, plan("90", [{ label: "Address", value: "9 Pell St, New York, NY" }]));
+  eq([pd.kind, pd.kind === "store" && pd.store.id, pd.kind === "store" && pd.by], ["store", "ny", "address"], "a plan whose printed address is 9 Pell St: the New York store's");
+  eq(docSeats(two, { name: "plan.pdf" }, plan("90", [{ label: "Address", value: "9 Pell Street, New York, NY 10013" }])).kind, "store", "the same place written more fully is still that store");
+  eq(docSeats(two, { name: "plan.pdf" }, plan("90")).kind, "whose", "a plan that names no store: nobody's, she asks whose");
+  eq(docSeats(two, { name: "plan.pdf" }, plan("90", [{ label: "Address", value: "77 Elm St, Boston, MA 02110" }])).kind, "whose", "an address that is no store's here: never put on a store");
+  eq(docSeats(byApp, { name: "plan.pdf", app: "nyh" }, plan("90", [{ label: "Address", value: "500 Main St, San Francisco, CA" }])).kind, "whose", "the application names one store and the address another: nobody's");
+  eq(docSeats(two, { name: "plan.pdf" }, plan("90"), "ny").kind, "store", "in the New York store's own job, a plan that names no other is that store's");
+  eq(docSeats(two, { name: "plan.pdf" }, plan("90", [{ label: "Address", value: "500 Main St, San Francisco, CA" }]), "ny").kind, "whose", "in the New York store's job, a plan of the San Francisco store is never put on New York");
+  eq(docSeats({ ...two, stores: two.stores.map(s => (s.id === "ny" ? { ...s, seats: 90 } : s)) }, { name: "p", app: undefined }, plan("90"), "ny").kind, "same", "the same count already on the store: nothing changes");
+  const pdif = docSeats({ ...two, stores: two.stores.map(s => (s.id === "ny" ? { ...s, seats: 70 } : s)) }, { name: "p" }, plan("90"), "ny");
+  eq([pdif.kind, pdif.kind === "differs" && pdif.had], ["differs", 70], "a count the owner set is never overwritten by a document: both go to the person");
+  eq([docSeats(sf, { name: "p" }, plan("90")).kind, docSeats(two, { name: "p" }, plan("90 inside, 20 outside"), "ny").kind, docSeats(two, { name: "p" }, [...plan("90"), ...plan("60")], "ny").kind, docSeats(two, { name: "p" }, [{ label: "Hand sinks", value: "2", quote: "2" }], "ny").kind],
+    ["none", "none", "none", "none"], "one store (the Seats fact counts), a count that isn't a number, two counts in one plan, or no seats: nothing here");
+}
+// Live music an app lists, after the plan (docs/AUTONOMY.md item 34, 2026-12-18): Google Business Profile's "Live music" for
+// a store puts its city's entertainment permit in that store's plan by itself, with the app's words and the agency's.
+import { showsApplied, showsSteps } from "../src/plan/showsStep";
+import { placesOnto } from "../src/placesOnConnect";
+import { factLines, placeFacts } from "../src/connectorFacts";
+{
+  const T = "2026-12-18";
+  const start = (what: string, city: string, state: string, months = 4) => firstWorkspace({ what, city, state, lang: "en", months, address: `500 Main St, ${city}, ${state} 90012`, now: new Date("2026-12-18T12:00:00Z") }).state;
+  const gbp = (w: ReturnType<typeof start>, live: boolean) => [{ source: "Google Business Profile", id: "locations/1", name: "Main St", address: { line1: "500 Main St", city: w.stores![0].address.split(", ")[1], state: w.stores![0].address.split(", ")[2].slice(0, 2), zip: "90012", country: "US" }, ...(live ? { live_music: true } : {}) }];
+  const la = start("Restaurant", "Los Angeles", "CA");
+  eq(la.apps.some(a => a.official === "la-police-ces"), false, "a restaurant whose words don't say live music: no entertainment permit step");
+  eq(showsSteps(la, T).added, [], "nothing is added before an app lists live music");
+  // the app connects: the store's live music goes on the record and the permit into its plan, in one pass, no question
+  const on = placesOnto(la, gbp(la, true), ["gbp"], `${T}T13:00:00Z`);
+  const row = on.ws.apps.find(a => a.official === "la-police-ces");
+  eq([on.ws.stores![0].liveMusic, !!row, row?.abstain, on.ws.stores![0].apps!.includes(row?.id ?? "?"), on.filled.filter(f => f.what !== "line").map(f => [f.what, f.value])],
+    ["Google Business Profile", true, undefined, true, [["live music", "listed"]]], "Google Business Profile lists Live music: the Police Commission's permit is a step of the store's plan, claimed");
+  eq(/^Added because Google Business Profile lists Live music for .+, and City of Los Angeles Board of Police Commissioners, Permit Processing Section says: "/.test(row?.next?.en ?? ""), true, "the step says why: the app's words and the agency's own");
+  eq([on.ws.audit.some(a => a.action.en === "Added to the plan" && /Live music/.test(a.detail?.en ?? "")), factLines(placeFacts(la, gbp(la, true)))], [true, []], "the audit trail says it, and Odelia isn't handed it as a question");
+  eq(showsSteps(on.ws, T).added, [], "run again, nothing more is added");
+  eq(placesOnto(la, gbp(la, false), ["gbp"], `${T}T13:00:00Z`).ws.apps.some(a => a.official === "la-police-ces"), false, "an app that lists no live music adds nothing");
+  const sf = start("Restaurant", "San Francisco", "CA");
+  eq(placesOnto(sf, gbp(sf, true), ["gbp"], `${T}T13:00:00Z`).ws.apps.filter(a => a.official === "sf-llp").length, 1, "San Francisco: the Limited Live Performance permit");
+  const chi = start("Restaurant", "Chicago", "IL");
+  eq(placesOnto(chi, gbp(chi, true), ["gbp"], `${T}T13:00:00Z`).ws.apps.filter(a => a.official === "chi-ppa").length, 1, "Chicago: the Public Place of Amusement license (item 35)");
+  const music = (w: ReturnType<typeof start>) => ({ ...w, stores: w.stores!.map(s => ({ ...s, liveMusic: "Google Business Profile" })) });
+  eq(showsSteps(music(start("Restaurant", "Oakland", "CA")), T).added, [], "a city whose page Placetta hasn't read gets no step");
+  eq(showsSteps(music(start("Restaurant, no live music", "Los Angeles", "CA")), T).added, [], "their own words say none: the app's listing doesn't outweigh them");
+  eq(showsSteps(music(start("Taco truck", "Los Angeles", "CA")), T).added, [], "a truck has no stage of its own");
+  // the bug hunt, 2026-12-18: "none" said in the business's own words, in each language and way it's said, holds both
+  // ways: no permit from the words, and no permit from the app's listing over them; "no DJs" beside live music is no "none"
+  for (const none of ["Restaurante sin música en vivo", "Restaurante, no hay música en vivo", "Restaurant, we don't have live music", "Restaurant without any live music",
+    "Café, never live music", "Restaurant, live music: none", "Restaurant, music: no", "Restaurant sans musique live", "Restaurant, keine Livemusik", "Ristorante senza musica dal vivo",
+    "Restaurante sem música ao vivo", "レストラン、ライブ演奏なし", "레스토랑, 라이브 음악 없음", "Nhà hàng không có nhạc sống", "餐廳，沒有現場音樂"]) {
+    const w = start(none, "Los Angeles", "CA");
+    eq([w.apps.some(a => a.official === "la-police-ces"), showsSteps(music(w), T).added.length], [false, 0], `their own words say none, "${none}": no entertainment permit from the words or the app`);
+  }
+  for (const live of ["Restaurant with live music, no DJs", "Bar, live music - no cover", "Bar, live music: no cover charge", "Restaurant, live music nightly, no smoking"])
+    eq(start(live, "Los Angeles", "CA").apps.some(a => a.official === "la-police-ces"), true, `"${live}" has live music: a "no" about something else isn't none`);
+  eq(showsSteps(music(start("Restaurant", "Los Angeles", "CA", 0)), T).added, [], "a store already open isn't given an opening permit");
+  eq(showsSteps(music(start("Clothing boutique", "Los Angeles", "CA")), T).added, [], "a shop isn't given a restaurant's permit");
+  eq(showsSteps({ ...music(la), declined: [{ official: "la-police-ces", name: B("x", "x"), at: T }] }, T).added, [], "the owner said it isn't needed: never added back");
+  eq(showsSteps(music(la), "2027-06-01").added, [], "past 90 days unread, no step (fail closed)");
+  eq(showsSteps(music(start("Jazz bar", "Los Angeles", "CA")), T).added, [], "words that already said it: the step is in the plan, not added twice");
+  const ap = showsApplied(music(la), T);
+  eq([ap.added.map(a => [a.form, a.source]), ap.ws.audit[0]?.action.en], [[["la-police-ces", "Google Business Profile"]], "Added to the plan"], "showsApplied writes the audit line");
 }

@@ -245,4 +245,25 @@ check("mistral: a customer with MISTRAL_PAID=1", vendorOk(only({ MISTRAL_PAID: "
 check("nvidia: never a customer's files", !vendorOk(only({ NVIDIA_PAID: "1" }), "nvidia", { hasFiles: true, role: "plan" }));
 check("gemini: FREE_MODELS_SYNTHETIC opens rehearsals too", vendorOk(only({ FREE_MODELS_SYNTHETIC: "1" }), "gemini", { hasFiles: false, role: "plan", synthetic: true }));
 check("mistral named in ODELIA_MODELS joins the route", names(routeFor(only({ ODELIA_MODELS: "mistral:mistral-large-latest" }), "plan", "claude-sonnet-5-5"))[0] === "mistral:mistral-large-latest");
+
+// a question that has to come back through a tool (2026-12-23: Sonnet 5.5 refuses a forced choice with a 400, so Odelia in
+// Chrome answered nothing and the world researcher's second reading never ran)
+{
+  const env = only({ ANTHROPIC_API_KEY: "a" }), tool = { name: "act", description: "d", input_schema: { type: "object", properties: {} } };
+  const forced = { max_tokens: 600, system: "s", tools: [tool], tool_choice: { type: "tool", name: "act" }, messages: [{ role: "user", content: "The page" }] };
+  const sent: any[] = [], refuse = '{"type":"error","error":{"type":"invalid_request_error","message":"tool_choice: type \\"tool\\" and \\"any\\" are not supported for this model."}}';
+  // the API as it is: Sonnet refuses a forced choice; `strictHaiku` is the day Haiku does too
+  const api = (strictHaiku = false) => (async (_u: string, init: any) => { const b = JSON.parse(init.body); sent.push(b);
+    if ((/sonnet/.test(b.model) || strictHaiku) && ["tool", "any"].includes(b.tool_choice?.type)) return new Response(refuse, { status: 400 });
+    return anth({ content: [{ type: "tool_use", id: "t", name: "act", input: { ok: 1 } }], stop_reason: "tool_use" }); }) as any;
+  const go = (model: string, p: any, f: any) => callModel(env, { payload: { model, ...p }, role: "short", research: false, beta: null }, model, null, f);
+  const r = await go("claude-sonnet-5-5", forced, api()), last = (b: any) => { const c = b.messages.at(-1).content; return typeof c === "string" ? c : c.at(-1).text; };
+  check("a forced tool reaches Sonnet as a question that names it, in one ask", r.ok === true && (r.data as any).content[0].name === "act" && sent.length === 1 && sent[0].tool_choice.type === "auto" && /The page/.test(JSON.stringify(sent[0].messages)) && /calling the act tool, once\.$/.test(last(sent[0])));
+  check("with room to think before it answers", sent[0].max_tokens >= 4000);
+  sent.length = 0; await go("claude-sonnet-5-5", { ...forced, messages: [{ role: "user", content: [{ type: "text", text: "The page" }, { type: "text", text: "and more" }] }] }, api());
+  check("a question in blocks keeps its blocks", sent[0].messages[0].content.length === 3 && sent[0].messages[0].content[0].text === "The page");
+  sent.length = 0; await go("claude-haiku-5-5", forced, api()); check("Haiku still takes the forced choice as it is", sent.length === 1 && sent[0].tool_choice.type === "tool" && sent[0].max_tokens === 600);
+  sent.length = 0; const h = await go("claude-haiku-5-5", forced, api(true)); check("a model that stops taking one is asked again the other way", h.ok === true && sent.length === 2 && sent[1].tool_choice.type === "auto");
+  sent.length = 0; await go("claude-sonnet-5-5", { ...forced, tool_choice: undefined }, api()); check("a question that forces nothing is sent as it was", sent.length === 1 && !/calling the act tool/.test(last(sent[0])) && sent[0].max_tokens === 600);
+}
 if (bad) throw new Error(`${bad} failed`);

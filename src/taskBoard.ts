@@ -21,7 +21,7 @@ import { B, type Bi } from "./bi";
 import type { Application, Approval, ChatLine, Deadline, Store } from "./model";
 import { awayWait, family, nextAction, nextRun, progress, proven, runsOn, storeOf, type Job, type Routine } from "./jobs";
 import { headline, todos, type Todo } from "./doNext";
-import type { Idea } from "./ideas";
+import type { Idea } from "./ideas.ts";
 
 type Ws = { apps: Application[]; approvals: Approval[]; closed: Approval[]; deadlines: Deadline[]; jobs?: Job[]; stores?: Store[]; routines?: Routine[] };
 

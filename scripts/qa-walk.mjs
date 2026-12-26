@@ -30,6 +30,7 @@
    Exits 1 when anything is found. */
 
 import { spawn, spawnSync } from "node:child_process";
+import { besideApp } from "./beside-app.mjs";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -64,7 +65,10 @@ if (flag("serve-sample") && !SAMPLE) {
   // what production serves beside the app (vite.config.ts serves the same in dev): the fonts, hant.js and its
   // dictionary, and locale.js and its catalog (2026-12-09: the 35 languages load /locale.js on every page, and the nightly
   // walk counted its 404 on every Chinese flow)
-  for (const f of ["fonts", "hant.js", "vendor", "locale.js", "i18n"]) if (existsSync(join(ROOT, "site", f))) symlinkSync(join(ROOT, "site", f), join(dir, f));
+  // 2026-12-22: and /track.js, which index.html had loaded for a day while this list, kept by hand, did not hold it:
+  // the list is now read from the page (scripts/beside-app.mjs)
+  // 2026-12-23: and /snow.js, which Home adds at run time in season (src/Snow.tsx): the list reads the app's code too
+  for (const f of besideApp(ROOT)) symlinkSync(join(ROOT, "site", f), join(dir, f));
   const port = await new Promise(ok => { const s = createServer(); s.listen(0, () => { const p = s.address().port; s.close(() => ok(p)); }); });
   const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", dir], { stdio: "ignore" });
   process.on("exit", () => { server.kill(); rmSync(dir, { recursive: true, force: true }); });
@@ -299,6 +303,11 @@ async function contextFor(combo, { tour = false, storage } = {}) {
   await ctx.addInitScript(({ lang, tour }) => {
     try { localStorage.setItem("placetta-lang", lang); localStorage.setItem("placetta-agent-lang", lang); if (!tour) localStorage.setItem("placetta-tour-1", "1"); } catch { /* blocked */ }
   }, { lang: combo.lang, tour });
+  // the longest the page went without answering, kept for a flow that stops: "Timeout 12000ms exceeded" names no cause,
+  // and on 2026-12-24 the cause was a picture that froze Stores four seconds at a time (docs/LESSONS.md)
+  await ctx.addInitScript(() => {
+    try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.duration > (window.__qaFroze?.[0] ?? 0)) window.__qaFroze = [Math.round(e.duration), location.pathname]; }).observe({ entryTypes: ["longtask"] }); } catch { /* no observer here */ }
+  });
   const appBase = combo.build === "site" ? null : combo.base;
   if (appBase) await ctx.route(u => u.href.startsWith(appBase), async route => {
     if (route.request().resourceType() !== "document") return route.continue();
@@ -326,6 +335,8 @@ function listen(page, w, combo) {
 }
 
 /* -------------------------------- the preview's account -------------------------------- */
+/** The button under a sign-up question: on the desk (src/Desk.tsx), or on the card a plan with no form to show asks on. */
+const ANSWER = "form.onb button[type=submit], form.dk-ask button[type=submit]";
 async function signUp(p, w, { email = "qa@example.com", line, answers = true, notFormed = false, skip = false } = {}) {
   await p.goto(w.base);
   const appear = (sel, ms = 15000) => p.locator(sel).first().waitFor({ timeout: ms }).then(() => true, () => false);
@@ -353,15 +364,16 @@ async function signUp(p, w, { email = "qa@example.com", line, answers = true, no
     else await p.waitForTimeout(400);
   }
   if (!(await appear("#onb-legal"))) return null;
-  if (notFormed) await p.locator(".onb-pair .chip").click();
-  // the last screen asks one question at a time (src/cloud/MoreStep.tsx): the legal name, the owner, the address
-  if (answers) for (const [id, v] of notFormed ? [["#onb-owner", "Mei Chen"], ["#onb-address", "1 N First St, San Jose, CA 95113"]] : [["#onb-legal", "Lucky Leaf Tea LLC"], ["#onb-owner", "Mei Chen"], ["#onb-address", "1 N First St, San Jose, CA 95113"]]) {
+  if (notFormed) { await p.locator(".onb-pair .chip, .dk-ask .lnk.quiet").first().click(); await p.waitForTimeout(300); }
+  // the last screen asks one question at a time beside the first form (src/cloud/MoreStep.tsx): the legal name, or the one
+  // it will have; the owner; the address
+  if (answers) for (const [id, v] of notFormed ? [["#onb-planned", "Lucky Leaf Tea LLC"], ["#onb-owner", "Mei Chen"], ["#onb-address", "1 N First St, San Jose, CA 95113"]] : [["#onb-legal", "Lucky Leaf Tea LLC"], ["#onb-owner", "Mei Chen"], ["#onb-address", "1 N First St, San Jose, CA 95113"]]) {
     if (!(await appear(id, 5000))) break;
     await p.fill(id, v);
-    if (id !== "#onb-address") { await p.click("form.onb button[type=submit]"); await p.waitForTimeout(200); }
+    if (id !== "#onb-address") { await p.click(ANSWER); await p.waitForTimeout(300); }
   }
   const t0 = Date.now();
-  if (skip) await p.locator(".onb-skipall").click(); else await p.click("form.onb button[type=submit]");
+  if (skip) await p.locator(".onb-skipall").click(); else await p.click(ANSWER);
   // Home, with the plan on it
   await p.locator("main.content h1").first().waitFor({ timeout: 15000 }).catch(() => {});
   return Date.now() - t0;
@@ -510,11 +522,11 @@ flow("signup-one-line", ["preview"], async w => {
   for (const [id, v] of [["#onb-legal", "Lucky Leaf Tea LLC"], ["#onb-owner", "Mei Chen"], ["#onb-address", "1 N First St, San Jose, CA 95113"]]) {
     await p.locator(id).waitFor({ timeout: 5000 }).catch(() => {});
     await p.fill(id, v);
-    if (id !== "#onb-address") { await p.click("form.onb button[type=submit]"); await p.waitForTimeout(200); }
+    if (id !== "#onb-address") { await p.click(ANSWER); await p.waitForTimeout(300); }
   }
   const t0 = Date.now();
-  await p.click("form.onb button[type=submit]");
-  const ein = p.locator(".dtn, .appr", { hasText: /EIN|Employer Identification|雇主识别/ }).first();
+  await p.click(ANSWER);
+  const ein = p.locator(".desk-home .dk, .dtn, .appr", { hasText: /EIN|Employer Identification|雇主识别/ }).first();
   const ok = await ein.waitFor({ timeout: 8000 }).then(() => true, () => false);
   const ms = Date.now() - t0;
   await w.look("home after sign-up");
@@ -582,6 +594,37 @@ flow("signup-existing-stores", ["preview"], async w => {
   await w.expect(await p.locator("main.content h1").count(), "no Home after turning the store check into a plan");
 });
 
+/* Home's first minute (src/Desk.tsx), for someone who skipped the questions at sign-up: three answers given beside the form
+   they fill finish the first application. On a phone with its browser's bars showing (664 px high) each question stands
+   whole with its button: until 2026-12-25 Next was under the chat bar. The store is in another town than the first line. */
+flow("signup-first-answers", ["preview"], async w => {
+  const p = w.p;
+  if ((await signUp(p, w, { email: `desk-${Date.now()}@example.com`, line: w.L("Milk tea shop in Los Angeles, CA", "奶茶店，加州洛杉矶"), skip: true })) == null) return w.record("step", "couldn't reach the second screen to skip it");
+  await w.skipTour();
+  if (w.phone) await p.setViewportSize({ width: p.viewportSize().width, height: 664 });
+  const box = p.locator(".dk-ask #dk-in");
+  if (!(await w.expect(await box.waitFor({ timeout: 15000 }).then(() => true, () => false), "Home asks nothing beside the form after Skip"))) return;
+  const written = async () => Number((/\d+/.exec(await p.locator(".dk-cap span").first().innerText().catch(() => "")) ?? ["0"])[0]);
+  let had = await written();
+  for (const [said, v] of [["legal name", "Lucky Leaf Tea LLC"], ["owner", "Mei Chen"], ["address", "500 W Main St, Alhambra CA 91801"]]) {
+    if (w.phone) {
+      const low = await p.evaluate(() => { const go = document.querySelector(".dk-ask button[type=submit]")?.getBoundingClientRect().bottom ?? 9999, over = [...document.querySelectorAll(".dockbar .c-edge, nav")].map(e => e.getBoundingClientRect()).filter(r => r.width > innerWidth * .6 && r.top > innerHeight / 2).map(r => r.top); return Math.round(go - Math.min(innerHeight, ...over)); });
+      await w.expect(low <= 0, `the ${said} question's button is ${low}px below a short phone's first screen`);
+    }
+    await box.fill(v); await p.waitForTimeout(700); await w.look(`the ${said}, on the form as it's typed`);
+    await p.locator(".dk-ask button[type=submit]").click(); await p.waitForTimeout(1400);
+    const n = await written();
+    await w.expect(n > had, `the ${said} wrote nothing on the form: ${had} lines, then ${n}`);
+    had = n;
+  }
+  await w.look("the first application is ready");
+  await w.expect(await p.locator(".dk-ready .dk-act .pill.ink").count(), "three answers didn't finish the first application");
+  await w.see(w.L("The store is in Alhambra", "门店在阿罕布拉"), "Home doesn't say the store's town changed the list");
+  await p.locator(".dk-act .pill.ink").first().click();
+  await w.expect(await p.locator(".ap-desk :is(.sv, .sp)").first().waitFor({ timeout: 8000 }).then(() => true, () => false), "the approval doesn't show the form itself");
+  await w.look("the approval, beside the form");
+});
+
 /** The free store check (in sign-up, on Stores and on the website): two stores, what each holds, then the gaps.
  *  Leaves it on the results, where the caller applies them (or not). */
 async function storeCheck(w, within = "") {
@@ -616,16 +659,18 @@ async function storeCheck(w, within = "") {
 }
 
 /* ---------- Home ---------- */
+/** The one thing that's next: on the desk since Dec 24 (src/Desk.tsx), on a card before it. */
+const NEXT = ".desk-home .dk, .dtn";
 flow("home-needs-you", ["sample"], async w => {
   const p = w.p;
   await w.go("");
   await w.look("home");
   // The simple Home (since Dec 3) shows one card at a time, and Later (Skip, on a document) brings the next one up; the
   // classic Home listed them behind "See all". The walk still looked for the list and found nothing (Dec 9).
-  const simple = async () => (await p.locator(".dtn").count()) > 0;
+  const simple = async () => (await p.locator(NEXT).count()) > 0;
   const bringUp = async re => {
-    for (let i = 0; i < 12 && !re.test(await p.locator(".dtn").first().innerText().catch(() => "")); i++) {
-      const later = p.locator(".dtn-act button").filter({ hasText: new RegExp(`^(${w.L("Later|Skip", "稍后|跳过")})$`) });
+    for (let i = 0; i < 12 && !re.test(await p.locator(NEXT).first().innerText().catch(() => "")); i++) {
+      const later = p.locator(".dk-act button, .dtn-act button").filter({ hasText: new RegExp(`^(${w.L("Later|Skip", "稍后|跳过")})$`) });
       if (!(await later.count())) break;
       await later.first().click(); await p.waitForTimeout(250);
     }
@@ -641,7 +686,7 @@ flow("home-needs-you", ["sample"], async w => {
   };
   const sign = new RegExp(w.L("sign permit", "招牌许可"), "i");
   let card;
-  if (await simple()) { await bringUp(sign); card = p.locator(".dtn").filter({ hasText: sign }).first(); }
+  if (await simple()) { await bringUp(sign); card = p.locator(NEXT).filter({ hasText: sign }).first(); }
   else {
     await w.tap(new RegExp("^" + w.L("See all", "查看全部")), { optional: true, what: "See all in Waiting on you" });
     card = p.locator(".appr").filter({ hasText: sign }).first();
@@ -676,7 +721,7 @@ flow("home-needs-you", ["sample"], async w => {
   await w.go("");
   const upName = new RegExp(`^(${w.L("Upload|Photo or file", "上传|拍照或上传")})`);
   let up;
-  if (await simple()) { await bringUp(new RegExp(w.L("Photo or file", "拍照或上传"))); up = p.locator(".dtn").filter({ has: p.getByRole("button", { name: upName }) }).first(); }
+  if (await simple()) { await bringUp(new RegExp(w.L("Photo or file", "拍照或上传"))); up = p.locator(NEXT).filter({ has: p.getByRole("button", { name: upName }) }).first(); }
   else up = p.locator(".appr").filter({ has: p.getByRole("button", { name: upName }) }).first();
   if (await w.expect(await up.count(), "no Upload card in Needs you")) {
     const fc = p.waitForEvent("filechooser", { timeout: 10000 }).catch(() => null);
@@ -712,26 +757,42 @@ flow("take-control", ["sample"], async w => {
   await take.waitFor({ timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(1500);
   if (!(await w.tap(take, { what: "Take control on the filing card" }))) return;
-  await p.waitForTimeout(300);
-  await w.look("Odelia's browser: she finishes her step");
-  await w.expect(await p.locator(".obr.m-asked").count(), "Take control didn't open Odelia's browser asking for the page");
-  await p.waitForTimeout(1400);
+  await p.waitForTimeout(700);
   await w.look("Odelia's browser: you have control");
   if (!(await w.expect(await p.locator(".obr.m-mine").count(), "the page never became the person's"))) return;
   const field = p.locator(".obr-in input").first();
   await field.fill("Register for a New Employer Account Number");
   await w.expect(!(await field.getAttribute("readonly")), "the page's fields can't be typed in while it's the person's");
-  await w.tap(p.locator(".obr-bar").getByRole("button", { name: "Hand back" }), { what: "Hand back" });
+  await w.tap(p.locator(".obr-who").getByRole("button", { name: "Hand back" }), { what: "Hand back" });
   await p.waitForTimeout(900);
   await w.look("Odelia's browser: she carries on");
   await w.expect(await p.locator(".obr.m-watch").count(), "after Hand back she isn't shown working again");
+  // a press on a box while she works takes the page and lands: the caret is in that box (Dec 23)
+  const box = p.locator(".obr-in input").nth(1), at = await box.boundingBox();
+  if (at) {
+    await p.mouse.click(at.x + 30, at.y + at.height / 2);
+    await p.waitForSelector(".obr.m-mine", { timeout: 1500 }).catch(() => {});
+    await w.expect(await p.locator(".obr.m-mine").count(), "a press on the page while she works didn't take it");
+    await w.expect(await p.evaluate(() => document.activeElement?.matches(".obr-in input")), "the press that took the page didn't land in the box");
+    await w.tap(p.locator(".obr-who").getByRole("button", { name: "Hand back" }), { what: "Hand back again" });
+    await p.waitForTimeout(700);
+  }
+  // Escape while she works takes control and leaves the window open (since 2026-12-22, as in Muse); once the page is
+  // the person's, Escape closes it
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
-  await w.expect(!(await p.locator(".obr").count()), "Escape didn't close Odelia's browser");
+  await w.expect(await p.locator(".obr.m-asked, .obr.m-mine").count(), "Escape while she works didn't take control");
+  await p.waitForTimeout(1500);
+  if (!(await w.expect(await p.locator(".obr.m-mine").count(), "after Escape the page never became the person's"))) return;
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  await w.expect(!(await p.locator(".obr").count()), "Escape didn't close Odelia's browser once the page was the person's");
   // Escape closes the top window only: a replay over a licence's drawer closes, the drawer stays (the sample's EIN was
   // filed online before the walk starts, so its drawer has the steps to replay)
   await w.go("permits");
   if (!(await w.tap(p.locator("main").getByText("Employer Identification Number", { exact: true }).first(), { what: "the EIN's drawer" }))) return;
-  await w.tap(p.getByRole("tab", { name: "Progress" }).first(), { optional: true, what: "Progress" });
+  // the drawer's own Progress tab, by its whole name, and a step that must be there (2026-12-22: "Progress" as part of a
+  // name also matched the Licenses page's "In progress" key under the drawer, which came first on a wide screen; the tap
+  // was optional, so it failed without a word and the drawer stayed on Checklist, four nights)
+  if (!(await w.tap(p.locator(".sheet").getByRole("tab", { name: /^Progress(\s*\d.*)?$/ }).first(), { what: "the drawer's Progress tab" }))) return;
   const thumb = p.locator(".sheet .fl-thumb").first();
   if (await w.expect(await thumb.count(), "the filed licence's drawer shows no step to replay")) {
     await thumb.click(); await p.waitForTimeout(400);
@@ -822,14 +883,18 @@ flow("home-sections", ["sample", "preview"], async w => {
  *  Get a visa, Trademark) opens its sheet or page. */
 async function simpleHome(w) {
   const p = w.p;
-  await w.expect(await p.locator("main .hm-hello h1").filter({ visible: true }).count(), "Home has no headline");
-  if (await w.tap(p.locator("main .win-see"), { optional: true, what: "the win's link" })) {
+  await w.expect(await p.locator("main #dk-q, main .hm-hello h1").filter({ visible: true }).count(), "Home has no headline");
+  // every form in the plan is a sheet on the desk, and each opens its application
+  const sheets = p.locator("main .dk-sheets button"), nSheets = await sheets.count();
+  if (w.combo.build === "sample") await w.expect(nSheets >= 6, `Home shows ${nSheets} of the plan's forms`);
+  if (nSheets) { await sheets.first().click(); await p.waitForTimeout(500); await w.look("a sheet opened"); await w.expect(await w.dialogOpen(), "a sheet on Home opened nothing"); await w.close(); await w.go(""); }
+  if (await w.tap(p.locator("main .win-see, main .dk-shelf-say .lnk").filter({ hasText: new RegExp(w.L("is in\\.", "已办好")) }), { optional: true, what: "the win's link" })) {
     await w.look("the win's license");
     await w.expect(await w.dialogOpen(), "the win's link opened nothing");
     await w.close();
   }
   await w.go("");
-  if (await w.tap(p.locator("main .hm-after .lnk"), { optional: true, what: "See the full list" })) {
+  if (await w.tap(p.locator("main .hm-after .lnk, main .dk-shelf-say .lnk").filter({ hasText: new RegExp(w.L("full list|every license", "查看全部")) }), { optional: true, what: "See the full list" })) {
     await p.waitForTimeout(400); await w.look("the full list");
     await w.expect(/\/permits\/?$/.test(new URL(p.url()).pathname), `"See the full list" went to ${new URL(p.url()).pathname}`);
   }
@@ -845,7 +910,8 @@ async function simpleHome(w) {
   await w.go("");
   const starts = () => p.locator("main .hm-start button").filter({ visible: true });
   const ns = await starts().count();
-  await w.expect(ns >= 4, `Home has ${ns} quick starts`);
+  // (a new business's first run has one thing to do and no quick starts under it: src/pages.tsx, Dec 24)
+  await w.expect(ns >= 4 || (w.combo.build !== "sample" && !ns), `Home has ${ns} quick starts`);
   for (let i = 0; i < ns; i++) {
     await w.go("");
     const b = starts().nth(i), label = (await b.innerText().catch(() => "")).trim(), before = p.url();
@@ -1304,12 +1370,17 @@ flow("settings", ["sample", "preview"], async w => {
     const mid = async i => { const r = await tabs.nth(i).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
     const opened = () => p.evaluate(() => [...document.querySelectorAll(".page.settings .set-tab")].findIndex(a => a.getAttribute("aria-current") === "page"));
     await p.evaluate(() => { window.__seen = []; window.addEventListener("placetta:settings-at", e => window.__seen.push(e.detail)); });
+    // The row opens 70 ms and a frame after the pointer stops, on the page's own clock: measured with three busy
+    // loops beside the browser on two CPUs, 110 to 250 ms after the last move reached the page. A fixed 220 ms read
+    // "opened 0 categories" now and then on such a machine while the right row opened a moment later
+    // (2026-12-23). So wait for the row itself, up to 1.5 s, then the same 220 ms for anything else that would open.
+    const settle = async want => { for (const t0 = Date.now(); Date.now() - t0 < 1500 && (await opened()) !== want;) await p.waitForTimeout(40); await p.waitForTimeout(220); };
     const [x1, y1] = await mid(1);
-    await p.mouse.move(x1, y1, { steps: 4 }); await p.waitForTimeout(220);
+    await p.mouse.move(x1, y1, { steps: 4 }); await settle(1);
     await w.expect((await opened()) === 1, "resting the pointer on a Settings category didn't open it");
     const last = (await tabs.count()) - 1, [x2, y2] = await mid(last);
     await p.evaluate(() => { window.__seen = []; });
-    await p.mouse.move(x2, y2, { steps: 20 }); await p.waitForTimeout(220);
+    await p.mouse.move(x2, y2, { steps: 20 }); await settle(last);
     const seen = await p.evaluate(() => window.__seen);
     await w.expect((await opened()) === last && seen.length === 1, `a sweep down Settings opened ${seen.length} categories on the way (${seen.join(", ")}), where only the last should open`);
     await w.look("settings opened by hover");
@@ -1555,7 +1626,7 @@ flow("staff-ops", ["preview"], async w => {
 });
 
 /* ---------- the click-everything pass ---------- */
-const CRAWL_PAGES = ["", "permits", "permits/filed", "permits/documents", "permits/deadlines", "permits/find", "stores", "odelia", "odelia/work", "odelia/playbooks", "odelia/updates", "finances", ...SETTINGS.map(s => "settings/" + s), "partner"];
+const CRAWL_PAGES = ["", "permits", "permits/filed", "permits/documents", "permits/deadlines", "permits/find", "stores", "door", "odelia", "odelia/work", "odelia/playbooks", "odelia/updates", "finances", ...SETTINGS.map(s => "settings/" + s), "partner"];
 if (CRAWL) for (const path of CRAWL_PAGES) flow("crawl " + (path || "home"), path === "partner" ? ["sample"] : ["sample", "preview"], async w => {
   if (w.phone) return;   // the pass runs at desktop width; the phone gets the flows above
   await w.look("page");
@@ -1583,7 +1654,7 @@ flow("site-home", ["site"], async w => {
   // the box in the hero where the page has one; otherwise its Get my plan button
   if (await p.locator("#st-hero").isVisible().catch(() => false)) {
     await p.fill("#st-hero", "Los Angeles");
-    await p.locator("form.starter[data-src=hero] button[type=submit]").click();
+    await p.locator("form[data-src=hero] button[type=submit]").click();
   } else if (!(await w.tap(p.locator("main [data-open], section [data-open], [data-open]").filter({ visible: true }).nth(1), { what: "the hero's Get my plan" }))) return;
   await p.waitForTimeout(800);
   await w.look("lead sheet");
@@ -1751,11 +1822,11 @@ async function worker() {
     if (i >= work.length) return;
     const { c, f } = work[i];
     const t0 = Date.now();
-    let ctx;
+    let ctx, at = null;
     try {
       const storage = c.build === "preview" && !f.name.startsWith("signup") && f.name !== "staff-ops" ? await previewAccount(c) : undefined;
       ctx = await contextFor(c, { tour: !!f.tour, storage });
-      const page = await ctx.newPage();
+      const page = at = await ctx.newPage();
       page.setDefaultTimeout(12000);
       page.setDefaultNavigationTimeout(30000);
       // the website's page carries its videos and images: it's ready to use well before all of them load
@@ -1780,8 +1851,11 @@ async function worker() {
       }
       await f.run(w);
     } catch (e) {
-      findings.push({ key: `${f.name}|${tag(c)}|crash`, flow: f.name, step: "-", build: c.build, lang: c.lang, widths: [c.width], kind: "step", detail: `the flow stopped: ${(e.message || String(e)).split("\n")[0]}` });
-      console.log(`  FIND ${tag(c)} ${f.name} stopped: ${(e.message || String(e)).split("\n")[0]}`);
+      // a page that stopped answering says so: the longest its main thread was held, when that was a second or more
+      const froze = at ? await Promise.race([at.evaluate(() => window.__qaFroze ?? null).catch(() => null), new Promise(r => setTimeout(() => r("held"), 6000))]) : null;
+      const why = froze === "held" ? "; the page isn't answering at all" : froze && froze[0] >= 1000 ? `; the page didn't answer for ${(froze[0] / 1000).toFixed(1)} s on ${froze[1]}` : "";
+      findings.push({ key: `${f.name}|${tag(c)}|crash`, flow: f.name, step: "-", build: c.build, lang: c.lang, widths: [c.width], kind: "step", detail: `the flow stopped: ${(e.message || String(e)).split("\n")[0]}${why}` });
+      console.log(`  FIND ${tag(c)} ${f.name} stopped: ${(e.message || String(e)).split("\n")[0]}${why}`);
     } finally {
       await ctx?.close().catch(() => {});
     }

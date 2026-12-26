@@ -7,7 +7,7 @@
 export const UI_LANGS: Record<string, string> = {
   am: "Amharic", ar: "Modern Standard Arabic", bn: "Bangla (Bengali)", bho: "Bhojpuri", da: "Danish", nl: "Dutch",
   fil: "Filipino (Tagalog)", fi: "Finnish", "fr-FR": "French as written in France", "de-DE": "German as written in Germany",
-  gu: "Gujarati", ha: "Hausa", "hi-IN": "Hindi as written in India", "id-ID": "Indonesian", "it-IT": "Italian",
+  el: "Greek", gu: "Gujarati", ha: "Hausa", "hi-IN": "Hindi as written in India", "id-ID": "Indonesian", "it-IT": "Italian",
   "ja-JP": "Japanese", kn: "Kannada", "ko-KR": "Korean as written in South Korea", ml: "Malayalam", mr: "Marathi",
   nb: "Norwegian Bokmål", "pt-BR": "Brazilian Portuguese", ru: "Russian", "es-419": "Latin American Spanish (as written in Mexico)",
   "es-ES": "Spanish as written in Spain", sw: "Swahili", sv: "Swedish", ta: "Tamil", te: "Telugu", th: "Thai", tr: "Turkish",
@@ -57,7 +57,7 @@ const SCRIPT: Record<string, RegExp> = {
   ar: /[\u0600-\u06FF]/, am: /[\u1200-\u137F]/, bn: /[\u0980-\u09FF]/, bho: /[\u0900-\u097F]/, gu: /[\u0A80-\u0AFF]/,
   "hi-IN": /[\u0900-\u097F]/, mr: /[\u0900-\u097F]/, "ja-JP": /[\u3040-\u30FF\u4E00-\u9FFF]/, kn: /[\u0C80-\u0CFF]/,
   "ko-KR": /[\uAC00-\uD7AF\u1100-\u11FF]/, ml: /[\u0D00-\u0D7F]/, ru: /[\u0400-\u04FF]/, ta: /[\u0B80-\u0BFF]/,
-  te: /[\u0C00-\u0C7F]/, th: /[\u0E00-\u0E7F]/,
+  te: /[\u0C00-\u0C7F]/, th: /[\u0E00-\u0E7F]/, el: /[\u0370-\u03FF]/,
 };
 const HAN = /[\u4E00-\u9FFF]/;
 

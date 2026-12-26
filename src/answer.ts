@@ -6,6 +6,7 @@
 // under the same rule (src/live.ts rules). Pure: the tests call it directly (scripts/eval/answers.ts).
 import { B, type Bi } from "./bi";
 import { FORMS, placeInfo, placesOf, type OfficialForm } from "./forms/registry";
+import { whyNoFee } from "./forms/fees";
 import { worldPlaces } from "./forms/world";
 import { stateAgency, stateOf } from "./plan/preview";
 import { proofCurrent, whoToAsk } from "./plan/ask";
@@ -126,8 +127,8 @@ function sayForm(f: OfficialForm, q: string): Bi {
     en = f.renews ? `it renews ${f.renews.en.replace(/^./, c => c.toLowerCase())}` : "the agency's page doesn't say when it renews; ask the agency";
     zh = f.renews ? `续期：${f.renews.zh}` : "机构页面未说明续期时间，请向机构确认";
   } else if (ASPECT.fee.test(q)) {
-    en = f.fee != null ? `the fee is ${f.fee === 0 ? "nothing" : money(f.fee, f.currency)}${f.feeNote ? `. ${f.feeNote.en}` : ""}` : f.feeNote ? f.feeNote.en : "the agency doesn't publish a fixed fee; it sets it case by case";
-    zh = f.fee != null ? `费用${f.fee === 0 ? "为零" : "为 " + money(f.fee, f.currency)}${f.feeNote ? `。${f.feeNote.zh}` : ""}` : f.feeNote ? f.feeNote.zh : "机构未公布固定费用，按个案核定";
+    en = f.fee != null ? `the fee is ${f.fee === 0 ? "nothing" : money(f.fee, f.currency)}${f.feeNote ? `. ${f.feeNote.en}` : ""}` : whyNoFee(f).en;
+    zh = f.fee != null ? `费用${f.fee === 0 ? "为零" : "为 " + money(f.fee, f.currency)}${f.feeNote ? `。${f.feeNote.zh}` : ""}` : whyNoFee(f).zh;
   } else if (ASPECT.time.test(q)) {
     en = f.takes ? f.takes.en : "the agency doesn't publish a processing time";
     zh = f.takes ? f.takes.zh : "机构未公布办理时间";

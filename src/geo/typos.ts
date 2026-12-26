@@ -19,7 +19,9 @@ ROWS.forEach((r, y) => [...r].forEach((ch, x) => (AT[ch] = [x + y * 0.5, y])));
 const near = (a: string, b: string) => { const p = AT[a], q = AT[b]; return !!p && !!q && Math.abs(p[0] - q[0]) <= 1 && Math.abs(p[1] - q[1]) <= 1; };
 // what one key typed for another costs, by character code: looked up, not worked out, in the inner loop
 const SUB = new Float64Array(128 * 128).fill(1);
-for (let a = 0; a < 128; a++) for (let b = 0; b < 128; b++) if (a === b) SUB[a * 128 + b] = 0; else if (near(String.fromCharCode(a), String.fromCharCode(b))) SUB[a * 128 + b] = 0.5;
+// (only letters sit beside each other: 676 pairs, not the table's 16,384, which cost every server start 15 ms)
+for (let a = 0; a < 128; a++) SUB[a * 128 + a] = 0;
+for (const a of Object.keys(AT)) for (const b of Object.keys(AT)) if (a !== b && near(a, b)) SUB[a.charCodeAt(0) * 128 + b.charCodeAt(0)] = 0.5;
 const R0 = new Float64Array(64), R1 = new Float64Array(64), R2 = new Float64Array(64);
 
 /** How far apart two names are as typing slips: a neighbouring key 0.5, any other key 1, a letter left out or added 0.8

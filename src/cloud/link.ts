@@ -17,7 +17,8 @@ export type LinkPlan =
 /** search: location.search; hash: location.hash. */
 export function planLink(search: string, hash: string): LinkPlan {
   const q = new URLSearchParams(search), h = new URLSearchParams(hash.replace(/^#/, ""));
-  const code = h.get("error_code") ?? q.get("error_code");
+  // Google and Microsoft send a person who pressed Cancel back with error=access_denied and no code of Supabase's
+  const code = h.get("error_code") ?? q.get("error_code") ?? h.get("error") ?? q.get("error");
   if (code) return { do: "error", code, message: (h.get("error_description") ?? q.get("error_description") ?? "").replace(/\+/g, " "), strip: [...HASH_KEYS, "error", "error_code", "error_description"] };
   const th = q.get("token_hash"), tt = q.get("type");
   if (th && tt && (LINK_TYPES as readonly string[]).includes(tt)) return { do: "verify", token_hash: th, type: tt as LinkType, strip: ["token_hash", "type"] };

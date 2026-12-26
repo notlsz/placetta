@@ -4,7 +4,8 @@ import { normalizeState } from "../src/core";
 import { FORMS } from "../src/forms/registry";
 import { LINES } from "../src/forms/lines";
 import { B, same, type Application, type Approval, type Store, type Workspace } from "../src/model";
-import { attachFor, basisLine, cityOf, openingLine, openingPath, parseDate, preflight, suggestions } from "../src/smart";
+import { previewPlan } from "../src/plan/preview";
+import { attachFor, basisLine, cityOf, gist, openingLine, openingPath, parseDate, preflight, suggestions, why } from "../src/smart";
 
 let fails = 0;
 const ok = (cond: unknown, m: string, extra?: unknown) => { if (cond) console.log("ok  ", m); else { console.error("FAIL", m, extra ?? ""); fails++; } };
@@ -73,6 +74,18 @@ const f = (label: string, value: string) => ({ id: label, label: same(label), va
   const p12 = preflight(ws({ apps: [app("a12", { fields: [f("Line K: Responsible persons (name, title, SSN or ITIN, address)", "Mei Chen, managing member, 2150 Lemoine Ave"), f("Business phone and email", "owner@probe-test.example")] })] }), fileAp("a12"), TODAY);
   ok(p12.errors.length === 2, "a longer line with no SSN by hand, and a phone line with no phone, are still errors", p12.errors.map(e => e.note.en));
 
+  // Washington's certificate of formation: "attention; email; street, city, ST ZIP" was refused as not an email, and "Same"
+  // on a line that offers it was warned about as an address with no ZIP (found 2026-12-25)
+  const back = "Return address for the confirmation: 'attention; email; street, city, ST ZIP', or None", mail = "Agent's mailing address: 'Same', or 'street, city, WA ZIP', or None";
+  const pw = preflight(ws({ apps: [app("aw", { fields: [f(back, "Mei Chen; mei@luckyleaf.example; 417 Juniper St, Seattle, WA 98104"), f(mail, "Same"), f("Applicant e-mail, license type and license number", "mei@luckyleaf.example, sign hanger 1234"), f("If opting out of email, where to send correspondence", "417 Juniper St, Seattle, WA 98104")] })] }), fileAp("aw"), TODAY);
+  ok(!pw.errors.length && !pw.warnings.some(e => e.kind === "zip" || e.kind === "email"), "an email among other answers, and Same where the line takes it, pass", [...pw.errors, ...pw.warnings].map(e => `${e.label.en}: ${e.note.en}`));
+  const pw2 = preflight(ws({ apps: [app("aw2", { fields: [f(back, "Mei Chen; mei at luckyleaf; 417 Juniper St, Seattle, WA 98104"), f("Applicant e-mail, license type and license number", "mei@luckyleaf, sign hanger 1234"), f("Email for official notices, or None (notices then go by mail)", "Mei Chen"), f("Mailing address and ZIP code", "Same")] })] }), fileAp("aw2"), TODAY);
+  ok(pw2.warnings.some(e => e.kind === "email") && pw2.errors.filter(e => e.kind === "email").length === 2 && pw2.warnings.some(e => e.kind === "zip"), "one without an email is asked about, a broken one is an error, and so is a name where only an email goes", [...pw2.errors, ...pw2.warnings].map(e => `${e.kind} ${e.level} ${e.label.en}: ${e.note.en}`));
+  // a mobile vendor and a mobile food unit aren't phones, an opening time isn't a date, and a date can stand among other answers
+  const pm = preflight(ws({ apps: [app("am", { fields: [f('Mobile vendor? "Yes, license plate" or "No"', "No"), f("Jobsite address including suite (or the licensed kitchen address for a mobile food unit)", "39-01 Bell Blvd, Bayside, NY 11361"), f("Opening time", "10:00 AM"), f("Fiscal year ending date (MM/DD, usually 12/31)", "12/31"), f('Date and state of incorporation: "date, state"', "11/02/2026, Delaware")] })] }), fileAp("am"), TODAY);
+  ok(!pm.errors.length && !pm.warnings.some(e => e.kind === "phone" || e.kind === "date"), "a mobile vendor, an opening time, MM/DD and a date with its state are read as what they are", [...pm.errors, ...pm.warnings].map(e => `${e.kind} ${e.label.en}: ${e.note.en}`));
+  const pm2 = preflight(ws({ apps: [app("am2", { fields: [f("Owner mobile", "555-0100"), f("Cell number", "No"), f("Mobile number", "12345"), f("Opening date", "Febuary 31, 2027"), f("Fiscal year ending date (MM/DD, usually 12/31)", "13/45")] })] }), fileAp("am2"), TODAY);
+  ok(pm2.errors.filter(e => e.kind === "phone").length === 3 && pm2.warnings.filter(e => e.kind === "date").length === 2, "and a phone line still takes a phone, a date line a date", [...pm2.errors, ...pm2.warnings].map(e => `${e.kind} ${e.label.en}: ${e.note.en}`));
   // Florida's DR-1 "secure email: Yes/No" takes Yes or No, not an address
   const p13 = preflight(ws({ apps: [app("a13", { fields: [f("Secure email: Yes/No", "Yes"), f("Receive notices by email", "No"), f("Business email", "Yes")] })] }), fileAp("a13"), TODAY);
   ok(p13.errors.length === 1 && p13.errors[0].label.en === "Business email", "a yes/no question about email takes Yes or No; an email line still needs an address", p13.errors.map(e => e.label.en));
@@ -116,6 +129,25 @@ const f = (label: string, value: string) => ({ id: label, label: same(label), va
   ok(p5.errors.some(e => e.label.en === "To") && p5.warnings.some(w => w.label.en === "Message"), "a message with no address and a promised approval", p5);
   const p6 = preflight(ws(), { ...msg, data: [f("To", "mei@goldenox.com"), f("Message", "We expect the permit in about two weeks.")] }, TODAY);
   ok(!p6.errors.length && !p6.warnings.length, "a plain message passes", p6);
+}
+
+/* ---------------- what a license needs, said in a line ---------------- */
+{
+  const g = (en: string, zh = en) => { const x = gist(B(en, zh)); return `${x.en}|${x.zh}`; };
+  const said: [string, string, string][] = [
+    ["CONTACT PERSON: Name, Contact Phone Number, E-mail Address, Relation, Address", "联系人：姓名、电话、邮箱、关系、地址", "Contact person|联系人"],
+    ["Line 2a: Mailing address (street, city, ST ZIP)", "第 2a 行：邮寄地址（街道、城市、州、邮编）", "Mailing address|邮寄地址"],
+    ["Scope of Work: Square footage", "Scope of Work：面积（平方英尺）", "Scope of Work|面积"],
+    ["Floor plan, to scale", "平面图，按比例", "Floor plan|平面图"], ["C. Ortiz", "C. Ortiz", "C. Ortiz|C. Ortiz"], ["EIN", "EIN", "EIN|EIN"],
+  ];
+  for (const [en, zh, want] of said) ok(g(en, zh) === want, `"${en.slice(0, 34)}" is said as ${want}`, g(en, zh));
+  // over real plans: a line fits beside a button, names nothing by its number on the form, and shouts at nobody
+  const odd = new Set<string>(); let n = 0, wide = 0;
+  for (const kind of ["Milk tea shop", "Restaurant with a bar", "Nail salon", "Gym"]) for (const place of ["San Jose, CA", "New York, NY", "Austin, TX", "Miami, FL", "Chicago, IL", "Paris, France", "Tokyo, Japan", "Hong Kong"]) for (const a of previewPlan(kind, place, "2027-06-01", { today: TODAY }).apps) {
+    const x = why(a, ws({ apps: [a] })); n++; wide = Math.max(wide, x.en.length);
+    if (/^Needs from you/.test(x.en) && (x.en.length > 100 || x.zh.length > 48 || /\b(?:Line|Box|Item|Page|Article) \d|第 ?\d+[a-z]? ?行|[A-Z]{5,} [A-Z]{4,}|[:：].*[:：]|…/.test(`${x.en} ${x.zh.replace("需要您提供：", "")}`))) odd.add(`${x.en} | ${x.zh}`);
+  }
+  ok(n > 200 && !odd.size, `${n} real licenses say what they need in one plain line (the longest, ${wide} characters)`, [...odd].slice(0, 6));
 }
 
 /* ---------------- opening path ---------------- */

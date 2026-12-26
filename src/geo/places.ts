@@ -128,6 +128,15 @@ export function cityName(city: string, zh: boolean): string {
   return also?.split("|").find(x => /[\u3400-\u9fff]/.test(x)) ?? city;
 }
 
+/** The ways this table spells the city an address is in ("Tokyo", 东京, 東京 for "Shibuya, Tokyo, Japan"): the city must be
+ *  a whole part of the address, so "10 Paris Street, London" is London, or stand in it in Chinese or Japanese characters.
+ *  New York's row holds its boroughs, which are told apart in src/geo/storePlace.ts, so it is left to that. */
+export function spellingsOf(address: string): string[] {
+  const parts = norm(address).split(/[,，、]/).map(x => x.replace(/[\s\d-]+$/, "").trim());
+  return CITIES.filter(c => c[0] !== "New York").map(c => [c[0], ...(c[4]?.split("|") ?? [])].map(norm))
+    .filter(ns => ns.some(n => (/[\u3400-\u9fff]/.test(n) ? norm(address).includes(n) : parts.includes(n)))).flat();
+}
+
 /** The point an address stands at: its city, else its US state, else its country; null when none is recognised. */
 export function locate(address: string | undefined | null): Point | null {
   const a = norm(address ?? "");

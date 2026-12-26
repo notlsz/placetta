@@ -5,6 +5,8 @@
 // the filing's timeline, and the two sides of a recording split for the transcript. Pure; voice_rules_test.ts.
 import { scoreText, type Verdict } from "./injection.ts";
 import type { AgencyLine } from "./agency_phones.ts";
+import { federalHolidays } from "../../../src/holidays.ts";
+export { federalHolidays };
 
 export type Lang = "en" | "zh";
 
@@ -140,14 +142,6 @@ function localParts(now: Date, tz: string) {
   const p = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
   const g = (t: string) => p.find((x) => x.type === t)?.value ?? "";
   return { y: +g("year"), mo: +g("month"), d: +g("day"), wd: g("weekday"), min: (+g("hour") % 24) * 60 + +g("minute") };
-}
-/** US federal holidays most agencies close for, in a year: the fixed ones and the Mondays and Thursdays. (State
- *  holidays such as California's Cesar Chavez Day aren't here; an agency closed that day just doesn't answer.) */
-export function federalHolidays(y: number): Set<string> {
-  const iso = (m: number, d: number) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-  const nth = (m: number, wd: number, n: number) => { const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(); return 1 + ((wd - first + 7) % 7) + 7 * (n - 1); };
-  const last = (m: number, wd: number) => { const dim = new Date(Date.UTC(y, m, 0)).getUTCDate(); const lastWd = new Date(Date.UTC(y, m - 1, dim)).getUTCDay(); return dim - ((lastWd - wd + 7) % 7); };
-  return new Set([iso(1, 1), iso(1, nth(1, 1, 3)), iso(2, nth(2, 1, 3)), iso(5, last(5, 1)), iso(6, 19), iso(7, 4), iso(9, nth(9, 1, 1)), iso(11, 11), iso(11, nth(11, 4, 4)), iso(12, 25)]);
 }
 
 /** Whether the agency is open now in its own time zone: a weekday, not a federal holiday, inside its published hours

@@ -1,6 +1,6 @@
 // Run: deno test supabase/functions/_shared/email_test.ts
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
-import { emailProvider, sendEmail, systemMailReady } from "./email.ts";
+import { emailProvider, mailFrom, sendEmail, systemMailReady } from "./email.ts";
 import { mailOutReady, sendMail } from "./mail.ts";
 import { parseMime } from "./mime.ts";
 import { refOf } from "./chase.ts";
@@ -34,7 +34,9 @@ Deno.test("provider switch: SES once its keys are set; EMAIL_PROVIDER picks; the
   assertEquals(emailProvider(envOf({ ...SES, EMAIL_PROVIDER: "sendgrid" })), null);
   assertEquals(emailProvider(envOf({ AWS_SES_ACCESS_KEY_ID: "only-half" })), null);
   assertEquals(emailProvider(envOf({})), null);
-  assert(systemMailReady(envOf({ ...SES, MAIL_FROM: "Placetta <hello@placetta.com>" })) && !systemMailReady(envOf({ ...SES })));
+  // one key turns Placetta's own mail on: the sender has a default, on the domain the provider is set up with
+  assert(systemMailReady(envOf({ ...SES })) && systemMailReady(envOf({ ...RS })) && !systemMailReady(envOf({ MAIL_FROM: "Placetta <hello@placetta.com>" })));
+  assertEquals([mailFrom(envOf({})), mailFrom(envOf({ MAIL_FROM: "Placetta <team@placetta.com>" }))], ["Placetta <hello@placetta.com>", "Placetta <team@placetta.com>"]);
   assert(mailOutReady(envOf({ ...SES, ODELIA_EMAIL: "odelia@placetta.com" })) && !mailOutReady(envOf({ ...SES })));
 });
 
@@ -107,4 +109,11 @@ Deno.test("suppression: a hard-bounced or complaining address is never mailed, b
   const o = fake();
   const r3 = await sendMail(envOf({ ...SES, ODELIA_EMAIL: "odelia@placetta.com" }), { to: "gone@bounce.test", subject: "s", text: "t", html: "h" }, o.f, suppressed);
   assertEquals([r3.ok, o.calls.length], [false, 0]);
+});
+
+Deno.test("a notice with no sender named goes out from Placetta's own address, and Odelia's mail never borrows it", async () => {
+  const { f, calls } = fake(), env = envOf({ ...RS });
+  await sendEmail(env, { from: undefined as unknown as string, to: ["a@x.com"], subject: "s", text: "t" }, { f });
+  await sendEmail(env, { from: "", to: ["a@x.com"], subject: "s", text: "t" }, { f, purpose: "odelia" });
+  assertEquals(calls.map((c) => c.body.from), ["Placetta <hello@placetta.com>", ""]);
 });

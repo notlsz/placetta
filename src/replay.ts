@@ -44,6 +44,7 @@ const WORDS: Record<string, Bi> = {
   find_official_forms: B("Looked up the official forms", "查找官方表格"),
   plan_markets: B("Planned several markets side by side", "同时规划多个市场"),
   replicate_store: B("Planned new locations like a store", "按现有门店规划新门店"),
+  copy_answers: B("Carried a store's answers to its copy", "将门店的答案带到新门店"),
   read_calendar: B("Read the calendar", "读取日历"),
   plan_stores: B("Planned new stores", "规划新门店"),
   check_stores: B("Checked the stores against their cities", "按各城市要求检查门店"),
@@ -117,6 +118,8 @@ const WORDS: Record<string, Bi> = {
   read_comments: B("Read the comments", "阅读评论"),
   web_search: B("Searched official sites", "搜索官方网站"),
   web_fetch: B("Read an official page", "阅读官方网页"),
+  read_web: B("Read web pages", "阅读网页"),
+  use_browser: B("Used her own browser", "使用自己的浏览器"),
 };
 export function toolWords(name: string): Bi {
   if (WORDS[name]) return WORDS[name];
@@ -135,7 +138,7 @@ const STATE: Record<string, OrbState> = {
   ask_owner: "composing", draft_message: "composing", draft_document: "composing", send_email: "composing", request_filing_approval: "composing",
   set_plan: "weaving", split_job: "weaving", hand_off: "shaping", skill_save: "weaving", skill_read: "weaving",
   review_documents: "shaping", fill_fields: "shaping", prepare_application: "shaping", fill_document: "shaping", get_official_form: "searching", find_documents: "searching", draft_sheet: "composing", read_records: "searching",
-  read_calendar: "searching", plan_stores: "searching", check_stores: "searching", store_checks: "searching", where_we_stand: "searching", answer_questionnaire: "composing", value_report: "composing", share_status_link: "composing", share_with_headquarters: "composing",
+  read_calendar: "searching", copy_answers: "searching", plan_stores: "searching", check_stores: "searching", store_checks: "searching", where_we_stand: "searching", answer_questionnaire: "composing", value_report: "composing", share_status_link: "composing", share_with_headquarters: "composing",
 };
 
 /** What she gave a tool, in a line: the names and ids it was about, never a body, a note, a prompt or a value. */

@@ -29,6 +29,18 @@ site/beam.js
 # The copy in the repo does nothing for search: the deploy builds the pages people and crawlers read.
 site/guides/
 site/stores-check.js
+site/email-check.js
+site/qr.js
+site/delaware.js
+site/plan.js
+site/door.js
+site/door-maker.js
+site/where.js
+site/sign.js
+site/where.txt
+site/flag.js
+site/desk.js
+site/desk-pdf.js
 dist-single/
 leads/
 .claude/worktrees/
@@ -37,6 +49,8 @@ qa-findings.json
 # npm run scan:local reports
 scan-results/
 .probe-run.mjs
+# what a test bundles itself into while it runs; one that is stopped half way leaves it at the root (docs/LESSONS.md, 2026-12-25)
+/.*.mjs
 
 # a lockfile a local `deno test` run leaves at the root; the repo pins nothing through it
 /deno.lock
@@ -46,6 +60,7 @@ align-out/
 supabase/functions/_shared/opening.js
 supabase/functions/_shared/start.js
 supabase/functions/agent-run/agent.js
+supabase/functions/forms/newform.js
 supabase/functions/mcp/tools.js
 supabase/functions/partner-api/plan.js
 # Python caches: written whenever a test asks scripts/eval/proof-read.py a question; never committed
@@ -65,3 +80,4 @@ supabase/functions/i18n/catalog.json
 dist-extension/
 # the live rules bundled into the extension from supabase/functions/browser-step/policy.ts (npm run extension:build)
 extension/policy.js
+forms-fresh.json

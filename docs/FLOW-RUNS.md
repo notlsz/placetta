@@ -58,33 +58,30 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
-- The production probe of 2026-12-14 (02:10 UTC, 2 of 4, issue #263), not fixed yet. One: "store-tools", asked "Check
-  every store we run against what its city requires, and tell me only what needs me.", came back with a renewal
-  application nobody asked for (`rn-st-fl-nyc-fse`). Only `planFixes` makes that id, and in a live run only when
-  the model sends `plan: true` to check_stores (src/live.ts); the prompt and the tool's description both say "only
-  when asked", so the rule is held by the model's reading alone and it slipped once (the check passed on December
-  11, 12 and 13). To do: hold it in code, the way `add` on plan_stores should be held too: `plan` counts only when
-  the person's own message asks to fix, renew or add (in every language the app speaks), and otherwise the tool
-  reads and says the fix is theirs to ask for; with a property in `npm run test:lessons`. Two, the cause found on
-  2026-12-16 (docs/LESSONS.md, "killed for CPU"): the follow-up run after the customer's answers "still going after
-  9 minutes" ("wa-bls" on December 14, "lv-food" at 04:51 and 20:01 UTC on December 16). The function's log for the
-  last one: its instance was shut down with "CPU Time exceeded" at 2,014 ms of CPU, 64 seconds in; the watchdog took
-  the run up 7 minutes later and that instance was shut down the same way in 10 seconds (2,063 ms). Supabase gives
-  an instance 2 seconds of CPU. Measured that day: instances of agent-run that ended normally had used 800 to 1,600
-  ms; loading agent.js (3.9 MB) costs 340 to 650 ms of CPU under deno on this task's machine; filling and reading
-  back one form costs 260 to 860 ms there for the largest PDFs (Las Vegas's packet 1.4 MB, Washington's 1.1 MB,
-  Nevada's two at 4.3 MB), before a single answer is written. So a run that fills a large form has no room, and a
-  customer's would stop the same way: about 25 minutes of "working" (8 tries, 3 minutes apart), then "The agent
-  stopped responding." To do, in this order, each measured on the function's own runtime before the next: (a) fill
-  and read back in a function of their own, called by agent-run, so the PDF's cost has its own 2 seconds and the
-  small bundle that does it loads in little (fill.ts, readback.ts, the maps; not agent.js); (b) a run whose instance
-  ended twice without a heartbeat at the same step stops there and says so, instead of six more tries; (c) a budget
-  in CI: load the bundle and fill the largest form under deno, and fail when the two together pass a line set from
-  the function's own numbers. Not done by the fixing task on 2026-12-16: it moves where production fills a form, and
-  nothing here measures CPU the way the function's host does, so it could not be confirmed before a push.
-- Home's greeting at 375px (2026-12-10, found by the autonomy builder): "Good afternoon, christopher." doesn't wrap and
-  runs off both sides, the bot cut at the left (measured -13 to 388; "alessandra" -7 to 382, "michael" 9 to 366, in the
-  preview build). The sample's "Mei" never shows it. Let the line wrap or shrink, and give the walk a long first name.
+- Forms the agencies revise (2026-12-26): the nightly Quality run compares every PDF we write on with the agency's own
+  (`npm run forms:fresh`) and opens the issue "Forms the agencies revised". For each: save the new PDF in `public/forms` under a
+  name with its revision, map it (`src/forms/maps`, or `src/forms/coded.ts` for the SS-4 and the 5106; what the form says of itself is in
+  `research/lines`, then `python3 scripts/build-lines.py`), run `npm run test:forms`,
+  look at the filled pages, then `npm run once:pages`, `npm run seo:papers` and `npm run forms:learn`. Never write over the old name.
+  California's LLC tax voucher (`ca-ftb-3522`) and Seattle's license application are one year's papers (`year` in the library, 2026
+  now): when 2027's is out the issue names it. Move `year`, `pdf` and the file together, and read the fee on the agency's page.
+- Five old papers to take out (2026-12-26): `irs-fss4.pdf`, `nj-reg.pdf`, `sat-co.pdf`, `ga-dol.pdf` and `irs-5472.pdf` in `public/forms` are
+  last year's, kept for the deploy that replaced them, whose server functions ask for the old names until they're live. Delete
+  them in the next push after that one's functions deploy.
+- The free forms (2026-12-25, `src/site/desk.ts`): not yet opened on a real iPhone or inside WeChat, where the first question
+  asks for the browser. 107 more of the forms we can fill are on no plan, so none opens by itself: their lines would have to be
+  read beside each form first (`src/once/lines.ts`), as the 92's were.
+- The buy walk beside another build (2026-12-25): `scripts/ci-local.mjs` runs `test:buy` in the same queue as `test:invite`,
+  and both build the app in Vite's default mode. Started together, the second stops at once ("Found another Vite build
+  process for this project"; seen once here, 2026-12-25, with the two side by side). Have the walk wait for the other
+  build and try again (ten minutes at most), or build once for both.
+- The language walk beside other walks (2026-12-26): on `scripts/push.sh`'s second pass `test:locale` stopped once at
+  "its search box has the focus" with a TimeoutError (the website's picker, just opened, scripts/locale-test.mjs), on
+  two processors with another walk running; alone it passed, 176 of 176, and so did the pass before. Have it wait
+  for the list's box before it asks where the focus is.
+- The processor test in CI (2026-12-24): "Processor time of a job" warns and doesn't hold a deploy (`continue-on-error`,
+  .github/workflows/ci.yml), because its first yardstick was wrong on GitHub's machines. Read three of its runs there ("the
+  yardstick ... ms"): when every job ends done on each, take the `continue-on-error` line out, in a push that has other work.
 - The header's size (2026-12-10): it is 27,000 bytes on every page (both wordmarks' paths written out), so it arrives across
   the browser's first two reads. What that moved is fixed: the corner is drawn once its last button is in (`site/nav.css`,
   docs/LESSONS.md "half a header"), so the check can't fail on it. Still worth doing for the first paint: keep each
@@ -114,10 +111,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   government pages a run and add its steps, each value quoted from its page.
   A region written without a city the reader knows is read as the US ("Palermo, Sicily", "Funchal, Madeira"): a
   region's name places a text only in Canada and Australia (`REGIONS`, src/geo/allCountries.ts). A big city abroad
-  that a US town also goes by ("Moscow", "Lima", "Delhi") is read as the US unless its country is named. Seven big
-  cities abroad aren't in `ABROAD_CITIES` only because no one has checked the US's towns for their names yet ("Linz",
-  "Salzburg", "Basel", "Lausanne", "Cork", "Adelaide", "Puebla"): check each against the Census Bureau's list of
-  places and add those no US town goes by. The visa
+  that a US town also goes by ("Moscow", "Lima", "Delhi") is read as the US unless its country is named. The seven
+  big cities that waited on the Census Bureau's list were checked against it on 2026-12-23 (the 2025 Gazetteer's
+  places and county subdivisions): "Linz", "Salzburg" and "Basel" are in `ABROAD_CITIES` now; "Lausanne" (a township
+  in Pennsylvania), "Adelaide" (a township in North Dakota) and "Puebla" (La Puebla, New Mexico) wait for their
+  country as "Moscow" does, and "Cork" is a word. The visa
   reader asks which country for "Inner Mongolia" (China) rather than answer for it.
 - Services and sales tax (2026-12-09): a business that sells only a professional service keeps the library's sales tax
   permit outside California (New York's Certificate of Authority, Texas's AP-201 and the rest). New York's page
@@ -145,10 +143,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   where the server's loop accepts it (src/serverRun.ts): a question with Chinese in it and a reply with almost none
   is asked once more for the same reply in Chinese, with a test on the scripted model.
 
-- `npm run test:e2e`: 5 checks of "f. filing" fail on main since the white-glove change (803951e6f): a filing with no
-  route Odelia may use now goes to a Placetta specialist, while the checks still expect it to go back to the business
-  with a packet. Decide which the product means (the white-glove commit says the specialist), then make the checks say
-  it. Not in CI, so nothing else catches it.
 - Pennsylvania (2026-12-05): the Department of Agriculture's page names the counties whose own health department
   licenses food places instead (Allegheny, Bucks, Chester, Delaware, Erie, Montgomery, Philadelphia). Their main
   towns are mapped (src/forms/usplace.ts) and the plan names "<County> health department" for them; read each
@@ -192,8 +186,27 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Apply-Manage and Compliance pages; the payment page answers 403; try the municipal code, Title 6). San Antonio's
   food licensing pages (sanantonio.gov/Health/FoodLicensing and its FAQs) answer curl with 403: read them with WebFetch
   from a search's link. San José's fire protection system permit is a construction permit for the
-  build-out, not a licence that renews: off this list. Next: Alameda County's and San Francisco's health permits,
-  then Miami's and Henderson's licence pages with WebFetch. Done: San Mateo County's health permit (2026-12-15:
+  build-out, not a licence that renews: off this list. Next: Alhambra's business licence, then the other states'
+  alcohol licences.
+  Done: the City of Henderson's business license (2026-12-26: every six months, on Business Licensing's FAQs, "All
+  licenses issued by City of Henderson, except for gaming business licenses, are valid for six months" and "are renewed
+  semiannually"; gaming licences three months. The site answers curl 403; the sentence was asked for word for word
+  with WebFetch, which read its stored copy. No page says which day the six months end, so Odelia asks for the one
+  printed on the license. The first rule in the library shorter than a year); the City of Miami's business tax receipt (2026-12-25: every year by September 30, from the city's guide for
+  new businesses, a PDF on miami.gov by Human Services' ACCESS Miami, under "Renewing Your Business Tax Receipt": "All
+  Business Tax Receipts expire on September 30th."; read with WebFetch and found there by the re-read's own reader.
+  The receipt page states no term, and it has a second address now,
+  miami.gov/Business-Licenses/Business-Licensing/Get-a-Business-Tax-Receipt-BTR, while the one the library links answered
+  curl 403 and was not read this run: check which the city keeps); San Francisco's health permit (2026-12-24: yearly by March 31, on the Treasurer & Tax Collector's Licenses
+  and Permits page, "License renewal fees are due on March 31 each year.", the page naming Public Health among the
+  departments it bills for and saying a licence waived to $0 still gets its certificate; the department's fee
+  schedule of 9-1-26 lists restaurants under "Annual License Fees" for April 1 to March 31 at $0; the permit page
+  and the restaurant guide state no term. The site refuses a browser's user agent and answers curl's own, which
+  the reader tries second); Alameda County's health permit (2026-12-17:
+  yearly, on the Environmental Health Department's billing page, "Annual Permit Fees are non-refundable and
+  non-transferrable to new owners or new locations.", the page naming food and beverage establishments first among
+  the programs it bills; its plan check guide, food FAQ, fee schedule and change of ownership guide state no term,
+  and no page gives a day, so Odelia asks for the one printed on the permit); San Mateo County's health permit (2026-12-15:
   yearly; the plan review FAQ is gone, and its sentence stands on the county's plan check page, "another invoice
   will be sent to you for the annual health permit fee", with no full stop; no page gives a day, so Odelia asks for
   the one printed on the permit); California's
@@ -214,6 +227,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   on the permit). Read on 2026-12-05 and found to state no term, so not to be tried again on these pages: Orange
   County's food facility health permit page (it says only "initial annual health permit"), and San Gabriel's Business
   License Requirements page and its 2023 Guidelines and Fees PDF (a Renewals section, no expiry day).
+- Sentences read by hand that near their 90 days (2026-12-26): the re-read now ends with every sentence last seen 60
+  days ago or more and the days it has left. 46 stood there on 2026-12-26, read between October 18 and 27 with
+  WebFetch or in a browser, due to stop being claimed from January 16. Read again that day: Henderson's Apply page
+  (its sentence had changed), Iowa's ten (one line respaced), San José's business tax certificate, Glendale's
+  registration certificate and Daly City's tenant improvement guide (its sentence has no full stop now). Still to
+  read again, a site or two a run, each quote asked for word for word, and its day moved in `WEBFETCH_SEEN` or
+  `BROWSER_SEEN` (scripts/eval/proof-read.py), by January 10: San José's other four (`sj-building-ti`,
+  `sj-building-final`, `sj-sign`, `sj-fire-systems`), Santa Clara County's three (`scc-*`), Fremont (a search gives
+  the business tax page, not the "apply" page the row cites), CBP's Form 5106 notice on govinfo.gov, Chicago's two,
+  Atlanta's two, Ireland's CRO, Auckland's food registration, California's two food-safety sections on leginfo (read
+  in a browser) and Illinois's five on ilga.gov (a search finds the Act's section at
+  ilga.gov/legislation/ilcs/fulltext?DocName=080501800K50-10, not the address the rows cite: move the rows there if
+  the sentences stand). Ten more are pages curl read until late October that refuse it now (Portugal's restaurant
+  guide, Guadalajara's two, Madrid's two, Italy's fire prevention page, Brazil's Redesim): try each with WebFetch.
+  WebFetch answers from a stored copy and often gives no day for it: say so beside the day.
 - A form's `info` page is never read again (2026-12-14): the re-read follows each proof's address, not the page a
   form links to as its information. San Mateo County's health permit linked to smchealth.org/my-ehs-online-portal,
   which has answered 404 since October (fixed: it links to the county's food program page, where its sentence is
@@ -252,18 +280,35 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   answers a reader that isn't a person with a "Request Access" page: not read there. The same document (89 FR 88128)
   is on the Government Publishing Office's site, where the sentence was read on 2026-12-09, and the note cites that.
   A Federal Register rule is cited at govinfo.gov from now on (docs/LESSONS.md, 2026-12-09).
-- Five rows on two sites answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page
+- Three rows on one site answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page
   that joins it is found at its new address, one or two a run, and taken off the list. Open the site's home page
-  first. California's Department of Public Health rebuilt its site (2026-12-15): the Processed Food Registration page
-  and its FAQ (`ca-cdph-pfr`, `kind:ca-wholesale-bakery`) answer "Page Not Found" at their old addresses (curl got no
-  connection before), the new addresses look like cdph.ca.gov/ceh/dfdcs/..., and the site's robots.txt now reads
-  "Disallow: /" for every reader, so the new pages were not looked for by curl: not read. A search still lists only
-  the old addresses, and WebFetch answers them from a stored copy with no date, which is not a reading. Both rows
-  stand on their WebFetch days (2026-10-18 and 2026-10-21) and stop being claimed 90 days after unless a person
-  hands over the new address (see "Waiting on the founder"). Seychelles's visitor's permit page (`visa-sc-visitor-permit`
-  and its two `visa:` rows, last seen 2026-12-13) hasn't moved: on 2026-12-15 every page under ics.gov.sc answered
-  "ERROR 404 - Not Found!" while the home page still linked them; re-read it at its own address when the site is
-  back. Texas's stormwater page came off the list on 2026-12-15, read again at its own address. Before that: Texas's
+  first. California's Department of Public Health's two rows came off on 2026-12-17: the Processed Food Registration
+  page and its FAQ (`ca-cdph-pfr`, `kind:ca-wholesale-bakery`) now forward from their old addresses to the rebuilt
+  site's (cdph.ca.gov/ceh/dfdcs/fdbprograms/foodsafetyprogram/processedfoodregistration/ and .../pfrfaqs/), the
+  site's robots.txt answers not-found, and both sentences were read there by curl. Still to do: point the library's
+  citations of the old CDPH addresses (src/forms/proof.ts, kindFacts.ts, local-us.ts, filingSign.json,
+  src/plan/preview.ts, two eval files) at the new ones, each read first. Seychelles's visitor's permit page (`visa-sc-visitor-permit`
+  and its two `visa:` rows, last seen 2026-12-13) answered not found from 2026-12-15, and on 2026-12-22 it served
+  another site's pages (a betting site's) at the department's own address. Nothing links to it now: the entry and
+  its portal say what the department's home page says (every traveller completes the border formalities on the
+  Seychelles Electronic Border System before entering), and "no visa, a visitor's permit on arrival" is no longer
+  claimed. To restore it: the border system's own FAQ (seychelles.govtas.com/en/faq) says "There are no visa
+  requirements for any traveller visiting Seychelles", in a page drawn by script that the reader can't read; read it
+  in a browser, or re-read the department's page once it is its own again. On the list since 2026-12-23: China's
+  Trademark Law on gov.cn (`major:cn-trademark`, last seen 2026-12-16): the 2013 page answers not found; find the
+  law's Article 18 on gov.cn, cnipa.gov.cn or the National People's Congress's law database and re-read it there
+  (the market regulator's copy, gkml.samr.gov.cn/nsjg/tssps/202004/t20200420_314426.html, did not answer this
+  task's reader on 2026-12-23: not read). On the list since 2026-12-24: Mississippi's employer FAQ (`ms-mdes-ui`,
+  last seen 2026-12-13). It hasn't moved: the department's notice (mdes.ms.gov/important-update) says a cyberattack
+  took "our website at mdes.ms.gov and all online employment, unemployment, and tax services" offline, with no date
+  for their return; the site is three pages and the tax portal answers 521. The row still says "filed online". When
+  the site is back, re-read the FAQ at its address and take the row off the list; if the department publishes
+  another way for a new employer to register meanwhile, put that in the row with its sentence. Maryland's Articles of Organization (`md-llc`) came off the same day: the
+  department's rebuilt site holds a new revision (Charter Legal I Rev. 05/2026, dat.maryland.gov/media/155), with
+  other boxes than the August 2024 one the app filled; the new one is the copy the app fills now, mapped box by box
+  and looked at filled, and its fee is quoted from it ("Standard Filing • Fee: $100 • Processing time: 6 to 8
+  weeks"; expedited is $150 in 7 to 14 business days). The other dat.maryland.gov addresses the library cites (the
+  fee list, stock.pdf, forcp.pdf, sdatforms.aspx) still answered and are to be moved the same way before they stop. Texas's stormwater page came off the list on 2026-12-15, read again at its own address. Before that: Texas's
   stormwater permit page (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
   home page was a notice, "TCEQ is working closely with the Texas Cyber Command and the Texas Department of Information
   Resources in response to a cyber incident." Re-read it at its own address once the site is back; until then it stays
@@ -311,7 +356,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   assumed name, a $40 renewal with no date): Odelia now asks for the date printed on the licence.
 
 - Odelia's server function has 43 KB left under its 4.6 MB line (2026-12-09, after the patent row moved out of
-  `src/forms/registry.ts` and Europe's table packed). Move registry.ts's remaining 59 rows, a block a run, to data files that pack (import only
+  `src/forms/registry.ts` and Europe's table packed). Los Angeles's, Texas's and Houston's 21 rows moved to `src/forms/la-tx.ts` on 2026-12-18, when agent-run stood 2 KB under its line
+  (13 KB after; the library's JSON hashed the same before and after). New York State's, New York City's and California's 22 rows moved to `src/forms/ny-ca.ts` on 2026-12-20, when item 82 put agent-run over its line (the library's JSON hashed the same). Move registry.ts's remaining 16 rows (the federal ones, to `src/forms/more-us.ts`), a block a run, to data files that pack (import only
   ../bi, on MUST_PACK in scripts/build-agent.mjs), measuring agent-run with `node scripts/function-size.mjs deno`
   each time; `test:lessons` holds the count from rising.
 - What the server says in the 32 other languages (2026-12-09): the catalog no longer reads the server-only modules
@@ -333,11 +379,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Waiting on the founder
 
-- California's processed food registration (2026-12-15): CDPH rebuilt its site and its robots.txt turns every
-  automated reader away, so no run may look for the page's new address. Open cdph.ca.gov in a browser, find the
-  Processed Food Registration page and its FAQ, and paste into a task their two addresses and the sentence on each
-  that says who needs the registration; a run records them as read by a person. Without it the two rows stop being
-  claimed in mid-January and the plan names who to ask instead.
+- Email is off, and has been since the start (2026-12-24): no receipt, reminder, renewal notice, sign-in code to a
+  customer, or word of a new lead has ever left Placetta. One free Resend account turns all of it on, about five minutes:
+  resend.com, Domains, add `placetta.com` and let it add its records to Cloudflare (the domain's DNS is there); API Keys,
+  make one; Supabase, Edge Functions, Secrets, add it as `RESEND_API_KEY`. For sign-in codes and password resets:
+  Resend, Settings, Integrations, Supabase, connect. The daily run closes its "Email is off" task once the key is there.
+- The portal worker is not deployed from pushes (2026-12-23, issue #289): "Deploy filer" ended red on 1b27411db, the
+  first push since the job began checking that the worker runs the commit, with "RENDER_FILER_DEPLOY_HOOK isn't
+  set". One time: Render, placetta-filer, Settings, Deploy Hook, copy the URL; GitHub, Settings, Secrets and
+  variables, Actions, New repository secret `RENDER_FILER_DEPLOY_HOOK`. Or press Manual Deploy in Render now. Until
+  then the worker runs whatever commit Render last built.
 - The fixing task's saved prompt lists the suites to run before a push (its Step 1 and Step 4) and leaves out
   `npm run test:accuracy` and `npm run test:registry`; on 2026-12-09 a push that passed the whole list failed the
   accuracy test in CI. The task runs both now because docs/LESSONS.md says so, but the prompt is the founder's: add
@@ -354,16 +405,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   read or change the sign-in settings (Supabase answers 403, `auth_config_read`). Give the repository secret
   `SUPABASE_ACCESS_TOKEN` a token with Auth config access and the next deploy applies them; or paste the twelve files
   `node scripts/auth-emails.mjs --export <dir>` writes into Authentication, Emails in the Supabase dashboard.
-- Stripe, before the first license is sold: there is no active live price with lookup key
-  `placetta_license_on_approval` ($149.00, one time, USD). Until it exists a new license is quoted by the team and
-  nothing is charged (`src/pricing.ts` `SIMPLE_PRICE_ENV`; the billing health check has logged it daily). The store
-  plan ($1,788 a year, $179 a month), the $999 complex license, the $99 renewal and the $49 pack all exist and match.
-- Stripe, the name on a customer's card statement is "JIMMY L" and the account's business name is "Faramir"
-  (faramir.xyz). Stripe's checkout page shows that name too (the store plan session of Dec 3 carried display name
-  "Faramir"), so since the paywall (Dec 5) every customer sees Faramir at the moment they pay $1,788, and may dispute
-  it after. Set the public business name, website and statement descriptor to Placetta in the Stripe dashboard. The
-  live webhook is set up (enabled, pointing at stripe-webhook, with checkout, subscription, invoice and refund events)
-  but has not handled a payment yet.
+- Stripe's own receipts still say "Faramir": set the public business name and website to Placetta in Stripe's dashboard
+  (Settings, Business, Public details). The checkout page and the card statement say Placetta since 2026-12-24, and the
+  code makes the missing $149 license price itself (docs/PRICING.md). The live webhook has not handled a payment yet.
+- Supabase, the links in sign-in, password and invitation emails: Authentication, URL Configuration still names
+  https://placetta.vercel.app/app/, which is paused, so every link in those emails opens an error (the code in the email
+  works). Set Site URL to `https://www.placetta.com/app/` and allow `https://www.placetta.com/**`. The deploy's token may
+  not change it (above).
 - Nothing has been filed or paid in production yet: no filing, no worker run and no Stripe event on record. One real
   store plan checkout, refunded after, proves the webhook; docs/FIRST-REAL-FILING.md proves the worker.
 - Online filing: 34 of the 88 licences in the ten plans go through agency portals. The worker is written and passes
@@ -374,6 +422,414 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-26, the fixing task (04:48 UTC): sentences nobody could re-read were growing old unnamed, and the fee
+  sentences had never been through the re-read; both are fixed, and the library's sources were read on the new day.
+  The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and its coverage check
+  held (484 places, 11 kinds, 5,324 plans, baseline met); CI passed on b60a9cc and was running on the commits after
+  it. 4 of 15 schedules were late at the start (the heartbeat 4.1 h, the watch 3.4 h, the sentinel 3.1 h, waiting.yml
+  2.5 h); the watch's two checks were run here. The re-read: 2,632 proofs, 2,350 found today with curl, 54 by
+  WebFetch and 12 in a browser on their listed days, 216 not readable today (last-seen day kept: Macau's portal
+  answered 405 to 92 of them, and the proxy dropped Zurich's and Bern's), none missing its sentence at the end; the
+  two that answer not found are the two under Open work. What it turned up: Henderson's licence quoted a sentence
+  its page no longer has ("registered", not "register"), read once with WebFetch on October 18 and never since. 46
+  sentences stood like that, due to stop being claimed from January 16 with no line saying so. The re-read now ends
+  with each one and the days it has left (`going_quiet`; lesson, row, one property); Henderson's, Iowa's ten, San
+  José's business tax, Glendale's and Daly City's were read again today, 32 are left under Open work. The 14 fee
+  sentences of December 25 met the re-read for the first time and four were called not found: Santa Clara County's
+  two lines are on its schedule (curl 403 here, read with WebFetch); PHMSA's page has a table, $275 and $2,600 with
+  the $25 in them, and not the sentence the row quoted, so the row quotes the table and says its amounts; Mexico's
+  SAT page gave no connection because its server's key exchange is older than this machine takes, and the reader
+  now asks such a server once more (found, "Trámite gratuito."). Gold cases: 236, 226 with curl, 9 by WebFetch, 1
+  not readable today (Denver's food licence page), none missing. Not widened: today's widening was the 00:48 run's
+  (Henderson's renewal, 670989c, the same rule this run had in hand and dropped for theirs). Before the push, on the
+  tree merged with main three times (670989c, a0be648, 5a1a004): types, sectors, agent (4,888), lessons (755
+  properties), home, smart, edges, invariants, jurisdictions, registry, accuracy, sentinel, 1,120 deno tests, the
+  build, the leak test and test:seo (445) passed. `scripts/push.sh` then ran CI's whole list and stopped on one line
+  of `test:visas` (the bar at the thumb, read 700 ms after a scroll, beside three other walks); it passed alone, and
+  the walk now waits for a bar that should be there (lesson). The second pass, after main moved (e19f36f, 62234d3),
+  stopped once on `test:locale` the same way (Open work); the third pushed. Nothing new for the founder.
+- 2026-12-26, the fixing task (00:48 UTC): the watcher that opens and closes the issues had stopped twice, and is
+  fixed; Henderson's licence carries its renewal rule. The watch: no "Jurisdiction watch failing" issue; the sweep and
+  its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). CI passed on 735a5fb, and the nightly walk
+  passed on ab976d0 (Dec 25, 15:12 UTC). Sentinel's hunt ended "fetch failed" at 09:02 and 21:41 UTC on Dec 25, each
+  time at its first call to GitHub after its test of the half hour: the connection kept open from before the test was
+  gone. It wrote nothing on those runs, which is why "CI failed on main" (#297) and "Flow walk failed" (#282) are still
+  open over a green main. Its reads are now asked again on a new connection, its writes once (`again`,
+  scripts/sentinel-issues.mjs; lesson, row and four checks in `test:sentinel`); the next two clean hunts close both.
+  3 of 15 schedules were late (the watch 4.1 h, the sentinel 3.3 h, waiting.yml 2.7 h); the watch's two checks were run
+  here. No full re-read: 2,467 of the 2,618 recorded sentences carry today's date by the reader's clock (Dec 25,
+  Eastern), and the two pages that answer not found are the two already under Open work. Widened (Open work, renewal
+  rules): the City of Henderson's business license renews every six months, from Business Licensing's FAQs ("All
+  licenses issued by City of Henderson, except for gaming business licenses, are valid for six months"), read with
+  WebFetch because the site answers curl 403; no page gives the day, so Odelia asks for the one printed on the
+  license. The push was held twice by main moving under it (a66f58b, b60a9cc, the founder's session), then by
+  `test:plan-page` at 320 in Chinese, which fails here on main itself and passes in CI: a closing bracket's blank half
+  hanging 4 px past its box read as text cut, on this machine's Chinese font only. The check measures each
+  character's ink now (lesson 2026-12-26; proved to still call a line held to one row cut). Before the push: types, sectors, agent (4,883), lessons (753 properties), home, smart, edges, invariants,
+  jurisdictions, registry, accuracy, sentinel, 1,120 deno tests, the build, the leak test and test:seo passed. Nothing
+  new for the founder (#289 and #293 are the Render deploy hook already listed below; #292 and #294 are the Thai
+  embassies' night break the 16:48 run taught both readers, for today's 16:38 UTC sweep to close).
+- 2026-12-25, the fixing task (the 12:48 UTC run, after its push): CI went red on main and the founder's session fixed
+  it first. CI's pay job failed on ab976d0 at "/government at 390: an email box in view": the new page asks for the
+  office before the address, and the buy walk looked for the box on arrival. The same fix was made here (the walk
+  chooses an office; 133 of 133) and dropped for theirs (0e28f92, which also has a push run that walk). The nightly
+  walk passed on ab976d0 at 15:12 UTC and closed #281. One thing seen here is left under Open work: run beside
+  `test:invite`, the buy walk's build stopped on Vite's one-build-at-a-time lock.
+- 2026-12-25, the fixing task (16:48 UTC): two things had stopped; one was already put right, one is fixed here. The
+  watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324
+  plans, baseline met); the watch and the flow walk both passed on GitHub on ab976d0. CI was red on ab976d0 and ea68bd9
+  (#297): the buy walk looked for /government's email box on arrival, and the page now asks after the office is found.
+  The founder's session fixed it in 0e28f92 while this run had the same fix in hand, so this run's copy was dropped.
+  The quality sweep (#292, #294) called China's visa-free entry to Thailand changed, high: the Thai foreign ministry
+  closed every embassy's site for the night (15:00 UTC Dec 25 to 01:00 UTC Dec 26) and sent each page to
+  maintenance-page.thaiembassy.org/, read here at 18:25 UTC. The sentence was read on its page at 04:48 UTC and stays.
+  Fixed in both readers: a site is one site under its names, and the notice's words are on both lists (docs/LESSONS.md,
+  src/qa/sweep.ts, scripts/eval/proof-read.py, one property). The walk passed on e99128d and again with the fix: types,
+  sectors, agent (4,876), lessons (751 properties), home, smart, edges, invariants, jurisdictions, 1,111 deno tests,
+  the build and the leak test. No re-read beyond that page; not widened: today's widening was the 00:48 run's. Nothing
+  new for the founder.
+- 2026-12-25, the fixing task (12:48 UTC): nothing stopped and nothing was changed. The watch: no "Jurisdiction watch
+  failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). "Nightly
+  flow walk failing" (#281) is open on the Dec 24 walk's one line (the guides file its lessons stage read, fixed in
+  50c3640); GitHub had not started today's 07:43 UTC walk by 14:43 UTC, and the same stages passed here with the
+  guides built. CI passed on 6bff8ec (queued an hour, then an hour in its app job); the runs on 8ebd0ba and 60e413f
+  were cancelled by the pushes after them, and ab976d0's was still running. 5 of 15 schedules were late (the
+  heartbeat 6.6 h, the watch 7.6 h, log-export 3.4 h, the sentinel 5.3 h, waiting.yml 3.9 h); the watch's two checks
+  were run here. The walk passed three times as main moved under it (6bff8ec, 60e413f, ab976d0, the founder's
+  session): types, sectors, agent (4,866), lessons (749 properties), home, smart, edges, invariants, jurisdictions,
+  registry, accuracy, 1,111 deno tests, the build and the leak test. No re-read: 2,095 of the 2,236 recorded
+  sentences carry today's date from the 04:48 run. Not widened: today's widening was the 00:48 run's. Nothing new
+  for the founder (#289 and #293 are the Render deploy hook already listed below; #292 and #294 are the Hong Kong
+  MPF page the 00:48 run taught the sweep to read as a wall, for today's 16:38 UTC sweep to close).
+- 2026-12-25, the fixing task (08:48 UTC): nothing stopped and nothing was changed. The watch: no "Jurisdiction watch
+  failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). "Nightly
+  flow walk failing" (#281) is open for the same one reason: GitHub had not started the 07:43 UTC walk by 10:00 UTC,
+  and its stages passed here with the guides built. CI passed on 24e8ad2 and on the three commits before it. 3 of 15
+  schedules were late (log-export 5.6 h, the sentinel 7.1 h, waiting.yml 6.1 h); the watch's two checks were run here.
+  The walk passed on 24e8ad2 and again on the 04:48 run's commit (1c7b1dd, pushed during this run): types, sectors,
+  agent (4,859), lessons (744 properties), home, smart, edges, invariants, jurisdictions, registry, accuracy, 1,110
+  deno tests, the build and the leak test. No re-read: the 04:48 run read every source on today's date, and the one
+  started here was stopped when its commit arrived. Not widened: today's widening was the 00:48 run's. Nothing new
+  for the founder (#289 and #293 are the Render deploy hook already listed below).
+- 2026-12-25, the fixing task (04:48 UTC): nothing stopped, and the library's sources were read again on the new day.
+  The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324
+  plans, baseline met). "Nightly flow walk failing" (#281) is still open only because the 07:43 UTC walk had not run
+  since the missing guides file was fixed (50c3640): the same stages passed here with the guides built, so that walk
+  should close it. CI passed on the head of main (fe8bf37) and on the two commits before it. 4 of 15 schedules were
+  late (the heartbeat 3.9 h, the watch 5.2 h, the sentinel 3.1 h, waiting.yml 2.1 h); the watch's two checks were run
+  here. The walk passed: sectors, agent (4,851), lessons (741 properties), home, smart, edges, invariants,
+  jurisdictions. The re-read (Dec 25 by the reader's clock): 2,617 proofs, 2,467 found today with curl, 50 by WebFetch
+  and 12 in a browser on their listed days, 88 not readable today (last-seen day kept), none missing its sentence; the
+  two pages that answer not found are the two already under Open work (`ms-mdes-ui`, `major:cn-trademark`). Gold
+  cases: 236, 226 with curl, 9 by WebFetch, 1 not readable today (Florida's workers' compensation page), none missing.
+  The guides and site/llms-full.txt carry the new day. Before the push, on the tree merged with the founder's session
+  (twice: main moved during the run): types, the walk again (lessons 744 properties), 1,110 deno tests, the build, the
+  leak test and test:seo (417) passed. Nothing fixed, nothing for the founder. Not
+  widened: today's widening was the 00:48 run's (Miami's renewal).
+- 2026-12-25, the fixing task (00:48 UTC): the nightly sweep called Hong Kong's MPF enrolment changed when it had only
+  been refused. "Quality sweep: facts to re-read" (#292) listed `hk-mpf-enrol` as high; what the sweep got was the
+  site's firewall page, 730 bytes answered 200 ("This page can't be displayed ... The incident ID is: N/A."), and the
+  same page came back here on the first try. The re-read's reader knew that page as a wall and the sweep's did not:
+  it does now (`blocked`, src/qa/sweep.ts), as a page not read, quiet while the sentence is fresh. The sentence is on
+  the MPFA's page (found by the re-read on Dec 24), so the library is unchanged and the next sweep should close #292.
+  Lesson, row and a property that asks both readers about the page as served (docs/LESSONS.md, 2026-12-24, "a
+  firewall's page"). The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held (484
+  places, 11 kinds, 5,324 plans, baseline met). "Nightly flow walk failing" (#281) is open on the missing guides file
+  the 20:48 run fixed (50c3640, pushed during this run; the same fix was made here and dropped for theirs): the 07:43
+  UTC walk should close it. CI passed five times after 9a5d2c6 (#291), then failed on 59259cd at one line
+  of `test:doors` ("a small phone, in Chinese: the FDA's door counts the days left", empty): the walk read the first
+  screen 900 ms after opening it, before the landing's late script (site/late.js, 2.5 s at most) had written the days.
+  It passed here twice on CI's Chromium as it was; its `open` now waits for the page's own word that the late scripts
+  have run (lesson, 2026-12-25). CI on 50c3640 was still running at the push. 3 of 15 schedules were late at the start (the
+  sentinel 3.4 h and waiting.yml, never started, among them); the watch's two checks were run here. No
+  full re-read: the sources carry today's date by the reader's clock (Dec 24, Eastern). Widened (Open work, renewal
+  rules): the City of Miami's business tax receipt renews every year by September 30, from the city's own guide ("All
+  Business Tax Receipts expire on September 30th."); Odelia now dates its renewal instead of leaving the line empty. Before the push, on the merged tree:
+  types, sectors, agent (4,841), lessons (741 properties), home, smart, edges, invariants, jurisdictions, registry,
+  accuracy, 1,108 deno tests, the build, the leak test and test:seo passed, with forms, plan, documents and the
+  renewal walk and `test:doors` (204) in CI's Chromium. Not run here: `test:pay` (this machine has no `playwright` package for it).
+- 2026-12-24, the founder's session (the app after signing in, and the way from the first screen to paying): every screen
+  after sign-in opens on the work itself, the agency's own page or the message or the papers, with one thing to do beside
+  it (src/Desk.tsx; docs/COMPARE-ALL.md, 14). The three sign-up answers, and the EIN's nine, are asked on the form they
+  fill. A company that isn't formed yet has its papers finished the same way in California and New York; elsewhere Odelia
+  still finishes them. A visitor's plan shows its first form being filled and names the yearly tax the website counted;
+  a phone downloads 0.8 MB less before it. The approval says how this form is filed. An address is read the ways people
+  type it, and the plan goes with it: a store in Alhambra on a plan for Los Angeles takes Alhambra's licenses, at sign-up
+  and on Home alike (src/plan/town.ts); Queens's postal names are New York City and Van Nuys is Los Angeles. An answer a
+  form can't take (Chinese characters, no street number) stays in its box with why. New: test:desk, test:answers and
+  test:sheet, inside test:plan and test:forms. The browser walk gives the three answers on Home
+  (`signup-first-answers`), on a phone 664 px high too. Nine lessons. Still open: the other states' papers for forming an LLC
+  have no plain questions yet (AZ, FL, IL, MD, MA, NJ, PA, TX and WA have a page to ask them on); a name that
+  may be a town of its own or a part of the city (Shafter, La Jolla) keeps the plan, says so, and is Odelia's to find out.
+- 2026-12-24, the founder's session (what a stranger can buy today, and why anyone should back it): the first screen has three
+  doors over one box: a store's licenses, a visa, and the FDA's renewal until its last order. Under the tea house, the
+  wall: every form in the library whose sentence is current, one sheet each, swept with a finger or searched; a store and
+  a city keep that store's forms and lead to the pay page. The pay page starts on Monthly ($179 today), with Yearly beside
+  it (docs/PRICING.md). /why, in three languages, is the case for Placetta in a minute, with nothing on it that can't be
+  checked. The Traditional info pages are Traditional from header to footer. New walk: `npm run test:doors` (120). Five
+  lessons (docs/LESSONS.md, 2026-12-24).
+- 2026-12-24, the fixing task (20:48 UTC): the nightly walk stopped on `test:lessons` for a reason of its own, not the
+  product's: two properties added this morning read `site/guides/plan/index.json`, which is built and never committed,
+  and the walk never built it (CI does), so the suite stopped on a missing file before one property ran (#281, the
+  15:13 UTC walk on 9a5d2c6). The walk now builds what the deploy builds before its stages (`npm run beam && npm run
+  site:check && npm run guides:build`, flows-nightly.yml), and a property holds it over every workflow: a job that
+  runs a check reading a built guides file builds the guides first (it named the walk's `test:lessons` on the workflow
+  as it was). Lesson and row added (docs/LESSONS.md, 2026-12-24, "two new properties read a built file"). The watch: no
+  "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,
+  baseline met). CI's last finished run on main passed (52d4726; eaea8cc was still running). 1 of 14 schedules late
+  (the sentinel, 4.4 h); the watch's two checks were run here. The whole walk passed here once the guides were built
+  (sectors, agent 4,814, lessons 740 properties, home, smart, edges, invariants, jurisdictions; types, 1,100 deno
+  tests, the build, the leak test). The re-read: 2,616 proofs, 2,458 found today with curl, 51 by WebFetch and 12 in a
+  browser on their listed days, 95 not readable today (last-seen day kept), none missing its sentence; the two pages
+  that answer not found are the two already under Open work (`ms-mdes-ui`, `major:cn-trademark`). Gold cases: 236, 227
+  with curl, 9 by WebFetch, none missing. Seen once and not explained: in the second of three full runs before the
+  push, `test:site-links` said "375px /guides/zh/#compare: the page opened -13034px from the part"; it passed in the
+  first run and alone on the same tree, so it reads as the machine being busy (the suite took 559 s), and the next run
+  that sees it should measure it. Not widened: today's widening was the 00:48 run's.
+- 2026-12-24, the fixing task (08:48 UTC): Virginia's renamed registration site was still the old one in the address
+  the filer opens and in a gold case; both fixed, and the gold cases are now re-read with the library. The watch: no
+  "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,
+  baseline met). CI passed on 10a3e935. 2 of 14 schedules late (the watch 5.3 h, the log export 6 h); the watch's two
+  checks were run here. "Nightly flow walk failing" (#281) is still open because GitHub had not started today's walk
+  by 11:00 UTC: the whole walk was run here on CI's Chromium (sectors, agent, lessons, home, abroad 38 of 38, leads,
+  registry, accuracy, the sample QA walk: 0 findings over 17 flows and 1,678 screens), so the next walk should close
+  it. The re-read was run here too and found what the 04:48 run found (Virginia's sentence, Mississippi's 404); that
+  run pushed first, so its row, log and Open work entry are the base. What it lacked: the filer still opened
+  www.business.tax.virginia.gov for `va-vec` (now employerselfservice.vec.virginia.gov, from the Commission's "Register
+  a business online through Employer Self Service (ESS)", read today), and the Arlington gold case still quoted the
+  old sentence. The gold cases had not been re-read since October 22: read today (236, 225 with curl, 9 by WebFetch
+  on their listed days, 2 not read), New York's unemployment page no longer carried one's sentence, which now quotes
+  the one the library holds. `npm run proof:read` reads the gold cases too from now on. Lesson and three properties
+  added (docs/LESSONS.md, 2026-12-24, "Virginia renamed"). Not widened: today's widening was the 00:48 run's.
+- 2026-12-24, the founder's session (visas, the tea house, the snow, the landing): the visa flow answers before it sells.
+  Every passport to every place (54,000 trips) is the same answer on /visas, at its checkout and in the app; 8,850 trips
+  that need no visa are no longer offered for a fee, and a passport that needs one always has something to order
+  (docs/VISAS.md, "Whether a passport needs one, said first"). Odelia reads "with a US passport" as the passport and not
+  the place. The app's "Get a visa" sheet says the answer before it lists a route. New walks: `test:tea` (51),
+  `test:orphans`, and the nightly issue "Visa rules that moved" (quality.yml). The five presses on "Pay $67" on Dec 21
+  (Cambodia, the nonprofit rate) were the organization's name left empty: the page said so under the button, in a line that
+  read like a label. The field itself asks now, on the screen and in focus (`test:visas`). A second pass
+  the same day: what a government's own page settles (Sri Lanka's ETA, Brazil for Americans, Canadians and Australians, the
+  Philippines for Chinese and Indians), e-visas no longer sold to a passport let in without one (China to Russia), and the free
+  form twelve governments ask of every visitor before landing, on the page, in Odelia's answers and as the last step of what
+  she prepares (docs/VISAS.md, "Before landing"). Left open: those pages aren't in the read log yet, so the nightly re-read
+  doesn't watch them. A third: a trip sold as "Odelia checks and prepares it" (8,890 of them) is read by her, on that
+  government's own pages and for that passport, from the moment it is paid, and shows on the thank-you page by itself; the
+  prepared application stays on the traveler's device and saves as a file, so nothing about it needs the email
+  (docs/VISAS.md, "A trip Odelia checks, read by herself"). A fourth: the one trip in five with no answer on record is read on
+  the spot, one press and no email ("Read while you wait"), and .github/workflows/waiting.yml tells the owner through GitHub
+  when a paid order or a question waits for a person.
+- 2026-12-24, the fixing task (04:48 UTC): the nightly walk would have stopped on Stores; another session shipped the
+  same fix while this one was checking its own, so main's is the base and only what it lacked went in. The watch: no
+  "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,
+  baseline met). 2 of 14 schedules late (the heartbeat 3.4 h, the sentinel 3 h); the watch's two checks were run
+  here. CI passed on aff17277. "Nightly flow walk failing" (#281) is still open from the Dec 23 walk; its three
+  causes stay fixed (`test:abroad` 38 of 38 on CI's Chromium). The walk: every Step 1 suite, `test:registry`,
+  `test:accuracy` and `test:leads` passed; `test:qa:sample` on b15d20f1 did not: 12 findings, the Stores flow
+  stopped at both widths in both languages ("Timeout 12000ms exceeded") and four flows beside it timed out. Cause,
+  measured: "Step inside" drawn on the processor where there is no graphics card, the first look 8.8 s and twelve
+  more 3.8 to 4.6 s each with the page held. d6fc1d0 (the pay session, 06:53 UTC) gives such a machine no picture;
+  this run's own version of that was dropped. Brought over: a flow that stops now says how long the page went
+  without answering (scripts/qa-walk.mjs; a property; added to that lesson and its row). Walked on the fix: 0
+  findings over 17 flows and 1,678 screens. The re-read (2,610 sentences, 2,471 found today by curl): one sentence
+  had left its page. Virginia's Employment Commission renamed iFile/iReg: "The fastest and easiest way to register
+  is through ESS." The row says Employer Self Service now, with that sentence, read today. Mississippi's employer
+  FAQ answers 404: the department took its site and tax services offline after a cyberattack (Open work, moved
+  pages). Seven pages newly refused the reader (Berlin 2, Vienna, Brunei, Senegal, Uzbekistan 2): last-seen days
+  kept. Not widened: today's widening was done at 00:48.
+- 2026-12-24, what a customer approved is filed (the same request, its second half): `npm run test:e2e` was brought up to
+  date, and the first thing it showed was the step a customer pays for. On a day Odelia can't use the agency's site, an
+  approved filing went back to the owner with a packet, on 409 forms whose card says Placetta sends it, while the
+  Terms, Settings and the plan say our team files it. Now a specialist does (`weSaidWeFile`, file/logic.ts, held to the
+  cards form by form), new in the queue, with its own task and its Start button after a run that failed. A specialist
+  nobody has heard from a business day after the time the owner was given: the owner is told it's on us and may send it, or
+  Odelia goes on without the answer. No promise falls on a weekend or a federal holiday. The queue's count shows beside
+  Queue in the app. `test:e2e` runs in CI now. Still on the founder: email is off, so that count is the only word the team
+  gets, and the portal worker isn't deployed from pushes, so filings on agency sites are the team's by hand until it is.
+- 2026-12-24, a customer's job ends however long it is (the founder: "make placetta and odelia 100,000x better", read as:
+  find what most stops a paying customer from getting a license through Odelia, and fix that first). It was the server:
+  Supabase stops an instance at 2 seconds of processor time, and a job that needs more never ended, because every fresh
+  instance began again from the start. That is what "Production probe failing" (#263, #288) had been saying since
+  December 14, and what an opening in Houston or Seattle, all its forms in one run, met every time on Supabase's own
+  runtime at production's limits. Now a run is saved between two tools and between two forms, an instance that is warned
+  hands it on, and the next does only the rest (docs/LESSONS.md, six entries of this date). The same job costs about a
+  third less, a dead one is taken up within a few minutes instead of nine, and nothing waits on the integrations function
+  when nothing is connected. `npm run test:cpu` runs nine jobs on that runtime at those limits, in CI now;
+  `npm run test:handover` cuts a run at every point and asks for the same end. Also fixed: checking the stores added
+  renewals nobody asked for, and Home's greeting ran off a phone for a long first name. The two probe issues close
+  themselves at the first whole probe after the deploy: if one is still open two days later, read the function's shutdown
+  lines for "CPUTime" before anything else. Not measured yet: production's own processor time after the change.
+- 2026-12-24, the fixing task (00:48 UTC): nothing had stopped; San Francisco's health permit now carries its
+  renewal rule. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places,
+  11 kinds, 5,324 plans, baseline met). CI passed on 21019464 and was running on a80696a0 (another session's, the
+  researcher) at the start. 3 of 14 schedules late (the heartbeat 3.9 h, the log export 3.4 h, the sentinel 3.5 h);
+  the watch's two checks were run here. "Nightly flow walk failing" (#281) is still open from the Dec 23 walk
+  (Iceland and South Korea, /snow.js, the Settings step), each fixed by yesterday's runs; the next walk (07:43 UTC)
+  closes it or says what is left. Its browser stage was not walked again here: the 20:48 run walked it clean on
+  CI's Chromium and the one commit since changes only the researcher's server code. "Production probe failing"
+  (#288) waits on the founder's decision already listed. The walk: every Step 1 suite passed. No re-read this run:
+  the sources carry today's date by the reader's clock (Dec 23, Eastern). Widened (Open work, renewal rules): San
+  Francisco's Health Permit to Operate renews every year by March 31, from the Treasurer & Tax Collector's own
+  sentence, found by the reader with curl; Odelia now dates its renewal instead of leaving the line empty.
+- 2026-12-24, every way in to the plan (the founder: "You do it. Make it 100,000x better people pay now"): walked the
+  live site the way a buyer does, up to the card, and laid what was missing over the pay page of the entry below. Found and
+  fixed (docs/LESSONS.md, ten entries of this date): Stripe's page in another business's name, the missing $149 price, the
+  scheduled charge refused at the gateway and again by the function, a password form in place of the plan after a guide's
+  form in 53 US cities, after any full address and behind every `/app/?line=` link, no plan at all for someone who left a
+  WeChat ID, "Save my plan" missing on a phone, "once online filing is on" above the price, addresses that can't exist, and
+  the Stores picture that froze a computer with no graphics card for a minute (and failed CI now and then). The presses from
+  each way in are in docs/PRICING.md, held by `npm run test:buy`. Not measured yet: whether people pay. From December 21 to
+  24, 63 visits had a person in them (a click, a scroll or a field), 34 pressed something, and nobody asked for a plan: too
+  few to tell one page from another, so more visitors is the next job. `test:e2e` had six checks from before the
+  specialists' route and wasn't in CI: brought up to date in the entry above.
+- 2026-12-24, paying for the store plan: from the homepage's plan to Stripe is three screens (it was 16), with no account
+  first (/start, docs/PRICING.md "Paying before an account"). `npm run test:pay` walks it in 15 situations: a stranger on
+  a phone, in Chinese by the month for two stores, a wallet, leaving Stripe, a lost webhook, a bank that pays later, a used
+  link, an account that already exists, paid and not yet opened, canceled before it was opened, Stripe not answering, the
+  app's own pay screen left open for hours, and the page at every width. Found on the way: 30 of the site's 55 US cities
+  weren't read in Chinese (docs/LESSONS.md, 2026-12-24). Not walked: a real card at the real Stripe.
+- 2026-12-23, the fixing task (20:48 UTC): the Settings step that failed now and then was the walk's clock, and the
+  production probe was stopped by the CPU limit again. The watch: no "Jurisdiction watch failing" issue; the sweep
+  and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 14 schedules late (the
+  heartbeat and the sentinel 5.1 h, the log export 4.9 h); the watch's two checks were run here. "Nightly flow walk
+  failing" (#281) is still open from the 15:42 UTC walk, fixed by the last two runs; CI passed on b232a978 and was
+  running on b22765f9. Walked here on CI's Chromium (141.0.7390.37): `test:abroad` 38 of 38; `test:qa:sample` 1
+  finding over 17 flows and 1,676 screens, "a sweep down Settings opened 0 categories" (English, 1280), the third
+  sighting in two days. Reproduced this time: on fresh loads with three busy loops beside the browser the right row
+  opened, once, 110 to 250 ms after the pointer stopped, and the step read the page at a fixed 220 ms. The step now
+  waits for the row itself, up to 1.5 s, then 220 ms for anything else (four loaded walks, 0 findings; a lesson with
+  its row). "Production probe failing" (#288, 17:32 UTC, 3 of 4): Texas's Form 304 "still going after 9 minutes";
+  the function's log shows two instances of agent-run shut down with "CPU Time exceeded", the cause found on
+  December 16, now on an ordinary 0.7 MB form. Not fixed: the fix moves where production fills a form and can only
+  be measured there (Open work, first item; the decision is now under "Waiting on the founder"). The walk: every
+  Step 1 suite, `test:registry` and `test:accuracy` passed. No re-read this run: the sources already carry today's
+  date. Not widened: today's widening was done.
+- 2026-12-23, the fixing task (16:48 UTC): Home in Iceland and South Korea said when the shop would open, from steps
+  nobody had read; it says no date now. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage
+  check held (484 places, 11 kinds, 5,324 plans, baseline met). 1 of 14 schedules late (the jurisdiction watch itself,
+  6.2 h); its two checks were run here. "Nightly flow walk failing" (#281) was open with tonight's walk (15:42 UTC, on
+  69b20f177): the snow's 18 findings, fixed by the 12:48 run, and `npm run test:abroad` at 32 of 38, Iceland and South
+  Korea at every width. Cause: since this morning a plan abroad may hold a step told from the government's own page
+  (src/world/facts.json: both countries' company registration). The rule that keeps an opening date off a plan with
+  nothing confirmed asked whether every step abstains; a told step doesn't, so Home said "Opening around" a date
+  counted from the three steps beside it. `workspaceEstimate` now gives no date to a plan of told and unread steps
+  (a property over every country the registry doesn't hold; a lesson with its row). The walk's other complaint was
+  the walk's: it called the link to the page read, opened at its sentence, a claim. It now allows that link and no
+  other in such a plan. Walked here on CI's Chromium (141.0.7390.37): `test:abroad` 38 of 38, `test:qa:sample` 0
+  findings over 17 flows and 1,676 screens (the Settings sweep the last run saw once did not recur). The walk: every
+  Step 1 suite, `test:registry` and `test:accuracy` passed. No re-read this run: 2,456 sources already carry today's
+  date. Not widened: today's widening was done. #281 and its sentinel (#282) close on the walk's next pass.
+- 2026-12-23, the fixing task (12:48 UTC): tonight's walk would have gone red on Home's new snow; the walk's server
+  serves it now. Nothing in the product had stopped. The watch: no "Jurisdiction watch failing" issue; the sweep and
+  its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met); CI green on main (74035f65). 4 of 14
+  schedules late (the heartbeat 6 h, the jurisdiction watch 3.4 h, the log export 6.6 h, the sentinel 6.2 h); the
+  watch's two checks were run here. "Nightly flow walk failing" (#281) is still open and tonight's walk had not
+  started, so its browser stage was walked here on CI's Chromium (141.0.7390.37) against the newest commit: 18
+  findings, all one cause. Home adds the website's snow in season since this morning (src/Snow.tsx makes a script
+  tag for /snow.js, which draws /img/snow/); production serves both, the walk's own server and the dev server did
+  not, and every flow that opens Home at 1280 counted the 404. The one list of what is served beside the app
+  (`scripts/beside-app.mjs`) read the page's tags and four names kept by hand; it now reads the app's code too
+  (every root path given a script) and the folders those scripts name, and the dev server serves their pictures
+  (`npm run test:agent` holds it; a lesson with its row). Walked again: the 18 are gone. One finding in that second
+  walk, "a sweep down Settings opened 0 categories" (English, 1280), did not recur: Settings walked alone, English
+  and Chinese, has none, and the first walk had none; this machine is slower than the step's 220 ms allows with
+  four browsers at once. If the nightly walk reports it, the wait is the thing to look at. The walk: every Step 1
+  suite, `test:registry` and `test:accuracy` passed. No re-read this run: the last one finished four hours earlier,
+  on the same day by the reader's clock. Not widened: today's widening was done. This run was still checking its
+  push when tonight's walk stopped on Iceland and South Korea; it found the same cause as the 16:48 run, which
+  pushed first, and kept only what that fix left: the plan made at sign-up still carried the date (`projectedOpen`,
+  src/plan/preview.ts), which the store, Odelia's context, her quote and the report read. Empty at its source now
+  (`npm run test:sectors` holds it, failing on main before). On this machine a push took five tries: `test:site-links`
+  failed twice inside the whole run ("/guides/zh/#compare ... opened -13,313px from the part", 375px) and passed
+  alone and on CI each time; its 700 ms wait after load is the thing to look at if CI ever reports it.
+- 2026-12-23, the fixing task (08:48 UTC): Maryland's LLC form is the agency's new revision; CI was red on main and
+  another session fixed it first. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check
+  held (484 places, 11 kinds, 5,324 plans, baseline met). 1 of 14 schedules late (the jurisdiction watch itself, 6.2
+  h); its two checks were run here. CI on main was red at the start (ea6806da8 and c552cb5a3, the database job's
+  restore drill): the new sign-in guard is a trigger on auth.identities, which a dump of public leaves out. Found
+  and fixed here on a local Postgres, then dropped unpushed: the session that wrote the guard pushed its own fix
+  meanwhile (cefb7f1b2, CI green; the drill passed here on it too). "Nightly flow walk failing" (#281) is still
+  open: tonight's walk (07:43 UTC) had not started; its sentinel (#282) and the quality sweep's two (#278, #279)
+  close on their jobs' next pass, "World watch" (#286) on its next reading. The walk: every Step 1 suite,
+  `test:registry` and `test:accuracy` passed. The re-read (2026-12-23): 2,609 sources, 2,456 found with curl, 49 by
+  WebFetch and 12 in a browser on their listed days, 92 not read this run (their last day kept), none missing its
+  sentence. Fixed from it: Maryland's Articles of Organization (`md-llc`) had answered not found since Dec 17, so
+  the form's link in the app led nowhere and the copy the app filled was the August 2024 revision. The department's
+  form is now Charter Legal I Rev. 05/2026 at dat.maryland.gov/media/155, with one box each for the name, the
+  purpose and the return address: it is the copy the app fills, its map rewritten against the new boxes (filled,
+  read back and looked at), its fee quoted from it ($100 standard, $150 expedited in 7 to 14 business days; the
+  entry said $50 more in 7 to 10). China's Trademark Law page stays on the list: not read. Not widened: today's
+  widening was done.
+- 2026-12-23, the fixing task (04:48 UTC): the world watch reads OFAC's page again; nothing in the product had
+  stopped. CI was red on main at the start (0a70fd78d, `npm run test:agent`: the last run's new check asked a fresh
+  checkout for the built `site/i18n`); the last run fixed it itself minutes later (9f4eebc12, CI green), found here
+  too and not pushed twice. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held
+  (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 14 schedules late (the heartbeat 3.1 h, the log export
+  4.3 h, the sentinel 3.6 h); the watch's two checks were run here. "Nightly flow walk failing" (#281) is still
+  open: its two causes were fixed in the last run and the walk has not run since (07:43 UTC); its sentinel (#282)
+  and the quality sweep's two (#278, #279: Seychelles, answered in the same push) close on their jobs' next pass.
+  "World watch" (#286) had said "not read: OFAC's page lists 0 programs" since Dec 21: the Treasury now serves that
+  page minified (attributes without quotes, no hreflang) and the reader matched the quoted form, character for
+  character. It reads either now (`programsOn`, scripts/world-read.mjs); the page as served today is saved beside
+  the old one and `npm run test:map` reads both; read live here it gives the same 36 programs and 9 wars, so the
+  watch's next run writes the reading and re-dates the map (a lesson with its row). No re-read this run: the last
+  one finished four hours earlier, on the same day by the reader's clock. Not widened: today's widening was done.
+- 2026-12-23, the fixing task (00:48 UTC): the nightly walk's four red nights were the walk's own two faults, both
+  fixed; nothing in the product had stopped. The watch: no "Jurisdiction watch failing" issue, the sweep and its
+  coverage check held before and after (484 places, 11 kinds, 5,324 plans, baseline met); CI green on main at the
+  start (ddad1faaf). 2 of 14 schedules late (the heartbeat 3.2 h, the sentinel 4 h); the watch's two checks were run
+  here. The walk: "Nightly flow walk failing" (#281) open since Dec 19 on `test:qa:sample`. One: 66 of Dec 22's 67
+  findings were /track.js answering 404 on the walk's own server; index.html has loaded it since Dec 21 and the
+  walk's and the dev server's hand-kept lists did not hold it. Both now read one list from the page
+  (`scripts/beside-app.mjs`; `npm run test:agent` holds it). Two: the finding under them since Dec 19, "the filed
+  licence's drawer shows no step to replay" at 1280: the walk's optional tap on a tab named "Progress" met the
+  Licenses page's "In progress" key first and pressed nothing; the tap is now the drawer's own tab, by its whole name,
+  and required. The same flow then met a change pushed during this run (96ead0e: Esc while she works takes control
+  and no longer closes her browser); its step now checks that, then that Esc closes the window once the page is the
+  person's. Re-walked on CI's Chromium (141.0.7390.37): English and Chinese, 1280 and 390, no finding (in parts:
+  this machine walks slower than the walk's own time allows in one go). Two lessons with their rows. Every Step 1
+  suite, `test:registry`, `test:accuracy`, 986 deno tests, the build and `test:leak` passed. Widened: Linz, Salzburg
+  and Basel read as Austria and Switzerland (they read as the US, with an IRS EIN), after each of the seven waiting
+  names was checked against the Census Bureau's 2025 Gazetteer; Lausanne, Adelaide and Puebla are US places too and
+  wait for their country, Cork is a word. The re-read (dated 2026-12-22, the day on the reader's clock): 2,609
+  sources, 2,447 found with curl, 49 by WebFetch and 12 in a browser on their listed days, 101 not read this run
+  and carried on their last-seen day. Six sentences rewritten from their pages, each found by the reader: San
+  Antonio's Certificate of Occupancy (the page now writes "(COO)"), the Solomon Islands' tourist permit, Maryland's
+  foreign LLC registration and Chicago's mobile food page at their new addresses, and Seychelles: its department's
+  page on visiting, not found since Dec 15, served a betting site's pages on Dec 22, so nothing links to it and "no
+  visa, a visitor's permit on arrival" is no longer claimed (the entry says what the department's home page says;
+  a lesson). Named as moved, with their open work: Maryland's Articles of Organization (the form is at a new address
+  and its fee line reads differently) and China's Trademark Law on gov.cn. The site's read dates follow the re-read.
+  The log had no line since Dec 17: the runs between did not finish. This run's own mistake: its new check asked
+  for a built folder and CI's fresh checkout failed `test:agent` on 0a70fd7; fixed in the next commit, with its lesson.
+- 2026-12-17, the fixing task (00:48 UTC): a site going into maintenance was read as 31 moved pages, and the reader
+  now looks again before it says so; nothing in the walk stopped. No watch or walk issue open; CI was green on main
+  at the start (8f3cc78fe, the newest run). The sweep and its coverage check held before and after the change (484
+  places, 11 kinds, 5,324 plans, baseline met). 4 of 14 schedules late: the heartbeat 2.4 h, the hourly watch and
+  the log export 4.8 h, the sentinel 3.8 h; the watch's two checks were run here. The re-read (dated 2026-12-16,
+  the day on the reader's clock): 2,522 sources, 2,384 found with curl, 42 by WebFetch and 12 in a browser on their
+  listed days, 84 not read this run and carried on their last-seen day. Arizona's Corporation Commission answered
+  404 at six addresses mid-run (31 sentences), 503 "under maintenance" at every address minutes later, and was back
+  within the hour: all 31 read again, none lost. The reader now asks a page that answered not found once more when
+  the run ends (`last_look`, scripts/eval/proof-read.py), and lists it as moved only if it is still not found;
+  lesson and property added (docs/LESSONS.md, 2026-12-17). California's two processed food rows came off
+  `KNOWN_MOVED` and off "Waiting on the founder": the old addresses now forward to the rebuilt site's pages, its
+  robots.txt answers not-found, and both sentences were read by curl. Three rows stay behind a not-found page
+  (Seychelles's visitor's permit). Mississippi's row is carried still. Widened by one renewal rule: Alameda
+  County's health permit, yearly ("Annual Permit Fees are non-refundable and non-transferrable to new owners or new
+  locations.", on the Environmental Health Department's billing page, found by the re-read's curl); no page gives
+  the day, so Odelia asks for the one printed on the permit. "Production probe failing" (#263) and "Quality sweep"
+  (#270) stay open from yesterday's runs; neither job has run since, and the probe's fix is still the first item
+  of Open work, not changed here for the reason given there. Every suite passed on main and again with the change:
+  sectors, agent (4,127), lessons (716 properties), home, smart, edges, invariants, jurisdictions, registry,
+  accuracy, 919 deno tests, the type check, the build, the leak check, test:seo and test:ci-local; the guides,
+  their dates and the sitemaps were rebuilt. Twenty-three commits from other sessions landed during the run (the
+  visas page, Odelia's Tasks, land18 and land19) and CI went red on main with them (63678d6e0, `test:edges`; the
+  deploys were skipped). Fixed on the merged tree, each as its check names it: two phone rules in site/visas.css
+  written before the rules they change, so they never applied (the shortcuts are 40px high on a phone now and the
+  figures 68px, looked at at 375, 768 and 1280: nothing runs off); "café" beside a `\b` in src/start.ts, which
+  never matched; and two imports of `./ideas` beside `Ideas.tsx` that name their extension now. The merged tree
+  then passed test:ci-local (68 suites, test:site-links and test:crash among them), 943 deno tests and the build.
 - 2026-12-15, Odelia's Tasks (branch odelia/tasks-live, not on main): the Work tab became the Tasks panel
   (src/TasksPanel.tsx), so the walk's `odelia-work` flow follows it: the line that hands Odelia a task, Important and
   Can wait, each kind of row opened in place (what needs the owner, a job split across stores with each store's bot, a
@@ -3608,4 +4064,24 @@ Open:
   the specialist's own browser (tested in Chromium on a page built eight ways: label, wrapping label, placeholder, table,
   select, radio group, date, a framework's field and a frame; passport and agreement fields untouched; submit never
   pressed; expires after 12 hours). Walked in staff-ops at 1280, 768 and 375 in both languages.
-
+- 2026-12-24 (founder: "get me customers", "make everything photorealistic"): a visitor's plan opens on a picture of their own
+  store, drawn while the licenses are found and finished when the list is, with a field for its name, which goes up on the
+  sign and on to the account. The answer over the list now keeps its place while the list is found: the page used to climb
+  as rows came in and drop 20 to 65 pixels when they were done. Walked at 390 and 1280 in both languages (test:buy, 127
+  checks), through Stripe to a workspace of that name (test:pay, 126), and measured at 375, 768, 1024 and 1280.
+- 2026-12-24, evening (founder: "only if the hero section now gets higher conversions for visitors"): the first screen shows the
+  work. Los Angeles County's own permit application fills itself in beside the box, by the code that fills a customer's,
+  up to the line the owner signs. A store typed in the box turns it to that city's own form with the store's name on it (17
+  forms cover the 55 American cities in the plans), and the plan that opens keeps it at the head of the list. The
+  visa's and the FDA's doors carry that government's own sentence. The plan's price line says both prices, as the pay page
+  does. Walked at 1440, 1280, 1024, 768, 390, 375 and 320 in English and both kinds of Chinese (test:doors).
+- 2026-12-24, night (founder: "Make it 100,000x better people use us, tell their friends"): the free plan is a page, /plan, in
+  three scripts. A line typed on the home page, or two taps, opens every filing for one of 25 businesses in one of 171 cities,
+  with no email. The store's name goes up on a photographed front and on the agency's own form in the list; what's done is
+  ticked and takes paper off the windows; "Send" makes the picture to post, whose code opens the plan for whoever sees it,
+  and one press there starts theirs. The window under the home page's hero is gone, and the guides, the price pages and the
+  pay page lead here too. Measured on a local build: the list in 0.22 s on a laptop, 0.66 s on a phone on 4G, 1.9 s on a slow one,
+  323 KB, nothing moves; from the press on the home page, 0.44 s in the middle of 60. Walked at 320 to 1920 in all three
+  scripts (test:plan-page, 119 checks), and on to a paid workspace (test:buy, test:pay). Half of the lines gave the fee as
+  "Varies"; 2.9% do now (src/forms/fees.ts). Next here: read the fees behind the 23.9% that link to the agency's page instead,
+  Hong Kong's and Britain's first (16 of 25 and 9 of 13 for a restaurant). Not yet seen: a real phone, WeChat itself, a stranger.

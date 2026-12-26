@@ -38,3 +38,16 @@ Deno.test("stores come from store_billing rows", () => {
 Deno.test("Stripe's own words never reach the person", () => {
   assert(!/stripe/i.test(STRIPE_FAILED.en) && STRIPE_FAILED.zh.length > 0);
 });
+
+// One tap (2026-12-21): the store plan started straight on a saved card is the subscription Checkout would make,
+// with the same metadata and terms, and never left open when the card needs the bank's check.
+import { planCheckoutParams, planSubscriptionParams } from "./logic.ts";
+Deno.test("one tap: the saved-card plan carries exactly the Checkout's subscription metadata", () => {
+  for (const interval of ["year", "month"] as const) {
+    const o = { ws: "w1", price: "price_x", qty: 3, interval, consentAt: "2026-12-21T18:00:00.000Z" };
+    const c = planCheckoutParams({ ...o, back: "https://www.placetta.com/app/" }), s = planSubscriptionParams(o);
+    for (const k of ["workspace_id", "plan", "interval", "renewal_consent", "renewal_terms", "term_years"]) assertEquals(s[`metadata[${k}]`], c[`metadata[${k}]`], k);
+    assertEquals([s["items[0][price]"], s["items[0][quantity]"]], [c["line_items[0][price]"], c["line_items[0][quantity]"]]);
+    assertEquals([s.payment_behavior, s.off_session, s.description], ["error_if_incomplete", "true", c["subscription_data[description]"]]);
+  }
+});

@@ -78,6 +78,9 @@ export type Application = {
   // Odelia doesn't claim this step: no current quote from an official page says it's required here (none on record, the
   // last re-read is too old, the page no longer says it, or two sources disagree), so the row names who to ask instead
   abstain?: boolean;
+  /** What the row says comes from the country's own government pages (src/world/facts.ts), not from a form Placetta
+   *  holds: `plain` is their sentences in our words, `source` the page opened at the first of them. */
+  told?: true;
   // what an official page says differs for this kind of business here (a milk tea shop, a coffee shop, a bakery), each
   // with the page's own words and the day they were last seen there (src/forms/kinds.ts)
   notes?: { id: string; title: Bi; text: Bi; source: { label: string; url: string; quote: string; checked: string } }[];
@@ -85,6 +88,9 @@ export type Application = {
   filed?: Filed;             // its latest filing as the filings table has it (src/finish.ts stampFilings): the proof a job waits on
   expedite?: string;         // the agency's expedite option the owner chose (src/forms/expedite.ts expediteOptions id); absent: standard
   renewalOf?: string;        // the application this one renews (src/start.ts startRenewals): last time's answers carried over
+  // a copied store's place of assembly permit that is in its plan only because the original's words said this many
+  // seats ("120-seat restaurant"), before the location's own count was given (src/plan/seatsStep.ts wordsUndone)
+  seatsWords?: number;
 };
 
 /** A line that changed between two filled copies of a form. */
@@ -149,14 +155,15 @@ export type Approval = {
 };
 /** A change to something that already exists, which the agent only makes after you confirm it. */
 export type Change =
-  | { op: "move_store"; store: string; name?: string; address?: string; city: string; state: string; /** a move outside the US: the country, and state is "" */ country?: { en: string; zh: string }; planned_open?: string }
+  | { op: "move_store"; store: string; name?: string; address?: string; city: string; state: string; /** a move outside the US: the country, and state is "" */ country?: { en: string; zh: string }; /** the new place's ZIP, kept on the address */ zip?: string; /** a move abroad: the whole address as the owner gave it, ending in the country's English name, so its postal code and province are kept (docs/AUTONOMY.md item 108) */ line?: string; /** asked for from outside the app: only an owner confirms it */ via?: string; planned_open?: string }
   | { op: "remove_store"; store: string }
   | { op: "remove_app"; app: string; reason?: string }
   | { op: "set_budgets"; budgets: Budget[] }
   /** A business fact (legal name, EIN, address, owners) asked for from outside the app: an owner confirms it in the app
    *  before it fills any form. was: the value it had when asked. via: the channel it came by (email, sms, voice, slack,
-   *  lark). from: who sent it (their number or address). */
-  | { op: "set_fact"; label: Bi; value: string; group: FactGroup; was?: string; via: string; from?: string }
+   *  lark). from: who sent it (their number or address). store: one store's phone or hours when there are several; that
+   *  store changes and the business's own fact doesn't (src/storeContact.ts confirmFact). */
+  | { op: "set_fact"; label: Bi; value: string; group: FactGroup; was?: string; via: string; from?: string; store?: string }
   /** A new name for the business (or a new goal) asked for from outside the app, confirmed the same way. */
   | { op: "rename_business"; name?: string; goal?: string; was: Bi; wasGoal?: Bi; via: string; from?: string }
   /** A connected app's tool that changes something (src/mcp.ts): it runs once, on Placetta's server, after an owner
@@ -167,12 +174,15 @@ export type Change =
   | { op: "held"; calls: HeldCall[] }
   | { op: "plan"; job: string }
   /** Replicate a store (src/replicate.ts): open a new location like `source` in each place, on one approval. */
-  | { op: "replicate"; source: string; targets: { place: string; address?: string; sqft?: string; opening?: string }[] }
+  | { op: "replicate"; source: string; targets: { place: string; address?: string; sqft?: string; opening?: string; seats?: string }[] }
   /** A store's status page (src/trust.ts), got ready by Odelia (share_status_link): the app makes the link when an owner
    *  approves, since only an owner shares (the database's own rule). show: what the page shows (src/trust.ts TrustShow). */
   | { op: "share_status"; store: string; label: string; days: number; show: { name: boolean; address: boolean; agency: boolean; expiry: boolean; verified: boolean; numbers: boolean; docs: boolean } }
   /** Every store's status shared with a brand's headquarters (Settings, Headquarters), got ready by Odelia. */
-  | { op: "share_hq"; email: string; brand?: string };
+  | { op: "share_hq"; email: string; brand?: string }
+  /** An ask to a connected business's Odelia (src/OdeliaNetwork.tsx), drafted by Odelia (ask_connected_odelia): it goes
+   *  when someone here approves it, and only an owner there answers. link: the connection's id; to: their name. */
+  | { op: "odelia_ask"; link: string; to: string; body: string };
 
 /** Something that changed or is coming up, found by the daily monitor (or, in the sample, worked out from the deadlines). */
 export type UpdateItem = { id: string; kind: "deadline" | "renewal" | "filing" | "payment" | "team" | "mail" | "purchase" | "mention"; title: Bi; body?: Bi; app?: string; at: string; read: boolean; prompt?: Bi;
@@ -212,6 +222,8 @@ export type InspectionBooking = {
   result?: { at: string; outcome: "passed" | "failed" | "reinspection"; corrections: string[]; next?: string };
   created: string; updated: string;
 };
+/** Someone official at the store: who, when, which papers they asked to see and how many photos were taken of what they left. */
+export type Visit = { id: string; kind: import("./door/data").KindId; at: string; papers: import("./door/data").PaperId[]; photos: number };
 export type StoreRule = "nyc_grades" | "nyc_fww";
 export type Store = {
   id: string;
@@ -221,10 +233,35 @@ export type Store = {
    *  a form's phone and hours lines take for this store. */
   phone?: string;
   hours?: string;
+  /** The app each came from (Square, Toast, Google Business Profile...), shown beside it on the store's page; none when
+   *  the owner typed it there (src/storeContact.ts contactSet). */
+  phoneFrom?: string;
+  hoursFrom?: string;
+  /** What a connected app says that differs from the phone or hours above (src/connectorFacts.ts placeFills, a "check"):
+   *  shown under that line on the store's page with Use this and Keep, so the owner settles it in one tap there
+   *  (src/storeContact.ts contactAnswer, docs/AUTONOMY.md item 79). Never put on the store's forms until they choose. */
+  phoneApp?: { value: string; source: string };
+  hoursApp?: { value: string; source: string };
+  /** The street address a connected app writes differently for this same place, in the same town (a suite, a street's
+   *  spelling, the city's name): shown under the address on the store's page with Use this and Keep (src/storeContact.ts
+   *  addressAnswer, docs/AUTONOMY.md item 82). Use this never touches a filed or approved license: those are named as
+   *  needing an amendment. */
+  addressApp?: { value: string; source: string };
+  /** A connected app marks this store's location closed (Square's INACTIVE, Shopify deactivated, Google's "permanently
+   *  closed"), and the day it was read: shown on the store's page with Still open and Remove it, never acted on alone
+   *  (src/placesClosed.ts, docs/AUTONOMY.md item 98). */
+  closedApp?: { source: string; on: string };
+  /** The app the store's address last came from, when the owner chose an app's (Use this). */
+  addressFrom?: string;
+  /** The app values the owner kept the record over ("phone:Square:7185550100"), so the same one isn't raised again. */
+  contactKept?: string[];
   stage: "open" | "opening";
   /** The seats or people inside at once, for this store only (the owner's answer or its floor plan): what decides its
    *  place of assembly permit when the business has several stores (src/plan/seatsStep.ts). */
   seats?: number;
+  /** The app that lists live music for this store (Google Business Profile's "Live music", src/connectorFacts.ts
+   *  placeFills): what puts the city's entertainment permit in its plan (src/plan/showsStep.ts). */
+  liveMusic?: string;
   liquor?: boolean;              // holds (or is getting) a liquor license: what the Alcohol module counts (src/modules.ts)
   plannedOpen?: string;          // the date the brand planned to open
   opened?: string;               // the date it opened
@@ -242,6 +279,8 @@ export type Store = {
   permits?: { name: Bi; expires: string; official?: string }[];
   ready?: Record<string, boolean>;               // the city's inspection checklists: "<inspection id>:<item id>" ticked when it's in place
   notices?: AgencyNotice[];                      // notices an agency sent this store, each with its document (src/value.ts)
+  door?: import("./door/maker").Shop & { printed?: string };   // the sign by the register: who it calls, where each paper is, the day it was last printed (src/Door.tsx)
+  visits?: Visit[];                              // who came and what they asked for, newest first, when the steps were run in the app
   /** Opened as a copy of another store (src/replicate.ts): the source, the company's applications it relies on by
    *  reference (never copies), and the square footage the owner gave. */
   replica?: { source: string; at: string; reused: string[]; sqft?: string };
@@ -255,9 +294,13 @@ export type TradeItem = {
   name: Bi; what?: Bi; place: string; to?: string; status?: Bi; eta?: string; ref?: string; progress?: number;
 };
 
+/** A location a connected app keeps that is no store in Placetta yet, as the app gives it (src/placesFound.ts). */
+export type FoundPlace = { name: string; address: string; city: string; state?: string; country?: string; phone?: string; hours?: string; source: string };
 export type Workspace = {
   trade?: TradeItem[];
   business: Bi;
+  /** warnings the owner answered by approving the card they were on: a legal name or a fee kept (src/keptLines.ts) */
+  kept?: string[];
   goal: Bi;
   locations: Location[];
   apps: Application[];
@@ -271,7 +314,7 @@ export type Workspace = {
   running: Task[];
   connections: Connection[];
   stores?: Store[];
-  meta?: { mapped?: boolean; city?: string; region?: string; entity?: string; what?: string; /** location apps already read onto the stores once they connected (src/connectorFacts.ts placeFills) */ placesRead?: string[] };   // account workspaces only
+  meta?: { mapped?: boolean; city?: string; region?: string; entity?: string; what?: string; /** location apps already read onto the stores once they connected (src/connectorFacts.ts placeFills) */ placesRead?: string[]; /** the day each location app was last read (gbp, square...), so it is read again a week on (src/placesOnConnect.ts placesDue) */ placesReadOn?: Record<string, string>; /** locations a connected app has that are no store yet, waiting on Stores (src/placesFound.ts) */ placesFound?: FoundPlace[]; /** the addresses the owner said aren't stores */ placesNot?: string[] };   // account workspaces only
   memories?: Record<string, MemoryBook>;   // each person's memory, by user id
   chats?: Record<string, ChatLine[]>;      // each person's past chats with the agent, by user id, for "search past chats"
   skills?: Skill[];                        // how Placetta gets things done here: learned as it works, or written by you
@@ -281,6 +324,7 @@ export type Workspace = {
   spend?: { policy: SpendPolicy; purchases: Purchase[] };   // what Odelia may buy (outside an account; an account keeps it on the server)
   jobs?: Job[];                            // Odelia's jobs, each with the plan she keeps current (Work)
   routines?: Routine[];                    // jobs she repeats on a schedule
+  feedback?: import("./feedback").Feedback[];   // what the people here told Odelia to improve, each checked and keyed (src/feedback.ts)
   runLog?: RunLog[];                       // the moments of runs that happened in the browser, for each job's replay (src/replay.ts)
   firstPlan?: FirstPlan;                   // the instant plan written at sign-up from the registry, before any model call
   entities?: Entity[];                     // the legal entities and the states each is registered in (src/entity.ts)
@@ -296,6 +340,9 @@ export type Workspace = {
   agentMemory?: import("./odeliaMemory/types").AgentMemory;
   /** Inspections booked or being booked, and their results (src/inspections/booking.ts). */
   bookings?: InspectionBooking[];
+  /** The sign by the register of a business with one place and no store of its own here yet (src/Door.tsx). */
+  door?: Store["door"];
+  visits?: Visit[];
   /** Denials being appealed, each from its guided questions to its outcome (src/appeals/flow.ts). */
   appeals?: import("./appeals/flow").AppealCase[];
   /** Licenses the owner said don't apply (an application removed with their confirmation, or "we don't serve
@@ -311,7 +358,9 @@ export type Workspace = {
 /** The plan a new workspace starts with: what and where the person typed, when, and how many permits the registry listed.
  *  filled: the form lines filled from the signup answers (src/plan/prefill.ts); win: the application put up for approval
  *  at sign-up, if one was; ms: from the signup press to the plan on Home, recorded once by Home. */
-export type FirstPlan = { at: string; what: string; where: string; whereZh?: string; apps: number; opening?: string; projectedOpen?: string; filled?: number; win?: string; ms?: number;
+export type FirstPlan = { at: string; what: string; where: string; whereZh?: string; /** when only the ZIP says whose steps apply (src/plan/town.ts) */ zip?: string; /** the city the first line named, when the address was in another town and the plan went with it */ moved?: string; /** the town the address names, when it isn't known whether it licenses its own shops */ unsure?: string; /** what the plan was made with beside its line, so it can be made again for another town */ made?: import("./plan/preview").PreviewOptions; apps: number; opening?: string; projectedOpen?: string; filled?: number; win?: string; ms?: number;
+  /** What's due every year once it runs (California's $800 LLC tax), by form: beside the permits, never one of them. */
+  yearly?: string[];
   /** Beyond the permits (src/plan/also.ts): conditional filings, labels, workplace rules and what an agency decides, each
    *  line with its sources; `why` says whether the labels are because the business makes, imports or sells its products. */
   also?: AlsoLine[]; why?: "manufactures" | "imports" | "sells" };
@@ -692,7 +741,7 @@ export const SAMPLE: Workspace = /* @__PURE__ */ (() => ({
       does: [B("The county plan check can't be filed without them, and it sets your opening date", "缺少这两份文件就无法提交县政府的图纸审查，而它决定了您的开业日期")],
     },
     {
-      id: "a-staff", kind: "send", title: B("Text 4 staff about food handler cards", "短信提醒 4 名员工办理食品从业人员卡"), action: B("Approve & send", "批准并发送"),
+      id: "a-staff", kind: "send", title: B("Text 4 staff about food handler cards", "短信提醒 4 名员工办理食品从业人员卡"), action: B("Approve & send", "批准发送"),
       does: [B("Send one text to each person below from your shop's number", "以门店号码给下方每人发送一条短信"), B("Collect their cards as they reply and add them to the checklist", "收到回复后收集证书并加入清单")],
       data: [
         F("to", "To", "收件人", "C. Ortiz, D. Nguyen, E. Chen, F. Patel"), F("from", "From", "发件人", "Moonleaf Tea, (408) •••-0192"),

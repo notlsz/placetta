@@ -4,6 +4,8 @@ import { GateBot } from "../Bot";
 import { B, type Bi } from "../model";
 import type { Lang } from "../i18n";
 import * as api from "./api";
+import { clearMcpAuth } from "./mcpRequest";
+export { captureMcpAuth, clearMcpAuth, pendingMcpAuth } from "./mcpRequest";
 
 /* The consent screen for an AI assistant signing in to Placetta (supabase/functions/mcp/oauth.ts): Claude's connector
    directory and ChatGPT apps send the person here. They see which assistant asks, where they go back to (the MCP
@@ -11,7 +13,6 @@ import * as api from "./api";
    the workspace and what it may read, and allow or refuse. The database makes the code (mcp_oauth_approve) only for
    an owner or admin of that workspace, and only for a redirect the assistant registered. */
 
-const KEY = "placetta-mcp-auth";
 const SCOPES: { id: api.McpScope; label: Bi }[] = [
   { id: "status", label: B("Compliance status of each store", "每家门店的合规状态") },
   { id: "deadlines", label: B("Upcoming deadlines", "即将到期的期限") },
@@ -19,35 +20,6 @@ const SCOPES: { id: api.McpScope; label: Bi }[] = [
   { id: "plan", label: B("Permit plan previews", "许可规划预览") },
   { id: "filings", label: B("Filing status", "申报进度") },
 ];
-
-const decode = (s: string): api.McpAuthRequest | null => {
-  try {
-    const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))));
-    const str = (k: string) => (typeof o?.[k] === "string" ? o[k] as string : "");
-    if (!str("client_id") || !/^https?:\/\//.test(str("redirect_uri")) || !/^[A-Za-z0-9_-]{43}$/.test(str("code_challenge"))) return null;
-    return { client_id: str("client_id"), redirect_uri: str("redirect_uri"), scope: str("scope"), state: str("state"), code_challenge: str("code_challenge"), resource: str("resource"), iss: str("iss") };
-  } catch { return null; }
-};
-
-/** Keep a sign-in request from the address (?mcp_auth=) through Placetta's own sign-in, which may leave the page. */
-export function captureMcpAuth(): void {
-  try {
-    const q = new URLSearchParams(location.search), s = q.get("mcp_auth");
-    if (s === null) return;
-    q.delete("mcp_auth");
-    history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
-    const r = decode(s);
-    if (r) sessionStorage.setItem(KEY, JSON.stringify({ r, at: Date.now() }));
-  } catch { /* no address or storage */ }
-}
-/** The request waiting for the person, for 15 minutes. */
-export function pendingMcpAuth(): api.McpAuthRequest | null {
-  try {
-    const v = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
-    return v && Date.now() - v.at < 15 * 60_000 ? v.r as api.McpAuthRequest : null;
-  } catch { return null; }
-}
-export const clearMcpAuth = () => { try { sessionStorage.removeItem(KEY); } catch { /* storage blocked */ } };
 
 /** Back to the assistant with the code, or with access_denied; state and iss always (RFC 9207). */
 export function backTo(r: api.McpAuthRequest, params: Record<string, string>): string {

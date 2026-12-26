@@ -368,6 +368,24 @@ export function withCache(payload: Record<string, unknown>, ttl: "5m" | "1h" = "
   return out;
 }
 
+/** A question that has to come back through a tool (tool_choice "tool" or "any"), as Claude takes it. Sonnet 5.5 refuses
+ *  both with a 400 (platform.claude.com, What's new in Claude Sonnet 5.5, Forced tool use is not supported, read
+ *  2026-12-23), and thinks unless told how much, which counts against max_tokens. So the choice goes out as "auto", the
+ *  question ends by naming the tool, and there is room to think first; the caller looks for the tool's call as before.
+ *  Haiku still takes a forced choice as it is. (docs/LESSONS.md, 2026-12-23 "Odelia in Chrome answered nothing") */
+export const takesForced = (model: string) => /haiku/i.test(model);
+export function asAuto(payload: Record<string, unknown>): Record<string, unknown> {
+  const c = payload.tool_choice as { type?: string; name?: string } | undefined;
+  if (c?.type !== "tool" && c?.type !== "any") return payload;
+  const say = c.type === "tool" ? `Answer only by calling the ${c.name} tool, once.` : "Answer only by calling one of the tools, once.";
+  const msgs = Array.isArray(payload.messages) ? [...(payload.messages as Block[])] : [], last = msgs.length - 1;
+  if (last >= 0 && msgs[last].role === "user") {
+    const was = msgs[last].content;
+    msgs[last] = { ...msgs[last], content: typeof was === "string" ? `${was}\n\n${say}` : [...(Array.isArray(was) ? was as Block[] : []), { type: "text", text: say }] };
+  } else msgs.push({ role: "user", content: say });
+  return { ...payload, messages: msgs, tool_choice: { type: "auto" }, max_tokens: Math.max(Number(payload.max_tokens) || 0, 4000) };
+}
+
 /** Anthropic with its research tools, stepping down when the account lacks web fetch or web search. */
 /** Fast mode (platform.claude.com, Fast mode, read 2026-10-28): Opus 5.5 at up to 2.5x the output speed for 2x the price.
  *  Only with ODELIA_FAST_MODE=1, only on Opus 5.5, only while a person waits on the answer (call.interactive); never in a
@@ -384,7 +402,8 @@ async function viaAnthropic(f: Fetch, key: string, call: Call, model: string, re
   const role = call.role ?? roleOfTier(call.tier);
   const adv = advisorFor(env, call, model);
   const fast = fastModeFor(env, call, model);
-  const base: Record<string, unknown> = { ...call.payload, model, ...(stream ? { stream: true } : {}),
+  const asked = takesForced(model) ? call.payload : asAuto(call.payload);
+  const base: Record<string, unknown> = { ...asked, model, ...(stream ? { stream: true } : {}),
     ...(call.payload.output_config ? {} : { output_config: { effort: EFFORT[role] } }),
     ...(adv ? { tools: [...((call.payload.tools as Block[] | undefined) ?? []), adv] } : {}),
     ...(fast ? { speed: "fast" } : {}) };
@@ -398,6 +417,12 @@ async function viaAnthropic(f: Fetch, key: string, call: Call, model: string, re
   if (fast && res.status === 429) {
     console.error("fast mode 429: asking at standard speed (the cached prefix isn't shared across speeds)");
     delete payload.speed;
+    ({ res, text } = await anthropic(f, key, payload, beta));
+  }
+  // a model that stopped taking a forced tool: the same question, asked the other way
+  if (res.status === 400 && /tool_choice/i.test(text) && asAuto(payload) !== payload) {
+    console.error("forced tool refused: asking", model, "with auto");
+    Object.assign(payload, asAuto(payload));
     ({ res, text } = await anthropic(f, key, payload, beta));
   }
   // the advisor beta refused (not on for the account, or the pair): the same request without it

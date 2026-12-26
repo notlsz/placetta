@@ -93,3 +93,64 @@ workflow and the founder's yes to the spend; until it runs, "frontier" is a desi
 1. The live evaluation with `--trials 3`, so consistency on real models is a number (founder: the key and the spend).
 2. Read the 8 sources that did not load.
 3. Measure stale tool-result clearing and the response size switch against the cache cost before building either.
+
+## Sight and speed: what was copied on 2026-12-22, and what wasn't
+
+| Who | What they do | What Odelia took |
+| --- | --- | --- |
+| OpenAI Skydive | Streams the screen to the model as live video instead of a screenshot per step; about 2 minutes a task on OSWorld 2.1 against 11, at "similar" accuracy with no figure published | The end of one model call per action: a page's boxes and its Continue are one call (`fill_page` with `then`, worker/filer/src/run.ts) |
+| Groktimus (SpaceX and Tesla) | Two systems: a small fast network plays Diablo IV from raw video, Grok plans above it | The split, not the network: code does the fast part (types, reads back, presses, watches for new questions), the model decides |
+| Hybrid Computer Use (arXiv 2610.41432) | Structure first, batches of actions that stop at the first failure, pictures for canvases and what the tree doesn't expose | worker/filer/src/sight.ts: a picture only for a canvas, unnamed boxes, an empty page or a failed step |
+| HybridSpec-CUA (arXiv 2612.00870) | Runs ahead with a weak model; a rule holds back anything irreversible for the strong one | `holdThen`: a batch never presses what sends, signs, pays or agrees |
+
+Not taken: a video model. Neither Skydive's nor Groktimus's is something Placetta can train, and a filing isn't a
+reflex problem: the time goes to model calls and the agency's own pages. Odelia doesn't play games.
+Not measured: any of this with a live model on a live agency site. The tests use local pages and a stand-in model.
+
+## Muse, Skydive, Duet and Groktimus: weak spots, and what Odelia does instead (2026-12-23)
+
+| Weak spot | Who | Odelia |
+| --- | --- | --- |
+| Software that beats CAPTCHAs ships in its browser, with guidance for 92 sites; at least one bot-protection company now gives it no access by default | Muse | Never. She signs her requests (worker/filer/src/signed.ts, off until FILER_SIGNING_KEY is set and the directory is registered with Cloudflare), stops at the check, and the person gets it filling their phone (`puzzleBox`, live.ts) |
+| Fast, but early testers stopped it before a serious mistake | Skydive | She looks again before every Continue (`appeared`), and what sends is checked against the approval and stands alone |
+| No published figure for accuracy | Skydive | The gym: any number of made-up forms, scored exactly |
+| Learns by playing | Groktimus | The same idea for forms: the gym plays, a failure is pinned |
+
+| Solves the check for you | Muse | Never. 22 families of check are recognized in 25 languages (worker/filer/src/checks.ts); she fills the page first, and a person slides, holds or ticks it from their phone in seconds |
+
+The scores are on local forms with a stand-in model that reads only what she reads. No live agency site is in them.
+
+**The second room (2026-12-23, `worker/filer/test/worlds.ts`).** The six filings Placetta sells, each on nine kinds of site
+agencies run, in an agency's words. The first run filed 15 of 36 exactly. After the fixes (docs/LESSONS.md), 90 nobody had
+looked at (`WORLDS=90 WORLDS_SEED=52000`): 90 exact, 89 of 90 again by a second business, none sent wrong, 19.6 model steps
+the first time and 0.9 the second, 9.4 s each.
+
+Measured 2026-12-23 on 200 forms neither version had seen (GYM_SEED=70000): the version before filed 79 exactly and 9 wrong; this
+one filed 200 exactly and none wrong, in 3.1 s each with the stand-in model.
+
+## Whose hands are on the page (2026-12-23)
+
+| Who | What they do | Odelia |
+| --- | --- | --- |
+| Muse | A tab joined to a lit frame, "Click to take control" under the pointer | The same in navy; the press isn't lost: the box you pressed has the caret |
+| Claude's browser | A colored frame, and a cursor labelled with what it is doing | Her cursor says it ("Typing Legal name"), and so does her tab |
+| Skydive | Sees the screen as live video | You see hers live while she works (live.ts, to watch; private lines covered) |
+| None of them, that was found | | What you change by hand is named back to you and never written over |
+
+## The road test: real government pages (2026-12-23)
+
+Tesla's shadow mode, for forms: the real road, touching nothing. `worker/filer/src/road.ts` runs Odelia's real worker on
+seven live pages (San Francisco's business registration, two English councils' licences, Canada's and the UK's visa
+checkers, California's tax calculator, Austria's trade register in German), types a made-up business's answers, and reads
+each box back. Every request but GET and HEAD is refused inside the browser.
+
+| | Right | Wrong | Boxes touched that nobody approved |
+|---|---|---|---|
+| First run | 10 of 14 | 1 | 0 |
+| After three fixes, twice in a row | 14 of 14 | 0 | 0 |
+
+On San Francisco's form she went on to the second page and stopped herself at the tax ID line. What this does not say:
+the stand-in, not a live model, chose the answers from each page's own questions; most pages past the first need the
+agency's server to accept a post, so they aren't reached; nothing was filed. The first real filing is still
+docs/FIRST-REAL-FILING.md.
+

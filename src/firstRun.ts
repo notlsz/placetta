@@ -16,6 +16,7 @@
 import { B, type Bi } from "./bi";
 import type { Application, Approval, Workspace } from "./model";
 import { formById } from "./forms/registry";
+import { daysUntil } from "./time";
 import { costToOpen } from "./cost";
 import { workspaceEstimate, type Evidence, type Hinge } from "./smart";
 import { readiness } from "./stores.ts";
@@ -25,7 +26,10 @@ import { routeOf } from "./approvalRoute";
 /** Who files an application, by the same route the approval card states (src/approvalRoute.ts routeOf, from
  *  src/forms/filingRoutes.json):
  *    odelia    Odelia sends it herself today: by email, fax or certified mail (a hand signature first, for some)
- *    online    the agency's portal: Odelia files it once online filing is on; until then it isn't counted as hers
+ *    online    the agency's own site: Odelia files it there, and when she can't (the channel is off, the site is down or
+ *              wants an account she may not make) a Placetta specialist does (supabase/functions/file logic.ts pick):
+ *              never the owner, and never "later". Until 2026-12-24 the plan said "7 more once online filing is on"
+ *              right above its price, which was neither true nor a reason to pay
  *    prepares  Odelia prepares it and you (or the Placetta team) send it
  *    you       a certificate staff earn, insurance, a filing in person, one only a local professional may make
  *    confirm   not claimed yet: Odelia confirms with the agency first */
@@ -75,7 +79,7 @@ export function firstToFill<A extends Pick<Application, "abstain" | "yours" | "s
 export type FirstRun = {
   permits: number;           // every application in the plan
   odelia: number;            // Odelia files them herself, today
-  online: number;            // on the agency's portal: hers once online filing is on
+  online: number;            // on the agency's own site: filed there by her, or by a Placetta specialist
   team: number;              // a Placetta specialist files them by hand (white glove: no route Odelia may use herself)
   prepares: number;          // Odelia prepares them, you send them
   you: number;               // the owner's own steps
@@ -128,14 +132,14 @@ export function needLine(f: FirstRun, open = false): Bi {
   return B(`You need ${s(f.permits, "license or permit", "licenses and permits")} to ${open ? "operate" : "open"}.`, `${open ? "经营" : "开业"}需要办 ${f.permits} 项执照和许可。`);
 }
 
-/** "Odelia can file 3 of them herself today. 7 more once online filing is on." Only routes she sends on today count as
- *  hers; the agency's portal waits for online filing. null when there's nothing to claim. */
+/** "Odelia can file 3 of them herself today. 7 more go in on the agency's own site, by her or a Placetta specialist."
+ *  Counted as hers alone: only what she sends by email, fax or mail. null when there's nothing to claim. */
 export function canFileLine(f: FirstRun): Bi | null {
-  const later = f.online ? B(` ${f.online} more once online filing is on.`, `另有 ${f.online} 项在线提交开通后也由她提交。`) : B("", "");
-  if (!f.odelia) return f.online ? B(`Odelia can file ${f.online === f.permits ? (f.permits === 1 ? "it" : `all ${f.permits}`) : `${f.online} of them`} once online filing is on.`, `在线提交开通后，${f.online === f.permits ? "全部" : `其中 ${f.online} 项`}由 Odelia 提交。`) : null;
+  const site = f.online === 1 ? B("goes in on the agency's own site, by her or a Placetta specialist.", "在机构网站提交，由她或快哉专员代办。") : B("go in on the agency's own site, by her or a Placetta specialist.", "在机构网站提交，由她或快哉专员代办。");
+  if (!f.odelia) return f.online ? B(`${f.online === f.permits ? (f.permits === 1 ? "It" : `All ${f.permits}`) : f.online} ${site.en.replace("by her", "by Odelia")}`, `${f.online === f.permits ? "全部" : `${f.online} 项`}${site.zh.replace("她", " Odelia ")}`) : null;
   const all = f.odelia === f.permits;
-  return B((all ? (f.permits === 1 ? "Odelia can file it herself today." : `Odelia can file all ${f.permits} herself today.`) : `Odelia can file ${f.odelia} of them herself today.`) + later.en,
-    (all ? (f.permits === 1 ? "Odelia 今天就能自己提交。" : `${f.permits} 项 Odelia 今天都能自己提交。`) : `其中 ${f.odelia} 项 Odelia 今天就能自己提交。`) + later.zh);
+  return B((all ? (f.permits === 1 ? "Odelia can file it herself today." : `Odelia can file all ${f.permits} herself today.`) : `Odelia can file ${f.odelia} of them herself today.`) + (f.online ? ` ${f.online} more ${site.en}` : ""),
+    (all ? (f.permits === 1 ? "Odelia 今天就能自己提交。" : `${f.permits} 项 Odelia 今天都能自己提交。`) : `其中 ${f.odelia} 项 Odelia 今天就能自己提交。`) + (f.online ? `另有 ${f.online} 项${site.zh}` : ""));
 }
 
 /** What the rest are: what she prepares for you to send, what's yours, what she confirms first. */
@@ -153,8 +157,16 @@ export function headLine(f: FirstRun, open = false): Bi {
   return B(`${s(f.permits, "license or permit", "licenses and permits")} to ${open ? "operate" : "open"}.`, `${open ? "经营" : "开业"}需要办 ${f.permits} 项执照和许可。`);
 }
 
+/** What's due every year beside the permits, named once under them: the website counts it with the filings, so the plan
+ *  has to say where it went. null where nothing is. */
+export function yearlyLine(ws: Workspace): Bi | null {
+  const forms = (ws.firstPlan?.yearly ?? []).map(formById).filter((f): f is NonNullable<typeof f> => !!f);
+  if (!forms.length) return null;
+  return B(`Also due every year: ${forms.map(f => `${f.title.en}, ${f.agency.en}`).join("; ")}.`, `每年另需办理：${forms.map(f => `${f.title.zh}，${f.agency.zh}`).join("；")}。`);
+}
+
 /** Who does what, in one breath: "Odelia does the paperwork on 9. 3 are yours." Her share is what she files today,
- *  files once online filing is on, or prepares for you to send; never what she only confirms. null when she has none. */
+ *  files on the agency's site, or prepares for you to send; never what she only confirms. null when she has none. */
 export function splitLine(f: FirstRun): Bi | null {
   const hers = f.odelia + f.online + f.team + f.prepares, yours = f.you;
   if (!hers) return null;
@@ -174,4 +186,12 @@ export function nowLine(ws: Workspace, f: FirstRun, running?: Bi | null): Bi {
   const next = ws.approvals[0];
   if (next) return B(`Waiting for you on "${next.title.en}". Nothing is sent until you approve.`, `等您处理“${next.title.zh}”。未经您批准，什么都不会发出。`);
   return B("Ready to fill your first application when you say go. Nothing is filed until you approve.", "您一声令下，她就开始填写第一份申请。未经您批准，什么都不会提交。");
+}
+
+/** "about 11 weeks", or days when it's close. */
+export function untilSay(iso: string): Bi {
+  const d = Math.max(0, daysUntil(iso));
+  if (d < 21) return B(`in about ${d} day${d === 1 ? "" : "s"}`, `约 ${d} 天后`);
+  const w = Math.round(d / 7);
+  return B(`in about ${w} weeks`, `约 ${w} 周后`);
 }

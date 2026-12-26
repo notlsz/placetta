@@ -18,7 +18,9 @@
   if (window.PlacettaHant) return;
   function after(s) {
     return s.replace(/([0-9\uFF10-\uFF19一二三四五六七八九十百千万萬两兩几幾数數半多今明昨前每那这這当當整聊些个個第期拜]\s*)天后(?![宫宮站庙廟诞誕娘古])/g, "$1天後")
-      .replace(/([0-9\uFF10-\uFF19十百千万萬美港欧歐加澳日新台韩韓坡币幣]\s*)元后/g, "$1元後");
+      .replace(/([0-9\uFF10-\uFF19十百千万萬美港欧歐加澳日新台韩韓坡币幣]\s*)元后/g, "$1元後")
+      // a visa or a signature (免簽, 落地簽, 要求簽證), never a label or a lot (標籤, 抽籤): OpenCC wrote 免籤
+      .replace(/(.?)籤(?=(.?))/g, function (m, a, b) { return /[標書抽牙竹便價藥木棉搖吊浮掛中靈詩]/.test(a) || (a === "求" && b !== "證") || /[詩筒文條]/.test(b) ? m : a + "簽"; });
   }
   var KEY = "placetta-zh-script";
   var read = function () { if (PINNED) return true; try { return localStorage.getItem(KEY) === "hant"; } catch (e) { return false; } };
@@ -27,11 +29,19 @@
   // a page published in Traditional (/zh-hant, /guides/zh-hant/…; scripts/hant.mjs) carries data-zh-script="hant": what
   // it draws later stays Traditional, and its 简 goes back to the Simplified address in data-hans
   var PINNED = root.getAttribute("data-zh-script") === "hant", HANS = root.getAttribute("data-hans") || "";
-  // a link can choose it: ?script=hant or ?script=hans (the guides' 繁體 / 简体 links), then the address is tidied
-  try {
-    var q = new URLSearchParams(location.search), sc = q.get("script");
-    if (sc === "hant" || sc === "hans") { write(sc === "hant"); q.delete("script"); history.replaceState(history.state, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); }
-  } catch (e) { /* old browser */ }
+  // a link can choose it: #script=hant or #script=hans (the guides' 繁體 / 简体 links), then the address is tidied.
+  // ?script= is the same, for links shared before 2026-12-23; as a query it made a second address of every Chinese page
+  // for a search engine to read (docs/LESSONS.md), which a fragment never does
+  var chosen = function () {
+    try {
+      var q = new URLSearchParams(location.search), m = /^#script=(hans|hant)$/.exec(location.hash), sc = m ? m[1] : q.get("script");
+      if (sc !== "hant" && sc !== "hans") return false;
+      write(sc === "hant"); q.delete("script"); history.replaceState(history.state, "", location.pathname + (q.toString() ? "?" + q : "") + (m ? "" : location.hash)); return true;
+    } catch (e) { return false; /* old browser */ }
+  };
+  chosen();
+  // the same page, the other script: nothing loads for a new fragment, so the page is drawn again
+  if (window.addEventListener) window.addEventListener("hashchange", function () { if (chosen()) location.reload(); });
   var isZh = function () { return /^zh/i.test(root.lang || ""); };
   var conv = null, loading = null, observer = null, busy = false, viaHant = false;
   // what's never converted: code, and what people type. An SVG's words are read like any other (a map's country names

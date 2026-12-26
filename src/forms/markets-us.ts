@@ -37,11 +37,11 @@ const EMPLOYER = (): FormField[] => [
 export const MARKETS_US: OfficialForm[] = [
   /* ------------------------------------------------ Maryland ------------------------------------------------ */
   {
-    id: "md-llc", form: "Articles of Organization (Revised August 2024)", title: B("LLC formation (Articles of Organization)", "LLC 设立（组织章程）"),
+    id: "md-llc", form: "Articles of Organization (Charter Legal I Rev. 05/2026)", title: B("LLC formation (Articles of Organization)", "LLC 设立（组织章程）"),
     agency: B("Maryland State Department of Assessments and Taxation (SDAT)", "马里兰州评估与税务局（SDAT）"), level: "state", where: "MD", segments: ALL, needs: { newEntity: true }, method: "online", order: 12,
     how: B("File online in Maryland Business Express, or mail the signed Articles with a $100 check to SDAT's Charter Division in Baltimore. The resident agent signs too.", "在 Maryland Business Express 在线提交，或将签署后的组织章程连同 100 美元支票邮寄至 SDAT 位于巴尔的摩的章程处。常驻代理人也须签字。"),
-    url: "https://egov.maryland.gov/businessexpress", pdf: "https://dat.maryland.gov/sdat%20forms/artorgan.pdf", info: "https://dat.maryland.gov/sdat%20forms/artorgan.pdf",
-    fee: 100, feeNote: B("$100; $50 more for review in 7 to 10 business days.", "100 美元；加急（7 至 10 个工作日）另加 50 美元。"),
+    url: "https://egov.maryland.gov/businessexpress", pdf: "https://dat.maryland.gov/media/155", info: "https://dat.maryland.gov/media/155",
+    fee: 100, feeNote: B("$100 standard; $150 expedited, processed in 7 to 14 business days.", "标准 100 美元；加急 150 美元，7 至 14 个工作日内办理。"),
     takes: B("Standard review takes 6 to 8 weeks.", "标准审核需 6 至 8 周。"), checked: "page", fields: [],
   },
   {

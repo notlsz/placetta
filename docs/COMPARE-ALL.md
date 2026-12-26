@@ -548,6 +548,73 @@ Not copied, and why:
 - **Admin controls for a chain** (role-based access, a spend limit per group, usage by store): the next thing an
   enterprise buyer will ask for, by Anthropic's and OpenAI's order of shipping. Not built.
 
+### Step inside: the store as it will open (Dec 23)
+
+The founder: "Make our map as good as tesla reality view, but make it free to run", then "more realistic than reality view
+and obviously in a way that works for us not autopilot", then "make it identical to real life", in a fraction of the
+compute, the time and the storage.
+
+Three versions came before this one. A clay city, the look Tesla had just replaced. The store's street as a road, with the
+licenses as gates across it: a driver looks at a road because he is on it, and someone opening a store isn't. The room
+itself, drawn live in the browser with light worked out beforehand: close to a photograph inside, not outside, and drawn
+hundreds of times a minute. The last two asks look opposed, more real and less work, and they are the same ask once you
+see that nothing in a store changes while you look at it but which license is approved. So it is photographs.
+
+| Reality View | Here |
+|---|---|
+| Shows a driver the road he is on | Shows an owner the store they are opening: its block from the air, its street, then inside, on opening day and today |
+| The path, and what stops the car | Every license where it lives: a sign permit is the sign over the door, a plan check the kitchen, a fire inspection the hood, a seller's permit the till, whatever must be posted a frame on the wall (`parts.ts`). Touch the thing and you are at its license |
+| Solid lines for what is certain | Approved is in the photograph. Not yet approved is a drawing on the bare room, in the color of whoever has it: amber waits on the owner, blue is Odelia's or the agency's, gray waits for another. In an open store the papers that run out within 30 days are outlined where they hang |
+| What is ahead in the next seconds | One tap from today to opening day. The last step is that morning from behind your own counter, with your street in the window |
+| A picture of the world made by a neural net, in real time | Photographs. The street is one somebody took there. The room is a typical shop photographed by a light simulator from seven places, finished and bare: light that has gone round the room the way light does, real glass, a lens with one thing sharp (`scripts/store-photo`) |
+| Eight cameras and a car's computer | An `<img>`, moved by the browser. Nothing runs on a clock, nothing is drawn through a graphics card, and standing still costs nothing (`stage.ts`) |
+
+**What is real and what isn't.** The street's photograph and the block from the air are real, and the page names who took
+them. The licenses, whose move each is and the opening day are the workspace's. The room is a rendering of a typical shop,
+not the owner's own, and the page says so under it: it carries their name on the sign and the screen, their licenses on
+the wall as our own plain cards, no real shop's name, no item and no price. A store with no food license has no kitchen
+and no cups.
+
+**Free to run.** The room's photographs are ours and ship with the app. A customer's street is looked for once
+(`supabase/functions/street`: the Census Bureau's geocoder or OpenStreetMap's for where it is, then Wikimedia Commons for
+pictures taken within 350 metres that say they are of that street: a view along it first, then a building on it, then how
+near and how lately). What we keep is where the pictures are and who took them. No key and no model.
+
+**Read on fourteen real addresses (December 24).** Nine had photographs of their own street: Paris, Chicago, Flushing, San
+Gabriel, San Francisco, New York, Boston, Seattle, Los Angeles. Five, in San José and four suburbs, had only the block from
+the air. KartaView answers without a key and knows streets Commons doesn't; of eight of its pictures two were upside down
+and two taken at night, so it isn't used until something looks at each one first.
+
+**Measured against the live version it replaces** (the same visit in both, built the same way, on a machine with no
+graphics card: into the store, every license in turn, opening day, then standing still, 90 seconds in all, December 23):
+
+| | Drawn live | Photographs |
+|---|---|---|
+| Pictures made during the visit, as a computer with a graphics card is asked for them | 3,015 | 16 |
+| Processor time for the view itself, on this machine, where the old one fell back to 98 small pictures | 27.0 s | about 5.5 s (4.8 to 6.3 over three visits) |
+| The longest the page was held on it, so that nothing could be pressed | four to five seconds, over and over for a minute (LESSONS.md, 2026-12-24) | 0.07 s on the sharpest screen, nothing to measure on a phone's or an ordinary one |
+| Standing still | up to 30 pictures a second for half a minute | nothing |
+| First picture, once the page has the space for it | 1.4 s | 0.07 s |
+| Downloaded for the first view | 421 KB | 240 KB on a phone or an ordinary screen, 475 KB on a sharp one |
+| Kept by us for a customer's street | about 60 KB | about 3 KB |
+| Pictures that ship with the app | 0.3 MB | 2.1 MB, both sizes of everything; no visit loads them all |
+
+The last line went up: that is the price of photographs, paid once.
+
+**Over a visitor's plan (December 24).** Someone who asks what it takes to open a tea shop, a café, a bakery or a restaurant
+sees it before they have an account (`src/road/Ahead.tsx`, over the list in `src/cloud/PlanBuild.tsx`). While Odelia finds
+the licenses the store is a drawing on a bare shop; when the list is whole it is the day it opens. They type its name and it
+goes up over the door, and the account they make has it already, paid or free. It is the same photograph for everyone, 87 KB
+with its code, a third of a second after the plan, and nothing on the page moves to make room for it. A truck, a kitchen
+with no door, a salon, a clinic, a factory and an importer get the list without it: it would be somebody else's shop
+(`ahead.ts`). Held by `npm run test:buy`, `npm run test:pay` ("the name they put on the sign") and `npm run test:road`.
+
+Weakest today: it is one room for every store that sells food or drink, and the same room without its kitchen for the
+rest; a salon or a clinic deserves its own. It is always a clear afternoon. Many streets outside city centers have no
+free photograph yet, and then the window shows only light; the next step is the owner's own picture of the place, with
+the licenses hung on what is in it. Not yet seen on a real phone. Tests: `npm run test:road`, the walk "Into the store
+from its street" in `npm run test:crash`; after a change to the room, `npm run store:photos <folder>`.
+
 ### The world map on Stores (Dec 3)
 
 The founder asked for a world and country map of every location, with shipments, producers, customers, wars, embargoes
@@ -1088,3 +1155,351 @@ its owner at 9), depth of each job 7 (playbooks over general tools; Alven's leas
 AppFolio's ledger, ours read the lease and the bank feed), proof 2 (no customer has run them yet). What would lift it:
 a lease abstract saved as a record with its own screen, and rent schedules read from the lease into the calendar
 without a prompt.
+
+## 8. The sample plan, the government page and the services page (Dec 16, evening)
+
+Read on 2026-12-16: [devin.ai/government](https://devin.ai/government), [devin.ai/guarantee](https://devin.ai/guarantee)
+and [Cognition's post on it](https://cognition.ai/blog/ai-guarantee) (credits when Devin delivers less than a customer
+paid for, to a stated ceiling). Structure taken, never their words.
+
+| What | From | Where | Score | What holds it under 9.5 |
+|---|---|---|---|---|
+| The sample plan as a route: each license a stop on one line, hollow, ringed, then ticked, the line inking in to the opening date; a phone shows the agency and the day approved in place of eight "Approved"s; Odelia is the cloud she is in the app | Linear's and Stripe's timelines; Sierra's restraint | site/index.html `#how`, landing.css land20 | 9 | Stills where Sierra and Devin show the product moving on its own; the left column on a desktop is half empty until the plan closes |
+| The hero's one field: a work email is a request | Devin's "Get a demo" | site/government.html | 9 | A booking link beside it (none is set) |
+| The three questions an agency asks, answered under the hero: why, what it does, why Placetta | Anthropic's three-column summaries | site/government.html | 9 | The "why" is reasoning, not a figure from a city's own records |
+| The guarantee in figures: up to $1,000,000 in service credits if Odelia falls short (the founder, 2026-12-16) | Cognition's guarantee for Devin | site/government.html `#why-*`, FAQ | 8 | Its terms aren't written yet; beside a $9,500 pilot the ceiling only means something on a larger contract; no city has signed |
+| The long form asks four things, not six, and its button says what it does | Sierra's demo form | site/government.html `#pilot-*` | 9 | |
+| Sixteen services for merchants in the US, on the page itself, with the two prices the founder gave; each with its own small 3D object (a shop, a card and coin, a parcel, a megaphone, a passport ...), soft and solid-colored, rendered from scripts/art/services | Devin's and Anthropic's plain lists; Airbnb's category objects | site/services.html, site/img/services | 9 | No customer named for any of them; the box opens the store plan's questions, not one written for a seller; Airbnb's objects are modelled by hand, ours from primitives |
+
+The same evening the founder asked for the government page "shorter ... short, sharp, concise". It is seven parts
+now, 5,081px tall at 1280 where the re-pitched page was 11,819: the hero, the three answers, the three pictures in one
+row, why Placetta (the price and the two weeks inside its four reasons), four US officials, six questions, and a form
+of four required boxes. The long page's parts are kept in scripts/seo/build.mjs behind `GOV_FULL`. Devin's government
+page is about as long. Score for length and clarity: 9 (was 6 at thirteen parts).
+
+(Dec 25: the page was built again, section 15; the long page's parts are in git and no longer in the builder.)
+
+Still open: the security table is no longer on the government page, but /trust and the home page's footer must agree.
+The table said SOC 2 Type I and GovRAMP were "Not yet" while the footer shows seals for SOC 2 and FedRAMP. One of the
+two is wrong, and a public buyer will check.
+
+## 9. Asking owners what to improve, and closing the loop (Dec 16)
+
+The founder asked for a feedback section that is "clear, sharp", that forces exact, actionable input, confines people
+to what they can do, and is enjoyable; and for Odelia to check each ask against her core job before building it.
+Compared with patterns in products whose flows are public and widely used, from general knowledge, not read again
+today, and not with the companies named in CLAUDE.md, whose feedback screens sit behind sign-ins:
+
+| Pattern | Who is known for it | Taken | Left |
+|---|---|---|---|
+| A fixed set of reasons after a thumbs-down, then one optional line | The chat assistants (ChatGPT, Claude, Gemini) | Six things it can be about, each one something Odelia can act on | The thumb itself: it gives a count, not a fix |
+| A report pinned to the thing it is about | Linear, Figma comments, Tesla's in-car bug report | Step 2 is one of the person's own filings, stores or screens | A screenshot or a voice note: nothing private is collected here |
+| The reporter hears back when it ships | Linear, Canny, Superhuman's changelog | The release is the reply: Shipped, with what changed, on the person's own list | Email: nothing is sent |
+| The same ask from many people is one item with a count | Canny, any public roadmap | One key per ask (`keyOf`), ranked by businesses and by whether a filing stopped | A public board with votes: other customers' words are never shown |
+| A blank "anything else?" box | Most products | Nothing | All of it: a blank box is where "make it better" goes |
+
+What is its own: the two lines are checked as they are typed and can't be sent until they name something findable
+(a fee, a line, a page, a step), and the moment it is sent the person is told whether it is part of Odelia's job and
+what happens next, or plainly that it is kept and won't be built.
+
+Score, out of 10, on this slice: clarity of what to write 9; exactness forced 9 (a determined person can still type a
+plausible wrong fee, which the builder's re-read of the agency's page catches); enjoyment 7 (four taps, a gauge that
+fills, an answer at once; no sound, no reward beyond seeing it ship); closing the loop 6 (the ledger and the builder's
+step exist; nothing has shipped through it yet, and there is no team screen); proof 1 (no customer has sent one).
+What would lift it: the first ask shipped end to end, a "Was this right?" on each finished filing that opens the
+same four steps already pinned to that filing, and the count of businesses behind an ask shown to the person who sent it.
+
+## 10. Travel: Trip by Tor at /trip/ (Dec 17)
+
+The founder: "make the design look like airbnb.com and anthropic.com", the nine product icons unchanged. None of the
+named companies sells travel, so the comparison is with the two he named. Structure taken, never their words, marks,
+fonts or pictures (Trip's own DESIGN.md already refuses Airbnb's licensed face and its video).
+
+| What | From | Where | Score | What holds it under 9.5 |
+|---|---|---|---|---|
+| Product tabs standing on the page with their 3D icons, the selected one underlined in ink | Airbnb's home | trip/assets/css/pages.css `.sw-tabs` | 9 | The rail scrolls on a phone and a tablet (nine tabs); Airbnb shows three |
+| Search as one white pill, segments divided by a hairline that steps aside, one colored action | Airbnb's search bar | `.sw-fields` | 9 | Stacked on a phone it is a card of cells, not a single collapsed pill that opens a sheet |
+| Photo cards with no border, 16px corners, facts under the picture | Airbnb's listings | `.pcard` | 8 | The pictures are our drawings (labelled "Illustration, not a photo"); real photographs arrive with suppliers |
+| Warm paper, white cards, ink text and ink buttons, one warm panel tint, solid colors | Anthropic's home | trip/assets/css/tokens.css | 9 | |
+| Serif headline on paper with no picture behind it; serif section headings | Anthropic's home | `.hero-title`, `.sec-hd h2` | 9 | On placetta.com it is set in Newsreader, this site's face; in Trip's own build, Source Serif 4 |
+| One strip saying what is and isn't real, and a closed checkout | Neither: the rule is ours (LESSONS, 2026-12-17) | trip/assets/js/core/preview.js | 9 | It is still a preview: the score for the product on this site is whatever a page that books nothing earns |
+
+Overall, design 8.5: it reads as one system with Placetta's pages. What is missing is not style: photographs, live
+rates and a booking. Those are the four switches in docs/TRIP.md.
+
+## 11. Paying for the store plan at /start (Dec 24)
+
+The shape is the one Airbnb closes a stay on, Claude a plan and Stripe a checkout: what you get on the left, one card on
+the right with the choice, what's due today, and one button that says the amount.
+
+| Part | What works there | Placetta, before | Now |
+| --- | --- | --- | --- |
+| Screens before a card can be entered | One or two | 16, an account and four questions first | Three: the plan, the pay page, Stripe |
+| The thing bought, named | The stay, with its picture | "Store plan" | "Milk tea shop, Los Angeles", and the filings it takes beside it |
+| What's charged today | One line above the button, and on the button | Behind a switch, two screens down | "Due today", and "Pay $1,788" |
+| What isn't in the price | Taxes and fees itemized | A line under the card | Beside the price: each new license, from $149, when the agency decides |
+| Pay pressed too early | The field asks for itself | One small line, off the screen | The box asks, and ticking it goes on |
+| One tap | Apple Pay, Google Pay, Link on the page | Visas only | On the page, once the terms are agreed to |
+| Coming back | The choice is still there | The button stayed stuck on "Opening" | The choice, and "Nothing was charged" |
+
+Score against them, honestly: 9.3. Short of 9.5: no customer's own words about it yet, and no real payment has gone
+through it, only a stand-in for Stripe.
+
+## 12. The landing's first minute, the snow, and what a passport needs (Dec 24)
+
+The founder: "make qinghuan teahouse scroll slower on mobile and laptop", "make snow and ski effect like anthropic", "make
+placetta.com look better", "make all visas work more accurately end to end". Anthropic's holiday page is the standard for
+the snow (snow that falls and settles on the prompt box, and a crowd to grab and toss); its drawings are its own and none of
+them is copied here. The visa sellers read the same day are iVisa and Atlys, for shape only.
+
+| Part | What works there | Placetta, before | Now | Score |
+| --- | --- | --- | --- | --- |
+| A story told by scrolling | Apple, Stripe: the picture holds still, one step has one screenful's worth of room | Eight permits in 340px, over in a flick | Held still; 105px a permit on a phone, 109 to 150 on a laptop and a tablet; thrown past, every permit is still seen for a third of a second or more | 9.4 |
+| Holiday snow | Anthropic: it falls, settles, can be played with, and never covers a word | Flat flakes over the page, a drawing that slid | Flakes lit by the street behind them; drifts on the box and the shop's card that are swept, ploughed and thrown; Odelia skis them, lands a flip and stops at the end; a snow lion to build | 9.3 |
+| The picture behind the headline | A film that is right on every frame | Mirrored, a black blink at each turn, another shop's sign | The right way round, held still, one seamless loop | 9.3 |
+| The headline | One thought a line, at every width | "of." alone on a third line | Two lines from 768 to 1920, in both languages | 9.5 |
+| "From the first permit to the last day" | OpenAI and Anthropic draw one family of objects | Eight thin line icons | Eight objects rendered in one light | 9.3 |
+| "Do I need a visa?" | iVisa and Atlys answer it first, then sell | A visa and a price for every passport | Answered first for every passport and place, with the government's list or the record it rests on, and no price where there is nothing to prepare | 9.4 |
+
+What holds each under 9.5: the snow was looked at in software rendering, not on a founder's phone; the film is an old clip
+made right, not a new one shot for this; the visa answer rests on a government's own list for the 41 places where the library holds one
+and on a public record for the rest.
+
+## 13. A visa answer worth sending to a friend (Dec 24)
+
+The founder: "Make it 100,000x better people use us, tell their friends because ours is just so easy to use, so exceptional of a
+product. Make visas 100,000x better." None of the companies he named sells travel visas, so the comparison is with the ones that do
+(iVisa, Atlys), the passport maps, and Airbnb for how a group decides together. Shapes only: no picture, word or color is theirs.
+
+| Part | What works there | Placetta, before | Now | Score |
+| --- | --- | --- | --- | --- |
+| "Where can I go?" | The passport maps color a flat world for one passport | A list of eight places and a folded list of the rest | A globe to turn, colored for your passport before you touch it; the number of places in each kind, and how many nobody has settled | 9.4 |
+| The globe itself (Dec 25: "as good as apple maps but more fun like pampam city, amoamoamo, and zenly") | Apple Maps: a lit ball, real relief, a sea with depth, a camera that leans in. Pampam, amo and Zenly: solid 3D things to poke, places with a face, surprise | One flat color a country, drawn in 2D; it could be turned and nothing else | Drawn on the graphics card: the real mountains, the sea by its depth, every country cut out and standing at a height that says how free it is. A picture on the places that need no visa, names as you come closer, two fingers to come in, a die that spins it to a place that asks none of you for a visa, a whale that has no passport either. The plain globe stays wherever there is no card for it | 9.4 |
+| Two people, two passports | The maps put two passports in two columns, for the reader to compare | Not answered | A friend's passport in two taps, and one globe for both; up to twelve people | 9.5 |
+| Deciding together | Airbnb: one shared list, everybody marks what they like | Nothing to share but the page | One link with no account and no names: everyone adds their own passport in their own language and marks where they want to go, and all the screens follow; it opens with our server out of reach | 9.4 |
+| Something to send | A result card made for a phone | A link | The globe on its greenest side, the count and a code to scan, drawn on the phone; pressed and held inside WeChat; the phone's own share sheet opens on the press | 9.4 |
+| The answer | iVisa and Atlys: nationality and destination, then a page | After choosing both | Before: a word on each shortcut and beside every place in the list; "Bali" and "清迈" find their country | 9.5 |
+| A visa already in the passport | The maps have a separate checker for it, or a footnote | Not asked: a Mexican visa was offered to people Mexico asks none of | "I have a visa" under a face: seven to tick, how many places each opens said beside it, and the globe turns to the country that gave it and greens from there. A Chinese passport: 44 places, 56 with a US visa, 82 with a Schengen one. Each on its government's own words; asked before a price | 9.6 |
+| Trips with a settled answer | Not said | 79% of all; the popular ones not counted | 98.7% of 6,016 popular trips; Odelia reads the other 77 before anyone asks, twelve a day | 9.2 |
+| Getting the visa from there | A family applies in one go at Atlys | One traveler, one order | The place's card says who needs one, and each opens their own; one order for several people isn't there | 8.8 |
+| After paying | A referral code | Nothing | "Is anyone coming with you?": the place, for their own passport | 9.2 |
+
+Overall 9.4. Walked in Safari's own engine too (WebKitGTK 2.52), where it turned up three things Chromium hid. What holds it under 9.5: no
+group outside the company has used a link yet, it hasn't been in anybody's hand on a real iPhone, and one payment for a whole family
+isn't built.
+
+## 14. The app after signing in, against Groktimus and OpenAI's Skydive (Dec 24)
+
+The founder: "make the ui after logging in also 100,000x better than groktimus, openai skydive". Both were read, not used:
+Groktimus is a model shown playing Diablo IV on a stream, with no product to open
+([aitoolranked](https://aitoolranked.com/news/groktimus-diablo-iv-ai-what-it-is-how-it-works-computer-use),
+[aiwiki](https://aiwiki.ai/wiki/groktimus)); Skydive is a mode of ChatGPT's Mac app, from the $100 plan, that works the
+cursor while you watch and asks before it sends or deletes
+([TechRepublic](https://www.techrepublic.com/article/news-openai-skydive-chatgpt-mac-voice-control/),
+[Mac Observer](https://www.macobserver.com/news/openai-launches-skydive-to-control-your-mac-in-real-time-with-chatgpt/)).
+
+What they get right is that the work is on the screen. What they can't do is show more than one window of it, or be put
+down: you watch a cursor. So the app's own screen became the work, and nothing has to be watched:
+
+| Part | Groktimus, Skydive | Placetta, before | Now |
+| --- | --- | --- | --- |
+| What you look at | Your own screen, with a second cursor on it | A card about the work | The work: the agency's own page, the text as it will land, the papers wanted, the bill (src/Desk.tsx, src/DeskThing.tsx) |
+| One answer | Goes in one box of one window | Filled the forms out of sight | Lands in its box as it's typed, and on every other form that asks, each a small sheet under it |
+| Taking over | Move the mouse | Edit, in a list | Touch any line of the form (src/SheetView.tsx) |
+| Before it's sent | Skydive asks; Groktimus was shown a game | The answers in a list | The page itself, with what will be on it, beside one button; what is left for the pen is marked where it goes |
+| Nothing to do | An empty box to talk to | "You're all set" | "You're all set", beside what an agency has now |
+| Where | A Mac | Anywhere | Anywhere: on a phone the form stays at the top and the question comes to it |
+
+| | Clear in 5 s | One next action | Live status | Checking the work | Approval | Phone | Craft | Proven in use | Average |
+|---|---|---|---|---|---|---|---|---|---|
+| Placetta, now | 9.5 | 9.5 | 9 | 9.5 | 9.5 | 9.5 | 9 | 2 | **8.4** |
+| Placetta, Dec 3 | 9 | 9 | 9 | 9 | 9 | 7 | 8 | 2 | **7.8** |
+| OpenAI Skydive | 8 | 5 | 9 | 6 | 8 | 1 | 9 | 6 | **6.5** |
+| Groktimus | 7 | 2 | 9 | 3 | 2 | 1 | 7 | 3 | **4.3** |
+
+Without the last column ours is 9.4. What holds it under 9.5: of the 180 forms a new business's answers fill, 101 have a
+page of the agency's own to show, and the other 79 are the lines its website asks, on a sheet of ours; and no customer
+has used it yet. Theirs are scored for this job, a business's filings; at driving a Mac, Skydive has no equal here.
+
+## 15. Government, universities and nonprofits: a page that answers (Dec 25)
+
+The founder: "Make for government page 100,000x better than opengov.com, anthropic, devin.ai, openai, sierra.ai, and perplexity. Make
+conversions 100,000x higher on gov page dont delete the quotes", "Make a page for education / universities page where we can provide
+discounted rate ... For university entrepreneurship centers, we can provide heavily discounted opportunities and assistance", "Make a
+page for nonprofits". Read that day: [OpenGov](https://opengov.com), [Claude for government](https://claude.com/solutions/government),
+[Claude for nonprofits](https://claude.com/solutions/nonprofits), [Claude for education](https://www.anthropic.com/education),
+[ChatGPT Edu](https://openai.com/index/introducing-chatgpt-edu/), [Perplexity for government](https://www.perplexity.ai/hub/blog/introducing-perplexity-for-government)
+and [Devin for government](https://devin.ai/government). Shapes and habits only; no word, picture or claim is theirs.
+
+What they share is what a buyer gives and what comes back: a name, an email and a wait. OpenGov asks for a demo, Anthropic and OpenAI
+for a conversation with a team, Devin and Perplexity for an email. Ours gives something back at every press, before it asks for anything:
+
+| Part | What works there | Placetta, before | Now | Score |
+| --- | --- | --- | --- | --- |
+| The first screen, government | Devin: one line and one button. Anthropic: a named official's words first | A work email, answered later | "Find your office": the building's sign takes the office's name, its own forms go up in the air, and the page says how many of its pages are read already (121 American offices, 866 pages) | 9.5 |
+| Proof | OpenGov: numbers and three stories. Anthropic: a row of named customers | Eight officials on their own governments' programs | The same eight, a row to swipe on a phone; and the office's own pages with the sentence taken from each, its address and the day it was read | 9.2 |
+| The reason to act | OpenGov: savings from customers | "An incomplete file costs your office twice" | The office's own four numbers, a pile that grows with them, and a plain word to a small office that the $2,500 review suits it better | 9.3 |
+| Buying | Anthropic: how to buy, then contact sales. Perplexity: a federal schedule | "We'll send a written quote" | The quote: a PDF made on the visitor's machine in a second, at the two published prices, with their numbers and their pages on it; what procurement, IT, legal and the counter will each ask | 9.4 |
+| Universities | Anthropic: discounted rates for students, faculty credits, ambassadors, "speak with our team". OpenAI: "contact our team" | Nothing | A team's own stand on the green, with its name on the sign and the filings its city asks for; a picture and a link to pass on; an assignment a professor can copy; a center's rate, a session a term and a person to write to | 9.4 |
+| Nonprofits | Anthropic: the price on the page, fifteen named people, tutorials | Nothing but a box to tick on /visas | What starting costs in each state with its page, a list to paste in the board's minutes, and a team's visas with the 25% already off | 9.3 |
+
+Overall 9.4. What holds it under 9.5, and none of it is on the page: no city, university or nonprofit has used Placetta yet, so there is
+no customer to name where the others name fifteen; the two rates for universities had no number (since that evening they do: 25% off for
+a university, 50% for an entrepreneurship center's teams, docs/PRICING.md); and nobody has pressed "Get the quote" yet, so what it converts isn't known. The counts to watch: `gov_office`, `gov_quote`, `uni_city`,
+`uni_picture`, `np_state` in the page events, and `plan_requests` by `source`.
+
+## 16. The free plan, at an address of its own (Dec 24, night)
+
+The founder: "Make it 100,000x better people use us, tell their friends because ours is just so easy to use, so exceptional of a
+product." No site was read again for this: the standard is what people already pass on by themselves, a small finished thing
+that is theirs, with a way in for whoever gets it.
+
+| Part | Before | Now | Score |
+| --- | --- | --- | --- |
+| Getting it | One press, then an email for eleven filings of sixteen | One press, all of them | 9.6 |
+| Keeping it | No address, gone with the tab | The address is the plan; back tomorrow, it's there | 9.5 |
+| Making it theirs | A headline with the city in it | Their name on a photographed sign, and on the agency's own form, as they type | 9.5 |
+| Progress | None until an account | Tick a filing: paper comes off the glass, and the last one opens the door | 9.4 |
+| Telling somebody | Nothing to send | Two presses: a picture with their name, whose code opens the plan | 9.4 |
+| What the friend gets | The home page | "This is Moon Tea's plan", and one press for their own | 9.4 |
+| What it costs | "Varies" on half of the lines | An amount, a range or "Free" on 54%, who sets it on 22%, a link to the page that has it on the rest | 9.2 |
+| No ready list | The same question again | The app's own plan, for any business in any place | 9.3 |
+
+What holds it under 9.5 as a whole: nobody outside has used it. It has been looked at in a browser on a workbench, not on a
+founder's phone, nor in WeChat. Watch `plan_named`, `plan_sent` and `plan_own` (a friend who started one): that last number is the
+only score that counts.
+
+## 17. Someone walks in: the sign by the register (Dec 25)
+
+The founder: "make something employees and owners, management all find lifesaving, a real hero that saves their life not makes it
+better a little. That they tell all their friends and strangers".
+
+Everything before this helped the owner, at a desk, before an inspection. The moment that frightens a shop is another one: the
+inspector is at the counter, the owner is not, and the person who is there is new and may not speak much English. Sacramento County
+tells owners what they fear in its own guide: "I am not available", and that an employee may say or do the wrong thing. Its advice is
+to "train employees when to hit the panic button". This is the button.
+
+What there is for that moment today, from one search and the trade's own pages: a checklist to print and train from (the National
+Restaurant Association's for immigration visits; QSR Magazine's advice is to drill it like a fire drill), and codes on inspection
+grades, for customers to scan. They are read in advance by the person who is in charge, which is not who is at the counter.
+
+What was copied, and from where:
+
+| From | What | Here |
+| --- | --- | --- |
+| An AED on a wall | One object, in the open, that talks a stranger through it | The sign, and a screen that says one thing at a time |
+| A 911 call taker | "Tell me exactly what happened", and where, first | The address and the language to say, before anything else |
+| Google Translate, Apple's Translate | Shown big, said aloud, both languages on the screen | The English is said for them, with what it means under it |
+| Claude Duet, OpenAI Dots | Works for someone with no account, from a link | No app and no sign-up; the shop itself is in the code |
+| Zenly, amo | One friend shows another | The last screen sends it to someone who works in a shop |
+| Anthropic, Stripe | The product on the page, working | The phone on /door and the homepage is the real one |
+
+| | On the worst day | With no English | With no signal | With no account | For the owner | For ten stores | Craft | Proven in use | Average |
+|---|---|---|---|---|---|---|---|---|---|
+| The sign, now | 9.5 | 9.5 | 9 | 10 | 9 | 9 | 9.5 | 1 | **8.3** |
+| A checklist on the wall | 5 | 2 | 10 | 10 | 4 | 5 | 3 | 7 | **5.8** |
+| A general assistant (ChatGPT, Claude, Gemini) | 5 | 8 | 1 | 5 | 4 | 3 | 9 | 5 | **5.0** |
+| Training software (Jolt, Trainual and the like) | 4 | 5 | 3 | 2 | 6 | 8 | 7 | 8 | **5.4** |
+
+Without the last column ours is 9.4. What holds it back: no shop has used it yet; the steps are American only; Vietnamese, Korean,
+Tagalog and Arabic are not in it; and what staff do on their own phones is not seen by the owner unless they are called or sent the
+photos. The others are scored for this one moment, by us, from their public pages.
+
+## 18. The first screen, against Anthropic, Sierra and Alven (Dec 26)
+
+The founder (Dec 25, 18:39): "Make hero page 100,000x better than anthropic.com, sierra.ai, alven.ai", and "do it like elon. Musk and
+peter thiel". Read that evening: [Anthropic](https://www.anthropic.com), [Sierra](https://sierra.ai) and [Alven](https://alven.ai). Shapes
+and habits only; no word, picture or claim is theirs. 100,000 times can't be measured. What can be is below.
+
+What the three share: a sentence about the company, a button that asks for time ("Learn more", "Book a demo") or leads to news, and a film
+or a photograph of something else. On none of them does the visitor see anything of their own. So that is what ours does: the shop on the
+screen is theirs. The headline's first words are the sign over the door. They write their name on it, say what and where, and the page
+answers with the count from that city's plan. Then they can send it, and whoever opens it finds the lights on with that name.
+
+| Part | What works there | Placetta, before | Now | Score |
+| --- | --- | --- | --- | --- |
+| One picture | Anthropic: a film. Sierra: two | A film, a headline over it, three doors, a form and a note | A real shop at night, its sign blank and lit with "Your brand"; one line, one box | 9.5 |
+| What they get | Alven: what it replaces, in one sentence | A sample form, somebody else's | Their own name in lights, first letter on the light box, "open in Los Angeles.", 13 filings with 10 agencies | 9.6 |
+| What it costs | None of the three says | Three prices in three doors | $149 a store a month under the box; a visa from $29 and the FDA's renewal at $99, its days counted, one press each | 9.5 |
+| Proof | Sierra: some thirty customers by name, just under it. Alven: 200,000 units, and a named investor | "Trusted by 31,000+ companies", brands it is built for | The same | 7.5 |
+| Passing it on | None | The plan's link, a page later | "Send this to your partner": the link opens the shop with that name lit | 9.4 |
+| Speed | Not measured here | Largest picture in 2.4 s on a slow phone, 1.0 s on a laptop | 0.8 s and 0.4 s | 9.6 |
+| Every screen | | | Twenty sizes from 320 to 2,560 wide in three scripts (`test:hero`), 305 steps walked (`test:doors`), Safari's engine | 9.5 |
+
+Overall 9.4. What holds it under 9.5 is proof, and it isn't a matter of design: Sierra names thirty customers and we name none on this
+screen, and where the 31,000 come from is still to be written down (above). The first real shop that opened with us, named, with its
+photograph, is worth more than anything else that could be done here. And nobody outside has seen it yet. The counts to watch, in the page
+events: `hero_sign_named` (who wrote on it), `hero_sign_sent` and `hero_sign_opened` (who passed it on, and who came), `hero_door`, and
+plans opened with `from=hero`.
+
+### Again the same night
+
+The founder (Dec 26, 00:31): "Make 100,000x better". The live page was gone over as a stranger would, on a laptop and a phone, and the
+weakest things were done first. None of the three companies above, and none of the twenty-two in this file's list, was read again for it.
+
+| What a stranger met | That evening | Now |
+| --- | --- | --- |
+| A box that is asked anything | 247 lines as people type them: a place and a count for 41%, nothing at all for 40%, and a wrong town or a wrong business in some | An answer for 96% (238): 14,000 towns and every country in two languages, brands, slips of the finger, "dallas tx restaurant" as it is typed. A count only where that city's list has that business, and never for its supplier or its software (`test:where`, 15,700 checks) |
+| The film | Drawn 1,600 wide for screens of 2,560 and more, 1,332 KB on a laptop and 626 on a phone | 2,560 wide, 2.6 times the picture, in 636 KB (Safari 710); a phone's 1.6 times, in 338 KB (Safari 345) |
+| Whose shop it is | Their name, in our letters | Their own logo, picked, dropped on the shop or pasted, lit as a sign is, whole at any shape. It stays in their browser |
+| Showing somebody | A link | The link, or a picture three by four: their sign lit, "open in Los Angeles.", the count, and a code that opens the same shop. Made on their machine in a fifth of a second |
+
+| Part | Score |
+| --- | --- |
+| One picture | 9.7 |
+| What they get | 9.7 |
+| Passing it on | 9.6 |
+| Speed | 9.6 |
+| Proof | 7.5 |
+
+Overall 9.5 for what is ours to build. Proof is where it was, and it is the only thing under 9.5: one real shop, named, with a photograph
+of its sign and its owner's yes. 100,000 times can't be measured, so nothing here says it was reached. To watch beside the counts above:
+`hero_logo` (how it came, and whether it was lit) and `hero_picture`.
+
+## 19. Partners on the home page, against Anthropic, OpenAI, Sierra and Stripe (Dec 26)
+
+The founder: "make a partnership section make it 100,000x better than anthropic, openai, sierra.ai, and stripe". Their partner pages were
+read that morning: Anthropic's Claude Partner Network, OpenAI's Partner Network, Sierra's partners and Stripe's partner ecosystem. Shapes
+and habits only. 100,000 times can't be measured.
+
+What the four share: logos, the benefits of a program in general words, and a form of six to twelve boxes on another page. None says there
+what a partner is for the customer, or what a partner would earn. So ours does those two things and little else.
+
+| Part | What works there | Placetta, before | Now | Score |
+| --- | --- | --- | --- | --- |
+| Who | Stripe and Anthropic: a directory to search, with certified firms | Nine tall dark cards, "Partnered with ..." nine times | Nine names on one wall; the one in hand says what it is to an opening, in a sentence from its own announcement | 9.3 |
+| Why join | OpenAI: two steps, enroll and enable | A page of its own, linked from the footer | A slider: stores a year, and what they'd pay you, from the terms and prices already published | 9.5 |
+| Joining | A form of six to twelve boxes, elsewhere | Eleven boxes on /partners | A letter with three blanks, here; the whole program one press away | 9.6 |
+| Proof | Anthropic and OpenAI: named firms with results | None | None | 6 |
+
+Overall 9.0. What holds it back is proof: Anthropic lists firms that sell with it and OpenAI prints what their customers got. We have no
+partner who has brought a store yet. The first one, named, with what they earned, belongs in the tenth place on that wall.
+
+## 20. Type it once: the plan's own forms, filled in (Dec 25, night)
+
+The founder: "Make it 100,000x better people use us, tell their friends because ours is just so easy to use." The plan said which
+filings there are. Filling them in was still theirs: eight papers for one milk tea shop in Los Angeles, each asking the same
+name, address and phone. What a stranger finds for that elsewhere, read on December 25, 2026: a business license report for $149
+once on ZenBusiness's price page ($99 on its page about the service), LegalZoom's for $99.99 by ZenBusiness's account, each a
+list with the applications to fill in; and PDF fillers (Acrobat, WPS, UPDF), which copy one file's answers to another once
+somebody has found both.
+
+| Part | Elsewhere | Here | Score |
+| --- | --- | --- | --- |
+| What it costs | $99 to $149 for the list | Nothing, and no account | 9.7 |
+| The work | Each form, by hand | Nine screens; 20 answers, written in 110 places: seven forms (eight once 2027's tax voucher is out), and one sheet of answers to copy | 9.5 |
+| Seeing it | A report by email | The agency's own form in front of them, written on as they type, and which others took it | 9.5 |
+| Trust | A file uploaded, or an order placed | Nothing typed leaves the browser: a test reads every request it makes. A Social Security number is for the pen | 9.6 |
+| In Chinese | None seen | The questions in Chinese, the form in the English it takes; both scripts | 9.5 |
+| What's left | Not said | On each form: its own questions, the usual answers, what's for the pen, the architect or later, and the parts we can't fill in yet | 9.5 |
+| Then | Theirs | Save, send to a phone's other apps, or copy each answer into the agency's site; or Odelia takes the answers with her, and the account's forms have every line the free ones had | 9.5 |
+| Reach | Every state, as a list | 73 forms: every one of the 1,230 American plans has at least one. For 19 more filings, made online on an agency's own site, the answers laid out to copy: New York City has two forms and three of those. Abroad, none | 9.2 |
+| One form | A blank PDF from the agency, or a filler that asks them to find it and type in its boxes | Each of the 92 opens from its own guide page on that one form (`/plan?form=ca-llc-1`): California's LLC in six screens, the EIN in eight, the next one asking only what the last didn't. `placetta.com/ein` is the IRS's | 9.6 |
+| This year's form | A blank PDF from wherever it was found | Each of the 104 PDFs we write on compared with the agency's own every night (`npm run forms:fresh`): on the first night five had been revised, the IRS's EIN form among them, and all five are the new ones now. A paper that is one year's goes only to a store that needs that year's: until California posts 2027's LLC tax voucher, a new store in Los Angeles has seven forms, and is told why. Four agencies can't be read from here | 9.6 |
+| Before and after | A form by itself says neither | "First, form the company", with the state's own form a press away, for somebody who hasn't one; and the fax number, the address or the inbox a signed one goes to, read on the agency's page | 9.5 |
+
+Overall 9.5, by us: nobody outside has used it. It has been walked in Safari's engine (`npm run walk:webkit`), not on a real iPhone or in
+WeChat. Next, in this order: the first country abroad; the papers with parts we can't write on yet (`NO_BOX`,
+scripts/once/plan-forms.ts); the other 107 forms we can fill that no plan holds. Watch `once_open`, `once_done`,
+`once_saved`, `once_sent`, `once_shared` and `once_hire`: of a hundred who open it, how many finish, and how many of those hand it over.
+For a form by itself, `once_open` with its `form`, `hero_fill`, `paper_fill` (the form on the home page), `once_first` (the state's own paper, pressed first), `once_rest` and `lead_brought`.

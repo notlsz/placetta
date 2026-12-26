@@ -98,6 +98,12 @@ begin
     'probe filings never reach filing_stats', (select n from public.filing_stats() where form = 'irs-ss4') = 22);
 
   /* ------------------------------ the website's gated numbers ------------------------------ */
+  -- FDA renewals: 19 facilities confirmed say nothing; the 20th does; one paid and not yet filed never counts
+  insert into public.service_orders (ref, stripe_session, cents, service, qty, due, status) values
+    ('PS-AAAA-2222', 'cs_out_1', 99000, 'fda-food-renewal', 10, now(), 'done'), ('PS-AAAA-3333', 'cs_out_2', 89100, 'fda-food-renewal', 9, now(), 'done'),
+    ('PS-AAAA-4444', 'cs_out_3', 49500, 'fda-food-renewal', 5, now(), 'paid');
+  res := res || jsonb_build_object('19 facilities confirmed by the FDA aren''t printed', public.public_outcomes() -> 'fda_renewals' = 'null'::jsonb);
+  insert into public.service_orders (ref, stripe_session, cents, service, qty, due, status) values ('PS-AAAA-5555', 'cs_out_4', 9900, 'fda-food-renewal', 1, now(), 'done');
   execute 'set local role anon';
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   p := public.public_outcomes();
@@ -109,6 +115,8 @@ begin
   res := res || jsonb_build_object('anon can''t run the team''s metrics', ok);
   execute 'reset role'; perform set_config('request.jwt.claims', '', true);
   res := res || jsonb_build_object(
+    'approved the first time: of 45 decided, two were rejected and one went in twice', (p -> 'first_time_pct' ->> 'n')::int = 45 and (p -> 'first_time_pct' ->> 'value')::int = 93,
+    'the 20th facility is printed, and never added to the licenses', (p -> 'fda_renewals' ->> 'n')::int = 20 and (p -> 'fda_renewals' ->> 'value')::int = 20,
     'licenses approved shows with 20 or more real ones', (p -> 'licenses_approved' ->> 'n')::int = 43 and (p -> 'licenses_approved' ->> 'value')::int = 43,
     'the median carries its sample size', (p -> 'median_days' ->> 'n')::int = 43,
     'the form with 19 has no comparison', not exists (select 1 from jsonb_array_elements(p -> 'comparisons') c where c ->> 'form' = 'ca-llc-1'),
@@ -142,7 +150,7 @@ begin
   -- no real filings: nothing to say
   delete from public.filings where workspace_id = w;
   p := public.public_outcomes();
-  res := res || jsonb_build_object('under 20, every number is null', p -> 'licenses_approved' = 'null'::jsonb and p -> 'owner_touches' = 'null'::jsonb
+  res := res || jsonb_build_object('under 20, every number is null', p -> 'licenses_approved' = 'null'::jsonb and p -> 'first_time_pct' = 'null'::jsonb and p -> 'owner_touches' = 'null'::jsonb
     and p -> 'human_free_pct' = 'null'::jsonb and jsonb_array_length(p -> 'comparisons') = 0);
 
   raise exception 'TEST_RESULTS %', res;

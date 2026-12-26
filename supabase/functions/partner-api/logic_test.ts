@@ -4,7 +4,7 @@
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
 import { clientIp, type Deps, handle, json, keyFrom, LIMITS, planQuery, type PlanRow, type ReferralRow, scope, sha256Hex, startUrl } from "./logic.ts";
 // @ts-types="./plan.d.ts"
-import { previewPlan, stateOf } from "./plan.js";
+import { agentOrder, agentQuote, previewPlan, stateOf } from "./plan.js";
 
 const KEY_A = "plk_0a1b2c3d_" + "ab".repeat(24);
 const KEY_B = "plk_99aa88bb_" + "cd".repeat(24);
@@ -14,7 +14,7 @@ const row = (id: string, name: string, extra: Record<string, unknown> = {}): Ref
 } as ReferralRow);
 
 /** A stand-in database: two partners, each with their own referrals; a limiter that counts in memory. */
-async function world(o: { limitMax?: number } = {}) {
+async function world(o: { limitMax?: number; orders?: boolean | "down" } = {}) {
   const hashes: Record<string, string> = { [await sha256Hex(KEY_A)]: "partner-a", [await sha256Hex(KEY_B)]: "partner-b" };
   const byPartner: Record<string, ReferralRow[]> = {
     "partner-a": [row("r1", "Lucky Leaf Tea", { email: "owner@tea.test", ein: "12-3456789" })],
@@ -22,6 +22,7 @@ async function world(o: { limitMax?: number } = {}) {
   };
   const hits = new Map<string, number>();
   const asked: string[] = [];
+  const saved: Record<string, unknown>[] = [];
   const d: Deps = {
     auth: (h) => Promise.resolve(hashes[h] ?? null),
     referrals: (p) => { asked.push(p); return Promise.resolve(byPartner[p] ?? []); },
@@ -29,8 +30,13 @@ async function world(o: { limitMax?: number } = {}) {
     plan: (what, where) => (stateOf(where) ? previewPlan(what, where) as unknown as { apps: PlanRow[] } : null),
     partner: (code) => Promise.resolve(code === "BAYB2345" ? "Bay Bridge Realty" : null),
     appOrigin: "https://placetta.com",
+    quote: (input, today) => agentQuote(input, today),
+    order: (input, x) => agentOrder(input, x),
+    today: () => "2026-12-18",
+    newRef: () => "PO-ABCD-EFGH",
+    ...(o.orders ? { saveOrder: (row: Record<string, unknown>) => { saved.push(row); return Promise.resolve(o.orders !== "down"); } } : {}),
   };
-  return { d, hits, asked };
+  return { d, hits, asked, saved };
 }
 const get = (path: string, headers: Record<string, string> = {}) => new Request(`https://x.supabase.co/functions/v1/partner-api${path}`, { headers: { "x-forwarded-for": "203.0.113.9", ...headers } });
 
@@ -137,7 +143,7 @@ Deno.test("routing: preflight, methods and unknown paths", async () => {
   const { d } = await world();
   const pre = await handle(new Request("https://x/functions/v1/partner-api/v1/plan", { method: "OPTIONS" }), d);
   assertEquals(pre.status, 204);
-  assertEquals(pre.headers.get("access-control-allow-methods"), "GET, OPTIONS");
+  assertEquals(pre.headers.get("access-control-allow-methods"), "GET, POST, OPTIONS");
   assertEquals((await handle(new Request("https://x/functions/v1/partner-api/v1/referrals", { method: "POST" }), d)).status, 405);
   assertEquals((await handle(get("/v2/everything"), d)).status, 404);
 });
@@ -157,4 +163,44 @@ Deno.test("every answer is JSON a browser won't sniff as something else (nosniff
     assert(r.headers.get("content-type")?.startsWith("application/json"));
     await r.body?.cancel();
   }
+});
+
+const post = (path: string, body: unknown, headers: Record<string, string> = {}) => new Request(`https://x.supabase.co/functions/v1/partner-api${path}`, { method: "POST", headers: { "x-forwarded-for": "203.0.113.9", "content-type": "application/json", ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) });
+
+Deno.test("agents: GET /v1/quote prices the job; POST /v1/orders saves a lead and charges nothing", async () => {
+  const { d } = await world();
+  const q = await handle(get("/v1/quote?type=Milk%20tea&city=Flushing,%20NY&stores=3"), d);
+  assertEquals(q.status, 200);
+  const body = await q.json();
+  assert(body.totals.placetta_first_year_usd > 0 && body.totals.due_today_usd === 0 && body.licenses.length > 3, JSON.stringify(body).slice(0, 300));
+  const bad = await handle(get("/v1/quote?type=Cafe&city=somewhere"), d);
+  assertEquals([bad.status, (await bad.json()).error.code], [400, "invalid_arguments"]);
+  const many = await handle(get("/v1/quote?type=Cafe&city=Austin,%20TX&stores=9999"), d);
+  assertEquals(many.status, 400);
+  await many.body?.cancel();
+
+  const order = { business: "Milk tea", place: "Flushing, NY", company: "Lucky Leaf Tea LLC", contact_email: "owner@luckyleaf.test", agent: "a buying agent" };
+  const off = await handle(post("/v1/orders", order), d);
+  assertEquals([off.status, (await off.json()).error.code], [503, "orders_off"]);
+
+  const w = await world({ orders: true });
+  const ok = await handle(post("/v1/orders", order), w.d);
+  assertEquals(ok.status, 201);
+  const a = await ok.json();
+  assertEquals([a.order_ref, a.status, a.charged_today_usd], ["PO-ABCD-EFGH", "received", 0]);
+  assertEquals([w.saved.length, w.saved[0].source, w.saved[0].email], [1, "agent:api", "owner@luckyleaf.test"]);
+  for (const b of ["not json", "[]", JSON.stringify({ ...order, contact_email: "nope" }), JSON.stringify({ business: "Cafe", place: "Austin, TX" })]) {
+    const r = await handle(post("/v1/orders", b), w.d);
+    assertEquals(r.status, 400, b);
+    await r.body?.cancel();
+  }
+  assertEquals(w.saved.length, 1, "nothing bad is saved");
+  assertEquals((await handle(get("/v1/orders"), w.d)).status, 405);
+  const down = await world({ orders: "down" });
+  assertEquals((await handle(post("/v1/orders", order), down.d)).status, 503);
+  // a loop can't fill the queue
+  const cap = await world({ orders: true });
+  let last: Response | null = null;
+  for (let i = 0; i <= LIMITS.order.max; i++) last = await handle(post("/v1/orders", order), cap.d);
+  assertEquals(last!.status, 429);
 });

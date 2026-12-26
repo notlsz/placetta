@@ -30,6 +30,10 @@
                illustration marked to bleed off the edge (data-bleed, the cards around Finances' start)
      text      text that runs out of its own box without an ellipsis
      strip     a drawer or dialog whose content scrolls in a box under half its height while the rest stands still
+     logo      a logo drawn short of a piece: cut by its own window, by a box over it or by the screen, or squeezed
+               (scripts/logo-measure.mjs; the founder's phone, Dec 25)
+     moves     what a flow says holds still while a control is worked, and didn't: the button that goes to the next
+               license ran out from under the pointer when a longer line pushed it down (Dec 23)
    Findings go to <out>/findings.json, with a screenshot of each page that has any, the offenders outlined.
    Exits 1 when anything is found.
 
@@ -64,6 +68,7 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { logoFaults } from "./logo-measure.mjs";
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
@@ -262,9 +267,11 @@ function align(INDENT_OK) {
   /** The content box, scrollbars left out. */
   const inner = el => {
     const r = R(el), s = css(el);
-    const left = r.left + el.clientLeft + px(s.paddingLeft), top = r.top + el.clientTop + px(s.paddingTop);
-    const w = el.clientWidth || r.width, h = el.clientHeight || r.height;
-    return { left, top, right: r.left + el.clientLeft + w - px(s.paddingRight), bottom: r.top + el.clientTop + h - px(s.paddingBottom) };
+    // a thing drawn at a fifth less (the phone on At the door's desk) reports its own sizes unscaled and its place scaled
+    const k = el.offsetWidth && Math.abs(r.width / el.offsetWidth - 1) > .01 ? r.width / el.offsetWidth : 1;
+    const left = r.left + k * (el.clientLeft + px(s.paddingLeft)), top = r.top + k * (el.clientTop + px(s.paddingTop));
+    const w = k * el.clientWidth || r.width, h = k * el.clientHeight || r.height;
+    return { left, top, right: r.left + k * (el.clientLeft - px(s.paddingRight)) + w, bottom: r.top + k * (el.clientTop - px(s.paddingBottom)) + h };
   };
   const inFlow = el => { const p = css(el).position; return p !== "absolute" && p !== "fixed"; };
   const kids = el => {
@@ -511,7 +518,7 @@ function align(INDENT_OK) {
       if (s.textAlign === "center" || s.alignItems === "center") continue;
       const edge = inner(c).left, mid = (inner(c).left + inner(c).right) / 2;
       for (const k of kids(c).filter(inFlow)) {
-        if (k.matches(INDENT_OK) || k.matches(".hero, .foot")) continue;
+        if (k.matches(INDENT_OK) || k.matches(".hero, .sg, .foot")) continue;
         const kr = R(k);
         if (Math.abs((kr.left + kr.right) / 2 - mid) <= 1 && kr.left > edge + 1) continue;   // centered on purpose
         if (Math.abs(kr.left - edge) > 1) mark(k, "column", `left edge ${f1(kr.left - edge)}px off its column (${sel(c).split(" > ").pop()})`);
@@ -530,9 +537,10 @@ function align(INDENT_OK) {
     for (const k of kids(cw)) { if (k === comp || k.contains(comp)) continue; const kr = R(k); const off = (kr.left + kr.right) / 2 - cm; if (Math.abs(off) > 2) mark(k, "dock", `${f1(off)}px off the chatbar's center`); }
   }
 
-  /* ---------------- overlap ---------------- */
+  /* ---------------- overlap ----------------
+     (data-stack: marks that overlap on purpose, like the hero's three agent discs; 2026-12-19) */
   for (const el of all) {
-    if (!shown(el) || el.matches("svg")) continue;
+    if (!shown(el) || el.matches("svg") || el.hasAttribute("data-stack")) continue;
     const ks = kids(el); if (ks.length < 2) continue;
     const flow = ks.filter(inFlow);
     const boxes = flow.filter(k => css(k).display !== "inline" && css(k).position !== "sticky");
@@ -558,8 +566,9 @@ function align(INDENT_OK) {
       }
     }
   }
-  // the chatbar over the end of the page, scrolled to the bottom (a sheet or modal over the page stands above the chatbar)
-  if (cw && content && shown(cw) && content.scrollHeight > content.clientHeight + 2) {
+  // the chatbar over the end of the page, scrolled to the bottom (a sheet or modal over the page stands above the chatbar);
+  // a chatbar set into the page's own flow (Home's, under the greeting on a wide screen, 2026-12-19) covers nothing
+  if (cw && content && shown(cw) && css(cw.closest(".dockbar") ?? cw).position !== "static" && content.scrollHeight > content.clientHeight + 2) {
     const was = content.scrollTop;
     content.scrollTop = content.scrollHeight;
     const top = Math.min(...kids(cw).map(k => R(k).top));
@@ -635,6 +644,8 @@ function align(INDENT_OK) {
     if (!shown(el)) continue;
     const s = css(el);
     if (!((/flex/.test(s.display) && s.flexDirection.startsWith("row") && s.flexWrap === "wrap") || /grid/.test(s.display))) continue;
+    // a list read down its columns (a plan's licenses, 1 to 8 and 9 to 15) ends its first column one lower: nothing is orphaned
+    if (/grid/.test(s.display) && s.gridAutoFlow.startsWith("column")) continue;
     const items = kids(el).filter(inFlow);
     if (items.length < 3 || new Set(items.map(k => `${k.tagName}.${[...k.classList].sort().join(".")}`)).size !== 1) continue;
     const rows = [];
@@ -653,6 +664,8 @@ function align(INDENT_OK) {
 
 /* -------------------------------- getting around -------------------------------- */
 const settle = p => p.waitForTimeout(450);
+/** The button under a sign-up question: on the desk (src/Desk.tsx), or on the card a plan with no form to show asks on. */
+const ANSWER = "form.onb button[type=submit], form.dk-ask button[type=submit]";
 const tourOff = async p => { const s = p.locator(".tour-skip"); if (await s.count() && await s.first().isVisible()) { await s.first().click(); await settle(p); } };
 const open = async (p, path) => {
   await p.goto(URL_ + path); await p.waitForLoadState("networkidle").catch(() => {});
@@ -663,6 +676,8 @@ const open = async (p, path) => {
 };
 /** Finances at one of its steps (the start, the goals, linking, the page itself): the step is kept in this browser, so
  *  it's set before the page opens. */
+/** Home's next thing, n presses of Later on. */
+const later = async (p, n) => { await open(p, ""); for (let i = 0; i < n; i++) { const l = p.locator(".dk-act .lnk.quiet").last(); if (!(await l.count())) return false; await l.click(); await settle(p); } return true; };
 const finances = async (p, stage) => {
   await p.goto(URL_);
   await p.evaluate(st => { try { localStorage.setItem("placetta-finances:sample", JSON.stringify({ stage: st, goals: ["accounts", "where"] })); } catch { /* storage blocked */ } }, stage);
@@ -676,6 +691,21 @@ const click = async (p, loc) => {
   await l.click(); await settle(p); return true;
 };
 const clickText = async (p, text) => { const l = p.getByRole("button", { name: text }).filter({ visible: true }).first(); if (!(await l.count())) return false; await l.click(); await settle(p); return true; };
+
+/** Opens the ledger's applications until one's form has a line naming another place than its store (src/Drawer.tsx
+ *  AwayRow). The sample's stores have no street number, so there is none to compare and the state is skipped there. */
+async function awayRow(p) {
+  await open(p, "permits");
+  const n = Math.min(await p.locator(".lg-open").filter({ visible: true }).count(), 14);
+  for (let i = 0; i < n; i++) {
+    await open(p, "permits");
+    await p.locator(".lg-open").filter({ visible: true }).nth(i).click().catch(() => {}); await settle(p);
+    if (!(await click(p, ".sh-tabs [role=tab]:nth-child(3)"))) continue;
+    const row = p.locator(".fl-away").first();
+    if (await row.count()) { await row.scrollIntoViewIfNeeded(); await settle(p); return true; }
+  }
+  return false;
+}
 
 /** Opens approval cards until one shows the Ask me / Allow / Never choices; never: pick Never too; never === "allow":
  *  pick Allow, which opens how long it lasts (24 hours, 7 days, Always). */
@@ -732,9 +762,9 @@ async function signIn(p) {
 
 /* Four places plus Settings (src/route.ts): Home, Permits with its tabs, Stores, Odelia with its tabs. The old
    addresses (/work, /applications, /context and the rest) are checked too: each opens its new home. */
-const SETTINGS = ["general", "facts", "team", "odelia", "connections", "billing", "security", "privacy", "activity", "help"];
+const SETTINGS = ["general", "facts", "team", "odelia", "connections", "billing", "security", "privacy", "activity", "improve", "help"];
 const PAGES = [["home", ""], ["permits", "permits"], ["permits-filed", "permits/filed"], ["permits-review", "permits/review"], ["permits-documents", "permits/documents"], ["permits-deadlines", "permits/deadlines"],
-  ["find", "permits/find"], ["stores", "stores"], ["odelia-chat", "odelia"], ["odelia-work", "odelia/work"], ["odelia-leads", "odelia/leads"], ["odelia-playbooks", "odelia/playbooks"], ["odelia-updates", "odelia/updates"],
+  ["find", "permits/find"], ["stores", "stores"], ["door", "door"], ["odelia-chat", "odelia"], ["odelia-work", "odelia/work"], ["odelia-leads", "odelia/leads"], ["odelia-playbooks", "odelia/playbooks"], ["odelia-updates", "odelia/updates"],
   ["headquarters", "headquarters"], ["partner", "partner"],
   ["old-work", "work"], ["old-applications", "applications"], ["old-documents", "documents"], ["old-deadlines", "deadlines"], ["old-activity", "activity"], ["old-context", "context"], ["old-find", "find"]];
 
@@ -772,6 +802,13 @@ const STATES = [
     await btn.first().click(); await settle(p);
     return (await p.locator(".vl-wrap .menu").count()) > 0;
   } },
+  /* the desk (src/Desk.tsx, Dec 24): each kind of thing it holds, one press of Later after another; an approval beside its
+     message and beside a filing's lines; an application open on its own form, and one line of it being answered */
+  ...[1, 2, 4].map(n => ({ name: "desk-later-" + n, go: p => later(p, n) })),
+  { name: "desk-approve-text", go: async p => { await open(p, ""); return click(p, ".dk-act .dtn-go"); } },
+  { name: "desk-approve-lines", go: async p => (await later(p, 4)) && click(p, ".dk-act .dtn-go") },
+  { name: "desk-application", go: async p => { await open(p, ""); return (await click(p, ".dk-sheets [data-app=edd] button")) && !!(await p.locator(".sp[data-ready], .lp .sv[data-ready]").first().waitFor({ timeout: 12000 }).then(() => 1, () => 0)); } },
+  { name: "desk-line", go: async p => { await open(p, ""); if (!(await click(p, ".dk-sheets [data-app=edd] button"))) return false; await p.locator(".sp[data-ready], .lp .sv[data-ready]").first().waitFor({ timeout: 12000 }).catch(() => 0); const l = p.locator(".sv-hit").nth(2); if (!(await l.count())) return false; await l.click({ force: true }); await settle(p); return (await p.locator(".lp.on").count()) > 0; } },
   { name: "ws-menu", go: async p => { await open(p, ""); const w = p.locator("button.wsname:not(:disabled)"); if (!(await w.count())) return false; return viaMenu(p, "button.wsname"); } },
   /* Home's starts and the sheet each opens (src/StartSheet.tsx; the founder, 2026-12-09: licenses, permits, trademarks,
      patents, EIN and ITIN): the patent's three fees on one line, the ITIN's two choices, the trademark's and the visa's */
@@ -860,17 +897,72 @@ const STATES = [
   { name: "tasks-suggested", go: async p => { await open(p, "odelia/work"); if (!(await click(p, ".tk-views button:nth-child(2)"))) return false; await click(p, ".tk-idea .tk-main"); return true; } },
   { name: "tasks-scheduled", go: async p => { await open(p, "odelia/work"); if (!(await click(p, ".tk-views button:nth-child(3)"))) return false; await click(p, ".tk-routine .tk-main"); return true; } },
   { name: "tasks-search", go: async p => { await open(p, "odelia/work"); if (!(await click(p, ".tk-tools > button.tk-ic"))) return false; await p.locator(".tk-add.find input").fill("plan").catch(() => {}); await settle(p); return true; } },
+  // locations a connected app has that aren't stores yet (docs/AUTONOMY.md item 89), waiting, then two answered; the
+  // sample has none unless its meta.placesFound is given some, so these are skipped there
+  { name: "stores-found", go: async p => { await open(p, "stores"); return (await p.locator(".found-row").count()) > 0; } },
+  { name: "stores-found-answered", go: async p => { await open(p, "stores"); if (!(await click(p, ".found-act .pill"))) return false; await click(p, ".found-no"); return true; } },
+  // At the door (src/Door.tsx): the papers given a place, and someone here now, from the choice of store to a step
+  { name: "door-papers", go: async p => { await open(p, "door"); if (!(await click(p, ".dm-all button"))) return false; await p.locator(".dm-papers").scrollIntoViewIfNeeded(); await settle(p); return true; } },
+  { name: "door-now", go: async p => { await open(p, "door"); if (!(await click(p, ".dp-here"))) return false; if (await p.locator(".dn-store").count()) await click(p, ".dn-store"); return (await p.locator(".dn .dr-k").count()) > 0; } },
+  { name: "door-now-step", go: async p => { await open(p, "door"); if (!(await click(p, ".dp-here"))) return false; if (await p.locator(".dn-store").count()) await click(p, ".dn-store"); return click(p, '.dn [data-kind="health"]'); } },
   { name: "store-detail", go: async p => { await open(p, "stores"); return click(p, "button.store-row"); } },
+  // the store's seats corrected in place (docs/AUTONOMY.md item 36): the line under the address opens to one field
+  { name: "store-detail-seats", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false; return click(p, ".sd-seats .lnk"); } },
+  // the store's phone and hours, with the app each came from, corrected in place (docs/AUTONOMY.md item 77)
+  { name: "store-detail-phone", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false; return click(p, ".sd-phone .lnk"); } },
+  { name: "store-detail-hours", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false; return click(p, ".sd-hours .lnk"); } },
+  // both saved, the hours as long as an app writes a week of them: the value wraps under the address, Change beside it
+  { name: "store-detail-contact-saved", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false;
+    for (const [k, v] of [["phone", "+1 (718) 555-0142"], ["hours", "MONDAY 10:00-22:00; TUESDAY 10:00-22:00; WEDNESDAY 10:00-22:00; FRIDAY 10:00-02:00"]]) {
+      if (!(await click(p, `.sd-${k} .lnk`))) return false; await p.locator(`.sd-${k} input`).fill(v); await p.locator(`form.sd-${k}`).evaluate(f => f.requestSubmit()); await settle(p);
+    }
+    return true; } },
+  // what a connected app says differently, under the store's own address, phone or hours, with Use this and Keep
+  // (docs/AUTONOMY.md items 79 and 82):
+  // the first store that has one (the sample has none unless an app disagrees, so this state is skipped there)
+  { name: "store-detail-app-says", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true });
+    for (let i = 0; i < await l.count(); i++) { await l.nth(i).click(); await settle(p); if (await p.locator(".sd-app").count()) return true; await open(p, "stores"); }
+    return false; } },
+  // a store a connected app marks closed, with Still open and Remove it under its address (docs/AUTONOMY.md item 98);
+  // skipped where no store is marked, as in the sample
+  { name: "store-detail-closed", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true });
+    for (let i = 0; i < await l.count(); i++) { await l.nth(i).click(); await settle(p); if (await p.locator(".sd-closed-app").count()) return true; await open(p, "stores"); }
+    return false; } },
+  // and answered: Use this on the phone, Keep on the hours; the lines go and the phone says the app it came from
+  { name: "store-detail-app-answered", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true });
+    for (let i = 0; i < await l.count(); i++) { await l.nth(i).click(); await settle(p); if (await p.locator(".sd-app").count()) break; await open(p, "stores"); }
+    if (!(await p.locator(".sd-app").count())) return false;
+    if (await p.locator(".sd-phone-app .sd-use").count()) await click(p, ".sd-phone-app .sd-use");
+    if (await p.locator(".sd-hours-app .sd-keep").count()) await click(p, ".sd-hours-app .sd-keep");
+    // and the address an app spells differently (item 82): Use this, so what she says about the forms shows too
+    if (await p.locator(".sd-address-app .sd-use").count()) await click(p, ".sd-address-app .sd-use");
+    return true; } },
   { name: "store-detail-2", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true }); if (await l.count() < 2) return false; await l.nth(1).click(); await settle(p); return true; } },
   // The world map on Stores (src/WorldMap.tsx, Dec 12): the world, every war and embargo shown, and a war opened, which
   // glides the map to it and opens its card (the waits are the glide's .9s)
   { name: "stores-map-world", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-places button"))) return false; await p.waitForTimeout(1000); return true; } },
   { name: "stores-map-all", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-watch .w-all"))) return false; await p.waitForTimeout(1000); return true; } },
   { name: "stores-map-war", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-watch .w-all"))) return false; await p.waitForTimeout(1000); const m = p.locator(".wm-m.m-conflict").last(); if (!(await m.count())) return false; await m.click({ force: true }); await p.waitForTimeout(1200); return (await p.locator(".wm-card").count()) > 0; } },
+  // Step inside (src/road, Dec 23): the store as it is today, on opening day, from behind its counter, and an open store's year
+  { name: "stores-inside-soon", go: async p => { await open(p, "stores"); if (!(await click(p, ".rd-day button:last-child"))) return false; await p.waitForTimeout(900); return true; } },
+  { name: "stores-inside-end", go: async p => { await open(p, "stores"); const l = p.locator(".rd-step.next"); if (!(await l.count())) return false; await holds(p, ".rd-step.next"); for (let i = 0; i < 40 && await l.isEnabled(); i++) { await l.click(); await holds(p, ".rd-step.next"); } await p.waitForTimeout(600); return true; } },
+  { name: "stores-inside-year", go: async p => { await open(p, "stores"); if (!(await click(p, ".rd-stores button:first-child"))) return false; await p.waitForTimeout(900); return true; } },
   // Store tools (src/StoreTools.tsx): the list, then each tool in the same sheet
   { name: "stores-tools", go: async p => { await open(p, "stores"); return click(p, ".st-tools"); } },
   { name: "stores-plan-many", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="plan"]'); } },
   { name: "stores-copy", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="copy"]'); } },
+  // the one form for the locations a copy opened: address, size, seats, date, and the phone and hours where their forms
+  // ask (docs/AUTONOMY.md item 102)
+  { name: "stores-copy-details", go: async p => {
+    await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {});
+    if (!(await click(p, '.stl-own[data-open="copy"]'))) return false;
+    const box = p.locator("textarea").filter({ visible: true }).first(); if (!(await box.count())) return false;
+    await box.fill("Austin, TX\nBoston, MA"); await p.waitForTimeout(1500);
+    const go = p.getByRole("button", { name: /^Open \d location/ }).first(); if (!(await go.count()) || await go.isDisabled()) return false;
+    await go.click(); await p.waitForTimeout(1500);
+    const form = p.locator("section.bulk.rep"); if (!(await form.count())) return false;
+    await form.scrollIntoViewIfNeeded(); await settle(p); return true;
+  } },
   { name: "stores-every-check", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="checks"]'); } },
   { name: "stores-share-link", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="share"]'); } },
   { name: "stores-questionnaire", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="answer"]'); } },
@@ -896,6 +988,10 @@ const STATES = [
   } },
   // Licenses is one list (Dec 9, round 2): a row of each group opens its drawer
   { name: "app-drawer", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-open"); } },
+  // a premises line that names another place than the store (docs/AUTONOMY.md item 87): the row under it with Use the
+  // store's address and Keep, and the form once the store's is used
+  { name: "app-form-away", go: p => awayRow(p) },
+  { name: "app-form-away-used", go: async p => (await awayRow(p)) && click(p, ".fl-away .fl-use") },
   { name: "app-drawer-crit", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-r-agency, .lg-r-waiting"); } },
   { name: "app-drawer-done", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-r-done"); } },
   ...[0, 1, 2].map(step => ({ name: "tour" + (step ? "-step" + (step + 1) : ""), go: async p => {
@@ -937,12 +1033,17 @@ if (SIGNIN) {
 }
 
 const findings = [], scrolls = [];
+/** Where something stands in its section, each time a flow asks: it must be the same place every time. */
+const stood = new Map();
+async function holds(p, sel) { await p.evaluate(() => document.fonts.ready); const y = await p.locator(sel).first().evaluate(e => Math.round(e.getBoundingClientRect().top - e.closest("section, .page, main").getBoundingClientRect().top)); (stood.get(sel) ?? stood.set(sel, new Set()).get(sel)).add(y); }
 const summary = {};
 const byKind = {};
 async function record(p, W, name) {
   const ATTR = ALIGN ? "data-al" : "data-fit";
   await p.evaluate(a => document.querySelectorAll(`[${a}]`).forEach(e => e.removeAttribute(a)), ATTR);
   const { out: found, notes } = ALIGN ? { out: await p.evaluate(align, INDENT_OK), notes: [] } : await p.evaluate(check, SIDEWAYS_OK);
+  if (!ALIGN) for (const x of (await p.evaluate(logoFaults)).faults) found.push({ kind: "logo", sel: x.who, text: x.fault, detail: `${x.how}, at ${x.at.join(", ")}` });
+  for (const [sel, at] of stood) if (at.size > 1) found.push({ kind: "moves", sel, text: "", detail: `stood at ${[...at].sort((x, y) => x - y).join(", ")} px as it was worked` }); stood.clear();
   for (const f of found) { const k = (byKind[f.kind] ??= {}); k[W] = (k[W] ?? 0) + 1; }
   for (const n of notes) scrolls.push({ page: name, width: W, ...n });
   summary[`${name}@${W}`] = found.length;
@@ -1026,9 +1127,9 @@ async function gate(W) {
     ["paywall", async () => {
       await p.evaluate(() => sessionStorage.setItem("placetta-preview-paywall", "1"));
       for (const [id, v] of [["#onb-owner", "Mei Chen"], ["#onb-address", "18800 Colima Rd, Rowland Heights, CA 91748"]]) {
-        await p.click("form.onb button[type=submit]"); await p.locator(id).waitFor({ timeout: 5000 }); await p.fill(id, v);
+        await p.click(ANSWER); await p.locator(id).waitFor({ timeout: 5000 }); await p.fill(id, v);
       }
-      await p.click("form.onb button[type=submit]");
+      await p.click(ANSWER);
       await p.locator(".pay").first().waitFor({ timeout: 15000 }); await settle(p); return true;
     }],
   ];
@@ -1042,11 +1143,38 @@ async function gate(W) {
   await ctx.close();
 }
 
+/** Someone who pressed for their plan on the website and has no account (with --signin): the one question the page couldn't
+ *  answer, the plan with its price and its three buttons, and saving it, with a slip in the address (src/cloud/After.tsx,
+ *  PlanFirst). The pay page itself is the website's (/start), measured with --site and walked by npm run test:pay. */
+async function visitor(W) {
+  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", ...touchAt(W) });
+  await spa(ctx);
+  const p = await ctx.newPage(); p.setDefaultTimeout(6000);
+  const hand = async (market, sell, lang = "en") => {
+    await p.goto(URL_); await p.evaluate(([market, sell, lang]) => { localStorage.setItem("placetta-agent-lang", lang); localStorage.setItem("placetta-handoff", JSON.stringify({ v: 1, at: Date.now(), market, near: market, sell, plang: lang })); }, [market, sell, lang]);
+    await p.reload(); await p.locator("[data-plan-build=done], [data-plan-ask]").first().waitFor({ timeout: 15000 }); await settle(p);
+  };
+  const sold = async () => (await p.locator("[data-plan-start]").isVisible()) && (await p.locator("[data-plan-next]").isVisible()) && (await p.locator("[data-plan-skip]").isVisible());
+  const steps = [
+    ["visitor-ask-both", async () => { await hand("", ""); return (await p.locator("[data-plan-ask] #ask-where").count()) > 0; }],
+    ["visitor-ask", async () => { await hand("San Jose, CA", ""); return (await p.locator("[data-plan-ask]").count()) > 0; }],
+    ["visitor-plan-zh", async () => { await hand("San Jose, CA", "奶茶店", "zh"); return sold(); }],
+    ["visitor-plan", async () => { await hand("San Jose, CA", "milk tea shop"); return sold(); }],
+    ["visitor-save", async () => { await p.click("[data-plan-next]"); await p.locator("#gate-email").waitFor(); await p.fill("#gate-email", "jane@gmail.con"); await p.click("form button[type=submit]"); await p.locator(".email-fix").waitFor(); await settle(p); return true; }],
+  ];
+  for (const [name, go] of steps) {
+    if (!(await go().catch(e => { console.error(`  [${W}] ${name}: ${e.message.split("\n")[0]}`); return false; }))) { console.log(`  [${W}] ${name}: not reached, stopped`); unreached.push(`${W} ${name}`); break; }
+    if (!ONLY || name.includes(ONLY)) await record(p, W, name);
+  }
+  await ctx.close();
+}
+
 /** States that opened nothing, by how many widths: one skipped at every width was never measured (Dec 6: signed in,
  *  the Connections ways were "skipped" everywhere, because the workspace hadn't opened yet). */
 const skipped = new Map();
 for (const W of WIDTHS) {
-  if (SIGNIN) await gate(W);
+  if (SIGNIN && (!ONLY || ONLY.startsWith("visitor"))) await visitor(W);
+  if (SIGNIN && !ONLY.startsWith("visitor")) await gate(W);
   const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", permissions: ["microphone"], ...touchAt(W), ...(storage ? { storageState: storage } : {}) });
   if (!SITE) await spa(ctx);   // the website routes its own pages; the app's fallback would answer every one with /app/
   const p = await ctx.newPage();

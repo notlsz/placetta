@@ -1,7 +1,7 @@
 import { B, type Bi } from "./bi.ts";
 import type { Application, Approval, Field, Workspace } from "./model.ts";
 import { nDays } from "./time.ts";
-import { legalName, nameKey, preflight, stepTiming, storeOfApp, type Check, type Evidence } from "./smart.ts";
+import { legalName, sameLetters, preflight, stepTiming, storeOfApp, type Check, type Evidence } from "./smart.ts";
 
 /* Rejection risk, before anything is filed. Copied, in substance, from drug discovery's habit of predicting a
    molecule's outcome before the lab (Chai Discovery): Odelia predicts whether the agency will send an application back
@@ -144,7 +144,7 @@ const stripLine = (l: string) => l.replace(/^(line\s+)?[^:]{1,16}:\s+(?=\S)/i, "
 
 /** Fixes that need no one's judgement, from the workspace's own records: an EIN written without its dash, a state
  *  spelled out where the line takes its code, stray spaces, and the legal name in the exact spelling it's registered
- *  under when only its case or spacing differs. Anything that changes what an answer means is left for the owner. */
+ *  under when only its case, spacing, dots or commas differ. Anything that changes what an answer means is left for the owner. */
 export function autoFixes(w: Workspace, app: Pick<Application, "fields">): AutoFix[] {
   const out: AutoFix[] = [];
   const known = legalName(w);
@@ -159,7 +159,7 @@ export function autoFixes(w: Workspace, app: Pick<Application, "fields">): AutoF
     } else if (/^state$/i.test(label.trim()) && /^[a-z]{2}$/.test(to)) {
       to = to.toUpperCase(); why = B("Used the state's two-letter code", "改用州的两字母代码");
     } else if (known && /legal (business |entity )?name|business name|entity name|name of (the )?(business|entity|company|applicant)/i.test(label) && !/dba|trade|doing business|fictitious|assumed/i.test(label)
-      && to !== known && to.toLowerCase().replace(/\s+/g, " ") === known.toLowerCase().replace(/\s+/g, " ") && nameKey(to) === nameKey(known)) {
+      && to !== known && sameLetters(to, known)) {
       to = known; why = B("Used the legal name exactly as it's registered", "按注册登记的写法填写法定名称");
     }
     if (to !== v) out.push({ field: f.id, from: v, to, why });

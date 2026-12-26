@@ -1,18 +1,20 @@
 {
   "version": "1.0",
-  "description": "Placetta's MCP server. Without signing in: permit plans for a US city, visa routes, regulated licenses, Placetta's prices and a start link for the person. Signed in: read-only compliance status, deadlines, store readiness and filings for a customer's own stores.",
+  "description": "Placetta's MCP server. Without signing in: permit plans for a US city, visa routes, regulated licenses, Placetta's prices, a priced quote, ordering Placetta for a business, and a start link for the person. Signed in: read-only compliance status, deadlines, store readiness and filings for a customer's own stores.",
   "servers": [
     {
       "name": "com.placetta/placetta",
       "title": "Placetta",
       "transport": "streamable-http",
       "url": "https://www.placetta.com/mcp",
-      "authentication": { "type": "oauth2", "required": false, "publicTools": ["plan_preview", "visa_routes", "regulated_license", "pricing", "start_plan"], "bearerTokenPrefix": "plc_mcp_" },
+      "authentication": { "type": "oauth2", "required": false, "publicTools": ["plan_preview", "visa_routes", "regulated_license", "pricing", "quote", "request_order", "start_plan"], "bearerTokenPrefix": "plc_mcp_" },
       "serverCard": "https://www.placetta.com/.well-known/mcp/server-card.json"
     }
   ],
   "publicApis": {
     "planPreview": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/partner-api/v1/plan",
+    "quote": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/partner-api/v1/quote",
+    "orders": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/partner-api/v1/orders",
     "openapi": "https://www.placetta.com/openapi.json"
   }
 }

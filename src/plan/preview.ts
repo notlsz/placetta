@@ -17,6 +17,7 @@ import { sectorNeeds, alcoholMaker, notAMaker } from "../forms/sectors";
 import { LAW_FIRM_NAMED, TRADES, firmNamed, namedTrades, tradesOf } from "../forms/trades";
 import { productNeeds, sellsCleaning } from "../forms/states/products";
 import { FOOD_PERMITTER, MUNICIPAL_BUILDING, proofCurrent, whoToAsk, type Src } from "./ask";
+import { type WorldFact, worldFacts, worldLink, type WorldTopic } from "../world/facts";
 import type { Application, CheckItem, Deadline, Field, Level, Store, Workspace } from "../model";
 import { publishedDays } from "../plan";
 import { openingPath } from "../smart";
@@ -74,6 +75,7 @@ export type PreviewPlan = {
   facts: PlanFact[];                     // what an official page says differs for those kinds here, each quoted and current
   withheld: string[];                    // facts for this place and kind whose quote isn't current: not stated (fail closed)
   have: Have;                            // what the business does, for the lifecycle's triggers (src/forms/lifecycle.ts)
+  yearly: string[];                      // the yearly taxes and reports a business like this files here, by form (California's $800 LLC tax): not steps to open
   also: AlsoRow[];                       // beyond the permits: conditional filings, labels, workplace rules, what an agency decides (src/plan/also.ts)
 };
 /** A fact about this kind of business here, as the plan states it: only with a current quote from its official page. */
@@ -177,7 +179,8 @@ const cityOf = (where: string) => { const c = usPlace(where).city; if (c) return
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
 const addDays = (iso: string, n: number) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const BUFFER = 7;            // a week to gather documents and fix what the agency bounces, as in src/plan.ts
-const AFTER_OPENING = 88;    // library order from which forms are yearly taxes and reports, not steps to open
+export const AFTER_OPENING = 88;    // library order from which forms are yearly taxes and reports, not steps to open
+const YEARLY_TO = 90;        // and up to here they are due every year from every business like it; past it, labels and rules
 const FEE_SET = B("Set by the agency's fee schedule. Odelia confirms it before you pay.", "按机构收费标准计算，付款前 Odelia 会确认。");
 const FEE_PUB = B("The agency's published fee. Odelia confirms it before you pay.", "机构公布的费用，付款前 Odelia 会确认。");
 const NO_TIME = B("The agency doesn't publish a processing time. Placetta tracks it from the day it's filed.", "机构未公布办理时间。快哉从提交之日起跟踪。");
@@ -505,12 +508,37 @@ export const terrace = (what: string) => /\bterrace\b|\bterrasse\b|outdoor (seat
 /** What it is says it has live entertainment on a regular basis: "jazz bar", "restaurant with live music", "karaoke",
  *  "a DJ on weekends", "comedy club", "驻唱", "卡拉OK". Its own words only ("Live music booking agency for restaurants" is
  *  an agency), and never when they say it has none ("no live music"). The city's entertainment permit is then a step of
- *  the plan (la-police-ces, sf-llp), not an "if you plan" line (docs/AUTONOMY.md items 8 and 10). */
+ *  the plan (la-police-ces, sf-llp, chi-ppa), not an "if you plan" line (docs/AUTONOMY.md items 8, 10 and 35). */
 const SHOWS = /\blive[- ](?:music|bands?|jazz|blues|entertainment|performances?|performers?|shows?|djs?|comedy|acts?|singers?|musicians?)\b|\b(?:jazz|blues|piano|karaoke|comedy|cabaret) (?:bar|club|lounge|night)s?\b|\bkaraoke\b|\bdjs?\b|\bstand-?up comedy\b|\bcomedy (?:shows?|nights?)\b|\bopen[- ]mic\b|\bcabaret\b|\bburlesque\b|\bdrag (?:shows?|brunch|nights?)\b|\bdinner theat(?:er|re)\b|\bmusic venue\b|m[uú]sica en vivo|现场(?:音乐|演出|乐队|表演|演奏)|驻唱|乐队演出|卡拉\s*ok|\bktv\b|爵士(?:酒)?吧|脱口秀/i;
 // a business that serves performers or sells to them has no stage of its own: "DJ equipment store", "Live music booking agency"
 const SHOWS_TRADE = /\b(?:booking|talent|equipment|gear|rentals?|hire|suppl(?:y|ies)|lessons?|school|academy|agency|instruments?|records?|vinyl)\b|租赁|培训|经纪|器材/i;
-const NO_SHOWS = /\b(?:no|without|never any)\s+(?:live[- ])?(?:music|bands?|djs?|karaoke|entertainment|shows?|performances?)\b|(?:不|无|没有)(?:设|提供)?(?:现场|驻唱|演出|卡拉)/i;
-export const liveShows = (what: string) => { const w = simp(ownWords(what)); return SHOWS.test(w) && !NO_SHOWS.test(w) && !SHOWS_TRADE.test(w); };
+// Their own words that say there is none, in each language a business writes them (2026-12-18, the bug hunt): until then
+// only "no/without live music" in English and 不/无/没有 in Simplified Chinese counted, so "Restaurante sin música en
+// vivo", "we don't have live music", "without any live music", "never live music", "live music: none" and 沒有現場音樂
+// put Los Angeles's Police Commission permit in the plan from the owner's own words, and "sans musique live", "keine
+// Livemusik", "senza musica dal vivo", "sem música ao vivo", ライブ演奏なし, 라이브 음악 없음 and "không có nhạc sống"
+// let an app's "Live music" listing outweigh them (src/plan/showsStep.ts). A "no" about one kind next to another the
+// business has ("Live music, no DJs") isn't none: what's left once the denied words are read out still says a show.
+const SHOW_NOUN = "(?:live[- ]?)?(?:music|bands?|djs?|karaoke|entertainment|shows?|performances?|performers?|musicians?|singers?|acts?|comedy)";
+const NO_SHOWS_G = new RegExp([
+  `\\b(?:no|without(?:\\s+any)?|never(?:\\s+any)?|not\\s+any|none\\s+of\\s+the|(?:do|does|will|would)\\s*n[o']?t\\s+(?:have|offer|host|do|feature|play)(?:\\s+any)?|(?:don|doesn|won)'?t\\s+(?:have|offer|host|do|feature|play)(?:\\s+any)?)\\s+${SHOW_NOUN}\\b(?:\\s+(?:or|and|nor|/)\\s+${SHOW_NOUN}\\b)*`,
+  `\\b${SHOW_NOUN}\\s*[:：=]\\s*(?:none|no|n/?a)(?=\\s*(?:[.,;)]|$))`,
+  "\\b(?:sin|no hay|no tenemos|no ofrecemos|nada de)\\s+(?:m[uú]sica|bandas?|djs?|karaoke|espect[aá]culos?|shows?|conciertos?)(?:\\s+(?:en vivo|en directo))?",
+  "\\b(?:sans|pas de|aucune?)\\s+(?:musique|concerts?|groupes?|djs?|karaok[eé]|spectacles?)(?:\\s+(?:live|en direct|en live))?",
+  "\\b(?:keine?n?|ohne)\\s+(?:live-?)?(?:musik|bands?|djs?|karaoke|konzerte?|auftritte?|unterhaltung)",
+  "\\b(?:senza|niente|nessuna?)\\s+(?:musica|band|dj|karaoke|concerti|spettacoli)(?:\\s+dal vivo)?",
+  "\\b(?:sem|n[aã]o temos|nada de)\\s+(?:m[uú]sica|bandas?|djs?|karaok[eê]|shows?|espet[aá]culos?)(?:\\s+ao vivo)?",
+  "(?:ライブ|生演奏|演奏|カラオケ|音楽)[^。、,，]{0,6}?(?:なし|無し|ありません|はない|がない|しない|しません)",
+  "(?:라이브|공연|밴드|노래방|음악)[^.,，、]{0,8}?(?:없음|없습니다|없어요|없다|안\\s?함|안\\s?합니다)",
+  "\\bkh[oô]ng\\s+(?:c[oó]\\s+)?(?:nh[aạ]c|ban nh[aạ]c|karaoke|bi[eể]u di[eễ]n|djs?)(?:\\s+s[oố]ng)?",
+  "(?:不|无|無|没有|沒有|不会有|不設|不设|不提供|从不|從不|禁止)(?:设|提供|安排)?(?:现场|現場|驻唱|駐唱|演出|乐队|樂隊|卡拉\\s*ok|ktv)",
+  "(?:现场|現場)(?:音乐|音樂|演出|表演)\\s*[:：]\\s*(?:无|無|没有|沒有|否)",
+].join("|"), "gi");
+const NO_SHOWS = new RegExp(NO_SHOWS_G.source, "i");
+const noneSaid = (w: string) => NO_SHOWS.test(w) && !SHOWS.test(w.replace(NO_SHOWS_G, " "));
+/** Their own words say there is none: "no live music", "without a DJ", "不设驻唱". What an app lists never outweighs it. */
+export const noShows = (what: string) => noneSaid(simp(ownWords(what)));
+export const liveShows = (what: string) => { const w = simp(ownWords(what)); return SHOWS.test(w) && !noneSaid(w) && !SHOWS_TRADE.test(w); };
 
 type Role = "entity" | "ein" | "tax" | "employer" | "plan" | "food" | "license" | "building" | "publication" | "other";
 /** What a form does in an opening, so the rows can be chained in order. */
@@ -535,6 +563,10 @@ function roleOf(f: OfficialForm | null, a: Application): Role {
   if (/business (tax|license|licence|registration|certificate)|certificate of use|commercial activity|occupational tax|municipal (trade )?licen[cs]e|trade licen[cs]e/.test(k) && (a.level === "city" || a.level === "county")) return "license";   // a county licenses businesses in its unincorporated towns; Riyadh's Balady and Doha's municipality license the premises
   return "other";
 }
+
+/** A fixed food place's own health permit or plan review, which a food truck's plan leaves out (the vehicle holds its
+ *  own: src/forms/mobileFood.ts). The guides' food-truck pages use it (scripts/build-guides.mts). */
+export const fixedFoodStep = (f: OfficialForm, today: string) => !f.needs?.truck && ["food", "plan"].includes(roleOf(f, fromForm(f, today)));
 
 const WHEN = {
   ship: B("Before the first shipment", "首批货物发运前"),
@@ -594,6 +626,23 @@ function generic(g: GenericRow, today: string): Application {
   if (g.ask) return abstain(a, g.ask, a.feeNote);
   const seen = g.source.quote ? proofCurrent({ read: g.source.url, quote: g.source.quote }, today) : undefined;
   return seen ? { ...a, source: { ...g.source, checked: seen } } : abstain(a, theAgency(g.agency));
+}
+
+/** A step the library has no form for, told by the country's own government pages (src/world/facts.ts): their words, the
+ *  page and the day. The row claims the step and what those sentences say, and no more: the fee stays unsummed, in the
+ *  page's own words, and what the pages leave out is what Odelia confirms. */
+function told(g: GenericRow, facts: WorldFact[]): Application {
+  const lead = facts.find(f => f.kind !== "later") ?? facts[0], fee = facts.find(f => f.kind === "fee" || f.kind === "both"), takes = facts.find(f => f.kind === "time" || f.kind === "both");
+  // what to do now first; what comes after opening (the annual return, a late fee) only when there is room for it
+  const rest = [...facts.filter(f => f.kind !== "later"), ...facts.filter(f => f.kind === "later")].slice(0, 3);
+  return {
+    id: "pv-g-" + g.id, name: g.name, agency: lead.agency, level: g.level, status: "todo", preview: true, told: true,
+    plain: B(rest.map(f => f.say.en).join(" "), rest.map(f => f.say.zh).join("")),
+    fees: [{ label: B("Government fee", "政府规费"), amount: 0, tbd: true }],
+    ...(g.currency && g.currency !== "USD" ? { currency: g.currency } : {}),
+    feeNote: fee ? fee.say : B("The government's pages Placetta has read don't state this fee. Odelia confirms it with the office before you pay anything.", "快哉读到的政府页面没有写明这项费用。付款之前，Odelia 会先向主管机关核实。"),
+    est: takes ? takes.say : CONFIRMS, source: { label: host(lead.url), url: worldLink(lead), quote: lead.quote, checked: lead.read }, fields: [], checklist: [],
+  };
 }
 
 /* --------------------------------------------------------------- the plan */
@@ -681,7 +730,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !(mobile || stall || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(!(mobile || stall || fromHome) && (o.shows ?? liveShows(what)) ? { shows: true } : {}), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile || stall ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? serviceNeeds(what, employees) : {}), ...(bakes(own) ? { bakes: true } : {}), ...furnitureNeeds(own), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(own),
+  const needs = { food, employees, signage: o.signage ?? !(mobile || stall || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(!(mobile || stall || fromHome) && (o.shows ?? liveShows(what)) ? { shows: true } : {}), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile || stall ? { mobile: true } : {}), ...(mobile && !stall ? { truck: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? serviceNeeds(what, employees) : {}), ...(bakes(own) ? { bakes: true } : {}), ...furnitureNeeds(own), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(own),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F
@@ -689,7 +738,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // the intake's answers win over what the words suggest
     ...(o.upholstered !== undefined && FURNITURE.test(what) ? { upholstered: o.upholstered } : {}), ...(o.children !== undefined ? { children: o.children } : {}),
     ...(o.antimicrobial !== undefined && sellsCleaning(what) ? { antimicrobial: o.antimicrobial } : {}) };
-  const forms = formsFor({ segment, where, needs }).filter(f => f.order < AFTER_OPENING);
+  const every = formsFor({ segment, where, needs }), forms = every.filter(f => f.order < AFTER_OPENING);
   const rows: { a: Application; f: OfficialForm | null; order: number }[] = forms.map(f => ({ a: fromForm(f, today), f, order: f.order }));
   const roles = () => new Set(rows.flatMap(r => rolesAll(r.f, r.a)));
   const city = cityOf(where);
@@ -726,7 +775,9 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     const healthKnown = !!cityBoard || (!!named && permitter?.who !== "varies");
     const healthLevel: Level = cityBoard || up.ownHealth || !county ? "city" : "county";
     const healthAsk = permitter?.who === "varies" && code === "TX" ? B(`${health.en} (or the Texas Department of State Health Services where neither permits food places)`, `${health.zh}（两者都不发证时为德州州卫生服务部）`) : health;
-    const local = info.local && !up.unincorporated;
+    // (New York City by a borough's or a neighbourhood's name too: until 2026-12-25 a shop in the Bronx, Jamaica or Elmhurst
+    // had the city's own steps and two rows saying its city's weren't known)
+    const local = (info.local || places.includes("NYC")) && !up.unincorporated;
     // the state layer: sales tax, then the employer account. The state's tax agency is named, but with no quote from its
     // page on record the row abstains (src/plan/ask.ts) and names that agency as who to ask
     // a business that sells only a service: California issues its seller's permit only to those who sell or lease goods
@@ -793,8 +844,13 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // a food truck or cart: the fixed facility's plan check and health permit don't apply. The health office permits the
     // vehicle itself, usually with a commissary it works from; the library has none of those forms yet, so the row
     // abstains and names who decides, instead of listing a restaurant's permits
+    // (since 2026-12-18 the library holds the truck's own permit where Placetta files it: src/forms/mobileFood.ts; then that
+    // row stays and the generic one isn't added)
+    const truckOwn = rows.some(r => !!r.f?.needs?.truck);
     if (mobile && foodPlace) {
-      for (let k = rows.length - 1; k >= 0; k--) if (["food", "plan"].includes(roleOf(rows[k].f, rows[k].a))) rows.splice(k, 1);
+      for (let k = rows.length - 1; k >= 0; k--) if (!rows[k].f?.needs?.truck && ["food", "plan"].includes(roleOf(rows[k].f, rows[k].a))) rows.splice(k, 1);
+    }
+    if (mobile && foodPlace && !truckOwn) {
       // Texas: the state licenses every truck and cart since July 1, 2026, in place of each city's or county's health
       // department (SRC_TX_MFV); the city's fire, location and zoning rules still apply (HB 2844, Sec. 437B.101)
       if (code === "TX") rows.push({ order: ORDER.food, f: null, a: generic({
@@ -983,16 +1039,22 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
       const local = town && town !== kn.en ? { en: `the local government for ${town}`, zh: `${townZh}当地政府` } : { en: `the local government where the business opens in ${kn.en}`, zh: `${kn.zh}营业所在地的地方政府` };
       const NOT_READ = B("Not in Placetta's registry yet for this country. Odelia reads the government's own page and confirms what it asks for and what it costs.", "快哉的登记库尚未收录这个国家。Odelia 会查阅政府官方页面，确认所需材料和费用。");
       const NONE: Src = { label: "", url: "" };
-      const row = (order: number, id: string, level: Level, name: Bi, agency: Bi, plain: Bi) => rows.push({ order, f: null, a: generic({ id, level, name, agency, plain, source: NONE, ask: agency, feeNote: NOT_READ, currency: cur }, today) });
+      // where the country's own pages have been read (src/world/facts.ts), the row says what they say, with the sentence and
+      // its link; where they haven't, it names who Odelia confirms with and claims nothing, as before
+      const says = (topics: WorldTopic[]) => worldFacts(k?.code, topics, today);
+      const row = (order: number, id: string, level: Level, name: Bi, agency: Bi, plain: Bi, topics: WorldTopic[] = []) => {
+        const g: GenericRow = { id, level, name, agency, plain, source: NONE, ask: agency, feeNote: NOT_READ, currency: cur }, facts = says(topics);
+        rows.push({ order, f: null, a: facts.length ? told(g, facts) : generic(g, today) });
+      };
       if (thin && needs.newEntity && !has.has("entity")) row(10, "company", "federal", B("Company or business registration", "公司或商业登记"), B(`${kn.en}'s company registry`, `${kn.zh}的公司登记机关`),
-        B(`Registers the business in ${kn.en} so it can trade, hire and sign a lease. Which register, and whether a local agent or notary must file, is what Odelia confirms first.`, `在${kn.zh}登记企业，之后才能经营、雇人和签租约。Odelia 会先确认向哪个机关登记，以及是否须由当地代理人或公证人办理。`));
+        B(`Registers the business in ${kn.en} so it can trade, hire and sign a lease. Which register, and whether a local agent or notary must file, is what Odelia confirms first.`, `在${kn.zh}登记企业，之后才能经营、雇人和签租约。Odelia 会先确认向哪个机关登记，以及是否须由当地代理人或公证人办理。`), needs.foreignOwned === false ? ["company"] : ["company", "foreign"]);
       if (thin && !has.has("tax")) row(25, "tax", "federal", B("Tax registration", "税务登记"), B(`${kn.en}'s tax authority`, `${kn.zh}的税务机关`),
-        B(`Registers the business with the tax authority in ${kn.en}, for its tax number and any sales tax or VAT.`, `向${kn.zh}税务机关登记，取得税号并办理销售税或增值税事项。`));
+        B(`Registers the business with the tax authority in ${kn.en}, for its tax number and any sales tax or VAT.`, `向${kn.zh}税务机关登记，取得税号并办理销售税或增值税事项。`), ["tax"]);
       // a food truck or cart gets its own row for where it may trade instead (below)
       if (thin && !has.has("license") && !mobile) row(ORDER.license, "local-license", "city", B("Local business licence or premises permit", "当地营业执照或经营场所许可"), B(local.en, local.zh),
-        B("Most places ask a shop for a licence or a permit for its premises before it opens. Odelia confirms which office issues it here.", "多数地方要求门店在开业前取得营业执照或场所许可。Odelia 会确认这里由哪个机关签发。"));
+        B("Most places ask a shop for a licence or a permit for its premises before it opens. Odelia confirms which office issues it here.", "多数地方要求门店在开业前取得营业执照或场所许可。Odelia 会确认这里由哪个机关签发。"), ["license"]);
       if (food && !has.has("food")) row(ORDER.food, "food", "city", B("Food business licence or registration", "食品经营许可或登记"), B(`the food safety authority for ${town && town !== kn.en ? town : kn.en}`, `${town && town !== kn.en ? townZh : kn.zh}的食品安全监管机构`),
-        B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。"));
+        B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。"), ["food"]);
     }
     if (food && !roles().has("food") && (eu || c === "GB")) rows.push({ order: ORDER.food, f: null, a: generic({ id: "food", level: "city", name: B("Food business registration", "食品企业登记"), agency: B("Local food safety authority", "当地食品安全监管机构"), source: SRC_EU, currency: cur,
       plain: B("Food businesses in the EU register with the local authority before opening, which then inspects.", "欧盟的食品企业在开业前向当地监管机构登记，之后接受检查。") }, today) });
@@ -1009,9 +1071,12 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
       // a city's own licence for the premises (Riyadh's Balady licence, Doha's municipal trade licence) is where a food
       // place is licensed there, so no second row is listed beside it
       const premises = rows.some(r => r.a.level !== "federal" && rolesAll(r.f, r.a).includes("license"));
-      if (food && !roles().has("food") && !premises) rows.push({ order: ORDER.food, f: null, a: generic({ id: "food", level: "city", name: B("Food business licence or registration", "食品经营许可或登记"),
-        ...ask(`the food safety authority for ${here.en}`, `${here.zh}的食品安全监管机构`),
-        plain: B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。") }, today) });
+      if (food && !roles().has("food") && !premises) {
+        const g: GenericRow = { id: "food", level: "city", name: B("Food business licence or registration", "食品经营许可或登记"),
+          ...ask(`the food safety authority for ${here.en}`, `${here.zh}的食品安全监管机构`),
+          plain: B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。") }, says = worldFacts(k?.code, ["food"], today);
+        rows.push({ order: ORDER.food, f: null, a: says.length ? told(g, says) : generic(g, today) });
+      }
       // a food truck or cart trades from a vehicle: the premises' own permits are left out (FIXED_PREMISES), and where and
       // when it may trade is permitted on its own. Where the library holds no such permit, the row names who to ask.
       if (mobile && food && !rows.some(r => VEHICLE_STEP.test(`${r.a.name.en} ${r.a.name.zh}`))) rows.push({ order: ORDER.license, f: null, a: generic({ id: "mobile-trading", level: "city", name: B("Permit to sell from a food truck or cart (street vending, market or pitch)", "餐车或食品推车的流动经营许可（街头摆卖、市集或摊位）"),
@@ -1183,8 +1248,10 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   // where the chain puts the opening, with the same arithmetic the store cards use
   const store: Store = { id: o.storeId ?? "store", name: same(where), address: where, stage: "opening", plannedOpen: opening, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: apps.map(a => a.id) };
   const w = { apps, approvals: [], stores: [store], facts: [], deadlines } as unknown as Workspace;
-  // nothing confirmed (a country the registry doesn't hold): no opening date is counted from steps nobody has read
-  const projectedOpen = apps.length && apps.some(a => !a.abstain) ? openingPath(store, w, today).landing : null;
+  // nothing confirmed (a country the registry doesn't hold): no opening date is counted from steps nobody has read.
+  // A row told by the government's own page (told, 2026-12-23) says that page's sentence and is not a step the registry
+  // holds: one office's "3 to 5 working days" is not when a restaurant opens, with three steps beside it unread
+  const projectedOpen = apps.length && apps.some(a => !a.abstain && !a.told) ? openingPath(store, w, today).landing : null;
 
   const layers: Record<Level, number> = { federal: 0, state: 0, county: 0, city: 0 };
   for (const a of apps) layers[a.level]++;
@@ -1195,7 +1262,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     apps, deadlines, projectedOpen, segment, food, country, places, local: info.local,
     fromRegistry: rows.filter(r => r.f).length, generic: rows.filter(r => !r.f).length, layers, abstained: apps.filter(a => a.abstain).length, conflicts,
     fees: apps.reduce((s, a) => s + a.fees.reduce((t, f) => t + f.amount, 0), 0), varies: apps.filter(a => a.fees.some(f => f.tbd)).length,
-    kinds, facts, withheld, have, also,
+    kinds, facts, withheld, have, also, yearly: every.filter(f => f.order >= AFTER_OPENING && f.order < YEARLY_TO && !!f.renews).map(f => f.id),
   };
 }
 

@@ -23,7 +23,7 @@
    Playwright: set PLAYWRIGHT to its index.mjs if import("playwright") can't find it. */
 
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, existsSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -58,10 +58,15 @@ const CASES = [
   { place: "Wuhan", lang: "zh", line: "我想在武汉开火锅店", has: ["营业执照", "食品经营许可证", "武汉"], at: /武汉/ },
   // two countries the registry holds nothing for, standing for the rest of the world: the plan names the steps there,
   // claims none of them, and is never the United States' (until 2026-12-03 it was, with an IRS employer number)
-  { place: "Iceland", lang: "en", line: "Restaurant in Reykjavik, Iceland", has: ["Company or business registration", "Tax registration", "Food business licence or registration"], at: /Reykjavik|Iceland/, unread: true },
-  { place: "South Korea", lang: "zh", line: "在韩国首尔开奶茶店", has: ["公司或商业登记", "税务登记", "食品经营许可或登记"], at: /首尔|韩国|Seoul/, unread: true },
+  // since 2026-12-23 a step there may say what that government's own page says (src/world/facts.json), opened at the
+  // sentence: that link, and no other, may be in its drawer; the plan still states no date and fills nothing
+  { place: "Iceland", lang: "en", line: "Restaurant in Reykjavik, Iceland", has: ["Company or business registration", "Tax registration", "Food business licence or registration"], at: /Reykjavik|Iceland/, unread: "IS" },
+  { place: "South Korea", lang: "zh", line: "在韩国首尔开奶茶店", has: ["公司或商业登记", "税务登记", "食品经营许可或登记"], at: /首尔|韩国|Seoul/, unread: "KR" },
 ].filter(c => !ONLY || c.line.includes(ONLY) || c.place.includes(ONLY));
 const WIDTHS = [375, 768, 1280];
+/** The government pages read for each country (src/world/facts.json: code, topic, ..., the page sixth), by country. */
+const TOLD = {};
+for (const r of JSON.parse(readFileSync(join(ROOT, "src/world/facts.json"), "utf8"))) (TOLD[r[0]] ??= new Set()).add(r[5].split("#")[0]);
 /** Nothing from the United States belongs in a plan abroad. */
 const NOT_HERE = /\bEIN\b|Employer Identification|Internal Revenue Service|Missouri|Secretary of State|seller's permit|sales tax|销售税|雇主识别号|密苏里/i;
 /** The steps handed in at a counter in these four places: the owner's own (src/firstRun.ts whoFiles). */
@@ -190,7 +195,9 @@ async function runCase(c, width) {
       if (/fills and files it|Fill and file|填写并提交|填写和提交由 Odelia 完成|fills it and files it|填好表格并提交。/.test(d)) problems.push(`"${name}": its drawer says Odelia files it`);
       const links = await dlg.locator("a[href^=http]").evaluateAll(as => as.map(a => a.href));
       const gov = links.filter(h => /\.gov(\.[a-z]{2})?\/|\.gov(\.[a-z]{2})?$|gov\.hk|gov\.mo|gov\.cn|\.org\.hk/.test(h));
-      if (c.unread ? links.some(h => !/placetta/.test(h)) : !gov.length) problems.push(c.unread ? `"${name}": a plan with nothing confirmed links a page (${links[0]})` : `"${name}": its drawer links no government page`);
+      // a plan with nothing confirmed links only a page of that country's government the library has read, at its sentence
+      const stray = c.unread ? links.filter(h => !/placetta/.test(h) && !(TOLD[c.unread]?.has(h.split("#")[0]) && h.includes("#:~:text="))) : [];
+      if (c.unread ? stray.length : !gov.length) problems.push(c.unread ? `"${name}": a plan with nothing confirmed links a page that isn't one read for ${c.place}, at its sentence (${stray[0]})` : `"${name}": its drawer links no government page`);
       await p.keyboard.press("Escape"); await p.waitForTimeout(250);
       if (await dlg.isVisible().catch(() => false)) { await p.locator("[role=dialog] button[aria-label]").first().click().catch(() => {}); await p.waitForTimeout(250); }
     }

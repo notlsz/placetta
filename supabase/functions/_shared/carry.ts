@@ -440,11 +440,16 @@ export type InspectionMove =
   | { kind: "reschedule_team"; booking: BookingLite }
   | { kind: "photo_audit"; booking: BookingLite; photos: string[] };
 /** The inspection moves for one workspace: an email booking or a new time the agency takes by email (sent as agent), a
- *  new time the team must ask for by phone, and photos sent since the booking that haven't been checked yet. */
+ *  new time the team must ask for by phone, and photos sent since the booking that haven't been checked yet: the
+ *  inspection's own, one whose name says inspection, and one sent with no application when it is the only one ahead. */
 export function inspectionMoves(state: { bookings?: unknown; docs?: unknown }, o: { emailFor: (b: BookingLite) => string | null; today: string }): InspectionMove[] {
   const out: InspectionMove[] = [];
   const docs = (Array.isArray(state.docs) ? state.docs : []) as { id: string; name: string; kind?: string; at?: string; app?: string; tag?: Bi }[];
-  for (const b of (Array.isArray(state.bookings) ? state.bookings : []) as BookingLite[]) {
+  const all = ((Array.isArray(state.bookings) ? state.bookings : []) as BookingLite[]).filter((b) => b && typeof b.id === "string");
+  // a photo sent with no application ("IMG_2231.jpg" texted to Odelia) is for the inspection when only one is booked ahead
+  const ahead = all.filter((b) => b.status === "booked" && b.slot && b.slot.slice(0, 10) >= o.today);
+  const only = ahead.length === 1 ? ahead[0].id : null;
+  for (const b of all) {
     if (!b || typeof b.id !== "string") continue;
     const to = o.emailFor(b);
     if (b.status === "with_team" && b.method === "email" && to) out.push({ kind: "book_email", booking: b, to });
@@ -452,7 +457,7 @@ export function inspectionMoves(state: { bookings?: unknown; docs?: unknown }, o
     if (b.status === "booked" && b.slot && b.slot.slice(0, 10) >= o.today && b.audit?.day !== o.today) {
       const since = String((b as { updated?: string }).updated ?? "");
       const photos = docs.filter((d) => (d.kind === "jpg" || d.kind === "png" || /\.(jpe?g|png|heic|webp)$/i.test(d.name)) && (d.at ?? "") > since
-        && (d.app === b.app || /inspect|检查/i.test(`${d.tag?.en ?? ""} ${d.tag?.zh ?? ""} ${d.name}`))).map((d) => d.name);
+        && (d.app === b.app || (!d.app && b.id === only) || /inspect|检查/i.test(`${d.tag?.en ?? ""} ${d.tag?.zh ?? ""} ${d.name}`))).map((d) => d.name);
       if (photos.length) out.push({ kind: "photo_audit", booking: b, photos: photos.slice(0, 20) });
     }
   }

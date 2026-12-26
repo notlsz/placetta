@@ -74,7 +74,8 @@ export function firstRunTests(ok: Ok) {
       // the day without its year matches both forms: Home drops the year for an opening under ten months away (Dec 4)
       ok(!f.opening || count(text(h), new RegExp(fmtDay(f.opening, lang).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) === 1, `${name} ${lang}: the opening date, once`);
       ok(count(h, PRIMARY) === 1, `${name} ${lang}: exactly one primary button`, count(h, PRIMARY));
-      ok(h.includes("hm-odelia") || h.includes("hm-now-b"), `${name} ${lang}: what Odelia is doing, one line`);
+      // the work itself (Dec 24, src/Desk.tsx): the first form being written on, and every form in the plan under it
+      ok(count(h, /data-app="/g) === ws.apps.length && /cloud-svg/.test(h) && /data-sheet="|class="dt"/.test(h), `${name} ${lang}: the first form on the desk, every form in the plan under it, and Odelia at them`, count(h, /data-app="/g));
       ok(!h.includes("hm-calm"), `${name} ${lang}: never "You're all set" on a plan with nothing filed`);
       ok(!/[·•]/.test(w) && !/(^|[^\d.,:$])0\d/.test(w), `${name} ${lang}: no dot separators, no leading zeros`);
       ok(!/saved|节省/i.test(w), `${name} ${lang}: no savings claimed`);
@@ -88,7 +89,7 @@ export function firstRunTests(ok: Ok) {
   // the sentence builders, at one and at many
   const one = { ...fa, permits: 1, odelia: 1, online: 0, prepares: 0, you: 0, confirm: 0 } as FirstRun;
   ok(needLine(one).en === "You need 1 license or permit to open." && canFileLine(one)!.en === "Odelia can file it herself today.", "one permit reads as one", [needLine(one).en, canFileLine(one)!.en]);
-  ok(canFileLine({ ...fa, permits: 10, odelia: 3, online: 5 })!.en === "Odelia can file 3 of them herself today. 5 more once online filing is on.", "today and once online filing is on, said apart");
+  ok(canFileLine({ ...fa, permits: 10, odelia: 3, online: 5 })!.en === "Odelia can file 3 of them herself today. 5 more go in on the agency's own site, by her or a Placetta specialist.", "what she sends herself, and what is filed on the agency's site, said apart");
   ok(canFileLine({ ...fa, odelia: 0, online: 0 }) === null, "nothing Odelia files: no claim that she does");
 
   // filed anything: no longer the first run; the sample isn't one

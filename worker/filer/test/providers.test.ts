@@ -319,7 +319,8 @@ test("a CAPTCHA on a Steel run: the team gets the worker's covered view, never S
   assert.match(team.url, /^https:\/\/filer\.placetta\.test\/live\/[A-Za-z0-9_-]{32}$/, "the team's view is the worker's own, covered");
   assert.ok(!team.url.includes("steel"), "never the provider's uncovered viewer");
   assert.equal(team.closed, "to_owner");
-  const owner = store.handoffs.find((u) => u);
+  // (while she works the filing carries the worker's own page to watch: live.ts, covered, nothing pressed in it)
+  const owner = store.handoffs.filter((u) => u).at(-1);
   assert.equal(owner, "https://api.steel.dev/v1/sessions/sess-1-abcdef/player?interactive=true&showControls=false", "the owner's hand-back is Steel's live view");
   assert.ok(!store.handoffs.some((u) => u?.includes(KEY)));
   assert.ok(store.notes.includes("Placetta needs you for one step"));

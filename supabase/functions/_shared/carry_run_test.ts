@@ -1,12 +1,14 @@
 // deno test _shared/carry_run_test.ts: carrying a filing to approval with a stand-in database, mailbox and phone.
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
-import { actOnNews, askKeyOf, type AskLeft, type CarryFiling, pickUpAsk, type CarryIO, type ChaseIO, type NewsIn, type Outbox, queuePortalChecks, runChases, runInspections, sendOutbox, type WsState } from "./carry_run.ts";
+import { driveQueries } from "./asks.ts";
+import { actOnNews, askKeyOf, type AskLeft, type CarryFiling, type DriveFile, pickUpAsk, type CarryIO, type ChaseIO, type NewsIn, type Outbox, queuePortalChecks, runChases, runInspections, sendOutbox, type WsState } from "./carry_run.ts";
 
 const b = (en: string, zh = en) => ({ en, zh });
 type Row = Awaited<ReturnType<CarryIO["docs"]>>[number];
 const row = (id: string, name: string, x: Partial<Row> = {}): Row => ({ id, app_id: null, name, path: `w1/${id}/${name}`, source: "customer", created_at: "2026-10-01T00:00:00Z", ...x });
-function fake(o: { agent?: boolean; refuse?: boolean; start?: boolean; docs?: Row[] } = {}) {
+function fake(o: { agent?: boolean; refuse?: boolean; start?: boolean; docs?: Row[]; drive?: DriveFile[] } = {}) {
   const log: string[] = [];
+  const docs = [...(o.docs ?? [])];
   const out: Outbox[] = [];
   let state: Record<string, unknown> = { deadlines: [], bookings: [] };
   const seen = new Set<string>();
@@ -15,7 +17,7 @@ function fake(o: { agent?: boolean; refuse?: boolean; start?: boolean; docs?: Ro
     update: async (u) => { if (seen.has("u:" + u.dedupe)) return false; seen.add("u:" + u.dedupe); log.push(`update ${u.title.en} | ${u.body?.en ?? ""}`); return true; },
     teamTask: async (_f, _ws, title) => { log.push(`team ${title}`); },
     setStatus: async (f, s) => { log.push(`status ${f.id} ${s}`); return true; },
-    docs: async () => o.docs ?? [],
+    docs: async () => docs,
     quietStage: async (f, s, day, title) => { log.push(`quiet ${f.id} ${s} ${day} ${title.en}`); },
     setLicense: async (f, l) => { log.push(`license ${f.id} ${l.path} ${l.number} ${l.expires}`); },
     saveState: async (_ws, fn) => { const n = fn(state); if (n) state = n; },
@@ -23,6 +25,10 @@ function fake(o: { agent?: boolean; refuse?: boolean; start?: boolean; docs?: Ro
     outbox: async (x) => { if (o.refuse) throw new Error("agent_revoked: the owner revoked Placetta as their agent"); out.push(x); log.push(`outbox ${x.kind} ${x.to}`); return "ob-1"; },
     agent: async () => (o.agent === false ? null : { name: "Jane Agent" }),
     once: async (_ws, key, day) => { const k = `${key}:${day}`; if (seen.has(k)) return false; seen.add(k); return true; },
+    ...(o.drive ? { drive: {
+      find: async (_ws: string, words: string) => { log.push(`drive find ${words}`); return o.drive!.filter((x) => x.name.toLowerCase().includes(words.toLowerCase())); },
+      take: async (_ws: string, x: DriveFile, app: string) => { log.push(`drive take ${x.name} for ${app}`); const r = row("dr-" + x.id, x.name, { app_id: app, created_at: "2026-10-28T12:00:01Z" }); docs.unshift(r); return r; },
+    } } : {}),
   };
   return { io, log, out, get state() { return state; }, set state(s) { state = s; } };
 }
@@ -184,6 +190,44 @@ Deno.test("inspections: an email booking goes as agent, a phone move goes to the
   assertEquals(again.audits, 0);
 });
 
+Deno.test("inspections: photos only Documents holds (added there or texted) are audited (a camera-named one too, when one inspection is ahead), never the agency's, and nothing is read with no inspection ahead", async () => {
+  const bk = { id: "bk3", store: "s1", inspection: "health-preopening", name: b("Pre-opening inspection"), agency: b("County health"), method: "phone", status: "booked", app: "hp", slot: "2026-11-12, morning", created: "x", updated: "2026-10-20T00:00:00Z" };
+  const o = (io: CarryIO) => ({ today: "2026-10-28", holdMinutes: 10, emailFor: () => null, filingFor: () => filing, io, address: () => "1 Main St" });
+  const t = fake({ docs: [
+    row("u1", "hood.jpg", { app_id: "hp", created_at: "2026-10-27T00:00:00Z" }),
+    row("u2", "inspection sink.png", { created_at: "2026-10-26T00:00:00Z" }),
+    row("u3", "old.jpg", { app_id: "hp", created_at: "2026-10-01T00:00:00Z" }),
+    row("u4", "site visit.jpg", { app_id: "hp", source: "agency", created_at: "2026-10-27T00:00:00Z" }),
+    row("u5", "lease.pdf", { app_id: "hp", created_at: "2026-10-27T00:00:00Z" }),
+    row("u6", "IMG_2231.jpg", { created_at: "2026-10-27T00:00:00Z" }),
+  ] });
+  t.state = { bookings: [bk], docs: [] };
+  assertEquals(await runInspections("w1", t.state as WsState, o(t.io) as never), { sent: 0, audits: 1, team: 0 });
+  const run = t.log.find((l) => l.startsWith("run Photo self-audit"))!;
+  assert(/3 photos/.test(run) && /hood\.jpg/.test(run) && /inspection sink\.png/.test(run) && /IMG_2231\.jpg/.test(run));
+  assert(!/old\.jpg|site visit|lease/.test(run));
+  // two inspections ahead: a photo with no application and a camera name is for neither
+  const two = fake({ docs: [row("u6", "IMG_2231.jpg", { created_at: "2026-10-27T00:00:00Z" })] });
+  const r2 = await runInspections("w1", { bookings: [bk, { ...bk, id: "bk4", app: "fire", slot: "2026-11-20, morning" }], docs: [] } as WsState, o(two.io) as never);
+  assertEquals(r2.audits, 0);
+  // a file the state lists already is counted once
+  const t2 = fake({ docs: [row("u1", "hood.jpg", { app_id: "hp", created_at: "2026-10-27T00:00:00Z" })] });
+  t2.state = { bookings: [bk], docs: [{ id: "doc-u1", name: "hood.jpg", kind: "jpg", at: "2026-10-27T00:00:00Z", app: "hp", path: "w1/u1/hood.jpg" }] };
+  await runInspections("w1", t2.state as WsState, o(t2.io) as never);
+  assert(/ 1 photo for/.test(t2.log.find((l) => l.startsWith("run Photo self-audit"))!));
+  // no booked inspection ahead: Documents isn't read at all
+  let reads = 0;
+  const t3 = fake();
+  const io3 = { ...t3.io, docs: async () => { reads++; return []; } };
+  await runInspections("w1", { bookings: [{ ...bk, slot: "2026-10-01, morning" }], docs: [] } as WsState, o(io3) as never);
+  assertEquals(reads, 0);
+  // Documents that can't be read leave the state's own photos audited
+  const t4 = fake();
+  const io4 = { ...t4.io, docs: async () => { throw new Error("down"); } };
+  const r4 = await runInspections("w1", { bookings: [bk], docs: [{ id: "p1", name: "hood.jpg", kind: "jpg", at: "2026-10-27T00:00:00Z", app: "hp" }] } as WsState, o(io4) as never);
+  assertEquals(r4.audits, 1);
+});
+
 Deno.test("the outbox goes once its window is over, with its files; a missing file fails the send instead of going without it", async () => {
   const sent: string[] = [], done: string[] = [];
   const r = await sendOutbox({
@@ -341,4 +385,78 @@ Deno.test("pick-up: the question's key read back", () => {
   assertEquals(askKeyOf(`carry-draft:${id}:rfi:m1`), null);
   assertEquals(askKeyOf(`carry-ask:${id}:approved:m1`), null);
   assertEquals(askKeyOf(`carry-ask:${id}:rfi:${"x".repeat(200)}`), null);   // cut at 200: the thread id may be wrong
+});
+
+/* ------------------------------ the owner's drive, before the owner is asked ------------------------------ */
+
+const gd = (id: string, name: string, modified = "2026-08-01T00:00:00Z"): DriveFile => ({ source: "gdrive", id, name, modified });
+
+Deno.test("drive: a floor plan the agency asks for is brought in from the owner's Google Drive instead of asking them, and drafted for a look", async () => {
+  const t = fake({ drive: [gd("1", "Floor plan comments from county.pdf", "2026-10-01T00:00:00Z"), gd("2", "Floor plan v2.pdf", "2026-06-01T00:00:00Z"), gd("3", "Floor plan v3.pdf", "2026-09-01T00:00:00Z"), gd("4", "Layout ideas.png", "2026-01-01T00:00:00Z")] });
+  const r = await actOnNews(news({ kind: "rfi", asks: ["A floor plan of the kitchen", "Square footage"], replyTo: "clerk@sccgov.org", replyToAgency: true, subject: "Request for information" }), t.io);
+  // never the agency's comments on it; the newest file that is the paper itself
+  assert(t.log.includes("drive take Floor plan v3.pdf for hp"), t.log.join("\n"));
+  assertEquals(t.log.filter((l) => l.startsWith("drive take")).length, 1);
+  // a file from the drive answers by its name only: a person looks before it goes, so no send as agent
+  assertEquals(r.route, "draft_for_owner");
+  assertEquals(t.out.length, 0);
+  assert(!t.log.some((l) => l.startsWith("update One question")), "the owner isn't asked");
+  const found = t.log.find((l) => l.startsWith("update Found in your Google Drive"))!;
+  assert(/"Floor plan v3\.pdf"/.test(found) && /instead of asking you/.test(found));
+  const run = t.log.find((l) => l.startsWith("run Answering"))!;
+  assert(/review_documents/.test(run) && /Floor plan v3\.pdf/.test(run));
+});
+
+Deno.test("drive: nothing there that fits, a signature, or no drive connected: the one question as before, asking only for what's still missing", async () => {
+  // nothing whose name answers it
+  const t = fake({ drive: [gd("9", "Floor plan comments.pdf")] });
+  const r = await actOnNews(news({ kind: "deficiency", asks: ["A floor plan of the kitchen"], replyTo: "clerk@sccgov.org", replyToAgency: true }), t.io);
+  assertEquals(r.route, "ask_owner");
+  assert(!t.log.some((l) => l.startsWith("drive take")));
+  assert(t.log.some((l) => l.startsWith("update One question") && /floor plan/.test(l)));
+  // a signature is never looked for in a drive; the floor plan is, and the question asks only for the signature
+  const u = fake({ drive: [gd("2", "Kitchen floor plan.pdf")] });
+  const s = await actOnNews(news({ kind: "deficiency", asks: ["A floor plan of the kitchen", "Signed affidavit of ownership"], replyTo: "clerk@sccgov.org", replyToAgency: true }), u.io);
+  assertEquals(s.route, "ask_owner");
+  assert(u.log.includes("drive find floor plan") && !u.log.some((l) => /drive find .*affidavit/i.test(l)));
+  assert(u.log.includes("drive take Kitchen floor plan.pdf for hp"));
+  const q = u.log.find((l) => l.startsWith("update One question"))!;
+  assert(/affidavit/.test(q) && !/floor plan/i.test(q.split("|")[1]), q);
+  // no drive: no search at all
+  const v = fake();
+  assertEquals((await actOnNews(news({ kind: "deficiency", asks: ["A floor plan of the kitchen"] }), v.io)).route, "ask_owner");
+  assert(!v.log.some((l) => l.startsWith("drive")));
+});
+
+Deno.test("drive: the same news twice searches the drive once, and a file brought in isn't brought again", async () => {
+  // nothing that fits: the ask stays missing, and the second pass doesn't search again
+  const t = fake({ drive: [gd("9", "Floor plan comments.pdf")] });
+  const n = news({ kind: "rfi", asks: ["A floor plan of the kitchen"], replyTo: "clerk@sccgov.org", replyToAgency: true });
+  await actOnNews(n, t.io);
+  const finds = t.log.filter((l) => l.startsWith("drive find")).length;
+  assert(finds > 0);
+  await actOnNews(n, t.io);
+  assertEquals(t.log.filter((l) => l.startsWith("drive find")).length, finds);
+  // found once: in Documents after, so the next news about it answers from there with no second import
+  const u = fake({ drive: [gd("2", "Floor plan.pdf")] });
+  await actOnNews(n, u.io);
+  await actOnNews(news({ kind: "rfi", asks: ["A floor plan of the kitchen"], replyTo: "clerk@sccgov.org", replyToAgency: true, messageId: "m2" }), u.io);
+  assertEquals(u.log.filter((l) => l.startsWith("drive take")).length, 1);
+});
+
+Deno.test("drive: the words looked for, by the kind of paper", () => {
+  assertEquals(driveQueries(["A floor plan of the kitchen", "Signed affidavit", "Certificate of insurance", "the lease"]), ["floor plan", "layout", "insurance", "COI", "平面图", "平面圖", "保险", "保險", "租约", "租約", "租赁", "租賃"]);
+  assertEquals(driveQueries(["Your driver's license", "Explain the hours"]), []);
+});
+
+Deno.test("drive: a paper a Chinese-speaking owner named in Chinese, Simplified or Traditional, is found and answers the ask (2026-12-17)", async () => {
+  // the words searched hold each kind's Chinese names after the English ones
+  const q = driveQueries(["A copy of the lease", "Business license"]);
+  for (const w of ["lease", "租约", "租約", "营业执照", "營業執照"]) assert(q.includes(w), `${w} in ${q.join(", ")}`);
+  for (const [name, ask] of [["保险单_法拉盛店.pdf", "Certificate of liability insurance"], ["保險證明_信義店.pdf", "Certificate of liability insurance"], ["平面圖 v2.pdf", "A floor plan of the kitchen"], ["營業執照.jpg", "A copy of your business license"]] as const) {
+    const t = fake({ drive: [gd("1", name)] });
+    await actOnNews(news({ kind: "rfi", asks: [ask], replyTo: "clerk@sccgov.org", replyToAgency: true, subject: "Request for information" }), t.io);
+    assert(t.log.includes(`drive take ${name} for hp`), `${name}: ${t.log.join("\n")}`);
+    assert(!t.log.some((l) => l.startsWith("update One question")), `${name}: the owner isn't asked`);
+  }
 });

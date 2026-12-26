@@ -53,14 +53,15 @@ import { stageAlert, stageUpdates, type StageFiling, type StageUpdate } from "./
 import { goodNews, ownerWorthy } from "./quiet.ts";
 import { inspectionWork, PREP } from "./inspections.ts";
 import { runStatusChecks, type StatusFiling, type StatusIO, type StatusRun, type WsState } from "./status_checks.ts";
-import { initiative, movePrompt, sendHeldAsks, specialistWake, type ChaseRow, type HeldAsk, type InitIO } from "./initiative.ts";
+import { initiative, movePrompt, sendHeldAsks, specialistLate, specialistWake, type ChaseRow, type HeldAsk, type InitIO } from "./initiative.ts";
 import { holdMinutes } from "../file/logic.ts";
 import { rungMail, rungOf, type WhiteGloveTask } from "./white_glove.ts";
 import { carryDaily, carryOutbox, carryPickups, type Start } from "./carry.ts";
 import { feedsFor, lawWatch } from "./law_watch.ts";
 import type { Alert, WsLite } from "../../../src/lawWatch.ts";
 import { mailOutReady, sendMail as sendOdeliaMail, mailBody } from "../_shared/mail.ts";
-import { sendEmail, systemMailReady } from "../_shared/email.ts";
+import { mailFrom, sendEmail, systemMailReady } from "../_shared/email.ts";
+import { standing, type StandingDb } from "../_shared/standing.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
 // @deno-types="../_shared/opening.d.ts"
 import type { ChaseLog, Move } from "../_shared/opening.js";
@@ -69,9 +70,9 @@ import { appOriginsSetting } from "../_shared/public_url.ts";
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
-// a provider is set up (Amazon SES, Resend or Postmark; _shared/email.ts) and MAIL_FROM names the sender
+// a provider is set up (Amazon SES, Resend or Postmark; _shared/email.ts); MAIL_FROM can name another sender
 const MAIL_ON = systemMailReady((k) => Deno.env.get(k)) ? "on" : "";
-const FROM = Deno.env.get("MAIL_FROM") ?? "";
+const FROM = mailFrom((k) => Deno.env.get(k));
 const APP = (appOriginsSetting((k) => Deno.env.get(k)).split(",")[0] ?? "").trim().replace(/\/+$/, "");
 const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const MAX_WATCHES = Number(Deno.env.get("WEEKLY_CHECKS_PER_DAY") ?? "40");
@@ -674,7 +675,7 @@ function statusIO(start: (ws: string, prompt: string, title: Bi) => Promise<stri
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "Use POST." });
   // the open places database, from the site, once per isolate (src/geo/gazetteer.ts)
-  if (APP) await preloadGazetteer(`${APP}/app/data/places-v1.json`, 3000);
+  if (APP) await preloadGazetteer(`${APP}/app/data/places-v2.json`, 3000);
   const { data: okKey } = await admin.rpc("monitor_key_ok", { p_key: req.headers.get("x-monitor-key") ?? "" });
   if (okKey !== true) return json(401, { error: "unauthorized" });
 
@@ -1092,6 +1093,10 @@ Deno.serve(async (req) => {
     }
   }
 
+  // With no email set up, nothing the product says it emails goes out, and nobody hears of it either: a standing task
+  await standing(admin as unknown as StandingDb, "mail-off", MAIL_ON ? null : { title: "Email is off: receipts, reminders, renewal notices and new leads reach nobody",
+    detail: { fix: "Set one key in Supabase, Edge Functions, Secrets: RESEND_API_KEY (or Amazon SES or Postmark). SETUP.md, \"Email\"." } });
+
   // Billing health (_shared/stripe_catalog.ts): the day STRIPE_SECRET_KEY is set, the Stripe webhook is made (or its
   // events brought up to date), without waiting for a customer's first checkout. The result is kept for staff, and any
   // problem (no webhook, a missing event, no signing secret, a price missing or at the wrong amount) is a team task.
@@ -1102,10 +1107,8 @@ Deno.serve(async (req) => {
       const h = await billingHealth((k) => Deno.env.get(k), store, `${SUPABASE_URL}/functions/v1/stripe-webhook`, { ensure: true });
       billingOk = h.ok;
       await store.set("health", JSON.stringify(h));
-      if (!h.ok) {
-        console.error("billing health:", h.problems.join(" | ").slice(0, 400));
-        await admin.from("team_tasks").upsert({ kind: "billing", workspace_id: null, title: `Billing health: ${h.problems.length} problem${h.problems.length === 1 ? "" : "s"}`, detail: { problems: h.problems }, dedupe: `billing-health:${today}` }, { onConflict: "dedupe", ignoreDuplicates: true });
-      }
+      if (!h.ok) console.error("billing health:", h.problems.join(" | ").slice(0, 400));
+      await standing(admin as unknown as StandingDb, "billing-health", h.ok ? null : { title: `Billing health: ${h.problems.length} problem${h.problems.length === 1 ? "" : "s"}`, detail: { problems: h.problems } });
     } catch (e) { billingOk = false; console.error("billing health", String(e).slice(0, 200)); }
   }
 
@@ -1300,6 +1303,17 @@ Deno.serve(async (req) => {
       const w = specialistWake(r);
       if (await start(r.workspace_id, w.prompt, w.title)) moved++;
       else await admin.from("specialist_reviews").update({ woke_at: null }).eq("id", r.id);
+    }
+    // One nobody answered by the time the owner was given (within the last week), hers or one the owner asked for: she says so
+    // and goes on without it, once.
+    const { data: lates } = await admin.from("specialist_reviews").select("id, workspace_id, app_id, title, note, job_id, asked_by_agent")
+      .eq("status", "requested").is("late_at", null).lt("due_at", started.toISOString()).gt("due_at", new Date(started.getTime() - 7 * 864e5).toISOString()).limit(20);
+    for (const r of (lates ?? []) as { id: string; workspace_id: string; app_id: string; title: Bi; note: string | null; job_id: string | null; asked_by_agent: boolean }[]) {
+      const { data: mine } = await admin.from("specialist_reviews").update({ late_at: started.toISOString() }).eq("id", r.id).eq("status", "requested").is("late_at", null).select("id");
+      if (!mine?.length) continue;
+      const w = specialistLate(r);
+      if (await start(r.workspace_id, w.prompt, w.title)) moved++;
+      else await admin.from("specialist_reviews").update({ late_at: null }).eq("id", r.id);
     }
     // Jobs she stopped partway (a run out of time or out of steps, or one that died): picked back up, at most once a day
     // each and MAX_RESUMES times in all; after that they wait for the person (src/finish.ts resumable). Each pick-up

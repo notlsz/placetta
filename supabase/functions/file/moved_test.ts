@@ -70,7 +70,7 @@ Deno.test("the guards each moved form keeps", () => {
 
 Deno.test("Georgia's DOL-1N: the owner signs it by hand, then Placetta faxes it, or the owner mails it", () => {
   const d = DEST["ga-dol"];
-  assertEquals([d.signature, d.payment, d.fax?.us, d.mail?.zip], ["wet", "none", "+14042323285", "30303-1751"]);
+  assertEquals([d.signature, d.payment, d.fax?.us, d.mail?.zip], ["wet", "none", "+14042323285", "30374-0234"]);
   const f = filing({ official: "ga-dol" });
   assertEquals(pick(f, d, ENV, facts), "team");                       // nothing goes before the signed copy
   assert(canFaxSignedFor(f, d, ENV));

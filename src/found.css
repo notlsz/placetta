@@ -1,0 +1,18 @@
+/* locations a connected app has that aren't stores here yet (src/FoundPlaces.tsx): the words, then the three answers on
+   one line at the right; on a phone the answers sit under the words, on the words' own edge */
+.found { margin-top: 32px; }
+.found ul { list-style: none; margin: 0; padding: 0; }
+.found-row { display: flex; align-items: center; gap: 16px; padding: 12px 0; }
+.found-row + .found-row { border-top: 1px solid rgba(var(--e), .07); }
+.found-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.found-tx b { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.found-tx small { font-size: 13px; line-height: 18px; color: var(--ink2); overflow-wrap: anywhere; }
+.found-act { flex: none; display: flex; align-items: center; gap: 8px; }
+.found .lnk, .found-other { padding: 0; border: 0; background: none; font: inherit; font-size: 13.5px; line-height: 20px; white-space: nowrap; cursor: pointer; }
+.found-act .found-no { margin-left: 6px; }
+.found-all, .found-other { margin-top: 12px; }
+@media (max-width: 700px) {
+  .found-row { flex-direction: column; align-items: stretch; gap: 10px; }
+}
+/* the grid is two across at most, so a third store takes its whole line instead of standing alone on half of it */
+.page.stores-page .store-rows .store-row.plain:last-child:nth-child(odd):not(:first-child) { grid-column: 1 / -1; }

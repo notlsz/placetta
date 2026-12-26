@@ -8,6 +8,7 @@
  * staff email (mei@placetta.com is Mei); the database keeps it in
  * staff_emails.first_name.
  * ------------------------------------------------------------------ */
+import { oneBusinessDay } from "../escalate";
 
 type Row = Record<string, unknown> & { id?: string | number };
 type Claims = { sub: string; aal: string };
@@ -31,14 +32,6 @@ const code8 = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => C
 const hex = (n: number) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, "0")).join("");
 async function sha256(s: string) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(d), b => b.toString(16).padStart(2, "0")).join(""); }
 const firstName = (email: string) => { const p = email.split("@")[0].split(/[._-]/)[0]; return /^[a-z]{2,20}$/i.test(p) ? p[0].toUpperCase() + p.slice(1).toLowerCase() : null; };
-/** One business day later; a weekend request is due Monday evening (New York time is close enough for the preview). */
-export function oneBusinessDay(at: Date): Date {
-  const d = new Date(at), wd = d.getDay();
-  if (wd === 6 || wd === 0) { d.setDate(d.getDate() + (wd === 6 ? 2 : 1)); d.setHours(18, 0, 0, 0); return d; }
-  d.setDate(d.getDate() + 1);
-  if (d.getDay() === 6) d.setDate(d.getDate() + 2);
-  return d;
-}
 const pctl = (xs: number[], p: number) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b), i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return Math.round((s[lo] + (s[hi] - s[lo]) * (i - lo)) * 10) / 10; };
 const r1 = (n: number) => Math.round(n * 10) / 10, r4 = (n: number) => Math.round(n * 1e4) / 1e4;
 
@@ -67,9 +60,9 @@ export async function moreRpc(fn: string, body: Record<string, unknown>, c: Clai
   const partners = () => k.t("partners"), refs = () => k.t("workspace_referrals");
   const mine = () => partners().find(p => p.user_id === c.sub);
   const meOf = (p: Row | undefined) => (p ? { id: p.id, org_name: p.org_name, kind: p.kind, contact_name: p.contact_name ?? null, website: p.website ?? null, status: p.status,
-    code: p.status === "approved" ? p.code : null, share_pct: p.share_pct ?? null, share_months: p.share_months ?? 12, created_at: p.created_at, approved_at: p.approved_at ?? null,
-    terms: { plan_pct: p.share_pct ?? terms().plan_pct, fee_pct: p.fee_pct ?? terms().fee_pct, months: p.share_months ?? 12, plan_default: p.share_pct == null, fee_default: p.fee_pct == null } } : null);
-  const terms = () => { const t = k.t("partner_terms"); if (!t.length) t.push({ id: "default", plan_pct: 15, fee_pct: 10, updated_at: k.now() }); return t[0] as { plan_pct: number; fee_pct: number; updated_at: string }; };
+    code: p.status === "approved" ? p.code : null, share_pct: p.share_pct ?? null, share_months: p.share_months ?? 36, created_at: p.created_at, approved_at: p.approved_at ?? null,
+    terms: { plan_pct: p.share_pct ?? terms().plan_pct, fee_pct: p.fee_pct ?? terms().fee_pct, months: p.share_months ?? 36, plan_default: p.share_pct == null, fee_default: p.fee_pct == null } } : null);
+  const terms = () => { const t = k.t("partner_terms"); if (!t.length) t.push({ id: "default", plan_pct: 20, fee_pct: 20, updated_at: k.now() }); return t[0] as { plan_pct: number; fee_pct: number; updated_at: string }; };
   const referralFor = (w: string) => { const r = refs().find(x => x.workspace_id === w); const p = r && partners().find(x => x.id === r.partner_id); return r && p ? { org_name: p.org_name, kind: p.kind, consent: r.consent, consent_at: r.consent_at, attributed_at: r.attributed_at, scope: r.consent_scope ?? 2 } : null; };
   const snapshot = (r: Row) => {
     const w = k.t("workspaces").find(x => x.id === r.workspace_id);
@@ -112,7 +105,7 @@ export async function moreRpc(fn: string, body: Record<string, unknown>, c: Clai
       if (p && (p.status === "approved" || p.status === "paused")) return k.pgErr("This account is already a Placetta partner.");
       let site = String(body.p_website ?? "").trim(); if (site && !/^https?:\/\//i.test(site)) site = "https://" + site;
       const f = { org_name: org.slice(0, 120), kind, contact_name: String(body.p_contact ?? "").trim() || null, website: site || null, note: String(body.p_note ?? "").trim() || null, status: "pending" };
-      if (p) Object.assign(p, f); else partners().push(p = { id: k.uuid(), user_id: c.sub, ...f, code: null, share_pct: null, share_months: 12, created_at: k.now() });
+      if (p) Object.assign(p, f); else partners().push(p = { id: k.uuid(), user_id: c.sub, ...f, code: null, share_pct: null, share_months: 36, created_at: k.now() });
       k.save(); return k.json(meOf(p));
     }
     case "partner_lookup": {
@@ -137,6 +130,9 @@ export async function moreRpc(fn: string, body: Record<string, unknown>, c: Clai
       k.save(); return k.json({ id, prefix, key });
     }
     case "partner_key_revoke": { const p = mine(); const x = k.t("partner_api_keys").find(y => y.id === body.p_id && y.partner_id === p?.id && !y.revoked_at); if (!x) return k.pgErr("No such key."); x.revoked_at = k.now(); k.save(); return k.json(null); }
+    // friend referrals (supabase/migrations/20261217090000_rewards.sql): a fixed code here; a claim records nothing
+    case "friend_code": return k.isOwner(ws, c) ? k.json("PREVIEW7") : k.pgErr("Only an owner can do this.");
+    case "friend_claim": return k.json(false);
     case "referral_claim": {
       if (!k.isOwner(ws, c)) return k.pgErr("Only an owner can do this.");
       const at = new Date(String(body.p_touched_at ?? "")).getTime();
@@ -177,7 +173,7 @@ export async function moreRpc(fn: string, body: Record<string, unknown>, c: Clai
       if (pct != null && pct !== -1 && !(pct >= 0 && pct <= 50)) return k.pgErr("The share is a percentage from 0 to 50.");
       if (fee != null && fee !== -1 && !(fee >= 0 && fee <= 50)) return k.pgErr("The share is a percentage from 0 to 50.");
       if (months != null && !(months >= 1 && months <= 60)) return k.pgErr("The share runs 1 to 60 months.");
-      Object.assign(p, { status: body.p_status, share_pct: pct === -1 ? null : pct ?? p.share_pct ?? null, fee_pct: fee === -1 ? null : fee ?? p.fee_pct ?? null, share_months: months ?? p.share_months ?? 12 });
+      Object.assign(p, { status: body.p_status, share_pct: pct === -1 ? null : pct ?? p.share_pct ?? null, fee_pct: fee === -1 ? null : fee ?? p.fee_pct ?? null, share_months: months ?? p.share_months ?? 36 });
       if (p.status === "approved") { p.code ??= code8(); p.approved_at ??= k.now(); }
       k.save(); return k.json({ id: p.id, status: p.status, code: p.code ?? null, share_pct: p.share_pct, fee_pct: p.fee_pct ?? null, share_months: p.share_months });
     }

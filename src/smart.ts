@@ -6,8 +6,10 @@
 //   suggestions:   the next asks from the workspace's own state, not a fixed list
 // Pure functions: the app, the agent's tools, the monitor and the tests all call them; nothing here talks to a server.
 import { cardFiles } from "./sendFiles";
+import { blanksIn, fillFirst, hasBlank } from "./letters";
 import { B, type Bi } from "./bi";
 import { fmtDay } from "./time";
+import { awayKey } from "./connectorFacts";
 import { filingBlockers, isBlank } from "./core";
 import { formById, placesOf, segmentOf } from "./forms/registry";
 import type { Application, Approval, Deadline, Field, Status, Store, Workspace } from "./model";
@@ -18,7 +20,8 @@ import { ein as einCheck, latin as latinCheck, premises as premisesCheck, PREMIS
 
 /* ------------------------------------------------------------------ preflight */
 
-export type Check = { level: "error" | "warn"; field?: string; label: Bi; note: Bi; /** a stable name for what was found (src/risk.ts learns per kind) */ kind?: string };
+export type Check = { level: "error" | "warn"; field?: string; label: Bi; note: Bi; /** a stable name for what was found (src/risk.ts learns per kind) */ kind?: string;
+  /** what the owner answered when they approved a card with this warning on it (src/keptLines.ts): kept, it isn't raised again */ key?: string };
 export type Preflight = { checked: number; errors: Check[]; warnings: Check[] };
 
 const US_STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR GU VI AS MP".split(" ");
@@ -47,7 +50,40 @@ export function parseDate(v: string): string | null {
 
 const digits = (v: string) => v.replace(/\D/g, "");
 /** "Golden Ox Noodle, LLC" and "golden ox noodle llc" are the same name. */
-export const nameKey = (v: string) => v.toLowerCase().replace(/\./g, "").replace(/[,'’"()&]/g, " ").replace(/\b(l\.?l\.?c|inc|incorporated|corp|corporation|co|company|ltd|limited|pllc|lp|llp)\b/g, " ").replace(/\s+/g, " ").trim();
+export const nameKey = (v: string) => v.toLowerCase().replace(/\./g, "").replace(/[,'’"()&]/g, " ").replace(/\b(professional )?limited (liability )?(company|partnership)\b/g, " ").replace(/\b(l\.?l\.?c|inc|incorporated|corp|corporation|co|company|ltd|limited|pllc|lp|llp)\b/g, " ").replace(/\s+/g, " ").trim();
+/** The entity's kind as its name ends: "Moonleaf Tea, L.L.C." and "Moonleaf Tea Limited Liability Company" end in llc,
+ *  "Moonleaf Tea Inc." and "Moonleaf Tea Incorporated" in inc. Each spelling of one word is one kind, and a name with
+ *  none ends in null. The Secretary of State registers the name with its ending, so "Moonleaf Tea Inc" is not the
+ *  registration of "Moonleaf Tea LLC" (docs/AUTONOMY.md item 109). */
+const SUFFIX: [RegExp, string][] = [
+  [/\b(professional limited liability company|p ?l ?l ?c)$/, "pllc"], [/\b(limited liability company|l ?l ?c)$/, "llc"],
+  [/\b(limited liability partnership|l ?l ?p)$/, "llp"], [/\b(limited partnership|l ?p)$/, "lp"],
+  [/\b(incorporated|inc)$/, "inc"], [/\b(corporation|corp)$/, "corp"], [/\b(company|co)$/, "co"], [/\b(limited|ltd)$/, "ltd"],
+];
+export const nameSuffix = (v: string): string | null => {
+  const k = v.toLowerCase().replace(/\./g, " ").replace(/[,'’"()&]/g, " ").replace(/\s+/g, " ").trim();
+  for (const [re, kind] of SUFFIX) if (re.test(k)) return kind;
+  return null;
+};
+/** One legal name, read as an agency reads it: the same words, and the same entity ending where both write one. A
+ *  name written without its ending is still the same name; "Inc" for "LLC" is another. */
+export const sameLegalName = (a: string, b: string) => {
+  if (nameKey(a) !== nameKey(b)) return false;
+  const x = nameSuffix(a), y = nameSuffix(b);
+  return !x || !y || x === y;
+};
+/** Only the writing differs: case, spacing, dots and commas ("Moonleaf Tea, L.L.C." and "moonleaf tea llc"), the
+ *  ending's kind the same and present on both. */
+export const sameLetters = (a: string, b: string) => {
+  const k = (v: string) => v.toLowerCase().replace(/[.,]/g, "").replace(/\s+/g, " ").trim();
+  return k(a) === k(b) && nameSuffix(a) === nameSuffix(b);
+};
+/** What an owner's approval answered, for the next card with the same line (src/keptLines.ts, AUTONOMY item 110): this
+ *  name over this legal name on file, and this fee for this form over the fee its agency publishes. A new legal name
+ *  on file, another name on the form, or a new published fee is another question, asked again. */
+const keptText = (v: string) => v.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
+export const nameKeptKey = (known: string, v: string) => `name|${keptText(known)}|${keptText(v)}`;
+export const feeKeptKey = (form: string, fee: number, published: number) => `fee|${form}|${Math.round(fee * 100)}|${Math.round(published * 100)}`;
 /** The city part of "39-01 Bell Blvd, Bayside, NY 11361". */
 export const cityOf = (address: string) => { const p = address.split(",").map(s => s.trim()).filter(Boolean); return p.length >= 3 ? p[p.length - 2] : p.length === 2 ? p[1].replace(/\b[A-Z]{2}\b.*$/, "").trim() || null : null; };
 const streetNo = (address: string) => /^\s*([\d-]+[A-Za-z]?)\s/.exec(address)?.[1] ?? null;
@@ -68,6 +104,9 @@ export function attachFor(attach: Bi[] | undefined, w: Pick<Workspace, "stores" 
 
 /** A label that asks for more than one thing: "Business phone and email", "name, title, SSN or ITIN, address". */
 export const COMPOUND = /,|\band\b|\//i;
+/** A label that asks for an email among other things: "attention; email; street, city, ST ZIP". What it says in parentheses
+ *  and its "or None" don't count. */
+const EMAIL_IS = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i, withEmail = (label: string) => /[,;/]|\band\b/i.test(label.replace(/\([^)]*\)/g, " ").replace(/,?\s*or none\b.*$/i, ""));
 const PHONE_IN = /(^|\D)(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}(\D|$)/;
 type Rule = { kind: string; test: RegExp; skip?: RegExp; check: (v: string, ctx: { w: Workspace; app?: Application; today: string; label: string }) => Check | null | undefined };
 const err = (label: Bi, note: Bi): Check => ({ level: "error", label, note });
@@ -94,8 +133,16 @@ const RULES: Rule[] = [
     } },
   // a section named "Email Communication" over a name or a phone line isn't an email line (Florida's DR-1)
   // ...and a yes/no question about email ("secure email: Yes/No", Florida's DR-1) takes Yes or No (probe, 2026-10-30)
-  { kind: "email", test: /e-?mail/i, skip: /person who|telephone|\bphone\b|\bname\b|yes\s*\/\s*no|\?/i, check: (v, c) => /^(yes|no|y|n|是|否)$/i.test(v.trim()) && /\b(secure|consent|agree|opt|receive|by e-?mail)\b/i.test(c.label) ? null : /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.trim()) ? null : err(B(c.label, c.label), B("That isn't an email address.", "这不是有效的电子邮箱地址。")) },
-  { kind: "phone", test: /phone|telephone|mobile|\bcell\b|\bfax\b/i, check: (v, c) => {
+  { kind: "email", test: /e-?mail/i, skip: /person who|telephone|\bphone\b|\bname\b|yes\s*\/\s*no|opting out of e-?mail|\?/i, check: (v, c) => {
+      if (/^(yes|no|y|n|是|否)$/i.test(v.trim()) && /\b(secure|consent|agree|opt|receive|by e-?mail)\b/i.test(c.label) || EMAIL_IS.test(v.trim())) return null;
+      // a line that asks for an email among other things holds one somewhere. Until 2026-12-25 the whole line had to be one,
+      // so Washington's certificate of formation, its return address written as its label asks, never went up for approval
+      if (withEmail(c.label)) { const at = v.split(/[\s;,/]+/).filter(x => x.includes("@")); if (at.every(x => EMAIL_IS.test(x.replace(/^[<(]|[>).]+$/g, "")))) return at.length ? null : warn(B(c.label, c.label), B("No email address in it.", "其中没有电子邮箱地址。")); }
+      return err(B(c.label, c.label), B("That isn't an email address.", "这不是有效的电子邮箱地址。"));
+    } },
+  // "Mobile vendor?" and "a mobile food unit" aren't phones: until 2026-12-25 "No" on the first and the address on the second
+  // were refused as not 10 digits, so Fort Worth's certificate of occupancy and Minneapolis's plan review never went up
+  { kind: "phone", test: /phone|telephone|\bcell\b|\bfax\b|\bmobile( (number|no|#)|\s*$)/i, check: (v, c) => {
       const d = digits(v);
       if (d.length === 10 || (d.length === 11 && d.startsWith("1"))) return null;
       // "Business phone and email", or an owner line with a phone and a home address: the street number and ZIP add
@@ -112,7 +159,10 @@ const RULES: Rule[] = [
       : /^\d{5}(-\d{4})?$/.test(v.trim()) ? null : err(B(c.label, c.label), B("A ZIP code is 5 digits (or ZIP+4).", "邮编为 5 位数字（或 ZIP+4）。")) },
   { kind: "state", test: /^state$|^state of (formation|incorporation|organization)$/i, check: (v, c) =>
       US_STATES.includes(v.trim().toUpperCase()) || STATE_NAMES.test(v.trim()) ? null : warn(B(c.label, c.label), B("Not a US state as written. Check the spelling or use the two-letter code.", "不是规范的美国州名。请检查拼写或使用两字母代码。")) },
-  { kind: "date", test: /date|expir|opening|start|effective|\bdob\b|birth/i, skip: /update|candidate|mandate/i, check: (v, c) => {
+  { kind: "date", test: /date|expir|opening|start|effective|\bdob\b|birth/i, skip: /update|candidate|mandate|consolidated|\btime\b|\bhours\b/i, check: (v, c) => {
+      // "MM/DD" alone (a fiscal year's end) and a date among other answers ("date, state") read as they're asked
+      if (/\bMM\/DD\b(?!\/)/i.test(c.label) && /^(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])$/.test(v.trim())) return null;
+      if (COMPOUND.test(c.label) && !parseDate(v) && v.split(/[,;\n]/).some(x => parseDate(x.trim()))) return null;
       const d = parseDate(v);
       if (!d) return /^\d|[A-Za-z]{3,}\s+\d|\d{4}年/.test(v.trim()) ? warn(B(c.label, c.label), B("Couldn't read this as a date. Write it as 2026-11-02.", "无法识别为日期。请写成 2026-11-02 这样的格式。")) : null;
       if (/expir/i.test(c.label) && d < c.today) return err(B(c.label, c.label), B(`Expired on ${d}. The agency will reject an expired document.`, `已于 ${d} 过期。机构会拒收过期文件。`));
@@ -124,7 +174,7 @@ const RULES: Rule[] = [
       // where the business is can't be a P.O. box (src/validate.ts premises)
       if (PREMISES_LINE.test(c.label) || /^(business |store |site )?address$/i.test(c.label.trim())) { const p = premisesCheck(v); if (p) return { level: p.level, label: B(c.label, c.label), note: p.note }; }
       const s = c.app && storeOfApp(c.w, c.app.id);
-      if (!s?.address) return null;
+      if (!s?.address || (s.contactKept ?? []).includes(awayKey(c.app!.id, v, s.address))) return null;   // the owner kept it on the form (item 87)
       const city = cityOf(s.address), no = streetNo(s.address), val = v.toLowerCase();
       const cityOk = !city || val.includes(city.toLowerCase());
       const noOk = !no || new RegExp(`(^|\\D)${no.replace(/[-]/g, "\\-")}(\\D|$)`).test(v);
@@ -132,12 +182,21 @@ const RULES: Rule[] = [
     } },
   { kind: "name", test: /legal (business |entity )?name|business name|entity name|name of (the )?(business|entity|company|applicant)/i, skip: /dba|trade|doing business|fictitious|assumed/i, check: (v, c) => {
       const known = legalName(c.w);
-      if (!known || nameKey(known) === nameKey(v)) return null;
-      return warn(B(c.label, c.label), B(`Differs from the legal name on file, "${known}". Agencies match it to the state registration letter for letter.`, `与登记的法定名称“${known}”不一致。机构会逐字核对州注册记录。`));
+      if (!known || sameLegalName(known, v)) return null;
+      // the owner kept this name over the one on file on an earlier card (item 110): answered, it isn't asked again
+      const key = nameKeptKey(known, v);
+      if ((c.w.kept ?? []).includes(key)) return null;
+      const ks = nameSuffix(known), vs = nameSuffix(v);
+      if (nameKey(known) === nameKey(v) && ks && vs && ks !== vs)
+        return { ...warn(B(c.label, c.label), B(`Ends in another entity type than the legal name on file, "${known}". Agencies match it to the state registration letter for letter.`, `结尾的公司类型与登记的法定名称“${known}”不同。机构会逐字核对州注册记录。`)), key };
+      // a line that asks for the name and the address holds the name among them (its own ", LLC" with it)
+      if (COMPOUND.test(c.label) && v.split(/[;\n]|,(?!\s*(?:inc|incorporated|corp|corporation|co|company|ltd|limited|p?\.?\s?l\.?l\.?c|l\.?l\.?p|l\.?p)\b)/i).some(x => sameLegalName(x, known))) return null;
+      // and the applicant can be the person who owns it
+      if (/applicant/i.test(c.label) && c.w.facts.some(x => x.id === "f-owner" && nameKey(x.value.en) === nameKey(v))) return null;
+      return { ...warn(B(c.label, c.label), B(`Differs from the legal name on file, "${known}". Agencies match it to the state registration letter for letter.`, `与登记的法定名称“${known}”不一致。机构会逐字核对州注册记录。`)), key };
     } },
 ];
 
-const PLACEHOLDER = /\[[^\]]{1,40}\]|\{[^}]{1,40}\}|<[^>]{1,40}>|\bTBD\b|\bXXX+\b|待定|待补充/;
 
 const STOP = new Set(["the", "and", "for", "with", "from", "this", "that", "inc", "llc", "corp", "company", "street", "avenue", "road", "suite", "floor"]);
 /** A line filled from a document, read again against the document's own words (the quote kept with it): every number
@@ -175,6 +234,7 @@ export function preflight(w: Workspace, a: Approval, today: string): Preflight {
     checked++;
     if (isBlank(v)) continue;   // empty lines are filingBlockers' job, shown above the checks
     if (/^(n\/?a|none|not applicable|无|不适用)$/i.test(v.trim())) continue;   // a real answer: there isn't one
+    if (/^same\b/i.test(v.trim()) && /\bsame\b/i.test(f.label.en)) continue;   // the line takes "Same" for the address above it
     // a Social Security number or ITIN, on any line or in a message: Placetta never keeps or sends one (src/guard.ts)
     if (keptOut(f.label.en, v)) { add(err(f.label, SECRET_NOTE), f.id, "secret"); continue; }
     // "By hand" answers a line the signer writes on the signed copy (SS-4 line 7b, as Odelia is told to fill it). The
@@ -184,7 +244,7 @@ export function preflight(w: Workspace, a: Approval, today: string): Preflight {
     // received an EIN?") answered "No" used to be read as a malformed EIN
     const choices = offForm?.fields.find(x => x.id === f.id)?.options;
     if (choices?.some(c => c.toLowerCase() === v.trim().toLowerCase()) || (/\?\s*$/.test(label) && /^(yes|no|y|n|是|否)$/i.test(v.trim()))) continue;
-    if (PLACEHOLDER.test(v)) { add(err(f.label, B("Still has a placeholder in it.", "仍包含占位文字。")), f.id, "placeholder"); continue; }
+    if (hasBlank(v)) { add(err(f.label, a.kind === "send" ? fillFirst(blanksIn(v)) : B("Still has a placeholder in it.", "仍包含占位文字。")), f.id, "placeholder"); continue; }
     // the line against its source: a value read from a document must say what the document's own words say
     if (f.quote) { const s = sourceCheck(f, v); if (s) { add(s, f.id, "source"); continue; } }
     // a US agency's own form takes English letters (src/validate.ts latin); abroad, the agency's own script is fine
@@ -202,8 +262,8 @@ export function preflight(w: Workspace, a: Approval, today: string): Preflight {
     checked++;
     // (the agency's own expedite fee the owner chose is on top of its standard fee, so it isn't compared with it)
     const fee = app.fees.filter(x => !x.expedite).reduce((s, x) => s + x.amount, 0);
-    if (off && off.fee != null && !app.fees.some(x => x.tbd && !x.expedite) && Math.abs(fee - off.fee) > 0.5)
-      add(warn(B("Fee", "费用"), B(`$${fee} here; the agency publishes $${off.fee}. Check before paying.`, `此处为 $${fee}，机构公布为 $${off.fee}。付款前请核对。`)), undefined, "fee");
+    if (off && off.fee != null && !app.fees.some(x => x.tbd && !x.expedite) && Math.abs(fee - off.fee) > 0.5 && !(w.kept ?? []).includes(feeKeptKey(off.id, fee, off.fee)))
+      add({ ...warn(B("Fee", "费用"), B(`$${fee} here; the agency publishes $${off.fee}. Check before paying.`, `此处为 $${fee}，机构公布为 $${off.fee}。付款前请核对。`)), key: feeKeptKey(off.id, fee, off.fee) }, undefined, "fee");
     const s = storeOfApp(w, app.id);
     if (off) {
       // the right agency for where the store is: an NYC form for an Austin store is the costliest mistake there is
@@ -271,6 +331,8 @@ export type OpeningPath = {
   hinge: Hinge[];
   /** The critical chain, first step first: what has to finish before what. */
   chain: string[];
+  /** Days from today until each of the store's applications is in hand, at the usual times (src/road/road.ts). */
+  ends?: Record<string, number>;
 };
 /** One step the date hinges on: its time from today (calendar days, quickest, usual, longest) and where that time comes from. */
 export type Hinge = { app: string; name: Bi; agency: Bi; days: { fast: number; typical: number; slow: number }; timing: Timing; expedite?: { id: string; label: Bi } };
@@ -333,12 +395,32 @@ function remaining(a: Application, ev: Evidence, today: string): { days: Three; 
 
 const ON: Record<Status, NonNullable<OpeningPath["blocker"]>["on"]> = { approved: "agency", review: "agency", filing: "team", ready: "you", needs: "you", draft: "odelia", todo: "odelia", waiting: "someone_else" };
 
-function why(a: Application, w: Workspace): Bi {
+/** What a form calls something, the way you'd say it. "CONTACT PERSON: Name, Contact Phone Number, E-mail Address" is the
+ *  contact person, "Line 2a: Mailing address" a mailing address, "Floor plan, to scale" a floor plan: the rest is on the
+ *  form when they get there. */
+export function gist(x: Bi): Bi {
+  const own = /^(?:(?:lines?|box|item|part|section|page|article|question|field|step)\s+[\dIVXLC]+[a-z]?(?:\s*[-–/]\s*\d+[a-z]?)?|\(?[A-Z]{0,3}\d{1,3}[a-z]?|[A-Z](?=\s*[):]))\s*[.):]\s+/i, tidy = (t: string) => t.replace(/[\s.。?？!:：;；,，、]+$/, "");
+  const head = (t: string, cut: RegExp, least: number) => { const h = t.split(cut)[0].trim(); return h.length >= least ? h : t; };
+  let en = x.en.replace(/\s+/g, " ").trim(); for (let i = 0; i < 2; i++) en = en.replace(own, "");
+  en = head(head(en, /[:;(]|\s[–—-]\s/, 3), /,/, 6);
+  if (en.length > MOST_SAID) en = `${en.slice(0, en.lastIndexOf(" ", MOST_SAID - 1) > 14 ? en.lastIndexOf(" ", MOST_SAID - 1) : MOST_SAID - 1).replace(/(?:\s+(?:and|or|of|the|a|an|for|to|with|in|on|by|at|if|is|that|your|from))+$/i, "")}…`;
+  if (/[A-Z]{4}/.test(en) && en === en.toUpperCase()) en = en.charAt(0) + en.slice(1).toLowerCase();
+  let zh = x.zh.replace(/\s+/g, " ").trim().replace(/^第[^行栏项：:]{1,48}[行栏项]\s*[：:]?\s*/, ""); for (let i = 0; i < 2; i++) { const m = /^[\x20-\x7e]{1,48}[：:]\s*(?=.*[\u3400-\u9fff])/.exec(zh); if (m) zh = zh.slice(m[0].length); }
+  zh = head(head(zh, /[：:；;（(]/, 2), /[，,、]/, 2); if (zh.length > 16) { const of = zh.slice(zh.lastIndexOf("的") + 1); zh = of.length >= 2 && of.length < 16 ? of : `${zh.slice(0, 15)}…`; }
+  return B(tidy(en) || x.en, tidy(zh) || x.zh);
+}
+const MOST_SAID = 34;
+
+/** Why one application is where it is, in one line: what it needs from the owner, who has it, or that Odelia is on it. */
+export function why(a: Application, w: Workspace): Bi {
   const { empty, missing } = filingBlockers(a);
   if (a.status === "ready") return w.approvals.some(x => x.app === a.id) ? B("Waiting for your approval", "等待您批准") : B("Ready to approve", "可以批准了");
+  if (a.yours && missing.length) return a.yours === "insurance" ? B("Bought from an insurer, then uploaded here", "向保险公司购买后上传保单") : B("Your staff earn it with an approved course", "由员工通过认可的课程取得");
   if (missing.length || empty.length) {
-    const list = [...missing, ...empty].slice(0, 2);
-    return B(`Needs from you: ${list.map(x => x.en).join(", ")}${missing.length + empty.length > 2 ? " and more" : ""}`, `需要您提供：${list.map(x => x.zh).join("、")}${missing.length + empty.length > 2 ? " 等" : ""}`);
+    // two of them by name, the ones a name says plainly first, and the rest counted: a question is no name for anything
+    const all = [...missing, ...empty].map(x => ({ ...gist(x), asks: /[?？]\s*$/.test(x.en) || /…$|^(?:if|whether|does|do|is|are|has|have|will|did|can)\b/i.test(gist(x).en) })).filter((x, i, l) => l.findIndex(y => y.en === x.en) === i), named = all.filter(x => !x.asks).sort((x, y) => Number(x.en.includes(",")) - Number(y.en.includes(","))).slice(0, 2), more = all.length - named.length;
+    if (!named.length) return missing.length ? B(`Needs ${all.length} thing${all.length === 1 ? "" : "s"} from you`, `需要您提供 ${all.length} 项材料`) : B(`Needs ${all.length} answer${all.length === 1 ? "" : "s"} from you`, `需要您回答 ${all.length} 个问题`);
+    return B(`Needs from you: ${named.map(x => x.en).join(more ? ", " : " and ")}${more ? ` and ${more} more` : ""}`, `需要您提供：${named.map(x => x.zh).join(more ? "、" : "和")}${more ? ` 等 ${all.length} 项` : ""}`);
   }
   if (a.status === "review") return B(`With ${a.agency.en}`, `${a.agency.zh}审核中`);
   if (a.status === "filing") return B("Placetta's team is filing it", "快哉团队正在提交");
@@ -400,7 +482,8 @@ export function openingPath(s: Store, w: Workspace, today: string, ev: Evidence 
   const hinge: Hinge[] = ranked.filter((x, i) => i === 0 || (i === 1 && x.r.days.typical * 2 >= ranked[0].r.days.typical))
     .map(({ a, r }) => ({ app: a.id, name: a.name, agency: a.agency, days: r.days, timing: r.step.timing, ...(r.step.expedite ? { expedite: r.step.expedite } : {}) }));
   const range = far > 0 ? { fast: addDays(today, Math.min(fast, far)), slow: addDays(today, Math.max(slow, far)) } : null;
-  const out = { landing, blocker, guessed, basis, range, hinge, chain };
+  const ends = Object.fromEntries(apps.map(a => [a.id, finish.get(a.id)?.typical ?? 0]));
+  const out = { landing, blocker, guessed, basis, range, hinge, chain, ends };
   if (!s.plannedOpen) return { verdict: "no_date", slack: null, ...out };
   const slack = between(landing, s.plannedOpen);
   return { verdict: slack < 0 ? "late" : slack < 7 ? "tight" : "on_track", slack, ...out };
@@ -433,9 +516,12 @@ export function workspaceOpening(w: Workspace, today: string, ev: Evidence = {})
 export function workspaceEstimate(w: Workspace, today: string, ev: Evidence = {}): { date: string; store?: Store; path?: OpeningPath } | null {
   const o = workspaceOpening(w, today, ev);
   if (!o) return null;
-  // nothing confirmed yet (a country the registry doesn't hold): no date is counted from steps nobody has read
+  // nothing confirmed yet (a country the registry doesn't hold): no date is counted from steps nobody has read. A step
+  // told from the government's own page (`told`, src/world/facts.ts) says what that page says and is still not a form
+  // Placetta holds: a plan of told and unread steps has no date either (2026-12-23: Iceland's and South Korea's plans
+  // gained one told step and Home said "Opening around", counted from three steps nobody had read)
   const mine = o.store ? w.apps.filter(a => (o.store!.apps ?? []).includes(a.id)) : w.apps;
-  if (mine.length && mine.every(a => a.abstain)) return null;
+  if (mine.length && mine.every(a => a.abstain || a.told)) return null;
   return o.store ? { ...o, path: openingPath(o.store, w, today, ev) } : o;
 }
 

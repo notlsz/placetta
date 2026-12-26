@@ -1,0 +1,110 @@
+/* /refer, /giftcards and /giftcards/thanks (scripts/seo/rewards-pages.mjs, site/rewards.js). Airbnb's layout, the
+   site's own colors: one 3D picture, a large bold line, the range in grey, one wide solid button. Loaded after
+   government.css and before legal.css, so every list says its own direction and every <b> its own weight
+   (docs/LESSONS.md 2026-12-16, the legal pages' bare rules). */
+.gv .rw,.gv .gc{max-width:1040px;margin:0 auto;padding:24px max(20px,env(safe-area-inset-right,0px)) 96px max(20px,env(safe-area-inset-left,0px));box-sizing:border-box}
+.gv .rw-emo{display:block;width:120px;height:120px;margin:0 auto}
+/* the three programs: a switch at the top right, as Airbnb's link buttons sit */
+.gv .rw-top{display:flex;justify-content:flex-end;margin-bottom:8px}
+.gv .rw-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--tile)}
+.gv .rw-tabs button{height:40px;padding:0 18px;border:0;border-radius:999px;background:none;font:500 15px/1 var(--sans);color:var(--fg2);cursor:pointer}
+.gv .rw-tabs button[aria-selected="true"]{background:#FFFFFF;color:var(--fg);box-shadow:0 1px 3px rgba(20,20,19,.12)}
+.gv .rw-tabs button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.gv .rw-hero{display:flex;flex-direction:column;align-items:center;gap:0;padding:40px 0 24px;text-align:center}
+.gv .rw-hero h1,.gv .gc-hero-tx h1,.gv .gc-thanks h1{margin:28px 0 0;font:700 clamp(36px,5.6vw,60px)/1.05 var(--sans);letter-spacing:-.035em;color:var(--fg);text-wrap:balance}
+html[lang^="zh"] .gv .rw-hero h1,html[lang^="zh"] .gv .gc-hero-tx h1,html[lang^="zh"] .gv .gc-thanks h1{font-family:var(--zh,var(--sans));letter-spacing:0}
+.gv .rw-range{margin:18px 0 0;max-width:34em;font:400 20px/1.45 var(--sans);color:var(--fg2);text-wrap:balance}
+.gv .rw-also{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px 28px;margin:12px 0 0;padding:0;list-style:none}
+.gv .rw-also li{margin:0;padding:0;font:600 16px/1.5 var(--sans);color:var(--fg)}
+.gv .rw-go{width:min(560px,100%);height:64px;margin-top:36px;border-radius:12px;font-size:18px;font-weight:600}
+.gv .rw-h2{margin:72px 0 28px;font:600 28px/1.2 var(--sans);letter-spacing:-.02em;text-align:center}
+.gv .rw-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:0;padding:0;list-style:none}
+.gv .rw-steps li{display:flex;flex-direction:column;gap:10px;margin:0;padding:28px;border-radius:20px;background:var(--tile)}
+.gv .rw-steps li b{display:block;font:600 15px/1 var(--sans);color:var(--fg2)}
+.gv .rw-steps h3{margin:0;font-size:20px}
+.gv .rw-steps p{margin:0;font-size:16px;line-height:1.55;color:var(--fg2)}
+.gv .rw-fine{max-width:720px;margin:48px auto 0;color:var(--fg2)}
+.gv .rw-fine summary{cursor:pointer;font:500 15px/1.4 var(--sans);color:var(--fg)}
+.gv .rw-fine p{margin:12px 0 0;font-size:15px;line-height:1.6}
+
+/* the gift card itself: a solid color per design, the picture, the amount */
+.gv .gc-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;width:100%;max-width:420px;aspect-ratio:1.586;padding:24px 26px;border-radius:22px;box-sizing:border-box;background:#E8F0E3;box-shadow:0 1px 2px rgba(20,20,19,.06),0 18px 40px -18px rgba(20,20,19,.28);overflow:hidden;transition:background-color .25s}
+.gv .gc-card[data-design="travel"]{background:#E1ECF8}
+.gv .gc-card[data-design="thanks"]{background:#F7E7D9}
+.gv .gc-card[data-design="party"]{background:#F3E3F0}
+.gv .gc-card .rw-emo{position:absolute;right:18px;top:50%;width:46%;height:auto;margin:0;transform:translateY(-50%) rotate(-6deg)}
+.gv .gc-brand{position:relative;font:700 22px/1 var(--sans);letter-spacing:-.02em;color:var(--fg)}
+.gv .gc-amt{position:relative;font:700 40px/1 var(--sans);letter-spacing:-.03em;color:var(--fg)}
+.gv .gc-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:56px;padding:48px 0 24px}
+.gv .gc-hero-art{display:flex;justify-content:center}
+.gv .gc-hero-art .gc-card{transform:rotate(-3deg)}
+.gv .gc-hero-tx{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.gv .gc-hero-tx h1{margin:0}
+.gv .gc-hero-tx p{margin:0;max-width:30em;font-size:20px;line-height:1.5;color:var(--fg2)}
+.gv .gc-hero-tx .gv-btn{height:56px;padding:0 28px;border-radius:12px;font-size:17px;font-weight:600}
+.gv .gc-uses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:56px 0 0;padding:0;list-style:none}
+.gv .gc-uses li{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0;padding:28px 20px;border-radius:20px;background:var(--tile);text-align:center}
+.gv .gc-uses .rw-emo{width:72px;height:72px}
+.gv .gc-uses h2{margin:8px 0 0;font:500 19px/1.35 var(--sans);letter-spacing:-.01em}
+.gv .gc-uses p{margin:0;font-size:15px;line-height:1.5;color:var(--fg2)}
+
+/* buying: the card on the left follows every choice on the right */
+.gv .gc-buy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start;margin-top:88px;scroll-margin-top:96px}
+.gv .gc-preview{position:sticky;top:96px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.gv .gc-note-to{margin:0;max-width:26em;font:italic 400 18px/1.5 var(--serif);color:var(--fg2);text-align:center}
+.gv .gc-form{display:flex;flex-direction:column;gap:24px}
+.gv .gc-form fieldset{margin:0;padding:0;border:0;min-width:0}
+.gv .gc-form legend{margin:0 0 12px;padding:0;font:600 17px/1.3 var(--sans);color:var(--fg)}
+.gv .gc-designs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gv .gc-d{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:14px;background:var(--tile);cursor:pointer;text-align:center;font:500 13px/1.3 var(--sans);color:var(--fg2)}
+.gv .gc-d .rw-emo{width:44px;height:44px}
+.gv .gc-d:has(input:checked){background:#FFFFFF;color:var(--fg);box-shadow:inset 0 0 0 2px var(--fg)}
+.gv .gc-d:has(input:focus-visible),.gv .gc-a:has(input:focus-visible){outline:2px solid var(--sky);outline-offset:2px}
+.gv .gc-d input,.gv .gc-a input{position:absolute;opacity:0;pointer-events:none}
+.gv .gc-amts{display:flex;flex-direction:row;flex-wrap:wrap;gap:10px}
+.gv .gc-a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:84px;height:48px;padding:0 16px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--rule);background:#FFFFFF;cursor:pointer;font:600 16px/1 var(--sans);color:var(--fg)}
+.gv .gc-a:has(input:checked){box-shadow:inset 0 0 0 2px var(--fg)}
+.gv .gc-custom{display:flex;align-items:center;gap:6px;width:180px;height:48px;margin-top:10px;padding:0 14px;border-radius:12px;box-shadow:inset 0 0 0 2px var(--fg);background:#FFFFFF;box-sizing:border-box;font:600 18px/1 var(--sans)}
+.gv .gc-custom[hidden]{display:none}
+.gv .gc-custom input{width:100%;min-width:0;border:0;outline:none;background:none;font:600 18px/1 var(--sans);color:var(--fg)}
+.gv .gc-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.gv .gc-f{display:flex;flex-direction:column;gap:8px;min-width:0}
+.gv .gc-f span{font:500 14px/1.3 var(--sans);color:var(--fg2)}
+.gv .gc-f input,.gv .gc-f textarea{box-sizing:border-box;width:100%;min-width:0;padding:12px 14px;border:0;border-radius:12px;box-shadow:inset 0 0 0 1px var(--rule);background:#FFFFFF;font:400 16px/1.4 var(--sans);color:var(--fg);resize:vertical}
+.gv .gc-f input:focus-visible,.gv .gc-f textarea:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fg)}
+.gv .gc-pay{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:8px}
+.gv .gc-total{display:flex;flex-direction:column;gap:4px;margin:0}
+.gv .gc-total span{font:500 14px/1 var(--sans);color:var(--fg2)}
+.gv .gc-total b{font:700 30px/1 var(--sans);letter-spacing:-.02em;color:var(--fg)}
+.gv .gc-pay .gv-btn{height:56px;padding:0 28px;border-radius:12px;font-size:17px;font-weight:600}
+.gv .gc-pay .gv-btn[disabled]{opacity:.6;cursor:default}
+.gv .gc-err{margin:0;font:500 15px/1.4 var(--sans);color:#B42318}
+.gv .gc-note{margin:0;font-size:14px;line-height:1.5;color:var(--fg3)}
+
+/* the thank-you page */
+.gv .gc-thanks{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:56px;text-align:center}
+.gv .gc-thanks .gc-preview{position:static;width:100%}
+.gv .gc-preview .gc-card{width:min(420px,100%)}
+.gv .gc-thanks h1{margin-top:20px}
+.gv .gc-lead{margin:0;font-size:19px;line-height:1.5;color:var(--fg2)}
+.gv .gc-code{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:8px}
+.gv .gc-code[hidden]{display:none}
+.gv .gc-code code{padding:14px 20px;border-radius:12px;background:var(--tile);font:600 22px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;color:var(--fg)}
+.gv .gc-code .gv-btn{height:50px;border-radius:12px}
+
+@media (max-width:860px){
+  .gv .gc-hero,.gv .gc-buy{grid-template-columns:minmax(0,1fr);gap:32px}
+  .gv .gc-hero-tx{align-items:center;text-align:center}
+  .gv .gc-preview{position:static}
+  .gv .rw-steps,.gv .gc-uses{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .gv .rw-top{justify-content:center}
+  .gv .rw-tabs button{padding:0 14px;font-size:14px}
+  .gv .rw-range{font-size:18px}
+  .gv .gc-designs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gv .gc-row{grid-template-columns:minmax(0,1fr)}
+  .gv .gc-pay{flex-direction:column;align-items:stretch}
+  .gv .gc-amt{font-size:32px}
+}
+@media (prefers-reduced-motion:reduce){.gv .gc-card{transition:none}}

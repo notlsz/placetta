@@ -26,9 +26,11 @@ export const SOURCES = {
 const STATUSES = ["Worsening", "Unchanging", "Improving"];
 const text = (h) => h.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&apos;|&rsquo;/g, "'").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 
-/** OFAC's table: every program with the day it was last updated. Throws when the page isn't that table. */
+/** OFAC's table: every program with the day it was last updated. Throws when the page isn't that table.
+ *  The same table is read however its tags are written: after 2026-12-18 the page came minified, its attributes without
+ *  quotes and the links without hreflang, and the reader saw no row until 2026-12-23 (docs/LESSONS.md, 2026-12-23). */
 export function programsOn(html) {
-  const rows = [...html.matchAll(/<a href="(\/sanctions-programs-and-country-information\/[^"]+)" hreflang="en">([^<]+)<\/a>\s*<\/td>\s*<td[^>]*>(?:\s*<a[^>]*>)?\s*<time datetime="(\d{4}-\d{2}-\d{2})/g)]
+  const rows = [...html.matchAll(/<a\b[^>]*?\bhref="?(\/sanctions-programs-and-country-information\/[^"\s>]+)"?[^>]*>([^<]+)<\/a>\s*<\/td>\s*<td[^>]*>(?:\s*<a[^>]*>)?\s*<time\b[^>]*?\bdatetime="?(\d{4}-\d{2}-\d{2})/g)]
     .map((m) => ({ name: text(m[2]), url: "https://ofac.treasury.gov" + m[1], updated: m[3] }));
   if (rows.length < 10) throw new Error(`OFAC's page lists ${rows.length} programs: not the page it was`);
   if (rows.some((r) => r.name.length > 120 || /[<>{}]/.test(r.name) || /["'\s<>]/.test(r.url))) throw new Error("OFAC's page has a row that isn't a program's name and address");

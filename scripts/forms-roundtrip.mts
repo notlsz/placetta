@@ -15,6 +15,8 @@ import { FORMS } from "../src/forms/registry.ts";
 import { MAPS } from "../src/forms/maps/index.ts";
 import { fillForm, fillMapped, fillOfficial, valuesOf } from "../src/forms/fill.ts";
 import { readBack } from "../src/forms/readback.ts";
+import { packWith } from "../src/forms/pdfZip.ts";
+import { deflateSync } from "node:zlib";
 import { layout, pdfLibWriter, writeAnswers, type FormMap, type Spot, type Writer } from "../src/forms/boxes.ts";
 import { addressProblems } from "../src/forms/addressCheck.ts";
 import type { Field } from "../src/model.ts";
@@ -269,16 +271,16 @@ type Spec = { lines: string[]; expect: (pass: Pass, v: Record<string, string>) =
 const CODE: Record<string, Spec> = {
   "irs-ss4": {
     lines: ["l1", "l2", "l4a", "l4b", "l5a", "l5b", "l6", "l7a", "l7b", "l8a", "l8b", "l8c", "l9a", "l9b", "l10", "l11", "l12", "l13", "l15", "l16", "l17", "l18", "sign", "phone"],
-    // pass a: a foreign-owned single-member LLC (8a yes, 8c yes, 9a Other), 7b "Foreign", food service (16), never had
-    // an EIN (18 no); pass b: a corporation (8a no, 9a Corporation, Form 1120), retail (16), and an SSN on 7b
+    // pass a: a foreign-owned single-member LLC (8a yes, 8c yes, 9a Other), 7d "Foreign", food service (16), never had
+    // an EIN (18 no); pass b: a corporation (8a no, 9a Corporation, Form 1120), retail (16), and an SSN on 7d
     expect: (pass, v) => ({
-      f1_2: v.l1, f1_3: v.l2, "Line4ReadOrder[0].f1_5": v.l4a, "Line4ReadOrder[0].f1_6": v.l4b, f1_7: v.l5a, f1_8: v.l5b, f1_9: v.l6, f1_10: v.l7a,
+      f1_2: v.l1, f1_3: v.l2, "Line4ReadOrder[0].f1_5": v.l4a, "Line4ReadOrder[0].f1_6": v.l4b, f1_7: v.l5a, f1_8: v.l5b, f1_9: v.l6, f1_10: "", f1_11: v.l7a,
       // line 10 breaks at a space: "Tea shop" beside "(specify type)", the rest on the line below
-      f1_11: pass === "a" ? "Foreign" : "", f1_12: v.l8b, f1_21: v.l9b, f1_25: "Tea shop", f1_26: "serving milk tea and pastries",
-      f1_19: pass === "a" ? "Foreign-owned U.S. disregarded entity" : "", f1_16: pass === "b" ? "1120" : "",
+      f1_12: pass === "a" ? "Foreign" : "", f1_13: v.l8b, f1_22: v.l9b, f1_23: "", f1_24: "Tea shop", f1_25: "serving milk tea and pastries",
+      f1_20: pass === "a" ? "Foreign-owned U.S. disregarded entity-Form 5472" : "", f1_17: pass === "b" ? "1120" : "",
       f1_31: v.l11, f1_32: v.l12, f1_35: v.l13, f1_36: v.l15, f1_38: v.l17, f1_44: v.sign, f1_45: v.phone,
     }),
-    checks: pass => pass === "a" ? ["c1_1[0]", "c1_2[0]", "c1_3[15]", "c1_4[0]", "c1_6[5]", "c1_7[1]"] : ["c1_1[1]", "c1_2[1]", "c1_3[4]", "c1_4[0]", "c1_6[7]", "c1_7[1]"],
+    checks: pass => pass === "a" ? ["c1_2[0]", "c1_3[0]", "c1_4[15]", "c1_5[0]", "c1_7[5]", "c1_8[1]"] : ["c1_2[1]", "c1_3[1]", "c1_4[4]", "c1_5[0]", "c1_7[7]", "c1_8[1]"],
   },
   "cbp-5106": {
     lines: ["c1a", "c1b", "c1bn", "c1d", "c1g", "c1h", "c1i", "c2a1", "c2acity", "c2ast", "c2azip", "c2aiso", "c2atype", "c2c", "c2e", "c2f", "c3a", "c3b", "c3c", "c3e", "c3jpos", "c3jlast", "c3jfirst", "c3jphone", "c3jmail"],
@@ -344,6 +346,23 @@ for (const id of ids) {
     if (r) r.fails.push(fail); else results.push({ id, kind: "?", lines: 0, mapped: 0, unmapped: 0, writes: 0, fails: [fail] });
   }
 }
+/* The server packs a filled file with its runtime's own zlib (src/forms/pdfZip.ts): every mapped form once more that way.
+   The app's read-back (pdf-lib unpacks it) finds nothing wrong, and another reader (pdf.js) reads the same words off it
+   as off the file packed here before the swap. Last, because the swap holds for the rest of the process. */
+const packed: [string, Field[], string][] = [];
+const load = async (file: string) => new Uint8Array(readFileSync(`public/forms/${file}`)), readAs = async (pdf: Uint8Array) => (await textItems(pdf)).items.map(page => page.map(x => x.str).join(" ")).join("\n");
+for (const id of ids.filter(x => MAPS[x] && !CODE[x])) {
+  const form = FORMS.find(f => f.id === id)!, fields: Field[] = form.fields.map(f => ({ id: f.id, label: f.label, value: sample(form, f, "b") })), app = await fillForm(id, fields, load);
+  if (app) packed.push([id, fields, await readAs(app.pdf)]);
+}
+let natively = 0;
+packWith(await import("pdf-lib"), b => { natively++; return deflateSync(b); });
+for (const [id, fields, before] of packed) {
+  const r = results.find(x => x.id === id)!, n = natively, app = (await fillForm(id, fields, load))!;
+  if (natively === n) r.fails.push("[server's packing] nothing went through it: pdf-lib's insides changed (src/forms/pdfZip.ts)");
+  for (const x of (await readBack(id, app)).issues) r.fails.push(`[server's packing] the read-back finds ${x.id} ${x.kind}`);
+  if (await readAs(app.pdf) !== before) r.fails.push("[server's packing] another reader reads other words off it");
+}
 let bad = 0;
 for (const r of results) {
   const ok = !r.fails.length;
@@ -351,6 +370,13 @@ for (const r of results) {
   console.log(`${ok ? "ok  " : "FAIL"} ${r.id.padEnd(26)} ${r.kind.padEnd(19)} lines ${String(r.lines).padStart(2)}  mapped ${String(r.mapped).padStart(2)}  no place ${String(r.unmapped).padStart(2)}  writes checked ${r.writes}`);
   for (const f of r.fails.slice(0, 25)) console.log(`       ${f}`);
   if (r.fails.length > 25) console.log(`       … and ${r.fails.length - 25} more`);
+}
+// /why says how many official PDFs Odelia fills and how many answers were read back off them (scripts/seo/forms-count.json).
+// The numbers are a full run's own: `--count` writes them, and a page that claims more than this run did fails the run.
+if (!only.length) {
+  const did = { forms: new Set(results.filter(r => !r.fails.length).map(r => MAPS[r.id]?.pdf ?? r.id)).size, answers: results.filter(r => !r.fails.length).reduce((n, r) => n + r.writes, 0) }, at = "scripts/seo/forms-count.json";
+  if (argv.includes("--count")) { writeFileSync(at, JSON.stringify(did) + "\n"); console.log(`${at}: ${did.forms} PDFs, ${did.answers} answers read back`); }
+  else { const said = JSON.parse(readFileSync(at, "utf8")); if (said.forms > did.forms || said.answers > did.answers) { bad++; console.log(`FAIL /why claims ${said.forms} PDFs and ${said.answers} answers; this run read back ${did.answers} on ${did.forms}. Run npm run test:forms -- --count, then npm run seo.`); } }
 }
 console.log(`\n${results.length - bad} of ${results.length} forms filled and read back correctly${pngDir ? `; filled PDFs and pages in ${pngDir}` : ""}`);
 if (bad) process.exitCode = 1;

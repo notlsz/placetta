@@ -1,6 +1,7 @@
 /* Placetta's own MCP server, the tools (supabase/functions/mcp/ serves them; scripts/build-agent.mjs bundles this file
    into supabase/functions/mcp/tools.js). Read only: each tool reads one workspace, the one the caller's token belongs
-   to, which the server looks up from the token and never from the arguments. Nothing here writes, files, pays or sends.
+   to, which the server looks up from the token and never from the arguments. Nothing here writes, files, pays or sends:
+   request_order returns the row an order would add, and the server saves it (ORDER_TOOLS).
    Pure: the workspace, its filings and today's date come in; plain JSON goes out. */
 
 import type { Workspace, Status, Store } from "./model";
@@ -11,6 +12,7 @@ import { appealById, daysLeft, NOT_A_LAW_FIRM, ROUTE_NAME } from "./appeals/inde
 import { countryOf, visaAnswer } from "./visas";
 import { MAJOR, majorAnswer } from "./licenses";
 import { PUBLISHED_PRICES, PRICE_SUMMARY } from "./publishedPrices";
+import { agentQuote, agentOrder, QuoteError, type QuoteInput, type OrderInput } from "./agentQuote";
 
 export type Scope = "status" | "deadlines" | "readiness" | "plan" | "filings";
 export const SCOPES: Scope[] = ["status", "deadlines", "readiness", "plan", "filings"];
@@ -36,6 +38,8 @@ const OUT: Record<string, unknown> = {
   visa_routes: obj({ country: { type: "string" }, purpose: { type: "string" }, covered: { type: "boolean" }, routes: arr, answer: { type: "string" }, sources: arr, note: { type: "string" } }),
   regulated_license: obj({ covered: { type: "boolean" }, license: { type: "string" }, agency: { type: "string" }, answer: { type: "string" }, not_covered_yet: { type: "string" }, sources: arr, known: arr, note: { type: "string" } }),
   pricing: obj({ currency: { type: "string" }, prices: arr, summary: { type: "string" }, free_to_start: { type: "boolean" }, source: { type: "string" }, note: { type: "string" } }),
+  quote: obj({ quote_id: { type: "string" }, issued: { type: "string" }, valid_until: { type: "string" }, currency: { type: "string" }, business: { type: "string" }, place: { type: "string" }, stores: { type: "integer" }, billing: { type: "string" }, store_plan: { type: "object" }, licenses: arr, totals: { type: "object" }, when_charged: { type: "object" }, timeline: { type: "object" }, order: { type: "object" }, terms: { type: "string" }, note: { type: "string" } }),
+  request_order: obj({ order_ref: { type: "string" }, status: { type: "string" }, quote_id: { type: "string" }, company: { type: "string" }, business: { type: "string" }, place: { type: "string" }, stores: { type: "integer" }, billing: { type: "string" }, totals: { type: "object" }, charged_today_usd: { type: "number" }, start_url: { type: "string" }, what_happens_next: { type: "array", items: { type: "string" } }, a_person_must: { type: "string" } }),
   start_plan: obj({ start_url: { type: "string" }, business: { type: "string" }, place: { type: "string" }, permits: { type: "integer" }, known_agency_fees_usd: { type: "number" }, free_to_start: { type: "boolean" }, a_person_must: { type: "string" }, what_happens_next: { type: "array", items: { type: "string" } }, prices: { type: "string" }, note: { type: "string" } }),
   filing_status: obj({ as_of: { type: "string" }, which: { type: "string" }, total: { type: "integer" }, filings: arr, next_cursor: { type: "string" } }),
   status_timeline: obj({ as_of: { type: "string" }, total: { type: "integer" }, filings: arr, next_cursor: { type: "string" } }),
@@ -47,7 +51,10 @@ const app_id = { type: "string", maxLength: 120, description: "An application's 
 /** Tools that read no workspace: the registry (permits, visas, regulated licenses), the published prices and the start
  *  link. Anyone may call them without a token; every other tool needs the customer's sign-in. This is how an AI agent
  *  that has never heard of Placetta finds out what a business needs, what it costs, and where its person starts. */
-export const PUBLIC_TOOLS: ReadonlySet<string> = new Set(["plan_preview", "visa_routes", "regulated_license", "pricing", "start_plan"]);
+export const PUBLIC_TOOLS: ReadonlySet<string> = new Set(["plan_preview", "visa_routes", "regulated_license", "pricing", "quote", "request_order", "start_plan"]);
+/** The one tool that writes: an agent's order for its person, added as a plan request (src/agentQuote.ts, agentOrder).
+ *  The server (supabase/functions/mcp/logic.ts) saves it; runMcpTool never does. It files, signs and charges nothing. */
+export const ORDER_TOOLS: ReadonlySet<string> = new Set(["request_order"]);
 /** Where a person starts: the app, with the line they would have typed. */
 export const START_ORIGIN = "https://www.placetta.com";
 const PARTNER_CODE = /^[A-Z2-9]{8}$/;
@@ -74,6 +81,12 @@ export const TOOLS = [
   { name: "pricing", scope: "plan" as Scope, title: "Placetta's prices",
     description: "What Placetta costs, exactly as its website publishes it: the store plan, each new license (charged only when the agency approves it), renewals outside the plan, and the free plan preview. Use it to tell a person what they would pay before giving them a start link. Needs no sign-in.",
     inputSchema: { type: "object", properties: { lang }, additionalProperties: false } },
+  { name: "quote", scope: "plan" as Scope, title: "Priced quote for an agent's buyer",
+    description: "A priced quote for one business in a US city, for one or more stores: every license it needs with Placetta's fee, when that fee is charged (when the agency approves it), the agency's own fee and typical time, the store plan, first-year totals, the projected opening date, a quote id valid 30 days and a start link. Use it when your person or your company is buying licensing work. Nothing is charged today. Needs no sign-in.",
+    inputSchema: { type: "object", properties: { business: { type: "string", maxLength: 120, description: "What the business is, e.g. 'bubble tea shop'" }, place: { type: "string", maxLength: 120, description: "City and state, e.g. 'San Gabriel, CA'" }, stores: { type: "integer", minimum: 1, maximum: 500, description: "How many stores in that place (default 1). 10 or more on the plan: every new license is included." }, billing: { type: "string", enum: ["year", "month"], description: "Store plan billing: year (default, $149 a store a month billed yearly) or month ($179, cancel anytime)" }, opening: { type: "string", description: "Planned opening date, YYYY-MM-DD (optional)" }, partner_code: { type: "string", maxLength: 8, description: "A Placetta partner's 8-character code (optional)" }, lang }, required: ["business", "place"], additionalProperties: false } },
+  { name: "request_order", scope: "plan" as Scope, title: "Order Placetta for a business",
+    description: "Places an order with Placetta for the business your person represents, from a quote's inputs: Placetta's team confirms it with the contact by email, the business signs up through start_url (free, no card), and Odelia prepares each application. It files, signs and charges nothing: the business approves every filing, each license is charged only when the agency approves it, and the store plan is charged when the business checks out. Ask your person before you call it, and give the contact email of someone at the business who agreed to be contacted. Needs no sign-in.",
+    inputSchema: { type: "object", properties: { business: { type: "string", maxLength: 120, description: "What the business is, e.g. 'bubble tea shop'" }, place: { type: "string", maxLength: 120, description: "City and state, e.g. 'San Gabriel, CA'" }, stores: { type: "integer", minimum: 1, maximum: 500, description: "How many stores (default 1)" }, billing: { type: "string", enum: ["year", "month"], description: "Store plan billing (default year)" }, opening: { type: "string", description: "Planned opening date, YYYY-MM-DD (optional)" }, company: { type: "string", maxLength: 200, description: "The business's name" }, contact_email: { type: "string", maxLength: 200, description: "Email of the person at the business who approves the work" }, contact_name: { type: "string", maxLength: 120, description: "Their name (optional)" }, agent: { type: "string", maxLength: 120, description: "Who is ordering: your product or company name (optional)" }, note: { type: "string", maxLength: 500, description: "Anything Placetta's team should know (optional)" }, partner_code: { type: "string", maxLength: 8, description: "A Placetta partner's 8-character code (optional)" }, lang }, required: ["business", "place", "company", "contact_email"], additionalProperties: false } },
   { name: "start_plan", scope: "plan" as Scope, title: "Start with Placetta",
     description: "A link for the person to open, to start with Placetta for one business in one US city. The tool creates nothing and contacts no one: the person signs up themselves (free, no card), their permit plan is ready in their own workspace, Odelia prepares each application, and nothing is filed or charged without their approval. Give the person the link; never open it or sign up for them. Needs no sign-in.",
     inputSchema: { type: "object", properties: { business: { type: "string", maxLength: 120, description: "What the business is, e.g. 'bubble tea shop'" }, place: { type: "string", maxLength: 120, description: "City and state, e.g. 'Flushing, NY'" }, partner_code: { type: "string", maxLength: 8, description: "A Placetta partner's 8-character code, if the person came through a partner (optional)" }, lang }, required: ["business", "place"], additionalProperties: false } },
@@ -93,7 +106,7 @@ export const TOOLS = [
 // (https://developers.openai.com/apps-sdk/build/auth); every tool needs the OAuth scope of its own name
 // A public tool (PUBLIC_TOOLS) answers from Placetta's registry and price list alone, so it also says "noauth": an
 // assistant calls it before anyone signs in (Claude's lazy authentication, ChatGPT's mixed auth).
-].map(t => ({ ...t, outputSchema: OUT[t.name], annotations: { ...READ, title: t.title },
+].map(t => ({ ...t, outputSchema: OUT[t.name], annotations: ORDER_TOOLS.has(t.name) ? { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true, title: t.title } : { ...READ, title: t.title },
   securitySchemes: [...(PUBLIC_TOOLS.has(t.name) ? [{ type: "noauth" as const }] : []), { type: "oauth2" as const, scopes: [t.scope] }] }));
 
 /** A tool or resource error the caller can fix. code is stable for clients (Stripe and Linear style): not_found,
@@ -139,7 +152,7 @@ const storeFor = (w: Workspace, appId?: string) => (appId ? (w.stores ?? []).fin
 
 /** Runs one tool on the caller's workspace. Unknown arguments are refused (a workspace id among them: the token
  *  decides the workspace). */
-export function runMcpTool(name: string, args: Record<string, unknown>, ctx: { workspace: { name: string; state: unknown }; filings: FilingRow[]; events?: EventRow[]; today: string }): unknown {
+export function runMcpTool(name: string, args: Record<string, unknown>, ctx: { workspace: { name: string; state: unknown }; filings: FilingRow[]; events?: EventRow[]; today: string; order?: { ref: string; clientId: string; userAgent?: string } }): unknown {
   const tool = TOOLS.find(t => t.name === name);
   if (!tool) throw new ToolError(`No tool named ${name}.`, "unknown_tool");
   const allowed = Object.keys(tool.inputSchema.properties);
@@ -188,6 +201,16 @@ export function runMcpTool(name: string, args: Record<string, unknown>, ctx: { w
       summary: PRICE_SUMMARY[i], free_to_start: true, source: `${START_ORIGIN}/#pricing`,
       note: L === "zh" ? "以上为快哉官网公布的价格。机构收取的规费另计，见 plan_preview。" : "Placetta's published prices. Agency fees are separate and paid to the agency; plan_preview lists them.",
     };
+  }
+  if (name === "quote") {
+    try { return agentQuote(args as QuoteInput, today); } catch (e) { if (e instanceof QuoteError) throw new ToolError(e.message, e.code); throw e; }
+  }
+  if (name === "request_order") {
+    // the server passes the order's ref, row id and caller (supabase/functions/mcp/logic.ts); a bare call can't order
+    const o = (ctx as { order?: { ref: string; clientId: string; userAgent?: string } }).order;
+    if (!o) throw new ToolError("Ordering through this server isn't open yet. Give your person the start_url from quote or start_plan.", "orders_off");
+    try { return agentOrder(args as OrderInput, { today, ref: o.ref, clientId: o.clientId, via: "mcp", userAgent: o.userAgent }); }
+    catch (e) { if (e instanceof QuoteError) throw new ToolError(e.message, e.code); throw e; }
   }
   if (name === "start_plan") {
     const business = String(args.business ?? "").trim().slice(0, 120), place = String(args.place ?? "").trim().slice(0, 120);

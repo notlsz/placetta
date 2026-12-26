@@ -1,4 +1,4 @@
-/* Placetta in 35 languages, on the website and in the app (src/locale.ts loads this file; site/hant.js is its sibling
+/* Placetta in 36 languages, on the website and in the app (src/locale.ts loads this file; site/hant.js is its sibling
    for 繁體中文). English and Chinese are written by hand; for the other 32, what's on screen is read against the catalog
    of the screens' English (scripts/i18n-catalog.mjs, /i18n/catalog.json) and each template's translation is put in
    its place, numbers and names kept where they were. A template not yet translated is asked of the server
@@ -21,7 +21,7 @@
     ["zh-CN", "简体中文", "Chinese (Simplified)"], ["zh-TW", "繁體中文", "Chinese (Traditional)"], ["da", "Dansk", "Danish"],
     ["nl", "Nederlands", "Dutch"], ["en-US", "English (United States)", "English (United States)"], ["fil", "Filipino", "Filipino"],
     ["fi", "Suomi", "Finnish"], ["fr-FR", "Français (France)", "French (France)"], ["de-DE", "Deutsch (Deutschland)", "German (Germany)"],
-    ["gu", "ગુજરાતી", "Gujarati"], ["ha", "Hausa", "Hausa"], ["hi-IN", "हिन्दी (भारत)", "Hindi (India)"],
+    ["el", "Ελληνικά", "Greek"], ["gu", "ગુજરાતી", "Gujarati"], ["ha", "Hausa", "Hausa"], ["hi-IN", "हिन्दी (भारत)", "Hindi (India)"],
     ["id-ID", "Bahasa Indonesia (Indonesia)", "Indonesian (Indonesia)"], ["it-IT", "Italiano (Italia)", "Italian (Italy)"],
     ["ja-JP", "日本語 (日本)", "Japanese (Japan)"], ["kn", "ಕನ್ನಡ", "Kannada"], ["ko-KR", "한국어 (대한민국)", "Korean (South Korea)"],
     ["ml", "മലയാളം", "Malayalam"], ["mr", "मराठी", "Marathi"], ["nb", "Norsk bokmål", "Norwegian Bokmål"],
@@ -315,7 +315,7 @@
     ".pl-locale-pop{position:fixed;z-index:1000;width:320px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px;border-radius:18px;background:#fff;color:#0F1B33;box-shadow:0 1px 2px rgba(15,27,51,.06),0 16px 48px rgba(15,27,51,.16);text-align:start}",
     ".pl-locale-q{display:block;box-sizing:border-box;width:100%;height:40px;margin:0 0 6px;padding:0 14px;border:0;border-radius:12px;background:#F4F5F7;color:#0F1B33;font:inherit;font-size:14.5px;outline:none}",
     ".pl-locale-q:focus{box-shadow:0 0 0 2px rgba(15,27,51,.2)}",
-    ".pl-locale-list{position:relative;list-style:none;margin:0;padding:0;max-height:min(340px,52vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}",
+    ".pl-locale-list{position:relative;list-style:none;margin:0;padding:0;max-height:min(340px,52vh);max-height:min(340px,52svh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}",
     ".pl-locale-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:6px 12px;border-radius:10px;cursor:pointer}",
     ".pl-locale-list li.hi,.pl-locale-list li:hover{background:#F4F5F7}",
     ".pl-locale-list li[aria-selected=true]{font-weight:500}.pl-locale-list li svg{flex:none}",
@@ -323,8 +323,9 @@
     ".pl-locale-ln b{font-weight:inherit}.pl-locale-ln span{color:#5B6378}.pl-locale-ln small{flex-basis:100%;font-size:12.5px;color:#9AA1AE}",
     ".pl-locale-none{padding:12px;color:#5B6378;font-size:14px}",
     /* a page without its own place for it: the foot of its footer, on the right, at the footer's own width */
-    ".pl-locale-foot{display:flex;justify-content:flex-end;box-sizing:border-box;width:100%;margin:0 auto;padding:20px 24px 28px}",
+    ".pl-locale-foot{display:flex;flex:0 0 100%;grid-column:1/-1;justify-content:flex-end;box-sizing:border-box;width:100%;margin:0 auto;padding:20px 24px 28px}",
     "@media (max-width:720px){.pl-locale-foot{justify-content:flex-start;padding:16px 20px 24px}}",
+    ".pl-locale-in{padding:12px 0 0}",
   ].join("\n");
   (function () { var st = document.createElement("style"); st.setAttribute("data-pl-rtl", ""); st.setAttribute("data-pl-locale", ""); st.textContent = BASE_CSS; (document.head || root).appendChild(st); })();
 
@@ -555,7 +556,11 @@
     // a page with no place of its own for the picker (About, Help, the guides, the legal pages): the foot of its footer
     if (!els.length && !document.querySelector("[data-no-locale-picker]")) {
       var foot = document.querySelector("body > footer, footer.site, footer");
-      if (foot && !foot.closest("#root")) { var d = document.createElement("div"); d.className = "pl-locale-foot"; var m = document.createElement("div"); m.setAttribute("data-locale-picker", ""); d.appendChild(m); foot.appendChild(d); els = [m]; }
+      // in the footer's own column where it has one, so the page's last line ends on the edge its first line does: it hung at the
+      // window's edge, 336px outside the page on a wide screen
+      if (foot && !foot.closest("#root")) {
+        var col = foot.querySelector(":scope > .lw, :scope > .wrap, :scope > .ctr"), d = document.createElement("div"); d.className = col ? "pl-locale-foot pl-locale-in" : "pl-locale-foot"; var m = document.createElement("div"); m.setAttribute("data-locale-picker", ""); d.appendChild(m); (col || foot).appendChild(d); els = [m];
+      }
     }
     for (var i = 0; i < els.length; i++) mount(els[i]);
   }

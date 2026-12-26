@@ -10,11 +10,13 @@ import { DEST } from "../../../supabase/functions/file/destinations.ts";
 import { accountOf } from "../../../supabase/functions/file/accounts.ts";
 import { defaultDeps, launcher, opener, type OpenOpts } from "./browsers.ts";
 import { checkEnv, missingLines } from "./env.ts";
+import { signerFrom } from "./signed.ts";
 import { LiveViews, ancestorsOf } from "./live.ts";
 import { FilerLabeler, FilerModel } from "./model.ts";
 import { Router, usableSeats } from "./llm.ts";
 import { PLAYBOOKS, playbookFor } from "./playbooks.ts";
 import { nearestForm, type Outline } from "./nearest.ts";
+import type { Lexicon } from "./mold.ts";
 import { checkAll, findingsOf, probeDue, probesOf } from "./probe.ts";
 import { ParkLot, type Route, Worker, type Session } from "./run.ts";
 import { dbKey, SupabaseStore } from "./store.ts";
@@ -23,6 +25,9 @@ import { startServer, type Health } from "./server.ts";
 import { KeyLock } from "./heal.ts";
 import { cardsOn } from "./card.ts";
 import { Waker } from "./wake.ts";
+import { Web } from "./web.ts";
+import { hostIs } from "../../../supabase/functions/_shared/public_host.ts";
+import { lookup } from "node:dns/promises";
 import { FilerStatusModel, runStatusCheck, sessionPage, type StatusModel, type StatusStore } from "./status.ts";
 
 /** The destination's tenant path, other hosts and start page, from destinations.ts like its host. */
@@ -64,6 +69,8 @@ export const keepAwakeDue = (o: { open: number; views: number; publicUrl: string
 export const settings = () => ({
   dryRun: process.env.FILER_DRY_RUN === "1", twoKey: Number(process.env.FILER_TWO_KEY ?? "10"),
   maxSteps: 80, maxMs: 15 * 60_000, holdMs: 20 * 60_000, pollMs: 5000,
+  // the countdown before the final Submit, in her pill (run.ts beforeSubmit): Stop or Take control keeps it from going in
+  submitGraceMs: Math.max(0, Math.min(30, Number(process.env.FILER_SUBMIT_GRACE_S ?? 5) || 0)) * 1000,
   // "Show Odelia how": the person has 30 minutes to file while Odelia watches (the run's limit is maxMs + holdMs + 5)
   teachMs: 30 * 60_000,
   // A playbook written from the agency's guide runs before anyone has watched it on the live site, and every run of an
@@ -93,6 +100,8 @@ export async function statusOnce(store: StatusStore, open: (host?: string) => Pr
 }
 
 export const VERSION = "2026-11-05";
+/** The commit this container was built from, as Render gives it: what deploy-filer.yml waits to see. */
+export const COMMIT = /^[0-9a-f]{40}$/.test(process.env.RENDER_GIT_COMMIT ?? "") ? process.env.RENDER_GIT_COMMIT!.slice(0, 9) : null;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -100,15 +109,18 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   assertNotRoot();
   const env = checkEnv(process.env);
   for (const w of env.warnings) console.warn("filer:", w);
+  const signer = signerFrom(process.env, env.publicUrl);
   const live = new LiveViews(env.publicUrl, Date.now, ancestorsOf(process.env.FILER_APP_ORIGINS));
-  const health: Health = { env, started: new Date().toISOString(), version: VERSION, playbooks: PLAYBOOKS.length, probes: probesOf().length,
+  const health: Health = { env, started: new Date().toISOString(), version: VERSION, commit: COMMIT, playbooks: PLAYBOOKS.length, probes: probesOf().length,
     lastHeartbeat: null, lastHeartbeatError: null, lastClaim: null, lastProbe: null, probeDrift: null, running: 0 };
   // A wake (POST /wake) cuts the slots' idle wait short and beats at once, so the app sees the worker live within seconds.
   let nudges: (() => void)[] = [];
   const nap = (ms: number) => new Promise<void>((r) => { const t = setTimeout(go, ms); function go() { clearTimeout(t); nudges = nudges.filter((x) => x !== go); r(); } nudges.push(go); });
   let onWake = () => { for (const go of [...nudges]) go(); };
   const waker = new Waker((process.env.FILER_SECRET ?? "").trim(), () => onWake());
-  startServer(Number(process.env.PORT ?? "10000"), () => health, live, waker);
+  // her own browser for the chat (web.ts), once the worker has its keys
+  let web: Web | null = null;
+  startServer(Number(process.env.PORT ?? "10000"), () => health, live, waker, signer, { web: () => web, secret: (process.env.FILER_SECRET ?? "").trim() });
   if (!env.ok) {
     // Fail safe: no key, no filing. The server stays up so /healthz says what's missing, and Render's health check fails.
     for (const l of missingLines(env)) console.error("filer:", l);
@@ -118,7 +130,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const store0 = new SupabaseStore(process.env.SUPABASE_URL!, dbKey(process.env));
   const beat = async () => {
     try {
-      await store0.heartbeat({ version: VERSION, browser: env.browser, live_view: live.on || env.remote || env.browser === "browserbase", slots: slots(process.env),
+      await store0.heartbeat({ version: VERSION, commit: COMMIT, browser: env.browser, live_view: live.on || env.remote || env.browser === "browserbase", slots: slots(process.env),
         playbooks: PLAYBOOKS.length, running: health.running, nightly_check: health.lastProbe, nightly_drift: health.probeDrift,
         // whether every filing stops at the agency's final submit, so the team can see from the database that a dry run is on
         dry_run: process.env.FILER_DRY_RUN === "1", two_key: Number(process.env.FILER_TWO_KEY ?? "10") });
@@ -169,16 +181,29 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
     return library.list;
   };
+  // The words confirmed filings proved mean an approved line, for a page nobody has filed (mold.ts sight): read the same way.
+  // Without them (a database older than the function) she still fills the boxes asked in an approved line's own words.
+  let words: { at: number; map: Lexicon } = { at: 0, map: new Map() };
+  const lexicon = async () => {
+    if (Date.now() - words.at > 15 * 60_000) {
+      const map = await store0.lexicon().catch((e) => { console.error("filer: lexicon", e instanceof Error ? e.message : e); return null; });
+      words = { at: Date.now(), map: map ?? words.map };
+    }
+    return words.map;
+  };
   const lock = new KeyLock();
   // a run waiting on a person parks its browser here and frees its slot for the next filing (run.ts ParkLot)
   const park = new ParkLot(4, (p) => live.close(p.liveToken));
   const open = counted(opener(defaultDeps(process.env)), runs);
+  // pages the chat asks for: a browser that keeps no recording where one is set up (browsers.ts). FILER_WEB=0 turns it off
+  if (process.env.FILER_WEB !== "0") web = new Web({ open: () => open("", { unrecorded: true }), live, local: !env.remote, max: Math.min(6, Math.max(1, Number(process.env.FILER_WEB_PAGES ?? "2") || 2)),
+    guard: (host) => hostIs(host, async (h) => (await lookup(h, { all: true })).map((a) => a.address)), log: (l) => console.warn("filer:", l) });
   const loop = async () => {
     const store = new SupabaseStore(process.env.SUPABASE_URL!, dbKey(process.env, () => undefined));
     // one router per slot: its filing steps and teach mode's labels share the order and which seats are sitting out
     const router = new Router();
-    const w = new Worker({ store, model: new FilerModel(router), open, portalOf: (id) => DEST[id]?.portal ?? null,
-      routeOf, altOf, playbookOf: playbookFor, analogOf: async (w) => nearestForm(w, PLAYBOOKS, await learned()), lock, park, labeler: new FilerLabeler(router).label, live, cards: cardsOn(process.env), ...settings() });
+    const w = new Worker({ signer, store, model: new FilerModel(router), open, portalOf: (id) => DEST[id]?.portal ?? null,
+      routeOf, altOf, playbookOf: playbookFor, analogOf: async (w) => nearestForm(w, PLAYBOOKS, await learned()), lexiconOf: lexicon, lock, park, labeler: new FilerLabeler(router).label, live, cards: cardsOn(process.env), ...settings() });
     for (;;) {
       try {
         health.running++;

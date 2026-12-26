@@ -28,6 +28,10 @@ jobs:
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 45
     env: { HOOK: "${{ secrets.VERCEL_DEPLOY_HOOK }}" }
+    outputs:
+      deployed: ${{ steps.deploy.outputs.deployed }}
+      last: ${{ steps.deploy.outputs.last }}
+      head: ${{ steps.deploy.outputs.head }}
     steps:
       - name: Is it turned on?
         id: on
@@ -59,6 +63,7 @@ jobs:
           wait=$(( at + 1800 - $(date +%s) ))
           if [ "$wait" -gt 0 ]; then echo "Last deploy was under 30 minutes ago: waiting ${wait}s."; sleep "$wait"; git fetch -q origin main && git checkout -q origin/main; head=$(git rev-parse HEAD); fi
           curl -fsS -X POST "$HOOK" > /dev/null
+          echo "last=$last" >> "$GITHUB_OUTPUT"; echo "head=$head" >> "$GITHUB_OUTPUT"
           echo "$head" > .site-deployed/sha; date +%s > .site-deployed/at
           echo "deployed=1" >> "$GITHUB_OUTPUT"
           echo "Deployed $head to Vercel." >> "$GITHUB_STEP_SUMMARY"
@@ -68,3 +73,21 @@ jobs:
         with:
           path: .site-deployed
           key: site-deployed-${{ github.run_id }}
+  # A deploy hook makes no GitHub deployment, so indexnow.yml's deployment_status trigger never fires for these deploys:
+  # from 2026-12-12 to 12-18 no engine was told of a single new or changed page (the state hubs, the five languages, the
+  # retitled forms). Tell them here, once the build has had time to go live: only the sitemap entries changed since the
+  # last deploy (scripts/indexnow.mjs). It never fails.
+  indexnow:
+    needs: deploy
+    if: needs.deploy.outputs.deployed == '1'
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { fetch-depth: 0, ref: "${{ needs.deploy.outputs.head }}" }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - name: Give the build time to go live
+        run: sleep 900
+      - run: node scripts/indexnow.mjs ${{ needs.deploy.outputs.last && format('--base {0}', needs.deploy.outputs.last) || '' }}
+        continue-on-error: true

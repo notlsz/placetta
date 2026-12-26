@@ -1,9 +1,13 @@
-import { asPrinted } from "./printable";
+import { pdfLib } from "./pdfZip";
+import { breath } from "../breath";
 import { addressProblems } from "./addressCheck";
 import type { Field } from "../model";
 import { formById } from "./registry";
 import { MAPS } from "./maps";
-import { pdfLibWriter, writeAnswers, type FormMap, type Spot, type Writer } from "./boxes";
+import { pdfLibWriter, writeAnswers, type FormMap } from "./boxes";
+import { CODE_LINES, traced, type How, type Wrote } from "./coded";
+import { fillBytes } from "./fillBytes";
+export { CODE_ROOM } from "./coded";
 import { BY_HAND } from "../guard";
 
 /* Fills the official PDF itself: the agency's own form, downloaded from the agency (federal forms are public domain),
@@ -11,76 +15,6 @@ import { BY_HAND } from "../guard";
    numbers stay blank for the signer to write by hand. The PDF and pdf-lib load only when a form is filled.
    Every fill also keeps what it wrote on which line, so the filled copy can be read back and checked against the
    answers (./readback.ts). The app, the server (agent-run, through the agent's bundle) and the tests run this same code. */
-
-type Put = { text: (name: string, v: string) => void; check: (name: string) => void };
-const norm = (s: string) => s.trim().toLowerCase();
-const yes = (v: string) => /^(y|yes|是|true)$/i.test(v.trim());
-const no = (v: string) => /^(n|no|否|false)$/i.test(v.trim());
-const SECRET = /\b\d{3}-?\d{2}-?\d{4}\b|\b9\d{2}-?[78]\d-?\d{4}\b/;   // SSN or ITIN shapes
-
-/** IRS Form SS-4 (Rev. December 2025): every field name checked against the printed line it sits on. */
-function ss4(v: Record<string, string>, put: Put) {
-  const P = "topmostSubform[0].Page1[0].";
-  const T: Record<string, string> = { l1: "f1_2", l2: "f1_3", l5a: "f1_7", l5b: "f1_8", l6: "f1_9", l7a: "f1_10", l8b: "f1_12", l9b: "f1_21", l11: "f1_31", l12: "f1_32", l13: "f1_35", l15: "f1_36", l17: "f1_38", sign: "f1_44", phone: "f1_45" };
-  for (const [k, f] of Object.entries(T)) if (v[k]) put.text(P + f + "[0]", v[k]);
-  if (v.l4a) put.text(P + "Line4ReadOrder[0].f1_5[0]", v.l4a);
-  if (v.l4b) put.text(P + "Line4ReadOrder[0].f1_6[0]", v.l4b);
-  if (v.l7b && !SECRET.test(v.l7b)) put.text(P + "f1_11[0]", v.l7b);   // "Foreign" or an EIN; never an SSN or ITIN
-  if (v.l8a) { if (yes(v.l8a)) put.check(P + "c1_1[0]"); else if (no(v.l8a)) put.check(P + "c1_1[1]"); }
-  if (v.l8c) { if (yes(v.l8c)) put.check(P + "c1_2[0]"); else if (no(v.l8c)) put.check(P + "c1_2[1]"); }
-  const e = norm(v.l9a ?? "");
-  if (e.startsWith("partnership")) put.check(P + "c1_3[2]");
-  else if (e.startsWith("corporation")) { put.check(P + "c1_3[4]"); const m = /(\d{4}[a-z-]*)/i.exec(v.l9a); put.text(P + "f1_16[0]", m ? m[1] : "1120"); }
-  else if (e.startsWith("sole")) put.check(P + "c1_3[0]");
-  else if (e) { put.check(P + "c1_3[15]"); put.text(P + "f1_19[0]", v.l9a.replace(/^other\s*[:(-]?\s*/i, "").replace(/\)$/, "")); }
-  // the type goes on the short blank beside the box (about 11 characters at its size, whole words) and runs on to the
-  // line below; it used to be cut at 18 characters, which ran past the blank ("Started a new m" showed, "ilk" didn't)
-  if (v.l10) {
-    put.check(P + "c1_4[0]");
-    const words = v.l10.trim().split(/\s+/);
-    let first = "";
-    while (words.length && (first ? first + " " + words[0] : words[0]).length <= 11) first = first ? first + " " + words.shift() : words.shift()!;
-    if (first) put.text(P + "f1_25[0]", first);
-    if (words.length) put.text(P + "f1_26[0]", words.join(" "));
-  }
-  const a = norm(v.l16 ?? "");
-  const ACT: [RegExp, number][] = [[/health/, 0], [/agent|broker/, 1], [/construction/, 2], [/rental|leasing/, 3], [/transport|warehous/, 4], [/accommodation|food/, 5], [/wholesale/, 6], [/retail/, 7], [/real estate/, 8], [/manufactur/, 9], [/finance|insurance/, 10]];
-  // "Other: ..." is Other, whatever words its activity holds ("Other: Food safety consulting" isn't food service)
-  const hit = /^other\b/.test(a) ? undefined : ACT.find(([r]) => r.test(a));
-  if (hit) put.check(P + `c1_6[${hit[1]}]`); else if (a) { put.check(P + "c1_6[11]"); put.text(P + "f1_37[0]", v.l16.replace(/^other\s*[:(-]?\s*/i, "")); }
-  if (v.l18) { if (yes(v.l18)) put.check(P + "c1_7[0]"); else if (no(v.l18)) put.check(P + "c1_7[1]"); }
-}
-
-/** CBP Form 5106 (06/26): blocks 1 to 3, by the form's own field names. */
-function cbp5106(v: Record<string, string>, put: Put) {
-  const P0 = "topmostSubform[0].#subform[0].", P1 = "topmostSubform[0].#subform[1].";
-  put.check(P0 + "ActionType[1]");   // notification of identification number
-  if (v.c1a) put.text(P0 + "Importer[0]", v.c1a);
-  const t = norm(v.c1b ?? "");
-  if (t.includes("request")) put.check(P0 + "CBPReq[0]");
-  else if (t.includes("ein") || v.c1bn) { put.check(P0 + "CheckIRS[0]"); if (v.c1bn && /^\d{2}-?\d{7}$/.test(v.c1bn.trim())) put.text(P0 + "IRS[0]", v.c1bn.trim()); }
-  if (v.c1d) { put.check(P0 + "ONE_C[0]"); put.text(P0 + "DIVName[0]", v.c1d); }
-  const co: Record<string, string> = { corporation: "Company[4]", partnership: "Company[0]", llc: "Company[1]", "sole proprietorship": "Company[2]" };
-  const c = co[norm(v.c1g ?? "")]; if (c) put.check(P0 + c);
-  const en: Record<string, string> = { "1-4 per year": "Entries[0]", "5-24 per year": "Entries[1]", "25 or more per year": "Entries[2]" };
-  const n = en[norm(v.c1h ?? "")]; if (n) put.check(P0 + n);
-  if (/importer/i.test(v.c1i ?? "")) put.check(P0 + "Utilized[4]");
-  if (/consignee/i.test(v.c1i ?? "")) put.check(P0 + "Utilized[0]");
-  const T0: Record<string, string> = { c2a1: "Address[0]", c2acity: "City[0]", c2ast: "State[0]", c2azip: "Zip[0]", c2aiso: "CountryISOCode[0]" };
-  for (const [k, f] of Object.entries(T0)) if (v[k]) put.text(P0 + f, k === "c2a1" ? v[k].slice(0, 32) : k === "c2ast" ? v[k].slice(0, 2).toUpperCase() : v[k]);
-  const ty: Record<string, string> = { "corporate office": "TypeofResidence[1]", warehouse: "TypeofResidence[2]", "retail location": "TypeofResidence[7]", "office building": "TypeofResidence[3]", "business service center": "TypeofResidence[4]" };
-  const r = ty[norm(v.c2atype ?? "")]; if (r) put.check(P0 + r);
-  const T1: Record<string, string> = { c2c: "PhoneNumber[0]", c2e: "Email[0]", c2f: "Website[0]", c3a: "BusinessDescription[0]", c3b: "NAICSCode[0]", c3c: "DUNSNumber[0]", c3e: "Year[0]", c3jpos: "CompanyPosition[1]", c3jlast: "Name[6]", c3jfirst: "Name[5]", c3jphone: "DirectPhoneNumber[1]", c3jmail: "DirectEmail[1]" };
-  for (const [k, f] of Object.entries(T1)) if (v[k]) put.text(P1 + f, k === "c3b" ? v[k].replace(/\D/g, "").slice(0, 6) : k === "c3e" ? v[k].replace(/\D/g, "").slice(0, 4) : k === "c3jlast" || k === "c3jfirst" ? v[k].slice(0, 25) : v[k]);
-}
-
-const FILL = { ss4, cbp5106 };
-/** The lines a code-filled form reads (by field id), and the answers it cuts to fit a box (the rest doesn't show). */
-const CODE_LINES: Record<keyof typeof FILL, string[]> = {
-  ss4: ["l1", "l2", "l4a", "l4b", "l5a", "l5b", "l6", "l7a", "l7b", "l8a", "l8b", "l8c", "l9a", "l9b", "l10", "l11", "l12", "l13", "l15", "l16", "l17", "l18", "sign", "phone"],
-  cbp5106: ["c1a", "c1b", "c1bn", "c1d", "c1g", "c1h", "c1i", "c2a1", "c2acity", "c2ast", "c2azip", "c2aiso", "c2atype", "c2c", "c2e", "c2f", "c3a", "c3b", "c3c", "c3e", "c3jpos", "c3jlast", "c3jfirst", "c3jphone", "c3jmail"],
-};
-export const CODE_ROOM: Record<string, Record<string, number>> = { cbp5106: { c2a1: 32, c3jlast: 25, c3jfirst: 25 } };
 
 /** "By hand": the line is answered, and the signer writes it on the printed copy (src/guard.ts, where the check before
  *  approval reads it too). It counts as filled, and nothing is printed in that box. */
@@ -131,13 +65,13 @@ const FORMS_BASE = import.meta.env?.MODE === "single" ? "forms/" : `${import.met
  *  ("pdf/…", the SS-4 and CBP 5106, filled by code above). null when Placetta doesn't fill this form itself. */
 export function pdfFile(formId: string): string | null {
   const form = formById(formId);
-  if (form?.fill) return form.fill === "ss4" ? "pdf/irs-fss4.pdf" : "pdf/cbp-5106.pdf";
+  if (form?.fill) return form.fill === "ss4" ? "pdf/irs-fss4-2026-12.pdf" : "pdf/cbp-5106.pdf";
   return MAPS[formId]?.pdf ?? null;
 }
 /** Gets an agency PDF's bytes by its file name (pdfFile). null when this place can't get it. */
 export type LoadPdf = (file: string) => Promise<Uint8Array | null>;
 const INLINE: Record<string, () => Promise<string>> = {
-  "pdf/irs-fss4.pdf": () => import("./pdf/irs-fss4.pdf?inline").then(m => m.default as string),
+  "pdf/irs-fss4-2026-12.pdf": () => import("./pdf/irs-fss4-2026-12.pdf?inline").then(m => m.default as string),
   "pdf/cbp-5106.pdf": () => import("./pdf/cbp-5106.pdf?inline").then(m => m.default as string),
 };
 const fromDataUrl = (dataUrl: string) => {
@@ -158,58 +92,11 @@ export const loaderWith = (own?: LoadPdf): LoadPdf => (own ? async file => (awai
 
 /* ------------------------------ what each line writes ------------------------------ */
 
-/** One thing a fill wrote on the form, with the line (field id) it came from (null: written every time, like the
- *  "new registration" box), and whether the PDF had that box (ok). The read-back checks each one (./readback.ts). */
-export type Wrote = (
-  | { kind: "text"; name: string; v: string }
-  | { kind: "check"; name: string }
-  | { kind: "radio"; name: string; v: string }
-  | { kind: "choice"; name: string; v: string }
-  | { kind: "draw"; at: Spot; v: string }
-) & { id: string | null; ok?: boolean };
-type Sink = Required<Pick<Writer, "text" | "check" | "radio" | "choice">> & { draw?: Writer["draw"] };
-
-/** Runs a form's fill (its code, or its box map) into a sink. */
-function runFill(formId: string, values: Record<string, string>, s: Sink): void {
-  const form = formById(formId);
-  if (form?.fill) {
-    // the PDF's boxes take Latin-1: curly quotes and dashes become straight ones, anything else it can't print is left out
-    // (and what a keyboard types that it prints another way first: full-width digits, …, odd spaces: src/forms/printable.ts)
-    const latin = (v: string) => asPrinted(v).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
-    FILL[form.fill](values, { text: (n, v) => { s.text(n, latin(v)); }, check: n => { s.check(n); } });
-    return;
-  }
-  const map = MAPS[formId];
-  if (map) writeAnswers(map, values, s);
-}
-/** A sink that writes nothing (or passes through to the real one) and keeps a list of every write, in order. */
-function recorder(out: Wrote[], inner?: Sink): Sink {
-  const rec = (w: Wrote, ok: boolean) => { out.push({ ...w, ok }); return ok; };
-  return {
-    text: (name, v) => rec({ kind: "text", name, v, id: null }, inner ? inner.text(name, v) : true),
-    check: name => rec({ kind: "check", name, id: null }, inner ? inner.check(name) : true),
-    radio: (name, v) => rec({ kind: "radio", name, v, id: null }, inner ? inner.radio(name, v) : true),
-    choice: (name, v) => rec({ kind: "choice", name, v, id: null }, inner ? inner.choice(name, v) : true),
-    draw: (at, v) => rec({ kind: "draw", at, v, id: null }, inner ? !!inner.draw?.(at, v) : true),
-  };
-}
-/** Every write a fill makes, each with the line it came from. Worked out without a PDF: fill once with every answer,
- *  then once without each answer in turn; the writes that go away were that answer's. Works the same for the code
- *  fills (SS-4, CBP 5106) and the box maps, whatever splits or picks a line uses. */
-export function linesOf(formId: string, values: Record<string, string>): Wrote[] {
-  const dry = (v: Record<string, string>) => { const out: Wrote[] = []; runFill(formId, v, recorder(out)); return out; };
-  const all = dry(values);
-  const key = (x: Wrote) => JSON.stringify({ ...x, id: null, ok: null });
-  const owner: (string | null)[] = all.map(() => null);
-  for (const id of Object.keys(values)) {
-    const rest = { ...values };
-    delete rest[id];
-    const left = new Map<string, number>();
-    for (const x of dry(rest)) left.set(key(x), (left.get(key(x)) ?? 0) + 1);
-    all.forEach((x, i) => { const k = key(x), n = left.get(k) ?? 0; if (n) left.set(k, n - 1); else owner[i] ??= id; });
-  }
-  return all.map((x, i) => ({ ...x, id: owner[i] }));
-}
+export type { Wrote } from "./coded";
+/** How this form is filled: by code (the registry says which), or by its box map. */
+const howOf = (formId: string): How => { const code = formById(formId)?.fill; return code ? { code } : { map: MAPS[formId] }; };
+/** Every write a fill makes, each with the line it came from (./coded.ts, traced). */
+export const linesOf = (formId: string, values: Record<string, string>): Wrote[] => traced(howOf(formId), values);
 /** The lines this form puts somewhere on its PDF (by field id). An answer to any other line isn't printed anywhere. */
 export function placedLines(formId: string): Set<string> {
   const form = formById(formId);
@@ -230,37 +117,19 @@ export async function fillForm(formId: string, fields: Field[], load: LoadPdf = 
   if (!file) return null;
   const bytes = await load(file);
   if (!bytes) throw new Error(`The official ${formById(formId)?.form ?? formId} PDF didn't load.`);
-  const { PDFDocument, StandardFonts } = await import("pdf-lib");
-  const form = formById(formId), map = MAPS[formId];
+  await breath();   // each step below is heavy: on the server the instance has to be able to hear between them (src/breath.ts)
+  const how = howOf(formId), map = MAPS[formId];
   const values = valuesOf(fields), skipped: string[] = [];
   // an address the agency doesn't accept on its line never goes on the agency's form (the app and Odelia already say why)
-  if (map && !form?.fill) for (const p of addressProblems(map.form, values)) { delete values[p.field]; skipped.push(p.field); }
-  const tagged = linesOf(formId, values);
-  const real: Wrote[] = [];
-  let pdf: Uint8Array;
-  if (form?.fill) {
-    const doc = await PDFDocument.load(bytes);
-    const f = doc.getForm();
-    const font = await doc.embedFont(StandardFonts.Helvetica);
-    // the same writer as the mapped forms: a box this revision doesn't have is skipped, and a long answer shrinks to fit its box
-    runFill(formId, values, recorder(real, pdfLibWriter(f, doc, font) as Sink));
-    pdf = await doc.save();
-  } else {
-    const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
-    const f = doc.getForm();
-    const font = await doc.embedFont(StandardFonts.Helvetica);
-    runFill(formId, values, recorder(real, pdfLibWriter(f, doc, font) as Sink));
-    // XFA forms (the IRS's and Arizona's) would show their own empty copy in Acrobat; drop it so the filled boxes show.
-    try { f.deleteXFA(); } catch { /* no XFA */ }
-    try { f.updateFieldAppearances(); } catch { /* a box with an odd font keeps its own look */ }
-    pdf = await doc.save();
-  }
+  if (map && !how.code) for (const p of addressProblems(map.form, values)) { delete values[p.field]; skipped.push(p.field); }
+  const tagged = traced(how, values);
+  const { pdf, wrote: real } = await fillBytes(bytes, how, values);
   // the dry run and the real one write the same things in the same order: the real one says which boxes the PDF had
   return { pdf, wrote: tagged.map((x, i) => ({ ...x, ok: real[i]?.ok ?? false })), values, skipped };
 }
 
 export async function fillMapped(bytes: Uint8Array, map: FormMap, fields: Field[]): Promise<{ pdf: Uint8Array; filled: Set<string> }> {
-  const { PDFDocument, StandardFonts } = await import("pdf-lib");
+  const { PDFDocument, StandardFonts } = await pdfLib();
   const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
   const form = doc.getForm();
   const font = await doc.embedFont(StandardFonts.Helvetica);
@@ -288,7 +157,7 @@ export const signSpotOf = (formId: string) => formById(formId)?.sign ?? MAPS[for
 export async function stampSignature(pdfBytes: Uint8Array, png: Uint8Array, formId: string, today = new Date()): Promise<Uint8Array | null> {
   const spot = signSpotOf(formId);
   if (!spot) return null;
-  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { PDFDocument, StandardFonts, rgb } = await pdfLib();
   const doc = await PDFDocument.load(pdfBytes);
   const page = doc.getPages()[spot.page];
   if (!page) return null;

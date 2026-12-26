@@ -1,5 +1,5 @@
 /* The languages Placetta talks in. The agent writes and speaks in any of them, and the screens show in it: English and
-   Chinese are the app's own words; the other 32 are translated on screen by /locale.js (src/locale.ts, site/locale.js,
+   Chinese are the app's own words; the other 33 are translated on screen by /locale.js (src/locale.ts, site/locale.js,
    which keeps the same list: scripts/locale-test.mjs checks they match). Saved in this browser. */
 
 export type Speak = { code: string; native: string; en: string };
@@ -18,6 +18,7 @@ export const LANGUAGES: Speak[] = [
   { code: "fi", native: "Suomi", en: "Finnish" },
   { code: "fr-FR", native: "Français (France)", en: "French (France)" },
   { code: "de-DE", native: "Deutsch (Deutschland)", en: "German (Germany)" },
+  { code: "el", native: "Ελληνικά", en: "Greek" },
   { code: "gu", native: "ગુજરાતી", en: "Gujarati" },
   { code: "ha", native: "Hausa", en: "Hausa" },
   { code: "hi-IN", native: "हिन्दी (भारत)", en: "Hindi (India)" },

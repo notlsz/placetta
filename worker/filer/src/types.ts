@@ -30,11 +30,14 @@ export type Login = { username: string; password: string; host: string };
 export type Act =
   | { action: "fill"; selector: string; field?: string; fact?: string; login?: "username" | "password"; person?: string; ask?: boolean; card?: CardPart; /** the part of the approved date or phone number typed here (derive.ts): a replay writes that part again for the field as it is then */ part?: string }
   | { action: "select"; selector: string; field?: string; fact?: string; option?: string; ask?: boolean; /** No to an optional-information question (run.ts answerNo checked it first) */ optOut?: boolean; part?: string }
-  | { action: "check"; selector: string; on: boolean }
+  | { action: "check"; selector: string; on: boolean; /** the approved line this choice answers (mold.ts answeredBy); without one, the choice is the model's again for every business */ field?: string }
   | { action: "click"; selector: string; submit?: boolean }
   | { action: "upload"; selector: string; attachment: string };
 
-export type TraceStep = Act & { url: string; heading: string; at: number; handback?: boolean };
+/** What a recorded step also keeps, for the next filing of the form (mold.ts), all of it the agency's words: q, the
+ *  question the control asked; on a press, what the page still held empty (left) and whether the press moved the page on
+ *  (moved); n, how many filings carried the step out, and idle, how many since then never met it. */
+export type TraceStep = Act & { url: string; heading: string; at: number; handback?: boolean; q?: string; left?: string[]; moved?: boolean; n?: number; idle?: number };
 
 export type Skill = {
   id?: string; key: string; name: string; enabled: boolean; uses: number; fails_in_a_row: number;
@@ -50,4 +53,6 @@ export type Result =
   | { kind: "review"; message: Bi; trace: TraceStep[] }
   | { kind: "stopped"; trace: TraceStep[] }
   /** Inside a run only (run.ts makeAccount): the business's account is made; the filing carries on signed in. */
-  | { kind: "account_made"; trace: TraceStep[] };
+  | { kind: "account_made"; trace: TraceStep[] }
+  /** Inside a run only (run.ts cast): the page the model was asked about is behind her; the mold carries on. */
+  | { kind: "patched"; trace: TraceStep[]; note?: string };

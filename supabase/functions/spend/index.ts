@@ -35,6 +35,7 @@
 //                                         unused: the card is canceled and the charge refunded; unsure: frozen, and the
 //                                         team checks with the agency.
 import { decide, isGovernment, policyProblems, DEFAULT_POLICY, SPEND_CATEGORIES, type Purchase, type SpendCategory, type SpendPolicy } from "../../../src/spend.ts";
+import { CARD_NAME } from "../_shared/stripe_catalog.ts";
 import { apForward, cardLimit, cardParams, feeAuthority, filerCard, issuingOn, STRIPE_VERSION, type Authority } from "../_shared/issuing.ts";
 import { admin, audit, HttpError, ok, readBody, requireAccess, requireUser, serve, text, uuidParam, type L10n } from "./shared.ts";
 
@@ -99,7 +100,7 @@ async function fundAndIssue(r: Row, holder: string, label: L10n): Promise<Row> {
   if (!file) return await fail("there's no card on file for the business.", "企业没有登记银行卡。");
   const pi = await stripe("payment_intents", {
     amount: String(r.amount_cents), currency: "usd", customer: file.customer, payment_method: file.pm, off_session: "true", confirm: "true",
-    description: `Agency fee to ${r.payee}, paid by Placetta (${label.en})`.slice(0, 200), "metadata[purchase_id]": r.id, "metadata[workspace_id]": ws,
+    description: `Agency fee to ${r.payee}, paid by Placetta (${label.en})`.slice(0, 200), statement_descriptor_suffix: CARD_NAME, "metadata[purchase_id]": r.id, "metadata[workspace_id]": ws,
     ...(r.filing_id ? { "metadata[filing_id]": r.filing_id } : {}),
   }, "POST", `spend-charge-${r.id}`).catch(() => null);
   if (!pi || pi.status !== "succeeded") return await fail("the card on file was declined, so nothing was paid.", "登记的银行卡被拒，未付款。");

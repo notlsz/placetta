@@ -6,7 +6,7 @@
    npm run test:turn */
 import { B } from "../src/bi";
 import type { Application, Approval, Deadline } from "../src/model";
-import { docsMissing, focus, ledger, nextLine, shownStatus, stepRow, stepSay, waitLine, waitsOn } from "../src/turn";
+import { docsMissing, focus, ledger, ledgerCounts, LEDGER_KEYS, nextLine, shownStatus, stepRow, stepSay, waitLine, waitsOn } from "../src/turn";
 
 let pass = 0, fail = 0;
 const ok = (c: unknown, m: string, d?: unknown) => { if (c) { pass++; console.log("ok   " + m); } else { fail++; console.log("FAIL " + m + (d === undefined ? "" : " " + JSON.stringify(d))); } };
@@ -95,6 +95,12 @@ console.log("\n# Every license on one line (Dec 9, round 2: name, time left, nex
 {
   const rows = ledger(ws(), today);
   eq(rows.map(r => r.app.id).sort(), apps.map(a => a.id).sort(), "every license is one row, none twice, none left out");
+  // the summary over the table (Dec 17): five counts that add up to every license, each license in one place
+  const n = ledgerCounts(rows);
+  eq(LEDGER_KEYS.reduce((sum, k) => sum + n[k.g], 0), apps.length, "the five counts over the table add up to every license");
+  eq(LEDGER_KEYS.map(k => k.g).join(), "done,agency,odelia,waiting,you", "the bar runs from approved to the owner's own turn");
+  eq(ledgerCounts([...rows, { ...rows[0], key: "again" }])[rows[0].group], n[rows[0].group], "a license with two steps of the owner's is counted once");
+  ok(LEDGER_KEYS.every(k => k.en.trim() && k.zh.trim()), "each count is named in both languages");
   eq(rows[0].app.id, llc.id, "the first row is the step to do now: the LLC's articles");
   ok(rows.every(r => r.now.en.trim() && r.now.zh.trim()), "every row says its next step in both languages", rows.filter(r => !r.now.zh.trim()).map(r => r.app.id));
   const er = rows.find(r => r.app.id === ein.id)!;

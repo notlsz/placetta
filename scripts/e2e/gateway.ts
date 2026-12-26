@@ -1,4 +1,4 @@
-// A stand-in for the Supabase gateway at http://127.0.0.1:54321 and the edge runtime behind it:
+// A stand-in for the Supabase gateway at http://127.0.0.1:24321 and the edge runtime behind it:
 //   /rest/v1/*         PostgREST (the JWT decides the role, as on Supabase)
 //   /auth/v1/*         the few GoTrue endpoints the functions use: the user from a JWT, admin get/delete user,
 //                      MFA factors, invite and OTP (no-ops that record what would have been emailed)
@@ -10,7 +10,7 @@
 import type postgres from "npm:postgres@3.4.5";
 import { ROOT, verifyJwt } from "./infra.ts";
 
-export const GATEWAY = "http://127.0.0.1:54321";
+export const GATEWAY = "http://127.0.0.1:24321";
 type Handler = (req: Request) => Response | Promise<Response>;
 export const handlers = new Map<string, Handler>();
 export const fnErrors: string[] = [];
@@ -232,7 +232,7 @@ async function storage(req: Request, path: string): Promise<Response> {
 
 /* ------------------------------ the gateway ------------------------------ */
 
-export function startGateway(sql: Sql, restPort: number) {
+export function startGateway(sql: Sql, restPort: number, /** the real auth server, when one runs (scripts/e2e/signin.ts) */ authUrl?: string) {
   const handler = async (req: Request): Promise<Response> => {
     const u = new URL(req.url);
     inflight++;
@@ -241,7 +241,14 @@ export function startGateway(sql: Sql, restPort: number) {
         const headers = new Headers(req.headers);
         if (!headers.get("authorization") && headers.get("apikey")) headers.set("authorization", `Bearer ${headers.get("apikey")}`);
         headers.delete("host");
-        const res = await fetch(`http://127.0.0.1:${restPort}${u.pathname.slice("/rest/v1".length)}${u.search}`, { method: req.method, headers, body: req.body, redirect: "manual" });
+        const body = req.body ? await req.arrayBuffer() : undefined, go = () => fetch(`http://127.0.0.1:${restPort}${u.pathname.slice("/rest/v1".length)}${u.search}`, { method: req.method, headers, body, redirect: "manual" });
+        // PostgREST closes a connection nobody has used for 30 seconds; one closed as it is picked up again is asked afresh
+        const res = await go().catch((e) => { if (/connection (reset|closed)|broken pipe/i.test(String((e as Error)?.cause ?? e))) return go(); throw e; });
+        return new Response(res.body, { status: res.status, headers: res.headers });
+      }
+      if (authUrl && u.pathname.startsWith("/auth/v1/")) {
+        const headers = new Headers(req.headers); headers.delete("host");
+        const res = await fetch(`${authUrl}${u.pathname.slice("/auth/v1".length)}${u.search}`, { method: req.method, headers, body: req.body, redirect: "manual" });
         return new Response(res.body, { status: res.status, headers: res.headers });
       }
       if (u.pathname.startsWith("/auth/v1/")) return await auth(sql, req, u.pathname.slice("/auth/v1".length));
@@ -270,6 +277,6 @@ export function startGateway(sql: Sql, restPort: number) {
       return new Response("not found", { status: 404 });
     } finally { inflight--; }
   };
-  const server = realServe({ hostname: "127.0.0.1", port: 54321, onListen: () => {} }, handler);
+  const server = realServe({ hostname: "127.0.0.1", port: 24321, onListen: () => {} }, handler);
   return { stop: () => server.shutdown() };
 }

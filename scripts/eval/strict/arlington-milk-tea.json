@@ -89,8 +89,8 @@
       "verified": true,
       "fee": null,
       "source": "https://vec.virginia.gov/node/382",
-      "quote": "The fastest and easiest way to register is through iFile/iReg .",
-      "read": "2026-10-21",
+      "quote": "The fastest and easiest way to register is through ESS .",
+      "read": "2026-12-24",
       "match": "\\bva-vec\\b|unemployment",
       "agencyMatch": "employment commission"
     },

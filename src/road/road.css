@@ -1,0 +1,117 @@
+/* The store as it will open (src/road/RoadView.tsx): what is next in words, the store itself, and one bar under it. */
+.rd-sec { margin: 36px 0 8px; }
+.rd-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.rd-head .sd-h { margin: 0; }
+.rd-stores { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rd-stores button { height: 34px; padding: 0 14px; border: 0; border-radius: 99px; background: none; font: inherit; font-size: 13.5px; line-height: 1; color: var(--ink2); cursor: pointer; }
+.rd-stores button:hover { color: var(--ink); }
+.rd-stores button[aria-pressed="true"] { background: rgba(var(--e), .07); color: var(--ink); }
+.rd-wait { height: clamp(514px, calc(42vw + 148px), 688px); }
+.rd { position: relative; margin: 4px 0 28px; --rd-you: #E0A03C; --rd-blue: #5F8DBE; --rd-deep: #4D73A3; --rd-rest: rgba(var(--e), .12); }
+.rd-stage { position: relative; height: clamp(360px, 42vw, 540px); margin-top: 14px; overflow: hidden; border-radius: 18px; background: #C9C3B9; isolation: isolate; }
+.rd-host { position: absolute; inset: 0; overflow: clip; touch-action: pan-y; }   /* clip, not hidden: wider than the stage on purpose, and nothing may scroll it */
+.rd-tags { position: absolute; inset: 0; pointer-events: none; }
+.rd-tags > * { pointer-events: auto; }
+/* a photograph and what is drawn and written on it, all in its own pixels; stage.ts lays it on the stage */
+.rd-cam { position: absolute; top: 0; left: 0; width: 1640px; height: 1080px; transform-origin: 0 0; user-select: none; -webkit-user-select: none; }
+.rd-pic { position: absolute; inset: 0; display: block; width: 1640px; height: 1080px; max-width: none; pointer-events: none; }
+.rd-behind { position: absolute; max-width: none; height: auto; filter: brightness(1.14) saturate(.94) blur(1.1px); pointer-events: none; }
+.rd-pens { position: absolute; inset: 0; width: 1640px; height: 1080px; overflow: visible; fill: none; stroke-width: 2.1; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
+.rd-clear { position: absolute; inset: 0; pointer-events: none; }
+.rd-sign, .rd-menu, .rd-paper { position: absolute; top: 0; left: 0; transform-origin: 0 0; overflow: hidden; pointer-events: none; backface-visibility: hidden; }
+.rd-sign, .rd-menu { display: flex; align-items: center; justify-content: center; font-family: var(--serif); line-height: 1; white-space: nowrap; color: #FFF7E9; }
+.rd-sign { letter-spacing: .01em; text-shadow: 0 0 14px rgba(255, 233, 196, .5), 0 3px 2px rgba(10, 16, 26, .5); }
+.rd-menu { color: #FBEFD9; text-shadow: 0 0 16px rgba(255, 226, 182, .35); }
+.rd-sign[data-real="false"], .rd-menu[data-real="false"] { color: rgba(74, 96, 120, .85); text-shadow: none; }
+.rd-paper { box-sizing: border-box; padding: 30px 24px; display: flex; flex-direction: column; color: #2B2E33; }
+.rd-paper[data-real="false"] { color: #2C6BC4; }
+.rd-paper-t { font-family: var(--serif); font-size: 31px; line-height: 35px; letter-spacing: -.01em; }
+.rd-paper-f { margin-top: 12px; font-size: 16px; line-height: 21px; opacity: .8; }
+.rd-paper-l { margin-top: auto; font-size: 17px; line-height: 22px; font-weight: 500; }
+/* over it: the way back to the whole room and which day it is, on one line; under it, its street and whose map it is */
+.rd-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 112px; background: linear-gradient(to top, rgba(8, 10, 14, .54), rgba(8, 10, 14, .3) 46%, transparent); pointer-events: none; }
+.rd-over { position: absolute; z-index: 2; top: 14px; left: 14px; right: 14px; height: 36px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.rd-over > * { pointer-events: auto; }
+.rd-back, .rd-day { height: 36px; border-radius: 99px; background: var(--card); box-shadow: 0 1px 2px rgba(8, 10, 14, .12), 0 8px 24px -10px rgba(8, 10, 14, .42); }
+.rd-back, .rd-day button { border: 0; font: inherit; font-size: 13px; line-height: 1; font-weight: 500; color: var(--ink); white-space: nowrap; cursor: pointer; }
+.rd-back { padding: 0 15px; }
+.rd-day { display: flex; align-items: center; gap: 2px; padding: 3px; margin-left: auto; }
+.rd-day button { height: 30px; padding: 0 13px; border-radius: 99px; background: none; color: var(--ink2); transition: background .2s ease, color .2s ease; }
+.rd-day button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+.rd-back:focus-visible, .rd-day button:focus-visible { outline: 2px solid var(--rd-deep); outline-offset: 2px; }
+.rd-at, .rd-from { position: absolute; z-index: 1; bottom: 14px; line-height: 18px; color: #fff; }
+.rd-at { left: 14px; max-width: calc(100% - 300px); display: flex; align-items: center; gap: 12px; height: 48px; pointer-events: none; }
+.rd-tell { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding-left: 4px; }
+.rd-tell > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-see { flex: none; width: 68px; height: 48px; padding: 0; border: 2px solid #fff; border-radius: 11px; overflow: hidden; background: none; box-shadow: 0 6px 18px -6px rgba(8, 10, 14, .6); cursor: pointer; pointer-events: auto; }
+.rd-see img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
+.rd-see:hover img { transform: scale(1.06); }
+.rd-see:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.rd-street { font-size: 14px; font-weight: 500; }
+.rd-key { font-size: 12.5px; opacity: .86; }
+.rd-from { right: 18px; display: flex; flex-direction: column; align-items: flex-end; font-size: 11.5px; opacity: .86; white-space: nowrap; }
+.rd-from a { color: inherit; text-decoration: none; }
+.rd-from a:hover { text-decoration: underline; }
+
+/* the store somebody is planning, over its list (Ahead.tsx): the picture, and on it the field its name is typed in. It lies on
+   a photograph, so it is the same white in the dark */
+.rd-ahead { height: clamp(236px, 40vw, 340px); margin: 22px 0 0; }
+.rd-ahead::after { height: 88px; background: linear-gradient(to top, rgba(8, 10, 14, .46), rgba(8, 10, 14, .2) 52%, transparent); }
+.rd-ahead input.rd-name { position: absolute; z-index: 2; left: 14px; bottom: 14px; box-sizing: border-box; width: 236px; max-width: calc(100% - 124px); height: 44px; padding: 0 18px; border: 0; border-radius: 99px; font: inherit; font-size: 16px; font-weight: 500; line-height: 1; color: #161512; }
+/* the sign-in pages lay glass over every field of theirs, by a longer name than this one's */
+.gate .gate-card .rd-ahead input.rd-name:not([type="checkbox"]):not([type="radio"]) { background: #fff; box-shadow: 0 1px 2px rgba(8, 10, 14, .12), 0 8px 24px -10px rgba(8, 10, 14, .42); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rd-ahead input.rd-name::placeholder { color: #77736B; font-weight: 400; opacity: 1; }
+.rd-ahead input.rd-name:focus { outline: 2px solid #4D73A3; outline-offset: 2px; }
+.rd-ahead .rd-from { bottom: 27px; }
+
+/* what is next, in words, and the one thing to do about it */
+.rd-now { display: grid; grid-template-columns: minmax(0, 1fr) 148px; align-items: center; gap: 12px 24px; min-height: 76px; }   /* the button's column stays when there is no button */
+.rd-tx { display: grid; min-width: 0; }
+.rd-say { grid-area: 1 / 1; min-width: 0; }
+.rd-room { visibility: hidden; }   /* the other licenses' words: they only hold the height */
+.rd-tx .rd-k { margin: 0 0 2px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--rd-deep); }
+.rd-tx .rd-k[data-state="you"] { color: var(--warm); }
+.rd-tx .rd-k[data-state="later"] { color: var(--ink2); }
+.rd-tx .rd-t { margin: 0; font-family: var(--serif); font-size: 24px; line-height: 30px; font-weight: 400; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.rd-line { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--ink2); text-wrap: pretty; }
+.rd-now > .pill { justify-self: end; }
+.rd-now > .pill.ink { padding: 0 18px; }
+
+/* each license's name, where it lives */
+.rd-pin { position: absolute; z-index: 1; top: 0; left: 0; display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0; border: 0; background: none; font: inherit; visibility: hidden; opacity: 0; transition: opacity .25s ease, visibility .25s; will-change: transform; cursor: pointer; }
+.rd-pin span { display: block; max-width: 292px; padding: 6px 11px; border-radius: 10px; background: var(--card); box-shadow: 0 1px 2px rgba(8, 10, 14, .1), 0 8px 22px -10px rgba(8, 10, 14, .46); font-size: 13px; line-height: 17px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-pin[data-state="you"] span { color: var(--warm); }
+.rd-pin:hover span { box-shadow: 0 1px 2px rgba(8, 10, 14, .14), 0 10px 26px -8px rgba(8, 10, 14, .6); }
+.rd-shop { pointer-events: none; }
+.rd-pin:focus-visible { outline: none; }
+
+/* where it stands, license by license: one bar, one line of text, one center line */
+.rd-foot { display: flex; align-items: center; gap: 8px; height: 44px; }
+.rd-bar { display: flex; flex: 1; min-width: 0; align-items: center; gap: 4px; }
+.rd-seg { flex: 1 1 0; min-width: 0; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
+.rd-seg i { display: block; width: 100%; height: 4px; border-radius: 4px; background: var(--rd-rest); transition: height .2s ease; }
+.rd-seg[data-state="done"] i { background: var(--rd-deep); }
+.rd-seg[data-state="agency"] i, .rd-seg[data-state="odelia"] i { background: color-mix(in srgb, var(--rd-blue) 55%, transparent); }
+.rd-seg[data-state="you"] i { background: var(--rd-you); }
+.rd-seg[aria-pressed="true"] i, .rd-seg:hover i { height: 8px; }
+.rd-seg:focus-visible { outline: 2px solid var(--rd-deep); outline-offset: -8px; border-radius: 10px; }
+.rd-step { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.rd-step svg { width: 18px; height: 18px; }
+.rd-step:not(.next) svg { transform: rotate(180deg); }
+.rd-step:disabled { color: var(--ink3); opacity: .5; cursor: default; }
+.rd-step:not(.next) { margin-left: -13px; }
+.rd-total { flex: none; font-size: 13px; line-height: 18px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 720px) {
+  .rd-stage::after { height: 142px; }
+  .rd-now { grid-template: auto 44px / minmax(0, 1fr); min-height: 0; }
+  .rd-now > .pill { justify-self: start; }
+  .rd-tx .rd-t { font-size: 22px; line-height: 28px; }
+  .rd-stage { height: 430px; margin: 14px -16px 0; border-radius: 16px; }
+  .rd-at { left: 12px; max-width: calc(100% - 24px); bottom: 46px; } .rd-from { left: 14px; right: auto; align-items: flex-start; font-size: 11px; line-height: 15px; bottom: 11px; }
+  .rd-over { top: 12px; left: 12px; right: 12px; }
+  .rd-total { display: none; }
+  .rd-stage.rd-ahead { height: 236px; margin: 18px 0 0; } .rd-ahead::after { height: 88px; } .rd-ahead .rd-from { left: auto; right: 16px; bottom: 28px; }
+  .rd-pin span { max-width: 232px; }
+}
+@media (prefers-reduced-motion: reduce) { .rd-see img, .rd-pin, .rd-day button, .rd-seg i { transition: none; } }

@@ -181,7 +181,7 @@ export const DEST: Record<string, Dest> = {
     },
     signature: "wet",                                 // until the IRS e-signature list includes Form SS-4
     payment: "none",
-    checked: "2026-10-07",                            // page last reviewed 28-Apr-2026
+    checked: "2026-12-25",                            // and in the instructions for the form (Rev. December 2026), "Apply by fax", "Apply by mail"
     source: "https://www.irs.gov/filing/where-to-file-your-taxes-for-form-ss-4",
   },
 
@@ -1014,12 +1014,13 @@ export const DEST: Record<string, Dest> = {
     checked: "2026-10-18", source: "https://www.tax.virginia.gov/register-business-virginia",
   },
   "va-vec": {
-    // "Register a business online through iFile/iReg" (www.business.tax.virginia.gov), or "Mail a completed VEC FC-27 form
+    // "Register a business online through Employer Self Service (ESS)" (employerselfservice.vec.virginia.gov; until
+    // December 2026 the page said iFile/iReg, on the tax department's site), or "Mail a completed VEC FC-27 form
     // to: Virginia Employment Commission, Employer Accounts, P.O. Box 26441, Richmond, VA 23261-6441".
-    portal: "www.business.tax.virginia.gov", portalUrl: "https://www.business.tax.virginia.gov/",
+    portal: "employerselfservice.vec.virginia.gov", portalUrl: "https://employerselfservice.vec.virginia.gov/welcome",
     mail: { name: "Virginia Employment Commission", line1: "Employer Accounts", line2: "P.O. Box 26441", city: "Richmond", state: "VA", zip: "23261-6441" },
     signature: "wet", payment: "none", onBehalf: "unstated",
-    checked: "2026-10-18", source: "https://vec.virginia.gov/tax-filing-registration",
+    checked: "2026-12-24", source: "https://vec.virginia.gov/tax-filing-registration",
   },
   "arl-plan-review": {
     // "Submit your plans and the Food Service Plan Review Application using the Permit Arlington Customer Portal"
@@ -1436,12 +1437,13 @@ export const DEST: Record<string, Dest> = {
 
   // ---- The target markets' forms (src/forms/markets-us.ts), read from the agencies' own pages on 2026-10-18. ----
   "md-llc": {
-    // The form's filing instructions: "To file online: Create an account with Maryland Business Express"
-    // (egov.maryland.gov/businessexpress), or mail it with the $100 check. Not given a mail route here: SDAT asks for "an
-    // originally executed" paper copy, and this entry's signature is the portal's.
+    // The form's filing options (Charter Legal I Rev. 05/2026, re-read 2026-12-23 at its new address): "Online: File
+    // online through Maryland Business Express" (egov.maryland.gov/businessexpress), or by mail with the payment ($100
+    // standard). Not given a mail route here: the paper form is signed by hand (items 6 and 7), and this entry's
+    // signature is the portal's.
     portal: "egov.maryland.gov", portalUrl: "https://egov.maryland.gov/businessexpress",
     signature: "typed", payment: "portal", onBehalf: "unstated",
-    checked: "2026-10-18", source: "https://dat.maryland.gov/sdat%20forms/artorgan.pdf",
+    checked: "2026-12-23", source: "https://dat.maryland.gov/media/155",
   },
   "md-cra": {
     // "The Central Registration fax number is 410-260-7908" ("Do not fax a cover sheet or our instructions"); "Mail the
@@ -1837,16 +1839,16 @@ export const DEST: Record<string, Dest> = {
   "ga-dol": {
     // "You must complete an Application for GDOL Tax Account or Status Change (DOL-1A) form and return it to the Georgia
     // Department of Labor, Suite 850, 148 Andrew Young International Blvd., Atlanta, GA. 30303-1751." The forms page
-    // now publishes it as "Application for GDOL Tax Account or Status Change - DOL 1N" (Employer Status Report, R-3/13),
+    // now publishes it as "Application for GDOL Tax Account or Status Change - DOL 1N" (Employer Status Report, R-10-25),
     // which "must be signed by owner, partner or principal officer" and asks for a Social Security number that Placetta
     // never writes: the signer adds it by hand. The form itself (page 2) says "RETURN ORIGINAL WITHIN TEN (10) DAYS TO:
-    // Georgia Department of Labor, P O Box 740234, Atlanta, GA 30374-0234 OR FAX TO: Adjudication Section 404-232-3285";
-    // the mail address here is the FAQ's, the newer of the two.
+    // Georgia Department of Labor P.O. Box 740234 Atlanta, GA 30374-0234 OR FAX TO: Adjudication Section 404-232-3285";
+    // it's the form's own address here, printed on the October 2025 revision, newer than the FAQ's.
     fax: { us: "+14042323285" },
-    mail: { name: "Georgia Department of Labor", line1: "148 Andrew Young International Blvd NE", line2: "Suite 850", city: "Atlanta", state: "GA", zip: "30303-1751" },
+    mail: { name: "Georgia Department of Labor", line1: "P.O. Box 740234", city: "Atlanta", state: "GA", zip: "30374-0234" },
     signature: "wet", payment: "none", onBehalf: "unstated",
-    checked: "2026-10-24", source: "https://dol.georgia.gov/faqs-employers/employers-faqs-unemployment-insurance",
-    also: ["https://dol.georgia.gov/documents", "https://dol.georgia.gov/document/unemployment-tax/application-gdol-tax-account-or-status-change-dol-1n/download"],
+    checked: "2026-12-26", source: "https://dol.georgia.gov/document/unemployment-tax/application-gdol-tax-account-or-status-change-dol-1n/download",
+    also: ["https://dol.georgia.gov/documents", "https://dol.georgia.gov/faqs-employers/employers-faqs-unemployment-insurance"],
   },
   "cc-business-license": {
     // Step five of "A Step-By-Step Guide to Apply for a General Business License": "OPTION 1: APPLY ONLINE Apply online at

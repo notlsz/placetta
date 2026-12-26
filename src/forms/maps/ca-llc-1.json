@@ -4,7 +4,7 @@
  "pdf": "ca-llc-1.pdf",
  "url": "https://bpd.cdn.sos.ca.gov/llc/forms/llc-1.pdf",
  "checked": "2026-10-18",
- "notes": "The paper Form LLC-1 with the Secretary of State's submission cover sheet (page 1). Addresses 'street, City, CA ZIP'; initial_mailing_address 'Same' leaves item 2b blank. agent_for_service is the individual agent's full name (split into first, middle and last, with agent_address as the California street address), or 'Corporation: <registered corporate agent's name>' for item 3c (then agent_address stays blank). management_structure ticks one of the three item 4 boxes. Item 5, the purpose statement, is printed and is never altered. The organizer signs by hand; the cover sheet's comments are left blank. The page footer reads '2023 California Secretary of State' with no stated limit on copying the form.",
+ "notes": "The paper Form LLC-1 with the Secretary of State's submission cover sheet (page 1). Addresses 'street, City, CA ZIP'; initial_mailing_address 'Same' leaves item 2b blank. agent_for_service is the individual agent's full name (split into first, middle and last, with agent_address as the California street address), or 'Corporation: <registered corporate agent's name>' for item 3c (then agent_address is None, and items 3a and 3b stay blank). management_structure ticks one of the three item 4 boxes. Item 5, the purpose statement, is printed and is never altered. The organizer signs by hand; the cover sheet's comments are left blank. The page footer reads '2023 California Secretary of State' with no stated limit on copying the form.",
  "lines": [
   {
    "id": "contact",
@@ -82,7 +82,8 @@
   "purpose_statement": "Printed on the form and never altered: there is nothing to fill."
  },
  "blank": {
-  "initial_mailing_address": "^(same|与.*相同|相同|同上)"
+  "initial_mailing_address": "^(same|与.*相同|相同|同上)",
+  "agent_address": "^(none|n/?a)$"
  },
  "boxes": {
   "contact": [
@@ -178,15 +179,18 @@
   "agent_address": [
    {
     "text": "b Street Address (if agent is not a corporation) - Do not enter a PO Box",
-    "pick": "street"
+    "pick": "street",
+    "if": "^(?!(none|n/?a)$)"
    },
    {
     "text": "City no abbreviations_3",
-    "pick": "city"
+    "pick": "city",
+    "if": "^(?!(none|n/?a)$)"
    },
    {
     "text": "Zip Code_3",
-    "pick": "zip"
+    "pick": "zip",
+    "if": "^(?!(none|n/?a)$)"
    }
   ],
   "management_structure": [

@@ -86,7 +86,7 @@ export const STANDING: Record<string, Standing> = {
     VA_LLC, "Submit with this Commission-prescribed application a certified or otherwise authenticated copy of the LLC’s articles of organization"),
   "va-corp-qualify": S("Authenticated copy of the articles of incorporation and all amendments, authenticated within the past 12 months", "经认证的公司章程及全部修正案副本，12 个月内认证",
     VA_CORP, "Submit with this Commission-prescribed application a certified or otherwise authenticated copy of the corporation’s articles of incorporation and all amendments"),
-  "md-foreign-registration": S(...MD_PAPER, "https://dat.maryland.gov/sdat%20forms/llc-foreign.pdf", "written proof of existence from the home state, equivalent to a Certificate of Good Standing and issued within the last 60 days"),
+  "md-foreign-registration": S(...MD_PAPER, "https://dat.maryland.gov/media/175", "written proof of existence from the home state, equivalent to a Certificate of Good Standing and issued within the last 60 days"),
   "md-corp-qualify": S(...MD_PAPER, "https://dat.maryland.gov/SDAT%20Forms/forcp.pdf", "This document must be accompanied by written proof of existence from the home state dated within the last sixty (60) days"),
   "dc-foreign-registration": S(...DC_PAPER, DC_FN1, "Attach an original Certificate of Good Standing (Certificate of Existence) from Registration Authority"),
   "dc-corp-qualify": S(...DC_PAPER, DC_FN1, "Attach an original Certificate of Good Standing (Certificate of Existence) from Registration Authority"),

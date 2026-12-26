@@ -31,6 +31,7 @@ for attempt in 1 2 3; do
   [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "push.sh: the checks changed tracked files; commit them, then run again" >&2; git status --short >&2; exit 1; }
   git fetch -q origin main
   if [ "$(git rev-parse origin/main)" != "$before" ]; then echo "push.sh: main moved while checking; again"; continue; fi
-  git push -q origin HEAD:main && { echo "push.sh: pushed $(git rev-parse --short HEAD)"; exit 0; }
+  # PLACETTA_PUSH tells .githooks/pre-push this push came from here, after the checks above
+  PLACETTA_PUSH=checked git push -q origin HEAD:main && { echo "push.sh: pushed $(git rev-parse --short HEAD)"; exit 0; }
 done
 echo "push.sh: main kept moving; nothing pushed" >&2; exit 1

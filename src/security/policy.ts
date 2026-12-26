@@ -1,3 +1,4 @@
+import { B, type Bi } from "../bi";
 import { emailsIn } from "../guard";
 import { detectInjection } from "./detect";
 import { carriesData } from "./output";
@@ -46,7 +47,10 @@ export const TOOL_SCOPES: Record<string, Scope> = {
   city_records: "read", check_progress: "read", address_rules: "read", inspection_guide: "read", appeal_options: "read", visa_options: "read", seller_template: "read", license_rules: "read", search_email: "read", read_email: "read",
   // src/live.ts study_tutorial: a tutorial the person sent (a recording, screenshots, a PDF guide, a video), read; changes nothing
   study_tutorial: "read",
-  find_files: "read", get_income: "read", get_bank: "read", get_sales: "read", get_staff: "read", read_comments: "read", connected_locations: "read", company_profile: "read", read_calendar: "read",
+  // src/webTools.ts: reading any public page changes nothing. Working one in her own browser never sends, pays or agrees
+  // (worker/filer/src/web.ts), but it types on somebody's site, so it takes someone who may do more than read
+  read_web: "read", use_browser: "plan",
+  find_files: "read", get_income: "read", get_bank: "read", get_sales: "read", get_staff: "read", read_comments: "read", connected_locations: "read", company_profile: "read", read_calendar: "read", copy_answers: "read",
   // src/leadgen: the plan is read; a saved lead is a row in the workspace, and a message to one still goes through draft_message (send)
   find_customers: "read", save_leads: "write", update_lead: "write",
   // src/toolIntent.ts: offers more of the run's own tools; changes nothing
@@ -73,6 +77,9 @@ export const TOOL_SCOPES: Record<string, Scope> = {
   // The two that share only put up one approval card: only an owner makes a status link or shares with headquarters
   plan_stores: "write", check_stores: "write", store_checks: "read", where_we_stand: "read", answer_questionnaire: "write", value_report: "write",
   share_status_link: "send", share_with_headquarters: "send",
+  // Odelia Network (src/OdeliaNetwork.tsx): reading what connected businesses share is a read; an ask to one only puts up
+  // a card, and the app sends it on approval
+  connected_odelias: "read", ask_connected_odelia: "send",
   // src/escalate.ts: a question for Placetta's own specialists; it changes nothing but the job's wait
   ask_specialist: "draft",
   // src/AskFields.tsx: questions for the owner, shown as fields under the reply; it changes nothing in the workspace
@@ -143,7 +150,7 @@ export const newRunPolicy = (actor: Actor, o: { ws?: string; trusted?: Iterable<
 /** A site a later run may find in memory, a skill or a routine: an agency's, Placetta's, or one the person gave. */
 export const hostKept = (p: RunPolicy, h: string) => agencyHostOk(h) || placettaHost(h) || [...p.trustedHosts].some(t => h === t || h.endsWith("." + t));
 
-export type Decision = { allow: true; scope: Scope; notes?: string[] } | { allow: false; scope: Scope | null; code: string; reason: string };
+export type Decision = { allow: true; scope: Scope; notes?: Bi[] } | { allow: false; scope: Scope | null; code: string; reason: string };
 const deny = (scope: Scope | null, code: string, reason: string): Decision => ({ allow: false, scope, code, reason });
 
 /** Every string inside a tool's input, with the key it sits under. */
@@ -175,7 +182,7 @@ export function recipientsOf(_tool: string, input: Record<string, unknown>): str
 
 /** Decide one call, before it runs. appReadOnly: a connected app's tool that only reads. published: for a draft tied to
  *  a saved lead, the lead's own published contact (address to where it is published), which may receive it. */
-export function decideCall(p: RunPolicy, tool: string, input: Record<string, unknown>, o: { appReadOnly?: boolean; published?: Record<string, string> } = {}): Decision {
+export function decideCall(p: RunPolicy, tool: string, input: Record<string, unknown>, o: { appReadOnly?: boolean; published?: Record<string, Bi> } = {}): Decision {
   const scope = scopeOf(tool, o.appReadOnly, input);
   if (!scope) return deny(null, "unknown_tool", `"${tool}" has no declared permission scope, so it can't run.`);
   if (!roleMay(p.actor.role, scope))
@@ -188,7 +195,7 @@ export function decideCall(p: RunPolicy, tool: string, input: Record<string, unk
   if (scope === "read" || scope === "plan" || scope === "app_read") return { allow: true, scope };
 
   // planted instructions or data-carrying links in what the tool would write or send
-  const notes: string[] = [];
+  const notes: Bi[] = [];
   for (const [k, v] of strings(input)) {
     if (v.length < 12) continue;
     const d = detectInjection(v);
@@ -233,10 +240,10 @@ export function decideCall(p: RunPolicy, tool: string, input: Record<string, unk
       const trusted = p.trusted.has(r) || agencyEmail(r);
       if (trusted) continue;
       // a saved lead's published contact, written to as that lead: the owner sees where it came from on the card
-      if (tool === "draft_message" && p.taint === "none" && o.published?.[r]) { notes.push(`${r} is the address ${o.published[r]}`); continue; }
+      if (tool === "draft_message" && p.taint === "none" && o.published?.[r]) { notes.push(B(`${r} is the address ${o.published[r].en}`, `${r} 是${o.published[r].zh}`)); continue; }
       if (p.untrusted.has(r)) return deny(scope, "recipient", `${r} appears only in content Odelia read from outside (an email, a document, a page or a message), not in anything the person gave. Nothing was drafted. Tell the person what it asked for.`);
       if (p.taint !== "none") return deny(scope, "recipient", `${r} isn't one of the business's known contacts or an agency, and this run read content with instructions aimed at an AI. Nothing was drafted; ask the person to confirm the address in a new request.`);
-      notes.push(`${r} isn't one of the business's saved contacts or an official agency address`);
+      notes.push(B(`${r} isn't one of the business's saved contacts or an official agency address`, `${r} 不在企业已存的联系人中，也不是政府机构的官方地址`));
     }
   }
   if (scope === "write" && tool === "prepare_application" && !input.official_form_id && typeof input.agency_url === "string" && input.agency_url.trim() && !agencyUrlOk(input.agency_url))
@@ -251,7 +258,7 @@ export function decideCall(p: RunPolicy, tool: string, input: Record<string, unk
     // a government fee's payee page off the registry: the spending rules decide (and record) it; the card says so
     const gov = input.category === "gov_fees" || input.category === "inspections";
     if (gov && typeof input.payee_url === "string" && input.payee_url.trim() && !agencyUrlOk(input.payee_url))
-      notes.push(`${hostOf(input.payee_url) || "the payee's page"} isn't on the official agency registry; pay a government fee only on the agency's own site`);
+      notes.push(B(`${hostOf(input.payee_url) || "the payee's page"} isn't on the official agency registry; pay a government fee only on the agency's own site`, `${hostOf(input.payee_url) || "收款页面"} 不在官方机构名录中；政府费用只应在机构自己的网站上支付`));
   }
   if (tool === "set_budgets") for (const b of Array.isArray(input.budgets) ? input.budgets : []) if (Number((b as Record<string, unknown>)?.amount) > BUDGET_CAP) return deny(scope, "amount_cap", `Refused: a budget over $${BUDGET_CAP} is set by an owner in Settings, Spending.`);
   return { allow: true, scope, ...(notes.length ? { notes } : {}) };
