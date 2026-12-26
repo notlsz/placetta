@@ -399,11 +399,11 @@ item in a row on one axis, one focus per screen).
     "1 Rue de Rivoli, 75001 Paris, France" confirmed is the store's and its open forms' address with 75001, a province
     ("ON M5H 2N2") and a 〒 code kept; through update_store a street that already names its city takes only the country.
     Remainder, now item 133: a postal code written before a letter, as Argentina's "C1043".)
-109. A legal name with another entity suffix: the line check's name rule compares nameKey, which drops LLC, Inc, Corp
-    and the rest, so "Moonleaf Tea Inc" on a form for "Moonleaf Tea LLC" passes with no warning, on the card and under
-    Autopilot. Agencies match it to the registration letter for letter: read the suffix as part of the name (a missing
-    one is still the same name; a different one is not), and let autoFixes write the registered form when only the
-    punctuation differs ("Moonleaf Tea, LLC").
+109. (Done 2026-12-26 01:00 UTC: the line check reads a legal name's ending as its kind (nameSuffix, sameLegalName in
+    src/smart.ts), so "Moonleaf Tea Inc" or "Moonleaf Tea Corporation" on a form for "Moonleaf Tea LLC" is warned ("Ends in
+    another entity type than the legal name on file") and Autopilot holds it for the owner's Use or Keep; "L.L.C.",
+    "Limited Liability Company" and a name with no ending are the same name, and autoFixes writes the registered form when
+    only dots, commas, case or spacing differ (sameLetters). Remainder, now item 134.)
 110. A warning answered once stays answered: an owner who keeps a legal name or a fee that differs on one card is asked
     again on the next filing with the same line. Keep "kept" with the business's facts (lineAnswer, src/storeContact.ts,
     is the pattern for addresses) so Autopilot reads the owner's answer instead of holding the next filing on it.
@@ -643,9 +643,23 @@ item in a row on one axis, one focus per screen).
     a profile attribute read that day on Google's attributes list) needs a step that asks the company for its permit
     number, not one that files. Read the LAPD's page and Google's attribute name that day; word it as the owner's ask to
     the company, and only then add it.
-
+134. A record that only adds the ending: companyFacts (src/connectorFacts.ts) compares the connected app's legal name to
+    the entities on file with its own key, so "Moonleaf Tea" on file and QuickBooks' "Moonleaf Tea LLC" is a "check" the
+    owner answers. Read them with sameLegalName: the same words with one ending missing is a match, and the entity on
+    file takes the record's ending (with the quote), so the next form's name line is the registration letter for letter.
 
 ## Log
+
+- 2026-12-26 01:00 UTC (Dec 25 8 pm, Eastern), autonomy builder: another entity ending is another name (item 109; the
+  feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, the name check dropped
+  LLC, Inc, Corp and the rest on both sides, so "Moonleaf Tea Inc" on a form for "Moonleaf Tea LLC" passed with no
+  warning and went alone under Autopilot, to come back from the agency (1 rejection and a refiling for the owner), while
+  "Moonleaf Tea Limited Liability Company" was held as another name (1 needless ask). Now the ending is read as its kind
+  (src/smart.ts nameSuffix, sameLegalName): Inc, Corp, Co or PLLC for an LLC waits with "Ends in another entity type than
+  the legal name on file", the same ending spelled out or left off goes alone (0 asks), and "Moonleaf Tea, L.L.C." is
+  written as registered by autoFixes (sameLetters; 0 touches). 5 new checks in npm run test:agent (3 fail without it) and
+  9 in npm run test:risk; lesson and row added. No screen changed, so no screenshots. Score 9.5: Harvey's and Legora's
+  entity checks read the suffix as part of the name the same way; the record that only adds an ending is next, item 134.
 
 - 2026-12-25 21:00 UTC (Dec 25 4 pm, Eastern), autonomy builder: a move abroad keeps the postal code and province the
   owner gave (item 108; the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before,

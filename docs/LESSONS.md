@@ -16000,3 +16000,15 @@ moved, and `git add -A` took what they left while a merge was being settled. The
 is how it showed: a tree that should have been clean wasn't.
 The fix: `/.*.mjs` is ignored. After a merge, the names a commit adds are read before it is pushed (`git diff --name-status origin/main`).
 Rule: what a tool leaves behind when it is stopped is ignored by name, not cleaned up by the run that never finished.
+
+## 2026-12-25: "Moonleaf Tea Inc" passed the name check on a form for "Moonleaf Tea LLC" (caught before an owner met it)
+What was wrong: the line check compared legal names through nameKey, which drops every entity ending (LLC, Inc, Corp, Co, Ltd) so
+that "Golden Ox Noodle, LLC" and "golden ox noodle llc" read as one name. It dropped them on both sides, so a form that named a
+corporation for an LLC, or an LLC for a corporation, raised no warning, and under Autopilot it went alone. The Secretary of State
+registers the name with its ending, and an agency matches it letter for letter: Inc for LLC is another entity. And "Limited
+Liability Company" written out was read as another name, since nameKey dropped "limited" and "company" and kept "liability".
+Rule: a key that makes two spellings one name may not make two entities one. The ending is read as its kind (nameSuffix in
+src/smart.ts: each spelling of one word is one kind, PLLC is not LLC), and two names are the same only where the words agree and
+the endings agree where both write one (sameLegalName); a name written without its ending is still the same name. The fix Odelia
+makes alone is only for dots, commas, case and spacing with the same ending (sameLetters). `npm run test:agent`, "the same words
+with Inc for an LLC: it waits, as another name does"; `npm run test:risk`, "another entity ending is never changed silently".

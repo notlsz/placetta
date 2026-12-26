@@ -49,7 +49,34 @@ export function parseDate(v: string): string | null {
 
 const digits = (v: string) => v.replace(/\D/g, "");
 /** "Golden Ox Noodle, LLC" and "golden ox noodle llc" are the same name. */
-export const nameKey = (v: string) => v.toLowerCase().replace(/\./g, "").replace(/[,'’"()&]/g, " ").replace(/\b(l\.?l\.?c|inc|incorporated|corp|corporation|co|company|ltd|limited|pllc|lp|llp)\b/g, " ").replace(/\s+/g, " ").trim();
+export const nameKey = (v: string) => v.toLowerCase().replace(/\./g, "").replace(/[,'’"()&]/g, " ").replace(/\b(professional )?limited (liability )?(company|partnership)\b/g, " ").replace(/\b(l\.?l\.?c|inc|incorporated|corp|corporation|co|company|ltd|limited|pllc|lp|llp)\b/g, " ").replace(/\s+/g, " ").trim();
+/** The entity's kind as its name ends: "Moonleaf Tea, L.L.C." and "Moonleaf Tea Limited Liability Company" end in llc,
+ *  "Moonleaf Tea Inc." and "Moonleaf Tea Incorporated" in inc. Each spelling of one word is one kind, and a name with
+ *  none ends in null. The Secretary of State registers the name with its ending, so "Moonleaf Tea Inc" is not the
+ *  registration of "Moonleaf Tea LLC" (docs/AUTONOMY.md item 109). */
+const SUFFIX: [RegExp, string][] = [
+  [/\b(professional limited liability company|p ?l ?l ?c)$/, "pllc"], [/\b(limited liability company|l ?l ?c)$/, "llc"],
+  [/\b(limited liability partnership|l ?l ?p)$/, "llp"], [/\b(limited partnership|l ?p)$/, "lp"],
+  [/\b(incorporated|inc)$/, "inc"], [/\b(corporation|corp)$/, "corp"], [/\b(company|co)$/, "co"], [/\b(limited|ltd)$/, "ltd"],
+];
+export const nameSuffix = (v: string): string | null => {
+  const k = v.toLowerCase().replace(/\./g, " ").replace(/[,'’"()&]/g, " ").replace(/\s+/g, " ").trim();
+  for (const [re, kind] of SUFFIX) if (re.test(k)) return kind;
+  return null;
+};
+/** One legal name, read as an agency reads it: the same words, and the same entity ending where both write one. A
+ *  name written without its ending is still the same name; "Inc" for "LLC" is another. */
+export const sameLegalName = (a: string, b: string) => {
+  if (nameKey(a) !== nameKey(b)) return false;
+  const x = nameSuffix(a), y = nameSuffix(b);
+  return !x || !y || x === y;
+};
+/** Only the writing differs: case, spacing, dots and commas ("Moonleaf Tea, L.L.C." and "moonleaf tea llc"), the
+ *  ending's kind the same and present on both. */
+export const sameLetters = (a: string, b: string) => {
+  const k = (v: string) => v.toLowerCase().replace(/[.,]/g, "").replace(/\s+/g, " ").trim();
+  return k(a) === k(b) && nameSuffix(a) === nameSuffix(b);
+};
 /** The city part of "39-01 Bell Blvd, Bayside, NY 11361". */
 export const cityOf = (address: string) => { const p = address.split(",").map(s => s.trim()).filter(Boolean); return p.length >= 3 ? p[p.length - 2] : p.length === 2 ? p[1].replace(/\b[A-Z]{2}\b.*$/, "").trim() || null : null; };
 const streetNo = (address: string) => /^\s*([\d-]+[A-Za-z]?)\s/.exec(address)?.[1] ?? null;
@@ -134,7 +161,10 @@ const RULES: Rule[] = [
     } },
   { kind: "name", test: /legal (business |entity )?name|business name|entity name|name of (the )?(business|entity|company|applicant)/i, skip: /dba|trade|doing business|fictitious|assumed/i, check: (v, c) => {
       const known = legalName(c.w);
-      if (!known || nameKey(known) === nameKey(v)) return null;
+      if (!known || sameLegalName(known, v)) return null;
+      const ks = nameSuffix(known), vs = nameSuffix(v);
+      if (nameKey(known) === nameKey(v) && ks && vs && ks !== vs)
+        return warn(B(c.label, c.label), B(`Ends in another entity type than the legal name on file, "${known}". Agencies match it to the state registration letter for letter.`, `结尾的公司类型与登记的法定名称“${known}”不同。机构会逐字核对州注册记录。`));
       return warn(B(c.label, c.label), B(`Differs from the legal name on file, "${known}". Agencies match it to the state registration letter for letter.`, `与登记的法定名称“${known}”不一致。机构会逐字核对州注册记录。`));
     } },
 ];
