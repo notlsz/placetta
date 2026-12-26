@@ -483,6 +483,38 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     return (downPage(page.text) === notice && is[0] === unread && sweepOk && held === null && own) || `${name}: down ${downPage(page.text)}, sent home ${sentHome(ASKED, landed)}, proof-read walled ${is[0]}, sweep ${f?.kind}/${f?.severity}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
 
+// 2026-12-25: Thailand's foreign ministry closed every embassy's site for a night and sent each page to another name of
+// the same site, maintenance-page.thaiembassy.org/, which answered 200 with the hours of the break ("System maintenance is
+// scheduled to improve performance"). Neither the words nor the address were held (the home page was on another host),
+// and the sweep called China's visa-free entry to Thailand changed, high. A site is one site under its names; a
+// country's shelf (go.th, gov.uk) is not a site, so one ministry's page that ends on another's home page is still read.
+{
+  const NOTICE = "กระทรวงการต่างประเทศ Ministry of Foreign Affairs of the Kingdom of Thailand ปิดปรับปรุงระบบชั่วคราวเพื่อเพิ่มประสิทธิภาพ ในวันที่ 25–26 ธ.ค. 2569 เวลา 22.00 – 08.00 น. (เวลาประเทศไทย) System maintenance is scheduled to improve performance. 25 DEC 2026, 22:00 hrs. – 26 DEC 2026, 08:00 hrs. (Thailand time, GMT+7)";
+  const PAD = "Copyright 2012–2024 Ministry of Foreign Affairs, Kingdom of Thailand. All rights reserved. Sri Ayudhya Road, Bangkok 10400. ".repeat(14);
+  const OTHER = "Royal Thai Embassy news, consular services, visas for foreigners, legalization and Thai passports. ".repeat(40);
+  const Q = "will be exempted from visa requirement for entry into, exit from, or transit through the Kingdom of Thailand for each single stay not exceeding thirty (30) days";
+  const ASKED = "https://hochiminh.thaiembassy.example.org/th/content/agreement-between-the-government-of-the-kingdom-of";
+  // [name, the address asked, the page's words, where the read ended, is it a page not read, is it the site's own notice]
+  const cases: [string, string, string, string, boolean, boolean][] = [
+    ["the night's break as served, on the site's other name", ASKED, `${NOTICE} ${PAD}`, "https://maintenance-page.thaiembassy.example.org/", true, true],
+    ["the same words at the page's own address", ASKED, `${NOTICE} ${PAD}`, ASKED, true, true],
+    ["sent to the site's other name with no notice at all", ASKED, OTHER, "https://maintenance-page.thaiembassy.example.org/", true, false],
+    ["sent up to the name the embassy's own sits under", ASKED, OTHER, "https://www.thaiembassy.example.org/en/", true, false],
+    ["a ministry's page that ended on another ministry's home page", "https://www.mfa.go.th/en/page/visa-exemption", OTHER, "https://www.immigration.go.th/", false, false],
+    ["the page at its own address, without the sentence", ASKED, OTHER, ASKED, false, false],
+    ["the page moved to another page of the site's other name", ASKED, OTHER, "https://consular.thaiembassy.example.org/th/content/agreement", false, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nout=[]\nfor asked,t,landed in json.load(sys.stdin):\n    m.SENT_HOME.clear()\n    if m.sent_home(asked,landed): m.SENT_HOME.add(asked)\n    out.append(bool(m.walled(t,asked)))\nprint(json.dumps(out))"], { input: JSON.stringify(cases.map(c => [c[1], c[2], c[3]])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a site's page that ended on the home page of the site's other name, or on the hours of a break, is a page not read in both readers", cases.map((c, i) => [...c, got[i]] as const), ([name, asked, t, landed, unread, notice, is]) => {
+    const proof = { id: "visa:th-cn-visa-free", url: asked, quote: Q, checked: "2026-12-24" };
+    const page = { status: 200, text: `<html><head><title>กระทรวงการต่างประเทศ</title></head><body><p>${t}</p></body></html>`, url: landed };
+    const f = sweepFinding(proof, page, "2026-12-25");
+    const sweepOk = !unread ? f?.kind === "drift" && f.severity === "high" : f?.kind === "unreachable" && f.severity === (notice ? "low" : "medium");
+    const held = sweepFinding(proof, { ...page, text: `<p>${t} ${Q}</p>` }, "2026-12-25");
+    return (downPage(page.text) === notice && is === unread && sweepOk && held === null) || `${name}: down ${downPage(page.text)}, sent home ${sentHome(asked, landed)}, proof-read walled ${is}, sweep ${f?.kind}/${f?.severity}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
+
 // 2026-12-09: the autonomy builder read its one new proof (New York City's Place of Assembly page) with proof-read.py
 // against the real log and checks files, and the script wrote a log of one entry and a checks file of one claim: every
 // other claim in the app would have abstained. A read of fewer than half the log keeps every entry it didn't read; a
@@ -567,6 +599,22 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
   rmSync(dir, { recursive: true, force: true });
   forEvery("re-read: a read of one proof, run for real, keeps every entry of the log, two ids quoting one sentence included", [["one new proof", out, checks] as const],
     ([, o, c]) => (o.length === 12 && ["f0", "kind:f0", "new"].every(id => o.some(e => e.id === id)) && Object.keys(c).length === 10) || `${o.length} entries, ${Object.keys(c).length} checks; ${run.stderr.slice(0, 200)}`);
+}
+
+// 2026-12-26: a sentence the re-read can't fetch itself (read with WebFetch or in a browser) keeps its listed day, and
+// nothing named the ones nearing the day they stop being claimed: 46 rows read in late October were due to go quiet from
+// January 16, and Henderson's had changed on its page meanwhile. The re-read names each from its 60th day, with the days
+// it has left, and the limit it counts to is the app's own.
+{
+  const day = (n: number) => new Date(Date.UTC(2026, 11, 26) - n * 864e5).toISOString().slice(0, 10);
+  const ages = [0, 1, 30, 59, 60, 61, 69, 89, 90, 120];
+  const log = [...ages.map(n => ({ id: `a${n}`, checked: day(n), found: true })), { id: "gone", checked: day(80), found: false }];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps(m.going_quiet(json.load(sys.stdin), '2026-12-26')))"], { input: JSON.stringify(log), encoding: "utf8" });
+  const got = py.status === 0 ? JSON.parse(py.stdout) as [number, string][] : null;
+  const src = readFileSync("scripts/eval/proof-read.py", "utf8"), ask = readFileSync("src/plan/ask.ts", "utf8");
+  forEvery("re-read: a sentence last seen 60 days ago or more is named with the days it has left, soonest first, and one seen since is not", [got], g =>
+    (!!g && JSON.stringify(g) === JSON.stringify([[-30, "a120"], [0, "a90"], [1, "a89"], [21, "a69"], [29, "a61"], [30, "a60"]])
+      && /def going_quiet\(log, today, warn=60, limit=90\)/.test(src) && /export const MAX_PROOF_AGE = 90;/.test(ask) && /late = going_quiet\(log, today\)\n    if late:\n        print\(/.test(src)) || (g ? JSON.stringify(g) : "no output " + py.stderr.slice(0, 200)));
 }
 
 // 2026-12-09 (night): the provisional patent row was written in src/forms/registry.ts, which is built as code, and put
@@ -1290,6 +1338,12 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const steps = readFileSync(".github/workflows/ci.yml", "utf8").split("\n").filter(l => !/^\s*#/.test(l)).join("\n"), here = readFileSync("scripts/ci-local.mjs", "utf8") + readFileSync("scripts/test-db-local.sh", "utf8");
         const files = [...new Set(steps.match(/scripts\/[\w./-]+\.(?:mjs|mts|cjs|ts|sh|py)/g) ?? [])];
         forEvery("push: every check CI calls by its file runs before a push, or says why not", files, f => here.includes(f) || (f === "scripts/buy-walk.mjs" && here.includes('"test:buy"')) || `${f} is only in ci.yml: add it to CMD or NOT_HERE in scripts/ci-local.mjs`);
+      }
+      // Dec 25: two suites were stopped half way, the files they bundle themselves into stayed at the root, and the next commit took
+      // 313,000 lines of them. Each such file is one git doesn't see.
+      {
+        const outs = [...new Set([...readFileSync("package.json", "utf8").matchAll(/--outfile=(\.[\w-]+\.mjs)/g)].map(m => m[1]))], rule = readFileSync(".gitignore", "utf8").split("\n").includes("/.*.mjs");
+        forEvery("push: what a stopped test leaves at the root is ignored", outs, f => rule || `${f} isn't ignored: a stopped run leaves it for the next git add`);
       }
       // Dec 25: on a laptop every info page's words began 16 px to the right of the logo over them, and 8 px to its left at 1024: the
       // header and the page each had a width of their own. They are one measure, at every width a header changes at.

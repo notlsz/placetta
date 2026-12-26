@@ -530,8 +530,13 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
       over: [...o.querySelectorAll("button, a")].filter((x) => x.offsetParent && x.scrollWidth > x.clientWidth + 1).map((x) => x.innerText.trim()).join() }; }, p.art);
     ok(was.asked && was.of === "US,SCH,GB,CA,JP" && was.tall >= 44 && was.in && !was.over, `${at}: a Chinese passport going to Mexico is asked, before the price, about the five visas Mexico takes instead`, JSON.stringify(was));
     if (w < 600) { // the price at the thumb waits until the question has gone by (2026-12-25: it stood beside it)
-      const bar = () => p.evaluate((a) => { const e = document.querySelector(a + " .vz-bar"); return e.classList.contains("on") ? e.innerText.replace(/\s+/g, " ") : ""; }, p.art), to = async (f) => { await p.evaluate(f, p.art); await p.waitForTimeout(700); return bar(); };
-      const top = await to(() => scrollTo(0, 0)), at_ = await to((a) => document.querySelector(a + " .vz-have").scrollIntoView({ block: "center", behavior: "instant" })), past = await to((a) => document.querySelector(a + " .gv-end, footer.lf") && document.querySelector(a + " .vz-steps").scrollIntoView({ block: "start", behavior: "instant" })), back = await to(() => scrollTo(0, 0));
+      const bar = () => p.evaluate((a) => { const e = document.querySelector(a + " .vz-bar"); return e.classList.contains("on") ? e.innerText.replace(/\s+/g, " ") : ""; }, p.art), to = async (f, shown) => { await p.evaluate(f, p.art); await p.waitForTimeout(700);
+        // a bar that should be there is waited for, 5 s at most: beside three other walks on two processors the page heard of the
+        // last scroll after 700 ms had gone, and the push was held on a bar that was on its way (2026-12-26). One that should
+        // not be there is still read at 700 ms
+        if (shown) await p.waitForFunction((a) => document.querySelector(a + " .vz-bar").classList.contains("on"), p.art, { timeout: 5000 }).catch(() => {});
+        return bar(); };
+      const top = await to(() => scrollTo(0, 0)), at_ = await to((a) => document.querySelector(a + " .vz-have").scrollIntoView({ block: "center", behavior: "instant" })), past = await to((a) => document.querySelector(a + " .gv-end, footer.lf") && document.querySelector(a + " .vz-steps").scrollIntoView({ block: "start", behavior: "instant" }), true), back = await to(() => scrollTo(0, 0), true);
       ok(!top && !at_ && /Pay \$\d+/.test(past) && /Pay \$\d+/.test(back), "a phone: the bar at the thumb shows no price until the question has gone by", JSON.stringify([top, at_, past, back]));
     }
     await p.click(p.art + ' [data-have="SCH"]'); await p.waitForTimeout(300);

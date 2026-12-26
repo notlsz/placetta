@@ -94,6 +94,10 @@ html[lang^="zh"] .gv .pn-head h1{font-size:clamp(31px,3.9vw,50px);line-height:1.
 .gv .pn-after{margin-top:26px}
 .gv .pn-i{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:start;margin-inline:-8px;padding:0 8px;border-radius:20px;transition:background-color .2s}
 @media (min-width:1000px){.gv .pn-i{margin-inline:-14px;padding-inline:14px}}
+/* government.css takes the left padding off every list item in Chinese; these rows keep theirs, or the ticks leave the title's
+   edge (docs/LESSONS.md, 2026-12-25). On screen only: a printed row has none in any language */
+@media screen{html[lang^="zh"] .gv .pn-i{padding-left:8px}}
+@media screen and (min-width:1000px){html[lang^="zh"] .gv .pn-i{padding-left:14px}}
 .gv .pn-i.wide{background:#FFFFFF;box-shadow:0 0 0 1px rgba(20,20,19,.07);margin-block:8px;padding-block:4px 6px}
 .gv .pn-tick{display:grid;place-items:center;width:44px;height:49px;margin:0 0 0 -8px;padding:0;border:0;background:none;color:var(--fg);cursor:pointer}
 .pn-tick circle{fill:none;stroke:#A9A69D;stroke-width:1.6;transition:fill .18s,stroke .18s}

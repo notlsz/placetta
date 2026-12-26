@@ -20,7 +20,8 @@ import { ein as einCheck, latin as latinCheck, premises as premisesCheck, PREMIS
 
 /* ------------------------------------------------------------------ preflight */
 
-export type Check = { level: "error" | "warn"; field?: string; label: Bi; note: Bi; /** a stable name for what was found (src/risk.ts learns per kind) */ kind?: string };
+export type Check = { level: "error" | "warn"; field?: string; label: Bi; note: Bi; /** a stable name for what was found (src/risk.ts learns per kind) */ kind?: string;
+  /** what the owner answered when they approved a card with this warning on it (src/keptLines.ts): kept, it isn't raised again */ key?: string };
 export type Preflight = { checked: number; errors: Check[]; warnings: Check[] };
 
 const US_STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR GU VI AS MP".split(" ");
@@ -49,7 +50,40 @@ export function parseDate(v: string): string | null {
 
 const digits = (v: string) => v.replace(/\D/g, "");
 /** "Golden Ox Noodle, LLC" and "golden ox noodle llc" are the same name. */
-export const nameKey = (v: string) => v.toLowerCase().replace(/\./g, "").replace(/[,'’"()&]/g, " ").replace(/\b(l\.?l\.?c|inc|incorporated|corp|corporation|co|company|ltd|limited|pllc|lp|llp)\b/g, " ").replace(/\s+/g, " ").trim();
+export const nameKey = (v: string) => v.toLowerCase().replace(/\./g, "").replace(/[,'’"()&]/g, " ").replace(/\b(professional )?limited (liability )?(company|partnership)\b/g, " ").replace(/\b(l\.?l\.?c|inc|incorporated|corp|corporation|co|company|ltd|limited|pllc|lp|llp)\b/g, " ").replace(/\s+/g, " ").trim();
+/** The entity's kind as its name ends: "Moonleaf Tea, L.L.C." and "Moonleaf Tea Limited Liability Company" end in llc,
+ *  "Moonleaf Tea Inc." and "Moonleaf Tea Incorporated" in inc. Each spelling of one word is one kind, and a name with
+ *  none ends in null. The Secretary of State registers the name with its ending, so "Moonleaf Tea Inc" is not the
+ *  registration of "Moonleaf Tea LLC" (docs/AUTONOMY.md item 109). */
+const SUFFIX: [RegExp, string][] = [
+  [/\b(professional limited liability company|p ?l ?l ?c)$/, "pllc"], [/\b(limited liability company|l ?l ?c)$/, "llc"],
+  [/\b(limited liability partnership|l ?l ?p)$/, "llp"], [/\b(limited partnership|l ?p)$/, "lp"],
+  [/\b(incorporated|inc)$/, "inc"], [/\b(corporation|corp)$/, "corp"], [/\b(company|co)$/, "co"], [/\b(limited|ltd)$/, "ltd"],
+];
+export const nameSuffix = (v: string): string | null => {
+  const k = v.toLowerCase().replace(/\./g, " ").replace(/[,'’"()&]/g, " ").replace(/\s+/g, " ").trim();
+  for (const [re, kind] of SUFFIX) if (re.test(k)) return kind;
+  return null;
+};
+/** One legal name, read as an agency reads it: the same words, and the same entity ending where both write one. A
+ *  name written without its ending is still the same name; "Inc" for "LLC" is another. */
+export const sameLegalName = (a: string, b: string) => {
+  if (nameKey(a) !== nameKey(b)) return false;
+  const x = nameSuffix(a), y = nameSuffix(b);
+  return !x || !y || x === y;
+};
+/** Only the writing differs: case, spacing, dots and commas ("Moonleaf Tea, L.L.C." and "moonleaf tea llc"), the
+ *  ending's kind the same and present on both. */
+export const sameLetters = (a: string, b: string) => {
+  const k = (v: string) => v.toLowerCase().replace(/[.,]/g, "").replace(/\s+/g, " ").trim();
+  return k(a) === k(b) && nameSuffix(a) === nameSuffix(b);
+};
+/** What an owner's approval answered, for the next card with the same line (src/keptLines.ts, AUTONOMY item 110): this
+ *  name over this legal name on file, and this fee for this form over the fee its agency publishes. A new legal name
+ *  on file, another name on the form, or a new published fee is another question, asked again. */
+const keptText = (v: string) => v.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
+export const nameKeptKey = (known: string, v: string) => `name|${keptText(known)}|${keptText(v)}`;
+export const feeKeptKey = (form: string, fee: number, published: number) => `fee|${form}|${Math.round(fee * 100)}|${Math.round(published * 100)}`;
 /** The city part of "39-01 Bell Blvd, Bayside, NY 11361". */
 export const cityOf = (address: string) => { const p = address.split(",").map(s => s.trim()).filter(Boolean); return p.length >= 3 ? p[p.length - 2] : p.length === 2 ? p[1].replace(/\b[A-Z]{2}\b.*$/, "").trim() || null : null; };
 const streetNo = (address: string) => /^\s*([\d-]+[A-Za-z]?)\s/.exec(address)?.[1] ?? null;
@@ -134,8 +168,14 @@ const RULES: Rule[] = [
     } },
   { kind: "name", test: /legal (business |entity )?name|business name|entity name|name of (the )?(business|entity|company|applicant)/i, skip: /dba|trade|doing business|fictitious|assumed/i, check: (v, c) => {
       const known = legalName(c.w);
-      if (!known || nameKey(known) === nameKey(v)) return null;
-      return warn(B(c.label, c.label), B(`Differs from the legal name on file, "${known}". Agencies match it to the state registration letter for letter.`, `与登记的法定名称“${known}”不一致。机构会逐字核对州注册记录。`));
+      if (!known || sameLegalName(known, v)) return null;
+      // the owner kept this name over the one on file on an earlier card (item 110): answered, it isn't asked again
+      const key = nameKeptKey(known, v);
+      if ((c.w.kept ?? []).includes(key)) return null;
+      const ks = nameSuffix(known), vs = nameSuffix(v);
+      if (nameKey(known) === nameKey(v) && ks && vs && ks !== vs)
+        return { ...warn(B(c.label, c.label), B(`Ends in another entity type than the legal name on file, "${known}". Agencies match it to the state registration letter for letter.`, `结尾的公司类型与登记的法定名称“${known}”不同。机构会逐字核对州注册记录。`)), key };
+      return { ...warn(B(c.label, c.label), B(`Differs from the legal name on file, "${known}". Agencies match it to the state registration letter for letter.`, `与登记的法定名称“${known}”不一致。机构会逐字核对州注册记录。`)), key };
     } },
 ];
 
@@ -203,8 +243,8 @@ export function preflight(w: Workspace, a: Approval, today: string): Preflight {
     checked++;
     // (the agency's own expedite fee the owner chose is on top of its standard fee, so it isn't compared with it)
     const fee = app.fees.filter(x => !x.expedite).reduce((s, x) => s + x.amount, 0);
-    if (off && off.fee != null && !app.fees.some(x => x.tbd && !x.expedite) && Math.abs(fee - off.fee) > 0.5)
-      add(warn(B("Fee", "费用"), B(`$${fee} here; the agency publishes $${off.fee}. Check before paying.`, `此处为 $${fee}，机构公布为 $${off.fee}。付款前请核对。`)), undefined, "fee");
+    if (off && off.fee != null && !app.fees.some(x => x.tbd && !x.expedite) && Math.abs(fee - off.fee) > 0.5 && !(w.kept ?? []).includes(feeKeptKey(off.id, fee, off.fee)))
+      add({ ...warn(B("Fee", "费用"), B(`$${fee} here; the agency publishes $${off.fee}. Check before paying.`, `此处为 $${fee}，机构公布为 $${off.fee}。付款前请核对。`)), key: feeKeptKey(off.id, fee, off.fee) }, undefined, "fee");
     const s = storeOfApp(w, app.id);
     if (off) {
       // the right agency for where the store is: an NYC form for an Austin store is the costliest mistake there is

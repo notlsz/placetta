@@ -312,7 +312,8 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
    help center and the guides (each with a header of its own) now wears site/nav.css's bar and the landing's colours. */
 {
   // a search engine's verification file (yandex_*.html, naver*.html, google*.html) is the engine's bare page, not one of ours
-  const SKIP = new Set(["index.html", "zh.html", "zh-hant.html", "more.html", "404.html", "assistants.html"]);
+  // d.html is the screen the sign by the register opens: one thing on it, and no menu to press by mistake
+  const SKIP = new Set(["index.html", "zh.html", "zh-hant.html", "more.html", "404.html", "assistants.html", "d.html"]);
   const pages = [...readdirSync(SITE).filter(n => n.endsWith(".html") && !SKIP.has(n) && !/^(yandex_[0-9a-f]+|naver[0-9a-f]+|google[0-9a-f]+)\.html$/.test(n)).map(n => "/" + n),
     ...readdirSync(join(SITE, "customers")).filter(n => existsSync(join(SITE, "customers", n, "index.html"))).map(n => `/customers/${n}/index.html`)];
   const LINKS = ["/how-it-works", "/customers", "/visas", "/pricing", "/faq"];  // the Customers and Visas menus' panels (.dd-p) are not counted (Dec 20, Dec 25)

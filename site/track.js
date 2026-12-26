@@ -74,9 +74,12 @@
   document.addEventListener("click", function (ev) {
     var el = ev.target && ev.target.closest ? ev.target.closest("a,button,[role=button],[data-track],summary,label,select") : null;
     if (!el) return;
-    var name = el.getAttribute("data-track") || el.getAttribute("data-sec") || "";
-    var href = el.tagName === "A" ? el.getAttribute("href") || "" : "";
-    var words = cut(el.getAttribute("aria-label") || el.textContent, 60);
+    // [data-private]: a part of the page that shows what the visitor typed (the sign's maker and its phone). Only the
+    // button's own tracking name is counted there, never its words or its link
+    var priv = !!el.closest("[data-private]");
+    var name = el.getAttribute("data-track") || el.getAttribute("data-sec") || (priv ? "private" : "");
+    var href = !priv && el.tagName === "A" ? el.getAttribute("href") || "" : "";
+    var words = priv ? "" : cut(el.getAttribute("aria-label") || el.textContent, 60);
     var out = /^https?:/.test(href) && href.indexOf(location.host) < 0;
     add(out ? "click_out" : "click", name || href || words, { tag: el.tagName.toLowerCase(), words: words, sec: (el.closest("section[id],[data-block],main,footer,header,nav") || {}).id || "" });
   }, { capture: true, passive: true });
@@ -87,7 +90,7 @@
     var el = ev.target, now = Date.now();
     if (el === rage.el && now - rage.t < 1000) rage.n++; else { rage.el = el; rage.n = 1; }
     rage.t = now;
-    if (rage.n === 3) add("rage_click", cut((el.closest && el.closest("[data-track],a,button") || el).textContent || el.tagName, 60), { tag: (el.tagName || "").toLowerCase() });
+    if (rage.n === 3) add("rage_click", el.closest && el.closest("[data-private]") ? "private" : cut((el.closest && el.closest("[data-track],a,button") || el).textContent || el.tagName, 60), { tag: (el.tagName || "").toLowerCase() });
   }, { capture: true, passive: true });
 
   // what broke: the page's errors, without the visitor's data (message, file and line only)

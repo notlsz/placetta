@@ -28,10 +28,12 @@ function start(R: HTMLElement): void {
   /* ---------------------------------------------------------------- the plan, and where it's kept */
   const MINE = "placetta-plan", KEEP = "placetta-start", HAND = "placetta-handoff";
   let P: Plan = read(location.search, location.hash), idx: Index | null = null, city: City | null = null, guest = false, src = "", opened = "", missed = "";
-  const mine = store.get(MINE);
-  if (!P.kind && !P.city && mine) P = read(mine.split("#")[0], mine.split("#")[1] ?? "");   // back on their own plan
-  else if (P.name || P.done.length) { const m = mine ? read(mine.split("#")[0], mine.split("#")[1] ?? "") : null; guest = !m || m.kind !== P.kind || m.city !== P.city || m.name !== P.name; }
-  const q0 = new URLSearchParams(location.search); src = (q0.get("from") ?? "").slice(0, 40);
+  const mine = store.get(MINE), q0 = new URLSearchParams(location.search), theirs = P.name; src = (q0.get("from") ?? "").slice(0, 40);
+  // back on their own plan, under the name they have just written on the home page's sign, if they wrote one
+  if (!P.kind && !P.city && mine) { P = read(mine.split("#")[0], mine.split("#")[1] ?? ""); if (src && theirs) P.name = theirs; }
+  // a plan with a name on it, sent by somebody: its address says nothing of where on our site it was asked for (keep, below,
+  // takes that out). One that does was asked for by whoever is reading it, on a page of ours, and the name on it is their own
+  else if (!src && (P.name || P.done.length)) { const m = mine ? read(mine.split("#")[0], mine.split("#")[1] ?? "") : null; guest = !m || m.kind !== P.kind || m.city !== P.city || m.name !== P.name; }
   const kindOf = () => idx?.kinds.find((k) => k[0] === P.kind), cityOf = () => idx?.cities.find((c) => c[0] === P.city);
   const kindName = () => { const k = kindOf(); return k ? ws.call[k[0]] ?? k[1 + l] : ""; }, cityName = () => cityOf()?.[1 + l] as string ?? "";
   const plan = () => (city && P.kind ? city.g[P.kind] : undefined), rows = () => { const g = plan(); return g ? g.f.map((n) => city!.f[n]) : []; }, isDone = (r: Row) => P.done.includes(short(r[6].i)), doneOf = () => rows().filter(isDone).length;

@@ -49,6 +49,14 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-25: the sign by the register (placetta.com/door, `src/door/`). Every filing we do is seen by one owner, once. This is seen
+  by everyone who works in the shop, stands by its register with our address on it, and is for the moment they are most afraid of:
+  an inspector, the police or ICE at the counter, or someone hurt. It costs nothing to serve (the shop's details are in the code
+  itself, and nothing of ours runs), so a shop can have it before it pays us. In the app it is the page called Inspections. The way to a sale is the maker's own question, "where is
+  it?": a permit they don't have leads to the store plan with their city. In English, Spanish, and both Chinese scripts, since that
+  is who works a shift in the kitchens we sell to. What to watch: signs printed, and how many of them lead to a plan (`door_print`,
+  `door_get`, then `start_view`). Rules learned: the steps come only from an agency's own page, read and dated; and what a page says
+  it doesn't send is tested on the built page, because our own build had put a counter on it.
 - 2026-12-25: three pages for people who send us others. An office finds itself among 121 whose pages are read and leaves with a
   written quote; a university entrepreneurship center gets a heavily discounted rate for every team it sends, a session a term and
   a person who answers (`/universities`); a nonprofit sees what its state charges to start (`/nonprofits`). A center is the one to win

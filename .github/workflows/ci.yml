@@ -209,6 +209,11 @@ jobs:
       # exactly its own forms, the FDA's door closes itself after the last order (scripts/doors-test.mjs)
       - name: The first screen sells what it says, and the wall can be checked
         run: npm run test:doors
+      # the sign by the register, and the page it opens in the hand of whoever is on shift: every rule on its agency's page,
+      # every screen on the smallest phones in four languages, no signal, nothing typed or named leaving the page, and the
+      # code on the paper the shop's own (scripts/sign-test.ts, scripts/sign-walk.mjs)
+      - name: The sign by the register works in a frightened hand
+        run: npm run test:sign
       # every logo whole: each logo file inside its own window, and every logo on every kind of page inside its window, its
       # boxes and the screen, at five widths (scripts/logo-test.mjs; the founder's phone, 2026-12-25)
       - name: No logo is cut

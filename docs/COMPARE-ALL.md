@@ -1344,8 +1344,8 @@ for a conversation with a team, Devin and Perplexity for an email. Ours gives so
 | Nonprofits | Anthropic: the price on the page, fifteen named people, tutorials | Nothing but a box to tick on /visas | What starting costs in each state with its page, a list to paste in the board's minutes, and a team's visas with the 25% already off | 9.3 |
 
 Overall 9.4. What holds it under 9.5, and none of it is on the page: no city, university or nonprofit has used Placetta yet, so there is
-no customer to name where the others name fifteen; the two rates for universities have no number, because the founder hasn't set one; and
-nobody has pressed "Get the quote" yet, so what it converts isn't known. The counts to watch: `gov_office`, `gov_quote`, `uni_city`,
+no customer to name where the others name fifteen; the two rates for universities had no number (since that evening they do: 25% off for
+a university, 50% for an entrepreneurship center's teams, docs/PRICING.md); and nobody has pressed "Get the quote" yet, so what it converts isn't known. The counts to watch: `gov_office`, `gov_quote`, `uni_city`,
 `uni_picture`, `np_state` in the page events, and `plan_requests` by `source`.
 
 ## 16. The free plan, at an address of its own (Dec 24, night)
@@ -1368,3 +1368,66 @@ that is theirs, with a way in for whoever gets it.
 What holds it under 9.5 as a whole: nobody outside has used it. It has been looked at in a browser on a workbench, not on a
 founder's phone, nor in WeChat. Watch `plan_named`, `plan_sent` and `plan_own` (a friend who started one): that last number is the
 only score that counts.
+
+## 17. Someone walks in: the sign by the register (Dec 25)
+
+The founder: "make something employees and owners, management all find lifesaving, a real hero that saves their life not makes it
+better a little. That they tell all their friends and strangers".
+
+Everything before this helped the owner, at a desk, before an inspection. The moment that frightens a shop is another one: the
+inspector is at the counter, the owner is not, and the person who is there is new and may not speak much English. Sacramento County
+tells owners what they fear in its own guide: "I am not available", and that an employee may say or do the wrong thing. Its advice is
+to "train employees when to hit the panic button". This is the button.
+
+What there is for that moment today, from one search and the trade's own pages: a checklist to print and train from (the National
+Restaurant Association's for immigration visits; QSR Magazine's advice is to drill it like a fire drill), and codes on inspection
+grades, for customers to scan. They are read in advance by the person who is in charge, which is not who is at the counter.
+
+What was copied, and from where:
+
+| From | What | Here |
+| --- | --- | --- |
+| An AED on a wall | One object, in the open, that talks a stranger through it | The sign, and a screen that says one thing at a time |
+| A 911 call taker | "Tell me exactly what happened", and where, first | The address and the language to say, before anything else |
+| Google Translate, Apple's Translate | Shown big, said aloud, both languages on the screen | The English is said for them, with what it means under it |
+| Claude Duet, OpenAI Dots | Works for someone with no account, from a link | No app and no sign-up; the shop itself is in the code |
+| Zenly, amo | One friend shows another | The last screen sends it to someone who works in a shop |
+| Anthropic, Stripe | The product on the page, working | The phone on /door and the homepage is the real one |
+
+| | On the worst day | With no English | With no signal | With no account | For the owner | For ten stores | Craft | Proven in use | Average |
+|---|---|---|---|---|---|---|---|---|---|
+| The sign, now | 9.5 | 9.5 | 9 | 10 | 9 | 9 | 9.5 | 1 | **8.3** |
+| A checklist on the wall | 5 | 2 | 10 | 10 | 4 | 5 | 3 | 7 | **5.8** |
+| A general assistant (ChatGPT, Claude, Gemini) | 5 | 8 | 1 | 5 | 4 | 3 | 9 | 5 | **5.0** |
+| Training software (Jolt, Trainual and the like) | 4 | 5 | 3 | 2 | 6 | 8 | 7 | 8 | **5.4** |
+
+Without the last column ours is 9.4. What holds it back: no shop has used it yet; the steps are American only; Vietnamese, Korean,
+Tagalog and Arabic are not in it; and what staff do on their own phones is not seen by the owner unless they are called or sent the
+photos. The others are scored for this one moment, by us, from their public pages.
+
+## 18. The first screen, against Anthropic, Sierra and Alven (Dec 26)
+
+The founder (Dec 25, 18:39): "Make hero page 100,000x better than anthropic.com, sierra.ai, alven.ai", and "do it like elon. Musk and
+peter thiel". Read that evening: [Anthropic](https://www.anthropic.com), [Sierra](https://sierra.ai) and [Alven](https://alven.ai). Shapes
+and habits only; no word, picture or claim is theirs. 100,000 times can't be measured. What can be is below.
+
+What the three share: a sentence about the company, a button that asks for time ("Learn more", "Book a demo") or leads to news, and a film
+or a photograph of something else. On none of them does the visitor see anything of their own. So that is what ours does: the shop on the
+screen is theirs. The headline's first words are the sign over the door. They write their name on it, say what and where, and the page
+answers with the count from that city's plan. Then they can send it, and whoever opens it finds the lights on with that name.
+
+| Part | What works there | Placetta, before | Now | Score |
+| --- | --- | --- | --- | --- |
+| One picture | Anthropic: a film. Sierra: two | A film, a headline over it, three doors, a form and a note | A real shop at night, its sign blank and lit with "Your brand"; one line, one box | 9.5 |
+| What they get | Alven: what it replaces, in one sentence | A sample form, somebody else's | Their own name in lights, first letter on the light box, "open in Los Angeles.", 13 filings with 10 agencies | 9.6 |
+| What it costs | None of the three says | Three prices in three doors | $149 a store a month under the box; a visa from $29 and the FDA's renewal at $99, its days counted, one press each | 9.5 |
+| Proof | Sierra: some thirty customers by name, just under it. Alven: 200,000 units, and a named investor | "Trusted by 31,000+ companies", brands it is built for | The same | 7.5 |
+| Passing it on | None | The plan's link, a page later | "Send this to your partner": the link opens the shop with that name lit | 9.4 |
+| Speed | Not measured here | Largest picture in 2.4 s on a slow phone, 1.0 s on a laptop | 0.8 s and 0.4 s | 9.6 |
+| Every screen | | | Twenty sizes from 320 to 2,560 wide in three scripts (`test:hero`), 305 steps walked (`test:doors`), Safari's engine | 9.5 |
+
+Overall 9.4. What holds it under 9.5 is proof, and it isn't a matter of design: Sierra names thirty customers and we name none on this
+screen, and where the 31,000 come from is still to be written down (above). The first real shop that opened with us, named, with its
+photograph, is worth more than anything else that could be done here. And nobody outside has seen it yet. The counts to watch, in the page
+events: `hero_sign_named` (who wrote on it), `hero_sign_sent` and `hero_sign_opened` (who passed it on, and who came), `hero_door`, and
+plans opened with `from=hero`.

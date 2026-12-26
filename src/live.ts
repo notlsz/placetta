@@ -1912,7 +1912,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (at.kind === "move") {
           // abroad (item 94), the country takes the state's place, as update_store's move does
           const st = at.store!, to = at.to, far = at.abroad;
-          const r = askMove(st, far ? { op: "move_store", store: st.id, address: far.street, city: far.city, state: "", country: far.country } : { op: "move_store", store: st.id, address: to!.street, city: to!.city, state: to!.state, ...(to!.zip ? { zip: to!.zip } : {}) }, at.value);
+          const r = askMove(st, far ? { op: "move_store", store: st.id, address: far.street, city: far.city, state: "", country: far.country, line: at.value } : { op: "move_store", store: st.id, address: to!.street, city: to!.city, state: to!.state, ...(to!.zip ? { zip: to!.zip } : {}) }, at.value);
           return { ...r, not_saved: `The store record says ${st.address}, so ${at.value} is a move of ${st.name.en}: nothing changed and no fact was saved. If it isn't the store's own premises (an office, a mailing address), tell the person to dismiss the card and call remember with that label.` };
         }
         // several stores: that store alone, never the business's own address, which every other store's forms would take
@@ -2482,8 +2482,10 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         }
         if (!abroad && !state) throw new Error(`For a US move, state must be a two-letter code, with the new city (got "${str(i.state, 40)}"). For a move outside the US, pass country (its English name, e.g. 'Argentina') with the city and leave state out.`);
         const place = abroad ? land!.en : state;
-        const to = [str(i.address, 120), city, place].filter(Boolean).join(", ");
-        return askMove(st, { op: "move_store", store: st.id, name: str(i.name, 80) || undefined, address: str(i.address, 120) || undefined, city, state: abroad ? "" : state, ...(abroad ? { country: { en: land!.en, zh: land!.zh } } : {}), planned_open: planned }, to, str(i.reason, 200));
+        // abroad, the address read whole (its postal code and province), when it is the same city and country (item 108)
+        const line = abroad && fixed?.kind === "move" && fixed.abroad && fixed.abroad.city.toLowerCase() === city.toLowerCase() && fixed.abroad.country.en === land!.en ? fixed.value : "";
+        const to = line || [str(i.address, 120), city, place].filter(Boolean).join(", ");
+        return askMove(st, { op: "move_store", store: st.id, name: str(i.name, 80) || undefined, address: str(i.address, 120) || undefined, city, state: abroad ? "" : state, ...(abroad ? { country: { en: land!.en, zh: land!.zh } } : {}), ...(line ? { line } : {}), planned_open: planned }, to, str(i.reason, 200));
       },
     },
     {

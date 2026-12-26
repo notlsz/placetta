@@ -30,7 +30,7 @@ const NOT_APP = '{"not":{"href_matches":"/app/*"}},{"not":{"href_matches":"/app"
 const RULE = `[{"where":{"and":[{"href_matches":"/*"},${NOT_APP}]},"eagerness":"moderate"}]`;
 export const AHEAD = `<script type="speculationrules">{"prerender":${RULE},"prefetch":${RULE}}</script>`;
 /** The app's first files, fetched when a visitor shows they're about to open it. Not on a metered or very slow line. */
-export const warm = (files) => `(function(){var F=${JSON.stringify(files)},on=0,E=["pointerover","touchstart","focusin"];function go(e){var t=e.target;if(on||!t||!t.closest||!t.closest('a[href^="/app"],form.starter,[data-open]'))return;on=1;E.forEach(function(k){removeEventListener(k,go,true)});var c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||"")))return;F.forEach(function(u){var l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.appendChild(l)})}E.forEach(function(k){addEventListener(k,go,{capture:true,passive:true})})})();`;
+export const warm = (files) => `(function(){var F=${JSON.stringify(files)},on=0,E=["pointerover","touchstart","focusin"];function go(e){var t=e.target;if(on||!t||!t.closest||!t.closest('a[href^="/app"],form.starter,form.sg-f,[data-open]'))return;on=1;E.forEach(function(k){removeEventListener(k,go,true)});var c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||"")))return;F.forEach(function(u){var l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.appendChild(l)})}E.forEach(function(k){addEventListener(k,go,{capture:true,passive:true})})})();`;
 const INLINE_MAX = 130_000;
 
 /** The names a piece of page uses: its tags, classes and ids, and every word of its inline scripts (they add classes). */
@@ -66,7 +66,8 @@ export function firstScreen(css, names) {
 /** Addresses inside a sheet are relative to the sheet; inside a page they'd be relative to the page. */
 const absolute = (css, sheet) => css.replace(/url\(\s*(['"]?)(?!data:|https?:|\/|#)([^'")]+)\1\s*\)/g, (_, q, u) => `url(${q}${posix.join(posix.dirname(sheet), u)}${q})`);
 
-const PICTURE = /^\/(?:img|logos|media)\/[^?#]+\.(?:webp|avif|png|jpe?g|svg|gif)$/i;
+// a film is a picture too (docs/LESSONS.md, 2026-12-26)
+const PICTURE = /^\/(?:img|logos|media)\/[^?#]+\.(?:webp|avif|png|jpe?g|svg|gif|mp4|webm)$/i;
 /** A piece of page or a sheet with every picture it names asked for by `name(address)`, which answers with the address to
  *  use, or null to leave it as it stands. Scripts are left alone: what they hold is data. */
 export function picturesNamed(text, name) {
@@ -117,8 +118,10 @@ export function fastSite(root) {
     html = picturesNamed(photos(html, (abs) => load(abs) !== null), picture(at));
     // what's left is asked for by its content's name
     html = html.replace(/(<(?:script|link)\b[^>]*\b(?:src|href)=")([^"]+\.(?:js|css)(?:\?v=[\w.]*)?)(")/gi, (m, a, href, z) => { const abs = at(href); return !abs || abs.startsWith("/js/inline/") || load(abs) === null ? m : a + versioned(abs) + z; });
-    if (file.startsWith(join(root, "email") + "/")) { /* a message, not a page */ } else if (html.includes('<script type="speculationrules">')) html = html.replace(/<script type="speculationrules">[\s\S]*?<\/script>/, () => AHEAD); else html = html.replace("</head>", () => AHEAD + "</head>");
-    if (ahead.length && !file.startsWith(join(root, "email") + "/")) html = html.replace("</head>", () => `<script defer src="${versioned("/warm.js")}"></script></head>`);
+    // a message isn't a page, and the page the sign by the register opens (/d) leads nowhere and asks for nothing it doesn't use
+    const alone = file.startsWith(join(root, "email") + "/") || file === join(root, "d.html");
+    if (alone) { /* as it is */ } else if (html.includes('<script type="speculationrules">')) html = html.replace(/<script type="speculationrules">[\s\S]*?<\/script>/, () => AHEAD); else html = html.replace("</head>", () => AHEAD + "</head>");
+    if (ahead.length && !alone) html = html.replace("</head>", () => `<script defer src="${versioned("/warm.js")}"></script></head>`);
     if (html !== src) { writeFileSync(file, html); stats.pages++; }
   }
   console.log(`fast: ${stats.pages} pages, ${stats.inlined} small sheets inside their pages, ${stats.split} pages draw their first screen from ${Math.round(stats.first / 1024 / (stats.split || 1))} KB of rules, ${stats.told} scripts loaded by another asked for by their content`);

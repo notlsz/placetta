@@ -31,7 +31,7 @@ const ONLY = opt("only", "");
 const OUT = opt("out", "");
 const MIN = 44;
 
-const PAGES = ["", "permits", "permits/filed", "permits/review", "permits/documents", "permits/deadlines", "permits/find", "stores",
+const PAGES = ["", "permits", "permits/filed", "permits/review", "permits/documents", "permits/deadlines", "permits/find", "stores", "door",
   "odelia", "odelia/work", "odelia/leads", "odelia/playbooks", "odelia/updates", "headquarters",
   ...["general", "facts", "team", "odelia", "connections", "billing", "security", "privacy", "activity", "help"].map(s => "settings/" + s)]
   .filter(p => !ONLY || (p || "home").includes(ONLY));
