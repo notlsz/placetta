@@ -130,7 +130,7 @@ input[type=number]{-moz-appearance:textfield}input::-webkit-outer-spin-button,in
 .qa summary::after{content:"";position:absolute;right:2px;top:50%;width:11px;height:11px;margin-top:-9px;border-right:2.5px solid;border-bottom:2.5px solid;transform:rotate(45deg)}
 .qa details[open] summary::after{transform:rotate(225deg);margin-top:-3px}
 .qa details p{padding:0 0 22px;max-width:40em}
-.doc{max-width:44em;padding:120px var(--gut) 100px}.doc h1{font-size:clamp(36px,5vw,60px);margin-bottom:28px}.doc h2{font-size:26px;margin:34px 0 8px;letter-spacing:0;line-height:1.2}.doc p{margin:0 0 12px}
+.doc{max-width:44em;padding:120px var(--gut) 100px}.doc h1{font-size:clamp(36px,5vw,60px);margin-bottom:28px}.doc h2{font-size:26px;margin:34px 0 8px;letter-spacing:0;line-height:1.2}.doc p{margin:0 0 12px;text-wrap:pretty}.doc figure{margin:36px 0}.doc figure img{display:block;width:100%;height:auto;border-radius:6px}.doc figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:28px;margin-top:12px;font-size:17px;line-height:1.4}.doc figcaption a{flex:none}
 
 body[data-view=make] .top,body[data-view=yours] .top,.docpage .top{color:var(--ink)}
 .yours.bare{grid-template-columns:minmax(0,1fr);padding-top:96px;min-height:70svh}.yours.bare .edit{padding-left:var(--gut);padding-right:var(--gut)}.yours.bare .wallside,.yours.bare .edit>:not(#yHead,#yLead,#again){display:none}
