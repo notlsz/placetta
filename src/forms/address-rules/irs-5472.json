@@ -14,7 +14,7 @@
         "zh": "没有美国办公地点的外资美国 LLC，填写实际收信的地址，可以是境外股东的办公地址，但不能是注册代理人地址。须与附随的 1120 表（形式申报）上的地址一致。"
       },
       "confirmations": [
-        { "url": "https://www.irs.gov/pub/irs-pdf/f5472.pdf", "kind": "form", "quote": "City or town, state, and ZIP code (If a foreign address, see instructions.)" },
+        { "url": "https://www.irs.gov/pub/irs-pdf/f5472.pdf", "kind": "form", "quote": "ZIP or foreign postal code" },
         { "url": "https://www.irs.gov/pub/irs-pdf/i5472.pdf", "kind": "instructions", "quote": "Foreign address. Enter the information in the following order: city, province or state, and country." },
         { "url": "https://www.irs.gov/pub/irs-pdf/i1120.pdf", "kind": "instructions", "quote": "If the corporation has a foreign address, include the city or town, state or province, country, and foreign postal code." },
         { "url": "https://www.irs.gov/pub/irs-pdf/i1120.pdf", "kind": "instructions", "quote": "Do not use the address of the registered agent for the state in which the corporation is incorporated." },
@@ -56,5 +56,5 @@
       ]
     }
   },
-  "notes": "Form 5472 (Rev. December 2023), its instructions (Rev. 12-2024), the Form 1120 instructions (the pro forma 1120 a foreign-owned US LLC files with Form 5472) and 26 CFR 1.6038A-2(b). The map's 'name' answer carries line 1a's name and address together. The eCFR web page blocks automated reads, so the regulation was read through eCFR's official versioner API."
+  "notes": "Form 5472 (Rev. December 2026), its instructions (Rev. 12-2024), the Form 1120 instructions (the pro forma 1120 a foreign-owned US LLC files with Form 5472) and 26 CFR 1.6038A-2(b). The map's 'name' answer carries line 1a's name and address together. The eCFR web page blocks automated reads, so the regulation was read through eCFR's official versioner API."
 }

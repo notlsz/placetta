@@ -40,6 +40,7 @@ export const WORDS = {
     send: "Send", list: "What to do, in order", count: "{d} of {n} done", first: "Start here", next: "Next", after: "After you open", done: "Done",
     fee: "Fee", takes: "Takes", renews: "Renews", how: "How", file: "File it", form: "Form", site: "Official page", fill: "How to fill it in",
     all: "All done", allp: "Every filing is done and the paper is off the windows. Tell people you're open.",
+    once: "Type it once", oncep: "Answer a few quick questions and all {n} of the agencies' own forms are filled in at once, ready to save.", oncep2: "Answer a few quick questions and both of the agencies' own forms are filled in at once, ready to save.", oncep1: "Answer a few quick questions and the agency's own form is filled in, ready to save.", oncem: " For {n} more, filed on the agencies' sites, your answers are laid out to copy.", oncem1: " For 1 more, filed on the agency's site, your answers are laid out to copy.", oncef: " Free.", oncego: "Fill in my forms", oncego1: "Fill in my form", oncerow: "Fill it in here", onceans: "Get my answers for it",
     hire: "Hire Odelia", offer: "Have Odelia file them", offerp: "She fills each one on the agency's own form and files it when you say yes.", renew: "Have Odelia keep them current", renewp: "She watches every renewal date and files each one when you say yes.", price: "$179 a month, or $149 a month billed yearly. No account needed first.",
     keep: "Keep it for later", keepp: "It's saved on this device. Leave an email or a WeChat ID and our team keeps it too.", keepL: "Email or WeChat ID", keepb: "Save my plan", kept: "Saved for {c}. Our team has your plan.", keepbad: "Type an email or a WeChat ID.", did: "Did you mean {m}?",
     paper: "{f}, with your store on it.", paper0: "{f}. Name your store and it goes on it.", paper1: "{f}. It takes a store's name in English letters.", papn: "Your store's name",
@@ -62,6 +63,7 @@ export const WORDS = {
     send: "发送", list: "按这个顺序办", count: "已完成 {d}/{n}", first: "从这里开始", next: "下一步", after: "开业之后", done: "已完成",
     fee: "费用", takes: "时长", renews: "续期", how: "办理", file: "申报入口", form: "申请表", site: "机构官网", fill: "填写说明",
     all: "全部完成", allp: "每一项都办完了，窗上的纸也揭下来了。告诉大家您开业了。",
+    once: "只填一次", oncep: "回答几个简单的问题，{n} 份官方表格一次全部填好，可以直接保存。", oncep2: "回答几个简单的问题，两份官方表格一次全部填好，可以直接保存。", oncep1: "回答几个简单的问题，官方表格就填好了，可以直接保存。", oncem: "另外 {n} 项在机构网站上提交，答案也替您排好，点一下就能复制。", oncem1: "另外 1 项在机构网站上提交，答案也替您排好，点一下就能复制。", oncef: "免费。", oncego: "帮我填好表格", oncego1: "帮我填好表格", oncerow: "在这里填写", onceans: "排好我的答案",
     hire: "交给 Odelia", offer: "交给 Odelia 办理", offerp: "她用机构自己的表格逐项填好，您点头后才提交。", renew: "交给 Odelia 续期", renewp: "每一项到期前她都会盯着，您点头后才提交。", price: "每家门店每月 179 美元，按年付费则每月 149 美元，无需先注册。",
     keep: "先存着", keepp: "计划已保存在这台设备上。留下邮箱或微信号，我们的团队也替您存一份。", keepL: "邮箱或微信号", keepb: "保存计划", kept: "已保存：{c}。我们的团队已收到您的计划。", keepbad: "请填写邮箱或微信号。", did: "您是想写 {m} 吗？",
     paper: "{f}，已写上您的店名。", paper0: "{f}。给店起个名字，就会写上去。", paper1: "{f}。表格上的店名要用英文填写。", papn: "您的店名",
@@ -85,7 +87,7 @@ export function planBody(l, { leads, kinds, cities, papers, hant = false }) {
   const w = WORDS[l], zh = l === "zh", i = zh ? 1 : 0, cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const kind = s => kinds.find(k => k[0] === s), city = s => cities.find(c => c[0] === s);
   const tile = s => { const k = kind(s); return k ? `<button type="button" class="pn-tile" data-k="${s}"><img src="/img/kinds/${s}.webp" alt="" width="72" height="72" loading="lazy" decoding="async"><span>${cap(w.call[s] ?? k[1 + i])}</span></button>` : ""; };
-  return `<div class="gv-w pn" data-plan data-l="${i}" data-hant="${hant ? 1 : 0}" data-w='${attr(w)}' data-leads='${attr(leads)}' data-first='${attr({ kinds: FIRST_KINDS, cities: FIRST_CITIES[l] })}' data-papers='${attr(Object.fromEntries(Object.entries(papers).map(([k, v]) => [k, v[i]])))}'>
+  return `<div class="gv-w pn" data-plan data-l="${i}" data-hant="${hant ? 1 : 0}" data-w='${attr(w)}' data-leads='${attr(leads)}' data-first='${attr({ kinds: FIRST_KINDS, cities: FIRST_CITIES[l], us: cities.filter(c => c[5] === "United States").map(c => c[0]) })}' data-desk="/desk.js" data-desk-css="/desk.css" data-papers='${attr(Object.fromEntries(Object.entries(papers).map(([k, v]) => [k, v[i]])))}'>
 <header class="pn-head"><h1 data-h tabindex="-1">${w.askKind}</h1><p class="pn-sub" data-sub hidden></p><p class="pn-miss" data-miss hidden><a class="gv-btn" data-draw href="/app/">${w.ask}</a></p></header>
 <section class="pn-ask" data-ask>
 <div class="pn-tiles" data-tiles>${FIRST_KINDS.map(tile).join("")}<button type="button" class="pn-tile pn-tile-m" data-more><span>${w.more}</span></button></div>
@@ -98,9 +100,9 @@ export function planBody(l, { leads, kinds, cities, papers, hant = false }) {
 <div class="pn-nr"><label class="pn-name"><span class="gv-sr">${w.nameL}</span><input data-name maxlength="40" placeholder="${w.name}" autocomplete="organization" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label><button type="button" class="gv-btn pn-send" data-send>${SEND}<span>${w.send}</span></button></div>
 <div class="pn-look"><div class="pn-colors" role="radiogroup" aria-label="${w.colorL}" data-colors></div><label class="pn-when"><span>${w.whenL}</span><select data-when><option value="">${w.soon}</option></select></label></div>
 </div>
-<div class="pn-acts"><a class="gv-btn gv-ghost pn-hire" data-hire data-offer href="/start?lang=${l}${hant ? "#script=hant" : ""}">${w.offer}</a></div>
+<div class="pn-acts"><button type="button" class="gv-btn" data-once="" hidden>${w.oncego}</button><a class="gv-btn gv-ghost pn-hire" data-hire data-offer href="/start?lang=${l}${hant ? "#script=hant" : ""}">${w.offer}</a></div>
 </aside>
-<section class="pn-list" data-list hidden aria-labelledby="pn-lh"><header><h2 id="pn-lh">${w.list}</h2><p data-count role="status"></p></header><ol data-rows></ol><h3 class="pn-after" data-after hidden>${w.after}</h3><ol data-later hidden></ol>
+<section class="pn-list" data-list hidden aria-labelledby="pn-lh"><div class="pn-once" data-oncec hidden><img src="/media/plan/once.webp" alt="" width="300" height="232" loading="lazy" decoding="async"><div><h2>${w.once}</h2><p data-oncep></p><button type="button" class="gv-btn" data-once="">${w.oncego}</button></div></div><header><h2 id="pn-lh">${w.list}</h2><p data-count role="status"></p></header><ol data-rows></ol><h3 class="pn-after" data-after hidden>${w.after}</h3><ol data-later hidden></ol>
 <p class="pn-src" data-src></p></section>
 <section class="pn-end" data-end hidden>
 <div class="pn-offer"><h2 data-offer>${w.offer}</h2><p data-offerp>${w.offerp}</p><a class="gv-btn" data-hire data-offer href="/start?lang=${l}${hant ? "#script=hant" : ""}">${w.offer}</a><small>${w.price}</small></div>
@@ -108,5 +110,5 @@ export function planBody(l, { leads, kinds, cities, papers, hant = false }) {
 </section>
 <dialog class="pn-sheet" data-sheet aria-labelledby="pn-sh"><button type="button" class="pn-x" data-close aria-label="${w.close}">${X}</button><div class="pn-shin"><h2 id="pn-sh" data-sheet-h></h2><img data-poster alt="" width="1080" height="1440"><div class="pn-ways"><p class="pn-hold" data-hold hidden>${w.hold}</p><button type="button" class="gv-btn" data-way="pic" autofocus>${w.pic}</button><button type="button" class="gv-btn gv-ghost" data-way="link">${w.link}</button><button type="button" class="gv-btn gv-ghost" data-way="print">${w.print}</button></div></div></dialog>
 </div>
-<div class="pn-bar" data-bar aria-hidden="true"><p data-bar-n></p><button type="button" class="gv-btn gv-ghost" data-send tabindex="-1" aria-label="${w.send}">${SEND}</button><a class="gv-btn" data-hire href="/start?lang=${l}${hant ? "#script=hant" : ""}" tabindex="-1">${w.hire}</a></div>`;
+<div class="pn-bar" data-bar aria-hidden="true"><p data-bar-n></p><button type="button" class="gv-btn gv-ghost" data-send tabindex="-1" aria-label="${w.send}">${SEND}</button><button type="button" class="gv-btn" data-once="" tabindex="-1" hidden>${w.oncego}</button><a class="gv-btn" data-hire href="/start?lang=${l}${hant ? "#script=hant" : ""}" tabindex="-1">${w.hire}</a></div>`;
 }

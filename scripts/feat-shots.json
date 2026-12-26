@@ -2,7 +2,6 @@
   "home": "3373f597ac848c49",
   "licenses": "395d560515cf0869",
   "report": "857b6783a92bafe1",
-  "form": "607fa313d83692ca",
   "size": {
     "home-en.webp": [
       1280,
@@ -15,10 +14,6 @@
     "licenses-en.webp": [
       1280,
       890
-    ],
-    "form-en.webp": [
-      1280,
-      940
     ],
     "report-en.webp": [
       1520,
@@ -36,10 +31,6 @@
       960,
       1065
     ],
-    "form-en-m.webp": [
-      960,
-      1100
-    ],
     "report-en-m.webp": [
       960,
       1024
@@ -55,10 +46,6 @@
     "licenses-zh.webp": [
       1280,
       891
-    ],
-    "form-zh.webp": [
-      1280,
-      940
     ],
     "report-zh.webp": [
       1520,
@@ -76,10 +63,6 @@
       960,
       1052
     ],
-    "form-zh-m.webp": [
-      960,
-      1100
-    ],
     "report-zh-m.webp": [
       960,
       1024
@@ -96,10 +79,6 @@
       1280,
       891
     ],
-    "form-hant.webp": [
-      1280,
-      940
-    ],
     "report-hant.webp": [
       1520,
       1100
@@ -115,10 +94,6 @@
     "licenses-hant-m.webp": [
       960,
       1052
-    ],
-    "form-hant-m.webp": [
-      960,
-      1100
     ],
     "report-hant-m.webp": [
       960,

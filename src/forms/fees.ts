@@ -29,8 +29,11 @@ export const FEES: Record<string, Read> = {
     note: B("$216.35 a year covers the first two people, then $36.09 for each one up to 35, plus a $4 state fee (the city's rates from July 1, 2024, adjusted for inflation).", "头两名员工每年共 216.35 美元，此后至第 35 名每人 36.09 美元，另加 4 美元州费（2024 年 7 月 1 日起的费率，按通胀调整）。") },
   "nv-sbl": { span: [200, 500], read: "https://www.leg.state.nv.us/NRS/NRS-076.html", quote: "Be accompanied by a fee in the amount of $200, except that if the applicant is a corporation", checked: DAY,
     note: B("$200 a year, or $500 for a corporation.", "每年 200 美元；股份公司（corporation）为 500 美元。") },
-  "phmsa-5800": { span: [275, 2600], read: "https://www.phmsa.dot.gov/registration/registration-overview", quote: "(plus a $25 processing fee for each registration form), and $2,575", checked: DAY,
-    note: B("$250 a year for a small business or a nonprofit, $2,575 for any other, plus $25 for processing.", "小企业或非营利机构每年 250 美元，其他企业 2,575 美元，另加 25 美元处理费。") },
+  "phmsa-5800": { span: [275, 2600], read: "https://www.phmsa.dot.gov/registration/registration-overview", quote: "the fees listed in the table include a $25 processing fee", checked: DAY,
+    // the page's table as read on 2026-12-26 (WebFetch's copy of 2026-12-25 15:09 UTC; the site answers curl 403): one
+    // year, 2026-2027, $275 and $2,600 with the $25 in them. The sentence quoted before ("(plus a $25 processing fee
+    // for each registration form), and $2,575") is not on the page
+    note: B("$275 a year for a small business or a nonprofit, $2,600 for any other; both include the $25 processing fee.", "小企业或非营利机构每年 275 美元，其他企业 2,600 美元，均已含 25 美元处理费。") },
   "gb-confirmation": { fee: 50, read: "https://www.gov.uk/government/news/companies-house-fees-are-changing-from-1-february-2026", quote: "confirmation statement digital filing fee will change to £50", checked: DAY,
     note: B("£50 online, since February 1, 2026.", "在线提交 50 英镑（2026 年 2 月 1 日起）。") },
   "mx-rfc": { fee: 0, read: "https://wwwmat.sat.gob.mx/tramites/33804/inscribe-tu-empresa-en-el-rfc", quote: "Trámite gratuito.", checked: DAY,

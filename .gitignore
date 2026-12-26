@@ -33,6 +33,14 @@ site/email-check.js
 site/qr.js
 site/delaware.js
 site/plan.js
+site/door.js
+site/door-maker.js
+site/where.js
+site/sign.js
+site/where.txt
+site/flag.js
+site/desk.js
+site/desk-pdf.js
 dist-single/
 leads/
 .claude/worktrees/
@@ -41,6 +49,8 @@ qa-findings.json
 # npm run scan:local reports
 scan-results/
 .probe-run.mjs
+# what a test bundles itself into while it runs; one that is stopped half way leaves it at the root (docs/LESSONS.md, 2026-12-25)
+/.*.mjs
 
 # a lockfile a local `deno test` run leaves at the root; the repo pins nothing through it
 /deno.lock
@@ -68,3 +78,4 @@ supabase/functions/i18n/catalog.json
 # Cloudflare Pages local state
 .wrangler/
 dist-extension/
+forms-fresh.json

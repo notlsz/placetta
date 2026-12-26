@@ -259,6 +259,8 @@ let LA_COUNTY: Set<string> | undefined;
 const laCounty = () => LA_COUNTY ??= new Set(Object.entries(CITY).filter(([k, r]) => r.county === "LAC" && k.endsWith("|CA")).map(([k]) => k.split("|")[0]));
 /** The places "LA" stands for Los Angeles after: the county's towns and the city's neighbourhoods (property tests). */
 export const losAngelesNames = (): string[] => [...laCounty(), ...LA_HOODS].filter(n => !LOUISIANA_TOO.has(n));
+/** The city's neighbourhoods alone, for the first box on the site (scripts/where-data.mts). */
+export const losAngelesHoods = (): string[] => [...LA_HOODS];
 const LA_END = /,\s*(?:la|l\.\s?a\.?)(\s+\d{5}(?:-\d{4})?)?([\s?!.]*)$/i;
 const LA_ALONE = /^((?:.*?\b(?:in|at|near)\s+)?)(?:la|l\.\s?a\.?|dtla|downtown (?:la|l\.\s?a\.?|los angeles))([\s?!.]*)$/i;
 /** "LA" after a name with no comma ("Santa Monica LA", "New Orleans LA"), with its ZIP or not: in capitals, as a code is

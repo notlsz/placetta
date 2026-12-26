@@ -13,7 +13,7 @@
 
    Reference only (needs.reference): it never enters a store's opening plan; it is opened by picking a visa.
    A Social Security number, an A-Number, an IRS tax number, a passport or I-94 number is never typed here: the person
-   writes it on the signed copy (src/start.ts marks those lines "By hand", as the SS-4's line 7b is). */
+   writes it on the signed copy (src/start.ts marks those lines "By hand", as the SS-4's line 7d is). */
 import { B, type Bi } from "../bi";
 import type { FormField, OfficialForm } from "./registry";
 

@@ -1,5 +1,5 @@
 {
- "irs-5472": {"status": "mapped", "form_seen": "Form 5472 (Rev. December 2023)", "read_on": "2026-10-13",
+ "irs-5472": {"status": "mapped", "form_seen": "Form 5472 (Rev. December 2026)", "read_on": "2026-12-26",
   "sources": [{"url": "https://www.irs.gov/pub/irs-pdf/f5472.pdf", "what": "official PDF"}, {"url": "https://www.irs.gov/instructions/i5472", "what": "instructions"}],
   "fields": [
    {"id": "name", "line": "1a", "en": "Name of reporting corporation and address", "zh": "申报公司名称及地址"},

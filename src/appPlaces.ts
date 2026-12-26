@@ -44,6 +44,7 @@ export const PLACES: Place[] = [
   { id: "deadlines", view: "permits", sub: "deadlines", about: "Deadlines and renewal dates, on a calendar", words: /\b(deadlines?|due dates?|renewals?|expir\w*|calendar)\b|到期|期限|续期|日历/i, say: { en: "when are my renewals due", zh: "到期日期在哪看", yue: "幾時到期，喺邊度睇" } },
   { id: "find", view: "find", about: "Find the licenses a business needs in a place", words: /\b(find|look up|what do I need)\b.*\b(licen[cs]es?|permits?)\b|查找许可|需要什么执照/i, say: { en: "look up what permits I need", zh: "我需要什么执照", yue: "我需要咩執照" } },
   { id: "stores", view: "stores", about: "Stores and locations, and adding a store", words: /\b(stores?|locations?|shops?|branches|outlets?|add a store|new store)\b|门店|店铺|分店|新店/i, say: { en: "add a new store", zh: "我想开新店", yue: "點樣開分店" } },
+  { id: "door", view: "door", about: "Inspections: the sign by the register that staff scan when an inspector or anyone official walks in, where each paper is, who it calls, printing it, and who came", words: /\b(at the door|(the |our |my )?signs? (by|for|at) the (register|door|counter)|inspector signs?|door signs?|inspections?)\b|迎检|标牌/i, say: { en: "print the sign by the register", zh: "打开迎检", yue: "迎檢標牌喺邊" } },
   { id: "chat", view: "odelia", about: "The conversation with Odelia", words: /\b(chat|conversation|talk to odelia)\b|对话|聊天/i, say: { en: "talk to odelia", zh: "打开对话", yue: "返去對話" } },
   { id: "work", view: "odelia", sub: "work", about: "Odelia's tasks: what needs the person, what is moving without them, what she suggests, what runs on a schedule, and what is done, with past conversations", words: /\b(jobs?|tasks?|work|running|up next|in progress)\b|任务|工作|进行中/i, say: { en: "what jobs are running", zh: "进行中的任务", yue: "而家做緊咩任務" } },
   { id: "playbooks", view: "odelia", sub: "playbooks", about: "Playbooks: how Odelia does a job, saved to reuse", words: /\b(playbooks?|skills?|saved steps|how she does)\b|流程|技能|做法/i, say: { en: "where are Odelia's playbooks", zh: "流程在哪", yue: "睇吓佢嘅流程" } },
@@ -122,7 +123,7 @@ export const placeList = () => PLACES.map(p => `${p.id}: ${p.about}`).join("\n")
 const T2S_PAIRS = "並并備备傳传兩两刪删則则動动務务員员啓启啟启單单團团執执報报實实審审對对導导幫帮復复憶忆應应戶户換换據据數数書书會会條条業业構构標标機机歷历沒没淺浅準准為为發发碼码稅税簡简粵粤級级總总繳缴續续聯联號号裏里裡里規规觀观訂订計计記记設设許许話话語语請请證证讀读變变財财費费資资賬账載载連连進进鋪铺錄录錢钱門门閉闭開开間间閱阅閲阅關关隊队隱隐雙双電电頁页預预題题額额顏颜飛飞駕驾駛驶驗验體体麼么點点"
   + "帳账帐账檔档訊讯處处邊边樣样該该轉转個个這这嗎吗麼么"
   + "潛潜線线議议夥伙劃划薦荐鏈链傭佣塊块與与給给義义編编寫写"
-  + "網网絡络東东連连";
+  + "網网絡络東东連连檢检";
 const T2S = new Map<string, string>();
 for (let i = 0; i + 1 < T2S_PAIRS.length; i += 2) T2S.set(T2S_PAIRS[i], T2S_PAIRS[i + 1]);
 const SAID: [RegExp, string][] = [

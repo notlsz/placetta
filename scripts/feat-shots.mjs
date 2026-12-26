@@ -29,8 +29,6 @@ export const SHOTS = {
   home: ["src/Desk.tsx", "src/DeskThing.tsx", "src/desk.css"],
   licenses: ["src/LicenseLedger.tsx", "src/ledger.css"],
   report: ["src/LicenseReport.tsx", "src/report.css"],
-  // "The agency's own form, filled": the application open on its form, every answer in its own box
-  form: ["src/SheetView.tsx", "src/sheet.ts", "src/sheet.css"],
 };
 export const FILES = k => (k === "home" ? ["home", "home-next"] : [k]).flatMap(n => ["en", "zh", "hant"].flatMap(l => [`${n}-${l}.webp`, `${n}-${l}-m.webp`]));
 const stamp = files => createHash("sha256").update(files.map(f => readFileSync(join(ROOT, f), "utf8")).join("\n")).digest("hex").slice(0, 16);
@@ -146,18 +144,8 @@ for (const lang of ["en", "zh", "hant"]) for (const [m, width, scale] of [["", 6
   let r = await p.locator(".lg-t").boundingBox(); const edge = (width - r.width) / 2;
   await take(p, "licenses", { x: r.x - edge, y: r.y - 24, width, height: 560 }, m ? [390, 450] : [380, 460]);
 
-  // the agency's form: the EIN application as it's open on a computer, its page alone. A phone gets the page as near, and
-  // it runs off the edge there
-  [c, p] = [await c.close(), ...(await open(1180))].slice(1);
-  await p.goto(url, { waitUntil: "networkidle" }); await p.waitForSelector(".dk-sheets button"); await p.waitForTimeout(600);
-  await p.locator(".dk-sheets button").first().click(); await p.waitForSelector(".sheet.sh-desk .sp[data-ready]"); await p.waitForTimeout(500);
-  await bare(p, ".sheet.sh-desk .sp-page", ".sp{overflow:hidden!important}.sp-page{box-shadow:0 24px 54px -30px rgba(15,14,13,.5)!important}"); await settle(p);
-  r = await p.locator(".sheet.sh-desk .sp-page").first().boundingBox();
-  await take(p, "form", { x: r.x - (m ? 14 : (width - r.width) / 2), y: r.y - (m ? 6 : 4), width, height: m ? 440 : 470 });
-  await c.close();
-
   // the report: its cover
-  [c, p] = await open(m ? width : 760);
+  await c.close(); [c, p] = await open(m ? width : 760);
   await p.goto(url + "permits", { waitUntil: "networkidle" }); await p.waitForSelector(".page.permits .lg-row"); await p.waitForTimeout(600);
   await p.locator(".page.permits .pm-foot button").filter({ hasText: /License report|许可报告|許可報告/ }).click(); await p.waitForSelector(".lr-root .lr-row"); await p.waitForTimeout(600);
   await bare(p, ".lr-paper"); await settle(p);

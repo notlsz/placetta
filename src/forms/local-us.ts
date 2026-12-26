@@ -868,8 +868,8 @@ export const LOCAL_US: OfficialForm[] = [
     id: "sea-business-license", form: "Seattle Business License Tax Certificate (FileLocal)", title: B("Seattle business license tax certificate", "西雅图营业执照税证书"),
     agency: B("City of Seattle Finance, License and Tax Administration", "西雅图市财政局执照与税务管理处"), level: "city", where: "SEA", segments: [R, T, S, W], method: "online", order: 50,
     how: B("Apply online through FileLocal once the business has its Washington UBI number, or mail the paper application with payment. A physical business location is required; a P.O. box doesn't count.", "取得华盛顿州 UBI 号码后通过 FileLocal 在线申请，或将纸质申请连同付款邮寄。须有实际营业地址，邮政信箱不算。"),
-    url: "https://www.filelocal-wa.gov/Default_FileLocal.aspx", pdf: "https://www.seattle.gov/documents/Departments/CityFinance/Business%20Licenses/BLTC%20Application%20Packet-2026%20rate.pdf", info: "https://www.seattle.gov/licenses",
-    fee: 73, feeNote: B("$73 in the first year (half if you start July 1 or later); after that $73 to $3,210 by the prior year's Seattle taxable revenue, plus $10 for each branch (2026 rates).", "首年 73 美元（7 月 1 日及以后开业减半）；之后按上一年西雅图应税收入为 73 至 3,210 美元，每个分店另加 10 美元（2026 年费率）。"),
+    url: "https://www.filelocal-wa.gov/Default_FileLocal.aspx", pdf: "https://www.seattle.gov/documents/Departments/CityFinance/Business%20Licenses/BLTC%20Application%20Packet-2026%20rate.pdf", year: 2026, info: "https://www.seattle.gov/licenses",
+    fee: 76, feeNote: B("$76 in the first year for a store that opens in 2027 (half if it opens July 1 or later; in 2026 it was $73); after that $76 to $3,355 by the prior year's Seattle taxable revenue, plus $10 for each branch.", "2027 年开业的首年 76 美元（7 月 1 日及以后开业减半；2026 年为 73 美元）；之后按上一年西雅图应税收入为 76 至 3,355 美元，每个分店另加 10 美元。"),
     takes: B("Online, the license can usually be printed 2 to 3 business days after payment; by mail it takes one to six weeks.", "在线申请通常在付款后 2 至 3 个工作日内可打印执照；邮寄需一至六周。"), takesDays: 5,
     takesSource: SRC17("https://www.seattle.gov/licenses"),
     renews: B("Every year; all certificates expire December 31.", "每年续期；所有证书于 12 月 31 日到期。"), checked: "page", fields: [],
@@ -1569,7 +1569,7 @@ export const LOCAL_US: OfficialForm[] = [
     id: "pla-food-permit", form: "Food Service / Liquid Waste Generator Application (Jan. 2026)", title: B("Food establishment permit", "食品经营场所许可证"),
     agency: B("City of Plano Environmental Health and Sustainability", "普莱诺市环境卫生与可持续发展局"), level: "city", where: "PLA", segments: [R, T], needs: { food: true }, method: "pdf_mail", order: 76,
     how: B("Email the completed application to EnvHealth@Plano.gov with the owner's government ID, the Texas Sales and Use Tax Permit, the menu and the Certified Food Manager Certificate (an LLC adds its articles). The fee is paid by card over the phone or by check; the business may not open before its Certificate of Occupancy is issued.", "将填好的申请连同业主政府身份证件、德州销售与使用税许可证、菜单和注册食品经理证书（LLC 另附公司章程）发送至 EnvHealth@Plano.gov。费用通过电话刷卡或支票缴纳；取得占用证前不得开业。"),
-    url: "https://www.plano.gov/food-permits", info: "https://content.civicplus.com/api/assets/tx-plano/c39480c6-84db-4e2c-b253-d47e9ef3f83a",
+    url: "https://www.plano.gov/food-permits", pdf: "https://www.plano.gov/asset/71719162-74ec-449d-b745-9b6b1a479b12", info: "https://content.civicplus.com/api/assets/tx-plano/c39480c6-84db-4e2c-b253-d47e9ef3f83a",
     fee: null, feeNote: B("$240 to $640 for a food establishment by type, $295 to $750 for a retail food store (Resolution 2025-8-1(R)).", "食品经营场所按类型 240 至 640 美元，零售食品店 295 至 750 美元（第 2025-8-1(R) 号决议）。"), checked: "page", fields: [],
     // the application's own list (Jan. 2026): "copies of the Owner's government issued ID ..., Texas Sales and Use Tax
     // Permit, menu, and Certified Food Manager Certificate ... All Limited Liability Companies must provide a copy of

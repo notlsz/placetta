@@ -49,6 +49,25 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-26: the home page shows the work and asks for partners. "Eight government forms in 1.3 seconds" is what our own filler takes
+  on eight real forms, measured, slowed down 120 times so it can be seen, and it takes the visitor's own store name
+  (`scripts/seo/fill.mjs`); "In good company" says in one sentence what each of the nine partners is to an opening, and the tenth place
+  is the reader's, with what they'd earn worked out from the program's own terms and a letter with three blanks. Watch: `fill_named` and
+  `partner_slide` against `partner_request`.
+- 2026-12-26: the sign's page and the three pages for people who send us others were drawn again after the founder saw them ("it
+  looks like shit right now", "use custom designed emojis like airbnb"), and once more that morning ("more professional not like a
+  childrens toy"). The places are architect's models of our own (`scripts/art/model`); City Hall flies the flag of the country the
+  office is in, and none when the place isn't known (`src/site/flag.ts`); each page's form is a letter, one sentence with three blanks,
+  stamped when it arrives; the sign by the register is one question over a door, its words twice the size. Watch: `door_start` against
+  `door_print`, and `book_start` against each page's `_request`.
+- 2026-12-25: the sign by the register (placetta.com/door, `src/door/`). Every filing we do is seen by one owner, once. This is seen
+  by everyone who works in the shop, stands by its register with our address on it, and is for the moment they are most afraid of:
+  an inspector, the police or ICE at the counter, or someone hurt. It costs nothing to serve (the shop's details are in the code
+  itself, and nothing of ours runs), so a shop can have it before it pays us. In the app it is the page called Inspections. The way to a sale is the maker's own question, "where is
+  it?": a permit they don't have leads to the store plan with their city. In English, Spanish, and both Chinese scripts, since that
+  is who works a shift in the kitchens we sell to. What to watch: signs printed, and how many of them lead to a plan (`door_print`,
+  `door_get`, then `start_view`). Rules learned: the steps come only from an agency's own page, read and dated; and what a page says
+  it doesn't send is tested on the built page, because our own build had put a counter on it.
 - 2026-12-25: three pages for people who send us others. An office finds itself among 121 whose pages are read and leaves with a
   written quote; a university entrepreneurship center gets a heavily discounted rate for every team it sends, a session a term and
   a person who answers (`/universities`); a nonprofit sees what its state charges to start (`/nonprofits`). A center is the one to win

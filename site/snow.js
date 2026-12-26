@@ -100,7 +100,7 @@
         const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, inset = Math.max(q.inset === undefined ? 0 : q.inset, r * .36), n = Math.max(8, Math.round((b.width - inset * 2) / STEP) + 1), was = old.find(L => L && L.k === k);
         const L = { k, el, x: b.left - s.left + inset, y: el === stage ? 0 : b.top - base, w: (n - 1) * STEP, n, cap: q.cap, ride: !!q.ride, r, inset, up: q.cap + 6, down: 18 };
         if (was && was.n === n && was.cap === L.cap) { L.t = was.t; L.h = was.h; L.e = was.e; } else { L.t = shape(L); L.h = L.t.map(v => v * (o.light ? .6 : .42)); }
-        L.busy = !!was && was.busy; L.off = !!was && was.off; if (L.busy) L.h.fill(0); L.cv = was ? was.cv : make(o.fixed || el === stage ? host : behind || host, o.z || 4, "snow-dr"); L.g = L.cv.getContext("2d"); L.dirty = true; L.drawn = 0;
+        L.busy = !!was && was.busy; L.off = !!was && was.off; if (L.busy) L.h.fill(0); L.cv = was ? was.cv : make(o.fixed || el === stage ? host : behind || host, o.z || 4, "snow-dr" + (q.cls ? " " + q.cls : "")); L.g = L.cv.getContext("2d"); L.dirty = true; L.drawn = 0;
         L.cw = L.w + 24; L.chh = L.up + L.down + Math.ceil(r); size(L.cv, L.cw, L.chh);
         if (!o.fixed) { const p = L.cv.parentElement.getBoundingClientRect(); L.cv.style.left = b.left - p.left + inset - 12 + "px"; L.cv.style.top = b.top - p.top - L.up + "px"; }
         const tw = Math.ceil(L.cw), th = Math.ceil(L.chh); if (!was || !was.tex || was.tex.width !== tw || was.tex.height !== th) { L.tex = canvas(tw, th); L.tg = L.tex.getContext("2d"); L.im = L.tg.createImageData(tw, th); L.lump = new Float32Array(tw * th); L.hang = new Float32Array(tw); for (let x = 0; x < tw; x++) { L.hang[x] = 1.6 + 5.2 * Math.pow(noise(x / 17 + k * 9, 3.3), 2.2) + 1.4 * noise(x / 6, 8.1); for (let y = 0; y < th; y++) L.lump[y * tw + x] = (noise(x / 27, y / 12) - .5) * .2 + (noise(x / 9 + 40, y / 6) - .5) * .12 + (hash(x, y) - .5) * .055 + (hash(x + 7, y * 3) > .988 ? .16 : 0); } }
@@ -255,8 +255,11 @@
       lionV += (-lion * 260 - lionV * 7) * dt; lion = clamp(lion + lionV * dt, -.3, .3);
       if (Math.random() < dt * 1.6 && glints.length < 5) { const L = ledges[Math.random() * ledges.length | 0]; if (L && !L.busy) { const x = Math.random() * L.w, h = at(L, x); if (h > 6) glints.push({ x: L.x + x, y: L.y + drop(L, x) - h * rnd(.35, .85), t: 0, r: rnd(2.6, 4.6) }); } }
       for (const q of glints) q.t += dt * 1.9; glints = glints.filter(q => q.t < 1);
-      if (run) ski(dt, now); else if (now > next && runs < 3 && !pale && card && card.ride && !typing()) go(card);   // over the plan she is already on its path
+      if (run) ski(dt, now); else if (now > next && runs < 3 && card && card.ride && !typing() && (!pale || arriving())) go(card);   // over the plan she is already on its path
     }
+    /** The card has its own place on the page since 2026-12-26 (the eight forms stand between it and the hero): she comes while its top edge
+        is coming up the window, with room over it for the jump, and not once the plan under it has the visitor. */
+    const arriving = () => { const t = stage.getBoundingClientRect().top; return t > 130 && t < innerHeight - 90; };
     const typing = () => ledges.some(L => L.el !== stage && L.el.contains(document.activeElement));
     let lionAt = null;
     function drawFront() {
@@ -302,7 +305,7 @@
         const n = Math.min(8, Math.ceil(Math.abs(dx) / 14)); for (let i = 1; i <= n; i++) sweep(ptr.x + dx * i / n, y, dx); } ptr = { x, y }; };
     const press = e => { hit = false; ptr = { x: px(e), y: py(e) }; if (!run || !on) return; const h = her(); if (Math.hypot(ptr.x - h.x, ptr.y - h.y) < K() * 1.5 && !(e.target.closest && e.target.closest("a,button,input,select,textarea,label"))) { run.hit = .4; puff(h.x, run.y, 0, -110, 16, 30); count("snow_odelia"); hit = true; } };
     // on the click, not the press: the browser moves the cursor out of any box when a press lands on the page
-    const click = () => { if (!hit) return; hit = false; const t = pick(o.target); if (t) t.focus({ preventScroll: true }); };
+    const click = () => { if (!hit) return; hit = false; const t = pick(o.target); if (!t) return; t.focus({ preventScroll: true }); const b = t.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) t.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };   // the box she stands for, brought back into sight
     const enter = e => { for (const L of ledges) if (L.el !== stage && L.el.contains(e.target) || o.fixed && L.el.contains(e.target)) slide(L); wake(); };
     const leave = () => { for (const L of ledges) if (L.busy && !L.off && !L.el.contains(document.activeElement)) L.busy = false; };
     const outs = []; const listen = (t, n, f, q) => { t.addEventListener(n, f, q); outs.push(() => t.removeEventListener(n, f, q)); };
@@ -341,16 +344,16 @@
   window.placettaSnow = { start, button };
 
   // the landing: the start box in the hero, and the sample plan's card under it, where the run is
-  const hero = document.getElementById("top"), box = document.querySelector("#top .desk") || document.querySelector("#top .starter"), card = document.getElementById("spCard");
-  if (!hero || !box || !hero.classList.contains("hero")) return;
+  const hero = document.getElementById("top"), box = document.querySelector("#top .sg-f"), roof = document.getElementById("sgTop"), card = document.getElementById("spCard");
+  if (!hero || !box || !hero.classList.contains("sg")) return;
   // never deeper than the room above the box: the words over it stay in the clear
-  const room = () => { const b = box.getBoundingClientRect(), a = [...document.querySelectorAll("#top .hsub,#top .hsubm,#top .hhow,#top h1")].map(x => x.getBoundingClientRect()).filter(r => r.width && r.bottom <= b.top + 1 && r.right > b.left).map(r => r.bottom); return a.length ? b.top - Math.max(...a) : 20; };
-  const video = document.getElementById("hVid"), snow = start({ over: hero, behind: hero.querySelector(".hin"), stage: card || box, wrap: card && card.closest(".sp-stage"), photo: (video && video.poster) || "/media/street.webp", hands: true, target: box.querySelector("input"), z: 4,
-    ledges: [{ el: box, get cap() { return clamp(room() - 5, 0, 19); } }, ...(card ? [{ el: card, get cap() { return window.innerWidth < 700 ? 25 : 38; }, ride: true }] : [])] });
+  const room = () => { const b = box.getBoundingClientRect(), a = [...document.querySelectorAll("#top .sg-p,#top .sg-q,#top h1 em")].map(x => x.getBoundingClientRect()).filter(r => r.width && r.bottom <= b.top + 1 && r.right > b.left).map(r => r.bottom); return a.length ? b.top - Math.max(...a) : 20; };
+  const snow = start({ over: hero, behind: hero.querySelector(".sg-w"), stage: card || box, wrap: card && card.closest(".sp-stage"), photo: "/media/street.webp", hands: true, target: box.querySelector("input"), z: 4,
+    ledges: [{ el: box, get cap() { return clamp(room() - 5, 0, 19); } }, ...(card ? [{ el: card, get cap() { return window.innerWidth < 700 ? 25 : 38; }, ride: true }] : []), ...(roof ? [{ el: roof, get cap() { return clamp(roof.clientWidth / 62, 6, 15); }, inset: 0, cls: "snow-roof" }] : [])] });
   if (!snow) return;
   const b = button(snow, "snow-b"); hero.appendChild(b);
-  // on the hero's first line, whatever the width and the language: the snowflake's middle is that line's middle
-  const line = document.querySelector("#top .htrust"), place = () => { const r = line && line.getBoundingClientRect(); if (r && r.height) b.style.top = r.top + r.height / 2 - hero.getBoundingClientRect().top - 22 + "px"; };
+  // at the end of the brands' row, whatever the width and the language: the snowflake's middle is that line's middle
+  const line = document.getElementById("sgB"), place = () => { const r = line && line.getBoundingClientRect(); if (r && r.height) b.style.top = r.top + r.height / 2 - hero.getBoundingClientRect().top - 22 + "px"; };
   place(); addEventListener("resize", place, { passive: true }); new MutationObserver(() => setTimeout(place, 60)).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "class"] }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
   window.placettaSnow.page = snow;
 })();

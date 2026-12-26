@@ -237,7 +237,7 @@ export const MORE_STATES: StateData[] = [
     rows: {
       "llc-form": { doc: ["Certificate of Organization", "组织证书"], form: "Certificate of Organization (limited liability company)", fee: 50, proof: [IA_FEES, "Certificate of Organization - $50"] },
       "corp-form": { form: "Articles of Incorporation (profit corporation)", fee: 50, proof: [IA_FEES, "Articles of Incorporation - $50"] },
-      "llc-qualify": { doc: ["Foreign Registration Statement", "外州注册声明"], form: "Foreign Registration Statement (limited liability company)", fee: 100, proof: [IA_FEES, "Foreign Registration Statement- $100"] },
+      "llc-qualify": { doc: ["Foreign Registration Statement", "外州注册声明"], form: "Foreign Registration Statement (limited liability company)", fee: 100, proof: [IA_FEES, "Foreign Registration Statement - $100"] },
       "corp-qualify": { doc: ["Foreign Registration Statement", "外州注册声明"], form: "Foreign Registration Statement (profit corporation)", fee: 100, proof: [IA_FEES, "Foreign Registration Statement - $100"] },
     },
   },
