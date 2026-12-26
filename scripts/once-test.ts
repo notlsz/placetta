@@ -20,12 +20,13 @@ import { asChoice, linesOf, pdfFile, placedLines } from "../src/forms/fill.ts";
 import { MAPS } from "../src/forms/maps/index.ts";
 import { SECRET_LINE, einLine } from "../src/plan/prefill.ts";
 import { byKind, formsIt, LINES, linesFor, needsOf, NOT_ASKED, notFor, readsOf, SITES } from "../src/once/lines.ts";
-import { bare, clock, Facts, stateOf, tel, us, type Answers, type Ask } from "../src/once/facts.ts";
+import { bare, clock, Facts, stateOf, tel, us, whole, type Answers, type Ask } from "../src/once/facts.ts";
 import { stateByZip } from "../src/counties.ts";
 import { yearNeeded } from "../src/once/year.ts";
 import { fixedFor, NO_BOX, NOT_HERE, onPage, onSheet, planForms, product, takenAt } from "./once/plan-forms.ts";
 import { wide, type Own } from "./once/sheet.ts";
 import { layout, type FormMap } from "../src/forms/boxes.ts";
+import { personName } from "../src/personName.ts";
 import { TIPS, WORDS } from "./once/words.mjs";
 import { DEST } from "../supabase/functions/file/destinations.ts";
 import { forAccount, onForms, typedFrom } from "../src/once/hand.ts";
@@ -249,6 +250,18 @@ group(`${forms.size} forms, six kinds of owner: every answer is the form's own c
   // one whose own words are one year's, and the library doesn't say so
   const said1 = Object.keys(MAPS).filter((id) => /[/=_-]20\d\d[-_. %]/.test((formById(id)!.pdf ?? "").split("/").pop()!) && /3522|rate|voucher|tax-?year/i.test(formById(id)!.pdf!) && !formById(id)!.year); ok(!said1.length, `its address names a year: ${said1.join()}`);
   group(`a paper that is one year's (${yearly.map(([id, { form }]) => `${id} ${form.year}`).join(", ")}) goes to nobody who needs another year's`);
+}
+{ // the answers as people type them (the bug hunt, 2026-12-26): a name of more than two words, a unit that says what it is, a number that is two, a phone abroad
+  const F = (a: Answers) => new Facts({ ...A, ...a }, kinds["milk-tea-shop"], { city: "San Jose", st: "CA", state: "California", county: "Santa Clara County" }, TODAY);
+  const names: [string, string][] = [["Mei Chen", "Chen, Mei"], ["Mei Lin Chen", "Chen, Mei Lin"], ["John Smith Jr.", "Smith Jr., John"], ["Sammy Davis, Jr.", "Davis Jr., Sammy"], ["Robert Downey III", "Downey III, Robert"], ["Chen, Mei", "Chen, Mei"], ["Garc\u00eda M\u00e1rquez, Jos\u00e9", "Garc\u00eda M\u00e1rquez, Jos\u00e9"], ["Mr. John Smith", "Smith, John"], ["John Smith MD", "Smith, John"], ["Minh Van Nguyen", "Nguyen, Minh Van"], ["De Hua Li", "Li, De Hua"], ["Van Morrison", "Morrison, Van"], ["Cher", ""]];
+  for (const [who, is] of names) ok(F({ who }).lastFirst === is, `"${who}" is "${F({ who }).lastFirst}", not "${is}"`);
+  ok(personName("Mei Chen, Owner").family === "Chen" && personName("Lucky Leaf Tea LLC").family === "LLC", "a title is no name, and a company is no person");
+  for (const [who, first, last] of [["Chen, Mei", "Mei", "Chen"], ["John Smith Jr.", "John", "Smith Jr."]]) { const w = linesOf("tx-205", { agent: who }).filter((x) => "v" in x).map((x) => ("name" in x ? `${x.name}=${"v" in x ? x.v : ""}` : "")); ok(w.some((x) => /^First name.*=/.test(x) && x.endsWith(`=${first}`)) && w.some((x) => /^Last name.*=/.test(x) && x.endsWith(`=${last}`)), `Texas's LLC form, ${who}: ${w.join("; ")}`); }
+  for (const unit of ["Suite 8", "#5", "2nd Floor", "Ground Floor", "Building B", "Kiosk 3", "Apartment 3", "STE100", "Basement", "Stall 12", "Rear"]) ok(F({ unit }).street === `100 Main St, ${unit}`, `unit "${unit}": ${F({ unit }).street}`); for (const unit of ["8", "B", "210A"]) ok(F({ unit }).street === `100 Main St, Suite ${unit}`, `unit "${unit}": ${F({ unit }).street}`);
+  for (const [v, n, part] of [["6", "6"], ["1,200", "1200"], ["1,200 sq ft", "1200"], ["1200 ft2", "1200"], ["1200.5", "", "1200"], ["1,200.50", "", "1200"], ["\uff12\uff10", "20"], ["0", "0"], ["3-5", ""], ["2 or 3", ""], ["10 to 12", ""], ["5 (2 part time)", ""], ["1.5", "", "1"], ["1.2k", ""], ["110 m2", ""], ["110m\u00b2", ""], ["two", ""]]) { ok(whole(v) === n && whole(v, true) === (part ?? n), `"${v}" is ${whole(v)} and ${whole(v, true)}`); ok(F({ people: v }).people === n && F({ sqft: v }).sqft === (part ?? n), `"${v}" on a form`); }
+  for (const v of ["+65 6123 4567", "+44 20 7946 0958", "+86 138 0013 8000", "+49 30 123456", "0033 1 23 45 67"]) ok(tel(v) === v, `${v} is ${tel(v)}`); ok(tel("+1 408 555 0142") === "(408) 555-0142" && F({ phone: "\uff14\uff10\uff185550142" }).phone === "(408) 555-0142", "a US number, with its 1 or from a Chinese keyboard");
+  const maine = { ...A, zip: "97201" }, there = typedFrom({ city: "Portland", place: { city: "Portland", st: "OR", county: "" }, a: maine })!; ok(!forAccount(there, "Portland", "ME").given.address && forAccount(there, "Portland", "OR").given.address === "100 Main St, Suite 8, Portland, OR 97201", "Portland, Oregon's street isn't Portland, Maine's");
+  group("answers as people type them: suffixes and commas in names, units as they say, one number or none, a phone abroad as typed");
 }
 { // the words
   type T = { [k: string]: string | string[] | T }; const flat = (x: T, at = ""): [string, string][] => Object.entries(x).flatMap(([k, v]) => (typeof v === "string" ? [[at + k, v] as [string, string]] : Array.isArray(v) ? v.map((s, i) => [`${at}${k}.${i}`, s] as [string, string]) : flat(v, `${at}${k}.`)));
