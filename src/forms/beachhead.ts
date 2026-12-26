@@ -208,7 +208,7 @@ export const BEACHHEAD: OfficialForm[] = [
     how: B("Email the Building Division the permit application and plans; a restaurant includes plans approved by San Mateo County Health. Permits must be obtained within 180 days of applying.", "将许可申请表和图纸通过电子邮件发给建筑处；餐厅须附圣马特奥县卫生部门批准的图纸。须在申请后 180 天内领取许可。"),
     url: "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement", info: "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement", fee: null,
     after: [{ form: "smc-plan-check", label: B("County-approved plans", "县政府批准的图纸") }],
-    proof: P("Restaurant applications require a set of plans reviewed and approved by the San Mateo County Health Department.", "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement") }),
+    proof: P("Restaurant applications require a set of plans reviewed and approved by the San Mateo County Health Department", "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement") }),
   /* ------------------------------------------------ California: who serves alcohol (read 2026-12-06) ------------------------------------------------ */
   // the founder's list of what employees need (Dec 6): beside the food handler card, every alcohol server and manager
   f({ id: "ca-abc-rbs", form: "RBS Portal registration, approved training and the RBS exam", title: B("Alcohol server training (RBS certification)", "酒类服务培训（RBS 认证）"),
@@ -314,7 +314,9 @@ export const BEACHHEAD: OfficialForm[] = [
     // months end, so no date is read from this line and Odelia asks for the one printed on the license
     renews: B("Every six months, by the date printed on the license.", "每六个月续期，日期以执照所印为准。"),
     renewsProof: { quote: "All licenses issued by City of Henderson, except for gaming business licenses, are valid for six months", read: "https://www.cityofhenderson.com/government/departments/business-licensing/faqs", checked: "2026-12-25" },
-    proof: P("register your business with the State of Nevada prior to applying for a Henderson business license.", "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license") }),
+    // the Apply page's sentence as it stands on 2026-12-26 ("If you have not registered your business with the State
+    // of Nevada prior to applying for a Henderson business license, ..."); the row quoted "register ... license." before
+    proof: P("registered your business with the State of Nevada prior to applying for a Henderson business license", "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license") }),
   f({ id: "bel-license", form: "Bellevue business license (FileLocal)", title: B("City of Bellevue business license", "贝尔维尤市营业执照"),
     agency: B("City of Bellevue Finance, Tax Division", "贝尔维尤市财政局税务处"), level: "city", where: "BEL", segments: ALL, method: "online", order: 55,
     how: B("Needed once Bellevue gross receipts reach $4,000 a year (or for a regulated activity), after the Washington business license; apply through FileLocal. It doesn't expire, but tax returns are due on the assigned schedule.", "在贝尔维尤年营业额达 4,000 美元（或从事受监管活动）时须办理，须先取得华盛顿州营业执照；通过 FileLocal 申请。执照不过期，但须按指定频率申报税款。"),

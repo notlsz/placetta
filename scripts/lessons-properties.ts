@@ -601,6 +601,22 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     ([, o, c]) => (o.length === 12 && ["f0", "kind:f0", "new"].every(id => o.some(e => e.id === id)) && Object.keys(c).length === 10) || `${o.length} entries, ${Object.keys(c).length} checks; ${run.stderr.slice(0, 200)}`);
 }
 
+// 2026-12-26: a sentence the re-read can't fetch itself (read with WebFetch or in a browser) keeps its listed day, and
+// nothing named the ones nearing the day they stop being claimed: 46 rows read in late October were due to go quiet from
+// January 16, and Henderson's had changed on its page meanwhile. The re-read names each from its 60th day, with the days
+// it has left, and the limit it counts to is the app's own.
+{
+  const day = (n: number) => new Date(Date.UTC(2026, 11, 26) - n * 864e5).toISOString().slice(0, 10);
+  const ages = [0, 1, 30, 59, 60, 61, 69, 89, 90, 120];
+  const log = [...ages.map(n => ({ id: `a${n}`, checked: day(n), found: true })), { id: "gone", checked: day(80), found: false }];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps(m.going_quiet(json.load(sys.stdin), '2026-12-26')))"], { input: JSON.stringify(log), encoding: "utf8" });
+  const got = py.status === 0 ? JSON.parse(py.stdout) as [number, string][] : null;
+  const src = readFileSync("scripts/eval/proof-read.py", "utf8"), ask = readFileSync("src/plan/ask.ts", "utf8");
+  forEvery("re-read: a sentence last seen 60 days ago or more is named with the days it has left, soonest first, and one seen since is not", [got], g =>
+    (!!g && JSON.stringify(g) === JSON.stringify([[-30, "a120"], [0, "a90"], [1, "a89"], [21, "a69"], [29, "a61"], [30, "a60"]])
+      && /def going_quiet\(log, today, warn=60, limit=90\)/.test(src) && /export const MAX_PROOF_AGE = 90;/.test(ask) && /late = going_quiet\(log, today\)\n    if late:\n        print\(/.test(src)) || (g ? JSON.stringify(g) : "no output " + py.stderr.slice(0, 200)));
+}
+
 // 2026-12-09 (night): the provisional patent row was written in src/forms/registry.ts, which is built as code, and put
 // Odelia's server function 171 bytes over its deploy line: CI went red on main and nothing deployed for three hours, the
 // fix for a public leak included. The rule ("a new table of forms starts in a file that packs") had been written twice
