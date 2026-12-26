@@ -16626,3 +16626,16 @@ files, and is told "The form for 2027 isn't out yet." `npm run forms:fresh` asks
 Washington's form to Seattle, not a paper that is wrong every January.
 Rule: read what's printed on a paper before it's handed to somebody, the year first. "Is it the agency's file?" isn't "is it this
 person's?"
+
+## 2026-12-26: a long name was cut in the letter's blanks on CI's Chinese pages, and main stayed red for two pushes
+What broke: `npm run test:who` failed on CI for 2e6ba18 and eb46c03, on /government, /universities and /nonprofits in Chinese at 390px: the
+office's name and a long email address ran past the end of their blanks (`"cut":["agency","email"]`). It passed on every other machine.
+Why: the letter (site/places.js, `size`) guessed how wide the words were on a canvas that isn't in the page, set the type to that guess, and
+stopped there. A canvas outside the page doesn't know the page's language, so where a family name falls to "serif" it can choose another
+font than the blank does; CI's fonts differ that way on Chinese pages. The shrinking loop measured the blank itself only above the guess,
+and trusted the guess as its last word. Not confirmed by reading CI's fonts: the same cut was made here by telling the canvas a fifth too
+little, in English and in Chinese, and is gone with the fix.
+The fix: the guess is only where the loop begins. The blank itself is asked (`scrollWidth`) all the way down to the smallest size there is
+(9px, 16px while it is typed in), and the blanks are fitted again when a font arrives late (`loadingdone`).
+Rule: a measure taken somewhere else (a canvas, another element, an estimate) is a place to start, never the answer; the last word is the
+element that must fit. Test it by making the estimate wrong on purpose.

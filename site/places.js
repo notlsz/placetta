@@ -38,12 +38,13 @@
     const size = i => { const b = i.closest(".bk-b"); if (!b) return; const nb = b.parentElement, live = i === document.activeElement; b.classList.toggle("on", !!i.value); nb.classList.remove("own"); i.style.fontSize = "";
       const c = getComputedStyle(i), px = parseFloat(c.fontSize); pen.font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; const need = pen.measureText(i.value || i.placeholder).width, part = () => (i.clientWidth - px * .5) / need; let r = part(); if (!(r > 0) || r >= 1) return;
       if (r * px < 18) { nb.classList.add("own"); r = part(); if (r >= 1) return; }
-      // the estimate is a little small: the largest size at which nothing is cut, from there up
-      const low = Math.max((live ? 16 : 9) / px, r); let k = i.value ? Math.min(1, low * 1.3) : low; do { i.style.fontSize = k.toFixed(3) + "em"; if (i.scrollWidth <= i.clientWidth) break; k *= .95; } while (k > low); if (k < low) i.style.fontSize = low.toFixed(3) + "em"; };
+      // the estimate is only where to begin: a canvas can choose another font than the blank does, so the blank itself is asked,
+      // from a little above the estimate down to the smallest size there is (9px, or 16px while it is typed in)
+      const floor = (live ? 16 : 9) / px, low = Math.max(floor, r), cut = () => i.scrollWidth > i.clientWidth; let k = i.value ? Math.min(1, low * 1.3) : low; do { i.style.fontSize = k.toFixed(3) + "em"; if (!cut()) break; k *= .95; } while (k > floor); if (cut()) i.style.fontSize = floor.toFixed(3) + "em"; };
     const boxes = [...f.querySelectorAll(".bk-b input")], all = () => boxes.forEach(size);
     const start = () => { if (!begun) { begun = true; P.track("book_start", { page: o.source }); } };
     boxes.forEach(i => { i.addEventListener("input", () => { i._own = !!i.value; start(); say(""); if (o.typed) o.typed(i.name, i.value.trim()); i.closest(".bk-b").classList.remove("miss"); size(i); }); for (const e of ["change", "focus", "blur"]) i.addEventListener(e, () => size(i)); });
-    new ResizeObserver(all).observe(q(".bk-s")); if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+    new ResizeObserver(all).observe(q(".bk-s")); if (document.fonts && document.fonts.ready) { document.fonts.ready.then(all); if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", all); }
     // whose paper it is: the name being written, and today's date as a letter has it
     const day = () => new Date().toLocaleDateString(P.zh() ? "zh-CN" : "en-US", { year: "numeric", month: "long", day: "numeric" }), paper = () => { const n = boxes.find(i => i.type !== "email"), v = n ? n.value.trim() : ""; if (head) { head.textContent = v || P.to(head.dataset.was); head.classList.toggle("yet", !v); } const d = q("[data-today]"); if (d) d.textContent = day(); };
     // a choice is written into the sentence
