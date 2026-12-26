@@ -51,7 +51,7 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=79ba104aab">
+<link rel="stylesheet" href="/landing.css?v=b59c0dfb80">
 <!-- on a phone the serif (273 KB, two files) is asked for once the first screen is drawn, not in a race with it: until
      site/late.js marks the page (html.fl) the headings are set in the serif's stand-ins, which keep its line breaks, so
      nothing moves when it arrives (docs/LESSONS.md, 2026-12-12). Wider screens preload it and are not held. Without
@@ -239,6 +239,20 @@ body .edge + .vdemo{margin-top:56px!important}
 </div>
 
 
+
+<!-- ======================= EIGHT FORMS (Dec 26): eight of the agencies' own forms filled in for a shop, at the product's own speed and slowed down to be seen. Written by scripts/seo/fill.mjs from site/img/fill/forms.json; drawn by site/fill.js ======================= -->
+<section class="f8" id="fill" data-fill data-l="0" data-s="1.3" aria-labelledby="fillH">
+<!-- fill -->
+<div class="ctr f8-g">
+<div class="f8-t"><h2 class="h2" id="fillH" data-w="h">Eight government forms <br><em>in 1.3 seconds.</em></h2><p class="f8-sub" data-w="sub">A tea shop in Los Angeles, on the agencies' own pages. We slowed it down so you can see it.</p></div>
+<div class="f8-c"><canvas role="img" aria-label="Eight official forms for a tea shop in Los Angeles being filled in: Articles of Organization (California LLC), California Secretary of State; Application for Employer Identification Number (EIN), Internal Revenue Service; Registration Form for Commercial Employers, California Employment Development Department; City of Los Angeles business tax registration, City of Los Angeles Office of Finance; Food facility plan check, Los Angeles County Department of Public Health, Environmental Health; Public health permit (food facility), Los Angeles County Department of Public Health, Environmental Health; Statement of Information (California LLC), California Secretary of State; LLC annual tax ($800), California Franchise Tax Board."></canvas></div>
+<dl class="f8-n"><div><dd data-forms>8</dd><dt data-w="forms">forms done</dt></div><div><dd data-boxes>208</dd><dt data-w="boxes">boxes filled</dt></div><div><dd data-clock>1.3</dd><dt data-w="clock">seconds</dt></div></dl>
+<div class="f8-v" role="group"><button type="button" data-real aria-pressed="false"><span data-w="real">Real speed</span></button><button type="button" data-slow aria-pressed="false"><span data-w="slow">Slow motion</span></button><button type="button" data-back hidden><span data-w="back">All eight</span></button></div>
+<form class="f8-f" action="/plan"><label for="flName" data-w="name">Put your store on all eight</label><input id="flName" data-name maxlength="40" autocomplete="organization" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Your store's name"><a class="f8-go" data-go href="/plan?kind=milk-tea-shop&amp;city=los-angeles"><span data-w="go">Fill out mine</span></a></form>
+<p class="f8-note" data-w="note">Filled by the code that fills a customer's, timed on one server core. Sample answers. Nothing is sent until you say yes.</p>
+</div>
+<!-- /fill -->
+</section>
 
 <!-- ======================= PRODUCT DEMO ======================= -->
 <section class="sps" id="how" aria-labelledby="spsH">
@@ -469,73 +483,33 @@ body .edge + .vdemo{margin-top:56px!important}
 </section>
 
 <!-- ======================= PARTNERS (Dec 2): Anthropic, NVIDIA and Google; TikTok, bp and Siemens behind See more (Dec 9). Each with what it means for a customer ======================= -->
-<section class="sec pt97 rv" data-rv="up" id="partners" aria-labelledby="ptH">
-  <div class="ctr">
-    <div class="pt97h">
-      <p class="pt97k" data-i18n="pt97.k">Partners</p>
-      <h2 class="h2" id="ptH" data-i18n="pt97.h">Built with the leaders in AI.</h2>
-      <p class="sub" data-i18n="pt97.sub">Odelia works with the AI platform the world's largest companies trust with their hardest work.</p>
-    </div>
-    <div class="pt97g" id="ptG" hidden>
-      <article class="pt97c">
-        <div class="pt97l" role="img" aria-label="Anthropic"><img src="logos/backers/anthropic.svg" loading="lazy" alt="Anthropic logo" decoding="async" draggable="false"><span aria-hidden="true">Anthropic</span></div>
-        <h3 data-i18n="pt97.ah">Partnered with Anthropic.</h3>
-        <p data-i18n="pt97.ap">Anthropic builds AI that is safe, reliable and made for work that has to be right.</p>
-        <a class="pt97a" href="/news/anthropic-ipo/" data-track="partner_anthropic"><span data-i18n="pt97.al">Congratulations to Anthropic on the largest IPO in history</span><i aria-hidden="true">→</i></a>
-      </article>
-      <article class="pt97c">
-        <div class="pt97l"><img class="pt97nv" src="logos/investors/nvidia.png" loading="lazy" alt="NVIDIA" decoding="async" draggable="false"></div>
-        <h3 data-i18n="pt97.nh">Partnered with NVIDIA.</h3>
-        <p data-i18n="pt97.np">NVIDIA's computing powers much of the AI the world runs on.</p>
-        <a class="pt97a" href="/news/nvidia/" data-track="partner_nvidia"><span data-i18n="pt97.nl">Read the announcement</span><i aria-hidden="true">→</i></a>
-      </article>
-      <article class="pt97c">
-        <div class="pt97l"><img class="pt97gg" src="logos/brands/google-word.svg" loading="lazy" alt="Google" decoding="async" draggable="false"></div>
-        <h3 data-i18n="pt97.gh">Partnered with Google.</h3>
-        <p data-i18n="pt97.gp">Google's AI and cloud run behind products used by billions of people.</p>
-        <a class="pt97a" href="/news/google/" data-track="partner_google"><span data-i18n="pt97.nl">Read the announcement</span><i aria-hidden="true">→</i></a>
-      </article>
-      <article class="pt97c">
-        <div class="pt97l"><img class="pt97aw" src="logos/brands/aws.svg" loading="lazy" alt="AWS" decoding="async" draggable="false"></div>
-        <h3 data-i18n="pt97.wh">Partnered with AWS.</h3>
-        <p data-i18n="pt97.wp">Amazon Web Services runs the cloud that millions of businesses around the world are built on.</p>
-        <a class="pt97a" href="/news/aws/" data-track="partner_aws"><span data-i18n="pt97.nl">Read the announcement</span><i aria-hidden="true">→</i></a>
-      </article>
-    </div>
-    <div class="pt97g pt97more" id="ptM" hidden>
-      <article class="pt97c">
-        <div class="pt97l"><img class="pt97tt" src="logos/brands/tiktok-word.svg" loading="lazy" alt="TikTok" decoding="async" draggable="false"></div>
-        <h3 data-i18n="pt97.th">Partnered with TikTok.</h3>
-        <p data-i18n="pt97.tp">Odelia prepares the company, licenses and FDA filings a brand needs before its first sale on TikTok.</p>
-        <a class="pt97a" href="/news/tiktok/" data-track="partner_tiktok"><span data-i18n="pt97.nl">Read the announcement</span><i aria-hidden="true">→</i></a>
-      </article>
-      <article class="pt97c">
-        <div class="pt97l"><img class="pt97it" src="logos/brands/intuit-word.svg" loading="lazy" alt="Intuit" decoding="async" draggable="false"></div>
-        <h3 data-i18n="pt97.ih">Partnered with Intuit.</h3>
-        <p data-i18n="pt97.ip">Intuit's QuickBooks keeps the books for millions of small businesses around the world.</p>
-        <a class="pt97a" href="/news/intuit/" data-track="partner_intuit"><span data-i18n="pt97.nl">Read the announcement</span><i aria-hidden="true">→</i></a>
-      </article>
-          <article class="pt97c">
-            <div class="pt97l"><span class="pt97za">Fernando Mendoza</span></div>
-            <h3 data-i18n="pt97.fh">Partnered with Fernando Mendoza.</h3>
-            <p data-i18n="pt97.fp">Heisman winner and the first pick of the 2026 NFL Draft, with our partner Tor Labs.</p>
-            <a class="pt97a" href="/news/fernando-mendoza/" data-track="partner_fernando_mendoza"><span data-i18n="pt97.nl">Read the announcement</span><i aria-hidden="true">→</i></a>
-          </article>
-      <article class="pt97c">
-        <div class="pt97l" role="img" aria-label="bp"><img class="pt97bp" src="logos/brands/bp-helios.svg" loading="lazy" alt="bp logo" decoding="async" draggable="false"><span aria-hidden="true">bp</span></div>
-        <h3 data-i18n="pt97.bh">Partnered with BP.</h3>
-        <p data-i18n="pt97.bp">bp supplies energy to homes, businesses and cities around the world.</p>
-        <a class="pt97a" href="/news/bp/" data-track="partner_bp"><span data-i18n="pt97.nl">Read the announcement</span><i aria-hidden="true">→</i></a>
-      </article>
-      <article class="pt97c">
-        <div class="pt97l"><img class="pt97sm" src="logos/brands/siemens.png" loading="lazy" alt="Siemens" decoding="async" draggable="false"></div>
-        <h3 data-i18n="pt97.sh">Partnered with Siemens.</h3>
-        <p data-i18n="pt97.sp">Siemens' technology runs factories, power grids, trains and hospitals around the world.</p>
-        <a class="pt97a" href="/news/siemens/" data-track="partner_siemens"><span data-i18n="pt97.nl">Read the announcement</span><i aria-hidden="true">→</i></a>
-      </article>
-    </div>
-    <div class="pt97x" id="ptX" hidden><button type="button" class="pt97b" id="ptMore" aria-expanded="false" aria-controls="ptM"><span data-i18n="pt97.more">See more partners</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
-  </div>
+<link rel="stylesheet" href="/book.css">
+<section class="sec co" id="partners" data-company data-l="0" data-per="1561.8" aria-labelledby="ptH">
+<!-- company -->
+<div class="ctr">
+<div class="co-t"><h2 class="h2" id="ptH" data-w="h">In good company.</h2><p class="co-sub" data-w="sub">Nine partners, and a place for yours.</p></div>
+<div class="co-g">
+<div class="co-l" role="tablist" aria-label="Placetta's partners"><button type="button" role="tab" id="co-anthropic" data-co="anthropic" aria-selected="true" aria-controls="co-anthropic-p" aria-label="Anthropic"><img src="/logos/brands/anthropic-word.png" alt="" style="height:17px" loading="lazy" decoding="async"></button><button type="button" role="tab" id="co-intuit" data-co="intuit" aria-selected="false" aria-controls="co-intuit-p" aria-label="Intuit" tabindex="-1"><img src="/logos/brands/intuit-word.svg" alt="" style="height:24px" loading="lazy" decoding="async"></button><button type="button" role="tab" id="co-tiktok" data-co="tiktok" aria-selected="false" aria-controls="co-tiktok-p" aria-label="TikTok" tabindex="-1"><img src="/logos/brands/tiktok-word.svg" alt="" style="height:28px" loading="lazy" decoding="async"></button><button type="button" role="tab" id="co-nvidia" data-co="nvidia" aria-selected="false" aria-controls="co-nvidia-p" aria-label="NVIDIA" tabindex="-1"><img src="/logos/brands/nvidia-word.png" alt="" style="height:30px" loading="lazy" decoding="async"></button><button type="button" role="tab" id="co-google" data-co="google" aria-selected="false" aria-controls="co-google-p" aria-label="Google" tabindex="-1"><img src="/logos/brands/google-word.svg" alt="" style="height:32px;margin-top:6px" loading="lazy" decoding="async"></button><button type="button" role="tab" id="co-aws" data-co="aws" aria-selected="false" aria-controls="co-aws-p" aria-label="AWS" tabindex="-1"><img src="/logos/brands/aws.svg" alt="" style="height:32px;margin-top:4px" loading="lazy" decoding="async"></button><button type="button" role="tab" id="co-siemens" data-co="siemens" aria-selected="false" aria-controls="co-siemens-p" aria-label="Siemens" tabindex="-1"><img src="/logos/brands/siemens.png" alt="" style="height:20px" loading="lazy" decoding="async"></button><button type="button" role="tab" id="co-bp" data-co="bp" aria-selected="false" aria-controls="co-bp-p" aria-label="bp" tabindex="-1"><img src="/logos/brands/bp-helios.svg" alt="" style="height:32px" loading="lazy" decoding="async"><b>bp</b></button><button type="button" role="tab" id="co-fernando_mendoza" data-co="fernando_mendoza" aria-selected="false" aria-controls="co-fernando_mendoza-p" aria-label="Fernando Mendoza" tabindex="-1"><b class="co-pn">Fernando<br>Mendoza</b></button></div>
+<div class="co-p"><div role="tabpanel" id="co-anthropic-p" aria-labelledby="co-anthropic" class="on"><h3 data-ph>Odelia runs on Claude.</h3><p data-pp>Anthropic builds AI that is safe, reliable and made for work that has to be right.</p><a href="/news/anthropic-ipo/" data-track="partner_anthropic"><span data-w="news">Read the announcement</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-intuit-p" aria-labelledby="co-intuit"><h3 data-ph>Your books fill in the form.</h3><p data-pp>Odelia takes last year's sales straight from QuickBooks, for the taxes and renewals priced by them.</p><a href="/news/intuit/" data-track="partner_intuit"><span data-w="news">Read the announcement</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-tiktok-p" aria-labelledby="co-tiktok"><h3 data-ph>Ready before the first sale.</h3><p data-pp>The company, licenses and FDA filings a brand needs before it sells on TikTok, prepared by Odelia.</p><a href="/news/tiktok/" data-track="partner_tiktok"><span data-w="news">Read the announcement</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-nvidia-p" aria-labelledby="co-nvidia"><h3 data-ph>The computing under AI.</h3><p data-pp>NVIDIA's computing powers much of the AI the world runs on.</p><a href="/news/nvidia/" data-track="partner_nvidia"><span data-w="news">Read the announcement</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-google-p" aria-labelledby="co-google"><h3 data-ph>Reach, in every language.</h3><p data-pp>Google's AI and cloud run behind products used by billions of people.</p><a href="/news/google/" data-track="partner_google"><span data-w="news">Read the announcement</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-aws-p" aria-labelledby="co-aws"><h3 data-ph>The cloud businesses open on.</h3><p data-pp>Amazon Web Services runs the cloud that millions of businesses around the world are built on.</p><a href="/news/aws/" data-track="partner_aws"><span data-w="news">Read the announcement</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-siemens-p" aria-labelledby="co-siemens"><h3 data-ph>What the inspector checks.</h3><p data-pp>Fire alarms, power, controls: Siemens makes many of the systems a building has to pass on. Placetta keeps the permits around them current.</p><a href="/news/siemens/" data-track="partner_siemens"><span data-w="news">Read the announcement</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-bp-p" aria-labelledby="co-bp"><h3 data-ph>Every site opens on paper first.</h3><p data-pp>bp supplies energy to homes, businesses and cities around the world, under as many rulebooks.</p><a href="/news/bp/" data-track="partner_bp"><span data-w="news">Read the announcement</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-fernando_mendoza-p" aria-labelledby="co-fernando_mendoza"><h3 data-ph>Preparation wins it.</h3><p data-pp>Fernando Mendoza, Heisman winner and the first pick of the 2026 NFL Draft, with our partner Tor Labs.</p><a href="/news/fernando-mendoza/" data-track="partner_fernando_mendoza"><span data-w="news">Read the announcement</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div>
+</div>
+<div class="co-y"><form class="bk" data-co-form novalidate data-sending="Sending…" data-err="That didn't go through. Please email support@placetta.com." data-bad="Fill in the red blanks, and it's ready to go.">
+<div class="bk-in">
+<div class="bk-p bk-p1"><h3 class="bk-h" data-w="yh">Bring a store. <span>Earn on it for three years.</span></h3><div class="bk-art"><div class="co-c"><label for="coStores"><span data-w="yl">Stores you could bring in a year</span><output data-n-out for="coStores">10</output></label><input id="coStores" type="range" data-stores min="0" max="14" step="1" value="4" style="--p:28.57%" aria-valuetext="10"><p class="co-big"><b data-earn aria-live="polite">$15,618</b><span data-w="yb">to you, about</span></p><p class="co-n"><span data-w="yn">20% of what each store pays Placetta, for three years. An estimate for restaurants, from our own prices.</span> <a href="/partners" data-w="ya">How it's worked out</a></p></div></div></div>
+<div class="bk-p bk-p2">
+<div class="bk-top" aria-hidden="true"><b data-head data-was="Your company">Your company</b><time data-today></time></div>
+<p class="bk-dear">Dear Placetta,</p>
+<p class="bk-s"><span class="bk-l"><span>We're</span><span class="bk-nb"><label class="bk-b"><input name="org" type="text" autocomplete="organization" placeholder="Harbor Realty" maxlength="80" autocapitalize="words" spellcheck="false" size="1" required><small>your company</small></label>.</span></span> <span class="bk-l"><span>We bring</span><span class="bk-nb bk-np"><span class="bk-b bk-b-pick"><button type="button" class="bk-pick" aria-describedby="co-en-tray"><span>one of these</span></button><small>choose one below</small></span>.</span></span> <span class="bk-l"><span>Please write to</span><span class="bk-nb bk-nw"><label class="bk-b"><input name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="200" inputmode="email" autocapitalize="off" spellcheck="false" size="1" required><small>your work email</small></label>.</span></span></p>
+<div class="bk-fill">
+<fieldset class="bk-tray" id="co-en-tray"><legend>Who do you bring?</legend><div><label><input type="radio" name="co-en-pick" value="refer" data-say="tenants"><span><img src="/img/3d/store.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Tenants</b></span></label><label><input type="radio" name="co-en-pick" value="sign" data-say="clients who open stores"><span><img src="/img/3d/invoice.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Clients</b></span></label><label><input type="radio" name="co-en-pick" value="cosell" data-say="franchisees"><span><img src="/img/3d/stores.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Franchisees</b></span></label><label><input type="radio" name="co-en-pick" value="build" data-say="software for stores"><span><img src="/img/3d/phone.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>Software</b></span></label></div></fieldset>
+<div class="bk-send"><button class="gv-btn" type="submit">Apply</button><p class="gv-status bk-st" role="status" aria-live="polite"></p></div>
+<p class="bk-note">By application only. We'll only use this to reply. <a href="/partners">The whole program</a></p>
+</div>
+<div class="bk-end" tabindex="-1" role="status" hidden><p class="bk-seal" aria-hidden="true"><b>Received</b><time data-stamp></time><span>Placetta</span></p><p class="bk-fin">Thank you.</p><p class="bk-then">The partner team reads every application and writes to <b data-to></b>.</p><button type="button" class="bk-again" data-again>Write another</button></div>
+</div>
+</div>
+</form></div>
+</div>
+<!-- /company -->
 </section>
 
 <!-- ======================= ATHLETE (Dec 14): Zoe Atkin, through Tor Labs, as its own feature after the partners ======================= -->
@@ -794,7 +768,9 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<link rel="preload" as="script" href="/landing.js?v=3ee0435d21" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/landing.js?v=99e0b112de" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/crew.js?v=36c99f8ad9" fetchpriority="low" data-late>
 <script defer src="/wall.js?v=a83f87f1a7"></script>
+<script defer src="/fill.js?v=5bcc32bca6"></script>
+<script defer src="/company.js?v=4421acf2e6"></script>
 <script defer src="/late.js"></script>

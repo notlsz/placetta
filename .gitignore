@@ -38,6 +38,7 @@ site/door-maker.js
 site/where.js
 site/sign.js
 site/where.txt
+site/flag.js
 dist-single/
 leads/
 .claude/worktrees/

@@ -15,5 +15,13 @@
  {"id": "az-tpt", "crop": [14, 6, 586, 776], "set": {"acquired": "No", "contractor": "No"}, "seals": [[66, 64, 58, 50]]},
  {"id": "md-cra", "crop": [14, 14, 584, 764]},
  {"id": "fulton-plan-review", "crop": [24, 20, 560, 740], "seals": [[30, 30, 96, 58]]},
- {"id": "irs-ss4", "crop": [22, 20, 568, 752]}
+ {"id": "irs-ss4", "crop": [22, 20, 568, 752]},
+ {"id": "ca-llc-1", "to": "fill", "page": 1, "crop": [0, 0, 612, 792], "seals": [[27, 34, 67, 68], [219, 756, 138, 24]], "close": [14, 192, 372, 256]},
+ {"id": "irs-ss4", "to": "fill", "crop": [0, 0, 612, 792]},
+ {"id": "ca-edd-de1", "to": "fill", "page": 1, "crop": [0, 0, 612, 792], "seals": [[482, 738, 92, 22]]},
+ {"id": "la-btrc", "to": "fill", "crop": [0, 0, 612, 792], "seals": [[28, 20, 62, 62], [520, 15, 68, 66]]},
+ {"id": "lac-plan-check", "to": "fill", "crop": [0, 0, 612, 792], "seals": [[440, 13, 142, 44]]},
+ {"id": "lac-health-permit", "to": "fill", "crop": [0, 0, 612, 792], "seals": [[28, 12, 66, 66], [526, 12, 60, 66]], "set": {"ownership_type": "LLC", "application_date": "01/04/2027", "business_address": "100 Main St, Suite 8, Los Angeles, CA 90012"}},
+ {"id": "ca-llc-12", "to": "fill", "page": 6, "crop": [0, 0, 612, 792], "seals": [[41, 22, 68, 66]]},
+ {"id": "ca-ftb-3522", "to": "fill", "crop": [0, 0, 612, 792]}
 ]

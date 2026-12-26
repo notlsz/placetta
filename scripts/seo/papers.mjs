@@ -16,7 +16,7 @@ const inlinePdf = {
   },
 };
 await build({
-  entryPoints: [resolve(root, "scripts/seo/papers.mts")], bundle: true, platform: "node", format: "esm", outfile: out,
+  entryPoints: [resolve(root, process.argv.includes("--time") ? "scripts/seo/fill-time.mts" : "scripts/seo/papers.mts")], bundle: true, platform: "node", format: "esm", outfile: out,
   packages: "external", plugins: [inlinePdf], logLevel: "error",
 });
 const r = spawnSync(process.execPath, [out, ...process.argv.slice(2)], { stdio: "inherit", cwd: root });

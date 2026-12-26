@@ -26,13 +26,20 @@ import { shownStories, storyInputs, storyPage } from "./stories.mjs";
 import { giftBody, giftThanksBody, referBody } from "./rewards-pages.mjs";
 import { startBody } from "./start-page.mjs";
 import { wallAttrs, wallBody } from "./wall.mjs";
+import { fillAttrs, fillBody } from "./fill.mjs";
+import { companyAttrs, companyBody } from "./company.mjs";
 import { paperFigure, paperFiles, PAPERS } from "./paper.mjs";
 import { odSymbol, whyBody, whyCss, WHY_META, WHY_PATHS } from "./why.mjs";
 import { GOV_META, govBody, govFaq, OK as GOV_OK } from "./government.mjs";
 import { OFF as UNI_OFF, UNI_META, uniBody, uniFaq } from "./universities.mjs";
 import { NP_META, npBody, npFaq } from "./nonprofits.mjs";
-import { doorBody, DOOR_CSS, doorFaq, DOOR_META, DOOR_PATHS } from "./door-page.mjs";
+import { doorBody, DOOR_CSS, doorFaq, DOOR_META, DOOR_PATHS, DOOR_PIC } from "./door-page.mjs";
 import { transformSync } from "esbuild";
+
+// what a partner earns on one restaurant (explained at /partners below); the home page says the same figure
+const PT_STORE = { plan: 1490, fees: 3339 }; // a restaurant's first year on Placetta, from its own price
+const PT_PART = [PT_STORE.plan * 0.20 * 3, PT_STORE.fees * 0.20]; // three years of the plan, one opening's license fees
+const PT_PER = Math.round((PT_PART[0] + PT_PART[1]) * 100) / 100; // 1561.8
 
 const CHECK = process.argv.includes("--check");
 const TODAY = process.env.SEO_TODAY ?? new Date().toISOString().slice(0, 10);
@@ -116,7 +123,7 @@ const { T, FAQ, TIERS } = landingData(landingJs);
 /** The page's own script and stylesheet, each linked with a version from its content, so a deploy never pairs a page with
  *  an old copy of either. */
 const assetV = f => createHash("sha256").update(read(f)).digest("hex").slice(0, 10);
-const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/(src|href)="\/landing\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/(src|href)="\/crew\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/crew.js?v=${assetV(CREW_JS)}"`).replace(/src="\/wall\.js(\?v=[0-9a-f]+)?"/, `src="/wall.js?v=${assetV("site/wall.js")}"`);
+const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/(src|href)="\/landing\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/(src|href)="\/crew\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/crew.js?v=${assetV(CREW_JS)}"`).replace(/src="\/wall\.js(\?v=[0-9a-f]+)?"/, `src="/wall.js?v=${assetV("site/wall.js")}"`).replace(/src="\/fill\.js(\?v=[0-9a-f]+)?"/, `src="/fill.js?v=${assetV("site/fill.js")}"`).replace(/src="\/company\.js(\?v=[0-9a-f]+)?"/, `src="/company.js?v=${assetV("site/company.js")}"`);
 /** The copy the script sets (data-i18n, aria labels, placeholders), written into html[lo, hi) in one language. */
 function fillCopy(html, lo, hi, get) {
   const ok = k => typeof get(k) === "string";
@@ -179,6 +186,12 @@ function demoFill(html, i, get) {
   // the wall of forms (Dec 24), counted when the guides were built
   html = html.replace(/<section class="sec wl" id="wall"[^>]*>/, `<section class="sec wl" id="wall" ${wallAttrs(i ? "zh" : "en")} aria-labelledby="wallH">`)
     .replace(/(<!-- wall -->)[\s\S]*?(<!-- \/wall -->)/, (_, a, b) => `${a}\n${wallBody(i ? "zh" : "en")}\n${b}`);
+  // eight forms filled at once (Dec 26): the counts and the seconds are the product's own
+  html = html.replace(/<section class="f8" id="fill"[^>]*>/, `<section class="f8" id="fill" ${fillAttrs(i ? "zh" : "en")} aria-labelledby="fillH">`)
+    .replace(/(<!-- fill -->)[\s\S]*?(<!-- \/fill -->)/, (_, a, b) => `${a}\n${fillBody(i ? "zh" : "en")}\n${b}`);
+  // the partners, and the tenth place (Dec 26): the commission is /partners' own
+  html = html.replace(/<section class="sec co" id="partners"[^>]*>/, `<section class="sec co" id="partners" ${companyAttrs(i ? "zh" : "en", PT_PER)} aria-labelledby="ptH">`)
+    .replace(/(<!-- company -->)[\s\S]*?(<!-- \/company -->)/, (_, a, b) => `${a}\n${companyBody(i ? "zh" : "en", PT_PER)}\n${b}`);
   html = html.replace(/(<!-- paper -->)[\s\S]*?(<!-- \/paper -->)/, (_, a, z) => a + paperFigure(i, get) + z);
   return fillDiv(html, '<div class="sp-steps" id="vSteps">', steps);
 }
@@ -292,7 +305,7 @@ const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every l
     // and its script is the landing's own with its Chinese in Traditional (scripts/hant.mjs hantScript), so the page
     // doesn't write Simplified over itself and convert it back
     let hant = hantPage(hantUnswitch(page), { zhPath: "/zh", origin: ORIGIN });
-    for (const [src, name] of [[LANDING_JS, "landing"], [CREW_JS, "crew"], ["site/wall.js", "wall"]]) {
+    for (const [src, name] of [[LANDING_JS, "landing"], [CREW_JS, "crew"], ["site/wall.js", "wall"], ["site/fill.js", "fill"], ["site/company.js", "company"]]) {
       const js = hantScript(read(src));
       put(`site/${name}.hant.js`, js);
       // the page names its script on a preload it runs after the first paint (site/late.js), or on a <script>
@@ -460,7 +473,7 @@ const shellHead = shellSrc.slice(0, shellSrc.indexOf('<main class="lw">')), shel
 const faqA = (re, l) => { const f = FAQ.find(x => re.test(x[0][0])); return f ? f[1][l] : ""; };
 /* wide: a page with its own layout and its own h1 (site/government.html), full width, styled by headExtra's stylesheet */
 /* what the three pages with a place at the top have in common (site/places.js, site/places.css): the picture is asked for first */
-const placeHead = pic => `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/places.css">\n<link rel="preload" as="image" href="/img/places/${pic}.webp" imagesrcset="/img/places/${pic}-680.webp 680w, /img/places/${pic}.webp 1320w" imagesizes="(min-width: 1024px) 54vw, (min-width: 600px) 560px, 100vw" type="image/webp" fetchpriority="high">\n<script src="/places.js" defer></script>\n`;
+const placeHead = pic => `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/places.css">\n<link rel="stylesheet" href="/book.css">\n<link rel="preload" as="image" href="/img/places/${pic}.webp" imagesrcset="/img/places/${pic}-680.webp 680w, /img/places/${pic}.webp 1320w" imagesizes="(min-width: 1024px) 54vw, (min-width: 600px) 560px, 100vw" type="image/webp" fetchpriority="high">\n<script src="/places.js" defer></script>\n`;
 function infoPage({ file, path, title, titleZh, desc, en: enBody, zh: zhBody, type, extraLd = [], wide = false, headExtra = "", image }) {
   const cls = wide ? "gv" : "trust", h1 = t => wide ? "" : `<h1>${esc(t)}</h1>\n`;
   let html = shellHead.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} | Placetta</title>`).replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "")
@@ -646,9 +659,6 @@ infoPage({
    The dashboard in the hero is an illustration, its figures the terms applied to list prices. A request adds a row to
    public.plan_requests (source "partner"); site/partners.js sends it and runs the calculator. Styles: government.css,
    then partners.css. */
-const PT_STORE = { plan: 1490, fees: 3339 }; // a restaurant's first year on Placetta, from its own price
-const PT_PART = [PT_STORE.plan * 0.20 * 3, PT_STORE.fees * 0.20]; // three years of the plan, one opening's license fees
-const PT_PER = Math.round((PT_PART[0] + PT_PART[1]) * 100) / 100; // 1561.8
 /* The partners the founder named (2026-12-20: "For partners add anthropic, google, microsoft, amazon, tor labs, nvidia,
    tiktok, intuit"), Anthropic, NVIDIA and Google first as he asked on 2026-12-09. Each mark is the company's own
    (docs/BRAND-LOGOS.md); the heights even out what each looks like at a glance. */
@@ -1742,7 +1752,7 @@ for (const lang of ["en", "zh", "hant"]) {
     .replace("</body>", `<script>(function(){var to=${JSON.stringify(DOOR_PATHS)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=to[k]}},true)})})()</script>\n</body>`)
     .replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
   const d = dated(path, html);
-  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", image: ORIGIN + `/media/og-door${lang === "en" ? "" : "-" + lang}.jpg`, said: conv(DOOR_META.said[L]), extra: SERIF_PRELOAD + "\n" + moneyAlts(DOOR_PATHS) + `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/door-page.css">\n<script src="/door-maker.js" defer></script>\n`, ld: [
+  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", image: ORIGIN + `/media/og-door${lang === "en" ? "" : "-" + lang}.jpg`, said: conv(DOOR_META.said[L]), extra: SERIF_PRELOAD + "\n" + moneyAlts(DOOR_PATHS) + `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/places.css">\n<link rel="stylesheet" href="/book.css">\n<link rel="stylesheet" href="/door-page.css">\n<link rel="preload" as="image" href="${DOOR_PIC.src}" imagesrcset="${DOOR_PIC.set}" imagesizes="${DOOR_PIC.sizes}" type="image/webp" fetchpriority="high">\n<script src="/places.js" defer></script>\n<script src="/door-maker.js" defer></script>\n`, ld: [
     { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [title.replace(/[｜|:：].*$/, "").trim(), path]]),
     { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", inLanguage: htmlLang, mainEntity: doorFaq(L).map(([q, a]) => ({ "@type": "Question", name: conv(q), acceptedAnswer: { "@type": "Answer", text: conv(a) } })) }] }), "</title>");
   put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), DOOR_PATHS.zh) : lang === "zh" ? zhShell(html) : html);

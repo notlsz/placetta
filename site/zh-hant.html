@@ -49,7 +49,7 @@
 <link rel="stylesheet" href="/fonts/fonts-zh.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=79ba104aab">
+<link rel="stylesheet" href="/landing.css?v=b59c0dfb80">
 <!-- on a phone the serif (273 KB, two files) is asked for once the first screen is drawn, not in a race with it: until
      site/late.js marks the page (html.fl) the headings are set in the serif's stand-ins, which keep its line breaks, so
      nothing moves when it arrives (docs/LESSONS.md, 2026-12-12). Wider screens preload it and are not held. Without
@@ -237,6 +237,20 @@ body .edge + .vdemo{margin-top:56px!important}
 </div>
 
 
+
+<!-- ======================= EIGHT FORMS (Dec 26): eight of the agencies' own forms filled in for a shop, at the product's own speed and slowed down to be seen. Written by scripts/seo/fill.mjs from site/img/fill/forms.json; drawn by site/fill.js ======================= -->
+<section class="f8" id="fill" data-fill data-l="1" data-s="1.3" aria-labelledby="fillH">
+<!-- fill -->
+<div class="ctr f8-g">
+<div class="f8-t"><h2 class="h2" id="fillH" data-w="h">八份政府表格，<br><em>1.3 秒填完。</em></h2><p class="f8-sub" data-w="sub">洛杉磯的一家茶飲店，用的是各機構自己的表格。我們放慢了速度，好讓您看清。</p></div>
+<div class="f8-c"><canvas role="img" aria-label="正在為洛杉磯一家茶飲店填寫的八份官方表格：組織章程（加州 LLC），加州州務卿；僱主識別號（EIN）申請，美國國稅局（IRS）；商業僱主登記表，加州就業發展局（EDD）；洛杉磯市營業稅登記證，洛杉磯市財政辦公室；食品設施圖紙審查，洛杉磯縣公共衛生局環境衛生處；公共衛生許可證（食品設施），洛杉磯縣公共衛生局環境衛生處；信息聲明（加州 LLC），加州州務卿；LLC 年度稅（800 美元），加州特許經營稅務委員會。"></canvas></div>
+<dl class="f8-n"><div><dd data-forms>8</dd><dt data-w="forms">已填表格</dt></div><div><dd data-boxes>208</dd><dt data-w="boxes">已填欄目</dt></div><div><dd data-clock>1.3</dd><dt data-w="clock">秒</dt></div></dl>
+<div class="f8-v" role="group"><button type="button" data-real aria-pressed="false"><span data-w="real">真實速度</span></button><button type="button" data-slow aria-pressed="false"><span data-w="slow">慢動作</span></button><button type="button" data-back hidden><span data-w="back">全部八份</span></button></div>
+<form class="f8-f" action="/plan"><label for="flName" data-w="name">把您的店寫上八份表格</label><input id="flName" data-name maxlength="40" autocomplete="organization" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="您的英文店名"><a class="f8-go" data-go href="/plan?kind=milk-tea-shop&amp;city=los-angeles"><span data-w="go">填我的</span></a></form>
+<p class="f8-note" data-w="note">由給客戶填表的同一套程序填寫，在一個服務器核心上計時。答案為示例。您點頭之前，什麼都不會提交。</p>
+</div>
+<!-- /fill -->
+</section>
 
 <!-- ======================= PRODUCT DEMO ======================= -->
 <section class="sps" id="how" aria-labelledby="spsH">
@@ -467,73 +481,33 @@ body .edge + .vdemo{margin-top:56px!important}
 </section>
 
 <!-- ======================= PARTNERS (Dec 2): Anthropic, NVIDIA and Google; TikTok, bp and Siemens behind See more (Dec 9). Each with what it means for a customer ======================= -->
-<section class="sec pt97 rv" data-rv="up" id="partners" aria-labelledby="ptH">
-  <div class="ctr">
-    <div class="pt97h">
-      <p class="pt97k" data-i18n="pt97.k">合作伙伴</p>
-      <h2 class="h2" id="ptH" data-i18n="pt97.h">與 AI 領軍者攜手打造。</h2>
-      <p class="sub" data-i18n="pt97.sub">Odelia 與全球大企業託付最重要工作的 AI 平臺攜手合作。</p>
-    </div>
-    <div class="pt97g" id="ptG" hidden>
-      <article class="pt97c">
-        <div class="pt97l" role="img" aria-label="Anthropic"><img src="logos/backers/anthropic.svg" loading="lazy" alt="Anthropic logo" decoding="async" draggable="false"><span aria-hidden="true">Anthropic</span></div>
-        <h3 data-i18n="pt97.ah">攜手 Anthropic。</h3>
-        <p data-i18n="pt97.ap">Anthropic 打造安全、可靠、為不容出錯的工作而生的 AI。</p>
-        <a class="pt97a" href="/news/anthropic-ipo/" data-track="partner_anthropic"><span data-i18n="pt97.al">祝賀 Anthropic 完成史上規模最大的 IPO</span><i aria-hidden="true">→</i></a>
-      </article>
-      <article class="pt97c">
-        <div class="pt97l"><img class="pt97nv" src="logos/investors/nvidia.png" loading="lazy" alt="NVIDIA" decoding="async" draggable="false"></div>
-        <h3 data-i18n="pt97.nh">攜手英偉達。</h3>
-        <p data-i18n="pt97.np">英偉達的算力支撐著當今世界大部分的 AI。</p>
-        <a class="pt97a" href="/news/nvidia/" data-track="partner_nvidia"><span data-i18n="pt97.nl">閱讀公告</span><i aria-hidden="true">→</i></a>
-      </article>
-      <article class="pt97c">
-        <div class="pt97l"><img class="pt97gg" src="logos/brands/google-word.svg" loading="lazy" alt="Google" decoding="async" draggable="false"></div>
-        <h3 data-i18n="pt97.gh">攜手谷歌。</h3>
-        <p data-i18n="pt97.gp">谷歌的 AI 與雲服務，支撐著數十億人使用的產品。</p>
-        <a class="pt97a" href="/news/google/" data-track="partner_google"><span data-i18n="pt97.nl">閱讀公告</span><i aria-hidden="true">→</i></a>
-      </article>
-      <article class="pt97c">
-        <div class="pt97l"><img class="pt97aw" src="logos/brands/aws.svg" loading="lazy" alt="AWS" decoding="async" draggable="false"></div>
-        <h3 data-i18n="pt97.wh">攜手 AWS。</h3>
-        <p data-i18n="pt97.wp">亞馬遜雲科技（AWS）是全球數以百萬計企業所依託的雲平臺。</p>
-        <a class="pt97a" href="/news/aws/" data-track="partner_aws"><span data-i18n="pt97.nl">閱讀公告</span><i aria-hidden="true">→</i></a>
-      </article>
-    </div>
-    <div class="pt97g pt97more" id="ptM" hidden>
-      <article class="pt97c">
-        <div class="pt97l"><img class="pt97tt" src="logos/brands/tiktok-word.svg" loading="lazy" alt="TikTok" decoding="async" draggable="false"></div>
-        <h3 data-i18n="pt97.th">攜手 TikTok。</h3>
-        <p data-i18n="pt97.tp">品牌在 TikTok 賣出第一件商品之前所需的公司、執照和 FDA 申報，Odelia 都會準備好。</p>
-        <a class="pt97a" href="/news/tiktok/" data-track="partner_tiktok"><span data-i18n="pt97.nl">閱讀公告</span><i aria-hidden="true">→</i></a>
-      </article>
-      <article class="pt97c">
-        <div class="pt97l"><img class="pt97it" src="logos/brands/intuit-word.svg" loading="lazy" alt="Intuit" decoding="async" draggable="false"></div>
-        <h3 data-i18n="pt97.ih">攜手 Intuit。</h3>
-        <p data-i18n="pt97.ip">Intuit 旗下的 QuickBooks，為全球數以百萬計的小企業記賬。</p>
-        <a class="pt97a" href="/news/intuit/" data-track="partner_intuit"><span data-i18n="pt97.nl">閱讀公告</span><i aria-hidden="true">→</i></a>
-      </article>
-          <article class="pt97c">
-            <div class="pt97l"><span class="pt97za">Fernando Mendoza</span></div>
-            <h3 data-i18n="pt97.fh">攜手 Fernando Mendoza。</h3>
-            <p data-i18n="pt97.fp">海斯曼獎得主、2026 年 NFL 選秀狀元，經由我們的合作伙伴 Tor Labs。</p>
-            <a class="pt97a" href="/news/fernando-mendoza/" data-track="partner_fernando_mendoza"><span data-i18n="pt97.nl">閱讀公告</span><i aria-hidden="true">→</i></a>
-          </article>
-      <article class="pt97c">
-        <div class="pt97l" role="img" aria-label="bp"><img class="pt97bp" src="logos/brands/bp-helios.svg" loading="lazy" alt="bp logo" decoding="async" draggable="false"><span aria-hidden="true">bp</span></div>
-        <h3 data-i18n="pt97.bh">攜手英國石油。</h3>
-        <p data-i18n="pt97.bp">英國石油為世界各地的家庭、企業和城市供應能源。</p>
-        <a class="pt97a" href="/news/bp/" data-track="partner_bp"><span data-i18n="pt97.nl">閱讀公告</span><i aria-hidden="true">→</i></a>
-      </article>
-      <article class="pt97c">
-        <div class="pt97l"><img class="pt97sm" src="logos/brands/siemens.png" loading="lazy" alt="Siemens" decoding="async" draggable="false"></div>
-        <h3 data-i18n="pt97.sh">攜手西門子。</h3>
-        <p data-i18n="pt97.sp">西門子的技術驅動著世界各地的工廠、電網、列車和醫院。</p>
-        <a class="pt97a" href="/news/siemens/" data-track="partner_siemens"><span data-i18n="pt97.nl">閱讀公告</span><i aria-hidden="true">→</i></a>
-      </article>
-    </div>
-    <div class="pt97x" id="ptX" hidden><button type="button" class="pt97b" id="ptMore" aria-expanded="false" aria-controls="ptM"><span data-i18n="pt97.more">查看更多合作伙伴</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
-  </div>
+<link rel="stylesheet" href="/book.css">
+<section class="sec co" id="partners" data-company data-l="1" data-per="1561.8" aria-labelledby="ptH">
+<!-- company -->
+<div class="ctr">
+<div class="co-t"><h2 class="h2" id="ptH" data-w="h">與強者同行。</h2><p class="co-sub" data-w="sub">九家合作伙伴，也給您留了位置。</p></div>
+<div class="co-g">
+<div class="co-l" role="tablist" aria-label="快哉的合作伙伴"><button type="button" role="tab" id="co-anthropic" data-co="anthropic" aria-selected="true" aria-controls="co-anthropic-p" aria-label="Anthropic"><img src="/logos/brands/anthropic-word.png" alt="" style="height:17px" loading="lazy" decoding="async"></button><button type="button" role="tab" id="co-intuit" data-co="intuit" aria-selected="false" aria-controls="co-intuit-p" aria-label="Intuit" tabindex="-1"><img src="/logos/brands/intuit-word.svg" alt="" style="height:24px" loading="lazy" decoding="async"></button><button type="button" role="tab" id="co-tiktok" data-co="tiktok" aria-selected="false" aria-controls="co-tiktok-p" aria-label="TikTok" tabindex="-1"><img src="/logos/brands/tiktok-word.svg" alt="" style="height:28px" loading="lazy" decoding="async"></button><button type="button" role="tab" id="co-nvidia" data-co="nvidia" aria-selected="false" aria-controls="co-nvidia-p" aria-label="NVIDIA" tabindex="-1"><img src="/logos/brands/nvidia-word.png" alt="" style="height:30px" loading="lazy" decoding="async"></button><button type="button" role="tab" id="co-google" data-co="google" aria-selected="false" aria-controls="co-google-p" aria-label="Google" tabindex="-1"><img src="/logos/brands/google-word.svg" alt="" style="height:32px;margin-top:6px" loading="lazy" decoding="async"></button><button type="button" role="tab" id="co-aws" data-co="aws" aria-selected="false" aria-controls="co-aws-p" aria-label="AWS" tabindex="-1"><img src="/logos/brands/aws.svg" alt="" style="height:32px;margin-top:4px" loading="lazy" decoding="async"></button><button type="button" role="tab" id="co-siemens" data-co="siemens" aria-selected="false" aria-controls="co-siemens-p" aria-label="Siemens" tabindex="-1"><img src="/logos/brands/siemens.png" alt="" style="height:20px" loading="lazy" decoding="async"></button><button type="button" role="tab" id="co-bp" data-co="bp" aria-selected="false" aria-controls="co-bp-p" aria-label="bp" tabindex="-1"><img src="/logos/brands/bp-helios.svg" alt="" style="height:32px" loading="lazy" decoding="async"><b>bp</b></button><button type="button" role="tab" id="co-fernando_mendoza" data-co="fernando_mendoza" aria-selected="false" aria-controls="co-fernando_mendoza-p" aria-label="Fernando Mendoza" tabindex="-1"><b class="co-pn">Fernando<br>Mendoza</b></button></div>
+<div class="co-p"><div role="tabpanel" id="co-anthropic-p" aria-labelledby="co-anthropic" class="on"><h3 data-ph>Odelia 基於 Claude 運行。</h3><p data-pp>Anthropic 打造安全、可靠、為不容出錯的工作而生的 AI。</p><a href="/news/anthropic-ipo/" data-track="partner_anthropic"><span data-w="news">閱讀公告</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-intuit-p" aria-labelledby="co-intuit"><h3 data-ph>賬本直接填進表格。</h3><p data-pp>有些稅費和續期按營業額計算，Odelia 直接從 QuickBooks 讀取去年的銷售額填上。</p><a href="/news/intuit/" data-track="partner_intuit"><span data-w="news">閱讀公告</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-tiktok-p" aria-labelledby="co-tiktok"><h3 data-ph>第一單之前，先備齊。</h3><p data-pp>品牌在 TikTok 開賣之前所需的公司、執照和 FDA 申報，由 Odelia 準備。</p><a href="/news/tiktok/" data-track="partner_tiktok"><span data-w="news">閱讀公告</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-nvidia-p" aria-labelledby="co-nvidia"><h3 data-ph>AI 背後的算力。</h3><p data-pp>英偉達的算力支撐著當今世界大部分的 AI。</p><a href="/news/nvidia/" data-track="partner_nvidia"><span data-w="news">閱讀公告</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-google-p" aria-labelledby="co-google"><h3 data-ph>觸達每一種語言。</h3><p data-pp>谷歌的 AI 與雲服務，支撐著數十億人使用的產品。</p><a href="/news/google/" data-track="partner_google"><span data-w="news">閱讀公告</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-aws-p" aria-labelledby="co-aws"><h3 data-ph>企業開業所依託的雲。</h3><p data-pp>亞馬遜雲科技（AWS）是全球數以百萬計企業所依託的雲平臺。</p><a href="/news/aws/" data-track="partner_aws"><span data-w="news">閱讀公告</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-siemens-p" aria-labelledby="co-siemens"><h3 data-ph>檢查員要查的系統。</h3><p data-pp>火災報警、供電、控制：建築驗收要過的許多系統出自西門子。快哉讓相關的許可始終有效。</p><a href="/news/siemens/" data-track="partner_siemens"><span data-w="news">閱讀公告</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-bp-p" aria-labelledby="co-bp"><h3 data-ph>每個站點，都先開在紙上。</h3><p data-pp>英國石油為世界各地的家庭、企業和城市供應能源，也面對同樣多的法規。</p><a href="/news/bp/" data-track="partner_bp"><span data-w="news">閱讀公告</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><div role="tabpanel" id="co-fernando_mendoza-p" aria-labelledby="co-fernando_mendoza"><h3 data-ph>贏在準備。</h3><p data-pp>Fernando Mendoza，海斯曼獎得主、2026 年 NFL 選秀狀元，經由我們的合作伙伴 Tor Labs 加入。</p><a href="/news/fernando-mendoza/" data-track="partner_fernando_mendoza"><span data-w="news">閱讀公告</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div>
+</div>
+<div class="co-y"><form class="bk" data-co-form novalidate data-sending="正在寄出…" data-err="沒有寄出去，請發郵件至 support@placetta.com。" data-bad="把紅線上的空填好，就能寄出了。">
+<div class="bk-in">
+<div class="bk-p bk-p1"><h3 class="bk-h" data-w="yh">帶來一家店，<span>三年都有您的分成。</span></h3><div class="bk-art"><div class="co-c"><label for="coStores"><span data-w="yl">您一年能帶來多少家店</span><output data-n-out for="coStores">10</output></label><input id="coStores" type="range" data-stores min="0" max="14" step="1" value="4" style="--p:28.57%" aria-valuetext="10"><p class="co-big"><b data-earn aria-live="polite">15,618 美元</b><span data-w="yb">歸您，約</span></p><p class="co-n"><span data-w="yn">每家店付給快哉的費用，三年內 20% 歸您。以餐廳估算，按我們公佈的價格計算。</span> <a href="/partners" data-w="ya">怎麼算的</a></p></div></div></div>
+<div class="bk-p bk-p2">
+<div class="bk-top" aria-hidden="true"><b data-head data-was="貴公司">貴公司</b><time data-today></time></div>
+<p class="bk-dear">快哉團隊：</p>
+<p class="bk-s"><span class="bk-l"><span>我們是</span><span class="bk-nb"><label class="bk-b"><input name="org" type="text" autocomplete="organization" placeholder="海港地產" maxlength="80" autocapitalize="words" spellcheck="false" size="1" required><small>您的公司</small></label>，</span></span> <span class="bk-l"><span>能帶來</span><span class="bk-nb bk-np"><span class="bk-b bk-b-pick"><button type="button" class="bk-pick" aria-describedby="co-zh-tray"><span>選一項</span></button><small>在下面選</small></span>。</span></span> <span class="bk-l"><span>請回信到</span><span class="bk-nb bk-nw"><label class="bk-b"><input name="email" type="email" autocomplete="email" placeholder="name@company.com" maxlength="200" inputmode="email" autocapitalize="off" spellcheck="false" size="1" required><small>您的工作郵箱</small></label>。</span></span></p>
+<div class="bk-fill">
+<fieldset class="bk-tray" id="co-zh-tray"><legend>您能帶來誰？</legend><div><label><input type="radio" name="co-zh-pick" value="refer" data-say="租戶"><span><img src="/img/3d/store.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>租戶</b></span></label><label><input type="radio" name="co-zh-pick" value="sign" data-say="要開店的客戶"><span><img src="/img/3d/invoice.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>客戶</b></span></label><label><input type="radio" name="co-zh-pick" value="cosell" data-say="加盟商"><span><img src="/img/3d/stores.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>加盟商</b></span></label><label><input type="radio" name="co-zh-pick" value="build" data-say="使用我們軟件的商家"><span><img src="/img/3d/phone.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>軟件用戶</b></span></label></div></fieldset>
+<div class="bk-send"><button class="gv-btn" type="submit">申請加入</button><p class="gv-status bk-st" role="status" aria-live="polite"></p></div>
+<p class="bk-note">僅限申請加入。這些信息只用於回信。 <a href="/partners">完整計劃</a></p>
+</div>
+<div class="bk-end" tabindex="-1" role="status" hidden><p class="bk-seal" aria-hidden="true"><b>收訖</b><time data-stamp></time><span>快哉</span></p><p class="bk-fin">謝謝您。</p><p class="bk-then">合作伙伴團隊會閱讀每一份申請，並回信到 <b data-to></b>。</p><button type="button" class="bk-again" data-again>再寫一封</button></div>
+</div>
+</div>
+</form></div>
+</div>
+<!-- /company -->
 </section>
 
 <!-- ======================= ATHLETE (Dec 14): Zoe Atkin, through Tor Labs, as its own feature after the partners ======================= -->
@@ -792,7 +766,9 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<link rel="preload" as="script" href="/landing.hant.js?v=8e04c2c9a5" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/landing.hant.js?v=9710436cd6" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/crew.hant.js?v=f30ae5aacd" fetchpriority="low" data-late>
 <script defer src="/wall.hant.js?v=d187637cd7"></script>
+<script defer src="/fill.hant.js?v=6b296aac9c"></script>
+<script defer src="/company.hant.js?v=104fc45fb5"></script>
 <script defer src="/late.js"></script>

@@ -5,6 +5,7 @@
    topic (8). Plus a page per official form,
    a page per question and the hub. Each page ends in the same conversion: the plan for your exact address.
    Run: npm run guides (output is committed; Vite copies site/ into dist/). */
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { datedPage, fmtDay, fmtWorld, seenDay } from "./guides-day.mts";
 import { execFileSync } from "node:child_process";
@@ -1998,7 +1999,7 @@ for (const l of ["en", "zh"] as const) {
   if (l === "zh") writeFileSync("site/guides/plan/wall-zh.hant.json", hantData(rows, NOINDEX));
 }
 // what the pages say about the wall, so no number on them is typed by hand (scripts/seo/build.mjs)
-writeFileSync("site/guides/plan/wall.json", JSON.stringify({ d: TODAY, read: wall.map(x => x.seen).sort().pop(), n: wall.length, agencies: new Set(wall.map(x => x.f.agency.en)).size, sites: new Set(wall.map(x => new URL(x.f.proof!.read).host.replace(/^www\./, ""))).size,
+writeFileSync("site/guides/plan/wall.json", JSON.stringify({ d: TODAY, checks: createHash("sha1").update(readFileSync("src/forms/proofChecks.json")).digest("hex").slice(0, 12), read: wall.map(x => x.seen).sort().pop(), n: wall.length, agencies: new Set(wall.map(x => x.f.agency.en)).size, sites: new Set(wall.map(x => new URL(x.f.proof!.read).host.replace(/^www\./, ""))).size,
   bands: [0, 1, 2, 3, 4].map(b => wall.filter(x => x.band === b).length), countries: new Set(wall.map(x => wallNation(x.f)).filter(Boolean)).size }));
 
 /* The American offices whose own pages have been read, by place (/government, site/government.js): a buyer finds their
