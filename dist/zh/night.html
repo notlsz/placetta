@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>那晚的月亮：把那一晚真实的星空送给 TA</title>
+<meta name="description" content="输入日期和城市，看看那一晚真实的月亮，在那片星空下录几句话。农历生日也能查。今晚就能送出去：发一条像礼物一样打开的链接，也可以印出来挂上墙。$15 起。">
+<meta name="theme-color" content="#15205C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="你记得那一晚。我们留着月亮。">
+<meta property="og:description" content="输入日期，看那一晚真实的月亮，今天就能印出来。">
+<meta property="og:image" content="https://wehungthemoon.placetta.pages.dev/og-zh.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://wehungthemoon.placetta.pages.dev/zh/night">
+<link rel="alternate" hreflang="en" href="https://wehungthemoon.placetta.pages.dev/night"><link rel="alternate" hreflang="zh-Hans" href="https://wehungthemoon.placetta.pages.dev/zh/night">
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"那一晚真实的月亮和星空","description":"按你选的日期和城市，画出那一晚真实的月亮、整片星空，还有明年每一晚的月亮。一张图最多六个夜晚。","brand":{"@type":"Brand","name":"We Hung the Moon"},"image":["https://wehungthemoon.placetta.pages.dev/p/zh/trio-sky.webp","https://wehungthemoon.placetta.pages.dev/p/zh/born.webp","https://wehungthemoon.placetta.pages.dev/p/zh/mom.webp","https://wehungthemoon.placetta.pages.dev/p/zh/far.webp"],"offers":{"@type":"AggregateOffer","lowPrice":"15.00","highPrice":"25.00","offerCount":4,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://wehungthemoon.placetta.pages.dev/zh/night"}}</script>
+</head>
+<body data-view="start">
+<header class="top"><a class="mark" href="/zh" aria-label="那晚的月亮，首页">那晚的月亮<span class="oo" aria-hidden="true"><canvas width="64" height="64"></canvas><canvas width="64" height="64"></canvas></span></a><a class="toplink" href="/zh/meet">月亮上见</a><a class="toplink more" href="/zh/me">当一回月亮</a></header>
+
+<main>
+<section class="hero" id="start">
+  <div class="heroMoon"><canvas id="heroMoon" width="16" height="16" role="img" aria-label="今晚的月亮"></canvas></div>
+  <div class="heroText">
+    <h1>你记得那一晚。<br>我们留着月亮。</h1><script>{const d=new Date(),n=d.getDate();if(/^\/(zh)?$/.test(location.pathname)&&d.getMonth()===11&&n>19&&n<26)document.currentScript.previousElementSibling.innerHTML="现在送 TA 一轮月亮，<br>还来得及。"}</script>
+    <p class="lead">挑你们相遇的那一晚。真实的月亮升起来，TA 会在月光下听见你。</p>
+    <form id="ask" class="ask" novalidate>
+      <div class="when" data-when></div>
+      <div class="where" data-where></div>
+      <button class="btn light" type="submit">看那晚的月亮</button>
+      <p class="free">先看，不要钱。送出去，$25。</p>
+      <p class="err" role="alert" hidden></p>
+      <button class="btn glass" id="sample" type="button">先打开一份听听</button>
+      <p class="soon" data-soon></p>
+    </form>
+  </div>
+  <p class="cap" id="tonight"></p>
+</section>
+
+<section class="hero match" id="match" hidden>
+  <div class="heroMoon"><canvas id="mPair" width="16" height="16" role="img" aria-label="两个月亮，各自来自一个生日"></canvas></div>
+  <div class="heroText">
+    <h2 id="mTitle">你们的月亮合得来吗？</h2>
+    <p class="lead" id="mLead">把两个人生日那晚的月亮叠在一起，有的正好拼成一轮满月。</p>
+    <form class="ask" id="mForm" novalidate>
+      <fieldset><legend>你的生日</legend><div class="when" data-a></div></fieldset>
+      <fieldset><legend>对方的生日</legend><div class="when" data-b></div></fieldset>
+      <button class="btn light" type="submit">叠在一起</button>
+      <p class="err" role="alert" hidden></p>
+    </form>
+    <div class="ask" id="mDone" hidden>
+      <button class="btn light" id="mSave" type="button">分享这张图</button>
+      <button class="btn glass" id="mPrint" type="button">两个月亮印在一张图上，$15</button>
+      <button class="txt" id="mAgain" type="button">换一对试试</button>
+    </div>
+  </div>
+</section>
+
+<section class="qa" id="matchHow" hidden>
+  <h2>怎么算的</h2>
+  <details open><summary>什么叫月亮合得来？</summary><p>每个生日都有自己的月亮：一弯细眉，半个，或者快圆了。把两张图叠起来，亮的部分拼满整个圆，大家就说合得来。</p></details>
+  <details><summary>哪些月相能拼成满月？</summary><p>一个要在变圆，亮在右边；另一个要在变缺，亮在左边；两边亮的部分加起来够百分之百。比如 30% 的蛾眉月配 70% 的亏凸月。只要其中一个是满月，和谁都行。</p></details>
+  <details><summary>这能说明什么吗？</summary><p>不能。月亮不知道你喜欢谁。这是两个真实夜晚的真实画面，我们觉得这就够了。</p></details>
+  <details><summary>你们是怎么算的？</summary><p>按每个日期晚上九点的月相，在你自己的手机上算，生日不会传出去。为了方便比较，两个月亮都按北极朝上来画；印成图时，会按它在当地天空里真实的倾角来画。</p></details>
+</section>
+
+<section class="maker" id="maker" hidden>
+  <div class="wallside"><div class="hung"><div class="frame"><canvas id="sheet" width="16" height="20" role="img"></canvas></div><div class="room" id="room" aria-hidden="true"></div></div>
+    <div class="views"><div class="seg" id="parts" role="radiogroup" aria-label="看哪一张图"></div><div class="two"><button class="btn white" id="closer" type="button">凑近看看</button><button class="btn white" id="stand" type="button">站到星空下</button></div></div></div>
+  <div class="edit">
+    <div class="note" id="paidNote" hidden><p>付款成功，谢谢。这个浏览器不知道你选的是哪一晚，请在这里再选一次，不用再付钱。</p></div>
+    <h2 id="mFact"></h2>
+    <p class="lead" id="mMore"></p>
+    <p class="get" id="mGet">付款后马上拿到打印文件和一条礼物链接。附近的照相馆或图文店就能打印，相框在哪家店买都行。</p>
+    <div id="moons"></div>
+    <div class="who" id="who" hidden></div>
+    <button class="btn plain" id="addMoon" type="button">再加一个月亮</button>
+    <label class="lab" for="title">写一句话</label>
+    <input class="field" id="title" maxlength="80" autocomplete="off">
+    <div class="ideas" id="ideas"></div>
+    <div class="lab" id="skyLab">颜色</div>
+    <div class="skies" id="skies" role="radiogroup" aria-labelledby="skyLab"></div>
+    <div class="say" id="say" hidden></div>
+    <div class="buy">
+      <div class="offer" id="offer" role="radiogroup" aria-label="选一种"></div>
+      <button class="btn dark" id="buy" type="button"><span data-what></span><span data-cost></span></button>
+      <p class="err" id="buyErr" role="alert" hidden></p>
+      <button class="btn plain" id="peek" type="button">看看 TA 打开的样子</button>
+      <p class="sure"><span id="mWait"></span>30 天内不喜欢，全额退款。</p>
+      <p class="fine">每张图都有各种常见相框的尺寸：A4、A3、A2，和 8 × 10 到 24 × 36 英寸。 付款在 Stripe 上完成，收据来自 Faramir，这是我们在那里的账户名。</p>
+      <button class="txt" id="share" type="button">免费分享这张图</button>
+    </div>
+  </div>
+</section>
+
+<section class="yours" id="yours" hidden>
+  <div class="wallside"><div class="frame"><canvas id="ySheet" width="16" height="20" role="img" aria-label="你的图"></canvas></div>
+    <div class="views"><div class="seg" id="yParts" role="radiogroup" aria-label="保存哪一张图"></div><button class="btn white" id="yStand" type="button" hidden>站到星空下</button></div></div>
+  <div class="edit">
+    <h2 id="yHead">是你的了，去挂上吧。</h2>
+    <p class="lead" id="yLead">发出去，印出来，或者两样都要。</p>
+    <div class="note" id="inApp" hidden><p>你在 App 自带的浏览器里，它存文件不方便。用 Safari 或 Chrome 打开本页，就能一次全部保存。</p><button class="btn plain" id="inAppCopy" type="button">复制链接</button></div>
+    <div class="give" id="give">
+      <h3>今晚就送出去</h3>
+      <p id="gWhat"></p>
+      <div class="say" id="gSay" hidden></div>
+      <p class="lab" id="gWhenLab">什么时候打开？</p>
+      <div class="seg when" id="gWhen" role="radiogroup" aria-labelledby="gWhenLab"></div>
+      <input class="field" id="gAt" type="datetime-local" aria-label="打开的日期和时间" hidden>
+      <p class="fine" id="gTell" hidden></p>
+      <button class="btn dark wide" id="gSend" type="button">当礼物发出去</button>
+      <button class="btn plain" id="gSee" type="button">看看打开的样子</button>
+      <button class="btn plain" id="gFilm" type="button" hidden><span>做成影片，直接发在聊天里</span></button>
+      <h3>有东西可以拆</h3>
+      <p>用普通纸把这张卡片打印出来，对折两次，月亮朝外。对方用手机扫一扫里面的码，礼物就打开了。</p>
+      <button class="btn dark wide" id="gCard" type="button"><span>打印卡片</span></button>
+      <p class="err" id="cErr" role="alert" hidden></p>
+    </div>
+    <div class="give" id="brag" hidden>
+      <h3>告诉一个人</h3>
+      <p id="bNext"></p>
+      <button class="btn dark wide" id="bShare" type="button">分享这张图</button>
+      <a class="btn plain" id="bWall" href="/77">去看那面墙</a>
+    </div>
+    <div class="give" id="next" hidden>
+      <h3>你想起了谁的那一晚？</h3>
+      <p>你们相遇的那一晚，TA 出生的那一晚。输入日期，那晚真实的月亮就会升起来，看是免费的。</p>
+      <a class="btn dark wide" id="nextGo" href="/night">去找那轮月亮</a>
+    </div>
+    <h3 id="yFiles">你的图</h3>
+    <p id="ySize">按相框尺寸挑一张，或者全部保存。</p>
+    <div class="files" id="files"></div>
+    <button class="btn dark wide" id="zip" type="button">全部保存</button>
+    <p class="err" id="yErr" role="alert" hidden></p>
+    <div class="give" id="more" hidden>
+      <h3>把这一晚补全</h3>
+      <p>另外两张图，加一份能站进去的礼物。</p>
+      <button class="btn dark" id="moreBuy" type="button"><span>都要</span><span>$10</span></button>
+    </div>
+    <h3>今天就印出来</h3>
+    <p>保存 11 × 14 的文件，发给附近的照相馆或图文店。在美国，<a href="https://photo.walgreens.com/store/poster-details" rel="noopener" target="_blank">Walgreens</a> 当天可取，CVS 和 Walmart 也能印海报。相纸选绒面或哑光。</p>
+    <h3>想改一改</h3>
+    <label class="lab" for="yTitle">文字</label>
+    <input class="field" id="yTitle" maxlength="80" autocomplete="off">
+    <div class="lab" id="ySkyLab">颜色</div>
+    <div class="skies" id="ySkies" role="radiogroup" aria-labelledby="ySkyLab"></div>
+    <p class="fine" id="yKeep">留好本页链接，随时能再打开，收据里也有。</p>
+    <button class="btn plain" id="copy" type="button">复制链接</button>
+    <a class="txt" id="again" href="/zh/night">再替另一个人留一晚</a>
+  </div>
+</section>
+
+<section class="gift" id="gift" hidden>
+  <div class="stage"><canvas id="gSheet" role="img" aria-label="有人为你选的那一晚的月亮"></canvas><p class="run" aria-live="polite">有人替你留了一晚月亮。</p></div>
+  <button class="gBack" id="gBack" type="button" hidden>返回</button><button class="gBack gSound" id="gSound" type="button" hidden>声音：开</button><div class="giftBar"><button class="btn" id="gOpen" type="button">打开</button></div>
+</section>
+
+<!--take-->
+<div class="take" id="take" hidden><div class="tk">
+  <div class="tkBloom" aria-hidden="true"></div>
+  <canvas class="tkMoon" width="16" height="16" aria-hidden="true"></canvas><canvas class="tkMoon" width="16" height="16" aria-hidden="true"></canvas><canvas class="tkMoon" width="16" height="16" aria-hidden="true"></canvas>
+  <p class="tkRun" aria-hidden="true"></p>
+  <span class="tkName" aria-hidden="true">大宝</span><span class="tkName" aria-hidden="true">二宝</span><span class="tkName" aria-hidden="true">小宝</span>
+  <div class="tkSay" data-k="1"><h2 class="tkBig"><span class="nb">没错，</span><span class="nb">月亮在跟着你走。</span></h2><p class="tkWhen">你人生的每一晚，它都在。</p></div>
+  <div class="tkSay" data-k="2"><p class="tkWhen">你离家的第一晚<br>2026年2月25日，成都</p><h2 class="tkBig"><span class="nb">你出去，</span><span class="nb">抬头看。</span></h2></div>
+  <div class="tkSay" data-k="3"><p class="tkWhen">同一晚<br>2026年2月25日，悉尼</p><h2 class="tkBig"><span class="nb">妈，</span><span class="nb">这边的月亮</span><span class="nb">是倒着的。</span></h2><a class="txt" href="#maker" data-tpl="far">从两座城市开始</a></div>
+  <div class="tkSay" data-k="4"><p class="tkWhen">你来敲门的那一晚<br>2021年2月15日，哈尔滨</p><h2 class="tkBig"><span class="nb">六个小时的车，</span><span class="nb">你就为了给我</span><span class="nb">送碗汤。</span></h2></div>
+  <div class="tkSay" data-k="5"><p class="tkWhen">我们相遇的那一晚<br>2019年10月17日，上海</p><h2 class="tkBig"><span class="nb">那趟末班车，</span><span class="nb">你是故意</span><span class="nb">没赶上的。</span></h2></div>
+  <div class="tkSay" data-k="6"><p class="tkWhen">你们让我当上妈妈的那几晚<br>2014、2017、2022 年，杭州</p><h2 class="tkBig"><span class="nb">就三个晚上。</span><span class="nb">从那以后，</span><span class="nb">再没睡过整觉。</span></h2><a class="txt" href="#maker" data-tpl="mom">从他们的生日开始</a></div>
+  <div class="tkSay tkLast" data-k="7"><h2 class="tkBig"><span class="nb">你心里，</span><span class="nb">已经有一晚了。</span></h2>
+    <form id="ask2" class="ask" novalidate><div class="when" data-when2></div><div class="where" data-where2></div><button class="btn light" type="submit">看那晚的月亮</button><p class="err" role="alert" hidden></p></form></div>
+</div></div>
+<div class="takeRoom" id="takeRoom" hidden></div>
+<!--/take-->
+<section class="meets" id="meets"><img src="/meet-x.webp" width="1200" height="1300" loading="lazy" alt="夜里举着的两部手机，屏幕上各有一个月亮，月亮里是对方的脸"><div><h2>月亮上见</h2><p class="lead">有个人离得很远？今晚有一分钟，你们俩都看得见月亮。那时候举起手机，就能在月亮里看见对方。</p><a class="btn light" href="/zh/meet"><span>找我们的那一分钟</span><span>免费</span></a></div></section>
+<section class="faces" id="faces">
+  <div class="twin"><img src="/p/face-0.webp" width="900" height="1020" loading="lazy" alt=""><img src="/p/face-1.webp" width="900" height="1020" loading="lazy" alt="墙上挂着一张装了框的图，蒙娜丽莎的脸从巴黎某一晚真实的月亮里浮了出来"></div>
+  <div class="onFace"><h2>把 TA 的脸放进月亮里</h2><p class="lead">宝宝、狗狗，或者你们俩。选一张照片，那张脸就从那一晚真实的月亮里浮出来，环形山都还在。三个孩子，三个出生的夜晚，也能放进同一张图里。</p><button class="btn dark" type="button" data-who><span>选一张照片</span><span>先看不要钱</span></button><p class="err" role="alert" hidden></p><p class="fine">照片一直留在你的手机里；如果买下来，随订单走的只有月亮里那张小小的灰色的脸。</p></div>
+</section>
+<section class="panel night" id="tonightGift">
+  <div class="phone"><div class="stage"><canvas id="demo" role="img" aria-label="一条礼物链接正在打开：时间往回走，2017年11月26日的月亮升起来，整片星空在四周展开，然后浮现几行字"></canvas><p class="run" aria-hidden="true"></p><p class="uSay" aria-hidden="true"></p></div></div>
+  <div><h2>让 TA 在那一晚的星空下，听到你</h2><p class="lead">发一条链接。时间往回走，月亮升起来，那一晚的星星在 TA 四周亮起。然后，TA 听到你的声音，你每说一句，月亮就亮一下。现在就能发过去，到那天才打开。</p><div class="pair"><button class="btn" id="sample2" type="button">打开一份听听</button><a class="btn glass" href="#start">挑你们的那一晚</a></div></div>
+</section>
+<section class="wall three" id="three">
+  <a class="shot" href="#maker" data-tpl="met"><picture><source media="(min-width:901px)" srcset="/p/zh/wide.webp" width="2400" height="1280"><img src="/p/zh/wall.webp" width="1800" height="1200" loading="lazy" alt="晨光里的一面墙，挂着同一晚的三张图：那晚的月亮，那晚的星空，还有 2027 年的每一轮月亮"></picture></a>
+  <div class="onWall"><h2>然后，挂到墙上</h2><p class="lead">月亮、整片星空，还有 2027 年的每一晚月亮，圈出你们的日子。都是文件，什么相框都配得上，照相馆或图文店当天就能印好。</p></div>
+</section>
+
+<section class="price" id="price">
+  <canvas id="dayMoon" width="16" height="16" aria-hidden="true"></canvas>
+  <h2>先看，不要钱。<br>送出去，$25。</h2>
+  <div class="deal">
+    <div><h3>一整晚，$25</h3><p>一条链接，打开就是那片星空，里面有你的声音。三张图都有，还有一张折好就能送的卡片。</p></div>
+    <div><h3>只要一张图，$15</h3><p>月亮、星空、全年月亮，任选一张，配一条像礼物一样打开的链接，和一张卡片。</p></div>
+  </div>
+  <a class="btn light" href="#start" data-pick>挑你们的那一晚</a>
+  <p class="promise">30 天内不喜欢，全额退款。</p>
+</section>
+
+<section class="qa" id="questions">
+  <h2>问答</h2>
+  <details><summary>我只记得农历生日，可以吗？</summary><p>可以。选日期时点“农历”，我们会换成公历，图上两种日期都写。1901 到 2099 年都能查，闰月也算。</p></details>
+  <details><summary>能拿到什么？</summary><p>$25 是一整晚：一条礼物链接，打开就是真实的星空，星空下是你的声音；还有月亮、星空、2027 三张图，手机壁纸，和一张打印出来就能当面送的卡片。用比较新的手机或电脑，还能把它做成影片，直接发在聊天里。$15 是三张里任选一张，加礼物链接和卡片。每张图付款后马上拿到文件，适合 8 × 10、11 × 14、12 × 18、16 × 20、20 × 30、24 × 36 英寸和 A4、A3、A2 相框，还有一份家用打印 PDF。我们不寄实物。</p></details>
+  <details><summary>谁能听到我录的话？</summary><p>只有你，和拿到礼物链接的人。付款之前，录音只留在你的手机里；付款之后，我们把它存在不公开的文件夹里，链接打开时才能播放。随时可以在你的页面上去掉，去掉就删除了。不想开口也没关系，写下来，字会在星空下一行一行浮现。</p></details>
+  <details><summary>能到那天才打开吗？</summary><p>能。现在就把链接发过去，选好打开的时间：生日零点、跨年零点，哪天几点都行。在那之前，对方只看得到一个慢慢变圆的月亮和倒计时。</p></details>
+  <details><summary>真的是那一晚吗？</summary><p>是的。按你的日期和城市，我们算出月相、倾角、大小，还有不用望远镜能看到的每一颗星当时的位置，和那时在天上的行星。知道具体时间就填上，我们按那一刻来画。只有一处不是原样：星空里的月亮画得比真实大好几倍，好让你一眼找到它。</p></details>
+  <details><summary>能放一张脸进去吗？</summary><p>可以，放在月亮那张图里。选一张照片，拖到合适的位置就行。一个人、正对镜头、光线好的照片效果最好。一张图上有几个月亮，就能放几张脸：每个孩子，都在自己出生那晚的月亮里。不另外收钱，礼物链接和手机壁纸里也都有。</p></details>
+  <details><summary>如果那晚是新月呢？</summary><p>那你的月亮就是暗的，只有一点从地球反射过去的微光。我们照实画。这样的图很安静，也很美。</p></details>
+  <details><summary>买了以后还能改吗？</summary><p>文字和天色随时能改。日期、城市和月亮里的脸，以购买时为准。</p></details>
+  <details><summary>对方不喜欢怎么办？</summary><p>付款前你就能看到整张图。要是还不喜欢，不管什么原因，30 天内写信到 <a href="mailto:support@placetta.com">support@placetta.com</a>，全额退款。</p></details>
+  <details><summary>你们会留下我的日期和名字吗？</summary><p>我们没有客户数据库。图的内容只在你自己的链接里，以及 Stripe 的付款记录里，别处都没有。</p></details>
+</section>
+</main>
+
+<footer class="foot" id="foot">
+  <canvas class="fStars" width="16" height="16" aria-hidden="true"></canvas><canvas class="fMoon" width="16" height="16" aria-hidden="true"></canvas><canvas class="fMoon" width="16" height="16" aria-hidden="true"></canvas>
+  <div class="fSay"><h2><span class="nb">天上那一轮，</span><span class="nb">免费。</span></h2><p class="lead" id="fNow">出去，抬头看。</p><div class="pair"><a class="btn light" href="#start" data-pick>挑你们的那一晚</a><a class="btn glass" href="/zh/tonight">阴天？也能看见它</a></div></div>
+  <div class="fSky" aria-hidden="true"></div>
+  <div class="fName"><span class="vh">那晚的月亮</span><span class="fRow" aria-hidden="true">那晚的</span><span class="fRow"><span aria-hidden="true">月亮</span><a class="fO" href="/zh/tonight" aria-label="今晚的月亮"><i></i><small>今晚</small></a><a class="fO mine" href="#start" data-pick aria-label="你们的月亮：挑一晚"><i></i><small>你们的</small></a></span></div>
+  <div class="fEnd"><nav class="fNav" aria-label="更多"><a href="/zh/meet">月亮上见</a> <a href="/zh/me">当一回月亮</a> <a href="/zh/up">在月亮上写句话</a> <a href="/zh/birthday-moon">生日月相</a> <a href="/zh/star-map">星空图</a> <a href="/zh/2027">2027 月亮历</a> <a href="/zh/match">月亮测试</a> <a href="/zh/77">AI 开的店</a> <a href="mailto:support@placetta.com">写信给我们</a> <a href="/zh/terms">条款</a> <a href="/zh/privacy">隐私</a> <a href="/night" lang="en">English</a></nav><p class="fine">月面数据：NASA 科学可视化工作室。NASA 没有为本店背书。城市数据：GeoNames，CC BY 4.0。星星和星官：XHIP 星表，由 <a href="/sky/LICENSE.txt">d3-celestial</a> 整理，© Olaf Frohn。钢琴音色：<a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand</a>，Alexander Holm 录制，CC BY 3.0。</p></div>
+</footer>
+<div class="bar" id="bar0" hidden><a class="btn dark" id="pick0" href="#start"><span>挑你们的那一晚</span><span>先看不要钱</span></a></div>
+<div class="bar" id="bar" hidden><button class="btn dark" id="buy2" type="button"><span data-what></span><span data-cost></span></button></div>
+<dialog class="save" id="save" aria-labelledby="sTip"><img id="sPic" alt="你的图"><video id="sVid" playsinline controls hidden></video><p id="sTip"></p><button class="btn dark wide" id="sGo" type="button" autofocus>保存</button><button class="btn plain" id="sLink" type="button">复制链接</button><button class="txt" id="sClose" type="button">关闭</button></dialog>
+<script>window.WHM={api:true,payLink:"https://buy.stripe.com/00wfZj5GW7S433Zbew0x203",nightLink:"https://buy.stripe.com/bJe00l2uKdcoawr5Uc0x204"}</script><script type="module" src="/app.js"></script>
+</body>
+</html>
