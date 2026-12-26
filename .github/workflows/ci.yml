@@ -205,6 +205,10 @@ jobs:
       # seen however fast the page is thrown (scripts/tea-test.mjs)
       - name: The tea house opens permit by permit
         run: npm run test:tea
+      # the first screen's box: what somebody types is read on their own machine, in English or Chinese, and never becomes a
+      # wrong town, a business it isn't, or a count the app wouldn't give (scripts/where-test.ts, scripts/where-lines.txt)
+      - name: The first box reads any town and any business
+        run: npm run test:where
       # the first screen's three doors, the wall of forms and /why: each door says what its page sells, a store keeps
       # exactly its own forms, the FDA's door closes itself after the last order (scripts/doors-test.mjs)
       - name: The first screen sells what it says, and the wall can be checked

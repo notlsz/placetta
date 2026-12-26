@@ -6,7 +6,7 @@
 // places (src/forms/world.ts) and the list of every country (src/geo/allCountries.ts), so the two can never disagree.
 import { eitherScript, simp, simpPlace } from "../zhFold";
 import { seatsSaid } from "./seats";
-import { businessNamesOut, placeTypos, worldPlaces, unaccent } from "../forms/world";
+import { businessNamesOut, placeTypos, territoryIn, worldPlaces, unaccent } from "../forms/world";
 import { BAR_NOT_PLACE, BAR_NO_DRINK, BURGER_WORDS, CANDY_STORES, SANDWICH, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
 import { KNOWN_TOWNS, losAngelesSaid, ZH_CITY, ZH_STATE } from "../forms/usplace";
 import { SMOKE_WORDS, alcoholMaker, autoShop, careSalon, deviceTrade, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
@@ -233,6 +233,8 @@ function farPlaceAs(v: string): Far | null {
   if (!s || s.length > 90) return null;
   const parts = s.split(/[,，]/).map(x => x.trim()).filter(Boolean);
   if (!parts.length || parts.length > 3) return null;
+  // an American territory is in no state and is no country: a place of its own, whose plan is the federal steps and what is still to be read there
+  const ours = territoryIn(s); if (ours) return BUSINESS.test(simp(ours.town).toLowerCase()) ? null : { city: ours.town, state: ours.en, name: ours.zh };
   const cjk = CJK.test(s);
   if (!cjk && !parts.every(x => /^[\p{L} .'’&()-]+$/u.test(x) && x.split(/\s+/).length <= 5)) return null;
   // the country written in another language Placetta speaks, after its city: "Madrid, España", "Roma, Italia", "Wien,
@@ -350,7 +352,8 @@ export function farIn(t: string): Far | null {
       const ws = ps[ps.length - 2].split(/\s+/);
       for (let n = 1; n < Math.min(4, ws.length); n++) { const w = ws.slice(-n).join(" "), x = `${w}, ${last}`; if (farPlace(x) && (worldPlaces(x).city || cityAlias(w))) { tries.push(x); break; } }
     }
-    if (ps.length > 1 && (worldPlaces(last).city || cityAlias(last))) tries.push(last);
+    if (ps.length > 2 && territoryIn(ps.slice(-2).join(", "))) tries.push(ps.slice(-2).join(", "));      // "Coffee shop, San Juan, PR 00901"
+    if (ps.length > 1 && (worldPlaces(last).city || cityAlias(last) || territoryIn(last))) tries.push(last);
   }
   for (const x of tries) { const far = farPlace(x.trim()); if (far) return { ...far, said: x.trim() }; }
   return null;
@@ -689,6 +692,10 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
     what = what.replace(new RegExp(`\\b${esc(place.city)}\\b`, "ig"), " ").replace(new RegExp(`\\b${esc(place.state)}\\b`, "g"), " ");
     if (region) what = what.replace(new RegExp(`\\b${esc(region)}\\b`, "g"), " ");
     if (st) what = what.replace(new RegExp(`\\b${esc(st[1])}\\b`, "ig"), " ");
+    // the ZIP that ends the address, and a territory's two letters: until 2026-12-26 "Coffee shop, Austin, TX 78701" was a business
+    // called "Coffee shop 78701"
+    if (/\b[A-Za-z]{2,}\.?\s+\d{5}(?:-\d{4})?\s*$/.test(t)) what = what.replace(/\s*\d{5}(?:-\d{4})?\s*$/, " ");
+    if (!st && !region) what = what.replace(/[,\s]+(?:PR|VI|GU|MP|AS)\s*$/, " ");
   }
   if (lang === "zh") {
     // the city the line is in, not one a cuisine is named for: 上海 leaves "上海菜馆，纽约法拉盛" only when the shop is in Shanghai

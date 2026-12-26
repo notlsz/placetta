@@ -38,7 +38,7 @@ html[lang^="zh"] .snav .wm .wm-zh{display:block}
 @media (max-width:1023px){
   .snav{gap:12px;padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:10px}
   .snav .sl,.snav .login{display:none}
-  .snav .mnb{display:grid;place-items:center;width:44px;height:44px;flex:none;margin-right:-10px;border:0;border-radius:10px;background:none;color:#0F0E0D;cursor:pointer}
+  .snav .mnb{display:grid;place-items:center;width:44px;height:44px;flex:none;margin-right:-14px;border:0;border-radius:10px;background:none;color:#0F0E0D;cursor:pointer}
   .snav .mnb svg{overflow:visible}
   .snav .mnb path{transition:transform .25s;transform-box:view-box;transform-origin:10px 10px}
   .snav .mnb[aria-expanded="true"] .mn1{transform:rotate(45deg) translateY(3px)}
