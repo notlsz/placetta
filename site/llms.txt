@@ -19,6 +19,7 @@ Free license guides: 171 cities in 29 countries (55 in the US), 25 kinds of busi
 - [中文開店許可指南（繁體）](https://www.placetta.com/guides/zh-hant/): every city guide in Traditional Chinese
 - [About Placetta](https://www.placetta.com/about): the company, what it does, where it works and its prices
 - [How the guides are sourced and checked](https://www.placetta.com/editorial): the official-source rule
+- [What staff should do when an inspector walks in](https://www.placetta.com/door): the steps for a health, fire, building, labor, safety or alcohol inspector, immigration agents, the police, court papers or an emergency, each with the agency's own page, and a printable sign for the register that opens them on any phone in English, Spanish or Chinese
 - [Measured results](https://www.placetta.com/stats): what Placetta's filings take, published once 20 real filings are behind a number
 - [License guides, city by city](https://www.placetta.com/guides/): every city, business and official form
 - [License renewal deadlines](https://www.placetta.com/guides/renewal-deadlines): the US licenses, registrations and yearly reports that fall due on a fixed day, by month, each with its agency's rule (as a calendar file: https://www.placetta.com/guides/renewal-deadlines.ics)

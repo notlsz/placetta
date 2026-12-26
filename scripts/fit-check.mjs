@@ -267,9 +267,11 @@ function align(INDENT_OK) {
   /** The content box, scrollbars left out. */
   const inner = el => {
     const r = R(el), s = css(el);
-    const left = r.left + el.clientLeft + px(s.paddingLeft), top = r.top + el.clientTop + px(s.paddingTop);
-    const w = el.clientWidth || r.width, h = el.clientHeight || r.height;
-    return { left, top, right: r.left + el.clientLeft + w - px(s.paddingRight), bottom: r.top + el.clientTop + h - px(s.paddingBottom) };
+    // a thing drawn at a fifth less (the phone on At the door's desk) reports its own sizes unscaled and its place scaled
+    const k = el.offsetWidth && Math.abs(r.width / el.offsetWidth - 1) > .01 ? r.width / el.offsetWidth : 1;
+    const left = r.left + k * (el.clientLeft + px(s.paddingLeft)), top = r.top + k * (el.clientTop + px(s.paddingTop));
+    const w = k * el.clientWidth || r.width, h = k * el.clientHeight || r.height;
+    return { left, top, right: r.left + k * (el.clientLeft - px(s.paddingRight)) + w, bottom: r.top + k * (el.clientTop - px(s.paddingBottom)) + h };
   };
   const inFlow = el => { const p = css(el).position; return p !== "absolute" && p !== "fixed"; };
   const kids = el => {
@@ -762,7 +764,7 @@ async function signIn(p) {
    addresses (/work, /applications, /context and the rest) are checked too: each opens its new home. */
 const SETTINGS = ["general", "facts", "team", "odelia", "connections", "billing", "security", "privacy", "activity", "improve", "help"];
 const PAGES = [["home", ""], ["permits", "permits"], ["permits-filed", "permits/filed"], ["permits-review", "permits/review"], ["permits-documents", "permits/documents"], ["permits-deadlines", "permits/deadlines"],
-  ["find", "permits/find"], ["stores", "stores"], ["odelia-chat", "odelia"], ["odelia-work", "odelia/work"], ["odelia-leads", "odelia/leads"], ["odelia-playbooks", "odelia/playbooks"], ["odelia-updates", "odelia/updates"],
+  ["find", "permits/find"], ["stores", "stores"], ["door", "door"], ["odelia-chat", "odelia"], ["odelia-work", "odelia/work"], ["odelia-leads", "odelia/leads"], ["odelia-playbooks", "odelia/playbooks"], ["odelia-updates", "odelia/updates"],
   ["headquarters", "headquarters"], ["partner", "partner"],
   ["old-work", "work"], ["old-applications", "applications"], ["old-documents", "documents"], ["old-deadlines", "deadlines"], ["old-activity", "activity"], ["old-context", "context"], ["old-find", "find"]];
 
@@ -899,6 +901,10 @@ const STATES = [
   // sample has none unless its meta.placesFound is given some, so these are skipped there
   { name: "stores-found", go: async p => { await open(p, "stores"); return (await p.locator(".found-row").count()) > 0; } },
   { name: "stores-found-answered", go: async p => { await open(p, "stores"); if (!(await click(p, ".found-act .pill"))) return false; await click(p, ".found-no"); return true; } },
+  // At the door (src/Door.tsx): the papers given a place, and someone here now, from the choice of store to a step
+  { name: "door-papers", go: async p => { await open(p, "door"); if (!(await click(p, ".dm-all button"))) return false; await p.locator(".dm-papers").scrollIntoViewIfNeeded(); await settle(p); return true; } },
+  { name: "door-now", go: async p => { await open(p, "door"); if (!(await click(p, ".dp-here"))) return false; if (await p.locator(".dn-store").count()) await click(p, ".dn-store"); return (await p.locator(".dn .dr-k").count()) > 0; } },
+  { name: "door-now-step", go: async p => { await open(p, "door"); if (!(await click(p, ".dp-here"))) return false; if (await p.locator(".dn-store").count()) await click(p, ".dn-store"); return click(p, '.dn [data-kind="health"]'); } },
   { name: "store-detail", go: async p => { await open(p, "stores"); return click(p, "button.store-row"); } },
   // the store's seats corrected in place (docs/AUTONOMY.md item 36): the line under the address opens to one field
   { name: "store-detail-seats", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false; return click(p, ".sd-seats .lnk"); } },

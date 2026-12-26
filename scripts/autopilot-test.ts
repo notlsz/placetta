@@ -107,6 +107,17 @@ export async function autopilotTests(ok: Ok, eq: Eq) {
     ok(!other.ok && other.needs.some(n => n.kind === "check" && /Differs from the legal name on file, "Moonleaf Tea LLC"/.test(n.why.en) && /Use the name on file or keep this one on the form/.test(n.why.en) && /请在表格上选择使用登记名称/.test(n.why.zh)), "another legal name: it waits, saying where to answer", other.needs);
     const spaced = run(legal(ws([line("n", "Legal business name", "moonleaf tea llc")])));
     ok(spaced.ok, "the same name in another case reads as the same: it goes alone", spaced.needs);
+    // another entity ending (item 109): nameKey drops LLC and Inc alike, so "Moonleaf Tea Inc" went alone for an LLC
+    const inc = run(legal(ws([line("n", "Legal business name", "Moonleaf Tea Inc")])));
+    ok(!inc.ok && inc.needs.some(n => n.kind === "check" && /Ends in another entity type than the legal name on file, "Moonleaf Tea LLC"/.test(n.why.en) && /Use the name on file or keep this one on the form/.test(n.why.en)), "the same words with Inc for an LLC: it waits, as another name does", inc.needs);
+    const corp = run(legal(ws([line("n", "Legal business name", "Moonleaf Tea Corporation")])));
+    ok(!corp.ok, "Corporation for an LLC: it waits", corp.needs);
+    const punct = run(legal(ws([line("n", "Legal business name", "Moonleaf Tea, L.L.C.")])));
+    ok(punct.ok, "only dots and a comma differ: Odelia writes the registered form and it goes alone", punct.needs);
+    const spelled = run(legal(ws([line("n", "Legal business name", "Moonleaf Tea Limited Liability Company")])));
+    ok(spelled.ok, "LLC spelled out is the same ending: it goes alone", spelled.needs);
+    const bare = run(legal(ws([line("n", "Legal business name", "Moonleaf Tea")])));
+    ok(bare.ok, "the name without its ending is still the same name: it goes alone", bare.needs);
     const past = run(ws([food({ fields: [...food().fields, { id: "open", label: same("Opening date"), value: "2026-10-01" }] })]));
     ok(!past.ok && past.needs.some(n => /2026-10-01 has passed/.test(n.why.en) && /Use today or put the date that's meant/.test(n.why.en)), "an opening date already past: it waits", past.needs);
     const ahead = run(ws([food({ fields: [...food().fields, { id: "open", label: same("Opening date"), value: "2026-11-20" }] })]));

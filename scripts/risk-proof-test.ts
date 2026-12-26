@@ -3,6 +3,7 @@ import { normalizeState } from "../src/core";
 import { B, same, type Application, type Approval, type Store, type Workspace } from "../src/model";
 import { autoFixes, LEARN_MIN_N, overridable, rejectionRisk, riskBlocks, riskFlags, withFixes } from "../src/risk";
 import { docKindOf, proofFacts, proofStrength, proofTokenFromPath, PROOF_DAYS } from "../src/proofFacts";
+import { nameSuffix, preflight, sameLegalName } from "../src/smart";
 
 let fails = 0;
 const ok = (cond: unknown, m: string, extra?: unknown) => { if (cond) console.log("ok  ", m); else { console.error("FAIL", m, extra === undefined ? "" : JSON.stringify(extra).slice(0, 600)); fails++; } };
@@ -99,6 +100,17 @@ const clean = [f("EIN", "12-3456789"), f("Business email", "mei@goldenox.com"), 
   const fixed = withFixes(a, fx);
   ok(fixed.fields.find(x => x.id === "EIN")?.value === "12-3456789" && /Odelia fixed it/.test(fixed.fields.find(x => x.id === "EIN")?.from?.en ?? ""), "each fixed line says Odelia fixed it, and why");
   ok(autoFixes(w, app("a2", { fields: [f("Legal business name", "Golden Ox Noodles Inc")] })).length === 0, "a different name is never changed silently: that's the owner's one tap");
+  // item 109: the registered form is written when only dots and commas differ, never over another entity ending
+  const one = (v: string) => autoFixes(w, app("a3", { fields: [f("Legal business name", v)] })).find(x => x.field === "Legal business name")?.to;
+  ok(one("Golden Ox Noodle, L.L.C.") === "Golden Ox Noodle LLC", "dots and a comma: the registered spelling", one("Golden Ox Noodle, L.L.C."));
+  ok(one("golden ox noodle, llc") === "Golden Ox Noodle LLC", "case and a comma: the registered spelling");
+  ok(one("Golden Ox Noodle Inc") === undefined && one("Golden Ox Noodle Corp.") === undefined, "another entity ending is never changed silently");
+  ok(one("Golden Ox Noodle") === undefined, "a name written without its ending is left as written");
+  const nameWarn = (v: string) => preflight(ws({ apps: [app("a4", { fields: [f("Legal business name", v)] })] }), fileAp("a4"), TODAY).warnings.find(c => c.kind === "name");
+  ok(/Ends in another entity type than the legal name on file, "Golden Ox Noodle LLC"/.test(nameWarn("Golden Ox Noodle Inc")?.note.en ?? ""), "Inc on a form for an LLC is warned, by what differs", nameWarn("Golden Ox Noodle Inc"));
+  ok(!nameWarn("Golden Ox Noodle L.L.C.") && !nameWarn("Golden Ox Noodle") && !nameWarn("Golden Ox Noodle Limited Liability Company"), "the same ending spelled another way, or none, is the same name");
+  ok(nameSuffix("Acme Dental, P.L.L.C.") === "pllc" && nameSuffix("Acme Partners L.P.") === "lp" && nameSuffix("Acme Co.") === "co" && nameSuffix("Acme Tea") === null, "each ending read as its kind");
+  ok(!sameLegalName("Acme Dental PLLC", "Acme Dental LLC") && sameLegalName("Acme Incorporated", "Acme Inc."), "PLLC is not LLC; Incorporated is Inc");
 }
 
 /* ---------------- what's kept with the filing ---------------- */

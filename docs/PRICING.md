@@ -59,6 +59,12 @@ A new registration on its own page is paid when it's ordered, where the app char
 Pay and Alipay can't hold a payment for later, and the refund leaves the buyer in the same place. Claude's call on
 2026-12-24, for the founder to confirm; the Terms don't mention pages of their own yet.
 
+### The sign by the register (2026-12-25)
+
+The sign by the register (placetta.com/door, 2026-12-25) has no price: any shop can print one, with no account. Its page is a file
+and the shop's details are in the code on the paper, so serving it costs nothing, and each one stands by a register with our address
+on it. In the app it comes with the store plan.
+
 ## Outcome pricing (2026-10-28)
 
 The founder's decision of 2026-10-28, copying Sierra and Decagon (pay per resolution), corrected by him the same day:

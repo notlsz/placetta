@@ -391,6 +391,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   chooses an office; 133 of 133) and dropped for theirs (0e28f92, which also has a push run that walk). The nightly
   walk passed on ab976d0 at 15:12 UTC and closed #281. One thing seen here is left under Open work: run beside
   `test:invite`, the buy walk's build stopped on Vite's one-build-at-a-time lock.
+- 2026-12-25, the fixing task (16:48 UTC): two things had stopped; one was already put right, one is fixed here. The
+  watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324
+  plans, baseline met); the watch and the flow walk both passed on GitHub on ab976d0. CI was red on ab976d0 and ea68bd9
+  (#297): the buy walk looked for /government's email box on arrival, and the page now asks after the office is found.
+  The founder's session fixed it in 0e28f92 while this run had the same fix in hand, so this run's copy was dropped.
+  The quality sweep (#292, #294) called China's visa-free entry to Thailand changed, high: the Thai foreign ministry
+  closed every embassy's site for the night (15:00 UTC Dec 25 to 01:00 UTC Dec 26) and sent each page to
+  maintenance-page.thaiembassy.org/, read here at 18:25 UTC. The sentence was read on its page at 04:48 UTC and stays.
+  Fixed in both readers: a site is one site under its names, and the notice's words are on both lists (docs/LESSONS.md,
+  src/qa/sweep.ts, scripts/eval/proof-read.py, one property). The walk passed on e99128d and again with the fix: types,
+  sectors, agent (4,876), lessons (751 properties), home, smart, edges, invariants, jurisdictions, 1,111 deno tests,
+  the build and the leak test. No re-read beyond that page; not widened: today's widening was the 00:48 run's. Nothing
+  new for the founder.
 - 2026-12-25, the fixing task (12:48 UTC): nothing stopped and nothing was changed. The watch: no "Jurisdiction watch
   failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). "Nightly
   flow walk failing" (#281) is open on the Dec 24 walk's one line (the guides file its lessons stage read, fixed in

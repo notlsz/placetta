@@ -4430,6 +4430,20 @@ async function addressByFact() {
   ok(confirmFact(ginza.w, gc!).stores![0].address === "5-1 Ginza, Chuo, Tokyo, Japan", "confirmed, the store is at the new street", confirmFact(ginza.w, gc!).stores![0].address);
   const paris = await go({ label: "Address", value: "1 Rue de Rivoli, 75001 Paris, France" }, tk.w), pc = paris.w.approvals[0];
   ok(pc?.change?.op === "move_store" && pc.change.country?.en === "France" && pc.change.city === "Paris", "another country is a move card with that country", pc?.change);
+  // item 108: the postal code and province the owner gave are on the store once the move is confirmed, as a US ZIP is
+  const PR = "1 Rue de Rivoli, 75001 Paris, France", TO = "100 Queen St W, Toronto, ON M5H 2N2, Canada";
+  const prDone = confirmFact(paris.w, pc!);
+  eq([pc?.data?.find(d => d.id === "to")?.value, prDone.stores![0].address, line(prDone, "tax")], [PR, PR, PR], "a move abroad confirmed keeps 75001: the card's To, the store and its open state form all say the address as given");
+  const toronto = await go({ label: "Address", value: TO }, tk.w), toc = toronto.w.approvals[0];
+  eq(confirmFact(toronto.w, toc!).stores![0].address, TO, "Toronto's province and postal code are kept too");
+  const jaMove = await go({ label: "Address", value: "〒104-0061 東京都中央区銀座5-1" }, tk.w);
+  eq(confirmFact(jaMove.w, jaMove.w.approvals[0]!).stores![0].address, "〒104-0061 東京都中央区銀座5-1, Japan", "and a line in its own script keeps its 〒 code and its own order");
+  for (const [address, city, country, want] of [["1 Rue de Rivoli, 75001 Paris", "Paris", "France", PR], ["100 Queen St W, Toronto, ON M5H 2N2", "Toronto", "Canada", TO], ["1 Rue de Rivoli", "Paris", "France", "1 Rue de Rivoli, Paris, France"]]) {
+    const up = await agent({ ws: tk.w, prompt: "We moved.", script: [() => ask(["update_store", { store_id: "tk", address, city, country }]), () => say("Confirm it.")] }), uc8 = up.w.approvals[0];
+    eq([uc8?.data?.find(d => d.id === "to")?.value, uc8 ? confirmFact(up.w, uc8).stores![0].address : ""], [want, want], `update_store abroad: "${address}" moves to ${want}, the city and postal code written once`);
+  }
+  const lie = { ...pc!, change: { ...(pc!.change as Extract<NonNullable<typeof pc>["change"], { op: "move_store" }>), line: "1 Rue de Rivoli, 75001 Paris, Belgium" } };
+  eq(confirmFact(paris.w, lie as typeof pc & object).stores![0].address, "1 Rue de Rivoli, Paris, France", "a line that ends in another country than the card's is not taken: the parts are");
   const toUs = await go({ label: "Address", value: NEW }, tk.w), uc = toUs.w.approvals[0];
   ok(uc?.change?.op === "move_store" && uc.change.state === "NY" && !uc.change.country && toUs.w.stores![0].address === TK, "a store abroad given a US address: a move card to that state", uc?.change);
   const usNoLand = await go({ label: "Address", value: "2-1-1 Dogenzaka, Shibuya, Tokyo" }, one), un = callNamed(usNoLand, "remember")[0];
@@ -5380,7 +5394,7 @@ console.log("\n# Odelia takes the person to a place in the app (src/appPlaces.ts
   const { PLACES, findPlace, navAsk, placeById } = await import("../src/appPlaces");
   const { SETTINGS_SECTIONS } = await import("../src/settingsSections");
   // every place opens a page that exists, and every Settings place a section Settings shows
-  const views = new Set(["overview", "permits", "stores", "odelia", "find", "settings", "queue", "hq", "partner", "finances"]);
+  const views = new Set(["overview", "permits", "stores", "odelia", "find", "settings", "queue", "hq", "partner", "finances", "door"]);
   ok(PLACES.every(p => views.has(p.view)), "every place is on a page the app has", PLACES.filter(p => !views.has(p.view)).map(p => p.id));
   ok(PLACES.filter(p => p.view === "settings" && p.sub).every(p => SETTINGS_SECTIONS.includes(p.sub!)), "every Settings place is a section Settings shows", PLACES.filter(p => p.view === "settings" && p.sub && !SETTINGS_SECTIONS.includes(p.sub)).map(p => p.id));
   ok(new Set(PLACES.map(p => p.id)).size === PLACES.length, "no two places share an id");

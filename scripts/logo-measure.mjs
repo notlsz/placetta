@@ -20,6 +20,7 @@ export function logoFaults() {
   // a row that moves by itself or by hand shows its logos one after the other: what waits past its edge isn't cut
   const moves = (el, box) => { if (box.closest("[data-hscroll],[data-bleed]")) return true; const c = getComputedStyle(box); if (/(auto|scroll)/.test(c.overflowX) && box.scrollWidth > box.clientWidth + 1) return true; for (let e = el; e && e !== box; e = e.parentElement) if (getComputedStyle(e).animationName !== "none" && box.scrollWidth > box.clientWidth + 1) return true; return false; };
   for (const el of document.querySelectorAll(WHO)) {
+    if (el.closest("[data-surface]")) continue;   // the app's world map has the wordmark's class (.wm) and is a window onto a bigger drawing on purpose
     if (seen.has(el) || !shown(el)) continue; seen.add(el);
     const box = el.getBoundingClientRect(), say = (fault, how) => out.push({ fault, who: name(el), at: [px(box.left), px(box.top + scrollY), px(box.width), px(box.height)], how });
     // 1 the drawing inside its own window. A tenth of a bar is already seen: a third of a pixel is what rounding leaves.

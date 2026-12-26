@@ -2040,13 +2040,21 @@ if (!RM) setInterval(() => { rIdx = (rIdx + 1) % CH.length; paintRot(); }, 2000)
 
 const XPG = [[["Government and academia", "政府與學術界"], [["U.S. FDA", "美國食品藥品監督管理局"], ["Harvard University", "哈佛大學"], ["MIT", "麻省理工學院"], ["University of Pennsylvania", "賓夕法尼亞大學"], ["Princeton University", "普林斯頓大學"], ["Stanford University", "斯坦福大學"]]], [["Customs", "海關"], [["U.S. Customs and Border Protection", "美國海關與邊境保護局"], ["Mexico's National Customs Agency (ANAM)", "墨西哥國家海關署（ANAM）"], ["EU Customs Union (DG TAXUD)", "歐盟關稅同盟（DG TAXUD）"]]], [["AI and technology", "人工智能與科技"], [["OpenAI", "OpenAI"], ["Google", "谷歌"], ["Amazon", "亞馬遜"], ["Huawei", "華為"], ["TikTok", "TikTok"], ["NVIDIA", "英偉達"], ["Tesla", "特斯拉"], ["TSMC", "臺積電"]]], [["Trading and finance", "交易與金融"], [["Jane Street", "簡街資本"], ["Citadel", "城堡投資"], ["Hudson River Trading", "哈德遜河交易"], ["Optiver", "澳帝華"], ["Renaissance Technologies", "文藝復興科技"], ["Goldman Sachs", "高盛"], ["J.P. Morgan", "摩根大通"], ["Blackstone", "黑石集團"]]], [["Consumer, health and logistics", "消費、醫療與物流"], [["Walmart", "沃爾瑪"], ["Costco", "開市客"], ["Johnson & Johnson", "強生"], ["DHL", "DHL"], ["Maersk", "馬士基"]]]];
 /* experts tapestry: company names with the advisors' portraits woven in, each portrait pixelated until hovered */
-const XPN = 60, xpImgs = [], xpPx = [7, 11, 18, 32, 64];
+const XPN = 60, xpFaces = [], xpWait = [], xpPx = [7, 11, 18, 32, 64];
 let xpNear = !("IntersectionObserver" in window), xpQ = [];
 if (!xpNear) { const xpEl = document.getElementById("experts"); if (!xpEl) xpNear = true; else { const xio = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { xio.disconnect(); xpNear = true; xpQ.splice(0).forEach(a => xpDraw(...a)); } }, {rootMargin: "1200px 0px"}); xio.observe(xpEl); } }
-function xpImg(k){ if (!xpImgs[k]) { const im = new Image(); im.decoding = "async"; im.src = "media/people/advisor-" + (k + 1) + ".jpg"; xpImgs[k] = im; } return xpImgs[k]; }
+// the sixty portraits are one picture, eight across, 128px each (scripts/people/sheet.py); cut apart once, so none takes a
+// pixel from its neighbour. Calls back when they are there.
+function xpSheet(fn){
+  if (xpFaces.length) return fn();
+  if (xpWait.push(fn) > 1) return;
+  const im = new Image(); im.decoding = "async";
+  im.onload = () => { for (let k = 0; k < XPN; k++) { const c = document.createElement("canvas"); c.width = c.height = 128; c.getContext("2d").drawImage(im, k % 8 * 128, (k >> 3) * 128, 128, 128, 0, 0, 128, 128); xpFaces[k] = c; } xpWait.splice(0).forEach(f => f()); };
+  im.src = "media/people/advisors.webp";
+}
 function xpDraw(cv, k, px){
   if (!xpNear) { xpQ.push([cv, k, px]); return; }
-  const im = xpImg(k); if (!im.complete || !im.naturalWidth) { im.addEventListener("load", () => xpDraw(cv, k, cv._px || px), {once: true}); return; }
+  const im = xpFaces[k]; if (!im) { xpSheet(() => xpDraw(cv, k, cv._px || px)); return; }
   const S = cv.width, g = cv.getContext("2d"), t = xpDraw.tmp || (xpDraw.tmp = document.createElement("canvas")), tg = t.getContext("2d");
   cv._px = px;
   if (px >= S) { g.imageSmoothingEnabled = true; g.drawImage(im, 0, 0, S, S); return; }
@@ -2084,23 +2092,24 @@ function renderXp(){
 (function xpWallInit(){
   const cv = document.getElementById("xpWall"); if (!cv) return;
   const g = cv.getContext("2d"), ims = [], tiles = [], mk = document.createElement("canvas"), mg = mk.getContext("2d", {willReadFrequently: true});
-  let W = 0, H = 0, dpr = 1, run = false, t0 = performance.now(), loaded = 0, cols = 80, rows = 28, cell = 15, sc = 1, offX = 0, offY = 0;
+  let W = 0, H = 0, dpr = 1, run = false, t0 = performance.now(), cols = 80, rows = 28, cell = 15, sc = 1, offX = 0, offY = 0;
   // the still whale is drawn once at 4x the cell grid; each frame its rear columns are shifted up and down along a
   // travelling wave and the result is box-filtered down to one pixel per cell
   const SS = 4, st = document.createElement("canvas"), sg = st.getContext("2d"), bt = document.createElement("canvas"), bg = bt.getContext("2d"),
     hf = document.createElement("canvas"), hg = hf.getContext("2d");
-  // each portrait is pre-scaled once to the exact device-pixel size of a tile (halving step by step from the 512px
-  // original, so it stays crisp), and drawn on whole pixels: no resampling at draw time, so no blur
+  // each portrait is pre-scaled once to the exact device-pixel size of a tile (halving step by step from the sheet's
+  // 128px, so it stays crisp), and drawn on whole pixels: no resampling at draw time, so no blur
   let TP = 0;
   const mkTile = k => { const im = ims[k]; if (!im || !TP) return;
-    let src = im, w = im.naturalWidth;
+    let src = im, w = im.width;
     while (w / 2 >= TP) { const h = document.createElement("canvas"); w = Math.round(w / 2); h.width = h.height = w; const hg2 = h.getContext("2d"); hg2.imageSmoothingQuality = "high"; hg2.drawImage(src, 0, 0, w, w); src = h; }
     const c = document.createElement("canvas"); c.width = c.height = TP; const cg = c.getContext("2d"); cg.imageSmoothingQuality = "high"; cg.drawImage(src, 0, 0, TP, TP); tiles[k] = c; };
-  // Oct 18: the whale is drawn at once in plain tiles and each face fills in as its photo arrives, so the panel is never empty
+  // Oct 18: the whale is drawn at once in plain tiles and the faces fill in when their picture arrives, so the panel is never
+  // empty. With motion off nothing else draws it again, so it is drawn then (Dec 25: such a visitor never saw a face)
   let pend = false;
-  const redraw = () => { if (run || pend) return; pend = true; requestAnimationFrame(n => { pend = false; frame(n); }); };
+  const redraw = () => { if ((run && !RM) || pend) return; pend = true; requestAnimationFrame(n => { pend = false; frame(n); }); };
   // phone95: the advisors' photos load when the panel is a screen or so away, not with the first screen
-  ((el, fn) => { if (!el || !("IntersectionObserver" in window)) return fn(); const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {rootMargin: "1200px 0px"}); io.observe(el); })(document.getElementById("experts"), () => { for (let k = 0; k < XPN; k++) { const im = new Image(); im.decoding = "async"; im.onload = () => { ims[k] = im; mkTile(k); loaded++; redraw(); }; im.src = "media/people/advisor-" + (k + 1) + ".jpg"; } });
+  ((el, fn) => { if (!el || !("IntersectionObserver" in window)) return fn(); const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {rootMargin: "1200px 0px"}); io.observe(el); })(document.getElementById("experts"), () => xpSheet(() => { xpFaces.forEach((c, k) => { ims[k] = c; mkTile(k); }); redraw(); }));
   const size = () => {
     if (W && cv.clientWidth === W) return;   // its height follows its width only: a phone's toolbar moving changes nothing here
     dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth;
@@ -2688,7 +2697,7 @@ Object.assign(T.zh, {"hero.sub": "專為中國品牌出海美國而建：簽證�
    does, when it's charged, and what happens if it can't be done. Prices: src/pricing.ts, src/visas/sell.ts (the lowest
    tier, held by npm run test:seo) and scripts/seo/fda.mjs. When the FDA's last renewal order is taken its door turns by
    itself into a link to the registration, for whoever missed the date (/fda-registration). */
-Object.assign(T.en, {"foot.why": "Why Placetta", "dr.l": "What do you need today?", "dr.store": "Open a store", "dr.visa": "Get a visa", "dr.fda": "FDA renewal", "dr.reg": "FDA registration", "dr.see": "See my licenses",
+Object.assign(T.en, {"foot.why": "Why Placetta", "foot.door": "When an inspector walks in", "dh.h": "The inspector is here.<br>You're not.", "dh.p": "Put this sign by the register. Whoever's on shift scans it. Their phone tells them what to do, says it in English for them, and calls you.", "dh.a": "Make my sign", "dh.t": "Tap it. The phone works.", "dh.ph": "A working phone: what your staff see when they scan the sign", "dr.l": "What do you need today?", "dr.store": "Open a store", "dr.visa": "Get a visa", "dr.fda": "FDA renewal", "dr.reg": "FDA registration", "dr.see": "See my licenses",
   "hero.how": "Odelia files each license, and you pay when it's approved.",
   "dr.note.store": "Free list, no card. Then from $149 a store a month.",
   "dr.h1.visa": "Your visa papers, ready<br><em>before your bags are.</em>", "dr.sub.visa": "Find out whether your passport needs a visa, free.", "dr.how.visa": "Odelia prepares the application in two business days, from $29.",
@@ -2698,7 +2707,7 @@ Object.assign(T.en, {"foot.why": "Why Placetta", "dr.l": "What do you need today
   "pv.cap": "What Odelia does for a visa", "pv.said": "<b>{c}'s own words</b>, read {d}", "pv.1": "Odelia prepares it", "pv.1p": "Every answer, from the government's own page.", "pv.2": "You check it and submit", "pv.2p": "On the government's site. Its fee goes straight to them.", "pv.3": "From $29", "pv.from": "From ${n}", "pv.3p": "Your fee back if Odelia can't prepare it.", "pv.a": "Read it on {h}",
   "pf.cap": "<b>The FDA's own words</b>, read Dec 24", "pf.l": "A registration not renewed by December 31, 11:59 PM Eastern is", "pf.z": "", "pf.a": "Read it on fda.gov", "pf.1": "We check it first", "pf.1p": "Your DUNS number has to match your registration.", "pf.2": "You approve every line", "pf.2p": "You sign in yourself. We never take your password.", "pf.3": "You keep the proof", "pf.3p": "The FDA's confirmation, the day it's submitted.",
   "pap.n": "Example: <b>{f}</b>, filled in by Odelia", "pap.one": "<b>{f}</b>, 1 of your {n} filings", "pap.yours": "<b>{f}</b>, with your store on it", "pap.light": "Light: examples", "pap.sign": "You sign here", "pap.name": "Your store's name", "pap.alt": "{f}, filled in by Odelia for a made-up tea house"});
-Object.assign(T.zh, {"foot.why": "為什麼是快哉", "dr.l": "您今天要辦什麼？", "dr.store": "開店", "dr.visa": "辦簽證", "dr.fda": "FDA 續期", "dr.reg": "FDA 註冊", "dr.see": "查看所需執照",
+Object.assign(T.zh, {"foot.why": "為什麼是快哉", "foot.door": "檢查員來了怎麼辦", "dh.h": "檢查員來了，<br>您卻不在店裡。", "dh.p": "把這張標牌貼在收銀臺旁。誰當班，誰掃一掃：手機會一步步告訴他怎麼做，替他說英文，再打給您。", "dh.a": "製作我的標牌", "dh.t": "點點看，這部手機能用。", "dh.ph": "一部可以操作的手機：員工掃碼後看到的畫面", "dr.l": "您今天要辦什麼？", "dr.store": "開店", "dr.visa": "辦簽證", "dr.fda": "FDA 續期", "dr.reg": "FDA 註冊", "dr.see": "查看所需執照",
   "hero.how": "每一項執照都由 Odelia 辦理，獲批後才收取該項費用。",
   "dr.note.store": "清單免費，無需銀行卡。之後每店每月 149 美元起。",
   "dr.h1.visa": "行李還沒收好，<br><em>簽證材料已經備齊。</em>", "dr.sub.visa": "您的護照要不要簽證，以政府官網為準，先查清楚。", "dr.how.visa": "Odelia 兩個工作日內備齊材料，29 美元起。",
@@ -3411,4 +3420,13 @@ addEventListener("popstate", () => { const sec = PATH_SEC[location.pathname.repl
     dd.addEventListener("keydown", function (e) { if (e.key === "Escape" && dd.classList.contains("open")) { set(false); t.focus(); } });
     dd.addEventListener("focusout", function (e) { if (!dd.contains(e.relatedTarget)) set(false); });
   });
+})();
+
+/* At the door (Dec 25): the phone in #door works (src/door, built as /door.js). Its two files come when the section is
+   about to be seen, so a visitor who never gets there never waits for them. */
+(function(){
+  const h = document.querySelector("#door [data-door]"); if (!h) return;
+  const get = () => { const c = document.createElement("link"), s = document.createElement("script"); c.rel = "stylesheet"; c.href = "/door.css"; s.src = "/door.js"; document.head.append(c, s); };
+  if (!window.IntersectionObserver) return get();
+  new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); get(); } }, {rootMargin: "1200px 0px"}).observe(h);
 })();

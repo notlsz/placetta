@@ -15959,3 +15959,105 @@ and the day. "Varies" is 2.9% of lines now, each over a note that says how. Stil
 Found on the way: Hong Kong's total added up forming a company there and registering one from abroad, which nobody does both of. And
 "Official page" led to the portal's sign-in where the agency has a page about the filing: both are linked now, each by its name.
 Rule: a blank in the library says why it is blank. One word for what we know and for what we don't is an answer to neither.
+
+## 2026-12-25: a night's break on another name of the site was read as a rule gone (the fourth notice the list of words missed)
+What was wrong: Thailand's foreign ministry closed every embassy's site from 15:00 UTC for a night. Each page, the one that holds China's
+visa-free entry too, was sent to maintenance-page.thaiembassy.org/, which answered 200 with the hours ("System maintenance is scheduled
+to improve performance"). The nightly sweep called the rule changed, high ("Quality sweep: facts to re-read"). The sentence had been
+read on its page eleven hours before. Nobody was told anything wrong: the plan kept its sentence.
+Why: the words were not on the list ("under maintenance" was, "maintenance is scheduled" wasn't), and the rule that doesn't depend on
+words, a link that ended on its site's home page, asked for the same host. The break stood on another name of the same site.
+Rule: a site is one site under its names: the same host, a name under it, or two names under a parent that is the site's own. A
+country's shelf (go.th, gov.uk) is not a site, so one ministry's page that ends on another's home page is still read as it is. In both
+readers (`sentHome` in src/qa/sweep.ts, `sent_home` in scripts/eval/proof-read.py), with the notice's words added to both lists.
+`npm run test:lessons`, "re-read: a site's page that ended on the home page of the site's other name, or on the hours of a break".
+
+## 2026-12-25: a move abroad's card said one address and its confirmation wrote another (caught before an owner met it)
+What was wrong: "1 Rue de Rivoli, 75001 Paris, France" remembered for a store in Tokyo put up a move card whose To said exactly that.
+Confirmed, the store and its open forms were at "1 Rue de Rivoli, Paris, France": the change carried a street, a city and a country,
+and the record was put back together from those three, so the postal code and a province ("ON M5H 2N2") were gone, and every form
+that asks for the postal code was typed again. Through update_store, "1 Rue de Rivoli, 75001 Paris" with the city Paris was written
+"..., 75001 Paris, Paris, France". A US move kept its ZIP on the change all along; a move abroad had no field for what was left over.
+Rule: what a confirmation writes is what its card said. A change carries the value the card shows (move_store's `line`, the whole
+address as read), and the record is never rebuilt from the parts the card was made from. A street that already names its city is
+given only its country. `npm run test:agent`, "a move abroad confirmed keeps 75001: the card's To, the store and its open state form
+all say the address as given".
+## 2026-12-25: in Chinese the free plan's ticks stood 8 px left of their title, 14 on a laptop, and it went live that way
+What was wrong: on /zh/plan and /zh-hant/plan every row of the list began left of the heading over it, and on a laptop the open row's
+tick touched the edge of its card. The English page was right.
+Why: government.css takes the left padding off every list item in Chinese (`html[lang^="zh"] .gv li`), written for another page and
+more specific than the page's own `.gv .pn-i`. The suite walked three scripts at eight widths and read every row up and down, never
+side to side; the pictures were looked at one script at a time, and nothing in one of them says where the other's edge is.
+The fix: the rows keep their padding in Chinese too (site/plan.css). `npm run test:plan-page` holds the ticks under the title and the
+fees under the count in each script at each width: 16 of its 24 walks failed before the fix. Every left edge on /plan, /delaware,
+/fda-registration and /fda-renewal was then compared between English and Chinese, and this was the only one out of place.
+Rule: a page in three scripts is one page. Hold its edges as well as its lines, and compare the scripts with each other.
+
+## 2026-12-25: a stopped test left its bundle at the root, and the next commit took 313,000 lines of it (caught before the push)
+What was wrong: `.agent-test.mjs` and `.late-words-test.mjs` were in two commits about to be pushed.
+Why: a suite bundles itself into a hidden file at the root and deletes it when it ends. Two were stopped half way, because main had
+moved, and `git add -A` took what they left while a merge was being settled. The next run of the same suite deleted the file, which
+is how it showed: a tree that should have been clean wasn't.
+The fix: `/.*.mjs` is ignored. After a merge, the names a commit adds are read before it is pushed (`git diff --name-status origin/main`).
+Rule: what a tool leaves behind when it is stopped is ignored by name, not cleaned up by the run that never finished.
+
+## 2026-12-25: "Moonleaf Tea Inc" passed the name check on a form for "Moonleaf Tea LLC" (caught before an owner met it)
+What was wrong: the line check compared legal names through nameKey, which drops every entity ending (LLC, Inc, Corp, Co, Ltd) so
+that "Golden Ox Noodle, LLC" and "golden ox noodle llc" read as one name. It dropped them on both sides, so a form that named a
+corporation for an LLC, or an LLC for a corporation, raised no warning, and under Autopilot it went alone. The Secretary of State
+registers the name with its ending, and an agency matches it letter for letter: Inc for LLC is another entity. And "Limited
+Liability Company" written out was read as another name, since nameKey dropped "limited" and "company" and kept "liability".
+Rule: a key that makes two spellings one name may not make two entities one. The ending is read as its kind (nameSuffix in
+src/smart.ts: each spelling of one word is one kind, PLLC is not LLC), and two names are the same only where the words agree and
+the endings agree where both write one (sameLegalName); a name written without its ending is still the same name. The fix Odelia
+makes alone is only for dots, commas, case and spacing with the same ending (sameLetters). `npm run test:agent`, "the same words
+with Inc for an LLC: it waits, as another name does"; `npm run test:risk`, "another entity ending is never changed silently".
+## 2026-12-25: our own counter was on the page that holds a manager's name and number (caught before it was live)
+What was wrong: the page the sign by the register opens (site/d.html) was written with nothing on it but itself. The site's build
+then put `/track.js` on it, as it does on every page. That script counts each press with the button's words and its link: "Call Mei",
+`tel:` and her number. /door says of the same details "We don't get a copy".
+Why: "every page" was a rule in the build, and nobody asks a rule which pages it is wrong for. The page was read when it was written,
+not after the build had finished with it.
+Fix: the page is on the list the build leaves alone (`GA_SKIP`, scripts/seo/build.mjs; `alone`, scripts/fast-site.mjs), and where a
+page shows what a visitor typed, `data-private` on that part keeps its words and links out of the counts (site/track.js).
+Rule: a promise about what isn't sent is tested on the built page, by listing every request it makes and by running our own counter
+over it with a name nobody else would have.
+
+## 2026-12-25: the first person's name was lost when a second was added (caught before it was live)
+What was wrong: on the sign's maker, a name and a number typed for the first person vanished the moment "Add someone" was pressed.
+Why: the button had been drawn while the list was empty, and it added to the list as it was then.
+Rule: a handler reads what is there when it is pressed, never what was there when it was drawn. A form's test types into the first
+row before it adds a second.
+
+## 2026-12-25: a business with two stores has two addresses, and one of them is read to 911
+What was found: "Someone is hurt" gives the words to say, with the store's address in them. For a business with several stores the app
+could only have guessed which one, and the first on the list is wrong for everyone standing in the others.
+Rule: an address, a phone or a dose that someone will act on in an emergency is never guessed. With more than one, the app asks, in one
+press, before it says anything (src/Door.tsx).
+
+## 2026-12-25: a check that used two rulers on one phone (caught before it was live)
+What was found: `scripts/fit-check.mjs --align` said two emoji in the phone on At the door's desk were 2.8px off center. They
+weren't. The phone is drawn at full size and shown at four fifths of it: a browser gives such an element's place as shown
+(`getBoundingClientRect`) and its size as drawn (`clientWidth`), and the check subtracted one from the other. The plain pass found a
+real one beside it: an emoji is a quarter wider than its font size, so a 26px emoji ran 2px out of its 30px box.
+Fix: the check turns every size it reads into shown pixels first (`inner`), and the box is as wide as the glyph.
+Rule: a finding is measured by hand once before the page is changed for it, and a check that is wrong is mended, never worked around.
+
+## 2026-12-25: a page eight pixels off the edges of every other (caught before it was live)
+What was found: from 1280px up, everything on /door started 8px to the right of the logo above it and the footer below it.
+Why: the page set its own width (1264px) on the shared column. It matched the day it was written; the same morning the shared column
+changed for every page at once (1280px), and a copy of a number doesn't hear about that. Nobody saw it: a whole page moved by 8px
+looks right on its own.
+Rule: a page never sets the width or the gutter of the shared column (`.gv-w`, site/government.css). Every new page is measured
+against its own header and footer, at each width.
+
+## 2026-12-25: sixty pictures where one would do, and no room left for a new page (caught before the push)
+What was found: `npm run test:host` stopped the sign by the register. Its files left the host 116 places, and the files of the
+version a push replaces need 120. Looking for what could be put together found the advisors' whale on /more.html: sixty portraits
+of 512px, each its own file and its own request, 1,836 KB, for tiles that are 36px at most on any screen. And a visitor with motion
+turned off never saw a face: their whale was drawn once, before the portraits came, and never again.
+The fix: one picture holds all sixty (scripts/people/sheet.py; the portraits are kept beside it), 135 KB in one request, and the whale
+looks the same. 59 places came back. With motion off it is drawn once more when the picture arrives.
+Rule: pictures that are only ever drawn together are one file. Something drawn once is drawn again when what it is made of arrives.
+Found on the way: a server test compared a date as words, and one version of Deno writes "Friday, 12 PM" where another writes
+"Friday 12 PM". A date in a test is compared without what a locale's data may change.

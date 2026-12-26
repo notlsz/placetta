@@ -253,7 +253,19 @@ SENT_HOME = set()
 def sent_home(asked, landed):
     a, l = urllib.parse.urlsplit(asked), urllib.parse.urlsplit(landed or "")
     host = lambda h: (h or "").lower().removeprefix("www.")
-    return bool(l.netloc) and host(a.hostname) == host(l.hostname) and bool(HOME.match(l.path)) and not HOME.match(a.path)
+    return bool(l.netloc) and same_site(host(a.hostname), host(l.hostname)) and bool(HOME.match(l.path)) and not HOME.match(a.path)
+
+
+# One site under two names: the same host, a host and one name under it, or two names under one parent that is a site's
+# own (thaiembassy.org) and not a country's shelf (gov.uk, go.th). Thailand's foreign ministry sent every embassy's page
+# to maintenance-page.thaiembassy.org/ for a night on 2026-12-25. The same rule as sameSite in src/qa/sweep.ts.
+SHELF = re.compile(r"^(?:gov|govt|go|gob|gouv|gv|co|com|org|or|ac|edu|net|ne|nic|mil|state)\.[a-z]{2}$")
+
+
+def same_site(a, l):
+    up = lambda h: ".".join(h.split(".")[1:])
+    own = lambda h: len(h.split(".")) >= 2 and not SHELF.match(h)
+    return a == l or (own(a) and up(l) == a) or (own(l) and up(a) == l) or (own(up(a)) and up(a) == up(l))
 
 
 def text_of(url, ua=UA, lang=None):
@@ -288,6 +300,9 @@ WALL = re.compile(r"verifying your browser|radware|perfdrive|access denied|reque
                   # a site answering 200 with its stand-in while it is down: French customs' "Portail de secours" stood where
                   # the EORI page is on 2026-12-09 and was read as "the sentence is gone"
                   r"portail de secours|temporarily (?:unavailable|offline|out of service)|(?:under|down for|en cours de) maintenance|"
+                  # a notice that names the hours and not the state: Thailand's foreign ministry on 2026-12-25, "System maintenance
+                  # is scheduled to improve performance" under "ปิดปรับปรุงระบบชั่วคราว", where every embassy's page is
+                  r"maintenance is scheduled|scheduled (?:system |site )?maintenance|\u0e1b\u0e34\u0e14\u0e1b\u0e23\u0e31\u0e1a\u0e1b\u0e23\u0e38\u0e07|"
                   # an agency that took its systems offline: Mississippi's MDES answered every address with "MDES Services are
                   # Offline ... will remain unavailable until further notice" from 2026-12-15, held here only by the page's length
                   r"(?:services?|systems?|website|site|portal) (?:is|are) (?:currently |temporarily )?offline|(?:taken|took|brought) [^.]{0,80}offline|unavailable until further notice|"

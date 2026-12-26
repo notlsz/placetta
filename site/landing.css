@@ -5529,3 +5529,26 @@ html.hv body #top.hero.l10 .desk .btn:hover{background:#2A2825!important}
 /* on a narrow sheet the fee stands over the two buttons, never cut to fit beside them */
 @media (max-width:429px),(min-width:1000px) and (max-width:1239px){.wl-ft{flex-wrap:wrap}.wl-ft p{flex:1 1 100%}}
 /* /wall:css */
+
+/* at the door (Dec 25): the sign by the register and the phone it opens. The phone is as wide as a phone, so its words
+   break where they would in a hand; its own styles come with it (src/door/door.css, /door.css) */
+.dh-in{display:grid;gap:36px;grid-template-columns:minmax(0,1fr)}
+.dh .dh-say .h2{font-size:clamp(32px,10vw,58px)!important;line-height:1.08}
+html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-height:1.25;word-break:keep-all}
+.dh .dh-say .sub{margin-top:20px;font-size:18px;line-height:28px;max-width:28em;text-wrap:pretty}
+.dh-go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:28px}
+.dh-go .btn{height:48px;padding:0 22px;font-size:16px;letter-spacing:0}
+.dh-go span{font-size:16px;line-height:24px;color:var(--ink2)}
+.dh-stage{position:relative;display:grid;justify-items:center}
+.dh-sign{display:none}
+.dh-phone{position:relative;box-sizing:border-box;width:min(100%,356px);height:720px;padding:9px;border-radius:50px;background:#14171B;box-shadow:0 40px 70px -40px rgba(20,23,27,.55)}
+.dh-screen{height:100%;border-radius:41px;overflow:hidden;background:#FAF9F5}
+@media (min-width:640px) and (max-width:1023px){.dh-stage{min-height:740px}.dh-sign{display:block;position:absolute;left:11px;top:30px;width:min(46%,340px);height:auto;transform:rotate(-3deg);background:#fff;box-shadow:0 0 0 1px rgba(20,23,27,.08),0 40px 60px -40px rgba(20,23,27,.45)}.dh-phone{justify-self:end}}
+@media (min-width:1024px){
+ .dh-in{grid-template-columns:minmax(0,1fr) 604px;gap:24px;align-items:center}
+ .dh-stage{height:724px;display:block}
+ .dh-sign{display:block;position:absolute;left:0;top:92px;width:288px;height:auto;transform:rotate(-3deg);background:#fff;box-shadow:0 0 0 1px rgba(20,23,27,.08),0 40px 60px -40px rgba(20,23,27,.45)}
+ .dh-phone{position:absolute;right:0;top:4px;width:338px;height:712px}
+}
+@media (min-width:1024px) and (max-width:1199px){.dh-in{grid-template-columns:minmax(0,1fr) 480px;gap:28px}.dh-sign{width:270px;top:96px}.dh .dh-say .h2{font-size:44px!important}}
+

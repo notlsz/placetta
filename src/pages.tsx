@@ -6,7 +6,7 @@ import { sampleScope } from "./sampleScope";
 import { FILLABLE } from "./docFill";
 import { HomeNow } from "./HomeNow";
 import { odeliaNow, type Now } from "./now";
-import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ThinkingOrb } from "thinking-orbs";
 import { useApp, type PermitsTab, type Sending, type View } from "./ctx";
 import { baseName, extOf } from "./upload";
@@ -62,12 +62,15 @@ import { runway } from "./runway";
 import { renewable, startEin, usBusiness } from "./start";
 import { StartSheet, type StartKind } from "./StartSheet";
 import { askable, HomeDesk, onDesk, readyLine, ThingDesk } from "./Desk";
+import { signDue } from "./door/where";
 import { ownersLines } from "./plain";
 import { Steps, thingOfApp, thingOfApproval, type Thing } from "./DeskThing";
 import { cardFiles } from "./sendFiles";
 import { openQuestions, paperApp } from "./firstAnswers";
 import { DoneScreen } from "./DoneScreen";
 import { LicenseLedger } from "./LicenseLedger";
+
+const SignThing = lazy(() => import("./Door").then(m => ({ default: m.SignThing })));
 
 /** What the Mine filter keeps: an application or job assigned to this person, or a job about one that is. */
 const mineApp = (team: Collab, id?: string) => !!id && team.isMine({ kind: "app", id });
@@ -435,6 +438,8 @@ export function Overview() {
   const [tab, setTabState] = useState<HomeTab>(readTab);
   const setTab = (v: HomeTab) => { setTabState(v); try { localStorage.setItem(HOME_TAB, v); } catch { /* storage blocked */ } };
   const [more, setMoreState] = useState(readMore);
+  // "Later" on the sign holds for two weeks
+  const [signLater, setSignLater] = useState(() => { try { const d = localStorage.getItem("placetta-sign-later"); return !!d && daysUntil(d) > -14; } catch { return false; } });
   const setMore = (v: boolean) => { setMoreState(v); try { localStorage.setItem(HOME_MORE, v ? "1" : "0"); } catch { /* storage blocked */ } };
   const ev = useEvidence();
   // a new plan with answers still to give that would fill its forms: they're asked beside the form (src/Desk.tsx)
@@ -542,6 +547,17 @@ export function Overview() {
      what is with an agency now, or the license that came through last, with the next renewal beside it. */
   const start = !CLASSIC_HOME && firstRun && !top && !asksHere ? firstActionOf(ws.apps) : null;
   const resting = !CLASSIC_HOME && !firstRun && !top ? withAgency.find(onDesk) ?? withAgency[0] ?? [...done].reverse().find(onDesk) ?? done[done.length - 1] : undefined;
+  /* Nothing waits, and a store that's open has no sign by its register: that is the one thing left worth doing (src/Door.tsx) */
+  if (resting && !signLater && signDue(ws)) return (
+    <div className={"page home desk-home" + (nowLine ? " has-now" : "")}>
+      <DoneScreen />
+      <Guard quiet><HomeSnow key="none" /></Guard>
+      <ThingDesk title={biz} under={under} hello={<p className="dk-hi">{greeting(me?.name, zh)}{zh ? "" : " "}{zh ? "都办好了。" : "You're all set."}</p>} thing={{ cap: B("The sign by the register", "收银台旁的标牌"), node: <Suspense fallback={null}><SignThing /></Suspense> }}
+        next={{ key: "door", h: zh ? "检查员来的时候，您不一定在店里。" : "The inspector won't wait for you to get there.", why: zh ? "把这张标牌贴在收银台旁。谁当班谁扫一扫：手机告诉他怎么做，替他说英文，再打给您。" : "Put this by the register. Whoever's on shift scans it: it tells them what to do, says it in English for them, and calls you.", act: <><button type="button" className="pill ink dtn-go" onClick={() => go("door")}><span>{zh ? "做成我的" : "Make it ours"}</span></button><button type="button" className="lnk quiet" onClick={() => { setSignLater(true); try { localStorage.setItem("placetta-sign-later", today); } catch { /* storage off */ } }}>{zh ? "稍后" : "Later"}</button></> }} />
+      {nowLine}
+      <HomeStart />
+    </div>
+  );
   if (start || resting) {
     const app = (start?.app ?? resting)!, by = resting ? decision(resting.id) : undefined, filed = !!resting && FILED.includes(resting.status) && resting.status !== "approved";
     const next = start ? { key: "first", h: b(start.h), why: b(start.why), act: <button type="button" className="pill ink dtn-go" disabled={busy} onClick={() => ask(b(start.say))}><span>{b(start.act)}</span></button> }
