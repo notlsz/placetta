@@ -1,7 +1,7 @@
 {
- "built": "2026-12-18",
+ "built": "2026-12-26",
  "forms": 86,
- "boxes_with_an_answer_another_form_asks_too": 1019,
+ "boxes_with_an_answer_another_form_asks_too": 1020,
  "sure": {
   "written": 263,
   "same_as_map": 247,
@@ -28,9 +28,9 @@
   "covers_pct": 24.2
  },
  "confirm": {
-  "written": 208,
-  "same_as_map": 159,
-  "written_where_map_names_the_answer": 168,
+  "written": 212,
+  "same_as_map": 165,
+  "written_where_map_names_the_answer": 175,
   "wrong": [
    "az-tpt: box \"1\" (Corporation | State of Inc.) read as owner_address|state; the map has formation_state|; the heading \"Individual/Sole Proprietorship\"",
    "az-tpt: box \"31\" (QC | GL $2.00 Safford SF) read as square_feet|; the map has none;  (read off the page)",
@@ -48,9 +48,6 @@
    "fl-dbpr-plan: box \"MA-State\" (State) read as owner_address|state; the map has address|state; the address beside it",
    "fl-dbpr-plan: box \"MA-Zip\" (Zip Code) read as owner_address|zip; the map has address|zip; the address beside it",
    "fl-dbpr-plan: box \"MA-Phone\" (Owner Phone Number) read as owner_phone|; the map has phone|; its own words",
-   "ga-dol: box \"City2[0]\" (City) read as owner_address|city; the map has line:records_address; the address beside it",
-   "ga-dol: box \"State2[0]\" (State) read as owner_address|state; the map has line:records_address; the address beside it",
-   "ga-dol: box \"Zip_Code2[0]\" (Zip Code) read as owner_address|zip; the map has line:records_address; the address beside it",
    "il-ides: box \"FEIN\" (FEIN) read as ein|; the map has ein|ein1; the heading \"Step 1: Business Information\"",
    "il-sos: box \"37\" (Name (type or print)) read as signer|; the map has line:organizer2_company; its own words (read off the page)",
    "irs-1120: box \"f4_2[0]\" (See the instructions and enter the: | a Business activity co) read as description|; the map has none; its own words (read off the page)",
@@ -66,7 +63,8 @@
    "lv-food: box \"ZIP Code\" (ZIP Code:) read as mailing|zip; the map has line:owner_mailing; the address beside it",
    "lv-food: box \"State Nevada\" (State: Nevada) read as address|state; the map has none; the heading \"BUSINESS INFORMATION\"",
    "md-cra: box \"Enter Fax number\" (Enter Fax number) read as fax|; the map has none; its own words",
-   "md-llc: box \"The address of the Limited Liability Company in Maryland is: 1\" (The address of the Limited Liability Company in Maryland is:) read as address|; the map has address|street; its own words",
+   "md-llc: box \"Principal Office City State Zip Code\" (Enter the City, State, Zip Code of the Principal Office Addr) read as address|city; the map has address|citystatezip; its own words",
+   "md-llc: box \"Resident Agent City State Zip Code_2\" (Enter the City, State, Zip Code of the Resident Agent's Addr) read as agent_address|city; the map has agent_address|citystatezip; its own words",
    "moco-food-license: box \"FAX Number\" (Telephone #: Fax #:) read as fax|; the map has none; its own words",
    "mult-food-license: box \"Owner Home Address number street city state zip code\" (Owner Home Address (number, street, city, state, zip code):) read as owner_address|; the map has line:owner_home; its own words",
    "mult-plan-review: box \"Owner FAX Number\" (Owner FAX Number:) read as fax|; the map has line:owner_fax; its own words",
@@ -82,15 +80,15 @@
    "va-tax: box \"City State Zip Mailing Address  If different from above\" (5e) City state ZIP code) read as mailing|citystatezip; the map has none; the address beside it",
    "wa-bls: box \"Text Field 32\" (Name of Organization) read as legal_name|; the map has none; its own words"
   ],
-  "same_as_map_pct": 76.4
+  "same_as_map_pct": 77.8
  },
  "entity_tick_boxes": {
-  "ticked_by_kind": 105,
-  "right": 103
+  "ticked_by_kind": 106,
+  "right": 104
  },
  "never_mapped": {
-  "irs-fss4.pdf": {
-   "boxes": 89,
+  "irs-fss4-2026-12.pdf": {
+   "boxes": 91,
    "written_on_her_own": 8,
    "right": 8,
    "missed": []

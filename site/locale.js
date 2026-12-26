@@ -315,7 +315,7 @@
     ".pl-locale-pop{position:fixed;z-index:1000;width:320px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px;border-radius:18px;background:#fff;color:#0F1B33;box-shadow:0 1px 2px rgba(15,27,51,.06),0 16px 48px rgba(15,27,51,.16);text-align:start}",
     ".pl-locale-q{display:block;box-sizing:border-box;width:100%;height:40px;margin:0 0 6px;padding:0 14px;border:0;border-radius:12px;background:#F4F5F7;color:#0F1B33;font:inherit;font-size:14.5px;outline:none}",
     ".pl-locale-q:focus{box-shadow:0 0 0 2px rgba(15,27,51,.2)}",
-    ".pl-locale-list{position:relative;list-style:none;margin:0;padding:0;max-height:min(340px,52vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}",
+    ".pl-locale-list{position:relative;list-style:none;margin:0;padding:0;max-height:min(340px,52vh);max-height:min(340px,52svh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}",
     ".pl-locale-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:6px 12px;border-radius:10px;cursor:pointer}",
     ".pl-locale-list li.hi,.pl-locale-list li:hover{background:#F4F5F7}",
     ".pl-locale-list li[aria-selected=true]{font-weight:500}.pl-locale-list li svg{flex:none}",

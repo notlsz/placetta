@@ -51,6 +51,7 @@ export const I = {
      (the sidebar, the phone's tab bar). The character itself stays where she speaks and works. */
   odelia: () => <svg {...sv}><path d="M7.2 18.5a4.2 4.2 0 0 1-.6-8.36 5.6 5.6 0 0 1 10.7-1.1 4.75 4.75 0 0 1-.55 9.46z" /><circle cx="10.2" cy="13.4" r=".95" fill="currentColor" stroke="none" /><circle cx="14" cy="13.4" r=".95" fill="currentColor" stroke="none" /></svg>,
   phone: () => <svg {...sv}><path d="M6.5 3.5h3l1.5 4-2 1.3a10 10 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z" /></svg>,
+  door: () => <svg {...sv}><path d="M6 20.500V5a1.800 1.800 0 0 1 1.800-1.800h8.400A1.800 1.800 0 0 1 18 5v15.500M3.500 20.500h17M14.500 12v.400" /></svg>,
   store: () => <svg {...sv}><path d="M4 9.5V20h16V9.5M3 9.5l1.6-5h14.8l1.6 5M3 9.5c0 1.4 1.1 2.5 2.5 2.5S8 10.9 8 9.5c0 1.4 1.1 2.5 2.5 2.5S13 10.9 13 9.5c0 1.4 1.1 2.5 2.5 2.5S18 10.9 18 9.5c0 1.4 1.1 2.5 2.5 2.5" /><path d="M10 20v-5h4v5" /></svg>,
   plug: () => <svg {...sv}><path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0zM12 17v4" /></svg>,
   bulb: () => <svg {...sv}><path d="M9 17.5h6M10 21h4M12 3a6 6 0 0 0-3.7 10.7c.8.6 1.2 1.5 1.2 2.4V17h5v-.9c0-.9.4-1.8 1.2-2.4A6 6 0 0 0 12 3z" /></svg>,

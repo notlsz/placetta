@@ -1344,8 +1344,8 @@ for a conversation with a team, Devin and Perplexity for an email. Ours gives so
 | Nonprofits | Anthropic: the price on the page, fifteen named people, tutorials | Nothing but a box to tick on /visas | What starting costs in each state with its page, a list to paste in the board's minutes, and a team's visas with the 25% already off | 9.3 |
 
 Overall 9.4. What holds it under 9.5, and none of it is on the page: no city, university or nonprofit has used Placetta yet, so there is
-no customer to name where the others name fifteen; the two rates for universities have no number, because the founder hasn't set one; and
-nobody has pressed "Get the quote" yet, so what it converts isn't known. The counts to watch: `gov_office`, `gov_quote`, `uni_city`,
+no customer to name where the others name fifteen; the two rates for universities had no number (since that evening they do: 25% off for
+a university, 50% for an entrepreneurship center's teams, docs/PRICING.md); and nobody has pressed "Get the quote" yet, so what it converts isn't known. The counts to watch: `gov_office`, `gov_quote`, `uni_city`,
 `uni_picture`, `np_state` in the page events, and `plan_requests` by `source`.
 
 ## 16. The free plan, at an address of its own (Dec 24, night)
@@ -1368,3 +1368,138 @@ that is theirs, with a way in for whoever gets it.
 What holds it under 9.5 as a whole: nobody outside has used it. It has been looked at in a browser on a workbench, not on a
 founder's phone, nor in WeChat. Watch `plan_named`, `plan_sent` and `plan_own` (a friend who started one): that last number is the
 only score that counts.
+
+## 17. Someone walks in: the sign by the register (Dec 25)
+
+The founder: "make something employees and owners, management all find lifesaving, a real hero that saves their life not makes it
+better a little. That they tell all their friends and strangers".
+
+Everything before this helped the owner, at a desk, before an inspection. The moment that frightens a shop is another one: the
+inspector is at the counter, the owner is not, and the person who is there is new and may not speak much English. Sacramento County
+tells owners what they fear in its own guide: "I am not available", and that an employee may say or do the wrong thing. Its advice is
+to "train employees when to hit the panic button". This is the button.
+
+What there is for that moment today, from one search and the trade's own pages: a checklist to print and train from (the National
+Restaurant Association's for immigration visits; QSR Magazine's advice is to drill it like a fire drill), and codes on inspection
+grades, for customers to scan. They are read in advance by the person who is in charge, which is not who is at the counter.
+
+What was copied, and from where:
+
+| From | What | Here |
+| --- | --- | --- |
+| An AED on a wall | One object, in the open, that talks a stranger through it | The sign, and a screen that says one thing at a time |
+| A 911 call taker | "Tell me exactly what happened", and where, first | The address and the language to say, before anything else |
+| Google Translate, Apple's Translate | Shown big, said aloud, both languages on the screen | The English is said for them, with what it means under it |
+| Claude Duet, OpenAI Dots | Works for someone with no account, from a link | No app and no sign-up; the shop itself is in the code |
+| Zenly, amo | One friend shows another | The last screen sends it to someone who works in a shop |
+| Anthropic, Stripe | The product on the page, working | The phone on /door and the homepage is the real one |
+
+| | On the worst day | With no English | With no signal | With no account | For the owner | For ten stores | Craft | Proven in use | Average |
+|---|---|---|---|---|---|---|---|---|---|
+| The sign, now | 9.5 | 9.5 | 9 | 10 | 9 | 9 | 9.5 | 1 | **8.3** |
+| A checklist on the wall | 5 | 2 | 10 | 10 | 4 | 5 | 3 | 7 | **5.8** |
+| A general assistant (ChatGPT, Claude, Gemini) | 5 | 8 | 1 | 5 | 4 | 3 | 9 | 5 | **5.0** |
+| Training software (Jolt, Trainual and the like) | 4 | 5 | 3 | 2 | 6 | 8 | 7 | 8 | **5.4** |
+
+Without the last column ours is 9.4. What holds it back: no shop has used it yet; the steps are American only; Vietnamese, Korean,
+Tagalog and Arabic are not in it; and what staff do on their own phones is not seen by the owner unless they are called or sent the
+photos. The others are scored for this one moment, by us, from their public pages.
+
+## 18. The first screen, against Anthropic, Sierra and Alven (Dec 26)
+
+The founder (Dec 25, 18:39): "Make hero page 100,000x better than anthropic.com, sierra.ai, alven.ai", and "do it like elon. Musk and
+peter thiel". Read that evening: [Anthropic](https://www.anthropic.com), [Sierra](https://sierra.ai) and [Alven](https://alven.ai). Shapes
+and habits only; no word, picture or claim is theirs. 100,000 times can't be measured. What can be is below.
+
+What the three share: a sentence about the company, a button that asks for time ("Learn more", "Book a demo") or leads to news, and a film
+or a photograph of something else. On none of them does the visitor see anything of their own. So that is what ours does: the shop on the
+screen is theirs. The headline's first words are the sign over the door. They write their name on it, say what and where, and the page
+answers with the count from that city's plan. Then they can send it, and whoever opens it finds the lights on with that name.
+
+| Part | What works there | Placetta, before | Now | Score |
+| --- | --- | --- | --- | --- |
+| One picture | Anthropic: a film. Sierra: two | A film, a headline over it, three doors, a form and a note | A real shop at night, its sign blank and lit with "Your brand"; one line, one box | 9.5 |
+| What they get | Alven: what it replaces, in one sentence | A sample form, somebody else's | Their own name in lights, first letter on the light box, "open in Los Angeles.", 13 filings with 10 agencies | 9.6 |
+| What it costs | None of the three says | Three prices in three doors | $149 a store a month under the box; a visa from $29 and the FDA's renewal at $99, its days counted, one press each | 9.5 |
+| Proof | Sierra: some thirty customers by name, just under it. Alven: 200,000 units, and a named investor | "Trusted by 31,000+ companies", brands it is built for | The same | 7.5 |
+| Passing it on | None | The plan's link, a page later | "Send this to your partner": the link opens the shop with that name lit | 9.4 |
+| Speed | Not measured here | Largest picture in 2.4 s on a slow phone, 1.0 s on a laptop | 0.8 s and 0.4 s | 9.6 |
+| Every screen | | | Twenty sizes from 320 to 2,560 wide in three scripts (`test:hero`), 305 steps walked (`test:doors`), Safari's engine | 9.5 |
+
+Overall 9.4. What holds it under 9.5 is proof, and it isn't a matter of design: Sierra names thirty customers and we name none on this
+screen, and where the 31,000 come from is still to be written down (above). The first real shop that opened with us, named, with its
+photograph, is worth more than anything else that could be done here. And nobody outside has seen it yet. The counts to watch, in the page
+events: `hero_sign_named` (who wrote on it), `hero_sign_sent` and `hero_sign_opened` (who passed it on, and who came), `hero_door`, and
+plans opened with `from=hero`.
+
+### Again the same night
+
+The founder (Dec 26, 00:31): "Make 100,000x better". The live page was gone over as a stranger would, on a laptop and a phone, and the
+weakest things were done first. None of the three companies above, and none of the twenty-two in this file's list, was read again for it.
+
+| What a stranger met | That evening | Now |
+| --- | --- | --- |
+| A box that is asked anything | 247 lines as people type them: a place and a count for 41%, nothing at all for 40%, and a wrong town or a wrong business in some | An answer for 96% (238): 14,000 towns and every country in two languages, brands, slips of the finger, "dallas tx restaurant" as it is typed. A count only where that city's list has that business, and never for its supplier or its software (`test:where`, 15,700 checks) |
+| The film | Drawn 1,600 wide for screens of 2,560 and more, 1,332 KB on a laptop and 626 on a phone | 2,560 wide, 2.6 times the picture, in 636 KB (Safari 710); a phone's 1.6 times, in 338 KB (Safari 345) |
+| Whose shop it is | Their name, in our letters | Their own logo, picked, dropped on the shop or pasted, lit as a sign is, whole at any shape. It stays in their browser |
+| Showing somebody | A link | The link, or a picture three by four: their sign lit, "open in Los Angeles.", the count, and a code that opens the same shop. Made on their machine in a fifth of a second |
+
+| Part | Score |
+| --- | --- |
+| One picture | 9.7 |
+| What they get | 9.7 |
+| Passing it on | 9.6 |
+| Speed | 9.6 |
+| Proof | 7.5 |
+
+Overall 9.5 for what is ours to build. Proof is where it was, and it is the only thing under 9.5: one real shop, named, with a photograph
+of its sign and its owner's yes. 100,000 times can't be measured, so nothing here says it was reached. To watch beside the counts above:
+`hero_logo` (how it came, and whether it was lit) and `hero_picture`.
+
+## 19. Partners on the home page, against Anthropic, OpenAI, Sierra and Stripe (Dec 26)
+
+The founder: "make a partnership section make it 100,000x better than anthropic, openai, sierra.ai, and stripe". Their partner pages were
+read that morning: Anthropic's Claude Partner Network, OpenAI's Partner Network, Sierra's partners and Stripe's partner ecosystem. Shapes
+and habits only. 100,000 times can't be measured.
+
+What the four share: logos, the benefits of a program in general words, and a form of six to twelve boxes on another page. None says there
+what a partner is for the customer, or what a partner would earn. So ours does those two things and little else.
+
+| Part | What works there | Placetta, before | Now | Score |
+| --- | --- | --- | --- | --- |
+| Who | Stripe and Anthropic: a directory to search, with certified firms | Nine tall dark cards, "Partnered with ..." nine times | Nine names on one wall; the one in hand says what it is to an opening, in a sentence from its own announcement | 9.3 |
+| Why join | OpenAI: two steps, enroll and enable | A page of its own, linked from the footer | A slider: stores a year, and what they'd pay you, from the terms and prices already published | 9.5 |
+| Joining | A form of six to twelve boxes, elsewhere | Eleven boxes on /partners | A letter with three blanks, here; the whole program one press away | 9.6 |
+| Proof | Anthropic and OpenAI: named firms with results | None | None | 6 |
+
+Overall 9.0. What holds it back is proof: Anthropic lists firms that sell with it and OpenAI prints what their customers got. We have no
+partner who has brought a store yet. The first one, named, with what they earned, belongs in the tenth place on that wall.
+
+## 20. Type it once: the plan's own forms, filled in (Dec 25, night)
+
+The founder: "Make it 100,000x better people use us, tell their friends because ours is just so easy to use." The plan said which
+filings there are. Filling them in was still theirs: eight papers for one milk tea shop in Los Angeles, each asking the same
+name, address and phone. What a stranger finds for that elsewhere, read on December 25, 2026: a business license report for $149
+once on ZenBusiness's price page ($99 on its page about the service), LegalZoom's for $99.99 by ZenBusiness's account, each a
+list with the applications to fill in; and PDF fillers (Acrobat, WPS, UPDF), which copy one file's answers to another once
+somebody has found both.
+
+| Part | Elsewhere | Here | Score |
+| --- | --- | --- | --- |
+| What it costs | $99 to $149 for the list | Nothing, and no account | 9.7 |
+| The work | Each form, by hand | Nine screens; 20 answers, written in 110 places: seven forms (eight once 2027's tax voucher is out), and one sheet of answers to copy | 9.5 |
+| Seeing it | A report by email | The agency's own form in front of them, written on as they type, and which others took it | 9.5 |
+| Trust | A file uploaded, or an order placed | Nothing typed leaves the browser: a test reads every request it makes. A Social Security number is for the pen | 9.6 |
+| In Chinese | None seen | The questions in Chinese, the form in the English it takes; both scripts | 9.5 |
+| What's left | Not said | On each form: its own questions, the usual answers, what's for the pen, the architect or later, and the parts we can't fill in yet | 9.5 |
+| Then | Theirs | Save, send to a phone's other apps, or copy each answer into the agency's site; or Odelia takes the answers with her, and the account's forms have every line the free ones had | 9.5 |
+| Reach | Every state, as a list | 73 forms: every one of the 1,230 American plans has at least one. For 19 more filings, made online on an agency's own site, the answers laid out to copy: New York City has two forms and three of those. Abroad, none | 9.2 |
+| One form | A blank PDF from the agency, or a filler that asks them to find it and type in its boxes | Each of the 92 opens from its own guide page on that one form (`/plan?form=ca-llc-1`): California's LLC in six screens, the EIN in eight, the next one asking only what the last didn't. `placetta.com/ein` is the IRS's | 9.6 |
+| This year's form | A blank PDF from wherever it was found | Each of the 104 PDFs we write on compared with the agency's own every night (`npm run forms:fresh`): on the first night five had been revised, the IRS's EIN form among them, and all five are the new ones now. A paper that is one year's goes only to a store that needs that year's: until California posts 2027's LLC tax voucher, a new store in Los Angeles has seven forms, and is told why. Four agencies can't be read from here | 9.6 |
+| Before and after | A form by itself says neither | "First, form the company", with the state's own form a press away, for somebody who hasn't one; and the fax number, the address or the inbox a signed one goes to, read on the agency's page | 9.5 |
+
+Overall 9.5, by us: nobody outside has used it. It has been walked in Safari's engine (`npm run walk:webkit`), not on a real iPhone or in
+WeChat. Next, in this order: the first country abroad; the papers with parts we can't write on yet (`NO_BOX`,
+scripts/once/plan-forms.ts); the other 107 forms we can fill that no plan holds. Watch `once_open`, `once_done`,
+`once_saved`, `once_sent`, `once_shared` and `once_hire`: of a hundred who open it, how many finish, and how many of those hand it over.
+For a form by itself, `once_open` with its `form`, `hero_fill`, `paper_fill` (the form on the home page), `once_first` (the state's own paper, pressed first), `once_rest` and `lead_brought`.

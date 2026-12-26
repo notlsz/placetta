@@ -203,6 +203,10 @@ plan sends the reader to the page.
   licence not verified. Its first steps are the reading; what she reads she saves (`skill_save`, kind license), and
   the tools return it the next time.
 
+- `src/site/where.ts` (2026-12-26): the first box on the website reads a town, a business and a name in the visitor's own browser, from a
+  list of its own made out of the database (docs/PLACES.md). It says a place and hands the line on; every step and every count is still
+  the app's or the free lists'. A place it reads and the app doesn't is a failure of `npm run test:where`: change the two together.
+
 ## What it does not do
 
 - It does not make Odelia right about a country she has not read. In a workspace without web research she says the

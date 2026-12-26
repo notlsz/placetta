@@ -13,7 +13,7 @@ import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 const ROOT = resolve(new URL("..", import.meta.url).pathname), SITE = join(ROOT, "site"), arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1].split(",") : d; };
-const PATHS = arg("--paths", ["/index.html", "/zh.html", "/zh-hant.html", "/visas.html", "/together.html", "/partners.html", "/pricing.html", "/why.html", "/zh/why.html", "/government.html", "/universities.html", "/nonprofits.html"]), WIDTHS = arg("--widths", ["320", "375", "390", "430", "768", "1024", "1280", "1366", "1440", "1536", "1920"]).map(Number);
+const PATHS = arg("--paths", ["/index.html", "/zh.html", "/zh-hant.html", "/visas.html", "/together.html", "/partners.html", "/pricing.html", "/why.html", "/zh/why.html", "/government.html", "/universities.html", "/nonprofits.html", "/door.html", "/zh/door.html"]), WIDTHS = arg("--widths", ["320", "375", "390", "430", "768", "1024", "1280", "1366", "1440", "1536", "1920"]).map(Number);
 /** Left on purpose, with the reason: a name that can't stand anywhere else. */
 const FINE = [/^Partnered with \/ (AWS|NVIDIA)\.$/];
 const { chromium } = await import(process.env.PLAYWRIGHT || "playwright").catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")));
@@ -31,6 +31,8 @@ for (const path of PATHS) for (const w of WIDTHS) {
     const out = []; let n0 = 0;
     for (const h of document.querySelectorAll("h1,h2,h3,p,b,strong")) {
       const c = getComputedStyle(h), fs = parseFloat(c.fontSize);
+      // a sentence with blanks in it is a form (site/book.css): what fills its line is a box to type in, which holds no text to read
+      if (h.querySelector("input")) continue;
       if (!h.checkVisibility() || !h.offsetWidth || h.closest("[hidden],.sr,[aria-hidden=true]") || (c.position === "absolute" && h.offsetWidth < 3) || !(/^H[123]$/.test(h.tagName) || fs >= 22)) continue;
       n0++;
       const t = document.createRange(), lines = [], walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
