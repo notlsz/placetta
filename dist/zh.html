@@ -21,7 +21,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"那一晚真实的月亮和星空","description":"按你选的日期和城市，画出那一晚真实的月亮、整片星空，还有明年每一晚的月亮。一张图最多六个夜晚。","brand":{"@type":"Brand","name":"We Hung the Moon"},"image":["https://wehungthemoon.placetta.pages.dev/p/zh/trio-sky.webp","https://wehungthemoon.placetta.pages.dev/p/zh/born.webp","https://wehungthemoon.placetta.pages.dev/p/zh/mom.webp","https://wehungthemoon.placetta.pages.dev/p/zh/far.webp"],"offers":{"@type":"AggregateOffer","lowPrice":"15.00","highPrice":"25.00","offerCount":4,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://wehungthemoon.placetta.pages.dev/zh"}}</script>
 </head>
 <body data-view="start">
-<header class="top"><a class="mark" href="/zh" aria-label="那晚的月亮，首页">那晚的月亮<span class="oo" aria-hidden="true"><canvas width="64" height="64"></canvas><canvas width="64" height="64"></canvas></span></a><a class="toplink" href="/zh/me">当一回月亮</a><a class="toplink more" href="/zh/up">在月亮上写句话</a><a class="toplink more" href="/zh/match">测一测</a><a class="toplink more" href="/zh/star-map">星空图</a><a class="toplink more" href="/zh/2027">2027 月亮历</a><a class="toplink more" href="/zh/tonight">今晚的星空</a></header>
+<header class="top"><a class="mark" href="/zh" aria-label="那晚的月亮，首页">那晚的月亮<span class="oo" aria-hidden="true"><canvas width="64" height="64"></canvas><canvas width="64" height="64"></canvas></span></a><a class="toplink" href="/zh/meet">月亮上见</a><a class="toplink more" href="/zh/me">当一回月亮</a></header>
 
 <main>
 <section class="hero" id="start">
@@ -177,6 +177,7 @@
 </div></div>
 <div class="takeRoom" id="takeRoom" hidden></div>
 <!--/take-->
+<section class="meets" id="meets"><img src="/meet.webp" width="1200" height="1300" loading="lazy" alt="夜里举着的两部手机，屏幕上各有一个月亮，月亮里是对方的脸"><div><h2>月亮上见</h2><p class="lead">有个人离得很远？今晚有一分钟，你们俩都看得见月亮。那时候举起手机，就能在月亮里看见对方。</p><a class="btn light" href="/zh/meet"><span>找我们的那一分钟</span><span>免费</span></a></div></section>
 <section class="faces" id="faces">
   <div class="twin"><img src="/p/face-0.webp" width="900" height="1020" loading="lazy" alt=""><img src="/p/face-1.webp" width="900" height="1020" loading="lazy" alt="墙上挂着一张装了框的图，蒙娜丽莎的脸从巴黎某一晚真实的月亮里浮了出来"></div>
   <div class="onFace"><h2>把 TA 的脸放进月亮里</h2><p class="lead">宝宝、狗狗，或者你们俩。选一张照片，那张脸就从那一晚真实的月亮里浮出来，环形山都还在。三个孩子，三个出生的夜晚，也能放进同一张图里。</p><button class="btn dark" type="button" data-who><span>选一张照片</span><span>先看不要钱</span></button><p class="err" role="alert" hidden></p><p class="fine">照片一直留在你的手机里；如果买下来，随订单走的只有月亮里那张小小的灰色的脸。</p></div>
@@ -201,12 +202,6 @@
   <p class="promise">30 天内不喜欢，全额退款。</p>
 </section>
 
-<section class="real">
-  <h2><span class="nb">月面由 NASA 测绘，</span><span class="nb">光由我们点亮。</span></h2>
-  <img class="strip" src="/p/month.webp" width="1920" height="260" alt="2026年12月的八个月亮，从一弯细眉到满月再到残月" loading="lazy">
-  <p class="lead">每一座环形山，都在 NASA 测出的位置上。照亮它们的，是那一天太阳所在的方向；月亮的倾角，就是它挂在你的城市上空的样子。四周是不用望远镜就能看到的 8,874 颗星，北斗、心宿、织女都找得到。</p>
-</section>
-
 <section class="qa" id="questions">
   <h2>问答</h2>
   <details><summary>我只记得农历生日，可以吗？</summary><p>可以。选日期时点“农历”，我们会换成公历，图上两种日期都写。1901 到 2099 年都能查，闰月也算。</p></details>
@@ -227,7 +222,7 @@
   <div class="fSay"><h2><span class="nb">天上那一轮，</span><span class="nb">免费。</span></h2><p class="lead" id="fNow">出去，抬头看。</p><div class="pair"><a class="btn light" href="#start" data-pick>挑你们的那一晚</a><a class="btn glass" href="/zh/tonight">阴天？也能看见它</a></div></div>
   <div class="fSky" aria-hidden="true"></div>
   <div class="fName"><span class="vh">那晚的月亮</span><span class="fRow" aria-hidden="true">那晚的</span><span class="fRow"><span aria-hidden="true">月亮</span><a class="fO" href="/zh/tonight" aria-label="今晚的月亮"><i></i><small>今晚</small></a><a class="fO mine" href="#start" data-pick aria-label="你们的月亮：挑一晚"><i></i><small>你们的</small></a></span></div>
-  <div class="fEnd"><nav class="fNav" aria-label="更多"><a href="/zh/me">当一回月亮</a> <a href="/zh/up">在月亮上写句话</a> <a href="/zh/tonight">今晚的星空</a> <a href="/zh/birthday-moon">生日月相</a> <a href="/zh/star-map">星空图</a> <a href="/zh/2027">2027 月亮历</a> <a href="/zh/match">月亮测试</a> <a href="/zh/77">AI 开的店</a> <a href="mailto:support@placetta.com">写信给我们</a> <a href="/zh/terms">条款</a> <a href="/zh/privacy">隐私</a> <a href="/" lang="en">English</a></nav><p class="fine">月面数据：NASA 科学可视化工作室。NASA 没有为本店背书。城市数据：GeoNames，CC BY 4.0。星星和星官：XHIP 星表，由 <a href="/sky/LICENSE.txt">d3-celestial</a> 整理，© Olaf Frohn。钢琴音色：<a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand</a>，Alexander Holm 录制，CC BY 3.0。</p></div>
+  <div class="fEnd"><nav class="fNav" aria-label="更多"><a href="/zh/meet">月亮上见</a> <a href="/zh/me">当一回月亮</a> <a href="/zh/up">在月亮上写句话</a> <a href="/zh/tonight">今晚的星空</a> <a href="/zh/birthday-moon">生日月相</a> <a href="/zh/star-map">星空图</a> <a href="/zh/2027">2027 月亮历</a> <a href="/zh/match">月亮测试</a> <a href="/zh/77">AI 开的店</a> <a href="mailto:support@placetta.com">写信给我们</a> <a href="/zh/terms">条款</a> <a href="/zh/privacy">隐私</a> <a href="/" lang="en">English</a></nav><p class="fine">月面数据：NASA 科学可视化工作室。NASA 没有为本店背书。城市数据：GeoNames，CC BY 4.0。星星和星官：XHIP 星表，由 <a href="/sky/LICENSE.txt">d3-celestial</a> 整理，© Olaf Frohn。钢琴音色：<a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand</a>，Alexander Holm 录制，CC BY 3.0。</p></div>
 </footer>
 <div class="bar" id="bar0" hidden><a class="btn dark" id="pick0" href="#start"><span>挑你们的那一晚</span><span>先看不要钱</span></a></div>
 <div class="bar" id="bar" hidden><button class="btn dark" id="buy2" type="button"><span data-what></span><span data-cost></span></button></div>
