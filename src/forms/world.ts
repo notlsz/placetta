@@ -438,6 +438,22 @@ const ABROAD_NAMED = anyNamed(TOWNS_ABROAD.map(t => ({ en: t.en, state: t.countr
  *  for one ("Guam Grill, Houston, TX", "波多黎各餐厅, 纽约") is where its address says. */
 const US_TERRITORY = /(^|[^a-z])(puerto rico|u\.?\s?s\.?\s+virgin islands|usvi|guam|northern mariana islands|cnmi|american samoa)\.?(\s+\d{5}(-\d{4})?)?(\s*,?\s*(usa|u\.s\.a?\.?|united states( of america)?))?\s*$|,\s*(pr|vi|gu|mp|as)\.?(\s+\d{5}(-\d{4})?)?\s*$|^\s*(美国)?(波多黎各|关岛|美属维尔京群岛|北马里亚纳群岛|美属萨摩亚)/i;
 export const usTerritory = (place: string) => US_TERRITORY.test(unaccent(place));
+const TERRITORIES: [RegExp, string, string, Record<string, string>?][] = [
+  [/puerto rico|,\s*pr\b|波多黎各/i, "Puerto Rico", "波多黎各", { 圣胡安: "San Juan", 庞塞: "Ponce", 卡罗来纳: "Carolina" }],
+  [/virgin islands|usvi|,\s*vi\b|维尔京/i, "US Virgin Islands", "美属维尔京群岛"], [/guam|,\s*gu\b|关岛/i, "Guam", "关岛"],
+  [/mariana|cnmi|,\s*mp\b|马里亚纳/i, "Northern Mariana Islands", "北马里亚纳群岛", { 塞班: "Saipan", 塞班岛: "Saipan" }], [/samoa|,\s*as\b|萨摩亚/i, "American Samoa", "美属萨摩亚"]];
+/** Their towns, for a place written with no comma between ("San Juan Puerto Rico"): what else stands there is a business. */
+const TERRITORY_TOWN = /^(?:(?:old )?san juan|bayamon|carolina|ponce|caguas|guaynabo|mayaguez|arecibo|humacao|fajardo|dorado|isla verde|condado|santurce|tamuning|tumon|hagatna|agana|dededo|yigo|mangilao|barrigada|saipan|garapan|tinian|rota|(?:st\.?|saint) (?:thomas|croix|john)|charlotte amalie|christiansted|pago pago)$/i;
+/** The territory a place is in, and its town there ("San Juan, Puerto Rico", "Tamuning, GU 96913", 波多黎各圣胡安). The town is
+ *  the territory itself where none is named; a place with other words in it is no place. Until 2026-12-26 a first line that
+ *  named a territory started no plan. */
+export function territoryIn(place: string): { en: string; zh: string; town: string } | undefined {
+  if (!usTerritory(place)) return undefined; const s = unaccent(place).trim(), t = TERRITORIES.find(([re]) => re.test(s)); if (!t) return undefined; const [, en, zh, towns] = t;
+  if (/[\u3400-\u9fff]/.test(s)) { const rest = s.replace(/^美国/, "").replace(zh, "").replace(/[\s,，]+/g, "").replace(/[市岛]$/, ""), town = !rest ? en : Object.entries(towns ?? {}).find(([k]) => k.replace(/岛$/, "") === rest)?.[1]; return town ? { en, zh, town } : undefined; }
+  const parts = place.trim().replace(/[\s,]*(?:usa|u\.s\.a?\.?|united states(?: of america)?)\s*$/i, "").split(",").map(x => x.trim()).filter(Boolean), last = (parts.pop() ?? "").replace(/\s+\d{5}(?:-\d{4})?$/, "").replace(/\.$/, "");
+  const left = last.replace(/(?:the\s+)?(?:u\.?\s?s\.?\s+)?virgin islands$|puerto rico$|usvi$|guam$|(?:the\s+)?northern mariana islands$|cnmi$|american samoa$|^(?:pr|vi|gu|mp|as)$/i, "").trim(), town = left || parts.pop() || en;
+  return left && !TERRITORY_TOWN.test(unaccent(left)) || /\d|\b(?:in|at|near|on)\b/i.test(town) || town.split(/\s+/).length > 4 ? undefined : { en, zh, town };
+}
 /** Georgia the country, which shares its name with a US state: by its cities, its Chinese name, or said outright. */
 const GEORGIA_THE_COUNTRY = /\btbilisi\b|\bbatumi\b|\bkutaisi\b|republic of georgia|georgia \(country\)|格鲁吉亚|第比利斯/i;
 /** A country the registry has no forms for, as the registry names countries. Its code never joins the place's codes

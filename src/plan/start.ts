@@ -81,7 +81,7 @@ export function firstWorkspace(o: FirstInput): First {
   const made = { ...ans, ...(o.corp !== undefined ? { corp: o.corp } : {}) };
   const plan = previewPlan(what, placeOf({ where: place, zip: town?.zip }), store.plannedOpen, { entity: legal, storeId: store.id, ...made, ...(legal && o.formedIn ? { formedIn: o.formedIn } : {}) });
   // Then every line the answers settle, on every form, and the first win put up for approval (src/plan/prefill.ts).
-  const filled = prefill(plan.apps, { what, where: place, legal, planned, owner, address: addressText, brand: o.brand?.trim() ?? "", open });
+  const filled = prefill(plan.apps, { what, where: place, legal, planned, owner, address: addressText, brand: o.brand?.trim() ?? "", open, formedIn: o.formedIn });
   store.apps = filled.apps.map(a => a.id);
   store.rules = cityRules(plan.places);
   if (!open && plan.projectedOpen) store.projectedOpen = plan.projectedOpen;

@@ -151,7 +151,7 @@ if (mode === "--dump") {
   // two forms no map was ever written for (Placetta fills them by code, src/forms/fill.ts): what Odelia writes on her own,
   // against the line each box is in that code
   const unseen: Record<string, Record<string, string>> = {
-    "src/forms/pdf/irs-fss4.pdf": { "f1_2[0]": "legal_name|", "f1_3[0]": "dba|", "f1_5[0]": "mailing|street", "f1_6[0]": "mailing|citystatezip", "f1_31[0]": "opening_date|date", "c1_3[0]": "entity_type|check", "c1_3[2]": "entity_type|check", "c1_3[4]": "entity_type|check" },
+    "src/forms/pdf/irs-fss4-2026-12.pdf": { "f1_2[0]": "legal_name|", "f1_3[0]": "dba|", "f1_5[0]": "mailing|street", "f1_6[0]": "mailing|citystatezip", "f1_31[0]": "opening_date|date", "c1_4[0]": "entity_type|check", "c1_4[2]": "entity_type|check", "c1_4[4]": "entity_type|check" },
     "src/forms/pdf/cbp-5106.pdf": { "Importer[0]": "dba|", "Address[0]": "mailing|street", "City[0]": "mailing|city", "State[0]": "mailing|state", "Zip[0]": "mailing|zip", "Address[3]": "address|street", "City[1]": "address|city", "State[1]": "address|state", "Zip[1]": "address|zip", "Company[4]": "entity_type|check", "Company[0]": "entity_type|check", "FaxNumber[0]": "fax|", "Website[0]": "website|" },
   };
   const held: Record<string, unknown> = {};

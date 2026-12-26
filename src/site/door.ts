@@ -14,7 +14,7 @@ if (page) {
 /** The page's own language, for a phone that doesn't name one: the homepage turns to Chinese without loading again. */
 const pageLang = () => { const l = document.documentElement.lang; return /^zh.*(hant|tw|hk)/i.test(l) ? "hant" : /^zh/i.test(l) ? "zh" : /^es/i.test(l) ? "es" : "en"; };
 document.querySelectorAll<HTMLElement>("[data-door]").forEach(el => {
-  const l = LANGS.find(x => x.id === el.dataset.door)?.id, d = mountDoor(el, demoDoor, { demo: true, lang: l ?? pageLang() });
+  const l = LANGS.find(x => x.id === el.dataset.door)?.id, d = mountDoor(el, demoDoor, { demo: true, lang: l ?? pageLang(), onEvent: e => el.dispatchEvent(new CustomEvent("door", { detail: e })) });
   if (!l) new MutationObserver(() => d.setLang(pageLang())).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   (el as unknown as { door: typeof d }).door = d;
 });

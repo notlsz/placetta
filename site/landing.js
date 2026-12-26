@@ -121,7 +121,7 @@ en:{
  "ft.k":"Product","ft.h":"Every license, handled in one place.",
  "ft.sub":"Licenses, permits, trademarks, EIN and ITIN: Odelia fills each on the agency's own form. For a patent, she lays out every step and fee, and the inventor files it in their own name.",
  "ft.1h":"Today's one thing","ft.1p":"Open the dashboard and see what needs you now, with the day it is due.",
- "ft.2h":"The agency's own form, filled","ft.2p":"Odelia opens the agency's form with your records already on it, and asks only for what is missing.",
+ "ft.2h":"The agency's own form, filled","ft.2p":"Odelia opens the agency's form with your records already on it, and asks only for what is missing.","ft.2go":"Fill in yours, free",
  "ft.3h":"Every license and renewal","ft.3p":"One list for every store, with who has it and what happens next.",
  "ft.4h":"A report you can hand over","ft.4p":"Download it as a PDF or a spreadsheet for a landlord, a lender or headquarters.",
  "cm.1h":"Every rule has a source.",
@@ -226,7 +226,7 @@ zh:{
   "ft.k":"产品","ft.h":"每一张执照，一处办妥。",
   "ft.sub":"执照、许可证、商标、EIN 和 ITIN：Odelia 用各机构自己的表格逐项填好。专利则由她列出每一步和每项费用，由发明人以本人名义提交。",
   "ft.1h":"今天要办的一件事","ft.1p":"打开首页，就能看到现在需要您处理的事，以及它的截止日期。",
-  "ft.2h":"机构的原表，已经填好","ft.2p":"Odelia 打开机构的官方表格，填入您已有的资料，只问还缺的内容。",
+  "ft.2h":"机构的原表，已经填好","ft.2p":"Odelia 打开机构的官方表格，填入您已有的资料，只问还缺的内容。","ft.2go":"免费填写您的",
   "ft.3h":"每一张执照和续期","ft.3p":"所有门店一张清单：谁在办，下一步是什么。",
   "ft.4h":"一份可以直接交出去的报告","ft.4p":"下载 PDF 或表格，交给房东、贷款方或总部。",
  "cm.1h":"每条要求，都有出处。",
@@ -834,8 +834,8 @@ Object.assign(T.zh, {"cs10.k": "我们梳理过的方案", "cs10.b": "Blank Robo
 // land10d: a named plan shows only while its PROOF flag is on, like the quotes
 document.querySelectorAll("#case .pf-big[data-flag], #hTrust [data-flag]").forEach(e => { e.hidden = !PROOF[e.dataset.flag]; });
 { const c = document.getElementById("cs10"); if (c) { c.querySelectorAll("[data-flag]").forEach(li => { li.hidden = !PROOF[li.dataset.flag]; }); if (![...c.querySelectorAll("[data-flag]")].some(li => !li.hidden)) c.classList.add("solo"); } }
-Object.assign(T.en, {"cl.more": "and more", "cl.h": "Trusted by teams at", "pt97.k": "Partners", "pt97.h": "Built with the leaders in AI.", "pt97.sub": "Odelia works with the AI platform the world's largest companies trust with their hardest work.", "pt97.ah": "Partnered with Anthropic.", "pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.al": "Congratulations to Anthropic on the largest IPO in history", "pt97.gh": "Partnered with Google.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.nh": "Partnered with NVIDIA.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.nl": "Read the announcement", "ipo.k": "Partners", "ipo.t": "Congratulations to our partner Anthropic on its IPO"});
-Object.assign(T.zh, {"cl.more": "等等", "cl.h": "这些团队信赖快哉", "pt97.k": "合作伙伴", "pt97.h": "与 AI 领军者携手打造。", "pt97.sub": "Odelia 与全球大企业托付最重要工作的 AI 平台携手合作。", "pt97.ah": "携手 Anthropic。", "pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与 Anthropic 成为合作伙伴。", "pt97.al": "祝贺 Anthropic 完成史上规模最大的 IPO", "pt97.gh": "携手谷歌。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。在 Odelia 走向更多市场的路上，我们很荣幸与谷歌成为合作伙伴。", "pt97.nh": "携手英伟达。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与英伟达成为合作伙伴。", "pt97.nl": "阅读公告", "ipo.k": "合作伙伴", "ipo.t": "祝贺我们的合作伙伴 Anthropic 成功上市"});
+Object.assign(T.en, {"cl.more": "and more", "cl.h": "Trusted by teams at", "pt97.k": "Partners", "pt97.nl": "Read the announcement", "ipo.k": "Partners", "ipo.t": "Congratulations to our partner Anthropic on its IPO"});
+Object.assign(T.zh, {"cl.more": "等等", "cl.h": "这些团队信赖快哉", "pt97.k": "合作伙伴", "pt97.nl": "阅读公告", "ipo.k": "合作伙伴", "ipo.t": "祝贺我们的合作伙伴 Anthropic 成功上市"});
 Object.assign(T.en, { "htr.aria": "Why owners trust it", "htr.lang": "Plans and filings in English and Chinese" });
 Object.assign(T.zh, { "htr.aria": "值得信赖的理由", "htr.lang": "计划与申报中英双语" });
 /* ============ pricing, faq ============ */
@@ -867,8 +867,8 @@ function onScroll(){
   requestAnimationFrame(() => {
     ticking = false;
     const top = document.getElementById("top"), hero = top ? top.getBoundingClientRect() : {bottom: 0};   // /more.html has no hero: the light header
-    const hdr = document.getElementById("hdr");
-    hdr.classList.toggle("light", hero.bottom < 70 || !!(top && top.classList.contains("hl10")));
+    const hdr = document.getElementById("hdr"), night = document.getElementById("fill"), dark = night ? night.getBoundingClientRect().bottom : hero.bottom;   // the eight forms under the first screen stand on its dark
+    hdr.classList.toggle("light", dark < 70 || !!(top && top.classList.contains("hl10")));
     hdr.classList.toggle("past", scrollY > 24);   // off the top of a photo hero, the menu needs its own ground: the hero's words pass under it
   });
 }
@@ -1176,27 +1176,24 @@ document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click"
 /** The plan's own page (/plan, src/site/plan.ts) in the language on the screen, on the store they named. The name goes after
     the #, which a browser never sends to anybody. */
 const planAt = (from, kind, city, name) => { const q = [kind && "kind=" + kind, city && "city=" + city, from && "from=" + encodeURIComponent(from)].filter(Boolean).join("&"); return drFdaAt("/plan") + (q ? "?" + q : "") + (name ? "#n=" + encodeURIComponent(name).replace(/%20/g, "+") : ""); };
-/** A line as the app reads it: with the state or the country put in where they left it out (src/site/planLink.ts, lineOf). */
-function mnLine(v, c, k){
-  const us = c[5] === "United States", st = us ? c[7] : c[5], at = v.toLowerCase().indexOf(c[1].toLowerCase()), rest = at < 0 ? "" : v.slice(at + c[1].length);
-  if (at >= 0) return /^\s*,/.test(rest) ? v : v.slice(0, at + c[1].length) + ", " + st + rest;
-  return L() ? k[2] + "，" + (us ? "" : c[6]) + c[2] : mnCap(k[1]) + " in " + c[1] + ", " + st;
-}
+/** The app draws the plan of any business in any place, with no account: what the free lists don't cover goes there, with the
+    state or the country they left out put in. */
+const planDrawn = line => "/app/?line=" + encodeURIComponent(line.slice(0, 140)).replace(/%20/g, "+");
 /** One line typed into a box (the hero's, the closing one, the footer's, or a footer's on another page via /?ask=): one that
-    names a city or a business opens its plan, and an empty one opens the page that asks for each with a tap. Anything else
-    ("a drone school in Boise") goes to the team through the steps, as it always has. */
+    names a town or a business opens its plan, and an empty one opens the page that asks for each with a tap. Anything else
+    goes to the team through the steps, as it always has. */
 function startPlan(v, src, inp){
   track("starter_submit", {source: src, has_market: !!v});
-  const sign = src === "hero" ? sgName() : "";
+  const sign = src === "hero" ? sgName() : "", classic = () => { openForm(src, v); if (inp) inp.value = ""; }, kindOn = W => (sign ? W.read(sign).kind : "");
   // nothing in the box: the plan's page asks for the rest with a tap, and has the name (and the kind, when the name says it)
-  if (!v) { if (!sign) { location.href = planAt(src); return; } mnIndex().then(i => { location.href = planAt(src, i && mnKind(sign), "", sign); }).catch(() => { location.href = planAt(src, "", "", sign); }); return; }
-  const classic = () => { openForm(src, v); if (inp) inp.value = ""; };
-  mnIndex().then(idx => { const c = idx && mnCity(v), k = idx && mnKind(v), kd = k && idx.kinds.findIndex(x => x[0] === k); if (!c && !k) { classic(); return; }
-    // a pair with no ready list, or a place that isn't one of ours: the app draws that plan itself, for any place, with no account
-    if (k && (c ? !c[4].includes(kd) : /\b(?:in|at|near)\s+\S|在\S/i.test(v))) { track("plan_no_list", {source: src, kind: k, city: c ? c[0] : null}); location.href = "/app/?line=" + encodeURIComponent((c ? mnLine(v, c, idx.kinds[kd]) : v).slice(0, 140)).replace(/%20/g, "+"); return; }
+  if (!v) { if (!sign) { location.href = planAt(src); return; } whLoad().then(W => { location.href = planAt(src, W && kindOn(W), "", sign); }); return; }
+  whLoad().then(W => { if (!W) { location.href = planDrawn(v); return; } const r = W.read(v), c = whCity(r), k = r.kind || (r.named ? "" : kindOn(W)), kd = k ? mnIdx.kinds.findIndex(x => x[0] === k) : -1, name = sign || r.name;
+    if (!r.place && !k && !r.named) { classic(); return; }
+    // a pair with no ready list, or a town that isn't one of ours
+    if (r.other || r.named && !r.kind || (k && r.place && !(c && c[4].includes(kd))) || (r.place && !r.place.wide && !c)) { track("plan_no_list", {source: src, kind: k || "other", city: c ? c[0] : null}); location.href = planDrawn(r.place && !r.place.wide ? r.line : v); return; }
     // the line itself waits in this browser: it can say more than two names do ("CA 90012, 20 seats"), and the pay page and the app read it
     if (c && k) try { localStorage.setItem("placetta-typed", JSON.stringify({v: v.slice(0, 160), kind: k, city: c[0], at: Date.now()})); } catch(e){}
-    location.href = planAt(src, k || (sign && mnKind(sign)), c && c[0], sign || (c ? paperName(v, c) : "")); }).catch(classic);
+    location.href = planAt(src, k, c && c[0], name); }).catch(classic);
 }
 document.querySelectorAll("form.starter, form.sg-f, form.fask").forEach(f => f.addEventListener("submit", e => {
   e.preventDefault(); const inp = f.querySelector("input"), v = inp.value.trim();
@@ -1830,17 +1827,7 @@ function renderCl(){
   g.innerHTML = on.map(c => `<li><img src="${c.s}" alt="${esc(c.a[i])}" style="--h:${c.h}px" loading="lazy" decoding="async" draggable="false"></li>`).join("") + `<li class="clmore">${esc(t("cl.more"))}</li>`;
   fitCl();
   const pt = document.getElementById("partners"); if (pt) pt.hidden = !PROOF.partners;
-  const ptg = document.getElementById("ptG"); if (ptg) ptg.hidden = !PROOF.partners;
-  // three partners show; TikTok, bp and Siemens open under See more (the founder, Dec 9)
-  const ptx = document.getElementById("ptX"); if (ptx) ptx.hidden = !PROOF.partners;
 }
-document.addEventListener("click", e => {
-  const b = e.target.closest("#ptMore"); if (!b) return;
-  const m = document.getElementById("ptM"); if (!m) return;
-  const open = m.hidden; m.hidden = !open; b.setAttribute("aria-expanded", String(open));
-  const l = b.querySelector("span"); l.dataset.i18n = open ? "pt97.less" : "pt97.more"; l.textContent = t(l.dataset.i18n);
-  if (!open) b.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" });
-});
 let tsK = 0, tsHold = false, tsVis = true;
 document.addEventListener("click", e => { const b = e.target.closest(".tsx"); if (!b) return; const t2 = document.querySelector(`.tstab[data-ts="${b.dataset.ts}"]`); if (t2) { t2.click(); document.getElementById("tsBar").scrollIntoView({behavior: RM ? "auto" : "smooth", block: "center"}); } });
 function renderTsStrip(){
@@ -2574,18 +2561,6 @@ Object.assign(T.zh, {"st.ph": "您要开什么店？开在哪里？", "st.phs": 
   "mn.title": "在{c}开{k}",
   "rd.h": "从一份懂您行业的计划开始。", "rd.sub": "每份计划列出该行业在该城市需要办理的申请，均来自各机构官网。打开一份，或在页面顶部输入您的业务。",
   "rd.n": "{k} 个机构，{n} 项申请", "rd.f": "固定金额的政府规费约 {f}", "rd.fv": "费用按场所计算", "rd.go": "打开这份计划"});
-// the words people use for each kind of business the guides cover; the longest match wins
-const MN_SYN = {"milk-tea-shop": ["milk tea", "bubble tea", "boba", "tea shop", "tea house", "teahouse", "tea store", "奶茶", "茶饮", "茶馆", "茶舍", "茶店"],
-  "coffee-shop": ["coffee", "cafe", "espresso", "咖啡"], "restaurant": ["restaurant", "diner", "eatery", "bistro", "noodle", "餐厅", "餐馆", "饭店", "餐饮", "面馆"],
-  "hot-pot-restaurant": ["hot pot", "hotpot", "火锅"], "bakery": ["bakery", "bake shop", "面包", "烘焙"], "dessert-shop": ["dessert", "ice cream", "gelato", "甜品", "冰淇淋"],
-  "grocery-store": ["grocery", "supermarket", "market", "超市", "杂货"], "retail-store": ["retail", "boutique", "store", "shop", "零售", "商店", "门店"],
-  "cosmetics-store": ["cosmetics store", "beauty store", "makeup store", "美妆店"], "toy-store": ["toy", "玩具"],
-  "importer-ecommerce": ["ecommerce", "e-commerce", "online store", "importer", "import", "电商", "进口"], "warehouse-3pl": ["warehouse", "3pl", "fulfillment", "仓库", "仓储"],
-  "tech-office": ["tech office", "tech company", "software", "startup", "saas", "office", "科技", "软件", "办公室"], "game-studio": ["game", "游戏"],
-  "consumer-products-brand": ["consumer products", "consumer brand", "consumer goods", "消费品"], "cosmetics-brand": ["cosmetics brand", "cosmetics", "skincare", "美妆", "护肤"],
-  "nail-salon": ["nail", "manicure", "美甲"], "hair-salon": ["hair", "barber", "美发", "理发"], "medical-device-importer": ["medical device", "医疗器械"],
-  "auto-repair-shop": ["auto repair", "car repair", "mechanic", "auto shop", "汽修", "修车"], "light-manufacturing": ["manufactur", "factory", "plant", "工厂", "制造"],
-  "furniture-showroom": ["furniture showroom", "showroom", "furniture", "家具展厅", "展厅", "家具"], "furniture-importer": ["furniture import", "家具进口"], "furniture-maker": ["furniture maker", "furniture factory", "家具制造", "家具厂"]};
 let mnIdx = null, mnIdxP = null;
 // On a page published in Traditional (/zh-hant) this script's own Chinese is Traditional (scripts/hant.mjs hantScript:
 // site/landing.hant.js), and so is the plans' index it reads (.hant.json). What a reader types is read in Traditional
@@ -2595,22 +2570,16 @@ const typedZh = s => (HANT_PAGE && window.PlacettaHant && window.PlacettaHant.to
 const MN_JSON = HANT_PAGE ? ".hant.json" : ".json";
 if (HANT_PAGE) { const need = e => { if (!(e.target && e.target.matches && e.target.matches("input,textarea"))) return; document.removeEventListener("focusin", need);
   const H = window.PlacettaHant; if (H && H.load) H.load().catch(() => {}); }; document.addEventListener("focusin", need); if (entered()) need({ target: document.activeElement }); }
-const mnFold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[.,，。、]/g, " ").replace(/\s+/g, " ").trim();
-const mnRx = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const mnCjk = s => /[^\x00-\x7f]/.test(s);
 function mnIndex(){ return mnIdxP || (mnIdxP = fetch("/guides/plan/index" + MN_JSON).then(r => r.ok ? r.json() : null).then(j => (mnIdx = j && j.cities && j.kinds ? j : null)).catch(() => null)); }
-function mnCity(text){
-  const f = mnFold(typedZh(text)); let best = null, len = 0;
-  for (const c of mnIdx.cities) for (const raw of [c[1], c[2]].concat(c[3])) { const n = mnFold(raw);
-    if (n.length > len && (mnCjk(n) ? f.includes(n) : new RegExp("(^|[^a-z0-9])" + mnRx(n) + "($|[^a-z0-9])").test(f))) { best = c; len = n.length; } }
-  return best;
+/* What somebody types in a box is read on their own machine (src/site/where.ts): the town, the business, and the shop's name
+   when one is there. The reader and its list of 14,000 places come when somebody steps into a box, and never before. */
+let WH = null, whP = null;
+function whLoad(){
+  if (whP) return whP; const get = u => fetch(u).then(r => (r.ok ? r.text() : "")).catch(() => ""), run = new Promise(ok => { const s = document.createElement("script"); s.src = "/where.js"; s.onload = s.onerror = ok; document.head.append(s); });
+  return whP = Promise.all([mnIndex(), get("/where.txt"), run]).then(([i, list]) => { const W = window.PlacettaWhere; if (!i || !list || !W) { whP = null; return null; } W.load(list, i); return WH = W; });
 }
-function mnKind(text){
-  const f = mnFold(typedZh(text)); let best = null, len = 0;
-  const tryIt = (slug, raw) => { const w = mnFold(raw); if (w.length > len && (mnCjk(w) ? f.includes(w) : new RegExp("(^|[^a-z0-9])" + mnRx(w)).test(f))) { best = slug; len = w.length; } };
-  for (const k of mnIdx.kinds) { tryIt(k[0], k[1]); tryIt(k[0], k[2]); (MN_SYN[k[0]] || []).forEach(w => tryIt(k[0], w)); }
-  return best;
-}
+/** The city of a line, when the free lists cover it. */
+const whCity = r => (r && r.place && r.place.slug && mnIdx.cities.find(c => c[0] === r.place.slug)) || null;
 const mnCap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const mnKindName = s => { const k = mnIdx.kinds.find(x => x[0] === s); return k ? k[1 + L()] : s; };
 const mnDay = d => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(d || ""); if (!m) return ""; return lang === "zh" ? `${+m[2]} 月 ${+m[3]} 日` : `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2] - 1]} ${+m[3]}`; };
@@ -2636,12 +2605,12 @@ if (document.getElementById("st-hero") || document.getElementById("st-final")) {
   // the list of cities and kinds loads when the page is idle, and at the latest when the box is touched
   (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => mnIndex().then(() => mnReady()));
   // the first touch of a box fetches the plan's page too, so the answer is there as the button is let go
-  const near = () => { mnIndex(); if (near.done) return; near.done = true; for (const [href, as] of [[drFdaAt("/plan"), "document"], ["/plan.js", "script"], ["/plan.css", "style"], ["/media/plan/shop-shut.avif", "image"]]) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = href; l.as = as; document.head.appendChild(l); } };
+  const near = () => { whLoad(); if (near.done) return; near.done = true; for (const [href, as] of [[drFdaAt("/plan"), "document"], ["/plan.js", "script"], ["/plan.css", "style"], ["/media/plan/shop-shut.avif", "image"]]) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = href; l.as = as; document.head.appendChild(l); } };
   ["sgI", "st-hero", "st-final"].forEach(id => { const el = document.getElementById(id); if (!el) return; el.addEventListener("focus", near, {once: true}); if (entered(el)) near(); });
 }
 // land10d: each partner card says what the partner does, once; the shared second sentence is gone
-Object.assign(T.en, {"pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people.", "pt97.th": "Partnered with TikTok.", "pt97.tp": "Odelia prepares the company, licenses and FDA filings a brand needs before its first sale on TikTok.", "pt97.bh": "Partnered with BP.", "pt97.bp": "bp supplies energy to homes, businesses and cities around the world.", "pt97.sh": "Partnered with Siemens.", "pt97.sp": "Siemens' technology runs factories, power grids, trains and hospitals around the world.", "pt97.ih": "Partnered with Intuit.", "pt97.zh": "Partnered with Zoe Atkin.", "pt97.fh": "Partnered with Fernando Mendoza.", "lf.k": "What Odelia does", "lf.more": "See all 16 services", "lf.h": "From the first permit to the last day.", "lf.sub": "Odelia works your side of the lease, for the whole life of a store. Nothing is filed, paid or sent without your approval.", "lf.1h": "Open", "lf.1p": "Every license a new store needs, on the agency's own form, filed in the right order.", "lf.2h": "Renew", "lf.2p": "Every expiry date watched, and each renewal prepared before it's due.", "lf.3h": "Inspections", "lf.3p": "The store made ready from the agency's own checklist, and every citation fixed.", "lf.4h": "Lease", "lf.4p": "Your lease read against your licenses, and every lease date on the calendar.", "lf.5h": "Repairs", "lf.5p": "Contractors whose licenses she checked, and a permit when the work needs one.", "lf.6h": "Rent and fees", "lf.6p": "Rent, royalties, agency fees and taxes on one calendar, with a warning before each.", "lf.7h": "Books", "lf.7p": "Sales, payroll and income read from your apps into the returns that depend on them.", "lf.8h": "Close or move", "lf.8p": "Every license cancelled or transferred in order, and the record for your deposit.", "za.k": "Athletes", "za.h": "Olympic medallist Zoe Atkin joins Placetta.", "za.d": "The halfpipe world champion and an Olympic medallist at Milano Cortina 2026, with our partner Tor Labs.", "za.s1": "World champion", "za.s1d": "Halfpipe, 2025", "za.s2": "Gold", "za.s2d": "X Games Aspen 2026", "za.s3": "Olympic medal", "za.s3d": "Milano Cortina 2026", "pt97.fp": "Heisman winner and the first pick of the 2026 NFL Draft, with our partner Tor Labs.", "pt97.zp": "Halfpipe world champion and Olympic medallist, with our partner Tor Labs.", "fc.l": "Security and compliance", "fc.soc": "SOC 2 Type I", "fc.csa": "CSA STAR Level 1", "fc.pci": "PCI DSS", "fc.gdpr": "GDPR", "fc.ai": "EU AI Act", "fc.st": "In progress", "pt97.ip": "Intuit's QuickBooks keeps the books for millions of small businesses around the world.", "pt97.more": "See more partners", "pt97.less": "See fewer partners"});
-Object.assign(T.zh, {"pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。", "pt97.th": "携手 TikTok。", "pt97.tp": "品牌在 TikTok 卖出第一件商品之前所需的公司、执照和 FDA 申报，Odelia 都会准备好。", "pt97.bh": "携手英国石油。", "pt97.bp": "英国石油为世界各地的家庭、企业和城市供应能源。", "pt97.sh": "携手西门子。", "pt97.sp": "西门子的技术驱动着世界各地的工厂、电网、列车和医院。", "pt97.ih": "携手 Intuit。", "pt97.zh": "携手 Zoe Atkin。", "pt97.fh": "携手 Fernando Mendoza。", "lf.k": "Odelia 能做什么", "lf.more": "查看全部 16 项服务", "lf.h": "从第一张许可，到最后一天。", "lf.sub": "在门店的整个生命周期里，Odelia 站在您这一边。未经您批准，绝不提交、付款或发送。", "lf.1h": "开店", "lf.1p": "新店所需的每项执照，用机构自己的表格填写，按正确顺序提交。", "lf.2h": "续期", "lf.2p": "盯住每个到期日，在到期前备好每项续期。", "lf.3h": "检查", "lf.3p": "按机构自己的清单让门店做好准备，并整改每一项被指出的问题。", "lf.4h": "租约", "lf.4p": "对照您的证照阅读租约，并把租约上的每个日期记入日历。", "lf.5h": "维修", "lf.5p": "找已核实执照的承包商，施工需要许可时一并办理。", "lf.6h": "租金与规费", "lf.6p": "租金、特许权使用费、政府规费和税款放在同一个日历上，到期前提醒。", "lf.7h": "账目", "lf.7p": "从您的应用读取销售、薪资和收入，填入相关的各项申报。", "lf.8h": "关店或迁址", "lf.8p": "按顺序注销或转移每一项证照，并留存取回押金所需的记录。", "za.k": "运动员", "za.h": "奥运奖牌得主 Zoe Atkin 加入快哉。", "za.d": "U 型场地世界冠军、米兰-科尔蒂纳 2026 冬奥会奖牌得主，经由我们的合作伙伴 Tor Labs。", "za.s1": "世界冠军", "za.s1d": "U 型场地，2025", "za.s2": "金牌", "za.s2d": "2026 阿斯彭 X Games", "za.s3": "奥运奖牌", "za.s3d": "米兰-科尔蒂纳 2026", "pt97.fp": "海斯曼奖得主、2026 年 NFL 选秀状元，经由我们的合作伙伴 Tor Labs。", "pt97.zp": "U 型场地世界冠军、奥运奖牌得主，经由我们的合作伙伴 Tor Labs。", "fc.l": "安全与合规", "fc.soc": "SOC 2 Type I", "fc.csa": "CSA STAR 一级", "fc.pci": "PCI DSS", "fc.gdpr": "GDPR", "fc.ai": "欧盟《人工智能法》", "fc.st": "进行中", "pt97.ip": "Intuit 旗下的 QuickBooks，为全球数以百万计的小企业记账。", "pt97.more": "查看更多合作伙伴", "pt97.less": "收起"});
+Object.assign(T.en, {"lf.k": "What Odelia does", "lf.more": "See all 16 services", "lf.h": "From the first permit to the last day.", "lf.sub": "Odelia works your side of the lease, for the whole life of a store. Nothing is filed, paid or sent without your approval.", "lf.1h": "Open", "lf.1p": "Every license a new store needs, on the agency's own form, filed in the right order.", "lf.2h": "Renew", "lf.2p": "Every expiry date watched, and each renewal prepared before it's due.", "lf.3h": "Inspections", "lf.3p": "The store made ready from the agency's own checklist, and every citation fixed.", "lf.4h": "Lease", "lf.4p": "Your lease read against your licenses, and every lease date on the calendar.", "lf.5h": "Repairs", "lf.5p": "Contractors whose licenses she checked, and a permit when the work needs one.", "lf.6h": "Rent and fees", "lf.6p": "Rent, royalties, agency fees and taxes on one calendar, with a warning before each.", "lf.7h": "Books", "lf.7p": "Sales, payroll and income read from your apps into the returns that depend on them.", "lf.8h": "Close or move", "lf.8p": "Every license cancelled or transferred in order, and the record for your deposit.", "za.k": "Athletes", "za.h": "Olympic medallist Zoe Atkin joins Placetta.", "za.d": "The halfpipe world champion and an Olympic medallist at Milano Cortina 2026, with our partner Tor Labs.", "za.s1": "World champion", "za.s1d": "Halfpipe, 2025", "za.s2": "Gold", "za.s2d": "X Games Aspen 2026", "za.s3": "Olympic medal", "za.s3d": "Milano Cortina 2026", "fc.l": "Security and compliance", "fc.soc": "SOC 2 Type I", "fc.csa": "CSA STAR Level 1", "fc.pci": "PCI DSS", "fc.gdpr": "GDPR", "fc.ai": "EU AI Act", "fc.st": "In progress"});
+Object.assign(T.zh, {"lf.k": "Odelia 能做什么", "lf.more": "查看全部 16 项服务", "lf.h": "从第一张许可，到最后一天。", "lf.sub": "在门店的整个生命周期里，Odelia 站在您这一边。未经您批准，绝不提交、付款或发送。", "lf.1h": "开店", "lf.1p": "新店所需的每项执照，用机构自己的表格填写，按正确顺序提交。", "lf.2h": "续期", "lf.2p": "盯住每个到期日，在到期前备好每项续期。", "lf.3h": "检查", "lf.3p": "按机构自己的清单让门店做好准备，并整改每一项被指出的问题。", "lf.4h": "租约", "lf.4p": "对照您的证照阅读租约，并把租约上的每个日期记入日历。", "lf.5h": "维修", "lf.5p": "找已核实执照的承包商，施工需要许可时一并办理。", "lf.6h": "租金与规费", "lf.6p": "租金、特许权使用费、政府规费和税款放在同一个日历上，到期前提醒。", "lf.7h": "账目", "lf.7p": "从您的应用读取销售、薪资和收入，填入相关的各项申报。", "lf.8h": "关店或迁址", "lf.8p": "按顺序注销或转移每一项证照，并留存取回押金所需的记录。", "za.k": "运动员", "za.h": "奥运奖牌得主 Zoe Atkin 加入快哉。", "za.d": "U 型场地世界冠军、米兰-科尔蒂纳 2026 冬奥会奖牌得主，经由我们的合作伙伴 Tor Labs。", "za.s1": "世界冠军", "za.s1d": "U 型场地，2025", "za.s2": "金牌", "za.s2d": "2026 阿斯彭 X Games", "za.s3": "奥运奖牌", "za.s3d": "米兰-科尔蒂纳 2026", "fc.l": "安全与合规", "fc.soc": "SOC 2 Type I", "fc.csa": "CSA STAR 一级", "fc.pci": "PCI DSS", "fc.gdpr": "GDPR", "fc.ai": "欧盟《人工智能法》", "fc.st": "进行中"});
 Object.assign(T.en, {"th.loc": "Wuyi Mountains to San José", "th.aria": "The 8 licenses and permits, in order", "th.note": "A sample plan. Dates are estimates, not a guarantee.", "th.ap": "Approved by the {a}, {d}.", "th.rv": "In review at the {a}.",
  "th.0h": "You need 8 licenses and permits.", "th.0p": "From the state, the county and the city. I file them in order.", "th.1": "You can do business in California.", "th.2": "You can sell, and collect the sales tax.", "th.3": "The city knows you by name.", "th.4": "Your kitchen can be built.",
  "th.5": "The build-out can begin.", "th.6": "The lanterns can be lit.", "th.7": "Your sign goes up.", "th.8r": "Comes with the final inspection.", "th.8h": "Open in March 2027.", "th.8p": "All 8 are approved. I track every renewal from here."});
@@ -2665,8 +2634,6 @@ Object.assign(T.zh, {"foot.store": "美国开店", "foot.tm": "美国商标注�
 // 2026-12-24: paying is one press from the plan and from the price (/start, docs/PRICING.md "Paying before an account")
 Object.assign(T.en, {"q.goW": "Saved for {c}. We'll message you there. Nothing is filed without your approval.", "price.go": "Get the store plan", "price.free": "Or see your plan free first"});
 Object.assign(T.zh, {"q.goW": "已保存：{c}。我们会通过微信联系您。未经您批准，不会提交任何申请。", "price.go": "开通门店方案", "price.free": "或先免费查看计划"});
-Object.assign(T.en, {"pt97.wh": "Partnered with AWS.", "pt97.wp": "Amazon Web Services runs the cloud that millions of businesses around the world are built on."});
-Object.assign(T.zh, {"pt97.wh": "携手 AWS。", "pt97.wp": "亚马逊云科技（AWS）是全球数以百万计企业所依托的云平台。"});
 /* the wedge (the founder, 2026-12-21): Chinese brands opening stores in the USA, said first on the homepage */
 Object.assign(T.en, { "hero.subm": "Built for Chinese brands opening in the USA. Copy.\u00a0Paste.\u00a0Open."});
 Object.assign(T.zh, { "hero.subm": "<span class=\"keep\">专为中国品牌出海美国而建，</span><span class=\"keep\">一次建成，处处开业。</span>"});
@@ -2676,12 +2643,12 @@ Object.assign(T.zh, { "hero.subm": "<span class=\"keep\">专为中国品牌出�
    from its own page. Every word of theirs is what that page sells: src/visas/sell.ts (the lowest tier) and
    scripts/seo/fda.mjs, held by npm run test:seo. When the FDA's last renewal order is taken its door turns by itself into
    the registration's, for whoever missed the date (/fda-registration). */
-Object.assign(T.en, {"foot.why": "Why Placetta", "foot.door": "When an inspector walks in", "dh.h": "The inspector is here.<br>You're not.", "dh.p": "Put this sign by the register. Whoever's on shift scans it. Their phone tells them what to do, says it in English for them, and calls you.", "dh.a": "Make my sign", "dh.t": "Tap it. The phone works.", "dh.ph": "A working phone: what your staff see when they scan the sign", "sg.you": "Your brand", "hero.h1": "open in every city you dream of.", "sg.in": "open in {c}.", "sg.hint": "Write your brand on the sign", "sg.send": "Send this to your partner", "sg.sent": "Link copied",
-  "hero.how": "Odelia files each license, and you pay when it's approved.", "sg.n": "{what} takes {n} filings with {k} agencies there.", "dr.see": "See my licenses", "dr.note.store": "Free list, no card. Then from $149 a store a month.",
+Object.assign(T.en, {"foot.why": "Why Placetta", "foot.door": "When an inspector walks in", "dh.h": "The inspector is here.<br>You're not.", "dh.p": "Put this sign by the register. Whoever's on shift scans it. Their phone tells them what to do, says it in English for them, and calls you.", "dh.a": "Make my sign", "dh.t": "Tap it. The phone works.", "dh.ph": "A working phone: what your staff see when they scan the sign", "sg.you": "Your brand", "hero.h1": "open in every city you dream of.", "sg.in": "open in {c}.", "sg.hint": "Write your brand on the sign", "sg.send": "Send this to your partner", "sg.sent": "Link copied", "sg.logo": "Add your logo", "sg.letters": "Use letters instead", "sg.save": "Save the picture", "sg.saved": "Saved", "sg.nologo": "We couldn't find a logo in that file. Try a PNG.", "sg.hold": "Press and hold the picture to save it.", "sg.shut": "Close",
+  "hero.how": "Odelia files each license, and you pay when it's approved.", "sg.n": "{what} takes {n} filings with {k} agencies there.", "sg.go": "See every license {what} needs there, free.", "sg.goit": "See every license it takes there, free.", "sg.ask": "Add what you're opening to see every license it takes.", "sg.city": "Add the city to see every license it takes.", "dr.see": "See my licenses", "dr.note.store": "Free list, no card. Then from $149 a store a month.",
   "dr.visa": "Get a visa", "dr.visap": "From $29", "dr.fda": "FDA renewal", "dr.fdue": "$99, by Dec 31", "dr.days": "$99, {n} days left", "dr.day": "$99, 1 day left", "dr.last": "$99, last day", "dr.reg": "FDA registration", "dr.regp": "$149",
   "pap.n": "Example: <b>{f}</b>, filled in by Odelia", "pap.one": "<b>{f}</b>, 1 of your {n} filings", "pap.yours": "<b>{f}</b>, with your store on it", "pap.light": "Light: examples", "pap.sign": "You sign here", "pap.name": "Your store's name", "pap.alt": "{f}, filled in by Odelia for a made-up tea house"});
-Object.assign(T.zh, {"foot.why": "为什么是快哉", "foot.door": "检查员来了怎么办", "dh.h": "检查员来了，<br>您却不在店里。", "dh.p": "把这张标牌贴在收银台旁。谁当班，谁扫一扫：手机会一步步告诉他怎么做，替他说英文，再打给您。", "dh.a": "制作我的标牌", "dh.t": "点点看，这部手机能用。", "dh.ph": "一部可以操作的手机：员工扫码后看到的画面", "sg.you": "您的品牌", "hero.h1": "开到您想去的每一座城市。", "sg.in": "开到{c}。", "sg.hint": "在招牌上写下您的品牌", "sg.send": "发给合伙人看看", "sg.sent": "链接已复制",
-  "hero.how": "<span class=\"keep\">每一项执照都由 Odelia 办理，</span><span class=\"keep\">获批后才收取该项费用。</span>", "sg.n": "<span class=\"keep\">在当地开{what}，</span><span class=\"keep\">需向 {k} 个机构办理 {n} 项申请。</span>", "dr.see": "查看所需执照", "dr.note.store": "清单免费，无需银行卡。之后每店每月 149 美元起。",
+Object.assign(T.zh, {"foot.why": "为什么是快哉", "foot.door": "检查员来了怎么办", "dh.h": "检查员来了，<br>您却不在店里。", "dh.p": "把这张标牌贴在收银台旁。谁当班，谁扫一扫：手机会一步步告诉他怎么做，替他说英文，再打给您。", "dh.a": "制作我的标牌", "dh.t": "点点看，这部手机能用。", "dh.ph": "一部可以操作的手机：员工扫码后看到的画面", "sg.you": "您的品牌", "hero.h1": "开到您想去的每一座城市。", "sg.in": "开到{c}。", "sg.hint": "在招牌上写下您的品牌", "sg.send": "发给合伙人看看", "sg.sent": "链接已复制", "sg.logo": "放上您的标志", "sg.letters": "改用文字", "sg.save": "保存图片", "sg.saved": "已保存", "sg.nologo": "没能从这个文件里认出标志，换一张 PNG 试试。", "sg.hold": "长按图片即可保存。", "sg.shut": "关闭",
+  "hero.how": "<span class=\"keep\">每一项执照都由 Odelia 办理，</span><span class=\"keep\">获批后才收取该项费用。</span>", "sg.n": "<span class=\"keep\">在当地开{what}，</span><span class=\"keep\">需向 {k} 个机构办理 {n} 项申请。</span>", "sg.go": "<span class=\"keep\">在当地经营{what}需要哪些执照，</span><span class=\"keep\">点一下就能看到，免费。</span>", "sg.goit": "<span class=\"keep\">在当地开业需要哪些执照，</span><span class=\"keep\">点一下就能看到，免费。</span>", "sg.ask": "<span class=\"keep\">再写上您要开什么店，</span><span class=\"keep\">就能看到需要办的每一项执照。</span>", "sg.city": "<span class=\"keep\">再写上城市，</span><span class=\"keep\">就能看到需要办的每一项执照。</span>", "dr.see": "查看所需执照", "dr.note.store": "清单免费，无需银行卡。之后每店每月 149 美元起。",
   "dr.visa": "办签证", "dr.visap": "29 美元起", "dr.fda": "FDA 续期", "dr.fdue": "99 美元，年底截止", "dr.days": "99 美元，剩 {n} 天", "dr.day": "99 美元，剩 1 天", "dr.last": "99 美元，今天截止", "dr.reg": "FDA 注册", "dr.regp": "149 美元",
   "pap.n": "示例：<b>{f}</b>，由 Odelia 填写", "pap.one": "<b>{f}</b>，您 {n} 项申请之一", "pap.yours": "<b>{f}</b>，已写上您的店", "pap.light": "浅色为示例", "pap.sign": "您在此签字", "pap.name": "您的店名", "pap.alt": "{f}，由 Odelia 为一家虚构的茶馆填写"});
 /* land24 (Dec 24): the work itself, on the first screen. A visitor had to type before the page showed them anything, and
@@ -2692,17 +2659,16 @@ Object.assign(T.zh, {"foot.why": "为什么是快哉", "foot.door": "检查员�
 const PAPERS = {
   "lac-health-permit": ["LA County's own form", "洛杉矶县官方表格"], "oc-health-permit": ["Orange County's own form", "橙县官方表格"], "sf-dph-plan-check": ["San Francisco's own form", "旧金山官方表格"],
   "ny-dol-100": ["New York State's own form", "纽约州官方表格"], "hou-food-dealer": ["Houston's own form", "休斯顿官方表格"], "aus-food-permit": ["Austin's own form", "奥斯汀官方表格"],
-  "tx-ap201": ["Texas's own form", "得克萨斯州官方表格"], "sea-business-license": ["Seattle's own form", "西雅图官方表格"], "bos-food-permit": ["Boston's own form", "波士顿官方表格"],
+  "tx-ap201": ["Texas's own form", "得克萨斯州官方表格"], "wa-bls": ["Washington's own form", "华盛顿州官方表格"], "bos-food-permit": ["Boston's own form", "波士顿官方表格"],
   "il-tax": ["Illinois's own form", "伊利诺伊州官方表格"], "fl-dbpr": ["Florida's own form", "佛罗里达州官方表格"], "snhd-plan-review": ["Las Vegas's own form", "拉斯维加斯官方表格"],
   "nj-reg": ["New Jersey's own form", "新泽西州官方表格"], "az-tpt": ["Arizona's own form", "亚利桑那州官方表格"], "md-cra": ["Maryland's own form", "马里兰州官方表格"],
   "fulton-plan-review": ["Fulton County's own form", "富尔顿县官方表格"], "irs-ss4": ["The IRS's own form", "美国国税局官方表格"]
 };
 // whose sheet a city turns to: the food permit of its own health department, else what any business in the state files
 const PAPER_CITY = {"los-angeles": "lac-health-permit", arcadia: "lac-health-permit", alhambra: "lac-health-permit", torrance: "lac-health-permit", glendale: "lac-health-permit", "san-gabriel": "lac-health-permit",
-  irvine: "oc-health-permit", "san-francisco": "sf-dph-plan-check", houston: "hou-food-dealer", austin: "aus-food-permit", seattle: "sea-business-license", boston: "bos-food-permit", miami: "fl-dbpr", tampa: "fl-dbpr", orlando: "fl-dbpr",
+  irvine: "oc-health-permit", "san-francisco": "sf-dph-plan-check", houston: "hou-food-dealer", austin: "aus-food-permit", boston: "bos-food-permit", miami: "fl-dbpr", tampa: "fl-dbpr", orlando: "fl-dbpr",
   "las-vegas": "snhd-plan-review", henderson: "snhd-plan-review", atlanta: "fulton-plan-review"};
-const PAPER_STATE = {NY: "ny-dol-100", TX: "tx-ap201", IL: "il-tax", NJ: "nj-reg", AZ: "az-tpt", MD: "md-cra"};
-const PAPER_ANY = ["sea-business-license"];   // a city's sheet that any business there files, food or not
+const PAPER_STATE = {NY: "ny-dol-100", TX: "tx-ap201", IL: "il-tax", NJ: "nj-reg", AZ: "az-tpt", MD: "md-cra", WA: "wa-bls"};
 /** Drawn the same by the build (scripts/seo/build.mjs takes this object as it stands) and by the page. */
 const PAPER_DRAW = {
   esc: s => String(s).split("&").join("&amp;").split("<").join("&lt;").split('"').join("&quot;"),
@@ -2748,7 +2714,7 @@ function drClock(){
 /* The sign. What is written on it is drawn by the page (site/landing.css): the letters that stood already stay lit, the new
    ones flicker on. The name is the visitor's own: it is kept in this browser and nowhere else, goes to the plan's page after
    the #, which a browser never sends to anybody, and is lit again when they come back. */
-const sg = {name: "", mine: false, city: null, kind: null, n: 0, k: 0, line: ""}, sgAt = id => document.getElementById(id);
+const sg = {name: "", mine: false, at: null, what: null, other: false, n: 0, k: 0, wait: false, line: "", logo: null, pic: null}, sgAt = id => document.getElementById(id);
 function sgName(){ return sg.name.trim(); }
 /** As large as the wall takes, whatever the name's length. */
 function sgFit(){
@@ -2759,6 +2725,7 @@ function sgFit(){
     somebody sent it to them: that one is shown and not kept, so it never takes the place of a name of their own. */
 function sgWrite(v, by){
   const l = sgAt("sgL"); if (!l) return; const s = String(v || "").replace(/\s+/g, " ").replace(/^ /, "").slice(0, 40), was = l.dataset.t || "", here = by === "hand";
+  if (here && s.trim() && sg.logo) sgLogo(null); if (s !== sg.name) { sg.pic = null; l.closest(".sg-w").classList.remove("sent"); }
   if (by) sg.mine = here ? !!s.trim() : by === "link" || sg.mine; sg.name = s; l.closest(".sg-w").classList.toggle("named", !!s.trim());
   if (!s) { l.removeAttribute("data-t"); l.textContent = here && document.activeElement === sgAt("sgI") ? "\u200b" : t("sg.you"); l.classList.toggle("dim", l.textContent === "\u200b"); sgFit(); }
   else {
@@ -2779,36 +2746,66 @@ function sgLink(){
   return location.origin + (drFdaAt("") || "/") + "#" + u;
 }
 async function sgSend(){
-  const b = sgAt("sgS"), url = sgLink(), text = sgName() + (L() ? "，" : ", ") + sgAt("sgH").textContent; track("hero_sign_sent", {});
-  if (navigator.share && matchMedia("(pointer:coarse)").matches) { navigator.share({title: text, text, url}).catch(() => {}); return; }
+  const b = sgAt("sgS"), url = sgLink(), text = sgName() + (L() ? "，" : ", ") + sgAt("sgH").textContent, sent = () => { b.closest(".sg-w").classList.add("sent"); sgPicture(); }; track("hero_sign_sent", {});
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) { navigator.share({title: text, text, url}).catch(() => {}); sent(); return; }
   try { await navigator.clipboard.writeText(url); }
   catch(e) { const a = document.createElement("textarea"); a.value = url; a.style.cssText = "position:fixed;top:0;opacity:0"; document.body.append(a); a.select(); try { document.execCommand("copy"); } catch(x){} a.remove(); b.focus({preventScroll: true}); }
-  b.textContent = t("sg.sent"); clearTimeout(sgSend.t); sgSend.t = setTimeout(() => { b.textContent = t("sg.send"); }, 2600);
+  sent(); sgFlash(b, "sg.sent", "sg.send");
+}
+const sgFlash = (b, now, then) => { b.textContent = t(now); clearTimeout(b.back); b.back = setTimeout(() => { b.textContent = t(then); }, 2600); };
+/* Their own logo in place of the letters, and the picture of the shop with it: both made on their machine by a script that comes
+   when it's asked for (src/site/sign.ts). The logo is kept in this browser and sent nowhere. */
+let sgMakerP = null;
+const sgMaker = () => sgMakerP || (sgMakerP = new Promise(ok => { const s = document.createElement("script"); s.src = "/sign.js"; s.onload = () => ok(window.PlacettaSign || null); s.onerror = () => { sgMakerP = null; ok(null); }; document.head.append(s); }));
+/** g: a logo as the maker lit it, or null for letters again. It takes the wall as the letters do: whole, whatever its shape. */
+function sgLogo(g){
+  const w = sgAt("sgN").closest(".sg-w"), o = sgAt("sgO"), m = sgAt("sgM"), wall = 6.487, tall = g ? Math.min(.8, .9 * wall / g.ratio) : 0, box = !!g && g.ratio < 1.9 && g.ratio > .4; sg.logo = g; sg.pic = null; w.classList.toggle("logo", !!g); o.hidden = !g;
+  if (g) { o.src = g.lit; o.alt = sgName() || t("sg.you"); o.style.height = (tall * (1 + 2 * g.padY) * 100).toFixed(2) + "%"; o.style.width = (tall * g.ratio / wall * (1 + 2 * g.padX) * 100).toFixed(2) + "%"; sgPicture(); }
+  if (m) { m.classList.toggle("mk", box); m.style.setProperty("--mk", box ? `url(${g.dark})` : "none"); }
+  try { if (g) localStorage.setItem("placetta-logo", JSON.stringify(g)); else localStorage.removeItem("placetta-logo"); } catch(e){}
+}
+async function sgTake(file, how){
+  if (!file) return; const M = await sgMaker(), g = M && await M.logo(file); track("hero_logo", {how, lit: !!g}); if (g) { sgLogo(g); return; }
+  const w = sgAt("sgN").closest(".sg-w"), e = sgAt("sgE"); e.textContent = t("sg.nologo"); w.classList.add("note"); clearTimeout(sgTake.t); sgTake.t = setTimeout(() => { w.classList.remove("note"); e.textContent = ""; }, 4200);
+}
+/** The picture, made ahead of the press that saves it: a phone lets a page share a file only while the press is fresh. */
+function sgPicture(){
+  if (sg.pic) return sg.pic; const f = e => getComputedStyle(e).fontFamily, h = sgAt("sgH"), p = sgAt("sgP"), x = sgAt("sgL").parentElement, name = sgName();
+  const run = sg.pic = sgMaker().then(M => M && M.picture({name, logo: sg.logo, line: h.textContent, small: p.textContent, site: "placetta.com", link: name || (sgAt("st-hero").value || "").trim() ? sgLink() : location.origin + (drFdaAt("") || "/"), zh: !!L(), fonts: {sign: f(x), line: f(h), text: f(p)}}))
+    .then(b => b && new File([b], ((name || t("sg.you")) + " " + h.textContent).replace(/[\\/:*?"<>|.。]+/g, " ").replace(/\s+/g, " ").trim() + ".jpg", {type: "image/jpeg"})).catch(() => null); run.then(v => { if (!v && sg.pic === run) sg.pic = null; else run.file = v; }); return run;
+}
+async function sgSave(){
+  const b = sgAt("sgV"), had = sg.pic && sg.pic.file, file = had || await sgPicture(); track("hero_picture", {logo: !!sg.logo}); if (!file) return;
+  const url = URL.createObjectURL(file), touch = matchMedia("(pointer:coarse)").matches, talk = /MicroMessenger/i.test(navigator.userAgent);
+  let can = false; try { can = touch && !talk && navigator.canShare && navigator.canShare({files: [file]}); } catch(e){}
+  if (can) { const ok = await navigator.share({files: [file]}).then(() => true, e => e && e.name === "AbortError"); if (ok) return; }
+  if (!touch) { const a = document.createElement("a"); a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 6e4); sgFlash(b, "sg.saved", "sg.save"); return; }
+  // a phone that can't hand the file on (WeChat's own browser): the picture itself, to press and hold
+  const d = document.createElement("dialog"), i = new Image(), p = document.createElement("p"), x = document.createElement("button"); d.className = "sg-dl"; i.src = talk ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(file); }) : url; i.alt = ""; p.textContent = t("sg.hold"); x.type = "button"; x.textContent = t("sg.shut"); x.onclick = () => d.close(); d.onclose = () => d.remove(); d.append(i, p, x); document.body.append(d); d.showModal();
 }
 /** The line under the shop, and the one under it, as the box is typed in: "milk tea shop in Los Angeles" opens it there, and
-    what it takes there stands where the page said whom it is for. Each keeps its room (site/landing.css), so the box they
-    are typing in stays where it is. */
+    what it takes there stands where the page said whom it is for. A count stands only where a list is ready; for any other
+    town or business the line says what comes of pressing, or what is missing. Each keeps its room (site/landing.css), so the
+    box they are typing in stays where it is. */
 function sgSay(){
-  const h = sgAt("sgH"), p = sgAt("sgP"); if (!h || !p) return; const c = sg.city, line = c ? t("sg.in").replace("{c}", c[1 + L()]) : t("hero.h1");
-  const kind = sg.n ? mnKindName(sg.kind) : "", say = sg.n ? mnFill("sg.n", {n: sg.n, k: sg.k, what: L() ? kind : (/^[aeiou]/i.test(kind) ? "An " : "A ") + kind}) : t("hero.subm");
-  if (p.dataset.say !== say) { p.dataset.say = say; p.innerHTML = say; }
+  const h = sgAt("sgH"), p = sgAt("sgP"); if (!h || !p) return; const i = L(), at = sg.at, own = i && HANT_PAGE && window.PlacettaHant && window.PlacettaHant.to || (x => x), line = at ? t("sg.in").replace("{c}", i ? own(at.zh) : at.en) : t("hero.h1");
+  const what = sg.what ? own(sg.what[i]) : "", an = /^[aeiou]/i.test(what) ? "an " : "a ", say = !at && !what && !sg.other ? t("hero.subm") : sg.n ? mnFill("sg.n", {n: sg.n, k: sg.k, what: i ? what : mnCap(an) + what}) : mnFill(!at || at.wide ? "sg.city" : what ? "sg.go" : sg.other ? "sg.goit" : "sg.ask", {what: i ? what : an + what});
+  if (!sg.wait && p.dataset.say !== say) { p.dataset.say = say; p.innerHTML = say; } sg.pic = null;
   if (h.textContent === line) return;
   if (RM || !h.offsetParent) { h.textContent = line; return; }
   h.style.opacity = 0; clearTimeout(sgSay.t); sgSay.t = setTimeout(() => { h.textContent = line; h.style.opacity = ""; }, 170);
 }
 async function sgRead(v){
-  sg.line = v; if (!v.trim()) { Object.assign(sg, {city: null, kind: null, n: 0, k: 0}); if (!sg.mine) sgWrite("", "box"); sgSay(); return; }
-  const H = HANT_PAGE && window.PlacettaHant; if (H && H.load) await H.load().catch(() => {});   // Simplified words on the Traditional page, typed or in a link
-  if (!mnIdx && !(await mnIndex())) return; if (sg.line !== v) return;
-  const c = mnCity(v), k = mnKind(v) || (sg.mine && mnKind(sg.name)) || null, kd = k && mnIdx.kinds.findIndex(x => x[0] === k), name = sg.mine ? "" : paperName(v, c);
-  if (!sg.mine && name !== sg.name) sgWrite(name, "box");
-  Object.assign(sg, {city: c, kind: k, n: 0, k: 0}); if (!c || !k || !c[4].includes(kd)) { sgSay(); return; }
-  sgSay(); const j = await fetch("/guides/plan/" + c[0] + ".json").then(r => r.ok ? r.json() : null).catch(() => null), g = j && j.g[k];
-  if (g && sg.line === v) { sg.n = g.f.length; sg.k = g.k; sgSay(); }
+  sg.line = v; if (!v.trim()) { Object.assign(sg, {at: null, what: null, other: false, n: 0, k: 0, wait: false}); if (!sg.mine) sgWrite("", "box"); sgSay(); return; }
+  const H = HANT_PAGE && window.PlacettaHant; if (H && H.load) await H.load().catch(() => {});   // the names of towns, in the page's own script
+  const W = WH || await whLoad(); if (!W || sg.line !== v) return;
+  const r = W.read(v), k = r.kind || (!r.named && sg.mine ? W.read(sg.name).kind : ""), kind = k && mnIdx.kinds.findIndex(x => x[0] === k), c = whCity(r); if (!sg.mine && r.name !== sg.name) sgWrite(r.name, "box");
+  Object.assign(sg, {at: r.place, what: r.named || (k ? mnIdx.kinds[kind].slice(1, 3) : null), other: r.other || (!!r.name && !r.named), n: 0, k: 0, wait: false}); if (!c || !k || !c[4].includes(kind)) { sgSay(); return; }
+  sg.wait = true; sgSay(); const j = await fetch("/guides/plan/" + c[0] + ".json").then(x => x.ok ? x.json() : null).catch(() => null), g = j && j.g[k]; if (sg.line !== v) return; if (g) { sg.n = g.f.length; sg.k = g.k; } sg.wait = false; sgSay();
 }
 { const i = sgAt("sgI"), box = sgAt("st-hero"), l = sgAt("sgL"); if (i && box && l) {
   let wait = 0; box.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(() => sgRead(box.value), 90); });
-  i.addEventListener("input", () => { sgWrite(i.value, "hand"); if (/^#n=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); if (sg.city && !mnKind(box.value)) sgRead(box.value); });
+  i.addEventListener("input", () => { sgWrite(i.value, "hand"); if (/^#n=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); if (sg.at && box.value) sgRead(box.value); });
   const open = () => { if (!i.value) sgWrite("", "hand"); track("hero_sign_open", {}); };
   i.addEventListener("focus", open); if (entered(i)) open();
   i.addEventListener("blur", () => { if (!i.value) { sgWrite("", "hand"); if (!sg.mine && box.value) sgRead(box.value); } else track("hero_sign_named", {letters: sgName().length}); });
@@ -2817,11 +2814,17 @@ async function sgRead(v){
   addEventListener("keydown", e => { if (e.key.length !== 1 || e.key === " " || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
     const a = document.activeElement; if (a && a !== document.body) return; if (scrollY > innerHeight * .4 || document.querySelector("dialog[open],[aria-modal=true]:not([hidden])")) return; i.focus({preventScroll: true}); });
   // written before the script was here, kept by the browser, or from the last visit
-  const sent = /^#n=/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)) : null, from = sent && !entered() ? (sent.get("n") || "").trim().slice(0, 40) : "";
-  if (from) { i.value = from; sgWrite(from, "link"); if (sent.get("q")) box.value = sent.get("q").slice(0, 80); track("hero_sign_opened", {}); }
+  const sent = /^#n=/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)) : null, from = sent && !entered() ? (sent.get("n") || "").trim().slice(0, 40) : "", asked = sent && !entered() ? (sent.get("q") || "").trim().slice(0, 80) : "";
+  if (from) { i.value = from; sgWrite(from, "link"); } if (asked) box.value = asked; if (from || asked) track("hero_sign_opened", {});
   let kept = ""; try { kept = localStorage.getItem("placetta-sign") || ""; } catch(e){} if (!i.value && kept && !entered(i)) i.value = kept.slice(0, 40);
   if (i.value && !from) sgWrite(i.value, "hand"); if (box.value) sgRead(box.value);
-  sgAt("sgS").addEventListener("click", sgSend);
+  sgAt("sgS").addEventListener("click", sgSend); sgAt("sgV").addEventListener("click", sgSave); sgAt("sgX").addEventListener("click", () => { sgLogo(null); i.focus({preventScroll: true}); });
+  // a logo: picked (before this script was here, too), dropped on the shop, pasted, or left from the last visit
+  const up = sgAt("sgU"), sec = sgAt("top"), w = l.closest(".sg-w"), pick = () => { const f = up.files && up.files[0]; if (f) sgTake(f, "pick"); up.value = ""; }; up.addEventListener("change", pick); if (up.files && up.files[0]) pick();
+  const held = e => !!e.dataTransfer && [...e.dataTransfer.types].includes("Files"); let out = 0; sec.addEventListener("dragover", e => { if (!held(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; clearTimeout(out); w.classList.add("over"); sgMaker(); });
+  sec.addEventListener("dragleave", () => { clearTimeout(out); out = setTimeout(() => w.classList.remove("over"), 120); }); sec.addEventListener("drop", e => { if (!held(e)) return; e.preventDefault(); w.classList.remove("over"); sgTake(e.dataTransfer.files[0], "drop"); });
+  document.addEventListener("paste", e => { const f = e.clipboardData && [...e.clipboardData.files].find(x => /^image\//.test(x.type)); if (!f || scrollY > innerHeight * .6 || document.querySelector("dialog[open],[aria-modal=true]:not([hidden])")) return; e.preventDefault(); sgTake(f, "paste"); });
+  if (!from) try { const g = JSON.parse(localStorage.getItem("placetta-logo") || "null"); if (g && g.lit && g.ratio > 0) sgLogo(g); } catch(e){}
   addEventListener("resize", () => { l.classList.remove("nw"); l.style.setProperty("--a", "calc(100% + 1.2em)"); sgFit(); }, {passive: true}); if (document.fonts && document.fonts.ready) document.fonts.ready.then(sgFit);
   for (const [id, ev] of [["drVisa", "visa"], ["drFda", "fda"]]) sgAt(id).addEventListener("click", () => track("hero_door", {door: ev}));
   setInterval(drClock, 6e4);
@@ -2835,6 +2838,8 @@ const paperGet = id => paperGot[id] || (paperGot[id] = Promise.all([fetch(`/img/
 function paperSays(){
   const fig = document.getElementById("pap"); if (!fig) return; const q = e => fig.querySelector(e), {id, f, n} = paperNow, name = PAPERS[id][L()];
   q("figcaption span").innerHTML = mnFill(f ? (n ? "pap.one" : "pap.yours") : "pap.n", {f: name, n}); q("figcaption small").textContent = t("pap.light"); q("figcaption small").hidden = !f;
+  // that very form, theirs to fill in, with the store's name on it when they've written one
+  const go = document.getElementById("papGo"); if (go) go.href = drFdaAt("/plan?form=" + id + "&from=home") + (f && f.name ? "#n=" + encodeURIComponent(f.name).replace(/%20/g, "+") : "");
   const im = q("img"), y = q("em span"), ask = q(".ask"); if (im) im.alt = mnFill("pap.alt", {f: name}); if (y) y.textContent = t("pap.sign"); for (const e of fig.querySelectorAll(".ask")) e.textContent = t("pap.name");
 }
 /** Turns to another agency's form, or writes the visitor's words on the one that's there. */
@@ -2848,26 +2853,16 @@ async function paperTurn(id, f, n){
   else { s.classList.add("still"); const box = s.querySelector(".pap-i"), rest = [...box.children].filter(e => e.matches("em,.pap-o")); box.innerHTML = PAPER_DRAW.rows(j, f, w.name); box.append(...rest); }
   paperSays();
 }
-/** The store's name in what they typed, when there is one: the words before the place that aren't a kind of business. */
-const PAPER_PLAIN = "a an the my our new small first second third next opening open shop store place house bar truck location chinese japanese korean thai vietnamese italian mexican indian american asian sushi ramen pho pizza burger taco bbq seafood vegan fried chicken cafe café".split(" ");
-function paperName(text, c){
-  let s = String(text || "").split(/[,@]|\s(?:in|at|near)\s/i)[0].trim();
-  if (c) for (const n of [c[1], c[2]].concat(c[3])) { const at = mnFold(s).indexOf(mnFold(n)); if (at === 0) return ""; if (at > 0) s = s.slice(0, at).trim(); }
-  s = s.replace(/\s+(in|at|near)$/i, "").trim(); if (!/[a-z]/i.test(s) || mnCjk(s.replace(/[À-ÿ’]/g, "")) || s.length > 40) return "";
-  const known = PAPER_PLAIN.concat(...mnIdx.kinds.map(k => k[1].split(/\s+/)), ...Object.values(MN_SYN).map(a => a.join(" ").split(/\s+/)));
-  return s.toLowerCase().split(/\s+/).some(w => !known.some(k => k.startsWith(w))) ? s : "";
-}
-/** The visitor's own words, as a form takes them: their store's name, and the place when it's one of ours. */
-const paperFacts = (text, c, by) => ({name: paperName(text, by || c), city: c ? (c[0] === "new-york-city" ? "New York" : c[1]) : "", st: c ? c[7] : ""});
-const paperOf = (c, k) => { if (!c || c[5] !== "United States") return ""; const food = !k || (mnIdx.kinds.find(x => x[0] === k) || [])[3] === "food", at = PAPER_CITY[c[0]], st = PAPER_STATE[c[7]]; return at && (food || PAPER_ANY.includes(at)) ? at : st || "irs-ss4"; };
+const paperOf = (c, k) => { if (!c || c[5] !== "United States") return ""; const food = !k || (mnIdx.kinds.find(x => x[0] === k) || [])[3] === "food", at = PAPER_CITY[c[0]], st = PAPER_STATE[c[7]]; return at && food ? at : st || "irs-ss4"; };
 /** What they typed, as it's typed. A place abroad, or none yet, leaves the sheet where it is. */
 async function paperTyped(text){
-  // the name on the sign, when an American form can take it (its letters are Latin)
-  const sign = typeof sgName === "function" && /[a-z]/i.test(sgName()) && !mnCjk(sgName().replace(/[À-ÿ’]/g, "")) ? sgName() : "";
+  // a name goes on an American form when its letters are Latin: the one on the sign, or the one in the line
+  const lat = n => (/[a-z]/i.test(n) && !/[^\x00-\x7f]/.test(n.replace(/[À-ÿ’]/g, "")) ? n : ""), sign = typeof sgName === "function" ? lat(sgName()) : "";
   if (!String(text || "").trim()) { paperTurn("lac-health-permit", sign ? {name: sign, city: "", st: ""} : null); return; }
-  if (!mnIdx && !(await mnIndex())) return; const c = mnCity(text), k = mnKind(text), id = paperOf(c, k), f = paperFacts(text, id ? c : null, c); if (sign) f.name = sign;
+  const W = WH || await whLoad(); if (!W) return; const r = W.read(text), c = whCity(r), k = r.kind, at = r.place && r.place.cc === "US" ? r.place : null, id = c ? paperOf(c, k) : at ? PAPER_STATE[at.st] || "irs-ss4" : "";
+  const f = {name: sign || lat(r.name), city: !id || at.wide ? "" : c ? (c[0] === "new-york-city" ? "New York" : c[1]) : at.en.replace(/,.*$/, ""), st: id ? at.st : ""};
   if (!id && !f.name) { if (!c) paperTurn(paperNow.id, paperNow.f && paperNow.f.city ? paperNow.f : null, paperNow.n); return; }
-  const data = id && k ? await fetch("/guides/plan/" + c[0] + ".json").then(r => r.ok ? r.json() : null).catch(() => null) : null, el = document.getElementById("st-hero");
+  const data = c && id && k ? await fetch("/guides/plan/" + c[0] + ".json").then(r => r.ok ? r.json() : null).catch(() => null) : null, el = document.getElementById("st-hero");
   if (el && el.value !== text) return;   // they went on typing while it loaded
   paperTurn(id || paperNow.id, f, data && data.g[k] ? data.g[k].f.length : 0);
 }
@@ -2876,6 +2871,8 @@ async function paperTyped(text){
   el.addEventListener("input", again); if (si) si.addEventListener("input", again); if (el.value || sgName()) again();
   // it is filled in when it's first seen, not behind the visitor's back
   new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); fig.classList.add("go"); } }, {threshold: .35}).observe(fig);
+  const go = document.getElementById("papGo"), fill = how => track("paper_fill", {form: paperNow.id, how, typed: !!(paperNow.f && paperNow.f.name)});
+  if (go) { go.addEventListener("click", () => fill("link")); fig.addEventListener("click", () => { fill("sheet"); location.href = go.href; }); }
 } }
 applyAll(); fitTable(); bindCounters(); setPlay(vPlaying); onScroll(); vWake(); updateResume(); startScene(); renderMap();
 (function signedIn(){
@@ -3206,24 +3203,24 @@ track("page_view", {});
     ["San Francisco", "旧金山", "California", "加利福尼亚州", A("San Francisco"), ["sf", "s f", "san fran", "三藩市"]],
     ["San Jose", "圣何塞", "California", "加利福尼亚州", A("San Jose"), ["silicon valley", "硅谷", "圣荷西"]],
     ["Houston", "休斯顿", "Texas", "得克萨斯州", A("Houston"), ["休士顿"]],
-    ["Seattle", "西雅图", "Washington", "华盛顿州", A("Seattle"), ["bellevue", "贝尔维尤"]],
+    ["Seattle", "西雅图", "Washington", "华盛顿州", A("Seattle"), []],
     ["Chicago", "芝加哥", "Illinois", "伊利诺伊州", A("Chicago"), ["chi", "芝城"]],
-    ["Boston", "波士顿", "Massachusetts", "马萨诸塞州", A("Boston"), ["cambridge", "剑桥"]],
+    ["Boston", "波士顿", "Massachusetts", "马萨诸塞州", A("Boston"), []],
     ["Miami", "迈阿密", "Florida", "佛罗里达州", A("Miami"), ["miami beach", "迈阿密海滩"]],
-    ["Dallas", "达拉斯", "Texas", "得克萨斯州", A("Dallas"), ["plano", "fort worth", "普莱诺"]],
+    ["Dallas", "达拉斯", "Texas", "得克萨斯州", A("Dallas"), []],
     ["Austin", "奥斯汀", "Texas", "得克萨斯州", A("Austin"), []],
     ["Washington, DC", "华盛顿特区", "District of Columbia", "哥伦比亚特区", A("Washington, DC"), ["dc", "d c", "washington dc", "华府"]],
     ["Atlanta", "亚特兰大", "Georgia", "佐治亚州", A("Atlanta"), []],
     ["Philadelphia", "费城", "Pennsylvania", "宾夕法尼亚州", A("Philadelphia"), ["philly"]],
     ["Las Vegas", "拉斯维加斯", "Nevada", "内华达州", A("Las Vegas"), ["vegas", "赌城"]],
-    ["Irvine", "尔湾", "California", "加利福尼亚州", A("Irvine"), ["orange county", "oc", "橙县", "costa mesa"]],
-    ["Phoenix", "凤凰城", "Arizona", "亚利桑那州", A("Phoenix"), ["scottsdale", "tempe"]],
-    ["Jersey City", "泽西市", "New Jersey", "新泽西州", A("Jersey City"), ["edison", "爱迪生"]],
+    ["Irvine", "尔湾", "California", "加利福尼亚州", A("Irvine"), ["orange county", "oc", "橙县"]],
+    ["Phoenix", "凤凰城", "Arizona", "亚利桑那州", A("Phoenix"), []],
+    ["Jersey City", "泽西市", "New Jersey", "新泽西州", A("Jersey City"), []],
     ["Cupertino", "库比蒂诺", "California", "加利福尼亚州", A("Cupertino"), []],
     ["Milpitas", "米尔皮塔斯", "California", "加利福尼亚州", A("Milpitas"), []],
     ["Daly City", "戴利城", "California", "加利福尼亚州", A("Daly City"), []],
     ["San Diego", "圣地亚哥", "California", "加利福尼亚州", A("San Diego"), ["圣迭戈"]],
-    ["Denver", "丹佛", "Colorado", "科罗拉多州", A("Denver"), ["boulder"]],
+    ["Denver", "丹佛", "Colorado", "科罗拉多州", A("Denver"), []],
     ["Nashville", "纳什维尔", "Tennessee", "田纳西州", A("Nashville"), []],
     ["Portland", "波特兰", "Oregon", "俄勒冈州", A("Portland"), []],
     ["Honolulu", "檀香山", "Hawaii", "夏威夷州", A("Honolulu"), ["hawaii", "夏威夷", "火奴鲁鲁"]],
@@ -3255,6 +3252,14 @@ track("page_view", {});
   /* What the list answers to: the place, wherever it stands in the line. "milk tea shop in los" looks for "los", and a pick
      writes the rest of that word and leaves the business alone (until Dec 26 it answered a bare city only, and a pick
      wiped what was typed before it). */
+  /* A place that stands finished at the end of the line is left alone: "Austin, TX", "Miami FL", "Plano". Until Dec 26 the list took
+     "TX" for a city being typed and offered Houston first, so Enter turned "bakery in Austin, TX" into "bakery in Austin, Houston". */
+  function finished(line, head, q){
+    const f = fold(typedZh(q)); if (!f) return false;
+    if (WH) { const p = WH.read(q).place, all = WH.read(line).place; return !!p && !p.wide || !!all && !all.wide && (p ? all.cc === p.cc && (!p.st || p.st === all.st) : all.st.toLowerCase() === f); }
+    // before the reader is here: a city's own name, with its state or without, or a state after a comma
+    return CITIES.some(c => keysOf(c).some(k => k === f || f === k + " " + (ABBR[c[2]] || "") || f === k + " " + fold(c[2]))) || /[,，]\s*$/.test(head) && (f.length === 2 && !/[㐀-鿿]/.test(f) || CITIES.some(c => fold(c[2]) === f || c[3] === f));
+  }
   const cutAt = q => { const m = /^([\s\S]*(?:\b(?:in|at|near)\s+|[,，]\s*))([^,，]*)$/i.exec(q); return m && m[1].trim() ? [m[1], m[2]] : ["", q]; };
   ["st-hero", "st-final"].forEach(id => {
     const inp = document.getElementById(id); if (!inp) return;
@@ -3264,12 +3269,13 @@ track("page_view", {});
     inp.setAttribute("role", "combobox"); inp.setAttribute("aria-autocomplete", "list"); inp.setAttribute("aria-expanded", "false"); inp.setAttribute("aria-controls", box.id);
     let rows = [], act = -1, picked = false;
     function render(){
-      const [, q] = cutAt(inp.value);
+      const [head, q] = cutAt(inp.value), f = fold(typedZh(q));
       // on the first screen it opens for a place being written, not for an empty box: the shop is over it
-      if (hero && !inp.value.trim()) { close(); return; }
+      if (hero && !inp.value.trim() || finished(inp.value, head, q)) { close(); return; }
       rows = q.trim() ? CITIES.map((c, i) => ({c, n: score(q, c), i})).filter(x => x.n > 0).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, hero ? 3 : 6).map(x => x.c) : CITIES.slice(0, hero ? 3 : POPULAR);
       if (!rows.length || (rows.length === 1 && fold(nameOf(rows[0])) === fold(q))) { close(); return; }
-      act = q.trim() ? 0 : -1;
+      // Enter takes the first one only when it is the word being typed, finished ("los": Los Angeles); any other is there to be chosen
+      act = f && (fold(rows[0][0]).startsWith(f) || rows[0][1].startsWith(f)) ? 0 : -1;
       box.innerHTML = (q.trim() ? "" : '<p class="cpkh">' + (zh() ? "热门开店城市" : "Popular places to open") + "</p>") +
         rows.map((c, i) => '<div class="cpko' + (i === act ? " on" : "") + '" role="option" id="' + id + "-o" + i + '" aria-selected="' + (i === act) + '" data-i="' + i + '"><span class="cpki">' + c[4] + '</span><span class="cpkt"><span class="cpkn">' + bold(nameOf(c), q) + '</span><span class="cpks">' + esc(subOf(c)) + "</span></span></div>").join("");
       box.hidden = false; inp.setAttribute("aria-expanded", "true"); paintAct();
@@ -3294,10 +3300,11 @@ track("page_view", {});
     function pick(i){ const c = rows[i]; if (!c) return; inp.value = cutAt(inp.value)[0] + nameOf(c); picked = true; close();
       inp.dispatchEvent(new Event("input", {bubbles: true}));
       if (typeof track === "function") track("city_suggestion_pick", {source: form.dataset.src, city: c[0], typed: !!inp.value}); inp.focus(); }
-    inp.addEventListener("focus", () => { if (!picked) render(); }); if (entered(inp) && !inp.value) render();
+    inp.addEventListener("focus", () => { if (!WH) whLoad().then(() => { if (!box.hidden) render(); }); if (!picked) render(); }); if (entered(inp) && !inp.value) render();
     inp.addEventListener("click", () => { if (box.hidden) render(); });
     inp.addEventListener("input", e => { if (e.isTrusted) { picked = false; render(); } });
     inp.addEventListener("keydown", e => {
+      if (e.isComposing) return;      // an Enter that ends a word in Chinese input is the keyboard's
       if (box.hidden) { if (e.key === "ArrowDown") { render(); e.preventDefault(); } return; }
       if (e.key === "ArrowDown") { act = Math.min(rows.length - 1, act + 1); paintAct(); e.preventDefault(); }
       else if (e.key === "ArrowUp") { act = Math.max(-1, act - 1); paintAct(); e.preventDefault(); }
@@ -3376,7 +3383,7 @@ addEventListener("popstate", () => { const sec = PATH_SEC[location.pathname.repl
     if (!e.isIntersecting) return;
     const g = e.target; o.unobserve(g); g.classList.add("in"); setTimeout(() => g.classList.remove("sg9", "in"), 1400);
   }), { rootMargin: "0px 0px -12% 0px" });
-  document.querySelectorAll(".pt97g, .cm-g, .ck97g, #how .feat, #tsGrid").forEach(g => {
+  document.querySelectorAll(".cm-g, .ck97g, #how .feat, #tsGrid").forEach(g => {
     if (g.getBoundingClientRect().top > innerHeight) { g.classList.add("sg9"); o.observe(g); }
   });
 })();

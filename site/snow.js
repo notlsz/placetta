@@ -255,8 +255,11 @@
       lionV += (-lion * 260 - lionV * 7) * dt; lion = clamp(lion + lionV * dt, -.3, .3);
       if (Math.random() < dt * 1.6 && glints.length < 5) { const L = ledges[Math.random() * ledges.length | 0]; if (L && !L.busy) { const x = Math.random() * L.w, h = at(L, x); if (h > 6) glints.push({ x: L.x + x, y: L.y + drop(L, x) - h * rnd(.35, .85), t: 0, r: rnd(2.6, 4.6) }); } }
       for (const q of glints) q.t += dt * 1.9; glints = glints.filter(q => q.t < 1);
-      if (run) ski(dt, now); else if (now > next && runs < 3 && !pale && card && card.ride && !typing()) go(card);   // over the plan she is already on its path
+      if (run) ski(dt, now); else if (now > next && runs < 3 && card && card.ride && !typing() && (!pale || arriving())) go(card);   // over the plan she is already on its path
     }
+    /** The card has its own place on the page since 2026-12-26 (the eight forms stand between it and the hero): she comes while its top edge
+        is coming up the window, with room over it for the jump, and not once the plan under it has the visitor. */
+    const arriving = () => { const t = stage.getBoundingClientRect().top; return t > 130 && t < innerHeight - 90; };
     const typing = () => ledges.some(L => L.el !== stage && L.el.contains(document.activeElement));
     let lionAt = null;
     function drawFront() {
@@ -302,7 +305,7 @@
         const n = Math.min(8, Math.ceil(Math.abs(dx) / 14)); for (let i = 1; i <= n; i++) sweep(ptr.x + dx * i / n, y, dx); } ptr = { x, y }; };
     const press = e => { hit = false; ptr = { x: px(e), y: py(e) }; if (!run || !on) return; const h = her(); if (Math.hypot(ptr.x - h.x, ptr.y - h.y) < K() * 1.5 && !(e.target.closest && e.target.closest("a,button,input,select,textarea,label"))) { run.hit = .4; puff(h.x, run.y, 0, -110, 16, 30); count("snow_odelia"); hit = true; } };
     // on the click, not the press: the browser moves the cursor out of any box when a press lands on the page
-    const click = () => { if (!hit) return; hit = false; const t = pick(o.target); if (t) t.focus({ preventScroll: true }); };
+    const click = () => { if (!hit) return; hit = false; const t = pick(o.target); if (!t) return; t.focus({ preventScroll: true }); const b = t.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) t.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };   // the box she stands for, brought back into sight
     const enter = e => { for (const L of ledges) if (L.el !== stage && L.el.contains(e.target) || o.fixed && L.el.contains(e.target)) slide(L); wake(); };
     const leave = () => { for (const L of ledges) if (L.busy && !L.off && !L.el.contains(document.activeElement)) L.busy = false; };
     const outs = []; const listen = (t, n, f, q) => { t.addEventListener(n, f, q); outs.push(() => t.removeEventListener(n, f, q)); };

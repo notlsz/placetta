@@ -143,8 +143,8 @@ export const NY_CA_FORMS: OfficialForm[] = [
   {
     id: "ca-ftb-3522", form: "FTB 3522", title: B("LLC annual tax ($800)", "LLC 年度税（800 美元）"),
     agency: B("California Franchise Tax Board", "加州特许经营税务委员会"), level: "state", where: "CA", segments: ALL, method: "online", order: 88,
-    how: B("Paid every year by every LLC registered or doing business in California.", "所有在加州注册或经营的 LLC 每年缴纳。"),
-    url: "https://www.ftb.ca.gov/pay/", pdf: "https://www.ftb.ca.gov/forms/2026/2026-3522.pdf", info: "https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html",
+    how: B("Paid every year by every LLC registered or doing business in California, online or with the voucher for that tax year. An LLC formed on or after December 17 owes its first tax for the next year.", "所有在加州注册或经营的 LLC 每年缴纳，可在线付款，或随该税务年度的缴款单付款。12 月 17 日及以后成立的 LLC，首次缴纳的是下一年的税。"),
+    url: "https://www.ftb.ca.gov/pay/", pdf: "https://www.ftb.ca.gov/forms/2026/2026-3522.pdf", year: 2026, info: "https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html",
     fee: 800, renews: B("Every year, by the 15th day of the 4th month of the tax year.", "每年税务年度第 4 个月 15 日前。"), checked: "page", fields: [],
   },
   {

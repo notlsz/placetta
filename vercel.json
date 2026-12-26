@@ -219,6 +219,16 @@
       "permanent": true
     },
     {
+      "source": "/ein",
+      "destination": "/plan?form=irs-ss4",
+      "permanent": false
+    },
+    {
+      "source": "/zh/ein",
+      "destination": "/zh/plan?form=irs-ss4",
+      "permanent": false
+    },
+    {
       "source": "/giftcards",
       "destination": "/giftcards.html",
       "permanent": true
@@ -837,6 +847,33 @@
     },
     {
       "source": "/ref.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/where.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/where.txt",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/sign.js",
       "headers": [
         {
           "key": "Cache-Control",

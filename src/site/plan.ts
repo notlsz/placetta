@@ -7,21 +7,59 @@
    the same plan. The picture is front.ts's. Every word is the page's own (data-w): no Chinese is written in this file. */
 import { qrMatrix } from "../qr.ts";
 import { poster, square, PIECES, type Foot, type Look } from "./front.ts";
-import { an, down, frontOf, inHant, lineOf, monthSay, months, read, short, SIGNS, tidyName, write, type City, type Plan, type Row } from "./planLink.ts";
+import { an, cityIn, down, frontOf, inHant, lineOf, monthSay, months, read, short, SIGNS, tidyName, write, type City, type Country, type Plan, type Row } from "./planLink.ts";
 import { fixEmail, tidyEmail } from "../emailFix.ts";
+import type { Place } from "../once/facts.ts";
+import { yearNeeded } from "../once/year.ts";
 
 type Words = Record<string, string>;
 type Lists = { month: string; mon: string[] | null; short: string[] | null; colors: string[]; wall: [string, string]; wallm: [string, string]; wallo: [string, string]; call: Record<string, string> };
-type Index = { d: string; cities: [string, string, string, string[], number[], string, string, string, string][]; kinds: [string, string, string, ...string[]][] };
+type Index = { d: string; cities: [string, string, string, string[], number[], string, string, string, string, string?][]; kinds: [string, string, string, ...string[]][] };
 type W = Window & { dataLayer?: unknown[]; plIds?: () => { sid?: string; vid?: string } };
 
-const root = document.querySelector<HTMLElement>("[data-plan]");
-if (root) start(root);
+const root = document.querySelector<HTMLElement>("[data-plan]"), lone = /[?&]form=([a-z0-9-]{3,60})(?:&|$)/.exec(location.search)?.[1];
+if (root) { if (lone) alone(root, lone); else start(root); }
+
+/** The forms and their page (desk.ts), loaded when somebody reaches for them and never before. */
+type Desk = { open: (o: import("./desk.ts").Opening) => void; one: (id: string, lang: "en" | "zh" | "hant") => Promise<{ form: import("./desk.ts").Opening["forms"][number]; at: Place } | null>; close: () => void; warm: (list: { id: string; web?: boolean }[]) => void };
+function deskFrom(R: HTMLElement): () => Promise<Desk> {
+  let desk: Promise<Desk> | null = null;
+  return () => (desk ??= new Promise<Desk>((ok, no) => { const s = document.createElement("script"), c = document.createElement("link"), end = () => { const d = (window as { placettaOnce?: Desk }).placettaOnce; if (d) ok(d); else fail(); }, fail = () => { desk = null; s.remove(); no(new Error("desk")); }; c.rel = "stylesheet"; c.href = R.dataset.deskCss!; s.src = R.dataset.desk!; s.onload = () => { if (c.sheet) end(); else { c.onload = end; c.onerror = fail; } }; s.onerror = fail; document.head.append(c, s); }));
+}
+function toData(event: string, more: object = {}): void { try { ((window as W).dataLayer ??= []).push({ event, lang: document.documentElement.lang, ts: Date.now(), ...more }); } catch { /* counting never stops the page */ } }
+
+/** Whether a filing's paper is the one a new store needs today: a paper that is one year's stops being it when the next year's is owed, before that one is out. */
+const now = (r: Row): boolean => !r[6].yr || yearNeeded(r[6].o!, new Date()) === r[6].yr;
+
+/** /plan?form=ca-llc-1, from that form's own guide page (scripts/build-guides.mts) or from a friend: the one form, filled in from a few questions, and
+ *  nothing of a plan behind it. Closing it goes back to the page of ours it was opened from, else to the form's guide; "Have Odelia file it" goes to the guide's request box, with what it asks
+ *  filled in for them to send (scripts/guides.js). */
+function alone(R: HTMLElement, id: string): void {
+  const l = +R.dataset.l! as 0 | 1, hant = R.dataset.hant === "1", lang = hant ? "hant" : l ? "zh" : "en", own = location.pathname.replace(/\/plan(?:\.html)?\/?$/, ""), home = `/guides${own}/forms/${id}`, get = <T>(u: string) => fetch(u).then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(new Error(u)))), desk = deskFrom(R);
+  let ours = false, going = false; try { ours = new URL(document.referrer).origin === location.origin; } catch { /* they came straight here */ }
+  document.documentElement.classList.add("pn-one");
+  desk().then(async (d) => {
+    const x = await d.one(id, lang); if (!x) { location.replace(own + "/plan"); return; } document.title = `${x.form.name} | Placetta`;
+    d.open({
+      lang, city: "", kind: "", forms: [x.form], name: read("", location.hash).name, hire: home + "#get-plan", link: `https://www.placetta.com${location.pathname}?form=${id}`, track: toData, named: () => undefined,
+      shut: () => { if (going) return; if (ours && history.length > 1) history.back(); else location.replace(home); },
+      hired: (t, at) => { going = true; try { sessionStorage.setItem("placetta-ask", JSON.stringify({ at: Date.now(), company: t.a.brand || t.a.legal || "", address: at || t.place.city, email: t.a.email ?? "", forms: { city: t.place.city, ...t } })); } catch { /* they type it there */ } location.href = home + "#get-plan"; },
+      // the rest of what a store like theirs files, in its own city's plan when there is one
+      one: { at: x.at, form: (it) => `${own}/plan?form=${it}`, rest: async (kind, town, st) => {
+        const i = await get<Index>(`/guides/plan/index${hant ? ".hant" : ""}.json`), k = i.kinds.find((y) => y[0] === kind), t = town.trim().toLowerCase(), c = t ? i.cities.find((y) => y[5] === i.cities[0][5] && y[7] === st && (y[1].toLowerCase() === t || y[1].toLowerCase().replace(/ city$/, "") === t || y[3].includes(t))) : undefined;
+        const href = `${own}/plan?${[k && `kind=${kind}`, c && `city=${c[0]}`, "from=form"].filter(Boolean).join("&")}`; if (!k || !c) return { href, ...(c ? { c: c[1 + l] as string } : {}) };
+        const j = cityIn(await get<City | Country>(`/guides/plan/${c[9] ?? c[0]}.json`), c[0]), g = j?.g[kind]; if (!j || !g) return { href: href.replace(/kind=[^&]*&/, ""), c: c[1 + l] as string }; const rows = g.f.map((n) => j.f[n]), more = new Set(rows.filter((r) => r[6].o && !r[6].q && r[6].o !== id && now(r)).map((r) => r[6].o)).size;
+        return { href: more ? href.replace("from=form", "forms=1&from=form") : href, k: l ? k[1 + l] : `${an(k[1]) === "an" ? "An" : "A"} ${k[1]}`, c: c[1 + l] as string, n: rows.length, m: more };
+      } },
+    });
+    document.documentElement.classList.remove("pn-one");
+  }).catch(() => location.replace(home));
+}
 
 function start(R: HTMLElement): void {
-  const $ = <T extends HTMLElement = HTMLElement>(q: string) => R.querySelector<T>(q)!, l = +R.dataset.l! as 0 | 1, zh = l === 1, hant = R.dataset.hant === "1", w = JSON.parse(R.dataset.w!) as Words, ws = w as unknown as Lists, first = JSON.parse(R.dataset.first!) as { kinds: string[]; cities: string[] };
+  const $ = <T extends HTMLElement = HTMLElement>(q: string) => R.querySelector<T>(q)!, l = +R.dataset.l! as 0 | 1, zh = l === 1, hant = R.dataset.hant === "1", w = JSON.parse(R.dataset.w!) as Words, ws = w as unknown as Lists, first = JSON.parse(R.dataset.first!) as { kinds: string[]; cities: string[]; us: string[] };
   const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!), put = (s: string, o: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in o ? String(o[k]) : m)), cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-  const track = (event: string, more: object = {}) => { try { ((window as W).dataLayer ??= []).push({ event, lang: document.documentElement.lang, ts: Date.now(), ...more }); } catch { /* counting never stops the page */ } };
+  const track = toData;
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches, wechat = /MicroMessenger/i.test(navigator.userAgent);
   const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* a private window: the address still has it */ } } };
 
@@ -38,16 +76,18 @@ function start(R: HTMLElement): void {
   const kindName = () => { const k = kindOf(); return k ? ws.call[k[0]] ?? k[1 + l] : ""; }, cityName = () => cityOf()?.[1 + l] as string ?? "";
   const plan = () => (city && P.kind ? city.g[P.kind] : undefined), rows = () => { const g = plan(); return g ? g.f.map((n) => city!.f[n]) : []; }, isDone = (r: Row) => P.done.includes(short(r[6].i)), doneOf = () => rows().filter(isDone).length;
   /** The address says what's on the page, always: whatever way they copy it, it's the plan. */
+  let over = false;   // the forms are open over the plan (desk.ts), and the address says so
   function keep(edit = true): void {
     if (edit && guest) { guest = false; drawGuest(); }
-    h.dataset.store = P.name.trim(); const at = write(P); if (location.search + location.hash !== at) history.replaceState(history.state, "", location.pathname + at); if (!guest && P.kind && P.city) store.set(MINE, at);
+    h.dataset.store = P.name.trim(); const at = write(P, "whole", over); if (location.search + location.hash !== at) history.replaceState(history.state, "", location.pathname + at); if (!guest && P.kind && P.city) store.set(MINE, write(P));
   }
 
   /** The app's own free plan, for what has no ready list here: any business, any place, no account (src/cloud/handoff.ts). */
   const drawn = (line: string) => `/app/?line=${encodeURIComponent(line.slice(0, 140)).replace(/%20/g, "+")}`;
 
-  const cached = new Map<string, Promise<City | null>>();
-  const load = (slug: string) => { let p = cached.get(slug); if (!p) { p = fetch(`/guides/plan/${slug}.json`).then((r) => (r.ok ? (r.json() as Promise<City>) : null)).catch(() => null).then((c) => { if (!c) cached.delete(slug); return c && hant ? inHant(c) : c; }); cached.set(slug, p); } return p; };
+  /** An American city has a file of its own; the rest are in their country's, which the index names (planLink.ts, cityIn). */
+  const cached = new Map<string, Promise<City | null>>(), US = new Set(first.us);
+  const load = (slug: string) => { let p = cached.get(slug); if (!p) { p = (US.has(slug) ? Promise.resolve(slug) : list.then((i) => i?.cities.find((c) => c[0] === slug)?.[9] ?? slug)).then((f) => fetch(`/guides/plan/${f}.json`)).then((r) => (r.ok ? (r.json() as Promise<City | Country>) : null)).then((j) => j && cityIn(j, slug)).catch(() => null).then((c) => { if (!c) cached.delete(slug); return c && hant ? inHant(c) : c; }); cached.set(slug, p); } return p; };
   const list = fetch(`/guides/plan/index${hant ? ".hant" : ""}.json`).then((r) => (r.ok ? (r.json() as Promise<Index>) : null)).catch(() => null);
 
   /* ---------------------------------------------------------------- the picture */
@@ -122,7 +162,7 @@ function start(R: HTMLElement): void {
   const cost = (r: Row) => (r[4] === "See its page" ? `<a href="${esc(r[6].w ?? r[6].u)}" target="_blank" rel="noopener" data-site="fee" aria-label="${esc(`${w.fee}: ${r[l]}. ${w.site}`)}">${price(r[4 + l] as string)}</a>` : price(r[4 + l] as string));
   function row(r: Row, first: boolean): string {
     const m = r[6], id = short(m.i), on = isDone(r), wide = opened === id, fact = (t: string, v?: [string, string]) => (v ? `<div><dt>${t}</dt><dd>${esc(v[l])}</dd></div>` : "");
-    return `<li class="pn-i${on ? " on" : ""}${first ? " now" : ""}${wide ? " wide" : ""}" data-id="${id}"><button type="button" class="pn-tick" role="checkbox" aria-checked="${on}" aria-label="${esc(`${w.done}: ${r[l]}`)}"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="12.25"/><path d="M8.6 14.4l3.7 3.7 7.2-8"/></svg></button><button type="button" class="pn-row" aria-expanded="${wide}" aria-controls="pn-${id}">${first ? `<i>${doneOf() ? w.next : w.first}</i>` : ""}<b>${esc(r[l])}</b><small>${esc(r[2 + l])}</small></button><em${/\d/.test(r[4]) || r[4] === "Free" ? "" : ' class="soft"'}>${cost(r)}</em><div class="pn-more" id="pn-${id}"${wide ? "" : " hidden"}>${m.p ? `<p>${esc(m.p[l])}</p>` : ""}<dl>${fact(w.fee, m.n)}${fact(w.takes, m.t)}${fact(w.renews, m.r)}${fact(w.how, m.m)}</dl><p class="pn-links">${m.w && m.m?.[0] !== "Nothing to file" ? `<a href="${esc(m.u)}" target="_blank" rel="noopener" data-site="file">${/\.pdf$/i.test(m.u) ? w.form : w.file}</a>` : ""}<a href="${esc(m.w ?? m.u)}" target="_blank" rel="noopener" data-site="page">${w.site}</a><a href="/guides/${!zh ? "" : hant && !m.s ? "zh-hant/" : "zh/"}forms/${esc(m.i)}.html${hant && m.s ? "#script=hant" : ""}" data-fill>${w.fill}</a></p>${PAPER[m.i] ? `<figure class="pap pn-pap" data-paper="${esc(m.i)}"></figure>` : ""}</div></li>`;
+    return `<li class="pn-i${on ? " on" : ""}${first ? " now" : ""}${wide ? " wide" : ""}" data-id="${id}"><button type="button" class="pn-tick" role="checkbox" aria-checked="${on}" aria-label="${esc(`${w.done}: ${r[l]}`)}"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="12.25"/><path d="M8.6 14.4l3.7 3.7 7.2-8"/></svg></button><button type="button" class="pn-row" aria-expanded="${wide}" aria-controls="pn-${id}">${first ? `<i>${doneOf() ? w.next : w.first}</i>` : ""}<b>${esc(r[l])}</b><small>${esc(r[2 + l])}</small></button><em${/\d/.test(r[4]) || r[4] === "Free" ? "" : ' class="soft"'}>${cost(r)}</em><div class="pn-more" id="pn-${id}"${wide ? "" : " hidden"}>${m.p ? `<p>${esc(m.p[l])}</p>` : ""}<dl>${fact(w.fee, m.n)}${fact(w.takes, m.t)}${fact(w.renews, m.r)}${fact(w.how, m.m)}</dl><p class="pn-links">${m.w && m.m?.[0] !== "Nothing to file" ? `<a href="${esc(m.u)}" target="_blank" rel="noopener" data-site="file">${/\.pdf$/i.test(m.u) ? w.form : w.file}</a>` : ""}<a href="${esc(m.w ?? m.u)}" target="_blank" rel="noopener" data-site="page">${w.site}</a><a href="/guides/${!zh ? "" : hant && !m.s ? "zh-hant/" : "zh/"}forms/${esc(m.i)}.html${hant && m.s ? "#script=hant" : ""}" data-fill>${w.fill}</a></p>${m.o ? `<button type="button" class="gv-btn gv-ghost pn-here" data-once="${esc(m.o)}">${m.q ? w.onceans : w.oncerow}</button>` : ""}${PAPER[m.i] ? `<figure class="pap pn-pap" data-paper="${esc(m.i)}"></figure>` : ""}</div></li>`;
   }
 
   /* the agency's own form with their store on it. Seventeen are pictures with a place for every answer (site/img/paper,
@@ -150,12 +190,30 @@ function start(R: HTMLElement): void {
   function draw(): void {
     const g = plan(), k = kindOf(), c = cityOf(); if (!g || !k || !c || !city) return; heading();
     const [, m, d] = city.d.split("-").map(Number), day = put(w.day, { M: ws.mon ? ws.mon[m - 1] : "", m, d }); $("[data-src]").innerHTML = `${esc(put(w.src, { d: day }))} <a href="${esc(g.u[l])}">${esc(w.guide)}</a>`;
-    drawRows(); drawMine(); drawGuest(); document.title = `${P.name.trim() ? P.name.trim() + ", " : ""}${put(zh ? w.h : `${cap(kindName())} in {c}`, { a: "", k: kindName(), c: cityName() })} | Placetta`;
+    drawRows(); drawMine(); drawGuest(); drawOnce(); document.title = `${P.name.trim() ? P.name.trim() + ", " : ""}${put(zh ? w.h : `${cap(kindName())} in {c}`, { a: "", k: kindName(), c: cityName() })} | Placetta`;
     const go = `/start?kind=${P.kind}&city=${P.city}&lang=${zh ? "zh" : "en"}${hant ? "#script=hant" : ""}`; for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-hire]")) a.href = go;
   }
 
+  /* ---------------------------------------------------------------- the agencies' own forms, filled in from one set of answers
+     (desk.ts). It and the forms load when somebody reaches for them, and what's typed stays there */
+  const toFill = () => rows().filter((r, n, all) => r[6].o && all.findIndex((x) => x[6].o === r[6].o) === n), getDesk = deskFrom(R);
+  function drawOnce(): void { const all = toFill().filter(now), web = all.filter((r) => r[6].q).length, n = all.length - web; for (const b of document.querySelectorAll<HTMLElement>("[data-once='']")) { b.hidden = !n; const t = b.querySelector("span") ?? b; t.textContent = n === 1 ? w.oncego1 : w.oncego; } $("[data-oncec]").hidden = !n; $("[data-oncep]").textContent = put(n === 1 ? w.oncep1 : n === 2 ? w.oncep2 : w.oncep, { n }) + (web ? put(web === 1 ? w.oncem1 : w.oncem, { n: web }) : "") + w.oncef; document.querySelector<HTMLElement>("[data-bar] [data-hire]")!.hidden = n > 0; }
+  /** Opening them is a step in the browser's own history, so Back closes them and stays on the plan. */
+  const asked = () => /[?&]forms=1(?:&|$)/.test(location.search);
+  async function once(b?: HTMLElement): Promise<void> {
+    const from = b?.dataset.once || undefined, c = cityOf(); if (over || !c || !toFill().length) return; b?.classList.add("busy"); track("plan_once", { from: b ? from ?? "plan" : "link", forms: toFill().length });
+    try {
+      const d = await getDesk(); if (over) return; if (asked()) history.replaceState(null, "", location.href); else history.pushState({ once: 1 }, "", location.pathname + write(P, "whole", true)); over = true;
+      d.open({ lang: hant ? "hant" : zh ? "zh" : "en", city: P.city, kind: P.kind, from, forms: toFill().map((r) => { const m = r[6], online = /online|portal/i.test(m.m?.[0] ?? ""); return { id: m.o!, name: r[l], by: r[2 + l] as string, how: m.m?.[l] ?? "", fee: r[4 + l] as string, url: online ? m.u : m.w ?? m.u, online, web: !!m.q, yr: m.yr }; }), name: guest ? "" : P.name.trim(), hire: document.querySelector<HTMLAnchorElement>("[data-hire]")!.href, link: `${HOME}${location.pathname}?kind=${P.kind}&city=${P.city}&from=once`, track, hired: (typed) => { hire({ city: c[1], ...typed }); },
+        named: (n) => { if (guest || !n || n === P.name.trim()) return; P.name = tidyName(n); keep(); drawMine(); paint(); paper(); },
+        shut: () => { if (!over) return; if ((history.state as { once?: 1 } | null)?.once) history.back(); else { over = false; keep(false); } } });
+    } catch { if (over && !document.querySelector(".dk[open]")) { over = false; keep(false); } /* the page is as it was, and the button can be pressed again */ } finally { b?.classList.remove("busy"); }
+  }
+  for (const b of document.querySelectorAll<HTMLElement>("[data-once]")) b.addEventListener("click", () => { once(b); });
+  document.addEventListener("pointerover", (e) => { if ((e.target as HTMLElement).closest?.("[data-once]")) getDesk().then((d) => d.warm(toFill().map((r) => ({ id: r[6].o!, web: !!r[6].q })))).catch(() => undefined); }, { passive: true });
+
   R.addEventListener("click", (e) => {
-    const t = e.target as HTMLElement, li = t.closest<HTMLElement>(".pn-i"); if (!li) return; const id = li.dataset.id!;
+    const t = e.target as HTMLElement, li = t.closest<HTMLElement>(".pn-i"); if (!li) return; const here = t.closest<HTMLElement>(".pn-here"); if (here) { once(here); return; } const id = li.dataset.id!;
     if (t.closest(".pn-tick")) { tick(id); return; }
     const out = t.closest<HTMLElement>("[data-site]"); if (out) track("plan_site", { id, to: out.dataset.site }); if (t.closest(".pn-row")) { opened = opened === id ? "-" : id; if (opened === id) track("plan_open", { id }); for (const x of R.querySelectorAll<HTMLElement>(".pn-i")) { const on = x.dataset.id === opened; x.classList.toggle("wide", on); x.querySelector(".pn-row")!.setAttribute("aria-expanded", String(on)); x.querySelector<HTMLElement>(".pn-more")!.hidden = !on; } paper(); }
   });
@@ -213,10 +271,12 @@ function start(R: HTMLElement): void {
   /** The line that opened this plan from the home page (site/landing.js, startPlan), while it is still this plan's. */
   const typed = (): string => { try { const t = JSON.parse(store.get("placetta-typed") ?? "null") as { v: string; kind: string; city: string; at: number } | null; return t && t.kind === P.kind && t.city === P.city && Date.now() - t.at < 864e5 ? String(t.v).slice(0, 160) : ""; } catch { return ""; } };
   /** What the pay page and the app read when they get there: the business, the city, and the name on the sign. */
-  const hand = (email = "") => { const k = kindOf(), c = cityOf(); if (!k || !c) return ""; const us = c[5] === "United States", line = lineOf(typed(), [k[1], k[2]], c, zh); let was: object = {}; try { was = JSON.parse(store.get(HAND) ?? "{}") as object; } catch { /* starts new */ }
+  const hand = (email = "", forms?: object) => { const k = kindOf(), c = cityOf(); if (!k || !c) return ""; const us = c[5] === "United States", line = lineOf(typed(), [k[1], k[2]], c, zh); let was: { line?: string; forms?: object } = {}; try { was = JSON.parse(store.get(HAND) ?? "{}") as typeof was; } catch { /* starts new */ }
     // near and sell are what a guide they came from was about: this plan's own line says both, and it may be another by now
-    store.set(HAND, JSON.stringify({ email: "", ...was, ...(email ? { email } : {}), v: 1, at: Date.now(), plang: zh ? "zh" : "en", company: P.name.trim(), market: c[1] + (us && c[7] && !c[1].endsWith(c[7]) ? `, ${c[7]}` : ""), near: "", sell: "", line })); return line; };
-  for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-hire]")) a.addEventListener("click", () => { hand(); store.set(KEEP, JSON.stringify({ v: 1, at: Date.now(), kind: P.kind, city: P.city, typed: typed() })); track("plan_start", { kind: P.kind, city: P.city, done: doneOf() }); });
+    store.set(HAND, JSON.stringify({ email: "", ...was, ...(email ? { email } : {}), v: 1, at: Date.now(), plang: zh ? "zh" : "en", company: P.name.trim(), market: c[1] + (us && c[7] && !c[1].endsWith(c[7]) ? `, ${c[7]}` : ""), near: "", sell: "", line, forms: forms ?? (was.line === line ? was.forms : undefined) })); return line; };
+  /** forms: what they typed on its forms, when it's from there that they ask for Odelia (src/once/hand.ts). */
+  const hire = (forms?: object) => { hand("", forms); store.set(KEEP, JSON.stringify({ v: 1, at: Date.now(), kind: P.kind, city: P.city, typed: typed() })); track("plan_start", { kind: P.kind, city: P.city, done: doneOf() }); };
+  for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-hire]")) a.addEventListener("click", () => hire());
   const form = $<HTMLFormElement>("[data-keep]"), box = $<HTMLInputElement>("[data-contact]"), told = $("[data-said]"), leads = JSON.parse(R.dataset.leads!) as { url: string; key: string; table: string }; let slipped = "";
   const tell = (t: string, bad = false) => { told.textContent = t; told.hidden = false; told.classList.toggle("bad", bad); };
   /** The team hears of a request the minute it's saved (supabase/functions/intent): it is sent the saved row's id and reads
@@ -253,8 +313,13 @@ function start(R: HTMLElement): void {
     if (top) { scrollTo({ top: 0, behavior: "auto" }); if (!where.hidden && matchMedia("(pointer: fine)").matches) find.focus({ preventScroll: true }); else h.focus({ preventScroll: true }); }
   }
   function failed(): void { document.documentElement.classList.remove("pn-has"); h.textContent = w.fail; ask.hidden = true; const s = $("[data-sub]"); s.hidden = false; s.innerHTML = `<button type="button" class="gv-btn">${esc(w.again)}</button>`; s.querySelector("button")!.addEventListener("click", () => location.reload()); }
-  addEventListener("popstate", () => { P = read(location.search, location.hash); opened = ""; show(false); });
+  addEventListener("popstate", () => {
+    if (over) { over = false; getDesk().then((d) => d.close()).catch(() => undefined); keep(false); return; }
+    P = read(location.search, location.hash); opened = ""; show(false).then(link);
+  });
+  /** An address that says forms=1 opens on them (a reload, WeChat's "open in browser", a link sent to somebody). */
+  const link = () => { if (!asked()) return; if (toFill().length) once(); else keep(false); };
   // where they came from and what they typed there were for this visit: they aren't part of the plan's address
   // everything the first screen needs is asked for at once, not one after the other
-  if (P.city) load(P.city); if (P.kind && P.city) photo(ways()[0]); keep(false); show(false);
+  if (P.city) load(P.city); if (P.kind && P.city) photo(ways()[0]); over = asked(); keep(false); over = false; show(false).then(link);
 }

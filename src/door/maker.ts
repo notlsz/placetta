@@ -1,11 +1,15 @@
-import { applies, ISSUED, MAKER, PAPERS, SHELVES, SPOTS, SPOTS_SHORT, type PaperId, type Sells } from "./data";
+import { applies, ISSUED, MAKER, PAPERS, SELL_PICS, SHELVES, SPOT_PICS, SPOTS, SPOTS_SHORT, type PaperId, type Sells, type T } from "./data";
 import { dial, doorLink, pack, placeOf, pretty, unpack, type Contact, type Door } from "./link";
 import { drawSign, H, PAINTS, signFonts, W } from "./sign";
 import { el, icon, line, paperName, type Kid, type Lang } from "./view";
 
 /* Making the sign: the shop's name, who it calls, and where each paper is, one tap each. The sign beside it is the sign:
-   the awning takes the name as it's typed and the code changes with every answer. The same maker on the website
-   (placetta.com/door) and in the app, where it starts from what the store already told us.
+   the door takes the name as it's typed and the code changes with every answer. The same maker on the website
+   (placetta.com/door) and in the app, where it starts from what the store already told us. On the website it is one
+   sentence with four blanks (site/book.css, the founder, 2026-12-26: "interactive fill in the blank children's books … as few
+   items as possible", and "more professional not like a childrens toy"), and a choice each for what the shop sells and where
+   its papers are. Anything
+   more, a second person to call or one paper kept somewhere else, waits under it until it's wanted.
 
    What's typed goes into the code and stays with whoever typed it: this file sends nothing anywhere. */
 
@@ -36,13 +40,15 @@ export const cityIn = (address: string): string => { const p = address.split(","
 /** One sign as a picture, three times its size on the screen: 288 dots to the inch on letter paper. */
 export const signPicture = (d: Door, paint: string, hant = false): Promise<Blob> => new Promise((ok, no) => { const c = document.createElement("canvas"); void signFonts().then(() => { drawSign(c, d, { paint, hant, scale: 3 }); c.toBlob(b => (b ? ok(b) : no(new Error("no picture"))), "image/png"); }); });
 
-export type MakerOpts = { lang: Lang; shop?: Shop; /** the sign goes here instead of beside the questions (the app's desk) */ side?: HTMLElement; /** the page says what's ready itself */ quiet?: boolean; onChange?: (s: Shop) => void; /** what was done, by name only: "print", "save", "send", "get" */ onDo?: (what: string) => void; /** where the papers they don't have are got */ getHref?: (s: Shop, papers: PaperId[]) => string; onGet?: (s: Shop, papers: PaperId[]) => void };
+export type MakerOpts = { lang: Lang; shop?: Shop; /** the sign goes here instead of beside the questions (the app's desk) */ side?: HTMLElement; /** the page says what's ready itself */ quiet?: boolean; /** the questions as one sentence, on the left page of an open book, the sign on the right one */ book?: boolean; onChange?: (s: Shop) => void; /** what was done, by name only: "print", "save", "send", "get" */ onDo?: (what: string) => void; /** where the papers they don't have are got */ getHref?: (s: Shop, papers: PaperId[]) => string; onGet?: (s: Shop, papers: PaperId[]) => void };
 
 export function mountMaker(root: HTMLElement, o: MakerOpts) {
   let shop = o.shop ?? NEW_SHOP, lang = o.lang, wait = 0, gone = false; const opened = new Set<string>(["health"]);
   const L = (x: (typeof MAKER)["name"], more?: Record<string, string>) => line(x, lang, shop.boss.find(b => b.name.trim())?.name.trim() ?? "", more), uid = `dm${Math.random().toString(36).slice(2, 7)}`;
   const box = el("div", "dm"), form = el("div", "dm-form"), side = el("div", "dm-side"), canvas = el("canvas", "dm-sign", [], { width: W, height: H, role: "img" });
-  if (o.side) { const b = el("div", "dm dm-alone", side); box.classList.add("dm-only"); box.append(form); root.append(box); o.side.append(b); } else { box.append(form, side); root.append(box); }
+  const rest = el("div", "dm-rest"), fits: (() => void)[] = [], pen = document.createElement("canvas").getContext("2d");
+  if (o.book) { box.classList.add("dm-bk"); form.classList.add("bk-p", "bk-p1"); side.classList.add("bk-p", "bk-p2"); box.append(el("div", "bk", el("div", "bk-in", [form, side])), rest); root.append(box); new ResizeObserver(() => fits.forEach(f => f())).observe(form); }
+  else if (o.side) { const b = el("div", "dm dm-alone", side); box.classList.add("dm-only"); box.append(form); root.append(box); o.side.append(b); } else { box.append(form, side); root.append(box); }
 
   const put = (x: Partial<Shop>, redraw = false) => { shop = { ...shop, ...x }; o.onChange?.(shop); if (redraw) draw(); else { ready(); paint(); } };
   const named = () => ({ ...doorOf(shop), store: shop.store.trim() || L(MAKER.yours) });
@@ -70,6 +76,53 @@ export function mountMaker(root: HTMLElement, o: MakerOpts) {
     return el("fieldset", "dm-papers", [el("legend", "", L(MAKER.papers)),
       el("div", "dm-all", [el("span", "", L(MAKER.all)), ...SPOTS.slice(0, LAST).map((s, i) => el("button", "", L(s), { type: "button", onclick: () => { const spots = { ...shop.spots }; for (const p of free) if (!shop.missing.includes(p) && typeof spots[p] !== "string") spots[p] = p === "payroll" ? LAST : i; put({ spots }, true); } }))]),
       ...list.map(x => { const set = x.papers.filter(p => shop.spots[p] !== undefined || shop.missing.includes(p)).length; const d = el("details", "dm-shelf", [el("summary", "", [el("b", "", L(x.name)), el("span", "", `${set} / ${x.papers.length}`), icon("down")]), el("ul", "", x.papers.map(paperRow))], { open: opened.has(x.id) || (x === list[0] && !opened.size) }); d.addEventListener("toggle", () => { if (d.open) opened.add(x.id); else opened.delete(x.id); }); return d; })]); };
+
+  /* ---- the same questions as one sentence (o.book) ---- */
+  // the sentence with its blanks in it, a | for each new line of the page; a blank runs to the margin and keeps the mark after it
+  function told(x: T, blanks: Record<string, () => HTMLElement>) {
+    fits.length = 0;
+    return el("p", "bk-s", line(x, lang, " ").split("|").map(l => el("span", "bk-l", l.split(/((?:[^\s{}]+_)?\{\w+\}[.,，。！：:、]?)/).map((t): Kid => {
+      const m = /^(?:([^{}]+)_)?\{(\w+)\}(.?)$/.exec(t); if (!m) return t.trim() ? el("span", "", t.trim()) : null;
+      return el("span", `bk-nb${{ address: " bk-nw", who: " bk-ns", phone: " bk-nt" }[m[2]] ?? ""}`, [m[1] ? el("span", "", m[1].replace(/_/g, "\u00a0")) : null, blanks[m[2]](), m[3]]);
+    }))));
+  }
+  function blank(cap: T, eg: string, value: string, on: (v: string) => void, at: Record<string, unknown>) {
+    const i = el("input", "", [], { type: "text", autocomplete: "off", spellcheck: "false", size: 1, placeholder: eg, value, ...at }), b = el("label", "bk-b", [i, el("small", "", L(cap))]);
+    // words too long for their blank get a line of their own, then get smaller, and are never cut; while one is being typed in it
+    // stays at 16px or more, the size under which an iPhone zooms the whole page
+    const fit = () => {
+      const nb = b.parentElement; if (!nb || !pen) return; b.classList.toggle("on", !!i.value); nb.classList.remove("own"); i.style.fontSize = "";
+      const c = getComputedStyle(i), px = parseFloat(c.fontSize); pen.font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+      const need = pen.measureText(i.value || eg).width, part = () => (i.clientWidth - px * .5) / need; let r = part(); if (!(r > 0) || r >= 1) return;
+      if (r * px < 18) { nb.classList.add("own"); r = part(); if (r >= 1) return; }
+      // the estimate is a little small: the largest size at which nothing is cut, from there up
+      const low = Math.max((i === document.activeElement ? 16 : 9) / px, r); let k = i.value ? Math.min(1, low * 1.3) : low;
+      do { i.style.fontSize = `${k.toFixed(3)}em`; if (i.scrollWidth <= i.clientWidth) break; k *= .95; } while (k > low);
+      if (k < low) i.style.fontSize = `${low.toFixed(3)}em`;
+    };
+    i.addEventListener("input", () => { on(i.value); fit(); }); for (const e of ["change", "focus", "blur"]) i.addEventListener(e, fit); fits.push(fit); if (value) b.classList.add("on");
+    return b;
+  }
+  const EG = { store: L(MAKER.egStore), address: "88 N First St, San Jose, CA 95113", who: L(MAKER.egWho), phone: "(408) 555-0142" };
+  const setWho = (i: number, x: Partial<Contact>) => put({ boss: people().map((b, n) => (n === i ? { ...b, ...x } : b)) });
+  const whoB = (i: number) => blank(MAKER.capWho, i ? "Sam" : EG.who, people()[i].name, v => setWho(i, { name: v }), { name: `who-${i}`, maxlength: 24, autocapitalize: "words" });
+  const telB = (i: number) => { const b = blank(MAKER.capPhone, i ? "(408) 555-0143" : EG.phone, people()[i].phone, v => setWho(i, { phone: v }), { type: "tel", name: `tel-${i}`, maxlength: 20, inputmode: "tel" }); const t = b.querySelector("input")!; t.addEventListener("blur", () => { if (dial(t.value)) { t.value = pretty(t.value); setWho(i, { phone: t.value }); fits.forEach(f => f()); } }); return b; };
+  function tale() {
+    const list = people(), was = () => shelvesFor(shop).flatMap(x => x.papers).join();
+    const one = told(MAKER.tale, { store: () => blank(MAKER.capStore, EG.store, shop.store, v => put({ store: v }), { name: "shop", maxlength: 48, autocapitalize: "words" }), address: () => blank(MAKER.capAddress, EG.address, shop.address, v => { const b = was(); put({ address: v }); if (was() !== b) below(); }, { name: "address", maxlength: 90, autocapitalize: "words" }), who: () => whoB(0), phone: () => telB(0) }), kept = [...fits];
+    const more = list.slice(1).map((_, n) => { const p = told(MAKER.tale2, { who: () => whoB(n + 1), phone: () => telB(n + 1) }); kept.push(...fits); p.lastElementChild!.append(el("button", "dm-x", icon("x"), { type: "button", "aria-label": L(MAKER.less), onclick: () => put({ boss: people().filter((_x, k) => k !== n + 1) }, true) })); return p; });
+    fits.length = 0; fits.push(...kept);
+    return [one, ...more, list.length < 3 ? el("button", "dm-more", [icon("plus"), el("span", "", L(MAKER.more))], { type: "button", onclick: () => { put({ boss: [...people(), { name: "", phone: "" }] }, true); form.querySelector<HTMLInputElement>(`[name="who-${shop.boss.length - 1}"]`)?.focus(); } }) : null];
+  }
+  const choice = (pic: string, text: string, at: Record<string, unknown>) => el("label", "", [el("input", "", [], at), el("span", "", [el("img", "", [], { src: `/img/3d/${pic}.webp`, alt: "", width: 320, height: 320, loading: "lazy", decoding: "async" }), el("b", "", text)])]);
+  const tray = (legend: T, kids: Kid[], cls = "") => el("fieldset", `bk-tray ${cls}`, [el("legend", "", L(legend)), el("div", "", kids)]);
+  // one press says where all of them are; a paper with a place of its own, or one they don't have, keeps what it has
+  const everywhere = () => { const all = shelvesFor(shop).flatMap(x => x.papers).filter(p => !shop.missing.includes(p) && typeof shop.spots[p] !== "string" && p !== "payroll").map(p => shop.spots[p]); return all.length && all.every(v => v === all[0]) ? all[0] : undefined; };
+  const putAll = (i: number) => { const spots = { ...shop.spots }; for (const p of shelvesFor(shop).flatMap(x => x.papers)) if (!shop.missing.includes(p) && typeof spots[p] !== "string") spots[p] = p === "payroll" ? LAST : i; put({ spots }); below(); };
+  const choices = () => [
+    tray(MAKER.weSell, SELLS.map(x => choice(SELL_PICS[x], L(x === "food" ? MAKER.food : x === "alcohol" ? MAKER.alcohol : MAKER.tobacco), { type: "checkbox", name: x, checked: shop.sells.includes(x), onchange: (e: Event) => { const on = (e.target as HTMLInputElement).checked; put({ sells: SELLS.filter(y => (y === x ? on : shop.sells.includes(y))) }); below(); } })), "dm-3"),
+    tray(MAKER.theyAre, SPOTS_SHORT.map((s, i) => choice(SPOT_PICS[i], L(s), { type: "radio", name: `${uid}-all`, value: i, checked: everywhere() === i, onchange: () => putAll(i) })), "dm-5")];
+  const below = () => rest.replaceChildren(el("details", "dm-each", [el("summary", "", [el("span", "", L(MAKER.each)), icon("down")]), shelves()], { open: !!rest.querySelector<HTMLDetailsElement>(".dm-each")?.open }), card);
 
   /* ---- if someone walked in right now ---- */
   const card = el("section", "dm-now");
@@ -104,7 +157,8 @@ export function mountMaker(root: HTMLElement, o: MakerOpts) {
 
   function draw() {
     if (gone) return;
-    form.replaceChildren(
+    if (o.book) { const parts: (HTMLElement | null)[] = [...tale(), ...choices()]; form.replaceChildren(...parts.filter((x): x is HTMLElement => !!x)); below(); fits.forEach(f => f()); }
+    else form.replaceChildren(
       field(L(MAKER.name), shop.store, v => put({ store: v }), { name: "shop", maxlength: 48, placeholder: "Moonleaf Tea" }),
       field(L(MAKER.address), shop.address, v => { const was = shelvesFor(shop).flatMap(x => x.papers).join(); put({ address: v }); if (shelvesFor(shop).flatMap(x => x.papers).join() !== was) { const f = document.activeElement as HTMLInputElement | null, at = f?.selectionStart ?? null; draw(); const n = form.querySelector<HTMLInputElement>('[name="address"]'); n?.focus(); if (at !== null) n?.setSelectionRange(at, at); } }, { name: "address", maxlength: 90, placeholder: L(MAKER.addressP) }, L(MAKER.addressW)),
       who(),

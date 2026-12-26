@@ -100,7 +100,7 @@ if (!process.argv.includes("--files")) {
     if (!kinds.has(k)) kinds.set(k, u);
   }
   const list = arg("--only") ? arg("--only").split(",") : [...own, ...kinds.values()], WIDTHS = [[320, 568], [390, 844], [506, 994], [768, 1024], [1280, 800]];
-  const found = []; let logos = 0, none = [];
+  const found = [], uneven = []; let logos = 0, menus = 0, none = [];
   const walk = async () => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); await p.route(/^https?:\/\/(?!127\.0\.0\.1)|\.(mp4|webm)(\?|$)/, r => r.abort());
     for (let u; (u = list.shift());) {
@@ -111,6 +111,9 @@ if (!process.argv.includes("--files")) {
         await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
         const r = await p.evaluate(logoFaults).catch(e => ({ logos: 0, faults: [{ fault: "error", who: "", how: e.message, at: [] }] }));
         seen += r.logos; for (const x of r.faults) found.push(`${u} at ${w}: ${x.who} ${x.fault}, ${x.how}`);
+        // the header's other end: the menu's lines stop as far from the screen's edge as the logo starts from the other
+        const ends = w > 1023 ? null : await p.evaluate(() => { const on = q => [...document.querySelectorAll(q)].find(e => e.getClientRects().length), m = on(".mnb"), l = on(":is(header,.hdr,.snav) a svg"); return m && l && [l.getBoundingClientRect().left, innerWidth - 1 - Math.max(...[...m.querySelectorAll("path")].map(e => e.getBoundingClientRect().right))]; }).catch(() => null);
+        if (ends) { menus++; if (Math.abs(ends[0] - ends[1]) > 1.6) uneven.push(`${u} at ${w}: ${ends.map(x => x.toFixed(1)).join(" and ")}`); }
       }
       logos += seen; if (!seen) none.push(u);
     }
@@ -119,6 +122,7 @@ if (!process.argv.includes("--files")) {
   const n = list.length; await Promise.all([walk(), walk()]);
   const short = [...new Set(found)];
   ok(n > (arg("--only") ? 0 : 100) && !short.length, `${n} pages, each at ${WIDTHS.map(w => w[0]).join(", ")}: ${logos.toLocaleString("en-US")} logos, every one whole`, `${short.length} faults\n        ` + short.slice(0, 40).join("\n        "));
+  ok((arg("--only") || menus > 100) && !uneven.length, `${menus} headers on a phone or a tablet: the logo and the menu stand as far from the screen's two edges`, uneven.slice(0, 20).join("\n        "));
   if (none.length) console.log(`     no logo on: ${none.slice(0, 20).join(" ")}${none.length > 20 ? ` and ${none.length - 20} more` : ""}`);
 }
 await b.close(); server.close();

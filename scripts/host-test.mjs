@@ -49,7 +49,7 @@ ok(JSON.stringify(Object.entries(fn).sort()) === JSON.stringify(Object.entries(s
 /* 2. the app's page and what it loads come from one place, so they turn to a new version together */
 const { lines, proxies } = redirectsOf(v), routes = routesOf(proxies, ["yandex_50164332b2bead09.html", "index.html"]);
 const hit = (list, p) => list.some((r) => (r.endsWith("*") ? p.startsWith(r.slice(0, -1)) : r === p)), runs = (p) => hit(routes.include, p) && !hit(routes.exclude, p);
-ok(["/app/", "/app/assets/index-B66XwCEU.js", "/app/data/places-v2.json", "/app/data/admin1/MX.json", "/app/forms/irs-fss4.pdf", "/app/pdfjs/cmaps/x.bcmap", "/", "/visas", "/app-boot.js"].every((p) => !runs(p)), "the app's page, its code, its data and its forms are files: no code of ours answers for them");
+ok(["/app/", "/app/assets/index-B66XwCEU.js", "/app/data/places-v2.json", "/app/data/admin1/MX.json", "/app/forms/irs-fss4-2026-12.pdf", "/app/pdfjs/cmaps/x.bcmap", "/", "/visas", "/app-boot.js"].every((p) => !runs(p)), "the app's page, its code, its data and its forms are files: no code of ours answers for them");
 ok(["/app/stores", "/app/sample", "/app/region.json", "/help/x", "/mcp", "/.well-known/x", "/yandex_50164332b2bead09.html"].every(runs) && !routes.include.includes("/index.html"), "the function still answers a link deeper into the app, the visitor's region, help and the pass-throughs");
 ok(routes.include.length + routes.exclude.length <= 100 && [...routes.include, ...routes.exclude].every((r) => r.length <= 100) && !lines.some((l) => /^\/app\//.test(l)), "within what the host takes, and no redirect stands in the app's way");
 const made = await import("../functions/_generated.js");

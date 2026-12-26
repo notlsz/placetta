@@ -69,8 +69,9 @@ export function alertFor(v: { company?: string | null; domain?: string | null; e
    saved row's id; the row is what is read, never the caller's words. */
 export type Lead = {
   client_id: string; created_at: string; source?: string | null; page_lang?: string | null; market?: string | null; email?: string | null; wechat?: string | null; company?: string | null;
-  answers?: { file?: string | null; name?: string | null; need?: string | null; business?: string | null; city?: string | null;
-    first?: string | null; last?: string | null; role?: string | null; note?: string | null; teams?: number | null; quote?: string | null; kind?: string | null; numbers?: Record<string, number> | null;
+  answers?: { way?: string | null; volume?: string | null; from?: string | null; file?: string | null; name?: string | null; need?: string | null; business?: string | null; city?: string | null;
+    first?: string | null; last?: string | null; role?: string | null; ask?: string | null; note?: string | null; teams?: number | null; quote?: string | null; kind?: string | null; numbers?: Record<string, number> | null;
+    plan?: { state?: string | null; city?: string | null; idea?: string | null } | null;
     place?: string | null; passport?: string | null; open?: string | null; done?: number | null; of?: number | null } | null;
   utm?: Record<string, string> | null; page_url?: string | null; referrer?: string | null;
 };
@@ -82,22 +83,27 @@ export const freshLead = (r: { created_at: string }, now: Date) => { const age =
 const line = (x: unknown, n: number) => String(x ?? "").replace(/[\r\n\t]+/g, " ").trim().slice(0, n);
 
 /* /government, /universities and /nonprofits (2026-12-25): who is asking, what for, and a first reply that asks one thing.
-   The government page has already handed over its quote, so the reply is about the permit type and never the price. */
+   The government page has already handed over its quote, so the reply is about the permit type and never the price.
+   Since 2026-12-26 each page ends in a book that asks three things: who they are, what they'd like, and where to write. On
+   /government what they'd like is the pilot, the page review or a question of their own, and each has its own reply. */
 const ROLE: Record<string, string> = { center: "for an entrepreneurship center", class: "for a class", campus: "for dining, shops or travel", spinout: "for spinouts", team: "for a student team", start: "to start up", place: "to open a place", renew: "to stay current", event: "for an event", travel: "for a team's visas" };
 function groupAsk(r: Lead, zh: boolean): { what: string; body: string; more: string[] } | null {
   const a = r.answers ?? {}, org = line(r.company, 80), role = ROLE[line(a.role, 20)] ?? "", name = [line(a.first, 60), line(a.last, 60)].filter(Boolean).join(" "), n = a.numbers;
-  const more = [...(name ? [`Name: ${name}`] : []), ...(role ? [`What for: ${role}`] : []), ...(a.teams ? [`Teams this term: ${Number(a.teams) || 0}`] : []), ...(n ? [`Their numbers: ${Object.entries(n).map(([k, v]) => `${line(k, 10)} ${Number(v) || 0}`).join(", ")}`] : []), ...(a.note ? [`They wrote: ${line(a.note, 900)}`] : [])];
+  const more = [...(name ? [`Name: ${name}`] : []), ...(role ? [`What for: ${role}`] : []), ...(a.teams ? [`Teams this term: ${Number(a.teams) || 0}`] : []), ...(n ? [`Their numbers: ${Object.entries(n).map(([k, v]) => `${line(k, 10)} ${Number(v) || 0}`).join(", ")}`] : []), ...(a.plan ? [`Plan on the page: ${[a.plan.idea, a.plan.city || a.plan.state].map(x => line(x, 40).replace(/-/g, " ")).filter(Boolean).join(", ")}`] : []), ...(a.note ? [`They wrote: ${line(a.note, 900)}`] : [])];
   if (r.source === "government") {
-    const no = line(a.quote, 20), kind = a.kind === "review" ? "the page review" : "the 90-day pilot";
+    const no = line(a.quote, 20), kind = a.kind === "review" ? "the page review" : "the 90-day pilot", got = zh ? `已收到${org || "您"}的来信。` : `Got your note${org ? ` from ${org}` : ""}.`;
+    if (!no && a.ask === "review") return { what: "a government page review", more, body: zh ? `${got}您想让我们先读哪一页？回复一个链接，我们就定下开始日期。` : `${got} Which page should we read first? Reply with one link, and we'll set a start date.` };
+    if (!no && a.ask === "question") return { what: "an answer, from a government office", more, body: zh ? `${got}您的问题是关于哪种许可的？回复它的清单链接，我们就书面答复您。` : `${got} Which permit type is your question about? Reply with one link to its checklist, and we'll answer in writing.` };
     return { what: no ? `a quote, and has it: ${kind}, ${no}` : "a government pilot", more,
-      body: zh ? `${no ? `您的报价单编号是 ${no}。` : `已收到${org || "您"}的来信。`}您想先从哪种许可开始？回复一个清单链接，我们就定下开始日期。`
-        : `${no ? `Your quote is ${no}.` : `Got your note${org ? ` from ${org}` : ""}.`} Which permit type would you start with? Reply with one link to its checklist, and we'll set a start date.` };
+      body: zh ? `${no ? `您的报价单编号是 ${no}。` : got}您想先从哪种许可开始？回复一个清单链接，我们就定下开始日期。`
+        : `${no ? `Your quote is ${no}.` : got} Which permit type would you start with? Reply with one link to its checklist, and we'll set a start date.` };
   }
   if (r.source === "university") return { what: `a university rate${role ? " " + role : ""}`, more,
-    body: a.role === "center" ? (zh ? `已收到${org || "您"}的来信。这学期大约有多少支学生团队？回复一个数字，我们就把贵中心的价格书面发给您。` : `Got your note${org ? ` from ${org}` : ""}. About how many student teams do you have this term? Reply with the number, and we'll send your center's rate in writing.`)
-      : (zh ? `已收到${org || "您"}的来信。最想先办哪一件？回复一句话，我们就把高校价格书面发给您。` : `Got your note${org ? ` from ${org}` : ""}. What would you like off your desk first? Reply in a line, and we'll send your university rate in writing.`) };
+    body: a.role === "center" ? (zh ? `已收到${org || "您"}的来信。这学期大约有多少支学生团队？回复一个数字，我们就书面确认贵中心的折扣。` : `Got your note${org ? ` from ${org}` : ""}. About how many student teams do you have this term? Reply with the number, and we'll put your center's discount in writing.`)
+      : (zh ? `已收到${org || "您"}的来信。最想先办哪一件？回复一句话，我们就书面确认您的折扣。` : `Got your note${org ? ` from ${org}` : ""}. What would you like off your desk first? Reply in a line, and we'll put your discount in writing.`) };
   if (r.source === "nonprofit") return { what: `help for a nonprofit${role ? " " + role : ""}`, more,
-    body: zh ? `已收到${org || "您"}的来信。请回复所在的州，以及要开办或续期的事项，我们会把所需手续和书面报价发给您。` : `Got your note${org ? ` from ${org}` : ""}. Reply with your state and what you're opening or renewing, and we'll send what it takes and a price in writing.` };
+    body: r.market ? (zh ? `已收到${org || "您"}的来信。请回复要开办或续期的事项，我们会把所需手续和书面报价发给您。` : `Got your note${org ? ` from ${org}` : ""}. Reply with what you're opening or renewing, and we'll send what it takes and a price in writing.`)
+      : zh ? `已收到${org || "您"}的来信。请回复所在的州，以及要开办或续期的事项，我们会把所需手续和书面报价发给您。` : `Got your note${org ? ` from ${org}` : ""}. Reply with your state and what you're opening or renewing, and we'll send what it takes and a price in writing.` };
   return null;
 }
 
@@ -110,7 +116,12 @@ function asked(r: Lead, zh: boolean): { short: string; says: string; subject: st
     return { short: `a visa for ${trip}`, says: `asked about a visa for ${trip}${p ? `, on a passport of ${p}` : ""}.`, subject: zh ? `您的签证${to ? `：${to}` : ""}` : `Your visa for ${to || "your trip"}`,
       body: zh ? `已收到您的签证咨询${to ? `（${to}）` : ""}。您哪天出发${p ? "" : "，持哪国护照"}？` : `Got your request about a visa for ${to || "your trip"}. When do you fly${p ? "" : ", and which passport do you hold"}?` };
   }
-  if (r.source === "partner") return { short: "the partner program", says: "applied to join the partner program.", subject: titled("Your application", "您的合作申请"), body: zh ? "已收到您的合作申请。您的客户未来一年大约要开多少家店？" : "Got your application to partner with us. How many openings do your clients have in the next year?" };
+  // the letter on the home page says who they bring, and how many stores a year when they moved the slider: that isn't asked again
+  if (r.source === "partner") {
+    const n = /^\d{1,4}$/.test(String(a.volume ?? "")) ? Number(a.volume) : 0, brings = ({ refer: "tenants", sign: "clients who open stores", cosell: "franchisees", build: "software for stores" } as Record<string, string>)[a.from === "home" ? String(a.way) : ""];
+    return { short: "the partner program", says: `applied to join the partner program${brings ? `, bringing ${brings}` : ""}${n ? `, about ${n} stores a year` : ""}.`, subject: titled("Your application", "您的合作申请"),
+      body: n ? (zh ? "已收到您的合作申请。这些店大多开在哪些城市？" : "Got your application to partner with us. Which cities are those stores opening in?") : zh ? "已收到您的合作申请。您的客户未来一年大约要开多少家店？" : "Got your application to partner with us. How many openings do your clients have in the next year?" };
+  }
   if (r.source === "sponsor") return { short: "sponsoring Placetta", says: "asked to sponsor Placetta.", subject: titled("Your sponsorship", "您的赞助意向"), body: zh ? "已收到您的赞助意向。您最想让哪些读者看到您？" : "Got your note about sponsoring Placetta. Which readers do you most want to reach?" };
   // a plan kept from its own page (/plan): they have the whole list already, so the reply gives it back and asks about the space
   if (r.source === "plan_page") {

@@ -82,6 +82,9 @@ import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
 import { kindOf, parseAddress, prefill } from "../src/plan/prefill";
+import { countyAt, countyOf } from "../src/counties";
+import { fromForm } from "../src/plan/preview";
+import { MAPS } from "../src/forms/maps/index";
 import { latin as latinLine } from "../src/validate";
 import { printable, UNPRINTABLE } from "../src/forms/printable";
 import { writeAnswers, type FormMap, type Writer } from "../src/forms/boxes";
@@ -92,7 +95,7 @@ import { browserSeen, dollarsInWords, downPage, gatePage, holdsFee, notFoundPage
 import { ENGLISH, OWN_LANGUAGE, freshAddress, sweepInLanguages } from "../src/qa/language";
 import { landingWorkspace, planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
-import { runInNewContext } from "node:vm";
+import { runInNewContext, Script } from "node:vm";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
@@ -5009,7 +5012,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
       const f = ss4(w).find(a => a.official === "irs-ss4")?.fields, v = (id: string) => f?.find(x => x.id === id)?.value ?? "";
       const box = Object.entries(BOX).find(([k]) => l16.toLowerCase().startsWith(k))?.[1];
       const wrote = linesOf("irs-ss4", { l16: v("l16") }).filter(x => x.id === "l16").map(x => x.kind === "text" ? `text:${x.v}` : x.name);
-      const want = [`topmostSubform[0].Page1[0].c1_6[${box}]`, ...(l16.startsWith("Other: ") ? [`text:${l16.slice(7)}`] : [])];
+      const want = [`topmostSubform[0].Page1[0].c1_7[${box}]`, ...(l16.startsWith("Other: ") ? [`text:${l16.slice(7)}`] : [])];
       return (v("l16") === l16 && v("l17").startsWith(l17) && JSON.stringify(wrote) === JSON.stringify(want)) || `${w}: line 16 "${v("l16")}" (${wrote.join(", ")}), line 17 "${v("l17")}"`;
     });
   forEvery("trade kinds: a licensed trade gets the NAICS code of its industry, with its 2022 title, only where the line says which (a car dealership may sell new cars or used, a medical clinic may be a doctor's office or an outpatient centre)",
@@ -5174,7 +5177,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ["Other: Legal services", "Other: Food safety consulting", "Other: Real estate photography", "Other: Insurance claims software", "Other: Wholesale club consulting", "Other: Retail marketing",
      "Other: Construction cleanup", "Other: Fitness and training", "Other: Car rental app"], irs => {
       const w = linesOf("irs-ss4", { l16: irs }), boxes = w.flatMap(x => x.kind === "check" ? [x.name] : []), text = w.flatMap(x => x.kind === "text" ? [x.v] : []);
-      return (boxes.length === 1 && boxes[0].endsWith("c1_6[11]") && text.join() === irs.replace(/^Other: /, "")) || `${irs}: ticked ${boxes.join(",")}, wrote ${text.join(",")}`; });
+      return (boxes.length === 1 && boxes[0].endsWith("c1_7[11]") && text.join() === irs.replace(/^Other: /, "")) || `${irs}: ticked ${boxes.join(",")}, wrote ${text.join(",")}`; });
   forEvery("services: a long line is read in under a second",
     ["a".repeat(200000), "consulting ".repeat(20000), "pool ".repeat(40000) + "cleaning service", "web ".repeat(50000) + "design", "律师".repeat(100000), "Marketing agency for " + "law firms and ".repeat(15000)],
     w => { const t0 = performance.now(); kindOf(w); const ms = performance.now() - t0; return ms < 1000 || `${w.slice(0, 20)}…: ${Math.round(ms)} ms`; });
@@ -6346,6 +6349,52 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   const saves = [...site, "scripts/guides.js", ...src].filter(f => { const t = readFileSync(f, "utf8"); return /rest\/v1\/(plan_requests|\$\{leads\.table\})/i.test(t); });
   forEvery("requests: every page that saves one tells the team the minute it's saved", saves, f => { const t = readFileSync(f, "utf8"); return (/functions\/v1\/intent/.test(t) && /\{ ?lead: /.test(t)) || `${f} saves a request and tells nobody which`; });
   forEvery("requests: and the pages that save one are the ones we know", ["at least seven"], () => saves.length >= 7 || `only ${saves.join(", ")}`);
+}
+
+/* 2026-12-25: a county was found by the city's name alone, so a store in Pasadena, Texas, was in Los Angeles County and one
+   in Portland, Maine, in Multnomah: on the EIN form, on the store's own line, and in what Odelia looks up. */
+{
+  const TWO: [string, string, string, string[]][] = [["Pasadena", "CA", "Los Angeles County", ["TX", "MD"]], ["Portland", "OR", "Multnomah County", ["ME", "TX"]], ["Glendale", "CA", "Los Angeles County", ["AZ", "WI"]], ["Arlington", "VA", "Arlington County", ["TX", "MA"]], ["Columbus", "OH", "Franklin County", ["GA", "IN"]],
+    ["Duluth", "GA", "Gwinnett County", ["MN"]], ["Quincy", "MA", "Norfolk County", ["IL", "WA"]], ["Henderson", "NV", "Clark County", ["NC", "KY"]], ["Fremont", "CA", "Alameda County", ["NE", "OH"]], ["Miami", "FL", "Miami-Dade County", ["OK"]], ["Dallas", "TX", "Dallas County", ["OR"]], ["Houston", "TX", "Harris County", ["MO"]], ["Austin", "TX", "Travis County", ["MN"]],
+    ["Phoenix", "AZ", "Maricopa County", ["OR"]], ["Denver", "CO", "Denver County", ["NC"]], ["Philadelphia", "PA", "Philadelphia County", ["MS"]], ["Boston", "MA", "Suffolk County", ["GA"]], ["Sacramento", "CA", "Sacramento County", ["KY"]]];
+  forEvery("counties: a city's county is its own state's, and a city of the same name in another state doesn't take it", TWO, ([c, st, county, others]) => { const own = countyOf(c, st).en; if (own !== `${county}, ${st}`) return `${c}, ${st}: ${own}`; const bad = others.filter(o => countyOf(c, o).en.includes(county)); return !bad.length || `${c}, ${bad[0]}: ${countyOf(c, bad[0]).en}`; });
+  // and the same night: every store in New York City was in New York County, which is Manhattan. Its forms say the county its ZIP code is in, and nothing before there is one
+  const AT: [string, string, string, string][] = [["New York", "NY", "11354", "Queens County"], ["New York City", "NY", "11220-1234", "Kings County"], ["Flushing", "NY", "11355", "Queens County"], ["Flushing", "NY", "", "Queens County"], ["Brooklyn", "NY", "11232", "Kings County"], ["new york", "NY", "10002", "New York County"], ["New York", "NY", "", ""], ["New York", "NY", "10463", ""], ["Bronx", "NY", "10467", "Bronx County"], ["Staten Island", "NY", "10314", "Richmond County"],
+    ["Atlanta", "GA", "30340", "DeKalb County"], ["Atlanta", "GA", "30339", "Cobb County"], ["Atlanta", "GA", "30308", "Fulton County"], ["Atlanta", "GA", "", ""], ["Dallas", "TX", "75252", ""], ["Dallas", "TX", "75201", "Dallas County"], ["Portland", "OR", "97225", "Washington County"], ["Portland", "ME", "04101", ""], ["Los Angeles", "CA", "", "Los Angeles County"], ["Washington", "DC", "20001", "District of Columbia"], ["Nowhere", "CA", "90012", ""]];
+  forEvery("counties: a city in several takes its ZIP code's, and none until it's there", AT, ([c, st, z, want]) => countyAt(c, st, z) === want || `${c}, ${st} ${z}: "${countyAt(c, st, z)}"`);
+  const line6 = (address: string) => prefill([fromForm(formById("irs-ss4")!, "2026-12-25")], { what: "Milk tea shop", where: "New York, NY", address, today: "2026-12-25" }).apps[0].fields.find(f => f.id === "l6")!.value;
+  forEvery("counties: and so does the EIN form of somebody who signs up", [["136-20 Roosevelt Ave, New York, NY 11354", "Queens County, NY"], ["136-20 Roosevelt Ave, Flushing, NY 11354", "Queens County, NY"], ["1 Mott St, New York, NY 10013", "New York County, NY"], ["", ""]], ([a, want]) => line6(a) === want || `"${a}": "${line6(a)}"`);
+}
+
+/* 2026-12-25: every office and every importer went on the SS-4 as "Retail": a "Tech office", one of the first twelve
+   businesses the free plan offers, selling "Retail goods", a medical device importer selling "Consumer goods", and a furniture importer with a furniture
+   store's NAICS code. What the line doesn't say, the owner is asked. */
+{
+  const ASKED = ["Tech office", "Office", "Head office", "Corporate headquarters", "Design office", "科技公司办公室", "駐美辦事處", "公司总部", "Importer", "Import business", "Import export company", "Medical device importer", "Tea importer", "Frozen seafood importer", "Auto parts importer", "Toy importer", "Furniture importer", "Teak furniture importer", "Importer of furniture", "Grocery importer", "进口商", "進口商", "家具进口商", "医疗器械进口商", "茶叶进口商"];
+  forEvery("kinds: an office or an importer isn't put down as a retail store on a federal form: the owner is asked", ASKED, w => { const k = kindOf(w); return (!k.irs && !k.naics && !/retail|consumer goods/i.test(k.sells)) || `${w}: ${k.irs} ${k.sells} ${k.naics?.[0] ?? ""}`; });
+  forEvery("kinds: and what names its shop, sells online, or is a trade of its own stays what it is", [["Imported wine shop", "Retail"], ["Furniture importer and showroom", "Retail"], ["Importer and online seller", "Retail"], ["进口电商", "Retail"], ["Imported cars dealership", "Retail"], ["Office supply store", "Retail"], ["Tech company", "Other: Software"], ["Dental office", "Health"], ["Law office", ""], ["Real estate office", ""], ["Warehouse", "Transportation"]] as const, ([w, want]) => { const k = kindOf(w); return (k.irs.startsWith(want) && k.key !== "unsure") || `${w}: ${k.key} ${k.irs}`; });
+}
+
+/* 2026-12-26: five agencies had revised a form we fill, the IRS its EIN form among them, and nobody knew: every night the
+   sentences we quote were read again, and never the papers we write on. `npm run forms:fresh` compares those now, and has to
+   have an address for each. And owners with no Social Security number were told, in twelve languages, that they could call
+   the IRS for an EIN, which it takes only from a company formed abroad. */
+{
+  forEvery("revisions: every form we write on has the agency's own address for its PDF, so the nightly comparison can ask for it", [...new Set([...Object.keys(MAPS), "irs-ss4", "cbp-5106"])], id => { const f = formById(id); return /^https?:\/\//.test(f?.pdf ?? (/\.pdf$/i.test(f?.url ?? "") ? f!.url : "")) || `${id}: the library has no address for its PDF`; });
+  const CALL = /\b(?:call|calls|calling|phone|telephone)\b|致电|电话|telefonisch|téléphone|τηλεφωνικά|telefono|teléfono|電話|전화|điện thoại|telefonicky|телефону/i, ABROAD = /formed (?:abroad|outside)|境外成立|境外公司|außerhalb der USA|hors des États-Unis|εκτός ΗΠΑ|fuori dagli Stati Uniti|fuera de Estados Unidos|米国外|미국 밖|ngoài Hoa Kỳ|mimo USA|за пределами США/i;
+  const irs = formById("irs-ss4")!, strings = [...["scripts/guides-answers.mts", "scripts/guides-world.mts"].flatMap(f => [...readFileSync(f, "utf8").matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(m => m[1])).filter(t => /SS-4|\bEIN\b/.test(t)), irs.how.en, irs.how.zh, irs.takes!.en, irs.takes!.zh];
+  const calls = strings.flatMap(t => t.split(/(?<=[。；])|(?<!U\.S\.)(?<=[.;·])\s+/)).filter(t => CALL.test(t));
+  forEvery("revisions: nobody is told to call the IRS for an EIN but a company formed abroad, in any language", calls, t => ABROAD.test(t) || t.slice(0, 160));
+  forEvery("revisions: and that's said in every one we write it in", [["guides", 24]], ([, n]) => calls.length >= n || `only ${calls.length} sentences say who may call`);
+}
+
+/* 2026-12-25: a `const list` beside a `function list` in site/start.js would have stopped the pay page's whole script. The
+   scripts in site/ are served as they are written, so each is read here as a browser reads it, and not run. */
+{
+  const scripts = [...readdirSync("site").filter(f => /\.js$/.test(f)).map(f => "site/" + f), "scripts/guides.js"];
+  const reads = (code: string) => { try { new Script(code); return true as const; } catch (e) { return (e as Error).message; } };
+  forEvery("site: every script a visitor's browser reads is one it can read", scripts, f => { const r = reads(readFileSync(f, "utf8")); return r === true || `${f}: ${r}`; });
+  forEvery("site: and a name used twice is caught by that", ["(() => { const list = 1; function list() {} })();"], c => reads(c) !== true || "read without a word");
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

@@ -130,7 +130,7 @@ export const AGENT: Record<string, AgentRow> = {
       cite: [IRS_SS4_I],
     },
     owner: [{
-      what: B("Sign the SS-4 by hand, and write your SSN on line 7b yourself", "亲笔签署 SS-4，并自己在第 7b 行写上您的 SSN"), why: "law", when: "signup", sig: "hand", auth: true,
+      what: B("Sign the SS-4 by hand, and write your SSN on line 7d yourself", "亲笔签署 SS-4，并自己在第 7d 行写上您的 SSN"), why: "law", when: "signup", sig: "hand", auth: true,
       cite: [IRS_SS4_I, IRS_ESIGN],
     }],
     cite: [IRS_SS4_I, IRS_EIN, IRS_ESIGN], checked: "2026-10-27",

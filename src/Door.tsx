@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CollabCtx } from "./Comments";
 import { useApp } from "./ctx";
 import { KINDS, type KindId, type PaperId } from "./door/data";
@@ -175,7 +175,7 @@ function DoorDesk() {
       <section className="dp-form" hidden={viewer}><div ref={form} data-no-hant={dl === "hant" ? undefined : ""} /></section>
       {place.visits.length > 0 && (
         <section className="dp-visits"><h2>{zh ? "来过的人" : "Who came"}</h2><ul>{place.visits.slice(0, 12).map(v => { const k = KINDS.find(x => x.id === v.kind); return k ? (
-          <li key={v.id}><span aria-hidden="true">{k.icon}</span><p><b>{k.name[lang]}</b><small>{[fmtDay(v.at.slice(0, 10), lang, true), v.papers.length ? (zh ? `看了 ${v.papers.length} 份文件` : `asked for ${v.papers.length} ${v.papers.length === 1 ? "paper" : "papers"}`) : "", v.photos ? (zh ? `${v.photos} 张照片` : `${v.photos} ${v.photos === 1 ? "photo" : "photos"}`) : ""].filter(Boolean).join(zh ? "，" : ", ")}</small></p></li>) : null; })}</ul></section>
+          <li key={v.id}><span className="dr-em" aria-hidden="true" style={{ "--n": KINDS.indexOf(k) } as CSSProperties} /><p><b>{k.name[lang]}</b><small>{[fmtDay(v.at.slice(0, 10), lang, true), v.papers.length ? (zh ? `看了 ${v.papers.length} 份文件` : `asked for ${v.papers.length} ${v.papers.length === 1 ? "paper" : "papers"}`) : "", v.photos ? (zh ? `${v.photos} 张照片` : `${v.photos} ${v.photos === 1 ? "photo" : "photos"}`) : ""].filter(Boolean).join(zh ? "，" : ", ")}</small></p></li>) : null; })}</ul></section>
       )}
     </div>
   );

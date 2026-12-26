@@ -33,5 +33,7 @@
 .fr-f textarea{display:block;width:100%;min-height:112px;padding:13px 16px;border:0;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(20,20,19,.18);font:400 16px/1.45 var(--sans);color:var(--fg);resize:vertical;-webkit-appearance:none;appearance:none}
 .fr-f textarea:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
 .fr-f input:disabled{background:var(--tile);color:var(--fg3)}
+/* a date stands in the middle of its box in Safari too: as a block it stood 12 px high (docs/LESSONS.md, 2026-12-25) */
+.fr-f input[type=date]{display:flex;align-items:center}
 .fr-check.de-nopar{align-items:center;margin:0;min-height:50px;align-self:end}
 .fr-check.de-nopar input{margin:0}

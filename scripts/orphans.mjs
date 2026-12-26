@@ -31,6 +31,8 @@ for (const path of PATHS) for (const w of WIDTHS) {
     const out = []; let n0 = 0;
     for (const h of document.querySelectorAll("h1,h2,h3,p,b,strong")) {
       const c = getComputedStyle(h), fs = parseFloat(c.fontSize);
+      // a sentence with blanks in it is a form (site/book.css): what fills its line is a box to type in, which holds no text to read
+      if (h.querySelector("input")) continue;
       if (!h.checkVisibility() || !h.offsetWidth || h.closest("[hidden],.sr,[aria-hidden=true]") || (c.position === "absolute" && h.offsetWidth < 3) || !(/^H[123]$/.test(h.tagName) || fs >= 22)) continue;
       n0++;
       const t = document.createRange(), lines = [], walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);

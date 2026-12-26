@@ -13,6 +13,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { ORG_ID, ORIGIN } from "./seo/config.mjs";
 import { hantData, hantScript, toHant } from "./hant.mjs";
 import { FDA, REG } from "./seo/fda.mjs";
+import { cityPlan } from "./plan-files.mjs";
 import { WHY } from "./seo/why.mjs";
 import { OFF as UNI_OFF } from "./seo/universities.mjs";
 import { inHant } from "../src/site/planLink.ts";
@@ -620,18 +621,18 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     }
     const js = read("site/landing.js"), hjs = read("site/landing.hant.js");
     check("landing.hant.js says in Traditional what landing.js says (a line it changes holds Chinese)", js.split("\n").length === hjs.split("\n").length && js.split("\n").every((l, i) => l === hjs.split("\n")[i] || /[\u4e00-\u9fff]/.test(l)));
-    check("the landing reads typed Chinese in the page's script, and the Traditional page reads the Traditional plan files", /const typedZh = s => \(HANT_PAGE && window\.PlacettaHant/.test(js) && js.includes('fetch("/guides/plan/index" + MN_JSON)') && js.includes('fetch("/guides/plan/" + c[0] + ".json")') && ["mnFold(typedZh(text))", "fold(typedZh(typed))", "fold(typedZh(q))"].every(x => js.includes(x)));
+    check("the landing reads typed Chinese in the page's script, and the Traditional page reads the Traditional plan files", /const typedZh = s => \(HANT_PAGE && window\.PlacettaHant/.test(js) && js.includes('fetch("/guides/plan/index" + MN_JSON)') && js.includes('fetch("/guides/plan/" + c[0] + ".json")') && ["fold(typedZh(typed))", "fold(typedZh(q))"].every(x => js.includes(x)) && read("src/site/where.ts").includes("simpPlace(line)"));   // the first box reads both scripts itself
     const alias = /const ALIAS = \{([\s\S]*?)\};/.exec(js)?.[1] ?? "", keys = [...alias.matchAll(/"([^"]*[\u4e00-\u9fff][^"]*)":/g)].map(m => m[1]);
     check("every Chinese city name people type is in the table in both scripts", keys.length > 40 && keys.every(k => keys.includes(toHant(k))), keys.filter(k => !keys.includes(toHant(k))).join(", "));
     // a guide kept out of search has no Traditional file: a link to it opens the Simplified one, turned as it loads
     const asTwins = x => x.replace(/\/guides\/zh(\/[a-z0-9/-]+(?:\.html)?)#script=hant/g, "/guides/zh-hant$1");
-    const twins = ["index.json", "wall-zh.json"], plans = readdirSync("site/guides/plan").filter(f => f.endsWith(".json")), cities = plans.filter(f => !/^(index|wall)/.test(f));
+    const twins = ["index.json", "wall-zh.json"], plans = readdirSync("site/guides/plan").filter(f => f.endsWith(".json")), cities = JSON.parse(read("site/guides/plan/index.json")).cities.map(c => c[0]), seconds = plans.filter(f => /\.hant\./.test(f) && !twins.includes(f.replace(".hant", "")));
     const off = twins.filter(f => !existsSync(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`) || asTwins(read(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`)) !== hantData(read(`site/guides/plan/${f}`)));
     check("the plans' index and the wall's rows have their Traditional twins (.hant.json)", !off.length, off.join(", "));
     // a city's file holds both kinds of Chinese (2026-12-25: a second file a city was 171 of the host's 20,000)
-    const bothOff = cities.flatMap(f => { const c = JSON.parse(read(`site/guides/plan/${f}`)), h = inHant(c), bad = []; if (/\.hant\./.test(f)) return [`${f}: a second file`];
+    const bothOff = seconds.map(f => `${f}: a second file`).concat(cities.flatMap(f => { const c = cityPlan(f), h = inHant(c), bad = [];
       c.f.forEach((r, i) => { const q = h.f[i], both = [[r[1], q[1]], [r[3], q[3]], [r[5], q[5]], ...["p", "m", "t", "r"].map(k => [r[6][k]?.[1], q[6][k]?.[1]])]; if (both.some(([a, b]) => (a ? toHant(a) : a) !== b)) bad.push(`${f}: ${r[0]}`); const page = `/guides/zh/forms/${r[6].i}.html`; if (!pages.has("site" + page) || !!r[6].s === existsSync("site" + page.replace("/zh/", "/zh-hant/"))) bad.push(`${f}: ${r[6].i} says ${r[6].s ? "no" : "a"} Traditional page`); });
-      for (const [k, g] of Object.entries(c.g)) if (g.u.length !== 3 || !existsSync("site" + g.u[1]) || (/#script=hant$/.test(g.u[2]) ? existsSync("site" + g.u[1].replace("/zh/", "/zh-hant/")) : !existsSync("site" + g.u[2] + (/\.html$/.test(g.u[2]) ? "" : ".html")))) bad.push(`${f}: ${k} ${g.u}`); return bad; });
+      for (const [k, g] of Object.entries(c.g)) if (g.u.length !== 3 || !existsSync("site" + g.u[1]) || (/#script=hant$/.test(g.u[2]) ? existsSync("site" + g.u[1].replace("/zh/", "/zh-hant/")) : !existsSync("site" + g.u[2] + (/\.html$/.test(g.u[2]) ? "" : ".html")))) bad.push(`${f}: ${k} ${g.u}`); return bad; }));
     check(`each of the ${cities.length} cities' plans says the same in both kinds of Chinese, and leads to guides that are there`, cities.length > 100 && !bothOff.length, bothOff.slice(0, 5).join(", "));
     const hidden = [...pages.keys()].filter(f => f.startsWith("site/guides/zh/") && /<meta name="robots" content="noindex/.test(pages.get(f))), twin = f => f.replace("site/guides/zh/", "site/guides/zh-hant/");
     const paths = new Set(hidden.map(f => "/guides/zh-hant/" + f.slice("site/guides/zh/".length).replace(/\.html$/, ""))), dead = [];
@@ -659,7 +660,7 @@ group("the landing answers on the page, from the guides' own files", () => {
   check("plan/index.json lists the cities, the kinds and at least three ready plans", idx.cities.length >= 100 && idx.kinds.length >= 12 && idx.ready.length >= 3, `${idx.cities.length} cities, ${idx.kinds.length} kinds, ${idx.ready.length} ready`);
   let bad = [];
   for (const c of idx.cities) {
-    let d; try { d = JSON.parse(read(`site/guides/plan/${c[0]}.json`)); } catch { bad.push(`${c[0]}: no file`); continue; }
+    let d; try { d = cityPlan(c[0]); if (!d) throw 0; } catch { bad.push(`${c[0]}: no file`); continue; }
     if (!Array.isArray(d.f) || d.f.some(r => r.length !== 7 || r.slice(0, 6).some(x => typeof x !== "string" || !x))) bad.push(`${c[0]}: a filing lacks a name, an agency or a fee in one language`);
     if (d.f?.some(r => !r[6]?.i || !/^https?:\/\/[^/]+\.[a-z]/.test(r[6].u) || [r[6].p, r[6].m].some(x => !x?.[0] || !x?.[1]))) bad.push(`${c[0]}: a filing lacks what it is, how it's filed or the agency's page`);
     for (const [k, g] of Object.entries(d.g)) if (!g.f?.length || g.f.some(n => !d.f[n]) || !idx.kinds.some(x => x[0] === k)) bad.push(`${c[0]}/${k}`);
@@ -751,11 +752,11 @@ group("the landing stands on white: no dark ground, no blank box, and the hero s
   const end = css.indexOf("land16 (2026-12-04)"); const l15 = css.slice(at, end > at ? end : undefined);
   check("the layer follows land14", at > css.indexOf("land14 (2026-12-04)") && l15.length > 1500);
   check("the ground is white: the page takes the light tokens and nothing after land14 sets a dark scheme", /html\.hv body\{background:var\(--bg\);color:var\(--ink\)\}/.test(l15) && !/color-scheme:dark|--bg:#1[0-9A-F]{5}|main>section,html\.hv body footer\{background:#1/i.test(layer));
-  const dark = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /background:(#0F0E0D|#131211|#181716|#1A1917|#201F1D)!important/i.test(m[2]) && !/pt97c|button|\.btn|hero/.test(m[1])).map(m => m[1].trim().slice(0, 60));
+  const dark = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /background:(#0F0E0D|#131211|#181716|#1A1917|#201F1D)!important/i.test(m[2]) && !/button|\.btn|hero/.test(m[1])).map(m => m[1].trim().slice(0, 60));
   check("the only dark containers are the hero and a partner's card", !dark.length, dark.join(" | "));
   const drawn = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /border(-top|-bottom)?:1px solid|box-shadow:[^;]*inset 0 0 0 1px|box-shadow:0 1px 0/.test(m[2])).map(m => m[1].trim().slice(0, 60));
   check("the layer draws no rule", !drawn.length, drawn.join(" | "));
-  check("a customer and a source stand on the ground with no card; the window, a ready plan and a partner are the containers", /#case figure\.tq97,html\.hv body #case figure\.ck97\{background:#fff!important;box-shadow:none!important;border:0!important/.test(layer) && /\.sp-win\{background:#fff!important/.test(layer) && /\.pt97c \.pt97l\{min-height:0!important/.test(layer));
+  check("a customer and a source stand on the ground with no card; the window and a ready plan are the containers", /#case figure\.tq97,html\.hv body #case figure\.ck97\{background:#fff!important;box-shadow:none!important;border:0!important/.test(layer) && /\.sp-win\{background:#fff!important/.test(layer));
   // Dec 23, land21: the window is the tea house. The question, the first line, the whole drawing and all eight days are
   // in the page itself, so it is full before any script runs; the script only colors in what is approved
   for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
@@ -768,13 +769,21 @@ group("the landing stands on white: no dark ground, no blank box, and the hero s
     const h = read(f), h1 = (h.match(/<h1>([\s\S]*?)<\/h1>/) ?? [])[1] ?? "";
     check(`${f}: the headline is where the brand ends up, read whole by a machine too, and the close is the next city`, strip(h1).replace(/\s+/g, " ").replace(/\s?,\s?/, ", ").trim() === `${you}, ${line}` && h.includes(close), strip(h1));
     check(`${f}: the hero still has its video, the brands and the box`, /id="hVid"/.test(h) && /<form class="sg-f" id="sgF" data-src="hero"/.test(h) && /id="partners"/.test(h));
-    check(`${f}: the sign takes a name, says so, and its default is drawn by the sheet in the page's language`, /<input class="sg-i" id="sgI"[^>]*maxlength="40"/.test(h) && /<label class="sg-k" id="sgK" for="sgI"/.test(h) && css.includes(`{content:"${you}"}`));
-    check(`${f}: once a name is on it, the sign can be sent`, /<button type="button" class="sg-k sg-s" id="sgS"[^>]*data-i18n="sg\.send">[^<]+<\/button>/.test(h));
+    check(`${f}: the sign takes a name, says so, and its default is drawn by the sheet in the page's language`, /<input class="sg-i" id="sgI"[^>]*maxlength="40"/.test(h) && /<label class="sg-h" id="sgK" for="sgI"/.test(h) && css.includes(`{content:"${you}"}`));
+    check(`${f}: once a name is on it, the sign can be sent`, /<button type="button" class="sg-u" id="sgS"[^>]*data-i18n="sg\.send">[^<]+<\/button>/.test(h) && /<button type="button" class="sg-u" id="sgV"[^>]*>[^<]+<\/button><input class="sr" id="sgU" type="file" accept="image\/\*"><label class="sg-u" id="sgG" for="sgU"/.test(h));
   }
   const hero = /"hero\.h1": "open in every[\s\S]{0,120}?"sg\.hint"/.exec(js)?.[0] ?? "";
   // the phone's film is cut from the laptop's (scripts/art/street/cut.sh) and laid where it was cut; the night is whole where it ends, so nobody walking by is cut in two by its edge (docs/LESSONS.md, 2026-12-26)
-  const cut = /crop=(\d+):(\d+):(\d+):0/.exec(read("scripts/art/street/cut.sh")), lay = /\.sg-v video\{left:([\d.]+)%;width:([\d.]+)%;height:([\d.]+)%\}\s*\.sg-e\{background:[^}]*?linear-gradient\(0deg,var\(--ground\) ([\d.]+)%/.exec(css), near = (a, b) => Math.abs(a - b) < .01;
-  check("the phone's film lies where it was cut from, and ends in the dark", !!cut && !!lay && near(+cut[3] / 16, +lay[1]) && near(+cut[1] / 16, +lay[2]) && near(+cut[2] / 9, +lay[3]) && +lay[4] > 100 - +lay[3], `${cut?.slice(1)} against ${lay?.slice(1)}`);
+  const cut = /scale=(\d+):(\d+):flags=lanczos,crop=(\d+):(\d+):(\d+):0/.exec(read("scripts/art/street/cut.sh")), lay = /\.sg-v video\{left:([\d.]+)%;width:([\d.]+)%;height:([\d.]+)%\}\s*\.sg-e\{background:[^}]*?linear-gradient\(0deg,var\(--ground\) ([\d.]+)%/.exec(css), near = (a, b) => Math.abs(a - b) < .01;
+  check("the phone's film lies where it was cut from, and ends in the dark", !!cut && !!lay && near(+cut[5] / +cut[1] * 100, +lay[1]) && near(+cut[3] / +cut[1] * 100, +lay[2]) && near(+cut[4] / +cut[2] * 100, +lay[3]) && +lay[4] > 100 - +lay[3], `${cut?.slice(1)} against ${lay?.slice(1)}`);
+  // a browser chooses a film by what the page says it is, before it has a byte of it: said wrong, it is passed over by a browser that
+  // could play it, or taken by one that can't. An old phone's film asks for no more than H.264 level 4 (docs/LESSONS.md, 2026-12-26)
+  const hex = n => n.toString(16).toUpperCase().padStart(2, "0"), codec = f => { const b = readFileSync("site/" + f), a = b.indexOf("avcC"), h = b.indexOf("hvcC"), v = b.indexOf(Buffer.from([0x63, 0xa2]));
+    if (f.endsWith(".webm")) { const c = b.subarray(v + 3); return v > 0 && c[0] === 0x81 ? `av01.${c[1] >> 5}.${String(c[1] & 31).padStart(2, "0")}${c[2] >> 7 ? "H" : "M"}.${(c[2] >> 6) & 1 ? "10" : "08"}` : ""; }
+    if (h > 0) { const c = b.subarray(h + 4); let bits = 0; for (let k = 0; k < 32; k++) if ((c[2 + (k >> 3)] >> (7 - (k & 7))) & 1) bits += 2 ** k; return `hvc1.${c[1] & 31}.${bits.toString(16)}.${(c[1] >> 5) & 1 ? "H" : "L"}${c[12]}.${hex(c[6])}`; }
+    return a > 0 ? `avc1.${hex(b[a + 5])}${hex(b[a + 6])}${hex(b[a + 7])}` : ""; };
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) { const said = [...read(f).matchAll(/<source src="\/?(media\/street[\w-]*\.(?:webm|mp4))[^"]*" type=(?:"([^"]*)"|'([^']*)')/g)].map(m => [m[1], /codecs="([^"]+)"/.exec(m[2] ?? m[3])?.[1] ?? "", codec(m[1])]);
+    check(`${f}: each of the six films is what the page says it is`, said.length === 6 && said.every(([, page, is]) => (page ? page === is : /^avc1\.6400([0-2]\d)$/.test(is) && parseInt(is.slice(-2), 16) <= 40)), JSON.stringify(said)); }
   check("the dream promises no date and no count", hero.length > 0 && !/\b(guarantee|in \d+ (days|weeks)|on time|by [A-Z][a-z]+ \d)/i.test(hero));
 });
 
@@ -790,7 +799,7 @@ group("the first screen is one picture, one line and one box", () => {
   }
   check("the box is white with a dark button", /\.sg-f\{[^}]*background:#fff/.test(sheet) && /\.sg-f button\{[^}]*background:#0F0E0D;color:#fff/.test(sheet));
   check("the lights come on by themselves, and stand lit where less motion is asked for", /@keyframes sgShop/.test(sheet) && /prefers-reduced-motion:reduce\)\{\.sg-d\{display:none\}/.test(sheet));
-  check("the film is cut for a phone where the sheet lays it (scripts/art/street/cut.sh)", (() => { const [, w, h, x] = read("scripts/art/street/cut.sh").match(/crop=(\d+):(\d+):(\d+):0/) ?? []; return !!w && sheet.includes(`.sg-v video{left:${+x / 16}%;width:${+w / 16}%;height:${+(+h / 9).toFixed(3)}%}`); })());
+  check("the film is cut for a phone where the sheet lays it (scripts/art/street/cut.sh)", (() => { const [, W, H, w, h, x] = read("scripts/art/street/cut.sh").match(/scale=(\d+):(\d+):flags=lanczos,crop=(\d+):(\d+):(\d+):0/) ?? [], of = (a, b) => +(+a / +b * 100).toFixed(3); return !!w && sheet.includes(`.sg-v video{left:${of(x, W)}%;width:${of(w, W)}%;height:${of(h, H)}%}`); })());
   // the first two of the headline's words never leave the browser: after the #, or kept in it
   check("the name on the sign goes to the plan after the #, and nowhere else", /"#n=" \+ encodeURIComponent\(name\)/.test(js) && !/track\([^)]*sgName\(\)(?!\.length)/.test(js) && !/track\([^)]*sg\.name/.test(js));
 });
@@ -841,14 +850,14 @@ group("every footer asks Odelia about permits, and /customers' footer speaks Chi
 
 // Placetta for government stays short (the founder, 2026-12-16: "make it shorter. instead of so long. short, sharp,
 // concise", an hour after a re-pitch that added three parts to thirteen and took none away). Seven parts in each
-// language, a form of four required boxes, and the questions in its structured data are the questions on the page.
+// language, a letter with two blanks and a choice (four boxes until 2026-12-26), and the questions in its structured data are the questions on the page.
 group("the government page is short", () => {
   const h = read("site/government.html");
   for (const l of ["en", "zh"]) {
     const at = h.indexOf(`<article data-block="${l}"`), art = h.slice(at, h.indexOf("</article>", at));
     const parts = (art.match(/<section\b/g) ?? []).length, need = (art.match(/<input[^>]* required>/g) ?? []).length, qs = (art.match(/<details>/g) ?? []).length;
     check(`${l}: seven parts at most`, at > 0 && parts > 3 && parts <= 7, `${parts} sections`);
-    check(`${l}: the hero's box and four boxes on the form are all a buyer must fill`, need === 5, `${need} required`);
+    check(`${l}: the hero's box, and two blanks and a choice in the letter, are all a buyer must fill`, need === 3, `${need} required`);
     check(`${l}: seven questions at most`, qs > 0 && qs <= 7, `${qs} questions`);
   }
   const ld = [...h.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(m => JSON.parse(m[1])).find(x => x["@type"] === "FAQPage");
@@ -1037,6 +1046,28 @@ group("a wide page keeps clear of the legal pages' bare rules", () => {
 // The first screen's doors (2026-12-24, land23; two since land25): what a door says is what its own page sells, down to the dollar and
 // the minute, and nothing on the page says a license is charged "only" when approved: the terms charge it too when the
 // agency turns it down for the owner's own reasons (src/pricing.ts, OUTCOME_RULE.other).
+// The founder, 2026-12-26: "make intake form below each take inspiration from interactive fill in the blank children's books
+// make it as short as possible, as few items as possible" and "use custom designed emojis like airbnb"; that morning, "more
+// professional not like a childrens toy": the picture book is a letter now, on the writer's own paper.
+// The page wears marks of its own: html.hv from the start, html.fl once its fonts may come (site/late.js). On 2026-12-26 a new section
+// was given the class "fl", and its rules, a black ground, 200px of padding, no line breaks in headings, reached the whole page.
+group("no section takes a class the page itself wears", () => {
+  const worn = [...new Set(["hv", ...[...read("site/late.js").matchAll(/documentElement\.classList\.add\("([\w-]+)"\)/g)].map(m => m[1])])];
+  for (const f of ["site/index.html", "site/more.html"]) { const h = read(f), body = h.slice(h.indexOf("<body")), took = worn.filter(c => new RegExp(`class="(?:[^"]*\\s)?${c}(?:\\s[^"]*)?"`).test(body)); check(`${f}: ${worn.join(" and ")} are html's alone`, worn.includes("fl") && !took.length, took.join(", ")); }
+});
+
+group("the pages that ask end on a letter with blanks, and every picture on them is ours", () => {
+  const pics = new Set(readdirSync("site/img/3d").map(f => f.replace(/\.webp$/, ""))), used = new Set(), out = [];
+  for (const [f, book] of [["government", 1], ["universities", 1], ["nonprofits", 1], ["door", 0], ["zh/door", 0], ["zh-hant/door", 0], ["index", 0]]) {
+    const h = read(`site/${f}.html`); for (const [, n] of h.matchAll(/\/img\/3d\/(\w+)\.webp/g)) { used.add(n); if (!pics.has(n)) out.push(`${f}: ${n}`); }
+    if (!book) continue;
+    for (const l of ["en", "zh"]) { const at = h.indexOf(`<article data-block="${l}"`), a = h.slice(at, h.indexOf("</article>", at)), form = a.slice(a.indexOf('<form class="bk"')), one = form.slice(0, form.indexOf("</form>")), kinds = (one.match(/<input type="radio"/g) || []).length;
+      check(`${f}, ${l}: one sentence, two blanks to type, one choice of three to five, and no name asked for`, (a.match(/<form class="bk"/g) || []).length === 1 && (one.match(/ required>/g) || []).length === 2 && (one.match(/class="bk-pick"/g) || []).length === 1 && kinds >= 3 && kinds <= 5 && !/given-name|family-name|type="tel"/.test(one), one.slice(0, 200)); }
+  }
+  check("every picture they ask for is there", !out.length, out.join(", "));
+  const all = ["site/nav.css", "site/landing.css", "site/places.css", "site/places.js", "site/door.css", "src/door/data.ts"].map(read).join("\n"), idle = [...pics].filter(p => !used.has(p) && !all.includes(`3d/${p}.webp`) && !all.includes(`"${p}"`)); check("and none is kept that nothing shows", !idle.length, idle.join(", "));
+});
+
 group("the first screen's doors say what their pages sell", () => {
   const js = read("site/landing.js"), word = (k, l) => { const m = [...js.matchAll(new RegExp(`"${k.replace(/\./g, "\\.")}": "([^"]*)"`, "g"))].map(x => x[1]); return m[l]; };
   const visas = JSON.parse(read("site/data/visas.json")), least = Math.min(...visas.places.flatMap(p => p.routes.filter(r => r.sell && r.price).map(r => r.price[0])));
