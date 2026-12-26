@@ -79,7 +79,7 @@ export type Drafted = {
 };
 
 /** A value in the shape a box takes, or "" when it can't be (a phone that isn't ten digits for a US phone box). */
-function shaped(c: Concept, pick: string, v: string, box: BoxSeen): string {
+export function shaped(c: Concept, pick: string, v: string, box: BoxSeen): string {
   const kind = CONCEPTS[c].kind;
   let out = v.trim();
   if (pick && pick !== "check") out = pickPart(out, pick === "date" ? "date" : pick);
@@ -95,6 +95,26 @@ function shaped(c: Concept, pick: string, v: string, box: BoxSeen): string {
   if (kind === "date" && !/^\d{2}\/\d{2}\/\d{4}$/.test(out)) return "";
   if (box.max && out.length > box.max) return "";
   return out;
+}
+
+/** What a draft leaves to ask: the questions, each once; the tick boxes the job decides; the boxes whose words weren't read. */
+export function asksOf(out: Drafted[], boxes: BoxSeen[], lang: "en" | "zh" = "en") {
+  // a box Odelia understood asks for the answer by name; one she didn't, in the form's words
+  const asked = new Map<string, { asks: string; means?: Bi; boxes: string[] }>();
+  const choices: { box: string; says: string }[] = [], unread: string[] = [];
+  const kinds = new Map(boxes.map(b => [b.name, b.kind])), isTick = (name: string) => kinds.get(name) !== "box";
+  for (const d of out.filter(x => x.tier === "ask")) {
+    // a box whose words weren't read (named only by a code) is never asked by its code; a tick box Odelia doesn't
+    // understand ("Change of address") is the job's to decide, not a question to the owner
+    if (!d.means && (!d.asks || BLIND.test(d.asks))) { unread.push(d.box); continue; }
+    if (!d.means && isTick(d.box)) { choices.push({ box: d.box, says: d.asks }); continue; }
+    const k = d.means ? d.means.en : d.asks.toLowerCase();
+    if (!k) continue;
+    const q = asked.get(k) ?? { asks: d.means ? (lang === "zh" ? d.means.zh : d.means.en) : d.asks, means: d.means, boxes: [] };
+    q.boxes.push(d.box);
+    asked.set(k, q);
+  }
+  return { questions: [...asked.values()], choices, unread };
 }
 
 /** The whole form, drafted: every box with what it means, its answer and how sure; the questions for the owner, each
@@ -159,27 +179,12 @@ export function draftForm(boxes: BoxSeen[], onFile: Map<Concept, OnFile>, model?
     written.set(r.concept, f.value);
     out.push({ ...base, means, value: v, from: f.from, tier: agree ? "sure" : "confirm", why: agree ? `${r.why}; boxes worded like this held the same answer on the forms Placetta mapped by hand` : `${r.why}; Odelia's reading, for the owner to confirm` });
   });
-  // the questions, each once: a box Odelia understood asks for the answer by name; one she didn't, in the form's words
-  const asked = new Map<string, { asks: string; means?: Bi; boxes: string[] }>();
-  const choices: { box: string; says: string }[] = [], unread: string[] = [];
-  const isTick = (name: string) => boxes.find(b => b.name === name)?.kind !== "box";
-  for (const d of out.filter(x => x.tier === "ask")) {
-    // a box whose words weren't read (named only by a code) is never asked by its code; a tick box Odelia doesn't
-    // understand ("Change of address") is the job's to decide, not a question to the owner
-    if (!d.means && (!d.asks || BLIND.test(d.asks))) { unread.push(d.box); continue; }
-    if (!d.means && isTick(d.box)) { choices.push({ box: d.box, says: d.asks }); continue; }
-    const k = d.means ? d.means.en : d.asks.toLowerCase();
-    if (!k) continue;
-    const q = asked.get(k) ?? { asks: d.means ? (lang === "zh" ? d.means.zh : d.means.en) : d.asks, means: d.means, boxes: [] };
-    q.boxes.push(d.box);
-    asked.set(k, q);
-  }
+  const { questions, choices, unread } = asksOf(out, boxes, lang);
   const count = (t: Tier) => out.filter(x => x.tier === t).length;
   return {
     boxes: out,
     readings: new Map(boxes.map((b, i) => [b.name, reads[i]])),
-    questions: [...asked.values()],
-    choices, unread,
+    questions, choices, unread,
     done: { sure: count("sure"), confirm: count("confirm"), ask: count("ask"), left_blank: count("blank"), of: out.length },
   };
 }
@@ -191,9 +196,12 @@ export function checkDraft(d: ReturnType<typeof draftForm>, onFile: Map<Concept,
   for (const b of d.boxes) {
     if (!b.value || b.tier === "ask" || b.tier === "blank") continue;
     if (!b.from) problems.push(`${b.box}: written with no source`);
-    const src = [...onFile.values()].find(f => f.from.en === b.from?.en);
-    if (src && b.value !== "Yes" && !src.value.replace(/\D/g, "").includes(b.value.replace(/\D/g, "")) && !src.value.toLowerCase().includes(b.value.toLowerCase().slice(0, 4)))
-      problems.push(`${b.box}: "${b.value}" isn't from "${src.value}"`);
+    // answers that came the same way ("You told me") share a source: the value is right when it is any of theirs (Dec 26:
+    // only the first was looked at, so the phone, the EIN and the address an owner typed in one sitting were taken off as
+    // "not from" the legal name, and asked again)
+    const srcs = [...onFile.values()].filter(f => f.from.en === b.from?.en), digits = b.value.replace(/\D/g, ""), head = b.value.toLowerCase().slice(0, 4);
+    if (srcs.length && b.value !== "Yes" && !srcs.some(src => (digits.length > 1 && src.value.replace(/\D/g, "").includes(digits)) || src.value.toLowerCase().includes(head)))
+      problems.push(`${b.box}: "${b.value}" isn't from "${srcs.map(x => x.value).join('", "').slice(0, 200)}"`);
   }
   return { ok: !problems.length, problems };
 }

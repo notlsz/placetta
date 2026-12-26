@@ -1093,6 +1093,70 @@ async function ownFlatForms() {
   ok(/1 0 0 1 151 692 Tm/.test(text) && !/1 0 0 1 151 690 Tm/.test(text) && /<58> Tj/.test(text), "the saved copy has the name on its line where the check put it, written once, and an X in the pets box", text.slice(-500));
 }
 
+/** Each filled form makes the next one faster (src/forms/formMold.ts, supabase/functions/forms/room.ts): three businesses
+ *  with nothing in common file the same two agency PDFs, one with boxes named by code and one with no boxes at all. */
+async function templates() {
+  console.log("\n# templates: the second and third business to file a form start from what the ones before it left");
+  const { PDFDocument, StandardFonts } = await import("pdf-lib");
+  const { roomInMemory } = await import("./form-room-memory");
+  const rooms = roomInMemory(), lines = [["1 Legal name of the business", "OWNER"], ["2 Trade name", ""], ["3a Mailing address, street", ""], ["3b City", "MAILING ADDRESS"], ["3c State", "MAILING ADDRESS"], ["3d ZIP code", "MAILING ADDRESS"], ["4 Business phone", ""], ["5 Federal employer identification number", ""], ["6 Number of parking spaces", ""], ["7 Grease trap size in gallons", ""], ["8 Signature of applicant", ""], ...Array.from({ length: 21 }, (_, k) => [`Schedule B, row ${k + 1}: equipment make`, "SCHEDULE B"])] as [string, string][];
+  const pdf = await PDFDocument.create(), pg = pdf.addPage([612, 792]), font = await pdf.embedFont(StandardFonts.Helvetica);
+  lines.forEach(([t], k) => { const x = 40 + (k % 2) * 290, y = 740 - Math.floor(k / 2) * 44; pg.drawText(t, { x, y: y + 20, size: 8, font }); pdf.getForm().createTextField(`form[0].p1[0].f1_${k + 1}[0]`).addToPage(pg, { x, y, width: 250, height: 16 }); });
+  const bytes = await pdf.save(), OK = "ok-osdh-food-establishment", off = formById(OK)!, name = `${off.form.replace(/[^\w .()-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80)} (agency form).pdf`;
+  type Shop = { id: string; legal: string; dba: string; street: string; city: string; st: string; zip: string; phone: string; ein: string; parking: string };
+  const shops: Shop[] = [
+    { id: "11111111-1111-4111-8111-111111111111", legal: "Lucky Leaf Tea LLC", dba: "Lucky Leaf", street: "12 Elm St", city: "Tulsa", st: "OK", zip: "74103", phone: "(918) 555-0142", ein: "93-4567890", parking: "14" },
+    { id: "22222222-2222-4222-8222-222222222222", legal: "Harbor Noodle Group Inc", dba: "Harbor Noodles", street: "PO Box 77", city: "Dallas", st: "TX", zip: "75201", phone: "(214) 555-0110", ein: "88-1204467", parking: "9" },
+    { id: "33333333-3333-4333-8333-333333333333", legal: "Fern and Oak Bakery LLC", dba: "Fern Oak", street: "33 Garden St", city: "Wichita", st: "KS", zip: "67202", phone: "(316) 555-0131", ein: "41-7730925", parking: "2" }];
+  let reads = 0;
+  const file = async (s: Shop) => {
+    const { svc, stored } = account(); svc.officialPdf = async () => bytes; svc.formRoom = rooms.as(s.id); reads = 0;
+    const facts = ([["Legal business name", s.legal], ["DBA or trade name", s.dba], ["Mailing address", `${s.street}, ${s.city}, ${s.st} ${s.zip}`], ["Business phone", s.phone], ["EIN", s.ein]] as const).map(([l, v], k) => ({ id: "f" + k, group: "business" as const, label: same(l), value: same(v), source: same("You told me") }));
+    const answers = (box: number) => [s.legal, s.dba, s.street, s.city, s.st, s.zip, s.phone, s.ein, s.parking][box - 1];
+    const r = await agent({
+      ws: workspace({ facts, apps: [app("okf", "todo", { official: OK, name: off.title, agency: off.agency, fields: [] })] }), svc, prompt: "Fill out the Oklahoma food license.",
+      json: t => { if (!/outlined in red/.test(t)) return {}; const part = lines.slice(reads * 25, reads * 25 + 25); reads++; return { labels: Object.fromEntries(part.map(([l], i) => [`B${i + 1}`, l])), sections: Object.fromEntries(part.map(([, h], i) => [`B${i + 1}`, h])) }; },
+      script: [() => ask(["get_official_form", { application_id: "okf" }]),
+        () => ask(["fill_document", { document: name, fields: Array.from({ length: 9 }, (_, k) => ({ box: `form[0].p1[0].f1_${k + 1}[0]`, label: lines[k][0], value: answers(k + 1) })) }]), () => say("Filled it.")],
+    });
+    const list = callNamed(r, "get_official_form")[0].parsed! as { write_now?: { box: string; value: string }[]; confirm_with_owner?: { box: string; suggested: string }[]; ask_owner?: { question: string }[]; left_blank_on_purpose?: { box: string }[]; template?: { copies: number; says: string }; label_reading?: Record<string, unknown> };
+    const n = (b: string) => Number(/f1_(\d+)/.exec(b)![1]), right = (list.write_now ?? []).filter(b => b.value === answers(n(b.box)) || (n(b.box) === 7 && b.value.replace(/\D/g, "") === s.phone.replace(/\D/g, "")));
+    return { list, reads, wrote: (list.write_now ?? []).length, right: right.length, confirm: (list.confirm_with_owner ?? []).length, asks: (list.ask_owner ?? []).map(q => q.question), filled: callNamed(r, "fill_document")[0].parsed!, stored };
+  };
+  const a = await file(shops[0]);
+  ok(a.reads === 2 && !a.list.template && a.filled.template === "made from this copy, and kept once the filing is approved", "the first business: its labels are read off the page (two reads of 25), and its copy is held as a template", [a.reads, a.list.template, a.filled.template]);
+  ok(rooms.molds.size === 0 && rooms.held.length === 1, "nothing is shared before the owner approves the filing", rooms.held.length);
+  rooms.approve(shops[0].id, "okf");
+  const kept = JSON.stringify([...rooms.molds.values()].map(m => m.boxes));
+  ok(rooms.molds.size === 1 && !shops[0].legal.split(" ").some(w => w.length > 4 && kept.includes(w)) && !/Elm|74103|93-?4567890|555/.test(kept), "approved, it is every business's template, with none of the first one's answers in it", kept.slice(0, 300));
+  const b = await file(shops[1]);
+  ok(b.reads === 0 && (b.list.label_reading as { from_earlier_copies?: number }).from_earlier_copies === 1, "the second business: nobody reads the page again, the labels come with the template", b.list.label_reading);
+  ok(b.list.template?.copies === 1 && b.right === b.wrote && b.wrote >= a.wrote && b.wrote + b.confirm >= 8, `she starts with ${b.wrote} boxes written and ${b.confirm} to confirm (the first business: ${a.wrote} and ${a.confirm})`, [b.list.write_now, b.list.confirm_with_owner]);
+  rooms.approve(shops[1].id, "okf");
+  const c = await file(shops[2]);
+  ok(c.reads === 0 && c.list.template?.copies === 2 && c.wrote === 8 && c.right === 8, `the third: all ${c.wrote} answers on file are written, each right, with nothing to confirm or read`, [c.wrote, c.right, c.list.write_now, c.list.confirm_with_owner]);
+  ok(c.asks.some(q => /parking spaces/i.test(q)) && !c.asks.some(q => /Schedule B|grease trap/i.test(q)) && c.asks.length < a.asks.length, "and she asks only the line this form alone asks, not the 23 every business left empty", [a.asks.length, c.asks]);
+  ok(rooms.sent.every(x => !/"workspace"/.test(JSON.stringify(x))) && ![...rooms.molds.values()].some(m => m.by.some(w => shops.some(s => w.includes(s.id)))), "who taught it is a hash, never the workspace");
+
+  // the same with a form that has no boxes: where to write is read off the page once, and never again
+  const flat = await PDFDocument.create(), fp = flat.addPage([612, 792]), ff = await flat.embedFont(StandardFonts.Helvetica); fp.drawText("Applicant name:", { x: 50, y: 692, size: 10, font: ff }); fp.drawText("Business phone:", { x: 50, y: 652, size: 10, font: ff });
+  const flatBytes = await flat.save(), looks: string[] = [];
+  const fileFlat = async (s: Shop) => {
+    const { svc } = account(); svc.officialPdf = async () => flatBytes; svc.formRoom = rooms.as(s.id); looks.length = 0;
+    const r = await agent({
+      ws: workspace({ apps: [app("okf", "todo", { official: OK, name: off.title, agency: off.agency })] }), svc, prompt: "Fill out the Oklahoma food license.",
+      json: t => { if (/List every place/.test(t)) { looks.push("places"); return { spots: [{ label: "Applicant name", page: 1, x: 150, y: 104, w: 200, kind: "line" }, { label: "Business phone", page: 1, x: 150, y: 140, w: 200, kind: "line" }] }; } if (/Odelia wrote these values/.test(t)) { looks.push("check"); return { moves: /y 104/.test(t) ? [{ n: 1, x: 150, y: 102, w: 200 }] : [] }; } return {}; },
+      script: [() => ask(["get_official_form", { application_id: "okf" }]), c => ask(["fill_document", { document: name, fields: (c.out("get_official_form").to_fill as { label: string; box: string }[]).map(z => ({ box: z.box, label: z.label, value: /phone/i.test(z.label) ? s.phone : s.legal })) }]), () => say("Filled it.")],
+    });
+    rooms.approve(s.id, "okf");
+    return { looks: [...looks], list: callNamed(r, "get_official_form")[0].parsed! as { to_fill: { box: string; label: string }[]; from_earlier_copies?: number }, filled: callNamed(r, "fill_document")[0].parsed! };
+  };
+  const f1 = await fileFlat(shops[0]), f2 = await fileFlat(shops[1]), f3 = await fileFlat(shops[2]);
+  eq([f1.looks, f2.looks, f3.looks], [["places", "check"], ["check"], []], "a form with no boxes: the first business reads its page twice, the second once, the third not at all");
+  eq(f2.list.to_fill.map(z => [z.label, z.box]), [["Applicant name", "@1:150,102,200"], ["Business phone", "@1:150,140,200"]], "and the second starts from where the first one's answers were moved to, not where they were first read");
+  ok(f3.list.from_earlier_copies === 2 && /earlier copies proved/.test(String(f3.filled.placement_checked)), "the third says why it wasn't looked at again", f3.filled);
+}
+
 async function ownRecords() {
   console.log("\n# read_records: an exported calendar, vendor payments and payroll, read and added up by code (src/records.ts)");
   const { svc, stored } = account();
@@ -4760,6 +4824,7 @@ await ownForms();
 await agencyForms();
 await bigBlindForm();
 await ownFlatForms();
+await templates();
 await ownRecords();
 await connectedCalendar();
 await storeTools(); await renewalCarries();
