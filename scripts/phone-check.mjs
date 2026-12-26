@@ -42,7 +42,7 @@ const URL_ = opt("url", "http://localhost:4921/app/").replace(/\/?$/, "/");
 const DEVICE = opt("device", "iPhone 13");
 const ONLY = opt("only", "");
 
-const PAGES = ["", "permits", "permits/filed", "permits/review", "permits/documents", "permits/deadlines", "permits/find", "stores",
+const PAGES = ["", "permits", "permits/filed", "permits/review", "permits/documents", "permits/deadlines", "permits/find", "stores", "door",
   "odelia", "odelia/work", "odelia/leads", "odelia/playbooks", "odelia/updates", "headquarters",
   ...["general", "facts", "team", "odelia", "connections", "billing", "security", "privacy", "activity", "help"].map(s => "settings/" + s)]
   .filter(p => !ONLY || (p || "home").includes(ONLY));
@@ -51,7 +51,7 @@ const found = [];
 const say = (kind, where, what) => { found.push({ kind, where, what }); console.log(`${kind.padEnd(9)}${where}: ${what}`); };
 
 /* ---------------------------------------------------------------- the stylesheets */
-const css = readdirSync("src").filter(f => f.endsWith(".css")).map(f => [f, readFileSync(join("src", f), "utf8")]);
+const css = readdirSync("src", { recursive: true }).filter(f => f.endsWith(".css")).sort().map(f => [f, readFileSync(join("src", f), "utf8")]);
 const rules = []; // [file, selector, body, line]
 for (const [f, text] of css) {
   const t = text.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, " "));
@@ -68,6 +68,7 @@ const LAYER_OK = [
   [/^\.(scrim|navscrim|cmdk-back|pk-scrim)$/, "a backdrop: it covers the screen and holds nothing"],
   [/^\.voice$/, "its bottom row (.vbar) pads by the safe area", ".vbar"],
   [/^\.fin-ob$/, "Finances' full-screen steps: the bottom row with the action (.fin-ob-foot) pads by the safe area", ".fin-ob-foot"],
+  [/^\.dn$/, "Someone's here: the phone's own screen, whose bottom row (.dr-foot, src/door/door.css) pads by the safe area", ".dr-foot"],
 ];
 /** Fixed with its bottom edge at 0: "bottom: 0", or an inset whose bottom value is 0 (1 to 4 values, as in CSS). */
 function pinnedToBottom(body) {

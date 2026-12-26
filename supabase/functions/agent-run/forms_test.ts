@@ -10,7 +10,7 @@ import { filledLines, filledSay, formFileName, formLinkUrl, formToken } from "..
 import { sendMail } from "../_shared/mail.ts";
 
 const root = new URL("../../../", import.meta.url);
-/** As agent-run's formPdf (sitePdf): the site's copy, "pdf/irs-fss4.pdf" served as /app/forms/irs-fss4.pdf. */
+/** As agent-run's formPdf (sitePdf): the site's copy, "pdf/irs-fss4-2026-12.pdf" served as /app/forms/irs-fss4-2026-12.pdf. */
 const disk: LoadPdf = async (file) => await Deno.readFile(new URL("public/forms/" + file.replace(/^pdf\//, ""), root));
 const F = (id: string, value: string): Field => ({ id, label: { en: id, zh: id }, value });
 const SSN = /\b\d{3}-\d{2}-\d{4}\b/;
@@ -23,14 +23,14 @@ async function textOf(pdf: Uint8Array): Promise<string[]> {
 }
 
 Deno.test("the SS-4 fills on the server from the site's copy, reads back, and never carries an SSN", async () => {
-  assertEquals(pdfFile("irs-ss4"), "pdf/irs-fss4.pdf");
+  assertEquals(pdfFile("irs-ss4"), "pdf/irs-fss4-2026-12.pdf");
   const fields = [F("l1", "Moonleaf Tea LLC"), F("l2", "Moonleaf Tea"), F("l4a", "100 N First St"), F("l4b", "San Jose, CA 95113"), F("l7a", "Mei Lin"),
     F("l7b", "123-45-6789"), F("l8a", "Yes"), F("l10", "Started a new milk tea shop"), F("l16", "Accommodation & food service"), F("phone", "(408) 555-0142")];
   const out = await fillForm("irs-ss4", fields, disk);
   assert(out && out.pdf.length > 50_000, "a filled PDF came back");
   const r = await readBack("irs-ss4", out!);
   assert(r.checked >= 8, `the read-back checked every line it wrote (${r.checked})`);
-  assertEquals(r.issues.map((i) => [i.id, i.kind]), [["l7b", "secret"]], "the only problem: an SSN on line 7b, which isn't printed");
+  assertEquals(r.issues.map((i) => [i.id, i.kind]), [["l7b", "secret"]], "the only problem: an SSN on line 7d, which isn't printed");
   const texts = await textOf(out!.pdf);
   assert(texts.includes("Moonleaf Tea LLC") && texts.includes("100 N First St"), "the answers are in the form's own boxes");
   assert(!texts.some((t) => SSN.test(t)), "no SSN anywhere on the PDF");

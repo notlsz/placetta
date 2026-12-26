@@ -1626,7 +1626,7 @@ flow("staff-ops", ["preview"], async w => {
 });
 
 /* ---------- the click-everything pass ---------- */
-const CRAWL_PAGES = ["", "permits", "permits/filed", "permits/documents", "permits/deadlines", "permits/find", "stores", "odelia", "odelia/work", "odelia/playbooks", "odelia/updates", "finances", ...SETTINGS.map(s => "settings/" + s), "partner"];
+const CRAWL_PAGES = ["", "permits", "permits/filed", "permits/documents", "permits/deadlines", "permits/find", "stores", "door", "odelia", "odelia/work", "odelia/playbooks", "odelia/updates", "finances", ...SETTINGS.map(s => "settings/" + s), "partner"];
 if (CRAWL) for (const path of CRAWL_PAGES) flow("crawl " + (path || "home"), path === "partner" ? ["sample"] : ["sample", "preview"], async w => {
   if (w.phone) return;   // the pass runs at desktop width; the phone gets the flows above
   await w.look("page");
@@ -1654,7 +1654,7 @@ flow("site-home", ["site"], async w => {
   // the box in the hero where the page has one; otherwise its Get my plan button
   if (await p.locator("#st-hero").isVisible().catch(() => false)) {
     await p.fill("#st-hero", "Los Angeles");
-    await p.locator("form.starter[data-src=hero] button[type=submit]").click();
+    await p.locator("form[data-src=hero] button[type=submit]").click();
   } else if (!(await w.tap(p.locator("main [data-open], section [data-open], [data-open]").filter({ visible: true }).nth(1), { what: "the hero's Get my plan" }))) return;
   await p.waitForTimeout(800);
   await w.look("lead sheet");

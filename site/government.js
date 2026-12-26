@@ -1,4 +1,4 @@
-/* Placetta for government (site/government.html, written by scripts/seo/build.mjs; the shared parts are site/places.js).
+/* Placetta for government (site/government.html, written by scripts/seo/build.mjs; the shared parts, the book at the end among them, are site/places.js).
    A buyer finds their office, sees which of its own pages have been read and the sentence taken from each, and leaves
    with a written quote: a PDF made on their machine (site/quote-pdf.js) at the two prices the page publishes. The offices
    and the sentences are the wall's (/guides/offices, scripts/build-guides.mts), so the page shows nothing that
@@ -30,16 +30,20 @@
   // the address a buyer there writes from is most often the one its pages are on
   const mailAt = rows => { const n = {}; (rows || []).forEach(r => { const h = new URL(r[7]).host.split(".").slice(-2).join("."); if (/\.(gov|us|org|com)$/.test(h)) n[h] = (n[h] || 0) + 1; }); const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0]; return best && /\.(gov|us)$/.test(best[0]) ? "you@" + best[0] : "you@city.gov"; };
 
-  const scenes = new Map(), pickers = new Map();
+  const scenes = new Map(), pickers = new Map(), books = new Map();
+  // the flag over the building is the country's that the office is in: an office on file is American, and a name typed is read once it has rested
+  const flown = (sc, typed) => { clearTimeout(sc._f); if (!typed || O && O.places.some(p => P.flat(p[1]) === P.flat(typed))) { sc.flag("us"); return; } sc._f = setTimeout(async () => { const said = typed, cc = await P.countryOf(said); if ((S.free === said || [...books.values()].some(b => b.said === said))) sc.flag(cc); }, 260); };
   const draw = () => {
     const art = P.here(), x = w(), o = office(), k = i(), q = s => art.querySelector(s); if (!q("[data-of]")) return;
-    const sc = scenes.get(art); if (sc) { sc.name(o.t, P.to(x.center)); if (o.rows && o.rows.length) sc.papers(o.rows.slice(0, 4).map(r => [P.to(r[k]), P.to(r[2 + k])])); else if (S.free) sc.papers([]); }
+    const sc = scenes.get(art); if (sc) { sc.name(o.t, S.free ? "" : P.to(x.center)); if (o.rows && o.rows.length) sc.papers(o.rows.slice(0, 4).map(r => [P.to(r[k]), P.to(r[2 + k])])); else if (S.free) sc.papers([]); }
+    if (sc) flown(sc, S.free);
     q("[data-cap]").textContent = P.to((S.free ? x.cap0 : x.cap)(o.t));
+    const bk = books.get(art); if (bk) { if (S.picked) bk.set("agency", o.t); bk.sign.name(bk.said || o.t, bk.said || S.free ? "" : P.to(x.center)); flown(bk.sign, bk.said || S.free); }
     if (S.picked) { q("[data-of]").classList.add("on"); q("[data-read]").innerHTML = P.to(S.free ? x.none(P.esc(o.t)) : x.read(o.n, P.esc(o.t)) + ` <a href="#pages-${k ? "zh" : "en"}">${x.see}</a>`);
       const f = q("[data-gov-quick]"); f.elements.email.placeholder = mailAt(o.rows); f.querySelector("button").textContent = P.to(x.btn(o.t)); }
     // what is on file, a sheet a page
     q("[data-pg-h]").textContent = P.to((S.free ? x.h0 : x.h)(o.t)); q("[data-pg-sub]").textContent = P.to(S.free ? x.sub0 : x.sub);
-    if (o.rows) { const list = q("[data-pg]"), most = 6, cut = S.all ? o.rows : o.rows.slice(0, most), key = [S.id, S.free, k, cut.length, document.documentElement.lang].join(); if (list._k !== key) { list._k = key;
+    if (o.rows) { const list = q("[data-pg]"), most = innerWidth < 640 ? 3 : 6, cut = S.all ? o.rows : o.rows.slice(0, most), key = [S.id, S.free, k, cut.length, document.documentElement.lang].join(); if (list._k !== key) { list._k = key; list.classList.toggle("all", S.all);
         list.innerHTML = cut.map(r => `<li><b>${P.esc(P.to(r[k]))}</b><span>${P.esc(P.to(r[2 + k]))}</span><q lang="en" translate="no" data-no-hant>${P.esc(r[6])}</q><p>${P.esc(P.to(x.day(P.day(r[8]))))} <a href="${P.esc(r[7])}" target="_blank" rel="noopener">${P.esc(new URL(r[7]).host.replace(/^www\./, ""))}</a></p></li>`).join("");
         const m = q("[data-pg-more]"); m.hidden = o.rows.length <= cut.length; m.textContent = P.to(x.more(o.rows.length - cut.length)); } }
     // the quote, as it will print
@@ -107,13 +111,16 @@
     // the hero's box: a work address, and the quote is on its way to the downloads
     const f = art.querySelector("[data-gov-quick]"), st = f.querySelector(".gv-status"), say = saying(st);
     f.addEventListener("submit", e => { e.preventDefault(); f.classList.add("tried"); const email = String(f.elements.email.value || "").trim().slice(0, 300); if (!f.checkValidity() || !email) { say(P.esc(P.to(f.dataset.bad)), true); f.elements.email.focus(); return; }
-      S.email = email; document.querySelectorAll("form[data-gov-form]").forEach(g => { if (!g.elements.email.value) g.elements.email.value = email; if (!g.elements.agency.value) g.elements.agency.value = office().en; }); quote(email, say, f.querySelector("button")); });
+      S.email = email; for (const [, k] of books) { k.set("email", email); if (S.picked) k.set("agency", office().t); } quote(email, say, f.querySelector("button")); });
     // the same quote from the paper itself
     const bs = art.querySelector("[data-qt-say]"), b = art.querySelector("[data-qt-get-it]"); b.addEventListener("click", () => quote(S.email, saying(bs), b));
     art.querySelectorAll("input[data-kind]").forEach(r => r.addEventListener("change", () => { S.kind = r.value; draw(); }));
     art.querySelector("[data-pg-more]").addEventListener("click", () => { S.all = true; draw(); });
     art.querySelectorAll("[data-n]").forEach(r => r.addEventListener("input", () => { S.moved = true; document.querySelectorAll(`[data-n="${r.dataset.n}"]`).forEach(o => { o.value = r.value; }); count(art); }));
-    P.form(art.querySelector("form[data-gov-form]"), "government", val => ({ company: val("agency") || null, market: val("place") || null, answers: { first: val("first"), last: val("last"), note: val("note") || null, office: S.free ? S.free : S.picked ? S.id : null } }));
+    // the last part is a letter: the office beside it is theirs, and the sign says what they type
+    const gf = art.querySelector("form[data-gov-form]"), bk = P.book(gf, { source: "government", typed(n, v) { if (n === "agency") { bk.said = v.slice(0, 60); draw(); } },
+      row: (val, ask) => ({ company: val("agency") || null, market: S.picked ? office().en : null, answers: { ask, note: ask === "question" ? val("note") || null : null, office: S.free ? S.free : S.picked ? S.id : null } }) });
+    bk.sign = P.scene(gf.querySelector("[data-book-scene]")); books.set(art, bk);
     // the pages list is fetched when it is about to be seen, never while the page opens
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load().then(draw).catch(() => { /* the four on the page stand */ }); } }, { rootMargin: "900px" }); io.observe(art.querySelector("[data-pg]"));
     // the three pictures: the missing line is added on a press, and the file is whole

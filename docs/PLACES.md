@@ -99,6 +99,11 @@ Who loads it: the Node tests and scripts read it from the repo (`PLACETTA_NO_PLA
 server functions (agent-run, partner-api, mcp, monitor, and text-to-start) fetch it from the site once per isolate,
 with a 3-second limit. Until it arrives, places are read by the lists alone, as before.
 
+The first box on the website is a reader of its own (`src/site/where.ts`, 2026-12-26): it runs in the visitor's browser, answers as they
+type and may not cost them this file. `npm run where` (part of `npm run guides:build`) picks 14,217 towns out of it into `site/where.txt`,
+253 KB, about 100 KB as it is sent: American towns of 3,000 people or more, others of 100,000 or more, and every city the app knows by a Chinese
+name. GeoNames is credited on its first line. `npm run test:where` holds it to the app: what the box says it read, the app must read too.
+
 ## Rebuilding it
 
     mkdir /tmp/places-src && cd /tmp/places-src

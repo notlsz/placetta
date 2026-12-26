@@ -56,7 +56,7 @@ export async function answerChecks(): Promise<Check[]> {
   }
   {
     const r = await ask("How much does the Seattle business license cost?");
-    check("Seattle business license fee: $73 the first year (2026 rates), seattle.gov cited", /\$73/.test(said(r)) && cites(r, "sea-business-license"), r);
+    check("Seattle business license fee: $76 the first year (2027 rates), seattle.gov cited", /\$76/.test(said(r)) && cites(r, "sea-business-license"), r);
   }
   {
     const r = await ask("Do I need a liquor license to serve beer at my restaurant in Flushing, NY?");

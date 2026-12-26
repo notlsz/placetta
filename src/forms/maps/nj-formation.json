@@ -1,9 +1,9 @@
 {
  "form": "nj-formation",
- "rev": "Public Records Filing for New Business Entity (page 16 of the Division of Revenue's legacy registration packet, 03/2026)",
- "pdf": "nj-reg.pdf",
+ "rev": "Public Records Filing for New Business Entity (page 16 of the Division of Revenue's legacy registration packet, 09/2026)",
+ "pdf": "nj-reg-2026-09.pdf",
  "url": "https://www.nj.gov/treasury/revenue/pdf/Legacy-Reg-Form.pdf",
- "checked": "2026-10-18",
+ "checked": "2026-12-26",
  "notes": "A flat, print-only form on page 16 of the same packet as NJ-REG: answers are printed on its lines. entity_type prints the code before the dash (DLC for a New Jersey LLC). Directors and incorporators (corporations only; an LLC answers None) are one per line, 'name, street, city, ST ZIP', split into the form's columns. The signers are 'name, title'; their signatures and dates are left for them. Stock (item 4) and duration (item 5) are left blank as the form says for an LLC; a corporation's authorized shares, the item 11 entity-specific statements on page 17 and any attached articles are left for the applicant. The fee goes with the filing.",
  "lines": [
   {

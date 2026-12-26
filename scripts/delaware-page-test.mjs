@@ -171,6 +171,9 @@ const p = await open("/delaware", 1280, 900);
       const cards = [...document.querySelectorAll(".fr-have > div")].filter(vis), by = {}; for (const c of cards) { const r = c.getBoundingClientRect(); (by[Math.round(r.top)] ??= []).push([Math.round(r.width), Math.round(r.height)]); }
       for (const g of Object.values(by)) if (new Set(g.map(String)).size > 1) out.push("cards " + JSON.stringify(g));
       for (const t of document.querySelectorAll("main button, main a.gv-btn, main input:not([type=checkbox]), main summary")) if (vis(t) && innerWidth < 768 && t.getBoundingClientRect().height < 44) out.push("small " + (t.textContent || t.name));
+      // in Safari a date is centered by its own flex box: a rule of ours that lays it out as a block puts it at the top (Chromium centers it either way, so the rule is what's read)
+      const rules = [...document.styleSheets].flatMap((x) => { try { return [...x.cssRules]; } catch { return []; } }).flatMap((r) => (r.selectorText ? [r] : [...(r.cssRules ?? [])])).filter((r) => r.selectorText && r.style?.display);
+      for (const t of document.querySelectorAll("main input:is([type=date],[type=time])")) { const said = rules.filter((r) => t.matches(r.selectorText)).map((r) => r.style.display); if (said.length && !said.some((x) => /flex/.test(x))) out.push(`a date stands at the top of its box in Safari: ${t.name}`); }
       return [...new Set(out)];
     });
     ok(!bad.length && !q.errs.length, `${path.split("?")[0]} at ${w}: fits, and every row on one line`, [...bad, ...q.errs].join(", "));

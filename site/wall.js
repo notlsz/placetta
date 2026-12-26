@@ -154,7 +154,9 @@
   /* ---- a store: "milk tea shop in Los Angeles" keeps only the forms that store files, in the order it files them. The
      businesses, the cities and each city's list are the guides' own (/guides/plan/), read as the pay page reads them; the
      index has a Traditional twin, and a city's file is one for every language: a form is found by its id, never its words
-     (by its words, Los Angeles was shown Orange County's air permit, which has the same title and the same agency) */
+     (by its words, Los Angeles was shown Orange County's air permit, which has the same title and the same agency).
+     Outside the United States a country's cities share a file, named last on the city's row: r is its rows, and a city's f
+     says which are its own */
   let idx = null, idxAt = "", plan = null, pool = null; const plans = {}, file = n => "/guides/plan/" + n + (n === "index" && hant() ? ".hant" : "") + ".json";
   const fold = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[.,，。、]/g, " ").replace(/\s+/g, " ").trim();
   const get = u => plans[u] || (plans[u] = fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => { delete plans[u]; return null; }));
@@ -165,7 +167,7 @@
   async function storeOf(t) {
     if (!t) return null; if (idxAt !== file("index")) { idx = await get(file("index")); idxAt = idx ? file("index") : ""; } if (!idx) return null;
     const a = typeof t === "string" ? named(t) : t; if (!a.city || !a.kind) return null;
-    const p = await get(file(a.city)), kd = p && p.g[a.kind], c = idx.cities.find(x => x[0] === a.city), k = idx.kinds.find(x => x[0] === a.kind), l = zh() ? 1 : 0; if (!kd || !data) return null;
+    const c = idx.cities.find(x => x[0] === a.city), j = await get(file(c[9] || a.city)), p = j && c[9] ? j.c[a.city] && { ...j.c[a.city], f: j.c[a.city].f.map(i => j.r[i]) } : j, kd = p && p.g[a.kind], k = idx.kinds.find(x => x[0] === a.kind), l = zh() ? 1 : 0; if (!kd || !data) return null;
     const by = new Map(data.rows.map((r, i) => [r[0], i])), list = kd.f.map(i => by.get((p.f[i][6] || {}).i)).filter(i => i !== undefined);
     return list.length > 2 ? { list, n: kd.f.length, k: k[1 + l], c: c[1 + l], href: "/start?for=" + encodeURIComponent(k[1] + " in " + c[1]) } : null;
   }

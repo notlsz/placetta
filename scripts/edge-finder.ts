@@ -19,6 +19,7 @@ import { prefill } from "../src/plan/prefill";
 import { B } from "../src/model";
 import ts from "typescript";
 import { deadOverrides } from "./css-order.mjs";
+import { deadRules, siteText } from "./dead-rules.mjs";
 import { deadBoundaries } from "./dead-boundary.mjs";
 import { asciiTails } from "./ascii-tail.mjs";
 import { clashes } from "./class-clash.mjs";
@@ -214,6 +215,15 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
   const sheets = ["site/landing.css", "scripts/guides.css", ...readdirSync("src").filter(f => f.endsWith(".css")).map(f => `src/${f}`), ...readdirSync("site").filter(f => f.endsWith(".css") && f !== "landing.css").map(f => `site/${f}`)];
   for (const file of sheets) for (const d of deadOverrides(readFileSync(file, "utf8")).dead as { sel: string; prop: string; val: string; media: string; line: number }[])
     add("override-before-base", L, "error", `${file}:${d.line}`, `${d.sel}{${d.prop}:${d.val}} in ${d.media} never applies: the same selector sets ${d.prop} later, outside any query`, "move the query's rule after the base rule, or delete it (node scripts/css-order.mjs)");
+}
+
+/* 10b. A rule for something no page has any more (LESSONS 2026-12-26 "four first screens' rules were sent with the fifth").
+       The landing's sheet: every class and id a selector asks for is named by a page, a script, the data they draw from, or
+       what builds them. */
+{
+  const L = "2026-12-26: four first screens' rules were sent with the fifth", dead = deadRules(readFileSync("site/landing.css", "utf8"), siteText()) as { sel: string; name: string; line: number }[];
+  for (const d of dead) add("dead-rule", L, "error", `site/landing.css:${d.line}`, `${d.sel} asks for "${d.name}", which no page and no script has`, "take the rule out along with what it drew; a name a script builds from two halves goes in BUILT (scripts/dead-rules.mjs)");
+  console.log(`dead-rule: ${dead.length} rules of site/landing.css for things no page has`);
 }
 
 /* 11. Two functions with one name in one scope (LESSONS 2026-11-01 "two functions named sendLead"). In every script the
