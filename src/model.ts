@@ -299,6 +299,8 @@ export type FoundPlace = { name: string; address: string; city: string; state?: 
 export type Workspace = {
   trade?: TradeItem[];
   business: Bi;
+  /** warnings the owner answered by approving the card they were on: a legal name or a fee kept (src/keptLines.ts) */
+  kept?: string[];
   goal: Bi;
   locations: Location[];
   apps: Application[];

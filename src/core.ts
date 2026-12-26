@@ -207,6 +207,7 @@ export function normalizeState(name: string, s: Partial<Workspace>): Workspace {
     ...(typeof s.shareLearning === "boolean" ? { shareLearning: s.shareLearning } : {}),
     ...(typeof s.improveOdelia === "boolean" ? { improveOdelia: s.improveOdelia } : {}),
     ...(s.feedback ? { feedback: s.feedback } : {}),   // what the people here told Odelia to improve (src/feedback.ts)
+    ...(Array.isArray(s.kept) ? { kept: s.kept.filter((k: unknown): k is string => typeof k === "string").slice(-60) } : {}),   // warnings the owner answered by approving (src/keptLines.ts)
     ...(s.door ? { door: s.door } : {}), ...(s.visits ? { visits: s.visits } : {}),   // the sign by the register of a business with one place (src/Door.tsx)
   };
 }

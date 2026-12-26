@@ -16169,3 +16169,15 @@ The fix: films are named by their bytes too (`PICTURE` in scripts/fast-site.mjs)
 its place, so a wrong one leaves the still street; and a phone turned on its side now asks for the other film, where it stretched its own.
 Rule: a rule about what the page loads is written for everything it loads, not for the kind that broke. The live look reads what it was
 given (a film's own width, a picture's bytes), not only whether something plays.
+## 2026-12-26: an owner's answer to a warning was asked again on the next card (caught before an owner met it)
+What was wrong: the line check's name and fee warnings hold a filing under Autopilot until the owner judges them, and the card
+says "Use the name on file or keep this one on the form, then approve." An owner who kept the name, by approving, was asked the
+same thing on the next filing with the same line, and Autopilot held it again, because nothing kept the answer. The address had
+its keep since item 87 (contactKept); the name and the fee had none.
+Rule: a question only the owner can answer is answered once, for exactly what was asked. The owner's own approval of a card
+with a name or fee warning keeps the pair it was about (src/keptLines.ts keepAnswered: this name over this legal name on file,
+this fee for this form over the fee its agency publishes; src/smart.ts nameKeptKey, feeKeptKey), with a line in the audit
+trail; another name, a new legal name on file or a new published fee asks again, and an approval Autopilot made answers
+nothing. A new field on the workspace goes in normalizeState too, or it is dropped on the first save. `npm run test:agent`,
+"the next filing with the same name goes alone", "the next filing of the same form with the same fee isn't held on it",
+"another name on the form is another question", "what was kept survives the workspace being saved and loaded".

@@ -10,6 +10,8 @@ import { proofSeen } from "../src/plan/ask";
 import { BILLED_LATER, billLaterNote } from "../src/forms/billLater";
 import { controlsBrief, runMode, setAutonomy, withControls, AUTONOMY, DIAL, handsOff } from "../src/autonomy";
 import { lineAnswer } from "../src/storeContact";
+import { keepAnswered } from "../src/keptLines";
+import { preflight } from "../src/smart";
 import { weekDone, weekDoneUpdate, weekLines } from "../src/weekDone";
 import { formById } from "../src/forms/registry";
 import { SAMPLE_WS } from "../src/sample";
@@ -138,6 +140,30 @@ export async function autopilotTests(ok: Ok, eq: Eq) {
     ok(intl.ok, "an international phone stays a warning on the card: it goes alone, as before", intl.needs);
     const plan = autopilotPlan(legal(ws([line("n", "Legal business name", "Moonleaf Holdings Inc")])), { now: NOW });
     ok(plan[0] && !plan[0].alone && plan[0].needs.some(n => /Use the name on file/.test(n.why.en)), "the Autopilot screen shows it as the owner's too", plan);
+
+    // a warning answered once stays answered (item 110): before, the owner who kept "Moonleaf Holdings Inc" on one card
+    // was held and asked again on every next filing with the same line
+    const holdings = legal(ws([line("n", "Legal business name", "Moonleaf Holdings Inc")]));
+    const kept = keepAnswered(holdings, holdings.approvals[0], NOW.slice(0, 10));
+    ok((kept.kept ?? []).length === 1 && kept.audit[0]?.action.en === "Kept the name on the form" && /Moonleaf Holdings Inc/.test(kept.audit[0]?.detail?.en ?? ""), "approving the card keeps the name, with a line in the audit trail", [kept.kept, kept.audit[0]]);
+    const next = food({ id: "food2", fields: [...food().fields.filter(f => f.id !== "n"), { id: "n", label: same("Legal business name"), value: "Moonleaf  holdings inc" }] });
+    const nextW: Workspace = { ...kept, apps: [...kept.apps, next], approvals: [card(next)] };
+    const nextC = autopilotCheck(nextW, nextW.approvals[0], { now: NOW });
+    ok(nextC.ok && !nextC.needs.some(n => /legal name on file/.test(n.why.en)), "the next filing with the same name goes alone: the owner's answer is read, not asked again", nextC.needs);
+    ok(!preflight(nextW, nextW.approvals[0], NOW.slice(0, 10)).warnings.some(c => c.kind === "name"), "and its card raises no name warning");
+    const otherName = food({ id: "food3", fields: [...food().fields.filter(f => f.id !== "n"), { id: "n", label: same("Legal business name"), value: "Moonleaf Group Inc" }] });
+    const otherW: Workspace = { ...kept, apps: [...kept.apps, otherName], approvals: [card(otherName)] };
+    ok(!autopilotCheck(otherW, otherW.approvals[0], { now: NOW }).ok, "another name on the form is another question: it waits");
+    const renamed: Workspace = { ...nextW, facts: nextW.facts.map(f => (f.id === "f-legal" ? { ...f, value: same("Moonleaf Tea Corp") } : f)) };
+    ok(!autopilotCheck(renamed, renamed.approvals[0], { now: NOW }).ok, "a new legal name on file is another question too: it waits");
+    ok(keepAnswered(holdings, { ...holdings.approvals[0], autopilot: { grant: "g1", at: NOW, sign: "none" } }, NOW.slice(0, 10)) === holdings, "an approval Autopilot made answers nothing for the owner");
+    ok(normalizeState("Moonleaf", kept).kept?.length === 1, "what was kept survives the workspace being saved and loaded");
+    const feeW = ws([feeApp(180)], feeGrant), feeKept = keepAnswered(feeW, feeW.approvals[0], NOW.slice(0, 10));
+    ok(feeKept.audit[0]?.action.en === "Kept the fee on the form", "approving the card with a fee unlike the agency's keeps the fee", feeKept.audit[0]);
+    const fee2 = { ...feeApp(180), id: "fse2" }, fee2W: Workspace = { ...feeKept, apps: [...feeKept.apps, fee2], approvals: [card(fee2)] };
+    ok(!autopilotCheck(fee2W, fee2W.approvals[0], { now: NOW }).needs.some(n => /Check the fee against/.test(n.why.en)), "the next filing of the same form with the same fee isn't held on it", autopilotCheck(fee2W, fee2W.approvals[0], { now: NOW }).needs);
+    const fee3 = { ...feeApp(200), id: "fse3" }, fee3W: Workspace = { ...feeKept, apps: [...feeKept.apps, fee3], approvals: [card(fee3)] };
+    ok(autopilotCheck(fee3W, fee3W.approvals[0], { now: NOW }).needs.some(n => /\$200 here; the agency publishes \$280/.test(n.why.en)), "another fee on the same form is asked again");
   }
   const dial = (w: Workspace) => ({ ...w, controls: { ...(w.controls ?? {}), autonomy: "usual" as const } });
   ok(!autopilotCheck(dial(w0), w0.approvals[0], { now: NOW }).ok, "with the dial on Ask me each time, nothing goes alone");

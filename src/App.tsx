@@ -1,3 +1,4 @@
+import { keepAnswered } from "./keptLines";
 import { nOf } from "./count.ts";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -1085,7 +1086,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
 
   /* One approved filing to the server: the agency's own form filled (and signed when it takes a drawn signature), the
      request frozen, and Placetta started on it. What to tell the person, or null when it couldn't go. */
-  const fileOne = useCallback(async (a: Approval, sig?: Signed): Promise<Bi | null> => {
+  const fileOne = useCallback(async (a: Approval, sig?: Signed, own = false): Promise<Bi | null> => {
     if (!cloud) return null;
     const w = wsRef.current;
     const app = w.apps.find(x => x.id === a.app); if (!app) return null;
@@ -1126,7 +1127,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           attachments: appDocs.filter((d): d is Doc => !!d?.path).map(d => ({ name: d.name, path: d.path! })),
         },
       });
-      setWs(x => setApp(app.id, { status: "filing" })(dropApproval(a.id)(x)));
+      // the owner approved this one card with a name or fee warning on it: that is their answer, kept with the business so
+      // the next card with the same line asks nothing and Autopilot doesn't hold on it (src/keptLines.ts, item 110)
+      setWs(x => setApp(app.id, { status: "filing" })(dropApproval(a.id)(own ? keepAnswered(x, a, daysFromNow(0)) : x)));
       // the adopted signature's placement, recorded against this filing (UETA attribution); never blocks the filing
       if (stamp) void api.signatureStamped(cloud.wsId, { ...stamp, filing: filing.id });
       const v = await api.fileNow(cloud.wsId, filing.id).catch(() => null);
@@ -1366,7 +1369,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           window.location.href = r.url; return;
         }
         shownLicense.delete(a.id);
-        const line = await fileOne(a, sig);
+        const line = await fileOne(a, sig, true);
         if (line) pushTurn(shown, { text: [line], filed: [a.app] });
         return;
       }
@@ -1380,7 +1383,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         catch (e) { shownCharges.delete(a.id); const er = e as api.ApiError; say((lang === "zh" && er.message_zh) || er.message); return; }
         shownCharges.delete(a.id);
       }
-      const line = await fileOne(a, sig);
+      const line = await fileOne(a, sig, true);
       if (line) pushTurn(shown, { text: [line], filed: a.app ? [a.app] : undefined });
       return;
     }
