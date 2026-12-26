@@ -1,20 +1,23 @@
 #!/usr/bin/env node
-/* npm run test:doors: what the first screen sells, the wall of forms, and /why, in a real browser.
+/* npm run test:doors: the first screen, the wall of forms, and /why, in a real browser.
 
    Why (the founder, 2026-12-24: "customers will pay to use us for licenses, permits, visas today", and that whoever might
-   back the company should find its advantage instantly): the first screen named no product and no price a visitor could
-   act on. Now it has three doors over one box, the wall below it shows every form the library holds, and /why says the
-   case in a minute. This holds:
-     1. the doors: each says what its own page sells, opens by press and by arrow keys, and nothing on the card's top edge
-        moves from one to the next; a trip chosen on the first screen reaches the visa page; the FDA's door counts the
-        days, and leads to the registration once a renewal can no longer be filed in time;
+   back the company should find its advantage instantly; 2026-12-26: "make hero page better than anthropic.com, sierra.ai,
+   alven.ai", done "like Elon Musk and Peter Thiel"). The first screen is one picture, one line and one box: a real shop at
+   night whose sign a visitor writes on, with a visa and the FDA's renewal a press away beside the box. This holds:
+     1. the sign: it stands lit in the page's language, takes a name of any length and alphabet inside its wall, keeps it for
+        the next visit, and hands it to the plan as the visitor's own; the name never leaves the browser;
+        the box: the line and the count answer as it's typed, and nothing under a finger moves;
+        the doors beside it: each leads to its own page and says that page's price; the FDA's counts the days, and leads to
+        the registration once a renewal can no longer be filed in time;
+        without scripts, with less motion and before the script has run, all of it still stands;
      2. the wall: a store and a city keep exactly the forms the guides list for that store, and its button carries the
         store to the pay page; a word finds forms, a nonsense word says so; a color keeps its own number of forms;
      3. it stops moving by itself once a person has taken over, and never moves with less motion asked for;
      4. /why in three languages: the wall works there too, the Traditional page is Traditional from header to footer;
-     5. the sheet beside the box: an agency's own form, holding the answers the product writes and no others; whole, uncut,
-        and clear of everything beside it at every width; turned to a visitor's own city with their words on it; one for
-        every city in the United States the plans cover; the other two doors carry their government's own sentence;
+     5. the agency's own form in the product's second picture: the answers the product writes and no others, written when it's
+        first seen, whole and uncut; turned to a visitor's own city with their brand on it; one for every city in the United
+        States the plans cover;
      6. no page is wider than its window and no script fails.
    Served from site/ here; nothing leaves the machine. Exits 1 on any failure. Needs the guides (npm run guides:build).
    Playwright: $PLAYWRIGHT, then the project's, then the filer's playwright-core. */
@@ -23,7 +26,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 import { cutDecl } from "./seo/extract.mjs";
-import { FDA } from "./seo/fda.mjs";
+import { FDA, REG } from "./seo/fda.mjs";
 const ROOT = resolve(new URL("..", import.meta.url).pathname), SITE = join(ROOT, "site");
 if (!existsSync(join(SITE, "guides/plan/wall.json"))) { console.error("Run npm run guides:build first: the wall reads the guides' plans."); process.exit(2); }
 const { chromium } = await import(process.env.PLAYWRIGHT || "playwright").catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")));
@@ -37,63 +40,107 @@ const BASE = `http://127.0.0.1:${server.address().port}`, b = await chromium.lau
 let pass = 0, fail = 0; const ok = (c, m, more = "") => { c ? pass++ : fail++; console.log((c ? "ok   " : "FAIL ") + m + (c || !more ? "" : "  -> " + String(more).slice(0, 400))); };
 const DAY = "2026-12-24T18:00:00Z", plan = f => JSON.parse(readFileSync(join(SITE, "guides/plan", f), "utf8"));
 /** A page at a moment: the clock is the reader's own, so the doors read it as they would on that day. */
-async function open(path, w, h, { now = DAY, calm = false } = {}) {
-  const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, reducedMotion: calm ? "reduce" : "no-preference", locale: path.includes("zh") ? "zh-CN" : "en-US" });
+async function open(path, w, h, { now = DAY, calm = false, js = true } = {}) {
+  const c = await b.newContext({ javaScriptEnabled: js, viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, reducedMotion: calm ? "reduce" : "no-preference", locale: path.includes("zh") ? "zh-CN" : "en-US" });
   await c.addInitScript(t => { const D = Date, d = t - D.now(); window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + d); } static now() { return D.now() + d; } }; }, Date.parse(now));
-  const p = await c.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(String(e).slice(0, 200)));
+  const p = await c.newPage(); p.errs = []; p.sent = []; p.on("pageerror", e => p.errs.push(String(e).slice(0, 200))); p.on("request", r => p.sent.push(r.url() + " " + (r.postData() || "")));
   await p.route(/\.(mp4|webm)(\?|$)|supabase\.co|googletag/, r => r.abort());
   // the landing's script runs late on purpose (site/late.js: after the first paint, 2.5 s at most) and says when it has:
   // read after that, not after a guess. On CI's machine 900 ms was once too few and the FDA's door had no days (2026-12-25)
-  await p.goto(BASE + path + (path.includes("why") ? "" : "?xmas=0")); await p.waitForFunction(() => window.placettaLate !== "loading", null, { timeout: 15000 }); await p.waitForTimeout(900);
+  await p.goto(BASE + path + (path.includes("why") ? "" : "?xmas=0")); if (!js) { await p.waitForTimeout(2600); return p; } await p.waitForFunction(() => window.placettaLate !== "loading", null, { timeout: 15000 }); await p.waitForTimeout(900);
   await p.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; });
   return p;
 }
 const done = async (p, name) => { ok(!p.errs.length, `${name}: no script fails`, p.errs.join(" | ")); await p.context().close(); };
 const over = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-const doors = p => p.evaluate(() => ({ open: [...document.querySelectorAll("#desk .door")].filter(d => d.getClientRects().length).map(d => d.dataset.door), on: document.querySelector('#desk .door[aria-selected="true"]').dataset.door,
-  panel: [...document.querySelectorAll('#desk [role="tabpanel"],#desk > form,#desk > div:not(.doors)')].filter(x => x.getClientRects().length).map(x => x.id).join(), top: Math.round(document.querySelector("#desk").getBoundingClientRect().top), h1: document.querySelector("#top h1").innerText.replace(/\s+/g, " "), left: document.querySelector("#drLeft")?.innerText }));
-
-/* 1. the doors */
-for (const [path, w, h, name] of [["/index.html", 1440, 900, "a laptop"], ["/index.html", 1280, 720, "a small laptop"], ["/index.html", 390, 844, "a phone"], ["/zh.html", 1440, 900, "a laptop, in Chinese"], ["/zh.html", 375, 667, "a small phone, in Chinese"]]) {
-  const p = await open(path, w, h), zh = path.includes("zh"), a = await doors(p);
-  ok(a.open.join() === "store,visa,fda" && a.on === "store" && a.panel === "drpStore", `${name}: three doors, a store's licenses first`, JSON.stringify(a));
-  ok(a.left === (zh ? "剩 7 天" : "7 days"), `${name}: the FDA's door counts the days left`, a.left);
-  await p.click("#drVisa"); await p.waitForTimeout(500); const v = await doors(p);
-  await p.click("#drFda"); await p.waitForTimeout(500); const f = await doors(p), said = await p.innerText("#desk");
-  ok(v.on === "visa" && v.panel === "drpVisa" && f.on === "fda" && f.panel === "drpFda" && new Set([a.h1, v.h1, f.h1]).size === 3, `${name}: a press opens the door, its panel and its own headline`, JSON.stringify([v, f]));
-  if (w >= 1024) ok(a.top === v.top && v.top === f.top, `${name}: the card's top stays where it is from door to door`, [a.top, v.top, f.top].join());
-  ok(said.includes(zh ? `${FDA.usd} 美元` : `$${FDA.usd}`), `${name}: the FDA's door says the price its page charges`, said);
-  ok((await over(p)) <= 0, `${name}: nothing is wider than the window`, await over(p));
-  await done(p, name);
+/* 1. the first screen */
+const YOU = { en: "Your brand", zh: "您的品牌" }, LINE = { en: "open in every city you dream of.", zh: "开到您想去的每一座城市。" };
+/** What stands on it now: the sign's letters and how lit they are, the light box, the lines, the doors, and where the box is. */
+const first = p => p.evaluate(() => { const $ = q => document.querySelector(q), l = $("#sgL"), lit = getComputedStyle(l, "::after"), R = e => e.getBoundingClientRect(), n = R($("#sgN")), x = R(l), t = q => $(q).innerText.replace(/\s+/g, " ").trim();
+  return { sign: l.textContent.replace(/\u200b/g, ""), lit: lit.content.replace(/^"|"$/g, ""), glow: +lit.opacity, dark: getComputedStyle($(".sg-d")).display === "none" ? 0 : +getComputedStyle($(".sg-d")).opacity, inside: x.left > n.left && x.right < n.right && x.top > n.top && x.bottom < n.bottom + 1, mark: $("#sgM").textContent, hint: +getComputedStyle($("#sgK")).opacity,
+    line: t("#sgH"), what: t("#sgP"), left: t("#drLeft"), fda: t("#drFda"), visa: t("#drVisa"), box: Math.round(R($("#sgF")).top + scrollY), h1: $("#top h1").textContent.replace(/\s+/g, " ").trim(), at: document.activeElement.id }; });
+const name = async (p, v) => { await p.click("#sgI"); await p.fill("#sgI", ""); await p.keyboard.type(v); await p.waitForTimeout(520); };
+for (const [path, w, h, who] of [["/index.html", 1440, 900, "a laptop"], ["/index.html", 1280, 720, "a small laptop"], ["/index.html", 390, 844, "a phone"], ["/zh.html", 1440, 900, "a laptop, in Chinese"], ["/zh-hant.html", 375, 667, "a small phone, in Traditional Chinese"]]) {
+  const p = await open(path, w, h), l = path.includes("zh") ? "zh" : "en", hant = path.includes("hant"), T = x => (hant ? { "开到您想去的每一座城市。": "開到您想去的每一座城市。", "99 美元，剩 7 天": "99 美元，剩 7 天", "29 美元起": "29 美元起" }[x] ?? x : x); await p.waitForTimeout(1600); const a = await first(p);
+  ok(a.sign === YOU[l] && a.lit === YOU[l] && a.glow === 1 && a.dark === 0 && a.inside && !a.mark && a.hint > .9, `${who}: the shop is open and its sign is lit: ${a.sign}`, JSON.stringify(a));
+  ok(a.line === T(LINE[l]) && a.h1.replace(/ ?, ?/, ", ") === `${YOU[l]}, ${T(LINE[l])}`, `${who}: the headline reads whole to a machine`, a.h1);
+  ok(a.left === T(l === "zh" ? `${FDA.usd} 美元，剩 7 天` : `$${FDA.usd}, 7 days left`), `${who}: the FDA's door says its price and the days left`, a.left);
+  await name(p, "Moon & Zest Tea"); const b1 = await first(p);
+  ok(b1.sign === "Moon & Zest Tea" && b1.lit === "Moon & Zest Tea" && b1.inside && b1.mark === "M" && b1.hint < .1 && b1.at === "sgI", `${who}: what they write is lit on it, its first letter on the light box`, JSON.stringify(b1));
+  ok(b1.box === a.box && b1.line === a.line, `${who}: and nothing else moved`, `${a.box} ${b1.box}`);
+  await p.keyboard.press("Enter"); await p.keyboard.type(l === "zh" ? "在洛杉矶开奶茶店" : "milk tea shop in Los Angeles", { delay: 12 }); await p.waitForTimeout(1500); const c = await first(p), g = plan("los-angeles.json").g["milk-tea-shop"];
+  ok(c.at === "st-hero" && c.line === (hant ? "開到洛杉磯。" : l === "zh" ? "开到洛杉矶。" : "open in Los Angeles."), `${who}: Enter goes to the box, and the line under the shop opens it there`, JSON.stringify(c));
+  ok(c.what.includes(String(g.f.length)) && c.what.includes(String(g.k)), `${who}: the count is the plan's own (${g.f.length} filings, ${g.k} agencies)`, c.what);
+  ok(c.box === a.box && c.sign === "Moon & Zest Tea", `${who}: the box they type in stayed where it was`, `${a.box} ${c.box}`);
+  ok((await over(p)) <= 0, `${who}: nothing is wider than the window`, await over(p));
+  // the plan's page: theirs, under their name, and no request on the way carried it
+  await p.keyboard.press("Escape"); await Promise.all([p.waitForURL(/\/plan\?/, { timeout: 8000 }), p.click("#sgF button")]); await p.locator(".pn-i").first().waitFor({ timeout: 8000 }); await p.waitForTimeout(300);
+  const at = await p.evaluate(() => { const v = q => !!document.querySelector(q)?.getClientRects().length; return [new URLSearchParams(location.search).get("kind"), new URLSearchParams(location.search).get("city"), document.querySelector("[data-name]").value, v("[data-mine]"), v("[data-guest]"), document.querySelectorAll(".pn-i").length]; });
+  ok(at.join() === ["milk-tea-shop", "los-angeles", "Moon & Zest Tea", true, false, g.f.length].join(), `${who}: the plan opens as their own, the whole of it, under their name`, JSON.stringify(at));
+  ok(!p.sent.some(x => /Zest/i.test(x)), `${who}: the name on the sign was in no request`, p.sent.find(x => /Zest/i.test(x)));
+  // and the next visit finds the shop as they left it
+  await p.goto(BASE + path + "?xmas=0"); await p.waitForFunction(() => window.placettaLate === "done"); await p.waitForTimeout(700); const d = await first(p); ok(d.sign === "Moon & Zest Tea" && d.inside, `${who}: the sign is still theirs on the next visit`, d.sign);
+  await p.click("#sgI"); await p.fill("#sgI", ""); await p.waitForTimeout(80); const blank = await first(p); await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(1700); const e = await first(p);
+  ok(blank.sign === "" && e.sign === YOU[l] && e.glow === 1 && !e.mark, `${who}: taken down, the wall waits blank, then says ${YOU[l]} again`, JSON.stringify([blank.sign, e]));
+  await done(p, who);
 }
-{ // by the keyboard, and a trip carried to the visa page
-  const p = await open("/index.html", 1280, 800);
-  await p.focus("#drStore"); await p.keyboard.press("ArrowRight"); await p.waitForTimeout(500); const a = await doors(p), here = await p.evaluate(() => document.activeElement.id);
-  await p.keyboard.press("ArrowRight"); await p.waitForTimeout(500); await p.keyboard.press("ArrowRight"); await p.waitForTimeout(500); const c = await doors(p);
-  ok(a.on === "visa" && here === "drVisa" && c.on === "store", "the arrow keys walk the doors and come round", JSON.stringify([a.on, here, c.on]));
-  await p.click("#drVisa"); await p.waitForFunction(() => document.querySelectorAll("#drTo option").length > 50); await p.selectOption("#drFrom", "CN"); await p.selectOption("#drTo", "JP");
-  await Promise.all([p.waitForURL(/\/visas\?/), p.click("#drpVisa button")]); const u = new URL(p.url()); ok(u.searchParams.get("to") === "JP" && u.searchParams.get("from") === "CN", "a passport and a place chosen on the first screen reach the visa page", p.url());
-  await done(p, "the keyboard and a trip");
+{ // any name there is, inside the wall
+  for (const w of [1280, 390, 320]) { const p = await open("/index.html", w, 800), off = []; for (const v of ["M", "CHAGEE 霸王茶姬", "清欢茶舍", "Uncle Wong's Hand-Pulled Noodles & BBQ", "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", "شاي الورد", "Öğle Çayı", "<b>Tea</b>"]) { await name(p, v); const a = await first(p); if (!a.inside || a.sign !== v || a.lit.replace(/\\/g, "") !== v) off.push(`${v}: ${a.sign} ${a.inside}`); }
+    ok(!off.length && await p.evaluate(() => !document.querySelector("#sgL *")), `at ${w}: short, long, Chinese, Arabic and marked-up names all stand inside the wall, as written`, off.join(" | ")); await done(p, `names at ${w}`); }
 }
-// in letters set wider than this machine's, down to the smallest phones: nothing leaves the card, no label takes a second
-// line, and the box shows its whole question (2026-12-24: the days left stuck out of their door at 320 and at 1024, the
-// deadline was cut at 344, and the question lost its last letter on every laptop)
-for (const path of ["/index.html", "/zh.html"]) for (const w of [320, 344, 375, 768, 1024, 1280]) for (const wide of [0, .45]) {
-  const p = await open(path, w, 800, { calm: true }), off = []; if (wide) await p.addStyleTag({ content: `#desk *{letter-spacing:${wide}px!important}` });
-  for (const d of ["Visa", "Fda", "Store"]) { await p.click("#dr" + d); await p.waitForTimeout(120); off.push(...await p.evaluate((d) => { const k = document.getElementById("desk"), K = k.getBoundingClientRect(), o = [];
-    for (const e of k.querySelectorAll("*")) { if (!e.getClientRects().length || e.closest("svg") || e.tagName === "OPTION" || e.classList.contains("sr")) continue; const r = e.getBoundingClientRect(); if (r.right > K.right + .5 || r.left < K.left - .5 || r.bottom > K.bottom + .5) o.push(`${d}: ${e.id || e.className || e.tagName} is outside the card`); if (/^(BUTTON|A|B|SPAN)$/.test(e.tagName) && getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 1) o.push(`${d}: ${e.id || e.className || e.tagName} is cut`); }
-    for (const e of k.querySelectorAll(".door > span")) if (e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight) * 1.5) o.push(`${d}: a door's label is on two lines`);
-    const i = k.querySelector(".starter input"); if (d === "Store" && i.getClientRects().length) { const s = document.createElement("span"), c = getComputedStyle(i); s.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${c.font};letter-spacing:${c.letterSpacing}`; s.textContent = i.placeholder; document.body.append(s); const room = i.offsetWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); if (s.offsetWidth > room + (parseFloat(c.letterSpacing) > .3 ? 12 : 1)) o.push(`the box's question is ${s.offsetWidth} wide in ${Math.round(room)}`); s.remove(); }
-    return o; }, d)); }
-  ok(!off.length, `${path} at ${w}${wide ? ", wider letters" : ""}: every door fits its card`, [...new Set(off)].join(" | ")); await p.context().close();
+{ // the box by itself: what it reads, what it doesn't, and a name in the line
+  const p = await open("/index.html", 1280, 800), say = async v => { await p.fill("#st-hero", v); await p.waitForTimeout(900); return first(p); }, base = await first(p);
+  const luna = await say("Luna Coffee in Seattle"); ok(luna.sign === "Luna Coffee" && luna.line === "open in Seattle." && luna.what.includes(String(plan("seattle.json").g["coffee-shop"].f.length)), "a name in the line goes up on the sign by itself", JSON.stringify(luna));
+  const tokyo = await say("boba shop in Tokyo"); ok(tokyo.line === "open in Tokyo." && tokyo.sign === YOU.en, "a place abroad opens there too, and a line with no name gives the sign back", JSON.stringify(tokyo));
+  const drone = await say("a drone school"); ok(drone.line === base.line && drone.what === base.what, "what it can't place changes nothing", JSON.stringify(drone));
+  const none = await say(""); ok(none.line === base.line && none.what === base.what && none.sign === YOU.en, "emptied, the page says what it said", JSON.stringify(none));
+  // the list of cities finishes a place inside a line, and doesn't open over the shop for an empty box
+  await p.click("#st-hero"); await p.waitForTimeout(150); const shut = await p.evaluate(() => document.getElementById("st-hero-list").hidden); await p.keyboard.type("milk tea shop in los"); await p.waitForTimeout(200); await p.keyboard.press("Enter"); await p.waitForTimeout(700);
+  ok(shut && await p.inputValue("#st-hero") === "milk tea shop in Los Angeles", "the city list finishes the place and leaves the business", await p.inputValue("#st-hero"));
+  // a key pressed with nothing else open is written on the sign: a cursor blinks there. A space still scrolls the page
+  await p.fill("#st-hero", ""); await p.evaluate(() => { document.activeElement.blur(); }); await p.waitForTimeout(200); await p.keyboard.type("Fig"); await p.waitForTimeout(300); const typed = await first(p); ok(typed.sign === "Fig" && typed.at === "sgI", "typing with nothing open writes on the sign", JSON.stringify(typed));
+  await p.fill("#sgI", ""); await p.evaluate(() => { document.activeElement.blur(); scrollTo(0, innerHeight); }); await p.waitForTimeout(200); await p.keyboard.press("x"); await p.waitForTimeout(100); ok(await p.evaluate(() => document.activeElement === document.body), "and not once it's off the screen"); await done(p, "the box by itself");
+  // the name alone is enough to go on
+  const q = await open("/index.html", 1280, 800); await name(q, "Moonleaf Tea House"); await Promise.all([q.waitForURL(/\/plan/, { timeout: 8000 }), q.click("#sgF button")]); await q.waitForTimeout(900); const kind = new URL(q.url()).searchParams.get("kind"); await q.getByText("Los Angeles", { exact: true }).first().click(); await q.locator(".pn-i").first().waitFor({ timeout: 8000 }); const u = await q.evaluate(() => [document.querySelector("[data-name]").value, !!document.querySelector("[data-mine]").getClientRects().length]); ok(kind === "milk-tea-shop" && u.join() === "Moonleaf Tea House,true", "a name and nothing else: the plan's page asks only where, and keeps the name", JSON.stringify([kind, u])); await done(q, "a name alone");
+}
+{ // a sign sent to somebody else: the link holds the name and the box's words after the #, and opens the shop with them lit
+  for (const [path, w, h, line, box] of [["/index.html", 1280, 800, "open in Los Angeles.", "milk tea shop in Los Angeles"], ["/index.html", 390, 844, "open in Los Angeles.", "milk tea shop in Los Angeles"], ["/zh-hant.html", 1280, 800, "開到洛杉磯。", "洛杉矶 奶茶店"]]) {
+    const p = await open(path, w, h), who = `${path} at ${w}`, up = q => q.evaluate(() => getComputedStyle(document.getElementById("sgS")).visibility); await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    const seen = [await up(p)]; await name(p, "Fern & Kettle 茶"); seen.push(await up(p)); await p.click("#st-hero"); await p.keyboard.type(box); await p.waitForTimeout(1200); seen.push(await up(p)); ok(seen.join() === "hidden,hidden,visible", `${who}: a sign can be sent once a name stands on it, not before and not while it's written`, seen.join());
+    // a phone's own share sheet, or the link on the clipboard
+    if (w < 700) await p.evaluate(() => { navigator.share = x => { window.sent = x; return Promise.resolve(); }; }); await p.click("#sgS"); await p.waitForTimeout(150); const x = await p.evaluate(async () => window.sent || { url: await navigator.clipboard.readText(), said: document.getElementById("sgS").textContent }), link = new URL(x.url);
+    ok(link.pathname === (path.includes("hant") ? "/zh-hant" : "/") && !link.search && new URLSearchParams(link.hash.slice(1)).get("n") === "Fern & Kettle 茶" && new URLSearchParams(link.hash.slice(1)).get("q") === box && (w < 700 ? x.text.endsWith(line) && x.text.startsWith("Fern & Kettle 茶") : /copied|已複製/.test(x.said)), `${who}: the link holds the name and the line, all of it after the #`, JSON.stringify(x)); await done(p, `sent from ${who}`);
+    const q = await open(path, 390, 844); await name(q, "Mine"); await q.goto(BASE + link.pathname + "?xmas=0" + link.hash); await q.waitForFunction(() => window.placettaLate === "done"); await q.waitForTimeout(1600); const c = await first(q), kept = () => q.evaluate(() => localStorage.getItem("placetta-sign"));
+    ok(c.sign === "Fern & Kettle 茶" && c.inside && c.mark === "F" && c.line === line && /13/.test(c.what) && await q.inputValue("#st-hero") === box && await up(q) === "visible", `${who}: whoever opens it finds that shop open, and what it takes there`, JSON.stringify(c)); ok(await kept() === "Mine" && !q.sent.some(r => /Fern|Kettle/i.test(r)), `${who}: it takes no name's place and goes to nobody`, await kept());
+    await q.reload(); await q.waitForFunction(() => window.placettaLate === "done"); await q.waitForTimeout(500); const again = (await first(q)).sign; await name(q, "Ours"); ok(again === "Fern & Kettle 茶" && !new URL(q.url()).hash && await kept() === "Ours", `${who}: it's still there after a reload, and gives way to a name of their own`, JSON.stringify([again, q.url(), await kept()])); await done(q, `opened from ${who}`);
+  }
+  const p = await open("/index.html", 1280, 800); for (const bad of ["#n=%E0%A4%A", "#n=<img src=x onerror=alert(1)>", "#n=", "#n=" + "x".repeat(300)]) { await p.goto("about:blank"); await p.goto(BASE + "/?xmas=0" + bad); await p.waitForFunction(() => window.placettaLate === "done"); await p.waitForTimeout(250); } const a = await first(p); ok(a.inside && a.sign.length === 40 && await p.evaluate(() => !document.querySelector("#sgL *")), "a link with a broken, marked-up, empty or endless name is only ever letters on a sign", JSON.stringify(a)); await done(p, "odd links");
+}
+{ // before the script has run, without one, and with less motion
+  const c = await b.newContext({ viewport: { width: 1280, height: 800 } }), p = await c.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(String(e))); let go; const gate = new Promise(r => { go = r; }); await p.route(/landing\.js/, async r => { await gate; await r.continue(); }); await p.route(/\.(mp4|webm)(\?|$)/, r => r.abort());
+  await p.goto(BASE + "/?xmas=0", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(500); await p.click("#sgI"); await p.keyboard.type("Early Bird"); go(); await p.waitForFunction(() => window.placettaLate === "done", null, { timeout: 15000 }); await p.waitForTimeout(500); const a = await first(p); ok(a.sign === "Early Bird" && a.at === "sgI", "a name written before the page's script was here goes up when it comes", JSON.stringify(a)); await done(p, "written early");
+  const n = await open("/index.html", 1280, 800, { js: false }), t = await n.evaluate?.(() => 1).catch(() => 0); const shot = await n.locator("#top h1").innerText(); ok(/open in every city/.test(shot) && await n.locator('#drVisa[href="/visas"]').count() === 1 && await n.locator('#drFda[href="/fda-renewal"]').count() === 1 && /by Dec 31/.test(await n.locator("#drLeft").innerText()), "without scripts the headline stands and both doors lead somewhere, the date in words", `${t} ${shot}`); await n.context().close();
+  const m = await open("/index.html", 1280, 800, { calm: true }), s = await first(m); ok(s.dark === 0 && s.glow === 1 && await m.evaluate(() => !document.getAnimations().some(x => /^sg/.test(x.animationName || "") && x.playState === "running")), "with less motion asked for it opens lit, and nothing blinks", JSON.stringify(s)); await done(m, "less motion");
+  // lights that come on in jumps: never more than three a second, whoever is looking
+  const css = readFileSync(join(SITE, "landing.css"), "utf8"), dips = n => { const f = new RegExp(`@keyframes ${n}\\{((?:[^{}]*\\{[^{}]*\\})*)\\}`).exec(css)[1], v = [...f.matchAll(/([\d.,% ]+)\{opacity:([\d.]+)/g)].flatMap(x => x[1].split(",").map(q => [parseFloat(q), +x[2]])).sort((x, y) => x[0] - y[0]).map(x => x[1]); let k = 0; for (let i = 1; i < v.length; i++) if (Math.abs(v[i] - v[i - 1]) > .1 && (i < 2 || Math.sign(v[i] - v[i - 1]) !== Math.sign(v[i - 1] - v[i - 2]))) k++; return k / 2; };
+  ok(["sgShop", "sgSign", "sgLetter"].every(n => dips(n) <= 3), `the lights flash at most three times as they come on (${["sgShop", "sgSign", "sgLetter"].map(dips).join(", ")})`);
+}
+// in letters set wider than this machine's, down to the smallest phones: nothing leaves the window, no door's words take a
+// second line, and the box shows its whole question (2026-12-24)
+for (const path of ["/index.html", "/zh.html"]) for (const w of [320, 344, 375, 768, 1024, 1160, 1280]) for (const wide of [0, .4]) {
+  const p = await open(path, w, 800, { calm: true }); if (wide) await p.addStyleTag({ content: `#top :is(a,button,li,p,input)*,#top :is(a,button,li,p,input){letter-spacing:${wide}px!important}` }); await p.waitForTimeout(80);
+  const off = await p.evaluate(() => { const o = []; for (const e of document.querySelectorAll("#top :is(#sgH,.sg-p,.sg-q,.sg-a b,.sg-a small,.sg-t li,#sgF button,#sgB)")) { if (!e.getClientRects().length) continue; const r = document.createRange(); r.selectNodeContents(e); const q = r.getBoundingClientRect(); if (q.left < 6 || q.right > innerWidth - 6) o.push(`${e.textContent.trim().slice(0, 24)} leaves the window`); if (e.matches(".sg-a *,#sgF button") && q.height > parseFloat(getComputedStyle(e).fontSize) * 2) o.push(`${e.textContent.trim()} is on two lines`); }
+    const i = document.getElementById("st-hero"), s = document.createElement("span"), c = getComputedStyle(i), ph = getComputedStyle(i, "::placeholder"); s.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${ph.font};letter-spacing:${ph.letterSpacing}`; s.textContent = i.placeholder; document.body.append(s); const room = i.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); if (s.offsetWidth > room) o.push(`the question is cut: ${s.offsetWidth} in ${room}`); s.remove(); return o; });
+  ok(!off.length, `${path} at ${w}${wide ? ", wider letters" : ""}: every word has its room`, [...new Set(off)].join(" | ")); await p.context().close();
 }
 { // the last order, then after it
   const late = new Date(Date.parse(FDA.ordersUntil) + 60000).toISOString(), last = new Date(Date.parse(FDA.ordersUntil) - 3600000).toISOString();
-  const p = await open("/index.html", 1280, 800, { now: last }), a = await doors(p); ok(a.open.includes("fda"), `the FDA's door is open an hour before the last order (${a.left})`); await done(p, "the last hour");
+  const p = await open("/index.html", 1280, 800, { now: last }), a = await first(p); ok(/FDA renewal/.test(a.fda) && a.left.startsWith(`$${FDA.usd}`) && await p.getAttribute("#drFda", "href") === "/fda-renewal", `the FDA's door is open an hour before the last order (${a.left})`); await done(p, "the last hour");
   // the renewal is over, and whoever missed it has somewhere to go: the same door, to the registration
-  const q = await open("/index.html", 1280, 800, { now: late }), c = await doors(q), says = await q.innerText("#drFda"); ok(c.open.join() === "store,visa,fda" && c.on === "store" && /FDA registration/.test(says) && !/day|Today/.test(says), "after the last order its door says registration, with no days left on it", JSON.stringify([c, says]));
+  const q = await open("/index.html", 1280, 800, { now: late }), c = await first(q); ok(/FDA registration/.test(c.fda) && c.left === `$${REG.usd}`, "after the last order its door says registration, and that page's price", c.fda);
   await Promise.all([q.waitForURL(/\/fda-registration$/, { timeout: 8000 }), q.click("#drFda")]); ok(/get registered with the FDA/i.test(await q.innerText("h1")), "and it leads there"); await done(q, "after the last order");
   const z = await open("/zh.html", 1280, 800, { now: late }); ok(/FDA 注册/.test(await z.innerText("#drFda")) && await z.getAttribute("#drFda", "href") === "/zh/fda-registration", "in Chinese too", await z.innerText("#drFda")); await done(z, "after the last order, in Chinese");
+  const v = await open("/index.html", 390, 844); await Promise.all([v.waitForURL(/\/visas$/, { timeout: 8000 }), v.click("#drVisa")]); await done(v, "the visa's door");
 }
 
 /* 2. the wall, on the landing page and on /why */
@@ -132,45 +179,37 @@ for (const [path, w, h, ask, name] of [["/index.html", 1440, 900, "coffee shop i
 }
 /* 5. the sheet: an agency's own form, filled in (site/landing.js PAPER_DRAW, scripts/seo/papers.mts) */
 { const r = spawnSync(process.execPath, ["scripts/seo/papers.mjs", "--check"], { cwd: ROOT, encoding: "utf8" }), said = (r.stdout || "").split("\n").filter(l => /FAIL|sheets draw/.test(l)).join(" | "); ok(r.status === 0, `the website's sheets hold the product's own answers (${said})`, said + (r.stderr || "").slice(-300)); }
-const drawn = id => JSON.parse(readFileSync(join(SITE, "img/paper", id + ".json"), "utf8")), sheetOf = (p, sel = "#pap") => p.evaluate(sel => { const f = document.querySelector(sel), im = f.querySelector("img"), s = f.querySelector(".pap-s").getBoundingClientRect(), R = e => e && e.getClientRects().length ? e.getBoundingClientRect() : null, F = f.querySelector(".pap-w").getBoundingClientRect();
-  const hits = ["#desk", "#top .htr", "#hx", "#top .hbot .mq", "#top h1", "#top .hsubm", ".snow-b"].filter(q => { const r = R(document.querySelector(q)); return r && r.left < F.right - 1 && r.right > F.left + 1 && r.top < F.bottom - 1 && r.bottom > F.top + 1; }), card = R(document.getElementById("spCard")), sign = R(f.querySelector("em"));
-  return { id: f.dataset.id, shown: !!F.width, pic: im.complete && im.naturalWidth > 0, alt: im.alt, says: f.querySelector("figcaption span").innerText, n: f.querySelectorAll(".pap-i>:is(i,b)").length, mine: [...f.querySelectorAll(".pap-i>.me")].map(e => e.textContent), ex: f.querySelectorAll(".ex").length, hits,
+const drawn = id => JSON.parse(readFileSync(join(SITE, "img/paper", id + ".json"), "utf8")), sheetOf = (p, sel = "#pap") => p.evaluate(sel => { const f = document.querySelector(sel), im = f.querySelector("img"), s = f.querySelector(".pap-s").getBoundingClientRect(), F = f.querySelector(".pap-w").getBoundingClientRect(), K = f.closest(".ft-s")?.getBoundingClientRect(), C = f.querySelector("figcaption").getBoundingClientRect();
+  return { id: f.dataset.id, shown: !!F.width, pic: im.complete && im.naturalWidth > 0, alt: im.alt, says: f.querySelector("figcaption span").innerText, n: f.querySelectorAll(".pap-i>:is(i,b)").length, mine: [...f.querySelectorAll(".pap-i>.me")].map(e => e.textContent), ex: f.querySelectorAll(".ex").length, seat: !K || (C.top - K.top >= 12 && F.left - K.left >= 12 && K.right - F.right >= 12 && F.bottom > K.bottom && F.top < K.bottom - 200),
     cut: [...f.querySelectorAll(".pap-i>i")].filter(e => { const c = getComputedStyle(e).clipPath, m = /inset\(([^)]*)\)/.exec(c); if (!m) return false; const v = m[1].split(/\s+/).map(parseFloat); return (v[1] ?? v[0]) > .01; }).map(e => e.textContent), out: [...f.querySelectorAll(".pap-i>i")].filter(e => e.getBoundingClientRect().right > s.right + 1).map(e => e.textContent),
-    faint: [...f.querySelectorAll(".pap-i>*")].filter(e => +getComputedStyle(e).opacity < .35).length, sign: sign && card ? Math.round(card.top - sign.bottom) : null }; }, sel);
-for (const [path, w, h, name] of [["/index.html", 1440, 900, "a laptop"], ["/index.html", 1280, 720, "a small laptop"], ["/index.html", 1024, 768, "a tablet on its side"], ["/index.html", 768, 1024, "a tablet"], ["/index.html", 390, 844, "a phone"], ["/index.html", 320, 640, "a small phone"], ["/zh.html", 1280, 800, "a laptop, in Chinese"], ["/zh-hant.html", 375, 812, "a phone, in Traditional Chinese"]]) {
-  const p = await open(path, w, h), first = drawn("lac-health-permit"); await p.waitForTimeout(4600); const s = await sheetOf(p);
-  ok(s.shown && s.pic && s.id === "lac-health-permit" && s.n === first.on.length && s.alt.length > 10 && s.ex === 0, `${name}: the first screen arrives with an agency's form, all ${first.on.length} answers on it`, JSON.stringify(s));
-  ok(!s.cut.length && !s.out.length && !s.faint, `${name}: once written, every answer is whole`, JSON.stringify([s.cut, s.out, s.faint]));
-  ok(!s.hits.length, `${name}: the sheet stands clear of the words, the box and the brands`, s.hits.join(", "));
-  if (w >= 1280) ok(s.sign >= 0, `${name}: the line the owner signs is above the next card (${s.sign} px)`, s.sign);
-  ok((await over(p)) <= 0, `${name}: nothing is wider than the window with it`, await over(p)); await done(p, `${name}, the sheet`);
+    faint: [...f.querySelectorAll(".pap-i>*")].filter(e => +getComputedStyle(e).opacity < .35).length }; }, sel);
+const seen = async (p, ms = 4600) => { await p.evaluate(() => { const r = document.querySelector(".ft-pap").getBoundingClientRect(); scrollTo(0, scrollY + r.top - 90); }); await p.waitForTimeout(ms); };
+for (const [path, w, h, who] of [["/index.html", 1440, 900, "a laptop"], ["/index.html", 1024, 768, "a tablet on its side"], ["/index.html", 768, 1024, "a tablet"], ["/index.html", 390, 844, "a phone"], ["/index.html", 320, 640, "a small phone"], ["/zh.html", 1280, 800, "a laptop, in Chinese"], ["/zh-hant.html", 375, 812, "a phone, in Traditional Chinese"]]) {
+  const p = await open(path, w, h), one = drawn("lac-health-permit"), before = await sheetOf(p); await seen(p); const s = await sheetOf(p);
+  ok(before.cut.length > 10, `${who}: the form waits to be written until it's seen`, before.cut.length);
+  ok(s.shown && s.pic && s.id === "lac-health-permit" && s.n === one.on.length && s.alt.length > 10 && s.ex === 0, `${who}: an agency's form, all ${one.on.length} answers on it`, JSON.stringify(s));
+  ok(!s.cut.length && !s.out.length && !s.faint, `${who}: once written, every answer is whole`, JSON.stringify([s.cut, s.out, s.faint])); ok(s.seat, `${who}: it comes up out of its picture's lower edge, its caption clear of the top`, JSON.stringify(s));
+  ok((await over(p)) <= 0, `${who}: nothing is wider than the window with it`, await over(p)); await done(p, `${who}, the sheet`);
 }
-{ // the visitor's own words
-  const p = await open("/index.html", 1280, 800), idx = plan("index.json");
+{ // the visitor's own words, from the box and from the sign
+  const p = await open("/index.html", 1280, 800), idx = plan("index.json"); await seen(p, 300);
   for (const [typed, id, mine, city, kind] of [["Luna Coffee in Seattle", "sea-business-license", ["Luna Coffee", "Seattle", "WA"], "seattle", "coffee-shop"], ["Happy Lamb Hot Pot, Irvine", "oc-health-permit", ["Happy Lamb Hot Pot", "Irvine", "CA"], "irvine", "hot-pot-restaurant"], ["hot pot in Houston", "hou-food-dealer", ["Your store's name", "Houston, TX"], "houston", "hot-pot-restaurant"],
     ["Chinese restaurant in Queens", "ny-dol-100", ["Your store's name"], "new-york-city", "restaurant"], ["nail salon in Los Angeles", "irs-ss4", ["Your store's name", "Los Angeles, CA"], "los-angeles", "nail-salon"], ["Bright Dental in Denver", "irs-ss4", ["Bright Dental", "Denver, CO"], "", ""]]) {
-    await p.fill("#st-hero", typed); await p.waitForTimeout(2300); const s = await sheetOf(p), n = city ? plan(city + ".json").g[kind].f.length : 0;
+    await p.fill("#st-hero", typed); await seen(p, 2300); const s = await sheetOf(p), n = city ? plan(city + ".json").g[kind].f.length : 0;
     ok(s.id === id && s.mine.length && s.mine.every(x => mine.includes(x)) && mine.every(x => s.mine.includes(x)) && s.ex > 0 && s.n === drawn(id).on.length, `"${typed}" turns it to ${id}, with their words in ink and the example's lighter`, JSON.stringify(s));
-    ok(n ? s.says.includes(String(n)) : !/\d/.test(s.says), n ? `  and says it is one of ${n} filings, as the plan does` : "  and claims no count it hasn't made", s.says); ok(!s.cut.length && !s.out.length && !s.hits.length, "  with nothing cut", JSON.stringify([s.cut, s.out, s.hits]));
+    ok(n ? s.says.includes(String(n)) : !/\d/.test(s.says), n ? `  and says it is one of ${n} filings, as the plan does` : "  and claims no count it hasn't made", s.says); ok(!s.cut.length && !s.out.length, "  with nothing cut", JSON.stringify([s.cut, s.out]));
   }
-  await p.fill("#st-hero", "<img src=x onerror=alert(1)> in Seattle"); await p.waitForTimeout(1200); ok(await p.evaluate(() => !document.querySelector("#pap .pap-i img")), "what a visitor types is written as words, never as markup");
-  await p.fill("#st-hero", "Boba shop in Tokyo"); await p.waitForTimeout(900); const abroad = await sheetOf(p); await p.fill("#st-hero", ""); await p.waitForTimeout(1600); const back = await sheetOf(p);
-  ok(back.id === "lac-health-permit" && back.ex === 0 && !back.mine.length, "an empty box brings the example back", JSON.stringify([abroad.id, back]));
+  await p.fill("#st-hero", "<img src=x onerror=alert(1)> in Seattle"); await p.waitForTimeout(1200); ok(await p.evaluate(() => !document.querySelector("#pap .pap-i img,#sgL img,#sgP img")), "what a visitor types is written as words, never as markup");
+  await p.fill("#st-hero", ""); await p.waitForTimeout(1600); const back = await sheetOf(p); ok(back.id === "lac-health-permit" && back.ex === 0 && !back.mine.length, "an empty box brings the example back", JSON.stringify(back));
+  await p.fill("#sgI", "Moonleaf Tea"); await p.fill("#st-hero", "restaurant in Houston"); await p.waitForTimeout(2000); const both = await sheetOf(p); ok(both.id === "hou-food-dealer" && both.mine.includes("Moonleaf Tea"), "the brand on the sign is on the city's own form", JSON.stringify(both.mine));
+  await p.fill("#sgI", "清欢茶舍"); await p.waitForTimeout(1200); const cn = await sheetOf(p); ok(!cn.mine.some(x => /清/.test(x)), "a name an American form can't take isn't written on one", JSON.stringify(cn.mine));
   const js = readFileSync(join(SITE, "landing.js"), "utf8"), of = new Function("mnIdx", `const PAPER_CITY = ${cutDecl(js, "PAPER_CITY").code}, PAPER_STATE = ${cutDecl(js, "PAPER_STATE").code}, PAPER_ANY = ${cutDecl(js, "PAPER_ANY").code}; ${/^const paperOf = .*$/m.exec(js)[0]} return paperOf;`)(idx), names = new Function(`return ${cutDecl(js, "PAPERS").code}`)();
   const us = idx.cities.filter(c => c[5] === "United States"), kinds = ["", ...idx.kinds.map(k => k[0])], none = us.flatMap(c => kinds.filter(k => { const id = of(c, k); return !(names[id] && names[id][0] && names[id][1] && existsSync(join(SITE, "img/paper", id + ".webp"))); }).map(k => `${c[0]} ${k}`));
   ok(us.length > 40 && !none.length && idx.cities.filter(c => c[5] !== "United States").every(c => !of(c, "restaurant")), `each of the ${us.length} cities in the United States has a form of its own agencies to turn to, and no city abroad borrows one`, none.slice(0, 5).join(", "));
-  const food = us.filter(c => kinds.filter(k => k && idx.kinds.find(x => x[0] === k)[3] !== "food").some(k => /health|food|dbpr|fulton|snhd|sf-dph/.test(of(c, k)))); ok(!food.length, "and no business that serves no food is shown a food permit", food.map(c => c[0]).join(", "));
-  await p.mouse.move(5, 5); await p.hover('#hxR a[data-rc="new-york-city"]'); await p.waitForTimeout(1900); const chip = await sheetOf(p); ok(chip.id === "ny-dol-100" && chip.ex === 0, "a ready plan under the pointer shows its city's form", JSON.stringify(chip));
-  await p.fill("#st-hero", "Luna Coffee in Seattle"); await p.keyboard.press("Enter"); await p.waitForURL(/\/plan\?/, { timeout: 8000 }); await p.locator(".pn-i").first().waitFor({ timeout: 8000 }); const kept = await p.evaluate(() => [location.search, document.querySelector("[data-name]").value, document.querySelectorAll(".pn-i").length]);
-  ok(kept[0] === "?kind=coffee-shop&city=seattle" && kept[1] === "Luna Coffee" && kept[2] === plan("seattle.json").g["coffee-shop"].f.length, "the plan opens on their own store, the whole of it, its name on the sign", JSON.stringify(kept)); ok(idx.kinds.length > 10, "the plans' own list of businesses was read"); await done(p, "the visitor's own words");
+  const food = us.filter(c => kinds.filter(k => k && idx.kinds.find(x => x[0] === k)[3] !== "food").some(k => /health|food|dbpr|fulton|snhd|sf-dph/.test(of(c, k)))); ok(!food.length, "and no business that serves no food is shown a food permit", food.map(c => c[0]).join(", ")); ok(idx.kinds.length > 10, "the plans' own list of businesses was read"); await done(p, "the visitor's own words");
 }
-{ // less motion, and the other two doors
-  const p = await open("/index.html", 1280, 800, { calm: true }), s = await sheetOf(p); ok(!s.cut.length && !s.faint && s.n > 30, "with less motion asked for, the form is there already filled in", JSON.stringify(s));
-  await p.click("#drFda"); await p.waitForTimeout(400); const f = await p.evaluate(() => { const v = q => !!document.querySelector(q).getClientRects().length; return [v("#pap"), v("#papFda"), v("#papVisa"), document.querySelector("#papFda mark").innerText, new URL(document.querySelector("#papFda .pf-a a").href).host]; });
-  ok(!f[0] && f[1] && !f[2] && /considered expired and will be removed from your account/.test(f[3]) && f[4] === "www.fda.gov", "the FDA's door carries the FDA's own sentence and its page", JSON.stringify(f));
-  await p.click("#drVisa"); await p.waitForFunction(() => document.querySelector("#papVisa mark").textContent.length > 10); const trips = JSON.parse(readFileSync(join(SITE, "data/places.json"), "utf8")).say, visa = () => p.evaluate(() => [document.querySelector("#papVisa mark").textContent.replace(/[“”]/g, ""), document.querySelector("#papVisa .pf-a a").href, document.getElementById("pvP").textContent, !document.getElementById("pvQ").hidden]);
-  await p.selectOption("#drTo", "EG"); await p.waitForTimeout(200); const eg = await visa(); ok(eg[0] === trips.EG[2].replace(/\.$/, "") && eg[1] === trips.EG[4] && eg[2] === `From $${trips.EG[6]}`, "the visa's door carries that government's own sentence, its page and our price for that trip", JSON.stringify(eg));
-  await p.selectOption("#drTo", "JP"); await p.waitForTimeout(200); const jp = await visa(); ok(!jp[3], "a trip without a short sentence on file quotes nobody", JSON.stringify(jp)); await done(p, "less motion, and the other doors");
+{ // less motion
+  const p = await open("/index.html", 1280, 800, { calm: true }), s = await sheetOf(p); ok(!s.cut.length && !s.faint && s.n > 30, "with less motion asked for, the form is there already filled in", JSON.stringify(s)); await done(p, "less motion, the sheet");
 }
 { // the investors' page: the same form, and the two numbers its own test wrote
   const said = JSON.parse(readFileSync(join(ROOT, "scripts/seo/forms-count.json"), "utf8")), pdfs = readdirSync(join(ROOT, "public/forms")).filter(f => f.endsWith(".pdf")).length;

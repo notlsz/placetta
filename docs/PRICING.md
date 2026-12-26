@@ -65,6 +65,23 @@ The sign by the register (placetta.com/door, 2026-12-25) has no price: any shop 
 and the shop's details are in the code on the paper, so serving it costs nothing, and each one stands by a register with our address
 on it. In the app it comes with the store plan.
 
+### Universities (2026-12-25)
+
+25% off Placetta's published prices for any part of a university. 50% off for a university's entrepreneurship center,
+incubator or accelerator, and for every student team it sends. The founder asked for "discounted rate" and "heavily
+discounted" (Dec 25, 01:32); asked whether to print 25 and 50, he left it to us (18:39: "Idk do it like elon. Musk and
+peter thiel"). So the page prints one number each, nobody haggles, and one small market is won first.
+
+- It comes off Placetta's own fee. The half is for what a team files: licenses, renewals, the store plan. The quarter is for
+  those and for visas, where it is the rate nonprofits already get (`NGO_OFF`). Government, agency, notary and partner fees
+  stay at cost.
+- Nothing at the checkout gives it. A person confirms the university's address, puts the discount in writing before
+  anything is filed, and sends the invoice. The simple model still has no promotion codes.
+- What it leaves (est., docs/UNIT-ECONOMICS.md): at half price a license keeps about 68%, a complex one 37%, a renewal the
+  team does 36%, a store-month 94% (36% at the AI ceiling). At 25% off: 77%, 57%, 56% and 95%.
+- The two numbers are set in one place, `OFF` in scripts/seo/universities.mjs; `npm run test:seo` fails when the page,
+  `llms.txt` and this section differ. To judge it: requests from universities, and teams that pay, by the end of a term.
+
 ## Outcome pricing (2026-10-28)
 
 The founder's decision of 2026-10-28, copying Sierra and Decagon (pay per resolution), corrected by him the same day:
@@ -112,7 +129,8 @@ Grandfathering is unchanged: legacy workspaces keep their plans. A simple-model 
 - The database enforces it too: on the simple model a filing goes in only when its own charge is paid, authorized with a
   saved card (outcome pricing), or recorded as included at $0, or the workspace has 10 or more stores on the plan (`can_file_app`, policy "members request filings
   they can file").
-- No discounts and no promotion codes on the simple model.
+- No discounts and no promotion codes on the simple model. A university's discount is quoted in writing and invoiced by a
+  person ("Universities" above).
 - The open-by-date guarantee is not offered on the simple model (it refunded an opening fee, which no longer exists).
   No lapse guarantee is advertised. Customers who bought the guarantee keep it under their terms.
 
