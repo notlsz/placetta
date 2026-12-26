@@ -73,17 +73,19 @@
     "campus-truck": [600, 116, [[31.96, 55.4], [52.49, 52.31], [52.48, 57.19], [32.03, 60.37]]], house: [600, 150, [[13.25, 38.33], [38.14, 34.22], [38.2, 41.74], [13.45, 46.02]]], shop: [600, 106, [[35.55, 19.53], [63.8, 14.2], [63.74, 20.28], [35.61, 25.8]]] };
   // City Hall's pole is bare in the picture: the cloth is drawn here, the country's the office is in (scripts/art/model/model.py prints its corners)
   const FLAG = { hall: [[51.47, 11.43], [62.09, 10.04], [61.99, 18.78], [51.45, 20.3]] };
-  // the one drawing that takes a flat box to four points: the sign stands at an angle, and so do the words
-  const quad = (w, h, p) => { const [[a, b], [c, d], [e, f], [g, i]] = p, x1 = c - e, x2 = g - e, x3 = a - c + e - g, y1 = d - f, y2 = i - f, y3 = b - d + f - i, k = x1 * y2 - x2 * y1, G = (x3 * y2 - x2 * y3) / k, H = (x1 * y3 - x3 * y1) / k;
-    return [(c - a + G * c) / w, (d - b + G * d) / w, 0, G / w, (g - a + H * g) / h, (i - b + H * i) / h, 0, H / h, 0, 0, 1, 0, a, b, 0, 1]; };
+  // a flat box laid on four points of a picture: the sign stands at an angle, and so do the words. Turned and leaned, never bent in depth: the
+  // four are a pixel from straight, and an engine that draws without depth puts the end of a long name on the wall. An Arabic page is turned
+  // around, stylesheets and all (site/locale.js), and a picture isn't, so the corner it is measured from is set here, where nothing turns it
+  const quad = (w, h, [a, b, c, d]) => { const u = [0, 1].map(k => (b[k] + c[k] - a[k] - d[k]) / 2 / w), v = [0, 1].map(k => (c[k] + d[k] - a[k] - b[k]) / 2 / h), o = [0, 1].map(k => (a[k] + b[k] + c[k] + d[k]) / 4 - u[k] * w / 2 - v[k] * h / 2); return `matrix(${[...u, ...v, ...o].map(n => +n.toFixed(5)).join()})`; };
+  const corner = e => Object.assign(e.style, { left: "0", right: "auto", top: "0", transformOrigin: "0 0" });
   P.signOf = (kind, w, h) => { const s = SIGN[kind] || SIGN[kind.split("-")[0]]; return { w: s[0], h: s[1], at: s[2].map(([x, y]) => [x / 100 * w, y / 100 * h]) }; };
   /* a flag in a light wind. cc: the country's two letters, "" for a bare pole. The cloth is painted a strip at a time, each a little
      higher or lower than the last, darker where it turns away. It hangs still for somebody who asked for no motion, and stops off screen */
   const cloth = (box, at) => {
     const W = 240, H = 160, M = 34, cv = document.createElement("canvas"), g = cv.getContext("2d"); let im = null, now = null, open = 0, from = 0, seen = false, ticking = 0;
-    cv.className = "sc-flag"; cv.width = W + 24; cv.height = H + M * 2; cv.setAttribute("aria-hidden", "true"); box.append(cv);
+    cv.className = "sc-flag"; cv.width = W + 24; cv.height = H + M * 2; cv.setAttribute("aria-hidden", "true"); corner(cv); box.append(cv);
     const lay = () => { const w = box.clientWidth, h = box.clientHeight, q = at.map(([x, y]) => [x / 100 * w, y / 100 * h]), up = (a, b, k) => [a[0] + (a[0] - b[0]) * k, a[1] + (a[1] - b[1]) * k], k = M / H, r = 24 / W, a = up(q[0], q[3], k), d = up(q[3], q[0], k), b = up(q[1], q[2], k), c = up(q[2], q[1], k);
-      cv.style.transform = `matrix3d(${quad(cv.width, cv.height, [a, up(b, a, r), up(c, d, r), d]).map(v => +v.toFixed(7)).join(",")})`; };
+      cv.style.transform = quad(cv.width, cv.height, [a, up(b, a, r), up(c, d, r), d]); };
     const paint = t => { g.clearRect(0, 0, cv.width, cv.height); if (!im || open <= 0) return; const n = Math.max(1, Math.round(W * open)), s = t / 1000;
       for (let x = 0; x < n; x += 2) { const u = x / W, a = 11 * Math.pow(u, .72), p = u * 7.4 - s * 3.1, y = M + a * Math.sin(p) + 5 * u * u, turn = Math.cos(p) * Math.pow(u, .5); g.drawImage(im, u * im.width, 0, im.width * 2 / W + .6, im.height, x, y, 2.6, H);
         g.fillStyle = turn > 0 ? `rgba(12,18,40,${(turn * .20).toFixed(3)})` : `rgba(255,255,255,${(-turn * .16).toFixed(3)})`; g.fillRect(x, y, 2.6, H); }
@@ -97,8 +99,8 @@
   // the country of a place somebody typed; the reader is fetched the first time one is (src/site/flag.ts)
   P.countryOf = async text => { try { await P.script("/flag.js"); return await window.plCountry(text); } catch { return ""; } };
   P.scene = fig => {
-    const box = fig.querySelector(".sc-box"), img = box.querySelector(".sc-img"), sign = box.querySelector(".sc-sign"), big = sign.querySelector("b"), small = sign.querySelector("small"), papers = box.querySelector(".sc-papers"); let kind = fig.dataset.scene, want = kind;
-    const lay = () => { const s = P.signOf(kind, box.clientWidth, box.clientHeight); if (!box.clientWidth) return; sign.style.width = s.w + "px"; sign.style.height = s.h + "px"; sign.style.transform = `matrix3d(${quad(s.w, s.h, s.at).map(v => +v.toFixed(7)).join(",")})`; sign.classList.add("on"); };
+    const box = fig.querySelector(".sc-box"), img = box.querySelector(".sc-img"), sign = box.querySelector(".sc-sign"), big = sign.querySelector("b"), small = sign.querySelector("small"), papers = box.querySelector(".sc-papers"); let kind = fig.dataset.scene, want = kind; corner(sign);
+    const lay = () => { const s = P.signOf(kind, box.clientWidth, box.clientHeight); if (!box.clientWidth) return; sign.style.width = s.w + "px"; sign.style.height = s.h + "px"; sign.style.transform = quad(s.w, s.h, s.at); sign.classList.add("on"); };
     // as large as the sign takes, in one line; a long name gets smaller, never cut
     const fit = () => { const s = SIGN[kind] || SIGN[kind.split("-")[0]], room = s[0] * .92, top = small && small.textContent ? s[1] * .5 : s[1] * .62; big.style.fontSize = top + "px"; const w = big.scrollWidth; if (w > room) big.style.fontSize = Math.max(18, top * room / w) + "px"; };
     new ResizeObserver(lay).observe(box); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);

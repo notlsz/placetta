@@ -16208,6 +16208,17 @@ question has gone by": scrolled back to the top, the bar was read 700 ms later a
 others on two processors; alone it passed, 151 of 151, and CI passed on the same tree.
 Fix: where the bar should be there, the walk waits for it, 5 s at most; where it should not be, it is still read at 700 ms.
 Rule (the one of 2026-12-25, again): a check waits for the thing it reads, never for a number of milliseconds.
+## 2026-12-26: in Arabic the flag flew over the headline, and the building's sign was bare (live for a morning)
+What was wrong: on /government, /universities and /nonprofits the name on the building and the flag on its pole are laid on a picture. For a
+reader who had picked Arabic they stood 270 to 520 pixels to one side: white words on a white page, and a flag across the headline. On the
+home page's forms "100 Main St" read "Main 100".
+Why: site/locale.js turns an Arabic page around, stylesheets and all, so "left: 0" and "transform-origin: 0 0" became the other corner's; and
+a canvas writes in the direction of the page it is on. Every check of these pages was in English or Chinese.
+Fix: the corner is set on the element, where nothing turns it, and the drawing on an American form says it is left to right. The words are
+turned and leaned, never bent in depth, so they also stand on the sign in an engine that draws without it. `npm run test:who` opens all three
+in Arabic on a phone and on a computer.
+Rule: what is laid on a picture is measured from the picture, never from the page. A page with a picture is opened once in Arabic before it
+is pushed.
 ## 2026-12-26: the first box said nothing to four people in ten, and something wrong to some of the rest (live until today)
 What was wrong: 247 lines, written as people type them, were put to the box on the home page. It gave a place and a count to 41% and
 nothing at all to 40%. Some of what it did say was wrong: a shop in SoHo opened in London, "Astoria, OR" in New York; a liquor store and a
@@ -16639,3 +16650,6 @@ The fix: the guess is only where the loop begins. The blank itself is asked (`sc
 (9px, 16px while it is typed in), and the blanks are fitted again when a font arrives late (`loadingdone`).
 Rule: a measure taken somewhere else (a canvas, another element, an estimate) is a place to start, never the answer; the last word is the
 element that must fit. Test it by making the estimate wrong on purpose.
+Seen since in CI's own browser (Chromium build 1194, with the fonts its machine has): the faces here have optical sizes, whose letters are
+wider when they are small, so a width measured at 23px and scaled to 12 came out about a tenth too little, and English was cut on a phone
+too, on this machine as well. `npm run test:ci-local` now says when the browser here isn't the one CI runs, and how to run CI's own.
