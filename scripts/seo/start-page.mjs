@@ -39,8 +39,8 @@ const WORDS = {
     h: "Your next store, open.", lead: "Odelia finds every license it needs, does them in order, and files only when you say yes.",
     kind: "Your business", city: "City", pickKind: "Choose a business", pickCity: "Choose a city",
     card: "Your store", plan: "Placetta store plan", pay: "Billing",
-    year: "Yearly", month: "Monthly", per: "a store a month",
-    saves: "Saves ${p} a year", any: "Cancel anytime",
+    year: "Yearly", month: "Monthly", per: "a store a month", peryr: "a store a year",
+    saves: "Two months free, saves ${p}", any: "Cancel anytime",
     stores: "Stores", chain: `At ${SIMPLE.chainMinStores} or more, every new license is included`, fewer: "One store fewer", more: "One store more",
     due: "Due today", plus: `Plus each new license, from ${usd(SIMPLE.licenseOnApprovalUsd)}, charged when the agency decides.`, all: "Every new license is included.", btn: "Pay {p}", ask: "Tick the box to agree, and you go straight to payment.",
     how: "Apple Pay, Google Pay, Link or any card, on Stripe's secure page. No account needed first.",
@@ -53,14 +53,14 @@ const WORDS = {
     know: [["What isn't in the price?", LICENSE_LINE.en],
       ["Can I stop?", "Yes, in Settings, Billing, with one click. Your plan runs to the end of the term you paid for, and that term isn't refunded."],
       ["A question first?", `Write to <a href="mailto:support@placetta.com">support@placetta.com</a>.`]],
-    free: "Not ready to pay? See your plan free", barP: `${usd(FIRST === "month" ? SIMPLE.planStoreMonthlyUsd : SIMPLE.planStoreMonthUsd)} a store a month`, barS: FIRST === "month" ? "Billed monthly" : "Billed yearly", nojs: `This page needs JavaScript to take a payment. Write to <a href="mailto:support@placetta.com">support@placetta.com</a> and we'll send you an invoice.`,
+    free: "Not ready to pay? See your plan free", barP: FIRST === "month" ? `${usd(SIMPLE.planStoreMonthlyUsd)} a store a month` : `${usd(PLAN_STORE_YEAR_USD)} a store a year`, barS: FIRST === "month" ? "Billed monthly" : "Billed yearly", nojs: `This page needs JavaScript to take a payment. Write to <a href="mailto:support@placetta.com">support@placetta.com</a> and we'll send you an invoice.`,
   },
   zh: {
     h: "让下一家店顺利开业。", lead: "Odelia 找出需要的每一项执照，按顺序办理，您点头后才提交。",
     kind: "您的业务", city: "城市", pickKind: "选择业务", pickCity: "选择城市",
     card: "您的门店", plan: "快哉门店方案", pay: "计费方式",
-    year: "按年", month: "按月", per: "/店/月",
-    saves: "每年省 {p} 美元", any: "可随时取消",
+    year: "按年", month: "按月", per: "/店/月", peryr: "/店/年",
+    saves: "免两个月，省 {p} 美元", any: "可随时取消",
     stores: "门店数量", chain: `${SIMPLE.chainMinStores} 家及以上，每项新执照均包含在内`, fewer: "减少一家", more: "增加一家",
     due: "今天应付", plus: `另加每项新执照，${SIMPLE.licenseOnApprovalUsd} 美元起，机构作出决定时才收取。`, all: "每项新执照均包含在内。", btn: "支付 {p}", ask: "勾选即表示同意，随后直接前往付款。",
     how: "支持 Apple Pay、Google Pay、Link 或任意银行卡，在 Stripe 的安全页面付款，无需先注册。",
@@ -73,7 +73,7 @@ const WORDS = {
     know: [["价格不包含什么？", LICENSE_LINE.zh],
       ["可以停用吗？", "可以，在“设置 > 账单”中点一下即可。方案会用到已付款周期结束，该周期的费用不予退还。"],
       ["想先问问？", `请写信至 <a href="mailto:support@placetta.com">support@placetta.com</a>。`]],
-    free: "还没准备好付款？先免费查看计划", barP: `每家门店每月 ${FIRST === "month" ? SIMPLE.planStoreMonthlyUsd : SIMPLE.planStoreMonthUsd} 美元`, barS: FIRST === "month" ? "按月付费" : "按年付费", nojs: `本页需要启用 JavaScript 才能付款。请写信至 <a href="mailto:support@placetta.com">support@placetta.com</a>，我们会给您发送账单。`,
+    free: "还没准备好付款？先免费查看计划", barP: FIRST === "month" ? `每家门店每月 ${SIMPLE.planStoreMonthlyUsd} 美元` : `每家门店每年 ${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} 美元`, barS: FIRST === "month" ? "按月付费" : "按年付费", nojs: `本页需要启用 JavaScript 才能付款。请写信至 <a href="mailto:support@placetta.com">support@placetta.com</a>，我们会给您发送账单。`,
   },
 };
 
@@ -85,8 +85,8 @@ const TICK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"
 export function startBody(l, T) {
   const w = WORDS[l], id = k => `st-${k}-${l}`, zh = l === "zh", inside = [1, 2, 3, 4, 5, 6].map(n => T["price.i" + n]);
   if (inside.some(x => !x)) throw new Error("/start: the landing's pricing card no longer says what the plan includes (price.i1 to price.i6)");
-  const cfg = { year: { month: SIMPLE.planStoreMonthUsd, unit: PLAN_STORE_YEAR_USD, terms: termsOf("year", l) }, month: { month: SIMPLE.planStoreMonthlyUsd, unit: SIMPLE.planStoreMonthlyUsd, terms: termsOf("month", l) }, max: MAX, chain: SIMPLE.chainMinStores, saves: PLAN_STORE_YEAR_SAVES_USD };
-  const opt = (v, name, why, per) => `<label class="st-opt"><input type="radio" name="interval" value="${v}"${v === FIRST ? " checked" : ""}><span class="st-opt-n">${name}</span><b class="st-opt-p">${usd(per)}</b><span class="st-opt-w"${v === "year" ? ` data-saves="${why}"` : ""}>${why.replace("{p}", num(PLAN_STORE_YEAR_SAVES_USD))}</span><span class="st-opt-u">${w.per}</span></label>`;
+  const cfg = { year: { month: PLAN_STORE_YEAR_USD, unit: PLAN_STORE_YEAR_USD, terms: termsOf("year", l) }, month: { month: SIMPLE.planStoreMonthlyUsd, unit: SIMPLE.planStoreMonthlyUsd, terms: termsOf("month", l) }, max: MAX, chain: SIMPLE.chainMinStores, saves: PLAN_STORE_YEAR_SAVES_USD };
+  const opt = (v, name, why, per) => `<label class="st-opt"><input type="radio" name="interval" value="${v}"${v === FIRST ? " checked" : ""}><span class="st-opt-n">${name}</span><b class="st-opt-p">${usd(per)}</b><span class="st-opt-w"${v === "year" ? ` data-saves="${why}"` : ""}>${why.replace("{p}", num(PLAN_STORE_YEAR_SAVES_USD))}</span><span class="st-opt-u">${v === "year" ? w.peryr : w.per}</span></label>`;
   return `<div class="gv-w st" data-start data-l="${zh ? 1 : 0}" data-cfg='${JSON.stringify(cfg).replace(/'/g, "&#39;")}'>
 <header class="st-head">
 <h1 data-h>${w.h}</h1>
@@ -104,7 +104,7 @@ export function startBody(l, T) {
 <form class="st-card" data-pay novalidate aria-labelledby="${id("card")}">
 <div class="st-what"><img src="/img/services/open.webp" alt="" width="76" height="76" fetchpriority="high"><p><b id="${id("card")}" data-title>${w.card}</b><span>${w.plan}</span></p></div>
 <p class="st-back" data-back role="status" hidden></p>
-<div class="st-opts" role="radiogroup" aria-label="${w.pay}">${opt("month", w.month, w.any, SIMPLE.planStoreMonthlyUsd)}${opt("year", w.year, w.saves, SIMPLE.planStoreMonthUsd)}</div>
+<div class="st-opts" role="radiogroup" aria-label="${w.pay}">${opt("month", w.month, w.any, SIMPLE.planStoreMonthlyUsd)}${opt("year", w.year, w.saves, PLAN_STORE_YEAR_USD)}</div>
 <div class="st-n"><p><b id="${id("n")}">${w.stores}</b><span>${w.chain}</span></p><div class="st-step" role="group" aria-labelledby="${id("n")}"><button type="button" data-step="-1" aria-label="${w.fewer}" disabled><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><output data-stores aria-live="polite">1</output><button type="button" data-step="1" aria-label="${w.more}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8h9M8 3.5v9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div></div>
 <p class="st-due"><span>${w.due}</span><b data-due>${usd(cfg[FIRST].unit)}</b></p>
 <p class="st-plus" data-plus data-some="${w.plus}" data-every="${w.all}">${w.plus}</p>

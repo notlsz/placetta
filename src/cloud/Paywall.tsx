@@ -153,11 +153,11 @@ export function Paywall({ lang, email, row, rows, pending, settle, onPaid, onSwi
         {/* both ways to pay, each with what it charges today: the choice is read, not found behind a switch */}
         <div className="pay-opts" role="radiogroup" aria-label={L(B("Billing", "计费方式"))}>
           {([["month", B("Monthly", "按月"), SIMPLE.planStoreMonthlyUsd, B(`${money(SIMPLE.planStoreMonthlyUsd)} a store today. Cancel anytime.`, `今天每家门店付 ${SIMPLE.planStoreMonthlyUsd} 美元，可随时取消。`)],
-            ["year", B("Yearly", "按年"), SIMPLE.planStoreMonthUsd, B(`${money(PLAN_STORE_YEAR_USD)} a store today. Saves ${money(PLAN_STORE_YEAR_SAVES_USD)} a year.`, `今天每家门店付 ${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} 美元，每年省 ${PLAN_STORE_YEAR_SAVES_USD} 美元。`)]] as [PlanInterval, Bi, number, Bi][]).map(([v, name, usd, line]) => (
+            ["year", B("Yearly", "按年"), PLAN_STORE_YEAR_USD, B(`${money(PLAN_STORE_YEAR_USD)} a store today. Two months free, saves ${money(PLAN_STORE_YEAR_SAVES_USD)}.`, `今天每家门店付 ${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} 美元，免两个月，省 ${PLAN_STORE_YEAR_SAVES_USD} 美元。`)]] as [PlanInterval, Bi, number, Bi][]).map(([v, name, usd, line]) => (
             <label key={v} className={"pay-opt" + (interval === v ? " on" : "")}>
               <input type="radio" name="pay-interval" value={v} checked={interval === v} onChange={() => pick(v)} />
               <span className="po-tx"><b>{L(name)}</b><small>{L(line)}</small></span>
-              <span className="po-usd"><b>{money(usd)}</b><small>{L(B("a store a month", "/店/月"))}</small></span>
+              <span className="po-usd"><b>{money(usd)}</b><small>{L(v === "year" ? B("a store a year", "/店/年") : B("a store a month", "/店/月"))}</small></span>
             </label>
           ))}
         </div>
@@ -197,7 +197,7 @@ export function Paywall({ lang, email, row, rows, pending, settle, onPaid, onSwi
   );
   // on the first screen, while the button to pay is further down: the price, and a press that goes to it
   const bar = owner && away && !pending && (
-    <div className="pay-bar"><p><b>{monthly ? L(B(`${money(SIMPLE.planStoreMonthlyUsd)} a store a month`, `每店每月 ${SIMPLE.planStoreMonthlyUsd} 美元`)) : L(B(`${money(SIMPLE.planStoreMonthUsd)} a store a month`, `每店每月 ${SIMPLE.planStoreMonthUsd} 美元`))}</b><span>{monthly ? L(B(`Or ${money(SIMPLE.planStoreMonthUsd)} billed yearly`, `按年付费为 ${SIMPLE.planStoreMonthUsd} 美元`)) : L(B(`Billed yearly, or ${money(SIMPLE.planStoreMonthlyUsd)} monthly`, `按年付费；按月为 ${SIMPLE.planStoreMonthlyUsd} 美元`))}</span></p>
+    <div className="pay-bar"><p><b>{monthly ? L(B(`${money(SIMPLE.planStoreMonthlyUsd)} a store a month`, `每店每月 ${SIMPLE.planStoreMonthlyUsd} 美元`)) : L(B(`${money(PLAN_STORE_YEAR_USD)} a store a year`, `每店每年 ${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} 美元`))}</b><span>{monthly ? L(B(`Or ${money(PLAN_STORE_YEAR_USD)} a year, two months free`, `按年付费为 ${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} 美元，免两个月`)) : L(B(`Billed yearly, two months free, or ${money(SIMPLE.planStoreMonthlyUsd)} monthly`, `按年付费，免两个月；按月为 ${SIMPLE.planStoreMonthlyUsd} 美元`))}</span></p>
       <button type="button" className="sbtn ink" onClick={toPay} data-pay-bar="">{L(B("Start with Odelia", "开通 Odelia"))}</button></div>
   );
   const none = () => undefined;

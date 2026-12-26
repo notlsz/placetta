@@ -40,10 +40,10 @@ Deno.test("the checkout: the approved price, one unit a store, the terms they ag
   }
 });
 
-const paid = { id: "cs_test_abcdefgh12", mode: "subscription", status: "complete", payment_status: "paid", subscription: "sub_1", customer: { id: "cus_1" }, amount_total: 357600,
+const paid = { id: "cs_test_abcdefgh12", mode: "subscription", status: "complete", payment_status: "paid", subscription: "sub_1", customer: { id: "cus_1" }, amount_total: 298000,
   customer_details: { email: "Mei@Example.com" }, metadata: { kind: "store_start", stores: "2", interval: "year", line: "Milk tea shop in Los Angeles", lang: "en" } };
 Deno.test("a session counts only when it's ours and paid", () => {
-  assertEquals(startFromSession(paid), { session: "cs_test_abcdefgh12", subscription: "sub_1", customer: "cus_1", email: "mei@example.com", stores: 2, interval: "year", line: "Milk tea shop in Los Angeles", lang: "en", cents: 357600 });
+  assertEquals(startFromSession(paid), { session: "cs_test_abcdefgh12", subscription: "sub_1", customer: "cus_1", email: "mei@example.com", stores: 2, interval: "year", line: "Milk tea shop in Los Angeles", lang: "en", cents: 298000 });
   assertEquals(startFromSession({ ...paid, subscription: { id: "sub_2" } })?.subscription, "sub_2");
   // a bank debit still on its way: known, for the screen after paying, and not a payment yet
   const coming = { ...paid, payment_status: "unpaid" };
@@ -62,7 +62,7 @@ Deno.test("the payer hears once: the way in, what was paid, the renewal terms an
   assertEquals(await recordStart(db, env, p, f), true); assertEquals(await recordStart(db, env, p, f), false);
   assertEquals(calls, ["store_start_record", "store_start_record"]); assertEquals(sent.length, 2);   // the payer and the team, once each
   assertEquals(sent[0].to, ["mei@example.com"]);
-  for (const x of [openAt(p.session, "https://www.placetta.com"), "2 stores, $3,576 a year", planTerms("year", 2).en, "Milk tea shop in Los Angeles", `$${SIMPLE.licenseOnApprovalUsd}`]) assertStringIncludes(sent[0].text, x);
+  for (const x of [openAt(p.session, "https://www.placetta.com"), "2 stores, $2,980 a year", planTerms("year", 2).en, "Milk tea shop in Los Angeles", `$${SIMPLE.licenseOnApprovalUsd}`]) assertStringIncludes(sent[0].text, x);
   const zh = startEmail({ ...p, lang: "zh" }, "https://www.placetta.com");
   assertStringIncludes(zh.text, planTerms("year", 2).zh); assert(!/[—–•·]/.test(sent[0].text + zh.text + sent[0].subject));
   assertStringIncludes(zh.text, planChargeUsd("year", 2).toLocaleString("en-US"));

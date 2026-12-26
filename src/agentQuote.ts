@@ -34,7 +34,7 @@ function check(i: QuoteInput): Checked {
   const stores = i.stores === undefined || i.stores === null || i.stores === "" ? 1 : Number(i.stores);
   if (!Number.isInteger(stores) || stores < 1 || stores > MAX_STORES) throw new QuoteError(`stores is a whole number from 1 to ${MAX_STORES}.`);
   const b = i.billing === undefined || i.billing === null || i.billing === "" ? "year" : String(i.billing);
-  if (b !== "year" && b !== "month") throw new QuoteError("billing is year (default, $149 a store a month billed yearly) or month ($179, cancel anytime).");
+  if (b !== "year" && b !== "month") throw new QuoteError("billing is year (default, $1,490 a store a year, two months free) or month ($149, cancel anytime).");
   const opening = typeof i.opening === "string" && /^\d{4}-\d{2}-\d{2}$/.test(i.opening) ? i.opening : undefined;
   const code = String(i.partner_code ?? "").trim().toUpperCase();
   if (code && !PARTNER_CODE.test(code)) throw new QuoteError("partner_code is 8 characters (letters and the digits 2 to 9). Leave it out if you don't have one.");

@@ -15,8 +15,8 @@ each number is in `docs/PRICING-RESEARCH.md`; how the team quotes it is in `docs
 
 | Item | Price | When it's charged |
 | --- | --- | --- |
-| Store plan | $149 a store a month, billed yearly ($1,788 a store) | At checkout, for every store in the workspace, after the owner agrees to the renewal terms next to the button. Renews yearly at the same price; auto-renew off in Settings, Billing |
-| Store plan, monthly | $179 a store a month, month to month, cancel anytime (founder, 2026-10-23) | The same plan and inclusions. Charged monthly for every store, after the owner agrees to the renewal terms next to the button. Renews monthly at the same price; cancel anytime in Settings, Billing. Yearly saves $360 a store a year. No yearly renewal notice (the subscription is named `store_monthly`) |
+| Store plan | $1,490 a store a year, billed yearly, two months free (2026-12-13; was $1,788) | At checkout, for every store in the workspace, after the owner agrees to the renewal terms next to the button. Renews yearly at the same price; auto-renew off in Settings, Billing |
+| Store plan, monthly | $149 a store a month, month to month, cancel anytime (founder, 2026-12-13; was $179 from 2026-10-23) | The same plan and inclusions. Charged monthly for every store, after the owner agrees to the renewal terms next to the button. Renews monthly at the same price; cancel anytime in Settings, Billing. Yearly saves $360 a store a year. No yearly renewal notice (the subscription is named `store_monthly`) |
 | What the store plan covers | Tracking every license and renewal date, renewal monitoring, rule-change alerts, the document vault, Odelia's chat, and every renewal Odelia files on her own | Included |
 | A new license, permit or registration | $149 (`SIMPLE.licenseOnApprovalUsd`), filed and tracked to a decision | On the agency's decision: when it's approved, or rejected for a reason that isn't Placetta's fault. Nothing if it's rejected because of Placetta's fault. The owner's approval only saves the card (outcome pricing, 2026-10-28; before it, $299 when the owner approved) |
 | A complex license | $999 (`SIMPLE.complexOnApprovalUsd`) | The same way. Only for the fixed list: liquor licenses, building plan review, import permits (`COMPLEX_LIST`) |
@@ -143,8 +143,10 @@ invoice shows.
 
 | Env var | Product name | Amount | Interval |
 | --- | --- | --- | --- |
-| `STRIPE_PRICE_STORE_PLAN` | Placetta store plan, a store | $1,788.00 | yearly (interval count 1) |
-| `STRIPE_PRICE_STORE_MONTHLY` | Placetta store plan, monthly, a store | $179.00 | monthly (interval count 1) |
+| `STRIPE_PRICE_STORE_PLAN` | Placetta store plan, a store (lookup key `placetta_store_plan_year_1490`) | $1,490.00 | yearly (interval count 1) |
+| `STRIPE_PRICE_STORE_MONTHLY` | Placetta store plan, monthly, a store (lookup key `placetta_store_plan_month_149`) | $149.00 | monthly (interval count 1) |
+
+The $1,788 (`placetta_store_plan_year`) and $179 (`placetta_store_plan_month`) prices stay active in Stripe for the stores already subscribed at them; the code still knows them as the store plan (`STORE_PLAN_WAS`) but never sends a new checkout to them.
 | `STRIPE_PRICE_LICENSE_ON_APPROVAL` | Placetta license, charged on the agency's decision | $149.00 | one time |
 | `STRIPE_PRICE_LICENSE_COMPLEX` | Placetta complex license, filed (the existing price, unchanged) | $999.00 | one time |
 
@@ -257,7 +259,7 @@ Example accounts, a year (est.):
 
 | | Revenue (est.) | Cost (est.) | Gross margin (est.) |
 | --- | --- | --- | --- |
-| One restaurant opening (9 licenses, 2 complex) plus its first year on the plan | $5,127 | $1,039 | 80% |
+| One restaurant opening (9 licenses, 2 complex) plus its first year on the plan | $4,829 | $1,039 | 80% |
 | The same restaurant, second year, one renewal that needs the team | $1,887 | $294 | 84% |
 | A 12-store chain on the plan opening 3 stores (every new license included) | $21,456 | $6,339 | 70% |
 | A 4-store operator on the plan opening 1 store | $10,491 | $1,807 | 83% |

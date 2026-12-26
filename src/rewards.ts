@@ -39,7 +39,8 @@ export const BUSINESS = {
 /** What one referred business earns each side, in dollars, by its plan and store count. */
 export function businessReward(o: { stores: number; interval: "year" | "month" | "none"; licensesPaid?: number }) {
   const n = Math.max(0, Math.min(Math.floor(o.stores), 2000));
-  const monthUsd = o.interval === "month" ? SIMPLE.planStoreMonthlyUsd : SIMPLE.planStoreMonthUsd;
+  // A free month on the yearly plan is worth a twelfth of the year ($1,490 / 12 = $124), not a monthly-plan month.
+  const monthUsd = o.interval === "month" ? SIMPLE.planStoreMonthlyUsd : Math.round(PLAN_STORE_YEAR_USD / 12);
   const friendCreditUsd = o.interval === "none" ? 0 : monthUsd * Math.min(n, BUSINESS.friendFreeMonthStores);
   const cashUsd = o.interval === "none"
     ? Math.min(BUSINESS.cashPerLicenseUsd * Math.max(0, o.licensesPaid ?? 0), BUSINESS.cashMaxUsd)

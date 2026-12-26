@@ -8,7 +8,8 @@ const price = (id: string, lookup_key: string, cents: number, interval: string |
   ({ id, lookup_key, unit_amount: cents, currency: "usd", active: true, recurring: interval ? { interval, interval_count: 1 } : null });
 /** The live account as the founder left it: the six current prices and the six legacy ones, all active. */
 const LIVE: P[] = [
-  price("price_m", "placetta_store_plan_month", 17900, "month"), price("price_y", "placetta_store_plan_year", 178800, "year"),
+  price("price_m", "placetta_store_plan_month_149", 14900, "month"), price("price_y", "placetta_store_plan_year_1490", 149000, "year"),
+  price("price_m179", "placetta_store_plan_month", 17900, "month"), price("price_y1788", "placetta_store_plan_year", 178800, "year"),
   price("price_l", "placetta_license_on_approval", 14900), price("price_l299", "placetta_license", 29900), price("price_c", "placetta_license_complex", 99900), price("price_r", "placetta_renewal", 9900),
   price("price_p", "placetta_odelia_pack", 4900),
   price("price_pro", "placetta_pro_year", 358800, "year"), price("price_ess", "placetta_essentials_year", 178800, "year"), price("price_of", "placetta_opening_food", 650000),
@@ -99,7 +100,7 @@ Deno.test("the live prices are found by lookup key and checked to the cent; none
   assertEquals(await priceId("pack", env, s.f), "price_p");
   assert(!s.calls.some((c) => c.method === "POST"));
   // a price at the wrong amount or interval is never charged (the team quotes instead)
-  const off = fakeStripe({ prices: [price("price_bad", "placetta_store_plan_month", 17800, "month"), price("price_yr", "placetta_store_plan_year", 178800, "month")] });
+  const off = fakeStripe({ prices: [price("price_bad", "placetta_store_plan_month_149", 17900, "month"), price("price_yr", "placetta_store_plan_year_1490", 149000, "month")] });
   assertEquals(await verifiedSimplePrice("planMonthly", env, off.f), null);
   assertEquals(await verifiedSimplePrice("plan", env, off.f), null);
   // the env var still wins, and is checked the same way
@@ -116,6 +117,8 @@ Deno.test("itemOf and storePlanItemOf know a price by its id or its lookup key",
   assertEquals(storePlanItemOf({ id: "price_m", lookup_key: "placetta_store_plan_month" }, env), "planMonthly");
   assertEquals(storePlanItemOf({ id: "price_y", lookup_key: "placetta_store_plan_year" }, env), "plan");
   assertEquals(storePlanItemOf({ id: "price_env_y" }, env), "plan");
+  assertEquals(storePlanItemOf({ id: "price_m2", lookup_key: "placetta_store_plan_month_149" }, env), "planMonthly");
+  assertEquals(storePlanItemOf({ id: "price_y2", lookup_key: "placetta_store_plan_year_1490" }, env), "plan");
   assertEquals(storePlanItemOf({ id: "price_l", lookup_key: "placetta_license_on_approval" }, env), null);
 });
 
