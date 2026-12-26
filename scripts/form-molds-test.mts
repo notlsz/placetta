@@ -132,8 +132,19 @@ for (const [form, was] of Object.entries(editions)) {
 const order = corpus.map(c => c.form).sort((a, b) => hash(a) - hash(b));
 for (const n of [0, 10, 25, 50, order.length]) { const t = heldOut(order.slice(0, n), "curve"); curve.push({ forms: n, written: t.written, right_pct: pct(t.right, t.written), done_pct: pct(t.on_file_right, t.on_file), done_or_one_yes_pct: pct(t.on_file_right + t.on_file_yes, t.on_file) }); }
 const ms = performance.now() - t0;
-const report = { built: new Date().toISOString().slice(0, 10), forms: corpus.length, same_form: { second_business: { today: say(today2), with_molds: say(mold2) }, third_business: { today: say(today3), with_molds: say(mold3) } }, a_form_never_seen: { today: say(unseenToday), with_what_other_forms_taught: say(unseen), after_how_many_forms: curve }, new_edition: { forms: Object.keys(editions).length, boxes: edBoxes, kept_from_the_old: edKept, today: say(edToday), one_copy_of_the_old: say(ed1), two_copies_of_the_old: say(ed2) }, ms_to_pour_a_form: Math.round((pourMs / pours) * 100) / 100 };
-console.log(JSON.stringify(report, null, 1)); console.log(`${Math.round(ms / 1000)} s in all`);
+const report = { built: new Date().toISOString().slice(0, 10), forms: corpus.length,
+  what: "Three businesses with nothing in common file every form Placetta mapped by hand, one after another; the map plays each one's approved copy and the template sees only the filled boxes. on_file: boxes whose answer the business had already given. done: written by herself and right; or_one_yes: with the ones she offers for the owner's yes.",
+  same_form: { second_business: { today: say(today2), with_molds: say(mold2) }, third_business: { today: say(today3), with_molds: say(mold3) } }, new_edition: { forms: Object.keys(editions).length, boxes: edBoxes, kept_from_the_old: edKept, today: say(edToday), one_copy_of_the_old: say(ed1), two_copies_of_the_old: say(ed2) },
+  a_form_never_seen: { today: say(unseenToday), with_what_other_forms_taught: say(unseen), after_how_many_forms: curve }, ms_to_pour_a_form: Math.round((pourMs / pours) * 100) / 100 };
+if (argv.includes("--json") || SHOW) console.log(JSON.stringify(report, null, 1));
 if (SHOW) for (const w of wrongs.filter(w => !w.startsWith("today")).slice(0, SHOW)) console.log(w.slice(0, 260));
 if (argv.includes("--write")) writeFileSync(OUT, JSON.stringify(report, null, 1) + "\n");
-
+const line = (n: string, t: Tally) => console.log(`${n.padEnd(46)} wrote ${String(t.written).padStart(4)}, ${pct(t.right, t.written)}% right; of ${t.on_file} answers on file: ${pct(t.on_file_right, t.on_file)}% done, ${pct(t.on_file_right + t.on_file_yes, t.on_file)}% with one yes`);
+line("the second business, before", today2); line("the second business, from the first's copy", mold2); line("the third business, before", today3); line("the third business, from two copies", mold3);
+line("a new edition, before", edToday); line("a new edition, from two copies of the old", ed2); line("a form never seen, before", unseenToday); line("a form never seen, with the others' words", unseen);
+// what docs/eval-molds.json holds is the floor: a change that makes any of it worse says so here
+const had = JSON.parse(readFileSync(OUT, "utf8")) as typeof report; let low = bad;
+const hold = (n: string, now: number, was: number, slack = .5) => { if (now < was - slack) { low++; console.log(`FAIL ${n}: ${now}, was ${was}`); } };
+for (const [n, now, was] of [["second business", report.same_form.second_business.with_molds, had.same_form.second_business.with_molds], ["third business", report.same_form.third_business.with_molds, had.same_form.third_business.with_molds], ["new edition", report.new_edition.two_copies_of_the_old, had.new_edition.two_copies_of_the_old], ["never seen", report.a_form_never_seen.with_what_other_forms_taught, had.a_form_never_seen.with_what_other_forms_taught]] as const) { hold(`${n}: right`, now.written_right_pct, was.written_right_pct); hold(`${n}: done`, now.on_file_done_pct, was.on_file_done_pct); hold(`${n}: done or one yes`, now.on_file_done_or_one_yes_pct, was.on_file_done_or_one_yes_pct); }
+hold("the third business: right, whatever the file says", report.same_form.third_business.with_molds.written_right_pct, 99, 0);
+console.log(low ? `\n${low} worse than docs/eval-molds.json` : `\nholds (${Math.round(ms / 1000)} s; ${report.ms_to_pour_a_form} ms to start a form from its template)`); process.exit(low ? 1 : 0);

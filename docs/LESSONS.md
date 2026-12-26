@@ -17002,3 +17002,17 @@ layout. /government, whose agencies' names are shorter, showed nothing.
 
 **Rule.** Where things are placed by hand, their height is part of the placing: a rule that lets one grow is tried on the page with
 the longest words (/universities, Austin), at every width `test:who` walks, before the push.
+## 2026-12-26: the labels were read off the page, and never reached her reader (on Odelia's server since December 17)
+What was wrong: for a form whose boxes are named by code (`f1_2`), `fill_document` reads the words printed beside each box, puts them on
+the box it lists, and hands both to the reader. The reader compared the two, found them the same, and dropped the page's words as a repeat.
+So on her server every code-named box went unread: none was written, and none was even asked in the form's words. The test handed over
+boxes that still had their codes, which the real caller never does. No customer's form had been through it yet.
+Fix: the page's words count whatever the listed label says (`seen`, `src/forms/newForm.ts`).
+Rule: a function that takes a thing and a note about it is tested with what its real caller sends. Here the caller had already used the note.
+
+## 2026-12-26: four right answers were taken off a form because the owner had typed them in one sitting
+What was wrong: before a draft is handed over, each answer is checked against where it came from. It looked for the first answer on file with
+the same source, and every answer an owner gives in the chat has one source, "You told me". So the phone, the EIN and the ZIP were
+compared with the legal name, found not to be in it, taken off and asked again. Found by filing one form as three businesses, end to end.
+Fix: an answer is right when it is any of those that came the same way (`checkDraft`, `src/forms/draft.ts`).
+Rule: a label for people ("You told me") is never a key. Two things can share it.

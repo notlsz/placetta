@@ -121,7 +121,7 @@ export function asksOf(out: Drafted[], boxes: BoxSeen[], lang: "en" | "zh" = "en
     once and in the form's words; and how much of the form is ready. model: the learned reader (./learned.json); without
     it nothing is sure, everything Odelia's rules read is shown to confirm. */
 export function draftForm(boxes: BoxSeen[], onFile: Map<Concept, OnFile>, model?: Model | null, lang: "en" | "zh" = "en",
-  /** what owners confirmed each box of this same form means, on earlier filings (form_maps): one business's
+  /** what owners confirmed each box of this same form means, on earlier copies (by hand in tests; formMold.ts lays templates over the draft): one business's
    *  confirmation is shown to confirm, two businesses' is written */
   known?: Map<string, { concept: Concept; pick: string; by: number }>) {
   const reads: Reading[] = readForm(boxes).map((r, i) => {
