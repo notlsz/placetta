@@ -154,7 +154,8 @@ for (const w of WIDTHS) {
     const [path, id] = key.split("#");
     await p.goto("about:blank");
     await p.goto(BASE + key, { waitUntil: "load" });
-    await p.waitForTimeout(700);
+    // the page glides to its part (scroll-behavior: smooth), for a second or more when it is far down: read it once it has stopped
+    await p.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); await wait(500); for (let was = -1, same = 0, n = 0; same < 2 && n < 30; n++) { same = scrollY === was ? same + 1 : 0; was = scrollY; await wait(100); } });
     const r = await p.evaluate(id => {
       const el = document.getElementById(id); if (!el) return { gone: true };
       const b = el.getBoundingClientRect(); let fold = null;

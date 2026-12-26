@@ -751,11 +751,11 @@ group("the landing stands on white: no dark ground, no blank box, and the hero s
   const end = css.indexOf("land16 (2026-12-04)"); const l15 = css.slice(at, end > at ? end : undefined);
   check("the layer follows land14", at > css.indexOf("land14 (2026-12-04)") && l15.length > 1500);
   check("the ground is white: the page takes the light tokens and nothing after land14 sets a dark scheme", /html\.hv body\{background:var\(--bg\);color:var\(--ink\)\}/.test(l15) && !/color-scheme:dark|--bg:#1[0-9A-F]{5}|main>section,html\.hv body footer\{background:#1/i.test(layer));
-  const dark = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /background:(#0F0E0D|#131211|#181716|#1A1917|#201F1D)!important/i.test(m[2]) && !/pt97c|button|\.btn|hero/.test(m[1])).map(m => m[1].trim().slice(0, 60));
+  const dark = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /background:(#0F0E0D|#131211|#181716|#1A1917|#201F1D)!important/i.test(m[2]) && !/button|\.btn|hero/.test(m[1])).map(m => m[1].trim().slice(0, 60));
   check("the only dark containers are the hero and a partner's card", !dark.length, dark.join(" | "));
   const drawn = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /border(-top|-bottom)?:1px solid|box-shadow:[^;]*inset 0 0 0 1px|box-shadow:0 1px 0/.test(m[2])).map(m => m[1].trim().slice(0, 60));
   check("the layer draws no rule", !drawn.length, drawn.join(" | "));
-  check("a customer and a source stand on the ground with no card; the window, a ready plan and a partner are the containers", /#case figure\.tq97,html\.hv body #case figure\.ck97\{background:#fff!important;box-shadow:none!important;border:0!important/.test(layer) && /\.sp-win\{background:#fff!important/.test(layer) && /\.pt97c \.pt97l\{min-height:0!important/.test(layer));
+  check("a customer and a source stand on the ground with no card; the window and a ready plan are the containers", /#case figure\.tq97,html\.hv body #case figure\.ck97\{background:#fff!important;box-shadow:none!important;border:0!important/.test(layer) && /\.sp-win\{background:#fff!important/.test(layer));
   // Dec 23, land21: the window is the tea house. The question, the first line, the whole drawing and all eight days are
   // in the page itself, so it is full before any script runs; the script only colors in what is approved
   for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
@@ -849,14 +849,14 @@ group("every footer asks Odelia about permits, and /customers' footer speaks Chi
 
 // Placetta for government stays short (the founder, 2026-12-16: "make it shorter. instead of so long. short, sharp,
 // concise", an hour after a re-pitch that added three parts to thirteen and took none away). Seven parts in each
-// language, a form of four required boxes, and the questions in its structured data are the questions on the page.
+// language, a letter with two blanks and a choice (four boxes until 2026-12-26), and the questions in its structured data are the questions on the page.
 group("the government page is short", () => {
   const h = read("site/government.html");
   for (const l of ["en", "zh"]) {
     const at = h.indexOf(`<article data-block="${l}"`), art = h.slice(at, h.indexOf("</article>", at));
     const parts = (art.match(/<section\b/g) ?? []).length, need = (art.match(/<input[^>]* required>/g) ?? []).length, qs = (art.match(/<details>/g) ?? []).length;
     check(`${l}: seven parts at most`, at > 0 && parts > 3 && parts <= 7, `${parts} sections`);
-    check(`${l}: the hero's box and four boxes on the form are all a buyer must fill`, need === 5, `${need} required`);
+    check(`${l}: the hero's box, and two blanks and a choice in the letter, are all a buyer must fill`, need === 3, `${need} required`);
     check(`${l}: seven questions at most`, qs > 0 && qs <= 7, `${qs} questions`);
   }
   const ld = [...h.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(m => JSON.parse(m[1])).find(x => x["@type"] === "FAQPage");
@@ -1045,6 +1045,28 @@ group("a wide page keeps clear of the legal pages' bare rules", () => {
 // The first screen's doors (2026-12-24, land23; two since land25): what a door says is what its own page sells, down to the dollar and
 // the minute, and nothing on the page says a license is charged "only" when approved: the terms charge it too when the
 // agency turns it down for the owner's own reasons (src/pricing.ts, OUTCOME_RULE.other).
+// The founder, 2026-12-26: "make intake form below each take inspiration from interactive fill in the blank children's books
+// make it as short as possible, as few items as possible" and "use custom designed emojis like airbnb"; that morning, "more
+// professional not like a childrens toy": the picture book is a letter now, on the writer's own paper.
+// The page wears marks of its own: html.hv from the start, html.fl once its fonts may come (site/late.js). On 2026-12-26 a new section
+// was given the class "fl", and its rules, a black ground, 200px of padding, no line breaks in headings, reached the whole page.
+group("no section takes a class the page itself wears", () => {
+  const worn = [...new Set(["hv", ...[...read("site/late.js").matchAll(/documentElement\.classList\.add\("([\w-]+)"\)/g)].map(m => m[1])])];
+  for (const f of ["site/index.html", "site/more.html"]) { const h = read(f), body = h.slice(h.indexOf("<body")), took = worn.filter(c => new RegExp(`class="(?:[^"]*\\s)?${c}(?:\\s[^"]*)?"`).test(body)); check(`${f}: ${worn.join(" and ")} are html's alone`, worn.includes("fl") && !took.length, took.join(", ")); }
+});
+
+group("the pages that ask end on a letter with blanks, and every picture on them is ours", () => {
+  const pics = new Set(readdirSync("site/img/3d").map(f => f.replace(/\.webp$/, ""))), used = new Set(), out = [];
+  for (const [f, book] of [["government", 1], ["universities", 1], ["nonprofits", 1], ["door", 0], ["zh/door", 0], ["zh-hant/door", 0], ["index", 0]]) {
+    const h = read(`site/${f}.html`); for (const [, n] of h.matchAll(/\/img\/3d\/(\w+)\.webp/g)) { used.add(n); if (!pics.has(n)) out.push(`${f}: ${n}`); }
+    if (!book) continue;
+    for (const l of ["en", "zh"]) { const at = h.indexOf(`<article data-block="${l}"`), a = h.slice(at, h.indexOf("</article>", at)), form = a.slice(a.indexOf('<form class="bk"')), one = form.slice(0, form.indexOf("</form>")), kinds = (one.match(/<input type="radio"/g) || []).length;
+      check(`${f}, ${l}: one sentence, two blanks to type, one choice of three to five, and no name asked for`, (a.match(/<form class="bk"/g) || []).length === 1 && (one.match(/ required>/g) || []).length === 2 && (one.match(/class="bk-pick"/g) || []).length === 1 && kinds >= 3 && kinds <= 5 && !/given-name|family-name|type="tel"/.test(one), one.slice(0, 200)); }
+  }
+  check("every picture they ask for is there", !out.length, out.join(", "));
+  const all = ["site/nav.css", "site/landing.css", "site/places.css", "site/places.js", "site/door.css", "src/door/data.ts"].map(read).join("\n"), idle = [...pics].filter(p => !used.has(p) && !all.includes(`3d/${p}.webp`) && !all.includes(`"${p}"`)); check("and none is kept that nothing shows", !idle.length, idle.join(", "));
+});
+
 group("the first screen's doors say what their pages sell", () => {
   const js = read("site/landing.js"), word = (k, l) => { const m = [...js.matchAll(new RegExp(`"${k.replace(/\./g, "\\.")}": "([^"]*)"`, "g"))].map(x => x[1]); return m[l]; };
   const visas = JSON.parse(read("site/data/visas.json")), least = Math.min(...visas.places.flatMap(p => p.routes.filter(r => r.sell && r.price).map(r => r.price[0])));

@@ -55,6 +55,8 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", kids
   for (const c of Array.isArray(kids) ? kids : [kids]) if (c) e.append(c);
   return e;
 }
+/** Who's here, as a picture: all eleven are one file (site/img/3d/who.webp), so a back kitchen's phone asks for one. */
+export const face = (k: Kind, cls = "dr-em"): HTMLElement => el("span", cls, [], { "aria-hidden": "true", style: `--n:${KINDS.indexOf(k)}` });
 export function icon(name: string): SVGSVGElement {
   const s = document.createElementNS(SVG, "svg"), p = document.createElementNS(SVG, "path");
   s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "dr-i"); p.setAttribute("d", ICON[name]); s.append(p); return s;
@@ -128,8 +130,8 @@ export function mountDoor(root: HTMLElement, given: Door, o: DoorOpts = {}) {
       head(o.onExit ? el("div", "dr-out", [el("button", "dr-back", icon("x"), { type: "button", "aria-label": L(MAKER.close), onclick: () => o.onExit?.() }), el("b", "dr-store", door.store)]) : el("b", "dr-store", door.store || "Placetta")),
       el("main", "dr-main", [
         title(L(UI.who), "dr-h dr-who"), el("p", "dr-how", L(UI.breathe)),
-        el("button", "dr-911", [el("span", "dr-em", first.icon, { "aria-hidden": "true" }), el("span", "dr-t", [el("b", "", L(first.name)), el("small", "", L(UI.call911))])], { type: "button", "data-kind": first.id, onclick: open(first) }),
-        el("div", "dr-grid", rest.map(k => el("button", "dr-k", [el("span", "dr-em", k.icon, { "aria-hidden": "true" }), el("span", "dr-t", [el("b", "", L(k.name)), k.badge ? el("small", "", k.badge, { lang: "en" }) : null])], { type: "button", "data-kind": k.id, onclick: open(k) }))),
+        el("button", "dr-911", [face(first), el("span", "dr-t", [el("b", "", L(first.name)), el("small", "", L(UI.call911))])], { type: "button", "data-kind": first.id, onclick: open(first) }),
+        el("div", "dr-grid", rest.map(k => el("button", "dr-k", [face(k), el("span", "dr-t", [el("b", "", L(k.name)), k.badge ? el("small", "", k.badge, { lang: "en" }) : null])], { type: "button", "data-kind": k.id, onclick: open(k) }))),
         el("p", "dr-basis", L(UI.basis)),
       ]),
     ];
@@ -158,7 +160,7 @@ export function mountDoor(root: HTMLElement, given: Door, o: DoorOpts = {}) {
     const hand = s.id === "papers" && set ? btn(L(UI.papers), () => go({ at: "counter", k: k.id, i }), "dr-ink dr-wide") : null;
     return [
       head(backB(), el("div", "dr-bars", steps.map((_, n) => el("i", n < i ? "on" : n === i ? "on now" : "")), { role: "img", "aria-label": L(UI.step, { n: String(i + 1), of: String(steps.length) }) })),
-      el("main", "dr-main", [el("p", "dr-kind", [el("span", "", k.icon, { "aria-hidden": "true" }), " ", L(k.name)]), ...kids]),
+      el("main", "dr-main", [el("p", "dr-kind", [face(k, "dr-em dr-em-s"), el("span", "", L(k.name))]), ...kids]),
       el("footer", "dr-foot", s.with === "911" ? [call911, btn(nextL, next, "dr-quiet")] : s.with === "call" ? [callB("dr-ink dr-wide"), btn(nextL, next, "dr-quiet")] : hand ? [hand, btn(nextL, next, "dr-quiet")] : [o.own ? null : callB("dr-line dr-short", true), btn(nextL, next, "dr-ink dr-grow")]),
     ];
   }

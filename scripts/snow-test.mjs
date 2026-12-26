@@ -43,6 +43,8 @@ const open = async (w, h, path = "/?xmas=1", more = {}) => {
 };
 const look = p => p.evaluate(() => window.placettaSnow.page.look());
 /** The clock is the test's from here: what the page had asked the real one for is let through first. */
+/** The card's top edge halfway up the window: where she comes (the eight forms stand between the card and the hero since 2026-12-26). */
+const show = async p => { await p.evaluate(() => { const y = document.getElementById("spCard").getBoundingClientRect().top + scrollY; scrollTo({ top: Math.max(0, y - innerHeight * .55), behavior: "instant" }); }); await p.waitForTimeout(150); };
 const own = async p => { await p.evaluate(() => window.__own()); await p.waitForTimeout(120); };
 
 for (const [w, h, path] of [[375, 740, "/?xmas=1"], [768, 1024, "/?xmas=1"], [1280, 800, "/?xmas=1"], [1280, 800, "/zh?xmas=1"], [375, 740, "/zh-hant?xmas=1"]]) {
@@ -78,7 +80,7 @@ for (const [w, h, path] of [[375, 740, "/?xmas=1"], [768, 1024, "/?xmas=1"], [12
 // the run, on the page's own clock
 for (const [w, h] of [[375, 740], [768, 1024], [1280, 800], [1680, 950]]) {
   const p = await open(w, h); await p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page && window.placettaSnow.page.look().ready, null, { timeout: 15000 });
-  await own(p); const r = await p.evaluate(() => { const S = window.placettaSnow.page; S.set(true); const seen = [], out = []; let t = 0, high = 0, under = -1e9, air = new Set(), lion = 1e9, stop = null, first = null, top = null;
+  await show(p); await own(p); const r = await p.evaluate(() => { const S = window.placettaSnow.page; S.set(true); const seen = [], out = []; let t = 0, high = 0, under = -1e9, air = new Set(), lion = 1e9, stop = null, first = null, top = null;
     const card = document.getElementById("spCard").getBoundingClientRect().top + scrollY;
     for (; t < 1500; t++) { window.__step(1); const l = S.look(), k = l.skier; if (!k) { if (seen.length) break; continue; } if (first === null) first = t; if (seen[seen.length - 1] !== k.at) seen.push(k.at); high = Math.max(high, card - k.y); if (k.at === "air") air.add(k.f); if (k.x > 0 && k.x < innerWidth && k.at !== "off") under = Math.max(under, k.y - card); if (k.at === "wave") { stop = k; lion = Math.min(lion, l.lion.x - k.x); top = l.lion; } if (Number.isNaN(k.x + k.y)) out.push(t); }
     return { seen, start: first / 60, took: (t - first) / 60, high, under, air: air.size, lion, top, out: out.length, wide: document.documentElement.scrollWidth <= innerWidth }; });
@@ -97,11 +99,12 @@ for (const [w, h] of [[375, 740], [768, 1024], [1280, 800], [1680, 950]]) {
   ok(!p.errs.length, `the run at ${w}: no error from the page or the canvas`, p.errs.join(" | ")); await p.context().close();
 }
 { const p = await open(1280, 800); await p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page && window.placettaSnow.page.look().ready); await p.waitForTimeout(300);
-  await own(p); await p.evaluate(() => { const S = window.placettaSnow.page; S.set(true); S.go(); for (let i = 0; i < 600; i++) { window.__step(1); const k = S.look().skier; if (k && k.at === "wave") break; } }); const s = (await look(p)).skier;
-  if (s) await p.mouse.click(s.x, s.y);
-  ok(!!s && await p.evaluate(() => document.activeElement === document.querySelector("#sgF input")), "pressing Odelia on her run puts the cursor in the box", JSON.stringify(s)); await p.context().close(); }
+  await show(p); await own(p); await p.evaluate(() => { const S = window.placettaSnow.page; S.set(true); S.go(); for (let i = 0; i < 600; i++) { window.__step(1); const k = S.look().skier; if (k && k.at === "wave") break; } }); const s = (await look(p)).skier;
+  if (s) await p.mouse.click(s.x, s.y - await p.evaluate(() => scrollY));
+  ok(!!s && await p.evaluate(() => document.activeElement === document.querySelector("#sgF input")), "pressing Odelia on her run puts the cursor in the box", JSON.stringify(s));
+  ok(await p.waitForFunction(() => { const r = document.querySelector("#sgF input").getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }, null, { timeout: 4000, polling: 100 }).then(() => true, () => false), "and brings the box into sight"); await p.context().close(); }
 { const p = await open(1280, 800); await p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page); await p.waitForTimeout(600);
-  await p.evaluate(() => scrollTo(0, 3000)); await p.waitForTimeout(500); ok(!(await look(p)).running, "off the screen, nothing draws"); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300); ok((await look(p)).running, "back on it, it goes on");
+  await p.evaluate(() => { const e = document.getElementById("spCard").closest("section").getBoundingClientRect(); scrollTo({ top: e.bottom + scrollY + 300, behavior: "instant" }); }); await p.waitForTimeout(500); ok(!(await look(p)).running, "off the screen, nothing draws"); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300); ok((await look(p)).running, "back on it, it goes on");
   await p.click(".snow-b"); ok(await p.evaluate(() => [...document.querySelectorAll(".snow-cv,.snow-hit")].every(c => getComputedStyle(c).display === "none") && document.querySelector(".snow-b").getAttribute("aria-label") === "Turn the snow on"), "the snowflake turns it off and says so");
   await p.reload(); await p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page); ok(await p.evaluate(() => !window.placettaSnow.page.on), "the choice is kept for the next visit"); await p.context().close(); }
 { const p = await open(1280, 800, "/?xmas=1", { reducedMotion: "reduce" }); await p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page); ok(await p.evaluate(() => !window.placettaSnow.page.on), "less motion asked for: no snow"); await p.click(".snow-b"); ok(await p.evaluate(() => window.placettaSnow.page.on), "and one press turns it on"); await p.context().close(); }

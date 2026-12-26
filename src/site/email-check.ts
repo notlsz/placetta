@@ -22,6 +22,8 @@ import { fixEmail, tidyEmail } from "../emailFix.ts";
 
   /** Where the line goes: under whatever stands on the box's own line (a button beside it, a pill around it). */
   function under(b: Box): Element {
+    // in the letter (site/book.css) the box is a blank in a sentence: the question goes under the whole line, never into it
+    const said = b.closest(".bk-l"); if (said) return said;
     let at: Element = b;
     for (let p = at.parentElement; p && p !== document.body; p = at.parentElement) {
       const r = b.getBoundingClientRect(), form = at === b.form;

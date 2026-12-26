@@ -31,7 +31,7 @@ export type Step = {
    *  false for a step they don't take ("Call Mei", to Mei). */
   own?: false | Partial<Pick<Step, "do" | "how" | "say" | "with">>;
 };
-export type Kind = { id: KindId; icon: string; name: T; /** what their badge or car says */ badge: string; papers: PaperId[]; steps: Step[] };
+export type Kind = { id: KindId; /** its picture, site/img/3d/<pic>.webp; the phone has them all in one, who.webp, in this order (scripts/art/emoji) */ pic: string; name: T; /** what their badge or car says */ badge: string; papers: PaperId[]; steps: Step[] };
 
 /* ------------------------------ the agencies' own pages ------------------------------ */
 
@@ -102,6 +102,9 @@ export const SPOTS_SHORT: T[] = [
   SPOTS[4],
 ];
 
+/** Their pictures on the sign's page, in the same order, and what a shop sells (scripts/art/emoji). */
+export const SPOT_PICS = ["frame", "binder", "kitchen", "cabinet", "phone"], SELL_PICS: Record<Sells, string> = { food: "boba", alcohol: "wine", tobacco: "smokes" };
+
 /** The papers as the sign's maker asks for them: by who comes to look. */
 export const SHELVES: { id: string; name: T; papers: PaperId[] }[] = [
   { id: "health", name: t("The health inspector", "El inspector de salud", "卫生检查员"), papers: ["permit", "manager", "handler", "report", "temps", "pest"] },
@@ -141,7 +144,7 @@ const LEAVE: Step = {
 
 export const KINDS: Kind[] = [
   {
-    id: "emergency", icon: "🚑", name: t("Someone is hurt, or there's a fire", "Alguien está herido, o hay fuego", "有人受伤，或者着火了"), badge: "Call 911", papers: [],
+    id: "emergency", pic: "siren", name: t("Someone is hurt, or there's a fire", "Alguien está herido, o hay fuego", "有人受伤，或者着火了"), badge: "Call 911", papers: [],
     steps: [
       { id: "911", with: "911", src: ["sf-911"], do: t("Call 911 now.", "Llame al 911 ahora.", "现在就拨打 911。"), how: t("Fire or gas? Get everyone out first.", "¿Fuego o gas? Primero saque a todos.", "着火或闻到煤气？先让所有人离开。") },
       { id: "line", with: "tongue", src: ["sf-911"], do: t("Stay on the line.", "No cuelgue.", "不要挂断电话。"), how: t("They tell you what to do until help comes.", "Diga su idioma en inglés. Un intérprete entra en la llamada.", "用英文说出您的语言，会有翻译加入通话。") },
@@ -150,7 +153,7 @@ export const KINDS: Kind[] = [
     ],
   },
   {
-    id: "health", icon: "🧑‍🍳", name: t("Health inspector", "Inspector de salud", "卫生检查员"), badge: "Health Dept.", papers: ["permit", "manager", "handler", "report", "temps", "pest"],
+    id: "health", pic: "noodles", name: t("Health inspector", "Inspector de salud", "卫生检查员"), badge: "Health Dept.", papers: ["permit", "manager", "handler", "report", "temps", "pest"],
     steps: [
       { ...HELLO, how: t("A real one shows a photo ID, and never takes money. Don't offer any.", "Uno de verdad muestra identificación con foto y nunca acepta dinero. No ofrezca nada.", "真正的检查员会出示带照片的证件，而且绝不收钱。您也不要给。"), src: ["nyc-rights", "lac-fake", "nyc-blue"] },
       CALL, PAPERS_STEP,
@@ -159,7 +162,7 @@ export const KINDS: Kind[] = [
     ],
   },
   {
-    id: "fire", icon: "🚒", name: t("Fire department", "Bomberos", "消防局"), badge: "Fire Dept.", papers: ["extinguisher", "hood", "firepermit", "occupancy"],
+    id: "fire", pic: "truck", name: t("Fire department", "Bomberos", "消防局"), badge: "Fire Dept.", papers: ["extinguisher", "hood", "firepermit", "occupancy"],
     steps: [
       HELLO, CALL,
       { id: "exits", src: ["fdny"], do: t("Clear the exits.", "Despeje las salidas.", "清空所有出口。"), how: t("Nothing may block a door or a hallway. Unlock every exit.", "Nada puede bloquear una puerta o un pasillo. Abra todas las salidas.", "门口和走廊不能堆放任何东西，所有出口都要能打开。") },
@@ -167,7 +170,7 @@ export const KINDS: Kind[] = [
     ],
   },
   {
-    id: "building", icon: "👷", name: t("Building inspector", "Inspector de edificios", "建筑检查员"), badge: "Buildings Dept.", papers: ["co", "bpermit", "occupancy", "business"],
+    id: "building", pic: "hardhat", name: t("Building inspector", "Inspector de edificios", "建筑检查员"), badge: "Buildings Dept.", papers: ["co", "bpermit", "occupancy", "business"],
     steps: [
       HELLO, CALL, PAPERS_STEP,
       { id: "notice", do: t("If they put a notice on the door, leave it there.", "Si ponen un aviso en la puerta, déjelo ahí.", "如果对方在门上贴了通知，不要撕下来。"), how: t("Take a photo of it for {boss}.", "Tómele una foto para {boss}.", "拍下来发给{boss}。"), own: { how: t("Take a photo of it.", "Tómele una foto.", "拍一张照片。") } },
@@ -175,7 +178,7 @@ export const KINDS: Kind[] = [
     ],
   },
   {
-    id: "labor", icon: "💵", name: t("Wages and hours", "Salarios y horas", "工资和工时"), badge: "Labor Dept.", papers: ["posters", "comp", "payroll"],
+    id: "labor", pic: "clock", name: t("Wages and hours", "Salarios y horas", "工资和工时"), badge: "Labor Dept.", papers: ["posters", "comp", "payroll"],
     steps: [
       { ...HELLO, src: ["dol44", "ny-ls13"] }, CALL,
       { id: "private", src: ["dol44", "ny-ls13"], do: t("They may ask to talk with you alone. You can.", "Tal vez le pidan hablar a solas. Usted puede.", "对方可能想单独和您谈，您可以谈。"), how: t("Tell the truth. It's against the law to punish you for it.", "Diga la verdad. Castigarlo por eso es ilegal.", "如实说就好。因此报复您是违法的。"), own: { do: t("They may talk with your staff alone. That's allowed.", "Pueden hablar a solas con su personal. Está permitido.", "对方可以单独和员工谈话，这是允许的。"), how: t("It's against the law to punish anyone for it.", "Castigar a alguien por eso es ilegal.", "因此报复任何员工都是违法的。") } },
@@ -184,7 +187,7 @@ export const KINDS: Kind[] = [
     ],
   },
   {
-    id: "safety", icon: "🦺", name: t("Work safety", "Seguridad laboral", "工作安全"), badge: "OSHA", papers: ["posters", "injury", "chemicals", "comp"],
+    id: "safety", pic: "caution", name: t("Work safety", "Seguridad laboral", "工作安全"), badge: "OSHA", papers: ["posters", "injury", "chemicals", "comp"],
     steps: [
       { ...HELLO, src: ["osha"], how: t("An OSHA card has a photo and a serial number.", "La credencial de OSHA tiene foto y número de serie.", "OSHA 的证件上有照片和编号。") }, CALL,
       { id: "walk", src: ["osha"], do: t("Walk with them, with {boss} on the phone.", "Acompáñelos, con {boss} en el teléfono.", "陪着对方走，同时和{boss}保持通话。"), how: t("They may talk with workers alone. That's allowed.", "Pueden hablar a solas con los trabajadores. Está permitido.", "对方可以单独和员工谈话，这是允许的。"), own: { do: t("Walk with them.", "Acompáñelos.", "陪着对方走一圈。") } },
@@ -192,11 +195,11 @@ export const KINDS: Kind[] = [
     ],
   },
   {
-    id: "alcohol", icon: "🍺", name: t("Alcohol or tobacco", "Alcohol o tabaco", "酒类或烟草"), badge: "ABC, SLA", papers: ["liquor", "tobacco", "business"],
+    id: "alcohol", pic: "wine", name: t("Alcohol or tobacco", "Alcohol o tabaco", "酒类或烟草"), badge: "ABC, SLA", papers: ["liquor", "tobacco", "business"],
     steps: [HELLO, CALL, PAPERS_STEP, LEAVE],
   },
   {
-    id: "immigration", icon: "🪪", name: t("Immigration", "Inmigración", "移民局"), badge: "ICE, HSI", papers: [],
+    id: "immigration", pic: "passport", name: t("Immigration", "Inmigración", "移民局"), badge: "ICE, HSI", papers: [],
     steps: [
       { id: "calm", src: ["ca-gobiz"], do: t("Stay calm. Nobody runs. Nobody blocks the way.", "Mantenga la calma. Nadie corre. Nadie bloquea el paso.", "保持冷静。谁也不要跑，谁也不要拦。"), how: t("They can be anywhere customers can.", "Pueden estar donde pueden estar los clientes.", "顾客能去的地方，他们都可以去。") },
       { ...CALL, how: t("{boss} decides about the kitchen and staff areas, not you. Say this.", "{boss} decide sobre la cocina y las áreas del personal, no usted. Diga esto.", "厨房和员工区域能不能进，由{boss}决定，不是您。这样说："), say: t("I can't give permission to go in the back. Please talk to my manager.", "No puedo dar permiso para pasar atrás. Por favor hable con mi gerente.", "我没有权力让您进后面，请和我的经理谈。"), src: ["ca-gobiz", "ca-450"],
@@ -208,7 +211,7 @@ export const KINDS: Kind[] = [
     ],
   },
   {
-    id: "police", icon: "🚓", name: t("Police", "Policía", "警察"), badge: "Police, Sheriff", papers: ["business", "liquor"],
+    id: "police", pic: "cap", name: t("Police", "Policía", "警察"), badge: "Police, Sheriff", papers: ["business", "liquor"],
     steps: [
       { id: "hello", do: t("Say hello. Ask how you can help.", "Salude. Pregunte en qué puede ayudar.", "先打招呼，问需要什么帮助。"), say: t("Hello. How can I help? I'm calling my manager now.", "Hola. ¿En qué puedo ayudar? Estoy llamando a mi gerente.", "您好，请问需要什么帮助？我现在就给经理打电话。"), own: { say: t("Hello. How can I help?", "Hola. ¿En qué puedo ayudar?", "您好，请问需要什么帮助？") } },
       { ...CALL, how: t("They want to see the back, or the cameras? {boss} answers that.", "¿Quieren ver la parte de atrás o las cámaras? Eso lo responde {boss}.", "对方想看后面或监控？由{boss}来回答。") },
@@ -216,7 +219,7 @@ export const KINDS: Kind[] = [
     ],
   },
   {
-    id: "papers", icon: "📄", name: t("Legal papers", "Papeles legales", "法律文件"), badge: "Court papers", papers: [],
+    id: "papers", pic: "envelope", name: t("Legal papers", "Papeles legales", "法律文件"), badge: "Court papers", papers: [],
     steps: [
       { id: "take", do: t("Take the papers.", "Reciba los papeles.", "把文件收下。"), how: t("Taking them doesn't mean you agree to anything.", "Recibirlos no quiere decir que usted acepte nada.", "收下文件不代表您同意任何内容。") },
       { id: "photo", with: "photo", do: t("Write the time on them. Take a photo of every page.", "Escriba la hora. Tome una foto de cada página.", "写上收到的时间，每一页都拍下来。") },
@@ -224,7 +227,7 @@ export const KINDS: Kind[] = [
     ],
   },
   {
-    id: "unsure", icon: "🤷", name: t("I'm not sure", "No estoy seguro", "我不确定"), badge: "", papers: ["business"],
+    id: "unsure", pic: "door", name: t("I'm not sure", "No estoy seguro", "我不确定"), badge: "", papers: ["business"],
     steps: [
       { id: "hello", src: ["nyc-rights"], do: t("Ask who they're with.", "Pregunte de dónde vienen.", "问对方是哪个部门的。"), how: t("Then check it against the photo ID.", "Luego compárelo con la identificación con foto.", "再和带照片的证件核对。"), say: t("Hello. Who are you with, and why are you here today? May I see your ID, please?", "Hola. ¿De qué oficina viene y a qué viene hoy? ¿Puedo ver su identificación, por favor?", "您好。请问您是哪个部门的？今天来是为了什么？可以看一下您的证件吗？") },
       CALL,
@@ -308,8 +311,19 @@ export const MAKER = {
   addressP: t("88 N First St, San Jose, CA 95113", "88 N First St, San Jose, CA 95113", "88 N First St, San Jose, CA 95113"),
   addressW: t("In an emergency, it's what they read to 911.", "En una emergencia, es lo que leen al 911.", "遇到紧急情况，员工会把它念给 911。"),
   call: t("Who it calls", "A quién llama", "打给谁"),
-  more: t("Add someone, in case there's no answer", "Agregar a otra persona, por si no contestan", "再加一位，以防没人接"),
+  more: t("Add someone else to call", "Agregar a otra persona", "再加一位可以打的人"),
   less: t("Remove", "Quitar", "删除"),
+  /** the sign in one sentence, each {…} a blank (site/book.css); a word with a _ after it stays on the blank's line */
+  egStore: t("Moonleaf Tea", "Moonleaf Tea", "月叶茶"), egWho: t("Mei", "Mei", "小梅"),
+  tale: t("My shop is {store},|at_{address}.|When an inspector walks in,|call_{who} at_{phone}.", "Mi tienda es {store},|en_{address}.|Cuando llegue un inspector,|llame_a_{who} al_{phone}.", "我的店叫{store}，|在_{address}。|检查员来了，|就打给_{who}，号码是_{phone}。"),
+  tale2: t("No answer?|Call_{who} at_{phone}.", "¿No contesta?|Llame_a_{who} al_{phone}.", "没人接？|再打给_{who}，号码是_{phone}。"),
+  capStore: t("shop name", "nombre de la tienda", "店名"),
+  capAddress: t("full address, for 911 too", "dirección completa, también para el 911", "完整地址，打 911 也用它"),
+  capWho: t("a name", "un nombre", "姓名"),
+  capPhone: t("a phone number", "un teléfono", "电话号码"),
+  weSell: t("What do you sell?", "¿Qué venden?", "您卖什么？"),
+  theyAre: t("Where are your papers?", "¿Dónde están sus papeles?", "文件放在哪里？"),
+  each: t("Some are kept somewhere else, or missing", "Algunos están en otro lugar, o faltan", "有些放在别处，或者还没有"),
   sells: t("What you sell", "Qué venden", "您卖什么"),
   food: t("Food or drinks", "Comida o bebidas", "食品或饮料"),
   alcohol: t("Alcohol", "Alcohol", "酒"),

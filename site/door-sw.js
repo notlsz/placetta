@@ -3,7 +3,7 @@
    a correction reaches every shop, and falls back to its own copy at once without one, or after a second and a half on a
    bad one. It answers for the sign's own files and nothing else on the site. The shop's details are never in here: they
    are in the address, after the #. */
-const KEPT = "placetta-door-1", MINE = ["/d", "/door.js", "/door.css", "/fonts/fonts.css", "/fonts/files/inter-latin-wght-normal.woff2", "/fonts/files/newsreader-latin-opsz-normal.woff2"];
+const KEPT = "placetta-door-2", MINE = ["/d", "/door.js", "/door.css", "/img/3d/who.webp", "/fonts/fonts.css", "/fonts/files/inter-latin-wght-normal.woff2", "/fonts/files/newsreader-latin-opsz-normal.woff2"];
 self.addEventListener("install", e => e.waitUntil(caches.open(KEPT).then(c => c.addAll(MINE)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("placetta-door-") && k !== KEPT).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {

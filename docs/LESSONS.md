@@ -16287,3 +16287,133 @@ menu stand as far from the screen's two edges".
 What was wrong: a list of suites was put in the background, its file wasn't executable, and the error went to /dev/null. The result that was
 read at the end was the day before's, and it was green.
 Rule: a job put in the background is seen running before it is waited for, and its old result is deleted before it starts.
+## 2026-12-26: /door went live as a column of rows, and scored 9.4 (the founder: "it looks like shit right now")
+What was wrong: under its first screen the sign's page was a form of 25 dropdowns, two plain lists and 14 links, with the
+phone's own emoji as its only pictures. It passed 96 suites, and the score given to it was for what it does: nobody had put the
+whole page beside Airbnb's and looked. The three pages for governments, schools and nonprofits ended on the same column of boxes,
+with a first name, a last name and a box for anything else that no reply ever needed.
+Rule: before a page is called done, photograph all of it, at 1280 and 390, and look at each part beside the company it is
+measured against. A part with nothing to look at is redrawn or cut. A form asks for what the reply needs and no more: one
+sentence, its blanks, one sticker (site/book.css). A picture on these pages is ours (scripts/art/emoji), never the system's.
+`npm run test:seo`, "the pages that ask end on a picture book, and every picture on them is ours"; `npm run test:who`, part 8.
+
+## 2026-12-26: a comment ate the × (the box that finds a place never emptied on a press)
+What was wrong: in `site/places.js` the line that empties the box had been joined to the end of the `//` comment above it, so
+from 2026-12-25 pressing × on /government, /universities and /nonprofits did nothing. The page's script was sound to a parser, and
+the suite only ever typed into the box.
+Rule: a `//` comment ends its own line; join lines in this repo's long style only before one. A control that's on a page is
+pressed by the page's test.
+`npm run test:who`, "the × empties the box and leaves it ready to type in".
+
+## 2026-12-26: "Get a quote" stopped 207px short of the quote (live since the day before, found while looking for something else)
+What was wrong: the header's button on /government glides to the quote. On the way it passes the list of pages already read, which
+was four cards in the page and six once the script had read San Jose's file, and the script read it when the list came near. So the
+page grew while it was gliding, and stopped 207px short on a computer; on a phone the list got shorter and it went 185px too far.
+No test pressed the button and looked at where it stopped.
+Rule: what a script will draw later has its size in the page from the start: the page carries the six cards, a phone hides the last
+three and keeps the room for their button. A button that goes to a part is pressed by the page's test, on a phone and on a computer.
+`npm run test:who`, "each page's buttons land on the part they name, on a phone and on a computer".
+
+## 2026-12-26: the form asked something new, and the reader of its answers still knew the old one (caught before it was live)
+What was wrong: the book on /government asks for the pilot, the page review or a question of their own. The function that writes the
+team's email and the first reply (`supabase/functions/_shared/intent.ts`) read none of the three, so an office asking a question
+would have been answered "Which permit type would you start with?".
+Rule: a form's fields and the code that reads its rows change in the same commit. Before a form changes, search
+`supabase/functions` and `src` for each name it sends (`answers.…`, `source`).
+`deno test supabase/functions/_shared/intent_test.ts`, "a government's book asks for the pilot, the page review or an answer".
+
+## 2026-12-26: the City Hall's shadow was cut by a straight line, and a heart grew two spikes (caught before they were live)
+What was wrong: the City Hall stands lower in its picture than the others, and its shadow ran out of the frame; on the page it ended
+in a ruler's edge. And a bevel on a sharp corner runs out into a spike, so the heart over the community house's door had one at its
+dip and one at its tip, in six pictures.
+Rule: a picture's shadow has gone before the picture ends (`LOW` in `scripts/art/emoji/scenes.py` gives a scene more room under it,
+`pack.py` lets go of the rest). A shape with a sharp corner is rounded before it gets a bevel (`heart()` in `things.py`). Every new
+picture is looked at once at its full size, not only at the size of the page.
+`npm run test:who`, "not one is cut at its edge"; the spikes are a person's to see.
+
+## 2026-12-26: a page closed with more than forty events waiting lost all but the first forty (since the counter began)
+What was wrong: `site/track.js` sends forty events at a time. When the page closed it used the browser's beacon, and left the
+function as soon as the first forty were taken, so the line that sends the rest was never reached. On a quick visitor's page the
+last things they did, a print or a send, were the ones that weren't counted.
+Rule: a queue that is sent in parts is emptied on every way out of it. The walk closes the page with more than forty waiting.
+`npm run test:sign`, "counted that a sign was printed, and nothing that was typed".
+
+## 2026-12-26: on an Android phone the first screen's question was cut at its last letters (live for some hours)
+What was wrong: "What are you opening, and where?" fits its box on an iPhone 375 wide in Apple's own letters, and is 15px too long
+for it in Inter, which is what a phone without them draws. The rule that makes it smaller stopped at 350, and most Android phones
+are 360. The suite measures the question at 375, and passed where the runner had a narrower font standing in.
+Rule: a line that has to fit whole is measured in Inter, the widest of the letters our stack can end on, and at 360, not only at
+375. When a check fails on one machine and passes on another, find which letters each one drew before calling it the machine's.
+`npm run test:doors`, "every word has its room".
+
+## 2026-12-26: "Did you mean jane@gmail.com?" was put in the middle of the sentence (caught before it was live)
+What was wrong: a form's email box became a blank in a sentence. The site's own check of a mistyped address
+(`src/site/email-check.ts`) puts its question beside whatever stands on the box's line, and here that was the sentence, so the
+question and the address shared a line and pushed each other off it. The new form's own tests only ever typed addresses that
+were right.
+Rule: a form that is redrawn is walked with a mistyped address, on a phone and on a computer, before it is called done; a part of
+the site that adds itself to every form is looked at on each new kind of one.
+`npm run test:buy`, "a mistyped address on /government", "/universities", "/nonprofits", the book on each of them.
+
+## 2026-12-26: four pages were drawn as toys because the brief said "children's books" (the founder, before they were live)
+What was wrong: asked for "custom designed emojis like airbnb" and forms like "interactive fill in the blank children's books", with
+"a neutral color that doesnt seem unprofessional for governments", the pages took the first two at their word everywhere: pictures 300px
+tall on pastel grounds, stickers that hopped and leaned, a form on a spiral-bound book. "make each page more professional not like a
+childrens toy". Somebody at a city's procurement desk has to be able to send these pages to a colleague.
+Rule: a playful reference gives the mechanism, never the costume. What was good in the children's book is that it is one sentence and
+answers as you fill it; that is a letter now, on the writer's own paper, and it is stamped when it arrives. On the pages for offices,
+schools and nonprofits a small picture is under 62px and stands beside its word, a large one is the architect's model or the product's
+own screen, there is one ground (`--desk`), and nothing hops, leans or tilts except the stamp.
+None in a test: it is a judgement. Look at the first screen and ask who would forward it.
+
+## 2026-12-26: a push was lost to our own work beside it (an hour, nothing broken)
+What was wrong: while `scripts/push.sh` ran its checks, the same machine was rendering pictures in Blender and building a second copy of
+the guides in memory. It has 8 GB, two cores and no swap, and files in `/dev/shm` are memory. The kernel ended a browser in the fourteenth
+minute of `test:crash`, and 79 suites that had passed were run for nothing.
+Rule: once the checks have started, nothing heavy runs beside them: no render, no guides build, no second browser, no page tour. What has
+to be drawn is drawn first, and what it was drawn with (`/dev/shm/bl`, 900 MB) is removed before the push starts.
+None in a test: it is about how work is done.
+
+## 2026-12-26: a new section's rules reached the whole home page, because it took a class the page itself wears (caught before it was live)
+What was wrong: the section with the eight forms was called `fl`. The home page puts `fl` on `<html>` once its fonts may come
+(`site/late.js`), so `.fl{background:…;padding:…}` gave the page itself a black ground and 200px under its foot, and
+`.fl .h2 br{display:none}` ran two sentences together in a heading six sections below: "The inspector is here.You're not." It showed only
+after the fonts came, and only below what was being looked at.
+Rule: before a class is named, search `site/*.js` and `site/landing.css` for it as a whole word. After a new section, the whole page is
+looked at from top to bottom, not only the section.
+`npm run test:seo`, "no section takes a class the page itself wears".
+
+## 2026-12-26: a test squeezed the real guides through a link (in a second working copy, caught by test:seo)
+What was wrong: to save memory a second checkout had `site/guides` as a link to the first one's. `test:buy` copies `site/`, then makes its
+copy small and fast as a deploy does. Copying a link copies the link, so what it squeezed was the first checkout's own guides, 6,760 files,
+and the next `test:seo` read them.
+Rule: a working copy gets its own guides (`npm run guides:build`, a minute) or none; a build folder is never a link into another checkout.
+After a link was used anyway, build the guides again before the checks that read them.
+None in a test: a normal checkout has no such link.
+
+## 2026-12-26: pages rebuilt after a rebase took yesterday's guides, and put yesterday's date back (caught by test:seo)
+What was wrong: main had read every agency's page again that night, and its pages said "read again on December 26". The push rebased onto
+it and ran `npm run seo` as the rebase asks. The wall's day comes from the built guides (`site/guides/plan/wall.json`), and those had been
+built here that morning, before the rebase: six pages went back to December 25, in a commit called "rebuilt on main as it stands".
+Rule: `npm run seo` checks that the guides here were built from the reading the repo now holds (`checks` in `wall.json`, a fingerprint of
+`src/forms/proofChecks.json`), and builds them first when they weren't. A file that is built and never committed goes stale with a rebase;
+whatever reads one asks it what it was built from.
+`npm run test:seo`, "every page is in sync with npm run seo".
+
+## 2026-12-26: a new section came between the hero and the card under it, and the ski run on that card stopped (caught by test:snow)
+What was wrong: Odelia's holiday run crosses the plan card's top edge, and was allowed only while the hero was still behind it. The eight
+forms went in between the two, so the card is never over the hero again, and she never came. Her box is also out of sight from there: a
+press on her put the cursor in a box nobody could see.
+Rule: before a section goes in between two others, look for what joins them (`site/snow.js`, `site/late.js`, sticky and overlapping
+stages), and run `test:snow` and `test:touch` by hand. What depends on a neighbour asks where it is itself: she comes while the card's edge
+is coming up the window. A press that puts the cursor somewhere brings that place into sight.
+`npm run test:snow`, "the run at …" with the card halfway up the window, and "brings the box into sight".
+
+## 2026-12-26: a small script brought half the app with it, and an older iPhone couldn't have read it (caught by test:locale)
+What was wrong: the flag over City Hall needs to know which country a city is in, so `src/site/flag.ts` asked the plans' own reader
+(`src/forms/world.ts`). That import is 268 files. The script was 306 KB for one flag, and held patterns with a lookbehind, which Safari
+before 16.4 stops at: the whole file, not the one line.
+Rule: a script for a page imports the smallest module that knows the answer (`src/geo/gazetteer.ts`, 2 files), and takes from the browser
+what the browser knows (`Intl.DisplayNames` has every country's name in every language). It is 10 KB now and reads more places. After
+adding a file to `npm run site:check`, look at its size.
+`npm run test:locale`, "flag.js, which a page loads, is built from code with no regex lookbehind".

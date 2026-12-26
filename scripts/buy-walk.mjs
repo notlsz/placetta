@@ -205,9 +205,10 @@ await visitor(390, "the app with nothing said", async (p, { open, shot }) => {
   const how = f => { const js = scripts(f); return [js.some(x => x.includes("/email-check.js")), js.some(x => /mailSlip/.test(x))]; }, boxed = pages.filter(f => /type="?email/.test(readFileSync(join(SITE, f), "utf8")) || how(f)[1]);
   ok(boxed.length >= 7 && boxed.every(f => how(f).filter(Boolean).length === 1), `every page with an email box asks about a slip, one way only (${boxed.length} pages)`, boxed.filter(f => how(f).filter(Boolean).length !== 1).map(f => `${f} ${how(f)}`)); }
 /* /government asks for an address once it has something to give: an office is found first, and its quote is behind the box */
-const WHO = { first: "Jane", last: "Okafor", org: "Test College" };
+/* since 2026-12-26 the three pages for offices, schools and nonprofits end in a letter with blanks: a name, a choice and an address */
+const choose = async p => { await p.locator("article:not([hidden]) form.bk .bk-tray label").first().click(); };
 const office = async p => { await p.fill("article:not([hidden]) [role=combobox]", "San Jose"); await p.locator("article:not([hidden]) [role=option]").first().waitFor({ timeout: 8000 }); await p.keyboard.press("Enter"); await p.locator("article:not([hidden]) form[data-gov-quick]").waitFor({ timeout: 8000 }); };
-for (const w of [390, 1280]) for (const [u, form, extra, first] of [["/partners", "form[data-pt-form], form", {}], ["/sponsor", "form[data-sp-quick]", {}], ["/government", "form[data-gov-quick]", {}, office], ["/universities", "form[data-uni-form]", WHO], ["/nonprofits", "form[data-np-form]", WHO]]) await visitor(w, `a mistyped address on ${u}`, async (p, { open, sent, shot }) => {
+for (const w of [390, 1280]) for (const [u, form, extra, first] of [["/partners", "form[data-pt-form], form", {}], ["/sponsor", "form[data-sp-quick]", {}], ["/government", "form[data-gov-quick]", {}, office], ["/government", "form[data-gov-form]", { agency: "Test Office" }, choose], ["/universities", "form[data-uni-form]", { org: "Test College" }, choose], ["/nonprofits", "form[data-np-form]", { org: "Test Pantry" }, choose]]) await visitor(w, `a mistyped address on ${u}`, async (p, { open, sent, shot }) => {
   await open(u); if (first) await first(p); const f = p.locator(form).filter({ has: p.locator("input[type=email]") }).first(), box = f.locator("input[type=email]");
   if (!(await box.isVisible())) { ok(false, `${u} at ${w}: an email box in view`); return; }
   for (const [k, v] of Object.entries(extra)) await f.locator(`[name=${k}]`).fill(v);

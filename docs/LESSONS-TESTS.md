@@ -958,3 +958,18 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | 2026-12-26: the picture of the shop wasn't quite the shop on the page | Browser | `npm run test:doors`, "the picture is three by four: their sign lit, where it opens, the code that opens it, and the letter on the light box as on the page" |
 | 2026-12-26: the menu stood 14 pixels inside the margin on every phone | Browser | `npm run test:logos`, "the logo and the menu stand as far from the screen's two edges", on every page at 320, 390, 506 and 768 |
 | 2026-12-26: seven minutes were spent waiting for a test that had never started | None | A rule for whoever runs the suites |
+| 2026-12-26: /door went live as a column of rows, and scored 9.4 | Suite | `npm run test:seo`, "the pages that ask end on a picture book, and every picture on them is ours"; how it looks is a person's to judge, from the whole page at 1280 and 390 |
+| 2026-12-26: a comment ate the × (the box that finds a place never emptied on a press) | Browser | `npm run test:who`, "the × empties the box and leaves it ready to type in" |
+| 2026-12-26: "Get a quote" stopped 207px short of the quote | Browser | `npm run test:who`, "each page's buttons land on the part they name, on a phone and on a computer" |
+| 2026-12-26: the form asked something new, and the reader of its answers still knew the old one | Unit | `deno test supabase/functions/_shared/intent_test.ts`, "a government's book asks for the pilot, the page review or an answer, and each gets its own first reply" |
+| 2026-12-26: the City Hall's shadow was cut by a straight line, and a heart grew two spikes | Browser | `npm run test:who`, "not one is cut at its edge"; the spikes are a person's to see, at full size |
+| 2026-12-26: a page closed with more than forty events waiting lost all but the first forty | Browser | `npm run test:sign`, "counted that a sign was printed, and nothing that was typed" |
+| 2026-12-26: on an Android phone the first screen's question was cut at its last letters | Browser | `npm run test:doors`, "every word has its room", now at 360 too |
+| 2026-12-26: "Did you mean jane@gmail.com?" was put in the middle of the sentence | Browser | `npm run test:buy`, "a mistyped address on /government", "/universities" and "/nonprofits", in the book on each |
+| 2026-12-26: four pages were drawn as toys because the brief said "children's books" | None | A judgement: look at the first screen and ask who would forward it. That nothing leans or hops and small pictures stay small is in `site/places.css` and `site/book.css`, in words |
+| 2026-12-26: a push was lost to our own work beside it | None | About how work is done: nothing heavy runs beside `scripts/push.sh` |
+| 2026-12-26: a new section's rules reached the whole home page, because it took a class the page itself wears | Suite | `npm run test:seo`, "no section takes a class the page itself wears" |
+| 2026-12-26: a test squeezed the real guides through a link | None | A normal checkout has no such link; a second working copy gets its own guides or none |
+| 2026-12-26: pages rebuilt after a rebase took yesterday's guides, and put yesterday's date back | Suite | `npm run test:seo`, "every page is in sync with npm run seo"; the check itself is `checksRead` in `scripts/seo/wall.mjs` |
+| 2026-12-26: a new section came between the hero and the card under it, and the ski run on that card stopped | Browser | `npm run test:snow`, "the run at …" and "brings the box into sight" |
+| 2026-12-26: a small script brought half the app with it, and an older iPhone couldn't have read it | Suite | `npm run test:locale`, "flag.js, which a page loads, is built from code with no regex lookbehind" |

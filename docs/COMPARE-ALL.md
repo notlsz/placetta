@@ -1455,3 +1455,22 @@ weakest things were done first. None of the three companies above, and none of t
 Overall 9.5 for what is ours to build. Proof is where it was, and it is the only thing under 9.5: one real shop, named, with a photograph
 of its sign and its owner's yes. 100,000 times can't be measured, so nothing here says it was reached. To watch beside the counts above:
 `hero_logo` (how it came, and whether it was lit) and `hero_picture`.
+
+## 19. Partners on the home page, against Anthropic, OpenAI, Sierra and Stripe (Dec 26)
+
+The founder: "make a partnership section make it 100,000x better than anthropic, openai, sierra.ai, and stripe". Their partner pages were
+read that morning: Anthropic's Claude Partner Network, OpenAI's Partner Network, Sierra's partners and Stripe's partner ecosystem. Shapes
+and habits only. 100,000 times can't be measured.
+
+What the four share: logos, the benefits of a program in general words, and a form of six to twelve boxes on another page. None says there
+what a partner is for the customer, or what a partner would earn. So ours does those two things and little else.
+
+| Part | What works there | Placetta, before | Now | Score |
+| --- | --- | --- | --- | --- |
+| Who | Stripe and Anthropic: a directory to search, with certified firms | Nine tall dark cards, "Partnered with ..." nine times | Nine names on one wall; the one in hand says what it is to an opening, in a sentence from its own announcement | 9.3 |
+| Why join | OpenAI: two steps, enroll and enable | A page of its own, linked from the footer | A slider: stores a year, and what they'd pay you, from the terms and prices already published | 9.5 |
+| Joining | A form of six to twelve boxes, elsewhere | Eleven boxes on /partners | A letter with three blanks, here; the whole program one press away | 9.6 |
+| Proof | Anthropic and OpenAI: named firms with results | None | None | 6 |
+
+Overall 9.0. What holds it back is proof: Anthropic lists firms that sell with it and OpenAI prints what their customers got. We have no
+partner who has brought a store yet. The first one, named, with what they earned, belongs in the tenth place on that wall.

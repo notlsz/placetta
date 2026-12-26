@@ -36,9 +36,10 @@
     if (!q.length) return;
     var body = JSON.stringify({ s: sid, v: vid, f: first, p: location.pathname.slice(0, 200), e: q.splice(0, 40) });
     try {
-      if (beacon && navigator.sendBeacon && navigator.sendBeacon(URL_, new Blob([body], { type: "text/plain" }))) return;
-      fetch(URL_, { method: "POST", keepalive: true, headers: { "content-type": "text/plain" }, body: body }).catch(function () {});
+      if (!(beacon && navigator.sendBeacon && navigator.sendBeacon(URL_, new Blob([body], { type: "text/plain" }))))
+        fetch(URL_, { method: "POST", keepalive: true, headers: { "content-type": "text/plain" }, body: body }).catch(function () {});
     } catch (e) {}
+    // forty at a time, and all of them: a page closed with more than that waiting used to lose the rest
     if (q.length) flush(beacon);
   }
   // one event: a name, a short label and a few plain fields; at most 300 a page
