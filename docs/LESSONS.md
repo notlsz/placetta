@@ -16073,3 +16073,16 @@ write has already put a live connection in its place (`again`, scripts/sentinel-
 `npm run test:sentinel`, "a read whose connection dropped twice is asked a third time and answers", "a line that stays down stops
 the run after three asks", "an answer with a status is the answer: asked once", "the hunt asks GitHub's reads again and its
 writes once".
+
+## 2026-12-26: a closing bracket's blank half read as a line cut (a check that held the push here and passed in CI)
+What was wrong: `test:plan-page` failed here on main and passed in CI: "/zh/plan at 320 ... text cut SMALL 香港特别行政区劳工处
+（《雇员补偿条例》）". The agency's name wrapped to two lines, and the second ended in "》）" with the last mark's square 4 px
+past the box: a full-width closing mark's ink is the left half of its square, and the browser lets the blank half hang past the
+end of a line rather than carry the mark down alone. Every stroke was inside the box. The check asked the box (scrollWidth past
+clientWidth), which counts the blank half; it showed only where the Chinese font is 14 px square (Noto Sans CJK here, not on
+GitHub's machine), and only once Dec 25's 8 px of padding took the row to that width.
+Rule: text is cut when a letter's ink is past its box, and that is what the check measures: each character's own place, any of
+them more than 1 px past the edge, a full-width closing mark more than half its square. Proved both ways on the page as served
+at 320: the hanging mark passes, and the same names held to one line (40 and 130 px past) are still called cut.
+`npm run test:plan-page`, "every step fits, and every row on one line" in three scripts at eight widths. `scripts/fit-check.mjs`
+asks the box the same way: when it calls a Chinese line cut, look at the last mark first.

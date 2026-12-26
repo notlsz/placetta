@@ -404,7 +404,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   rules): the City of Henderson's business license renews every six months, from Business Licensing's FAQs ("All
   licenses issued by City of Henderson, except for gaming business licenses, are valid for six months"), read with
   WebFetch because the site answers curl 403; no page gives the day, so Odelia asks for the one printed on the
-  license. Before the push: types, sectors, agent (4,883), lessons (753 properties), home, smart, edges, invariants,
+  license. The push was held twice by main moving under it (a66f58b, b60a9cc, the founder's session), then by
+  `test:plan-page` at 320 in Chinese, which fails here on main itself and passes in CI: a closing bracket's blank half
+  hanging 4 px past its box read as text cut, on this machine's Chinese font only. The check measures each
+  character's ink now (lesson 2026-12-26; proved to still call a line held to one row cut). Before the push: types, sectors, agent (4,883), lessons (753 properties), home, smart, edges, invariants,
   jurisdictions, registry, accuracy, sentinel, 1,120 deno tests, the build, the leak test and test:seo passed. Nothing
   new for the founder (#289 and #293 are the Render deploy hook already listed below; #292 and #294 are the Thai
   embassies' night break the 16:48 run taught both readers, for today's 16:38 UTC sweep to close).
