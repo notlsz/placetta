@@ -2,7 +2,7 @@
 /* npm run test:snow: the holiday snow on the landing (site/snow.js) is fun and never in the way. In a real browser, on the
    page as built, under the site's Content-Security-Policy, at a phone's, a tablet's and a laptop's width, English and
    Chinese:
-     1. the drift lies on the start box and the card, and never reaches a word above it; what falls, falls behind the words;
+     1. the drift lies on the start box, the card and the shop's roof, and never reaches a word above it; what falls, falls behind the words;
      2. the box still takes a press, typing and Enter through the snow, and the drift is gone while it is used;
      3. a cursor sweeps it away; a handful taken up and let go flies and lands; the snow lion shakes when it is hit;
      4. the run, stepped by the page's own clock: she comes in, carves, leaves the jump, turns over in the air, lands,
@@ -48,18 +48,18 @@ const own = async p => { await p.evaluate(() => window.__own()); await p.waitFor
 for (const [w, h, path] of [[375, 740, "/?xmas=1"], [768, 1024, "/?xmas=1"], [1280, 800, "/?xmas=1"], [1280, 800, "/zh?xmas=1"], [375, 740, "/zh-hant?xmas=1"]]) {
   const p = await open(w, h, path), at = `${path.startsWith("/zh-hant") ? "Traditional" : path.startsWith("/zh") ? "Chinese" : "English"} at ${w}`;
   await p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page, null, { timeout: 15000 });
-  const first = await p.evaluate(() => ["#top h1", "#top .starter", "#spCard"].map(s => document.querySelector(s).getBoundingClientRect().top));
+  const first = await p.evaluate(() => ["#top h1", "#top .sg-f", "#spCard"].map(s => document.querySelector(s).getBoundingClientRect().top));
   await p.waitForTimeout(3000);
   const s = await look(p);
-  ok(s.ledges.length === 2 && s.ledges.every(L => L.top > 2 && L.top <= L.cap + .01), `${at}: the drift lies on the box and the card`, JSON.stringify(s.ledges));
-  const back = await p.evaluate(() => { const c = document.querySelector("#top .hin > .snow-cv"), h = document.querySelector("#top .hin"), r = c && c.getBoundingClientRect(), t = document.getElementById("top").getBoundingClientRect(); return c && { z: getComputedStyle(c).zIndex, host: getComputedStyle(h).zIndex, fit: Math.abs(r.top - t.top) + Math.abs(r.left - t.left) + Math.abs(r.width - t.width) }; });
+  ok(s.ledges.length === 3 && s.ledges.every(L => L.top > 2 && L.top <= L.cap + .01), `${at}: the drift lies on the box, the card and the shop's roof`, JSON.stringify(s.ledges));
+  const back = await p.evaluate(() => { const c = document.querySelector("#top .sg-w > .snow-cv"), h = document.querySelector("#top .sg-w"), r = c && c.getBoundingClientRect(), t = document.getElementById("top").getBoundingClientRect(); return c && { z: getComputedStyle(c).zIndex, host: getComputedStyle(h).zIndex, fit: Math.abs(r.top - t.top) + Math.abs(r.left - t.left) + Math.abs(r.width - t.width) }; });
   ok(back && back.z === "-1" && +back.host > 1 && back.fit < 2, `${at}: what falls, falls behind the words and over the photograph`, JSON.stringify(back));
   // as deep as it can ever get, against every word above the box
   const hit = await p.evaluate(() => { const L = window.placettaSnow.page.look().ledges[0], out = [];
-    for (const e of document.querySelectorAll("#top h1,#top .hsub,#top .hsubm,#top .htrust")) { const r = document.createRange(); r.selectNodeContents(e); for (const q of r.getClientRects()) if (q.width && q.right > L.x && q.left < L.x + L.w && q.bottom > L.y - scrollY - L.cap && q.top < L.y - scrollY) out.push(e.className || e.tagName); } return out; });
+    for (const e of document.querySelectorAll("#top h1 em,#top .sg-p,#top .sg-q")) { const r = document.createRange(); r.selectNodeContents(e); for (const q of r.getClientRects()) if (q.width && q.right > L.x && q.left < L.x + L.w && q.bottom > L.y - scrollY - L.cap && q.top < L.y - scrollY) out.push(e.className || e.tagName); } return out; });
   ok(!hit.length, `${at}: at its deepest it reaches no word above the box`, hit.join());
-  const btn = await p.evaluate(() => { const r = document.querySelector(".snow-b").getBoundingClientRect(), q = document.createRange(); q.selectNodeContents(document.querySelector("#top .htrust")); const t = q.getBoundingClientRect(); return { w: r.width, h: r.height, off: Math.abs(r.top + r.height / 2 - (t.top + t.height / 2)), right: innerWidth - r.right, over: t.right > r.left, name: document.querySelector(".snow-b").getAttribute("aria-label") }; });
-  ok(btn.w >= 44 && btn.h >= 44 && btn.off <= 1.5 && btn.right >= 0 && !btn.over, `${at}: the snowflake sits on the first line, 44px to press`, JSON.stringify(btn));
+  const btn = await p.evaluate(() => { const r = document.querySelector(".snow-b").getBoundingClientRect(), q = document.createRange(); q.selectNodeContents(document.getElementById("sgB")); const t = q.getBoundingClientRect(); return { w: r.width, h: r.height, off: Math.abs(r.top + r.height / 2 - (t.top + t.height / 2)), right: innerWidth - r.right, over: t.right > r.left, name: document.querySelector(".snow-b").getAttribute("aria-label") }; });
+  ok(btn.w >= 44 && btn.h >= 44 && btn.off <= 1.5 && btn.right >= 0 && !btn.over, `${at}: the snowflake sits on the brands' line, 44px to press`, JSON.stringify(btn));
   ok(path.startsWith("/zh-hant") ? btn.name === "關閉下雪效果" : path.startsWith("/zh") ? btn.name === "关闭下雪效果" : btn.name === "Turn the snow off", `${at}: it says what it does, in the page's language`, btn.name);
   // the drift is on the card, to the pixel, wherever the page is scrolled to
   const held = []; for (const y of [0, .3, .6, 1, 1.6]) { await p.evaluate(y => scrollTo(0, innerHeight * y), y); await p.waitForTimeout(60); held.push(await p.evaluate(() => { const c = document.getElementById("spCard").getBoundingClientRect(), d = [...document.querySelectorAll(".sp-pin > .snow-dr")][0].getBoundingClientRect(), up = window.placettaSnow.page.look().ledges[1].cap + 6; return Math.abs(d.top + up - c.top) + Math.abs(d.left + 12 - c.left - (d.width - 24 - c.width) / -2); })); }
@@ -67,9 +67,9 @@ for (const [w, h, path] of [[375, 740, "/?xmas=1"], [768, 1024, "/?xmas=1"], [12
   // on a small phone the card starts a little under the first screen (2026-12-24, the three doors): it is brought up first
   const L = s.ledges[1], dy = Math.max(0, Math.round(L.y - h + 160)); await p.evaluate((y) => scrollTo(0, y), dy); await p.waitForTimeout(100); await p.mouse.move(L.x + 20, L.y - dy - 8); await p.mouse.move(L.x + L.w - 60, L.y - dy - 8, { steps: 30 });
   const swept = await look(p); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(100); ok(swept.ledges[1].sum < L.sum * .6, `${at}: a cursor sweeps it away`, `${L.sum.toFixed(0)} to ${swept.ledges[1].sum.toFixed(0)}`);
-  await p.click("#top .starter input"); await p.keyboard.type("Tea shop in Austin"); const used = await look(p);
-  ok(used.ledges[0].sum === 0 && await p.inputValue("#top .starter input") === "Tea shop in Austin", `${at}: the box takes a press and typing, and the drift slides off it`);
-  const now = await p.evaluate(() => ["#top h1", "#top .starter", "#spCard"].map(s => document.querySelector(s).getBoundingClientRect().top));
+  await p.click("#sgF input"); await p.keyboard.type("Tea shop in Austin"); const used = await look(p);
+  ok(used.ledges[0].sum === 0 && await p.inputValue("#sgF input") === "Tea shop in Austin", `${at}: the box takes a press and typing, and the drift slides off it`);
+  const now = await p.evaluate(() => ["#top h1", "#top .sg-f", "#spCard"].map(s => document.querySelector(s).getBoundingClientRect().top));
   ok(first.every((v, i) => Math.abs(v - now[i]) < 1), `${at}: nothing on the page moved`, `${first} ${now}`);
   ok(!p.errs.length, `${at}: no error from the page or the canvas`, p.errs.join(" | "));
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${at}: nothing past the screen's edge`);
@@ -99,7 +99,7 @@ for (const [w, h] of [[375, 740], [768, 1024], [1280, 800], [1680, 950]]) {
 { const p = await open(1280, 800); await p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page && window.placettaSnow.page.look().ready); await p.waitForTimeout(300);
   await own(p); await p.evaluate(() => { const S = window.placettaSnow.page; S.set(true); S.go(); for (let i = 0; i < 600; i++) { window.__step(1); const k = S.look().skier; if (k && k.at === "wave") break; } }); const s = (await look(p)).skier;
   if (s) await p.mouse.click(s.x, s.y);
-  ok(!!s && await p.evaluate(() => document.activeElement === document.querySelector("#top .starter input")), "pressing Odelia on her run puts the cursor in the box", JSON.stringify(s)); await p.context().close(); }
+  ok(!!s && await p.evaluate(() => document.activeElement === document.querySelector("#sgF input")), "pressing Odelia on her run puts the cursor in the box", JSON.stringify(s)); await p.context().close(); }
 { const p = await open(1280, 800); await p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page); await p.waitForTimeout(600);
   await p.evaluate(() => scrollTo(0, 3000)); await p.waitForTimeout(500); ok(!(await look(p)).running, "off the screen, nothing draws"); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300); ok((await look(p)).running, "back on it, it goes on");
   await p.click(".snow-b"); ok(await p.evaluate(() => [...document.querySelectorAll(".snow-cv,.snow-hit")].every(c => getComputedStyle(c).display === "none") && document.querySelector(".snow-b").getAttribute("aria-label") === "Turn the snow on"), "the snowflake turns it off and says so");

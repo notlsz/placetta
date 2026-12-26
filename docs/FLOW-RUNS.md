@@ -169,8 +169,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Apply-Manage and Compliance pages; the payment page answers 403; try the municipal code, Title 6). San Antonio's
   food licensing pages (sanantonio.gov/Health/FoodLicensing and its FAQs) answer curl with 403: read them with WebFetch
   from a search's link. San José's fire protection system permit is a construction permit for the
-  build-out, not a licence that renews: off this list. Next: Henderson's licence pages with WebFetch.
-  Done: the City of Miami's business tax receipt (2026-12-25: every year by September 30, from the city's guide for
+  build-out, not a licence that renews: off this list. Next: Alhambra's business licence, then the other states'
+  alcohol licences.
+  Done: the City of Henderson's business license (2026-12-26: every six months, on Business Licensing's FAQs, "All
+  licenses issued by City of Henderson, except for gaming business licenses, are valid for six months" and "are renewed
+  semiannually"; gaming licences three months. The site answers curl 403; the sentence was asked for word for word
+  with WebFetch, which read its stored copy. No page says which day the six months end, so Odelia asks for the one
+  printed on the license. The first rule in the library shorter than a year); the City of Miami's business tax receipt (2026-12-25: every year by September 30, from the city's guide for
   new businesses, a PDF on miami.gov by Human Services' ACCESS Miami, under "Renewing Your Business Tax Receipt": "All
   Business Tax Receipts expire on September 30th."; read with WebFetch and found there by the re-read's own reader.
   The receipt page states no term, and it has a second address now,
@@ -385,6 +390,27 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-26, the fixing task (00:48 UTC): the watcher that opens and closes the issues had stopped twice, and is
+  fixed; Henderson's licence carries its renewal rule. The watch: no "Jurisdiction watch failing" issue; the sweep and
+  its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). CI passed on 735a5fb, and the nightly walk
+  passed on ab976d0 (Dec 25, 15:12 UTC). Sentinel's hunt ended "fetch failed" at 09:02 and 21:41 UTC on Dec 25, each
+  time at its first call to GitHub after its test of the half hour: the connection kept open from before the test was
+  gone. It wrote nothing on those runs, which is why "CI failed on main" (#297) and "Flow walk failed" (#282) are still
+  open over a green main. Its reads are now asked again on a new connection, its writes once (`again`,
+  scripts/sentinel-issues.mjs; lesson, row and four checks in `test:sentinel`); the next two clean hunts close both.
+  3 of 15 schedules were late (the watch 4.1 h, the sentinel 3.3 h, waiting.yml 2.7 h); the watch's two checks were run
+  here. No full re-read: 2,467 of the 2,618 recorded sentences carry today's date by the reader's clock (Dec 25,
+  Eastern), and the two pages that answer not found are the two already under Open work. Widened (Open work, renewal
+  rules): the City of Henderson's business license renews every six months, from Business Licensing's FAQs ("All
+  licenses issued by City of Henderson, except for gaming business licenses, are valid for six months"), read with
+  WebFetch because the site answers curl 403; no page gives the day, so Odelia asks for the one printed on the
+  license. The push was held twice by main moving under it (a66f58b, b60a9cc, the founder's session), then by
+  `test:plan-page` at 320 in Chinese, which fails here on main itself and passes in CI: a closing bracket's blank half
+  hanging 4 px past its box read as text cut, on this machine's Chinese font only. The check measures each
+  character's ink now (lesson 2026-12-26; proved to still call a line held to one row cut). Before the push: types, sectors, agent (4,883), lessons (753 properties), home, smart, edges, invariants,
+  jurisdictions, registry, accuracy, sentinel, 1,120 deno tests, the build, the leak test and test:seo passed. Nothing
+  new for the founder (#289 and #293 are the Render deploy hook already listed below; #292 and #294 are the Thai
+  embassies' night break the 16:48 run taught both readers, for today's 16:38 UTC sweep to close).
 - 2026-12-25, the fixing task (the 12:48 UTC run, after its push): CI went red on main and the founder's session fixed
   it first. CI's pay job failed on ab976d0 at "/government at 390: an email box in view": the new page asks for the
   office before the address, and the buy walk looked for the box on arrival. The same fix was made here (the walk

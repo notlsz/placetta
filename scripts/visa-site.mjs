@@ -75,12 +75,4 @@ if (process.argv.includes("--check")) {
   if (JSON.stringify(Object.keys(had.blocked ?? {}).sort()) !== JSON.stringify(Object.keys(blocked).sort())) { console.log(`site/data/visas.json blocks ${Object.keys(had.blocked ?? {}).join(", ") || "nothing"}; OFAC's list read today is ${Object.keys(blocked).join(", ")}. Run npm run site:visas.`); process.exit(1); }
   console.log(`site/data/visas.json: ${had.countries} countries, every route still current`);
 } else {
-  // the homepage's visa door (land23): the names alone, 1/20 of the file above, so the first screen asks for nothing big.
-  // `pop`: the trips most of its visitors have to apply for (an American's, a Chinese passport's), sold here
-  const sold = (c) => places.some((p) => p.code === c && p.routes.some((r) => r.sell)), pop = { en: ["VN", "CN", "IN", "BR", "EG", "KE"].filter(sold), zh: ["JP", "VN", "FR", "IT", "KR", "EG"].filter(sold) };
-  const to = [...places.map((p) => [p.code, ...p.name]), ...more.map((m) => m.slice(0, 3))].sort((a, b) => a[1].localeCompare(b[1]));
-  // `say`: a government's own sentence for the sheet beside that door (land24), where it says in one line, in English, what
-  // a traveller needs; the rest of its page is on /visas. The document, the sentence, the site, the day read, the price here
-  const say = {}; for (const c of ["VN", "EG", "KE", "KR", "TR"]) { const r = places.find((p) => p.code === c)?.routes.find((x) => x.sell && x.quote); if (r) say[c] = [r.name[0], r.name[1], r.quote, r.host, r.url, r.seen, Math.min(...r.price)]; }
-  writeFileSync("site/data/places.json", JSON.stringify({ from: passports, to, pop, say }) + "\n");
   writeFileSync(file, text); console.log(`${file}: ${data.countries} countries, ${places.reduce((n, p) => n + p.routes.length, 0)} routes, ${data.online} applied for online, ${passports.length} passports, ${text.length} bytes`); }

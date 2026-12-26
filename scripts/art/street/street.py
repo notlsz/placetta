@@ -43,6 +43,11 @@ def make(f, i):
     a = cv2.multiply(m[r], cv2.inRange(d[r], 0, 40), scale=1 / 255.); a = cv2.GaussianBlur(a, (0, 0), 1.2)[..., None].astype(np.float32) / 255
     w[r] = np.clip(w[r] * (1 - a) + (clean[r].astype(np.float32) + cv2.GaussianBlur(w[r].astype(np.float32) - med[r], (0, 0), 7) * .8) * a, 0, 255).astype(np.uint8)
     w = w[y0:y0 + ch, x0:x0 + cw]; return cv2.flip(cv2.resize(w, (W, H), interpolation=cv2.INTER_CUBIC), 1)
+if OUT.endswith(".npy"):      # every frame as it is, for clean.py, which takes the other brands off and closes the loop itself
+    o = np.lib.format.open_memmap(OUT, mode="w+", dtype=np.uint8, shape=(B - A, H, W, 3))
+    for i, f in enumerate(frames()):
+        if A <= i < B: o[i - A] = make(f, i)
+    o.flush(); print("frames", B - A); sys.exit(0)
 # 3. where the loop closes: two moments with the street as empty as it gets
 F, E_ = int(sys.argv[3]) if len(sys.argv) > 3 else A, int(sys.argv[4]) if len(sys.argv) > 4 else B - 1; X = 30
 p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", "25", "-i", "-", "-c:v", "libx264", "-qp", "8", "-preset", "veryfast", "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)

@@ -9,7 +9,7 @@
 // Writes sentinel.json (this run's findings and new ones) and a step summary. DRY=1 writes nothing to GitHub.
 import { execSync } from "node:child_process";
 import { appendFileSync, writeFileSync } from "node:fs";
-import { reconcile, redact, ROTATION, rotationPick } from "./sentinel-issues.mjs";
+import { again, reconcile, redact, ROTATION, rotationPick } from "./sentinel-issues.mjs";
 
 const REPO = process.env.GITHUB_REPOSITORY ?? "notlsz/placetta";
 const GH = process.env.GITHUB_TOKEN ?? "";
@@ -22,10 +22,15 @@ const WATCHERS = ["heartbeat.yml", "probe.yml", "edges.yml", "quality.yml", "flo
 const findings = [], checked = [];
 const find = (scope, key, severity, title, body) => findings.push({ fp: `${scope}:${key}`, scope, severity, title: `Sentinel: ${title}`, body });
 
+// A read is asked again when the connection dropped under it (after the test suite's minutes the one kept open is dead);
+// a write is asked once, and the read before it has already put a live connection in its place.
 async function gh(path, init = {}) {
-  const r = await fetch(`https://api.github.com/${path}`, { ...init, headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${GH}`, "X-GitHub-Api-Version": "2022-11-28", ...(init.body ? { "Content-Type": "application/json" } : {}) } });
-  if (!r.ok) throw new Error(`${init.method ?? "GET"} ${path}: ${r.status} ${(await r.text()).slice(0, 200)}`);
-  return r.status === 204 ? null : r.json();
+  const ask = async () => {
+    const r = await fetch(`https://api.github.com/${path}`, { ...init, signal: AbortSignal.timeout(30_000), headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${GH}`, "X-GitHub-Api-Version": "2022-11-28", ...(init.body ? { "Content-Type": "application/json" } : {}) } });
+    if (!r.ok) throw Object.assign(new Error(`${init.method ?? "GET"} ${path}: ${r.status} ${(await r.text()).slice(0, 200)}`), { answered: true });
+    return r.status === 204 ? null : r.json();
+  };
+  return (init.method ?? "GET") === "GET" ? again(ask) : ask();
 }
 
 // live: the site and its sitemap

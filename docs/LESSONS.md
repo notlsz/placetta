@@ -15394,7 +15394,8 @@ a stranger asks: what do you do, and what can I have done today?
 Rule: the first screen names each thing that is sold, the price it starts from and what happens if it can't be done, and
 leads to its page in one press. What has a deadline is on it while the deadline is open, counts the days, and closes
 itself with the page it leads to. What it says is held to what that page and its checkout say (npm run test:seo, "the
-first screen's doors say what their pages sell"; npm run test:doors).
+first screen's doors say what their pages sell"; npm run test:doors). (Since 2026-12-26 the licenses are the box itself, with
+their price under it, and two doors stand beside it: a visa and the FDA.)
 
 ## 2026-12-24: "charged only when it's approved", and the terms say otherwise
 What was wrong: the price card said a new license is "charged only when it's approved". The terms, the approval card and
@@ -15436,7 +15437,8 @@ and knew where every answer goes on them, and the website had never been told.
 Rule: the first screen shows the finished work, made by the code that makes a customer's (scripts/seo/papers.mts takes the
 answers from src/forms/fill.ts), before it asks for anything; what a visitor types changes that work in front of them.
 An example says it is one, its shop is made up, and its answers agree with each other: a form with an LLC's name and "sole
-proprietor" ticked is worse than none.
+proprietor" ticked is worse than none. (Since 2026-12-26 the finished work on the first screen is the open shop with the
+visitor's own name on it, and the count from that city's own plan; the form stands in the product's second picture.)
 
 ## 2026-12-24: an answer lost its last letter to the browser's clock (caught before it was live)
 What was wrong: the answers on that form are written letter by letter, a stepped clip that opens to the end. About one in
@@ -16061,3 +16063,97 @@ looks the same. 59 places came back. With motion off it is drawn once more when 
 Rule: pictures that are only ever drawn together are one file. Something drawn once is drawn again when what it is made of arrives.
 Found on the way: a server test compared a date as words, and one version of Deno writes "Friday, 12 PM" where another writes
 "Friday 12 PM". A date in a test is compared without what a locale's data may change.
+## 2026-12-25: the watcher stopped before it wrote anything, twice in a day (a line gone quiet under a long test)
+What was wrong: Sentinel's hunt (scripts/sentinel-hunt.mjs) ended "fetch failed" at 09:02 and 21:41 UTC, both at its first call to
+GitHub after its test of the half hour ("write EPIPE", then "write ETIMEDOUT"). The hunt asks GitHub for the newest runs, then runs
+one suite with nothing else moving (seven minutes that morning), then asks for its open issues: by then the connection kept open from
+the first calls was gone, and the question was written to it. Nothing was opened, kept or closed on either run, so "CI failed on
+main" (#297) stayed open over a green main, and a real finding would have waited for the next run GitHub started, hours later.
+Rule: a call made after a long silence is asked again when the line drops, on a new connection, and only what threw without an
+answer: a status is the answer. Only reads: a write asked twice opens one finding's issue twice, and the read before the first
+write has already put a live connection in its place (`again`, scripts/sentinel-issues.mjs; every call gives up after 30 seconds).
+`npm run test:sentinel`, "a read whose connection dropped twice is asked a third time and answers", "a line that stays down stops
+the run after three asks", "an answer with a status is the answer: asked once", "the hunt asks GitHub's reads again and its
+writes once".
+
+## 2026-12-26: a closing bracket's blank half read as a line cut (a check that held the push here and passed in CI)
+What was wrong: `test:plan-page` failed here on main and passed in CI: "/zh/plan at 320 ... text cut SMALL 香港特别行政区劳工处
+（《雇员补偿条例》）". The agency's name wrapped to two lines, and the second ended in "》）" with the last mark's square 4 px
+past the box: a full-width closing mark's ink is the left half of its square, and the browser lets the blank half hang past the
+end of a line rather than carry the mark down alone. Every stroke was inside the box. The check asked the box (scrollWidth past
+clientWidth), which counts the blank half; it showed only where the Chinese font is 14 px square (Noto Sans CJK here, not on
+GitHub's machine), and only once Dec 25's 8 px of padding took the row to that width.
+Rule: text is cut when a letter's ink is past its box, and that is what the check measures: each character's own place, any of
+them more than 1 px past the edge, a full-width closing mark more than half its square. Proved both ways on the page as served
+at 320: the hanging mark passes, and the same names held to one line (40 and 130 px past) are still called cut.
+`npm run test:plan-page`, "every step fits, and every row on one line" in three scripts at eight widths. `scripts/fit-check.mjs`
+asks the box the same way: when it calls a Chinese line cut, look at the last mark first.
+
+## 2026-12-26: another shop's drawing was on our first screen for as long as the film was (found when the visitor's name went up)
+What was wrong: the film behind the headline is a real shop at night, and its window carried the drawing of the cafe that was in it.
+Two days before, the cafe's name had been painted out of the same window, and nobody asked what else in the picture was theirs: a
+figure drawn on the glass, a mark on the light box, three painted figures on the wall next door, a CLOSED sticker.
+Why: the name was found because it could be read. A drawing is a mark too, and at the size of a page it passes for decoration.
+The fix: scripts/art/street/clean.py takes them all down, and the door says OPEN. People still walk in front of the glass.
+Rule: before a picture or a film goes on a page it is looked at four times its size, corner by corner, for anybody's name,
+drawing, mascot or sticker; a film at its beginning, middle and end. What carries the visitor's name carries nobody else's.
+
+## 2026-12-26: the loop showed two crowds walking through each other
+What was wrong: the film closed its loop with a one second dissolve, and for that second everybody on the street was see-through.
+Why: a dissolve hides a jump in what stands still. What moves is in two places at once.
+The fix: the loop closes behind somebody. One walker passes in front of another, and by the time the second comes out from behind
+her he is the one from the film's beginning (clean.py). Nothing dissolves but the light on the wall.
+Rule: a loop with people in it is cut where one covers another, never dissolved.
+
+## 2026-12-26: a visitor's own plan was introduced as somebody else's (live for a day)
+What was wrong: a name typed in the box on the home page went with its plan to /plan, which said "This is Qinghuan Tea's plan. Make
+my own" to the person who had just typed it. A friend who is sent the link should read that; they shouldn't.
+Why: the page told a guest by the name in the address, and since the evening before the home page's box writes one there too.
+The fix: src/site/plan.ts reads how somebody came (`from=`), not what the address holds.
+Rule: whose thing it is depends on the way in. A new way into a page is walked as the person who takes it, down to the first words
+they read there. `npm run test:doors`, "the plan opens as their own, the whole of it, under their name".
+
+## 2026-12-26: "Your brand" shone through "Early Bird" (caught in trial)
+What was wrong: the sign is two layers, unlit letters and the same letters lit. A name written before the page's words were set was
+half replaced: the unlit layer went back to "Your brand" and the lit one stayed. The same on every return visit.
+Why: the page sets each of its words again when its script starts and when the language changes, the sign's default among them, and
+the sign was written before that. The walk read the letters and what is lit apart, which is how it saw the two disagree.
+Rule: what a visitor wrote is put back after the page's own words are set. Letters drawn in two layers are checked in both.
+`npm run test:doors`, "a name written before the page's script was here goes up when it comes", "the sign is still theirs on the
+next visit".
+
+## 2026-12-26: the box moved under the fingers, and a list wiped what had been typed (caught in trial)
+What was wrong: the line over the box answers as it is typed in ("A milk tea shop takes 13 filings with 10 agencies there."). On a
+phone that answer had another number of lines than what it replaced, so the box jumped 23 pixels mid-word. The list of cities opened
+over the shop as soon as the empty box was entered, and choosing "Los Angeles" put it in the place of "milk tea shop in los".
+Why: the answer was looked at when it was there and when it wasn't, never while it came. The list was made for a box that only took a city.
+Rule: what will change as somebody types has its room from the start, in every language; the box is measured before and after. A
+suggestion completes the word being typed and leaves the rest of the line. `npm run test:doors`, "the box they type in stayed where it
+was", "the city list finishes the place and leaves the business".
+
+## 2026-12-26: four first screens' rules were sent with the fifth
+What was wrong: the first screen has been made anew five times in a month, and each time the last one's rules stayed in the sheet: 549
+rules for things no page has, and 766 more from sections that left before them. Every visitor was sent all of it, and 86 KB of rules
+came inside the page before its first picture could be drawn.
+Why: a new section is written at the end of the sheet and wins, so nothing looks wrong. Nothing counted what was left behind.
+The fix: both sets are out, and every element of the four pages that read the sheet computes to what it did before at four widths. The
+sheet is 425 KB to 329 KB as it is served, the rules inside the page 86 KB to 50 KB. With the picture it now opens on, a slow phone has
+its largest picture in 0.8 s where it took 2.4 s, a laptop in 0.4 s where it took 1.0 s (built as it is served, five runs each, the middle one).
+Rule: a section that is replaced takes its rules with it. `npm run test:edges`, `dead-rule`, fails on a rule for something no page, script
+or data names (scripts/dead-rules.mjs). A class a script builds from two halves is written there by hand: `mnrisk k-${kind}` was nearly
+lost, and only comparing the pages element by element showed it.
+
+## 2026-12-26: on a phone the walkers were cut in two by the film's own edge (caught before it was live)
+What was wrong: a phone's film is a window of the laptop's, laid over the same still picture, and it ends a little above it. The night
+that closes the picture was only 84% dark there, so whoever walked by lost their legs along a straight line.
+Why: the still and the film are the same street, so on a frame with nobody passing the edge can't be seen, and that is the frame the
+page opens on and the one that was looked at.
+Rule: a layer that ends inside a picture ends where the cover over it is whole. `npm run test:seo`, "the phone's film lies where it was
+cut from, and ends in the dark".
+
+## 2026-12-26: a link in Simplified Chinese was not read on the Traditional page (caught in trial)
+What was wrong: a sign can be sent to somebody, with what its box says. Opened on /zh-hant, "洛杉矶 奶茶店" was in the box and the line
+over it stayed as it was; typed there by hand it worked.
+Why: the Traditional page reads Simplified words with a dictionary it fetches when a text box is first entered. A link enters no box.
+Rule: what a page needs to read an answer is waited for by the reader of the answer, not by the way the answer usually comes.
+`npm run test:doors`, "whoever opens it finds that shop open, and what it takes there", in three scripts.

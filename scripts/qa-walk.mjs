@@ -1654,7 +1654,7 @@ flow("site-home", ["site"], async w => {
   // the box in the hero where the page has one; otherwise its Get my plan button
   if (await p.locator("#st-hero").isVisible().catch(() => false)) {
     await p.fill("#st-hero", "Los Angeles");
-    await p.locator("form.starter[data-src=hero] button[type=submit]").click();
+    await p.locator("form[data-src=hero] button[type=submit]").click();
   } else if (!(await w.tap(p.locator("main [data-open], section [data-open], [data-open]").filter({ visible: true }).nth(1), { what: "the hero's Get my plan" }))) return;
   await p.waitForTimeout(800);
   await w.look("lead sheet");

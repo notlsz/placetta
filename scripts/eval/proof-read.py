@@ -41,6 +41,9 @@ cbp-5106 cbp-301 cbp-ace fda-ffr ca-cdph-pfr ca-edd-de1 co-tax co-ui tx-twc chi-
 cup-license cup-building dly-license dly-building fre-business-tax tor-license gln-brc mil-license smc-health-permit ca-abc""".split())
 # pages that refuse curl, read word for word through WebFetch (asked whether the exact sentence is on the page), by day
 WEBFETCH_SEEN = {
+    # Henderson's business licence renews every six months (src/forms/beachhead.ts, hen-license, 2026-12-25): the city's
+    # site answers curl 403; the FAQ's sentence was asked for word for word with WebFetch, which read its stored copy
+    "https://www.cityofhenderson.com/government/departments/business-licensing/faqs": "2026-12-25",
     # two fee schedules (src/forms/fees.ts, 2026-12-25): Los Angeles County's and San José's sites refuse curl and a
     # browser in a data centre; each table read row by row with WebFetch
     "https://admin.publichealth.lacounty.gov/eh/docs/permit/public-health-financial-management-fee-schedule.pdf": "2026-12-25",

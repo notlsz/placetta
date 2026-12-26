@@ -30,7 +30,7 @@ const NOT_APP = '{"not":{"href_matches":"/app/*"}},{"not":{"href_matches":"/app"
 const RULE = `[{"where":{"and":[{"href_matches":"/*"},${NOT_APP}]},"eagerness":"moderate"}]`;
 export const AHEAD = `<script type="speculationrules">{"prerender":${RULE},"prefetch":${RULE}}</script>`;
 /** The app's first files, fetched when a visitor shows they're about to open it. Not on a metered or very slow line. */
-export const warm = (files) => `(function(){var F=${JSON.stringify(files)},on=0,E=["pointerover","touchstart","focusin"];function go(e){var t=e.target;if(on||!t||!t.closest||!t.closest('a[href^="/app"],form.starter,[data-open]'))return;on=1;E.forEach(function(k){removeEventListener(k,go,true)});var c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||"")))return;F.forEach(function(u){var l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.appendChild(l)})}E.forEach(function(k){addEventListener(k,go,{capture:true,passive:true})})})();`;
+export const warm = (files) => `(function(){var F=${JSON.stringify(files)},on=0,E=["pointerover","touchstart","focusin"];function go(e){var t=e.target;if(on||!t||!t.closest||!t.closest('a[href^="/app"],form.starter,form.sg-f,[data-open]'))return;on=1;E.forEach(function(k){removeEventListener(k,go,true)});var c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||"")))return;F.forEach(function(u){var l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.appendChild(l)})}E.forEach(function(k){addEventListener(k,go,{capture:true,passive:true})})})();`;
 const INLINE_MAX = 130_000;
 
 /** The names a piece of page uses: its tags, classes and ids, and every word of its inline scripts (they add classes). */

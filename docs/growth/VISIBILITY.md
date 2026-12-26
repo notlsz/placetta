@@ -294,3 +294,8 @@ needs no visa is still offered one. Each list below fixes that for its destinati
   in each state with the official page, which of an American office's own permit pages have been read. In the sitemap, `llms.txt`, the
   home page's footer and a Customers menu on every page. To watch: whether "start a nonprofit in {state} fee" reaches `/nonprofits`; if it
   does, a page a state is the next step (the fees are on file for 24).
+- 2026-12-26: The home page's first screen is a shop with the visitor's own name on its sign, in English, Simplified and Traditional
+  (docs/COMPARE-ALL.md, 18). A written sign can be sent: `placetta.com/#n=Molly+Tea&q=milk+tea+shop+in+Seattle` opens it lit, with the
+  count for that city, and what stands after the # reaches no server. For outreach: write the brand on the sign, press "Send this to your
+  partner", and put the link in the email; each prospect opens a page about their own shop. To watch: `hero_sign_sent`, `hero_sign_opened`.
+- 2026-12-26: `/universities` prints its two discounts, 25% and 50% (docs/PRICING.md, "Universities"); it said "discounted" before.

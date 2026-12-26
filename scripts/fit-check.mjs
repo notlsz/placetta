@@ -518,7 +518,7 @@ function align(INDENT_OK) {
       if (s.textAlign === "center" || s.alignItems === "center") continue;
       const edge = inner(c).left, mid = (inner(c).left + inner(c).right) / 2;
       for (const k of kids(c).filter(inFlow)) {
-        if (k.matches(INDENT_OK) || k.matches(".hero, .foot")) continue;
+        if (k.matches(INDENT_OK) || k.matches(".hero, .sg, .foot")) continue;
         const kr = R(k);
         if (Math.abs((kr.left + kr.right) / 2 - mid) <= 1 && kr.left > edge + 1) continue;   // centered on purpose
         if (Math.abs(kr.left - edge) > 1) mark(k, "column", `left edge ${f1(kr.left - edge)}px off its column (${sel(c).split(" > ").pop()})`);
