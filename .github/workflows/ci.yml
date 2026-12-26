@@ -213,6 +213,10 @@ jobs:
       # exactly its own forms, the FDA's door closes itself after the last order (scripts/doors-test.mjs)
       - name: The first screen sells what it says, and the wall can be checked
         run: npm run test:doors
+      # the sign over the shop is a built one: its sides are seen from where the camera stood, its light falls on the wall and
+      # ends there, a brand's colours are kept, and it's made as quickly as somebody types (scripts/lit-test.ts)
+      - name: The sign over the shop is lit as a real one is
+        run: npm run test:lit
       # the sign by the register, and the page it opens in the hand of whoever is on shift: every rule on its agency's page,
       # every screen on the smallest phones in four languages, no signal, nothing typed or named leaving the page, and the
       # code on the paper the shop's own (scripts/sign-test.ts, scripts/sign-walk.mjs)

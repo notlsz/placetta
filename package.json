@@ -136,6 +136,8 @@
     "test:tea": "node scripts/tea-test.mjs",
     "test:doors": "node scripts/doors-test.mjs",
     "test:inspect": "node scripts/inspect-test.mjs",
+    "lit:pictures": "npm run -s site:check && node scripts/lit-pictures.mjs",
+    "test:lit": "esbuild scripts/lit-test.ts --bundle --platform=node --format=esm --outfile=.lit-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --loader:.css=empty --log-level=error && node .lit-test.mjs; s=$?; rm -f .lit-test.mjs; exit $s",
     "test:sign": "esbuild scripts/sign-test.ts --bundle --platform=node --format=esm --outfile=.sign-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --loader:.css=empty --log-level=error && node .sign-test.mjs; s=$?; rm -f .sign-test.mjs; [ $s -eq 0 ] && npm run -s site:check && node scripts/sign-walk.mjs",
     "test:snow": "node scripts/snow-test.mjs",
     "walk:webkit": "node scripts/webkit-walk.mjs",
