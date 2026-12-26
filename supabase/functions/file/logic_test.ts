@@ -3,7 +3,7 @@ import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
 import ROUTES from "../../../src/forms/filingRoutes.json" with { type: "json" };
 import { DEST, destFor, destinationProblems, staleDestinations, TO_VERIFY, type Dest } from "./destinations.ts";
 import { accountOf } from "./accounts.ts";
-import { reviewDue, TWO_KEY_CLEAN, GLOVE_FOR_HER, GLOVE_LATE, gloveLate, weSaidWeFile, wetPath,
+import { MINE, mineNow, reviewDue, TWO_KEY_CLEAN, GLOVE_FOR_HER, GLOVE_LATE, gloveLate, weSaidWeFile, wetPath,
   afterHold, asAgent, entityName, nameOnPaper, whiteGlove, WHITE_GLOVE, whiteGloveDue, whiteGloveLine, askedToResubmit, canFaxSigned, canFaxSignedFor, check, emailFor, envFrom, faxFailures, faxFile, faxTo, feeBlocks, type Filing, hasLoginFor, holdMinutes,
   fallback, handBackDue, handoffPacket, holds, isForeign, killSwitchOn, selfFileScope, workerOn, workerState, mailOutcome, mailTo, OWNER_REF, ownerPacket, pick, PORTAL_FAILED, refusalOf, REVIEW_HOURS, rerouteDue,
   sentByYou, signedCopy, teachRefusal, teamApproved, waysToSend, whyYours, YOURS_REF, checkCents, checkPayee, lobCheckBody, captchaPlan, pastRejectionProblems, riskRows, secretOn,
@@ -813,4 +813,21 @@ Deno.test("Placetta's check ends after three clean checks in a row, and a take-o
   assertEquals(reviewDue(3, 10, [{ ...ok, status: "accepted" }, { ...ok, status: "submitted" }, { ...ok, status: "rejected" }]), true, "an approved filing the agency rejected isn't a clean check");
   assertEquals(reviewDue(3, 10, [{ ...ok, status: "needs_info" }, ok, ok]), true, "nor one the agency asked more about");
   assertEquals(reviewDue(4, 10, [{ ...ok, status: "accepted" }, ok, { ...ok, status: "submitted" }, { ...ok, status: "rejected" }]), false, "three kept checks after a returned one graduate it");
+});
+
+// "I'll send it now" (2026-12-26): of the forms a specialist files by hand, the owner may take one back until somebody starts
+Deno.test("I'll send it now: only while a specialist has it and nobody has started, and the copy goes to its owner", () => {
+  const glove = [{ en: "", zh: "", kind: "white_glove", at: "2026-12-26T18:00:00Z" }] as Filing["agent_log"];
+  const h = (over: Partial<Filing> = {}) => mineNow(filing({}, { channel: "team", agent_state: "handoff", agent_log: glove, ...over }));
+  assert(h(), "waiting for a specialist: the owner may send it");
+  assert(!h({ status: "in_progress" }), "a specialist started: it is theirs");
+  assert(!h({ status: "submitted" }) && !h({ status: "canceled" }) && !h({ status: "accepted" }), "sent, canceled or decided");
+  assert(!h({ submit_clicked_at: "2026-12-26T18:05:00Z" }), "something may have reached the agency already");
+  assert(!h({ agent_state: "needs_you" }) && !h({ agent_state: "running" }) && !h({ agent_state: null }), "with its owner, with Odelia, or not picked up yet");
+  // a hand-off that isn't a specialist's (an agent's own signed pages, a failed site) is no longer waiting for one
+  assert(!h({ agent_log: [...glove, { en: "", zh: "", kind: "as_agent", at: "2026-12-26T18:06:00Z" }] as Filing["agent_log"] }), "sent as their agent");
+  assert(!h({ agent_log: [] }));
+  // the packet says it was their choice, in both languages, and never that Placetta couldn't
+  const p = handoffPacket(filing({}, { channel: "team", agent_state: "handoff", agent_log: glove }), undefined, MINE);
+  assert(p.en.includes(MINE.en) && p.zh.includes(MINE.zh), "why, in their words");
 });

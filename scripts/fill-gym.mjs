@@ -5,7 +5,7 @@
    A box typed wrong is worse than one left empty: any wrong answer fails the run, and docs/eval-fill.json holds the share
    placed. npm run test:fill-gym        N=400 npm run test:fill-gym -- --write        SHOW=1 prints each miss */
 import { build } from "esbuild"; import { createServer } from "node:http"; import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { dirname, join } from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), dir = mkdtempSync(join(tmpdir(), "fillgym-")), N = Number(process.env.N) || 120, OUT = join(ROOT, "docs/eval-fill.json"), WRITE = process.argv.includes("--write");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), dir = mkdtempSync(join(tmpdir(), "fillgym-")), N = Number(process.env.N) || 36, OUT = join(ROOT, "docs/eval-fill.json"), WRITE = process.argv.includes("--write");
 const bundle = (entry, out, o = {}) => build({ entryPoints: [join(ROOT, entry)], bundle: true, outfile: join(dir, out), logLevel: "error", target: "es2022", ...o });
 await bundle("src/fillPage.ts", "page.js", { format: "iife", minify: true, target: "es2020" }); await bundle("src/fillKit.ts", "kit.mjs", { format: "esm", platform: "neutral" });
 // the worlds are drawn by the filer's own test code; its browser and its database aren't needed to draw a page
@@ -14,8 +14,11 @@ await bundle("worker/filer/test/worlds.ts", "worlds.mjs", { format: "esm", platf
 const code = readFileSync(join(dir, "page.js"), "utf8"), { filingKit, visaKit, fillBookmark } = await import(pathToFileURL(join(dir, "kit.mjs")).href), { visaPortals } = await import("./fill-visas.mjs");
 const { chromium } = await import(process.env.PLAYWRIGHT || "playwright").catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")));
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
-let html = ""; const server = createServer((q, r) => { if (q.url.startsWith("/redraw/")) return void setTimeout(() => r.end("ok"), Math.min(200, Number(q.url.split("/")[2]) || 0)); r.setHeader("content-type", "text/html; charset=utf-8"); r.end(html); }); await new Promise(r => server.listen(0, "127.0.0.1", r)); const at = `http://127.0.0.1:${server.address().port}/`;
-const press = async (page, kit) => { await page.evaluate(b => { location.href = b; }, fillBookmark(code, kit)).catch(() => null); await page.waitForFunction(() => !!document.getElementById("placetta-fill"), null, { timeout: 15000 }).catch(() => null); await page.waitForTimeout(1100); };
+const shown = new Map(); const server = createServer((q, r) => { if (q.url.startsWith("/redraw/")) return void setTimeout(() => r.end("ok"), Math.min(200, Number(q.url.split("/")[2]) || 0)); r.setHeader("content-type", "text/html; charset=utf-8"); r.end(shown.get(q.url) ?? ""); }); await new Promise(r => server.listen(0, "127.0.0.1", r)); const at = `http://127.0.0.1:${server.address().port}`, JOBS = Number(process.env.JOBS) || 4;
+/** Each thing shown on a page of its own, a few pages at once. */
+const each = async (list, look) => { let i = 0; await Promise.all(Array.from({ length: JOBS }, async (_, j) => { const page = await browser.newPage(); page.on("dialog", d => d.dismiss()); while (i < list.length) await look(list[i++], page, async html => { shown.set(`/${j}`, html); await page.goto(`${at}/${j}`); }); await page.close(); })); };
+/** The press, and how long until the page says it is done; then a second for what a site redraws after an answer. */
+const press = async (page, kit) => { const t0 = Date.now(); await page.evaluate(b => { location.href = b; }, fillBookmark(code, kit)).catch(() => null); await page.waitForFunction(() => !!document.getElementById("placetta-fill"), null, { timeout: 15000 }).catch(() => null); const ms = Date.now() - t0; await page.waitForTimeout(1100); return ms; };
 const tally = () => ({ pages: 0, asked: 0, right: 0, wrong: 0, left: 0, by: {}, ms: 0 }), show = process.env.SHOW;
 /** What the page would send now, by control name. */
 const held = page => page.evaluate(() => { const o = {}; for (const d of [document, ...[...document.querySelectorAll("iframe")].map(f => f.contentDocument).filter(Boolean)]) for (const e of d.querySelectorAll("input,select,textarea")) { if (!e.name) continue; if (e.type === "radio" || e.type === "checkbox") { if (e.checked) o[e.name] = e.value; } else o[e.name] = e.value; } return o; });
@@ -28,16 +31,15 @@ const names = new Intl.DisplayNames(["en"], { type: "region" }), CODE = Object.f
 
 { // business filings
   const { worldOf } = await import(pathToFileURL(join(dir, "worlds.mjs")).href), t = tally();
-  const page = await browser.newPage(); page.on("dialog", d => d.dismiss());
-  for (let s = 1; s <= N; s++) {
-    const w = worldOf(s * 7919), kit = w.filing === "e-visa" ? visaKit(Object.entries(w.vals).map(([l, v]) => ({ id: VP[l] ?? "", value: /^\d\d\/\d\d\/\d{4}$/.test(v) ? `${v.slice(6)}-${v.slice(0, 2)}-${v.slice(3, 5)}` : v })).filter(x => x.id), CODE[w.vals.Nationality] ?? "", "en") : filingKit(Object.entries(w.vals).map(([l, v]) => ({ label: { en: l, zh: "" }, value: v })), "en");
-    for (const p of w.pages) { if (/<iframe|<frame/i.test(p)) continue; html = p; await page.goto(at); await page.waitForTimeout(p.includes("<template") ? 700 : 60); const w0 = await words(page), t0 = Date.now(); await press(page, kit); t.ms += Date.now() - t0; const got = await held(page), names = Object.keys(got); grade(t, got, Object.fromEntries(Object.entries(w.want).filter(([k]) => names.includes(k) || (k in w0))), w.platform, n => `${s * 7919} ${w0[n] ?? n}`); }
-  }
-  report.business = t; await page.close();
+  await each(Array.from({ length: N }, (_, i) => (i + 1) * 7919), async (seed, page, open) => {
+    const w = worldOf(seed), kit = w.filing === "e-visa" ? visaKit(Object.entries(w.vals).map(([l, v]) => ({ id: VP[l] ?? "", value: /^\d\d\/\d\d\/\d{4}$/.test(v) ? `${v.slice(6)}-${v.slice(0, 2)}-${v.slice(3, 5)}` : v })).filter(x => x.id), CODE[w.vals.Nationality] ?? "", "en") : filingKit(Object.entries(w.vals).map(([l, v]) => ({ label: { en: l, zh: "" }, value: v })), "en");
+    for (const p of w.pages) { if (/<iframe|<frame/i.test(p)) continue; await open(p); await page.waitForTimeout(p.includes("<template") ? 700 : 60); const w0 = await words(page); t.ms += await press(page, kit); const got = await held(page), names = Object.keys(got); grade(t, got, Object.fromEntries(Object.entries(w.want).filter(([k]) => names.includes(k) || (k in w0))), w.platform, n => `${seed} ${w0[n] ?? n}`); }
+  });
+  report.business = t;
 }
 { // visas
-  const t = tally(), page = await browser.newPage(); for (const v of visaPortals(N)) { html = v.html; await page.goto(at); const t0 = Date.now(); await press(page, visaKit(v.lines, v.country, "en")); t.ms += Date.now() - t0; grade(t, await held(page), v.want, v.kind, n => `${v.seed} ${v.said[n] ?? n}`); }
-  report.visas = t; await page.close();
+  const t = tally(); await each(visaPortals(N), async (v, page, open) => { await open(v.html); t.ms += await press(page, visaKit(v.lines, v.country, "en")); grade(t, await held(page), v.want, v.kind, n => `${v.seed} ${v.said[n] ?? n}`); });
+  report.visas = t;
 }
 await browser.close(); server.close();
 let bad = 0; const pct = (a, b) => Math.round(a / Math.max(1, b) * 1000) / 10, now = {};

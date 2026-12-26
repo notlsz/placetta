@@ -974,6 +974,8 @@ export const resumeFiling = (ws: string, filingId: string, resubmit = false, con
 /** The agency's confirmation number for a filing the business sent itself, added after "I've sent it". */
 export const addConfirmation = (ws: string, filingId: string, confirmation: string) =>
   fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "confirmation", confirmation: confirmation.trim() });
+/** "I'll send it now": a filing a specialist has and hasn't started on comes back to its owner, with the packet. */
+export const mineFiling = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "mine" });
 /** "Show Odelia how": the person files it in the live browser while the portal worker records the steps (teach mode). */
 export const teachFiling = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "teach" });
 /** The owner's answer about an agency site's "prove you're human" check: me (one tap), team, route (another way) or ask

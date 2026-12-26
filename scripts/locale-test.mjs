@@ -5,6 +5,7 @@
    comes back as "[<code>] <the English>", placeholders kept, the way the real function answers with a translation. So
    what's checked is everything but the model: the picker, what gets translated and what doesn't, the language carried
    from the website into the app, Arabic right to left, Chinese and 繁 taking over, and English put back exactly. */
+import { execFileSync } from "node:child_process";
 import { readFileSync, mkdtempSync, mkdirSync, symlinkSync, readdirSync, existsSync, statSync, rmSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
@@ -55,17 +56,22 @@ ok(keys.size === cat.s.length, "every template has its own key");
 /* ------------------------------ the browser ------------------------------ */
 // docs/LESSONS.md, 2026-12-10: the website's scripts are read by every browser that opens the site, the old ones too. A
 // regex lookbehind ((?<= or (?<!) is a SyntaxError before Safari 16.4, and one in site/locale.js took the 35-language
-// picker and every translation off the site on iOS 15. The app may use one; the website's own scripts may not. The eight
+// picker and every translation off the site on iOS 15. The app may use one; the website's own scripts may not. The
 // bundles the build writes into site/ (npm run beam, npm run site:check) are the app's code, built in CI before this
 // runs and never committed: they follow the app's rule, so they're not read here (LESSONS.md, 2026-12-11).
 {
-  const BUILT = new Set(["beam.js", "stores-check.js", "email-check.js", "qr.js", "delaware.js", "plan.js", "desk.js", "desk-pdf.js", "door.js", "door-maker.js", "where.js", "sign.js", "flag.js"]);
+  const BUILT = new Set(["beam.js", "stores-check.js", "email-check.js", "qr.js", "delaware.js", "plan.js", "desk.js", "desk-pdf.js", "door.js", "door-maker.js", "where.js", "sign.js", "flag.js", "fill-kit.js", "fill-page.js"]);
   const bad = readdirSync(join(ROOT, "site")).filter(f => f.endsWith(".js") && !BUILT.has(f)).filter(f => /\(\?<[=!]/.test(readFileSync(join(ROOT, "site", f), "utf8")));
   ok(!bad.length, "no website script uses a regex lookbehind (older Safari can't parse it)", bad);
   // a bundle a page loads is read by the same old browsers, so the app code it's built from may hold none either:
   // stores-check.js carries ~140 of the app's lookbehinds and no page loads it now (the landing went back to Oct 15's);
   // putting it back on a page fails here until those are rewritten (LESSONS.md, 2026-12-11)
-  const SRC = { "beam.js": "src/site/beam.tsx", "stores-check.js": "src/site/stores-check.ts", "email-check.js": "src/site/email-check.ts", "qr.js": "src/site/qr.ts", "delaware.js": "src/site/delaware.ts", "plan.js": "src/site/plan.ts", "desk.js": "src/site/desk.ts", "desk-pdf.js": "src/site/desk-pdf.ts", "door.js": "src/site/door.ts", "door-maker.js": "src/site/door-maker.ts", "where.js": "src/site/where.ts", "sign.js": "src/site/sign.ts", "flag.js": "src/site/flag.ts" };
+  const SRC = { "beam.js": "src/site/beam.tsx", "stores-check.js": "src/site/stores-check.ts", "email-check.js": "src/site/email-check.ts", "qr.js": "src/site/qr.ts", "delaware.js": "src/site/delaware.ts", "plan.js": "src/site/plan.ts", "desk.js": "src/site/desk.ts", "desk-pdf.js": "src/site/desk-pdf.ts", "door.js": "src/site/door.ts", "door-maker.js": "src/site/door-maker.ts", "where.js": "src/site/where.ts", "sign.js": "src/site/sign.ts", "flag.js": "src/site/flag.ts", "fill-kit.js": "src/site/fill-kit.ts", "fill-page.js": "src/site/fill-page.ts" };
+  // a bundle takes no name the repository already holds: the build writes over the page's own script and .gitignore hides
+  // it (the fill button's script was first called fill.js, the home page's own: LESSONS.md, 2026-12-26)
+  const made = [...JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).scripts["site:check"].matchAll(/src\/site\/([\w-]+)\.tsx?/g)].map(m => `${m[1]}.js`);
+  const held = execFileSync("git", ["ls-files", "--", ...made.map(f => `site/${f}`)], { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean);
+  ok(!held.length && made.every(f => BUILT.has(f)), "no script the build makes has the name of one the repository holds", [...held, ...made.filter(f => !BUILT.has(f))]);
   const pages = readdirSync(join(ROOT, "site")).filter(f => /\.(html|js)$/.test(f) && !BUILT.has(f)).map(f => readFileSync(join(ROOT, "site", f), "utf8")).join("\n");
   const graph = start => {
     const seen = new Set(), todo = [join(ROOT, start)];
@@ -82,7 +88,7 @@ ok(keys.size === cat.s.length, "every template has its own key");
     return [...seen];
   };
   for (const [name, src] of Object.entries(SRC)) {
-    if (!new RegExp(`["'/]${name.replace(".", "\\.")}["']`).test(pages) && name !== "desk-pdf.js") continue;   // (desk.js asks for that one itself)
+    if (!new RegExp(`["'/]${name.replace(".", "\\.")}["']`).test(pages) && name !== "desk-pdf.js" && name !== "fill-page.js") continue;   // (desk.js and the app ask for those two themselves)
     // the file a browser gets, when it's built; else everything its source names, types and all (plan.ts names desk.ts's types, and through them half the app's)
     const built = join(ROOT, "site", name), lb = existsSync(built) ? (/\(\?<[=!]/.test(readFileSync(built, "utf8")) ? [name] : []) : graph(src).filter(f => /\(\?<[=!]/.test(readFileSync(f, "utf8"))).map(f => f.slice(ROOT.length + 1));
     ok(!lb.length, `${name}, which a page loads, is built from code with no regex lookbehind`, lb);

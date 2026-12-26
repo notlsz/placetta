@@ -78,6 +78,10 @@ jobs:
       - run: npm run test:new-forms
       # each filled copy is the next one's template (src/forms/formMold.ts): no worse than docs/eval-molds.json
       - run: npm run test:molds
+      # a form the library doesn't hold line by line is asked what its kind asks, and only what the library's own forms of
+      # that kind really ask (src/forms/asks.ts); every form and visa on sale has a way to its end (docs/PAID-WALK.md)
+      - run: npm run test:kind-asks
+      - run: npm run test:paid-walk
       - run: npm run test:records
       # the human check on sign-in: a fresh single-use Turnstile token on every Supabase Auth call, none while it's off
       - run: npm run test:human
@@ -295,6 +299,10 @@ jobs:
       # two values, never a passport or bank field, never ticks a box or presses submit (scripts/placetta-fill-test.mjs)
       - name: Placetta Fill in a real browser
         run: npm run test:fill
+      # the button that types a business's answers on an agency's page (src/fillPage.ts), on portals and visa forms made up
+      # to be new to it: nothing in the wrong line, and as many right as docs/eval-fill.json
+      - name: One button types the answers, on pages it has never seen
+        run: npm run test:fill-gym
       # the same built app as a touch phone: Updates' swipe (right approves, left sets aside, a scroll stays a scroll, a
       # mouse never swipes, both can be taken back), then every page as Safari on an iPhone sees it (no field that zooms
       # the page, no vh height, safe areas, the home screen) and every text link taking a 44px tap (scripts/touch-test.mjs)

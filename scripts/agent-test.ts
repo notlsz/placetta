@@ -1095,6 +1095,22 @@ async function ownFlatForms() {
 
 /** Each filled form makes the next one faster (src/forms/formMold.ts, supabase/functions/forms/room.ts): three businesses
  *  with nothing in common file the same two agency PDFs, one with boxes named by code and one with no boxes at all. */
+async function kindAsks() {
+  console.log("\n# after payment, a form the library doesn't hold line by line is asked what its kind asks, once (src/forms/asks.ts)");
+  type Out = { application_id: string; empty_fields: string[] };
+  const facts = ([["Legal business name", "Lucky Leaf Tea LLC"], ["Employees", "12"], ["NAICS code", "722515"], ["Mailing address", "PO Box 77, San Francisco, CA 94110"]] as const).map(([l, v], k) => ({ id: "f" + k, group: "business" as const, label: { en: l, zh: l }, value: { en: v, zh: v }, source: { en: "You told me", zh: "您告诉我的" } }));
+  const r = await agent({ ws: workspace({ facts }), prompt: "Prepare the unemployment insurance account, the tobacco licence and the New York foreign registration.", script: [
+    () => ask(["prepare_application", { official_form_id: "co-ui" }], ["prepare_application", { official_form_id: "ca-cdtfa-tobacco-retailer" }], ["prepare_application", { official_form_id: "ny-dos-foreign-llc" }], ["prepare_application", { official_form_id: "wa-sos-foreign" }]),
+    c => ask(["fill_fields", { application_id: c.outs("prepare_application")[2].application_id, fields: [{ label: "Owners, partners or officers (name, title and share, one per line)", value: "Mei Chen, member, 100%" }, { label: "Registered agent's name", value: "Hudson Agents Inc" }, { label: "Who signs it (name and title)", value: "Mei Chen, member" }] }]),
+    () => say("Prepared.")] });
+  const [ui, tob, ny, wa] = callNamed(r, "prepare_application").map(c => r.w.apps.find(a => a.id === (c.parsed as Out).application_id)!), val = (a: typeof ui, id: string) => a.fields.find(f => f.id === id)?.value;
+  ok(["employees", "first_payroll", "naics", "owners", "mailing", "signer"].every(id => ui.fields.some(f => f.id === id)) && ui.fields.some(f => f.id === "core-legal-name"), "an employer's account asks its staff, first payroll and owners beside the ten lines every agency wants", ui.fields.map(f => f.id));
+  ok(val(ui, "employees") === "12" && val(ui, "naics") === "722515" && /PO Box 77/.test(val(ui, "mailing") ?? ""), "what the business already said is written in, not asked again", [val(ui, "employees"), val(ui, "naics"), val(ui, "mailing")]);
+  ok(val(ui, "signer") === "Mei Chen, member" && val(tob, "signer") === "Mei Chen, member", "said on one filing, it fills the same line on every other open one", [val(ui, "signer"), val(tob, "signer")]);
+  ok(val(ny, "agent") === "Hudson Agents Inc" && !val(wa, "agent"), "but New York's registered agent never becomes Washington's", [val(ny, "agent"), val(wa, "agent")]);
+  ok(!tob.fields.some(f => f.id === "first_payroll" || f.id === "seats") && !ui.fields.some(f => f.id === "foods"), "and nobody is asked another kind's questions", tob.fields.map(f => f.id));
+}
+
 async function templates() {
   console.log("\n# templates: the second and third business to file a form start from what the ones before it left");
   const { PDFDocument, StandardFonts } = await import("pdf-lib");
@@ -4824,6 +4840,7 @@ await ownForms();
 await agencyForms();
 await bigBlindForm();
 await ownFlatForms();
+await kindAsks();
 await templates();
 await ownRecords();
 await connectedCalendar();

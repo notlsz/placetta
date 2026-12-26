@@ -126,6 +126,9 @@ import { webTools, type Browse } from "./webTools";
 import { emailsIn, injected, keptOut, SECRET_WHY } from "./guard";
 import { doesFor } from "./approvalRoute";
 import { newFormDraft } from "./forms/newForm";
+import { ASKS, kindLines } from "./forms/asks";
+import { answersOnFile } from "./forms/draft";
+import { CONCEPTS, type Concept } from "./forms/meaning";
 import { filePrint, formPrint } from "./forms/formPrint";
 /** A box's words that say what it asks but not whose ("City", "Telephone", "Name"): its section's heading decides
  *  (src/forms/meaning.ts), so it is read off the page with the code-named boxes. */
@@ -595,9 +598,30 @@ export function coreFields(w: Workspace, store?: Store, abroad = false): Field[]
       fact(/llc members|number of members|single.member|multi.?member/i) ?? (w.facts.some(f => /\b100\s?%|sole (owner|member)|only member|single.member/i.test(f.value.en)) ? "Single member" : undefined))] : []),
   ];
 }
+/** What this kind of filing asks beyond the core lines, for a form the library doesn't hold line by line
+    (src/forms/asks.ts), each with what the business already gave: on its profile, or on another filing. What belongs to
+    one place (its size, its seats, its landlord) comes only from that place's filings, and an agent only from the same state. */
+function askedFields(off: OfficialForm | undefined, w: Workspace, store?: Store): Field[] {
+  const asks = kindLines(off); if (!asks) return [];
+  const on = answersOnFile(w.facts, w.apps.map(a => ({ name: a.name, status: a.status, fields: a.fields }))), here = (a: Application) => !store || (store.apps ?? []).includes(a.id);
+  return asks.lines.map(l => {
+    const from = w.apps.find(a => a.fields.some(f => f.id === l.id && !isBlank(f.value)) && (ONE_PLACE.has(l.id) ? here(a) : !/^agent/.test(l.id) || formById(a.official ?? "")?.where === off!.where));
+    const had = from?.fields.find(f => f.id === l.id && !isBlank(f.value));
+    if (had) return { id: l.id, label: l.label, value: had.value, from: B(`Your ${from!.name.en}`, `您的${from!.name.zh}`) };
+    const f = ONE_PLACE.has(l.id) || /^agent/.test(l.id) || !(l.id in CONCEPTS) ? undefined : on.get(l.id as Concept);
+    return f && !f.others?.length && !keptOut(l.label.en, f.value) ? { id: l.id, label: l.label, value: f.value, from: f.from } : { id: l.id, label: l.label, value: "" };
+  });
+}
+const ONE_PLACE = new Set(["square_feet", "seats", "hours", "property_owner", "contractor", "people", "area", "proposed_use", "work", "cost", "sign", "cooking", "manager", "serves", "county", "equipment"]);
+/** The kinds' lines that are the business's own whatever the filing: said once, they fill every other open one. */
+const KIND_WIDE = ["mailing", "naics", "employees", "owners", "signer", "first_payroll", "contact"].map(id => ASKS.flatMap(a => a.lines).find(l => l.id === id)!);
+const sharedLines = (w: Workspace): { id: string; label: Bi }[] => [...coreFields(w), ...KIND_WIDE].filter(f => SHARED[f.id]);
+
 /** Core lines that are the same for the whole business: filled once, they fill every open application and Context. */
 const SHARED: Record<string, [Bi, FactGroup]> = {
   "core-legal-name": [B("Legal name", "法定名称"), "business"], "core-llc-members": [B("LLC members", "LLC 成员"), "business"], "core-entity": [B("Entity", "实体类型"), "business"], "core-ein": [B("EIN", "EIN"), "business"],
+  mailing: [B("Mailing address", "邮寄地址"), "business"], naics: [B("NAICS code", "NAICS 代码"), "business"], employees: [B("Number of employees", "员工人数"), "business"], owners: [B("Owners and officers", "所有者及高管"), "business"], signer: [B("Who signs filings", "签字人"), "business"],
+  first_payroll: [B("First payroll date", "首次发薪日期"), "business"], contact: [B("Contact person", "联系人"), "business"],
   "core-owner": [B("Owner or responsible person", "负责人"), "business"], "core-phone": [B("Business phone", "企业电话"), "business"], "core-email": [B("Contact email", "联系邮箱"), "business"],
 };
 /** Core fields with what the agent gave matched by label, then anything else it gave. */
@@ -1310,7 +1334,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (stores.length > 1 && !target && (lvl === "city" || lvl === "county")) throw new Error(`This business has ${stores.length} stores and a ${lvl} permit is for one of them. Pass store_id (one of ${stores.map(x => `"${x.id}" (${x.name.en})`).join(", ")}).`);
         // a form skill fills the lines that don't depend on the store from the last filing of the same form
         const known = off ? prefill(get(), off.id) : new Map();
-        const lines = listed ? officialFields(off!, given, get().facts, abroad) : withCore(coreFields(get(), target, abroad), given);
+        const lines = listed ? officialFields(off!, given, get().facts, abroad) : withCore([...coreFields(get(), target, abroad), ...askedFields(off, get(), target)], given);
         // a licence prepared off the library keeps the lines it was filed with last time, not only the core ones
         if (renews && !listed) for (const x of renews.fields) if (!lines.some(l => l.id === x.id || l.label.en.toLowerCase() === x.label.en.toLowerCase())) lines.push({ id: x.id, label: x.label, value: "" });
         const told = new Set(given.filter(g => !isBlank(g.value)).map(g => g.value));
@@ -1434,7 +1458,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // Contact email" line, Denver's shortened equipment lines; production probe 2026-10-31). A label whose words
         // fit one line fills it; a phone and an email meant for one "phone / email" line are joined into it; anything
         // else comes back with the form's own labels to choose from.
-        const sharedLabel = new Set(coreFields(get()).filter(f => SHARED[f.id]).map(f => f.label.en.toLowerCase()));
+        const sharedLabel = new Set(sharedLines(get()).map(f => f.label.en.toLowerCase()));
         const { fields: incoming, unplaced, wide: wideOnly } = placeOnForm(kept0, off, a.fields, l => sharedLabel.has(l.toLowerCase()) || !!SHARED[l]);
         const notPlaced = unplaced.length ? { not_on_this_form: unplaced, fix_label: "These labels match no line on the agency's form, so nothing was added. Fill each again with one of the suggested labels, word for word (or its line id)." } : {};
         if (!incoming.length && !wideOnly.length && unplaced.length) { mark(); return { filled: 0, ...notPlaced, ...kept, ...notChoice }; }
@@ -1473,7 +1497,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         apply(audit("agent", L("Filled fields", "填写字段"), a.name, same(incoming.map(f => f.label.en).join(", "))));
         // the lines that are the same for the whole business (owner, phone, email, EIN...) fill every open application and Context
         // matched by the core line's own label or id, whichever form the answer was typed into
-        const coreLabel = new Map(coreFields(get()).filter(f => SHARED[f.id]).map(f => [f.label.en.toLowerCase(), f.id]));
+        const coreLabel = new Map(sharedLines(get()).map(f => [f.label.en.toLowerCase(), f.id]));
         const wide = [...incoming, ...wideOnly].map(g => ({ id: coreLabel.get(g.label.en.toLowerCase()) ?? (SHARED[g.label.en] ? g.label.en : ""), value: g.value, from: g.from })).filter(f => f.id && !isBlank(f.value));
         let also = 0;
         if (wide.length) apply(w => {
@@ -1488,7 +1512,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           let n: Workspace = { ...w, apps };
           // from outside the app Context isn't changed here (guardPatch in src/serverRun.ts holds that line too): a
           // business fact saves only through remember, which asks an owner to confirm it
-          if (!x.asked) for (const f of wide) { const [label, group] = SHARED[f.id]; const had = n.facts.find(x => x.label.en.toLowerCase() === label.en.toLowerCase()); n = setFact({ id: had?.id ?? "f-x-" + f.id, group: had?.group ?? group, label: had?.label ?? label, value: same(f.value), source: L("You told me", "您告诉我的") })(n); }
+          if (!x.asked) for (const f of wide) { if (/^(same|none|not sure|n\/?a|同上|不确定|无)\.?$/i.test(f.value.trim())) continue; const [label, group] = SHARED[f.id]; const had = n.facts.find(x => x.label.en.toLowerCase() === label.en.toLowerCase()); n = setFact({ id: had?.id ?? "f-x-" + f.id, group: had?.group ?? group, label: had?.label ?? label, value: same(f.value), source: L("You told me", "您告诉我的") })(n); }
           return n;
         });
         made.apps.add(a.id); touch(a.id); mark();

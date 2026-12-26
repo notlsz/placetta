@@ -909,6 +909,12 @@ export function ownerPacket(f: Filing, d: Dest): { en: string; zh: string; lines
 /** The hand-back that gives a filing to the business to send itself, with the packet Odelia prepared. */
 export const YOURS_REF = "yours";
 
+/** "I'll send it now" (2026-12-26): a specialist has this filing and hasn't started on it, and its owner would rather not
+    wait. Once somebody has started, or anything may have reached the agency, it is theirs alone, so nobody sends it twice. */
+export const mineNow = (f: Pick<Filing, "status" | "agent_state" | "submit_clicked_at" | "agent_log">): boolean =>
+  f.status === "requested" && f.agent_state === "handoff" && !f.submit_clicked_at && f.agent_log[f.agent_log.length - 1]?.kind === "white_glove";
+export const MINE: Bi = { en: "You chose to send this one yourself.", zh: "您选择自行提交这一份。" };
+
 /** A hand-back the business finishes by sending it themselves: "I've sent it" (with the agency's confirmation number
     when there is one) marks it submitted, and Odelia tracks it from there. */
 export const sentByYou = (e: Pick<LogEntry, "kind" | "ref"> | undefined): boolean =>

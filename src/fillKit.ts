@@ -34,4 +34,6 @@ export function visaKit(lines: { id: string; value: string }[], country: string,
 }
 /** The bookmark: the page's script (site/fill-page.js) with these answers in it. It asks nothing of the network, so a
  *  site that lets no other site in still runs it, and the answers go nowhere but the page the person is on. */
-export const fillBookmark = (code: string, kit: Kit): string => "javascript:" + encodeURIComponent(`void(()=>{window.__placettaKit=${JSON.stringify(kit)};${code.trim()}})()`);
+export const fillBookmark = (code: string, kit: Kit): string => "javascript:" + `void(()=>{window.__placettaKit=${JSON.stringify(kit)};${code.trim()}})()`
+  // only what an address can't hold is escaped: Firefox keeps no bookmark over 64 KB, and escaping every bracket took it to 71
+  .replace(/[%#"<>`\s]|[^\x00-\x7f]+/g, encodeURIComponent);

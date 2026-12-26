@@ -29,6 +29,8 @@ site/beam.js
 # The copy in the repo does nothing for search: the deploy builds the pages people and crawlers read.
 site/guides/
 site/stores-check.js
+site/fill-kit.js
+site/fill-page.js
 site/email-check.js
 site/qr.js
 site/delaware.js

@@ -19,6 +19,7 @@ import { whoFiles, WHO_SAYS } from "./firstRun.ts";
 /** The form goes as Placetta's own copy of the PDF, which carries the signature: by email, fax or certified mail. */
 const paperRoute = (app?: Application) => { const r = routeOf(app); return r === "email" || r === "fax" || r === "mail"; };
 import { ThinkingOrb } from "thinking-orbs";
+import { FillIt } from "./FillIt";
 import { FilingLive } from "./FilingLive";
 import { AskSpecialist } from "./Specialist";
 import { StatusTimeline } from "./StatusTimeline";
@@ -346,6 +347,7 @@ function Progress({ a }: { a: Application }) {
       <ExpeditePick a={a} />
       {f && f.status !== "requested" && <StatusTimeline a={a} filing={f} />}
       {f?.agent_state === "needs_you" && <FinishStep f={f} />}
+      {f && cloud?.owner && mineNow(f) && <SendNow f={f} />}
       {f && cloud?.owner && f.channel === "team" && f.status === "submitted" && !f.confirmation_number && <AddConfirmation f={f} />}
       {f && cloud?.owner && f.channel === "team" && f.agent_state === "needs_you" && !!f.portal_url && !f.submit_clicked_at && ["requested", "in_progress"].includes(f.status) && <TeachStep f={f} />}
       <FilingLive app={a.id} embedded />
@@ -867,15 +869,17 @@ function FinishStep({ f }: { f: NonNullable<ReturnType<typeof useApp>["cloud"]>[
   const live = ask?.kind === "need_person" && !!f.handoff_url && !yours;
   // the browser is theirs because they asked for it (Take control): Hand back, not "I've done it"
   const control = ask?.kind === "need_person" && ask.ref === "control";
+  const app = useApp().ws.apps.find(x => x.id === f.app_id);
   const sent = <div className="sent-it">
     <input type="text" className="inp sm" maxLength={60} value={conf} onChange={e => setConf(e.target.value)} disabled={busy}
-      placeholder={zh ? "机构确认号（如有）" : "Agency confirmation number (if any)"} aria-label={zh ? "机构确认号" : "Agency confirmation number"} />
+      placeholder={zh ? "机构确认号" : "Confirmation number"} aria-label={zh ? "机构确认号（如有）" : "Agency confirmation number (if any)"} />
     <button type="button" className={upload ? "pill quiet sm" : "pill ink sm"} disabled={busy} onClick={() => void cloud?.resumeFiling(f.id, false, conf)}>{zh ? "我已发出" : "I've sent it"}</button>
   </div>;
   return (
     <div className="finish-step" role="status">
       <b>{yours ? (zh ? "请您提交这一份" : "This one is yours to send") : control ? (zh ? "您已接管浏览器" : "You have control") : zh ? "完成这一步" : "Finish this step"}</b>
       <p>{ask ? (zh ? ask.zh : ask.en) : zh ? "快哉需要您完成一步。" : "Placetta needs you for one step."}</p>
+      {yours && app && cloud?.owner && <FillIt app={app} />}
       {live && !control && <p className="note">{zh ? "其余内容 Odelia 都已填好。页面一往下走，她就会自动继续。" : "Odelia filled everything else. She carries on by herself the moment the page moves on."}</p>}
       <div className="m-btns">
         {f.handoff_url && (live || control)
@@ -943,6 +947,19 @@ function KitButton({ f }: { f: NonNullable<ReturnType<typeof useApp>["cloud"]>["
       {field("zip", "ZIP code", "邮编", 10, { autoComplete: "postal-code", inputMode: "numeric" })}
       <button type="submit" className="pill ink sm" disabled={busy || !ok}>{zh ? "寄给我" : "Mail it to me"}</button>
     </form>
+  );
+}
+
+/** A specialist has it and hasn't started (file/logic.ts mineNow, the same rule): the owner may send it now instead. */
+const mineNow = (f: NonNullable<ReturnType<typeof useApp>["cloud"]>["filings"][number]) => f.status === "requested" && f.agent_state === "handoff" && !f.submit_clicked_at && f.agent_log?.at(-1)?.kind === "white_glove";
+function SendNow({ f }: { f: NonNullable<ReturnType<typeof useApp>["cloud"]>["filings"][number] }) {
+  const { lang, cloud, busy } = useApp(), zh = lang === "zh";
+  return (
+    <div className="finish-step" role="note">
+      <b>{zh ? "不想等？现在就可以自己提交" : "Rather not wait? Send it now"}</b>
+      <p>{zh ? "每一项答案都已备好，一个按钮就能把它们填进机构的网页。您核对后提交，Odelia 继续跟进结果。" : "Every answer is ready, and one button types them into the agency's page. You check it and submit, and Odelia follows it from there."}</p>
+      <div className="m-btns"><button type="button" className="pill ink sm" disabled={busy} onClick={() => void cloud?.mineFiling(f.id)}>{zh ? "我现在提交" : "I'll send it now"}</button></div>
+    </div>
   );
 }
 
