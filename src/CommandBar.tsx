@@ -18,6 +18,7 @@ const PAGES: { v: View; sub?: string; en: string; zh: string; also?: string }[] 
   { v: "permits", en: "Licenses", zh: "执照", also: "permits 许可 applications 申请 to do" }, { v: "permits", sub: "filed", en: "Licenses: Filed", zh: "执照：已提交" },
   { v: "permits", sub: "documents", en: "Documents", zh: "文件" }, { v: "permits", sub: "deadlines", en: "Deadlines", zh: "截止日期" },
   { v: "find", en: "Find licenses", zh: "查找许可" }, { v: "stores", en: "Stores", zh: "门店" },
+  { v: "door", en: "Inspections", zh: "迎检", also: "at the door sign register inspector 检查 标牌 检查员 有人来了 someone is here" },
   { v: "odelia", en: "Odelia: Chat", zh: "Odelia：对话", also: "ask chat" }, { v: "odelia", sub: "work", en: "Tasks", zh: "任务", also: "work 工作 jobs scheduled routines" },
   { v: "odelia", sub: "leads", en: "Leads", zh: "客户线索", also: "customers sales" }, { v: "odelia", sub: "playbooks", en: "Playbooks", zh: "手册" }, { v: "odelia", sub: "updates", en: "Updates", zh: "动态", also: "inbox" },
   { v: "settings", en: "Settings", zh: "设置" }, { v: "settings", sub: "activity", en: "Settings: Activity", zh: "设置：活动记录", also: "audit trail 审计记录 history" },

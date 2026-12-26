@@ -1,4 +1,5 @@
 import type { Lang } from "../i18n";
+import { typedFrom, type Typed } from "../once/typed";
 
 /* The website's "Get my plan" questionnaire hands its answers to the app on the same site (localStorage, never the URL),
    so sign-in and onboarding open already filled in, and the agent starts mapping licenses as soon as the workspace exists. */
@@ -8,12 +9,13 @@ const AUTO = "placetta-autostart";
 const DAYS = 3;
 
 /** What the website saves (see site/index.html, submit()). */
-type Saved = { v: 1; at: number; email?: string; company?: string; market?: string; near?: string; industry?: string; opening?: string; plang?: string; sell?: string; line?: string };
+type Saved = { v: 1; at: number; email?: string; company?: string; market?: string; near?: string; industry?: string; opening?: string; plang?: string; sell?: string; line?: string; forms?: unknown };
 
 /** line: what they typed or picked there, whole ("Milk tea shop in Los Angeles"). It says more than the parts: until
  *  2026-12-23 only the city's name and "food" came over, so the app asked again and then refused the city for its state.
- *  near: the place the page is about ("Houston, TX" on Houston's guide), for an address that names no city of its own. */
-export type Handoff = { email: string; brand: string; place: string; near: string; sell: string; other: string; when: number; lang?: Lang; industry?: string; line: string };
+ *  near: the place the page is about ("Houston, TX" on Houston's guide), for an address that names no city of its own.
+ *  typed: the answers they typed on the free plan's forms, there only when they pressed "Have Odelia file them" beside them. */
+export type Handoff = { email: string; brand: string; place: string; near: string; sell: string; other: string; when: number; lang?: Lang; industry?: string; line: string; typed?: Typed };
 
 const PLACES: Record<string, string> = { "San Francisco Bay Area": "San Francisco, CA", "Several markets": "" };
 const SELL: Record<string, [string, string]> = { retail: ["Retail", ""], health: ["other", "Health and wellness"], fitness: ["other", "Fitness"] };
@@ -40,6 +42,7 @@ export function readHandoff(): Handoff | null {
       lang: s.plang === "zh" || s.plang === "en" ? s.plang : undefined,
       industry: clip(s.industry, 20) || undefined,
       line: clip(s.line, 160).replace(/\s+/g, " "),
+      typed: typedFrom(s.forms) ?? undefined,
     };
   } catch { return null; }
 }

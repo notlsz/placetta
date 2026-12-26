@@ -1,6 +1,6 @@
 {
   "form": "irs-ss4",
-  "read": "2026-10-15",
+  "read": "2026-12-25",
   "fields": {
     "mailing_address": {
       "rule": "foreign_ok",
@@ -39,5 +39,5 @@
       ]
     }
   },
-  "notes": "Form SS-4 (Rev. December 2025) and its instructions (Rev. 12-2025), the IRS 'Get an employer identification number' page and Publication 1635 (Rev. 2-2014). There is no form map for SS-4 yet; field ids follow the task: mailing_address = lines 4a-4b, street_address = lines 5a-5b. The repo's src/forms/pdf/irs-fss4.pdf may be an older revision."
+  "notes": "Form SS-4 (Rev. December 2026) and its instructions (Rev. 12-2026), the IRS 'Get an employer identification number' page and Publication 1635 (Rev. 2-2014). There is no form map for SS-4 yet; field ids follow the task: mailing_address = lines 4a-4b, street_address = lines 5a-5b."
 }

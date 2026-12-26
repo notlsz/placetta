@@ -12,6 +12,7 @@ import { firstPlanClock } from "../plan/prefill";
 import { parsePlace, placeLabel, placeRead, readLine, SELLS, STATES, streetIn, whatSaid, zhPlace, zipIn } from "../plan/line";
 import { placeGuess } from "../forms/world";
 import { firstWorkspace } from "../plan/start";
+import { forAccount, onForms } from "../once/hand";
 import { MoreStep, type More } from "./MoreStep";
 import { PlanBuild } from "./PlanBuild";
 import { useWorld } from "./useWorld";
@@ -61,7 +62,10 @@ export async function openFromLine(line: string, lang: Lang): Promise<string | n
   const at = settledLine(line, lang);
   if (!at) return null;
   firstPlanClock.start();
-  const { name, state } = firstWorkspace({ what: at.what, city: at.city, state: at.state, lang, brand: readHandoff()?.brand ?? "", months: at.open ? 0 : null, address: at.address, intake: {} });
+  // what they typed on the free plan's forms and handed over there is answered already (src/once/hand.ts)
+  const hand = readHandoff(), typed = hand?.typed ? forAccount(hand.typed, at.city, at.state) : null;
+  const { name, state: first } = firstWorkspace({ what: at.what, city: at.city, state: at.state, lang, ...typed?.given, brand: hand?.brand || typed?.given.brand || "", months: at.open ? 0 : typed?.given.months ?? null, address: typed?.given.address || at.address, intake: {} });
+  const state = typed ? onForms({ ...first, facts: [...first.facts, ...typed.facts.filter(x => !first.facts.some(y => y.id === x.id))] }, hand!.typed!) : first;
   const id = await api.createWorkspace(name, state);
   await api.acceptTerms(UPDATED, id).catch(() => null);
   await claimReferral(id, false);

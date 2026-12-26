@@ -146,7 +146,10 @@
 
   /* the plan in one press (2026-12-24): where and what this page is about go to the app, which shows the plan with no account
      and asks for whichever of the two the page doesn't know. The button led to a form here, then to a password. */
-  const hand = x => { if (WORLD) set("placetta-speak", WORLD); set("placetta-handoff", JSON.stringify(Object.assign({ v: 1, at: Date.now(), email: "", company: "", market: "", near: "", sell: "", plang: zh ? "zh" : "en" }, x))); };
+  // "Have Odelia file it", pressed beside this form as they filled it in (/plan?form=, src/site/plan.ts), comes back here: the request box has the name,
+  // the address and the email they typed, for them to send, and an account opened from it has the rest of their answers
+  let brought = null; try { const x = JSON.parse(sessionStorage.getItem("placetta-ask") || "null"); sessionStorage.removeItem("placetta-ask"); if (x && x.at > Date.now() - 36e5) brought = x; } catch (e) { /* they type it here */ }
+  const hand = x => { if (WORLD) set("placetta-speak", WORLD); set("placetta-handoff", JSON.stringify(Object.assign({ v: 1, at: Date.now(), email: "", company: "", market: "", near: "", sell: "", plang: zh ? "zh" : "en" }, brought && brought.forms ? { forms: brought.forms } : {}, x))); };
   document.addEventListener("click", e => { const a = e.target.closest("a[data-plan]"); if (a) hand({ market: a.dataset.plan, near: a.dataset.plan, sell: a.dataset.sell }); });
 
   /* the conversion */
@@ -188,6 +191,7 @@
   });
   document.querySelectorAll("form[data-lead]").forEach(form => {
     let started = false, seen = "";
+    if (brought) { for (const k of ["company", "address", "email"]) { const e = form.elements[k]; if (e && !e.value && brought[k]) e.value = String(brought[k]).slice(0, e.maxLength > 0 ? e.maxLength : 200); } started = true; track("lead_brought"); }
     form.addEventListener("input", () => { if (!started) { started = true; track("lead_form_start"); } }, { once: false });
     form.addEventListener("submit", e => {
       e.preventDefault();

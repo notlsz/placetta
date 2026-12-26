@@ -19,15 +19,15 @@ export const ANSWERS: Answer[] = [
   {
     slug: "get-an-ein-without-an-ssn",
     q: { en: "How do I get an EIN without an SSN or ITIN?", zh: "没有 SSN 或 ITIN 怎么申请 EIN？" },
-    a: { en: "File Form SS-4 by fax or mail, or call the IRS international line; applying online needs an SSN or ITIN. On line 7b, a responsible party with neither writes \"Foreign\". By fax it takes about 4 business days, by mail about 4 to 5 weeks. The IRS charges nothing; a service that files it for you charges for the work.",
-         zh: "通过传真或邮寄提交 SS-4 表，或致电 IRS 国际专线；在线申请需要 SSN 或 ITIN。负责人两者都没有时，第 7b 行填写 \"Foreign\"。传真约 4 个工作日，邮寄约 4 至 5 周。IRS 不收费，代办机构收取的是服务费。" },
+    a: { en: "File Form SS-4 by fax or mail; applying online needs an SSN or ITIN, and only a company formed outside the U.S. can call the IRS for one. On line 7d, a responsible party with neither writes \"Foreign\". By fax it takes about 4 business days, by mail about 4 to 5 weeks. The IRS charges nothing; a service that files it for you charges for the work.",
+         zh: "通过传真或邮寄提交 SS-4 表；在线申请需要 SSN 或 ITIN，只有在美国境外成立的公司才能致电 IRS 申请。负责人两者都没有时，第 7d 行填写 \"Foreign\"。传真约 4 个工作日，邮寄约 4 至 5 周。IRS 不收费，代办机构收取的是服务费。" },
     forms: ["irs-ss4"], plan: [{ place: "new-york-city", seg: "restaurant" }, { place: "los-angeles", seg: "seller" }],
   },
   {
     slug: "how-long-does-an-ein-take",
     q: { en: "How long does it take to get an EIN?", zh: "申请 EIN 需要多长时间？" },
-    a: { en: "With an SSN or ITIN, online, it's issued right away. Without one: about 4 business days by fax, about 4 to 5 weeks by mail, and on the call if you phone the IRS international line.",
-         zh: "有 SSN 或 ITIN 的在线申请可即时取得。没有的话：传真约 4 个工作日，邮寄约 4 至 5 周，致电 IRS 国际专线则当场发号。" },
+    a: { en: "With an SSN or ITIN, online, it's issued right away. Without one: about 4 business days by fax, about 4 to 5 weeks by mail. A company formed outside the U.S. can call the IRS and get it on the call.",
+         zh: "有 SSN 或 ITIN 的在线申请可即时取得。没有的话：传真约 4 个工作日，邮寄约 4 至 5 周。在美国境外成立的公司可致电 IRS，当场发号。" },
     forms: ["irs-ss4"],
   },
   {
@@ -363,8 +363,8 @@ export const ANSWERS: Answer[] = [
   {
     slug: "does-a-single-member-llc-need-an-ein",
     q: { en: "Does a single-member LLC with no employees need an EIN?", zh: "没有员工的单一成员 LLC 需要 EIN 吗？" },
-    a: { en: "Not for federal tax alone: with no employees and no excise tax, it can use the owner's number. The IRS says most new single-member LLCs still need one, for example to open a bank account or when state tax law requires it. A foreign owner can't apply online and uses Form SS-4 by fax or mail, or the IRS international line.",
-         zh: "仅就联邦税而言不需要：没有员工也没有消费税义务的，可使用业主的税号。但 IRS 表示，多数新设立的单一成员 LLC 仍需要 EIN，例如开立银行账户或州税法要求时。境外业主不能在线申请，须传真或邮寄 SS-4 表，或致电 IRS 国际专线。" },
+    a: { en: "Not for federal tax alone: with no employees and no excise tax, it can use the owner's number. The IRS says most new single-member LLCs still need one, for example to open a bank account or when state tax law requires it. A foreign owner with no SSN or ITIN can't apply online and sends Form SS-4 by fax or mail.",
+         zh: "仅就联邦税而言不需要：没有员工也没有消费税义务的，可使用业主的税号。但 IRS 表示，多数新设立的单一成员 LLC 仍需要 EIN，例如开立银行账户或州税法要求时。没有 SSN 或 ITIN 的境外业主不能在线申请，须传真或邮寄 SS-4 表。" },
     forms: ["irs-ss4"], plan: [{ place: "los-angeles", seg: "seller" }],
   },
   {
@@ -398,8 +398,8 @@ export const ANSWERS: Answer[] = [
   {
     slug: "seattle-business-license",
     q: { en: "Do I need a business license to open in Seattle?", zh: "在西雅图开业需要营业执照吗？" },
-    a: { en: "Yes. Anyone doing business in Seattle needs a Seattle business license tax certificate, applied for through FileLocal once the business has its Washington UBI number from the state business license. Online, the certificate can usually be printed 2 to 3 business days after payment; by mail it takes one to six weeks. A new business pays $73 in its first year (half if it starts July 1 or later, 2026 rates), and every certificate expires December 31.",
-         zh: "需要。在西雅图经营的任何企业都须持有西雅图营业执照税证书，在通过州营业执照取得华盛顿州 UBI 号码后经 FileLocal 申请。在线申请通常在付款后 2 至 3 个工作日内可打印证书；邮寄需一至六周。新企业首年缴纳 73 美元（7 月 1 日及以后开业减半，2026 年费率），所有证书于 12 月 31 日到期。" },
+    a: { en: "Yes. Anyone doing business in Seattle needs a Seattle business license tax certificate, applied for through FileLocal once the business has its Washington UBI number from the state business license. Online, the certificate can usually be printed 2 to 3 business days after payment; by mail it takes one to six weeks. A store that opens in 2027 pays $76 in its first year (half if it opens July 1 or later; in 2026 it was $73), and every certificate expires December 31.",
+         zh: "需要。在西雅图经营的任何企业都须持有西雅图营业执照税证书，在通过州营业执照取得华盛顿州 UBI 号码后经 FileLocal 申请。在线申请通常在付款后 2 至 3 个工作日内可打印证书；邮寄需一至六周。2027 年开业的门店首年缴纳 76 美元（7 月 1 日及以后开业减半；2026 年为 73 美元），所有证书于 12 月 31 日到期。" },
     forms: ["wa-bls", "sea-business-license"], plan: [{ place: "seattle", seg: "restaurant" }, { place: "seattle", seg: "retail" }],
   },
   {

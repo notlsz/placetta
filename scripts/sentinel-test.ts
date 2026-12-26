@@ -3,7 +3,7 @@ import { normalizeState } from "../src/core";
 import { answersHash } from "../src/forms/versions";
 import { B, same, type Application, type Store, type Workspace } from "../src/model";
 import { readFileSync } from "node:fs";
-import { CLEAN_TO_CLOSE, markerOf, reconcile, redact, ROTATION, rotationPick, withMarker } from "./sentinel-issues.mjs";
+import { again, CLEAN_TO_CLOSE, markerOf, reconcile, redact, ROTATION, rotationPick, withMarker } from "./sentinel-issues.mjs";
 import { holdsFor, NOTIFY_MAX, review, reviewApp, sentinelBrief, sweepPlan, tallyOf } from "../src/sentinel";
 
 let fails = 0;
@@ -184,6 +184,21 @@ const kinds = (w: Workspace, id: string) => reviewApp(w, id, TODAY).map(x => x.k
   ok(picks.size === ROTATION.length, "a day of half-hour runs covers every test in the rotation");
   const pkg = JSON.parse(readFileSync("package.json", "utf8")).scripts;
   ok(ROTATION.every((t: string) => pkg[t]), "every test in the rotation is a script in package.json", ROTATION.filter((t: string) => !pkg[t]));
+
+  // the line dropped under a read (2026-12-25): asked again, and only then
+  const dropped = () => Object.assign(new TypeError("fetch failed"), { cause: { code: "EPIPE" } });
+  const noWait = { sleep: async () => {} };
+  let asks = 0;
+  const got = await again(async () => { if (++asks < 3) throw dropped(); return "issues"; }, noWait);
+  ok(got === "issues" && asks === 3, "a read whose connection dropped twice is asked a third time and answers", { got, asks });
+  asks = 0;
+  const gone = await again(async () => { asks++; throw dropped(); }, noWait).then(() => "", e => String(e));
+  ok(/fetch failed/.test(gone) && asks === 3, "a line that stays down stops the run after three asks", { gone, asks });
+  asks = 0;
+  const refused = await again(async () => { asks++; throw Object.assign(new Error("GET x: 403"), { answered: true }); }, noWait).then(() => "", e => String(e));
+  ok(/403/.test(refused) && asks === 1, "an answer with a status is the answer: asked once", { refused, asks });
+  const hunt = readFileSync("scripts/sentinel-hunt.mjs", "utf8");
+  ok(/=== "GET" \? again\(ask\) : ask\(\)/.test(hunt), "the hunt asks GitHub's reads again and its writes once");
 }
 
 if (fails) { console.error(`\n${fails} failed`); process.exit(1); }

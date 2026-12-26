@@ -82,6 +82,9 @@ import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
 import { kindOf, parseAddress, prefill } from "../src/plan/prefill";
+import { countyAt, countyOf } from "../src/counties";
+import { fromForm } from "../src/plan/preview";
+import { MAPS } from "../src/forms/maps/index";
 import { latin as latinLine } from "../src/validate";
 import { printable, UNPRINTABLE } from "../src/forms/printable";
 import { writeAnswers, type FormMap, type Writer } from "../src/forms/boxes";
@@ -92,7 +95,7 @@ import { browserSeen, dollarsInWords, downPage, gatePage, holdsFee, notFoundPage
 import { ENGLISH, OWN_LANGUAGE, freshAddress, sweepInLanguages } from "../src/qa/language";
 import { landingWorkspace, planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
-import { runInNewContext } from "node:vm";
+import { runInNewContext, Script } from "node:vm";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
@@ -483,6 +486,38 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     return (downPage(page.text) === notice && is[0] === unread && sweepOk && held === null && own) || `${name}: down ${downPage(page.text)}, sent home ${sentHome(ASKED, landed)}, proof-read walled ${is[0]}, sweep ${f?.kind}/${f?.severity}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
 
+// 2026-12-25: Thailand's foreign ministry closed every embassy's site for a night and sent each page to another name of
+// the same site, maintenance-page.thaiembassy.org/, which answered 200 with the hours of the break ("System maintenance is
+// scheduled to improve performance"). Neither the words nor the address were held (the home page was on another host),
+// and the sweep called China's visa-free entry to Thailand changed, high. A site is one site under its names; a
+// country's shelf (go.th, gov.uk) is not a site, so one ministry's page that ends on another's home page is still read.
+{
+  const NOTICE = "กระทรวงการต่างประเทศ Ministry of Foreign Affairs of the Kingdom of Thailand ปิดปรับปรุงระบบชั่วคราวเพื่อเพิ่มประสิทธิภาพ ในวันที่ 25–26 ธ.ค. 2569 เวลา 22.00 – 08.00 น. (เวลาประเทศไทย) System maintenance is scheduled to improve performance. 25 DEC 2026, 22:00 hrs. – 26 DEC 2026, 08:00 hrs. (Thailand time, GMT+7)";
+  const PAD = "Copyright 2012–2024 Ministry of Foreign Affairs, Kingdom of Thailand. All rights reserved. Sri Ayudhya Road, Bangkok 10400. ".repeat(14);
+  const OTHER = "Royal Thai Embassy news, consular services, visas for foreigners, legalization and Thai passports. ".repeat(40);
+  const Q = "will be exempted from visa requirement for entry into, exit from, or transit through the Kingdom of Thailand for each single stay not exceeding thirty (30) days";
+  const ASKED = "https://hochiminh.thaiembassy.example.org/th/content/agreement-between-the-government-of-the-kingdom-of";
+  // [name, the address asked, the page's words, where the read ended, is it a page not read, is it the site's own notice]
+  const cases: [string, string, string, string, boolean, boolean][] = [
+    ["the night's break as served, on the site's other name", ASKED, `${NOTICE} ${PAD}`, "https://maintenance-page.thaiembassy.example.org/", true, true],
+    ["the same words at the page's own address", ASKED, `${NOTICE} ${PAD}`, ASKED, true, true],
+    ["sent to the site's other name with no notice at all", ASKED, OTHER, "https://maintenance-page.thaiembassy.example.org/", true, false],
+    ["sent up to the name the embassy's own sits under", ASKED, OTHER, "https://www.thaiembassy.example.org/en/", true, false],
+    ["a ministry's page that ended on another ministry's home page", "https://www.mfa.go.th/en/page/visa-exemption", OTHER, "https://www.immigration.go.th/", false, false],
+    ["the page at its own address, without the sentence", ASKED, OTHER, ASKED, false, false],
+    ["the page moved to another page of the site's other name", ASKED, OTHER, "https://consular.thaiembassy.example.org/th/content/agreement", false, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nout=[]\nfor asked,t,landed in json.load(sys.stdin):\n    m.SENT_HOME.clear()\n    if m.sent_home(asked,landed): m.SENT_HOME.add(asked)\n    out.append(bool(m.walled(t,asked)))\nprint(json.dumps(out))"], { input: JSON.stringify(cases.map(c => [c[1], c[2], c[3]])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a site's page that ended on the home page of the site's other name, or on the hours of a break, is a page not read in both readers", cases.map((c, i) => [...c, got[i]] as const), ([name, asked, t, landed, unread, notice, is]) => {
+    const proof = { id: "visa:th-cn-visa-free", url: asked, quote: Q, checked: "2026-12-24" };
+    const page = { status: 200, text: `<html><head><title>กระทรวงการต่างประเทศ</title></head><body><p>${t}</p></body></html>`, url: landed };
+    const f = sweepFinding(proof, page, "2026-12-25");
+    const sweepOk = !unread ? f?.kind === "drift" && f.severity === "high" : f?.kind === "unreachable" && f.severity === (notice ? "low" : "medium");
+    const held = sweepFinding(proof, { ...page, text: `<p>${t} ${Q}</p>` }, "2026-12-25");
+    return (downPage(page.text) === notice && is === unread && sweepOk && held === null) || `${name}: down ${downPage(page.text)}, sent home ${sentHome(asked, landed)}, proof-read walled ${is}, sweep ${f?.kind}/${f?.severity}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
+
 // 2026-12-09: the autonomy builder read its one new proof (New York City's Place of Assembly page) with proof-read.py
 // against the real log and checks files, and the script wrote a log of one entry and a checks file of one claim: every
 // other claim in the app would have abstained. A read of fewer than half the log keeps every entry it didn't read; a
@@ -567,6 +602,22 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
   rmSync(dir, { recursive: true, force: true });
   forEvery("re-read: a read of one proof, run for real, keeps every entry of the log, two ids quoting one sentence included", [["one new proof", out, checks] as const],
     ([, o, c]) => (o.length === 12 && ["f0", "kind:f0", "new"].every(id => o.some(e => e.id === id)) && Object.keys(c).length === 10) || `${o.length} entries, ${Object.keys(c).length} checks; ${run.stderr.slice(0, 200)}`);
+}
+
+// 2026-12-26: a sentence the re-read can't fetch itself (read with WebFetch or in a browser) keeps its listed day, and
+// nothing named the ones nearing the day they stop being claimed: 46 rows read in late October were due to go quiet from
+// January 16, and Henderson's had changed on its page meanwhile. The re-read names each from its 60th day, with the days
+// it has left, and the limit it counts to is the app's own.
+{
+  const day = (n: number) => new Date(Date.UTC(2026, 11, 26) - n * 864e5).toISOString().slice(0, 10);
+  const ages = [0, 1, 30, 59, 60, 61, 69, 89, 90, 120];
+  const log = [...ages.map(n => ({ id: `a${n}`, checked: day(n), found: true })), { id: "gone", checked: day(80), found: false }];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps(m.going_quiet(json.load(sys.stdin), '2026-12-26')))"], { input: JSON.stringify(log), encoding: "utf8" });
+  const got = py.status === 0 ? JSON.parse(py.stdout) as [number, string][] : null;
+  const src = readFileSync("scripts/eval/proof-read.py", "utf8"), ask = readFileSync("src/plan/ask.ts", "utf8");
+  forEvery("re-read: a sentence last seen 60 days ago or more is named with the days it has left, soonest first, and one seen since is not", [got], g =>
+    (!!g && JSON.stringify(g) === JSON.stringify([[-30, "a120"], [0, "a90"], [1, "a89"], [21, "a69"], [29, "a61"], [30, "a60"]])
+      && /def going_quiet\(log, today, warn=60, limit=90\)/.test(src) && /export const MAX_PROOF_AGE = 90;/.test(ask) && /late = going_quiet\(log, today\)\n    if late:\n        print\(/.test(src)) || (g ? JSON.stringify(g) : "no output " + py.stderr.slice(0, 200)));
 }
 
 // 2026-12-09 (night): the provisional patent row was written in src/forms/registry.ts, which is built as code, and put
@@ -1290,6 +1341,12 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const steps = readFileSync(".github/workflows/ci.yml", "utf8").split("\n").filter(l => !/^\s*#/.test(l)).join("\n"), here = readFileSync("scripts/ci-local.mjs", "utf8") + readFileSync("scripts/test-db-local.sh", "utf8");
         const files = [...new Set(steps.match(/scripts\/[\w./-]+\.(?:mjs|mts|cjs|ts|sh|py)/g) ?? [])];
         forEvery("push: every check CI calls by its file runs before a push, or says why not", files, f => here.includes(f) || (f === "scripts/buy-walk.mjs" && here.includes('"test:buy"')) || `${f} is only in ci.yml: add it to CMD or NOT_HERE in scripts/ci-local.mjs`);
+      }
+      // Dec 25: two suites were stopped half way, the files they bundle themselves into stayed at the root, and the next commit took
+      // 313,000 lines of them. Each such file is one git doesn't see.
+      {
+        const outs = [...new Set([...readFileSync("package.json", "utf8").matchAll(/--outfile=(\.[\w-]+\.mjs)/g)].map(m => m[1]))], rule = readFileSync(".gitignore", "utf8").split("\n").includes("/.*.mjs");
+        forEvery("push: what a stopped test leaves at the root is ignored", outs, f => rule || `${f} isn't ignored: a stopped run leaves it for the next git add`);
       }
       // Dec 25: on a laptop every info page's words began 16 px to the right of the logo over them, and 8 px to its left at 1024: the
       // header and the page each had a width of their own. They are one measure, at every width a header changes at.
@@ -4955,7 +5012,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
       const f = ss4(w).find(a => a.official === "irs-ss4")?.fields, v = (id: string) => f?.find(x => x.id === id)?.value ?? "";
       const box = Object.entries(BOX).find(([k]) => l16.toLowerCase().startsWith(k))?.[1];
       const wrote = linesOf("irs-ss4", { l16: v("l16") }).filter(x => x.id === "l16").map(x => x.kind === "text" ? `text:${x.v}` : x.name);
-      const want = [`topmostSubform[0].Page1[0].c1_6[${box}]`, ...(l16.startsWith("Other: ") ? [`text:${l16.slice(7)}`] : [])];
+      const want = [`topmostSubform[0].Page1[0].c1_7[${box}]`, ...(l16.startsWith("Other: ") ? [`text:${l16.slice(7)}`] : [])];
       return (v("l16") === l16 && v("l17").startsWith(l17) && JSON.stringify(wrote) === JSON.stringify(want)) || `${w}: line 16 "${v("l16")}" (${wrote.join(", ")}), line 17 "${v("l17")}"`;
     });
   forEvery("trade kinds: a licensed trade gets the NAICS code of its industry, with its 2022 title, only where the line says which (a car dealership may sell new cars or used, a medical clinic may be a doctor's office or an outpatient centre)",
@@ -5120,7 +5177,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ["Other: Legal services", "Other: Food safety consulting", "Other: Real estate photography", "Other: Insurance claims software", "Other: Wholesale club consulting", "Other: Retail marketing",
      "Other: Construction cleanup", "Other: Fitness and training", "Other: Car rental app"], irs => {
       const w = linesOf("irs-ss4", { l16: irs }), boxes = w.flatMap(x => x.kind === "check" ? [x.name] : []), text = w.flatMap(x => x.kind === "text" ? [x.v] : []);
-      return (boxes.length === 1 && boxes[0].endsWith("c1_6[11]") && text.join() === irs.replace(/^Other: /, "")) || `${irs}: ticked ${boxes.join(",")}, wrote ${text.join(",")}`; });
+      return (boxes.length === 1 && boxes[0].endsWith("c1_7[11]") && text.join() === irs.replace(/^Other: /, "")) || `${irs}: ticked ${boxes.join(",")}, wrote ${text.join(",")}`; });
   forEvery("services: a long line is read in under a second",
     ["a".repeat(200000), "consulting ".repeat(20000), "pool ".repeat(40000) + "cleaning service", "web ".repeat(50000) + "design", "律师".repeat(100000), "Marketing agency for " + "law firms and ".repeat(15000)],
     w => { const t0 = performance.now(); kindOf(w); const ms = performance.now() - t0; return ms < 1000 || `${w.slice(0, 20)}…: ${Math.round(ms)} ms`; });
@@ -6292,6 +6349,52 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   const saves = [...site, "scripts/guides.js", ...src].filter(f => { const t = readFileSync(f, "utf8"); return /rest\/v1\/(plan_requests|\$\{leads\.table\})/i.test(t); });
   forEvery("requests: every page that saves one tells the team the minute it's saved", saves, f => { const t = readFileSync(f, "utf8"); return (/functions\/v1\/intent/.test(t) && /\{ ?lead: /.test(t)) || `${f} saves a request and tells nobody which`; });
   forEvery("requests: and the pages that save one are the ones we know", ["at least seven"], () => saves.length >= 7 || `only ${saves.join(", ")}`);
+}
+
+/* 2026-12-25: a county was found by the city's name alone, so a store in Pasadena, Texas, was in Los Angeles County and one
+   in Portland, Maine, in Multnomah: on the EIN form, on the store's own line, and in what Odelia looks up. */
+{
+  const TWO: [string, string, string, string[]][] = [["Pasadena", "CA", "Los Angeles County", ["TX", "MD"]], ["Portland", "OR", "Multnomah County", ["ME", "TX"]], ["Glendale", "CA", "Los Angeles County", ["AZ", "WI"]], ["Arlington", "VA", "Arlington County", ["TX", "MA"]], ["Columbus", "OH", "Franklin County", ["GA", "IN"]],
+    ["Duluth", "GA", "Gwinnett County", ["MN"]], ["Quincy", "MA", "Norfolk County", ["IL", "WA"]], ["Henderson", "NV", "Clark County", ["NC", "KY"]], ["Fremont", "CA", "Alameda County", ["NE", "OH"]], ["Miami", "FL", "Miami-Dade County", ["OK"]], ["Dallas", "TX", "Dallas County", ["OR"]], ["Houston", "TX", "Harris County", ["MO"]], ["Austin", "TX", "Travis County", ["MN"]],
+    ["Phoenix", "AZ", "Maricopa County", ["OR"]], ["Denver", "CO", "Denver County", ["NC"]], ["Philadelphia", "PA", "Philadelphia County", ["MS"]], ["Boston", "MA", "Suffolk County", ["GA"]], ["Sacramento", "CA", "Sacramento County", ["KY"]]];
+  forEvery("counties: a city's county is its own state's, and a city of the same name in another state doesn't take it", TWO, ([c, st, county, others]) => { const own = countyOf(c, st).en; if (own !== `${county}, ${st}`) return `${c}, ${st}: ${own}`; const bad = others.filter(o => countyOf(c, o).en.includes(county)); return !bad.length || `${c}, ${bad[0]}: ${countyOf(c, bad[0]).en}`; });
+  // and the same night: every store in New York City was in New York County, which is Manhattan. Its forms say the county its ZIP code is in, and nothing before there is one
+  const AT: [string, string, string, string][] = [["New York", "NY", "11354", "Queens County"], ["New York City", "NY", "11220-1234", "Kings County"], ["Flushing", "NY", "11355", "Queens County"], ["Flushing", "NY", "", "Queens County"], ["Brooklyn", "NY", "11232", "Kings County"], ["new york", "NY", "10002", "New York County"], ["New York", "NY", "", ""], ["New York", "NY", "10463", ""], ["Bronx", "NY", "10467", "Bronx County"], ["Staten Island", "NY", "10314", "Richmond County"],
+    ["Atlanta", "GA", "30340", "DeKalb County"], ["Atlanta", "GA", "30339", "Cobb County"], ["Atlanta", "GA", "30308", "Fulton County"], ["Atlanta", "GA", "", ""], ["Dallas", "TX", "75252", ""], ["Dallas", "TX", "75201", "Dallas County"], ["Portland", "OR", "97225", "Washington County"], ["Portland", "ME", "04101", ""], ["Los Angeles", "CA", "", "Los Angeles County"], ["Washington", "DC", "20001", "District of Columbia"], ["Nowhere", "CA", "90012", ""]];
+  forEvery("counties: a city in several takes its ZIP code's, and none until it's there", AT, ([c, st, z, want]) => countyAt(c, st, z) === want || `${c}, ${st} ${z}: "${countyAt(c, st, z)}"`);
+  const line6 = (address: string) => prefill([fromForm(formById("irs-ss4")!, "2026-12-25")], { what: "Milk tea shop", where: "New York, NY", address, today: "2026-12-25" }).apps[0].fields.find(f => f.id === "l6")!.value;
+  forEvery("counties: and so does the EIN form of somebody who signs up", [["136-20 Roosevelt Ave, New York, NY 11354", "Queens County, NY"], ["136-20 Roosevelt Ave, Flushing, NY 11354", "Queens County, NY"], ["1 Mott St, New York, NY 10013", "New York County, NY"], ["", ""]], ([a, want]) => line6(a) === want || `"${a}": "${line6(a)}"`);
+}
+
+/* 2026-12-25: every office and every importer went on the SS-4 as "Retail": a "Tech office", one of the first twelve
+   businesses the free plan offers, selling "Retail goods", a medical device importer selling "Consumer goods", and a furniture importer with a furniture
+   store's NAICS code. What the line doesn't say, the owner is asked. */
+{
+  const ASKED = ["Tech office", "Office", "Head office", "Corporate headquarters", "Design office", "科技公司办公室", "駐美辦事處", "公司总部", "Importer", "Import business", "Import export company", "Medical device importer", "Tea importer", "Frozen seafood importer", "Auto parts importer", "Toy importer", "Furniture importer", "Teak furniture importer", "Importer of furniture", "Grocery importer", "进口商", "進口商", "家具进口商", "医疗器械进口商", "茶叶进口商"];
+  forEvery("kinds: an office or an importer isn't put down as a retail store on a federal form: the owner is asked", ASKED, w => { const k = kindOf(w); return (!k.irs && !k.naics && !/retail|consumer goods/i.test(k.sells)) || `${w}: ${k.irs} ${k.sells} ${k.naics?.[0] ?? ""}`; });
+  forEvery("kinds: and what names its shop, sells online, or is a trade of its own stays what it is", [["Imported wine shop", "Retail"], ["Furniture importer and showroom", "Retail"], ["Importer and online seller", "Retail"], ["进口电商", "Retail"], ["Imported cars dealership", "Retail"], ["Office supply store", "Retail"], ["Tech company", "Other: Software"], ["Dental office", "Health"], ["Law office", ""], ["Real estate office", ""], ["Warehouse", "Transportation"]] as const, ([w, want]) => { const k = kindOf(w); return (k.irs.startsWith(want) && k.key !== "unsure") || `${w}: ${k.key} ${k.irs}`; });
+}
+
+/* 2026-12-26: five agencies had revised a form we fill, the IRS its EIN form among them, and nobody knew: every night the
+   sentences we quote were read again, and never the papers we write on. `npm run forms:fresh` compares those now, and has to
+   have an address for each. And owners with no Social Security number were told, in twelve languages, that they could call
+   the IRS for an EIN, which it takes only from a company formed abroad. */
+{
+  forEvery("revisions: every form we write on has the agency's own address for its PDF, so the nightly comparison can ask for it", [...new Set([...Object.keys(MAPS), "irs-ss4", "cbp-5106"])], id => { const f = formById(id); return /^https?:\/\//.test(f?.pdf ?? (/\.pdf$/i.test(f?.url ?? "") ? f!.url : "")) || `${id}: the library has no address for its PDF`; });
+  const CALL = /\b(?:call|calls|calling|phone|telephone)\b|致电|电话|telefonisch|téléphone|τηλεφωνικά|telefono|teléfono|電話|전화|điện thoại|telefonicky|телефону/i, ABROAD = /formed (?:abroad|outside)|境外成立|境外公司|außerhalb der USA|hors des États-Unis|εκτός ΗΠΑ|fuori dagli Stati Uniti|fuera de Estados Unidos|米国外|미국 밖|ngoài Hoa Kỳ|mimo USA|за пределами США/i;
+  const irs = formById("irs-ss4")!, strings = [...["scripts/guides-answers.mts", "scripts/guides-world.mts"].flatMap(f => [...readFileSync(f, "utf8").matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(m => m[1])).filter(t => /SS-4|\bEIN\b/.test(t)), irs.how.en, irs.how.zh, irs.takes!.en, irs.takes!.zh];
+  const calls = strings.flatMap(t => t.split(/(?<=[。；])|(?<!U\.S\.)(?<=[.;·])\s+/)).filter(t => CALL.test(t));
+  forEvery("revisions: nobody is told to call the IRS for an EIN but a company formed abroad, in any language", calls, t => ABROAD.test(t) || t.slice(0, 160));
+  forEvery("revisions: and that's said in every one we write it in", [["guides", 24]], ([, n]) => calls.length >= n || `only ${calls.length} sentences say who may call`);
+}
+
+/* 2026-12-25: a `const list` beside a `function list` in site/start.js would have stopped the pay page's whole script. The
+   scripts in site/ are served as they are written, so each is read here as a browser reads it, and not run. */
+{
+  const scripts = [...readdirSync("site").filter(f => /\.js$/.test(f)).map(f => "site/" + f), "scripts/guides.js"];
+  const reads = (code: string) => { try { new Script(code); return true as const; } catch (e) { return (e as Error).message; } };
+  forEvery("site: every script a visitor's browser reads is one it can read", scripts, f => { const r = reads(readFileSync(f, "utf8")); return r === true || `${f}: ${r}`; });
+  forEvery("site: and a name used twice is caught by that", ["(() => { const list = 1; function list() {} })();"], c => reads(c) !== true || "read without a word");
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

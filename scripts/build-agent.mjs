@@ -192,7 +192,7 @@ const known = await (async () => {
   for (const [name, v] of Object.entries(k)) if (typeof v !== "string" || v.length < 100) throw new Error(`build-agent: ${name} came out as ${JSON.stringify(v).slice(0, 80)}`);
   return Object.fromEntries(Object.entries(k).map(([name, v]) => [name, JSON.stringify(v)]));
 })();
-// Odelia's server copy doesn't carry them: agent-run fetches them from the site (/app/forms/irs-fss4.pdf and
+// Odelia's server copy doesn't carry them: agent-run fetches them from the site (/app/forms/irs-fss4-2026-12.pdf and
 // cbp-5106.pdf, copies in public/forms) like every other agency PDF, which keeps the function under Supabase's 5 MB.
 const fetchedPdf = {
   name: "fetched-pdf",
