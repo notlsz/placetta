@@ -16208,6 +16208,17 @@ question has gone by": scrolled back to the top, the bar was read 700 ms later a
 others on two processors; alone it passed, 151 of 151, and CI passed on the same tree.
 Fix: where the bar should be there, the walk waits for it, 5 s at most; where it should not be, it is still read at 700 ms.
 Rule (the one of 2026-12-25, again): a check waits for the thing it reads, never for a number of milliseconds.
+## 2026-12-26: in Arabic the flag flew over the headline, and the building's sign was bare (live for a morning)
+What was wrong: on /government, /universities and /nonprofits the name on the building and the flag on its pole are laid on a picture. For a
+reader who had picked Arabic they stood 270 to 520 pixels to one side: white words on a white page, and a flag across the headline. On the
+home page's forms "100 Main St" read "Main 100".
+Why: site/locale.js turns an Arabic page around, stylesheets and all, so "left: 0" and "transform-origin: 0 0" became the other corner's; and
+a canvas writes in the direction of the page it is on. Every check of these pages was in English or Chinese.
+Fix: the corner is set on the element, where nothing turns it, and the drawing on an American form says it is left to right. The words are
+turned and leaned, never bent in depth, so they also stand on the sign in an engine that draws without it. `npm run test:who` opens all three
+in Arabic on a phone and on a computer.
+Rule: what is laid on a picture is measured from the picture, never from the page. A page with a picture is opened once in Arabic before it
+is pushed.
 ## 2026-12-26: the first box said nothing to four people in ten, and something wrong to some of the rest (live until today)
 What was wrong: 247 lines, written as people type them, were put to the box on the home page. It gave a place and a count to 41% and
 nothing at all to 40%. Some of what it did say was wrong: a shop in SoHo opened in London, "Astoria, OR" in New York; a liquor store and a
@@ -16626,3 +16637,44 @@ files, and is told "The form for 2027 isn't out yet." `npm run forms:fresh` asks
 Washington's form to Seattle, not a paper that is wrong every January.
 Rule: read what's printed on a paper before it's handed to somebody, the year first. "Is it the agency's file?" isn't "is it this
 person's?"
+
+## 2026-12-26: a long name was cut in the letter's blanks on CI's Chinese pages, and main stayed red for two pushes
+What broke: `npm run test:who` failed on CI for 2e6ba18 and eb46c03, on /government, /universities and /nonprofits in Chinese at 390px: the
+office's name and a long email address ran past the end of their blanks (`"cut":["agency","email"]`). It passed on every other machine.
+Why: the letter (site/places.js, `size`) guessed how wide the words were on a canvas that isn't in the page, set the type to that guess, and
+stopped there. A canvas outside the page doesn't know the page's language, so where a family name falls to "serif" it can choose another
+font than the blank does; CI's fonts differ that way on Chinese pages. The shrinking loop measured the blank itself only above the guess,
+and trusted the guess as its last word. Not confirmed by reading CI's fonts: the same cut was made here by telling the canvas a fifth too
+little, in English and in Chinese, and is gone with the fix.
+The fix: the guess is only where the loop begins. The blank itself is asked (`scrollWidth`) all the way down to the smallest size there is
+(9px, 16px while it is typed in), and the blanks are fitted again when a font arrives late (`loadingdone`).
+Rule: a measure taken somewhere else (a canvas, another element, an estimate) is a place to start, never the answer; the last word is the
+element that must fit. Test it by making the estimate wrong on purpose.
+Seen since in CI's own browser (Chromium build 1194, with the fonts its machine has): the faces here have optical sizes, whose letters are
+wider when they are small, so a width measured at 23px and scaled to 12 came out about a tenth too little, and English was cut on a phone
+too, on this machine as well. `npm run test:ci-local` now says when the browser here isn't the one CI runs, and how to run CI's own.
+## 2026-12-26: the door was "propped open" and looked shut (caught before it was live)
+What was wrong: each thing wrong in the inspector's kitchen is a picture laid over the clean one. Through an open door there was nothing to
+photograph, so the picture was clear there, and the shut door under it showed. Only the brick on the floor had changed, and the page would
+have told people that a shut door was open.
+Rule: a picture laid over another can add and can cover, never take away. Where something is gone, what stands behind it is drawn: the wall
+behind the extinguisher, the alley behind the door. `scripts/art/model/kitchen.py pack` says "SEEN THROUGH" when the clean room would show.
+Every one of the sixteen is looked at on the page itself, not in the renderer's output.
+
+## 2026-12-26: the kitchen's sign was blank in Arabic, and lost a letter in Safari's engine (caught before it was live)
+What was wrong: the name over the door, the word over the way out and the refrigerator's degrees are words laid on a picture, and an Arabic
+page turned them off it. In WebKit without its depth the longest name ended "Dine". At 320 wide a button ran over its panel.
+Every check here had been in Chromium, and none in Arabic. It was seen the first time the page was opened in WebKit 26 as an iPhone, and
+looking for the same thing elsewhere found it live on three pages ("the flag flew over the headline", above).
+Fix: a room has no reading direction, so its frame says `dir="ltr"`, and the words' corner is set on the elements. `npm run test:inspect`, "the
+words stand on their signs", in English, Arabic and Italian at 320, 390 and 1280.
+Rule: a page made to be opened on phones is played in the iPhone's engine before anybody is shown it (`node <playwright-core>/cli.js install
+webkit` runs it as one, thumb and all). One fault found in a new page is looked for in the ones that are live.
+
+## 2026-12-26: a check that only held on the first day (caught before it was live)
+What was wrong: `npm run test:inspect` looked for a warm refrigerator and a rat, which are in the first day's kitchen and not in the second's.
+The day it was written, day 1 was still to come, so every clock in the world said day 1. Moved to today, it went red for Tokyo and Seoul, where
+it was already tomorrow; everywhere else it would have gone red the next morning, and held main and the server functions with it.
+Fix: what is looked for is read from the day's own seven, five days are run each time, and `DAYS=40 npm run test:inspect` runs all of it as on
+a later one.
+Rule: whatever changes by itself with the date is tested on more than one date before it is pushed.

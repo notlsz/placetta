@@ -36,6 +36,16 @@
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var put = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* storage off */ } };
   var byCode = function (c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === c) return LANGS[i]; return null; };
+  /** A page made to be sent across borders (/inspect, data-speak-guest on <html>) opens in the reader's own language when it is one of
+   *  the 32 and none has been picked. It is a guess, so it isn't kept: the rest of the site stays as it was until somebody picks. */
+  function guest() {
+    var l = String((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase(), b = l.split("-")[0];
+    if (!b || b === "en" || b === "zh") return null;
+    if (b === "es") return l === "es" || l === "es-es" ? "es-ES" : "es-419";
+    b = { no: "nb", nn: "nb", tl: "fil", in: "id" }[b] || b;
+    for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code.toLowerCase().split("-")[0] === b) return LANGS[i].code;
+    return null;
+  }
   /** The picked language, else the page's: Chinese when the page is in Chinese, English otherwise. */
   function current() {
     var c = get(KEY);
@@ -43,6 +53,7 @@
     // before: its picker said 简体中文 until site/hant.js rewrote the label (2026-12-10)
     if (root.getAttribute("data-zh-script") === "hant" && /^zh/i.test(root.lang || "") && (!byCode(c) || /^zh/.test(c))) return "zh-TW";
     if (byCode(c)) return c;
+    var g = root.hasAttribute("data-speak-guest") && guest(); if (g) return g;
     return /^zh/i.test(get("placetta-lang") || root.lang || "") ? (get("placetta-zh-script") === "hant" ? "zh-TW" : "zh-CN") : "en-US";
   }
   /** Translated by this file: every language but English and Chinese. */

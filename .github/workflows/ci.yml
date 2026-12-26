@@ -218,6 +218,11 @@ jobs:
       # code on the paper the shop's own (scripts/sign-test.ts, scripts/sign-walk.mjs)
       - name: The sign by the register works in a frightened hand
         run: npm run test:sign
+      # "You're the inspector": ten years of kitchens with seven different things wrong in each, won, lost and played with a
+      # pointer, a thumb and a keyboard, in the words of the place it is played in; nothing given away before the clock
+      # starts, nothing sent, and everything big enough to tap on a small phone (scripts/inspect-test.mjs)
+      - name: One kitchen a day can be inspected anywhere
+        run: npm run test:inspect
       # every logo whole: each logo file inside its own window, and every logo on every kind of page inside its window, its
       # boxes and the screen, at five widths (scripts/logo-test.mjs; the founder's phone, 2026-12-25)
       - name: No logo is cut

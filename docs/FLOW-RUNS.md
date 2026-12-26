@@ -422,6 +422,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-26, the fixing task (16:48 UTC): CI on main was red for two pushes (2e6ba18, eb46c03), on one check, and it is
+  fixed. The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and its coverage
+  check held (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 15 schedules were late at the start (the heartbeat
+  4 h, the sentinel 2.6 h, waiting.yml 2.1 h; log-export 6.4 h a little earlier); the watch's two checks were run here.
+  CI's `app` job failed both times on `test:who`: on /government, /universities and /nonprofits in Chinese at 390px the
+  office's name and a long email address were cut in the letter's blanks. It passed here with CI's Chromium, so the
+  cause was looked for in the code: the letter set its type from a guess made on a canvas and never asked the blank
+  whether the guess fit (site/places.js). Told a fifth too little, the canvas made the same cut here in both
+  languages; the blank is now asked all the way down, and fitted again when a font comes late (lesson, row, a check in
+  `test:who` that was red before the fix). That CI's fonts are what made its guess wrong was not read on CI; its run
+  on this commit is the proof. The walk on eb46c03: sectors, agent (4,898), lessons (765 properties), home, smart,
+  edges, invariants and jurisdictions passed. The library's sources were not read again: the 04:48 run read them
+  today. Not widened: today's widening was the 00:48 run's. Before the push: types, `test:who` (99), `npm run seo`
+  twice with nothing changed, test:seo (458), 1,122 deno tests, the build and the leak test passed, then
+  `scripts/push.sh` ran CI's list. Nothing new for the founder.
 - 2026-12-26, the fixing task (04:48 UTC): sentences nobody could re-read were growing old unnamed, and the fee
   sentences had never been through the re-read; both are fixed, and the library's sources were read on the new day.
   The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and its coverage check
