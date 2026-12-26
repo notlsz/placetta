@@ -26036,5 +26036,55 @@
   "found": true,
   "sha256": "e3f53d58a8c62dbe",
   "context": "operativas, sociedades de producción rural, entre otras personas morales. costo trámite gratuito. ¿cuándo se presenta? dentro del mes siguiente al día en que se tenga la obligac"
+ },
+ {
+  "id": "line:ny-sla-rw.applicant:1",
+  "read": "https://sla.ny.gov/system/files/documents/2026/01/on-premises-instructions-nybe_12192025.pdf",
+  "quote": "If a corporation, enter the corporate name.",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "b9c21f157106450d",
+  "context": "oholic • if a partnership, enter full name of each partner. beverage license; • if a corporation, enter the corporate name. 4. persons who are police officers/police officials; • if a limited liability c"
+ },
+ {
+  "id": "line:ny-sla-rw.applicant:2",
+  "read": "https://sla.ny.gov/system/files/documents/2026/01/on-premises-instructions-nybe_12192025.pdf",
+  "quote": "If a Limited Liability Company (LLC) or Limited Partnership (LP), enter the company name.",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "b9c21f157106450d",
+  "context": "nter full name of each partner. • if a corporation, enter the corporate name. • if a limited liability company (llc) or limited partnership (lp), enter the company name. trade name • enter your dba – \"doing business as\" name. you must enter a trade "
+ },
+ {
+  "id": "line:ny-sla-rw.applicant:3",
+  "read": "https://sla.ny.gov/system/files/documents/2026/01/on-premises-instructions-nybe_12192025.pdf",
+  "quote": "You must enter a trade name if you are to be known by any name other than what is listed in",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "b9c21f157106450d",
+  "context": "enter the company name. trade name • enter your dba – \"doing business as\" name. you must enter a trade name if you are to be known by any name other than what is listed in \"applicant name.\" this is the name that your business is known by, i.e. the nam"
+ },
+ {
+  "id": "line:ny-sla-rw.applicant:4",
+  "read": "https://sla.ny.gov/system/files/documents/2026/01/on-premises-instructions-nybe_12192025.pdf",
+  "quote": "Enter the full address and county of the premises you are seeking to license",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "b9c21f157106450d",
+  "context": " assumed name filing receipt or business certificate. premises street address • enter the full address and county of the premises you are seeking to license (911 street address where applicable). rev-07/30/25 telephone number of premise"
+ },
+ {
+  "id": "line:ny-sla-rw.applicant:5",
+  "read": "https://sla.ny.gov/system/files/documents/2026/01/on-premises-instructions-nybe_12192025.pdf",
+  "quote": "Do not enter your attorney or representative's e-mail address on this line.",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "b9c21f157106450d",
+  "context": "s of the premises or an e-mail address where we can contact you, the applicant. do not enter your attorney or representative's e-mail address on this line. • all correspondence regarding this application will be sent via e-mail. • ente"
  }
 ]

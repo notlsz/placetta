@@ -408,13 +408,14 @@ item in a row on one axis, one focus per screen).
     with the business (Workspace.kept, src/keptLines.ts keepAnswered), so the next card with the same name over the same
     legal name, or the same fee for the same form over the same published fee, asks nothing and Autopilot doesn't hold on
     it; another name, a new legal name on file or a new published fee asks again. Remainder, now items 135 and 136.)
-111. The State Liquor Authority's retail wine line ("APPLICANT: Premises Street Address, Name of Applicant, Trade Name
-    (DBA), E-mail address", src/forms/lines.json) is still typed. Read the SLA's own instructions that day
-    (sla.ny.gov on-premises-instructions PDF, with its proof) for who "Name of Applicant" is (the entity or a person),
-    then put the store's address, that name, the trade name and the business email in only when Context has each one,
-    so the line is whole or untouched, as item 96's are. Settled on 2026-12-26 (09:00 run): Los Angeles County's
-    fictitious business name line ends "signed date and signature" and South Coast AQMD's two lines ask for a Fax, so
-    neither can be whole from the record; they stay a person's.
+111. (Done 2026-12-26 13:00 UTC: line 1 of the State Liquor Authority's on-premises application (ny-sla-rw, "APPLICANT:
+    Premises Street Address, Name of Applicant, Trade Name (DBA), E-mail address") is written whole from the record, as its
+    instructions (on-premises-instructions-nybe_12192025.pdf, read with curl that day) ask: the address with its county,
+    the LLC's "company name" or the corporation's "corporate name", the DBA and the business's own email (Context's
+    "Business email", never a contact's or Placetta's: "Do not enter your attorney or representative's e-mail address"),
+    in the line's order, or untouched; only while its five sentences are within 90 days (proofCurrent). A sole
+    proprietor's or each partner's name is not in the record, so those wait, now item 137. Settled the same day: Los
+    Angeles County's fictitious business name line and South Coast AQMD's two lines can't be whole from the record.)
 112. The address a line asks for in parts: "city + zip" or "city/st/zip" beside the street is written whole today
     (the store's one address string). Where the line's own order splits street and city, write them as it asks, and
     hold any line whose parts the store's address can't be read into (an address abroad, no ZIP on file).
@@ -656,7 +657,31 @@ item in a row on one axis, one focus per screen).
     nothing, because the warnings weren't in front of the owner there. Put the name or fee warning in the text that asks
     (and in the batch's list), and only then keep it, so an owner who answers from their phone isn't asked again either.
 
+137. The SLA's applicant who is a person: line 1 asks for "sole proprietor's full name" or "full name of each partner".
+    Where the business's entity fact says sole proprietor (or a partnership with its partners named in Context), put that
+    name in, read from the same instructions with their proof; a business with no entity fact stays the owner's.
+138. A business email asked for once, for every form: the SLA line and the library's other business email lines
+    ("Business E-Mail", "Email Address (for Reports & Communications)") wait on the same fact. When a form needs it and Context has none, read the connected
+    mailbox's own address or the Google Business Profile's, propose it as the business's (never the login's, never a
+    person's), and fill every open line on the owner's one yes.
 ## Log
+
+- 2026-12-26 13:00 UTC (Dec 26 8 am, Eastern), autonomy builder: the State Liquor Authority's line 1 fills itself (item
+  111; the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, "APPLICANT:
+  Premises Street Address, Name of Applicant, Trade Name (DBA), E-mail address" on every restaurant wine application
+  was typed by the owner (1 line of 4 parts a filing). Now, with an LLC or corporation on file, a DBA, a street address
+  with a ZIP and a county, and a business email in Context, prefill writes "136-20 Roosevelt Ave, Flushing, NY 11354,
+  Queens County; Lucky Leaf Tea LLC; Lucky Leaf; hello@luckyleaf.com" (0 typed), following the SLA's instructions read
+  with curl today: the county they ask for though the label doesn't, the company or corporate name, and never Placetta's
+  own address ("Do not enter your attorney or representative's e-mail address on this line"); any part missing leaves
+  the line whole to a person, and the five sentences are proofs (proof-log, proofChecks), so a changed page makes it the
+  person's again. 10 new checks in npm run test:agent (the whole file fails to build without the change; 3 fail on value),
+  and the line read into scripts/answers-lines.json. No screen changed, so no screenshots. Score 9.5: as Harvey's and
+  EliseAI's form fills compose a party block from the matter's record, per the agency's own instructions, and leave a
+  part they don't hold; a person as applicant and the email asked for once are items 137 and 138. Not on main: every
+  suite passed here but test:doors, whose landing checks fail on this machine on main's own tree too (the placeholder
+  measured 274 in 259 at 375; CI passed the same landing on d0ac343), and leaving a suite out of scripts/push.sh was
+  refused, so the commit waits on branch autonomy/item-111 for the founder or the next run to push.
 
 - 2026-12-26 09:00 UTC (Dec 26 4 am, Eastern), autonomy builder: nothing shipped but this line. Item 110 was built a
   second time here while the 05:00 run was still finishing it; that run pushed first, so this copy was dropped unpushed

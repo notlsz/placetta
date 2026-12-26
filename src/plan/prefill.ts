@@ -35,6 +35,7 @@ import { DRINKS, MEALS } from "./line";
 import { MOBILE } from "./preview";
 import { daysFromNow } from "../time";
 import { premisesParts, premisesValue } from "../premisesLine";
+import { proofCurrent } from "./ask";
 
 /** What the person told us at sign-up. Everything but what and where is optional. */
 export type Signup = {
@@ -46,6 +47,7 @@ export type Signup = {
   address?: string;          // the store's address, as typed
   brand?: string;            // the name on the sign, when they gave one
   open?: boolean;            // already open, so the reason for applying isn't a new business
+  email?: string;            // the business's own email, from Context: never a representative's (businessEmail below)
   today?: string;            // YYYY-MM-DD, for tests
 };
 /** The store's address, read from what was typed (the city and state fall back to the one line's). */
@@ -590,7 +592,45 @@ const cityLine = (a: Addr) => `${a.city}, ${a.state} ${a.zip}`;
 
 /* --------------------------------------------------------------- one line at a time */
 
-type Ctx = { legal?: string; owner?: string; brand?: string; addr: Addr | null; state: string; county?: string; kind: Kind; llc: boolean; corp: boolean; open: boolean; today: string };
+type Ctx = { legal?: string; owner?: string; brand?: string; addr: Addr | null; state: string; county?: string; kind: Kind; llc: boolean; corp: boolean; open: boolean; today: string; email?: string };
+
+/** The business's own email for a line that asks for it, or nothing: the State Liquor Authority's instructions say "Do
+ *  not enter your attorney or representative's e-mail address on this line", and Placetta, filing for the business, is
+ *  its representative, so an address of ours is never the business's (docs/AUTONOMY.md item 111, 2026-12-26). */
+export function businessEmail(v: string | undefined): string | undefined {
+  const e = String(v ?? "").trim();
+  return /^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(e) && !/@(\w+\.)*placetta\.com$/i.test(e) ? e : undefined;
+}
+
+/** The business's email as Context keeps it ("Business email", "Email"), never a contact person's or an owner's. */
+export const emailOf = (facts: { label: { en: string }; value: { en: string } }[] | undefined) =>
+  businessEmail((facts ?? []).find(f => /^(business )?e-?mail( address)?$/i.test(f.label.en.trim()) && businessEmail(f.value.en))?.value.en);
+
+/** New York's State Liquor Authority, line 1 of the on-premises application (ny-sla-rw): "APPLICANT: Premises Street
+ *  Address, Name of Applicant, Trade Name (DBA), E-mail address", read in its instructions on 2026-12-26
+ *  (on-premises-instructions-nybe_12192025.pdf): the address "and county of the premises", for an LLC "the company name"
+ *  and for a corporation "the corporate name" (a sole proprietor's or each partner's name otherwise, which the record
+ *  doesn't say), the DBA "if you are to be known by any name other than what is listed in applicant name", and "the
+ *  e-mail address of the premises or an e-mail address where we can contact you, the applicant". Whole from the record,
+ *  in the line's order, or untouched: a box half filled reads as filled. */
+const SLA_APPLICANT = /^(line [\w.-]+:\s*)?applicant: premises street address, name of applicant, trade name \(dba\), e-mail address$/;
+const SLA_INSTRUCTIONS = "https://sla.ny.gov/system/files/documents/2026/01/on-premises-instructions-nybe_12192025.pdf";
+/** The instructions' own sentences the line is filled by, each re-read with the rest (scripts/eval/proof-dump.ts): the
+ *  line is written only while every one was seen within 90 days (src/plan/ask.ts proofCurrent), so a changed page
+ *  leaves it to a person. */
+export const SLA_APPLICANT_PROOF = [
+  "If a corporation, enter the corporate name.",
+  "If a Limited Liability Company (LLC) or Limited Partnership (LP), enter the company name.",
+  "You must enter a trade name if you are to be known by any name other than what is listed in",
+  "Enter the full address and county of the premises you are seeking to license",
+  "Do not enter your attorney or representative's e-mail address on this line.",
+].map(quote => ({ read: SLA_INSTRUCTIONS, quote }));
+function slaApplicant(c: Ctx): Answer {
+  const a = c.addr, name = c.llc || c.corp ? c.legal : undefined;
+  if (!a?.street || !a.zip || !c.county || !name || !c.brand || !c.email) return null;
+  if (!SLA_APPLICANT_PROOF.every(p => proofCurrent(p, c.today))) return null;
+  return { v: [`${fullAddress(a)}, ${c.county}`, name, c.brand, c.email].join("; ") };
+}
 type Answer = { v: string; na?: boolean } | null;
 const usDate = (iso: string) => `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)}`;
 
@@ -672,6 +712,7 @@ function line(f: FormField, c: Ctx, form = ""): Answer {
   const l = f.label.en.toLowerCase().replace(/\s+/g, " ").trim();
   const ctx = `${f.id} ${f.line} ${f.label.en}`.toLowerCase();
   const a = c.addr, legal = c.legal, owner = c.owner;
+  if (SLA_APPLICANT.test(l)) return slaApplicant(c);
   const exact = EXACT.get(l);
   if (exact) {
     const v = exact === "entity" ? (c.llc || c.corp ? legal : undefined) : exact === "licensee" ? legal || owner : exact === "name" ? c.brand || legal : exact === "brand" ? c.brand : exact === "owner" ? owner
@@ -811,7 +852,7 @@ export function prefill(apps: Application[], s: Signup): Prefilled {
     brand: brandIn && brandIn.toLowerCase() !== legal.toLowerCase() ? brandIn : undefined,
     addr, state: where.state, county: /County|District/.test(county) ? county.replace(/,\s*[A-Z]{2}$/, "") : undefined,
     kind: kindOf(s.what), llc: /\b(l\.?l\.?c\.?|limited liability company)$/i.test(legal), corp: /\b(inc\.?|incorporated|corp\.?|corporation)$/i.test(legal),
-    open: !!s.open, today,
+    open: !!s.open, today, email: businessEmail(s.email),
   };
   // a name for a company that doesn't exist yet goes on the papers that form it, with the ending the state wants, and on
   // nothing else: the IRS and the tax offices take the name as registered

@@ -9,7 +9,7 @@ import { closedAnswer, closedOnto } from "../src/placesClosed";
 import { lineAnswer, addressAnswer, addressSaid, contactAnswer, contactClean, contactSaid, contactSet } from "../src/storeContact";
 import { preflight } from "../src/smart";
 import { premisesParts, premisesValue } from "../src/premisesLine";
-import { prefill } from "../src/plan/prefill";
+import { emailOf, prefill } from "../src/plan/prefill";
 import { formById } from "../src/forms/registry";
 import type { Approval, Workspace } from "../src/model";
 
@@ -495,4 +495,18 @@ function premisesTests(ok: Ok, eq: Eq, w: Workspace, lib: (label: string, value?
   eq(bb?.value, "1450 Ala Moana Blvd, Honolulu, HI 96814; Lucky Leaf", "BB-1's line takes the address and the name, not the address alone");
   const acp = prefill([form("ac-plan-check")] as never, { ...signup, where: "Oakland, CA", address: "1 Broadway, Oakland, CA 94607" }).apps[0].fields.find(x => /phone$/.test(x.label.en));
   eq(acp?.value, "", "a line that also asks for the phone, which the signup doesn't give, stays empty");
+
+  // the State Liquor Authority's line 1 (item 111, its instructions read 2026-12-26): address and county, the company's
+  // name, the DBA and the business's own email, in the line's order, or nothing
+  const sla = (o: Partial<typeof signup> & { email?: string }) => prefill([form("ny-sla-rw")] as never, { ...signup, where: "Flushing, NY", address: "136-20 Roosevelt Ave, Flushing, NY 11354", ...o }).apps[0].fields.find(x => x.id === "applicant")?.value;
+  eq(sla({ email: "hello@luckyleaf.com" }), "136-20 Roosevelt Ave, Flushing, NY 11354, Queens County; Lucky Leaf Tea LLC; Lucky Leaf; hello@luckyleaf.com", "SLA line 1 whole from the record, with the county the instructions ask for");
+  eq(sla({ email: "hello@luckyleaf.com", legal: "Lucky Leaf Tea Inc." }), "136-20 Roosevelt Ave, Flushing, NY 11354, Queens County; Lucky Leaf Tea Inc.; Lucky Leaf; hello@luckyleaf.com", "a corporation's name is the corporate name");
+  eq(sla({}), "", "no business email on file: the line stays the owner's, not three parts of four");
+  eq(sla({ email: "odelia@placetta.com" }), "", "never Placetta's address: the instructions forbid a representative's email");
+  eq(sla({ email: "hello@luckyleaf.com", legal: "", planned: "" }), "", "no company on file: a sole proprietor's or each partner's name isn't in the record");
+  eq(sla({ email: "hello@luckyleaf.com", brand: "" }), "", "no trade name given: the line waits rather than guess the DBA");
+  eq(sla({ email: "hello@luckyleaf.com", address: "Roosevelt Ave, Flushing" }), "", "no street number: nothing");
+  eq(sla({ email: "hello@luckyleaf.com", today: "2027-06-01" }), "", "fail closed: once the instructions' sentences are 90 days unread, the line is a person's again");
+  eq(emailOf([{ label: B("Business email", "企业邮箱"), value: B("hello@luckyleaf.com", "hello@luckyleaf.com") }]), "hello@luckyleaf.com", "Context's business email is the business's");
+  eq(emailOf([{ label: B("Contact email", "联系邮箱"), value: B("lawyer@firm.com", "lawyer@firm.com") }]), undefined, "a contact's email is never the business's");
 }

@@ -456,6 +456,7 @@
  "ny-dtf-17.naics": "Principal and secondary NAICS codes = 722515 Snack and Nonalcoholic Beverage Bars",
  "ny-dtf-17.physical": "Physical address = 100 Main St, City, ST ZIP",
  "ny-dtf-17.status": "Reason for applying = New business",
+ "ny-sla-rw.applicant": "APPLICANT: Premises Street Address, Name of Applicant, Trade Name (DBA), E-mail address = 100 Main St, City, ST ZIP, The County; Legal Name; Sign Name; owner@signname.com",
  "nyc-cb-notice.street_address": "Street Address of Establishment = 100 Main St, City, ST ZIP",
  "nyc-cb-notice.trade_name": "Trade Name (if any) = Sign Name",
  "nyc-co.address": "Property address (house number, street, borough) = 100 Main St, City, ST ZIP",

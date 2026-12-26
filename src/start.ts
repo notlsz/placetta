@@ -19,7 +19,7 @@ import { carryForward, renewalName } from "./renewCarry";
 import { runway, type RunwayItem } from "./runway";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, countryOf, handling, visaCountryName, visaRoutes, visitNeed, type Purpose, type VisaOption, type VisitNeed } from "./visas";
 import { visaFree } from "./visas/sell";
-import { FROM_SIGNUP, parseAddress, prefill, type Signup } from "./plan/prefill";
+import { emailOf, FROM_SIGNUP, parseAddress, prefill, type Signup } from "./plan/prefill";
 import { proofCurrent } from "./plan/ask";
 import { WORLD_COUNTRIES } from "./visas/countries";
 
@@ -323,7 +323,7 @@ function signupOf(w: Workspace, today: string): Signup {
   const owner = w.facts.find(f => /^owner|responsible|^contact name/i.test(f.label.en) && !isBlank(f.value.en) && !/^you\b/i.test(f.value.en) && !/•/.test(f.value.en));
   return {
     what: fact(w, /what you sell|activity|business type|products/i)?.value.en ?? "", where: m ? `${m[1]}, ${m[2]}` : "",
-    legal: named(w, LEGAL_NAME)?.value.en, owner: owner?.value.en, address: address || undefined, brand: w.business?.en, today,
+    legal: named(w, LEGAL_NAME)?.value.en, owner: owner?.value.en, address: address || undefined, brand: w.business?.en, email: emailOf(w.facts), today,
   };
 }
 

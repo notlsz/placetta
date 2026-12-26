@@ -13,6 +13,7 @@ import { DECLARES, SILENT } from "../../src/forms/esign";
 import { BILLED_LATER } from "../../src/forms/billLater";
 import { HIRE_REPORT, SOONER } from "../../src/newHireReport";
 import { ACCOUNT_READS, NJ_FORMATION_OPEN } from "../../supabase/functions/file/accounts";
+import { SLA_APPLICANT_PROOF } from "../../src/plan/prefill";
 const out: { id: string; read: string; quote: string; lacks?: string }[] = [];
 for (const f of FORMS) if (f.proof) out.push({ id: f.id, read: f.proof.read, quote: f.proof.quote });
 // a renewal rule read on the agency's own page (OfficialForm.renewsProof)
@@ -30,6 +31,8 @@ for (const [st, d] of Object.entries(HIRE_REPORT)) out.push({ id: `new-hire:${st
 out.push({ id: "new-hire:sooner", read: SOONER.read, quote: SOONER.quote });
 // who makes a portal's account, or that it files without one (supabase/functions/file/accounts.ts)
 for (const [k, d] of Object.entries({ ...ACCOUNT_READS, "nj-formation-open": NJ_FORMATION_OPEN })) out.push({ id: `account:${k}`, read: d.read, quote: d.quote });
+// how a form's line is filled from the record, by the agency's own instructions (src/plan/prefill.ts)
+SLA_APPLICANT_PROOF.forEach((p, i) => out.push({ id: `line:ny-sla-rw.applicant:${i + 1}`, read: p.read, quote: p.quote }));
 // the company filings' processing times, expedite tiers, agent rules and reports (src/forms/entities.ts)
 out.push(...speedSources(FORMS));
 // what differs by kind of food business (src/forms/kinds.ts)

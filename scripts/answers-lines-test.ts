@@ -17,7 +17,7 @@ for (const f of FORMS) {
   if (!a.fields.length) continue;
   // the company with a name on its sign and without one, an LLC and a corporation, a shop that serves and a factory
   for (const what of ["Milk tea shop", "Packaging factory", "AI startup (C-corp)"]) for (const legal of ["Legal Name LLC", "Legal Name Inc."]) for (const brand of ["", "Sign Name"])
-    for (const x of prefill([{ ...a, fields: a.fields.map(y => ({ ...y })) }], { what, where: `${city}, ${st}`, legal, owner: "Owner Name", address: `100 Main St, ${city}, ${st} ${zip}`, brand, today: TODAY }).apps[0].fields) {
+    for (const x of prefill([{ ...a, fields: a.fields.map(y => ({ ...y })) }], { what, where: `${city}, ${st}`, legal, owner: "Owner Name", address: `100 Main St, ${city}, ${st} ${zip}`, brand, email: "owner@signname.com", today: TODAY }).apps[0].fields) {
       const v = String(x.value ?? "").trim(); if (!v || v === "By hand") continue;
       const said = v.replaceAll(city, "City").replace(zip, "ZIP").replace(`, ${st} `, ", ST ").replaceAll(" LLC", "").replaceAll(" Inc.", "").replace(/[A-Z][a-z]+(-Dade)? County/, "The County"), k = `${f.id}.${x.id}`, had = now[k];
       const label = x.label.en.replace(/^(Line [\w.-]+|[^:]{1,40}): /, "");

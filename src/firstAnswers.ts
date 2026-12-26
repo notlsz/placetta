@@ -8,7 +8,7 @@ import { audit, calledByLine, isBlank } from "./core";
 import { BY_HAND } from "./guard";
 import type { Application, Fact, Workspace } from "./model";
 import { doesFor } from "./approvalRoute";
-import { FROM_SIGNER, FROM_SIGNUP, parseAddress, prefill, putUp } from "./plan/prefill";
+import { emailOf, FROM_SIGNER, FROM_SIGNUP, parseAddress, prefill, putUp } from "./plan/prefill";
 import { previewPlan, type PreviewPlan } from "./plan/preview";
 import { cityRules, lineName, PLANNED, planRecord, slug, stateNamed } from "./plan/start";
 import { placeOf, townOf, unsureOf } from "./plan/town";
@@ -75,7 +75,7 @@ export function withAnswers(ws: Workspace, a: Answers): Workspace {
   // a line an earlier answer wrote is written again from the answers as they are now, so a corrected name is corrected on
   // every form; a line someone typed or read from a document is never touched, nor a form that has left for its agency
   const open = apps.filter(x => !SENT.has(x.status)).map(x => ({ ...x, fields: x.fields.map(f => (f.from && OURS.has(f.from.en) ? { ...f, value: "", from: undefined } : f)) }));
-  const p = prefill(open, { what: fp.what, where: at0.where, legal, planned, owner, address, brand: brandOf(ws), open: store?.stage === "open" });
+  const p = prefill(open, { what: fp.what, where: at0.where, legal, planned, owner, address, brand: brandOf(ws), open: store?.stage === "open", email: emailOf(ws.facts) });
   const r = { ...p, apps: apps.map(x => p.apps.find(y => y.id === x.id) ?? x) };
   const ids = new Set(r.apps.map(x => x.id));
   // its card goes up once: not again beside the one that's up, after someone put it away, or for a form already sent
