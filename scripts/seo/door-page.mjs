@@ -112,7 +112,7 @@ export function doorBody(l, lang) {
 <ul>${Object.values(SOURCES).map(x => { const i = x.name.indexOf(","), who = x.name.slice(0, i), what = x.name.slice(i + 1).trim(); return `<li lang="en"><a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(what)}</b><span>${esc(who)}</span></a></li>`; }).join("")}</ul></div></section>
 <section class="gv-sec pl dg-faq" id="faq"><div class="gv-w gv-split"><div class="gv-split-h"><h2>${t.faqH}</h2></div>
 <div class="gv-faq-g">${t.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></div></section>
-<section class="gv-sec pl dg-end"><div class="gv-w"><div class="dg-last"><div><h2>${t.endH}</h2><p>${t.endP}</p><p class="dg-go"><a class="gv-btn" href="/start" data-track="door_end">${t.endA}</a></p></div><div class="dg-has"><p>${t.endL}</p><ul>${ISSUED.map(p => `<li>${OK}<span>${put(PAPERS[p].name, l)}</span></li>`).join("")}</ul></div></div></div></section>`;
+<section class="gv-sec pl dg-end"><div class="gv-w"><div class="dg-last"><div><h2>${t.endH}</h2><p>${t.endP}</p><p class="dg-go"><a class="gv-btn" href="/start" data-track="door_end">${t.endA}</a><a class="gv-btn gv-ghost" href="${{ en: "/inspect", zh: "/zh/inspect", hant: "/zh-hant/inspect" }[lang]}" data-track="door_inspect">${zh ? "当一分钟检查员" : "Be the inspector for a minute"}</a></p></div><div class="dg-has"><p>${t.endL}</p><ul>${ISSUED.map(p => `<li>${OK}<span>${put(PAPERS[p].name, l)}</span></li>`).join("")}</ul></div></div></div></section>`;
 }
 
 export const DOOR_CSS = `/* /door, built by scripts/seo/door-page.mjs: don't edit here. The page's own layout, on the parts it shares with

@@ -49,7 +49,7 @@
 <link rel="stylesheet" href="/fonts/fonts-zh.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=cfac21e98d">
+<link rel="stylesheet" href="/landing.css?v=cf92e31490">
 <!-- on a phone the serif (273 KB, two files) is asked for once the first screen is drawn, not in a race with it: until
      site/late.js marks the page (html.fl) the headings are set in the serif's stand-ins, which keep its line breaks, so
      nothing moves when it arrives (docs/LESSONS.md, 2026-12-12). Wider screens preload it and are not held. Without
@@ -346,6 +346,7 @@ body .edge + .vdemo{margin-top:56px!important}
       <h2 class="h2" id="dhH" data-i18n="dh.h">检查员来了，<br>您却不在店里。</h2>
       <p class="sub" data-i18n="dh.p">把这张标牌贴在收银台旁。谁当班，谁扫一扫：手机会一步步告诉他怎么做，替他说英文，再打给您。</p>
       <p class="dh-go"><a class="btn b-ink" href="/zh/door" data-track="home_door" data-i18n="dh.a">制作我的标牌</a><span data-i18n="dh.t">点点看，这部手机能用。</span></p>
+      <p class="dh-play"><a class="howtry" href="/zh/inspect" data-track="home_inspect"><span data-i18n="dh.i">也可以当一分钟检查员</span><span aria-hidden="true">→</span></a></p>
     </div>
     <div class="dh-stage"><picture><source media="(min-width:640px)" srcset="/img/door/sign.webp"><img class="dh-sign" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="816" height="1056" loading="lazy" decoding="async" draggable="false"></picture><div class="dh-phone" role="group" aria-label="一部可以操作的手机：员工扫码后看到的画面" data-i18n-aria="dh.ph"><div class="dh-screen" data-door data-private></div></div></div>
   </div>
@@ -677,7 +678,7 @@ body .edge + .vdemo{margin-top:56px!important}
       <div class="flinks">
         <div class="pair">
           <div class="col"><a href="/how-it-works" data-sec="how" data-i18n="nav.how">运作方式</a><a href="/customers" data-i18n="nav.cases">客户案例</a><a href="/faq" data-sec="faq" data-i18n="nav.faq">常见问题</a><a href="/trip/" data-i18n="foot.trip">机票和酒店</a></div>
-          <div class="col"><a href="/zh/pricing" data-sec="pricing" data-i18n="foot.pricing">价格</a><a href="/zh/open-store-usa" data-i18n="foot.store">美国开店</a><a href="/zh/us-trademark" data-i18n="foot.tm">美国商标注册</a><a href="/visas/united-states" data-i18n="foot.l1">L1签证</a><a href="/guides/" data-i18n="foot.guides">执照指南</a><a href="/door" data-i18n="foot.door">检查员来了怎么办</a><a href="/about.html" data-i18n="foot.about">关于我们</a><a href="/zh/why" data-i18n="foot.why">为什么是快哉</a><a href="/government.html" data-i18n="foot.gov">政务版</a><a href="/universities" data-i18n="foot.uni">高校版</a><a href="/nonprofits" data-i18n="foot.np">公益版</a><a href="/visas" data-i18n="foot.visas">旅行签证</a><a href="privacy.html" data-legal="privacy.html" data-i18n="foot.privacy">隐私政策</a><a href="terms.html" data-legal="terms.html" data-i18n="foot.terms">服务条款</a></div>
+          <div class="col"><a href="/zh/pricing" data-sec="pricing" data-i18n="foot.pricing">价格</a><a href="/zh/open-store-usa" data-i18n="foot.store">美国开店</a><a href="/zh/us-trademark" data-i18n="foot.tm">美国商标注册</a><a href="/visas/united-states" data-i18n="foot.l1">L1签证</a><a href="/guides/" data-i18n="foot.guides">执照指南</a><a href="/door" data-i18n="foot.door">检查员来了怎么办</a><a href="/inspect" data-i18n="foot.insp">你是检查员</a><a href="/about.html" data-i18n="foot.about">关于我们</a><a href="/zh/why" data-i18n="foot.why">为什么是快哉</a><a href="/government.html" data-i18n="foot.gov">政务版</a><a href="/universities" data-i18n="foot.uni">高校版</a><a href="/nonprofits" data-i18n="foot.np">公益版</a><a href="/visas" data-i18n="foot.visas">旅行签证</a><a href="privacy.html" data-legal="privacy.html" data-i18n="foot.privacy">隐私政策</a><a href="terms.html" data-legal="terms.html" data-i18n="foot.terms">服务条款</a></div>
         </div>
         <div class="col w"><button type="button" data-open="footer" data-i18n="cta.plan">免费开始</button><a href="/app/" data-i18n="nav.login">登录</a><a href="mailto:support@placetta.com">support@placetta.com</a><span data-i18n="foot.wechat">微信</span></div>
       </div>
@@ -766,7 +767,7 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<link rel="preload" as="script" href="/landing.js?v=8190733afe" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/landing.js?v=d7a945dd61" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/crew.js?v=36c99f8ad9" fetchpriority="low" data-late>
 <script defer src="/wall.js?v=01503d804d"></script>
 <script defer src="/fill.js?v=1ba6cd96fb"></script>

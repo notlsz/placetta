@@ -16653,3 +16653,28 @@ element that must fit. Test it by making the estimate wrong on purpose.
 Seen since in CI's own browser (Chromium build 1194, with the fonts its machine has): the faces here have optical sizes, whose letters are
 wider when they are small, so a width measured at 23px and scaled to 12 came out about a tenth too little, and English was cut on a phone
 too, on this machine as well. `npm run test:ci-local` now says when the browser here isn't the one CI runs, and how to run CI's own.
+## 2026-12-26: the door was "propped open" and looked shut (caught before it was live)
+What was wrong: each thing wrong in the inspector's kitchen is a picture laid over the clean one. Through an open door there was nothing to
+photograph, so the picture was clear there, and the shut door under it showed. Only the brick on the floor had changed, and the page would
+have told people that a shut door was open.
+Rule: a picture laid over another can add and can cover, never take away. Where something is gone, what stands behind it is drawn: the wall
+behind the extinguisher, the alley behind the door. `scripts/art/model/kitchen.py pack` says "SEEN THROUGH" when the clean room would show.
+Every one of the sixteen is looked at on the page itself, not in the renderer's output.
+
+## 2026-12-26: the kitchen's sign was blank in Arabic, and lost a letter in Safari's engine (caught before it was live)
+What was wrong: the name over the door, the word over the way out and the refrigerator's degrees are words laid on a picture, and an Arabic
+page turned them off it. In WebKit without its depth the longest name ended "Dine". At 320 wide a button ran over its panel.
+Every check here had been in Chromium, and none in Arabic. It was seen the first time the page was opened in WebKit 26 as an iPhone, and
+looking for the same thing elsewhere found it live on three pages ("the flag flew over the headline", above).
+Fix: a room has no reading direction, so its frame says `dir="ltr"`, and the words' corner is set on the elements. `npm run test:inspect`, "the
+words stand on their signs", in English, Arabic and Italian at 320, 390 and 1280.
+Rule: a page made to be opened on phones is played in the iPhone's engine before anybody is shown it (`node <playwright-core>/cli.js install
+webkit` runs it as one, thumb and all). One fault found in a new page is looked for in the ones that are live.
+
+## 2026-12-26: a check that only held on the first day (caught before it was live)
+What was wrong: `npm run test:inspect` looked for a warm refrigerator and a rat, which are in the first day's kitchen and not in the second's.
+The day it was written, day 1 was still to come, so every clock in the world said day 1. Moved to today, it went red for Tokyo and Seoul, where
+it was already tomorrow; everywhere else it would have gone red the next morning, and held main and the server functions with it.
+Fix: what is looked for is read from the day's own seven, five days are run each time, and `DAYS=40 npm run test:inspect` runs all of it as on
+a later one.
+Rule: whatever changes by itself with the date is tested on more than one date before it is pushed.
