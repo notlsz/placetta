@@ -933,3 +933,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | 2026-12-25: a business with two stores has two addresses, and one of them is read to 911 | Browser | `scripts/fit-check.mjs`, "door-now" (the choice of store comes first on a business with two) |
 | 2026-12-25: a check that used two rulers on one phone (caught before it was live) | Browser | `scripts/fit-check.mjs --align`, page "door": the phone is shown at four fifths of its size there, and passes at 375 to 1440 |
 | 2026-12-25: a page eight pixels off the edges of every other (caught before it was live) | Browser | `npm run test:sign`, "every section starts on the header's edge": /door in three languages at 320 to 1600 |
+| 2026-12-25: sixty pictures where one would do, and no room left for a new page (caught before the push) | Suite | `npm run test:host`, "a build is about N files of the 20,000 the host takes" |

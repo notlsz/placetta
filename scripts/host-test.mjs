@@ -83,10 +83,13 @@ ok(say.length >= 18 && say.every((m) => m[2].length > 5 && m[3].length > 1) && [
 /* 5. the host takes a number of files, not only a size (docs/LESSONS.md, 2026-12-25). Over it, nothing goes live; near it,
       the last version's files don't fit and a push breaks the app for whoever has it open. What a build holds is what is in
       site/ once the guides are built, public/, the opening orders, and what its later steps add: the PDF reader's files, the
-      app's code, the pull list, the Markdown copies and the travel page (529 on 2026-12-25, `npm run build` less the rest). */
-const LATER = 529, NEEDS = 120;   // the app's own code is 108 files, and all of them can change at once
+      app's code, the pull list and the travel page (456 on 2026-12-25, `npm run build` less the rest), and a Markdown copy of
+      each page a search engine may list, counted here so that a new page brings its own (scripts/agent-ready.mjs). */
+const SITE = new URL("../site/", import.meta.url), NEEDS = 120;   // the app's own code is 110 files, and all of them can change at once
+const COPIES = readdirSync(SITE, { recursive: true }).map(String).filter((p) => p.endsWith(".html") && !/^(guides|visas)\//.test(p)).filter((p) => { const h = readFileSync(new URL(p, SITE), "utf8"); return /<link rel="canonical" href="https:\/\/www\.placetta\.com/.test(h) && !/<meta name="robots" content="[^"]*noindex/i.test(h); }).length;
+const LATER = 456 + COPIES;
 const files = (d) => (existsSync(new URL("../" + d, import.meta.url)) ? readdirSync(new URL("../" + d, import.meta.url), { recursive: true, withFileTypes: true }).filter((x) => x.isFile()).length : 0);
 if (files("site/guides") > 10_000) { const n = files("site") + files("public") + files("opening-orders") + LATER, room = LIMIT - 20 - n;
-  ok(room >= NEEDS, `a build is about ${n.toLocaleString("en")} files of the ${LIMIT.toLocaleString("en")} the host takes: ${room} places for the version it replaces, which needs ${NEEDS}`, "put two files in one that is read anyway, before adding one a city, a form or a language (docs/LESSONS.md, 2026-12-25)");
+  ok(room >= NEEDS, `a build is about ${n.toLocaleString("en")} files (${COPIES} of them Markdown copies) of the ${LIMIT.toLocaleString("en")} the host takes: ${room} places for the version it replaces, which needs ${NEEDS}`, "put two files in one that is read anyway, before adding one a city, a form or a language (docs/LESSONS.md, 2026-12-25)");
 } else console.log("skip how many files a build holds: the guides aren't built here (npm run guides:build)");
 console.log(bad ? `${bad} failed` : "all passed"); process.exit(bad ? 1 : 0);

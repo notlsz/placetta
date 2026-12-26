@@ -2040,13 +2040,21 @@ if (!RM) setInterval(() => { rIdx = (rIdx + 1) % CH.length; paintRot(); }, 2000)
 
 const XPG = [[["Government and academia", "政府與學術界"], [["U.S. FDA", "美國食品藥品監督管理局"], ["Harvard University", "哈佛大學"], ["MIT", "麻省理工學院"], ["University of Pennsylvania", "賓夕法尼亞大學"], ["Princeton University", "普林斯頓大學"], ["Stanford University", "斯坦福大學"]]], [["Customs", "海關"], [["U.S. Customs and Border Protection", "美國海關與邊境保護局"], ["Mexico's National Customs Agency (ANAM)", "墨西哥國家海關署（ANAM）"], ["EU Customs Union (DG TAXUD)", "歐盟關稅同盟（DG TAXUD）"]]], [["AI and technology", "人工智能與科技"], [["OpenAI", "OpenAI"], ["Google", "谷歌"], ["Amazon", "亞馬遜"], ["Huawei", "華為"], ["TikTok", "TikTok"], ["NVIDIA", "英偉達"], ["Tesla", "特斯拉"], ["TSMC", "臺積電"]]], [["Trading and finance", "交易與金融"], [["Jane Street", "簡街資本"], ["Citadel", "城堡投資"], ["Hudson River Trading", "哈德遜河交易"], ["Optiver", "澳帝華"], ["Renaissance Technologies", "文藝復興科技"], ["Goldman Sachs", "高盛"], ["J.P. Morgan", "摩根大通"], ["Blackstone", "黑石集團"]]], [["Consumer, health and logistics", "消費、醫療與物流"], [["Walmart", "沃爾瑪"], ["Costco", "開市客"], ["Johnson & Johnson", "強生"], ["DHL", "DHL"], ["Maersk", "馬士基"]]]];
 /* experts tapestry: company names with the advisors' portraits woven in, each portrait pixelated until hovered */
-const XPN = 60, xpImgs = [], xpPx = [7, 11, 18, 32, 64];
+const XPN = 60, xpFaces = [], xpWait = [], xpPx = [7, 11, 18, 32, 64];
 let xpNear = !("IntersectionObserver" in window), xpQ = [];
 if (!xpNear) { const xpEl = document.getElementById("experts"); if (!xpEl) xpNear = true; else { const xio = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { xio.disconnect(); xpNear = true; xpQ.splice(0).forEach(a => xpDraw(...a)); } }, {rootMargin: "1200px 0px"}); xio.observe(xpEl); } }
-function xpImg(k){ if (!xpImgs[k]) { const im = new Image(); im.decoding = "async"; im.src = "media/people/advisor-" + (k + 1) + ".jpg"; xpImgs[k] = im; } return xpImgs[k]; }
+// the sixty portraits are one picture, eight across, 128px each (scripts/people/sheet.py); cut apart once, so none takes a
+// pixel from its neighbour. Calls back when they are there.
+function xpSheet(fn){
+  if (xpFaces.length) return fn();
+  if (xpWait.push(fn) > 1) return;
+  const im = new Image(); im.decoding = "async";
+  im.onload = () => { for (let k = 0; k < XPN; k++) { const c = document.createElement("canvas"); c.width = c.height = 128; c.getContext("2d").drawImage(im, k % 8 * 128, (k >> 3) * 128, 128, 128, 0, 0, 128, 128); xpFaces[k] = c; } xpWait.splice(0).forEach(f => f()); };
+  im.src = "media/people/advisors.webp";
+}
 function xpDraw(cv, k, px){
   if (!xpNear) { xpQ.push([cv, k, px]); return; }
-  const im = xpImg(k); if (!im.complete || !im.naturalWidth) { im.addEventListener("load", () => xpDraw(cv, k, cv._px || px), {once: true}); return; }
+  const im = xpFaces[k]; if (!im) { xpSheet(() => xpDraw(cv, k, cv._px || px)); return; }
   const S = cv.width, g = cv.getContext("2d"), t = xpDraw.tmp || (xpDraw.tmp = document.createElement("canvas")), tg = t.getContext("2d");
   cv._px = px;
   if (px >= S) { g.imageSmoothingEnabled = true; g.drawImage(im, 0, 0, S, S); return; }
@@ -2084,23 +2092,24 @@ function renderXp(){
 (function xpWallInit(){
   const cv = document.getElementById("xpWall"); if (!cv) return;
   const g = cv.getContext("2d"), ims = [], tiles = [], mk = document.createElement("canvas"), mg = mk.getContext("2d", {willReadFrequently: true});
-  let W = 0, H = 0, dpr = 1, run = false, t0 = performance.now(), loaded = 0, cols = 80, rows = 28, cell = 15, sc = 1, offX = 0, offY = 0;
+  let W = 0, H = 0, dpr = 1, run = false, t0 = performance.now(), cols = 80, rows = 28, cell = 15, sc = 1, offX = 0, offY = 0;
   // the still whale is drawn once at 4x the cell grid; each frame its rear columns are shifted up and down along a
   // travelling wave and the result is box-filtered down to one pixel per cell
   const SS = 4, st = document.createElement("canvas"), sg = st.getContext("2d"), bt = document.createElement("canvas"), bg = bt.getContext("2d"),
     hf = document.createElement("canvas"), hg = hf.getContext("2d");
-  // each portrait is pre-scaled once to the exact device-pixel size of a tile (halving step by step from the 512px
-  // original, so it stays crisp), and drawn on whole pixels: no resampling at draw time, so no blur
+  // each portrait is pre-scaled once to the exact device-pixel size of a tile (halving step by step from the sheet's
+  // 128px, so it stays crisp), and drawn on whole pixels: no resampling at draw time, so no blur
   let TP = 0;
   const mkTile = k => { const im = ims[k]; if (!im || !TP) return;
-    let src = im, w = im.naturalWidth;
+    let src = im, w = im.width;
     while (w / 2 >= TP) { const h = document.createElement("canvas"); w = Math.round(w / 2); h.width = h.height = w; const hg2 = h.getContext("2d"); hg2.imageSmoothingQuality = "high"; hg2.drawImage(src, 0, 0, w, w); src = h; }
     const c = document.createElement("canvas"); c.width = c.height = TP; const cg = c.getContext("2d"); cg.imageSmoothingQuality = "high"; cg.drawImage(src, 0, 0, TP, TP); tiles[k] = c; };
-  // Oct 18: the whale is drawn at once in plain tiles and each face fills in as its photo arrives, so the panel is never empty
+  // Oct 18: the whale is drawn at once in plain tiles and the faces fill in when their picture arrives, so the panel is never
+  // empty. With motion off nothing else draws it again, so it is drawn then (Dec 25: such a visitor never saw a face)
   let pend = false;
-  const redraw = () => { if (run || pend) return; pend = true; requestAnimationFrame(n => { pend = false; frame(n); }); };
+  const redraw = () => { if ((run && !RM) || pend) return; pend = true; requestAnimationFrame(n => { pend = false; frame(n); }); };
   // phone95: the advisors' photos load when the panel is a screen or so away, not with the first screen
-  ((el, fn) => { if (!el || !("IntersectionObserver" in window)) return fn(); const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {rootMargin: "1200px 0px"}); io.observe(el); })(document.getElementById("experts"), () => { for (let k = 0; k < XPN; k++) { const im = new Image(); im.decoding = "async"; im.onload = () => { ims[k] = im; mkTile(k); loaded++; redraw(); }; im.src = "media/people/advisor-" + (k + 1) + ".jpg"; } });
+  ((el, fn) => { if (!el || !("IntersectionObserver" in window)) return fn(); const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {rootMargin: "1200px 0px"}); io.observe(el); })(document.getElementById("experts"), () => xpSheet(() => { xpFaces.forEach((c, k) => { ims[k] = c; mkTile(k); }); redraw(); }));
   const size = () => {
     if (W && cv.clientWidth === W) return;   // its height follows its width only: a phone's toolbar moving changes nothing here
     dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth;

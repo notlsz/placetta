@@ -16050,3 +16050,14 @@ changed for every page at once (1280px), and a copy of a number doesn't hear abo
 looks right on its own.
 Rule: a page never sets the width or the gutter of the shared column (`.gv-w`, site/government.css). Every new page is measured
 against its own header and footer, at each width.
+
+## 2026-12-25: sixty pictures where one would do, and no room left for a new page (caught before the push)
+What was found: `npm run test:host` stopped the sign by the register. Its files left the host 116 places, and the files of the
+version a push replaces need 120. Looking for what could be put together found the advisors' whale on /more.html: sixty portraits
+of 512px, each its own file and its own request, 1,836 KB, for tiles that are 36px at most on any screen. And a visitor with motion
+turned off never saw a face: their whale was drawn once, before the portraits came, and never again.
+The fix: one picture holds all sixty (scripts/people/sheet.py; the portraits are kept beside it), 135 KB in one request, and the whale
+looks the same. 59 places came back. With motion off it is drawn once more when the picture arrives.
+Rule: pictures that are only ever drawn together are one file. Something drawn once is drawn again when what it is made of arrives.
+Found on the way: a server test compared a date as words, and one version of Deno writes "Friday, 12 PM" where another writes
+"Friday 12 PM". A date in a test is compared without what a locale's data may change.
