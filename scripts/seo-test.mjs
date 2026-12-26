@@ -769,7 +769,7 @@ group("the landing stands on white: no dark ground, no blank box, and the hero s
     const h = read(f), h1 = (h.match(/<h1>([\s\S]*?)<\/h1>/) ?? [])[1] ?? "";
     check(`${f}: the headline is where the brand ends up, read whole by a machine too, and the close is the next city`, strip(h1).replace(/\s+/g, " ").replace(/\s?,\s?/, ", ").trim() === `${you}, ${line}` && h.includes(close), strip(h1));
     check(`${f}: the hero still has its video, the brands and the box`, /id="hVid"/.test(h) && /<form class="sg-f" id="sgF" data-src="hero"/.test(h) && /id="partners"/.test(h));
-    check(`${f}: the sign takes a name, says so, and its default is drawn by the sheet in the page's language`, /<input class="sg-i" id="sgI"[^>]*maxlength="40"/.test(h) && /<label class="sg-h" id="sgK" for="sgI"/.test(h) && css.includes(`{content:"${you}"}`));
+    check(`${f}: the sign takes a name, says so, and its default is a sign made ahead in the page's language`, /<input class="sg-i" id="sgI"[^>]*maxlength="40"/.test(h) && /<label class="sg-h" id="sgK" for="sgI"/.test(h) && h.includes(`data-i18n="sg.you">${you}</b>`) && /<i class="sg-y" aria-hidden="true"><\/i>/.test(h) && [".webp", ".avif"].every(e => { const n = `/img/sign/${f.includes("zh") ? "zh" : "en"}${e}`; return css.includes(`url(${n})`) && existsSync("site" + n); }));
     check(`${f}: once a name is on it, the sign can be sent`, /<button type="button" class="sg-u" id="sgS"[^>]*data-i18n="sg\.send">[^<]+<\/button>/.test(h) && /<button type="button" class="sg-u" id="sgV"[^>]*>[^<]+<\/button><input class="sr" id="sgU" type="file" accept="image\/\*"><label class="sg-u" id="sgG" for="sgU"/.test(h));
   }
   const hero = /"hero\.h1": "open in every[\s\S]{0,120}?"sg\.hint"/.exec(js)?.[0] ?? "";

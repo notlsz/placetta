@@ -2711,10 +2711,11 @@ function drClock(){
   e.textContent = shut ? t("dr.regp") : left > 1 ? t("dr.days").replace("{n}", left) : left === 1 ? t("dr.day") : t("dr.last");
   d.href = drFdaAt(shut ? "/fda-registration" : "/fda-renewal"); w.dataset.i18n = k; w.textContent = t(k);
 }
-/* The sign. What is written on it is drawn by the page (site/landing.css): the letters that stood already stay lit, the new
-   ones flicker on. The name is the visitor's own: it is kept in this browser and nowhere else, goes to the plan's page after
-   the #, which a browser never sends to anybody, and is lit again when they come back. */
-const sg = {name: "", mine: false, at: null, what: null, other: false, n: 0, k: 0, wait: false, line: "", logo: null, pic: null}, sgAt = id => document.getElementById(id);
+/* The sign. What is written on it is built and lit on the wall over the shop, on the visitor's own machine (src/site/lit.ts):
+   the letters that stood already stay lit, the new ones flicker on. The name is the visitor's own: it is kept in this browser
+   and nowhere else, goes to the plan's page after the #, which a browser never sends to anybody, and is lit again when they
+   come back. */
+const sg = {name: "", mine: false, at: null, what: null, other: false, n: 0, k: 0, wait: false, line: "", logo: null, pic: null, hung: null, run: 0, maker: null}, sgAt = id => document.getElementById(id);
 function sgName(){ return sg.name.trim(); }
 /** As large as the wall takes, whatever the name's length. */
 function sgFit(){
@@ -2730,14 +2731,36 @@ function sgWrite(v, by){
   if (!s) { l.removeAttribute("data-t"); l.textContent = here && document.activeElement === sgAt("sgI") ? "\u200b" : t("sg.you"); l.classList.toggle("dim", l.textContent === "\u200b"); sgFit(); }
   else {
     l.classList.remove("dim"); l.textContent = s; l.dataset.t = s; sgFit();
-    // what stood already: the letters both have from the start
-    let k = 0; while (k < was.length && k < s.length && was[k] === s[k]) k++;
-    const r = document.createRange(), rtl = /[\u0590-\u08ff]/.test(s); r.setStart(l.firstChild, 0); r.setEnd(l.firstChild, k); l.parentElement.classList.toggle("rtl", rtl);
-    l.style.setProperty("--a", rtl ? "calc(100% + 1.2em)" : (k ? r.getBoundingClientRect().width : -99).toFixed(1) + "px");      // written from the right, it is lit whole
-    l.classList.remove("nw"); if (k < s.length && !rtl) { void l.offsetWidth; l.classList.add("nw"); }
+    l.parentElement.classList.toggle("rtl", /[\u0590-\u08ff]/.test(s));
   }
-  const m = sgAt("sgM"), one = [...s.trim()][0] || ""; if (m && m.textContent !== one.toUpperCase()) m.textContent = one.toUpperCase();
+  let k = 0; while (k < was.length && k < s.length && was[k] === s[k]) k++; sgHang(k);      // what stood already: the letters both have from the start
+  sgBox();
   try { if (here) { if (s.trim()) localStorage.setItem("placetta-sign", s.trim()); else localStorage.removeItem("placetta-sign"); } } catch(e){}
+}
+/** The light box by the door: their logo where its shape fits, or the first letter of what is on the sign. The page's own is the sheet's (site/landing.css, .sg-m). */
+function sgBox(){
+  const m = sgAt("sgM"), g = sg.logo, box = !!g && g.ratio < 1.9 && g.ratio > .4, one = ([...sgName()][0] || "").toUpperCase(); if (!m) return; if (m.textContent !== one) m.textContent = one;
+  m.classList.toggle("mk", box); m.classList.toggle("no", !one && !box && (!!g || sgAt("sgL").classList.contains("dim"))); m.style.setProperty("--mk", box ? `url(${g.dark})` : "none");
+}
+/** Hangs what is written, or their logo, on the wall: two pictures laid over the film, the letters unlit and their light. The
+    page's own two words were made ahead (site/landing.css, .sg-y). Until the maker is here the words themselves shine, and so
+    they do in a browser that won't draw. Keys that come within one frame are one sign, so a slow phone keeps up with the hand.
+    was: how many of the letters stood there already. */
+function sgHang(was){
+  const n = sgAt("sgN"), l = sgAt("sgL"), x = l.parentElement, name = sgName(), blank = l.classList.contains("dim"), k = Math.min(1.6, Math.max(1, Math.round(devicePixelRatio * n.clientWidth / 940 * 10) / 10)), key = blank ? "" : [name, sg.logo ? sg.logo.art.length + sg.logo.art.slice(-40) : "", k, L()].join("|");
+  if (!name && !sg.logo && !blank) { sg.hung = null; sg.run++; n.classList.remove("own", "flat"); for (const c of n.querySelectorAll(".sg-z")) c.remove(); return; }
+  if (sg.hung === key) return; sg.hung = key; const run = ++sg.run, put = z => { for (const c of n.querySelectorAll(".sg-z")) c.remove(); for (const c of z) n.append(c); n.classList.add("own"); n.classList.remove("flat"); };
+  if (blank) { put([]); return; } if (!sg.maker || !n.classList.contains("own")) { n.classList.remove("own"); n.classList.add("flat"); }
+  sgMaker().then(M => new Promise(ok => requestAnimationFrame(() => ok(M)))).then(M => (sg.maker = M) && run === sg.run ? M.draw({name, logo: sg.logo, k, font: getComputedStyle(x).fontFamily, was}) : null).then(h => {
+    if (run !== sg.run) return; if (!h) { n.classList.remove("own"); n.classList.add("flat"); return; }
+    const fresh = !RM && !sg.logo && was < name.length && !x.classList.contains("rtl"), up = fresh && document.createElement("canvas"); h.off.className = "sg-z"; h.on.className = "sg-z on"; for (const c of [h.off, h.on]) c.setAttribute("aria-hidden", "true");
+    if (up) { up.width = h.on.width; up.height = h.on.height; up.getContext("2d").drawImage(h.on, 0, 0); up.className = "sg-z nw go"; up.setAttribute("aria-hidden", "true"); for (const c of [h.on, up]) c.style.setProperty("--a", (was ? h.from * 100 : -5).toFixed(2) + "%"); up.addEventListener("animationend", () => { h.on.style.removeProperty("--a"); up.remove(); }); } put([h.off, h.on, up].filter(Boolean));
+  }).catch(() => { if (run === sg.run) { n.classList.remove("own"); n.classList.add("flat"); } });
+}
+/** The page's own two words are a picture. Where it can't be had, the words themselves shine, so the headline never loses its first half. */
+function sgSeen(){
+  const y = document.querySelector(".sg-y"), from = y ? [...getComputedStyle(y, "::before").backgroundImage.matchAll(/url\("?([^")]+)/g)].map(x => x[1]) : []; if (!from.length) return;
+  const p = document.createElement("picture"), i = new Image(), s = document.createElement("source"); if (from[1]) { s.type = "image/avif"; s.srcset = from[0]; p.append(s); } p.append(i); i.onerror = () => y.parentElement.classList.add("bare"); i.src = from[from.length - 1];
 }
 /** The shop as it stands, for somebody else to open: the name and what the box says go after the #, which a browser sends to
     nobody. Theirs opens with the name already lit. */
@@ -2757,11 +2780,9 @@ const sgFlash = (b, now, then) => { b.textContent = t(now); clearTimeout(b.back)
    when it's asked for (src/site/sign.ts). The logo is kept in this browser and sent nowhere. */
 let sgMakerP = null;
 const sgMaker = () => sgMakerP || (sgMakerP = new Promise(ok => { const s = document.createElement("script"); s.src = "/sign.js"; s.onload = () => ok(window.PlacettaSign || null); s.onerror = () => { sgMakerP = null; ok(null); }; document.head.append(s); }));
-/** g: a logo as the maker lit it, or null for letters again. It takes the wall as the letters do: whole, whatever its shape. */
+/** g: a logo as the maker read it, or null for letters again. It takes the wall as the letters do: whole, whatever its shape. */
 function sgLogo(g){
-  const w = sgAt("sgN").closest(".sg-w"), o = sgAt("sgO"), m = sgAt("sgM"), wall = 6.487, tall = g ? Math.min(.8, .9 * wall / g.ratio) : 0, box = !!g && g.ratio < 1.9 && g.ratio > .4; sg.logo = g; sg.pic = null; w.classList.toggle("logo", !!g); o.hidden = !g;
-  if (g) { o.src = g.lit; o.alt = sgName() || t("sg.you"); o.style.height = (tall * (1 + 2 * g.padY) * 100).toFixed(2) + "%"; o.style.width = (tall * g.ratio / wall * (1 + 2 * g.padX) * 100).toFixed(2) + "%"; sgPicture(); }
-  if (m) { m.classList.toggle("mk", box); m.style.setProperty("--mk", box ? `url(${g.dark})` : "none"); }
+  sg.logo = g; sg.pic = null; sgAt("sgN").closest(".sg-w").classList.toggle("logo", !!g); sgHang(99); sgBox(); if (g) sgPicture();
   try { if (g) localStorage.setItem("placetta-logo", JSON.stringify(g)); else localStorage.removeItem("placetta-logo"); } catch(e){}
 }
 async function sgTake(file, how){
@@ -2806,11 +2827,11 @@ async function sgRead(v){
 { const i = sgAt("sgI"), box = sgAt("st-hero"), l = sgAt("sgL"); if (i && box && l) {
   let wait = 0; box.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(() => sgRead(box.value), 90); });
   i.addEventListener("input", () => { sgWrite(i.value, "hand"); if (/^#n=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); if (sg.at && box.value) sgRead(box.value); });
-  const open = () => { if (!i.value) sgWrite("", "hand"); track("hero_sign_open", {}); };
-  i.addEventListener("focus", open); if (entered(i)) open();
+  const open = () => { sgMaker(); if (!i.value) sgWrite("", "hand"); track("hero_sign_open", {}); };
+  i.addEventListener("focus", open); if (entered(i)) open(); i.addEventListener("pointerenter", sgMaker, {once: true}); setTimeout(sgSeen, 4000);
   i.addEventListener("blur", () => { if (!i.value) { sgWrite("", "hand"); if (!sg.mine && box.value) sgRead(box.value); } else track("hero_sign_named", {letters: sgName().length}); });
   i.addEventListener("keydown", e => { if (e.key !== "Enter" || e.isComposing) return; e.preventDefault(); if (box.value.trim()) sgAt("sgF").requestSubmit(); else box.focus(); });
-  // a cursor blinks on the sign, so a key pressed with nothing else open is written there
+  // the sign is there to be written on, so a key pressed with nothing else open is written there
   addEventListener("keydown", e => { if (e.key.length !== 1 || e.key === " " || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
     const a = document.activeElement; if (a && a !== document.body) return; if (scrollY > innerHeight * .4 || document.querySelector("dialog[open],[aria-modal=true]:not([hidden])")) return; i.focus({preventScroll: true}); });
   // written before the script was here, kept by the browser, or from the last visit
@@ -2824,8 +2845,8 @@ async function sgRead(v){
   const held = e => !!e.dataTransfer && [...e.dataTransfer.types].includes("Files"); let out = 0; sec.addEventListener("dragover", e => { if (!held(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; clearTimeout(out); w.classList.add("over"); sgMaker(); });
   sec.addEventListener("dragleave", () => { clearTimeout(out); out = setTimeout(() => w.classList.remove("over"), 120); }); sec.addEventListener("drop", e => { if (!held(e)) return; e.preventDefault(); w.classList.remove("over"); sgTake(e.dataTransfer.files[0], "drop"); });
   document.addEventListener("paste", e => { const f = e.clipboardData && [...e.clipboardData.files].find(x => /^image\//.test(x.type)); if (!f || scrollY > innerHeight * .6 || document.querySelector("dialog[open],[aria-modal=true]:not([hidden])")) return; e.preventDefault(); sgTake(f, "paste"); });
-  if (!from) try { const g = JSON.parse(localStorage.getItem("placetta-logo") || "null"); if (g && g.lit && g.ratio > 0) sgLogo(g); } catch(e){}
-  addEventListener("resize", () => { l.classList.remove("nw"); l.style.setProperty("--a", "calc(100% + 1.2em)"); sgFit(); }, {passive: true}); if (document.fonts && document.fonts.ready) document.fonts.ready.then(sgFit);
+  if (!from) try { const g = JSON.parse(localStorage.getItem("placetta-logo") || "null"); if (g && g.v === 2 && g.art && g.ratio > 0) sgLogo(g); else localStorage.removeItem("placetta-logo"); } catch(e){}
+  addEventListener("resize", () => { sgFit(); sgHang(99); }, {passive: true}); if (document.fonts && document.fonts.ready) document.fonts.ready.then(sgFit);
   for (const [id, ev] of [["drVisa", "visa"], ["drFda", "fda"]]) sgAt(id).addEventListener("click", () => track("hero_door", {door: ev}));
   setInterval(drClock, 6e4);
 } }

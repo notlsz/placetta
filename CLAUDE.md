@@ -25,6 +25,14 @@ Any logo, ours, a sponsor's, a customer's or an agency's, on any page, at any wi
 - In a box whose height comes from `aspect-ratio`, center with `position: absolute; inset: 0; margin: auto` or flex, never a grid: on
   an iPhone a grid leaves it at the top. A picture's shadow is a gradient under it, never `filter: drop-shadow`.
 
+## The sign over the shop is a built one (the founder, 2026-12-26: "make it like its a real sign")
+
+What hangs over the shop on the first screen is letters with a lit face, metal sides and lamps that light the wall, made on the visitor's
+machine by `src/site/lit.ts` and hung by `src/site/sign.ts`; it was fitted to one photographed in a light simulator (`scripts/art/lit`). The
+page's own two words are pictures it made ahead (`site/img/sign`, committed). After changing either file, the sign's typeface or the
+street behind it: `npm run lit:pictures`, then `npm run test:lit` and `npm run test:doors`. Words that glow by a text shadow (`.flat`, `.bare`)
+are only for a browser that can have neither.
+
 ## What the build makes is not in the repo
 
 `site/guides/` (6,760 files), `site/stores-check.js`, `site/email-check.js`, `site/delaware.js`, `site/plan.js`, `site/desk.js`, `site/desk-pdf.js`, `site/door.js`,

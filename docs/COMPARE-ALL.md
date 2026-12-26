@@ -1456,6 +1456,26 @@ Overall 9.5 for what is ours to build. Proof is where it was, and it is the only
 of its sign and its owner's yes. 100,000 times can't be measured, so nothing here says it was reached. To watch beside the counts above:
 `hero_logo` (how it came, and whether it was lit) and `hero_picture`.
 
+### The sign alone, against a real one
+
+The founder (Dec 26, 12:21): "Just the sign right now it doesnt look realistic. Make it 100,000x better like its a real sign". So it was held
+beside a real one this time, not beside other companies' pages: the same words built as a sign maker builds them, in the film's own camera, and
+photographed in a light simulator (`scripts/art/lit`). None of the companies above has a sign, and none was read again for this.
+
+| What a real one has | That morning | Now | Score |
+| --- | --- | --- | --- |
+| It is made of something | Type, with four shadows round it | A lit face, dimmer towards the edge of a stroke, in a metal box a hand deep | 9.6 |
+| A place | Seen from straight in front | Its underside and one side seen, as the wall is seen: from below, a little to the left | 9.6 |
+| Light | A glow as strong all round, over the wall's seams | Lamps at the back that light the wall beside each stroke and are gone a hand further; the seams show in it, and the canopy under it catches its edge | 9.7 |
+| The same camera | Dead sharp on a soft film | As soft as the film, rolling over to white as the film does | 9.6 |
+| Off | It wasn't there until it was lit | Dull letters hang on the dark shop, then flicker on, three times at most | 9.6 |
+| Anybody's name | Any, as type | Any name in any script, or a logo in its own colours (black isn't lit), built as they type in 0.06 s on a laptop and hung with the letters that stood still standing | 9.5 |
+| The box by the door | A white shape with a ragged edge | A light box in its frame, with the first letter, or their logo, printed on it | 9.4 |
+
+Measured: on and round the letters it is 5.6 steps of 255 from the photograph unlit and 5.9 lit. Overall 9.5. What holds it back: the reference
+is itself a simulation, by a program that follows light, and no photograph of a sign in that street; a passer-by with a pale hat has the
+printed letter showing faintly through the hat for a fifth of a second; and a real sign is a little dirty.
+
 ## 19. Partners on the home page, against Anthropic, OpenAI, Sierra and Stripe (Dec 26)
 
 The founder: "make a partnership section make it 100,000x better than anthropic, openai, sierra.ai, and stripe". Their partner pages were

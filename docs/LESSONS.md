@@ -16678,3 +16678,26 @@ it was already tomorrow; everywhere else it would have gone red the next morning
 Fix: what is looked for is read from the day's own seven, five days are run each time, and `DAYS=40 npm run test:inspect` runs all of it as on
 a later one.
 Rule: whatever changes by itself with the date is tested on more than one date before it is pushed.
+
+## 2026-12-26: the sign over the shop looked drawn on
+What was wrong: the founder, of the first screen: "Just the sign right now it doesnt look realistic." The letters were type with four
+shadows round them, dead sharp on a soft film, seen from straight in front on a wall that is seen from below and from the left. Their light
+had one strength all round, went over the wall's seams as if they weren't there, and nothing stood off anything.
+Why: a glow was taken for light. It had been scored 9.7 against other companies' first screens, and never held beside a photograph of a sign.
+The fix: one was built in the film's own camera and photographed in a light simulator (`scripts/art/lit`), and the page's maker
+(`src/site/lit.ts`) was fitted to it: a lit face, metal sides, lamps that light the wall behind it, for any name or logo. On and round the
+letters it is 5.9 steps of 255 from that photograph lit, and 5.6 unlit. The white shape by the door became a light box the same way.
+Rule: what is meant to be a thing in a photograph is made as that thing and held beside a real one, or a simulated one, before it is scored.
+A score against other pages says nothing about it.
+
+## 2026-12-26: three ways the new sign went wrong on the way (caught before it was live)
+What was wrong: (1) streaks on the wall behind a typed name and none behind the page's own; (2) rings in the light, a step at a time; (3) the
+old light box showing beside the new one whenever somebody walked past.
+Why: (1) the wall was cut out of the still by the file's own numbers, and an `<img>` with a `srcset` gives its `naturalWidth` in the page's
+pixels, so another part of the street was read. (2) A long fade is a few hundred steps of a channel that has 255, and a file that packs the
+see-through part at half quality leaves a third of them; a table of light in 4096ths did the same on a wall this dark, and its steps cost a
+third more bytes. (3) The old box moves with the hand that held the camera, so what tells people from the street took its edge for a person.
+The fix: (1) the picture is drawn whole and offset. (2) AVIF, with its see-through part whole, and a table sixteen times finer for a file.
+(3) In front of the old box a person is broad and darker than its white, and nothing else is.
+Rule: a size read off an `<img srcset>` is the page's, not the file's. A light that fades is looked at on black and on the wall, blown up. A
+thing taken out of a film is looked for in every frame where something crosses it, not in ten frames spread over it.
