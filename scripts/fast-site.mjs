@@ -94,10 +94,11 @@ export function fastSite(root) {
     const css = load("/" + d.name), named = picturesNamed(css, picture((u) => (u.startsWith("/") ? u : "/" + posix.join("", u))));
     if (named !== css) { files.set("/" + d.name, named); writeFileSync(join(root, d.name), named); }
   }
-  // what a script loads is named before the script itself is, so a change in the one is a new address for both
+  // what a script loads (another script, or the list it reads: get("/where.txt")) is named before the script itself is, so a
+  // change in the one is a new address for both
   const told = new Set(), names = (abs) => {
     if (told.has(abs)) return; told.add(abs); const js = load(abs); if (js === null) return;
-    const out = js.replace(/(\.src\s*=\s*)(["'`])(\/[\w-]+(?:\.[\w-]+)*\.js)\2/g, (m, a, q, u) => { if (u === abs || load(u) === null) return m; names(u); stats.told++; return `${a}${q}${versioned(u)}${q}`; });
+    const out = js.replace(/(\.src\s*=\s*|\bget\()(["'`])(\/[\w-]+(?:\.[\w-]+)*\.(?:js|txt))\2/g, (m, a, q, u) => { if (u === abs || load(u) === null) return m; if (u.endsWith(".js")) names(u); stats.told++; return `${a}${q}${versioned(u)}${q}`; });
     if (out !== js) { files.set(abs, out); writeFileSync(join(root, abs), out); }
   };
   for (const d of readdirSync(root, { withFileTypes: true })) if (d.isFile() && d.name.endsWith(".js")) names("/" + d.name);

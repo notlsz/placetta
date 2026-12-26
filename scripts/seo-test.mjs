@@ -620,7 +620,7 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     }
     const js = read("site/landing.js"), hjs = read("site/landing.hant.js");
     check("landing.hant.js says in Traditional what landing.js says (a line it changes holds Chinese)", js.split("\n").length === hjs.split("\n").length && js.split("\n").every((l, i) => l === hjs.split("\n")[i] || /[\u4e00-\u9fff]/.test(l)));
-    check("the landing reads typed Chinese in the page's script, and the Traditional page reads the Traditional plan files", /const typedZh = s => \(HANT_PAGE && window\.PlacettaHant/.test(js) && js.includes('fetch("/guides/plan/index" + MN_JSON)') && js.includes('fetch("/guides/plan/" + c[0] + ".json")') && ["mnFold(typedZh(text))", "fold(typedZh(typed))", "fold(typedZh(q))"].every(x => js.includes(x)));
+    check("the landing reads typed Chinese in the page's script, and the Traditional page reads the Traditional plan files", /const typedZh = s => \(HANT_PAGE && window\.PlacettaHant/.test(js) && js.includes('fetch("/guides/plan/index" + MN_JSON)') && js.includes('fetch("/guides/plan/" + c[0] + ".json")') && ["fold(typedZh(typed))", "fold(typedZh(q))"].every(x => js.includes(x)) && read("src/site/where.ts").includes("simpPlace(line)"));   // the first box reads both scripts itself
     const alias = /const ALIAS = \{([\s\S]*?)\};/.exec(js)?.[1] ?? "", keys = [...alias.matchAll(/"([^"]*[\u4e00-\u9fff][^"]*)":/g)].map(m => m[1]);
     check("every Chinese city name people type is in the table in both scripts", keys.length > 40 && keys.every(k => keys.includes(toHant(k))), keys.filter(k => !keys.includes(toHant(k))).join(", "));
     // a guide kept out of search has no Traditional file: a link to it opens the Simplified one, turned as it loads
@@ -768,13 +768,21 @@ group("the landing stands on white: no dark ground, no blank box, and the hero s
     const h = read(f), h1 = (h.match(/<h1>([\s\S]*?)<\/h1>/) ?? [])[1] ?? "";
     check(`${f}: the headline is where the brand ends up, read whole by a machine too, and the close is the next city`, strip(h1).replace(/\s+/g, " ").replace(/\s?,\s?/, ", ").trim() === `${you}, ${line}` && h.includes(close), strip(h1));
     check(`${f}: the hero still has its video, the brands and the box`, /id="hVid"/.test(h) && /<form class="sg-f" id="sgF" data-src="hero"/.test(h) && /id="partners"/.test(h));
-    check(`${f}: the sign takes a name, says so, and its default is drawn by the sheet in the page's language`, /<input class="sg-i" id="sgI"[^>]*maxlength="40"/.test(h) && /<label class="sg-k" id="sgK" for="sgI"/.test(h) && css.includes(`{content:"${you}"}`));
-    check(`${f}: once a name is on it, the sign can be sent`, /<button type="button" class="sg-k sg-s" id="sgS"[^>]*data-i18n="sg\.send">[^<]+<\/button>/.test(h));
+    check(`${f}: the sign takes a name, says so, and its default is drawn by the sheet in the page's language`, /<input class="sg-i" id="sgI"[^>]*maxlength="40"/.test(h) && /<label class="sg-h" id="sgK" for="sgI"/.test(h) && css.includes(`{content:"${you}"}`));
+    check(`${f}: once a name is on it, the sign can be sent`, /<button type="button" class="sg-u" id="sgS"[^>]*data-i18n="sg\.send">[^<]+<\/button>/.test(h) && /<button type="button" class="sg-u" id="sgV"[^>]*>[^<]+<\/button><input class="sr" id="sgU" type="file" accept="image\/\*"><label class="sg-u" id="sgG" for="sgU"/.test(h));
   }
   const hero = /"hero\.h1": "open in every[\s\S]{0,120}?"sg\.hint"/.exec(js)?.[0] ?? "";
   // the phone's film is cut from the laptop's (scripts/art/street/cut.sh) and laid where it was cut; the night is whole where it ends, so nobody walking by is cut in two by its edge (docs/LESSONS.md, 2026-12-26)
-  const cut = /crop=(\d+):(\d+):(\d+):0/.exec(read("scripts/art/street/cut.sh")), lay = /\.sg-v video\{left:([\d.]+)%;width:([\d.]+)%;height:([\d.]+)%\}\s*\.sg-e\{background:[^}]*?linear-gradient\(0deg,var\(--ground\) ([\d.]+)%/.exec(css), near = (a, b) => Math.abs(a - b) < .01;
-  check("the phone's film lies where it was cut from, and ends in the dark", !!cut && !!lay && near(+cut[3] / 16, +lay[1]) && near(+cut[1] / 16, +lay[2]) && near(+cut[2] / 9, +lay[3]) && +lay[4] > 100 - +lay[3], `${cut?.slice(1)} against ${lay?.slice(1)}`);
+  const cut = /scale=(\d+):(\d+):flags=lanczos,crop=(\d+):(\d+):(\d+):0/.exec(read("scripts/art/street/cut.sh")), lay = /\.sg-v video\{left:([\d.]+)%;width:([\d.]+)%;height:([\d.]+)%\}\s*\.sg-e\{background:[^}]*?linear-gradient\(0deg,var\(--ground\) ([\d.]+)%/.exec(css), near = (a, b) => Math.abs(a - b) < .01;
+  check("the phone's film lies where it was cut from, and ends in the dark", !!cut && !!lay && near(+cut[5] / +cut[1] * 100, +lay[1]) && near(+cut[3] / +cut[1] * 100, +lay[2]) && near(+cut[4] / +cut[2] * 100, +lay[3]) && +lay[4] > 100 - +lay[3], `${cut?.slice(1)} against ${lay?.slice(1)}`);
+  // a browser chooses a film by what the page says it is, before it has a byte of it: said wrong, it is passed over by a browser that
+  // could play it, or taken by one that can't. An old phone's film asks for no more than H.264 level 4 (docs/LESSONS.md, 2026-12-26)
+  const hex = n => n.toString(16).toUpperCase().padStart(2, "0"), codec = f => { const b = readFileSync("site/" + f), a = b.indexOf("avcC"), h = b.indexOf("hvcC"), v = b.indexOf(Buffer.from([0x63, 0xa2]));
+    if (f.endsWith(".webm")) { const c = b.subarray(v + 3); return v > 0 && c[0] === 0x81 ? `av01.${c[1] >> 5}.${String(c[1] & 31).padStart(2, "0")}${c[2] >> 7 ? "H" : "M"}.${(c[2] >> 6) & 1 ? "10" : "08"}` : ""; }
+    if (h > 0) { const c = b.subarray(h + 4); let bits = 0; for (let k = 0; k < 32; k++) if ((c[2 + (k >> 3)] >> (7 - (k & 7))) & 1) bits += 2 ** k; return `hvc1.${c[1] & 31}.${bits.toString(16)}.${(c[1] >> 5) & 1 ? "H" : "L"}${c[12]}.${hex(c[6])}`; }
+    return a > 0 ? `avc1.${hex(b[a + 5])}${hex(b[a + 6])}${hex(b[a + 7])}` : ""; };
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) { const said = [...read(f).matchAll(/<source src="\/?(media\/street[\w-]*\.(?:webm|mp4))[^"]*" type=(?:"([^"]*)"|'([^']*)')/g)].map(m => [m[1], /codecs="([^"]+)"/.exec(m[2] ?? m[3])?.[1] ?? "", codec(m[1])]);
+    check(`${f}: each of the six films is what the page says it is`, said.length === 6 && said.every(([, page, is]) => (page ? page === is : /^avc1\.6400([0-2]\d)$/.test(is) && parseInt(is.slice(-2), 16) <= 40)), JSON.stringify(said)); }
   check("the dream promises no date and no count", hero.length > 0 && !/\b(guarantee|in \d+ (days|weeks)|on time|by [A-Z][a-z]+ \d)/i.test(hero));
 });
 
@@ -790,7 +798,7 @@ group("the first screen is one picture, one line and one box", () => {
   }
   check("the box is white with a dark button", /\.sg-f\{[^}]*background:#fff/.test(sheet) && /\.sg-f button\{[^}]*background:#0F0E0D;color:#fff/.test(sheet));
   check("the lights come on by themselves, and stand lit where less motion is asked for", /@keyframes sgShop/.test(sheet) && /prefers-reduced-motion:reduce\)\{\.sg-d\{display:none\}/.test(sheet));
-  check("the film is cut for a phone where the sheet lays it (scripts/art/street/cut.sh)", (() => { const [, w, h, x] = read("scripts/art/street/cut.sh").match(/crop=(\d+):(\d+):(\d+):0/) ?? []; return !!w && sheet.includes(`.sg-v video{left:${+x / 16}%;width:${+w / 16}%;height:${+(+h / 9).toFixed(3)}%}`); })());
+  check("the film is cut for a phone where the sheet lays it (scripts/art/street/cut.sh)", (() => { const [, W, H, w, h, x] = read("scripts/art/street/cut.sh").match(/scale=(\d+):(\d+):flags=lanczos,crop=(\d+):(\d+):(\d+):0/) ?? [], of = (a, b) => +(+a / +b * 100).toFixed(3); return !!w && sheet.includes(`.sg-v video{left:${of(x, W)}%;width:${of(w, W)}%;height:${of(h, H)}%}`); })());
   // the first two of the headline's words never leave the browser: after the #, or kept in it
   check("the name on the sign goes to the plan after the #, and nowhere else", /"#n=" \+ encodeURIComponent\(name\)/.test(js) && !/track\([^)]*sgName\(\)(?!\.length)/.test(js) && !/track\([^)]*sg\.name/.test(js));
 });

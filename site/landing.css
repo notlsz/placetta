@@ -2104,7 +2104,7 @@ html[lang^="zh"] .belrows.st2 .sk{letter-spacing:.02em}
    page while you read, tab bars that run past the screen say so, and the menu and language sit one tap away */
 .mnb,.msheet{display:none}
 @media (max-width:1023px){
-  .mnb{display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:10px;background:none;color:#fff;transition:color .3s}
+  .mnb{display:grid;place-items:center;width:44px;height:44px;flex:none;margin-right:-14px;border:0;border-radius:10px;background:none;color:#fff;transition:color .3s}
   .hdr.light .mnb{color:var(--ink)}
   .mnb svg{overflow:visible}
 .mnb path{transition:transform .25s;transform-box:view-box;transform-origin:10px 10px}
@@ -4254,7 +4254,7 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
 .sg-v video{opacity:0}.sg-v video.on{opacity:1}
 .sg-v .sg-d{background:var(--ground)}
 /* the picture falls into the night at its four edges, so it ends nowhere */
-.sg-e{position:absolute;inset:-1px;background:linear-gradient(180deg,rgba(12,11,10,.8) 0,rgba(12,11,10,.3) 12%,rgba(12,11,10,0) 19%),linear-gradient(0deg,var(--ground) 2%,rgba(12,11,10,.86) 9%,rgba(12,11,10,.42) 17%,rgba(12,11,10,0) 25%),linear-gradient(90deg,var(--ground) 0,rgba(12,11,10,.55) 5%,rgba(12,11,10,0) 13%,rgba(12,11,10,0) 86%,rgba(12,11,10,.6) 95%,var(--ground) 100%)}
+.sg-e{position:absolute;inset:-1px;background:linear-gradient(180deg,var(--ground) 0,rgba(12,11,10,.8) 2.5%,rgba(12,11,10,.3) 12%,rgba(12,11,10,0) 19%),linear-gradient(0deg,var(--ground) 2%,rgba(12,11,10,.86) 9%,rgba(12,11,10,.42) 17%,rgba(12,11,10,0) 25%),linear-gradient(90deg,var(--ground) 0,rgba(12,11,10,.55) 5%,rgba(12,11,10,0) 13%,rgba(12,11,10,0) 86%,rgba(12,11,10,.6) 95%,var(--ground) 100%)}
 .sg-w{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:12px var(--hv-pad,40px) 0}
 /* the headline: its first half is the sign, its second stands under the shop */
 #top.sg h1{position:static;margin:0;padding:0;max-width:none;color:#fff;font:400 clamp(38px,min(4.6vw,calc(var(--vh)*8)),68px)/1.08 var(--serif);letter-spacing:-.018em;text-wrap:balance}
@@ -4287,13 +4287,28 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
 .sg-top{position:absolute;left:50%;top:calc(var(--sh)*-.5895);width:calc(var(--sw)*.617);height:10px;margin-left:calc(var(--sw)*-.3215);pointer-events:none}
 .snow-roof{filter:brightness(.5) saturate(1.5)}
 #top:has(.snow-b) .sg-b{padding-right:36px}
-/* on the canopy, where a shop has its small print */
-.sg-k{position:absolute;z-index:3;left:50%;top:calc(var(--sh)*-.589 + var(--sh)*.183);transform:translate(-50%,-50%);padding:4px 10px;font:500 13.5px/1.2 var(--sans);color:rgba(255,255,255,.86);white-space:nowrap;cursor:text;text-shadow:0 1px 3px rgba(0,0,0,.7);transition:opacity .3s}
-/* once a name stands on the sign (.named), the canopy says who else should see it; while it's written it says nothing */
-.sg-w.named label.sg-k,.sg-s,.sg-w.named .sg-i:focus~.sg-s{opacity:0;visibility:hidden;pointer-events:none}
-.sg-w.named .sg-s{opacity:1;visibility:visible;pointer-events:auto}
-.sg-s{border:0;background:none;border-radius:8px;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px;-webkit-appearance:none;appearance:none}
-.sg-s:hover{color:#fff;text-decoration-color:#fff}.sg-s:focus-visible{outline:2px solid #fff;outline-offset:-1px}
+/* on the canopy, where a shop has its small print: what can be done with the sign. Which of them stand there goes by what
+   is on it: nothing yet, a name (.named), a name just sent (.sent) or a logo (.logo); while a name is written, none */
+.sg-k{position:absolute;z-index:3;left:50%;top:calc(var(--sh)*-.589 + var(--sh)*.183);display:flex;align-items:center;gap:0 22px;transform:translate(-50%,-50%);font:500 13.5px/1.2 var(--sans);color:rgba(255,255,255,.86);white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.sg-k>:not(.sr){display:none;padding:4px 0;color:inherit;font:inherit}
+.sg-w:not(.named,.logo) :is(#sgK,#sgG),.sg-w.named:not(.logo) #sgS,.sg-w.named:not(.logo,.sent) #sgG,.sg-w.sent:not(.logo) #sgV,.sg-w.logo :is(#sgV,#sgX){display:block}
+.sg-w.named .sg-i:focus~.sg-k,.sg-w:is(.logo,.sent) #sgU{opacity:0;visibility:hidden}
+.sg-w.note .sg-k>:not(#sgE){display:none}.sg-w.note #sgE{display:block}
+.sg-h{cursor:text}
+.sg-u{border:0;background:none;border-radius:8px;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px;-webkit-appearance:none;appearance:none}
+.sg-u:hover{color:#fff;text-decoration-color:#fff}.sg-u:focus-visible,#sgU:focus-visible~#sgG{outline:2px solid #fff;outline-offset:2px}
+/* their own logo, lit: whole, whatever its shape (src/site/sign.ts makes the picture, its glow in it) */
+.sg-o{position:absolute;left:50%;top:50%;max-width:none;transform:translate(-50%,-50%)}
+.sg-w.logo .sg-x{visibility:hidden}
+.sg-m.mk{background:var(--mk) center/contain no-repeat;opacity:.9;width:3.6%;left:15.6%}
+/* the picture, on a phone that can't be handed the file */
+.sg-dl{width:min(92vw,420px);margin:auto;padding:16px;border:0;border-radius:20px;background:#fff;color:#0F0E0D;text-align:center}
+.sg-dl::backdrop{background:rgba(12,11,10,.72)}
+.sg-dl img{display:block;width:100%;height:auto;border-radius:10px}
+.sg-dl p{margin:12px 0;font:400 16px/1.45 var(--sans)}
+.sg-dl button{width:100%;height:50px;border:0;border-radius:13px;background:#0F0E0D;color:#fff;font:600 16px/1 var(--sans)}
+/* a file held over the shop */
+.sg-w.over .sg-n{outline:2px dashed rgba(255,246,226,.75);outline-offset:-8px;border-radius:12px}
 .sg-p,.sg-q{margin:0 auto;max-width:720px;font:400 18px/1.45 var(--sans);letter-spacing:-.008em;text-wrap:balance}
 .sg-p{margin-top:8px;color:#fff}
 .sg-q{margin-top:2px;color:rgba(255,255,255,.74)}
@@ -4340,17 +4355,17 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
  #top.sg{--words:336px}
 }
 /* a phone: the shop from one edge of the screen to the other, and the film cut to it (scripts/art/street/cut.sh: a window
-   of 1088 by 800 whose left edge is at 226 of the frame) */
+   of 1360 by 1000 whose left edge is at 282 of the frame's 2,000) */
 @media (max-width:767px){
  #top.sg{--hd:68px;--sh:calc(100vw*.836);padding-bottom:120px}
- .sg-v video{left:14.125%;width:68%;height:88.889%}
- .sg-e{background:linear-gradient(180deg,rgba(12,11,10,.72) 0,rgba(12,11,10,.2) 13%,rgba(12,11,10,0) 18%),linear-gradient(0deg,var(--ground) 11.4%,rgba(12,11,10,.93) 14.4%,rgba(12,11,10,.64) 18.8%,rgba(12,11,10,.25) 24%,rgba(12,11,10,0) 30%)}   /* the night is whole where the film ends (88.9%), so no walker is cut by its edge */
+ .sg-v video{left:14.1%;width:68%;height:88.889%}
+ .sg-e{background:linear-gradient(180deg,var(--ground) 0,rgba(12,11,10,.72) 4%,rgba(12,11,10,.2) 13%,rgba(12,11,10,0) 18%),linear-gradient(0deg,var(--ground) 11.4%,rgba(12,11,10,.93) 14.4%,rgba(12,11,10,.64) 18.8%,rgba(12,11,10,.25) 24%,rgba(12,11,10,0) 30%)}   /* the night is whole where the film ends (88.9%), so no walker is cut by its edge */
  .sg-w{padding-top:8px}
  #top.sg h1{font-size:clamp(33px,9.6vw,44px);line-height:1.06}
  :lang(zh) #top.sg h1{font-size:clamp(29px,8.3vw,38px);line-height:1.24}
  /* two lines' room each, whatever they come to say (landing.js, sgSay): the box under them never moves while it's typed in */
  #top.sg h1 em{display:grid;align-content:center;min-height:2.12em}:lang(zh) #top.sg h1 em{min-height:2.48em}.sg-p{display:grid;align-content:center;min-height:2.84em}
- .sg-k{font-size:12.5px;padding:10px}
+ .sg-k{font-size:12.5px;gap:0 18px}.sg-k>:not(.sr){position:relative;padding:10px 0}.sg-k>:not(.sr,#sgE)::after{content:"";position:absolute;inset:-4px -9px -6px}   /* a thumb's 44 px */
  .sg-p,.sg-q{font-size:16px;line-height:1.42}
  .sg-r{gap:14px 40px;margin-top:16px}
  .sg-f{flex-wrap:wrap;gap:6px;padding:6px;border-radius:18px}

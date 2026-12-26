@@ -1431,3 +1431,27 @@ screen, and where the 31,000 come from is still to be written down (above). The 
 photograph, is worth more than anything else that could be done here. And nobody outside has seen it yet. The counts to watch, in the page
 events: `hero_sign_named` (who wrote on it), `hero_sign_sent` and `hero_sign_opened` (who passed it on, and who came), `hero_door`, and
 plans opened with `from=hero`.
+
+### Again the same night
+
+The founder (Dec 26, 00:31): "Make 100,000x better". The live page was gone over as a stranger would, on a laptop and a phone, and the
+weakest things were done first. None of the three companies above, and none of the twenty-two in this file's list, was read again for it.
+
+| What a stranger met | That evening | Now |
+| --- | --- | --- |
+| A box that is asked anything | 247 lines as people type them: a place and a count for 41%, nothing at all for 40%, and a wrong town or a wrong business in some | An answer for 96% (238): 14,000 towns and every country in two languages, brands, slips of the finger, "dallas tx restaurant" as it is typed. A count only where that city's list has that business, and never for its supplier or its software (`test:where`, 15,700 checks) |
+| The film | Drawn 1,600 wide for screens of 2,560 and more, 1,332 KB on a laptop and 626 on a phone | 2,560 wide, 2.6 times the picture, in 636 KB (Safari 710); a phone's 1.6 times, in 338 KB (Safari 345) |
+| Whose shop it is | Their name, in our letters | Their own logo, picked, dropped on the shop or pasted, lit as a sign is, whole at any shape. It stays in their browser |
+| Showing somebody | A link | The link, or a picture three by four: their sign lit, "open in Los Angeles.", the count, and a code that opens the same shop. Made on their machine in a fifth of a second |
+
+| Part | Score |
+| --- | --- |
+| One picture | 9.7 |
+| What they get | 9.7 |
+| Passing it on | 9.6 |
+| Speed | 9.6 |
+| Proof | 7.5 |
+
+Overall 9.5 for what is ours to build. Proof is where it was, and it is the only thing under 9.5: one real shop, named, with a photograph
+of its sign and its owner's yes. 100,000 times can't be measured, so nothing here says it was reached. To watch beside the counts above:
+`hero_logo` (how it came, and whether it was lit) and `hero_picture`.

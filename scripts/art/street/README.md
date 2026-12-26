@@ -21,11 +21,20 @@ What `clean.py` does after it:
 
 `dark.py` turns the shop's lights off in that plate: the page opens on it, and then the shop is switched on.
 
+What `sharp.py` does after that (2026-12-26): the clip is 1,600 dots across and a laptop's screen is 2,560 or more, so the shop looked soft
+beside its own letters. The street stands still, so it needs drawing only once: `master-plate.png`, twice its size (Real-ESRGAN x2plus,
+https://github.com/xinntao/Real-ESRGAN, its weights fetched apart from this repository). Over that still, each frame gives only what
+changes: its light, and whoever is in it. The guest and the people walking by are the film's own dots made larger, never drawn by a model:
+no face is anybody's invention. A person is told from the street by how far each dot moves against how far the hand that held the camera
+would have moved it. ENTRANCE is written again, since the model had misspelt it.
+
     git show <commit before 2026-12-24>:site/media/hero-open.mp4 > in.mp4
     pip install opencv-python-headless numpy pillow
     python3 scripts/art/street/street.py in.mp4 frames.npy          # the steady frames, 1.6 GB: put it on a disk with room
     python3 scripts/art/street/clean.py frames.npy master.mp4
-    scripts/art/street/cut.sh master.mp4 site/media                 # the four films, street.webp, hero-poster.jpg
+    # plate2x.png: master-plate.png through Real-ESRGAN x2plus, any runner of it, 3,200 by 1,800
+    python3 scripts/art/street/sharp.py master.mp4 master-plate.png plate2x.png master-sharp.mp4 still.png
+    scripts/art/street/cut.sh master-sharp.mp4 site/media           # the six films, street.webp, street-l.webp, hero-poster.jpg
     python3 scripts/art/street/dark.py master-plate.png site/media/street-off.webp
     npm run seo                                                     # the pages name each picture by its bytes
 

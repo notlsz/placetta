@@ -35,6 +35,9 @@ site/delaware.js
 site/plan.js
 site/door.js
 site/door-maker.js
+site/where.js
+site/sign.js
+site/where.txt
 dist-single/
 leads/
 .claude/worktrees/

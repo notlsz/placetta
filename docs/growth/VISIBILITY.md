@@ -299,3 +299,9 @@ needs no visa is still offered one. Each list below fixes that for its destinati
   count for that city, and what stands after the # reaches no server. For outreach: write the brand on the sign, press "Send this to your
   partner", and put the link in the email; each prospect opens a page about their own shop. To watch: `hero_sign_sent`, `hero_sign_opened`.
 - 2026-12-26: `/universities` prints its two discounts, 25% and 50% (docs/PRICING.md, "Universities"); it said "discounted" before.
+- 2026-12-26 (later): the sign takes a logo, and the shop can be saved as a picture. For outreach: open placetta.com, paste the prospect's
+  logo (copy it from their site, then Ctrl or Cmd V), type their business and city in the box, press "Save the picture", and put it in the
+  email or in WeChat. The code on it opens that shop on their phone, with their name in letters when the box holds it ("Molly Tea in
+  Seattle"): the logo itself never leaves your computer. A brand's logo goes only to that brand, about its own store: never in an advert,
+  on our pages or to anybody else. The box answers any town and business now, so a prospect in Fremont or 尔湾 gets their own answer. To
+  watch: `hero_logo`, `hero_picture`.

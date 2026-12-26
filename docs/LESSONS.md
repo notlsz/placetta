@@ -16208,3 +16208,82 @@ question has gone by": scrolled back to the top, the bar was read 700 ms later a
 others on two processors; alone it passed, 151 of 151, and CI passed on the same tree.
 Fix: where the bar should be there, the walk waits for it, 5 s at most; where it should not be, it is still read at 700 ms.
 Rule (the one of 2026-12-25, again): a check waits for the thing it reads, never for a number of milliseconds.
+## 2026-12-26: the first box said nothing to four people in ten, and something wrong to some of the rest (live until today)
+What was wrong: 247 lines, written as people type them, were put to the box on the home page. It gave a place and a count to 41% and
+nothing at all to 40%. Some of what it did say was wrong: a shop in SoHo opened in London, "Astoria, OR" in New York; a liquor store and a
+tattoo shop had a plain store's count, a warehouse and an online seller an importer's.
+Why: the reader was two lists in the page's own script, a city and a word at a time, tried on the lines it was written for. What it
+didn't know it took for the nearest thing it did.
+The fix: src/site/where.ts reads 14,000 towns and every country in English and Chinese, the business in the words the app reads, a brand by
+its name, and a slip of the finger. A count stands only where that city's own list has that business. Anywhere else the line says what
+comes of pressing, or what is missing. 96% of the same lines have an answer now.
+Rule: what a box isn't sure of it says in words, never in a number. The next line that goes wrong is kept with its answer in
+scripts/where-lines.txt. `npm run test:where`.
+
+## 2026-12-26: the new reader was right about every line it was tested on, and wrong about a third of the others (caught in trial)
+What was wrong: it passed 6,354 checks. Then it was given lines nobody had chosen. "dallas tx restaurant" was nowhere, "pasadena tx nail
+salon" in California, "San Juan, Puerto Rico" in Argentina. "restaurant software" and 火锅底料厂 were counted as restaurants, batteries as a
+bakery, and "无人机 洛杉矶" (drones) went up on the sign as the shop's name.
+Why: whoever writes a reader writes its tests, and both know the same things: that a state's two letters are capitals, that what follows
+"restaurant" is a town. A line made up by the same head can't be the one it didn't think of.
+The fix: each of those kinds of line, and the test now makes its own: 1,100 towns in twenty ways of typing them, 461 trades, 192 businesses
+that only sound like a shop, and the real words nearest to a shop's own, found by putting 66,000 dictionary words to the reader.
+Rule: before a reader is trusted it is given lines made by a rule and not by a person: every town by every way of typing, a dictionary, a
+list of trades. `npm run test:where`, 15,700 checks.
+
+## 2026-12-26: an udon shop was told of no food permit (live until today)
+What was wrong: the app gave an udon, a wonton and a croissant shop a plain store's list: no health permit, no food handler cards. "Buffet
+in Los Angeles", KBBQ, omakase, shabu shabu, soft serve, "milktea" and the cooking of eighteen provinces (湖南菜, 重庆菜 …) got no plan at all.
+Why: what counts as food is a list of words (src/forms/registry.ts), and its tests asked only about words that were on it.
+The fix: they are on it. The home page's reader turned them up: each word it knows is asked of the app too, and the two must give the same list.
+Rule: where two parts of the product read the same words, every word one of them knows is put to the other. `npm run test:where`.
+
+## 2026-12-26: Enter turned "bakery in Austin, TX" into "bakery in Austin, Houston" (live for a night)
+What was wrong: since the evening before, the list of cities under the box finishes the last word of a line ("milk tea shop in los": Los
+Angeles). It took "TX" for the start of a city, offered Houston first, and Enter took it. "…in Fremont, CA" became "…in Boston", since CA begins
+Cambridge, which the list kept as another name for Boston. Everybody who wrote their state and pressed Enter met it.
+Why: the list was tried on lines that weren't finished, which is what it is for. Nobody tried it on one that was.
+The fix: a place that stands finished at the end of the line opens no list. Enter takes the first city only when it is the very word being
+typed; any other is there to be chosen. A town of its own is no longer another name for the big city beside it.
+Rule: whatever helps somebody finish is tried on what is already finished, and there it does nothing. Enter on a finished line sends it.
+`npm run test:doors`, "opens that town's plan, as it was typed", with the reader there and before it has come.
+
+## 2026-12-26: Puerto Rico was nowhere, and a ZIP was part of the shop's name (live until today)
+What was wrong: "Restaurant in San Juan, Puerto Rico", "nail salon in Guam" and 在关岛开奶茶店 started no plan in the app, though the plan for a
+place there had been right since 2026-12-09. And "Coffee shop, Austin, TX 78701" made a business called "Coffee shop 78701".
+Why: the plan reads a territory (`usTerritory`) and the first line had no word for one: it is in no state, and is no country. The town and the
+state were taken out of the line, and the ZIP between them and its end was left.
+The fix: `territoryIn` (src/forms/world.ts), read by `farPlace` as any place that isn't a state's; the ZIP that ends an address goes with it.
+Rule: what one part of the product can read, the part before it can be told. `npm run test:places`, `npm run test:where`.
+
+## 2026-12-26: a list was unpacked for one answer (caught in trial)
+What was wrong: the reader made an object of each of its 14,000 places before it answered anything, 835 ms on a slow phone, while somebody typed.
+Why: it's how a list is usually read, and on a laptop it can't be felt.
+The fix: the list stays the text it came as and is searched where it lies, 37 ms on the same phone.
+Rule: a list fetched to answer one question is searched, not unpacked; what runs while somebody types is timed at a slow phone's pace.
+
+## 2026-12-26: the film asked for a newer phone than it needs (caught in trial)
+What was wrong: made at the encoder's slowest setting, the H.264 film said it takes a level 6.0 player. An iPhone may pass it over, though
+the same picture plays at level 4.0.
+Why: at that setting the encoder keeps sixteen pictures in memory and writes down the level that takes. On a laptop it plays all the same.
+The fix: four pictures (`-refs 4`, scripts/art/street/cut.sh), and AV1 and HEVC beside it for whoever can play them.
+Rule: what a film asks for is read out of the file and held against what the page says of it. `npm run test:seo`, "each of the six films is
+what the page says it is".
+
+## 2026-12-26: the picture of the shop wasn't quite the shop on the page (caught in trial)
+What was wrong: the picture somebody saves is drawn by a script of its own. With a long logo on the sign the page kept their first letter on the
+light box by the door, and the picture left the box blank.
+Why: the page says "the logo where it fits, else the letter", the script said "the logo or the letter". Both were looked at with a square logo.
+Rule: a picture made of a page is compared with that page in each state the page has. `npm run test:doors`, "the picture is three by four".
+
+## 2026-12-26: the menu stood 14 pixels inside the margin on every phone
+What was wrong: the logo starts at the page's margin; the menu's two lines stopped 14 px short of the other one on the home page, 4 on the rest.
+Why: the button is 44 px for a thumb and the drawing in it 16, and it was the button that was lined up. The check that things line up looks at
+boxes, and the boxes did.
+The fix: `margin-right: -14px` on both. Rule: what is lined up is what is seen, not the box round it. `npm run test:logos`, "the logo and the
+menu stand as far from the screen's two edges".
+
+## 2026-12-26: seven minutes were spent waiting for a test that had never started
+What was wrong: a list of suites was put in the background, its file wasn't executable, and the error went to /dev/null. The result that was
+read at the end was the day before's, and it was green.
+Rule: a job put in the background is seen running before it is waited for, and its old result is deleted before it starts.

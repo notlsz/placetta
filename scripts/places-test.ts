@@ -151,7 +151,12 @@ if (process.env.PLACETTA_NO_PLACES_DB !== "1") {
       const s = readStart(line);
       if (!s || s.state !== st || s.what !== what) bad.push(`readers(${line}): ${s ? `"${s.what}" in ${s.where}` : "nothing"}, want "${what}" in ${st}`);
     }
-  const TOWNS: [string, string, string][] = [["新泽西爱迪生开火锅店", "Edison, NJ", "火锅店"], ["在紐約市開奶茶店", "New York, NY", "奶茶店"], ["纽约市中心奶茶店", "New York, NY", "奶茶店"], ["在洛杉矶市开了一家咖啡店", "Los Angeles, CA", "咖啡店"],
+  const TOWNS: [string, string, string][] = [    // an American territory starts a plan (2026-12-26: none did), and a business named for one is where its address says; an address's
+    // ZIP is no part of the name ("Coffee shop 78701")
+    ["Restaurant in San Juan, Puerto Rico", "San Juan, Puerto Rico", "Restaurant"], ["Coffee shop, San Juan, PR 00901", "San Juan, Puerto Rico", "Coffee shop"], ["Nail salon in Guam", "Guam, Guam", "Nail salon"], ["Nail salon, Tamuning, Guam 96913", "Tamuning, Guam", "Nail salon"],
+    ["Restaurant in Saipan, Northern Mariana Islands", "Saipan, Northern Mariana Islands", "Restaurant"], ["波多黎各圣胡安开餐厅", "San Juan, Puerto Rico", "餐厅"], ["在关岛开奶茶店", "Guam, Guam", "奶茶店"], ["Guam Grill, Houston, TX", "Houston, TX", "Guam Grill"], ["波多黎各餐厅，纽约", "New York, NY", "波多黎各餐厅"],
+    ["Coffee shop, Austin, TX 78701", "Austin, TX", "Coffee shop"], ["Cafe 94107, San Francisco, CA", "San Francisco, CA", "Cafe 94107"],
+["新泽西爱迪生开火锅店", "Edison, NJ", "火锅店"], ["在紐約市開奶茶店", "New York, NY", "奶茶店"], ["纽约市中心奶茶店", "New York, NY", "奶茶店"], ["在洛杉矶市开了一家咖啡店", "Los Angeles, CA", "咖啡店"],
     ["纽约市场推广公司", "New York, NY", "市场推广公司"], ["澤西市奶茶店", "Jersey City, NJ", "奶茶店"], ["昆西小吃店，Houston, TX", "Houston, TX", "昆西小吃店"]];
   for (const [line, where, what] of TOWNS) { const s = readStart(line); if (s?.where !== where || s.what !== what) bad.push(`readers(${line}): ${s ? `"${s.what}" in ${s.where}` : "nothing"}, want "${what}" in ${where}`); }
   // another state's town of the same Chinese name, and a state's name that holds a town's, are not the list's town
