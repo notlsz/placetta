@@ -16157,3 +16157,15 @@ over it stayed as it was; typed there by hand it worked.
 Why: the Traditional page reads Simplified words with a dictionary it fetches when a text box is first entered. A link enters no box.
 Rule: what a page needs to read an answer is waited for by the reader of the answer, not by the way the answer usually comes.
 `npm run test:doors`, "whoever opens it finds that shop open, and what it takes there", in three scripts.
+
+## 2026-12-26: the new page played the old film (live for about an hour)
+What was wrong: the first look at the live page showed a laptop's shop with the other cafe's drawing back on its window and EXIT on its
+door, and a phone's squeezed and off its sign, since the phone's film has another shape now. The films had been made again under their old
+names, and the host still handed out the ones before them. Whoever had been on the page that day would have kept the old one for a day, and
+seen it once more after that while the new one was asked for.
+Why: the build names every picture, sheet and script by its bytes, since the same mistake was made with pictures on the 23rd. A film
+wasn't on its list of pictures. The local server has no store to hand an old file from, so no test could see it.
+The fix: films are named by their bytes too (`PICTURE` in scripts/fast-site.mjs). The page shows a film only when its shape is the shape of
+its place, so a wrong one leaves the still street; and a phone turned on its side now asks for the other film, where it stretched its own.
+Rule: a rule about what the page loads is written for everything it loads, not for the kind that broke. The live look reads what it was
+given (a film's own width, a picture's bytes), not only whether something plays.
