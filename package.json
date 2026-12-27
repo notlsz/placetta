@@ -149,6 +149,7 @@
     "test:snow": "node scripts/snow-test.mjs",
     "walk:webkit": "node scripts/webkit-walk.mjs",
     "test:who": "node scripts/who-test.mjs",
+    "test:does": "node scripts/does-test.mjs",
     "test:globe": "node scripts/globe-test.mjs",
     "test:logos": "node scripts/logo-test.mjs",
     "site:check": "esbuild src/site/stores-check.ts src/site/email-check.ts src/site/qr.ts src/site/delaware.ts src/site/plan.ts src/site/desk.ts src/site/desk-pdf.ts src/site/door.ts src/site/door-maker.ts src/site/where.ts src/site/sign.ts src/site/flag.ts src/site/fill-kit.ts src/site/fill-page.ts src/site/any.ts --bundle --minify --format=iife --target=es2020 --outdir=site --log-level=warning",

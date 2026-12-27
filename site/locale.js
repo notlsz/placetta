@@ -67,7 +67,7 @@
   }
 
   /* ------------------------------ the catalog ------------------------------ */
-  var norm = function (s) { return String(s).replace(/\s+/g, " ").trim(); };
+  var norm = function (s) { return String(s).replace(/\u2060/g, "").replace(/\s+/g, " ").trim(); };      // U+2060 only keeps "501(c)(3)" on one line
   var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
   var exact = null, slotted = null, written = null, catalogLoading = null;
   /** The catalog as two indexes: a template with no slot by its words, and the slotted ones as patterns, each with its

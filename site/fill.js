@@ -127,7 +127,9 @@
     if (seen && (mode === "film" || mode === "real" || k !== to || nm !== nmTo || pulse > 0)) go();
   }
   // under the clock: how much slower than itself the film is running, and the plain word for the figure when it isn't
-  const pin = n => { const e = $("[data-w=clock]"), v = n ? put(W().tag, { n: n > 20 ? Math.round(n / 10) * 10 : Math.round(n) }) : W().clock, x = hant(v); if (e.textContent !== x) e.textContent = x; };
+  // (put when it changes, in the reader's language: compared with the English it was written again on every frame, and translated again each time)
+  let pinned = "";
+  const pin = n => { const e = $("[data-w=clock]"), v = n ? put(W().tag, { n: n > 20 ? Math.round(n / 10) * 10 : Math.round(n) }) : W().clock, x = hant(v); if (pinned === x) return; pinned = x; let t = ""; try { const l = window.PlacettaLocale; t = l && l.active() && l.translate(x); } catch { /* said in English */ } e.textContent = t || x; };
   const go = () => { if (!raf && seen) raf = requestAnimationFrame(frame); };
   const press = () => { $("[data-real]").setAttribute("aria-pressed", String(mode === "real")); $("[data-slow]").setAttribute("aria-pressed", String(mode === "film")); };
   const play = m => { if (!D) return; open = null; k = to = nm = nmTo = 0; shut(); mode = m; from = performance.now(); last = 0; told = ""; root.classList.remove("over"); press(); go(); };
@@ -155,7 +157,7 @@
   $("[data-back]").addEventListener("click", () => { to = nmTo = 0; shut(); last = 0; go(); });
   addEventListener("keydown", e => { if (e.key === "Escape" && (to || nmTo)) { to = nmTo = 0; shut(); last = 0; go(); } });
   // the page's words follow its language (the landing changes language in place)
-  const words = () => { const x = W(); root.querySelectorAll("[data-w]").forEach(e => { const v = x[e.dataset.w]; if (v == null) return; const s = hant(put(v, { s: root.dataset.s })); if (e.dataset.w === "h") e.innerHTML = zh() ? s : s.replace("<br>", " <br>"); else e.textContent = s; }); box.placeholder = hant(x.ph); go(); };
+  const words = () => { pinned = ""; const x = W(); root.querySelectorAll("[data-w]").forEach(e => { const v = x[e.dataset.w]; if (v == null) return; const s = hant(put(v, { s: root.dataset.s })); if (e.dataset.w === "h") e.innerHTML = zh() ? s : s.replace("<br>", " <br>"); else e.textContent = s; }); box.placeholder = hant(x.ph); go(); };
   let was = document.documentElement.lang; new MutationObserver(() => { if (document.documentElement.lang !== was) { was = document.documentElement.lang; words(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   if ((root.dataset.l === "1") !== zh()) words();
 })();

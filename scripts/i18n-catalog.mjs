@@ -22,8 +22,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** The key of a template: its words' hash, 12 hex characters (48 bits: a collision among 50,000 is about 1 in 200,000). */
 export const keyOf = (t) => createHash("sha1").update(t).digest("hex").slice(0, 12);
-/** Whitespace as one space, ends trimmed: how the browser compares a text it sees. */
-export const norm = (s) => String(s).replace(/\s+/g, " ").trim();
+/** Whitespace as one space, ends trimmed: how the browser compares a text it sees (site/locale.js). U+2060, which only keeps a name on one line, is no part of the words. */
+export const norm = (s) => String(s).replace(/\u2060/g, "").replace(/\s+/g, " ").trim();
 
 /** Words a person reads: letters (of English, at least two), not code, a path, a class name or an address. */
 export function shown(s) {
@@ -376,6 +376,8 @@ export function contexts(root = ROOT, cat = buildCatalog(root)) {
 export function ownLines(root = ROOT) {
   const dir = join(root, "scripts/i18n-own"), out = {};
   for (const f of readdirSync(dir)) if (/^[a-z]{2,3}(-[A-Z\d]+)?\.json$/.test(f)) out[f.slice(0, -5)] = Object.fromEntries(Object.entries(JSON.parse(readFileSync(join(dir, f), "utf8"))).map(([en, t]) => [keyOf(norm(en)), t]));
+  // the twelve other languages have a line or two (more.json): who the page speaks to, which is each country's own brands
+  for (const [l, lines] of Object.entries(JSON.parse(readFileSync(join(dir, "more.json"), "utf8")))) out[l] = Object.fromEntries(Object.entries(lines).map(([en, t]) => [keyOf(norm(en)), t]));
   return out;
 }
 

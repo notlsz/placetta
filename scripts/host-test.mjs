@@ -31,6 +31,10 @@ export function sent(text, path) {
 const pattern = (s) => new RegExp("^" + s.replace(/:[A-Za-z]\w*(\([^)]*\))/g, "$1").replace(/\/:[A-Za-z]\w*\*/g, "(?:/.*)?").replace(/:[A-Za-z]\w*/g, "[^/]+").replace(/\.(?![*+])/g, "\\.") + "$");
 const meant = (path) => { const out = {}; for (const h of v.headers) if (!h.has && pattern(h.source).test(path)) for (const x of h.headers) out[x.key.toLowerCase()] = x.value; return out; };
 
+/* 0. the file is whole: a rule is an address and its headers, a header a name and a value, and nothing else sits among them (a rule once landed inside another's list, 2026-12-27) */
+const torn = v.headers.flatMap((h) => (typeof h.source === "string" && Array.isArray(h.headers) && h.headers.length ? h.headers.filter((x) => typeof x.key !== "string" || typeof x.value !== "string" || Object.keys(x).length !== 2).map((x) => `under ${h.source}: ${JSON.stringify(x).slice(0, 160)}`) : [`a rule with no address or no headers: ${JSON.stringify(h).slice(0, 160)}`]));
+ok(!torn.length, "vercel.json is whole: every rule has its address, every header its name and value", torn.join("\n      ")); if (torn.length) process.exit(1);
+
 /* 1. every header vercel.json asks for is sent, on every kind of page */
 const { text, common, appOnly } = headersOf(v), some = v.headers.filter((h) => !h.has).map((h) => h.source.replace("/((?!app/).*)", "/visas").replace(/\(\.\*\)$/, "x/y").replace(/:[A-Za-z]\w*(\([^)]*\))?[*+]?/g, "x"));
 const paths = [...new Set(["/", "/visas", "/start", "/fda-renewal", "/guides/houston/restaurant", "/opening-orders/", "/pull-list/", "/pull-list/zh/", "/zh/", "/trip/", "/app/", "/app/stores", "/app/assets/index-B66XwCEU.js", "/app/data/places-v2.json", "/app-boot.js", ...some])];

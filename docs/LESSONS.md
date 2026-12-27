@@ -17323,3 +17323,190 @@ among them; `npm run test:edges` (`deploy-starts`) fails a deploy that isn't sta
 **The rules.** A job that needs another to finish is started by it; it never waits a length of time somebody guessed. And a
 failure with a known cause has its log read all the same: a second cause stands behind the first, and shows only when the
 first is gone.
+## 2026-12-27: the English page sold to one country (live since the first landing page)
+
+**What happened.** The founder: "dont say just for chinese brands thats not it. In chinese version yes. In traditional for hong kong and
+macau brands. In each language you need to make the difference." The line under the first screen, the page's title and description, a
+question in the FAQ and two service pages said "for Chinese brands" in English, and so in the 33 languages made from the English: a baker in
+Lyon read, in French, that this was for Chinese brands.
+
+**Why.** Who the page speaks to was a word in one string. Every other language is a translation of the English, and a translation
+keeps who is spoken to.
+
+**The fix.** English speaks to brands opening in America, from anywhere. Each other language names its own country's brands, in lines written
+by hand (`scripts/i18n-own/*.json`; 日本のブランド, les marques françaises, deutsche Marken), Simplified Chinese says 中国品牌 and Traditional 港澳品牌
+(`BRANDS_OF`, scripts/hant.mjs). The row of brands starts with each country's own (`BRANDS_AT_HOME`, site/landing.js).
+
+**Rules.**
+- A line that says who the page is for is written once for each language, never translated. It goes in `scripts/i18n-own`.
+- English names no country's businesses unless the page is about that country.
+
+## 2026-12-27: lines nobody had drawn (live for weeks; the founder's phone)
+
+**What happened.** "No horizontal line in landing page", though the stylesheet draws none and `test:seo` checks that. What he saw were
+edges: two sections with a ground a shade darker than the page, which begin and end in a line as wide as the screen, and on a phone a hair
+of white where the first screen meets the next section.
+
+**Why.** The check read the stylesheet for rules (`border`, `box-shadow`). A line is also made by two grounds side by side, and by a section
+whose height isn't a whole number of the screen's points: a phone with 2.625 or 3 of them to a CSS pixel shows the page through the gap.
+
+**The fix.** Both sections stand on the page's own ground and their cards carry the shade; the section after the first screen starts 2 px
+under it.
+
+**Rules.**
+- The home page has one ground from the first screen to the footer. What needs a ground of its own is a card with round corners.
+- Two dark sections that meet overlap by 2 px.
+- A complaint about what is seen is looked for in the picture of the page, down its margins, on screens of 1.25, 2.625 and 3 points to a pixel
+  (`test:doors`), not in the stylesheet.
+
+## 2026-12-27: letters that fell apart on an iPhone (/universities, live for a day)
+
+**What happened.** "Coffee logo text visual on our visual is fucked up." The name on the café's sign was a line of text 600 px wide, turned to
+lie on the picture and shrunk to a sixth by a CSS transform. It was right in every browser here.
+
+**Why.** Most likely (no iPhone here to see it on): there the layer is drawn at its own size and the picture of it is shrunk, so a serif's thin
+strokes drop out. Other engines draw the letters again at the size they are seen.
+
+**The fix.** The name is painted on a canvas over the board, at the size it is seen and at the screen's own number of points (`P.words`,
+site/places.js), again when the width, the font or the words change. The text stays in the page, unseen, for a reader's software.
+
+**Rule.** No text is laid out large and shrunk by a transform. Words that lie on a picture at an angle are painted at the size they are seen
+(`test:who` measures the paint: its points to a pixel, and that all of it is on the board).
+
+## 2026-12-27: a picture whose places are written in code needs a new name when it changes (found before it shipped)
+
+**What happened.** Odelia's skiing is 81 small pictures in one file, and where each is, is a line in site/snow.js. The new run has other
+pictures in other places. Pictures are kept by browsers for a day and shown stale for a week after that; the script isn't. A visitor of the
+day before would have had the new places on the old picture: half a hat, somebody else's skis.
+
+**The fix.** The file's name carries a mark of what is in it (`run-<mark>.webp`, `t0-<mark>.webp`), written by the script that packs it, into
+the code or the page that reads it. `test:snow` works the mark out from the file.
+
+**Rule.** A picture that code reads by position (a sheet, a layer laid over another) is named by its contents. One that only stands by itself
+keeps its name.
+
+## 2026-12-27: two pictures of screens where the product should have been (live for weeks)
+
+**What happened.** "Every license and renewal" and "A report you can hand over" were a cropped picture of a table and of a page. The founder asked
+for both a hundred thousand times better. A picture of a screen is small, can't be touched, and is in one language: a visitor from Osaka
+looked at English.
+
+**The fix.** Each does what its sentence says (site/does.js): the list is alive, a paper stands in the column of whoever has it and a year can
+be pulled along under it; the report is the app's own, its pages turn, and each of the three readers in the sentence gets the version the app
+makes for them, as a file that opens. The app's screens didn't change; the report's pages are made by the app's code
+(scripts/report-pages.mjs) and `test:seo` fails when the app's report is newer.
+
+**Rules.**
+- A picture beside a sentence shows the sentence happening. Ask what a visitor could do with their hand there.
+- What it shows of the product is made by the product, with a check that says when it is old.
+- A demonstration that files something stops at the owner's yes, also when it runs by itself (`test:does`).
+
+## 2026-12-27: a question in two halves that don't fit (/nonprofits in every language but English and Chinese, live for a day)
+
+**What happened.** "Does Odelia apply for our 501(c)(3) status?" stood in Japanese as "Odelia, our tax exemption's / 501(c)(3) / status?", with
+no verb. Read beside the English while the pages were being translated, each half was a fair translation of its half.
+
+**Why.** A `<span>` kept "501(c)(3)" on one line. Text is translated piece by piece as it stands in the page, so the sentence was three
+pieces, and in a language that puts the verb last the halves can't be put side by side.
+
+**The fix.** U+2060 (a word joiner: no width, no break) between `501(c)` and `(3)`, and after the hyphen of "90-day". The line is one piece again;
+`norm` in `site/locale.js` and `scripts/i18n-catalog.mjs` leaves the mark out of its words.
+
+**Rule.** No element inside a sentence only to style it or to keep it on one line. A link and a number that changes are the exceptions
+(`test:locale-parts` reads eighteen pages for it).
+
+## 2026-12-27: a robot spoke for us (the phone on the home page, live for two days)
+
+**What happened.** "For the speaking in our demo make the voice sound more human. Not a robot." The phone that greets an inspector said its line
+with the browser's own speech, and on most computers that is a machine from the nineties.
+
+**Why.** `speechSynthesis` is whichever voice the visitor's machine happens to have. The tests put a stand-in in its place and saw that the right
+words were handed over; nobody had asked what came out.
+
+**The fix.** Every line that never changes is recorded in a natural voice (a made one, nobody's: `scripts/voice`), and the phone's own is for a street address or when the
+recording can't be had, and then the best one it has. All the lines are one file, fetched when a hand first touches the phone: which line was
+played, and so who is standing at the counter, is in no request.
+
+**Rules.**
+- What a visitor hears is made by us and measured before it ships, never left to their browser.
+- A file asked for one line at a time tells whoever reads the logs which line it was. Where that matters, the lines go in one file.
+
+## 2026-12-27: the skier vanished in the middle of a wave (found before it shipped)
+
+**What happened.** On a phone saving its battery the woman on the home page stopped, lifted a pole to wave, and was gone, and the snow with her.
+
+**Why.** A guard counted frames more than 30 ms apart as a phone that can't keep up, and forty-five of them ended the snow. A phone saving its
+battery draws thirty frames a second on purpose: 33 ms apart, every one of them, and nothing is wrong with it.
+
+**The fix.** Slow is over 40 ms. A phone that really can't keep up first draws half the flakes, then lets her finish her run, and only then lets the snow rest.
+
+**Rules.**
+- A limit on speed is set beside the speeds devices really run at (120, 90, 60, 30), never on one of them.
+- What gives way when a device is slow gives way between two acts, not in the middle of one.
+
+## 2026-12-27: a rule for the host landed inside another rule (found before it shipped)
+
+**What happened.** The voice's cache rule was written into the middle of `/samples/`'s list of headers in `vercel.json`. The file was still valid JSON, so nothing
+that only opened it complained.
+
+**Why.** It was put in by a script that looked for a line of text, and that line stands in the file more than twenty times.
+
+**The fix.** The rule has its own place, and `test:host` now reads the shape of every rule first and says which one is torn.
+
+**Rule.** A file with a shape (JSON, a config) is changed by its shape, or read back by its shape right after. "It still opens" is not a check.
+
+## 2026-12-27: a line was put back in English on every frame (the eight forms on the home page, in 33 languages)
+
+**What happened.** Under the clock of the eight forms, "1/120 speed" was put back in English on every frame and translated again on the next: 130 times in
+two seconds on a phone. The new list of licenses did the same with every line it says, and was caught before it shipped.
+
+**Why.** The script asked "is the text on the page what I want to say?" and compared it with its own English. `site/locale.js` had written the reader's language over it, so the answer was
+never yes. In English and Chinese nothing was wrong, and those were the two languages the pictures were looked at in.
+
+**The fix.** A script remembers what it last put, not what the page shows, and puts it in the reader's language itself when the words are here (`PlacettaLocale.translate`).
+
+**Rules.**
+- Never compare the page's text with your own words to decide whether to write them: somebody else may have translated them.
+- Anything that moves is watched in a third language, with a dictionary, not only in English and Chinese (`test:locale` counts how often a line is written).
+
+## 2026-12-27: the page under a list moved while the list ran (found before it shipped)
+
+**What happened.** On most phones a row of the list of licenses grew by a line when its next step was longer, and shrank again a few weeks of the year later. The page under it
+moved each time, up to six times in half a minute, under the eyes of whoever was reading there.
+
+**Why.** It was looked at on the days that were photographed, at the width it was designed at (390), where nothing wrapped.
+
+**The fix.** The list measures the tallest thing it will say, in the language it is read in, and every row is that tall from the start. The longest lines were also made shorter.
+
+**Rule.** A picture that runs by itself keeps its size through the whole run: measure it at every step, at 320, 360, 375, 390, 412 and up, and in a longer language (`test:does`).
+
+## 2026-12-27: a page turned round a staple stayed there, crumpled (the report on the home page, found by the founder before it shipped)
+
+**What happened.** "After page turns, visual is messed up top left corner, defies laws of physics, and unnatural." The report was held by a staple at its corner. A page that had been
+turned was drawn folded behind the others, and its fold stuck out at the corner for as long as the next page was read.
+
+**Why.** Each moment of the turn was looked at, and the page that stayed behind afterwards was not. Paper turned round a staple can't lie flat behind the others: the shape that was drawn has no
+counterpart on a table, and an eye that has handled paper all its life sees it at once.
+
+**The fix.** The report is bound with a wire, over a back cover. A page goes round the wire and lies behind the cover, where nothing of it shows. Its shape comes from three rules, not from taste: paper bends
+round one cylinder at a time and never stretches; its holes stay on the wire; it passes the report on the left of the wire and never through it. The shade on each page is worked out from what the turning page takes away of
+the window's light and of the sky.
+
+**Rules.**
+- Something that moves is looked at after it has moved, too: the picture at rest is the one people look at longest.
+- What pretends to be an object obeys the object's rules, and the rules are counted (`test:does`: stretch, the wire, going through, and that a turned page leaves no trace).
+- If the honest shape is ugly, change the object, not the physics.
+
+## 2026-12-27: a voice described as husky was an old woman's (the inspector phone, heard by the founder before it shipped)
+
+**What happened.** "Make the inspector sound more like a 20 year old college student, young, lively, smart. Not a old lady." The voice had been asked for as a twenty-two-year-old
+student's, and measured: every word right, the pitch a young woman's (233 Hz), rising and falling as people do.
+
+**Why.** The description also said "mid to low, a little husky, with a touch of vocal fry". People hear age in the grain of a voice, and rough is old. Only the pitch was measured, and pitch doesn't say it.
+
+**The fix.** "Clear and smooth, unmistakably young", with huskiness and fry ruled out by name, in takes short enough that the voice doesn't climb into a child's. The descriptions that were tried, what each came to, and the
+numbers to stay between are in `scripts/voice/README.md`.
+
+**Rules.**
+- What a listener will judge by ear goes to a person's ear as a ten-second sample before the whole of it is recorded.
+- A measure that comes out right for something plainly wrong is measuring something else. Find what the ear goes by and measure that.

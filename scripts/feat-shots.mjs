@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-/* The landing page's pictures of the product (site/img/feat/licenses-*.webp, report-*.webp): taken from the app
-   itself, so the picture is the product.
+/* The landing page's pictures of the product's first screen (site/img/feat/home-*.webp): taken from the app itself, so the
+   picture is the product. The list of licenses and the report beside it were pictures too, until Dec 27, 2026: now they are
+   alive (site/does.js), and the report's pages are the app's own (scripts/report-pages.mjs).
 
    Why (docs/LESSONS.md, 2026-12-17): the Licenses page was redrawn on Dec 16 and the landing page went on showing a
    picture of it from Dec 7. The founder looked at the landing page and saw the old one. A picture drawn by hand goes
@@ -27,10 +28,8 @@ const ROOT = resolve(new URL("..", import.meta.url).pathname), OUT = join(ROOT, 
 export const SHOTS = {
   // Home: the desk with today's one thing on it, then the two that follow (home-next: the same card twice, one above the other in one file, laid over the first)
   home: ["src/Desk.tsx", "src/DeskThing.tsx", "src/desk.css", "src/obs.ts", "src/ob.css"],
-  licenses: ["src/LicenseLedger.tsx", "src/ledger.css", "src/obs.ts", "src/ob.css"],
-  report: ["src/LicenseReport.tsx", "src/report.css"],
 };
-export const FILES = k => (k === "home" ? ["home", "home-next"] : [k]).flatMap(n => ["en", "zh", "hant"].flatMap(l => [`${n}-${l}.webp`, `${n}-${l}-m.webp`]));
+export const FILES = k => [k, k + "-next"].flatMap(n => ["en", "zh", "hant"].flatMap(l => [`${n}-${l}.webp`, `${n}-${l}-m.webp`]));
 const stamp = files => createHash("sha256").update(files.map(f => readFileSync(join(ROOT, f), "utf8")).join("\n")).digest("hex").slice(0, 16);
 /** The landing page names each picture's own size, so nothing moves while it loads. The Chinese pages are built from it (npm run seo). */
 export function sizes() {
@@ -138,19 +137,6 @@ for (const lang of ["en", "zh", "hant"]) for (const [m, width, scale] of [["", 6
     return c.toDataURL("image/png").split(",")[1];
   }, two), "base64"));
 
-  // the Licenses page: its first rows
-  await p.goto(url + "permits", { waitUntil: "networkidle" }); await p.waitForSelector(".page.permits .lg-row"); await p.waitForTimeout(700);
-  await bare(p, ".page.permits .lg-t"); await settle(p);
-  let r = await p.locator(".lg-t").boundingBox(); const edge = (width - r.width) / 2;
-  await take(p, "licenses", { x: r.x - edge, y: r.y - 24, width, height: 560 }, m ? [390, 450] : [380, 460]);
-
-  // the report: its cover
-  await c.close(); [c, p] = await open(m ? width : 760);
-  await p.goto(url + "permits", { waitUntil: "networkidle" }); await p.waitForSelector(".page.permits .lg-row"); await p.waitForTimeout(600);
-  await p.locator(".page.permits .pm-foot button").filter({ hasText: /License report|许可报告|許可報告/ }).click(); await p.waitForSelector(".lr-root .lr-row"); await p.waitForTimeout(600);
-  await bare(p, ".lr-paper"); await settle(p);
-  r = await p.locator(".lr-paper").boundingBox(); const W = m ? width : 760;
-  await take(p, "report", { x: r.x - (W - r.width) / 2, y: r.y - 20, width: W, height: 640 }, m ? [390, 450] : [505, 590]);
   await c.close();
 }
 await b.close(); if (server) server.close();
