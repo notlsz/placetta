@@ -58,6 +58,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- The visa page's bar at the thumb, back at the top (2026-12-27): `test:visas` stopped on two passes of `scripts/push.sh`
+  running, both on 49ab4b2 ("World map: the embargo and war lists ..."), at "a phone: the bar at the thumb shows no price
+  until the question has gone by" with `["","","Mexico visa Ready by Tue, Dec 29 Pay $49",""]`: the bar was on past the
+  question, and after the scroll back to the top it was still off 700 ms and then 5 s later, on two processors beside
+  other walks. Alone it passed, 151 of 151, and on the two passes before 49ab4b2 came in. Not found: nine walks of
+  those four scrolls by hand (processor slowed 20 and 30 times, eight busy loops beside it) ended with the bar on.
+  What they did show: the scroll to the top glides (it is at 2,240 of 5,353 px after half a second, passing the pay
+  button and the map, where the bar is rightly off), and when the map's own lines are drawn during it (`.wd-people`,
+  the "every" button and the note's second line, 76 px in all, drawn late on a slow machine) the page stops 76 px
+  short of the top. Neither leaves the bar off by itself. The check now prints where the page stood when it stops
+  (`where`: the scroll, the question, the pay button, the map, the bar's classes): read that first. If the page had
+  not arrived, the walk should wait for the glide to end; if it had, the fault is in `paint` (site/visas.js).
+  The map's late lines belong with "Pages that still move while they load" below: give them their room before
+  they are drawn.
 - Forms the agencies revise (2026-12-26): the nightly Quality run compares every PDF we write on with the agency's own
   (`npm run forms:fresh`) and opens the issue "Forms the agencies revised". For each: save the new PDF in `public/forms` under a
   name with its revision, map it (`src/forms/maps`, or `src/forms/coded.ts` for the SS-4 and the 5106; what the form says of itself is in
@@ -195,7 +209,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   is not an agency's host (`agencyUrlOk`, src/security/registry.ts, which also says where a filing may be sent, so it
   is not to be widened for a quote: give renewal sentences a list of code publishers of their own, each with the city
   page that links to it; San Gabriel's § 110.07 waits on the same), and a cycle for "the end of the month before the
-  month it was issued" (src/renewal.ts; twelve months from the approval would be up to a month late). Next: the other
+  month it was issued" (src/renewal.ts; twelve months from the approval would be up to a month late). The 08:48 run of
+  2026-12-27 found one of the city's own pages that does state the term, alhambraca.gov/171/Business-License, under
+  "License Renewal of Existing Business Licenses": "Most business licenses are issued annually, to be renewed each year
+  within 30 days of expiration to avoid penalties and interest charges." (found with curl by the re-read's own reader).
+  It is on an agency's host, so the rule can be added without the code publisher: read it again that day, quote "Most
+  business licenses are issued annually, to be renewed each year within 30 days of expiration", say "for most
+  businesses" as the page does, and ask for the date printed on the license (the page names no day; the Code's day
+  still waits on the cycle). Not added on the 27th: the day's widening was Georgia's. Next: the other
   states' alcohol licences (Virginia: Code § 4.1-203 on law.lis.virginia.gov, "the last day of the twelfth month next
   ensuing or the last day of the designated month and year of expiration", so the printed date; Utah's licensing
   page speaks of a renewal month and names none; Texas's renewal page moved, find it; Pennsylvania and Florida unread).
@@ -436,6 +457,32 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-27, the fixing task (08:48 UTC): nothing was broken and nothing in the product changed; this run and the
+  04:48 run overlapped, and that one's push (fed5fb3, 10:23 UTC) carried the day's work. The watch: no "Jurisdiction
+  watch failing" or "Nightly flow walk failing" issue; the sweep and its coverage check held twice, at the start on
+  1f75e29 and again on a4267df (484 places, 11 kinds, 5,324 plans, baseline met). 2 of 15 schedules were late at the
+  start (the sentinel and waiting.yml, 6.3 h each), so "Sentinel: CI failed on main" (#298) still names a run of
+  02:07 UTC; the watch's two checks were run here. CI: passed on 7d6fdd1, failed on 1f75e29 in `test:who` (the paper
+  over a paper that fed5fb3 fixed), and was still running on fed5fb3 and waiting on a4267df when this was written. The
+  walk on 1f75e29: sectors, agent (4,918), home, smart, edges, invariants, registry, accuracy and jurisdictions
+  passed, and lessons (765 properties) once the guides were built (a fresh checkout has none: CLAUDE.md). The re-read
+  here: 2,637 proofs, 2,449 found today with curl, 54 by WebFetch and 12 in a browser on their listed days, 122 not
+  readable today, none missing; gold cases 236, 227 with curl, 9 by WebFetch, none missing. It stopped `test:agent`
+  on the same written day ("2027-03-27") the 04:48 run had met; that run's fix was on main before this one's was
+  committed, so its readings, its fix and its lesson stand and this run's copies were dropped. Not widened: the day's
+  widening was Georgia's. What this run adds: Alhambra's licence has its term on one of the city's own pages after all
+  (Open work, renewal rules, with the sentence), read and proved here and left for the next day's widening. The walk
+  again on a4267df (after c0342f4 and 899b620 came in): sectors, agent (4,919), home, smart, edges, invariants,
+  registry, accuracy, jurisdictions and lessons passed. `scripts/push.sh` then ran CI's list three times for this
+  line, main moving under each: 100 of 100 on a4267df, 105 of 105 on 337d61d, and twice on 49ab4b2 104 of 105, with
+  `test:visas` stopped on one line beside the other walks ("a phone: the bar at the thumb shows no price until the
+  question has gone by": the bar was there past the question and still off 5.7 s after the scroll back to the top).
+  Alone it passed, 151 of 151. Seen twice, so it was looked for, and not found in nine walks by hand; what was learned
+  is under Open work, and the check now says where the page stood when it stops. A fifth pass, on 6585af4, held
+  on visas and stopped once on `test:once-page` ("it isn't on the shelf with the others"), which passed alone, 152 of
+  152; main had moved again by then. Five passes of about 70 minutes on two processors, three of them stopped by one
+  line of a browser walk that passes alone: main was left as it was, and this line and its notes are on the branch
+  `claude/flow-run-1227-0848-log` for the next run to carry. Nothing new for the founder.
 - 2026-12-27, the fixing task (04:48 UTC): CI went red on c6ce707 because its run crossed midnight in New York, and the
   same mistake was in the app; both are fixed, the library's sources were read on the new day, and Georgia's alcohol
   license carries its renewal rule. The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue;

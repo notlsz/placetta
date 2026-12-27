@@ -537,7 +537,11 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
         if (shown) await p.waitForFunction((a) => document.querySelector(a + " .vz-bar").classList.contains("on"), p.art, { timeout: 5000 }).catch(() => {});
         return bar(); };
       const top = await to(() => scrollTo(0, 0)), at_ = await to((a) => document.querySelector(a + " .vz-have").scrollIntoView({ block: "center", behavior: "instant" })), past = await to((a) => document.querySelector(a + " .gv-end, footer.lf") && document.querySelector(a + " .vz-steps").scrollIntoView({ block: "start", behavior: "instant" }), true), back = await to(() => scrollTo(0, 0), true);
-      ok(!top && !at_ && /Pay \$\d+/.test(past) && /Pay \$\d+/.test(back), "a phone: the bar at the thumb shows no price until the question has gone by", JSON.stringify([top, at_, past, back]));
+      // when it stops, say where the page stood: the scroll back to the top is a gliding one (the page's own scroll-behavior), and
+      // twice beside other walks the bar was still off 5.7 s after it with nothing to say whether the page had arrived (2026-12-27)
+      const where = await p.evaluate((a) => { const q = (s) => document.querySelector(a + " " + s), r = (e) => e ? [Math.round(e.getBoundingClientRect().top), Math.round(e.getBoundingClientRect().bottom)] : null;
+        return { y: Math.round(scrollY), tall: innerHeight, page: document.documentElement.scrollHeight, question: r(q("[data-out] .vz-have")), pay: r(q("[data-out] .vz-pay")), map: r(q(".wd-in")), end: r(q(".gv-end")), foot: r(document.querySelector("footer.lf")), bar: q(".vz-bar").className }; }, p.art);
+      ok(!top && !at_ && /Pay \$\d+/.test(past) && /Pay \$\d+/.test(back), "a phone: the bar at the thumb shows no price until the question has gone by", JSON.stringify([top, at_, past, back, where]));
     }
     await p.click(p.art + ' [data-have="SCH"]'); await p.waitForTimeout(300);
     const is = await p.evaluate((a) => { const o = document.querySelector(a + " [data-out]"); return { t: o.innerText.replace(/\s+/g, " "), pay: !!o.querySelector(".vz-pay, input[name=email]"), link: (o.querySelector(".vz-src a") || {}).href || "", bar: [...document.querySelectorAll("[data-bar-pay]")].every((x) => x.hidden || !x.offsetParent), kept: localStorage.getItem("pl-has"), over: [...o.querySelectorAll("button, a")].filter((x) => x.offsetParent && x.scrollWidth > x.clientWidth + 1).map((x) => x.innerText.trim()).join(), wide: document.documentElement.scrollWidth - innerWidth }; }, p.art);
