@@ -1142,11 +1142,13 @@ export function placeInfo(place: string) {
 const usFormAbroad = (f: OfficialForm, places: Where[]) => !places.includes("US") ? (!f.currency || f.currency === "USD")
   // and the other way: Delaware's code is Germany's ("DE"), so a Delaware address must not pick up Germany's forms
   : !!f.currency && f.currency !== "USD";
+/** Whether a form is one of a place's: filed under one of its codes, by its own country, and not where the city has its own. */
+export const appliesAt = (f: OfficialForm, places: Where[]) => places.includes(f.where) && !(f.except ?? []).some(x => places.includes(x)) && !usFormAbroad(f, places);
 
 /** The forms an opening needs, in the order they're filed. */
 export function formsFor(o: { segment: Segment; where: string; needs?: Needs }): OfficialForm[] {
   const places = placesOf(o.where), have = o.needs ?? {};
-  return FORMS.filter(f => places.includes(f.where) && !(f.except ?? []).some(x => places.includes(x)) && !usFormAbroad(f, places) && f.segments.includes(o.segment)
+  return FORMS.filter(f => appliesAt(f, places) && f.segments.includes(o.segment)
     && Object.keys({ ...f.needs, ...f.needsBy?.[o.segment] }).every(k => needMet(f, k as keyof Needs, have)) && (!f.anyOf?.length || f.anyOf.some(k => needMet(f, k, have))) && !(f.unless ?? []).some(k => have[k]))
     .sort((a, b) => (formsEntity(a) ? 5 : a.order) - (formsEntity(b) ? 5 : b.order));
 }
@@ -1172,7 +1174,7 @@ export function formsEntity(f: OfficialForm): boolean {
 export function searchForms(q: { text?: string; where?: string; segment?: Segment; doing?: string }): OfficialForm[] {
   const places = q.where ? placesOf(q.where) : null;
   const words = (q.text ?? "").toLowerCase().split(/\s+/).filter(w => w.length > 1);
-  const here = FORMS.filter(f => (!places || (places.includes(f.where) && !usFormAbroad(f, places))) && (!q.segment || f.segments.includes(q.segment))).sort((a, b) => a.order - b.order);
+  const here = FORMS.filter(f => (!places || appliesAt(f, places)) && (!q.segment || f.segments.includes(q.segment))).sort((a, b) => a.order - b.order);
   // An agency's name says who, not what: the Bureau of Alcohol, Tobacco, Firearms and Explosives gives no tobacco license,
   // so what is asked for has to be on the form itself, or be the agency's short name ("TTB", "CDPH").
   const own = (f: OfficialForm) => `${f.form} ${f.title.en} ${f.title.zh} ${f.id}`.toLowerCase(), short = (f: OfficialForm) => (f.agency.en.match(/\b[A-Z]{2,}\b/g) ?? []).join(" ").toLowerCase();

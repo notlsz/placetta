@@ -12,7 +12,7 @@ const kept = new Map<string, Promise<unknown>>();
 const load = <T>(url: string): Promise<T | null> => { let got = kept.get(url) as Promise<T | null> | undefined; if (!got) { got = fetch(url).then((r) => (r.ok ? (r.json() as Promise<T>) : null)).catch(() => null); kept.set(url, got); void got.then((s) => { if (!s) kept.delete(url); }); } return got; };
 const file = (f: string) => load<PageShard>(`/data/licenses/${f}.json`);
 /** The library's forms: where each is from, its name and agency in both languages, its page, its fee. */
-type Held = { p: Record<string, string[]>; f: [where: string, en: string, zh: string, by: string, byZh: string, url: string, fee: string, feeZh: string][] };
+type Held = { p: Record<string, string[]>; f: [where: string, en: string, zh: string, by: string, byZh: string, url: string, fee: string, feeZh: string, except?: string][] };
 const library = (o: { at: () => At; hant: boolean }) => load<Held>(`/guides/plan/library${o.at().country === "United States" ? "" : "-world"}${o.hant ? ".hant" : ""}.json`);
 type Hit = { name: string; by: string; says?: string; more: string; url: string; want: Want; k: number; key?: string; shard?: string };
 const bare = (s: string) => s.toLowerCase().replace(/\([^)]*\)/g, " ").replace(/\b(?:licen[cs]es?|permits?|registrations?|certificat\w+|applications?|the|an?|of|for|to|and|or|in)\b/g, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -25,7 +25,7 @@ const box: AnyBox = {
     const own = (p: LicensePage) => !p.en || (o.zh && !/[\uac00-\ud7af]/.test(p.name) && /[\u3400-\u9fff]/.test(p.name)), z = o.zh ? 1 : 0;
     const takes = (p: LicensePage) => (p.takes ? o.w.anyt.replace("{t}", p.takes.replace(/(\d+) (day|week|month|year)s?/g, (_, n: string, u: string) => (o.zh ? `${n} ${o.w[`any_${u}`]}` : _)).replace(" to ", o.zh ? o.w.any_to : " to ")) : "");
     // the library's come a little before a list's: she knows those line by line
-    const codes = held?.p[slug] ?? [], nation = codes[0], mine: Hit[] = scoreAmong((held?.f ?? []).filter((f) => codes.includes(f[0])), (f) => ({ en: f[1], zh: f[2], also: f[3], own: f[0] !== nation }), say, 4, o.doing, at.place)
+    const codes = held?.p[slug] ?? [], nation = codes[0], mine: Hit[] = scoreAmong((held?.f ?? []).filter((f) => codes.includes(f[0]) && !f[8]?.split(" ").some((x) => codes.includes(x))), (f) => ({ en: f[1], zh: f[2], also: f[3], own: f[0] !== nation }), say, 4, o.doing, at.place)
       .map(({ x: f, k }) => ({ name: f[1 + z] as string, by: f[3 + z] as string, more: f[6 + z] as string, url: f[5], want: { n: z ? `${f[2]}, ${f[1]}` : f[1], by: f[3] }, k: k + .35, key: bare(f[1]) }));
     const names = new Set(mine.map((x) => x.key)), found: Hit[] = [...mine, ...scorePages(s, say, at.place, 4, o.doing).filter(({ x: p }) => !names.has(bare(p.en ?? p.name)))
       .map(({ x: p, k }) => ({ name: own(p) ? p.name : p.en!, by: (own(p) ? "" : p.name + ", ") + by(p), says: p.says, more: [p.fee === "It has a fee" ? o.w.anyf1 : p.fee, takes(p)].filter(Boolean).join(o.zh ? "" : " "), url: p.url, want: { n: p.en ? `${p.en}, ${p.name}` : p.name, by: by(p) }, k, shard: p.shard }))].sort((a, b) => b.k - a.k).filter((x, _, l) => x.k > l[0].k - 1).slice(0, 4);   // what is far behind the best is not what was asked

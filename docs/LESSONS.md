@@ -16101,7 +16101,7 @@ What was done: what goes with a license (drawings, staff cards, renewals), what 
 importer) and what is on wheels or at home comes after the license itself, unless it is asked for. A question in Chinese is turned
 into the English one and read by the same rules, on the English title of a form too. Eleven cities' health departments were read for
 a page the lists lacked, and one search kept to twenty states' own sites filled nineteen more gaps at once.
-First answer, strictly: 1,367 of 1,581 in English, 2,308 of 2,601 in Chinese, 55 of 55 for the restaurant. Two more came out of
+First answer, strictly: 1,366 of 1,581 in English, 2,302 of 2,601 in Chinese, 55 of 55 for the restaurant. Two more came out of
 looking: "tobacco license" gave the federal gun license, because the agency is the Bureau of Alcohol, Tobacco, Firearms and
 Explosives, and "fire sprinkler" gave it again, because a four-letter stem matched any word it begins.
 Rule: a test of "the first answer" looks at the first answer, and its pattern says what is wrong as well as what is right: write
@@ -17113,3 +17113,24 @@ folder of their own, in twenty seconds. `scripts/push.sh` starts with it. Every 
 next push: all of them held.
 Rule: "it passed" means on the machine that decides. The rule was written on December 12 and kept by memory, so it was forgotten: a rule
 about how a check is run belongs in the script that runs it.
+
+## 2026-12-27: Canada's food import licence was offered in Los Angeles, and California's liquor license in Toronto (caught before it was live)
+What was wrong: the free plan's box reads a file of the library's forms by where they're filed, and "CA" is California and Canada,
+"DE" Delaware and Germany, "CO" Colorado and Colombia. Nine rows of the American file were other countries', a Laos visa among them,
+and 47 of the other were ours. Philadelphia was also shown the state's food license, which the city's own stands in for. The
+library has told the two apart since Tel Aviv picked up Illinois's forms, in `formsFor` and `searchForms`; the file was built by a
+filter of its own that didn't. Every suite passed on it. It was seen by reading the fourth answer on a picture of the page.
+What was done: one rule says whether a form is a place's (`appliesAt`: its code, its country's money, and not where the city has its
+own), and the plans, Odelia's search and the box all use it.
+Rule: a rule the code already has is called, never written again beside it. And read all of what a page shows, to the last line: the
+first answer was right in every picture.
+
+## 2026-12-27: a check that ran past midnight failed on main, and behind it a kitchen's log was written on yesterday's page
+What was wrong: `test:lessons` failed on main at c6ce70704, all 1,601 cases of "in n days is n days from today" at once, and held
+the server functions back. It had begun at 11:40 PM in New York and read the dates after twelve. `inDays` counts from the moment the
+app was opened, which is right for the sample workspace, and `daysUntil` counts from now; the check read one against the other.
+Three real screens did the same (`src/Stores.tsx`, `src/ReplicateStore.tsx`, `src/App.tsx`): on a tablet left open overnight, the
+morning's fridge temperature went over yesterday's reading, and today's line still said it was missing.
+What was done: real screens count with `daysFromNow`, the check reads that one, and only the sample's own files may use `inDays`.
+Rule: a check that fails on every case at once is telling you about its clock or its set-up. Find what it stood on before running it
+again, and look for the same thing in the product. What a person writes down is dated when they write it.

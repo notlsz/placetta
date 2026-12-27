@@ -6,7 +6,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { findPages, pageById, pageForm, pageOf, scoreAmong, scorePages, shardOfId, shardsFor, type PageShard } from "../src/licenses/pages.ts";
 import HAVE from "../src/licenses/pageShards.json";
 import { kindLines } from "../src/forms/asks.ts";
-import { placeInfo, placesOf, searchForms } from "../src/forms/registry.ts";
+import { FORMS, placeInfo, placesOf, searchForms } from "../src/forms/registry.ts";
 import { usPlace } from "../src/forms/usplace.ts";
 
 const DIR = "site/data/licenses", show = process.argv.includes("--show"); let n = 0, bad = 0;
@@ -86,7 +86,7 @@ const CITY: Record<string, string> = {AL:"Birmingham",AK:"Anchorage",AZ:"Phoenix
 const WANTED:[string,string,RegExp][]=[
  ["liquor","liquor license",/liquor|alcohol|on.sale|on.premise|consumption|mixed beverage|retail.*(beer|wine)|tavern|\bABC\b|intoxicating/i],
  ["beer+wine","beer and wine license",/beer|wine|malt/i],
- ["restaurant","restaurant food permit",/^(?!.*(process|warehouse|manufactur|canning|handler|manager|wholesale|cottage|liquor|alcohol|wine|beer|FDA|Facility Registration|SNAP|vending|temporary|grocery|caterer|plan (review|check)|protection)).*(food (service|establishment|facilit|permit|license|dealer|business|enterprise)|restaurant|retail food|eating)/i],
+ ["restaurant","restaurant food permit",/^(?!.*(process|warehouse|manufactur|canning|handler|manager|wholesale|cottage|liquor|alcohol|wine|beer|FDA|Facility Registration|SNAP|vending|temporary|grocery|caterer|plan (review|check)|protection)).*(food (service|establishment|facilit|permit|license|dealer|business|enterprise|preparation|or pool)|restaurant|retail food|eating)/i],
  ["food truck","food truck permit",/mobile (food|unit|vend)|food truck|itinerant|mobile/i],
  ["business license","business license",/business (licen[cs]e|tax|regist|cert|privilege|income|personal)|commercial activity|occupation(al)? (tax|licen)|gross receipts|doing business/i],
  ["sales tax","sales tax permit",/sales.*tax|seller|tax (permit|registration|account|license)|use tax|gross receipts|excise|business (tax|registration)/i],
@@ -111,6 +111,9 @@ const ZH_ASKED: Record<string, string[]> = { liquor: ["酒牌", "卖酒执照", 
 // Odelia's library holds the restaurant's own permit in every US city with a free plan: 46 of the 55 showed something else first
 if (existsSync("site/guides/plan/index.json")) { const { placeOf } = await import("../src/site/anyPlace.ts"), held = JSON.parse(readFileSync("site/guides/plan/library.json", "utf8")) as { p: Record<string, string[]>; f: string[][] }, cities = (JSON.parse(readFileSync("site/guides/plan/index.json", "utf8")).cities as string[][]).filter(c => c[5] === "United States"), own = WANTED.find(w => w[0] === "restaurant")![2];
   const off = cities.flatMap(([slug, city, , , , country, , state]) => ["restaurant food permit", "餐馆许可证"].flatMap(q => { const p = placeOf({ slug, city, country, state }), codes = held.p[slug], top = [...scoreAmong(held.f.filter(f => codes.includes(f[0])), f => ({ en: f[1], zh: f[2], also: f[3], own: f[0] !== codes[0] }), q, 1, "restaurant", p.place).map(({ x, k }) => ({ n: x[1], k: k + .35 })), ...scorePages(p.files.map(f => shards.get(f)!).filter(Boolean), q, p.place, 1, "restaurant").map(({ x, k }) => ({ n: x.name, k }))].sort((a, b) => b.k - a.k)[0]?.n ?? "nothing"; return own.test(top) || /health permit/i.test(top) ? [] : [`${slug}, ${q}: ${top}`]; }));
+  // "CA" is California and Canada, "DE" Delaware and Germany: a form is a place's by more than its code (src/forms/registry.ts appliesAt)
+  const abroad = JSON.parse(readFileSync("site/guides/plan/library-world.json", "utf8")) as typeof held, dollars = new Set(FORMS.filter(f => !f.currency || f.currency === "USD").map(f => f.title.en)), others = new Set(FORMS.filter(f => f.currency && f.currency !== "USD").map(f => f.title.en));
+  const mixed = [...held.f.filter(f => others.has(f[1]) && !dollars.has(f[1])).map(f => `US: ${f[0]} ${f[1]}`), ...abroad.f.filter(f => dollars.has(f[1]) && !others.has(f[1])).map(f => `abroad: ${f[0]} ${f[1]}`)]; ok(held.f.length > 500 && abroad.f.length > 300 && !mixed.length, `no country's forms are offered in another's box: ${held.f.length} American ones and ${abroad.f.length} others`, mixed);
   ok(cities.length > 50 && !off.length, `a restaurant's own permit comes first in the box of all ${cities.length} US cities with a free plan, asked in English or Chinese`, off); }
 ms.sort((a, b) => a - b); ok(ms[Math.floor(ms.length * .95)] < 250, `found in ${Math.round(ms[Math.floor(ms.length / 2)])} ms, ${Math.round(ms[Math.floor(ms.length * .95)])} ms at the slow end`);
 /* --------------------------- from the plan page into the app --------------------------- */
