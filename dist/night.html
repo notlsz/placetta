@@ -27,7 +27,7 @@
 <section class="hero" id="start">
   <div class="heroMoon"><canvas id="heroMoon" width="16" height="16" role="img" aria-label="The Moon as it looks tonight"></canvas></div>
   <div class="heroText">
-    <h1>You remember the night.<br>We kept the moon.</h1><script>{const d=new Date(),n=d.getDate();if(/^\/(zh)?$/.test(location.pathname)&&d.getMonth()===11&&n>19&&n<26)document.currentScript.previousElementSibling.innerHTML="It’s not too late<br>to give the moon."}</script>
+    <h1>You remember the night.<br>We kept the moon.</h1><script>{const d=new Date(),n=d.getDate();if(/^\/(zh\/)?night$/.test(location.pathname)&&d.getMonth()===11&&n>19&&n<26)document.currentScript.previousElementSibling.innerHTML="It’s not too late<br>to give the moon."}</script>
     <p class="lead">Pick the night you met. Its real moon comes up, and they hear your voice under it.</p>
     <form id="ask" class="ask" novalidate>
       <div class="when" data-when></div>
