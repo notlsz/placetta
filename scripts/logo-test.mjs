@@ -5,7 +5,7 @@
    again anywhere, create a rule"): 6,700 guide pages drew the logo without its first bar, and a sponsor's name without
    its last letter, and no check measured a logo. The rule is in CLAUDE.md ("Logos are never cut"); this holds it:
      1. the files: each logo file on the site is drawn with its window opened wider, and nothing may turn up outside the
-        window it has. No logo file sets its name in live type: each phone has its own font, and a wider one runs out of
+        window it has. A file of many (site/logos/companies.svg) is looked at one <symbol> at a time. No logo file sets its name in live type: each phone has its own font, and a wider one runs out of
         the frame (that was the sponsor's last letter);
      2. the wordmark: one drawing, and every window onto it (the pages, the guides' shared file, the app's Logo, the tab's
         icon) shows all of it. A window onto a <symbol> starts at 0 0, where a symbol is always laid;
@@ -44,9 +44,10 @@ const TILES = /^site\/logos\/fav\//;
 if (!arg("--only")) {
   const p = await b.newPage(); await p.goto(BASE + "/404.html").catch(() => {});
   const files = [...under("site/logos", f => /\.svg$/.test(f)), ...under("scripts/sponsors", f => /\.svg$/.test(f)), ...["site/favicon.svg", "public/favicon.svg"].filter(existsSync)];
-  const out = [], typed = [];
-  for (const f of files) {
-    const svg = readFileSync(f, "utf8"); if (/<text[\s>]/.test(svg.replace(/<!--[\s\S]*?-->/g, "")) && !TILES.test(f)) typed.push(f);
+  const out = [], typed = []; let drawn = 0;
+  const each = files.flatMap(f => { const svg = readFileSync(f, "utf8"), many = [...svg.matchAll(/<symbol id="([^"]+)" viewBox="([^"]+)">([\s\S]*?)<\/symbol>/g)]; return many.length ? many.map(m => [`${f}#${m[1]}`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${m[2]}">${m[3]}</svg>`]) : [[f, svg]]; });
+  for (const [f, svg] of each) {
+    drawn++; if (/<text[\s>]/.test(svg.replace(/<!--[\s\S]*?-->/g, "")) && !TILES.test(f)) typed.push(f);
     const past = await p.evaluate(async svg => {
       const doc = new DOMParser().parseFromString(svg, "image/svg+xml"), root = doc.documentElement; if (root.querySelector("parsererror")) return "not a drawing";
       const n = a => parseFloat(root.getAttribute(a)) || 0, vb = (root.getAttribute("viewBox") || `0 0 ${n("width")} ${n("height")}`).trim().split(/[\s,]+/).map(Number); if (!(vb[2] > 0 && vb[3] > 0)) return "no size";
@@ -61,7 +62,7 @@ if (!arg("--only")) {
     }, svg);
     if (past && !(f in BLEEDS && past.startsWith("clear of its edges"))) out.push(`${f}: ${past}`); if (!past && f in BLEEDS) out.push(`${f}: whole now, take it off BLEEDS`);
   }
-  ok(files.length > 60 && !out.length, `${files.length} logo files: the whole drawing is inside each one's window`, out.join("\n        "));
+  ok(files.length > 60 && drawn > files.length && !out.length, `${drawn} logos in ${files.length} files: the whole drawing is inside each one's window`, out.join("\n        "));
   ok(!typed.length, "no logo file sets its name in live type", typed.join(", "));
 
   /* 2. the wordmark ---------------------------------------------------- */

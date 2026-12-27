@@ -1456,6 +1456,25 @@ Overall 9.5 for what is ours to build. Proof is where it was, and it is the only
 of its sign and its owner's yes. 100,000 times can't be measured, so nothing here says it was reached. To watch beside the counts above:
 `hero_logo` (how it came, and whether it was lit) and `hero_picture`.
 
+### The sign alone, against a real one
+
+The founder (Dec 26, 12:21): "Just the sign right now it doesnt look realistic. Make it 100,000x better like its a real sign". So it was held
+beside a real one this time, not beside other companies' pages: the same words built as a sign maker builds them, in the film's own camera, and
+photographed in a light simulator (`scripts/art/lit`). None of the companies above has a sign, and none was read again for this.
+
+| What a real one has | That morning | Now | Score |
+| --- | --- | --- | --- |
+| It is made of something | Type, with four shadows round it | A lit face, dimmer towards the edge of a stroke, in a metal box a hand deep | 9.6 |
+| A place | Seen from straight in front | Its underside and one side seen, as the wall is seen: from below, a little to the left | 9.6 |
+| Light | A glow as strong all round, over the wall's seams | Lamps at the back that light the wall beside each stroke and are gone a hand further; the seams show in it, and the canopy under it catches its edge | 9.7 |
+| The same camera | Dead sharp on a soft film | As soft as the film, rolling over to white as the film does | 9.6 |
+| Off | It wasn't there until it was lit | Dull letters hang on the dark shop, then flicker on, three times at most | 9.6 |
+| Anybody's name | Any, as type | Any name in any script, or a logo in its own colours (black isn't lit), built as they type in 0.06 s on a laptop and hung with the letters that stood still standing | 9.5 |
+| The box by the door | A white shape with a ragged edge | A light box in its frame, with the first letter, or their logo, printed on it, and whoever walks by walks in front of it | 9.5 |
+
+Measured: on and round the letters it is 5.6 steps of 255 from the photograph unlit and 5.9 lit. Overall 9.5. What holds it back: the reference
+is itself a simulation, by a program that follows light, and no photograph of a sign in that street; and a real sign is a little dirty.
+
 ## 19. Partners on the home page, against Anthropic, OpenAI, Sierra and Stripe (Dec 26)
 
 The founder: "make a partnership section make it 100,000x better than anthropic, openai, sierra.ai, and stripe". Their partner pages were
@@ -1474,6 +1493,11 @@ what a partner is for the customer, or what a partner would earn. So ours does t
 
 Overall 9.0. What holds it back is proof: Anthropic lists firms that sell with it and OpenAI prints what their customers got. We have no
 partner who has brought a store yet. The first one, named, with what they earned, belongs in the tenth place on that wall.
+
+That evening the wall took SpaceXSI, before AWS, and SAP (the founder: "Add on landing page spacexsi before aws. Add SAP"). Neither has an
+announcement or an agreement on file, so the line over the wall counts them apart ("Nine partners, two companies we're built for, and a place
+for yours") and each says what Placetta is built to do for a company like it. The twelfth place is a blank: it takes the reader's own company
+as they write it in the letter below, so they see their name on the wall before they send it.
 
 ## 20. Type it once: the plan's own forms, filled in (Dec 25, night)
 
@@ -1503,3 +1527,105 @@ WeChat. Next, in this order: the first country abroad; the papers with parts we 
 scripts/once/plan-forms.ts); the other 107 forms we can fill that no plan holds. Watch `once_open`, `once_done`,
 `once_saved`, `once_sent`, `once_shared` and `once_hire`: of a hundred who open it, how many finish, and how many of those hand it over.
 For a form by itself, `once_open` with its `form`, `hero_fill`, `paper_fill` (the form on the home page), `once_first` (the state's own paper, pressed first), `once_rest` and `lead_brought`.
+
+## 21. The thing people send: You're the inspector (Dec 26)
+
+The founder: "Give placetta/odelia an instantly viral feature … like when instagram first came out, facebook, snapchat, bereal, tbh app, gas
+app", "completely novel, creative never done before", and "make our country and native personalization 100,000x better than others". What
+follows is measured against what made those spread, not against how they look.
+
+| What made it spread | Who had it | Here |
+| --- | --- | --- |
+| You get it in a second, with nothing to sign up for | Wordle; ChatGPT needed an account | A kitchen, one button. No account, no email, nothing kept but a streak on their own phone |
+| One a day, and the same for everybody | Wordle, BeReal | The day's number picks seven of sixteen things; everybody has that kitchen |
+| What is sent makes the sender look good, or funny | Instagram's filters; Spotify's year | Winning: "I closed it in 48 seconds." Losing: "I gave it an A. There was a rat." |
+| What is sent is about whoever receives it | Gas, tbh | "Your turn, inspector": the link opens the same kitchen, with the friend's score to beat |
+| It is theirs, where they live | Duolingo, partly | 44 places: the sign, the way out, the grade on the door and the line to send are each place's own. The restaurant is named after what people there say when it isn't quite right |
+| It is about what the company does | Hardly any | Every one of the sixteen is a rule with its page, one of them is a permit off the wall, and the last panel asks whether yours would pass |
+
+| Part | Score |
+| --- | --- |
+| Understood in five seconds | 9.6 |
+| Worth a second day | 9.0 |
+| Worth sending | 9.5 |
+| Each place its own | 9.6, until natives have read it: 9.0 |
+| Leads to a customer | 8.5 |
+
+Overall 9.0, by our own eye, and nobody has played it yet: that is the number that matters and it can't be scored here. What holds it back:
+no native reader has checked the 44 places' lines (docs/growth/SHARING.md lists the likeliest to be off); most who play it will never open a
+restaurant; and a hit can't be promised. The numbers to watch are sends for each finished game, and how many who press "See what yours needs,
+free" came through a friend's link. Not claimed: that anything here is 100,000 times anything.
+
+"Leads to a customer" was 7.5 while the last panel's button opened the page where people pay. It opens the free plan now, on a restaurant and
+with one question left (the city), and under it is the line for everybody who isn't an owner: "Not yours? Send it to whoever you just thought
+of." It sends the question with no score on it. What 9.5 needs is one owner who came that way.
+
+## 22. What they sell to finance teams, employees and companies (Dec 26)
+
+The founder: "Look at all capabilities for finance and employees and corporate job and corporations / enterprise for muse, grok bot, openai
+skydive, dots so on." Read on 2026-12-26; section 6 has the roles as they stood on December 3.
+
+| Who | For finance | For a company |
+| --- | --- | --- |
+| Grok Bot | xAI's own accounting runs on five: accounts opened, invoices made, questions about them answered, late payers chased, payments matched ([x.ai](https://x.ai/news/grok-bot-accounting)). For customers: receipts matched to expenses, invoices to purchase orders, exceptions listed for a yes ([docs.x.ai](https://docs.x.ai/grok-bot/use-cases)) | One switch for the whole company, rules on what it may reach, its actions recorded, a review nobody can turn off ([docs.x.ai](https://docs.x.ai/grok-bot/teams-and-enterprises.md)) |
+| OpenAI's dots | Specialists for one job each, with their own login; tried inside OpenAI on procurement and invoices ([OpenAI](https://openai.com/index/introducing-dots/)) | Off until an administrator turns it on; Microsoft's own controls to come |
+| Meta's Muse | QuickBooks and Stripe among the apps it reads ([Small Business Trends](https://smallbiztrends.com/?p=1666578)) | A business platform announced in September; who controls what isn't spelled out yet ([TechRepublic](https://www.techrepublic.com/article/news-meta-enterprise-ai-platform-microsoft-salesforce/)) |
+| Skydive | Nothing of its own | One person's Mac |
+
+What of that is a license's business, and where it is here:
+
+| Theirs | Ours | Where it falls short |
+| --- | --- | --- |
+| Invoices matched to orders | Each agency's fee checked against what the agency publishes, and the receipt kept (the "Fees and receipts" job) | |
+| Spending limits | A limit for each purchase, budgets by store and by kind, agencies only unless the owner says so, two people above an amount (`src/spend.ts`) | |
+| What's owed, before it's late | Every renewal, fee and tax date for the next 90 days by store, with an email from 90 days out | |
+| Books | QuickBooks and Xero are read. Fees go out in the report's spreadsheet | Nothing is written to the books, on purpose: we tell people we only read |
+| Employees | Food handler and alcohol certificates by person, hire dates from QuickBooks, a visa desk | |
+| Company controls | Four roles, an audit trail to download, accounts made and closed by the company's directory, how long chats are kept | Company sign-in (SAML) is built and off: it needs Supabase's paid plan, which is the founder's to buy |
+| Proof | A filing's own confirmation number | No customer's number yet. This is what a finance team asks for first |
+
+Not copied: general bookkeeping, chasing late payers, expense reports. They have nothing to do with a permit, and all four do them already.
+
+## 23. The walls of companies, on /customers and /partners (Dec 26, evening)
+
+The founder: "Make 100,000x better ... Add to customers page Walmart, bytedance, meituan ... Also add to partners page", 78 companies in all
+once the ones he named twice are counted once. 100,000 times can't be measured; what can be is below.
+
+| Part | Before | Now | Score |
+| --- | --- | --- | --- |
+| Who is seen first | 75 names in 15 rows, nearly all of them sport, outdoor and ski brands; Walmart and Google only after "Show all" | His 78, in ten rows on a laptop, thirteen on a tablet, 26 on a phone, without a press; the other 392 behind it | 9.6 |
+| How they look | Pictures of many kinds in five columns, some soft on a sharp screen, some twice as heavy as their neighbors | One drawing each, sharp at any size, one ink, weighed so a long name and a round badge look the same size | 9.6 |
+| Height | 1,680 px of wall on a laptop | 880 px, with three more names in it | 9.5 |
+| What it costs | 187 pictures of logos on the page, 2.5 MB on a laptop (1.5 MB on a phone), all fetched at once | 54, 0.7 MB (0.4 MB), each as it comes near; the wall itself is one file of 54 KB | 9.7 |
+| /partners | Eight marks and no way to see oneself in the page | The wall by kind: press AI, Software, Commerce, Telecom or Banks, those companies light up in their own colours, and one line says how such a company would partner | 9.5 |
+| The last place | None | A blank with the reader's own name to come: the free plan on /customers, the application on /partners | 9.4 |
+
+Overall 9.5 for the walls. What a wall like this can't do is prove anything: it says who Placetta is built for. Sierra, Harvey and Decagon
+put a result beside each name. The first of these 78 to sign belongs at the top of the page with one, and off this wall.
+
+## 24. Getting the license after somebody pays, and any license by name (Dec 26)
+
+The founder: every document filled should make the next faster; make Odelia far better at actually getting visas, licenses and permits once
+people pay; add many more of them, highest demand first, each done end to end.
+
+| | Muse, Grok Bot, Skydive, dots | Ours today |
+| --- | --- | --- |
+| The same form again | Each run starts over. Skydive and Claude Duet keep a recorded routine for one person | What one business approved is the next one's start: the third to file a form has 80.5% of what it already told us written, 99.3% of it right (`npm run test:molds`, 86 forms, made-up businesses) |
+| A portal they've never seen | They drive the person's browser, and can press Send | A button in the person's own browser types what they approved, on any agency's page: 85.5% of the answers, none wrong, in 0.1 seconds (`npm run test:fill-gym`). It never sends, signs or ticks a declaration |
+| Any license by name | They search the web each time | 50,604 from the governments' own lists, in 33 countries and every US state, found in 5 milliseconds, each with its official page (`npm run test:licenses`) |
+| What happens after the money | Nothing: none of them files | Every one of 1,482 filings and 125 visas on sale has a way to its end, walked in a test (`docs/PAID-WALK.md`) |
+
+Scored against what a customer needs, by our own measures:
+
+| | |
+| --- | --- |
+| The same form, a second and third time | 9.0 |
+| A new edition of it | 7.0 (31.8% carried over) |
+| A form nobody has filed | 6.5 (23.1%; other forms help little) |
+| After somebody pays | 7.5 |
+| Any license, by name | 8.3 (109 of 112 everyday questions find the right one first, in New York, California, Texas, Florida, Chicago and 20 countries) |
+
+Overall 7.7, short of 9.5, and more code won't close most of it. No customer has yet paid and been approved, so nothing here is proved by an agency.
+The worker that files on portals is live but only rehearses (`FILER_DRY_RUN`), and only the founder can switch it on. Nine in ten of them
+are a name and a page: Odelia still has to read the page. New Jersey, Georgia, Michigan and Arizona are thin because
+their sites refuse automated readers and they publish no register. Not claimed: that anything here is 100,000 times anything.

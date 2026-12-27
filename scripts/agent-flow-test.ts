@@ -23,6 +23,7 @@ import { daysFromNow } from "../src/time";
 const plausible = (label: string) =>
   /\b(ssn|social security|itin)\b/i.test(label) ? "By hand"
   : /\b(ein|fein)\b|employer identification/i.test(label) ? "12-3456789"
+  : /name.*phone.*e-?mail/i.test(label) ? "Jamie Chen, (512) 555-0100, owner@moonleaf.com"
   : /e-?mail/i.test(label) ? "owner@moonleaf.com"
   : /phone|telephone|mobile|\bcell\b|\bfax\b/i.test(label) ? "512-555-0100"
   : /\bzip\b|postal code/i.test(label) ? "78701"

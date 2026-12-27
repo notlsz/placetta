@@ -14,6 +14,7 @@ then the doc.
 | [markets/_TEMPLATE.md](markets/_TEMPLATE.md) | The shape every market file follows | Never without updating every market file |
 | [FURNITURE.md](FURNITURE.md) | Selling to furniture makers entering the US: who buys, what the product covers, prospects and channels | Before any furniture outreach |
 | [VISIBILITY.md](VISIBILITY.md) | Where the site stands in search and in the assistants, how to re-measure, what waits on the founder | Monthly, and after any change to the guides' structure |
+| [SHARING.md](SHARING.md) | How people pass things on in 44 places: what they say, to whom, by which app, and what no native has read yet | Before anything is made to be shared, and when a native corrects a line |
 | [research/](research/) | The founder's source research (cases, evidence, draft). Read-only | New research arrives (add a file, don't edit old ones) |
 
 How to work a market (the founder's loop, applied to growth):

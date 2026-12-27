@@ -78,7 +78,7 @@
   function draw(g, w, h, dpr, f, o = {}) {
     const T = total(), t = o.real ? clamp(f * 1000, 0, T) : clamp(real(f), 0, T), tags = w >= 620, far = wide(w, h, tags), zoom = o.real ? 1 : smooth((f - CLOSE + .15) / (RAMP + .7)), nm = smooth(o.names || 0), up = o.open != null && o.k > 0;
     let cam = o.real || f >= CLOSE + RAMP + .6 ? far : between(tight(w, h), far, zoom); if (up) cam = between(cam, one(w, h, o.open), smooth(o.k));
-    const [cx, cy, s] = cam, X = x => w / 2 + (x - cx) * s, Y = y => h / 2 + (y - cy) * s; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.textBaseline = "alphabetic"; g.textAlign = "left";
+    const [cx, cy, s] = cam, X = x => w / 2 + (x - cx) * s, Y = y => h / 2 + (y - cy) * s; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.textBaseline = "alphabetic"; g.textAlign = "left"; g.direction = "ltr"; /* an address on an American form reads from the left, whichever way the page around it does */
     let now = null, count = 0; const fade = o.real ? 90 : 26 + 900 * pace(f), text = x => (o.hant ? o.hant(x) : x);
     D.forms.forEach((q, i) => {
       const [x, y] = spot(i), done = o.done || t >= q._b - .5, on = o.done ? 1 : clamp((t - q._a + 26) / 26, 0, 1), rest = up && i !== o.open ? 1 - .6 * smooth(o.k) : 1;

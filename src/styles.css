@@ -1448,6 +1448,12 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 /* self-filing: the hand-back card, the agent's log, the signature pad */
 .finish-step { margin: 14px 0; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--accent, #c2410c); background: color-mix(in srgb, var(--accent, #c2410c) 8%, transparent); }
 .finish-step p { margin: 6px 0 10px; }
+.finish-step .m-btns { justify-content: flex-start; }
+/* the button that types the answers on the agency's page (FillIt.tsx): picked up and dragged, so it has a grab hand */
+.fill-it { margin: 14px 0 18px; }
+.fill-it[hidden] { display: none; }
+.fill-grab { cursor: grab; }
+.fill-grab:active { cursor: grabbing; }
 .sent-it { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 /* "Mail me the page": where to mail the page to sign, one short form */
 .kit-addr { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; width: 100%; }

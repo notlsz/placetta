@@ -25,7 +25,7 @@ import { captureRef, embedLine } from "../referral";
 import { partnerMe } from "./partnersApi";
 import { captureMcpAuth, pendingMcpAuth } from "./mcpRequest";
 import { landingWorkspace } from "./link";
-import { app, hq, later, partners, withStyles } from "./later";
+import { ahead, app, hq, later, partners, withStyles } from "./later";
 
 /* Sign-in is its own small download (docs/LESSONS.md, 2026-12-23): this file and what it imports. Everything after it
    (onboarding, the paywall, the workspace itself, and the filing engine they share) is one more, src/cloud/After.tsx,
@@ -192,7 +192,7 @@ function SignIn({ lang, start, note, paid, onPlan }: { lang: Lang; start?: Start
   /** someone new, with nothing to sign in to: their plan first (src/cloud/After.tsx, PlanFirst) */ onPlan?: () => void }) {
   const L = (x: Bi) => x[lang];
   // on the sign-in screen: the rest comes while they type, so it's here when they're in
-  useEffect(() => { const t = setTimeout(() => { void later().then(app).catch(() => undefined); }, 1200); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(() => { void ahead(); }, 1200); return () => clearTimeout(t); }, []);
   const [hand] = useState(readHandoff);
   // the line someone arrived with (a partner's plan box, or a link an AI assistant gave them: ?line=): say their plan
   // is waiting, so the sign-in screen isn't the first thing that forgets what they came for
