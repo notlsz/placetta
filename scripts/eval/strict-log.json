@@ -126,7 +126,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed0b662fe3c6e1e3",
+  "sha256": "f1bfe91c7b51a7d2",
   "context": "credit card, check, cashier's check, or money order. create & file registration you can register an llc online, by mail, or in person. applications can be expedited for additional fees. each registration method has"
  },
  {
@@ -454,7 +454,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "75c3b3e02b325d31",
+  "sha256": "a1a3a8c53bf6e723",
   "context": "c record that registers your business name and address with the city of boston. massachusetts law requires most businesses operating under a trade name to file with the city clerk's office. you must renew every four years. contact city clerk 617-635-4601 cityclerk@bost"
  },
  {
@@ -474,7 +474,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "19270ea7e1545b1a",
+  "sha256": "581f94f8b012ec8a",
   "context": "twice each year. we add businesses to our online database as we do inspections. depending on your situation, you may also need a plan review before we can issue your permit. the food service permit is issued by the inspectional services department. cont"
  },
  {
@@ -494,7 +494,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "15875117969fbea6",
+  "sha256": "c14fac4dfc897866",
   "context": "usiness in boston. if you plan to serve alcohol you'll need a separate license. you must have this license before you can apply for a food service health permit from the inspectional services department health division (isd). if you also plan to serve alcohol, or let guests bring their own, you'll need a"
  },
  {
@@ -524,7 +524,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "19270ea7e1545b1a",
+  "sha256": "581f94f8b012ec8a",
   "context": " or sell food to the public in boston. some businesses also need a plan review. before you can serve food to the public, you need to apply for a food service permit and pass a health inspection. we inspect food service businesses at least once a year, but usually twice each"
  },
  {
@@ -544,7 +544,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "15875117969fbea6",
+  "sha256": "c14fac4dfc897866",
   "context": "usiness in boston. if you plan to serve alcohol you'll need a separate license. you must have this license before you can apply for a food service health permit from the inspectional services department health division (isd). if you also plan to serve alcohol, or let guests bring their own, you'll need a"
  },
  {
@@ -943,7 +943,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "b5316924e9df1651",
+  "sha256": "b243064af146469a",
   "context": "tax? yes. if you are located in or have some other physical presence in denver, or you have economic nexus, you are required to obtain a denver sales tax license and collect and remit denver sales tax on sales made in denver. if i operate a "
  },
  {
@@ -953,7 +953,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "361c62305078222b",
+  "sha256": "588c8f4e05527448",
   "context": "heck your email for updates from zoning staff as your plans are being reviewed. if your plans meet the requirements of the zoning code and your permit fee has been paid, staff will issue the zoning permit. please note that other types of approvals, both city and state, may still be re"
  },
  {
@@ -973,17 +973,18 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "00ededa8f84a2275",
+  "sha256": "9595bdba9a5daaf0",
   "context": "l an administrative citation view the rules governing hearings before the board food establishment construction, remodeling, and plan review information see plan review page for more information. additional information and resources dogs on patios (pdf, 226kb) ( en español ("
  },
  {
   "id": "denver-franchise-tea:den-food-license",
   "read": "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Business-Licensing/Business-licenses/Retail-Food/Retail-food/New",
   "quote": "Your license will not issue until a proper zone use permit has submitted.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 000 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "a2c94670cfa56d3c",
+  "context": " allow you to begin your application while you secure a proper zone use permit. your license will not issue until a proper zone use permit has submitted. applications that fail to provide a zone use permit will not issue or be eligib"
  },
  {
   "id": "denver-franchise-tea:co-workers-comp",
@@ -1211,7 +1212,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "be77ece5f164dc83",
+  "sha256": "b26a86303c56715c",
   "context": "ty before proceeding with your design plans. refer to the zoning guidance below after you have completed and gathered all of the required documents, you will need to submit your permit application and plans electronically through the irvineready! online permit submittal portal building guidance the california building code h"
  },
  {
@@ -1569,7 +1570,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "d86ec7b24080d43a",
+  "sha256": "974bb88414314f5f",
   "context": "out if your business activity or products will be subject to sales and use tax. if they are, you must register to collect sales tax or pay use tax. here is a partial list of business activities that require you to register with"
  },
  {

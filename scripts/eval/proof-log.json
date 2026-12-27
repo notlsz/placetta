@@ -882,8 +882,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "b19fcc8857c1edfc",
-  "context": "leted. article 16 responsible person for products placed on the union market 1. a product covered by this regulation shall not be placed on the market unless there is an economic operator established in the union who is responsible for the tasks set out in article 4("
+  "note": "HTTP 202 on 2026-12-26; last seen 2026-12-26"
  },
  {
   "id": "eu-ppwr",
@@ -892,7 +891,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "6f857ab33864a0cd",
+  "sha256": "5110eb449d555319",
   "context": "nised set of rules that apply in all member states. what's included in the law? the ppwr establishes a new set of requirements in line with europe's waste rules that cover the entire packaging life cycle – from product design to waste handling, including: restrictions on certain sin"
  },
  {
@@ -1071,7 +1070,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "15716f731f8605b2",
+  "sha256": "579d3819fca96c3e",
   "context": " elektronisch mit einem fragebogen zur steuerlichen erfassung beantragt werden. der fragebogen muss innerhalb eines monats nach aufnahme ihrer tätigkeit unaufgefordert an ihr zuständiges finanzamt übermittelt werden. wo und wie bekomme ich jetzt die steuernummer für mein unternehmen? füllen sie "
  },
  {
@@ -1107,10 +1106,11 @@
   "id": "de-gewerbe-ber",
   "read": "https://service.berlin.de/dienstleistung/121921/",
   "quote": "Die Gewerbeanmeldung ist gleichzeitig mit dem Beginn des Betriebs vorzunehmen.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 403 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "9d57e727472f70d8",
+  "context": "emeinde und eine gewerbeanmeldung beim ordnungsamt in berlin erstattet werden). die gewerbeanmeldung ist gleichzeitig mit dem beginn des betriebs vorzunehmen. die anzeigepflicht besteht nur, wenn es sich um eine gewerbliche tätigkeit hand"
  },
  {
   "id": "de-ber-food",
@@ -1174,7 +1174,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "31d6e9aa58e9338f",
+  "sha256": "000756fb031ca214",
   "context": "t, gewinn zu erzielen und nicht die tatsächliche erwirtschaftung eines gewinns. reichen sie ihre gewerbeanmeldung rechtzeitig vor oder spätestens mit aufnahme der tätigkeit ein. so funktioniert die online-anmeldung: anmeldung starten mit bundid oder bayerni"
  },
  {
@@ -1202,8 +1202,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "182982cde9d1f672",
-  "context": "hiede l'iscrizione al registro delle imprese gestito dalle camere di commercio. tutte le imprese di qualsiasi natura giuridica si debbono iscrivere al registro delle imprese. l'iscrizione prevede il pagamento di un diritto annuale. la comunicazione unica"
+  "note": "HTTP 503 on 2026-12-26; last seen 2026-12-26"
  },
  {
   "id": "it-iva",
@@ -1212,8 +1211,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "182982cde9d1f672",
-  "context": "inistrativi verso: registro delle imprese (adempimenti costitutivi e societari) agenzia delle entrate (adempimenti fiscali) istituto nazionale assicurazione infortuni sul lavoro - inail (copertura assicu"
+  "note": "HTTP 503 on 2026-12-26; last seen 2026-12-26"
  },
  {
   "id": "it-inps",
@@ -1222,8 +1220,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "182982cde9d1f672",
-  "context": "ione infortuni sul lavoro - inail (copertura assicurativa contro gli infortuni) istituto nazionale della previdenza sociale - inps (posizione previdenziale). il sistema provvede a inoltrare automaticamente le singole istanze alle rispet"
+  "note": "HTTP 503 on 2026-12-26; last seen 2026-12-26"
  },
  {
   "id": "it-scia",
@@ -1232,8 +1229,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "182982cde9d1f672",
-  "context": "verso lo sportello unico per le attività produttive. per pratiche più semplici, è sufficiente l'autocertificazione con la presentazione in modalità digitale della segnalazione certificata di inizio attività (scia). per le iniziative più complesse si ricorre a procedimenti di tipo ordinario ch"
+  "note": "HTTP 503 on 2026-12-26; last seen 2026-12-26"
  },
  {
   "id": "it-vvf",
@@ -1301,8 +1297,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "182982cde9d1f672",
-  "context": "e di qualsiasi natura giuridica si debbono iscrivere al registro delle imprese. l'iscrizione prevede il pagamento di un diritto annuale. la comunicazione unica d'impresa (comunica) è il servizio digitale che consent"
+  "note": "HTTP 503 on 2026-12-26; last seen 2026-12-26"
  },
  {
   "id": "es-sl",
@@ -1864,7 +1859,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "3904cbf445ff0493",
+  "sha256": "269bd6f31f98fa03",
   "context": " issued by the ministry of human resources and emiratisation (mohre). likewise, employers may not recruit or employ any worker unless a work permit is issued in accordance with mohre procedures. types of work permits mohre has 13 types of work permits. it issues the permits"
  },
  {
@@ -1981,10 +1976,11 @@
   "id": "tr-ist-ruhsat",
   "read": "https://beyoglu.bel.tr/hizmetlerimiz/basvuru-kaynaklari/isyeri-acma-ve-calisma-ruhsatlari/",
   "quote": "İşyeri Açma ve Çalışma Ruhsatı Müracaatları Gerekli evraklar hazırlandıktan sonra Belediyemiz Ruhsat ve Denetim Müdürlüğüne Şahsen veya şirkette imzaya yetkili kişilerce yapılır.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-26; last seen 2026-12-25"
+  "sha256": "d776573cb5ad12e8",
+  "context": " açılacak yerin tapu fotokopisi ile belediyemize danışmanız lehinize olacaktır… i̇şyeri açma ve çalışma ruhsatı müracaatları gerekli evraklar hazırlandıktan sonra belediyemiz ruhsat ve denetim müdürlüğüne şahsen veya şirkette imzaya yetkili kişilerce yapılır. i̇lgili işletmenin iş nev'ine göre ruhsat ve denetim müdürlüğü tarafından; i̇st"
  },
  {
   "id": "il-sos",
@@ -2053,7 +2049,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed0b662fe3c6e1e3",
+  "sha256": "f1bfe91c7b51a7d2",
   "context": "credit card, check, cashier's check, or money order. create & file registration you can register an llc online, by mail, or in person. applications can be expedited for additional fees. each registration method has"
  },
  {
@@ -2107,6 +2103,15 @@
   "context": "ber (ein) from the irs. once you obtain an ein, complete the two filings below: first, file a certificate of formation/authorization. the fee is $100 for all for-profit entities and foreign non-profit corporations"
  },
  {
+  "id": "sj-business-tax",
+  "read": "https://www.sanjoseca.gov/your-government/departments-offices/finance/business-tax-registration/register-for-a-business-tax-certificate",
+  "quote": "must register for a Business Tax Certificate within 90 days of starting their business.",
+  "checked": "2026-12-26",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-26"
+ },
+ {
   "id": "scc-plan-check",
   "read": "https://deh.santaclaracounty.gov/food-and-retail/compliance-retail-food-operations/submit-plan-review-restaurants-grocery-stores-and",
   "quote": "Submit your complete plan check application, plans, and supporting documents in a digital accessible format",
@@ -2116,45 +2121,9 @@
   "note": "curl got 403; read with WebFetch on 2026-10-23"
  },
  {
-  "id": "sj-building-ti",
-  "read": "https://www.sanjoseca.gov/businesses/development-services-permit-center/start-your-project/commercial-industrial-properties/tenant-improvement",
-  "quote": "To obtain a building permit for a tenant improvement project, you must submit plans.",
-  "checked": "2026-10-18",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-10-18"
- },
- {
-  "id": "sj-fire-systems",
-  "read": "https://www.sanjoseca.gov/your-government/departments-offices/fire-department/fire-prevention-permits/fire-development-construction-permit-appointments/fire-development-express-permit-appointments",
-  "quote": "Express plan review appointments for small sprinkler, suppression, and alarm projects for fire protection systems.",
-  "checked": "2026-10-23",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-10-23"
- },
- {
-  "id": "sj-building-final",
-  "read": "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/building-division/inspections/inspection-success",
-  "quote": "This final inspection is made after finish grading and the building is completed and ready for occupancy or use.",
-  "checked": "2026-10-18",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-10-18"
- },
- {
   "id": "scc-health-permit",
   "read": "https://deh.santaclaracounty.gov/food-and-retail/compliance-retail-food-operations/submit-plan-review-restaurants-grocery-stores-and",
   "quote": "Complete the permit to operate application",
-  "checked": "2026-10-23",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-10-23"
- },
- {
-  "id": "sj-sign",
-  "read": "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/planning-division/start-a-new-project-or-use/applications-and-appointments",
-  "quote": "Signs - Sign Permit Application",
   "checked": "2026-10-23",
   "method": "webfetch",
   "found": true,
@@ -2407,7 +2376,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "13678b63fa760e8d",
+  "sha256": "851d6335065e3e28",
   "context": " fire protection, street maintenance, libraries, parks and other city services. all businesses operating in the city of san diego are required to obtain a business tax certificate. this includes home-based businesses, self-employed persons and independent cont"
  },
  {
@@ -2417,7 +2386,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "be61980da9380f87",
+  "sha256": "a5a471fcae7b5874",
   "context": " approving that use or occupancy. i. when is a certificate of occupancy issued? a certificate of occupancy is issued upon final approval of all inspections for work authorized under a building permit and associated permits. the permit holder may elect to have a copy of their certificate of occupancy de"
  },
  {
@@ -2477,7 +2446,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "965a1e17713c11ef",
+  "sha256": "008f7d02fea77637",
   "context": "t get a business tax receipt are you opening a business in the city of orlando? you must pay a tax to operate any business within city limits. a business tax receipt is proof of payment and it is required before a business"
  },
  {
@@ -2627,7 +2596,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "509c691b46d7db2e",
+  "sha256": "fb1694d0bbdaa967",
   "context": "c record that registers your business name and address with the city of boston. massachusetts law requires most businesses operating under a trade name to file with the city clerk's office. you must renew every four years. contact city clerk 617-635-4601 cityclerk@bost"
  },
  {
@@ -2637,7 +2606,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "81ff0f9d6fad0d9a",
+  "sha256": "14b75372bb84ebcb",
   "context": "twice each year. we add businesses to our online database as we do inspections. depending on your situation, you may also need a plan review before we can issue your permit. the food service permit is issued by the inspectional services department. cont"
  },
  {
@@ -2677,7 +2646,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "be9aedaa700e0d8b",
+  "sha256": "346fae8bff2938cb",
   "context": "usiness in boston. if you plan to serve alcohol you'll need a separate license. you must have this license before you can apply for a food service health permit from the inspectional services department health division (isd). if you also plan to serve alcohol, or let guests bring their own, you'll need a"
  },
  {
@@ -2687,7 +2656,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "81ff0f9d6fad0d9a",
+  "sha256": "14b75372bb84ebcb",
   "context": " or sell food to the public in boston. some businesses also need a plan review. before you can serve food to the public, you need to apply for a food service permit and pass a health inspection. we inspect food service businesses at least once a year, but usually twice each"
  },
  {
@@ -3413,7 +3382,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "b5316924e9df1651",
+  "sha256": "b243064af146469a",
   "context": "tax? yes. if you are located in or have some other physical presence in denver, or you have economic nexus, you are required to obtain a denver sales tax license and collect and remit denver sales tax on sales made in denver. if i operate a "
  },
  {
@@ -3423,7 +3392,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "361c62305078222b",
+  "sha256": "588c8f4e05527448",
   "context": "heck your email for updates from zoning staff as your plans are being reviewed. if your plans meet the requirements of the zoning code and your permit fee has been paid, staff will issue the zoning permit. please note that other types of approvals, both city and state, may still be re"
  },
  {
@@ -3433,7 +3402,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "00ededa8f84a2275",
+  "sha256": "9595bdba9a5daaf0",
   "context": "l an administrative citation view the rules governing hearings before the board food establishment construction, remodeling, and plan review information see plan review page for more information. additional information and resources dogs on patios (pdf, 226kb) ( en español ("
  },
  {
@@ -3443,7 +3412,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "0f4e3350a5966232",
+  "sha256": "a2c94670cfa56d3c",
   "context": " allow you to begin your application while you secure a proper zone use permit. your license will not issue until a proper zone use permit has submitted. applications that fail to provide a zone use permit will not issue or be eligib"
  },
  {
@@ -3572,7 +3541,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ecab9578797da592",
+  "sha256": "964195d422f39858",
   "context": "thin the city of portland and/or multnomah county (including rideshare drivers) must register for a revenue division tax account within 60 days. to see if your work location is located within portland and/or multnomah county"
  },
  {
@@ -4005,6 +3974,15 @@
   "context": "rtino@hdlgov.com. 1. who is required to obtain a business license in cupertino? all persons or entities conducting business within the city of cupertino are required to obtain a business license, unless expressly exempt under section 5.04.110 of the cupertino municipal code"
  },
  {
+  "id": "gln-brc",
+  "read": "https://www.glendaleca.gov/government/departments/community-development/licenses-permits-and-applications/license-and-permit-applications/business-registration-certificate",
+  "quote": "Every business located in Glendale, including subleases, is required to apply for",
+  "checked": "2026-12-26",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-26"
+ },
+ {
   "id": "sgb-license",
   "read": "https://sangabrielcity.com/DocumentCenter/View/19742/City-Business-License-Guidelines-and-Fees-2023",
   "quote": "A Business License Certificate must be issued prior to conducting business.",
@@ -4211,7 +4189,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed47b7615678d081",
+  "sha256": "a74a3a055673c62e",
   "context": "lcoholic beverages section 2. no person shall manufacture, with intent to sell, sell or expose or keep for sale, store, transport, import or export alcoholic beverages or alcohol, except as authorized by this chapter; but the provisions of this chapter shall not apply to sales, storage or transp"
  },
  {
@@ -4324,6 +4302,16 @@
   "context": "y online. business license online application requirements rules & requirements a business license tax certificate must be obtained prior to conducting business in the city (code 5.04.030) any person operating a business from a private home or residenc"
  },
  {
+  "id": "dly-building",
+  "read": "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement",
+  "quote": "Restaurant applications require a set of plans reviewed and approved by the San Mateo County Health Department",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "9ddfab732595db48",
+  "context": "s to justify the sizing of the cooking exhaust system will need to be provided. restaurant applications require a set of plans reviewed and approved by the san mateo county health department additional requirements a letter stating the greatest number of employees, whic"
+ },
+ {
   "id": "ca-abc-rbs",
   "read": "https://www.abc.ca.gov/education/rbs/frequently-asked-questions",
   "quote": "Alcohol servers and managers have 60 days from their date of employment to complete their RBS certification.",
@@ -4370,7 +4358,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "3ec736e60579c382",
+  "sha256": "c00a4ce4d63906e7",
   "context": "spaces for outdoor dining and other uses. outdoor dining provides an option for restaurants to increase their economic vitality through expanded seating capacity with a parklet encroachment permit issued by the public works department. businesses can choose between designing and building a custom parklet or a pre"
  },
  {
@@ -4391,16 +4379,6 @@
   "method": "curl",
   "found": true,
   "note": "a bot wall or an empty page on 2026-12-26; last seen 2026-12-16"
- },
- {
-  "id": "alh-license",
-  "read": "https://secure.alhambraca.gov/BusinessLicenseApplication/",
-  "quote": "You must also apply for an Occupancy Permit; click here to get the form.",
-  "checked": "2026-12-26",
-  "method": "curl",
-  "found": true,
-  "sha256": "567a36df6f5614ed",
-  "context": "l address required # of units required application for certificate of occupancy you must also apply for an occupancy permit; click here to get the form. forms must be mailed or brought to city hall, development services department, "
  },
  {
   "id": "alh-co",
@@ -4472,13 +4450,22 @@
   "context": "re here to help. our inspectors are licensed by the state of nj and are here to make sure your construction is performed to the new jersey uniform construction code and the borough's high standards for your safety. we are here to help you with "
  },
  {
+  "id": "hen-license",
+  "read": "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license",
+  "quote": "registered your business with the State of Nevada prior to applying for a Henderson business license",
+  "checked": "2026-12-26",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-26"
+ },
+ {
   "id": "bel-license",
   "read": "https://bellevuewa.gov/city-government/departments/finance/business-taxes/business-licenses",
   "quote": "A business must have a Washington State Business License for all locations before applying for a Bellevue business license.",
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "edbd90494bfef91e",
+  "sha256": "32efc1deed176217",
   "context": "plication by mail. how do i apply for a bellevue business license? please note: a business must have a washington state business license for all locations before applying for a bellevue business license. apply online: go to filelocal to apply for a bellevue business license. click o"
  },
  {
@@ -4488,7 +4475,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "edbd90494bfef91e",
+  "sha256": "32efc1deed176217",
   "context": "contact dsd land use by email at [email protected] or by phone at 425-452-4188. construction, tenant improvements, and certain land use activities require building and land-use permits from the development services department. if you have an active business license and you are having issues with mybuildin"
  },
  {
@@ -4518,7 +4505,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "be77ece5f164dc83",
+  "sha256": "b26a86303c56715c",
   "context": "ance below after you have completed and gathered all of the required documents, you will need to submit your permit application and plans electronically through the irvineready! online permit submittal portal building guidance the california building code h"
  },
  {
@@ -4997,7 +4984,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed0b662fe3c6e1e3",
+  "sha256": "f1bfe91c7b51a7d2",
   "context": "tate of georgia — whether that is another country or simply another u.s. state. foreign entities must follow a different procedure to do business in georgia select a registered agent for your company. the registered agent is the person "
  },
  {
@@ -5383,7 +5370,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "9eb377d0713d01a5",
+  "sha256": "7f3c10a5911101f1",
   "context": "dient zur einreichung beim handelsregisteramt. 4. ins handelsregister eintragen nach der notariellen beurkundung melden sie ihre gmbh beim handelsregisteramt zürich an. was sie einreichen: die öffentliche urkunde, die für das handelsregisteramt ged"
  },
  {
@@ -5494,7 +5481,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "9b24fdcb759865b9",
+  "sha256": "c7b198368bc6b6a4",
   "context": "öförvaltningen. vissa verksamheter ska i stället anmälas till livsmedelsverket. du får inte starta verksamheten innan du anmält den. vem ska anmäla sin verksamhet? du ska anmäla verksamheten om du till exempel dr"
  },
  {
@@ -5504,7 +5491,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "8f00b7cba6dec11a",
+  "sha256": "89c7cdc0231261d7",
   "context": "r/ansoka-om-bygglov-eller-gora-en-bygganmalan/ kopiera länk länken är kopierad. ska du bygga nytt, bygga till, riva eller göra en ändring av din lokal? då kan du behöva söka bygglov eller göra en anmälan. viktig information om ny plan- och bygglag en ny plan- och bygglag gäller från "
  },
  {
@@ -5514,7 +5501,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "a5e2987ac1335ca0",
+  "sha256": "e6a033eb03f31f6b",
   "context": "l-och-fastigheter/ansoka-om-bygglov-for-skylt/ kopiera länk länken är kopierad. du behöver oftast bygglov för att sätta upp, flytta eller ändra en skylt. reglerna beror på var skylten sitter och hur den är utformad. det kan vara olik"
  },
  {
@@ -5524,7 +5511,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "40f407943808943f",
+  "sha256": "c3210720a18a097d",
   "context": "eller bara vid enstaka tillfällen. tillstånd för servering av alkohol året runt ska du servera alkohol året runt behöver du ett stadigvarande tillstånd för allmänheten eller slutet sällskap. tillstånd vid catering ska du servera alkohol vid catering behöver du stadigvar"
  },
  {
@@ -5534,7 +5521,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "9072b28c02bbe4ce",
+  "sha256": "5fea94880de905be",
   "context": "lats/anvanda-offentlig-plats-for-uteservering/ kopiera länk länken är kopierad. vill du ha en uteservering utanför din butik, restaurang, ett kafé eller på en parkeringsyta måste du söka polistillstånd. i vissa fall behöver du även bygglov. aktuellt för att förenkla reglerna för di"
  },
  {
@@ -5857,7 +5844,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "f9f88d4bb0e3a912",
+  "sha256": "d21789b834bf6e58",
   "context": " referat für stadtplanung und bauordnung baugenehmigung baugenehmigung vorlesen in der regel benötigen sie für baumaßnahmen wie neubau, erweiterung oder umbau sowie für nutzungsänderungen eine baugenehmigung durch die untere bauaufsichtsbehörde. kontakt seiteninhalt beschreibung benötigte unterlagen dauer und kosten links u"
  },
  {
@@ -5867,7 +5854,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "3fac19e90c87a1e9",
+  "sha256": "3a633c4272b7729b",
   "context": "nen gaststättenerlaubnis gaststätten und kantinen gaststättenerlaubnis vorlesen schank- und speisewirtschaften sowie beherbergungsbetriebe benötigen eine gaststättenerlaubnis, wenn alkoholische getränke ausgeschenkt werden. zuständige stelle seiteninhalt beschreibung voraussetzungen benötigte unterlage"
  },
  {
@@ -5965,8 +5952,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "238dd757a619cd79",
-  "context": "lır. i̇lgili işletmenin iş nev'ine göre ruhsat ve denetim müdürlüğü tarafından; i̇stanbul büyük şehir i̇tfaiye müdürlüğüne (yangın, patlama v.b yönünden), belediye i̇mar ve şehircilik müdürlüğüne (imar yönünden) gerekli görüldüğünde diğer resmi-özel kurum ve kuruluşlara uygunluk görüşü alma"
+  "note": "a bot wall or an empty page on 2026-12-26; last seen 2026-12-26"
  },
  {
   "id": "mx-gdl-uso-suelo",
@@ -6901,26 +6887,28 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "f7fc473b564eab7a",
+  "sha256": "298111c4b4fce340",
   "context": "ion procedures. after signing the documents required for company incorporation, ipim will immediately forward the documents to the commerce and movable property registry to register the company, and to the financial services bureau to declare the opening of the business. u"
  },
  {
   "id": "mac-business-tax",
   "read": "https://www.gov.mo/en/services/ps-1351/ps-1351b/",
   "quote": "Business shall only be started running after the settlement and payment of the Business Tax;",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "535d4f66ea25b7dc",
+  "context": "rocessing please refer to the fsb's performance pledge. remark / guidance notes business shall only be started running after the settlement and payment of the business tax; the registration and payment of the business tax will not exempt the requiremen"
  },
  {
   "id": "mac-food-beverage",
   "read": "https://www.gov.mo/en/services/ps-1142/",
   "quote": "provides the public with the services of food and beverages to be consumed on site",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "a484cac4bcba4318",
+  "context": "ge establishment: an establishment that, regardless of the name, form and size, provides the public with the services of food and beverages to be consumed on site for direct or indirect remuneration. target group of service: individuals that "
  },
  {
   "id": "hk-mpf-enrol",
@@ -6949,7 +6937,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "403fb0b75f4a26ce",
+  "sha256": "71b54accd0a850b7",
   "context": "nrolled in the retirement and survivors' pensions scheme. employer registration all employers who establish an employment relationship with another person must register with the social security fund within the contribution month immediately followi"
  },
  {
@@ -7927,7 +7915,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "c4668c731f4a0a4a",
+  "sha256": "5b08705746cc66aa",
   "context": "andum and articles of association 6. payment of the industrial tax (form m 7) ＊ ipim's investor's one stop service may assist investors to accomplish the above procedures. commerce and investment promotion institute mission of ipim procurement informa"
  },
  {
@@ -8007,35 +7995,38 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "403fb0b75f4a26ce",
+  "sha256": "71b54accd0a850b7",
   "context": "butions from the employee's wages. payment of contributions long-term employee: contributions shall be payable quarterly, in january, april, july and october, covering the preceding quarter. employees under fixed term labour contracts: contributions shall be payable wit"
  },
  {
   "id": "mac-dsal-nrw-nonspecialised",
   "read": "https://www.gov.mo/en/services/ps-1400/ps-1400a/",
   "quote": "Application for Employment of Non-Specialized Non-Resident Workers",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "56384e147dd21e62",
+  "context": "ps-1400 application for employment of non-specialized non-resident workers – importation – macao sar government portal skip navigation you are using an ou"
  },
  {
   "id": "mac-dsal-nrw-specialised",
   "read": "https://www.gov.mo/en/services/ps-1399/ps-1399a/",
   "quote": "Application for Employment of Specialized Non-Resident Workers",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "ccc8e1b564a2ee55",
+  "context": "ps-1399 application for employment of specialized non-resident workers – importation – macao sar government portal skip navigation you are using an ou"
  },
  {
   "id": "mac-nrw-card",
   "read": "https://www.gov.mo/en/services/ps-1477/ps-1477a/",
   "quote": "Licensed employment agency appointed by the employer;",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "47c1b9a1bda1355b",
+  "context": "'s card\" can be made by any one of the following persons or entities: employer; licensed employment agency appointed by the employer; (remark 1.) legal representative of persons listed in points (1). (remark 2.) d"
  },
  {
   "id": "mac-nrw-employment-fee",
@@ -8044,233 +8035,258 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "25fee6b8199b4e39",
+  "sha256": "3a34a226ba0183fb",
   "context": "aw for the employment of non-resident workers came into force on 26 april 2010. employers are required to pay an employment fee for each non-resident worker they effectively hired. amount of employment fee an employment fee of 200 patacas per month for each no"
  },
  {
   "id": "mac-controlled-trade-registration",
   "read": "https://www.gov.mo/en/services/ps-1318/ps-1318a/",
   "quote": "The registration must be completed prior to the importation or exportation of controlled goods",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "236842391694a346",
+  "context": "t of the signatory if signed by a designated third party. processing time limit the registration must be completed prior to the importation or exportation of controlled goods, or goods subject to special regimes, sanitary quarantine or for which applicat"
  },
  {
   "id": "mac-dsedt-import-licence",
   "read": "https://www.gov.mo/en/services/ps-1320/ps-1320a/",
   "quote": "Free of charge, but a fee of MOP70 is charged for each copy of the relevant CITES certificate.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "22f00704c3b3c585",
+  "context": "5, 3/f, taipa office hours: monday to friday, 9:00 – 18:00 (no lunch break) fee free of charge, but a fee of mop70 is charged for each copy of the relevant cites certificate. processing time within 2 working days notes: under normal circumstances, the pe"
  },
  {
   "id": "mac-iam-food-import",
   "read": "https://www.gov.mo/en/services/ps-1102/ps-1102a/",
   "quote": "at least one working day before the import of goods",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "ac1ac925783d0644",
+  "context": "the procedure is required to be processed at the municipal affairs bureau (iam) at least one working day before the import of goods. cost application fee: 1. exemption of application fee. 2. to carry out sanitar"
  },
  {
   "id": "mac-takeaway-registration",
   "read": "https://www.gov.mo/en/services/ps-2124/ps-2124a/",
   "quote": "an establishment of takeaway activities is only allowed to be open to the public after being granted the registration certificate",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "3abd08fbcf2bafbc",
+  "context": "ce with the stipulation of article 11 of administrative regulation no. 30/2021, an establishment of takeaway activities is only allowed to be open to the public after being granted the registration certificate; the registration certificates issued are non-transferable; the formalities con"
  },
  {
   "id": "mac-fresh-food-retail-registration",
   "read": "https://www.gov.mo/en/services/ps-2169/ps-2169a/",
   "quote": "is only allowed to be open to the public after being granted the registration certificate",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "c36b7c84c867e7ab",
+  "context": "inistrative regulation no. 1/2024, retail establishments of fresh and live food is only allowed to be open to the public after being granted the registration certificate; issued registration certificates are non-transferrable; the formalities can on"
  },
  {
   "id": "mac-dsscu-simple-works",
   "read": "https://www.gov.mo/zh-hans/services/ps-1781/ps-1781a/",
   "quote": "应在预计开始施工日提前十个工作天递交「非家居更改、保养及维修工程预先通知」",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "06ff8110e1e22e59",
+  "context": "週一至週四，上午9时至下午5时45分 週五，上午9时至下午5时30分 星期六、日及公众假期休息 费用 免任何税项。审批所需时间 约10个工作日 备注／申请须知 应在预计开始施工日提前十个工作天递交「非家居更改、保养及维修工程预先通知」（以下简称为「通知」）；\"通知\"经盖有本局专用印章后，须张贴于工程地点的单位入口当眼处，才可开展有关的工程；本\"通知\"适用于实用面积不超过120平方米的非住宅用"
  },
  {
   "id": "mac-dsscu-alteration-works",
   "read": "https://www.gov.mo/zh-hans/services/ps-1778/ps-1778k/",
   "quote": "商社通“更改工程发给准照/工程预先通知”服务",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "58d90b7bfbb14705",
+  "context": "往土地工务局办理 倘属于市政署/药物监督管理局/旅游局/教育及青年发展局一站式发牌场所则前往市政署/药物监督管理局/旅游局/教育及青年发展局办理 网上申请 – 商社通\"更改工程发给准照/工程预先通知\"服务 透过『澳门公共服务一户通』登入土地工务局网站www.dsscu.gov.mo办理（只适用于已在2026年6月30日或之前于\"更改工程发给准照业务电子平台\"提交"
  },
  {
   "id": "mac-dst-bar-in-hotel",
   "read": "https://www.gov.mo/pt/servicos/ps-1646/ps-1646a/",
   "quote": "Os bares a instalar em prédio urbano construído destinado a fins de actividade hoteleira",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "2280ef727801c941",
+  "context": "enciamento como fazer 1. licenciamento em regime de agência única destinatário: os bares a instalar em prédio urbano construído destinado a fins de actividade hoteleira ou em estabelecimento da indústria hoteleira licenciado que se instala em prédi"
  },
  {
   "id": "mac-signboard-licence",
   "read": "https://www.gov.mo/en/services/ps-1131/ps-1131a/",
   "quote": "If the license fee exceeds MOP 50, the stamp duty is equivalent to 10% of the license fee.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "50d99350a98f2ce9",
+  "context": "and stamp duty for year 2026 are exempted. form fee: not applicable stamp duty: if the license fee exceeds mop 50, the stamp duty is equivalent to 10% of the license fee. note: as stipulated by clause (1) and (3) of article 17 of law no. 13/2025, the"
  },
  {
   "id": "mac-outdoor-cafe",
   "read": "https://www.gov.mo/en/services/ps-1150/",
   "quote": "Issuing the License for Outdoor Cafes to business operators that need to occupy public places",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "6f0172a55b3964cf",
+  "context": "formation renewal replacement cancellation service description service details: issuing the license for outdoor cafes to business operators that need to occupy public places as a part of restaurants, food and beverage establishments, or same type of est"
  },
  {
   "id": "mac-pharmacy-licence",
   "read": "https://www.gov.mo/en/services/ps-1560/",
   "quote": "anyone who intends to open a pharmacy must file an application to",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "ed0dc413c9eb34c3",
+  "context": "duction according to article 18 of decree-law no. 58/90/m dated 19th september, anyone who intends to open a pharmacy must file an application to and obtain prior authorization from pharmaceutical administration bureau. servi"
  },
  {
   "id": "mac-dst-hotel",
   "read": "https://www.gov.mo/zh-hant/services/ps-1643/ps-1643a/",
   "quote": "在最終的檢查獲批准並在繳付費用後，方簽發准照。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "c18c919e50137c55",
+  "context": "衝區內，須向旅遊局多遞交1 份副本，用於向文化體育局徵詢意見；倘場所的員工人數超過 30 名，需向旅遊局多遞交 1 份副本，用於向勞工事務局徵詢意見。申請須知 在最終的檢查獲批准並在繳付費用後，方簽發准照。檢查 1.首次檢查申請 申請所須文件：申請人填妥的旅遊局專用表格 【hi格式805】 (表格可於旅遊局網站下載，或親臨旅遊局索取)；倘申請人為公司，須由公司合法"
  },
  {
   "id": "mac-dst-hotel-restaurant",
   "read": "https://www.gov.mo/zh-hant/services/ps-1644/",
   "quote": "有意開設餐廳的人士須向本局辦理首次申請准照的手續",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "e1b688e9aa578324",
+  "context": "全措施 服務簡介 設於屬酒店用途的都市房地產內以及非屬酒店用途的都市房地產內且已獲發准照的酒店業場所內的餐廳，受第8/2021號法律《酒店業場所業務法》所規範。有意開設餐廳的人士須向本局辦理首次申請准照的手續，有關准照一經發出，除按時續期外，倘日後出現任何變更，包括：修改已獲批計劃、更改級別、變更營業時間、更改場所名稱、補發准照、中止業務、註銷准照、解除封印/終止保"
  },
  {
   "id": "mac-dst-dance-hall",
   "read": "https://www.gov.mo/zh-hant/services/ps-2254/",
   "quote": "有意開設舞廳的人士須向本局辦理首次申請准照的手續。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "376bf43e41e75629",
+  "context": "飲及相關場所業務法》的相關規定，原設於非酒店內及非屬酒店用途的都市房地產內、且已按四月一日第16/96/m號法令獲旅遊局發出准照的舞廳的主管實體將繼續為旅遊局。有意開設舞廳的人士須向本局辦理首次申請准照的手續。有關准照一經發出，場所除須按時續期外，倘日後出現任何變更，包括：修改經營方案、更改場所名稱、更改營業時間、更改准照持有人/經營權轉移、暫停營業、補發准照、註銷准"
  },
  {
   "id": "mac-dst-karaoke",
   "read": "https://www.gov.mo/zh-hant/services/ps-1649/ps-1649a/",
   "quote": "准照有效期﹕1年。 請注意： 1. 申請人須自本局通知其申請獲批准起計6個月內申請檢查。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "cb7f47391e8bf29e",
+  "context": "種；支票及銀行本票標示金額應與須支付之費用金額相符；支票簽發日期不得早於支付日期三日；支付金額等同或超過50,000 澳門元，其必須為保付支票。備註/申請須知 准照有效期﹕1年。請注意：1. 申請人須自本局通知其申請獲批准起計6個月內申請檢查。2. 按此下載 申請檢查表格【la格式201】。3. 申請檢查時須遞交 3.1. 工程准照。3.2. n1 – 工程峻工通知及收據副本，或合法化計劃的核准公函副"
  },
  {
   "id": "mac-dst-sauna-massage",
   "read": "https://www.gov.mo/zh-hant/services/ps-1647/",
   "quote": "有意開設蒸氣浴室及按摩院﹝包括：足底按摩﹞人士辦理首次申請的手續",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "002094c29addbe21",
+  "context": "汽浴和按摩場所行政准照 手續概覽 首次申請 續期 更改設施 更改營業時間 更新場所地址 更改場所名稱 所有權/經營權之移轉 補發 暫停營業 關閉場所 服務簡介 有意開設蒸氣浴室及按摩院﹝包括：足底按摩﹞人士辦理首次申請的手續，有關行政准照一經發出，除按時續期外，倘日後出現任何變更，包括：更改設施、更改營業時間、場所名稱和場所地圵、所有權/經營權之移轉、補發准照、暫停營業及關閉場所等"
  },
  {
   "id": "mac-dst-health-club",
   "read": "https://www.gov.mo/zh-hant/services/ps-1648/",
   "quote": "有意開設健康俱樂部人士辦理首次申請的手續，有關行政准照一經發出，除按時續期外",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "fba4e3f7b2f3fcfc",
+  "context": "動）健康俱樂部行政准照 手續概覽 首次申請 續期 更改設施 更改營業時間 更新場所地址 更改場所名稱 所有權/經營權之移轉 補發 暫停營業 關閉場所 服務簡介 有意開設健康俱樂部人士辦理首次申請的手續，有關行政准照一經發出，除按時續期外，倘日後出現任何變更，包括：更改設施、更改營業時間、場所名稱和場所地圵、所有權/經營權之移轉、補發准照、暫停營業及關閉場所等，均有需要向旅遊局作出申請。相關規範"
  },
  {
   "id": "mac-dst-travel-agency",
   "read": "https://www.gov.mo/zh-hant/services/ps-1650/ps-1650a/",
   "quote": "公司資本不少於1,500,000.00澳門元，並已全數繳付。 公司所營事業僅限經營旅行社業務。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "b34eff28499c312b",
+  "context": "錄翌日起計12個工作日內完成。(服務承諾) 備注/申請須知 准照有效期：1年。已領有准照的旅行社列表 相關規範或要求 申請公司 屬住所設於澳門特別行政區的公司。公司資本不少於1,500,000.00澳門元，並已全數繳付。公司所營事業僅限經營旅行社業務。技術主管 旅行社須至少有一名技術主管。擔任技術主管職位者須為澳門特別行政區居民，且須符合下列任一要件：具兩種語言的書寫和口語能力，其中一種為澳門特別行政區的正式"
  },
  {
   "id": "mac-iam-laundry",
   "read": "https://www.gov.mo/en/services/ps-1134/",
   "quote": "Issue of administrative license to individuals or entities intending to operate laundries",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "c410e322dbb3e965",
+  "context": "blishment facilities alteration of others service introduction service details: issue of administrative license to individuals or entities intending to operate laundries service recipients and application qualifications target group of service: indi"
  },
  {
   "id": "mac-iam-amusement-centre",
   "read": "https://www.gov.mo/en/services/ps-1133/",
   "quote": "Issue of administrative license to individuals or entities intending to operate amusement game centres",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "ea9a1b8940b542a7",
+  "context": "ber of game machines alteration of others service introduction service details: issue of administrative license to individuals or entities intending to operate amusement game centres service recipients and application qualifications target group of service: indi"
  },
  {
   "id": "mac-iam-cyber-cafe",
   "read": "https://www.gov.mo/en/services/ps-1139/",
   "quote": "Issue of administrative license to individuals or entities intending to operate cyber cafes",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "ddb405d8020374f3",
+  "context": " number of computers alteration of others service introduction service details: issue of administrative license to individuals or entities intending to operate cyber cafes service recipients and application qualifications target group of service: indi"
  },
  {
   "id": "mac-iam-hair-salon",
   "read": "https://www.gov.mo/en/services/ps-1141/",
   "quote": "Issue of administrative permit to individuals or entities intending to operate hair salons and barber shops",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "1cd838c8d181a8cc",
+  "context": "ist of service items alteration of others service introduction service details: issue of administrative permit to individuals or entities intending to operate hair salons and barber shops service recipients and application qualifications target group of service: indi"
  },
  {
   "id": "mac-iam-beauty-parlour",
   "read": "https://www.gov.mo/en/services/ps-1282/",
   "quote": "Issue of administrative permit to individuals or entities intending to operate beauty parlours",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "58957112a39e6826",
+  "context": "ist of service items alteration of others service introduction service details: issue of administrative permit to individuals or entities intending to operate beauty parlours service recipients and application qualifications target group of service: indi"
  },
  {
   "id": "mac-iam-shows",
   "read": "https://www.gov.mo/en/services/ps-1138/",
   "quote": "Issue of administrative license to individuals or entities intending to operate shows and performances",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "40d312b8842c0db5",
+  "context": "lteration of establishment facilities alteration of others service introduction issue of administrative license to individuals or entities intending to operate shows and performances service recipients and application qualifications target group of service: indi"
  },
  {
   "id": "mac-iam-entertainment",
   "read": "https://www.gov.mo/en/services/ps-1148/",
   "quote": "Issue of administrative permit to individuals or entities intending to operate entertainment activities held in entertainment establishments or centres open to public",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "bc660d9726d72f8e",
+  "context": "blishment facilities alteration of others service introduction service details: issue of administrative permit to individuals or entities intending to operate entertainment activities held in entertainment establishments or centres open to public service recipients and application qualifications target group of service: indi"
  },
  {
   "id": "mac-iam-auction",
@@ -8286,307 +8302,341 @@
   "id": "mac-iam-public-area",
   "read": "https://www.gov.mo/en/services/ps-1128/",
   "quote": "Issue of license to operators of establishments that have the need to occupy and use the public area in front of their establishments",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "6cd3d889fa6e00e0",
+  "context": "eplacement cancellation change of content service introduction service details: issue of license to operators of establishments that have the need to occupy and use the public area in front of their establishments service recipients and application qualifications target group of service: oper"
  },
  {
   "id": "mac-iam-street-occupation",
   "read": "https://www.gov.mo/en/services/ps-1129/",
   "quote": "Issue of license to legal persons or individuals that have to temporarily remove urban facilities or occupy and use public areas for work owing",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "8e2e486152d9441a",
+  "context": "license holder refund of security deposit service introduction service details: issue of license to legal persons or individuals that have to temporarily remove urban facilities or occupy and use public areas for work owing to affairs, activities, construction works or events oriented to personal inter"
  },
  {
   "id": "mac-iam-temporary-ad",
   "read": "https://www.gov.mo/en/services/ps-1171/",
   "quote": "Issue of administrative license to individuals intending to install or affix temporary advertisements and signboards.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "12d0f83e223d5ba6",
+  "context": "ment reduce the quantity of advertisement service introduction service details: issue of administrative license to individuals intending to install or affix temporary advertisements and signboards. service recipients and application qualifications target group of service: indi"
  },
  {
   "id": "mac-iam-publicity",
   "read": "https://www.gov.mo/en/services/ps-1145/",
   "quote": "Issue of administrative license to individuals or entities intending to apply for banners, posters and small flags",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "cbfadcefaca1e9aa",
+  "context": "ation of banners, posters and small flags service introduction service details: issue of administrative license to individuals or entities intending to apply for banners, posters and small flags service recipients and application qualifications target group of service: indi"
  },
  {
   "id": "mac-iam-vehicle-ad",
   "read": "https://www.gov.mo/en/services/ps-1147/",
   "quote": "Issue of administrative license to individuals intending to affix or paint any advertisements and promotional information on the exterior of vehicles",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "0c701d8b57f60f29",
+  "context": "ity deposit change of advertising content service introduction service details: issue of administrative license to individuals intending to affix or paint any advertisements and promotional information on the exterior of vehicles service recipients and application qualifications target group of service: indi"
  },
  {
   "id": "mac-iam-pet-shop",
   "read": "https://www.gov.mo/en/services/ps-2172/",
   "quote": "Those that intend to operate an establishment of commercial activity of animals, such as breeding, sale or boarding, are required to apply",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "dbafdba9f0bf2b80",
+  "context": "ers of organs change of establishment name service introduction service details those that intend to operate an establishment of commercial activity of animals, such as breeding, sale or boarding, are required to apply for a valid license for the establishment from the municipal affairs bureau for"
  },
  {
   "id": "mac-iam-live-animal-import",
   "read": "https://www.gov.mo/en/services/ps-1092/",
   "quote": "An import license is required for import of live animals and the animals must undergo health inspection by IAM.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "c0e43f701dcd2639",
+  "context": "verview application extension cancellation service introduction service details an import license is required for import of live animals and the animals must undergo health inspection by iam. result of service the applicant completes the application for license for impor"
  },
  {
   "id": "mac-iam-meat-import-registration",
   "read": "https://www.gov.mo/en/services/ps-1281/ps-1281a/",
   "quote": "The import registration is valid from the date of issue to 31 December of the calendar year; No fee is applicable for import registration.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "7359025c944e2115",
+  "context": "formalities can only be carried out after submission of all required documents; the import registration is valid from the date of issue to 31 december of the calendar year; no fee is applicable for import registration. however, application and review are still required for applicants to be qualifi"
  },
  {
   "id": "mac-dsedt-industrial-licence",
   "read": "https://www.gov.mo/zh-hant/services/ps-1325/ps-1325a/",
   "quote": "核准之澳門行分類第一修訂版所列出之加工製造業業務之事宜就需要取得工業准照。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "4363a14e21b9ff14",
+  "context": "時間 備註/申請須知 查詢進度及領取服務結果 如何辦理 辦理時限 根據3月22日 第11/99/m號法令規定，在工業場所開展12月9日 第55/97/m號法令 核准之澳門行分類第一修訂版所列出之加工製造業業務之事宜就需要取得工業准照。辦理手續及所需文件 申請人不須親身辦理有關手續，但須遞交下列文件：1. 已填妥的 格式a (有關表格可向經濟及科技發展局免費索取或於經濟及科技發展局網頁 htt"
  },
  {
   "id": "mac-dsedt-transshipment",
   "read": "https://www.gov.mo/en/services/ps-1327/ps-1327a/",
   "quote": "Companies intending to carry out transshipment activity must apply for a transshipment activity license to the DSEDT",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "f37c68ed05a4345f",
+  "context": "iry on progress and collection of results how to apply deadline for formalities companies intending to carry out transshipment activity must apply for a transshipment activity license to the dsedt formalities and documents required for application an applicant is not required"
  },
  {
   "id": "mac-dsedt-fuel-premises",
   "read": "https://www.gov.mo/zh-hant/services/ps-1328/",
   "quote": "凡從事下列活動者，必須先取得經濟及科技發展局之預先許可",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "db1dc78d07104f96",
+  "context": "關於政府 公共服務 創業及營商 牌照／准照（場所及活動）燃料場所登記證之申請 牌照／准照（場所及活動）燃料場所登記證之申請 手續概覽 申請 服務簡介 服務內容 凡從事下列活動者，必須先取得經濟及科技發展局之預先許可: 從事《澳門行業分類》第一修訂版 51410 項目之固體、液體、氣體等燃料及其衍生產品的批發活動 (包括儲存)；從事《澳門行業分類》第一修訂版 50500 項"
  },
  {
   "id": "mac-dsedt-consumption-tax",
   "read": "https://www.gov.mo/en/services/ps-1331/ps-1331a/",
   "quote": "alcoholic beverages (Group II) and tobacco (Group III) are subject to consumption tax upon being manufactured or entry into the Territory",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "c10617e7dae4dfed",
+  "context": " consumption tax regulation, as approved by law no. 4/99/m of 13 december 1999, alcoholic beverages (group ii) and tobacco (group iii) are subject to consumption tax upon being manufactured or entry into the territory service locations and hours apply through internet please visit the \" administr"
  },
  {
   "id": "mac-dsedt-duty-free-shop",
   "read": "https://www.gov.mo/zh-hant/services/ps-1330/",
   "quote": "擬設立免稅商店的經營實體需向經濟及科技發展局登記。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "b21d6e3a47cc6e5a",
+  "context": "站 關於政府 公共服務 創業及營商 牌照／准照（場所及活動）免稅商店登記之申請 牌照／准照（場所及活動）免稅商店登記之申請 手續概覽 申請 服務簡介 服務內容 擬設立免稅商店的經營實體需向經濟及科技發展局登記。服務對象及申請資格 根據 第18/94/m 號法令第 4條之規定，\"免稅商店\"之設立取決於\"澳門特別行政區行政長官\"之許可，並直接由經營實體直接經營，但須預先知"
  },
  {
   "id": "mac-dsedt-trademark",
   "read": "https://www.gov.mo/en/services/ps-1314/",
   "quote": "Trademark is one of the essential components in the field of intellectual property. Registration of trademark is not compulsory in Macao SAR.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "992c0f792d257b49",
+  "context": "eir goods or services to distinguish them from the goods or services of others. trademark is one of the essential components in the field of intellectual property. registration of trademark is not compulsory in macao sar. service recipients and application qualifications service target and eligibilit"
  },
  {
   "id": "mac-dsedt-export-licence",
   "read": "https://www.gov.mo/zh-hant/services/ps-1319/",
   "quote": "為達動植物保護、公共安全等目的，澳門特別行政區透過准照對相關貨物的出口實施預先許可制度的管理。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "437259dbfb4ef747",
+  "context": "s）規範的物種 暫時出口准照 暫時出口准照有效期之延長 暫時出口准照制度之轉換 出口須獲預先許可之貨物 出口准照 -《金伯利進程證書制度》 服務簡介 服務內容 為達動植物保護、公共安全等目的，澳門特別行政區透過准照對相關貨物的出口實施預先許可制度的管理。服務對象及申請資格 服務對象 出口/再出口屬《瀕危野生動植物種國際貿易公約》（cites）所規範物種之標本的申請人。出口須獲預先許可之貨物的申請人。暫時出口受管"
  },
  {
   "id": "mac-dsedt-e-declaration",
   "read": "https://www.gov.mo/zh-hant/services/ps-2120/",
   "quote": "在澳門特別行政區使用電子方式報關的對外貿易經營人須作申請。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "ed902c6caadeb95c",
+  "context": "管 電子報關服務平台帳戶 進出口監管 電子報關服務平台帳戶 手續概覽 電子報關服務平台 – 新用戶申請 電子報關服務平台 – 更新資料申請 服務簡介 服務內容 在澳門特別行政區使用電子方式報關的對外貿易經營人須作申請。服務對象 1. 公司 2. 個人企業主 申請資格 根據經第3/2016號法律修改第7/2003號法律《對外貿易法》的規定，在澳門特別行政區證明其已履行稅務義務，"
  },
  {
   "id": "mac-customs-import-declaration",
   "read": "https://www.gov.mo/zh-hant/services/ps-1452/",
   "quote": "凡進口表B及其他特別制度以外的貨物，只須於提貨當日提交已填妥之進口申報單",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "7a3813a67afa34b6",
+  "context": "2號、第110/2023號 行政長官批示附件二表b及其他特別制度的規定之貨物，須向有關之權限實體申請進口准照，並於提貨當日，連同所需文件交予海關站辦理清關手續。凡進口表b及其他特別制度以外的貨物，只須於提貨當日提交已填妥之進口申報單，連同所需文件交予海關站辦理清關手續。屬於受衛生檢疫及植物檢疫約束之貨物，須接受市政署作出之檢疫。當事人可親臨，或可透過一名代理人連同所需文件辦理有關手續。2."
  },
  {
   "id": "mac-dsf-business-tax-change",
   "read": "https://www.gov.mo/en/services/ps-1351/ps-1351d/",
   "quote": "Time Needed： Within 15 days after the occurrence of the relevant facts.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "e56ab215755d66e1",
+  "context": " applicant who holds identity document without signature shall apply in person. time needed：within 15 days after the occurrence of the relevant facts. service location and office hours application location：the \"finanças\" building－"
  },
  {
   "id": "mac-dsf-business-cessation",
   "read": "https://www.gov.mo/en/services/ps-1351/ps-1351f/",
   "quote": "Within 15 days after the date of the cancellation of business establishment.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "9e0af42a9471158f",
+  "context": "ho holds identity document without signature shall apply in person. time needed：within 15 days after the date of the cancellation of business establishment. service location and office hours application location：the \"finanças\" building－"
  },
  {
   "id": "mac-dsf-lease-notification",
   "read": "https://www.gov.mo/en/services/ps-1353/ps-1353b/",
   "quote": "Time Needed: Within 15 days after the tenancy agreement has been signed.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "c2da2bbb60a35855",
+  "context": " applicant who holds identity document without signature shall apply in person. time needed: within 15 days after the tenancy agreement has been signed. service location and office hours application location: the\"finanças\" building－"
  },
  {
   "id": "mac-dsf-tax-domicile",
   "read": "https://www.gov.mo/en/services/ps-2219/ps-2219a/",
   "quote": "Taxpaying entities are required to declare their tax domicile; for subsequent changes in tax domicile, a declaration should be made within 15 days",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "3c6424f016f27ede",
+  "context": "ho holds identity document without signature shall apply in person. time needed：taxpaying entities are required to declare their tax domicile; for subsequent changes in tax domicile, a declaration should be made within 15 days of the change. service locations and office hours application location：the \"fin"
  },
  {
   "id": "mac-dsf-tourism-tax",
   "read": "https://www.gov.mo/en/services/ps-1357/ps-1357a/",
   "quote": "Time Needed： Till the last day of the following month of which the goods and services were rendered.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "d1e973410f5a21ca",
+  "context": "ectronic services. required document：tourism tax – form m/7 – tax payment slip. time needed：till the last day of the following month of which the goods and services were rendered. service location and office hours application location：the \"finanças\" building "
  },
  {
   "id": "mac-crcbm-branch",
   "read": "https://www.gov.mo/zh-hant/services/ps-1060/ps-1060l/",
   "quote": "常設代表處須至少指派一名住所設於澳門特別行政區的代表人。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "afb753be1475dde3",
+  "context": "000元 前往登記公證服務模擬計費系統，請 按此。審批所需時間 收到申請並經確認符合申請條件後的下一個工作天起計，十個工作天內完成。（服務承諾）備註/申請須知 常設代表處須至少指派一名住所設於澳門特別行政區的代表人。如涉及澳門特別行政區以外地方發出的文件，視乎情況應繳納倘有之印花稅或提交已繳納印花稅的證明。登記公證服務的現場輪候情況，可於\" 登記公證服務現場輪候情況 \"系統"
  },
  {
   "id": "mac-crcbm-seat-change",
   "read": "https://www.gov.mo/zh-hant/services/ps-1060/ps-1060g/",
   "quote": "當公司變更其法人住所時，公司行政管理機關成員及倘有的秘書均具有自遷址之日起計15日內申請登記的正當性",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "64f67c317c6431d8",
+  "context": "於商業及動產登記局服務點索取或於 法務局網頁 下載）網上資訊服務 商業登記訊息平台 商業登記圖文包、模板及範本 商業登記常見問題 可以代辦 可以代領 辦理時限 當公司變更其法人住所時，公司行政管理機關成員及倘有的秘書均具有自遷址之日起計15日內申請登記的正當性；而當期限過後，任何利害關係人，包括股東在內均具有申請登記的正當性。費用 澳門元50元。審批所需時間 收到申請並經確認符合申請條件後的下一個工作天起計，十個工作"
  },
  {
   "id": "mac-dsal-employment-agency",
   "read": "https://www.gov.mo/en/services/ps-1388/ps-1388a/",
   "quote": "Validity of licence: The licence is valid for 2 consecutive calendar years from the issue date of the licence until December 31",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "9c646a78bf309fa7",
+  "context": "istrative region and the beneficiary entity shall be the labour affairs bureau. validity of licence: the licence is valid for 2 consecutive calendar years from the issue date of the licence until december 31 of the following year. the result of completing the service/amount methods of s"
  },
  {
   "id": "mac-cpsp-security-company",
   "read": "https://www.gov.mo/zh-hant/services/ps-1502/",
   "quote": "任何人士擬經營私人保安業務，必須向行政長官提出申請及獲得許可。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "aa826e364a44a724",
+  "context": "地點領取）服務簡介 服務內容 向擬經營私人保安業務的自然人或法人（公司）發給或取消私人保安業務執照。根據 第4/2007號法律《私人保安業務法》第六條 的規定，任何人士擬經營私人保安業務，必須向行政長官提出申請及獲得許可。服務對象 申請及取消: 擬經營私人保安業務的自然人或法人（公司) 申請資格 申請 根據 第4/2007號法律《私人保安業務法》第八條 的規定，經營私人保安業務的"
  },
  {
   "id": "mac-ssm-private-healthcare",
   "read": "https://www.gov.mo/en/services/ps-1555/ps-1555a/",
   "quote": "The fee for the operation licence of a private healthcare unit is MOP4,400 (stamp duty included).",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "1a54dfb9bddf40e3",
+  "context": "m-1:00pm, 2:30pm-5:30pm (closed on saturdays, sundays and public holidays) fees the fee for the operation licence of a private healthcare unit is mop4,400 (stamp duty included). the fee for the permit of the establishment is mop5,500 (stamp duty included). "
  },
  {
   "id": "mac-ssm-medical-advert",
   "read": "https://www.gov.mo/zh-hant/services/ps-1557/ps-1557a/",
   "quote": "就申請許可的決定，將自收到申請書之日起計最多30日的期限內作出",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "c736b28fd022fac6",
+  "context": "人醫務所及衛生護理服務場所的招牌、廣告牌。（不包括：1) 場所名稱須經由私人醫務活動牌照技術委員會審議的申請；2) 郵遞或領取時間）（服務承諾）備註/申請須知 就申請許可的決定，將自收到申請書之日起計最多30日的期限內作出；如因廣告內容須提請其他專業部門提供技術意見，則上述期限將順應延長；倘若申請不獲批准，可按一般規定提出上訴。相關規範或要求 相關資料連結：本澳地區從事以私人制度"
  },
  {
   "id": "mac-isaf-medicine-store",
   "read": "https://www.gov.mo/zh-hant/services/ps-1561/",
   "quote": "任何人士擬開設藥行，必須向藥物監督管理局提出申請及獲得預先許可。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "3d10fbb8ff97cf5d",
+  "context": "期限延長申請 藥行准照及登記表資料變更申請 續期 服務簡介 向擬經營藥行的個人或法人(公司)發出給藥行准照。根據九月十九日第58/90/m號法令第十八條的規定，任何人士擬開設藥行，必須向藥物監督管理局提出申請及獲得預先許可。服務對象：擬開設藥行的人士或法人(公司)。申請資格：根據九月十九日第58/90/m 號法令第六十七條的規定，藥行准照之發給視乎是否具備下列要件：申請人居住或設址"
  },
  {
   "id": "mac-isaf-pharma-wholesale",
   "read": "https://www.gov.mo/zh-hant/services/ps-1563/",
   "quote": "任何人士擬開設藥物產品出入口及批發商號，必須向藥物監督管理局提出申請及獲得預先許可。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "27cb513d2452eb0c",
+  "context": "申請 續期 服務簡介 向擬經營藥物產品出入口及批發商號的個人或法人(公司)發給藥物產品出入口及批發商號准照。根據九月十九日第58/90/m號法令第十八條的規定，任何人士擬開設藥物產品出入口及批發商號，必須向藥物監督管理局提出申請及獲得預先許可。服務對象：擬開設藥物產品出入口及批發商號的人士或法人(公司)。申請資格：根據九月十九日第58/90/m 號法令第二十二條的規定，藥物產品出入口及批發商號准照之發"
  },
  {
   "id": "mac-isaf-health-product-ad",
   "read": "https://www.gov.mo/zh-hant/services/ps-1573/",
   "quote": "在未獲得藥物監督管理局預先許可前，不得在本澳發放藥品及聲稱對健康有好處產品的廣告。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "10dee38c487dcb27",
+  "context": "藥物監督管理局提出申請及獲得預先許可；此外，根據七月十日第30/95/m號法令第五條的規定，任何人士擬發佈藥品廣告，必須向藥物監督管理局提出申請及獲得預先許可。在未獲得藥物監督管理局預先許可前，不得在本澳發放藥品及聲稱對健康有好處產品的廣告。服務對象：個人或法人(公司)。服務結果：藥物監督管理局向提出申請並符合上述廣告審批要求的個人或法人(公司)發給廣告准照。查詢途徑 執行部門及單位：藥物監督管理局"
  },
  {
   "id": "mac-dsedj-tutoring-centre",
   "read": "https://www.gov.mo/zh-hant/services/ps-1617/",
   "quote": "訂定非高等教育私立補充教學輔助中心的發牌及監察制度。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "09cd5c44dfb074ca",
+  "context": " 服務簡介 根據第17/2022號法律《非高等教育私立補充教學輔助中心業務法》，以及第12/2023號行政法規《非高等教育私立補充教學輔助中心業務法施行細則》，訂定非高等教育私立補充教學輔助中心的發牌及監察制度。服務對象﹕ 凡符合法規所定要件之自然人、法人（公司、社團或財團）均可申請中心准照。服務結果 經文件審查及實地審查確認申請符合《業務法》的規定，且申請人繳付費用及"
  },
  {
   "id": "mac-ias-social-facility",
   "read": "https://www.gov.mo/zh-hant/services/ps-1684/",
   "quote": "有意開設社會服務設施的人士或機構社團（包括受資助或非受資助設施），均須向社會工作局申請准照",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "8de3cbef45cbbc33",
+  "context": "務設施准照服務 牌照／准照（場所及活動）社會服務設施准照服務 手續概覽 申請准照 更換持牌人 更改准照內容 服務簡介 服務內容 按照第90/88/m號法令規定，有意開設社會服務設施的人士或機構社團（包括受資助或非受資助設施），均須向社會工作局申請准照，例如：托兒所、兒童及青少年院舍、長者院舍、長者日間中心、耆康中心、社區中心、康復中心、康復院舍等。服務內容亦包括准照之更改、續期及補發等。服務對象及申請資格 "
  },
  {
   "id": "mac-amcm-insurance-intermediary",
   "read": "https://www.gov.mo/zh-hant/services/ps-1435/",
   "quote": "僅根據本法律的規定獲澳門金融管理局簽發保險中介人准照的實體，方可於澳門特別行政區從事保險中介業務。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "210ea7821976d97f",
+  "context": " 審批保險中介人牌照申請 手續概覽 保險代理人 保險推銷員 保險經紀人 服務簡介 服務內容 按照第 15/2024 號法律《保險中介業務法》第三條第一款規定, 僅根據本法律的規定獲澳門金融管理局簽發保險中介人准照的實體，方可於澳門特別行政區從事保險中介業務。服務結果 澳門金融管理局給予符合從業要件的申請者簽發保險中介人准照。服務對象及申請資格 保險代理人 服務對象：欲以一家或多家保險人的名義，從事保險中介業務的自然"
  },
  {
   "id": "mac-amcm-money-changer",
@@ -8602,46 +8652,51 @@
   "id": "mac-cb-fire-safety-officer",
   "read": "https://www.gov.mo/zh-hant/news/829095/",
   "quote": "新法律規定因應樓宇的不同用途及高度級別，決定是否要強制配備一名經接受消防局適當培訓的防火安全負責人提供服務。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "4378543a633b598b",
+  "context": "年8月16日公佈，並將於公佈後滿一年起生效。新法律制度的出台，進一步優化和完善了防火安全，提高消防局對樓宇及場地防火安全執法效能，為本澳提供堅實有效的法律保障。新法律規定因應樓宇的不同用途及高度級別，決定是否要強制配備一名經接受消防局適當培訓的防火安全負責人提供服務。經了解，由於目前本澳從事物業管理的人員約有一萬多人，考慮到業界人員的需求及依據本澳的實際情況，為了讓業界有充足的時間做好準備及履行相關規定，於本年10月28日起"
  },
  {
   "id": "mac-dspdp-notification",
   "read": "https://www.gov.mo/en/services/ps-2038/",
   "quote": "merchants documenting customer data through computer, or merchants installing surveillance camera system in shop interior and exterior",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "14e0e2332a3c8940",
+  "context": " personal data processing: processing of personal data by automatic means: e.g. merchants documenting customer data through computer, or merchants installing surveillance camera system in shop interior and exterior. processing sensitive data but data subjects are unable to provide their consen"
  },
  {
   "id": "mac-ctt-radio-sales",
   "read": "https://www.gov.mo/zh-hant/services/ps-1854/",
   "quote": "在本澳銷售無線電通訊設備的商號（符合相關規定獲豁免之設備除外），須向郵電局申領銷售牌照。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "afa4b6b5d7dfbdb5",
+  "context": "業及營商 牌照／准照（場所及活動）銷售牌照（無線電通訊設備）牌照／准照（場所及活動）銷售牌照（無線電通訊設備）手續概覽 首次申請 續期 服務簡介 根據現行法例，在本澳銷售無線電通訊設備的商號（符合相關規定獲豁免之設備除外），須向郵電局申領銷售牌照。服務結果 郵電局向具備法定要件的申請人發給銷售牌照。服務對象及申請資格 1. 首次申請 1.1. 在商業及動產登記局註冊的個人企業主或公司；1.2. 個人企業主"
  },
  {
   "id": "mac-dsscu-electrical-licence",
   "read": "https://www.gov.mo/zh-hant/services/ps-1785/ps-1785a/",
   "quote": "規定必須具備使用准照的電力裝置，包括新安裝、更改、轉名及增減電功率等。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "415d1a2484fd3fbb",
+  "context": "平台作出之申請，具體所需時間按牌照服務種類有所不同。備註／申請須知 適用於第16/2025號行政法規修改第35/2011號行政法規《電力裝置使用准照的發出程序》規定必須具備使用准照的電力裝置，包括新安裝、更改、轉名及增減電功率等。就所需文件中之工程准照副本，倘於申請表內已同意本局獲取相關資料則無須提交。在土地工務局或市政署轄下的市民服務中心及分站提交申請時須出示申請人的身份證明文件正本對"
  },
  {
   "id": "mac-dspa-group-g-licence",
   "read": "https://www.gov.mo/zh-hant/services/ps-2143/",
   "quote": "簽發其進口准照及出口准照的職權屬環境保護局。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "149d8ec91a913d51",
+  "context": "對外貿易活動規章》、以及經第188/2022號行政長官批示修改的第209/2021號行政長官批示，該批示組成部份附件二進口表b組別g及出口表a組別g所述之貨物，簽發其進口准照及出口准照的職權屬環境保護局。服務結果 環境保護局向申請人簽發進口准照或出口准照 服務對象及申請資格 公司經營人或法人：必須先於經濟及科技發展局辦理「受管制外貿活動登記」並成為外貿經營人 自"
  },
  {
   "id": "lv-building",
@@ -8910,7 +8965,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "26e64dd163fc596e",
+  "sha256": "f879a955f98d6113",
   "context": " new building permit an electronic service provided on the balady platform that enables beneficiaries to start construction works lawfully after the required engineering plans and documents have been completed and approved by accredited engineering offices and relevant entities, without the need to vi"
  },
  {
@@ -8970,7 +9025,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "a96d04403408b9af",
+  "sha256": "4cd000bb0b282387",
   "context": "ום אגרת השילוט כחוק, זאת לרבות בכל מקרה של שינוי, החלפה או חידוש של שילוט קיים. אין להציב שילוט טרם קבלת רישיון להצבתו. מסמכים נדרשים ​טופס בקשה​​ ​ ​הכולל את פרטי מבקש השלט ואת פרטי השלט המבוקש, סוג"
  },
  {
@@ -9360,7 +9415,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "40404a0a517ea007",
+  "sha256": "a32171fa3e770e25",
   "context": "ice eliminates the need for applicants to visit the embassy in person. instead, applicants can easily apply for their visas online by visiting the following link: https://eservice.evisa.iq. this electronic visa can be used for single or multiple entries into iraq.to a"
  },
  {
@@ -10196,6 +10251,46 @@
   "note": "curl got the page without the sentence; read in a browser on 2026-12-09"
  },
  {
+  "id": "ia-sales",
+  "read": "https://revenue.iowa.gov/taxes/business-permit-registration",
+  "quote": "Your business must register for a separate permit number for the following tax types:",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "68c58d9d6b09381d",
+  "context": "nd retail use business registrations data.iowa.gov permit registration overview your business must register for a separate permit number for the following tax types: sales and use tax automobile rental hotel and motel construction equipment 911 "
+ },
+ {
+  "id": "ia-withholding",
+  "read": "https://revenue.iowa.gov/taxes/business-permit-registration",
+  "quote": "Your business must register for a separate permit number for the following tax types:",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "68c58d9d6b09381d",
+  "context": "nd retail use business registrations data.iowa.gov permit registration overview your business must register for a separate permit number for the following tax types: sales and use tax automobile rental hotel and motel construction equipment 911 "
+ },
+ {
+  "id": "ia-ui",
+  "read": "https://workforce.iowa.gov/employers/unemployment-insurance/unemployment-insurance-employer-handbook/employing-units",
+  "quote": "all employers must register a UI tax account with Iowa Workforce Development (IWD)",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "09455266ee990509",
+  "context": "ages are paid to employees working in iowa or an existing business is acquired, all employers must register a ui tax account with iowa workforce development (iwd) at myiowaui.org. based on the information provided, you will find out if you ar"
+ },
+ {
+  "id": "ia-dial-food",
+  "read": "https://dial.iowa.gov/licenses/food-establishments-hotels/apply-food-license",
+  "quote": "A separate license must be applied for each location where food production, sales or service will take place.",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "f2ae51f2fc457825",
+  "context": "mpleted properly will be returned and will delay processing and approval times. a separate license must be applied for each location where food production, sales or service will take place. food licenses are nontransferable between locations or owners. the approved lic"
+ },
+ {
   "id": "mo-sales",
   "read": "https://dor.mo.gov/taxation/business/registration/requirements.html",
   "quote": "A business must obtain a sales tax license by registering with the Department of Revenue if it’s making sales of tangible personal property",
@@ -10232,7 +10327,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "2611ed41ae9f0a07",
+  "sha256": "d9f818dda9b2de43",
   "context": "ner of administration under the provisions of section three b of chapter seven. no person shall carry on the business of a food processor or food distributor unless such person holds a valid license from the department. any person who violates the provisions of this section shall be punished by a f"
  },
  {
@@ -10621,8 +10716,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "886530d5da3406ce",
-  "context": "eration; these facilities do not require a separate permit to operate. however, standalone snack-vending warehouses, multiple-foods warehouses, and other kinds of food distribution facilities do require a \"w\"-class permit from our office. food storage warehouses are required to follow gwps (good warehousing practices"
+  "note": "HTTP 503 on 2026-12-26; last seen 2026-12-26"
  },
  {
   "id": "ar-dfa-tax",
@@ -11092,6 +11186,16 @@
   "context": "on act product licensee pesticide product search pesticide product registration all products offered for sale within the state of illinois that make a \"pesticidal\" claim must be registered with the illinois department of agriculture. the department registers approximately 13,000 products from approximately 1,200"
  },
  {
+  "id": "ia-pesticide-reg",
+  "read": "https://www.legis.iowa.gov/docs/code/206.12.pdf",
+  "quote": "before selling or offering for sale any pesticide for use in this state, shall register each brand and grade of such pesticide",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "a9a57a841a0a725c",
+  "context": "shed when the pesticide was registered or last reregistered. 3. the registrant, before selling or offering for sale any pesticide for use in this state, shall register each brand and grade of such pesticide with the secretary upon forms furnished by the secretary. the secretary shall s"
+ },
+ {
   "id": "ks-pesticide-reg",
   "read": "https://www.ksrevisor.gov/statutes/chapters/ch02/002_022_0004.html",
   "quote": "through any point outside this state shall be registered by the secretary.",
@@ -11376,7 +11480,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "e2a948b9e5fa28bb",
+  "sha256": "28ee91e5293f217b",
   "context": "g, distributing, selling, offering for sale, or offering for use any pesticide, the registrant shall register each brand or grade of a pesticide with the commissioner annually upon forms furnished by the department and shall pay the department an annual registration fee for each brand or grade"
  },
  {
@@ -11606,7 +11710,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "6a925bfc84a9b412",
+  "sha256": "8fec60131a4d0d57",
   "context": "t. fill out the required information about your business entity (listed above). pay the $100 filing fee by approved credit card: visa, mastercard, american express, or discover. processing time: 7 business days; registrations can be expedited for an additio"
  },
  {
@@ -11616,7 +11720,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "6a925bfc84a9b412",
+  "sha256": "8fec60131a4d0d57",
   "context": "tate of georgia - whether that is another country or simply another u.s. state. foreign entities must follow a different procedure to do business in georgia. select a registered agent for your business entity. the registered agent is the"
  },
  {
@@ -11948,6 +12052,42 @@
   "found": true,
   "sha256": "22304b639cd93404",
   "context": "a) the secretary of state shall collect the following fees for filing a foreign registration statement electronically: (1) seventy-five dollars ($75) for a for-profit entity. (2) twenty dollars ($20) for a nonprofit corporation. (b) the secretary of stat"
+ },
+ {
+  "id": "ia-llc-form",
+  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
+  "quote": "Certificate of Organization - $50",
+  "checked": "2026-12-25",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-25"
+ },
+ {
+  "id": "ia-corp-form",
+  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
+  "quote": "Articles of Incorporation - $50",
+  "checked": "2026-12-25",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-25"
+ },
+ {
+  "id": "ia-llc-qualify",
+  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
+  "quote": "Foreign Registration Statement - $100",
+  "checked": "2026-12-25",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-25"
+ },
+ {
+  "id": "ia-corp-qualify",
+  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
+  "quote": "Foreign Registration Statement - $100",
+  "checked": "2026-12-25",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-25"
  },
  {
   "id": "ks-llc-form",
@@ -13192,7 +13332,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "6a925bfc84a9b412",
+  "sha256": "8fec60131a4d0d57",
   "context": "creating a new domestic business\" and choose your desired domestic corporation: domestic profit, domestic professional, or domestic nonprofit. fill out the required information about your business entity (listed above). pay the $100 filing fee by approved credit card: visa, mastercard, american express, or discover. proce"
  },
  {
@@ -13202,7 +13342,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "6a925bfc84a9b412",
+  "sha256": "8fec60131a4d0d57",
   "context": "creating a new domestic business\" and choose your desired domestic corporation: domestic profit, domestic professional, or domestic nonprofit. fill out the required information about your business entity (listed above). pay the $100 filing fee by approved credit card: visa, mastercard, american express, or discover. proce"
  },
  {
@@ -13898,7 +14038,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "255ee381ca16093a",
+  "sha256": "951d7e786fd5f089",
   "context": "etroactively for up to three (3) years with a late fee applicable to each year. the annual fee for the business tax certificate is based on the number of employees: $34.00 for a business with twelve (12) employees or fewer. $125.00 plus $5.00 p"
  },
  {
@@ -13908,8 +14048,8 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed51c7fae9591600",
-  "context": "nt content block block-1304564218-1798133218 body paying for your health permit orange county environmental health provides several ways to pay your annual health permit fee. you may pay online, by mail, or in person. please verify the information on you"
+  "sha256": "c5ded76f4082ee24",
+  "context": "nt content block block-1734004292-1798136656 body paying for your health permit orange county environmental health provides several ways to pay your annual health permit fee. you may pay online, by mail, or in person. please verify the information on you"
  },
  {
   "id": "renews:ac-health-permit",
@@ -13972,13 +14112,22 @@
   "context": "s with your server id in the rbs portal. does my rbs certification expire? yes, certifications are valid for three years. your certification must be renewed prior to its expiration to remain valid. yo"
  },
  {
+  "id": "renews:hen-license",
+  "read": "https://www.cityofhenderson.com/government/departments/business-licensing/faqs",
+  "quote": "All licenses issued by City of Henderson, except for gaming business licenses, are valid for six months",
+  "checked": "2026-12-25",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-25"
+ },
+ {
   "id": "renews:bel-license",
   "read": "https://bellevuewa.gov/city-government/departments/finance/business-taxes/business-licenses",
   "quote": "Bellevue business licenses do not expire and do not need to be renewed annually.",
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "edbd90494bfef91e",
+  "sha256": "32efc1deed176217",
   "context": " service fee on all filelocal payment transactions (minimum $5 processing fee). bellevue business licenses do not expire and do not need to be renewed annually. you are required to notify the bellevue tax division by email at [email protect"
  },
  {
@@ -14005,10 +14154,11 @@
   "id": "renews:mac-food-beverage",
   "read": "https://www.gov.mo/en/services/ps-1142/ps-1142d/",
   "quote": "the valid period of the license and registration certificate is two years from the date of issue",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "536171f2e8679fe3",
+  "context": "icle 10 of law no. 5/2026 and chief executive writ of instruction no. 152/2026, the valid period of the license and registration certificate is two years from the date of issue, and renewal can be made every two years subsequently. t ime required for appro"
  },
  {
   "id": "renews:hk-fehd-composite-food-shop",
@@ -14174,55 +14324,61 @@
   "id": "renews:mac-dst-bar-in-hotel",
   "read": "https://www.gov.mo/zh-hant/services/ps-1646/ps-1646a/",
   "quote": "准照有效期：自簽發日起至翌年的十二月三十一日為止。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "33bf9b57a771fe9f",
+  "context": "准照而產生的刊登特區政府公報費用餘款：在獲發出新准照和齊備必須文件的情況下，於特區政府公報刊登准照摘錄翌日起計12個工作日內完成。(服務承諾) 備註/申請須知 准照有效期：自簽發日起至翌年的十二月三十一日為止。完成服務的結果物/金額 親臨領取 經網上平台自行下載及列印准照 (適用於已開通商社通的用戶)；智取易 (智能文件櫃)。服務辦理地點及時間-線下 1.旅遊局總部 "
  },
  {
   "id": "renews:mac-dst-hotel",
   "read": "https://www.gov.mo/zh-hant/services/ps-1643/ps-1643a/",
   "quote": "准照有效期：自簽發日起至翌年的十二月三十一日為止。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "c18c919e50137c55",
+  "context": "准照而產生的刊登特區政府公報費用餘款：在獲發出新准照和齊備必須文件的情況下，於特區政府公報刊登准照摘錄翌日起計12個工作日內完成。(服務承諾) 備註/申請須知 准照有效期：自簽發日起至翌年的十二月三十一日為止。完成服務的結果物/金額 親臨領取；經網上平台自行下載及列印准照 (適用於已開通商社通的用戶)。智取易 (智能文件櫃) 服務辦理地點及時間-線下 1.旅遊局總部 "
  },
  {
   "id": "renews:mac-dst-hotel-restaurant",
   "read": "https://www.gov.mo/zh-hant/services/ps-1644/ps-1644a/",
   "quote": "准照有效期：自簽發日起至翌年的十二月三十一日為止。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "ab913ccbf75c2530",
+  "context": "准照而產生的刊登特區政府公報費用餘款：在獲發出新准照和齊備必須文件的情況下，於特區政府公報刊登准照摘錄翌日起計12個工作日內完成。(服務承諾) 備註/申請須知 准照有效期：自簽發日起至翌年的十二月三十一日為止。完成服務的結果物/金額 親臨領取；經網上平台自行下載及列印准照 (適用於已開通商社通的用戶)；智取易 (智能文件櫃)。服務辦理地點及時間-線下 1.旅遊局總部 "
  },
  {
   "id": "renews:mac-dst-dance-hall",
   "read": "https://www.gov.mo/zh-hant/services/ps-2254/ps-2254a/",
   "quote": "准照有效期：自簽發日起為期兩年。",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "fffeb17fb2f5b936",
+  "context": "用 首次檢查及發出准照：澳門元6,000元 (另加10%印花稅)；每一次補充檢查：澳門元1,000元。繳費地點：透過 一戶通 / 商社通 辦理 備註/申請須知 准照有效期：自簽發日起為期兩年。網上預約 澳門公共服務一戶通 / 商社通 領取服務結果 領取服務結果的方式：經網上平台自行下載及列印准照 (適用於已開通商社通的用戶)；列印本頁 資料提供：旅遊"
  },
  {
   "id": "renews:mac-iam-meat-import-registration",
   "read": "https://www.gov.mo/en/services/ps-1281/ps-1281a/",
   "quote": "The import registration is valid from the date of issue to 31 December of the calendar year",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "7359025c944e2115",
+  "context": "formalities can only be carried out after submission of all required documents; the import registration is valid from the date of issue to 31 december of the calendar year; no fee is applicable for import registration. however, application and review "
  },
  {
   "id": "renews:mac-dsal-employment-agency",
   "read": "https://www.gov.mo/en/services/ps-1388/ps-1388a/",
   "quote": "The licence is valid for 2 consecutive calendar years from the issue date of the licence until December 31 of the following year.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "9c646a78bf309fa7",
+  "context": "the beneficiary entity shall be the labour affairs bureau. validity of licence: the licence is valid for 2 consecutive calendar years from the issue date of the licence until december 31 of the following year. the result of completing the service/amount methods of service result collectio"
  },
  {
   "id": "renews:sc-pesticide-reg",
@@ -14253,6 +14409,24 @@
   "found": true,
   "sha256": "1add63de59b8bb95",
   "context": "od operator evaluation $167.00 1701 pc - restaurant (0 - 500 sf) $1,044.00 1702 pc - restaurant (501-1,999 sf) $1,530.00 1703 pc - restaurant (2,000-3,999 sf) $1,865.00 1704 pc - restaurant "
+ },
+ {
+  "id": "fee:scc-health-permit",
+  "read": "https://files.santaclaracounty.gov/exjcpb1761/2026-08/feeschedule-fy27.pdf",
+  "quote": "FOOD PREP / FOOD SERVICE OPERATION 0-5 EMPLOYEES RISK CAT 2",
+  "checked": "2026-12-25",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-25"
+ },
+ {
+  "id": "fee:scc-plan-check",
+  "read": "https://files.santaclaracounty.gov/exjcpb1761/2026-08/feeschedule-fy27.pdf",
+  "quote": "NEW/MAJ REMODEL-FOOD PREP: PC RC 1 UP TO 1000 SF",
+  "checked": "2026-12-25",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-25"
  },
  {
   "id": "fee:oc-health-permit",
@@ -14294,6 +14468,15 @@
   "context": "225.082, and the location in this state of the place or places of business; (c) be accompanied by a fee in the amount of $200, except that if the applicant is a corporation organized pursuant to chapter 78, 78a or 78b of nrs, or a foreign corporation r"
  },
  {
+  "id": "fee:phmsa-5800",
+  "read": "https://www.phmsa.dot.gov/registration/registration-overview",
+  "quote": "the fees listed in the table include a $25 processing fee",
+  "checked": "2026-12-25",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-25"
+ },
+ {
   "id": "fee:gb-confirmation",
   "read": "https://www.gov.uk/government/news/companies-house-fees-are-changing-from-1-february-2026",
   "quote": "confirmation statement digital filing fee will change to £50",
@@ -14302,6 +14485,16 @@
   "found": true,
   "sha256": "75f66d01ab16ee69",
   "context": "e changing. these include: incorporation digital filing fee will change to £100 confirmation statement digital filing fee will change to £50 voluntary strike off digital filing fee will change to £13 we've published a fu"
+ },
+ {
+  "id": "fee:mx-rfc",
+  "read": "https://wwwmat.sat.gob.mx/tramites/33804/inscribe-tu-empresa-en-el-rfc",
+  "quote": "Trámite gratuito.",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "e3f53d58a8c62dbe",
+  "context": "operativas, sociedades de producción rural, entre otras personas morales. costo trámite gratuito. ¿cuándo se presenta? dentro del mes siguiente al día en que se tenga la obligac"
  },
  {
   "id": "fee:hk-cr-incorporate",
@@ -14958,7 +15151,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "1b4b8a9c97b9ea0c",
+  "sha256": "89cd82532c84dbb6",
   "context": "ch shall be kept the records required by section nine to be maintained; and (2) a resident agent for service of process on the limited liability company, which agent must be an individual resident of the commonwealth, a domestic corporation, or a foreign corporation authorized to do business in t"
  },
  {
@@ -15008,7 +15201,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed0b662fe3c6e1e3",
+  "sha256": "f1bfe91c7b51a7d2",
   "context": "g fee by approved credit card: visa, mastercard, american express, or discover. processing time: 7 business days; processing in 2 business days costs an additional $100. processing in the same business day (if submitted before noon on a weekday) cos"
  },
  {
@@ -15018,7 +15211,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed0b662fe3c6e1e3",
+  "sha256": "f1bfe91c7b51a7d2",
   "context": "a, mastercard, american express, or discover. processing time: 7 business days; processing in 2 business days costs an additional $100. processing in the same business day (if submitted before noon on a weekday) cos"
  },
  {
@@ -15028,7 +15221,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed0b662fe3c6e1e3",
+  "sha256": "f1bfe91c7b51a7d2",
   "context": " time: 7 business days; processing in 2 business days costs an additional $100. processing in the same business day (if submitted before noon on a weekday) costs an additional $250. register by mail either draft your own articles of organization, or download an"
  },
  {
@@ -15038,7 +15231,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed0b662fe3c6e1e3",
+  "sha256": "f1bfe91c7b51a7d2",
   "context": " business day (if submitted before noon on a weekday) costs an additional $250. processing in one hour costs an additional $1,000. register in person registering in person provides you with additional expeditin"
  },
  {
@@ -15048,7 +15241,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed0b662fe3c6e1e3",
+  "sha256": "f1bfe91c7b51a7d2",
   "context": " process, documents, or other official communication on behalf of the business. a registered agent must be located in georgia. have any optional provisions prepared in advance. optional provisions refer to "
  },
  {
@@ -15058,7 +15251,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed0b662fe3c6e1e3",
+  "sha256": "f1bfe91c7b51a7d2",
   "context": "ill receive your articles of organization within the specified processing time. each year, you must file an annual registration for your llc between january 1 and april 1. if you do not, your llc will be administratively dissolved for failure to file "
  },
  {
@@ -15068,7 +15261,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed0b662fe3c6e1e3",
+  "sha256": "f1bfe91c7b51a7d2",
   "context": "y. fill out the required information about your business entity (listed above). pay the $100 filing fee by approved credit card: visa, mastercard, american express, or discover. processing time: 7 business days; processing in 2 business days costs an additi"
  },
  {
@@ -15708,7 +15901,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed0b662fe3c6e1e3",
+  "sha256": "f1bfe91c7b51a7d2",
   "context": " process, documents, or other official communication on behalf of the business. a registered agent must be located in georgia. have any optional provisions prepared in advance. optional provisions refer to "
  },
  {
@@ -15718,7 +15911,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed0b662fe3c6e1e3",
+  "sha256": "f1bfe91c7b51a7d2",
   "context": "ill receive your articles of organization within the specified processing time. each year, you must file an annual registration for your llc between january 1 and april 1. if you do not, your llc will be administratively dissolved for failure to file "
  },
  {
@@ -17006,7 +17199,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "6a925bfc84a9b412",
+  "sha256": "8fec60131a4d0d57",
   "context": "g fee by approved credit card: visa, mastercard, american express, or discover. processing time: 7 business days; registrations can be expedited for an additional fee. processing in 2 business days costs an additional $100. processing in the same "
  },
  {
@@ -17016,7 +17209,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "6a925bfc84a9b412",
+  "sha256": "8fec60131a4d0d57",
   "context": "ng time: 7 business days; registrations can be expedited for an additional fee. processing in 2 business days costs an additional $100. processing in the same business day (if submitted before noon on a weekday) cos"
  },
  {
@@ -17026,7 +17219,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "6a925bfc84a9b412",
+  "sha256": "8fec60131a4d0d57",
   "context": " for an additional fee. processing in 2 business days costs an additional $100. processing in the same business day (if submitted before noon on a weekday) costs an additional $250. register by mail draft your articles of incorporation. a sample articles of inc"
  },
  {
@@ -17036,7 +17229,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "6a925bfc84a9b412",
+  "sha256": "8fec60131a4d0d57",
   "context": " business day (if submitted before noon on a weekday) costs an additional $250. processing in one hour costs an additional $1,000. register in person draft your own articles of incorporation. a sample articles "
  },
  {
@@ -17046,7 +17239,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed0b662fe3c6e1e3",
+  "sha256": "f1bfe91c7b51a7d2",
   "context": " process, documents, or other official communication on behalf of the business. a registered agent must be located in georgia. have any optional provisions prepared in advance. optional provisions refer to "
  },
  {
@@ -17056,7 +17249,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "6a925bfc84a9b412",
+  "sha256": "8fec60131a4d0d57",
   "context": "receive your certificate of incorporation within the specified processing time. within 90 days of incorporation, each georgia corporation must file an initial annual registration that lists three principal officers with the secretary of state. the fee is $50.00 for profit and professional corp"
  },
  {
@@ -17066,7 +17259,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "ed0b662fe3c6e1e3",
+  "sha256": "f1bfe91c7b51a7d2",
   "context": " process, documents, or other official communication on behalf of the business. a registered agent must be located in georgia. have any optional provisions prepared in advance. optional provisions refer to "
  },
  {
@@ -17076,7 +17269,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "6a925bfc84a9b412",
+  "sha256": "8fec60131a4d0d57",
   "context": "receive your certificate of incorporation within the specified processing time. within 90 days of incorporation, each georgia corporation must file an initial annual registration that lists three principal officers with the secretary of state. the fee is $50.00 for profit and professional corp"
  },
  {
@@ -17096,7 +17289,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "f619521579451c6f",
+  "sha256": "af9d39ee212df5de",
   "context": "e that may, but need not be, the same as any of its places of business; and (2) a registered agent who may be any of the following individuals or entities whose business office is also the registered office of the corporation: (i) an individual, including the secretary or another officer of the corporatio"
  },
  {
@@ -17818,6 +18011,60 @@
   "found": true,
   "sha256": "20a6079ceaa3cd76",
   "context": " expedited service is requested, add an additional $40.00 to the filing fee. c. if 'same day' service is requested, add $100.00 to the filing fee. pursuant to idaho code § 67-910(6), the secretary of state's office may delete "
+ },
+ {
+  "id": "ia-llc-form:report",
+  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
+  "quote": "Every Odd numbered year beginning January 1st and due by April 1st.",
+  "checked": "2026-12-25",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-25"
+ },
+ {
+  "id": "ia-llc-form:report-fee",
+  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
+  "quote": "$30* by online filing or $45* by paper.",
+  "checked": "2026-12-25",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-25"
+ },
+ {
+  "id": "ia-corp-form:report",
+  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
+  "quote": "Every Even numbered year beginning January 1st and due by April 1st. The filing fee is $60.",
+  "checked": "2026-12-25",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-25"
+ },
+ {
+  "id": "ia-llc-qualify:report",
+  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
+  "quote": "Every Odd numbered year beginning January 1st and due by April 1st.",
+  "checked": "2026-12-25",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-25"
+ },
+ {
+  "id": "ia-llc-qualify:report-fee",
+  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
+  "quote": "$30* by online filing or $45* by paper.",
+  "checked": "2026-12-25",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-25"
+ },
+ {
+  "id": "ia-corp-qualify:report",
+  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
+  "quote": "Every Even numbered year beginning January 1st and due by April 1st. The filing fee is $60.",
+  "checked": "2026-12-25",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-25"
  },
  {
   "id": "ky-llc-form:report",
@@ -19484,8 +19731,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "b19fcc8857c1edfc",
-  "context": "leted. article 16 responsible person for products placed on the union market 1. a product covered by this regulation shall not be placed on the market unless there is an economic operator established in the union who is responsible for the tasks set out in article 4("
+  "note": "HTTP 202 on 2026-12-26; last seen 2026-12-26"
  },
  {
   "id": "kind:eu-eudr",
@@ -20311,7 +20557,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "aa4556b21492ba45",
+  "sha256": "8ed3075e668ef27d",
   "context": "uding any applicable discretionary sales surtax, on remote sales into the state if the retailer has made taxable remote florida sales in excess of $100,000 over the previous calendar year. taxation of marketplace sales marketplace providers having a physical presence "
  },
  {
@@ -20341,7 +20587,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "aa4556b21492ba45",
+  "sha256": "8ed3075e668ef27d",
   "context": " previous calendar year in which the sum of the sales prices exceeded $100,000, are required to register online to collect and must electronically report and remit florida sales tax and discretionary sales surtax on taxable florida retail sales made through the"
  },
  {
@@ -20743,19 +20989,21 @@
   "id": "visa:de-blue-card",
   "read": "https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/BlaueKarteEU/blauekarteeu-node.html",
   "quote": "The EU Blue Card is a temporary residence permit that is issued for a period of four years as a matter of principle.",
-  "checked": "2026-12-24",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 000 on 2026-12-26; last seen 2026-12-24"
+  "sha256": "386a46f97c00d896",
+  "context": " at www.make-it-germany.com. competent authorities validity of the eu blue card the eu blue card is a temporary residence permit that is issued for a period of four years as a matter of principle. if the duration of the employment contract is shorter than four years, the eu b"
  },
  {
   "id": "visa:de-blue-card:more1",
   "read": "https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/BlaueKarteEU/blauekarteeu-node.html",
   "quote": "an employment contract or binding offer of employment for a period of at least six months is required in all cases",
-  "checked": "2026-12-24",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 000 on 2026-12-26; last seen 2026-12-24"
+  "sha256": "386a46f97c00d896",
+  "context": "issued for the duration of the employment contract, plus three months. however, an employment contract or binding offer of employment for a period of at least six months is required in all cases. if the conditions are met, it can be extended. the competent foreign office ca"
  },
  {
   "id": "visa:fr-talent",
@@ -20952,8 +21200,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "7980a8d8e15372ed",
-  "context": "claración de infracción y cálculo de multa home ¿qué es la residencia temporal? la residencia temporal es el permiso otorgado por el servicio nacional de migraciones (sermig) a las personas extranjeras que tengan el propósito de establecerse en chile por un tiempo limitado, cuya vigencia será hasta de 2 años, salvo la subcategoría de trabajadores de t"
+  "note": "HTTP 000 on 2026-12-26; last seen 2026-12-26"
  },
  {
   "id": "visa:cl-temporary-residence:more1",
@@ -20962,8 +21209,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "7980a8d8e15372ed",
-  "context": "las siguientes situaciones o subcategorías migratorias: reunificación familiar. personas que realizan actividades lícitas remuneradas. estudiantes de establecimientos reconocidos. trabajadores/as de temporada. per"
+  "note": "HTTP 000 on 2026-12-26; last seen 2026-12-26"
  },
  {
   "id": "visa:za-general-work",
@@ -21052,7 +21298,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "4238fb32f28bc11b",
+  "sha256": "637ea9bcd4822798",
   "context": "ment with ngo's, for those coming to execute projects in power & steel sectors. the applicant should be highly skilled and/or qualified professional, who is being engaged or appointed by a company/ organization/ industry/ undertaking in india on contract or employment basis. applicant must submit proof of his/her employment or contract or engagement by "
  },
  {
@@ -21062,7 +21308,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "4238fb32f28bc11b",
+  "sha256": "637ea9bcd4822798",
   "context": "mentary proof of his/her educational qualifications and professional expertise. applicant should draw a gross salary in excess of rs. 16.25 lakhs per annum. pio and spouse/children of an indian citizen/pio/oci cardholder (other than tho"
  },
  {
@@ -21290,8 +21536,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "fc193f8914a431c2",
-  "context": "os motivos, por un tiempo limitado, sin intenciones de residir ni establecerse. esta autoriza a permanecer por hasta 90 días en el país, plazo que se puede prorrogar hasta por 90 días más una única vez. la vigencia no podrá exceder el período de validez del pasaporte o documento de"
+  "note": "HTTP 000 on 2026-12-26; last seen 2026-12-26"
  },
  {
   "id": "visa:za-visitor",
@@ -21430,46 +21675,51 @@
   "id": "visa:mac-specialized",
   "read": "https://www.gov.mo/en/services/ps-1399/",
   "quote": "Employment permit application for importation, renewal or transfer of specialized non-resident workers",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "2d9c4a614dfe7884",
+  "context": "workers applications overview importation renewal transfer service introduction employment permit application for importation, renewal or transfer of specialized non-resident workers: individuals with tertiary education or highly skilled or with professional exp"
  },
  {
   "id": "visa:mac-specialized:more1",
   "read": "https://www.gov.mo/en/services/ps-1399/",
   "quote": "Employers unsuccessful in hiring suitable or sufficient local employees.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "2d9c4a614dfe7884",
+  "context": "res high degree of expertise. service recipients and application qualifications employers unsuccessful in hiring suitable or sufficient local employees. inquiry channels entity and subunit in charge: labour affairs bureau – non-resi"
  },
  {
   "id": "visa:mac-non-specialized",
   "read": "https://www.gov.mo/en/services/ps-1400/",
   "quote": "Employment permit application for importation or renewal of non-specialized non-resident workers",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "6cb205dd3e77a45b",
+  "context": "resident workers applications overview importation renewal service introduction employment permit application for importation or renewal of non-specialized non-resident workers: individuals who do not meet the requirements for specialized non-resident work"
  },
  {
   "id": "visa:mac-non-specialized:more1",
   "read": "https://www.gov.mo/en/services/ps-1400/",
   "quote": "Employers unsuccessful in hiring suitable or sufficient local employees.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "6cb205dd3e77a45b",
+  "context": "rs nor provide domestic work. service recipients and application qualifications employers unsuccessful in hiring suitable or sufficient local employees. inquiry channels entity and subunit in charge: labour affairs bureau – non-resi"
  },
  {
   "id": "visa:mac-visit",
   "read": "https://www.gov.mo/en/services/ps-1474/ps-1474b/",
   "quote": "Visitors who are not exempted from a visa and entry permit are required to:",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "ef4005da7fe32254",
+  "context": "ho intend to stay for more than twenty-one days should have at least mop20,000; visitors who are not exempted from a visa and entry permit are required to: apply for an \"entry permit\" (aka \"visa-upon-arrival\") at any of the border chec"
  },
  {
   "id": "visa:cn-visit",
@@ -21498,7 +21748,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "cc440d58bdbeb38c",
+  "sha256": "8fd1747084dd0c78",
   "context": "y exempted in this act, employing a foreign worker within the republic of china is contingent upon obtaining an employment permit through the required application process. article 44 it is prohibited to facilitate or allow foreign workers to stay and"
  },
  {
@@ -21508,8 +21758,8 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "6afb0b0aef24ffb0",
-  "context": "วันที่นำเข้าข้อมูล 27 ก.พ. 2567 วันที่ปรับปรุงข้อมูล 27 ก.พ. 2567 | 11,864 view from 1 march 2024, holders of passports for public affairs or ordinary passports of the people's republic of china will be exempted from visa requirement for entry into, exit from, or transit through the kingdom of thailand for each single stay not exceeding thirty (30) days and for a cumulative period of stays not exceeding ninety (90) days in any one "
+  "sha256": "d8820f5b5ce01416",
+  "context": "วันที่นำเข้าข้อมูล 27 ก.พ. 2567 วันที่ปรับปรุงข้อมูล 27 ก.พ. 2567 | 11,901 view from 1 march 2024, holders of passports for public affairs or ordinary passports of the people's republic of china will be exempted from visa requirement for entry into, exit from, or transit through the kingdom of thailand for each single stay not exceeding thirty (30) days and for a cumulative period of stays not exceeding ninety (90) days in any one "
  },
  {
   "id": "visa:my-cn-visa-free",
@@ -21638,7 +21888,7 @@
   "checked": "2026-12-24",
   "method": "curl",
   "found": true,
-  "note": "HTTP 525 on 2026-12-26; last seen 2026-12-24"
+  "note": "HTTP 522 on 2026-12-26; last seen 2026-12-24"
  },
  {
   "id": "visa:by-cn-visa-free",
@@ -21667,7 +21917,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "e0b184798af88212",
+  "sha256": "58e73d7650eafc29",
   "context": "e department of consular affairs at the ministry of foreign affairs stated that the visa exemption agreement for the citizens of the state of qatar and the people's republic of china, entered into force on december 21, 2018. our mission adopt well-established policies that achieve the aspirations and i"
  },
  {
@@ -21872,7 +22122,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "dfad8d013839162d",
+  "sha256": "806f8579c21de009",
   "context": "benin 12 bhutan 13 brazil 14 bulgaria 15 cambodia 16 cameron 17 canada 18 chile 19 china 20 columbia 21 comoros 22 cote de ivoire (ivory coast) 23 croatia 24 czech repu"
  },
  {
@@ -21882,7 +22132,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "347a04d9d04ac695",
+  "sha256": "31be1cf560f8d0d3",
   "context": "the arrival date. 1.10 how long can i stay in laos using the evisa? view more - the stay permit of evisa is 30 days. 1.9 how long is an evisa valid for? view more - an evisa is valid for a maximum"
  },
  {
@@ -21892,7 +22142,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "347a04d9d04ac695",
+  "sha256": "31be1cf560f8d0d3",
   "context": "e lao local time (gmt+7). 1.3 what type of visa can i apply online? view more - currently, you can only apply for tourist visa with evisa. 1.2 who is eligible for an evisa? view more - lao evisa facility is available f"
  },
  {
@@ -22096,8 +22346,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "e5cbe3cb0911edb0",
-  "context": "ian for foreign remarks nationals nationals travelling abroad entering barbados china (people's ❖ no visa required ❖ no visa required visa abolition agreement republic, including established on may 27, 2014. macau and hong kong) barbadian"
+  "note": "a bot wall or an empty page on 2026-12-26; last seen 2026-12-26"
  },
  {
   "id": "visa:ru-evisa",
@@ -22236,7 +22485,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "bf7a2c40276b6c85",
+  "sha256": "41f2366fa941aa79",
   "context": "وراشادات السمة العراقية وكيفية استخراجها وانواعها ما هي سمة الدخول الإلكترونية؟ التأشيرة الإلكترونية تتيح لك دخول العراق دون الحاجة إلى زيارة سفارة أو قنصلية صالحة لمدة 30 يوماً ويمكن استخدامها لدخول واحد أو دخولات متعددة. للتقديم على التأشيرة الإلكترونية، "
  },
  {
@@ -22336,7 +22585,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "10ce0206a05c9972",
+  "sha256": "acc22f84ff33db9a",
   "context": "t entry type visa-exempt entry foreign nationals eligible for visa-exempt entry nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 90 days: albania, andorra, australia, austria, belgium, bulgaria, canada, chile, croatia"
  },
  {
@@ -22346,7 +22595,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "10ce0206a05c9972",
+  "sha256": "acc22f84ff33db9a",
   "context": ", romania, san marino, slovakia, slovenia, spain, sweden, switzerland, tuvalu*, united kingdom*, and united states of america*. nationals of the following countries are eligible for the visa-exemption progr"
  },
  {
@@ -22356,7 +22605,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "10ce0206a05c9972",
+  "sha256": "acc22f84ff33db9a",
   "context": " guatemala, holy see, hungary, iceland, ireland, israel, italy, japan*, kosovo, republic of korea, latvia, liechtenstein, lithuania, luxembourg, malta, marshall islands*, monaco, nether"
  },
  {
@@ -22366,7 +22615,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "10ce0206a05c9972",
+  "sha256": "acc22f84ff33db9a",
   "context": ", sweden, switzerland, tuvalu*, united kingdom*, and united states of america*. nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 30 days: belize*, malaysia, saint kitts and nevis*, saint lucia*, saint vincent and the grenadines, and singapore. nationals of honduras*, except those holding diplomatic or official/service pas"
  },
  {
@@ -22376,7 +22625,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "10ce0206a05c9972",
+  "sha256": "acc22f84ff33db9a",
   "context": "gible for the visa-exemption program, with a duration of stay of up to 14 days. nationals of the kingdom of thailand (effective until july 31, 2027), except those holding diplomatic or official/service passports, are eligible for the visa-exemption program, with a duration of stay of up to 14 days. nationals of brunei (effective until july 31, 2027), except those holding diplo"
  },
  {
@@ -22386,7 +22635,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "10ce0206a05c9972",
+  "sha256": "acc22f84ff33db9a",
   "context": "gible for the visa-exemption program, with a duration of stay of up to 30 days. nationals of oman are eligible for the visa-exemption program, with a duration of stay of up to 14 days. nationals of the kingdom of thailand (effective until july 31, 2027), except th"
  },
  {
@@ -22396,7 +22645,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "e7afe532ee02ceb2",
+  "sha256": "569b9f7c0329e35b",
   "context": "n - ukraine - uruguay - u.s.a - uzbekistan-venezuela. the formalities required: a cost-free visa of one month extendable to 3 months is granted for citizens from the above countries. the interested party should communicate his current address to the directorate "
  },
  {
@@ -22406,7 +22655,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "e7afe532ee02ceb2",
+  "sha256": "569b9f7c0329e35b",
   "context": "- bahamas - barbados - belarus - belgium - belize - bhutan -brazil - bulgaria - canada-chile-china peoples republic) – costa rica - croatia - cyprus - czech republic - denmark- estonia - finland -"
  },
  {
@@ -22416,7 +22665,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "e7afe532ee02ceb2",
+  "sha256": "569b9f7c0329e35b",
   "context": "ania - russia - samoa - san marino - serbia - singapore - slovakia - slovenia - s.korea - spain- st.kitts & nevis - sweden - switzerland - tajikistan -turkmenistan - ukraine - uruguay - u.s.a -"
  },
  {
@@ -22426,7 +22675,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "5f75662d8b321b16",
+  "sha256": "ebd36e01a84f31c8",
   "context": "etnam czech india malaysia switzerland ukraine cyprus indonesia malta singapore passport holder from the following countries are eligible to apply visa on arrival for tourist visa: china italy australia germany india spain switzerland russia passport holders from the following countries will eligible to apply visa on ar"
  },
  {
@@ -22436,7 +22685,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "5f75662d8b321b16",
+  "sha256": "ebd36e01a84f31c8",
   "context": " airport types of visas, fees and duration: type of visas duration of stay fees business visa 70 days 50 usd workshop/ seminar/ meeting/ research visa 28 days 40 usd transit visa 24 hours "
  },
  {
@@ -22446,7 +22695,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "5f75662d8b321b16",
+  "sha256": "ebd36e01a84f31c8",
   "context": " slovakia brunei france korea philippines slovenia bulgaria finland laos poland thailand china germany latvia portugal usa canada greece lithuania romania uk cambodia hungary luxembourg rus"
  },
  {
@@ -22456,7 +22705,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "5f75662d8b321b16",
+  "sha256": "ebd36e01a84f31c8",
   "context": "ival port of entry the visitors are required to enter from the following ports: yangon international airport mandalay international airport nay pyi taw international airport types of visas, fees and duration: type of visas duration of stay fees business"
  },
  {
@@ -22466,7 +22715,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "5f75662d8b321b16",
+  "sha256": "ebd36e01a84f31c8",
   "context": "earch visa 28 days 40 usd transit visa 24 hours 20 usd crew visa 28 days 40 usd tourist visa 30 days 50 usd permitted list of countries passport holder from the following countries and ch"
  },
  {
@@ -23373,19 +23622,21 @@
   "id": "visa:md-evisa",
   "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
   "quote": "Republica Populară Chineză2",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-26; last seen 2026-12-25"
+  "sha256": "b8c0bb960241695a",
+  "context": "republica camerun republica capul verde2 republica centrafricană republica ciad republica populară chineză2 republica cong republica cuba2 republica coasta de fildeș republica democrată c"
  },
  {
   "id": "visa:md-evisa:more1",
   "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
   "quote": "Lista străinilor care au obligația deținerii unei vize la intrarea, ieșirea și tranzitarea teritoriului Republicii Moldova",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-26; last seen 2026-12-25"
+  "sha256": "b8c0bb960241695a",
+  "context": "or pentru cetățenii străini legislație traficul de fiinţe umane regimul de vize lista străinilor care au obligația deținerii unei vize la intrarea, ieșirea și tranzitarea teritoriului republicii moldova 1. resortisanţii statelor: republica islamică afganistan republica algeriană de"
  },
  {
   "id": "visa:md-evisa:more2",
@@ -23401,37 +23652,41 @@
   "id": "visa:md-cn-with-schengen",
   "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
   "quote": "2 Cu excepția titularilor de permis de ședere sau de viză valabilă (exceptând viza de tranzit), eliberate de unul dintre statele membre ale Uniunii Europene sau de unul dintre statele părți ale Acordului Schengen, de Regatul Unit al Marii Britanii și Irlandei de Nord, Statele Unite ale Americii, Canada, care pot călători în Republica Moldova pe perioada valabilității acestora.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-26; last seen 2026-12-25"
+  "sha256": "b8c0bb960241695a",
+  "context": "ă viză, în baza tratatelor internaționale la care republica moldova este parte. 2 cu excepția titularilor de permis de ședere sau de viză valabilă (exceptând viza de tranzit), eliberate de unul dintre statele membre ale uniunii europene sau de unul dintre statele părți ale acordului schengen, de regatul unit al marii britanii și irlandei de nord, statele unite ale americii, canada, care pot călători în republica moldova pe perioada valabilității acestora. lista străinilor exonerați de obligativitatea deținerii unei vize la intrarea, "
  },
  {
   "id": "visa:md-cn-with-schengen:more1",
   "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
   "quote": "Republica Populară Chineză2",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-26; last seen 2026-12-25"
+  "sha256": "b8c0bb960241695a",
+  "context": "republica camerun republica capul verde2 republica centrafricană republica ciad republica populară chineză2 republica cong republica cuba2 republica coasta de fildeș republica democrată c"
  },
  {
   "id": "visa:md-hk-mo-visa-free",
   "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
   "quote": "Scutirea de obligativitatea deținerii unei vize se aplică numai titularilor unui paşaport al Regiunii administrative speciale Hong Kong",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-26; last seen 2026-12-25"
+  "sha256": "b8c0bb960241695a",
+  "context": "iunilor administrative speciale ale republicii populare chineze: ras hong kong. scutirea de obligativitatea deținerii unei vize se aplică numai titularilor unui paşaport al regiunii administrative speciale hong kong; ras macao. scutirea de obligativitatea deținerii unei vize se aplică numai tit"
  },
  {
   "id": "visa:md-hk-mo-visa-free:more1",
   "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
   "quote": "Scutirea de obligativitatea deținerii unei vize se aplică numai titularilor unui paşaport al Regiunii administrative speciale Macao",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-26; last seen 2026-12-25"
+  "sha256": "b8c0bb960241695a",
+  "context": "larilor unui paşaport al regiunii administrative speciale hong kong; ras macao. scutirea de obligativitatea deținerii unei vize se aplică numai titularilor unui paşaport al regiunii administrative speciale macao. lista străinilor exonerați de obligativitatea deținerii unei vize la intrarea,"
  },
  {
   "id": "visa:bf-short-stay",
@@ -23540,7 +23795,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "564a9b73f1b014b0",
+  "sha256": "3013d61c3fa9ba24",
   "context": "form is filled in electronically. iii. tariffs of consular fees of turkmenistan for registration and issuance of visas, the legislation of turkmenistan provides for the following consular fees: 1) for single entry visas: - up to 10 days - 20 us dollars; - up to 20 days - "
  },
  {
@@ -23550,7 +23805,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "564a9b73f1b014b0",
+  "sha256": "3013d61c3fa9ba24",
   "context": "ngle up to 5 days - 20 us dollars; - double up to 5 days each time - 40 usd. 4) for the issuance of visas at the international airport of ashgabat, an additional charge is 50 us dollars. when issuing visas, a fee is also charged to reimburse the actual costs associa"
  },
  {
@@ -23560,7 +23815,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "564a9b73f1b014b0",
+  "sha256": "3013d61c3fa9ba24",
   "context": " place where visas are issued (regardless of the nationality of the applicant). consular actions are carried out within 10 calendar days from the moment the documents are received by the institution that performs them. for urgent consular activities within 3 working days, as well as for consular a"
  },
  {
@@ -23570,7 +23825,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "564a9b73f1b014b0",
+  "sha256": "3013d61c3fa9ba24",
   "context": "ingle entry visas: - up to 10 days - 20 us dollars; - up to 20 days - 30 usd; - up to 1 month - 40 usd; - for each subsequent month - 30 us dollars. 2) for multiple entry visas: - up"
  },
  {
@@ -23736,7 +23991,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "5c14d7c660077cf8",
+  "sha256": "7347bfdac2b4e64d",
   "context": "zens and permanent residents / 适用于中国公民与永久居民 chinese passport holders / 中国护照持有者: citizens of the people's republic of china holding a valid chinese passport do not need a visa for visits to grenada not exceeding 30 days. 持有有效中华人民共和国护照的公民 无需申请签证 即可访问格林纳达，停留期不超过30天。chinese permanent residents (non-chi"
  },
  {
@@ -23756,7 +24011,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "5c14d7c660077cf8",
+  "sha256": "7347bfdac2b4e64d",
   "context": "mation contact us visitors visitors visa requirements for grenada / 前往格林纳达的签证要求 visa requirements for travel to grenada are determined by your country of citizenship, not by your country of residence. 前往格林纳达的签证要求取决于您的 国籍国，而非居住国。for chinese citizens and permanent residents / 适用于中国"
  },
  {
@@ -23879,10 +24134,11 @@
   "id": "visa:kr-k-eta:more2",
   "read": "https://www.k-eta.go.kr/portal/board/viewboarddetail.do?bbsSn=332884&tmpltNm=notice&locale=EN",
   "quote": "The exemption will remain in effect until December 31, 2027 (KST).",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 000 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "31c90a8146ff88e9",
+  "context": "porary exemption period for an additional year to promote the tourism industry. the exemption will remain in effect until december 31, 2027 (kst). ○ extension period: from january 1, 2027 (fri) to december 31, 2027 (fri) (kst)"
  },
  {
   "id": "visa:il-eta",
@@ -23911,7 +24167,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "5840c207a3d2aea2",
+  "sha256": "5bf8535186c0bf9a",
   "context": "from 1 january 2027, and to all remaining border checkpoints from 1 march 2027. possession of the electronic authorization will become mandatory from 1 july 2027. from that date, failure to obtain the authorization may constitute grounds for "
  },
  {
@@ -23921,8 +24177,8 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "cb370858e42e07ba",
-  "context": "update: 04 november 2026 number of views: 77 persons subject to the requirement the electronic prior entry permit to the republic of kazakhstan applies to foreign citizens from countries with a visa-free entry regime to kazakhstan (85 countries). stage of launching from 1 november 2026 – aktau international airport and the r"
+  "sha256": "b38e50e9ad3c1e2e",
+  "context": "update: 04 november 2026 number of views: 85 persons subject to the requirement the electronic prior entry permit to the republic of kazakhstan applies to foreign citizens from countries with a visa-free entry regime to kazakhstan (85 countries). stage of launching from 1 november 2026 – aktau international airport and the r"
  },
  {
   "id": "visa:sa-evisa",
@@ -23989,7 +24245,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "60ff17ab0a76db30",
+  "sha256": "969f48b522b204a2",
   "context": "scover ancient wonders. experience tranquil beaches. enjoy arabian hospitality. bahrain offers a seamless travel experience, with visa-on-arrival and evisa options available to many nationalities. plan your perfect vacation with our essential guide, which simplifies your trip"
  },
  {
@@ -23999,7 +24255,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "60ff17ab0a76db30",
+  "sha256": "969f48b522b204a2",
   "context": "as, and more. find the perfect category for your next journey. on-arrival visas visitors from almost 70 countries can receive visas upon arrival at the bahrain international airport. the eligibility of obtaining on-arrival visa can be checked here. check eligibi"
  },
  {
@@ -24135,10 +24391,11 @@
   "id": "visa:xk-visa-free",
   "read": "https://arkivi.mfa-ks.net/en/sherbimet_konsullore/503/kush-ka-nevoj-pr-viza-t-kosovs/503.html",
   "quote": "You may visit or transit Kosovo without a visa for up to 90 days within 6 months with a valid travel document, or biometric identification card.",
-  "checked": "2026-12-24",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-26; last seen 2026-12-24"
+  "sha256": "7161f1be519c8096",
+  "context": "as holders of valid travel documents for foreigners (max. 15 days stay) andorra you may visit or transit kosovo without a visa for up to 90 days within 6 months with a valid travel document, or biometric identification card. angola you need a visa to visit or transit kosovo. visas may be obtained from d"
  },
  {
   "id": "visa:mc-schengen",
@@ -24330,7 +24587,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "623564d62e011290",
+  "sha256": "f3c154d6d54a82a9",
   "context": "d and the uk and therefore maintains the same standard of immigration controls. if you have a uk visit visa, then this will also allow you to visit the bailiwick of guernsey and the other crown dependencies (jersey and the isle of man). you do not need a separate visa*. please check this guidance on any visa requir"
  },
  {
@@ -24360,7 +24617,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "629b6af3e58e5f3e",
+  "sha256": "656dba2aa2f52175",
   "context": "erate any other exemption that is not consistent with schengen policy on visas. gibraltar will recognise, as valid for entry into gibraltar, schengen short-stay visas issued by any of the schengen states. the schengen states will no longer require a schengen short-stay visa from any "
  },
  {
@@ -24387,10 +24644,11 @@
   "id": "visa:sn-entry-visa",
   "read": "https://consulsen-paris.gouv.sn/demande-de-visa/",
   "quote": "Le système de délivrance des visas d’entrée mis en place par le Sénégal varie selon le pays d’origine du voyageur.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "a bot wall or an empty page on 2026-12-26; last seen 2026-12-25"
+  "sha256": "90b9228295ae2fb2",
+  "context": " préalable du ministre de l'intérieur, dans les conditions fixées par celui-ci. le système de délivrance des visas d'entrée mis en place par le sénégal varie selon le pays d'origine du voyageur. le régime des visas la délivrance des visas est tributaire du pays d'origine du"
  },
  {
   "id": "visa:kg-evisa",
@@ -24479,7 +24737,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "b527d4afa0ada92f",
+  "sha256": "dce0e255b0b19733",
   "context": "à condition qu'ils ne sortent pas des limites de l'aéroport durant les escales. en principe la demande de visa se fait à partir du lieu de résidence du demandeur, auprès de la représentation diplomatique ou consulaire du niger. cependant, à titre exceptionnel, un visa peut être accordé au point d'entrée su"
  },
  {
@@ -24519,7 +24777,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "74985feb7fd4c025",
+  "sha256": "77ae495ea7d7aadd",
   "context": "ss-approved visa category \"b-a\" and investment and business visa category \"ib\". holder of this type of visa wishing to work in thailand must be granted a work permit before starting work. the visa fee is 2,000 baht for single-entry with three-month validity and 5,000"
  },
  {
@@ -24539,7 +24797,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "74985feb7fd4c025",
+  "sha256": "77ae495ea7d7aadd",
   "context": "wishing to work in thailand must be granted a work permit before starting work. the visa fee is 2,000 baht for single-entry with three-month validity and 5,000 baht for multiple entries with one-year validity. 1.2 nationals of certain countries are required to apply for a visa only at the"
  },
  {
@@ -24549,7 +24807,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "bb1a6813c44ec19a",
+  "sha256": "ae1752b4113db97c",
   "context": "việc của người lao động nước ngoài là \"thực hiện hợp đồng lao động\". đồng thời, người sử dụng lao động nước ngoài thực hiện thủ tục đề nghị cấp giấy phép lao động được quy định tại điều 18 nghị định số 219/2025/nđ-cp. khoản 4 điều 22 nghị định số 219/2025/nđ-cp quy định: \"đối với người lao động "
  },
  {
@@ -24559,7 +24817,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "9c2da97ffc878e43",
+  "sha256": "7ae35532dfa44449",
   "context": "o động nước ngoài làm việc tại việt nam, có hiệu lực từ ngày 7/8/2025. theo đó, nghị định đã phân cấp, phân quyền cho ubnd cấp có thẩm quyền cấp, cấp lại, gia hạn, thu hồi giấy phép lao động và giấy xác nhận không thuộc diện cấp giấy phép lao động (khoản 1 điều 4). tuy "
  },
  {
@@ -24599,7 +24857,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "f7e5e018cb34fb21",
+  "sha256": "dd853c287a20467c",
   "context": "ore than 10 employees. to obtain permits for the employment of foreign workers, the employer shall submit an application to the local executive body at the place of employment of foreign workers through the web portal of the \"e-government\" www.egov.kz, www.elicense ( the do"
  },
  {
@@ -24916,7 +25174,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "3c8cff3670158cbb",
+  "sha256": "4e838519393b8fe5",
   "context": "nformation breadcrumb money services businesses money services businesses image a money services business that conducts currency exchange or money transmission activities as defined by chapter 152 of the texas finance code must be licensed by the department. however, a licensed money service business (msb) may appoint authorized delegat"
  },
  {
@@ -25065,7 +25323,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "f7fc473b564eab7a",
+  "sha256": "298111c4b4fce340",
   "context": "ion procedures. after signing the documents required for company incorporation, ipim will immediately forward the documents to the commerce and movable property registry to register the company, and to the financial services bureau to declare the opening of the business. upon completion of the relevant procedures, ipim will give feedback to the inve"
  },
  {
@@ -25075,80 +25333,88 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "f7fc473b564eab7a",
+  "sha256": "298111c4b4fce340",
   "context": "erally does not restrict access to investment and business operations. however, for some specific commercial activities (such as factories, financial companies, restaurants, clinics), the company must first obtain the corresponding authorisation/permits/licences by the competent authority before they can officially be put into operation. in addition, the import and export activities of goods are subject to prior aut"
  },
  {
   "id": "major:mo-business-tax",
   "read": "https://www.gov.mo/en/services/ps-1351/ps-1351b/",
   "quote": "30 days before the expected date of business commencement.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "535d4f66ea25b7dc",
+  "context": "ho holds identity document without signature shall apply in person. time needed：30 days before the expected date of business commencement. service location and office hours application location：the \"finanças\" building－"
  },
  {
   "id": "major:mo-business-tax:more1",
   "read": "https://www.gov.mo/en/services/ps-1351/ps-1351b/",
   "quote": "Either a copy of company contract, article of association or the business registration;",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "535d4f66ea25b7dc",
+  "context": "tax – m/1 – \"new registration/amendment form\" (must be submitted in duplicate); either a copy of company contract, article of association or the business registration; a copy of the identity document of all shareholders or legal representatives, o"
  },
  {
   "id": "major:mo-business-tax:more2",
   "read": "https://www.gov.mo/en/services/ps-1351/ps-1351b/",
   "quote": "In case of failure to declare prior to the commencement of the business, a fine of MOP200 to MOP100,000 will be incurred;",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "535d4f66ea25b7dc",
+  "context": "aff or inspectors of any public sectors, administrative authorities. penalties: in case of failure to declare prior to the commencement of the business, a fine of mop200 to mop100,000 will be incurred; in the case of any remaining unpaid taxes accompany with the commencement of th"
  },
  {
   "id": "major:mo-business-tax:more3",
   "read": "https://www.gov.mo/en/services/ps-1351/ps-1351b/",
   "quote": "The registration and payment of the Business Tax will not exempt the requirement of administrative license issued from relevant government body;",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "535d4f66ea25b7dc",
+  "context": "l only be started running after the settlement and payment of the business tax; the registration and payment of the business tax will not exempt the requirement of administrative license issued from relevant government body; certificate of the payment of business tax is required to be presented when the"
  },
  {
   "id": "major:mo-food-beverage",
   "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
   "quote": "License and Registration Certificate of Food and Beverage Establishments First-time Application (Applicable to license system)",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "b6d2aea3a0e96c44",
+  "context": "eds forms download macao sar government portal about government public services license and registration certificate of food and beverage establishments first-time application (applicable to license system) license and registration certificate of food and beverage establishments first-"
  },
  {
   "id": "major:mo-food-beverage:more1",
   "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
   "quote": "Fee for first inspection and issue of license (license system): MOP 6,000",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "b6d2aea3a0e96c44",
+  "context": "tion\" for download. application by mail: not applicable fees online application fee for first inspection and issue of license (license system): mop 6,000 stamp duty (license system):10% of the fee for inspection and issue of license "
  },
  {
   "id": "major:mo-food-beverage:more2",
   "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
   "quote": "the statutory time for approval is 35 working days excluding the construction period.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "b6d2aea3a0e96c44",
+  "context": "all the required documents that meet the standards within the specified period, the statutory time for approval is 35 working days excluding the construction period. remarks / important notes on application 1. applications are subject to the reg"
  },
  {
   "id": "major:mo-food-beverage:more3",
   "read": "https://www.gov.mo/en/services/ps-1142/ps-1142a/",
   "quote": "food and beverage establishments can only be open to the public after issue of the license or registration certificate.",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "b6d2aea3a0e96c44",
+  "context": "e change; 6. in accordance with the stipulation of article 4 of law no. 5/2026, food and beverage establishments can only be open to the public after issue of the license or registration certificate. relevant standards or requirements not applicable progress enquiry and collecti"
  },
  {
   "id": "major:cn-registration",
@@ -25237,7 +25503,7 @@
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "d1c8cce0d91631c3",
+  "sha256": "cda876ff64d4ea75",
   "context": "> × 电动自行车：电动自行车目录管理 | 电动自行车目录管理结果公示 | 动产抵押登记 --> 更多>> 广告发布登记 | --> × 广告发布登记 --> 北京市企业服务e窗通平台 北京市市场监管局网上政务服务平台 强制检定计量器具公共服务系统 北京市经营主体登记档案查询服务平台 北京市地方标准信息查询 北京市市场监管局网上监管服务平台 "
  },
  {
@@ -25257,7 +25523,7 @@
   "checked": "2026-12-09",
   "method": "browser",
   "found": true,
-  "note": "curl got 000; read in a browser on 2026-12-09"
+  "note": "curl got the page without the sentence; read in a browser on 2026-12-09"
  },
  {
   "id": "major:cn-wh-amr",
@@ -25553,28 +25819,31 @@
   "id": "major:mo-trademark",
   "read": "https://www.gov.mo/en/services/ps-1314/ps-1314a/",
   "quote": "if the applicant (individual or body corporate) is not a Macao SAR resident or establishment, the form should be signed by an appointed agent",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "e1013bff77e46f00",
+  "context": "pplication may be made on behalf of an individual or a body corporate. however, if the applicant (individual or body corporate) is not a macao sar resident or establishment, the form should be signed by an appointed agent; after signing the form, recognized signature can be made at the service locati"
  },
  {
   "id": "major:mo-trademark:more1",
   "read": "https://www.gov.mo/en/services/ps-1314/ps-1314a/",
   "quote": "Application for registration: 1 000 patacas",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "e1013bff77e46f00",
+  "context": "y regulation\"). do you support agency services do you support dropshipping cost application for registration: 1 000 patacas opposition: 800 patacas declaration of forfeiture: 800 patacas rectification: 1"
  },
  {
   "id": "major:mo-trademark:more2",
   "read": "https://www.gov.mo/en/services/ps-1314/ps-1314a/",
   "quote": "within 8 working days upon the application",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "note": "HTTP 405 on 2026-12-26; last seen 2026-12-25"
+  "sha256": "e1013bff77e46f00",
+  "context": "ception center of the economic and technological development bureau (2nd floor) within 8 working days upon the application. payment methods can be found on the \" administrative services – payment method"
  },
  {
   "id": "major:cn-trademark",
@@ -25815,227 +26084,50 @@
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
  },
  {
-  "id": "sj-business-tax",
-  "read": "https://www.sanjoseca.gov/your-government/departments-offices/finance/business-tax-registration/register-for-a-business-tax-certificate",
-  "quote": "must register for a Business Tax Certificate within 90 days of starting their business.",
+  "id": "sj-building-ti",
+  "read": "https://www.sanjoseca.gov/businesses/development-services-permit-center/start-your-project/commercial-industrial-properties/tenant-improvement",
+  "quote": "To obtain a building permit for a tenant improvement project, you must submit plans.",
   "checked": "2026-12-26",
   "method": "webfetch",
   "found": true,
   "note": "curl got 403; read with WebFetch on 2026-12-26"
  },
  {
-  "id": "gln-brc",
-  "read": "https://www.glendaleca.gov/government/departments/community-development/licenses-permits-and-applications/license-and-permit-applications/business-registration-certificate",
-  "quote": "Every business located in Glendale, including subleases, is required to apply for",
+  "id": "sj-fire-systems",
+  "read": "https://www.sanjoseca.gov/your-government/departments-offices/fire-department/fire-prevention-permits/fire-development-construction-permit-appointments/fire-development-express-permit-appointments",
+  "quote": "Express plan review appointments for small sprinkler, suppression, and alarm projects for fire protection systems.",
   "checked": "2026-12-26",
   "method": "webfetch",
   "found": true,
   "note": "curl got 403; read with WebFetch on 2026-12-26"
  },
  {
-  "id": "dly-building",
-  "read": "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement",
-  "quote": "Restaurant applications require a set of plans reviewed and approved by the San Mateo County Health Department",
-  "checked": "2026-12-26",
-  "method": "curl",
-  "found": true,
-  "sha256": "9ddfab732595db48",
-  "context": "s to justify the sizing of the cooking exhaust system will need to be provided. restaurant applications require a set of plans reviewed and approved by the san mateo county health department additional requirements a letter stating the greatest number of employees, whic"
- },
- {
-  "id": "hen-license",
-  "read": "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license",
-  "quote": "registered your business with the State of Nevada prior to applying for a Henderson business license",
+  "id": "sj-building-final",
+  "read": "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/building-division/inspections/inspection-success",
+  "quote": "This final inspection is made after finish grading and the building is completed and ready for occupancy or use.",
   "checked": "2026-12-26",
   "method": "webfetch",
   "found": true,
   "note": "curl got 403; read with WebFetch on 2026-12-26"
  },
  {
-  "id": "ia-sales",
-  "read": "https://revenue.iowa.gov/taxes/business-permit-registration",
-  "quote": "Your business must register for a separate permit number for the following tax types:",
+  "id": "sj-sign",
+  "read": "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/planning-division/start-a-new-project-or-use/applications-and-appointments",
+  "quote": "Signs - Sign Permit Application",
+  "checked": "2026-12-26",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-26"
+ },
+ {
+  "id": "alh-license",
+  "read": "https://secure.alhambraca.gov/BusinessLicenseApplication/",
+  "quote": "You must also apply for an Occupancy Permit; click here to get the form.",
   "checked": "2026-12-26",
   "method": "curl",
   "found": true,
-  "sha256": "68c58d9d6b09381d",
-  "context": "nd retail use business registrations data.iowa.gov permit registration overview your business must register for a separate permit number for the following tax types: sales and use tax automobile rental hotel and motel construction equipment 911 "
- },
- {
-  "id": "ia-withholding",
-  "read": "https://revenue.iowa.gov/taxes/business-permit-registration",
-  "quote": "Your business must register for a separate permit number for the following tax types:",
-  "checked": "2026-12-26",
-  "method": "curl",
-  "found": true,
-  "sha256": "68c58d9d6b09381d",
-  "context": "nd retail use business registrations data.iowa.gov permit registration overview your business must register for a separate permit number for the following tax types: sales and use tax automobile rental hotel and motel construction equipment 911 "
- },
- {
-  "id": "ia-ui",
-  "read": "https://workforce.iowa.gov/employers/unemployment-insurance/unemployment-insurance-employer-handbook/employing-units",
-  "quote": "all employers must register a UI tax account with Iowa Workforce Development (IWD)",
-  "checked": "2026-12-26",
-  "method": "curl",
-  "found": true,
-  "sha256": "09455266ee990509",
-  "context": "ages are paid to employees working in iowa or an existing business is acquired, all employers must register a ui tax account with iowa workforce development (iwd) at myiowaui.org. based on the information provided, you will find out if you ar"
- },
- {
-  "id": "ia-dial-food",
-  "read": "https://dial.iowa.gov/licenses/food-establishments-hotels/apply-food-license",
-  "quote": "A separate license must be applied for each location where food production, sales or service will take place.",
-  "checked": "2026-12-26",
-  "method": "curl",
-  "found": true,
-  "sha256": "f2ae51f2fc457825",
-  "context": "mpleted properly will be returned and will delay processing and approval times. a separate license must be applied for each location where food production, sales or service will take place. food licenses are nontransferable between locations or owners. the approved lic"
- },
- {
-  "id": "ia-pesticide-reg",
-  "read": "https://www.legis.iowa.gov/docs/code/206.12.pdf",
-  "quote": "before selling or offering for sale any pesticide for use in this state, shall register each brand and grade of such pesticide",
-  "checked": "2026-12-26",
-  "method": "curl",
-  "found": true,
-  "sha256": "a9a57a841a0a725c",
-  "context": "shed when the pesticide was registered or last reregistered. 3. the registrant, before selling or offering for sale any pesticide for use in this state, shall register each brand and grade of such pesticide with the secretary upon forms furnished by the secretary. the secretary shall s"
- },
- {
-  "id": "ia-llc-form",
-  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
-  "quote": "Certificate of Organization - $50",
-  "checked": "2026-12-25",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-12-25"
- },
- {
-  "id": "ia-corp-form",
-  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
-  "quote": "Articles of Incorporation - $50",
-  "checked": "2026-12-25",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-12-25"
- },
- {
-  "id": "ia-llc-qualify",
-  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
-  "quote": "Foreign Registration Statement - $100",
-  "checked": "2026-12-25",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-12-25"
- },
- {
-  "id": "ia-corp-qualify",
-  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
-  "quote": "Foreign Registration Statement - $100",
-  "checked": "2026-12-25",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-12-25"
- },
- {
-  "id": "renews:hen-license",
-  "read": "https://www.cityofhenderson.com/government/departments/business-licensing/faqs",
-  "quote": "All licenses issued by City of Henderson, except for gaming business licenses, are valid for six months",
-  "checked": "2026-12-25",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-12-25"
- },
- {
-  "id": "fee:scc-health-permit",
-  "read": "https://files.santaclaracounty.gov/exjcpb1761/2026-08/feeschedule-fy27.pdf",
-  "quote": "FOOD PREP / FOOD SERVICE OPERATION 0-5 EMPLOYEES RISK CAT 2",
-  "checked": "2026-12-25",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-12-25"
- },
- {
-  "id": "fee:scc-plan-check",
-  "read": "https://files.santaclaracounty.gov/exjcpb1761/2026-08/feeschedule-fy27.pdf",
-  "quote": "NEW/MAJ REMODEL-FOOD PREP: PC RC 1 UP TO 1000 SF",
-  "checked": "2026-12-25",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-12-25"
- },
- {
-  "id": "ia-llc-form:report",
-  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
-  "quote": "Every Odd numbered year beginning January 1st and due by April 1st.",
-  "checked": "2026-12-25",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-12-25"
- },
- {
-  "id": "ia-llc-form:report-fee",
-  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
-  "quote": "$30* by online filing or $45* by paper.",
-  "checked": "2026-12-25",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-12-25"
- },
- {
-  "id": "ia-corp-form:report",
-  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
-  "quote": "Every Even numbered year beginning January 1st and due by April 1st. The filing fee is $60.",
-  "checked": "2026-12-25",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-12-25"
- },
- {
-  "id": "ia-llc-qualify:report",
-  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
-  "quote": "Every Odd numbered year beginning January 1st and due by April 1st.",
-  "checked": "2026-12-25",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-12-25"
- },
- {
-  "id": "ia-llc-qualify:report-fee",
-  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
-  "quote": "$30* by online filing or $45* by paper.",
-  "checked": "2026-12-25",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-12-25"
- },
- {
-  "id": "ia-corp-qualify:report",
-  "read": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
-  "quote": "Every Even numbered year beginning January 1st and due by April 1st. The filing fee is $60.",
-  "checked": "2026-12-25",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-12-25"
- },
- {
-  "id": "fee:phmsa-5800",
-  "read": "https://www.phmsa.dot.gov/registration/registration-overview",
-  "quote": "the fees listed in the table include a $25 processing fee",
-  "checked": "2026-12-25",
-  "method": "webfetch",
-  "found": true,
-  "note": "curl got 403; read with WebFetch on 2026-12-25"
- },
- {
-  "id": "fee:mx-rfc",
-  "read": "https://wwwmat.sat.gob.mx/tramites/33804/inscribe-tu-empresa-en-el-rfc",
-  "quote": "Trámite gratuito.",
-  "checked": "2026-12-26",
-  "method": "curl",
-  "found": true,
-  "sha256": "e3f53d58a8c62dbe",
-  "context": "operativas, sociedades de producción rural, entre otras personas morales. costo trámite gratuito. ¿cuándo se presenta? dentro del mes siguiente al día en que se tenga la obligac"
+  "sha256": "567a36df6f5614ed",
+  "context": "l address required # of units required application for certificate of occupancy you must also apply for an occupancy permit; click here to get the form. forms must be mailed or brought to city hall, development services department, "
  },
  {
   "id": "line-read:ny-sla-rw:applicant:premises:0",

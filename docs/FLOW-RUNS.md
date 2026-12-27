@@ -188,6 +188,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   from a search's link. San José's fire protection system permit is a construction permit for the
   build-out, not a licence that renews: off this list. Next: Alhambra's business licence, then the other states'
   alcohol licences.
+  Found and not added, the City of Alhambra's business license (2026-12-27): Municipal Code § 5.04.186, "Each annual
+  business license shall expire on the last day of the eleventh month following the month on which it was issued."
+  (licenses count as issued on the first of their month, so one issued any day in March ends on the last day of
+  February). The city's own pages state no term (the application, the renewal payment page and the FAQ, read with
+  curl), and the code is on codelibrary.amlegal.com, which alhambraca.gov's home page links to as its municipal code
+  and which is not a host the library takes as an agency's (`agencyUrlOk`; `test:lessons` refused the rule, rightly).
+  It answers curl 403 with a wall; WebFetch read a stored copy that states no day. San Gabriel's § 110.07 waits on
+  the same question, under "Waiting on the founder". If the host is taken: the rule needs a cycle that ends with the
+  month before its own, which src/renewal.ts doesn't have. Next: the states' alcohol licences.
   Done: the City of Henderson's business license (2026-12-26: every six months, on Business Licensing's FAQs, "All
   licenses issued by City of Henderson, except for gaming business licenses, are valid for six months" and "are renewed
   semiannually"; gaming licences three months. The site answers curl 403; the sentence was asked for word for word
@@ -233,15 +242,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (its sentence had changed), Iowa's ten (one line respaced), San José's business tax certificate, Glendale's
   registration certificate and Daly City's tenant improvement guide (its sentence has no full stop now). Still to
   read again, a site or two a run, each quote asked for word for word, and its day moved in `WEBFETCH_SEEN` or
-  `BROWSER_SEEN` (scripts/eval/proof-read.py), by January 10: San José's other four (`sj-building-ti`,
-  `sj-building-final`, `sj-sign`, `sj-fire-systems`), Santa Clara County's three (`scc-*`), Fremont (a search gives
+  `BROWSER_SEEN` (scripts/eval/proof-read.py), by January 10 (28 left on 2026-12-27, when San José's other four were
+  read again and stand as quoted): Santa Clara County's three (`scc-*`), Fremont (a search gives
   the business tax page, not the "apply" page the row cites), CBP's Form 5106 notice on govinfo.gov, Chicago's two,
   Atlanta's two, Ireland's CRO, Auckland's food registration, California's two food-safety sections on leginfo (read
   in a browser) and Illinois's five on ilga.gov (a search finds the Act's section at
   ilga.gov/legislation/ilcs/fulltext?DocName=080501800K50-10, not the address the rows cite: move the rows there if
   the sentences stand). Ten more are pages curl read until late October that refuse it now (Portugal's restaurant
   guide, Guadalajara's two, Madrid's two, Italy's fire prevention page, Brazil's Redesim): try each with WebFetch.
-  WebFetch answers from a stored copy and often gives no day for it: say so beside the day.
+  WebFetch answers from a stored copy and often gives no day for it: say so beside the day. It reads only an address
+  a search of that day returned (2026-12-27: asked for San José's four by their addresses alone, it refused all four;
+  after a search for each page's own sentence on sanjoseca.gov it read them), so search first.
 - A form's `info` page is never read again (2026-12-14): the re-read follows each proof's address, not the page a
   form links to as its information. San Mateo County's health permit linked to smchealth.org/my-ehs-online-portal,
   which has answered 404 since October (fixed: it links to the county's food program page, where its sentence is
@@ -397,6 +408,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   losing lessons from production to it (7 on December 4) and the job stops at "ANTHROPIC_API_KEY ... is required"
   (.github/workflows/edges.yml, `fix`). Add the repository secret `ANTHROPIC_API_KEY` (GitHub, Settings, Secrets and
   variables, Actions). The fixing task cannot read those lessons itself: they are production data.
+- A city's code on its publisher's site (2026-12-27): Alhambra's and San Gabriel's business licences state their term
+  only in the municipal code, which both cities keep on codelibrary.amlegal.com (American Legal Publishing; Alhambra's
+  home page links to it). The library quotes only an agency's own host, so neither renewal rule is in it. Say
+  whether a city's code on the publisher its own site links to counts as the city's page; if yes, the next run adds
+  the host for code sections alone and both rules (sentences under Open work).
 - GitHub starts this repository's schedules late (see "The jurisdiction watch" above; `node scripts/schedule-age.mjs`
   prints today's). The licence checks are covered by the fixing task every four hours. The production heartbeat is
   not: it is written to ask every 15 minutes and asks about every eight hours, so an outage could go that long before
@@ -422,6 +438,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-27, the fixing task (00:48 UTC): nothing stopped; the library's sources were read on the new day, and the
+  widening was taken back before the push. The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing"
+  issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). CI passed on 21b4d59
+  and b0dbacb and was running on 23e7858; "Sentinel: CI failed on main" (#298) is still open over a green main because
+  the sentinel has not been started since 23:00 UTC. 3 of 15 schedules were late (the heartbeat 3.4 h, the sentinel and
+  waiting.yml 2.8 h); the watch's two checks were run here. The walk on 23e7858: sectors, agent (4,898), lessons (765
+  properties), home, smart, edges, invariants and jurisdictions passed. On a fresh checkout `test:lessons` needs the
+  guides built first (`npm run beam && npm run site:check && npm run guides:build`) and the browser walks need
+  `npm ci` in worker/filer and CI's Chromium; the task's list says neither. The re-read took 95 minutes with the proxy
+  dropping connections: 2,632 proofs, 2,442 found with curl, 54 by WebFetch and 12 in a browser on their listed
+  days, 124 not readable today (last-seen day kept), none missing its sentence; the two that answer not found are the
+  two under Open work (`ms-mdes-ui`, `major:cn-trademark`). Of the sentences nearing their 90 days, San José's other
+  four were asked of WebFetch word for word, each beside a sentence its page doesn't have, and stand as quoted
+  (stored copies with no day of their own): 28 are left. Not widened: Alhambra's business license was given its
+  renewal rule from Municipal Code § 5.04.186 and `test:lessons` refused it, because the code is on its publisher's
+  site, not the city's; the rule and the cycle written for it were taken out (Open work has the sentence; the
+  question is with the founder). A later run today may widen by another item.
 - 2026-12-26, the fixing task (16:48 UTC): CI on main was red for two pushes (2e6ba18, eb46c03), on one check, and it is
   fixed. The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and its coverage
   check held (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 15 schedules were late at the start (the heartbeat

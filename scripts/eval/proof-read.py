@@ -55,6 +55,13 @@ WEBFETCH_SEEN = {
     "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license": "2026-12-26",
     "https://www.glendaleca.gov/government/departments/community-development/licenses-permits-and-applications/license-and-permit-applications/business-registration-certificate": "2026-12-26",
     "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement": "2026-12-26",
+    # San José's other four of the sentences nearing their 90 days (tenant improvement, the final inspection, the fire
+    # express appointments, the sign permit application), each asked of WebFetch word for word on 2026-12-26 beside a
+    # sentence the page doesn't have, which it refused each time; its stored copies state no day of their own
+    "https://www.sanjoseca.gov/businesses/development-services-permit-center/start-your-project/commercial-industrial-properties/tenant-improvement": "2026-12-26",
+    "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/building-division/inspections/inspection-success": "2026-12-26",
+    "https://www.sanjoseca.gov/your-government/departments-offices/fire-department/fire-prevention-permits/fire-development-construction-permit-appointments/fire-development-express-permit-appointments": "2026-12-26",
+    "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/planning-division/start-a-new-project-or-use/applications-and-appointments": "2026-12-26",
     # Henderson's business licence renews every six months (src/forms/beachhead.ts, hen-license, 2026-12-25): the city's
     # site answers curl 403; the FAQ's sentence was asked for word for word with WebFetch, which read its stored copy
     "https://www.cityofhenderson.com/government/departments/business-licensing/faqs": "2026-12-25",
