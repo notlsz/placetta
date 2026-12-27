@@ -16770,6 +16770,7 @@ pages, and a source for every mark.
 
 **Rule.** A name goes on the wall whose words are true of it. If it isn't known which wall that is, it goes on the one that claims least, and the
 question is asked the same day.
+
 ## 2026-12-26: half the website read in English in the 32 other languages, and nobody knew
 What broke: in Japanese the home page had 262 of its 504 lines, /government 52 of 239, /door 47 of 208, and the game, live that day, 38 of
 177. French had fewer. A visitor who chose their language read a page that changed languages from line to line.
