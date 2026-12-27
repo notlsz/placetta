@@ -433,10 +433,11 @@ item in a row on one axis, one focus per screen).
     held the old value from Stores or that app, in the app's read, the chat's connected_locations and the week's read with
     nobody in the app; one timeline line says what it was. A value someone typed, another app's, one the owner kept, two
     values from one app, or a form waiting for approval or filed stays as it was. Remainder: items 144 and 145.)
-115. No renewal for a store its app says closed: a store marked closed (Store.closedApp) still has its renewals started
-    60 to 90 days out (monitor, renewals). Hold a renewal's start while the mark waits on the owner's answer, with the
-    reason on the Deadline ("Square says this location closed"), so Odelia never prepares or files for a shop that's gone;
-    Still open lets it start the same day.
+115. (Done 2026-12-27 21:00 UTC: while a store's app mark waits on the owner, its renewals are held, src/closedHold.ts:
+    the monitor starts no renewal job for the store's permits or for a reminder renewing one of its applications, the
+    61 to 90 day head start doesn't prepare one, and the renewal alerts, the runway and the store's page say why
+    ("Square says this location closed, so Odelia holds the renewal"), with the runway's Start it hidden. Still open
+    puts them back in play at once (Start it on the runway, or the monitor's next round). Remainder: item 146.)
 116. Closed in Clover and Toast: Clover's merchant and Toast's restaurant have no closed field read today. Read each one's
     own docs that day for a field that says a place closed for good (never a day's hours), and feed it to the same
     `closed` list (supabase/functions/integrations/places.ts).
@@ -696,9 +697,30 @@ item in a row on one axis, one focus per screen).
     sets (a liquor license's or a sidewalk café's, where the library holds the limit with its sentence). Check the new
     hours against each filed license's limit and hold the follow on the store's page with the reason, instead of
     following, so the store's record never says it opens when it may not.
+146. A held renewal the owner never answers: a store marked closed whose permit then lapses stays held with no word
+    beyond the alert. When a held renewal is 14 days from its date, put the store's Still open or Remove it on the
+    Updates list once ("Square says Flushing closed; its sign permit expires in 14 days"), so the question is answered
+    before the date passes, never by Odelia alone.
+147. Hold the staff clocks and inspections the same way: a store marked closed still gets its staff certificate
+    reminders (src/staffClock.ts) and its inspection prep (monitor inspections.ts). Read each for the store's mark and
+    say why it waits, as the renewals now do.
 
 ## Log
 
+- 2026-12-27 21:00 UTC (Dec 27 4 pm, Eastern), autonomy builder: no renewal for a store its app says closed (item 115;
+  the feedback query ran read-only and returned no open asks; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait).
+  Before, a store Square, Shopify or Google marked closed, still waiting on the owner's Still open or Remove it, had its
+  renewals started 60 days out and prepared 61 to 90 days out like any other, and its alerts said "Placetta can start the
+  renewal now", so Odelia could prepare (and put up for approval) a renewal for a shop that's gone, and the owner had one
+  more card to turn down (1 needless job and 1 approval a permit). Now the monitor's renewal jobs, the morning head start,
+  the renewal alerts, the runway and the store's page read the mark (src/closedHold.ts): nothing starts, each says why
+  ("Square says this location closed, so Odelia holds the renewal"), and Still open puts the renewals back in play (0
+  jobs, 0 cards until the owner answers). A reminder no store holds, another store's permits and a renewal already filed
+  are told and started as before. 1 new deno test (renewals_test.ts) and 7 new checks in test:agent (2 fail without it).
+  Screens: the store's page line and the runway row, checked at 375, 768 and 1280 with fit-check and --align on a
+  sample with Flushing marked closed (0 offenders). Score 9.5: Harbor Compliance and Gamut alert on every license on
+  file; none of the named companies stops a renewal because the business's own POS says the shop closed. Next: items 146
+  and 147.
 - 2026-12-27 17:00 UTC (Dec 27 12 pm, Eastern), autonomy builder: a number changed in Square follows Square (item 114;
   the feedback query was not run, as no database read is open to this run; items 1 to 5, 12, 16, 17, 76, 88, 99 and
   104 still wait). Before, a phone or hours Placetta first took from Square, Clover, Shopify, Toast or Google Business

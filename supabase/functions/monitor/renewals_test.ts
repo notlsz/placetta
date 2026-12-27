@@ -168,3 +168,22 @@ Deno.test("a renewal Odelia has: the date notices say where it stands, not to as
   // nothing started: the words stay as they were
   ok(deadlineUpdates("w", [dl("d1", 30, "Sign permit renewal", "app-sign")], today, [apps[0]], [])[0].body!.en.endsWith("Ask Placetta to start the renewal."));
 });
+
+// docs/AUTONOMY.md item 115: a store its app says closed has its renewals held until the owner answers
+Deno.test("a store its app says closed: no renewal job, and the alert says why it waits", () => {
+  const shut = { ...store([{ name: "Sign permit", n: 45 }, { name: "Health permit", n: -3 }], ["app-sign"]), closedApp: { source: "Square", on: today } };
+  const other = { ...store([{ name: "Sign permit", n: 45 }]), id: "st-2", name: { en: "Astoria", zh: "阿斯托里亚" } };
+  const state = { stores: [shut, other], deadlines: [dl("d1", 40, "Renew the sign permit", "app-sign"), dl("d2", 50, "Renew the business license")] };
+  const jobs = renewalJobs("w", state, today);
+  eq(jobs.map((j) => j.permit).sort(), ["deadline:d2", "store:st-2:sign permit"], "only the open store's permit and the business-wide reminder");
+  // before the mark, the same state starts the closed store's jobs too
+  const { closedApp: _c, ...reopened } = shut;
+  eq(renewalJobs("w", { ...state, stores: [reopened, other] }, today).length, 5, "Still open puts all five back in play");
+  const ups = storeUpdates("w", [{ ...shut, permits: [{ name: { en: "Sign permit", zh: "招牌许可" }, expires: add(60) }, { name: { en: "Health permit", zh: "卫生许可" }, expires: add(-3) }] }], today);
+  eq(ups.length, 2);
+  ok(ups.every((u) => /Square says this location closed, so Odelia holds the renewal\./.test(u.body!.en) && /Square 显示此门店已关闭/.test(u.body!.zh)), JSON.stringify(ups.map((u) => u.body)));
+  ok(!ups.some((u) => /can start the renewal now|Operating without it/.test(u.body!.en)));
+  const dls = deadlineUpdates("w", [dl("d1", 60, "Renew the sign permit", "app-sign"), dl("d2", 60, "Renew the business license")], today, [], [], [shut]);
+  ok(/holds the renewal/.test(dls[0].body!.en), dls[0].body!.en);
+  ok(/Ask Placetta to start the renewal/.test(dls[1].body!.en), "a reminder no store holds is told as before");
+});

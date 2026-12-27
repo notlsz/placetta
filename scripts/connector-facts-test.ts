@@ -7,6 +7,8 @@ import { placesDue, placesOnto, placesUnattended, placesWeek } from "../src/plac
 import { addFound, notAStore, withFound } from "../src/placesFound";
 import { placesFollow } from "../src/placesFollow";
 import { closedAnswer, closedOnto } from "../src/placesClosed";
+import { runway } from "../src/runway";
+import { morning } from "../src/initiative";
 import { lineAnswer, addressAnswer, addressSaid, contactAnswer, contactClean, contactSaid, contactSet } from "../src/storeContact";
 import { preflight } from "../src/smart";
 import { premisesParts, premisesValue } from "../src/premisesLine";
@@ -429,6 +431,20 @@ function closedTests(ok: Ok, eq: Eq) {
   ok(card?.does.length === 2 && /Square marks this location closed/.test(card.data?.[0]?.value ?? ""), "the card says what goes and why", card);
   eq(closedAnswer(rm.ws, "fl", "remove").ws.approvals.length, 1, "a second tap opens the same card, never two");
   eq(closedAnswer(w, "fl", "open").ok, false, "a store with no mark has nothing to answer");
+
+  // item 115: while the mark waits on the owner, the store's renewals are held, and say why
+  const today = "2026-12-27", plus = (n: number) => new Date(Date.parse(today + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const dated = (x: Workspace): Workspace => ({ ...x, stores: x.stores!.map(s => ({ ...s, permits: [{ name: B("Sign permit", "招牌许可"), expires: plus(40) }] })),
+    deadlines: [{ id: "rn-h", date: plus(75), kind: "renewal", title: B("Renew the health permit", "续期卫生许可"), app: "h" }, { id: "rn-b", date: plus(75), kind: "renewal", title: B("Renew the business license", "续期营业执照") }] } as Workspace);
+  const rw = runway(dated(on), today);
+  const heldRows = rw.filter(x => x.held);
+  eq(heldRows.map(x => x.id).sort(), ["rn-h", "rw-fl-Sign permit"], "on the runway, the closed store's permit and its application's reminder are held; the other store's and the business-wide ones aren't");
+  ok(heldRows.every(x => /^Square says this location closed, so Odelia holds the renewal\./.test(x.next.en) && /Square 显示此门店已关闭/.test(x.next.zh)), "and each says why, in both languages", heldRows.map(x => x.next));
+  ok(rw.filter(x => !x.held).every(x => !/holds the renewal/.test(x.next.en)), "the rest say what happens next as before");
+  eq(runway(dated(kept.ws), today).filter(x => x.held).length, 0, "Still open: nothing is held");
+  const prep = (x: Workspace) => morning({ ...x, apps: x.apps.map(a => ({ ...a, checklist: [] })) }, today, { contacts: [] }).moves.filter(m => m.kind === "renewal").map(m => (m as { deadline: string }).deadline);
+  eq(prep(dated(on)), ["rn-b"], "the 61 to 90 day head start doesn't prepare the closed store's renewal");
+  eq(prep(dated(kept.ws)).sort(), ["rn-b", "rn-h"], "and once it's still open, it does");
 }
 
 /* A location a connected app has and Placetta doesn't, settled on Stores in one tap (docs/AUTONOMY.md item 89). */
