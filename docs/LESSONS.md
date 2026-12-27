@@ -17708,3 +17708,15 @@ and 1280: none lies on another or on the building's sign.
 - What can be any length stands in the flow, in a stack or a grid; a place chosen by eye is for things whose size is known.
 - The margin is part of the design: what floats stops at it, unless it is a picture that fades out.
 - When a fix cuts words to keep a placing, the placing is what's wrong.
+
+## 2026-12-27: another company's slow page failed our checks (CI on 0a97f7ff77)
+
+**What happened.** The filer's checks failed on a push that never touched the filer: two tests waited thirty seconds for a page to load and gave up. A red run holds back the server's deploy and the day's translations, so both
+waited for the next one.
+
+**Why.** The test draws the "are you a person" checks of twenty-five countries by hand, and says that no vendor's script runs. Seven of its pages name the vendor's frame at the vendor's own address, and the browser really went and asked
+for it, on every run. That evening one of the seven took half a minute to answer.
+
+**The fix.** The test's browser answers every address outside the machine with an empty page (`worker/filer/test/checks.test.ts`). Nothing in it reads what is inside a frame. It takes 0.7 seconds now where it took five.
+
+**Rule.** A test asks nothing of the internet unless that is what it tests, and one that says so in its first lines proves it: with everything outside the machine cut off, it still passes.
