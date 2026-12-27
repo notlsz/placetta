@@ -1,0 +1,162 @@
+/* "You're the inspector" (/inspect; scripts/seo/inspect-page.mjs, site/inspect.js). Loaded after government.css and places.css, whose type
+   and buttons it shares. The kitchen is the page: as wide as the window allows, and everything said about it stands beside it on a
+   computer, and over and under it on a phone, where the inspector walks closer and looks along the room with a thumb. */
+.gv .ix,.gv .ix-map{--say:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Noto Serif SC","Songti SC",Georgia,serif}   /* what is written in the place's own words, whatever the page speaks */
+.gv :is(.ix,.ix-map) :lang(ja){--say:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",Georgia,serif}   /* Japan's in Japanese letters, not in China's */
+.gv .ix{padding-block:20px 8px;overflow-x:clip;scroll-margin-top:72px}
+.ix-in{display:grid;grid-template-columns:minmax(0,1fr);max-width:1560px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.ix-tx,.ix-run,.ix-found,.ix-end,.ix-stage{min-width:0}
+.gv .ix h1{font-size:clamp(40px,4vw,58px)}
+.gv .ix .gv-lead{margin-top:16px;font-size:17px;line-height:27px;max-width:30em}
+.ix-go{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.gv .ix-go .gv-btn{height:54px;padding:0 30px;font-size:17px;font-weight:600}
+.gv .ix-go .gv-ghost{padding:0 24px;font-weight:500}
+.gv .ix-day{margin-top:18px;font-size:14px;line-height:21px;color:var(--fg3)}
+.gv .ix-friend{margin-bottom:16px;padding:12px 16px;border-radius:12px;background:#E9EFFC;color:#1E3A6B;font-size:15px;line-height:22px;font-weight:500}
+
+/* the room */
+.ix-stage{position:relative;margin-top:12px;overflow:hidden}
+.ix-room{position:relative;width:100%;transform-origin:0 0;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
+.ix.on .ix-room{cursor:crosshair}.ix.over .ix-room{cursor:default}
+.ix-clean,.ix-wrong,.ix-wrong i,.ix-ink{position:absolute;display:block;pointer-events:none}
+.ix-clean,.ix-wrong,.ix-ink{inset:0;width:100%;height:100%}
+.gv .ix-w{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;transform-origin:0 0;color:#FFFFFF;font-family:var(--sans);font-weight:700;line-height:1;white-space:nowrap;pointer-events:none}
+.gv .ix-w-sign{font-family:var(--say);font-weight:500;letter-spacing:-.01em}
+.gv .ix-w-temp{color:#8FE3B4;font-variant-numeric:tabular-nums}
+.gv .ix-w-temp.hot{color:#FF6A50}
+.ix-ink{overflow:visible}
+.ix-ink path{fill:none;stroke:#2459E0;stroke-width:var(--pen,6px);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:ix-draw .42s cubic-bezier(.4,.1,.3,1) both}
+.ix-ink .miss{stroke:#D13A26}
+@keyframes ix-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+/* walking back past what was missed */
+.ix.show .ix-stage{border-radius:16px}
+.ix.show .ix-room{transition:transform .58s cubic-bezier(.45,.05,.2,1);cursor:default}
+/* walking in: the tubes over a kitchen catch on the third try */
+.ix-room.blink{animation:ix-blink .62s steps(1,end)}
+@keyframes ix-blink{0%{filter:brightness(.12)}28%{filter:brightness(1.15)}36%{filter:brightness(.16)}58%{filter:brightness(1.1)}66%{filter:brightness(.3)}80%{filter:none}}
+.gv .ix-x{position:absolute;margin:-12px 0 0 -18px;width:36px;text-align:center;pointer-events:none;animation:ix-gone .9s ease-out both}
+.gv .ix-x::after{content:attr(data-s);font:700 20px/24px var(--sans);color:#D13A26;text-shadow:0 0 5px #FFFFFF,0 0 2px #FFFFFF}
+@keyframes ix-gone{from{opacity:1;translate:0 0}to{opacity:0;translate:0 -26px}}
+/* the loupe */
+.ix-lens{position:absolute;left:0;top:0;z-index:2;width:200px;height:200px;border-radius:50%;box-shadow:0 0 0 5px #FFFFFF,0 0 0 6px rgba(20,24,36,.22),0 18px 40px -8px rgba(20,24,36,.42);pointer-events:none;opacity:0}
+.ix.on .ix-lens.on{opacity:1}
+@media (hover:hover) and (pointer:fine){.ix.on .ix-room{cursor:none}}
+
+/* while it lasts: the clock, and what has been written down */
+.ix-run{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;position:sticky;top:56px;z-index:3;margin-inline:-16px;padding:8px 16px 10px;background:#FAFAF8;scroll-margin-top:56px}
+.gv .ix-clock{display:flex;align-items:baseline;gap:12px;min-width:0}
+.gv .ix-clock b{font-family:var(--say);font-weight:400;font-size:44px;line-height:48px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg)}
+.gv .ix-clock b.late{color:#C4321F}
+.ix-clock span{font-size:15px;line-height:22px;color:var(--fg2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gv .ix-stop{height:40px;padding:0 16px;border:0;border-radius:999px;background:#F1EFE9;font:500 14px/1 var(--sans);color:var(--fg);cursor:pointer;white-space:nowrap}
+.gv .ix-stop:hover{background:#E8E5DD}
+.gv .ix-stop:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.gv .ix-said{grid-column:1/-1;min-height:22px;margin-top:2px;font-size:15px;line-height:22px;color:var(--fg)}
+.gv .ix-said.bad{color:#B4281B}
+.gv .ix-found{display:none}
+
+/* the end: what the door says */
+.ix-end{padding-top:20px;outline:0;scroll-margin-top:64px}
+.ix-paper{padding:26px 24px 24px;border-radius:6px;background:#FFFFFF;box-shadow:var(--paper,0 1px 2px rgba(20,28,46,.06),0 14px 34px rgba(20,28,46,.13));text-align:center;animation:ix-hang .7s cubic-bezier(.2,.9,.3,1.2) both;transform-origin:50% -30px}
+@keyframes ix-hang{from{opacity:0;rotate:-7deg;translate:0 -18px}to{opacity:1;rotate:0deg;translate:0 0}}
+.gv .ix-pn{font-size:16px;line-height:24px;color:var(--fg2)}
+.gv .ix-grade{margin:4px 0 2px;font-family:var(--say);font-size:132px;line-height:1.04;color:#1E3A6B}
+.gv .ix-grade:is(:lang(ja),:lang(ko),:lang(zh)):not(.ix-long){margin:16px 0 10px;font-size:88px;line-height:1.1}   /* two characters as tall as they are wide */
+.gv .ix-grade.ix-long{margin:22px 0 18px;font-size:42px;line-height:1.15;letter-spacing:-.01em}
+.gv .ix-seal{display:inline-block;margin:26px 0 22px;padding:10px 20px 11px;border:4px solid #B4281B;border-radius:8px;font-weight:700;font-size:32px;line-height:38px;color:#B4281B;rotate:-5deg;animation:ix-stamp .38s cubic-bezier(.3,0,.2,1) .5s both}
+@keyframes ix-stamp{from{opacity:0;scale:1.7}to{opacity:1;scale:1}}
+.gv .ix-line{font-size:16px;line-height:24px;font-weight:500;color:var(--fg)}
+.gv .ix-vs{margin-top:4px;font-size:14px;line-height:21px;color:var(--fg2)}
+.gv .ix-msg{margin-top:20px;font-family:var(--say);font-size:21px;line-height:29px;color:var(--fg);text-wrap:pretty}
+.ix-share{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.gv .ix-share .gv-btn{height:46px;padding:0 18px;font-size:15px}
+.gv .ix-share .gv-btn:first-child{flex:1 0 100%;height:52px;font-size:16px;font-weight:600}
+.gv .ix-share .gv-ghost{flex:1 1 0}
+.ix-via{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:14px;justify-content:center}
+.gv .ix-via a{padding:6px 0;font-size:15px;line-height:22px;font-weight:500;color:var(--fg)}
+
+@media (max-width:767px){
+  /* on a phone the inspector walks closer: the room fills the screen under the clock, and is looked along with a thumb */
+  .ix-stage{margin-inline:-16px}
+  .ix.on .ix-stage{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;margin-top:0}
+  .ix.on .ix-stage::-webkit-scrollbar{display:none}
+  .ix.on .ix-room{width:max(145%,calc((100svh - 176px)*var(--r,1.14)))}
+  .ix.on .ix-tx{display:none}}
+@media (min-width:768px) and (max-width:1023px){.ix-in{padding-inline:24px}.ix-run{margin-inline:-24px;padding-inline:24px}.ix.on .ix-tx{display:none}.ix-end{max-width:440px;margin-inline:auto}}
+@media (min-width:1024px){
+  .gv .ix{padding-block:28px 24px}
+  .ix-in{grid-template-columns:minmax(292px,336px) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:0 36px;max-width:none;margin:0;padding-inline:max(40px,calc((100vw - 1280px)/2 + 40px)) max(40px,calc((100vw - 1560px)/2))}   /* the words start under the logo; the room takes the rest */
+  .ix-in>*{grid-column:1}
+  .gv .ix-stage{grid-column:2;grid-row:1/-1;margin-top:0;align-self:start;max-width:calc((100vh - 112px)*var(--r,1.14));width:100%;justify-self:end}
+  .ix.on:not(.show) .ix-stage{overflow:visible}   /* the loupe is whole at the room's edge; the walk back past what was missed is not */
+  .gv .ix-tx{padding-top:clamp(20px,9vh,96px)}
+  .ix.on .ix-tx,.ix.over .ix-tx{display:none}
+  .gv .ix h1{font-size:clamp(44px,3.9vw,58px)}
+  .ix-run{position:static;margin:0;background:none;padding:clamp(12px,5vh,48px) 0 0;display:block}
+  .gv .ix-clock{display:block}
+  .gv .ix-clock b{display:block;font-size:104px;line-height:1}
+  .ix-clock span{display:block;margin-top:8px;font-size:17px;line-height:26px}
+  .gv .ix-said{min-height:52px;margin-top:20px;font-size:17px;line-height:26px}
+  .gv .ix-stop{margin-top:14px}
+  .gv .ix-found{display:block;margin-top:18px}
+  .gv .ix-found li{padding:5px 0;font-size:15px;line-height:22px;color:#1E3A6B;font-weight:500;animation:ix-in .3s ease both}
+  @keyframes ix-in{from{opacity:0;translate:0 -6px}to{opacity:1;translate:0 0}}
+  .ix-end{padding-top:clamp(8px,3vh,32px)}
+  .gv .ix-grade{font-size:148px}}
+
+/* the report: close-ups of the same size, what was walked past first */
+.gv .ix-rep{padding-top:40px;scroll-margin-top:32px}
+.ix-rep ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,262px),1fr));gap:32px 20px;margin-top:28px}
+.gv .ix-rep li{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.ix-rep canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;border-radius:12px;background:#F4F2EC}
+.gv .ix-rep small{margin-top:14px;font-size:13.5px;line-height:20px;font-weight:500;color:#2459E0}
+.gv .ix-rep .lost small{color:#B4281B}
+.gv .ix-rep b{margin-top:2px;font-size:17px;line-height:24px;font-weight:600;color:var(--fg);text-wrap:pretty}
+.ix-rep li>span{margin-top:4px;font-size:15px;line-height:22px;color:var(--fg2);text-wrap:pretty}
+.gv .ix-rep li>a:not(.gv-btn){margin-top:8px;font-size:13px;line-height:19px;color:var(--fg3);text-decoration:underline;text-underline-offset:3px}
+.gv .ix-rep .ix-next{gap:10px;justify-content:center;padding:22px;border-radius:12px;background:#F4F2EC}
+.gv .ix-rep .ix-next b{margin:0 0 6px;font-family:var(--serif);font-weight:400;font-size:24px;line-height:31px}
+.gv .ix-rep .ix-next>span{margin:-8px 0 6px}
+.gv .ix-next .gv-btn{width:100%;height:46px}
+
+/* the wall of signs: what they call it everywhere */
+.ix-head{max-width:44em}
+.gv .ix-head p{margin-top:16px;font-size:17px;line-height:27px;color:var(--fg2);text-wrap:pretty}
+.gv .ix-map{scroll-margin-top:40px}
+.ix-signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,236px),1fr));gap:12px;margin-top:32px}
+.gv .ix-signs button{display:flex;flex-direction:column;width:100%;height:100%;padding:5px 5px 12px;border:0;border-radius:12px;background:#F4F2EC;text-align:center;cursor:pointer;font:inherit;color:inherit;transition:background-color .2s}
+.gv .ix-signs button:hover{background:#ECE9E1}
+.gv .ix-signs button:focus-visible{outline:2px solid #2459E0;outline-offset:2px}
+.gv .ix-signs b{display:flex;align-items:center;justify-content:center;height:84px;padding:0 14px;border-radius:8px;background:#1E3A6B;color:#FFFFFF;font-family:var(--say);font-weight:500;font-size:22px;line-height:27px;letter-spacing:-.01em;text-wrap:balance}
+.gv .ix-signs [aria-pressed=true]{background:#DCE5FA}
+.ix-signs span{display:block;padding:10px 8px 0}
+.gv .ix-signs i{display:block;font-style:normal;font-size:14.5px;line-height:21px;font-weight:600;color:var(--fg)}
+.gv .ix-signs em{display:block;font-style:normal;font-size:14px;line-height:20px;color:var(--fg2)}
+.ix-more{display:none;margin-top:20px}
+@media (max-width:767px){.ix-signs:not(.all) li:nth-child(n+13){display:none}.ix-signs:not(.all)+.ix-more{display:flex;justify-content:center}.gv .ix-more .gv-btn{height:48px;padding:0 26px}}
+@media (max-width:519px){.ix-signs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gv .ix-signs b{height:78px;padding:0 8px;font-size:18px;line-height:22px;overflow-wrap:anywhere}.gv .ix-signs i{font-size:14px;line-height:20px}.gv .ix-signs em{font-size:13px;line-height:18px}}
+
+/* what it is all for, and the sixteen */
+.ix-card{display:grid;gap:28px;padding:32px 24px;border-radius:20px;background:#1E3A6B}
+.gv .ix-card h2{color:#FFFFFF}
+.gv .ix-card p{color:#D5E0F5;font-size:17px;line-height:27px;text-wrap:pretty}
+.gv .ix-card h2+p{margin-top:14px;max-width:34em}
+.ix-btns{display:flex;flex-wrap:wrap;gap:10px}
+.gv .ix-btns .gv-btn{height:52px;padding:0 26px;background:#FFFFFF;color:#1E3A6B;font-size:16px;font-weight:600}
+.gv .ix-btns .gv-ghost{background:transparent;color:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+@media (max-width:359px){.ix-card{padding:28px 18px}.gv .ix-btns .gv-btn{width:100%;padding:0 10px;font-size:15px}}
+.ix-own{flex-basis:100%;text-wrap:balance;min-height:44px;margin-top:6px;padding:8px 0;border:0;background:none;color:#D5E0F5;font:inherit;font-size:16px;line-height:24px;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}
+.ix-own:hover{color:#FFFFFF}.ix-own:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px;border-radius:6px}
+@media (min-width:1024px){.ix-card{grid-template-columns:minmax(0,1fr) 292px;align-items:center;padding:52px 56px;gap:56px}.ix-btns{flex-direction:column}.gv .ix-btns .gv-btn{width:100%}.ix-own{flex-basis:auto;margin-top:2px;text-align:center}}
+.ix-rules details{margin-top:28px}
+.gv .ix-rules summary{list-style:none}
+.gv .ix-rules summary::-webkit-details-marker{display:none}
+.gv .ix-rules details[open] summary{display:none}
+.ix-rules ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:28px 32px}
+.gv .ix-rules li{display:flex;flex-direction:column;align-items:flex-start}
+.gv .ix-rules li b{font-size:16px;line-height:24px;font-weight:600;color:var(--fg)}
+.ix-rules li span{margin-top:2px;font-size:15px;line-height:23px;color:var(--fg2)}
+.gv .ix-rules li a{margin-top:6px;font-size:13px;line-height:19px;color:var(--fg3);text-decoration:underline;text-underline-offset:3px}
+.gv .ix-note{margin-top:48px;font-size:14px;line-height:21px;color:var(--fg3)}
+@media (max-width:767px){.ix.show .ix-stage{border-radius:0}}
+@media (prefers-reduced-motion:reduce){.ix-ink path,.ix-paper,.gv .ix-seal,.gv .ix-found li,.gv .ix-x{animation:none}.gv .ix-seal{opacity:1}}

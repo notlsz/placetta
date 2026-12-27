@@ -1,6 +1,8 @@
 /* Each country's states and provinces, for the Stores map (the founder, Dec 19: "make each 50 state show clear borders in
-   usa, province show in other countries like china when clicked"). One small file per country,
-   public/data/admin1/<ISO>.json, fetched only when that country is opened on the map (src/WorldMap.tsx).
+   usa, province show in other countries like china when clicked"). A country with much to draw has a file of its own,
+   public/data/admin1/<ISO>.json; a smaller one is in its first letter's (a.json holds Andorra, Aruba, Albania), because the
+   host takes a number of files (docs/LESSONS.md, 2026-12-25). Fetched only when that country is opened (src/WorldMap.tsx,
+   which holds the list of the ones with their own: printed here when it changes).
 
    From Natural Earth's admin-1 states and provinces, 1:10m (public domain, naturalearthdata.com). Changed from the
    source: each ring simplified (Douglas-Peucker, about 1/800 of the country's span (taken as 50 degrees at most), never under 0.01 degrees), points
@@ -39,10 +41,11 @@ const r2 = n => Math.round(n * 100) / 100;
 const byCountry = new Map();
 for (const f of JSON.parse(readFileSync(src, "utf8")).features) {
   const p = f.properties, cc = p.iso_a2;
-  if (!cc || cc === "-99" || !f.geometry) continue;
+  if (!/^[A-Z]{2}$/.test(cc ?? "") || !f.geometry) continue;
   (byCountry.get(cc) ?? byCountry.set(cc, []).get(cc)).push(f);
 }
 let files = 0, bytes = 0;
+const drawn = new Map(), OWN_FILE = 20_000;
 for (const [cc, feats] of byCountry) {
   // the country's span sets how fine its lines are: a province of China and a parish of Andorra both stay legible
   let x0 = 180, x1 = -180, y0 = 90, y1 = -90;
@@ -66,8 +69,13 @@ for (const [cc, feats] of byCountry) {
     if (!rings.length) continue;
     regions.push({ code: p.iso_3166_2 || "", en: p.name_en || p.name || "", zh: p.name_zh || "", rings });
   }
-  const body = JSON.stringify({ v: 1, source: "Natural Earth admin-1, 1:10m (public domain); simplified", regions });
-  writeFileSync(`${out}/${cc}.json`, body);
-  files++; bytes += body.length;
+  drawn.set(cc, regions);
 }
-console.log(`${files} countries, ${(bytes / 1024).toFixed(0)} KB in all`);
+const SOURCE = { v: 1, source: "Natural Earth admin-1, 1:10m (public domain); simplified" }, small = new Map(), own = [];
+const put = (name, what) => { const body = JSON.stringify({ ...SOURCE, ...what }); writeFileSync(`${out}/${name}.json`, body); files++; bytes += body.length; };
+for (const [cc, regions] of [...drawn].sort(([a], [b]) => (a < b ? -1 : 1))) {
+  if (JSON.stringify(regions).length >= OWN_FILE) { own.push(cc); put(cc, { regions }); continue; }
+  const k = cc[0].toLowerCase(); small.set(k, { ...small.get(k), [cc]: regions });
+}
+for (const [k, countries] of small) put(k, { countries });
+console.log(`${drawn.size} countries in ${files} files, ${(bytes / 1024).toFixed(0)} KB in all. With a file of their own (OWN_REGIONS in src/WorldMap.tsx):\n${own.join(" ")}`);

@@ -122,8 +122,8 @@
 
     /* ---- the air ---- */
     const many = () => Math.round(clamp(W * H / 4300, 50, small() ? 88 : 210));
-    // near ones are few, larger, softer and quicker; a handful are crystals
-    const flake = up => { const z = Math.pow(Math.random(), 1.7), big = z > .74; return { x: Math.random() * W, y: up ? rnd(-30, -6) : Math.random() * H, z, r: big ? rnd(4.5, 8.5) : .9 + z * 3.1, v: 15 + z * 52, s: Math.random() * TAU, w: rnd(.5, 1.4), a: rnd(.62, 1), q: big && Math.random() < .5 ? 1 + (Math.random() * 3 | 0) : 0, t: Math.random() * TAU, vx: 0, vy: 0, big }; };
+    // near ones are few, larger, softer and quicker; a handful are crystals, but never over a film: no camera sees one (docs/LESSONS.md, 2026-12-26)
+    const flake = up => { const z = Math.pow(Math.random(), 1.7), big = z > .74; return { x: Math.random() * W, y: up ? rnd(-30, -6) : Math.random() * H, z, r: big ? rnd(4.5, 8.5) : .9 + z * 3.1, v: 15 + z * 52, s: Math.random() * TAU, w: rnd(.5, 1.4), a: rnd(.62, 1), q: big && !o.photo && Math.random() < .5 ? 1 + (Math.random() * 3 | 0) : 0, t: Math.random() * TAU, vx: 0, vy: 0, big }; };
     /** How the street is lit, from the hero's own photograph: bright and warm by the shop's window, dim in the dark. */
     function look(r) { if (light || !o.photo) return; light = { w: 0 }; const im = new Image(); im.onload = () => { try { const w = 48, h = 30, c = canvas(w, h), g = c.getContext("2d", { willReadFrequently: true }), k = Math.max(r.width / im.naturalWidth, r.height / im.naturalHeight), sw = r.width / k, sh = r.height / k; g.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; light = { w, h, l: new Float32Array(w * h), warm: new Uint8Array(w * h) }; for (let i = 0; i < w * h; i++) { const R = d[i * 4], G = d[i * 4 + 1], B = d[i * 4 + 2]; light.l[i] = clamp((R * .3 + G * .59 + B * .11) / 150, 0, 1); light.warm[i] = R - B > 38 ? 2 : B - R > 4 ? 0 : 1; } } catch { light = { w: 0 }; } }; im.src = o.photo; }
     function drawAir() {

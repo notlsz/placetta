@@ -408,13 +408,12 @@ item in a row on one axis, one focus per screen).
     with the business (Workspace.kept, src/keptLines.ts keepAnswered), so the next card with the same name over the same
     legal name, or the same fee for the same form over the same published fee, asks nothing and Autopilot doesn't hold on
     it; another name, a new legal name on file or a new published fee asks again. Remainder, now items 135 and 136.)
-111. The State Liquor Authority's retail wine line ("APPLICANT: Premises Street Address, Name of Applicant, Trade Name
-    (DBA), E-mail address", src/forms/lines.json) is still typed. Read the SLA's own instructions that day
-    (sla.ny.gov on-premises-instructions PDF, with its proof) for who "Name of Applicant" is (the entity or a person),
-    then put the store's address, that name, the trade name and the business email in only when Context has each one,
-    so the line is whole or untouched, as item 96's are. Settled on 2026-12-26 (09:00 run): Los Angeles County's
-    fictitious business name line ends "signed date and signature" and South Coast AQMD's two lines ask for a Fax, so
-    neither can be whole from the record; they stay a person's.
+111. (Done 2026-12-26 21:00 UTC: the State Liquor Authority's applicant line is written whole from Stores and Context,
+    read by the SLA's own instructions (src/forms/lineReads.ts, five sentences re-read as `line-read:` proofs): the premises
+    with its county, the company or corporate name for an LLC, LP or corporation, the DBA on file and the business email,
+    or nothing. A sole proprietor's or partnership's name stays a person's, now item 137. Settled on 2026-12-26 (09:00
+    run): Los Angeles County's fictitious business name line ends "signed date and signature" and South Coast AQMD's two
+    lines ask for a Fax, so neither can be whole from the record; they stay a person's.)
 112. The address a line asks for in parts: "city + zip" or "city/st/zip" beside the street is written whole today
     (the store's one address string). Where the line's own order splits street and city, write them as it asks, and
     hold any line whose parts the store's address can't be read into (an address abroad, no ZIP on file).
@@ -655,8 +654,34 @@ item in a row on one axis, one focus per screen).
 136. Kept by text and in a batch: an approval by text (src/textApprove.ts) or "Approve all" files the card but keeps
     nothing, because the warnings weren't in front of the owner there. Put the name or fee warning in the text that asks
     (and in the batch's list), and only then keep it, so an owner who answers from their phone isn't asked again either.
+137. The SLA's applicant line for a sole proprietor: the SLA's instructions say "Enter sole proprietor’s full name." Where
+    Context says the business is a sole proprietorship (the entity fact, never a guess from a name with no ending) and the
+    owner's full name is on file (a first and a last name), give that name as the applicant (src/forms/lineReads.ts
+    applicantFor), with the sentence added to the line's proofs. A partnership's partners stay a person's.
+138. A Context fact saved after the form was prepared: storeLines runs when prepare_application makes the form and when a
+    location app is read, so an SLA applicant line prepared before the business email or DBA was saved stays empty until a
+    person types it. Run the read lines (wholeLine) again for the open applications when save_fact saves a legal name,
+    DBA or email, as contactSet carries a phone to every open line.
+139. The rest of the SLA's line 1: the library maps line 1 as one line, while the SLA's own PDF has its own boxes for County,
+    Telephone Number of Premises, Mailing Address and Business Website (field names PG3-County and the rest). Map them as
+    their own lines in src/forms/lines.json, read against the PDF that day, so the store's phone and county fill
+    them as the other phone lines do.
 
 ## Log
+
+- 2026-12-26 21:00 UTC (Dec 26 4 pm, Eastern), autonomy builder: the State Liquor Authority's applicant line fills itself
+  (item 111; the feedback query was not run, as no database read is open to this run; items 1 to 5, 12, 16, 17, 76, 88, 99
+  and 104 still wait). Before, "APPLICANT: Premises Street Address, Name of Applicant, Trade Name (DBA), E-mail address" on
+  every restaurant wine application was typed by the owner (1 line, 4 parts), because "Name of Applicant" could be a person.
+  Now the SLA's own instructions, read with curl that day (five sentences, logged as `line-read:` proofs), say what each
+  part is, and the line is written whole from Stores and Context (src/forms/lineReads.ts, connectorFacts wholeLine): the
+  premises with the county the SLA asks for, the company or corporate name for an LLC, LP or corporation, the DBA on file
+  and the business email, or left untouched when any is missing, for a sole proprietor or a partnership, outside New York,
+  or once a sentence is 90 days unseen (0 lines typed for an LLC with its DBA and email in Context). 20 new checks in
+  npm run test:agent (5 fail without it); lesson and row added (the 09:00 run took WebFetch's unanswered permission for
+  the page's answer). No screen changed, so no screenshots. Score 9.5: as Harvey and Legora fill a form's party from the
+  matter's own record and cite the instruction for each field; a sole proprietor's name, a fact saved later and the rest
+  of line 1 are items 137 to 139.
 
 - 2026-12-26 09:00 UTC (Dec 26 4 am, Eastern), autonomy builder: nothing shipped but this line. Item 110 was built a
   second time here while the 05:00 run was still finishing it; that run pushed first, so this copy was dropped unpushed

@@ -38,7 +38,7 @@ export async function prepareAndTell(d: Deps, o: Order, trip: TripDetails, again
     text: Object.entries(trip).map(([k, v]) => `${k}: ${v}`).join("\n") + (prepared ? `\n\n${preparedText(prepared, 0, placeName(d.data, o.to, 0), o.ref)}` : "") }, opt);
   if (prepared && read && mail && o.email) {
     const replyTo = d.env("SUPPORT_REPLY_TO") || d.env("ORDERS_REPLY_TO") || "support@placetta.com";
-    const r = await sendEmail(d.env, { from, to: [o.email], replyTo, subject: l ? `你的${place}签证申请已准备好（${o.ref}）` : `Your ${place} visa application is ready to send (${o.ref})`, text: preparedText(prepared, l, place, o.ref) }, opt);
+    const r = await sendEmail(d.env, { from, to: [o.email], replyTo, subject: l ? `你的${place}签证申请已准备好（${o.ref}）` : `Your ${place} visa application is ready to send (${o.ref})`, text: preparedText(prepared, l, place, o.ref, tripAt(o.session, d.site)) }, opt);
     // an address that can't take mail is done trying: the page showed the application, and the team has it
     mailed = r.ok || r.status === 422;
   } else mailed = !!prepared && read && !o.email;

@@ -48,6 +48,7 @@ export const WORDS = {
     sendh: "Send {name}", sendh0: "Send your plan", pic: "Send the picture", savepic: "Save the picture", link: "Copy the link", copied: "Link copied", print: "Print the list", hold: "Press and hold the picture to send it.", close: "Close",
     text: "{name} is coming to {c}. Everything it takes to open:", texto: "{name} is open in {c}. Everything it took:", text0: "Everything it takes to open {a} {k} in {c}:",
     wall: ["Coming soon", "to {c}"], wallm: ["Opening in {M}", "{c}, {y}"], wallo: ["Now open", "in {c}"], foot: "Every permit, in order, free", footsite: "placetta.com/plan",
+    any: "Need another license?", anyp: "{n} more for {p}, from the government's own lists. Look one up by name.", anyL: "Look up a license by name", anyq: "Valet, kennel, tanning, food truck", anyo: "Its official page", anyg: "Have Odelia get it", anyw: "Its official page says who needs it. Read it first.", any0: "Nothing called {q} on those lists. Try another word for it.", anyf1: "It has a fee.", anyt: "Takes {t}.", any_day: "day", any_week: "week", any_month: "month", any_year: "year", any_to: " to ",
     src: "Filings and fees come from each agency's own page, read by {d}. Check it before you file.", guide: "Read the full guide", fail: "The list didn't load.", again: "Try again", day: "{M} {d}",
     call: { "importer-ecommerce": "import business", "warehouse-3pl": "warehouse", "consumer-products-brand": "consumer brand", "medical-device-importer": "medical device business", "light-manufacturing": "factory", "furniture-importer": "furniture import business", "furniture-maker": "furniture workshop" },
   },
@@ -71,6 +72,7 @@ export const WORDS = {
     sendh: "发送{name}", sendh0: "发送计划", pic: "发送图片", savepic: "保存图片", link: "复制链接", copied: "链接已复制", print: "打印清单", hold: "长按图片，发给朋友或保存。", close: "关闭",
     text: "{name}即将在{c}开业。开店要办的每一项都在这里：", texto: "{name}在{c}开业了。开店要办的每一项都在这里：", text0: "在{c}开{k}，要办的每一项都在这里：",
     wall: ["即将开业", "{c}"], wallm: ["{m}月开业", "{c}，{y}"], wallo: ["开业了", "{c}"], foot: "开店要办的每一项，免费列好", footsite: "长按识别二维码，打开这份计划",
+    any: "还需要别的执照？", anyp: "{p}的政府官方名录里还有 {n} 项，输入名称即可查找。", anyL: "按名称查找执照", anyq: "餐车、按摩、短租、代客泊车", anyo: "官方页面", anyg: "交给 Odelia 办理", anyw: "谁需要办，请先看官方页面。", any0: "名录里没有找到“{q}”，换个说法试试。", anyf1: "需缴费。", anyt: "约需 {t}。", any_day: "天", any_week: "周", any_month: "个月", any_year: "年", any_to: "至 ",
     src: "申请和费用均来自各机构官网，最近核对于{d}。提交前请再次确认。", guide: "阅读完整指南", fail: "清单没有加载出来。", again: "重试", day: "{m} 月 {d} 日",
     call: { "importer-ecommerce": "进口公司", "warehouse-3pl": "仓库", "consumer-products-brand": "消费品品牌", "medical-device-importer": "医疗器械公司", "light-manufacturing": "工厂", "furniture-importer": "家具进口公司", "furniture-maker": "家具工厂" },
   },
@@ -103,7 +105,8 @@ export function planBody(l, { leads, kinds, cities, papers, hant = false }) {
 <div class="pn-acts"><button type="button" class="gv-btn" data-once="" hidden>${w.oncego}</button><a class="gv-btn gv-ghost pn-hire" data-hire data-offer href="/start?lang=${l}${hant ? "#script=hant" : ""}">${w.offer}</a></div>
 </aside>
 <section class="pn-list" data-list hidden aria-labelledby="pn-lh"><div class="pn-once" data-oncec hidden><img src="/media/plan/once.webp" alt="" width="300" height="232" loading="lazy" decoding="async"><div><h2>${w.once}</h2><p data-oncep></p><button type="button" class="gv-btn" data-once="">${w.oncego}</button></div></div><header><h2 id="pn-lh">${w.list}</h2><p data-count role="status"></p></header><ol data-rows></ol><h3 class="pn-after" data-after hidden>${w.after}</h3><ol data-later hidden></ol>
-<p class="pn-src" data-src></p></section>
+<p class="pn-src" data-src></p>
+<div class="pn-any" data-any hidden><h2>${w.any}</h2><p data-anyp></p><label class="pn-find"><span class="gv-sr">${w.anyL}</span><input data-anyq placeholder="${w.anyq}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label><ol data-anyr></ol><p class="pn-src" data-anyn role="status" hidden></p></div></section>
 <section class="pn-end" data-end hidden>
 <div class="pn-offer"><h2 data-offer>${w.offer}</h2><p data-offerp>${w.offerp}</p><a class="gv-btn" data-hire data-offer href="/start?lang=${l}${hant ? "#script=hant" : ""}">${w.offer}</a><small>${w.price}</small></div>
 <form class="pn-keep" data-keep novalidate><h2>${w.keep}</h2><p>${w.keepp}</p><div class="pn-kr"><label><span class="gv-sr">${w.keepL}</span><input data-contact placeholder="${w.keepL}" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="160" enterkeyhint="send"></label><button type="submit" class="gv-btn gv-ghost">${w.keepb}</button></div><p class="pn-said" data-said role="status" hidden></p></form>

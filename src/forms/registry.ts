@@ -1,4 +1,5 @@
 import TIMES from "./times.json";
+import { scoreAmong } from "../licenses/pages";
 import { B, type Bi } from "../bi";
 import type { Level } from "../model";
 import { WORLD_FORMS, businessNamesOut, drop, placeTypos, unaccent, worldPlaces } from "./world";
@@ -1141,11 +1142,13 @@ export function placeInfo(place: string) {
 const usFormAbroad = (f: OfficialForm, places: Where[]) => !places.includes("US") ? (!f.currency || f.currency === "USD")
   // and the other way: Delaware's code is Germany's ("DE"), so a Delaware address must not pick up Germany's forms
   : !!f.currency && f.currency !== "USD";
+/** Whether a form is one of a place's: filed under one of its codes, by its own country, and not where the city has its own. */
+export const appliesAt = (f: OfficialForm, places: Where[]) => places.includes(f.where) && !(f.except ?? []).some(x => places.includes(x)) && !usFormAbroad(f, places);
 
 /** The forms an opening needs, in the order they're filed. */
 export function formsFor(o: { segment: Segment; where: string; needs?: Needs }): OfficialForm[] {
   const places = placesOf(o.where), have = o.needs ?? {};
-  return FORMS.filter(f => places.includes(f.where) && !(f.except ?? []).some(x => places.includes(x)) && !usFormAbroad(f, places) && f.segments.includes(o.segment)
+  return FORMS.filter(f => appliesAt(f, places) && f.segments.includes(o.segment)
     && Object.keys({ ...f.needs, ...f.needsBy?.[o.segment] }).every(k => needMet(f, k as keyof Needs, have)) && (!f.anyOf?.length || f.anyOf.some(k => needMet(f, k, have))) && !(f.unless ?? []).some(k => have[k]))
     .sort((a, b) => (formsEntity(a) ? 5 : a.order) - (formsEntity(b) ? 5 : b.order));
 }
@@ -1165,12 +1168,24 @@ export function formsEntity(f: OfficialForm): boolean {
 }
 
 /** Search the library: by words in the form number, title or agency, and by place and segment. */
-export function searchForms(q: { text?: string; where?: string; segment?: Segment }): OfficialForm[] {
+/** The forms a search names. Every word on the form is the sure answer; when no form says every word, the everyday name is
+    read for what the agencies call it (src/licenses/pages.ts): "liquor license" in Houston is the commission's application
+    for a mixed beverage permit, and until 2026-12-26 it found nothing. doing: what the business is, when it is known. */
+export function searchForms(q: { text?: string; where?: string; segment?: Segment; doing?: string }): OfficialForm[] {
   const places = q.where ? placesOf(q.where) : null;
   const words = (q.text ?? "").toLowerCase().split(/\s+/).filter(w => w.length > 1);
-  return FORMS.filter(f => (!places || (places.includes(f.where) && !usFormAbroad(f, places))) && (!q.segment || f.segments.includes(q.segment))
-    && words.every(w => `${f.form} ${f.title.en} ${f.title.zh} ${f.agency.en} ${f.agency.zh} ${f.id}`.toLowerCase().includes(w)))
-    .sort((a, b) => a.order - b.order);
+  const here = FORMS.filter(f => (!places || appliesAt(f, places)) && (!q.segment || f.segments.includes(q.segment))).sort((a, b) => a.order - b.order);
+  // An agency's name says who, not what: the Bureau of Alcohol, Tobacco, Firearms and Explosives gives no tobacco license,
+  // so what is asked for has to be on the form itself, or be the agency's short name ("TTB", "CDPH").
+  const own = (f: OfficialForm) => `${f.form} ${f.title.en} ${f.title.zh} ${f.id}`.toLowerCase(), short = (f: OfficialForm) => (f.agency.en.match(/\b[A-Z]{2,}\b/g) ?? []).join(" ").toLowerCase();
+  const sure = here.filter(f => words.every(w => `${own(f)} ${f.agency.en} ${f.agency.zh}`.toLowerCase().includes(w)) && words.some(w => !/^(?:licen[cs]es?|permits?|registrations?|certificates?|applications?|forms?)$/.test(w) && (own(f).includes(w) || short(f).includes(w))));
+  if (!words.length || (sure.length && /\d/.test(q.text!))) return sure;   // a form's own number is looked for as it is written
+  // The nearest first. Every word being somewhere on a form is no order: "form an LLC" is in "Professional LLC formation
+  // (Articles of Organization)" and not in New York's own "Articles of Organization (New York LLC)".
+  const nation = q.where ? placeInfo(q.where).country : undefined;   // the state's and the city's come before the country's
+  const near = scoreAmong(here, f => ({ en: f.title.en, zh: f.title.zh, also: `${f.form} ${f.agency.en} ${f.plain?.en ?? ""}`, own: f.where !== nation }), q.text!, sure.length ? 40 : 8, q.doing, q.where);
+  const bar = near.find(x => sure.includes(x.x))?.k ?? 0, first = near.filter(x => !sure.length || sure.includes(x.x) || x.k > bar).map(x => x.x);
+  return [...first, ...sure.filter(f => !first.includes(f))];
 }
 
 export const METHOD: Record<Method, Bi> = {

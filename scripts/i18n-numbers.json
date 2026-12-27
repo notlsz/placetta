@@ -1,0 +1,22 @@
+[
+ ["Call 911 now.", "今すぐ119番に通報してください。", false],
+ ["Call 911 now.", "Llame al 911 ahora mismo.", true],
+ ["$378 an hour", "시간당 508,000원", false],
+ ["$378 an hour", "시간당 $378", true],
+ ["500 feet", "150 mètres", false],
+ ["Upgrading 120 miles of transmission lines.", "Opgraderer 190 km transmissionsledninger.", false],
+ ["$20,000 to $75,000", "Masu hanzarta takardu", false],
+ ["Trusted by 31,000+ companies since 2016", "Seit 2016 vertrauen uns über 31.000 Unternehmen", true],
+ ["Trusted by 31,000+ companies since 2016", "Plus de 31 000 entreprises depuis 2016", true],
+ ["spent $100,000 on permits", "অনুমতিতে $১,০০,০০০ খরচ হয়েছে", true],
+ ["Placetta raises $350 million", "3億5,000万ドルを調達", true],
+ ["We got our approvals 5 months sooner", "fünf Monate früher", true],
+ ["Every year, by the 15th day of the 4th month", "في موعد أقصاه اليوم الخامس عشر من الشهر الرابع", true],
+ ["9:00 PM", "21 h 00", true],
+ ["9:00 PM", "9 h 00", true],
+ ["from 11pm", "ab 23 Uhr", true],
+ ["from 11pm", "ab 22 Uhr", false],
+ ["Last updated: December 9, 2026", "อัปเดตล่าสุด: 9 ธันวาคม 2569", true],
+ ["{0} of 27 approved", "27 件中 {0} 件承認済み", true],
+ ["{0} of 27 approved", "72 件中 {0} 件承認済み", false]
+]

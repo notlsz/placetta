@@ -2,6 +2,7 @@ import { cleanPlaceName } from "./appWords";
 import type { Bi } from "./bi";
 import type { FoundPlace, Workspace } from "./model";
 import { premisesValue } from "./premisesLine";
+import { hasLineRead, readLineValue } from "./forms/lineReads";
 
 /* What a connected app's record means for licenses. A generic connector (Claude's, ChatGPT's, Zapier's) hands the model a
    location or a company record and leaves it there; it doesn't know that a store's address is the address on its health
@@ -214,7 +215,7 @@ export function awayLines(w: Pick<Workspace, "stores" | "apps"> & Partial<Pick<W
         const here = new RegExp(`(^| )${flat(home.num)} ([nsew] )?${flat(home.street)}( |$)`).test(flat(addrKey(v))) && (!home.zip || !c.zip || home.zip === c.zip);
         if (here || seen.has(key) || (s.addressApp && samePlace(v, s.addressApp.value)) || (s.contactKept ?? []).includes(key)) continue;
         seen.add(key);
-        out.push({ application: a.id, field: f.id, line: label.replace(/^line [\w.-]+:\s*/i, ""), says: v, store: { id: s.id, name: s.name, address: s.address }, whole: !MORE_THAN_PLACE(label), ...(MORE_THAN_PLACE(label) && (asIs = premisesValue(label, { name: tradeName(w), address: s.address, phone: s.phone })) ? { as: asIs } : {}), at: OPEN.has(a.status) ? "open" : a.status === "ready" ? "ready" : "filed" });
+        out.push({ application: a.id, field: f.id, line: label.replace(/^line [\w.-]+:\s*/i, ""), says: v, store: { id: s.id, name: s.name, address: s.address }, whole: !MORE_THAN_PLACE(label), ...(MORE_THAN_PLACE(label) && (asIs = wholeLine(w, a, f, s)) ? { as: asIs } : {}), at: OPEN.has(a.status) ? "open" : a.status === "ready" ? "ready" : "filed" });
       }
     }
   }
@@ -274,7 +275,7 @@ export function keptKey(what: "phone" | "hours" | "address", source: string, val
  *  record: with the app's name and words when `facts` says the app gave it, "From Stores" otherwise. `only`: just these
  *  applications (one prepare_application made). An address the app disputes (a "check" fact) fills nothing; `appOnly`:
  *  only what the app said fills a line. Pure. */
-export function storeLines(w: Workspace, only?: Set<string>, facts: Fact[] = [], appOnly = false): { ws: Workspace; filled: Filled[] } {
+export function storeLines(w: Workspace, only?: Set<string>, facts: Fact[] = [], appOnly = false, today = new Date().toISOString().slice(0, 10)): { ws: Workspace; filled: Filled[] } {
   const filled: Filled[] = [];
   const stores = w.stores ?? [];
   const one = stores.length === 1, owned = new Set(stores.flatMap(s => s.apps ?? []));
@@ -298,12 +299,14 @@ export function storeLines(w: Workspace, only?: Set<string>, facts: Fact[] = [],
       // before the phone rule, which would put the phone alone in "Establishment name, street address, city + zip, phone"
       if (storeLine(f) && MORE_THAN_PLACE(label)) {
         const ad = said("store_address"), ph = said("store_phone");
-        const v = premisesValue(label, { name: tradeName(w), address: st.address, phone: st.phone });
+        // a line the agency's own instructions read part by part (item 111) is all Context's: never on an app's say-so alone
+        if (hasLineRead(a.official, f.id) && appOnly) return f;
+        const v = wholeLine(w, a, f, st, today);
         const fact = [ad, ph].find(x => x && x.status !== "check");
         if (!v || ad?.status === "check" || ph?.status === "check" || (appOnly && !fact)) return f;
         changed = true;
         filled.push({ store: st.name.en, what: "line", application: a.name.en, line: label, value: v, source: fact?.source ?? "Stores" });
-        return { ...f, value: v, from: fact ? { en: `From ${fact.source}`, zh: `来自 ${fact.source}` } : { en: "From Stores", zh: "来自门店" } };
+        return { ...f, value: v, from: fact ? { en: `From ${fact.source}`, zh: `来自 ${fact.source}` } : hasLineRead(a.official, f.id) ? { en: "From Stores and Context", zh: "来自门店和资料" } : { en: "From Stores", zh: "来自门店" } };
       }
       if (PHONE_LINE.test(label) && !notStorePhoneLine(label)) return take("store_phone", st.phone) ?? f;
       if (HOURS_LINE.test(label) && !notStoreHoursLine(label)) return take("store_hours", st.hours) ?? f;
@@ -313,6 +316,19 @@ export function storeLines(w: Workspace, only?: Set<string>, facts: Fact[] = [],
     return changed ? { ...a, fields } : a;
   });
   return { ws: { ...w, apps }, filled };
+}
+
+/** A premises line that asks for more than the address, whole from the record in its own order, or null (item 96). A line
+ *  whose agency's instructions say what each of its parts is (src/forms/lineReads.ts, item 111) is read by them: the
+ *  store's address and county, the legal name on file, the DBA and the business email, or nothing. */
+export function wholeLine(w: Partial<Pick<Workspace, "facts" | "business" | "entities">>, a: { official?: string }, f: { id: string; label: { en: string } }, st: { address: string; phone?: string }, today = new Date().toISOString().slice(0, 10)): string | null {
+  if (hasLineRead(a.official, f.id)) {
+    const fact = (re: RegExp) => String((w.facts ?? []).find(x => re.test(x.label.en) && String(x.value.en ?? "").trim())?.value.en ?? "").trim();
+    const ents = w.entities ?? [];
+    const legal = fact(/^legal (business )?name$|^company name$/i) || (ents.length === 1 ? String(ents[0].name ?? "").trim() : "");
+    return readLineValue(a.official, f.id, { address: st.address, legal, dba: fact(/^(dba|trade name|assumed name)\b/i), email: fact(/^(business |contact )?e-?mail/i) }, today);
+  }
+  return premisesValue(f.label.en, { name: tradeName(w), address: st.address, phone: st.phone });
 }
 
 /** The name the store trades under, as Context keeps it (a DBA, trade name or brand fact), else the business's name:

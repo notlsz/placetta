@@ -5,6 +5,8 @@
 
    What the plan holds is in its address (planLink.ts), so the address bar, the Back button, a bookmark and a friend all have
    the same plan. The picture is front.ts's. Every word is the page's own (data-w): no Chinese is written in this file. */
+import MORE from "../licenses/cityCounts.json";
+import type { AnyBox, At, Want } from "./anyPlace";
 import { qrMatrix } from "../qr.ts";
 import { poster, square, PIECES, type Foot, type Look } from "./front.ts";
 import { an, cityIn, down, frontOf, inHant, lineOf, monthSay, months, read, short, SIGNS, tidyName, write, type City, type Country, type Plan, type Row } from "./planLink.ts";
@@ -187,8 +189,18 @@ function start(R: HTMLElement): void {
     $("[data-sub]").textContent = all ? w.allp : put(city!.partial ? w.part : free === n ? w.subfree : sum ? (more ? w.sub : w.subf) : more ? w.subv : w.subn, { n, g: g.k, f: sum, c: cityName() }); document.querySelector("[data-bar-n]")!.textContent = s;
     // with everything done there is nothing left to file, and every permit still renews
     for (const o of R.querySelectorAll("[data-offer]")) o.textContent = all ? w.renew : w.offer; $("[data-offerp]").textContent = all ? w.renewp : w.offerp; };
+  /* any other license that place issues, by name: any.ts, asked for when somebody reaches for the box. Having Odelia get one is having Odelia, with that one asked for */
+  const another = ((): ((x: At & { shown: string }) => void) => {
+    const box = $<HTMLElement>("[data-any]"), q = $<HTMLInputElement>("[data-anyq]"), list = $<HTMLElement>("[data-anyr]"), note = $<HTMLElement>("[data-anyn]"); let at: At = { slug: "", city: "", country: "", state: "" }, got: Promise<AnyBox> | null = null, t = 0, n = 0;
+    const load = () => (got ??= new Promise<AnyBox>((ok, no) => { const s = document.createElement("script"); s.src = "/any.js"; s.onload = () => { const b = (window as { placettaAny?: AnyBox }).placettaAny; if (b) ok(b); else no(new Error("any")); }; s.onerror = () => { got = null; s.remove(); no(new Error("any")); }; document.head.append(s); }));
+    const want = (x: Want) => { const was = ((): Want[] => { try { return JSON.parse(store.get("placetta-want") ?? "[]") as Want[]; } catch { return []; } })(); store.set("placetta-want", JSON.stringify([x, ...was.filter((y) => y.n !== x.n)].slice(0, 6))); track("plan_any_get", {}); hire(); return $<HTMLAnchorElement>("[data-hire]").href; };
+    const look = () => load().then((b) => b.look({ q, list, note, at: () => at, doing: P.kind, w, zh, hant, esc, want })).then((k) => { n = k; }).catch(() => undefined);
+    q.addEventListener("focus", () => { void look(); }); q.addEventListener("input", () => { clearTimeout(t); t = window.setTimeout(() => { void look(); }, 140); });
+    q.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); void look(); } }); q.addEventListener("change", () => { if (q.value.trim()) track("plan_any", { found: n }); });
+    return (x) => { const has = (MORE as Record<string, number>)[x.slug] ?? 0; if (x.slug !== at.slug) { q.value = ""; list.innerHTML = ""; note.hidden = true; } at = x; box.hidden = !has; if (has) $("[data-anyp]").textContent = put(w.anyp, { n: has.toLocaleString("en-US"), p: x.shown }); };
+  })();
   function draw(): void {
-    const g = plan(), k = kindOf(), c = cityOf(); if (!g || !k || !c || !city) return; heading();
+    const g = plan(), k = kindOf(), c = cityOf(); if (!g || !k || !c || !city) return; heading(); another({ slug: c[0], city: c[1], country: c[5], state: c[7], shown: c[1 + l] as string });
     const [, m, d] = city.d.split("-").map(Number), day = put(w.day, { M: ws.mon ? ws.mon[m - 1] : "", m, d }); $("[data-src]").innerHTML = `${esc(put(w.src, { d: day }))} <a href="${esc(g.u[l])}">${esc(w.guide)}</a>`;
     drawRows(); drawMine(); drawGuest(); drawOnce(); document.title = `${P.name.trim() ? P.name.trim() + ", " : ""}${put(zh ? w.h : `${cap(kindName())} in {c}`, { a: "", k: kindName(), c: cityName() })} | Placetta`;
     const go = `/start?kind=${P.kind}&city=${P.city}&lang=${zh ? "zh" : "en"}${hant ? "#script=hant" : ""}`; for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-hire]")) a.href = go;

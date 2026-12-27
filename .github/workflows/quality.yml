@@ -81,6 +81,23 @@ jobs:
 
           $body"
           if [ -n "$n" ]; then gh issue comment "$n" -R "$GITHUB_REPOSITORY" -b "$body"; else gh issue create -R "$GITHUB_REPOSITORY" -t "Forms the agencies revised" -b "$body"; fi
+      # Every link a customer can press on a filing, once a week (scripts/forms-links.mts): an agency that moves its site takes
+      # the page with it. One issue lists the dead ones; it closes when none is left.
+      - name: The "Links that died" issue
+        if: always()
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ github.token }}", RUN_URL: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" }
+        run: |
+          [ "$(date -u +%u)" = 7 ] || exit 0
+          npm run -s forms:links -- --json || true
+          [ -f forms-links.json ] || exit 0
+          body=$(node -e 'console.log(require("./forms-links.json").map(x=>"- **"+x.ids.join(", ")+"**: "+x.why+"\n  "+x.url).join("\n").slice(0,60000))')
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "Links that died in:title" --json number -q '.[0].number' || true)
+          if [ -z "$body" ]; then [ -n "$n" ] && gh issue close "$n" -R "$GITHUB_REPOSITORY" -c "Every link opens again: $RUN_URL"; exit 0; fi
+          body="These filings open on a page that isn't there any more ($RUN_URL). Find the agency's new address, put it in the library with the day it was read, and run \`npm run forms:links <id>\`.
+
+          $body"
+          if [ -n "$n" ]; then gh issue comment "$n" -R "$GITHUB_REPOSITORY" -b "$body"; else gh issue create -R "$GITHUB_REPOSITORY" -t "Links that died" -b "$body"; fi
       # Registry proposals from research (src/licenses/propose.ts): agency sentences Odelia read for licences in places
       # the library doesn't hold, which the library doesn't cite yet. One issue lists them for the fixing task
       # (docs/FLOW-RUNS.md) to re-read, prove and add; it closes when none is left. Read only.

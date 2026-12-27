@@ -44,16 +44,17 @@ def tree(x, y, s=1.0, c=FOAM, seed=0):
 def hedge(x, y, w, d, h=.26): o = box((w, d, h), (x, y, h / 2), pl(FOAM, .95), .05); t = bpy.data.textures.new("h", "CLOUDS"); t.noise_scale = .1; o.modifiers.new("s", "SUBSURF").render_levels = 4; o.modifiers["s"].subdivision_type = "SIMPLE"; m = o.modifiers.new("d", "DISPLACE"); m.texture = t; m.strength = .05; m.texture_coords = "GLOBAL"; return o
 
 
-def figure(at, turn=0, h=.74, c=INK, walk=0, hold=None, arm=None, coat=False, bag=None):
-    """Somebody, at the model's scale: seven heads tall, no face. walk: the length of the step; arm: a hand's place; hold: what is in it."""
-    k = h / 1.72; m = pl(c, .7)
+def figure(at, turn=0, h=.74, c=INK, walk=0, hold=None, arm=None, coat=False, bag=None, legs=None, head=None, gloves=None):
+    """Somebody, at the model's scale: seven heads tall, no face. walk: the length of the step; arm: a hand's place; hold: what is in it.
+    legs, head, gloves: their colors, where they aren't the rest's."""
+    k = h / 1.72; m = pl(c, .7); ml, mh, mg = [pl(x, .7) if x else m for x in (legs, head, gloves)]
     def f():
         hip, sh, w = .90 * k, 1.42 * k, .085 * k
-        for s in (-1, 1): foot = (s * .085 * k, s * walk * k - .02 * k, .05 * k); knee = (s * .088 * k, s * walk * .35 * k - .035 * k * bool(walk), .48 * k); tube([(s * .075 * k, 0, hip), knee, foot], .062 * k, m); ball(.07 * k, (foot[0], foot[1] - .06 * k, .035 * k), m, (.85, 1.7, .5))
+        for s in (-1, 1): foot = (s * .085 * k, s * walk * k - .02 * k, .05 * k); knee = (s * .088 * k, s * walk * .35 * k - .035 * k * bool(walk), .48 * k); tube([(s * .075 * k, 0, hip), knee, foot], .062 * k, ml); ball(.07 * k, (foot[0], foot[1] - .06 * k, .035 * k), ml, (.85, 1.7, .5))
         lathe(curve([(0, (.62 if coat else .84) * k), ((.19 if coat else .145) * k, (.64 if coat else .86) * k), (.150 * k, 1.05 * k), (.165 * k, 1.27 * k), (.150 * k, 1.42 * k), (.05 * k, 1.47 * k), (.045 * k, 1.53 * k), (0, 1.54 * k)]), m=m, n=48).scale = (1.12, .74, 1)
-        ball(.105 * k, (0, -.012 * k, 1.625 * k), m, (.88, 1, 1.13))
+        ball(.105 * k, (0, -.012 * k, 1.625 * k), mh, (.88, 1, 1.13)); head and cyl(.047 * k, .09 * k, (0, 0, 1.50 * k), mh, .004)
         hands = arm or ((.23 * k, .03 * k - walk * .45 * k, .84 * k), (-.23 * k, .03 * k + walk * .45 * k, .84 * k))
-        for s, p in zip((1, -1), hands): a = Vector((s * .178 * k, 0, 1.38 * k)); p = Vector(p); mid = (a + p) / 2 + Vector((s * .05 * k, .05 * k, 0)); tube([tuple(a), tuple(mid), tuple(p)], .045 * k, m); ball(.048 * k, tuple(p), m)
+        for s, p in zip((1, -1), hands): a = Vector((s * .178 * k, 0, 1.38 * k)); p = Vector(p); mid = (a + p) / 2 + Vector((s * .05 * k, .05 * k, 0)); tube([tuple(a), tuple(mid), tuple(p)], .045 * k, m); ball(.048 * k, tuple(p), mg)
         if bag: box((.13 * k, .30 * k, .24 * k), (.27 * k, 0, .70 * k), pl(bag, .7), .02 * k)
         if hold: hold(k)
     group(f, at, (0, 0, turn))

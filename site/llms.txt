@@ -20,6 +20,7 @@ Free license guides: 171 cities in 29 countries (55 in the US), 25 kinds of busi
 - [About Placetta](https://www.placetta.com/about): the company, what it does, where it works and its prices
 - [How the guides are sourced and checked](https://www.placetta.com/editorial): the official-source rule
 - [What staff should do when an inspector walks in](https://www.placetta.com/door): the steps for a health, fire, building, labor, safety or alcohol inspector, immigration agents, the police, court papers or an emergency, each with the agency's own page, and a printable sign for the register that opens them on any phone in English, Spanish or Chinese
+- [You're the inspector](https://www.placetta.com/inspect): a free game, one restaurant kitchen a day with seven things wrong in it, found in a minute; every one breaks a real rule (FDA Food Code 2022, OSHA, Regulation (EC) 852/2004 in the EU and the UK), named with its page. In each of 44 places the restaurant is named after what people there say when something isn't quite right
 - [Measured results](https://www.placetta.com/stats): what Placetta's filings take, published once 20 real filings are behind a number
 - [License guides, city by city](https://www.placetta.com/guides/): every city, business and official form
 - [License renewal deadlines](https://www.placetta.com/guides/renewal-deadlines): the US licenses, registrations and yearly reports that fall due on a fixed day, by month, each with its agency's rule (as a calendar file: https://www.placetta.com/guides/renewal-deadlines.ics)

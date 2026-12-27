@@ -51,6 +51,15 @@
     chips.forEach(b => b.addEventListener("click", () => { inp.value = b.dataset.n; show(b.dataset.n); }));
     inp.addEventListener("input", () => show(inp.value));
   }
+  // the companies: a kind picked stands in its own colours, with one line on how it would partner
+  for (const g of document.querySelectorAll(".pt-kinds")) {
+    const chips = [...g.children], why = g.nextElementSibling, w = why.nextElementSibling;
+    g.addEventListener("click", e => { const b = e.target.closest("[data-kind]"); if (!b) return; const k = b.dataset.kind;
+      chips.forEach(c => c.setAttribute("aria-pressed", String(c === b))); why.textContent = b.dataset.say; w.classList.toggle("pick", !!k); for (const li of w.children) li.classList.toggle("on", !!k && li.dataset.k === k); });
+  }
+  /* near */
+for (const w of document.querySelectorAll("[data-cw]")) { const go = () => { for (const u of w.querySelectorAll("use[data-href]")) { u.setAttribute("href", u.dataset.href); u.removeAttribute("data-href"); } }; if (!("IntersectionObserver" in window)) { go(); continue; } new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); go(); } }, { rootMargin: "900px 0px" }).observe(w); }
+/* /near */
 })();
 /* a mistyped address is caught in its box (src/site/email-check.ts): asked for the first time someone steps into one */
 { const mail = e => { if (!e.target || e.target.type !== "email") return; document.removeEventListener("focusin", mail); const s = document.createElement("script"); s.src = "/email-check.js"; document.head.appendChild(s); };
