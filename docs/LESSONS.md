@@ -16720,6 +16720,19 @@ The fix: item 111 shipped (src/forms/lineReads.ts), its sentences read with curl
 Rule: before writing "the page could not be read", try the way the proofs are read (proof-read.py, curl through the proxy) and record
 what the page itself answered: a status, a bot wall, a not-found page. A tool's own refusal is the tool's, not the agency's.
 
+## 2026-12-26: three to five employees were 35, a floor was a suite, and Mr. Smith Jr. was Mr. Jr.
+What broke: the free forms (eb46c03) took each answer as the tidy example beside it. "3-5" people became 35 and 1200.5 square feet 12005, which
+picks a higher fee on Los Angeles County's plan check. "2nd Floor" went on every form as "Suite 2nd Floor", "Building B" as "Suite Building B".
+Singapore's "+65 6123 4567" became (656) 123-4567, an American number. "John Smith Jr." had the surname "Jr.", "Chen, Mei" the surname "Mei", and "Maria de la Cruz" the surname "Cruz", which a test of ours asked for; the
+PDF's first and last name boxes and the visa's surname read names the same way. And a street typed for Portland, Oregon crossed to a store in
+Portland, Maine, at the handover to an account.
+Why: every digit was kept and everything else thrown away, so two numbers became one; a unit was known by nine words; a number was American by
+its length alone; a surname was the last word; a town was matched without its state.
+The fix: `whole`, `tel` and UNIT_SAYS in src/once/facts.ts, src/personName.ts for every place that splits a name, and the state beside the town in
+src/once/hand.ts. The page says under the box when an answer isn't one number. A surname keeps its small words ("de la Cruz", "van der Berg"),
+the founder's word on 2026-12-26, and the old check now asks for it; "Minh Van Nguyen" is still Mr. Nguyen.
+Rule: never join the digits of what somebody typed. An answer that says two things, or something the form can't hold, is asked again, not
+squeezed into one that looks right.
 ## 2026-12-26: a word half written was measured as a word cut short, and main went red
 
 **What happened.** CI failed on the push that finished the sign: one check of 381, "Managing Member" cut on the paper in the first screen.

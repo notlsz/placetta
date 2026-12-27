@@ -20,6 +20,7 @@ import { runway, type RunwayItem } from "./runway";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, countryOf, handling, visaCountryName, visaRoutes, visitNeed, type Purpose, type VisaOption, type VisitNeed } from "./visas";
 import { visaFree } from "./visas/sell";
 import { FROM_SIGNUP, parseAddress, prefill, type Signup } from "./plan/prefill";
+import { personName } from "./personName";
 import { proofCurrent } from "./plan/ask";
 import { WORLD_COUNTRIES } from "./visas/countries";
 
@@ -160,12 +161,12 @@ function i129Fields(w: Workspace, form: OfficialForm, routeId: string, where: Vi
 /** An online visa application's lines (src/forms/visaPortals.ts): the passport number is written by the applicant on the
  *  portal's own page, and the name told in chat goes in as given. */
 function portalFields(form: OfficialForm, who: string, visit: boolean, from?: string): Field[] {
-  const told = B("You told me", "您告诉我的"), parts = who.split(/\s+/).filter(Boolean);
+  const told = B("You told me", "您告诉我的"), { given, family } = personName(who);
   return form.fields.map(f => {
     if (f.id === "vp_nationality" && from) return { id: f.id, label: f.label, value: visaCountryName(from).en.replace(/^the /, ""), from: FROM_PICK, confirm: true };
     if (f.id === "vp_passport") return { id: f.id, label: f.label, value: "By hand", from: B("The applicant writes it on the portal", "由申请人在官方网站上填写") };
-    if (f.id === "vp_given" && parts.length > 1) return { id: f.id, label: f.label, value: parts.slice(0, -1).join(" "), from: told, confirm: true };
-    if (f.id === "vp_surname" && parts.length) return { id: f.id, label: f.label, value: parts[parts.length - 1], from: told, confirm: true };
+    if (f.id === "vp_given" && given) return { id: f.id, label: f.label, value: given, from: told, confirm: true };
+    if (f.id === "vp_surname" && family) return { id: f.id, label: f.label, value: family, from: told, confirm: true };
     if (f.id === "vp_purpose" && !visit) return { id: f.id, label: f.label, value: "Business", from: B("A work trip", "因公出行"), confirm: true };
     return { id: f.id, label: f.label, value: "" };
   });
@@ -350,8 +351,8 @@ export function startItin(w: Workspace, o: { who?: string; renew?: boolean }, to
   const fields = blankLines(form);
   const put = (id: string, value: string, from: Bi, confirm = false) => { const f = fields.find(x => x.id === id); if (f && value) Object.assign(f, { value, from, ...(confirm ? { confirm } : {}) }); };
   put("app_type", o.renew ? "Renew an existing ITIN" : "Apply for a new ITIN", FROM_PICK);
-  const parts = /^[A-Za-z][A-Za-z.'-]*( [A-Za-z][A-Za-z.'-]*)+$/.test(who) ? who.split(" ") : [];
-  if (parts.length) { put("first_name", parts[0], told, true); put("last_name", parts[parts.length - 1], told, true); if (parts.length > 2) put("middle_name", parts.slice(1, -1).join(" "), told, true); }
+  const parts = /^[A-Za-z][A-Za-z.'-]*( [A-Za-z][A-Za-z.'-]*)+$/.test(who) ? personName(who) : null, firsts = parts?.given.split(" ") ?? [];
+  if (parts?.given) { put("first_name", firsts[0], told, true); put("last_name", parts.family, told, true); if (firsts.length > 1) put("middle_name", firsts.slice(1).join(" "), told, true); }
   put("id_number", HAND, FROM_SIGNER);
   if (o.renew) { put("prev_itin", "Yes", FROM_PICK); put("prev_number", HAND, FROM_SIGNER); }
   const checklist: CheckItem[] = [
