@@ -24,7 +24,21 @@
     hi: "सामान्य से ज़्यादा समय लग रहा है।|फिर से कोशिश करें", ar: "يستغرق هذا وقتًا أطول من المعتاد.|أعد المحاولة",
     ru: "Это дольше, чем обычно.|Повторить", tr: "Bu normalden uzun sürüyor.|Tekrar dene"
   };
-  var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var me = document.currentScript, get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  // signed in on this device: the frame of their workspace stands here at once, in the light they work in (index.html, #boot.in)
+  var signed = false;
+  try { for (var i = 0; i < localStorage.length; i++) if (/^sb-.+-auth-token$/.test(localStorage.key(i))) signed = true; } catch (e) { /* storage off */ }
+  if (signed && !/\/app\/(trust|proof|partner)\b/.test(location.pathname)) {
+    var dark = get("placetta-theme"); try { if (dark === "system") dark = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch (e) { /* as light */ }
+    boot.className = "in" + (dark === "dark" ? " night" : "") + (get("placetta-side-slim") === "1" ? " slim" : "");
+    boot.insertAdjacentHTML("beforeend", '<span class="bs"><u></u><u></u><u></u><u></u><u></u><u></u></span><span class="bm"><u></u><u></u><u></u><u></u></span>');
+    // and what a workspace opens with is asked for now, behind our first file: until 2026-12-27 it waited for that file to come
+    // and run, with the line to a phone standing idle meanwhile (scripts/fast-site.mjs partsOf writes the list)
+    var ask = function (rel, href, as) { var l = document.createElement("link"); l.rel = rel; if (as) { l.as = as; l.crossOrigin = "anonymous"; } l.href = href; l.fetchPriority = "low"; document.head.appendChild(l); };
+    var parts = ((me && me.getAttribute("data-parts")) || "").split(" "), sheet = document.querySelector("link[data-app-css]");
+    if (sheet) ask("preload", sheet.getAttribute("href"), "style");
+    for (var n = 0; n < parts.length; n++) if (parts[n]) ask("modulepreload", "/app/assets/" + parts[n]);
+  }
   var again = function () { location.reload(); };
   var once = function () { if (!root.firstChild) again(); };   // never a screen somebody can see
   var tries = 0, said = false;
@@ -41,6 +55,7 @@
     // under the mark, which stays where it was
     d.style.cssText = "position:absolute;left:24px;right:24px;top:calc(50% + 40px);text-align:center;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#0F1B33";
     p.style.cssText = "margin:0"; p.textContent = words[0];
+    if (signed) { var m = boot.querySelector(".bm"); if (m) m.style.visibility = "hidden"; if (/night/.test(boot.className)) d.style.color = "#fff"; }
     b.type = "button"; b.style.cssText = "margin:4px 0 0;min-height:44px;padding:0 16px;border:0;background:none;color:inherit;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:4px;cursor:pointer";
     b.textContent = words[1]; b.onclick = function () { try { sessionStorage.removeItem(KEY); } catch (e) { /* storage off */ } again(); };
     d.append(p, b); boot.removeAttribute("aria-hidden"); boot.append(d);

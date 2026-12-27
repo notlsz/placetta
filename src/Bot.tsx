@@ -1,3 +1,5 @@
+import { useHush } from "./quiet";
+import { seen } from "./seen";
 import { useEffect, useId, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { BotAvatar, type BotAvatarProps, type BotAvatarType } from "bot-avatars";
 import { BorderBeam } from "border-beam";
@@ -160,7 +162,9 @@ function Plush({ stand, onAnim, ...props }: BotAvatarProps & { size: number; "da
     if (hand.current) look();
     return () => cancelAnimationFrame(raf);
   }, []);
-  const bot = <Guard quiet fallback={<CloudSvg size={props.size ?? 64} />}><BotAvatar ref={ref} {...SOFT} {...props} style={touch ? SHOWN : { ...SHOWN, filter: `url(#${id})` }} /></Guard>;
+  // her canvas is drawn sixty times a second for whoever is there; with nobody there and nothing to do it rests as it stands
+  const hush = useHush();
+  const bot = <Guard quiet fallback={<CloudSvg size={props.size ?? 64} />}><BotAvatar ref={ref} {...SOFT} {...props} paused={props.paused || (hush && props.state !== "working")} style={touch ? SHOWN : { ...SHOWN, filter: `url(#${id})` }} /></Guard>;
   return (
     <>
       {!touch && <Edge id={id} size={props.size} dark={dark} />}
@@ -231,7 +235,7 @@ export function AgentBot({ size, busy, label = "Odelia", interactive = true, tas
     </>;
   }
   return (
-    <span className={"odelia-bot" + (busy ? " busy" : "") + (calm ? " calm" : "") + (focus ? " focus" : "") + (done ? " done" : "") + (touch && size >= SMALL ? " still" : "")} style={s}>
+    <span ref={seen} className={"odelia-bot" + (busy ? " busy" : "") + (calm ? " calm" : "") + (focus ? " focus" : "") + (done ? " done" : "") + (touch && size >= SMALL ? " still" : "")} style={s}>
       {busy && size >= GLOW && <Aura />}
       {size >= SMALL && <span ref={ground} className={"bot-ground" + (touch ? " float" : "")} aria-hidden="true" />}
       <span className="bot-body">{bot}</span>

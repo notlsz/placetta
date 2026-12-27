@@ -1,7 +1,6 @@
 /* The agency's form on its desk (src/SheetView.tsx). The page is laid out in the PDF's own points and moved by one
    transform, the camera; the ink is letters over it in the blue a form is filled in, the same as on the website's sheet. */
-.sv { position: relative; overflow: hidden; border-radius: 18px; background: #EDEEEB; isolation: isolate; contain: strict; }
-:root[data-theme="dark"] .sv { background: #14181D; }
+.sv { position: relative; overflow: hidden; border-radius: 18px; background: var(--stage); isolation: isolate; contain: strict; }
 .sv-page { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #fff; border-radius: 3px; box-shadow: 0 1px 2px rgba(20, 32, 50, .12), 0 14px 34px -12px rgba(20, 32, 50, .28); opacity: 0; transition: transform .72s cubic-bezier(.3, .1, .16, 1), opacity .3s ease; }
 .sv.on .sv-page { opacity: 1; }
 .sv-pic, .sv-pic > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 3px; }
@@ -32,8 +31,7 @@
 @media (max-width: 480px) { .sv { border-radius: 14px; } .sv-wait { left: 10px; right: 10px; top: 10px; } }
 @media (prefers-reduced-motion: reduce) { .sv-page { transition: opacity .2s ease; } .sv-lit { animation: none; } .sv-ink.new, .sv-tick.new { animation: none; } }
 /* the form to read through (SheetPages): the page itself scrolls, nothing moves by itself */
-.sp { position: relative; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; background: #EDEEEB; outline: 0; }
-:root[data-theme="dark"] .sp { background: #14181D; }
+.sp { position: relative; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; background: var(--stage); outline: 0; }
 .sp:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 .sp-page { position: relative; overflow: hidden; border-radius: 3px; background: #fff; box-shadow: 0 1px 2px rgba(20, 32, 50, .12), 0 14px 34px -14px rgba(20, 32, 50, .28); }
 .sp-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }

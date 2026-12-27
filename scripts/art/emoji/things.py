@@ -700,3 +700,38 @@ def report():
 
 
 T["report"] = (report, (-20, 14), .95, .78)
+
+
+# ---------------------------------------------------------------- the signed-in app's own (src/obs.ts)
+@thing("shopsign", (-24, 11))
+def shopsign():
+    W, I = mat("#A8683A", .4, "wood"), mat("ink", .35, coat=.4); box((.18, .62, 1.75), (-1.42, 0, 2.05), W, .05); rod((-1.36, 0, 2.66), (1.12, 0, 2.66), .055, I); ball(.105, (1.14, 0, 2.66), gold(.18))
+    tube([(-1.34, 0, 1.5), (-1.02, 0, 1.62), (-.86, 0, 2.1), (-.42, 0, 2.62)], .04, I); [(ring(.085, .024, (x, 0, 2.55), I, (90, 90, 0)), rod((x, 0, 2.48), (x, 0, 2.2), .024, I)) for x in (-.36, .84)]
+    plate(rrect(1.95, 1.5, .3), .2, (.24, 0, 1.44), gloss("#D9573F", .24), .05); plate(rrect(1.68, 1.23, .2), .24, (.24, 0, 1.44), gloss("cream", .3), .02)
+    def cup():
+        plate([(-.36, .2, .03), (.36, .2, .03), (.27, -.26, .13), (-.27, -.26, .13)], .06, (0, 0, 0), gloss("#7A4A2B", .28), .015); ring(.13, .042, (.4, 0, .03), gloss("#7A4A2B", .28), (90, 0, 0)); plate(rrect(.84, .07, .03), .06, (.02, 0, -.35), gloss("#7A4A2B", .28), .01)
+        [tube([(x, 0, .3), (x + .05, 0, .38), (x - .04, 0, .46), (x + .02, 0, .54)], .026, gloss("#7A4A2B", .28)) for x in (-.14, .1)]
+    group(cup, (.22, -.14, 1.38))
+
+
+@thing("umbrella", (-24, 13))
+def umbrella():
+    def all():
+        R, N, K = 1.5, 8, 10
+        for i in range(N):
+            vs, fs, a0, w = [], [], 2 * math.pi * i / N, 2 * math.pi / N
+            for t in range(K + 1):
+                q = t / K * rad(74); [vs.append((R * math.sin(q) * math.cos(a0 + w * u / K), R * math.sin(q) * math.sin(a0 + w * u / K), R * .86 * math.cos(q) + (.13 * math.sin(math.pi * u / K) * (t / K) ** 6) - .05 * math.sin(math.pi * u / K) * math.sin(math.pi * t / K))) for u in range(K + 1)]
+            for t in range(K): [fs.append((t * (K + 1) + u, (t + 1) * (K + 1) + u, (t + 1) * (K + 1) + u + 1, t * (K + 1) + u + 1)) for u in range(K)]
+            me = bpy.data.meshes.new("gore"); me.from_pydata(vs, [], fs); me.update(); o = bpy.data.objects.new("gore", me); bpy.context.scene.collection.objects.link(o); s = o.modifiers.new("thick", "SOLIDIFY"); s.thickness = .035; put(o, gloss("blue" if i % 2 else "white", .3), 0)
+        rod((0, 0, -1.55), (0, 0, 1.3), .05, steel(.2)); ball(.09, (0, 0, 1.4), gloss("blue", .3), (1, 1, 1.5)); tube([(0, 0, -1.3), (0, 0, -1.72), (.1, 0, -1.92), (.3, 0, -1.94), (.42, 0, -1.78), (.42, 0, -1.62)], .085, mat("#A8683A", .4, "wood"))
+    group(all, (0, 0, 2.05), (0, -24, 0))
+
+
+@thing("gear", (-26, 13))
+def gear():
+    def g(n, r, d, m, hole):
+        w = 2 * math.pi / n; pts = [(R * math.cos(w * i + a), R * math.sin(w * i + a)) for i in range(n) for a, R in ((-w * .31, r), (-w * .19, r + d), (w * .19, r + d), (w * .31, r))]
+        plate(pts, .42, (0, 0, 0), m, .06, holes=[round_poly(40, hole)]); ring(hole + .13, .05, (0, -.24, 0), m, (90, 0, 0))
+    group(lambda: g(9, .92, .27, gloss("blue", .26), .36), (-.28, 0, 1.22), (-8, 0, 0)); group(lambda: g(7, .46, .19, gloss("sun", .28), .17), (1.05, -.1, .72), (-8, 14, 0))
+

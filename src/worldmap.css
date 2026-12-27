@@ -15,7 +15,7 @@
 .wm-places button { box-shadow: inset 0 0 0 1px rgba(var(--e), .1); }
 .wm-places button:hover, .wm-layers button:hover { color: var(--ink); }
 .wm-places button[aria-pressed="true"] { background: var(--ink); box-shadow: none; color: var(--on-ink); }
-.wm-places em { font-style: normal; font-size: 12px; opacity: .65; }
+.wm-places em { font-style: normal; font-size: 12px; }
 .wm-layers button { padding: 0 8px; }
 .wm-layers button[aria-pressed="false"] { color: var(--ink3); }
 .wm-layers button[aria-pressed="false"] i { opacity: .3; }
@@ -230,3 +230,10 @@ html.carrying, html.carrying * { -webkit-user-select: none; user-select: none; }
   .wm-card:has(.wm-place-h) { position: relative; inset: auto; grid-area: 1 / 1; justify-self: end; align-self: start; max-height: none; overflow: visible; }
   .wm-card.left:has(.wm-place-h) { justify-self: start; }
 }
+/* a tap answers at once, and says it is looking until the city is known */
+.wm-wait { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.wm-wait i { height: 12px; border-radius: 6px; background: rgba(var(--e), .07); animation: wm-wait 1.4s ease-in-out infinite; }
+.wm-wait i:nth-child(2) { width: 72%; } .wm-wait i:nth-child(3) { width: 48%; }
+.wm-seek .wm-go { margin-top: 14px; }
+@keyframes wm-wait { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .wm-wait i { animation: none; } }

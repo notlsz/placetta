@@ -19,9 +19,9 @@ const FETCHED = ["hant.js", "vendor", "locale.js", "i18n"];
 
 const sources = dir => readdirSync(dir).flatMap(f => { const p = join(dir, f); return statSync(p).isDirectory() ? sources(p) : /\.tsx?$/.test(f) ? [p] : []; });
 
-/** The root paths the app's own code gives a script at run time: `s.src = "/snow.js"`. */
+/** The root paths the app's own code gives a script at run time: `s.src = "/snow.js"`, or siteFile("/snow.js") (src/siteFile.ts). */
 export function addedByApp(root) {
-  return [...new Set(sources(join(root, "src")).flatMap(f => [...readFileSync(f, "utf8").matchAll(/\.src\s*=\s*["'`]\/([^"'`/?#]+)/g)].map(m => m[1])))];
+  return [...new Set(sources(join(root, "src")).flatMap(f => [...readFileSync(f, "utf8").matchAll(/\.src\s*=\s*(?:siteFile\(\s*)?["'`]\/([^"'`/?#]+)/g)].map(m => m[1])))];
 }
 
 /** The top-level names under site/ to serve beside the app: files and folders. */

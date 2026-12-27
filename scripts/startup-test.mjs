@@ -29,4 +29,22 @@ ok(plan.size > 20 && !behind.length, "a visitor's plan brings nothing of the wor
 const after = Object.keys(outs).find(k => outs[k].entryPoint === "src/cloud/After.tsx"), got = new Set(), q = [after]; while (q.length) { const k = q.pop(); if (!k || got.has(k)) continue; got.add(k); for (const i of outs[k].imports) if (i.kind === "import-statement" && outs[i.path]) q.push(i.path); }
 const extra = Math.round([...got].filter(k => !seen.has(k)).reduce((n, k) => n + outs[k].bytes, 0) / 1024);
 ok(extra > 100 && extra <= 5900, `and adds ${extra} KB of code to the page (5,900 at most, most of it the forms library)`);
+// Settings, the Placetta team's queue and the terms wait behind their own doors: a workspace opens without them (2026-12-27: they were a fifth of its code)
+{
+  const go = [Object.keys(outs).find(k => outs[k].entryPoint === "src/App.tsx")], got = new Set(), src = new Set(); while (go.length) { const k = go.pop(); if (!k || got.has(k)) continue; got.add(k); for (const f of Object.keys(outs[k].inputs)) src.add(f); for (const i of outs[k].imports) if (i.kind === "import-statement" && outs[i.path]) go.push(i.path); }
+  const waits = ["src/Settings.tsx", "src/cloud/Ops.tsx", "src/cloud/OpsMore.tsx", "src/legal.ts"].filter(f => src.has(f));
+  ok(src.has("src/pages.tsx") && !waits.length, "a workspace opens without Settings, the team's queue and the terms", waits.join(", "));
+}
+// and what every start would work out again from the same lists is written into the app by its build (scripts/known.mjs), as it is
+// into Odelia's server: on a phone the lists of towns held the screen for a third of a second (docs/LESSONS.md, 2026-12-27)
+{
+  const { loadConfigFromFile } = await import("vite"), { known } = await import("./known.mjs"), root = new URL("..", import.meta.url).pathname;
+  const { config } = await loadConfigFromFile({ command: "build", mode: "production" }, "vite.config.ts", root, "error"), want = await known(root), names = Object.keys(want);
+  ok(names.length >= 3 && names.every(n => config.define?.[n] === want[n]), "the lists of countries and towns are worked out by the build, not by every phone", names.filter(n => config.define?.[n] !== want[n]).join(", "));
+  // what the forms library shares with the app's first file is in a file of its own (vite.config.ts KEPT), or the library is named
+  // anew with every version and everyone downloads it again
+  const groups = config.build.rolldownOptions.output.codeSplitting.groups, reach = (from, stop = () => false) => { const s = new Set(), g = [from]; while (g.length) { const f = g.pop(); if (s.has(f) || stop(f)) continue; s.add(f); for (const i of I[f]?.imports ?? []) if (i.kind === "import-statement") g.push(i.path); } return s; };
+  const lib = reach("src/forms/registry.ts"), firsts = [...reach("src/main.tsx")].filter(f => lib.has(f) && f.startsWith("src/")), loose = firsts.filter(f => !groups.some(g => g.test.test("/x/" + f)));
+  ok(firsts.length > 2 && !loose.length, "and what the forms library shares with the first file has a file of its own, so a new version doesn't send the library again", loose.join(", "));
+}
 console.log(bad ? `${bad} failed` : "all passed"); process.exit(bad ? 1 : 0);

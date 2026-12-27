@@ -1,51 +1,51 @@
 {
-  "home": "3373f597ac848c49",
-  "licenses": "395d560515cf0869",
+  "home": "94b6cd5545c07ca2",
+  "licenses": "1d1f8c34dcd56bc3",
   "report": "857b6783a92bafe1",
   "size": {
     "home-en.webp": [
       1280,
-      1046
+      1202
     ],
     "home-next-en.webp": [
       1280,
-      2092
+      2404
     ],
     "licenses-en.webp": [
       1280,
-      890
+      790
     ],
     "report-en.webp": [
       1520,
-      1100
+      1101
     ],
     "home-en-m.webp": [
       960,
-      1425
+      1625
     ],
     "home-next-en-m.webp": [
       960,
-      2850
+      3250
     ],
     "licenses-en-m.webp": [
       960,
-      1065
+      999
     ],
     "report-en-m.webp": [
       960,
-      1024
+      1026
     ],
     "home-zh.webp": [
       1280,
-      1044
+      1200
     ],
     "home-next-zh.webp": [
       1280,
-      2088
+      2400
     ],
     "licenses-zh.webp": [
       1280,
-      891
+      790
     ],
     "report-zh.webp": [
       1520,
@@ -53,15 +53,15 @@
     ],
     "home-zh-m.webp": [
       960,
-      1420
+      1620
     ],
     "home-next-zh-m.webp": [
       960,
-      2840
+      3240
     ],
     "licenses-zh-m.webp": [
       960,
-      1052
+      1000
     ],
     "report-zh-m.webp": [
       960,
@@ -69,15 +69,15 @@
     ],
     "home-hant.webp": [
       1280,
-      1044
+      1200
     ],
     "home-next-hant.webp": [
       1280,
-      2088
+      2400
     ],
     "licenses-hant.webp": [
       1280,
-      891
+      790
     ],
     "report-hant.webp": [
       1520,
@@ -85,15 +85,15 @@
     ],
     "home-hant-m.webp": [
       960,
-      1420
+      1620
     ],
     "home-next-hant-m.webp": [
       960,
-      2840
+      3240
     ],
     "licenses-hant-m.webp": [
       960,
-      1052
+      1000
     ],
     "report-hant-m.webp": [
       960,

@@ -313,3 +313,5 @@ needs no visa is still offered one. Each list below fixes that for its destinati
   outreach: never write to one of them, or about one of them, as if it were. On /partners the wall is by kind, and `#companies-en` opens it: a
   bank, a carrier or a software company can be sent there with the line that is about them. To watch: `wall_yours`, `partner_look` with
   `spacexsi`, `sap` and `yours`.
+- 2026-12-27: the home page's pictures of the app (site/img/feat) are taken again from the app as it is now: today's one thing on a phone, whole, and the
+  licenses each with its own object. For outreach that shows the product, use these and nothing older.
