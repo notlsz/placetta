@@ -16076,6 +16076,40 @@ write has already put a live connection in its place (`again`, scripts/sentinel-
 the run after three asks", "an answer with a status is the answer: asked once", "the hunt asks GitHub's reads again and its
 writes once".
 
+## 2026-12-26: 42,563 licenses, and a restaurant in Atlanta still found no liquor license (caught before it was live)
+What was wrong: the lists were finished, counted and checked by 112 questions, and "liquor license" found a federal label form in
+Houston, Atlanta and Seattle, and a drug treatment license in Philadelphia. Two causes. The total was the measure, and two in three
+were Australian; the 112 questions were asked where a list was known to be. And the forms library held Texas's application line by
+line and never said so: `searchForms` wanted every word to be on the form, whose title is "Texas alcohol permit". That had been so
+since the library had a search, and Odelia searches it with people's words.
+What was done: thirty kinds people ask for most, asked in every state's biggest city, of the library and the lists together: 479 of
+1,530 had their own answer first. The library now answers everyday names with the lists' own finder (850), and the states' own
+lists of occupations, their boards' pages and sixty cities' brought it to 1,291. The box on the free plan page searched the new lists
+alone, so it had the same hole the other way round: it reads the library too now. And "business license", the plainest question,
+found nothing there, because "business" and "license" were both on the list of words that say nothing.
+Rule: a total isn't coverage. Ask what people ask, everywhere it is sold, and count the answers; ask it of the thing the customer
+talks to, not of the part just built. A word that is a third of a file's names ("food") weighs less than the one that places it
+("truck"), and a stem shorter than five letters finds other words ("liquor" cut to "liqu" found a gas license).
+
+## 2026-12-26: "restaurant food permit" showed a restaurant the food factory's permit, and the test passed (caught before it was live)
+What was wrong: asked for a restaurant's permit, the box showed a plan review, a staff food card, a liquor license or a factory's
+permit first in 46 of the 55 US cities with a free plan, though the library held the right one in all 55. The test took any title
+with "food" and "permit" in it, in any of the library's first four places, and called that "first". And the same questions asked in
+Chinese, by the restaurant owners we sell to first, had their answer 52% of the time: "餐馆", "药店" and "开公司" had never been
+taught, and the "执照" left over counted as a word nobody found, which halved every score.
+What was done: what goes with a license (drawings, staff cards, renewals), what is another trade's (a factory, a warehouse, an
+importer) and what is on wheels or at home comes after the license itself, unless it is asked for. A question in Chinese is turned
+into the English one and read by the same rules, on the English title of a form too. Eleven cities' health departments were read for
+a page the lists lacked. First answer, strictly: 1,339 of 1,581 in English, 2,261 of 2,601 in Chinese, 55 of 55 for the restaurant.
+Rule: a test of "the first answer" looks at the first answer, and its pattern says what is wrong as well as what is right: write
+down the near miss (the factory's permit) and refuse it. Ask every question in both of the site's languages.
+
+## 2026-12-26: a check of the first screen read a sign that was still being written, and Odelia's server stood still for it
+What was wrong: `test:doors` measured the sign's words after a fixed wait. On a slower machine the last word was still going up, the
+check failed in CI on main at 23e78586b, and CI's failure held every server function back, with nothing wrong on the page.
+Rule: a check of something that moves waits for it to say it has finished, up to a limit, and only then looks. A fixed wait is a
+guess about the machine. (`seen` in `scripts/doors-test.mjs` waits until the pen has stopped, nine seconds at most.)
+
 ## 2026-12-26: a closing bracket's blank half read as a line cut (a check that held the push here and passed in CI)
 What was wrong: `test:plan-page` failed here on main and passed in CI: "/zh/plan at 320 ... text cut SMALL 香港特别行政区劳工处
 （《雇员补偿条例》）". The agency's name wrapped to two lines, and the second ended in "》）" with the last mark's square 4 px

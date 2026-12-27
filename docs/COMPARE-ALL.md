@@ -1612,7 +1612,7 @@ people pay; add many more of them, highest demand first, each done end to end.
 | --- | --- | --- |
 | The same form again | Each run starts over. Skydive and Claude Duet keep a recorded routine for one person | What one business approved is the next one's start: the third to file a form has 80.5% of what it already told us written, 99.3% of it right (`npm run test:molds`, 86 forms, made-up businesses) |
 | A portal they've never seen | They drive the person's browser, and can press Send | A button in the person's own browser types what they approved, on any agency's page: 85.5% of the answers, none wrong, in 0.1 seconds (`npm run test:fill-gym`). It never sends, signs or ticks a declaration |
-| Any license by name | They search the web each time | 42,563 from the governments' own lists, in 33 countries, found in 5 milliseconds, each with its official page (`npm run test:licenses`) |
+| Any license by name | They search the web each time | 50,585 from the governments' own lists, in 33 countries and every US state, found in 5 milliseconds, each with its official page (`npm run test:licenses`) |
 | What happens after the money | Nothing: none of them files | Every one of 1,482 filings and 125 visas on sale has a way to its end, walked in a test (`docs/PAID-WALK.md`) |
 
 Scored against what a customer needs, by our own measures:

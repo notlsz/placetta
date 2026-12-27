@@ -868,7 +868,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           // what it makes, imports or sells: bedding, cleaning products and germ-killing claims, meat, canned food (src/forms/states/products.ts)
           ...productNeeds(str(i.business) || get().business.en), ...(i.sells_bedding ? { bedding: true } : {}), ...(i.sells_cleaning_products ? { cleaning: true } : {}),
           ...(i.claims_to_kill_germs ? { antimicrobial: true } : {}), ...(i.imports_meat ? { meat: true } : {}), ...(i.canned_food ? { canned: true } : {}) };
-        const list: OfficialForm[] = str(i.search) ? searchForms({ text: str(i.search), where: str(i.place) || undefined }) : formsFor({ segment, where: place, needs });
+        const list: OfficialForm[] = str(i.search) ? searchForms({ text: str(i.search), where: str(i.place) || undefined, doing: str(i.business) || get().business.en }) : formsFor({ segment, where: place, needs });
         // a license asked for by name is looked up in its government's own list too (src/licenses/pages.ts)
         const also = str(i.search) ? licensesNamed(str(i.search), place, str(i.business) || undefined) : null;
         S("searching", L(`Finding the official forms for ${str(i.search) || place || "the business"}`, `查找${str(i.search) || place || "这家企业"}的官方表格`));

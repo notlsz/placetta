@@ -5,7 +5,7 @@ directories (Oregon, Minnesota, Singapore, Australia, France, the United Kingdom
   build.py <work folder> [--day 2026-12-26]"""
 import json, re, os, sys, glob, hashlib, collections, zipfile, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import read as C, parse as P, lists, registers
+import read as C, parse as P, lists, registers, labor
 WORK=sys.argv[1] if len(sys.argv)>1 else "."; ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..",".."); OUT=os.path.join(ROOT,"site","data","licenses")
 DAY="2026-12-26"
 CITY={"NYC":("New York City","NY"),"LA-CITY":("Los Angeles","CA"),"LAC":("Los Angeles County","CA"),"SF":("San Francisco","CA"),"SDG":("San Diego","CA"),"SJ":("San Jose","CA"),"OAK":("Oakland","CA"),"SAC":("Sacramento","CA"),"FRESNO":("Fresno","CA"),"LB":("Long Beach","CA"),"ANA":("Anaheim","CA"),"IRV":("Irvine","CA"),"CHI":("Chicago","IL"),"HOU":("Houston","TX"),"DAL":("Dallas","TX"),"AUS":("Austin","TX"),"SAT":("San Antonio","TX"),"FTW":("Fort Worth","TX"),"ELP":("El Paso","TX"),"PHX":("Phoenix","AZ"),"TUC":("Tucson","AZ"),"MESA":("Mesa","AZ"),"SCO":("Scottsdale","AZ"),"PHL":("Philadelphia","PA"),"PIT":("Pittsburgh","PA"),"BOS":("Boston","MA"),"CAM":("Cambridge","MA"),"SEA":("Seattle","WA"),"PDX":("Portland","OR"),"DEN":("Denver","CO"),"DC":("","DC"),"MIA":("Miami","FL"),"MDC":("Miami-Dade County","FL"),"ORL":("Orlando","FL"),"TPA":("Tampa","FL"),"JAX":("Jacksonville","FL"),"ATL":("Atlanta","GA"),"CLT":("Charlotte","NC"),"RAL":("Raleigh","NC"),"NSH":("Nashville","TN"),"MEM":("Memphis","TN"),"NOLA":("New Orleans","LA"),"LVG":("Las Vegas","NV"),"CLK":("Clark County","NV"),"MSP":("Minneapolis","MN"),"STP":("Saint Paul","MN"),"MKE":("Milwaukee","WI"),"DET":("Detroit","MI"),"CLE":("Cleveland","OH"),"COL":("Columbus","OH"),"CIN":("Cincinnati","OH"),"IND":("Indianapolis","IN"),"KCM":("Kansas City","MO"),"STL":("St. Louis","MO"),"OMA":("Omaha","NE"),"OKC":("Oklahoma City","OK"),"TUL":("Tulsa","OK"),"ABQ":("Albuquerque","NM"),"SLC":("Salt Lake City","UT"),"BOI":("Boise","ID"),"HNL":("Honolulu","HI"),"BAL":("Baltimore","MD"),"VAB":("Virginia Beach","VA"),"RIC":("Richmond","VA"),"LOU":("Louisville","KY")}
@@ -13,11 +13,12 @@ CITY={"NYC":("New York City","NY"),"LA-CITY":("Los Angeles","CA"),"LAC":("Los An
 SOURCE={"GB":"Contains public sector information licensed under the Open Government Licence v3.0.","FR":"Source: Entreprendre.Service-Public.fr (DILA), Licence Ouverte 2.0.",
  "JP":"Source: 行政手続等の棚卸調査結果 (Digital Agency of Japan, August 26, 2026, digital.go.jp/resources/procedures-survey-results), selected and edited by Placetta.",
  "TW":"Source: 公司行號及有限合夥營業項目代碼表 (Department of Commerce, Ministry of Economic Affairs).","CN":"Source: 北京市行政许可事项清单（2025年版）.","KR":"Source: Korean Law Information Center (law.go.kr).","BR":"Source: gov.br, CC BY-ND 3.0."}
+for _st in labor.ST.values(): SOURCE["US-"+_st]="Some of these are from the License Finder, CareerOneStop, U.S. Department of Labor."
 S=collections.defaultdict(lambda:{"rows":{} })
 # pages that name a license and aren't one: news, courses, renewals, bulletins, families
-NOTONE=re.compile(r"^(technical bulletin|new (application|online)|operating .* without|county clerk forms|renovar|renovaci|realizar el tr|actualiz|presentar |solicitar modificac|modific|baja |lupa- ja kortti|permit extension|county clerk|familieninformation|related |stand-?alone technical)|voranmeldung|lupaavaa|koulutu|startup|skyldighet|viagem para menor|kitaplatz|familiennachzug|electrodependient|fines adoptivos|citizens of|frequently asked|learn (more|how)|webinar|updated? (rules|process)|forms and documents",re.I)
+NOTONE=re.compile(r"^(technical bulletin|new (application|online)|operating .* without|county clerk forms|renovar|renovaci|realizar el tr|actualiz|presentar |solicitar modificac|modific|baja |lupa- ja kortti|permit extension|county clerk|familieninformation|related |stand-?alone technical)|voranmeldung|lupaavaa|koulutu|startup|skyldighet|viagem para menor|kitaplatz|familiennachzug|electrodependient|fines adoptivos|citizens of|frequently asked|learn (more|how|about)|^revocation|^business (&|and) licen[cs]es$|webinar|updated? (rules|process)|forms and documents",re.I)
 def add(shard,name,place,agency,url,says="",fee="",pdf="",apply="",en="",cite="",n=0,read=DAY,takes="",attach="",held=0):
-    name=re.sub(r"\s+"," ",name).strip(" .-–"); url=url.replace(":443/","/"); says="" if re.search(r"<|\\r|\\n|&[a-z]+;",says) else says
+    name=re.sub(r"\s+"," ",name).strip(" .-–"); name=re.sub(r"\bBusiness business license\b","business license",name); url=url.replace(":443/","/"); says="" if re.search(r"<|\\r|\\n|&[a-z]+;",says) else says
     if not name or not url.startswith("https://") or NOTONE.search(name): return
     k=(place.lower(),re.sub(r"[^\w]+"," ",name.lower()).strip()); had=S[shard]["rows"].get(k)
     if had and (bool(had[4]),-len(had[3]))>=(bool(says),-len(url)): return
@@ -58,6 +59,18 @@ def us():
         add("US-"+st,x["n"],city,ag,x["u"],x["s"],x["f"],x["p"],x["o"]); k+=1
     return k
 # --- Oregon's License Directory: every state license, with its fee, time and term
+OR_AB={"BCD":"Oregon Building Codes Division","DFR":"Oregon Division of Financial Regulation","DCBS":"Oregon Department of Consumer and Business Services","DHS":"Oregon Department of Human Services","ODHS":"Oregon Department of Human Services","ODOT":"Oregon Department of Transportation","OHA":"Oregon Health Authority","DPSST":"Oregon Department of Public Safety Standards and Training","BOLI":"Oregon Bureau of Labor and Industries","OSP Athletic Commission":"Oregon State Athletic Commission"}
+def oregon_agency(a):
+    """Who gives it, in full, and its city when a city does: the directory says "BCD", "Pharmacy, Board of" and "Lebanon"."""
+    a=re.sub(r"\s+"," ",a).strip()
+    if a in OR_AB: return OR_AB[a],""
+    m=re.match(r"^(.+), (?:(?:State|Oregon) )?(Department|Board|Bureau)(?: of)?( Licensed)?$",a)
+    if m: return f"Oregon {m.group(2)} of{m.group(3) or ''} {m.group(1)}",""
+    m=re.match(r"^(.+), Oregon(?: (Department|Board) of)?$",a)
+    if m: return (f"Oregon {m.group(2)} of {m.group(1)}" if m.group(2) else f"Oregon {m.group(1)}"),""
+    c=re.sub(r"^City of ","",a)
+    if c=="Oregon City" or not re.search(r"\b(department|board|commission|division|office|bureau|agency|authority|council|services?|program|osha|bar|police|state|oregon|protection|quality|statistics|transportation|conservation|commerce|county|osu)\b",c,re.I): return f"City of {c}",c
+    return a if re.search(r"Oregon|County|OSU",a) else f"Oregon {a}",""
 def oregon():
     n=0
     for i in range(1,1900):
@@ -78,7 +91,7 @@ def oregon():
         sent=[y for y in P.lines(desc) if len(y.split())>=5]; dur=" ".join(part("Duration",["Renewal Information"]))[:60]; pt=" ".join(part("Processing Time",["Prerequisites and Requirements"])[1:3])[:60] if "Processing Time" in L else ""
         says=next((y for y in sent if any(p.search(y) for _,p in P.NEED)), sent[0] if sent else "")
         A=C.links(got[1],"https://apps.oregon.gov/SOS/LicenseDirectory/"); pdf=next((u for t,u in A if re.search(r"\.pdf($|\?)",u,re.I) and u.startswith("https:")),""); app=next((u for t,u in A if re.search(r"online|apply",t,re.I) and u.startswith("https:") and "LicenseDirectory" not in u),"")
-        add("US-OR",name,"",agency.split(" - ")[0],f"https://apps.oregon.gov/SOS/LicenseDirectory/LicenseDetail/{i}",says,("Fee: "+", ".join(fees[:3])+(f". Lasts {dur}" if dur and dur!="None" else "")) if fees else "",pdf,app); n+=1
+        ag,town=oregon_agency(agency.split(" - ")[0]); add("US-OR",name,town,ag,f"https://apps.oregon.gov/SOS/LicenseDirectory/LicenseDetail/{i}",says,("Fee: "+", ".join(fees[:3])+(f". Lasts {dur}" if dur and dur!="None" else "")) if fees else "",pdf,app); n+=1
     return n
 def singapore():
     n=0; AG=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"sg-agencies.json")))
@@ -171,13 +184,16 @@ def asked_most():
     k=0
     for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"asked-most.txt")):
         if not l.strip() or l.startswith("#"): continue
-        w,n,a,u,st=l.rstrip("\n").split("|"); c,ct,e,b=C.get(u)
+        w,n,a,u,st=l.rstrip("\n").split("|")
+        city,s2=CITY.get(w) or ((w.split(":")[1],w.split(":")[0]) if ":" in w else ("",w))
+        if st=="~": add("US-"+s2,n,city,a,u); k+=1; continue
+        c,ct,e,b=C.get(u)
         if c!=200: print("  not open:",w,n,u); continue
-        L=[re.sub(r"\s+"," ",x) for x in P.lines(P.body_of(b)[1])]; t=C.clean(C.text(b)).lower(); key=[y[:5] for y in re.findall(r"[a-z]{4,}",re.sub(r"\(.*?\)","",n.lower())) if y not in P.STOP] or ["licen"]
+        L=[re.sub(r"\s+"," ",x) for x in P.lines(P.body_of(b)[1])]; t=C.clean(C.text(b)).lower(); key=[y[:5] for y in re.findall(r"[a-z]{4,}",re.sub(r"\(.*?\)","",n.lower())) if y not in P.STOP] or [y[:5] for y in re.findall(r"[a-z]{3,}",n.lower()) if y not in P.STOP] or ["licen"]
         if sum(t.count(y) for y in key)<2: print("  not about it:",w,n,u); continue
         q=next((x for x in L if st and x.startswith(st)),""); q="" if len(q.split())>60 else q
         A=C.links(b,e); stem=key[0]; pdf=next((v for x,v in A if re.search(r"\.pdf($|\?)",v,re.I) and v.startswith("https:") and re.search(r"appl",x+v,re.I) and stem in (x+v).lower()),"")
-        fee=next((x for x in L if P.FEE.search(x) and re.search(r"\$\s?\d",x) and 4<=len(x.split())<=26 and any(y in x.lower() for y in key)),""); city,s2=CITY.get(w,("",w))
+        fee=next((x for x in L if P.FEE.search(x) and re.search(r"\$\s?\d",x) and 4<=len(x.split())<=26 and any(y in x.lower() for y in key)),"")
         add("US-"+s2,n,city,a,u,q,fee,pdf); k+=1
     return k
 # --- every state's yearly report, from the library's own proved entries (scripts/licenses/reports.mts writes reports.json)
@@ -223,7 +239,10 @@ def opened():
             had[10]=max(had[10],n); had[5]=had[5] or fee[:200]; had[4]=had[4] or says[:330]; had[11]=had[11] or takes[:60]; had[13]=max(had[13],held); k[1]+=1; return
         before=len(S[shard]["rows"]); add(shard,name,place,agency,url,says,fee,n=n,takes=takes,held=held)
         if len(S[shard]["rows"])>before: r=list(S[shard]["rows"].values())[-1]; known[shard][(place.lower(),core(name))]=r; k[0]+=1
-    print("registers ",registers.registers(put,WORK)); return f"{k[0]} new, {k[1]} already there"
+    print("registers ",registers.registers(put,WORK)); was=list(k)
+    if os.path.exists(f"{WORK}/labor/licenses.json"):
+        for st,n,a,u,says in labor.labor(WORK): put("US-"+st,n,"",a,u,says)
+    print(f"labor      {k[0]-was[0]} new, {k[1]-was[1]} already there"); return f"{k[0]} new, {k[1]} already there"
 def whole():
     return {f.__name__:f(add,WORK) for f in (lists.japan,lists.china,lists.taiwan,lists.mexico,lists.saudi,lists.korea,lists.brazil,lists.asked_world)}
 if __name__=="__main__":

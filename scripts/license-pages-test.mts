@@ -3,10 +3,10 @@
 //   npm run test:licenses            fails on a bad entry, or when fewer of the questions below are answered right
 //   npm run test:licenses -- --show  prints what each question finds
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { findPages, pageById, pageForm, pageOf, shardOfId, shardsFor, type PageShard } from "../src/licenses/pages.ts";
+import { findPages, pageById, pageForm, pageOf, scoreAmong, scorePages, shardOfId, shardsFor, type PageShard } from "../src/licenses/pages.ts";
 import HAVE from "../src/licenses/pageShards.json";
 import { kindLines } from "../src/forms/asks.ts";
-import { placeInfo, placesOf } from "../src/forms/registry.ts";
+import { placeInfo, placesOf, searchForms } from "../src/forms/registry.ts";
 import { usPlace } from "../src/forms/usplace.ts";
 
 const DIR = "site/data/licenses", show = process.argv.includes("--show"); let n = 0, bad = 0;
@@ -17,7 +17,7 @@ ok(files.length === Object.keys(HAVE).length && [...shards].every(([k, s]) => (H
 
 /* --------------------------- every entry --------------------------- */
 // the governments' own sites: a .gov or its like, and the ones whose agencies keep another address (scripts/licenses/sites-*.txt)
-const LISTED = new Set([...readFileSync("scripts/licenses/sites-us.txt", "utf8").split("\n"), ...readFileSync("scripts/licenses/sites-world.txt", "utf8").split("\n"), ...readFileSync("scripts/licenses/federal.txt", "utf8").split("\n"), ...readFileSync("scripts/licenses/asked-most.txt", "utf8").split("\n")].filter(l => l && !l.startsWith("#")).map(l => { try { return new URL(l.split("|").find(x => x.startsWith("https://"))!).hostname.replace(/^www\d?\./, ""); } catch { return ""; } }));
+const LISTED = new Set([...readFileSync("scripts/licenses/sites-us.txt", "utf8").split("\n"), ...readFileSync("scripts/licenses/sites-world.txt", "utf8").split("\n"), ...readFileSync("scripts/licenses/federal.txt", "utf8").split("\n"), ...readFileSync("scripts/licenses/asked-most.txt", "utf8").split("\n")].filter(l => l && !l.startsWith("#")).map(l => { try { return new URL(l.split("|").find(x => x.startsWith("https://"))!).hostname.replace(/^www\d?\./, ""); } catch { return ""; } }).concat(readFileSync("scripts/licenses/boards.txt", "utf8").split("\n").filter(l => l && !l.startsWith("#")).flatMap(l => l.split(" "))));
 const official = (h: string) => /(^|\.)(gov|mil|state\.[a-z]{2}\.us|sunbiz\.org|gob\.[a-z]{2}|gouv\.fr|gov\.[a-z]{2}|govt\.nz|go\.[a-z]{2}|gc\.ca|gov\.bc\.ca|overheid\.nl|admin\.ch|gv\.at|hub\.brussels|denvergov\.org)$/.test(h) || [...LISTED].some(l => l && (h === l || h.endsWith(`.${l}`)));
 const odd: string[] = [], ids = new Set<string>(); let twice = 0, said = 0, noWay = 0; const ms: number[] = [];
 for (const [k, s] of shards) for (const r of s.rows) {
@@ -64,17 +64,54 @@ const Q: [string, string, RegExp][] = [
   ["aviso de funcionamiento", "Mexico City, Mexico", /aviso de funcionamiento/i], ["permiso sanitario de importación", "Guadalajara, Mexico", /permiso sanitario de importaci/i], ["registro de produto cosmético", "São Paulo, Brazil", /registr|cosm/i], ["autorização de funcionamento", "São Paulo, Brazil", /autoriza..o de funcionamento/i], ["cosmetics warehouse license", "Riyadh, Saudi Arabia", /cosmetic.*warehouse/i], ["importer exporter code IEC", "Mumbai, India", /importer-exporter/i], ["halal certification", "Kuala Lumpur, Malaysia", /halal/i]
 ];
 const at = (place: string) => { const c = placeInfo(place).country, st = c === "US" ? usPlace(place).state ?? placesOf(place).find((x, k) => k > 0 && /^[A-Z]{2}$/.test(x)) : undefined; return shardsFor(c, st, place, Object.keys(HAVE)).map(k => shards.get(k)!).filter(Boolean); };
-let first = 0, three = 0; const missed: string[] = [];
+let first = 0, three = 0; const missed: string[] = [], second: string[] = [];
 for (const [q, place, want] of Q) {
   const t = performance.now(), got = findPages(at(place), q, place, 5); ms.push(performance.now() - t);
-  if (want.test(got[0]?.name ?? "")) first++; if (got.slice(0, 3).some(p => want.test(p.name))) three++; else missed.push(`${q} in ${place}: ${got.slice(0, 3).map(p => p.name).join(" | ") || "nothing"}`);
+  if (want.test(got[0]?.name ?? "")) first++; else second.push(`${q} in ${place}: ${got.slice(0, 2).map(p => p.name).join(" | ")}`); if (got.slice(0, 3).some(p => want.test(p.name))) three++; else missed.push(`${q} in ${place}: ${got.slice(0, 3).map(p => p.name).join(" | ") || "nothing"}`);
   if (show) console.log(`  ${q} (${place}) -> ${got.slice(0, 3).map(p => `${p.name}${p.place ? `, ${p.place}` : ""}`).join(" | ") || "nothing"}`);
 }
-ok(first / Q.length >= .9 && three / Q.length >= .95, `asked for in everyday words, ${first} of ${Q.length} come first and ${three} in the first three`, missed); if (show) console.log("not first:", missed);
+ok(first / Q.length >= .9 && three / Q.length >= .95, `asked for in everyday words, ${first} of ${Q.length} come first and ${three} in the first three`, missed); if (show) console.log("not first:", second, "not in three:", missed);
 // the same words mean one license for a restaurant and another for a shop
 const FOR: [string, string, string, RegExp][] = [["beer and wine license", "Los Angeles, CA", "restaurant", /Type 41/], ["beer and wine license", "Los Angeles, CA", "grocery-store", /Type 20/], ["beer and wine license", "Las Vegas, NV", "a noodle restaurant", /on.premise/i], ["beer and wine license", "Las Vegas, NV", "a convenience store", /off.premise/i],
   ["liquor license", "Los Angeles, CA", "restaurant", /Type 47/], ["liquor license", "Los Angeles, CA", "a cocktail bar", /Type 48/], ["liquor license", "Miami, FL", "restaurant", /restaurant/i], ["liquor license", "Miami, FL", "grocery-store", /package store/i], ["liquor license", "Hartford, CT", "hot-pot-restaurant", /restaurant/i], ["liquor license", "Hartford, CT", "a grocery store", /package store/i], ["liquor license", "Chicago, IL", "restaurant", /consumption on premises/i], ["beer and wine license", "Houston, TX", "grocery-store", /off.premise/i]];
 { const wrong = FOR.map(([q, place, doing, want]) => [q, place, doing, findPages(at(place), q, place, 3, doing)[0]?.name ?? "", want] as const).filter(x => !x[4].test(x[3])); ok(!wrong.length, `a restaurant's license comes first for a restaurant and a shop's for a shop, ${FOR.length} times`, wrong.map(x => x.slice(0, 4))); }
+/* --------------------------- the most wanted, in every state --------------------------- */
+// The kinds of license people ask for most, asked in each state's biggest city (and DC) of the forms library and of these
+// lists, as Odelia asks them. The very first answer of one of the two has to be that license: until this evening the test
+// took any of the library's first four, and "restaurant food permit" passed in Florida on the food factory's permit. The
+// first thirty stood at 479 of 1,530 on 2026-12-26, with 42,563 licenses on file: the total said nothing about what a
+// restaurant in Atlanta or a salon in Phoenix would find.
+// What is left is mostly no gap: cannabis, and trades and massage where the state gives no license and its cities do.
+const CITY: Record<string, string> = {AL:"Birmingham",AK:"Anchorage",AZ:"Phoenix",AR:"Little Rock",CA:"Los Angeles",CO:"Denver",CT:"Hartford",DE:"Wilmington",DC:"Washington",FL:"Miami",GA:"Atlanta",HI:"Honolulu",ID:"Boise",IL:"Chicago",IN:"Indianapolis",IA:"Des Moines",KS:"Wichita",KY:"Louisville",LA:"New Orleans",ME:"Portland",MD:"Baltimore",MA:"Boston",MI:"Detroit",MN:"Minneapolis",MS:"Jackson",MO:"Kansas City",MT:"Billings",NE:"Omaha",NV:"Las Vegas",NH:"Manchester",NJ:"Newark",NM:"Albuquerque",NY:"New York",NC:"Charlotte",ND:"Fargo",OH:"Columbus",OK:"Oklahoma City",OR:"Portland",PA:"Philadelphia",RI:"Providence",SC:"Charleston",SD:"Sioux Falls",TN:"Nashville",TX:"Houston",UT:"Salt Lake City",VT:"Burlington",VA:"Richmond",WA:"Seattle",WV:"Charleston",WI:"Milwaukee",WY:"Cheyenne"};
+const WANTED:[string,string,RegExp][]=[
+ ["liquor","liquor license",/liquor|alcohol|on.sale|on.premise|consumption|mixed beverage|retail.*(beer|wine)|tavern|\bABC\b|intoxicating/i],
+ ["beer+wine","beer and wine license",/beer|wine|malt/i],
+ ["restaurant","restaurant food permit",/^(?!.*(process|warehouse|manufactur|canning|handler|manager|wholesale|cottage|liquor|alcohol|wine|beer|FDA|Facility Registration|SNAP|vending|temporary|grocery|caterer|plan (review|check)|protection)).*(food (service|establishment|facilit|permit|license|dealer|business|enterprise)|restaurant|retail food|eating)/i],
+ ["food truck","food truck permit",/mobile (food|unit|vend)|food truck|itinerant|mobile/i],
+ ["business license","business license",/business (licen[cs]e|tax|regist|cert|privilege|income|personal)|commercial activity|occupation(al)? (tax|licen)|gross receipts|doing business/i],
+ ["sales tax","sales tax permit",/sales.*tax|seller|tax (permit|registration|account|license)|use tax|gross receipts|excise|business (tax|registration)/i],
+ ["LLC","form an LLC",/^(?!.*(professional|out-of-state|foreign|questionnaire|partnership|tax \())(.*LLC formation|articles of organization|certificate of (formation|organization)|business formation)/i],
+ ["DBA","DBA registration",/assumed|fictitious|trade name|doing business|DBA|business name/i],
+ ["contractor","general contractor license",/contractor|builder|construction/i],
+ ["electrician","electrician license",/electric/i],["plumber","plumber license",/plumb/i],["hvac","hvac license",/hvac|mechanical|heating|refriger|air condition|A\/C/i],
+ ["barber/salon","hair salon license",/cosmetolog|salon|barber|beauty|appearance|hair/i],["nail","nail salon license",/nail|manicur|cosmetolog|salon|appearance|beauty|esthetic/i],["massage","massage license",/massage|bodywork/i],
+ ["daycare","daycare license",/child|day ?care|family (home|day)/i],["tobacco","tobacco license",/tobacco|cigarette|vap|nicotine|smok/i],["airbnb","airbnb permit",/short.term|vacation|rental|lodging|transient|tourist|bed and breakfast/i],
+ ["real estate","real estate license",/real estate/i],["security","security guard license",/security|guard|private (investigat|protective|patrol)/i],["pharmacy","pharmacy license",/pharmac/i],
+ ["insurance","insurance agent license",/insurance|producer|lines agent|life agent/i],["home food","cottage food permit",/cottage|home.?(based|bake|food|process)|homestead/i],["car dealer","car dealer license",/dealer/i],["notary","notary",/notar/i],
+ ["sign","sign permit",/\bsigns?\b/i],["cosmetics/tattoo","tattoo shop license",/tattoo|body art|piercing/i],["pesticide","pest control license",/pest/i],["home health","home health agency license",/home (health|care)|health care|personal care/i],["trucking","trucking authority",/motor carrier|USDOT|MC number|truck|IFTA|intrastate/i],["cannabis","cannabis dispensary license",/cannabis|marijuana|dispensar|hemp/i]];
+const comesFirst = (q: string, place: string, want: RegExp) => { const page = findPages(at(place), q, place, 1, "restaurant")[0]?.name ?? "", form = searchForms({ text: q, where: place, doing: "restaurant" })[0]?.title.en ?? ""; return want.test(form) || (want.test(page) && !/COLA|Label Approval|Importer's Basic|Dealer Registration|drug/i.test(page)); };
+{ let good = 0, all = 0; const none: Record<string, string[]> = {};
+  for (const [st, c] of Object.entries(CITY)) for (const [kind, q, want] of WANTED) { all++; if (comesFirst(q, `${c}, ${st}`, want)) good++; else (none[kind] ??= []).push(st); }
+  ok(good >= 1330, `the thirty-one most-wanted kinds in 50 states and DC: ${good} of ${all} have their own answer first`, Object.entries(none).map(([k, l]) => `${k}: ${l.join(" ")}`)); if (show) for (const [k, l] of Object.entries(none)) console.log(`  no answer yet for ${k}: ${l.join(" ")}`); }
+// The same kinds, the way people ask for them in Chinese: 52% had their answer first the evening they were first asked, for
+// "餐馆", "药店" and "开公司" were words the lists had never been taught.
+const ZH_ASKED: Record<string, string[]> = { liquor: ["酒牌", "卖酒执照", "賣酒執照"], "beer+wine": ["啤酒葡萄酒执照"], restaurant: ["餐馆许可证", "餐厅执照", "卫生许可证", "饭店牌照", "開餐廳", "奶茶店执照"], "food truck": ["餐车执照"], "business license": ["营业执照", "商业执照"], "sales tax": ["销售税许可", "销售税号"], LLC: ["注册公司", "成立LLC", "开公司"], DBA: ["DBA", "注册商号"], contractor: ["承包商执照", "装修执照"], electrician: ["电工执照"], plumber: ["水管工执照"], hvac: ["空调执照"], "barber/salon": ["理发店执照", "美發店執照"], nail: ["美甲店执照"], massage: ["按摩店执照", "足疗店执照"], daycare: ["托儿所执照", "日托中心"], tobacco: ["香烟执照", "烟牌"], airbnb: ["民宿执照", "短租许可"], "real estate": ["地产经纪执照"], security: ["保安执照"], pharmacy: ["药房执照", "药店"], insurance: ["保险经纪执照"], "home food": ["家庭厨房许可", "家庭烘焙"], "car dealer": ["车行执照"], notary: ["公证员"], sign: ["招牌许可"], "cosmetics/tattoo": ["纹身店执照"], pesticide: ["灭虫执照"], "home health": ["家庭护理执照"], trucking: ["货运执照"], cannabis: ["大麻店执照"] };
+{ let good = 0, all = 0; const none: Record<string, number> = {}; for (const [kind, , want] of WANTED) for (const q of ZH_ASKED[kind]) for (const [st, c] of Object.entries(CITY)) { all++; if (comesFirst(q, `${c}, ${st}`, want)) good++; else none[q] = (none[q] ?? 0) + 1; }
+  ok(good >= all * .86, `and asked in Chinese, ${good} of ${all}`, none); }
+// Odelia's library holds the restaurant's own permit in every US city with a free plan: 46 of the 55 showed something else first
+if (existsSync("site/guides/plan/index.json")) { const { placeOf } = await import("../src/site/anyPlace.ts"), held = JSON.parse(readFileSync("site/guides/plan/library.json", "utf8")) as { p: Record<string, string[]>; f: string[][] }, cities = (JSON.parse(readFileSync("site/guides/plan/index.json", "utf8")).cities as string[][]).filter(c => c[5] === "United States"), own = WANTED.find(w => w[0] === "restaurant")![2];
+  const off = cities.flatMap(([slug, city, , , , country, , state]) => ["restaurant food permit", "餐馆许可证"].flatMap(q => { const p = placeOf({ slug, city, country, state }), codes = held.p[slug], top = [...scoreAmong(held.f.filter(f => codes.includes(f[0])), f => ({ en: f[1], zh: f[2], also: f[3], own: f[0] !== codes[0] }), q, 1, "restaurant", p.place).map(({ x, k }) => ({ n: x[1], k: k + .35 })), ...scorePages(p.files.map(f => shards.get(f)!).filter(Boolean), q, p.place, 1, "restaurant").map(({ x, k }) => ({ n: x.name, k }))].sort((a, b) => b.k - a.k)[0]?.n ?? "nothing"; return own.test(top) || /health permit/i.test(top) ? [] : [`${slug}, ${q}: ${top}`]; }));
+  ok(cities.length > 50 && !off.length, `a restaurant's own permit comes first in the box of all ${cities.length} US cities with a free plan, asked in English or Chinese`, off); }
 ms.sort((a, b) => a - b); ok(ms[Math.floor(ms.length * .95)] < 250, `found in ${Math.round(ms[Math.floor(ms.length / 2)])} ms, ${Math.round(ms[Math.floor(ms.length * .95)])} ms at the slow end`);
 /* --------------------------- from the plan page into the app --------------------------- */
 { const kept = new Map<string, string>(); (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) };

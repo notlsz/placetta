@@ -190,11 +190,11 @@ function start(R: HTMLElement): void {
     // with everything done there is nothing left to file, and every permit still renews
     for (const o of R.querySelectorAll("[data-offer]")) o.textContent = all ? w.renew : w.offer; $("[data-offerp]").textContent = all ? w.renewp : w.offerp; };
   /* any other license that place issues, by name: any.ts, asked for when somebody reaches for the box. Having Odelia get one is having Odelia, with that one asked for */
-  const another = ((): ((x: At & { slug: string; shown: string }) => void) => {
-    const box = $<HTMLElement>("[data-any]"), q = $<HTMLInputElement>("[data-anyq]"), list = $<HTMLElement>("[data-anyr]"), note = $<HTMLElement>("[data-anyn]"); let at: At & { slug: string } = { slug: "", city: "", country: "", state: "" }, got: Promise<AnyBox> | null = null, t = 0, n = 0;
+  const another = ((): ((x: At & { shown: string }) => void) => {
+    const box = $<HTMLElement>("[data-any]"), q = $<HTMLInputElement>("[data-anyq]"), list = $<HTMLElement>("[data-anyr]"), note = $<HTMLElement>("[data-anyn]"); let at: At = { slug: "", city: "", country: "", state: "" }, got: Promise<AnyBox> | null = null, t = 0, n = 0;
     const load = () => (got ??= new Promise<AnyBox>((ok, no) => { const s = document.createElement("script"); s.src = "/any.js"; s.onload = () => { const b = (window as { placettaAny?: AnyBox }).placettaAny; if (b) ok(b); else no(new Error("any")); }; s.onerror = () => { got = null; s.remove(); no(new Error("any")); }; document.head.append(s); }));
     const want = (x: Want) => { const was = ((): Want[] => { try { return JSON.parse(store.get("placetta-want") ?? "[]") as Want[]; } catch { return []; } })(); store.set("placetta-want", JSON.stringify([x, ...was.filter((y) => y.n !== x.n)].slice(0, 6))); track("plan_any_get", {}); hire(); return $<HTMLAnchorElement>("[data-hire]").href; };
-    const look = () => load().then((b) => b.look({ q, list, note, at: () => at, doing: P.kind, w, zh, esc, want })).then((k) => { n = k; }).catch(() => undefined);
+    const look = () => load().then((b) => b.look({ q, list, note, at: () => at, doing: P.kind, w, zh, hant, esc, want })).then((k) => { n = k; }).catch(() => undefined);
     q.addEventListener("focus", () => { void look(); }); q.addEventListener("input", () => { clearTimeout(t); t = window.setTimeout(() => { void look(); }, 140); });
     q.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); void look(); } }); q.addEventListener("change", () => { if (q.value.trim()) track("plan_any", { found: n }); });
     return (x) => { const has = (MORE as Record<string, number>)[x.slug] ?? 0; if (x.slug !== at.slug) { q.value = ""; list.innerHTML = ""; note.hidden = true; } at = x; box.hidden = !has; if (has) $("[data-anyp]").textContent = put(w.anyp, { n: has.toLocaleString("en-US"), p: x.shown }); };

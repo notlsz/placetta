@@ -1,18 +1,18 @@
 # Every other license, by name (2026-12-26)
 
 The forms library (`src/forms`, 1,482 filings) holds what most openings need, line by line. This holds the rest, as each
-government lists them: **42,563 licenses in 91 files, one a state or country** (`site/data/licenses/<US-CA|GB|AU-WA|JP…>.json`).
+government lists them: **50,569 licenses in 96 files, one a state or country** (`site/data/licenses/<US-CA|GB|AU-WA|JP…>.json`).
 Each has its name, who gives it and its official page; where the page or the list says so, also the sentence that states
 the rule, the fee, how long it takes, what goes with it, the law that makes it, its PDF, and how many are filed a year.
 
 The founder asked for it: "add 100,000x more licenses, permits in the current countries. Ensure she is capable of doing end
-to end all of them. Start with ones that have highest demand." It went from 1,482 filings to 44,045: 30 times as many, not
-100,000 times. Two in three are Australian, because Australia publishes every council's.
+to end all of them. Start with ones that have highest demand." It went from 1,482 filings to 52,067: 35 times as many, not
+100,000 times. More than half are Australian, because Australia publishes every council's; every US state has its own.
 
 | Country | Licenses |
 | --- | --- |
 | Australia | 28,327 |
-| United States | 6,345 |
+| United States | 14,368 |
 | Japan | 2,758 |
 | France | 1,146 |
 | Brazil | 708 |
@@ -63,6 +63,17 @@ reaches for the box). "Have Odelia get it" keeps the name for the first thing sh
 
 ## Highest demand first
 
+The total says nothing about what a restaurant in Atlanta or a salon in Phoenix finds. So the thirty-one kinds people ask for most
+(a business license, liquor, food, food trucks, sales tax, LLC, trade names, contractors, electricians, salons, massage, child care, tobacco,
+short-term rentals, real estate, security, insurance, signs, tattoo, home health, trucking and the rest) are asked in the biggest
+city of every state and in DC, of the forms library and these lists together, the way Odelia asks. The very first answer has to
+be that license: **1,339 of 1,581**, and 2,261 of 2,601 asked the way people say it in Chinese. The first thirty kinds stood at
+479 of 1,530 with 42,563 licenses on file (`npm run test:licenses` holds them at 1,330 and 86%). A restaurant's own food permit
+comes first in every one of the 55 US cities with a free plan, in both languages; 46 of them showed a plan review, a staff card
+or a factory's permit first. Of the 242 left, 40
+are cannabis, and about 35 are trades and massage in states that give no license of their own. The rest are permits a city or
+a county gives (signs, food trucks, short-term rentals, home kitchens): `npm run test:licenses -- --show` names each one.
+
 - **United States, federal:** the 78 most requested, by the yearly count each agency gives the White House's paperwork office
   (reginfo.gov): passports 21.0 million, EIN 8.0 million, NPI 1.3 million, PTIN 1.2 million, FMCSA registration 1.0 million.
   Immigration forms are left out, though work permits alone are 5.2 million a year: preparing one for pay in California needs a
@@ -74,7 +85,10 @@ reaches for the box). "Have Odelia get it" keeps the name for the first thing sh
   Texas gave 8,518 beer and wine permits to stores and 8,251 mixed beverage permits in a year, New York 6,770 restaurant
   liquor licenses, Chicago 5,629 retail food licenses, and that California has 24,947 beer and wine licenses for eating places.
   2,113 licenses carry such a count, and it puts the common one first when a question fits several.
-  Then 96 named by hand (`asked-most.txt`): trade names, contractors, salons, food, liquor, child care.
+  Then 320 named by hand (`asked-most.txt`): trade names, contractors, salons, food trucks, home kitchens, tobacco, notaries, home
+  health, signs. A "~" there means its site refuses this reader and the page was seen in a search.
+- **Every state's occupations:** 9,500 licenses the states themselves gave the U.S. Department of Labor (`labor.py`), 7,784 of them new
+  here, Michigan's, Arizona's, New Hampshire's, Alaska's and Kansas's among them, whose own sites refuse readers.
 - **Elsewhere:** what a list leaves out and people ask for most is in `asked-world.txt`.
 
 ## Where each list comes from, and its terms
@@ -82,6 +96,7 @@ reaches for the box). "Have Odelia get it" keeps the name for the first thing sh
 | Place | List | Terms |
 | --- | --- | --- |
 | United States | each agency's own pages (`sites-us.txt`), Oregon's License Directory, Minnesota's eLicensing index (names only), the Code of Federal Regulations (govinfo.gov bulk files) | public pages: a name, one sentence and a link |
+| Every state's occupations | the License Finder's data (CareerOneStop, U.S. Department of Labor; data.widcenter.org, October 14, 2024), each address opened on December 26, 2026 | "available for download"; the source shows under the results. Only a government's address or a board's own that was read by eye (`boards.txt`) is kept: for some states the file names course sellers |
 | New York (state and city), Illinois, Chicago, Connecticut, Texas, Delaware, Colorado, Denver, Washington, Pennsylvania, Vermont, Missouri, Washington DC, Las Vegas | their open registers, one count of each kind (`ASK` and `MAPS` in `registers.py`); the page is the agency's own for that kind | open data; counts only, never a person's row |
 | New York City | the City's own guide for 17 kinds of business (nyc-business.nyc.gov), the Department of Consumer and Worker Protection's 43 checklists, the Health and Fire Departments' lists | public pages: a name, one sentence, the fee and a link |
 | California | the alcohol licenses by type with the state's yearly count, the contractors' classes, the 31 boards of the Department of Consumer Affairs | public pages: a name, one sentence and a link |
@@ -113,6 +128,8 @@ python3 scripts/licenses/read.py pages work/urls.jsonl                  work/row
 python3 scripts/licenses/read.py urls  scripts/licenses/sites-world.txt work/urls_w.jsonl
 python3 scripts/licenses/read.py pages work/urls_w.jsonl                work/rows_w.jsonl
 python3 scripts/licenses/registers.py fetch work                                              # the registers and the pages their kinds open (work/open)
+python3 scripts/licenses/labor.py fetch work                                                  # the Labor Department's file (needs mdbtools), each address once
+python3 scripts/licenses/walk.py agencies.txt work/found.jsonl                              # boards with no sitemap: from the agency's first page to the license's; what is right goes in asked-most.txt by hand
 python3 scripts/licenses/lists.py korea                                                     # Korea's laws (up to a minute each)
 python3 scripts/licenses/build.py work                                                      # writes site/data/licenses and pageShards.json
 npm run guides:build && npx tsx scripts/licenses/count.mts                                  # what the plan page says each city has
@@ -128,9 +145,11 @@ ten of 112 everyday questions (tanning salon in Boston, 통신판매업 in Seoul
 
 ## What isn't there yet
 
-- Only 4,409 carry their agency's own sentence; the rest are a name and a page, and Odelia reads the page.
-- 26 states have under 45 each, New Jersey, Georgia, Virginia, Tennessee and Arizona among them, and Alaska, Kansas, Michigan, Nebraska and New Hampshire
-  have none of their own: their sites refuse readers or list nothing, and no register of theirs was found. New York State's own index is closed to readers, so its licenses are here
+- Only 5,037 carry their agency's own sentence; the rest are a name and a page, and Odelia reads the page. For about
+  2,900 of the 9,500 occupations the page is the board's or the agency's, not the license's own, and 1,288 are on sites that refuse this
+  reader: their address is the Labor Department's word, not opened here.
+- City permits are thin: signs, food trucks and short-term rentals are read for about 60 cities.
+- New York State's own index is closed to readers, so its licenses are here
   only where the City, the Liquor Authority or its registers name them.
 - Vietnam, Turkey, Colombia, Chile, Peru, the Philippines and most of the Gulf have none or a handful.
 - The lists are a day old, not live. Nothing reads them again by itself yet.

@@ -1,4 +1,5 @@
 import TIMES from "./times.json";
+import { scoreAmong } from "../licenses/pages";
 import { B, type Bi } from "../bi";
 import type { Level } from "../model";
 import { WORLD_FORMS, businessNamesOut, drop, placeTypos, unaccent, worldPlaces } from "./world";
@@ -1165,12 +1166,21 @@ export function formsEntity(f: OfficialForm): boolean {
 }
 
 /** Search the library: by words in the form number, title or agency, and by place and segment. */
-export function searchForms(q: { text?: string; where?: string; segment?: Segment }): OfficialForm[] {
+/** The forms a search names. Every word on the form is the sure answer; when no form says every word, the everyday name is
+    read for what the agencies call it (src/licenses/pages.ts): "liquor license" in Houston is the commission's application
+    for a mixed beverage permit, and until 2026-12-26 it found nothing. doing: what the business is, when it is known. */
+export function searchForms(q: { text?: string; where?: string; segment?: Segment; doing?: string }): OfficialForm[] {
   const places = q.where ? placesOf(q.where) : null;
   const words = (q.text ?? "").toLowerCase().split(/\s+/).filter(w => w.length > 1);
-  return FORMS.filter(f => (!places || (places.includes(f.where) && !usFormAbroad(f, places))) && (!q.segment || f.segments.includes(q.segment))
-    && words.every(w => `${f.form} ${f.title.en} ${f.title.zh} ${f.agency.en} ${f.agency.zh} ${f.id}`.toLowerCase().includes(w)))
-    .sort((a, b) => a.order - b.order);
+  const here = FORMS.filter(f => (!places || (places.includes(f.where) && !usFormAbroad(f, places))) && (!q.segment || f.segments.includes(q.segment))).sort((a, b) => a.order - b.order);
+  const sure = here.filter(f => words.every(w => `${f.form} ${f.title.en} ${f.title.zh} ${f.agency.en} ${f.agency.zh} ${f.id}`.toLowerCase().includes(w)));
+  if (!words.length || (sure.length && /\d/.test(q.text!))) return sure;   // a form's own number is looked for as it is written
+  // The nearest first. Every word being somewhere on a form is no order: "form an LLC" is in "Professional LLC formation
+  // (Articles of Organization)" and not in New York's own "Articles of Organization (New York LLC)".
+  const nation = q.where ? placeInfo(q.where).country : undefined;   // the state's and the city's come before the country's
+  const near = scoreAmong(here, f => ({ en: f.title.en, zh: f.title.zh, also: `${f.form} ${f.agency.en} ${f.plain?.en ?? ""}`, own: f.where !== nation }), q.text!, sure.length ? 40 : 8, q.doing, q.where);
+  const bar = near.find(x => sure.includes(x.x))?.k ?? 0, first = near.filter(x => !sure.length || sure.includes(x.x) || x.k > bar).map(x => x.x);
+  return [...first, ...sure.filter(f => !first.includes(f))];
 }
 
 export const METHOD: Record<Method, Bi> = {

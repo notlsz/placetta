@@ -628,9 +628,9 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     check("every Chinese city name people type is in the table in both scripts", keys.length > 40 && keys.every(k => keys.includes(toHant(k))), keys.filter(k => !keys.includes(toHant(k))).join(", "));
     // a guide kept out of search has no Traditional file: a link to it opens the Simplified one, turned as it loads
     const asTwins = x => x.replace(/\/guides\/zh(\/[a-z0-9/-]+(?:\.html)?)#script=hant/g, "/guides/zh-hant$1");
-    const twins = ["index.json", "wall-zh.json"], plans = readdirSync("site/guides/plan").filter(f => f.endsWith(".json")), cities = JSON.parse(read("site/guides/plan/index.json")).cities.map(c => c[0]), seconds = plans.filter(f => /\.hant\./.test(f) && !twins.includes(f.replace(".hant", "")));
+    const twins = ["index.json", "wall-zh.json", "library.json", "library-world.json"], plans = readdirSync("site/guides/plan").filter(f => f.endsWith(".json")), cities = JSON.parse(read("site/guides/plan/index.json")).cities.map(c => c[0]), seconds = plans.filter(f => /\.hant\./.test(f) && !twins.includes(f.replace(".hant", "")));
     const off = twins.filter(f => !existsSync(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`) || asTwins(read(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`)) !== hantData(read(`site/guides/plan/${f}`)));
-    check("the plans' index and the wall's rows have their Traditional twins (.hant.json)", !off.length, off.join(", "));
+    check("the plans' index, the wall's rows and the library's names have their Traditional twins (.hant.json)", !off.length, off.join(", "));
     // a city's file holds both kinds of Chinese (2026-12-25: a second file a city was 171 of the host's 20,000)
     const bothOff = seconds.map(f => `${f}: a second file`).concat(cities.flatMap(f => { const c = cityPlan(f), h = inHant(c), bad = [];
       c.f.forEach((r, i) => { const q = h.f[i], both = [[r[1], q[1]], [r[3], q[3]], [r[5], q[5]], ...["p", "m", "t", "r"].map(k => [r[6][k]?.[1], q[6][k]?.[1]])]; if (both.some(([a, b]) => (a ? toHant(a) : a) !== b)) bad.push(`${f}: ${r[0]}`); const page = `/guides/zh/forms/${r[6].i}.html`; if (!pages.has("site" + page) || !!r[6].s === existsSync("site" + page.replace("/zh/", "/zh-hant/"))) bad.push(`${f}: ${r[6].i} says ${r[6].s ? "no" : "a"} Traditional page`); });
