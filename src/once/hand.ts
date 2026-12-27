@@ -25,7 +25,8 @@ const FROM_PLAN: Bi = B("You typed it on your free plan", "您在免费计划里
 
 /** The account's first answers, and the rest of what they typed as the business's own facts, in the words the forms had. */
 export function forAccount(t: Typed, city: string, st: string, now = new Date()): { given: Given; facts: Fact[] } {
-  const a: Answers = plain(t.city) === plain(city) ? t.a : Object.fromEntries(Object.entries(t.a).filter(([k]) => !ITS.includes(k as Ask)));
+  // the same town: Portland, Oregon, and Portland, Maine, are two
+  const a: Answers = plain(t.city) === plain(city) && (!t.place || t.place.st === st) ? t.a : Object.fromEntries(Object.entries(t.a).filter(([k]) => !ITS.includes(k as Ask)));
   const f = new Facts(a, { slug: "", name: "", sells: "", food: false, prepares: false }, { city, st, state: stateName(st), county: "" }, ""), legal = f.get("legal"), town = f.city;
   const opens = /^\d{4}-\d{2}-\d{2}$/.test(a.open ?? "") ? new Date(`${a.open}T12:00:00`) : null, months = opens ? Math.round((opens.getTime() - now.getTime()) / 864e5 / 30.4) : 0;
   const given: Given = {
@@ -57,7 +58,7 @@ const AGAIN = new Set<Ask>(["legal", "who", "brand", "street", "unit", "town", "
  *  question they answered there, a usual answer they took, a line that isn't for them. A form with nothing left to say goes up for their yes, as when
  *  its last question is answered in the app. What the plan has written already stays. */
 export function onForms(ws: Workspace, t: Typed, now = new Date()): Workspace {
-  const { kind, place } = t; if (!kind || !place || plain(t.city) !== plain((ws.firstPlan?.where ?? "").split(",")[0])) return ws;
+  const { kind, place } = t; if (!kind || !place || plain(t.city) !== plain((ws.firstPlan?.where ?? "").split(",")[0]) || (/,\s*([A-Z]{2})$/.exec(ws.firstPlan?.where ?? "")?.[1] ?? place.st) !== place.st) return ws;
   const day = `${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}/${now.getFullYear()}`, f = new Facts(t.a, kind, place, day); let more = 0;
   let out: Workspace = { ...ws, apps: ws.apps.map(x => {
     const off = x.official ? formById(x.official) : undefined; if (!off || !x.fields.length || notFor(off.id, f)) return x;

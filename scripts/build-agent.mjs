@@ -206,7 +206,7 @@ const fetchedPdf = {
 // of it inside agent.js. agent.js imports the function's copy instead (2026-12-12: agent-run stood 4 KB under its
 // 4.6 MB line and a 10 KB module put it over). Only this bundle: it is the only one that sits beside ../_shared/.
 // A form Placetta never mapped is worked out by the forms function (supabase/functions/forms/newform.js, built below),
-// which agent-run asks (svc.newForm): agent-run carries neither the reader nor its learned model (Dec 18: with them
+// which agent-run asks (svc.formRoom): agent-run carries neither the reader nor its learned model (Dec 18: with them
 // inside, agent-run stood at 4.66 MB, over its 4.6 MB line). Only this bundle; the app runs src/forms/newForm.ts itself.
 const newFormElsewhere = {
   name: "new-form-elsewhere",
@@ -265,7 +265,7 @@ await build({
   outfile: "supabase/functions/partner-api/plan.js",
 });
 console.log("built supabase/functions/partner-api/plan.js");
-// A form Placetta never mapped, worked out box by box, for the forms function (agent-run asks it: svc.newForm).
+// A form Placetta never mapped, worked out box by box, for the forms function (agent-run asks it: svc.formRoom).
 await build({
   entryPoints: ["src/server/newform-entry.ts"],
   bundle: true, format: "esm", platform: "neutral", target: "es2022", minify: true, legalComments: "none",
@@ -315,9 +315,7 @@ for (const f of ["agent-run/agent.js", "_shared/opening.js", "_shared/start.js",
 // the screens' English catalog for the 33 other languages: what supabase/functions/i18n checks keys against, and what
 // site/locale.js reads (scripts/i18n-catalog.mjs)
 {
-  const { buildCatalog } = await import("./i18n-catalog.mjs");
-  const { mkdirSync: mk, writeFileSync: put } = await import("node:fs");
-  const c = buildCatalog(), t = JSON.stringify(c);
-  for (const f of ["site/i18n/catalog.json", "supabase/functions/i18n/catalog.json"]) { mk(f.replace(/\/[^/]+$/, ""), { recursive: true }); put(f, t); }
+  const { writeCatalog } = await import("./i18n-catalog.mjs");
+  const c = writeCatalog();
   console.log(`built the i18n catalog: ${c.n} templates`);
 }

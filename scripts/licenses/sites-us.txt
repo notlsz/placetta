@@ -1,0 +1,234 @@
+# where|agency|site: each one's own sitemap is read (read.py urls)
+AL|Alabama Department of Revenue|https://www.revenue.alabama.gov
+AL|Alabama Department of Public Health|https://www.alabamapublichealth.gov
+AL|Alabama Department of Agriculture and Industries|https://agi.alabama.gov
+AL|Alabama Home Builders Licensure Board|https://hblb.alabama.gov
+AL|Alabama Licensing Board for General Contractors|https://genconbd.alabama.gov
+AL|Alabama Real Estate Commission|https://arec.alabama.gov
+AK|Alaska Department of Environmental Conservation|https://dec.alaska.gov
+AR|Arkansas Department of Labor and Licensing|https://labor.arkansas.gov
+AR|Arkansas Department of Health|https://healthy.arkansas.gov
+AR|Arkansas Department of Agriculture|https://agriculture.arkansas.gov
+AZ|Arizona Department of Health Services|https://www.azdhs.gov
+AZ|Arizona Department of Agriculture|https://agriculture.az.gov
+AZ|Arizona Department of Liquor Licenses and Control|https://azliquor.gov
+AZ|Arizona Department of Real Estate|https://azre.gov
+CA|Contractors State License Board|https://www.cslb.ca.gov
+CA|California Department of Public Health|https://www.cdph.ca.gov
+CA|California Department of Food and Agriculture|https://www.cdfa.ca.gov
+CA|California Department of Alcoholic Beverage Control|https://www.abc.ca.gov
+CA|California Department of Tax and Fee Administration|https://www.cdtfa.ca.gov
+CA|California Department of Real Estate|https://dre.ca.gov
+CA|California Board of Barbering and Cosmetology|https://www.barbercosmo.ca.gov
+CA|California Bureau of Automotive Repair|https://www.bar.ca.gov
+CA|California Bureau of Household Goods and Services|https://bhgs.dca.ca.gov
+CA|California Bureau of Security and Investigative Services|https://www.bsis.ca.gov
+CA|California Department of Financial Protection and Innovation|https://dfpi.ca.gov
+CA|California Department of Motor Vehicles|https://www.dmv.ca.gov
+CA|California Department of Toxic Substances Control|https://dtsc.ca.gov
+CA|California Department of Industrial Relations|https://www.dir.ca.gov
+CA|California Department of Cannabis Control|https://cannabis.ca.gov
+CO|Colorado Division of Professions and Occupations|https://dpo.colorado.gov
+CO|Colorado Department of Public Health and Environment|https://cdphe.colorado.gov
+CO|Colorado Department of Agriculture|https://ag.colorado.gov
+CO|Colorado Department of Revenue, Specialized Business Group|https://sbg.colorado.gov
+CO|Colorado Department of Revenue|https://tax.colorado.gov
+CT|State of Connecticut|https://portal.ct.gov
+DE|Delaware Division of Professional Regulation|https://dpr.delaware.gov
+DE|Delaware Division of Revenue|https://revenue.delaware.gov
+DE|Delaware Health and Social Services|https://dhss.delaware.gov
+DE|Delaware Department of Agriculture|https://agriculture.delaware.gov
+FL|Florida Department of Health|https://www.floridahealth.gov
+FL|Florida Department of Revenue|https://floridarevenue.com
+FL|Florida Division of Corporations|https://dos.fl.gov
+FL|Florida Department of Financial Services|https://www.myfloridacfo.com
+GA|Georgia Department of Agriculture|https://agr.georgia.gov
+GA|Georgia Department of Public Health|https://dph.georgia.gov
+GA|Georgia Department of Revenue|https://dor.georgia.gov
+HI|Hawaii Professional and Vocational Licensing|https://cca.hawaii.gov
+HI|Hawaii Department of Health|https://health.hawaii.gov
+HI|Hawaii Department of Agriculture|https://dab.hawaii.gov
+ID|Idaho Division of Occupational and Professional Licenses|https://dopl.idaho.gov
+ID|Idaho State Department of Agriculture|https://agri.idaho.gov
+IL|Illinois Department of Financial and Professional Regulation|https://idfpr.illinois.gov
+IL|Illinois Department of Public Health|https://dph.illinois.gov
+IL|Illinois Department of Agriculture|https://agr.illinois.gov
+IL|Illinois Liquor Control Commission|https://ilcc.illinois.gov
+IN|State of Indiana|https://www.in.gov
+IA|Iowa Department of Inspections, Appeals, and Licensing|https://dial.iowa.gov
+IA|Iowa Department of Agriculture and Land Stewardship|https://iowaagriculture.gov
+IA|Iowa Department of Revenue|https://revenue.iowa.gov
+KS|Kansas Department of Agriculture|https://www.agriculture.ks.gov
+KS|Kansas Department of Revenue|https://www.ksrevenue.gov
+KY|Kentucky Department of Agriculture|https://www.kyagr.com
+KY|Kentucky Alcoholic Beverage Control|https://abc.ky.gov
+KY|Kentucky Public Protection Cabinet|https://ppc.ky.gov
+LA|Louisiana Department of Health|https://ldh.la.gov
+LA|Louisiana Department of Agriculture and Forestry|https://www.ldaf.la.gov
+LA|Louisiana Office of Alcohol and Tobacco Control|https://atc.louisiana.gov
+ME|State of Maine|https://www.maine.gov
+MD|Maryland Department of Labor|https://labor.maryland.gov
+MD|Maryland Department of Health|https://health.maryland.gov
+MD|Maryland Department of Agriculture|https://mda.maryland.gov
+MD|Maryland Alcohol, Tobacco, and Cannabis Commission|https://atcc.maryland.gov
+MI|State of Michigan|https://www.michigan.gov
+MN|Minnesota Department of Agriculture|https://www.mda.state.mn.us
+MN|Minnesota Department of Health|https://www.health.state.mn.us
+MN|Minnesota Department of Labor and Industry|https://www.dli.mn.gov
+MS|Mississippi State Department of Health|https://msdh.ms.gov
+MS|Mississippi Department of Agriculture and Commerce|https://www.mdac.ms.gov
+MS|Mississippi Department of Revenue|https://www.dor.ms.gov
+MO|Missouri Department of Revenue|https://dor.mo.gov
+MO|Missouri Department of Health and Senior Services|https://health.mo.gov
+MO|Missouri Division of Alcohol and Tobacco Control|https://atc.dps.mo.gov
+MO|Missouri Department of Agriculture|https://agriculture.mo.gov
+MT|Montana Department of Labor and Industry|https://boards.bsd.dli.mt.gov
+MT|Montana Department of Public Health and Human Services|https://dphhs.mt.gov
+MT|Montana Department of Agriculture|https://agr.mt.gov
+NE|Nebraska Department of Health and Human Services|https://dhhs.ne.gov
+NE|Nebraska Department of Agriculture|https://nda.nebraska.gov
+NE|Nebraska Department of Labor|https://dol.nebraska.gov
+NV|Nevada Department of Agriculture|https://agri.nv.gov
+NV|Nevada State Contractors Board|https://www.nvcontractorsboard.com
+NV|Nevada Department of Taxation|https://tax.nv.gov
+NH|New Hampshire Department of Health and Human Services|https://www.dhhs.nh.gov
+NH|New Hampshire Department of Agriculture|https://www.agriculture.nh.gov
+NH|New Hampshire Liquor Commission|https://www.nh.gov
+NJ|New Jersey Department of Community Affairs|https://www.nj.gov
+NJ|New Jersey Division of Consumer Affairs|https://www.njconsumeraffairs.gov
+NM|New Mexico Regulation and Licensing Department|https://www.rld.nm.gov
+NM|New Mexico Environment Department|https://www.env.nm.gov
+NY|New York State Department of Agriculture and Markets|https://agriculture.ny.gov
+NY|New York State Department of Health|https://www.health.ny.gov
+NY|New York State Liquor Authority|https://sla.ny.gov
+NY|New York State Department of Motor Vehicles|https://dmv.ny.gov
+NC|North Carolina Department of Agriculture and Consumer Services|https://www.ncagr.gov
+NC|North Carolina Department of Health and Human Services|https://www.ncdhhs.gov
+NC|North Carolina Alcoholic Beverage Control Commission|https://www.abc.nc.gov
+NC|North Carolina Department of Revenue|https://www.ncdor.gov
+ND|North Dakota Department of Agriculture|https://www.ndda.nd.gov
+ND|North Dakota Health and Human Services|https://www.hhs.nd.gov
+ND|North Dakota Office of State Tax Commissioner|https://www.tax.nd.gov
+ND|North Dakota Secretary of State|https://www.sos.nd.gov
+OH|Ohio Department of Commerce|https://com.ohio.gov
+OH|Ohio Department of Agriculture|https://agri.ohio.gov
+OH|Ohio Department of Health|https://odh.ohio.gov
+OH|Ohio Department of Taxation|https://tax.ohio.gov
+OK|State of Oklahoma|https://oklahoma.gov
+OR|Oregon Construction Contractors Board|https://www.oregon.gov
+PA|Commonwealth of Pennsylvania|https://www.pa.gov
+RI|Rhode Island Department of Health|https://health.ri.gov
+RI|Rhode Island Department of Business Regulation|https://dbr.ri.gov
+RI|Rhode Island Contractors' Registration and Licensing Board|https://crb.ri.gov
+SC|South Carolina Department of Labor, Licensing and Regulation|https://llr.sc.gov
+SC|South Carolina Department of Agriculture|https://agriculture.sc.gov
+SC|South Carolina Department of Public Health|https://dph.sc.gov
+SC|South Carolina Department of Revenue|https://dor.sc.gov
+SD|South Dakota Department of Labor and Regulation|https://dlr.sd.gov
+SD|South Dakota Department of Health|https://doh.sd.gov
+SD|South Dakota Department of Agriculture and Natural Resources|https://danr.sd.gov
+SD|South Dakota Department of Revenue|https://dor.sd.gov
+TN|State of Tennessee|https://www.tn.gov
+TX|Texas Department of Licensing and Regulation|https://www.tdlr.texas.gov
+TX|Texas Department of State Health Services|https://www.dshs.texas.gov
+TX|Texas Department of Agriculture|https://texasagriculture.gov
+TX|Texas Alcoholic Beverage Commission|https://www.tabc.texas.gov
+TX|Texas Comptroller of Public Accounts|https://comptroller.texas.gov
+TX|Texas Real Estate Commission|https://www.trec.texas.gov
+TX|Texas Department of Public Safety|https://www.dps.texas.gov
+TX|Texas Commission on Environmental Quality|https://www.tceq.texas.gov
+TX|Texas Department of Motor Vehicles|https://www.txdmv.gov
+UT|Utah Department of Commerce|https://commerce.utah.gov
+UT|Utah Division of Professional Licensing|https://dopl.utah.gov
+UT|Utah Department of Agriculture and Food|https://ag.utah.gov
+UT|Utah Department of Alcoholic Beverage Services|https://abs.utah.gov
+VT|Vermont Secretary of State|https://sos.vermont.gov
+VT|Vermont Agency of Agriculture, Food and Markets|https://agriculture.vermont.gov
+VT|Vermont Department of Health|https://www.healthvermont.gov
+VT|Vermont Department of Liquor and Lottery|https://liquorcontrol.vermont.gov
+VA|Virginia Department of Professional and Occupational Regulation|https://www.dpor.virginia.gov
+VA|Virginia Department of Agriculture and Consumer Services|https://www.vdacs.virginia.gov
+VA|Virginia Department of Health|https://www.vdh.virginia.gov
+VA|Virginia Alcoholic Beverage Control Authority|https://www.abc.virginia.gov
+WA|Washington State Department of Licensing|https://dol.wa.gov
+WA|Washington State Department of Revenue|https://dor.wa.gov
+WA|Washington State Department of Health|https://doh.wa.gov
+WA|Washington State Department of Agriculture|https://agr.wa.gov
+WA|Washington State Liquor and Cannabis Board|https://lcb.wa.gov
+WA|Washington State Department of Labor and Industries|https://www.lni.wa.gov
+WV|West Virginia Secretary of State|https://sos.wv.gov
+WV|West Virginia Department of Agriculture|https://agriculture.wv.gov
+WI|Wisconsin Department of Safety and Professional Services|https://dsps.wi.gov
+WI|Wisconsin Department of Agriculture, Trade and Consumer Protection|https://datcp.wi.gov
+WI|Wisconsin Department of Revenue|https://www.revenue.wi.gov
+WY|Wyoming Department of Agriculture|https://wyagric.state.wy.us
+WY|Wyoming Department of Revenue|https://revenue.wyo.gov
+NYC|City of New York|https://www.nyc.gov
+NYC|New York City Department of Buildings|https://www1.nyc.gov
+LA-CITY|City of Los Angeles|https://business.lacity.gov
+LA-CITY|Los Angeles Department of Building and Safety|https://www.ladbs.org
+LAC|Los Angeles County|https://ttc.lacounty.gov
+SF|City and County of San Francisco|https://www.sf.gov
+SDG|City of San Diego|https://www.sandiego.gov
+SJ|City of San José|https://www.sanjoseca.gov
+OAK|City of Oakland|https://www.oaklandca.gov
+SAC|City of Sacramento|https://www.cityofsacramento.gov
+FRESNO|City of Fresno|https://www.fresno.gov
+LB|City of Long Beach|https://www.longbeach.gov
+ANA|City of Anaheim|https://www.anaheim.net
+IRV|City of Irvine|https://www.cityofirvine.org
+CHI|City of Chicago|https://www.chicago.gov
+HOU|Houston Permitting Center|https://www.houstonpermittingcenter.org
+DAL|City of Dallas|https://dallascityhall.com
+AUS|City of Austin|https://www.austintexas.gov
+SAT|City of San Antonio|https://www.sa.gov
+FTW|City of Fort Worth|https://www.fortworthtexas.gov
+ELP|City of El Paso|https://www.elpasotexas.gov
+PHX|City of Phoenix|https://www.phoenix.gov
+TUC|City of Tucson|https://www.tucsonaz.gov
+MESA|City of Mesa|https://www.mesaaz.gov
+SCO|City of Scottsdale|https://www.scottsdaleaz.gov
+PHL|City of Philadelphia|https://www.phila.gov
+PIT|City of Pittsburgh|https://www.pittsburghpa.gov
+BOS|City of Boston|https://www.boston.gov
+CAM|City of Cambridge|https://www.cambridgema.gov
+SEA|City of Seattle|https://www.seattle.gov
+SEA|King County|https://kingcounty.gov
+PDX|City of Portland|https://www.portland.gov
+DEN|City and County of Denver|https://www.denvergov.org
+DC|District of Columbia|https://dlcp.dc.gov
+DC|DC Health|https://dchealth.dc.gov
+MIA|City of Miami|https://www.miami.gov
+MDC|Miami-Dade County|https://www.miamidade.gov
+ORL|City of Orlando|https://www.orlando.gov
+TPA|City of Tampa|https://www.tampa.gov
+JAX|City of Jacksonville|https://www.jacksonville.gov
+ATL|City of Atlanta|https://www.atlantaga.gov
+CLT|City of Charlotte|https://www.charlottenc.gov
+RAL|City of Raleigh|https://raleighnc.gov
+NSH|Metropolitan Government of Nashville|https://www.nashville.gov
+MEM|City of Memphis|https://www.memphistn.gov
+NOLA|City of New Orleans|https://nola.gov
+LVG|City of Las Vegas|https://www.lasvegasnevada.gov
+CLK|Clark County|https://www.clarkcountynv.gov
+MSP|City of Minneapolis|https://www.minneapolismn.gov
+STP|City of Saint Paul|https://www.stpaul.gov
+MKE|City of Milwaukee|https://city.milwaukee.gov
+DET|City of Detroit|https://detroitmi.gov
+CLE|City of Cleveland|https://www.clevelandohio.gov
+COL|City of Columbus|https://www.columbus.gov
+CIN|City of Cincinnati|https://www.cincinnati-oh.gov
+IND|City of Indianapolis|https://www.indy.gov
+KCM|City of Kansas City|https://www.kcmo.gov
+STL|City of St. Louis|https://www.stlouis-mo.gov
+OMA|City of Omaha|https://permits.cityofomaha.org
+OKC|City of Oklahoma City|https://www.okc.gov
+TUL|City of Tulsa|https://www.cityoftulsa.org
+ABQ|City of Albuquerque|https://www.cabq.gov
+SLC|Salt Lake City|https://www.slc.gov
+BOI|City of Boise|https://www.cityofboise.org
+HNL|City and County of Honolulu|https://www.honolulu.gov
+BAL|City of Baltimore|https://www.baltimorecity.gov
+VAB|City of Virginia Beach|https://virginiabeach.gov
+RIC|City of Richmond|https://www.rva.gov
+LOU|Louisville Metro|https://louisvilleky.gov

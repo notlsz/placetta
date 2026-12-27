@@ -1,0 +1,25 @@
+# outside the United States, asked for most, where the government's own list leaves it out: where|name|in English|agency|its page|a word its page must hold
+JP|食品営業許可（飲食店営業など）|Restaurant and food business permit|Ministry of Health, Labour and Welfare, filed at the public health center|https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/shokuhin/kigu/index_00010.html|営業許可
+JP|在留資格「経営・管理」|Business Manager visa status|Immigration Services Agency|https://www.moj.go.jp/isa/applications/status/businessmanager.html|経営・管理
+IN|Udyam registration (micro, small and medium enterprises)||Ministry of MSME|https://udyamregistration.gov.in/UdyamRegistration.aspx|Udyam
+IN|BIS licence for a product (ISI mark)||Bureau of Indian Standards|https://www.bis.gov.in/apply-for-a-license/|Bureau of Indian Standards
+IN|BIS licence for a foreign manufacturer (FMCS)||Bureau of Indian Standards|https://www.bis.gov.in/fmcs/certification-process/how-to-apply/|Bureau of Indian Standards
+IN|BIS compulsory registration of electronics (Scheme II)||Bureau of Indian Standards|https://www.bis.gov.in/product-certification/products-under-compulsory-certification/scheme-ii-registration-scheme/|Bureau of Indian Standards
+IN|Jewellers registration for hallmarking||Bureau of Indian Standards|https://www.bis.gov.in/apply-for-jewellers-registration/|Bureau of Indian Standards
+IN|Importer-Exporter Code (IEC)||Directorate General of Foreign Trade|https://www.dgft.gov.in/CP/?opt=iec-profile-management|IEC
+IN|Import or export authorisation for restricted goods||Directorate General of Foreign Trade|https://www.dgft.gov.in/CP/?opt=import-export-authorisation|Authorisation
+IN|Advance Authorisation and duty free import (DFIA)||Directorate General of Foreign Trade|https://www.dgft.gov.in/CP/?opt=adnavce-authorisation|Advance Authorisation
+IN|Food licence or registration (FSSAI)||Food Safety and Standards Authority of India|https://www.fssai.gov.in/cms/licensing.php|FSSAI
+IN|Company incorporation (SPICe+)||Ministry of Corporate Affairs|https://www.nsws.gov.in/portal/approval-details/ministry-of-corporate-affairs/ministry-of-corporate-affairs/incorporation-of-a-company|National Single Window System
+IN|Startup recognition (DPIIT)||Department for Promotion of Industry and Internal Trade|https://www.nsws.gov.in/portal/approval-details/ministry-of-commerce-and-industry/dpiit/registration-as-a-startup|National Single Window System
+IN|Foreign direct investment approval||Department for Promotion of Industry and Internal Trade|https://www.nsws.gov.in/portal/approval-details/ministry-of-commerce-and-industry/dpiit/foreign-investment-approval|National Single Window System
+MY|Halal certification (Malaysia)||Department of Islamic Development Malaysia (JAKIM)|https://www.halal.gov.my/|Halal
+MY|Registration of medicines and traditional products||National Pharmaceutical Regulatory Agency|https://www.npra.gov.my/index.php/en/drug-registration-guidance-documents-drgd-e-book.html|Drug Registration
+MY|Manufacturer's, importer's and wholesaler's licences for medicines||National Pharmaceutical Regulatory Agency|https://www.npra.gov.my/index.php/en/industry/regulatory-information/compliance-and-licensing.html|Licensing
+ID|Sertifikat halal|Halal certificate (Indonesia)|Badan Penyelenggara Jaminan Produk Halal (BPJPH)|https://bpjph.halal.go.id/|Halal
+ID|Izin edar obat, makanan dan kosmetik|Marketing permit for medicines, food and cosmetics|Badan Pengawas Obat dan Makanan (BPOM)|https://www.pom.go.id/|Badan Pengawas Obat dan Makanan
+TH|Certificate of Free Sale||Food and Drug Administration, Thailand|https://en.fda.moph.go.th/entrepreneurs-e-cer/category/cfs_cos|FDA
+SA|Authorized Economic Operator (customs)||Zakat, Tax and Customs Authority|https://zatca.gov.sa/en/HelpCenter/AEO/Pages/default.aspx|Authorized Economic Operator
+PL|Rejestracja działalności gospodarczej (CEIDG)|Business registration|Biznes.gov.pl|https://www.biznes.gov.pl/en/portal/0656?serviceDescriptions=true|registration
+BR|Autorização de Funcionamento de Empresa (AFE) e Autorização Especial (AE)|Operating authorization for companies that make, import or store health products (AFE, AE)|ANVISA|https://www.gov.br/anvisa/pt-br/setorregulado/autorizacao-de-funcionamento-afe-ou-ae|Autorização
+BR|Certificação de Boas Práticas|Good manufacturing practice certificate|ANVISA|https://www.gov.br/anvisa/pt-br/setorregulado/certificados-de-boas-praticas|Boas Práticas

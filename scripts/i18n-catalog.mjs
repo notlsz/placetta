@@ -13,7 +13,7 @@
      site/i18n/catalog.json                 what the browser reads
      supabase/functions/i18n/catalog.json   what the server checks keys against
      node scripts/i18n-catalog.mjs [--print]  */
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -32,7 +32,9 @@ export function shown(s) {
   // Chinese: its own dictionary. An English sentence that only names something in Chinese ("Its Chinese name is 快哉")
   // is English
   if (/[一-鿿]/.test(s) && (s.match(/[一-鿿]/g).length * 4 > (s.match(/[A-Za-z]/g) || []).length)) return false;
-  if (/^(https?:|mailto:|\/|#|\.|data:)/i.test(t) || /^[\w.-]+@[\w.-]+$/.test(t)) return false;
+  // (a sentence that follows a link starts with its full stop: ". We're a private company and aren't connected with the FDA.")
+  if (/^(https?:|mailto:|\/|#|\.(?! )|data:)/i.test(t) || /^[\w.-]+@[\w.-]+$/.test(t)) return false;
+  if (/^[A-Z][a-z]+(-[A-Za-z][a-z]+)+$|^\d+-[a-z]+$|^e-[A-Z][a-z]+$/.test(t)) return true;   // Co-sell, Guinea-Bissau, 90-day, e-Visa: a word with a hyphen
   if (/^[a-z0-9]+([-_.:/][a-z0-9]+)+$/i.test(t)) return false;          // a-class, some.key, a/path
   if (/^[a-z][a-zA-Z0-9]*[A-Z][a-zA-Z0-9]*$/.test(t)) return false;     // camelCase
   if (/^(true|false|null|undefined|none|auto|inherit|px|em|rem|vh|vw)$/.test(t)) return false;   // CSS and JS words, written lower case ("Auto" is a label)
@@ -155,6 +157,58 @@ export function stringsIn(src, tsx) {
   return found;
 }
 
+/** The lines a page's dictionary writes with a value in them, each a small function: "all": t => `You found all seven in
+ *  ${t} seconds.`, h: x => `${x}'s own pages, already read.`. Every written text the function can answer with, a choice
+ *  (one file, several files) one template per branch. Until 2026-12-26 only the plain strings beside them were read, so
+ *  33 lines on /inspect, /government, /universities and /nonprofits stayed in English in every other language
+ *  (docs/LESSONS.md). A line that names nothing but its slots ("{0} / {1}") is no line. */
+export function functionLines(js) {
+  const lines = new Map(), twin = new Set(), word = t => t.replace(/\{\d+\}/g, " ");
+  for (const m of js.matchAll(/(?:"([\w.-]+)"|([A-Za-z_$][\w$]*))\s*:\s*(?:\([^()]*\)|[A-Za-z_$][\w$]*)\s*=>\s*/g)) {
+    const key = m[1] || m[2], end = Math.min(js.length, m.index + m[0].length + 4000); let depth = 0;
+    for (let i = m.index + m[0].length; i < end; i++) {
+      const s = strAt(js, i);
+      if (s) {
+        // a page's dictionary holds each line twice, English and Chinese, under one key: that is what tells its lines
+        // from a form's option or a style another function writes
+        if (/[一-鿿]/.test(s.body)) twin.add(key);
+        else for (const t of templatesOf(s.body, s.q)) if ((word(t).match(/[A-Za-z]/g) || []).length >= 4 && (/\s/.test(norm(t)) || /^[A-Z]/.test(t))) lines.set(t, (lines.get(t) || new Set()).add(key));
+        i = s.end - 1; continue;
+      }
+      const c = js[i];
+      if ("([{".includes(c)) depth++;
+      else if (")]}".includes(c)) { if (!depth) break; depth--; }
+      else if (!depth && (c === "," || c === ";")) break;
+    }
+  }
+  return [...lines].filter(([, keys]) => [...keys].some(k => twin.has(k))).map(([t]) => t);
+}
+
+/** The sign by the register (src/door/data.ts) writes each line in three languages, t("en", "es", "zh"): the English. One
+ *  laid out with blanks to fill in ("My shop is {store},|at_{address}.") is on the page in pieces, and read in pieces. A
+ *  line is shown with a capital first letter (src/door/view.ts, line). An address is written as it is, everywhere. */
+export function doorLines(src) {
+  const out = [];
+  for (const m of src.matchAll(/\bt\("((?:\\.|[^"\\\n])*)"\s*,\s*"/g)) {
+    const t = unescape(m[1]).replace(/^[a-z]/, c => c.toUpperCase()); let n = 0; const named = {};
+    if (/\b[A-Z]{2} \d{5}$/.test(t)) continue;
+    if (/[|_]/.test(t)) out.push(...t.replace(/_/g, " ").split(/\||\{\w+\}[.,]?/)); else out.push(t.replace(/\{(\w+)\}/g, (_, x) => `{${named[x] ??= n++}}`));
+  }
+  return out;
+}
+
+/** The words a page hands its script in an attribute (/plan's data-w, /start's data-cfg, JSON): every string in it, its named
+ *  slots numbered. Until 2026-12-26 none was read, and "Where will it be?", the plan's second headline, stayed in English. */
+export function attributeWords(html) {
+  const out = [];
+  for (const m of html.matchAll(/\bdata-[\w-]+='([{[][^']*[}\]])'/g)) {
+    let v; try { v = JSON.parse(m[1].replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")); } catch { continue; }
+    const visit = x => { if (Array.isArray(x)) x.forEach(visit); else if (x && typeof x === "object") Object.values(x).forEach(visit); else if (typeof x === "string" && !/[一-鿿]/.test(x) && !/^[a-z][\w-]*$/.test(x)) { let k = 0; const named = {}; out.push(x.replace(/\{(\w+)\}/g, (_, n) => `{${named[n] ??= k++}}`)); } };
+    visit(v);
+  }
+  return out;
+}
+
 /** The website's English: its dictionary's values (split at tags, named slots numbered) and its pages' words. */
 export function siteStrings(js, html) {
   const found = [];
@@ -180,6 +234,13 @@ export function siteStrings(js, html) {
     // (a line that is mostly slots, "{0} for {1} {2}", is left out: in the browser it would match "Apply for a permit")
     if (b) for (const t of templatesOf(b.body, b.q)) if (t.replace(/\{\d+\}/g, "").replace(/[^A-Za-z]/g, "").length >= 6) found.push(t);
   }
+  found.push(...functionLines(js));
+  // a row of words in English and then in Chinese (["New Jersey","NJEDA Angel Match","State convertible note matched 1:1
+  // to outside investment","$100,000 to $1 million",…,"新泽西州",…], the Customers page's funding table): its English
+  for (const m of js.matchAll(/(?:"(?:\\.|[^"\\\n])*"\s*,\s*){3,}"(?:\\.|[^"\\\n])*"/g)) {
+    const row = [...m[0].matchAll(/"((?:\\.|[^"\\\n])*)"/g)].map(x => unescape(x[1])), zh = row.filter(x => /[一-鿿]/.test(x)).length;
+    if (zh * 3 >= row.length) for (const x of row) if (/[A-Za-z]{3}.*\s|\s.*[A-Za-z]{3}/.test(x) && !/[一-鿿]/.test(x)) found.push(x);
+  }
   // ["English", "中文"] pairs (a sample plan's rows), and the site's lists of words people read ("Milk tea shops"):
   // any string that starts with a capital and reads as words
   for (const m of js.matchAll(/"((?:\\.|[^"\\])*)"\s*,\s*"(?:\\.|[^"\\])*[一-鿿]/g)) found.push(unescape(m[1]));
@@ -193,6 +254,7 @@ export function siteStrings(js, html) {
   const body = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>|<!--[\s\S]*?-->/g, " ");
   for (const m of body.matchAll(/>([^<>]+)</g)) found.push(m[1].replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/&#39;|&rsquo;/g, "’").replace(/&quot;/g, '"'));
   for (const m of body.matchAll(/\b(?:aria-label|placeholder|title|alt)="([^"]+)"/g)) found.push(m[1]);
+  found.push(...attributeWords(html));
   return found;
 }
 
@@ -246,6 +308,7 @@ export function buildCatalog(root = ROOT, { serverToo = false } = {}) {
     // WC_AGENCY("California Department of …", "加州…")
     if (rel.startsWith("src/forms/")) for (const m of src.matchAll(/"((?:\\.|[^"\\\n])*[A-Za-z](?:\\.|[^"\\\n])*)"\s*,\s*"(?:\\.|[^"\\\n])*[一-鿿]/g)) all.push(unescape(m[1]));
   }
+  all.push(...doorLines(readFileSync(join(root, "src/door/data.ts"), "utf8")));
   // every page of the website (the guides' own pages are written from their builders, read below)
   for (const f of walk(join(root, "site"))) {
     if (!f.endsWith(".html") || /\/site\/(guides|app|vendor|i18n|email)\//.test(f)) continue;
@@ -270,13 +333,74 @@ export function buildCatalog(root = ROOT, { serverToo = false } = {}) {
   return { v: keyOf(s.map(x => x[0]).join("")), n: s.length, s };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const c = buildCatalog();
-  if (process.argv.includes("--print")) { for (const [k, t] of c.s) console.log(k, t); process.exit(0); }
-  const text = JSON.stringify(c);
-  for (const out of [join(ROOT, "site/i18n/catalog.json"), join(ROOT, "supabase/functions/i18n/catalog.json")]) {
-    mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, text);
+/** What one of the website's own scripts writes on its page, in every way ours hold their words: a line a function writes, "h": "Your {k}, open
+ *  in {c}.", en: "…". Until 2026-12-27 only the first was looked for, so 330 lines that show after a choice or a press, the heading of the
+ *  page where people pay among them, were asked for when the first visitor in each language had them in English. A style, a typeface's name and a
+ *  lone small word are no lines, and a script a build makes (.gitignore) has its words in src/. */
+const read = new Map();
+export function scriptLines(name, root = ROOT) {
+  const at = join(root, "site", name); if (read.has(at)) return read.get(at);
+  const built = new RegExp(`^/?site/${name.replace(/[.]/g, "\\.")}$`, "m").test(readFileSync(join(root, ".gitignore"), "utf8")), js = existsSync(at) ? readFileSync(at, "utf8") : "";
+  const out = [...new Set([...functionLines(js), ...(built ? [] : siteStrings(js, "").map(norm).filter(t => (/\s/.test(t) || /^[A-Z]/.test(t)) && !/^(Noto|Songti|PingFang|Hiragino|Yu (Mincho|Gothic)|Iowan|Source|Microsoft Ya|SourceGraphic)/.test(t)))])];
+  read.set(at, out); return out;
+}
+
+/** Where each line of the website stands, for the translator (supabase/functions/i18n): the first page that shows it, the
+ *  line right before it there and the one right after. A line on its own is guessed at: "You're not.", the second half of
+ *  the headline "The inspector is here. You're not.", came back in Japanese as "No, that's wrong." (docs/LESSONS.md,
+ *  2026-12-26). The pages people land on come first, so a line they share is read as it stands there. */
+export function contexts(root = ROOT, cat = buildCatalog(root)) {
+  const known = new Set(cat.s.map(x => x[0])), site = join(root, "site"), out = {};
+  const first = ["index", "inspect", "door", "plan", "start", "pricing", "visas", "government", "universities", "nonprofits", "together", "partners", "why", "compare", "customers", "services", "about"];
+  const pages = [...first.map(f => `${f}.html`), ...readdirSync(site).filter(f => f.endsWith(".html") && !first.includes(f.slice(0, -5))), ...["help", "customers", "news"].filter(d => existsSync(join(site, d))).flatMap(d => walk(join(site, d)).filter(f => f.endsWith(".html")).map(f => f.slice(site.length + 1)))];
+  for (const f of pages) {
+    // long legal text reads the same on its own, and is a courtesy beside the English that binds: translated, not placed
+    if (/^(privacy|terms|dpa|authorization)\.html$/.test(f)) continue;
+    let html = ""; try { html = readFileSync(join(site, f), "utf8"); } catch { continue; }
+    if (/<html[^>]*\blang="zh/.test(html)) continue;
+    const body = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>|<!--[\s\S]*?-->/g, " "), seq = [];
+    for (const m of body.matchAll(/>([^<>]+)</g)) { const k = keyOf(norm(m[1].replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/&#39;|&rsquo;/g, "’").replace(/&quot;/g, '"'))); if (known.has(k)) seq.push(k); }
+    const page = "/" + f.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "");
+    seq.forEach((k, i) => { out[k] ??= [page, seq[i - 1] || "", seq[i + 1] || ""]; });
+    // what its scripts write, and the words handed to them in an attribute: the page, and no neighbours
+    const js = [...html.matchAll(/<script[^>]*\bsrc="\/([\w.-]+\.js)/g)].map(m => m[1]).filter(j => !/^(locale|hant)\.js$|\.hant\.js$/.test(j) && existsSync(join(site, j)));
+    for (const t of [...js.flatMap(j => scriptLines(j, root)), ...attributeWords(html), ...(page === "/door" ? doorLines(readFileSync(join(root, "src/door/data.ts"), "utf8")) : [])]) { const k = keyOf(norm(t)); if (known.has(k)) out[k] ??= [page, "", ""]; }
   }
-  console.log(`i18n catalog: ${c.n} templates, ${(text.length / 1024).toFixed(0)} KB (${c.v})`);
+  return out;
+}
+
+/** The lines a person wrote for a language (scripts/i18n-own/<code>.json, the English to that language), by key: what the
+ *  game says in each country it is played in, the home page's first screen, and the lines where one wrong word costs
+ *  money or safety. The browser puts them over the translator's (site/locale.js), and the translator is never asked for
+ *  them (scripts/i18n-warm.mjs). Checked by scripts/locale-parts-test.mjs. */
+export function ownLines(root = ROOT) {
+  const dir = join(root, "scripts/i18n-own"), out = {};
+  for (const f of readdirSync(dir)) if (/^[a-z]{2,3}(-[A-Z\d]+)?\.json$/.test(f)) out[f.slice(0, -5)] = Object.fromEntries(Object.entries(JSON.parse(readFileSync(join(dir, f), "utf8"))).map(([en, t]) => [keyOf(norm(en)), t]));
+  return out;
+}
+
+/** The list as the website publishes it (site/i18n/catalog.json): the templates, and with them the lines written by hand, the
+ *  keys once (own.k) and each language's lines in that order. In the one file a translated page reads before anything can be
+ *  shown, not in one more of the 20,000 the host takes (docs/LESSONS.md, 2026-12-25). */
+export function siteCatalog(root = ROOT, c = buildCatalog(root)) {
+  const own = ownLines(root), k = [...new Set(Object.values(own).flatMap(Object.keys))];
+  return { ...c, own: { k, ...Object.fromEntries(Object.entries(own).map(([l, t]) => [l, k.map(x => t[x] ?? 0)])) } };
+}
+
+/** Writes what the browser and the translator read: the website's list, and the function's copy, which has no line of ours
+ *  but says where each line of the website stands and what a line that reads two ways means (scripts/i18n-notes.json). The
+ *  one place that writes them: the website's build and the functions' (scripts/build-agent.mjs) both call it. */
+export function writeCatalog(root = ROOT) {
+  const c = buildCatalog(root), site = siteCatalog(root, c), text = JSON.stringify(site), known = new Set(c.s.map(x => x[0]));
+  const notes = Object.fromEntries(Object.entries(JSON.parse(readFileSync(join(root, "scripts/i18n-notes.json"), "utf8"))).map(([t, n]) => [keyOf(norm(t)), n]).filter(([k]) => known.has(k)));
+  const put = (f, body) => { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), body); };
+  put("site/i18n/catalog.json", text);
+  put("supabase/functions/i18n/catalog.json", JSON.stringify({ ...c, at: contexts(root, c), notes }));
+  return { ...c, size: text.length, own: Object.keys(site.own).length - 1 };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  if (process.argv.includes("--print")) { for (const [k, t] of buildCatalog().s) console.log(k, t); process.exit(0); }
+  const c = writeCatalog();
+  console.log(`i18n catalog: ${c.n} templates, ${(c.size / 1024).toFixed(0)} KB (${c.v}); ${c.own} languages with lines of their own`);
 }

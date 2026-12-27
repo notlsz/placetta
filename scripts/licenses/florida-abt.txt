@@ -1,0 +1,27 @@
+# name|fee|what it says: Florida's own table, "Licenses and Permits for Alcoholic Beverages, updated 2025" (Division of Alcoholic Beverages
+# and Tobacco), read by hand on 2026-12-26; its fee chart of October 1, 2026 gives the same amounts. A range is by the county's population.
+Beer license, to go (1APS)|$28 to $140 a year|Package sales for off-premises consumption.
+Beer and wine license, to go (2APS)|$84 to $196 a year|Package sales for off-premises consumption.
+Beer license, on the premises (1COP)|$56 to $280 a year|By the drink or in sealed containers for consumption on or off the premises where sold.
+Beer and wine license, on the premises (2COP)|$168 to $392 a year|By the drink or in sealed containers for consumption on or off the premises where sold.
+Restaurant liquor license: Special Food Service Establishment (4COP-SFS)|$624 to $1,820 a year|Must have 2,000 square feet of service area and be equipped to serve meals to 120 persons at one time.
+Quota liquor license, by the drink (4COP)|$624 to $1,820 a year|By the drink or in sealed containers for consumption on or off the premises where sold.
+Quota liquor license, package store (3PS)|$468 to $1,365 a year|Package sales for off-premises consumption.
+Caterer's liquor license (13CT)|$1,820 a year|
+Hotel or motel liquor license (Special Motel/Hotel)|$624 to $1,820 a year|
+Culinary education program liquor license (CEP)|$1,820 a year|
+Bowling alley liquor license (SBX)|$624 to $1,820 a year|
+Airport liquor license|$624 to $1,820 a year|
+Civic center liquor license (SCX)|$250 a year|
+Event center liquor license (EVNT)|$1,820 a year|
+Performing arts center liquor license (11PA)|$400 a year|
+Club liquor license (11C)|$400 a year|
+Golf club liquor license (11CG)|$400 a year|
+Bottle club license (14BC)|$500 a year|
+Excursion or charter boat liquor license (SPX)|$624 to $1,820 a year|
+Passenger vessel liquor license, cruise ships (PVP)|$1,100 a vessel|
+Airline passenger lounge liquor license (XL)|$1,100 a lounge|
+Pari-mutuel facility liquor license (12RT)|$675 a year|
+Special public fair or exposition liquor license|$250|
+Temporary alcohol permit (ODP)|$25|
+Sacramental wine permit (SWP)|No fee|

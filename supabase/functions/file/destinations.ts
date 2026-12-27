@@ -1176,6 +1176,21 @@ export const DEST: Record<string, Dest> = {
     checked: "2026-10-18", source: "https://www.columbus.gov/files/sharedassets/city/v/10/public-health/planreview-application.pdf",
     also: ["https://www.columbus.gov/Services/Food-Protection-Program"],
   },
+  // DeKalb County, Georgia. The packet (page 2): "All applications should be submitted to DeKalb County Environmental Health
+  // Office by email (preferred), mail or in-person"; "Application must be signed and notarized". The page: "Once the
+  // application is successfully processed, you will need to pay all applicable fees." One packet asks for both.
+  "dekalb-plan-review": {
+    email: "dekalb.eh@dph.ga.gov", mail: { name: "DeKalb Public Health, Division of Environmental Health", line1: "445 Winn Way, Suite 320", city: "Decatur", state: "GA", zip: "30030" },
+    signature: "wet", payment: "invoice", onBehalf: "unstated",
+    checked: "2026-12-26", source: "https://dekalbpublichealth.com/wp-content/uploads/2025/03/FS-FoodServiceApplication.pdf",
+    also: ["https://dekalbpublichealth.com/environmental-health/food-safety/opening-a-fixed-non-mobile-food-service-operation/"],
+  },
+  "dekalb-food-permit": {
+    email: "dekalb.eh@dph.ga.gov", mail: { name: "DeKalb Public Health, Division of Environmental Health", line1: "445 Winn Way, Suite 320", city: "Decatur", state: "GA", zip: "30030" },
+    signature: "wet", payment: "invoice", onBehalf: "unstated",
+    checked: "2026-12-26", source: "https://dekalbpublichealth.com/wp-content/uploads/2025/03/FS-FoodServiceApplication.pdf",
+    also: ["https://dekalbpublichealth.com/environmental-health/food-safety/opening-a-fixed-non-mobile-food-service-operation/"],
+  },
   "mc-food-handler": {
     owner: {
       why: "Each food employee takes the course themselves, the county's or an accredited one: the person in charge ensures they're trained under the \"Maricopa County Environmental Health Code, within 30 days of performing any Food Employee activity.\"",
@@ -1270,7 +1285,7 @@ export const DEST: Record<string, Dest> = {
   "ca-food-manager": {
     owner: {
       why: "An owner or employee passes a food protection manager exam from an accredited organization; the person keeps the certificate for the inspector.",
-      url: "http://publichealth.lacounty.gov/eh/business/certified-food-handler-manager.htm",
+      url: "https://admin.publichealth.lacounty.gov/eh/business/certified-food-handler-manager.htm",
     },
     signature: "none", payment: "in_person",
     checked: "2026-10-17", source: "https://emd.saccounty.gov/EH/Documents/CERTIFIED%20FOOD%20MGR%2008%2005%2015.pdf",

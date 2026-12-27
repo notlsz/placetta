@@ -28,12 +28,14 @@ import { startBody } from "./start-page.mjs";
 import { wallAttrs, wallBody } from "./wall.mjs";
 import { fillAttrs, fillBody } from "./fill.mjs";
 import { companyAttrs, companyBody } from "./company.mjs";
+import { KINDS, NEAR, WALL_CSS, wall } from "./companies.mjs";
 import { paperFigure, paperFiles, PAPERS } from "./paper.mjs";
 import { odSymbol, whyBody, whyCss, WHY_META, WHY_PATHS } from "./why.mjs";
 import { GOV_META, govBody, govFaq, OK as GOV_OK } from "./government.mjs";
 import { OFF as UNI_OFF, UNI_META, uniBody, uniFaq } from "./universities.mjs";
 import { NP_META, npBody, npFaq } from "./nonprofits.mjs";
 import { doorBody, DOOR_CSS, doorFaq, DOOR_META, DOOR_PATHS, DOOR_PIC } from "./door-page.mjs";
+import { inspectBody, INSPECT_META, INSPECT_PATHS, KITCHEN } from "./inspect-page.mjs";
 import { transformSync } from "esbuild";
 
 // what a partner earns on one restaurant (explained at /partners below); the home page says the same figure
@@ -287,7 +289,7 @@ const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every l
   }
   page = page.replace('<p class="prps" id="prPs">Billed yearly</p>', '<p class="prps" id="prPs">按年计费</p>');
   // the footer's money links go to the Chinese pages on /zh (the founder, 2026-12-21: 美国开店 / 美国商标注册 / 价格 / L1签证)
-  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"').replace('href="/why"', 'href="/zh/why"').replace('href="/door"', 'href="/zh/door"').replace('href="/plan?form=', 'href="/zh/plan?form=')
+  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"').replace('href="/why"', 'href="/zh/why"').replace('href="/door"', 'href="/zh/door"').replace('href="/plan?form=', 'href="/zh/plan?form=').replace('href="/inspect"', 'href="/zh/inspect"')
     .replace(/<a href="\/pricing" data-sec="pricing" data-i18n="foot.pricing">/g, '<a href="/zh/pricing" data-sec="pricing" data-i18n="foot.pricing">');
   const d = dated("/zh", versioned(page));
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
@@ -358,6 +360,10 @@ const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every l
   const missing = keys.filter(k => typeof T.en[k] !== "string");
   if (missing.length) throw new Error(`site/customers.html's footer names strings the landing doesn't have: ${missing.join(", ")}`);
   const F = Object.fromEntries(keys.map(k => [k, [strip(T.en[k]), strip(T.zh[k] ?? T.en[k])]]));
+  // the wall of companies (Dec 26): one list and one style with /partners (scripts/seo/companies.mjs)
+  html = html.replace(/(\/\* companies \*\/)[\s\S]*?(\/\* \/companies \*\/)/, (_, a, z) => `${a}\n${WALL_CSS}\n${z}`)
+    .replace(/(<!-- companies -->)[\s\S]*?(<!-- \/companies -->)/, (_, a, z) => a + wall({ you: "Your brand", to: "/plan", track: "wall_yours" }) + z)
+    .replace(/(\/\* near \*\/)[\s\S]*?(\/\* \/near \*\/)/, (_, a, z) => `${a}\n${NEAR}\n${z}`);
   html = block(html, "foot", `<script type="application/json" id="footI18n">${JSON.stringify(F).replace(/</g, "\\u003c")}</script>`, "</footer>");
   put(CUST, html);
 }
@@ -684,6 +690,7 @@ const ptBody = l => {
       ["storefront", "集成", "收银、支付、租赁和加盟管理软件", "把开店计划框放进您的产品，或通过合作伙伴 API 读取进展。经由它来的商家，三年 20%。"],
       ["certification", "签署", "律师、建筑师、报关行、行政书士", "Odelia 准备申请；法律要求持证人员的地方，由您审核签署并直接收费。您介绍的客户同样三年 20%。"],
       ["visas", "出行", "旅行社、大学和雇主", "推荐需要签证的旅客，签证按政府官方表格准备。每份签证，您获得快哉服务费的 20%。"]],
+    cH: "为这样的公司而设。", cM: "找到您所在的一类。", cL: "公司类别", you: "贵公司",
     eH: "您能赚多少。", eM: "按快哉自己的价格计算。",
     eL: "您的客户一年开多少家店", eUnit: "家店", ePer: "您介绍的每家餐厅，三年约带来 1,741 美元佣金。", eOut: "三年内，您的佣金约为",
     eRows: [["方案", "每家店每年方案费用 1,788 美元的 20%，共三年"], ["执照", "每家店开业执照服务费 3,339 美元的 20%"]],
@@ -719,6 +726,7 @@ const ptBody = l => {
       ["storefront", "Build", "POS, payments, lease and franchise software", "Put the plan box in your product or read progress through the Partner API. Businesses that arrive through it earn you 20% for three years."],
       ["certification", "Sign", "Attorneys, architects, customs brokers", "Odelia prepares the filing. Where the law asks for a licensed professional, you review, sign and bill directly, and earn 20% on clients you introduce."],
       ["visas", "Travel", "Travel agencies, universities and employers", "Send travelers for visas prepared from the government's own form. Earn 20% of Placetta's fee on every visa."]],
+    cH: "Built for companies like these.", cM: "Find your kind.", cL: "Kinds of company", you: "Your company",
     eH: "What you'd earn.", eM: "From Placetta's own prices.",
     eL: "Stores your clients open in a year", eUnit: "stores", ePer: "Each restaurant you introduce earns you about $1,741 over three years.", eOut: "Your commission over three years, about",
     eRows: [["Plan", "20% of $1,788 a store a year, for 3 years"], ["Licenses", "20% of $3,339 a store in opening license fees"]],
@@ -763,6 +771,12 @@ const ptBody = l => {
 <ul class="pt-tracks">
 ${t.tracks.map(([ic, h, who, p]) => `<li><img src="/img/services/${ic}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>${h}</h3><p class="pt-who">${who}</p><p>${p}</p></li>`).join("\n")}
 </ul>
+</div></section>
+<section class="gv-sec" id="${id("companies")}"><div class="gv-w">
+<div class="gv-head"><h2>${t.cH} <span class="m">${t.cM}</span></h2></div>
+<div class="pt-kinds" role="group" aria-label="${esc(t.cL)}">${KINDS[l].map(([k, n, say], i) => `<button type="button" class="pt-chip" data-kind="${k}" data-say="${esc(say)}" aria-pressed="${!i}">${n}</button>`).join("")}</div>
+<p class="pt-why" aria-live="polite">${KINDS[l][0][2]}</p>
+${wall({ you: t.you, to: `#${id("partner")}`, track: "wall_yours" })}
 </div></section>
 <section class="gv-sec" id="${id("earn")}"><div class="gv-w">
 <div class="gv-head"><h2>${t.eH} <span class="m">${t.eM}</span></h2></div>
@@ -821,6 +835,8 @@ ${t.gets.map(([h, p]) => `<li><h3>${tick}<span>${h}</span></h3><p>${p}</p></li>`
 </form>
 </div></section>`;
 };
+put("site/partners.css", read("site/partners.css").replace(/(\/\* companies \*\/)[\s\S]*?(\/\* \/companies \*\/)/, (_, a, z) => `${a}\n${WALL_CSS}\n${z}`));
+put("site/partners.js", read("site/partners.js").replace(/(\/\* near \*\/)[\s\S]*?(\/\* \/near \*\/)/, (_, a, z) => `${a}\n${NEAR}\n${z}`));
 infoPage({
   file: "site/partners.html", path: "/partners.html", title: "Partner with Placetta", titleZh: "成为快哉合作伙伴", type: "WebPage",
   desc: "Introduce businesses opening in a new city or country and earn 20% of what they pay Placetta for three years. Refer, co-sell, resell, build on the Partner API, or sign where the law asks for a licensed professional. By application only.",
@@ -1631,7 +1647,7 @@ function moneyAlts(m) {
 /* A Traditional page on the info pages' shell keeps to one script: nothing on it is converted in the browser (site/hant.js,
    PINNED), and the scripts that write Chinese on it are Traditional copies, like the landing page's. Until Dec 24 its
    header and footer were Simplified over a Traditional article. */
-for (const n of ["legal", "nav", "fda-renewal"]) put(`site/${n}.hant.js`, hantScript(readFileSync(`site/${n}.js`, "utf8")));
+for (const n of ["legal", "nav", "fda-renewal", "inspect"]) put(`site/${n}.hant.js`, hantScript(readFileSync(`site/${n}.js`, "utf8")));
 /* and a Chinese page says its menu and footer in Chinese before any script runs (Dec 24): they were English until nav.js and
    legal.js wrote over them, and the header moved as the words changed length. The words are those scripts' own. */
 const NAV_T = new Function("return (" + cutDecl(readFileSync("site/nav.js", "utf8").replace("var T = ", "const T = "), "T").code + ")")(), LEGAL_UI = new Function("return (" + cutDecl(readFileSync("site/legal.js", "utf8"), "UI").code + ")")();
@@ -1639,7 +1655,7 @@ const zhShell = (html, conv = x => x) => html.replace(/(<[^<>]*\sdata-n="([^"]+)
   .replace(/(<[^<>]*\sdata-ui="([^"]+)"[^<>]*>)[^<]*(?=<)/g, (m, a, k) => LEGAL_UI.zh[k] ? a + esc(conv(LEGAL_UI.zh[k])) : m)
   .replace(/<[^<>]*\sdata-n-aria="([^"]+)"[^<>]*>/g, (m, k) => NAV_T[k] ? m.replace(/\saria-label="[^"]*"/, ` aria-label="${esc(conv(NAV_T[k][1]))}"`) : m)
   .replace(/(data-lang="en" aria-pressed=")true"/g, '$1false"').replace(/(<button[^<>]*data-lang="zh" aria-pressed=")false("[^<>]*>)/g, (m, a, b) => (/data-script="hant"/.test(b) === (conv("简") !== "简") ? a + "true" + b : m));
-const pinHant = (html, hans) => html.replace(/<html lang="zh-Hant"/, `<html lang="zh-Hant" data-zh-script="hant" data-hans="${hans}"`).replace(/src="\/?(legal|nav|fda-renewal|wall)\.js(\?v=[0-9a-f]+)?"/g, 'src="/$1.hant.js"');
+const pinHant = (html, hans) => html.replace(/<html lang="zh-Hant"/, `<html lang="zh-Hant" data-zh-script="hant" data-hans="${hans}"`).replace(/src="\/?(legal|nav|fda-renewal|wall|inspect)\.js(\?v=[0-9a-f]+)?"/g, 'src="/$1.hant.js"');
 const MONEY_CSS = `<style>.mlead{font-size:1.1em}.mcta{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0}.mcta .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;text-decoration:none;font-weight:600}.mcta .b-ink{background:#1f2a37;color:#fff}.mcta .b-out{border:1px solid currentColor;color:inherit}.moffers{display:grid;grid-template-columns:1fr;gap:16px;margin:24px 0}@media(min-width:600px){.moffers{grid-template-columns:1fr 1fr}}.moff{border:1px solid rgba(0,0,0,.12);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}.moff h2{margin:0;font-size:1rem;font-weight:500}.moff p{margin:0}.moff .mp{font-size:1.6rem;font-weight:600}.moff .mp small{font-size:.9rem;font-weight:400}.moff a{margin-top:auto}.mtw{overflow-x:auto}.mtw table{width:100%;border-collapse:collapse}.mtw th,.mtw td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid rgba(0,0,0,.08)}</style>`;
 function moneyPage(m, lang) {
   const path = m[lang], zhish = lang !== "en", L = lang === "en" ? "en" : "zh";
@@ -1757,9 +1773,26 @@ for (const lang of ["en", "zh", "hant"]) {
     { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", inLanguage: htmlLang, mainEntity: doorFaq(L).map(([q, a]) => ({ "@type": "Question", name: conv(q), acceptedAnswer: { "@type": "Answer", text: conv(a) } })) }] }), "</title>");
   put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), DOOR_PATHS.zh) : lang === "zh" ? zhShell(html) : html);
 }
+/* ------------------------------------------------------------ "You're the inspector" (scripts/seo/inspect-page.mjs, site/inspect.js), one page a language */
+for (const lang of ["en", "zh", "hant"]) {
+  const path = INSPECT_PATHS[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x) : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang];
+  const title = conv(INSPECT_META.title[L]), desc = conv(INSPECT_META.desc[L]);
+  let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"${lang === "en" ? " data-speak-guest" : ""}`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
+    + `<main class="gvm">\n<article lang="${htmlLang}" class="gv">\n${inspectBody(L, lang, conv)}\n</article>\n` + shellFoot;
+  html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
+    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")}catch(e){}</script>\n</head>`)
+    .replace("</body>", `<script>(function(){var to=${JSON.stringify(INSPECT_PATHS)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=to[k]}},true)})})()</script>\n</body>`)
+    .replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
+  const d = dated(path, html);
+  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", image: ORIGIN + `/media/og-inspect${lang === "en" ? "" : "-" + lang}.jpg`, said: conv(INSPECT_META.said[L]), extra: SERIF_PRELOAD + "\n" + moneyAlts(INSPECT_PATHS) + `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/places.css">\n<link rel="stylesheet" href="/inspect.css">\n<link rel="preload" as="image" href="/img/inspect/clean-1200.webp" imagesrcset="/img/inspect/clean-1200.webp 1200w, /img/inspect/clean.webp ${KITCHEN.w}w" imagesizes="(min-width:1024px) 66vw, 100vw" type="image/webp" fetchpriority="high">\n<script src="/inspect.js" defer></script>\n`, ld: [
+    { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [title.replace(/[｜|:：].*$/, "").trim(), path]]),
+    { "@context": "https://schema.org", "@type": "Game", "@id": ORIGIN + path + "#game", name: title.replace(/[｜|:：].*$/, "").trim(), description: desc, url: ORIGIN + path, inLanguage: htmlLang, isAccessibleForFree: true, image: ORIGIN + `/media/og-inspect${lang === "en" ? "" : "-" + lang}.jpg`, publisher: { "@id": ORIGIN + "/#organization" } }] }), "</title>");
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), INSPECT_PATHS.zh) : lang === "zh" ? zhShell(html) : html);
+}
 const MONEY_PATHS = MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant]);
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(DOOR_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
@@ -1800,6 +1833,7 @@ ${DESCRIPTION_ZH}快哉为每个门店地址梳理所需的全部执照、许可
 - [About Placetta](${ORIGIN}/about.html): the company, what it does, where it works and its prices
 - [How the guides are sourced and checked](${ORIGIN}/editorial.html): the official-source rule
 - [What staff should do when an inspector walks in](${ORIGIN}/door): the steps for a health, fire, building, labor, safety or alcohol inspector, immigration agents, the police, court papers or an emergency, each with the agency's own page, and a printable sign for the register that opens them on any phone in English, Spanish or Chinese
+- [You're the inspector](${ORIGIN}/inspect): a free game, one restaurant kitchen a day with seven things wrong in it, found in a minute; every one breaks a real rule (FDA Food Code 2022, OSHA, Regulation (EC) 852/2004 in the EU and the UK), named with its page. In each of 44 places the restaurant is named after what people there say when something isn't quite right
 - [Measured results](${ORIGIN}/stats.html): what Placetta's filings take, published once 20 real filings are behind a number
 - [License guides, city by city](${ORIGIN}/guides/): every city, business and official form
 - [License renewal deadlines](${ORIGIN}/guides/renewal-deadlines): the US licenses, registrations and yearly reports that fall due on a fixed day, by month, each with its agency's rule (as a calendar file: ${ORIGIN}/guides/renewal-deadlines.ics)

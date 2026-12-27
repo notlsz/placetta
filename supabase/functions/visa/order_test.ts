@@ -231,6 +231,7 @@ Deno.test("prepared with no account: every portal route's form answered line for
   assertEquals(preparedFor({ route: "nope", to: consular.p.code, from: "CN" }, t, data, null), null);
   // the email: both languages, the form's address, never a passport number line with a value
   const text = preparedText(preparedFor({ route: portals[0].r.id, to: portals[0].p.code, from: "CN" }, t, data, "mei@example.com")!, 0, "Vietnam", "PV-AAAA-BBBB");
+  assert(!/one button/.test(text), "without the page there is no button to speak of");
   assert(text.includes(portals[0].r.portal!) && /Passport number: You type this/.test(text));
   assert(/护照号码：由你在政府网站/.test(preparedText(preparedFor({ route: portals[0].r.id, to: portals[0].p.code, from: "CN" }, t, data, null)!, 1, "越南", "PV-AAAA-BBBB")));
 });

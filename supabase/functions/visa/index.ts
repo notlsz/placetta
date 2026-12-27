@@ -61,7 +61,12 @@ Deno.serve(async (req) => {
     }
     // a trip she checks first: she starts reading that government's pages the moment the traveler lands here
     if ((order as { checking?: boolean } | null)?.checking) await admin.rpc("visa_check_start", { p_session: sid });
-    return json(200, { ok: true, order: order ?? null });
+    // an application already prepared, on whatever device this link is opened: the email read on a phone is opened again on
+    // the computer, where one button types the answers into the government's form (src/fillPage.ts)
+    const o = order as { route: string; to: string; from: string; ref: string; checked?: unknown } | null;
+    const { data: row } = o ? await admin.from("visa_orders").select("details, email, lang").eq("stripe_session", sid).maybeSingle() : { data: null };
+    const prepared = o && row?.details ? preparedFor(o, row.details, data as unknown as Data, row.email ?? null) : null, l = row?.lang === "zh" ? 1 : 0;
+    return json(200, { ok: true, order: order ?? null, ...(prepared ? { prepared, text: preparedText(prepared, l, placeName(data as unknown as Data, o!.to, l), o!.ref) } : {}) });
   }
 
   // the trip details, given on the thank-you page right after paying: checked, kept on the order, and the team told

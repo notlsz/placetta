@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Mines</title>
+<style>html,body{margin:0;background:#fff}canvas{display:block}</style><canvas id="c"></canvas>
+<script>
+/* A plain expert board: 30 by 16, 99 mines. It draws itself and answers a mouse. Nothing in here helps whoever plays. */
+const W = 30, H = 16, M = 99, S = 44, c = document.getElementById("c"), x = c.getContext("2d"); c.width = W * S; c.height = H * S;
+const INK = ["", "#2459E0", "#2F8F5B", "#C4321F", "#1E3A6B", "#9A5A10", "#12808A", "#2B2B2B", "#8C8C8C"];
+let seed = +(location.hash.slice(1) || 1), mine = null, open = new Uint8Array(W * H), dead = -1, left = W * H - M, t0 = 0, t1 = 0;
+const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const near = i => { const a = i % W, b = i / W | 0, o = []; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) if ((p || q) && a + p >= 0 && a + p < W && b + q >= 0 && b + q < H) o.push(i + p + q * W); return o; };
+const count = i => near(i).reduce((n, j) => n + mine[j], 0);
+function cell(i) { const a = i % W * S, b = (i / W | 0) * S; x.fillStyle = "#FFFFFF"; x.fillRect(a, b, S, S); x.beginPath(); x.roundRect(a + 1.5, b + 1.5, S - 3, S - 3, 6); x.fillStyle = i === dead ? "#C4321F" : open[i] ? "#F4F1EA" : "#C9D3E6"; x.fill(); if (open[i] && i !== dead) { const n = count(i); if (n) { x.fillStyle = INK[n]; x.font = "700 26px Inter,Arial,sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(n, a + S / 2, b + S / 2 + 2); } } }
+function lay(first) { mine = new Uint8Array(W * H); const keep = new Set([first, ...near(first)]), all = []; for (let i = 0; i < W * H; i++) if (!keep.has(i)) all.push(i); for (let k = 0; k < M; k++) { const j = k + Math.floor(rnd() * (all.length - k)); [all[k], all[j]] = [all[j], all[k]]; mine[all[k]] = 1; } }
+function press(i) { if (dead >= 0 || !left || open[i]) return; if (!mine) { lay(i); t0 = performance.now(); } if (mine[i]) { dead = i; t1 = performance.now(); cell(i); return; } const todo = [i]; open[i] = 1; while (todo.length) { const j = todo.pop(); left--; cell(j); if (!count(j)) for (const k of near(j)) if (!open[k]) { open[k] = 1; todo.push(k); } } if (!left) t1 = performance.now(); }
+const log = []; c.addEventListener("mousedown", e => { const i = (e.offsetX / S | 0) + (e.offsetY / S | 0) * W; log.push([performance.now() - t0, i]); press(i); });
+for (let i = 0; i < W * H; i++) cell(i);
+/* asked for when the game is over, never while it is played */
+window.over = () => (dead >= 0 || !left) && { won: !left, ms: t1 - t0, clicks: log.length, log: log.map(([t, i], k) => [k ? +t.toFixed(2) : 0, i]), mine: [...mine] };
+</script>

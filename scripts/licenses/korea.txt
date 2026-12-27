@@ -1,0 +1,98 @@
+# Korea's licenses by the law that makes each one: the license|in English|who gives it|the law|its article (lists.py reads the article on law.go.kr and keeps its own sentence)
+사업자등록|Business registration|National Tax Service|부가가치세법|8
+일반음식점·휴게음식점 영업신고|Restaurant or cafe business report|city, county or district office|식품위생법|37
+유흥주점·단란주점 영업허가|Nightclub or karaoke bar license|city, county or district office|식품위생법|37
+식품제조·가공업 등록|Food manufacturing registration|city, county or district office|식품위생법|37
+건강기능식품제조업 허가|Health functional food manufacturing license|Ministry of Food and Drug Safety|건강기능식품에 관한 법률|5
+건강기능식품판매업 신고|Health functional food sales report|city, county or district office|건강기능식품에 관한 법률|6
+수입식품등 영업등록|Imported food business registration|Ministry of Food and Drug Safety|수입식품안전관리 특별법|15
+해외제조업소 등록|Registration of a foreign food facility|Ministry of Food and Drug Safety|수입식품안전관리 특별법|5
+수입식품등 수입신고|Import declaration for food|Ministry of Food and Drug Safety|수입식품안전관리 특별법|20
+축산물판매업 영업신고|Meat, egg and dairy sales report|city, county or district office|축산물 위생관리법|24
+도축업·축산물가공업 영업허가|Slaughterhouse or meat and dairy processing license|city, county or district office|축산물 위생관리법|22
+통신판매업 신고|Online sales business report|city, county or district office|전자상거래 등에서의 소비자보호에 관한 법률|12
+공중위생영업 신고 (숙박·목욕장·이용·미용·세탁)|Report of a hotel, bathhouse, barber shop, beauty salon or laundry|city, county or district office|공중위생관리법|3
+여행업·관광숙박업 등록|Travel agency or tourist hotel registration|city, county or district office|관광진흥법|4
+담배소매인 지정|Tobacco retailer designation|city, county or district office|담배사업법|16
+주류 판매업면허|Liquor sales license|National Tax Service|주류 면허 등에 관한 법률|5
+주류 제조면허|Liquor manufacturing license|National Tax Service|주류 면허 등에 관한 법률|3
+옥외광고물 표시 허가·신고|Outdoor sign permit or report|city, county or district office|옥외광고물 등의 관리와 옥외광고산업 진흥에 관한 법률|3
+화장품제조업·화장품책임판매업 등록|Cosmetics maker or responsible seller registration|Ministry of Food and Drug Safety|화장품법|3
+맞춤형화장품판매업 신고|Customized cosmetics sales report|Ministry of Food and Drug Safety|화장품법|3의2
+의약품 제조업 허가|Drug manufacturing license|Ministry of Food and Drug Safety|약사법|31
+의약품 수입업 신고|Drug import business report|Ministry of Food and Drug Safety|약사법|42
+약국 개설등록|Pharmacy registration|city, county or district office|약사법|20
+의료기기 제조업 허가|Medical device manufacturing license|Ministry of Food and Drug Safety|의료기기법|6
+의료기기 수입업 허가|Medical device import license|Ministry of Food and Drug Safety|의료기기법|15
+의료기기 판매업 신고|Medical device sales report|city, county or district office|의료기기법|17
+의료기관 개설 신고·허가|Clinic report or hospital permit|city, county or district office|의료법|33
+건설업 등록|Construction business registration|Ministry of Land, Infrastructure and Transport|건설산업기본법|9
+전기공사업 등록|Electrical contractor registration|city or provincial government|전기공사업법|4
+정보통신공사업 등록|Telecom contractor registration|city or provincial government|정보통신공사업법|14
+소방시설업 등록|Fire protection contractor registration|city or provincial government|소방시설공사업법|4
+건축허가|Building permit|city, county or district office|건축법|11
+건축신고|Building report (small works)|city, county or district office|건축법|14
+공장설립 승인|Factory establishment approval|city, county or district office|산업집적활성화 및 공장설립에 관한 법률|13
+외국인투자 신고|Foreign investment report|Ministry of Trade, Industry and Resources, through KOTRA or a bank|외국인투자 촉진법|5
+외국인투자기업 등록|Registration of a foreign-invested company|Ministry of Trade, Industry and Resources, through KOTRA or a bank|외국인투자 촉진법|21
+유료직업소개사업 등록|Paid job placement business registration|city, county or district office|직업안정법|19
+무료직업소개사업 신고|Free job placement business report|city, county or district office|직업안정법|18
+근로자파견사업 허가|Worker dispatch license|Ministry of Employment and Labor|파견근로자 보호 등에 관한 법률|7
+외국인근로자 고용허가|Employment permit for foreign workers|Ministry of Employment and Labor|외국인근로자의 고용 등에 관한 법률|8
+고용·산재보험 보험관계 신고|Employment and accident insurance report for a new employer|Korea Workers' Compensation and Welfare Service|고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률|11
+취업규칙 신고|Work rules report (10 or more workers)|Ministry of Employment and Labor|근로기준법|93
+화물자동차 운송사업 허가|Trucking license|Ministry of Land, Infrastructure and Transport|화물자동차 운수사업법|3
+화물자동차 운송주선사업 허가|Freight brokerage license|Ministry of Land, Infrastructure and Transport|화물자동차 운수사업법|24
+여객자동차운송사업 면허|Passenger transport license (bus, taxi)|city or provincial government|여객자동차 운수사업법|4
+자동차대여사업 등록|Car rental registration|city or provincial government|여객자동차 운수사업법|28
+국제물류주선업 등록|International freight forwarder registration|city or provincial government|물류정책기본법|43
+물류창고업 등록|Warehouse business registration|city, county or district office|물류시설의 개발 및 운영에 관한 법률|21의2
+자동차관리사업 등록|Car dealer or repair shop registration|city, county or district office|자동차관리법|53
+학원 설립·운영 등록|Private academy (hagwon) registration|education office|학원의 설립·운영 및 과외교습에 관한 법률|6
+체육시설업 신고|Gym or sports facility report|city, county or district office|체육시설의 설치ㆍ이용에 관한 법률|20
+노래연습장업 등록|Karaoke room registration|city, county or district office|음악산업진흥에 관한 법률|18
+게임제공업 허가|Game arcade license|city, county or district office|게임산업진흥에 관한 법률|26
+영화업 신고|Film business report|Korean Film Council|영화 및 비디오물의 진흥에 관한 법률|26
+출판사 신고|Publisher report|city, county or district office|출판문화산업 진흥법|9
+인터넷신문 등록|Newspaper or online newspaper registration|city or provincial government|신문 등의 진흥에 관한 법률|9
+부가통신사업 신고|Value-added telecom service report (apps, platforms)|Ministry of Science and ICT|전기통신사업법|22
+기간통신사업 등록|Telecom carrier registration|Ministry of Science and ICT|전기통신사업법|6
+방송통신기자재 적합성평가 (KC)|KC conformity assessment for radio and electronic equipment|National Radio Research Agency|전파법|58의2
+전기용품·생활용품 안전인증 (KC)|KC safety certification for electrical and household goods|Korean Agency for Technology and Standards|전기용품 및 생활용품 안전관리법|5
+어린이제품 안전인증 (KC)|KC safety certification for children's products|Korean Agency for Technology and Standards|어린이제품 안전 특별법|17
+대부업 등록|Money lending registration|city or provincial government|대부업 등의 등록 및 금융이용자 보호에 관한 법률|3
+전자금융업 허가·등록|Electronic payment business license or registration|Financial Services Commission|전자금융거래법|28
+외국환업무 등록|Foreign exchange business registration (money transfer, exchange)|Ministry of Finance and Economy|외국환거래법|8
+방문판매업 신고|Door-to-door sales business report|city, county or district office|방문판매 등에 관한 법률|5
+다단계판매업 등록|Multilevel marketing registration|city or provincial government|방문판매 등에 관한 법률|13
+정보공개서 등록 (가맹사업)|Franchise disclosure document registration|Korea Fair Trade Commission|가맹사업거래의 공정화에 관한 법률|6의2
+상표등록출원|Trademark application|Ministry of Intellectual Property|상표법|36
+디자인등록출원|Design application|Ministry of Intellectual Property|디자인보호법|37
+특허출원|Patent application|Ministry of Intellectual Property|특허법|42
+폐기물처리업 허가|Waste treatment license|city or provincial government|폐기물관리법|25
+폐기물처리 신고|Waste handler report|city or provincial government|폐기물관리법|46
+대기오염물질배출시설 설치 허가·신고|Air emission facility permit or report|city or provincial government|대기환경보전법|23
+폐수배출시설 설치 허가·신고|Wastewater facility permit or report|city or provincial government|물환경보전법|33
+유해화학물질 영업허가|Hazardous chemicals business license|environment ministry|화학물질관리법|28
+화학물질 등록·신고|Chemical registration (K-REACH)|environment ministry|화학물질의 등록 및 평가 등에 관한 법률|10
+동물미용업·동물위탁관리업 등록|Pet grooming or boarding registration|city, county or district office|동물보호법|73
+동물판매업 허가|Pet shop license|city, county or district office|동물보호법|69
+동물병원 개설신고|Veterinary clinic report|city, county or district office|수의사법|17
+경비업 허가|Security company license|provincial police agency|경비업법|4
+공연장 등록|Performance hall registration|city, county or district office|공연법|9
+어린이집 설치인가|Daycare center approval|city, county or district office|영유아보육법|13
+장기요양기관 지정|Long-term care provider designation|city, county or district office|노인장기요양보험법|31
+사료제조업 등록|Feed manufacturing registration|city or provincial government|사료관리법|8
+종자업 등록|Seed business registration|city, county or district office|종자산업법|37
+비료생산업 등록|Fertilizer production registration|city, county or district office|비료관리법|11
+농약 판매업 등록|Pesticide sales registration|city, county or district office|농약관리법|3
+석유판매업 등록|Fuel station registration|city or provincial government|석유 및 석유대체연료 사업법|10
+전기사업 허가|Electricity business license|energy ministry|전기사업법|7
+부동산개발업 등록|Real estate development registration|city or provincial government|부동산개발업의 관리 및 육성에 관한 법률|4
+중개사무소 개설등록|Real estate broker office registration|city, county or district office|공인중개사법|9
+임대사업자 등록|Rental housing business registration|city, county or district office|민간임대주택에 관한 특별법|5
+농어촌민박사업 신고|Rural homestay report|city, county or district office|농어촌정비법|86
+도로점용 허가|Road occupancy permit|the road's authority|도로법|61
+초경량비행장치 신고|Drone registration|Ministry of Land, Infrastructure and Transport|항공안전법|122
+초경량비행장치 비행승인|Drone flight approval|Ministry of Land, Infrastructure and Transport|항공안전법|127
+초경량비행장치사용사업 등록|Drone business registration|Ministry of Land, Infrastructure and Transport|항공사업법|48

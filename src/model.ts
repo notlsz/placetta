@@ -63,6 +63,7 @@ export type Application = {
   source: { label: string; url: string; quote?: string; checked?: string; quoteEn?: string };
   specialist?: Bi;           // only a local notary, lawyer or gestor may file it: Placetta prepares it and hands it over
   form?: Bi;                 // the form Placetta fills
+  pdf?: string;              // the agency's own PDF of it, for a license from outside the forms library (src/licenses/pages.ts)
   fields: Field[];
   checklist: CheckItem[];
   receipt?: string;          // document id

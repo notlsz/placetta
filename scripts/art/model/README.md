@@ -28,3 +28,21 @@ rm -rf /dev/shm/bl                                                         # bef
 - `pack.py` thins the shadow and lets it go before the edge; under the base it was all but solid and showed as a black line, so for a
   place it is thinned there too.
 - Real people, real buildings and real brands are not drawn here.
+
+## The kitchen (`kitchen.py`, /inspect)
+
+One restaurant kitchen, clean, and fifteen things that can be wrong with it, each photographed where it is and kept as a patch over the
+clean picture; the sixteenth, a refrigerator that is too warm, is two digits the page writes. Any seven make a day's kitchen.
+
+```
+python3 scripts/art/model/kitchen.py /dev/shm/em/kt 640 10 clean all       # a look: the clean room, and everything wrong at once
+python3 scripts/art/model/kitchen.py /dev/shm/em/kf 2200 64 > /dev/shm/em/kf/log   # the ones to keep
+python3 scripts/art/model/kitchen.py /dev/shm/em/kf pack site/img/inspect  # one sheet of patches, and scripts/seo/inspect-kitchen.json (where each is)
+npm run seo && npm run test:inspect && node scripts/seo/og-inspect.mjs     # the page, its test, and the card a friend sees
+```
+
+- The clean room breaks none of the sixteen rules (`RULES` in `scripts/seo/inspect-page.mjs`). Check it by eye against the list after
+  moving anything: somebody will tap it, and the page will say there is nothing wrong there.
+- A thing that is wrong is seen from the camera without the loupe: at a phone's width, held still, by somebody who doesn't know what it is.
+- The sign over the wall, the word over the way out and the refrigerator's display are blank: the page writes them in the words of the
+  place it is played in.

@@ -17,7 +17,7 @@
   var none = function () { each(function (r) { r.querySelector("[data-status]").textContent = r.getAttribute("data-none"); }); };
   if (!/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(sid)) { none(); return; }
   var day = function (iso, zh, short) { var d = new Date(iso + "T12:00:00Z"); return d.toLocaleDateString(zh ? "zh-CN" : "en-US", { weekday: short ? "short" : "long", month: short ? "short" : "long", day: "numeric", timeZone: "UTC" }); };
-  var tries = 0, data = null;
+  var tries = 0, data = null, from = "";
   fetch("/data/visas.json").then(function (r) { return r.json(); }).then(function (d) { data = d; }).catch(function () {});
   var nameOf = function (code, l) {
     if (!data) return code;
@@ -30,7 +30,10 @@
     var p = data && data.places.find(function (x) { return x.code === o.to; }), r = p && p.routes.find(function (x) { return x.id === o.route; });
     return r ? r.name[l] : o.route;
   };
-  var show = function (o) {
+  var show = function (o, j) {
+    from = o.from;
+    // the link opened on another device (a phone's email, on the computer): the application is there too
+    if (j && j.prepared && !kept()) keep({ p: j.prepared, text: j.text, mailed: true, t: Date.now() });
     each(function (root) {
       var l = +root.getAttribute("data-l"), zh = !!l, set = function (k, t) { root.querySelector("[data-" + k + "]").textContent = t; };
       set("ref", o.ref);
@@ -137,18 +140,35 @@
         .catch(function () { err.textContent = zh ? "没有发送成功，请再试一次。" : "That didn't go through. Try again."; err.hidden = false; btn.disabled = false; });
     });
   };
+  // one button that types these answers on the government's own page (src/fillPage.ts), in the traveler's own browser: a
+  // bookmark, so it is for a computer; a phone is told where to find it. Only where the application is an online form
+  var typed = function (box, p, zh) {
+    var on = box.querySelector("[data-prep-fill]"), phone = box.querySelector("[data-prep-phone]"); if (!on || !p.where.online || !p.where.url) return;
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) { phone.hidden = false; return; }
+    var a = on.querySelector("[data-prep-grab]"), go = function () {
+      window.PlacettaFill.visa(p.lines, from, zh ? "zh" : "en").then(function (href) { a.setAttribute("href", href); on.hidden = false;
+        box.querySelector("[data-prep-lead]").textContent = zh ? "每一项都已填好。护照号码由你填写，确认声明，并在政府页面付费。" : "Every line is answered. You add your passport number, accept the declaration and pay, on the government's own page."; }).catch(function () {});
+    };
+    a.onclick = function (e) { e.preventDefault(); box.querySelector("[data-prep-bar]").textContent = zh ? "请按住它，拖到浏览器顶部的书签栏。没有书签栏？按 Ctrl+Shift+B，Mac 上按 Command+Shift+B。" : "Hold it and drag it up to the bookmarks bar. No bar? Press Ctrl+Shift+B, or Command+Shift+B on a Mac."; };
+    a.addEventListener("dragstart", function () { try { (window.dataLayer = window.dataLayer || []).push({ event: "visa_fill_taken" }); } catch (e) {} }, { once: true });
+    if (window.PlacettaFill) return go();
+    var s = document.createElement("script"); s.src = "/fill-kit.js"; s.onload = go; document.head.appendChild(s);
+  };
   // the application Odelia prepared from those details (src/visas/prepare.ts): the government's form to open, each line
   // answered in its order with a copy button, what to have at hand, and the steps. Kept on this device and saved as a
   // file on a press; the inbox is named only when the email went.
   var prep = function (root, zh, p) {
     var l = zh ? 1 : 0, box = root.querySelector("[data-prep]"); if (!box) return;
     var go = box.querySelector("[data-prep-go]"); go.href = p.where.url;
+    // the card's own button led to the trip form, which is answered now
+    var top = root.querySelector('.vt-main[href="#trip"]'); if (top) top.textContent = zh ? "查看你的申请" : "See your application";
     // not ready on its own (a line open, or the trip to check against the visa): said first, and the team finishes it
     if (!p.ready) box.querySelector(".vt-h2").textContent = zh ? "已备好，团队再核对一处" : "Prepared. The team checks one thing first";
     go.hidden = !p.where.url;
     if (!p.where.url) { box.querySelector(".vt-h2").textContent = zh ? "你的答案已备好" : "Your answers are ready"; var by = root.querySelector("[data-check]"), team = by && by.dataset.state === "team";
       box.querySelector("[data-prep-lead]").textContent = zh ? "按签证表格的提问顺序排列。" + (team ? "政府的页面会随我们的回复一并发给你。" : "Odelia 查到规定后，会把政府的页面加到这里。") : "In the order visa forms ask. " + (team ? "The government's page comes with our reply." : "Odelia adds the government's page here as soon as she has read it."); }
     else if (!p.where.online) { go.textContent = zh ? "阅读政府官方页面" : "Read the government's page"; box.querySelector("[data-prep-lead]").textContent = zh ? "每一项都已填好。官方页面说明在哪里申请，按栏目使用这些答案，亲自填写护照号码，并在那里付费。" : "Every line is answered. The government's page says where this visa is applied for: use these answers line for line, write your passport number yourself, and pay there."; }
+    typed(box, p, zh);
     var warn = box.querySelector("[data-prep-warn]"); if (p.warn && p.warn.length) { warn.textContent = p.warn.map(function (w) { return w[l]; }).join(" "); warn.hidden = false; }
     var dl = box.querySelector("[data-prep-lines]"); dl.textContent = "";
     p.lines.forEach(function (x) {
@@ -180,7 +200,7 @@
   };
   var ask = function () {
     receipt()
-      .then(function (j) { if (j && j.order) { var go = function () { data || tries > 3 ? show(j.order) : (tries++, setTimeout(go, 300)); }; go(); } else if (++tries < 10) setTimeout(ask, 2000); else none(); })
+      .then(function (j) { if (j && j.order) { var go = function () { data || tries > 3 ? show(j.order, j) : (tries++, setTimeout(go, 300)); }; go(); } else if (++tries < 10) setTimeout(ask, 2000); else none(); })
       .catch(function () { if (++tries < 10) setTimeout(ask, 2000); else none(); });
   };
   ask();
