@@ -74,6 +74,8 @@ export function picturesNamed(text, name) {
   const one = (u) => name(u.trim()) ?? u, set = (v) => v.split(",").map((x) => x.replace(/^(\s*)(\S+)/, (_, sp, u) => sp + one(u))).join(",");
   const kept = [], t = text.replace(/<script\b[\s\S]*?<\/script>/gi, (m) => { kept.push(m); return `\u0000${kept.length - 1}\u0000`; });
   return t.replace(/<(?:img|source|image|link|video|input)\b[^>]*>/gi, (tag) => tag.replace(/(\s(?:src|href|poster)=")([^"]+)(")/gi, (_, a, u, z) => a + one(u) + z).replace(/(\s(?:image)?srcset=")([^"]+)(")/gi, (_, a, v, z) => a + set(v) + z))
+    // one drawing out of a file of many (<use href="/logos/companies.svg#sap">, or data-href until the wall is near): the file is what is named
+    .replace(/(<use\b[^>]*\bhref=")([^"#]+)(#[^"]*")/gi, (_, a, u, z) => a + one(u) + z)
     .replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (m, q, u) => { const to = name(u.trim()); return to ? `url(${q}${to}${q})` : m; })
     .replace(/\u0000(\d+)\u0000/g, (_, i) => kept[i]);
 }

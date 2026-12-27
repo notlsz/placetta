@@ -9,6 +9,8 @@ import { closedAnswer, closedOnto } from "../src/placesClosed";
 import { lineAnswer, addressAnswer, addressSaid, contactAnswer, contactClean, contactSaid, contactSet } from "../src/storeContact";
 import { preflight } from "../src/smart";
 import { premisesParts, premisesValue } from "../src/premisesLine";
+import { LINE_READS, lineReadSources, readLineValue } from "../src/forms/lineReads";
+import { proofCurrent } from "../src/plan/ask";
 import { prefill } from "../src/plan/prefill";
 import { formById } from "../src/forms/registry";
 import type { Approval, Workspace } from "../src/model";
@@ -495,4 +497,51 @@ function premisesTests(ok: Ok, eq: Eq, w: Workspace, lib: (label: string, value?
   eq(bb?.value, "1450 Ala Moana Blvd, Honolulu, HI 96814; Lucky Leaf", "BB-1's line takes the address and the name, not the address alone");
   const acp = prefill([form("ac-plan-check")] as never, { ...signup, where: "Oakland, CA", address: "1 Broadway, Oakland, CA 94607" }).apps[0].fields.find(x => /phone$/.test(x.label.en));
   eq(acp?.value, "", "a line that also asks for the phone, which the signup doesn't give, stays empty");
+  slaLineTests(ok, eq);
+}
+
+/* The State Liquor Authority's applicant line, read by its own instructions (docs/AUTONOMY.md item 111, 2026-12-26). */
+function slaLineTests(ok: Ok, eq: Eq) {
+  console.log("\n# A line the agency's instructions read part by part: the SLA's applicant line");
+  const LABEL = "APPLICANT: Premises Street Address, Name of Applicant, Trade Name (DBA), E-mail address", DAY = "2026-12-26";
+  const fact = (label: string, value: string) => ({ id: label, group: "business", label: B(label, label), value: B(value, value), source: B("You", "您") });
+  const FACTS = [fact("Legal name", "Moonleaf Tea LLC"), fact("DBA", "Moonleaf Tea House"), fact("Business email", "hello@moonleaf.example")];
+  const ws = (o: { address?: string; facts?: unknown[]; official?: string; value?: string; status?: string } = {}) => ({
+    business: B("Moonleaf", "Moonleaf"), facts: o.facts ?? FACTS, audit: [], approvals: [], deadlines: [], docs: [],
+    stores: [{ id: "mt", name: B("Mott St", "Mott St"), address: o.address ?? "88 Mott St, New York, NY 10013", stage: "opening", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: ["sla"] }],
+    apps: [{ id: "sla", official: "official" in o ? o.official : "ny-sla-rw", name: B("Restaurant wine license", "餐厅葡萄酒执照"), agency: B("SLA", "SLA"), fees: [], status: o.status ?? "draft", checklist: [],
+      fields: [{ id: "applicant", label: B(LABEL, LABEL), value: o.value ?? "" }] }],
+  }) as unknown as Workspace;
+  const got = (x: Workspace, today = DAY, appOnly = false) => storeLines(x, undefined, [], appOnly, today).ws.apps[0].fields[0] as { value: string; from?: { en: string } };
+  const WHOLE = "88 Mott St, New York, NY 10013, New York County; Moonleaf Tea LLC; Moonleaf Tea House; hello@moonleaf.example";
+
+  // every part's sentence is on the SLA's own page, re-read with the other proofs, and seen today
+  eq(lineReadSources().length, 5, "five sentences: the premises and its county, the LLC's and the corporation's name, the DBA, the email");
+  ok(lineReadSources().every(r => r.read === LINE_READS["ny-sla-rw:applicant"].read && proofCurrent(r, DAY)), "each one seen on the SLA's instructions within 90 days", lineReadSources());
+  eq(premisesParts(LABEL), null, "the generic premises reading still leaves the line alone: Name of Applicant isn't the name over the door");
+
+  const one = got(ws());
+  eq([one.value, one.from?.en], [WHOLE, "From Stores and Context"], "an empty line is written whole, in the SLA's order, with the county the SLA asks for");
+  eq(got(ws({ facts: [fact("Legal name", "Moonleaf Tea Inc."), FACTS[1], FACTS[2]] })).value, WHOLE.replace("Moonleaf Tea LLC", "Moonleaf Tea Inc."), "a corporation: its corporate name");
+  eq(got(ws({ address: "350 Atlantic Ave, Brooklyn, NY 11217" })).value.split("; ")[0], "350 Atlantic Ave, Brooklyn, NY 11217, Kings County", "Brooklyn's ZIP gives Kings County");
+  for (const [why, x] of [
+    ["a sole proprietor's or a partnership's name is a person's to write", ws({ facts: [fact("Legal name", "Mei Chen"), FACTS[1], FACTS[2]] })],
+    ["an LLP is a partnership: each partner, which the record doesn't hold", ws({ facts: [fact("Legal name", "Moonleaf Tea LLP"), FACTS[1], FACTS[2]] })],
+    ["no DBA on file: the business's name may not be the one on its Assumed Name receipt", ws({ facts: [FACTS[0], FACTS[2]] })],
+    ["no business email on file", ws({ facts: [FACTS[0], FACTS[1]] })],
+    ["no ZIP code, so no county", ws({ address: "88 Mott St, New York, NY" })],
+    ["a premises outside New York State", ws({ address: "1 Main St, Hoboken, NJ 07030" })],
+    ["the same words on a form with no read", ws({ official: undefined })],
+  ] as [string, Workspace][]) eq(got(x).value, "", `left whole for a person, never half filled: ${why}`);
+  eq(got(ws(), "2027-03-27").value, "", "a sentence unseen for more than 90 days: the line is a person's again (fail closed)");
+  eq(got(ws(), DAY, true).value, "", "a connected app's read alone never writes it: every part but the address is Context's");
+  eq(got(ws({ value: "Typed by the owner" })).value, "Typed by the owner", "a line someone filled is never touched");
+  eq(got(ws({ status: "ready" })).value, "", "nor one waiting for approval");
+  eq(readLineValue("ny-sla-rw", "applicant", { address: "88 Mott St, New York, NY 10013", legal: "Moonleaf Tea LLC", dba: "Moonleaf Tea House", email: "not an email" }, DAY), null, "an email that isn't one");
+
+  // a line that says another place: the row offers the whole line from the record
+  const away = ws({ value: "1 Other Rd, New York, NY 10013; Moonleaf Tea LLC; Moonleaf Tea House; hello@moonleaf.example" });
+  const l = awayLines(away)[0];
+  eq([l?.whole, l?.as], [false, WHOLE], "Use the store's record writes the SLA's line whole, county and all");
+  eq((lineAnswer(away, "sla", "applicant", "use").ws.apps[0].fields[0] as { value: string }).value, WHOLE, "and one tap puts it there");
 }

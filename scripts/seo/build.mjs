@@ -28,6 +28,7 @@ import { startBody } from "./start-page.mjs";
 import { wallAttrs, wallBody } from "./wall.mjs";
 import { fillAttrs, fillBody } from "./fill.mjs";
 import { companyAttrs, companyBody } from "./company.mjs";
+import { KINDS, NEAR, WALL_CSS, wall } from "./companies.mjs";
 import { paperFigure, paperFiles, PAPERS } from "./paper.mjs";
 import { odSymbol, whyBody, whyCss, WHY_META, WHY_PATHS } from "./why.mjs";
 import { GOV_META, govBody, govFaq, OK as GOV_OK } from "./government.mjs";
@@ -359,6 +360,10 @@ const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every l
   const missing = keys.filter(k => typeof T.en[k] !== "string");
   if (missing.length) throw new Error(`site/customers.html's footer names strings the landing doesn't have: ${missing.join(", ")}`);
   const F = Object.fromEntries(keys.map(k => [k, [strip(T.en[k]), strip(T.zh[k] ?? T.en[k])]]));
+  // the wall of companies (Dec 26): one list and one style with /partners (scripts/seo/companies.mjs)
+  html = html.replace(/(\/\* companies \*\/)[\s\S]*?(\/\* \/companies \*\/)/, (_, a, z) => `${a}\n${WALL_CSS}\n${z}`)
+    .replace(/(<!-- companies -->)[\s\S]*?(<!-- \/companies -->)/, (_, a, z) => a + wall({ you: "Your brand", to: "/plan", track: "wall_yours" }) + z)
+    .replace(/(\/\* near \*\/)[\s\S]*?(\/\* \/near \*\/)/, (_, a, z) => `${a}\n${NEAR}\n${z}`);
   html = block(html, "foot", `<script type="application/json" id="footI18n">${JSON.stringify(F).replace(/</g, "\\u003c")}</script>`, "</footer>");
   put(CUST, html);
 }
@@ -685,6 +690,7 @@ const ptBody = l => {
       ["storefront", "集成", "收银、支付、租赁和加盟管理软件", "把开店计划框放进您的产品，或通过合作伙伴 API 读取进展。经由它来的商家，三年 20%。"],
       ["certification", "签署", "律师、建筑师、报关行、行政书士", "Odelia 准备申请；法律要求持证人员的地方，由您审核签署并直接收费。您介绍的客户同样三年 20%。"],
       ["visas", "出行", "旅行社、大学和雇主", "推荐需要签证的旅客，签证按政府官方表格准备。每份签证，您获得快哉服务费的 20%。"]],
+    cH: "为这样的公司而设。", cM: "找到您所在的一类。", cL: "公司类别", you: "贵公司",
     eH: "您能赚多少。", eM: "按快哉自己的价格计算。",
     eL: "您的客户一年开多少家店", eUnit: "家店", ePer: "您介绍的每家餐厅，三年约带来 1,741 美元佣金。", eOut: "三年内，您的佣金约为",
     eRows: [["方案", "每家店每年方案费用 1,490 美元的 20%，共三年"], ["执照", "每家店开业执照服务费 3,339 美元的 20%"]],
@@ -720,6 +726,7 @@ const ptBody = l => {
       ["storefront", "Build", "POS, payments, lease and franchise software", "Put the plan box in your product or read progress through the Partner API. Businesses that arrive through it earn you 20% for three years."],
       ["certification", "Sign", "Attorneys, architects, customs brokers", "Odelia prepares the filing. Where the law asks for a licensed professional, you review, sign and bill directly, and earn 20% on clients you introduce."],
       ["visas", "Travel", "Travel agencies, universities and employers", "Send travelers for visas prepared from the government's own form. Earn 20% of Placetta's fee on every visa."]],
+    cH: "Built for companies like these.", cM: "Find your kind.", cL: "Kinds of company", you: "Your company",
     eH: "What you'd earn.", eM: "From Placetta's own prices.",
     eL: "Stores your clients open in a year", eUnit: "stores", ePer: "Each restaurant you introduce earns you about $1,741 over three years.", eOut: "Your commission over three years, about",
     eRows: [["Plan", "20% of $1,490 a store a year, for 3 years"], ["Licenses", "20% of $3,339 a store in opening license fees"]],
@@ -764,6 +771,12 @@ const ptBody = l => {
 <ul class="pt-tracks">
 ${t.tracks.map(([ic, h, who, p]) => `<li><img src="/img/services/${ic}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>${h}</h3><p class="pt-who">${who}</p><p>${p}</p></li>`).join("\n")}
 </ul>
+</div></section>
+<section class="gv-sec" id="${id("companies")}"><div class="gv-w">
+<div class="gv-head"><h2>${t.cH} <span class="m">${t.cM}</span></h2></div>
+<div class="pt-kinds" role="group" aria-label="${esc(t.cL)}">${KINDS[l].map(([k, n, say], i) => `<button type="button" class="pt-chip" data-kind="${k}" data-say="${esc(say)}" aria-pressed="${!i}">${n}</button>`).join("")}</div>
+<p class="pt-why" aria-live="polite">${KINDS[l][0][2]}</p>
+${wall({ you: t.you, to: `#${id("partner")}`, track: "wall_yours" })}
 </div></section>
 <section class="gv-sec" id="${id("earn")}"><div class="gv-w">
 <div class="gv-head"><h2>${t.eH} <span class="m">${t.eM}</span></h2></div>
@@ -822,6 +835,8 @@ ${t.gets.map(([h, p]) => `<li><h3>${tick}<span>${h}</span></h3><p>${p}</p></li>`
 </form>
 </div></section>`;
 };
+put("site/partners.css", read("site/partners.css").replace(/(\/\* companies \*\/)[\s\S]*?(\/\* \/companies \*\/)/, (_, a, z) => `${a}\n${WALL_CSS}\n${z}`));
+put("site/partners.js", read("site/partners.js").replace(/(\/\* near \*\/)[\s\S]*?(\/\* \/near \*\/)/, (_, a, z) => `${a}\n${NEAR}\n${z}`));
 infoPage({
   file: "site/partners.html", path: "/partners.html", title: "Partner with Placetta", titleZh: "成为快哉合作伙伴", type: "WebPage",
   desc: "Introduce businesses opening in a new city or country and earn 20% of what they pay Placetta for three years. Refer, co-sell, resell, build on the Partner API, or sign where the law asks for a licensed professional. By application only.",

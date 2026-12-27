@@ -212,8 +212,11 @@ for (const w of [390, 1280]) for (const [u, form, extra, first] of [["/partners"
   await open(u); if (first) await first(p); const f = p.locator(form).filter({ has: p.locator("input[type=email]") }).first(), box = f.locator("input[type=email]");
   if (!(await box.isVisible())) { ok(false, `${u} at ${w}: an email box in view`); return; }
   for (const [k, v] of Object.entries(extra)) await f.locator(`[name=${k}]`).fill(v);
-  const before = p.url(); await box.click(); await p.waitForTimeout(250); await box.fill("jane@gmail.con"); await box.blur(); await p.waitForTimeout(80);
-  const hint = p.locator(".em-fix"); ok(await hint.count() === 1 && /jane@gmail\.com/.test(await hint.innerText()), `${u} at ${w}: "gmail.con" is asked about under the box`, await hint.count());
+  const before = p.url(), hint = p.locator(".em-fix"); await box.click();
+  // the check is fetched when somebody steps into the box: it is waited for, not guessed at (a busy machine took longer than a quarter second)
+  await p.waitForFunction(() => performance.getEntriesByType("resource").some(r => /\/email-check\.js/.test(r.name) && r.responseEnd > 0), null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(250);
+  await box.fill("jane@gmail.con"); await box.blur(); await hint.first().waitFor({ timeout: 2000 }).catch(() => {});
+  ok(await hint.count() === 1 && /jane@gmail\.com/.test(await hint.innerText()), `${u} at ${w}: "gmail.con" is asked about under the box`, await hint.count());
   await shot("asked");
   const at = await p.evaluate(() => { const h = document.querySelector(".em-fix").getBoundingClientRect(), i = [...document.querySelectorAll("input[type=email]")].find(x => x.value).getBoundingClientRect(); return { below: h.top - i.bottom, over: document.documentElement.scrollWidth - innerWidth, tap: document.querySelector(".em-fix button").getBoundingClientRect().height }; });
   ok(at.below >= 4 && at.below <= 12 && at.over <= 0 && at.tap >= 24, `${u} at ${w}: right under it, on the screen`, JSON.stringify(at));

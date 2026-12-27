@@ -1494,6 +1494,11 @@ what a partner is for the customer, or what a partner would earn. So ours does t
 Overall 9.0. What holds it back is proof: Anthropic lists firms that sell with it and OpenAI prints what their customers got. We have no
 partner who has brought a store yet. The first one, named, with what they earned, belongs in the tenth place on that wall.
 
+That evening the wall took SpaceXSI, before AWS, and SAP (the founder: "Add on landing page spacexsi before aws. Add SAP"). Neither has an
+announcement or an agreement on file, so the line over the wall counts them apart ("Nine partners, two companies we're built for, and a place
+for yours") and each says what Placetta is built to do for a company like it. The twelfth place is a blank: it takes the reader's own company
+as they write it in the letter below, so they see their name on the wall before they send it.
+
 ## 20. Type it once: the plan's own forms, filled in (Dec 25, night)
 
 The founder: "Make it 100,000x better people use us, tell their friends because ours is just so easy to use." The plan said which
@@ -1580,3 +1585,20 @@ What of that is a license's business, and where it is here:
 | Proof | A filing's own confirmation number | No customer's number yet. This is what a finance team asks for first |
 
 Not copied: general bookkeeping, chasing late payers, expense reports. They have nothing to do with a permit, and all four do them already.
+
+## 23. The walls of companies, on /customers and /partners (Dec 26, evening)
+
+The founder: "Make 100,000x better ... Add to customers page Walmart, bytedance, meituan ... Also add to partners page", 78 companies in all
+once the ones he named twice are counted once. 100,000 times can't be measured; what can be is below.
+
+| Part | Before | Now | Score |
+| --- | --- | --- | --- |
+| Who is seen first | 75 names in 15 rows, nearly all of them sport, outdoor and ski brands; Walmart and Google only after "Show all" | His 78, in ten rows on a laptop, thirteen on a tablet, 26 on a phone, without a press; the other 392 behind it | 9.6 |
+| How they look | Pictures of many kinds in five columns, some soft on a sharp screen, some twice as heavy as their neighbors | One drawing each, sharp at any size, one ink, weighed so a long name and a round badge look the same size | 9.6 |
+| Height | 1,680 px of wall on a laptop | 880 px, with three more names in it | 9.5 |
+| What it costs | 187 pictures of logos on the page, 2.5 MB on a laptop (1.5 MB on a phone), all fetched at once | 54, 0.7 MB (0.4 MB), each as it comes near; the wall itself is one file of 54 KB | 9.7 |
+| /partners | Eight marks and no way to see oneself in the page | The wall by kind: press AI, Software, Commerce, Telecom or Banks, those companies light up in their own colours, and one line says how such a company would partner | 9.5 |
+| The last place | None | A blank with the reader's own name to come: the free plan on /customers, the application on /partners | 9.4 |
+
+Overall 9.5 for the walls. What a wall like this can't do is prove anything: it says who Placetta is built for. Sierra, Harvey and Decagon
+put a result beside each name. The first of these 78 to sign belongs at the top of the page with one, and off this wall.
