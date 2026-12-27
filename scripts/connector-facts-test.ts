@@ -5,6 +5,7 @@ import { B } from "../src/bi";
 import { addrKey, awayLines, companyFacts, factLines, placeFacts, placeFills, placesWaiting, samePlace, storeLines } from "../src/connectorFacts";
 import { placesDue, placesOnto, placesUnattended, placesWeek } from "../src/placesOnConnect";
 import { addFound, notAStore, withFound } from "../src/placesFound";
+import { placesFollow } from "../src/placesFollow";
 import { closedAnswer, closedOnto } from "../src/placesClosed";
 import { lineAnswer, addressAnswer, addressSaid, contactAnswer, contactClean, contactSaid, contactSet } from "../src/storeContact";
 import { preflight } from "../src/smart";
@@ -130,6 +131,40 @@ function placeFillsTests(ok: Ok, eq: Eq) {
   eq([contactAnswer(ws, "fl", "phone", "use").ok, contactAnswer(ws, "fl", "phone", "use").ws === ws], [false, true], "with nothing waiting, a tap changes nothing");
 
   eq(placeFills(ws, placeFacts(ws, places)).filled.length, 0, "read again, nothing more to fill");
+
+  // a phone or hours that came from the app follows it when the owner changes it there (docs/AUTONOMY.md item 114)
+  console.log("\n# A number changed in Square follows Square, no question");
+  const ready = { ...ws, apps: [...ws.apps, app("fl-ready", "Fire permit", "ready", [f("p", "Business phone", "+1 718-555-0100")])], stores: ws.stores!.map(s => (s.id === "fl" ? { ...s, apps: [...(s.apps ?? []), "fl-ready"] } : s)) } as Workspace;
+  const moved = [{ ...places[0], phone: "+1 718-555-0142", hours: ["MON 11:00-23:00"] }, places[1]];
+  const mfw = placeFacts(ready, moved);
+  eq(mfw.filter(x => x.store?.id === "fl" && (x.kind === "store_phone" || x.kind === "store_hours")).map(x => x.status), ["follow", "follow"], "Flushing's phone and hours came from Square, so Square's new ones are to follow, not to ask");
+  eq(mfw.find(x => x.store?.id === "sj" && x.kind === "store_phone")!.status, "check", "San Jose's number the owner holds (no app beside it) is still a question");
+  const fw = placesFollow(ready, mfw), fol = fw.ws.stores!.find(s => s.id === "fl")!;
+  eq([fol.phone, fol.phoneFrom, fol.hours, fol.hoursFrom, fol.phoneApp, fol.hoursApp], ["+1 718-555-0142", "Square", "MON 11:00-23:00", "Square", undefined, undefined], "the store takes Square's new phone and hours, still from Square, with nothing waiting under them");
+  const fwh = fw.ws.apps.find(a => a.id === "health")!.fields, fwv = (id: string) => fwh.find(x => x.id === id)!.value;
+  eq([fwv("p"), fwv("h")], ["+1 718-555-0142", "MON 11:00-23:00"], "the open health permit's phone and hours lines that held Square's old ones carry the new ones");
+  eq([fw.ws.apps.find(a => a.id === "sign")!.fields[0].value, fw.ws.apps.find(a => a.id === "fl-ready")!.fields[0].value], ["(718) 555-7777", "+1 718-555-0100"], "a number someone typed, and a form waiting for approval, are never changed");
+  ok(fw.filled.some(x => x.what === "phone" && x.value === "+1 718-555-0142 (was +1 718-555-0100)" && x.source === "Square"), "what changed says what it was", fw.filled);
+  eq(fw.ws.audit, ready.audit, "no second audit line of its own: the caller writes the one line");
+  const pfw = placeFills(fw.ws, mfw);
+  eq([pfw.ws.stores!.find(s => s.id === "fl")!.phoneApp, pfw.ws.stores!.find(s => s.id === "sj")!.phoneApp?.value], [undefined, "+1 408-555-0123"], "after it, only San Jose's own number waits on its page");
+  ok(!factLines(mfw, pfw.ws).some(l => /Flushing/.test(l) && /phone|hours/.test(l)), "and Odelia doesn't ask about Flushing's phone or hours in the chat", factLines(mfw, pfw.ws));
+  const unapplied = placeFills(ready, mfw), ufl = unapplied.ws.stores!.find(s => s.id === "fl")!;
+  eq([ufl.phone, ufl.phoneApp, unapplied.ws.apps.find(a => a.id === "health")!.fields.find(x => x.id === "p")!.value], ["+1 718-555-0100", { value: "+1 718-555-0142", source: "Square" }, "+1 718-555-0100"], "a follow nobody applied waits on the page as a question would, never half-done");
+  ok(factLines(mfw, ready).some(l => /Flushing/.test(l) && /718-555-0142/.test(l)), "and is said as a question, not as filled");
+  const google = placeFacts(ws, [{ ...places[0], source: "Google Business Profile", phone: "+1 718-555-0999" }]).find(x => x.kind === "store_phone")!;
+  eq(google.status, "check", "another app's number for a store whose number came from Square is a question");
+  const keptFl = { ...ws, stores: ws.stores!.map(s => (s.id === "fl" ? { ...s, contactKept: ["phone:Square:7185550142"] } : s)) } as Workspace;
+  eq(placeFacts(keptFl, moved).find(x => x.store?.id === "fl" && x.kind === "store_phone")!.status, "check", "a number the owner kept the record over is never followed");
+  const twice = placeFacts(ws, [{ ...places[0], phone: "+1 718-555-0142" }, { ...places[0], name: "Moonleaf Flushing 2", phone: "+1 718-555-0143" }]);
+  eq(placesFollow(ws, twice).ws.stores!.find(s => s.id === "fl")!.phone, "+1 718-555-0100", "two numbers from Square for one store: none is followed");
+  eq(placesFollow(ws, placeFacts(ws, [{ ...places[0], phone: "call us" }])).ws, ws, "a phone that isn't one changes nothing");
+  const onto = placesOnto(ready, moved, ["square"], "2026-12-27T17:00:00Z");
+  ok(onto.ws.stores!.find(s => s.id === "fl")!.phone === "+1 718-555-0142" && /was \+1 718-555-0100/.test(onto.ws.audit[0].detail?.en ?? "") && /from Square/.test(onto.ws.audit[0].action.en), "the app's read puts it on with one line in the timeline", onto.ws.audit[0]);
+  const week = placesWeek(ready, moved, ["square"], "2026-12-27T17:00:00Z");
+  ok(week.update && week.ws.stores!.find(s => s.id === "fl")!.phone === "+1 718-555-0142", "the week's read with nobody in the app follows it too, in its quiet Update", week.update);
+  const asking = { ...ready, controls: { autonomy: "ask" } } as Workspace;
+  eq(placesWeek(asking, moved, ["square"], "2026-12-27T17:00:00Z").ws, asking, "never under Ask me first");
 
   // an application made later takes the store's phone and hours from the record
   const later = { ...ws, apps: [...ws.apps, app("fire", "Fire permit", "draft", [f("p", "Business telephone"), f("h", "Days and hours of operation")])] } as Workspace;

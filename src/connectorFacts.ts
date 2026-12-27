@@ -35,8 +35,10 @@ export type Fact = {
   value: string;
   quote: string;
   source: string;
-  /** matches: the record already says it; fill: the record is empty there; check: they disagree */
-  status: "matches" | "fill" | "check";
+  /** matches: the record already says it; fill: the record is empty there; check: they disagree; follow: they
+   *  disagree, and the record's phone or hours came from this same app with nobody typing it, so the app's newer value
+   *  replaces it (src/placesFollow.ts, docs/AUTONOMY.md item 114) */
+  status: "matches" | "fill" | "check" | "follow";
   /** what Placetta's record says, when it differs */
   record?: string;
   /** applications whose address lines say something else (each with the line's own words) */
@@ -77,6 +79,13 @@ const oneLine = (a: PlaceRecord["address"]) => [a.line1, a.line2, [a.city, [a.st
 export function samePlace(a: string, b: string): boolean {
   const x = addrCore(a), y = addrCore(b);
   return !!x.num && x.num === y.num && !!x.street && x.street === y.street && (!x.zip || !y.zip || x.zip === y.zip);
+}
+/** Whether a store's phone or hours follows what an app now says (docs/AUTONOMY.md item 114, 2026-12-27): the value on
+ *  the store came from that same app (phoneFrom, hoursFrom: a value the owner typed or Odelia wrote from their words has
+ *  none), and the owner never kept the record over this very value. Anything else that differs stays a question. */
+export function follows(st: { phoneFrom?: string; hoursFrom?: string; contactKept?: string[] }, what: "phone" | "hours", source: string, value: string): boolean {
+  const from = what === "phone" ? st.phoneFrom : st.hoursFrom;
+  return !!from && from === source && !(st.contactKept ?? []).includes(keptKey(what, source, value));
 }
 /** The same place, or the same address letter for letter where neither has a US street number ("上海市南京西路1266号"). */
 export function sameSpot(a: string, b: string): boolean {
@@ -128,11 +137,11 @@ export function placeFacts(w: Pick<Workspace, "stores" | "apps">, places: PlaceR
     // the phone and hours go on the store record (placeFills); one that says something else is a question, never overwritten
     if (p.phone) {
       const phone = p.phone.trim().slice(0, 40);
-      out.push({ kind: "store_phone", store, value: phone, quote, source: p.source, ...(!st.phone ? { status: "fill" as const } : samePhone(st.phone, phone) ? { status: "matches" as const } : { status: "check" as const, record: st.phone }) });
+      out.push({ kind: "store_phone", store, value: phone, quote, source: p.source, ...(!st.phone ? { status: "fill" as const } : samePhone(st.phone, phone) ? { status: "matches" as const } : { status: follows(st, "phone", p.source, phone) ? "follow" as const : "check" as const, record: st.phone }) });
     }
     if (p.hours?.length) {
       const hours = p.hours.join("; ").slice(0, 300);
-      out.push({ kind: "store_hours", store, value: hours, quote: `${p.source}: ${hours}`.slice(0, 300), source: p.source, ...(!st.hours ? { status: "fill" as const } : st.hours.trim() === hours.trim() ? { status: "matches" as const } : { status: "check" as const, record: st.hours }) });
+      out.push({ kind: "store_hours", store, value: hours, quote: `${p.source}: ${hours}`.slice(0, 300), source: p.source, ...(!st.hours ? { status: "fill" as const } : st.hours.trim() === hours.trim() ? { status: "matches" as const } : { status: follows(st, "hours", p.source, hours) ? "follow" as const : "check" as const, record: st.hours }) });
     }
     // live music the app lists for the place goes on the store (placeFills), the step it brings follows (src/plan/showsStep.ts);
     // only a yes is carried: an app that says nothing, or no, takes nothing away
@@ -242,7 +251,8 @@ export function placeFills(w: Workspace, facts: Fact[]): { ws: Workspace; filled
     let st = st0;
     for (const what of ["phone", "hours", "address"] as const) {
       const k = what === "phone" ? "store_phone" : what === "hours" ? "store_hours" : "store_address", slot = what === "phone" ? "phoneApp" : what === "hours" ? "hoursApp" : "addressApp";
-      const said = facts.filter(f => f.kind === k && f.store?.id === st.id);
+      // a "follow" the caller didn't apply (placesFollow), or couldn't (a value that isn't a phone), waits as a check
+      const said = facts.filter(f => f.kind === k && f.store?.id === st.id).map(f => (f.status === "follow" && !sameAs(what, st0, f.value) ? { ...f, status: "check" as const } : f));
       // an address waits on the page only where the store's own record says it differently in the same town (item 82);
       // form lines that disagree with both, or another town, stay a question
       const chk = said.find(f => f.status === "check" && (what !== "address" || (!!f.record && f.town === true)) && !(st.contactKept ?? []).includes(keptKey(what, f.source, f.value)));
@@ -265,6 +275,10 @@ export function placeFills(w: Workspace, facts: Fact[]): { ws: Workspace; filled
   return { ws: next.ws, filled: [...filled, ...next.filled], shown };
 }
 
+/** The store holds this value already: a phone by its digits, hours as written. */
+function sameAs(what: "phone" | "hours" | "address", st: { phone?: string; hours?: string }, v: string): boolean {
+  return what === "phone" ? !!st.phone && samePhone(st.phone, v) : what === "hours" ? (st.hours ?? "").trim() === v.trim() : false;
+}
 /** A phone or hours an app says differently, now shown on the store's page for the owner to settle (item 79). */
 export type Shown = { store: string; what: "phone" | "hours" | "address"; value: string; source: string };
 /** The key of an app value the owner kept the record over: the same number written two ways is one key. */
@@ -291,7 +305,9 @@ export function storeLines(w: Workspace, only?: Set<string>, facts: Fact[] = [],
       const label = f.label.en;
       const take = (k: Fact["kind"], v: string | undefined) => {
         const fact = said(k);
-        if (!v || fact?.status === "check" || (appOnly && !fact)) return null;
+        // a "follow" not applied yet is still a disagreement: the record's value doesn't go out under the app's name
+        const unfollowed = fact?.status === "follow" && !sameAs(k === "store_phone" ? "phone" : k === "store_hours" ? "hours" : "address", st, fact.value);
+        if (!v || fact?.status === "check" || unfollowed || (appOnly && !fact)) return null;
         changed = true;
         filled.push({ store: st.name.en, what: "line", application: a.name.en, line: label, value: v, source: fact?.source ?? "Stores" });
         return fact ? { ...f, value: v, from: { en: `From ${fact.source}`, zh: `来自 ${fact.source}` }, quote: fact.quote } : { ...f, value: v, from: { en: "From Stores", zh: "来自门店" } };
@@ -304,7 +320,7 @@ export function storeLines(w: Workspace, only?: Set<string>, facts: Fact[] = [],
         if (hasLineRead(a.official, f.id) && appOnly) return f;
         const v = wholeLine(w, a, f, st, today);
         const fact = [ad, ph].find(x => x && x.status !== "check");
-        if (!v || ad?.status === "check" || ph?.status === "check" || (appOnly && !fact)) return f;
+        if (!v || ad?.status === "check" || ph?.status === "check" || (ph?.status === "follow" && !sameAs("phone", st, ph.value)) || (appOnly && !fact)) return f;
         changed = true;
         filled.push({ store: st.name.en, what: "line", application: a.name.en, line: label, value: v, source: fact?.source ?? "Stores" });
         return { ...f, value: v, from: fact ? { en: `From ${fact.source}`, zh: `来自 ${fact.source}` } : hasLineRead(a.official, f.id) ? { en: "From Stores and Context", zh: "来自门店和资料" } : { en: "From Stores", zh: "来自门店" } };
@@ -373,6 +389,12 @@ export function factLines(facts: Fact[], w?: Pick<Workspace, "stores"> & Partial
   // a form line that names another place is on the form itself, with Use the store's address and Keep (awayLines, item
   // 87): said once as there, never asked. That one reading decides, so one kept, or the same place, isn't said at all
   const away = w?.apps ? awayLines({ stores: w.stores, apps: w.apps }) : [];
+  // a phone or hours that followed its app (item 114) is the record now, said as filled, never asked; one that didn't is a question
+  facts = facts.map(f => {
+    if (f.status !== "follow") return f;
+    const st = (w?.stores ?? []).find(s => s.id === f.store?.id), what = f.kind === "store_phone" ? "phone" : "hours";
+    return st && sameAs(what, st, f.value) ? { ...f, status: "matches" as const } : { ...f, status: "check" as const };
+  });
   if (w?.apps) facts = facts.map(f => {
     if (f.kind !== "store_address" || !f.affects?.length) return f;
     const { affects, ...rest } = f, left = affects.filter(x => !storeLine({ id: "", label: { en: x.line } }));
