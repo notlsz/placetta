@@ -16877,3 +16877,36 @@ in the app's page, and holds that the app's own files are left as they are.
 1. A file that is kept and a page that isn't: the page names the file by its content, or the fix is only on the host.
 2. "Deployed" is not "live". A fix to something a visitor's browser runs is done when the live page was seen running it, once,
    and nobody is told it is live before that. It is what found this one, four minutes after the deploy.
+## 2026-12-26: the picture on the first screen looked made up, and it was a real shop (found by the founder: "it looks ai generated rn")
+
+**What happened.** The shop on the first screen is a real one, filmed at night by a person. From the morning of the 26th it looked like a
+picture out of a generator.
+
+**The cause.** Four things, all ours. To make the film sharp enough for a laptop, an image model had redrawn the street, and a model that
+enlarges a picture fills it with its own idea of a surface: metal, stone, wood and glass came out as one smooth paint. The clip's own
+colour, teal and orange, is the one most made-up pictures have. The street round the shop was faded to plain black, so a lit box hung in
+nothing. And there wasn't a speck of grain anywhere.
+
+**Why it got through.** It was judged by sharpness, zoomed in on edges, beside the soft picture it replaced. Nobody looked at it from where a
+visitor sits and asked whether a camera had been there.
+
+**What replaced it.** `scripts/art/street/stack.py`: the street out of 141 of the film's own frames, laid over each other on a finer grid.
+Tiles, bottles and paving came back that the model had painted over. A plainer colour (`grade.py`), the street left in the picture, and
+film grain over it. The six films are smaller than they were.
+
+**Rule.** No model redraws a photograph or a film of ours: detail comes from more frames, a better original or a smaller picture. And a
+picture is judged whole, at the size it's seen, beside a photograph nobody touched, before it's judged close.
+
+## 2026-12-26: on a phone the papers stood in front of the building (found by the founder: "Fix gov visual on mobile")
+
+**What happened.** On /government, /universities and /nonprofits the forms in the air stood on the picture. On a laptop there is room beside
+the building; on a phone they covered its roof and half of each other, and the thin lines from them ended in the air.
+
+**The cause.** The phone's layout was the laptop's, with smaller cards at other places. A card has a least width in which its words can be
+read, and three of them are wider than what a phone has beside a building: no choice of places could have worked.
+
+**The guards.** `npm run test:seo`, "on a phone the papers stand under the building": the rule that puts them in rows is there, and none of
+them is placed by hand below 768. `scripts/fit-check.mjs` opens all three pages at 320, 375, 390 and 768.
+
+**Rule.** What lies over a picture on a laptop goes under it on a phone, unless it is smaller than what is free beside it at 320 wide. And a
+line drawn from one thing to another ends on that thing or isn't drawn.

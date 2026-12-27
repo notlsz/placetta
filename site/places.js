@@ -99,7 +99,7 @@
   // the country of a place somebody typed; the reader is fetched the first time one is (src/site/flag.ts)
   P.countryOf = async text => { try { await P.script("/flag.js"); return await window.plCountry(text); } catch { return ""; } };
   P.scene = fig => {
-    const box = fig.querySelector(".sc-box"), img = box.querySelector(".sc-img"), sign = box.querySelector(".sc-sign"), big = sign.querySelector("b"), small = sign.querySelector("small"), papers = box.querySelector(".sc-papers"); let kind = fig.dataset.scene, want = kind; corner(sign);
+    const box = fig.querySelector(".sc-box"), img = box.querySelector(".sc-img"), sign = box.querySelector(".sc-sign"), big = sign.querySelector("b"), small = sign.querySelector("small"), papers = fig.querySelector(".sc-papers"); let kind = fig.dataset.scene, want = kind; corner(sign);
     const lay = () => { const s = P.signOf(kind, box.clientWidth, box.clientHeight); if (!box.clientWidth) return; sign.style.width = s.w + "px"; sign.style.height = s.h + "px"; sign.style.transform = quad(s.w, s.h, s.at); sign.classList.add("on"); };
     // as large as the sign takes, in one line; a long name gets smaller, never cut
     const fit = () => { const s = SIGN[kind] || SIGN[kind.split("-")[0]], room = s[0] * .92, top = small && small.textContent ? s[1] * .5 : s[1] * .62; big.style.fontSize = top + "px"; const w = big.scrollWidth; if (w > room) big.style.fontSize = Math.max(18, top * room / w) + "px"; };

@@ -3,7 +3,8 @@
    street (clean.py writes it beside the film) with the shop's light taken out, so nothing moves when the lights come up."""
 import cv2, numpy as np, sys
 from PIL import Image
-f32 = np.float32; im = cv2.imread(sys.argv[1]).astype(f32) / 255; H, W = im.shape[:2]; lin = im ** 2.2; Y, X = np.mgrid[0:H, 0:W].astype(f32)
+from grade import grade
+f32 = np.float32; im = np.ascontiguousarray(grade(cv2.imread(sys.argv[1])[..., ::-1].astype(np.float32) / 255)[..., ::-1]); H, W = im.shape[:2]; lin = im ** 2.2; Y, X = np.mgrid[0:H, 0:W].astype(f32)
 def area(*polys, soft=.8):
     m = np.zeros((H * 2, W * 2), np.uint8)
     for p in polys: cv2.fillPoly(m, [np.array(p, np.int32) * 2], 255, cv2.LINE_AA)

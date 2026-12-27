@@ -4188,8 +4188,11 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
 /* the film lies over its own first frame and shows once it runs; before the lights, the same street without them */
 .sg-v video{opacity:0}.sg-v video.on{opacity:1}
 .sg-v .sg-d{background:var(--ground)}
-/* the picture falls into the night at its four edges, so it ends nowhere */
-.sg-e{position:absolute;inset:-1px;background:linear-gradient(180deg,var(--ground) 0,rgba(12,11,10,.8) 2.5%,rgba(12,11,10,.3) 12%,rgba(12,11,10,0) 19%),linear-gradient(0deg,var(--ground) 2%,rgba(12,11,10,.86) 9%,rgba(12,11,10,.42) 17%,rgba(12,11,10,0) 25%),linear-gradient(90deg,var(--ground) 0,rgba(12,11,10,.55) 5%,rgba(12,11,10,0) 13%,rgba(12,11,10,0) 86%,rgba(12,11,10,.6) 95%,var(--ground) 100%)}
+/* the picture falls into the night at its four edges, so it ends nowhere; but late, and slowly: the shop stands on its own pavement, between
+   its own neighbours, and the words under it are said on that street (the founder, 2026-12-26: "it looks ai generated"; a lit shop in the
+   middle of plain black is how a made-up picture ends). Over all of it, film grain, as fine as a dot of the screen */
+.sg-e{position:absolute;inset:-1px;background:linear-gradient(180deg,var(--ground) 0,rgba(12,11,10,.66) 5%,rgba(12,11,10,.2) 13%,rgba(12,11,10,0) 20%),linear-gradient(0deg,var(--ground) 0,rgba(12,11,10,.82) 5%,rgba(12,11,10,.5) 12%,rgba(12,11,10,.2) 20%,rgba(12,11,10,0) 26%),linear-gradient(90deg,var(--ground) 0,rgba(12,11,10,.4) 4%,rgba(12,11,10,0) 10%,rgba(12,11,10,0) 90%,rgba(12,11,10,.4) 96%,var(--ground) 100%)}
+.sg-e::after{content:"";position:absolute;inset:0;background:url(/img/grain.webp) 0 0/128px;opacity:.55}
 .sg-w{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:12px var(--hv-pad,40px) 0}
 /* the headline: its first half is the sign, its second stands under the shop */
 #top.sg h1{position:static;margin:0;padding:0;max-width:none;color:#fff;font:400 clamp(38px,min(4.6vw,calc(var(--vh)*8)),68px)/1.08 var(--serif);letter-spacing:-.018em;text-wrap:balance}
@@ -4301,7 +4304,7 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
 @media (max-width:767px){
  #top.sg{--hd:68px;--sh:calc(100vw*.836);padding-bottom:120px}
  .sg-v video{inset:0 auto auto 14.1%;width:68%;height:88.889%}
- .sg-e{background:linear-gradient(180deg,var(--ground) 0,rgba(12,11,10,.72) 4%,rgba(12,11,10,.2) 13%,rgba(12,11,10,0) 18%),linear-gradient(0deg,var(--ground) 11.4%,rgba(12,11,10,.93) 14.4%,rgba(12,11,10,.64) 18.8%,rgba(12,11,10,.25) 24%,rgba(12,11,10,0) 30%)}   /* the night is whole where the film ends (88.9%), so no walker is cut by its edge */
+ .sg-e{background:linear-gradient(180deg,var(--ground) 0,rgba(12,11,10,.72) 4%,rgba(12,11,10,.2) 13%,rgba(12,11,10,0) 18%),linear-gradient(0deg,var(--ground) 11.4%,rgba(12,11,10,.86) 13.6%,rgba(12,11,10,.52) 17.6%,rgba(12,11,10,.2) 22%,rgba(12,11,10,0) 27%)}   /* the night is whole where the film ends (88.9%), so no walker is cut by its edge */
  .sg-w{padding-top:8px}
  #top.sg h1{font-size:clamp(33px,9.6vw,44px);line-height:1.06}
  :lang(zh) #top.sg h1{font-size:clamp(29px,8.3vw,38px);line-height:1.24}
