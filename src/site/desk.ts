@@ -12,6 +12,7 @@ import { areaOf, camera, inkOf, inOrder, lookAt, mainPage, spotsFor, type Area, 
 import { traced, type Code, type How, type Wrote } from "../forms/coded.ts";
 import type { FormMap } from "../forms/boxes.ts";
 import { fixEmail, tidyEmail } from "../emailFix.ts";
+import { personName } from "../personName.ts";
 import { bare, Facts, half, MONTHS, stateName, stateOf, tel, US_STATES, us, whole, type Answers, type Ask, type Kind, type Line, type Place, type State } from "../once/facts.ts";
 import { byKind, formsIt, linesFor, needs, needsOf, notFor, readsOf, type Why } from "../once/lines.ts";
 
@@ -205,7 +206,7 @@ export function open(o: Opening): void {
   /** What's wrong with an answer, said under it; nothing when it's empty or right. */
   function wrong(k: Ask): string {
     const v = half(A[k] ?? "").trim(); if (!v) return k === "kind" ? W.bad.kind : ""; if (OTHER.test(v)) return W.latin;
-    switch (k) { case "who": return /\S\s+\S/.test(v) ? "" : W.bad.who; case "zip": return /^\d{5}$/.test(v) ? "" : W.bad.zip; case "phone": return /^\(\d{3}\) \d{3}-\d{4}$/.test(tel(v)) ? "" : W.bad.phone; case "sqft": return whole(v, true) ? "" : W.bad.sqft; case "seats": case "people": return whole(v) ? "" : W.bad.count; case "email": return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && !fixEmail(v)?.sure ? "" : W.bad.email; case "street": return /\bp\.?\s*o\.?\s*box\b/i.test(v) ? W.bad.box : ""; default: return ""; }
+    switch (k) { case "who": return personName(v).given ? "" : W.bad.who; case "zip": return /^\d{5}$/.test(v) ? "" : W.bad.zip; case "phone": return /^\(\d{3}\) \d{3}-\d{4}$/.test(tel(v)) ? "" : W.bad.phone; case "sqft": return whole(v, true) ? "" : W.bad.sqft; case "seats": case "people": return whole(v) ? "" : W.bad.count; case "email": return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && !fixEmail(v)?.sure ? "" : W.bad.email; case "street": return /\bp\.?\s*o\.?\s*box\b/i.test(v) ? W.bad.box : ""; default: return ""; }
   }
   const tell = (k: Ask, t: string) => { const f = dlg.querySelector<HTMLElement>(`[data-f="${k}"]`); if (!f) return; f.classList.toggle("bad", !!t); f.querySelector("[data-h]")!.textContent = t || hint(k); f.querySelector("input,select")?.setAttribute("aria-invalid", String(!!t)); };
 
