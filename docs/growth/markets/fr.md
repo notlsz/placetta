@@ -49,4 +49,7 @@ In: Chinese, US, UK brands; France is the top developed greenfield destination a
 
 ## Log
 
+- 2026-12-27: the website in French. The first machine fill gave some lines the words of the line beside them, the renewal box on the payment
+  page among them (docs/LESSONS.md); 60 lines are now written by hand (scripts/i18n-own/fr-FR.json), with everything about renewing and paying.
+  No French speaker has read the pages yet: one should, before money is spent on sending people to them.
 - 2026-11-01: file created from the 2026-11 research. Facts marked † are unverified; check before quoting.

@@ -14,6 +14,7 @@
      undefined     this form's own question, asked beside it */
 
 import { countyAt, countyByZip, stateByZip } from "../counties.ts";
+import { personName } from "../personName.ts";
 
 /** The kind of business, as the plan's own list has it (site/guides/plan/index.json), and what it sells in a form's words
  *  (src/plan/prefill.ts kindOf, read when the page is built). */
@@ -44,10 +45,23 @@ const LAST = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 /** A date from the browser's own box, as a US form writes it. */
 export const us = (iso: string): string => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim()); return m ? `${m[2]}/${m[3]}/${m[1]}` : ""; };
-/** (408) 555-0142 however it was typed; what isn't a US number stays as typed. */
-export const tel = (s: string): string => { const d = s.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : s.trim(); };
+/** A Chinese keyboard's full-width digits and letters ("９５１１２"), as a form prints them. */
+export const half = (s: string): string => s.replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\u3000/g, " ");
+/** (408) 555-0142 however it was typed; what isn't a US number stays as typed. One with another country's code isn't, however many digits
+ *  it has: until 2026-12-26 Singapore's "+65 6123 4567" was (656) 123-4567. */
+export const tel = (s: string): string => { if (/^\s*(?:\+(?!\s*1)|00)/.test(s)) return s.trim(); const d = s.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : s.trim(); };
 /** "10:00" from the browser's own box, as "10:00 AM". */
 export const clock = (s: string): string => { const m = /^(\d{1,2}):(\d{2})$/.exec(s.trim()); if (!m) return ""; const h = +m[1]; return `${h % 12 || 12}:${m[2]} ${h < 12 ? "AM" : "PM"}`; };
+/** The one whole number an answer says ("1,200 sq ft" is 1200, 1200.5 is 1200), and nothing when it says two, half a person or none:
+ *  until 2026-12-26 every digit was kept, so "3-5" people were 35 on the EIN form and 1200.5 square feet were 12005, at a higher fee.
+ *  Square meters aren't what a US form asks. */
+export function whole(s: string, part = false): string {
+  const t = half(s).toLowerCase(); if (/(?:^|[\s\d])(?:m\s?[2²]|sqm\b)|sq\.? ?m(?:et|\b)|square met|\u5e73\u65b9\u7c73|\u5e73\u7c73/.test(t)) return "";
+  const n = t.replace(/(^|[\s\d])(?:ft|feet|sf)\s?[2²]/g, "$1 ").match(/\d+(?:[.,]\d+)*(?:\s?(?:k\b|[\u4e07\u5343]))?/g) ?? []; if (n.length !== 1) return "";
+  const m = /^(\d{1,3}(?:[.,]\d{3})+|\d+)(?:\.(\d+))?$/.exec(n[0]); return !m || (m[2] && +m[2] && !part) ? "" : String(+m[1].replace(/\D/g, ""));
+}
+/** A unit that says what it is: "2nd Floor", "Building B", "Kiosk 3", "STE100". A bare "8" is Suite 8. */
+const UNIT_SAYS = /^(?:#|no\.?\s?\d|(?:ste|suites?|units?|apt|apartment|fl|floor|level|lvl|rm|room|bldg|building|space|spc|stall|booth|kiosk|shop|store|stand|lot|bay|ph|penthouse|basement|bsmt|cellar|lower|upper|ground|mezzanine|lobby|front|rear|concourse|warehouse|tower|wing|pier|trailer|trlr)(?![a-z]))|\b(?:floors?|fl|flr|level|building|bldg|tower|wing)\.?$/i;
 /** Every part, joined. Nothing until each of them is there, so no form gets half an address; and if a part is this form's
  *  own question, or doesn't exist yet, so is the whole. */
 export function all(parts: Line[], by = ", "): Line {
@@ -61,7 +75,7 @@ export class Facts {
   private a: Answers; readonly kind: Kind; readonly place: Place; readonly today: string;
   constructor(a: Answers, kind: Kind, place: Place, today: string) { this.a = a; this.kind = kind; this.place = place; this.today = today; }
   /** One answer, trimmed and in the letters an agency's form prints. */
-  get(k: Ask): string { return (this.a[k] ?? "").replace(/\s+/g, " ").trim(); }
+  get(k: Ask): string { return half(this.a[k] ?? "").replace(/\s+/g, " ").trim(); }
   /** Today, as a day (it's handed over as a form writes it, MM/DD/YYYY). */
   get now(): Date { const [m, d, y] = this.today.split("/").map(Number); return new Date(y, m - 1, d); }
 
@@ -91,9 +105,9 @@ export class Facts {
   /** What the person who signs is to the company: a corporation's officer and a partner say which. */
   get title(): string { return this.who && (this.corp ? this.get("role") || "President" : this.part ? this.get("role") || "Partner" : "Owner"); }
   get signs(): Line { return all([this.who, this.title]); }
-  private get words(): string[] { return this.who.split(" "); }
-  get last(): string { return this.words.length > 1 ? this.words[this.words.length - 1] : ""; }
-  get first(): string { return this.words.length > 1 ? this.words.slice(0, -1).join(" ") : ""; }
+  /** Surname and given names (src/personName.ts). Neither until there are two. */
+  get last(): string { const n = personName(this.who); return n.given && n.family; }
+  get first(): string { return personName(this.who).given; }
   get lastFirst(): Line { return all([this.last, this.first]); }
   /** Where they live: agencies ask it of every owner. */
   get lives(): Line { return all([this.get("hs"), this.get("hc")]); }
@@ -116,7 +130,7 @@ export class Facts {
 
   /* the store */
   get unit(): Line { const u = this.get("unit"); return !this.get("street") ? "" : u || null; }
-  get street(): string { const s = this.get("street"), u = this.get("unit"); return s && u ? `${s}, ${/^(#|ste\b|suite\b|unit\b|apt\b|fl\b|floor\b|rm\b|room\b|bldg\b|space\b|spc\b)/i.test(u) ? u : `Suite ${u}`}` : s; }
+  get street(): string { const s = this.get("street"), u = this.get("unit"); return s && u ? `${s}, ${UNIT_SAYS.test(u) ? u : `Suite ${u}`}` : s; }
   /** "Fairfax County" is where the plan is, and no address's city. */
   get city(): string { return this.get("town") || (this.place.city === this.place.county ? "" : this.place.city); }
   get st(): string { return this.place.st || stateByZip(this.zip); } get zip(): string { return this.get("zip"); }
@@ -130,8 +144,8 @@ export class Facts {
   get open(): string { return us(this.get("open")); }
   /** What was in the space: nothing like this, a food place before, or the business they're buying. */
   room<A, B, C>(fresh: A, was: B, buy: C): A | B | C | "" { const s = this.get("space"); return s === "new" ? fresh : s === "was" ? was : s === "buy" ? buy : ""; }
-  get sqft(): string { return this.get("sqft").replace(/\D/g, ""); } get feet(): number { return +this.sqft; }
-  get seats(): string { return this.get("seats").replace(/\D/g, ""); }
+  get sqft(): string { return whole(this.get("sqft"), true); } get feet(): number { return +this.sqft; }
+  get seats(): string { return whole(this.get("seats")); }
   /** By the seats: some, or takeout only. */
   sit<A, B>(some: A, none: B): A | B | "" { return !this.seats ? "" : +this.seats ? some : none; }
 
@@ -150,7 +164,7 @@ export class Facts {
   get daysHours(): string { return this.hours && this.days && `${this.days}, ${this.hours}`; }
 
   /* the staff */
-  get people(): string { return this.get("people").replace(/\D/g, ""); }
+  get people(): string { return whole(this.get("people")); }
   get none(): boolean { return this.people === "0"; }
   staff<A, B>(some: A, none: B): A | B | "" { return !this.people ? "" : this.none ? none : some; }
   /** The first payday. A store with nobody on the payroll has none. */

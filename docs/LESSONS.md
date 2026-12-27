@@ -16076,6 +16076,43 @@ write has already put a live connection in its place (`again`, scripts/sentinel-
 the run after three asks", "an answer with a status is the answer: asked once", "the hunt asks GitHub's reads again and its
 writes once".
 
+## 2026-12-26: 42,563 licenses, and a restaurant in Atlanta still found no liquor license (caught before it was live)
+What was wrong: the lists were finished, counted and checked by 112 questions, and "liquor license" found a federal label form in
+Houston, Atlanta and Seattle, and a drug treatment license in Philadelphia. Two causes. The total was the measure, and two in three
+were Australian; the 112 questions were asked where a list was known to be. And the forms library held Texas's application line by
+line and never said so: `searchForms` wanted every word to be on the form, whose title is "Texas alcohol permit". That had been so
+since the library had a search, and Odelia searches it with people's words.
+What was done: thirty kinds people ask for most, asked in every state's biggest city, of the library and the lists together: 479 of
+1,530 had their own answer first. The library now answers everyday names with the lists' own finder (850), and the states' own
+lists of occupations, their boards' pages and sixty cities' brought it to 1,291. The box on the free plan page searched the new lists
+alone, so it had the same hole the other way round: it reads the library too now. And "business license", the plainest question,
+found nothing there, because "business" and "license" were both on the list of words that say nothing.
+Rule: a total isn't coverage. Ask what people ask, everywhere it is sold, and count the answers; ask it of the thing the customer
+talks to, not of the part just built. A word that is a third of a file's names ("food") weighs less than the one that places it
+("truck"), and a stem shorter than five letters finds other words ("liquor" cut to "liqu" found a gas license).
+
+## 2026-12-26: "restaurant food permit" showed a restaurant the food factory's permit, and the test passed (caught before it was live)
+What was wrong: asked for a restaurant's permit, the box showed a plan review, a staff food card, a liquor license or a factory's
+permit first in 46 of the 55 US cities with a free plan, though the library held the right one in all 55. The test took any title
+with "food" and "permit" in it, in any of the library's first four places, and called that "first". And the same questions asked in
+Chinese, by the restaurant owners we sell to first, had their answer 52% of the time: "餐馆", "药店" and "开公司" had never been
+taught, and the "执照" left over counted as a word nobody found, which halved every score.
+What was done: what goes with a license (drawings, staff cards, renewals), what is another trade's (a factory, a warehouse, an
+importer) and what is on wheels or at home comes after the license itself, unless it is asked for. A question in Chinese is turned
+into the English one and read by the same rules, on the English title of a form too. Eleven cities' health departments were read for
+a page the lists lacked, and one search kept to twenty states' own sites filled nineteen more gaps at once.
+First answer, strictly: 1,366 of 1,581 in English, 2,307 of 2,601 in Chinese, 55 of 55 for the restaurant. Two more came out of
+looking: "tobacco license" gave the federal gun license, because the agency is the Bureau of Alcohol, Tobacco, Firearms and
+Explosives, and "fire sprinkler" gave it again, because a four-letter stem matched any word it begins.
+Rule: a test of "the first answer" looks at the first answer, and its pattern says what is wrong as well as what is right: write
+down the near miss (the factory's permit) and refuse it. Ask every question in both of the site's languages.
+
+## 2026-12-26: a check of the first screen read a sign that was still being written, and Odelia's server stood still for it
+What was wrong: `test:doors` measured the sign's words after a fixed wait. On a slower machine the last word was still going up, the
+check failed in CI on main at 23e78586b, and CI's failure held every server function back, with nothing wrong on the page.
+Rule: a check of something that moves waits for it to say it has finished, up to a limit, and only then looks. A fixed wait is a
+guess about the machine. (`seen` in `scripts/doors-test.mjs` waits until the pen has stopped, nine seconds at most.)
+
 ## 2026-12-26: a closing bracket's blank half read as a line cut (a check that held the push here and passed in CI)
 What was wrong: `test:plan-page` failed here on main and passed in CI: "/zh/plan at 320 ... text cut SMALL 香港特别行政区劳工处
 （《雇员补偿条例》）". The agency's name wrapped to two lines, and the second ended in "》）" with the last mark's square 4 px
@@ -16208,6 +16245,17 @@ question has gone by": scrolled back to the top, the bar was read 700 ms later a
 others on two processors; alone it passed, 151 of 151, and CI passed on the same tree.
 Fix: where the bar should be there, the walk waits for it, 5 s at most; where it should not be, it is still read at 700 ms.
 Rule (the one of 2026-12-25, again): a check waits for the thing it reads, never for a number of milliseconds.
+## 2026-12-26: in Arabic the flag flew over the headline, and the building's sign was bare (live for a morning)
+What was wrong: on /government, /universities and /nonprofits the name on the building and the flag on its pole are laid on a picture. For a
+reader who had picked Arabic they stood 270 to 520 pixels to one side: white words on a white page, and a flag across the headline. On the
+home page's forms "100 Main St" read "Main 100".
+Why: site/locale.js turns an Arabic page around, stylesheets and all, so "left: 0" and "transform-origin: 0 0" became the other corner's; and
+a canvas writes in the direction of the page it is on. Every check of these pages was in English or Chinese.
+Fix: the corner is set on the element, where nothing turns it, and the drawing on an American form says it is left to right. The words are
+turned and leaned, never bent in depth, so they also stand on the sign in an engine that draws without it. `npm run test:who` opens all three
+in Arabic on a phone and on a computer.
+Rule: what is laid on a picture is measured from the picture, never from the page. A page with a picture is opened once in Arabic before it
+is pushed.
 ## 2026-12-26: the first box said nothing to four people in ten, and something wrong to some of the rest (live until today)
 What was wrong: 247 lines, written as people type them, were put to the box on the home page. It gave a place and a count to 41% and
 nothing at all to 40%. Some of what it did say was wrong: a shop in SoHo opened in London, "Astoria, OR" in New York; a liquor store and a
@@ -16626,3 +16674,453 @@ files, and is told "The form for 2027 isn't out yet." `npm run forms:fresh` asks
 Washington's form to Seattle, not a paper that is wrong every January.
 Rule: read what's printed on a paper before it's handed to somebody, the year first. "Is it the agency's file?" isn't "is it this
 person's?"
+
+## 2026-12-26: a long name was cut in the letter's blanks on CI's Chinese pages, and main stayed red for two pushes
+What broke: `npm run test:who` failed on CI for 2e6ba18 and eb46c03, on /government, /universities and /nonprofits in Chinese at 390px: the
+office's name and a long email address ran past the end of their blanks (`"cut":["agency","email"]`). It passed on every other machine.
+Why: the letter (site/places.js, `size`) guessed how wide the words were on a canvas that isn't in the page, set the type to that guess, and
+stopped there. A canvas outside the page doesn't know the page's language, so where a family name falls to "serif" it can choose another
+font than the blank does; CI's fonts differ that way on Chinese pages. The shrinking loop measured the blank itself only above the guess,
+and trusted the guess as its last word. Not confirmed by reading CI's fonts: the same cut was made here by telling the canvas a fifth too
+little, in English and in Chinese, and is gone with the fix.
+The fix: the guess is only where the loop begins. The blank itself is asked (`scrollWidth`) all the way down to the smallest size there is
+(9px, 16px while it is typed in), and the blanks are fitted again when a font arrives late (`loadingdone`).
+Rule: a measure taken somewhere else (a canvas, another element, an estimate) is a place to start, never the answer; the last word is the
+element that must fit. Test it by making the estimate wrong on purpose.
+Seen since in CI's own browser (Chromium build 1194, with the fonts its machine has): the faces here have optical sizes, whose letters are
+wider when they are small, so a width measured at 23px and scaled to 12 came out about a tenth too little, and English was cut on a phone
+too, on this machine as well. `npm run test:ci-local` now says when the browser here isn't the one CI runs, and how to run CI's own.
+## 2026-12-26: the door was "propped open" and looked shut (caught before it was live)
+What was wrong: each thing wrong in the inspector's kitchen is a picture laid over the clean one. Through an open door there was nothing to
+photograph, so the picture was clear there, and the shut door under it showed. Only the brick on the floor had changed, and the page would
+have told people that a shut door was open.
+Rule: a picture laid over another can add and can cover, never take away. Where something is gone, what stands behind it is drawn: the wall
+behind the extinguisher, the alley behind the door. `scripts/art/model/kitchen.py pack` says "SEEN THROUGH" when the clean room would show.
+Every one of the sixteen is looked at on the page itself, not in the renderer's output.
+
+## 2026-12-26: the kitchen's sign was blank in Arabic, and lost a letter in Safari's engine (caught before it was live)
+What was wrong: the name over the door, the word over the way out and the refrigerator's degrees are words laid on a picture, and an Arabic
+page turned them off it. In WebKit without its depth the longest name ended "Dine". At 320 wide a button ran over its panel.
+Every check here had been in Chromium, and none in Arabic. It was seen the first time the page was opened in WebKit 26 as an iPhone, and
+looking for the same thing elsewhere found it live on three pages ("the flag flew over the headline", above).
+Fix: a room has no reading direction, so its frame says `dir="ltr"`, and the words' corner is set on the elements. `npm run test:inspect`, "the
+words stand on their signs", in English, Arabic and Italian at 320, 390 and 1280.
+Rule: a page made to be opened on phones is played in the iPhone's engine before anybody is shown it (`node <playwright-core>/cli.js install
+webkit` runs it as one, thumb and all). One fault found in a new page is looked for in the ones that are live.
+
+## 2026-12-26: a check that only held on the first day (caught before it was live)
+What was wrong: `npm run test:inspect` looked for a warm refrigerator and a rat, which are in the first day's kitchen and not in the second's.
+The day it was written, day 1 was still to come, so every clock in the world said day 1. Moved to today, it went red for Tokyo and Seoul, where
+it was already tomorrow; everywhere else it would have gone red the next morning, and held main and the server functions with it.
+Fix: what is looked for is read from the day's own seven, five days are run each time, and `DAYS=40 npm run test:inspect` runs all of it as on
+a later one.
+Rule: whatever changes by itself with the date is tested on more than one date before it is pushed.
+
+## 2026-12-26: the sign over the shop looked drawn on
+What was wrong: the founder, of the first screen: "Just the sign right now it doesnt look realistic." The letters were type with four
+shadows round them, dead sharp on a soft film, seen from straight in front on a wall that is seen from below and from the left. Their light
+had one strength all round, went over the wall's seams as if they weren't there, and nothing stood off anything.
+Why: a glow was taken for light. It had been scored 9.7 against other companies' first screens, and never held beside a photograph of a sign.
+The fix: one was built in the film's own camera and photographed in a light simulator (`scripts/art/lit`), and the page's maker
+(`src/site/lit.ts`) was fitted to it: a lit face, metal sides, lamps that light the wall behind it, for any name or logo. On and round the
+letters it is 5.9 steps of 255 from that photograph lit, and 5.6 unlit. The white shape by the door became a light box the same way.
+Rule: what is meant to be a thing in a photograph is made as that thing and held beside a real one, or a simulated one, before it is scored.
+A score against other pages says nothing about it.
+
+## 2026-12-26: three ways the new sign went wrong on the way (caught before it was live)
+What was wrong: (1) streaks on the wall behind a typed name and none behind the page's own; (2) rings in the light, a step at a time; (3) the
+old light box showing beside the new one whenever somebody walked past.
+Why: (1) the wall was cut out of the still by the file's own numbers, and an `<img>` with a `srcset` gives its `naturalWidth` in the page's
+pixels, so another part of the street was read. (2) A long fade is a few hundred steps of a channel that has 255, and a file that packs the
+see-through part at half quality leaves a third of them; a table of light in 4096ths did the same on a wall this dark, and its steps cost a
+third more bytes. (3) The old box moves with the hand that held the camera, so what tells people from the street took its edge for a person.
+The fix: (1) the picture is drawn whole and offset. (2) AVIF, with its see-through part whole, and a table sixteen times finer for a file.
+(3) In front of the old box a person is broad and darker than its white, and nothing else is.
+Rule: a size read off an `<img srcset>` is the page's, not the file's. A light that fades is looked at on black and on the wall, blown up. A
+thing taken out of a film is looked for in every frame where something crosses it, not in ten frames spread over it.
+
+## 2026-12-26: the letter on the light box was printed on whoever walked past it, too
+What was wrong: for a fifth of a second in every eleven the letter by the door stood on a man's pale hat. It was seen in the picture taken to
+check the live page, half an hour after the push; the page before it had done the same.
+Why: the letter is laid over the film, and multiplied with it, so it darkened the box and the man in front of it alike.
+The fix: it darkens only what is brighter than itself (`mix-blend-mode: darken`), and nothing that is printed there, a logo's black either, is
+darker than 52 of 255. The people in the film are (28, 46, 50 is the middle of them).
+Rule: what is laid over a film is looked at while somebody stands in front of it.
+## 2026-12-26: a page called unreadable when only a permission went unanswered (an item put off a run)
+What was wrong: the 09:00 UTC autonomy run left item 111 (the State Liquor Authority's applicant line) undone because "the SLA's
+instructions could not be opened by the reader". The 21:00 run's WebFetch of the same PDF was refused too, with "the permission request
+for this URL was not answered in time", which says nothing about the page. The same address answered `curl` with 200, and
+scripts/eval/proof-read.py found all five sentences on it the same minute.
+Why: a run with nobody watching takes a refusal from one tool as the page's answer. WebFetch asks a person before it opens an address it
+hasn't seen in the run; with no one there to answer, it gives up. The shell's own fetch, which every proof is read with, asks nobody.
+The fix: item 111 shipped (src/forms/lineReads.ts), its sentences read with curl and logged by proof-read.py as every other proof is.
+Rule: before writing "the page could not be read", try the way the proofs are read (proof-read.py, curl through the proxy) and record
+what the page itself answered: a status, a bot wall, a not-found page. A tool's own refusal is the tool's, not the agency's.
+
+## 2026-12-26: three to five employees were 35, a floor was a suite, and Mr. Smith Jr. was Mr. Jr.
+What broke: the free forms (eb46c03) took each answer as the tidy example beside it. "3-5" people became 35 and 1200.5 square feet 12005, which
+picks a higher fee on Los Angeles County's plan check. "2nd Floor" went on every form as "Suite 2nd Floor", "Building B" as "Suite Building B".
+Singapore's "+65 6123 4567" became (656) 123-4567, an American number. "John Smith Jr." had the surname "Jr.", "Chen, Mei" the surname "Mei", and "Maria de la Cruz" the surname "Cruz", which a test of ours asked for; the
+PDF's first and last name boxes and the visa's surname read names the same way. And a street typed for Portland, Oregon crossed to a store in
+Portland, Maine, at the handover to an account.
+Why: every digit was kept and everything else thrown away, so two numbers became one; a unit was known by nine words; a number was American by
+its length alone; a surname was the last word; a town was matched without its state.
+The fix: `whole`, `tel` and UNIT_SAYS in src/once/facts.ts, src/personName.ts for every place that splits a name, and the state beside the town in
+src/once/hand.ts. The page says under the box when an answer isn't one number. A surname keeps its small words ("de la Cruz", "van der Berg"),
+the founder's word on 2026-12-26, and the old check now asks for it; "Minh Van Nguyen" is still Mr. Nguyen.
+Rule: never join the digits of what somebody typed. An answer that says two things, or something the form can't hold, is asked again, not
+squeezed into one that looks right.
+## 2026-12-26: a word half written was measured as a word cut short, and main went red
+
+**What happened.** CI failed on the push that finished the sign: one check of 381, "Managing Member" cut on the paper in the first screen.
+Nothing was cut. The pen writes each line in turn, the check gave it 2.3 seconds, and GitHub's machine was still writing.
+
+**Why it got through.** It passed here every time, on a faster machine. A check that waits a number of seconds measures the machine.
+
+**The guard.** `seen()` in `scripts/doors-test.mjs` waits for the pen to stop, up to nine seconds more, and then measures: what is short when
+nothing moves is short. `scripts/buy-walk.mjs` had the same fault, found the same evening on a busy machine: the check of a mistyped address is
+fetched when somebody steps into the box, and the walk gave it a quarter of a second. It waits for it now.
+
+**Rule.** What a test looks at after a movement, it looks at when the movement has ended, not when a time has passed. The time is a limit.
+
+## 2026-12-26: a partner was named by what we use of theirs (found on the home page the evening of the day it went up)
+
+**What happened.** The new wall of partners said of Anthropic what Odelia runs on. The founder decided on December 8 that a partner is named
+as a partner ("we've partnered with ..."), and that what the product uses of theirs is said on the AI page, where the law asks for it.
+
+**Why it got through.** The decision was made in another conversation and written nowhere a person working in this repository would read.
+
+**The guard.** `npm run test:seo`, "a partner is named as a partner", on the home page in three scripts and in its words.
+
+**Rule.** A decision about what the site may say goes into a test the day it is made, with its date. A chat is not where the next person looks.
+
+## 2026-12-26: a list of 78 companies, and what a wall may say about them
+
+**What it was.** The founder asked for 78 companies on /customers and on /partners. On both pages there is a line that says who our customers
+and partners are, and it would have been the shortest way to put them beside it. Nothing on file says any of the 78 has signed.
+
+**What was done.** They stand under the words that are true of them, "Built for companies like these", the two on the home page's wall are
+counted apart from the nine partners, and he was asked which of them have signed.
+
+**The guard.** `npm run test:seo`, "the walls of companies": the words over each wall, the two without an announcement, one list for both
+pages, and a source for every mark.
+
+**Rule.** A name goes on the wall whose words are true of it. If it isn't known which wall that is, it goes on the one that claims least, and the
+question is asked the same day.
+## 2026-12-26: half the website read in English in the 32 other languages, and nobody knew
+What broke: in Japanese the home page had 262 of its 504 lines, /government 52 of 239, /door 47 of 208, and the game, live that day, 38 of
+177. French had fewer. A visitor who chose their language read a page that changed languages from line to line.
+Why, three holes, each quiet:
+1. A line is translated when somebody asks for it, or when `scripts/i18n-warm.mjs` is run before anybody does. A person had to run it, and
+   nobody had since December 10. The rule was written that day ("a language is ready when its pages are translated before the first
+   visitor") and nothing kept it.
+2. A line with a value in it (`t => \`You found all seven in ${t} seconds.\``), a word handed to a script in an attribute (/plan's
+   `data-w`) and the sign's own file (`src/door/data.ts`) were never on the list the translator works from: 47, 70 and 100 lines.
+3. `test:locale` passed a page with six lines in ten translated.
+Fix: the list reads all three. `.github/workflows/languages.yml` fills every page in every language after each deploy of the server
+functions, which is what brings the translator its new list. A page is opened in a language that was only guessed for the visitor when nine
+lines in ten are ready, and stays in English otherwise.
+Rule: a step a person has to remember is a step that isn't done. When a rule needs an action, something runs the action, or the rule goes.
+
+## 2026-12-26: a machine's Japanese told a shop in California to call 119, and called a $29 price a monthly one
+What was wrong, found by reading the pages in Japanese beside the English after filling them in: "Call 911 now." said 119, which is Japan's
+number. "From $29" said 29 dollars a month. "Half the fee is due only if returns fall" said the opposite. "The inspector is here. You're
+not." said "No, that's wrong.", and "Press one." the digit 1. In Korean "$378 an hour" had been 508,000 won since December 10.
+Why: the translator was given lines one by one, with nothing about where each stands, and its answers were checked for placeholders and
+script, never for numbers. Nobody who could read them had.
+Fix: a translation that lost a number of the English isn't kept (`sameNumbers`) and isn't shown (site/locale.js), nor one that adds a month
+or a year to a price (`samePeriod`): 16 of the 110,889 on file, nearly all of them wrong. The translator is told the page, the lines before
+and after, and a note where a line reads two ways (`scripts/i18n-notes.json`), and a second model reads the website's lines beside the
+English. What the game says in the 44 places it is played in, the home page's first screen and the lines where a word costs money or safety
+are written, not translated by the page (`scripts/i18n-own`, 21 languages): no native has read them yet.
+Rule: before a language is filled in, one is, and is read beside the English. A number, a price, a condition or an emergency number is never
+left to a check that only looks at the shape of a line. 911 is 911 in every language: the reader is in the United States.
+
+## 2026-12-26: "Your brand" hung in English over the page in every other language
+What broke: the lit letters of the sign over the shop on the home page were written in the stylesheet (`content:"Your brand"`), so in 32
+languages the words on the wall were translated and the light over them was not, one drawn over the other, on the first thing anybody sees.
+The fix for that was waiting to be pushed when the sign became a built one the same afternoon, and its two words a picture: English again.
+Fix: once a page's words are in another language (`html.pl-said`, site/locale.js; or the browser's own translator) the picture gives way and
+the sign's maker hangs those words as it hangs a visitor's name (site/landing.js, `sgSays`), with their first letter on the light box.
+Rule: no words in a stylesheet, and none in a picture without its other languages. What a person reads is in the page, where the translator, a
+screen reader and a search can find it, and whatever draws it draws what the page says.
+
+## 2026-12-26: Japanese in Chinese letters (live since the pages had other languages)
+What was wrong: the pages' typefaces name Chinese ones ("Songti SC", "PingFang SC", "Noto Serif SC") for whatever Latin ones can't write. Those
+also write kana and kanji, the Chinese way, and a Japanese reader sees at once that nobody there made the page. The machine this is tested
+on has neither, so every picture looked right. site/hant.js made it worse: it added the Chinese typefaces' sheet for any language but English,
+so a phone reading Japanese set its headlines in a downloaded Chinese face, and one reading German fetched 760 KB of rules for nothing.
+Fix: that sheet is for pages in Chinese. While a page is in Japanese the Chinese names stand for the device's own Japanese typefaces
+(`lettersFor`, site/locale.js), and what is written in Japan's words on another language's page is set in them (site/inspect.css, inspect.js).
+Rule: a typeface is checked by the name the browser says it used, on a machine that has the wrong one too, never by how a picture looks.
+
+## 2026-12-27: one line in a hundred came back with the words of the line beside it (live in three languages for a night)
+What was wrong, found by reading French beside the English ten minutes into the first fill: "Ready before the first sale." was the sentence
+under it, "Tourist or business, to every country and territory" was "Get a visa", and in German San José's fire department was its
+building department. The fill was stopped with Japanese, German and French done; the other languages were not touched. Reading by eye had
+found ten lines. Read by arithmetic afterwards it was about 110 of 11,000, and the worst of them hadn't been seen: a run of 32 links on the
+French home page one place off (six of them at its foot: "Our experts" read "Teams in China and the US"), nine lines in a row of what we
+promise in German, and on the French page where people pay, the box that agrees to the renewal had the words of the hint above it, and the
+hint had the box's.
+Why: since the day before, a line was given to the translator under a twelve-letter key with the words of the lines beside it, so that it
+would be read as it stands. The model that read the result again was told to put the halves of a headline in order. Both wrote the right
+words down for the wrong line, and every check looked at a line alone: its slots, its numbers, its script. None asked whose words they were.
+Fix: lines are numbered in the order they stand on the page, which says what is beside them, and an answer gives back the first three words of
+its English before its translation; one that doesn't match is dropped. A line must keep a name of its English and be about as long, by what
+110,000 good ones are; two different lines with the very same words aren't both kept (`sameNames`, `sameSize`, `distinct`, ui_i18n.ts). The
+browser holds to the first two (site/locale.js), and everything that request made is asked for again. No rule about one line can see a good
+translation of another line, so the fill then reads each language whole (`scripts/i18n-whose.mjs`): which words go with which English words is
+learned from its own five thousand pairs, and a line that goes better with a neighbour's English, alone or in a run, is made once more, away
+from its neighbours. What still reads so is printed for a person. In a rehearsal with runs put one place off on purpose and a second reader who
+saw nothing, 152 wrong lines became 24, most of them language codes. The wrong lines were written by hand that morning, and the lines about renewing and
+agreeing to pay in all 21 languages that have lines of their own.
+Rule: what is made in bulk is read in the first ten minutes, beside its source, by somebody, and can be stopped. An answer that is one of many
+says which question it answers. A sample says that something is wrong, not how much: count it over everything before saying how much it is.
+Words that somebody agrees to are written by a person.
+
+## 2026-12-27: the two lists on the page where people pay were in English in every language (live since the page was)
+What was wrong: on /start in Japanese everything was Japanese but what there was to choose: "Choose a business", "Milk tea shop", and 170
+cities. The words had been translated and paid for; nobody put them on the page.
+Why: a field's words are left alone because what is typed in it is the visitor's, and a list was counted as a field. No test looked inside one:
+the count of English words left on a page skips what has no box of its own, and a closed list's choices have none.
+Fix: a list's choices are translated when each has a value of its own, which is what it sends (`field`, site/locale.js). The travel page's lists
+stay: its pickers draw from them and find a country by its English name.
+Rule: a page is read in another language with its lists open, too.
+
+## 2026-12-27: Japanese read out in an English voice, and its headings broken inside a word (live since the pages had other languages)
+What was wrong: most pages hold their English in `<article lang="en">`. site/locale.js changed the words and the page's own `lang`, not the
+article's: a screen reader read Japanese, Arabic or French with an English voice, and Chrome, told it was English, broke
+「どの国にも、この一言がある。」 after こ. Safari has no way to break Japanese by phrase at all.
+Fix: a translated line says its own language (the article keeps its, which scripts read), and for a browser that can't find phrases a
+heading is given the places where it may break (`phrases`, site/locale.js, with the browser's own word list).
+Rule: `lang` is part of a translation. What is checked on a page in another language is what a machine reads from it, too.
+
+## 2026-12-26: in Arabic the street stood beside its own sign (live since the sign was)
+What was wrong: site/locale.js turns a page in Arabic around, and with it "left: 14.64%" on the light box and "left: 50%" on the film. The
+film moved 4% of its width to one side and the sign's letters did not; the letter for the light box was on the wrong wall.
+Fix: what is placed on the picture is placed with `inset`, which isn't turned. `npm run test:locale` measures all of it in both directions.
+Rule: the rule of the flag, above, was written for one page and looked for on that page. A fault found in one place is looked for in every
+place that is built the same way, the same day. Looked for on twenty pages the next morning, one more had it: on /door the inspector said
+"Hello, welcome. May I see your ID, please?" and the person at the counter said they were from the Health Department.
+
+## 2026-12-26: two sentences asked for each other forever (caught before it was live)
+What was wrong: `site/locale.js` was taught to know two sentences the list holds as one line. A line not translated yet was cut in two, put
+back together, found on the list, and cut again, without end: every page would have stayed in English, in every language, with an error for
+each line. Every check in Node passed, because in Node each line had a translation. `test:locale` in a browser, where translations arrive
+later as they do for people, went red on 22 checks.
+Rule: a change to the translator is tried with nothing translated yet, which is how every language and every new line begins.
+
+## 2026-12-26: "{0} for {1}" took a paragraph and turned it around
+What broke: the game's "Kitchen 2. A new one every day, the same for everybody." read in Japanese "everybody. 向け Kitchen 2. A new one every
+day, the same". The line wasn't on the list, and a label of one word, "{0} for {1}", was: it matched, and Japanese puts its halves the other
+way.
+Fix: a pattern with fewer than eight letters of its own is never a line of several sentences, nor one whose full stop would land in a slot.
+Rule: the less a pattern says, the less it may match. Text nothing knows stays in English, whole.
+
+## 2026-12-26: the app opened itself again, up to eight times (live for two and a half days, found when the founder said "it keeps on refreshing my screen")
+
+**What happened.** Anyone who opened the app, signed in or not, had it open again under their hands after 1, 2, 4, 8, 15, 30, 30 and 30
+seconds, with whatever they had typed gone. The visit records show it on a laptop (seven openings in two minutes, each one a workspace that had
+opened properly) and on a phone (four in fifteen seconds, on the sign-in form).
+
+**The cause.** Two things that were each fine. `site/app-boot.js` opens the page again when the app's own script can't be fetched, and it took any
+`<script type="module">` that failed to be that one. Cloudflare adds its own visit counter to every page it sends, as a module script, and the
+app's security policy refuses it, which fires the same error. It fired before the first screen was drawn, so the guard believed nothing had come.
+
+**Why it got through.** The counter is added on the way out, by the live host only: no local build, no preview and no test had it. The walk that
+tested the guard failed our script and never anybody else's. The guard looked at the screen when the error came, and not again before it acted.
+
+**The guards.** `npm run test:host` runs the guard on five scripts that aren't ours and on ours, before and after the app draws: red on the old
+file. `npm run test:buy`, "somebody else's script is refused", opens the app with the host's counter on the page and types into it.
+
+**Rule.** Code that acts on a failure names the thing that failed. Before a page opens itself again it looks once more at whether anyone is using
+it: a screen somebody can see is never opened again by itself. And what the host adds to a page is part of the page: a check of a live page
+reads the console once, after a deploy that touches the page's start.
+
+## 2026-12-27: the fix was live and nobody had it (found by looking at the live page after the deploy)
+
+**What happened.** The fix to the reloading app went out at 06:17 and the host had built it by 06:21. The live app went on
+reloading itself. The file on the host was the new one; the one it handed out was 83 minutes old.
+
+**The cause.** `/app-boot.js` is kept for a day by the host's edge and by every browser that has asked for it, and shown
+stale for a week after that (`vercel.json`). The website's pages have asked for their scripts by their content's hash since
+2026-12-22 (`scripts/fast-site.mjs`), so a changed one is a new address. That step leaves out the folder the app is in, because
+the app's own files are named by their content already. Its page isn't one of those: it names two of the website's scripts
+in its head, and named them plainly.
+
+**The guard.** The app's page goes through the same step. `npm run test:fast` changes a script and looks for its new address
+in the app's page, and holds that the app's own files are left as they are.
+
+**The rules.**
+
+1. A file that is kept and a page that isn't: the page names the file by its content, or the fix is only on the host.
+2. "Deployed" is not "live". A fix to something a visitor's browser runs is done when the live page was seen running it, once,
+   and nobody is told it is live before that. It is what found this one, four minutes after the deploy.
+## 2026-12-26: the picture on the first screen looked made up, and it was a real shop (found by the founder: "it looks ai generated rn")
+
+**What happened.** The shop on the first screen is a real one, filmed at night by a person. From the morning of the 26th it looked like a
+picture out of a generator.
+
+**The cause.** Four things, all ours. To make the film sharp enough for a laptop, an image model had redrawn the street, and a model that
+enlarges a picture fills it with its own idea of a surface: metal, stone, wood and glass came out as one smooth paint. The clip's own
+colour, teal and orange, is the one most made-up pictures have. The street round the shop was faded to plain black, so a lit box hung in
+nothing. And there wasn't a speck of grain anywhere.
+
+**Why it got through.** It was judged by sharpness, zoomed in on edges, beside the soft picture it replaced. Nobody looked at it from where a
+visitor sits and asked whether a camera had been there.
+
+**What replaced it.** `scripts/art/street/stack.py`: the street out of 141 of the film's own frames, laid over each other on a finer grid.
+Tiles, bottles and paving came back that the model had painted over. A plainer colour (`grade.py`), the street left in the picture, and
+film grain over it. The six films are smaller than they were.
+
+**Rule.** No model redraws a photograph or a film of ours: detail comes from more frames, a better original or a smaller picture. And a
+picture is judged whole, at the size it's seen, beside a photograph nobody touched, before it's judged close.
+
+## 2026-12-26: on a phone the papers stood in front of the building (found by the founder: "Fix gov visual on mobile")
+
+**What happened.** On /government, /universities and /nonprofits the forms in the air stood on the picture. On a laptop there is room beside
+the building; on a phone they covered its roof and half of each other, and the thin lines from them ended in the air.
+
+**The cause.** The phone's layout was the laptop's, with smaller cards at other places. A card has a least width in which its words can be
+read, and three of them are wider than what a phone has beside a building: no choice of places could have worked.
+
+**The guards.** `npm run test:seo`, "on a phone the papers stand under the building": the rule that puts them in rows is there, and none of
+them is placed by hand below 768. `scripts/fit-check.mjs` opens all three pages at 320, 375, 390 and 768.
+
+**Rule.** What lies over a picture on a laptop goes under it on a phone, unless it is smaller than what is free beside it at 320 wide. And a
+line drawn from one thing to another ends on that thing or isn't drawn.
+## 2026-12-27: CI crossed midnight in New York, and a tab left open kept yesterday as today
+
+**What happened.** CI's `app` job went red on c6ce707 on one property of `test:lessons`: "in n days is n days from today on this
+clock (America/New_York)", on all 1,601 values, `inDays(-800) = 2024-10-17, which is -801 days away`. The pass on New York's clock
+had started a minute before 05:00 UTC, midnight there, and the property ran seven seconds after it. The push had changed nothing
+about dates.
+
+**Why.** `inDays` counts from the moment the page or the process opened (`T0`, src/time.ts), so the sample's "due in 21 days" is made
+once; `daysUntil` asks the clock. The property called the two the same day, which is true until midnight. The test was wrong about
+that, and the app was wrong in the same way: src/agent.ts, Stores, ReplicateStore and App took *today* from `inDays(0)` (20 places).
+In a tab opened on Monday and still open on Tuesday, a temperature log was written under Monday and replaced Monday's reading, "What's
+due this week" counted from Monday, and an export carried Monday's date. The rule was already in the file ("For real dates:
+`daysFromNow`"), with nothing holding it.
+
+**The fix.** Those four files ask the clock (`daysFromNow`). `inDays` is left to the three files that make the sample when the app
+loads (src/model.ts, src/collab.ts, src/feed.ts). The property says what is true, n days from the day this opened, and holds past
+midnight (shown by loading the module a minute before midnight on three clocks: the old property fails 1,601 of 1,601, the new
+one none).
+
+**Rules.**
+- Today is asked of the clock each time (`daysFromNow`). Only what makes the sample counts from the day the tab opened (`inDays`).
+- A test that reads the clock twice holds when midnight falls between the two reads. One that can't says which day it took, once.
+- A suite that runs for twenty minutes crosses midnight somewhere every day: a check true "today" is tried with the day changed.
+
+## 2026-12-27: a test wrote down the day a sentence goes stale, and the re-read moved it
+
+**What happened.** The applicant line's test (scripts/connector-facts-test.ts, written on the 26th) asked for an empty line on
+"2027-03-27", 91 days after the SLA's sentences were first read. The re-read saw them again on the 27th, that day became the 90th, the
+line filled, and `test:agent` failed before a push. The nightly sweep would have done the same to main that night.
+
+**Why.** A sentence's last-seen day is moved by every re-read (src/forms/proofChecks.json); the test held it still.
+
+**The fix.** The test counts from the day the record gives: filled at 90 days, a person's again at 91.
+
+**Rule.** A day that depends on a record a job rewrites is worked out from the record in the test, on both sides of its edge.
+
+## 2026-12-27: a third line on a paper put it over the paper under it (main, for two pushes)
+
+**What happened.** On /universities at 768 px and up, Austin's food permit lay 19 to 26 px over the Certificate of Formation under it,
+its agency's name cut by the other paper. `test:who` ("no paper covers another") was red on main from 6bc8e6d, which gave the agency's
+name a third line everywhere while moving the papers under the building on a phone.
+
+**Why.** Over the picture each paper is placed by hand (`top` in percent, site/places.css), a two-line paper's height from the next.
+The change was made for the phone, where the papers stand in a grid and can be any height, and its base rule also reached the wide
+layout. /government, whose agencies' names are shorter, showed nothing.
+
+**The fix.** Two lines where the papers lie over the picture, as before; four under the building on a phone, as 6bc8e6d has it.
+
+**Rule.** Where things are placed by hand, their height is part of the placing: a rule that lets one grow is tried on the page with
+the longest words (/universities, Austin), at every width `test:who` walks, before the push.
+## 2026-12-26: the labels were read off the page, and never reached her reader (on Odelia's server since December 17)
+What was wrong: for a form whose boxes are named by code (`f1_2`), `fill_document` reads the words printed beside each box, puts them on
+the box it lists, and hands both to the reader. The reader compared the two, found them the same, and dropped the page's words as a repeat.
+So on her server every code-named box went unread: none was written, and none was even asked in the form's words. The test handed over
+boxes that still had their codes, which the real caller never does. No customer's form had been through it yet.
+Fix: the page's words count whatever the listed label says (`seen`, `src/forms/newForm.ts`).
+Rule: a function that takes a thing and a note about it is tested with what its real caller sends. Here the caller had already used the note.
+
+## 2026-12-26: four right answers were taken off a form because the owner had typed them in one sitting
+What was wrong: before a draft is handed over, each answer is checked against where it came from. It looked for the first answer on file with
+the same source, and every answer an owner gives in the chat has one source, "You told me". So the phone, the EIN and the ZIP were
+compared with the legal name, found not to be in it, taken off and asked again. Found by filing one form as three businesses, end to end.
+Fix: an answer is right when it is any of those that came the same way (`checkDraft`, `src/forms/draft.ts`).
+Rule: a label for people ("You told me") is never a key. Two things can share it.
+
+## 2026-12-26: the fill button's script took the name of the home page's own (caught before it was live)
+What was wrong: the script that types a customer's answers on an agency's page was built to `site/fill.js`. The same day another change had
+given that name to the home page's demonstration. The build wrote over the file on this machine, and `.gitignore`, which lists every built
+script, hid it: `git status` said nothing, and the home page's own script would have been missing from the push.
+Fix: ours is `site/fill-kit.js`. `npm run test:locale` fails when a script the build makes has the name of a file the repository holds.
+Rule: before a build is given a file name, `git ls-files` is asked whether somebody else has it. An ignored file is one git won't warn about.
+
+## 2026-12-26: 849 filings had no address the moment their owner took one back (live since "Send it yourself" on December 9)
+What was wrong: a filing a specialist sends can be taken back by its owner. The packet then said "ask the agency's office where to send it",
+and the card had no button to open, for every form whose destination our table doesn't name: 849 of 1,482. The agency's page was on the form
+all along.
+Fix: with no destination, the packet and the card open the form's own page (`waysToSend` in `supabase/functions/file/logic.ts`, `FinishStep`
+in `src/Drawer.tsx`). `npm run test:paid-walk` walks every form and every visa on sale from paid to its end, by every way there is to send it.
+Rule: a new way through (the owner instead of us) is walked for every filing there is, not for the one it was built with.
+
+## 2026-12-26: "New Orleans, LA" was read as Los Angeles (caught before it was live)
+What was wrong: a place typed with its state was handed to the table that turns our own place codes into states, and LA is our code for the
+city of Los Angeles before it is Louisiana. A vendor permit for New Orleans was looked for among California's.
+Fix: the state somebody wrote is read first (`usPlace`), and our codes only when they wrote none (`stateSaid` in `src/live.ts`).
+Rule: a short code of ours that is also something people write (LA, CA, SA, DE, IN) never reads what a person typed.
+
+## 2026-12-26: a fee was told $250 too high, and eleven filings opened on a missing page (live since October)
+What was wrong: Illinois's food plant permit said "a $250 application fee plus $650 or $950". The form says each fee it lists already includes
+the application fee. And eleven filings' links had died: Illinois put 2026 in its file's name, Maryland and West Virginia moved their whole
+sites, Alameda's PDF turned into a web page, Michigan closed its old employer sign-in in February, Chicago and Georgia took a page down, and
+Kentucky's own page links to a file it no longer has.
+Why: the fee was read off a table without the sentence above it. The links are asked for every night, but only for the forms whose PDF we
+fill; these are filed by a specialist from the agency's page.
+Fix: they open again, and the fee is the form's own. Kentucky's opens the page that leads to its portal. `npm run forms:links` asks for every
+link a customer can press, every Sunday night: 1,249 of them today, one still dead (Kentucky's own PDF).
+Rule: a fee is copied with the sentence that says what it includes. A link is checked because a customer can press it, not because we fill it.
+
+## 2026-12-26: "No fee", from a survey that counts only one kind of fee (caught before it was live)
+What was wrong: Japan's survey of every procedure says whether a "handling fee" is paid. For a liquor sales license it says none, and the plan
+page said "No fee". The license carries a 30,000 yen registration tax, which the survey doesn't count.
+Fix: only "It has a fee" is said, when the survey says so. A fee the survey leaves out is left unsaid.
+Rule: "none" in somebody's table means none of what that table counts. Before it's told to a customer, find out what it leaves out.
+
+## 2026-12-26: corrected links failed six of our own checks, and 92 new files took the last version's room (caught before it was live)
+What was wrong: the day's work passed the tests beside it. The whole round, three hours later, found the rest: two written pages not written
+again (docs/FILING_COVERAGE.md, docs/MARKET_COVERAGE.md), a renewal whose Chinese line read as no date, DeKalb County's own site missing
+from the list of official ones, four words in Russian and Chinese the fill button could never match (a `\b` beside them), a word the app
+doesn't say, and 28 places left on the host where the version a push replaces needs 120.
+Fix: `npm run library:write` writes every page made from the library and runs the checks that read it. The map's 187 small countries share a
+file a letter, which gave the host 161 places back (`scripts/places/build-provinces.mjs`).
+Rule: after a change in `src/forms/`, `npm run library:write`. After a new kind of file in `site/` or `public/`, `npm run test:host` on a
+built site. After words in another script go into a pattern, `npm run test:edges`. Each takes minutes; the round that finds them takes an hour.
+
+## 2026-12-26: two pushes passed every check here and failed on GitHub, whose browser and fonts aren't ours
+What was wrong: the red check of the entry above held Odelia's server for two pushes and half a day, and stopped every open pull request.
+Both had passed the whole list here first. It passed in CI's own Chromium too; it failed the first time it was given CI's fonts.
+What it was: there each letter stands on whole pixels, and Chinese falls to WenQuanYi. The guess was made at 21px and scaled to 19; the
+canvas and the blank agreed at every size (203px and 203px), but words on whole pixels don't shrink in proportion. /door had the same
+rule (src/door/maker.ts) and cut an address on a phone there; it now tries each size as itself.
+The fix: `. scripts/like-github.sh` gives a shell the Chromium worker/filer's Playwright names and the fonts of GitHub's machine, in a
+folder of their own, in twenty seconds. `scripts/push.sh` starts with it. Every step after the red one was run that way before the
+next push: all of them held.
+Rule: "it passed" means on the machine that decides. The rule was written on December 12 and kept by memory, so it was forgotten: a rule
+about how a check is run belongs in the script that runs it.
+
+## 2026-12-27: Canada's food import licence was offered in Los Angeles, and California's liquor license in Toronto (caught before it was live)
+What was wrong: the free plan's box reads a file of the library's forms by where they're filed, and "CA" is California and Canada,
+"DE" Delaware and Germany, "CO" Colorado and Colombia. Nine rows of the American file were other countries', a Laos visa among them,
+and 47 of the other were ours. Philadelphia was also shown the state's food license, which the city's own stands in for. The
+library has told the two apart since Tel Aviv picked up Illinois's forms, in `formsFor` and `searchForms`; the file was built by a
+filter of its own that didn't. Every suite passed on it. It was seen by reading the fourth answer on a picture of the page.
+What was done: one rule says whether a form is a place's (`appliesAt`: its code, its country's money, and not where the city has its
+own), and the plans, Odelia's search and the box all use it.
+Rule: a rule the code already has is called, never written again beside it. And read all of what a page shows, to the last line: the
+first answer was right in every picture.

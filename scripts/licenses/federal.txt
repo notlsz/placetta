@@ -1,0 +1,79 @@
+# name|agency|page|the regulation the sentence is in, when the agency's site refuses readers|how that sentence starts|requests a year (reginfo.gov)
+PTIN, the paid tax preparer's number (Form W-12)|Internal Revenue Service|https://www.irs.gov/tax-professionals/ptin-requirements-for-tax-return-preparers||Anyone who prepares or assists|1200000
+ITIN, individual taxpayer identification number (Form W-7)|Internal Revenue Service|https://www.irs.gov/tin/itin/individual-taxpayer-identification-number-itin||You need an ITIN if|
+Heavy Highway Vehicle Use Tax return (Form 2290)|Internal Revenue Service|https://www.irs.gov/forms-pubs/about-form-2290||*highway|
+Tax-exempt status, 501(c)(3), short application (Form 1023-EZ)|Internal Revenue Service|https://www.irs.gov/forms-pubs/about-form-1023-ez||Form 1023-EZ is used|
+Tax-exempt status, 501(c)(3), full application (Form 1023)|Internal Revenue Service|https://www.irs.gov/forms-pubs/about-form-1023||Organizations must electronically file|
+Excise tax registration (Form 637)|Internal Revenue Service|https://www.irs.gov/forms-pubs/about-form-637||Use this form to apply|
+Entity classification election (Form 8832)|Internal Revenue Service|https://www.irs.gov/forms-pubs/about-form-8832||An eligible entity uses|
+USDOT number (Form MCS-150)|Federal Motor Carrier Safety Administration|https://www.fmcsa.dot.gov/registration/do-i-need-usdot-number|49 CFR 390.19T|(1) A U.S.-, Canada-|183261
+Operating authority, the MC number|Federal Motor Carrier Safety Administration|https://www.fmcsa.dot.gov/registration/get-mc-number-authority-operate|49 CFR 392.9a|A motor vehicle providing|183261
+Designation of process agents (Form BOC-3)|Federal Motor Carrier Safety Administration|https://www.fmcsa.dot.gov/registration/form-boc-3-designation-agents-service-process|49 CFR 366.4T|Every motor carrier (of property|
+Hazardous materials safety permit|Federal Motor Carrier Safety Administration|https://www.fmcsa.dot.gov/hazardous-materials-safety-permits/hazardous-materials-safety-permits|49 CFR 385.403|A motor carrier may not transport|
+Unified Carrier Registration (UCR)|Unified Carrier Registration Plan|https://plan.ucr.gov/|||
+Hazardous materials registration (Form DOT F 5800.2)|Pipeline and Hazardous Materials Safety Administration|https://www.phmsa.dot.gov/registration/registration-overview|49 CFR 107.608|(a) Each person subject|
+Remote pilot certificate for drones (Part 107)|Federal Aviation Administration|https://www.faa.gov/uas/commercial_operators/become_a_drone_pilot|14 CFR 107.12|(b) Except as provided in paragraph (c)|
+Drone registration|Federal Aviation Administration|https://www.faa.gov/uas/getting_started/register_drone|14 CFR 48.15|No person may operate|93243
+Part 107 waiver|Federal Aviation Administration|https://www.faa.gov/uas/commercial_operators/part_107_waivers|14 CFR 107.200|(a) The Administrator may issue|
+Airspace authorization for drones|Federal Aviation Administration|https://www.faa.gov/uas/commercial_operators/part_107_airspace_authorizations|14 CFR 107.41|No person may operate|970000
+Aircraft registration (AC Form 8050-1)|Federal Aviation Administration|https://www.faa.gov/licenses_certificates/aircraft_certification/aircraft_registry/register_aircraft|14 CFR 47.3|(b) No person may operate|74431
+Air carrier certificate (Part 119)|Federal Aviation Administration|https://www.faa.gov/licenses_certificates/airline_certification/135_certification|14 CFR 119.5|(g) No person may operate|
+GMRS radio license|Federal Communications Commission|https://www.fcc.gov/wireless/bureau-divisions/mobility-division/general-mobile-radio-service-gmrs|47 CFR 95.1705|A valid individual license|86682
+Amateur radio license|Federal Communications Commission|https://www.fcc.gov/wireless/bureau-divisions/mobility-division/amateur-radio-service|47 CFR 97.5|(a) The station apparatus|86682
+Business radio license (Part 90)|Federal Communications Commission|https://www.fcc.gov/wireless/bureau-divisions/mobility-division/industrial-business|47 CFR 90.35|*eligible|86682
+Equipment authorization for radio-frequency devices|Federal Communications Commission|https://www.fcc.gov/oet/ea/rfdevice|47 CFR 2.803|*No person may market|
+Certificate of Label Approval for alcohol, COLA (TTB 5100.31)|Alcohol and Tobacco Tax and Trade Bureau|https://www.ttb.gov/regulated-commodities/labeling/colas||COLAs Online makes it easy|209100
+Federal firearms license|Bureau of Alcohol, Tobacco, Firearms and Explosives|https://www.atf.gov/firearms/apply-license|27 CFR 478.41|*license|
+Federal explosives license or permit (ATF Form 5400.13)|Bureau of Alcohol, Tobacco, Firearms and Explosives|https://www.atf.gov/explosives/apply-license|27 CFR 555.41|*engage in the business|
+Controlled substances registration (DEA Form 224)|Drug Enforcement Administration|https://www.deadiversion.usdoj.gov/drugreg/registration.html|21 CFR 1301.11|(a) Every person who manufactures|670481
+National Provider Identifier (NPI)|Centers for Medicare and Medicaid Services|https://nppes.cms.hhs.gov/|45 CFR 162.410|(1) Obtain an NPI|1280000
+CLIA certificate for a laboratory (CMS-116)|Centers for Medicare and Medicaid Services|https://www.cms.gov/medicare/quality/clinical-laboratory-improvement-amendments|42 CFR 493.3|*certificate|
+Drug establishment registration and drug listing|Food and Drug Administration|https://www.fda.gov/drugs/guidance-compliance-regulatory-information/electronic-drug-registration-and-listing-system-edrls||Drug manufacturers are required|380000
+Food canning establishment registration (Form FDA 2541)|Food and Drug Administration|https://www.fda.gov/food/acidified-low-acid-canned-foods-guidance-documents-regulatory-information/establishment-registration-process-filing-acidified-and-low-acid-canned-foods-lacf|21 CFR 108.25|A commercial processor, when first|
+Mammography facility certificate|Food and Drug Administration|https://www.fda.gov/radiation-emitting-products/mammography-quality-standards-act-mqsa-and-mqsa-program|21 CFR 900.11|*lawful operation|
+Shell egg producer registration (Form FDA 3733)|Food and Drug Administration|https://www.fda.gov/food/egg-guidance-regulation-and-other-information|21 CFR 118.11|(a) Shell egg producers|
+SNAP retailer authorization, to accept food stamps|Food and Nutrition Service|https://www.fns.usda.gov/snap/retailer/apply|7 CFR 278.1|*desiring to participate|
+Organic certification|Agricultural Marketing Service|https://www.ams.usda.gov/services/organic-certification/become-certified-operation|7 CFR 205.100|(a) Except for the exempt|
+PACA license for produce buyers and sellers|Agricultural Marketing Service|https://www.ams.usda.gov/rules-regulations/paca/apply|7 CFR 46.3|(a) No person shall|
+Hemp producer license|Agricultural Marketing Service|https://www.ams.usda.gov/rules-regulations/hemp/hemp-producers|7 CFR 990.21|Any person producing|
+Grant of inspection for a meat plant|Food Safety and Inspection Service|https://www.fsis.usda.gov/inspection/apply-grant-inspection|9 CFR 304.1|(a) Before the inspection|
+Animal Welfare Act license or registration|Animal and Plant Health Inspection Service|https://www.aphis.usda.gov/awa/apply||If you own or are in charge|
+Permit to import plants and plant products (PPQ 587)|Animal and Plant Health Inspection Service|https://www.aphis.usda.gov/plant-imports||*permit|
+Permit to import animal products (VS 16-3)|Animal and Plant Health Inspection Service|https://www.aphis.usda.gov/animal-product-import||If you are importing animal products|
+Commercial use authorization in a national park|National Park Service|https://www.nps.gov/subjects/cua/index.htm|36 CFR 5.3|Engaging in or soliciting|
+Filming and still photography permit in a national park|National Park Service|https://www.nps.gov/aboutus/news/film-and-photo-permits.htm||When a filming, still photography|
+Special recreation permit on public land|Bureau of Land Management|https://www.blm.gov/programs/recreation/permits-and-fees|43 CFR 2932.11|(a) Except as provided|
+Import and export license for wildlife (Form 3-200-3)|U.S. Fish and Wildlife Service|https://www.fws.gov/program/office-of-law-enforcement/information-importers-exporters|50 CFR 14.91|(b) Except as provided|
+International Fisheries Trade Permit|National Oceanic and Atmospheric Administration|https://www.fisheries.noaa.gov/permit/international-fisheries-trade-permit||The International Fisheries Trade Permit (IFTP) is required|
+Merchant mariner credential|U.S. Coast Guard|https://www.dco.uscg.mil/nmc/|46 CFR 15.401|(a) A person may not employ|
+Certificate of documentation for a vessel|U.S. Coast Guard|https://www.dco.uscg.mil/Our-Organization/Deputy-for-Operations-Policy-and-Capabilities-DCO-D/National-Vessel-Documentation-Center/|46 CFR 67.7|Any vessel of at least five|
+TWIC card, the transportation worker's credential|Transportation Security Administration|https://www.tsa.gov/twic||The Transportation Worker Identification Credential, also|
+Hazmat endorsement threat assessment|Transportation Security Administration|https://www.tsa.gov/for-industry/hazmat-endorsement||The Hazardous Materials Endorsement|
+Global Entry|U.S. Customs and Border Protection|https://www.cbp.gov/travel/trusted-traveler-programs/global-entry||*Trusted Traveler Program that allows|1392862
+Customs broker license|U.S. Customs and Border Protection|https://www.cbp.gov/trade/programs-administration/customs-brokers/becoming-customs-broker||Corporations, partnerships and associations|
+U.S. passport, first time (Form DS-11)|Department of State|https://travel.state.gov/content/travel/en/passports/need-passport/apply-in-person.html|22 CFR 53.1|(a) It is unlawful|12700000
+U.S. passport renewal (Form DS-82)|Department of State|https://travel.state.gov/content/travel/en/passports/have-passport/renew.html|22 CFR 51.21|(1) A person in the United States|8321500
+Defense trade registration, ITAR (Form DS-2032)|Department of State|https://www.pmddtc.state.gov/|22 CFR 122.1|*required to register|
+Permanent labor certification, PERM (Form ETA-9089)|Employment and Training Administration|https://www.dol.gov/agencies/eta/foreign-labor/programs/permanent||*must obtain a certified|954186
+H-2A temporary agricultural labor certification|Employment and Training Administration|https://www.dol.gov/agencies/eta/foreign-labor/programs/h-2a||*anticipate|515943
+H-2B temporary labor certification|Employment and Training Administration|https://www.dol.gov/agencies/eta/foreign-labor/programs/h-2b||*an employer must obtain|279282
+Farm labor contractor registration (Form WH-530)|Wage and Hour Division|https://www.dol.gov/agencies/whd/forms/wh530||Before performing any|
+Lead-safe renovation firm certification (RRP)|Environmental Protection Agency|https://www.epa.gov/lead/renovation-repair-and-painting-program-firm-certification||EPA's Lead Renovation, Repair|109396
+Section 608 technician certification for refrigerants|Environmental Protection Agency|https://www.epa.gov/section608/section-608-technician-certification-requirements||Technicians are required to pass|13698513
+Construction stormwater permit (NPDES)|Environmental Protection Agency|https://www.epa.gov/npdes/stormwater-discharges-construction-activities||*obtain coverage|151056
+Industrial stormwater permit (MSGP)|Environmental Protection Agency|https://www.epa.gov/npdes/stormwater-discharges-industrial-activities||Most industrial facilities|
+Hazardous waste identification number (Form 8700-12)|Environmental Protection Agency|https://www.epa.gov/hwgenerators/how-hazardous-waste-generators-transporters-and-treatment-storage-and-disposal||Federal regulations require large|
+Pesticide-producing establishment registration (Form 3540-8)|Environmental Protection Agency|https://www.epa.gov/compliance/pesticide-establishment-registration-and-reporting||The Federal Insecticide, Fungicide|
+Pesticide product registration|Environmental Protection Agency|https://www.epa.gov/pesticide-registration/about-pesticide-registration||We review pesticide product labels|
+Form D, notice of an exempt securities offering|Securities and Exchange Commission|https://www.sec.gov/resources-small-businesses/exempt-offerings/filing-form-d-notice||A company must file this notice|
+Investment adviser registration (Form ADV)|Securities and Exchange Commission|https://www.sec.gov/divisions/investment/iaregulation|17 CFR 275.203-1|(1) To apply for registration|
+EDGAR filer access (Form ID)|Securities and Exchange Commission|https://www.sec.gov/submit-filings|17 CFR 232.10|(1) File electronically|
+Trademark maintenance and renewal (Sections 8, 9 and 15)|United States Patent and Trademark Office|https://www.uspto.gov/trademarks/maintain/keeping-your-registration-alive||*must file|270000
+DMCA designated agent|U.S. Copyright Office|https://www.copyright.gov/dmca-directory/||To designate an agent|
+SAM.gov entity registration and UEI|General Services Administration|https://sam.gov/entity-registration||If you want to apply for federal awards|210000
+License to deal with a sanctioned country or person|Office of Foreign Assets Control|https://ofac.treasury.gov/ofac-license-application-page||OFAC issues specific licenses|
+Permit to import infectious biological agents|Centers for Disease Control and Prevention|https://www.cdc.gov/import-permit-program/php/about/index.html||The regulations require that anyone|
+CDC dog import form|Centers for Disease Control and Prevention|https://www.cdc.gov/importation/dogs/index.html|42 CFR 71.51|(1) All importers of dogs|1382000
+Permit for work in waters and wetlands (Section 404)|U.S. Army Corps of Engineers|https://www.epa.gov/cwa-404/permit-program-under-cwa-section-404||Section 404 requires a permit|
+Ocean freight forwarder or NVOCC license|Federal Maritime Commission|https://www.fmc.gov/resources-services/ocean-transportation-intermediaries/||U.S.-based companies or sole proprietors|
+Steel import license|International Trade Administration|https://www.trade.gov/steel|19 CFR 360.101|*steel mill products|470421

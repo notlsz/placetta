@@ -1,0 +1,138 @@
+# where|agency|site: each one's own sitemap is read (read.py urls ... world)
+CA|Government of Canada|https://www.canada.ca
+CA|Innovation, Science and Economic Development Canada|https://ised-isde.canada.ca
+CA|Canadian Food Inspection Agency|https://inspection.canada.ca
+CA-ON|Government of Ontario|https://www.ontario.ca
+CA-BC|Government of British Columbia|https://www2.gov.bc.ca
+CA-AB|Government of Alberta|https://www.alberta.ca
+CA-QC|Gouvernement du Québec|https://www.quebec.ca
+CA-SK|Government of Saskatchewan|https://www.saskatchewan.ca
+CA-MB|Government of Manitoba|https://www.gov.mb.ca
+CA-NS|Government of Nova Scotia|https://novascotia.ca
+CA-NB|Government of New Brunswick|https://www2.gnb.ca
+CA-TOR|City of Toronto|https://www.toronto.ca
+CA-VAN|City of Vancouver|https://vancouver.ca
+CA-MTL|Ville de Montréal|https://montreal.ca
+CA-CGY|City of Calgary|https://www.calgary.ca
+CA-EDM|City of Edmonton|https://www.edmonton.ca
+CA-OTT|City of Ottawa|https://ottawa.ca
+CA-WPG|City of Winnipeg|https://www.winnipeg.ca
+GB-LON|Westminster City Council|https://www.westminster.gov.uk
+GB-LON|London Borough of Camden|https://www.camden.gov.uk
+GB-LON|London Borough of Tower Hamlets|https://www.towerhamlets.gov.uk
+GB-LON|London Borough of Hackney|https://hackney.gov.uk
+GB-LON|Southwark Council|https://www.southwark.gov.uk
+GB-MAN|Manchester City Council|https://www.manchester.gov.uk
+GB-BIR|Birmingham City Council|https://www.birmingham.gov.uk
+GB-EDI|City of Edinburgh Council|https://www.edinburgh.gov.uk
+GB-GLA|Glasgow City Council|https://www.glasgow.gov.uk
+GB-LDS|Leeds City Council|https://www.leeds.gov.uk
+GB-LIV|Liverpool City Council|https://liverpool.gov.uk
+GB-BRS|Bristol City Council|https://www.bristol.gov.uk
+GB-CDF|Cardiff Council|https://www.cardiff.gov.uk
+GB-SCT|Scottish Government|https://www.mygov.scot
+GB-NIR|nibusinessinfo|https://www.nibusinessinfo.co.uk
+IE|Government of Ireland|https://www.citizensinformation.ie
+IE|Local Enterprise Office|https://www.localenterprise.ie
+IE-DUB|Dublin City Council|https://www.dublincity.ie
+NZ|New Zealand Government|https://www.govt.nz
+NZ|business.govt.nz|https://www.business.govt.nz
+NZ-AKL|Auckland Council|https://www.aucklandcouncil.govt.nz
+NZ-WLG|Wellington City Council|https://wellington.govt.nz
+NZ-CHC|Christchurch City Council|https://ccc.govt.nz
+ZA|South African Government|https://www.gov.za
+ZA-CPT|City of Cape Town|https://www.capetown.gov.za
+AE|Government of the United Arab Emirates|https://u.ae
+AE|Ministry of Economy and Tourism|https://www.moet.gov.ae
+AE-DXB|Dubai Municipality|https://www.dm.gov.ae
+AE-DXB|Dubai Economy and Tourism|https://www.dubaidet.gov.ae
+AE-AUH|TAMM Abu Dhabi|https://www.tamm.abudhabi
+SA|Saudi Government|https://my.gov.sa
+QA|Hukoomi Qatar|https://hukoomi.gov.qa
+IN|Government of India|https://www.india.gov.in
+IN|Food Safety and Standards Authority of India|https://www.fssai.gov.in
+PH|Food and Drug Administration Philippines|https://www.fda.gov.ph
+PH|Department of Trade and Industry|https://www.dti.gov.ph
+MY|MalaysiaBiz|https://www.malaysiabiz.gov.my
+MY|Government of Malaysia|https://www.malaysia.gov.my
+TH|Thai FDA|https://en.fda.moph.go.th
+ID|OSS Indonesia|https://oss.go.id
+VN|Vietnam National Public Service Portal|https://dichvucong.gov.vn
+KE|Kenya Business Registration Service|https://brs.go.ke
+FR|Entreprendre.Service-Public|https://entreprendre.service-public.gouv.fr
+FR-PAR|Ville de Paris|https://www.paris.fr
+FR-LYO|Ville de Lyon|https://www.lyon.fr
+FR-MRS|Ville de Marseille|https://www.marseille.fr
+DE|Bundesportal|https://verwaltung.bund.de
+DE-BER|Land Berlin|https://service.berlin.de
+DE-HAM|Hamburg|https://www.hamburg.de
+DE-MUC|Landeshauptstadt München|https://stadt.muenchen.de
+DE-CGN|Stadt Köln|https://www.stadt-koeln.de
+DE-FRA|Stadt Frankfurt am Main|https://frankfurt.de
+DE-STR|Stadt Stuttgart|https://www.stuttgart.de
+DE-DUS|Landeshauptstadt Düsseldorf|https://www.duesseldorf.de
+AT|Unternehmensserviceportal|https://www.usp.gv.at
+AT-VIE|Stadt Wien|https://www.wien.gv.at
+CH|EasyGov|https://www.easygov.swiss
+CH|KMU-Portal|https://www.kmu.admin.ch
+CH-ZRH|Stadt Zürich|https://www.stadt-zuerich.ch
+CH-GVA|Ville de Genève|https://www.geneve.ch
+CH-GE|Canton de Genève|https://www.ge.ch
+NL|Ondernemersplein|https://ondernemersplein.overheid.nl
+NL|business.gov.nl|https://business.gov.nl
+NL-AMS|Gemeente Amsterdam|https://www.amsterdam.nl
+NL-RTM|Gemeente Rotterdam|https://www.rotterdam.nl
+NL-HAG|Gemeente Den Haag|https://www.denhaag.nl
+NL-UTR|Gemeente Utrecht|https://www.utrecht.nl
+BE|Business Belgium|https://business.belgium.be
+BE|FOD Economie|https://economie.fgov.be
+BE-BRU|1819 Brussels|https://1819.brussels
+BE-VLG|Vlaanderen|https://www.vlaanderen.be
+ES|Gobierno de España|https://administracion.gob.es
+ES-MAD|Ayuntamiento de Madrid|https://sede.madrid.es
+ES-BCN|Ajuntament de Barcelona|https://seuelectronica.ajuntament.barcelona.cat
+ES-VLC|Ajuntament de València|https://sede.valencia.es
+ES-SEV|Ayuntamiento de Sevilla|https://www.sevilla.org
+PT|gov.pt|https://www2.gov.pt
+PT-LIS|Câmara Municipal de Lisboa|https://www.lisboa.pt
+IT|Impresa in un giorno|https://www.impresainungiorno.gov.it
+IT-MIL|Comune di Milano|https://www.comune.milano.it
+IT-ROM|Roma Capitale|https://www.comune.roma.it
+IT-FLR|Comune di Firenze|https://servizi.comune.fi.it
+IT-TOR|Comune di Torino|https://www.comune.torino.it
+IT-BOL|Comune di Bologna|https://www.comune.bologna.it
+SE|Verksamt|https://verksamt.se
+SE|Livsmedelsverket|https://www.livsmedelsverket.se
+SE-STO|Stockholms stad|https://tillstand.stockholm
+SE-GOT|Göteborgs Stad|https://goteborg.se
+SE-MMA|Malmö stad|https://malmo.se
+DK|Virk|https://virk.dk
+DK|Erhvervsstyrelsen|https://erhvervsstyrelsen.dk
+DK-CPH|Københavns Kommune|https://erhverv.kk.dk
+FI|Suomi.fi|https://www.suomi.fi
+FI-HEL|City of Helsinki|https://www.hel.fi
+NO|Altinn|https://info.altinn.no
+NO-OSL|Oslo kommune|https://www.oslo.kommune.no
+NO|Mattilsynet|https://www.mattilsynet.no
+PL|Biznes.gov.pl|https://www.biznes.gov.pl
+PL-WAW|Urząd m.st. Warszawy|https://warszawa19115.pl
+TR|e-Devlet|https://www.turkiye.gov.tr
+MX|Gobierno de México|https://www.gob.mx
+MX-CMX|Ciudad de México|https://www.cdmx.gob.mx
+MX-GDL|Gobierno de Guadalajara|https://guadalajara.gob.mx
+MX-NLE|Gobierno de Nuevo León|https://www.nl.gob.mx
+BR|Governo Federal|https://www.gov.br
+BR-SP|Prefeitura de São Paulo|https://prefeitura.sp.gov.br
+BR-RJ|Prefeitura do Rio de Janeiro|https://carioca.rio
+CL|ChileAtiende|https://www.chileatiende.gob.cl
+CO|GOV.CO|https://www.gov.co
+CO-BOG|Bogotá|https://bogota.gov.co
+AR|Argentina.gob.ar|https://www.argentina.gob.ar
+AR-BUE|Ciudad de Buenos Aires|https://buenosaires.gob.ar
+PE|Plataforma del Estado Peruano|https://www.gob.pe
+JP|e-Gov|https://shinsei.e-gov.go.jp
+JP|JETRO|https://www.jetro.go.jp
+KR|Government 24|https://www.gov.kr
+TW|Taipei City Government|https://english.gov.taipei
+EG|General Authority for Investment|https://www.gafi.gov.eg
+MA|Portail de l'entreprise|https://www.idarati.ma

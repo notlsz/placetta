@@ -305,3 +305,11 @@ needs no visa is still offered one. Each list below fixes that for its destinati
   Seattle"): the logo itself never leaves your computer. A brand's logo goes only to that brand, about its own store: never in an advert,
   on our pages or to anybody else. The box answers any town and business now, so a prospect in Fremont or 尔湾 gets their own answer. To
   watch: `hero_logo`, `hero_picture`.
+- 2026-12-26 (noon): the sign over the shop is a built one, lit as real ones are (docs/COMPARE-ALL.md, 18). The headline's first words are
+  still words in the page, under a picture of them, so what a machine or a screen reader reads hasn't changed. The saved picture has the new
+  sign too, and a prospect's logo stands on it in its own colours now, not all in white.
+- 2026-12-26 (evening): 78 companies stand on /customers ("Built for brands like these") and /partners ("Built for companies like these"), and
+  SpaceXSI and SAP on the home page's wall as companies we're built for. Nothing on file says any of them is a customer or a partner, so for
+  outreach: never write to one of them, or about one of them, as if it were. On /partners the wall is by kind, and `#companies-en` opens it: a
+  bank, a carrier or a software company can be sent there with the line that is about them. To watch: `wall_yours`, `partner_look` with
+  `spacexsi`, `sap` and `yours`.

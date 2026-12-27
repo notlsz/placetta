@@ -75,6 +75,12 @@ export const BEACHHEAD: OfficialForm[] = [
     agency: B("Georgia Department of Revenue, Alcohol and Tobacco Division", "佐治亚州税务局酒类与烟草处"), level: "state", where: "GA", segments: [R, T], needs: { alcohol: true }, method: "online", order: 71,
     how: B("Filed online in the Georgia Tax Center; the city or county licenses the place first and sets its own requirements.", "通过佐治亚税务中心在线申请；须先取得所在市或县的执照，并满足其要求。"),
     url: "https://gtc.dor.ga.gov", info: "https://dor.georgia.gov/alcohol/apply-license-sell-alcohol", fee: null,
+    // the Department's "Renew an Alcohol License" page (read 2026-12-27 with curl): one season for every license, from
+    // the first business day of September through December 31, whenever the license was issued. The page adds "Renew
+    // before November 1 to ensure you receive your license before January 1st of the following year", and its retail
+    // steps and renewal delays pages state no other day
+    renews: B("Every year by December 31.", "每年 12 月 31 日前。"),
+    renewsProof: { quote: "The alcohol renewal season begins the first business day of September thru December 31st of each year.", read: "https://dor.georgia.gov/alcohol/renew-alcohol-license", checked: "2026-12-27" },
     proof: P("Applicants must file and complete the appropriate license online using the Georgia Tax Center (GTC).", "https://dor.georgia.gov/alcohol/apply-license-sell-alcohol") }),
   f({ id: "gw-plan-review", form: "Food Service Plan Review", title: B("Food service plan review", "餐饮服务图纸审查"),
     agency: B("Gwinnett County Environmental Health (GNR Public Health)", "格威内特县环境卫生处（GNR 公共卫生）"), level: "county", where: "GWIN", segments: [R, T], needs: { food: true, buildout: true }, method: "in_person", order: 60,

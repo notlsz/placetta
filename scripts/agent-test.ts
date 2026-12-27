@@ -1093,6 +1093,118 @@ async function ownFlatForms() {
   ok(/1 0 0 1 151 692 Tm/.test(text) && !/1 0 0 1 151 690 Tm/.test(text) && /<58> Tj/.test(text), "the saved copy has the name on its line where the check put it, written once, and an X in the pets box", text.slice(-500));
 }
 
+/** Each filled form makes the next one faster (src/forms/formMold.ts, supabase/functions/forms/room.ts): three businesses
+ *  with nothing in common file the same two agency PDFs, one with boxes named by code and one with no boxes at all. */
+async function anyLicense() {
+  console.log("\n# any other license by name, from its government's own list, prepared like the rest (src/licenses/pages.ts)");
+  const asked: string[] = [], onSite = async (file: string) => { asked.push(file); try { return JSON.parse(readFileSync(`site/data/licenses/${file}.json`, "utf8")); } catch { return null; } };
+  type Page = { license_id: string; name: string; agency?: string; place?: string; page: string; says?: string; read_on?: string; agency_pdf?: boolean };
+  const find = async (search: string, place: string) => { const { svc } = account(); svc.licensePages = onSite; const r = await agent({ ws: workspace(), svc, prompt: `Get me the ${search}.`, script: [() => ask(["find_official_forms", { search, place }]), () => say("Found.")] }); return (callNamed(r, "find_official_forms")[0].parsed as { official_pages?: Page[] }).official_pages ?? []; };
+  const tan = await find("tanning salon permit", "Boston, MA"), vine = await find("vineyard registration", "Adelaide, South Australia"), dot = await find("USDOT number", "Dallas, TX"), fum = await find("fumigation permit", "Singapore");
+  ok(tan[0]?.name === "Tanning Facility Permit" && tan[0].place === "Boston" && /annual tanning facility permit/.test(tan[0].says ?? "") && /^https:\/\/www\.boston\.gov\//.test(tan[0].page), "Boston's tanning permit is found by what people call it, with the city's own sentence and page", tan[0]);
+  ok(/vineyard/i.test(vine[0]?.name ?? "") && /^https:\/\/ablis\.business\.gov\.au\//.test(vine[0].page) && /USDOT number/.test(dot[0]?.name ?? "") && /MCS-150/.test(dot[0].says ?? "") && fum[0]?.name === "Fumigation Permit", "South Australia's vineyard registration, the USDOT number and Singapore's fumigation permit too", [vine[0]?.name, dot[0]?.name, fum[0]?.name]);
+  ok(JSON.stringify(asked) === JSON.stringify(["US-MA", "US", "AU-SA", "AU", "US-TX", "US", "SG"]), "and only that place's own files are read", asked);
+  // where names are in another language: found in it and in English, with the law that makes it and its government's own count
+  type Far = Page & { name_in_english?: string; law?: string; takes?: string; goes_with_it?: string; filed_a_year?: number }; const used = (await find("古物商許可", "Tokyo, Japan"))[0] as Far, shop = (await find("online sales business", "Seoul, South Korea"))[0] as Far, food = (await find("food business license", "Shanghai, China"))[0] as Far;
+  ok(/古物商/.test(used?.name ?? "") && used.name_in_english === "Secondhand dealer permit" && /古物営業法/.test(used.law ?? "") && (used.filed_a_year ?? 0) > 1000 && /residence record/.test(used.goes_with_it ?? "") && /^https:\/\/laws\.e-gov\.go\.jp\//.test(used.page), "Tokyo's secondhand dealer permit, with its law, its papers and how many are filed a year", used);
+  ok(/통신판매업/.test(shop?.name ?? "") && /제12조/.test(shop.law ?? "") && /신고/.test(shop.says ?? "신고") && /食品经营许可/.test(food?.name ?? "") && /食品安全法/.test(food.law ?? ""), "Seoul's online sales report and Shanghai's food business license, asked for in English", [shop, food]);
+  // the forms library by the same words: until 2026-12-26 a search had to have every word of its title right
+  const held = async (search: string, place: string) => { const r = await agent({ ws: workspace(), prompt: `Get me the ${search}.`, script: [() => ask(["find_official_forms", { search, place }]), () => say("Found.")] }); return (callNamed(r, "find_official_forms")[0].parsed as { forms: { official_form_id: string }[] }).forms.map(f => f.official_form_id); };
+  const [tabc, ga, truck, dba, nothing] = [await held("liquor license", "Houston, TX"), await held("酒牌", "Atlanta, GA"), await held("food truck permit", "Seattle, WA"), await held("DBA registration", "Houston, TX"), await held("submarine warranty", "Houston, TX")];
+  ok(tabc[0] === "tx-tabc" && ga[0] === "ga-alcohol" && truck[0] === "kc-mobile-food" && dba[0] === "tx-503" && !nothing.length, "a form is found by what people call it, the state's before Washington's, and nothing is found for nonsense", [tabc, ga, truck, dba, nothing]);
+  const other = await find("tanning facility permit", "Cambridge, MA"); ok(!other.some(p => p.place === "Boston"), "another city's license is never offered as this one's", other.slice(0, 3));
+  // from the list to a filing: its own page and sentence, the lines its kind asks, and up for approval
+  const { svc } = account(); svc.licensePages = onSite;
+  const r = await agent({ ws: workspace(), svc, prompt: "Get me Boston's tanning permit.", script: [
+    () => ask(["prepare_application", { license_id: tan[0].license_id }], ["prepare_application", { license_id: "p:US-MA:zzzzzzz" }]),
+    c => { const a = c.out("prepare_application") as { application_id: string; empty_fields: string[] }; return ask(["fill_fields", { application_id: a.application_id, fields: a.empty_fields.map(l => ({ label: l, value: /ein|tax id/i.test(l) ? "93-4567890" : /phone/i.test(l) ? "(617) 555-0142" : /mail/i.test(l) && /@|email/i.test(l) ? "a@glow.co" : /naics/i.test(l) ? "812199" : /number of/i.test(l) ? "4" : "Glow Tan LLC, 12 Newbury St, Boston, MA 02116" })) }]); },
+    () => say("Prepared.")] });
+  const [made, none] = callNamed(r, "prepare_application"), a = r.w.apps.find(x => x.id === (made.parsed as { application_id: string }).application_id)!;
+  ok(a.name.en === "Tanning Facility Permit" && a.level === "city" && /Boston/.test(a.agency.en) && a.source.url === tan[0].page && a.source.quote === tan[0].says && a.source.checked === tan[0].read_on, "prepared with its agency, its page, and that page's sentence with the day it was read", [a.name.en, a.agency.en, a.source]);
+  ok(a.fields.some(f => f.id === "core-legal-name") && a.fields.some(f => f.id === "signer") && a.fields.every(f => !!f.value) && a.status === "ready" && a.fees[0].tbd === true, "asked what its kind asks, filled, and ready, its fee left to confirm", [a.status, a.fields.map(f => `${f.id}=${f.value}`)]);
+  ok(!none.ok && /No license "p:US-MA:zzzzzzz" on that list/.test(none.out), "an id that isn't on the list makes nothing", none.out);
+  const bare = await agent({ ws: workspace(), prompt: "Get me Boston's tanning permit.", script: [() => ask(["find_official_forms", { search: "tanning permit", place: "Boston, MA" }]), () => say("ok")] });
+  ok(!("official_pages" in (callNamed(bare, "find_official_forms")[0].parsed ?? {})), "where the lists can't be read she carries on without them", null);
+}
+
+async function kindAsks() {
+  console.log("\n# after payment, a form the library doesn't hold line by line is asked what its kind asks, once (src/forms/asks.ts)");
+  type Out = { application_id: string; empty_fields: string[] };
+  const facts = ([["Legal business name", "Lucky Leaf Tea LLC"], ["Employees", "12"], ["NAICS code", "722515"], ["Mailing address", "PO Box 77, San Francisco, CA 94110"]] as const).map(([l, v], k) => ({ id: "f" + k, group: "business" as const, label: { en: l, zh: l }, value: { en: v, zh: v }, source: { en: "You told me", zh: "您告诉我的" } }));
+  const r = await agent({ ws: workspace({ facts }), prompt: "Prepare the unemployment insurance account, the tobacco licence and the New York foreign registration.", script: [
+    () => ask(["prepare_application", { official_form_id: "co-ui" }], ["prepare_application", { official_form_id: "ca-cdtfa-tobacco-retailer" }], ["prepare_application", { official_form_id: "ny-dos-foreign-llc" }], ["prepare_application", { official_form_id: "wa-sos-foreign" }]),
+    c => ask(["fill_fields", { application_id: c.outs("prepare_application")[2].application_id, fields: [{ label: "Owners, partners or officers (name, title and share, one per line)", value: "Mei Chen, member, 100%" }, { label: "Registered agent's name", value: "Hudson Agents Inc" }, { label: "Who signs it (name and title)", value: "Mei Chen, member" }] }]),
+    () => say("Prepared.")] });
+  const [ui, tob, ny, wa] = callNamed(r, "prepare_application").map(c => r.w.apps.find(a => a.id === (c.parsed as Out).application_id)!), val = (a: typeof ui, id: string) => a.fields.find(f => f.id === id)?.value;
+  ok(["employees", "first_payroll", "naics", "owners", "mailing", "signer"].every(id => ui.fields.some(f => f.id === id)) && ui.fields.some(f => f.id === "core-legal-name"), "an employer's account asks its staff, first payroll and owners beside the ten lines every agency wants", ui.fields.map(f => f.id));
+  ok(val(ui, "employees") === "12" && val(ui, "naics") === "722515" && /PO Box 77/.test(val(ui, "mailing") ?? ""), "what the business already said is written in, not asked again", [val(ui, "employees"), val(ui, "naics"), val(ui, "mailing")]);
+  ok(val(ui, "signer") === "Mei Chen, member" && val(tob, "signer") === "Mei Chen, member", "said on one filing, it fills the same line on every other open one", [val(ui, "signer"), val(tob, "signer")]);
+  ok(val(ny, "agent") === "Hudson Agents Inc" && !val(wa, "agent"), "but New York's registered agent never becomes Washington's", [val(ny, "agent"), val(wa, "agent")]);
+  ok(!tob.fields.some(f => f.id === "first_payroll" || f.id === "seats") && !ui.fields.some(f => f.id === "foods"), "and nobody is asked another kind's questions", tob.fields.map(f => f.id));
+}
+
+async function templates() {
+  console.log("\n# templates: the second and third business to file a form start from what the ones before it left");
+  const { PDFDocument, StandardFonts } = await import("pdf-lib");
+  const { roomInMemory } = await import("./form-room-memory");
+  const rooms = roomInMemory(), lines = [["1 Legal name of the business", "OWNER"], ["2 Trade name", ""], ["3a Mailing address, street", ""], ["3b City", "MAILING ADDRESS"], ["3c State", "MAILING ADDRESS"], ["3d ZIP code", "MAILING ADDRESS"], ["4 Business phone", ""], ["5 Federal employer identification number", ""], ["6 Number of parking spaces", ""], ["7 Grease trap size in gallons", ""], ["8 Signature of applicant", ""], ...Array.from({ length: 21 }, (_, k) => [`Schedule B, row ${k + 1}: equipment make`, "SCHEDULE B"])] as [string, string][];
+  const pdf = await PDFDocument.create(), pg = pdf.addPage([612, 792]), font = await pdf.embedFont(StandardFonts.Helvetica);
+  lines.forEach(([t], k) => { const x = 40 + (k % 2) * 290, y = 740 - Math.floor(k / 2) * 44; pg.drawText(t, { x, y: y + 20, size: 8, font }); pdf.getForm().createTextField(`form[0].p1[0].f1_${k + 1}[0]`).addToPage(pg, { x, y, width: 250, height: 16 }); });
+  const bytes = await pdf.save(), OK = "ok-osdh-food-establishment", off = formById(OK)!, name = `${off.form.replace(/[^\w .()-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80)} (agency form).pdf`;
+  type Shop = { id: string; legal: string; dba: string; street: string; city: string; st: string; zip: string; phone: string; ein: string; parking: string };
+  const shops: Shop[] = [
+    { id: "11111111-1111-4111-8111-111111111111", legal: "Lucky Leaf Tea LLC", dba: "Lucky Leaf", street: "12 Elm St", city: "Tulsa", st: "OK", zip: "74103", phone: "(918) 555-0142", ein: "93-4567890", parking: "14" },
+    { id: "22222222-2222-4222-8222-222222222222", legal: "Harbor Noodle Group Inc", dba: "Harbor Noodles", street: "PO Box 77", city: "Dallas", st: "TX", zip: "75201", phone: "(214) 555-0110", ein: "88-1204467", parking: "9" },
+    { id: "33333333-3333-4333-8333-333333333333", legal: "Fern and Oak Bakery LLC", dba: "Fern Oak", street: "33 Garden St", city: "Wichita", st: "KS", zip: "67202", phone: "(316) 555-0131", ein: "41-7730925", parking: "2" }];
+  let reads = 0;
+  const file = async (s: Shop) => {
+    const { svc, stored } = account(); svc.officialPdf = async () => bytes; svc.formRoom = rooms.as(s.id); reads = 0;
+    const facts = ([["Legal business name", s.legal], ["DBA or trade name", s.dba], ["Mailing address", `${s.street}, ${s.city}, ${s.st} ${s.zip}`], ["Business phone", s.phone], ["EIN", s.ein]] as const).map(([l, v], k) => ({ id: "f" + k, group: "business" as const, label: same(l), value: same(v), source: same("You told me") }));
+    const answers = (box: number) => [s.legal, s.dba, s.street, s.city, s.st, s.zip, s.phone, s.ein, s.parking][box - 1];
+    const r = await agent({
+      ws: workspace({ facts, apps: [app("okf", "todo", { official: OK, name: off.title, agency: off.agency, fields: [] })] }), svc, prompt: "Fill out the Oklahoma food license.",
+      json: t => { if (!/outlined in red/.test(t)) return {}; const part = lines.slice(reads * 25, reads * 25 + 25); reads++; return { labels: Object.fromEntries(part.map(([l], i) => [`B${i + 1}`, l])), sections: Object.fromEntries(part.map(([, h], i) => [`B${i + 1}`, h])) }; },
+      script: [() => ask(["get_official_form", { application_id: "okf" }]),
+        () => ask(["fill_document", { document: name, fields: Array.from({ length: 9 }, (_, k) => ({ box: `form[0].p1[0].f1_${k + 1}[0]`, label: lines[k][0], value: answers(k + 1) })) }]), () => say("Filled it.")],
+    });
+    const list = callNamed(r, "get_official_form")[0].parsed! as { write_now?: { box: string; value: string }[]; confirm_with_owner?: { box: string; suggested: string }[]; ask_owner?: { question: string }[]; left_blank_on_purpose?: { box: string }[]; template?: { copies: number; says: string }; label_reading?: Record<string, unknown> };
+    const n = (b: string) => Number(/f1_(\d+)/.exec(b)![1]), right = (list.write_now ?? []).filter(b => b.value === answers(n(b.box)) || (n(b.box) === 7 && b.value.replace(/\D/g, "") === s.phone.replace(/\D/g, "")));
+    return { list, reads, wrote: (list.write_now ?? []).length, right: right.length, confirm: (list.confirm_with_owner ?? []).length, asks: (list.ask_owner ?? []).map(q => q.question), filled: callNamed(r, "fill_document")[0].parsed!, stored };
+  };
+  const a = await file(shops[0]);
+  ok(a.reads === 2 && !a.list.template && a.filled.template === "made from this copy, and kept once the filing is approved", "the first business: its labels are read off the page (two reads of 25), and its copy is held as a template", [a.reads, a.list.template, a.filled.template]);
+  ok(rooms.molds.size === 0 && rooms.held.length === 1, "nothing is shared before the owner approves the filing", rooms.held.length);
+  rooms.approve(shops[0].id, "okf");
+  const kept = JSON.stringify([...rooms.molds.values()].map(m => m.boxes));
+  ok(rooms.molds.size === 1 && !shops[0].legal.split(" ").some(w => w.length > 4 && kept.includes(w)) && !/Elm|74103|93-?4567890|555/.test(kept), "approved, it is every business's template, with none of the first one's answers in it", kept.slice(0, 300));
+  const b = await file(shops[1]);
+  ok(b.reads === 0 && (b.list.label_reading as { from_earlier_copies?: number }).from_earlier_copies === 1, "the second business: nobody reads the page again, the labels come with the template", b.list.label_reading);
+  ok(b.list.template?.copies === 1 && b.right === b.wrote && b.wrote >= a.wrote && b.wrote + b.confirm >= 8, `she starts with ${b.wrote} boxes written and ${b.confirm} to confirm (the first business: ${a.wrote} and ${a.confirm})`, [b.list.write_now, b.list.confirm_with_owner]);
+  rooms.approve(shops[1].id, "okf");
+  const c = await file(shops[2]);
+  ok(c.reads === 0 && c.list.template?.copies === 2 && c.wrote === 8 && c.right === 8, `the third: all ${c.wrote} answers on file are written, each right, with nothing to confirm or read`, [c.wrote, c.right, c.list.write_now, c.list.confirm_with_owner]);
+  ok(c.asks.some(q => /parking spaces/i.test(q)) && !c.asks.some(q => /Schedule B|grease trap/i.test(q)) && c.asks.length < a.asks.length, "and she asks only the line this form alone asks, not the 23 every business left empty", [a.asks.length, c.asks]);
+  ok(rooms.sent.every(x => !/"workspace"/.test(JSON.stringify(x))) && ![...rooms.molds.values()].some(m => m.by.some(w => shops.some(s => w.includes(s.id)))), "who taught it is a hash, never the workspace");
+
+  // the same with a form that has no boxes: where to write is read off the page once, and never again
+  const flat = await PDFDocument.create(), fp = flat.addPage([612, 792]), ff = await flat.embedFont(StandardFonts.Helvetica); fp.drawText("Applicant name:", { x: 50, y: 692, size: 10, font: ff }); fp.drawText("Business phone:", { x: 50, y: 652, size: 10, font: ff });
+  const flatBytes = await flat.save(), looks: string[] = [];
+  const fileFlat = async (s: Shop) => {
+    const { svc } = account(); svc.officialPdf = async () => flatBytes; svc.formRoom = rooms.as(s.id); looks.length = 0;
+    const r = await agent({
+      ws: workspace({ apps: [app("okf", "todo", { official: OK, name: off.title, agency: off.agency })] }), svc, prompt: "Fill out the Oklahoma food license.",
+      json: t => { if (/List every place/.test(t)) { looks.push("places"); return { spots: [{ label: "Applicant name", page: 1, x: 150, y: 104, w: 200, kind: "line" }, { label: "Business phone", page: 1, x: 150, y: 140, w: 200, kind: "line" }] }; } if (/Odelia wrote these values/.test(t)) { looks.push("check"); return { moves: /y 104/.test(t) ? [{ n: 1, x: 150, y: 102, w: 200 }] : [] }; } return {}; },
+      script: [() => ask(["get_official_form", { application_id: "okf" }]), c => ask(["fill_document", { document: name, fields: (c.out("get_official_form").to_fill as { label: string; box: string }[]).map(z => ({ box: z.box, label: z.label, value: /phone/i.test(z.label) ? s.phone : s.legal })) }]), () => say("Filled it.")],
+    });
+    rooms.approve(s.id, "okf");
+    return { looks: [...looks], list: callNamed(r, "get_official_form")[0].parsed! as { to_fill: { box: string; label: string }[]; from_earlier_copies?: number }, filled: callNamed(r, "fill_document")[0].parsed! };
+  };
+  const f1 = await fileFlat(shops[0]), f2 = await fileFlat(shops[1]), f3 = await fileFlat(shops[2]);
+  eq([f1.looks, f2.looks, f3.looks], [["places", "check"], ["check"], []], "a form with no boxes: the first business reads its page twice, the second once, the third not at all");
+  eq(f2.list.to_fill.map(z => [z.label, z.box]), [["Applicant name", "@1:150,102,200"], ["Business phone", "@1:150,140,200"]], "and the second starts from where the first one's answers were moved to, not where they were first read");
+  ok(f3.list.from_earlier_copies === 2 && /earlier copies proved/.test(String(f3.filled.placement_checked)), "the third says why it wasn't looked at again", f3.filled);
+}
+
 async function ownRecords() {
   console.log("\n# read_records: an exported calendar, vendor payments and payroll, read and added up by code (src/records.ts)");
   const { svc, stored } = account();
@@ -4760,6 +4872,9 @@ await ownForms();
 await agencyForms();
 await bigBlindForm();
 await ownFlatForms();
+await anyLicense();
+await kindAsks();
+await templates();
 await ownRecords();
 await connectedCalendar();
 await storeTools(); await renewalCarries();

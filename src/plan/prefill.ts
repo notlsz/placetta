@@ -35,6 +35,7 @@ import { DRINKS, MEALS } from "./line";
 import { MOBILE, stateName } from "./preview";
 import { daysFromNow } from "../time";
 import { premisesParts, premisesValue } from "../premisesLine";
+import { personName } from "../personName";
 
 /** What the person told us at sign-up. Everything but what and where is optional. */
 export type Signup = {
@@ -735,8 +736,7 @@ function line(f: FormField, c: Ctx, form = ""): Answer {
     return !owner || /organizer 2|address|company|\(individuals\)/.test(l) ? null : { v: /'name, title'|^organizer 1: name and title/.test(l) ? `${owner}, Organizer` : owner };
   if (/name and title/.test(l)) return owner && !/signer [2-9]/.test(l) && !PATTERN.test(l) && (/^(signer 1|authorized representative's name)\b/.test(l) || !NOT_THEIRS.test(l)) ? { v: `${owner}, Owner` } : null;
   if (/^(title|title of the person signing|officer: company position title)$/.test(l)) return owner ? { v: "Owner" } : null;
-  if (/^officer: first name$/.test(l)) return owner && owner.includes(" ") ? { v: owner.split(" ")[0] } : null;
-  if (/^officer: last name$/.test(l)) return owner && owner.includes(" ") ? { v: owner.split(" ").slice(1).join(" ") } : null;
+  if (/^officer: (first|last) name$/.test(l)) { const n = owner ? personName(owner) : null; return n?.given ? { v: l.includes("first") ? n.given : n.family } : null; }
   // what one store at one street address already answers
   if (/^multiple (permanent )?locations\?$/.test(l)) return { v: "No" };
   if (/^number of physical locations/.test(l)) return { v: "1" };

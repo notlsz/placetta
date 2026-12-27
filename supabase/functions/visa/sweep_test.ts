@@ -36,6 +36,9 @@ Deno.test("500 paid orders in one day: each prepared and mailed exactly once, wh
   const got = mine(w);
   assertEquals(got.length, 500); assertEquals(new Set(got.map((x) => x.to)).size, 500, "no traveler written to twice");
   assert(got.every((x) => x.text.length > 400), "each email carries the application");
+  // the way to the button that types the answers (src/fillPage.ts), to that order's own page, in the email's language
+  assert(got.every((x) => /https:\/\/www\.placetta\.com\/visas-thanks\.html\?session_id=cs_test_\d{12}#trip/.test(x.text) && /(one button types these answers into the government's form|一个按钮就会把这些答案填进政府的表格)/.test(x.text)), "each email opens the page with the button");
+  assertEquals(new Set(got.map((x) => /cs_test_\d{12}/.exec(x.text)![0])).size, 500, "and never another traveler's");
   console.log(`   500 orders in ${runs} double sweeps, ${Math.round(performance.now() - t)} ms of work; at one sweep every 3 minutes, 25 each, that is 500 an hour`);
 });
 

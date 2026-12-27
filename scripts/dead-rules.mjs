@@ -7,8 +7,9 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 const postcss = createRequire(import.meta.url)("postcss");
-/** Names a script puts together from two halves (site/landing.js: `mnrisk k-${kind}`), so nothing holds them whole. */
-export const BUILT = /^(agk|agt|fl|k|s|y)-|^t\d$/;
+/** Names a script puts together from two halves (site/landing.js: `mnrisk k-${kind}`), so nothing holds them whole; and the
+ *  two that Chrome's own translator puts on a page it has translated. */
+export const BUILT = /^(agk|agt|fl|k|s|y)-|^t\d$|^translated-(ltr|rtl)$/;
 /** Every selector that needs a name `text` doesn't hold. What stands in :not() is what isn't there, so it is left out; of a
  *  list in :is() or :where() one name is enough. */
 export function deadRules(css, text, built = BUILT) {

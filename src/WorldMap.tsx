@@ -73,13 +73,16 @@ const kmBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: numbe
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
   return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
 };
-/* Each country's states and provinces (public/data/admin1/<ISO>.json, Natural Earth, public domain, docs/PLACES.md),
-   fetched when that country is opened and kept for the visit. Their outlines are drawn over it, thin and quiet. */
+/* Each country's states and provinces (public/data/admin1, Natural Earth, public domain, docs/PLACES.md), fetched when that
+   country is opened and kept for the visit. Their outlines are drawn over it, thin and quiet. */
+/** Countries whose outlines are a file of their own; a smaller one's are in its first letter's (scripts/places/build-provinces.mjs). */
+const OWN_REGIONS = "AF AO AQ AZ BF BG BR CA CI CL CN CO DE DZ ES FI FR GB GL GN GR HR HU ID IE IN IR IT JP KR LV MG MK MM MX NG NO PE PG PH RO RS RU SE SI TH TR TZ UA UG US VE VN".split(" ");
 type Region = { code: string; en: string; zh: string; geo: { type: "MultiPolygon"; coordinates: number[][][][] }; d: string };
 const ADMIN = new Map<string, Promise<Region[]>>();
 const loadRegions = (cc: string): Promise<Region[]> => {
-  if (!ADMIN.has(cc)) ADMIN.set(cc, fetch(`/app/data/admin1/${cc}.json`).then(r => (r.ok ? r.json() : { regions: [] }))
-    .then((d: { regions: { code: string; en: string; zh: string; rings: number[][][] }[] }) => d.regions.map(x => {
+  type Drawn = { code: string; en: string; zh: string; rings: number[][][] }[];
+  if (!ADMIN.has(cc)) ADMIN.set(cc, fetch(`/app/data/admin1/${OWN_REGIONS.includes(cc) ? cc : cc[0].toLowerCase()}.json`).then(r => (r.ok ? r.json() : {}))
+    .then((d: { regions?: Drawn; countries?: Record<string, Drawn> }) => (d.regions ?? d.countries?.[cc] ?? []).map(x => {
       const geo = { type: "MultiPolygon" as const, coordinates: x.rings.map(r => [r]) };
       return { code: x.code, en: x.en, zh: x.zh, geo, d: path(geo as GeoPermissibleObjects) ?? "" };
     })).catch(() => { ADMIN.delete(cc); return []; }));
