@@ -3,7 +3,7 @@
    and hours to keep, and Xero's legal name against the entity on file. Run from scripts/agent-test.ts. */
 import { B } from "../src/bi";
 import { addrKey, awayLines, companyFacts, factLines, placeFacts, placeFills, placesWaiting, samePlace, storeLines } from "../src/connectorFacts";
-import { placesDue, placesOnto } from "../src/placesOnConnect";
+import { placesDue, placesOnto, placesUnattended, placesWeek } from "../src/placesOnConnect";
 import { addFound, notAStore, withFound } from "../src/placesFound";
 import { closedAnswer, closedOnto } from "../src/placesClosed";
 import { lineAnswer, addressAnswer, addressSaid, contactAnswer, contactClean, contactSaid, contactSet } from "../src/storeContact";
@@ -173,6 +173,24 @@ function placeFillsTests(ok: Ok, eq: Eq) {
   ok(on.ws.audit[0].action.en === "Filled 2 from Square" && /San Jose: hours/.test(on.ws.audit[0].detail?.en ?? ""), "one line in the timeline says what was filled", on.ws.audit[0]);
   const grown = { ...on.ws, stores: [...on.ws.stores!, store("ir", "Irvine", "2 Spectrum Center Dr, Irvine, CA 92618", [])] } as Workspace;
   eq(placesDue(grown, ["square"]), ["square"], "a store added later is read for too");
+
+  // the week's read with nobody in the app (docs/AUTONOMY.md items 113 and 117): the same fills, its timeline lines and
+  // one quiet Update; nothing under Ask me first or Plan first; a store the app marks closed said on its page
+  const wk = placesWeek(w, [bad, places[1]], ["square"], "2026-12-27T13:00:00Z");
+  eq([wk.ws.stores!.find(s => s.id === "sj")!.hours, wk.ws.meta?.placesReadOn?.square, placesDue(wk.ws, ["square"], "2026-12-28")], ["MON 09:00-21:00", "2026-12-27", []], "the week's read fills what the app's load fills, and is marked read for the week");
+  eq([wk.audit.map(a => a.action.en), wk.update?.title.en, /San Jose: hours/.test(wk.update?.body.en ?? "")], [["Filled 2 from Square"], "Filled 2 from Square", true], "its new timeline line, and one Update that says it");
+  eq(placesDue(wk.ws, ["square"], "2027-01-03"), ["square"], "and a week on it is due again");
+  const quietWk = placesWeek(on.ws, [places[1]], ["square"], "2026-12-27T13:00:00Z");
+  eq([quietWk.audit.length, quietWk.update, quietWk.ws.meta?.placesReadOn?.square], [0, null, "2026-12-27"], "nothing new: no line, no Update, but the read is marked");
+  for (const mode of ["ask", "plan"] as const) {
+    const held = { ...w, controls: { ...(w.controls ?? {}), autonomy: mode } } as Workspace;
+    const r = placesWeek(held, [places[1]], ["square"], "2026-12-27T13:00:00Z");
+    eq([r.ws === held, r.update, placesUnattended(held)], [true, null, false], `under ${mode === "ask" ? "Ask me first" : "Plan first"} nothing changes by itself`);
+  }
+  eq(placesWeek(w, [places[1]], [], "2026-12-27T13:00:00Z").ws === w, true, "no app read: nothing changes");
+  const fl0 = w.stores!.find(s => s.id === "fl")!;
+  const shut = placesWeek(w, [], ["square"], "2026-12-27T13:00:00Z", [{ source: "Square", name: "Moonleaf Flushing", address: { line1: "41-28 Main St", city: "Flushing", state: "NY", zip: "11355", country: "US" } }]);
+  eq([shut.ws.stores!.find(s => s.id === "fl")!.closedApp?.source, shut.audit.some(a => /marks it closed/.test(a.action.en)), shut.update !== null, !!fl0.closedApp], ["Square", true, true, false], "a store Square marks closed is marked with nobody in the app, said in the timeline and the Update (item 117)");
 
   // Toast keeps a restaurant's address, phone and hours too (integrations places_read, places.ts toastInfoPlace): a
   // Toast restaurant's phone and hours fill the moment Toast connects, as Square's do

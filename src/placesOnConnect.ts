@@ -66,3 +66,25 @@ export function placesOnto(w: Workspace, places: PlaceRecord[], kinds: string[],
   const entry = { id: `x-places-${stamp}`, at, actor: "agent" as const, action: B(`Filled ${filled.length} from ${from}`, `从 ${from} 填写 ${filled.length} 项`), object: B("Stores", "门店"), detail: B(fillWords(filled), fillWords(filled)) };
   return { ws: { ...marked, audit: [entry, ...found, ...marked.audit] }, filled };
 }
+
+/** The week's read with nobody in the app (docs/AUTONOMY.md items 113 and 117, 2026-12-27): the monitor reads each
+ *  location app an owner connected (integrations places_week, agent-run "places") on the workspace's weekday, and what
+ *  it found goes on the same way the app's own load puts it (placesOnto): an empty phone or hours filled, a new
+ *  location waiting on Stores, a store the app marks closed said on its page. Never under Ask me first or Plan first,
+ *  where nothing changes by itself. Returns the agent's new timeline lines and one quiet Update ("places:", the
+ *  timeline only), or none when nothing changed. Pure. */
+export function placesWeek(w: Workspace, places: PlaceRecord[], kinds: string[], at: string, closed: PlaceRecord[] = []): { ws: Workspace; audit: Workspace["audit"]; update: { title: { en: string; zh: string }; body: { en: string; zh: string } } | null } {
+  if (!placesUnattended(w) || !kinds.length) return { ws: w, audit: [], update: null };
+  const { ws } = placesOnto(w, places, kinds, at, closed);
+  const had = new Set(w.audit.map(a => a.id)), audit = ws.audit.filter(a => a.actor === "agent" && !had.has(a.id));
+  if (!audit.length) return { ws, audit, update: null };
+  const line = (lang: "en" | "zh") => audit.slice(0, 6).map(a => `${a.action[lang]}${a.detail?.[lang] ? (lang === "zh" ? "：" : ": ") + a.detail[lang] : ""}`).join(lang === "zh" ? "；" : "; ").slice(0, 600);
+  const title = audit.length === 1 ? audit[0].action : B(`${audit.length} changes from your apps' locations`, `应用中的地点有 ${audit.length} 项更新`);
+  return { ws, audit, update: { title, body: B(line("en"), line("zh")) } };
+}
+
+/** Whether the week's read may change the workspace with nobody in the app: not under Ask me first or Plan first. */
+export function placesUnattended(w: Pick<Workspace, "controls">): boolean {
+  const mode = w.controls?.autonomy ?? "usual";
+  return mode !== "ask" && mode !== "plan";
+}

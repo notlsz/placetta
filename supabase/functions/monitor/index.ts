@@ -40,6 +40,7 @@ import { weekDone, weekDoneUpdate, type WeekAudit } from "../../../src/weekDone.
 import { wsDailyLimit } from "../_shared/ai_gate.ts";
 import { weeklyGovernance } from "./governance.ts";
 import { teamDue } from "./team.ts";
+import { placesWeekDue } from "./places.ts";
 import { dueNotices, noticeFor, type RenewalRow } from "./renewal_notice.ts";
 import { billingHealth, issuingOn } from "../_shared/stripe_catalog.ts";
 import { configStore } from "../_shared/stripe_db.ts";
@@ -1203,6 +1204,33 @@ Deno.serve(async (req) => {
     }
   }
 
+  // The week's locations with nobody in the app (places.ts, docs/AUTONOMY.md items 113 and 117): on the workspace's
+  // weekday, each location app an owner connected is read for a new location, a changed number or a store it marks
+  // closed (agent-run "places", no model), as the app's own load does. The claim is a routine_runs row (places, the day);
+  // six days back is checked first. PLACES_READS=off turns it off.
+  let placesReads = 0;
+  if (Deno.env.get("PLACES_READS") !== "off") {
+    const { data: appRows } = await admin.from("integrations").select("workspace_id, kind").in("kind", ["gbp", "clover", "shopify", "square", "toast"]).eq("status", "connected");
+    const apps = new Map<string, string[]>();
+    for (const r of (appRows ?? []) as { workspace_id: string; kind: string }[]) apps.set(r.workspace_id, [...(apps.get(r.workspace_id) ?? []), r.kind]);
+    if (apps.size) {
+      const { data: read } = await admin.from("routine_runs").select("workspace_id").eq("routine_id", "places").gte("day", new Date(now - 6 * 864e5).toISOString().slice(0, 10)).in("workspace_id", [...apps.keys()]);
+      const rows = [...states].filter(([id]) => apps.has(id)).map(([id, state]) => ({ id, name: names.get(id) ?? "", state }));
+      for (const due of placesWeekDue(rows, apps, started.getUTCDay(), weekdayOf, new Set(((read ?? []) as { workspace_id: string }[]).map((r) => r.workspace_id)), today).slice(0, 40)) {
+        const { data: plan } = await admin.rpc("plan_of", { ws: due.ws });
+        if (plan === "none") continue;
+        const { data: claim } = await admin.from("routine_runs").upsert({ workspace_id: due.ws, routine_id: "places", day: today }, { onConflict: "workspace_id,routine_id,day", ignoreDuplicates: true }).select("routine_id");
+        if (!claim?.length) continue;
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/agent-run`, {
+          method: "POST", headers: { "Content-Type": "application/json", "x-monitor-key": req.headers.get("x-monitor-key") ?? "" },
+          body: JSON.stringify({ action: "places", workspace_id: due.ws, sources: due.sources }),
+        }).catch(() => null);
+        if (res?.ok) placesReads++;
+        else { console.error("places", due.ws, res?.status ?? "unreachable"); await admin.from("routine_runs").delete().eq("workspace_id", due.ws).eq("routine_id", "places").eq("day", today); }
+      }
+    }
+  }
+
   // Odelia's own jobs, in the background: routines that run today, renewals 60 days out or closer and lapsed ones (she
   // prepares the renewal and puts it up for approval), filings past the agency's usual time (she checks and drafts a
   // status inquiry), filings the agency sent back or asked about (she drafts the answer), and jobs she stopped partway
@@ -1381,7 +1409,7 @@ Deno.serve(async (req) => {
   }
 
   await admin.from("app_settings").update({ monitor_last_run: started.toISOString() }).eq("id", true);
-  return json(200, { ok: true, mention_notices: mentions, self_filing: sweep ? { requeued: sweep.requeued, refreshed: sweep.refreshed, worker_wake: sweep.wake ?? null, fell_back: sweep.fell_back ?? 0 } : null, workspaces: byWs.size, created: created.length, emailed, team_alerts: team, white_glove: whiteGloveSent, hq_reports: hqSent, renewal_notices: renewalNotices, email: !!(MAIL_ON && FROM), weekly_checks: watches, phone_notices: phoned, team_chats: chats, odelia_jobs: jobs, settled, team_reads: teamReads, resumed, chases_sent: initiativeSent, agency_asks: answered, status_checks: status, carry: carried, ai_alerts: aiAlerts, ai_throttled: throttled, business_rules: ruled, billing_ok: billingOk, law_watch: law });
+  return json(200, { ok: true, mention_notices: mentions, self_filing: sweep ? { requeued: sweep.requeued, refreshed: sweep.refreshed, worker_wake: sweep.wake ?? null, fell_back: sweep.fell_back ?? 0 } : null, workspaces: byWs.size, created: created.length, emailed, team_alerts: team, white_glove: whiteGloveSent, hq_reports: hqSent, renewal_notices: renewalNotices, email: !!(MAIL_ON && FROM), weekly_checks: watches, phone_notices: phoned, team_chats: chats, odelia_jobs: jobs, settled, team_reads: teamReads, places_reads: placesReads, resumed, chases_sent: initiativeSent, agency_asks: answered, status_checks: status, carry: carried, ai_alerts: aiAlerts, ai_throttled: throttled, business_rules: ruled, billing_ok: billingOk, law_watch: law });
 });
 
 

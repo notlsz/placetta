@@ -422,10 +422,12 @@ item in a row on one axis, one focus per screen).
     move (storeContact.ts addressCarry, which takes the old address off such a line). A box that names fewer parts
     still takes them all, as the forms' own pages show; a line that takes a province or a postal code takes an address
     abroad as it is. Remainder: items 140 and 141.)
-113. The week's location read with nobody in the app: item 97's read runs when someone opens Placetta, so a business
-    whose owner doesn't open it for a month learns of a new location only then. Run it from the monitor with the team
-    read (monitor team.ts teamDue, routine_runs "places"), through an integrations action that reads only an account an
-    owner connected (access.ts mayReadUnattended), saved with saveOnto as agent-run's team does, and the Update quiet.
+113. (Done 2026-12-27 13:00 UTC with item 117: on the workspace's weekday, with nobody in the app, the monitor reads each
+    location app an owner connected (supabase/functions/monitor/places.ts placesWeekDue, routine_runs "places",
+    agent-run "places", integrations places_week through mayReadUnattended), and what it found goes on as the app's own
+    load puts it (src/placesOnConnect.ts placesWeek): an empty phone or hours filled, a new location waiting on Stores, a
+    store the app marks closed said on its page, with its timeline lines and one quiet Update ("places:"). Never under
+    Ask me first or Plan first. Remainder: item 142.)
 114. A location's phone or hours changed in the app after the first read: the weekly read (item 97) now sees it, and
     placeFills fills only what's empty, so a changed number waits on the store's page. Where the store's value came from
     that same app (phoneFrom/hoursFrom) and no person typed it, follow the app as contactSet does, with the line in the
@@ -437,8 +439,7 @@ item in a row on one axis, one focus per screen).
 116. Closed in Clover and Toast: Clover's merchant and Toast's restaurant have no closed field read today. Read each one's
     own docs that day for a field that says a place closed for good (never a day's hours), and feed it to the same
     `closed` list (supabase/functions/integrations/places.ts).
-117. The closed mark with nobody in the app: item 113's unattended weekly read should carry `closed` through closedOnto as
-    the app's own load does, so a store closed in Square is marked even when nobody opens Placetta that week.
+117. (Done 2026-12-27 13:00 UTC with item 113: the unattended read carries `closed` through closedOnto, in placesWeek.)
 118. (Done 2026-12-23 21:00 UTC: a floor plan review_documents reads, with several stores, puts its Seats on the store it
     names: the store whose application it was uploaded to, the store whose address is printed on it (addressFact's same
     place), or in a store's own job the job's store when it names no other; the count is audited as the plan's with its
@@ -678,8 +679,31 @@ item in a row on one axis, one focus per screen).
 141. The county a city spans: "…, ZIP, county" is held where countyAt can't settle it from the city and ZIP (a city
     split between counties with a ZIP not in ACROSS). Read the county from the connected app's own place record where
     its docs say it keeps one (Google's administrative area), checked against the ZIP, so the line fills instead.
+142. A member's location app with nobody in the app: places_week reads only an account an owner connected and is still
+    an owner of (mayReadUnattended), so a Square a manager connected is read only when that manager opens Placetta.
+    Tell the owner once, in the week's quiet Update, which app waits on whom, or let an owner adopt the connection in
+    Settings, so no location app goes a month unread.
+143. Say a closed store in the morning notice: the unattended read marks a store its app says closed on the store's page
+    and in a quiet Update, but item 115's held renewal is the only thing that reaches the owner. Until it ships, put
+    "Square says <store> closed" among the morning's needs (src/notice.ts standingNotice) once, as a decision only they
+    can make.
 
 ## Log
+
+- 2026-12-27 13:00 UTC (Dec 27 8 am, Eastern), autonomy builder: the week's location read runs with nobody in the app
+  (items 113 and 117; the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Item
+  112 was built here a second time while the 09:00 run was still pushing it; that run pushed first, so this copy was
+  dropped unpushed (the second fetch came after the first test, not before it). Before, a location opened in Square, a
+  changed number or a store Square marks closed reached Placetta only when someone opened the app (item 97), so an
+  owner away for a month had a month of it waiting, and a form line that a new phone would fill stayed empty (1 visit a
+  week the owner had to make). Now the monitor reads each location app an owner connected on the workspace's own
+  weekday (monitor/places.ts placesWeekDue, routine_runs "places", agent-run "places", integrations places_week through
+  mayReadUnattended) and puts it on as the load does (src/placesOnConnect.ts placesWeek, closed through closedOnto),
+  saved with saveOnto, its timeline lines in audit_log and one quiet Update ("places:", in QUIET_HEADS); never under Ask
+  me first or Plan first (0 visits). 8 new checks in npm run test:agent and 5 in monitor/places_test.ts, each failing
+  without it. No screen changed, so no screenshots. Score 9: as Sierra and Lindy keep a connected system in sync on a
+  schedule rather than on a visit; not 9.5 because the monitor to agent-run to integrations path can't be run here
+  against a live Square, so its first firing after the deploy is its end-to-end proof. Next: items 142 and 143.
 
 - 2026-12-27 09:00 UTC (Dec 27 4 am, Eastern), autonomy builder: a line that names the address's parts gets every one
   of them or waits (item 112; the feedback query was not run, as no database read is open to this run; items 1 to 5, 12,
