@@ -211,15 +211,17 @@ needs no visa is still offered one. Each list below fixes that for its destinati
 1. [ ] By January 5, 2027: read CBP's temporary final rule on foreign importers of record when the Federal Register
    publishes it, and correct the answer in `scripts/guides-answers.mts` and `scripts/guides-world.mts`
    (`foreign-importer-of-record-rule-2027`) and `importNote` in `scripts/build-guides.mts`. Until then they say "CBP plans".
-2. [ ] Schengen (29 destinations): Annex II of Regulation (EU) 2018/1806, consolidated 30.12.2025, read from EUR-Lex.
-   The fetch service was rate-limited on 2026-12-20 and the German and Spanish ministry copies were unreadable or
-   undated, so it is not in yet. A visa-free route (`only` = Annex II), `notFor` on eu-schengen-visa, EU and EFTA
-   citizens' own route.
-3. [ ] United Kingdom: the visa national list (Immigration Rules, Appendix Visitor: Visa national list) and the ETA.
-4. [ ] Japan: the Ministry of Foreign Affairs' visa exemption list.
-5. [ ] China: the unilateral visa-free list and the 240-hour transit list (the National Immigration Administration).
-6. [ ] Canada (eTA or visa, IRPR), Australia (ETA, eVisitor), South Korea (K-ETA exemptions), Thailand, Singapore,
-   Malaysia, Türkiye, Mexico, Saudi Arabia, the UAE, Indonesia, India: one a day.
+2. [x] Schengen (29 destinations): Annex II of Regulation (EU) 2018/1806, consolidated 30.12.2025, read whole on
+   2026-12-24 (`eu-visa-exempt` in `src/visas/world.ts`, a complete list: FULL in `src/visas/need.ts`). Nauru and the
+   other Annex II states whose exemption waits on an agreement are left out until it is in force.
+3. [x] United Kingdom: the Immigration Rules' ETA list of 83, read 2026-12-24 (`gb-eta`, a complete list: a passport not
+   on it is a visa national).
+4. [x] Japan: the Ministry of Foreign Affairs' list of 74, read 2026-12-24 (`jp-visa-exempt`).
+5. [x] China: the unilateral list of 50 (`cn-unilateral-visa-free`, 2026-12-24, on main). The 240-hour transit list of 57
+   (NIA notices No. 2 of 2025 and No. 4 of 2026) is on branch `growth/2026-12-24`, waiting for the push.
+6. [ ] One a day: [x] Canada (2026-12-26: IRCC's eTA list of 57 lines, `ca-eta`, a complete list), then Australia (ETA,
+   eVisitor), South Korea (K-ETA exemptions), Thailand, Singapore, Malaysia, Türkiye, Mexico, Saudi Arabia, the UAE,
+   Indonesia, India.
 7. [ ] Once 2 to 6 are in: a page per destination and passport for the 20 passports in the founder's lists of
    2026-12-20 (US, China, India, UK, Germany, France, Canada, Korea, Japan, Australia, Mexico, Brazil, the
    Philippines and the European markets), only where the answer is verified, in English and in Chinese for Chinese
@@ -308,3 +310,16 @@ needs no visa is still offered one. Each list below fixes that for its destinati
 - 2026-12-26 (noon): the sign over the shop is a built one, lit as real ones are (docs/COMPARE-ALL.md, 18). The headline's first words are
   still words in the page, under a picture of them, so what a machine or a screen reader reads hasn't changed. The saved picture has the new
   sign too, and a prospect's logo stands on it in its own colours now, not all in white.
+- 2026-12-26 (evening, the daily growth queue): Canada. IRCC's own list ("Entry requirements by country or territory",
+  modified 2026-12-07) read whole today, with curl and again with WebFetch: 57 lines, which are 75 passports (the British
+  overseas territories line names ten territories; Jersey, Guernsey and the Isle of Man issue British citizen passports,
+  the Dutch, Danish, French and Finnish places their own country's). `ca-eta` carries it as a complete list, so a passport
+  not on it is told a visa; US citizens need neither ("U.S. citizens are exempt from the eTA requirement", the eTA page).
+  What changed for travellers: Qatar (the public record still said visa) and seven British overseas territories are now
+  told the eTA; /visas/canada says 71 passports need an eTA, from 63, each line quoted and linked. Mexico, Brazil, the
+  Philippines, Thailand and 13 more are on the page's other list (an eTA instead of a visa for some who fly and meet its
+  conditions): still told a visa, as the page says until they meet them. Not read: the regulation itself (IRPR section 190), whose
+  Justice Laws page is behind a security check from here. The queue's ticks for items 2 to 4, written on the Dec 24
+  branch, had never reached main: they are ticked here. Score against iVisa, VisaHQ and Sherpa's Canada pages: 9.0
+  (the government's own list, quoted and dated, in English and Chinese; the conditional eTA for the 17 is named, not
+  worked out per traveller).

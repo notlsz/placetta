@@ -26086,5 +26086,45 @@
   "found": true,
   "sha256": "b9c21f157106450d",
   "context": "nd for winter months from october 1st to april 30th. e-mail address • required: enter the e-mail address of the premises or an e-mail address where we can contact you, the applicant. do not enter your attorney or representative's e-mail address on this line. • a"
+ },
+ {
+  "id": "visa:ca-eta",
+  "read": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/entry-requirements-country.html",
+  "quote": "You need an eTA and a valid passport to board your flight to Canada",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "0cbecca5654c8b3a",
+  "context": "eta-required countries or territories listed below. if you're travelling by air you need an eta and a valid passport to board your flight to canada if you're a citizen of any of the countries or territories listed below. you do"
+ },
+ {
+  "id": "visa:ca-eta:more1",
+  "read": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta/eligibility.html",
+  "quote": "U.S. citizens are exempt from the eTA requirement",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "678b010968f73357",
+  "context": " travel with a visitor visa. travellers who are exempt from the eta requirement u.s. citizens are exempt from the eta requirement and must carry proper identification such as a valid u.s. passport. as of april"
+ },
+ {
+  "id": "visa:ca-eta:more2",
+  "read": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/entry-requirements-country.html",
+  "quote": "a US national or permanent resident",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "0cbecca5654c8b3a",
+  "context": "on't need a visa or an eta to travel to canada if you are one of the following: a us national or permanent resident someone who has valid status in canada (for example, visitor, student or worker"
+ },
+ {
+  "id": "visa:ca-eta:more3",
+  "read": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/entry-requirements-country.html",
+  "quote": "you may be eligible to apply for an eTA, instead of a visa",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "0cbecca5654c8b3a",
+  "context": " for an eta instead of a visa if you're from one of the countries listed below, you may be eligible to apply for an eta, instead of a visa, if you meet certain requirements are travelling by air eligible visa-required "
  }
 ]

@@ -29,6 +29,7 @@ const more = (en: string, zh: string, quote: string, read: string) => ({ text: B
 /* ------------------------------------------------------------------ sources */
 const ZW_HOME = "https://www.zimimmigration.gov.zw/", ZW_B = "https://www.zimimmigration.gov.zw/?p=7186";
 const GH_VISAS = "https://www.gis.gov.gh/visas/";
+const CA_ETA_LIST = "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/entry-requirements-country.html", CA_ETA_WHO = "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta/eligibility.html";
 const BD_MRV = "https://visa.gov.bd/";
 const PE_TOURIST = "https://www.gob.pe/36240-solicitar-visa-de-turista-para-ingresar-al-peru?child=112920";
 const TW_FREE = "https://www.boca.gov.tw/cp-220-4486-7785a-2.html";
@@ -835,6 +836,24 @@ export const WORLD_VISAS: VisaRoute[] = [
     agency: ["Home Office, United Kingdom", "英国内政部"], url: "https://www.gov.uk/eta",
     proof: { quote: "Nationalities of the following locations (including countries and associated territories) are subject to the requirement to obtain an ETA for travel to the UK", read: "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-eta-national-list" },
     only: { nationals: ["QA", "BH", "KW", "OM", "AE", "SA", "AG", "AR", "AU", "BB", "BZ", "BR", "BN", "CA", "CL", "CR", "GD", "GT", "GY", "HK", "IL", "JP", "KI", "MAC", "MY", "MV", "MH", "MU", "MX", "FM", "NZ", "PW", "PA", "PG", "PY", "PE", "KN", "VC", "WS", "SC", "SG", "SB", "KR", "TW", "BS", "TO", "TV", "US", "UY", "AD", "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IS", "IT", "LV", "LI", "LT", "LU", "MT", "MC", "NL", "NO", "PL", "PT", "RO", "SM", "SK", "SI", "ES", "SE", "CH", "VA"], text: B("Nationals of the countries and territories on the United Kingdom's ETA list.", "英国 ETA 名单所列国家和地区的公民。") } }),
+  /* Canada's own list (IRCC, "Entry requirements by country or territory", modified 2026-12-07), read whole on
+     2026-12-26, with curl and again with WebFetch: 57 lines, five of them British (citizen, national overseas, overseas
+     citizen, overseas territories citizen, subject); the overseas territories line names its ten territories. Complete: a passport not on it needs a
+     visa, except a US citizen's, which needs neither (the eTA page's own sentence). Jersey, Guernsey and the Isle of Man
+     issue British citizen passports, and the Dutch, Danish, French and Finnish places their own country's, as on the
+     EU's list. 52 of the 53 passports the public record has agree; Qatar, which the record still lists as visa-required,
+     is on Canada's list, between Portugal and the Republic of Korea. The British national overseas line
+     has no passport code here, so it isn't in `only` and the page is named instead. Mexico, Brazil, the Philippines,
+     Thailand and 13 others are on the page's other list: a visa, or an eTA for some who fly and meet its conditions. */
+  visit({ id: "ca-eta", country: "CA", short: "Electronic travel authorization (eTA) instead of a visa, to fly in", name: ["Canada electronic travel authorization (eTA)", "加拿大电子旅行授权（eTA）"],
+    who: ["Citizens of the 57 countries and territories on Canada's eTA list, who fly to Canada or transit through a Canadian airport without a visa.", "加拿大 eTA 名单所列 57 个国家和地区的公民，乘飞机前往加拿大或在加拿大机场过境，无需签证。"],
+    employer: ["Applied for online before the flight, with the passport it is linked to. Arriving by car, bus, train or boat, these travellers usually need only the passport. Romanians need an electronic passport, Israelis a national one, and Taiwanese one with the personal identification number. US citizens need neither a visa nor an eTA; a US green card holder needs no eTA either.", "登机前在线申请，与所持护照绑定。乘汽车、巴士、火车或船只入境时，这些旅客通常只需护照。罗马尼亚公民须持电子护照，以色列公民须持本国护照，台湾旅客须持载有身份证号码的护照。美国公民既不需要签证也不需要 eTA；持美国绿卡者同样无需 eTA。"],
+    agency: ["Immigration, Refugees and Citizenship Canada (IRCC)", "加拿大移民、难民及公民部（IRCC）"], url: CA_ETA_LIST,
+    proof: { quote: "You need an eTA and a valid passport to board your flight to Canada", read: CA_ETA_LIST },
+    more: [more("US citizens don't need an eTA.", "美国公民无需 eTA。", "U.S. citizens are exempt from the eTA requirement", CA_ETA_WHO),
+      more("Nor does a US national or permanent resident.", "美国国民或永久居民同样无需 eTA。", "a US national or permanent resident", CA_ETA_LIST),
+      more("Some citizens of visa-required countries, such as Mexico, Brazil, the Philippines and Thailand, may get an eTA instead of a visa when they fly and meet the page's requirements.", "部分需签证国家（如墨西哥、巴西、菲律宾和泰国）的公民，乘飞机且符合官网条件时，可申请 eTA 代替签证。", "you may be eligible to apply for an eTA, instead of a visa", CA_ETA_LIST)],
+    only: { nationals: ["AD", "AU", "AT", "BS", "BB", "BE", "GB", "GG", "JE", "IM", "AI", "BM", "VG", "KY", "FK", "GI", "MS", "PN", "SH", "TC", "BN", "BG", "CL", "HR", "CY", "CZ", "DK", "FO", "GL", "EE", "FI", "AX", "FR", "PF", "NC", "DE", "GR", "HK", "HU", "IS", "IE", "IL", "IT", "JP", "LV", "LI", "LT", "LU", "MT", "MC", "NL", "AW", "BQ", "CW", "SX", "NZ", "NO", "PG", "PL", "PT", "QA", "KR", "RO", "WS", "SM", "SG", "SK", "SI", "SB", "ES", "SE", "CH", "TW", "AE", "VA"], text: B("Citizens of the countries and territories on Canada's eTA list.", "加拿大 eTA 名单所列国家和地区的公民。") } }),
   visit({ id: "ae-visa-free", country: "AE", short: "No visa needed before travel for the foreign ministry's Visa Free list", name: ["UAE entry without a prior visa (the foreign ministry's Visa Free list)", "阿联酋免预先签证入境（外交部免签名单）"],
     who: ["Ordinary-passport holders of the countries the UAE foreign ministry marks Visa Free, China, the US, the UK and the EU among them.", "阿联酋外交部列为免签的国家的普通护照持有人，包括中国、美国、英国和欧盟国家。"],
     employer: ["Everyone else needs a visa arranged before travel, through a sponsor, an airline or a hotel, or the immigration authority's own channels.", "其他国家公民须在出行前通过担保方、航空公司或酒店，或移民局渠道办理签证。"],

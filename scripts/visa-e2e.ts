@@ -162,6 +162,16 @@ for (const [q, from, to, st] of [
   const a = visaAnswer(q, { home: "San Jose, CA", today: TODAY });
   ok(a?.purpose === "visit" && a.country === to && a.from === from && visitNeed(to, from, TODAY).answer.st === st, "asked plainly", `"${q}": a ${from} passport to ${to}`, [a?.purpose, a?.from, a?.country, visitNeed(to, from, TODAY).answer.st]);
 }
+/* Canada's eTA list, IRCC's own (src/visas/world.ts ca-eta, read 2026-12-26): 57 lines, and complete. Qatar is on it though
+   the public record still says visa; Mexico, Brazil and the Philippines are on the page's other list (a visa, or an eTA for
+   some who fly), so they are still told a visa; a US citizen needs neither. */
+{
+  const CA_ETA = VISAS.find(v => v.id === "ca-eta");
+  ok(CA_ETA?.only?.nationals.length === 75 && ["QA", "AI", "TW", "RO", "GB", "HK"].every(c => CA_ETA.only!.nationals.includes(c)) && !["US", "MX", "BR", "CN", "IN"].some(c => CA_ETA.only!.nationals.includes(c)), "canada", "the eTA list holds the page's 57 lines, as 75 passports", CA_ETA?.only?.nationals.length);
+  for (const [from, st, r] of [["GB", "own", "ca-eta"], ["QA", "own", "ca-eta"], ["AI", "own", "ca-eta"], ["JE", "own", "ca-eta"], ["US", "free", undefined], ["MX", null, "ca-visitor"], ["BR", null, "ca-visitor"], ["CN", null, "ca-visitor"], ["NG", null, "ca-visitor"]] as [string, string | null, string | undefined][]) {
+    const a = visitNeed("CA", from, TODAY).answer; ok(a.st === st && a.r?.id === r, "canada", `a ${from} passport to Canada: ${st ?? "the visa"}`, [a.st, a.r?.id]);
+  }
+}
 for (const [q, from, to] of [["Which work visa does my Thai restaurant need for a cook from Mexico?", "MX", "US"], ["Can I bring my cook from China to the US on a visa?", "CN", "US"], ["Which visa does a French engineer need to work in Japan?", "FR", "JP"], ["Do I need a work visa for Mexico?", undefined, "MX"]] as [string, string | undefined, string][]) {
   const a = visaAnswer(q, { home: "San Jose, CA", today: TODAY }); ok(a?.purpose === "work" && a.country === to && a.from === from, "asked plainly", `"${q}": work in ${to}, from ${from ?? "unsaid"}`, [a?.purpose, a?.from, a?.country]);
 }

@@ -127,7 +127,7 @@ export const heldNames = (by: VisaHeld[]): Bi => {
 };
 
 /** A government's list of who enters without a visa that names everyone it covers: a passport not on it needs one. */
-export const FULL = new Set(["eu-visa-exempt", "jp-visa-exempt", "gb-eta"]);
+export const FULL = new Set(["eu-visa-exempt", "jp-visa-exempt", "gb-eta", "ca-eta"]);
 
 /** Trips that run on a permit, whatever a record calls them: from > to, the permit's name in both languages. */
 export const PERMITS: Record<string, Bi> = {
