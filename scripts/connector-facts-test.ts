@@ -3,8 +3,9 @@
    and hours to keep, and Xero's legal name against the entity on file. Run from scripts/agent-test.ts. */
 import { B } from "../src/bi";
 import { addrKey, awayLines, companyFacts, factLines, placeFacts, placeFills, placesWaiting, samePlace, storeLines } from "../src/connectorFacts";
-import { placesDue, placesOnto } from "../src/placesOnConnect";
+import { placesDue, placesOnto, placesUnattended, placesWeek } from "../src/placesOnConnect";
 import { addFound, notAStore, withFound } from "../src/placesFound";
+import { placesFollow } from "../src/placesFollow";
 import { closedAnswer, closedOnto } from "../src/placesClosed";
 import { lineAnswer, addressAnswer, addressSaid, contactAnswer, contactClean, contactSaid, contactSet } from "../src/storeContact";
 import { preflight } from "../src/smart";
@@ -131,6 +132,40 @@ function placeFillsTests(ok: Ok, eq: Eq) {
 
   eq(placeFills(ws, placeFacts(ws, places)).filled.length, 0, "read again, nothing more to fill");
 
+  // a phone or hours that came from the app follows it when the owner changes it there (docs/AUTONOMY.md item 114)
+  console.log("\n# A number changed in Square follows Square, no question");
+  const ready = { ...ws, apps: [...ws.apps, app("fl-ready", "Fire permit", "ready", [f("p", "Business phone", "+1 718-555-0100")])], stores: ws.stores!.map(s => (s.id === "fl" ? { ...s, apps: [...(s.apps ?? []), "fl-ready"] } : s)) } as Workspace;
+  const moved = [{ ...places[0], phone: "+1 718-555-0142", hours: ["MON 11:00-23:00"] }, places[1]];
+  const mfw = placeFacts(ready, moved);
+  eq(mfw.filter(x => x.store?.id === "fl" && (x.kind === "store_phone" || x.kind === "store_hours")).map(x => x.status), ["follow", "follow"], "Flushing's phone and hours came from Square, so Square's new ones are to follow, not to ask");
+  eq(mfw.find(x => x.store?.id === "sj" && x.kind === "store_phone")!.status, "check", "San Jose's number the owner holds (no app beside it) is still a question");
+  const fw = placesFollow(ready, mfw), fol = fw.ws.stores!.find(s => s.id === "fl")!;
+  eq([fol.phone, fol.phoneFrom, fol.hours, fol.hoursFrom, fol.phoneApp, fol.hoursApp], ["+1 718-555-0142", "Square", "MON 11:00-23:00", "Square", undefined, undefined], "the store takes Square's new phone and hours, still from Square, with nothing waiting under them");
+  const fwh = fw.ws.apps.find(a => a.id === "health")!.fields, fwv = (id: string) => fwh.find(x => x.id === id)!.value;
+  eq([fwv("p"), fwv("h")], ["+1 718-555-0142", "MON 11:00-23:00"], "the open health permit's phone and hours lines that held Square's old ones carry the new ones");
+  eq([fw.ws.apps.find(a => a.id === "sign")!.fields[0].value, fw.ws.apps.find(a => a.id === "fl-ready")!.fields[0].value], ["(718) 555-7777", "+1 718-555-0100"], "a number someone typed, and a form waiting for approval, are never changed");
+  ok(fw.filled.some(x => x.what === "phone" && x.value === "+1 718-555-0142 (was +1 718-555-0100)" && x.source === "Square"), "what changed says what it was", fw.filled);
+  eq(fw.ws.audit, ready.audit, "no second audit line of its own: the caller writes the one line");
+  const pfw = placeFills(fw.ws, mfw);
+  eq([pfw.ws.stores!.find(s => s.id === "fl")!.phoneApp, pfw.ws.stores!.find(s => s.id === "sj")!.phoneApp?.value], [undefined, "+1 408-555-0123"], "after it, only San Jose's own number waits on its page");
+  ok(!factLines(mfw, pfw.ws).some(l => /Flushing/.test(l) && /phone|hours/.test(l)), "and Odelia doesn't ask about Flushing's phone or hours in the chat", factLines(mfw, pfw.ws));
+  const unapplied = placeFills(ready, mfw), ufl = unapplied.ws.stores!.find(s => s.id === "fl")!;
+  eq([ufl.phone, ufl.phoneApp, unapplied.ws.apps.find(a => a.id === "health")!.fields.find(x => x.id === "p")!.value], ["+1 718-555-0100", { value: "+1 718-555-0142", source: "Square" }, "+1 718-555-0100"], "a follow nobody applied waits on the page as a question would, never half-done");
+  ok(factLines(mfw, ready).some(l => /Flushing/.test(l) && /718-555-0142/.test(l)), "and is said as a question, not as filled");
+  const google = placeFacts(ws, [{ ...places[0], source: "Google Business Profile", phone: "+1 718-555-0999" }]).find(x => x.kind === "store_phone")!;
+  eq(google.status, "check", "another app's number for a store whose number came from Square is a question");
+  const keptFl = { ...ws, stores: ws.stores!.map(s => (s.id === "fl" ? { ...s, contactKept: ["phone:Square:7185550142"] } : s)) } as Workspace;
+  eq(placeFacts(keptFl, moved).find(x => x.store?.id === "fl" && x.kind === "store_phone")!.status, "check", "a number the owner kept the record over is never followed");
+  const twice = placeFacts(ws, [{ ...places[0], phone: "+1 718-555-0142" }, { ...places[0], name: "Moonleaf Flushing 2", phone: "+1 718-555-0143" }]);
+  eq(placesFollow(ws, twice).ws.stores!.find(s => s.id === "fl")!.phone, "+1 718-555-0100", "two numbers from Square for one store: none is followed");
+  eq(placesFollow(ws, placeFacts(ws, [{ ...places[0], phone: "call us" }])).ws, ws, "a phone that isn't one changes nothing");
+  const onto = placesOnto(ready, moved, ["square"], "2026-12-27T17:00:00Z");
+  ok(onto.ws.stores!.find(s => s.id === "fl")!.phone === "+1 718-555-0142" && /was \+1 718-555-0100/.test(onto.ws.audit[0].detail?.en ?? "") && /from Square/.test(onto.ws.audit[0].action.en), "the app's read puts it on with one line in the timeline", onto.ws.audit[0]);
+  const week = placesWeek(ready, moved, ["square"], "2026-12-27T17:00:00Z");
+  ok(week.update && week.ws.stores!.find(s => s.id === "fl")!.phone === "+1 718-555-0142", "the week's read with nobody in the app follows it too, in its quiet Update", week.update);
+  const asking = { ...ready, controls: { autonomy: "ask" } } as Workspace;
+  eq(placesWeek(asking, moved, ["square"], "2026-12-27T17:00:00Z").ws, asking, "never under Ask me first");
+
   // an application made later takes the store's phone and hours from the record
   const later = { ...ws, apps: [...ws.apps, app("fire", "Fire permit", "draft", [f("p", "Business telephone"), f("h", "Days and hours of operation")])] } as Workspace;
   later.stores = later.stores!.map(s => (s.id === "fl" ? { ...s, apps: [...(s.apps ?? []), "fire"] } : s));
@@ -173,6 +208,24 @@ function placeFillsTests(ok: Ok, eq: Eq) {
   ok(on.ws.audit[0].action.en === "Filled 2 from Square" && /San Jose: hours/.test(on.ws.audit[0].detail?.en ?? ""), "one line in the timeline says what was filled", on.ws.audit[0]);
   const grown = { ...on.ws, stores: [...on.ws.stores!, store("ir", "Irvine", "2 Spectrum Center Dr, Irvine, CA 92618", [])] } as Workspace;
   eq(placesDue(grown, ["square"]), ["square"], "a store added later is read for too");
+
+  // the week's read with nobody in the app (docs/AUTONOMY.md items 113 and 117): the same fills, its timeline lines and
+  // one quiet Update; nothing under Ask me first or Plan first; a store the app marks closed said on its page
+  const wk = placesWeek(w, [bad, places[1]], ["square"], "2026-12-27T13:00:00Z");
+  eq([wk.ws.stores!.find(s => s.id === "sj")!.hours, wk.ws.meta?.placesReadOn?.square, placesDue(wk.ws, ["square"], "2026-12-28")], ["MON 09:00-21:00", "2026-12-27", []], "the week's read fills what the app's load fills, and is marked read for the week");
+  eq([wk.audit.map(a => a.action.en), wk.update?.title.en, /San Jose: hours/.test(wk.update?.body.en ?? "")], [["Filled 2 from Square"], "Filled 2 from Square", true], "its new timeline line, and one Update that says it");
+  eq(placesDue(wk.ws, ["square"], "2027-01-03"), ["square"], "and a week on it is due again");
+  const quietWk = placesWeek(on.ws, [places[1]], ["square"], "2026-12-27T13:00:00Z");
+  eq([quietWk.audit.length, quietWk.update, quietWk.ws.meta?.placesReadOn?.square], [0, null, "2026-12-27"], "nothing new: no line, no Update, but the read is marked");
+  for (const mode of ["ask", "plan"] as const) {
+    const held = { ...w, controls: { ...(w.controls ?? {}), autonomy: mode } } as Workspace;
+    const r = placesWeek(held, [places[1]], ["square"], "2026-12-27T13:00:00Z");
+    eq([r.ws === held, r.update, placesUnattended(held)], [true, null, false], `under ${mode === "ask" ? "Ask me first" : "Plan first"} nothing changes by itself`);
+  }
+  eq(placesWeek(w, [places[1]], [], "2026-12-27T13:00:00Z").ws === w, true, "no app read: nothing changes");
+  const fl0 = w.stores!.find(s => s.id === "fl")!;
+  const shut = placesWeek(w, [], ["square"], "2026-12-27T13:00:00Z", [{ source: "Square", name: "Moonleaf Flushing", address: { line1: "41-28 Main St", city: "Flushing", state: "NY", zip: "11355", country: "US" } }]);
+  eq([shut.ws.stores!.find(s => s.id === "fl")!.closedApp?.source, shut.audit.some(a => /marks it closed/.test(a.action.en)), shut.update !== null, !!fl0.closedApp], ["Square", true, true, false], "a store Square marks closed is marked with nobody in the app, said in the timeline and the Update (item 117)");
 
   // Toast keeps a restaurant's address, phone and hours too (integrations places_read, places.ts toastInfoPlace): a
   // Toast restaurant's phone and hours fill the moment Toast connects, as Square's do

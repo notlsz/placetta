@@ -24,6 +24,7 @@ export const QUIET_HEADS = new Set([
   "stage",           // a stage already sent by stage.ts
   "carry-draft",     // an agency's request Odelia is answering from Documents: the card she puts up reaches them, not this
   "team",            // the week's new hires put on the staff lists (team.ts): Odelia reminds them herself
+  "places",          // the week's locations read from their apps (places.ts): what needs them waits on Stores
 ]);
 /** Filing stages that are Odelia's own progress. */
 const QUIET_STAGES = new Set(["in_progress", "submitted", "requested", "queued", "running", "sent"]);

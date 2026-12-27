@@ -242,6 +242,10 @@ jobs:
       # request is kept once and told to the team once (scripts/who-test.mjs)
       - name: Government, universities and nonprofits get an answer
         run: npm run test:who
+      # every license and renewal, and the report on the table: a paper is in the column of whoever has it, the year never
+      # passes a signature nobody gave, the pages turn as paper does, and the files on offer are real (scripts/does-test.mjs)
+      - name: The list and the report do what their sentences say
+        run: npm run test:does
       # no large line of text leaves one word alone, or cuts a Chinese word, at eleven widths (scripts/orphans.mjs)
       - name: No heading leaves a word alone on a line
         run: npm run test:orphans

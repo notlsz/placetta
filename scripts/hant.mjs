@@ -24,6 +24,9 @@ export const hantAfter = s => s.replace(/([0-9\uFF10-\uFF19一二三四五六七
   .replace(/([0-9\uFF10-\uFF19十百千万萬美港欧歐加澳日新台韩韓坡币幣]\s*)元后/g, "$1元後")
   // a visa or a signature (免簽, 落地簽, 要求簽證), never a label or a lot (標籤, 抽籤): OpenCC wrote 免籤 (2026-12-25)
   .replace(/(.?)籤(?=(.?))/g, (m, a, b) => /[標書抽牙竹便價藥木棉搖吊浮掛中靈詩]/.test(a) || (a === "求" && b !== "證") || /[詩筒文條]/.test(b) ? m : a + "簽");
+/** Who a Traditional page speaks to (the founder, 2026-12-27: "In chinese version yes. In traditional for hong kong and macau brands"): where the
+ *  Simplified one says China's brands, it says Hong Kong's and Macau's. The site's own pages only; the app shows a customer's words as they are. */
+export const BRANDS_OF = ["中國品牌", "港澳品牌"];
 /** The cn → tw converter from the site's own copy of OpenCC (site/vendor/opencc-cn2t.js). */
 export function toHant(s) {
   if (!CONV) {
@@ -33,7 +36,7 @@ export function toHant(s) {
     const OpenCC = sandbox.OpenCC ?? sandbox.module.exports;
     CONV = OpenCC.Converter({ from: "cn", to: "tw" });
   }
-  return hantAfter(CONV(s));
+  return hantAfter(CONV(s)).split(BRANDS_OF[0]).join(BRANDS_OF[1]);
 }
 
 /** A page's own script in Traditional characters (site/landing.js → site/landing.hant.js, for /zh-hant). The Traditional
