@@ -1782,11 +1782,9 @@ await forAll("cost: junk in the usage never makes a cost negative or not a numbe
 
 // The library: PROVED over every form it holds.
 forEvery("library: form ids are unique", [FORMS.map(f => f.id)], ids => new Set(ids).size === ids.length || `repeats: ${ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(", ")}`);
-// Two agency addresses are still http: Los Angeles County's public health site sends https back to http. Each was checked on 2026-12-03.
-// Named here so a third can't join them unseen: check it, switch it to https, delete its line.
-const HTTP_KNOWN = new Set(["lac-plan-check", "lac-health-permit"]);   // Los Angeles County's site answers on http only; the other two were switched to https on 2026-12-03
-forEvery("library: every form has its title, agency and filing line in both languages, and an https address (2 known http ones)", FORMS, f => (!!f.title.en && !!f.title.zh && !!f.agency.en && !!f.agency.zh && !!f.how.en && !!f.how.zh && (HTTP_KNOWN.has(f.id) ? /^http:\/\//.test(f.url) : /^https:\/\/[^\s]+$/.test(f.url))) || `${f.id}: ${f.url}`);
-forEvery("library: an official PDF is on https or is one of ours (2 known http ones)", FORMS.filter(f => f.pdf), f => (/^(https:\/\/|\/)/.test(f.pdf!) || HTTP_KNOWN.has(f.id)) || `${f.id}: ${f.pdf}`);
+// Every address is https since 2026-12-26: Los Angeles County's, the last two on http, open on admin.publichealth.lacounty.gov.
+forEvery("library: every form has its title, agency and filing line in both languages, and an https address", FORMS, f => (!!f.title.en && !!f.title.zh && !!f.agency.en && !!f.agency.zh && !!f.how.en && !!f.how.zh && /^https:\/\/[^\s]+$/.test(f.url)) || `${f.id}: ${f.url}`);
+forEvery("library: an official PDF is on https or is one of ours", FORMS.filter(f => f.pdf), f => /^(https:\/\/|\/)/.test(f.pdf!) || `${f.id}: ${f.pdf}`);
 forEvery("library: a form's lines have unique ids, and a pick-one line never lists a choice twice", FORMS.filter(f => f.fields?.length), f => { const ids = f.fields!.map(x => x.id); if (new Set(ids).size !== ids.length) return `${f.id}: line ${ids.find((x, i) => ids.indexOf(x) !== i)} twice`; const dup = f.fields!.find(x => x.options && new Set(x.options).size !== x.options.length); return !dup || `${f.id}.${dup.id}: a choice twice`; });
 
 // Documents: one entry per document, its earlier versions behind it (Dec 3, 2026: four copies of one SS-4 side by side).

@@ -3,7 +3,7 @@
    its source and the day it was read; the two lists are read from their sources' pages and composed without adding
    anything; only what touches a business is its to see; and the sample's stores and supply chain all land on the map.
    npm run test:map. */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { conflictsOn, next, programsOn, wars } from "./world-read.mjs";
 import { compose } from "../src/geo/world";
 import { NEAR_KM, countryOf, relevantWorld } from "../src/geo/relevant";
@@ -110,6 +110,10 @@ console.log("\n# World map: every state, every province, every city (Dec 19)");
   const cn = JSON.parse(readFileSync("public/data/admin1/CN.json", "utf8")) as { regions: { en: string; zh: string; rings: number[][][] }[] };
   ok(new Set(us.regions.map(r => r.code)).size === 51 && us.regions.some(r => r.code === "US-TX") && us.regions.some(r => r.code === "US-DC"), "the US outlines: 50 states and DC", us.regions.length);
   ok(cn.regions.some(r => r.en === "Sichuan" && /四川/.test(r.zh)) && cn.regions.length >= 30, "China's provinces, named in both languages", cn.regions.length);
+  // every country is where the map looks for it: its own file when the map says so, its first letter's when it doesn't
+  { const own = /OWN_REGIONS = "([A-Z ]+)"/.exec(readFileSync("src/WorldMap.tsx", "utf8"))![1].split(" "), at = (f: string) => JSON.parse(readFileSync(`public/data/admin1/${f}`, "utf8")) as { regions?: unknown[]; countries?: Record<string, unknown[]> };
+    const files = readdirSync("public/data/admin1"), big = files.filter(f => /^[A-Z]{2}\.json$/.test(f)).map(f => f.slice(0, 2)), small = files.filter(f => /^[a-z]\.json$/.test(f)).flatMap(f => Object.entries(at(f).countries ?? {}).map(([cc, r]) => [cc, f[0], r.length] as const));
+    ok(big.join() === own.join() && big.every(cc => at(`${cc}.json`).regions!.length) && small.every(([cc, k, n]) => cc[0].toLowerCase() === k && (n || cc === "UM" || cc === "VA") && !own.includes(cc)) && big.length + small.length === 240 && files.length === big.length + new Set(small.map(x => x[1])).size, "240 countries' outlines, each in the file the map asks for", [big.length, small.length, files.length]); }
   // d3-geo reads an outer ring clockwise; a ring wound the other way fills the whole world instead of the state
   const cw = (r: number[][]) => { let a = 0; for (let i = 0; i < r.length - 1; i++) a += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; return a <= 0; };
   ok([...us.regions, ...cn.regions].every(r => r.rings.every(cw)), "every outline is wound the way d3-geo draws it");

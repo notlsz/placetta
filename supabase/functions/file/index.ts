@@ -42,7 +42,7 @@ import {
 import { DEST, destFor, staleDestinations, TEAM_ONLY, type Dest } from "./destinations.ts";
 import { sendEmail as sendSystemEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
-import { reviewDue, asAgent, nameOnPaper, gloveUntilOn, GLOVE_FOR_HER, GLOVE_LATE, rerouteToGlove, weSaidWeFile, WHITE_GLOVE, whiteGlove, whiteGloveDue, whiteGloveLine,
+import { reviewDue, asAgent, MINE, mineNow, nameOnPaper, gloveUntilOn, GLOVE_FOR_HER, GLOVE_LATE, rerouteToGlove, weSaidWeFile, WHITE_GLOVE, whiteGlove, whiteGloveDue, whiteGloveLine,
   afterHold, askedToResubmit, type Bi, canFaxSignedFor, canMakeAccount, CHANNEL_SAID, check, DUPLICATE_REF, emailFor, envFrom, fallback, faxFailures, faxFile, faxTo, feeBlocks, type Filing,
   handBackDue, handoffPacket, waitForStart, hasLoginFor, holds, isForeign, type LogEntry, mailOutcome, mailTo, OWNER_REF, pick, type Refusal, refusalOf, sentByYou, signedCopy,
   TEACH_REFUSED, teachRefusal, teamApproved, whyYours, YOURS_REF, selfFileScope, workerOn, workerState,
@@ -185,6 +185,16 @@ async function toYou(f: Filing, why: Bi, opts: { check?: boolean; late?: boolean
     { ...(opts.expect ?? {}), channel: "team", agent_state: "needs_you", handoff_url: packet.link }));
 }
 const bi = (en: string, zh: string): Bi => ({ en, zh });
+
+/** "I'll send it now" (logic.ts mineNow): the owner takes back a filing a specialist hasn't started. The packet goes in
+    Documents, the app's fill button types the answers on the agency's page (src/fillPage.ts), and the specialist's task
+    is closed with it. Compare-and-set on the hand-off, so a specialist who starts at the same moment keeps it. */
+async function mine(f: Filing) {
+  if (!mineNow(f)) throw new HttpError("bad_request", "This filing isn't waiting for a specialist to start, so there is nothing to take over.", "这份申请并非在等待专员开始办理，无需接手。");
+  const v = await toYou(f, MINE, { late: true, expect: { expect_agent_state: "handoff" } });
+  await admin.from("team_tasks").update({ done_at: new Date().toISOString() }).eq("filing_id", f.id).eq("kind", "handoff").is("done_at", null);
+  return v;
+}
 
 /** Placetta sends it as the business's agent: the owner signed what's theirs in the one signup session (the pages are
     in payload.agent.signed), so nothing comes back to them. It goes to the team's queue: a named Placetta person sends
@@ -1473,8 +1483,8 @@ serve(async (req) => {
     const f = await loadFiling(ws, filingId);
     return await settled(() => teach(f, by));
   }
-  if (!["start", "resume", "signed", "kit", "kit_undo", "stop", "status", "undo", "send_now", "confirmation", "captcha_choice", "take_control", "reply"].includes(action)) {
-    throw new HttpError("bad_request", "action must be start, resume, signed, kit, kit_undo, stop, undo, send_now, confirmation, captcha_choice, take_control, reply, teach, status or worker.");
+  if (!["start", "resume", "signed", "kit", "kit_undo", "stop", "status", "undo", "send_now", "confirmation", "captcha_choice", "take_control", "reply", "mine"].includes(action)) {
+    throw new HttpError("bad_request", "action must be start, resume, signed, kit, kit_undo, stop, undo, send_now, confirmation, captcha_choice, take_control, reply, mine, teach, status or worker.");
   }
   // Sending, carrying on, and stopping are an owner's, as in the database (only owners approve or cancel filings);
   // any member can check on one.
@@ -1493,6 +1503,7 @@ serve(async (req) => {
     if (action === "undo") return undo(f, by);
     if (action === "send_now") return sendNow(f);
     if (action === "take_control") return takeControl(f, by, body.at);
+    if (action === "mine") return mine(f);
     if (action === "captcha_choice") {
       if (body.choice === TEAM_MONTH) return captchaChoose(f, "team", req, by, user.id, true);
       if (!isChoice(body.choice)) throw new HttpError("bad_request", "choice must be ask, me, team, route or team_month.");

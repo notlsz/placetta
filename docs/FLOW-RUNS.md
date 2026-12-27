@@ -34,10 +34,10 @@ which names each schedule GitHub has left unstarted for three of its periods. La
 
 A walk in a browser is CI's walk only on CI's browser (2026-12-12): the nightly walk uses worker/filer's playwright-core
 and its Chromium, and a step failed there three nights while every re-walk passed on a newer one. Before
-`npm run test:qa:sample`, `test:abroad` or any re-walk of a nightly failure: `npm ci --prefix worker/filer`, then
-`cd worker/filer && node node_modules/playwright-core/cli.js install chromium` (into a folder named by
-`PLAYWRIGHT_BROWSERS_PATH` when the default one is another version's). The QA walk's first line says which Chromium
-it started and whether it is CI's.
+`npm run test:qa:sample`, `test:abroad` or any re-walk of a nightly failure: `. scripts/like-github.sh`, which gives that
+shell GitHub's Chromium and GitHub's fonts (`scripts/push.sh` does it by itself). The browser alone isn't enough: on
+2026-12-26 a red check passed in CI's Chromium and failed here only with CI's fonts. The QA walk's first line says which
+Chromium it started and whether it is CI's.
 
 ## Around the clock (the founder, 2026-12-05)
 

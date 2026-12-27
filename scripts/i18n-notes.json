@@ -28,5 +28,13 @@
  "Where can we all go?": "Asked by friends with different passports: which countries none of them needs a visa for.",
  "The Back Office": "The office work behind a shop.",
  "Hand them your phone.": "The worker hands the inspector their own phone, which shows the shop's papers.",
- "Clear the exits.": "Move away whatever stands in front of the ways out."
+ "Clear the exits.": "Move away whatever stands in front of the ways out.",
+ "Your team reads {0} files twice a year. That is {1} hours.": "Each year {0} applications have to be read a second time, because the applicant sent them in with something missing. Not \"two times a year\".",
+ "The 90-day pilot pays for itself once {0} files don't come back. {1} come back to you in 90 days.": "Files are applications. One that comes back was sent back to the applicant to be corrected and has to be read again. Today {1} do in 90 days; the pilot has paid for itself when {0} fewer do.",
+ "Page review": "A service for a government office: Placetta reads the office's own public web pages, checklists and forms and reports what applicants can't find there.",
+ "Does it connect to our permitting system?": "Asked by a city's staff: \"our\" is the city's.",
+ "Write to": "The start of a sentence; an email address follows it.",
+ "Please write to": "The start of a sentence; an email address follows it.",
+ "Not included": "A label: what the price of a trademark doesn't cover.",
+ "You keep": "A label beside an amount: the money that stays with the reader, because Placetta costs less than an expediter. Not to continue, and not to pay."
 }

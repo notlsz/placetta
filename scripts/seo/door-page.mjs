@@ -95,7 +95,7 @@ export function doorBody(l, lang) {
   const t = T[l], zh = l === "zh";
   return `<section class="pl pl-hero dg-hero"><div class="gv-w pl-hero-in">
 <div class="pl-tx"><h1>${t.h1}</h1><p class="gv-lead">${t.lead}</p><p class="dg-go"><a class="gv-btn" href="#make" data-track="door_hero">${t.make}</a><a class="gv-btn gv-ghost" href="#who">${t.see}</a></p></div>
-<figure class="sc sc-shop" data-scene="shop"><div class="sc-box" style="--w:1320;--h:1100"><img class="sc-img" src="${DOOR_PIC.src}" srcset="${DOOR_PIC.set}" sizes="${DOOR_PIC.sizes}" alt="${t.art}" width="1320" height="1100" fetchpriority="high" decoding="async"><p class="sc-sign" aria-hidden="true"><b>${t.store}</b></p><p class="dg-says dg-they" lang="en" aria-hidden="true">${t.they}</p><p class="dg-says dg-we" aria-hidden="true"><span lang="en">${esc(HI.en)}</span>${zh ? `<small>${esc(HI.zh)}</small>` : ""}</p></div></figure>
+<figure class="sc sc-shop" data-scene="shop"><div class="sc-box" style="--w:1320;--h:1100"><img class="sc-img" src="${DOOR_PIC.src}" srcset="${DOOR_PIC.set}" sizes="${DOOR_PIC.sizes}" alt="${t.art}" width="1320" height="1100" fetchpriority="high" decoding="async"><p class="sc-sign" aria-hidden="true"><b>${t.store}</b></p><p class="dg-says dg-they" lang="en" dir="ltr" aria-hidden="true">${t.they}</p><p class="dg-says dg-we" dir="ltr" aria-hidden="true"><span lang="en">${esc(HI.en)}</span>${zh ? `<small>${esc(HI.zh)}</small>` : ""}</p></div></figure>
 <ul class="gv-proof pl-proof">${t.proof.map(x => `<li>${OK}<span>${x}</span></li>`).join("")}</ul>
 </div></section>
 <section class="gv-sec pl dg-whos" id="who"><div class="gv-w dg-try">
@@ -130,9 +130,10 @@ html[lang^="zh"] .gv .dg-hero h1{font-size:clamp(34px,9.6vw,58px);line-height:1.
 .gv .dg-says{position:absolute;box-sizing:border-box;padding:12px 16px 13px;border-radius:18px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(20,20,19,.05),0 12px 30px rgba(20,28,46,.17);font-size:14.5px;line-height:20px;font-weight:500;color:var(--fg)}
 .gv .dg-we{background:#1B3FC4;color:#FFFFFF}
 .dg-we small{display:block;margin-top:5px;font-size:13px;line-height:19px;font-weight:400;color:rgba(255,255,255,.88)}
-.dg-they{left:-1%;top:17%;width:29%;min-width:142px;border-bottom-right-radius:5px!important}
-.dg-we{left:57%;top:25.5%;width:40%;min-width:196px;border-bottom-left-radius:5px!important}
-@media (max-width:519px){.gv .dg-says{padding:9px 12px 10px;border-radius:15px;font-size:12.5px;line-height:17px}.dg-we small{font-size:11.5px;line-height:16px}.dg-they{left:0;top:3%;min-width:122px}.dg-we{left:auto;right:1%;top:66%;width:52%;min-width:186px;border-bottom-left-radius:15px!important;border-top-left-radius:5px!important}}
+/* who says it is where they stand in the picture: placed with inset and in the line's own direction, which a page in Arabic doesn't turn around */
+.dg-they{inset:17% auto auto 1.5%;width:29%;min-width:142px;border-end-end-radius:5px!important}
+.dg-we{inset:25.5% auto auto 57%;width:40%;min-width:196px;border-end-start-radius:5px!important}
+@media (max-width:519px){.gv .dg-says{padding:9px 12px 10px;border-radius:15px;font-size:12.5px;line-height:17px}.dg-we small{font-size:11.5px;line-height:16px}.dg-they{inset:3% auto auto 0;min-width:122px}.dg-we{inset:66% 1% auto auto;width:52%;min-width:186px;border-end-start-radius:15px!important;border-start-start-radius:5px!important}}
 @media (prefers-reduced-motion:no-preference){.sc-on .dg-they{animation:sc-pop .5s cubic-bezier(.2,1.4,.4,1) both .5s}.sc-on .dg-we{animation:sc-pop .5s cubic-bezier(.2,1.4,.4,1) both 1.25s}}
 /* a heading and its one line */
 .dg-head{display:grid;gap:12px;margin-bottom:36px}

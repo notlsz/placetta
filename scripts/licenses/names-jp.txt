@@ -1,0 +1,193 @@
+# Japan's survey id|the license in English (scripts/licenses/asia.py); the official name is the survey's own
+57095|Import declaration (customs)
+33627|Vehicle ownership transfer registration
+33625|New vehicle registration
+2850|Road use permit (events, works, filming)
+47010|Notification of importing food
+33797|Notification of exporting or dismantling a vehicle
+57218|Tax payment certificate
+12903|Notification by an organization that employs foreign residents
+2844|Permit to drive on a closed road
+2854|Parking space notification for a light vehicle
+57521|Notification of opening a payroll office
+221410|Suspicious transaction report
+35790|Temporary vehicle operation permit
+57275|Notification of opening or closing a sole proprietorship
+P24008812|Microchip registration for a dog or cat
+33956|Special vehicle passage permit (oversize or overweight)
+33404|Port entry and departure notification
+57269|Approval to file a blue return (income tax)
+12632|Notification of installed fire equipment
+P24010116|Registration as a qualified invoice issuer (consumption tax)
+28800|Notification of construction that must be recycled
+52916|Notification of employing a foreign worker
+57474|Notification of a new tax address
+15676|Import notification for animals and products under quarantine
+18553|Import inspection of animals and products under quarantine
+25685|Renewable energy business plan certification
+2847|Permit to carry an oversize load
+57519|Approval to pay withholding tax twice a year
+57477|Notification of setting up a company (tax office)
+57442|Approval to file a blue return (corporation tax)
+DP24105270|Corporate number
+222352|Food export certificate issued by a ministry
+35783|Long-life quality housing certification
+21082|Trademark application
+57227|Choosing the simplified consumption tax system
+DP24105146|Tax agent notification (income tax)
+57229|Notification of becoming a consumption tax payer
+52938|Employment insurance office registration
+43556|Septic tank (johkasou) installation notification
+56742|Approval to store foreign goods in a bonded area
+49337|Appointment of a health officer
+50798|Notification to market medicines, quasi-drugs, cosmetics or medical devices
+DP24100575|Approval to fly a drone
+222354|Food export certificate issued by a prefecture
+219273|Safety rules for business electrical facilities
+DP24100574|Permit to fly a drone
+P24005491|Farmland transfer permit
+11124|Radio station license
+DP24100934|Drone registration
+117659|Permit to buy farmland for another use
+1898|Secondhand dealer permit
+49657|Appointment of an industrial doctor
+17484|Notification of buying farmland for another use in an urban area
+33952|Road occupancy permit (companies)
+57589|Appointment of a liquor sales manager
+114053|Export quarantine certificate
+15679|Notification of importing a dog or cat
+114492|Appointment of a chief mechanic
+21068|Design registration application
+23110|Notification of chemicals made or imported
+7900|Manufacturer code for food labels
+15675|Notification of importing animals
+36270|Registration of rental housing for people who need support
+57327|Notification of how a liquor container is labeled
+15677|Import quarantine certificate
+P24008955|Notification of a land purchase
+11187|Radio station opening notification
+33749|Appointment of a trucking operations manager
+49285|Appointment of a safety officer
+57221|Choosing to pay consumption tax
+112187|Notification as a telecom sales agent
+35796|Dealer plate permit for moving unregistered vehicles
+118080|Business continuity plan certification
+47195|Notification of opening a beauty salon
+49600|Permit to pay below the minimum wage
+51188|Notification of making medicines or cosmetics for export
+DP24109744|Notification of a small electrical facility (solar and similar)
+48681|Designation as an insurance medical institution
+11176|Blanket registration of radio stations
+7899|Notification of a food with function claims
+2131|Notification of opening a late-night bar
+56728|Permit to keep foreign goods outside a bonded area
+44485|Registration of an endangered species specimen
+3565|Securities registration statement
+110006|Hotel and inn business permit
+57246|Permit for a tax-free shop
+P24014355|Private lodging (minpaku) notification
+22725|Export approval for controlled goods
+111840|Adult entertainment and amusement business permit
+57234|Notification of a new company that owes consumption tax
+21049|Utility model application
+55764|Tobacco retail permit
+36033|Permit to carry paying passengers in a private vehicle
+22729|Import approval for restricted goods
+33521|Permit for an event in a port
+34641|Road occupancy permit
+P24014065|Notification of a food recall
+112221|Permit for high-frequency equipment
+26559|Business innovation plan approval
+50797|Marketing approval for medicines, quasi-drugs, cosmetics or medical devices
+52744|Paid employment agency license
+26958|International trademark application (Madrid)
+28809|Demolition contractor registration
+P24004789|First-class architect license
+49250|Crane installation notification
+54568|Prior notification of foreign direct investment
+49227|Elevator installation notification
+26557|Certification as a business innovation adviser
+36045|Permit to rent out private vehicles (car rental)
+49368|Exemption from dismissal notice pay
+40774|Special zone private lodging certification
+43962|Permit to keep an invasive species
+11175|Radio station registration
+2867|Permit to tow beyond the limit
+18122|Notification as a pet food maker or importer
+22728|Import quota and approval
+25403|Notification as a maker or importer of electrical appliances
+52920|Worker dispatch (temp agency) license
+48382|Designation as a home-visit nursing provider
+16468|Permit to build or convert a fishing boat
+11719|Telecommunications business notification
+47245|Notification of opening a barber shop
+19402|Notification of rice imported
+36639|Registration as a private lodging manager
+DP24100938|Notification of flying a drone without remote ID
+2117|Notification of opening an adult entertainment business without premises
+40051|Setting up a nonprofit corporation (NPO)
+56734|Permit to handle goods in a designated bonded area
+56735|Permit to handle goods in a bonded storage area
+1908|Security company certification
+1949|Notification of opening a detective agency
+43929|Registration as an animal business (pet shop, boarding, grooming)
+43937|Permit to keep a dangerous animal
+46795|Notification of opening a laundry or dry cleaner
+47216|Notification of a laundry pickup shop
+46854|Theater and cinema permit
+1883|Pawnshop permit
+28209|Warehouse business registration
+28765|Construction business license
+28821|Real estate broker license
+33802|Trucking company permit
+35933|Passenger transport (taxi, bus) permit
+28231|Class 1 freight forwarder registration
+28240|Class 2 freight forwarder permit
+50769|License to manufacture medicines, quasi-drugs or cosmetics
+50803|License to market medicines, quasi-drugs, cosmetics or medical devices
+50378|Medical device repair license
+50393|Registration of a foreign medical device manufacturer
+5855|Money lender registration
+4601|Registration as a third-party prepaid payment issuer
+4603|Notification of issuing prepaid vouchers for your own shops
+4829|Funds transfer service registration
+50979|Registration to make, import or sell poisonous substances
+18641|Pesticide registration
+16105|Notification as a pesticide seller
+18680|Fertilizer registration
+16108|Notification of selling fertilizer
+18606|Notification as a feed maker
+18607|Notification as a feed seller
+55760|Tobacco wholesale registration
+55756|Registration as a tobacco importer
+12600|Permit for a fuel or hazardous materials facility
+45264|Permit to open a long-term care health facility
+47819|Notification of opening a clinic
+7825|Permit for a special dietary use label
+29095|Condominium management company registration
+220035|Real estate specified joint enterprise permit
+57292|Liquor manufacturing license
+57294|Liquor sales license
+2402|Late-night entertainment restaurant permit (nightclub)
+33331|Travel agency registration
+51146|Pharmacy opening permit
+44186|Industrial waste collection and transport license
+44187|Industrial waste disposal license
+44107|General waste collection and transport license
+43096|Hot spring use permit
+110015|Public bathhouse permit
+108538|Notification of a Specified Skilled Worker contract
+51729|New workplace registration for health insurance and pension
+49798|Agreement on overtime and work on days off (Article 36 agreement)
+12594|Appointment of a fire prevention manager
+25531|Electrical contractor registration
+45080|Designation as a home-visit care provider
+45052|Designation as a day care provider for the elderly
+119217|Permit to open a nursery (hoikusho)
+120795|Food export plan certification
+29518|Notification of a public parking lot
+122507|Registration of a card merchant acquirer
+122506|Registration of a credit card or installment business
+52747|Free employment agency license
+14773|Permit to open a specialized training college
+47763|Notification of a visiting massage practice outside your area

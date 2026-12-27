@@ -277,3 +277,14 @@ notary or an in-person visit. Odelia names those at the start of a job and hands
   (`worker/filer/test/worlds.ts`): 15 of 36 exact at first, 90 of 90 unseen ones after, 89 again by a second business. Two
   approved lines that say the same (the owner is also the contact; two dates in one month) are told apart by the question
   each box asks (`mold.ts` `whichLine`), and where it can't be told the next business is asked, never guessed for.
+- 2026-12-26 (the founder: "for each document filled, make odelia self improve"): agencies' PDFs have templates now, the way
+  portals have recorded skills. Every filled copy an owner approves says what each box of that form is for; the next business
+  starts from it, a new edition keeps the boxes that still say the same, and the words help forms nobody filed
+  (`src/forms/formMold.ts`, `supabase/migrations/20261226210000_form_molds.sql`, docs/NEW-FORMS.md "Templates"). Measured on
+  86 forms: the third business to file a form has 80.5% of what it already told us written, 99.3% of it right, against 36.8%
+  and 93.1% before. `form_maps`, which this replaces, had learned nothing in nine days: it kept a box only when her own reader
+  had read it and the model remembered to say the owner agreed. Two faults in the reader itself came up on the way
+  (docs/LESSONS.md, 2026-12-26).
+- 2026-12-26 (later): a license the library doesn't hold line by line is asked what its kind asks (`src/forms/asks.ts`, 1,120 of
+  1,236 such forms), and 50,604 more can be looked up by name from their governments' own lists and carried to the same end
+  (docs/LICENSE-PAGES.md). Each one a business files makes a template like any other's, so the list gets better where it's used.

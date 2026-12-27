@@ -29,6 +29,8 @@ site/beam.js
 # The copy in the repo does nothing for search: the deploy builds the pages people and crawlers read.
 site/guides/
 site/stores-check.js
+site/fill-kit.js
+site/fill-page.js
 site/email-check.js
 site/qr.js
 site/delaware.js
@@ -41,6 +43,7 @@ site/where.txt
 site/flag.js
 site/desk.js
 site/desk-pdf.js
+site/any.js
 dist-single/
 leads/
 .claude/worktrees/
@@ -79,3 +82,4 @@ supabase/functions/i18n/catalog.json
 .wrangler/
 dist-extension/
 forms-fresh.json
+forms-links.json

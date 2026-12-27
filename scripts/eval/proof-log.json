@@ -26192,5 +26192,25 @@
   "found": true,
   "sha256": "e4bbe41338973d7b",
   "context": " register online on this page, find information on renewing an alcohol license. the alcohol renewal season begins the first business day of september thru december 31st of each year. renew your license online at the georgia tax center renew before november 1 to "
+ },
+ {
+  "id": "dekalb-plan-review",
+  "read": "https://dekalbpublichealth.com/environmental-health/food-safety/opening-a-fixed-non-mobile-food-service-operation/",
+  "quote": "notify us at least 30 days prior to changing ownership or beginning construction on a new facility.",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "868c92c5aba81b09",
+  "context": "ice operation, the georgia food services rules and regulations require that you notify us at least 30 days prior to changing ownership or beginning construction on a new facility. step 1 complete the food service permit application linked here: food service a"
+ },
+ {
+  "id": "dekalb-food-permit",
+  "read": "https://dekalbpublichealth.com/environmental-health/food-safety/opening-a-fixed-non-mobile-food-service-operation/",
+  "quote": "Once the facility passes the permitting inspection, the food service permit will be emailed to the address on file.",
+  "checked": "2026-12-26",
+  "method": "curl",
+  "found": true,
+  "sha256": "868c92c5aba81b09",
+  "context": " occupancy has been submitted. the facility is ready to pass inspection. step 7 once the facility passes the permitting inspection, the food service permit will be emailed to the address on file. step 8 please obtain a business license within your local municipality. within "
  }
 ]

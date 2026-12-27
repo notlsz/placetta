@@ -123,6 +123,16 @@ for (const [path, lang, html] of [["/door", "en", "en"], ["/zh/door", "zh", "zh-
   await c.close();
 }
 
+/* 4b. on a phone, a long name and a long address stand whole in their blanks; and again with letters drawn wider than they
+   measure, as a screen that puts each on whole pixels draws them (docs/LESSONS.md, 2026-12-26) */
+for (const path of ["/door", "/zh/door"]) {
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" }), p = await c.newPage(), off = []; await p.goto(BASE + path); await p.waitForSelector(".dm-sign"); await p.waitForTimeout(400);
+  for (const wide of [false, true]) { if (wide) await p.addStyleTag({ content: ".bk .bk-b input{letter-spacing:.34px!important}" });
+    for (const [k, v] of [["shop", "The Golden Pavilion Dumpling House"], ["address", "1234 Martin Luther King Blvd, Los Angeles, CA 90012"], ["who-0", "Wilhelmina Alexandrina"], ["tel-0", "4085550199"]]) { await p.fill(`[name="${k}"]`, v); await p.locator(`[name="${k}"]`).blur(); } await p.waitForTimeout(150);
+    off.push(...await p.evaluate(wide => [...document.querySelectorAll(".bk-b input")].filter(i => i.scrollWidth > i.clientWidth || parseFloat(getComputedStyle(i).fontSize) < 8.9).map(i => [wide ? "wider letters" : "", i.name, getComputedStyle(i).fontSize, i.scrollWidth, i.clientWidth]), wide)); }
+  ok(!off.length, `${path}: on a phone a long name and a long address stand whole in their blanks`, JSON.stringify(off)); await c.close();
+}
+
 /* 5. on the homepage */
 for (const [path, w, h, lang] of [["/", 1280, 800, "en"], ["/zh", 390, 844, "zh-Hans"], ["/zh-hant", 390, 844, "zh-Hant"]]) {
   const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, reducedMotion: "reduce" }), p = await c.newPage(), asked = [], errs = []; p.on("request", q => asked.push(new URL(q.url()).pathname)); p.on("pageerror", e => errs.push(String(e).slice(0, 200)));

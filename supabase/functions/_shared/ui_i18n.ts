@@ -45,16 +45,42 @@ const SAME = [
   "911 is the emergency number in the United States, where the reader is: it stays 911, never another country's number.",
 ].join(" ");
 
-const placed = (batch: [string, unknown][], about?: (key: string) => About) =>
-  about ? Object.fromEntries(batch.map(([k]) => [k, about(k)]).filter((x): x is [string, NonNullable<About>] => !!x[1])) : {};
+/** The first words of a line. An answer gives them back before its translation, so one written down beside the wrong line is seen. */
+const opening = (t: string) => t.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").slice(0, 3).join(" ");
+const opens = (src: string, said: unknown) => { const a = opening(src), b = typeof said === "string" ? opening(said) : ""; return a === b || (!!b && (a.startsWith(b) || b.startsWith(a))); };
 
-/** The request for one batch: a system prompt and the templates as a JSON object, key to English. With `about`, where
- *  each line stands follows, so a headline cut in two or a word with two meanings is read as it is meant. */
+/** Who reads a page, which decides how they are spoken to: a city is no company, and the staff of a shop aren't its owner. */
+const READERS: Record<string, string> = {
+  "/": "owners and brands opening stores in the United States", "/inspect": "anyone, playing a game as the inspector of a restaurant's kitchen",
+  "/door": "the owner of a shop; what the phone says is read by whoever is on shift", "/plan": "someone about to open a business", "/start": "an owner choosing the store plan",
+  "/visas": "travelers who need a visa", "/government": "people who work for a city, a county or a state: your team, your office and our permitting system are a government office's, never a company's",
+  "/universities": "people who run a university's shops and offices, and founders on campus", "/nonprofits": "people who run a nonprofit, a charity or an NGO: your organization, never your company",
+  "/together": "friends planning a trip", "/partners": "accountants, brokers, landlords and advisers whose clients open stores",
+};
+/** Where the lines of a batch stand, by the numbers they are given: the page each run is on, the notes, and for a short line what is beside
+ *  it on its page and not beside it here. Lines that are next to each other here say so by themselves. */
+function placed(batch: [string, string][], about?: (key: string) => About): Record<string, unknown> {
+  const pages: Record<string, string> = {}, notes: Record<string, string> = {}, beside: Record<string, { before?: string; after?: string }> = {}; let run: { on: string; from: number } | null = null;
+  const end = (to: number) => { if (run) pages[run.from === to ? `${to}` : `${run.from}-${to}`] = run.on + (READERS[run.on] ? `, read by ${READERS[run.on]}` : ""); run = null; };
+  batch.forEach(([k, en], i) => {
+    const a = about?.(k), n = i + 1; if (run && run.on !== a?.on) end(i); if (a?.on && !run) run = { on: a.on, from: n }; if (a?.note) notes[n] = a.note;
+    if (!a || en.length >= 40) return; const near = (t: string | undefined, by: [string, string] | undefined) => t && !by?.[1].startsWith(t) ? t : "", before = near(a.before, batch[i - 1]), after = near(a.after, batch[i + 1]);
+    if (before || after) beside[n] = { ...(before ? { before } : {}), ...(after ? { after } : {}) };
+  });
+  end(batch.length); return Object.fromEntries(Object.entries({ pages, notes, beside }).filter(([, v]) => Object.keys(v).length));
+}
+const STANDS = "\n\nWhere they stand (not to be translated):\n";
+const ORDER = "The lines are numbered in the order they stand on the website, so the lines around one tell you what it means.";
+const PLACES = "After the lines comes the page each run of numbers is on and who reads it, notes on what some lines mean, and what stands beside a few of them on the page without being in the list. Use that part; never translate it.";
+
+/** The request for one batch: a system prompt and the lines as a JSON object, their number to the English. They were given under their
+ *  twelve-letter keys, with the words of the lines beside them, until one line in a hundred came back with the words of the line beside it
+ *  ("Ready before the first sale." in French as the sentence under it; docs/LESSONS.md, 2026-12-27). */
 export function translateRequest(lang: string, batch: [string, string][], about?: (key: string) => About): { system: string; user: string } {
   const name = UI_LANGS[lang], where = placed(batch, about), some = Object.keys(where).length > 0;
   const system = [
-    `You translate the website and the user interface of Placetta, a compliance product that gets businesses their licenses, permits and filings with government agencies. Translate every value into ${name}.`,
-    `Write every value in ${name} only, in its own script. Place names (Chinese cities and provinces included) are written the way ${name} writes them, never in Chinese characters${lang === "ja-JP" ? " unless Japanese writes them so" : ""}.`,
+    `You translate the website and the user interface of Placetta, a compliance product that gets businesses their licenses, permits and filings with government agencies. Translate every line into ${name}.`,
+    `Write every line in ${name} only, in its own script. Place names (Chinese cities and provinces included) are written the way ${name} writes them, never in Chinese characters${lang === "ja-JP" ? " unless Japanese writes them so" : ""}.`,
     "These are buttons, menu items, labels, headings, short notes and sentences on screen. Write what a native product writer for that market would put there: short, plain, natural, polite and professional, the way the best local apps and government portals word it. Buttons and menu items stay short (a verb or a noun, as that language's apps do).",
     SAME,
     `What these words mean here: ${WORDS}.`,
@@ -62,23 +88,25 @@ export function translateRequest(lang: string, batch: [string, string][], about?
     "Placeholders like {0}, {1} stand for a number, a date or a name: keep every one exactly as written, once each, placed where that language's grammar needs it.",
     `Keep unchanged: ${KEEP}.`,
     "Keep the punctuation conventions of that language. Never add quotes, notes, explanations or markdown.",
-    ...(some ? ["After the lines comes where some of them stand: the page, the line right before, the line right after, a note on what is meant. Never translate that part; use it. Lines that follow each other may be one headline cut in two: translate each half so that they read as one, in that order."] : []),
-    'Answer with one JSON object only: the same keys, each with its translation as a string. Example: {"k1": "…", "k2": "…"}',
+    `${ORDER} Translate each line by itself: everything it says, and nothing the line beside it says. A headline can be cut into two lines; each translation is still that half alone.`,
+    ...(some ? [PLACES] : []),
+    'Answer with one JSON object only: for every number, the first three words of its English line, then its translation. Example: {"1": ["Save your plan", "…"], "2": ["Close", "…"]}',
   ].join("\n");
-  return { system, user: JSON.stringify(Object.fromEntries(batch)) + (some ? `\n\nWhere they stand (not to be translated):\n${JSON.stringify(where)}` : "") };
+  return { system, user: JSON.stringify(Object.fromEntries(batch.map(([, en], i) => [i + 1, en]))) + (some ? STANDS + JSON.stringify(where) : "") };
 }
 
 /** The request that has a second model read a batch again beside the English: it answers only with the lines to change. */
 export function proofRequest(lang: string, batch: [string, string][], got: Record<string, string>, about?: (key: string) => About): { system: string; user: string } {
-  const name = UI_LANGS[lang];
+  const name = UI_LANGS[lang], own = name.replace(/ (as written|\().*$/, ""), where = placed(batch, about), some = Object.keys(where).length > 0;
   const system = [
-    `You are a native ${name} editor. You check the website of Placetta, a compliance product that gets businesses their licenses, permits and filings with government agencies, before it is published. For each key you get the English (en), its ${name} translation (tr), and where the line stands: its page (on), the line right before (before), the line right after (after), a note on what is meant (note).`,
+    `You are a native ${own} editor. You check the website of Placetta, a compliance product that gets businesses their licenses, permits and filings with government agencies, before it is published. Each number holds an English line (en) and its ${name} translation (tr). ${ORDER}`,
+    ...(some ? [PLACES] : []),
     `${SAME} What these words mean here: ${WORDS}.`,
-    `Change a line when it says something else than the English, when a reader could misunderstand it, when two halves of a headline don't read as one in that order, or when no ${name} company would write it that way. Leave a good line alone, even if you would have worded it differently.`,
+    `First see that each translation is of its own English: a line is sometimes given the words of the line beside it. Then change a line when it says something else than its English, when a reader could misunderstand it, or when no ${own}-speaking company would write it that way. A corrected line says what its own English says, all of it and nothing more; never move words from one line to another. Leave a good line alone, even if you would have worded it differently.`,
     `Placeholders like {0}, {1} stay, once each. Keep unchanged: ${KEEP}.`,
-    `Answer with one JSON object only: the keys of the lines you changed, each with the whole corrected line in ${name}. When every line is right, answer {}.`,
+    `Answer with one JSON object only: for each line you changed, its number, the first three words of its English, then the whole corrected line in ${name}. Example: {"7": ["Every license a", "…"]}. When every line is right, answer {}.`,
   ].join("\n");
-  return { system, user: JSON.stringify(Object.fromEntries(batch.filter(([k]) => got[k]).map(([k, en]) => [k, { en, tr: got[k], ...about?.(k) }]))) };
+  return { system, user: JSON.stringify(Object.fromEntries(batch.map(([k, en], i) => [i + 1, { en, tr: got[k] }]))) + (some ? STANDS + JSON.stringify(where) : "") };
 }
 
 export const BATCH = 60;
@@ -96,6 +124,11 @@ export function batchesOf(lang: string, items: [string, string][]): [string, str
   if (cur.length) out.push(cur);
   return out;
 }
+
+/** The lines asked for again, twelve at a time at most and never two that stand near each other: a line can't have the words of one that
+ *  isn't there. Four batches or five for the sixty a call brings (scripts/i18n-warm.mjs), as many as any other call: the models are the ones
+ *  Odelia talks to customers with, and they come first. */
+export const apart = (items: [string, string][]): [string, string][][] => { const n = Math.max(Math.ceil(items.length / 12), Math.min(items.length, 4)); return Array.from({ length: n }, (_, b) => items.filter((_, i) => i % n === b)); };
 
 const slots = (s: string) => (s.match(/\{\d+\}/g) ?? []).sort().join(",");
 
@@ -138,8 +171,23 @@ const PER: Record<string, RegExp> = {
 export const samePeriod = (src: string, t: string, lang?: string): boolean =>
   !/\$\s?\d/.test(src) || /\b(months?|mo|years?|yrs?|annual|annually|monthly|yearly|weeks?|days?|hours?)\b/i.test(src) || !(lang && PER[lang]?.test(t));
 
+/** Names that stay as they are in every script, and those that do in a Latin one, in Japanese and in Korean. */
+const SAID = /(?<![A-Za-z0-9])(?:EIN|OSHA|USPTO|CDTFA|TTB|W-9|I-9|SS-4|SAML|SCIM|CARB|CFIUS)/g, SAID_LATIN = /(?<![A-Za-z0-9])(?:EIN|OSHA|USPTO|CDTFA|TTB|W-9|I-9|SS-4|SAML|SCIM|CARB|CFIUS|FDA|Placett?a|Odelia|TikTok|QuickBooks|Stripe|Google|Microsoft|WhatsApp|WeChat|Slack|Shopify|NVIDIA|Intuit)/g;
+const KEEPS = (lang: string) => LATIN.has(lang) || lang === "ja-JP" || lang === "ko-KR";
+/** Of the names in an English line at least one is in its translation. Where none is, it is another line's (or the name is misspelled:
+ *  "Pletta", in Japanese). A name on its own may be written in the language's letters. site/locale.js keeps to the same rule, and to the next. */
+export function sameNames(src: string, t: string, lang: string): boolean {
+  if (src.length < 20) return true; const list = KEEPS(lang) ? SAID_LATIN : SAID, names = (x: string) => (x.match(list) ?? []).map(n => n.replace(/^Placetta/, "Placeta")), of = names(src.replace(/Intuit(?=[a-z])/g, "")), has = new Set(names(t)); return !of.length || of.some(n => has.has(n));
+}
+/** A translation is about as long as its English, within what nearly every one of the 110,000 kept in 32 languages is. A third of the length,
+ *  or twice it and a line more, is another line's words. */
+export function sameSize(src: string, t: string, lang: string): boolean {
+  const n = (x: string) => [...x.replace(/\{\d+\}/g, "").replace(/\s+/g, " ").trim()].length, a = n(src), b = n(t), [least, most, more] = lang === "ja-JP" || lang === "ko-KR" ? [.12, .95, 24] : lang === "am" ? [.25, 1.4, 36] : [.38, 1.9, 45];
+  return b <= a * most + more && (a < 30 || b >= a * least);
+}
+
 /** A translation is kept only when it is a string, isn't empty or far too long, has exactly the source's placeholders and
- *  every one of its numbers, names no price a month where the English names none,
+ *  every one of its numbers, keeps the names in it and about its length, names no price a month where the English names none,
  *  carries no markup or quoting the model added, and is written in the language's own script: no Chinese characters
  *  the English didn't have (Japanese aside), and for a language with its own script, some of it unless the value is
  *  the source kept as it is (a name). */
@@ -151,20 +199,38 @@ export function acceptable(src: string, out: unknown, lang?: string): out is str
   if (!t || t.length > src.length * 4 + 40) return false;
   if (slots(t) !== slots(src)) return false;
   if (!sameNumbers(src, t) || !samePeriod(src, t, lang)) return false;
+  if (lang && (!sameNames(src, t, lang) || !sameSize(src, t, lang))) return false;
   if (/[<>]/.test(t) && !/[<>]/.test(src)) return false;
   if (/^```|^["“«].*["”»]$/.test(t) && !/^["“«]/.test(src)) return false;
   return true;
 }
 
-/** The model's answer as key to translation, each checked against its source; anything else is dropped. */
-export function readAnswer(text: string, batch: [string, string][], lang?: string): Record<string, string> {
+/** Two lines that say different things in English and came back in the very same words: one has the other's. The one they fit is kept, and the
+ *  other is asked for again, without it. */
+export function distinct(got: Record<string, string>, batch: [string, string][], lang = ""): Record<string, string> {
+  const by = new Map<string, [string, string][]>(), out = { ...got }, usual = lang === "ja-JP" || lang === "ko-KR" ? 0.48 : lang === "am" ? 0.68 : 1.15;
+  for (const [k, src] of batch) if (got[k]) { const t = got[k].toLowerCase(); by.set(t, [...(by.get(t) ?? []), [k, src]]); }
+  const stems = (x: string) => new Set((x.toLowerCase().match(/[a-z]{3,}/g) ?? []).map(w => w.slice(0, 5))), off = ([k, src]: [string, string]) => Math.abs(Math.log(got[k].length / (src.length * usual)));
+  for (const same of by.values()) {
+    const best = same.reduce((a, b) => (off(b) < off(a) ? b : a)), says = stems(best[1]);
+    for (const one of same) { const l = [one[1].length, best[1].length]; if (one !== best && Math.max(...l) >= 30 && (Math.max(...l) > Math.min(...l) * 1.8 || ![...stems(one[1])].some(w => says.has(w)))) delete out[one[0]]; }
+  }
+  return out;
+}
+
+/** The model's answer as key to translation, each checked against its source and against the first words it gives back of it; anything
+ *  else is dropped. sure: a line that doesn't say which English it is of is dropped too (a correction, which nobody asked for by number). */
+export function readAnswer(text: string, batch: [string, string][], lang?: string, sure = false): Record<string, string> {
   const at = text.indexOf("{"), end = text.lastIndexOf("}");
   if (at < 0 || end <= at) return {};
   let got: Record<string, unknown>;
   try { got = JSON.parse(text.slice(at, end + 1)); } catch { return {}; }
   const out: Record<string, string> = {};
-  for (const [k, src] of batch) if (acceptable(src, got[k], lang)) out[k] = (got[k] as string).trim();
-  return out;
+  batch.forEach(([k, src], i) => {
+    const said = got[i + 1], pair = Array.isArray(said), t = pair ? said[1] : said; if (pair ? !opens(src, said[0]) : sure) return;
+    if (acceptable(src, t, lang)) out[k] = t.trim();
+  });
+  return distinct(out, batch, lang);
 }
 
 /** The text of an Anthropic-format message (what callModel returns, whichever vendor answered). */
