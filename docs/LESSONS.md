@@ -16857,3 +16857,23 @@ file. `npm run test:buy`, "somebody else's script is refused", opens the app wit
 **Rule.** Code that acts on a failure names the thing that failed. Before a page opens itself again it looks once more at whether anyone is using
 it: a screen somebody can see is never opened again by itself. And what the host adds to a page is part of the page: a check of a live page
 reads the console once, after a deploy that touches the page's start.
+
+## 2026-12-27: the fix was live and nobody had it (found by looking at the live page after the deploy)
+
+**What happened.** The fix to the reloading app went out at 06:17 and the host had built it by 06:21. The live app went on
+reloading itself. The file on the host was the new one; the one it handed out was 83 minutes old.
+
+**The cause.** `/app-boot.js` is kept for a day by the host's edge and by every browser that has asked for it, and shown
+stale for a week after that (`vercel.json`). The website's pages have asked for their scripts by their content's hash since
+2026-12-22 (`scripts/fast-site.mjs`), so a changed one is a new address. That step leaves out the folder the app is in, because
+the app's own files are named by their content already. Its page isn't one of those: it names two of the website's scripts
+in its head, and named them plainly.
+
+**The guard.** The app's page goes through the same step. `npm run test:fast` changes a script and looks for its new address
+in the app's page, and holds that the app's own files are left as they are.
+
+**The rules.**
+
+1. A file that is kept and a page that isn't: the page names the file by its content, or the fix is only on the host.
+2. "Deployed" is not "live". A fix to something a visitor's browser runs is done when the live page was seen running it, once,
+   and nobody is told it is live before that. It is what found this one, four minutes after the deploy.
