@@ -25,6 +25,10 @@ Any logo, ours, a sponsor's, a customer's or an agency's, on any page, at any wi
 - In a box whose height comes from `aspect-ratio`, center with `position: absolute; inset: 0; margin: auto` or flex, never a grid: on
   an iPhone a grid leaves it at the top. A picture's shadow is a gradient under it, never `filter: drop-shadow`.
 
+- The companies on /customers and /partners are one file (`site/logos/companies.svg`) and one list (`scripts/seo/companies.mjs`); how to add
+  one is in [scripts/art/logos/README.md](scripts/art/logos/README.md). The words over a wall must be true of every name on it: "built for",
+  unless the company has signed.
+
 ## The sign over the shop is a built one (the founder, 2026-12-26: "make it like its a real sign")
 
 What hangs over the shop on the first screen is letters with a lit face, metal sides and lamps that light the wall, made on the visitor's

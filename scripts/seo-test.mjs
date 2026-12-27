@@ -15,6 +15,7 @@ import { hantData, hantScript, toHant } from "./hant.mjs";
 import { FDA, REG } from "./seo/fda.mjs";
 import { cityPlan } from "./plan-files.mjs";
 import { WHY } from "./seo/why.mjs";
+import { COMPANIES, KINDS } from "./seo/companies.mjs";
 import { OFF as UNI_OFF } from "./seo/universities.mjs";
 import { inHant } from "../src/site/planLink.ts";
 
@@ -609,8 +610,9 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
       const bare = serif.filter(f => !read("site/" + f).includes('<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin>'));
       check(`the ${serif.length} pages that set their title in the serif preload it`, serif.length >= 9 && !bare.length, bare.join(", ")); }
     const walkAll = d => readdirSync(d).flatMap(f => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walkAll(p) : [p]; });
-    const heavy = walkAll("site/logos").filter(f => statSync(f).size > 150_000);
-    check("no logo file is over 150 KB (one was 488 KB: a whole photo in an SVG, drawn 44px tall)", !heavy.length, heavy.join(", "));
+    // a file of many marks (site/logos/companies.svg) is weighed by the mark
+    const many = f => f.endsWith(".svg") ? [...read(f).matchAll(/<symbol id="([^"]+)"[\s\S]*?<\/symbol>/g)] : [], heavy = walkAll("site/logos").flatMap(f => { const m = many(f); return m.length ? m.filter(x => x[0].length > 9_000).map(x => `${f}#${x[1]}`) : statSync(f).size > 150_000 ? [f] : []; });
+    check("no logo file is over 150 KB (one was 488 KB: a whole photo in an SVG, drawn 44px tall), and no mark in a file of many over 9", !heavy.length, heavy.join(", "));
   }
   // 2026-12-10: a page published in Traditional reads Traditional scripts and data, and converts nothing itself
   // (docs/LESSONS.md, "佛羅里達 became 佛羅裡達")
@@ -827,6 +829,34 @@ group("every brand-wall logo has a recorded source", () => {
   const rows = [...recorded.matchAll(/^\| `([^`]+)` \|[^|]+\|([^|]+)\| `([0-9a-f]{64})(?: \/ ([0-9a-f]{64}))?` \|/gm)];
   check("each recorded row names a source and its SHA-256", rows.length >= 23 && rows.every(m => m[2].trim().length > 10), rows.length);
   check("each recorded file is on disk", rows.every(m => existsSync("site" + m[1])), rows.filter(m => !existsSync("site" + m[1])).map(m => m[1]).join(", "));
+});
+
+// The walls of companies on /customers and /partners (the founder, 2026-12-26: "Add to customers page Walmart, bytedance, meituan ... Also add
+// to partners page"; "Add on landing page spacexsi before aws. Add SAP"). One list, one file of marks, a source for each; and the words over
+// them say what is true: built for companies like these. Whoever signs is moved to the walls that say partner or customer.
+group("the walls of companies: one list, a source for each mark, and nobody called a partner or a customer who hasn't signed", () => {
+  const svg = read("site/logos/companies.svg"), ledger = read("docs/BRAND-LOGOS.md"), marks = new Map([...svg.matchAll(/<symbol id="([^"]+)" viewBox="([^"]+)">/g)].map(m => [m[1], m[2]]));
+  const ids = COMPANIES.map(c => c[0]), rows = [...ledger.slice(ledger.indexOf("## The wall of companies")).matchAll(/^\| `([a-z0-9]+)` \| [^|]+ \| ([^|]+) \| `[0-9a-f]{64}(?: \/ [0-9a-f]{64})*` \|/gm)].map(m => m[1]);
+  check(`the list, the file and the record name the same ${ids.length} companies`, ids.length > 70 && new Set(ids).size === ids.length && [...ids].sort().join() === [...marks.keys()].sort().join() && [...ids].sort().join() === rows.sort().join(), [ids.filter(i => !marks.has(i) || !rows.includes(i)), [...marks.keys()].filter(i => !ids.includes(i))].flat().join(", "));
+  check("eight, six and three to a row all come out full with the reader's own place at the end", ids.length % 8 === 6 && ids.length % 6 === 0 && ids.length % 3 === 0, ids.length);
+  check("each has a kind the page can pick, a size and its own colour", COMPANIES.every(c => KINDS.en.some(k => k[0] === c[2]) && c[3] > 40 && c[4] > 20 && c[4] < 123 && /^#[0-9A-F]{6}$/i.test(c[5])) && KINDS.en.map(k => k[0]).join() === KINDS.zh.map(k => k[0]).join());
+  for (const [file, n] of [["site/customers.html", 1], ["site/partners.html", 2]]) {
+    const html = read(file), walls = [...html.matchAll(/<ul class="cw" data-cw>([\s\S]*?)<\/ul>/g)].map(m => [...m[1].matchAll(/<svg viewBox="([^"]+)" role="img" aria-label="([^"]+)"><use data-href="\/logos\/companies\.svg#([^"]+)"\/>/g)]);
+    check(`${file}: ${n === 1 ? "the wall holds" : "both walls hold"} every company, each window its drawing's own`, walls.length === n && walls.every(w => w.map(m => m[3]).join() === ids.join() && w.every(m => m[1] === marks.get(m[3]) && m[2])), walls.map(w => w.length).join());
+    check(`${file}: no company is on it twice`, ids.every(i => html.split(`#${i}"`).length - 1 === n) && (n === 2 || !COMPANIES.some(c => JSON.parse(html.match(/var BR = (\[[\s\S]*?\]\]);/)[1]).some(b => b[0] === c[1]))));
+  }
+  const cust = read("site/customers.html"), part = read("site/partners.html");
+  check("over each wall: built for, in both languages", /data-t="br\.h">Built for brands like these\.</.test(cust) && /"br\.h":"为这样的品牌而生。"/.test(cust) && /Built for companies like these\./.test(part) && /为这样的公司而设。/.test(part));
+  check("the line about partners stands over the partners he named, not over the wall", part.indexOf("We partner with Fortune 500s") < part.indexOf('class="cw"') && !/We partner with[^<]*<\/p>\s*<ul class="cw"/.test(part));
+  // (the founder, 2026-12-08: say "partnered with"; what the product runs on is on the AI page, where it has to be)
+  const named = ["site/index.html", "site/zh.html", "site/zh-hant.html", "site/company.js", "site/company.hant.js"].filter(f => /(?:runs?|built|thinks) (?:on|with) Claude|基于 ?Claude|基於 ?Claude/i.test(read(f).replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, "")));
+  check("a partner is named as a partner, not by what the product uses of theirs", !named.length, named.join(", "));
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
+    const h = read(f), order = [...h.matchAll(/<button type="button" role="tab" id="co-([a-z_]+)"/g)].map(m => m[1]), panel = k => (h.match(new RegExp(`id="co-${k}-p"[\\s\\S]*?</a></div>`)) || [""])[0];
+    check(`${f}: SpaceXSI stands right before AWS, and SAP is there`, order.indexOf("spacexsi") >= 0 && order.indexOf("spacexsi") === order.indexOf("aws") - 1 && order.includes("sap"), order.join());
+    check(`${f}: the nine partners have an announcement; the other two have a plan instead`, order.length === 11 && order.every(k => /spacexsi|sap/.test(k) ? /href="\/(?:zh\/|zh-hant\/)?plan"/.test(panel(k)) && !/\/news\//.test(panel(k)) : /href="\/news\//.test(panel(k))));
+    check(`${f}: the line over the wall counts them apart`, /Nine partners, two companies we're built for, and a place for yours\.|九家合作伙伴，两家我们为之打造的公司|九家合作伙伴，兩家我們為之打造的公司/.test(h));
+  }
 });
 
 // The footer's question box (claude.com's "How can I help you today?", for permits; founder, 2026-12-07): every page that

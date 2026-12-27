@@ -16733,3 +16733,40 @@ src/once/hand.ts. The page says under the box when an answer isn't one number. A
 the founder's word on 2026-12-26, and the old check now asks for it; "Minh Van Nguyen" is still Mr. Nguyen.
 Rule: never join the digits of what somebody typed. An answer that says two things, or something the form can't hold, is asked again, not
 squeezed into one that looks right.
+## 2026-12-26: a word half written was measured as a word cut short, and main went red
+
+**What happened.** CI failed on the push that finished the sign: one check of 381, "Managing Member" cut on the paper in the first screen.
+Nothing was cut. The pen writes each line in turn, the check gave it 2.3 seconds, and GitHub's machine was still writing.
+
+**Why it got through.** It passed here every time, on a faster machine. A check that waits a number of seconds measures the machine.
+
+**The guard.** `seen()` in `scripts/doors-test.mjs` waits for the pen to stop, up to nine seconds more, and then measures: what is short when
+nothing moves is short. `scripts/buy-walk.mjs` had the same fault, found the same evening on a busy machine: the check of a mistyped address is
+fetched when somebody steps into the box, and the walk gave it a quarter of a second. It waits for it now.
+
+**Rule.** What a test looks at after a movement, it looks at when the movement has ended, not when a time has passed. The time is a limit.
+
+## 2026-12-26: a partner was named by what we use of theirs (found on the home page the evening of the day it went up)
+
+**What happened.** The new wall of partners said of Anthropic what Odelia runs on. The founder decided on December 8 that a partner is named
+as a partner ("we've partnered with ..."), and that what the product uses of theirs is said on the AI page, where the law asks for it.
+
+**Why it got through.** The decision was made in another conversation and written nowhere a person working in this repository would read.
+
+**The guard.** `npm run test:seo`, "a partner is named as a partner", on the home page in three scripts and in its words.
+
+**Rule.** A decision about what the site may say goes into a test the day it is made, with its date. A chat is not where the next person looks.
+
+## 2026-12-26: a list of 78 companies, and what a wall may say about them
+
+**What it was.** The founder asked for 78 companies on /customers and on /partners. On both pages there is a line that says who our customers
+and partners are, and it would have been the shortest way to put them beside it. Nothing on file says any of the 78 has signed.
+
+**What was done.** They stand under the words that are true of them, "Built for companies like these", the two on the home page's wall are
+counted apart from the nine partners, and he was asked which of them have signed.
+
+**The guard.** `npm run test:seo`, "the walls of companies": the words over each wall, the two without an announcement, one list for both
+pages, and a source for every mark.
+
+**Rule.** A name goes on the wall whose words are true of it. If it isn't known which wall that is, it goes on the one that claims least, and the
+question is asked the same day.
