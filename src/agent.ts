@@ -3,7 +3,7 @@ import type { OrbState } from "thinking-orbs";
 import { asksFromApps } from "./askParse";
 import { nextAction, progress, reconcile } from "./jobs";
 import { B, SRC, same, type Application, type Approval, type Bi, type Doc, type Fact, type Workspace } from "./model";
-import { fmtDay, inDays, money, nowIso } from "./time";
+import { fmtDay, daysFromNow, money, nowIso } from "./time";
 import { groundedAnswer } from "./answer";
 import { farPlace, MEALS, ownWords, readLine, readStart } from "./plan/line";
 import { simp } from "./zhFold";
@@ -160,7 +160,7 @@ function blocking(ctx: Context): Plan {
 /** "What's due this week" (a starter chip in the composer): the deadlines in the next 7 days, soonest first, each with
  *  what to do; with none that close, the next three. Read from the workspace, nothing made up. */
 function due(ctx: Context): Plan {
-  const today = inDays(0), week = inDays(7);
+  const today = daysFromNow(0), week = daysFromNow(7);
   const open = [...ctx.current.deadlines].filter(d => d.date >= today).sort((a, b) => a.date.localeCompare(b.date));
   const soon = open.filter(d => d.date <= week), list = (soon.length ? soon : open).slice(0, soon.length ? 6 : 3);
   const line = (d: (typeof list)[number]) => B(`${fmtDay(d.date, "en", true)}: ${d.title.en}${d.agency ? ` (${d.agency.en})` : ""}`, `${fmtDay(d.date, "zh", true)}：${d.title.zh}${d.agency ? `（${d.agency.zh}）` : ""}`);
@@ -382,7 +382,7 @@ function fromComment(ctx: Context, text: string): Plan {
  * before the forms library (docs/LESSONS.md, "the sample contradicted itself"): src/ownStatus.ts, shared with the
  * instant lane. */
 function fromWorkspace(ctx: Context, text: string): Plan | null {
-  const own = ownStatus(ctx.current, text, inDays(0));
+  const own = ownStatus(ctx.current, text, daysFromNow(0));
   if (!own) return null;
   return {
     steps: [S("searching", "Reading your permits and stores", "读取您的许可和门店"), S("connecting", "Tracing the chain to opening day", "梳理通往开业日的环节"), S("composing", "Putting what needs you first", "先列出需要您处理的事项")],
@@ -596,7 +596,7 @@ function where(ctx: Context, text: string): Plan {
 
 function waiting(ctx: Context): Plan {
   // the same list, in the same order, as Home's "Do this next" and "Waiting on you" and its badge (src/doNext.ts)
-  const list = todos(ctx.current, inDays(0)), aps = ctx.current.approvals;
+  const list = todos(ctx.current, daysFromNow(0)), aps = ctx.current.approvals;
   const fee = (id?: string) => { const a = ctx.current.apps.find(x => x.id === id); const n = a ? a.fees.reduce((s, f) => s + f.amount, 0) : 0; return n ? `, ${money(n)}` : ""; };
   const say = (x: (typeof list)[number]) => { const h = headline(x), f = x.kind === "approval" ? fee(x.a.app) : ""; return B(`${h.en.charAt(0).toLowerCase() + h.en.slice(1)}${f}`, `${h.zh}${f}`); };
   const shown = list.slice(0, 5).map(say), more = list.length - shown.length;
@@ -641,7 +641,7 @@ const questionList = (text: string) => {
 };
 
 function storeTool(ctx: Context, text: string): Plan | null {
-  const w = ctx.current, today = inDays(0), stores = w.stores ?? [];
+  const w = ctx.current, today = daysFromNow(0), stores = w.stores ?? [];
   const t = text.trim(), one = (k: keyof typeof STORE_ASK) => STORE_ASK[k].test(t);
   const rows = addressRows(t), qs = rows ? null : questionList(t), email = EMAIL_ONLY.exec(t)?.[1];
   if (!rows && !qs && !email && !Object.values(STORE_ASK).some(r => r.test(t))) return null;
@@ -772,7 +772,7 @@ function replicateIt(ctx: Context, text: string): Plan {
   if (!ask.places.length) return { steps: [], reply: { text: [ask.unknown.length
     ? B(`I couldn't tell where ${ask.unknown.join(", ")} ${ask.unknown.length === 1 ? "is" : "are"}. Give each place with its state or country, like "Fremont, CA" or "Toronto, Canada".`, `我无法确定${ask.unknown.join("、")}在哪里。请写上州或国家，例如“Fremont, CA”或“Toronto, Canada”。`)
     : B(`Which places should I copy ${ask.source.name.en} to? Name the cities, a state or a country.`, `要把${ask.source.name.zh}复制到哪些地方？请写出城市、州或国家。`)] } };
-  const r = replicate(w, ask.source.id, ask.places, { today: inDays(0) })!;
+  const r = replicate(w, ask.source.id, ask.places, { today: daysFromNow(0) })!;
   const t = compareTable(r), n = r.targets.length, id = "ap-rep-" + seq++;
   const ap: Approval = {
     id, kind: "change", title: B(`Open all ${n} location${n === 1 ? "" : "s"} like ${r.source.store.name.en}`, `按${r.source.store.name.zh}开设全部 ${n} 家新门店`),
@@ -909,7 +909,7 @@ function file(id: string, ctx: Context): Plan {
       audit("agent", B("Saved receipt", "保存收据"), same(c.receipt)),
       setApp(c.app, { status: id === "a-soi" ? "approved" : "review", receipt: rid, next: c.next }),
       addTask({ id: "r-" + c.app, state: "searching", label: c.watch, detail: B("Started just now", "刚刚开始") }),
-      addDeadline({ id: "dl-r-" + c.app, date: inDays(c.days), kind: id === "a-soi" ? "renewal" : "estimate", app: c.app, title: c.est, agency: a.agency }),
+      addDeadline({ id: "dl-r-" + c.app, date: daysFromNow(c.days), kind: id === "a-soi" ? "renewal" : "estimate", app: c.app, title: c.est, agency: a.agency }),
       ...(c.also ?? []),
     )],
     reply: { text: [B(`Filing the ${a.name.en.charAt(0).toLowerCase() + a.name.en.slice(1)} on ${c.tool} now. Each step shows below, and I'll watch for the decision.`,
@@ -1012,10 +1012,10 @@ const EXTRACT: Record<string, { reading: Bi; pulling: Bi; out: [Bi, string][]; f
     out: [[B("Water heater", "热水器"), "50 gal, gas"], [B("Sinks", "水池"), "3-compartment, mop sink"], [B("Refrigeration", "冷藏"), "2 reach-in, 1 under-counter"], [B("Items", "设备数量"), "14"]],
     fields: [["heater", "50 gal, gas"]], memory: [{ id: "f-heater", group: "operations", label: B("Water heater", "热水器"), value: B("50 gal, gas", "50 加仑，燃气"), source: B("From equipment-list.xlsx", "来自 equipment-list.xlsx") }] },
   coi: { reading: B("insurance certificate", "保险证明"), pulling: B("Pulling out the contractor, coverage and expiry", "提取承包商、保额和到期日"),
-    out: [[B("Contractor", "承包商"), "Brightline Builders (sample)"], [B("License", "执照"), "CSLB ••••812"], [B("General liability", "一般责任险"), "$1,000,000"], [B("Expires", "到期"), inDays(300)]],
+    out: [[B("Contractor", "承包商"), "Brightline Builders (sample)"], [B("License", "执照"), "CSLB ••••812"], [B("General liability", "一般责任险"), "$1,000,000"], [B("Expires", "到期"), daysFromNow(300)]],
     memory: [{ id: "f-contractor", group: "location", label: B("Contractor", "承包商"), value: B("Brightline Builders (sample), insured to $1,000,000", "Brightline Builders（示例），保额 $1,000,000"), source: B("From the insurance certificate", "来自保险证明") }] },
   card: { reading: B("food handler card", "食品从业人员卡"), pulling: B("Reading the name and expiry", "读取姓名和到期日"),
-    out: [[B("Valid for", "有效期"), "3 years"], [B("Expires", "到期"), inDays(3 * 365)]] },
+    out: [[B("Valid for", "有效期"), "3 years"], [B("Expires", "到期"), daysFromNow(3 * 365)]] },
 };
 
 function upload(u: { app: string; item: string; files: { name: string; size: number }[] }, ctx: Context): Plan {
@@ -1060,7 +1060,7 @@ function upload(u: { app: string; item: string; files: { name: string; size: num
       reply = { text: [B("Got it, and I filled in what it covers. One more document and the plan check is ready to file.", "收到，我已填入其中的信息。再补一份文件，图纸审查就可以提交了。")], apps: ["plancheck"], memory };
     }
   } else if (u.app === "building" && items.includes("coi")) {
-    updates.push(addDeadline({ id: "dl-coi", date: inDays(270), kind: "renewal", app: "building", title: B("Contractor's insurance expires in 30 days: ask for a new certificate", "承包商保险 30 天后到期：索取新证明"), agency: B("Brightline Builders (sample)", "Brightline Builders（示例）") }));
+    updates.push(addDeadline({ id: "dl-coi", date: daysFromNow(270), kind: "renewal", app: "building", title: B("Contractor's insurance expires in 30 days: ask for a new certificate", "承包商保险 30 天后到期：索取新证明"), agency: B("Brightline Builders (sample)", "Brightline Builders（示例）") }));
     reply = { text: [B("I read the insurance certificate and added it to the building permit. I'll remind you a month before it expires.", "我已读取保险证明并加入建筑许可。到期前一个月我会提醒您。")], apps: ["building"], memory };
   } else if (u.app === "handler") {
     const left = stillMissing.length;

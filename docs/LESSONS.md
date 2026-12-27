@@ -16910,3 +16910,53 @@ them is placed by hand below 768. `scripts/fit-check.mjs` opens all three pages 
 
 **Rule.** What lies over a picture on a laptop goes under it on a phone, unless it is smaller than what is free beside it at 320 wide. And a
 line drawn from one thing to another ends on that thing or isn't drawn.
+## 2026-12-27: CI crossed midnight in New York, and a tab left open kept yesterday as today
+
+**What happened.** CI's `app` job went red on c6ce707 on one property of `test:lessons`: "in n days is n days from today on this
+clock (America/New_York)", on all 1,601 values, `inDays(-800) = 2024-10-17, which is -801 days away`. The pass on New York's clock
+had started a minute before 05:00 UTC, midnight there, and the property ran seven seconds after it. The push had changed nothing
+about dates.
+
+**Why.** `inDays` counts from the moment the page or the process opened (`T0`, src/time.ts), so the sample's "due in 21 days" is made
+once; `daysUntil` asks the clock. The property called the two the same day, which is true until midnight. The test was wrong about
+that, and the app was wrong in the same way: src/agent.ts, Stores, ReplicateStore and App took *today* from `inDays(0)` (20 places).
+In a tab opened on Monday and still open on Tuesday, a temperature log was written under Monday and replaced Monday's reading, "What's
+due this week" counted from Monday, and an export carried Monday's date. The rule was already in the file ("For real dates:
+`daysFromNow`"), with nothing holding it.
+
+**The fix.** Those four files ask the clock (`daysFromNow`). `inDays` is left to the three files that make the sample when the app
+loads (src/model.ts, src/collab.ts, src/feed.ts). The property says what is true, n days from the day this opened, and holds past
+midnight (shown by loading the module a minute before midnight on three clocks: the old property fails 1,601 of 1,601, the new
+one none).
+
+**Rules.**
+- Today is asked of the clock each time (`daysFromNow`). Only what makes the sample counts from the day the tab opened (`inDays`).
+- A test that reads the clock twice holds when midnight falls between the two reads. One that can't says which day it took, once.
+- A suite that runs for twenty minutes crosses midnight somewhere every day: a check true "today" is tried with the day changed.
+
+## 2026-12-27: a test wrote down the day a sentence goes stale, and the re-read moved it
+
+**What happened.** The applicant line's test (scripts/connector-facts-test.ts, written on the 26th) asked for an empty line on
+"2027-03-27", 91 days after the SLA's sentences were first read. The re-read saw them again on the 27th, that day became the 90th, the
+line filled, and `test:agent` failed before a push. The nightly sweep would have done the same to main that night.
+
+**Why.** A sentence's last-seen day is moved by every re-read (src/forms/proofChecks.json); the test held it still.
+
+**The fix.** The test counts from the day the record gives: filled at 90 days, a person's again at 91.
+
+**Rule.** A day that depends on a record a job rewrites is worked out from the record in the test, on both sides of its edge.
+
+## 2026-12-27: a third line on a paper put it over the paper under it (main, for two pushes)
+
+**What happened.** On /universities at 768 px and up, Austin's food permit lay 19 to 26 px over the Certificate of Formation under it,
+its agency's name cut by the other paper. `test:who` ("no paper covers another") was red on main from 6bc8e6d, which gave the agency's
+name a third line everywhere while moving the papers under the building on a phone.
+
+**Why.** Over the picture each paper is placed by hand (`top` in percent, site/places.css), a two-line paper's height from the next.
+The change was made for the phone, where the papers stand in a grid and can be any height, and its base rule also reached the wide
+layout. /government, whose agencies' names are shorter, showed nothing.
+
+**The fix.** Two lines where the papers lie over the picture, as before; four under the building on a phone, as 6bc8e6d has it.
+
+**Rule.** Where things are placed by hand, their height is part of the placing: a rule that lets one grow is tried on the page with
+the longest words (/universities, Austin), at every width `test:who` walks, before the push.

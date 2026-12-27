@@ -533,7 +533,11 @@ function slaLineTests(ok: Ok, eq: Eq) {
     ["a premises outside New York State", ws({ address: "1 Main St, Hoboken, NJ 07030" })],
     ["the same words on a form with no read", ws({ official: undefined })],
   ] as [string, Workspace][]) eq(got(x).value, "", `left whole for a person, never half filled: ${why}`);
-  eq(got(ws(), "2027-03-27").value, "", "a sentence unseen for more than 90 days: the line is a person's again (fail closed)");
+  // the day is counted from the day the sentences were last seen, which the re-read moves on every night: until
+  // 2026-12-27 it was written here as "2027-03-27", 91 days after the first read and 90 after the second
+  const seen = lineReadSources().map(r => proofCurrent(r, DAY) ?? "").sort().pop()!, later = (n: number) => new Date(Date.parse(seen + "T12:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
+  eq(got(ws(), later(90)).value, WHOLE, "a sentence last seen 90 days ago still fills the line");
+  eq(got(ws(), later(91)).value, "", "a sentence unseen for more than 90 days: the line is a person's again (fail closed)");
   eq(got(ws(), DAY, true).value, "", "a connected app's read alone never writes it: every part but the address is Context's");
   eq(got(ws({ value: "Typed by the owner" })).value, "Typed by the owner", "a line someone filled is never touched");
   eq(got(ws({ status: "ready" })).value, "", "nor one waiting for approval");
