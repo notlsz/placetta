@@ -320,3 +320,22 @@ VA|Food establishment permit (restaurant)|Virginia Department of Health|https://
 WI:Milwaukee|Food dealer license (restaurant, food store)|City of Milwaukee License Division|https://city.milwaukee.gov/foodlicense|~
 WV:Charleston|Permit to operate a food establishment (restaurant)|Kanawha-Charleston Health Department|https://kchd.wv.gov/environmental/Pages/Permit-to-Operate.aspx|~
 WV|Mobile food establishment permit (food truck)|West Virginia Office of Environmental Health Services|https://oehs.wvdhhr.org/phs|~
+IN|Assumed business name filing (DBA)|Indiana Secretary of State|https://faqs.in.gov/hc/en-us/articles/115005053207-How-do-I-file-an-Assumed-Business-Name-DBA|~
+KY|Certificate of assumed name (DBA)|Kentucky Secretary of State|https://www.sos.ky.gov/bus/business-filings/Pages/default.aspx|File a certificate of assumed name
+ID|Assumed business name registration (DBA)|Idaho Secretary of State|https://sos.idaho.gov/business-services-resources/business-entities-assumed-business-names-faq/|~
+AR|Fictitious name registration (DBA)|Arkansas Secretary of State|https://www.sos.arkansas.gov/uploads/bcs/DBA_Handbook_-_Updated_2026.pdf|~
+NY|Home processor registration (cottage food)|New York State Department of Agriculture and Markets|https://agriculture.ny.gov/food-safety/home-processing|~
+VA|Home food processing operation permit (cottage food)|Virginia Department of Agriculture and Consumer Services|https://www.vdacs.virginia.gov/pdf/homefdapplication.pdf|~
+ME|Home food license (cottage food)|Maine Department of Agriculture, Conservation and Forestry|https://www.maine.gov/dacf/qar/permits_and_licenses/documents/home-license-101.pdf|~
+NM|Home-based food processor permit (cottage food)|New Mexico Environment Department|https://www.env.nm.gov/foodprogram/home-based-food-processor/|~
+DE|Cottage food establishment registration|Delaware Division of Public Health|https://dhss.delaware.gov/wp-content/uploads/sites/10/dph/pdf/cfeapp.pdf|~
+KS|Retail cigarette and e-cigarette dealer's license (tobacco)|Kansas Department of Revenue|https://www.ksrevenue.gov/bustaxtypescig.html|A retail counter cigarette license is required
+ME|Retail tobacco sales license|Maine Department of Health and Human Services|https://www.maine.gov/dafs/ocp/sites/maine.gov.dafs.ocp/files/inline-files/Maine%20Retail%20Tobacco%20Application%2010.17.22_0.pdf|~
+UT|Tobacco, cigarette and e-cigarette license|Utah State Tax Commission|https://tax.utah.gov/business/other-taxes/tobacco/licensing/|~
+TN|Tobacco license|Tennessee Department of Revenue|https://revenue.support.tn.gov/hc/en-us/articles/360057761132-TOB-1-How-to-Obtain-Tobacco-License|~
+SC|Resident insurance producer license (agent)|South Carolina Department of Insurance|https://doi.sc.gov/506/Resident-Producer|~
+KY|Resident insurance agent license (producer)|Kentucky Department of Insurance|https://insurance.ky.gov/ppc/Documents/CHECKLIST%20apply%20for%20a%20license%20(1).pdf|~
+GA|Resident insurance agent license|Georgia Office of the Commissioner of Insurance|https://oci.georgia.gov/agents-agency-licensing/agent-licensing-renewals|~
+WA|Insurance producer license (agent)|Washington State Office of the Insurance Commissioner|https://www.insurance.wa.gov/producers-adjusters/licensing/get-licensed/producer-license-full-and-limited-lines|A producer is a person who is licensed to sell
+ME|Insurance producer license (agent)|Maine Bureau of Insurance|https://www.maine.gov/pfr/insurance/frequently-asked-questions/producers|~
+MA|Individual insurance producer license (agent)|Massachusetts Division of Insurance|https://www.mass.gov/info-details/individual-insurance-producer|~

@@ -1173,7 +1173,10 @@ export function searchForms(q: { text?: string; where?: string; segment?: Segmen
   const places = q.where ? placesOf(q.where) : null;
   const words = (q.text ?? "").toLowerCase().split(/\s+/).filter(w => w.length > 1);
   const here = FORMS.filter(f => (!places || (places.includes(f.where) && !usFormAbroad(f, places))) && (!q.segment || f.segments.includes(q.segment))).sort((a, b) => a.order - b.order);
-  const sure = here.filter(f => words.every(w => `${f.form} ${f.title.en} ${f.title.zh} ${f.agency.en} ${f.agency.zh} ${f.id}`.toLowerCase().includes(w)));
+  // An agency's name says who, not what: the Bureau of Alcohol, Tobacco, Firearms and Explosives gives no tobacco license,
+  // so what is asked for has to be on the form itself, or be the agency's short name ("TTB", "CDPH").
+  const own = (f: OfficialForm) => `${f.form} ${f.title.en} ${f.title.zh} ${f.id}`.toLowerCase(), short = (f: OfficialForm) => (f.agency.en.match(/\b[A-Z]{2,}\b/g) ?? []).join(" ").toLowerCase();
+  const sure = here.filter(f => words.every(w => `${own(f)} ${f.agency.en} ${f.agency.zh}`.toLowerCase().includes(w)) && words.some(w => !/^(?:licen[cs]es?|permits?|registrations?|certificates?|applications?|forms?)$/.test(w) && (own(f).includes(w) || short(f).includes(w))));
   if (!words.length || (sure.length && /\d/.test(q.text!))) return sure;   // a form's own number is looked for as it is written
   // The nearest first. Every word being somewhere on a form is no order: "form an LLC" is in "Professional LLC formation
   // (Articles of Organization)" and not in New York's own "Articles of Organization (New York LLC)".

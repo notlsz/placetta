@@ -6,13 +6,13 @@ Each has its name, who gives it and its official page; where the page or the lis
 the rule, the fee, how long it takes, what goes with it, the law that makes it, its PDF, and how many are filed a year.
 
 The founder asked for it: "add 100,000x more licenses, permits in the current countries. Ensure she is capable of doing end
-to end all of them. Start with ones that have highest demand." It went from 1,482 filings to 52,067: 35 times as many, not
+to end all of them. Start with ones that have highest demand." It went from 1,482 filings to 52,086: 35 times as many, not
 100,000 times. More than half are Australian, because Australia publishes every council's; every US state has its own.
 
 | Country | Licenses |
 | --- | --- |
 | Australia | 28,327 |
-| United States | 14,368 |
+| United States | 14,387 |
 | Japan | 2,758 |
 | France | 1,146 |
 | Brazil | 708 |
@@ -67,10 +67,10 @@ The total says nothing about what a restaurant in Atlanta or a salon in Phoenix 
 (a business license, liquor, food, food trucks, sales tax, LLC, trade names, contractors, electricians, salons, massage, child care, tobacco,
 short-term rentals, real estate, security, insurance, signs, tattoo, home health, trucking and the rest) are asked in the biggest
 city of every state and in DC, of the forms library and these lists together, the way Odelia asks. The very first answer has to
-be that license: **1,339 of 1,581**, and 2,261 of 2,601 asked the way people say it in Chinese. The first thirty kinds stood at
-479 of 1,530 with 42,563 licenses on file (`npm run test:licenses` holds them at 1,330 and 86%). A restaurant's own food permit
+be that license: **1,367 of 1,581**, and 2,308 of 2,601 asked the way people say it in Chinese. The first thirty kinds stood at
+479 of 1,530 with 42,563 licenses on file (`npm run test:licenses` holds them at 1,355 and 87%). A restaurant's own food permit
 comes first in every one of the 55 US cities with a free plan, in both languages; 46 of them showed a plan review, a staff card
-or a factory's permit first. Of the 242 left, 40
+or a factory's permit first. Of the 214 left, 40
 are cannabis, and about 35 are trades and massage in states that give no license of their own. The rest are permits a city or
 a county gives (signs, food trucks, short-term rentals, home kitchens): `npm run test:licenses -- --show` names each one.
 
@@ -85,7 +85,7 @@ a county gives (signs, food trucks, short-term rentals, home kitchens): `npm run
   Texas gave 8,518 beer and wine permits to stores and 8,251 mixed beverage permits in a year, New York 6,770 restaurant
   liquor licenses, Chicago 5,629 retail food licenses, and that California has 24,947 beer and wine licenses for eating places.
   2,113 licenses carry such a count, and it puts the common one first when a question fits several.
-  Then 320 named by hand (`asked-most.txt`): trade names, contractors, salons, food trucks, home kitchens, tobacco, notaries, home
+  Then 339 named by hand (`asked-most.txt`): trade names, contractors, salons, food trucks, home kitchens, tobacco, notaries, home
   health, signs. A "~" there means its site refuses this reader and the page was seen in a search.
 - **Every state's occupations:** 9,500 licenses the states themselves gave the U.S. Department of Labor (`labor.py`), 7,784 of them new
   here, Michigan's, Arizona's, New Hampshire's, Alaska's and Kansas's among them, whose own sites refuse readers.

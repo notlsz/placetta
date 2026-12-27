@@ -1,4 +1,4 @@
-{"shard":"US-UT","read":"2026-12-26","source":"Some of these are from the License Finder, CareerOneStop, U.S. Department of Labor.","base":"https://commerce.utah.gov/dopl/","agencies":["Drivers License Division, Utah","Flight Standards District Office, Utah","Motor Vechile Enforcement Division, Utah","Office of the Lieutenant Governor of Utah","Salt Lake County Health Department","The Bureau of Child Care Licensing, Utah","The Bureau of Emergency Medical Services, Utah","Utah Bureau of Criminal Identification","Utah Department of Agriculture and Food","Utah Department of Alcoholic Beverage Services","Utah Division of Corporations","Utah Division of Corporations and Commercial Code","Utah Division of Drinking Water","Utah Division of Occupational & Professional Licensing","Utah Division of Professional Licensing","Utah Division of Real Estate","Utah Division of Securities","Utah Insurance Department"],"places":[""],"rows":[
+{"shard":"US-UT","read":"2026-12-26","source":"Some of these are from the License Finder, CareerOneStop, U.S. Department of Labor.","base":"https://commerce.utah.gov/dopl/","agencies":["Drivers License Division, Utah","Flight Standards District Office, Utah","Motor Vechile Enforcement Division, Utah","Office of the Lieutenant Governor of Utah","Salt Lake County Health Department","The Bureau of Child Care Licensing, Utah","The Bureau of Emergency Medical Services, Utah","Utah Bureau of Criminal Identification","Utah Department of Agriculture and Food","Utah Department of Alcoholic Beverage Services","Utah Division of Corporations","Utah Division of Corporations and Commercial Code","Utah Division of Drinking Water","Utah Division of Occupational & Professional Licensing","Utah Division of Professional Licensing","Utah Division of Real Estate","Utah Division of Securities","Utah Insurance Department","Utah State Tax Commission"],"places":[""],"rows":[
 ["Acupuncture Practitioner license",0,13,"https://commerce.utah.gov/dopl/"],
 ["Advanced Practice Registered Nurse license",0,13,"https://commerce.utah.gov/dopl/"],
 ["Aircraft Mechanic license",0,1,"https://commerce.utah.gov/dopl/"],
@@ -117,6 +117,7 @@
 ["Social Service Worker license",0,13,"https://commerce.utah.gov/dopl/"],
 ["Speech Pathologist license",0,13,"https://commerce.utah.gov/dopl/"],
 ["Substance Abuse Counselor license",0,13,"https://commerce.utah.gov/dopl/"],
+["Tobacco, cigarette and e-cigarette license",0,18,"https://tax.utah.gov/business/other-taxes/tobacco/licensing/"],
 ["Veterinarian license",0,13,"https://commerce.utah.gov/dopl/"],
 ["Water Operator Certification",0,12,"https://deq.utah.gov/ddw/operator-certification"]
 ]}

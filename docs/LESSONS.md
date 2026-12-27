@@ -16100,7 +16100,10 @@ taught, and the "执照" left over counted as a word nobody found, which halved 
 What was done: what goes with a license (drawings, staff cards, renewals), what is another trade's (a factory, a warehouse, an
 importer) and what is on wheels or at home comes after the license itself, unless it is asked for. A question in Chinese is turned
 into the English one and read by the same rules, on the English title of a form too. Eleven cities' health departments were read for
-a page the lists lacked. First answer, strictly: 1,339 of 1,581 in English, 2,261 of 2,601 in Chinese, 55 of 55 for the restaurant.
+a page the lists lacked, and one search kept to twenty states' own sites filled nineteen more gaps at once.
+First answer, strictly: 1,367 of 1,581 in English, 2,308 of 2,601 in Chinese, 55 of 55 for the restaurant. Two more came out of
+looking: "tobacco license" gave the federal gun license, because the agency is the Bureau of Alcohol, Tobacco, Firearms and
+Explosives, and "fire sprinkler" gave it again, because a four-letter stem matched any word it begins.
 Rule: a test of "the first answer" looks at the first answer, and its pattern says what is wrong as well as what is right: write
 down the near miss (the factory's permit) and refuse it. Ask every question in both of the site's languages.
 

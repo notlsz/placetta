@@ -286,5 +286,5 @@ notary or an in-person visit. Odelia names those at the start of a job and hands
   had read it and the model remembered to say the owner agreed. Two faults in the reader itself came up on the way
   (docs/LESSONS.md, 2026-12-26).
 - 2026-12-26 (later): a license the library doesn't hold line by line is asked what its kind asks (`src/forms/asks.ts`, 1,120 of
-  1,236 such forms), and 50,585 more can be looked up by name from their governments' own lists and carried to the same end
+  1,236 such forms), and 50,604 more can be looked up by name from their governments' own lists and carried to the same end
   (docs/LICENSE-PAGES.md). Each one a business files makes a template like any other's, so the list gets better where it's used.
