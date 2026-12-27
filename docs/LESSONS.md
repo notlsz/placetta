@@ -17688,7 +17688,12 @@ turn, on pictures cropped to the table and 50px more: ten pixels short of the cu
 
 **The fix.** The shadow fades to nothing before the drawing ends (`foot`, site/does.js).
 
+**Beside it, the first and the last frame of every turn.** They jumped: the page's own shadow was added whole the moment a turn began and taken away whole the moment it ended, and the page underneath moved up a pixel when it
+became the top one. Each turn now starts from the report exactly as it lies and ends in it exactly as it will lie. It was found by taking the difference between every two frames of the film: a frame that changes far more than
+the one before it and the one after it is a jump.
+
 **Rules.**
+- What an animation adds for the time it runs (a shadow, a height, a state) is zero at its first and its last frame (`test:does`, "a turn starts and ends without a jump").
 - A canvas that ends inside a card lets nothing soft reach its edge: a shadow, a glow and a blur are gone before it (`test:does`, "the shadow on the table never ends in a line").
 - A picture is checked in the whole screen it stands in, never in a crop of itself: what is wrong at its edge is exactly what the crop leaves out.
 - Before something drawn in WebGL ships, it is walked in WebKit too: `apt-get install --no-install-recommends webkit2gtk-driver xvfb`, then `npm run walk:webkit` (it opens the home page's report since today).
