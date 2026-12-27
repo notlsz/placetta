@@ -67,7 +67,7 @@ The total says nothing about what a restaurant in Atlanta or a salon in Phoenix 
 (a business license, liquor, food, food trucks, sales tax, LLC, trade names, contractors, electricians, salons, massage, child care, tobacco,
 short-term rentals, real estate, security, insurance, signs, tattoo, home health, trucking and the rest) are asked in the biggest
 city of every state and in DC, of the forms library and these lists together, the way Odelia asks. The very first answer has to
-be that license: **1,366 of 1,581**, and 2,302 of 2,601 asked the way people say it in Chinese. The first thirty kinds stood at
+be that license: **1,366 of 1,581**, and 2,307 of 2,601 asked the way people say it in Chinese. The first thirty kinds stood at
 479 of 1,530 with 42,563 licenses on file (`npm run test:licenses` holds them at 1,355 and 87%). A restaurant's own food permit
 comes first in every one of the 55 US cities with a free plan, in both languages; 46 of them showed a plan review, a staff card
 or a factory's permit first. Of the 215 left, 40
