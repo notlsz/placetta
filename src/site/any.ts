@@ -14,7 +14,7 @@ const box: AnyBox = {
   async look(o) {
     const say = o.q.value.trim(), at = placeOf(o.at()); if (!say) { o.list.innerHTML = ""; o.note.hidden = true; await Promise.all(at.files.map(file)); return 0; }
     const s = (await Promise.all(at.files.map(file))).filter((x): x is PageShard => !!x); if (o.q.value.trim() !== say || placeOf(o.at()).place !== at.place) return 0;
-    const found = findPages(s, say, at.place, 4);
+    const found = findPages(s, say, at.place, 4, o.doing);
     // a Chinese reader reads a Japanese or Chinese license's own name; everybody else has its English one first
     const own = (p: LicensePage) => !p.en || (o.zh && !/[\uac00-\ud7af]/.test(p.name) && /[\u3400-\u9fff]/.test(p.name));
     o.list.innerHTML = found.map((p, i) => { const more = [p.fee === "It has a fee" ? o.w.anyf1 : p.fee, p.takes ? o.w.anyt.replace("{t}", p.takes.replace(/(\d+) (day|week|month|year)s?/g, (_, n: string, u: string) => (o.zh ? `${n} ${o.w[`any_${u}`]}` : _)).replace(" to ", o.zh ? o.w.any_to : " to ")) : ""].filter(Boolean).join(o.zh ? "" : " "); return `<li><h3>${o.esc(own(p) ? p.name : p.en)}</h3><p class="pn-by">${o.esc((own(p) ? "" : p.name + ", ") + by(p))}</p>${p.says ? `<p>${o.esc(p.says)}</p>` : ""}${more ? `<p>${o.esc(more)}</p>` : ""}<p class="pn-do"><a class="gv-btn gv-ghost" data-get="${i}" href="#">${o.esc(o.w.anyg)}</a><a href="${o.esc(p.url)}" target="_blank" rel="noopener">${o.esc(o.w.anyo)}</a></p></li>`; }).join("");

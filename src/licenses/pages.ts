@@ -53,7 +53,8 @@ const ZH: [RegExp, string][] = [[/餐[车車]|流[动動]食品/g, "mobile food"
 /** Only one way round: a bar needs any of these, and none of these is a bar. */
 const ALSO: Record<string, string[]> = Object.fromEntries(["bar", "pub", "tavern", "nightclub"].map(w => [w, ["tavern", "liquor", "alcohol", "alcoholic", "spirits", "beer", "wine", "public premises"]]));
 const same = (() => { const m = new Map<string, Set<string>>(); for (const g of ALIKE) for (const w of g) { const s = m.get(w) ?? new Set<string>(); for (const x of g) if (x !== w) s.add(x); m.set(w, s); } for (const [w, l] of Object.entries(ALSO)) m.set(w, new Set([...(m.get(w) ?? []), ...l.filter(x => x !== w)])); return m; })();
-const stem = (w: string) => (w.length > 4 ? w.replace(/(?:ies)$/, "y").replace(/(?:ers?|ors?|ing|es|s)$/, "") : w);
+// a stem keeps five letters, or it finds other words: "liquor" cut to "liqu" found a gas license (liquid)
+const stem = (w: string) => { if (w.length < 5) return w; const y = w.replace(/ies$/, "y"), cut = y.replace(/(?:ers?|ors?|ing|es|s)$/, ""); return cut.length >= 5 || y !== w || (cut.length === 4 && w.endsWith("ing")) ? cut : w.replace(/s$/, ""); };
 
 /** Chinese, Japanese and Korean are written without spaces, and one character has two or three forms (類 类, 薬 药 藥): a name is
     looked for by pairs of characters, in one form. */
@@ -82,14 +83,26 @@ const placed = (s: PageShard, at: string) => s.places.map(p => { if (!p) return 
 /** How many licenses can be looked up for a place. */
 export const countFor = (shards: PageShard[], place: string) => shards.reduce((n, s) => { const here = placed(s, plain(place)); return n + s.rows.filter(r => here[r[1]]).length; }, 0);
 
+/** Who a license is for, as its name says it: a restaurant's beer and wine license is the on-sale one and a grocery's the
+    off-sale one (California's Types 41 and 20), and a boat's, a train's or a wholesaler's is neither's. It only orders what
+    was found, and only when the business is known. */
+const SERVES = /restaurant|\bcafe|caf[eé]|coffee|\btea\b|\bbar\b|\bpub\b|tavern|bistro|diner|eatery|hot ?pot|noodle|sushi|pizz|dessert|bakery|karaoke|\bktv\b|hotel|kitchen|餐|茶|咖啡|火锅|火鍋|酒吧|面馆|麵館/i, SELLS = /grocer|supermarket|convenience|market|retail|store|shop|超市|便利|商店/i;
+const HERE = /\b(?:on (?:sale|premises?)|eating (?:place|establishment)|restaurants?|dining)\b/, AWAY = /\b(?:off (?:sale|premises?)|package (?:store|goods)|grocery|drug ?store|convenience)\b/, APART = /\b(?:wholesal\w*|importer\w*|distribut\w*|manufactur\w*|broker\w*|shipper\w*|boat|vessel|train|railroad|airplane|airline|aircraft|theat(?:er|re)|hospital|seasonal|special event|temporary|caterer\w*|catering|out of state)\b/;
+/** A bar's, and a restaurant's: California's "public premises" are the first and its "eating place" the second. */
+const POURS = /\b(?:bar|pub|tavern|nightclub|karaoke|ktv)\b|酒吧/i, BARS = /\b(?:public premises|taverns?|night ?clubs?|cabaret|bars?)\b/, TABLES = /\b(?:eating (?:place|establishment)|restaurants?|dining)\b/;
+const fits = (name: string, asked: string, doing: string) => { const own = APART.exec(name)?.[0], eats = SERVES.test(doing), sells = !eats && SELLS.test(doing), pours = POURS.test(doing);
+  return (own && !`${asked} ${plain(doing)}`.includes(own.slice(0, 5)) ? -.35 : 0) + (HERE.test(name) ? (eats ? .45 : sells ? -.3 : 0) : AWAY.test(name) ? (sells ? .45 : eats ? -.3 : 0) : 0) + (eats ? (BARS.test(name) ? (pours ? .25 : -.25) : 0) + (TABLES.test(name) ? (pours ? -.1 : .2) : 0) : 0); };
+/** The United Kingdom's lists are one file for four nations, and a license says in brackets whose it is. */
+const NATIONS = ["england", "wales", "scotland", "northern ireland"], NATION = (at: string) => (/\b(?:edinburgh|glasgow|aberdeen|dundee|inverness|stirling|perth|scotland)\b/.test(at) ? "scotland" : /\b(?:cardiff|swansea|newport|wrexham|wales)\b/.test(at) ? "wales" : /\b(?:belfast|derry|londonderry|lisburn|northern ireland)\b/.test(at) ? "northern ireland" : "england");
+
 /** The licenses whose names say what was asked, the nearest first. A city's own come before its state's, and another city's
-    never come at all. */
-export function findPages(shards: PageShard[], text: string, place = "", n = 8): LicensePage[] {
+    never come at all. doing: what the business is, when that is known ("restaurant", "a grocery store"). */
+export function findPages(shards: PageShard[], text: string, place = "", n = 8, doing = ""): LicensePage[] {
   const split = (t: string) => [...new Set(plain(t).split(" ").filter(w => (w.length > 1 || WIDE.test(w)) && !COMMON.has(w)))].map(w => ({ w, s: stem(w), like: [...(same.get(w) ?? [])], weigh: WEAK.has(w) ? .3 : 1, c: WIDE.test(w) ? grams(w) : [], whole: WIDE.test(w) ? pairs(one(w)) : [] }));
-  const own = split(CALLED.reduce((t, [re, is]) => t.replace(re, is), text)), english = split([...JOINED, ...ZH].reduce((t, [re, en]) => t.replace(re, ` ${en} `), text)), at = plain(place), out: { p: LicensePage; k: number }[] = [];
+  const own = split(CALLED.reduce((t, [re, is]) => t.replace(re, is), text)), english = split([...JOINED, ...ZH].reduce((t, [re, en]) => t.replace(re, ` ${en} `), text)), at = plain(place), asked = plain(text), out: { p: LicensePage; k: number }[] = [];
   const count = (name: string) => name.split(" ").filter(w => w && !COMMON.has(w)).length;
   for (const s of shards) {
-    const here = placed(s, at), named = s.places.map(p => !!p), local = /^(?:CN|TW|JP|KR|HK|MO)/.test(s.shard), want = local ? own : english; if (!want.length) continue; const all = want.reduce((t, x) => t + x.weigh, 0);
+    const here = placed(s, at), nation = s.shard === "GB" && at ? NATION(at) : "", named = s.places.map(p => !!p), local = /^(?:CN|TW|JP|KR|HK|MO)/.test(s.shard), want = local ? own : english; if (!want.length) continue; const all = want.reduce((t, x) => t + x.weigh, 0);
     // an English word is looked for in the English name; where the list gives none, in what the name is about, for less
     const more = local && want.some(x => !x.c.length) ? gloss(s) : null;
     // how rare a word is in this file is how much it says: "vineyard" places a license, "food" narrows it
@@ -103,7 +116,7 @@ export function findPages(shards: PageShard[], text: string, place = "", n = 8):
       if (hit < Math.max(want.every(x => x.weigh < 1) ? .3 : 1, all * .5)) continue;
       // what the name says beyond what was asked, the note in brackets aside; what is most asked for, and the place's own before Washington's
       const extra = !local ? count(bare) - want.length : want.some(x => x.c.length) || !r[8] ? r[0].length / 8 : count(plain(r[8].replace(/\(.*?\)/g, ""))) - want.length;
-      out.push({ p: pageOf(s, r), k: k / all - Math.max(0, extra) * .08 + (named[r[1]] && here[r[1]] && at ? .7 : 0) + (r[4] ? .15 : 0) + (r[10] || r[13] ? Math.min(.7, Math.log10(r[10] || r[13]! / 2 + 1) * .12) : 0) - (s.shard === "US" && at ? .7 : 0) + (local && ITSELF.test(r[0]) ? .2 : 0) });
+      out.push({ p: pageOf(s, r), k: k / all - Math.max(0, extra) * .08 + (named[r[1]] && here[r[1]] && at ? .7 : 0) + (r[4] ? .15 : 0) + (r[10] || r[13] ? Math.min(.7, Math.log10(r[10] || r[13]! / 2 + 1) * .12) : 0) - (s.shard === "US" && at ? .7 : 0) + (local && ITSELF.test(r[0]) ? .2 : 0) + (doing && !local ? fits(name, asked, doing) : 0) - (nation && !name.includes(nation) && NATIONS.some(x => name.includes(x)) ? 1.5 : 0) });
     }
   }
   return out.sort((a, b) => b.k - a.k || a.p.name.length - b.p.name.length).slice(0, n).map(x => x.p);

@@ -741,10 +741,10 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
    *  (docs/AUTONOMY.md item 92, 2026-12-22). */
   const ownStore = () => (x.child ? (get().stores ?? []).find(s => s.id === x.child!.store) : undefined);
   /** Any license by name, from its government's own list for that place (src/licenses/pages.ts). */
-  const licensesNamed = async (text: string, place: string): Promise<LicensePage[]> => {
+  const licensesNamed = async (text: string, place: string, doing = get().business.en): Promise<LicensePage[]> => {
     const get1 = x.svc?.licensePages; if (!get1 || !text.trim()) return [];
     const files = shardsFor(placeInfo(place).country, stateSaid(place), place, Object.keys(PAGE_SHARDS));
-    return findPages((await Promise.all(files.map(f => get1(f).catch(() => null)))).filter((s): s is PageShard => !!s), text, place);
+    return findPages((await Promise.all(files.map(f => get1(f).catch(() => null)))).filter((s): s is PageShard => !!s), text, place, 8, doing);
   };
   const pageSays = (p: LicensePage) => ({ license_id: p.id, name: p.name, ...(p.en ? { name_in_english: p.en } : {}), ...(p.agency ? { agency: p.agency } : {}), ...(p.place ? { place: p.place } : {}), page: p.url, ...(p.says ? { says: p.says, read_on: p.read } : {}), ...(p.fee ? { fee_line: p.fee } : {}), ...(p.cite ? { law: p.cite } : {}), ...(p.takes ? { takes: p.takes } : {}), ...(p.attach ? { goes_with_it: p.attach } : {}), ...(p.yearly ? { filed_a_year: p.yearly } : {}), ...(p.held ? { in_force: p.held } : {}), ...(p.apply ? { apply_at: p.apply } : {}), ...(p.pdf ? { agency_pdf: true } : {}) });
   const findStore = (id: unknown) => { const all = get().stores ?? [], st = all.find(s => s.id === str(id)); if (!st) throw new Error(`No store "${str(id)}". ${all.length ? `Stores: ${all.map(x => `"${x.id}" (${x.name.en})`).join(", ")}.` : "There are no stores yet: add_store first."}`); return st; };
@@ -870,7 +870,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           ...(i.claims_to_kill_germs ? { antimicrobial: true } : {}), ...(i.imports_meat ? { meat: true } : {}), ...(i.canned_food ? { canned: true } : {}) };
         const list: OfficialForm[] = str(i.search) ? searchForms({ text: str(i.search), where: str(i.place) || undefined }) : formsFor({ segment, where: place, needs });
         // a license asked for by name is looked up in its government's own list too (src/licenses/pages.ts)
-        const also = str(i.search) ? licensesNamed(str(i.search), place) : null;
+        const also = str(i.search) ? licensesNamed(str(i.search), place, str(i.business) || undefined) : null;
         S("searching", L(`Finding the official forms for ${str(i.search) || place || "the business"}`, `查找${str(i.search) || place || "这家企业"}的官方表格`));
         mark();
         const info = placeInfo(place);

@@ -146,9 +146,9 @@ def nyc_business(add,d):
         t=open(os.path.join(D,f),encoding="utf-8",errors="replace").read(); M={a:html.unescape(b) for a,b in re.findall(r'<meta name="([^"]+)" content="([^"]*)"',t)}; name=M.get("page-property-name","").strip(); level=M.get("government-level","City")
         if not re.search(r"licen[sc]e|permit|registration|certificat|approval|\bcard\b|filing",name,re.I) or re.search(r"regulation|\brules?\b|information|inspection|law\b|requirement|incentive|program|renewal|birth|death|marriage",name,re.I) or level=="Federal": continue
         ps=[plain(x) for x in re.findall(r"<p>(.*?)</p>",t,re.S)]; ps=[x for x in ps if len(x.split())>5]; body=" ".join(ps[:8])
-        a=next((WHO[m.group(1)] for m in re.finditer(r"\b([A-Z]{3,6})\b",body) if m.group(1) in WHO),"") or next((v for v in WHO.values() if v.replace(" (FDNY)","").replace(" (NYPD)","") in body),"")
+        a=next((WHO[m.group(1)] for m in re.finditer(r"\b([A-Z]{3,6})\b",body) if m.group(1) in WHO),"") or next((v for v in WHO.values() if v.replace(" (FDNY)","").replace(" (NYPD)","") in body),"") or ("Department of Health and Mental Hygiene" if re.search(r"Health Department|nyc\.gov/health",body) and level=="City" else "")
         if level=="State": a=a if a.startswith("New York State") else "New York State"
-        elif not a or a.startswith("New York State"): a="City of New York"
+        elif not a or a.startswith("New York State"): a="New York City"
         says=next((cut(x) for x in ps[:3] if cut(x) and re.search(r"\b(need|must|required|lets you|allows|have to)\b",cut(x))),"") or next((cut(x) for x in ps[:2] if cut(x)),"")
         fee=M.get("application-fees","").strip("* "); fee=fee if re.match(r"\$[\d,.]+",fee) and len(fee)<90 else ""; cyc=M.get("renewal-cycle","").strip()
         term={"Annually":"a year","Annual":"a year"}.get(cyc,f"for {cyc.lower()}" if re.fullmatch(r"\d+ (?:Years?|Months?)",cyc) else "")
@@ -185,7 +185,7 @@ def chicago(add,d):
     for r in load(d,"chicago"):
         x=re.sub(r"\s*\(.*?\)$","",r["license_description"]) if "Shared Kitchen" not in r["license_description"] else r["license_description"]
         if x=="License Manager": continue
-        x=re.sub(r"^(Tavern|Package Goods|Consumption on Premises.*)$",r"\1 (liquor)",x)
+        x=re.sub(r"^(Tavern|Package Goods|Consumption on Premises.*)$",r"\1 liquor",x)
         add("US-IL",lic(x),"Chicago","Business Affairs and Consumer Protection",U,"",F.get(x,""),n=int(r["n"])); k+=1
     return k
 def illinois(add,d):
