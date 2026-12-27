@@ -11,7 +11,7 @@ import { useApp } from "./ctx";
 import { B, type Cert, type Store, type Workspace } from "./model";
 import { countyOf, stateCode, cityName } from "./counties";
 import { FWW_SOURCE, FWW_THRESHOLD, GRADES_SOURCE, readiness, todayLogs, usLocations, valueOf, type Readiness } from "./stores.ts";
-import { daysFromNow, daysUntil, fmtAgo, fmtDay, fmtIn, inDays, sevOf } from "./time";
+import { daysFromNow, daysUntil, fmtAgo, fmtDay, fmtIn, sevOf } from "./time";
 import { basisLine, estimateSay, openingLine, openingPath, type Evidence } from "./smart";
 import { EstimateDate, HingeLine } from "./OpeningEstimate";
 import { useEvidence } from "./evidence";
@@ -292,7 +292,7 @@ function StoreSeats({ s }: { s: Store }) {
   const on = storeSeats(ws, s);
   const save = () => {
     const n = v.trim() === "" ? undefined : Number(v.trim().replace(/,/g, ""));
-    const r = seatsSet(ws, s.id, n, inDays(0));
+    const r = seatsSet(ws, s.id, n, daysFromNow(0));
     if (!r.ok) { say(b(B("A whole number of people, 1 or more.", "请填写 1 或以上的整数人数。"))); return; }
     editWs(() => r.ws);
     setEdit(false);
@@ -421,9 +421,9 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
   const [reading, setReading] = useState("");
   const [askTemp, setAskTemp] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [cert, setCert] = useState<Omit<Cert, "id">>({ person: "", kind: B("Food Protection Certificate", "食品保护证书"), expires: inDays(365) });
+  const [cert, setCert] = useState<Omit<Cert, "id">>({ person: "", kind: B("Food Protection Certificate", "食品保护证书"), expires: daysFromNow(365) });
   const log = (kind: "temps" | "cleaning" | "pest", value?: string) => updateStore(s.id, x => ({
-    ...x, logs: [...x.logs.filter(l => !(l.date === inDays(0) && l.kind === kind)), { date: inDays(0), kind, done: true, by: lang === "zh" ? "您" : "You", reading: value }],
+    ...x, logs: [...x.logs.filter(l => !(l.date === daysFromNow(0) && l.kind === kind)), { date: daysFromNow(0), kind, done: true, by: lang === "zh" ? "您" : "You", reading: value }],
   }), { action: B("Logged", "记录"), object: s.name, detail: B(kind === "temps" ? `Temperatures${value ? ": " + value : ""}` : kind === "cleaning" ? "Cleaning and sanitizing" : "Pest check", kind === "temps" ? `温度${value ? "：" + value : ""}` : kind === "cleaning" ? "清洁与消毒" : "虫害检查") });
   const covered = usLocations(ws) >= FWW_THRESHOLD;
   const guide = inspectionsFor(s.address);
@@ -444,7 +444,7 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
         </div>
         <Grade s={s} />
         {s.stage === "opening" && <Pill disabled={busy} onClick={() => {
-          const today = inDays(0), est = permitsOnOpening({ name: s.name.en, address: s.address }, ws.business.en || ws.goal.en, today);
+          const today = daysFromNow(0), est = permitsOnOpening({ name: s.name.en, address: s.address }, ws.business.en || ws.goal.en, today);
           updateStore(s.id, x => ({ ...x, stage: "open", opened: today, permits: [...(x.permits ?? []), ...est.filter(e => !(x.permits ?? []).some(p => p.name.en === e.name.en))] }),
             { action: B("Opened", "开业"), object: s.name, detail: B(`${nOf(est.length, "renewal")} now tracked`, `已跟踪 ${est.length} 项续期`) });
         }}>{lang === "zh" ? "标记为已开业" : "Mark opened"}</Pill>}
@@ -593,7 +593,7 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
 
       {s.mock && (
         <Section title={b(B("Mock inspection", "模拟检查"))} sub={b(B(`Last run ${fmtDay(s.mock.date, "en", true)}. Fix what fails before the real inspector finds it.`, `上次 ${fmtDay(s.mock.date, "zh", true)}。在真正检查前修好未通过的项目。`))}
-          side={<button type="button" className="more" onClick={() => updateStore(s.id, x => ({ ...x, mock: x.mock && { date: inDays(0), checks: x.mock.checks.map(c => ({ ...c, ok: null })) } }), { action: B("Started a mock inspection", "开始模拟检查"), object: s.name })}>{b(B("Run again", "重新检查"))}</button>}>
+          side={<button type="button" className="more" onClick={() => updateStore(s.id, x => ({ ...x, mock: x.mock && { date: daysFromNow(0), checks: x.mock.checks.map(c => ({ ...c, ok: null })) } }), { action: B("Started a mock inspection", "开始模拟检查"), object: s.name })}>{b(B("Run again", "重新检查"))}</button>}>
           <ul className="tray mock">
             {s.mock.checks.map(c => (
               <li key={c.id} className="row">
@@ -645,7 +645,7 @@ function BulkPlan({ onClose, onBack }: { onClose: () => void; onBack?: () => voi
   const [text, setText] = useState("");
   const [stats, setStats] = useState<FormStat[]>([]);
   useEffect(() => { if (cloud) void api.filingStats().then(setStats); }, [cloud]);
-  const today = inDays(0);
+  const today = daysFromNow(0);
   const rows = useMemo(() => parseStoreList(text), [text]);
   const plans = useMemo(() => planStores(rows, ws.business.en || ws.goal.en, stats, today), [rows, ws.business.en, ws.goal.en, stats, today]);
   const fees = plans.reduce((s, p) => s + p.fees, 0), forms = plans.reduce((s, p) => s + p.forms.length, 0), late = plans.filter(p => p.late).length;

@@ -28,7 +28,7 @@ button.wd-who:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
 .wd-add:hover .wd-face>svg{color:var(--fg)}
 .gv .wd-face .vz-flag{position:absolute;right:-1px;bottom:1px;width:24px;height:18px;box-shadow:0 0 0 2px #FFFFFF,0 2px 5px rgba(20,20,19,.24)}
 .wd-who b{font-size:14px;font-weight:600;line-height:20px;white-space:nowrap}
-.wd-cc{display:block;width:100%;min-height:18px;overflow:hidden;font-size:13px;line-height:18px;color:var(--fg2);text-overflow:ellipsis;white-space:nowrap}
+.wd-cc{display:block;width:100%;min-height:18px;max-height:36px;overflow:hidden;font-size:13px;line-height:18px;color:var(--fg2);text-align:center;text-wrap:balance}   /* two lines: a country's name is long in most languages, and cut it is no name */
 .wd-x{display:grid;place-items:center;width:32px;height:32px;margin:0;padding:0;border:0;background:transparent;color:var(--fg2);cursor:pointer}
 .wd-x:hover{color:var(--fg)}
 .wd-x:focus-visible{outline:2px solid var(--fg);outline-offset:-2px;border-radius:10px}

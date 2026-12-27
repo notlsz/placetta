@@ -75,7 +75,7 @@ import { Walkthrough } from "./Walkthrough";
 import { Headquarters } from "./Headquarters";
 import { LegalReader } from "./Legal";
 import { UPDATED } from "./legal.ts";
-import { daysFromNow, daysUntil, fmtDay, inDays, nowIso } from "./time";
+import { daysFromNow, daysUntil, fmtDay, nowIso } from "./time";
 import { typedStart } from "./start";
 import { todos } from "./doNext";
 import { preflight } from "./smart";
@@ -1737,6 +1737,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       resumeFiling: async (id, resubmit, confirmation) => { try { await api.resumeFiling(cloud.wsId, id, !!resubmit, confirmation ?? ""); await refresh(); say(confirmation !== undefined ? (lang === "zh" ? "已记录为已提交，Odelia 会跟进进度。" : "Marked as sent. Odelia tracks it from here.") : lang === "zh" ? "好的，快哉继续办理。" : "Thanks. Placetta carries on."); } catch (e) { fail(e); } },
       addConfirmation: async (id, confirmation) => { try { await api.addConfirmation(cloud.wsId, id, confirmation); await refresh(); say(lang === "zh" ? "确认号已保存。" : "Confirmation number saved."); } catch (e) { fail(e); } },
       captchaChoice: async (id, choice) => { if (!ownerOk()) return; try { await api.captchaChoice(cloud.wsId, id, choice); await refresh(); say(choice === "team_month" ? (lang === "zh" ? "好的。接下来 30 天，快哉团队为您完成所有真人验证。" : "Done. For 30 days, Placetta's team does every human check for you.") : lang === "zh" ? "好的，Odelia 会为该机构记住您的选择。" : "Got it. Odelia remembers this for this agency."); } catch (e) { fail(e); } },
+      mineFiling: async id => { if (!ownerOk()) return; try { await api.mineFiling(cloud.wsId, id); await refresh(); say(lang === "zh" ? "好的，由您提交。每一项答案都已备好。" : "It's yours. Every answer is ready to go in."); } catch (e) { fail(e); } },
       teachFiling: async id => { if (!ownerOk()) return; try { await api.teachFiling(cloud.wsId, id); await refresh(); say(lang === "zh" ? "好的。实时浏览器打开后，请像平时一样提交，Odelia 会在旁记下步骤。" : "Got it. When the live browser opens, file it the way you always do. Odelia watches and writes down the steps."); } catch (e) { fail(e); } },
       uploadSigned: async (id, appId, file) => {
         try {
@@ -1764,7 +1765,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         // the download goes in the audit trail first; if that can't be recorded, nothing is downloaded
         try { await api.recordExport(cloud.wsId, "workspace_data"); } catch (e) { if ((e as api.ApiError).code !== "PGRST202") { fail(e); return; } }
         const data = { exported: nowIso(), workspace: api.strip(wsRef.current), audit: wsRef.current.audit, filings, documents: docs.map(d => ({ name: d.name, size: d.size, created_at: d.created_at, source: d.source })) };
-        void save(`placetta-data-${inDays(0)}.json`, new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+        void save(`placetta-data-${daysFromNow(0)}.json`, new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
       },
       undoAsk: async id => {
         try { const stopped = await api.chaseUndo(id); say(stopped ? (lang === "zh" ? "已撤销，这封邮件不会发出。" : "Undone. That email won't go.") : (lang === "zh" ? "这封邮件已经发出。" : "That email already went.")); }
@@ -1836,11 +1837,11 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     // With an account: the whole trail from the server (owners and admins; the export is itself recorded). The sample
     // workspace exports what's on screen.
     exportAudit: async () => {
-      if (!cloud) { void save(`placetta-audit-trail-${inDays(0)}.csv`, auditCsv(wsRef.current.audit)); return; }
+      if (!cloud) { void save(`placetta-audit-trail-${daysFromNow(0)}.csv`, auditCsv(wsRef.current.audit)); return; }
       if (!admin) { say(lang === "zh" ? "只有所有者或管理员可以导出审计记录。" : "Only an owner or admin can export the audit trail."); return; }
       try {
         const rows = await api.auditExport(cloud.wsId);
-        void save(`placetta-audit-trail-${inDays(0)}.csv`, new Blob([auditExportCsv(rows)], { type: "text/csv" }));
+        void save(`placetta-audit-trail-${daysFromNow(0)}.csv`, new Blob([auditExportCsv(rows)], { type: "text/csv" }));
       } catch (e) { say((e as api.ApiError).message); }
     },
     editFields: (app, values) => {

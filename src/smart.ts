@@ -148,6 +148,7 @@ const RULES: Rule[] = [
       // "Business phone and email", or an owner line with a phone and a home address: the street number and ZIP add
       // digits, so look for a phone number inside it. Production probe (Hawaii BB-1), 2026-10-30.
       if (COMPOUND.test(c.label) && PHONE_IN.test(v)) return null;
+      if (COMPOUND.test(c.label) && d.length < 7) return err(B(c.label, c.label), B("No phone number in it.", "其中没有电话号码。"));
       if (v.trim().startsWith("+") && d.length >= 8 && d.length <= 15) return warn(B(c.label, c.label), B("An international number. Some US agency forms only take a US number.", "这是国际号码。部分美国机构表格只接受美国号码。"));
       return err(B(c.label, c.label), B("A US phone number has 10 digits.", "美国电话号码为 10 位数字。"));
     } },

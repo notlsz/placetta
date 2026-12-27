@@ -15,6 +15,7 @@ import { hantData, hantScript, toHant } from "./hant.mjs";
 import { FDA, REG } from "./seo/fda.mjs";
 import { cityPlan } from "./plan-files.mjs";
 import { WHY } from "./seo/why.mjs";
+import { COMPANIES, KINDS } from "./seo/companies.mjs";
 import { OFF as UNI_OFF } from "./seo/universities.mjs";
 import { inHant } from "../src/site/planLink.ts";
 
@@ -609,8 +610,9 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
       const bare = serif.filter(f => !read("site/" + f).includes('<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin>'));
       check(`the ${serif.length} pages that set their title in the serif preload it`, serif.length >= 9 && !bare.length, bare.join(", ")); }
     const walkAll = d => readdirSync(d).flatMap(f => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walkAll(p) : [p]; });
-    const heavy = walkAll("site/logos").filter(f => statSync(f).size > 150_000);
-    check("no logo file is over 150 KB (one was 488 KB: a whole photo in an SVG, drawn 44px tall)", !heavy.length, heavy.join(", "));
+    // a file of many marks (site/logos/companies.svg) is weighed by the mark
+    const many = f => f.endsWith(".svg") ? [...read(f).matchAll(/<symbol id="([^"]+)"[\s\S]*?<\/symbol>/g)] : [], heavy = walkAll("site/logos").flatMap(f => { const m = many(f); return m.length ? m.filter(x => x[0].length > 9_000).map(x => `${f}#${x[1]}`) : statSync(f).size > 150_000 ? [f] : []; });
+    check("no logo file is over 150 KB (one was 488 KB: a whole photo in an SVG, drawn 44px tall), and no mark in a file of many over 9", !heavy.length, heavy.join(", "));
   }
   // 2026-12-10: a page published in Traditional reads Traditional scripts and data, and converts nothing itself
   // (docs/LESSONS.md, "佛羅里達 became 佛羅裡達")
@@ -626,9 +628,9 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     check("every Chinese city name people type is in the table in both scripts", keys.length > 40 && keys.every(k => keys.includes(toHant(k))), keys.filter(k => !keys.includes(toHant(k))).join(", "));
     // a guide kept out of search has no Traditional file: a link to it opens the Simplified one, turned as it loads
     const asTwins = x => x.replace(/\/guides\/zh(\/[a-z0-9/-]+(?:\.html)?)#script=hant/g, "/guides/zh-hant$1");
-    const twins = ["index.json", "wall-zh.json"], plans = readdirSync("site/guides/plan").filter(f => f.endsWith(".json")), cities = JSON.parse(read("site/guides/plan/index.json")).cities.map(c => c[0]), seconds = plans.filter(f => /\.hant\./.test(f) && !twins.includes(f.replace(".hant", "")));
+    const twins = ["index.json", "wall-zh.json", "library.json", "library-world.json"], plans = readdirSync("site/guides/plan").filter(f => f.endsWith(".json")), cities = JSON.parse(read("site/guides/plan/index.json")).cities.map(c => c[0]), seconds = plans.filter(f => /\.hant\./.test(f) && !twins.includes(f.replace(".hant", "")));
     const off = twins.filter(f => !existsSync(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`) || asTwins(read(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`)) !== hantData(read(`site/guides/plan/${f}`)));
-    check("the plans' index and the wall's rows have their Traditional twins (.hant.json)", !off.length, off.join(", "));
+    check("the plans' index, the wall's rows and the library's names have their Traditional twins (.hant.json)", !off.length, off.join(", "));
     // a city's file holds both kinds of Chinese (2026-12-25: a second file a city was 171 of the host's 20,000)
     const bothOff = seconds.map(f => `${f}: a second file`).concat(cities.flatMap(f => { const c = cityPlan(f), h = inHant(c), bad = [];
       c.f.forEach((r, i) => { const q = h.f[i], both = [[r[1], q[1]], [r[3], q[3]], [r[5], q[5]], ...["p", "m", "t", "r"].map(k => [r[6][k]?.[1], q[6][k]?.[1]])]; if (both.some(([a, b]) => (a ? toHant(a) : a) !== b)) bad.push(`${f}: ${r[0]}`); const page = `/guides/zh/forms/${r[6].i}.html`; if (!pages.has("site" + page) || !!r[6].s === existsSync("site" + page.replace("/zh/", "/zh-hant/"))) bad.push(`${f}: ${r[6].i} says ${r[6].s ? "no" : "a"} Traditional page`); });
@@ -769,12 +771,12 @@ group("the landing stands on white: no dark ground, no blank box, and the hero s
     const h = read(f), h1 = (h.match(/<h1>([\s\S]*?)<\/h1>/) ?? [])[1] ?? "";
     check(`${f}: the headline is where the brand ends up, read whole by a machine too, and the close is the next city`, strip(h1).replace(/\s+/g, " ").replace(/\s?,\s?/, ", ").trim() === `${you}, ${line}` && h.includes(close), strip(h1));
     check(`${f}: the hero still has its video, the brands and the box`, /id="hVid"/.test(h) && /<form class="sg-f" id="sgF" data-src="hero"/.test(h) && /id="partners"/.test(h));
-    check(`${f}: the sign takes a name, says so, and its default is drawn by the sheet in the page's language`, /<input class="sg-i" id="sgI"[^>]*maxlength="40"/.test(h) && /<label class="sg-h" id="sgK" for="sgI"/.test(h) && css.includes(`{content:"${you}"}`));
+    check(`${f}: the sign takes a name, says so, and its default is a sign made ahead in the page's language`, /<input class="sg-i" id="sgI"[^>]*maxlength="40"/.test(h) && /<label class="sg-h" id="sgK" for="sgI"/.test(h) && h.includes(`data-i18n="sg.you">${you}</b>`) && /<i class="sg-y" aria-hidden="true"><\/i>/.test(h) && [".webp", ".avif"].every(e => { const n = `/img/sign/${f.includes("zh") ? "zh" : "en"}${e}`; return css.includes(`url(${n})`) && existsSync("site" + n); }));
     check(`${f}: once a name is on it, the sign can be sent`, /<button type="button" class="sg-u" id="sgS"[^>]*data-i18n="sg\.send">[^<]+<\/button>/.test(h) && /<button type="button" class="sg-u" id="sgV"[^>]*>[^<]+<\/button><input class="sr" id="sgU" type="file" accept="image\/\*"><label class="sg-u" id="sgG" for="sgU"/.test(h));
   }
   const hero = /"hero\.h1": "open in every[\s\S]{0,120}?"sg\.hint"/.exec(js)?.[0] ?? "";
   // the phone's film is cut from the laptop's (scripts/art/street/cut.sh) and laid where it was cut; the night is whole where it ends, so nobody walking by is cut in two by its edge (docs/LESSONS.md, 2026-12-26)
-  const cut = /scale=(\d+):(\d+):flags=lanczos,crop=(\d+):(\d+):(\d+):0/.exec(read("scripts/art/street/cut.sh")), lay = /\.sg-v video\{left:([\d.]+)%;width:([\d.]+)%;height:([\d.]+)%\}\s*\.sg-e\{background:[^}]*?linear-gradient\(0deg,var\(--ground\) ([\d.]+)%/.exec(css), near = (a, b) => Math.abs(a - b) < .01;
+  const cut = /scale=(\d+):(\d+):flags=lanczos,crop=(\d+):(\d+):(\d+):0/.exec(read("scripts/art/street/cut.sh")), lay = /\.sg-v video\{inset:0 auto auto ([\d.]+)%;width:([\d.]+)%;height:([\d.]+)%\}\s*\.sg-e\{background:[^}]*?linear-gradient\(0deg,var\(--ground\) ([\d.]+)%/.exec(css), near = (a, b) => Math.abs(a - b) < .01;
   check("the phone's film lies where it was cut from, and ends in the dark", !!cut && !!lay && near(+cut[5] / +cut[1] * 100, +lay[1]) && near(+cut[3] / +cut[1] * 100, +lay[2]) && near(+cut[4] / +cut[2] * 100, +lay[3]) && +lay[4] > 100 - +lay[3], `${cut?.slice(1)} against ${lay?.slice(1)}`);
   // a browser chooses a film by what the page says it is, before it has a byte of it: said wrong, it is passed over by a browser that
   // could play it, or taken by one that can't. An old phone's film asks for no more than H.264 level 4 (docs/LESSONS.md, 2026-12-26)
@@ -799,7 +801,10 @@ group("the first screen is one picture, one line and one box", () => {
   }
   check("the box is white with a dark button", /\.sg-f\{[^}]*background:#fff/.test(sheet) && /\.sg-f button\{[^}]*background:#0F0E0D;color:#fff/.test(sheet));
   check("the lights come on by themselves, and stand lit where less motion is asked for", /@keyframes sgShop/.test(sheet) && /prefers-reduced-motion:reduce\)\{\.sg-d\{display:none\}/.test(sheet));
-  check("the film is cut for a phone where the sheet lays it (scripts/art/street/cut.sh)", (() => { const [, W, H, w, h, x] = read("scripts/art/street/cut.sh").match(/scale=(\d+):(\d+):flags=lanczos,crop=(\d+):(\d+):(\d+):0/) ?? [], of = (a, b) => +(+a / +b * 100).toFixed(3); return !!w && sheet.includes(`.sg-v video{left:${of(x, W)}%;width:${of(w, W)}%;height:${of(h, H)}%}`); })());
+  check("the film is cut for a phone where the sheet lays it (scripts/art/street/cut.sh)", (() => { const [, W, H, w, h, x] = read("scripts/art/street/cut.sh").match(/scale=(\d+):(\d+):flags=lanczos,crop=(\d+):(\d+):(\d+):0/) ?? [], of = (a, b) => +(+a / +b * 100).toFixed(3); return !!w && sheet.includes(`.sg-v video{inset:0 auto auto ${of(x, W)}%;width:${of(w, W)}%;height:${of(h, H)}%}`); })());
+  // no model redraws a film of ours (docs/LESSONS.md, 2026-12-26, "it looks ai generated rn"): the street is laid together from its own frames, lit and unlit in one colour, with grain over both
+  { const at = "scripts/art/street/", steps = ["street.py", "clean.py", "stack.py", "sharp.py", "dark.py", "grade.py"].map(f => read(at + f).replace(/"""[\s\S]*?"""/g, "").replace(/#.*$/gm, "")), how = read(at + "README.md");
+    check("the street is drawn from its own film", !steps.some(c => /esrgan|gfpgan|codeformer|waifu|swinir|torch|onnx|diffus|dnn_superres/i.test(c)) && /stack\.py master\.mp4 master-plate\.png plate2x\.png/.test(how) && /from grade import cube/.test(steps[3]) && /from grade import grade/.test(steps[4]) && /\.sg-e::after\{[^}]*url\(\/img\/grain\.webp\)/.test(sheet) && existsSync("site/img/grain.webp")); }
   // the first two of the headline's words never leave the browser: after the #, or kept in it
   check("the name on the sign goes to the plan after the #, and nowhere else", /"#n=" \+ encodeURIComponent\(name\)/.test(js) && !/track\([^)]*sgName\(\)(?!\.length)/.test(js) && !/track\([^)]*sg\.name/.test(js));
 });
@@ -827,6 +832,34 @@ group("every brand-wall logo has a recorded source", () => {
   const rows = [...recorded.matchAll(/^\| `([^`]+)` \|[^|]+\|([^|]+)\| `([0-9a-f]{64})(?: \/ ([0-9a-f]{64}))?` \|/gm)];
   check("each recorded row names a source and its SHA-256", rows.length >= 23 && rows.every(m => m[2].trim().length > 10), rows.length);
   check("each recorded file is on disk", rows.every(m => existsSync("site" + m[1])), rows.filter(m => !existsSync("site" + m[1])).map(m => m[1]).join(", "));
+});
+
+// The walls of companies on /customers and /partners (the founder, 2026-12-26: "Add to customers page Walmart, bytedance, meituan ... Also add
+// to partners page"; "Add on landing page spacexsi before aws. Add SAP"). One list, one file of marks, a source for each; and the words over
+// them say what is true: built for companies like these. Whoever signs is moved to the walls that say partner or customer.
+group("the walls of companies: one list, a source for each mark, and nobody called a partner or a customer who hasn't signed", () => {
+  const svg = read("site/logos/companies.svg"), ledger = read("docs/BRAND-LOGOS.md"), marks = new Map([...svg.matchAll(/<symbol id="([^"]+)" viewBox="([^"]+)">/g)].map(m => [m[1], m[2]]));
+  const ids = COMPANIES.map(c => c[0]), rows = [...ledger.slice(ledger.indexOf("## The wall of companies")).matchAll(/^\| `([a-z0-9]+)` \| [^|]+ \| ([^|]+) \| `[0-9a-f]{64}(?: \/ [0-9a-f]{64})*` \|/gm)].map(m => m[1]);
+  check(`the list, the file and the record name the same ${ids.length} companies`, ids.length > 70 && new Set(ids).size === ids.length && [...ids].sort().join() === [...marks.keys()].sort().join() && [...ids].sort().join() === rows.sort().join(), [ids.filter(i => !marks.has(i) || !rows.includes(i)), [...marks.keys()].filter(i => !ids.includes(i))].flat().join(", "));
+  check("eight, six and three to a row all come out full with the reader's own place at the end", ids.length % 8 === 6 && ids.length % 6 === 0 && ids.length % 3 === 0, ids.length);
+  check("each has a kind the page can pick, a size and its own colour", COMPANIES.every(c => KINDS.en.some(k => k[0] === c[2]) && c[3] > 40 && c[4] > 20 && c[4] < 123 && /^#[0-9A-F]{6}$/i.test(c[5])) && KINDS.en.map(k => k[0]).join() === KINDS.zh.map(k => k[0]).join());
+  for (const [file, n] of [["site/customers.html", 1], ["site/partners.html", 2]]) {
+    const html = read(file), walls = [...html.matchAll(/<ul class="cw" data-cw>([\s\S]*?)<\/ul>/g)].map(m => [...m[1].matchAll(/<svg viewBox="([^"]+)" role="img" aria-label="([^"]+)"><use data-href="\/logos\/companies\.svg#([^"]+)"\/>/g)]);
+    check(`${file}: ${n === 1 ? "the wall holds" : "both walls hold"} every company, each window its drawing's own`, walls.length === n && walls.every(w => w.map(m => m[3]).join() === ids.join() && w.every(m => m[1] === marks.get(m[3]) && m[2])), walls.map(w => w.length).join());
+    check(`${file}: no company is on it twice`, ids.every(i => html.split(`#${i}"`).length - 1 === n) && (n === 2 || !COMPANIES.some(c => JSON.parse(html.match(/var BR = (\[[\s\S]*?\]\]);/)[1]).some(b => b[0] === c[1]))));
+  }
+  const cust = read("site/customers.html"), part = read("site/partners.html");
+  check("over each wall: built for, in both languages", /data-t="br\.h">Built for brands like these\.</.test(cust) && /"br\.h":"为这样的品牌而生。"/.test(cust) && /Built for companies like these\./.test(part) && /为这样的公司而设。/.test(part));
+  check("the line about partners stands over the partners he named, not over the wall", part.indexOf("We partner with Fortune 500s") < part.indexOf('class="cw"') && !/We partner with[^<]*<\/p>\s*<ul class="cw"/.test(part));
+  // (the founder, 2026-12-08: say "partnered with"; what the product runs on is on the AI page, where it has to be)
+  const named = ["site/index.html", "site/zh.html", "site/zh-hant.html", "site/company.js", "site/company.hant.js"].filter(f => /(?:runs?|built|thinks) (?:on|with) Claude|基于 ?Claude|基於 ?Claude/i.test(read(f).replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, "")));
+  check("a partner is named as a partner, not by what the product uses of theirs", !named.length, named.join(", "));
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
+    const h = read(f), order = [...h.matchAll(/<button type="button" role="tab" id="co-([a-z_]+)"/g)].map(m => m[1]), panel = k => (h.match(new RegExp(`id="co-${k}-p"[\\s\\S]*?</a></div>`)) || [""])[0];
+    check(`${f}: SpaceXSI stands right before AWS, and SAP is there`, order.indexOf("spacexsi") >= 0 && order.indexOf("spacexsi") === order.indexOf("aws") - 1 && order.includes("sap"), order.join());
+    check(`${f}: the nine partners have an announcement; the other two have a plan instead`, order.length === 11 && order.every(k => /spacexsi|sap/.test(k) ? /href="\/(?:zh\/|zh-hant\/)?plan"/.test(panel(k)) && !/\/news\//.test(panel(k)) : /href="\/news\//.test(panel(k))));
+    check(`${f}: the line over the wall counts them apart`, /Nine partners, two companies we're built for, and a place for yours\.|九家合作伙伴，两家我们为之打造的公司|九家合作伙伴，兩家我們為之打造的公司/.test(h));
+  }
 });
 
 // The footer's question box (claude.com's "How can I help you today?", for permits; founder, 2026-12-07): every page that
@@ -1058,6 +1091,9 @@ group("no section takes a class the page itself wears", () => {
 
 group("the pages that ask end on a letter with blanks, and every picture on them is ours", () => {
   const pics = new Set(readdirSync("site/img/3d").map(f => f.replace(/\.webp$/, ""))), used = new Set(), out = [];
+  // what stands over the picture on a laptop goes under it on a phone (docs/LESSONS.md, 2026-12-26): three papers don't fit beside a building at 390
+  { const css = read("site/places.css"), phone = /@media \(max-width:767px\)\{[^@]*?\.gv \.sc>\.sc-papers\{grid-row:2;display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)[\s\S]*?position:static/.test(css.slice(css.indexOf("Fix gov visual on mobile")).replace(/@media \(min-width:592px\)\{[^}]*\}\}/, ""));
+    check("on a phone the papers stand under the building", phone && !/\.sc-papers li::after/.test(css) && (css.replace(/\/\*[\s\S]*?\*\//g, "").match(/\{/g) ?? []).length === (css.replace(/\/\*[\s\S]*?\*\//g, "").match(/\}/g) ?? []).length); }
   for (const [f, book] of [["government", 1], ["universities", 1], ["nonprofits", 1], ["door", 0], ["zh/door", 0], ["zh-hant/door", 0], ["index", 0]]) {
     const h = read(`site/${f}.html`); for (const [, n] of h.matchAll(/\/img\/3d\/(\w+)\.webp/g)) { used.add(n); if (!pics.has(n)) out.push(`${f}: ${n}`); }
     if (!book) continue;

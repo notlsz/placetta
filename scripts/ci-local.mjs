@@ -16,6 +16,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
 import { availableParallelism } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf("--" + k); return i < 0 ? "" : args[i + 1] ?? ""; };
@@ -70,6 +72,12 @@ const behind = Object.entries(JSON.parse(readFileSync(new URL("../package-lock.j
   return have === v.version ? [] : [`${k.slice(13)} ${have} (CI: ${v.version})`];
 });
 if (behind.length) console.log(`note ${behind.length} packages here aren't the ones CI installs, so a pass or a failure here may not be CI's: ${behind.slice(0, 8).join(", ")}. Fix: npm ci`);
+// and CI's browser is the filer's Playwright's. Another build, with other fonts, sets a line of text its own way (2026-12-26: words that
+// fitted their blank here were cut there, once the page was live)
+const buildOf = (...paths) => { for (const p of paths) try { return JSON.parse(readFileSync(p, "utf8")).browsers.find(b => b.name === "chromium-headless-shell").revision; } catch { /* not there */ } return ""; };
+const FILER = new URL("../worker/filer/node_modules/playwright-core/", import.meta.url), mine = process.env.PLAYWRIGHT ? dirname(process.env.PLAYWRIGHT) : "";
+const theirs = buildOf(new URL("browsers.json", FILER)), ours = mine ? buildOf(join(mine, "browsers.json"), join(mine, "../playwright-core/browsers.json"), join(mine, "node_modules/playwright-core/browsers.json")) : theirs;
+if (theirs && ours !== theirs) console.log(`note the browser here is build ${ours || "unknown"} and CI's is ${theirs}: what fits in one can be cut in the other. CI's own: PLAYWRIGHT_BROWSERS_PATH=<a folder> node worker/filer/node_modules/playwright-core/cli.js install chromium-headless-shell, then run this with that folder and PLAYWRIGHT=${fileURLToPath(FILER)}index.mjs`);
 const run = t => new Promise(res => {
   const t0 = Date.now();
   const p = t === DB ? spawn("bash", ["scripts/test-db-local.sh"], { stdio: ["ignore", "pipe", "pipe"] })

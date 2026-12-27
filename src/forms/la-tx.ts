@@ -20,7 +20,7 @@ export const LA_TX_FORMS: OfficialForm[] = [
     id: "lac-plan-check", form: "Retail Food Facility Plan Review Service Request (Rev 11/2025)", title: B("Food facility plan check", "食品设施图纸审查"),
     agency: B("Los Angeles County Department of Public Health, Environmental Health", "洛杉矶县公共卫生局环境卫生处"), level: "county", where: "LAC", segments: ["restaurant", "retail"], needs: { buildout: true }, needsBy: { retail: { food: true } }, method: "portal", order: 50,
     how: B("Submit plans before building out; approval comes before the public health permit.", "装修施工前提交图纸，获批后才能申请公共卫生许可证。"),
-    url: "http://publichealth.lacounty.gov/eh/i-want-to/submit-electronic-plan.htm", pdf: "http://publichealth.lacounty.gov/eh/docs/inspection/retail-food-facility-plan-review-service-request.pdf", info: "http://publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm", takes: B("Plan review within 20 working days.", "图纸审核在 20 个工作日内完成。"), takesSource: "http://publichealth.lacounty.gov/eh/docs/retailplanchecknew.pdf (2026-10-09)", fee: null, checked: "page",
+    url: "https://admin.publichealth.lacounty.gov/eh/i-want-to/submit-electronic-plan.htm", pdf: "https://admin.publichealth.lacounty.gov/eh/docs/inspection/retail-food-facility-plan-review-service-request.pdf", info: "https://admin.publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm", takes: B("Plan review within 20 working days.", "图纸审核在 20 个工作日内完成。"), takesSource: "https://admin.publichealth.lacounty.gov/eh/docs/retailplanchecknew.pdf (2026-10-09)", fee: null, checked: "page",
     fields: [
       F("request_date", "Date of Request", "Date of request", "申请日期"),
       F("contact", "Person Submitting: Name", "Person submitting the plans (receives the returned plans)", "提交图纸的人（接收退回的图纸）"),
@@ -50,7 +50,7 @@ export const LA_TX_FORMS: OfficialForm[] = [
     id: "lac-health-permit", form: "Public Health Permit/License Application", title: B("Public health permit (food facility)", "公共卫生许可证（食品设施）"),
     agency: B("Los Angeles County Department of Public Health, Environmental Health", "洛杉矶县公共卫生局环境卫生处"), level: "county", where: "LAC", segments: ["restaurant", "retail"], needsBy: { retail: { food: true } }, method: "pdf_mail", order: 76,
     how: B("Apply after plan approval and before opening; an inspector visits first.", "图纸获批后、开业前申请，需先通过现场检查。"),
-    url: "http://publichealth.lacounty.gov/eh/docs/permit/Public-Health-Permit-License-Application.pdf", pdf: "http://publichealth.lacounty.gov/eh/docs/permit/Public-Health-Permit-License-Application.pdf", info: "http://publichealth.lacounty.gov/eh/inspection/how-to-obtain-restaurant-food-facility-permit.htm", fee: null, renews: B("Every year by June 30.", "每年 6 月 30 日前。"),
+    url: "https://admin.publichealth.lacounty.gov/eh/docs/permit/Public-Health-Permit-License-Application.pdf", pdf: "https://admin.publichealth.lacounty.gov/eh/docs/permit/Public-Health-Permit-License-Application.pdf", info: "https://admin.publichealth.lacounty.gov/eh/inspection/how-to-obtain-restaurant-food-facility-permit.htm", fee: null, renews: B("Every year by June 30.", "每年 6 月 30 日前。"),
     // the county's own notice (2021, on deferring that year's invoices) states the standing rule; its payments page bills each fiscal year the same way
     renewsProof: { quote: "Each year, businesses are required to renew their annual health permit by June 30.", read: "https://publichealth.lacounty.gov/eh/posts/2021/07/29/annual-invoicing-deferred-sept-30-2021.htm", checked: "2026-12-05" }, checked: "page",
     fields: [

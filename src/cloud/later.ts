@@ -31,6 +31,9 @@ export const withStyles = <T,>(load: () => Promise<T>) => (): Promise<T> => Prom
 /** What comes between sign-in and the workspace (src/cloud/After.tsx), and the workspace (src/App.tsx). */
 export const later = orReload(withStyles(() => import("./After")));
 export const app = orReload(withStyles(() => import("../App")));
+/** The same two, fetched while somebody types their email: they may fail in silence. The page in use is never opened again
+ *  for a part nobody has asked for yet (it took the half-typed password with it); asked for, `later` and `app` see to it. */
+export const ahead = (): Promise<void> => withStyles(() => import("./After"))().then(() => import("../App")).then(() => undefined, () => undefined);
 /** A franchisor's and a partner's own home: a part each, for the few who have one. */
 export const hq = orReload(withStyles(() => import("../Headquarters")));
 export const partners = orReload(withStyles(() => import("../Partner")));

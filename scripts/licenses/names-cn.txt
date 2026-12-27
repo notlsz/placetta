@@ -1,0 +1,177 @@
+# number on Beijing's 2025 list|the license in English (scripts/licenses/asia.py); the official name is the list's own
+1|Approval of a fixed-asset investment project
+2|Energy-saving review of a fixed-asset project
+3|Overseas investment project permit
+18|Laboratory animal production or use permit
+19|Work permit for foreigners
+26|Civil explosives sales permit
+28|Radio frequency use permit
+29|Radio station setup and use permit
+32|Table salt wholesale approval
+52|Security guard company license
+53|Security guard certificate
+54|Blasting company permit
+60|Safety permit for a large public event
+67|Seal engraving business license
+68|Network security review of an internet cafe
+70|Vehicle registration
+73|Temporary vehicle plate
+76|Registration of a foreign NGO's representative office
+77|Fireworks display permit
+79|Permit to transport highly toxic chemicals by road
+80|Permit to buy highly toxic chemicals
+81|Hotel special trade license
+91|Dog permit
+93|Traffic safety review of works on a road
+97|Permit to transport fireworks by road
+98|Permit to buy precursor chemicals
+99|Permit to transport precursor chemicals
+100|Shooting range permit
+128|Labor dispatch license
+130|Approval of flexible or comprehensive working hours
+131|Human resources services license
+133|Vocational training school license
+135|Approval of a Sino-foreign vocational training project
+170|E-waste processing qualification
+171|Radiation safety license
+174|Pollutant discharge permit
+175|Hazardous waste business license
+176|Approval to move hazardous waste between provinces
+179|Environmental impact assessment approval
+183|Real estate developer qualification
+184|Construction supervision company qualification
+185|Fire safety acceptance of a construction project
+187|Constructor practicing license
+188|Construction permit
+190|Work safety permit for a construction company
+193|Presale permit for housing
+195|Construction company qualification
+197|Construction waste disposal permit
+198|Household waste collection and disposal license
+201|Gas supply business license
+203|Approval of large outdoor advertising and posters
+206|Approval of a temporary structure or street occupation
+209|Taxi vehicle operating permit
+210|Taxi driver certificate
+211|Taxi business license
+212|Ship nationality registration
+215|Road freight transport license
+216|Road passenger transport license
+219|Permit for an oversize or overweight vehicle on a road
+232|International road passenger transport license
+233|Domestic waterway transport license
+236|Commercial truck driver qualification
+238|Permit for works affecting a road
+245|Dangerous goods road transport license
+279|Quarantine approval to bring in seeds and seedlings from abroad
+280|Feed and feed additive production license
+281|Animal epidemic prevention certificate
+282|Quarantine certificate for animals and animal products
+283|Veterinary clinic license
+285|Fertilizer registration
+292|Pesticide registration
+293|Pesticide advertising review
+294|Pesticide business license
+295|Pesticide production license
+301|Crop seed production and business license
+303|Raw milk collection station license
+305|Pig slaughterhouse approval
+308|Veterinary drug advertising approval
+309|Veterinary drug business license
+310|Veterinary drug production license
+311|Approval to import or export aquatic seedlings
+318|Fishing permit
+322|Veterinarian license
+323|Breeding livestock and poultry license
+326|End-of-life vehicle recycling qualification
+327|Fuel retail license
+328|Auction business license
+329|Overseas labor cooperation license
+330|Import and export license for restricted goods
+331|Import and export license for restricted technology
+332|Import and export license for precursor chemicals
+333|Tour guide license
+334|Internet cafe license
+338|Travel agency license
+339|Approval to import or export art
+340|Online culture business license
+342|Foreign-invested travel agency license
+343|Performing arts troupe license
+344|Performance agency license
+345|Commercial performance permit
+346|Entertainment venue license (karaoke, dance hall, game arcade)
+348|Large medical equipment permit
+353|Nurse registration
+360|Medical advertising review
+366|Approval to set up a medical institution
+367|Medical institution practicing license
+369|Public place hygiene license
+370|Hygiene license for products that touch drinking water
+371|Disinfection product maker license
+372|Hygiene license for a drinking water supplier
+374|Short-term practice permit for foreign doctors
+375|Doctor registration
+390|Permit to use hazardous chemicals
+391|Hazardous chemicals business license
+392|Work safety permit for a hazardous chemical maker
+393|Fireworks business license
+396|Health food advertising review
+397|Registration of an individual business (getihu)
+399|Type approval of a measuring instrument
+400|Accreditation of an inspection and testing body (CMA)
+401|Farmers' cooperative registration
+402|Company registration (business license)
+403|Food business license (restaurants, cafes, food shops)
+404|Food production license
+405|Food additive production license
+406|Advertising review for food for special medical purposes
+407|Special equipment operator certificate
+410|Special equipment maker license
+411|Registration of special equipment in use (elevators, boilers)
+412|Approval for a foreign company to do business in China
+413|Registration of a foreign company's representative office
+414|Permit to fill pressure vessels and gas cylinders
+415|Production license for key industrial products
+418|Beijing small food maker and trader permit
+419|Radio and TV program maker license
+432|Online audiovisual program license
+434|Satellite dish installation license
+460|High-risk sports business license (swimming, skiing, climbing, diving)
+463|High-risk sports event permit
+504|Production license for Class 2 and 3 medical devices
+506|Business license for Class 3 medical devices
+513|Cosmetics production license
+522|Drug advertising review
+523|Pharmacy license
+525|Drug wholesale license
+526|Drug marketing approval
+527|Drug production license
+532|Medical device advertising review
+533|Medical device registration
+537|Pharmacist registration
+545|Approval to publish a Chinese online game
+546|Publications retail license (bookshops)
+547|Publications wholesale license
+557|Audio and video production license
+559|Printing company license
+563|Film distribution license
+564|Cinema license
+569|Approval of a Sino-foreign film co-production
+571|Internet news information service license
+576|Fire safety check before a public venue opens
+604|Courier license
+609|Telecom business license (ICP and value-added services)
+610|Non-commercial website approval (ICP filing)
+611|Domain name registrar approval
+613|Bonded warehouse approval
+614|Bonded logistics center approval
+615|Registration to produce, process or store plants and animals for export
+616|Export supervised warehouse approval
+617|Border port hygiene license
+618|Quarantine approval for animals and plants entering China
+619|Registration of a customs supervised storage company
+621|Health quarantine approval for special articles entering or leaving China
+652|Tobacco retail license
+653|Tobacco wholesale license
+654|Tobacco maker license
+655|Tobacco transport permit

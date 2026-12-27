@@ -11,6 +11,7 @@
 
    No imports but a type, so the Deno function and the app's bundle read the same file. */
 import type { Checked } from "./checked.ts";
+import { personName } from "../personName.ts";
 
 export type Pair = [string, string];
 /** The lines an online visa application asks, the same on every portal Placetta prepares for, in the order they ask. */
@@ -73,12 +74,12 @@ const months = (from: string, to: string) => {
   const a = new Date(from + "T00:00:00Z"), b = new Date(to + "T00:00:00Z");
   return (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + (b.getUTCMonth() - a.getUTCMonth()) - (b.getUTCDate() < a.getUTCDate() ? 1 : 0);
 };
-/** "Mei Chen" as given and surname when the page sent only the whole name: the last word as the surname is the
- *  passport's own order for most passports, and the traveler sees both and can correct them. */
+/** "Mei Chen" as given and surname when the page sent only the whole name: the surname as src/personName.ts
+ *  reads it ("Smith Jr." whole), and the traveler sees both and can correct them. */
 const split = (t: Trip): [string, string] => {
   if (t.surname && t.given) return [t.surname, t.given];
-  const w = t.name.trim().split(/\s+/);
-  return w.length > 1 ? [w[w.length - 1], w.slice(0, -1).join(" ")] : [t.name, ""];
+  const n = personName(t.name);
+  return n.given ? [n.family, n.given] : [t.name, ""];
 };
 
 export function prepareVisa(o: {
@@ -121,7 +122,7 @@ export function prepareVisa(o: {
   if (t.purpose === "family") attach.push(["For a family visit: your host's name, address and phone", "探亲访友：接待人的姓名、地址和电话"]);
   const steps: Prepared["steps"] = online ? [
     ["Open the government's form, above.", "打开上方的政府官方表格。"],
-    ["Copy each answer into the line with the same name, in the same order.", "将每一项答案复制到名称相同的栏目中，顺序一致。"],
+    ["Press your button on the form, or copy each answer into the line with the same name.", "在表格页面点一下你的按钮，或将每一项答案复制到名称相同的栏目中。"],
     ["Type your passport number yourself, and attach the passport page and photo.", "亲自填写护照号码，并上传护照资料页和照片。"],
     ["Read the declaration, accept it if it's true, and pay the government's fee on its page.", "阅读声明，如属实则确认，并在政府页面支付官方费用。"],
     ["Keep the receipt the portal gives you. Reply to Placetta's email with it and Odelia tracks the decision.", "保存网站给出的回执。回复快哉的邮件并附上回执，Odelia 会跟进审批结果。"],
@@ -142,9 +143,12 @@ export function prepareVisa(o: {
 }
 
 /** The prepared application as plain text, for the traveler's email. */
-export function preparedText(p: Prepared, l: 0 | 1, place: string, ref: string): string {
+/** page: the order's own page, where on a computer one button types these answers into the government's form
+ *  (src/fillPage.ts). */
+export function preparedText(p: Prepared, l: 0 | 1, place: string, ref: string, page?: string): string {
   const head = l ? `你的${place}签证申请已由 Odelia 准备好（订单 ${ref}）。` : `Odelia has prepared your ${place} visa application (order ${ref}).`;
   const where = !p.where.url ? "" : l ? `${p.where.online ? "政府在线表格" : "政府官方页面"}：${p.where.url}` : `${p.where.online ? "The government's online form" : "The government's page"}: ${p.where.url}`;
+  const typed = page && p.where.online && p.where.url ? (l ? `在电脑上不用逐项复制：打开 ${page} ，一个按钮就会把这些答案填进政府的表格。` : `On a computer you don't have to copy anything: open ${page} and one button types these answers into the government's form.`) : "";
   // what that government says for this passport, each sentence with the page it is on
   const rule = p.rule?.length ? `${l ? "政府官方页面的规定：" : "What the government's own pages say:"}\n${p.rule.map((r) => `- ${r.say[l]} ${r.url}${r.via ? (l ? "（来自搜索结果，请打开原文确认）" : " (found in a search: open it to confirm)") : ""}`).join("\n")}` : "";
   const rows = p.lines.map((x) => `${x.label[l]}${l ? "：" : ": "}${x.value || x.yours![l]}`).join("\n");
@@ -152,5 +156,5 @@ export function preparedText(p: Prepared, l: 0 | 1, place: string, ref: string):
   const warn = p.warn.map((w) => w[l]).join("\n");
   const have = (l ? "准备好：\n" : "Have at hand:\n") + p.attach.map((a) => `- ${a[l]}`).join("\n");
   const end = l ? "政府收费直接付给政府。快哉从不代你提交，也从不索取护照号码。直接回复本邮件即可联系我们。" : "The government's fee is paid to the government. Placetta never submits for you and never asks for your passport number. Reply to this email to reach us.";
-  return [head, warn, where, rule, `${l ? "你的答案：" : "Your answers:"}\n${rows}`, have, `${l ? "步骤：" : "Steps:"}\n${steps}`, end].filter(Boolean).join("\n\n");
+  return [head, warn, where, typed, rule, `${l ? "你的答案：" : "Your answers:"}\n${rows}`, have, `${l ? "步骤：" : "Steps:"}\n${steps}`, end].filter(Boolean).join("\n\n");
 }

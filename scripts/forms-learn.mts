@@ -6,52 +6,13 @@
 //                                            box by box against its hand-checked map; writes docs/eval-forms.json
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
-import { MAPS } from "../src/forms/maps/index.ts";
-import { FORMS } from "../src/forms/registry.ts";
-import { pageWords, type PageBox } from "../src/forms/pageWords.ts";
-import { conceptOf, guess, NONE, pickOf, readForm, train, type BoxSeen, type Example, type Model } from "../src/forms/meaning.ts";
+import { guess, NONE, readForm, train, type Example, type Model } from "../src/forms/meaning.ts";
+import { examplesOf, readPdf, root, SKIP, taught } from "./forms-taught.mts";
 
-const root = new URL(`file://${process.cwd()}/`);
 const OUT = new URL("src/forms/learned.json", root);
 
 const mode = process.argv[2] ?? "";
 
-type Read = PageBox;
-
-/** Every box of a PDF as Odelia reads it (./src/forms/pageWords.ts), headings included; HEADINGS=0 reads without them. */
-async function readPdf(file: string): Promise<Read[]> {
-  const doc = await getDocument({ data: new Uint8Array(readFileSync(file)), verbosity: 0 }).promise;
-  const out = await pageWords(doc);
-  await (doc as any).cleanup?.();
-  return process.env.HEADINGS === "0" ? out.map(r => ({ ...r, box: { ...r.box, heading: undefined } })) : out;
-}
-
-/** What the hand-checked map says each box holds: the line's answer and the part of it, keyed like readPdf's boxes. */
-function truthOf(formId: string): Map<string, { line: string; cls: string; when?: string }> {
-  const m = MAPS[formId], reg = FORMS.find(f => f.id === m.form);
-  const label = (id: string) => m.lines?.find(l => l.id === id)?.en ?? reg?.fields.find(q => q.id === id)?.label.en ?? "";
-  const t = new Map<string, { line: string; cls: string; when?: string }>();
-  for (const [line, boxes] of Object.entries(m.boxes)) {
-    const c = conceptOf(line, label(line));
-    for (const b of boxes) {
-      const key = "text" in b ? b.text : "choice" in b ? b.choice : "check" in b ? b.check : "radio" in b ? `${b.radio}=${b.value}` : null;
-      if (!key || t.has(key)) continue;
-      const fixedValue = "value" in b && b.value !== undefined && !("radio" in b);
-      const isCheck = "check" in b || "radio" in b;
-      const p = "pick" in b ? pickOf(b.pick) : "";
-      // a tick box for the kind of entity, whatever the map calls its line ("entity", "business_type", "ownership")
-      const cc = c ?? (isCheck && "if" in b && ENTITY.test(String(b.if)) ? "entity_type" : null);
-      // a box that takes part of a combined answer ("site": "name, address" with pick head) holds a real answer in a
-      // shape only that form uses: it is left out of the score, neither right nor wrong
-      t.set(key, { line, when: "if" in b ? String(b.if) : undefined, cls: p === null ? SKIP : fixedValue ? NONE : !cc ? `line:${line}` : isCheck ? `${cc}|check` : `${cc}|${p}` });
-    }
-  }
-  return t;
-}
-
-const SKIP = "skip";
-const ENTITY = /^\^?\(?(llc|l\.?l\.?c|corporation|corp|sole|partnership|general|limited|individual|nonprofit|non-profit|trust|s.?corp|professional)/i;
 if (mode === "--one") {
   // one PDF Placetta has no map for, read the way Odelia reads it: what each box means, how sure, and why
   const reads = await readPdf(process.argv[3]);
@@ -59,17 +20,14 @@ if (mode === "--one") {
   reads.forEach((r, i) => { const x = g[i]; if (x.concept || process.env.ALL) console.log(`${x.sure ? "SURE " : "ask  "} ${r.box.name.split(".").pop()?.padEnd(18)} ${(x.concept ? `${x.concept}${x.pick ? "|" + x.pick : ""}${x.option ? " " + x.option : ""}` : "-").padEnd(26)} ${x.why.padEnd(28)} [${(r.box.tip ?? "").slice(0, 50)}] {${(r.box.printed ?? "").slice(-70)}}`); });
   process.exit(0);
 }
-const ids = Object.keys(MAPS).filter(id => existsSync(new URL(`public/forms/${MAPS[id].pdf}`, root))).sort();
-const corpus: { form: string; reads: Read[]; truth: ReturnType<typeof truthOf> }[] = [];
-for (const id of ids) {
-  // a flat form (no boxes) teaches nothing about boxes: its answers are printed at spots
-  const reads = await readPdf(new URL(`public/forms/${MAPS[id].pdf}`, root).pathname).catch((e) => { if (process.env.DEBUG) console.error(id, e); return [] as Read[]; });
-  if (reads.length) corpus.push({ form: id, reads, truth: truthOf(id) });
-}
-const examples = (skip?: string): Example[] => corpus.filter(c => c.form !== skip).flatMap(c => c.reads.map(r => ({ form: c.form, box: r.box, cls: c.truth.get(r.key)?.cls ?? NONE })).filter(e => e.cls !== SKIP).map(e => e.cls.startsWith("line:") ? { ...e, cls: NONE } : e));
+const corpus = await taught();
+const examples = (skip?: string): Example[] => examplesOf(corpus, skip);
 const stamp = createHash("sha256").update(JSON.stringify(examples())).digest("hex").slice(0, 16);
 
-if (mode === "--dump") {
+if (mode === "--export") {
+  // every box with what it says and what the hand-checked map says it holds, for looking at the reader from outside (not shipped)
+  writeFileSync(process.argv[3] ?? "forms-boxes.json", JSON.stringify(corpus.map(c => ({ form: c.form, boxes: c.reads.map(r => { const t = c.truth.get(r.key); return { ...r.box, key: r.key, cls: t?.cls ?? NONE, line: t?.line, when: t?.when }; }) }))));
+} else if (mode === "--dump") {
   for (const c of corpus) for (const r of c.reads) { const t = c.truth.get(r.key)?.cls ?? NONE; if (t !== NONE && t !== SKIP) console.log([c.form, t, r.box.name.split(".").pop(), r.box.tip ?? "", r.box.printed ?? ""].join("\t").slice(0, 260)); }
 } else if (mode === "--rules") {
   const same = (a: string, b: string) => { const n = (x: string) => x.replace(/\|date$/, "|").replace(/\|middle$/, "|mi"); return n(a) === n(b); };

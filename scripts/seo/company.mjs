@@ -1,14 +1,16 @@
-/* The partners on the home page as markup (site/company.js moves it): nine names, what the first is to an opening, and the tenth place, with
-   what a partner earns. The commission is /partners' own figure, handed in by the build, never written here. */
+/* The partners on the home page as markup (site/company.js moves it): nine partners, two companies Placetta is built for (site/company.js says
+   why they are apart), what the first is to an opening, and the reader's own place, with what a partner earns. The commission is /partners'
+   own figure, handed in by the build, never written here. */
 import { readFileSync } from "node:fs";
 import { cutDecl } from "./extract.mjs";
 import { book } from "./government.mjs";
 
 const JS = readFileSync("site/company.js", "utf8"), WORDS = new Function("return (" + cutDecl(JS, "WORDS").code + ")")();
-// name, the announcement, its logo (docs/BRAND-LOGOS.md), and the height that gives each the same weight on the wall
+// name, the announcement (none for a company that isn't a partner), its logo (docs/BRAND-LOGOS.md), and the height that gives each the same
+// weight on the wall. The order of WORDS.p in site/company.js is this one's
 const WHO = [["anthropic", "/news/anthropic-ipo/", `<img src="/logos/brands/anthropic-word.png" alt="" style="height:17px" loading="lazy" decoding="async">`, "Anthropic"], ["intuit", "/news/intuit/", `<img src="/logos/brands/intuit-word.svg" alt="" style="height:24px" loading="lazy" decoding="async">`, "Intuit"], ["tiktok", "/news/tiktok/", `<img src="/logos/brands/tiktok-word.svg" alt="" style="height:28px" loading="lazy" decoding="async">`, "TikTok"],
-  ["nvidia", "/news/nvidia/", `<img src="/logos/brands/nvidia-word.png" alt="" style="height:30px" loading="lazy" decoding="async">`, "NVIDIA"], ["google", "/news/google/", `<img src="/logos/brands/google-word.svg" alt="" style="height:32px;margin-top:6px" loading="lazy" decoding="async">`, "Google"], ["aws", "/news/aws/", `<img src="/logos/brands/aws.svg" alt="" style="height:32px;margin-top:4px" loading="lazy" decoding="async">`, "AWS"],
-  ["siemens", "/news/siemens/", `<img src="/logos/brands/siemens.png" alt="" style="height:20px" loading="lazy" decoding="async">`, "Siemens"], ["bp", "/news/bp/", `<img src="/logos/brands/bp-helios.svg" alt="" style="height:32px" loading="lazy" decoding="async"><b>bp</b>`, "bp"], ["fernando_mendoza", "/news/fernando-mendoza/", `<b class="co-pn">Fernando<br>Mendoza</b>`, "Fernando Mendoza"]];
+  ["nvidia", "/news/nvidia/", `<img src="/logos/brands/nvidia-word.png" alt="" style="height:30px" loading="lazy" decoding="async">`, "NVIDIA"], ["google", "/news/google/", `<img src="/logos/brands/google-word.svg" alt="" style="height:32px;margin-top:6px" loading="lazy" decoding="async">`, "Google"], ["spacexsi", "", `<img src="/logos/brands/spacexsi.svg" alt="" style="height:20px" loading="lazy" decoding="async">`, "SpaceXSI"], ["aws", "/news/aws/", `<img src="/logos/brands/aws.svg" alt="" style="height:32px;margin-top:4px" loading="lazy" decoding="async">`, "AWS"],
+  ["sap", "", `<img src="/logos/brands/sap.svg" alt="" style="height:36px" loading="lazy" decoding="async">`, "SAP"], ["siemens", "/news/siemens/", `<img src="/logos/brands/siemens.png" alt="" style="height:20px" loading="lazy" decoding="async">`, "Siemens"], ["bp", "/news/bp/", `<img src="/logos/brands/bp-helios.svg" alt="" style="height:32px" loading="lazy" decoding="async"><b>bp</b>`, "bp"], ["fernando_mendoza", "/news/fernando-mendoza/", `<b class="co-pn">Fernando<br>Mendoza</b>`, "Fernando Mendoza"]];
 const GO = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const FORM = {
   en: { head: "Your company", dear: "Dear Placetta,", say: "We're {org}.|We bring {pick}.|Please write to {email}.", blanks: { org: ["text", "organization", "your company", "Harbor Realty"], email: ["email", "email", "your work email", "you@company.com"] }, pickCap: ["one of these", "choose one below"], trayL: "Who do you bring?",
@@ -25,8 +27,8 @@ export function companyBody(l, per) {
   return `<div class="ctr">
 <div class="co-t"><h2 class="h2" id="ptH" data-w="h">${w.h}</h2><p class="co-sub" data-w="sub">${w.sub}</p></div>
 <div class="co-g">
-<div class="co-l" role="tablist" aria-label="${w.list}">${WHO.map(([k, to, logo, say], i) => `<button type="button" role="tab" id="co-${k}" data-co="${k}" aria-selected="${!i}" aria-controls="co-${k}-p" aria-label="${say}"${i ? ' tabindex="-1"' : ""}>${logo}</button>`).join("")}</div>
-<div class="co-p">${WHO.map(([k, to], i) => `<div role="tabpanel" id="co-${k}-p" aria-labelledby="co-${k}"${i ? "" : ' class="on"'}><h3 data-ph>${w.p[i][0]}</h3><p data-pp>${w.p[i][1]}</p><a href="${to}" data-track="partner_${k}"><span data-w="news">${w.news}</span>${GO}</a></div>`).join("")}</div>
+<div class="co-l"><div class="co-ls" role="tablist" aria-label="${w.list}">${WHO.map(([k, to, logo, say], i) => `<button type="button" role="tab" id="co-${k}" data-co="${k}" aria-selected="${!i}" aria-controls="co-${k}-p" aria-label="${say}"${i ? ' tabindex="-1"' : ""}>${logo}</button>`).join("")}</div><a class="co-you" href="/partners"><span data-co-you data-w="you">${w.you}</span></a></div>
+<div class="co-p">${WHO.map(([k, to], i) => `<div role="tabpanel" id="co-${k}-p" aria-labelledby="co-${k}"${i ? "" : ' class="on"'}><h3 data-ph>${w.p[i][0]}</h3><p data-pp>${w.p[i][1]}</p><a href="${to || (l === "zh" ? "/zh/plan" : "/plan")}"${to ? "" : " data-co-plan"} data-track="partner_${k}"><span data-w="${to ? "news" : "own"}">${to ? w.news : w.own}</span>${GO}</a></div>`).join("")}</div>
 </div>
 <div class="co-y">${book({ attr: "data-co-form", id: `co-${l}`, lv: "h3", h: w.yh, w: "yh", art: calc, ...f })}</div>
 </div>`;

@@ -72,6 +72,15 @@ export function consumeHandoff() {
   try { localStorage.removeItem(KEY); sessionStorage.setItem(AUTO, "1"); } catch { /* storage blocked */ }
 }
 
+/** The licenses they looked up by name under their plan and asked Odelia to get (site/plan.js, src/site/any.ts): said once,
+ *  in the first thing she is asked. */
+export function takeWant(): string[] {
+  try {
+    const x = JSON.parse(localStorage.getItem("placetta-want") ?? "null") as { n?: unknown; by?: unknown }[] | null; localStorage.removeItem("placetta-want");
+    return (Array.isArray(x) ? x : []).slice(0, 6).map(y => [clip(y?.n, 160), clip(y?.by, 80)]).filter(([n]) => n.length > 3).map(([n, by]) => (by ? `${n} (${by})` : n));
+  } catch { return []; }
+}
+
 /** True once, right after a workspace was created from the website's answers. */
 export function takeAutostart(): boolean {
   try { if (sessionStorage.getItem(AUTO) !== "1") return false; sessionStorage.removeItem(AUTO); return true; } catch { return false; }

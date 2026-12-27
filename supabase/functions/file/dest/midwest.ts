@@ -16,7 +16,7 @@ export const MIDWEST_DEST: Record<string, Dest> = {
     signature: "wet", payment: "with_filing", payTo: "Illinois Department of Public Health", onBehalf: "unstated",
     attach: ["Floor plan", "Product labels", "Completed pre-inspection questionnaire"],
     checked: ON, source: "https://dph.illinois.gov/topics-services/food-safety/manufactured-food.html",
-    also: ["https://dph.illinois.gov/content/dam/soi/en/web/idph/forms/topics-services/food-safety/manufactured-food/food-processing-plant-or-food-application.pdf"],
+    also: ["https://dph.illinois.gov/content/dam/soi/en/web/idph/forms/topics-services/food-safety/manufactured-food/food-processing-plant-or-food-application-2026.pdf"],
   },
   "in-sales": {
     // "You can register to collect sales tax and obtain a Registered Retail Merchant Certificate (RRMC) via InBiz"
@@ -72,8 +72,9 @@ export const MIDWEST_DEST: Record<string, Dest> = {
     also: ["https://www.michigan.gov/taxes/business-taxes/new-biz/registration-faqs"],
   },
   "mi-uia": {
-    // "Register for most Michigan business taxes ... using an online e-Registration application" (milogintp.michigan.gov).
-    portal: "milogintp.michigan.gov", portalUrl: "https://milogintp.michigan.gov/eai/tplogin/authenticate?URL=/uisecure/tpselfservice/sp/1746/",
+    // "If you have employees covered by the Michigan UI law, you must register for an unemployment employer account."
+    // Registered in MiUI since February 23, 2026, from the agency's own page (the old e-Registration sign-in is gone).
+    portal: "michigan.gov", portalUrl: "https://www.michigan.gov/leo/bureaus-agencies/uia/tools/employer-help-center/register-your-business",
     signature: "typed", payment: "none", onBehalf: "unstated",
     checked: ON, source: "https://www.michigan.gov/en/leo/bureaus-agencies/uia/employers",
   },

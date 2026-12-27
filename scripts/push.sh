@@ -13,9 +13,13 @@
 # minutes and held every deploy (docs/LESSONS.md, 2026-12-07): a list kept by hand drifts from CI's, as the 2026-12-04
 # lesson already said. Now CI's whole list always runs; PUSH_SKIP="test:crash,test:touch" leaves out the browser ones
 # where Playwright can't run, and says so.
+#
+# The browser suites run in GitHub's own Chromium with GitHub's fonts (scripts/like-github.sh): on 2026-12-26 two pushes in a
+# row passed here in a newer browser, failed there, and Odelia's server waited half a day. Where they can't be had, it says so.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "push.sh: commit or stash your changes first" >&2; exit 2; }
+if . scripts/like-github.sh; then echo "push.sh: on GitHub's own browser and fonts"; else echo "push.sh: on this machine's browser and fonts, not GitHub's: a word that fits here may be cut there"; fi
 
 for attempt in 1 2 3; do
   git fetch -q origin main

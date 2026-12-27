@@ -49,7 +49,7 @@ import { mailBody, replySubject, sendMail as sendOdeliaMail } from "../_shared/m
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
 // @ts-types="./agent.d.ts"
-import { asEarlierRead, goneIds, proposalsToday, fixLessons, lessonVerdicts, agencyKey, chipsOf, CLASSIFIER_SYSTEM, classifierPrompt, parseClassifier, type ToolLog, DISTILL_SYSTEM, distillPrompt, filingEvidence, type FilingRow, finishWork, keepRecall, type Lesson, lessonKeys, lessonsBrief, type MemoryBook, normalizeState, parseDistill, rank, type Recall, recallFrom, runEvidence, runRounds, startState, stampFilings, stripState, worthLearning, type Reply, type RunState, type Services, type Step } from "./agent.js";
+import { asEarlierRead, goneIds, proposalsToday, fixLessons, lessonVerdicts, agencyKey, chipsOf, CLASSIFIER_SYSTEM, classifierPrompt, parseClassifier, type ToolLog, DISTILL_SYSTEM, distillPrompt, filingEvidence, type FilingRow, finishWork, keepRecall, type Lesson, lessonKeys, lessonsBrief, type MemoryBook, normalizeState, parseDistill, rank, type Recall, recallFrom, runEvidence, runRounds, startState, stampFilings, stripState, worthLearning, type Reply, type PageShard, type RunState, type Services, type Step } from "./agent.js";
 import { mayEmail, reachOf, wantsTexts } from "../_shared/reach.ts";
 import { updateChannel } from "../_shared/deliver.ts";
 import { APPROVE_SAY, approvalAsk } from "../_shared/text_approval.ts";
@@ -487,11 +487,6 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
     // The agencies' PDFs for filling a form here (src/forms/fill.ts): the two kept with the code are inside agent.js; the
     // rest are the site's own copies under /app/forms/, or the "forms" storage bucket when the site can't be reached.
     formPdf: (file: string) => sitePdf(file),
-    // forms never mapped by hand: their learned maps (form_maps), and the work-out, done by the forms function
-    formMap: {
-      get: async (fp: string) => /^[0-9a-f]{64}$/.test(fp) ? (await admin.from("form_maps").select("boxes").eq("fingerprint", fp).maybeSingle()).data?.boxes ?? null : null,
-      save: async (fp: string, name: string, boxes: unknown) => { await admin.rpc("form_map_save", { p_fingerprint: fp, p_name: name.slice(0, 200), p_workspace: ws, p_boxes: boxes }); },
-    },
     // read_web and use_browser (src/webTools.ts): any public page, read or worked, by the browse function
     async browse(body) {
       const res = await fetch(`${SUPABASE_URL}/functions/v1/browse`, {
@@ -510,13 +505,25 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
       const { data } = await admin.rpc("world_says", { p_cc: cc });
       return data ?? [];
     },
-    async newForm(o) {
+    // forms never mapped by hand: what earlier copies taught, the work-out and the lesson of a new copy (forms/room.ts)
+    async formRoom(action, o) {
       const res = await fetch(`${SUPABASE_URL}/functions/v1/forms`, {
         // the gateway in front of forms lets nothing in without a key, so the anon key goes with the monitor's
         method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${env("SUPABASE_ANON_KEY")}`, apikey: env("SUPABASE_ANON_KEY"), "x-monitor-key": await monitorKey() },
-        body: JSON.stringify({ action: "work_out", ...o }), signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({ ...o, action, workspace: ws }), signal: AbortSignal.timeout(20000),
       }).catch(() => null);
       return res?.ok ? await res.json().catch(() => null) : null;
+    },
+    // every other license as its government lists it (src/licenses/pages.ts): the website's own file for that state or
+    // country, a plain static file, kept for as long as this instance lives
+    async licensePages(file: string) {
+      if (!/^[A-Z]{2}(-[A-Z]{2,3})?$/.test(file)) return null;
+      const had = PAGES.get(file); if (had) return had;
+      const res = await fetch(`${siteOrigin()}/data/licenses/${file}.json`, { signal: AbortSignal.timeout(8000) }).catch(() => null);
+      const got = res?.ok ? await res.json().catch(() => null) as PageShard | null : null;
+      if (!got || got.shard !== file || !Array.isArray(got.rows)) return null;
+      if (PAGES.size > 12) PAGES.clear();
+      PAGES.set(file, got); return got;
     },
     // the agency's own PDF of a form Placetta has no box map for (get_official_form): government hosts only, every hop,
     // at most 15 MB, the same rules as the forms function
@@ -583,6 +590,9 @@ function autopilotIO(ws: string, svc: Services): AutofileIO {
 
 /** The agencies' PDFs this instance already fetched, by file name (they're the same for everyone). */
 const PDFS = new Map<string, Uint8Array>();
+const PAGES = new Map<string, PageShard>();
+/** The website itself, where its own data files are. */
+const siteOrigin = () => { const o = env("SITE_ORIGIN") ?? ""; return /^https:\/\/[\w.-]+$/.test(o) ? o : "https://www.placetta.com"; };
 async function sitePdf(file: string): Promise<Uint8Array | null> {
   // the two the app keeps with its code (src/forms/pdf: the SS-4 and CBP 5106) are on the site as /app/forms/<name>.pdf
   // too; the server fetches them like the rest rather than carrying them in its bundle (the 5 MB deploy limit)
