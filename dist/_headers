@@ -1,0 +1,11 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), payment=(), usb=()
+/art/*
+  Cache-Control: public, max-age=604800
+/web/fonts/*
+  Cache-Control: public, max-age=604800
+/site/fonts/*
+  Cache-Control: public, max-age=604800

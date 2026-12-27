@@ -1,0 +1,30 @@
+// Nederland. Doe maar gewoon, en regel het even.
+export default {
+  lang: 'nl',
+  hero: 'Vele handen maken licht werk.', sub: 'Meg regelt het. Jij hebt je avond terug.',
+  home: ['12-05', '12-25', '12-26', '12-31', '01-01', 'E0'],
+  pass: { friend: 'Meg doet het regelwerk en vraagt het eerst voordat er iets weggaat. De eerste 10 klussen zijn gratis. Gewoon handig.', family: 'Handig voor ons: foto van een brief sturen en ze zegt wat ze willen en wanneer. En ieders afspraken op één pagina.', group: 'Voordat we eeuwig heen en weer appen: Meg prikt de datum. Tik aan wat kan, geen app nodig.', public: 'Vier handen erbij voor het regelwerk. Werkt gewoon. Open source.' },
+  leave: 'Lange weekenden in {y}',
+  season: [
+    ['11-10', '12-05', 'Een sinterklaasgedicht', 'Schrijf een sinterklaasgedicht. Vraag me voor wie het is, wat er in het pakje zit en waar we diegene mee mogen plagen.'],
+    ['11-12', '12-31', 'Zorgverzekering vóór 31 december', 'Vergelijk mijn zorgverzekering voor volgend jaar. Vraag naar mijn eigen risico en wat ik echt gebruik, en zet het overstappen klaar vóór 31 december.'],
+    ['12-05', '12-24', 'Cadeaus die nog op tijd komen', 'Vind cadeaus die nog op tijd komen of die ik vandaag kan ophalen. Vraag voor wie en hoeveel.'],
+    ['12-24', '02-10', 'Opzeggen wat ik niet gebruik', 'Ga mijn mail na op abonnementen. Zet op een rij wat ik per maand betaal en zeg op wat ik niet meer wil.'],
+    ['02-20', '04-30', 'Belastingaangifte vóór 1 mei', 'Help me met mijn belastingaangifte vóór 1 mei. Leg elk vakje uit in gewone taal en zeg wat er nog mist.'],
+    ['04-01', '04-27', 'Koningsdag', 'Regel Koningsdag: wie gaat mee, wat verkopen we op de vrijmarkt en hoe laat staan we er.'],
+    ['05-15', '08-10', 'Vakantie zonder gedoe', 'Regel onze vakantie: camping of huisje, wat moet mee, wie zorgt voor de kat. Vraag de data en het budget.'],
+    ['08-05', '09-05', 'Weer naar school', 'Maak alles klaar voor het nieuwe schooljaar: spullen, opvang, sport. Vraag de groepen en zoek de beste prijzen.'],
+    ['04-20', 'N5-2-0', 'Moederdag', 'Regel iets voor Moederdag: iets dat op tijd komt, of een tafel voor ons allemaal. Vraag wat ze leuk vindt.'],
+    ['05-01', '05-31', 'Meivakantie en vrije dagen', 'Zet de vrije dagen van mei naast mijn agenda en zeg wat we nog kunnen doen. Vraag wie er meegaat.'],
+    ['09-01', '10-25', 'Herfstvakantie', 'Vind iets voor de herfstvakantie: een huisje of een paar leuke dagen in de buurt, ook als het regent. Vraag de leeftijden en het budget.'],
+    ['10-10', '11-25', 'Voor het koud wordt', 'Plan het onderhoud van de cv-ketel en de winterbanden. Zoek iemand in de buurt met goede reviews en laat drie momenten zien.'],
+  ],
+  life: {
+    work: [['Goedkoper met de trein', 'Vind de slimste treinreis voor mijn volgende afspraak, met mijn abonnement en buiten de spits als het kan. Laat er drie zien.'], ['Inbox leeg', 'Loop mijn inbox na. Beantwoord wat simpel is, laat zien wat mij nodig heeft en laat de rest liggen.'], ['Herinnering voor een factuur', 'Schrijf een vriendelijke maar duidelijke herinnering voor een onbetaalde factuur. Vraag aan wie en hoeveel.']],
+    study: [['Een kamer vinden', 'Vind een kamer en schrijf voor elke reactie een eigen berichtje. Vraag naar stad, budget en datum.'], ['DUO op orde', 'Leg uit wat ik bij DUO moet regelen, met de data, en zeg wat er nog mist.'], ['Leerplanning', 'Maak een leerplanning tot mijn tentamens. Vraag naar de vakken en de data.']],
+    family: [['Avondeten voor de week', 'Plan het avondeten voor deze week en zet de boodschappen klaar. Vraag wat niemand lust en waar we bestellen.'], ['Wie is waar', 'Zet sport, feestjes en afspraken van iedereen op één pagina en zeg waar het botst.'], ['Een kinderfeestje', 'Regel een kinderfeestje: plek, uitnodigingen, traktatie, wie komt. Vraag de leeftijd en het budget.']],
+    shop: [['Reviews beantwoorden', 'Beantwoord mijn laatste Google-reviews in mijn eigen toon. Laat ze eerst zien.'], ['Btw-aangifte', 'Zoek alles bij elkaar voor mijn btw-aangifte van dit kwartaal en zeg welke bonnetjes missen.'], ['Het rooster', 'Maak het rooster voor volgende week. Vraag wie kan en hoeveel mensen ik per dag nodig heb.']],
+    free: [['Een brief van de gemeente', 'Ik stuur een foto van een brief. Zeg wat ze willen en vóór wanneer, en schrijf het antwoord.'], ['Een week buiten het seizoen', 'Vind een rustige week buiten het seizoen, makkelijk te bereiken en met goed eten.'], ['Mijn verhaal opschrijven', 'Help me mijn herinneringen op te schrijven. Stel één vraag per keer en maak er een pagina van.']],
+  },
+  know: 'In the Netherlands people log in with DigiD, letters come in MijnOverheid, taxes go to the Belastingdienst before 1 May. Health insurance can be switched until 31 December. Students: DUO. Trains: NS and 9292. Homes: Funda, Pararius, Kamernet. Second hand: Marktplaats, Vinted. Shopping: bol, Coolblue. Groceries: Albert Heijn, Jumbo, Picnic. Comparing: Independer, Consumentenbond. Paying: iDEAL, and Tikkie between friends. Parcels: PostNL, DHL. People are direct and like things plain, so no big words. Dinner is at 18:00. Appointments are made well ahead, also with friends.',
+};

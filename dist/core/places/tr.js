@@ -1,0 +1,31 @@
+// Türkiye. "Bir elin nesi var, iki elin sesi var" deriz. Burada dört el var.
+export default {
+  lang: 'tr',
+  hero: 'Bir elin nesi var, dört elin sesi var.', sub: 'Randevu, fatura, vergi, kargo. Sen söyle, Meg halletsin. Son söz hep senin.',
+  home: ['12-31', 'H9-29', 'H10-1', 'H10-2', 'H12-10', 'H12-11'],
+  pass: { friend: 'Ertelediğin işler var ya, Meg hallediyor. Bir şey göndermeden önce de soruyor. İlk 10 iş ücretsiz, kart istemiyor.', family: 'Ailecek işimize yarar: yazının fotoğrafını atıyorsun, ne istediklerini ve son günü söylüyor. Anneme de kurdum mu tamam.', group: 'Tarih için iki yüz mesaj atmayalım: Meg buluyor. Herkes uygun olana dokunsun.', public: 'İşlerime dört el daha katıldı, akşamlar bana kaldı. Açık kaynak, bir bakın derim.' },
+  leave: '{y} köprü tatilleri',
+  season: [
+    ['12-20', '01-31', 'MTV ocak ayında', 'MTV\'nin ilk taksitini hatırlat: ne kadar, son gün ne zaman, nereden ödenir. Trafik cezam var mı, onu da birlikte bakalım.'],
+    ['12-24', '02-15', 'Kullanmadığım abonelikler', 'Maillerimde aboneliklerimi bul. Yılda ne kadar tuttuğunu göster, istemediklerimi iptal et.'],
+    ['01-10', '03-31', 'Yaz tatili, erken rezervasyon', 'Yaz tatili için erken rezervasyon fırsatlarını karşılaştır. Kaç kişiyiz, hangi tarihler, bütçe ne, onu sor.'],
+    ['03-01', '03-31', 'Kira geliri beyannamesi', 'Kira geliri beyannamesini mart sonuna kadar hazırlamama yardım et. Ne gerekiyor, istisna bana uyuyor mu, adım adım anlat.'],
+    ['H8-15', 'H10-1', 'Bayramda memlekete', 'Bayram için memlekete bilet bak: uçak, tren, otobüs. Nereden, hangi gün, kaç kişi diye sor, biletler açılınca haber ver.'],
+    ['H9-1', 'H9-27', 'Herkese uyan bir iftar', 'Herkese uyan bir iftar akşamı bul ve yer olan bir mekân öner. Kaç kişiyiz, nerede, onu sor.'],
+    ['H11-20', 'H12-12', 'Kurban Bayramı planı', 'Bayram planını yap: ziyaretler, bayram şekeri, harçlıklar, yol. Herkese gönderebileceğim bir sayfa hazırla.'],
+    ['08-10', '09-20', 'Okul alışverişi', 'Okul listesini çıkar: kırtasiye, forma, servis. En uygun fiyatları bul, neyin eksik olduğunu söyle.'],
+    ['09-15', '11-30', 'Kombi ve kış lastiği', 'Kış gelmeden kombi bakımı ve kış lastiği için yakınımda randevu bul. Üç saat göster.'],
+    ['11-01', '11-30', 'Kasım indirimleri, akıllıca', 'Zaten almak istediğim birkaç şeyin fiyatını izle, sadece gerçekten ucuzlayınca haber ver.'],
+    ['03-20', '05-01', 'Bahar tatilleri', '23 Nisan ve 1 Mayıs için kısa bir plan yap: yakın, kalabalık olmayan, çocuklara uygun. Kim geliyor, bütçe ne, onu sor.'],
+    ['05-15', '08-20', 'Yaz, hafta hafta', 'Yazı hafta hafta planla: izin, yaz okulu, büyükanne, tatil. Çocukların yaşını ve bütçeyi sor.'],
+    ['11-25', '12-31', 'Yılbaşı', 'Yılbaşı için plan yap: evde mi dışarıda mı, kim ne getiriyor, hediye çekilişi. Gruba gönderebileceğim bir sayfa hazırla.'],
+  ],
+  life: {
+    work: [['Maillerimi toparla', 'Gelen kutumu gez. Kolay olanları cevapla, bana düşenleri göster, gerisini bırak.'], ['e-Devlet işi', 'e-Devlet\'te yapmam gereken bir iş var. Ne olduğunu sor, hangi hizmette olduğunu bul ve adım adım yanımda ol.'], ['Fiyat teklifi iste', 'Üç firmadan fiyat teklifi iste. Ne lazım, nerede, ne zaman diye sor, gelenleri tabloda karşılaştır.']],
+    study: [['Sınava çalışma planı', 'Sınava kadar çalışma planı yap. Dersleri, tarihleri ve dershane saatlerini sor.'], ['KYK ve yurt', 'KYK bursu ve yurt başvurusunu anlat: ne zaman, hangi belgeler. Eksik olanı söyle.'], ['Staj bul', 'Bana uyan stajları bul, son başvuru tarihleriyle tabloya koy, her biri için kısa bir yazı hazırla.']],
+    family: [['Hastane randevusu', 'MHRS\'den randevu bulmama yardım et. Hangi bölüm, hangi ilçe diye sor, boşalan saatleri takip et.'], ['Haftanın yemekleri', 'Bu haftanın akşam yemeklerini planla, alışveriş listesini çıkar. Kimin ne yemediğini sor.'], ['Kim nerede', 'Kurs, maç, doğum günü, randevu: bu haftayı tek sayfaya koy, çakışanı söyle.']],
+    shop: [['Yorumlara cevap', 'Google ve Trendyol yorumlarına bizim dilimizle cevap yaz. Göndermeden bana göster.'], ['Muhasebeciye evrak', 'Bu ayın faturalarını ve fişlerini topla, muhasebeciye gönderilecek hâle getir, eksiği söyle.'], ['Alacak hatırlatma', 'Ödenmeyen bir fatura için kibar ama net bir hatırlatma yaz. Kime, ne kadar, ne zamandır diye sor.']],
+    free: [['Bu yazı ne diyor', 'Bir resmî yazının fotoğrafını göndereceğim. Ne istiyorlar, ne zamana kadar, sade bir dille anlat.'], ['Sakin bir kaçamak', 'Sezon dışında sakin birkaç gün bul: manzara, iyi kahvaltı, az merdiven.'], ['Soyağacımız', 'e-Devlet\'teki alt üst soy bilgisinden başlayarak soyağacımızı çıkaralım. Her seferinde bir soru sor.']],
+  },
+  know: 'In Türkiye nearly everything official is on e-Devlet; health appointments on MHRS and records in e-Nabız; taxes with GİB (MTV in January and July, rental income declared in March, property tax in May and November); traffic fines have a discount for paying early; vehicle inspection at TÜVTÜRK; toll with HGS. Exams and universities: ÖSYM, YKS, KPSS, KYK for loans and dormitories. Homes and cars: Sahibinden, Hepsiemlak, Arabam. Second hand: Dolap, Letgo, Sahibinden. Shopping: Trendyol, Hepsiburada, N11, Amazon.com.tr, with instalments (taksit). Quick groceries and food: Getir, Yemeksepeti, Migros. Tickets: Obilet, Enuygun, TCDD for trains. Paying friends: FAST with an IBAN or phone number, Papara. Parcels: Yurtiçi, Aras, MNG, Trendyol Express. Prices change often, so check them on the day. Holidays (bayram) mean travel to the home town and visits to elders. Use siz with strangers, Hanım and Bey after the first name; sen among friends. Everyone writes on WhatsApp. Say kolay gelsin to somebody at work.',
+};

@@ -1,0 +1,5 @@
+// Written by dev/leave.py. Dates from github.com/vacanza/holidays (MIT).
+export default {
+  y: 2027, leave: 10,
+  days: [["2026-12-25", {"en": "Christmas Day", "es": "Navidad"}], ["01-01", {"en": "New Year's Day", "es": "Año Nuevo"}], ["01-18", {"en": "MLK Day", "es": "Día de Martin Luther King"}], ["02-15", {"en": "Presidents' Day", "es": "Día de los Presidentes"}, 0], ["05-31", {"en": "Memorial Day"}], ["06-18", {"en": "Juneteenth"}], ["06-19", {"en": "Juneteenth"}], ["07-04", {"en": "Independence Day", "es": "4 de julio"}], ["07-05", {"en": "Independence Day", "es": "4 de julio"}], ["09-06", {"en": "Labor Day"}], ["10-11", {"en": "Columbus Day", "es": "Día de Colón"}, 0], ["11-11", {"en": "Veterans Day", "es": "Día de los Veteranos"}, 0], ["11-25", {"en": "Thanksgiving Day", "es": "Thanksgiving"}], ["11-26", {"en": "Day after Thanksgiving", "es": "El día después"}], ["12-24", {"en": "Christmas Day", "es": "Navidad"}], ["12-25", {"en": "Christmas Day", "es": "Navidad"}], ["12-31", {"en": "New Year's Day", "es": "Año Nuevo"}], ["2028-01-01", {"en": "New Year's Day", "es": "Año Nuevo"}]],
+};

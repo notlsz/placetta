@@ -1,0 +1,9 @@
+{
+  "name": "meg-site",
+  "private": true,
+  "version": "0.4.0",
+  "scripts": {
+    "build": "node -e \"process.exit(require('fs').existsSync('dist/app/index.html')?0:1)\"",
+    "build:cloudflare": "npm run build"
+  }
+}

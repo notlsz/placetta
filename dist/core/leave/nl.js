@@ -1,0 +1,5 @@
+// Written by dev/leave.py. Dates from github.com/vacanza/holidays (MIT).
+export default {
+  y: 2027, leave: 25, long: true,
+  days: [["2026-12-25", {"nl": "Eerste kerstdag", "en": "Christmas Day"}], ["2026-12-26", {"nl": "Tweede kerstdag", "en": "Second Day of Christmas"}], ["01-01", {"nl": "Nieuwjaarsdag", "en": "New Year's Day"}], ["03-26", {"nl": "Goede vrijdag", "en": "Good Friday"}, 0], ["03-28", {"nl": "Eerste paasdag", "en": "Easter Sunday"}], ["03-29", {"nl": "Tweede paasdag", "en": "Easter Monday"}], ["04-27", {"nl": "Koningsdag", "en": "King's Day"}], ["05-05", {"nl": "Bevrijdingsdag", "en": "Liberation Day"}, 0], ["05-06", {"nl": "Hemelvaartsdag", "en": "Ascension Day"}], ["05-16", {"nl": "Eerste pinksterdag", "en": "Pentecost"}], ["05-17", {"nl": "Tweede pinksterdag", "en": "Pentecost Monday"}], ["12-25", {"nl": "Eerste kerstdag", "en": "Christmas Day"}], ["12-26", {"nl": "Tweede kerstdag", "en": "Second Day of Christmas"}], ["2028-01-01", {"nl": "Nieuwjaarsdag", "en": "New Year's Day"}]],
+};

@@ -1,0 +1,5 @@
+// Written by dev/leave.py. Dates from github.com/vacanza/holidays (MIT).
+export default {
+  y: 2027, leave: 25, long: true,
+  days: [["2026-12-25", {"de": "Christtag", "en": "Christmas Day"}], ["2026-12-26", {"de": "Stephanstag", "en": "Saint Stephen's Day"}], ["01-01", {"de": "Neujahr", "en": "New Year's Day"}], ["01-06", {"de": "Heilige Drei Könige", "en": "Epiphany"}], ["03-29", {"de": "Ostermontag", "en": "Easter Monday"}], ["05-01", {"de": "Staatsfeiertag", "en": "Labor Day"}], ["05-06", {"de": "Christi Himmelfahrt", "en": "Ascension Day"}], ["05-17", {"de": "Pfingstmontag", "en": "Pentecost Monday"}], ["05-27", {"de": "Fronleichnam", "en": "Corpus Christi"}], ["08-15", {"de": "Mariä Himmelfahrt", "en": "Assumption Day"}], ["10-26", {"de": "Nationalfeiertag", "en": "National Day"}], ["11-01", {"de": "Allerheiligen", "en": "All Saints' Day"}], ["12-08", {"de": "Mariä Empfängnis", "en": "Immaculate Conception"}], ["12-25", {"de": "Christtag", "en": "Christmas Day"}], ["12-26", {"de": "Stephanstag", "en": "Saint Stephen's Day"}], ["2028-01-01", {"de": "Neujahr", "en": "New Year's Day"}], ["2028-01-06", {"de": "Heilige Drei Könige", "en": "Epiphany"}]],
+};

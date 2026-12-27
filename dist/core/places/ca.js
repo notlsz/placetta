@@ -1,0 +1,48 @@
+// Canada, in English and in the French of Québec. Here a queue is a lineup, and everybody has stood in one.
+export default {
+  lang: 'en',
+  hero: 'Skip the lineup.', sub: 'The CRA, the health card, the hockey carpool. Tell Meg once and it gets done.',
+  home: ['N10-1-2', '12-24', '12-25', '12-26', '12-31', '01-01'],
+  pass: { friend: 'If you ever want the paperwork gone, Meg is pretty great. She asks before sending anything, and the first 10 jobs are free.', family: 'This might help all of us: one page for the kids\' stuff, the appointments and who drives. Send her a photo of any form.', group: 'Sorry to add to the chat, but Meg can find us a date. Tap what works, no app needed.', public: 'Handed my errands to four hands. Not a bad trade. It\'s open source, eh.' },
+  leave: 'Stretch my vacation days',
+  season: [
+    ['10-01', '11-30', 'Winter tires', 'Book my winter tire change before the first snow. Ask my car and postal code, and show me three times near me.'],
+    ['12-05', '12-24', 'Gifts that still arrive', 'Find gifts that still arrive before Christmas or can be picked up today. Ask who they are for and how much I want to spend.'],
+    ['12-24', '01-31', 'Cancel what I never use', 'Find every subscription I pay for, show me the total for a year in dollars, and cancel the ones I say no to.'],
+    ['01-05', '03-01', 'RRSP before the deadline', 'Explain in plain words whether an RRSP contribution before the deadline makes sense for me, what my limit is and where I find it. Then leave the decision to me.'],
+    ['02-15', '04-30', 'Taxes by April 30', 'Help me get my tax return ready by April 30. Tell me which slips I should have, what is missing, and what CRA My Account already knows.'],
+    ['01-15', '03-31', 'Summer camp sign-up', 'Find summer camps before they fill up. Ask ages, weeks and budget, and put the registration mornings in my calendar.'],
+    ['03-15', '05-20', 'A cottage for a week', 'Find a cottage for a week this summer, by the water, that is still free. Ask how many of us and the budget.'],
+    ['08-01', '09-08', 'Back to school', 'Make the back-to-school list, find the best prices, and put every date in the family calendar.'],
+    ['09-15', '10-12', 'Thanksgiving dinner', 'Plan Thanksgiving dinner. Ask who is coming and what they eat, then make the shopping list and a page where people pick what they bring.'],
+    ['05-15', '08-05', 'Long weekends, planned', 'Plan our summer long weekends before everything is booked: the lake, a festival, one lazy one. Ask who is coming and the budget.'],
+  ],
+  life: {
+    work: [['Clear my inbox', 'Go through my inbox. Answer what is simple, show me what needs me, and leave the rest.'], ['A better phone plan', 'Check what I pay for my phone and internet, find a better plan where I live, and get me ready to switch or haggle.'], ['Chase that invoice', 'Write a polite but firm reminder for an unpaid invoice. Ask who and how much.']],
+    study: [['Plan my exams', 'Make a study plan up to my exams. Ask the courses, the dates and when I work.'], ['Co-op applications', 'Find co-op jobs that fit me, keep them in a sheet with deadlines, and draft a letter for each one.'], ['A room for September', 'Find a room for September. Ask the city, the budget and who with, and watch out for scams.']],
+    family: [['Dinners for the week', 'Plan this week\'s dinners and make the shopping list from the flyers. Ask what nobody eats and where we shop.'], ['Rink, pool, piano', 'Put everyone\'s practices and appointments for this week on one page and tell me who drives and where two things clash.'], ['That form from school', 'I will send a photo of a school form. Fill in what you know, ask me the rest, and tell me when it is due.']],
+    shop: [['Answer my reviews', 'Write replies to my latest Google reviews in my own voice. Show me before anything goes up.'], ['GST and HST', 'Get everything together for my next GST and HST return and tell me which receipts are missing.'], ['Next week\'s schedule', 'Make next week\'s staff schedule. Ask who can work when and how many people I need each day.']],
+    free: [['Make sense of this letter', 'I will send a photo of a letter from Service Canada. Tell me in plain words what they want and by when.'], ['A quiet week away', 'Find me a quiet week away: easy to reach, good food, not many stairs.'], ['Our family story', 'Help me write down our family story. Ask one question at a time and make a page of it.']],
+  },
+  also: { fr: {
+    hero: 'Un coup de main? En v\'là quatre.', sub: 'Revenu Québec, la RAMQ, les pneus d\'hiver. Dites-le une fois, Meg s\'en occupe.',
+    pass: { friend: 'La paperasse que tu repousses depuis des mois ? Meg s\'en charge, pis elle demande avant d\'envoyer quoi que ce soit. Les 10 premières fois sont gratuites.', family: 'Ça pourrait nous aider : une page pour les rendez-vous, l\'école, qui conduit qui. On prend une photo du papier, elle s\'en occupe.', group: 'Avant de s\'écrire pendant une semaine pour trouver une date : Meg la trouve. Chacun touche ce qui lui convient.', public: 'J\'ai donné mes papiers à quatre mains de plus. J\'ai retrouvé mes soirées. Le code est ouvert.' },
+    leave: 'Étirer mes vacances',
+    season: [
+      ['10-01', '12-01', 'Les pneus d\'hiver avant le 1er décembre', 'Prends rendez-vous pour mes pneus d\'hiver avant le 1er décembre. Demande-moi l\'auto et le code postal, et montre-moi trois disponibilités.'],
+      ['12-05', '12-24', 'Des cadeaux qui arrivent à temps', 'Trouve des cadeaux qui arrivent avant Noël ou que je peux ramasser aujourd\'hui. Demande pour qui et combien.'],
+      ['01-10', '03-15', 'Les camps de jour', 'Trouve des camps de jour avant qu\'ils soient complets. Demande l\'âge des enfants, les semaines et le budget, et mets les matins d\'inscription dans mon calendrier.'],
+      ['02-15', '04-30', 'Les deux déclarations avant le 30 avril', 'Aide-moi à préparer mes deux déclarations de revenus, fédéral et Québec, avant le 30 avril. Dis-moi quels feuillets il me manque.'],
+      ['03-15', '07-01', 'Le déménagement du 1er juillet', 'Je déménage le 1er juillet. Fais la liste dans l\'ordre : camion, Hydro, Internet, changement d\'adresse, boîtes. Trouve le camion en premier.'],
+      ['08-01', '09-05', 'La rentrée', 'Prépare la rentrée : fournitures, vêtements, service de garde. Fais la liste et trouve les meilleurs prix.'],
+    ],
+    life: {
+      work: [['Vider ma boîte de réception', 'Passe à travers mes courriels. Réponds à ce qui est simple et montre-moi ce qui a besoin de moi.'], ['Un meilleur forfait', 'Regarde ce que je paye pour mon cellulaire et Internet, trouve mieux et prépare le changement.']],
+      study: [['Mon plan de révision', 'Fais un plan de révision jusqu\'à mes examens. Demande les cours, les dates et mes heures de travail.'], ['Un appart pour l\'automne', 'Trouve un appartement ou une chambre pour l\'automne. Demande la ville, le budget et avec qui.']],
+      family: [['Les soupers de la semaine', 'Planifie les soupers de la semaine et fais la liste d\'épicerie à partir des circulaires. Demande ce que personne ne mange.'], ['Qui va où', 'Mets les pratiques, les fêtes et les rendez-vous de la semaine sur une page et dis-moi où ça se chevauche.']],
+      shop: [['Répondre aux avis', 'Écris des réponses à mes derniers avis Google, dans mon ton. Montre-les-moi avant.'], ['TPS et TVQ', 'Rassemble ce qu\'il faut pour ma prochaine déclaration de TPS et de TVQ et dis-moi quelles factures manquent.']],
+      free: [['Comprendre cette lettre', 'Je t\'envoie la photo d\'une lettre. Dis-moi en mots simples ce qu\'ils veulent et pour quand.'], ['Une semaine tranquille', 'Trouve-moi une semaine tranquille : facile d\'accès, bonne table, peu d\'escaliers.']],
+    },
+  } },
+  know: 'In Canada, taxes go to the CRA by April 30 (self-employed June 15, money owed still April 30); in Québec there is a second return for Revenu Québec. Benefits: Service Canada. Health cards are provincial (OHIP, RAMQ, MSP). Winter tires are the law in Québec from December 1 to March 15. July 1 is moving day in Montréal. Homes: Realtor.ca, Rentals.ca, Kijiji, in Québec Centris and Kijiji. Second hand: Facebook Marketplace, Kijiji. Groceries: Loblaws, Metro, Sobeys, No Frills, Costco, flyers on Flipp. Paying friends: Interac e-Transfer. Parcels: Canada Post, Purolator, Intelcom. Trains: VIA Rail, GO. Sales tax comes on top and differs by province. In Québec write French, with tu among people who know each other and vous for offices. Spelling is Canadian: cheque, centre, colour. Temperatures in Celsius, distances in kilometres. People are polite and do not like to be pushed.',
+};

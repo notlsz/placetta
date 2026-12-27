@@ -1,0 +1,30 @@
+// The United Kingdom. The word for it here is life admin, and the saying about hands is an old one.
+export default {
+  lang: 'en',
+  hero: 'Many hands make light work.', sub: 'Hand over the life admin. Keep the evening.',
+  home: ['12-25', '12-26', '12-31', '01-01', 'E-21', 'E0'],
+  pass: { friend: 'Not to be dramatic, but Meg did my admin and I nearly cried. She asks before sending anything. First 10 jobs are free.', family: 'This is quite useful, honestly: photo of the letter in, plain English out. She keeps everyone\'s appointments on one page, too.', group: 'To spare us the forty messages: Meg finds a date. Tap whichever suits, no app, no account.', public: 'I have four more hands now. The admin is done. I am as surprised as you are.' },
+  leave: 'Bank holidays, played well',
+  season: [
+    ['11-15', '11-30', 'Black Friday, sensibly', 'Watch the prices of the few things I already wanted, and tell me only when one is really cheaper than usual.'],
+    ['11-20', '12-15', 'Secret Santa, sorted', 'Organise our Secret Santa: who is in, who draws whom, how much, and when we swap. Make a page I can share.'],
+    ['12-01', '12-24', 'Presents that still arrive', 'Find presents that still arrive in time or can be collected today. Ask who they are for and how much I want to spend.'],
+    ['12-24', '01-10', 'Thank-you notes', 'Help me with thank-you notes for Christmas. Ask who gave what, then write each one the way I would.'],
+    ['12-24', '01-31', 'Tax return by 31 January', 'Help me get my Self Assessment done before 31 January. Tell me in plain words what HMRC needs, then gather it with me one thing at a time.'],
+    ['01-01', '02-15', 'Cancel what I never use', 'Go through my mail for subscriptions and free trials. List what I pay each month and cancel the ones I say no to.'],
+    ['E-36', 'E-21', 'Flowers for Mum', 'Order flowers for Mothering Sunday. Ask for the address and what she likes.'],
+    ['03-15', '04-30', 'My broadband went up', 'My broadband or phone price has gone up. Check what I pay, find a better deal and get me ready to switch or haggle.'],
+    ['04-20', '05-31', 'Plan the bank holiday', 'Plan something for the next bank holiday weekend: not far, not dear, and still fine if it rains.'],
+    ['06-01', '08-31', 'Six weeks of summer holidays', 'Plan the school summer holidays week by week: clubs, days out, who looks after whom. Ask the ages and where we live.'],
+    ['08-15', '09-10', 'Uniform and name labels', 'Get us ready for the new school year: uniform, shoes, name labels, lunch account. Make the list and find the best prices.'],
+    ['09-08', '11-15', 'Boiler and MOT', 'Book my boiler service and check when my MOT runs out. Find someone well reviewed near me and show me the times.'],
+  ],
+  life: {
+    work: [['A cheaper train', 'Find the cheapest sensible train for my next trip, with split tickets and a railcard if I have one. Show me three.'], ['Clear my inbox', 'Go through my inbox. Answer what is simple, show me what needs me, and leave the rest.'], ['Chase that invoice', 'Write a polite but firm chaser for an unpaid invoice. Ask who and how much.']],
+    study: [['Plan my revision', 'Make a revision timetable up to my exams. Ask the subjects, the dates and when I work.'], ['A room for next year', 'Find me a student room or a house share for next year. Ask the city, the budget and who with.'], ['Fix my references', 'Check the references in my essay and put them all into the style my course wants.']],
+    family: [['Dinners for the week', 'Plan this week\'s dinners and put the shop into my online basket. Ask what nobody eats and where we shop.'], ['Who is where this week', 'Put everyone\'s clubs, parties and appointments for this week on one page and tell me where two things clash.'], ['A birthday party', 'Plan a children\'s birthday party: place, invitations, party bags, who said yes. Ask the age and the budget.']],
+    shop: [['Answer my reviews', 'Write replies to my latest Google reviews in my own voice. Show me before anything goes up.'], ['Get my VAT together', 'Gather what I need for the next VAT return: sales, purchases, missing receipts. Make a list of what is missing.'], ['Next week\'s rota', 'Make next week\'s rota. Ask who can work when and how many people I need each day.']],
+    free: [['Find a lost pension', 'Help me find pensions from old jobs. Ask where I worked and when, and start with the government\'s Pension Tracing Service.'], ['A week off season', 'Find me a quiet week away off season: easy to reach, good food, not many stairs.'], ['Our family tree', 'Help me write down our family tree. Ask one question at a time and make a page of it.']],
+  },
+  know: 'In the UK people say life admin, council tax, MOT, GP and bank holiday. Taxes: HMRC on gov.uk, Self Assessment online by 31 January. Health: the NHS App and the GP surgery, 111 for advice. Trains: National Rail, railcards, split tickets. Homes: Rightmove, Zoopla, OnTheMarket, SpareRoom. Second hand: Vinted, eBay, Gumtree, Facebook Marketplace. Groceries: Tesco, Sainsbury\'s, Ocado, Aldi, Lidl. Comparing: MoneySavingExpert, Which?, Uswitch, MoneySuperMarket. Parcels: Royal Mail, Evri, DPD. Prices include VAT. Dates are day first. People are polite, a little understated, and like a dry joke.',
+};

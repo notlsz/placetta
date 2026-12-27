@@ -1,0 +1,30 @@
+// Argentina. Acá se da una mano, y se habla de vos.
+export default {
+  lang: 'es',
+  hero: 'Te da una mano. O cuatro.', sub: 'Trámites, turnos, ARCA, la patente. Vos decís qué, Meg se ocupa.',
+  home: ['12-24', '12-25', '12-31', '01-01'],
+  pass: { friend: 'Te paso un dato: Meg te hace los trámites y pregunta antes de mandar nada. Los primeros 10 son gratis, sin tarjeta.', family: 'Miren esto: le mandás foto de un papel y te dice qué quieren y para cuándo. Un golazo para los viejos.', group: 'Antes de que el grupo explote con la fecha: que la busque Meg. Cada uno toca la que puede y listo.', public: 'Dato: cuatro manos más para los trámites. Me devolvió la tarde. Y es código abierto.' },
+  leave: 'Findes largos de {y}',
+  season: [
+    ['12-01', '12-24', 'Las Fiestas sin discusión', 'Organizá las Fiestas: con quién el 24 y con quién el 31, quién lleva qué, cuántos somos. Hacé una página para mandar al grupo.'],
+    ['12-10', '02-28', 'Vacaciones de enero', 'Buscá vacaciones de enero o febrero que todavía tengan lugar: costa, sierras o afuera. Preguntá cuántos somos y el presupuesto.'],
+    ['01-05', '02-05', 'Recategorizar el monotributo', 'Ayudame con la recategorización del monotributo: en qué categoría quedo, hasta cuándo hay tiempo y qué tengo que mirar.'],
+    ['01-05', '02-28', 'Dar de baja lo que no uso', 'Buscá mis suscripciones y débitos automáticos, mostrame cuánto son por año y dá de baja los que te diga.'],
+    ['02-01', '03-10', 'La vuelta al cole', 'Armá la lista de la vuelta al cole, buscá los mejores precios y cuotas sin interés, y decime qué falta.'],
+    ['07-05', '08-05', 'Recategorización de julio', 'Es la recategorización de julio del monotributo. Fijate si me toca cambiar y qué tengo que hacer.'],
+    ['07-05', '07-20', 'Día del Amigo', 'Encontrá una noche para juntarnos por el Día del Amigo y un lugar con mesa. Preguntá cuántos somos.'],
+    ['10-01', 'N10-3-0', 'Día de la Madre', 'Se viene el Día de la Madre. Reservá para el almuerzo o encontrá un regalo que llegue a tiempo. Preguntá qué le gusta.'],
+    ['10-25', '12-05', 'Vacaciones de los chicos', 'Buscá colonias para el verano antes de que se llenen. Preguntá edades, semanas y presupuesto.'],
+    ['03-10', '06-20', 'Fines de semana largos', 'Mirá los fines de semana largos que quedan y armá uno: cerca, sin ruta llena, con lugar. Preguntá quién va y el presupuesto.'],
+    ['06-01', '07-31', 'Vacaciones de invierno', 'Organizá las vacaciones de invierno: nieve, teatro o casa de los abuelos, con entradas y horarios. Preguntá edades y presupuesto.'],
+    ['08-06', '10-12', 'Escapada de primavera', 'Buscá una escapada de primavera, barata y tranquila. Preguntá fechas, cuántos somos y si vamos en auto.'],
+  ],
+  life: {
+    work: [['Vaciar el mail', 'Revisá mi mail. Contestá lo simple, mostrame lo que me toca a mí y dejá el resto.'], ['Turno para la VTV', 'Fijate cuándo me vence la VTV, buscá turno cerca y decime qué suelen mirar en mi auto.'], ['Bajar la cuenta', 'Mirá lo que pago de celular e internet, encontrá algo mejor y preparame el reclamo para que me bajen el precio.']],
+    study: [['Plan para los finales', 'Armame un plan de estudio hasta los finales. Preguntá las materias, las fechas y mis horarios de laburo.'], ['Primer laburo', 'Buscá pasantías y primeros empleos que me cierren, ponelos en una planilla y escribí un mensaje para cada uno.'], ['Arreglar las citas', 'Revisá las citas de mi trabajo y pasalas todas a la norma que pide la cátedra.']],
+    family: [['La cena de la semana', 'Planeá las cenas de la semana y armá la lista del súper con las promos del banco. Preguntá qué no come cada uno.'], ['Quién lleva a quién', 'Poné colegio, fútbol, cumpleaños y turnos de la semana en una página y decime dónde se pisan.'], ['Un cumpleaños', 'Organizá un cumpleaños: salón o casa, invitaciones, quién confirmó. Preguntá la edad y el presupuesto.']],
+    shop: [['Pedidos en una lista', 'Juntá los pedidos de WhatsApp e Instagram en una planilla: quién, qué, pagó o no, entregado o no.'], ['Facturar en ARCA', 'Ayudame a tener las facturas al día y decime cuánto me queda antes de pasarme de categoría.'], ['Actualizar precios', 'Actualizá mi lista de precios con el aumento que te diga y dejala lista para mandar.']],
+    free: [['Entender esta carta', 'Te mando la foto de una carta de ANSES o del banco. Decime en palabras simples qué quieren y hasta cuándo.'], ['Una escapada tranquila', 'Buscá una escapada tranquila en temporada baja: buena comida, linda vista, pocas escaleras.'], ['La historia de la familia', 'Ayudame a escribir la historia de la familia: de qué barco bajaron, quién era quién. Una pregunta por vez.']],
+  },
+  know: 'In Argentina taxes are with ARCA (it used to be AFIP): monotributo with recategorización in January and July, facturas electrónicas, clave fiscal. Papers: Mi Argentina, DNI, ANSES for benefits. Cars: patente, VTV. Turnos (appointments) for everything. Health: obra social and prepaga. Homes: Zonaprop, Argenprop, Mercado Libre. Second hand: Facebook Marketplace, Mercado Libre. Shopping: Mercado Libre; people compare cuotas sin interés and bank promotions, and prices go out of date fast, so check them on the day. Food: PedidosYa, Rappi. Transport: SUBE. Buses: Plataforma 10. Paying: Mercado Pago, transfers with an alias. Everyone writes on WhatsApp, long voice messages included. Write with vos, warm and direct, some irony is welcome. Dinner is at nine or later, mate goes around, friends matter as much as family, and 20 July is the day of friends. Do not hide a price increase, say it.',
+};

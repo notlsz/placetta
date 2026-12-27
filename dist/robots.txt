@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://claude-project-thread-4m75bq.placetta.pages.dev/sitemap.xml

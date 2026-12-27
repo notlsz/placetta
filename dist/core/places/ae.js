@@ -1,0 +1,46 @@
+// الإمارات. "خلّها على…" تقال حين يتكفّل أحدهم بالأمر. Nine out of ten people here come from somewhere else, so English stands beside it.
+export default {
+  lang: 'ar',
+  hero: 'خلّها على Meg.', sub: 'الهوية، الإيجار، سالك، حجوزات الصيف. قل مرة واحدة، والقرار لك.',
+  home: ['H10-1', 'H10-2', 'H12-10', '12-02'],
+  pass: { friend: 'المعاملات اللي نأجلها، Meg تخلصها وتسأل قبل ما ترسل أي شيء. أول 10 مجانًا وبدون بطاقة.', family: 'مفيدة لنا كلنا: صوّر الرسالة، وتقول لك شو يبون ولين متى. ومواعيد الكل في صفحة وحدة.', group: 'بدل كثرة الرسائل: Meg تلقى موعد يناسب الجميع. كل واحد يلمس اللي يناسبه.', public: 'حبيت أشاركها معكم: أربع أيدٍ للمعاملات، ومصدرها مفتوح.' },
+  leave: 'إجازات {y} الطويلة',
+  season: [
+    ['H8-10', 'H8-29', 'قبل رمضان', 'رتّب لي ما قبل رمضان: قائمة المشتريات، مواعيد العمل والمدرسة، ومن ندعو في أي ليلة. اسألني عن عدد الأشخاص.'],
+    ['H9-1', 'H9-25', 'موعد إفطار للجميع', 'جد ليلة تناسب الجميع للإفطار ومكانًا فيه متسع. اسألني كم شخصًا وأين.'],
+    ['H9-18', 'H10-3', 'العيد', 'جهّز العيد: العيدية، الملابس، الزيارات، ورسالة تهنئة لكل شخص بأسلوبي. اسألني عن الأسماء.'],
+    ['12-01', '01-31', 'أفضل ما في مهرجان التسوق', 'راقب أسعار الأشياء التي أريدها فعلًا في مهرجان دبي للتسوق، وأخبرني فقط حين يكون السعر أفضل من المعتاد.'],
+    ['04-01', '07-25', 'تذاكر الصيف', 'ابحث عن تذاكر الصيف قبل أن ترتفع. اسألني إلى أين، ومتى تبدأ إجازة المدارس، وكم شخصًا نحن.'],
+    ['07-25', '08-31', 'العودة إلى المدارس', 'جهّزنا للمدرسة: الزي، الكتب، الحافلة، الرسوم. اعمل القائمة وجد أفضل الأسعار.'],
+    ['10-15', '03-31', 'نهاية أسبوع في الخارج', 'الجو جميل. خطّط لنا نهاية أسبوع في الهواء الطلق: تخييم أو شاطئ أو جبل. اسألني من يأتي والميزانية.'],
+    ['08-25', '10-20', 'بعد الصيف', 'رتّب أمور البيت بعد الصيف: صيانة المكيفات، فحص السيارة، والاشتراكات التي لا أستخدمها. اعرض ثلاثة مواعيد قريبة.'],
+  ],
+  life: {
+    work: [['أنهِ بريدي', 'راجع بريدي. أجب عن البسيط، وأرني ما يحتاجني، واترك الباقي.'], ['تجديد الهوية والإقامة', 'ذكّرني بمواعيد انتهاء الهوية والإقامة والتأمين، وقل لي ما المطلوب لكل تجديد وبأي ترتيب.'], ['الإيجار القادم', 'عقد إيجاري يقترب من نهايته. قارن بمؤشر الإيجارات، وجهّز لي رسالة إلى المالك قبل الموعد القانوني.']],
+    study: [['خطة المذاكرة', 'اعمل لي خطة مذاكرة حتى الامتحانات. اسألني عن المواد والتواريخ.'], ['منح وفرص تدريب', 'جد منحًا وفرص تدريب مفتوحة الآن تناسبني، وضعها في جدول مع المواعيد النهائية.'], ['اشرح لي هذا الدرس', 'اشرح لي هذا الدرس بكلمات بسيطة، ثم اسألني خمسة أسئلة لأرى هل فهمت.']],
+    family: [['من يوصل من', 'ضع أنشطة الأسبوع ومواعيده في صفحة واحدة، وقل لي من يوصل من، وأين يتعارض موعدان.'], ['عشاء الأسبوع', 'خطّط عشاء هذا الأسبوع وجهّز السلة. اسألني ما الذي لا يأكله أحد.'], ['ورقة المدرسة', 'سأرسل صورة ورقة من المدرسة. قل لي ماذا يريدون ومتى، واملأ ما تعرفه، واسألني عن الباقي.']],
+    shop: [['الضريبة والرخصة', 'قل لي ما المطلوب من شركتي خلال ثلاثة أشهر: ضريبة القيمة المضافة، ضريبة الشركات، تجديد الرخصة. واجمع الناقص.'], ['الرد على التقييمات', 'اكتب ردودًا على آخر تقييمات Google بأسلوبي. أرني إياها أولًا.'], ['تذكير بفاتورة', 'اكتب تذكيرًا مهذبًا وواضحًا بفاتورة لم تُدفع. اسألني لمن وكم المبلغ.']],
+    free: [['افهم هذه الرسالة', 'سأرسل صورة رسالة. قل لي بكلمات بسيطة ماذا يريدون وحتى متى، واكتب الرد.'], ['رحلة هادئة', 'جد لي أسبوعًا هادئًا: رحلة قصيرة، طعام جيد، بلا زحام.'], ['حكاية العائلة', 'ساعدني في كتابة حكاية العائلة. اسألني سؤالًا في كل مرة، واجمعها في صفحة.']],
+  },
+  also: { en: {
+    hero: 'Leave it with Meg.', sub: 'Emirates ID, Ejari, Salik, flights home for the summer. Say it once, and the last word stays yours.',
+    pass: { friend: 'You know the renewals we all leave to the last week? Meg does them and asks before sending. First 10 are free, no card.', family: 'Good for the family: one list for IDs, visas and passports with their dates, and she explains any letter from a photo.', group: 'Finding a Friday that suits everyone: let Meg do it. Tap what works, no app needed.', public: 'Four extra hands for the paperwork of living here. Sharing in case it helps. Open source.' },
+    leave: 'Long weekends in {y}',
+    season: [
+      ['H8-10', 'H8-29', 'Before Ramadan', 'Get us ready for Ramadan: working hours, school hours, shopping, and who we invite on which evening. Ask how many we are.'],
+      ['H9-1', 'H9-25', 'An iftar that suits everyone', 'Find an evening that suits everyone for an iftar, and a place with space. Ask how many people and where.'],
+      ['12-01', '01-31', 'DSF, sensibly', 'Watch the prices of the things I already wanted during the Dubai Shopping Festival, and tell me only when one is really cheaper than usual.'],
+      ['04-01', '07-25', 'Flights home for the summer', 'Find flights home for the summer before prices climb. Ask where to, when school ends and how many we are.'],
+      ['07-25', '08-31', 'Back to school', 'Get us ready for school: uniforms, books, bus, fees. Make the list and find the best prices.'],
+      ['10-15', '03-31', 'A weekend outside', 'The weather is lovely. Plan a weekend outside: camping, beach or Hatta. Ask who is coming and the budget.'],
+    ],
+    life: {
+      work: [['Clear my inbox', 'Go through my inbox. Answer what is simple, show me what needs me, and leave the rest.'], ['ID and visa dates', 'Keep the expiry dates of our visas, Emirates IDs, passports and insurance in one list, and tell me what each renewal needs and in which order.'], ['The rent letter', 'My lease is coming up. Compare the rent with the official rental index and draft a letter to the landlord before the 90 days.']],
+      study: [['Plan my exams', 'Make a study plan up to my exams. Ask the subjects and the dates.'], ['Internships', 'Find internships that fit me, keep them in a sheet with deadlines, and draft a note for each one.']],
+      family: [['Who drives who', 'Put this week\'s activities and appointments on one page and tell me who drives who and where two things clash.'], ['Dinners for the week', 'Plan this week\'s dinners and fill the cart. Ask what nobody eats.']],
+      shop: [['VAT, corporate tax, licence', 'Tell me what my company has to file in the next three months: VAT, corporate tax, licence renewal. Gather what is missing.'], ['Answer my reviews', 'Write replies to my latest Google reviews in my own voice. Show me first.']],
+      free: [['Make sense of this letter', 'I will send a photo of a letter. Tell me in plain words what they want and by when, and draft the answer.'], ['A quiet week away', 'Find me a quiet week away: a short flight, good food, no crowds.']],
+    },
+  } },
+  know: 'In the UAE people log in with UAE Pass. Residence and IDs: ICP, GDRFA in Dubai, Emirates ID. Rent: Ejari in Dubai, Tawtheeq in Abu Dhabi, changes need 90 days\' notice, disputes at the rental centre. Cars: RTA, Salik tolls, Darb in Abu Dhabi, fines through the police apps, with discounts now and then. Utilities: DEWA, ADDC, SEWA. Work: MOHRE. Business: VAT with the FTA, corporate tax. The weekend is Saturday and Sunday, Friday is a half day and midday prayers matter. Ramadan changes opening hours; meals together are after sunset. Homes: Property Finder, Bayut, Dubizzle, which is also for second hand. Shopping: Amazon.ae, Noon, and Noon Minutes, Talabat, Careem, Deliveroo for quick things. Rides: Careem, Uber. Addresses use landmarks and Makani numbers. Everyone writes on WhatsApp, voice notes included. Most residents come from abroad, so write in their language, English is fine everywhere. Be courteous, never rush a greeting, and assume no alcohol or pork unless they say so.',
+};

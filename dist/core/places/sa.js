@@ -1,0 +1,47 @@
+// السعودية. "يد واحدة لا تصفّق" مثل يعرفه الجميع. وهذه أربع.
+export default {
+  lang: 'ar',
+  hero: 'يد واحدة لا تصفّق. وهذه أربع.', sub: 'معاملات أبشر، المواعيد، السفر، والقروب الذي لا يتفق على موعد. قل مرة واحدة، والقرار لك.',
+  home: ['H10-1', 'H10-2', 'H10-3', 'H12-10', 'H12-11'],
+  pass: { friend: 'تعرف المعاملات اللي نأجلها؟ Meg تنجزها وتسألك قبل ما ترسل شيء. أول 10 مجانًا وبدون بطاقة.', family: 'شيء مفيد لنا كلنا: صوّر الورقة وأرسلها، وتقول لك وش يبون ومتى آخر موعد. تنفع الوالدين كثير.', group: 'بدل ما يمتلي القروب رسائل: Meg تلقى موعد يناسب الجميع. كل واحد يلمس اللي يناسبه.', public: 'أفادتني وحبيت أشاركها: أربع أيدٍ للمعاملات والمواعيد، ومصدرها مفتوح.' },
+  leave: 'إجازات {y} الطويلة',
+  season: [
+    ['H8-10', 'H8-29', 'مقاضي رمضان', 'رتّب مقاضي رمضان: قائمة بالكميات حسب عدد الأشخاص، وأفضل العروض، وجدول العزائم. اسألني كم نحن في البيت.'],
+    ['H9-1', 'H9-25', 'فطور يناسب الجميع', 'جد ليلة تناسب الجميع للفطور، ومكانًا فيه حجز أو قائمة لمن يحضر ماذا. اسألني من سيأتي.'],
+    ['H9-18', 'H10-4', 'العيد', 'جهّز العيد: العيديات، ملابس الأولاد، حلويات الضيافة، وتهنئة لكل شخص بأسلوبي.'],
+    ['H8-1', 'H9-20', 'عمرة بلا زحام', 'خطّط لنا عمرة: التصريح من نسك، القطار أو السيارة، سكن قريب مناسب لكبار السن. اسألني عن الأيام والعدد.'],
+    ['11-15', '02-20', 'كشتة', 'خطّط لنا كشتة: المكان، من يحضر ماذا، الحطب والقهوة، والطقس. اعمل صفحة أرسلها للقروب.'],
+    ['09-24', '02-28', 'موسم الرياض', 'شف لنا ما يستحق في موسم الرياض هذا الأسبوع ويناسب العائلة، مع الأسعار والمواعيد. لا تحجز قبل أن أوافق.'],
+    ['04-15', '07-31', 'سفر الصيف', 'ابحث عن تذاكر وسكن للصيف قبل أن ترتفع الأسعار. اسألني إلى أين ومتى وكم شخصًا والميزانية.'],
+    ['08-01', '09-05', 'العودة إلى المدارس', 'جهّزنا للمدرسة: المستلزمات، الزي، المواصلات. اعمل القائمة وجد أفضل الأسعار.'],
+    ['09-10', '09-23', 'اليوم الوطني', 'خطّط لنا اليوم الوطني: فعالية قريبة أو استراحة، ومن يأتي وماذا نحتاج.'],
+    ['03-10', '04-20', 'تنظيم ما بعد العيد', 'رتّب أمورنا بعد العيد: مصاريف الشهر، الاشتراكات التي لا نستخدمها، والمواعيد المؤجلة. ابدأ بالأهم.'],
+  ],
+  life: {
+    work: [['أنهِ بريدي', 'راجع بريدي. أجب عن البسيط، وأرني ما يحتاجني، واترك الباقي.'], ['مواعيد الانتهاء', 'اجمع تواريخ انتهاء الهوية والجواز والرخصة والاستمارة والتأمين والفحص في قائمة، وذكّرني قبلها بشهر.'], ['سيرة ذاتية أفضل', 'حوّل ملاحظاتي إلى سيرة ذاتية من صفحة واحدة ورسالة قصيرة. اسألني عن الوظيفة.']],
+    study: [['خطة المذاكرة', 'اعمل لي خطة مذاكرة حتى الاختبارات. اسألني عن المواد والتواريخ.'], ['القدرات والتحصيلي', 'ذكّرني بمواعيد التسجيل لاختبارات القدرات والتحصيلي، واعمل لي خطة تدريب يومية قصيرة.'], ['فرص تدريب', 'جد فرص تدريب تناسب تخصصي، وضعها في جدول مع المواعيد النهائية، واكتب رسالة لكل واحدة.']],
+    family: [['عزيمة نهاية الأسبوع', 'رتّب عزيمة: كم شخصًا، كم رجل ونساء وأطفال، القائمة، الكميات، ومن يحضر ماذا.'], ['من يوصل من', 'ضع مواعيد الأسبوع في صفحة واحدة، وقل لي من يوصل من، وأين يتعارض موعدان.'], ['مواعيد الوالدين', 'اجمع مواعيد الوالدين في المستشفى وأدويتهما في قائمة واحدة، وذكّر من سيرافقهما.']],
+    shop: [['الرد على العملاء', 'اكتب ردودًا على أسئلة عملائي في واتساب بأسلوبي. أرني إياها أولًا.'], ['الضريبة والفواتير', 'اجمع ما أحتاجه لإقرار ضريبة القيمة المضافة القادم، وقل لي أي الفواتير ناقصة.'], ['جدول الدوام', 'اعمل جدول دوام الأسبوع القادم. اسألني من يستطيع ومتى وكم شخصًا أحتاج كل يوم.']],
+    free: [['افهم هذه الرسالة', 'سأرسل صورة رسالة رسمية. قل لي بكلمات بسيطة ماذا يريدون وحتى متى، واكتب الرد.'], ['رحلة هادئة', 'جد لي أيامًا هادئة في أبها أو العلا أو الطائف: سكن مريح، بلا درج كثير.'], ['تاريخ العائلة', 'ساعدني على كتابة تاريخ العائلة. اسألني سؤالًا واحدًا كل مرة واجمعه في صفحة.']],
+  },
+  also: { en: {
+    hero: 'One hand cannot clap. Here are four.', sub: 'Absher, appointments, travel, and the group that never agrees on a date. Say it once, and the last word stays yours.',
+    pass: { friend: 'Meg takes the errands we keep putting off, and asks before she sends anything. The first 10 are free, no card.', family: 'Useful for the whole family: send a photo of a letter and she says what they want and by when.', group: 'Instead of filling the group with messages: Meg finds a time that suits everyone. Tap what works.', public: 'It helped me, so I am passing it on: four hands for errands and appointments. Open source.' },
+    leave: 'Long weekends in {y}',
+    season: [
+      ['H8-10', 'H8-29', 'Before Ramadan', 'Get us ready for Ramadan: hours, shopping with quantities, and who we invite on which evening. Ask how many we are.'],
+      ['H9-1', 'H9-25', 'An iftar that suits everyone', 'Find an evening that suits everyone for an iftar, and a place that takes bookings. Ask how many people and where.'],
+      ['11-15', '02-20', 'A night in the desert', 'Plan a kashta: the place, who brings what, firewood and coffee, the weather. Make a page I can send around.'],
+      ['04-15', '07-10', 'Summer flights', 'Find flights for the summer before prices climb. Ask where to, when and how many we are.'],
+      ['08-01', '09-05', 'Back to school', 'Get us ready for school: supplies, uniform, transport. Make the list and find the best prices.'],
+    ],
+    life: {
+      work: [['Clear my inbox', 'Go through my inbox. Answer what is simple, show me what needs me, and leave the rest.'], ['Dates that run out', 'Keep the expiry dates of iqama, passport, licence, insurance and vehicle inspection in one list, and remind me a month before.']],
+      study: [['Plan my exams', 'Make a study plan up to my exams. Ask the subjects and the dates.'], ['Internships', 'Find internships that fit me and keep them in a sheet with deadlines.']],
+      family: [['Guests this weekend', 'Plan a dinner for guests: how many, the menu, quantities, who brings what.'], ['Who drives who', 'Put this week\'s appointments on one page and tell me who drives who and where two things clash.']],
+      shop: [['VAT return', 'Gather what I need for the next VAT return and tell me which invoices are missing.'], ['Answer my customers', 'Write replies to my customers on WhatsApp in my own tone. Show me first.']],
+      free: [['Make sense of this letter', 'I will send a photo of an official letter. Tell me in plain words what they want and by when.'], ['A quiet trip', 'Find me a few quiet days in Abha, AlUla or Taif: a comfortable stay, not many stairs.']],
+    },
+  } },
+  know: 'In Saudi Arabia people log in with Nafath, and most official things are in Absher (ID, passport, iqama, traffic) and Tawakkalna. Health: Sehhaty. Companies: Qiwa, ZATCA for VAT and e-invoices. Rent: Ejar. Umrah: Nusuk. Homes: Aqar. Second hand: Haraj. Shopping: Amazon.sa, Noon, Jarir, Extra; food and quick things: HungerStation, Jahez, Keeta, Ninja, Mrsool. Rides: Uber, Careem, Bolt. Parcels: SPL, SMSA, Aramex, with a national address. Paying friends: STC Bank, urpay, instant transfer. The weekend is Friday and Saturday. Shops close or slow down around prayer, and in Ramadan life moves to the night. Families and men or women may gather separately, so ask. No alcohol, no pork, never suggest them. Everyone writes on WhatsApp, voice notes included. Open with a greeting and ask how they are before the request. Generosity to guests is a matter of honour, so never plan too little food.',
+};

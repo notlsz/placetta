@@ -1,0 +1,30 @@
+// Norge. "Overlat det til meg" betyr akkurat det det sier.
+export default {
+  lang: 'nb',
+  hero: 'Overlat det til Meg.', sub: 'Skattemeldingen, dugnaden, EU-kontrollen. Si det én gang, så er det gjort. Du bestemmer.',
+  home: ['12-24', '12-25', '12-26', '12-31', '01-01', '05-17'],
+  pass: { friend: 'Meg tar papirarbeidet og spør før noe sendes. De første 10 er gratis. Ganske greit, faktisk.', family: 'Kan være kjekt for oss: send bilde av brevet, så sier hun hva de vil og når. Alles avtaler på én side også.', group: 'Så slipper vi å skrive fram og tilbake: Meg finner en tid. Trykk på det som passer.', public: 'Fire hender til på papirmølla. Helt greit. Åpen kildekode.' },
+  leave: 'Inneklemte dager {y}',
+  season: [
+    ['10-01', '11-30', 'Vinterdekk', 'Bestill dekkskift før snøen kommer. Spør hvilken bil og hvor jeg bor, og vis tre tider.'],
+    ['11-01', '12-15', 'Julebord', 'Finn en kveld som passer alle til julebord, og et sted med plass. Spør hvor mange vi er og hva noen ikke spiser.'],
+    ['12-01', '12-23', 'Gaver som rekker fram', 'Finn gaver som rekker fram før jul eller kan hentes i dag. Spør til hvem og for hvor mye.'],
+    ['12-24', '02-15', 'Abonnementer jeg har glemt', 'Gå gjennom e-posten min etter abonnementer. Vis hva de koster i året, og si opp dem jeg sier nei til.'],
+    ['E-60', 'E-10', 'Påskefjellet', 'Planlegg påsken: hytte eller hjemme, hvem kommer, mat, skiføre, og hva som må pakkes. Lag en side til alle.'],
+    ['03-10', '04-30', 'Skattemeldingen', 'Hjelp meg med skattemeldingen før 30. april. Gå gjennom det som alt står der, spør om fradrag, og si hva som mangler.'],
+    ['04-01', '05-10', 'Dugnaden', 'Hjelp meg med dugnaden: dato, liste over oppgaver, hvem tar hva, kaffe og kake. Lag en side naboene kan skrive seg på.'],
+    ['04-25', '05-17', '17. mai', 'Planlegg 17. mai: togtider, frokost, hvem tar med hva, bunad som må på rens. Lag en side jeg kan sende rundt.'],
+    ['01-05', '05-31', 'Fellesferien', 'Finn sommerferie før alt er fullt: hytte, båt eller sydover. Spør hvem som er med, uker og budsjett.'],
+    ['08-01', '08-31', 'Skolestart', 'Gjør oss klare til skolestart: lista, SFO, aktiviteter. Finn de beste prisene og si hva som mangler.'],
+    ['05-25', '08-01', 'Sommeren, uke for uke', 'Legg opp sommeren uke for uke: ferie, sommerskole, besteforeldre. Spør om alder og hva vi vil rekke.'],
+    ['08-25', '10-15', 'Høstferien', 'Finn noe til høstferien: hytte, byen eller gode ting hjemme. Spør om uka, hvem som er med og budsjettet.'],
+  ],
+  life: {
+    work: [['Tøm innboksen', 'Gå gjennom innboksen min. Svar på det enkle, vis det som trenger meg, og la resten være.'], ['EU-kontroll', 'Sjekk når bilen må på EU-kontroll, finn et verksted i nærheten og vis meg tre tider med pris.'], ['Billigere strøm og mobil', 'Se hva jeg betaler for strøm og mobil, finn noe bedre der jeg bor, og gjør byttet klart så jeg bare sier ja.']],
+    study: [['Leseplan', 'Lag en leseplan fram til eksamen. Spør om fag, datoer og når jeg jobber.'], ['Hybel til høsten', 'Finn en hybel. Spør om by, budsjett og dato, og skriv en egen melding til hver annonse.'], ['Referansene', 'Sjekk referansene i oppgaven min og gjør dem om til stilen faget krever.']],
+    family: [['Middag hele uka', 'Planlegg ukas middager og fyll handlekurven. Spør hva noen ikke spiser.'], ['Hvem kjører', 'Samle ukas treninger, bursdager og timer på én side, si hvem som kjører, og hvor det kolliderer.'], ['Barnebursdag', 'Ordne en barnebursdag: sted, invitasjon, kake, hvem som kommer. Spør om alder og budsjett.']],
+    shop: [['Svar på anmeldelser', 'Skriv svar på de siste Google-anmeldelsene mine i min tone. Vis meg først.'], ['Mva-meldingen', 'Samle det som trengs til neste mva-melding, og si hvilke bilag som mangler.'], ['Vaktliste', 'Lag neste ukes vaktliste. Spør hvem som kan når, og hvor mange jeg trenger hver dag.']],
+    free: [['Hva vil de i brevet', 'Jeg sender bilde av et brev. Si med enkle ord hva de vil og når, og skriv svaret.'], ['En rolig uke', 'Finn en rolig uke utenom sesong: lett å komme til, god mat, få trapper.'], ['Slektshistorien', 'Hjelp meg å skrive ned slektshistorien. Ett spørsmål om gangen, og lag en side av det.']],
+  },
+  know: 'In Norway people sign in with BankID and use Altinn, letters come to Digipost or Digital postkasse. Taxes: Skatteetaten, skattemelding from mid March to 30 April. Parents and benefits: NAV. Health: Helsenorge, fastlege. Cars: EU-kontroll, Statens vegvesen, winter tyres. Homes, cars, second hand and jobs: Finn.no does it all, also Tise. Compare prices on Prisjakt and strømpris.no. Groceries: Oda, Rema 1000, Kiwi, Coop, Meny. Trains: Vy, Entur for every route. Cabins: DNT, Inatur, Hyttelån. Paying friends: Vipps. Parcels: Posten, Porterbuddy. Schools and clubs: Spond, Vigilo, Visma. Dugnad is work people do together without pay, and skipping it is noticed. Everyone is du, titles are not used, messages are short and friendly, nobody boasts. In Norwegian "meg" also means "me", so write Meg with a capital when it is the name. Dinner is early, shops are closed on Sunday, and July is empty.',
+};

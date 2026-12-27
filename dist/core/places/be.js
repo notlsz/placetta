@@ -1,0 +1,48 @@
+// België, Belgique. "Komt in orde" zeggen ze in het noorden, en in Brussel betekent "non, peut-être" gewoon ja.
+export default {
+  lang: 'nl',
+  hero: 'Komt in orde.', sub: 'Belastingbrief, keuring, mutualiteit, kampen. Je zegt het één keer, Meg regelt het, jij beslist.',
+  home: ['12-24', '12-25', '12-31', '01-01', 'E0'],
+  pass: { friend: 'Meg doet de papieren en vraagt het eerst voor er iets vertrekt. De eerste 10 zijn gratis. Echt handig.', family: 'Handig voor thuis: foto van de brief, en ze zegt wat ze willen en tegen wanneer. Ook goed voor bomma en bompa.', group: 'Voor we een week heen en weer sturen: Meg zoekt de datum. Duid aan wat past.', public: 'Vier handen extra voor de paperassen. Komt in orde. Open source.' },
+  leave: 'Brugdagen {y}',
+  season: [
+    ['11-10', '12-05', 'De brief aan de Sint', 'Help met Sinterklaas: verlanglijstjes, wat er op tijd geraakt, wie wat koopt. Vraag de leeftijden en het budget.'],
+    ['12-10', '01-01', 'De nieuwjaarsbrief', 'Schrijf een nieuwjaarsbrief die mijn kind kan voorlezen aan meter en peter. Vraag naar de leeftijd en wat er dit jaar gebeurd is, en laat het rijmen.'],
+    ['12-05', '12-24', 'Cadeaus die nog op tijd komen', 'Vind cadeaus die nog op tijd komen of die ik vandaag kan ophalen. Vraag voor wie en hoeveel.'],
+    ['12-24', '02-15', 'Opzeggen wat ik niet gebruik', 'Ga mijn mail na op abonnementen, toon wat ze per jaar kosten en zeg op wat ik niet meer wil.'],
+    ['01-10', '04-15', 'Kampen voor de zomer', 'Vind kampen voor ze volzet zijn. Vraag de leeftijden, de weken en het budget, en zet de inschrijfmomenten in mijn agenda.'],
+    ['05-01', '07-15', 'De belastingbrief', 'Overloop mijn voorstel in MyMinfin met mij: klopt het, wat kan ik nog inbrengen, en welke attesten missen er.'],
+    ['08-05', '09-01', 'Klaar voor 1 september', 'Maak alles klaar voor 1 september: lijst, turnzak, opvang. Zoek de beste prijzen en zeg wat er nog mist.'],
+    ['03-15', '05-20', 'Lentefeest of communie', 'Help met het lentefeest of de communie: zaal of thuis, uitnodigingen, wie eet wat. Vraag de datum en het budget.'],
+    ['06-10', '08-10', 'Een week in eigen land', 'Vind een week aan zee of in de Ardennen die nog vrij is. Vraag met hoeveel we zijn en wat het mag kosten.'],
+    ['09-01', '11-11', 'Herfst: chauffage en winterbanden', 'Plan het onderhoud van de chauffage en de winterbanden, en bekijk de herfstvakantie. Toon mij drie momenten.'],
+  ],
+  life: {
+    work: [['Mailbox leeg', 'Loop mijn mailbox na. Beantwoord wat simpel is, toon wat mij nodig heeft en laat de rest liggen.'], ['De keuring', 'Zeg wanneer mijn auto naar de keuring moet, zoek een station dichtbij en toon mij drie momenten.'], ['Goedkopere energie', 'Vergelijk mijn energiecontract met de V-test, zeg wat ik zou besparen en maak de overstap klaar.']],
+    study: [['Blokplanning', 'Maak een blokplanning tot mijn examens. Vraag de vakken, de data en wanneer ik werk.'], ['Een kot', 'Vind een kot. Vraag de stad, het budget en de datum, en schrijf voor elk zoekertje een ander berichtje.'], ['Studietoelage', 'Kijk of ik recht heb op een studietoelage, wat ik nodig heb en tegen wanneer.']],
+    family: [['Avondeten voor de week', 'Plan het avondeten voor deze week en maak de lijst met de promo\'s van Colruyt of Delhaize. Vraag wat niemand lust.'], ['Wie haalt wie', 'Zet training, scouts, feestjes en afspraken van deze week op één pagina en zeg waar het botst.'], ['Een verjaardagsfeestje', 'Regel een verjaardagsfeestje: plek, uitnodiging, taart, wie komt. Vraag de leeftijd en het budget.']],
+    shop: [['Reviews beantwoorden', 'Beantwoord mijn laatste Google-reviews in mijn eigen toon. Laat ze eerst zien.'], ['Voor de boekhouder', 'Zoek de facturen van dit kwartaal bij elkaar voor de boekhouder en zeg welke er missen.'], ['Een offerte', 'Maak van mijn notities een nette offerte en volg ze na drie dagen op. Toon ze mij eerst.']],
+    free: [['Wat staat er in deze brief', 'Ik stuur een foto van een brief. Zeg in gewone taal wat ze willen en tegen wanneer, en schrijf het antwoord.'], ['Een rustig weekend', 'Vind een rustig weekend in de Ardennen of aan zee: goed eten, weinig trappen, met de trein als het kan.'], ['Onze stamboom', 'Help mij onze stamboom op te schrijven. Stel één vraag per keer en maak er een pagina van.']],
+  },
+  also: { fr: {
+    hero: 'S\'en occuper ? Non, peut-être !', sub: 'Tax-on-web, le contrôle technique, la mutuelle, les stages. Vous le dites une fois, Meg s\'en charge.',
+    pass: { friend: 'Meg fait les papiers et demande avant d\'envoyer. Les 10 premiers sont gratuits. Franchement pratique.', family: 'Utile à la maison : une photo du courrier, et elle dit ce qu\'ils veulent et pour quand.', group: 'Avant d\'échanger 50 messages : Meg trouve la date. Chacun touche ce qui lui va.', public: 'Quatre mains de plus pour les papiers. Ça va aller. Code ouvert.' },
+    leave: 'Mes ponts {y}',
+    season: [
+      ['11-10', '12-05', 'La lettre à saint Nicolas', 'Aide-moi pour la Saint-Nicolas : les listes, ce qui arrive à temps, qui achète quoi. Demande les âges et le budget.'],
+      ['12-05', '12-24', 'Des cadeaux qui arrivent à temps', 'Trouve des cadeaux qui arrivent à temps ou que je peux retirer aujourd\'hui. Demande pour qui et combien.'],
+      ['12-24', '02-15', 'Résilier ce qui ne sert pas', 'Cherche mes abonnements dans mes mails, montre-moi ce que ça fait sur l\'année et résilie ceux que je te dis.'],
+      ['01-10', '04-15', 'Les stages d\'été', 'Trouve des stages avant qu\'ils soient complets. Demande les âges, les semaines et le budget.'],
+      ['05-01', '07-15', 'La déclaration', 'Parcours avec moi ma déclaration dans MyMinfin : est-ce que c\'est juste, que puis-je encore déduire, quelles attestations manquent.'],
+      ['08-01', '08-31', 'La rentrée', 'Prépare la rentrée : la liste, la garderie, les activités. Trouve les meilleurs prix et dis-moi ce qui manque.'],
+    ],
+    life: {
+      work: [['Vider ma boîte mail', 'Parcours mes mails. Réponds à ce qui est simple, montre-moi ce qui a besoin de moi.'], ['Le contrôle technique', 'Dis-moi quand ma voiture doit passer au contrôle, trouve une station proche et montre-moi trois moments.']],
+      study: [['Mon planning de blocus', 'Fais un planning de blocus jusqu\'aux examens. Demande les cours, les dates et mes heures de travail.'], ['Un kot', 'Trouve un kot. Demande la ville, le budget et la date, et écris un message différent pour chaque annonce.']],
+      family: [['Les soupers de la semaine', 'Prévois les soupers de la semaine et fais la liste avec les promos. Demande ce que personne n\'aime.'], ['Qui va chercher qui', 'Mets les entraînements, les fêtes et les rendez-vous de la semaine sur une page et dis-moi où ça coince.']],
+      shop: [['Répondre aux avis', 'Réponds à mes derniers avis Google avec mon ton. Montre-moi avant.'], ['Pour le comptable', 'Rassemble les factures du trimestre pour le comptable et dis-moi lesquelles manquent.']],
+      free: [['Que dit cette lettre', 'Je t\'envoie la photo d\'une lettre. Dis-moi en mots simples ce qu\'ils veulent et pour quand, et écris la réponse.'], ['Un week-end au calme', 'Trouve un week-end au calme dans les Ardennes ou à la mer : bonne table, peu d\'escaliers.']],
+    },
+  } },
+  know: 'In Belgium people log in with itsme, papers are in My e-Box, taxes in MyMinfin (Tax-on-web, usually due by mid July). Three languages: Dutch in Flanders, French in Wallonia, both in Brussels, German in the east; never answer in the other one. Health: mutualiteit or mutuelle, terugbetaling. Cars: keuring, contrôle technique, by region. Energy: V-test in Flanders. Homes: Immoweb, Zimmo, Immoscoop, kot for students. Second hand: 2dehands, 2ememain, Vinted. Groceries: Colruyt, Delhaize, Carrefour, Albert Heijn, loyalty offers. Shopping: bol, Coolblue. Trains: SNCB or NMBS, De Lijn, STIB, TEC. Paying: Bancontact, Payconiq, now also Wero. Parcels: bpost, Mondial Relay. Bank holidays that fall on a Thursday make a bridge. In Flemish write je and jij, warm and modest, words like goesting, amai and kuisen are at home here, and avoid the very direct tone of the north. In French write vous first. People do not brag, they shrug and get it done.',
+};

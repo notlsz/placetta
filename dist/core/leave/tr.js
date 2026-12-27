@@ -1,0 +1,5 @@
+// Written by dev/leave.py. Dates from github.com/vacanza/holidays (MIT).
+export default {
+  y: 2027, leave: 14, moon: true,
+  days: [["01-01", {"tr": "Yılbaşı", "en": "New Year's Day"}], ["03-09", {"tr": "Ramazan Bayramı", "en": "Eid al-Fitr"}], ["03-10", {"tr": "Ramazan Bayramı", "en": "Eid al-Fitr"}], ["03-11", {"tr": "Ramazan Bayramı", "en": "Eid al-Fitr"}], ["04-23", {"tr": "23 Nisan", "en": "National Sovereignty and Children's Day"}], ["05-01", {"tr": "1 Mayıs", "en": "Labor and Solidarity Day"}], ["05-16", {"tr": "Kurban Bayramı", "en": "Eid al-Adha"}], ["05-17", {"tr": "Kurban Bayramı", "en": "Eid al-Adha"}], ["05-18", {"tr": "Kurban Bayramı", "en": "Eid al-Adha"}], ["05-19", {"tr": "19 Mayıs", "en": "Commemoration of Atatürk, Youth and Sports Day"}], ["07-15", {"tr": "15 Temmuz", "en": "Democracy and National Unity Day"}], ["08-30", {"tr": "30 Ağustos", "en": "Victory Day"}], ["10-29", {"tr": "29 Ekim", "en": "Republic Day"}], ["2028-01-01", {"tr": "Yılbaşı", "en": "New Year's Day"}]],
+};

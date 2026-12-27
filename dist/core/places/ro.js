@@ -1,0 +1,30 @@
+// România. "Se rezolvă" spune toată lumea. Aici chiar se rezolvă.
+export default {
+  lang: 'ro',
+  hero: 'Se rezolvă. Chiar acum.', sub: 'ITP, rovinietă, programări, coada de la ghișeu. Spui o dată, Meg rezolvă, tu hotărăști.',
+  home: ['12-24', '12-25', '12-26', '12-31', '01-01', 'O0', 'O1'],
+  pass: { friend: 'Meg se ocupă de hârtiile pe care le tot amâni și întreabă înainte să trimită ceva. Primele 10 sunt gratis, fără card.', family: 'Uitați ce util: faci poză la scrisoare și îți spune ce vor și până când. Bun și pentru părinți.', group: 'Ca să nu ne scriem o săptămână: data o găsește Meg. Fiecare atinge ce i se potrivește.', public: 'Patru mâini în plus la hârtii. Se rezolvă. Codul e deschis.' },
+  leave: 'Minivacanțe {y}',
+  season: [
+    ['11-01', '11-20', 'Black Friday cu cap', 'Urmărește prețul la ce voiam deja și anunță-mă doar când e cu adevărat mai ieftin decât luna trecută.'],
+    ['10-15', '12-10', 'Anvelope de iarnă și centrala', 'Găsește o programare pentru anvelope de iarnă și revizia centralei. Întreabă ce mașină și unde, arată-mi trei ore.'],
+    ['12-01', '12-24', 'Cadouri care mai ajung', 'Găsește cadouri care mai ajung până în Ajun sau la easybox. Întreabă pentru cine și cât.'],
+    ['12-20', '12-31', 'Revelion', 'Organizează Revelionul: unde, câți suntem, cine aduce ce. Fă o pagină pe care s-o trimit în grup.'],
+    ['12-27', '02-28', 'Abonamente de care am uitat', 'Găsește abonamentele pe care le plătesc, arată-mi cât fac pe an și anulează-le pe cele la care spun nu.'],
+    ['01-10', '03-31', 'Impozitul cu reducere până la 31 martie', 'Vezi cât am de plată la impozitul pe casă și mașină, unde se plătește online și cât e reducerea până la 31 martie.'],
+    ['02-20', '03-08', 'Mărțișoare și 8 Martie', 'Fă lista de mărțișoare și flori: cui, ce, cât. Găsește ce ajunge la timp și scrie câte un mesaj pentru fiecare.'],
+    ['O-30', 'O0', 'Paște acasă', 'Planifică Paștele: drumul, cine gătește ce, lista de cumpărături. Întreabă câți suntem.'],
+    ['03-15', '05-25', 'Declarația unică', 'Ajută-mă cu declarația unică până la 25 mai. Întreabă ce venituri am și spune-mi ce lipsește.'],
+    ['06-01', '07-31', 'Marea sau muntele', 'Caută o vacanță: litoral, munte sau Grecia cu mașina. Întreabă câți suntem, când și bugetul.'],
+    ['08-01', '09-15', 'Începe școala', 'Pregătește-ne pentru școală: ghiozdan, caiete, uniformă, after-school. Fă lista, găsește prețurile bune și spune ce lipsește.'],
+    ['09-10', '10-20', 'Centrala și facturile de iarnă', 'Programează revizia centralei înainte de frig și compară ofertele la gaz și curent pe comparatorul ANRE.'],
+  ],
+  life: {
+    work: [['Golește inboxul', 'Treci prin e-mailurile mele. Răspunde la ce e simplu, arată-mi ce are nevoie de mine și lasă restul.'], ['Actele mașinii', 'Ține evidența la ITP, RCA, CASCO și rovinietă. Spune-mi când expiră și compară prețurile la RCA.'], ['Reclamație', 'Scrie o reclamație. Întreabă ce am cumpărat, când și ce nu merge, și urmărește răspunsul. Dacă tac, pregătește sesizarea la ANPC.']],
+    study: [['Plan pentru sesiune', 'Fă-mi un plan de învățat până la sesiune. Întreabă materiile, datele și când lucrez.'], ['O cameră', 'Găsește o cameră sau o garsonieră. Întreabă orașul, bugetul și data și scrie câte un mesaj diferit.'], ['Bibliografia', 'Pune bibliografia lucrării mele în stilul cerut de facultate și arată-mi ce ai schimbat.']],
+    family: [['Meniul săptămânii', 'Planifică mesele săptămânii și fă lista de cumpărături cu ofertele. Întreabă ce nu mănâncă fiecare.'], ['Cine pe cine duce', 'Pune cursurile, aniversările și programările săptămânii pe o pagină și spune unde se suprapun.'], ['Programare la medic', 'Găsește o programare la un specialist, prin CAS sau privat. Întreabă ce specialist și unde.']],
+    shop: [['Răspunde la recenzii', 'Scrie răspunsuri la ultimele recenzii Google în stilul meu. Arată-mi-le întâi.'], ['Pentru contabil', 'Adună facturile lunii pentru contabil și spune-mi care lipsesc din SPV.'], ['Facturi neplătite', 'Scrie o notificare politicoasă, dar fermă pentru o factură neplătită. Întreabă cui, cât și de când.']],
+    free: [['Ce vor în scrisoarea asta', 'Îți trimit poza unei scrisori. Spune-mi pe înțelesul meu ce vor și până când, și scrie răspunsul.'], ['O săptămână liniștită', 'Găsește o săptămână liniștită în extrasezon: drum ușor, mâncare bună, scări puține.'], ['Povestea familiei', 'Ajută-mă să scriu povestea familiei. O întrebare pe rând, iar la final o pagină.']],
+  },
+  know: 'In Romania taxes are with ANAF (Spațiul Privat Virtual, declarația unică by 25 May), city taxes and fines are paid on Ghișeul.ro, with a discount on house and car tax until 31 March. Identity: ROeID, the electronic identity card, HUB MAI for appointments. Cars: ITP, RCA, rovinietă. Health: CNAS, card de sănătate, family doctor, private networks (Regina Maria, MedLife). Homes: Imobiliare.ro, Storia, OLX. Second hand: OLX, Vinted, Autovit for cars. Shopping: eMAG, Altex, Fashion Days, compare on Compari.ro; parcels to an easybox. Food: Glovo, Bolt Food, Wolt. Trains: CFR Călători; buses: Autogari.ro. Jobs: eJobs, BestJobs. Paying friends: Revolut, BT Pay, RoPay. Complaints: ANPC. Write dumneavoastră to strangers and offices, tu among friends. Orthodox Easter has its own date. Lots of family lives abroad, so trips home matter. People have seen many queues and like proof more than promises.',
+};

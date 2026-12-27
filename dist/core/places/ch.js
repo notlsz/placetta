@@ -1,0 +1,63 @@
+// Schweiz, Suisse, Svizzera. "Chunnt guet" sagt man hier, und meint es auch.
+export default {
+  lang: 'de',
+  hero: 'Chunnt guet.', sub: 'Steuererklärung, Krankenkasse, Zügeln. Du sagst es einmal, Meg erledigt es, du entscheidest.',
+  home: ['12-24', '12-25', '12-26', '12-31', '01-01', '01-02'],
+  pass: { friend: 'Meg macht den Papierkram und fragt, bevor etwas rausgeht. Läuft auf dem eigenen Computer. Die ersten 10 Aufgaben sind gratis.', family: 'Vielleicht nützlich für uns: Foto vom Brief schicken, sie erklärt, was verlangt wird und bis wann.', group: 'Für den Termin: Meg findet einen, der allen passt. Einfach antippen, ohne Konto.', public: 'Falls es jemandem hilft: vier Hände für den Papierkram, der Code ist offen.' },
+  leave: 'Brückentage {y}',
+  season: [
+    ['10-01', '11-30', 'Krankenkasse bis 30. November', 'Vergleiche meine Krankenkasse fürs nächste Jahr. Frag nach Franchise, Modell und Hausarzt, zeig mir den Unterschied im Jahr und mach die Kündigung bereit, vor dem 30. November.'],
+    ['11-20', '12-24', 'Geschenke, die noch ankommen', 'Finde Geschenke, die noch vor Weihnachten ankommen oder die ich heute abholen kann. Frag für wen und wie viel.'],
+    ['12-24', '01-31', 'Vignette und alte Abos', 'Erinnere mich an die Vignette bis Ende Januar, und geh meine Mails nach Abos durch, die ich nicht mehr brauche.'],
+    ['01-05', '03-10', 'Skiferien', 'Finde Skiferien oder ein paar ruhige Tage im Schnee, für die es noch Platz hat. Frag nach Kanton, Woche, Anzahl Leute und Budget.'],
+    ['01-20', '04-30', 'Steuererklärung', 'Hilf mir mit der Steuererklärung. Frag nach dem Kanton, sag mir die Frist und wie man sie verlängert, und sammle mit mir die Belege.'],
+    ['02-01', '03-31', 'Zügeltag', 'Ich zügle. Mach eine Liste in der richtigen Reihenfolge: Kündigung, Nachmieter, Zügelfirma, Endreinigung, Adressänderung, Strom. Frag nach dem Datum.'],
+    ['04-15', '07-14', 'Sommerferien', 'Plane die Sommerferien, mit dem Zug, wenn es geht. Frag, wer mitkommt, welche Wochen und welches Budget.'],
+    ['07-15', '08-01', '1. August', 'Plane den 1. August: Brunch oder Feuer, wer kommt, wer bringt was. Mach eine Seite, die ich herumschicken kann.'],
+    ['08-02', '10-12', 'Herbstferien', 'Plane die Herbstferien: ein paar Tage in den Bergen oder im Tessin, mit dem Zug. Frag nach der Woche, wer mitkommt und dem Budget.'],
+  ],
+  life: {
+    work: [['Posteingang leeren', 'Geh meinen Posteingang durch. Beantworte, was einfach ist, zeig mir, was mich braucht, und lass den Rest.'], ['Günstig mit dem Zug', 'Finde für meine nächste Reise die Sparbillette, mit meinem Halbtax oder GA. Zeig mir drei Möglichkeiten.'], ['Offerten einholen', 'Hol drei Offerten ein. Frag, was, wo und wann, und vergleiche sie in einer Tabelle.']],
+    study: [['Lernplan', 'Mach einen Lernplan bis zu den Prüfungen. Frag nach Fächern, Daten und wann ich arbeite.'], ['WG-Zimmer', 'Finde ein WG-Zimmer. Frag nach Stadt, Budget und Datum und schreib für jedes Inserat eine eigene Nachricht.'], ['Zitate', 'Prüf die Quellen in meiner Arbeit und bring sie in den Stil, den mein Fach will.']],
+    family: [['Znacht für die Woche', 'Plane das Znacht für diese Woche und fülle den Warenkorb bei Migros oder Coop. Frag, was jemand nicht isst.'], ['Wer wohin', 'Leg Training, Musikschule, Geburtstage und Termine dieser Woche auf eine Seite und sag, wo sich etwas beisst.'], ['Kita, Hort, Ferienpass', 'Finde heraus, was es bei uns an Betreuung in den Schulferien gibt, was es kostet und bis wann man sich anmeldet.']],
+    shop: [['Bewertungen beantworten', 'Beantworte meine letzten Google-Bewertungen in meinem Ton. Zeig sie mir vorher.'], ['MWST-Abrechnung', 'Such alles für die nächste MWST-Abrechnung zusammen und sag, welche Belege fehlen.'], ['Mahnung', 'Schreib eine freundliche, klare Zahlungserinnerung. Frag wem, wie viel und seit wann.']],
+    free: [['Was steht in diesem Brief', 'Ich schicke ein Foto von einem Brief. Sag mir in einfachen Worten, was sie wollen und bis wann, und schreib die Antwort.'], ['Ein paar ruhige Tage', 'Finde ein paar ruhige Tage in der Zwischensaison: mit dem Zug erreichbar, gutes Essen, wenig Treppen.'], ['Unsere Geschichte', 'Hilf mir, unsere Familiengeschichte aufzuschreiben. Eine Frage nach der andern, und am Schluss eine Seite.']],
+  },
+  also: { fr: {
+    hero: 'Ça joue.', sub: 'La déclaration, l\'assurance maladie, le déménagement. Vous le dites une fois, Meg s\'en occupe, vous décidez.',
+    pass: { friend: 'Meg s\'occupe des papiers et demande avant d\'envoyer. Ça tourne sur ton propre ordinateur, et les 10 premières fois sont gratuites.', family: 'Peut-être utile pour nous : on envoie la photo du courrier, elle explique ce qu\'il faut faire et pour quand.', group: 'Pour la date : Meg en trouve une qui joue pour tout le monde. Il suffit de toucher.', public: 'Si ça peut servir à quelqu\'un : quatre mains pour les papiers, et le code est ouvert.' },
+    leave: 'Mes ponts {y}',
+    season: [
+      ['10-01', '11-30', 'Changer de caisse avant le 30 novembre', 'Compare mon assurance maladie pour l\'an prochain. Demande la franchise et le modèle, montre-moi l\'écart sur l\'année et prépare la résiliation avant le 30 novembre.'],
+      ['11-20', '12-24', 'Des cadeaux qui arrivent à temps', 'Trouve des cadeaux qui arrivent avant Noël ou que je peux retirer aujourd\'hui. Demande pour qui et combien.'],
+      ['01-05', '03-10', 'Les relâches', 'Trouve quelques jours à la neige où il reste de la place. Demande la semaine, combien nous sommes et le budget.'],
+      ['01-20', '04-30', 'La déclaration d\'impôts', 'Aide-moi avec la déclaration d\'impôts. Demande le canton, dis-moi le délai et comment le prolonger, et rassemble les justificatifs avec moi.'],
+      ['04-15', '06-30', 'Les vacances d\'été', 'Prépare les vacances d\'été, en train si possible. Demande qui vient, quelles semaines et quel budget.'],
+    ],
+    life: {
+      work: [['Vider ma boîte mail', 'Parcours mes mails. Réponds à ce qui est simple et montre-moi ce qui a besoin de moi.'], ['Les billets dégriffés', 'Trouve les billets dégriffés pour mon prochain trajet, avec mon demi-tarif. Montre-m\'en trois.']],
+      study: [['Mon plan de révision', 'Fais un plan de révision jusqu\'aux examens. Demande les branches, les dates et mes heures de travail.'], ['Une chambre en coloc', 'Trouve une chambre en colocation. Demande la ville, le budget et la date, et écris un message par annonce.']],
+      family: [['Les soupers de la semaine', 'Prévois les soupers de la semaine et remplis le panier. Demande ce que personne n\'aime.'], ['Qui va où', 'Mets les activités et les rendez-vous de la semaine sur une page et dis-moi où ça coince.']],
+      shop: [['Répondre aux avis', 'Réponds à mes derniers avis Google avec mon ton. Montre-moi avant.'], ['Le décompte TVA', 'Rassemble ce qu\'il faut pour le prochain décompte TVA et dis-moi quelles pièces manquent.']],
+      free: [['Que dit cette lettre', 'Je t\'envoie la photo d\'une lettre. Dis-moi en mots simples ce qu\'ils veulent et pour quand, et écris la réponse.'], ['Quelques jours au calme', 'Trouve quelques jours au calme hors saison : en train, bonne table, peu d\'escaliers.']],
+    },
+  }, it: {
+    hero: 'Ci pensa Meg.', sub: 'Le tasse, la cassa malati, il trasloco. Lo dici una volta, lei lo fa, decidi tu.',
+    pass: { friend: 'Meg si occupa delle carte e chiede prima di mandare qualcosa. Gira sul tuo computer, le prime 10 sono gratis.', family: 'Forse utile per noi: mandi la foto della lettera e ti spiega cosa vogliono ed entro quando.', group: 'Per la data: Meg ne trova una che va bene a tutti. Basta toccare.', public: 'Se può servire a qualcuno: quattro mani per le carte, codice aperto.' },
+    leave: 'I ponti del {y}',
+    season: [
+      ['10-01', '11-30', 'Cassa malati entro il 30 novembre', 'Confronta la mia cassa malati per l\'anno prossimo. Chiedi franchigia e modello, mostrami la differenza sull\'anno e prepara la disdetta entro il 30 novembre.'],
+      ['11-20', '12-24', 'Regali che arrivano in tempo', 'Trova regali che arrivano prima di Natale o che posso ritirare oggi. Chiedi per chi e quanto.'],
+      ['01-20', '04-30', 'La dichiarazione d\'imposta', 'Aiutami con la dichiarazione d\'imposta. Dimmi la scadenza e come prorogarla, e raccogli con me i documenti.'],
+      ['04-15', '06-30', 'Le vacanze estive', 'Prepara le vacanze estive, in treno se si può. Chiedi chi viene, quali settimane e che budget.'],
+    ],
+    life: {
+      work: [['Svuota la posta', 'Passa la mia posta. Rispondi alle cose semplici e mostrami quello che ha bisogno di me.'], ['Biglietti risparmio', 'Trova i biglietti risparmio per il mio prossimo viaggio, con il mio metà-prezzo. Fammene vedere tre.']],
+      study: [['Piano di studio', 'Fai un piano di studio fino agli esami. Chiedi le materie, le date e quando lavoro.'], ['Una stanza', 'Trova una stanza. Chiedi città, budget e data, e scrivi un messaggio diverso per ogni annuncio.']],
+      family: [['Cene della settimana', 'Pianifica le cene della settimana e riempi il carrello. Chiedi cosa non piace a qualcuno.'], ['Chi va dove', 'Metti attività e appuntamenti della settimana su una pagina e dimmi dove si accavallano.']],
+      shop: [['Rispondi alle recensioni', 'Rispondi alle mie ultime recensioni Google con il mio tono. Fammele vedere prima.'], ['Rendiconto IVA', 'Raccogli quello che serve per il prossimo rendiconto IVA e dimmi quali giustificativi mancano.']],
+      free: [['Cosa dice questa lettera', 'Ti mando la foto di una lettera. Dimmi con parole semplici cosa vogliono ed entro quando, e scrivi la risposta.'], ['Qualche giorno tranquillo', 'Trova qualche giorno tranquillo fuori stagione: in treno, si mangia bene, poche scale.']],
+    },
+  } },
+  know: 'In Switzerland much differs by canton and commune, so ask which one. Taxes: a cantonal return, usually due 31 March, easy to extend. Health insurance is compulsory and private; the basic one can be changed until 30 November, compare on the official priminfo.ch. Moving (Zügeln) happens on fixed dates, with a handover and a Nachmieter if you leave early. Trains: SBB, CFF, FFS, with Halbtax, GA and Sparbillette. Motorway vignette by 31 January. Homes: Homegate, Flatfox, ImmoScout24, WGZimmer. Second hand: Ricardo, Tutti, Anibis. Comparing: Comparis, Moneyland, Toppreise. Groceries: Migros, Coop, Denner. Shopping: Digitec Galaxus. Paying: TWINT, QR-bills. Post: Die Post, Pickpost. Recycling and rubbish bags have rules. Four languages: German written with ss and never ß, with words like Velo, Billett, Zmittag, parkieren; French with septante and nonante, dîner at noon; Italian in Ticino. Prices as CHF 19.90. Quiet hours and Sundays are respected. People are polite, exact and reserved, say du quickly among equals, and distrust loud promises.',
+};
