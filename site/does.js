@@ -115,14 +115,14 @@ vec3 bend(vec2 p){ float q = dot(p, n) - l; vec3 o = vec3(p, 0.); if (q > 0. && 
 precision highp float; in vec2 a; uniform mat4 M; uniform vec2 s, o; out vec2 p; ${BEND}
 void main(){ p = a * s + o; vec3 b = bend(p); gl_Position = M * vec4(b.x, -b.y, b.z + z, 1.); }`;
   const FRAG = `#version 300 es
-precision highp float; precision highp int; in vec2 p; out vec4 c; uniform sampler2D t; uniform mediump sampler2D D; uniform vec2 s; uniform vec4 b1, b2; uniform float kind, busy, me, g1, g2, k, pan, part, fade; ${BEND}
+precision highp float; precision highp int; in vec2 p; out vec4 c; uniform sampler2D t; uniform mediump sampler2D D; uniform vec2 s; uniform vec4 b1, b2; uniform float kind, busy, me, g1, g2, k, pan, part, fade, foot; ${BEND}
 float box(vec2 q, vec2 h, float e){ vec2 d = abs(q) - h + e; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - e; }
 float e1(float x){ return tanh(1.2 * x); }
 /* the soft shadow of a flat thing b (left, top, right, bottom), h above the table, under a window up and to the left */
 float slab(vec4 b, float h, float f, vec2 d){ return .25 * (e1((p.x - b.x - d.x) / f) - e1((p.x - b.z - d.x) / f)) * (e1((p.y - b.y - d.y) / f) - e1((p.y - b.w - d.y) / f)); }
 void main(){
  if (kind > 2.5) { vec2 h = s * .5; float d = box(p - h + .012 * vec2(0., 1.), h, .016), a = 1. - smoothstep(-.0012, .0012, d); if (a < .01) discard; vec3 v = mix(vec3(.17, .135, .29), vec3(.33, .28, .48), smoothstep(-.006, -.001, d)); c = vec4(v, 1.) * a; return; }
- if (kind > 1.5) { float a = 1. - (1. - .30 * slab(b1, g1, .016 + .40 * g1, g1 * vec2(.35, .5))) * (1. - .24 / (1. + 2.2 * g1) * slab(b1, g1, .03 + .85 * g1, vec2(0., .02))) * (1. - .20 * busy * slab(b2, g2, .05 + .36 * g2, g2 * vec2(.35, .5))); a *= fade; c = vec4(vec3(.17, .12, .33) * a, a); return; }
+ if (kind > 1.5) { float a = 1. - (1. - .30 * slab(b1, g1, .016 + .40 * g1, g1 * vec2(.35, .5))) * (1. - .24 / (1. + 2.2 * g1) * slab(b1, g1, .03 + .85 * g1, vec2(0., .02))) * (1. - .20 * busy * slab(b2, g2, .05 + .36 * g2, g2 * vec2(.35, .5))); a *= fade * smoothstep(0., foot, gl_FragCoord.y); c = vec4(vec3(.17, .12, .33) * a, a); return; }
  if (kind > .5) { vec2 h = s * .5; float d = box(p - h, h, .05), a = 1. - smoothstep(-.0012, .0012, d); if (a < .01) discard; vec3 v = mix(vec3(.10, .10, .115), vec3(.30, .30, .33), k); float in_ = box(p - h, h - .03, .024);
   if (k < .001) { vec2 u = (p - .03) / (s - .06); vec3 x = texture(t, vec2(pan + u.x * part, u.y)).rgb; v = mix(x, v, smoothstep(-.0012, .0012, in_)); v += .05 * smoothstep(.0, .5, u.x - u.y * .55 - .62); } c = vec4(v, 1.) * a; return; }
  // the holes the wire goes through
@@ -167,7 +167,7 @@ precision highp float; in vec3 m; out vec4 c; const vec3 L = vec3(-.2988, -.4268
       const sh = (k, s) => { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
       const link = (v, f, ...names) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(p, 0, "a"); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const U = { p }; for (const n of names) U[n] = gl.getUniformLocation(p, n); return U; };
       const mesh = (nx, ny) => { const v = [], f = [], o = { a: gl.createVertexArray() }; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) v.push(i / nx, j / ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const e = j * (nx + 1) + i; f.push(e, e + nx + 1, e + 1, e + 1, e + nx + 1, e + nx + 2); } gl.bindVertexArray(o.a); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(f), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); o.n = f.length; return o; };
-      const U = link(VERT, FRAG, "M", "s", "o", "n", "l", "r", "w", "th", "z", "t", "D", "b1", "b2", "kind", "busy", "me", "g1", "g2", "k", "pan", "part", "fade"), I = link(WVERT, WFRAG, "M"), paper = mesh(84, 108), wire = mesh(30, 8);
+      const U = link(VERT, FRAG, "M", "s", "o", "n", "l", "r", "w", "th", "z", "t", "D", "b1", "b2", "kind", "busy", "me", "g1", "g2", "k", "pan", "part", "fade", "foot"), I = link(WVERT, WFRAG, "M"), paper = mesh(84, 108), wire = mesh(30, 8);
       const D = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, D); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, NX, NQ * 2, 0, gl.RG, gl.FLOAT, null); gl.activeTexture(gl.TEXTURE0); gl.useProgram(U.p); gl.uniform1i(U.D, 1);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
       R = { U, I, paper, wire, D, dark: new Float32Array(NX * NQ * 4), tex: {}, an: gl.getExtension("EXT_texture_filter_anisotropic") }; return true;
@@ -199,7 +199,8 @@ precision highp float; in vec3 m; out vec4 c; const vec3 L = vec3(-.2988, -.4268
     }
     function lay(d, t, V) {
       const { M: m, p, s, up } = model(d, t), S = d.kind.sheet ? [1.5, 1.5 * 646 / 960 + .02] : [1, H], C = mul(V, mul(m, move(-S[0] / 2, S[1] / 2, 0))), g1 = .06 + .32 * up + p.z / s, n = d.kind.n, T = d.turn; gl.useProgram(R.U.p); gl.bindVertexArray(R.paper.a);
-      const ground = more => { gl.depthMask(false); quad(C, { s: [S[0] + 1.6, S[1] + 1.5], o: [-.8, -.7], kind: 2, z: -g1, fade: p.f, b1: d.kind.sheet ? [0, 0, S[0], S[1]] : [-.03, -.012, 1.014, H + .012], g1, ...more }); gl.depthMask(true); };
+      // the drawing ends 60px under the table, behind the choices, and the shadow is gone before it does: it stopped there in a line across their names while a page turned (2026-12-27)
+      const ground = more => { gl.depthMask(false); gl.uniform1f(R.U.foot, 76 * cv.height / size[1]); quad(C, { s: [S[0] + 1.6, S[1] + 1.5], o: [-.8, -.7], kind: 2, z: -g1, fade: p.f, b1: d.kind.sheet ? [0, 0, S[0], S[1]] : [-.03, -.012, 1.014, H + .012], g1, ...more }); gl.depthMask(true); };
       if (d.kind.sheet) { ground(); const x = load(src(d.k, 0)), part = x.ok ? S[0] / S[1] * x.h / x.w * .985 : .3; d.part = part; for (let i = 7; i > 0; i--) quad(C, { s: S, kind: 1, k: i === 7 ? .15 : .55 + i * .05, z: -.006 * i }); quad(C, { s: S, kind: 1, t: x.t, pan: d.pan * (1 - part), part }); return; }
       const b = T ? path(T.k) : null, up_ = T ? T.i : d.cur, thick = .0045 * n + .004, zt = b ? .0008 - (thick + .012) * step(3.4, 5.6, b.th) : 0; let b2 = null, g2 = .1;
       if (b) { const z0 = shade(b, zt); b2 = [z0[0], 0, z0[1], H]; g2 = Math.max(.02, g1 + z0[2]); }

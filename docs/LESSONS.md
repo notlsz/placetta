@@ -17678,3 +17678,33 @@ the plain address with a browser in their language, not the address we know is t
 
 **And.** GitHub's slower browser pressed EN on the Chinese page before that page's scripts had run, and nothing heard it: the loader held a plan asked for that early and not a
 language (live since the scripts run late, Dec 11). It holds both now (site/late.js). A button that is drawn before its script is ready keeps the press for it.
+## 2026-12-27: the report's shadow ended in a straight line across the names under it (live for an evening, found by looking again)
+
+**What happened.** While a page of the report turned, the shadow under it stopped dead in a line from one side of the card to the other, through "Your lender" and "Headquarters". It was there for about a second on every
+turn, on every screen, in the picture that had just been rebuilt because it broke the laws of physics.
+
+**Why.** The drawing ends 60px under the table, behind the three readers. At rest the shadow is short and never gets there; a report held in the air throws one that does, and the canvas cut it. It was checked at eleven moments of the
+turn, on pictures cropped to the table and 50px more: ten pixels short of the cut. Walking the page in WebKit, whole screens at a time, showed it at once.
+
+**The fix.** The shadow fades to nothing before the drawing ends (`foot`, site/does.js).
+
+**Rules.**
+- A canvas that ends inside a card lets nothing soft reach its edge: a shadow, a glow and a blur are gone before it (`test:does`, "the shadow on the table never ends in a line").
+- A picture is checked in the whole screen it stands in, never in a crop of itself: what is wrong at its edge is exactly what the crop leaves out.
+- Before something drawn in WebGL ships, it is walked in WebKit too: `apt-get install --no-install-recommends webkit2gtk-driver xvfb`, then `npm run walk:webkit` (it opens the home page's report since today).
+
+## 2026-12-27: papers placed by hand lay on each other, were cut, or stood outside the page (/universities, /government, /nonprofits; live since the pages were rebuilt)
+
+**What happened.** The papers beside the three buildings: at 1024 the two on the right of the campus covered each other, the names of half the agencies ended in "…", and at every width from 1024 the last one stood up to
+38px past the page's margin, 2px from the window's edge at 1280.
+
+**Why.** Each stood at a `top` and a `right` chosen by eye for one city's names, and the figure they are placed in is 6% wider than the column on purpose, for the picture. The day's earlier lesson ("a third line on a
+paper") kept the placing and cut the words. The test let papers lie up to 16px on each other, and asked only that they stay in the window.
+
+**The fix.** Two stacks, one on each side of the building: a long name moves the paper under it down. The stacks end at the page's margin. Tried with the papers of every city, kind of shop and office on file, 5,440 of them, at 768, 1024
+and 1280: none lies on another or on the building's sign.
+
+**Rules.**
+- What can be any length stands in the flow, in a stack or a grid; a place chosen by eye is for things whose size is known.
+- The margin is part of the design: what floats stops at it, unless it is a picture that fades out.
+- When a fix cuts words to keep a placing, the placing is what's wrong.
