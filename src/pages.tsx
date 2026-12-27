@@ -34,7 +34,7 @@ import { AgentBot, TaskBot, Working } from "./Bot";
 import { taskVerb } from "./tasks";
 import { StoresStrip } from "./Stores";
 import { B, same, type Bi } from "./model";
-import { takeAutostart } from "./cloud/handoff";
+import { takeAutostart, takeWant } from "./cloud/handoff";
 import { awayWait, nextRun } from "./jobs";
 import { ChiefRow, PlanCard } from "./Work";
 import { hrefOf, plainClick } from "./route";
@@ -252,9 +252,9 @@ function Welcome() {
   const what = ws.meta?.what ?? "";
   const ops = /importer|seller|warehouse|3pl/i.test(what);
   const whatZh = ({ "Importer or online seller": "进口商或电商卖家", "Warehouse or 3PL": "仓库或第三方物流" } as Record<string, string>)[what] ?? what;
-  const start = () => ask(b(B(`Map every license, permit and registration ${b(ws.business)} needs ${ops ? `to operate${place ? ` in ${place}` : ""} as ${/^[aeiou]/i.test(what) ? "an" : "a"} ${what.toLowerCase()}` : `to open its store${place ? ` in ${place}` : ""}${what ? `, which sells ${what.charAt(0).toLowerCase() + what.slice(1)}` : ""}`}. Use the agencies' official forms. Prepare an application for each one, fill what you can from my business facts, and tell me what you need from me.`, `梳理${b(ws.business)}${place ? `在${place}` : ""}${ops ? `以${whatZh}身份经营` : what ? `开设${what}` : "开店"}所需的全部执照、许可和登记，使用各机构的官方表格，为每一项准备申请，用资料填写能填的内容，并告诉我还需要我提供什么。`)));
+  const start = (want: string[] = []) => ask(b(B(`Map every license, permit and registration ${b(ws.business)} needs ${ops ? `to operate${place ? ` in ${place}` : ""} as ${/^[aeiou]/i.test(what) ? "an" : "a"} ${what.toLowerCase()}` : `to open its store${place ? ` in ${place}` : ""}${what ? `, which sells ${what.charAt(0).toLowerCase() + what.slice(1)}` : ""}`}. Use the agencies' official forms. Prepare an application for each one, fill what you can from my business facts, and tell me what you need from me.${want.length ? ` Get me these too, which I looked up by name: ${want.join("; ")}.` : ""}`, `梳理${b(ws.business)}${place ? `在${place}` : ""}${ops ? `以${whatZh}身份经营` : what ? `开设${what}` : "开店"}所需的全部执照、许可和登记，使用各机构的官方表格，为每一项准备申请，用资料填写能填的内容，并告诉我还需要我提供什么。${want.length ? `另外，我按名称找到的这几项也请一并办理：${want.join("；")}。` : ""}`)));
   // Came from the website's "Get my plan": start mapping as soon as the agent is ready, once.
-  useEffect(() => { if (cloud && mode === "server" && cloud.plan !== "none" && takeAutostart()) setTimeout(start, 0); }, [mode]);   // after this commit, once the agent is wired up // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (cloud && mode === "server" && cloud.plan !== "none" && takeAutostart()) { const want = takeWant(); setTimeout(() => start(want), 0); } }, [mode]);   // after this commit, once the agent is wired up // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="page home">
       <header className="hero">
@@ -264,7 +264,7 @@ function Welcome() {
         <div className="hero-act">
           {cloud && cloud.plan === "none"
             ? <Pill kind="ink" onClick={() => cloud.openPlans("start")}>{b(B("Get your entry plan, $299", "开通开店计划，$299"))}</Pill>
-            : <Pill kind="ink" disabled={busy} onClick={start}>{b(B("Map my licenses", "梳理我的执照"))}</Pill>}
+            : <Pill kind="ink" disabled={busy} onClick={() => start()}>{b(B("Map my licenses", "梳理我的执照"))}</Pill>}
           <button type="button" className="pill quiet" onClick={() => go("find")}><I.find />{t("nav_find")}</button>
         </div>
         {cloud && cloud.plan === "none" && <p className="ctx">{b(B("One market, one time. Credited toward your first year if you start a plan within 60 days.", "每个市场一次性付费；60 天内开通套餐可抵扣首年费用。"))}</p>}

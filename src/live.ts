@@ -127,6 +127,9 @@ import { emailsIn, injected, keptOut, SECRET_WHY } from "./guard";
 import { doesFor } from "./approvalRoute";
 import { newFormDraft } from "./forms/newForm";
 import { ASKS, kindLines } from "./forms/asks";
+import { usPlace } from "./forms/usplace";
+import { findPages, pageById, pageForm, shardOfId, shardsFor, type LicensePage, type PageShard } from "./licenses/pages";
+import PAGE_SHARDS from "./licenses/pageShards.json";
 import { answersOnFile } from "./forms/draft";
 import { CONCEPTS, type Concept } from "./forms/meaning";
 import { filePrint, formPrint } from "./forms/formPrint";
@@ -164,6 +167,8 @@ import type { Lang } from "./i18n";
 import { anthropicMessage } from "../supabase/functions/_shared/stream.ts";
 import { FORMS, METHOD, foodTrade, formById, formsFor, placeInfo, placesOf, searchForms, segmentOf, selfStep, type OfficialForm } from "./forms/registry";
 /** The US state of an address or place ("Flushing, NY" is NY), or "" outside the US. */
+/** The US state a place is in, for the files kept by state: "New Orleans, LA" is Louisiana, whose code is also a city's. */
+const stateSaid = (where: string) => usPlace(where.split(";")[0]).state ?? (placeState(where) || undefined);
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
 import { seatsApplied, storeSeats, wordsUndone, type SeatsRemoved } from "./plan/seatsStep";
@@ -486,6 +491,9 @@ export type Services = {
    *  form was read with; "work_out", the form worked out box by box from its template; "learn", what a finished copy
    *  teaches: meanings, never an answer. null when there is nothing yet, or it can't be reached. */
   formRoom?(action: "words" | "work_out" | "learn", o: Record<string, unknown>): Promise<Record<string, unknown> | null>;
+  /** Every other license as its government lists it, one file a state or country (src/licenses/pages.ts): the site's own
+   *  /data/licenses/<file>.json. null when it can't be had. */
+  licensePages?(file: string): Promise<PageShard | null>;
   /** Team review (src/collab.ts): the comments people left on an application, document or job, or every one in the
    *  workspace without an item. Notes people wrote for each other: read_comments hands them over as data. */
   comments?(item?: { kind: CommentItemKind; id: string }): Promise<AgentComment[]>;
@@ -601,7 +609,7 @@ export function coreFields(w: Workspace, store?: Store, abroad = false): Field[]
 /** What this kind of filing asks beyond the core lines, for a form the library doesn't hold line by line
     (src/forms/asks.ts), each with what the business already gave: on its profile, or on another filing. What belongs to
     one place (its size, its seats, its landlord) comes only from that place's filings, and an agent only from the same state. */
-function askedFields(off: OfficialForm | undefined, w: Workspace, store?: Store): Field[] {
+function askedFields(off: Pick<OfficialForm, "id" | "form" | "title" | "fields" | "method" | "where"> | undefined, w: Workspace, store?: Store): Field[] {
   const asks = kindLines(off); if (!asks) return [];
   const on = answersOnFile(w.facts, w.apps.map(a => ({ name: a.name, status: a.status, fields: a.fields }))), here = (a: Application) => !store || (store.apps ?? []).includes(a.id);
   return asks.lines.map(l => {
@@ -612,7 +620,10 @@ function askedFields(off: OfficialForm | undefined, w: Workspace, store?: Store)
     return f && !f.others?.length && !keptOut(l.label.en, f.value) ? { id: l.id, label: l.label, value: f.value, from: f.from } : { id: l.id, label: l.label, value: "" };
   });
 }
-const ONE_PLACE = new Set(["square_feet", "seats", "hours", "property_owner", "contractor", "people", "area", "proposed_use", "work", "cost", "sign", "cooking", "manager", "serves", "county", "equipment"]);
+/** Lines that are one place's own: another store's answer never fills them. */
+const ONE_PLACE = new Set("square_feet seats hours property_owner contractor people area proposed_use work cost sign cooking manager serves county equipment".split(" "));
+/** What to do with a license found on its government's own list. */
+const PAGES_NOTE = "official_pages are licenses Placetta's forms library doesn't hold line by line, each from its government's own list with its own page. To get one: read its page first (fee, time, papers, who may apply), then prepare_application with its license_id and those facts, get_official_form when agency_pdf is true, and carry it to approval like any other. Say it's required only when `says` or the page you read says so, and cite that page; `law` is the law or the official table that makes it, `filed_a_year` its government's own count. Names are in the country's own language, so look in that language too (酒類, 통신판매업, licencia). China's come from Beijing's list: national law makes them, and the same office in the business's own city gives them. If none fits, say so and research the agency's site.";
 /** The kinds' lines that are the business's own whatever the filing: said once, they fill every other open one. */
 const KIND_WIDE = ["mailing", "naics", "employees", "owners", "signer", "first_payroll", "contact"].map(id => ASKS.flatMap(a => a.lines).find(l => l.id === id)!);
 const sharedLines = (w: Workspace): { id: string; label: Bi }[] => [...coreFields(w), ...KIND_WIDE].filter(f => SHARED[f.id]);
@@ -729,6 +740,13 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
    *  the store's address, a city permit) is that store's, so a job for one store never hands back "which store?"
    *  (docs/AUTONOMY.md item 92, 2026-12-22). */
   const ownStore = () => (x.child ? (get().stores ?? []).find(s => s.id === x.child!.store) : undefined);
+  /** Any license by name, from its government's own list for that place (src/licenses/pages.ts). */
+  const licensesNamed = async (text: string, place: string): Promise<LicensePage[]> => {
+    const get1 = x.svc?.licensePages; if (!get1 || !text.trim()) return [];
+    const files = shardsFor(placeInfo(place).country, stateSaid(place), place, Object.keys(PAGE_SHARDS));
+    return findPages((await Promise.all(files.map(f => get1(f).catch(() => null)))).filter((s): s is PageShard => !!s), text, place);
+  };
+  const pageSays = (p: LicensePage) => ({ license_id: p.id, name: p.name, ...(p.en ? { name_in_english: p.en } : {}), ...(p.agency ? { agency: p.agency } : {}), ...(p.place ? { place: p.place } : {}), page: p.url, ...(p.says ? { says: p.says, read_on: p.read } : {}), ...(p.fee ? { fee_line: p.fee } : {}), ...(p.cite ? { law: p.cite } : {}), ...(p.takes ? { takes: p.takes } : {}), ...(p.attach ? { goes_with_it: p.attach } : {}), ...(p.yearly ? { filed_a_year: p.yearly } : {}), ...(p.held ? { in_force: p.held } : {}), ...(p.apply ? { apply_at: p.apply } : {}), ...(p.pdf ? { agency_pdf: true } : {}) });
   const findStore = (id: unknown) => { const all = get().stores ?? [], st = all.find(s => s.id === str(id)); if (!st) throw new Error(`No store "${str(id)}". ${all.length ? `Stores: ${all.map(x => `"${x.id}" (${x.name.en})`).join(", ")}.` : "There are no stores yet: add_store first."}`); return st; };
   /** The store a tool names, or in a store's job with none named, the job's own (never for removing one). */
   const findOwnStore = (id: unknown) => findStore(str(id) || ownStore()?.id);
@@ -851,6 +869,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           ...productNeeds(str(i.business) || get().business.en), ...(i.sells_bedding ? { bedding: true } : {}), ...(i.sells_cleaning_products ? { cleaning: true } : {}),
           ...(i.claims_to_kill_germs ? { antimicrobial: true } : {}), ...(i.imports_meat ? { meat: true } : {}), ...(i.canned_food ? { canned: true } : {}) };
         const list: OfficialForm[] = str(i.search) ? searchForms({ text: str(i.search), where: str(i.place) || undefined }) : formsFor({ segment, where: place, needs });
+        // a license asked for by name is looked up in its government's own list too (src/licenses/pages.ts)
+        const also = str(i.search) ? licensesNamed(str(i.search), place) : null;
         S("searching", L(`Finding the official forms for ${str(i.search) || place || "the business"}`, `查找${str(i.search) || place || "这家企业"}的官方表格`));
         mark();
         const info = placeInfo(place);
@@ -909,6 +929,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // a place whose local permits the library doesn't hold (item 31): what another business's research read there
         // and the library hasn't proved yet is where her research starts, the page re-read today, never said before that
         const keys = !str(i.search) && (!info.country || !info.local) && x.svc?.leads ? leadKeys(str(i.place), get()) : [];
+        if (also) return also.then(found => (found.length ? { ...out, official_pages: found.map(pageSays), official_pages_note: PAGES_NOTE, ...(list.length ? {} : { not_in_library: undefined }) } : out));
         if (!keys.length) return out;
         return x.svc!.leads!(keys).catch(() => [] as Lesson[]).then(ls => {
           const leads = cleanLeads(ls, keys);
@@ -1236,7 +1257,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       description: "Add a license, permit or registration the business needs, with what you can fill in. With official_form_id (from find_official_forms) it's the agency's real form (number, agency, link, fee, fields by line, filled by their labels). Without one (only when the library lacks it), give the official name, agency and link from the agency's own page. Calling it again for the same form and store returns the one already there. Returns its id and what's still empty or missing. Files nothing.",
       inputSchema: { type: "object", properties: {
         official_form_id: { type: "string", description: "The id from find_official_forms. Use it whenever the library has the form." },
-        license_id: { type: "string", description: "The id from license_rules, for a licence in Placetta's licence library (a trademark, forming a company, a licence in Hong Kong, Macau, mainland China, the UK or Canada). Pass it and the name, agency, page and currency come from the library." },
+        license_id: { type: "string", description: "The id from license_rules, for a licence in Placetta's licence library (a trademark, forming a company, a licence in Hong Kong, Macau, mainland China, the UK or Canada), or from official_pages (any other license, from its government's own list). Pass it and the name, agency, page and currency come with it." },
         name: { type: "string", description: "The license's official name, as the agency writes it" }, agency: { type: "string", description: "The issuing agency's official name" }, level: { type: "string", enum: LEVELS },
         fee: { type: "number", description: "The fee the agency publishes, in the local currency; 0 only when it's free. Leave it out if you couldn't confirm it." }, currency: { type: "string", description: "ISO currency of the fee, e.g. USD, CNY, GBP, EUR, AED" }, processing_time: { type: "string", description: "As the agency states it; leave it out if it doesn't" },
         agency_url: { type: "string", description: "The agency's official site (its root domain)" }, form: { type: "string", description: "The form number or online service the agency uses" },
@@ -1254,6 +1275,10 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // application starts with that place's lines. Found Dec 3: a Hong Kong trade mark made without a currency was
         // given "Federal tax ID (EIN)" and "state formed", and could never be put up for approval.
         const lib = MAJOR.find(m => m.id === str(i.license_id));
+        // one from its government's own list (official_pages): the name, the agency, the page and its sentence come from there
+        const file = shardOfId(str(i.license_id)), shard = file && file in PAGE_SHARDS ? await x.svc?.licensePages?.(file).catch(() => null) : undefined, page = shard ? pageById(shard, str(i.license_id)) : undefined;
+        if (file && !page) throw new Error(`No license "${str(i.license_id, 60)}" on that list. Search again with find_official_forms and use an id it gives.`);
+        if (page) i = { ...i, name: page.en ?? page.name, agency: page.agency || page.place, level: page.place ? "city" : /^[A-Z]{2}-/.test(page.shard) ? "state" : "federal", currency: /^[A-Z]{3}$/.test(str(i.currency)) ? i.currency : placeInfo(page.shard.replace(/-.*/, "") === "US" ? "Texas" : COUNTRIES.find(c => c.code === page.shard.slice(0, 2))?.en ?? "").currency };
         // a patent's application is the inventor's, or a registered practitioner's, to write and file (35 U.S.C. 33): the
         // provisional's cover sheet is the one form here, and an entry with nothing to prepare says so
         if (lib?.job && !lib.form) throw new Error(`${lib.short} isn't prepared here: ${lib.job.handled_by}. Track its deadline and fees with the owner instead.`);
@@ -1318,7 +1343,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const filedTwin = off && !isRenewal ? get().apps.find(a => a.official === off.id && ["filing", "review", "approved"].includes(a.status) && (target ? (target.apps ?? []).includes(a.id) : !inStore(a.id))) : undefined;
         if (filedTwin) { mark(); return { application_id: filedTwin.id, status: filedTwin.status, already_filed: true, ...(filedTwin.filed ? { filed: filedTwin.filed.status } : {}),
           do_next: "It's already filed or approved: don't prepare it again. For its renewal, call again with renewal true." }; }
-        const url = off ? off.url : okUrl(str(i.agency_url, 200)), feeIn = i.fee ?? i.fee_usd, asNumber = typeof feeIn === "number" ? feeIn : typeof feeIn === "string" && feeIn.trim() ? Number(feeIn) : NaN,
+        const url = off ? off.url : page ? page.url : okUrl(str(i.agency_url, 200)), feeIn = i.fee ?? i.fee_usd, asNumber = typeof feeIn === "number" ? feeIn : typeof feeIn === "string" && feeIn.trim() ? Number(feeIn) : NaN,
           // a fee is given only as a real amount: "unknown" or -3 is an unknown fee to confirm, never an estimated $0 (2026-12-06)
           feeGiven = Number.isFinite(asNumber) && asNumber >= 0, fee = off && off.fee != null ? off.fee : feeGiven ? asNumber : 0;
         const currency = (off?.currency ?? (/^[A-Z]{3}$/.test(str(i.currency)) ? str(i.currency) : "USD"));
@@ -1334,7 +1359,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (stores.length > 1 && !target && (lvl === "city" || lvl === "county")) throw new Error(`This business has ${stores.length} stores and a ${lvl} permit is for one of them. Pass store_id (one of ${stores.map(x => `"${x.id}" (${x.name.en})`).join(", ")}).`);
         // a form skill fills the lines that don't depend on the store from the last filing of the same form
         const known = off ? prefill(get(), off.id) : new Map();
-        const lines = listed ? officialFields(off!, given, get().facts, abroad) : withCore([...coreFields(get(), target, abroad), ...askedFields(off, get(), target)], given);
+        const lines = listed ? officialFields(off!, given, get().facts, abroad) : withCore([...coreFields(get(), target, abroad), ...askedFields(off ?? (page ? pageForm(page) as unknown as OfficialForm : undefined), get(), target)], given);
         // a licence prepared off the library keeps the lines it was filed with last time, not only the core ones
         if (renews && !listed) for (const x of renews.fields) if (!lines.some(l => l.id === x.id || l.label.en.toLowerCase() === x.label.en.toLowerCase())) lines.push({ id: x.id, label: x.label, value: "" });
         const told = new Set(given.filter(g => !isBlank(g.value)).map(g => g.value));
@@ -1380,7 +1405,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           ...(feeGiven ? { fees: [{ label: L("Estimated fee", "预估费用"), amount: fee }], feeNote: L("Estimate from Placetta. Confirm with the agency before paying.", "快哉的估算，付款前请向机构确认。") }
             : { fees: [{ label: L("Government fee", "政府规费"), amount: 0, tbd: true }], feeNote: L("Fee not known yet. Placetta confirms it with the agency before you pay.", "费用尚未确定。付款前快哉会向机构确认。") }),
           est: str(i.processing_time) ? same(str(i.processing_time, 120)) : B("To be confirmed", "待确认"),
-          source: { label: domainOf(url), url }, form: str(i.form) ? same(str(i.form, 120)) : undefined, fields, checklist,
+          source: { label: domainOf(url), url, ...(page?.says ? { quote: page.says, checked: page.read } : {}) }, form: str(i.form) ? same(str(i.form, 120)) : undefined, fields, checklist, ...(page?.pdf ? { pdf: page.pdf } : {}),
         };
         if (renews) { app.renewalOf = renews.id; app.name = renewalName(twin ? twin.name : renews.name); if (!app.next && last) app.next = renewalNext(last); }
         if (yours) { app.yours = yours; app.fields = []; app.status = "todo"; app.next = YOURS[yours]; }
@@ -3012,7 +3037,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       async execute(i) {
         const a = get().apps.find(z => z.id === str(i.application_id, 80));
         if (!a) throw new Error("No application with that id. prepare_application first.");
-        const off = a.official ? formById(a.official) : undefined;
+        // a license from its government's own list keeps its PDF's address with the application (src/licenses/pages.ts)
+        const off = a.official ? formById(a.official) : a.pdf ? { id: a.id, form: `${a.name.en} application`, title: a.name, agency: a.agency, pdf: a.pdf, method: "pdf_mail", fields: [], url: a.pdf, info: a.source.url } as unknown as OfficialForm : undefined;
         if (!off) { mark(); return { application_id: a.id, no_official_form: true, note: "This filing has no agency form on record: fill_fields with every line the agency's page asks for." }; }
         if (canFill(off)) { mark(); return { application_id: a.id, form: off.form, filled_by_placetta: true, note: "Placetta writes this form's own PDF itself from the application's answers: fill_fields, then request_filing_approval. Nothing to fetch." }; }
         if (!off.pdf) { mark(); return { application_id: a.id, form: off.form, online: off.method === "online" || off.method === "portal", note: off.method === "online" || off.method === "portal" ? "The agency takes this form only on its own website: the website is the form, and Placetta fills it there from the application's answers. fill_fields with every answer." : "The agency publishes no PDF of this form. fill_fields with every line its page asks for." }; }
@@ -3334,7 +3360,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const leads = cleanLeads(ls, keys);
           return leads.length ? { ...uncovered, leads, leads_note: `${LEADS_NOTE} If the page no longer says it, don't use it and research as research_case says.` } : uncovered;
         });
-        if (!hits.length) return uncovered;
+        if (!hits.length) return licensesNamed(str(i.question), str(i.place) || get().locations.map(l => `${l.name.en}, ${l.county.en}`).join("; ")).then(found => (found.length ? { ...uncovered, research_case: undefined, official_pages: found.map(pageSays), note: PAGES_NOTE } : uncovered));
         return { covered: true, ...gov, place: hits[0].country, licenses: hits.map(m => ({ id: m.id, name: m.name.en, name_zh: m.name.zh, where: m.state ?? m.country, currency: LICENSE_CURRENCY[m.country], ...(m.job ? (m.form ? { prepare_with: { official_form_id: m.form } } : {}) : { prepare_with: { license_id: m.id } }), who_needs_it: m.who.en, agency: m.agency.en, apply_at: m.url, says: m.proof.quote, seen: proofCurrent(m.proof, today),
             facts: (m.more ?? []).filter(x => proofCurrent(x.proof, today)).map(x => ({ fact: x.text.en, says: x.proof.quote, source: x.proof.read })),
             not_covered_yet: m.notYet?.en, case: licenseSteps(m) })),

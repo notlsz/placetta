@@ -1602,3 +1602,30 @@ once the ones he named twice are counted once. 100,000 times can't be measured; 
 
 Overall 9.5 for the walls. What a wall like this can't do is prove anything: it says who Placetta is built for. Sierra, Harvey and Decagon
 put a result beside each name. The first of these 78 to sign belongs at the top of the page with one, and off this wall.
+
+## 24. Getting the license after somebody pays, and any license by name (Dec 26)
+
+The founder: every document filled should make the next faster; make Odelia far better at actually getting visas, licenses and permits once
+people pay; add many more of them, highest demand first, each done end to end.
+
+| | Muse, Grok Bot, Skydive, dots | Ours today |
+| --- | --- | --- |
+| The same form again | Each run starts over. Skydive and Claude Duet keep a recorded routine for one person | What one business approved is the next one's start: the third to file a form has 80.5% of what it already told us written, 99.3% of it right (`npm run test:molds`, 86 forms, made-up businesses) |
+| A portal they've never seen | They drive the person's browser, and can press Send | A button in the person's own browser types what they approved, on any agency's page: 85.5% of the answers, none wrong, in 0.1 seconds (`npm run test:fill-gym`). It never sends, signs or ticks a declaration |
+| Any license by name | They search the web each time | 42,563 from the governments' own lists, in 33 countries, found in 5 milliseconds, each with its official page (`npm run test:licenses`) |
+| What happens after the money | Nothing: none of them files | Every one of 1,482 filings and 125 visas on sale has a way to its end, walked in a test (`docs/PAID-WALK.md`) |
+
+Scored against what a customer needs, by our own measures:
+
+| | |
+| --- | --- |
+| The same form, a second and third time | 9.0 |
+| A new edition of it | 7.0 (31.8% carried over) |
+| A form nobody has filed | 6.5 (23.1%; other forms help little) |
+| After somebody pays | 7.5 |
+| Any license, by name | 8.3 (109 of 112 everyday questions find the right one first, in New York, California, Texas, Florida, Chicago and 20 countries) |
+
+Overall 7.7, short of 9.5, and more code won't close most of it. No customer has yet paid and been approved, so nothing here is proved by an agency.
+The worker that files on portals is live but only rehearses (`FILER_DRY_RUN`), and only the founder can switch it on. Nine in ten of them
+are a name and a page: Odelia still has to read the page. New Jersey, Georgia, Michigan and Arizona are thin because
+their sites refuse automated readers and they publish no register. Not claimed: that anything here is 100,000 times anything.

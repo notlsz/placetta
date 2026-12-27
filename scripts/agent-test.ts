@@ -1095,6 +1095,34 @@ async function ownFlatForms() {
 
 /** Each filled form makes the next one faster (src/forms/formMold.ts, supabase/functions/forms/room.ts): three businesses
  *  with nothing in common file the same two agency PDFs, one with boxes named by code and one with no boxes at all. */
+async function anyLicense() {
+  console.log("\n# any other license by name, from its government's own list, prepared like the rest (src/licenses/pages.ts)");
+  const asked: string[] = [], onSite = async (file: string) => { asked.push(file); try { return JSON.parse(readFileSync(`site/data/licenses/${file}.json`, "utf8")); } catch { return null; } };
+  type Page = { license_id: string; name: string; agency?: string; place?: string; page: string; says?: string; read_on?: string; agency_pdf?: boolean };
+  const find = async (search: string, place: string) => { const { svc } = account(); svc.licensePages = onSite; const r = await agent({ ws: workspace(), svc, prompt: `Get me the ${search}.`, script: [() => ask(["find_official_forms", { search, place }]), () => say("Found.")] }); return (callNamed(r, "find_official_forms")[0].parsed as { official_pages?: Page[] }).official_pages ?? []; };
+  const tan = await find("tanning salon permit", "Boston, MA"), vine = await find("vineyard registration", "Adelaide, South Australia"), dot = await find("USDOT number", "Dallas, TX"), fum = await find("fumigation permit", "Singapore");
+  ok(tan[0]?.name === "Tanning Facility Permit" && tan[0].place === "Boston" && /annual tanning facility permit/.test(tan[0].says ?? "") && /^https:\/\/www\.boston\.gov\//.test(tan[0].page), "Boston's tanning permit is found by what people call it, with the city's own sentence and page", tan[0]);
+  ok(/vineyard/i.test(vine[0]?.name ?? "") && /^https:\/\/ablis\.business\.gov\.au\//.test(vine[0].page) && /USDOT number/.test(dot[0]?.name ?? "") && /MCS-150/.test(dot[0].says ?? "") && fum[0]?.name === "Fumigation Permit", "South Australia's vineyard registration, the USDOT number and Singapore's fumigation permit too", [vine[0]?.name, dot[0]?.name, fum[0]?.name]);
+  ok(JSON.stringify(asked) === JSON.stringify(["US-MA", "US", "AU-SA", "AU", "US-TX", "US", "SG"]), "and only that place's own files are read", asked);
+  // where names are in another language: found in it and in English, with the law that makes it and its government's own count
+  type Far = Page & { name_in_english?: string; law?: string; takes?: string; goes_with_it?: string; filed_a_year?: number }; const used = (await find("古物商許可", "Tokyo, Japan"))[0] as Far, shop = (await find("online sales business", "Seoul, South Korea"))[0] as Far, food = (await find("food business license", "Shanghai, China"))[0] as Far;
+  ok(/古物商/.test(used?.name ?? "") && used.name_in_english === "Secondhand dealer permit" && /古物営業法/.test(used.law ?? "") && (used.filed_a_year ?? 0) > 1000 && /residence record/.test(used.goes_with_it ?? "") && /^https:\/\/laws\.e-gov\.go\.jp\//.test(used.page), "Tokyo's secondhand dealer permit, with its law, its papers and how many are filed a year", used);
+  ok(/통신판매업/.test(shop?.name ?? "") && /제12조/.test(shop.law ?? "") && /신고/.test(shop.says ?? "신고") && /食品经营许可/.test(food?.name ?? "") && /食品安全法/.test(food.law ?? ""), "Seoul's online sales report and Shanghai's food business license, asked for in English", [shop, food]);
+  const other = await find("tanning facility permit", "Cambridge, MA"); ok(!other.some(p => p.place === "Boston"), "another city's license is never offered as this one's", other.slice(0, 3));
+  // from the list to a filing: its own page and sentence, the lines its kind asks, and up for approval
+  const { svc } = account(); svc.licensePages = onSite;
+  const r = await agent({ ws: workspace(), svc, prompt: "Get me Boston's tanning permit.", script: [
+    () => ask(["prepare_application", { license_id: tan[0].license_id }], ["prepare_application", { license_id: "p:US-MA:zzzzzzz" }]),
+    c => { const a = c.out("prepare_application") as { application_id: string; empty_fields: string[] }; return ask(["fill_fields", { application_id: a.application_id, fields: a.empty_fields.map(l => ({ label: l, value: /ein|tax id/i.test(l) ? "93-4567890" : /phone/i.test(l) ? "(617) 555-0142" : /mail/i.test(l) && /@|email/i.test(l) ? "a@glow.co" : /naics/i.test(l) ? "812199" : /number of/i.test(l) ? "4" : "Glow Tan LLC, 12 Newbury St, Boston, MA 02116" })) }]); },
+    () => say("Prepared.")] });
+  const [made, none] = callNamed(r, "prepare_application"), a = r.w.apps.find(x => x.id === (made.parsed as { application_id: string }).application_id)!;
+  ok(a.name.en === "Tanning Facility Permit" && a.level === "city" && /Boston/.test(a.agency.en) && a.source.url === tan[0].page && a.source.quote === tan[0].says && a.source.checked === tan[0].read_on, "prepared with its agency, its page, and that page's sentence with the day it was read", [a.name.en, a.agency.en, a.source]);
+  ok(a.fields.some(f => f.id === "core-legal-name") && a.fields.some(f => f.id === "signer") && a.fields.every(f => !!f.value) && a.status === "ready" && a.fees[0].tbd === true, "asked what its kind asks, filled, and ready, its fee left to confirm", [a.status, a.fields.map(f => `${f.id}=${f.value}`)]);
+  ok(!none.ok && /No license "p:US-MA:zzzzzzz" on that list/.test(none.out), "an id that isn't on the list makes nothing", none.out);
+  const bare = await agent({ ws: workspace(), prompt: "Get me Boston's tanning permit.", script: [() => ask(["find_official_forms", { search: "tanning permit", place: "Boston, MA" }]), () => say("ok")] });
+  ok(!("official_pages" in (callNamed(bare, "find_official_forms")[0].parsed ?? {})), "where the lists can't be read she carries on without them", null);
+}
+
 async function kindAsks() {
   console.log("\n# after payment, a form the library doesn't hold line by line is asked what its kind asks, once (src/forms/asks.ts)");
   type Out = { application_id: string; empty_fields: string[] };
@@ -4840,6 +4868,7 @@ await ownForms();
 await agencyForms();
 await bigBlindForm();
 await ownFlatForms();
+await anyLicense();
 await kindAsks();
 await templates();
 await ownRecords();

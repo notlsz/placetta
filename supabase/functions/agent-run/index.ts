@@ -49,7 +49,7 @@ import { mailBody, replySubject, sendMail as sendOdeliaMail } from "../_shared/m
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
 // @ts-types="./agent.d.ts"
-import { asEarlierRead, goneIds, proposalsToday, fixLessons, lessonVerdicts, agencyKey, chipsOf, CLASSIFIER_SYSTEM, classifierPrompt, parseClassifier, type ToolLog, DISTILL_SYSTEM, distillPrompt, filingEvidence, type FilingRow, finishWork, keepRecall, type Lesson, lessonKeys, lessonsBrief, type MemoryBook, normalizeState, parseDistill, rank, type Recall, recallFrom, runEvidence, runRounds, startState, stampFilings, stripState, worthLearning, type Reply, type RunState, type Services, type Step } from "./agent.js";
+import { asEarlierRead, goneIds, proposalsToday, fixLessons, lessonVerdicts, agencyKey, chipsOf, CLASSIFIER_SYSTEM, classifierPrompt, parseClassifier, type ToolLog, DISTILL_SYSTEM, distillPrompt, filingEvidence, type FilingRow, finishWork, keepRecall, type Lesson, lessonKeys, lessonsBrief, type MemoryBook, normalizeState, parseDistill, rank, type Recall, recallFrom, runEvidence, runRounds, startState, stampFilings, stripState, worthLearning, type Reply, type PageShard, type RunState, type Services, type Step } from "./agent.js";
 import { mayEmail, reachOf, wantsTexts } from "../_shared/reach.ts";
 import { updateChannel } from "../_shared/deliver.ts";
 import { APPROVE_SAY, approvalAsk } from "../_shared/text_approval.ts";
@@ -514,6 +514,17 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
       }).catch(() => null);
       return res?.ok ? await res.json().catch(() => null) : null;
     },
+    // every other license as its government lists it (src/licenses/pages.ts): the website's own file for that state or
+    // country, a plain static file, kept for as long as this instance lives
+    async licensePages(file: string) {
+      if (!/^[A-Z]{2}(-[A-Z]{2,3})?$/.test(file)) return null;
+      const had = PAGES.get(file); if (had) return had;
+      const res = await fetch(`${siteOrigin()}/data/licenses/${file}.json`, { signal: AbortSignal.timeout(8000) }).catch(() => null);
+      const got = res?.ok ? await res.json().catch(() => null) as PageShard | null : null;
+      if (!got || got.shard !== file || !Array.isArray(got.rows)) return null;
+      if (PAGES.size > 12) PAGES.clear();
+      PAGES.set(file, got); return got;
+    },
     // the agency's own PDF of a form Placetta has no box map for (get_official_form): government hosts only, every hop,
     // at most 15 MB, the same rules as the forms function
     async officialPdf(url: string) {
@@ -579,6 +590,9 @@ function autopilotIO(ws: string, svc: Services): AutofileIO {
 
 /** The agencies' PDFs this instance already fetched, by file name (they're the same for everyone). */
 const PDFS = new Map<string, Uint8Array>();
+const PAGES = new Map<string, PageShard>();
+/** The website itself, where its own data files are. */
+const siteOrigin = () => { const o = env("SITE_ORIGIN") ?? ""; return /^https:\/\/[\w.-]+$/.test(o) ? o : "https://www.placetta.com"; };
 async function sitePdf(file: string): Promise<Uint8Array | null> {
   // the two the app keeps with its code (src/forms/pdf: the SS-4 and CBP 5106) are on the site as /app/forms/<name>.pdf
   // too; the server fetches them like the rest rather than carrying them in its bundle (the 5 MB deploy limit)

@@ -1,0 +1,97 @@
+# the licenses most asked for in the biggest states and cities: where|name|agency|its page|how the sentence that states the rule starts (left out when the page has none)
+FL|Fictitious name registration (DBA)|Florida Division of Corporations|https://dos.fl.gov/sunbiz/start-business/efile/fl-fictitious-name-registration/|
+TX|Assumed name certificate (DBA)|Texas Secretary of State|https://www.sos.state.tx.us/corp/namefilingsfaqs.shtml|
+PA|Fictitious name registration (DBA)|Pennsylvania Department of State|https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/fictitious-names|
+NC|Assumed business name certificate (DBA)|North Carolina Secretary of State|https://www.sosnc.gov/divisions/business_registration/assumed_business_names|
+NJ|Alternate name registration (DBA)|New Jersey Division of Revenue|https://www.nj.gov/treasury/revenue/gettingregistered.shtml|
+MA|Business certificate (DBA)|Commonwealth of Massachusetts|https://www.sec.state.ma.us/divisions/corporations/doing-business-as.htm|
+MO|Fictitious name registration (DBA)|Missouri Secretary of State|https://www.sos.mo.gov/business/corporations/startBusiness.asp|However, Missouri law requires
+CO|Trade name registration (DBA)|Colorado Secretary of State|https://www.sos.state.co.us/pubs/business/FAQs/tradeNames.html|A for-profit business not using
+OK|Trade name report (DBA)|Oklahoma Secretary of State|https://oklahoma.gov/sos/businesses/business-services.html|
+UT|DBA registration|Utah Division of Corporations|https://commerce.utah.gov/corporations/business-entities/dba/|
+SD|DBA registration|South Dakota Secretary of State|https://sdsos.gov/business-services/doing-business-as.aspx|
+HI|Trade name registration (DBA)|Hawaii Business Registration Division|https://cca.hawaii.gov/breg/registration/trade/|
+CA|Contractor license (CSLB)|Contractors State License Board|https://www.cslb.ca.gov/Contractors/Applicants/Contractors_License/Exam_Application/Before_Applying_For_License.aspx|
+FL|Contractor license, certified or registered|Florida Department of Business and Professional Regulation|https://www2.myfloridalicense.com/construction-industry/|
+NV|Contractor license|Nevada State Contractors Board|https://www.nvcontractorsboard.com/licensing/|
+OR|Contractor license (CCB)|Oregon Construction Contractors Board|https://www.oregon.gov/ccb/Pages/Licensing.aspx|
+WA|Contractor registration|Washington State Department of Labor and Industries|https://www.lni.wa.gov/licensing-permits/contractors/register-as-a-contractor/|L&I regulates 63 specialties
+VA|Contractor license (Class A, B or C)|Virginia Department of Professional and Occupational Regulation|https://www.dpor.virginia.gov/Boards/Contractors|In order to become licensed as a Contractor
+SC|General or mechanical contractor license|South Carolina Department of Labor, Licensing and Regulation|https://llr.sc.gov/clb/|
+TN|Contractor license|Tennessee Board for Licensing Contractors|https://www.tn.gov/commerce/regboards/contractors.html|
+AL|General contractor license|Alabama Licensing Board for General Contractors|https://genconbd.alabama.gov/|
+MS|Contractor license|Mississippi State Board of Contractors|https://www.msboc.us/|Commercial and residential contractors and roofers
+UT|Contractor license|Utah Division of Professional Licensing|https://commerce.utah.gov/dopl/contracting/|
+NM|Contractor license|New Mexico Regulation and Licensing Department|https://www.rld.nm.gov/construction-industries/|
+MD|Home improvement contractor license (MHIC)|Maryland Department of Labor|https://labor.maryland.gov/license/mhic/|
+NJ|Home improvement contractor registration|New Jersey Division of Consumer Affairs|https://www.njconsumeraffairs.gov/hic/|
+CT|Home improvement contractor registration|Connecticut Department of Consumer Protection|https://portal.ct.gov/dcp/license-services-division/all-license-applications/home-improvement-applications|Under the Connecticut Home Improvement Act
+WI|Dwelling contractor certification|Wisconsin Department of Safety and Professional Services|https://dsps.wi.gov/Pages/Professions/DwellingContractor/Default.aspx|
+IL|Roofing contractor license|Illinois Department of Financial and Professional Regulation|https://idfpr.illinois.gov/profs/roof.html|
+ID|Contractor registration|Idaho Division of Occupational and Professional Licenses|https://dopl.idaho.gov/con/|
+HI|Contractor license|Hawaii Contractors License Board|https://cca.hawaii.gov/pvl/boards/contractor/|
+DE|Contractor registration|Delaware Department of Labor|https://labor.delaware.gov/divisions/industrial-affairs/contractor-registration/|Delaware law requires construction service
+ND|Contractor license|North Dakota Secretary of State|https://www.sos.nd.gov/business/contractors|When the cost, value, or price
+AR|Contractor license|Arkansas Contractors Licensing Board|https://labor.arkansas.gov/licensing/arkansas-contractors-licensing-board/|
+TX|Barbering and cosmetology establishment license|Texas Department of Licensing and Regulation|https://www.tdlr.texas.gov/barbering-and-cosmetology/establishments/apply.htm|
+FL|Cosmetology salon license|Florida Department of Business and Professional Regulation|https://www2.myfloridalicense.com/cosmetology/|
+IL|Salon or shop registration|Illinois Department of Financial and Professional Regulation|https://idfpr.illinois.gov/profs/cosmo.html|
+NC|Cosmetic art shop license|North Carolina Board of Cosmetic Art Examiners|https://www.nccosmeticarts.com/|
+VA|Barbershop, salon or spa license|Virginia Department of Professional and Occupational Regulation|https://www.dpor.virginia.gov/Boards/BarberCosmo|The Board for Barbers and Cosmetology licenses
+CO|Barber and cosmetology shop registration|Colorado Division of Professions and Occupations|https://dpo.colorado.gov/BarberCosmetology|
+TN|Cosmetology and barber shop license|Tennessee Department of Commerce and Insurance|https://www.tn.gov/commerce/regboards/cosmo.html|
+NJ|Cosmetology shop license|New Jersey Division of Consumer Affairs|https://www.njconsumeraffairs.gov/cos/Pages/default.aspx|
+SC|Salon license|South Carolina Department of Labor, Licensing and Regulation|https://llr.sc.gov/cosmo/|
+UT|Cosmetology and associated professions license|Utah Division of Professional Licensing|https://commerce.utah.gov/dopl/cosmetology/|
+MD|Beauty salon permit|Maryland Department of Labor|https://labor.maryland.gov/license/cos/|
+CA|Real estate broker license|California Department of Real Estate|https://dre.ca.gov/examinees/requirementsbroker.html|To obtain a real estate broker license
+CA|Real estate salesperson license|California Department of Real Estate|https://dre.ca.gov/examinees/requirementssales.html|To obtain a real estate salesperson license
+TX|Real estate sales agent license|Texas Real Estate Commission|https://www.trec.texas.gov/become-licensed/sales-agent|
+FL|Real estate sales associate or broker license|Florida Department of Business and Professional Regulation|https://www2.myfloridalicense.com/real-estate-commission/|
+WA|Real estate broker license|Washington State Department of Licensing|https://dol.wa.gov/professional-licenses/real-estate-brokers|
+TN|Real estate license|Tennessee Real Estate Commission|https://www.tn.gov/commerce/regboards/trec.html|
+CA|Child care center license|California Department of Social Services|https://www.cdss.ca.gov/inforesources/child-care-licensing/how-to-become-licensed|The Child Care Licensing Program licenses both
+CA|Family child care home license|California Department of Social Services|https://www.cdss.ca.gov/inforesources/child-care-licensing|
+NY|Child care license or registration|New York State Office of Children and Family Services|https://ocfs.ny.gov/programs/childcare/become-a-provider/|
+WA|Child care license|Washington State Department of Children, Youth, and Families|https://www.dcyf.wa.gov/services/early-learning-providers/licensed-provider|If you take care of children regularly
+GA|Child care license|Bright from the Start: Georgia Department of Early Care and Learning|https://www.decal.ga.gov/CCS/BecomeProvider.aspx|
+NC|Child care license|North Carolina Division of Child Development and Early Education|https://ncchildcare.ncdhhs.gov/Provider/Licensing/Getting-a-License|
+OH|Child care license|Ohio Department of Children and Youth|https://childrenandyouth.ohio.gov/for-providers/early-learning-and-education|
+AZ|Child care facility license|Arizona Department of Health Services|https://www.azdhs.gov/licensing/childcare-facilities/index.php|
+TX|Motor vehicle dealer license (GDN)|Texas Department of Motor Vehicles|https://www.txdmv.gov/dealers/licensing/independent-gdn|
+CA|Notary public commission|California Secretary of State|https://www.sos.ca.gov/notary/checklist|
+TX|Notary public commission|Texas Secretary of State|https://www.sos.state.tx.us/statdoc/index.shtml|
+FL|Notary public commission|Florida Department of State|https://dos.fl.gov/sunbiz/other-services/notaries/|Anyone interested in becoming a notary
+PA|Notary public commission|Pennsylvania Department of State|https://www.pa.gov/agencies/dos/programs/notaries|All first-time notaries must pass
+GA|Notary public commission|Georgia Superior Court Clerks' Cooperative Authority|https://www.gsccca.org/learn/projects-programs/notary-system|
+NC|Notary public commission|North Carolina Secretary of State|https://www.sosnc.gov/divisions/notary/become_a_notary|
+CO|Notary public commission|Colorado Secretary of State|https://www.sos.state.co.us/pubs/notary/newNotary.html|
+VA|Notary public commission|Virginia Secretary of the Commonwealth|https://www.commonwealth.virginia.gov/official-documents/notary-commissions/|
+CA|Cottage food registration or permit|California Department of Public Health|https://www.cdph.ca.gov/Programs/CEH/DFDCS/Pages/FDBPrograms/FoodSafetyProgram/CottageFoodOperations.aspx|
+TX|Cottage food production operation|Texas Department of State Health Services|https://www.dshs.texas.gov/retail-food-establishments/texas-cottage-food-production|
+IL|Cottage food operation registration|Illinois Department of Public Health|https://dph.illinois.gov/topics-services/food-safety/cottage-food.html|The law allows cottage food operations
+GA|Cottage food license|Georgia Department of Agriculture|https://agr.georgia.gov/cottage-food|
+OH|Home bakery license|Ohio Department of Agriculture|https://agri.ohio.gov/divisions/food-safety/resources/cottage-foods|
+WA|Cottage food permit|Washington State Department of Agriculture|https://agr.wa.gov/departments/food-safety/food-safety/cottage-food|A Washington state Cottage Foods Permit
+CO|Cottage foods registration|Colorado Department of Public Health and Environment|https://cdphe.colorado.gov/cottage-foods-act|
+AZ|Cottage food registration|Arizona Department of Health Services|https://www.azdhs.gov/preparedness/epidemiology-disease-control/food-safety-environmental-services/cottage-food-program/index.php|
+NJ|Cottage food operator permit|New Jersey Department of Health|https://www.nj.gov/health/ceohs/phfpp/retailfood/cottagefood.shtml|
+MN|Cottage food producer registration|Minnesota Department of Agriculture|https://www.mda.state.mn.us/food-feed/cottage-food-producer-registration|
+MD|Cottage food business|Maryland Department of Health|https://health.maryland.gov/phpa/OEHFP/OFPCHS/Pages/CottageFoods.aspx|
+NYC|Short-term rental registration|New York City Office of Special Enforcement|https://www.nyc.gov/site/specialenforcement/registration-law/registration.page|The law requires short-term rental hosts
+SDG|Short-term residential occupancy license|City of San Diego|https://www.sandiego.gov/treasurer/short-term-residential-occupancy|
+AUS|Short-term rental license|City of Austin|https://www.austintexas.gov/str|
+DEN|Short-term rental license|City and County of Denver|https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Business-Licensing/Business-licenses/Short-term-rentals|If you rent a property to guests
+NSH|Short term rental property permit|Metropolitan Government of Nashville|https://www.nashville.gov/departments/codes/short-term-rentals|In Nashville and Davidson County, the law requires
+SEA|Short-term rental operator license|City of Seattle|https://www.seattle.gov/business-regulations/short-term-rentals|If you operate short-term rentals
+PDX|Accessory short-term rental permit|City of Portland|https://www.portland.gov/ppd/astr-permits|
+BOS|Short-term rental license|City of Boston|https://www.boston.gov/departments/inspectional-services/short-term-rentals|Short-term rentals in Boston need to register
+NYC|Home improvement contractor license|NYC Department of Consumer and Worker Protection|https://www.nyc.gov/site/dca/businesses/license-checklist-home-improvement-contractor.page|
+NYC|Tobacco retail dealer license|NYC Department of Consumer and Worker Protection|https://www.nyc.gov/site/dca/businesses/license-checklist-tobacco-retail-dealer.page|
+CA|Private patrol operator license|California Bureau of Security and Investigative Services|https://www.bsis.ca.gov/industries/ppo.shtml|
+CA|Security guard registration|California Bureau of Security and Investigative Services|https://www.bsis.ca.gov/industries/guard.shtml|
+CA|Processed food registration|California Department of Public Health|https://www.cdph.ca.gov/Programs/CEH/DFDCS/Pages/FDBPrograms/FoodSafetyProgram/ProcessedFoodRegistration.aspx|
+CA|Seller of travel registration|California Department of Justice|https://oag.ca.gov/travel|California requires all sellers of travel
+CA|Weighmaster license|California Department of Food and Agriculture|https://www.cdfa.ca.gov/dms/programs/wm/wm.html|California Business and Professions Code, Division 5
+FL|Vacation rental license|Florida Department of Business and Professional Regulation|https://www2.myfloridalicense.com/hotels-restaurants/licensing/vacation-rentals/|
+FL|Mobile food dispensing vehicle license|Florida Department of Business and Professional Regulation|https://www2.myfloridalicense.com/hotels-restaurants/licensing/mobile-food-dispensing-vehicles-mfdv/|
