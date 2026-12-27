@@ -1,7 +1,8 @@
 /* "You're the inspector" (/inspect; scripts/seo/inspect-page.mjs, site/inspect.js). Loaded after government.css and places.css, whose type
    and buttons it shares. The kitchen is the page: as wide as the window allows, and everything said about it stands beside it on a
    computer, and over and under it on a phone, where the inspector walks closer and looks along the room with a thumb. */
-.gv .ix,.gv .ix-map{--say:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Noto Serif SC","Songti SC","Hiragino Mincho ProN",Georgia,serif}   /* what is written in the place's own words, whatever the page speaks */
+.gv .ix,.gv .ix-map{--say:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Noto Serif SC","Songti SC",Georgia,serif}   /* what is written in the place's own words, whatever the page speaks */
+.gv :is(.ix,.ix-map) :lang(ja){--say:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",Georgia,serif}   /* Japan's in Japanese letters, not in China's */
 .gv .ix{padding-block:20px 8px;overflow-x:clip;scroll-margin-top:72px}
 .ix-in{display:grid;grid-template-columns:minmax(0,1fr);max-width:1560px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
 .ix-tx,.ix-run,.ix-found,.ix-end,.ix-stage{min-width:0}
@@ -60,6 +61,7 @@
 @keyframes ix-hang{from{opacity:0;rotate:-7deg;translate:0 -18px}to{opacity:1;rotate:0deg;translate:0 0}}
 .gv .ix-pn{font-size:16px;line-height:24px;color:var(--fg2)}
 .gv .ix-grade{margin:4px 0 2px;font-family:var(--say);font-size:132px;line-height:1.04;color:#1E3A6B}
+.gv .ix-grade:is(:lang(ja),:lang(ko),:lang(zh)):not(.ix-long){margin:16px 0 10px;font-size:88px;line-height:1.1}   /* two characters as tall as they are wide */
 .gv .ix-grade.ix-long{margin:22px 0 18px;font-size:42px;line-height:1.15;letter-spacing:-.01em}
 .gv .ix-seal{display:inline-block;margin:26px 0 22px;padding:10px 20px 11px;border:4px solid #B4281B;border-radius:8px;font-weight:700;font-size:32px;line-height:38px;color:#B4281B;rotate:-5deg;animation:ix-stamp .38s cubic-bezier(.3,0,.2,1) .5s both}
 @keyframes ix-stamp{from{opacity:0;scale:1.7}to{opacity:1;scale:1}}

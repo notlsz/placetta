@@ -209,7 +209,8 @@
   }
 
   /* the Chinese faces are in their own sheet (scripts/fonts.mjs, 2026-12-10): an English page doesn't block on them;
-     the moment it shows another language (Chinese here, or one of site/locale.js's), the sheet is added.
+     the moment it shows Chinese, the sheet is added. Other languages have no use for it: it set Japanese in a Chinese
+     typeface, and sent for 760 KB of rules on a phone reading German (docs/LESSONS.md, 2026-12-26).
      That sheet, /fonts/fonts-zh.css, is five faces that name the device's own fonts and nothing to download. The 496
      downloadable slices are /fonts/fonts-zh-web.css (760 KB of rules), fetched only when one of the five finds no font
      on this device: asked for by name, a face with nothing behind it fails, and that is the signal. It goes before
@@ -232,7 +233,7 @@
     }, webFonts);
   }
   function zhFonts() {
-    if (/^en/i.test(root.lang || "en")) return;
+    if (!/^zh/i.test(root.lang || "en")) return;
     var l = sheet(ZH);
     if (!l) { l = document.createElement("link"); l.rel = "stylesheet"; l.href = ZH; (document.head || root).appendChild(l); }
     if (sheet(WEB) || asked) return;

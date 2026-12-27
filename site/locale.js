@@ -35,9 +35,11 @@
 
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var put = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* storage off */ } };
+  var lang = null;   // the language being shown, when it is one of the 32
   var byCode = function (c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === c) return LANGS[i]; return null; };
-  /** A page made to be sent across borders (/inspect, data-speak-guest on <html>) opens in the reader's own language when it is one of
-   *  the 32 and none has been picked. It is a guess, so it isn't kept: the rest of the site stays as it was until somebody picks. */
+  /** The reader's own language, when it is one of the 32: what a page made to be sent across borders (/inspect, data-speak-guest
+   *  on <html>) opens in when none has been picked, and what goes on in the same tab from there. It is a guess, so it isn't
+   *  kept past the tab, and a page is shown in it only when it is ready in it (ready, below): never half in English. */
   function guest() {
     var l = String((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase(), b = l.split("-")[0];
     if (!b || b === "en" || b === "zh") return null;
@@ -53,20 +55,25 @@
     // before: its picker said 简体中文 until site/hant.js rewrote the label (2026-12-10)
     if (root.getAttribute("data-zh-script") === "hant" && /^zh/i.test(root.lang || "") && (!byCode(c) || /^zh/.test(c))) return "zh-TW";
     if (byCode(c)) return c;
-    var g = root.hasAttribute("data-speak-guest") && guest(); if (g) return g;
+    if (lang) return lang;   // a guess that is being shown
     return /^zh/i.test(get("placetta-lang") || root.lang || "") ? (get("placetta-zh-script") === "hant" ? "zh-TW" : "zh-CN") : "en-US";
   }
   /** Translated by this file: every language but English and Chinese. */
   var ours = function (c) { return !!c && !/^(en|zh)/.test(c); };
+  var NOW = "placetta-speak-now";
+  function guessed() {
+    var g = null; try { g = root.hasAttribute("data-speak-guest") ? guest() : sessionStorage.getItem(NOW); } catch (e) { /* storage off */ }
+    return !byCode(get(KEY)) && /^en/.test(current()) && g && byCode(g) && ours(g) ? g : null;
+  }
 
   /* ------------------------------ the catalog ------------------------------ */
   var norm = function (s) { return String(s).replace(/\s+/g, " ").trim(); };
   var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
-  var exact = null, slotted = null, catalogLoading = null;
+  var exact = null, slotted = null, written = null, catalogLoading = null;
   /** The catalog as two indexes: a template with no slot by its words, and the slotted ones as patterns, each with its
    *  longest fixed piece so a text that doesn't hold it is passed over without a pattern being tried. */
   function index(c) {
-    exact = new Map(); slotted = [];
+    exact = new Map(); slotted = []; written = c.own || null;
     for (var i = 0; i < c.s.length; i++) {
       var k = c.s[i][0], t = c.s[i][1];
       if (!/\{\d+\}/.test(t)) { exact.set(t, k); continue; }
@@ -77,7 +84,10 @@
       // the slots that stand right before another slot: the only place an article can be a slot of its own
       // ("open {0} {1} in {2}" filled "open an auto repair shop in Irvine"); "Grade {0} on {1}." holds a letter, not one
       var lead = {}; t.replace(/\{(\d+)\} \{\d+\}/g, function (_, d) { lead[d] = 1; return _; });
-      slotted.push({ k: k, chunk: chunk, order: order, lead: lead, re: new RegExp("^" + pieces.map(esc).join("(.+?)") + "$") });
+      // a label with a word or two of its own ("{0} for {1}") is known by little, so it is never a line of several
+      // sentences, nor one whose full stop would land inside a slot: "Kitchen 2. A new one every day, the same for
+      // everybody." read as "{0} for {1}" came out in Japanese as "everybody. 向け Kitchen 2. A new one every day, the same"
+      slotted.push({ k: k, chunk: chunk, order: order, lead: lead, src: t, few: fixed.length < 8, open: !pieces[pieces.length - 1], re: new RegExp("^" + pieces.map(esc).join("(.+?)") + "$") });
     }
     // the most specific pattern first: longer fixed words win over a shorter one that also matches
     slotted.sort(function (a, b) { return b.chunk.length - a.chunk.length; });
@@ -88,19 +98,25 @@
   }
 
   /* ---------------------------- the translations ---------------------------- */
-  var lang = null, dict = {}, cache = new Map(), missing = new Set();
+  var dict = {}, own = {}, cache = new Map(), missing = new Set();
+  // the languages with lines a person wrote (scripts/i18n-own, on the catalog as own): the game, the home page's first screen,
+  // and the lines where one wrong word costs money or safety. They stand over the server's, and are there as soon as the
+  // catalog is
+  var OWN = "ar bn da de-DE es-419 es-ES fi fil fr-FR hi-IN id-ID it-IT ja-JP ko-KR nb nl pt-BR sv th tr vi".split(" ");
+  function byHand(c) { var t = {}, w = written && written[c]; if (w) for (var i = 0; i < w.length; i++) if (w[i]) t[written.k[i]] = w[i]; return t; }
   var DKEY = function (c) { return "placetta-i18n:" + c; };
   function loadDict(c) {
-    dict = {}; cache = new Map();
+    dict = {}; own = {}; cache = new Map();
     try { var saved = JSON.parse(get(DKEY(c)) || "null"); if (saved && saved.t) dict = saved.t; } catch (e) { /* none yet */ }
+    own = byHand(c); merge(own, true);
     // what the server has kept for everyone, then what's still missing is asked as the screens show it
     return fetch(API + "?lang=" + encodeURIComponent(c)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (j && j.t && lang === c) { merge(j.t); }
     }).catch(function () { /* offline: what's saved, and English for the rest */ });
   }
-  function merge(t) {
+  function merge(t, mine) {
     var n = 0;
-    for (var k in t) if (Object.prototype.hasOwnProperty.call(t, k) && dict[k] !== t[k]) { dict[k] = t[k]; missing.delete(k); n++; }
+    for (var k in t) if (Object.prototype.hasOwnProperty.call(t, k) && dict[k] !== t[k] && (mine || !own[k])) { dict[k] = t[k]; missing.delete(k); n++; }
     if (!n) return;
     cache = new Map();
     // only the current language is kept, so the browser's storage holds one dictionary
@@ -157,6 +173,29 @@
   var DATE_IN = /\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.? (\d{1,2})(, (\d{4}))?\b|\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})\b/g;
   var datesInside = function (t) { return t.replace(DATE_IN, function (m) { return dateIn(m) || m; }); };
 
+  /* A number is the same in every language. On 2026-12-26 "Call 911 now." read "119" in Japanese, Japan's own number and no use
+     in a shop in California, and "$378 an hour" 508,000 won in Korean: a machine's line that lost a number of the English is
+     not shown, and the English is. Small ones and "the 15th" may be words ("five months"), a time may be told in 24 hours, a year as
+     Thailand counts it, and Japanese and Korean count money in ten thousands. The server keeps to the same rule (supabase/functions/_shared/ui_i18n.ts, sameNumbers). */
+  var ZEROS = [0x660, 0x6f0, 0x966, 0x9e6, 0xa66, 0xae6, 0xb66, 0xbe6, 0xc66, 0xce6, 0xd66, 0xe50];
+  function numbers(s) {
+    return (s.replace(/\{\d+\}/g, " ").replace(/[\u0660-\u0e59]/g, function (c) { var v = c.charCodeAt(0); for (var i = 0; i < ZEROS.length; i++) if (v >= ZEROS[i] && v < ZEROS[i] + 10) return String(v - ZEROS[i]); return c; })
+      // 31,000 is 31.000 in German, 31 000 in French, 1,00,000 in Hindi
+      .replace(/\d{1,3}(?:[,.'’٬\u00a0\u202f ]\d{2,3})*[,.'’٬\u00a0\u202f ]\d{3}(?!\d)/g, function (m) { return m.replace(/\D/g, ""); }).match(/\d+/g) || []).map(Number);
+  }
+  function sameNumbers(src, t) {
+    if (/[万億만억]/.test(t) && /\d,\d{3}|million|billion/i.test(src)) return true;
+    var got = numbers(t), late = /\d\s?p\.?m\b/i.test(src), has = function (n) { return got.indexOf(n) >= 0; };
+    return numbers(src.replace(/\d+(st|nd|rd|th)\b/g, " ")).every(function (n) { return n <= 12 && !(late && !has(n) && !has(n + 12)) || has(n) || n > 1900 && n < 2100 && has(n + 543); });
+  }
+  /** A template's translation, if it may be shown. */
+  var checked = {};
+  function kept(k, src) {
+    var t = dict[k]; if (!t || own[k]) return t;
+    var c = checked[k]; if (!c || c[0] !== t) c = checked[k] = [t, sameNumbers(src, t)];
+    return c[1] ? t : null;
+  }
+
   /** A text in the picked language, or null: its words found in the catalog and translated. A slot's value (a number, a
    *  date, a name) stays as it is, unless it's itself a catalog phrase ("Approved"), which is translated too. */
   // the catalog keys this page has shown (scripts/i18n-warm.mjs reads them, to translate a page before anyone asks)
@@ -173,7 +212,13 @@
       // every part is looked up, not only those before the first missing one: each missing part is asked for now, so
       // the line is whole after one answer instead of one part per answer (docs/LESSONS.md, 2026-12-11)
       var outs = [], all = true;
-      for (var i = 0; i < parts.length; i++) { var o = /[A-Za-z]{2}/.test(parts[i]) ? translate(parts[i]) : parts[i]; if (o == null) all = false; outs.push(o); }
+      for (var i = 0; i < parts.length; i++) {
+        // two or more sentences the catalog holds as one line ("Ask us. It's a separate yearly service, …") are that line;
+        // never the whole text, which was looked up before it was cut (one not translated yet would ask for itself forever)
+        var run = parts[i];
+        if (glue === " ") for (var j = parts.length - 1; j > i; j--) { var several = parts.slice(i, j + 1).join(" "); if (several !== n && exact.has(several)) { run = several; i = j; break; } }
+        var o = /[A-Za-z]{2}/.test(run) ? translate(run) : run; if (o == null) all = false; outs.push(o);
+      }
       if (!all) continue;
       // Japanese, Thai and the like put no space between sentences
       if (glue === " " && /^(ja|th)/.test(lang || "")) glue = "";
@@ -201,14 +246,15 @@
     if (cache.has(n)) return cache.get(n);
     var out = dateIn(n), k = out ? null : exact.get(n);
     if (out) { /* a date: written as the language writes it */ }
-    else if (k) { used.add(k); if (dict[k]) out = dict[k]; else want(k); }
+    else if (k) { used.add(k); if (dict[k]) out = kept(k, n); else want(k); }
     else for (var i = 0; i < slotted.length; i++) {
       var t = slotted[i];
       if (n.indexOf(t.chunk) < 0) continue;
       var m = t.re.exec(n);
-      if (!m) continue;
+      if (!m || t.few && (sentences(n, true).length > 1 || t.open && /[.!?]$/.test(n) && !ABBR.test(n))) continue;
       used.add(t.k);
       if (!dict[t.k]) { want(t.k); break; }
+      if (!kept(t.k, t.src)) break;
       var vals = {};
       t.order.forEach(function (slot, j) { vals[slot] = m[j + 1]; });
       // a slot's value is translated as any text is ("10 agencies", "auto repair shop"); an English article on its own
@@ -317,6 +363,14 @@
   var BASE_CSS = [
     "html[dir=rtl] svg:has(" + ARROWS.map(function (d) { return 'path[d="' + d + '"]'; }).join(",") + "){scale:-1 1}",
     "html.pl-rtl-wait body{opacity:0!important}",
+    // a script with no italics of its own is never slanted by the browser
+    "html:is(:lang(ja),:lang(ko),:lang(ar),:lang(th),:lang(hi),:lang(bn),:lang(mr),:lang(bho),:lang(gu),:lang(ta),:lang(te),:lang(kn),:lang(ml),:lang(am)) body :is(em,i,cite){font-style:normal!important}",
+    // where a line may break: Korean between words, Japanese between phrases (as anywhere in Japanese, in a browser that can't tell them:
+    // held to its marks, Safari began a line with 、), and room over a letter that carries its vowels and marks above it and below it
+    "html:lang(ko) body{word-break:keep-all;overflow-wrap:break-word}",
+    "html:lang(ja) :is(h1,h2,h3,button,label){line-break:strict}",
+    "@supports (word-break:auto-phrase){html:lang(ja) :is(h1,h2,h3,button,label){word-break:auto-phrase}}",
+    "html:is(:lang(th),:lang(hi),:lang(bn),:lang(mr),:lang(bho),:lang(gu),:lang(ta),:lang(te),:lang(kn),:lang(ml),:lang(am)) body :is(h1,h2,h3){line-height:1.34!important}",
     ".pl-locale{position:relative;font-family:inherit}",
     ".pl-locale-btn{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 16px;border:0;border-radius:999px;background:var(--card,#EDEFF3);color:var(--ink,#0F1B33);font:inherit;font-size:15px;line-height:1;cursor:pointer;transition:background .15s}",
     ".pl-locale-btn:hover{filter:brightness(.97)}",
@@ -340,6 +394,18 @@
   ].join("\n");
   (function () { var st = document.createElement("style"); st.setAttribute("data-pl-rtl", ""); st.setAttribute("data-pl-locale", ""); st.textContent = BASE_CSS; (document.head || root).appendChild(st); })();
 
+  // Japanese in Japanese letters. The pages' typefaces name Chinese ones for what Latin ones can't write, and those draw 直, 骨 and 海 the
+  // Chinese way: a reader in Tokyo sees at once that nobody there made the page. While it is in Japanese those names stand for the
+  // device's own Japanese typefaces, on the page and in what it draws; where it has none of them, they are passed over. The weights
+  // are the ones site/fonts/fonts-zh.css has, so on a page that was in Chinese before, the last ones named here are the ones used
+  function lettersFor(c) {
+    var old = document.querySelector("style[data-pl-letters]"); if (old) old.remove(); if (!/^ja/.test(c || "")) return;
+    var LIGHT = ["HiraMinProN-W3", "Hiragino Mincho ProN W3", "YuMincho-Regular", "Yu Mincho", "YuMin-Medium", "NotoSerifJP-Regular", "Noto Serif JP", "NotoSerifCJKjp-Regular", "Noto Serif CJK JP"], BOLD = ["HiraMinProN-W6", "Hiragino Mincho ProN W6", "YuMincho-Demibold", "Yu Mincho Demibold", "YuMin-Demibold", "NotoSerifJP-Bold", "Noto Serif JP Bold", "NotoSerifCJKjp-Bold", "Noto Serif CJK JP Bold"];
+    var PLAIN = ["HiraginoSans-W3", "Hiragino Sans W3", "HiraKakuProN-W3", "Hiragino Kaku Gothic ProN W3", "YuGothicUI-Regular", "Yu Gothic UI", "Meiryo", "NotoSansJP-Regular", "Noto Sans JP", "NotoSansCJKjp-Regular", "Noto Sans CJK JP"], STRONG = ["HiraginoSans-W6", "Hiragino Sans W6", "HiraKakuProN-W6", "Hiragino Kaku Gothic ProN W6", "YuGothicUI-Semibold", "Yu Gothic UI Semibold", "Meiryo-Bold", "Meiryo Bold", "NotoSansJP-Bold", "Noto Sans JP Bold", "NotoSansCJKjp-Bold", "Noto Sans CJK JP Bold"];
+    var face = function (names, by) { return names.map(function (n) { return [400, 500, 600].map(function (w) { return "@font-face{font-family:'" + n + "';font-style:normal;font-weight:" + w + ";src:" + (w < 600 ? by[0] : by[1]).map(function (f) { return "local('" + f + "')"; }).join(",") + "}"; }).join(""); }).join(""); };
+    var st = document.createElement("style"); st.setAttribute("data-pl-letters", ""); st.textContent = face(["Noto Serif SC", "Noto Serif SC Songti", "Songti SC", "STSong"], [LIGHT, BOLD]) + face(["PingFang SC", "Noto Sans SC"], [PLAIN, STRONG]); (document.head || root).appendChild(st);
+  }
+
   /* ---------------------------- the screen ---------------------------- */
   var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1, KBD: 1, SAMP: 1, SELECT: 0 };
   var ATTRS = ["placeholder", "title", "aria-label", "alt", "aria-description", "aria-roledescription", "aria-placeholder", "data-tip"];
@@ -360,6 +426,7 @@
     if (rtlOn) out = turnArrows(out);
     var lead = now.match(/^\s*/)[0], trail = now.match(/\s*$/)[0], text = lead + out + trail;
     if (text === now) return;
+    if (!texts.length) root.classList.add("pl-said");                 // its words are on the page: a picture of English ones gives way (site/landing.css, the sign)
     texts.push([node, now, text]); mine.set(node, text); node.data = text;
   }
   function paintAttrs(el) {
@@ -419,7 +486,7 @@
 
   function start(c) {
     lang = c; missing = new Set(); asked = new Set();
-    root.lang = c; root.dir = RTL[c] ? "rtl" : "ltr";
+    root.lang = c; root.dir = RTL[c] ? "rtl" : "ltr"; lettersFor(c);
     if (RTL[c]) rtlStart(); else rtlStop();
     htmlWatch.observe(root, { attributes: true, attributeFilter: ["lang", "dir"] });
     root.classList.add("pl-translated");
@@ -427,8 +494,24 @@
   }
   function stop() {
     lang = null; unwatch(); htmlWatch.disconnect(); restore(); rtlStop();
-    root.dir = "ltr"; root.classList.remove("pl-translated");
+    root.dir = "ltr"; root.lang = "en"; root.classList.remove("pl-translated", "pl-said"); lettersFor("");      // the page's own words are English while another language stands over them; Chinese says so itself, next
     told();
+  }
+
+  /** Whether this page is ready in a language: of the lines on it, nine in ten have a translation. */
+  function ready(c) {
+    var json = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+    return Promise.all([loadCatalog(), json(API + "?lang=" + encodeURIComponent(c))]).then(function (r) {
+      var made = (r[1] && r[1].t) || {}, hand = byHand(c), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), all = 0, have = 0;
+      for (var n = w.nextNode(); n; n = w.nextNode()) { var t = norm(n.data), k = /[A-Za-z]{2}/.test(t) && exact.get(t); if (k && n.parentElement && !n.parentElement.closest("script,style,[translate=no]")) { all++; if (made[k] || hand[k]) have++; } }
+      return all > 20 && have / all >= .9;
+    }).catch(function () { return false; });
+  }
+  /** Opens the page in the language guessed for it, unless one is picked meanwhile. */
+  function begin(c) {
+    if (lang || byCode(get(KEY))) return;
+    try { sessionStorage.setItem(NOW, c); } catch (e) { /* storage off: this page alone */ }
+    start(c); pickers.forEach(function (p) { p.update(); });
   }
 
   /** Picks a language: the page's own English or Chinese, or one of the 32 translated here. Says so to the page
@@ -561,8 +644,11 @@
 
   // the picked language, from the first paint
   function boot() {
-    var c = current();
+    var c = current(), g = guessed();
     if (ours(c)) start(c);
+    // the game's own lines are written for these languages, so it opens in them at once
+    else if (g && root.hasAttribute("data-speak-guest") && OWN.indexOf(g) >= 0) begin(g);
+    else if (g) ready(g).then(function (yes) { if (yes) begin(g); });
     var els = document.querySelectorAll("[data-locale-picker]");
     // a page with no place of its own for the picker (About, Help, the guides, the legal pages): the foot of its footer
     if (!els.length && !document.querySelector("[data-no-locale-picker]")) {

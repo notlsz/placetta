@@ -33,7 +33,8 @@ Any logo, ours, a sponsor's, a customer's or an agency's, on any page, at any wi
 
 What hangs over the shop on the first screen is letters with a lit face, metal sides and lamps that light the wall, made on the visitor's
 machine by `src/site/lit.ts` and hung by `src/site/sign.ts`; it was fitted to one photographed in a light simulator (`scripts/art/lit`). The
-page's own two words are pictures it made ahead (`site/img/sign`, committed). After changing either file, the sign's typeface or the
+page's own two words are pictures it made ahead (`site/img/sign`, committed) in English and Chinese; in any other language they are hung
+as a visitor's name is (`sgSays`, site/landing.js). After changing either file, the sign's typeface or the
 street behind it: `npm run lit:pictures`, then `npm run test:lit` and `npm run test:doors`. Words that glow by a text shadow (`.flat`, `.bare`)
 are only for a browser that can have neither.
 

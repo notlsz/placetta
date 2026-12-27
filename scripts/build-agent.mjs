@@ -315,9 +315,7 @@ for (const f of ["agent-run/agent.js", "_shared/opening.js", "_shared/start.js",
 // the screens' English catalog for the 33 other languages: what supabase/functions/i18n checks keys against, and what
 // site/locale.js reads (scripts/i18n-catalog.mjs)
 {
-  const { buildCatalog } = await import("./i18n-catalog.mjs");
-  const { mkdirSync: mk, writeFileSync: put } = await import("node:fs");
-  const c = buildCatalog(), t = JSON.stringify(c);
-  for (const f of ["site/i18n/catalog.json", "supabase/functions/i18n/catalog.json"]) { mk(f.replace(/\/[^/]+$/, ""), { recursive: true }); put(f, t); }
+  const { writeCatalog } = await import("./i18n-catalog.mjs");
+  const c = writeCatalog();
   console.log(`built the i18n catalog: ${c.n} templates`);
 }

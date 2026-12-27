@@ -1,0 +1,29 @@
+# The website in its 32 other languages, filled in before anyone opens it (scripts/i18n-warm.mjs --source).
+# The i18n function translates only the lines in its own copy of the catalog, and a deploy of the server functions is what
+# brings it a new one, so this runs after each. It asks for the lines a language doesn't have yet, as a visitor's browser
+# does, and nothing twice: with nothing new it is one read per language. Until 2026-12-26 a person had to run it, nobody
+# had since December 10, and half the home page read in English in Tokyo and Paris (docs/LESSONS.md).
+name: Languages
+on:
+  workflow_run:
+    workflows: [Deploy server functions]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+concurrency: { group: languages, cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  fill:
+    # the deploy skips itself when CI failed, and a skipped run is not a success
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    # a first fill of every page takes two to three hours, at a third of the function's limit so that customers' chats have the
+    # model account's room; after that, minutes. Cut short, it goes on after the next deploy
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - name: Every page in every language
+        run: node scripts/i18n-warm.mjs --source
