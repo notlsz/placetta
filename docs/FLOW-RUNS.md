@@ -34,10 +34,10 @@ which names each schedule GitHub has left unstarted for three of its periods. La
 
 A walk in a browser is CI's walk only on CI's browser (2026-12-12): the nightly walk uses worker/filer's playwright-core
 and its Chromium, and a step failed there three nights while every re-walk passed on a newer one. Before
-`npm run test:qa:sample`, `test:abroad` or any re-walk of a nightly failure: `npm ci --prefix worker/filer`, then
-`cd worker/filer && node node_modules/playwright-core/cli.js install chromium` (into a folder named by
-`PLAYWRIGHT_BROWSERS_PATH` when the default one is another version's). The QA walk's first line says which Chromium
-it started and whether it is CI's.
+`npm run test:qa:sample`, `test:abroad` or any re-walk of a nightly failure: `. scripts/like-github.sh`, which gives that
+shell GitHub's Chromium and GitHub's fonts (`scripts/push.sh` does it by itself). The browser alone isn't enough: on
+2026-12-26 a red check passed in CI's Chromium and failed here only with CI's fonts. The QA walk's first line says which
+Chromium it started and whether it is CI's.
 
 ## Around the clock (the founder, 2026-12-05)
 
@@ -186,9 +186,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Apply-Manage and Compliance pages; the payment page answers 403; try the municipal code, Title 6). San Antonio's
   food licensing pages (sanantonio.gov/Health/FoodLicensing and its FAQs) answer curl with 403: read them with WebFetch
   from a search's link. San José's fire protection system permit is a construction permit for the
-  build-out, not a licence that renews: off this list. Next: Alhambra's business licence, then the other states'
-  alcohol licences.
-  Done: the City of Henderson's business license (2026-12-26: every six months, on Business Licensing's FAQs, "All
+  build-out, not a licence that renews: off this list. Alhambra's business licence was read on 2026-12-27 and is not
+  added yet: the city's own pages (the application, the renewal payment page) state no term; its Municipal Code does,
+  § 5.04.186(A), "Each annual business license shall expire on the last day of the eleventh month following the month
+  on which it was issued." (a license counts as issued on the first of its month; fee-exempt ones end December 31),
+  asked for word for word with WebFetch at codelibrary.amlegal.com/codes/alhambra/latest/alhambra_ca/0-0-0-121267, the
+  address alhambraca.gov's own "Alhambra Municipal Code" link leads to. Two things it needs: the code publisher's host
+  is not an agency's host (`agencyUrlOk`, src/security/registry.ts, which also says where a filing may be sent, so it
+  is not to be widened for a quote: give renewal sentences a list of code publishers of their own, each with the city
+  page that links to it; San Gabriel's § 110.07 waits on the same), and a cycle for "the end of the month before the
+  month it was issued" (src/renewal.ts; twelve months from the approval would be up to a month late). Next: the other
+  states' alcohol licences (Virginia: Code § 4.1-203 on law.lis.virginia.gov, "the last day of the twelfth month next
+  ensuing or the last day of the designated month and year of expiration", so the printed date; Utah's licensing
+  page speaks of a renewal month and names none; Texas's renewal page moved, find it; Pennsylvania and Florida unread).
+  Done: Georgia's state alcohol license (2026-12-27: every year by December 31, on the Department of Revenue's "Renew
+  an Alcohol License" page, "The alcohol renewal season begins the first business day of September thru December 31st
+  of each year."; read with curl. The page says to renew before November 1 to have the license by January 1; its
+  retail steps and renewal delays pages give no other day); the City of Henderson's business license (2026-12-26: every six months, on Business Licensing's FAQs, "All
   licenses issued by City of Henderson, except for gaming business licenses, are valid for six months" and "are renewed
   semiannually"; gaming licences three months. The site answers curl 403; the sentence was asked for word for word
   with WebFetch, which read its stored copy. No page says which day the six months end, so Odelia asks for the one
@@ -422,6 +436,38 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-27, the fixing task (04:48 UTC): CI went red on c6ce707 because its run crossed midnight in New York, and the
+  same mistake was in the app; both are fixed, the library's sources were read on the new day, and Georgia's alcohol
+  license carries its renewal rule. The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue;
+  the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). 5 of 15 schedules were late
+  at the start (the watch 5 h, log-export 3.9 h, the heartbeat 2.9 h, the sentinel and waiting.yml 2.3 h); the watch's
+  two checks were run here. CI's `app` job failed on one property of `test:lessons`, "in n days is n days from today
+  on this clock (America/New_York)", on all 1,601 values: the pass began a minute before 05:00 UTC and the property
+  ran seven seconds after it. `inDays` counts from the day the process opened and `daysUntil` from today, which is
+  one day until midnight (shown by loading the module a minute before midnight on three clocks). A tab left open
+  overnight had it too: src/agent.ts, Stores, ReplicateStore and App took today from `inDays(0)`, so the next
+  morning's temperature log went under yesterday and replaced its reading, and "What's due this week" counted from
+  yesterday. Those ask the clock now (`daysFromNow`); `inDays` is left to the three files that make the sample
+  (lesson, row, three properties, one of them red on c6ce707). The re-read: 2,638 proofs, 2,452 found today with
+  curl, 54 by WebFetch and 12 in a browser on their listed days, 120 not readable today (last-seen day kept), none
+  missing its sentence; the two that answer not found are the two under Open work; 36 sentences read by hand have
+  20 days or more left. Gold cases: 236, 227 with curl, 9 by WebFetch, none missing. Widened (Open work, renewal
+  rules): Georgia's state alcohol license renews every year by December 31, from the Department of Revenue's "Renew an
+  Alcohol License" page ("The alcohol renewal season begins the first business day of September thru December 31st
+  of each year."), found by the re-read's own reader. The re-read then stopped `test:agent` before the push: a
+  test written on the 26th named "2027-03-27" as the day the SLA's sentences go stale, and seeing them again today
+  moved that day by one; tonight's sweep would have turned main red on it. It counts from the record now (lesson). Alhambra's licence, next on the list, was read and waits: its
+  term is in the Municipal Code, on a publisher's host that is not an agency's (Open work). Before the push, on the
+  tree merged with 4385baf: types, sectors, agent (4,918), lessons (767 properties), home, smart, edges, invariants,
+  jurisdictions, registry, accuracy, 1,127 deno tests, the build, the leak test, `npm run seo` twice and test:seo (477)
+  passed, then `scripts/push.sh` ran CI's list twice: all 101 suites passed on 7d6fdd1, main had moved by then, and the list was run again on 1f75e29. One of
+  the commits that came in (1cc0b08, the founder's session) had answered the same CI failure by asking and measuring on
+  one day; that check still fails when the process itself crosses midnight, so the one here stands in its place.
+  Another (6bc8e6d) left `test:who` red on main: on /universities from 768 px up a paper lay 19 to 26 px over the one
+  under it, since the agency's name had been given a third line for the phone and the wide layout got it too. Two
+  lines there again, four on a phone as that commit has it (site/places.css; lesson, row). `test:once-page` stopped
+  once beside the other walks ("it isn't on the shelf with the others") and passed alone, 152 of 152. Nothing new for the founder (#298 is this CI failure, for the sentinel's
+  next clean hunt to close; #289 and #293 are the Render deploy hook already listed below).
 - 2026-12-26, the fixing task (16:48 UTC): CI on main was red for two pushes (2e6ba18, eb46c03), on one check, and it is
   fixed. The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and its coverage
   check held (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 15 schedules were late at the start (the heartbeat

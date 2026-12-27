@@ -152,14 +152,23 @@ ok(!headed("b. Select an ownership structure (choose one):").sure, "a question s
   ok(!("f1_10[0]" in w4) && !("f1_12[0]" in w4), "lines 7b and 7d (an SSN, ITIN or EIN) are never written");
 
   // the learned map's key: the same for every copy of the same form, whatever order its boxes are listed in
-  const names = spots.map(x => x.where);
-  ok(await formPrint(names) === await formPrint([...names].reverse()) && /^[0-9a-f]{64}$/.test(await formPrint(names)) && await formPrint(names) !== await formPrint(names.slice(1)), "a form's fingerprint: its box names, in any order");
+  ok(await formPrint(spots) === await formPrint([...spots].reverse()) && /^[0-9a-f]{64}$/.test(await formPrint(spots)) && await formPrint(spots) !== await formPrint(spots.slice(1)), "a form's fingerprint: its boxes and where they sit, in any order");
+  ok(await formPrint(spots) !== await formPrint(spots.map((x, i) => i ? x : { ...x, at: [x.at![0], x.at![1] - 30, x.at![2], x.at![3] - 30] })), "and a box an agency moved in a new edition, under its old name, makes it another form");
+  // fill_document writes the label it read on the box it lists, then hands both over: the words still reach the reader
+  const s5 = await newFormDraft(sp4.map(x => ({ ...x, label: labels[x.where.split(".").pop()!] ?? x.label })), wh => labels[wh.split(".").pop()!], w, "en");
+  ok(s5.write_now.some(b => b.box.endsWith("f1_2[0]") && b.value === "Sunrise Noodle LLC"), "a label already put on the listed box still counts as read", s5.reading);
   // the filled copy opened again: what each box holds is read back, and a box that didn't keep its value is named
   const filledCopy = await fillDocument("cbp-5106.pdf", cbp, [{ label: "City", box: spots.find(x => /City\[0\]$/.test(x.where))!.where, value: "Austin" }]);
   const rb = await readBackPdf(filledCopy.bytes, [{ box: spots.find(x => /City\[0\]$/.test(x.where))!.where, value: "Austin" }]);
   ok(rb.checked === 1 && rb.wrong.length === 0, "the filled PDF read back: City holds Austin", rb);
   const rb2 = await readBackPdf(filledCopy.bytes, [{ box: spots.find(x => /City\[0\]$/.test(x.where))!.where, value: "Dallas" }]);
   ok(rb2.wrong.length === 1 && rb2.wrong[0].found === "Austin", "a box that doesn't hold what was meant is caught", rb2);
+
+  // everything an owner typed in one sitting has one source ("You told me"): each answer is checked against all of them
+  const one = { facts: [["Legal business name", "Sunrise Noodle LLC"], ["EIN", "12-3456789"], ["Business phone", "(512) 555-0100"], ["Mailing address", "PO Box 12, Austin, TX 78701"]].map(([l, v], i) => ({ id: "g" + i, group: "business", label: B(l), value: B(v), source: B("You told me") })), apps: [] } as unknown as Pick<Workspace, "facts" | "apps">;
+  const sp6 = [["Legal", "Legal name of business"], ["Ein", "Federal employer identification number (FEIN)"], ["Tel", "Business phone"], ["Zip", "Mailing address ZIP code"]].map(([where, tip], i) => ({ label: tip, kind: "box" as const, where, tip, page: 1, at: [40, 700 - i * 40, 200, 718 - i * 40] as [number, number, number, number] }));
+  const s6 = await newFormDraft(sp6, () => undefined, one, "en"), g6 = Object.fromEntries([...s6.write_now.map(b => [b.box, b.value]), ...s6.confirm_with_owner.map(b => [b.box, b.suggested])]);
+  ok(g6.Legal === "Sunrise Noodle LLC" && g6.Ein === "12-3456789" && g6.Tel === "512-555-0100" && g6.Zip === "78701", "four answers with one source are all written or offered, none taken off as another's", g6);
 
   /* ------------------------------------------------------------------ the measurement holds */
   const ev = JSON.parse(readFileSync("docs/eval-forms.json", "utf8"));

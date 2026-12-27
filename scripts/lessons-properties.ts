@@ -73,7 +73,7 @@ import { officialSource } from "./eval/official";
 import { textApprovable } from "../src/textApprove";
 import { addDays } from "../src/runway";
 import { daysLeft, choices as appealChoices } from "../src/appeals/index";
-import { inDays, daysUntil, fmtIn, nDays } from "../src/time";
+import { inDays, daysFromNow, daysUntil, fmtIn, nDays } from "../src/time";
 import { nOf } from "../src/count";
 import { planChargeUsd, tierUsd, moduleStripeCents, MODULE_PRICES, SIMPLE, TYPICAL_OPENING, typicalOpeningUsd } from "../src/pricing";
 import { readFileSync as readPlaybookFile } from "node:fs";
@@ -1738,7 +1738,34 @@ forEvery("approvals: nothing is approvable from nothing", [undefined], a => text
 // Calendar math: PROVED for every day from 2024 through 2031 and every offset the product uses.
 const DAYS: string[] = []; for (let t = Date.UTC(2024, 0, 1); t <= Date.UTC(2031, 11, 31); t += 864e5) DAYS.push(new Date(t).toISOString().slice(0, 10));
 forEvery("dates: adding n days and counting the days between give n back, every day for eight years", DAYS, d => { for (const n of [-366, -90, -30, -1, 0, 1, 7, 30, 31, 60, 90, 180, 365, 366, 730]) { const e = addDays(d, n); if (!/^\d{4}-\d{2}-\d{2}$/.test(e) || daysLeft(e, d) !== n) return `${d} + ${n} = ${e}, ${daysLeft(e, d)} days apart`; } return true; });
-forEvery(`dates: "in n days" is n days from today on this clock (${Intl.DateTimeFormat().resolvedOptions().timeZone}), across both clock changes`, Array.from({ length: 1601 }, (_x, i) => i - 800), n => daysUntil(inDays(n)) === n || `inDays(${n}) = ${inDays(n)}, which is ${daysUntil(inDays(n))} days away`);
+// inDays counts from the day this opened (the sample is made then, src/time.ts); daysUntil counts from today. They agree
+// until midnight on this clock, and a day apart after it: CI crossed New York's on 2026-12-27 and the property that
+// called the two one day failed on every n. `opened` is asked before and after, so a midnight between the two reads
+// is asked again and never read as a wrong date.
+// (1cc0b08, an hour before this, read it as the two reads falling either side of midnight and asked both on one day;
+// loaded a minute before midnight, that check still fails on all 1,601, since inDays keeps the day it opened.)
+forEvery(`dates: "in n days" is n days from the day this opened, on this clock (${Intl.DateTimeFormat().resolvedOptions().timeZone}), across both clock changes, also past midnight`, Array.from({ length: 1601 }, (_x, i) => i - 800), n => {
+  for (let i = 0; i < 3; i++) { const opened = daysUntil(inDays(0)), got = daysUntil(inDays(n)); if (opened === daysUntil(inDays(0))) return got === n + opened || `inDays(${n}) = ${inDays(n)}, which is ${got} days away, ${-opened} days after this opened`; }
+  return "three midnights in a row";
+});
+// The app's own today is the clock's, also in a tab or a server left open past midnight: the clock is moved on under the
+// two and each is asked again. The same failure showed that agent.ts, Stores, ReplicateStore and App took today from
+// inDays(0), the day the tab opened: a log written the next morning went under yesterday's date.
+forEvery("dates: with the clock moved on n days, today moves with it and the sample's days stay where they were made", [1, 2, 7, 30, 365], n => {
+  // noon of the day n days on, so an hour lost or gained to a clock change on the way can't move the day
+  const Real = Date, t0 = Real.now(), d0 = new Real(t0), noon = new Real(d0.getFullYear(), d0.getMonth(), d0.getDate() + n, 12).getTime(), was = { live: daysFromNow(0), kept: inDays(3) };
+  class Later extends Real { constructor(...a: unknown[]) { if (a.length) super(...(a as [number])); else super(noon); } static now() { return noon; } }
+  try { (globalThis as { Date: DateConstructor }).Date = Later as unknown as DateConstructor;
+    const live = daysFromNow(0), kept = inDays(3), until = daysUntil(was.live);
+    if (new Real(t0).getDate() !== new Real().getDate()) return true; // midnight came during the check itself
+    return (daysLeft(live, was.live) === n && until === -n && kept === was.kept) || `${n} days on: today ${was.live} -> ${live}, ${until} days until the old one, the sample's ${was.kept} -> ${kept}`;
+  } finally { (globalThis as { Date: DateConstructor }).Date = Real; }
+});
+{
+  const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  const SAMPLE_MADE_IN = new Set(["src/time.ts", "src/model.ts", "src/collab.ts", "src/feed.ts"]);
+  forEvery("dates: only the files that make the sample count from the day the tab opened (inDays); everything else asks the clock (daysFromNow)", walk("src").filter(f => !SAMPLE_MADE_IN.has(f)), f => !/\binDays\b/.test(readFileSync(f, "utf8")) || `${f} uses inDays: a tab open past midnight keeps yesterday as today`);
+}
 forEvery("dates: consecutive days never repeat or skip", Array.from({ length: 1600 }, (_x, i) => i - 800), n => daysLeft(inDays(n + 1), inDays(n)) === 1 || `${inDays(n)} then ${inDays(n + 1)}`);
 
 // Money: PROVED for 0 to 2,000 stores and every tier.
@@ -1755,11 +1782,9 @@ await forAll("cost: junk in the usage never makes a cost negative or not a numbe
 
 // The library: PROVED over every form it holds.
 forEvery("library: form ids are unique", [FORMS.map(f => f.id)], ids => new Set(ids).size === ids.length || `repeats: ${ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(", ")}`);
-// Two agency addresses are still http: Los Angeles County's public health site sends https back to http. Each was checked on 2026-12-03.
-// Named here so a third can't join them unseen: check it, switch it to https, delete its line.
-const HTTP_KNOWN = new Set(["lac-plan-check", "lac-health-permit"]);   // Los Angeles County's site answers on http only; the other two were switched to https on 2026-12-03
-forEvery("library: every form has its title, agency and filing line in both languages, and an https address (2 known http ones)", FORMS, f => (!!f.title.en && !!f.title.zh && !!f.agency.en && !!f.agency.zh && !!f.how.en && !!f.how.zh && (HTTP_KNOWN.has(f.id) ? /^http:\/\//.test(f.url) : /^https:\/\/[^\s]+$/.test(f.url))) || `${f.id}: ${f.url}`);
-forEvery("library: an official PDF is on https or is one of ours (2 known http ones)", FORMS.filter(f => f.pdf), f => (/^(https:\/\/|\/)/.test(f.pdf!) || HTTP_KNOWN.has(f.id)) || `${f.id}: ${f.pdf}`);
+// Every address is https since 2026-12-26: Los Angeles County's, the last two on http, open on admin.publichealth.lacounty.gov.
+forEvery("library: every form has its title, agency and filing line in both languages, and an https address", FORMS, f => (!!f.title.en && !!f.title.zh && !!f.agency.en && !!f.agency.zh && !!f.how.en && !!f.how.zh && /^https:\/\/[^\s]+$/.test(f.url)) || `${f.id}: ${f.url}`);
+forEvery("library: an official PDF is on https or is one of ours", FORMS.filter(f => f.pdf), f => /^(https:\/\/|\/)/.test(f.pdf!) || `${f.id}: ${f.pdf}`);
 forEvery("library: a form's lines have unique ids, and a pick-one line never lists a choice twice", FORMS.filter(f => f.fields?.length), f => { const ids = f.fields!.map(x => x.id); if (new Set(ids).size !== ids.length) return `${f.id}: line ${ids.find((x, i) => ids.indexOf(x) !== i)} twice`; const dup = f.fields!.find(x => x.options && new Set(x.options).size !== x.options.length); return !dup || `${f.id}.${dup.id}: a choice twice`; });
 
 // Documents: one entry per document, its earlier versions behind it (Dec 3, 2026: four copies of one SS-4 side by side).

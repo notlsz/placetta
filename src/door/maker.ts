@@ -89,16 +89,22 @@ export function mountMaker(root: HTMLElement, o: MakerOpts) {
   function blank(cap: T, eg: string, value: string, on: (v: string) => void, at: Record<string, unknown>) {
     const i = el("input", "", [], { type: "text", autocomplete: "off", spellcheck: "false", size: 1, placeholder: eg, value, ...at }), b = el("label", "bk-b", [i, el("small", "", L(cap))]);
     // words too long for their blank get a line of their own, then get smaller, and are never cut; while one is being typed in it
-    // stays at 16px or more, the size under which an iPhone zooms the whole page
+    // stays at 16px or more, the size under which an iPhone zooms the whole page. Every size is measured as itself, never worked
+    // out from another: where letters stand on whole pixels a smaller size isn't narrower by as much, and the end was cut
+    // (docs/LESSONS.md, 2026-12-26). The letters' blanks in site/places.js ask themselves too
     const fit = () => {
       const nb = b.parentElement; if (!nb || !pen) return; b.classList.toggle("on", !!i.value); nb.classList.remove("own"); i.style.fontSize = "";
-      const c = getComputedStyle(i), px = parseFloat(c.fontSize); pen.font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
-      const need = pen.measureText(i.value || eg).width, part = () => (i.clientWidth - px * .5) / need; let r = part(); if (!(r > 0) || r >= 1) return;
-      if (r * px < 18) { nb.classList.add("own"); r = part(); if (r >= 1) return; }
-      // the estimate is a little small: the largest size at which nothing is cut, from there up
-      const low = Math.max((i === document.activeElement ? 16 : 9) / px, r); let k = i.value ? Math.min(1, low * 1.3) : low;
-      do { i.style.fontSize = `${k.toFixed(3)}em`; if (i.scrollWidth <= i.clientWidth) break; k *= .95; } while (k > low);
-      if (k < low) i.style.fontSize = `${low.toFixed(3)}em`;
+      const c = getComputedStyle(i), px = parseFloat(c.fontSize), face = c.fontFamily, words = i.value || eg, gap = (parseFloat(c.letterSpacing) || 0) * words.length; if (!(i.clientWidth > px)) return;
+      const wide = (k: number) => { pen.font = `${c.fontStyle} ${c.fontWeight} ${px * k}px ${face}`; return pen.measureText(words).width + (gap + px * .45) * k; };
+      // from the largest size it could be, down to the first at which nothing is cut
+      const down = (to: number) => {
+        for (let k = 1.1 * i.clientWidth / wide(1); ; k *= .96) {
+          k = Math.min(1, Math.max(k, to)); i.style.fontSize = k < 1 ? `${k.toFixed(3)}em` : "";
+          if (wide(k) <= i.clientWidth && i.scrollWidth <= i.clientWidth) return true;
+          if (k <= to || to >= 1) return false;
+        }
+      };
+      if (!down(18 / px)) { nb.classList.add("own"); down((i === document.activeElement ? 16 : 9) / px); }
     };
     i.addEventListener("input", () => { on(i.value); fit(); }); for (const e of ["change", "focus", "blur"]) i.addEventListener(e, fit); fits.push(fit); if (value) b.classList.add("on");
     return b;

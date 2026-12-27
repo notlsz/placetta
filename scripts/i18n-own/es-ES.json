@@ -185,5 +185,12 @@
  "Faster permits,": "Permisos más rápidos,",
  "from the team you have": "con el equipo que ya tiene",
  "Half the fee is due only if returns fall": "La mitad solo se paga si bajan los expedientes devueltos",
- "A PDF, right now. $9,500 for 90 days, half of it due only if returns fall.": "Un PDF, ahora mismo. 9.500 $ por 90 días, y la mitad solo se paga si bajan los expedientes devueltos."
+ "A PDF, right now. $9,500 for 90 days, half of it due only if returns fall.": "Un PDF, ahora mismo. 9.500 $ por 90 días, y la mitad solo se paga si bajan los expedientes devueltos.",
+ "I agree that the plan renews automatically as described above until I cancel.": "Acepto que el plan se renueve automáticamente, como se describe arriba, hasta que yo lo cancele.",
+ "Tick the box to agree, and you go straight to payment.": "Marque la casilla para aceptar y pasará directamente al pago.",
+ "1 store: ${0} a year. Renews every year at the same price until you turn auto-renew off in Settings, Billing.": "1 tienda: {0} $ al año. Se renueva cada año al mismo precio hasta que usted desactive la renovación automática en Ajustes, Facturación.",
+ "{0} stores: ${1} a year. Renews every year at the same price until you turn auto-renew off in Settings, Billing.": "{0} tiendas: {1} $ al año. Se renueva cada año al mismo precio hasta que usted desactive la renovación automática en Ajustes, Facturación.",
+ "1 store: ${0} a month. Renews every month at the same price until you cancel. Cancel anytime in Settings, Billing.": "1 tienda: {0} $ al mes. Se renueva cada mes al mismo precio hasta que usted cancele. Cancele cuando quiera en Ajustes, Facturación.",
+ "{0} stores: ${1} a month. Renews every month at the same price until you cancel. Cancel anytime in Settings, Billing.": "{0} tiendas: {1} $ al mes. Se renueva cada mes al mismo precio hasta que usted cancele. Cancele cuando quiera en Ajustes, Facturación.",
+ "1 store: $179 a month. Renews every month at the same price until you cancel. Cancel anytime in Settings, Billing.": "1 tienda: 179 $ al mes. Se renueva cada mes al mismo precio hasta que usted cancele. Cancele cuando quiera en Ajustes, Facturación."
 }

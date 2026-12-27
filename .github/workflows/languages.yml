@@ -17,12 +17,14 @@ jobs:
     # the deploy skips itself when CI failed, and a skipped run is not a success
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
-    # a first fill of every page takes two to three hours, at a third of the function's limit so that customers' chats have the
-    # model account's room; after that, minutes. Cut short, it goes on after the next deploy
+    # a first fill of every page takes about an hour and a half (three languages in ten minutes, Dec 27), at a third of the function's
+    # limit so that customers' chats have the model account's room; after that, minutes. Cut short, it goes on after the next deploy
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with: { ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
+        # main as it stands, not the commit that was deployed: a fault found in this script since is fixed for every fill after it. The
+        # script itself asks the server's function whether it is the one it was written with, and fills nothing if it isn't
+        with: { ref: main }
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22 }
       - name: Every page in every language

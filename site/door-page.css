@@ -13,9 +13,10 @@ html[lang^="zh"] .gv .dg-hero h1{font-size:clamp(34px,9.6vw,58px);line-height:1.
 .gv .dg-says{position:absolute;box-sizing:border-box;padding:12px 16px 13px;border-radius:18px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(20,20,19,.05),0 12px 30px rgba(20,28,46,.17);font-size:14.5px;line-height:20px;font-weight:500;color:var(--fg)}
 .gv .dg-we{background:#1B3FC4;color:#FFFFFF}
 .dg-we small{display:block;margin-top:5px;font-size:13px;line-height:19px;font-weight:400;color:rgba(255,255,255,.88)}
-.dg-they{left:-1%;top:17%;width:29%;min-width:142px;border-bottom-right-radius:5px!important}
-.dg-we{left:57%;top:25.5%;width:40%;min-width:196px;border-bottom-left-radius:5px!important}
-@media (max-width:519px){.gv .dg-says{padding:9px 12px 10px;border-radius:15px;font-size:12.5px;line-height:17px}.dg-we small{font-size:11.5px;line-height:16px}.dg-they{left:0;top:3%;min-width:122px}.dg-we{left:auto;right:1%;top:66%;width:52%;min-width:186px;border-bottom-left-radius:15px!important;border-top-left-radius:5px!important}}
+/* who says it is where they stand in the picture: placed with inset and in the line's own direction, which a page in Arabic doesn't turn around */
+.dg-they{inset:17% auto auto 1.5%;width:29%;min-width:142px;border-end-end-radius:5px!important}
+.dg-we{inset:25.5% auto auto 57%;width:40%;min-width:196px;border-end-start-radius:5px!important}
+@media (max-width:519px){.gv .dg-says{padding:9px 12px 10px;border-radius:15px;font-size:12.5px;line-height:17px}.dg-we small{font-size:11.5px;line-height:16px}.dg-they{inset:3% auto auto 0;min-width:122px}.dg-we{inset:66% 1% auto auto;width:52%;min-width:186px;border-end-start-radius:15px!important;border-start-start-radius:5px!important}}
 @media (prefers-reduced-motion:no-preference){.sc-on .dg-they{animation:sc-pop .5s cubic-bezier(.2,1.4,.4,1) both .5s}.sc-on .dg-we{animation:sc-pop .5s cubic-bezier(.2,1.4,.4,1) both 1.25s}}
 /* a heading and its one line */
 .dg-head{display:grid;gap:12px;margin-bottom:36px}

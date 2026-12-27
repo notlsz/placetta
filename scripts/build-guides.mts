@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { CITIES, COUNTRIES } from "../src/forms/world.ts";
 import { COUNTIES } from "../src/forms/usplace.ts";
 import { anyCountry } from "../src/geo/allCountries.ts";
-import { FORMS, METHOD, formById, formsFor, placesOf, type Needs, type OfficialForm, type Segment } from "../src/forms/registry.ts";
+import { FORMS, METHOD, appliesAt, formById, formsFor, placesOf, type Needs, type OfficialForm, type Segment } from "../src/forms/registry.ts";
 import { kindFactsAt, type KindFact, type StoreKind } from "../src/forms/kinds.ts";
 import { proofCurrent } from "../src/plan/ask.ts";
 import { AFTER_OPENING, fixedFoodStep } from "../src/plan/preview.ts";
@@ -2005,6 +2005,15 @@ const planIndex = JSON.stringify({ d: TODAY,
   ready: PLAN_READY.flatMap(([ps, bs]) => { const g = guides.find(x => x.place.slug === ps && x.biz.slug === bs); return g ? [[ps, bs, g.forms.length, agencyNames(g.forms, "en").length, planCost(g.forms, "en")[0]]] : []; }) });
 writeFileSync("site/guides/plan/index.json", planIndex);
 writeFileSync("site/guides/plan/index.hant.json", hantData(planIndex, NOINDEX));
+/* Every form of the library a plan leaves out (a liquor license, a food truck's permit under a restaurant's plan), for the box
+   under it that finds any license by name (src/site/any.ts). One file for America and one for everywhere else, read when
+   somebody reaches for the box: p is the places each city's filings come from, f the forms, each by its place. */
+for (const us of [true, false]) {
+  const at = Object.fromEntries(placesUsed.filter(p => isUS(p) === us).map(p => [p.slug, placesOf(appPlace(p))])), sets = [...new Map(Object.values(at).map(x => [x.join(), x])).values()];
+  // a form is a place's by more than its code: "CA" is California and Canada, and some cities have their own in a state's stead
+  const held = JSON.stringify({ p: at, f: FORMS.filter(f => f.method !== "none" && sets.some(x => appliesAt(f, x))).map(f => [f.where, t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), new URL(f.url).href, fee(f, "en"), fee(f, "zh"), ...(f.except?.length ? [f.except.join(" ")] : [])]) });
+  writeFileSync(`site/guides/plan/library${us ? "" : "-world"}.json`, held); writeFileSync(`site/guides/plan/library${us ? "" : "-world"}.hant.json`, hantData(held, NOINDEX));
+}
 // and the agencies' own forms, for the American plans to fill in (src/site/desk.ts)
 buildOnce();
 

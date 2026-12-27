@@ -1,0 +1,341 @@
+# the licenses most asked for in the biggest states and cities: where|name|agency|its page|how the sentence that states the rule starts (left out when the page has none)
+FL|Fictitious name registration (DBA)|Florida Division of Corporations|https://dos.fl.gov/sunbiz/start-business/efile/fl-fictitious-name-registration/|
+TX|Assumed name certificate (DBA)|Texas Secretary of State|https://www.sos.state.tx.us/corp/namefilingsfaqs.shtml|
+PA|Fictitious name registration (DBA)|Pennsylvania Department of State|https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/fictitious-names|
+NC|Assumed business name certificate (DBA)|North Carolina Secretary of State|https://www.sosnc.gov/divisions/business_registration/assumed_business_names|
+NJ|Alternate name registration (DBA)|New Jersey Division of Revenue|https://www.nj.gov/treasury/revenue/gettingregistered.shtml|
+MA|Business certificate (DBA)|Commonwealth of Massachusetts|https://www.sec.state.ma.us/divisions/corporations/doing-business-as.htm|
+MO|Fictitious name registration (DBA)|Missouri Secretary of State|https://www.sos.mo.gov/business/corporations/startBusiness.asp|However, Missouri law requires
+CO|Trade name registration (DBA)|Colorado Secretary of State|https://www.sos.state.co.us/pubs/business/FAQs/tradeNames.html|A for-profit business not using
+OK|Trade name report (DBA)|Oklahoma Secretary of State|https://oklahoma.gov/sos/businesses/business-services.html|
+UT|DBA registration|Utah Division of Corporations|https://commerce.utah.gov/corporations/business-entities/dba/|
+SD|DBA registration|South Dakota Secretary of State|https://sdsos.gov/business-services/doing-business-as.aspx|
+HI|Trade name registration (DBA)|Hawaii Business Registration Division|https://cca.hawaii.gov/breg/registration/trade/|
+CA|Contractor license (CSLB)|Contractors State License Board|https://www.cslb.ca.gov/Contractors/Applicants/Contractors_License/Exam_Application/Before_Applying_For_License.aspx|
+FL|Contractor license, certified or registered|Florida Department of Business and Professional Regulation|https://www2.myfloridalicense.com/construction-industry/|
+NV|Contractor license|Nevada State Contractors Board|https://www.nvcontractorsboard.com/licensing/|
+OR|Contractor license (CCB)|Oregon Construction Contractors Board|https://www.oregon.gov/ccb/Pages/Licensing.aspx|
+WA|Contractor registration|Washington State Department of Labor and Industries|https://www.lni.wa.gov/licensing-permits/contractors/register-as-a-contractor/|L&I regulates 63 specialties
+VA|Contractor license (Class A, B or C)|Virginia Department of Professional and Occupational Regulation|https://www.dpor.virginia.gov/Boards/Contractors|In order to become licensed as a Contractor
+SC|General or mechanical contractor license|South Carolina Department of Labor, Licensing and Regulation|https://llr.sc.gov/clb/|
+TN|Contractor license|Tennessee Board for Licensing Contractors|https://www.tn.gov/commerce/regboards/contractors.html|
+AL|General contractor license|Alabama Licensing Board for General Contractors|https://genconbd.alabama.gov/|
+MS|Contractor license|Mississippi State Board of Contractors|https://www.msboc.us/|Commercial and residential contractors and roofers
+UT|Contractor license|Utah Division of Professional Licensing|https://commerce.utah.gov/dopl/contracting/|
+NM|Contractor license|New Mexico Regulation and Licensing Department|https://www.rld.nm.gov/construction-industries/|
+MD|Home improvement contractor license (MHIC)|Maryland Department of Labor|https://labor.maryland.gov/license/mhic/|
+NJ|Home improvement contractor registration|New Jersey Division of Consumer Affairs|https://www.njconsumeraffairs.gov/hic/|
+CT|Home improvement contractor registration|Connecticut Department of Consumer Protection|https://portal.ct.gov/dcp/license-services-division/all-license-applications/home-improvement-applications|Under the Connecticut Home Improvement Act
+WI|Dwelling contractor certification|Wisconsin Department of Safety and Professional Services|https://dsps.wi.gov/Pages/Professions/DwellingContractor/Default.aspx|
+IL|Roofing contractor license|Illinois Department of Financial and Professional Regulation|https://idfpr.illinois.gov/profs/roof.html|
+ID|Contractor registration|Idaho Division of Occupational and Professional Licenses|https://dopl.idaho.gov/con/|
+HI|Contractor license|Hawaii Contractors License Board|https://cca.hawaii.gov/pvl/boards/contractor/|
+DE|Contractor registration|Delaware Department of Labor|https://labor.delaware.gov/divisions/industrial-affairs/contractor-registration/|Delaware law requires construction service
+ND|Contractor license|North Dakota Secretary of State|https://www.sos.nd.gov/business/contractors|When the cost, value, or price
+AR|Contractor license|Arkansas Contractors Licensing Board|https://labor.arkansas.gov/licensing/arkansas-contractors-licensing-board/|
+TX|Barbering and cosmetology establishment license|Texas Department of Licensing and Regulation|https://www.tdlr.texas.gov/barbering-and-cosmetology/establishments/apply.htm|
+FL|Cosmetology salon license|Florida Department of Business and Professional Regulation|https://www2.myfloridalicense.com/cosmetology/|
+IL|Salon or shop registration|Illinois Department of Financial and Professional Regulation|https://idfpr.illinois.gov/profs/cosmo.html|
+NC|Cosmetic art shop license|North Carolina Board of Cosmetic Art Examiners|https://www.nccosmeticarts.com/|
+VA|Barbershop, salon or spa license|Virginia Department of Professional and Occupational Regulation|https://www.dpor.virginia.gov/Boards/BarberCosmo|The Board for Barbers and Cosmetology licenses
+CO|Barber and cosmetology shop registration|Colorado Division of Professions and Occupations|https://dpo.colorado.gov/BarberCosmetology|
+TN|Cosmetology and barber shop license|Tennessee Department of Commerce and Insurance|https://www.tn.gov/commerce/regboards/cosmo.html|
+NJ|Cosmetology shop license|New Jersey Division of Consumer Affairs|https://www.njconsumeraffairs.gov/cos/Pages/default.aspx|
+SC|Salon license|South Carolina Department of Labor, Licensing and Regulation|https://llr.sc.gov/cosmo/|
+UT|Cosmetology and associated professions license|Utah Division of Professional Licensing|https://commerce.utah.gov/dopl/cosmetology/|
+MD|Beauty salon permit|Maryland Department of Labor|https://labor.maryland.gov/license/cos/|
+CA|Real estate broker license|California Department of Real Estate|https://dre.ca.gov/examinees/requirementsbroker.html|To obtain a real estate broker license
+CA|Real estate salesperson license|California Department of Real Estate|https://dre.ca.gov/examinees/requirementssales.html|To obtain a real estate salesperson license
+TX|Real estate sales agent license|Texas Real Estate Commission|https://www.trec.texas.gov/become-licensed/sales-agent|
+FL|Real estate sales associate or broker license|Florida Department of Business and Professional Regulation|https://www2.myfloridalicense.com/real-estate-commission/|
+WA|Real estate broker license|Washington State Department of Licensing|https://dol.wa.gov/professional-licenses/real-estate-brokers|
+TN|Real estate license|Tennessee Real Estate Commission|https://www.tn.gov/commerce/regboards/trec.html|
+CA|Child care center license|California Department of Social Services|https://www.cdss.ca.gov/inforesources/child-care-licensing/how-to-become-licensed|The Child Care Licensing Program licenses both
+CA|Family child care home license|California Department of Social Services|https://www.cdss.ca.gov/inforesources/child-care-licensing|
+NY|Child care license or registration|New York State Office of Children and Family Services|https://ocfs.ny.gov/programs/childcare/become-a-provider/|
+WA|Child care license|Washington State Department of Children, Youth, and Families|https://www.dcyf.wa.gov/services/early-learning-providers/licensed-provider|If you take care of children regularly
+GA|Child care license|Bright from the Start: Georgia Department of Early Care and Learning|https://www.decal.ga.gov/CCS/BecomeProvider.aspx|
+NC|Child care license|North Carolina Division of Child Development and Early Education|https://ncchildcare.ncdhhs.gov/Provider/Licensing/Getting-a-License|
+OH|Child care license|Ohio Department of Children and Youth|https://childrenandyouth.ohio.gov/for-providers/early-learning-and-education|
+AZ|Child care facility license|Arizona Department of Health Services|https://www.azdhs.gov/licensing/childcare-facilities/index.php|
+TX|Motor vehicle dealer license (GDN)|Texas Department of Motor Vehicles|https://www.txdmv.gov/dealers/licensing/independent-gdn|
+CA|Notary public commission|California Secretary of State|https://www.sos.ca.gov/notary/checklist|
+TX|Notary public commission|Texas Secretary of State|https://www.sos.state.tx.us/statdoc/index.shtml|
+FL|Notary public commission|Florida Department of State|https://dos.fl.gov/sunbiz/other-services/notaries/|Anyone interested in becoming a notary
+PA|Notary public commission|Pennsylvania Department of State|https://www.pa.gov/agencies/dos/programs/notaries|All first-time notaries must pass
+GA|Notary public commission|Georgia Superior Court Clerks' Cooperative Authority|https://www.gsccca.org/learn/projects-programs/notary-system|
+NC|Notary public commission|North Carolina Secretary of State|https://www.sosnc.gov/divisions/notary/become_a_notary|
+CO|Notary public commission|Colorado Secretary of State|https://www.sos.state.co.us/pubs/notary/newNotary.html|
+VA|Notary public commission|Virginia Secretary of the Commonwealth|https://www.commonwealth.virginia.gov/official-documents/notary-commissions/|
+CA|Cottage food registration or permit|California Department of Public Health|https://www.cdph.ca.gov/Programs/CEH/DFDCS/Pages/FDBPrograms/FoodSafetyProgram/CottageFoodOperations.aspx|
+TX|Cottage food production operation|Texas Department of State Health Services|https://www.dshs.texas.gov/retail-food-establishments/texas-cottage-food-production|
+IL|Cottage food operation registration|Illinois Department of Public Health|https://dph.illinois.gov/topics-services/food-safety/cottage-food.html|The law allows cottage food operations
+GA|Cottage food license|Georgia Department of Agriculture|https://agr.georgia.gov/cottage-food|
+OH|Home bakery license|Ohio Department of Agriculture|https://agri.ohio.gov/divisions/food-safety/resources/cottage-foods|
+WA|Cottage food permit|Washington State Department of Agriculture|https://agr.wa.gov/departments/food-safety/food-safety/cottage-food|A Washington state Cottage Foods Permit
+CO|Cottage foods registration|Colorado Department of Public Health and Environment|https://cdphe.colorado.gov/cottage-foods-act|
+AZ|Cottage food registration|Arizona Department of Health Services|https://www.azdhs.gov/preparedness/epidemiology-disease-control/food-safety-environmental-services/cottage-food-program/index.php|
+NJ|Cottage food operator permit|New Jersey Department of Health|https://www.nj.gov/health/ceohs/phfpp/retailfood/cottagefood.shtml|
+MN|Cottage food producer registration|Minnesota Department of Agriculture|https://www.mda.state.mn.us/food-feed/cottage-food-producer-registration|
+MD|Cottage food business|Maryland Department of Health|https://health.maryland.gov/phpa/OEHFP/OFPCHS/Pages/CottageFoods.aspx|
+NYC|Short-term rental registration|New York City Office of Special Enforcement|https://www.nyc.gov/site/specialenforcement/registration-law/registration.page|The law requires short-term rental hosts
+SDG|Short-term residential occupancy license|City of San Diego|https://www.sandiego.gov/treasurer/short-term-residential-occupancy|
+AUS|Short-term rental license|City of Austin|https://www.austintexas.gov/str|
+DEN|Short-term rental license|City and County of Denver|https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Business-Licensing/Business-licenses/Short-term-rentals|If you rent a property to guests
+NSH|Short term rental property permit|Metropolitan Government of Nashville|https://www.nashville.gov/departments/codes/short-term-rentals|In Nashville and Davidson County, the law requires
+SEA|Short-term rental operator license|City of Seattle|https://www.seattle.gov/business-regulations/short-term-rentals|If you operate short-term rentals
+PDX|Accessory short-term rental permit|City of Portland|https://www.portland.gov/ppd/astr-permits|
+BOS|Short-term rental license|City of Boston|https://www.boston.gov/departments/inspectional-services/short-term-rentals|Short-term rentals in Boston need to register
+NYC|Home improvement contractor license|NYC Department of Consumer and Worker Protection|https://www.nyc.gov/site/dca/businesses/license-checklist-home-improvement-contractor.page|
+NYC|Tobacco retail dealer license|NYC Department of Consumer and Worker Protection|https://www.nyc.gov/site/dca/businesses/license-checklist-tobacco-retail-dealer.page|
+CA|Private patrol operator license|California Bureau of Security and Investigative Services|https://www.bsis.ca.gov/industries/ppo.shtml|
+CA|Security guard registration|California Bureau of Security and Investigative Services|https://www.bsis.ca.gov/industries/guard.shtml|
+CA|Processed food registration|California Department of Public Health|https://www.cdph.ca.gov/Programs/CEH/DFDCS/Pages/FDBPrograms/FoodSafetyProgram/ProcessedFoodRegistration.aspx|
+CA|Seller of travel registration|California Department of Justice|https://oag.ca.gov/travel|California requires all sellers of travel
+CA|Weighmaster license|California Department of Food and Agriculture|https://www.cdfa.ca.gov/dms/programs/wm/wm.html|California Business and Professions Code, Division 5
+FL|Vacation rental license|Florida Department of Business and Professional Regulation|https://www2.myfloridalicense.com/hotels-restaurants/licensing/vacation-rentals/|
+FL|Mobile food dispensing vehicle license|Florida Department of Business and Professional Regulation|https://www2.myfloridalicense.com/hotels-restaurants/licensing/mobile-food-dispensing-vehicles-mfdv/|
+# the same, for every state (2026-12-26): home kitchens, food trucks, tobacco, trade names, notaries, home health, tattoo. "~": seen in a search, its site refuses readers
+AK|Home health agency license|Alaska Department of Health|https://health.alaska.gov/en/services/health-care-facilities-licensing-certification-all/home-health-agencies-hhas/|
+AL|Body art practitioner and facility license (tattoo)|Alabama Department of Public Health|https://www.alabamapublichealth.gov/foodsafety/body-art.html|
+AL|Cottage food operation (home kitchen) review|Alabama Department of Public Health|https://www.alabamapublichealth.gov/foodsafety/cottage-food.html|The Cottage Food Law requires
+AL|Notary public commission|Alabama Secretary of State|https://www.sos.alabama.gov/administrative-services/notaries-public|
+AL|Tobacco permit (retail)|Alabama Alcoholic Beverage Control Board|https://alabcboard.gov/licensing-compliance/tobacco-and-nicotine/tobacco-permit|
+AR|Body art establishment and artist license (tattoo)|Arkansas Department of Health|https://healthy.arkansas.gov/programs-services/licensing-military-member-licensure-permits-plan-reviews/cosmetology/body-art-forms/|
+AR|Retail tobacco permit|Arkansas Tobacco Control|https://www.dfa.arkansas.gov/office/arkansas-tobacco-control/retailers/|
+AZ|Tobacco distributor license|Arizona Department of Revenue|https://azdor.gov/business/tobacco-luxury-tax|
+CO|Home care agency license|Colorado Department of Public Health and Environment|https://cdphe.colorado.gov/home-care-agencies|
+DC|Cottage food business registration|DC Health|https://dchealth.dc.gov/publication/cottage-food-businesses|
+DC|Notary public commission|DC Office of the Secretary|https://os.dc.gov/service/notary-commissions|
+DC|Sign permit|DC Department of Buildings|https://dob.dc.gov/service/sign-permit-0|
+DC|Trade name registration (DBA)|DC Department of Licensing and Consumer Protection|https://dlcp.dc.gov/service/trade-name|
+DE|Notary public commission|Delaware Department of State|https://notary.delaware.gov/|
+DE|Tobacco retail license|Delaware Division of Revenue|https://revenue.delaware.gov/frequently-asked-questions/cigarette-and-tobacco-tax-faqs/|Any business that sells cigarettes
+FL|Cottage food operation (home kitchen)|Florida Department of Agriculture and Consumer Services|https://www.fdacs.gov/Business-Services/Food/Food-Establishments/Cottage-Foods|~
+FL|Home health agency license|Florida Agency for Health Care Administration|https://ahca.myflorida.com/health-quality-assurance/bureau-of-health-facility-regulation/laboratory-and-in-home-services/home-health-agencies.html|
+FL|Vacation rental and public lodging license (short-term rental)|Florida Department of Business and Professional Regulation|https://www2.myfloridalicense.com/hotels-restaurants/|
+GA|Body art studio and artist permit (tattoo)|Georgia Department of Public Health|https://dph.georgia.gov/environmental-health/body-art|
+GA|Mobile food unit permit (food truck)|Georgia Department of Public Health|https://dph.georgia.gov/document/document/dph-mobile-food-unit-permit-application-pdf/download|~
+GA|Private home care provider license|Georgia Department of Community Health|https://dch.georgia.gov/divisionsoffices/hfrd/facilities-provider-information/private-home-care-program|
+GA|Real estate salesperson and broker license|Georgia Real Estate Commission|https://grec.state.ga.us/obtaining-a-license/real-estate/|
+GA|Tobacco retailer license|Georgia Department of Revenue|https://dor.georgia.gov/tobacco-retailer|
+GA|Trade name registration (DBA), with the county's Superior Court clerk|State of Georgia|https://georgia.gov/file-dba-doing-business|To operate your business under a name different
+HI|Home care agency license|Hawaii Department of Health|https://health.hawaii.gov/ohca/state-licensing-section/hcal/agencies/|
+HI|Mobile food establishment permit (food truck)|Hawaii Department of Health|https://health.hawaii.gov/san/food-information/|
+HI|Retail tobacco permit|Hawaii Department of Taxation|https://tax.hawaii.gov/forms/a1_b3_2liqtob/|
+HI|Transient accommodations tax license (short-term rental)|Hawaii Department of Taxation|https://tax.hawaii.gov/forms/a1_b2_2tat/|
+IA|Home food processing establishment license|Iowa Department of Inspections, Appeals, and Licensing|https://dial.iowa.gov/licenses/food-establishments-hotels/home-food-processing-establishments|
+IA|Hotel and motel license (lodging)|Iowa Department of Inspections, Appeals, and Licensing|https://dial.iowa.gov/licenses/food-establishments-hotels/hotels-motels|
+IA|Mobile food unit license|Iowa Department of Inspections, Appeals, and Licensing|https://dial.iowa.gov/licenses/food-establishments-hotels/mobile-food-units|
+IA|Tobacco, nicotine and vapor retail permit|Iowa Department of Revenue|https://revenue.iowa.gov/tobacco-vapor|
+ID|Food establishment license (restaurant, mobile food truck)|Central District Health|https://cdh.idaho.gov/community-health/food-establishments/food-fees-forms-and-applications/|
+ID|Home health agency license|Idaho Department of Health and Welfare|https://healthandwelfare.idaho.gov/providers/acute-and-continuing-care/home-health-agencies|
+ID|Notary public commission|Idaho Secretary of State|https://sos.idaho.gov/notary-information/|
+ID|Tobacco and electronic smoking device retail permit|Idaho Department of Health and Welfare|https://healthandwelfare.idaho.gov/providers/idaho-tobacco-project/tobacco-permits-electronic-smoking-device-information|
+IL|Body art establishment registration (tattoo, piercing, permanent makeup)|Illinois Department of Public Health|https://dph.illinois.gov/topics-services/environmental-health-protection/body-art-establishments.html|All establishments providing body art services
+IL|Cottage food operation registration|Illinois Department of Public Health|https://dph.illinois.gov/topics-services/food-safety/cottage-food.html|
+IL|Home health, home services and home nursing agency license|Illinois Department of Public Health|https://dph.illinois.gov/topics-services/health-care-regulation/health-care-facilities/home-health/faq.html|
+IL|Notary public commission|Illinois Secretary of State|https://www.ilsos.gov/departments/index/notary.html|~
+IN|Home health agency license|Indiana Department of Health|https://www.in.gov/health/cshcr/acute-and-continuing-care/home-health-agency-hha-licensing-and-certification-program|To apply for an initial license to operate a home health agency
+IN|Home-based food vendor (cottage food)|Indiana Department of Health|https://www.in.gov/health/food-protection/retail/home-based-and-homestead-vendor/|
+IN|Mobile retail food establishment license (food truck, statewide from January 1, 2027)|Marion County Public Health Department|https://marionhealth.org/programs/environmental-health/food-and-consumer-safety/mobile-licensing/|
+IN|Tattoo and body piercing facility|Indiana Department of Health|https://www.in.gov/health/eph/tattoo-and-body-piercings/|
+IN|Tobacco sales certificate|Indiana Alcohol and Tobacco Commission|https://www.in.gov/atc/tobacco-resources/tobacco-applications-and-forms/|
+KY|Home-based processor registration (cottage food)|Kentucky Department for Public Health|https://www.chfs.ky.gov/agencies/dph/dphps/fsb/Pages/homebasedprocessing.aspx|
+KY|Notary public commission|Kentucky Secretary of State|https://web.sos.ky.gov/notaries/TechRegInfo.aspx|
+KY|Tattoo and body piercing studio and artist registration|Kentucky Department for Public Health|https://www.chfs.ky.gov/agencies/dph/dphps/psb/Pages/tattoopiercing.aspx|Persons engaged in the practice of tattooing
+KY|Tobacco, nicotine or vapor product license|Kentucky Department of Alcoholic Beverage Control|https://abc.ky.gov/newstatic_Info.aspx?static_ID=378&menuid=87|~
+LA|Commercial body art facility and artist registration (tattoo)|Louisiana Department of Health|https://ldh.la.gov/bureau-of-sanitarian-services/commercial-body-art|Each facility engaging in tattooing
+LA|Home health agency license|Louisiana Department of Health|https://ldh.la.gov/health-standards-section/home-health|
+LA|Retail tobacco dealer permit|Louisiana Office of Alcohol and Tobacco Control|https://atc.louisiana.gov/forms/tobacco-downloads/|
+MA|Cigarette, tobacco and vaping retailer license|Massachusetts Department of Revenue|https://www.mass.gov/info-details/cigarette-tobacco-and-vaping-excise-taxes-frequently-asked-questions|~
+MA|Mobile food establishment permit (food truck), from the local board of health|Massachusetts Department of Public Health|https://www.mass.gov/info-details/mobile-food-establishment-questions-and-answers|~
+MA|Notary public commission|Commonwealth of Massachusetts|https://www.mass.gov/becoming-a-notary-public|~
+MA|Residential kitchen (cottage food) permit, from the local board of health|Massachusetts Department of Public Health|https://www.mass.gov/info-details/residential-kitchen-questions-and-answers|~
+MD|Cigarette and tobacco retailer license|Maryland Alcohol, Tobacco, and Cannabis Commission|https://atcc.maryland.gov/licenses-permits/account-types/tobacco-license-types|If you make, sell, store, or distribute tobacco
+MD|Home health agency license|Maryland Office of Health Care Quality|https://health.maryland.gov/ohcq/docs/Applications/APPLICATION_HHA-License-03.18.2026-A.pdf|~
+MD|Massage therapist license|Maryland Board of Massage Therapy Examiners|https://health.maryland.gov/massage/Pages/apply.aspx|
+ME|Notary public commission|Maine Secretary of State|https://www.maine.gov/sos/corporations-commissions/commissions/notaries-public-and-dedimus-justice/notary-public-resources|
+MI|Cottage food operation (home kitchen)|Michigan Department of Agriculture and Rural Development|https://www.michigan.gov/mdard/food-dairy/michigan-cottage-foods-information|~
+MI|Food service license (restaurant, food truck, mobile food unit)|Michigan Department of Agriculture and Rural Development|https://www.michigan.gov/mdard/licensing/food/service|~
+MN|Home care provider license|Minnesota Department of Health|https://www.health.state.mn.us/facilities/regulation/homecare/index.html|State home care providers must hold either
+MO|Cigarette and tobacco products wholesaler license|Missouri Department of Revenue|https://dor.mo.gov/taxation/business/tax-types/tobacco/|
+MO|Home health agency license|Missouri Department of Health and Senior Services|https://health.mo.gov/providers/home-care/home-health-state-licensure|
+MO|Lodging establishment license|Missouri Department of Health and Senior Services|https://health.mo.gov/business-professionals/lodging|
+MO|Notary public commission|Missouri Secretary of State|https://s1.sos.mo.gov/business/notary|
+MS|Cottage food operation|Mississippi State Department of Health|https://msdh.ms.gov/safe-food-water-and-housing/food-safety/food-facilities/cottage-foods|
+MS|Fictitious business name registration (DBA)|Mississippi Secretary of State|https://www.sos.ms.gov/content/documents/pol_res/trade_name_registration/1trade-names-summary.pdf|~
+MS|Notary public commission|Mississippi Secretary of State|https://www.sos.ms.gov/regulation-enforcement/notaries-apostilles/e-notary-registration|
+MS|Retail tobacco permit|Mississippi Department of Revenue|https://www.dor.ms.gov/business/tobacco|
+MT|Assumed business name registration (DBA)|Montana Secretary of State|https://sosmt.gov/business/business-structures/|If you plan to start a sole proprietorship
+MT|Body art establishment license (tattoo)|Montana Department of Public Health and Human Services|https://dphhs.mt.gov/publichealth/EHFS/BodyArt/BodyArt|
+MT|Cottage food operator registration|Montana Department of Public Health and Human Services|https://dphhs.mt.gov/publichealth/EHFS/cottagefoodfarmersmarkets|
+MT|Notary public commission|Montana Secretary of State|https://sosmt.gov/notary/|
+NC|Home processor inspection (cottage food)|North Carolina Department of Agriculture and Consumer Services|https://www.ncagr.gov/divisions/food-drug-protection/food-program/food-drug-food-program-home-processor|
+NC|Tattoo artist permit|North Carolina Department of Health and Human Services|https://ehs.dph.ncdhhs.gov/faf/pti/tattoos.htm|
+ND|Cottage food|North Dakota Health and Human Services|https://www.hhs.nd.gov/health/food-and-lodging/cottage-food|
+ND|Fictitious partnership name certificate (DBA)|North Dakota Secretary of State|https://www.sos.nd.gov/business/business-services/business-structures/partnership|A partnership using a fictitious name
+ND|Home health agency license|North Dakota Health and Human Services|https://www.hhs.nd.gov/health/health-facilities-unit/home-health-agencies|
+ND|Lodging establishment license|North Dakota Health and Human Services|https://www.hhs.nd.gov/health/food-and-lodging/lodging-establishments|
+ND|Mobile food unit license|North Dakota Health and Human Services|https://www.hhs.nd.gov/health/food-and-lodging/food-and-beverage-establishments/mobile-food|
+ND|Retail tobacco license|Office of the North Dakota Attorney General|https://attorneygeneral.nd.gov/licensing-and-gaming/licensing/tobacco/|
+ND|Tattoo and body art establishment license|North Dakota Health and Human Services|https://www.hhs.nd.gov/health/food-and-lodging/tattoo|
+NE|Cigarette wholesale dealer permit and tobacco license|Nebraska Department of Revenue|https://revenue.nebraska.gov/businesses/cigarettes-other-tobacco-products|
+NE|Cottage food registration|Nebraska Department of Agriculture|https://nda.nebraska.gov/fscp/foods/cottagefood|
+NE|Home health agency license|Nebraska Department of Health and Human Services|https://dhhs.ne.gov/licensure/Pages/Home-Health-Agencies.aspx|The service must have a Home Health Agency
+NJ|Body art establishment license (tattoo, piercing), from the local health department|New Jersey Department of Health|https://www.nj.gov/health/ceohs/phfpp/body_art/|
+NJ|Cigarette retail dealer license|New Jersey Division of Taxation|https://www.nj.gov/treasury/taxation/cigarette.shtml|
+NJ|Cottage food operator permit|New Jersey Department of Health|https://www.nj.gov/health/cottagefood/|A Cottage Food Operator
+NJ|Notary public commission|New Jersey Division of Revenue and Enterprise Services|https://www.njportal.com/DOR/Notary/|
+NM|Notary public commission|New Mexico Secretary of State|https://www.sos.nm.gov/notary-and-apostille/|
+NV|Body art establishment and card (tattoo, Clark County)|Southern Nevada Health District|https://www.southernnevadahealthdistrict.org/permits-and-regulations/body-art/|
+NV|Cottage food operation registration (Clark County)|Southern Nevada Health District|https://www.southernnevadahealthdistrict.org/permits-and-regulations/cottage-food-operations/|
+NV|Fictitious firm name certificate (DBA, Clark County)|Clark County Clerk|https://www.clarkcountynv.gov/government/elected_officials/county_clerk/fictitious-firm-name|
+NV|Mobile vendor permit (Clark County)|Southern Nevada Health District|https://www.southernnevadahealthdistrict.org/permits-and-regulations/mobile-vendor-application-process/|
+NV|Notary public commission|Nevada Secretary of State|https://www.nvsos.gov/licensing/notary/step-by-step-guide-to-become-a-notary|
+NV|Retail tobacco dealer license|Nevada Department of Taxation|https://tax.nv.gov/tax-types/cigarette-other-tobacco-products-tax/|
+NY|Tattoo and body piercing studio permit|New York State Department of Health|https://www.health.ny.gov/community/body_art/|The law requires tattoo and body piercing operators
+OH|Home bakery license and cottage food|Ohio Department of Agriculture|https://agri.ohio.gov/divisions/food-safety/resources/cottage-foods|
+OH|Home health agency and nonmedical home health license|Ohio Department of Health|https://odh.ohio.gov/know-our-programs/home-health-licensure/home-health-licensure|
+OH|Notary public commission|Ohio Secretary of State|https://notary.ohiosos.gov/|~
+OH|Tobacco and vapor products distributor license|Ohio Department of Taxation|https://tax.ohio.gov/business/tobacco-tax/vapor-products|~
+OH|Trade name or fictitious name registration (DBA)|Ohio Secretary of State|https://www.ohiosos.gov/assets/534a.pdf|~
+OK|Food truck fire safety inspection|Oklahoma State Fire Marshal|https://oklahoma.gov/fire/plan-reviews/food-trucks.html|All mobile food vendors wishing
+OK|Massage therapist license|Oklahoma State Board of Cosmetology and Barbering|https://oklahoma.gov/cosmo/licenses/massage.html|
+OK|Tattoo and body piercing establishment and artist license|Oklahoma State Department of Health|https://oklahoma.gov/health/services/licensing-inspections/consumer-health-service/licensure/body-piercing-and-tattoo.html|
+OK|Tobacco and vapor products retail license|Oklahoma ABLE Commission|https://oklahoma.gov/able-commission/enforcement/tobacco-and-vape-information.html|
+PA|Body artist certificate (tattoo, piercing) (Philadelphia)|Philadelphia Department of Public Health|https://www.phila.gov/services/permits-violations-licenses/get-a-certificate/body-artists/|
+PA|Cigarette and tobacco products dealer license|Pennsylvania Department of Revenue|https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/tobacco-products/cigarette-tax|
+PA|Home care agency and registry license|Pennsylvania Department of Health|https://www.pa.gov/agencies/health/facilities/out-patient-healthcare-facilities/home-care|
+PA|Home health agency license|Pennsylvania Department of Health|https://www.pa.gov/agencies/health/facilities/out-patient-healthcare-facilities/home-health|
+PA|Mobile food facility license (food truck)|Pennsylvania Department of Agriculture|https://www.pa.gov/agencies/pda/food/food-safety/retail-food/fairs-and-other-temporary-events|
+RI|Cigarette and tobacco dealer license|Rhode Island Division of Taxation|https://tax.ri.gov/tax-sections/sales-excise-taxes/cigarette-tax|
+RI|Cottage food manufacture registration|Rhode Island Department of Health|https://health.ri.gov/food-safety/cottage-foods|
+RI|Home care provider license|Rhode Island Department of Health|https://health.ri.gov/home-care-providers|
+RI|Mobile food service license|Rhode Island Department of Health|https://health.ri.gov/food-safety/mobile-food-service-businesses|As part of the DBR registration process
+RI|Notary public commission|Rhode Island Department of State|https://www.sos.ri.gov/Divisions/NotaryPublic|
+RI|Real estate salesperson and broker license|Rhode Island Department of Business Regulation|https://dbr.ri.gov/real-estate-and-commercial-licensing/real-estate|
+RI|Sales tax permit (permit to make sales at retail)|Rhode Island Division of Taxation|https://tax.ri.gov/tax-sections/sales-excise-taxes/sales-use-tax|
+SC|Home health agency and in-home care provider license|South Carolina Department of Public Health|https://dph.sc.gov/professionals/healthcare-quality/licensed-facilities-professionals/home-health-agencies|
+SC|Home-based food production (cottage food)|South Carolina Department of Agriculture|https://agriculture.sc.gov/wp-content/uploads/2025/07/SCHome-basedFoodProductionLawBook2025_digital.pdf|~
+SC|In-home care provider license|South Carolina Department of Public Health|https://dph.sc.gov/professionals/healthcare-quality/licensed-facilities-professionals/home-care-providers|
+SC|Notary public commission|South Carolina Secretary of State|https://sos.sc.gov/services-and-filings/notaries|
+SC|Tattoo facility license|South Carolina Department of Public Health|https://dph.sc.gov/professionals/healthcare-quality/licensed-facilities-professionals/tattoo-facilities|
+SC|Tobacco retailer information and retail license|South Carolina Department of Revenue|https://dor.sc.gov/tax-index/nicotine-tobacco-taxes/tobacco-retailer-information|
+SD|DBA registration (fictitious business name)|South Dakota Secretary of State|https://sdsos.gov/business-services/corporations/contact.aspx|
+SD|Home health agency license|South Dakota Department of Health|https://doh.sd.gov/healthcare-professionals/health-facility-licensure/facility-types/home-health-agencies-hha/|
+SD|Mobile food service license|South Dakota Department of Health|https://doh.sd.gov/topics/food-lodging-safety/licensure-codes/mobile-food-service/|
+SD|Notary public commission|South Dakota Secretary of State|https://sdsos.gov/general-services/notary-public/default.aspx|
+SD|Tobacco and nicotine retailer registration|South Dakota Department of Revenue|https://dor.sd.gov/businesses/taxes/cigarette-tobacco-nicotine-products/|
+TN|Mobile food establishment permit (food truck)|Tennessee Department of Agriculture|https://www.tn.gov/agriculture/consumers/food-safety/ag-businesses-retail-food-establishments/mobile-food.html|
+TX|Cigarette, cigar and tobacco products retailer permit|Texas Comptroller of Public Accounts|https://comptroller.texas.gov/taxes/tobacco/tobacco-retailer-permit.php|~
+TX|Home and community support services agency license (home health, HCSSA)|Texas Health and Human Services|https://www.hhs.texas.gov/providers/long-term-care-providers/home-community-support-services-agencies-hcssa/how-become-a-licensed-hcssa-provider|New home health and hospice providers
+TX|Tattoo and body piercing studio license|Texas Department of State Health Services|https://www.dshs.texas.gov/tattoo-body-piercing-studios|
+UT|Cottage food production registration|Utah Department of Agriculture and Food|https://ag.utah.gov/regulatory-services/cottage-food-production/|
+UT|DBA registration|Utah Division of Corporations|https://commerce.utah.gov/corporations/business-entities/dba/|
+UT|Mobile food business permit (Salt Lake County)|Salt Lake County Health Department|https://www.saltlakecounty.gov/health/food-protection/permits/mobile/|
+UT|Notary public commission|Office of the Lieutenant Governor of Utah|https://notary.utah.gov/|
+VA|Home care organization license|Virginia Department of Health|https://www.vdh.virginia.gov/licensure-and-certification/home-care-organization-hco-licensure/|
+VA|Mobile food unit permit|Virginia Department of Health|https://www.vdh.virginia.gov/environmental-health/mobile-food-units/|
+VA|Retail tobacco and nicotine permit|Virginia Alcoholic Beverage Control Authority|https://www.abc.virginia.gov/licenses/tobacco-permits|
+VT|Assumed business name registration (DBA)|Vermont Secretary of State|https://sos.vermont.gov/business-services/business-filings/assumed-name|
+VT|Commercial caterer license (food truck, push cart, takeout)|Vermont Department of Health|https://www.healthvermont.gov/environment/food-lodging-program/retail-food-service-establishments|If you prepare and sell food from a push cart
+VT|Home bakery and home caterer license|Vermont Department of Health|https://www.healthvermont.gov/environment/food-lodging-program/home-based-food-licenses-and-exemptions|You will need a home-based food license
+VT|Lodging license (short-term rental, bed and breakfast)|Vermont Department of Health|https://www.healthvermont.gov/environment/food-lodging-program|
+VT|Restaurant license|Vermont Department of Health|https://www.healthvermont.gov/environment/food-lodging-program/retail-food-service-establishments|You will need a retail food license if
+VT|Tobacco license|Vermont Department of Liquor and Lottery|https://liquorcontrol.vermont.gov/tobacco-licenses|A Tobacco license allows
+WA|Home care agency license|Washington State Department of Health|https://doh.wa.gov/licenses-permits-and-certificates/facilities-z/home-care-agencies/license-requirements|
+WA|Home health agency license|Washington State Department of Health|https://doh.wa.gov/licenses-permits-and-certificates/facilities-z/home-health-agencies/license-requirements|
+WA|Liquor license (restaurant, grocery, bar)|Washington State Liquor and Cannabis Board|https://lcb.wa.gov/licensing/apply-liquor-license|
+WA|Tattoo, body piercing, body art and permanent cosmetics license|Washington State Department of Licensing|https://dol.wa.gov/professional-licenses/tattoos-body-piercing-body-art-and-permanent-cosmetics|
+WI|Cigarette, tobacco and electronic vaping device retail license|Wisconsin Department of Revenue|https://www.revenue.wi.gov/Pages/Businesses/Tobacco.aspx|
+WI|Home bakers and homemade baked goods|Wisconsin Department of Agriculture, Trade and Consumer Protection|https://datcp.wi.gov/Pages/Licenses_Permits/HomeBakers.aspx|
+WV|Cottage food vendor permit, for potentially hazardous foods|West Virginia Department of Agriculture|https://agriculture.wv.gov/divisions/regulatory-and-environmental-affairs/potentially-hazardous-cottage-foods/|All potentially hazardous cottage food vendors must
+WY|Electrician and electrical contractor license|Wyoming Department of Fire Prevention and Electrical Safety|https://wsfm.wyo.gov/electrical-safety/licensing|
+WY|Home health agency license|Wyoming Department of Health|https://health.wyo.gov/aging/hls/facility-types/home-health-agency-wyoming-licensure-information/|
+AL:Birmingham|Mobile food vendor permit (food truck)|City of Birmingham|https://www.birminghamal.gov/government/city-departments/department-transportation/operating-food-truck/mobile-food-vendor-permit-application|
+AL|Insurance producer license (agent)|Alabama Department of Insurance|https://aldoi.gov/Licensing/ProducerReq.aspx|
+AR:Little Rock|On-premises sign permit|City of Little Rock|https://www.littlerock.gov/media/17738/on-premises-sign-appl.pdf|~
+AZ|Trade name registration (DBA)|Arizona Secretary of State|https://azsos.gov/sites/default/files/docs/bsd_TRADE_NAME-TRADEMARK_handbook_v6_05312024.pdf|~
+BOS|Food truck permit|City of Boston|https://www.boston.gov/departments/small-business-development/how-get-food-truck-permit|
+CHI|Sidewalk sign permit|Business Affairs and Consumer Protection|https://www.chicago.gov/city/en/depts/bacp/supp_info/sidewalksigns.html|~
+CHI|Sign permit|Chicago Department of Buildings|https://www.chicago.gov/city/en/depts/bldgs/provdrs/permits/svcs/sign-permits.html|~
+COL|Short-term rental permit|City of Columbus|https://www.columbus.gov/Business-Development/Get-a-Permit/Get-a-Short-Term-Rental-Permit|
+CT:Hartford|Sign permit|City of Hartford|https://www.hartfordct.gov/Government/Departments/DDS/DDS-Services/Apply-for-a-Sign-Permit|~
+DAL|Sign permit|City of Dallas|https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Signs.aspx|
+GA|Conditioned air contractor license (HVAC)|Georgia State Board of Conditioned Air Contractors|https://sos.ga.gov/georgia-state-board-conditioned-air-contractors|~
+GA|Electrical contractor license|Georgia State Construction Industry Licensing Board|https://rules.sos.ga.gov/gac/121-3|~
+HNL|Short-term rental registration|City and County of Honolulu|https://www.honolulu.gov/dpp/permitting/str/|
+HNL|Sign permit|City and County of Honolulu|https://www.honolulu.gov/dpp/permitting/building-permits-home/permit-sign-permit/|
+HOU|Lodging facility permit|City of Houston|https://www.houstonpermittingcenter.org/hpwcode1117|
+HOU|Mobile food unit medallion (food truck)|City of Houston|https://www.houstonpermittingcenter.org/hhd1008|
+HOU|On-premises business sign permit|City of Houston|https://www.houstonpermittingcenter.org/hpwcode1112|
+IND|Sign permit|City of Indianapolis|https://www.indy.gov/activity/signs-and-advertising-permits|~
+KY|Electrical contractor and electrician license|Kentucky Department of Housing, Buildings and Construction|https://dhbc.ky.gov/new_docs.aspx?cat=150|~
+KY|HVAC master contractor and journeyman license|Kentucky Department of Housing, Buildings and Construction|https://dhbc.ky.gov/new_docs.aspx?cat=150|~
+LAC|Body art facility permit and practitioner registration (tattoo)|Los Angeles County Department of Public Health|https://www.publichealth.lacounty.gov/Eh/business/body-art.htm|~
+MD|Trade name application (DBA)|Maryland Department of Assessments and Taxation|https://dat.maryland.gov/SDAT%20Forms/nameappl.pdf|~
+MIA|Sign permit|City of Miami|https://www.miami.gov/Business-Licenses/City-of-Miami-Sign-Code|
+MKE|Food truck license (food peddler)|City of Milwaukee|https://city.milwaukee.gov/cityclerk/license/foodtrucks|
+MN|Certificate of assumed name (DBA)|Minnesota Secretary of State|https://www.sos.mn.gov/media/1373/assumednameregistration.pdf|~
+MS:Jackson|Sign license|City of Jackson|https://jacksonms.gov/government/city-departments/planning-and-development/office-of-economic-development/business-licensing/signs-licensing/|
+NE|Trade name registration (DBA)|Nebraska Secretary of State|https://sos.nebraska.gov/sites/default/files/doc/business-services/Corporations/Forms/ApplicationforTradeName.pdf|~
+NH:Manchester|Mobile food unit license (food truck)|City of Manchester|https://www.manchesternh.gov/Departments/Health/Environmental-Health/Food-Protection/Mobile-Food-Units|
+NOLA|Short-term rental permit|City of New Orleans|https://nola.gov/next/short-term-rental-administration/topics/overview-of-short-term-rentals-in-new-orleans/|
+NOLA|Sign permit|City of New Orleans|https://nola.gov/sign-permit/|
+NSH|Short-term rental property permit|Metro Nashville|https://www.nashville.gov/departments/codes/short-term-rentals/apply-short-term-rental-property-permit|
+NSH|Sign permit|Metro Nashville|https://www.nashville.gov/departments/codes/construction-and-permits/sign-permit-process|
+OKC|Sign permit|City of Oklahoma City|https://www.okc.gov/Services/Permits/Sign-Permits|
+ORL|Mobile food truck fire inspection|City of Orlando|https://www.orlando.gov/Public-Safety/OFD/Apply-for-a-Mobile-Food-Truck-Fire-Inspection|
+PDX|Sign and awning permit|City of Portland|https://www.portland.gov/ppd/sign-permits|
+PHX|Sign permit|City of Phoenix|https://www.phoenix.gov/administration/departments/pdd/commercial-multifamily-building/commercial-plan-reviews-permits/signs.html|
+RIC|Short-term rental permit|City of Richmond|https://rva.gov/planning-development-review/short-term-rentals|
+RI|Trade name registration (DBA)|Rhode Island Department of State|https://www.sos.ri.gov/divisions/business-services/ri-trade-names/register-trade-name|~
+SAT|Short-term rental permit|City of San Antonio|https://www.sa.gov/Directory/Departments/DSD/STR|
+SC:Charleston|Mobile food vendor permit (food truck)|City of Charleston|https://www.charleston-sc.gov/1969/Mobile-Food-Vendors|
+SC:Charleston|Short-term rental permit|City of Charleston|https://www.charleston-sc.gov/2315/Short-Term-Rental-Permit-Information|
+SC:Charleston|Sign permit|City of Charleston|https://charleston-sc.gov/DocumentCenter/View/1323/Sign-Approval-Application|~
+SD:Sioux Falls|Mobile food vendor and peddler license (food truck)|City of Sioux Falls|https://www.siouxfalls.gov/business-permits/permits-licenses-inspections/licensing/peddler-mobile-food|
+SD:Sioux Falls|Sign permit|City of Sioux Falls|https://www.siouxfalls.gov/business-permits/permits-licenses-inspections/permits/signs|
+SEA|Sign, awning and billboard permit|City of Seattle|https://www.seattle.gov/construction-and-inspections/permits/permits-we-issue-(a-z)/sign-awning-and-billboard-permit|
+STL|Itinerant vendor business license|City of St. Louis|https://www.stlouis-mo.gov/government/departments/license/business-license-info/Vendor-Itinerant-Business-License-Process.cfm|
+TPA|Commercial sign permit|City of Tampa|https://www.tampa.gov/construction-services/commercial-permits/signs|
+VA|Tradesman license (electrician, plumber, HVAC, gas fitter)|Virginia Department of Professional and Occupational Regulation|https://www.dpor.virginia.gov/Boards/Tradesmen|~
+WA|Trade name registration (DBA)|Washington State Department of Revenue|https://dor.wa.gov/sites/default/files/2022-03/700128_0.pdf|~
+WY|Trade name registration (DBA)|Wyoming Secretary of State|https://sos.wyo.gov/forms/business/tn/tn-registrationapplication.pdf|~
+CA|Massage therapist and massage practitioner certification (CAMTC)|California Massage Therapy Council|https://www.camtc.org|~
+AL:Birmingham|Food establishment permit (restaurant)|Jefferson County Department of Health|https://www.jcdh.org/SitePages/Programs-Services/EnvironmentalHealth/FoodProtection/FoodProt.aspx|~
+CT|Food service license, from the town's health department|Connecticut Department of Public Health|https://portal.ct.gov/DPH/Food-Protection-Program/Food-Service-Licensing|Contact the local health department
+CT:Hartford|Food service establishment license|City of Hartford|https://www.hartfordct.gov/Government/Departments/HHS/HHS-Services/HHS-Licenses-Forms/Food-Licensing|~
+CT:Hartford|Salon, barber and cosmetology license|City of Hartford|https://www.hartfordct.gov/Government/Departments/HHS/HHS-Services/Salon|~
+CT:Hartford|Mobile vendor license (food truck)|City of Hartford|https://www.hartfordct.gov/Government/Departments/DDS/DDS-Services/Apply-to-be-a-Mobile-Vendor|~
+IN:Indianapolis|Retail food establishment license (restaurant)|Marion County Public Health Department|https://marionhealth.org/programs/environmental-health/food-and-consumer-safety/licensing/|We license and inspect retail
+KY|Retail food establishment permit (restaurant, food store)|Kentucky Department for Public Health|https://www.chfs.ky.gov/agencies/dph/dphps/fsb/Pages/retailfoodprogram.aspx|Permits for restaurants and grocery stores
+MD:Baltimore|Food service facility license (restaurant)|Baltimore City Health Department|https://www.baltimorecity.gov/health/our-work/environmental-health/food-facilities|~
+MD:Baltimore|Tattoo establishment license|Baltimore City Health Department|https://www.baltimorecity.gov/health/our-work/environmental-health/plan-review|~
+MO:Kansas City|Food establishment permit (restaurant)|Kansas City Health Department|https://kcmo.gov/home/showpublisheddocument/1043/636956060117600000|~
+NJ|Retail food establishment license, from the town's health department|New Jersey Department of Health|https://www.nj.gov/health/ceohs/phfpp/retailfood/|
+ND|Food service license (restaurant)|North Dakota Health and Human Services|https://www.hhs.nd.gov/health/food-and-lodging/food-and-beverage-establishments/retail-food-service|Submit the license application
+VA|Food establishment permit (restaurant)|Virginia Department of Health|https://www.vdh.virginia.gov/environmental-health/food-safety-in-virginia/foodapplication/|The Food Establishment Permit will be issued
+WI:Milwaukee|Food dealer license (restaurant, food store)|City of Milwaukee License Division|https://city.milwaukee.gov/foodlicense|~
+WV:Charleston|Permit to operate a food establishment (restaurant)|Kanawha-Charleston Health Department|https://kchd.wv.gov/environmental/Pages/Permit-to-Operate.aspx|~
+WV|Mobile food establishment permit (food truck)|West Virginia Office of Environmental Health Services|https://oehs.wvdhhr.org/phs|~
+IN|Assumed business name filing (DBA)|Indiana Secretary of State|https://faqs.in.gov/hc/en-us/articles/115005053207-How-do-I-file-an-Assumed-Business-Name-DBA|~
+KY|Certificate of assumed name (DBA)|Kentucky Secretary of State|https://www.sos.ky.gov/bus/business-filings/Pages/default.aspx|File a certificate of assumed name
+ID|Assumed business name registration (DBA)|Idaho Secretary of State|https://sos.idaho.gov/business-services-resources/business-entities-assumed-business-names-faq/|~
+AR|Fictitious name registration (DBA)|Arkansas Secretary of State|https://www.sos.arkansas.gov/uploads/bcs/DBA_Handbook_-_Updated_2026.pdf|~
+NY|Home processor registration (cottage food)|New York State Department of Agriculture and Markets|https://agriculture.ny.gov/food-safety/home-processing|~
+VA|Home food processing operation permit (cottage food)|Virginia Department of Agriculture and Consumer Services|https://www.vdacs.virginia.gov/pdf/homefdapplication.pdf|~
+ME|Home food license (cottage food)|Maine Department of Agriculture, Conservation and Forestry|https://www.maine.gov/dacf/qar/permits_and_licenses/documents/home-license-101.pdf|~
+NM|Home-based food processor permit (cottage food)|New Mexico Environment Department|https://www.env.nm.gov/foodprogram/home-based-food-processor/|~
+DE|Cottage food establishment registration|Delaware Division of Public Health|https://dhss.delaware.gov/wp-content/uploads/sites/10/dph/pdf/cfeapp.pdf|~
+KS|Retail cigarette and e-cigarette dealer's license (tobacco)|Kansas Department of Revenue|https://www.ksrevenue.gov/bustaxtypescig.html|A retail counter cigarette license is required
+ME|Retail tobacco sales license|Maine Department of Health and Human Services|https://www.maine.gov/dafs/ocp/sites/maine.gov.dafs.ocp/files/inline-files/Maine%20Retail%20Tobacco%20Application%2010.17.22_0.pdf|~
+UT|Tobacco, cigarette and e-cigarette license|Utah State Tax Commission|https://tax.utah.gov/business/other-taxes/tobacco/licensing/|~
+TN|Tobacco license|Tennessee Department of Revenue|https://revenue.support.tn.gov/hc/en-us/articles/360057761132-TOB-1-How-to-Obtain-Tobacco-License|~
+SC|Resident insurance producer license (agent)|South Carolina Department of Insurance|https://doi.sc.gov/506/Resident-Producer|~
+KY|Resident insurance agent license (producer)|Kentucky Department of Insurance|https://insurance.ky.gov/ppc/Documents/CHECKLIST%20apply%20for%20a%20license%20(1).pdf|~
+GA|Resident insurance agent license|Georgia Office of the Commissioner of Insurance|https://oci.georgia.gov/agents-agency-licensing/agent-licensing-renewals|~
+WA|Insurance producer license (agent)|Washington State Office of the Insurance Commissioner|https://www.insurance.wa.gov/producers-adjusters/licensing/get-licensed/producer-license-full-and-limited-lines|A producer is a person who is licensed to sell
+ME|Insurance producer license (agent)|Maine Bureau of Insurance|https://www.maine.gov/pfr/insurance/frequently-asked-questions/producers|~
+MA|Individual insurance producer license (agent)|Massachusetts Division of Insurance|https://www.mass.gov/info-details/individual-insurance-producer|~

@@ -1,0 +1,20 @@
+{
+ "built": "2026-12-26",
+ "what": "One press of the fill button on portals nobody has seen (scripts/fill-gym.mjs). A wrong answer fails the check; what isn't placed is listed on the page to copy.",
+ "business": {
+  "pages": 363,
+  "asked": 1383,
+  "placed_right_pct": 85.5,
+  "wrong": 0,
+  "left_to_copy_pct": 14.5,
+  "seconds_a_page": 0.1
+ },
+ "visas": {
+  "pages": 120,
+  "asked": 2278,
+  "placed_right_pct": 100,
+  "wrong": 0,
+  "left_to_copy_pct": 0,
+  "seconds_a_page": 0.1
+ }
+}

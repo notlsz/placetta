@@ -238,8 +238,6 @@ export const VERIFY_BLOCKED: Record<string, string> = {
   "visa-ag-evisa": "immigration.gov.ag names the \"Electronic Visa Process\" only as a menu item; the page it links builds its text in script",
   "visa-bf-short-stay": "the contacts page read on 2026-12-05 is a menu; the short-stay visa page names no online application in text this reader gets",
   "ca-prop65": "OEHHA's and p65warnings.ca.gov's pages build their text in script (curl gets an empty shell) and leginfo.legislature.ca.gov answered 403; the 10-employee threshold also isn't asked by the intake",
-  "dekalb-plan-review": "dekalbpublichealth.com refused the read on 2026-10-23; Georgia's food rules (dph.georgia.gov) say the county board of health reviews the plans",
-  "dekalb-food-permit": "dekalbpublichealth.com refused the read on 2026-10-23; Georgia's food rules (dph.georgia.gov) say the county board of health issues the permit",
   "ca-on-food-handler": "ontario.ca/laws builds the regulation's text in script",
   "ca-van-business-licence": "vancouver.ca answered 403",
   "ca-qc-qst": "revenuquebec.ca answered 403",
