@@ -17124,3 +17124,21 @@ What was done: one rule says whether a form is a place's (`appliesAt`: its code,
 own), and the plans, Odelia's search and the box all use it.
 Rule: a rule the code already has is called, never written again beside it. And read all of what a page shows, to the last line: the
 first answer was right in every picture.
+
+## 2026-12-27: a line that asks for the ZIP took an address without one (found by the autonomy builder, item 112)
+
+**What happened.** "Location Address, City, State, Zip", "Address of Establishment; Suite; Zip Code" and the other lines
+that name the address's parts were filled with the store's one address string, whatever it held. A store saved as "41-28 Main
+St, Flushing, NY" (no ZIP), or one abroad, put that on a line that asks for a ZIP and a US state, marked "From Stores", so it
+read as done and went to approval short of a part.
+
+**The cause.** A premises line was read as "an address" or "not an address"; nothing compared the parts it names with the
+parts the record has. The first fix this run then went the other way and wrote only the parts named ("Flushing 11355" for
+"city + zip"), which dropped the state from 46 lines the form's own page shows whole (`npm run test:answers` failed on them).
+
+**The guards.** `src/addressAsked.ts` reads the parts a line names; a line naming a ZIP, a state or a county the record can't
+give is held, a line that takes a province or a postal code takes an address abroad as it is. `npm run test:agent`, "The
+store's address in the parts the line asks for", and `npm run test:answers` on every library line.
+
+**Rule.** A line is filled only with every part it names, and with nothing the record's address loses: a box that asks for
+fewer parts still takes the whole address, and a part the record lacks holds the line for a person.

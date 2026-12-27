@@ -125,7 +125,7 @@
  "cc-business-license.business_name": "Business Name = Legal Name | Sign Name",
  "cc-business-license.dba": "Doing Business As = Sign Name",
  "cc-business-license.fictitious_firm_name": "Fictitious Firm Name = Sign Name",
- "cc-business-license.location_address": "Business Location Address Line 1, Line 2, City, State, Zip Code, Country = 100 Main St, City, ST ZIP",
+ "cc-business-license.location_address": "Business Location Address Line 1, Line 2, City, State, Zip Code, Country = 100 Main St, City, ST ZIP, USA",
  "cc-business-license.mailing_address": "Mailing Address (If same as location, indicate \"location\") = 100 Main St, City, ST ZIP",
  "cc-business-license.naics": "NAICS Code = 722515",
  "chi-building.property_address": "Property address = 100 Main St, City, ST ZIP",
