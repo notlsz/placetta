@@ -43,6 +43,7 @@ site/where.txt
 site/flag.js
 site/desk.js
 site/desk-pdf.js
+site/any.js
 dist-single/
 leads/
 .claude/worktrees/
@@ -81,3 +82,4 @@ supabase/functions/i18n/catalog.json
 .wrangler/
 dist-extension/
 forms-fresh.json
+forms-links.json

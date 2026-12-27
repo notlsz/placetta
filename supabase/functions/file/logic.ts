@@ -18,6 +18,7 @@ export type LogEntry = { at?: string; en: string; zh: string; kind: string; ref?
 export type Payload = {
   official?: string;
   form?: Bi;
+  source?: { label?: string; url?: string };        // the agency's page the application was prepared from
   fields?: { id?: string; label: Bi; value: string }[];
   checklist?: { label: Bi; state: string; doc?: string }[];
   attachments?: { name: string; path: string }[];
@@ -922,7 +923,9 @@ export const sentByYou = (e: Pick<LogEntry, "kind" | "ref"> | undefined): boolea
 
 /** Where the business sends a form itself, in the order the agency's page gives the ways: its site, email, fax, mail. */
 export function waysToSend(d: Dest | undefined, p: Payload): { en: string[]; zh: string[]; link: string | null } {
-  if (!d) return { en: [], zh: [], link: null };
+  // no destination of its own (a filing a specialist sends by hand, or a licence from outside the forms library): the
+  // agency's page it was prepared from, so the owner who sends it is never left without an address
+  if (!d) { const at = /^https:\/\/[^\s]+$/.test(p.source?.url ?? "") ? p.source!.url! : null; return at ? { en: [`On the agency's page: ${at}`], zh: [`在机构页面：${at}`], link: at } : { en: [], zh: [], link: null }; }
   const site = d.portalUrl ?? (d.portal ? `https://${d.portal}${d.tenant ?? ""}` : null);
   const m = mailTo(d, p), fax = faxTo(d, p);
   const addr = m ? [m.name, m.line1, m.line2, `${m.city}, ${m.state} ${m.zip}`].filter(Boolean).join(", ") : "";

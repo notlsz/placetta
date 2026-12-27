@@ -255,7 +255,7 @@
 "mi-pc-form": {"s":"typed","f":"esign","p":"portal","site":"mibusinessregistry.lara.state.mi.us","src":"https://www.michigan.gov/lara/bureau-list/cscl/corps","chk":"2026-12-04"},
 "mi-pllc-form": {"s":"typed","f":"esign","p":"portal","site":"mibusinessregistry.lara.state.mi.us","src":"https://www.michigan.gov/lara/bureau-list/cscl/corps","chk":"2026-12-04"},
 "mi-sales": {"s":"typed","f":"esign","p":"none","site":"mto.treasury.michigan.gov","src":"https://www.michigan.gov/taxes/business-taxes/new-biz","chk":"2026-10-28"},
-"mi-uia": {"s":"typed","f":"esign","p":"none","site":"milogintp.michigan.gov","src":"https://www.michigan.gov/en/leo/bureaus-agencies/uia/employers","chk":"2026-10-28"},
+"mi-uia": {"s":"typed","f":"esign","p":"none","site":"michigan.gov","src":"https://www.michigan.gov/en/leo/bureaus-agencies/uia/employers","chk":"2026-10-28"},
 "mi-withholding": {"s":"typed","f":"esign","p":"none","site":"mto.treasury.michigan.gov","src":"https://www.michigan.gov/taxes/business-taxes/new-biz","chk":"2026-10-28"},
 "mia-btr": {"s":"typed","f":"esign","p":"invoice","site":"us.openforms.com","src":"https://www.miami.gov/Business/Business-Tax-Receipt-BTR","chk":"2026-10-18"},
 "mia-cu": {"s":"typed","f":"esign","p":"invoice","site":"apps.miami.gov","src":"https://www.miami.gov/Business-Licenses/Business-Licensing/Get-a-Certificate-of-Use-CU","chk":"2026-10-18"},

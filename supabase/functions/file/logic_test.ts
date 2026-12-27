@@ -828,6 +828,10 @@ Deno.test("I'll send it now: only while a specialist has it and nobody has start
   assert(!h({ agent_log: [...glove, { en: "", zh: "", kind: "as_agent", at: "2026-12-26T18:06:00Z" }] as Filing["agent_log"] }), "sent as their agent");
   assert(!h({ agent_log: [] }));
   // the packet says it was their choice, in both languages, and never that Placetta couldn't
-  const p = handoffPacket(filing({}, { channel: "team", agent_state: "handoff", agent_log: glove }), undefined, MINE);
+  const page = "https://www.phila.gov/services/permits-violations-licenses/get-a-license/";
+  const p = handoffPacket(filing({ source: { label: "phila.gov", url: page } }, { channel: "team", agent_state: "handoff", agent_log: glove }), undefined, MINE);
   assert(p.en.includes(MINE.en) && p.zh.includes(MINE.zh), "why, in their words");
+  // 849 forms had no destination of their own here, so the owner's card opened nothing and the packet said to ask the office
+  assert(p.link === page && p.en.includes(page) && p.lines.some((l) => l.includes(page)) && !p.lines.some((l) => /Ask the agency's office/.test(l)), "and the agency's page to send it on");
+  assert(handoffPacket(filing({ source: { url: "http://x.gov/a" } }), undefined, MINE).link === null && handoffPacket(filing({ source: { url: "javascript:alert(1)" } }), undefined, MINE).link === null, "only ever an https page");
 });

@@ -870,6 +870,8 @@ function FinishStep({ f }: { f: NonNullable<ReturnType<typeof useApp>["cloud"]>[
   // the browser is theirs because they asked for it (Take control): Hand back, not "I've done it"
   const control = ask?.kind === "need_person" && ask.ref === "control";
   const app = useApp().ws.apps.find(x => x.id === f.app_id);
+  // theirs to send: the site itself where it is filed, not the page that tells about it
+  const off = yours && app?.official ? formById(app.official) : undefined, site = off && (off.method === "online" || off.method === "portal") && /^https:/.test(off.url) ? off.url : f.handoff_url;
   const sent = <div className="sent-it">
     <input type="text" className="inp sm" maxLength={60} value={conf} onChange={e => setConf(e.target.value)} disabled={busy}
       placeholder={zh ? "机构确认号" : "Confirmation number"} aria-label={zh ? "机构确认号（如有）" : "Agency confirmation number (if any)"} />
@@ -884,7 +886,7 @@ function FinishStep({ f }: { f: NonNullable<ReturnType<typeof useApp>["cloud"]>[
       <div className="m-btns">
         {f.handoff_url && (live || control)
           ? <button type="button" className={live && !control ? "pill ink sm" : "pill quiet sm"} onClick={() => setPane(true)}>{control ? (zh ? "打开浏览器" : "Open browser") : zh ? "打开这一步" : "Open the step"}</button>
-          : f.handoff_url && <a className="pill quiet sm" href={f.handoff_url} target="_blank" rel="noopener noreferrer">{yours ? (zh ? "打开机构网站" : "Open the agency's site") : zh ? "打开" : "Open"}<I.ext /></a>}
+          : site && <a className="pill quiet sm" href={site} target="_blank" rel="noopener noreferrer">{yours ? (zh ? "打开机构网站" : "Open the agency's site") : zh ? "打开" : "Open"}<I.ext /></a>}
         {!cloud?.owner
           // Carrying on, uploading the signed copy and sending again are an owner's; the file function refuses members.
           ? <span className="note">{zh ? "需要工作区所有者完成这一步。" : "An owner of this workspace finishes this step."}</span>
