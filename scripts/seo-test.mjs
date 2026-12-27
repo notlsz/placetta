@@ -802,6 +802,9 @@ group("the first screen is one picture, one line and one box", () => {
   check("the box is white with a dark button", /\.sg-f\{[^}]*background:#fff/.test(sheet) && /\.sg-f button\{[^}]*background:#0F0E0D;color:#fff/.test(sheet));
   check("the lights come on by themselves, and stand lit where less motion is asked for", /@keyframes sgShop/.test(sheet) && /prefers-reduced-motion:reduce\)\{\.sg-d\{display:none\}/.test(sheet));
   check("the film is cut for a phone where the sheet lays it (scripts/art/street/cut.sh)", (() => { const [, W, H, w, h, x] = read("scripts/art/street/cut.sh").match(/scale=(\d+):(\d+):flags=lanczos,crop=(\d+):(\d+):(\d+):0/) ?? [], of = (a, b) => +(+a / +b * 100).toFixed(3); return !!w && sheet.includes(`.sg-v video{inset:0 auto auto ${of(x, W)}%;width:${of(w, W)}%;height:${of(h, H)}%}`); })());
+  // no model redraws a film of ours (docs/LESSONS.md, 2026-12-26, "it looks ai generated rn"): the street is laid together from its own frames, lit and unlit in one colour, with grain over both
+  { const at = "scripts/art/street/", steps = ["street.py", "clean.py", "stack.py", "sharp.py", "dark.py", "grade.py"].map(f => read(at + f).replace(/"""[\s\S]*?"""/g, "").replace(/#.*$/gm, "")), how = read(at + "README.md");
+    check("the street is drawn from its own film", !steps.some(c => /esrgan|gfpgan|codeformer|waifu|swinir|torch|onnx|diffus|dnn_superres/i.test(c)) && /stack\.py master\.mp4 master-plate\.png plate2x\.png/.test(how) && /from grade import cube/.test(steps[3]) && /from grade import grade/.test(steps[4]) && /\.sg-e::after\{[^}]*url\(\/img\/grain\.webp\)/.test(sheet) && existsSync("site/img/grain.webp")); }
   // the first two of the headline's words never leave the browser: after the #, or kept in it
   check("the name on the sign goes to the plan after the #, and nowhere else", /"#n=" \+ encodeURIComponent\(name\)/.test(js) && !/track\([^)]*sgName\(\)(?!\.length)/.test(js) && !/track\([^)]*sg\.name/.test(js));
 });
@@ -1088,6 +1091,9 @@ group("no section takes a class the page itself wears", () => {
 
 group("the pages that ask end on a letter with blanks, and every picture on them is ours", () => {
   const pics = new Set(readdirSync("site/img/3d").map(f => f.replace(/\.webp$/, ""))), used = new Set(), out = [];
+  // what stands over the picture on a laptop goes under it on a phone (docs/LESSONS.md, 2026-12-26): three papers don't fit beside a building at 390
+  { const css = read("site/places.css"), phone = /@media \(max-width:767px\)\{[^@]*?\.gv \.sc>\.sc-papers\{grid-row:2;display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)[\s\S]*?position:static/.test(css.slice(css.indexOf("Fix gov visual on mobile")).replace(/@media \(min-width:592px\)\{[^}]*\}\}/, ""));
+    check("on a phone the papers stand under the building", phone && !/\.sc-papers li::after/.test(css) && (css.replace(/\/\*[\s\S]*?\*\//g, "").match(/\{/g) ?? []).length === (css.replace(/\/\*[\s\S]*?\*\//g, "").match(/\}/g) ?? []).length); }
   for (const [f, book] of [["government", 1], ["universities", 1], ["nonprofits", 1], ["door", 0], ["zh/door", 0], ["zh-hant/door", 0], ["index", 0]]) {
     const h = read(`site/${f}.html`); for (const [, n] of h.matchAll(/\/img\/3d\/(\w+)\.webp/g)) { used.add(n); if (!pics.has(n)) out.push(`${f}: ${n}`); }
     if (!book) continue;

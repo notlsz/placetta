@@ -11,6 +11,7 @@
 
    No imports but a type, so the Deno function and the app's bundle read the same file. */
 import type { Checked } from "./checked.ts";
+import { personName } from "../personName.ts";
 
 export type Pair = [string, string];
 /** The lines an online visa application asks, the same on every portal Placetta prepares for, in the order they ask. */
@@ -73,12 +74,12 @@ const months = (from: string, to: string) => {
   const a = new Date(from + "T00:00:00Z"), b = new Date(to + "T00:00:00Z");
   return (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + (b.getUTCMonth() - a.getUTCMonth()) - (b.getUTCDate() < a.getUTCDate() ? 1 : 0);
 };
-/** "Mei Chen" as given and surname when the page sent only the whole name: the last word as the surname is the
- *  passport's own order for most passports, and the traveler sees both and can correct them. */
+/** "Mei Chen" as given and surname when the page sent only the whole name: the surname as src/personName.ts
+ *  reads it ("Smith Jr." whole), and the traveler sees both and can correct them. */
 const split = (t: Trip): [string, string] => {
   if (t.surname && t.given) return [t.surname, t.given];
-  const w = t.name.trim().split(/\s+/);
-  return w.length > 1 ? [w[w.length - 1], w.slice(0, -1).join(" ")] : [t.name, ""];
+  const n = personName(t.name);
+  return n.given ? [n.family, n.given] : [t.name, ""];
 };
 
 export function prepareVisa(o: {

@@ -75,7 +75,8 @@ html[lang^="zh"] .bk-nb>span:first-child:not(.bk-b){margin-right:.14em}
 .bk-tray img{flex:none;display:block;width:42px;height:42px}
 .bk-tray b{min-width:0;font:500 14.5px/19px var(--sans,Inter,system-ui,sans-serif);color:var(--ink);text-wrap:balance}
 .bk-tray b i{font-style:normal;white-space:nowrap}
-@container (max-width:250px){.bk-tray span{gap:6px;padding:6px 5px 6px 6px}.bk-tray img{width:32px;height:32px}}
+@container (max-width:420px){.bk-tray span{gap:8px;padding-right:7px}}
+@container (max-width:250px){.bk-tray span{gap:6px;padding:6px 5px 6px 6px}.bk-tray img{width:32px;height:32px}.bk-tray b{font-size:13.5px}}
 @media (hover:hover){.bk-tray label:hover span{background:#EFEDE7}}
 .bk-tray input:checked+span{background:#EEF1FD;box-shadow:inset 0 0 0 1.5px var(--pen)}
 .bk-tray input:checked+span b{color:var(--pen);font-weight:600}

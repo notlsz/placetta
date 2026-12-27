@@ -2,7 +2,7 @@
      python3 scripts/art/street/sharp.py master.mp4 master-plate.png plate2x.png master-sharp.mp4 [still.png] [masks.png]
 
    Nothing in this street moves but the people and the light, so the street itself needs drawing sharp only once:
-   `plate2x.png` is `master-plate.png` (the street with nobody passing, 282 frames made one) rebuilt at twice its size.
+   `plate2x.png` is `master-plate.png` (the street with nobody passing, 282 frames made one) at twice its size, out of all its frames (stack.py).
    Every frame is then that one sharp street, with the light of the frame on it and the people of the frame in front of it.
    The people are the clip's own, only enlarged: nobody's face is redrawn, the seated guest's included.
 
@@ -11,7 +11,8 @@
    less of them by how deep it lies. That depth is read once, from all the frames; what still differs from the street after
    it is a person, or a light."""
 import cv2, numpy as np, subprocess, sys
-SRC, PLATE, BIG, OUT = sys.argv[1:5]; W, H, OW, OH = 1600, 900, 2560, 1440; hw, hh = W // 2, H // 2; f32 = np.float32
+from grade import cube
+SRC, PLATE, BIG, OUT = sys.argv[1:5]; CUBE = OUT + '.cube'; cube(CUBE); W, H, OW, OH = 1600, 900, 2560, 1440; hw, hh = W // 2, H // 2; f32 = np.float32
 plate = cv2.imread(PLATE); E = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)); half = lambda v: cv2.resize(v, (hw, hh), interpolation=cv2.INTER_AREA); gray = lambda v: cv2.cvtColor(v, cv2.COLOR_BGR2GRAY)
 def frames():
     cap = cv2.VideoCapture(SRC)
@@ -37,10 +38,10 @@ held = lambda v, c: cv2.remap(v, X + K * float(c[0]), Y + K * float(c[1]), cv2.I
 # ------------------------------------------------------------------ the street, drawn sharp once
 up = lambda v, how=cv2.INTER_LANCZOS4: cv2.resize(v, (OW, OH), interpolation=how); mix = lambda a, b, m: cv2.add(cv2.multiply(a, m, scale=1 / 255), cv2.multiply(b, cv2.bitwise_not(m), scale=1 / 255)); three = lambda m: cv2.cvtColor(m, cv2.COLOR_GRAY2BGR)
 def crisp(v): return cv2.addWeighted(v, 1.35, cv2.GaussianBlur(v, (0, 0), 1.3), -.35, 0)                 # an enlarged picture, its edges put back
-soft = crisp(up(plate)); sharp = cv2.addWeighted(cv2.resize(cv2.imread(BIG), (OW, OH), interpolation=cv2.INTER_AREA), .85, soft, .15, 0)
+soft = crisp(up(plate)); sharp = cv2.resize(cv2.imread(BIG), (OW, OH), interpolation=cv2.INTER_AREA)
 guest = np.zeros((H, W), np.uint8); cv2.fillPoly(guest, [np.array([(884, 505), (912, 478), (928, 470), (934, 444), (952, 438), (970, 446), (976, 472), (998, 494), (1007, 520), (1004, 628), (916, 632), (912, 580), (900, 540)], np.int32)], 255); guest = cv2.GaussianBlur(guest, (0, 0), 3); GU = three(up(guest, cv2.INTER_LINEAR))
 sharp = mix(soft, sharp, GU)
-# the word on the way in was filmed too small to rebuild: it is written again, in the same place and the same light
+# the word on the way in was filmed too small to read: it is written again, in the same place and the same light
 bx, by, bw, bh = 558, 798, 84, 46; band = sharp[by:by + bh, bx:bx + bw]; lum = gray(band); q = cv2.dilate((lum > np.median(lum) + 22).astype(np.uint8) * 255, E(5)); q[:4] = 0; q[-4:] = 0; clean = cv2.inpaint(band, q, 5, cv2.INPAINT_TELEA)
 from PIL import Image, ImageDraw, ImageFont
 face = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf", 200); l, t, r, b = face.getbbox("ENTRANCE"); pic = Image.new("L", (r - l, b - t)); ImageDraw.Draw(pic).text((-l, -t), "ENTRANCE", 255, font=face); word = np.array(pic); h, w = word.shape
@@ -60,7 +61,7 @@ if len(sys.argv) > 5: cv2.imwrite(sys.argv[5], sharp)
 
 BY, BX = slice(350, 530), slice(222, 338); GONE = np.full((180, 116), 255, np.uint8); GONE[8:-8, 8:-8] = 0; GONE = cv2.GaussianBlur(GONE, (0, 0), 2.5)      # round the old light box, and how much of the clip counts there
 LUT = (np.clip((np.arange(256) - 10) / 16, 0, 1) * 255).astype(np.uint8); acc = np.zeros((H, W), f32); looks = []
-p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}", "-r", "25", "-i", "-", "-c:v", "libx264", "-qp", "8", "-preset", "veryfast", "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)
+p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}", "-r", "25", "-i", "-", "-vf", "lut3d=" + CUBE, "-c:v", "libx264", "-qp", "8", "-preset", "veryfast", "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)
 for i, f in enumerate(frames()):
     a = cv2.LUT(cv2.absdiff(cv2.GaussianBlur(f, (0, 0), 1.2), cv2.GaussianBlur(slid(plate, C[i]), (0, 0), 1.2)).max(axis=2), LUT)
     body = cv2.morphologyEx((a > 110).astype(np.uint8) * 255, cv2.MORPH_OPEN, E(7)); n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(body, E(9))); yes = np.zeros(n, np.uint8)

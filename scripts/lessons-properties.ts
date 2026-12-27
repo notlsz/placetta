@@ -1738,7 +1738,10 @@ forEvery("approvals: nothing is approvable from nothing", [undefined], a => text
 // Calendar math: PROVED for every day from 2024 through 2031 and every offset the product uses.
 const DAYS: string[] = []; for (let t = Date.UTC(2024, 0, 1); t <= Date.UTC(2031, 11, 31); t += 864e5) DAYS.push(new Date(t).toISOString().slice(0, 10));
 forEvery("dates: adding n days and counting the days between give n back, every day for eight years", DAYS, d => { for (const n of [-366, -90, -30, -1, 0, 1, 7, 30, 31, 60, 90, 180, 365, 366, 730]) { const e = addDays(d, n); if (!/^\d{4}-\d{2}-\d{2}$/.test(e) || daysLeft(e, d) !== n) return `${d} + ${n} = ${e}, ${daysLeft(e, d)} days apart`; } return true; });
-forEvery(`dates: "in n days" is n days from today on this clock (${Intl.DateTimeFormat().resolvedOptions().timeZone}), across both clock changes`, Array.from({ length: 1601 }, (_x, i) => i - 800), n => daysUntil(inDays(n)) === n || `inDays(${n}) = ${inDays(n)}, which is ${daysUntil(inDays(n))} days away`);
+forEvery(`dates: "in n days" is n days from today on this clock (${Intl.DateTimeFormat().resolvedOptions().timeZone}), across both clock changes`, Array.from({ length: 1601 }, (_x, i) => i - 800), n => {
+  // asked and answered on the same day: this clock's midnight fell between the two once (05:00:00 UTC, 2026-12-27), and main was red for it
+  for (;;) { const at = new Date().toDateString(), d = inDays(n), away = daysUntil(d); if (new Date().toDateString() === at) return away === n || `inDays(${n}) = ${d}, which is ${away} days away`; }
+});
 forEvery("dates: consecutive days never repeat or skip", Array.from({ length: 1600 }, (_x, i) => i - 800), n => daysLeft(inDays(n + 1), inDays(n)) === 1 || `${inDays(n)} then ${inDays(n + 1)}`);
 
 // Money: PROVED for 0 to 2,000 stores and every tier.

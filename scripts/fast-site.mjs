@@ -11,7 +11,7 @@ import postcss from "postcss";
  *       landing.css right after that screen. A stylesheet there holds back only what follows it, so the first screen
  *       paints at once and nothing below it is ever seen undressed. The page's own <style> follows it, in the order it
  *       had, so the cascade ends the same.
- *    3. Every script and stylesheet a page names carries its content's hash (?v=), so vercel.json can keep it for good. So
+ *    3. Every script and stylesheet a page names, the app's page included, carries its content's hash (?v=), so vercel.json can keep it for good. So
  *       does every picture a page or a sheet names (site/img, logos, media): the edge keeps a picture for a day and serves
  *       it stale for a week, so one changed in place is asked for at a new address and nobody is shown the old one
  *       (docs/LESSONS.md, 2026-12-20 and 2026-12-23). A picture named only by a script is not: it still gets a new name.
@@ -106,7 +106,10 @@ export function fastSite(root) {
   for (const d of readdirSync(root, { withFileTypes: true })) if (d.isFile() && d.name.endsWith(".js")) names("/" + d.name);
   const shell = join(root, "app", "index.html"), ahead = existsSync(shell) ? [...readFileSync(shell, "utf8").matchAll(/(?:src|href)="(\/app\/assets\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]) : [];
   if (ahead.length) { files.set("/warm.js", warm(ahead)); writeFileSync(join(root, "warm.js"), warm(ahead)); }
-  if (existsSync(shell)) writeFileSync(shell, appShell(readFileSync(shell, "utf8"), load, signInNames((f) => readFileSync(new URL("../" + f, import.meta.url), "utf8"))));
+  // every script and sheet a page names, by its content's name. The app's own files have theirs already (/app/assets/)
+  const byContent = (html, at) => html.replace(/(<(?:script|link)\b[^>]*\b(?:src|href)=")([^"]+\.(?:js|css)(?:\?v=[\w.]*)?)(")/gi, (m, a, href, z) => { const abs = at(href); return !abs || /^\/(?:js\/inline|app)\//.test(abs) || load(abs) === null ? m : a + versioned(abs) + z; });
+  // the app's page too: it is never kept, but the small scripts in its head are, for a day (docs/LESSONS.md, 2026-12-27)
+  if (existsSync(shell)) writeFileSync(shell, byContent(appShell(readFileSync(shell, "utf8"), load, signInNames((f) => readFileSync(new URL("../" + f, import.meta.url), "utf8"))), (href) => (/^\/(?!\/)/.test(href) ? href.split(/[?#]/)[0] : "")));
   for (const file of walk(root)) {
     const src = readFileSync(file, "utf8"); let html = src;
     const at = (href) => { const p = href.split(/[?#]/)[0]; return /^(https?:)?\/\//.test(p) ? "" : p.startsWith("/") ? p : "/" + posix.join(dirname(file).slice(root.length).replace(/\\/g, "/").replace(/^\//, ""), p); };
@@ -119,8 +122,7 @@ export function fastSite(root) {
       if (big) html = splitLanding(html, big.tag, `<link rel="stylesheet" href="${versioned(big.abs)}" fetchpriority="low">`, load(big.abs), stats);
     }
     html = picturesNamed(photos(html, (abs) => load(abs) !== null), picture(at));
-    // what's left is asked for by its content's name
-    html = html.replace(/(<(?:script|link)\b[^>]*\b(?:src|href)=")([^"]+\.(?:js|css)(?:\?v=[\w.]*)?)(")/gi, (m, a, href, z) => { const abs = at(href); return !abs || abs.startsWith("/js/inline/") || load(abs) === null ? m : a + versioned(abs) + z; });
+    html = byContent(html, at);   // what's left is asked for by its content's name
     // a message isn't a page, and the page the sign by the register opens (/d) leads nowhere and asks for nothing it doesn't use
     const alone = file.startsWith(join(root, "email") + "/") || file === join(root, "d.html");
     if (alone) { /* as it is */ } else if (html.includes('<script type="speculationrules">')) html = html.replace(/<script type="speculationrules">[\s\S]*?<\/script>/, () => AHEAD); else html = html.replace("</head>", () => AHEAD + "</head>");

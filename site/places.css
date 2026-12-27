@@ -31,29 +31,31 @@ html[lang^="zh"] .gv .pl-hero h1{font-size:clamp(36px,4vw,52px)}
 .sc-sign small{display:block;font:500 34px/1 var(--sans);color:#BFD3F2}
 .sc-sign small:empty{display:none}
 .sc-flag{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
-.gv .sc-papers{position:absolute;inset:0;pointer-events:none}
+/* the papers lie over the picture where there is room beside the building; on a phone they stand under it (below) */
+.sc:has(.sc-papers){display:grid;grid-template-columns:minmax(0,1fr)}
+.sc>.sc-box,.gv .sc>.sc-papers{grid-column:1;grid-row:1}
+.gv .sc-papers{position:relative;pointer-events:none}
 .gv.gv .sc-papers li{position:absolute;display:grid;grid-template-columns:14px minmax(0,1fr);gap:0 7px;width:25%;min-width:132px;padding:10px 12px 11px 10px;border-radius:9px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(20,24,36,.07),0 10px 26px -12px rgba(20,24,36,.28);animation:sc-land .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*80ms + 160ms)}
-/* from a card to the building it is about, as a drawing has it */
-.gv.gv .sc-papers li::after{content:"";position:absolute;top:50%;left:100%;width:var(--to,9%);height:1px;background:rgba(20,24,36,.34)}
-.gv.gv .sc-papers li:nth-child(n+3)::after{left:auto;right:100%}
 .sc-papers svg{margin-top:1px;color:#2F8F5B}
 .sc-papers b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;font-weight:600;line-height:15.5px;color:var(--fg)}
-.sc-papers span{grid-column:2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-size:10.5px;line-height:14px;color:var(--fg3)}
-@media (max-width:479px){.gv.gv .sc-papers li{padding:8px 9px 9px 8px;gap:0 5px;grid-template-columns:12px minmax(0,1fr);min-width:112px;width:32%}.sc-papers svg{width:12px;height:12px}.sc-papers b{font-size:11px;line-height:14px}.sc-papers span{display:none}}
+.sc-papers span{grid-column:2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-size:10.5px;line-height:14px;color:var(--fg3)}
 @keyframes sc-land{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:no-preference){.sc-on .sc-box{animation:sc-rise .8s cubic-bezier(.2,.7,.2,1) both}@keyframes sc-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
 @media (prefers-reduced-motion:reduce){.gv.gv .sc-papers li,.sc-old{animation:none}.sc-old{display:none}}
 /* where the cards stand: two on the left of the building and two on the right, clear of its sign and its flag */
-.sc-hall li:nth-child(1){left:0;top:30%;--to:22%}.sc-hall li:nth-child(2){left:4%;top:9%;--to:62%}.sc-hall li:nth-child(3){right:0;top:21%;--to:44%}.sc-hall li:nth-child(4){right:0;top:39%;--to:12%}
-.sc-campus li:nth-child(1){left:0;top:27%;--to:30%}.sc-campus li:nth-child(2){left:9%;top:6%;--to:66%}.sc-campus li:nth-child(3){right:2%;top:11%;--to:32%}.sc-campus li:nth-child(4){right:0;top:31%;--to:20%}
-.sc-house li:nth-child(1){left:0;top:12%;--to:0%}.sc-house li:nth-child(2){left:27%;top:0;--to:26%}.sc-house li:nth-child(3){right:0;top:11%;--to:16%}.gv.gv .sc-house li:nth-child(4){display:none}
-.gv.gv .sc-house li:nth-child(1)::after{display:none}
-/* a fourth card only where it clears the third and the edge of the screen */
-@media (max-width:767px){.gv.gv .sc-campus li:nth-child(4){display:none}}
-@media (max-width:519px){.gv .pl-hero-in>.sc{margin-top:18px}.gv.gv .sc-hall li:nth-child(1){top:25%;--to:14%}.gv.gv .sc-hall li:nth-child(2){left:0;top:5%;--to:34%}.gv.gv .sc-hall li:nth-child(3){top:21%;--to:30%}
-.gv.gv .sc-campus li:nth-child(1){top:22%;--to:22%}.gv.gv .sc-campus li:nth-child(2){left:0;top:1%;--to:66%}.gv.gv .sc-campus li:nth-child(3){right:0;top:12%;--to:16%}
-.gv.gv .sc-house li:nth-child(1){top:4%}.gv.gv .sc-house li:nth-child(2){left:auto;right:0;top:4%;--to:14%}.gv.gv .sc-house li:nth-child(2)::after{left:auto;right:100%}.gv.gv .sc-house li:nth-child(3){display:none}}
-@media (max-width:359px){.gv.gv .sc-papers li:nth-child(1){display:none}}
+.sc-hall li:nth-child(1){left:0;top:30%}.sc-hall li:nth-child(2){left:4%;top:9%}.sc-hall li:nth-child(3){right:0;top:21%}.sc-hall li:nth-child(4){right:0;top:39%}
+.sc-campus li:nth-child(1){left:0;top:27%}.sc-campus li:nth-child(2){left:9%;top:6%}.sc-campus li:nth-child(3){right:2%;top:11%}.sc-campus li:nth-child(4){right:0;top:31%}
+.sc-house li:nth-child(1){left:0;top:12%}.sc-house li:nth-child(2){left:27%;top:0}.sc-house li:nth-child(3){right:0;top:11%}.gv.gv .sc-house li:nth-child(4){display:none}
+/* a phone (the founder, 2026-12-26: "Fix gov visual on mobile"): the papers covered the building. The
+   building has the whole width to itself, and the papers stand under it, two by two, the two in a row the same size */
+@media (max-width:767px){.gv .pl-hero-in>.sc{margin-top:18px}
+.sc:has(.sc-papers)>.sc-box{margin:-20px -16px 0}
+@media (min-width:592px){.sc:has(.sc-papers)>.sc-box{width:560px;margin:-20px auto 0}}
+.gv .sc>.sc-papers{grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.gv.gv .sc .sc-papers li,.gv.gv .sc .sc-papers li:nth-child(n){position:static;display:grid;align-content:start;width:auto;min-width:0;padding:12px 12px 13px 11px;border-radius:12px}
+.sc-papers b{font-size:13px;line-height:17px}.sc-papers span{-webkit-line-clamp:4;font-size:12px;line-height:16px}
+.gv.gv .sc .sc-papers li:last-child:nth-child(odd){grid-column:1/-1}
+.gv .sc:has(.sc-papers) .sc-cap{margin-top:14px;text-wrap:balance}}
 .gv .sc-cap{margin-top:2px;font-size:12.5px;line-height:18px;color:var(--fg3);text-align:center}
 /* beside the letter the place stands alone */
 .gv .bk-art .sc{margin-top:0}
@@ -82,6 +84,8 @@ html[lang^="zh"] .gv .pl-hero h1{font-size:clamp(36px,4vw,52px)}
 .gv .pl-chip{height:36px;padding:0 14px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:var(--soft);font:500 14px/1 var(--sans);color:var(--fg);cursor:pointer}
 .gv .pl-chip:hover{background:#F2F1ED}
 .gv .pl-chip:focus-visible,.pk-x:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+/* the smallest phones: the whole question in the box, and the three places to try in one row */
+@media (max-width:359px){.gv .of-pick .pk input{padding:0 12px 0 44px;font-size:16px}.gv .of-pick .pk-box:has(.pk-x:not([hidden])) input{padding-right:46px}.of-pick .pk-box>svg{left:14px}.gv .pk-try{gap:6px}.gv .pl-chip{padding:0 10px;font-size:13px}}
 
 /* the government page: the office is found, and the quote is one box away */
 .of-pick{margin-top:28px}
@@ -118,7 +122,7 @@ html[lang^="zh"] .gv .pl-hero h1{font-size:clamp(36px,4vw,52px)}
 .gv .vs-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13.5px;line-height:20px;color:var(--fg3)}
 .gv .vs-h b{font-family:var(--serif);font-size:21px;font-weight:500;line-height:26px;letter-spacing:-.01em;color:var(--fg)}
 .gv .vs-l{display:grid;gap:4px;margin-top:14px}
-.gv.gv .vs-l li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:0;font-size:14.5px;line-height:20px;color:var(--fg2)}
+.gv.gv .vs-l li{display:grid;grid-template-columns:minmax(0,1fr) max(calc(50% - 6px),126px);gap:12px;align-items:center;padding:0;font-size:14.5px;line-height:20px;color:var(--fg2)}
 .vs-l b{position:relative;display:block;min-height:32px;box-sizing:border-box;padding:6px 8px;border-radius:5px 5px 0 0;background:#F4F6FD;box-shadow:inset 0 -1.5px 0 #9AA7DA;font-weight:500;color:#1B3FC4;white-space:nowrap}
 .vs-l i{font-style:normal}
 .vs-l .gap b{background:#FCF1EE;box-shadow:inset 0 -1.5px 0 #B4412B;transition:background-color .3s,box-shadow .3s}
@@ -128,6 +132,7 @@ html[lang^="zh"] .gv .pl-hero h1{font-size:clamp(36px,4vw,52px)}
 .gv-fix.fixed .gap b::before{opacity:0}
 .gv-fix.fixed .gap i{clip-path:inset(0)}
 .gv-fix.fixed .gap+.gap i{transition-delay:.22s}
+@media (max-width:359px){.gv.gv .vs-l li{grid-template-columns:minmax(0,1fr) 108px;gap:6px;font-size:12.5px}.vs-l b{padding:6px}.vs-l .gap b::before{left:6px}}
 @media (prefers-reduced-motion:reduce){.vs-l .gap i,.vs-l .gap b{transition:none}}
 .gv .vs-k{margin-top:16px;font-size:13.5px;line-height:20px;color:var(--fg3)}
 .gv .vs-b{display:grid;gap:9px;margin-top:8px}

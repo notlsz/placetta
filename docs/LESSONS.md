@@ -16720,6 +16720,19 @@ The fix: item 111 shipped (src/forms/lineReads.ts), its sentences read with curl
 Rule: before writing "the page could not be read", try the way the proofs are read (proof-read.py, curl through the proxy) and record
 what the page itself answered: a status, a bot wall, a not-found page. A tool's own refusal is the tool's, not the agency's.
 
+## 2026-12-26: three to five employees were 35, a floor was a suite, and Mr. Smith Jr. was Mr. Jr.
+What broke: the free forms (eb46c03) took each answer as the tidy example beside it. "3-5" people became 35 and 1200.5 square feet 12005, which
+picks a higher fee on Los Angeles County's plan check. "2nd Floor" went on every form as "Suite 2nd Floor", "Building B" as "Suite Building B".
+Singapore's "+65 6123 4567" became (656) 123-4567, an American number. "John Smith Jr." had the surname "Jr.", "Chen, Mei" the surname "Mei", and "Maria de la Cruz" the surname "Cruz", which a test of ours asked for; the
+PDF's first and last name boxes and the visa's surname read names the same way. And a street typed for Portland, Oregon crossed to a store in
+Portland, Maine, at the handover to an account.
+Why: every digit was kept and everything else thrown away, so two numbers became one; a unit was known by nine words; a number was American by
+its length alone; a surname was the last word; a town was matched without its state.
+The fix: `whole`, `tel` and UNIT_SAYS in src/once/facts.ts, src/personName.ts for every place that splits a name, and the state beside the town in
+src/once/hand.ts. The page says under the box when an answer isn't one number. A surname keeps its small words ("de la Cruz", "van der Berg"),
+the founder's word on 2026-12-26, and the old check now asks for it; "Minh Van Nguyen" is still Mr. Nguyen.
+Rule: never join the digits of what somebody typed. An answer that says two things, or something the form can't hold, is asked again, not
+squeezed into one that looks right.
 ## 2026-12-26: a word half written was measured as a word cut short, and main went red
 
 **What happened.** CI failed on the push that finished the sign: one check of 381, "Managing Member" cut on the paper in the first screen.
@@ -16824,3 +16837,76 @@ day, the same". The line wasn't on the list, and a label of one word, "{0} for {
 way.
 Fix: a pattern with fewer than eight letters of its own is never a line of several sentences, nor one whose full stop would land in a slot.
 Rule: the less a pattern says, the less it may match. Text nothing knows stays in English, whole.
+
+## 2026-12-26: the app opened itself again, up to eight times (live for two and a half days, found when the founder said "it keeps on refreshing my screen")
+
+**What happened.** Anyone who opened the app, signed in or not, had it open again under their hands after 1, 2, 4, 8, 15, 30, 30 and 30
+seconds, with whatever they had typed gone. The visit records show it on a laptop (seven openings in two minutes, each one a workspace that had
+opened properly) and on a phone (four in fifteen seconds, on the sign-in form).
+
+**The cause.** Two things that were each fine. `site/app-boot.js` opens the page again when the app's own script can't be fetched, and it took any
+`<script type="module">` that failed to be that one. Cloudflare adds its own visit counter to every page it sends, as a module script, and the
+app's security policy refuses it, which fires the same error. It fired before the first screen was drawn, so the guard believed nothing had come.
+
+**Why it got through.** The counter is added on the way out, by the live host only: no local build, no preview and no test had it. The walk that
+tested the guard failed our script and never anybody else's. The guard looked at the screen when the error came, and not again before it acted.
+
+**The guards.** `npm run test:host` runs the guard on five scripts that aren't ours and on ours, before and after the app draws: red on the old
+file. `npm run test:buy`, "somebody else's script is refused", opens the app with the host's counter on the page and types into it.
+
+**Rule.** Code that acts on a failure names the thing that failed. Before a page opens itself again it looks once more at whether anyone is using
+it: a screen somebody can see is never opened again by itself. And what the host adds to a page is part of the page: a check of a live page
+reads the console once, after a deploy that touches the page's start.
+
+## 2026-12-27: the fix was live and nobody had it (found by looking at the live page after the deploy)
+
+**What happened.** The fix to the reloading app went out at 06:17 and the host had built it by 06:21. The live app went on
+reloading itself. The file on the host was the new one; the one it handed out was 83 minutes old.
+
+**The cause.** `/app-boot.js` is kept for a day by the host's edge and by every browser that has asked for it, and shown
+stale for a week after that (`vercel.json`). The website's pages have asked for their scripts by their content's hash since
+2026-12-22 (`scripts/fast-site.mjs`), so a changed one is a new address. That step leaves out the folder the app is in, because
+the app's own files are named by their content already. Its page isn't one of those: it names two of the website's scripts
+in its head, and named them plainly.
+
+**The guard.** The app's page goes through the same step. `npm run test:fast` changes a script and looks for its new address
+in the app's page, and holds that the app's own files are left as they are.
+
+**The rules.**
+
+1. A file that is kept and a page that isn't: the page names the file by its content, or the fix is only on the host.
+2. "Deployed" is not "live". A fix to something a visitor's browser runs is done when the live page was seen running it, once,
+   and nobody is told it is live before that. It is what found this one, four minutes after the deploy.
+## 2026-12-26: the picture on the first screen looked made up, and it was a real shop (found by the founder: "it looks ai generated rn")
+
+**What happened.** The shop on the first screen is a real one, filmed at night by a person. From the morning of the 26th it looked like a
+picture out of a generator.
+
+**The cause.** Four things, all ours. To make the film sharp enough for a laptop, an image model had redrawn the street, and a model that
+enlarges a picture fills it with its own idea of a surface: metal, stone, wood and glass came out as one smooth paint. The clip's own
+colour, teal and orange, is the one most made-up pictures have. The street round the shop was faded to plain black, so a lit box hung in
+nothing. And there wasn't a speck of grain anywhere.
+
+**Why it got through.** It was judged by sharpness, zoomed in on edges, beside the soft picture it replaced. Nobody looked at it from where a
+visitor sits and asked whether a camera had been there.
+
+**What replaced it.** `scripts/art/street/stack.py`: the street out of 141 of the film's own frames, laid over each other on a finer grid.
+Tiles, bottles and paving came back that the model had painted over. A plainer colour (`grade.py`), the street left in the picture, and
+film grain over it. The six films are smaller than they were.
+
+**Rule.** No model redraws a photograph or a film of ours: detail comes from more frames, a better original or a smaller picture. And a
+picture is judged whole, at the size it's seen, beside a photograph nobody touched, before it's judged close.
+
+## 2026-12-26: on a phone the papers stood in front of the building (found by the founder: "Fix gov visual on mobile")
+
+**What happened.** On /government, /universities and /nonprofits the forms in the air stood on the picture. On a laptop there is room beside
+the building; on a phone they covered its roof and half of each other, and the thin lines from them ended in the air.
+
+**The cause.** The phone's layout was the laptop's, with smaller cards at other places. A card has a least width in which its words can be
+read, and three of them are wider than what a phone has beside a building: no choice of places could have worked.
+
+**The guards.** `npm run test:seo`, "on a phone the papers stand under the building": the rule that puts them in rows is there, and none of
+them is placed by hand below 768. `scripts/fit-check.mjs` opens all three pages at 320, 375, 390 and 768.
+
+**Rule.** What lies over a picture on a laptop goes under it on a phone, unless it is smaller than what is free beside it at 320 wide. And a
+line drawn from one thing to another ends on that thing or isn't drawn.
