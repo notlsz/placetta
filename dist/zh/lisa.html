@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>蒙娜丽莎在笑什么？</title>
+<meta name="description" content="大都会博物馆的八幅画，每幅说了一句话，出来就是一首歌，唱给她听。42 秒，打开声音。">
+<meta name="theme-color" content="#15205C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="蒙娜丽莎在笑什么？">
+<meta property="og:description" content="大都会博物馆的八幅画，每幅说了一句话，出来就是一首歌，唱给她听。42 秒，打开声音。">
+<meta property="og:image" content="https://wehungthemoon.placetta.pages.dev/og-lisa-zh.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://everyonesings.pages.dev/zh/lisa">
+<meta property="og:url" content="https://everyonesings.pages.dev/zh/lisa">
+<meta property="og:site_name" content="大家一起唱">
+<meta property="og:video" content="https://wehungthemoon.placetta.pages.dev/v/lisa-zh.mp4"><meta property="og:video:secure_url" content="https://wehungthemoon.placetta.pages.dev/v/lisa-zh.mp4"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1080"><meta property="og:video:height" content="1920">
+<link rel="alternate" hreflang="en" href="https://everyonesings.pages.dev/lisa"><link rel="alternate" hreflang="zh-Hans" href="https://everyonesings.pages.dev/zh/lisa"><link rel="alternate" hreflang="x-default" href="https://everyonesings.pages.dev/lisa">
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/lunar/a1024.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="/up.css">
+<link rel="stylesheet" href="/sing.css"><link rel="stylesheet" href="/all.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"蒙娜丽莎在笑什么？","description":"大都会博物馆的八幅画，每幅说了一句话，出来就是一首歌，唱给她听。42 秒，打开声音。","thumbnailUrl":"https://wehungthemoon.placetta.pages.dev/og-lisa-zh.jpg","contentUrl":"https://wehungthemoon.placetta.pages.dev/v/lisa-zh.mp4","embedUrl":"https://everyonesings.pages.dev/zh/lisa","uploadDate":"2026-12-27T00:00:00-08:00","duration":"PT42S"}</script></head>
+<body data-view="lisa">
+<header class="top"><a class="mark" href="/zh">大家一起唱</a></header>
+<main class="lisa">
+  <video id="film" src="/v/lisa-zh.mp4" poster="/lisa-film.webp" width="1080" height="1920" playsinline preload="metadata"></video>
+  <div class="say">
+    <h1><span class="ln">蒙娜丽莎</span><span class="ln">在笑什么？</span></h1>
+    <p class="lead">八幅画，每幅说了一句话。42 秒，把声音打开。</p>
+    <div class="acts"><button class="btn light" id="play" type="button"><span>播放</span></button><a class="btn glass" id="go" href="/zh#start"><span>做一个</span></a></div>
+    <p class="soon"><a href="https://everyonesings.pages.dev/v/lisa-zh.mp4" download="lisa-zh.mp4">保存短片</a></p>
+  </div>
+</main>
+<script>{const T={"play":"播放","stop":"停","again":"再放一遍","why":"<span class=\"ln\">原来</span><span class=\"ln\">是这样。</span>","then":"没有人真的唱，每幅画只说了一句。你们家也可以。"},q=s=>document.querySelector(s),v=q("#film"),b=q("#play"),g=q("#go"),say=()=>{b.firstElementChild.textContent=!v.paused&&!v.ended?T.stop:v.ended?T.again:T.play},hit=()=>{if(v.paused||v.ended){if(v.ended)v.currentTime=0;v.muted=false;v.play().catch(()=>{})}else v.pause()};b.onclick=v.onclick=hit;v.onplay=v.onpause=()=>{document.body.classList.toggle("on",!v.paused&&!v.ended);say()};v.onended=()=>{q("h1").innerHTML=T.why;q(".lead").textContent=T.then;b.className="btn glass";g.className="btn light";g.parentNode.prepend(g);document.body.classList.remove("on");say()}}</script>
+</body>
+</html>

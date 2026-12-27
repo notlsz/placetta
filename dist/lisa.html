@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Why is the Mona Lisa smiling?</title>
+<meta name="description" content="Eight paintings from The Met each said one line. It came out as a song for her. 42 seconds, with sound.">
+<meta name="theme-color" content="#15205C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Why is the Mona Lisa smiling?">
+<meta property="og:description" content="Eight paintings from The Met each said one line. It came out as a song for her. 42 seconds, with sound.">
+<meta property="og:image" content="https://wehungthemoon.placetta.pages.dev/og-lisa.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://everyonesings.pages.dev/lisa">
+<meta property="og:url" content="https://everyonesings.pages.dev/lisa">
+<meta property="og:site_name" content="Everyone Sings">
+<meta property="og:video" content="https://wehungthemoon.placetta.pages.dev/v/lisa.mp4"><meta property="og:video:secure_url" content="https://wehungthemoon.placetta.pages.dev/v/lisa.mp4"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1080"><meta property="og:video:height" content="1920">
+<link rel="alternate" hreflang="en" href="https://everyonesings.pages.dev/lisa"><link rel="alternate" hreflang="zh-Hans" href="https://everyonesings.pages.dev/zh/lisa"><link rel="alternate" hreflang="x-default" href="https://everyonesings.pages.dev/lisa">
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/lunar/a1024.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="/up.css">
+<link rel="stylesheet" href="/sing.css"><link rel="stylesheet" href="/all.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Why is the Mona Lisa smiling?","description":"Eight paintings from The Met each said one line. It came out as a song for her. 42 seconds, with sound.","thumbnailUrl":"https://wehungthemoon.placetta.pages.dev/og-lisa.jpg","contentUrl":"https://wehungthemoon.placetta.pages.dev/v/lisa.mp4","embedUrl":"https://everyonesings.pages.dev/lisa","uploadDate":"2026-12-27T00:00:00-08:00","duration":"PT42S"}</script></head>
+<body data-view="lisa">
+<header class="top"><a class="mark" href="/">Everyone Sings</a></header>
+<main class="lisa">
+  <video id="film" src="/v/lisa.mp4" poster="/lisa-film.webp" width="1080" height="1920" playsinline preload="metadata"></video>
+  <div class="say">
+    <h1><span class="ln">Why is</span> <span class="ln">she smiling?</span></h1>
+    <p class="lead">Eight paintings each said one line. It takes 42 seconds, with the sound on.</p>
+    <div class="acts"><button class="btn light" id="play" type="button"><span>Play</span></button><a class="btn glass" id="go" href="/#start"><span>Start one</span></a></div>
+    <p class="soon"><a href="https://everyonesings.pages.dev/v/lisa.mp4" download="lisa.mp4">Save the film</a></p>
+  </div>
+</main>
+<script>{const T={"play":"Play","stop":"Stop","again":"Play it again","why":"<span class=\"ln\">So that’s</span> <span class=\"ln\">why.</span>","then":"Nobody sang. Each of them said one line. Your family can do it, too."},q=s=>document.querySelector(s),v=q("#film"),b=q("#play"),g=q("#go"),say=()=>{b.firstElementChild.textContent=!v.paused&&!v.ended?T.stop:v.ended?T.again:T.play},hit=()=>{if(v.paused||v.ended){if(v.ended)v.currentTime=0;v.muted=false;v.play().catch(()=>{})}else v.pause()};b.onclick=v.onclick=hit;v.onplay=v.onpause=()=>{document.body.classList.toggle("on",!v.paused&&!v.ended);say()};v.onended=()=>{q("h1").innerHTML=T.why;q(".lead").textContent=T.then;b.className="btn glass";g.className="btn light";g.parentNode.prepend(g);document.body.classList.remove("on");say()}}</script>
+</body>
+</html>

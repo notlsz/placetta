@@ -24,15 +24,7 @@
   Cache-Control: public, max-age=604800
 /hat/*
   Cache-Control: public, max-age=604800
-/sing.mp4
-  Cache-Control: public, max-age=604800
-/sing-zh.mp4
-  Cache-Control: public, max-age=604800
-/sing-x.mp4
-  Cache-Control: public, max-age=604800
-/sing-b.mp4
-  Cache-Control: public, max-age=604800
-/sing-zh-b.mp4
+/v/*
   Cache-Control: public, max-age=604800
 /n/*
   Cache-Control: public, max-age=604800
