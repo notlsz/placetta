@@ -21,6 +21,11 @@ What `clean.py` does after it:
 
 `dark.py` turns the shop's lights off in that plate: the page opens on it, and then the shop is switched on.
 
+The light box by the door is a built one (2026-12-26, `scripts/art/lit`): the clip's own had burnt out to a white shape with a ragged edge.
+`sharp.py` and `dark.py` hang the new one in its place, lit and unlit. In front of the old one a person is whatever is broad and darker than its
+white; everything else that moved there was the old box's own edge, and goes with it (it showed beside the new one for a while: look at every
+frame somebody passes in, 22 to 35, 71 to 93 and 167 to 183, before the films are cut).
+
 What `sharp.py` does after that (2026-12-26): the clip is 1,600 dots across and a laptop's screen is 2,560 or more, so the shop looked soft
 beside its own letters. The street stands still, so it needs drawing only once: `master-plate.png`, twice its size (Real-ESRGAN x2plus,
 https://github.com/xinntao/Real-ESRGAN, its weights fetched apart from this repository). Over that still, each frame gives only what
@@ -36,6 +41,7 @@ would have moved it. ENTRANCE is written again, since the model had misspelt it.
     python3 scripts/art/street/sharp.py master.mp4 master-plate.png plate2x.png master-sharp.mp4 still.png
     scripts/art/street/cut.sh master-sharp.mp4 site/media           # the six films, street.webp, street-l.webp, hero-poster.jpg
     python3 scripts/art/street/dark.py master-plate.png site/media/street-off.webp
+    npm run lit:pictures                                            # the page's own words on the sign are lit on that wall
     npm run seo                                                     # the pages name each picture by its bytes
 
 `street.webp` is the film's first frame: the picture under it until it plays, and what the snow reads the street's light

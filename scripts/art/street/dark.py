@@ -22,7 +22,10 @@ jamb = area([(1190, 346), (1226, 346), (1222, 676), (1046, 684), (1046, 660), (1
 room = lum(lin)[..., 0].copy(); guest = area([(896, 446), (930, 436), (980, 436), (1012, 470), (1012, 634), (896, 634)], soft=4)[..., 0]; room = room * (1 - guest) + cv2.blur(np.roll(room, 118, axis=1), (9, 9)) * .8 * guest
 inside = keep(blur(room, 1.6)) * .030 * cool + (.0085 * (1 - (Y - 360) / 330 * .75)).clip(.002)[..., None] * f32([1.35, 1.12, .72])
 inside += (np.exp(-((X - Y * .35 - 420) / 46) ** 2) * .0035 + np.exp(-((X - Y * .35 - 690) / 30) ** 2) * .0028)[..., None] * f32([1.3, 1.1, .8])
-sheet = f32([.044, .047, .040]) * (1.05 - (Y - 367) / 146 * .35)[..., None]       # the light box, unlit
-out = rest * (1 - lamps * .8); out = out * (1 - glass) + inside * glass; out = out * (1 - box) + sheet * box
-out = np.clip(out, 0, 1) ** (1 / 2.2) * 255 + blur(np.random.default_rng(3).normal(0, 1, (H, W)).astype(f32), .7)[..., None] * 1.1
+out = rest * (1 - lamps * .8); out = out * (1 - glass) + inside * glass
+# the light box, unlit: the same one sharp.py hangs there (scripts/art/lit/lightbox.py), over what was round the old one
+import os
+out = np.clip(out, 0, 1) ** (1 / 2.2) * 255; old = cv2.dilate((box[..., 0] > .02).astype(np.uint8) * 255, np.ones((13, 13), np.uint8)); out = cv2.inpaint(np.clip(out, 0, 255).astype(np.uint8), old, 5, cv2.INPAINT_TELEA).astype(f32)
+lamp = cv2.resize(cv2.imread(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lightbox-off.png"), cv2.IMREAD_UNCHANGED), (120, 176), interpolation=cv2.INTER_AREA).astype(f32); la = lamp[..., 3:] / 255; out[352:528, 216:336] = lamp[..., :3] * la + out[352:528, 216:336] * (1 - la)
+out = out + blur(np.random.default_rng(3).normal(0, 1, (H, W)).astype(f32), .7)[..., None] * 1.1
 Image.fromarray(cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_BGR2RGB)).save(sys.argv[2], quality=62, method=6)

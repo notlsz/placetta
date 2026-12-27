@@ -49,6 +49,11 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-26: something to send. "You're the inspector" (/inspect): one restaurant kitchen a day with seven things wrong in it, a minute to
+  find them, and a line to send that is funnier for losing ("I gave it an A. There was a rat."). It is played in 44 places, each with its own
+  sign, grade and line (`docs/growth/SHARING.md`). Its last panel is what we sell: whether yours would pass, one question from the free plan
+  (`inspect_plan`), or sent to whoever runs the kitchen they thought of (`inspect_owner`). Watch: `inspect_send` for each
+  `inspect_end` (under 1 in 10, change the line before anything else), and `inspect_start` from a friend's link.
 - 2026-12-26: the home page shows the work and asks for partners. "Eight government forms in 1.3 seconds" is what our own filler takes
   on eight real forms, measured, slowed down 120 times so it can be seen, and it takes the visitor's own store name
   (`scripts/seo/fill.mjs`); "In good company" says in one sentence what each of the nine partners is to an opening, and the tenth place

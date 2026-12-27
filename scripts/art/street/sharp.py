@@ -46,9 +46,19 @@ from PIL import Image, ImageDraw, ImageFont
 face = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf", 200); l, t, r, b = face.getbbox("ENTRANCE"); pic = Image.new("L", (r - l, b - t)); ImageDraw.Draw(pic).text((-l, -t), "ENTRANCE", 255, font=face); word = np.array(pic); h, w = word.shape
 to = cv2.getPerspectiveTransform(f32([[0, 0], [w, 0], [w, h], [0, h]]), f32([[572.5 - bx, 814 - by], [624 - bx, 811.5 - by], [624 - bx, 828 - by], [572.5 - bx, 832.5 - by]]) * 8); word = cv2.resize(cv2.warpPerspective(word, to, (bw * 8, bh * 8), flags=cv2.INTER_AREA), (bw, bh), interpolation=cv2.INTER_AREA)
 ink = np.sort(band.reshape(-1, 3).astype(f32), axis=0)[-40:].mean(axis=0); m = cv2.GaussianBlur(word.astype(f32) / 255, (0, 0), .55)[..., None] * .94; sharp[by:by + bh, bx:bx + bw] = np.clip(clean * (1 - m) + ink * m, 0, 255).astype(np.uint8)
+# the light box by the door had burnt out in the clip to a white shape with a ragged edge. In its place, where it hung and at its angle, a real
+# one: a metal frame with a lit sheet in it (scripts/art/lit/lightbox.py). What was round the old one is grown over first
+import os
+lin = lambda v: np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4).astype(f32); enc = lambda v: np.where(v <= .0031308, v * 12.92, 1.055 * np.clip(v, 0, 1) ** (1 / 2.4) - .055)
+old = np.zeros((OH, OW), np.uint8); cv2.fillPoly(old, [np.array([(238.5, 367), (319, 372.5), (317.5, 510), (239, 513)], f32).__mul__(1.6).astype(np.int32)], 255); old = cv2.dilate(old, E(19)); around = (slice(500, 900), slice(290, 620)); sharp[around] = cv2.inpaint(sharp[around], old[around], 6, cv2.INPAINT_TELEA)
+lamp = cv2.imread(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lightbox-on.png"), cv2.IMREAD_UNCHANGED).astype(f32) / 255; ly, lx = 563, 345; lh, lw = lamp.shape[:2]; spot = (slice(ly, ly + lh), slice(lx, lx + lw)); la = lamp[:, :, 3:]
+room = (slice(ly - 200, ly + lh + 200), slice(lx - 200, lx + lw + 200)); shine = np.zeros((lh + 400, lw + 400, 3), f32); shine[200:200 + lh, 200:200 + lw] = np.clip(lin(lamp[:, :, :3]) * 1.25 - .5, 0, 3) * la; glow = sum(cv2.GaussianBlur(shine, (0, 0), g) * k for g, k in ((3, .05), (12, .035), (45, .03)))
+sharp[spot] = np.clip(lamp[:, :, :3] * 255 * la + sharp[spot] * (1 - la), 0, 255).astype(np.uint8); sharp[room] = np.clip(enc(lin(sharp[room].astype(f32) / 255) + glow) * 255 + .5, 0, 255).astype(np.uint8)
+own = np.zeros((OH, OW), np.uint8); own[spot] = (la[:, :, 0] * 255).astype(np.uint8); own = cv2.GaussianBlur(cv2.max(cv2.dilate(own, E(25)), old), (0, 0), 5); others = three(cv2.bitwise_not(own))      # its light is its own: none of the clip's falls on it
 wide = cv2.GaussianBlur(plate, (0, 0), 4)
 if len(sys.argv) > 5: cv2.imwrite(sys.argv[5], sharp)
 
+BY, BX = slice(350, 530), slice(222, 338); GONE = np.full((180, 116), 255, np.uint8); GONE[8:-8, 8:-8] = 0; GONE = cv2.GaussianBlur(GONE, (0, 0), 2.5)      # round the old light box, and how much of the clip counts there
 LUT = (np.clip((np.arange(256) - 10) / 16, 0, 1) * 255).astype(np.uint8); acc = np.zeros((H, W), f32); looks = []
 p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}", "-r", "25", "-i", "-", "-c:v", "libx264", "-qp", "8", "-preset", "veryfast", "-pix_fmt", "yuv420p", OUT], stdin=subprocess.PIPE)
 for i, f in enumerate(frames()):
@@ -59,9 +69,17 @@ for i, f in enumerate(frames()):
     body = cv2.morphologyEx(cv2.bitwise_and(body, yes[lab]), cv2.MORPH_CLOSE, E(17)); line, _ = cv2.findContours(body, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); full = np.zeros_like(body); cv2.drawContours(full, line, -1, 255, -1)
     gap = cv2.subtract(full, body); n, lab, st, _ = cv2.connectedComponentsWithStats(gap); body = cv2.max(body, np.array([0] + [255 if st[j, 4] < 1500 else 0 for j in range(1, n)], np.uint8)[lab])      # a hole in a coat is the coat; between two legs is the street
     a = cv2.min(cv2.max(a, body), cv2.dilate(body, E(11))); a = cv2.GaussianBlur(cv2.dilate(a, E(3)), (0, 0), 1.2); acc += a / 255.
+    # in front of the old light box a person is whatever is darker than its white; what else moved there was its own edge, and goes with it
+    g = gray(f)[BY, BX].astype(f32); was = gray(slid(plate, C[i]))[BY, BX]; white = cv2.dilate((was > 185).astype(np.uint8), E(5)) > 0; deep = cv2.erode((was > 185).astype(np.uint8), E(9)) > 0; seen = f
+    thick = lambda m, n: cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, E(n)) > 0      # a person is broad, an edge is a line
+    if thick((g < 110) & deep, 7).sum() < 60: a[BY, BX] = cv2.min(a[BY, BX], GONE)
+    else:
+        there = cv2.dilate(thick((g < 125) & (a[BY, BX] > 60), 9).astype(np.uint8), E(7)) > 0
+        al = np.maximum(np.clip((196 - g) / 156, 0, 1), cv2.erode(body, E(11))[BY, BX] / 255.); al = np.where(white, al * (cv2.dilate(there.astype(np.uint8), E(9)) > 0), a[BY, BX] / 255. * there); al = cv2.GaussianBlur(al.astype(f32), (0, 0), .7); at = a[BY, BX].astype(f32); keep = GONE.astype(f32) / 255
+        a[BY, BX] = (at * keep + al * 255 * (1 - keep)).astype(np.uint8); seen = f.copy(); w = white[..., None] & (al[..., None] > .02); seen[BY, BX] = np.where(w, np.clip((f[BY, BX] - (1 - al[..., None]) * f32([196, 218, 228])) / np.maximum(al[..., None], .02), 0, 255), f[BY, BX]).astype(np.uint8)
     if i % 40 == 0: looks.append(cv2.resize(a, (640, 360), interpolation=cv2.INTER_AREA))
     # the light of this frame on the sharp street, where nobody stands
-    h = held(f, C[i]); hq = cv2.GaussianBlur(h, (0, 0), 4); add = up(cv2.subtract(hq, wide), cv2.INTER_LINEAR); sub = up(cv2.subtract(wide, hq), cv2.INTER_LINEAR); o = cv2.subtract(cv2.add(sharp, add), sub)
-    o = mix(crisp(up(h)), o, GU); o = mix(crisp(up(f)), o, three(up(a, cv2.INTER_LINEAR))); p.stdin.write(cv2.cvtColor(o, cv2.COLOR_BGR2RGB).tobytes())
+    h = held(f, C[i]); hq = cv2.GaussianBlur(h, (0, 0), 4); add = up(cv2.subtract(hq, wide), cv2.INTER_LINEAR); sub = up(cv2.subtract(wide, hq), cv2.INTER_LINEAR); add = cv2.multiply(add, others, scale=1 / 255); sub = cv2.multiply(sub, others, scale=1 / 255); o = cv2.subtract(cv2.add(sharp, add), sub)
+    o = mix(crisp(up(h)), o, GU); o = mix(crisp(up(seen)), o, three(up(a, cv2.INTER_LINEAR))); p.stdin.write(cv2.cvtColor(o, cv2.COLOR_BGR2RGB).tobytes())
 p.stdin.close(); p.wait(); print("written", OUT)
 if len(sys.argv) > 6: looks += [np.zeros_like(looks[0])] * (-len(looks) % 4); cv2.imwrite(sys.argv[6], np.vstack([np.hstack(looks[r:r + 4]) for r in range(0, len(looks), 4)] + [cv2.resize(np.hstack([np.clip(acc / N * 383, 0, 255).astype(np.uint8), np.clip(K * 160 + 80, 0, 255).astype(np.uint8)]), (2560, 720))]))

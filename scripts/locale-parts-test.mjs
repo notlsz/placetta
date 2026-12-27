@@ -11,7 +11,7 @@
    with a stand-in dictionary ("[es] " and the English), and checks those lines, that the file holds no regex
    lookbehind (Safari before 16.4 can't read one, and the whole file fails there), and that 6,000 lines put together
    from two or three catalog pieces translate wherever the way 7e662bc61 put them together did. Exits 1 on any failure. */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { buildCatalog } from "./i18n-catalog.mjs";
 
@@ -44,6 +44,39 @@ for (const [label, name] of [["Agency", "U.S. Food and Drug Administration"], ["
   ok(got === `[es] ${label}: [es] ${name}`, `"${label}: ${name}" is a name and its detail, "U.S." kept in the name`, got);
 }
 
+// a label of a word or two ("{0} for {1}") is never a line of two sentences, nor one whose full stop lands in its slot: in
+// Japanese the game's "… every day, the same for everybody." came out turned around, half of it before the other (2026-12-26)
+if (has("{0} for {1}")) {
+  for (const s of ["Nobody checked the lock. Keys were left out for everybody", "A new one every day, the same for everybody."]) { const got = tr(s); ok(got == null, `"${s}" isn't read as "{0} for {1}"`, got); }
+  const label = tr("Zoning letter for Fifth Street"); ok(/^\[es\]/.test(label || ""), "a label still is: \"Zoning letter for Fifth Street\"", label);
+}
+// a line with a value in it, as a page's dictionary writes it (a small function), is on the list (scripts/i18n-catalog.mjs, functionLines)
+for (const [s, t] of [["You found all seven in 23 seconds.", "You found all seven in {0} seconds."], ["Austin's own pages, already read.", "{0}'s own pages, already read."], ["What it takes to start in Ohio", "What it takes to start in {0}"], ["A coffee shop needs 12 filings from 7 agencies in Seattle.", "{0} needs {1} filings from {2} agencies in {3}."]]) { const got = tr(s); ok(has(t) && /^\[es\]/.test(got || ""), `"${s}" is read as "${t}"`, got); }
+
+// a number is the same in every language, by the browser's copy of the rule (the server's: supabase/functions/_shared/ui_i18n_test.ts)
+const HEAD = SRC.slice(SRC.indexOf("/* ------------------------------ the catalog"), SRC.indexOf("/* ------------------------------ right to left"));
+const part = (end, lang = "") => new Function("C", "MutationObserver", "get", "put", "document", "root", "API", "CATALOG", "fetch", `${HEAD}\n;index(C); lang = ${JSON.stringify(lang)}; ${end}`)(C, function () { return { observe() {}, disconnect() {} }; }, () => null, () => {}, {}, {}, "", "", () => Promise.reject(new Error("offline")));
+{
+  const same = part("return sameNumbers;"), off = JSON.parse(readFileSync(join(ROOT, "scripts/i18n-numbers.json"), "utf8")).filter(([s, t, want]) => same(s, t) !== want);
+  ok(!off.length, "a translation that lost a number of the English is told from one that wrote it its own way", off);
+  const page = part(`return { tr: function (s) { return translate(s); }, dict: dict, own: own };`, "ja-JP"), key = t => C.s.find(([, x]) => x === t)[0];
+  page.dict[key("Call 911 now.")] = "今すぐ119番に通報してください。"; page.dict[key("You found all seven in {0} seconds.")] = "{0}秒で七つすべて見つけました。";
+  ok(page.tr("Call 911 now.") == null && page.tr("You found all seven in 23 seconds.") === "23秒で七つすべて見つけました。", "a line that turned 911 into 119 stays in English, and the others are shown", page.tr("Call 911 now."));
+}
+// the lines a person wrote (scripts/i18n-own): all of them in each of the languages, each with its placeholders and numbers, in its own
+// script, and no price a month where the English names none. site/locale.js knows which languages have them, and puts them over the server's
+{
+  const dir = join(ROOT, "scripts/i18n-own"), read = f => JSON.parse(readFileSync(join(dir, f), "utf8")), lines = read("lines.json"), codes = readdirSync(dir).filter(f => f !== "lines.json").map(f => f.slice(0, -5)).sort(), off = [];
+  const same = part("return sameNumbers;"), slots = s => (s.match(/\{\d+\}/g) || []).sort().join(), SCRIPT = { ar: /[\u0600-\u06ff]/, bn: /[\u0980-\u09ff]/, "hi-IN": /[\u0900-\u097f]/, "ja-JP": /[\u3040-\u30ff\u4e00-\u9fff]/, "ko-KR": /[\uac00-\ud7af]/, th: /[\u0e00-\u0e7f]/ };
+  for (const t of lines) if (!has(t)) off.push(`no page says it any more: ${t}`);
+  for (const l of codes) { const own = read(`${l}.json`); for (const t of lines) { const v = own[t], bad = !v ? "missing" : slots(v) !== slots(t) ? "placeholders" : !same(t, v) && !t.startsWith("Cold food is kept at 41°F") ? "a number" : /[—–•·"]/.test(v) ? "a mark" : SCRIPT[l] && !SCRIPT[l].test(v) ? "another script" : v.length > t.length * 2.4 + 24 ? "too long" : /911/.test(t) && !/911/.test(v) ? "911" : ""; if (bad) off.push(`${l}: ${bad}: ${t.slice(0, 40)} => ${String(v).slice(0, 40)}`); } for (const t in own) if (!lines.includes(t)) off.push(`${l}: not a line of lines.json: ${t.slice(0, 50)}`); }
+  ok(codes.length >= 21 && !off.length, `${lines.length} lines a person wrote, in ${codes.length} languages`, off.slice(0, 6));
+  ok((SRC.match(/var OWN = "([^"]+)"/) || [])[1] === codes.join(" "), "site/locale.js knows which languages have them", codes.join(" "));
+  // and they are what a page shows as soon as the list is there, over anything the server has kept, before the server answers
+  const { siteCatalog } = await import("./i18n-catalog.mjs"), S = siteCatalog(), K = t => C.s.find(([, x]) => x === t)[0], shown = new Function("C", "S", "MutationObserver", "get", "put", "document", "root", "API", "CATALOG", "fetch", "localStorage", "paint", "told", `${HEAD}\n;index(S); lang = "ja-JP"; loadDict("ja-JP"); merge({ "${K("Call 911 now.")}": "今すぐ119番に通報してください。", "${K("Save")}": "保存" }); return function (s) { return translate(s); };`)(C, S, function () { return { observe() {}, disconnect() {} }; }, () => null, () => {}, { dispatchEvent() {} }, {}, "", "", () => new Promise(() => {}), { length: 0 }, () => {}, () => {});
+  ok(shown("Call 911 now.") === read("ja-JP.json")["Call 911 now."] && shown("Save") === "保存", "a line written by hand stands over the server's", shown("Call 911 now."));
+}
+
 // a line put together from two pieces, neither yet in the language's dictionary: one look asks for both, so the line is
 // whole after the first answer (the 0740 change looked only as far as the first missing piece, so the second was asked
 // for one answer later and main's test:locale read "Does not expire. Often issued the same day." as null)
@@ -60,6 +93,18 @@ for (const [label, name] of [["Agency", "U.S. Food and Drug Administration"], ["
   }
 }
 
+// nothing translated yet, as on a language's first visit: every line of several sentences is looked at once, asked for, and
+// left in English until it comes. (2026-12-26: a line the catalog holds whole was cut, put back together and looked up
+// again, without end; the page stopped translating altogether, and only the browser half of test:locale saw it)
+{
+  const a = SRC.indexOf("/* ------------------------------ the catalog"), b = SRC.indexOf("/* ------------------------------ right to left");
+  const stub = function () { return { observe() {}, disconnect() {} }; };
+  const page = new Function("C", "MutationObserver", "get", "put", "document", "root", "API", "CATALOG", "fetch", SRC.slice(a, b) + `\n;index(C); lang = ""; return { tr: function (s) { return translate(s); }, missing: missing };`)(C, stub, () => null, () => {}, {}, {}, "", "", () => Promise.reject(new Error("offline")));
+  const whole = C.s.filter(([, t]) => !/\{\d/.test(t) && /[.!?] [A-Z]/.test(t) && t.length < 400).slice(0, 1500); let bad = null;
+  for (const [k, t] of whole) { try { if (page.tr(t) != null || !page.missing.has(k)) bad = bad || t; } catch (e) { bad = `${e.message}: ${t}`; break; } }
+  ok(whole.length > 500 && !bad, `${whole.length} lines of several sentences, none translated yet: each is asked for once and stays in English meanwhile`, bad);
+}
+
 // every line the way 7e662bc61 put together still translates (it may now translate more, never less)
 const before = load(SRC.replace(/function byParts\(n\) \{[\s\S]*?\n  \}\n(  \/\/[^\n]*\n)*  var ABBR[^\n]*\n  function sentences\(n, smart\) \{[\s\S]*?\n  \}\n/, `function byParts(n) {
     var parts = null, glue = " ";
@@ -73,16 +118,21 @@ const before = load(SRC.replace(/function byParts\(n\) \{[\s\S]*?\n  \}\n(  \/\/
     if (glue === " " && /^(ja|th)/.test(lang || "")) glue = "";
     return outs.join(glue);
   }
-`));
+`).replace("if (!m || t.few && (sentences(n, true).length > 1 || t.open && /[.!?]$/.test(n) && !ABBR.test(n))) continue;", "if (!m) continue;"));
 const plain = C.s.map(x => x[1]).filter(t => !/\{\d/.test(t) && t.length < 150);
 const sent = plain.filter(t => /^[A-Z].*[.!?]$/.test(t)), lab = plain.filter(t => /^[A-Z][a-z]+( [a-z]+)?$/.test(t));
 let seed = 7; const r = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
-let lost = 0, first = null;
+let lost = 0, first = null, kept = 0;
 for (let i = 0; i < 6000; i++) {
-  const k = i % 3, s = k === 0 ? `${sent[r(sent.length)]} ${sent[r(sent.length)]}` : k === 1 ? `${lab[r(lab.length)]}: ${plain[r(plain.length)]}` : `${sent[r(sent.length)]} ${lab[r(lab.length)]}: ${plain[r(plain.length)]}`;
-  if (before(s) != null && tr(s) == null) { lost++; first = first || s; }
+  const k = i % 3, pieces = k === 0 ? [sent[r(sent.length)], sent[r(sent.length)]] : k === 1 ? [lab[r(lab.length)], plain[r(plain.length)]] : [sent[r(sent.length)], lab[r(lab.length)], plain[r(plain.length)]];
+  const s = k === 0 ? pieces.join(" ") : k === 1 ? pieces.join(": ") : `${pieces[0]} ${pieces[1]}: ${pieces[2]}`;
+  // translated before means each of its pieces was, whole or sentence by sentence. Until 2026-12-26 a label like
+  // "{0} for the {1}" could take a paragraph, and one word of it came out translated inside the English: no line to keep
+  const was = before(s), whole = p => was.includes("[es] " + p) || p.split(/(?<=[.!?])\s+(?=[A-Z“"])/).every(x => was.includes("[es] " + x));
+  if (was == null || !pieces.every(whole)) continue;
+  kept++; if (tr(s) == null) { lost++; first = first || s; }
 }
-ok(lost === 0, "6,000 lines put together from catalog pieces: none that translated before is left in English", first);
+ok(lost === 0 && kept > 1500, `6,000 lines put together from catalog pieces: none of the ${kept} that translated before is left in English`, first);
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }
 console.log("\nlocale parts: all passed");

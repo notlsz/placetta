@@ -2,6 +2,7 @@
    form's fillable boxes (their names, tooltips and the printed words beside them) and checked by filling a test copy
    and looking at every page. Pure data plus a pure writer, so the app, the tests and the checks share one code path. */
 import { asPrinted } from "./printable";
+import { personName } from "../personName";
 
 /** How one answer is written into one box. */
 export type Box =
@@ -157,6 +158,8 @@ export function pick(v: string, chain?: string): string {
 }
 
 const SPLIT = /\s*(?:,|\s-\s|:)\s*/;
+/** A US number's ten digits. One with another country's code has none, however many digits it has ("+65 6123 4567"). */
+const usDigits = (v: string) => (/^\s*(?:\+(?!\s*1)|00)/.test(v) ? "" : v.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""));
 function pick1(v: string, p: Pick): string {
   switch (p) {
     case "street": case "city": case "state": case "zip": case "country": return address(v)[p];
@@ -166,21 +169,21 @@ function pick1(v: string, p: Pick): string {
     case "streetno": return /^\s*(\d+[A-Za-z]?(?:-\d+)?)\s/.exec(v)?.[1] ?? "";
     case "streetname": return v.replace(/^\s*\d+[A-Za-z]?(?:-\d+)?\s+/, "").trim();
     case "first": case "last": case "middle": case "mi": {
-      const w = v.trim().split(/\s+/);
-      if (w.length < 2) return p === "last" ? v.trim() : "";
-      if (p === "mi") return w.length > 2 ? w[1][0].toUpperCase() : "";
-      return p === "first" ? w[0] : p === "last" ? w[w.length - 1] : w.slice(1, -1).join(" ");
+      const n = personName(v), w = n.given.split(" ");
+      if (!n.given) return p === "last" ? v.trim() : "";
+      if (p === "mi") return w.length > 1 ? w[1][0].toUpperCase() : "";
+      return p === "first" ? w[0] : p === "last" ? n.family : w.slice(1).join(" ");
     }
     case "head": return v.split(SPLIT)[0].trim();
     case "tail": { const m = SPLIT.exec(v); return m ? v.slice(m.index + m[0].length).trim() : ""; }
     case "digits": return v.replace(/\D/g, "");
-    case "phone": { const d = v.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""); return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : v.trim(); }
+    case "phone": { const d = usDigits(v); return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : v.trim(); }
     case "ein": { const d = v.replace(/\D/g, ""); return d.length === 9 ? `${d.slice(0, 2)}-${d.slice(2)}` : ""; }
     // the parts of a number printed in separate boxes: a phone's area code, exchange and last four; an EIN's two parts;
     // a ZIP code's five digits and its plus-four
-    case "phone1": case "phone2": case "phone3": { const d = v.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""); return d.length === 10 ? [d.slice(0, 3), d.slice(3, 6), d.slice(6)][Number(p.slice(-1)) - 1] : ""; }
+    case "phone1": case "phone2": case "phone3": { const d = usDigits(v); return d.length === 10 ? [d.slice(0, 3), d.slice(3, 6), d.slice(6)][Number(p.slice(-1)) - 1] : ""; }
     // the number after a separately printed area code: 555-0142
-    case "phonelocal": { const d = v.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""); return d.length === 10 ? `${d.slice(3, 6)}-${d.slice(6)}` : ""; }
+    case "phonelocal": { const d = usDigits(v); return d.length === 10 ? `${d.slice(3, 6)}-${d.slice(6)}` : ""; }
     case "ein1": case "ein2": { const d = v.replace(/\D/g, ""); return d.length === 9 ? (p === "ein1" ? d.slice(0, 2) : d.slice(2)) : ""; }
     case "zip5": case "zip4": { const z = /(\d{5})(?:-(\d{4}))?\s*$/.exec(v.trim()); return z ? (p === "zip5" ? z[1] : z[2] ?? "") : ""; }
     // one digit of a number printed a digit to a box: empty when the number is shorter

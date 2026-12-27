@@ -220,6 +220,20 @@ const overlaps = p => p.evaluate(() => {
   const v = await visible(p);
   ok(v.marked > 40 && v.marked / (v.marked + v.english) > 0.85, `the page's visible text is translated (${v.marked} of ${v.marked + v.english} pieces)`, v);
   ok(p.asked > 0 && p.asked <= 2000, `it asked the server only for catalog templates (${p.asked})`);
+  // the sign over the shop: the page's own two words there are a picture, in English and in Chinese. In any other language they are
+  // built by the sign's maker, as a name is: "Your brand" hung in English over a page in Japanese (2026-12-26)
+  const hung = () => p.waitForFunction(() => { const n = document.getElementById("sgN"), z = n.querySelectorAll(".sg-z"); return n.classList.contains("own") && z.length === 2 && !z[1].style.getPropertyValue("--a"); }, null, { timeout: 12000 }).then(() => 1, () => 0);
+  const sign = () => p.evaluate(() => {
+    const l = document.getElementById("sgL"), n = document.getElementById("sgN"), z = n.querySelector(".sg-z"), R = e => e.getBoundingClientRect(); let a = 0, b = 0;
+    if (z && z.width) { const d = z.getContext("2d").getImageData(0, 0, z.width, z.height).data; a = z.width; for (let i = 0; i < z.height; i++) for (let j = 0; j < z.width; j++) if (d[(i * z.width + j) * 4 + 3] > 251) { if (j < a) a = j; if (j > b) b = j; } }
+    const k = z && z.width ? R(z).width / z.width : 0;
+    return { words: l.textContent.replace(/\u200b/g, ""), picture: getComputedStyle(document.querySelector(".sg-y")).display, built: k ? +((b - a) * k / R(l).width).toFixed(2) : 0, inside: k > 0 && R(z).left + a * k > R(n).left && R(z).left + b * k < R(n).right, box: document.getElementById("sgM").textContent };
+  });
+  const said = await hung() && await sign();
+  ok(said && said.words === "[es-419] Your brand" && said.picture === "none" && Math.abs(said.built - 1) < .14 && said.inside && said.box === "[", "the sign over the shop says it in the language, built as a name is, and so does the light box by the door", said);
+  await p.evaluate(() => document.getElementById("sgI").focus({ preventScroll: true })); await p.waitForTimeout(250); const bare = await sign();
+  await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(60); const again = await hung() && await sign();
+  ok(bare.words === "" && !bare.built && bare.picture === "none" && again && again.words === "[es-419] Your brand" && Math.abs(again.built - 1) < .14, "opened and left with nothing written, it says so again, and never in English", { bare, again });
   ok((await p.locator(".pl-locale-btn").innerText()).replace(/\s+/g, " ").trim() === "Español Latinoamérica", "the picker shows the language in its own words");
   ok(await p.evaluate(() => [PlacettaLocale.translate("Dec 9, 2026"), PlacettaLocale.translate("December 2026"), PlacettaLocale.translate("Sat")].every(x => x && !/Dec|Sat/.test(x))), "dates and days are written as the language writes them", await p.evaluate(() => [PlacettaLocale.translate("Dec 9, 2026"), PlacettaLocale.translate("December 2026"), PlacettaLocale.translate("Sat")]));
   await p.evaluate(() => PlacettaLocale.translate("“Placetta got it done in 2 weeks instead of 4 months.”")); await p.waitForTimeout(1500);
@@ -242,12 +256,14 @@ const overlaps = p => p.evaluate(() => {
   await p.reload(); await settle(p);
   await p.waitForFunction(() => ((document.querySelector("h1") || {}).innerText || "").startsWith("[es-419]"), null, { timeout: 10000 }).catch(() => {});
   ok((await p.locator("h1").first().innerText()).startsWith("[es-419]"), "after a reload it's still Spanish");
-  // Arabic: right to left
+  // Arabic: right to left. The street isn't turned around: the film, the sign, the light box and the snow's edge stand where they do in Spanish
+  const street = () => p.evaluate(() => { const m = document.querySelector(".sg-w").getBoundingClientRect(), mid = (m.left + m.right) / 2; return [".sg-v", "#hVid", "#sgN", "#sgM", "#sgTop"].map(q => Math.round(document.querySelector(q).getBoundingClientRect().left - mid)).join(); }), before = await street();
   await p.locator(".pl-locale-btn").click(); await p.locator(".pl-locale-q").fill("arab"); await p.keyboard.press("Enter"); await settle(p);
   // the direction turns at once; the words come from the server a moment later (on a slow CI machine, more than a settle)
   await p.waitForFunction(() => /[\u0600-\u06FF]/.test((document.querySelector("h1") || {}).innerText || ""), null, { timeout: 10000 }).catch(() => {});
   ok(await p.evaluate(() => document.documentElement.dir) === "rtl" && /[\u0600-\u06FF]/.test(await p.locator("h1").first().innerText()), "Arabic reads right to left");
   ok(await p.evaluate(() => document.querySelectorAll("style[data-pl-rtl]").length > 1 && [...document.querySelectorAll('link[rel~=stylesheet]')].filter(l => new URL(l.href).origin === location.origin).every(l => l.media === "not all")), "every stylesheet is mirrored, the originals switched off");
+  const after = await street(); ok(after === before, "the shop on the first screen stands where it stood: a street has no reading direction", { before, after });
   const logoAr = await p.evaluate(() => { const r = document.querySelector("header a, nav a").getBoundingClientRect(); return { l: r.left, r: innerWidth - r.right }; });
   ok(logoAr.r < logoAr.l, "the logo moves to the right, as an Arabic page reads", logoAr);
   const ovAr = await overlaps(p);
@@ -305,6 +321,12 @@ for (const path of ["about.html", "help/index.html", "customers.html", "privacy.
       ok(ar.n === ar.turned, `${path} in Arabic: its ${ar.n} arrow icons point right to left`, ar);
     }
     ok(!p.errors.length, `${path} in ${code}: no error`, p.errors);
+    // Japanese in Japanese letters: the Chinese typefaces the pages name stand for Japanese ones while the page is in Japanese, and only then
+    if (path === "about.html" && !late && w === 1280) {
+      const named = () => p.evaluate(() => [...new Set([...document.fonts].map(f => f.family.replace(/"/g, "")).filter(f => /^(Songti SC|PingFang SC|STSong)$/.test(f)))].sort().join()), now = await named(), sheets = await p.evaluate(() => document.querySelectorAll('link[href*="fonts-zh"]').length); await p.evaluate(() => PlacettaLocale.set("en-US")); const after = await named();
+      ok(now === (code === "ja-JP" ? "PingFang SC,STSong,Songti SC" : "") && after === "", `${path} in ${code}: a page in Japanese is set in Japanese typefaces, and only that one`, { now, after });
+      ok(!sheets, `${path} in ${code}: and it fetches no Chinese typeface`, sheets);
+    }
     await p.context().close();
   }
 }

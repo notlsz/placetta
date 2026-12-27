@@ -1,0 +1,23 @@
+/* Plays the board the way a person does: looks at the picture of it, decides, and moves the mouse. It never asks the page anything until the
+   game is over. node play.mjs <first seed> <how many> [out.json] : keeps the fastest win, with every look and every click and when they were. */
+import { solve } from "./solve.mjs";
+import { writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { inflateSync } from "node:zlib";
+const { chromium } = await import(process.env.PLAYWRIGHT || "playwright"), W = 30, H = 16, M = 99, S = 44;
+const PAL = [["#C9D3E6", -1], ["#C4321F", 3], ["#2459E0", 1], ["#2F8F5B", 2], ["#1E3A6B", 4], ["#9A5A10", 5], ["#12808A", 6], ["#2B2B2B", 7], ["#8C8C8C", 8]].map(([h, v]) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), v]);
+/** The picture's own pixels. */
+function pixels(png) { let o = 8, w = 0, h = 0, bpp = 4; const parts = []; while (o < png.length) { const n = png.readUInt32BE(o), k = png.toString("latin1", o + 4, o + 8); if (k === "IHDR") { w = png.readUInt32BE(o + 8); h = png.readUInt32BE(o + 12); bpp = png[o + 17] === 6 ? 4 : 3; } if (k === "IDAT") parts.push(png.subarray(o + 8, o + 8 + n)); o += 12 + n; }
+  const r = inflateSync(Buffer.concat(parts)), st = w * bpp, d = new Uint8Array(st * h); for (let y = 0; y < h; y++) { const f = r[y * (st + 1)], s = y * (st + 1) + 1, a = y * st, u = a - st; if (f === 0) { d.set(r.subarray(s, s + st), a); continue; } for (let x = 0; x < st; x++) { const l = x >= bpp ? d[a + x - bpp] : 0, t = y ? d[u + x] : 0, c = x >= bpp && y ? d[u + x - bpp] : 0; let p = 0; if (f === 1) p = l; else if (f === 2) p = t; else if (f === 3) p = l + t >> 1; else { const q = l + t - c, A = Math.abs(q - l), B = Math.abs(q - t), C = Math.abs(q - c); p = A <= B && A <= C ? l : B <= C ? t : c; } d[a + x] = r[s + x] + p; } } return { width: w, bpp, data: d }; }
+/** What is in each square, from its colors alone. */
+function read(png) { const { width, bpp, data } = pixels(png), g = new Int8Array(W * H); let dead = false; for (let i = 0; i < W * H; i++) { const a = i % W * S, b = (i / W | 0) * S, at = (x, y) => (y * width + x) * bpp, k = at(a + 8, b + 8); if (data[k] === 0xC9 && data[k + 1] === 0xD3) { g[i] = -1; continue; } if (data[k] === 0xC4 && data[k + 1] === 0x32) { dead = true; g[i] = 9; continue; } const n = new Array(9).fill(0); for (let y = b + 10; y < b + 36; y += 1) for (let x = a + 12; x < a + 32; x += 1) { const q = at(x, y); for (let c = 1; c < PAL.length; c++) if (data[q] === PAL[c][0] && data[q + 1] === PAL[c][1] && data[q + 2] === PAL[c][2]) n[PAL[c][3]]++; } const top = n.indexOf(Math.max(...n)); g[i] = n[top] > 6 ? top : 0; } return { g, dead }; }
+const b = await chromium.launch(), page = await b.newPage({ viewport: { width: W * S, height: H * S } }), cdp = await page.context().newCDPSession(page);
+const click = i => { const x = (i % W + .5) * S, y = ((i / W | 0) + .5) * S; cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 }).catch(() => { }); return cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 }); };
+const look = async () => read(Buffer.from((await cdp.send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true })).data, "base64"));
+let best = null, wins = 0, games = 0; const [from, many, out] = [+process.argv[2] || 1, +process.argv[3] || 1, process.argv[4]];
+for (let seed = from; seed < from + many; seed++) {
+  await page.goto(pathToFileURL(new URL("game.html", import.meta.url).pathname).href + "#" + seed); await page.reload(); games++; const looks = []; let t0 = performance.now(); await click(7 * W + 15); let guesses = 0, over = null;
+  for (let n = 0; n < 400; n++) { const s = performance.now(), { g, dead } = await look(), e = performance.now(); if (dead || g.reduce((k, v) => k + (v === -1), 0) === M) { over = await page.evaluate(() => over()); if (over) break; continue; } const d = solve(g, W, H, M), z = performance.now(), go = d.safe.length ? d.safe : [d.best]; if (!d.safe.length) guesses++; looks.push({ at: +(s - t0).toFixed(1), saw: +(e - s).toFixed(1), thought: +(z - e).toFixed(1), g: [...g], safe: d.safe, mines: d.mines, guess: d.safe.length ? null : [d.best, +d.p.toFixed(3)] }); await Promise.all(go.map(click)); }
+  if (over?.won) { wins++; if (!best || over.ms < best.ms) { best = { seed, ...over, guesses, looks }; if (out) writeFileSync(out, JSON.stringify(best)); console.log(`seed ${seed}: won in ${(over.ms / 1000).toFixed(2)} s, ${over.clicks} clicks, ${looks.length} looks, ${guesses} guesses`); } }
+}
+console.log(`${wins} of ${games} won`); await b.close();
