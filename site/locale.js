@@ -188,11 +188,25 @@
     var got = numbers(t), late = /\d\s?p\.?m\b/i.test(src), has = function (n) { return got.indexOf(n) >= 0; };
     return numbers(src.replace(/\d+(st|nd|rd|th)\b/g, " ")).every(function (n) { return n <= 12 && !(late && !has(n) && !has(n + 12)) || has(n) || n > 1900 && n < 2100 && has(n + 543); });
   }
+  /* Another line's words. On 2026-12-27 one line in a hundred of the first fill came back with the words of the line beside it: "Ready before the
+     first sale." in French was the sentence under it. Of the names in a line one at least is in its translation, and a translation is about
+     as long as its English: where it isn't, the English is shown (the server's sameNames and sameSize, the same rules). */
+  var LETTERS = /^(da|nl|fil|fi|fr-FR|de-DE|ha|id-ID|it-IT|nb|pt-BR|es-419|es-ES|sw|sv|tr|vi|ja-JP|ko-KR)$/;
+  function sameNames(src, t) {
+    if (src.length < 20) return true;
+    var list = new RegExp("(^|[^A-Za-z0-9])(EIN|OSHA|USPTO|CDTFA|TTB|W-9|I-9|SS-4|SAML|SCIM|CARB|CFIUS" + (LETTERS.test(lang) ? "|FDA|Placett?a|Odelia|TikTok|QuickBooks|Stripe|Google|Microsoft|WhatsApp|WeChat|Slack|Shopify|NVIDIA|Intuit" : "") + ")", "g");
+    var names = function (x) { var out = [], m; list.lastIndex = 0; while ((m = list.exec(x))) out.push(m[2].replace("Placetta", "Placeta")); return out; }, of = names(src.replace(/Intuit([a-z])/g, "$1")), has = names(t);
+    return !of.length || of.some(function (n) { return has.indexOf(n) >= 0; });
+  }
+  function sameSize(src, t) {
+    var n = function (x) { return Array.from(norm(x.replace(/\{\d+\}/g, ""))).length; }, a = n(src), b = n(t), fit = /^(ja|ko)/.test(lang) ? [.12, .95, 24] : lang === "am" ? [.25, 1.4, 36] : [.38, 1.9, 45];
+    return b <= a * fit[1] + fit[2] && (a < 30 || b >= a * fit[0]);
+  }
   /** A template's translation, if it may be shown. */
   var checked = {};
   function kept(k, src) {
     var t = dict[k]; if (!t || own[k]) return t;
-    var c = checked[k]; if (!c || c[0] !== t) c = checked[k] = [t, sameNumbers(src, t)];
+    var c = checked[k]; if (!c || c[0] !== t) c = checked[k] = [t, sameNumbers(src, t) && sameNames(src, t) && sameSize(src, t)];
     return c[1] ? t : null;
   }
 
@@ -466,16 +480,22 @@
   // a box people type in: its placeholder, title and label are Placetta's words; what's typed in it never is
   var FIELD = { INPUT: 1, TEXTAREA: 1, SELECT: 1 };
   var fieldOk = function (el) { return FIELD[el.tagName] && !(el.parentElement && skipped(el.parentElement)) && el.getAttribute("translate") !== "no"; };
+  // a list's choices are its words too, when each has a value of its own (without one, its words are what it sends). The travel page's pickers
+  // draw their own from the list and find a country by its English name, so theirs stay (site/visas-pick.js)
+  function field(el) {
+    if (!fieldOk(el)) return; paintAttrs(el);
+    if (el.tagName === "SELECT" && !el.closest("[data-visa]")) for (var i = 0; i < el.options.length; i++) { var o = el.options[i], t = o.firstChild; if (t && t.nodeType === 3 && o.hasAttribute("value")) paintText(t); }
+  }
   function paint(scope) {
     if (!lang || !exact || !scope) return;
     if (scope.nodeType === 3) { if (!skipped(scope.parentElement)) paintText(scope); return; }
     if (scope.nodeType !== 1) return;
-    if (FIELD[scope.tagName]) { if (fieldOk(scope)) paintAttrs(scope); return; }
+    if (FIELD[scope.tagName]) { field(scope); return; }
     if (skipped(scope)) return;
     if (scope.hasAttribute) paintAttrs(scope);
     var w = document.createTreeWalker(scope, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
-        if (n.nodeType === 1 && FIELD[n.tagName]) { if (fieldOk(n)) paintAttrs(n); return NodeFilter.FILTER_REJECT; }
+        if (n.nodeType === 1 && FIELD[n.tagName]) { field(n); return NodeFilter.FILTER_REJECT; }
         if (n.nodeType === 1 && skipped(n)) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       },

@@ -185,5 +185,12 @@
  "Faster permits,": "Cấp phép nhanh hơn,",
  "from the team you have": "với đội ngũ bạn đang có",
  "Half the fee is due only if returns fall": "Một nửa phí chỉ phải trả nếu số hồ sơ bị trả lại giảm",
- "A PDF, right now. $9,500 for 90 days, half of it due only if returns fall.": "Nhận PDF ngay. $9.500 cho 90 ngày, một nửa chỉ phải trả nếu số hồ sơ bị trả lại giảm."
+ "A PDF, right now. $9,500 for 90 days, half of it due only if returns fall.": "Nhận PDF ngay. $9.500 cho 90 ngày, một nửa chỉ phải trả nếu số hồ sơ bị trả lại giảm.",
+ "I agree that the plan renews automatically as described above until I cancel.": "Tôi đồng ý để gói tự động gia hạn như mô tả ở trên cho đến khi tôi hủy.",
+ "Tick the box to agree, and you go straight to payment.": "Đánh dấu vào ô để đồng ý, rồi bạn sang thẳng bước thanh toán.",
+ "1 store: ${0} a year. Renews every year at the same price until you turn auto-renew off in Settings, Billing.": "1 cửa hàng: ${0} mỗi năm. Tự động gia hạn mỗi năm với giá không đổi cho đến khi bạn tắt gia hạn tự động trong Cài đặt, Thanh toán.",
+ "{0} stores: ${1} a year. Renews every year at the same price until you turn auto-renew off in Settings, Billing.": "{0} cửa hàng: ${1} mỗi năm. Tự động gia hạn mỗi năm với giá không đổi cho đến khi bạn tắt gia hạn tự động trong Cài đặt, Thanh toán.",
+ "1 store: ${0} a month. Renews every month at the same price until you cancel. Cancel anytime in Settings, Billing.": "1 cửa hàng: ${0} mỗi tháng. Tự động gia hạn mỗi tháng với giá không đổi cho đến khi bạn hủy. Hủy bất cứ lúc nào trong Cài đặt, Thanh toán.",
+ "{0} stores: ${1} a month. Renews every month at the same price until you cancel. Cancel anytime in Settings, Billing.": "{0} cửa hàng: ${1} mỗi tháng. Tự động gia hạn mỗi tháng với giá không đổi cho đến khi bạn hủy. Hủy bất cứ lúc nào trong Cài đặt, Thanh toán.",
+ "1 store: $179 a month. Renews every month at the same price until you cancel. Cancel anytime in Settings, Billing.": "1 cửa hàng: $179 mỗi tháng. Tự động gia hạn mỗi tháng với giá không đổi cho đến khi bạn hủy. Hủy bất cứ lúc nào trong Cài đặt, Thanh toán."
 }

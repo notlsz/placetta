@@ -333,6 +333,18 @@ export function buildCatalog(root = ROOT, { serverToo = false } = {}) {
   return { v: keyOf(s.map(x => x[0]).join("")), n: s.length, s };
 }
 
+/** What one of the website's own scripts writes on its page, in every way ours hold their words: a line a function writes, "h": "Your {k}, open
+ *  in {c}.", en: "…". Until 2026-12-27 only the first was looked for, so 330 lines that show after a choice or a press, the heading of the
+ *  page where people pay among them, were asked for when the first visitor in each language had them in English. A style, a typeface's name and a
+ *  lone small word are no lines, and a script a build makes (.gitignore) has its words in src/. */
+const read = new Map();
+export function scriptLines(name, root = ROOT) {
+  const at = join(root, "site", name); if (read.has(at)) return read.get(at);
+  const built = new RegExp(`^/?site/${name.replace(/[.]/g, "\\.")}$`, "m").test(readFileSync(join(root, ".gitignore"), "utf8")), js = existsSync(at) ? readFileSync(at, "utf8") : "";
+  const out = [...new Set([...functionLines(js), ...(built ? [] : siteStrings(js, "").map(norm).filter(t => (/\s/.test(t) || /^[A-Z]/.test(t)) && !/^(Noto|Songti|PingFang|Hiragino|Yu (Mincho|Gothic)|Iowan|Source|Microsoft Ya|SourceGraphic)/.test(t)))])];
+  read.set(at, out); return out;
+}
+
 /** Where each line of the website stands, for the translator (supabase/functions/i18n): the first page that shows it, the
  *  line right before it there and the one right after. A line on its own is guessed at: "You're not.", the second half of
  *  the headline "The inspector is here. You're not.", came back in Japanese as "No, that's wrong." (docs/LESSONS.md,
@@ -352,7 +364,7 @@ export function contexts(root = ROOT, cat = buildCatalog(root)) {
     seq.forEach((k, i) => { out[k] ??= [page, seq[i - 1] || "", seq[i + 1] || ""]; });
     // what its scripts write, and the words handed to them in an attribute: the page, and no neighbours
     const js = [...html.matchAll(/<script[^>]*\bsrc="\/([\w.-]+\.js)/g)].map(m => m[1]).filter(j => !/^(locale|hant)\.js$|\.hant\.js$/.test(j) && existsSync(join(site, j)));
-    for (const t of [...js.flatMap(j => functionLines(readFileSync(join(site, j), "utf8"))), ...attributeWords(html), ...(page === "/door" ? doorLines(readFileSync(join(root, "src/door/data.ts"), "utf8")) : [])]) { const k = keyOf(norm(t)); if (known.has(k)) out[k] ??= [page, "", ""]; }
+    for (const t of [...js.flatMap(j => scriptLines(j, root)), ...attributeWords(html), ...(page === "/door" ? doorLines(readFileSync(join(root, "src/door/data.ts"), "utf8")) : [])]) { const k = keyOf(norm(t)); if (known.has(k)) out[k] ??= [page, "", ""]; }
   }
   return out;
 }

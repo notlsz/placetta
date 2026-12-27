@@ -59,6 +59,8 @@ const part = (end, lang = "") => new Function("C", "MutationObserver", "get", "p
 {
   const same = part("return sameNumbers;"), off = JSON.parse(readFileSync(join(ROOT, "scripts/i18n-numbers.json"), "utf8")).filter(([s, t, want]) => same(s, t) !== want);
   ok(!off.length, "a translation that lost a number of the English is told from one that wrote it its own way", off);
+  const strangers = JSON.parse(readFileSync(join(ROOT, "scripts/i18n-strangers.json"), "utf8")).filter(([l, s, t, want]) => part("return function (s, t) { return sameNames(s, t) && sameSize(s, t); };", l)(s, t) !== want);
+  ok(!strangers.length, "a line that got another line's words is told from a right one, in ten languages", strangers);
   const page = part(`return { tr: function (s) { return translate(s); }, dict: dict, own: own };`, "ja-JP"), key = t => C.s.find(([, x]) => x === t)[0];
   page.dict[key("Call 911 now.")] = "今すぐ119番に通報してください。"; page.dict[key("You found all seven in {0} seconds.")] = "{0}秒で七つすべて見つけました。";
   ok(page.tr("Call 911 now.") == null && page.tr("You found all seven in 23 seconds.") === "23秒で七つすべて見つけました。", "a line that turned 911 into 119 stays in English, and the others are shown", page.tr("Call 911 now."));
@@ -69,12 +71,32 @@ const part = (end, lang = "") => new Function("C", "MutationObserver", "get", "p
   const dir = join(ROOT, "scripts/i18n-own"), read = f => JSON.parse(readFileSync(join(dir, f), "utf8")), lines = read("lines.json"), codes = readdirSync(dir).filter(f => f !== "lines.json").map(f => f.slice(0, -5)).sort(), off = [];
   const same = part("return sameNumbers;"), slots = s => (s.match(/\{\d+\}/g) || []).sort().join(), SCRIPT = { ar: /[\u0600-\u06ff]/, bn: /[\u0980-\u09ff]/, "hi-IN": /[\u0900-\u097f]/, "ja-JP": /[\u3040-\u30ff\u4e00-\u9fff]/, "ko-KR": /[\uac00-\ud7af]/, th: /[\u0e00-\u0e7f]/ };
   for (const t of lines) if (!has(t)) off.push(`no page says it any more: ${t}`);
-  for (const l of codes) { const own = read(`${l}.json`); for (const t of lines) { const v = own[t], bad = !v ? "missing" : slots(v) !== slots(t) ? "placeholders" : !same(t, v) && !t.startsWith("Cold food is kept at 41°F") ? "a number" : /[—–•·"]/.test(v) ? "a mark" : SCRIPT[l] && !SCRIPT[l].test(v) ? "another script" : v.length > t.length * 2.4 + 24 ? "too long" : /911/.test(t) && !/911/.test(v) ? "911" : ""; if (bad) off.push(`${l}: ${bad}: ${t.slice(0, 40)} => ${String(v).slice(0, 40)}`); } for (const t in own) if (!lines.includes(t)) off.push(`${l}: not a line of lines.json: ${t.slice(0, 50)}`); }
+  // a language may have more of them: the lines the translator got wrong there (scripts/i18n-whose.mjs)
+  for (const l of codes) { const own = read(`${l}.json`); for (const t of new Set([...lines, ...Object.keys(own)])) { const v = own[t], bad = !v ? "missing" : slots(v) !== slots(t) ? "placeholders" : !same(t, v) && !t.startsWith("Cold food is kept at 41°F") ? "a number" : /[—–•·"]/.test(v) ? "a mark" : SCRIPT[l] && !SCRIPT[l].test(v) ? "another script" : v.length > t.length * 2.4 + 24 ? "too long" : /911/.test(t) && !/911/.test(v) ? "911" : ""; if (bad) off.push(`${l}: ${bad}: ${t.slice(0, 40)} => ${String(v).slice(0, 40)}`); } for (const t in own) if (!has(t)) off.push(`${l}: no page says it any more: ${t.slice(0, 50)}`); }
   ok(codes.length >= 21 && !off.length, `${lines.length} lines a person wrote, in ${codes.length} languages`, off.slice(0, 6));
   ok((SRC.match(/var OWN = "([^"]+)"/) || [])[1] === codes.join(" "), "site/locale.js knows which languages have them", codes.join(" "));
   // and they are what a page shows as soon as the list is there, over anything the server has kept, before the server answers
   const { siteCatalog } = await import("./i18n-catalog.mjs"), S = siteCatalog(), K = t => C.s.find(([, x]) => x === t)[0], shown = new Function("C", "S", "MutationObserver", "get", "put", "document", "root", "API", "CATALOG", "fetch", "localStorage", "paint", "told", `${HEAD}\n;index(S); lang = "ja-JP"; loadDict("ja-JP"); merge({ "${K("Call 911 now.")}": "今すぐ119番に通報してください。", "${K("Save")}": "保存" }); return function (s) { return translate(s); };`)(C, S, function () { return { observe() {}, disconnect() {} }; }, () => null, () => {}, { dispatchEvent() {} }, {}, "", "", () => new Promise(() => {}), { length: 0 }, () => {}, () => {});
   ok(shown("Call 911 now.") === read("ja-JP.json")["Call 911 now."] && shown("Save") === "保存", "a line written by hand stands over the server's", shown("Call 911 now."));
+}
+
+// what a page's script writes after a choice or a press is placed on its page, so it is asked for before anyone visits (scripts/i18n-warm.mjs):
+// "Your restaurant, open in Los Angeles." on the page where people pay was in English for the first visitor in each language
+{
+  const { buildCatalog, contexts, scriptLines, keyOf, norm } = await import("./i18n-catalog.mjs"), at = contexts(undefined, buildCatalog()), on = t => (at[keyOf(norm(t))] || [])[0];
+  const want = { "Your {0}, open in {1}.": "/start", "Nothing was charged. Your choices are still here.": "/start", "Nothing renews on its own.": "/government", "Orders for this open within the hour. Nothing was charged.": undefined }, off = Object.entries(want).filter(([t, p]) => p ? on(t) !== p : !on(t)).map(([t]) => `${t} on ${on(t)}`);
+  ok(!off.length && scriptLines("start.js").length > 20 && !scriptLines("inspect.js").some(t => /Noto|Hiragino|^left$/.test(t)), "what a page's script writes after a choice is asked for before anyone visits, and a typeface's name isn't", off);
+}
+
+// a run of translations one place off, each a good translation of the line beside it: 32 links of the French home page on Dec 27, 2026.
+// Here in a language made of English (every word turned into another, in the other order), so what is right is known
+{
+  const { strays } = await import("./i18n-whose.mjs"), { buildCatalog, contexts } = await import("./i18n-catalog.mjs"), c = buildCatalog(), cat = { s: c.s, at: contexts(undefined, c) }, S = new Map(c.s), keys = Object.keys(cat.at);
+  const word = w => /^\d+$/.test(w) ? w : [...w.toLowerCase()].map(x => String.fromCharCode(97 + (x.charCodeAt(0) * 7 + 11) % 26)).reverse().join(""), good = Object.fromEntries(c.s.map(([k, t]) => [k, t.replace(/[A-Za-z]+|\d+/g, word).split(" ").reverse().join(" ")]));
+  const quiet = strays(good, cat, "xx"), off = { ...good }, from = keys.findIndex(k => S.get(k) === "Permits and your opening date"), swap = keys.indexOf(keys.find(k => S.get(k) === "Tick the box to agree, and you go straight to payment."));
+  for (let i = from; i < from + 32; i++) off[keys[i]] = good[keys[i - 1]]; off[keys[swap]] = good[keys[swap - 1]]; off[keys[swap - 1]] = good[keys[swap]];
+  const found = new Set(strays(off, cat, "xx").map(f => f.key)), run = keys.slice(from, from + 32).filter(k => found.has(k)).length;
+  ok(from > 0 && swap > 0 && quiet.length < keys.length * .02 && run >= 30 && found.has(keys[swap]) && found.has(keys[swap - 1]), "a run of translations one place off is found, and two that changed places, and almost nothing where all is right", `${run} of 32, ${quiet.length} of ${keys.length} where all is right, the pair ${found.has(keys[swap])} ${found.has(keys[swap - 1])}`);
 }
 
 // a line put together from two pieces, neither yet in the language's dictionary: one look asks for both, so the line is

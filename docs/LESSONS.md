@@ -16817,6 +16817,39 @@ Fix: that sheet is for pages in Chinese. While a page is in Japanese the Chinese
 (`lettersFor`, site/locale.js), and what is written in Japan's words on another language's page is set in them (site/inspect.css, inspect.js).
 Rule: a typeface is checked by the name the browser says it used, on a machine that has the wrong one too, never by how a picture looks.
 
+## 2026-12-27: one line in a hundred came back with the words of the line beside it (live in three languages for a night)
+What was wrong, found by reading French beside the English ten minutes into the first fill: "Ready before the first sale." was the sentence
+under it, "Tourist or business, to every country and territory" was "Get a visa", and in German San José's fire department was its
+building department. The fill was stopped with Japanese, German and French done; the other languages were not touched. Reading by eye had
+found ten lines. Read by arithmetic afterwards it was about 110 of 11,000, and the worst of them hadn't been seen: a run of 32 links on the
+French home page one place off (six of them at its foot: "Our experts" read "Teams in China and the US"), nine lines in a row of what we
+promise in German, and on the French page where people pay, the box that agrees to the renewal had the words of the hint above it, and the
+hint had the box's.
+Why: since the day before, a line was given to the translator under a twelve-letter key with the words of the lines beside it, so that it
+would be read as it stands. The model that read the result again was told to put the halves of a headline in order. Both wrote the right
+words down for the wrong line, and every check looked at a line alone: its slots, its numbers, its script. None asked whose words they were.
+Fix: lines are numbered in the order they stand on the page, which says what is beside them, and an answer gives back the first three words of
+its English before its translation; one that doesn't match is dropped. A line must keep a name of its English and be about as long, by what
+110,000 good ones are; two different lines with the very same words aren't both kept (`sameNames`, `sameSize`, `distinct`, ui_i18n.ts). The
+browser holds to the first two (site/locale.js), and everything that request made is asked for again. No rule about one line can see a good
+translation of another line, so the fill then reads each language whole (`scripts/i18n-whose.mjs`): which words go with which English words is
+learned from its own five thousand pairs, and a line that goes better with a neighbour's English, alone or in a run, is made once more, away
+from its neighbours. What still reads so is printed for a person. In a rehearsal with runs put one place off on purpose and a second reader who
+saw nothing, 152 wrong lines became 24, most of them language codes. The wrong lines were written by hand that morning, and the lines about renewing and
+agreeing to pay in all 21 languages that have lines of their own.
+Rule: what is made in bulk is read in the first ten minutes, beside its source, by somebody, and can be stopped. An answer that is one of many
+says which question it answers. A sample says that something is wrong, not how much: count it over everything before saying how much it is.
+Words that somebody agrees to are written by a person.
+
+## 2026-12-27: the two lists on the page where people pay were in English in every language (live since the page was)
+What was wrong: on /start in Japanese everything was Japanese but what there was to choose: "Choose a business", "Milk tea shop", and 170
+cities. The words had been translated and paid for; nobody put them on the page.
+Why: a field's words are left alone because what is typed in it is the visitor's, and a list was counted as a field. No test looked inside one:
+the count of English words left on a page skips what has no box of its own, and a closed list's choices have none.
+Fix: a list's choices are translated when each has a value of its own, which is what it sends (`field`, site/locale.js). The travel page's lists
+stay: its pickers draw from them and find a country by its English name.
+Rule: a page is read in another language with its lists open, too.
+
 ## 2026-12-27: Japanese read out in an English voice, and its headings broken inside a word (live since the pages had other languages)
 What was wrong: most pages hold their English in `<article lang="en">`. site/locale.js changed the words and the page's own `lang`, not the
 article's: a screen reader read Japanese, Arabic or French with an English voice, and Chrome, told it was English, broke
@@ -16824,14 +16857,6 @@ article's: a screen reader read Japanese, Arabic or French with an English voice
 Fix: a translated line says its own language (the article keeps its, which scripts read), and for a browser that can't find phrases a
 heading is given the places where it may break (`phrases`, site/locale.js, with the browser's own word list).
 Rule: `lang` is part of a translation. What is checked on a page in another language is what a machine reads from it, too.
-
-## 2026-12-27: a push stayed red because midnight fell in the middle of a test
-What was wrong: `npm run test:lessons`, "in n days is n days from today", was reached at 05:00:07 UTC, seven seconds into the next day in New
-York. CI failed, and the server functions weren't deployed.
-Why: `inDays` counts from the moment the process began, on purpose (the sample workspace), and `daysUntil` from now. A run that begins on one
-day and ends on the next is a day out for every n. The first fix, asking twice, was wrong as well: tried with a clock that turns, it failed.
-Fix: its days are counted from its own today, and `daysFromNow`, which real dates use, is held to today's.
-Rule: a check that reads the clock is run once with the day turning under it. A fix is tried on the fault before it is written down as one.
 
 ## 2026-12-26: in Arabic the street stood beside its own sign (live since the sign was)
 What was wrong: site/locale.js turns a page in Arabic around, and with it "left: 14.64%" on the light box and "left: 50%" on the film. The

@@ -22,7 +22,7 @@ const appLangs = [...readFileSync(join(ROOT, "src/langs.ts"), "utf8").matchAll(/
 const siteLangs = [...readFileSync(join(ROOT, "site/locale.js"), "utf8").matchAll(/\["([\w-]+)", "([^"]+)", "([^"]+)"\]/g)].map(m => m.slice(1, 4).join("|"));
 ok(appLangs.length === 36, "the app offers 36 languages (Greek added 2026-12-18)", appLangs.length);
 ok(JSON.stringify(appLangs) === JSON.stringify(siteLangs), "the website's picker offers the same 36, in the same order, with the same names", { appLangs, siteLangs });
-const serverLangs = Object.keys(Object.fromEntries([...readFileSync(join(ROOT, "supabase/functions/_shared/ui_i18n.ts"), "utf8").matchAll(/"?([a-zA-Z]{2,3}(?:-[A-Z0-9]{2,3})?)"?: "[^"]+"/g)].map(m => [m[1], 1])));
+const serverLangs = Object.keys(Object.fromEntries([...readFileSync(join(ROOT, "supabase/functions/_shared/ui_i18n.ts"), "utf8").split("export const UI_LANGS")[1].split("};")[0].matchAll(/"?([a-zA-Z]{2,3}(?:-[A-Z0-9]{2,3})?)"?: "[^"]+"/g)].map(m => [m[1], 1])));
 const translated = appLangs.map(x => x.split("|")[0]).filter(c => !/^(en|zh)/.test(c));
 ok(translated.length === 33 && translated.every(c => serverLangs.includes(c)) && serverLangs.length === 33, "the server translates exactly the 33 that aren't English or Chinese", { translated, serverLangs });
 
@@ -342,6 +342,17 @@ for (const path of ["about.html", "help/index.html", "customers.html", "privacy.
     }
     await p.context().close();
   }
+}
+
+// what a list offers is translated, and what it sends isn't: the two lists a visitor chooses from on the page where people pay were in English in
+// every language until 2026-12-27. The travel page's lists keep their English, which its own pickers search by
+{
+  const p = await page(); await p.goto(BASE + "/start.html"); await p.waitForSelector(".pl-locale-btn"); await p.waitForFunction(() => document.querySelector("[data-kind]").options.length > 5);
+  const lists = () => p.evaluate(() => { const o = [...document.querySelectorAll("article:not([hidden]) [data-kind] option, article:not([hidden]) [data-city] option")]; return { n: o.length, said: o.filter(x => x.text.startsWith("[es-419]")).length, values: o.map(x => x.value).join() }; }), was = await lists();
+  await p.evaluate(() => window.PlacettaLocale.set("es-419")); await p.waitForFunction(() => /^\[es-419\]/.test(document.querySelector("[data-kind]").options[1].text), null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500); const now = await lists(); await p.evaluate(() => window.PlacettaLocale.set("en-US")); const back = await lists();
+  ok(was.n > 100 && now.said > now.n * .9 && now.values === was.values && !was.said && !back.said, `the lists on the page where people pay: ${now.said} of ${now.n} choices translated, what each sends unchanged, and in English again after`, { n: [was.n, now.n], said: [was.said, now.said, back.said], same: now.values === was.values });
+  await p.goto(BASE + "/visas.html"); await p.waitForSelector("[data-visa] [data-to]", { state: "attached" }); await p.evaluate(() => window.PlacettaLocale.set("es-419")); await p.waitForTimeout(2500); const kept = await p.evaluate(() => [...document.querySelector("[data-visa] [data-to]").options].some(o => o.text === "Japan")); ok(kept, "the travel page's pickers still find Japan by its English name");
+  ok(!p.errors.length, "the lists: no error", p.errors); await p.context().close();
 }
 
 // 4. the app: the language carried from the website, Settings > Language, and every view after it
