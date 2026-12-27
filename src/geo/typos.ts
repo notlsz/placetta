@@ -10,7 +10,7 @@
    Only a part that names nothing as written is read again, and only as a whole part (between commas): a street, a ZIP, a
    name the database or the lists hold, or anything not in Latin letters is left as written. */
 
-import { gazetteerVersion, placeKey, placesNamed, regionsNamed, nameKeys } from "./gazetteer";
+import { gazetteerVersion, placeKey, placesNamed, regionsNamed, nameKeys, nameShelves } from "./gazetteer";
 
 // QWERTY, each row set off by its stagger, so "Torontp" (p beside o) is a smaller slip than "Torontz"
 const ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
@@ -58,8 +58,8 @@ type Entry = { key: string; bag: number };
 type Index = Map<string, Entry[]>;
 const bagOf = (s: string) => { let b = 0; for (const ch of s) { const c = ch.charCodeAt(0) - 97; if (c >= 0 && c < 26) b |= 1 << c; } return b; };
 const bits = (x: number) => { let c = 0; while (x) { x &= x - 1; c++; } return c; };
-function build(names: Iterable<string>, skip?: Index): Index {
-  const out: Index = new Map(), seen = new Set<string>();
+const build = (names: Iterable<string>, skip?: Index): Index => { const out: Index = new Map(); file(out, new Set(), names, skip); return out; };
+function file(out: Index, seen: Set<string>, names: Iterable<string>, skip?: Index): void {
   for (const raw of names) {
     const key = raw.trim();
     if (key.length < 4 || seen.has(key) || /[^a-z '-]/.test(key) || skip?.get(key.length + key[0])?.some(e => e.key === key)) continue;
@@ -68,7 +68,6 @@ function build(names: Iterable<string>, skip?: Index): Index {
     const at = key.length + key[0], l = out.get(at), e = { key, bag: bagOf(key) };
     if (l) l.push(e); else out.set(at, [e]);
   }
-  return out;
 }
 /** The database's places and divisions, built once per load; the caller's own names (countries, US states, the lists
  *  typed by hand) beside them, built once per list. */
@@ -80,8 +79,27 @@ function indexes(extra: string[]): Index[] {
   if (!x) { x = build(extra.map(placeKey), BASE.index); EXTRA.set(extra, x); }
   return [BASE.index, x];
 }
-/** Builds the index ahead, while the page is idle, so the first slip is read as fast as the rest. */
-export const warmSlips = (extra: string[] = []): void => { indexes(extra); };
+const breath = () => new Promise<void>(r => { const i = (globalThis as { requestIdleCallback?: (f: () => void, o: { timeout: number }) => void }).requestIdleCallback; if (i) i(() => r(), { timeout: 1500 }); else setTimeout(r, 30); });
+let warming: { v: number; p: Promise<void> } | null = null;
+/** Builds the index ahead, so the first slip is read as fast as the rest: a few milliseconds, then the page has its turn, then
+ *  a few more. In one piece it held a phone for four tenths of a second, just after Home came (docs/LESSONS.md, 2026-12-27). A slip
+ *  that can't wait builds it at once, and this leaves it at that. Asked for twice it is built once: work that would read a slip
+ *  and is in no hurry (the forms filled in the background, src/App.tsx) waits for it here. */
+export function warmSlips(rest: () => Promise<unknown> = breath, slice = 5): Promise<void> {
+  const v = gazetteerVersion(); if (BASE?.version === v) return Promise.resolve();
+  if (warming?.v !== v) warming = { v, p: inPieces(v, rest, slice) };
+  return warming.p;
+}
+async function inPieces(v: number, rest: () => Promise<unknown>, slice: number): Promise<void> {
+  const done = () => BASE?.version === v || gazetteerVersion() !== v;
+  const out: Index = new Map(), seen = new Set<string>(); let t = performance.now();
+  for (const names of nameShelves()) for (let i = 0; i < names.length; i += 200) {
+    file(out, seen, names.slice(i, i + 200));
+    if (performance.now() - t < slice) continue;
+    await rest(); if (done()) return; t = performance.now();
+  }
+  if (!done()) BASE = { version: v, index: out };
+}
 
 /** How big the places a name is are, for a tie: the bigger place is the likelier one meant. */
 const weight = (key: string) => Math.max(placesNamed(key)[0]?.pop ?? 0, regionsNamed(key).length ? 5000 : 0);

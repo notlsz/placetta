@@ -227,10 +227,11 @@
       // the line is whole after one answer instead of one part per answer (docs/LESSONS.md, 2026-12-11)
       var outs = [], all = true;
       for (var i = 0; i < parts.length; i++) {
-        // two or more sentences the catalog holds as one line ("Ask us. It's a separate yearly service, …") are that line;
+        // two or more sentences the catalog holds as one line ("Ask us. It's a separate yearly service, …") are that line,
+        // after a name too ("Malta: No franchisee has shared stores with you yet. Ask each franchisee's owner …");
         // never the whole text, which was looked up before it was cut (one not translated yet would ask for itself forever)
         var run = parts[i];
-        if (glue === " ") for (var j = parts.length - 1; j > i; j--) { var several = parts.slice(i, j + 1).join(" "); if (several !== n && exact.has(several)) { run = several; i = j; break; } }
+        if (glue === " ") for (var j = parts.length - 1; j > i; j--) { var several = parts.slice(i, j + 1).join(" "), at = several.indexOf(": "); if (several !== n && (exact.has(several) || at > 2 && exact.has(several.slice(at + 2)))) { run = several; i = j; break; } }
         var o = /[A-Za-z]{2}/.test(run) ? translate(run) : run; if (o == null) all = false; outs.push(o);
       }
       if (!all) continue;

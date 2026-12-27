@@ -165,6 +165,8 @@ export type FormsCtx = {
   each?(one: FormsOut): void;
   /** No more forms here: the run was stopped, or another instance fills the rest. */
   stop?(): boolean;
+  /** Waited for before each form, when nobody is waiting for this pass (src/quiet.ts). */
+  pause?(): Promise<void>;
 };
 export type FormsOut = { notes: FilledNote[]; cards: string[]; withdrawn: string[] };
 
@@ -180,8 +182,9 @@ export async function refreshForms(c: FormsCtx): Promise<FormsOut> {
   const out: FormsOut = { notes: [], cards: [], withdrawn: [] };
   for (const id of c.ids ?? c.get().apps.map(a => a.id)) {
     if (c.stop?.()) break;
-    const a = c.get().apps.find(x => x.id === id);
+    let a = c.get().apps.find(x => x.id === id);
     if (!a || !needsForm(a)) continue;
+    if (c.pause) { await c.pause(); if (c.stop?.()) break; a = c.get().apps.find(x => x.id === id); if (!a || !needsForm(a)) continue; }
     let made: FilledCopy | null;
     try { made = await fillAndRead(a, c.load ?? appPdf, c.cache); }
     catch { continue; }   // the agency's PDF didn't load here: the app fills it the next time it's open
@@ -283,3 +286,5 @@ export async function highlighted(pdf: Uint8Array, formId: string, answers: Reco
 
 /** At most one fill per application every few seconds while the person types (the app's watcher waits this long). */
 export const TYPING_MS = 3000;
+/** The first pass after a workspace opens. */
+export const FIRST_FILL_MS = 5000;

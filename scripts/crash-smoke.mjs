@@ -743,6 +743,32 @@ async function stepInside(browser, viewport) {
   await ctx.close(); return problems;
 }
 
+/* A press on the stores map always gets an answer (docs/LESSONS.md, 2026-12-27): on a state it could go without one, however often it
+   was repeated. The list of cities comes the first time the map is touched; when it hadn't come, or never did, a press said nothing,
+   and a list that failed once was kept empty for the rest of the visit. */
+async function mapPress(browser, viewport) {
+  const problems = [], ctx = await browser.newContext({ viewport, locale: "en-US" }), page = await ctx.newPage(), LIST = "**/data/map-cities-v1.json";
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
+  const card = () => page.evaluate(() => document.querySelector(".wm-card")?.innerText.replace(/\s+/g, " ").trim() ?? "");
+  const press = async state => { const at = await page.evaluate(name => { const r = [...document.querySelectorAll(".wm-region")].find(x => x.querySelector("title")?.textContent === name); r?.scrollIntoView({ block: "center" }); const b = r?.getBoundingClientRect(); return b && [b.x + b.width / 2, b.y + b.height / 2]; }, state); if (!at) throw new Error(`no ${state} on the map`); await page.mouse.click(...at); };
+  try {
+    let asked = 0; await page.route(LIST, r => { asked++; return r.fulfill({ status: 503, body: "" }); });
+    await page.goto(BASE); await page.waitForSelector("#root > *", { timeout: 15000 });
+    await page.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/?$/, "/") + "stores"); dispatchEvent(new PopStateEvent("popstate")); });
+    await page.locator(".wm-frame").scrollIntoViewIfNeeded({ timeout: 15000 }); await page.waitForSelector(".wm-region", { timeout: 15000 }); await page.waitForTimeout(900);
+    await press("New Mexico"); const said = await page.waitForFunction(() => /New Mexico/.test(document.querySelector(".wm-card")?.innerText ?? "") && /didn't load/.test(document.querySelector(".wm-card").innerText), null, { timeout: 4000 }).then(() => true, () => false);
+    if (!said) problems.push(`the list of cities didn't load and the press said: "${await card()}"`);
+    await page.unroute(LIST); await page.route(LIST, async r => { asked++; await new Promise(k => setTimeout(k, 1500)); return r.fallback(); });
+    const again = page.locator(".wm-card .wm-go"); if (await again.count()) await again.click(); await page.waitForTimeout(250); const looking = await card();
+    if (!/New Mexico/.test(looking) || !/Finding the nearest city/.test(looking)) problems.push(`a quarter of a second after pressing again it said: "${looking}"`);
+    // closed before the answer came: the answer doesn't open it again
+    await page.locator(".wm-card .wm-x").click(); await page.waitForTimeout(2200); if (await card()) problems.push(`closed while it was looking, and it opened by itself: "${await card()}"`);
+    await press("New Mexico"); await page.waitForTimeout(400); const city = await card(); if (!/Albuquerque|Santa Fe|Las Cruces|Rio Rancho|Roswell/.test(city) || !/New Mexico/.test(city)) problems.push(`once the cities are here, New Mexico is: "${city.slice(0, 160)}"`);
+    if (asked < 2) problems.push(`the list was asked for ${asked} time`);
+  } catch (e) { problems.push(e.message.split("\n")[0]); }
+  await ctx.close(); return problems;
+}
+
 const browser = await chromium.launch();
 let failed = 0;
 for (let run = 1; run <= RUNS; run++) {
@@ -802,6 +828,11 @@ for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 900 }], 
   const problems = await stepInside(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Into the store from its street, through every license, and still when it stands still, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
+for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 900 }], ["mobile 375", { width: 375, height: 812 }]]) {
+  const problems = await mapPress(browser, viewport).catch(e => [`the check itself failed: ${why(e)}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  A press on the stores map is answered at once, and again when the list of cities didn't load, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 await browser.close();
 console.log(failed ? `\ntest:crash FAILED (${failed})` : "\ntest:crash: no error and no blank page");

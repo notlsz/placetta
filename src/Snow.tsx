@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { XMAS } from "./season";
+import { siteFile } from "./siteFile";
 
 /* The website's holiday snow (site/snow.js, the same file) on the app's Home: it falls past the page and settles on the
    one thing Home asks of you, the Ask box or the task, and slides off the moment you use it. Only on Home, only in
@@ -12,7 +13,7 @@ const api = () => (window as unknown as { placettaSnow?: Api }).placettaSnow;
 let load: Promise<void> | null = null;
 const get = () => (load ??= new Promise<void>((ok, no) => {
   if (api()) return ok();
-  const s = document.createElement("script"); s.src = "/snow.js"; s.async = true; s.onload = () => ok(); s.onerror = () => { load = null; no(new Error("snow")); };
+  const s = document.createElement("script"); s.src = siteFile("/snow.js"); s.async = true; s.onload = () => ok(); s.onerror = () => { load = null; no(new Error("snow")); };
   document.head.appendChild(s);
 }));
 /** What it lies on: the desk (src/Desk.tsx), else the Ask box when Home has it, else the task's card. The desk has its

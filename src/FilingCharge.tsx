@@ -5,7 +5,7 @@ import * as api from "./cloud/api";
 import type { Application } from "./model";
 import { filingKindOf, IN_PLAN, type Quote } from "./overage.ts";
 import type { LicenseQuote } from "./pricing.ts";
-import { openSettings } from "./Settings";
+import { openSettings } from "./openSettings";
 
 /* A filing outside the plan's own licenses, in its approval card: who does the work (Odelia on her own, or Placetta's
    team) and what it costs this month, said to an owner before they approve (src/overage.ts). The quote comes from the

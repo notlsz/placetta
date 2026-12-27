@@ -1,3 +1,5 @@
+import { CloudSvg } from "./CloudSvg";
+import { Ob } from "./Ob";
 import { nOf } from "./count.ts";
 import { inspectionsFor } from "./inspections/forStore";
 import { OutcomeIcon } from "./OutcomeIcon";
@@ -6,7 +8,7 @@ import { StoreTools, type ToolKey } from "./StoreTools";
 import { SetSheet } from "./SetUI";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Guard } from "./SafeBoundary";
-import { openSettings } from "./Settings";
+import { openSettings } from "./openSettings";
 import { useApp } from "./ctx";
 import { B, type Cert, type Store, type Workspace } from "./model";
 import { countyOf, stateCode, cityName } from "./counties";
@@ -178,12 +180,12 @@ function StoreRow({ s: raw, onOpen }: { s: Store; onOpen: () => void }) {
       onTouchStart={CLASSIC_STORES ? undefined : e => touchPick(e, raw.id, b(s.name))}>
       {CLASSIC_STORES
         ? <span className="sr-bot" aria-hidden="true"><StoreBot id={raw.id} size={28} label={b(s.name)} busy={bot.open.some(j => j.status === "running")} /></span>
-        : <span className={"sr-ico" + (bot.open.some(j => j.status === "running") ? " on" : "")} aria-hidden="true"><I.store /></span>}
+        : <span className={"sr-ico" + (bot.open.some(j => j.status === "running") ? " on" : "")} aria-hidden="true"><Ob k="store" size={52} part={s.stage === "opening" && marks.length ? marks.filter(m => m === "done").length / marks.length : undefined} /></span>}
       <span className="sr-tx"><b>{b(s.name)}</b><small>{where.replace(/\.\s*$/, "")}{zh ? "。" : "."}</small>
         {/* the store's licenses, one mark each, the same signature as Home (Paul Smith): done, with the agency, to do */}
         {!CLASSIC_STORES && s.stage !== "open" && marks.length > 1 && marks.length <= 24 && <span className="hm-segs sr-segs" role="img" aria-label={zh ? `${marks.filter(m => m === "done").length}/${marks.length} 项执照已办好` : `${marks.filter(m => m === "done").length} of ${marks.length} licenses done`}>{marks.map((m, i) => <i key={i} className={m} />)}</span>}
         {!CLASSIC_STORES && needs && <em className="sr-step">{step ? `${step.replace(/^(your approval|您的批准)[:：]\s*/i, zh ? "批准：" : "Approve: ").replace(/[.。]\s*$/, "")}${waiting + expiring > 1 ? (zh ? `，另有 ${waiting + expiring - 1} 项` : `, and ${waiting + expiring - 1} more`) : ""}` : needs}</em>}
-        {!CLASSIC_STORES && doing && <span className="sr-she"><i className="sr-she-dot" aria-hidden="true" />{(() => { const full = b(doing.title), nm = b(s.name); const t = full.startsWith(nm) ? full.slice(nm.length).replace(/^[:：,，]\s*/, "") : full; return zh ? `我在做：${t}` : `I'm on it: ${t}`; })()}</span>}</span>
+        {!CLASSIC_STORES && doing && <span className="sr-she"><span className="sr-she-bot" aria-hidden="true"><CloudSvg size={20} still /></span>{(() => { const full = b(doing.title), nm = b(s.name); const t = full.startsWith(nm) ? full.slice(nm.length).replace(/^[:：,，]\s*/, "") : full; return zh ? `我在做：${t}` : `I'm on it: ${t}`; })()}</span>}</span>
       {CLASSIC_STORES ? (needs ? <em className="sr-need">{needs}</em> : <span className="sr-ok">{zh ? "没有需要您的" : "Nothing needs you"}</span>) : when ? <span className={"sr-when" + (cert ? sevOf(daysUntil(cert.expires)) : "")}>{when}</span> : null}
       <I.chevR />
     </button>

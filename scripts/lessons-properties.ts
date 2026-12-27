@@ -6422,6 +6422,17 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   forEvery("site: and a name used twice is caught by that", ["(() => { const list = 1; function list() {} })();"], c => reads(c) !== true || "read without a word");
 }
 
+/* 2026-12-27: the app's quiet grey stood 3.2 to 1 on its own ground, so a store's name under its license, who has it and
+   "Nothing is signed, paid or submitted without you" were hard to read for anyone over forty. Read from the stylesheets. */
+{
+  const tokens = (file: string, open: string) => { const s = readFileSync(file, "utf8"), i = s.indexOf(open), m = new Map<string, string>(); for (const x of s.slice(i, s.indexOf("\n}", i)).matchAll(/(--[a-z0-9]+): (#[0-9A-Fa-f]{6});/g)) m.set(x[1], x[2]); return m; };
+  const lum = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [.2126, .7152, .0722][i], 0);
+  const apart = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  const day = tokens("src/fine.css", ":root {"), night = tokens("src/styles.css", ':root[data-theme="dark"] {'), GROUND = ["--bg", "--side", "--card", "--card2", "--card3", "--mist"];
+  const pairs = [["day", day], ["night", night]].flatMap(([t, m]) => ["--ink", "--ink2", "--ink3"].flatMap(ink => GROUND.map(g => [t, ink, g, (m as Map<string, string>).get(ink), (m as Map<string, string>).get(g)] as const)));
+  forEvery("greys: every ink the app writes in stands 4.5 to 1 or better on every ground it writes on, by day and by night", pairs, ([t, ink, g, a, b]) => (!!a && !!b && apart(a, b) >= 4.5) || `${t}: ${ink} on ${g} is ${a && b ? apart(a, b).toFixed(2) : "missing"}`);
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

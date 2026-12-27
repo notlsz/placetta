@@ -414,9 +414,14 @@ item in a row on one axis, one focus per screen).
     or nothing. A sole proprietor's or partnership's name stays a person's, now item 137. Settled on 2026-12-26 (09:00
     run): Los Angeles County's fictitious business name line ends "signed date and signature" and South Coast AQMD's two
     lines ask for a Fax, so neither can be whole from the record; they stay a person's.)
-112. The address a line asks for in parts: "city + zip" or "city/st/zip" beside the street is written whole today
-    (the store's one address string). Where the line's own order splits street and city, write them as it asks, and
-    hold any line whose parts the store's address can't be read into (an address abroad, no ZIP on file).
+112. (Done 2026-12-27 09:00 UTC: a line that names the address's parts ("Location Address, City, State, Zip",
+    "Facility address, unit, city, ZIP", "Address of Establishment; Suite; Zip Code", "street address, city + zip,
+    phone") is checked against them (src/addressAsked.ts addressAs, premisesLine.ts): the record's whole address, with
+    the county (countyAt) or the country it names added in its own mark, or held where the address can't give a part
+    (abroad, no ZIP, a county the city and ZIP don't settle), from Stores, at signup (prefill.ts), on Use this and on a
+    move (storeContact.ts addressCarry, which takes the old address off such a line). A box that names fewer parts
+    still takes them all, as the forms' own pages show; a line that takes a province or a postal code takes an address
+    abroad as it is. Remainder: items 140 and 141.)
 113. The week's location read with nobody in the app: item 97's read runs when someone opens Placetta, so a business
     whose owner doesn't open it for a month learns of a new location only then. Run it from the monitor with the team
     read (monitor team.ts teamDue, routine_runs "places"), through an integrations action that reads only an account an
@@ -666,8 +671,31 @@ item in a row on one axis, one focus per screen).
     Telephone Number of Premises, Mailing Address and Business Website (field names PG3-County and the rest). Map them as
     their own lines in src/forms/lines.json, read against the PDF that day, so the store's phone and county fill
     them as the other phone lines do.
+140. A store abroad on a line in parts: addressAs holds "City, State, Zip" for an address outside the US, since a
+    province isn't a state. Where a form's own country is the store's (a Canadian or a UK form, src/forms/world.ts),
+    read the province and the postal code with worldPlaces and write them in the line's parts, so the hold is only for a
+    US form and a store abroad.
+141. The county a city spans: "…, ZIP, county" is held where countyAt can't settle it from the city and ZIP (a city
+    split between counties with a ZIP not in ACROSS). Read the county from the connected app's own place record where
+    its docs say it keeps one (Google's administrative area), checked against the ZIP, so the line fills instead.
 
 ## Log
+
+- 2026-12-27 09:00 UTC (Dec 27 4 am, Eastern), autonomy builder: a line that names the address's parts gets every one
+  of them or waits (item 112; the feedback query was not run, as no database read is open to this run; items 1 to 5, 12,
+  16, 17, 76, 88, 99 and 104 still wait). Before, the 14 library lines that name a ZIP, a state or a county beside the
+  street ("Location Address, City, State, Zip", "Address of Establishment; Suite; Zip Code", "street address, city +
+  zip, phone") took the store's one address string whatever it held, so a store with no ZIP on file or one abroad went to
+  approval with a line marked "From Stores" short of a part. Now src/addressAsked.ts reads the parts each line names,
+  writes the record's whole address with the county (countyAt) or country it adds, and holds a line the address can't
+  give (no ZIP, abroad, a county the city and ZIP don't settle), from Stores, at signup, on Use this and on a move; a
+  line that takes a province or a postal code (the IRS's) takes an address abroad as it is (14 lines checked, 0 short).
+  The first try wrote only the named parts and dropped the state from 46 lines the forms' own pages show whole; caught
+  by test:answers, now a lesson and its row. 27 new checks in npm run test:agent (7 fail with the
+  reader unwired); one answers line
+  re-read (Contra Costa's "…, Zip Code, Country" now ends ", USA"). No screen changed, so no screenshots. Score 9.5: as
+  Harvey and Legora fill a field only with what the record proves and flag the rest; abroad and split counties are
+  items 140 and 141.
 
 - 2026-12-26 21:00 UTC (Dec 26 4 pm, Eastern), autonomy builder: the State Liquor Authority's applicant line fills itself
   (item 111; the feedback query was not run, as no database read is open to this run; items 1 to 5, 12, 16, 17, 76, 88, 99

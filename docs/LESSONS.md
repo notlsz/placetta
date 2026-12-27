@@ -17124,3 +17124,179 @@ What was done: one rule says whether a form is a place's (`appliesAt`: its code,
 own), and the plans, Odelia's search and the box all use it.
 Rule: a rule the code already has is called, never written again beside it. And read all of what a page shows, to the last line: the
 first answer was right in every picture.
+
+## 2026-12-27: a line that asks for the ZIP took an address without one (found by the autonomy builder, item 112)
+
+**What happened.** "Location Address, City, State, Zip", "Address of Establishment; Suite; Zip Code" and the other lines
+that name the address's parts were filled with the store's one address string, whatever it held. A store saved as "41-28 Main
+St, Flushing, NY" (no ZIP), or one abroad, put that on a line that asks for a ZIP and a US state, marked "From Stores", so it
+read as done and went to approval short of a part.
+
+**The cause.** A premises line was read as "an address" or "not an address"; nothing compared the parts it names with the
+parts the record has. The first fix this run then went the other way and wrote only the parts named ("Flushing 11355" for
+"city + zip"), which dropped the state from 46 lines the form's own page shows whole (`npm run test:answers` failed on them).
+
+**The guards.** `src/addressAsked.ts` reads the parts a line names; a line naming a ZIP, a state or a county the record can't
+give is held, a line that takes a province or a postal code takes an address abroad as it is. `npm run test:agent`, "The
+store's address in the parts the line asks for", and `npm run test:answers` on every library line.
+
+**Rule.** A line is filled only with every part it names, and with nothing the record's address loses: a box that asks for
+fewer parts still takes the whole address, and a part the record lacks holds the line for a person.
+## 2026-12-27: opening a workspace asked the server ten questions, one at a time (since there were accounts)
+
+**What happened.** The founder: "Make it 100,000x faster load time". The server's log had the answer: every opening of the app was
+ten calls in a row, each sent when the one before had come back, three to four seconds on a good line, under a mark that
+pulsed on an empty page.
+
+**The cause.** Each gate added itself in front of the workspace where it was needed (two steps, a company's sign-in, age, an
+invite, the paid plan), with an `await` of its own. Every one was a third of a second when it was written, and nobody ever
+measured the sum.
+
+**What it is now.** Everything leaves at once (`src/cloud/askAll.ts`), the workspace open here before with it, and the answers are read in
+the order they always were, so the gate that decided first still does. The server refuses what a gate stands before, and an
+answer that was refused is never looked at. The page itself draws the workspace's frame before any of our code has run
+(`index.html`, `#boot.in`, by `site/app-boot.js`). Measured against a server that takes 330 ms an answer: from 4.1 seconds to 1.0 on a laptop, from 5.4
+to 1.8 at a phone's speed, and the frame from 0.1.
+
+**The rules.**
+
+1. What a screen needs is asked for together. An `await` before a request says that the request can't be made without that answer: if it
+   can, it leaves now and is read later.
+2. A gate is a question about answers, not a reason to hold the asking. The server is what refuses.
+3. The time to the first screen is counted in turns, answers standing one behind another: `npm run test:invite` allows two the first time and one
+   after that. A new question joins a turn.
+
+## 2026-12-27: every new version sent everyone the whole app again (found by timing an opening with the files really kept)
+
+**What happened.** The first opening after each deploy downloaded 2.4 MB, though what had changed was a line in one file. With several deploys a
+day, that was most openings of whoever uses it most.
+
+**The cause.** A file is named by its content, and the names of the files it imports are part of its content. The forms library, a third of the
+app, needs four small modules (a line in two languages, old and new Chinese characters, the places database and its codes) that lived in the app's first file. That one
+names every other file, so every version renames it; the library named it, was renamed too, and with it whatever names the library.
+
+Two more things made the wait longer than the download. The workspace's files were asked for only when the first file had come and run, with the line
+idle meanwhile. And 435 KB nobody was waiting for, the places database and the Chinese typefaces' sheets, were sent "after the page's load": the
+browser calls a page loaded when what its HTML names has come, and the workspace is asked for after that.
+
+**What it is now.** What lasts is in files of its own (`vite.config.ts`, `KEPT`), so a version sends 0.7 MB. The page tells a browser that is signed in
+here which files to ask for at once (`scripts/fast-site.mjs` `partsOf`, `site/app-boot.js`). The places come when something is drawn. Settings, the
+team's queue and the terms, a fifth of the workspace's code, come once the screen is quiet. With a server that answers in 200 ms: the first opening went
+from 3.4 seconds to 1.7 on a home line and from 5.7 to 4.2 at a phone's speed on a phone's line, and every one after it from 3.0 to 1.2 and from 4.2 to 1.6.
+
+**The guards.** `npm run test:startup` finds what the forms library shares with the first file and holds it to a file of its own; and that a workspace opens without
+Settings. `npm run test:fast` and `test:host`: the list on the page is what a workspace can't open without, and only a signed-in device asks for it.
+
+**The rules.**
+
+1. Time an opening three ways: never here before, here yesterday with a new version since, here a minute ago. Only the second shows what a deploy costs.
+2. A file that changes with every version is imported by nothing big. What a big file needs from it moves out.
+3. "Loaded" is the browser's word for its HTML. For ours, wait until something is on the screen.
+
+## 2026-12-27: Home had come and a phone didn't answer for half a second (found by measuring the seconds after the opening)
+
+**What happened.** With the opening down to a second, the first presses on Home were the slowest part of it. At a phone's speed the screen
+stood still nine times in the six seconds after Home came, once for half a second.
+
+**The cause.** Work nobody was waiting for, each piece done in one go the moment it could be:
+
+- The towns whose names hold another place's, worked out from the same lists at every start. The build had written that table into
+  Odelia's server since 2026-12-14; the app never got it.
+- The index a mistyped town is read against, 42,000 names in one run, called from an idle moment. Idle says when a thing starts, not how long it goes on.
+- The agencies' forms, filled one after another without a pause: a new plan has a dozen.
+
+**What it is now.** The tables are written into the app by its build (`scripts/known.mjs`, the same for both). The index is built five
+milliseconds at a time (`warmSlips`, `src/geo/typos.ts`). The forms are filled one by one once the hands are off the screen
+(`src/quiet.ts`), and that pass steps aside for a form somebody asks for. The longest stop went from half a second to a fifth of one.
+
+**The rules.**
+
+1. The time to the first screen is half the measure; the other is what the next press waits for. Count every task over 50 ms in the ten seconds after it.
+2. Work nobody waits for is cut into pieces with the page's turn between them, and gives way to work somebody does wait for.
+3. What is the same at every start is worked out by the build, for the app and the server alike.
+
+## 2026-12-27: a glow nobody saw was drawn sixty times a second on every page (found by watching a page nobody touched)
+
+**What happened.** The app was asked one more question before it went out: what does it do while nobody touches it? A third of a laptop's thread, for as long as
+it was open, and four times that is more than a phone has. A phone in that state gets warm, answers late, and its browser may close the page.
+
+**The cause.** Light rides round the message box while Odelia works or listens. At rest a rule hides every layer of it, and the library behind it went on
+working out where the light would be: forty styles written, the page's styles and its layout worked out again, at every frame. Beside it the same in small:
+a cloud that writes, waiting at opacity 0 with its hands moving; the cloud in the menu, five movements at once; and one below the edge of the screen.
+
+**What it is now.** The glow is paused when it doesn't show (`src/Composer.tsx`). A picture of her among other pictures holds still, and so does what is off the
+screen (`src/seen.ts`); her canvas rests when nobody has touched the page for half a minute (`useHush`, `src/quiet.ts`). On a phone Home's cost at rest went
+from 330 ms of every second to 71, most of it the holidays' snow.
+
+**The guard.** `npm run test:invite`, "with nobody touching it the page is left alone": 6,265 writes in three seconds before, none after.
+
+**The rules.**
+
+1. Hidden isn't stopped. What is hidden by a style goes on costing what it cost; whoever hides it stops it.
+2. Every page is measured once with nobody there: what it does in a second at rest should be next to nothing.
+3. Something that moves for company moves where it can be seen, one at a time.
+
+## 2026-12-27: grey on cream, red on black, and a button eight pixels under its title (found by looking at every page again)
+
+**What happened.** The app's quiet grey stood 3.2 to 1 on its own ground: a store's name under its license, who has it, and "Nothing is signed,
+paid or submitted without you". At night "Denied" was a dark red on black, 2.7 to 1. And on Licenses and Stores the button beside the title stood 4 and 8
+pixels under the middle of its letters, with an alignment check passing on both.
+
+**The cause.** The grey was picked beside other greys, not on the ground it is read on. The red was written for the day and had no twin. The check
+compares things of one line, and a title with a sentence under it is two; and the serif that came on December 3 has its capitals four pixels higher in the
+line than the letter it replaced, so a button centered on the line was centered on nothing anyone sees.
+
+**The guards.** `npm run test:lessons` holds every ink to 4.5 to 1 on every ground, by day and by night. `scripts/fit-check.mjs --align` measures the
+title's capitals against the button beside them.
+
+**The rules.**
+
+1. A color of words is chosen by its number on the ground it stands on, and every one written for the day is written for the night in the same line.
+2. Center on what is drawn, the capitals, and not on the box they came in. A new typeface means measuring that again.
+
+## 2026-12-27: a list that failed to load once was kept empty for the rest of the visit
+
+**What happened.** On the Stores map a press on a state could go unanswered, however often it was repeated.
+
+**The cause.** The map's cities come the first time it is touched. Two things were wrong. A press before they had come said nothing
+until they had. And when they couldn't be read, the failure was caught as an empty list, `[]` is true, and the map took it for
+the world's: every press after that looked for the nearest of no cities, and found none, without a word.
+
+**The guard.** A press answers at once with the state's name and that it is looking; it says when nothing is near, and when the list didn't
+load, with a button that asks again (`src/WorldMap.tsx`, `seek`). `npm run test:crash` presses New Mexico with the list refused, then slow, then there.
+
+**The rules.**
+
+1. "It failed" and "there is none" are two answers. A catch that returns an empty list, an empty string or 0 tells the code after it that all is well.
+2. Every press shows something within a tenth of a second, if only that it was heard.
+
+## 2026-12-27: a visa called "Visa (electronic) visa", and a trademark for "Hot pot restaurant in Irvine"
+
+**What happened.** A visa for Antigua and Barbuda was listed as "Visa (electronic) visa", and a workspace with no brand yet could be offered a
+trademark for the line it was opened with.
+
+**The cause.** A visa's name was its short name with "visa" put after it. That is right for H-1B, the first one written, and wrong for a pass, a permit, a
+card and everything that says visa already: more than half of the 213. The trademark's box refused a description by a list of a
+dozen kinds of shop, and a line of any other kind went through.
+
+**The guard.** `visaCaseName` (`src/start.ts`) reads the name first, and `npm run test:start` names every visa of every country in both languages. A
+workspace still called by the line it was opened with has no brand to offer, whatever the line says (`calledByLine`).
+
+**The rule.** A name put together from parts is printed for every member of its set before it ships, and read. The first one is always right.
+
+## 2026-12-27: things stood on grey squares, and an iPhone drew pale ones round them (found by looking in Safari's engine before it went out)
+
+**What happened.** Home's row of licenses had a grey square under the bowl, the time clock and the binder; in Safari's engine each thing not done yet also
+stood on a faint white square; and at 1280 wide three names were cut ("Health permit t…").
+
+**The cause.** Three. A thing's shadow was let go only near the edge of its picture, so a wide one took the picture's own shape. The clay a thing wears
+until it is done came partly from `contrast()`, which moves every colour towards grey, the clear pixels' too, and WebKit paints the result where
+Chromium keeps it clear. And eleven names share a row whose columns were measured with the wider window in mind: two lines of 13 px don't hold
+"Business Tax Certificate" in 85 px.
+
+**The guard.** `soft` in `scripts/art/emoji/pack.py` ends a shadow by its distance from the thing (the site's 58 and the app's 49 were all done again).
+`npm run test:home`: "a thing not done yet is in clay by filters that leave what is clear alone". `scripts/fit-check.mjs` has a new finding, `short`: a
+name people know a thing by, cut to its first lines.
+
+**The rule.** A picture with a clear ground is looked at on the ground it will stand on, in both engines, in every state it has. A name that is
+the only word for a thing is never shortened: the row runs on, or the type gives way.

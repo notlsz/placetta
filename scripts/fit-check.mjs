@@ -29,6 +29,8 @@
                sideways (a chip row, a tab strip, a table wrapper: see SIDEWAYS_OK) or what runs past it is an
                illustration marked to bleed off the edge (data-bleed, the cards around Finances' start)
      text      text that runs out of its own box without an ellipsis
+     short     a name cut to its first lines where people know a thing by it: a license's under its picture on Home (Dec 27)
+     beside    on a phone, a gap beside the ground behind the chat bar, where the page under it shows (Dec 27)
      strip     a drawer or dialog whose content scrolls in a box under half its height while the rest stands still
      logo      a logo drawn short of a piece: cut by its own window, by a box over it or by the screen, or squeezed
                (scripts/logo-measure.mjs; the founder's phone, Dec 25)
@@ -52,6 +54,8 @@
      icon      an icon (an svg up to 28px, or the small box holding only it) in a row whose single line of text it
                sits beside, off that line's center by more than 1.5px (to the first line when the row aligns to
                the top)
+     title     a page's title and a button beside it (.ph) whose middles differ by more than 2px: the title's is the
+               middle of its capitals, or of its characters in a script without them
      column    a header, card or list in the main column (.page, its sections, the settings column) whose left
                edge is off its column's by more than 1px, unless it's indented on purpose (data-indent)
      dock      the chatbar not centered in the content area (the scrolling column, scrollbar excluded), or the
@@ -213,6 +217,13 @@ function check(SIDEWAYS_OK) {
       }
     }
   }
+  // beside: on a phone the ground behind the chat bar goes from edge to edge. The 14px a laptop leaves for its scrollbar showed a
+  // sliver of the row of licenses beside the bar (Dec 27)
+  const dock = document.querySelector(".phone .dockbar");
+  if (dock && dock.getClientRects().length && parseFloat(getComputedStyle(dock, "::before").right) > 0) mark(dock, { kind: "beside", sel: sel(dock), text: "", detail: `its ground stops ${getComputedStyle(dock, "::before").right} short of the edge` });
+  // short: a name people read a thing by, cut to its first lines (Home's row of licenses read "Health permit t…" and "Business
+  // Tax…" at 1280, Dec 27; the ellipsis kept it out of "text")
+  for (const el of document.querySelectorAll(".dk-name > span, [data-whole]")) if (el.clientWidth && el.scrollHeight > el.clientHeight + 1) mark(el, { kind: "short", sel: sel(el), text: label(el), detail: `${el.clientHeight}px of ${el.scrollHeight}px shown, in ${el.clientWidth}px` });
   // strip: a drawer or dialog whose content scrolls in a box under half its height while the rest of it stands still
   // (Dec 5, the founder: a permit drawer's tall header left the tab "a scroll at the bottom", "super hard to navigate")
   for (const sh of document.querySelectorAll(".sheet, [role=dialog]")) {
@@ -447,6 +458,20 @@ function align(INDENT_OK) {
     }
     const off = icy - lc;
     if (Math.abs(off) > 1.5) mark(ic, "icon", `${f1(off)}px ${off > 0 ? "below" : "above"} the center of "${(near.node.textContent || "").trim().slice(0, 30)}"`);
+  }
+
+  /* ---------------- a page's title and the button beside it ----------------
+     A title with a sentence under it is two lines, so the row check below leaves it out; the eye still reads the title and
+     the button at its side as one line (Licenses stood 4px off and Stores 8, 2026-12-27). */
+  for (const h of document.querySelectorAll(".ph h1")) {
+    const rg = document.createRange(); rg.selectNodeContents(h); const ln = rg.getClientRects()[0];
+    if (!shown(h) || !ln || !onScreen(ln)) continue;
+    const g = document.createElement("canvas").getContext("2d"), s = css(h); g.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    const m = g.measureText("H"), mid = /[A-Z]/.test(h.textContent) ? ln.top + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent / 2 : (ln.top + ln.bottom) / 2;
+    for (const k of h.closest(".ph").querySelectorAll("button, a")) {
+      const r = R(k); if (!shown(k) || h.contains(k) || r.left < ln.right || r.top > ln.bottom || r.bottom < ln.top) continue;
+      const off = (r.top + r.bottom) / 2 - mid; if (Math.abs(off) > 2) mark(k, "title", `${f1(Math.abs(off))}px ${off > 0 ? "below" : "above"} the middle of "${label(h)}"`);
+    }
   }
 
   /* ---------------- row: things side by side on one line share one center ----------------

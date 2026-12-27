@@ -26,8 +26,8 @@ const ROOT = resolve(new URL("..", import.meta.url).pathname), OUT = join(ROOT, 
 /** What each picture is drawn from: when one of these changes, the picture is old. */
 export const SHOTS = {
   // Home: the desk with today's one thing on it, then the two that follow (home-next: the same card twice, one above the other in one file, laid over the first)
-  home: ["src/Desk.tsx", "src/DeskThing.tsx", "src/desk.css"],
-  licenses: ["src/LicenseLedger.tsx", "src/ledger.css"],
+  home: ["src/Desk.tsx", "src/DeskThing.tsx", "src/desk.css", "src/obs.ts", "src/ob.css"],
+  licenses: ["src/LicenseLedger.tsx", "src/ledger.css", "src/obs.ts", "src/ob.css"],
   report: ["src/LicenseReport.tsx", "src/report.css"],
 };
 export const FILES = k => (k === "home" ? ["home", "home-next"] : [k]).flatMap(n => ["en", "zh", "hant"].flatMap(l => [`${n}-${l}.webp`, `${n}-${l}-m.webp`]));
@@ -114,7 +114,7 @@ for (const lang of ["en", "zh", "hant"]) for (const [m, width, scale] of [["", 6
   // Home: the desk with today's one thing on it, as one card; then the next two, the same card with another thing on it
   let [c, p] = await open(width);
   await p.goto(url, { waitUntil: "networkidle" }); await p.waitForSelector(".page.home .dk .dt"); await p.waitForTimeout(1200);
-  const edgeOf = m ? 14 : 20, tallOf = m ? 288 : 252;
+  const edgeOf = m ? 14 : 20, tallOf = m ? 368 : 330;   // the whole message, on its phone
   await p.addStyleTag({ content: `.page.home.desk-home{max-width:none!important;padding:0!important}.dk-shelf,.hm-now,.hm-start{display:none!important}
 .page.home .dk{box-sizing:border-box;width:auto!important;margin:${edgeOf}px ${edgeOf}px 44px!important;padding:${m ? "14px 16px 22px" : "18px 22px 26px"}!important;border-radius:24px;background:#FAFAF8;box-shadow:0 24px 54px -30px rgba(15,14,13,.5)}
 .page.home .dk-r{position:static!important;padding:0!important;background:none!important;box-shadow:none!important}.page.home .dk-r>.dt{height:${tallOf}px!important;min-height:0!important;max-height:none!important}.page.home .dk-ready{margin:0}` });

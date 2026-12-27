@@ -7,14 +7,14 @@ import { isBlank } from "../src/core";
 import { BY_HAND } from "../src/guard";
 import { formById, formsFor } from "../src/forms/registry";
 import { I129_BY_HAND, I129_ID } from "../src/forms/visa";
-import { coreLines, PATENT_FEES, renewable, startEin, startItin, startPatent, startRenewals, startTrademark, startVisa, markGuess, TM_ATTORNEY, TM_EITHER, TM_OWNER, typedStart, usBusiness, visaChoices, visaForm } from "../src/start";
+import { coreLines, PATENT_FEES, renewable, startEin, startItin, startPatent, startRenewals, startTrademark, startVisa, markGuess, TM_ATTORNEY, TM_EITHER, TM_OWNER, typedStart, usBusiness, visaCaseName, visaChoices, visaForm } from "../src/start";
 import { majorIn } from "../src/licenses";
 import { MAJOR } from "../src/licenses/major";
 import { coreFields } from "../src/live";
 import { VISAS, ADVISER_RULES } from "../src/visas/routes";
 import { VISA_PORTAL_FORMS, VISA_PORTAL_OF } from "../src/forms/visaPortals";
 import { routeOf, personSteps } from "../src/approvalRoute";
-import { caseSteps, visaRoutes } from "../src/visas";
+import { caseSteps, visaCountryName, visaRoutes } from "../src/visas";
 
 let failed = 0, passed = 0;
 const ok = (cond: unknown, what: string, got?: unknown) => { if (cond) passed++; else { failed++; console.error("  FAIL " + what, got === undefined ? "" : JSON.stringify(got)?.slice(0, 500)); } };
@@ -60,7 +60,7 @@ console.log("\nGet a visa: pick the type, the petition is there");
   ok(app.fees[0].amount === 780 && !app.fees[0].tbd && app.feeNote?.en.includes("460"), "the fee is the regulation's, with its note", app.fees);
   ok(r.ws.audit[0].action.en === "Prepared application", "it's on the record");
   const named = startVisa(ws(), { country: "US", route: "us-h1b", where: "abroad", today: TODAY, who: "  Wei Zhang " })!;
-  ok(val(named.ws, named.app, "p3_3")?.value === "Wei Zhang" && named.ws.apps.find(a => a.id === named.app)!.name.en === "H-1B for Wei Zhang", "a name given goes on the form and in the title");
+  ok(val(named.ws, named.app, "p3_3")?.value === "Wei Zhang" && named.ws.apps.find(a => a.id === named.app)!.name.en === "H-1B visa for Wei Zhang", "a name given goes on the form and in the title");
   const inside = startVisa(ws(), { country: "US", route: "us-l1", where: "inside", today: TODAY })!;
   ok(isBlank(val(inside.ws, inside.app, "p3_6a")!.value) && isBlank(val(inside.ws, inside.app, "p2_4")!.value) && isBlank(val(inside.ws, inside.app, "p2_1")!.value) && BY_HAND.test(val(inside.ws, inside.app, "p3_6c")!.value),
     "in the US: the arrival lines are asked, the passport number is by hand, and L-1A or L-1B is the person's to say");
@@ -96,6 +96,18 @@ console.log("\nThe lines every agency asks");
   }
 }
 
+console.log("\nWhat a visa case is called");
+{
+  // every visa of every country, as the lists show it: "visa" once, where the document isn't a permit, a pass or a card
+  const all = VISAS.flatMap(v => (v.countries ?? [v.country]).map(c => ({ id: v.id + " " + c, short: v.short, at: visaCountryName(c), n: visaCaseName(v, visaCountryName(c)), who: visaCaseName(v, visaCountryName(c), "Wang Lei") })));
+  ok(all.length > 200, "every visa has a case name", all.length);
+  ok(all.every(x => !/\bvisas?\)? visa\b|\((?:electronic|online)\) visa|\b(?:permit|pass|card|permission|scheme|policy|residence|authori[sz]ation) visa\b/i.test(x.n.en + " " + x.who.en)), "none says visa twice, nor calls a permit, a pass or a card a visa", all.filter(x => /visas?\)? visa\b|(?:permit|pass|card|permission|scheme|policy|residence|authori[sz]ation) visa\b/i.test(x.n.en)).map(x => x.n.en));
+  ok(all.every(x => x.n.en.split(x.at.en.replace(/^the /i, "")).length === 2), "each names its country, once", all.filter(x => x.n.en.split(x.at.en.replace(/^the /i, "")).length !== 2).map(x => x.n.en));
+  ok(all.every(x => x.n.zh.includes(x.at.zh) && !/签证.{0,3}签证$/.test(x.n.zh) && !/[\u3400-\u9fff][A-Za-z0-9]|[A-Za-z0-9][\u3400-\u9fff]/.test(x.n.zh.slice(0, x.at.zh.length + 2))), "in Chinese too, by the document's Chinese name, spaced where Latin letters begin", all.filter(x => !x.n.zh.includes(x.at.zh)).map(x => x.n.zh).slice(0, 6));
+  const said = (id: string, c: string) => all.find(x => x.id === `${id} ${c}`)?.n;
+  ok(said("us-h1b", "US")?.en === "H-1B visa, United States" && said("ag-evisa", "AG")?.en === "Electronic visa, Antigua and Barbuda" && said("sg-employment-pass", "SG")?.en === "Employment Pass, Singapore" && said("de-schengen-visit", "DE")?.en === "Schengen visa, Germany", "H-1B takes the word, and a pass and an electronic visa keep their own", [said("us-h1b", "US"), said("ag-evisa", "AG")]);
+}
+
 console.log("\nTrademark");
 {
   // the mark's box starts with a brand, never with a description of the business ("Hot pot restaurant in Irvine" was
@@ -105,6 +117,8 @@ console.log("\nTrademark");
   ok(markGuess({ ...described, meta: undefined } as Workspace) === "", "and none when only its words say so (a restaurant in a place)");
   ok(markGuess({ ...described, facts: [{ id: "f", group: "business", label: { en: "Legal name", zh: "法定名称" }, value: { en: "Red Lantern Hot Pot LLC", zh: "Red Lantern Hot Pot LLC" }, source: { en: "You", zh: "您" } }] } as Workspace) === "Red Lantern Hot Pot", "the legal name without its company ending is offered");
   ok(markGuess(ws()) === "Moonleaf Tea", "a business with a name of its own is offered that name", markGuess(ws()));
+  const lines = [["Axe throwing in Boise", "Axe throwing", "Boise, ID", undefined], ["尔湾火锅店", "火锅店", "Irvine, CA", "尔湾"], ["Pilates in St. Louis, MO", "Yoga", "Tampa, FL", undefined]] as const;
+  ok(lines.every(([n, what, where, whereZh]) => markGuess({ ...described, business: { en: n, zh: n }, meta: undefined, firstPlan: { what, where, whereZh } } as unknown as Workspace) === ""), "nor is the line it was opened with, whatever the kind and in Chinese", lines.map(([n]) => n));
   const r = startTrademark(ws(), { mark: " Moonleaf ", kind: "words", goods: "Milk tea and fruit tea drinks" })!, app = r.ws.apps.find(a => a.id === r.app)!;
   ok(app.official === "uspto-tm" && app.name.en === "Trademark: Moonleaf" && val(r.ws, r.app, "tm-mark")?.value === "Moonleaf" && val(r.ws, r.app, "tm-goods")?.value.startsWith("Milk tea"), "the mark and its goods are on a USPTO application");
   ok(val(r.ws, r.app, "core-legal-name")?.value && val(r.ws, r.app, "core-address")?.value, "the owner's name and address come from the records", [val(r.ws, r.app, "core-legal-name"), val(r.ws, r.app, "core-address")]);
