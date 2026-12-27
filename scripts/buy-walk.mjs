@@ -178,6 +178,14 @@ await visitor(390, "the app's own script isn't there yet", async (p, { open, sho
   await open("/app/?line=" + encodeURIComponent("Boba shop in Tampa, FL")); await plan(p, "a script that arrives late", 0, 0, /Tampa, FL/); await shot("opened");
   ok(turned >= 2 && turned <= 4, "the app's script takes two and a half seconds to be there: the page opens on the plan by itself", `turned away ${turned} times`);
 });
+/* the host puts a counter of its own on every page, and the page's policy refuses it (docs/LESSONS.md, 2026-12-26) */
+await visitor(390, "somebody else's script is refused", async (p, { open }) => {
+  let pages = 0; p.on("framenavigated", f => { if (f === p.mainFrame()) pages++; });
+  await p.route(/\/app\/(\?.*)?$/, async r => { const a = await r.fetch(); return r.fulfill({ response: a, body: (await a.text()).replace("</body>", '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/test"></script></body>') }); });
+  await p.route(/static\.cloudflareinsights\.com/, r => r.abort("blockedbyclient"));
+  await open("/app/"); await p.locator("[data-plan-first]").waitFor({ timeout: 15000 }); const first = pages; await p.locator("#gate-email").fill("someone@example.com"); await p.waitForTimeout(9000);
+  ok(first === 1 && pages === 1 && await p.locator("#gate-email").inputValue() === "someone@example.com", "the host's own counter is refused: the app opens once, and what they typed is still there nine seconds later", `${pages} pages`);
+});
 for (const [w, speak, words, again] of [[320, "", /^This is taking longer than usual\.$/, "Try again"], [390, "zh-TW", /^比平常要久一些。$/, "重試"], [1280, "ar", /^يستغرق هذا/, "أعد المحاولة"]]) await visitor(w, `the app's own script never comes${speak && ", " + speak}`, async (p, { open, shot }) => {
   let turned = 0; await p.route(ENTRY, r => { turned++; return r.fulfill(GONE); }); if (speak) await p.addInitScript(x => localStorage.setItem("placetta-speak", x), speak);
   const box = q => p.evaluate(x => { const r = document.querySelector(x).getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, h: r.height }; }, q);

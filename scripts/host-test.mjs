@@ -4,7 +4,7 @@
 // every page outside the app was sent without the site's security headers.
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { tmpdir } from "node:os"; import { join } from "node:path";
+import { tmpdir } from "node:os"; import { join } from "node:path"; import { runInNewContext } from "node:vm";
 import { headersOf, LIMIT, redirectsOf, routesOf } from "./cloudflare-pages.mjs";
 import { keepLast } from "./last-version.mjs";
 let bad = 0; const ok = (c, name, got) => { console.log(`${c ? "ok  " : "FAIL"} ${name}`); if (!c) { bad++; if (got !== undefined) console.log("     ", String(got).slice(0, 900)); } };
@@ -79,6 +79,18 @@ const page = read("index.html"), boot = page.indexOf('src="/app-boot.js"'), main
 ok(boot > 0 && boot < main && /<script defer src="\/app-boot\.js">/.test(page) && existsSync(new URL("../site/app-boot.js", import.meta.url)), "the page listens for its own script failing before that script stands in it");
 const say = [...read("site/app-boot.js").matchAll(/(?:^|[\s,{])"?([a-z]{2}(?:-TW)?)"?: "([^"|]+)\|([^"|]+)"/g)];
 ok(say.length >= 18 && say.every((m) => m[2].length > 5 && m[3].length > 1) && ["en", "zh", "zh-TW", "es", "ja", "ar"].every((l) => say.some((m) => m[1] === l)), `it says so in ${say.length} languages, with a button`);
+
+/* whose script failed (docs/LESSONS.md, 2026-12-26): the guard itself, run on a page made of plain objects. `drew`: the app is on the screen by then */
+const guard = (src, { drew = false, type = "module", drawsAt = 1e9 } = {}) => {
+  const heard = {}, timers = [], root = { firstChild: drew ? {} : null }, node = () => ({ style: {}, setAttribute() {}, removeAttribute() {}, append() {} }); let opened = 0;
+  const w = { document: { getElementById: (i) => (i === "root" ? root : node()), createElement: node }, addEventListener: (n, f) => { (heard[n] ||= []).push(f); }, setTimeout: (f, ms) => timers.push([ms, f]), navigator: { onLine: true, language: "en" },
+    location: { origin: "https://www.placetta.com", reload: () => { opened++; } }, localStorage: { getItem: () => null }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} } };
+  runInNewContext(read("site/app-boot.js"), w); for (const f of heard.error) f({ target: { tagName: "SCRIPT", type, src } });
+  for (const [ms, f] of timers.sort((a, b) => a[0] - b[0])) { if (ms >= drawsAt) root.firstChild = {}; f(); } return opened;
+};
+const OWN = "https://www.placetta.com/app/assets/index-B66XwCEU.js", OTHERS = ["https://static.cloudflareinsights.com/beacon.min.js/vce701823", "chrome-extension://abcdefgh/inject.js", "", "https://www.placetta.com/locale.js", "https://www.placetta.com.evil.example/app/assets/index-B66XwCEU.js"];
+ok(guard(OWN) === 1 && guard(OWN, { drew: true }) === 0 && guard(OWN, { drawsAt: 500 }) === 0, "the app's own script failing opens the page again, and never once the app is on the screen", [guard(OWN), guard(OWN, { drew: true }), guard(OWN, { drawsAt: 500 })].join());
+ok(OTHERS.every((s) => guard(s) === 0), "anybody else's script failing (the host's counter, an extension's) opens nothing again", OTHERS.map((s) => `${guard(s)} ${s}`).join("; "));
 
 /* 5. the host takes a number of files, not only a size (docs/LESSONS.md, 2026-12-25). Over it, nothing goes live; near it,
       the last version's files don't fit and a push breaks the app for whoever has it open. What a build holds is what is in

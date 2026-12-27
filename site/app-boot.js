@@ -5,7 +5,11 @@
    as long as anyone watched. This file's name never changes, so every version has it. It opens the page again, soon at
    first and then at longer waits, for about two minutes; from the second try on it says so under the mark, with a button.
    It stands before the app's script in the page: scripts run in the page's order, so it is listening by the time that one
-   can fail (npm run test:host holds the order, npm run test:buy walks it). */
+   can fail (npm run test:host holds the order, npm run test:buy walks it).
+
+   Only our own script failing means the app didn't come. For two days any script failing did (docs/LESSONS.md, 2026-12-26,
+   "the app opened itself again, up to eight times"): the host adds a counter of its own to the page, the page's security
+   policy refuses it, and a working app was opened again after 1, 2, 4, 8, 15, 30, 30 and 30 seconds. */
 (function () {
   "use strict";
   var KEY = "placetta-boot", WAITS = [1, 2, 4, 8, 15, 30, 30, 30], root = document.getElementById("root"), boot = document.getElementById("boot");
@@ -22,6 +26,7 @@
   };
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var again = function () { location.reload(); };
+  var once = function () { if (!root.firstChild) again(); };   // never a screen somebody can see
   var tries = 0, said = false;
   try { var was = (sessionStorage.getItem(KEY) || "").split(","); if (Date.now() - was[1] < 90000) tries = +was[0] || 0; } catch (e) { tries = 3; /* nothing to count with: every wait is a long one */ }
 
@@ -41,11 +46,11 @@
     d.append(p, b); boot.removeAttribute("aria-hidden"); boot.append(d);
   }
   addEventListener("error", function (e) {
-    var s = e.target; if (!s || s.tagName !== "SCRIPT" || s.type !== "module" || root.firstChild) return;
-    if (navigator.onLine === false) { say(); addEventListener("online", again); return; }
+    var s = e.target; if (!s || s.tagName !== "SCRIPT" || s.type !== "module" || root.firstChild || String(s.src).indexOf(location.origin + "/app/assets/")) return;
+    if (navigator.onLine === false) { say(); addEventListener("online", once); return; }
     if (tries) say();
     if (tries >= WAITS.length) return;   // said, with its button; the page isn't opened again by itself for ever
-    setTimeout(function () { try { sessionStorage.setItem(KEY, (tries + 1) + "," + Date.now()); } catch (x) { /* storage off */ } again(); }, WAITS[tries] * 1000);
+    setTimeout(function () { if (root.firstChild) return; try { sessionStorage.setItem(KEY, (tries + 1) + "," + Date.now()); } catch (x) { /* storage off */ } again(); }, WAITS[tries] * 1000);
   }, true);
   setTimeout(say, 15000);   // and when it neither comes nor fails
 })();

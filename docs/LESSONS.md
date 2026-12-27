@@ -16837,3 +16837,23 @@ day, the same". The line wasn't on the list, and a label of one word, "{0} for {
 way.
 Fix: a pattern with fewer than eight letters of its own is never a line of several sentences, nor one whose full stop would land in a slot.
 Rule: the less a pattern says, the less it may match. Text nothing knows stays in English, whole.
+
+## 2026-12-26: the app opened itself again, up to eight times (live for two and a half days, found when the founder said "it keeps on refreshing my screen")
+
+**What happened.** Anyone who opened the app, signed in or not, had it open again under their hands after 1, 2, 4, 8, 15, 30, 30 and 30
+seconds, with whatever they had typed gone. The visit records show it on a laptop (seven openings in two minutes, each one a workspace that had
+opened properly) and on a phone (four in fifteen seconds, on the sign-in form).
+
+**The cause.** Two things that were each fine. `site/app-boot.js` opens the page again when the app's own script can't be fetched, and it took any
+`<script type="module">` that failed to be that one. Cloudflare adds its own visit counter to every page it sends, as a module script, and the
+app's security policy refuses it, which fires the same error. It fired before the first screen was drawn, so the guard believed nothing had come.
+
+**Why it got through.** The counter is added on the way out, by the live host only: no local build, no preview and no test had it. The walk that
+tested the guard failed our script and never anybody else's. The guard looked at the screen when the error came, and not again before it acted.
+
+**The guards.** `npm run test:host` runs the guard on five scripts that aren't ours and on ours, before and after the app draws: red on the old
+file. `npm run test:buy`, "somebody else's script is refused", opens the app with the host's counter on the page and types into it.
+
+**Rule.** Code that acts on a failure names the thing that failed. Before a page opens itself again it looks once more at whether anyone is using
+it: a screen somebody can see is never opened again by itself. And what the host adds to a page is part of the page: a check of a live page
+reads the console once, after a deploy that touches the page's start.
