@@ -17300,3 +17300,26 @@ name people know a thing by, cut to its first lines.
 
 **The rule.** A picture with a clear ground is looked at on the ground it will stand on, in both engines, in every state it has. A name that is
 the only word for a thing is never shortened: the row runs on, or the type gives way.
+
+## 2026-12-27: the filing worker's deploy gave up before the checks were done, every time (found by reading the log of a failure we thought we knew)
+
+**What happened.** "Deploy filer" started with a push and waited for CI on that commit, 50 minutes at most. CI on main takes
+61 to 194 minutes (the 30 that passed from December 25 to 27; 97 in the middle), so the job ended "CI took too long; not
+deploying" on every push that changed the worker. A push whose own CI run gave way to a newer push's (337d61dda, this
+morning) was refused too, and the newer push, which changed nothing of the worker's, didn't start the job at all.
+
+**Why nobody saw it.** The job was already red for a reason we knew: the secret RENDER_FILER_DEPLOY_HOOK isn't set. The
+founder was asked for that key, and with it set the next change to the worker would still not have reached it. The wait was
+written when CI took 8 minutes; nothing tied one number to the other.
+
+**The fix.** The job is started by CI passing on main, as the server functions' is, and waits for nothing. scripts/filer-deploy.mjs
+asks the worker which version it runs, compares it with the newest version that passed, and deploys that version (Render's
+hook takes the commit) when a file in render.yaml's buildFilter differs, so what one run missed the next one carries. It ends
+green only when the worker says it runs it. The list of the worker's files is kept in one place now, not two.
+
+**The guard.** `npm run test:fda` runs the script against a GitHub, a Render and a worker made up for it, this morning's case
+among them; `npm run test:edges` (`deploy-starts`) fails a deploy that isn't started by CI passing on a push here.
+
+**The rules.** A job that needs another to finish is started by it; it never waits a length of time somebody guessed. And a
+failure with a known cause has its log read all the same: a second cause stands behind the first, and shows only when the
+first is gone.
