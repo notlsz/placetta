@@ -17,6 +17,8 @@ const IMPORTERS: Segment[] = ["seller", "warehouse", "retail"];
 const WC_AGENCY = (en: string, zh: string): T => [en, zh];
 const WC_HOW: T = ["Bought from an insurer licensed in the state (or the state fund) before the first employee starts; the insurer reports the policy to the state.", "在首位员工入职前，向该州持牌保险公司（或州基金）购买；由保险公司向州政府报备保单。"];
 const WC_TITLE: T = ["Workers' compensation insurance", "工伤保险"];
+const DEKALB = "https://dekalbpublichealth.com/wp-content/uploads", DEKALB_PACKET = `${DEKALB}/2025/03/FS-FoodServiceApplication.pdf`;
+const DEKALB_FOOD = "https://dekalbpublichealth.com/environmental-health/food-safety/opening-a-fixed-non-mobile-food-service-operation/";
 
 /** One state's workers' compensation requirement: [code, agency en, agency zh, page, quote or undefined]. */
 const wc = (where: string, agency: T, url: string, quote?: string, extra: Partial<{ how: T; title: T; form: string }> = {}): OfficialForm =>
@@ -183,19 +185,27 @@ export const US_GAPS: OfficialForm[] = [
     feeNote: ["The fee depends on the counties named; see the Department's instructions.", "费用取决于所列县份，见州务院说明。"],
     proof: ["https://dos.ny.gov/certificate-assumed-name-domestic-and-foreign-business-corporations", "Indicate the county or counties in which the entity does business or intends to do business in this State."] }),
   /* ------------------------------------------------------------------ DeKalb County, Georgia (food service) */
-  // dekalbpublichealth.com is DeKalb's health district by the state's own directory of districts (dph.georgia.gov, read
-  // 2026-12-26). Georgia's food service rules (Chapter 511-6-1) make the county board of health issue the plan approval and
-  // the permit, as Fulton County's entries cite. The fees are on the county's own schedule, not stated here until it's read.
-  E({ id: "dekalb-plan-review", where: "DEKALB", level: "county", segs: ["restaurant"], needs: { food: true, buildout: true }, method: "pdf_mail", order: 60, cur: "USD",
-    form: "Food service plan review (Georgia Rule 511-6-1-.03)", title: ["Food service plan review", "餐饮服务场所图纸审查"],
+  // Buford Highway's county. dekalbpublichealth.com is DeKalb's health district by the state's own directory of districts
+  // (dph.georgia.gov), and its page, its packet and its fee schedule were read on 2026-12-26 (it had refused the read on
+  // 2026-10-23, so these two named an office and no way to it). One packet asks for both the plan review and the permit.
+  { ...E({ id: "dekalb-plan-review", where: "DEKALB", level: "county", segs: ["restaurant"], needs: { food: true, buildout: true }, method: "pdf_mail", order: 60, cur: "USD",
+    form: "Plan Review Application (Food Service Application Packet)", title: ["Food service plan review", "餐饮服务场所图纸审查"],
     agency: ["DeKalb County Board of Health, Environmental Health", "迪卡尔布县卫生委员会环境卫生处"],
-    how: ["Before building or extensively remodeling, the plans, equipment specifications and menu go to the DeKalb County Board of Health for approval. The county asks to hear at least 30 days before construction starts.", "在新建或大规模改建前，须将图纸、设备规格和菜单提交迪卡尔布县卫生委员会审批。县里要求至少在开工前 30 天告知。"],
-    url: "https://dekalbpublichealth.com/environmental-health/food-safety/opening-a-fixed-non-mobile-food-service-operation/" }),
-  E({ id: "dekalb-food-permit", where: "DEKALB", level: "county", segs: ["restaurant"], needs: { food: true }, method: "pdf_mail", order: 76, cur: "USD",
-    form: "Food Service Permit (Georgia Rule 511-6-1-.02)", title: ["Food service permit", "餐饮服务许可证"],
+    how: ["Before building, remodeling or taking over a food place, email the signed and notarized packet with the menu, floor plans drawn to scale and the equipment sheets. The county asks for it at least 30 days before construction starts or the owner changes.", "新建、改建或接手餐饮场所前，将签字并公证的申请材料连同菜单、按比例绘制的平面图和设备规格以电子邮件提交。县里要求至少在开工或业主变更前 30 天提交。"],
+    url: DEKALB_FOOD, feeNote: ["$300, $350 or $500 for a new plan by how much is cooked there; $200 for a minor change (fee schedule effective January 1, 2024).", "新图纸按烹饪复杂程度为 300、350 或 500 美元；小改动为 200 美元（2024 年 1 月 1 日起生效的收费表）。"],
+    takes: ["7 to 10 business days once the plans are complete.", "图纸齐全后 7 至 10 个工作日。"], plain: ["The county health department checks your kitchen plans before you build or take over a food place.", "县卫生部门在您施工或接手餐饮场所前审查厨房图纸。"] }),
+    pdf: DEKALB_PACKET, takesDays: 14, takesSource: `${DEKALB}/2025/10/FS-FoodServicePlanReviewINFO.pdf, read 2026-12-26`, checked: "page",
+    attach: [B("Menu", "菜单"), B("Floor plans drawn to scale, with the plumbing", "按比例绘制的平面图（含给排水）"), B("Equipment specification sheets", "设备规格说明"), B("Lease or bill of sale", "租约或转让合同"), B("Government photo ID", "政府签发的带照片证件"), B("Short description of the business", "经营说明")],
+    proof: { read: DEKALB_FOOD, quote: "notify us at least 30 days prior to changing ownership or beginning construction on a new facility.", checked: "2026-12-26" } },
+  { ...E({ id: "dekalb-food-permit", where: "DEKALB", level: "county", segs: ["restaurant"], needs: { food: true }, method: "pdf_mail", order: 76, cur: "USD",
+    form: "Food Service Permit Application Form (Food Service Application Packet)", title: ["Food service permit", "餐饮服务许可证"],
     agency: ["DeKalb County Board of Health, Environmental Health", "迪卡尔布县卫生委员会环境卫生处"],
-    how: ["Issued by the DeKalb County Board of Health once the plans are approved and the place passes its pre-opening inspection. Georgia's food service rules ask for the permit application at least 10 business days before opening.", "迪卡尔布县卫生委员会在图纸获批且开业前检查合格后发放。佐治亚州食品服务法规要求至少在开业前 10 个工作日提交许可申请。"],
-    url: "https://dekalbpublichealth.com/environmental-health/food-safety/opening-a-fixed-non-mobile-food-service-operation/" }),
+    how: ["The same packet asks for the permit. Once the plans are approved, send the Fire Marshal's approval or the Certificate of Occupancy and ask for the permitting inspection; the county emails the permit once the place passes.", "许可证与图纸审查使用同一份申请材料。图纸获批后，提交消防局批准或入住许可证并预约许可检查；通过后，县里以电子邮件发送许可证。"],
+    url: DEKALB_FOOD, feeNote: ["$250 to $800 a year by how much is cooked there, its risk points and its size (fee schedule effective January 1, 2024).", "按烹饪复杂程度、风险分值和面积，每年 250 至 800 美元（2024 年 1 月 1 日起生效的收费表）。"],
+    plain: ["The permit that lets a food place open, emailed to you after the county's inspection.", "餐饮场所开业必须的许可证，通过县里检查后以电子邮件发送。"] }),
+    pdf: DEKALB_PACKET, checked: "page",
+    attach: [B("Fire Marshal's approval or Certificate of Occupancy", "消防局批准或入住许可证"), B("Certified food safety manager's certificate", "注册食品安全经理证书")],
+    proof: { read: DEKALB_FOOD, quote: "Once the facility passes the permitting inspection, the food service permit will be emailed to the address on file.", checked: "2026-12-26" } },
 
   // Both county pages answer automated reads with a 403 (Cloudflare); each was read in a browser on 2026-10-24 and its proof
   // is in src/forms/verify.ts. Neither page states the fee, so none is stated

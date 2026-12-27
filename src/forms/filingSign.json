@@ -110,6 +110,8 @@
 "de-llc-qualify": {"s":"wet","f":"wet","p":"with_filing","src":"https://corp.delaware.gov/howtoform/","chk":"2026-10-27"},
 "de-lp-form": {"s":"wet","f":"wet","p":"with_filing","src":"https://corp.delaware.gov/howtoform/","chk":"2026-10-27"},
 "de-ui": {"s":"typed","f":"esign","p":"none","site":"onestop.delaware.gov","src":"https://onestop.delaware.gov/Operate_Register","chk":"2026-10-28"},
+"dekalb-food-permit": {"s":"wet","f":"wet","p":"invoice","src":"https://dekalbpublichealth.com/wp-content/uploads/2025/03/FS-FoodServiceApplication.pdf","chk":"2026-12-26"},
+"dekalb-plan-review": {"s":"wet","f":"wet","p":"invoice","src":"https://dekalbpublichealth.com/wp-content/uploads/2025/03/FS-FoodServiceApplication.pdf","chk":"2026-12-26"},
 "den-food-license": {"s":"typed","f":"esign","p":"portal","site":"denvergov.org","src":"https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Business-Licensing/Business-licenses/Retail-Food/Retail-food/New","chk":"2026-10-18"},
 "den-tax": {"s":"typed","f":"esign","p":"none","site":"denvergov.org","src":"https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Finance/Our-Divisions/Treasury/Business-Tax-Information/Business-Tax-FAQ","chk":"2026-10-18"},
 "den-zoning": {"s":"typed","f":"esign","p":"portal","site":"denvergov.org","src":"https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Community-Planning-and-Development/Plan-Review-Permits-and-Inspections/Zoning-Permits/Apply-for-Commercial-Zoning-Permits","chk":"2026-10-18"},

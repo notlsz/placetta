@@ -137,7 +137,7 @@ function asks(): Ask[] {
     const drawn = (el.getAttribute("role") === "combobox" && (tag !== "INPUT" || input.readOnly)) || (tag === "INPUT" && input.readOnly && !!el.closest("[class*=select],[class*=dropdown],[class*=combo]"));
     if (!drawn && input.readOnly) continue;
     // an answer already there is never written over
-    if (drawn ? /\S/.test((input.value || text(el)).replace(/^(please |-+ ?)?(select|choose|seleccion\w*|selectionne\w*|selecione|wahlen|pilih|chon|выберите|请选择)\b.*$/i, "").replace(/^-+$/, "")) : tag === "SELECT" ? (el as HTMLSelectElement).selectedIndex > 0 : !!input.value) continue;
+    if (drawn ? /\S/.test((input.value || text(el)).replace(/^(please |-+ ?)?(?:(?:select|choose|seleccion\w*|selectionne\w*|selecione|wahlen|pilih|chon)\b|выберите(?!\p{L})|请选择|請選擇|選択|선택).*$/iu, "").replace(/^-+$/, "")) : tag === "SELECT" ? (el as HTMLSelectElement).selectedIndex > 0 : !!input.value) continue;
     out.push({ el, kind: drawn ? "drawn" : tag === "SELECT" ? "select" : t === "date" ? "date" : "text", names: namesOf(el, root), ...headOf(el), root });
   }
   return out;

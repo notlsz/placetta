@@ -43,6 +43,11 @@ ok(await val("[name=p]") === "" && await val("[name=f]") === "", "the passport n
 ok(await val("[name=e]") === "", "a date box that doesn't say which way round it wants the day is left, never guessed");
 const said = await page.$eval("#placetta-fill", e => e.innerText); ok(/已填 5 项/.test(said) && /抵达日期\s*2027-04-02/.test(said), "it speaks the person's language, and lists that date to copy", said);
 
+// words in Russian and Chinese stand on their own, with a star, a bracket or "choose" beside them (LESSONS, 2026-12-26)
+await open(`<label>Фамилия* <input name=s></label><label>Имя* <input name=g></label><fieldset><legend>Пол *</legend><label><input type=radio name=x value=1> Мужской</label><label><input type=radio name=x value=2> Женский</label></fieldset><label>姓（英文） <input name=zs></label><label>名（英文） <input name=zg></label><label>性别 <select name=zx><option value="">请选择</option><option value=1>男</option><option value=2>女</option></select></label>`, visaKit(trip, "CN", "zh"));
+ok(await val("[name=s]") === "CHEN" && await val("[name=g]") === "MEI" && await val("[name=x][value='2']") === true, "a page in Russian: the family name, the given name and the sex", [await val("[name=s]"), await val("[name=g]"), await val("[name=x][value='2']")]);
+ok(await val("[name=zs]") === "CHEN" && await val("[name=zg]") === "MEI" && await val("[name=zx]") === "2", "a page in Chinese: 姓（英文） and 名（英文） are the two names, and 女 is picked from its list", [await val("[name=zs]"), await val("[name=zg]"), await val("[name=zx]")]);
+
 await open(`<div id=app><label>Surname <input name=s></label><button type=button onclick="document.getElementById('app').innerHTML='<label>Given names <input name=g></label>'">Next</button></div>`, visaKit(trip, "CN", "en"));
 await page.click("button:has-text('Next')"); await page.waitForTimeout(1100);
 ok(await val("[name=g]") === "MEI", "when the site shows its next part by itself, that is filled too, without another press");

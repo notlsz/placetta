@@ -11,9 +11,9 @@ the same day by Odelia, or by its owner with the answers in hand.
 
 | For | Forms |
 |---|---:|
-| the ten lines every agency wants, and what its kind asks | 1,058 |
+| the ten lines every agency wants, and what its kind asks | 1,120 |
 | the form's own lines | 243 |
-| the ten lines every agency wants | 134 |
+| the ten lines every agency wants | 72 |
 | nothing: it is the person's own exam or insurance | 47 |
 
 What a kind of filing asks is in `src/forms/asks.ts`, taken from the forms Placetta holds line by line
@@ -23,11 +23,11 @@ What a kind of filing asks is in `src/forms/asks.ts`, taken from the forms Place
 
 | | Forms |
 |---|---:|
-| A Placetta specialist, by hand | 849 |
+| A Placetta specialist, by hand | 847 |
 | Odelia, on the agency's site | 370 |
 | The owner, with everything prepared | 179 |
 | The owner signs the page we mail, and posts it | 45 |
-| The owner signs, Odelia emails it | 24 |
+| The owner signs, Odelia emails it | 26 |
 | The owner signs, Odelia faxes it | 10 |
 | Odelia, by email | 4 |
 | Odelia, by mail | 1 |
@@ -36,13 +36,13 @@ What a kind of filing asks is in `src/forms/asks.ts`, taken from the forms Place
 
 | They | Forms |
 |---|---:|
-| opens the agency's site and presses the button that types the answers | 1,050 |
-| follows the agency's page with every answer in hand | 298 |
-| signs the agency's own form, filled and sends it where it says | 48 |
+| opens the agency's site and presses the button that types the answers | 1,051 |
+| follows the agency's page with every answer in hand | 297 |
+| signs the agency's own form, filled and sends it where it says | 47 |
 | takes the exam or buys the policy, with the link | 47 |
-| signs the agency's own form, which Odelia fills from its PDF, and sends it where it says | 39 |
+| signs the agency's own form, which Odelia fills from its PDF, and sends it where it says | 40 |
 
-Of the 849 forms a specialist files by hand, 584 are on the agency's own site: their owner may press "I'll send it now"
+Of the 847 forms a specialist files by hand, 584 are on the agency's own site: their owner may press "I'll send it now"
 (`file` action `mine`), and one button types the answers there (`src/fillPage.ts`). It never presses submit, and never
 touches a passport, Social Security, card or password box. On portals made up to be new to it (`npm run test:fill-gym`,
 docs/eval-fill.json) nothing it types is wrong; what it can't place is listed beside the form to copy.

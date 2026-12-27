@@ -15,7 +15,7 @@ const LINES: [string, RegExp][] = [
   ["vp_issued", /(date of issue|issue date|issued on|issuing date|date issued)|fecha de (expedicion|emision)|date (de delivrance|d emission)|data de emissao|ausstellungsdatum|verilis tarihi|(duzenleme|veris) tarihi|дата выдачи|ngay cap|tanggal (terbit|pengeluaran|dikeluarkan)|签发日期|تاريخ (الاصدار|الإصدار)/],
   ["vp_expires", /expir|valid (until|to|thru)|fecha de (vencimiento|caducidad)|data de validade|gultig bis|gecerlilik|bitis tarihi|срок действия|действителен|ngay het han|gia tri den|co gia tri|kadaluarsa|habis berlaku|berlaku hingga|有效期|失效|تاريخ (الانتهاء|انتهاء)/],
   ["vp_nationality", /nationality|citizenship|nacionalidad|nationalite|nacionalidade|staatsangehorigkeit|uyru|vatandaslik|гражданство|quoc tich|kewarganegaraan|国籍|國籍|الجنسية/],
-  ["vp_sex", /\bsex\b|\bgender\b|\bsexo\b|\bsexe\b|\bgenero\b|\bgenre\b|geschlecht|cinsiyet|^пол$|\bпол\b|gioi tinh|jenis kelamin|性别|性別|^الجنس$|النوع/],
+  ["vp_sex", /\bsex\b|\bgender\b|\bsexo\b|\bsexe\b|\bgenero\b|\bgenre\b|geschlecht|cinsiyet|(?:^|[^\p{L}])пол(?!\p{L})|gioi tinh|jenis kelamin|性别|性別|^الجنس$|النوع/u],
   ["vp_purpose", /purpose|reason (for|of)|motivo|motif|proposito|objetivo|objet du|finalidade|reisezweck|(seyahat|ziyaret) (amac|neden)|цель|muc dich|tujuan|目的|事由|الغرض|سبب/],
   ["vp_entry", /(port|point|place|airport|checkpoint|border) of (entry|arrival)|(entry|arrival) (point|port|airport|checkpoint|border)|(enter|entry) through|checkpoint|puerto de (entrada|ingreso)|lugar de (entrada|ingreso)|(point|lieu|poste) d ?(entree|arrivee)|(ponto|local|posto) de entrada|giris (noktasi|kapisi|yeri)|пункт|cua khau|pintu masuk|tempat masuk|入境口岸|منفذ|ميناء/],
   ["vp_leave", /departure|date of exit|exit date|leaving|date you leave|fecha de salida|(date de|du) (depart|sortie)|data de (saida|partida)|abreise|ausreise|(cikis|donus) tarihi|дата (выезда|отъезда)|ngay (xuat canh|di\b|ve\b)|tanggal (keberangkatan|pulang|keluar)|[离離](开|開|境)|出境日期|تاريخ (المغادرة|الخروج)/],
@@ -26,8 +26,8 @@ const LINES: [string, RegExp][] = [
   ["vp_job", /occupation|profession|job|ocupacion|profesion|emploi|ocupacao|profissao|beruf|mesle|род занятий|професси|должность|nghe nghiep|pekerjaan|职业|職業|职位|المهنة/],
   ["vp_phone", /phone|mobile|\bcell|telefon|celular|movil|telemovel|телефон|dien thoai|telepon|ponsel|电话|電話|手机|手機|الهاتف|الجوال/],
   ["full", /full name|name in full|complete name|nombre completo|nombres? y apellidos?|nom complet|nom et prenom|nome completo|(adi|ad) (ve )?soyad|ho (va )?ten|nama lengkap|фио|фамилия имя|姓名|الاسم الكامل/],
-  ["vp_surname", /sur ?name|family name|last name|apellido|nom de famille|^nom$|sobrenome|apelido|cognome|nachname|familienname|soyad|soyisim|фамили|^姓$|^姓\b|^姓 |^ho$|nama (keluarga|belakang)|اللقب|اسم العائلة/],
-  ["vp_given", /given ?name|first ?name|fore ?name|middle and given|^nombres?$|^prenoms?|primeiro nome|nomes? proprios?|^nome$|vorname|^ad(i)?$|^isim$|^имя|имена|^名$|^名\b|chu dem va ten|^ten$|nama depan|الاسم (الاول|الأول)/],
+  ["vp_surname", /sur ?name|family name|last name|apellido|nom de famille|^nom$|sobrenome|apelido|cognome|nachname|familienname|soyad|soyisim|фамили|^姓(?!\p{L})|^ho$|nama (keluarga|belakang)|اللقب|اسم العائلة/u],
+  ["vp_given", /given ?name|first ?name|fore ?name|middle and given|^nombres?$|^prenoms?|primeiro nome|nomes? proprios?|^nome$|vorname|^ad(i)?$|^isim$|^имя|имена|^名(?!\p{L})|chu dem va ten|^ten$|nama depan|الاسم (الاول|الأول)/u],
   ["full", /name as (in|on|it|shown|per)|^(your )?name$/],
 ];
 /** Which of the traveler's lines a box asks for: its id, "full" for a whole name, null when it is none of them. */

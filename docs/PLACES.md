@@ -53,8 +53,10 @@ the card's Ask Odelia asks her to look them up with the source and date of every
 ## States and provinces on the map
 
 Added 2026-12-19 (the founder: "make each 50 state show clear borders in usa, province show in other countries like
-china when clicked"). `public/data/admin1/<ISO>.json`, one file per country (241 of them, 3.1 MB in all, the US 58 KB,
-China 51 KB), fetched only when that country is opened on the Stores map and drawn as thin ink lines over it. A tapped
+china when clicked"). `public/data/admin1`, 240 countries, 3.1 MB in all, fetched only when that country is opened on the
+Stores map and drawn as thin ink lines over it. The 53 with much to draw have a file each (`US.json` 58 KB, `CN.json`
+51 KB); a smaller one is in its first letter's (`a.json` holds Andorra, the biggest letter is 124 KB, 34 KB as sent), 79 files in
+all since 2026-12-26: the host takes 20,000 files, and 161 places were given back to it. A tapped
 city's card names the state or province it is in. Built by `scripts/places/build-provinces.mjs` from Natural Earth's
 admin-1 states and provinces at 1:10m (public domain), simplified to about 1/800 of the country's span and rounded to
 0.01 degrees; the outer rings are wound clockwise for d3-geo. Natural Earth draws disputed lines one way; the map is for

@@ -17016,3 +17016,63 @@ the same source, and every answer an owner gives in the chat has one source, "Yo
 compared with the legal name, found not to be in it, taken off and asked again. Found by filing one form as three businesses, end to end.
 Fix: an answer is right when it is any of those that came the same way (`checkDraft`, `src/forms/draft.ts`).
 Rule: a label for people ("You told me") is never a key. Two things can share it.
+
+## 2026-12-26: the fill button's script took the name of the home page's own (caught before it was live)
+What was wrong: the script that types a customer's answers on an agency's page was built to `site/fill.js`. The same day another change had
+given that name to the home page's demonstration. The build wrote over the file on this machine, and `.gitignore`, which lists every built
+script, hid it: `git status` said nothing, and the home page's own script would have been missing from the push.
+Fix: ours is `site/fill-kit.js`. `npm run test:locale` fails when a script the build makes has the name of a file the repository holds.
+Rule: before a build is given a file name, `git ls-files` is asked whether somebody else has it. An ignored file is one git won't warn about.
+
+## 2026-12-26: 849 filings had no address the moment their owner took one back (live since "Send it yourself" on December 9)
+What was wrong: a filing a specialist sends can be taken back by its owner. The packet then said "ask the agency's office where to send it",
+and the card had no button to open, for every form whose destination our table doesn't name: 849 of 1,482. The agency's page was on the form
+all along.
+Fix: with no destination, the packet and the card open the form's own page (`waysToSend` in `supabase/functions/file/logic.ts`, `FinishStep`
+in `src/Drawer.tsx`). `npm run test:paid-walk` walks every form and every visa on sale from paid to its end, by every way there is to send it.
+Rule: a new way through (the owner instead of us) is walked for every filing there is, not for the one it was built with.
+
+## 2026-12-26: "New Orleans, LA" was read as Los Angeles (caught before it was live)
+What was wrong: a place typed with its state was handed to the table that turns our own place codes into states, and LA is our code for the
+city of Los Angeles before it is Louisiana. A vendor permit for New Orleans was looked for among California's.
+Fix: the state somebody wrote is read first (`usPlace`), and our codes only when they wrote none (`stateSaid` in `src/live.ts`).
+Rule: a short code of ours that is also something people write (LA, CA, SA, DE, IN) never reads what a person typed.
+
+## 2026-12-26: a fee was told $250 too high, and eleven filings opened on a missing page (live since October)
+What was wrong: Illinois's food plant permit said "a $250 application fee plus $650 or $950". The form says each fee it lists already includes
+the application fee. And eleven filings' links had died: Illinois put 2026 in its file's name, Maryland and West Virginia moved their whole
+sites, Alameda's PDF turned into a web page, Michigan closed its old employer sign-in in February, Chicago and Georgia took a page down, and
+Kentucky's own page links to a file it no longer has.
+Why: the fee was read off a table without the sentence above it. The links are asked for every night, but only for the forms whose PDF we
+fill; these are filed by a specialist from the agency's page.
+Fix: they open again, and the fee is the form's own. Kentucky's opens the page that leads to its portal. `npm run forms:links` asks for every
+link a customer can press, every Sunday night: 1,249 of them today, one still dead (Kentucky's own PDF).
+Rule: a fee is copied with the sentence that says what it includes. A link is checked because a customer can press it, not because we fill it.
+
+## 2026-12-26: "No fee", from a survey that counts only one kind of fee (caught before it was live)
+What was wrong: Japan's survey of every procedure says whether a "handling fee" is paid. For a liquor sales license it says none, and the plan
+page said "No fee". The license carries a 30,000 yen registration tax, which the survey doesn't count.
+Fix: only "It has a fee" is said, when the survey says so. A fee the survey leaves out is left unsaid.
+Rule: "none" in somebody's table means none of what that table counts. Before it's told to a customer, find out what it leaves out.
+
+## 2026-12-26: corrected links failed six of our own checks, and 92 new files took the last version's room (caught before it was live)
+What was wrong: the day's work passed the tests beside it. The whole round, three hours later, found the rest: two written pages not written
+again (docs/FILING_COVERAGE.md, docs/MARKET_COVERAGE.md), a renewal whose Chinese line read as no date, DeKalb County's own site missing
+from the list of official ones, four words in Russian and Chinese the fill button could never match (a `\b` beside them), a word the app
+doesn't say, and 28 places left on the host where the version a push replaces needs 120.
+Fix: `npm run library:write` writes every page made from the library and runs the checks that read it. The map's 187 small countries share a
+file a letter, which gave the host 161 places back (`scripts/places/build-provinces.mjs`).
+Rule: after a change in `src/forms/`, `npm run library:write`. After a new kind of file in `site/` or `public/`, `npm run test:host` on a
+built site. After words in another script go into a pattern, `npm run test:edges`. Each takes minutes; the round that finds them takes an hour.
+
+## 2026-12-26: two pushes passed every check here and failed on GitHub, whose browser and fonts aren't ours
+What was wrong: the red check of the entry above held Odelia's server for two pushes and half a day, and stopped every open pull request.
+Both had passed the whole list here first. It passed in CI's own Chromium too; it failed the first time it was given CI's fonts.
+What it was: there each letter stands on whole pixels, and Chinese falls to WenQuanYi. The guess was made at 21px and scaled to 19; the
+canvas and the blank agreed at every size (203px and 203px), but words on whole pixels don't shrink in proportion. /door had the same
+rule (src/door/maker.ts) and cut an address on a phone there; it now tries each size as itself.
+The fix: `. scripts/like-github.sh` gives a shell the Chromium worker/filer's Playwright names and the fonts of GitHub's machine, in a
+folder of their own, in twenty seconds. `scripts/push.sh` starts with it. Every step after the red one was run that way before the
+next push: all of them held.
+Rule: "it passed" means on the machine that decides. The rule was written on December 12 and kept by memory, so it was forgotten: a rule
+about how a check is run belongs in the script that runs it.
