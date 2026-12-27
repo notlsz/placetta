@@ -299,6 +299,14 @@ const overlaps = p => p.evaluate(() => {
   await p.context().close();
 }
 
+// what is said in a picture is said by who stands there: on /door the inspector and the person at the counter kept their places in Arabic, and
+// each other's words (2026-12-27)
+{
+  const where = async code => { const p = await page(1280, 900); await p.goto(BASE + "/index.html"); await p.evaluate(c => { localStorage.setItem("placetta-speak", c); localStorage.setItem("placetta-lang", "en"); }, code); await p.goto(BASE + "/door.html"); await p.waitForFunction(d => document.documentElement.dir === d || !d, code === "ar" ? "rtl" : "", { timeout: 10000 }).catch(() => {}); await settle(p);
+    const at = await p.evaluate(() => { const b = document.querySelector(".sc-shop .sc-img").getBoundingClientRect(); return [".dg-they", ".dg-we"].map(q => { const r = document.querySelector(".sc-shop " + q).getBoundingClientRect(); return [Math.round((r.left - b.left) / b.width * 100), Math.round((r.top - b.top) / b.height * 100)]; }).join(" ") + " " + document.documentElement.dir; }); await p.context().close(); return at; };
+  const en = await where("en-US"), ar = await where("ar"); ok(ar.endsWith("rtl") && ar.replace(/ rtl$/, "") === en.replace(/ \w*$/, ""), "on /door, in Arabic too, each line is said by the person who says it", { en, ar });
+}
+
 // 3. every page: the website's other pages and a guide load the translator and show the picker at their foot
 for (const path of ["about.html", "help/index.html", "customers.html", "privacy.html", "guides/irvine/index.html"]) {
   if (!existsSync(join(dir, path)) && !existsSync(join(ROOT, "site", path))) { console.log(`skip ${path} (not built here)`); continue; }
@@ -321,6 +329,11 @@ for (const path of ["about.html", "help/index.html", "customers.html", "privacy.
       ok(ar.n === ar.turned, `${path} in Arabic: its ${ar.n} arrow icons point right to left`, ar);
     }
     ok(!p.errors.length, `${path} in ${code}: no error`, p.errors);
+    // words that aren't English any more say which language they are in, for a screen reader's voice; and none is left saying so in English
+    if (!late && w === 1280) {
+      const says = () => p.evaluate(() => { let is = 0, en = 0, odd = 0; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement, l = e && e.closest("[lang]"); if (!n.data.trim() || !l || e.closest("script,style,.pl-locale")) continue; const its = l.lang; if (/\[(ja-JP|es-419|de-DE)\]|[\u0600-\u06FF\u3040-\u30ff]/.test(n.data)) (/^en/.test(its) ? en++ : is++); else if (/^(ja|ar)/.test(its) && document.documentElement.lang === "en") odd++; } return { is, en, odd }; });
+      const said = await says(); ok(said.is > 3 && !said.en, `${path} in ${code}: every translated word says its language (${said.is})`, said);
+    }
     // Japanese in Japanese letters: the Chinese typefaces the pages name stand for Japanese ones while the page is in Japanese, and only then
     if (path === "about.html" && !late && w === 1280) {
       const named = () => p.evaluate(() => [...new Set([...document.fonts].map(f => f.family.replace(/"/g, "")).filter(f => /^(Songti SC|PingFang SC|STSong)$/.test(f)))].sort().join()), now = await named(), sheets = await p.evaluate(() => document.querySelectorAll('link[href*="fonts-zh"]').length); await p.evaluate(() => PlacettaLocale.set("en-US")); const after = await named();

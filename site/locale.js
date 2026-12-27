@@ -367,10 +367,12 @@
     "html:is(:lang(ja),:lang(ko),:lang(ar),:lang(th),:lang(hi),:lang(bn),:lang(mr),:lang(bho),:lang(gu),:lang(ta),:lang(te),:lang(kn),:lang(ml),:lang(am)) body :is(em,i,cite){font-style:normal!important}",
     // where a line may break: Korean between words, Japanese between phrases (as anywhere in Japanese, in a browser that can't tell them:
     // held to its marks, Safari began a line with 、), and room over a letter that carries its vowels and marks above it and below it
-    "html:lang(ko) body{word-break:keep-all;overflow-wrap:break-word}",
+    "html:lang(ko) body{word-break:keep-all}",
     "html:lang(ja) :is(h1,h2,h3,button,label){line-break:strict}",
+    "html.pl-ph:lang(ja) :is(h1,h2,h3){word-break:keep-all;overflow-wrap:anywhere}",      // the places are in the words (phrases)
     "@supports (word-break:auto-phrase){html:lang(ja) :is(h1,h2,h3,button,label){word-break:auto-phrase}}",
     "html:is(:lang(th),:lang(hi),:lang(bn),:lang(mr),:lang(bho),:lang(gu),:lang(ta),:lang(te),:lang(kn),:lang(ml),:lang(am)) body :is(h1,h2,h3){line-height:1.34!important}",
+    "html.pl-said body{overflow-wrap:break-word}",               // a word too long for its place, as German and Finnish make them, turns the line instead of leaving its button
     ".pl-locale{position:relative;font-family:inherit}",
     ".pl-locale-btn{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 16px;border:0;border-radius:999px;background:var(--card,#EDEFF3);color:var(--ink,#0F1B33);font:inherit;font-size:15px;line-height:1;cursor:pointer;transition:background .15s}",
     ".pl-locale-btn:hover{filter:brightness(.97)}",
@@ -410,12 +412,27 @@
   var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1, KBD: 1, SAMP: 1, SELECT: 0 };
   var ATTRS = ["placeholder", "title", "aria-label", "alt", "aria-description", "aria-roledescription", "aria-placeholder", "data-tip"];
   var texts = [], attrs = [];        // what was translated, so English can be put back: [node, english, translation]
+  var tongues = [];                  // elements that say which language they are in now, and what they said before: [element, lang or null]
   var mine = new WeakMap();          // node: its translation, so a change of ours isn't read as the page's
   function skipped(el) {
     for (var e = el; e && e !== document.body; e = e.parentElement) {
       if (SKIP[String(e.nodeName).toUpperCase()] === 1 || e.isContentEditable || e.getAttribute("translate") === "no" || (e.classList && (e.classList.contains("notranslate") || e.classList.contains("pl-locale"))) || e.hasAttribute("data-no-i18n")) return true;
     }
     return false;
+  }
+  // Japanese breaks a line between phrases, as a person setting type does. Chrome finds them by itself (word-break: auto-phrase); for Safari and
+  // Firefox a heading is given the places: after a mark, and before a word that begins in kanji, katakana or a figure when what stands
+  // before it ends in kana; and at any word of a name too long for a line. Words are the browser's own (Intl.Segmenter); one without
+  // them breaks as it always did
+  var PHRASED = !(window.CSS && CSS.supports && CSS.supports("word-break", "auto-phrase")) && !!(window.Intl && Intl.Segmenter), SEG = null;
+  function phrases(t) {
+    var out = "", last = "", run = 0, HEAD = /^[おご]?[\u30a1-\u30fa\u3400-\u9fff]|^[A-Za-z0-9０-９$＄]/; SEG = SEG || new Intl.Segmenter("ja", { granularity: "word" });
+    Array.from(SEG.segment(t)).forEach(function (x) {
+      var w = x.segment, mark = /[、。，．！？]$/.test(last) && !/^[、。，．！？」』）\s]/.test(w), word = HEAD.test(w) && !/[おご]$/.test(last) && (/[\u3041-\u3096]$/.test(last) || run + w.length > 9);
+      if (out && (mark || word)) { out += "\u200b"; run = 0; }
+      out += w; run += w.length; last = w;
+    });
+    return out;
   }
   function paintText(node) {
     var now = node.data, was = mine.get(node);
@@ -426,8 +443,14 @@
     if (rtlOn) out = turnArrows(out);
     var lead = now.match(/^\s*/)[0], trail = now.match(/\s*$/)[0], text = lead + out + trail;
     if (text === now) return;
+    var el = node.parentElement;
+    if (PHRASED && /^ja/.test(lang) && el && el.closest("h1,h2,h3") && !el.closest(".sg-n")) { text = phrases(text); root.classList.add("pl-ph"); }
     if (!texts.length) root.classList.add("pl-said");                 // its words are on the page: a picture of English ones gives way (site/landing.css, the sign)
     texts.push([node, now, text]); mine.set(node, text); node.data = text;
+    // most pages hold their English in <article lang="en">: words that aren't English any more say so themselves, or a screen reader
+    // reads Japanese in an English voice, and the browser breaks its lines anywhere. The article keeps its own: scripts read it
+    var says = el && el.closest("[lang]");
+    if (says && says !== root && /^en/i.test(says.lang)) { tongues.push([el, el.getAttribute("lang")]); el.lang = lang; }
   }
   function paintAttrs(el) {
     for (var i = 0; i < ATTRS.length; i++) {
@@ -462,7 +485,8 @@
   function restore() {
     for (var i = texts.length - 1; i >= 0; i--) { var t = texts[i]; if (t[0].data === t[2]) t[0].data = t[1]; mine.delete(t[0]); }
     for (var j = attrs.length - 1; j >= 0; j--) { var a = attrs[j]; if (a[0].getAttribute(a[1]) === a[3]) a[0].setAttribute(a[1], a[2]); mine.delete(a[0]); }
-    texts = []; attrs = [];
+    for (var k = tongues.length - 1; k >= 0; k--) { var g = tongues[k]; if (g[1] == null) g[0].removeAttribute("lang"); else g[0].setAttribute("lang", g[1]); }
+    texts = []; attrs = []; tongues = [];
   }
   // the page draws again (React, the landing's own scripts): what's new is translated before the next frame
   var queue = [], frame = 0, observer = null;
@@ -494,7 +518,7 @@
   }
   function stop() {
     lang = null; unwatch(); htmlWatch.disconnect(); restore(); rtlStop();
-    root.dir = "ltr"; root.lang = "en"; root.classList.remove("pl-translated", "pl-said"); lettersFor("");      // the page's own words are English while another language stands over them; Chinese says so itself, next
+    root.dir = "ltr"; root.lang = "en"; root.classList.remove("pl-translated", "pl-said", "pl-ph"); lettersFor("");      // the page's own words are English while another language stands over them; Chinese says so itself, next
     told();
   }
 
@@ -640,7 +664,7 @@
     return p;
   }
 
-  window.PlacettaLocale = { LANGS: LANGS, current: current, set: set, fromPage: fromPage, mount: mount, translate: function (s) { return translate(s); }, ready: function () { return loadCatalog(); }, active: function () { return lang; }, used: function () { return Array.from(used); } };
+  window.PlacettaLocale = { LANGS: LANGS, current: current, set: set, fromPage: fromPage, mount: mount, translate: function (s) { return translate(s); }, ready: function () { return loadCatalog(); }, active: function () { return lang; }, phrases: function (s) { return phrases(s); }, used: function () { return Array.from(used); } };
 
   // the picked language, from the first paint
   function boot() {

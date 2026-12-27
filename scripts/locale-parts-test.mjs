@@ -134,5 +134,12 @@ for (let i = 0; i < 6000; i++) {
 }
 ok(lost === 0 && kept > 1500, `6,000 lines put together from catalog pieces: none of the ${kept} that translated before is left in English`, first);
 
+// Japanese headings in a browser that can't find phrases by itself: where each may break
+if (typeof Intl.Segmenter === "function") {
+  const a = SRC.indexOf("  function phrases(t)"), b = SRC.indexOf("  function paintText(node)"), cut = new Function("Intl", `var SEG = null;${SRC.slice(a, b)};return phrases`)(Intl), wrong = [];
+  for (const [text, want] of [["役所の書類8枚が、", "役所の|書類8枚が、"], ["検査員は、あなたです。", "検査員は、|あなたです。"], ["夢に見たどの街にも、開店。", "夢に|見たどの|街にも、|開店。"], ["お申し込みは5分で終わります", "お申し込みは|5分で|終わります"], ["オーダーメイドのソリューションをご利用ください", "オーダーメイドの|ソリューションを|ご利用ください"], ["よくあるご質問", "よくあるご質問"], ["全部で$1,788、割引なし", "全部で|$1,788、|割引なし"]]) { const got = cut(text).split("\u200b").join("|"); if (got !== want) wrong.push(`${want} came out ${got}`); }
+  ok(a > 0 && b > a && !wrong.length, "a Japanese heading may break between its phrases, never inside a word or before a mark", wrong);
+}
+
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }
 console.log("\nlocale parts: all passed");

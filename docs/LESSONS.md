@@ -16817,12 +16817,29 @@ Fix: that sheet is for pages in Chinese. While a page is in Japanese the Chinese
 (`lettersFor`, site/locale.js), and what is written in Japan's words on another language's page is set in them (site/inspect.css, inspect.js).
 Rule: a typeface is checked by the name the browser says it used, on a machine that has the wrong one too, never by how a picture looks.
 
+## 2026-12-27: Japanese read out in an English voice, and its headings broken inside a word (live since the pages had other languages)
+What was wrong: most pages hold their English in `<article lang="en">`. site/locale.js changed the words and the page's own `lang`, not the
+article's: a screen reader read Japanese, Arabic or French with an English voice, and Chrome, told it was English, broke
+「どの国にも、この一言がある。」 after こ. Safari has no way to break Japanese by phrase at all.
+Fix: a translated line says its own language (the article keeps its, which scripts read), and for a browser that can't find phrases a
+heading is given the places where it may break (`phrases`, site/locale.js, with the browser's own word list).
+Rule: `lang` is part of a translation. What is checked on a page in another language is what a machine reads from it, too.
+
+## 2026-12-27: a push stayed red because midnight fell in the middle of a test
+What was wrong: `npm run test:lessons`, "in n days is n days from today", was reached at 05:00:07 UTC, seven seconds into the next day in New
+York. CI failed, and the server functions weren't deployed.
+Why: `inDays` counts from the moment the process began, on purpose (the sample workspace), and `daysUntil` from now. A run that begins on one
+day and ends on the next is a day out for every n. The first fix, asking twice, was wrong as well: tried with a clock that turns, it failed.
+Fix: its days are counted from its own today, and `daysFromNow`, which real dates use, is held to today's.
+Rule: a check that reads the clock is run once with the day turning under it. A fix is tried on the fault before it is written down as one.
+
 ## 2026-12-26: in Arabic the street stood beside its own sign (live since the sign was)
 What was wrong: site/locale.js turns a page in Arabic around, and with it "left: 14.64%" on the light box and "left: 50%" on the film. The
 film moved 4% of its width to one side and the sign's letters did not; the letter for the light box was on the wrong wall.
 Fix: what is placed on the picture is placed with `inset`, which isn't turned. `npm run test:locale` measures all of it in both directions.
 Rule: the rule of the flag, above, was written for one page and looked for on that page. A fault found in one place is looked for in every
-place that is built the same way, the same day.
+place that is built the same way, the same day. Looked for on twenty pages the next morning, one more had it: on /door the inspector said
+"Hello, welcome. May I see your ID, please?" and the person at the counter said they were from the Health Department.
 
 ## 2026-12-26: two sentences asked for each other forever (caught before it was live)
 What was wrong: `site/locale.js` was taught to know two sentences the list holds as one line. A line not translated yet was cut in two, put
