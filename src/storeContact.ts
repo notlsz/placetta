@@ -72,8 +72,11 @@ export function contactSet(w: Workspace, storeId: string, what: ContactWhat, raw
       // the phone alone in "Establishment name, street address, city + zip, phone"
       if (storeLine(f) && MORE_THAN_PLACE(label)) {
         if (what !== "phone") return f;
-        const was = premisesValue(label, { name: tradeName(w), address: s.address, phone: old }), now = premisesValue(label, { name: tradeName(w), address: s.address, phone: v });
-        const mineNow = !f.value.trim() || (!!was && f.value.trim() === was && ours.has(f.from?.en ?? ""));
+        const have = { name: tradeName(w), address: s.address, phone: old };
+        const was = premisesValue(label, have), now = premisesValue(label, { ...have, phone: v });
+        // a line Placetta wrote before item 112 holds the store's one address string: still ours to redo
+        const wasWhole = premisesValue(label, have, true);
+        const mineNow = !f.value.trim() || ([was, wasWhole].some(x => !!x && f.value.trim() === x) && ours.has(f.from?.en ?? ""));
         if (!mineNow || (now ?? "") === f.value.trim()) return f;
         changed = true;
         lines.push({ application: a.id, name: a.name, line: label.replace(/^line [\w.-]+:\s*/i, "") });

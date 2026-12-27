@@ -414,9 +414,10 @@ item in a row on one axis, one focus per screen).
     or nothing. A sole proprietor's or partnership's name stays a person's, now item 137. Settled on 2026-12-26 (09:00
     run): Los Angeles County's fictitious business name line ends "signed date and signature" and South Coast AQMD's two
     lines ask for a Fax, so neither can be whole from the record; they stay a person's.)
-112. The address a line asks for in parts: "city + zip" or "city/st/zip" beside the street is written whole today
-    (the store's one address string). Where the line's own order splits street and city, write them as it asks, and
-    hold any line whose parts the store's address can't be read into (an address abroad, no ZIP on file).
+112. (Done 2026-12-27 05:00 UTC: a line that names the address's pieces beside the street ("city + zip", "city/st/zip",
+    "Location Address, City, State, Zip") is written in those pieces from the address read into street, city, state and
+    ZIP (src/premisesLine.ts addressAsAsked), and left to a person when a piece can't be read (no ZIP on file, an address
+    abroad). Remainder: items 140 to 142.)
 113. The week's location read with nobody in the app: item 97's read runs when someone opens Placetta, so a business
     whose owner doesn't open it for a month learns of a new location only then. Run it from the monitor with the team
     read (monitor team.ts teamDue, routine_runs "places"), through an integrations action that reads only an account an
@@ -666,8 +667,31 @@ item in a row on one axis, one focus per screen).
     Telephone Number of Premises, Mailing Address and Business Website (field names PG3-County and the rest). Map them as
     their own lines in src/forms/lines.json, read against the PDF that day, so the store's phone and county fill
     them as the other phone lines do.
+140. A move's address in the line's pieces: addressCarry (src/storeContact.ts) writes the new address whole on each
+    premises line, so a move to a place with no ZIP on file fills "Location Address, City, State, Zip" half. Carry it
+    through addressAsAsked as the first fill does, and hold the line when the new address can't be read into it.
+141. The signup's own address lines: prefill (src/plan/prefill.ts) writes fullAddress on lines that ask the address in
+    pieces, through its own parseAddress. Read those lines with askedPieces too, so the first plan and a later fill
+    write the same line the same way, and one with no ZIP typed waits as the store's do.
+142. A ZIP the owner never typed: a store with "41-28 Main St, Flushing, NY" now leaves every line that asks for a ZIP to
+    a person. The store's address from a connected app (Square, Google, Toast) carries one; where the store's address
+    came from Context and an app's address for the same place has the ZIP, offer it once on the store's page (the
+    addressApp card), so one tap fills every such line.
 
 ## Log
+
+- 2026-12-27 05:00 UTC (Dec 27 12 am, Eastern), autonomy builder: a line is filled with the address pieces it names, or
+  not at all (item 112; the feedback query was not run, as no database read is open to this run; items 1 to 5, 12, 16, 17,
+  76, 88, 99 and 104 still wait). Before, "Facility name, facility address, city/st/zip", "Establishment name, street
+  address, city + zip, phone" and "Location Address, City, State, Zip" took the store's one address string: with no ZIP on
+  file or a store abroad the box read as filled and nobody was asked (1 rejection and a refiling a line), and "city + zip"
+  got the state it doesn't ask. Now the line's own words say which pieces it wants (src/premisesLine.ts askedPieces), the
+  address is read into street, city, state and ZIP (usParts), each piece is written as named, and a piece that can't be
+  read leaves the line to a person, by name (0 half-filled lines; a line that asks the address only still takes it as it
+  is, abroad too). A line Placetta wrote whole before is still its own to redo on a phone change. 26 new checks in npm run
+  test:agent (9 fail without it); lesson and row added. No screen changed, so no screenshots. Score 9.5: as Harvey and
+  Legora fill a form field by the pieces its label names and leave a field blank rather than guess; a move's lines, the
+  signup's lines and a ZIP from a connected app are items 140 to 142.
 
 - 2026-12-26 21:00 UTC (Dec 26 4 pm, Eastern), autonomy builder: the State Liquor Authority's applicant line fills itself
   (item 111; the feedback query was not run, as no database read is open to this run; items 1 to 5, 12, 16, 17, 76, 88, 99

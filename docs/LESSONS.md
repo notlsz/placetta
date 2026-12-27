@@ -16910,3 +16910,17 @@ them is placed by hand below 768. `scripts/fit-check.mjs` opens all three pages 
 
 **Rule.** What lies over a picture on a laptop goes under it on a phone, unless it is smaller than what is free beside it at 320 wide. And a
 line drawn from one thing to another ends on that thing or isn't drawn.
+## 2026-12-27: a line that asks for the ZIP took an address with none, and read as filled
+
+**What happened.** "Facility name, facility address, city/st/zip" (San Mateo County), "Establishment name, street address, city + zip,
+phone" (Alameda County) and "Location Address, City, State, Zip" took the store's one address string, whatever it held. With no ZIP on file the
+box got "41-28 Main St, Flushing, NY"; with a store abroad, "1 Rue de Rivoli, 75001 Paris, France" on a county's line of US pieces; and a "city +
+zip" line got the state it doesn't ask. Each looked filled, so nobody was asked, and the agency would have sent it back.
+
+**Why it got through.** The line was read for whether it asks the address, never for the pieces it names.
+
+**The guard.** `npm run test:agent`, "the address in the pieces the line names" (src/premisesLine.ts askedPieces, usParts, addressAsAsked):
+each piece a line names is written from the address read into street, city, state and ZIP, and a piece the address can't be read into
+leaves the line to a person.
+
+**Rule.** A line is filled with what it names, piece by piece, or not at all. A box half filled is worse than an empty one: it asks nobody.

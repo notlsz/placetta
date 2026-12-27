@@ -1,7 +1,7 @@
 import { cleanPlaceName } from "./appWords";
 import type { Bi } from "./bi";
 import type { FoundPlace, Workspace } from "./model";
-import { premisesValue } from "./premisesLine";
+import { addressAsAsked, premisesValue } from "./premisesLine";
 import { hasLineRead, readLineValue } from "./forms/lineReads";
 
 /* What a connected app's record means for licenses. A generic connector (Claude's, ChatGPT's, Zapier's) hands the model a
@@ -310,7 +310,8 @@ export function storeLines(w: Workspace, only?: Set<string>, facts: Fact[] = [],
       }
       if (PHONE_LINE.test(label) && !notStorePhoneLine(label)) return take("store_phone", st.phone) ?? f;
       if (HOURS_LINE.test(label) && !notStoreHoursLine(label)) return take("store_hours", st.hours) ?? f;
-      if (PLACE_LINE.test(label) && !NOT_PLACE.test(label) && !MORE_THAN_PLACE(label)) return take("store_address", st.address) ?? f;
+      // "Location Address, City, State, Zip": the pieces it names, or nothing when the address can't be read into them (item 112)
+      if (PLACE_LINE.test(label) && !NOT_PLACE.test(label) && !MORE_THAN_PLACE(label)) return take("store_address", addressAsAsked(label, st.address) ?? undefined) ?? f;
       return f;
     });
     return changed ? { ...a, fields } : a;
