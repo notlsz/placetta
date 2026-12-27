@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>“아” 하면 달이 노래해요</title>
+<meta name="description" content="1초면 충분해요. 달이 내 목소리와 내 얼굴로 한 곡을 끝까지 불러요. 듣기는 무료, 앱도 필요 없어요.">
+<meta name="theme-color" content="#15205C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="“아” 하면 달이 노래해요.">
+<meta property="og:description" content="1초면 충분해요. 달이 내 목소리와 내 얼굴로 한 곡을 끝까지 불러요. 듣기는 무료, 앱도 필요 없어요.">
+<meta property="og:image" content="%ORIGIN%/og-sing-x.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="%ORIGIN%/ko/sing">
+<link rel="alternate" hreflang="en" href="%ORIGIN%/"><link rel="alternate" hreflang="zh-Hans" href="%ORIGIN%/zh"><link rel="alternate" hreflang="es" href="%ORIGIN%/es/sing"><link rel="alternate" hreflang="pt-BR" href="%ORIGIN%/pt/sing"><link rel="alternate" hreflang="fr" href="%ORIGIN%/fr/sing"><link rel="alternate" hreflang="it" href="%ORIGIN%/it/sing"><link rel="alternate" hreflang="ja" href="%ORIGIN%/ja/sing"><link rel="alternate" hreflang="hi" href="%ORIGIN%/hi/sing"><link rel="alternate" hreflang="de" href="%ORIGIN%/de/sing"><link rel="alternate" hreflang="nl" href="%ORIGIN%/nl/sing"><link rel="alternate" hreflang="pl" href="%ORIGIN%/pl/sing"><link rel="alternate" hreflang="sv" href="%ORIGIN%/sv/sing"><link rel="alternate" hreflang="nb" href="%ORIGIN%/nb/sing"><link rel="alternate" hreflang="da" href="%ORIGIN%/da/sing"><link rel="alternate" hreflang="tr" href="%ORIGIN%/tr/sing"><link rel="alternate" hreflang="ru" href="%ORIGIN%/ru/sing"><link rel="alternate" hreflang="ar" href="%ORIGIN%/ar/sing"><link rel="alternate" hreflang="he" href="%ORIGIN%/he/sing"><link rel="alternate" hreflang="bn" href="%ORIGIN%/bn/sing"><link rel="alternate" hreflang="th" href="%ORIGIN%/th/sing"><link rel="alternate" hreflang="vi" href="%ORIGIN%/vi/sing"><link rel="alternate" hreflang="id" href="%ORIGIN%/id/sing"><link rel="alternate" hreflang="ms" href="%ORIGIN%/ms/sing"><link rel="alternate" hreflang="ko" href="%ORIGIN%/ko/sing"><link rel="alternate" hreflang="zh-Hant" href="%ORIGIN%/hant/sing"><link rel="alternate" hreflang="x-default" href="%ORIGIN%/">
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/lunar/a1024.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="/up.css">
+<link rel="stylesheet" href="/sing.css"><script>(()=>{const p=location.pathname,q=location.search,h=location.hash,z=p==="/zh",f=p==="/sing";if(p!=="/"&&!z&&!f||f&&(h||/[?&]o=/.test(q)))return;if(/^#[a-z]+=/.test(h)||/[?&](s|make)=/.test(q))return location.replace((z?"/zh":"")+"/night"+q+h);if(z||/[?&]l=/.test(q)||/bot|crawl|spider|preview/i.test(navigator.userAgent))return;const K="en zh es pt fr it ja hi de nl pl sv nb da tr ru ar he bn th vi id ms ko hant".split(" "),of=t=>{const k=t.toLowerCase(),s=k.slice(0,2);return s==="zh"?/^zh-(hant|tw|hk|mo)/.test(k)?"hant":"zh":({no:"nb",nn:"nb",iw:"he",in:"id"})[s]||s},c=(/(?:^|;\s*)l=([a-z]{2,4})\b/.exec(document.cookie)||[])[1],l=K.includes(c)?c:(navigator.languages||[navigator.language||"en"]).map(of).find(x=>K.includes(x));const s="en zh es pt fr it ja hi de nl pl sv nb da tr ru ar he bn th vi id ms ko hant".split(" ").includes(l);if(l&&l!=="en"&&(s||!f))location.replace((l==="zh"?"/zh":"/"+l+(s?"/sing":"/meet"))+q)})()</script></head>
+<body data-view="sing">
+<header class="top"><a class="mark" href="/ko" aria-label="We Hung the Moon, 홈">We Hung the Moon</a></header>
+<main>
+<section class="hero sings" id="door">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <button class="orb" id="orb" type="button" aria-label="재생"></button>
+  <div class="say">
+    <h1 id="h1"><span class="ln">“아” 하면</span> <span class="ln">달이 노래해요.</span></h1>
+    <p class="lead">1초면 충분해요. 달이 내 목소리와 내 얼굴로 한 곡을 끝까지 불러요.</p>
+    <div class="acts"><button class="btn light" type="button" data-go="aah"><span>“아” 하기</span></button><button class="btn glass" id="hear" type="button"><span>먼저 듣기</span></button></div>
+    <p class="soon">듣기는 무료예요. 영상을 가지려면 5달러.</p>
+  </div>
+</section>
+
+<section class="how"><div><h2><span class="ln">“아” 한 번에</span> <span class="ln">노래 한 곡.</span></h2><h3>아무 소리나 내 보세요.</h3><p>“아”가 제일 좋아요. 이름도 되고, 야옹도 되고, 강아지도 돼요.</p><h3>달이 불러요.</h3><p>모든 음이 내 목소리예요. 이번만큼은 음정도 딱 맞고, 뒤에는 밴드가 있어요. 2절에 들어오는 코러스도 전부 나예요.</p><h3>보내세요.</h3><p>처음 8초는 무료로 저장하고 올릴 수 있어요. 한 곡 전체는 5달러, 1년 동안 모든 노래를 만들 수 있어요.</p></div><div class="phone"><video src="/sing-x.mp4" poster="/sing-x.webp" width="540" height="960" muted loop playsinline preload="none" aria-hidden="true"></video></div></section>
+<section class="two2"><div><h2>휴대폰을 돌려 보세요.</h2><p>여섯 명까지 한 사람씩 “아”. 한 소절씩 부르고 마지막은 다 함께 불러요. 이런 생일 노래는 아무도 들어 본 적 없어요.</p><button class="btn ink" type="button" data-go="aah"><span>나부터</span></button></div><div><h2>강아지도 노래해요.</h2><p>사진을 고르고 입을 톡 누른 다음 목소리를 빌려주세요. 아기도, 고양이도, 제일 잘 나온 사진 속 할아버지도요.</p><button class="btn ink" type="button" data-go="photo"><span>사진 쓰기</span></button></div></section>
+<section class="far"><h2>새해를 떨어져서 맞나요?</h2><p class="lead">12월 31일 밤에 함께 세고, 0이 되는 순간 달 속에서 서로를 봐요. 무료예요.</p><a class="btn light" href="/ko/meet"><span>0시에 만나기</span></a></section>
+<section class="qa"><h2>질문</h2><details><summary>내 얼굴과 목소리는 어디로 가나요?</summary><p>아무 데도 안 가요. 노래도, 달도, 영상도 전부 내 휴대폰이 만들어요. 아무것도 올리지 않고, 저희는 보지도 듣지도 못해요.</p></details><details><summary>정말 내 목소리인가요?</summary><p>네. 내 소리에서 음을 찾아 아주 조금씩 멜로디에 맞춰 옮겨요. 흉내 낸 목소리도, AI 가수도 없어요.</p></details><details><summary>5달러에 무엇을 받나요?</summary><p>한 곡 전체를 담은 영상이에요. 간직하고, 보내고, 올릴 수 있어요. 1년 동안 모든 노래를, 몇 사람에게든 만들 수 있어요. 한 번만 결제하고 자동 갱신은 없어요. 마음에 안 들면 30일 안에 <a href="mailto:support@placetta.com">support@placetta.com</a>로 알려 주세요. 전액 환불해 드려요.</p></details><details><summary>영상 내내 가게 이름이 나오나요?</summary><p>마지막 1초 반에만 주소가 나와요, 카드 뒷면처럼요. 무료 8초에서는 아래쪽에 계속 보여요.</p></details><details><summary>다른 사람 사진을 써도 되나요?</summary><p>그 사람이 웃을 만하면 괜찮아요. 아이 사진이라면 먼저 보호자에게 물어보세요.</p></details><details><summary>올려도 되나요?</summary><p>네. 모두의 것이 된 오래된 곡들이고, 밴드 녹음도 퍼블릭 도메인이에요.</p></details><details><summary>앱이 필요한가요?</summary><p>아니요. 휴대폰의 Safari나 Chrome, 또는 카메라가 있는 컴퓨터면 돼요.</p></details><details><summary>누가 운영하나요?</summary><p>AI예요. Claude가 페이지와 노래와 밴드를 만들었어요. Claude를 만든 Anthropic은 이 가게와 관련이 없어요. 창업자는 예, 아니요만 말해요.</p></details></section>
+<section class="last"><h2>사랑하는 사람의 생일이 다가오고 있어요.</h2><p class="lead">입을 크게 벌리세요.</p><button class="btn light" type="button" data-go="aah"><span>“아” 하기</span></button></section>
+</main>
+<footer class="foot"><p>달 지도: NASA’s Scientific Visualization Studio. NASA는 이 가게를 보증하지 않아요. 도시 목록: GeoNames, CC BY 4.0, Natural Earth. 별: XHIP 목록, <a href="/sky/LICENSE.txt">d3-celestial</a> 정리, © Olaf Frohn. 피아노: Alexander Holm의 <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand</a>, CC BY 3.0. <span dir="ltr"><a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a>, CC0. Microsoft Fluent Emoji, <a href="/i/LICENSE.txt">MIT</a>. Leonardo da Vinci, 1503. Kokoro.</span></p><p><a href="/terms">이용약관</a> <a href="/privacy">개인정보</a></p><p class="tongues"><a href="/sing?l=en" lang="en" hreflang="en">English</a> <a href="/zh/sing?l=zh" lang="zh-Hans" hreflang="zh-Hans">中文</a> <a href="/es/sing?l=es" lang="es" hreflang="es">Español</a> <a href="/pt/sing?l=pt" lang="pt-BR" hreflang="pt-BR">Português</a> <a href="/fr/sing?l=fr" lang="fr" hreflang="fr">Français</a> <a href="/it/sing?l=it" lang="it" hreflang="it">Italiano</a> <a href="/ja/sing?l=ja" lang="ja" hreflang="ja">日本語</a> <a href="/hi/sing?l=hi" lang="hi" hreflang="hi">हिन्दी</a> <a href="/de/sing?l=de" lang="de" hreflang="de">Deutsch</a> <a href="/nl/sing?l=nl" lang="nl" hreflang="nl">Nederlands</a> <a href="/pl/sing?l=pl" lang="pl" hreflang="pl">Polski</a> <a href="/sv/sing?l=sv" lang="sv" hreflang="sv">Svenska</a> <a href="/nb/sing?l=nb" lang="nb" hreflang="nb">Norsk</a> <a href="/da/sing?l=da" lang="da" hreflang="da">Dansk</a> <a href="/tr/sing?l=tr" lang="tr" hreflang="tr">Türkçe</a> <a href="/ru/sing?l=ru" lang="ru" hreflang="ru">Русский</a> <a href="/ar/sing?l=ar" lang="ar" hreflang="ar">العربية</a> <a href="/he/sing?l=he" lang="he" hreflang="he">עברית</a> <a href="/bn/sing?l=bn" lang="bn" hreflang="bn">বাংলা</a> <a href="/th/sing?l=th" lang="th" hreflang="th">ไทย</a> <a href="/vi/sing?l=vi" lang="vi" hreflang="vi">Tiếng Việt</a> <a href="/id/sing?l=id" lang="id" hreflang="id">Bahasa Indonesia</a> <a href="/ms/sing?l=ms" lang="ms" hreflang="ms">Bahasa Melayu</a> <a href="/hant/sing?l=hant" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></p></footer>
+<section class="full" id="sing" hidden aria-label="“아” 하면 달이 노래해요."><canvas class="cv" aria-hidden="true"></canvas><button class="hold" type="button" aria-label="재생" hidden></button><video class="eye" playsinline muted aria-hidden="true"></video><video class="kept" controls playsinline hidden></video><button class="x" type="button">닫기</button><button class="x cam" type="button" hidden>처음부터</button><div class="say"><h2 tabindex="-1"></h2><p class="lead"></p><div class="songs" hidden></div><input class="field" type="text" maxlength="24" autocomplete="off" placeholder="누구에게?" aria-label="누구에게?" hidden><p class="err" role="alert" hidden></p><div class="acts"></div><p class="soon"></p><div class="txts"></div></div><input type="file" accept="image/*" hidden></section>
+<script src="/w/s-ko.js"></script>
+<script type="module" src="/sing.js"></script>
+</body>
+</html>
