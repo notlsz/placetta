@@ -17793,3 +17793,16 @@ screen, as it ships. Whether words can be read is measured off the screen (`npm 
 **And.** The same look found three cards further down /more, their words printed over one another, and a note saying we have no SOC 2 report under a footer that shows one (the founder
 confirmed the five seals on December 14). The layout checker had listed that page two days before, and it was put down as an older finding. On a page we are changing there are no
 older findings: it is fixed, or the reason it stands is written beside it.
+## 2026-12-27: on a small phone the menu's last button was below the screen, and nothing could bring it up (found adding a line to the menu)
+
+**What happened.** On every page but Home the phone menu opens inside the header. Its ten links, the languages and "Get my plan" are 692 px tall
+under a header of 64, so on an iPhone SE (667 px) the button at its end was cut, and with an eleventh link it was gone.
+
+**The cause.** The header stays put while the page scrolls (`position: sticky`), and the menu is part of it: scrolling moved the page behind the
+menu, never the menu. Home's menu had its own height and its own scroll since November; the copy in `site/nav.css` was written without it, and
+the test that opens the menu counted its links on a screen 800 px tall.
+
+**The guard.** `npm run test:site-links`: the open menu is walked to its end on a phone 600 px tall, and its last button must be on the screen.
+
+**The rule.** Whatever opens inside something that stays put has a height of its own and scrolls in it. A thing that lists what will grow is
+tested on the shortest screen, at its end, not at its beginning.

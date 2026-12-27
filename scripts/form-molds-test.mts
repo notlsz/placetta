@@ -3,6 +3,8 @@
 //   npm run test:molds                 fails when any number falls under what docs/eval-molds.json holds
 //   npm run test:molds -- --write      writes docs/eval-molds.json
 //   npm run test:molds -- --show 40    prints that many of the boxes she would get wrong
+//   npm run test:molds -- --draw irs-fss4   writes scripts/seo/ontology-form.json: page 1 of that form, where its words and boxes
+//                                      stand, and which answers the third business finds in place (the picture on /permission-ontology)
 // Three businesses with nothing in common file each form, one after another:
 //   the same form     the second and the third start from what the copies before theirs taught
 //   a form never seen  each form held out, read with what the other forms' copies taught about its words
@@ -20,9 +22,10 @@ import { addPhrases, carry, heldBy, merge, moldOf, overlay, pour, withWords, typ
 import type { Field } from "../src/model.ts";
 import { placeOf, sample } from "./forms-samples.mts";
 import { examplesOf, taught, type Taught } from "./forms-taught.mts";
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 const argv = process.argv.slice(2), SHOW = argv.includes("--show") ? Number(argv[argv.indexOf("--show") + 1]) : 0;
-const OUT = "docs/eval-molds.json";
+const OUT = "docs/eval-molds.json", DRAW = argv.includes("--draw") ? argv[argv.indexOf("--draw") + 1] : "";
 
 /* ------------------------------------------------ three businesses with nothing in common */
 type Biz = Partial<Record<Concept, string>>;
@@ -81,6 +84,18 @@ const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.char
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 : 0);
 const say = (t: Tally) => ({ ...t, written_right_pct: pct(t.right, t.written), on_file_done_pct: pct(t.on_file_right, t.on_file), on_file_done_or_one_yes_pct: pct(t.on_file_right + t.on_file_yes, t.on_file) });
 
+/** Page 1 of a form as the site draws it: its printed words as bars, its boxes, and for each box whether the third business's
+ *  answer was already known, and written right without the mold and with it. Nothing of any business is in it. */
+async function draw(c: Taught, text: BoxSeen[], before: Out[], after: Out[], want: Record<string, string>) {
+  const doc = await getDocument({ data: new Uint8Array(readFileSync(`public/forms/${MAPS[c.form].pdf}`)), verbosity: 0 }).promise, page = await doc.getPage(1), [x0, y0, x1, y1] = page.view, r = Math.round;
+  const done = (o: Out[], b: BoxSeen) => { const g = o.find(x => x.box === b.name); return !!g && g.tier === "sure" && flat(g.value ?? "") === flat(want[b.name]); }, known = new Map(text.filter(b => want[b.name] && heldBy(want[b.name], b, fileOf(c, 3)).length).map(b => [b.name, done(after, b) ? done(before, b) ? 1 : 2 : 3]));
+  const boxes = (await page.getAnnotations()).filter((a: any) => a.subtype === "Widget" && a.fieldName && !a.pushButton).map((a: any) => [r(a.rect[0] - x0), r(y1 - a.rect[3]), r(a.rect[2] - a.rect[0]), r(a.rect[3] - a.rect[1]), known.get(a.fieldName) ?? 0]).filter((b: number[]) => b[2] > 2 && b[3] > 2);
+  const words = ((await page.getTextContent()).items as any[]).filter(i => i.str?.trim() && i.width > 2).map(i => [r(i.transform[4] - x0), r(y1 - i.transform[5]), r(i.width), r(Math.hypot(i.transform[2], i.transform[3]))]);
+  const n = (k: number[]) => boxes.filter((b: number[]) => k.includes(b[4])).length, all = { form: c.form, page: [r(x1 - x0), r(y1 - y0)], known: n([1, 2, 3]), before: n([1]), after: n([1, 2]), words, boxes };
+  console.log(`${c.form.padEnd(22)} page 1: ${boxes.length} boxes, ${words.length} words; of ${all.known} answers known, ${all.before} in place before and ${all.after} with the mold`);
+  if (DRAW !== "all") writeFileSync("scripts/seo/ontology-form.json", JSON.stringify(all) + "\n");
+}
+
 /* ------------------------------------------------ the merge, as the database does it (supabase/tests/form_molds.sql) */
 const sorted = (x: unknown): string => JSON.stringify(x, (_, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v);
 let bad = 0;
@@ -101,13 +116,16 @@ for (const c of corpus) {
   const first = draftForm(boxes, fileOf(c, 1), nb, "en"); for (const b of first.boxes) if (b.value && v1[b.box] && flat(b.value) === flat(v1[b.box])) { const r = first.readings.get(b.box)!; known.set(b.box, { concept: r.concept!, pick: r.option ? `${r.pick}:${r.option}` : r.pick, by: 1 }); }
   score(today2, c.form, text, draftForm(boxes, fileOf(c, 2), nb, "en", known).boxes, v2, "today, 2nd", fileOf(c, 2));
   const second = draftForm(boxes, fileOf(c, 2), nb, "en", known); for (const b of second.boxes) if (b.value && v2[b.box] && flat(b.value) === flat(v2[b.box])) { const r = second.readings.get(b.box)!, k = known.get(b.box); known.set(b.box, { concept: r.concept!, pick: r.option ? `${r.pick}:${r.option}` : r.pick, by: k ? 2 : 1 }); }
-  score(today3, c.form, text, draftForm(boxes, fileOf(c, 3), nb, "en", known).boxes, v3, "today, 3rd", fileOf(c, 3));
+  const plain3 = draftForm(boxes, fileOf(c, 3), nb, "en", known).boxes; score(today3, c.form, text, plain3, v3, "today, 3rd", fileOf(c, 3));
   const m1 = moldOf(boxes, v1, fileOf(c, 1), "w1"); let s = performance.now(); const p2 = overlay(draftForm(boxes, fileOf(c, 2), nb, "en").boxes, pour(m1, boxes, fileOf(c, 2)), 1); pourMs += performance.now() - s; pours++;
   score(mold2, c.form, text, p2, v2, "mold, 2nd", fileOf(c, 2));
   const m2 = merge(m1, moldOf(boxes, v2, fileOf(c, 2), "w2")); s = performance.now(); const p3 = overlay(draftForm(boxes, fileOf(c, 3), nb, "en").boxes, pour(m2, boxes, fileOf(c, 3)), 2); pourMs += performance.now() - s; pours++;
   score(mold3, c.form, text, p3, v3, "mold, 3rd", fileOf(c, 3));
+  if (DRAW && (DRAW === c.form || DRAW === "all")) await draw(c, text, plain3, p3, v3);
   molds.set(c.form, merge(m2, moldOf(boxes, v3, fileOf(c, 3), "w3")));
 }
+
+if (DRAW) process.exit(0);
 
 // a form never seen: today's two readers, and with what the other forms' copies taught about its words
 const unseenToday = tally(), unseen = tally(), curve: { forms: number; written: number; right_pct: number; done_pct: number; done_or_one_yes_pct: number }[] = [];
