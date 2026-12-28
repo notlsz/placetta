@@ -187,3 +187,25 @@ Deno.test("a store its app says closed: no renewal job, and the alert says why i
   ok(/holds the renewal/.test(dls[0].body!.en), dls[0].body!.en);
   ok(/Ask Placetta to start the renewal/.test(dls[1].body!.en), "a reminder no store holds is told as before");
 });
+
+// bug hunt, 2026-12-28: a business that starts from the store check keeps each license on its store and as a reminder
+Deno.test("a license its store keeps and a reminder names: one job and one alert, not two", () => {
+  const joes = { ...store([{ name: "Food Service Establishment Permit", n: 20 }]), name: { en: "Joe's Pizza", zh: "乔的披萨" } };
+  const rm = (n: number, id = "rn-1") => ({ id, date: add(n), kind: "renewal", title: { en: "Joe's Pizza: renew the Food Service Establishment Permit", zh: "乔的披萨：续期餐饮服务许可" } });
+  eq(renewalJobs("w", { stores: [joes], deadlines: [rm(20)] }, today).map((j) => j.permit), ["store:st-1:food service establishment permit"]);
+  eq(deadlineUpdates("w", [rm(20)], today, [], [], [joes]).length + storeUpdates("w", [joes], today).length, 1);
+  // renewed on the store's page: the old reminder starts nothing
+  eq(renewalJobs("w", { stores: [store([{ name: "Sign permit", n: 385 }])], deadlines: [dl("r", 20, "Flushing: renew the sign permit")] }, today).length, 0);
+  // a reminder for a license its store doesn't list, or with a later date than the store's, still counts
+  eq(renewalJobs("w", { stores: [store([])], deadlines: [dl("r", 20, "Flushing: renew the sign permit")] }, today).map((j) => j.permit), ["deadline:r"]);
+  eq(renewalJobs("w", { stores: [store([{ name: "Sign permit", n: -5 }])], deadlines: [dl("r", 20, "Flushing: renew the sign permit")] }, today).map((j) => j.permit).sort(), ["deadline:r", "store:st-1:sign permit"]);
+});
+
+Deno.test("a person's own certificate: no job files it, and the owner hears whose it is, also once it lapsed", () => {
+  const mine = ["Renew Marco's food protection certificate", "Renew José’s food handler card", "Driver's License expires"];
+  eq(renewalJobs("w", { deadlines: mine.map((t, k) => dl("p" + k, 20, t)) }, today).length, 0);
+  const u = deadlineUpdates("w", [dl("p", 20, mine[1]), dl("q", -3, mine[0])], today);
+  eq(u.map((x) => x.body!.en), [`Expires ${add(20)}. José renews it. Ask Odelia to remind them in the language they read.`, `It expired ${add(-3)}. Marco can't do the work it covers until it's renewed.`]);
+  ok(u.every((x) => CJK.test(x.body!.zh)));
+  eq(renewalJobs("w", { deadlines: [dl("v", 20, "Renew the vendor's license"), dl("t", 20, "Trader's License expires"), dl("w", 20, "Workers' compensation certificate expires")] }, today).length, 3, "a business's own license still gets its job");
+});
