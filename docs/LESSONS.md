@@ -17570,3 +17570,111 @@ Why: each language got its word for a phone, and only some got their words for "
 Fix: those words are in WORLD_PLAIN (src/contactWords.ts), and a curly apostrophe reads as a straight one. An owner's, a landlord's
 and a delivery's stay nobody's store.
 Rule: a word list for a language is tested with the label that language's own forms print, not with the bare noun.
+## 2026-12-27: a guesthouse in Rimini was told to get an IRS number (since the free plan could be opened with a place)
+
+**What happened.** A town abroad named alone was planned as the United States: Rimini, Innsbruck, Kumamoto, Byron Bay, Zermatt, Oaxaca, Ghent and
+Galway each got the federal steps, an employer number among them, and nothing said the place hadn't been read. Found while writing 44 countries'
+own dream shops: a dozen of the towns in them were.
+
+**Why.** The reader knew only cities of 900,000 people or more by their name alone. Below that it held back, so that sign-up would ask for the
+country, which was right for sign-up. The plan has nobody to ask, and its answer to "I don't know" was America.
+
+**The fix.** When nothing else in the text says where it is, a place the open database holds only abroad is that country's (`placeAbroadOnly`,
+src/geo/gazetteer.ts), as is one of 200,000 people beside a US town a fiftieth its size (Nice, Brisbane), and a list of those it spells another way
+or leaves out (`KNOWN_ALONE`, src/forms/world.ts). A US town no smaller than the other, or said with its state, stays American. Sign-up still asks.
+
+**The guard.** `npm run test:places`: 41 more places, thirty abroad and eleven American.
+
+**The rule.** One reading can serve two callers only if both can say "I don't know". A default is an answer: look at what it is.
+
+## 2026-12-27: a new section stood 24 pixels to the right on every phone (caught before it was live)
+
+**What happened.** The stage marks what it is doing with a word on itself: in, on, over. A sheet that every page of ours loads has a rule for
+`.in`, from another year and another thing, which gives a padding to the left. The first fix gave the block another name and
+left the word, so it came back; the second read which rule it was.
+
+**The rule.** A state has its block's prefix as much as its name does (`.s-in`). And a thing out of place isn't fixed until the rule that moved it
+is named: ask the browser for the rules that match, don't guess.
+
+## 2026-12-27: a name on a sign broke up when it was read from across the street (caught before it was live)
+
+**What happened.** The board's picture was drawn at the board's own shape, 1024 by 190 or so. A browser makes no smaller copies of a picture whose sides
+aren't powers of two, so a phone, showing it at a fifth of that size, picked one point in five and the thin strokes fell between them.
+
+**The rule.** What is drawn smaller than it was made needs its own smaller copies: a texture's sides are powers of two and the drawing on it is
+stretched to fit (`board`, site/someday.js; `tex`, site/toy.js).
+
+## 2026-12-27: a sound was asked for a shop that wasn't playing (caught before it was live)
+
+**What happened.** Another country picked while the last one's sound was still on: the loop that plays it read the new shop's score, which it only has once it
+starts. `npm run test:someday` caught it as an error on the page.
+
+**The rule.** What a loop reads each frame is checked each frame. The suite fails on any error a page throws, whatever it was testing.
+
+## 2026-12-27: the first screen's photograph was fetched twice (live since the snow, Dec 24)
+
+**What happened.** The built page names each picture with its content's hash, so it can be kept for good. The snow reads the same photograph, to know where
+the shop's lamps light it, and asked for it by its plain name: to a browser that is another picture, so a phone fetched its 48 KB again.
+
+**The rule.** A script that reads a picture the page shows reads it from the page (`currentSrc`), never by an address of its own.
+
+## 2026-12-27: a hundred new files, and room for twenty-nine (caught before it was live, by `npm run test:host`)
+
+**What happened.** A shop a country, a card a country and a page a country are 87 files, and nobody had counted before drawing them; the same afternoon another session
+added sixty. The host takes 20,000 and a new version needs room beside the last one, so the push would have left whoever had the app open without some of
+its files. The room came from what nobody can use: 103 of the PDF reader's 168 character maps, which the PDF format has no name for (`NAMED`, vite.config.ts).
+
+**The rule.** Before a thing gets a file a country, a city, a form or a language, `npm run test:host` says how many places are left. Drawn for all of them, it is one
+sheet unless each is opened by itself.
+
+**And.** A search that finds nothing is not proof that nobody uses a file. The first eight picked to go were in use: the search had failed on a long line and said so
+where nobody looked. Read the code that would ask for it, then delete.
+
+## 2026-12-27: the home page would have gone out undressed (caught before it was live, by weighing the built page)
+
+**What happened.** The build draws the first screen from its own few rules and names the whole sheet right after it. "Right after" was "before the end of
+the last thing that stands there", and what stood there now was the next section's own small sheet, which the same build had just put inside the page: the
+link was written into it, as text. No error, no failed request, and every suite passed, because they open the pages as written, not as built.
+
+**The rule.** The step skips whatever the next section brings of its own, and stops the build if the link would stand where no browser asks for it
+(`splitLanding`, scripts/fast-site.mjs). And a change to the top of the home page is looked at once in `dist/`, as it ships.
+
+## 2026-12-27: the second screen was built while the first was being read (caught before it was live, by timing the built page)
+
+**What happened.** The stage under the first screen asked for its shop, its three programs and its two light pictures as soon as it was within 900 pixels, which on every
+phone is at once. The files are small; making them ready held a slow phone for a second in the one moment a person first touches it. The snow did the same with
+the skier (151 KB, seen three screens down), the sheet's light with its script (76 KB, seen by whoever presses the button), and the row of brands asked how long
+it was sixty times a second.
+
+**The rule.** Below the first screen a thing has three moments, not one: its files come when the page has nothing else to do, it is made at the first sign
+of somebody on the way down, in pieces with a rest between them (`rest`, site/someday.js), and it runs only while it is seen. What is only for a press comes when a hand is near it.
+
+## 2026-12-29: on a wide monitor the shop was cut at the bottom and its palm stood in the headline (caught before it was live)
+
+**What happened.** The stage was looked at from 320 to 1280 pixels and drawn in shares of the window. The page's words stop at 1200 pixels and the shop did not: at 1920,
+the commonest desktop there is, it ran under the button, through the sentence and out of the stage's floor. And the count of the breath stands at the stage's top, which
+on a laptop was under the page's header for anybody who pressed after scrolling a little too far.
+
+**The rule.** What is drawn to the window's width is looked at past the page's own: 1440, 1920 and 2560. A drawing beside words takes the room the words leave, measured from
+them (`lay(w, h, col)`, site/someday.js), never a share of the window. And a thing that starts on a press first comes wholly into view.
+
+## 2026-12-29: a stage half in German and half in English (caught before it was live)
+
+**What happened.** The sentence, the question and the button beside each country's shop are in that country's words. The two lines between them were the page's, so somebody in
+Berlin on the English page read German, English, German; in Riyadh the lines also began at opposite sides. All the words existed: a person had written them for the page.
+
+**The rule.** One place on a page speaks one language and reads one way. What a visitor's country chooses, it chooses for everything around it (`mine`, site/someday.js;
+`somedayLines`, scripts/seo/someday-page.mjs, which stops the build when a language lacks a line).
+
+## 2026-12-29: a Chinese reader's home page was half in English, and Hong Kong's was in Simplified (live for weeks)
+
+**What happened.** placetta.com opened by a browser in Chinese turned its own words into Chinese after it drew, out of a dictionary each new section had to be added to by hand.
+The partners' letter wasn't, nor the new stage under the first screen, and nobody saw it: whoever builds a section looks at / in English and at /zh in Chinese, which the build writes whole. And Traditional had to be asked
+for with the 繁, so Hong Kong and Taiwan, who are sent an English page or their own, got the mainland's.
+
+**The rule.** Where a page has been written in somebody's language, they are taken to it, not shown another turned into it (site/home.js, before the page is drawn; what was picked by
+hand always wins, and who sent them is kept, site/track.js). A browser in Traditional is shown Traditional everywhere (site/hant.js). And a page is looked at as each reader gets it:
+the plain address with a browser in their language, not the address we know is theirs.
+
+**And.** GitHub's slower browser pressed EN on the Chinese page before that page's scripts had run, and nothing heard it: the loader held a plan asked for that early and not a
+language (live since the scripts run late, Dec 11). It holds both now (site/late.js). A button that is drawn before its script is ready keeps the press for it.

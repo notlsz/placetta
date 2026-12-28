@@ -55,6 +55,7 @@ import { masked as recordMasked } from "../src/records";
 import { SECRET_LABEL } from "../src/placettaFill";
 import { blocked as memoryBlocked } from "../src/odeliaMemory/privacy";
 import { hantDoc } from "../src/hantText";
+import { placeAbroadOnly } from "../src/geo/gazetteer";
 import { ABROAD_CITIES, allCountries, anyCountry, countryNamed, regionOf } from "../src/geo/allCountries";
 import { cityName } from "../src/geo/places";
 import { movedHere } from "../src/pointerMoved";
@@ -1608,16 +1609,17 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           if ((got === "MAC" ? "MO" : got) !== code) return `${n}: read in ${got ?? "the US"}, it is in ${k.en}`;
           if (ids(n) !== ids(`${n}, ${k.en}`)) return `${n}: planned apart from "${n}, ${k.en}"`;
           return far?.city === city || `${n}: sign-up keeps ${far ? far.city : "nothing"}, it is ${city}`; });
-      forEvery("world: a business named for a big city abroad, at a US address, stays in its state; a name a US town also goes by waits for its country",
+      forEvery("world: a business named for a big city abroad, at a US address, stays in its state; a name a US town also goes by waits for its country at sign-up",
         [["Osaka Sushi, Houston, TX", "TX"], ["Mumbai Grill, Edison, NJ", "NJ"], ["Cebu Bakery, Daly City, CA", "CA"], ["Hanoi Pho, Westminster, CA", "CA"], ["Busan BBQ, Fort Lee, NJ", "NJ"],
-          ["Accra Kitchen, Bronx, NY", "NY"], ["Medellin Cafe, Miami, FL", "FL"], ["Moscow", undefined], ["Delhi", undefined], ["Riga", undefined], ["Palermo", undefined], ["Odessa", undefined],
+          ["Accra Kitchen, Bronx, NY", "NY"], ["Medellin Cafe, Miami, FL", "FL"], ["Moscow", "=RU"], ["Delhi", "=IN"], ["Riga", "=LV"], ["Palermo", "=IT"], ["Odessa", undefined],
           // the afternoon's 17 more (Brno, Sarajevo, Mombasa ...) and the names a US town also goes by, which still wait
           ["Sarajevo Grill, St. Louis, MO", "MO"], ["Brno Bakery, Chicago, IL", "IL"], ["Mombasa Cafe, Seattle, WA", "WA"], ["Novi, MI", "MI"],
-          ["Belgrade", undefined], ["Montevideo", undefined], ["Brisbane", undefined], ["Malmo", undefined],
+          ["Belgrade", "=RS"], ["Montevideo", "=UY"], ["Brisbane", "=AU"], ["Malmo", "=SE"],
           // Dec 10's capitals: a business named for one stays at its US address, and a capital a US town goes by waits
           ["Samarkand Grill, Brooklyn, NY", "NY"], ["Bukhara Restaurant, Houston, TX", "TX"], ["Jaipur Palace, Chicago, IL", "IL"], ["Mogadishu Cafe, Minneapolis, MN", "MN"],
-          ["Havana", undefined], ["Kingston", undefined], ["Nassau", undefined], ["Monrovia", undefined], ["Freetown", undefined]] as [string, string | undefined][],
-        ([t, want]) => { const k = worldPlaces(t).country?.code; return (stateOf(t) === want && (!k || k === "US")) || `${t}: read in ${stateOf(t) ?? k ?? "the US"}, it is ${want ?? "the US, its state unsaid"}`; });
+          ["Havana", "=CU"], ["Kingston", undefined], ["Nassau", "=BS"], ["Monrovia", undefined], ["Freetown", "=SL"]] as [string, string | undefined][],
+        // since 2026-12-27 the plan, which has nobody to ask, reads such a name as the city fifty times the town's size ("=RU"); sign-up still asks
+        ([t, want]) => { const k = worldPlaces(t).country?.code; if (want?.startsWith("=")) return (k === want.slice(1) && !farPlace(t)) || `${t}: read in ${k ?? "the US"}, it is ${want.slice(1)}, and sign-up asks`; return (stateOf(t) === want && (!k || k === "US")) || `${t}: read in ${stateOf(t) ?? k ?? "the US"}, it is ${want ?? "the US, its state unsaid"}`; });
       // Dec 10: "Reykjavik", "Ulaanbaatar", "Bamako" and 123 more capitals and big cities were planned in the US. The Dec 9
       // list held the biggest cities of the 70 countries someone had tried, and nothing checked the rest of the 216 the
       // reader knows by name. Every one reads a city of its own named alone, or names the capital that waits, and why.
@@ -2466,7 +2468,8 @@ forEvery("documents: an employer registration is about staff, the employer ident
   // that place's as much as the town's
   const own = (n: string) => { const k = countryNamed(n); return !!regionOf(n) || (!!k && k.code !== "US" && k.names.exec(n)?.[0]?.trim() === n); };
   const shared = (t: (typeof KNOWN_TOWNS)[number], n: string) => own(n) || KNOWN_TOWNS.some(u => u.state !== t.state && u.names.includes(n))
-    || WORLD_CITIES.some(c => (c.country !== "US" || c.state !== t.state) && c.aliases.some(a => unaccent(a.toLowerCase()) === n));
+    || WORLD_CITIES.some(c => (c.country !== "US" || c.state !== t.state) && c.aliases.some(a => unaccent(a.toLowerCase()) === n))
+    || !!placeAbroadOnly(n, true);   // and a city abroad fifty times its size: Brisbane is Queensland's (2026-12-27)
   forEvery("towns: a town named alone, by a name no other place goes by, is never read as another place whose name its own holds (a business in Miami Beach, 迈阿密海滩, La Puente, North Bergen)",
     KNOWN_TOWNS.flatMap(t => t.names.filter(n => !shared(t, n)).map(n => [t, n] as const)), ([t, n]) => itself(t, n, /[a-z]/.test(n) ? `a business in ${cap(n)}` : n, false));
   forEvery("towns: the City of Los Angeles's own steps go to Los Angeles by name, always with California's, and never to a place whose name only starts with La",

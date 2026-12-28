@@ -259,17 +259,18 @@ html[lang^="zh"] .belst strong{letter-spacing:0}
 .fqr{display:flex;align-items:center;gap:14px;margin:28px auto 0;padding:12px 16px 12px 12px;width:max-content;max-width:100%;border-radius:14px;background:#fff;box-shadow:0 8px 30px rgba(15,27,51,.06)}
 .fqr img{display:block;width:88px;height:88px;border-radius:8px}
 .fqr p{font-size:14px;line-height:1.4;color:var(--ink2);max-width:180px;text-align:left}
-.ctas{margin-top:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 24px}
-.ctas>div{display:flex;flex-direction:column;align-items:center;gap:40px}
-.ctas p{text-align:center;font-size:28px;line-height:1.2;letter-spacing:-.28px}
-.ctas p.ctah{max-width:920px;font-size:clamp(34px,4.8vw,64px);line-height:1.04;letter-spacing:-.035em}
-html[lang^="zh"] .ctas p.ctah{letter-spacing:0;line-height:1.2}
-@media (min-width:1024px){.ctas p{font-size:36px;letter-spacing:-.36px}}
+
+
+
+
+
+
 footer{position:relative;width:100%;overflow:hidden}
 .fin{padding-top:24px}
 @media (min-width:1024px){.fin{padding-top:36px}}
 .frow{display:flex;flex-direction:column;gap:48px}
-@media (min-width:1024px){.frow{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:40px}}
+/* beside the four columns the mark needs 1280: between, they stand under it, as on a tablet (2026-12-27: the last ran 145px past the window at 1024) */
+@media (min-width:1280px){.frow{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:40px}}
 .flog{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px}
 .fslogan{flex-basis:100%;order:3;font-family:var(--zh);font-size:14px;letter-spacing:.2em;color:var(--ink2)}
 .flog p{font-size:23.7px;line-height:1;font-weight:510;letter-spacing:-.2px}
@@ -278,6 +279,12 @@ footer{position:relative;width:100%;overflow:hidden}
 @media (min-width:1024px){.flinks{flex-direction:row;width:577px;font-size:14px;color:var(--ink)}}
 .flinks .pair{display:flex;gap:40px}
 @media (min-width:1024px){.flinks .pair{display:contents}}
+@media (min-width:768px) and (max-width:1023px){.flinks.f4{display:grid!important;grid-template-columns:repeat(4,auto)!important;justify-content:space-between;gap:0 20px!important;font-size:14px}.flinks.f4 .col{gap:0}.flinks.f4 .col>*{display:inline-flex;align-items:center;min-height:38px}}
+@media (min-width:1024px){.flinks.f4{display:grid;grid-template-columns:repeat(4,minmax(0,auto));justify-content:space-between;gap:0 36px;width:100%;min-width:0}.flinks.f4 .col{gap:12px;min-width:0}}
+@media (min-width:1280px){.flog:has(+.f4){flex:0 0 380px}.flinks.f4{flex:0 1 800px;width:auto}}
+.flinks.f4 .col>*{text-wrap:balance}
+.flinks.f4 span{white-space:nowrap}
+@media (max-width:389px){.flinks.f4 span{white-space:normal}}
 .flinks .col{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:8px}
 .flinks .col.w{flex:none;width:auto;min-width:130px}
 .flinks a,.flinks button{text-decoration:none;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left}
@@ -552,9 +559,9 @@ html[lang^="zh"] .wm .wm-zh{display:block}
 .starter input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:16px;color:#fff;padding:8px 0;outline:none}
 .starter input::placeholder{color:rgba(255,255,255,.78)}
 .starter .btn{padding:10px 14px}
-.stnote{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:13px;line-height:1.4;color:rgba(255,255,255,.8)}
-.ctas .stnote{font-size:13px;line-height:1.4;letter-spacing:0}
-.stnote a{color:#fff;text-underline-offset:3px}
+
+
+
 /* phones: the hero already has the plan form, so the bar keeps Log in and drops its plan button */
 @media (max-width:559px){.hdr .right .btn[data-open="nav"]{display:none}.hdr .login{background:#fff;color:var(--ink);padding:9px 14px;border-radius:8px;white-space:nowrap}.hdr.light .login{background:var(--ink);color:#fff}}
 .howtry{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:15px;color:var(--gs-ink);text-decoration:none;font-weight:500}
@@ -564,8 +571,8 @@ html[lang^="zh"] .wm .wm-zh{display:block}
 .stwrap.light .starter:focus-within{border-color:var(--gs)}
 .stwrap.light input{color:var(--ink)}
 .stwrap.light input::placeholder{color:var(--muted)}
-.stwrap.light .stnote{color:var(--muted);justify-content:center;text-align:center}
-.stwrap.light .stnote a{color:var(--ink)}
+
+
 /* ---------- plan request stepper ---------- */
 .sheet{max-width:560px;padding:18px 28px 28px}
 @media (max-width:640px){.modal{align-items:flex-end;padding:0}.sheet{max-width:none;border-radius:18px 18px 0 0;max-height:94dvh;padding:14px 16px calc(20px + env(safe-area-inset-bottom,0px))}}
@@ -605,7 +612,7 @@ html[lang^="zh"] .qh{letter-spacing:0}
 .qerr{font-size:12px;color:var(--no);margin-top:6px}
 .qfix{display:inline;padding:0;border:0;background:none;font:inherit;font-weight:500;color:var(--ink,#141413);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .qfoot{margin-top:26px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.stnote>span,.cnbtn small{text-wrap:balance}
+.cnbtn small{text-wrap:balance}
 .qfoot small{flex:1 1 220px;font-size:12px;line-height:1.35;color:var(--muted);max-width:44ch}
 .qfoot .btn{padding:12px 18px;font-size:15px}
 .qfoot .btn:disabled{opacity:.3;cursor:default}
@@ -949,13 +956,13 @@ html[lang^="zh"] .plan .pv{letter-spacing:0}
 @media (min-width:1280px){.faqrow{grid-template-columns:336px 850px;justify-content:space-between;gap:0}}
 
 /* final call to action */
-.ctas{margin-top:88px;height:auto;padding:72px 24px 96px}
-@media (min-width:1024px){.ctas{margin-top:64px;height:auto;padding:88px 16px 120px}}
-.ctas .ctah{max-width:920px;text-align:center;font-size:clamp(34px,4.8vw,64px);line-height:1.04;letter-spacing:-.035em;color:var(--ink)}
-html[lang^="zh"] .ctas .ctah{letter-spacing:0;line-height:1.2}
 
-.ctas>div{width:100%;max-width:920px}
-.ctas .stwrap.light{width:100%}
+
+
+
+
+
+
 
 /* plan request: next steps as quiet dots, not numbers */
 /* ===== restored sections (from the earlier site): styles scoped to .ox ===== */
@@ -1146,25 +1153,25 @@ html[lang="en"] .ox .cnq p,html[lang="en"] .cnq.ox p{font-family:inherit;font-si
 
 /* ---------- display type: a light editorial serif for headlines and big numbers (extraordinary.com's move),
    over the quiet sans for everything you read ---------- */
-.h2,.t28,.ctas .ctah,.ctas p.ctah,.pst b,.ds b,.ox .ds b,.ds.ox b{font-family:var(--serif);font-weight:300;font-optical-sizing:auto}
-.h2 em,.ctah em{font-style:italic;font-weight:300}
+.h2,.t28,.pst b,.ds b,.ox .ds b,.ds.ox b{font-family:var(--serif);font-weight:300;font-optical-sizing:auto}
+.h2 em{font-style:italic;font-weight:300}
 .h2{letter-spacing:-.018em}
 @media (min-width:1024px){.h2{line-height:1.02;letter-spacing:-.022em}}
 .t28{letter-spacing:-.01em}
 @media (min-width:1024px){.t28{font-size:32px}}
-.ctas .ctah,.ctas p.ctah{font-size:clamp(40px,5.6vw,80px);line-height:1;letter-spacing:-.025em}
-@media (min-width:1024px){.ctas .ctah,.ctas p.ctah{max-width:1200px;font-size:clamp(40px,5vw,74px)}}
-@media (max-width:1023px){.ctas .ctah,.ctas p.ctah{max-width:none;font-size:min(7vw,52px)}}   /* line one fits on one line, Hire Odelia sits on its own */
+
+
+   /* line one fits on one line, Hire Odelia sits on its own */
 .pst b{letter-spacing:-.02em}
 @media (min-width:1024px){.pst b{font-size:52px}}
 .ds b,.ox .ds b,.ds.ox b{font-size:36px;letter-spacing:-.02em}
 /* final CTA, after devin.ai: two stacked lines with air between them, the first muted */
-.ctas .ctah .l1,.ctas .ctah .l2{display:block}
-.ctas .ctah .l1{color:var(--muted)}
-.ctas .ctah .l2{margin-top:.2em}
-.ctas .ctah{line-height:1.08}
-html[lang^="zh"] .ctas .ctah{line-height:1.25}
-html[lang^="zh"] .h2,html[lang^="zh"] .t28,html[lang^="zh"] .ctas .ctah{font-family:var(--zhserif);font-weight:500;letter-spacing:.01em}
+
+
+
+
+
+html[lang^="zh"] .h2,html[lang^="zh"] .t28{font-family:var(--zhserif);font-weight:500;letter-spacing:.01em}
 .ox .ds b span,.ds.ox b span,.ds b .cnt{font-size:inherit;letter-spacing:inherit;line-height:inherit}
 html[lang="en"] .fslogan{font-family:var(--serif);font-weight:300;font-size:26px;letter-spacing:-.01em}
 #experts{margin-top:112px}
@@ -1949,13 +1956,13 @@ html[lang^="zh"] .belrows.st2 .sk{letter-spacing:.02em}
   #case,#industries,#teammate,#cost,#how,#portal,#agencies,#monitor,#jobs,#cn,#experts,#franchise,#compare,#pricing,#faq{margin-top:96px!important}
   #diff,#itl,#together{margin-top:112px!important}
   #backers{padding-top:96px}
-  .ctas{margin-top:48px;padding:72px 16px 96px}
+
 }
 @media (max-width:1023px){
   #case,#industries,#teammate,#cost,#how,#portal,#agencies,#monitor,#jobs,#cn,#experts,#franchise,#compare,#pricing,#faq{margin-top:64px!important}
   #diff,#itl,#together{margin-top:88px!important}
   #backers{padding-top:64px}
-  .ctas{margin-top:64px;padding:64px 24px 88px}
+
 }
 
 /* furniture variant (/furniture): what a furniture brand files */
@@ -2035,13 +2042,13 @@ html[lang^="zh"] .belrows.st2 .sk{letter-spacing:.02em}
   #diff,#case,#industries,#cost,#how,#agencies,#cn,#trust,#backers,#experts,#franchise,#pricing,#faq,#together{margin-top:96px!important}
   #security{margin-top:72px!important}
   #backers{padding-top:0}
-  .ctas{padding:64px 16px 72px}
+
 }
 @media (max-width:1023px){
   #diff,#case,#industries,#cost,#how,#agencies,#cn,#trust,#backers,#experts,#franchise,#pricing,#faq,#together{margin-top:64px!important}
   #security{margin-top:56px!important}
   #backers{padding-top:0}
-  .ctas{padding:56px 24px 72px}
+
 }
 /* security on phones: shorter cells, tighter rows */
 @media (max-width:767px){.sc95lists{margin-top:24px}.sc95lists li{padding:8px 0;font-size:15px;line-height:22px}}
@@ -2098,7 +2105,7 @@ html[lang^="zh"] .belrows.st2 .sk{letter-spacing:.02em}
 }
 
 /* final call to action: devin.ai sets its closing line in two lines at about 64px */
-@media (min-width:1024px){.ctas .ctah,.ctas p.ctah{font-size:clamp(40px,4.4vw,64px)}}
+
 /* /land95:css */
 /* phone95:css (Oct 21): the phone pass. Every tap target is 44px, reading text is 16px, nothing fixed sits on the
    page while you read, tab bars that run past the screen say so, and the menu and language sit one tap away */
@@ -2149,6 +2156,10 @@ html[lang^="zh"] .belrows.st2 .sk{letter-spacing:.02em}
   .flinks{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(12,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
   .flinks .col>*{min-height:44px;display:inline-flex;align-items:center}
   .flinks .pair,.flinks .col{display:contents}
+  /* the home page's own (2026-12-27): four even columns, two by two on a phone, each its own stack */
+  .flinks.f4{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;gap:20px 20px!important;align-items:start}
+  .flinks.f4 .col{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+  .flinks.f4 .col>*{line-height:1.3}
   .flinks a,.flinks button{min-height:44px;display:inline-flex;align-items:center}
   .hdr .logo{min-height:44px}
 
@@ -2163,7 +2174,7 @@ html[lang^="zh"] .belrows.st2 .sk{letter-spacing:.02em}
   #mpddq{font-size:16px!important}
 
   .wtabs button,.mptabs button,#lBtn{min-height:44px}
-  .stnote a{display:inline-block;padding-block:13px;margin-block:-13px}
+
   .flinks a,.flinks button{min-width:44px}
   .feat .fct p,.faqcta p{font-size:16px!important}
   #caseSt span,#cost .ds span,.plist li p,#pfRow span{font-size:15px!important}
@@ -2182,8 +2193,8 @@ html[lang^="zh"] .belrows.st2 .sk{letter-spacing:.02em}
   /* rhythm: 56px between sections on phones (96 on desktop) */
   #diff,#case,#industries,#cost,#how,#agencies,#cn,#trust,#backers,#experts,#franchise,#pricing,#faq,#together{margin-top:56px!important}
   #security{margin-top:48px!important}
-  .ctas{padding:48px 16px 56px!important}
-  .ctas .ctah,.ctas p.ctah{text-wrap:balance}
+
+
   #cost .cbig{gap:24px!important}#cost .cbig>.cbn{padding-bottom:8px!important}#cost .cbig>.ds{padding-top:8px!important}
   #diff .dl{row-gap:32px!important}
   /* case studies: every tab in view as wrapping pills */
@@ -2255,7 +2266,7 @@ html[lang^="zh"] .belrows.st2 .sk{letter-spacing:.02em}
 @keyframes fadeIn96{from{opacity:0}to{opacity:1}}
 
 /* final call: more air between the two lines */
-.ctas .ctah .l2{margin-top:.32em}
+
 /* cleaner hero (Oct 22): the backers line lives in its own marquee further down */
 /* land96:css (Oct 23): pricing leads with a numbers-first comparison, the phone opens on the headline, and the page says
    each idea once: hero, live demo, proof, how it works, pricing, trust, FAQ, the last call. */
@@ -2425,7 +2436,7 @@ html[lang^="zh"] .c96ch b{font-family:var(--zhserif);font-weight:500;font-size:2
 @media (min-width:1024px){
   main>section.mt160{margin-top:96px!important}
   #cn.mt160,#agencies.mt160{margin-top:56px!important}
-  .ctas{padding:72px 16px 88px!important;margin-top:40px!important}
+
 }
 /* testimonial portraits wait for the stories to come near (the script adds .near at 600px) */
 #tsSec:not(.near) .tsav{background-image:none!important}
@@ -2607,7 +2618,7 @@ html[lang^="zh"] .tq97r strong{font-family:var(--zhserif);font-weight:500;font-s
 body .calc97 .c96vh{display:none}
 body .calc97[open]{padding-bottom:24px}
 body #how95a .feat2 .fcv{flex:1 1 auto}
-body .ctas>div{gap:22px!important}
+
 @media (max-width:639px){body .tr97g li span{display:none!important}body #faq .faqcta{display:none}}
 .tr97{margin-top:96px}
 .tr97 .ctr{display:grid;gap:28px}
@@ -2629,15 +2640,15 @@ body .ctas>div{gap:22px!important}
 @media (max-width:1023px){.tr97{margin-top:72px}.tr97 .ctr{gap:22px}}
 body #backers.mt160{margin-top:88px}
 @media (max-width:1023px){body #backers.mt160{margin-top:64px}}
-body .ctas{margin-top:48px!important;padding:72px 16px 80px!important;height:auto!important}
-body .ctas>div{gap:28px}
+
+
 footer .fwm{font-size:9vw;margin-top:24px}
-body .ctas .ctah{font-size:clamp(34px,4vw,56px)!important}
+
 @media (min-width:1024px){
   body main>#case,body main>#how,body main>#pricing,body main>#trust,body main>#backers,body main>#faq{margin-top:72px!important}
 }
 @media (max-width:1023px){body main>#case,body main>#how,body main>#pricing,body main>#trust,body main>#backers,body main>#faq{margin-top:56px!important}}
-@media (max-width:1023px){body .ctas{margin-top:32px!important;padding:56px 16px 64px!important}footer .fwm{margin-top:32px}}
+@media (max-width:1023px){footer .fwm{margin-top:32px}}
 /* ======================= land98 (Oct 28): the polish pass =======================
    One set of tokens for every surface, one type scale, one section rhythm. The live sample plan is the hero's subject:
    the film behind the headline is quieted to a navy wash, and the plan sits on plan paper (a faint drafting grid), not
@@ -2745,7 +2756,7 @@ html[lang^="zh"] #backers #bkG.bkg li span{font-family:var(--zh)!important}
 /* ---------- faq and close ---------- */
 .fq{border-radius:var(--r-md)}
 .fq.on{box-shadow:var(--sh-1)!important}
-body .ctas{margin-top:var(--sec)!important}
+
 
 /* ---------- motion: one gentle entrance, hover answers the pointer, nothing for reduced motion ---------- */
 .rv,.rv>*{transition-duration:.6s!important;transition-timing-function:var(--ease)!important}
@@ -2876,11 +2887,11 @@ body main .faqcta .btn,body main .prbtn,body .hdr .btn{min-height:40px;padding:0
 #invR .ivt img:hover{opacity:.7!important}
 @media (max-width:767px){#invR .ivt img{height:calc(var(--h) * .64)!important}}
 /* the quiet row of links to /more.html */
-.lrow{padding:var(--sec-in) 0 0}
-.lrow .ctr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px}
-.lrow a{font-size:var(--fs-s);line-height:20px;color:var(--ink2);text-decoration:none;transition:color .2s}
-.lrow a:hover{color:var(--ink)}
-@media (max-width:639px){.lrow .ctr{gap:10px 20px}}
+
+
+
+
+
 
 /* /more.html: the same sections, open, as a plain page */
 .mhd{padding-top:152px}
@@ -3054,15 +3065,9 @@ html body .mbar .btn{border-radius:14px;min-height:44px}
 }
 .sp-stage,.fcv,.ptpanel,.mnstage{background:#EDEFF3!important}
 #case .pfrow{display:none}
-@media (min-width:1024px){
-  .ctas>div{max-width:1280px;margin-inline:auto;padding-inline:40px;text-align:left;align-items:flex-start}
-  .ctas .ctah{text-align:left;margin-inline:0}
-  .ctas .stwrap,.ctas .fqr,.ctas p{margin-inline:0;justify-content:flex-start;text-align:left}
-}
-@media (min-width:1024px){
-  .ctas{padding-inline:0;align-items:stretch}
-}
-@media (min-width:1024px){.ctas.ctas{padding-left:0!important;padding-right:0!important}}
+
+
+
 
 /* ===== Dec 2: shorter on a phone (the founder: "make it shorter on phone. It's too long"). The sample plan keeps its
    question, Odelia's answer and every license; the walkthrough steps and the comparison stay on larger screens. The two
@@ -3161,13 +3166,8 @@ html body .mbar .btn{border-radius:14px;min-height:44px}
   .prrow{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px!important;align-items:stretch!important}
 }
 /* the closing call to action offers both ways in, on one line */
-.ctbk99{align-self:center}
-@media (min-width:1024px){
-  .ctas .stwrap.light{display:grid!important;grid-template-columns:480px max-content;column-gap:12px;row-gap:14px;align-items:center;justify-content:start;width:auto!important;max-width:none!important}
-  .ctas .stwrap.light .starter{margin:0!important}
-  .ctas .stwrap.light .stnote{grid-column:1;justify-content:flex-start;text-align:left;margin:0}
-  .ctas .ctbk99{align-self:center;height:52px;padding-inline:22px}
-}
+
+
 /* trust and clarity pass (Dec 2): the block of checkable facts has its headline, and the correction we made sits with it */
 .st99{margin-top:28px}
 
@@ -3409,7 +3409,7 @@ html.hv body #case .ck97 figcaption{font-size:13px!important;font-weight:500;col
 html.hv body #case .ck97 blockquote{margin:16px 0 24px!important;font-family:var(--serif)!important;font-weight:400!important;font-size:21px!important;line-height:28px!important;letter-spacing:-.005em;color:var(--ink)!important}
 
 /* ---- the dark band: the four commitments as Harvey lists its controls, then the partners ---- */
-html.hv body #commitments,html.hv body #partners,html.hv body .ctas,html.hv body footer,html.hv body .lrow{
+html.hv body #commitments,html.hv body #partners,html.hv body footer{
   --ink:#FAFAF9; --ink2:#A8A49C; --muted:#8C8982; --faint:#56534D; --line:transparent; --card:rgba(250,250,249,.08); --chip:rgba(250,250,249,.08);
   --soft:rgba(250,250,249,.1); --gs:#A8A49C; --gs-ink:#FAFAF9; --gs-d:#FAFAF9; --bd:transparent;
   background:var(--hv-dark)!important;color:var(--ink)!important}
@@ -3441,19 +3441,19 @@ html.hv body .btn.b-out:hover{background:var(--gs-l)!important}
 html.hv body #faq .fq{border:0!important;box-shadow:none!important}
 
 /* ---- the close and the footer, on the dark ---- */
-html.hv body main>.ctas.ctas.ctas,html.hv body .ctas.ctas.ctas{margin:clamp(72px,9vw,112px) 0 0!important;max-width:none!important;width:auto!important;border-radius:0!important;padding-block:clamp(72px,8vw,104px) clamp(48px,5vw,64px)!important}
-html.hv body .ctas>div{max-width:1280px!important;margin:0 auto!important;padding-inline:var(--hv-pad)!important}
-html.hv body .ctas .ctah{font-family:var(--serif)!important;font-weight:300!important;font-size:clamp(34px,3.75vw,48px)!important;line-height:1.08!important;letter-spacing:-.01em!important}
-html[lang^="zh"].hv body .ctas .ctah{font-family:var(--zhserif)!important;font-weight:400!important;line-height:1.24!important;letter-spacing:0!important}
-html.hv body .ctas .ctah .l1{color:var(--muted)!important}
-html.hv body .ctas .ctah .l2{color:var(--ink)!important}
-html.hv body .ctas .starter{background:#fff!important;border:0!important;border-radius:8px!important;box-shadow:none!important}
-html.hv body .ctas .starter input{color:#0F0E0D!important}
-html.hv body .ctas .starter input::placeholder{color:#8C8982!important}
-html.hv body .ctas .starter button{background:var(--hv-dark)!important;color:#fff!important;border-radius:6px!important}
-html.hv body .ctas .btn.b-out{background:rgba(255,255,255,.14)!important;color:#fff!important}
-html.hv body .ctas .btn.b-out:hover{background:rgba(255,255,255,.24)!important}
-html.hv body .ctas .stnote{color:var(--ink2)!important}
+
+
+
+
+
+
+
+
+
+
+
+
+
 html.hv body footer{margin:0!important;border:0!important;padding-top:clamp(24px,3vw,40px)}
 html.hv body footer .fin{border:0!important}
 html.hv body footer a,html.hv body footer .col button,html.hv body footer .col span{color:var(--ink)!important}
@@ -3487,9 +3487,9 @@ html.hv body footer .fwm p{background:none!important;-webkit-background-clip:bor
 }
 /* no rule anywhere, the product window included: its progress is a bar, and the opening date stands apart by space */
 html.hv body .mbar{border:0!important;box-shadow:0 -12px 32px -18px rgba(0,0,0,.3)!important}
-html.hv body .ctas.ctas .starter.starter{border-radius:8px!important;height:56px!important;padding:5px 5px 5px 16px!important;outline:0!important}
-html.hv body .ctas.ctas .starter.starter button{border-radius:6px!important;height:46px!important;padding:0 18px!important;font-weight:500}
-html.hv body .ctas.ctas .btn.b-out{height:56px!important;border-radius:8px!important;padding:0 20px!important}
+
+
+
 html.hv body .hwrap::before,html.hv body .hwrap::after,html.hv body #hdr::before,html.hv body #hdr::after{display:none!important}
 html.hv body .msheet nav a{border:0!important;box-shadow:none!important}
 html.hv body .msheet{border:0!important}
@@ -3541,15 +3541,15 @@ html.hv body .sp-stage{background:none!important;padding-block:0!important}
 html.hv body .sp-win{background:#fff!important;border:0!important;border-radius:16px!important;box-shadow:0 30px 70px -30px rgba(15,14,13,.38),0 2px 12px rgba(15,14,13,.06)!important}
 html.hv body #how.sps .sp-note{margin-top:20px!important;color:var(--muted)!important}
 /* the bands that land13 set dark are the page's own white; the close stands on the tint */
-html.hv body #commitments,html.hv body #partners,html.hv body .ctas,html.hv body footer,html.hv body .lrow{
+html.hv body #commitments,html.hv body #partners,html.hv body footer{
   --ink:#0F0E0D; --ink2:#56534D; --muted:#6D6B65; --faint:#B5B2AB; --line:#E4E2DD; --card:#F2F1EF; --chip:#F2F1EF;
   --soft:rgba(15,14,13,.05); --gs:#706D66; --gs-ink:#33312C; --gs-d:#33312C; --bd:rgba(15,14,13,.08);
   background:var(--bg)!important;color:var(--ink)!important}
-html.hv body .ctas.ctas.ctas{background:var(--card)!important}
-html.hv body .ctas .starter{background:#fff!important}
-html.hv body .ctas .starter button{background:#0F0E0D!important;color:#fff!important}
-html.hv body .ctas .btn.b-out{background:#fff!important;color:var(--ink)!important}
-html.hv body .ctas .btn.b-out:hover{background:var(--gs-l)!important}
+
+
+
+
+
 html.hv body footer .fwm p{color:rgba(15,14,13,.05)!important;-webkit-text-fill-color:rgba(15,14,13,.05)!important}
 html.hv body footer #lBtn{background:var(--card)!important}
 /* a container only where it holds something: a customer's number and a source on white cells over the tint band,
@@ -3658,6 +3658,8 @@ html[lang^="zh"] body #prV{white-space:nowrap;font-size:clamp(52px,16vw,64px)}
    right, the way OpenAI's and Anthropic's footers end. */
 .fbase{display:flex;justify-content:space-between;align-items:center;gap:16px 24px;flex-wrap:wrap;margin-top:18px}
 .fbase .fmade{margin:0!important}
+.fbase .flegal{display:flex;flex-wrap:wrap;gap:0 20px;margin:0;font-size:12.5px;line-height:1.4}.fbase .flegal a{text-decoration:none}
+@media (max-width:1023px){.fbase .flegal a,.fbase .flegal span{display:inline-flex;align-items:center;min-height:44px}}
 .fbase .fcp{margin:0;font-size:12.5px;line-height:1.4;color:var(--muted)}
 .flocale{margin-left:auto}
 @media (max-width:720px){
@@ -3666,7 +3668,6 @@ html[lang^="zh"] body #prV{white-space:nowrap;font-size:clamp(52px,16vw,64px)}
 }
 /* a link in the footer is one line where there is room for it, a label isn't said again by its own heading, and a note's last
    word isn't left alone */
-@media (min-width:1024px){html.hv body footer .col a{white-space:nowrap}}
 html.hv body #security .sh .hv-k{display:none}
 .faqcta p{text-wrap:balance}
 /* a language read right to left: the page mirrors, the picker's list too */
@@ -4464,6 +4465,7 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
 /* the sign and the eight forms are one dark ground: this one starts two pixels over the other's end, in the same color. Side by side, the two edges
    fell on a fraction of a pixel on many screens (1.25, 1.5 and 2.625 pixels a point) and the light page showed between them as a line (2026-12-27) */
 html body main>#fill.f8{margin-top:-2px!important}
+html body main>#fill.f8-m{margin-top:clamp(96px,11vw,150px)!important;padding:clamp(56px,7vw,96px) 0}
 html body #fill.f8 .h2,html body #fill.f8 .h2 em{margin:0;color:#F6F4EF!important}
 .f8 .h2 em{font-style:italic}
 .f8-sub{margin:16px 0 0;font:400 17px/1.55 var(--sans);color:rgba(255,255,255,.74);text-wrap:pretty}
@@ -4570,3 +4572,16 @@ html.hv body .ctas .starter,html.hv body .ctas .btn.b-out{background:var(--card)
 /* the page under it: the tea house stands over the street's end */
 html.hv body main>#how.sps{position:relative;z-index:2;margin-top:-130px!important;padding:0 0 clamp(48px,6vw,80px)!important;background:none!important}
 /* /land25 */
+
+/* ---- what waiting costs (2026-12-27): under the price's heading, beside the price itself on a wide screen */
+.wait{margin-top:clamp(28px,4vw,48px);max-width:460px}
+html body .wait h3{margin:0;font:400 clamp(22px,2.1vw,28px)/1.2 var(--serif);letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
+html[lang^="zh"] body .wait h3{font-family:var(--zhserif);line-height:1.35;letter-spacing:0}
+.wait-r{display:flex;align-items:center;gap:14px;margin-top:18px}.wait-r label{font-size:16px;line-height:1.4;color:var(--ink2)}
+.wait-i{display:inline-flex;align-items:center;height:48px;padding:0 14px;border-radius:12px;background:var(--card);font-size:17px;font-variant-numeric:tabular-nums}
+.wait-i:focus-within{outline:2px solid #2F6BE0;outline-offset:1px}.wait-i i{font-style:normal;color:var(--ink2)}
+.wait-i input{width:5.2em;height:100%;padding:0 0 0 3px;border:0;background:none;color:var(--ink);font:inherit;outline:0}
+.wait-n{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:14px 0 0;font-size:16px;line-height:1.4;color:var(--ink2)}
+.wait-n b{font:300 clamp(48px,5.4vw,68px)/1.1 var(--serif);letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums lining-nums}
+.wait-d{margin:4px 0 0;font-size:16px;line-height:1.5;color:var(--ink2)}
+@media (min-width:1024px){body #pricing .wait{grid-column:1;grid-row:3;align-self:end}}

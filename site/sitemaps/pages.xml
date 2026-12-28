@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://www.placetta.com/</loc><lastmod>2026-12-29</lastmod></url>
-<url><loc>https://www.placetta.com/zh</loc><lastmod>2026-12-29</lastmod></url>
-<url><loc>https://www.placetta.com/zh-hant</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://www.placetta.com/</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://www.placetta.com/zh</loc><lastmod>2026-12-30</lastmod></url>
+<url><loc>https://www.placetta.com/zh-hant</loc><lastmod>2026-12-30</lastmod></url>
 <url><loc>https://www.placetta.com/pricing</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://www.placetta.com/zh/pricing</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://www.placetta.com/zh-hant/pricing</loc><lastmod>2026-12-25</lastmod></url>
@@ -35,6 +35,9 @@
 <url><loc>https://www.placetta.com/inspect</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://www.placetta.com/zh/inspect</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://www.placetta.com/zh-hant/inspect</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://www.placetta.com/someday</loc><lastmod>2026-12-29</lastmod></url>
+<url><loc>https://www.placetta.com/zh/someday</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://www.placetta.com/zh-hant/someday</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://www.placetta.com/customers</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://www.placetta.com/customers/wakimasu/</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://www.placetta.com/customers/blank-robotics/</loc><lastmod>2026-12-25</lastmod></url>

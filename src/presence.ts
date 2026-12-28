@@ -104,11 +104,11 @@ export function inkOn(color: string): string {
 /* ------------------------------------------------------------------ the layer */
 
 const SVG = "http://www.w3.org/2000/svg";
-// the pointer, drawn for her: a kite whose tip is the exact spot she presses (3,3), a narrow notch at its back, every
-// corner softened; folded along its spine like paper, so the light catches its upper half; a paper rim so it reads on
-// any page, and a shadow so it floats above it
-const KITE = "M3 3L20.2 9.1L12.3 12.3L9.1 20.2Z";
-const FOLD = "M4.2 3.9L18.4 9.1L12.1 11.6Z";
+// the pointer, drawn for her: an arrowhead whose tip is the exact spot she presses (3,3), round at every corner, in one
+// color; a white rim so it reads on any page, and a shadow so it floats above it. It is the one on the website's stage
+// too (site/someday.js, pointer). Until 2026-12-27 it was sharp and folded like paper: the founder asked for "a custom
+// cursor … a cursor like claude duet"
+const ARROW = "M4.28 4.12L8.76 19.32Q9.4 21.08 10.36 19.4L12.92 14.36Q13.32 13.48 14.2 13.16L19.32 11Q21 10.2 19.24 9.48Z";
 
 let root: HTMLDivElement | null = null;
 const live = () => typeof document !== "undefined" && typeof window !== "undefined";
@@ -254,7 +254,7 @@ function cursor(): Cursor | null {
   if (cur?.el.isConnected) return cur;
   const el = document.createElement("div");
   el.className = "od-cur";
-  el.innerHTML = `<svg class="od-arrow" viewBox="0 0 24 24" width="24" height="24"><path class="od-rim" d="${KITE}"/><path class="od-body" d="${KITE}"/><path class="od-fold" d="${FOLD}"/></svg><span class="od-cur-tag">Odelia</span>`;
+  el.innerHTML = `<svg class="od-arrow" viewBox="0 0 24 24" width="24" height="24"><path class="od-rim" d="${ARROW}"/><path class="od-body" d="${ARROW}"/></svg><span class="od-cur-tag">Odelia</span>`;
   L.appendChild(el);
   cur = { el, at: { x: window.innerWidth / 2, y: window.innerHeight - 96 }, on: false, to: null, aim: aimAt, moving: false, hide: 0 };
   return cur;

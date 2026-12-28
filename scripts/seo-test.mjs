@@ -204,8 +204,10 @@ group(`every page (${files.length}): one h1, title, description, canonical, card
   for (const [f, h] of pages) {
     const v = visible(h), b = bodyOf(v);
     const h1 = (b.match(/<h1\b/g) ?? []).length; if (h1 !== 1) note("one visible h1", `${f} (${h1})`);
-    const title = (h.match(/<title>([^<]*)<\/title>/) ?? [])[1] ?? ""; if (title.length < 10 || title.length > 130) note("title 10-130 chars", `${f} "${title}"`);
-    const desc = metaOf(h, "name", "description") ?? ""; const zh = /<html lang="(zh-(CN|Hant)|ja|ko)"/.test(h), lo = zh ? 18 : 40; if (desc.length < lo || desc.length > 320) note("description 40-320 chars (18 for Chinese)", `${f} (${desc.length})`);
+    // (a gift's own address, /someday/jp: the title and the line under it are what a chat shows, said in a breath, and no search engine is asked to read it)
+    const gift = /^site\/someday\/[a-z]{2}\.html$/.test(f) && /noindex/.test(metaOf(h, "name", "robots") ?? "");
+    const title = (h.match(/<title>([^<]*)<\/title>/) ?? [])[1] ?? ""; if (title.length < (gift ? 5 : 10) || title.length > 130) note("title 10-130 chars", `${f} "${title}"`);
+    const desc = metaOf(h, "name", "description") ?? ""; const zh = /<html lang="(zh-(CN|Hant)|ja|ko)"/.test(h), lo = zh ? 18 : 40; if (desc.length < (gift ? 8 : lo) || desc.length > 320) note("description 40-320 chars (18 for Chinese)", `${f} (${desc.length})`);
     if ((h.match(/<meta name="description"/g) ?? []).length !== 1 || (h.match(/<link rel="canonical"/g) ?? []).length !== 1) note("one description and one canonical", f);
     const canon = linkOf(h, "canonical"); if (canon !== urlFor(f)) note("canonical is the page's own URL on the origin", `${f} ${canon}`);
     const robots = metaOf(h, "name", "robots") ?? ""; if (sitemapUrls.has(urlFor(f)) && /noindex/.test(robots)) note("no noindex on a sitemap page", f);
@@ -279,7 +281,7 @@ group("landing page readable without JavaScript", () => {
   // page names them on a low-priority preload, in order, and no page runs one as a plain deferred script again
   for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html", "site/more.html"]) {
     const p = read(f), late = [...p.matchAll(/<link rel="preload" as="script" href="\/([a-z.]+)\.js\?v=[0-9a-f]{10}" fetchpriority="low" data-late>/g)].map(m => m[1]);
-    check(`${f} runs its landing and crew scripts after the first paint, in that order`, late.length === 2 && /^landing(\.hant)?$/.test(late[0]) && /^crew(\.hant)?$/.test(late[1]) && p.includes('<script defer src="/late.js"></script>') && !/<script[^>]*src="\/(landing|crew)[.a-z]*\.js/.test(p), late.join(", "));
+    check(`${f} runs its landing and crew scripts after the first paint, in that order`, late.length === (f === "site/more.html" ? 2 : 3) && /^landing(\.hant)?$/.test(late[0]) && /^crew(\.hant)?$/.test(late[1]) && (late[2] ?? "someday") === "someday" && p.includes('<script defer src="/late.js"></script>') && !/<script[^>]*src="\/(landing|crew)[.a-z]*\.js/.test(p), late.join(", "));
   }
   // nothing is drawn from a half-read page (docs/LESSONS.md, 2026-12-11): each landing page names the part that ends
   // its first screen, in the head, before the stylesheet: #does on the home pages, #showEnd on /more.html (where #does
@@ -998,15 +1000,15 @@ group("the answers in five more languages: each names every other, answers first
   for (const [k, fs] of Object.entries(bad)) check(k, false, `${fs.length}: ${fs.slice(0, 4).join(" | ")}`);
 });
 
-// The footer's links on a phone stand in two columns, filled downwards (site/landing.css, ".flinks" under 1024px). A
-// thirteenth link opened a third column on 2026-12-16 and the first was squeezed until "Customers" left its box, so the
-// rows are counted against the links here.
-group("the footer's links fit two columns on a phone", () => {
-  const css = read("site/landing.css"), rows = +(/\.flinks\{display:grid!important;[^}]*grid-template-rows:repeat\((\d+),auto\);grid-auto-flow:column/.exec(css)?.[1] ?? 0);
-  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
-    const h = read(f), at = h.indexOf('<div class="flinks">'), box = h.slice(at, h.indexOf('<div class="fcomp"', at));
-    const n = (box.match(/<(?:a|button|span)\b/g) ?? []).length;
-    check(`${f}: ${n} links in ${rows} rows of two columns`, at > 0 && n > 8 && rows > 0 && n <= rows * 2, `${n} links, ${rows} rows`);
+// The footer's links stand in four columns, two by two on a phone (site/landing.css, ".flinks.f4"), and none is longer than
+// another by more than one, so no column is left hanging. Until 2026-12-27 they were three, of four, fifteen and four; and
+// a thirteenth link had once opened a column of its own on a phone (2026-12-16) and squeezed "Customers" out of its box.
+group("the footer's links stand in four even columns", () => {
+  const css = read("site/landing.css"); check("two by two on a phone, four from a tablet on", /\.flinks\.f4\{grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/.test(css) && /\(min-width:768px\) and \(max-width:1023px\)\{\.flinks\.f4\{[^}]*repeat\(4,auto\)/.test(css) && /\(min-width:1024px\)\{\.flinks\.f4\{[^}]*repeat\(4,minmax\(0,auto\)\)/.test(css)); check("beside the mark only where both fit, from 1280 (npm run test:orphans measures the edges)", /\(min-width:1280px\)\{\.frow\{flex-direction:row/.test(css) && !/\(min-width:1024px\)\{\.frow\{flex-direction:row/.test(css));
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html", "site/more.html"]) {
+    const h = read(f), at = h.indexOf('<div class="flinks f4">'), box = h.slice(at, h.indexOf('<div class="fcomp"', at)), cols = box.split('<div class="col">').slice(1).map(c => (c.match(/<(?:a|button|span)\b/g) ?? []).length);
+    check(`${f}: ${cols.join(", ")} links`, at > 0 && cols.length === 4 && Math.max(...cols) - Math.min(...cols) <= 1 && Math.min(...cols) > 4, cols.join());
+    const words = [...box.matchAll(/data-i18n="[^"]+">([^<]+)</g)].map(m => m[1]); check(`${f}: no two are called the same`, new Set(words).size === words.length, words.filter((w, i) => words.indexOf(w) !== i).join());
   }
 });
 
