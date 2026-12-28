@@ -15844,6 +15844,8 @@ lasts 360, so it ends at 560. Alone the check passed; with CI's suites run four 
 screen, twice in a row, and held a push whose change touched no page.
 Rule: a check that measures what an animation moves waits for the animations that end (`document.getAnimations()`, each one's
 `finished`), never a fixed number of milliseconds; a check that fails only under load is a check that guessed a time.
+Again on 2026-12-27: `npm run test:does` compared one day of the list with itself while a button pressed a moment before was still fading, and failed only when
+eight suites ran beside it. It waits for that button now.
 ## 2026-12-25: CI's walk of the forms went red on a page that was already live
 What was wrong: the new `/government` asks which office you are before it asks for an address. `scripts/buy-walk.mjs`, which types a
 mistyped address into each page's box, looked for the box at once and found it hidden: 2 of its 125 checks failed on ab976d0df. The page
