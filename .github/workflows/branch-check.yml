@@ -30,21 +30,6 @@ jobs:
           say seo bash -c "npm run -s guides && npm run -s seo"
       - name: Commit it
         run: bash scripts/keep-results.sh "Library documents and proofs, regenerated" $(git ls-files -m docs src scripts site; git ls-files -o --exclude-standard docs src scripts site)
-  # the rehearsal fleet's first run made its results and could not commit them: taken from its artifact, once
-  fleet:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions: { contents: write, actions: read }
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with: { name: fleet, path: /tmp/fleet, run-id: 52467595548, github-token: "${{ github.token }}" }
-      - run: |
-          cd /tmp/fleet && find . -type f | head -40
-          cd "$GITHUB_WORKSPACE"; mkdir -p docs/fleet
-          for f in rehearsed misses exam; do p=$(find /tmp/fleet -name "$f.json" | head -1); [ -n "$p" ] && case $f in rehearsed) cp "$p" src/coverage/;; *) cp "$p" worker/filer/bench/;; esac; done
-          cat $(find /tmp/fleet -name 'rehearse-*.json') > /dev/null && tar czf docs/fleet/raw.tgz -C /tmp/fleet . 
-          bash scripts/keep-results.sh "Rehearsal fleet, first run" $(git ls-files -m -o --exclude-standard docs/fleet src/coverage worker/filer/bench)
   tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
