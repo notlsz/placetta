@@ -13,7 +13,7 @@ export type LegalDoc = { id: "terms" | "privacy" | "authorization" | "ai" | "dpa
 import { UPDATED } from "./legalVersion.ts";
 export { UPDATED };
 /** The AI page and the Data Processing Agreement changed on their own date; the other documents did not. */
-export const AI_UPDATED = "2026-12-14";
+export const AI_UPDATED = "2026-12-27";
 export const DPA_UPDATED = "2026-12-14";
 
 const TERMS_EN = `Effective date: ${UPDATED}. If you accepted an earlier version, this version applies to you from the day you accept it in the app, or from 30 days after we notify you of it by email or in the app if you keep using the service after then, whichever comes first. Until then, the previous version applies.
@@ -1680,6 +1680,7 @@ Placetta checks her work too: every application is checked line by line before y
 
 - Odelia runs on Claude models from Anthropic and, when our paid Google account is on, Gemini models from Google. If those can't answer, a backup open model on Groq, Cerebras or OpenRouter answers, without your files. Models from OpenAI and DeepSeek can be switched on, and are off by default. Every company that processes your information is listed at https://placetta.com/trust
 - Spoken replies in the app are generated with Microsoft Azure text to speech.
+- The voice in our film, and on the phone that speaks to an inspector for your staff, was made with an AI voice model. It is nobody's own.
 - On calls, Odelia's voice and speech recognition run through Telnyx.
 - We do not use your content to train AI models, and we choose providers whose terms for our account don't allow training on what we send.
 - Zero data retention is not in place today. We are asking each AI provider to confirm it in writing, and Placetta can limit AI processing to providers that have.
@@ -1744,6 +1745,7 @@ AI 生成的内容可能有误。批准前，请审核每一份申请和每一�
 
 - Odelia 基于 Anthropic 的 Claude 模型运行；我们的 Google 付费账户开启时，也使用 Google 的 Gemini 模型。如果它们无法回答，会改由 Groq、Cerebras 或 OpenRouter 上的备用开源模型回答，且不会收到您的文件。OpenAI 和 DeepSeek 的模型可以开启，默认关闭。处理您信息的每一家公司都列在 https://placetta.com/trust
 - 应用中的语音回复由 Microsoft Azure 文字转语音服务生成。
+- 我们影片中的声音，以及手机代替员工对检查员说话的声音，均由 AI 语音模型生成，不是任何真人的声音。
 - 通话中，Odelia 的语音和语音识别通过 Telnyx 提供。
 - 我们不会用您的内容训练 AI 模型；我们选择的提供方，其针对我们账户的条款不允许用我们发送的内容进行训练。
 - 目前尚未实现零数据保留。我们正在请每家 AI 提供方以书面形式确认；快哉可以将 AI 处理限定于已作出确认的提供方。

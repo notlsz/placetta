@@ -1,0 +1,36 @@
+/* What Odelia's page opens on (src/OdeliaBrief.tsx): her, a greeting, where things stand, then rows that each open the thing
+   they name. One white sheet for what needs the owner; what she is on stands under it on the page itself. */
+.ob-brief { padding: 4px 0 28px; }
+:root[data-theme="dark"] .panel.full { background: none; }   /* her page is the page: no slab of its own colour under it */
+.page.odelia.chat .feed > .ob-brief { margin-top: 0; }
+.page.odelia.chat .feed:has(> .ob-brief) { margin-inline: -20px; padding-inline: 20px; }   /* room for her arms and her hat when she hops: the list scrolls, so it clips */
+.ob-her { display: block; width: 84px; height: 76px; margin: 0 0 10px; }
+.ob-brief h1 { margin: 0; font: 400 36px/43px var(--serif); letter-spacing: -.018em; color: var(--ink); text-wrap: balance; }
+.ob-say { max-width: 620px; margin: 8px 0 0; font-size: 16.5px; line-height: 25px; color: var(--ink2); text-wrap: pretty; font-variant-numeric: tabular-nums; }
+html[lang^="zh"] .ob-brief h1 { font-family: inherit; font-size: 30px; line-height: 40px; font-weight: 600; letter-spacing: 0; }
+.ob-rows, .ob-now ul { margin: 0; padding: 0; list-style: none; }
+.ob-rows { margin-top: 24px; padding: 8px; border-radius: 24px; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .05), 0 16px 36px -28px rgba(20, 32, 50, .4); }
+.ob-rows button { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 66px; margin: 0; padding: 8px 12px; border: 0; border-radius: 17px; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; transition: background-color .15s; }
+.ob-rows button:hover { background: rgba(var(--e), .04); }
+.ob-rows button:focus-visible, .ob-now button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ob-tx { display: grid; gap: 2px; min-width: 0; }
+.ob-tx b { font-size: 15.5px; line-height: 21px; font-weight: 550; color: var(--ink); text-wrap: pretty; }
+.ob-tx small { font-size: 13.5px; line-height: 18px; color: var(--ink2); } .ob-tx small.soon { color: #9A4B16; } :root[data-theme="dark"] .ob-tx small.soon { color: #F0B27A; }
+.ob-act { display: inline-flex; align-items: center; justify-content: center; min-width: 86px; height: 36px; padding: 0 16px; box-sizing: border-box; border-radius: 99px; background: rgba(var(--e), .06); font-size: 14px; line-height: 1; font-weight: 500; color: var(--ink); white-space: nowrap; transition: background-color .15s, color .15s; }
+/* the first is the one to do: its button is the page's one dark button */
+.ob-rows li:first-child .ob-act { background: var(--ink); color: var(--bg); } .ob-rows button:hover .ob-act { background: rgba(var(--e), .1); } .ob-rows li:first-child button:hover .ob-act { background: var(--ink-hover, var(--ink)); }
+.ob-now { margin-top: 28px; }
+.ob-now h2 { margin: 0 0 6px; font: 400 21px/28px var(--serif); letter-spacing: -.012em; color: var(--ink); } html[lang^="zh"] .ob-now h2 { font-family: inherit; font-size: 17px; font-weight: 600; letter-spacing: 0; }
+.ob-now ul { margin-inline: -10px; }
+.ob-now li button { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 0 12px; width: 100%; min-height: 52px; margin: 0; padding: 6px 10px; box-sizing: border-box; border: 0; border-radius: 14px; background: none; font: inherit; text-align: start; color: var(--ink); cursor: pointer; }
+.ob-now li button:hover { background: rgba(var(--e), .04); }
+.ob-now .ob-tx b { font-size: 15px; line-height: 20px; font-weight: 450; }
+.ob-now .lnk { margin-top: 6px; font-size: 14px; }
+@media (max-width: 640px) {
+  .ob-her { width: 70px; height: 62px; margin-bottom: 8px; } .ob-her .livebot { transform: scale(.84); transform-origin: 0 0; }
+  .ob-brief h1 { font-size: 29px; line-height: 35px; } html[lang^="zh"] .ob-brief h1 { font-size: 25px; line-height: 34px; }
+  .ob-say { margin-top: 6px; font-size: 15.5px; line-height: 23px; }
+  .ob-rows { margin: 18px 0 0; padding: 5px; border-radius: 20px; } .ob-rows button { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 11px; min-height: 62px; padding: 8px; }
+  .ob-tx b { font-size: 15px; line-height: 20px; } .ob-act { min-width: 74px; height: 34px; padding: 0 13px; font-size: 13.5px; }
+  .ob-now { margin-top: 22px; }
+}

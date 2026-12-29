@@ -12,6 +12,8 @@ import { askLine, finishes, follows, isoDate, nearOf, ownersLines, usDate, type 
 import { OnDesk, Slip, slipRows, slipTitle, type Thing } from "./DeskThing";
 import { SheetView } from "./SheetView";
 import { CloudSvg } from "./CloudSvg";
+import { Ob } from "./Ob";
+import { briefs, byWords, obOf, type ObName } from "./obs";
 import { XMAS } from "./season";
 import { I, Select } from "./ui";
 import { useApp } from "./ctx";
@@ -53,44 +55,57 @@ export const readyLine = (a: Application): Bi => B(`Your ${plain(a)} ${/^(articl
 /** And over its approval: "File your EIN application". */
 export const fileLine = (a: Application): Bi => B(`File your ${plain(a)}`, `提交${a.name.zh}`);
 
-/* ------------------------------ every form, as a small sheet ------------------------------ */
+/* ------------------------------ every license, as a thing with its name ------------------------------ */
 
-const ROWS = 11;
-/** A small sheet's lines: how much of each part of the form is written, top to bottom. */
-export function rowsOf(a: Pick<Application, "fields">): number[] {
-  const n = a.fields.length; if (!n) return [];
-  const rows = Math.min(ROWS, Math.max(4, n));
-  return Array.from({ length: rows }, (_, i) => { const part = a.fields.slice(Math.floor((i * n) / rows), Math.max(Math.floor((i * n) / rows) + 1, Math.floor(((i + 1) * n) / rows))); return part.filter(f => !isBlank(f.value) && !BY_HAND.test(f.value)).length / part.length; });
+/** Where a license stands, in the two words under its name, and in full for whoever hears the page. */
+function standing(a: Application, zh: boolean): { s: string; full: string; tone: "ok" | "out" | "you" | "" } {
+  const n = written(a), m = a.fields.length;
+  if (a.status === "approved") return { s: zh ? "已批准" : "Approved", full: zh ? "已批准" : "approved", tone: "ok" };
+  if (a.status === "review" || a.status === "filing") return { s: zh ? "已提交" : "Sent", full: zh ? "在机构审批中" : "with the agency", tone: "out" };
+  if (m) return { s: zh ? `${n}/${m} 栏` : `${n} of ${m} line${m === 1 ? "" : "s"}`, full: zh ? `已填 ${n}/${m} 栏` : `${n} of ${m} line${m === 1 ? "" : "s"}`, tone: a.status === "ready" ? "you" : "" };
+  if (a.yours) return { s: zh ? "由您办理" : "Yours to do", full: zh ? "由您办理" : "yours to do", tone: "" };
+  return { s: a.status === "waiting" ? (zh ? "稍后" : "Later") : zh ? "无需填表" : "No form", full: zh ? "没有表格要填" : "no form to fill here", tone: "" };
 }
-/** `writing`: an answer is being typed, and her cloud goes from sheet to sheet with it. */
-export function Shelf({ apps, lang, at, reach, writing, onOpen, children }: { apps: Application[]; lang: Lang; at?: string; reach?: Record<string, number>; writing?: boolean; onOpen?: (id: string) => void; children?: ReactNode }) {
-  const zh = lang === "zh", box = useRef<HTMLUListElement>(null), pen = useRef<HTMLSpanElement>(null), [over, setOver] = useState<string | null>(null);
-  const to = reach ? apps.filter(a => reach[a.id] && a.id !== at).map(a => a.id) : [], way = to.join(" ");
+/** A long plan's row on a wide screen: the one on the desk, what's moving, then what comes next, in the plan's own order. */
+const ROW = 11;
+function inRow(apps: Application[], at?: string): Set<string> {
+  if (apps.length <= ROW) return new Set(apps.map(a => a.id));
+  const rank = (a: Application) => (a.id === at ? 0 : a.status === "ready" || a.status === "needs" ? 1 : a.status === "review" || a.status === "filing" ? 2 : a.status === "waiting" ? 5 : a.status === "approved" ? 4 : 3);
+  return new Set(apps.map((a, i) => ({ id: a.id, r: rank(a), i })).sort((x, y) => x.r - y.r || x.i - y.i).slice(0, ROW - 1).map(x => x.id));
+}
+/** Every license in the plan, each a thing from the shop's own world with its name under it (src/obs.ts). One nobody has
+ *  started stands there unpainted. `writing`: an answer is being typed, and her cloud goes to each license it lands on. */
+export function Shelf({ apps, stores, lang, at, reach, writing, onOpen, onAll, head, children }: { apps: Application[]; stores?: Workspace["stores"]; lang: Lang; at?: string; reach?: Record<string, number>; writing?: boolean; onOpen?: (id: string) => void; /** the whole list, when the row can't hold it */ onAll?: () => void; head?: ReactNode; children?: ReactNode }) {
+  const zh = lang === "zh", box = useRef<HTMLUListElement>(null), pen = useRef<HTMLSpanElement>(null);
+  const to = reach ? apps.filter(a => reach[a.id] && a.id !== at).map(a => a.id) : [], way = to.join(" "), row = useMemo(() => inRow(apps, at), [apps, at]), more = apps.length - row.size, names = useMemo(() => briefs(apps, stores), [apps, stores]);
   useEffect(() => {
     const el = pen.current, ul = box.current;
     if (!el || !ul || !writing || !way || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const stops = way.split(" ").map(id => ul.querySelector<HTMLElement>(`[data-app="${CSS.escape(id)}"]`)).filter((x): x is HTMLElement => !!x).map(x => `translate(${x.offsetLeft + x.offsetWidth - 14}px, ${x.offsetTop + 6}px)`);
+    const stops = way.split(" ").map(id => ul.querySelector<HTMLElement>(`[data-app="${CSS.escape(id)}"]`)).filter((x): x is HTMLElement => !!x && x.offsetWidth > 0).map(x => `translate(${x.offsetLeft - ul.scrollLeft + x.offsetWidth / 2 + 12}px, ${x.offsetTop + ul.offsetTop + 2}px)`);
     if (!stops.length) return;
     const a = el.animate?.([...stops, stops[0]].flatMap((t, i, all) => (i === all.length - 1 ? [{ transform: t }] : [{ transform: t, easing: "linear" }, { transform: t, easing: "cubic-bezier(.3,0,.2,1)" }])), { duration: Math.max(900, stops.length * 520), iterations: Infinity });
     return () => a?.cancel();
   }, [writing, way]);
+  // on a phone the row runs past the screen's edge: the one on the desk is brought into it, and the page itself doesn't move
+  useEffect(() => { const ul = box.current, x = at && ul?.querySelector<HTMLElement>(`[data-app="${CSS.escape(at)}"]`); if (ul && x && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = x.offsetLeft - (ul.clientWidth - x.offsetWidth) / 2; }, [at]);
   return (
     <div className="dk-shelf">
-      <ul ref={box} className={"dk-sheets" + (apps.length > 14 ? " many" : "")} style={{ "--n": Math.min(apps.length, 14) } as React.CSSProperties} aria-label={zh ? "计划中的全部表格" : "Every form in your plan"}>
+      {head && <div className="dk-head">{head}</div>}
+      <ul ref={box} className="dk-sheets" data-hscroll="" style={{ "--n": Math.min(apps.length, ROW) } as React.CSSProperties} aria-label={zh ? "计划中的全部执照" : "Every license in your plan"}>
         {apps.map(a => {
-          const done = a.status === "approved", out = a.status === "review" || a.status === "filing", n = written(a), name = a.name[lang];
-          const state = done ? (zh ? "已批准" : "approved") : out ? (zh ? "在机构审批中" : "with the agency") : a.fields.length ? (zh ? `已填 ${n}/${a.fields.length} 栏` : `${n} of ${a.fields.length} lines`) : a.yours ? (zh ? "由您办理" : "yours to do") : zh ? "没有表格要填" : "no form to fill here";
+          const st = standing(a, zh), on = a.id === at, hit = !!reach?.[a.id], clay = !on && !hit && !st.tone && a.status !== "needs";
           const face = <>
-            <span className="dk-paper" aria-hidden="true">{a.fields.length ? rowsOf(a).map((x, i) => <i key={i}><b style={{ transform: `scaleX(${x})` }} /></i>) : a.yours === "insurance" ? <I.shield /> : a.yours ? <I.user /> : <I.find />}</span>
-            {(done || out) && <span className={"dk-mark" + (done ? " ok" : "")} aria-hidden="true">{done ? <I.check /> : <I.clock />}</span>}
+            <span className="dk-ob"><Ob k={obOf(a)} size={52} clay={clay} />{(st.tone === "ok" || st.tone === "out") && <span className={"dk-mark" + (st.tone === "ok" ? " ok" : "")} aria-hidden="true">{st.tone === "ok" ? <I.check /> : <I.clock />}</span>}</span>
+            <span className="dk-name" aria-hidden="true"><span>{zh ? byWords(names.get(a.id)!.zh) : names.get(a.id)![lang]}</span></span>
+            <span className="dk-st" aria-hidden="true">{st.s}</span>
           </>;
-          const say = zh ? `${name}，${state}` : `${name}, ${state}`, point = { onMouseEnter: () => setOver(zh ? `${name}，${state}。` : `${name}. ${state.charAt(0).toUpperCase()}${state.slice(1)}.`), onMouseLeave: () => setOver(null) };
-          return <li key={a.id} data-app={a.id} className={"dk-sheet" + (a.id === at ? " is-at" : "") + (a.fields.length ? "" : " is-none") + (reach?.[a.id] ? " is-hit" : "")} {...point}>{onOpen ? <button type="button" onClick={() => onOpen(a.id)} onFocus={point.onMouseEnter} onBlur={point.onMouseLeave} aria-label={say}>{face}</button> : <span className="dk-face"><span className="sr">{say}</span>{face}</span>}</li>;
+          const say = zh ? `${a.name.zh}，${st.full}` : `${a.name.en}, ${st.full}`;
+          return <li key={a.id} data-app={a.id} className={"dk-sheet" + (on ? " is-at" : "") + (hit ? " is-hit" : "") + (row.has(a.id) ? "" : " is-far")}>{onOpen ? <button type="button" onClick={() => onOpen(a.id)} aria-label={say}>{face}</button> : <span className="dk-face"><span className="sr">{say}</span>{face}</span>}</li>;
         })}
+        {more > 0 && <li className="dk-sheet dk-rest">{onAll ? <button type="button" onClick={onAll}><span className="dk-ob">+{more}</span><span className="dk-name"><span>{zh ? "查看全部" : "See them all"}</span></span></button> : <span className="dk-face"><span className="dk-ob">+{more}</span><span className="dk-name"><span>{zh ? "其余" : "more"}</span></span></span>}</li>}
       </ul>
       <span ref={pen} className={"dk-pen" + (writing && way ? " on" : "")} aria-hidden="true"><CloudSvg size={26} busy focus hat={XMAS ? "santa" : undefined} /></span>
-      {/* what's under the pointer, in the same line that says it all otherwise */}
-      {(children || over) && <p className="dk-shelf-say">{over ? <span>{over}</span> : children}</p>}
+      {children && <p className="dk-shelf-say">{children}</p>}
     </div>
   );
 }
@@ -208,13 +223,13 @@ export function useDeskAsk({ ws, lang, save, paper, busy, box, onEnd }: { ws: Wo
 
 /** Home's one thing, as the thing itself: the first questions beside the form they fill, or a finished form beside its
  *  one button. `approval`: the filing that waits for a yes, with its own words and buttons (src/pages.tsx). */
-export function HomeDesk({ hello, title, first, ready, under }: {
+export function HomeDesk({ hello, title, first, ready, head }: {
   hello?: ReactNode; title: string;
   first?: boolean;
   ready?: { app: Application; key: string; h: string; why: ReactNode; act: ReactNode };
-  under?: ReactNode;
+  /** over the row of licenses: the day it leads to */ head?: ReactNode;
 }) {
-  const { ws, lang, editWs, openApp, ask: tell, busy, cloud } = useApp();
+  const { ws, lang, editWs, openApp, go, ask: tell, busy, cloud } = useApp();
   const zh = lang === "zh", b = (x: Bi) => x[lang], near = nearOf(ws, cloud?.email);
   const pick = useMemo(() => ready?.app ?? paperApp(ws), [ws, ready?.app]);
   // the same sheet stays on the desk from the first question to the yes, unless there is no company yet
@@ -256,6 +271,7 @@ export function HomeDesk({ hello, title, first, ready, under }: {
     <>
       {hello}
       <div className="dk-ready">
+        <Ob k={obOf(paper)} size={56} className="dk-is" />
         <Head h={ready.h} />
         <p className="dk-why">{ready.why}</p>
         <div className="dk-act">{ready.act}</div>
@@ -279,17 +295,17 @@ export function HomeDesk({ hello, title, first, ready, under }: {
   );
   return (
     <DeskFrame lang={lang} app={paper} values={vals} focus={focus} how={how} title={title} data={ready?.key ?? "first"} onPick={touch} onWritten={settle} left={left}
-      shelf={<Shelf apps={d.shown} lang={lang} at={paper.id} reach={asking ? d.reach : undefined} writing={asking && d.typing} onOpen={id => openApp(id, "form")}>{under}</Shelf>} />
+      shelf={<Shelf apps={d.shown} stores={ws.stores} lang={lang} at={paper.id} reach={asking ? d.reach : undefined} writing={asking && d.typing} onOpen={id => openApp(id, "form")} onAll={() => go("permits")} head={head} />} />
   );
 }
 /** Home's one thing when it isn't one of the agency's pages (src/DeskThing.tsx): a message, a website's answers, a paper
  *  to add, a bill, a job. */
-export function ThingDesk({ hello, title, next, thing, form, at, under }: { hello?: ReactNode; title: string; next: { key: string; h: string; why: ReactNode; act: ReactNode }; thing: Thing; /** the application to show on its agency's own page, in place of the thing */ form?: Application; at?: string; under?: ReactNode }) {
-  const { ws, lang, openApp } = useApp();
+export function ThingDesk({ hello, title, next, thing, form, at, ob, head }: { hello?: ReactNode; title: string; next: { key: string; h: string; why: ReactNode; act: ReactNode }; thing: Thing; /** the application to show on its agency's own page, in place of the thing */ form?: Application; at?: string; /** the object beside the words, when no license is what they're about */ ob?: ObName; head?: ReactNode }) {
+  const { ws, lang, openApp, go } = useApp(), about = ws.apps.find(a => a.id === at);
   return <Frame title={title} data={next.key === "calm" ? undefined : next.key} cap={form ? called(form, lang) : thing.cap[lang]} note={thing.note?.[lang]}
     thing={form ? <SheetView official={form.official!} values={valuesOn(form)} lang={lang} how="whole" live={false} className="dk-sv" label={lang === "zh" ? `${form.name.zh}，机构原表格` : `${form.name.en}, the agency's own form`} /> : <OnDesk thing={thing} label={thing.cap[lang]} />}
-    left={<>{hello}<div className="dk-ready"><Head h={next.h} /><p className="dk-why">{next.why}</p>{next.act && <div className="dk-act">{next.act}</div>}</div></>}
-    shelf={<Shelf apps={ws.apps} lang={lang} at={at} onOpen={id => openApp(id, "form")}>{under}</Shelf>} />;
+    left={<>{hello}<div className="dk-ready">{(about || ob) && <Ob k={about ? obOf(about) : ob!} size={56} className="dk-is" />}<Head h={next.h} /><p className="dk-why">{next.why}</p>{next.act && <div className="dk-act">{next.act}</div>}</div></>}
+    shelf={<Shelf apps={ws.apps} stores={ws.stores} lang={lang} at={at} onOpen={id => openApp(id, "form")} onAll={() => go("permits")} head={head} />} />;
 }
 const YOU: Bi = B("You edited", "您修改的");
 export const FOLLOWS: Bi = B("From your other answers", "根据您的其他回答");

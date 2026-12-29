@@ -82,6 +82,7 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
+import { known as known_ } from "./known.mjs";
 // A leaf: an array or plain object whose values are all strings, numbers, true, false or null, like a B() pair or a list
 // of segments. One leaf used in two rows (a shared fee note) is read back as two equal copies, which no code can tell
 // apart unless it compares them by identity or changes one in place, and the tables are never changed: allowed (Dec 4:
@@ -182,16 +183,9 @@ function onePdfFile(out) {
   if (/from\s*"npm:pdf-lib/.test(one)) throw new Error(`build-agent: ${out} loads pdf-lib at every start: import it where the PDF is made (await import("pdf-lib")), as src/pdfDoc.ts does`);
   writeTmp(out, one);
 }
-// What every start would work out again from the same lists (src/server/known-entry.ts), worked out here and written in:
-// each is named in its module as a constant that is only there in these bundles, and worked out as before anywhere else.
-const known = await (async () => {
-  const r = await esbuild({ entryPoints: ["src/server/known-entry.ts"], bundle: true, format: "esm", platform: "node", write: false, logLevel: "error", external: ["*.pdf?inline", "thinking-orbs"] });
-  tsDataDir ??= mkdtempSync(`${tmpdir()}/placetta-ts-data-`);
-  writeTmp(`${tsDataDir}/known.mjs`, r.outputFiles[0].text);
-  const k = (await import(pathToFileURL(`${tsDataDir}/known.mjs`).href)).known();
-  for (const [name, v] of Object.entries(k)) if (typeof v !== "string" || v.length < 100) throw new Error(`build-agent: ${name} came out as ${JSON.stringify(v).slice(0, 80)}`);
-  return Object.fromEntries(Object.entries(k).map(([name, v]) => [name, JSON.stringify(v)]));
-})();
+// What every start would work out again from the same lists, worked out once and written in (scripts/known.mjs; the app's
+// build does the same).
+const known = await known_();
 // Odelia's server copy doesn't carry them: agent-run fetches them from the site (/app/forms/irs-fss4-2026-12.pdf and
 // cbp-5106.pdf, copies in public/forms) like every other agency PDF, which keeps the function under Supabase's 5 MB.
 const fetchedPdf = {

@@ -4215,6 +4215,18 @@ async function filledForms() {
   ok(out.notes[0]?.version === 3 && mine.apps[0].versions?.at(-1)?.why?.en === "You edited it" && mine.apps[0].versions?.at(-1)?.changed.map(c => c.id).join() === "l17", "the person's own edit makes version 3, saying they edited it", out.notes);
   ok(out.withdrawn.length === 1 && out.cards.length === 1 && !needsForm(mine.apps[0]), "and the card for version 2 is taken back for a fresh one; nothing left to fill", out);
 
+  // 2026-12-27: a pass nobody waits for lets the page have its turn before each form, and stops where it stands when somebody
+  // wants one now: a press used to wait behind every form of a new plan
+  {
+    const three = () => workspace({ apps: ["a", "b", "c"].map(id => ({ ...ss4App(), id })) }); let w3 = three(), turns = 0;
+    const calm = await refreshForms({ get: () => w3, apply: p => { w3 = p(w3); }, load: formPdf, pause: async () => { turns++; } });
+    ok(turns === 3 && calm.notes.length === 3 && !w3.apps.some(needsForm), "a pass nobody waits for gives the page a turn before each form, and fills them all", { turns, n: calm.notes.length });
+    let go = 0; w3 = three(); const cut = await refreshForms({ get: () => w3, apply: p => { w3 = p(w3); }, load: formPdf, pause: async () => { go++; }, stop: () => go > 1 });
+    ok(cut.notes.length === 1 && w3.apps.filter(needsForm).length === 2, "and leaves the rest when a form somebody asked for goes first", { n: cut.notes.length });
+    w3 = three(); let asked = 0; const gone = await refreshForms({ get: () => w3, apply: p => { w3 = p(w3); }, load: formPdf, pause: async () => { if (!asked++) w3 = { ...w3, apps: w3.apps.slice(1) }; } });
+    ok(gone.notes.length === 2 && w3.apps.length === 2, "an application taken away meanwhile isn't filled", { n: gone.notes.length });
+  }
+
   // the preview's marks: on the changed line's own box, page 1; the filed copy is the unmarked one
   const v3 = mine.apps[0].versions!.at(-1)!;
   const plain = (await fillForm("irs-ss4", mine.apps[0].fields, formPdf))!.pdf;

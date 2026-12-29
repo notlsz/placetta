@@ -6,7 +6,7 @@ import { startsBy, taskKind } from "../whiteGlove";
 import { fillBookmarklet, fillEntries, fillScript } from "../placettaFill";
 import { I, Pill, Select } from "../ui";
 import * as api from "./api";
-import { openSettings } from "../Settings";
+import { openSettings } from "../openSettings";
 import { CompanyMetrics } from "../Metrics";
 import { AskReply } from "./AskReply";
 import { HumanCheckActions } from "./HumanCheck";

@@ -13,6 +13,7 @@ import { withFound } from "./placesFound";
 import { detectInjection } from "./security/detect";
 import { showsApplied } from "./plan/showsStep";
 import { closedOnto } from "./placesClosed";
+import { placesFollow } from "./placesFollow";
 
 /** The apps that keep the business's locations, as integrations names them. */
 export const PLACE_APPS = ["gbp", "clover", "shopify", "square", "toast"] as const;
@@ -40,9 +41,10 @@ export function placesDue(w: Pick<Workspace, "stores" | "meta">, connected: stri
  *  so it isn't repeated, and one line in the timeline. Records whose words read as instructions are dropped. */
 export function placesOnto(w: Workspace, places: PlaceRecord[], kinds: string[], at: string, closed: PlaceRecord[] = []): { ws: Workspace; filled: Filled[] } {
   const clean = places.slice(0, 60).filter(p => p && p.address && typeof p.address.line1 === "string" && detectInjection(JSON.stringify(p)).verdict === "clean");
-  const facts = placeFacts(w, clean), fills = placeFills(w, facts);
+  // a phone or hours that came from the app and changed there follows it first (src/placesFollow.ts, item 114)
+  const facts = placeFacts(w, clean), followed = placesFollow(w, facts), fills = placeFills(followed.ws, facts);
   // live music the app lists for an opening store puts the city's entertainment permit in its plan, with why (src/plan/showsStep.ts)
-  const { ws: shown } = showsApplied(fills.ws, at.slice(0, 10)), filled = fills.filled;
+  const { ws: shown } = showsApplied(fills.ws, at.slice(0, 10)), filled = [...followed.filled, ...fills.filled];
   // a location that's no store yet waits on Stores for the owner's tap (src/placesFound.ts)
   const found0 = withFound(shown, facts, kinds.map(k => APP_NAME[k] ?? k));
   // a store an app marks closed is said on its page, never closed alone (src/placesClosed.ts, item 98)
@@ -65,4 +67,26 @@ export function placesOnto(w: Workspace, places: PlaceRecord[], kinds: string[],
   const from = [...new Set(filled.map(f => f.source))].join(", ");
   const entry = { id: `x-places-${stamp}`, at, actor: "agent" as const, action: B(`Filled ${filled.length} from ${from}`, `从 ${from} 填写 ${filled.length} 项`), object: B("Stores", "门店"), detail: B(fillWords(filled), fillWords(filled)) };
   return { ws: { ...marked, audit: [entry, ...found, ...marked.audit] }, filled };
+}
+
+/** The week's read with nobody in the app (docs/AUTONOMY.md items 113 and 117, 2026-12-27): the monitor reads each
+ *  location app an owner connected (integrations places_week, agent-run "places") on the workspace's weekday, and what
+ *  it found goes on the same way the app's own load puts it (placesOnto): an empty phone or hours filled, a new
+ *  location waiting on Stores, a store the app marks closed said on its page. Never under Ask me first or Plan first,
+ *  where nothing changes by itself. Returns the agent's new timeline lines and one quiet Update ("places:", the
+ *  timeline only), or none when nothing changed. Pure. */
+export function placesWeek(w: Workspace, places: PlaceRecord[], kinds: string[], at: string, closed: PlaceRecord[] = []): { ws: Workspace; audit: Workspace["audit"]; update: { title: { en: string; zh: string }; body: { en: string; zh: string } } | null } {
+  if (!placesUnattended(w) || !kinds.length) return { ws: w, audit: [], update: null };
+  const { ws } = placesOnto(w, places, kinds, at, closed);
+  const had = new Set(w.audit.map(a => a.id)), audit = ws.audit.filter(a => a.actor === "agent" && !had.has(a.id));
+  if (!audit.length) return { ws, audit, update: null };
+  const line = (lang: "en" | "zh") => audit.slice(0, 6).map(a => `${a.action[lang]}${a.detail?.[lang] ? (lang === "zh" ? "：" : ": ") + a.detail[lang] : ""}`).join(lang === "zh" ? "；" : "; ").slice(0, 600);
+  const title = audit.length === 1 ? audit[0].action : B(`${audit.length} changes from your apps' locations`, `应用中的地点有 ${audit.length} 项更新`);
+  return { ws, audit, update: { title, body: B(line("en"), line("zh")) } };
+}
+
+/** Whether the week's read may change the workspace with nobody in the app: not under Ask me first or Plan first. */
+export function placesUnattended(w: Pick<Workspace, "controls">): boolean {
+  const mode = w.controls?.autonomy ?? "usual";
+  return mode !== "ask" && mode !== "plan";
 }

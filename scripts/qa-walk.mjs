@@ -888,13 +888,13 @@ async function simpleHome(w) {
   const sheets = p.locator("main .dk-sheets button"), nSheets = await sheets.count();
   if (w.combo.build === "sample") await w.expect(nSheets >= 6, `Home shows ${nSheets} of the plan's forms`);
   if (nSheets) { await sheets.first().click(); await p.waitForTimeout(500); await w.look("a sheet opened"); await w.expect(await w.dialogOpen(), "a sheet on Home opened nothing"); await w.close(); await w.go(""); }
-  if (await w.tap(p.locator("main .win-see, main .dk-shelf-say .lnk").filter({ hasText: new RegExp(w.L("is in\\.", "已办好")) }), { optional: true, what: "the win's link" })) {
+  if (await w.tap(p.locator("main .win-see, main .dk-head .lnk").filter({ hasText: new RegExp(w.L("is in\\.", "已办好")) }), { optional: true, what: "the win's link" })) {
     await w.look("the win's license");
     await w.expect(await w.dialogOpen(), "the win's link opened nothing");
     await w.close();
   }
   await w.go("");
-  if (await w.tap(p.locator("main .hm-after .lnk, main .dk-shelf-say .lnk").filter({ hasText: new RegExp(w.L("full list|every license", "查看全部")) }), { optional: true, what: "See the full list" })) {
+  if (await w.tap(p.locator("main .hm-after .lnk, main .dk-head .lnk").filter({ hasText: new RegExp(w.L("full list|every license", "查看全部")) }), { optional: true, what: "See the full list" })) {
     await p.waitForTimeout(400); await w.look("the full list");
     await w.expect(/\/permits\/?$/.test(new URL(p.url()).pathname), `"See the full list" went to ${new URL(p.url()).pathname}`);
   }

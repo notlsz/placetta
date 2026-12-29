@@ -6,6 +6,7 @@
 import { CITIES, placeGuess, placeTypos, worldPlaces } from "../src/forms/world";
 import { readFileSync } from "node:fs";
 import { codeAbroad, countyStates, gazetteerLoaded, isSubdivision, loadGazetteer, nameKeys, placeKey, placesNamed, regionsNamed } from "../src/geo/gazetteer";
+import { warmSlips } from "../src/geo/typos";
 import { stateOf } from "../src/plan/preview";
 import { countryOf } from "../src/visas/index";
 import { placeOfAddress } from "../src/forms/addressCheck";
@@ -189,6 +190,16 @@ if (process.env.PLACETTA_NO_PLACES_DB !== "1") {
     const file = JSON.parse(readFileSync("public/data/places-v2.json", "utf8")), t0 = performance.now();
     loadGazetteer(file); placesNamed("Houston"); regionsNamed("Texas"); placesNamed("Jersey City");
     if (performance.now() - t0 > 12) bad.push(`the places database took ${(performance.now() - t0).toFixed(0)} ms to take in and find three names, want under 12`);
+  }
+  // 2026-12-27: the index a slip is read against is built a piece at a time, the page having its turn between two; a slip that
+  // comes meanwhile isn't kept waiting for the rest, and the pieces read what the whole did
+  {
+    const again = () => { loadGazetteer(JSON.parse(readFileSync("public/data/places-v2.json", "utf8"))); };
+    let turns = 0; again(); await warmSlips(async () => { turns++; }, 0);
+    if (turns * 200 < nameKeys().length) bad.push(`readers(slip index): ${turns} turns for ${nameKeys().length} names, so a phone is held while it is built`);
+    for (const [slip, want] of SLIPS) { const got = placeTypos(`${slip} `).text.trim(); if (got !== want) bad.push(`readers(slip index in pieces, ${slip}): read as "${got}", want "${want}"`); }
+    turns = 0; again(); let read = ""; await warmSlips(async () => { if (!turns++) read = placeTypos("Toronot,  ON").text.replace(/\s+/g, " "); }, 0);
+    if (turns !== 1 || read !== "Toronto, ON") bad.push(`readers(a slip while the index is built): "${read}" after ${turns} turns, want "Toronto, ON" after 1`);
   }
   // and fast: a place read whole, slips and neighbourhoods included, in well under a millisecond on average
   const lines = WHERE.map(x => x[0].replace(/^.*?\bin\s+/, "")), w0 = performance.now();

@@ -37,6 +37,8 @@ export { instantLane } from "../instantLane";
 export { templateLane } from "../sellerTemplates";
 // New hires with nobody asking (src/staffRoster.ts): the weekly read of the team onto the staff-credential lists, for "team"
 export { teamLists, teamOnto } from "../staffRoster";
+// The week's location read with nobody in the app (src/placesOnConnect.ts, docs/AUTONOMY.md item 113)
+export { placesWeek } from "../placesOnConnect";
 // The open places database (src/geo/gazetteer.ts): fetched from the site once per isolate, so the server reads places as
 // the app and the tests do. Without it the readers fall back on the lists typed by hand.
 export { preloadGazetteer } from "../geo/gazetteer";

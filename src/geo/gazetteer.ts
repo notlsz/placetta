@@ -140,11 +140,14 @@ export function preloadGazetteer(url = "/app/data/places-v2.json", ms = 8000): P
 export const placesNamed = (name: string): GazPlace[] => { nodeLoad(); if (!DB) return []; const k = placeKey(name); return k ? placesOn(DB, shelfOf(k)).get(k) ?? [] : []; };
 /** Every name the database holds, places and divisions, as compared (placeKey): what a slip of the finger is read against
  *  (src/geo/typos.ts). Empty until it has loaded. */
-export const nameKeys = (): string[] => {
+export const nameKeys = (): string[] => [...nameShelves()].flat();
+/** The same names a shelf at a time: opening them all at once held a phone for a fifth of a second. */
+export function* nameShelves(): Generator<string[]> {
   nodeLoad();
-  const db = DB;
-  return db ? [...Object.keys(db.places).flatMap(s => [...placesOn(db, s).keys()]), ...Object.keys(db.named).flatMap(s => [...divisionsOn(db, s).keys()])] : [];
-};
+  const db = DB; if (!db) return;
+  for (const s of Object.keys(db.places)) yield [...placesOn(db, s).keys()];
+  for (const s of Object.keys(db.named)) yield [...divisionsOn(db, s).keys()];
+}
 /** The first-level divisions a name or code is ("Ontario", "Maharashtra", 安大略省), in any country. */
 export const regionsNamed = (name: string): GazRegion[] => { nodeLoad(); if (!DB) return []; const k = placeKey(name); return k ? divisionsOn(DB, shelfOf(k)).get(k) ?? [] : []; };
 /** The states a US county's name is in ("Los Angeles County": CA). A name without "County" isn't a county here. */

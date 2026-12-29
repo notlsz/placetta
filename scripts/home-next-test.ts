@@ -24,6 +24,9 @@ import { firstRunTests } from "./first-run-test";
 import { nowTests } from "./now-test";
 import { taskBoardTests } from "./task-board-test";
 import { feedbackTests } from "./feedback-test";
+import { obTests } from "./ob-test";
+import { odeliaBriefTests } from "./odelia-brief-test";
+import { OdeliaBrief } from "../src/OdeliaBrief";
 import { rewardsTests } from "./rewards-test";
 import { exitWhenWritten } from "./exit-when-written.mjs";
 
@@ -34,13 +37,13 @@ const team = { me: { id: "me", name: "Me", role: "owner" }, people: [], hqShared
   assigneeOf: () => undefined, post: async () => true, resolve: async () => undefined, assign: async () => undefined, mine: false, setMine: noop, isMine: () => false,
   forAgent: async () => [], updates: [], readAll: noop };
 
-function render(ws: Workspace, lang: Lang): string {
+function render(ws: Workspace, lang: Lang, page: Parameters<typeof createElement>[0] = Overview): string {
   const ctx = new Proxy({
     lang, ws, busy: false, live: null, mode: "demo", queued: [], updates: [], cloud: null, uploading: null,
     t: (k: keyof typeof S, v?: Record<string, string | number>) => (v ? fmt(S[k][lang], v) : S[k][lang]),
     b: (x: { en: string; zh: string }) => x[lang],
   } as Record<string, unknown>, { get: (o, k: string) => (k in o ? o[k] : noop) });
-  return renderToStaticMarkup(createElement(AppCtx.Provider, { value: ctx as never }, createElement(CollabCtx.Provider, { value: team as never }, createElement(Overview))));
+  return renderToStaticMarkup(createElement(AppCtx.Provider, { value: ctx as never }, createElement(CollabCtx.Provider, { value: team as never }, createElement(page as typeof Overview))));
 }
 const count = (h: string, re: RegExp) => (h.match(re) ?? []).length;
 const PRIMARY = /class="pill ink dtn-go"/g;
@@ -234,5 +237,7 @@ nowTests(ok, render);
 taskBoardTests(ok);
 rewardsTests(ok);
 feedbackTests(ok);
+obTests(ok, el => renderToStaticMarkup(el), readFileSync("src/ob.webp"), SAMPLE_WS);
+odeliaBriefTests(ok, (ws, lang) => render(ws, lang, OdeliaBrief));
 if (fails) console.error(`\n${fails} failed`); else console.log("\nall passed");
 exitWhenWritten(fails ? 1 : 0);

@@ -16,6 +16,7 @@ import { FilingLive } from "./FilingLive";
 import { WebLive, webPageOf } from "./WebLive";
 import { wakeHerBrowser } from "./cloud/api";
 import { AgentBot, LiveBot, Working } from "./Bot";
+import { OdeliaBrief } from "./OdeliaBrief";
 import { taskVerb } from "./tasks";
 import { PlanCard } from "./Work";
 import { RememberedChips } from "./Remembered";
@@ -93,6 +94,8 @@ export function AgentPanel({ feed, tts, mode, onHide, asked }: {
     return () => removeEventListener("placetta:odelia", on);
   }, [ws.undo, toast, zh]);
 
+  // the sample's own first turn (src/feed.ts initialFeed, id 1) says the same in words: it joins the thread with the first message
+  const quiet = mode === "page" && !busy && (!feed.length || (feed.length === 1 && feed[0].id === 1));
   return (
     <aside className={"panel " + (mode === "page" ? "full" : mode)} aria-label={t("agentName")}>
       <header className="pn-h">
@@ -108,15 +111,11 @@ export function AgentPanel({ feed, tts, mode, onHide, asked }: {
       </header>
 
       {/* above the thread, so it stays in view however far the conversation scrolls */}
-      {mode === "page" && <NowStrip agencies={agencies} />}
+      {mode === "page" && !quiet && <NowStrip agencies={agencies} />}
       <div className="feed" ref={scroller}>
-        {mode === "page" && !feed.length && (
-          <div className="feed-empty">
-            <b>{lang === "zh" ? "有什么需要我做的？" : "What can I do for you?"}</b>
-            <p>{lang === "zh" ? "比如：梳理我的许可、本周有什么到期、上传我的租约。您说，我来做；提交、付款和发送都先经您批准。" : "Try: map my permits, what's due this week, or upload your lease. You say it, I do it; nothing is filed, paid or sent without your approval."}</p>
-          </div>
-        )}
-        {feed.map(m => m.kind === "user" ? <YouLine key={m.id} text={m.text} />
+        {/* nothing said yet: where things stand, what she needs and what she's on, each a press away (src/OdeliaBrief.tsx) */}
+        {quiet && <OdeliaBrief />}
+        {!quiet && feed.map(m => m.kind === "user" ? <YouLine key={m.id} text={m.text} />
           : m.kind === "memory" ? <Memory key={m.id} text={m.text} />
             : <TurnView key={m.id} m={m} last={m === last} latest={m === latest} speaking={tts.speaking} onSay={say} asked={askedBefore(feed, m)}
                 onAskPerson={() => setAsking(true)} poke={poke?.turn === m.id ? poke : undefined} />)}

@@ -79,7 +79,8 @@ export const choices = ({ legend, name, items, first = 0 }) => `<fieldset class=
 export const nameBox = ({ id, label, ph }) => `<div class="ch-n"><label for="${id}">${label}</label><input id="${id}" type="text" data-name maxlength="26" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="${ph}"></div>`;
 export const things = items => `<ul class="fo">\n${each(items, ([pic, t, p, href, link]) => `<li>${thing(pic, 320)}<h3>${t}</h3><p>${p}</p>${href ? `<a class="gv-link" href="${href}">${link}${GO}</a>` : ""}</li>`)}\n</ul>`;
 /* a line may break after the ) of 501(c), and never should */
-const whole = t => t.replace(/501\(c\)\(3\)/g, '<span class="nb">$&</span>');
+/** 501(c)(3) stays on one line by a word joiner, not a span: a sentence in one piece is translated as one sentence. */
+const whole = t => t.replace(/501\(c\)\(3\)/g, "501(c)\u2060(3)");
 export const faqPart = (id, h, qs) => `<section class="gv-sec" id="${id}"><div class="gv-w gv-split">\n<div class="gv-split-h"><h2>${h}</h2></div>\n<div><div class="gv-faq-g">${qs.map(([q, a]) => `<details><summary>${q.includes("501(c)") ? `<span>${whole(q)}</span>` : q}</summary><p>${whole(a)}</p></details>`).join("")}</div></div>\n</div></section>`;
 export const uniFaq = (l, cov) => T[l].faq.qs(cov);
 export const uniBody = (l, cov) => {
