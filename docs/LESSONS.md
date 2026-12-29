@@ -17607,3 +17607,24 @@ not the part you expect to break.
 A fourth, found by the third run: Seoul's, Hanoi's and Bogotá's plans held the food permit and asked for it again in a second row,
 because the words that say "this is the food permit" were America's and Europe's. A country joins the library with its plan read
 whole (`scripts/sector-accounts-test.ts` walks Seoul's now), never only its rows.
+## 2026-12-25: "I don't have a US visa" was answered as if they had one
+What was wrong: "I'm Chinese and I don't have a US visa. Do I need a visa for Mexico?" was answered "Your United States visa or green
+card can take the place of a visa for Mexico." So were a visa that was refused, one that expired, one still applied for, a Mexican
+green card, and 没有美国签证, 美签被拒 and 美国签证过期了. Someone could have been turned back at the border on our word.
+Why: the words "US visa" in the question were read as having one. The tests had only people who said they had one, and people who
+asked how to get one.
+Fix: visasSaid (src/visas/index.ts) reads what stands right before and right after: had, none, or not in hand (expired, applied
+for, another country's card). Only a visa in hand leads the answer. Someone with none isn't told what that one would do. By the day
+it shipped (2026-12-29) the page knew seven visas and "I don't have a Schengen visa" to France was answered "Your Schengen visa is
+what France asks for", so it reads all seven, and two named together ("no US or Schengen visa").
+Rule: a thing named in a question is not a thing the person has. A reader that finds a word is tested with the sentence that
+denies it, the one that says it ended and the one that says it is on its way, in every language it reads.
+
+## 2026-12-25: "phone number" in eleven languages was somebody else's
+What was wrong: "Teléfono" landed on the store and फ़ोन नंबर, رقم الهاتف, 電話番号, Αριθμός τηλεφώνου, "Телефон магазина" and
+"Horaires d'ouverture" didn't: the word left beside "phone" (number, the shop's, of opening) was read as whose phone it is, so the
+number stayed a fact in Context and the forms kept the old one. A typed ’ hid "Heures d’ouverture" too.
+Why: each language got its word for a phone, and only some got their words for "number" and "the shop's".
+Fix: those words are in WORLD_PLAIN (src/contactWords.ts), and a curly apostrophe reads as a straight one. An owner's, a landlord's
+and a delivery's stay nobody's store.
+Rule: a word list for a language is tested with the label that language's own forms print, not with the bare noun.
