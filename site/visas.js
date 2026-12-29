@@ -908,7 +908,7 @@
 
   /* The way back to an order paid for on this device (site/visas-thanks.js "remember"): somebody who closed the tab, with
      no email to open, finds it where they left. The newest one, named by its place; nothing of the traveler is kept. */
-  const mine = document.querySelectorAll("[data-mine]");
+  const mine = document.querySelectorAll("[data-my-order]");
   if (mine.length) {
     let had = []; try { had = JSON.parse(localStorage.getItem("visaOrders") || "[]").filter(o => o && /^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(o.s) && /^[A-Z]{2,3}$/.test(o.to) && Date.now() - o.t < 200 * 864e5); } catch { /* private window */ }
     if (had.length) for (const a of mine) {

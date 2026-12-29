@@ -489,6 +489,10 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with: { name: visa-shots, path: visa-shots, retention-days: 3, if-no-files-found: ignore }
+      # a run started by hand prints them too: an agent can read a log where it can't fetch an artifact. Sample travelers only
+      - name: The pictures, in the log
+        if: always() && github.event_name == 'workflow_dispatch'
+        run: for f in visa-shots/*-en-*.jpg visa-shots/*-zh-375.jpg visa-shots/*-hant-375.jpg; do [ -f "$f" ] || continue; echo "PICTURE $(basename "$f")"; base64 -w 20000 "$f"; echo "END"; done
   # docs/soc2/policies/secure-development.md and vulnerability-management.md
   security:
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}

@@ -1146,7 +1146,7 @@ const visaBody = l => {
 <p class="vz-eye">${v.eye}</p>
 <h1>${v.h1}</h1>
 <p class="vz-lead">${v.lead}</p>
-<a class="vz-mine" data-mine data-l="${i}" href="/visas" hidden></a>
+<a class="vz-mine" data-my-order data-l="${i}" href="/visas" hidden></a>
 </div>
 <div class="gv-w">
 <div class="vz-sky" id="${id("check")}" data-visa data-l="${i}" data-example="${v.example.to}"${v.example.from ? ` data-example-from="${v.example.from}"` : ""} style="--vz-ink:url(#${id("vz-ink")})">

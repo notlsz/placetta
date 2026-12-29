@@ -63,7 +63,7 @@ const PROOF: Record<string, RegExp[]> = {
   "gift": [/giftOrder\(b\)/, /SESSION\.test\(sid\)/, /gift_card_by_session/],
   // paid visa orders from the website: anyone may buy, so no person is proven; the order is checked against the published
   // visa data and src/visas/sell.ts, and an order is read back only with the Stripe session id its buyer was given
-  "visa": [/visaOrder\(b, data/, /SESSION\.test\(sid\)/, /visa_order_by_session/],
+  "visa": [/handle\(req, \{/],
   // one-click services from the website: anyone may buy; the order is checked against src/services/sell.ts, and an order
   // is read back, and its facilities given, only with the Stripe session id its buyer was given
   "service": [/serviceOrder\(b\)/, /SESSION\.test\(sid\)/, /service_order_by_session/],
@@ -80,6 +80,8 @@ const PROOF: Record<string, RegExp[]> = {
 // a function whose request handler lives in a module beside its index.ts: what that module must do
 const HANDLER: Record<string, [string, RegExp[]]> = {
   "stripe-webhook": ["handler.ts", [/verified\(raw, req\.headers\.get\("stripe-signature"\)/, /if \(!\(await verified\(/]],
+  // what a traveler may change on an order, refunds among it, is the database's to allow (visa_order_step, visa_refund_start)
+  "visa": ["handler.ts", [/visaOrder\(b, DATA/, /SESSION\.test\(sid\)/, /visa_order_by_session/, /monitor_key_ok/, /good !== true\) return fail\(403/]],
   // Amazon SES over SNS: the signature, our own topics, before anything else
   "odelia-mail": ["../_shared/ses_inbound.ts", [/const v = await verifySns\(raw, env/, /if \(!v\.ok\)/]],
 };
