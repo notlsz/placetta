@@ -17603,3 +17603,7 @@ were read again into `scripts/answers-lines.json`.
 
 **The rule.** A change to the forms library is a change to the site, the app, the filler and the host at once: run the whole list,
 not the part you expect to break.
+
+A fourth, found by the third run: Seoul's, Hanoi's and Bogotá's plans held the food permit and asked for it again in a second row,
+because the words that say "this is the food permit" were America's and Europe's. A country joins the library with its plan read
+whole (`scripts/sector-accounts-test.ts` walks Seoul's now), never only its rows.

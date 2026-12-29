@@ -283,7 +283,7 @@ const EMPLOYER_FORMS = new Set(["md-cra", "hi-ui", "ut-ui", "ny-dol-100", "ca-ed
 const TAX_TITLE = /sales (and use )?tax|seller'?s permit|transaction privilege|general excise|vendor'?s licen[cs]e|business licen[cs]e and withholding|combined (business )?(tax )?registration|business tax registration/i;
 const NATIONAL_TAX_TITLE = /\btax (registration|number|id|identification|file number)|\bvat (number|registration)|\bgst registration|\bruc\b|\bcnpj\b|\brfc\b|partita iva|business number|\babn\b|\bnif\b|\bsiret\b|steuernummer|\butr\b/i;
 const EMPLOYER_TITLE = /unemployment|reemployment|employer (account|registration)/i;
-const FOOD_REGISTRATION = /food business (health )?(notice|registration|declaration)|(health|sanitary) notice of operation|aviso de funcionamiento|registration of (a )?food (business|establishment)|declaration of (a )?food|food (premises|establishment) (registration|notification|declaration)/i;
+const FOOD_REGISTRATION = /food business (health )?(notice|registration|declaration)|(health|sanitary) notice of operation|aviso de funcionamiento|registration of (a )?food (business|establishment)|declaration of (a )?food|food (premises|establishment) (registration|notification|declaration)|food service business report|food safety certificate for (the shop|a [a-z ]*factory)|sanitary inspection and opinion/i;
 /** Licences whose application carries the plans, so no separate plan review is listed beside them: Pennsylvania's
  *  Department of Agriculture takes "the packet and plans" at RA-AGPLANREVIEW@pa.gov (its retail food page). */
 const PLANS_WITH_LICENCE = new Set(["pa-pda-retail"]);

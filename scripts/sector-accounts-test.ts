@@ -54,7 +54,7 @@ const ACCOUNTS = [
   { sector: "Wuhan hot pot", line: "我想在武汉开火锅店", what: "火锅店", city: "Wuhan", state: "China", zip: "", street: "中山大道 1 号, Jianghan", country: "CN" },
   { sector: "Reykjavik restaurant", line: "Restaurant in Reykjavik, Iceland", what: "Restaurant", city: "Reykjavik", state: "Iceland", zip: "", street: "Laugavegur 1", country: "IS", held: false },
   { sector: "Seoul milk tea", line: "在韩国首尔开奶茶店", what: "奶茶店", city: "Seoul", state: "South Korea", zip: "", street: "1 Sejong-daero", country: "KR" },
-  { sector: "Prague milk tea", line: "在捷克布拉格开奶茶店", what: "奶茶店", city: "Prague", state: "Czechia", zip: "", street: "Václavské náměstí 1", country: "CZ", held: false },
+  { sector: "Almaty milk tea", line: "在哈萨克斯坦阿拉木图开奶茶店", what: "奶茶店", city: "Almaty", state: "Kazakhstan", zip: "", street: "1 Abay Avenue", country: "KZ", held: false },
 ] as { sector: string; what: string; city: string; state: string; zip: string; line?: string; street?: string; country?: string; held?: boolean }[];
 
 const plausible = (label: string) =>
@@ -90,7 +90,7 @@ for (const c of ACCOUNTS) {
       // nothing held there: every row names who Odelia confirms with, or says what that government's own page says, with
       // its sentence and link (src/world/facts.ts), and none claims a form, a fee or a US filing
       const claimed = w.apps.filter(a => !(a.abstain || a.told && a.source.quote && /^https:/.test(a.source.url)) || a.official || a.fees.some(f => f.amount) || /\bEIN\b|Internal Revenue|[Uu]nemployment insurance|Secretary of State/.test(a.name.en + " " + a.agency.en));
-      ok(worldPlaces(`${c.city}, ${c.state}`).country?.code === c.country && claimed.length === 0 && w.apps.every(a => a.told || a.name.en.includes(c.state) || a.name.en.includes(c.city) || /Reykjavik|Prague/.test(a.name.en)),
+      ok(worldPlaces(`${c.city}, ${c.state}`).country?.code === c.country && claimed.length === 0 && w.apps.every(a => a.told || a.name.en.includes(c.state) || a.name.en.includes(c.city) || /Reykjavik|Almaty/.test(a.name.en)),
         `${c.sector}: a plan in a country the registry doesn't hold names ${w.apps.length} steps in ${c.state} and claims none`, claimed.map(a => a.name.en));
       // and no opening date: one office's time on its own page is not when the business opens, with the other steps
       // unread (2026-12-23: Iceland's company register's "3-5 working days" became "Opening around Jan 29" on Home)
@@ -99,7 +99,8 @@ for (const c of ACCOUNTS) {
       const carried = (w.stores ?? []).map(st => st.projectedOpen).filter(Boolean);
       ok(est === null && !w.firstPlan?.projectedOpen && carried.length === 0, `${c.sector}: and it states no opening date, on the screens or in what the plan and the store carry (${w.apps.filter(a => a.told).length} of its steps told by the government's page)`, { est, planned: w.firstPlan?.projectedOpen, carried });
     } else {
-    const foreign = w.apps.filter(a => { const wh = a.official ? formById(a.official)?.where ?? "" : ""; return !a.official || !(wh === c.country || wh.startsWith(c.country + "-")); });
+    // (a step nobody has read there yet names the city and who to ask, and claims no form)
+    const foreign = w.apps.filter(a => { if (a.abstain && !a.official) return !(a.name.en + a.agency.en + (a.agency.zh ?? "")).includes(c.city); const wh = a.official ? formById(a.official)?.where ?? "" : ""; return !a.official || !(wh === c.country || wh.startsWith(c.country + "-")); });
     ok(worldPlaces(`${c.city}, ${c.state}`).country?.code === c.country && foreign.length === 0, `${c.sector}: the plan is ${c.city}'s own (${w.apps.length} licences, none from another place)`, foreign.map(a => a.official ?? a.name.en));
     }
   }
