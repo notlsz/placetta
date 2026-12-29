@@ -273,7 +273,7 @@ select k, t, s, 'confirmed', 'Placetta''s published pages, read Dec 29, 2026', '
   ('security', 'Placetta does not use customer content to train AI models.', 'placetta.com/terms, AI models and your content'),
   ('security', 'Placetta tells a customer about a personal data breach affecting its data within 48 hours of finding it.', 'placetta.com/dpa'),
   ('security', 'Placetta deletes or returns a customer''s personal data within 30 days after the subscription ends, except records the law requires it to keep.', 'placetta.com/dpa'),
-  ('certificate', 'Placetta does not hold a SOC 2 report.', 'placetta.com/trust'),
+  ('certificate', 'Placetta has no SOC 2 report today.', 'docs/soc2/README.md'),
   ('price', 'Placetta''s store plan costs $149 a store a month billed yearly, or $179 a store month to month.', 'placetta.com/pricing'),
   ('price', 'Placetta charges $149 for each new license, or $999 for a liquor license, a building plan review or an import permit, when the license is approved. If it is turned down because of Placetta''s mistake, the business pays nothing.', 'placetta.com/pricing'),
   ('price', 'A renewal the store plan doesn''t include costs $99.', 'placetta.com/pricing')) v(k, t, s)

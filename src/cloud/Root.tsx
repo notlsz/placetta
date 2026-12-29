@@ -25,7 +25,7 @@ import { captureRef, embedLine } from "../referral";
 import { partnerMe } from "./partnersApi";
 import { captureMcpAuth, pendingMcpAuth } from "./mcpRequest";
 import { landingWorkspace } from "./link";
-import { ahead, app, hq, later, partners, withStyles } from "./later";
+import { ahead, app, hq, later, partners, rfpRoom, withStyles } from "./later";
 import { askAll, room } from "./askAll";
 
 /* Sign-in is its own small download (docs/LESSONS.md, 2026-12-23): this file and what it imports. Everything after it
@@ -37,6 +37,7 @@ const PlanFirst = lazy(() => later().then(m => ({ default: m.PlanFirst })));
 const ClaimStart = lazy(() => later().then(m => ({ default: m.ClaimStart })));
 const Onboard = lazy(() => later().then(m => ({ default: m.Onboard })));
 const HqHome = lazy(() => hq().then(m => ({ default: m.HqHome })));
+const Room = lazy(rfpRoom);
 const PartnerHome = lazy(() => partners().then(m => ({ default: m.PartnerHome })));
 const McpConsent = lazy(() => later().then(m => ({ default: m.McpConsent })));
 const Verified = lazy(() => later().then(m => ({ default: m.Verified })));
@@ -495,7 +496,7 @@ function SetPassword({ lang, onDone, onCancel, invited }: { lang: Lang; onDone: 
   );
 }
 
-type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welcome" } | { k: "twostep"; factorId: string } | { k: "age" } | { k: "age_refused" } | { k: "addemail"; uid: string } | { k: "sso"; email: string; method: string } | { k: "onboard"; email: string; note?: string; back?: string; agreed?: boolean; line?: string } | { k: "claim"; email: string; token: string; peek: StartPeek } | { k: "hq"; email: string; rows: HqRow[] } | { k: "partner"; email: string } | { k: "app"; s: CloudSession } | { k: "error"; msg: string }
+type Phase = { k: "room"; email: string; standing: "in" | "prove" } | { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welcome" } | { k: "twostep"; factorId: string } | { k: "age" } | { k: "age_refused" } | { k: "addemail"; uid: string } | { k: "sso"; email: string; method: string } | { k: "onboard"; email: string; note?: string; back?: string; agreed?: boolean; line?: string } | { k: "claim"; email: string; token: string; peek: StartPeek } | { k: "hq"; email: string; rows: HqRow[] } | { k: "partner"; email: string } | { k: "app"; s: CloudSession } | { k: "error"; msg: string }
   | { k: "mcp"; email: string; req: api.McpAuthRequest; rows: { id: string; name: string }[]; start: string }
   // right after the email link (or a new account's code): who signed in, then on (src/cloud/Paywall.tsx Verified)
   | { k: "verified"; email: string; fresh: boolean; texted: boolean }
@@ -576,6 +577,12 @@ export function CloudRoot() {
       // signed in by phone, with no email yet: renewal notices need one, asked once
       const who = (await api.getSession())?.user;
       if (who?.phone && !who.email && !who.new_email && !emailSkipped(who.id)) { setPhase({ k: "addemail", uid: who.id }); return; }
+      // the proposal room (src/rfp/Room.tsx): the Placetta team's own page. The database says who may open it; anyone else who
+      // comes to this address gets their workspace, as at any address the app doesn't have
+      if (!api.PREVIEW && /^\/app\/rfp(\/|$)/.test(location.pathname)) {
+        const { data: may } = await api.supabase().rpc("rfp_me");
+        if (may === "in" || may === "prove") { setPhase({ k: "room", email: who?.email ?? "", standing: may }); return; }
+      }
       // where this person is (country and state), for the recording rules; best effort, never blocks
       void api.noteRegion();
       let rows = await ask.rows;
@@ -788,7 +795,7 @@ export function CloudRoot() {
   const recovered = () => { recovering.current = false; booted.current = true; void open(wanted()); };
 
   // Sign in, sign up, reset, two-step and setup are always light; the workspace follows the person's appearance setting.
-  const gate = phase.k !== "app" && phase.k !== "hq" && phase.k !== "partner";
+  const gate = phase.k !== "app" && phase.k !== "hq" && phase.k !== "partner" && phase.k !== "room";
   useLayoutEffect(() => {
     if (gate) document.documentElement.dataset.theme = "light"; else applyTheme(readTheme());
   }, [gate]);
@@ -800,6 +807,7 @@ export function CloudRoot() {
   const wait = framed ? null : <Frame lang={lang} setLang={setLang}>{opening}</Frame>;
   if (framed && phase.k === "loading") return null;
   if (phase.k === "app") return <Suspense fallback={wait}><App key={phase.s.wsId} cloud={phase.s} /></Suspense>;
+  if (phase.k === "room") return <Suspense fallback={wait}><Room email={phase.email} standing={phase.standing} onLeave={() => { location.assign(import.meta.env.BASE_URL); }} /></Suspense>;
   if (phase.k === "hq") return <Suspense fallback={wait}><HqHome lang={lang} setLang={setLang} email={phase.email} rows={phase.rows}
     onNew={() => setPhase({ k: "onboard", email: phase.email, back: "" })} onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} /></Suspense>;
   if (phase.k === "partner") return <Suspense fallback={wait}><PartnerHome lang={lang} setLang={setLang} email={phase.email}

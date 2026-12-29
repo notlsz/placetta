@@ -7,8 +7,8 @@ export type Item = { id: number; n: number | null; letter: string; page: number;
   met: "yes" | "no" | "unknown" | null; met_why: string | null; facts: number[]; answered: "yes" | "partly" | "no" | "form" | null; answered_why: string | null };
 export type Fact = { id: number; kind: string; say: string; source: string; state: "proposed" | "confirmed" | "retired"; good_until: string | null; confirmed_by: string | null; confirmed_at: string | null };
 export type Criterion = { name: string; points: number | null; pass_fail?: boolean; looks_for: string; page?: string };
-export type Brief = { reading?: number; title?: string; buyer?: string; number?: string; buying?: string; due?: string | null; due_words?: string; questions_due?: string | null; submit_how?: string; page_limit?: number | null; limit_words?: string;
-  format?: string[]; criteria?: Criterion[]; order?: string[]; term?: string; budget?: string; clashes?: { what: string; where: string }[]; found?: { sentences: number; ours: number; theirs: number; unplaced: number } };
+export type Brief = { reading?: number; /** a contract to win, or only a question to the market */ nature?: "bid" | "inquiry"; title?: string; buyer?: string; number?: string; buying?: string; due?: string | null; due_words?: string; questions_due?: string | null; submit_how?: string; page_limit?: number | null; limit_words?: string;
+  format?: string[]; criteria?: Criterion[]; order?: string[]; term?: string; budget?: string; clashes?: { what: string; where: string }[]; /** what the plan settled once, for every section to say the same way */ agreed?: string[]; found?: { sentences: number; ours: number; theirs: number; unplaced: number } };
 export type Call = { verdict: "go" | "go_if" | "no_go"; why: string; by: { name: string; low: number; high: number; of: number; why: string; raise: string }[]; themes: { say: string; facts: number[]; criterion: string }[];
   stops: { item: number; why: string }[]; unknowns: number; partner?: string; ask_buyer: { q: string; page?: string }[]; late?: boolean };
 export type PartReview = { pct: number; why: string; fix: string[]; unsupported: { sentence: string; why: string }[]; promises: string[]; before?: number };
@@ -48,9 +48,10 @@ export function sentences(page: string): string[] {
   return out.flatMap(p => p.split(/(?<=[.;:?!])\s+(?=[A-Z("“•])/)).map(s => s.replace(/\s+/g, " ").trim()).filter(s => s.length > 12);
 }
 /** The words that oblige somebody. Every sentence of a request that holds one is accounted for: a line of the checklist, or
- *  a contract term or duty of the buyer's, never dropped in silence. */
+ *  a contract term or duty of the buyer's, never dropped in silence. A line that only opens a list ("Proposals must include:")
+ *  is its items', which the reader has. */
 export const DUTY = /\b(shall|must|is required|are required|required to|will be required|mandatory|no later than|may not|shall not|not (?:to )?exceed|at a minimum|minimum of|failure to|will be (?:rejected|disqualified|deemed non-?responsive)|should (?:include|provide|describe|submit|address|demonstrate|be)|(?:please|proposers? (?:will|are to)|respondents? (?:will|are to)|offerors? (?:will|are to)) (?:provide|describe|include|submit|list|identify|explain|attach|state))\b/i;
-export const duties = (page: string): string[] => sentences(page).filter(s => DUTY.test(s) && !/\.{5,}|(\. ){5,}/.test(s));
+export const duties = (page: string): string[] => sentences(page).filter(s => DUTY.test(s) && !/:$/.test(s) && !/\.{5,}|(\. ){5,}/.test(s));
 /** A sentence is covered when a quote is inside it, or it is inside a quote, or they share most of a long run. */
 export function covered(sentence: string, quotes: string[]): boolean {
   const s = squash(sentence);
@@ -98,25 +99,47 @@ const numbers = (s: string) => new Set((s.match(NUM) ?? []).map(plainNum));
 /** A figure with the word after it ("30 day", "3 reference"): a small number alone is on every request's pages somewhere, so
  *  it counts as the request's own only beside the same thing. Large ones, money and percents stand by themselves. */
 const pairs = (s: string) => [...s.matchAll(/([$€£]?\d[\d,]*(?:\.\d+)?%?)(?:[)\s-]+([\p{L}]{2,}))?/gu)].map(m => ({ n: plainNum(m[1]), big: /[$€£%.]/.test(m[1]) || Number(plainNum(m[1])) >= 100, with: m[2] ? `${plainNum(m[1])} ${m[2].toLowerCase().replace(/(?:ies|es|s)$/, "").slice(0, 7)}` : "" }));
-/** Words that claim standing, a past or a credential. Each needs a confirmed fact behind it, whatever the sentence. */
-export const STANDING = /\b(certified|certification|accredited|licensed (?:to|in|attorney|broker|professional)|ISO ?\d{4,5}|SOC ?[123]|FedRAMP|StateRAMP|HIPAA|PCI|WCAG|insured|bonded|award[- ]winning|awarded|years? of (?:\w+ )?experience|decades?|track record|proven|industry[- ]leading|leading provider|trusted by|our (?:clients|customers)|(?:past|previous|prior|current|existing) (?:clients?|customers?|projects?|contracts?|engagements?)|have (?:helped|served|delivered|completed|worked)|has (?:helped|served|delivered|completed|worked)|successfully|Fortune \d+|headquartered|founded|employees|staff of|team of \d+)\b/i;
+/** Words that claim a past or a standing. Each needs a confirmed fact behind it, whoever the sentence is about. */
+export const STANDING = /\b(certified|accredited|licensed (?:to|in|attorney|broker|professional)|insured|bonded|award[- ]winning|awarded|years? of (?:\w+ )?experience|decades?|since (?:19|20)\d\d|track record|proven|industry[- ]leading|leading provider|trusted by|our (?:clients|customers)|(?:past|previous|prior|current|existing) (?:clients?|customers?|engagements?)|have (?:helped|served|delivered|completed|worked)|has (?:helped|served|delivered|completed|worked)|we (?:helped|served|delivered|completed|built|ran|won)|successfully|Fortune \d+|headquartered|founded|\d+ employees|staff of|team of \d+)\b/i;
+/** A named standard: on a request's own terms anybody may say it, so it is a claim only when we say that we meet it. */
+const STANDARD = /\b(ISO ?\d{4,5}|SOC ?[123]|FedRAMP|StateRAMP|HIPAA|PCI|WCAG|FISMA|NIST)\b/i, MEETS = /\b(compliant|complian[ct]\w*|certified|conforms?|authorized|attested|meets?|holds?|passed|have|has)\b/i;
+const OURS = /\b(we|our|ours|us|placetta|odelia)\b/i;
+/** What we'd do, a target, a guess or a condition: ours to say. */
+const AHEAD = /\b(will|would|shall|propose[sd]?|proposal|plan(?:s|ned)? to|planned|aim|target(?:s|ed)?|estimated?|estimates|assum\w+|expect(?:s|ed)?|could|until launch|before launch|after signing|example|layout|sample)\b/i;
+/** We don't have it: an honest line, and the best one there is when nothing is on file. */
+const LACKS = /\b(?:have|has|hold|holds|is|are|do|does) (?:no|not|none)\b|\bnot yet\b|\bnothing on file\b/i;
+/** Figures about how well something does: a claim whoever is named, unless it is a target. */
+const RESULT = /\b(accura\w+|uptime|average[ds]?|success|error rate|satisfaction|faster|saved?|savings|reduc\w+|users|clients|customers|processed|handled)\b/i;
+/** Labels and dates: a number there counts nothing. */
+const LABELS = /\b(?:sections?|steps?|phase|task|weeks?|days?|months?|years?|items?|part|appendix|exhibit|attachments?|page|tier|priority|severity|level|client|reference|option|line|row|rfp|rfi|rfq|zip|no\.?|#)\s*[A-Z]?\d[\d.-]*(?:\s*(?:to|through|and|or|-|–|,)\s*[A-Z]?\d[\d.-]*)*/gi;
+const DATES = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.? \d{1,2}(?:st|nd|rd|th)?(?:,? (?:19|20)\d\d)?\b|\b\d{1,2}:\d\d(?: ?[ap]\.?m\.?)?|\b(?:jan|feb|mar|apr|may|june?|july?|aug|sep|sept|oct|nov|dec)[a-z]* 20[2-9]\d\b/gi;
+const STANDARDS = /\b(?:NIST|SP|FIPS|ISO|IEC|SOC|WCAG|PCI(?: DSS)?|CFR|USC|FAR|VA|Level)\s*(?:SP\s*)?\d[\d.-]*\w*/gi;
 export type Loose = { sentence: string; why: string };
-/** What a draft says with nothing behind it, found by rule: a figure that is in no fact it cites and nowhere in the request,
- *  a claim of standing with no fact, and a mark for a fact that isn't there or isn't confirmed. A promise ("we will
- *  answer within 2 days") is the bidder's to make, so its figure is let through and listed for a person to accept. */
-export function loose(body: string, facts: Map<number, string>, request: Set<string>, promises: string[] = []): Loose[] {
-  const out: Loose[] = [], prom = promises.map(squash).filter(p => p.length > 10);
+type Seen = { bad: Loose[]; ahead: string[] };
+/** A draft's sentences weighed by rule. bad: what it says about us with nothing behind it (a past or a standing with no fact, a
+ *  figure that is in no fact it cites and nowhere in the request, money nobody gave, a mark for a fact that isn't confirmed).
+ *  ahead: the figures it puts forward as a plan, a date or a target, which are ours to offer and a person's to accept. With
+ *  strict (the section on past work and people) a figure in a table or a bare line is a claim too: a made-up client is a row. */
+export function weigh(body: string, facts: Map<number, string>, request: Set<string>, promises: string[] = [], strict = false): Seen {
+  const bad: Loose[] = [], ahead: string[] = [], prom = promises.map(squash).filter(p => p.length > 10);
   for (const s of claims(body)) {
     const bare = s.replace(NEED, " "); if (!/[a-z]{3}/i.test(bare) || /^\s*#/.test(s) || /^\|?[\s:|-]+\|?$/.test(s)) continue;
     const ids = factsIn(bare), gone = ids.filter(i => !facts.has(i));
-    if (gone.length) { out.push({ sentence: s, why: `cites a fact that isn't confirmed (F${gone.join(", F")})` }); continue; }
-    const text = bare.replace(FACT, ""), known = numbers(ids.map(i => facts.get(i)).join(" ")), k = squash(text), promised = prom.some(p => k.includes(p) || p.includes(k));
-    if (!ids.length && STANDING.test(text) && !/\b(will|would|the (?:city|county|buyer|agency|department|state|university))\b/i.test(text)) { out.push({ sentence: s, why: "claims standing or a past with no fact behind it" }); continue; }
-    const odd = pairs(text.replace(/^\s*(?:\d+[.)]|\|)\s*/, "").replace(/\b(?:section|step|phase|task|week|day|month|year|item|part|appendix|exhibit|page|tier|priority|severity|level|no\.?|#)\s*[A-Z]?\d+(?:\s*(?:to|-|–|and)\s*\d+)?/gi, "")).filter(x => !known.has(x.n) && !(x.big && request.has(x.n)) && !(x.with && request.has(x.with))).map(x => x.n);
-    if (odd.length && !promised) out.push({ sentence: s, why: `says ${odd.slice(0, 3).join(", ")} and nothing on file or in the request does` });
+    if (gone.length) { bad.push({ sentence: s, why: `cites a fact that isn't confirmed (F${gone.join(", F")})` }); continue; }
+    const text = bare.replace(FACT, ""), known = numbers(ids.map(i => facts.get(i)).join(" ")), k = squash(text), promised = prom.some(p => k.includes(p) || p.includes(k)), later = AHEAD.test(text), lacks = LACKS.test(text), row = /^\s*\|/.test(s);
+    const theirs = /\b(?:the|your) (?:city|county|buyer|agency|department|state|university|government)\b/i.test(text) && !OURS.test(text);
+    if (!ids.length && !lacks && !later && !theirs && (STANDING.test(text) || STANDARD.test(text) && MEETS.test(text) && OURS.test(text))) { bad.push({ sentence: s, why: "claims standing or a past with no fact behind it" }); continue; }
+    const odd = pairs(text.replace(/^\s*(?:\d+[.)]|\|\s*(?:\d+[.)]?\s*(?=\|))?)\s*/, "").replace(DATES, " ").replace(STANDARDS, " ").replace(LABELS, " ")).filter(x => !known.has(x.n) && !(x.big && request.has(x.n)) && !(x.with && request.has(x.with)));
+    if (!odd.length) continue;
+    const money = /[$€£]\s?\d/.test(text) && odd.some(x => new RegExp(`[$€£]\\s?${x.n.replace(".", "\\.")}`).test(text.replace(/,/g, "")));
+    const claim = money || ids.length > 0 && !later || !promised && !later && (OURS.test(text) || RESULT.test(text) || strict && (row || !/\b(?:need|asks?|requires?)\b/i.test(text)));
+    if (claim) bad.push({ sentence: s, why: `says ${odd.slice(0, 3).map(x => (money ? "$" : "") + x.n).join(", ")} and nothing on file or in the request does` }); else ahead.push(s);
   }
-  return out;
+  return { bad, ahead };
 }
+export const loose = (body: string, facts: Map<number, string>, request: Set<string>, promises: string[] = [], strict = false): Loose[] => weigh(body, facts, request, promises, strict).bad;
+/** Is this sentence a statement of what we are or have done? What a marker calls unsupported is blanked only then. */
+export const states = (s: string) => { const t = s.replace(NEED, " ").replace(FACT, ""); return !LACKS.test(t) && (STANDING.test(t) || !AHEAD.test(t)); };
 /** Every figure the request itself holds: a draft may repeat those. */
 export const requestNumbers = (pages: string[]) => new Set(pages.flatMap(p => pairs(p.replace(/(\p{L})-\n\s*(\p{Ll})/gu, "$1$2").replace(/\s+/g, " ")).flatMap(x => [x.n, x.with].filter(Boolean))));
 /** What still has no source after the rewrite is not left standing: it becomes a gap a person closes or cuts. */

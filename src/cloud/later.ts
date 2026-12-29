@@ -37,3 +37,5 @@ export const ahead = (): Promise<void> => withStyles(() => import("./After"))().
 /** A franchisor's and a partner's own home: a part each, for the few who have one. */
 export const hq = orReload(withStyles(() => import("../Headquarters")));
 export const partners = orReload(withStyles(() => import("../Partner")));
+/** The proposal room (/app/rfp), for the Placetta team alone: its code comes only once the database has said who may open it. */
+export const rfpRoom = orReload(withStyles(() => import("../rfp/Room")));

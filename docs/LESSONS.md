@@ -17510,3 +17510,18 @@ numbers to stay between are in `scripts/voice/README.md`.
 **Rules.**
 - What a listener will judge by ear goes to a person's ear as a ten-second sample before the whole of it is recorded.
 - A measure that comes out right for something plainly wrong is measuring something else. Find what the ear goes by and measure that.
+
+## 2026-12-29: the rule against made-up claims blanked the schedule (the proposal room, found before it shipped)
+
+**What happened.** The first drafts of the proposal room lost every row of their work plans, their sample layouts and honest
+lines such as "we have no past results": each became "proof for this, or cut it". The marker took the points off, and a draft
+that could have scored 48 of 100 scored 39.
+
+**The cause.** The rule asked one question, "is this figure on file or in the request?", of every sentence. A date we propose
+is never on file. It was tested on sentences written to be caught, and never on a whole good draft.
+
+**The guards.** `weigh` (`src/rfp/kit.ts`) asks first whether a sentence says what we are or have done. `npm run test:rfp` holds
+eleven real lines that must stand beside ten that must be caught.
+
+**The rule.** A check that takes something away is tested on good work as much as on bad: run it over a whole real piece and read
+what it removed.

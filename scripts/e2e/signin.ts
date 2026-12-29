@@ -1,11 +1,12 @@
 // The stack for `npm run test:signin` (scripts/signin-walk.mjs): Supabase's own auth server (the one it runs, from
 // ghcr.io/supabase/gotrue) on a real Postgres with every migration, PostgREST and the edge functions behind the local
 // gateway, and Google, Microsoft and Twilio Verify answered on this machine (scripts/e2e/providers.mjs).
-// Usage: deno run -A scripts/e2e/signin.ts <auth binary's folder> <work folder> [pay]. Prints READY <json>; ends on stdin's
+// Usage: deno run -A scripts/e2e/signin.ts <auth binary's folder> <work folder> [pay|rfp]. Prints READY <json>; ends on stdin's
 // end. With "pay" (scripts/pay-walk.mjs): a Stripe on this machine too (stripe.ts), its webhook, and the mail it sends kept.
-import { JWT_SECRET, signJwt, startStack } from "./infra.ts";
+// With "rfp" (scripts/rfp-walk.mjs): the proposal room, its own calls to itself delivered, its models answered by rfp-models.ts.
+import { JWT_SECRET, PROD_URL, signJwt, startStack } from "./infra.ts";
 import { makeStripe } from "./stripe.ts";
-const [authDir, dir, mode] = Deno.args, PAY = mode === "pay";
+const [authDir, dir, mode] = Deno.args, PAY = mode === "pay", RFP = mode === "rfp";
 const PROVIDERS = 24390, AUTH = 24391, CONTROL = 24392, APP = 24393;
 const prov = new Deno.Command("node", { args: [new URL("./providers.mjs", import.meta.url).pathname, dir, String(PROVIDERS)], stdout: "null", stderr: "inherit" }).spawn();
 for (let i = 0; ; i++) { if (await fetch(`http://127.0.0.1:${PROVIDERS}/`).then((r) => r.json()).catch(() => null)) break; if (i > 100) throw new Error("providers didn't start"); await new Promise((r) => setTimeout(r, 100)); }
@@ -40,6 +41,7 @@ for (const [k, v] of Object.entries({ SUPABASE_URL: "http://127.0.0.1:24321", SU
   AZURE_SPEECH_KEY: "never-called", AZURE_SPEECH_REGION: "eastus" })) Deno.env.set(k, v);
 await sql`update public.app_settings set payments_on = true`;   // as live
 if (PAY) for (const [k, v] of Object.entries({ STRIPE_SECRET_KEY: "sk_test_local", STRIPE_PUBLISHABLE_KEY: "pk_test_local", SITE_ORIGIN: app, APP_ORIGINS: app, RESEND_API_KEY: "re_local", MAIL_FROM: "Placetta <hello@placetta.example>" })) Deno.env.set(k, v);
+if (RFP) for (const [k, v] of Object.entries({ RESEND_API_KEY: "re_local", MAIL_FROM: "Placetta <hello@placetta.example>" })) Deno.env.set(k, v);
 const mail: { to: string[]; subject: string; text: string }[] = [];
 const stripe = makeStripe({ gateway: `http://127.0.0.1:${CONTROL}`, deliver: (raw, sig) => realFetch("http://127.0.0.1:24321/functions/v1/stripe-webhook", { method: "POST", headers: { "stripe-signature": sig, "content-type": "application/json" }, body: raw }) });
 // any call to a paid service is counted, never made
@@ -48,12 +50,16 @@ globalThis.fetch = ((i: RequestInfo | URL, init?: RequestInit) => {
   const u = new URL(i instanceof Request ? i.url : String(i)), h = u.hostname;
   if (h === "127.0.0.1" || h === "localhost") return realFetch(i, init);
   if (PAY && h === "api.stripe.com") return Promise.resolve(stripe.api(u, init?.method ?? "GET", String(init?.body ?? ""), new Headers(init?.headers)));
-  if (PAY && h === "api.resend.com") { mail.push(JSON.parse(String(init?.body))); return Promise.resolve(Response.json({ id: "mail" })); }
+  if (RFP && h === "api.anthropic.com") return models(JSON.parse(String(init?.body)));
+  if ((PAY || RFP) && h === "api.resend.com") { mail.push(JSON.parse(String(init?.body))); return Promise.resolve(Response.json({ id: "mail" })); }
   paidCalls.push(h); return Promise.resolve(new Response("{}", { status: 503 }));
 }) as typeof fetch;
+const { models } = await import("./rfp-models.ts");
 const gw = await import("./gateway.ts");
-await gw.loadFunctions(["agent-run", "agent", "browser-step", "tts", "voice", "billing", ...(PAY ? ["buy", "stripe-webhook"] : [])]);
+await gw.loadFunctions(RFP ? ["rfp"] : ["agent-run", "agent", "browser-step", "tts", "voice", "billing", ...(PAY ? ["buy", "stripe-webhook"] : [])]);
 gw.startGateway(sql, stack.restPort, `http://127.0.0.1:${AUTH}`);
+// what the database asks the room to do next goes to this gateway, never to the live project
+if (RFP) (async () => { for (;; await new Promise((r) => setTimeout(r, 300))) for (const r of await sql`update net.http_request_queue set delivered_at = now() where delivered_at is null returning url, headers, body`.catch(() => [])) if (/\/functions\/v1\/rfp$/.test(String(r.url))) void realFetch(String(r.url).replace(PROD_URL, "http://127.0.0.1:24321"), { method: "POST", headers: r.headers as Record<string, string>, body: JSON.stringify(r.body) }).then((x) => x.body?.cancel(), () => undefined); })();
 // the test's own door: a query (tagged by the test, never by the app), and the paid calls counted
 Deno.serve({ hostname: "127.0.0.1", port: CONTROL, onListen: () => {} }, async (req) => {
   const at = new URL(req.url).pathname, checkout = /^\/stripe\/(cs_test_\w+)$/.exec(at);

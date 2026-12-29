@@ -298,6 +298,7 @@ export function buildCatalog(root = ROOT, { serverToo = false } = {}) {
   for (const f of walk(join(root, "src"))) {
     const rel = f.slice(root.length + 1).replace(/\\/g, "/");
     if (!serverToo && SERVER_ONLY_PATH.test(rel)) continue;
+    if (rel.startsWith("src/rfp/")) continue;   // the proposal room is for Placetta's own team, in English: its words stay out of a public file
     // the filings' own words (names, agencies, renewals, how long they take): what every guide page and the app's plan
     // show. B(en, zh) and L(en, zh) in the code, and the "en" of each record in its data files
     if (rel.startsWith("src/forms/") && f.endsWith(".json")) { all.push(...jsonEnglish(readFileSync(f, "utf8"))); continue; }

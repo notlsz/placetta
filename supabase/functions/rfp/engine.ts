@@ -12,7 +12,7 @@
 //   close   the whole draft scored against the buyer's sheet, now and with the gaps filled
 // Cheap model for reading (Haiku), a middling one for judging (Sonnet), the strongest for writing and the bid decision (Opus).
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.117.2";
-import { covered, duties, FACT, gap, loose, needs, PAGE_WORDS, pageOfQuote, requestNumbers, slices, squash, words, type Brief, type Call, type Criterion, type Item, type Part, type PartReview, type Review } from "../../../src/rfp/kit.ts";
+import { covered, duties, FACT, gap, loose, NEED, needs, PAGE_WORDS, pageOfQuote, requestNumbers, slices, squash, states, weigh, words, type Brief, type Call, type Criterion, type Item, type Part, type PartReview, type Review } from "../../../src/rfp/kit.ts";
 import * as P from "./prompts.ts";
 
 export type Size = "small" | "mid" | "large";
@@ -53,7 +53,7 @@ export async function step(io: IO, bid: Bid): Promise<string> {
     case "settle": { await settleStep(io, bid); return go("decide"); }
     case "decide": {
       const call = await decideStep(io, bid);
-      if (call.verdict === "no_go") return go("held", { resume: "plan", note: "I suggest not bidding. Draft it anyway if you know something the file doesn't." });
+      if (call.verdict === "no_go") return go("held", { resume: "plan", note: `I suggest not ${bid.brief?.nature === "inquiry" ? "answering" : "bidding"}. Draft it anyway if you know something the file doesn't.` });
       if (call.late && !bid.test) return go("held", { resume: "plan", note: "The deadline has passed. Draft it anyway if the buyer moved it." });
       return go("plan");
     }
@@ -130,13 +130,13 @@ async function settleStep(io: IO, bid: Bid) {
   for (const some of chunk(kept.map((x, k) => ({ x, n: k + 1 })), 25)) await Promise.all(some.map(({ x, n }) => must(io.db.from("rfp_items").update({ n }).eq("id", x.id))));
   const sentences = docs.reduce((n, d) => n + d.pages.reduce((m, p) => m + duties(p).length, 0), 0), theirs = items.filter((x) => !x.ours || off.has(x.id)).length;
   const criteria = arr<Record<string, unknown>>(r.criteria).map((c): Criterion => ({ name: str(c.name, 200), points: typeof c.points === "number" && c.points >= 0 ? c.points : null, ...(c.pass_fail === true ? { pass_fail: true } : {}), looks_for: str(c.looks_for, 700), page: str(c.page, 30) })).filter((c) => c.name);
-  const brief: Brief = { title: str(r.title, 160) || bid.title, buyer: str(r.buyer, 160), number: str(r.number, 60), buying: str(r.buying, 700), due: iso(r.due), due_words: str(r.due_words, 160), questions_due: iso(r.questions_due), submit_how: str(r.submit_how, 500), page_limit: typeof r.page_limit === "number" && r.page_limit > 0 ? r.page_limit : null, limit_words: str(r.limit_words, 300),
+  const brief: Brief = { nature: r.nature === "inquiry" ? "inquiry" : "bid", title: str(r.title, 160) || bid.title, buyer: str(r.buyer, 160), number: str(r.number, 60), buying: str(r.buying, 700), due: iso(r.due), due_words: str(r.due_words, 160), questions_due: iso(r.questions_due), submit_how: str(r.submit_how, 500), page_limit: typeof r.page_limit === "number" && r.page_limit > 0 ? r.page_limit : null, limit_words: str(r.limit_words, 300),
     format: arr<string>(r.format).map((x) => str(x, 200)).slice(0, 20), criteria, order: arr<string>(r.order).map((x) => str(x, 160)).filter(Boolean).slice(0, 30), term: str(r.term, 300), budget: str(r.budget, 300), clashes: arr<{ what: string; where: string }>(r.clashes).map((c) => ({ what: str(c.what, 400), where: str(c.where, 120) })).slice(0, 20), found: { sentences, ours: kept.length, theirs, unplaced: 0 } };
   await must(io.db.from("rfp_bids").update({ brief, title: brief.title, buyer: brief.buyer || null, due_at: brief.due }).eq("id", bid.id));
   bid.brief = brief;
 }
 
-const shape = (b: Brief) => [`Request: ${b.title}${b.number ? ` (${b.number})` : ""}`, `Buyer: ${b.buyer}`, `Buying: ${b.buying}`, b.due_words ? `Due: ${b.due_words}` : "", b.term ? `Contract: ${b.term}` : "", b.budget ? `Budget: ${b.budget}` : "", b.limit_words ? `Limit: ${b.limit_words}` : "", b.format?.length ? `Format: ${b.format.join("; ")}` : "", b.order?.length ? `Sections required, in order: ${b.order.join(" | ")}` : "",
+const shape = (b: Brief) => [`Request: ${b.title}${b.number ? ` (${b.number})` : ""}`, `Buyer: ${b.buyer}`, `Buying: ${b.buying}`, `Kind: ${b.nature === "inquiry" ? "an inquiry (nothing is awarded from the answers)" : "a contract to win"}`, b.due_words ? `Due: ${b.due_words}` : "", b.questions_due ? `Questions to the buyer by: ${b.questions_due}` : "", b.term ? `Contract: ${b.term}` : "", b.budget ? `Budget: ${b.budget}` : "", b.limit_words ? `Limit: ${b.limit_words}` : "", b.format?.length ? `Format: ${b.format.join("; ")}` : "", b.order?.length ? `Sections required, in order: ${b.order.join(" | ")}` : "",
   `Scoring:\n${(b.criteria ?? []).map((c) => `- ${c.name}${c.pass_fail ? " (pass or fail)" : c.points != null ? ` (${c.points} points)` : ""}: ${c.looks_for}`).join("\n") || "none given"}`].filter(Boolean).join("\n");
 const asked = (x: Item) => `${x.n}. (${x.kind}${x.must ? ", must" : ""}; ${x.letter} p. ${x.page}) ${x.say}`;
 
@@ -149,7 +149,7 @@ export async function decideStep(io: IO, bid: Bid): Promise<Call> {
   for (const g of arr<Record<string, unknown>>(r.gates)) {
     const x = byN.get(Number(g.item)); if (!x) continue;
     const proof = arr<number>(g.facts).map(Number).filter((f) => ok.has(f)); let met = ["yes", "no", "unknown"].includes(String(g.met)) ? String(g.met) : "unknown";
-    if (met === "yes" && !proof.length) met = "unknown";   // a yes stands on a fact
+    if (met === "yes" && !proof.length && x.kind === "eligibility") met = "unknown";   // a yes stands on a fact
     if (met === "no" && (g.knocks_out === true || x.must)) stops.push({ item: x.n!, why: str(g.why, 300) });
     if (met === "unknown") unknowns++;
     await must(io.db.from("rfp_items").update({ met, met_why: str(g.why, 300), facts: proof }).eq("id", x.id));
@@ -173,10 +173,10 @@ async function planStep(io: IO, bid: Bid) {
   const brief = bid.brief!, items = (await itemsOf(io, bid.id)).filter((x) => x.n && x.kind !== "date" && x.kind !== "format"), facts = await factsOf(io), total = room(brief, items.length), byN = new Map(items.map((x) => [x.n!, x]));
   const r = await io.ask({ stage: "plan", size: "mid", system: P.PLAN, tool: P.planTool, max: 14_000, effort: "medium",
     user: `${shape(brief)}\n\nTotal words for everything: ${total}\n\nWhy this buyer should pick us:\n${bid.call?.themes.map((t) => `- ${t.say} (${t.facts.map((f) => "F" + f).join(", ")}; for ${t.criterion})`).join("\n") || "- nothing on file proves an edge"}\n\nRequirements, each to be given a place:\n${items.map(asked).join("\n")}\n\nConfirmed facts:\n${factLines(facts)}` });
-  const ok = new Set(facts.map((f) => f.id)), placed = new Set<number>();
+  const ok = new Set(facts.map((f) => f.id)), placed = new Set<number>(), agreed = arr<string>(r.agreed).map((x) => str(x, 400)).filter(Boolean).slice(0, 14);
   const parts = arr<Record<string, unknown>>(r.parts).slice(0, 18).map((p) => {
     const mine = arr<number>(p.items).map(Number).filter((n) => byN.has(n) && !placed.has(n)); mine.forEach((n) => placed.add(n));
-    return { heading: str(p.heading, 200) || "Section", words: Math.max(60, Math.min(3000, Number(p.words) || 300)), items: mine, plan: { kind: str(p.kind, 20) || "answer", message: str(p.message, 500), criteria: arr<string>(p.criteria).map((c) => str(c, 200)), facts: arr<number>(p.facts).map(Number).filter((f) => ok.has(f)), note: str(p.note, 700) } };
+    return { heading: str(p.heading, 200) || "Section", words: Math.max(60, Math.min(3000, Number(p.words) || 300)), items: mine, plan: { kind: str(p.kind, 20) || "answer", message: str(p.message, 500), criteria: arr<string>(p.criteria).map((c) => str(c, 200)), facts: arr<number>(p.facts).map(Number).filter((f) => ok.has(f)), note: str(p.note, 1600) } };
   });
   if (!parts.length) throw new Error("no outline came back");
   // none is lost: one the outline forgot goes with the section that holds its neighbours, a form with the forms
@@ -189,13 +189,13 @@ async function planStep(io: IO, bid: Bid) {
   const sum = parts.reduce((n, p) => n + p.words, 0), k = sum > total ? total / sum : 1;
   await must(io.db.from("rfp_parts").delete().eq("bid_id", bid.id));
   await must(io.db.from("rfp_parts").insert(parts.map((p, n) => ({ bid_id: bid.id, n: n + 1, heading: p.heading, plan: p.plan, items: p.items.map((m) => byN.get(m)!.id), words: Math.round(p.words * k) }))));
-  await must(io.db.from("rfp_bids").update({ brief: { ...brief, found: { ...(brief.found ?? { sentences: 0, ours: 0, theirs: 0 }), unplaced: lost.length } } }).eq("id", bid.id));
+  await must(io.db.from("rfp_bids").update({ brief: { ...brief, agreed, found: { ...(brief.found ?? { sentences: 0, ours: 0, theirs: 0 }), unplaced: lost.length } } }).eq("id", bid.id));
 }
 
 /** What every writer and marker of a bid is given, the same words each time (so it is read from the cache). */
 async function common(io: IO, bid: Bid, parts: Part[]) {
   const facts = await factsOf(io), docs = await docsOf(io, bid.id), items = await itemsOf(io, bid.id), byId = new Map(items.map((x) => [x.id, x]));
-  const about = `${shape(bid.brief!)}\n\nWhy this buyer should pick us:\n${bid.call?.themes.map((t) => `- ${t.say} (${t.facts.map((f) => "F" + f).join(", ")})`).join("\n") || "- nothing on file proves an edge; win on understanding the work and on a clear, specific plan"}\n\nConfirmed facts about Placetta (all that may be said of it):\n${factLines(facts)}\n\nThe proposal's sections:\n${parts.map((p) => `${p.n}. ${p.heading}: ${p.plan.message ?? ""}`).join("\n")}`;
+  const about = `${shape(bid.brief!)}\n\nWhy this buyer should pick us:\n${bid.call?.themes.map((t) => `- ${t.say} (${t.facts.map((f) => "F" + f).join(", ")})`).join("\n") || "- nothing on file proves an edge; win on understanding the work and on a clear, specific plan"}\n\nConfirmed facts about Placetta (all that may be said of it):\n${factLines(facts)}\n\nWhat every section says the same way:\n${bid.brief!.agreed?.map((x) => `- ${x}`).join("\n") || "- nothing was settled"}\n\nThe proposal's sections:\n${parts.map((p) => `${p.n}. ${p.heading}: ${p.plan.message ?? ""}`).join("\n")}`;
   return { facts: new Map(facts.map((f) => [f.id, f.say])), docs, byId, about, request: requestNumbers(docs.flatMap((d) => d.pages)) };
 }
 type Common = Awaited<ReturnType<typeof common>>;
@@ -215,7 +215,7 @@ async function save(io: IO, bid: Bid, c: Common, p: Part, r: Record<string, unkn
   await must(io.db.from("rfp_parts").update({ body, state, review: { ...(p.review ?? { pct: 0, why: "", fix: [], unsupported: [] }), promises }, moved_at: new Date(io.now()).toISOString() }).eq("id", p.id));
 }
 /** The section as written, without a title of its own, and with the marks it may carry in the one form the code reads. */
-const tidy = (b: string) => b.replace(/\r/g, "").replace(/^\s*#{1,2} .*\n+/, "").replace(/\[\s*NEED:([^\]]*)\]\]?/g, (m, x) => m.startsWith("[[") ? m : `[[NEED:${x}]]`).replace(/ ?— ?/g, ", ").replace(/\n{3,}/g, "\n\n").trim();
+const tidy = (b: string) => b.replace(/\r/g, "").replace(/^\s*#{1,2} .*\n+/, "").replace(/\[+\s*NEED:([^\]]*)\]+/g, (_, x) => `[[NEED:${x}]]`).replace(/ ?— ?/g, ", ").replace(/\n{3,}/g, "\n\n").trim();
 
 async function writeStep(io: IO, bid: Bid): Promise<boolean> {
   const parts = await partsOf(io, bid.id), todo = parts.filter((p) => p.state === "planned"), now = todo.slice(0, WRITES), c = await common(io, bid, parts);
@@ -231,8 +231,8 @@ async function mark(io: IO, c: Common, p: Part): Promise<PartReview> {
   const its = mine(c, p), byN = new Map(its.map((x) => [x.n!, x]));
   const r = await io.ask({ stage: "check", size: "mid", system: `${P.CHECK}\n\n${c.about}`, tool: P.checkTool, max: 8000, effort: "medium", user: `${brief2(c, p)}\n\nThe section as it stands:\n${p.body}` });
   const body = p.body ?? "", k = squash(body.replace(FACT, "")), promises = p.review?.promises ?? [];
-  const said = arr<Record<string, unknown>>(r.unsupported).map((u) => ({ sentence: String(u.sentence ?? "").trim(), why: str(u.why, 300) })).filter((u) => u.sentence && k.includes(squash(u.sentence.replace(FACT, ""))));
-  const byRule = loose(body, c.facts, c.request, promises), unsupported = [...byRule, ...said.filter((u) => !byRule.some((b) => squash(b.sentence).includes(squash(u.sentence)) || squash(u.sentence).includes(squash(b.sentence))))];
+  const said = arr<Record<string, unknown>>(r.unsupported).map((u) => ({ sentence: String(u.sentence ?? "").trim(), why: str(u.why, 300) })).filter((u) => u.sentence && k.includes(squash(u.sentence.replace(FACT, ""))) && states(u.sentence));
+  const byRule = loose(body, c.facts, c.request, promises, p.plan.kind === "people"), unsupported = [...byRule, ...said.filter((u) => !byRule.some((b) => squash(b.sentence).includes(squash(u.sentence)) || squash(u.sentence).includes(squash(b.sentence))))];
   for (const x of arr<Record<string, unknown>>(r.items)) { const it = byN.get(Number(x.item)); if (it && ["yes", "partly", "no", "form"].includes(String(x.answered))) { byN.delete(it.n!); await must(io.db.from("rfp_items").update({ answered: x.answered, answered_why: str(x.why, 300) || null }).eq("id", it.id)); } }
   for (const it of byN.values()) await must(io.db.from("rfp_items").update({ answered: "no", answered_why: "The marker didn't find it." }).eq("id", it.id));
   return { pct: Math.max(0, Math.min(100, Math.round(Number(r.pct) || 0))), why: str(r.why, 500), fix: arr<string>(r.fix).map((x) => str(x, 400)).slice(0, 5), unsupported, promises };
@@ -252,7 +252,7 @@ async function fixStep(io: IO, bid: Bid): Promise<boolean> {
     let body = p.body ?? "", review = was;
     if (was.unsupported.length || open.length || was.pct < 85 || p.plan.kind === "asked") {
       const r = await io.ask({ stage: "fix", size: "large", system: `${P.FIX}\n\n${c.about}`, tool: P.writeTool, max: 9000, effort: "medium",
-        user: `${brief2(c, p)}\n\nThe request's own pages behind these requirements:\n${source(c, its, 18_000)}\n\nThe section as it stands${p.by_hand ? " (a person has edited it by hand)" : ""}:\n${body}\n\nThe marks:\n- Score: ${was.pct} of 100. ${was.why}\n${open.map((x) => `- Requirement ${x.n} is ${x.answered === "no" ? "not answered" : "only partly answered"}: ${x.answered_why ?? ""}`).join("\n")}\n${was.unsupported.map((u) => `- No source: "${u.sentence}" (${u.why})`).join("\n")}\n${was.fix.map((f) => `- ${f}`).join("\n")}\n\nRewrite section ${p.n}.` });
+        user: `${brief2(c, p)}\n\nThe request's own pages behind these requirements:\n${source(c, its, 18_000)}\n\nThe section as it stands${p.by_hand ? " (a person has edited it by hand)" : ""}:\n${body}\n\nThe marks:\n- Score: ${was.pct} of 100. ${was.why}\n${open.map((x) => `- Requirement ${x.n} is ${x.answered === "no" ? "not answered" : "only partly answered"}: ${x.answered_why ?? ""}`).join("\n")}\n${was.unsupported.map((u) => `- No source: "${u.sentence}" (${u.why})`).join("\n")}\n${was.fix.map((f) => `- ${f}`).join("\n")}\n\nIt has ${words(body)} words and may take ${p.words ?? 300}. Rewrite section ${p.n}.` });
       const next: Part = { ...p, body: tidy(String(r.body ?? "")), review: { ...was, promises: arr<string>(r.promises).map((x) => str(x, 500)) } };
       if (words(next.body!) > 15 || needs(next.body!).length) {
         const again = await mark(io, c, next);
@@ -263,8 +263,10 @@ async function fixStep(io: IO, bid: Bid): Promise<boolean> {
     }
     // what still has no source doesn't stay standing: the code makes it a gap, whatever any model thinks of it
     const bad = review.unsupported.map((u) => ({ ...u, sentence: asWritten(body, u.sentence) }));
-    body = gap(body, bad); const rest = loose(body, c.facts, c.request, review.promises); if (rest.length) body = gap(body, rest);
-    await must(io.db.from("rfp_parts").update({ body, review: { ...review, promises: review.promises.filter((x) => squash(body).includes(squash(x))) }, state: "done", moved_at: new Date(io.now()).toISOString() }).eq("id", p.id));
+    body = gap(body, bad); const rest = weigh(body, c.facts, c.request, review.promises, p.plan.kind === "people"); if (rest.bad.length) body = gap(body, rest.bad);
+    // every figure it puts forward for us goes on the list a person accepts, whether the writer called it a promise or not
+    const offered = [...new Set([...review.promises, ...rest.ahead.map((x) => x.replace(FACT, "").replace(NEED, "").replace(/^\s*\||\|\s*$/g, "").replace(/\s*\|\s*/g, ", ").replace(/^\s*[-*]\s+/, "").replace(/\s+/g, " ").trim())])];
+    await must(io.db.from("rfp_parts").update({ body, review: { ...review, promises: offered.filter((x) => squash(body).includes(squash(x))) }, state: "done", moved_at: new Date(io.now()).toISOString() }).eq("id", p.id));
   }));
   return todo.length > now.length;
 }
@@ -272,7 +274,7 @@ async function fixStep(io: IO, bid: Bid): Promise<boolean> {
 async function closeStep(io: IO, bid: Bid) {
   const parts = await partsOf(io, bid.id), brief = bid.brief!, criteria = (brief.criteria ?? []).filter((c) => !c.pass_fail);
   const r = await io.ask({ stage: "close", size: "mid", system: P.CLOSE, tool: P.closeTool, max: 9000, effort: "high", user: `${shape(brief)}\n${criteria.length ? "" : "\nNo criteria are published: score under Understanding, Approach, Experience, People, Price, 20 points each.\n"}\nThe proposal:\n\n${parts.map((p) => `# ${p.n}. ${p.heading}\n${(p.body ?? "").replace(FACT, "")}`).join("\n\n")}` });
-  const by = arr<Record<string, unknown>>(r.by).map((x) => { const c = criteria.find((y) => squash(y.name) === squash(String(x.name))), of = c?.points ?? (typeof x.of === "number" && x.of > 0 ? x.of : null), cap = of ?? 100, now = Math.max(0, Math.min(cap, Number(x.now) || 0)); return { name: str(x.name, 200), of, now, filled: Math.max(now, Math.min(cap, Number(x.filled) || 0)), why: str(x.why, 500), raise: str(x.raise, 500) }; });
+  const by = arr<Record<string, unknown>>(r.by).filter((x) => !(brief.criteria ?? []).some((y) => y.pass_fail && squash(y.name) === squash(String(x.name)))).filter((x, _, all) => !criteria.length || !all.some((y) => criteria.some((c) => squash(c.name) === squash(String(y.name)))) || criteria.some((c) => squash(c.name) === squash(String(x.name)))).map((x) => { const c = criteria.find((y) => squash(y.name) === squash(String(x.name))), of = c?.points ?? (typeof x.of === "number" && x.of > 0 ? x.of : null), cap = of ?? 100, now = Math.max(0, Math.min(cap, Number(x.now) || 0)); return { name: str(x.name, 200), of, now, filled: Math.max(now, Math.min(cap, Number(x.filled) || 0)), why: str(x.why, 500), raise: str(x.raise, 500) }; });
   const known = by.length > 0 && by.every((x) => x.of != null), sum = (f: (x: typeof by[number]) => number) => Math.round(by.reduce((n, x) => n + f(x), 0) * 10) / 10;
   const review: Review = { by, now: known ? sum((x) => x.now) : null, filled: known ? sum((x) => x.filled) : null, of: known ? sum((x) => x.of!) : null, clashes: arr<string>(r.clashes).map((x) => str(x, 400)).slice(0, 12), words: parts.reduce((n, p) => n + words(p.body ?? ""), 0), limit_words: brief.page_limit ? brief.page_limit * PAGE_WORDS : null };
   await must(io.db.from("rfp_bids").update({ review }).eq("id", bid.id));

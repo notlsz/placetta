@@ -44,6 +44,23 @@ export async function pdfText(bytes: Uint8Array, pages = 4): Promise<string> {
   return out.join("\n");
 }
 
+/** A long PDF, one page at a time: its words, or the page as a picture for one that has none (src/rfp/read.ts). */
+export async function pagesOf(bytes: Uint8Array): Promise<{ count: number; words: (n: number) => Promise<string>; jpeg: (n: number, width: number) => Promise<string>; close: () => void }> {
+  const m = await pdfjs(), task = m.getDocument({ data: bytes.slice(), ...OPEN }), doc = await task.promise;
+  return {
+    count: doc.numPages,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    words: async n => (await (await doc.getPage(n)).getTextContent()).items.map((i: any) => (i.str ?? "") + (i.hasEOL ? "\n" : "")).join(""),
+    jpeg: async (n, width) => {
+      const page = await doc.getPage(n), v = page.getViewport({ scale: width / page.getViewport({ scale: 1 }).width }), c = document.createElement("canvas");
+      c.width = Math.round(v.width); c.height = Math.round(v.height); const x = c.getContext("2d")!; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvas: c, canvasContext: x, viewport: v }).promise;
+      const url = c.toDataURL("image/jpeg", .8); c.width = c.height = 0; return url.slice(url.indexOf(",") + 1);
+    },
+    close: () => void Promise.resolve(task.destroy?.()).catch(() => undefined),
+  };
+}
+
 const toUrl = (c: HTMLCanvasElement) => new Promise<string>((ok, no) => c.toBlob(b => (b ? ok(URL.createObjectURL(b)) : no(new Error("no image"))), "image/png"));
 export type Picture = { url: string; w: number; h: number };
 

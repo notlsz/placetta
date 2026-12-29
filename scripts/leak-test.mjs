@@ -19,7 +19,7 @@ for (const r of roots) if (!existsSync(r)) { console.error(`test:leak: ${r}/ is 
 
 /* ------------------------------ what to look for ------------------------------ */
 
-const SERVER_ONLY_SOURCES = ["src/live.ts", "src/harness.ts", "src/serverRun.ts", "src/prompt/learned.ts", "src/filingPlaybooks/index.ts", "supabase/functions/agent/index.ts"];
+const SERVER_ONLY_SOURCES = ["src/live.ts", "src/harness.ts", "src/serverRun.ts", "src/prompt/learned.ts", "src/filingPlaybooks/index.ts", "supabase/functions/agent/index.ts", "supabase/functions/rfp/prompts.ts"];
 /** Prose that may legitimately appear in both: shown to the person by the app itself (kept short and listed). */
 const SHARED_PROSE = [
   /^I ran out of steps before finishing everything/,

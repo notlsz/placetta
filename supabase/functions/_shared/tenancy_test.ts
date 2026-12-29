@@ -11,6 +11,8 @@ const fns = [...Deno.readDirSync(root)].filter((d) => d.isDirectory && !d.name.s
 
 /** How each function knows who is calling. A new function must be added here, with its proof. */
 const PROOF: Record<string, RegExp[]> = {
+  // internal: a signed-in person's session, then whether that account was let in by name; the worker's step by the monitor key
+  "rfp": [/auth\.getUser\(jwt\)/, /rpc\("rfp_standing", \{ p_uid: uid, p_aal: aal \}\)/, /if \(standing !== "in"\) return json\(403/, /monitor_key_ok/],
   // a signed-in person's session, then their role in the workspace
   "agent": [/auth\.getUser\(/, /accessFor\(ws, user, jwt\)/],
   "agent-run": [/auth\.getUser\(/, /accessRpc\(admin, ws, user\.id, jwt\)/, /monitor_key_ok|monitorKeyOk/],

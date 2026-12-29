@@ -166,6 +166,14 @@ const ACTIONS: Record<string, (b: Body, who: Who) => Promise<unknown>> = {
     await ok(admin.from("rfp_parts").update({ state: "checked", review: { ...was, pct: 0, ...(note ? { why: note, fix: [note, ...((was.fix as string[] | undefined) ?? [])].slice(0, 6) } : {}) } }).eq("id", p.id));
     return start(x.id, "fix");
   },
+  /** Sections that say a thing two ways: the earlier one stands, and the later ones are written again to agree with it. */
+  async agree(b) {
+    const x = still(await one(bidId(b))), clashes = ((x as unknown as { review: { clashes?: string[] } | null }).review?.clashes ?? []), parts = await ok<{ id: number; n: number; heading: string; review: Body | null; body: string | null }[]>(admin.from("rfp_parts").select("id, n, heading, review, body").eq("bid_id", x.id).order("n")), notes = new Map<number, string[]>();
+    for (const c of clashes) { const named = parts.filter((p) => c.toLowerCase().includes(p.heading.replace(/^\d+(\.\d+)*[.)]?\s+/, "").toLowerCase())); for (const p of named.slice(1)) notes.set(p.id, [...(notes.get(p.id) ?? []), `${c} Section ${named[0].n} stands: change this section to agree with it.`]); }
+    if (!notes.size) throw new No(409, "none", "I couldn't tell which sections those are. Use Rewrite on the one to change.");
+    for (const p of parts) { const n = notes.get(p.id); if (n) await ok(admin.from("rfp_parts").update({ state: "checked", review: { ...(p.review ?? { unsupported: [], promises: [] }), pct: 0, why: "It disagrees with another section.", fix: n.slice(0, 6) } }).eq("id", p.id)); }
+    return start(x.id, "fix");
+  },
   async save(b) { const x = still(await one(bidId(b))), p = await partOf(b), body = text(b.body, 60_000).trim(); if (p.bid_id !== x.id || !body) throw new No(400, "bad_request", "There is nothing to save."); await ok(admin.from("rfp_parts").update({ body, by_hand: true, state: "written", moved_at: new Date().toISOString() }).eq("id", p.id)); return { saved: true }; },
   /** Mark what was changed by hand, and score the whole again. */
   async mark(b) { return start(still(await one(bidId(b))).id, "check"); },
