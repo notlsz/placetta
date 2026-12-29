@@ -1765,7 +1765,7 @@ ${SECTORS.map(sc => ({ sc, hs: bizHubs.filter(x => x.b.sector === sc.id) })).fil
 <section class="wrap block" id="by-state"><h2 class="sec">${l === "zh" ? "按美国州" : "By US state"}</h2><ul class="qgrid">${STATE_HUBS.map(c => `<li><a href="${statePath(c, l)}">${esc(US_STATES[c][l])}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="compare"><h2 class="sec">${esc(COMPARE_HUB[l])}</h2><ul class="qgrid">${[...BEST.map(b => [b.slug, b.title[l]]), ...VS_ONE.map(v => [v.slug, v.title[l]]), ...VS_BIZ_OK.map(s => { const bz = guides.find(g => g.biz.slug === s)!.biz; return [`ways-to-license-${an(s)}-${s}`, l === "zh" ? `开${bz.name.zh}办理执照的四种方式` : `${bz.plural.en}: four ways to get licensed`]; })].map(([s, n]) => `<li><a href="${bestPath(s, l)}">${esc(n)}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="answers"><h2 class="sec">${UI.answers[l]}</h2><ul class="qgrid">${ANSWERS.map(a => `<li data-f="${esc((a.q.en + " " + a.q.zh).toLowerCase())}"><a href="${answerPath(a.slug, l)}">${esc(a.q[l])}</a></li>`).join("")}</ul></section>
-<section class="wrap block" id="languages"><h2 class="sec">${l === "zh" ? "其他语言：企业进入美国" : "In other languages: entering the US"}</h2><ul class="qgrid">${WORLD_LANGS.map(x => `<li><a href="${worldHub(x.code)}" hreflang="${x.code}" lang="${x.code}">${esc(x.ui.name)}: ${esc(x.ui.hubTitle)}</a></li>`).join("")}</ul></section>
+<section class="wrap block" id="languages"><h2 class="sec">${l === "zh" ? "其他语言：企业进入美国" : "In other languages: entering the US"}</h2><ul class="qgrid">${WORLD_LANGS.map(x => `<li><a href="${worldHub(x.code)}" hreflang="${x.code}" lang="${x.code}">${esc(x.ui.name)}: ${esc(x.ui.hubTitle)}</a></li>`).join("")}<li><a href="/guides/mx/licencia-de-funcionamiento-restaurante-cdmx.html" hreflang="es-MX" lang="es-MX">Licencia de funcionamiento para un restaurante en la CDMX</a></li><li><a href="/guides/pt/brasil/licenca-de-funcionamento-restaurante-sao-paulo.html" hreflang="pt-BR" lang="pt-BR">Licença de funcionamento para restaurante em São Paulo</a></li><li><a href="/guides/zh/world/sao-paulo-restaurant-licenses.html" hreflang="zh-CN" lang="zh-CN">在巴西圣保罗开餐厅需要哪些执照</a></li></ul></section>
 <section class="wrap block" id="forms"><h2 class="sec">${UI.forms[l]}</h2>
 ${agencies.map(w => { const fs = FORMS.filter(f => where(f, l) === w); return `<details class="fgroup"${w === (l === "zh" ? "美国联邦" : "US federal") ? " open" : ""}><summary><b>${esc(w)}</b><span>${fs.length}</span></summary><ul class="fgrid">${fs.map(f => `<li data-f="${esc((f.form + " " + f.title.en + " " + f.title.zh + " " + f.agency.en + " " + f.agency.zh).toLowerCase())}"><a href="${formPath(f, l)}"><b>${esc(f.form)}</b><span>${esc(t(f.title, l))}</span></a></li>`).join("")}</ul></details>`; }).join("")}
 </section>`;
@@ -1930,6 +1930,138 @@ ${[...(en.source ? [en.source] : []), ...(en.sources ?? [])].filter(x => new URL
       hasPart: WORLD_TOPICS.map(x => ({ "@type": "Article", name: x.t[l].q, url: ORIGIN + worldPath(l, x.t[l].slug) })) }] }));
   urls.push({ path: hubPath, alt: "/guides/", type: "world" }); worldUrls.push({ path: hubPath, alts: hubAlts });
 }
+
+/* ------------------------------------------------------------ local-language pages for markets competitors overlook
+   The founder, 2026-12-29: "add us to ... countries our competitors arent pushing" and "we will offer in native language
+   and localization for each region". The ranked pick is /mnt/project-files/seo/overlooked-markets.md. Each page is
+   written for how people there search, in their language and currency, and every fact is one an official government page
+   states (read 2026-12-29, linked on the page). Placetta is said to do something in a country only where the live site
+   or product supports it: Mexico City has full city guides; São Paulo has none yet, so its pages offer the plan and claim
+   no filing. */
+type LocalRow = { name: string; agency: string; fee: string; how: string; url: string };
+type Local = { path: string; lang: string; og: string; title: string; desc: string; answer: string; tableH: string; cols: [string, string, string, string]; rows: LocalRow[]; secs: [string, string][]; faq: [string, string][]; alts: [string, string][]; ui: { skip: string; updated: string; sources: string; checked: string; fine: string; cvHead: string; cvBody: string; plan: string; home: string; guides: string; crumbs: string; related: string; links: [string, string][] } };
+const LOCAL: Local[] = [
+  { path: "/guides/mx/licencia-de-funcionamiento-restaurante-cdmx.html", lang: "es-MX", og: "es_MX",
+    title: "Licencia de funcionamiento para un restaurante en la CDMX: qué trámites pide la ley",
+    desc: "Qué necesita un restaurante para abrir en la Ciudad de México: aviso en SIAPEM, uso de suelo, protección civil, visto bueno y aviso sanitario, con la fuente oficial de cada uno.",
+    answer: "En la Ciudad de México no existe una sola \"licencia de funcionamiento\". Un restaurante presenta un aviso ante SEDECO en el sistema SIAPEM, con su Certificado Único de Zonificación de Uso del Suelo, y además el aviso de funcionamiento sanitario. Con más de 50 personas de aforo pide además un visto bueno de seguridad y operación, y con más de 100 personas y 250 m², un programa interno de protección civil.",
+    tableH: "Los trámites de un restaurante en la CDMX", cols: ["Trámite", "Dependencia", "Costo", "Cómo se presenta"],
+    rows: [
+      { name: "Aviso de funcionamiento del establecimiento mercantil (impacto vecinal o bajo impacto)", agency: "SEDECO", fee: "Aviso de bajo impacto: gratuito, según la guía de SEDECO", how: "En línea, en SIAPEM (Sistema Electrónico de Avisos y Permisos de Establecimientos Mercantiles)", url: "https://www.sedeco.cdmx.gob.mx/storage/app/media/uploaded-files/Apertura%20de%20Negocios.pdf" },
+      { name: "Certificado Único de Zonificación de Uso del Suelo", agency: "SEDUVI", fee: "Derechos según el Código Fiscal de la CDMX", how: "Se exige antes del aviso (Ley de Establecimientos Mercantiles, art. 31, fr. VII)", url: "https://www.sedeco.cdmx.gob.mx/storage/app/media/uploaded-files/Apertura%20de%20Negocios.pdf" },
+      { name: "Programa Interno de Protección Civil (más de 100 personas y más de 250 m²)", agency: "Alcaldía; lo revisa y registra la SGIRPC", fee: "Honorarios del tercero acreditado, variables", how: "Autodiagnóstico y tercero acreditado; hasta 120 días después de la apertura", url: "https://proteccioncivil.cdmx.gob.mx/storage/app/uploads/public/69e/7fd/038/69e7fd038c02d973911840.pdf" },
+      { name: "Visto Bueno de Seguridad y Operación (aforo de más de 50 personas)", agency: "Ventanilla Única de la alcaldía", fee: "Gratuito, según la guía de SEDECO", how: "En ventanilla", url: "https://www.sedeco.cdmx.gob.mx/storage/app/media/uploaded-files/Apertura%20de%20Negocios.pdf" },
+      { name: "Aviso de funcionamiento sanitario o licencia sanitaria (solo uno de los dos)", agency: "Secretaría de Salud de la CDMX (AGEPSA) y COFEPRIS", fee: "Gratuito en línea, según AGEPSA", how: "En línea", url: "https://agepsa.cdmx.gob.mx/storage/app/uploads/public/67b/7ad/72f/67b7ad72f21bb445765795.pdf" }],
+    secs: [
+      ["¿Mi restaurante es de impacto vecinal o de bajo impacto?", "La Ley de Establecimientos Mercantiles de la Ciudad de México lista los restaurantes como de impacto vecinal (art. 19, fr. II) y la venta de alimentos preparados como de bajo impacto (art. 35, fr. XIII). En ambos casos se presenta un aviso, no un permiso, según el texto de la ley actualizado al 21 de agosto de 2026. Una guía anterior de SEDECO llama \"solicitud de permiso\" al trámite de impacto vecinal; si tu local vende alcohol o tiene otro giro, confirma en SIAPEM cuál te toca."],
+      ["¿Qué pide el aviso de un restaurante de impacto vecinal?", "Entre otros requisitos, el artículo 31 de la ley pide el Certificado Único de Zonificación de Uso del Suelo y el comprobante de pago de los derechos que correspondan (fr. XII)."],
+      ["¿Cuándo necesito protección civil?", "La ley exige el Programa Interno de Protección Civil cuando el local recibe a más de 100 personas y mide más de 250 m² (art. 10, fr. X). Lo elabora un tercero acreditado y se presenta hasta 120 días después de abrir, según la guía de SEDECO."]],
+    faq: [["¿Cuánto cuesta la licencia de funcionamiento de un restaurante en la CDMX?", "El aviso de bajo impacto en SIAPEM es gratuito según la guía de SEDECO, y el aviso sanitario es gratuito en línea según AGEPSA. El uso de suelo paga derechos según el Código Fiscal, y el programa de protección civil, cuando aplica, los honorarios del tercero acreditado."],
+      ["¿Una empresa extranjera puede abrir un restaurante en la CDMX?", "Sí. Primero necesita su sociedad y su RFC en México, y luego los mismos trámites del local que cualquier restaurante."]],
+    alts: [["es-MX", "/guides/mx/licencia-de-funcionamiento-restaurante-cdmx.html"]],
+    ui: { skip: "Ir al contenido", updated: "Actualizado", sources: "Fuentes: páginas oficiales del gobierno", checked: "Fuentes verificadas el 29 de diciembre de 2026", fine: "Información general, no asesoría legal. Cada dato viene de una página oficial; los requisitos cambian, así que confírmalos en la página de la dependencia antes de presentar. Investigación dirigida por Elizabeth von der Leyen, Head of Global Research de Placetta.", cvHead: "Tu lista de trámites para tu dirección", cvBody: "Placetta reúne todos los trámites que necesita tu local, llena los formularios oficiales con tus datos, anota los plazos y te lo presenta todo para que lo apruebes.", plan: "Obtener mi plan", home: "Inicio", guides: "Guías", crumbs: "Ruta de navegación", related: "Guías relacionadas",
+      links: [["/guides/mexico-city/restaurant.html", "Guía de la Ciudad de México en inglés (Restaurants in Mexico City)"], ["/guides/es/", "Guía de Estados Unidos en español"]] } },
+  { path: "/guides/pt/brasil/licenca-de-funcionamento-restaurante-sao-paulo.html", lang: "pt-BR", og: "pt_BR",
+    title: "Licença de funcionamento para restaurante em São Paulo: viabilidade, CCM, alvará e vigilância sanitária",
+    desc: "O que um restaurante precisa para abrir na cidade de São Paulo: viabilidade, inscrição no CCM, Auto de Licença de Funcionamento e licença sanitária, com a fonte oficial de cada etapa.",
+    answer: "Na cidade de São Paulo, um restaurante abre pelo Empreenda Fácil e pela REDESIM: consulta de viabilidade do endereço, inscrição municipal no CCM, Auto de Licença de Funcionamento com o Certificado de Licenciamento Integrado e licença sanitária. A licença sanitária não depende de pagamento de taxas, segundo a portaria da Saúde; a TFE é cobrada à parte.",
+    tableH: "As etapas de um restaurante em São Paulo", cols: ["Etapa", "Órgão", "Custo", "Como se faz"],
+    rows: [
+      { name: "Consulta de viabilidade (endereço e risco)", agency: "Prefeitura de São Paulo, Empreenda Fácil", fee: "Não informado na página", how: "VRE | REDESIM, \"Nova Viabilidade\"", url: "https://empreendafacil.prefeitura.sp.gov.br/arquivos/2021/servico-3/primeiraetapa.pdf" },
+      { name: "Inscrição municipal (CCM)", agency: "Secretaria Municipal da Fazenda", fee: "Não informado na página", how: "Empreenda Fácil, ou requerimento de inscrição no CCM pela internet", url: "https://prefeitura.sp.gov.br/fazenda/servicos/ccm" },
+      { name: "Auto de Licença de Funcionamento (ALF), com o Certificado de Licenciamento Integrado (CLI)", agency: "Prefeitura; subprefeitura para atividades de alto risco", fee: "Não informado na página", how: "VRE | REDESIM, \"Novo Licenciamento\", depois \"Emitir CLI\" (risco médio)", url: "https://empreendafacil.prefeitura.sp.gov.br/arquivos/2021/servico-3/terceiraetapa.pdf" },
+      { name: "Licença de Funcionamento Sanitária (número CMVS)", agency: "Vigilância sanitária municipal, coordenada pela Covisa; UVIS no alto risco", fee: "Não condicionada ao pagamento de taxas (art. 40 da portaria)", how: "Portal Integrador Estadual; no risco médio, o CLI equivale à licença sanitária", url: "https://prefeitura.sp.gov.br/documents/d/saude/portaria-266_25_completa_rev-11_-22062026-1-pdf" },
+      { name: "TFE, Taxa de Fiscalização de Estabelecimentos", agency: "Secretaria Municipal da Fazenda", fee: "Conforme a tabela por CNAE", how: "Pagamento por DAMSP", url: "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/taxas/index.php?p=2540" }],
+    secs: [
+      ["Quanto tempo leva para abrir uma empresa em São Paulo?", "A Prefeitura informou em 24 de novembro de 2025 que o Empreenda Fácil reduziu a abertura de empresas \"de 100 dias para 22 horas\". O prazo do restaurante depende ainda do risco da atividade e das vistorias."],
+      ["Restaurante de risco médio precisa ir à UVIS?", "Segundo a portaria da Saúde, no risco médio o CLI emitido no licenciamento equivale à Licença de Funcionamento Sanitária; no alto risco, a licença é tratada na UVIS. Confira o risco do seu CNAE na consulta de viabilidade."]],
+    faq: [["Uma empresa estrangeira pode abrir um restaurante em São Paulo?", "Sim. Ela precisa primeiro da empresa brasileira e do CNPJ, e depois das mesmas etapas municipais de qualquer restaurante."],
+      ["A licença sanitária tem taxa?", "Não. O art. 40 da portaria diz que a licença não está condicionada ao pagamento de taxas ou emolumentos. A TFE, da Fazenda, é uma taxa separada."]],
+    alts: [["pt-BR", "/guides/pt/brasil/licenca-de-funcionamento-restaurante-sao-paulo.html"], ["zh-CN", "/guides/zh/world/sao-paulo-restaurant-licenses.html"]],
+    ui: { skip: "Ir para o conteúdo", updated: "Atualizado", sources: "Fontes: páginas oficiais do governo", checked: "Fontes verificadas em 29 de dezembro de 2026", fine: "Informação geral, não é aconselhamento jurídico. Cada dado vem de uma página oficial; as exigências mudam, então confirme na página do órgão antes de protocolar. Pesquisa coordenada por Elizabeth von der Leyen, Head of Global Research da Placetta.", cvHead: "A lista de etapas para o seu endereço", cvBody: "Diga o endereço e o tipo de negócio, e a Placetta monta a lista de etapas, na ordem, a partir das páginas oficiais.", plan: "Receber minha lista", home: "Início", guides: "Guias", crumbs: "Navegação", related: "Leia também",
+      links: [["/guides/", "Placetta license guides (English)"]] } },
+  { path: "/guides/zh/world/sao-paulo-restaurant-licenses.html", lang: "zh-CN", og: "zh_CN",
+    title: "在巴西圣保罗开餐厅需要哪些执照：可行性查询、CCM、营业许可和卫生许可",
+    desc: "中国餐饮品牌在圣保罗市开店的市政步骤：地址可行性查询、市政登记 CCM、营业许可 ALF 和卫生许可，每一步附市政府官方来源。",
+    answer: "在巴西圣保罗市开餐厅，通过市政府的 Empreenda Fácil 和 REDESIM 系统办理：先查询地址可行性，再办理市政登记（CCM），然后取得附综合许可证书（CLI）的营业许可（ALF）和卫生许可。根据卫生部门条例，卫生许可不以缴费为条件；机构检查费（TFE）另行缴纳。",
+    tableH: "圣保罗餐厅的办理步骤", cols: ["步骤", "机构", "费用", "办理方式"],
+    rows: [
+      { name: "地址可行性查询（地址与风险等级）", agency: "圣保罗市政府 Empreenda Fácil", fee: "页面未注明", how: "VRE | REDESIM 的 \"Nova Viabilidade\"", url: "https://empreendafacil.prefeitura.sp.gov.br/arquivos/2021/servico-3/primeiraetapa.pdf" },
+      { name: "市政登记（CCM）", agency: "市财政局", fee: "页面未注明", how: "Empreenda Fácil，或在网上提交 CCM 登记申请", url: "https://prefeitura.sp.gov.br/fazenda/servicos/ccm" },
+      { name: "营业许可（ALF），附综合许可证书（CLI）", agency: "市政府；高风险业务由区政府办理", fee: "页面未注明", how: "VRE | REDESIM 的 \"Novo Licenciamento\"，再\"Emitir CLI\"（中风险）", url: "https://empreendafacil.prefeitura.sp.gov.br/arquivos/2021/servico-3/terceiraetapa.pdf" },
+      { name: "卫生营业许可（CMVS 编号）", agency: "市卫生监督系统，由 Covisa 协调；高风险在 UVIS", fee: "不以缴费为条件（条例第 40 条）", how: "州级综合门户；中风险时 CLI 等同于卫生许可", url: "https://prefeitura.sp.gov.br/documents/d/saude/portaria-266_25_completa_rev-11_-22062026-1-pdf" },
+      { name: "机构检查费（TFE）", agency: "市财政局", fee: "按 CNAE 行业表收取", how: "通过 DAMSP 缴费单缴纳", url: "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/taxas/index.php?p=2540" }],
+    secs: [["在圣保罗开公司要多久？", "圣保罗市政府在 2025 年 11 月 24 日表示，Empreenda Fácil 把开办企业的时间\"从 100 天缩短到 22 小时\"。餐厅的实际时间还取决于业务风险等级和现场检查。"]],
+    faq: [["中国公司可以在圣保罗开餐厅吗？", "可以。需要先成立巴西公司并取得 CNPJ（企业税号），再办理和其他餐厅相同的市政步骤。"]],
+    alts: [["pt-BR", "/guides/pt/brasil/licenca-de-funcionamento-restaurante-sao-paulo.html"], ["zh-CN", "/guides/zh/world/sao-paulo-restaurant-licenses.html"]],
+    ui: { skip: "跳到正文", updated: "更新于", sources: "来源：政府官方页面", checked: "来源核对于 2026 年 12 月 29 日", fine: "这是一般信息，不是法律意见。每项事实都来自政府官方页面；要求可能变化，办理前请以机构官网为准。研究由快哉全球研究负责人 Elizabeth von der Leyen 领导。", cvHead: "按您的地址获取办理清单", cvBody: "告诉我们地址和业务类型，快哉根据官方页面，按顺序列出每一步。", plan: "获取我的清单", home: "首页", guides: "指南", crumbs: "导航", related: "延伸阅读",
+      links: [["/guides/zh/", "快哉开店许可指南"]] } },
+];
+function localPage(x: Local) {
+  const url = ORIGIN + x.path, zh = x.lang.startsWith("zh");
+  const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [[x.ui.home, "/"], [x.ui.guides, zh ? "/guides/zh/" : "/guides/"], [x.title, x.path]].map(([name, p], i) => ({ "@type": "ListItem", position: i + 1, name, item: ORIGIN + p })) };
+  const art = { "@context": "https://schema.org", "@type": "Article", "@id": url + "#article", headline: x.title.slice(0, 110), name: x.title, description: x.answer, inLanguage: x.lang, url, mainEntityOfPage: url, isPartOf: { "@id": SITE_ID }, datePublished: PUBLISHED, dateModified: TODAY, author: PUB, publisher: PUB, image: ORIGIN + "/guides/og.png",
+    editor: { "@type": "Person", "@id": ORIGIN + "/editorial.html#research-lead", name: "Elizabeth von der Leyen", jobTitle: "Head of Global Research", worksFor: { "@id": ORIGIN + "/#organization" } }, citation: [...new Set(x.rows.map(r => r.url))].map(u => ({ "@type": "CreativeWork", url: u })) };
+  const faq = { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: x.lang, mainEntity: x.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
+  const body = `<header class="hero wrap"><h1>${esc(x.title)}</h1><p class="dek">${esc(x.answer)}</p><p class="meta"><span>${esc(x.ui.sources)}</span><span>${esc(x.ui.checked)}</span></p></header>
+<div class="cols wrap"><div class="main">
+<section><h2>${esc(x.tableH)}</h2><div class="tscroll"><table class="lines"><thead><tr>${x.cols.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>
+${x.rows.map(r => `<tr><th scope="row"><a href="${esc(r.url)}" rel="noopener">${esc(r.name)}</a></th><td>${esc(r.agency)}</td><td>${esc(r.fee)}</td><td>${esc(r.how)}</td></tr>`).join("\n")}
+</tbody></table></div></section>
+${x.secs.map(([h, p]) => `<section><h2>${esc(h)}</h2><p>${esc(p)}</p></section>`).join("\n")}
+<section class="faqs"><h2>${zh ? "常见问题" : x.lang.startsWith("pt") ? "Perguntas frequentes" : "Preguntas frecuentes"}</h2>${x.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}</section>
+<section class="more"><h2>${esc(x.ui.related)}</h2><ul class="links">${x.ui.links.map(([h, n]) => `<li><a href="${h}">${esc(n)}</a></li>`).join("")}</ul></section>
+<p class="fine">${esc(x.ui.fine)} <a href="/editorial.html">${zh ? "我们如何核对来源" : "Editorial"}</a></p>
+</div></div>`;
+  const html = `<!doctype html>
+<html lang="${x.lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(clipTitle(x.title))} | Placetta</title>
+<meta name="description" content="${esc(x.desc)}">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="${url}">
+${x.alts.map(([h, p]) => `<link rel="alternate" hreflang="${h}" href="${ORIGIN}${p}">`).join("\n")}
+<link rel="alternate" hreflang="x-default" href="${ORIGIN}${x.alts[0][1]}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${esc(x.title)}">
+<meta property="og:description" content="${esc(x.desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${ORIGIN}/guides/og.png">
+<meta property="og:site_name" content="Placetta">
+<meta property="og:locale" content="${x.og}">
+<meta property="article:modified_time" content="${TODAY}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(x.title)}">
+<meta name="twitter:description" content="${esc(x.desc)}">
+<meta name="twitter:image" content="${ORIGIN}/guides/og.png">
+${FAVICON}
+<link rel="stylesheet" href="${zh ? FONTS_ZH : FONTS}">
+<link rel="stylesheet" href="/guides/guides.css">
+${[crumbs, art, faq].map(ldTag).join("\n")}
+<script src="/guides/guides.js" defer></script>
+</head>
+<body class="pg-answer pg-world">
+<a class="skip" role="link" tabindex="0" data-to="main">${esc(x.ui.skip)}</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
+  <a class="btn" href="/app/" data-plan="" data-track="nav_cta">${esc(x.ui.plan)}</a>
+</div></header>
+<main id="main">
+<nav class="crumbs wrap" aria-label="${esc(x.ui.crumbs)}"><ol><li><a href="/">${esc(x.ui.home)}</a></li><li><a href="${zh ? "/guides/zh/" : "/guides/"}">${esc(x.ui.guides)}</a></li><li aria-current="page">${esc(x.title)}</li></ol></nav>
+${body}
+<section class="convert" id="get-plan"><div class="wrap"><div class="cv-copy"><h2>${esc(x.ui.cvHead)}</h2><p>${esc(x.ui.cvBody)}</p></div><p><a class="btn big" href="/app/" data-plan="" data-track="local_plan">${esc(x.ui.plan)}</a></p></div></section>
+</main>
+<footer class="foot"><div class="wrap"><small>© 2026 Placetta</small></div></footer>
+</body>
+</html>
+`;
+  write(x.path, html);
+  urls.push({ path: x.path, alt: x.alts.find(([, p]) => p !== x.path)?.[1] ?? x.path, type: "world" });
+  worldUrls.push({ path: x.path, alts: x.alts });
+}
+for (const x of LOCAL) localPage(x);
 
 /* ------------------------------------------------------------ assets, data and the files engines read */
 
