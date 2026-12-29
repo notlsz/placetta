@@ -311,10 +311,12 @@ export type VisitNeed = { answer: Answer<NeedRoute & { opt?: VisaOption }>; say:
 /** "a US visa", "my green card", "申根签证": a visa the traveler already has, when the question also names somewhere to go. Any but the
  *  United States' has to be said to be had ("I have a Chinese passport and a Schengen visa"): "a Japanese visa and a Korean visa"
  *  is somebody asking for two. What is needed, got or applied for is never had. */
-const visaOf = (en: string, zh: string) => new RegExp(`\\b(?:an?\\s+|my\\s+)?(?:valid\\s+)?(?:multiple[- ]entry\\s+)?(?:${en})\\s+(?:(?:tourist|visitor|student|work|multiple[- ]entry|b1\\/?b2|f-?1|h-?1b|l-?1|j-?1|o-?1)\\s+)?visas?\\b|${zh}`, "gi"), ZH_KIND = "的?(?:有效|旅游|旅遊|商务|商務|学生|學生|工作|多次)?[签簽][证證]";
+const ZH_PLACE = "(?:美[国國]|申根|欧盟|歐盟|英[国國]|加拿大|日本|澳大利[亚亞]|澳洲|爱尔兰|愛爾蘭|[韩韓][国國])", EN_PLACE = "(?:u\\.?s\\.?(?:a\\.?)?|american|schengen|eu|european|u\\.?k\\.?|british|canadian|japanese|australian|irish|korean)";
+// "a US or Schengen visa", "美国或申根签证" name two
+const visaOf = (en: string, zh: string) => new RegExp(`\\b(?:an?\\s+|my\\s+)?(?:valid\\s+)?(?:multiple[- ]entry\\s+)?(?:${en})\\s+(?:(?:tourist|visitor|student|work|multiple[- ]entry|b1\\/?b2|f-?1|h-?1b|l-?1|j-?1|o-?1)\\s+)?visas?\\b|\\b(?:an?\\s+|my\\s+)?(?:valid\\s+)?(?:${en})\\s*(?:or|nor|/)\\s*(?=${EN_PLACE}\\s+visas?\\b)|${zh}`, "gi"), ZH_KIND = "的?(?:有效|旅游|旅遊|商务|商務|学生|學生|工作|多次)?[签簽][证證]";
 const HELD_SAID: [VisaHeld, RegExp][] = [
-  ["US", visaOf("u\\.?s\\.?(?:a\\.?)?|united states|american", `\\bgreen[ -]?cards?\\b|美[国國]${ZH_KIND}|美[签簽]|[绿綠]卡`)],
-  ["SCH", visaOf("schengen|eu|european", `(?:申根|欧盟|歐盟)(?:国家|國家)?${ZH_KIND}|申根[签簽]`)],
+  ["US", visaOf("u\\.?s\\.?(?:a\\.?)?|united states|american", `\\bgreen[ -]?cards?\\b|美[国國]${ZH_KIND}|美[国國](?:或者?|、)(?=${ZH_PLACE}${ZH_KIND})|美[签簽]|[绿綠]卡`)],
+  ["SCH", visaOf("schengen|eu|european", `(?:申根|欧盟|歐盟)(?:国家|國家)?${ZH_KIND}|申根(?:或者?|、)(?=${ZH_PLACE}${ZH_KIND})|申根[签簽]`)],
   ["GB", visaOf("u\\.?k\\.?|british|united kingdom", `英[国國]${ZH_KIND}|英[签簽]`)],
   ["CA", visaOf("canadian|canada", `加拿大${ZH_KIND}|加[签簽]`)],
   ["JP", visaOf("japanese|japan", `日本${ZH_KIND}|日[签簽]`)],
@@ -322,10 +324,56 @@ const HELD_SAID: [VisaHeld, RegExp][] = [
   ["IE", visaOf("irish|ireland", `(?:爱尔兰|愛爾蘭)${ZH_KIND}`)],
 ];
 const HAD = /\b(?:have|has|hold|holds|holding|got|with|on)\b[^.?!]{0,60}$|[有持拿][^。？！?!]{0,12}$/i, SOUGHT = /\b(?:needs?|get|getting|appl(?:y|ying)(?:\s+for)?|requires?|want)\s*$|(?:需要|要|办|辦|办理|辦理|申请|申請|用)$/i;
-function hadIn(q: string): { has: VisaHeld[]; rest: string } {
-  const has: VisaHeld[] = []; let rest = q;
-  for (const [v, re] of HELD_SAID) rest = rest.replace(re, (m: string, at: number, all: string) => { const before = all.slice(0, at); if (SOUGHT.test(before) || (v !== "US" && !HAD.test(before))) return m; if (!has.includes(v)) has.push(v); return " "; });
-  return { has, rest };
+/* A visa named is not a visa had (2026-12-25, bug hunt): "I don't have a US visa", "my US visa was refused" and "没有美国签证" were
+   told theirs takes the place of Mexico's. What stands right before it and right after it says which. */
+const EN_FROM = `${EN_PLACE}(?:\\s+visas?)?\\s*(?:,\\s*)?(?:or|nor|and|,|/)`;
+const FILL_EN = `(?:(?:a|an|any|my|the|our|me|us|him|her|them|on|valid|current|either|such|even|yet|ever|longer|actually|currently|multiple[- ]entry|\\d+[- ]years?|b1\\/?b2|tourist|visitor|to|for|have|having|had|has|hold|holding|got|get|gotten|getting|own|carry|possess|receive[sd]?|one|of|${EN_FROM})\\s+){0,6}`;
+const NONE_BEFORE = new RegExp(`(?:\\b(?:no|not|never|nor|neither|without|lack(?:s|ing)?|refused|denied|rejected)|n['’]t|\\b(?:do|does|did|ca|wo|is|was|has|have|had|are|were|would|could)nt)\\s+${FILL_EN}$|\\b(?:none|nobody|no one)\\b[^.?!,;]{0,30}$`, "i");
+const OPEN_BEFORE = new RegExp(`\\b(?:expired|lapsed|revoked|cancell?ed|old|previous|former|overstayed|pending|appl(?:y|ied|ies|ying)|waiting|wait|need(?:s|ed)?|want(?:s|ed)?|planning|hoping|going to|trying|used to|(?:was|were) on|lost|renew(?:ing)?|get|getting|(?<!(?:have|has|['’]ve|['’]s)\\s)had|application|interview|appointment)\\s+${FILL_EN}$`, "i");
+// "I have a US visa. It expired last year": the next sentence is still about it
+const AFTER = "^(?:\\s+stamp)?[\\s,(]*(?:[.;]\\s*(?=(?:it|but|that|they)\\b))?(?:(?:from|of|issued in)\\s+\\d{4}\\s+)?";
+const NONE_AFTER = new RegExp(`${AFTER}(?:(?:that|which|it|but|has|have|had|got|get|gets|is|was|were|just|already|recently|been|application|request|interview)\\s+)*(?:refused|denied|rejected|refusal|denial|rejection|revoked|cancell?ed)\\b|^\\s*[:?]\\s*no\\b(?!\\s+\\w)`, "i");
+const OPEN_AFTER = new RegExp(`${AFTER}(?:(?:(?:that|which|it|but|and|has|have|had|is|was|just|already|recently|since|been|it['’]s|still|now)\\s+)*(?:expired|lapsed|ran out|lost|stolen|invalid|void|pending|in process|processing|under review|application|interview|appointment|no longer (?:valid|good))\\b|(?:(?:it|but|that|which)\\s+)*(?:is|was|has|does|did)(?:n['’]?t| not)\\s+(?:(?:yet|been|currently|even|actually)\\s+)*(?:valid|approved|issued|ready|arrived|come|granted|current)\\b)`, "i");
+const NONE_BEFORE_ZH = new RegExp(`(?:没有?|沒有?|[無无]|未|不(?:持有?|具有?|拥有|擁有))(?:持有?|拥有|擁有|拿到|取得|获得|獲得|办过|辦過|办|辦|任何|有效期内的?|有效期內的?|有效的?|过|過|长期|長期|十年|多次|往返|的|${ZH_PLACE}(?:[签簽][证證]?)?(?:或者?|和|、|及|跟|[与與]|也)|\\s){0,4}$`);
+const OPEN_BEFORE_ZH = /(?:申[请請]|[办辦]理?|等待?|想要?|打算|准[备備]|需要?|要|必[须須]|[过過]期的?|失效的?|作[废廢]的?|[续續])(?:持?有|拿|一个|一個|个|個|的|到|去|中|了|十年|多次|往返|\s){0,3}$/;
+const HELD_AFTER_ZH = /^[^，。,；;？?！!]{0,4}(?:没有?|沒有?|未|不会|不會)(?:[过過]期|到期|失效)/;
+const NONE_AFTER_ZH = /^(?:[\s，,]*[^，。,；;？?！!]{0,4}(?:被拒|拒[签簽]|被[注註][销銷]|被取消|被吊[销銷]|没了|沒了|没有了|沒有了|没过(?!期)|沒過(?!期))|\s*(?:也|都|[还還])?(?:没有|沒有)(?=[\s，。,；;？?！!]|$))/;
+const OPEN_AFTER_ZH = /^[\s，,（(]*(?:但是|但|不过|不過|可是|是|也|都|已[经經]?|早就?|[刚剛]|就|前年|去年|上个月|上個月)*(?:[过過]期|失效|[无無]效|不在有效期|不再有效|作[废廢]|到期了|[还還][没沒在]|尚未|没下来|沒下來|没批|沒批|正在|在[办辦]|申[请請]中|[办辦]理中|[审審]理中|待批)/;
+const OTHER_CARD = /\b(?:e\.?u\.?|european|canadian|mexican|german|uk|austrian|[a-z]+(?:ese|ish))\s+$/i, OTHER_CARD_ZH = /(?:[^\s，。,；;？?！!美]{1,4}[国國](?:的|永久居留)?|欧盟的?|歐盟的?)$/;
+/** had: in hand. no: they say there is none, or it was refused. open: expired, applied for, or another country's green card, so
+ *  nothing is said to be in hand. */
+export type VisaSaid = "had" | "no" | "open";
+/** What a question says of the visas it names, and the question without them. A visa only asked for ("do I need a Schengen visa?")
+ *  is where they are going, and stays in it. */
+export function visasSaid(q: string): { had: VisaHeld[]; no: VisaHeld[]; rest: string } {
+  const at: { v: VisaHeld; i: number; end: number; t: string; said: VisaSaid | "sought" | null; chain: number; sure: boolean }[] = [];
+  for (const [v, re] of HELD_SAID) for (const m of q.matchAll(re)) at.push({ v, i: m.index!, end: m.index! + m[0].length, t: m[0], said: null, chain: 0, sure: false });
+  at.sort((a, b) => a.i - b.i);
+  at.forEach((x, k) => {
+    const zh = /[\u4e00-\u9fff]/.test(x.t), before = q.slice(0, x.i), after = q.slice(x.end, x.end + 90), last = at[k - 1];
+    x.chain = k;
+    const other = /green|卡$/i.test(x.t) && (zh ? OTHER_CARD_ZH : OTHER_CARD).test(before);
+    const ended = zh ? (HELD_AFTER_ZH.test(after) ? null : NONE_AFTER_ZH.test(after) ? "no" : OPEN_AFTER_ZH.test(after) ? "open" : null) : NONE_AFTER.test(after) ? "no" : OPEN_AFTER.test(after) ? "open" : null;
+    const kept = zh && HELD_AFTER_ZH.test(after);
+    // "no US visa or green card", "没有美签和绿卡": the second is said with the first, and what ends the second ends the first
+    if (last && /^\s*(?:or|nor|and|\/|,|或者?|和|、|及|跟|[与與]|也)?\s*$/i.test(q.slice(last.end, x.i)) && !other && !/^my\b/i.test(x.t)) {
+      x.chain = last.chain; x.said = ended ?? last.said; x.sure = last.sure;
+    } else if (kept) x.said = "had";
+    else if (ended === "no" || (zh ? NONE_BEFORE_ZH : NONE_BEFORE).test(before)) x.said = "no";
+    else if (ended || other) x.said = "open";
+    else if (SOUGHT.test(before)) x.said = "sought";
+    else if ((zh ? OPEN_BEFORE_ZH : OPEN_BEFORE).test(before)) x.said = "open";
+    else if (x.v === "US" || HAD.test(before)) { x.said = "had"; x.sure = HAD.test(before.slice(-24)); }
+    if (ended) for (const y of at.slice(0, k)) if ((y.chain === x.chain || (k > 0 && y === last && /^\s*(?:and|or|和|、)\s+(?:my\s+)?$/i.test(q.slice(y.end, x.i)))) && y.said === "had" && (y.chain === x.chain || !y.sure)) y.said = ended;
+  });
+  const out = (on: (x: (typeof at)[number]) => boolean) => { let s = "", i = 0; for (const x of at) { if (x.i < i) continue; s += q.slice(i, x.i) + (on(x) ? " " : x.t); i = x.end; } return s + q.slice(i); };
+  const said = (x: (typeof at)[number]) => x.said === "had" || x.said === "no" || x.said === "open";
+  let rest = out(said);
+  // "I'm applying for a US visa. Do I need a visa for Mexico?": another visa is asked about, so the first isn't where they are going
+  const applied = (x: (typeof at)[number]) => x.said === "sought" && /(?:\bapplying(?:\s+for)?|正在(?:申[请請]|[办辦]理?))\s*$/i.test(q.slice(0, x.i));
+  if (at.some(applied)) { const r = out(x => said(x) || applied(x)); if (/visa|[签簽][证證]/i.test(r) && countryOf(nationalityIn(r).rest)) rest = r; }
+  const list = (w: VisaSaid) => [...new Set(at.filter(x => x.said === w).map(x => x.v))], had = list("had");
+  return { had, no: list("no").filter(v => !had.includes(v)), rest };
 }
 export function visitNeed(to: string, from: string, today: string): VisitNeed {
   const held = !!adviserRule(PLACE_AS[to] === "GB" ? "GB" : to, today) || !!NOT_SOLD[to], place = held ? { advise: 1 } : undefined;
@@ -372,7 +420,7 @@ export function visaAnswer(q: string, o: { home?: string; today?: string } = {})
   }
   const today = o.today ?? new Date().toISOString().slice(0, 10);
   // "a Chinese passport and a US visa, to Mexico": the visa is something they have, not where they are going
-  const had = hadIn(q), bare = nationalityIn(had.rest), has = had.has.length && countryOf(bare.rest) ? had.has : [], nat = has.length ? bare : nationalityIn(q);
+  const said = visasSaid(q), bare = nationalityIn(said.rest), else_ = said.rest !== q && !!countryOf(bare.rest), has = else_ ? said.had : [], nat = else_ ? bare : nationalityIn(q);
   const to = countryOf(nat.rest) ?? (o.home ? countryOf(o.home) : undefined);
   if (!to) return null;
   const purpose = purposeOf(q), visit = purpose === "visit";
@@ -383,13 +431,15 @@ export function visaAnswer(q: string, o: { home?: string; today?: string } = {})
   // what every visitor fills in before landing, and what the answer rests on: the government's own words, or the record
   const card = need?.card ? [B(`Before landing: ${need.card.say.en} The form: ${need.card.url}`, `落地前：${need.card.say.zh}填写网址：${need.card.url}`)] : [];
   const rests = need?.gov ? [need.gov.say] : need?.record ? [need.card ? RECORD_SAYS : B(`${RECORD_SAYS.en} ${RECORD_FORM.en}`, RECORD_SAYS.zh + RECORD_FORM.zh)] : [];
+  // somebody who says they have none, or that it was refused, isn't told what that one would do
+  const might = need?.held?.by.filter(v => !else_ || !said.no.includes(v)) ?? [], would = nat.code && might.length ? heldSays(nat.code, to, might) : null;
   const heldPage = (url?: string): Cite[] => url ? [{ title: `${name.en.replace(/^the /, "The ")}: on a visa already held`, url }] : [];
-  const govPage: Cite[] = [...(need?.gov ? [{ title: `${name.en.replace(/^the /, "The ")}: the government's page`, url: need.gov.url }] : []), ...heldPage(need?.held?.url)];
+  const govPage: Cite[] = [...(need?.gov ? [{ title: `${name.en.replace(/^the /, "The ")}: the government's page`, url: need.gov.url }] : []), ...heldPage(would?.url)];
   // they said they have one, and it does for this trip: that is the answer, and nothing is offered. One given for this very place first
   const own = visit && nat.code && nat.code !== to ? has.find(v => VISAS_HELD[v].own.includes(to)) : undefined, does = need?.held && nat.code ? heldSays(nat.code, to, has) : null;
   if (own) return { country: to, from: nat.code, purpose, covered: true, ...joined([B(`Your ${VISAS_HELD[own].name.en} is what ${name.en} asks for. Check its dates and how many entries it allows before you book.`, `前往${name.zh}需要的正是${VISAS_HELD[own].name.zh}。订票前请核对有效期和可入境次数。`), ...card]), sources: [], routes: [] };
   if (does) return { country: to, from: nat.code, purpose, covered: true, ...joined([B(`Your ${VISAS_HELD[does.v].name.en} can take the place of a visa for ${name.en}. ${does.say.en}`, `持有${VISAS_HELD[does.v].name.zh}，前往${name.zh}可以不用另办签证。${does.say.zh}`), ...card]), sources: heldPage(does.url), routes: [] };
-  if (need?.held) rests.unshift(B(`If you have ${need.held.names.en}, you may not need this one. ${need.held.say.en}`, `如果您持有${need.held.names.zh}，可能不需要另办签证。${need.held.say.zh}`));
+  if (would) rests.unshift(B(`If you have ${heldNames(might).en}, you may not need this one. ${would.say.en}`, `如果您持有${heldNames(might).zh}，可能不需要另办签证。${would.say.zh}`));
   // the rule moved, or no record has it: nothing is answered at once; the government's page is read first
   if (need?.answer.st === "changed") return { country: to, from: nat.code, purpose, covered: false, ...joined([need.say, ...card]), sources: [], routes: [] };
   if (!all.length) {
