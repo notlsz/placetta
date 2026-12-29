@@ -19,12 +19,9 @@ jobs:
       - run: sudo apt-get install -y -qq poppler-utils
       - name: Regenerate
         run: |
-          say() { n="$1"; shift; if ! "$@" > /tmp/o 2>&1; then echo "::error title=$n::$(tail -c 3500 /tmp/o | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; fi; }
-          say proofs bash -c "npx esbuild scripts/eval/proof-dump.ts --bundle --platform=node --format=esm --outfile=.proof-dump.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .proof-dump.mjs > /tmp/all.json && python3 -c \"
-          import json,re
-          log={(e['read'],e['quote']) for e in json.load(open('scripts/eval/proof-log.json')) if e.get('found')}
-          json.dump([p for p in json.load(open('/tmp/all.json')) if (p['read'],p['quote']) not in log and re.match('(in|bd|kr|tw|vn|no|il|gr|br|co)-',p['id'])],open('/tmp/new.json','w'))\" && python3 -I scripts/eval/proof-read.py /tmp/new.json scripts/eval/proof-log.json"
-          tail -c 3000 /tmp/o; echo "::notice title=proofs::$(tail -c 3500 /tmp/o | sed ':a;N;$!ba;s/\n/%0A/g')"
+          say() { n="$1"; shift; if ! "$@" > /tmp/o 2>&1; then echo "::error title=$n::$(tail -c 9000 /tmp/o | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; fi; }
+          say proofs npm run -s proof:new
+          tail -c 3000 /tmp/o; echo "::notice title=proofs::$(tail -c 9000 /tmp/o | sed ':a;N;$!ba;s/\n/%0A/g')"
           say learn bash -c "npm run -s forms:learn && npm run -s forms:learn -- --eval && npm run -s learn:exam -- --write"
           say guides bash -c "npm run beam && npm run site:check && npm run guides:build"
           say library npm run -s library:write
@@ -66,6 +63,6 @@ jobs:
             esc() { sed 's/%/%25/g; s/\r/%0D/g' | sed ':a;N;$!ba;s/\n/%0A/g'; }
             echo "::error title=what failed::$(head -c 3500 /tmp/e | esc)"
             echo "::error title=more::$(tail -c +3501 /tmp/e | head -c 3500 | esc)"
-            echo "::error title=the end::$(tail -c 3500 /tmp/o | esc)"
+            echo "::error title=the end::$(tail -c 9000 /tmp/o | esc)"
           fi
           exit $s
