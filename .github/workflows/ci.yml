@@ -249,10 +249,6 @@ jobs:
       # no large line of text leaves one word alone, or cuts a Chinese word, at eleven widths (scripts/orphans.mjs)
       - name: No heading leaves a word alone on a line
         run: npm run test:orphans
-      # the visas page: every passport to every place answered as the checkout answers it, each kind of answer drawn as
-      # itself, and a price only where there is something to prepare (scripts/visas-page-test.mjs)
-      - name: Whether a passport needs a visa is said before a price
-        run: npm run test:visas
       # the 35 languages: the website's picker (bottom right of the footer) and Settings > Language, each switching the
       # whole screen and back; the 32 beyond English and Chinese translated from the catalog of the screens' English,
       # with the server answered by the test (scripts/locale-test.mjs)
@@ -484,6 +480,10 @@ jobs:
       - run: npm run beam && npm run site:check
       - name: A browser (the filer's Playwright)
         run: npm ci --prefix worker/filer && cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium
+      # the visas page: every passport to every place answered as the checkout answers it, each kind of answer drawn as
+      # itself, and a price only where there is something to prepare (scripts/visas-page-test.mjs)
+      - name: Whether a passport needs a visa is said before a price
+        run: PLAYWRIGHT=$PWD/worker/filer/node_modules/playwright-core/index.mjs npm run test:visas
       - name: A visa order, from the payment to the decision
         run: SHOTS=visa-shots PLAYWRIGHT=$PWD/worker/filer/node_modules/playwright-core/index.mjs node scripts/visa-through.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
