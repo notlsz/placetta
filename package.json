@@ -112,6 +112,7 @@
     "coverage:map": "esbuild scripts/coverage-map.mts --bundle --platform=node --format=esm --outfile=.coverage-map.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .coverage-map.mjs; s=$?; rm -f .coverage-map.mjs; exit $s",
     "test:coverage-map": "esbuild scripts/coverage-map.mts --bundle --platform=node --format=esm --outfile=.coverage-map.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .coverage-map.mjs --check; s=$?; rm -f .coverage-map.mjs; exit $s",
     "learn:exam": "esbuild scripts/learn/exam.mts --bundle --platform=node --format=esm --outfile=.learn-exam.mjs --log-level=error && node .learn-exam.mjs",
+    "learn:live": "esbuild scripts/learn/live.mts --bundle --platform=node --format=esm --outfile=.learn-live.mjs --packages=external --log-level=error && node .learn-live.mjs",
     "rehearse:list": "esbuild scripts/rehearse-list.mts --bundle --platform=node --format=esm --outfile=.rehearse-list.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .rehearse-list.mjs",
     "rehearse:paper": "esbuild scripts/rehearse-paper.mts --bundle --platform=node --format=esm --outfile=.rehearse-paper.mjs '--external:*.pdf?inline' --external:thinking-orbs --external:pdfjs-dist --external:pdf-lib --log-level=error && node .rehearse-paper.mjs",
     "rehearse:write": "esbuild scripts/rehearse-write.mts --bundle --platform=node --format=esm --outfile=.rehearse-write.mjs --log-level=error && node .rehearse-write.mjs",
