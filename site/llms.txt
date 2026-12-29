@@ -6,7 +6,7 @@ Odelia, Placetta's AI agent, prepares each application from your documents. You 
 
 Trademarks, patents, EIN and ITIN: Odelia fills the IRS's own forms for an EIN and an ITIN, and your US trademark application, which you file in your own USPTO account; an owner based outside the US needs a US attorney for a trademark, and we introduce one you engage directly. For a patent, she lays out every step, fee and deadline, and the inventor writes it and files it in their own name.
 
-Free license guides: 174 cities in 31 countries (55 in the US), 25 kinds of business, 1639 official forms, in English and Chinese. Every guide lists the filings in the order they are made, with the agency, how each is filed, the government fee and a link to the agency's own page. Agencies change requirements; check the agency's page before filing. Placetta is not a law firm and does not give legal advice.
+Free license guides: 171 cities in 29 countries (55 in the US), 25 kinds of business, 1639 official forms, in English and Chinese. Every guide lists the filings in the order they are made, with the agency, how each is filed, the government fee and a link to the agency's own page. Agencies change requirements; check the agency's page before filing. Placetta is not a law firm and does not give legal advice.
 
 ## 中文简介
 出海开店，不再被执照和许可困住。快哉按门店地址梳理每一项执照和许可，用您的资料填好政府官方表格，经您确认后提交，并持续续期。快哉为每个门店地址梳理所需的全部执照、许可和登记，填写政府官方表格，经客户批准后提交，并跟踪续期、检查和规则变化。中英文服务。
@@ -220,7 +220,7 @@ Each page gives the countries that let a visitor in on that visa instead of aski
 ## For agents
 Every page of the website and the Help Center has a Markdown copy beside it, the page's name with .md (a folder's page: index.md): [https://www.placetta.com/index.md](https://www.placetta.com/index.md), [a help article](https://www.placetta.com/help/essentials/sign-in/index.md). The city guides and answers have none (the host takes 20,000 files); their full text is in [llms-full.txt](https://www.placetta.com/llms-full.txt) and their data in [guides/data.json](https://www.placetta.com/guides/data.json).
 - [Setup guide for agents](https://www.placetta.com/SKILL.md): connect Placetta's MCP server (https://www.placetta.com/mcp) to Claude, ChatGPT, Claude Code, Codex, Cursor or any MCP client, then map, price and start a business's licenses; the landing page's "Start with your agent" hands a person this guide
-- [The free plan, ready to open](https://www.placetta.com/plan): every filing to open one of 25 kinds of business in one of 174 cities, in order, each with its agency, fee and official page; no email or account. Link a person straight to theirs: https://www.placetta.com/plan?kind=milk-tea-shop&city=san-jose (Chinese: /zh/plan, /zh-hant/plan). The names of both are in [guides/plan/index.json](https://www.placetta.com/guides/plan/index.json), and each city's filings in guides/plan/<city>.json
+- [The free plan, ready to open](https://www.placetta.com/plan): every filing to open one of 25 kinds of business in one of 171 cities, in order, each with its agency, fee and official page; no email or account. Link a person straight to theirs: https://www.placetta.com/plan?kind=milk-tea-shop&city=san-jose (Chinese: /zh/plan, /zh-hant/plan). The names of both are in [guides/plan/index.json](https://www.placetta.com/guides/plan/index.json), and each city's filings in guides/plan/<city>.json
 - [What agents may read and use](https://www.placetta.com/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
 - [News, guides and help as they change](https://www.placetta.com/feed.xml) (Atom; [RSS](https://www.placetta.com/rss.xml))
 - [The plan preview and Partner API (OpenAPI)](https://www.placetta.com/openapi.json)
@@ -480,14 +480,12 @@ Each state also has a guide per kind of business: the federal and state filings 
 - [Stockholm, Sweden](https://www.placetta.com/guides/stockholm/)
 - [Copenhagen, Denmark](https://www.placetta.com/guides/copenhagen/)
 - [Warsaw, Poland](https://www.placetta.com/guides/warsaw/)
-- [Oslo, Norway](https://www.placetta.com/guides/oslo/)
 - [Helsinki, Finland](https://www.placetta.com/guides/helsinki/)
 - [Cork, Ireland](https://www.placetta.com/guides/cork/)
 - [Bern, Switzerland](https://www.placetta.com/guides/bern/)
 - [Graz, Austria](https://www.placetta.com/guides/graz/)
 - [Gothenburg, Sweden](https://www.placetta.com/guides/gothenburg/)
 - [Aarhus, Denmark](https://www.placetta.com/guides/aarhus/)
-- [Bergen, Norway](https://www.placetta.com/guides/bergen/)
 - [Lyon, France](https://www.placetta.com/guides/lyon/)
 - [Birmingham, United Kingdom](https://www.placetta.com/guides/birmingham/)
 - [Liverpool, United Kingdom](https://www.placetta.com/guides/liverpool/)
@@ -514,7 +512,6 @@ Each state also has a guide per kind of business: the federal and state filings 
 - [Doha, Qatar](https://www.placetta.com/guides/doha/)
 - [Istanbul, Türkiye](https://www.placetta.com/guides/istanbul/)
 - [Ankara, Türkiye](https://www.placetta.com/guides/ankara/)
-- [Tel Aviv, Israel](https://www.placetta.com/guides/tel-aviv/)
 - [Izmir, Türkiye](https://www.placetta.com/guides/izmir/)
 - [San Francisco, United States](https://www.placetta.com/guides/san-francisco/)
 - [San Jose, United States](https://www.placetta.com/guides/san-jose/)
