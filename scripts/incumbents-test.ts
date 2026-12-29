@@ -13,6 +13,7 @@ import { SAMPLE } from "../src/model";
 import type { Application, Workspace } from "../src/model";
 import { buildReport, reportCsv, reportLede, reportName, reportParts, say } from "../src/report";
 import { addDays, laneOf, runway } from "../src/runway";
+import { checkStores, requiredFor, toPlan } from "../src/plan/existing";
 import { runCompliance } from "./compliance-test";
 import { addBusinessDays, businessDaysBetween, designerPrompt, explainPrompt, newRound, notEnglish, parseComments, progress, responseLetter, sheetOf, waitingOn, whoFor } from "../src/corrections";
 
@@ -52,6 +53,26 @@ eq([laneOf(-91), laneOf(-1), laneOf(0), laneOf(30), laneOf(31), laneOf(60), lane
   ok(/Lapsed on/.test(r[0].next.en) && /过期/.test(r[0].next.zh), "lapsed says so in both languages");
   eq(runway(ws, TODAY, { store: "s2" }).map(x => x.id), ["r-c", "r-b", "r-a"], "one store: its own and the business-wide lines, not another store's permits");
   ok(r.every(x => x.name.en && x.name.zh), "every line has both languages");
+}
+/* Bug hunt, 2026-12-28: any 's beside "license" was a person's, and a store's license was listed twice. */
+{
+  const base: Workspace = clone(SAMPLE), day = addDays(TODAY, 20);
+  const shop = (id: string, name: string, more = {}) => ({ id, name: { en: name, zh: name }, address: "12 High St, Columbus, OH 43215", stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, ...more });
+  const on = (en: string, more = {}): Workspace => ({ ...base, business: { en: "Wendy's Tea", zh: "温迪茶" }, apps: [], stores: [shop("s1", "Joe's Pizza", more)], deadlines: [{ id: "d", date: day, kind: "renewal", title: { en, zh: "续期证书" } }] }) as unknown as Workspace;
+  const who = (en: string, more = {}) => { const x = runway(on(en, more), TODAY).find(y => y.id === "d")!; return [x.kind, x.holder?.en ?? ""]; };
+  for (const t of ["Renew the vendor's license", "Renew the retail furniture dealer's license", "Trader's License expires", "Renew Columbus's business license", "Renew Columbus's sanitation certificate", "Renew Wendy's operating license", "Workers' Compensation Certificate expires"])
+    eq(who(t), ["license", ""], `${t}: the business's, so Odelia renews it`);
+  eq(who("Joe's Pizza: renew the retail food license"), ["license", "Joe's Pizza"], "a shop called Joe's is no Joe: its license is the store's");
+  for (const [t, n] of [["Renew Marco Diaz's food protection certificate", "Marco Diaz"], ["Renew José's food handler card", "José"], ["Renew Marco’s food handler card", "Marco"], ["Renew Carlos' food handler card", "Carlos"], ["Renew 王芳's food handler card", "王芳"], ["Renew Austin's food handler card", "Austin"], ["Driver's License expires", ""], ["Food Handler Card expires", ""]])
+    eq(who(t), ["person", n], `${t}: theirs to renew, by their whole name`);
+  eq(who("Renew Mei's health certificate", { certs: [{ id: "c", person: "Mei L.", kind: { en: "Health certificate", zh: "健康证" }, expires: day }] }), ["person", "Mei"], "someone on the store's certificate list");
+  // the store check puts each license on its store and as a reminder (src/plan/existing.ts toPlan)
+  const ans = Object.fromEntries(["a", "b"].map(k => [k, Object.fromEntries(requiredFor({ id: k, city: "Flushing, NY", what: "Restaurant" }).map(q => [q.key, { have: "have" as const, renews: day }]))]));
+  const p = toPlan(checkStores([{ id: "a", name: "Joe's Pizza", city: "Flushing, NY", what: "Restaurant" }, { id: "b", name: "Joe's Pizza Astoria", city: "Astoria, NY", what: "Restaurant" }], ans, TODAY), TODAY);
+  const two = { ...base, ...p } as Workspace, all = runway(two, TODAY), held = p.stores.flatMap(s => s.permits ?? []).length;
+  ok(held >= 2, `the check found licenses that renew: ${held}`);
+  eq([all.length, new Set(all.map(x => `${x.store}:${x.name.en}`)).size], [held, held], "each store's license is one line, not one from its store and one from its reminder");
+  eq(runway(two, TODAY, { store: p.stores[1].id }).map(x => x.store), all.filter(x => x.store === p.stores[1].id).map(x => x.store), "one store's report never lists another store's renewal");
 }
 
 /* ------------------------------- the report ------------------------------- */

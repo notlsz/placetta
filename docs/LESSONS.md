@@ -17525,3 +17525,62 @@ eleven real lines that must stand beside ten that must be caught.
 
 **The rule.** A check that takes something away is tested on good work as much as on bad: run it over a whole real piece and read
 what it removed.
+## 2026-12-28: "Joe's Pizza: renew the retail food license" was left to Joe (caught by the bug hunt)
+
+**What happened.** The renewal runway decided a reminder was a person's own certificate by finding any 's in its title beside "license", "card" or
+"certificate". So a shop called Joe's had its license "renewed by Joe", with Odelia offering to text Joe about it, and Ohio's vendor's license, a furniture
+dealer's license and "Columbus's business license" went to "the holder" and to "Columbus". Turned round, José's, Marco’s (a phone's apostrophe),
+Carlos' and 王芳's cards were the business's, and "Marco Diaz's" was held by "Diaz", twice on the page. The monitor never asked at all: it started a job
+to file a person's food handler card with the agency.
+
+Beside it, a business that starts from "I already have stores" keeps each license on its store and as a reminder (src/plan/existing.ts toPlan). Nothing
+knew they were one license: it was listed twice, told twice, and had two renewal jobs. And one store's license report listed another store's reminders,
+since a reminder on no application read as the whole business's.
+
+**The cause.** A mark of grammar read as a fact about who holds the paper, in the one spelling its author pictured; and a title that names its store read
+by nobody but the person looking at it.
+
+**The guards.** `reminderAbout` (src/reminderAbout.ts) reads the store, the license and the holder from a reminder's title, once, for the runway, Ideas,
+the morning head start and the monitor. `npm run test:incumbents`, "the business's, so Odelia renews it", "theirs to renew, by their whole name", "each
+store's license is one line", "never lists another store's renewal"; supabase/functions/monitor/renewals_test.ts, "one job and one alert, not two".
+
+**Rule.** Who a paper belongs to is read from the paper and the names on record, never from an apostrophe. And where one thing is written in two places,
+whatever starts work from them asks first whether they are the same thing.
+
+**Caught on the way out.** The monitor's shared part of its two alerts was an object of its own, so its `kind: "renewal"` was any string to the type
+checker, and CI's functions job stopped the push. The hunt had run the monitor's tests under node, which drops types without reading them. A change
+under supabase/functions isn't checked until `deno check` has read it: where deno can't run, CI's functions job runs on the branch before main.
+
+## 2026-12-29: main failed its own checks a day after passing them, with nothing changed (found while shipping the renewal fix)
+
+**What happened.** The home page's sample report passed `npm run test:seo` on December 27, the day it was made, and failed from the 28th: "the report on
+the landing page is older than the app's". No push had touched the report. The next push to main would have gone red and held every deploy.
+
+**The cause.** `scripts/report-pages.mjs` pins the day the report is read on (November 12), but the sample shop it reads counts its own dates from
+today (`daysFromNow` in src/time.ts), so five of its dates moved each midnight and the fingerprint with them.
+
+**The guard.** The script reads the sample with its clock at noon on the day the report was made, both when it makes the report and when it checks it.
+
+**Rule.** A fingerprint is only of what is fixed: before one is written down, make it again with the clock a day and a year on, and it must be the same.
+
+## 2026-12-25: "I don't have a US visa" was answered as if they had one
+What was wrong: "I'm Chinese and I don't have a US visa. Do I need a visa for Mexico?" was answered "Your United States visa or green
+card can take the place of a visa for Mexico." So were a visa that was refused, one that expired, one still applied for, a Mexican
+green card, and 没有美国签证, 美签被拒 and 美国签证过期了. Someone could have been turned back at the border on our word.
+Why: the words "US visa" in the question were read as having one. The tests had only people who said they had one, and people who
+asked how to get one.
+Fix: visasSaid (src/visas/index.ts) reads what stands right before and right after: had, none, or not in hand (expired, applied
+for, another country's card). Only a visa in hand leads the answer. Someone with none isn't told what that one would do. By the day
+it shipped (2026-12-29) the page knew seven visas and "I don't have a Schengen visa" to France was answered "Your Schengen visa is
+what France asks for", so it reads all seven, and two named together ("no US or Schengen visa").
+Rule: a thing named in a question is not a thing the person has. A reader that finds a word is tested with the sentence that
+denies it, the one that says it ended and the one that says it is on its way, in every language it reads.
+
+## 2026-12-25: "phone number" in eleven languages was somebody else's
+What was wrong: "Teléfono" landed on the store and फ़ोन नंबर, رقم الهاتف, 電話番号, Αριθμός τηλεφώνου, "Телефон магазина" and
+"Horaires d'ouverture" didn't: the word left beside "phone" (number, the shop's, of opening) was read as whose phone it is, so the
+number stayed a fact in Context and the forms kept the old one. A typed ’ hid "Heures d’ouverture" too.
+Why: each language got its word for a phone, and only some got their words for "number" and "the shop's".
+Fix: those words are in WORLD_PLAIN (src/contactWords.ts), and a curly apostrophe reads as a straight one. An owner's, a landlord's
+and a delivery's stay nobody's store.
+Rule: a word list for a language is tested with the label that language's own forms print, not with the bare noun.

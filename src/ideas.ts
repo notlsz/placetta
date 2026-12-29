@@ -47,7 +47,7 @@ export function ideas(w: Workspace, today: string, o: { unpublished?: number } =
       const first = r.holder.en.split(" ")[0];
       const cert = (w.stores ?? []).flatMap(st => st.certs ?? []).find(c => c.person.split(" ")[0] === first);
       const who = cert ? B(cert.person, cert.person) : r.holder;
-      const what = cert ? cert.kind : B(r.name.en.replace(/^\S+'s\s+/, ""), r.name.zh);
+      const what = cert ? cert.kind : B(r.name.en.replace(new RegExp(`^.{${r.holder.en.length}}['’]s?\\s+`), ""), r.name.zh);
       const whoZh = inZh(who.zh);
       out.push({
         id: "cert:" + r.id, icon: "person", rank: r.days + 5,
