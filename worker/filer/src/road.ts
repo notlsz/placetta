@@ -157,12 +157,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const forms = (JSON.parse(readFileSync(new URL("../bench/road.json", import.meta.url), "utf8")).forms as RoadForm[]).filter((f) => !only || f.id === only);
   mkdirSync(dir, { recursive: true });
   const out: RoadResult[] = [];
+  // one page that never settles is that page's result, not the run's: the nightly run was cancelled at its 25 minutes
+  // every night from Dec 24 to 28, 2026, and said nothing about the pages that had worked
+  const late = (f: RoadForm) => new Promise<RoadResult>((ok) => setTimeout(() => ok({ id: f.id, agency: f.agency, what: f.what, status: "error", want: Object.keys(f.values).length, right: 0, wrong: [], missed: [], extra: [], pages: 0, refused: 0, end: "took over two and a half minutes", ms: 150_000 }), 150_000).unref());
   for (const f of forms) {
     const u = new URL(f.url), txt = await fetch(new URL("/robots.txt", u), { signal: AbortSignal.timeout(15_000) }).then((r) => (r.ok ? r.text() : ""), () => "");
-    out.push(robotsAllows(txt, u.pathname + u.search) ? await drive(f, launchLocal, `${dir}/${f.id}.png`)
+    out.push(robotsAllows(txt, u.pathname + u.search) ? await Promise.race([drive(f, launchLocal, `${dir}/${f.id}.png`), late(f)])
       : { id: f.id, agency: f.agency, what: f.what, status: "closed", want: Object.keys(f.values).length, right: 0, wrong: [], missed: [], extra: [], pages: 0, refused: 0, end: "", ms: 0 });
   }
   writeFileSync(`${dir}/road.json`, JSON.stringify({ when: new Date().toISOString(), results: out }, null, 2));
   writeFileSync(`${dir}/road.md`, roadReport(out) + "\n");
   console.log(roadReport(out)); for (const r of out) console.log(`\n${r.id}: end "${r.end}" refused ${r.refused} extra [${r.extra.join("; ")}]`);
+  process.exit(0);   // a browser left open by a page that never settled doesn't hold the run
 }

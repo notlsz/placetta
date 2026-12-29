@@ -32,7 +32,7 @@ export const seen = (sp: Spot, read?: string, heading?: string): BoxSeen => ({
   options: sp.options, page: sp.page ? sp.page - 1 : undefined, at: sp.at, max: sp.max,
 });
 /** The boxes in reading order: page, then top to bottom, then left to right (a box's neighbours are read with it). */
-const inOrder = (spots: Spot[]) => spots.filter(sp => sp.kind === "box" || sp.kind === "check" || sp.kind === "choice")
+export const inOrder = (spots: Spot[]) => spots.filter(sp => sp.kind === "box" || sp.kind === "check" || sp.kind === "choice")
   .sort((a, b) => ((a.page ?? 0) - (b.page ?? 0)) || (a.at && b.at ? (Math.abs(a.at[3] - b.at[3]) > 4 ? b.at[3] - a.at[3] : a.at[0] - b.at[0]) : 0));
 type Book = Pick<Workspace, "facts" | "apps">;
 const onFileOf = (w: Book) => answersOnFile(w.facts, w.apps.map(a => ({ name: a.name, status: a.status, fields: a.fields })));

@@ -47,9 +47,10 @@ const low = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").t
 const words = (s: string) => new Set(low(s).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3));
 const site = (h: string) => { const p = h.toLowerCase().split("."); return (p.length > 2 && (p.at(-1)!.length === 2 && p.at(-2)!.length <= 4) ? p.slice(-3) : p.slice(-2)).join("."); };
 /** A site's search, newsletter and language boxes: on every page of it, never the filing's own. */
-const CHROME = /\b(search|keyword|newsletter|subscribe|translate|select language|language|site search|buscar|recherche|cerca|suche|zoeken|pesquisa|αναζητηση)\b|検索|搜索|搜尋|검색/i;
+const CHROME = /\b(search|keyword|newsletter|subscribe|translate|select language|language|site search|helpful|feedback|rate this|satisfied|find what you|what went wrong|improve this page|cookies?|buscar|recherche|cerca|suche|zoeken|pesquisa|αναζητηση)\b|検索|搜索|搜尋|검색/i;
 export const formBoxes = (s: PageState): Control[] => boxesOf(s).filter((c) => !CHROME.test(low(`${c.label} ${c.name} ${c.id} ${c.hint ?? ""}`)) && !/captcha/i.test(`${c.name} ${c.id}`));
 const APPLY = /\b(apply|application|register|registration|start|begin|online|form|permit|licen[cs]e|file|submit|new|solicit|inscri|registro|demande|formulaire|antrag|anmeldung|domanda|modulo|aanvra|ansok|soknad|hakemus|wniosek|αιτηση)\w*|申請|申请|登録|登記|登记|신청|등록/i;
+const START = /\b(apply (now|online|here|for)|start (now|your|the|an?) ?(application|registration|online)?|online application|application form|registration form|download (the |an? )?(form|application)|file online|register (now|online|here)|e-?file|begin (the )?application|solicitar en linea|solicitud en linea|tramite en linea|iniciar (el )?tramite|formulario de solicitud|demande en ligne|formulaire de demande|telecharger le formulaire|online[- ]antrag|antragsformular|online beantragen|domanda online|modulo di domanda|presenta la domanda|aanvraagformulier|online aanvragen|ansok (online|har)|blankett|sok her|ansog|hakemuslomake|wniosek online|zloz wniosek)\b|网上申请|在线办理|網上申請|線上申請|申請書|申请表|申請表|온라인 신청|신청서/i;
 const NOT_THERE = /\b(contact|privacy|accessib|sitemap|news|careers|jobs|facebook|twitter|instagram|youtube|linkedin|login|log in|sign in|help|faq|feedback|cookie|terms)\b/i;
 
 /** The link on an agency's page most likely to be this filing's own form: it shares words with the filing's name and says
@@ -65,8 +66,10 @@ export function leadsTo(s: PageState, t: Target, seen: Set<string>): string | nu
     if (!ours && site(u.hostname) !== here) continue;
     const said = words(l.text), shared = [...want].filter((w) => said.has(w)).length;
     const n = shared * 2 + (APPLY.test(low(l.text)) ? 2 : 0) + (ours && u.hostname !== new URL(s.url).hostname ? 3 : 0) + (/\.pdf($|\?)/i.test(u.href) ? 0 : 0.5);
-    if (shared + (ours && u.hostname !== new URL(s.url).hostname ? 1 : 0) < 1 || n < 4) continue;
-    if (!best || n > best.n) best = { url: u.href, n };
+    // "Apply online", "Download the application form": said on the filing's own page, they are its own without repeating its name
+    const plain = START.test(low(l.text)) ? 2 : 0;
+    if (shared + plain + (ours && u.hostname !== new URL(s.url).hostname ? 1 : 0) < 1 || n + plain < 4) continue;
+    if (!best || n + plain > best.n) best = { url: u.href, n: n + plain };
   }
   return best?.url ?? null;
 }
@@ -114,14 +117,18 @@ class Rules implements Model {
 }
 
 const bi = (s: string) => ({ en: s, zh: s });
-const DENIED = /access denied|request (was )?(rejected|blocked)|forbidden|you have been blocked|not authorized to view|error 40[13]|attention required/i;
+const DENIED = /just a moment|challenge validation|establishing a secure connection|has been blocked|could not be satisfied|security (check|verification)|bot (detection|protection)|unusual traffic|access denied|request (was )?(rejected|blocked)|forbidden|you have been blocked|not authorized to view|error 40[13]|attention required/i;
+const DOWN = /^\s*(503|502|service (temporarily )?unavailable|bad gateway|gateway time-?out|under maintenance|scheduled maintenance)/i;
+/** A page that only looks things up (a licence search, an address finder): its boxes are nobody's application. */
+const LOOKUP = /^(search|find|look ?up|go|clear|reset|advanced search|submit search|suche|suchen|buscar|chercher|rechercher|cerca|sok|sög|søg|zoeken|szukaj|查询|搜索|搜尋|検索|검색|limpiar|cancel)\b/i;
+export const looksUp = (s: PageState): boolean => { const b = s.buttons.map((x) => x.text.trim()).filter(Boolean); return /\b(look ?up|search|find a)\b/i.test(`${s.title} ${s.headings[0] ?? ""}`) || (b.length > 0 && b.some((x) => LOOKUP.test(x)) && !b.some((x) => isFinal(x) || /\b(next|continue|apply|start|save|weiter|suivant|siguiente|avanti)\b/i.test(x))); };
 const GONE = /\b(404|page not found|page (can(no|')t|could not) be found|no longer (exists|available)|página no encontrada|page introuvable|seite nicht gefunden)\b/i;
 
-/** From the filing's page to its form, two links at most, read only. */
+/** From the filing's page to its form, three links at most, read only. */
 async function findForm(browser: Browser, t: Target): Promise<{ at: string; s: PageState | null; reach?: Reach; end: string; pdf?: string }> {
   const seen = new Set<string>(); let url = t.url, end = "";
   let info: PageState | null = null;
-  for (let hop = 0; hop < 3; hop++) {
+  for (let hop = 0; hop < 4; hop++) {
     seen.add(url);
     if (/\.pdf($|\?)/i.test(url)) return { at: url, s: null, reach: "paper", end: "the agency's own PDF", pdf: url };
     const u = new URL(url), txt = await robots(u);
@@ -131,11 +138,12 @@ async function findForm(browser: Browser, t: Target): Promise<{ at: string; s: P
     catch (e) { const m = e instanceof Error ? e.message.split("\n")[0].slice(0, 140) : "error"; if (/download/i.test(m)) return { at: url, s: null, reach: "paper", end: "the address downloads a file", pdf: url }; if (info) break; return { at: url, s: null, reach: "error", end: m }; }
     const head = `${s.title} ${s.headings[0] ?? ""}`;
     if (DENIED.test(head) || (s.text.length < 600 && DENIED.test(s.text))) return info ? { at: info.url, s: info, reach: "info", end: `its form's site turned the reader away (${u.hostname})` } : { at: url, s, reach: "refused", end: head.slice(0, 120) };
+    if (DOWN.test(head)) return info ? { at: info.url, s: info, reach: "info", end: `its form's site was down (${u.hostname})` } : { at: url, s, reach: "error", end: `the site was down: ${head.slice(0, 80)}` };
     if (GONE.test(head)) { if (info) break; return { at: url, s, reach: "gone", end: head.slice(0, 120) }; }
     const stop = mustStop(s);
     if (stop?.reason === "captcha") return { at: s.url, s, reach: "captcha", end: `a check that a person is there (${u.hostname})` };
     if (s.controls.some((c) => c.type === "password") || stop?.reason === "account" || stop?.reason === "identity") return { at: s.url, s, reach: "sign_in", end: `behind an account on ${new URL(s.url).hostname}` };
-    if (formBoxes(s).length >= 3) return { at: url, s, end: "" };
+    if (formBoxes(s).length >= 3 && !looksUp(s)) return { at: url, s, end: "" };
     info ??= s; end = s.title.slice(0, 120);
     const to = leadsTo(s, t, seen);
     if (!to) break;

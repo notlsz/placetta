@@ -42,7 +42,8 @@ const same = (a: string, b: string) => a.replace(/[\s.,#-]+/g, " ").trim().toLow
 
 /** Which answer a label holds, the same way a form's box is read (its words, then its id). */
 export function conceptOfLabel(id: string, label: string): Concept | null {
-  const byId = conceptOf(id, label);
+  // a fact saved by its label alone ("Contact person", "Registered agent") is read by it too, as an id would be
+  const byId = conceptOf(id.trim().replace(/[^A-Za-z0-9]+/g, "_"), label);
   if (byId) return byId;
   const r = readForm([{ name: id, tip: label, kind: "box" }])[0];
   return r.sure && r.concept && !r.pick ? r.concept : null;
@@ -54,6 +55,8 @@ export function answersOnFile(facts: Facts, filings: Filing[]): Map<Concept, OnF
   const out = new Map<Concept, OnFile>();
   const add = (c: Concept | null, value: string, from: Bi) => {
     if (!c || blank(value)) return;
+    // "Location: downtown" names a place, not an address a form can take
+    if (CONCEPTS[c].kind === "address" && !/\d/.test(value)) return;
     const had = out.get(c);
     if (!had) { out.set(c, { concept: c, value: value.trim(), from }); return; }
     if (!same(had.value, value) && !(had.others ?? []).some(o => same(o.value, value))) (had.others ??= []).push({ value: value.trim(), from });

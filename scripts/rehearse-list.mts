@@ -64,12 +64,17 @@ export const PEOPLE: Record<string, P> = {
   KE: ["Lotus Tea House Limited", "Private limited company", "Lotus Tea", "24 Kenyatta Avenue, 00100 Nairobi, Kenya", "+254 20 555 0134", "Kenya", "KRA PIN", "P051234567X", "Wanjiru Kamau", "KES 2,500,000"],
 };
 const line = (en: string, value: string) => ({ label: { en, zh: "" }, value });
-const payload = ([legal, form, trade, address, phone, country, taxLabel, tax, owner, revenue]: P) => ({ fields: [
-  line("Legal business name", legal), line("Trade name (DBA)", trade), line("Legal form", form), line("Owner's full name", owner), line("Owner's title", "Managing Director"), line("Owner's date of birth", "1988-07-23"),
-  line("Date the business started", "2026-02-05"), line("Fiscal year end", "2026-12-31"), line("Business phone", phone), line("Business email", "hello@lotustea.example"), line("Business address", address),
-  line(taxLabel, tax), line("Number of employees", "4"), line("Expected annual revenue", revenue), line("Country of formation", country), line("Website", "https://lotustea.example"), line("Business activity", "Tea house serving tea, pastries and light meals"),
-  line("Seats", "36"), line("Will the business sell alcohol?", "No"), line("Will the business sell tobacco?", "No"),
-] });
+// what a business that opened with Placetta has on file: every answer the reader knows by meaning (src/forms/meaning.ts
+// CONCEPTS), so a box left empty is one she couldn't read, not one the made-up owner forgot to answer
+const payload = ([legal, form, trade, address, phone, country, taxLabel, tax, owner, revenue]: P) => { const us = country === "United States"; return { fields: [
+  line("Legal business name", legal), line("Trade name (DBA)", trade), line("Type of entity", form), line("Owner's full name", owner), line("Owner's title", "Managing Director"), line("Owner's date of birth", "1988-07-23"),
+  line("Opening date", "2026-02-05"), line("Date of formation", "2025-11-03"), line("First payroll date", "2026-02-20"), line("Fiscal year end", "2026-12-31"), line("Business phone", phone), line("Business email", "hello@lotustea.example"), line("Business address", address),
+  line(taxLabel, tax), line("Number of employees", "4"), line("Expected annual revenue", revenue), line(us ? "State of formation" : "Country of formation", us ? "CA" : country), line("Website", "https://lotustea.example"), line("Business activity", "Tea house serving tea, pastries and light meals"),
+  line("Number of seats", "36"), line("Square footage", "1450"), line("Hours of operation", "Daily, 10:00 AM to 9:00 PM"), line("Contact person", owner), line("Contact email", "owner@lotustea.example"), line("Owner's email", "owner@lotustea.example"),
+  ...(us ? [line("Mailing address", "PO Box 2210, San Francisco, CA 94126"), line("County", "San Francisco"), line("NAICS code", "722515"), line("Contact phone", "(415) 555-0171"), line("Owner's phone", "(415) 555-0171"), line("Owner's address", "1200 Lombard St, Apt 4, San Francisco, CA 94109"),
+    line("Registered agent", "Harbor Agents Inc"), line("Registered agent address", "500 Capitol Mall, Suite 210, Sacramento, CA 95814"), line("Fax number", "(415) 555-0188")] : [line("Mailing address", address), line("Contact phone", phone), line("Owner's phone", phone), line("Owner's address", address)]),
+  line("Will the business sell alcohol?", "No"), line("Will the business sell tobacco?", "No"),
+] }; };
 
 /** The country a filing is in: a US state's code (CO, ID, IN) is a country's too, so the two letters count only on a
  *  nation's own filing or one priced in another money; else the site's own ending says, and else it is the US. */

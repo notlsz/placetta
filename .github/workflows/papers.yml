@@ -1,0 +1,25 @@
+# Only while claude/odelia-worldwide-coverage-z4y92c is being built (removed before it merges): the rehearsal fleet's paper
+# half alone, when its script changes: every official PDF read box by box, its words kept for the reader to learn from.
+name: Papers
+on:
+  push:
+    branches: [claude/odelia-worldwide-coverage-z4y92c]
+    paths: [scripts/rehearse-paper.mts, .github/workflows/papers.yml]
+permissions: { contents: write, actions: read }
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { name: fleet, path: /tmp/fleet, run-id: 52467595548, github-token: "${{ github.token }}" }
+      - run: npm run -s rehearse:list -- /tmp/list.json
+      - run: |
+          set -o pipefail; npm run -s rehearse:paper -- /tmp/list.json /tmp/run $(find /tmp/fleet -name 'rehearse-*.json') 2>&1 | tail -20 | tee /tmp/o; echo "::notice title=papers::$(tail -c 2000 /tmp/o | tr '\n' ' ')"
+          ls -la /tmp/run; mkdir -p scripts/learn; cp /tmp/run/teach.json.gz /tmp/run/exam.json.gz scripts/learn/; cp /tmp/run/paper.json docs/fleet/paper.json
+          npm run -s forms:learn -- --export /tmp/run/mapped.json && gzip -9 -c /tmp/run/mapped.json > docs/fleet/mapped.json.gz
+          bash scripts/keep-results.sh "Papers read box by box" scripts/learn/teach.json.gz scripts/learn/exam.json.gz docs/fleet/paper.json docs/fleet/mapped.json.gz

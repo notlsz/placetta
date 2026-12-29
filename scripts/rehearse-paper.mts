@@ -5,11 +5,13 @@
 //   node .rehearse-paper.mjs list.json out-dir [found.json ...]    found: the web half's results, for the PDFs it was led to
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
+import { gzipSync } from "node:zlib";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { promisify } from "node:util";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { fillDocument, formOf, readBackPdf } from "../src/docFill";
-import { newFormDraft } from "../src/forms/newForm";
+import type { BoxSeen } from "../src/forms/meaning";
+import { inOrder, newFormDraft, seen } from "../src/forms/newForm";
 import { pageWords } from "../src/forms/pageWords";
 import type { Workspace } from "../src/model";
 
@@ -33,6 +35,10 @@ async function get(url: string): Promise<{ code: number; bytes: Uint8Array }> {
   } catch { return { code: 0, bytes: new Uint8Array() }; }
 }
 
+/** What each form's boxes say, in reading order: what a labeller marks and the reader learns from (scripts/learn/README.md). */
+const says: { id: string; sha: string; country: string; boxes: BoxSeen[] }[] = [];
+const words = (b: BoxSeen): BoxSeen => ({ ...b, ...(b.tip ? { tip: cut(b.tip, 200) } : {}), ...(b.printed ? { printed: cut(b.printed, 200) } : {}), ...(b.heading ? { heading: cut(b.heading, 120) } : {}), ...(b.options ? { options: b.options.slice(0, 12).map((o) => cut(o, 40)) } : {}), ...(b.at ? { at: b.at.map(Math.round) as BoxSeen["at"] } : {}) });
+
 async function rehearse(t: Target, url: string): Promise<Paper> {
   const no = (reach: Paper["reach"], end: string, more: Partial<Paper> = {}): Paper => ({ id: t.id, reach, day: DAY, url, boxes: 0, filled: 0, confirm: 0, kept: 0, asked: 0, misses: [], end, ...more });
   const { code, bytes } = await get(url);
@@ -45,6 +51,7 @@ async function rehearse(t: Target, url: string): Promise<Paper> {
   if (locked) return no("locked", "its maker locked it", { sha, pages });
   if (!spots.some((s) => s.kind === "box")) return no("flat", "no fillable box: it is printed, or typed over", { sha, pages });
   const read = new Map((await pageWords(doc)).map((r) => [r.key, r.box]));
+  says.push({ id: t.id, sha, country: t.country, boxes: inOrder(spots).map((s) => words(seen(s, read.get(s.where)?.printed, read.get(s.where)?.heading))) });
   const d = await newFormDraft(spots, (w) => read.get(w)?.printed, book(t.country), "en", (w) => read.get(w)?.heading);
   const write = [...d.write_now.map((b) => ({ box: b.box, label: b.label, value: b.value ?? "" })), ...d.confirm_with_owner.filter((b) => b.suggested).map((b) => ({ box: b.box, label: b.label, value: b.suggested ?? "" }))].filter((b) => b.value);
   const filled = write.length ? await fillDocument("form.pdf", bytes, write) : null;
@@ -65,6 +72,9 @@ await Promise.all(Array.from({ length: 12 }, async () => { for (let q = line.shi
 } }));
 mkdirSync(out, { recursive: true });
 writeFileSync(`${out}/paper.json`, JSON.stringify(done));
+// one copy of a form that serves several filings; the filings kept back go in a file of their own, for the marker alone
+const once = [...new Map(says.sort((a, b) => (a.id < b.id ? -1 : 1)).map((s) => [s.sha, s])).values()], shas = new Set(says.filter((s) => held(s.id)).map((s) => s.sha));
+for (const [name, pick] of [["teach", false], ["exam", true]] as const) writeFileSync(`${out}/${name}.json.gz`, gzipSync(JSON.stringify(once.filter((s) => shas.has(s.sha) === pick)), { level: 9 }));
 const by: Record<string, number> = {}; for (const r of done) by[r.reach] = (by[r.reach] ?? 0) + 1;
 console.log(`${done.length} papers`, JSON.stringify(by), `${done.reduce((n, r) => n + r.filled, 0)} of ${done.reduce((n, r) => n + r.boxes, 0)} boxes filled`);
 process.exit(0);
