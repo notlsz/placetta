@@ -487,7 +487,7 @@ export const FIXED_PREMISES = new Set([
   "aus-food-preopening",
   "mia-cu", "ffx-nonrup", "den-zoning", "sf-fire-assembly", "sf-formula-retail", "bos-cv", "bos-site", "la-alcohol-cup",
   // Europe: a permit for the premises, a building permit or change of use, a planning permit for the use
-  "nl-exploitatie", "nl-brand", "gb-business-rates", "ie-dub-planning", "ie-ork-planning", "de-muc-bau", "de-ham-bau", "at-vie-betriebsanlage", "at-grz-betriebsanlage",
+  "br-rio-alvara", "co-bog-uso-suelo", "nl-exploitatie", "nl-brand", "gb-business-rates", "ie-dub-planning", "ie-ork-planning", "de-muc-bau", "de-ham-bau", "at-vie-betriebsanlage", "at-grz-betriebsanlage",
   "ch-zrh-baubewilligung", "ch-brn-baubewilligung", "pt-lis-utilizacao", "be-bru-urbanisme", "be-bru-horeca", "dk-cph-byggetilladelse", "dk-aar-byggetilladelse",
   "se-sto-bygglov", "se-got-bygglov", "fi-hel-build", "pl-waw-use", "tr-ist-imar-itfaiye",
   // the Gulf, Asia, Australia and the Americas: the premises' zoning, lease, building, fire and restaurant licences
