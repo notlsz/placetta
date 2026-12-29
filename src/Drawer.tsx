@@ -46,6 +46,7 @@ import { INK, RouteLine } from "./pages";
 import { audit, filingBlockers, setCheck, isBlank } from "./core";
 import { findItAsk } from "./StillNeeded";
 import { clockDays, clockLine } from "./staffClock";
+import { heldBy } from "./closedHold";
 import { B } from "./bi";
 import { BY_HAND } from "./guard";
 import { Working } from "./Bot";
@@ -370,7 +371,7 @@ function CheckRow({ a, c }: { a: Application; c: CheckItem }) {
   const input = useRef<HTMLInputElement>(null);
   const doc = c.doc ? ws.docs.find(d => d.id === c.doc) : undefined;
   // one employee's own credential: its due date from their hire date (src/staffClock.ts), or the one date it needs
-  const clock = clockLine(c, daysFromNow(0)), needsHire = c.state === "missing" && !c.hired && clockDays(c.clock) != null;
+  const clock = clockLine(c, daysFromNow(0), heldBy(ws.stores, { app: a.id })), needsHire = c.state === "missing" && !c.hired && clockDays(c.clock) != null;
   const dep = c.dep ? ws.apps.find(x => x.id === c.dep) : undefined;
   const reading = !!uploading && uploading.app === a.id && (uploading.item === c.id || uploading.item === "*") && c.state === "missing" && !c.dep;
   return (
