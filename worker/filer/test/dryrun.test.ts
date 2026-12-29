@@ -205,7 +205,7 @@ for (const m of mocks) {
       const signIn = m.pages.some((pg) => /type="password"/.test(pg.html));
       // what is theirs on this portal, read from its copy: a passport line, a fee page, and each page that asks for a declaration
       const passport = m.pages.some((pg) => PASSPORT_NO.test(pg.html)), fee = steps.some((s) => s.do === "pay");
-      const declared = pb.declares ? steps.filter((s, k) => pb.declares!.some((w) => norm(m.pages[k].title).includes(norm(w)))).length : 1;
+      const declared = pb.declares ? steps.filter((_, k) => pb.declares!.some((w) => norm(m.pages[k].title).includes(norm(w)))).length : 1;
       assert.deepEqual([...new Set(handed)].sort(), [...(signIn ? ["account"] : []), "declaration", ...(fee ? ["payment"] : []), ...(passport ? ["secret_number"] : [])], `${m.host} hands back only the applicant's steps: ${handed}`);
       assert.ok(!store.f.agent_log.some((e) => e.kind === "fill_login" || /Signed in|Filled (the )?password/i.test(e.en)), "Odelia never signed in to the applicant's own account");
       assert.ok((!passport || store.typed >= 1) && store.declared === declared, `the applicant typed what is theirs and ticked each declaration (${store.declared} of ${declared})`);

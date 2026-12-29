@@ -1,0 +1,565 @@
+{
+ "country": "GR",
+ "read": "2026-12-29",
+ "entries": [
+  {
+   "id": "gr-gemi-ike",
+   "where": "GR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "newEntity": true
+   },
+   "method": "online",
+   "currency": "EUR",
+   "fee": 18,
+   "feeNote": [
+    "Paid online to the central GEMI service. This is the figure for the IKE procedure only.",
+    "网上支付给 GEMI 中央服务处。此金额仅适用于 IKE 公司的设立。"
+   ],
+   "form": "Σύσταση Ιδιωτικής Κεφαλαιουχικής Εταιρείας μέσω της Υπηρεσίας μίας Στάσης (e-ΥΜΣ)",
+   "title": [
+    "Set up a private company (IKE) through the one-stop service",
+    "通过一站式服务设立私人公司（IKE）"
+   ],
+   "agency": [
+    "Ministry of Development, General Commercial Registry (GEMI)",
+    "希腊发展部，商业总登记处（GEMI）"
+   ],
+   "how": [
+    "The founders file online through e-YMS with TAXISnet codes, an active Greek tax number and the standard articles of association. The page lists the filing as made by the applicant.",
+    "创始人用 TAXISnet 账号在 e-YMS 网上办理，需有有效的希腊税号并采用标准章程。页面写明由申请人本人提交。"
+   ],
+   "url": "https://www.gov.gr/el/services/1000999/sustase-epikheireses",
+   "proof": [
+    "https://eugo.gov.gr/services/596897",
+    "Η διαδικασία αφορά στη σύσταση Ιδιωτικής Κεφαλαιουχικής Εταιρείας (Ι.Κ.Ε.) και διεκπεραιώνεται ηλεκτρονικά"
+   ],
+   "fields": [],
+   "who_may_file": "Filed by the applicant: \"Κατάθεση από τον αιτούντα (ψηφιακή)\"; nothing on agents. https://eugo.gov.gr/services/596897"
+  },
+  {
+   "id": "gr-gemi-branch",
+   "where": "GR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "foreignEntity": true
+   },
+   "method": "online",
+   "currency": "EUR",
+   "fee": null,
+   "form": "Καταχώριση υποκαταστήματος αλλοδαπής (e-ΥΜΣ, ΓΕΜΗ)",
+   "title": [
+    "Register a branch of a foreign company",
+    "登记外国公司的分支机构"
+   ],
+   "agency": [
+    "General Commercial Registry (GEMI)",
+    "商业总登记处（GEMI）"
+   ],
+   "how": [
+    "A company with its seat in another EU country registers its Greek branch online through e-YMS. The page covers EU companies only; a company from outside the EU should ask GEMI for its route.",
+    "总部在其他欧盟国家的公司可在 e-YMS 网上登记希腊分支机构。该页面只涵盖欧盟公司，欧盟以外的公司应向 GEMI 询问办理途径。"
+   ],
+   "url": "https://eyms.businessportal.gr/",
+   "proof": [
+    "https://www.businessportal.gr/%CE%B5%CF%80%CE%AD%CE%BA%CF%84%CE%B1%CF%83%CE%B7-%CE%BB%CE%B5%CE%B9%CF%84%CE%BF%CF%85%CF%81%CE%B3%CE%AF%CE%B1%CF%82-%CF%85%CE%BC%CF%83-%CE%B3%CE%B9%CE%B1-%CE%B5%CF%80%CE%B9%CE%B3%CF%81%CE%B1%CE%BC/",
+    "Διαθέσιμη πλέον η online καταχώριση υποκαταστημάτων αλλοδαπής (κρατών ΕΕ) μέσω της e-ΥΜΣ."
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "gr-aade-d211",
+   "where": "GR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "foreignEntity": true
+   },
+   "method": "online",
+   "currency": "EUR",
+   "fee": 0,
+   "form": "Δ211, Δήλωση εγγραφής, έναρξης, μεταβολής, διακοπής εργασιών επιχείρησης",
+   "title": [
+    "Tax start of business declaration (form D211)",
+    "税务开业申报（D211 表）"
+   ],
+   "agency": [
+    "Independent Authority for Public Revenue (AADE)",
+    "希腊独立公共收入管理局（AADE）"
+   ],
+   "how": [
+    "Filed on myAADE under My Requests within 30 days of the articles being registered. The page excludes companies set up through the one-stop service, so it mainly concerns foreign companies and entities formed another way. A foreign entity attaches its translated formation papers.",
+    "在 myAADE 的 My Requests 栏目办理，章程登记后 30 天内提交。页面说明通过一站式服务设立的公司不在此列，因此主要适用于外国公司和以其他方式成立的实体。外国实体须附上经翻译的成立文件。"
+   ],
+   "url": "https://www1.aade.gr/aadeapps3/myaade/#!/",
+   "takes": [
+    "30 minutes",
+    "30 分钟"
+   ],
+   "takesUrl": "https://eugo.gov.gr/services/788475",
+   "proof": [
+    "https://eugo.gov.gr/services/788475",
+    "Ειδικά τα νομικά πρόσωπα και οι νομικές οντότητες υποβάλλουν τη δήλωση έναρξης επιχειρηματικής δραστηριότητας"
+   ],
+   "fields": [],
+   "who_may_file": "A third party may file with an authorisation whose signature is certified: \"Σε περίπτωση υποβολής της δήλωσης από τρίτο πρόσωπο με βεβαιωμένο το γνήσιο της υπογραφής\". https://eugo.gov.gr/services/788475"
+  },
+  {
+   "id": "gr-kmpd",
+   "where": "GR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "newEntity": true
+   },
+   "method": "online",
+   "currency": "EUR",
+   "fee": 0,
+   "form": "Κεντρικό Μητρώο Πραγματικών Δικαιούχων (ΚΜΠΔ)",
+   "title": [
+    "Beneficial owner registration",
+    "受益所有人登记"
+   ],
+   "agency": [
+    "General Secretariat of Information Systems (GSIS)",
+    "希腊信息系统总秘书处（GSIS）"
+   ],
+   "how": [
+    "Every company with its seat in Greece, or a taxable permanent establishment there, enters its beneficial owners within 60 days of finishing the tax start of business. Changes are also due within 60 days.",
+    "凡总部设在希腊或在希腊有应税常设机构的公司，须在完成税务开业手续后 60 天内登记受益所有人。信息变更也须在 60 天内更新。"
+   ],
+   "url": "https://www.gov.gr/el/services/1001006/metroo-pragmatikon-dikaioukhon",
+   "takes": [
+    "About 12 minutes online",
+    "网上约 12 分钟"
+   ],
+   "takesUrl": "https://mitos.gov.gr/index.php/%CE%94%CE%94:%CE%9A%CE%B5%CE%BD%CF%84%CF%81%CE%B9%CE%BA%CF%8C_%CE%9C%CE%B7%CF%84%CF%81%CF%8E%CE%BF_%CE%A0%CF%81%CE%B1%CE%B3%CE%BC%CE%B1%CF%84%CE%B9%CE%BA%CF%8E%CE%BD_%CE%94%CE%B9%CE%BA%CE%B1%CE%B9%CE%BF%CF%8D%CF%87%CF%89%CE%BD",
+   "proof": [
+    "https://mitos.gov.gr/index.php/%CE%94%CE%94:%CE%9A%CE%B5%CE%BD%CF%84%CF%81%CE%B9%CE%BA%CF%8C_%CE%9C%CE%B7%CF%84%CF%81%CF%8E%CE%BF_%CE%A0%CF%81%CE%B1%CE%B3%CE%BC%CE%B1%CF%84%CE%B9%CE%BA%CF%8E%CE%BD_%CE%94%CE%B9%CE%BA%CE%B1%CE%B9%CE%BF%CF%8D%CF%87%CF%89%CE%BD",
+    "Κάθε υπόχρεο νομικό πρόσωπο ή νομική οντότητα καταχωρίζει στο ΚΜΠΔ εντός προθεσμίας 60 ημερών"
+   ],
+   "fields": [
+    "βασικά στοιχεία",
+    "διεύθυνση επικοινωνίας - αλληλογραφίας"
+   ],
+   "who_may_file": "The legal representative or a person specially authorised by the company's competent body, with TAXISnet codes. https://mitos.gov.gr/index.php/%CE%94%CE%94:%CE%9A%CE%B5%CE%BD%CF%84%CF%81%CE%B9%CE%BA%CF%8C_%CE%9C%CE%B7%CF%84%CF%81%CF%8E%CE%BF_%CE%A0%CF%81%CE%B1%CE%B3%CE%BC%CE%B1%CF%84%CE%B9%CE%BA%CF%8E%CE%BD_%CE%94%CE%B9%CE%BA%CE%B1%CE%B9%CE%BF%CF%8D%CF%87%CF%89%CE%BD"
+  },
+  {
+   "id": "gr-ergani-e3",
+   "where": "GR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "online",
+   "currency": "EUR",
+   "fee": null,
+   "form": "Έντυπο Ε3 (Εργάνη), αναγγελία πρόσληψης",
+   "title": [
+    "Announce a new hire (Ergani form E3)",
+    "申报新员工入职（Ergani E3 表）"
+   ],
+   "agency": [
+    "Ministry of Labour (Ergani)",
+    "希腊劳动部（Ergani 系统）"
+   ],
+   "how": [
+    "The employer files form E3 on or before the day of hiring and always before the person starts work. A company set up through the one-stop service gets its social insurance employer number from e-EFKA automatically.",
+    "雇主须在录用当天或之前提交 E3 表，并且必须早于员工开始工作。通过一站式服务设立的公司会自动获得 e-EFKA 雇主登记号。"
+   ],
+   "url": "https://www.gov.gr/el/services/1001033/anaggelia-proslepses-ergane-e3",
+   "proof": [
+    "https://www.gov.gr/ipiresies/epikheirematike-drasterioteta/elektronikos-phakelos-epikheireses/anaggelia-proslepses-ergane-e3",
+    "Οι επιχειρήσεις υποβάλλετε το έντυπο Ε3 της Εργάνης για την αναγγελία πρόσληψης"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "gr-kye",
+   "where": "GR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "online",
+   "currency": "EUR",
+   "fee": null,
+   "feeNote": [
+    "€185 in cities over 5,000 residents, €75 in smaller towns (supermarkets €180 to €375).",
+    "人口超过 5,000 的城市为 185 欧元，较小城镇为 75 欧元（超市为 180 至 375 欧元）。"
+   ],
+   "form": "Γνωστοποίηση Ίδρυσης και Λειτουργίας Καταστήματος Υγειονομικού Ενδιαφέροντος (ΚΥΕ)",
+   "title": [
+    "Notification of a food and drink shop (health interest shop)",
+    "餐饮店开业备案（卫生监管类店铺）"
+   ],
+   "agency": [
+    "Ministry of Development (OpenBusiness); the municipality handles the file",
+    "希腊发展部（OpenBusiness 平台），由市政府受理"
+   ],
+   "how": [
+    "The operator notifies the authority online before opening and keeps the floor plan and engineer's certificate on file. OpenBusiness replaced NotifyBusiness on 3 February 2025, although the EUGO page still links the old site.",
+    "经营者须在开业前网上备案，并存有平面图和工程师证明。OpenBusiness 已于 2025 年 2 月 3 日取代 NotifyBusiness，但 EUGO 页面仍链接旧网站。"
+   ],
+   "url": "https://openbusiness.mindev.gov.gr/",
+   "proof": [
+    "https://eugo.gov.gr/services/556174",
+    "Ο ενδιαφερόμενος (φυσικό ή νομικό πρόσωπο) γνωστοποιεί ηλεκτρονικά στην αρμόδια αρχή"
+   ],
+   "fields": [
+    "Κάτοψη",
+    "Βεβαίωση μηχανικού",
+    "Οικοδομική άδεια",
+    "Πιστοποιητικό (ενεργητικής) πυροπροστασίας, εφόσον απαιτείται"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "gr-kye-retail",
+   "where": "GR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "retail"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "online",
+   "currency": "EUR",
+   "fee": null,
+   "feeNote": [
+    "State fee of €75 to €375, paid at a bank.",
+    "国家规费 75 至 375 欧元，在银行缴纳。"
+   ],
+   "form": "Γνωστοποίηση Ίδρυσης και Λειτουργίας Καταστήματος Υγειονομικού Ενδιαφέροντος Λιανικής Διάθεσης Τροφίμων και Ποτών (Κατηγορία ΙΙΙ)",
+   "title": [
+    "Notification of a shop that retails food and drink (category III)",
+    "食品饮料零售店备案（第三类）"
+   ],
+   "agency": [
+    "Ministry of Development (OpenBusiness); the municipality handles the file",
+    "希腊发展部（OpenBusiness 平台），由市政府受理"
+   ],
+   "how": [
+    "For shops that sell food and drink at retail, filed online with TAXISnet codes. A clothing or furniture shop does not file this one.",
+    "适用于零售食品和饮料的店铺，用 TAXISnet 账号网上备案。服装店或家具店无需办理此项。"
+   ],
+   "url": "https://openbusiness.mindev.gov.gr/",
+   "takes": [
+    "5 days",
+    "5 天"
+   ],
+   "takesUrl": "https://eugo.gov.gr/services/384427",
+   "proof": [
+    "https://eugo.gov.gr/services/384427",
+    "Ο ενδιαφερόμενος (φυσικό ή νομικό πρόσωπο) γνωστοποιεί ηλεκτρονικά στην αρμόδια αρχή"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "gr-manufacturing",
+   "where": "GR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "EUR",
+   "fee": null,
+   "feeNote": [
+    "From €100 to €5,000 on the national procedures register. The OpenBusiness portal gives ranges by stage: installation up to €5,000, operation €60 to €1,500.",
+    "国家程序登记册列明为 100 至 5,000 欧元。OpenBusiness 按阶段列出：设立阶段最高 5,000 欧元，运营阶段 60 至 1,500 欧元。"
+   ],
+   "form": "Αδειοδότηση Μεταποιητικών και Συναφών Δραστηριοτήτων",
+   "title": [
+    "Factory installation and operation: notification or approval",
+    "工厂设立与运营：备案或审批"
+   ],
+   "agency": [
+    "Development Directorate of the regional unit; Ministry of Development",
+    "所在大区单位的发展局；希腊发展部"
+   ],
+   "how": [
+    "The operator answers a questionnaire on OpenBusiness, and the answers decide whether the factory needs a notification or an approval, at both the installation and the operation stage. It asks for a land use certificate and, by category, the environmental papers.",
+    "经营者在 OpenBusiness 填写问卷，系统据此判断工厂在设立和运营两个阶段需要备案还是审批。须提交土地用途证明，并按类别提交环保文件。"
+   ],
+   "url": "https://openbusiness.mindev.gov.gr/",
+   "takes": [
+    "1 month",
+    "1 个月"
+   ],
+   "takesUrl": "https://mitos.gov.gr/index.php/%CE%94%CE%94:%CE%91%CE%B4%CE%B5%CE%B9%CE%BF%CE%B4%CF%8C%CF%84%CE%B7%CF%83%CE%B7_%CE%9C%CE%B5%CF%84%CE%B1%CF%80%CE%BF%CE%B9%CE%B7%CF%84%CE%B9%CE%BA%CF%8E%CE%BD_%CE%BA%CE%B1%CE%B9_%CE%A3%CF%85%CE%BD%CE%B1%CF%86%CF%8E%CE%BD_%CE%94%CF%81%CE%B1%CF%83%CF%84%CE%B7%CF%81%CE%B9%CE%BF%CF%84%CE%AE%CF%84%CF%89%CE%BD",
+   "proof": [
+    "https://mitos.gov.gr/index.php/%CE%94%CE%94:%CE%91%CE%B4%CE%B5%CE%B9%CE%BF%CE%B4%CF%8C%CF%84%CE%B7%CF%83%CE%B7_%CE%9C%CE%B5%CF%84%CE%B1%CF%80%CE%BF%CE%B9%CE%B7%CF%84%CE%B9%CE%BA%CF%8E%CE%BD_%CE%BA%CE%B1%CE%B9_%CE%A3%CF%85%CE%BD%CE%B1%CF%86%CF%8E%CE%BD_%CE%94%CF%81%CE%B1%CF%83%CF%84%CE%B7%CF%81%CE%B9%CE%BF%CF%84%CE%AE%CF%84%CF%89%CE%BD",
+    "Η διαδικασία αφορά στην αδειοδότηση εγκαταστάσεων Μεταποιητικών και συναφών δραστηριοτήτων"
+   ],
+   "fields": [
+    "Βεβαίωση χρήσης γης",
+    "Συνοπτική τεχνική περιγραφή της εγκατάστασης",
+    "Άδεια Δόμησης",
+    "Παράβολο Εγκατάστασης & Λειτουργίας"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "gr-ppd",
+   "where": "GR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "EUR",
+   "fee": null,
+   "form": "Υπαγωγή σε Πρότυπες Περιβαλλοντικές Δεσμεύσεις (ΠΠΔ), κατηγορία Β",
+   "title": [
+    "Standard environmental commitments for a category B factory",
+    "B 类工厂的标准环保承诺"
+   ],
+   "agency": [
+    "Licensing authority of the region",
+    "大区许可主管机关"
+   ],
+   "how": [
+    "For factories in environmental category B. The Ministry's portal says the questionnaire the operator completes on OpenBusiness counts as this declaration, so it goes in with the factory file. The Central Macedonia page also describes filing with the region.",
+    "适用于环保 B 类工厂。发展部平台说明，经营者在 OpenBusiness 填写的问卷即视为此项申报，因此与工厂手续一并提交。中马其顿大区的页面也介绍了向大区提交的方式。"
+   ],
+   "url": "https://openbusiness.mindev.gov.gr/",
+   "proof": [
+    "https://odigos-politi.pkm.gov.gr/odigosUI/page/service-view?cid=50fbb525-9527-11ee-89b8-000d3a38efb7",
+    "Υπαγωγή των Μεταποιητικών και Συναφών δραστηριοτήτων σε Πρότυπες Περιβαλλοντικές Δεσμεύσεις (ΠΠΔ)"
+   ],
+   "fields": [
+    "Ερωτηματολόγιο (Παράρτημα Ι)",
+    "Βεβαίωση χρήσης γης",
+    "Τοπογραφικό διάγραμμα"
+   ],
+   "who_may_file": "The questionnaire is signed by the company's legal or authorised representative. https://odigos-politi.pkm.gov.gr/odigosUI/page/service-view?cid=50fbb525-9527-11ee-89b8-000d3a38efb7"
+  },
+  {
+   "id": "gr-fire",
+   "where": "GR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "EUR",
+   "fee": 35,
+   "feeNote": [
+    "€20 to file in e-Adeies and €15 for the fire logbook.",
+    "在 e-Adeies 提交 20 欧元，消防登记簿 15 欧元。"
+   ],
+   "form": "Πιστοποιητικό (ενεργητικής) πυροπροστασίας",
+   "title": [
+    "Active fire protection certificate",
+    "主动消防证书"
+   ],
+   "agency": [
+    "Hellenic Fire Service (through e-Adeies)",
+    "希腊消防局（通过 e-Adeies 系统）"
+   ],
+   "how": [
+    "An authorised engineer who is a member of the Technical Chamber files it online. The food shop page says a medium risk shop, such as one over 1,000 m², gets it within 50 days of its notification; some low risk shops in older buildings are exempt from parts of it.",
+    "由技术协会会员的授权工程师在网上提交。餐饮店页面说明，中等风险店铺（例如面积超过 1,000 平方米）须在备案后 50 天内取得；部分位于老建筑内的低风险店铺可豁免部分要求。"
+   ],
+   "url": "https://www.gov.gr/el/services/1000776/egkriseis-kai-pistopoietika-energetikes-puroprostasias-e-adeies",
+   "takes": [
+    "1 day",
+    "1 天"
+   ],
+   "takesUrl": "https://eugo.gov.gr/services/429354",
+   "proof": [
+    "https://eugo.gov.gr/services/429354",
+    "Η διαδικασία αφορά στην έκδοση πιστοποιητικού (ενεργητικής) πυροπροστασίας για τις πάσης φύσεως"
+   ],
+   "fields": [],
+   "who_may_file": "Only an authorised engineer, member of the Technical Chamber of Greece (TEE), files the application. https://eugo.gov.gr/services/429354"
+  },
+  {
+   "id": "gr-eori",
+   "where": "GR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "imports": true
+   },
+   "method": "pdf_mail",
+   "currency": "EUR",
+   "fee": null,
+   "form": "Application - Declaration for granting EORI (Αίτηση EORI)",
+   "title": [
+    "EORI number for importing and exporting",
+    "进出口用 EORI 编号"
+   ],
+   "agency": [
+    "Independent Authority for Public Revenue (AADE), Customs",
+    "希腊独立公共收入管理局（AADE）海关"
+   ],
+   "how": [
+    "The company hands in or emails the application to the customs office of its place of establishment. A company from outside the EU applies at the customs office of its first transaction.",
+    "公司向所在地海关当面递交或发电子邮件提交申请。欧盟以外的公司向首次办理业务的海关申请。"
+   ],
+   "url": "https://www.aade.gr/en/eori-economic-operator-registration-and-identification-registration-using-eori",
+   "proof": [
+    "https://www.aade.gr/en/eori-economic-operator-registration-and-identification-registration-using-eori",
+    "Economic Operators, in order to obtain an EORI number, must submit or send by e-mail"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "gr-ath-public-space",
+   "where": "GR-ATH",
+   "place": "Athens",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail"
+   ],
+   "needs": {},
+   "method": "in_person",
+   "currency": "EUR",
+   "fee": null,
+   "form": "Αίτηση χορήγησης άδειας χρήσης κοινόχρηστου χώρου για εμπορεύματα, βιτρίνα, τραπεζοκαθίσματα",
+   "title": [
+    "Permit to use the pavement for tables, goods or a display",
+    "占用人行道摆放桌椅、商品或展示柜的许可"
+   ],
+   "agency": [
+    "Municipality of Athens, Department of Public Space Use Licensing",
+    "雅典市政府公共空间使用许可科"
+   ],
+   "how": [
+    "Only for a shop that puts tables, goods or a display case on public space. File at Liosion 22, by appointment. A new shop with no marked area needs a new delineation record first.",
+    "仅适用于在公共空间摆放桌椅、商品或展示柜的店铺。预约后到 Liosion 22 号办理。尚未划定区域的新店须先办理划界记录。"
+   ],
+   "url": "https://rantevou.cityofathens.gr/appointment_bookings/procedure_info?procedure_id=345",
+   "proof": [
+    "https://www.cityofathens.gr/service/vitrinatrapezok/",
+    "ο ενδιαφερόμενος υποβάλλει στην υπηρεσία μας (Λιοσίων 22 – 3ος όροφος – Γραφείο 2) αίτηση"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "gr-the-public-space",
+   "where": "GR-THE",
+   "place": "Thessaloniki",
+   "level": "city",
+   "segs": [
+    "restaurant"
+   ],
+   "needs": {},
+   "method": "in_person",
+   "currency": "EUR",
+   "fee": null,
+   "form": "Αίτηση χρήσης κοινόχρηστου χώρου για τραπεζοκαθίσματα",
+   "title": [
+    "Permit to put tables and chairs on public space",
+    "在公共空间摆放桌椅的许可"
+   ],
+   "agency": [
+    "Municipality of Thessaloniki, Business Technical Control Department",
+    "塞萨洛尼基市政府企业技术检查科"
+   ],
+   "how": [
+    "Only for a food shop that puts tables outside. A first application includes the shop's licence or notification and an engineer's floor plan at 1:50. The guide was posted in 2018, so check the current year's notice for the deadline.",
+    "仅适用于在户外摆桌的餐饮店。首次申请须附店铺执照或备案以及工程师绘制的 1:50 平面图。该指南发布于 2018 年，截止日期请查看当年通知。"
+   ],
+   "url": "https://thessaloniki.gr/wp-content/uploads/2018/05/%CE%9F%CE%B4%CE%B7%CE%B3%CE%AF%CE%B5%CF%82-%CE%A4%CF%81%CE%B1%CF%80%CE%B5%CE%B6%CE%BF%CE%BA%CE%B1%CE%B8%CE%AF%CF%83%CE%BC%CE%B1%CF%84%CE%B1.pdf",
+   "proof": [
+    "https://thessaloniki.gr/wp-content/uploads/2018/05/%CE%9F%CE%B4%CE%B7%CE%B3%CE%AF%CE%B5%CF%82-%CE%A4%CF%81%CE%B1%CF%80%CE%B5%CE%B6%CE%BF%CE%BA%CE%B1%CE%B8%CE%AF%CF%83%CE%BC%CE%B1%CF%84%CE%B1.pdf",
+    "Οι ενδιαφερόμενοι που επιθυμούν να προβούν σε χρήση κοινόχρηστου χώρου, για τοποθέτηση τραπεζοκαθισμάτων"
+   ],
+   "fields": [
+    "Φωτοαντίγραφο Άδειας Ίδρυσης και Λειτουργίας Καταστήματος ή της Γνωστοποίησης",
+    "Κάτοψη 1:50 από μηχανικό"
+   ],
+   "who_may_file": "not found"
+  }
+ ],
+ "left_out": [
+  {
+   "what": "EFET food business registration and entry checks for imported food",
+   "why": "The EFET document read says the licensing services send the registration, not the business; no owner filing was found, and no official page on import notification of food was read."
+  },
+  {
+   "what": "e-EFKA employer registration",
+   "why": "Not a separate filing for a company set up through the one-stop service: e-EFKA says the employer number is given automatically from GEMI."
+  },
+  {
+   "what": "Shop sign permit, Athens",
+   "why": "No official Athens page on shop signs was found. Thessaloniki's guide (2016 folder) says no permit is needed for professional signs that meet Law 2946/2001: \"Δεν απαιτείται άδεια για τις επαγγελµατικές επιγραφές\"."
+  },
+  {
+   "what": "Clothing shop opening licence",
+   "why": "No official page naming a licence or notification for a plain clothing shop was found; none is claimed."
+  },
+  {
+   "what": "Setting up an AE, EPE, OE or EE, and environmental permit for category A factories (AEPO)",
+   "why": "Pages exist but were not read."
+  },
+  {
+   "what": "Final re-read",
+   "why": "The shared page-fetch budget ran out before a last pass. Quotes were returned by the fetch tool, some asked for twice; long sentences are quoted as one continuous part."
+  }
+ ]
+}

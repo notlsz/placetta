@@ -1,0 +1,1075 @@
+{
+ "country": "TW",
+ "read": "2026-12-29",
+ "entries": [
+  {
+   "id": "tw-name-check",
+   "where": "TW",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "newEntity": true
+   },
+   "method": "online",
+   "currency": "TWD",
+   "fee": 150,
+   "feeNote": [
+    "NTD 150 online, NTD 300 by post or in person.",
+    "网上150新台币，邮寄或到场300新台币。"
+   ],
+   "form": "公司名稱及所營事業登記預查申請表",
+   "title": [
+    "Company name and business scope pre-check",
+    "公司名称及经营项目预查"
+   ],
+   "agency": [
+    "Administration of Commerce, Ministry of Economic Affairs",
+    "经济部商业发展署"
+   ],
+   "how": [
+    "Before registering a company, get its Chinese name and business items approved. The approved name is held for 6 months and can be extended once, by one month.",
+    "公司登记之前，须先取得公司名称和经营项目的预查核准。核准的名称保留6个月，可延长一次，为期1个月。"
+   ],
+   "url": "https://onestop.nat.gov.tw/noss",
+   "takes": [
+    "1 day as a rule",
+    "原则上1天"
+   ],
+   "takesUrl": "https://gcis.nat.gov.tw/mainNew/subclassNAction.do?method=getFile&amp=&pk=243",
+   "proof": [
+    "https://gcis.nat.gov.tw/mainNew/subclassNAction.do?method=getFile&amp=&pk=243",
+    "於辦理公司登記之前，民眾應先取得「公司名稱及所營事業」預查核准"
+   ],
+   "fields": [
+    "公司名稱",
+    "所營事業",
+    "申請人"
+   ],
+   "who_may_file": "The page refers to an agent (代理人) only as someone who may pay the fee: \"扣款人必須與案件之申請人、代理人一致\". https://gcis.nat.gov.tw/mainNew/subclassNAction.do?method=getFile&amp=&pk=243"
+  },
+  {
+   "id": "tw-taipei-company",
+   "where": "TW-TPE",
+   "place": "Taipei",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "newEntity": true
+   },
+   "method": "online",
+   "currency": "TWD",
+   "fee": null,
+   "feeNote": [
+    "NTD 1 for every NTD 4,000 of paid-in capital, at least NTD 1,000; NTD 300 less when filed online.",
+    "按实收资本额每4,000新台币收1元，最低1,000新台币；网上申请减300新台币。"
+   ],
+   "form": "公司設立登記申請書、設立登記表",
+   "title": [
+    "Taipei company registration",
+    "台北公司设立登记"
+   ],
+   "agency": [
+    "Taipei City Office of Commerce",
+    "台北市商业处"
+   ],
+   "how": [
+    "A company in Taipei with paid-in capital under NTD 500 million registers with the city, not the ministry. Check first that the address is allowed for the business under zoning and building rules. An accountant's report on the capital is needed.",
+    "设在台北、实收资本额未达5亿新台币的公司向市政府登记，不向经济部办理。先确认地址符合土地使用分区和建筑管理规定。还需要会计师出具的资本额查核报告。"
+   ],
+   "url": "https://onestop.nat.gov.tw/noss",
+   "takes": [
+    "3 days online, by post or through an agent; 1 hour at the counter for a cash-funded company whose site was pre-checked",
+    "网上、邮寄或委托办理3天；现金出资且场所已预审的，到柜台亲自办理1小时"
+   ],
+   "takesUrl": "https://tcooc-co.gov.taipei/cp.aspx?n=1DDC8C221B97A1BD",
+   "proof": [
+    "https://tcooc-co.gov.taipei/cp.aspx?n=1DDC8C221B97A1BD",
+    "實收資本額未達新臺幣五億元其所在地在臺北市轄區內之本國公司"
+   ],
+   "fields": [
+    "公司設立登記申請書",
+    "章程影本",
+    "股東同意書影本",
+    "董事願任同意書影本",
+    "建物所有權人同意書影本及所有權證明文件影本",
+    "會計師資本額查核報告書",
+    "股東資格及身分證明文件影本",
+    "設立登記表 2 份"
+   ],
+   "who_may_file": "Accountant or lawyer: \"如委由會計師或律師代理申請者，應加附委託書1份。\" https://tcooc-co.gov.taipei/cp.aspx?n=1DDC8C221B97A1BD"
+  },
+  {
+   "id": "tw-newtaipei-company",
+   "where": "TW-NWT",
+   "place": "New Taipei",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "newEntity": true
+   },
+   "method": "in_person",
+   "currency": "TWD",
+   "fee": null,
+   "form": "有限公司設立登記申請書【(民)表二】、設立登記表【(民)表一】",
+   "title": [
+    "New Taipei limited company registration",
+    "新北有限公司设立登记"
+   ],
+   "agency": [
+    "New Taipei City Economic Development Department, Company Registration Section",
+    "新北市政府经济发展局公司登记科"
+   ],
+   "how": [
+    "For a limited company in New Taipei. File at the counter or by post. The accountant's capital report may follow within 30 days after registration.",
+    "适用于设在新北的有限公司。到柜台或邮寄办理。会计师查核报告书可在设立登记后30天内补交。"
+   ],
+   "url": "https://service.ntpc.gov.tw/eservice/CaseData.action?itemId=103015",
+   "takes": [
+    "2 days",
+    "2天"
+   ],
+   "takesUrl": "https://service.ntpc.gov.tw/eservice/CaseData.action?itemId=103015",
+   "proof": [
+    "https://service.ntpc.gov.tw/eservice/CaseData.action?itemId=103015",
+    "公司組織非經主管機關核准登記，不得成立。"
+   ],
+   "fields": [
+    "有限公司設立登記表【(民)表一】正本2份",
+    "有限公司設立登記申請書【(民)表二】正本",
+    "有限公司公司章程【(民)表三】影本",
+    "有限公司股東同意書【(民)表四】影本",
+    "會計師查核報告書",
+    "委託書【(民)表八】影本"
+   ],
+   "who_may_file": "Accountant or lawyer, with a power of attorney: \"委託書【(民)表八】影本 (如委由會計師或律師代理申請者須檢附\". https://service.ntpc.gov.tw/eservice/CaseData.action?itemId=103015"
+  },
+  {
+   "id": "tw-taichung-company",
+   "where": "TW-TXG",
+   "place": "Taichung",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "newEntity": true
+   },
+   "method": "in_person",
+   "currency": "TWD",
+   "fee": null,
+   "form": "公司登記申請 (the page does not name the form)",
+   "title": [
+    "Taichung company registration",
+    "台中公司登记"
+   ],
+   "agency": [
+    "Taichung City Economic Development Bureau, company registration office",
+    "台中市政府经济发展局公司登记办公室"
+   ],
+   "how": [
+    "Hand the papers in and pay at the company registration office in Taichung City Hall, or post them. The city also links to the national one-stop site for online filing.",
+    "到台中市政府公司登记办公室递件并缴费，也可邮寄。市政府页面也提供全国一站式网上申请的链接。"
+   ],
+   "url": "https://www.economic.taichung.gov.tw/16103/16461/16464/16467/16473/16476/44684",
+   "proof": [
+    "https://www.economic.taichung.gov.tw/16103/16461/16464/16467/16473/16476/44684",
+    "申請人於收文櫃台送件、繳交規費後，案件交由承辦人審核。"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "tw-foreign-investment",
+   "where": "TW",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "foreignEntity": true
+   },
+   "method": "pdf_mail",
+   "currency": "TWD",
+   "fee": null,
+   "form": "華僑及外國人投資申請書 (僑外A表)",
+   "title": [
+    "Foreign investment approval",
+    "外国人投资核准"
+   ],
+   "agency": [
+    "Department of Investment Review, Ministry of Economic Affairs",
+    "经济部投资审议司"
+   ],
+   "how": [
+    "A foreign investor setting up a new company in Taiwan applies first, whatever the amount. After approval, bring in the money, have the amount verified, then register the company. Investors from mainland China, and overseas companies they hold more than 30 percent of or control, use a different approval (tw-mainland-investment).",
+    "外国投资者在台湾新设公司，不论金额大小都要事先申请。核准后汇入资金，办理投资额审定，再办公司登记。大陆投资人，以及由其持股超过30%或具有控制能力的境外公司，要走另一种许可（tw-mainland-investment）。"
+   ],
+   "url": "https://dir.moea.gov.tw/businessPub.view?lang=ch&op_id_one=1",
+   "takes": [
+    "2 to 4 days for unrestricted business up to NTD 500 million; 3 to 5 days up to NTD 1.5 billion",
+    "非限制类且投资额不超过5亿新台币的2至4天，不超过15亿的3至5天"
+   ],
+   "takesUrl": "https://www.moea.gov.tw/Mns/dir/investment/wHandDirApply_File.ashx?file_id=49",
+   "proof": [
+    "https://dir.moea.gov.tw/businessPub.view?lang=ch&op_id_one=1",
+    "因此外國投資人如擬來臺投資新設一家公司，無論投資金額多寡，均應填具申請書並檢附相關附件，事先向本司提出申請。"
+   ],
+   "fields": [
+    "華僑及外國人投資申請書（僑外A表）",
+    "投資人身分證明文件",
+    "投資代理人授權書",
+    "投資代理人證明文件",
+    "公司名稱及所營事業登記預查表影本"
+   ],
+   "who_may_file": "Yes, a natural person living in Taiwan: \"投資代理人需為在中華民國有居所之自然人，不限於會計師或律師。\" https://dir.moea.gov.tw/businessPub.view?lang=ch&op_id_one=1"
+  },
+  {
+   "id": "tw-mainland-investment",
+   "where": "TW",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "foreignEntity": true
+   },
+   "method": "pdf_mail",
+   "currency": "TWD",
+   "fee": null,
+   "form": "陸資來臺投資申請書，A 初次投資(含新設) (陸A)",
+   "title": [
+    "Mainland Chinese investment permit",
+    "陆资来台投资许可"
+   ],
+   "agency": [
+    "Department of Investment Review, Ministry of Economic Affairs",
+    "经济部投资审议司"
+   ],
+   "how": [
+    "Only for investors from mainland China, or an overseas company they hold more than 30 percent of or control. The permit comes before any investment, and the business must be on Taiwan's list of sectors open to mainland investors. Check that list first: a sector not on it is closed.",
+    "仅适用于大陆投资人，或由其持股超过30%或具有控制能力的第三地公司。投资前必须先取得许可，且经营项目须在台湾对陆资开放的业别清单内。请先核对清单，不在清单上的行业不开放。"
+   ],
+   "url": "https://dir.moea.gov.tw/businessPub.view?lang=ch&op_id_one=3",
+   "proof": [
+    "https://dir.moea.gov.tw/businessPub.view?lang=ch&op_id_one=3",
+    "大陸地區人民、法人、團體、其他機構或其於第三地區投資之公司，非經主管機關許可，不得在臺灣地區從事投資行為。"
+   ],
+   "fields": [
+    "投資申請書",
+    "投資計畫",
+    "身分證明",
+    "授權書"
+   ],
+   "who_may_file": "An accountant or lawyer must file if the investor has no address in Taiwan: \"投資人在臺灣地區，無住所或營業所者，為申請投資之許可、投資計畫變更及後續轉讓，應委任會計師或律師辦理。\" https://dir.moea.gov.tw/businessPub.view?lang=ch&op_id_one=3"
+  },
+  {
+   "id": "tw-tax-registration",
+   "where": "TW",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "TWD",
+   "fee": null,
+   "form": "設立登記申請書 (稅籍登記)",
+   "title": [
+    "Tax registration",
+    "税籍登记"
+   ],
+   "agency": [
+    "National Taxation Bureau, Ministry of Finance",
+    "财政部各地区国税局"
+   ],
+   "how": [
+    "Every business place that sells registers for tax before it opens. For a company, the tax office works from the company registration data and treats the application as made. Online sellers must add their website, address and member account within 15 days after the tax office approves.",
+    "每个对外营业的场所都须在开业前办理税籍登记。公司由国税局依公司登记资料办理，视为已申请。网络卖家须在国税局核准后15天内补登网域名称、网址和会员账号。"
+   ],
+   "url": "https://www.etax.nat.gov.tw",
+   "proof": [
+    "https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=G0340087",
+    "營業人有下列情形之一者，應於開始營業前，填具設立登記申請書，向主管稽徵機關申請稅籍登記"
+   ],
+   "fields": [
+    "營業人名稱與地址",
+    "負責人",
+    "組織種類",
+    "資本額",
+    "營業種類",
+    "網域名稱、網路位址及會員帳號 (online sellers)"
+   ],
+   "who_may_file": "not found for a domestic company"
+  },
+  {
+   "id": "tw-labor-insurance",
+   "where": "TW",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "online",
+   "currency": "TWD",
+   "fee": null,
+   "form": "投保單位投保申請書及加保申報表 (勞保、就保、災保、健保及勞退合一表格)",
+   "title": [
+    "Labor insurance unit and enrolment",
+    "劳工保险投保单位成立与加保"
+   ],
+   "agency": [
+    "Bureau of Labor Insurance, Ministry of Labor",
+    "劳动部劳工保险局"
+   ],
+   "how": [
+    "From the first employee, a registered employer must take part in employment insurance and occupational accident insurance. Labor insurance itself is optional below 5 employees. Open the unit and enrol each worker on the day they start. File online, or post two sets of forms.",
+    "已登记的雇主从雇用第1名员工起，就必须参加就业保险和职业灾害保险；员工未满5人的，劳工保险可自愿参加。员工到职当天就要成立投保单位并加保。可网上申报，或邮寄表格一式两份。"
+   ],
+   "url": "https://www.bli.gov.tw/0005455.html",
+   "takes": [
+    "About 6 working days on paper, 5 online",
+    "书面约6个工作日，网上约5个工作日"
+   ],
+   "takesUrl": "https://www.bli.gov.tw/0106030.html",
+   "proof": [
+    "https://www.bli.gov.tw/0017585.html",
+    "已辦理登記並僱用員工1人以上的單位，就應該幫員工辦理參加就業保險及勞工職業災害保險"
+   ],
+   "fields": [
+    "投保申請書",
+    "加保申報表",
+    "負責人（雇主）國民身分證正、背面影本（外國人應檢附護照或居留證影本）",
+    "公司登記證明、商業登記證明或工廠登記證明影本"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "tw-health-insurance",
+   "where": "TW",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "online",
+   "currency": "TWD",
+   "fee": null,
+   "form": "投保單位成立申報表、保險對象投保申報表",
+   "title": [
+    "National Health Insurance unit and enrolment",
+    "全民健保投保单位成立与加保"
+   ],
+   "agency": [
+    "National Health Insurance Administration",
+    "卫生福利部中央健康保险署"
+   ],
+   "how": [
+    "An employer with even one employee opens a health insurance unit and enrols its staff. Signing in with the company's business certificate lets it open the labor and health units together.",
+    "只要雇用员工，不论人数，都要成立健保投保单位并为员工加保。用工商凭证登录，可同时成立劳保和健保投保单位。"
+   ],
+   "url": "https://eservice.nhi.gov.tw/webunit/System/Main.aspx",
+   "takes": [
+    "About 5 working days for review",
+    "人工审核约5个工作日"
+   ],
+   "takesUrl": "https://www.nhi.gov.tw/ch/dl-80382-be2b8a915c874da4906703f10f61434b-1.pdf",
+   "proof": [
+    "https://www.nhi.gov.tw/ch/dl-80382-be2b8a915c874da4906703f10f61434b-1.pdf",
+    "只要有僱用員工，不論幾人，均要成立「健保投保單位」"
+   ],
+   "fields": [
+    "主管機關核准函",
+    "負責人身分證正反面影本",
+    "統一編號通知書影本",
+    "投保單位成立申報表",
+    "保險對象投保申報表"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "tw-food-registration",
+   "where": "TW",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "online",
+   "currency": "TWD",
+   "fee": null,
+   "form": "食品業者登錄 (非登不可)",
+   "title": [
+    "Food business registration",
+    "食品业者登录"
+   ],
+   "agency": [
+    "Food and Drug Administration, Ministry of Health and Welfare, with city health departments",
+    "卫生福利部食品药物管理署及各地卫生局"
+   ],
+   "how": [
+    "Restaurants and drink shops, food makers, importers and food sellers register before they operate. A business active in more than one of these registers for each. Report a change within 30 days.",
+    "餐饮店和饮料店、食品制造商、进口商和食品销售商都要在营业前登录。同时从事多种业别的，须分别登录。内容有变更的，30天内申请变更。"
+   ],
+   "url": "https://fadenbook.fda.gov.tw",
+   "renews": [
+    "Confirm the registration once every year, between January 1 and December 31",
+    "每年1月1日至12月31日之间确认登录内容一次"
+   ],
+   "renewsUrl": "https://www.health.ntpc.gov.tw/article/%E9%A3%9F%E5%93%81%E6%A5%AD%E8%80%85%E7%99%BB%E9%8C%84%E5%B0%88%E5%8D%80%E9%9D%9E%E7%99%BB%E4%B8%8D%E5%8F%AF%E9%A3%9F%E5%93%81%E6%A5%AD%E8%80%85%E7%99%BB%E5%85%A5%E8%B3%87%E8%A8%8A",
+   "renewsQuote": "完成登錄後，應於每年1月1日至12月31日區間內申報確認登錄內容。",
+   "proof": [
+    "https://www.health.ntpc.gov.tw/article/%E9%A3%9F%E5%93%81%E6%A5%AD%E8%80%85%E7%99%BB%E9%8C%84%E5%B0%88%E5%8D%80%E9%9D%9E%E7%99%BB%E4%B8%8D%E5%8F%AF%E9%A3%9F%E5%93%81%E6%A5%AD%E8%80%85%E7%99%BB%E5%85%A5%E8%B3%87%E8%A8%8A",
+    "經中央主管機關公告類別及規模之食品業者，應向中央或直轄市、縣（市）主管機關申請登錄，始得營業"
+   ],
+   "fields": [
+    "填報人及業者基本資料",
+    "產品責任險",
+    "工廠登記資料 (makers)",
+    "餐飲場所資料、連鎖資料 (restaurants)",
+    "倉儲場所資料",
+    "輸入產品資料 (importers)"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "tw-importer-registration",
+   "where": "TW",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "seller",
+    "retail",
+    "restaurant",
+    "warehouse"
+   ],
+   "needs": {
+    "imports": true
+   },
+   "method": "online",
+   "currency": "TWD",
+   "fee": null,
+   "form": "出進口廠商登記申請、英文名稱預查",
+   "title": [
+    "Importer and exporter registration",
+    "进出口厂商登记"
+   ],
+   "agency": [
+    "International Trade Administration, Ministry of Economic Affairs",
+    "经济部国际贸易署"
+   ],
+   "how": [
+    "A company that will import as its business registers online: first its English name is checked, then the registration, which passes to customs by itself. Sign in with the business certificate.",
+    "以进口为业务的公司在网上登记：先预查英文名称，再申请登记，资料会自动传给海关。用工商凭证登录。"
+   ],
+   "url": "https://fbfh.trade.gov.tw/fb/web/homef.do",
+   "takes": [
+    "3 working hours for the English name; the rest is checked by the system",
+    "英文名称预查3个工作小时，其余由系统自动审核"
+   ],
+   "takesUrl": "https://www.trade.gov.tw/Pages/List.aspx?nodeid=4365",
+   "proof": [
+    "https://www.trade.gov.tw/Pages/List.aspx?nodeid=4365",
+    "公司、商號申請出進口廠商新登記，得經營輸出入業務。"
+   ],
+   "fields": [
+    "英文名稱",
+    "統一編號 / 工商憑證"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "tw-food-import-inspection",
+   "where": "TW",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "seller",
+    "restaurant",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true,
+    "imports": true
+   },
+   "method": "online",
+   "currency": "TWD",
+   "fee": null,
+   "feeNote": [
+    "Review, on-site and testing fees are set in a schedule that takes effect on January 1, 2027.",
+    "审查费、临场费和检验费按附表收取，附表自2027年1月1日起生效。"
+   ],
+   "form": "查驗申請書及產品資料表",
+   "title": [
+    "Imported food inspection, each shipment",
+    "进口食品查验（每批）"
+   ],
+   "agency": [
+    "Food and Drug Administration, port of entry office",
+    "食品药物管理署港埠查验机关"
+   ],
+   "how": [
+    "The importer applies for inspection of each food shipment, and of food containers and utensils, at the port of entry, from 15 days before arrival. A copy of the import declaration goes with it.",
+    "每批进口食品以及食品容器、器具，由进口商向输入港埠的查验机关申请查验，最早可在到港前15天内提出，并附进口报单影本。"
+   ],
+   "url": "https://www.fda.gov.tw",
+   "proof": [
+    "https://www.fda.gov.tw/tc/includes/GetFile.ashx?id=f638913659559818692",
+    "報驗義務人應於產品到達港埠前十五日內或到達港埠後，向輸入港埠所在地之查驗機關申請查驗。"
+   ],
+   "fields": [
+    "查驗申請書",
+    "產品資料表",
+    "進口報單影本"
+   ],
+   "who_may_file": "Yes: \"前項查驗申請由代理人為之者，應檢具委託代理文件\". https://www.fda.gov.tw/tc/includes/GetFile.ashx?id=f638913659559818692"
+  },
+  {
+   "id": "tw-factory-registration",
+   "where": "TW",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "in_person",
+   "currency": "TWD",
+   "fee": 5000,
+   "feeNote": [
+    "National fee for a factory registration. A setup permit, needed only for some factories, costs NTD 10,000 more.",
+    "工厂登记的全国统一规费。部分工厂需要的设立许可另收10,000新台币。"
+   ],
+   "form": "工廠登記申請書",
+   "title": [
+    "Factory registration",
+    "工厂登记"
+   ],
+   "agency": [
+    "City or county government, economic development department",
+    "各直辖市、县市政府经济发展主管机关"
+   ],
+   "how": [
+    "A factory registers after it is set up and before it makes anything. For food and furniture this applies from 150 square metres of factory floor or 75 kW of motor and electric heating power. A lower limit, 50 square metres or 2.25 kW, covers chemical type industries and factories that other laws set standards for. The land must allow a factory.",
+    "工厂设厂完成后、开始生产前须办理登记。一般工厂的门槛为厂房面积150平方米以上，或马力与电热合计75千瓦以上。化学类行业以及其他法令另订设厂标准的工厂门槛较低，为50平方米或2.25千瓦。土地须允许设厂。"
+   ],
+   "url": "https://law.moea.gov.tw/LawContent.aspx?id=FL011071",
+   "proof": [
+    "https://law.moea.gov.tw/LawContent.aspx?id=FL011071",
+    "工廠設廠完成後，應依本法規定申請登記，經主管機關核准登記後，始得從事物品製造、加工。"
+   ],
+   "fields": [
+    "廠名、廠址",
+    "工廠負責人姓名及其住所",
+    "產業類別",
+    "主要產品",
+    "生產設備之使用電力容量、熱能及用水量",
+    "廠房及建築物面積"
+   ],
+   "who_may_file": "Yes in New Taipei and Taichung, with a power of attorney (委託書): see those entries"
+  },
+  {
+   "id": "tw-newtaipei-factory",
+   "where": "TW-NWT",
+   "place": "New Taipei",
+   "level": "city",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "in_person",
+   "currency": "TWD",
+   "fee": 5000,
+   "form": "工廠登記申請書 (書審案件)",
+   "title": [
+    "New Taipei factory registration",
+    "新北工厂登记"
+   ],
+   "agency": [
+    "New Taipei City Economic Development Department, Business Registration Section",
+    "新北市政府经济发展局工商登记科"
+   ],
+   "how": [
+    "File at the counter or by post with two copies of the application, the machine list and layout, the floor area table and the environmental department's approval. This is the paper review route; cases that need a site visit or another agency take a different one.",
+    "到柜台或邮寄办理，附申请书两份、机器设备表和配置图、面积计算表以及环保局核准文件。此为书面审查案件，需要勘查或会办其他机关的案件另行办理。"
+   ],
+   "url": "https://service.ntpc.gov.tw/eservice/CaseData.action?itemId=103003",
+   "takes": [
+    "5 days",
+    "5天"
+   ],
+   "takesUrl": "https://service.ntpc.gov.tw/eservice/CaseData.action?itemId=103003",
+   "proof": [
+    "https://service.ntpc.gov.tw/eservice/CaseData.action?itemId=103003",
+    "指有固定場所從事物品製造、加工，其廠房達一定面積，或其生產設備達一定電力容量、熱能者。"
+   ],
+   "fields": [
+    "工廠登記申請書（2份）",
+    "負責人身分證明影本",
+    "建築物配置平面簡圖及面積計算表",
+    "主要機器設備表及配置圖",
+    "環保局核准文件正本",
+    "委託書"
+   ],
+   "who_may_file": "Yes: \"如非負責人親自辦理，需檢附委託書１份加蓋公司(商號)大小章\". https://service.ntpc.gov.tw/eservice/CaseData.action?itemId=103003"
+  },
+  {
+   "id": "tw-taichung-factory",
+   "where": "TW-TXG",
+   "place": "Taichung",
+   "level": "city",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "in_person",
+   "currency": "TWD",
+   "fee": 5000,
+   "form": "登記事項申請書 (工廠登記)",
+   "title": [
+    "Taichung factory registration",
+    "台中工厂登记"
+   ],
+   "agency": [
+    "Taichung City Economic Development Bureau",
+    "台中市政府经济发展局"
+   ],
+   "how": [
+    "Taichung's list adds a declaration that no other factory is registered at the site, a water bill if the plant uses tap water, and the environmental agency's document. The fee is paid by postal money order.",
+    "台中市的清单还包括未重复设厂切结书、使用自来水时的水费收据，以及环保机构出具的证明文件。规费以邮政汇票缴纳。"
+   ],
+   "url": "https://www.economic.taichung.gov.tw/45097/post",
+   "proof": [
+    "https://www.economic.taichung.gov.tw/45097/post",
+    "工廠登記收費標準：登記規費5,000元。"
+   ],
+   "fields": [
+    "登記事項申請書",
+    "身分證影本",
+    "合法房屋證明文件(正本)",
+    "土地分區使用證明(正本)",
+    "主要機器設備表及配置圖",
+    "公司登記或商業登記證明文件",
+    "環保機構出具證明文件",
+    "建築物面積計算表",
+    "未重複設廠切結書",
+    "委託書"
+   ],
+   "who_may_file": "Yes: \"如非工廠負責人親自辦理，均應檢附委託書一份。\" https://www.economic.taichung.gov.tw/45097/post"
+  },
+  {
+   "id": "tw-air-permit",
+   "where": "TW",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "portal",
+   "currency": "TWD",
+   "fee": null,
+   "form": "固定污染源設置許可證申請表、操作許可證申請表",
+   "title": [
+    "Stationary air pollution source permits",
+    "固定污染源设置与操作许可"
+   ],
+   "agency": [
+    "City or county environmental protection bureau",
+    "各直辖市、县市环境保护局"
+   ],
+   "how": [
+    "Only for a factory with an air pollution source on the environment ministry's announced list. Get the installation permit before putting the equipment in, then the operating permit before running it. Whether an oven, boiler or spray booth is listed must be checked for each plant.",
+    "仅适用于拥有环境部公告列管的固定污染源的工厂。安装设备前先取得设置许可证，运转前再取得操作许可证。烤炉、锅炉或喷漆设备是否列管，须逐厂核对。"
+   ],
+   "url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=O0020012",
+   "takes": [
+    "7 days to check the papers, then 35 days of review after the fee is paid; it can be extended",
+    "形式审查7天，缴费后实质审查35天，可延长"
+   ],
+   "takesUrl": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=O0020012",
+   "proof": [
+    "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=O0020012",
+    "公私場所應於取得固定污染源設置許可證後，始得進行固定污染源設備安裝或建造"
+   ],
+   "fields": [
+    "申請表",
+    "空氣污染防制計畫",
+    "目的事業主管機關核准設立、登記或營運之相關證明文件影本",
+    "試車計畫書"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "tw-water-pollution-plan",
+   "where": "TW",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "TWD",
+   "fee": null,
+   "form": "水污染防治措施計畫及許可證（文件）申請表",
+   "title": [
+    "Water pollution control plan and discharge permit",
+    "水污染防治措施计划与排放许可"
+   ],
+   "agency": [
+    "City or county environmental protection bureau",
+    "各直辖市、县市环境保护局"
+   ],
+   "how": [
+    "Only for industries and sizes the environment ministry has announced. The plan must be approved before the factory is set up. A factory that discharges into a river, ditch or other surface water also needs a discharge permit first.",
+    "仅适用于环境部公告的行业和规模。工厂设立前，计划须先获核准。向河流、沟渠等地面水体排放废水的，还须先取得排放许可证。"
+   ],
+   "url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?Pcode=O0040001",
+   "renews": [
+    "Discharge permits last 5 years; renew in the window that opens 6 months before expiry and lasts 5 months",
+    "排放许可证有效期5年，期满前6个月起的5个月内申请展延"
+   ],
+   "renewsUrl": "https://law.moj.gov.tw/LawClass/LawAll.aspx?Pcode=O0040001",
+   "renewsQuote": "排放許可證及簡易排放許可文件之有效期間為五年。",
+   "proof": [
+    "https://law.moj.gov.tw/LawClass/LawAll.aspx?Pcode=O0040001",
+    "事業於設立或變更前，應先檢具水污染防治措施計畫及相關文件，送直轄市、縣（市）主管機關或中央主管機關委託之機關審查核准。"
+   ],
+   "fields": [
+    "水污染防治措施計畫",
+    "申請表"
+   ],
+   "who_may_file": "Not found for a filing agent; some parts must be certified by an engineer (技師): https://law.moj.gov.tw/LawClass/LawAll.aspx?PCODE=O0040055"
+  },
+  {
+   "id": "tw-sign-permit",
+   "where": "TW",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {
+    "sign": true
+   },
+   "method": "in_person",
+   "currency": "TWD",
+   "fee": null,
+   "form": "招牌廣告及樹立廣告許可申請書",
+   "title": [
+    "Shop sign permit",
+    "招牌广告许可"
+   ],
+   "agency": [
+    "City or county building authority",
+    "各直辖市、县市主管建筑机关"
+   ],
+   "how": [
+    "Apply to the local building authority before putting up a sign. A flat front sign up to 2 metres tall or a side sign up to 6 metres tall needs no miscellaneous construction licence, only the sign permit. Larger ones need both, filed together.",
+    "设置招牌前向当地主管建筑机关申请。正面式招牌纵长不超过2米、侧悬式不超过6米的，免申请杂项执照，只需招牌许可。更大的招牌两者一并申请。"
+   ],
+   "url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070140",
+   "renews": [
+    "Every 5 years",
+    "每5年一次"
+   ],
+   "renewsUrl": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070140",
+   "renewsQuote": "招牌廣告及樹立廣告許可之有效期限為五年",
+   "proof": [
+    "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070140",
+    "設置招牌廣告及樹立廣告者，應備具申請書，檢同設計圖說，設置處所之所有權或使用權證明及其他相關證明文件，向直轄市、縣（市）主管建築機關或其委託之專業團體申請審查許可。"
+   ],
+   "fields": [
+    "申請書",
+    "設計圖說",
+    "設置處所之所有權或使用權證明"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "tw-taipei-small-sign",
+   "where": "TW-TPE",
+   "place": "Taipei",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail"
+   ],
+   "needs": {
+    "sign": true
+   },
+   "method": "online",
+   "currency": "TWD",
+   "fee": 0,
+   "feeNote": [
+    "Free with an electronic permit number; NTD 600 for a paper certificate.",
+    "电子许可字号免费，纸本许可证600新台币。"
+   ],
+   "form": "廣告物申請書 (臺北市小型招牌廣告簡化許可申請)",
+   "title": [
+    "Taipei small sign permit, simplified",
+    "台北小型招牌简化许可"
+   ],
+   "agency": [
+    "Taipei City Construction Management Office",
+    "台北市建筑管理工程处"
+   ],
+   "how": [
+    "In Taipei small signs need a permit too: a front sign up to 2 metres or a side sign up to 6 metres can use the simplified online route if it follows the city's standard drawings. Public liability insurance is required. Larger signs go through the full permit with a miscellaneous construction licence.",
+    "在台北，小型招牌也要许可：正面式2米以下或侧悬式6米以下的，按市政府标准图说制作，可走简化网上申请。须投保公共意外责任险。更大的招牌须连同杂项执照办理完整许可。"
+   ],
+   "url": "https://service.gov.taipei/Case/ApplyWay/202005270001",
+   "takes": [
+    "Within 15 days of acceptance",
+    "受理后15天内"
+   ],
+   "takesUrl": "https://www-ws.gov.taipei/001/Upload/845/relfile/-1/845/aaeef0ae-0c24-4ccf-abbe-65022c9320df.pdf",
+   "renews": [
+    "Every 5 years; apply within the 6 months before expiry",
+    "每5年一次，期满前6个月内申请"
+   ],
+   "renewsUrl": "https://laws.gov.taipei/Law/LawSearch/LawArticleContent/FL079873",
+   "renewsQuote": "有效期間為五年",
+   "proof": [
+    "https://laws.gov.taipei/Law/LawSearch/LawArticleContent/FL079873",
+    "廣告物應經主管機關審查許可後，始得設置。"
+   ],
+   "fields": [
+    "廣告物申請書",
+    "廣告物圖說",
+    "廣告物設置使用權及安全具結書",
+    "通知設置處所所有權人設置廣告通知書影本",
+    "投保公共意外責任保險之證明文件影本"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "tw-taichung-sign",
+   "where": "TW-TXG",
+   "place": "Taichung",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail"
+   ],
+   "needs": {
+    "sign": true
+   },
+   "method": "in_person",
+   "currency": "TWD",
+   "fee": null,
+   "form": "臺中市招牌廣告及樹立廣告設置許可申請書",
+   "title": [
+    "Taichung sign permit",
+    "台中招牌设置许可"
+   ],
+   "agency": [
+    "Taichung City Urban Development Bureau",
+    "台中市政府都市发展局"
+   ],
+   "how": [
+    "Taichung checks a sign twice: the drawings first, then the finished sign within 3 months. The permit is issued after the second check. Signs that follow the city's standard templates can do both at once. Changing only the sign face needs no new permit, but tell the bureau.",
+    "台中市对招牌审查两次：先审图说，再在3个月内办理竣工查验，合格后发许可证。采用市府标准样式的，可合并办理。只更换招牌面板的不必重新申请，但要告知都发局。"
+   ],
+   "url": "https://law.taichung.gov.tw/LawContent.aspx?id=GL000601",
+   "proof": [
+    "https://law.taichung.gov.tw/LawContent.aspx?id=GL000601",
+    "招牌廣告及樹立廣告設置許可審查程序分為圖說審查及竣工查驗。圖說審查合格者，准予施工，並應於三個月內辦理竣工查驗。"
+   ],
+   "fields": [
+    "申請書",
+    "設計圖及其說明",
+    "所有權證明或使用同意書",
+    "責任施工保證書 (completion)",
+    "竣工照片 (completion)"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "tw-interior-fitout",
+   "where": "TW",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail"
+   ],
+   "needs": {
+    "build": true
+   },
+   "method": "in_person",
+   "currency": "TWD",
+   "fee": null,
+   "form": "申請書 (建築物室內裝修圖說審核)",
+   "title": [
+    "Interior fit-out permit",
+    "室内装修许可"
+   ],
+   "agency": [
+    "City or county building authority, or its designated review body",
+    "各直辖市、县市主管建筑机关或审查机构"
+   ],
+   "how": [
+    "For a shop in a building for public use, the owner or tenant has the fit-out drawings approved before work starts and gets a completion certificate afterwards. The drawings must be signed by an architect or a licensed fit-out designer. A smaller job, up to 300 square metres on floors 1 to 10 or a basement, can use a simplified route if fire separation and structure stay as they are.",
+    "店铺位于供公众使用的建筑物内的，业主或使用人须在施工前取得装修图说审核许可，完工后取得合格证明。图说须由建筑师或室内装修专业设计人员签章。10层以下及地下层300平方米以内、且不变更防火区划和主要构造的，可走简易程序。"
+   ],
+   "url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=D0070148",
+   "takes": [
+    "The drawing review is due within 7 days of receipt",
+    "图说审核应在收件后7天内完成"
+   ],
+   "takesUrl": "https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=D0070148",
+   "proof": [
+    "https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=D0070148",
+    "審核合格並領得直轄市、縣（市）主管建築機關發給之許可文件後，始得施工。"
+   ],
+   "fields": [
+    "申請書",
+    "建築物權利證明文件",
+    "前次核准使用執照平面圖或室內裝修平面圖",
+    "室內裝修圖說"
+   ],
+   "who_may_file": "The owner or user applies; the drawings are signed by a licensed architect or fit-out design technician (art. 22, 25). https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=D0070148"
+  },
+  {
+   "id": "tw-fire-plan",
+   "where": "TW",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "in_person",
+   "currency": "TWD",
+   "fee": null,
+   "form": "消防防護計畫、防火管理人遴用報備",
+   "title": [
+    "Fire prevention manager and fire protection plan",
+    "防火管理人与消防防护计划"
+   ],
+   "agency": [
+    "City or county fire department",
+    "各直辖市、县市消防局"
+   ],
+   "how": [
+    "Larger places appoint a fire prevention manager and send the fire protection plan to the local fire department. It covers restaurants and cafes from 300 square metres, department stores and supermarkets from 500, and hazardous workplaces and warehouses from 500 square metres with 30 or more staff. A small drink shop is below these limits. Report the manager within 15 days of appointment.",
+    "规模较大的场所须聘用防火管理人，并把消防防护计划报当地消防局备查。适用于300平方米以上的餐厅和咖啡厅、500平方米以上的百货商场和超市，以及500平方米以上且员工30人以上的危险工作场所和仓库。小型饮料店不在此列。防火管理人遴用后15天内报备。"
+   ],
+   "url": "https://www.119.gov.taipei/News_Content.aspx?n=2A571B4F6051BF47&sms=AA06A255CE04190C&s=1125EDA81EFEFD77",
+   "proof": [
+    "https://www.119.gov.taipei/News_Content.aspx?n=2A571B4F6051BF47&sms=AA06A255CE04190C&s=1125EDA81EFEFD77",
+    "應由管理權人遴用防火管理人，責其訂定消防防護計畫，報請消防機關備查，並依該計畫執行有關防火管理上必要之業務。"
+   ],
+   "fields": [
+    "消防防護計畫 (2 originals in Taichung)"
+   ],
+   "who_may_file": "not found"
+  }
+ ],
+ "left_out": [
+  {
+   "what": "Sectors open to mainland Chinese investors (whether drink shops, retail, food and furniture factories are on the list)",
+   "why": "The ministry's page only points to a downloadable list, which was not opened; it decides whether a mainland brand can invest directly at all."
+  },
+  {
+   "what": "Taipei factory registration, full sign permit and fit-out pages",
+   "why": "The city moved its services to Taipei Service Pass (service.taipei) and the old pages no longer show documents, fees or times."
+  },
+  {
+   "what": "Fees and forms for New Taipei and Taichung company registration, and Taichung's sign fee",
+   "why": "The pages read give no amounts, or the site refused the automated reader."
+  },
+  {
+   "what": "A single page for filing a factory registration outside New Taipei and Taichung",
+   "why": "No national portal page was found; tw-factory-registration links to the law."
+  },
+  {
+   "what": "New Taipei sign permit as its own entry",
+   "why": "The city's flow sheet shows forms and steps (about 5 working steps plus 30 days for the work) but no sentence stating the requirement; the national rule covers it."
+  },
+  {
+   "what": "Safety inspection of infant clothing, children's furniture and other regulated goods (BSMI)",
+   "why": "Found, but which products are covered was not verified."
+  },
+  {
+   "what": "Imported food fees",
+   "why": "In a separate schedule that changes on January 1, 2027; not opened."
+  },
+  {
+   "what": "Franchise disclosure, use permit change, labor pension and product liability insurance details",
+   "why": "Not researched to a quote."
+  },
+  {
+   "what": "Source pages for facts that are not on the entry's own proof page",
+   "why": "Factory fee: https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0030044 . Factory size limits: https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=J0030117 . Fire plan size limits in force from 2026-01-01: https://gazette.nat.gov.tw/EG_FileManager/eguploadpub/eg031176/ch02/type1/gov10/num1/Eg.pdf . Mainland investor definition (30 percent or control): https://law.moea.gov.tw/LawContent.aspx?id=FL049681"
+  },
+  {
+   "what": "Direct filing address for imported food inspection and for air and water permits",
+   "why": "Not seen linked on the pages read; the entries link to the agency or the law."
+  }
+ ]
+}

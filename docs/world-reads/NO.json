@@ -1,0 +1,570 @@
+{
+ "country": "NO",
+ "read": "2026-12-29",
+ "entries": [
+  {
+   "id": "no-nuf",
+   "where": "NO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "foreignEntity": true
+   },
+   "method": "pdf_mail",
+   "currency": "NOK",
+   "fee": null,
+   "feeNote": [
+    "2026 paper fees run from NOK 2,746 (Central Coordinating Register only) to NOK 7,912 (limited liability, both registers). The Centre decides which applies.",
+    "2026 年纸质登记费为 2,746 克朗（仅中央协调登记处）至 7,912 克朗（有限责任类，两处登记），由登记中心确定适用哪一档。"
+   ],
+   "form": "Coordinated register notification, Form for Norwegian registered foreign business enterprise (NUF), BR-1080E (Samordnet registermelding)",
+   "title": [
+    "Register a foreign company in Norway (NUF)",
+    "外国公司在挪威登记（NUF）"
+   ],
+   "agency": [
+    "Brønnøysund Register Centre",
+    "布伦讷于松登记中心"
+   ],
+   "how": [
+    "A foreign company that does business in Norway files the paper form with its home registration proof and articles; a first registration cannot be made in Altinn. It can be sent through the Centre's contact form.",
+    "在挪威经营的外国公司须提交纸质表格，并附本国登记证明和章程；首次登记不能在 Altinn 办理，可通过登记中心的联系表单提交。"
+   ],
+   "url": "https://www.brreg.no/en/other-types-of-organisation/norwegian-registered-foreign-business-nuf/how-to-register-a-foreign-business/",
+   "takes": [
+    "Processing starts within ten working days of receipt",
+    "收到后十个工作日内开始处理"
+   ],
+   "takesUrl": "https://www.brreg.no/en/other-types-of-organisation/norwegian-registered-foreign-business-nuf/how-to-register-a-foreign-business/",
+   "proof": [
+    "https://www.brreg.no/en/other-types-of-organisation/norwegian-registered-foreign-business-nuf/how-to-register-a-foreign-business/",
+    "the business is obliged to register in The Register of Business Enterprises."
+   ],
+   "fields": [
+    "Submitter/person liable for fee",
+    "Complete name of the business",
+    "Head office address in the country of origin",
+    "Share capital in a limited company",
+    "Type of organisation in the country of origin",
+    "Registration number/ID number in the country of origin",
+    "Business operations",
+    "Name in Norway",
+    "Address in Norway",
+    "Norwegian representative",
+    "General manager, contact person or business manager",
+    "Activity",
+    "Signature rights",
+    "Auditor",
+    "Accountant",
+    "Board in Norway",
+    "Signatures"
+   ],
+   "who_may_file": "Signed by the Norwegian board, or if none the general manager, or otherwise persons authorised to sign for the business (https://www.brreg.no/en/other-types-of-organisation/norwegian-registered-foreign-business-nuf/how-to-register-a-foreign-business/)"
+  },
+  {
+   "id": "no-vat",
+   "where": "NO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "NOK",
+   "fee": null,
+   "form": "Register in the Value Added Tax Register (Merverdiavgiftsregisteret)",
+   "title": [
+    "VAT registration",
+    "增值税登记"
+   ],
+   "agency": [
+    "Norwegian Tax Administration (Skatteetaten)",
+    "挪威税务局"
+   ],
+   "how": [
+    "Register once VATable sales pass NOK 50,000 in 12 months; no VAT may be charged before approval. A company with no place of business in Norway registers through a representative, unless it is resident in the UK or a listed EEA country.",
+    "十二个月内应税销售额超过 5 万克朗即须登记，获批前不得开具含增值税的发票。在挪威没有营业场所的企业须通过代表登记，英国及所列欧洲经济区国家的企业除外。"
+   ],
+   "url": "https://skatt.skatteetaten.no/web/mva/?lang=en",
+   "takes": [
+    "Usually a few minutes; up to 3 weeks if more information is needed",
+    "通常几分钟；如需补充资料最长 3 周"
+   ],
+   "takesUrl": "https://www.skatteetaten.no/en/business-and-organisation/vat-and-duties/vat/register-change-delete/",
+   "proof": [
+    "https://www.skatteetaten.no/en/business-and-organisation/vat-and-duties/vat/register-change-delete/",
+    "will normally be obliged to register the enterprise in the VAT Register"
+   ],
+   "fields": [],
+   "who_may_file": "The person filing needs the Altinn access package \"Value added tax\" for the business (https://www.skatteetaten.no/en/business-and-organisation/vat-and-duties/vat/register-change-delete/)"
+  },
+  {
+   "id": "no-a-melding",
+   "where": "NO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "online",
+   "currency": "NOK",
+   "fee": null,
+   "form": "A-melding (State Register of Employers and Employees, Aa-registeret)",
+   "title": [
+    "Employer reporting of staff and pay (a-melding)",
+    "雇主员工与工资申报（a-melding）"
+   ],
+   "agency": [
+    "Nav and the Norwegian Tax Administration",
+    "挪威劳动福利局与税务局"
+   ],
+   "how": [
+    "An employer reports each employee and the pay every month by the 5th. The business and its sub-unit must first be in the Central Coordinating Register.",
+    "雇主每月 5 日前申报每名员工及其工资。企业及其分支单位须先在中央协调登记处登记。"
+   ],
+   "url": "https://www.nav.no/arbeidsgiver/rapportere-aa-registeret/en",
+   "renews": [
+    "Every month, by the 5th",
+    "每月 5 日前"
+   ],
+   "renewsUrl": "https://www.nav.no/arbeidsgiver/rapportere-aa-registeret/en",
+   "renewsQuote": "The deadline for delivering the message is the 5th of each month.",
+   "proof": [
+    "https://www.nav.no/arbeidsgiver/rapportere-aa-registeret/en",
+    "Employers and contractors are obliged to report their employees and freelancers in the register via the a-melding."
+   ],
+   "fields": [
+    "Organisation number of the business and sub-unit",
+    "Birth number or D-number",
+    "Employment ID",
+    "Occupation code",
+    "Start and end dates",
+    "Working hours"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "no-mattilsynet",
+   "where": "NO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "online",
+   "currency": "NOK",
+   "fee": null,
+   "form": "Ny matbedrift og/eller import, produksjon og engrossalg av matkontaktmaterialer (Mattilsynets skjematjeneste)",
+   "title": [
+    "Food business registration",
+    "食品企业登记"
+   ],
+   "agency": [
+    "Norwegian Food Safety Authority (Mattilsynet)",
+    "挪威食品安全局"
+   ],
+   "how": [
+    "Anyone who makes, handles, stores or sells food registers in the authority's form service. The same form is used to add an activity that is not yet registered.",
+    "凡生产、处理、储存或销售食品者，均须在该局的表格服务中登记。新增尚未登记的业务也用同一表格。"
+   ],
+   "url": "https://www.mattilsynet.no/skjemaer/registrering-av-naeringsmiddelvirksomhet",
+   "proof": [
+    "https://www.mattilsynet.no/skjemaer/registrering-av-naeringsmiddelvirksomhet",
+    "Du skal være registrert eller godkjent hos Mattilsynet om du produserer, importerer, håndterer, lagrer eller omsetter næringsmidler."
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "no-food-importer",
+   "where": "NO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true,
+    "imports": true
+   },
+   "method": "online",
+   "currency": "NOK",
+   "fee": null,
+   "form": "Registrering som importør av næringsmidler (Mattilsynets skjematjenester)",
+   "title": [
+    "Food importer registration",
+    "食品进口商登记"
+   ],
+   "agency": [
+    "Norwegian Food Safety Authority (Mattilsynet)",
+    "挪威食品安全局"
+   ],
+   "how": [
+    "A business that brings food or ingredients into Norway registers as a food importer in the authority's form service. Import VAT is always due on the food.",
+    "将食品或原料进口到挪威的企业，须在该局的表格服务中登记为食品进口商。进口食品一律须缴增值税。"
+   ],
+   "url": "https://www.mattilsynet.no/skjemaer/registrering-av-naeringsmiddelvirksomhet",
+   "proof": [
+    "https://www.toll.no/no/varer/mat/import",
+    "Du må registrere deg som importør av næringsmidler elektronisk via Mattilsynets skjematjenester."
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "no-customs-declaration",
+   "where": "NO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "imports": true
+   },
+   "method": "online",
+   "currency": "NOK",
+   "fee": null,
+   "form": "Tolldeklarasjon ved import (innførselsdeklarasjon, TVINN)",
+   "title": [
+    "Import customs declaration",
+    "进口报关单"
+   ],
+   "agency": [
+    "Norwegian Customs (Tolletaten)",
+    "挪威海关"
+   ],
+   "how": [
+    "Goods are declared to Customs when they are imported, usually by a customs representative through the TVINN system. The importer stays responsible for the declaration being right.",
+    "货物进口时须向海关申报，通常由报关代理通过 TVINN 系统办理。进口商仍对申报的准确性负责。"
+   ],
+   "url": "https://www.toll.no/no/bedrift/import/importguide/",
+   "proof": [
+    "https://www.toll.no/no/bedrift/import/importguide/",
+    "Alle varer skal som hovedregel også deklareres for Tolletaten ved import, ved avlevering av en tolldeklarasjon."
+   ],
+   "fields": [],
+   "who_may_file": "A customs representative may declare for the business: \"Vanligvis kan en tollrepresentant deklarere varene for deg.\" (https://www.toll.no/no/bedrift/import/importguide/)"
+  },
+  {
+   "id": "no-packaging",
+   "where": "NO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "NOK",
+   "fee": null,
+   "form": "Medlemskap i et godkjent produsentansvarsselskap for emballasje",
+   "title": [
+    "Packaging producer responsibility membership",
+    "包装生产者责任组织成员登记"
+   ],
+   "agency": [
+    "Approved producer responsibility companies, under the Norwegian Environment Agency",
+    "经批准的生产者责任公司（挪威环境局监管）"
+   ],
+   "how": [
+    "A business that makes or imports packaging or packaged products joins an approved producer responsibility company, which then reports for it. The old 1,000 kg threshold no longer applies.",
+    "生产或进口包装及带包装产品的企业，须加入经批准的生产者责任公司，由其代为申报。原先的 1,000 公斤门槛已取消。"
+   ],
+   "url": "https://www.miljodirektoratet.no/ansvarsomrader/avfall/Returordninger-avfall/emballasje/produsent/",
+   "proof": [
+    "https://www.miljodirektoratet.no/ansvarsomrader/avfall/Returordninger-avfall/emballasje/produsent/",
+    "emballerte produkter skal dere være medlem i et produsentansvarsselskap"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "no-arbeidstilsynet",
+   "where": "NO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "build": true
+   },
+   "method": "online",
+   "currency": "NOK",
+   "fee": null,
+   "feeNote": [
+    "By size and type of building, for example NOK 2,426 for a shop of up to 100 m² and NOK 4,854 for a workshop with machines of up to 100 m².",
+    "按建筑面积和类型收费，例如 100 平方米以内的商店 2,426 克朗，100 平方米以内有机器的车间 4,854 克朗。"
+   ],
+   "form": "Søknad om Arbeidstilsynets samtykke (byggblankett 5177)",
+   "title": [
+    "Labour Inspection consent for workplace building work",
+    "工作场所工程的劳动监察局同意书"
+   ],
+   "agency": [
+    "Norwegian Labour Inspection Authority (Arbeidstilsynet)",
+    "挪威劳动监察局"
+   ],
+   "how": [
+    "Needed when building work or a change of use that requires a building application concerns a workplace. The municipality cannot allow work to start before this consent.",
+    "凡须申请建筑许可的工程或用途变更涉及工作场所，均须取得此同意。未获同意前，市政府不得批准开工。"
+   ],
+   "url": "https://www.byggesoknaden.no/",
+   "proof": [
+    "https://www.arbeidstilsynet.no/regelverk/byggesak/",
+    "Søknadsplikten gjelder alle tiltak som er søknadspliktige etter plan- og bygningsloven og som angår arbeidsplasser."
+   ],
+   "fields": [],
+   "who_may_file": "A responsible applicant may file for the project owner: \"En ansvarlig søker kan sende søknaden på vegne av tiltakshaver.\" (https://www.arbeidstilsynet.no/regelverk/byggesak/)"
+  },
+  {
+   "id": "no-discharge-permit",
+   "where": "NO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "pdf_mail",
+   "currency": "NOK",
+   "fee": null,
+   "feeNote": [
+    "A fee is charged according to the work the case takes, set when the case is finished.",
+    "按办理所需工作量收费，结案时确定。"
+   ],
+   "form": "Søknad om tillatelse etter forurensningsloven (utslippstillatelse)",
+   "title": [
+    "Pollution discharge permit for a factory",
+    "工厂污染排放许可"
+   ],
+   "agency": [
+    "County Governor (Statsforvalteren)",
+    "省长办公室"
+   ],
+   "how": [
+    "A factory whose emissions to air, water or ground may harm the environment applies to the County Governor. Some trades, such as mechanical surface treatment, only send a notice before start-up.",
+    "对空气、水体或土壤的排放可能损害环境的工厂，须向省长办公室申请许可。机械表面处理等部分行业只需在投产前提交通知。"
+   ],
+   "url": "https://www.statsforvalteren.no/ostfold-buskerud-oslo-og-akershus/naringorganisasjon/tillatelse-til-a-forurense/",
+   "proof": [
+    "https://www.statsforvalteren.no/ostfold-buskerud-oslo-og-akershus/naringorganisasjon/tillatelse-til-a-forurense/",
+    "Du må søke om utslippstillatelse hvis virksomheten din har utslipp til luft, vann eller grunn"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "no-osl-serving-licence",
+   "where": "NO-OSL",
+   "place": "Oslo",
+   "level": "city",
+   "segs": [
+    "restaurant"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "online",
+   "currency": "NOK",
+   "fee": null,
+   "form": "Søknad om serveringsbevilling",
+   "title": [
+    "Serving licence in Oslo",
+    "奥斯陆餐饮经营许可"
+   ],
+   "agency": [
+    "City of Oslo, Agency for Business Development (Næringsetaten)",
+    "奥斯陆市工商局"
+   ],
+   "how": [
+    "Needed to open or take over a place that serves food or drink, or to sell food from a truck or cart. After a takeover, apply within 30 days of the agreement.",
+    "开设或接手餐饮场所，或用餐车、推车售卖食品，均须申请。接手他人店铺的，须在签约后 30 天内申请。"
+   ],
+   "url": "https://skjema.oslo.kommune.no/id/4241",
+   "takes": [
+    "Usually within 60 days of a complete application",
+    "资料齐全后通常 60 天内"
+   ],
+   "takesUrl": "https://www.oslo.kommune.no/skatt-og-naring/salg-servering-og-skjenking/soke-bevilling-eller-gjore-endringer/serveringsbevilling/",
+   "proof": [
+    "https://www.oslo.kommune.no/skatt-og-naring/salg-servering-og-skjenking/soke-bevilling-eller-gjore-endringer/serveringsbevilling/",
+    "eller selge mat fra en foodtruck eller matvogn, må dere søke om serveringsbevilling."
+   ],
+   "fields": [
+    "Confirmation that the daily manager passed the etablererprøven, if not taken in Oslo",
+    "Documentation of the transfer, if taking over a licensed place"
+   ],
+   "who_may_file": "Only the board chair, the daily manager or a person with the Altinn role \"kommunale tjenester\" may apply (https://www.oslo.kommune.no/skatt-og-naring/salg-servering-og-skjenking/soke-bevilling-eller-gjore-endringer/serveringsbevilling/)"
+  },
+  {
+   "id": "no-osl-etablererprove",
+   "where": "NO-OSL",
+   "place": "Oslo",
+   "level": "city",
+   "segs": [
+    "restaurant"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "in_person",
+   "currency": "NOK",
+   "fee": 400,
+   "form": "Etablererprøven",
+   "title": [
+    "Serving manager's exam in Oslo",
+    "奥斯陆餐饮负责人考试"
+   ],
+   "agency": [
+    "City of Oslo, Agency for Business Development (Næringsetaten)",
+    "奥斯陆市工商局"
+   ],
+   "how": [
+    "The daily manager of the restaurant must be 18 or older and pass this exam. It is booked online with ID-porten and is given in Norwegian only.",
+    "餐饮店的日常负责人须年满 18 岁并通过此考试。通过 ID-porten 在线预约，只提供挪威语。"
+   ],
+   "url": "https://serveringsproven.no/auth/oidc/",
+   "proof": [
+    "https://www.oslo.kommune.no/skatt-og-naring/salg-servering-og-skjenking/etablerer-og-kunnskapsprovene/etablererproven/",
+    "Den som skal være daglig leder på et serveringssted må ha bestått etablererprøven, og ha fylt 18 år."
+   ],
+   "fields": [],
+   "who_may_file": "The daily manager takes the exam in person (https://www.oslo.kommune.no/skatt-og-naring/salg-servering-og-skjenking/etablerer-og-kunnskapsprovene/etablererproven/)"
+  },
+  {
+   "id": "no-osl-sign",
+   "where": "NO-OSL",
+   "place": "Oslo",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail"
+   ],
+   "needs": {
+    "sign": true
+   },
+   "method": "online",
+   "currency": "NOK",
+   "fee": null,
+   "form": "Byggesøknad for skilt eller reklame",
+   "title": [
+    "Shop sign application in Oslo",
+    "奥斯陆店铺招牌申请"
+   ],
+   "agency": [
+    "City of Oslo, Planning and Building Services (Plan- og bygningsetaten)",
+    "奥斯陆市规划与建筑局"
+   ],
+   "how": [
+    "One flat wall sign of up to 3 m² can be exempt if every listed condition is met. You can apply yourself for a flat sign under 6.5 m²; larger signs, or several on one facade, need a professional applicant.",
+    "一块贴墙且不超过 3 平方米的招牌，符合全部条件时可免申请。小于 6.5 平方米的贴墙招牌可自行申请；更大或同一立面多块招牌须由专业人员申请。"
+   ],
+   "url": "https://www.oslo.kommune.no/plan-bygg-og-eiendom/skal-du-bygge-rive-eller-endre/send-byggesoknad-selv/",
+   "proof": [
+    "https://www.oslo.kommune.no/plan-bygg-og-eiendom/skal-du-bygge-rive-eller-endre/ma-du-sende-byggesoknad/skilt-eller-reklame/",
+    "Noen skilt kan du sette opp uten å søke, mens andre må du må søke om."
+   ],
+   "fields": [],
+   "who_may_file": "A professional applicant files for signs beyond the self-apply limits (https://www.oslo.kommune.no/plan-bygg-og-eiendom/skal-du-bygge-rive-eller-endre/ma-du-sende-byggesoknad/skilt-eller-reklame/)"
+  },
+  {
+   "id": "no-osl-grease",
+   "where": "NO-OSL",
+   "place": "Oslo",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "online",
+   "currency": "NOK",
+   "fee": null,
+   "form": "Registrering og sluttdokumentasjon av fettutskiller",
+   "title": [
+    "Grease separator registration in Oslo",
+    "奥斯陆隔油池登记"
+   ],
+   "agency": [
+    "City of Oslo, Agency for Water and Wastewater Services (Vann- og avløpsetaten)",
+    "奥斯陆市供水与排水局"
+   ],
+   "how": [
+    "Every business whose wastewater holds fat needs a grease separator and registers it when it opens or takes over a connection. A yearly report of emptying and condition is due by 1 March.",
+    "废水含油脂的企业都须安装隔油池，并在新开业或接用既有接口时登记。每年 3 月 1 日前须报告清空次数和状况检查。"
+   ],
+   "url": "https://tjenester.oslo.kommune.no/ekstern/veiledere/datadrevet/#?id=347",
+   "proof": [
+    "https://www.oslo.kommune.no/vann-og-avlop/arbeider-pa-vann-og-avlopsnettet/fettutskiller/",
+    "Alle virksomheter som har avløpsvann som inneholder fett, skal ha fettutskiller."
+   ],
+   "fields": [
+    "Drawings stamped, signed and marked \"Som bygget\" by a qualified professional"
+   ],
+   "who_may_file": "For the yearly report, the emptying company may report if agreed in advance (https://www.oslo.kommune.no/vann-og-avlop/arbeider-pa-vann-og-avlopsnettet/fettutskiller/)"
+  }
+ ],
+ "left_out": [
+  {
+   "what": "Norwegian company (AS) registration through Altinn",
+   "why": "Already in the library as no-brreg. The 2026 fee page shows NOK 6,825 digital and NOK 7,912 on paper for limited liability organisations entered in both registers."
+  },
+  {
+   "what": "Fire safety filing for shops and factories",
+   "why": "No official page found that states a filing the business itself makes; fire review sits inside the building application."
+  },
+  {
+   "what": "Mattilsynet approval (godkjenning) for animal-origin food production",
+   "why": "The approval page refused the fetch, so no quote could be read."
+  },
+  {
+   "what": "Import declaration step by step page (TVINN)",
+   "why": "toll.no disallows automated reading of that page."
+  },
+  {
+   "what": "Mandatory occupational injury insurance and pension (OTP)",
+   "why": "These are contracts with an insurer, not filings; not checked."
+  },
+  {
+   "what": "Oslo outdoor seating permit",
+   "why": "Out of time and fetch budget; pages exist under leie-torg-fortau-og-gater."
+  }
+ ]
+}

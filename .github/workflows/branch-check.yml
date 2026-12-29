@@ -10,7 +10,7 @@ permissions: { contents: read }
 jobs:
   write:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -20,12 +20,18 @@ jobs:
       - name: Regenerate
         run: |
           say() { n="$1"; shift; if ! "$@" > /tmp/o 2>&1; then echo "::error title=$n::$(tail -c 3500 /tmp/o | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; fi; }
+          say proofs bash -c "npx esbuild scripts/eval/proof-dump.ts --bundle --platform=node --format=esm --outfile=.proof-dump.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .proof-dump.mjs > /tmp/all.json && python3 -c \"
+          import json,re
+          log={(e['read'],e['quote']) for e in json.load(open('scripts/eval/proof-log.json')) if e.get('found')}
+          json.dump([p for p in json.load(open('/tmp/all.json')) if (p['read'],p['quote']) not in log and re.match('(in|bd|kr|tw|vn|no|il|gr|br|co)-',p['id'])],open('/tmp/new.json','w'))\" && python3 -I scripts/eval/proof-read.py /tmp/new.json scripts/eval/proof-log.json"
+          tail -c 3000 /tmp/o; echo "::notice title=proofs::$(tail -c 3500 /tmp/o | sed ':a;N;$!ba;s/\n/%0A/g')"
+          say guides bash -c "npm run beam && npm run site:check && npm run guides:build"
           say library npm run -s library:write
-          say beam bash -c "npm run beam && npm run site:check && npm run guides:build"
+          say seo bash -c "npm run -s guides && npm run -s seo"
       - name: Commit it
         run: |
           git config user.name "Claude"; git config user.email "noreply@anthropic.com"
-          git add -A docs src scripts && git commit -qm "Library documents regenerated" || exit 0
+          git add -A docs src scripts site && git commit -qm "Library documents regenerated" || exit 0
           git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"
   tests:
     runs-on: ubuntu-24.04
@@ -39,10 +45,10 @@ jobs:
           - "npm run test:prevention"
           - "npm run build:agent && deno test -A supabase/functions/file"
           - "npm run test:new-forms"
-          - "npm run test:accuracy && npm run test:registry && npm run test:lessons"
+          - "npm run beam && npm run site:check && npm run guides:build && npm run test:accuracy && npm run test:registry && npm run test:lessons"
           - "npm run typecheck --prefix worker/filer"
-          - "cd worker/filer && npm test"
-          - "cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium && node test-files.mjs --test-timeout=180000 test/replay.test.ts test/dryrun.test.ts test/filer.test.ts test/road.test.ts"
+          - "cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium && npm test"
+          - "cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium && node test-files.mjs --test-timeout=180000 test/replay.test.ts test/dryrun.test.ts test/road.test.ts"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -58,7 +64,7 @@ jobs:
           bash -c "$WHAT" > /tmp/o 2>&1; s=$?
           tail -80 /tmp/o
           if [ $s -ne 0 ]; then
-            grep -nE "FAIL|not ok|Error|error TS|✖|AssertionError|expected|actual|FAILED" /tmp/o | head -60 | cut -c1-400 > /tmp/e
+            grep -nE "FAIL|^not ok|  error: |Error|error TS|✖|AssertionError|expected|actual|FAILED" /tmp/o | head -60 | cut -c1-400 > /tmp/e
             esc() { sed 's/%/%25/g; s/\r/%0D/g' | sed ':a;N;$!ba;s/\n/%0A/g'; }
             echo "::error title=what failed::$(head -c 3500 /tmp/e | esc)"
             echo "::error title=more::$(tail -c +3501 /tmp/e | head -c 3500 | esc)"

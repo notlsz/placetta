@@ -26,6 +26,7 @@ import { INTL_FORMS } from "./intl";
 import { FINISH_FIXES, FINISH_FORMS } from "./finish";
 import { FACTORY_STORE, FACTORY_WORDS, PLANT_WORDS, SECTOR_FORMS, autoShop } from "./sectors";
 import { TRADE_FORMS, type TradeKey } from "./trades";
+import { WORLD_READS } from "./worldReads";
 import { WEST_FORMS } from "./states/west";
 import { EXPANSION_FIXES, EXPANSION_FORMS } from "./expansion";
 import { HKMO_FORMS } from "./hkmo";
@@ -438,7 +439,7 @@ export const FORMS: OfficialForm[] = [
   ...LA_TX_FORMS,
 ];
 
-FORMS.push(...WORLD_FORMS, ...LOCAL_US, ...MORE_US, ...MARKETS_US, ...BEACHHEAD, ...TOP_CITIES, ...FURNITURE_FORMS, ...US_GAPS, ...INTL_FORMS, ...FINISH_FORMS, ...SECTOR_FORMS, ...TRADE_FORMS, ...EXPANSION_FORMS, ...MACAU_FORMS, ...HKMO_FORMS, ...VERIFY_FORMS, ...NATIONS_FORMS, ...MOBILE_FOOD_FORMS);
+FORMS.push(...WORLD_FORMS, ...LOCAL_US, ...MORE_US, ...MARKETS_US, ...BEACHHEAD, ...TOP_CITIES, ...FURNITURE_FORMS, ...US_GAPS, ...INTL_FORMS, ...FINISH_FORMS, ...SECTOR_FORMS, ...TRADE_FORMS, ...EXPANSION_FORMS, ...MACAU_FORMS, ...HKMO_FORMS, ...VERIFY_FORMS, ...NATIONS_FORMS, ...MOBILE_FOOD_FORMS, ...WORLD_READS);
 // each region's state filings (src/forms/states), one line each
 FORMS.push(...MIDATLANTIC_FORMS);
 FORMS.push(...VISA_FORMS, ...VISA_PORTAL_FORMS);   // the agency's own form for a visa route (src/forms/visa.ts): reference only, opened by picking a visa

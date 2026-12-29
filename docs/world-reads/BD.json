@@ -1,0 +1,725 @@
+{
+ "country": "BD",
+ "read": "2026-12-29",
+ "entries": [
+  {
+   "id": "bd-rjsc-name",
+   "where": "BD",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "newEntity": true
+   },
+   "method": "online",
+   "currency": "BDT",
+   "fee": 100,
+   "feeNote": [
+    "RJSC's FAQ: BDT 100 for each proposed name. BIDA's FAQ says foreign companies pay BDT 230 with VAT.",
+    "注册处问答：每个拟用名称 100 塔卡。BIDA 问答称外国公司含增值税为 230 塔卡。"
+   ],
+   "form": "RJSC Name Clearance",
+   "title": [
+    "Reserve the company name",
+    "公司名称核准"
+   ],
+   "agency": [
+    "Registrar of Joint Stock Companies and Firms (RJSC)",
+    "合股公司与商号注册处"
+   ],
+   "how": [
+    "The promoters clear the name with RJSC before anything else, on its site or through BIDA's One Stop Service. The certificate is attached to the incorporation papers.",
+    "发起人须先向注册处核准名称，可在其网站或 BIDA 一站式平台办理。核名证明随注册文件一并提交。"
+   ],
+   "url": "https://app.roc.gov.bd/Guidlines/RJSC_bus_pro_NC.htm",
+   "proof": [
+    "https://app.roc.gov.bd/Guidlines/faq.html",
+    "For NC clearance: @ BDT 100.00 for each of the proposed names."
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "bd-rjsc-company",
+   "where": "BD",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "newEntity": true
+   },
+   "method": "online",
+   "currency": "BDT",
+   "fee": null,
+   "feeNote": [
+    "Depends on share capital; RJSC has a fee calculator.",
+    "按股本计算，注册处网站有费用计算器。"
+   ],
+   "form": "Form I, Form VI, Form IX, Form X and Form XII (Companies Act, 1994), with the Memorandum and Articles",
+   "title": [
+    "Register a private limited company",
+    "注册私人有限公司"
+   ],
+   "agency": [
+    "Registrar of Joint Stock Companies and Firms (RJSC)",
+    "合股公司与商号注册处"
+   ],
+   "how": [
+    "The promoters file the Memorandum and Articles with five forms: declaration, registered office, directors' consent, list of directors and their particulars. A branch of a foreign company files Forms XXXVI to XXXIX and XLII instead, with an encashment certificate and the investment authority's permission.",
+    "发起人提交公司章程和五份表格：声明、注册地址、董事同意书、董事名单和董事资料。外国公司设分支机构的改填表格 XXXVI 至 XXXIX 和 XLII，并附外汇结汇证明和投资主管机关许可。"
+   ],
+   "url": "https://app.roc.gov.bd/Guidlines/RJSC_bus_pro_Reg.htm",
+   "proof": [
+    "https://app.roc.gov.bd/Guidlines/RJSC_bus_pro_Reg.htm",
+    "Filled in Form I: Declaration on Registration of Company [Section 25]."
+   ],
+   "fields": [
+    "Memorandum and Articles of Association, original + 2 copies",
+    "Form VI: Notice of Situation of Registered Office",
+    "Form IX: Consent of Director to act",
+    "Form X: List of Persons Consenting to be Directors",
+    "Form XII: Particulars of the Directors, Manager and Managing Agents",
+    "Evidence of Name Clearance",
+    "Special Adhesive Stamps and Treasury Challan"
+   ],
+   "who_may_file": "RJSC says \"Promoters of a new entity apply for, and RJSC issues a certificate of incorporation.\" No statement on agents found. https://app.roc.gov.bd/Guidlines/faq.html"
+  },
+  {
+   "id": "bd-etin",
+   "where": "BD",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "BDT",
+   "fee": null,
+   "form": "e-TIN registration (12-digit Taxpayer's Identification Number)",
+   "title": [
+    "Tax identification number (e-TIN)",
+    "纳税人识别号（e-TIN）"
+   ],
+   "agency": [
+    "National Board of Revenue (NBR)",
+    "国家税务局"
+   ],
+   "how": [
+    "A company registers online with its registered name, registration number and registration date; no visit to a tax office is needed. Foreign individuals use a passport and visa number.",
+    "公司凭注册名称、注册号和注册日期网上办理，无需到税务所。外国个人使用护照号和签证号。"
+   ],
+   "url": "https://www.incometax.gov.bd/Registration/",
+   "takes": [
+    "3 days through BIDA's One Stop Service when all papers are in",
+    "通过 BIDA 一站式平台、资料齐全时 3 天"
+   ],
+   "takesUrl": "https://www.bida.gov.bd/faq",
+   "proof": [
+    "https://nbr.gov.bd/faq/income-tax-faq/eng",
+    "www. incometax.gov.bd এই সাইটের মাধ্যমে আবেদন করতে পারেন"
+   ],
+   "fields": [
+    "Company: registered name, registration number, registration date",
+    "Foreigner: passport number and issue date, visa number and issue date, photo"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "bd-vat",
+   "where": "BD",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "BDT",
+   "fee": null,
+   "form": "Mushak-2.1, VAT/Turnover Tax Registration Form",
+   "title": [
+    "VAT registration (BIN)",
+    "增值税登记（BIN）"
+   ],
+   "agency": [
+    "National Board of Revenue, VAT wing",
+    "国家税务局增值税部门"
+   ],
+   "how": [
+    "Apply online within 15 days of becoming liable: VAT registration above the higher turnover limit, turnover tax enlistment above the lower one. NBR's FAQ figures (BDT 8 million and 3 million) are older, and a 2025 ordinance changed amounts in the Act, so confirm the limits first.",
+    "达到应登记条件后 15 天内网上申请：营业额超过较高门槛办增值税登记，超过较低门槛办营业额税登记。税务局问答写的 800 万和 300 万塔卡是旧数字，2025 年法令又改了法中的金额，请先核实门槛。"
+   ],
+   "url": "https://vat.gov.bd/",
+   "takes": [
+    "3 working days",
+    "3 个工作日"
+   ],
+   "takesUrl": "https://nbr.gov.bd/faq/vat-faq/eng",
+   "proof": [
+    "https://nbr.gov.bd/faq/vat-faq/eng",
+    "You have to take Registration or Enlistment within 15 (Fifteen) days of arising the necessity"
+   ],
+   "fields": [
+    "Registration category; old BIN",
+    "Ownership type; withholding entity or not",
+    "Trade license number and date",
+    "RJSC incorporation number and date",
+    "e-TIN",
+    "Trading brand",
+    "Equity structure: local, foreign or joint venture",
+    "BIDA registration number and date",
+    "Operations address and registered head office",
+    "Branch units",
+    "Main economic activity; IRC and ERC numbers",
+    "H.S. or service codes of supplies",
+    "Bank accounts",
+    "Owners or directors: name, share, NID or passport, e-TIN",
+    "Taxable turnover, past and next 12 months; employees",
+    "Major capital machinery; input-output data",
+    "Authorized persons for online activity"
+   ],
+   "who_may_file": "Mushak-2.1 takes details of up to three authorized persons for online activity. https://nbr.gov.bd/uploads/form/Mushak_2.1_1.pdf"
+  },
+  {
+   "id": "bd-bida",
+   "where": "BD",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "portal",
+   "currency": "BDT",
+   "fee": null,
+   "feeNote": [
+    "By investment: up to BDT 100 million, 5,000; to 250 million, 10,000; to 500 million, 25,000; to 1,000 million, 50,000; above, 100,000; plus 15% VAT.",
+    "按投资额：1 亿塔卡以内 5,000；至 2.5 亿 10,000；至 5 亿 25,000；至 10 亿 50,000；以上 100,000；另加 15% 增值税。"
+   ],
+   "form": "BIDA investment registration (local, 100% foreign or joint venture industrial project)",
+   "title": [
+    "Register the industrial investment",
+    "工业投资项目登记"
+   ],
+   "agency": [
+    "Bangladesh Investment Development Authority (BIDA)",
+    "孟加拉国投资发展局"
+   ],
+   "how": [
+    "Factories register their project with BIDA: local, wholly foreign or joint venture, unless they sit in a zone run by another authority. BIDA says shops and trading businesses do not need it.",
+    "工厂须向投资发展局登记项目，包括本地、外商独资或合资；位于其他机构管理的园区内的除外。该局说明商业和贸易业务无需登记。"
+   ],
+   "url": "https://bidaquickserv.org/",
+   "proof": [
+    "https://bida.gov.bd/details/what-are-categories-investment-registration",
+    "Following industries need to be registered with BIDA outside the jurisdiction of BIDA/BEZA/Hi-Tech Park/BEPZA:"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "bd-irc-commercial",
+   "where": "BD",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "seller",
+    "retail",
+    "restaurant"
+   ],
+   "needs": {
+    "imports": true
+   },
+   "method": "online",
+   "currency": "BDT",
+   "fee": null,
+   "feeNote": [
+    "By yearly import value: up to BDT 5 lakh, 5,000; 25 lakh, 10,000; 50 lakh, 18,000; 1 crore, 30,000; 5 crore, 45,000; above, 60,000; renewal book 1,000.",
+    "按年进口额：50 万塔卡以内 5,000；250 万以内 10,000；500 万以内 18,000；1,000 万以内 30,000；5,000 万以内 45,000；以上 60,000；续期簿 1,000。"
+   ],
+   "form": "Import Registration Certificate (IRC), commercial",
+   "title": [
+    "Import registration certificate, commercial",
+    "进口登记证（商业类）"
+   ],
+   "agency": [
+    "Office of the Chief Controller of Imports and Exports (CCI&E)",
+    "进出口总监办公室"
+   ],
+   "how": [
+    "An importer who resells registers on the CCI&E online licensing site with the trade licence and tax papers. The fee class is set by the yearly value of imports.",
+    "进口转售的企业在进出口总监办公室的网上许可系统登记，提交经营许可证和税务文件。收费等级按年进口额确定。"
+   ],
+   "url": "https://olm.ccie.gov.bd/register",
+   "proof": [
+    "https://olm.ccie.gov.bd/faq",
+    "(১) নির্ধারিত ফরমে আবেদন ; (২) ট্রেড লাইসেন্সের মূল/সত্যায়িত কপি ;"
+   ],
+   "fields": [
+    "Application in the prescribed form",
+    "Trade licence, original or certified copy",
+    "Original treasury challan for the fee",
+    "Organization type and owners"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "bd-irc-industrial",
+   "where": "BD",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "imports": true,
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "BDT",
+   "fee": null,
+   "form": "Import Registration Certificate (IRC), industrial, ad hoc then regular",
+   "title": [
+    "Import registration certificate, factory",
+    "进口登记证（工业类）"
+   ],
+   "agency": [
+    "CCI&E, on BIDA's recommendation",
+    "进出口总监办公室，须经投资发展局推荐"
+   ],
+   "how": [
+    "A new factory importing its own machines and materials first gets an ad hoc certificate on BIDA's recommendation, then a regular one. BIDA asks for the investment registration, trade and fire licences and the environmental clearance.",
+    "新工厂进口自用设备和原料，先凭投资发展局推荐取得临时登记证，再转为正式登记证。须提交投资登记、经营许可证、消防许可证和环保许可。"
+   ],
+   "url": "https://olm.ccie.gov.bd/register",
+   "proof": [
+    "https://www.bida.gov.bd/faq",
+    "New industries are provided IRC on ad hoc basis based on BIDA recommendation."
+   ],
+   "fields": [
+    "Forwarding letter signed by the chairperson or managing director",
+    "BIDA registration letter",
+    "Prescribed application form",
+    "Certificate of Incorporation",
+    "TIN certificate",
+    "Trade license and fire license",
+    "Environmental Clearance Certificate",
+    "Membership of the chamber or trade body",
+    "List of importable raw materials",
+    "List of local and imported machinery",
+    "Memorandum and Articles of Association",
+    "Bank certificate"
+   ],
+   "who_may_file": "BIDA wants the forwarding letter signed by the chairperson or managing director. https://bida.gov.bd/details/what-documents-have-be-submitted-application-ad-hoc-and-regular-irc"
+  },
+  {
+   "id": "bd-ecc",
+   "where": "BD",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "BDT",
+   "fee": null,
+   "feeNote": [
+    "Set by the amount invested, plus 15% VAT; the current schedule was gazetted after the 2023 Rules and was not read.",
+    "按投资额计算，另加 15% 增值税；2023 年规则后的新收费表未读到。"
+   ],
+   "form": "Form-3 (ফরম-৩, আবেদন ফরম শিল্প প্রতিষ্ঠানের জন্য), Environmental Clearance Certificate",
+   "title": [
+    "Environmental clearance for a factory",
+    "工厂环保许可"
+   ],
+   "agency": [
+    "Department of Environment",
+    "环境局"
+   ],
+   "how": [
+    "An investor needs the clearance before setting up a factory, applied for on the Department's site or BIDA's One Stop Service. The project's category decides the papers, and Orange-B and Red projects also go to a committee.",
+    "建厂前须取得环保许可，可在环境局网站或 BIDA 一站式平台申请。项目类别决定所需文件，橙色 B 类和红色类还要经委员会审议。"
+   ],
+   "url": "https://ecc.doe.gov.bd/",
+   "proof": [
+    "https://www.bida.gov.bd/faq",
+    "an investor must secure an Environment Clearance Certificate from the Department of Environment (DOE)."
+   ],
+   "fields": [
+    "General information about the industry or project",
+    "Products and raw materials",
+    "No Objection Certificate from the local authority"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "bd-fire",
+   "where": "BD",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "BDT",
+   "fee": null,
+   "form": "Application form for Fire License (ফায়ার লাইসেন্স এর জন্য আবেদন ফরম)",
+   "title": [
+    "Fire licence",
+    "消防许可证"
+   ],
+   "agency": [
+    "Department of Fire Service and Civil Defence",
+    "消防与民防局"
+   ],
+   "how": [
+    "Every factory needs one under the Fire Prevention and Fire Fighting Act, 2003. Officers inspect the factory, then issue the licence; BIDA's One Stop Service takes the No Objection Certificate application.",
+    "依 2003 年《防火灭火法》，所有工厂都须办理。官员现场检查后发证；无异议证明可通过 BIDA 一站式平台申请。"
+   ],
+   "url": "https://elicense.fireservice.gov.bd/",
+   "proof": [
+    "https://www.bida.gov.bd/faq",
+    "Fire License is another obligatory permit required by all factories"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "bd-dife",
+   "where": "BD",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "online",
+   "currency": "BDT",
+   "fee": null,
+   "form": "Form 77 (ফরম-৭৭), application for registration and licence",
+   "title": [
+    "Register and license the workplace (labour inspection)",
+    "工作场所登记与许可证（劳动监察）"
+   ],
+   "agency": [
+    "Department of Inspection for Factories and Establishments (DIFE)",
+    "工厂与机构监察局"
+   ],
+   "how": [
+    "Factories, commercial offices and shops apply on Form 77 in DIFE's LIMA system: fill it in, save the draft, attach the papers and submit. A factory gets its layout plan approved first; the labour law was amended in 2026, so confirm who is covered.",
+    "工厂、商业机构和商店在监察局的 LIMA 系统填写表格 77，保存草稿、上传附件后提交。工厂须先获批平面布置图；劳动法 2026 年有修订，请先确认适用范围。"
+   ],
+   "url": "https://lima.dife.gov.bd/en",
+   "proof": [
+    "https://dife.gov.bd/pages/files/6922da10933eb65569e023a0",
+    "কারখানা, শিল্প প্রতিষ্ঠান, বাণিজ্য প্রতিষ্ঠান, বাণিজ্যিক ব্যাংক ও বীমা প্রতিষ্ঠান, দোকান এবং ঠিকাদার সংস্থা রেজিস্ট্রিকরণ ও লাইসেন্স প্রাপ্তির আবেদনপত্র"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "bd-bfsa-registration",
+   "where": "BD",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "pdf_mail",
+   "currency": "BDT",
+   "fee": null,
+   "form": "Food business registration form (খাদ্য ব্যবসার রেজিস্ট্রেশন ফর্ম), Food Safety (Registration and Licence) Regulations, 2026",
+   "title": [
+    "Food business registration",
+    "食品经营登记"
+   ],
+   "agency": [
+    "Bangladesh Food Safety Authority (BFSA)",
+    "孟加拉国食品安全局"
+   ],
+   "how": [
+    "New in 2026: BFSA has one list of food businesses that must register and another of those that must be licensed. Check which list yours is on; the licence form asks for the registration number.",
+    "2026 年新制度：食品安全局分别公布须登记和须许可的食品业务清单。请先查自己属于哪一类；许可证申请表要求填写登记号。"
+   ],
+   "url": "https://bfsa.gov.bd/pages/static-pages/registration-form-61ahsl-6ae1a8adffd11fcb4bdfbd36",
+   "proof": [
+    "https://bfsa.gov.bd/pages/static-pages/registration-form-61ahsl-6ae1a8adffd11fcb4bdfbd36",
+    "খাদ্য ব্যবসার রেজিস্ট্রেশন ফর্ম"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "bd-bfsa-licence",
+   "where": "BD",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "pdf_mail",
+   "currency": "BDT",
+   "fee": null,
+   "form": "Form 6.1 (ফরম ৬.১), খাদ্য ব্যবসা লাইসেন্সের আবেদন, Food Safety (Registration and Licence) Regulations, 2026",
+   "title": [
+    "Food business licence",
+    "食品经营许可证"
+   ],
+   "agency": [
+    "Bangladesh Food Safety Authority (BFSA)",
+    "孟加拉国食品安全局"
+   ],
+   "how": [
+    "For food businesses on BFSA's mandatory licence list, under regulations dated July 2026. Separate forms cover premises, food production and food import, so a snack factory or an importer checks those too.",
+    "适用于列入食品安全局强制许可清单的食品业务，依据 2026 年 7 月的规例。场所、食品生产和食品进口另有表格，零食厂和进口商须一并核对。"
+   ],
+   "url": "https://bfsa.gov.bd/pages/static-pages/license-bqbo0f-6ae1aaf35f8380a72a5cc06d",
+   "proof": [
+    "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-bfsa/2026/9/d316943a-392b-42bf-a1de-b6f02b356797.pdf",
+    "নিরাপদ খাদ্য (রেজিস্ট্রেশন ও লাইসেন্স) প্রবিধানমালা, ২০২৬ এর বিধান অনুসারে আবেদন দাখিল"
+   ],
+   "fields": [
+    "খাদ্য ব্যবসা প্রতিষ্ঠানের নাম; রেজিস্ট্রেশন নম্বর",
+    "আবেদনকারী/খাদ্য ব্যবসায়ীর নাম, জাতীয় পরিচয়পত্রের নম্বর",
+    "ঠিকানা, মোবাইল নং, ই-মেইল",
+    "মালিকানার ধরন",
+    "কোম্পানি রেজিস্ট্রেশন নম্বর",
+    "ট্রেড লাইসেন্স নম্বর ও মেয়াদ",
+    "টিআইএন/বিআইএন নম্বর",
+    "খাদ্য-সংরক্ষণাগার (প্রিমিসেস) এর ঠিকানা",
+    "কারিগরি জ্ঞানসম্পন্ন ব্যক্তির বিবরণ",
+    "লাইসেন্সের শর্তাবলি পালনে দায়িত্বশীল ব্যক্তির বিবরণ",
+    "উৎপাদিত/বিপণন খাদ্যদ্রব্যের বিবরণ (টন)",
+    "ইতোপূর্বে প্রাপ্ত লাইসেন্স, সনদ",
+    "অডিট প্রতিবেদন (HACCP, GMP ইত্যাদি)",
+    "প্রশাসনিক ফি-এর বিবরণ"
+   ],
+   "who_may_file": "The form ends with the applicant's own name and signature; no statement on agents found."
+  },
+  {
+   "id": "bd-bsti-cm",
+   "where": "BD",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "BDT",
+   "fee": 1000,
+   "feeNote": [
+    "Application 1,000, yearly licence 200, renewal 500, plus a marking fee of 0.07% (food) or 0.10% (other) of yearly ex-factory value.",
+    "申请费 1,000，年度许可费 200，续期 500；另按年出厂产值收标志费，食品 0.07%，其他 0.10%。"
+   ],
+   "form": "BSTI CM (Certification Marks) licence",
+   "title": [
+    "BSTI quality mark licence for listed products",
+    "BSTI 质量认证标志许可"
+   ],
+   "agency": [
+    "Bangladesh Standards and Testing Institution (BSTI)",
+    "孟加拉国标准与检测院"
+   ],
+   "how": [
+    "Products on BSTI's list of 335 mandatory items need a CM licence; look yours up on the list, which was extended in January and June 2026. Apply on the e-service site with the trade licence, trademark or design papers and VAT/TIN certificate, and for food a premises licence.",
+    "列入 BSTI 335 种强制认证清单的产品须办理 CM 许可；清单 2026 年 1 月和 6 月有新增，请先查自己的产品。在电子服务网站申请，附经营许可证、商标或外观设计文件和税务证明，食品另需场所许可证。"
+   ],
+   "url": "https://eservice.bsti.gov.bd/",
+   "takes": [
+    "19 to 42 working days",
+    "19 至 42 个工作日"
+   ],
+   "takesUrl": "https://bsti.gov.bd/site/page/17a59292-d18c-4b32-ab87-ef2051e371cf/%E0%A6%B8%E0%A6%BF%E0%A6%8F%E0%A6%AE-%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%B8%E0%A7%87%E0%A6%A8%E0%A7%8D%E0%A6%B8-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%A6%E0%A6%BE%E0%A6%A8-%E0%A6%A8%E0%A6%AC%E0%A6%BE%E0%A7%9F%E0%A6%A8",
+   "proof": [
+    "https://bsti.gov.bd/site/page/17a59292-d18c-4b32-ab87-ef2051e371cf/%E0%A6%B8%E0%A6%BF%E0%A6%8F%E0%A6%AE-%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%B8%E0%A7%87%E0%A6%A8%E0%A7%8D%E0%A6%B8-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%A6%E0%A6%BE%E0%A6%A8-%E0%A6%A8%E0%A6%AC%E0%A6%BE%E0%A7%9F%E0%A6%A8",
+    "আবেদন পত্রের সাথে নিম্নোক্ত কাগজপত্র দাখিল করতে হবে:"
+   ],
+   "fields": [
+    "Updated trade licence, certified copy",
+    "Industrial design or trademark registration papers",
+    "VAT/TIN certificate",
+    "Premises licence, for food",
+    "Label or packaging, in Bangla"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "bd-dhk-dscc-trade",
+   "where": "BD-DHK",
+   "place": "Dhaka South",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "in_person",
+   "currency": "BDT",
+   "fee": null,
+   "feeNote": [
+    "Form BDT 50; the licence fee is set by type of business after a check.",
+    "表格 50 塔卡；许可费在核查后按行业确定。"
+   ],
+   "form": "Trade licence application, Form 'K' (‘কে’ ফরম)",
+   "title": [
+    "Trade licence, Dhaka South",
+    "达卡南市经营许可证"
+   ],
+   "agency": [
+    "Dhaka South City Corporation",
+    "达卡南市政公司"
+   ],
+   "how": [
+    "Anyone doing business in the city's area applies at the zonal office for the shop's ward, with three photos, the lease and rent receipt, the tax receipt and, for a limited company, its memorandum. BIDA's One Stop Service also takes it.",
+    "在该市经营的，须到店铺所属选区的分区办公室申请，附三张照片、租约和租金收据、完税收据；有限公司另附公司章程。也可通过 BIDA 一站式平台办理。"
+   ],
+   "url": "https://dscc.gov.bd/pages/static-pages/6922dba2933eb65569e0b707",
+   "takes": [
+    "Usually 3 days, 7 when the health or another department must check",
+    "一般 3 天；需卫生等部门核查时 7 天"
+   ],
+   "takesUrl": "https://dscc.gov.bd/pages/static-pages/6922dba2933eb65569e0b707",
+   "renews": [
+    "Every year, paid at Sonali Bank",
+    "每年续期，在 Sonali 银行缴费"
+   ],
+   "renewsUrl": "https://dscc.gov.bd/pages/static-pages/6922dba2933eb65569e0b707",
+   "renewsQuote": "বৎসর ভিত্তিক নবায়ন সোনালী ব্যাংকের সংশ্লিষ্ট শাখায় নির্ধারিত ফি জমা প্রদানের মাধ্যমে করা হয়।",
+   "proof": [
+    "https://dscc.gov.bd/pages/static-pages/6922e024933eb65569e25ae1",
+    "ব্যবসা পরিচালনার জন্য নির্দিষ্ট আঞ্চলিক অফিস থেকে ব্যবসার ট্রেড লাইসেন্স গ্রহণ করা আইনানুগ বাধ্যতামূলক"
+   ],
+   "fields": [
+    "৩ কপি ছবি",
+    "ভাড়ার চুক্তি পত্র ও ভাড়ার রশিদ",
+    "কর পরিশোধের রশিদ",
+    "মেমোরেন্ডামের কপি (লিমিটেড কোম্পানি)"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "bd-dhk-dncc-trade",
+   "where": "BD-DHK",
+   "place": "Dhaka North",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "BDT",
+   "fee": null,
+   "feeNote": [
+    "Set by the 2016 Model Tax Schedule, by type of business.",
+    "按 2016 年城市公司标准税表、依行业收取。"
+   ],
+   "form": "New trade licence application, DNCC e-revenue portal",
+   "title": [
+    "Trade licence, Dhaka North",
+    "达卡北市经营许可证"
+   ],
+   "agency": [
+    "Dhaka North City Corporation",
+    "达卡北市政公司"
+   ],
+   "how": [
+    "Open a user on the city's e-revenue portal, then upload the owner's photo and ID, proof of capital, the lease and the holding tax receipt. Low-risk trades get the licence as soon as the fee is paid.",
+    "在该市电子税费网站开户，上传业主照片和身份证件、资金证明、租约和房产税收据。低风险行业缴费后即时取得许可证。"
+   ],
+   "url": "https://erevenue.dncc.gov.bd/cp/cportal/cp/northcc.aspx",
+   "takes": [
+    "3 working days",
+    "3 个工作日"
+   ],
+   "takesUrl": "https://dncc.gov.bd/site/page/b2d1c756-f2d5-4bb5-80cc-e648631dc0a5/New-and-Renewal-of-Trade-License",
+   "proof": [
+    "https://dncc.gov.bd/site/page/b2d1c756-f2d5-4bb5-80cc-e648631dc0a5/New-and-Renewal-of-Trade-License",
+    "সিটি কর্পোরেশন আদর্শ কর তফসিল, ২০১৬ এর ১০ (৪) ধারা অনুযায়ী নির্ধারিত ফি"
+   ],
+   "fields": [
+    "মালিকের ছবি",
+    "জাতীয় পরিচয় পত্রের ফটোকপি",
+    "অনাপত্তি সনদ",
+    "Proof of capital",
+    "Deed, or lease if a tenant",
+    "Updated holding tax receipt"
+   ],
+   "who_may_file": "not found"
+  }
+ ],
+ "left_out": [
+  {
+   "what": "Restaurant registration and licence from the Deputy Commissioner (Bangladesh Hotels and Restaurants Act, 2014)",
+   "why": "The Act's page was found but the shared fetch budget ran out before it could be read."
+  },
+  {
+   "what": "VAT and turnover tax limits in force today",
+   "why": "NBR's FAQ is older. Act 1514 of 2025 (bdlaws) replaces 50 lakh with 30 lakh in clause 48 and 3 crore with 50 lakh in clause 57 of section 2; the page does not name the terms and later changes were not checked."
+  },
+  {
+   "what": "Which food businesses must register and which must be licensed, and the BFSA fees",
+   "why": "BFSA publishes them as PDFs that were not read; its fee page failed to load."
+  },
+  {
+   "what": "DIFE fees, processing time and factory layout approval",
+   "why": "The LIMA application pages refused the fetch and DIFE's citizen charter was not reached."
+  },
+  {
+   "what": "Whether biscuits, chips and furniture are on BSTI's mandatory list",
+   "why": "The list is in linked PDFs that were not read."
+  },
+  {
+   "what": "Employer social insurance registration, shop sign tax, and fire licence rules for shops",
+   "why": "No official page stating them was read."
+  },
+  {
+   "what": "Check pass on every quote",
+   "why": "Quotes were copied from the page text each fetch returned; the separate second fetch per quote was not done because the shared fetch budget ran out. The bfsa registration method is taken from the page offering only PDF and DOCX forms; where to hand them in was not stated."
+  }
+ ]
+}

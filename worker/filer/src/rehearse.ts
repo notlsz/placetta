@@ -81,7 +81,7 @@ const has = (c: Control, v: string) => choice(c) ? !!c.checked : low(heldBy(c)).
 
 /** Stands where the model stands, and knows only the rules: each box one approved answer fits, then the page's own next. */
 class Rules implements Model {
-  p: Payload; tried = new Map<string, number>(); boxes = new Map<string, Control>(); wrote = new Map<string, { want: string; field: string; ok: boolean }>(); pages = new Set<string>(); sends = false; stop = "";
+  calls = 0; p: Payload; tried = new Map<string, number>(); boxes = new Map<string, Control>(); wrote = new Map<string, { want: string; field: string; ok: boolean }>(); pages = new Set<string>(); sends = false; stop = "";
   constructor(p: Payload) { this.p = p; }
   look(s: PageState) {
     const all = formBoxes(s), at = `${s.url.split("#")[0]}|${s.headings[0] ?? ""}`;
@@ -95,6 +95,7 @@ class Rules implements Model {
     if (all.length > 1 && s.buttons.some((b) => isFinal(b.text))) this.sends = true;
   }
   async next(i: StepInput): Promise<ToolCall> {
+    this.calls++;
     const s = i.state, all = formBoxes(s), at = `${s.url.split("#")[0]}|${s.headings[0] ?? ""}`;
     const go = (k: string, n = 2) => { const t = (this.tried.get(k) ?? 0) + 1; this.tried.set(k, t); return t <= n; };
     this.look(s);

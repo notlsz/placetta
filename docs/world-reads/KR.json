@@ -1,0 +1,1096 @@
+{
+ "country": "KR",
+ "read": "2026-12-29",
+ "entries": [
+  {
+   "id": "kr-incorporation",
+   "where": "KR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "newEntity": true
+   },
+   "method": "online",
+   "currency": "KRW",
+   "fee": null,
+   "feeNote": [
+    "Registration licence tax and the filing fee are extra; the page read gives no amounts.",
+    "另需缴纳登录免许税和申请手续费，所读页面未列金额。"
+   ],
+   "form": "주식회사 설립등기 신청서, 양식 제65-1호(발기설립) / 제65-2호(모집설립)",
+   "title": [
+    "Company incorporation registration",
+    "公司设立登记"
+   ],
+   "agency": [
+    "Court registry office (Supreme Court Internet Registry)",
+    "法院登记所（大法院互联网登记所）"
+   ],
+   "how": [
+    "The representative director registers a new stock company (jusik hoesa) at its head office location, in person or online at the Internet Registry. Apply within 2 weeks after the directors and auditors finish their report, or after the founding meeting closes. The company exists only once this registration is made.",
+    "新设股份公司由代表董事向总公司所在地的登记所申请，可到场办理，也可在互联网登记所网上办理。董事和监事完成调查报告后，或创立大会结束后，两周内申请。完成登记后公司才正式成立。"
+   ],
+   "url": "https://www.iros.go.kr",
+   "proof": [
+    "https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?popMenu=ov&csmSeq=736&ccfNo=5&cciNo=2&cnpClsNo=1",
+    "주식회사의 설립등기는 대표자가 신청하며, 본점소재지에서 설립등기를 함으로써 회사가 성립합니다."
+   ],
+   "fields": [
+    "목적",
+    "상호",
+    "회사가 발행할 주식의 총수",
+    "액면주식을 발행하는 경우 1주의 금액",
+    "자본금의 액",
+    "정관",
+    "취임승낙 증명",
+    "납입금보관에 관한 증명서 (잔고증명 if capital is under KRW 1 billion)"
+   ],
+   "who_may_file": "Yes. The page describes filing by an attorney or judicial scrivener (변호사, 법무사) in person, and by a qualified agent (자격자대리인) online. https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?popMenu=ov&csmSeq=736&ccfNo=5&cciNo=2&cnpClsNo=1"
+  },
+  {
+   "id": "kr-business-registration",
+   "where": "KR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "KRW",
+   "fee": 0,
+   "form": "법인설립신고 및 사업자등록신청서",
+   "title": [
+    "Business registration and tax ID",
+    "营业登记与税号"
+   ],
+   "agency": [
+    "National Tax Service, district tax office",
+    "国税厅（辖区税务署）"
+   ],
+   "how": [
+    "The company files its incorporation notice and business registration together, at a tax office or on Hometax. Do it before opening or within 20 days after business starts, once for each place of business. A business that needs a licence attaches the licence copy, so food shops get the food certificate first.",
+    "公司把设立申报和营业登记一并提交给税务署，也可在 Hometax 网上办理。须在开业前或开业后20天内办理，每个营业场所各办一次。需要许可的行业要附许可证复印件，所以食品店应先取得食品营业申报证。"
+   ],
+   "url": "https://www.hometax.go.kr",
+   "takes": [
+    "2 days in total",
+    "共2天"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=12100000051&tp_seq=",
+   "proof": [
+    "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=12100000051&tp_seq=",
+    "이 민원은 법인설립등기를 한 자가 관할세무서에 설립신고 및 사업자등록신고를 하여야 하는 민원입니다."
+   ],
+   "fields": [
+    "정관",
+    "임대차계약서사본(해당법인에 한함)",
+    "주주 및 출자명세서",
+    "허가증사본(허가사업일 경우)",
+    "임대차목적 건물의 일부인 경우 해당부분의 도면"
+   ],
+   "who_may_file": "Yes, \"본인 또는 대리인\" (the applicant or an agent). https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=12100000051&tp_seq= The tax office asks for both IDs when an agent files: https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2444&cntntsId=7777"
+  },
+  {
+   "id": "kr-social-insurance",
+   "where": "KR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "online",
+   "currency": "KRW",
+   "fee": 0,
+   "form": "국민연금 당연적용사업장해당신고서, 건강보험 사업장(기관) 적용신고서, 고용(산재)보험 보험관계 성립신고서(보험가입신청서) 별지 제2호서식",
+   "title": [
+    "Employer registration for the four social insurances",
+    "四大社会保险雇主登记"
+   ],
+   "agency": [
+    "National Pension Service, National Health Insurance Service, Korea Workers' Compensation and Welfare Service",
+    "国民年金公团、国民健康保险公团、劳动福祉公团"
+   ],
+   "how": [
+    "An employer registers its workplace for pension, health, employment and work injury insurance, together on the 4insure site or at any of the agencies. Health, employment and work injury insurance are due within 14 days of the first covered employee or start of business. Pension is due by the 15th of the following month.",
+    "雇主为工作场所登记国民年金、健康保险、雇佣保险和工伤保险，可在四大社会保险网站一并办理，也可到各机构办理。健康、雇佣和工伤保险须在首次雇人或开业后14天内办理，国民年金须在次月15日前办理。"
+   ],
+   "url": "https://www.4insure.or.kr",
+   "takes": [
+    "3 days for pension and health insurance, 5 days for employment and work injury insurance",
+    "国民年金和健康保险3天，雇佣保险和工伤保险5天"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A05007&CappBizCD=14900000419&tp_seq=",
+   "proof": [
+    "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A05007&CappBizCD=14900000419&tp_seq=",
+    "이 민원은 고용.산재보험의 적용을 받는 사업주 및 적용을 받고자 하는 사업주가 고용.산재보험 등 4대사회보험의 적용을 받고자 하는 경우 작성하는 민원사무입니다."
+   ],
+   "fields": [
+    "사업자등록증",
+    "법인등기부등본(신청(고)인이 법인인 경우에만 해당합니다)",
+    "근로자 과반수의 동의서 (voluntary employment insurance only)"
+   ],
+   "who_may_file": "Yes, \"본인 또는 대리인\" (the applicant or an agent). https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A05007&CappBizCD=14900000419&tp_seq= Deadlines: https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=632&ccfNo=3&cciNo=4&cnpClsNo=1"
+  },
+  {
+   "id": "kr-fdi-notification",
+   "where": "KR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "foreignEntity": true
+   },
+   "method": "in_person",
+   "currency": "KRW",
+   "fee": null,
+   "form": "Notification of foreign investment by acquisition of stocks or contribution and application for its permission (Enforcement Rules of the Foreign Investment Promotion Act, Attached Form 1)",
+   "title": [
+    "Foreign direct investment notification",
+    "外商直接投资申报"
+   ],
+   "agency": [
+    "KOTRA (Invest KOREA) or a foreign exchange bank",
+    "大韩贸易投资振兴公社（KOTRA）或外汇银行"
+   ],
+   "how": [
+    "Before sending the capital, the foreign investor notifies the investment to KOTRA or a foreign exchange bank, with two copies of the form. An agent needs a power of attorney. Some documents must be apostilled, or notarized by a Korean consulate where the country has no apostille.",
+    "外国投资者在汇入资本之前，须向 KOTRA 或外汇银行申报投资，表格一式两份。由代理人办理时需要委托书。部分文件须办海牙认证，非缔约国则由韩国领事馆公证。"
+   ],
+   "url": "https://www.investkorea.org/ik-en/cntnts/i-351/web.do",
+   "takes": [
+    "Immediately",
+    "当场办结"
+   ],
+   "takesUrl": "https://www.investkorea.org/ik-en/cntnts/i-2557/web.do",
+   "proof": [
+    "https://www.investkorea.org/ik-en/cntnts/i-2557/web.do",
+    "A foreign investor is required to pre-notify the FDI to KOTRA"
+   ],
+   "fields": [
+    "Passport (individual investor)",
+    "Business license or certificate of incorporation (corporate investor)",
+    "Power of Attorney and the agent's identification (ID card)",
+    "Documents certifying the object of investment (non-cash investment)"
+   ],
+   "who_may_file": "Yes: \"Where an agent files an application: Power of Attorney and the agent's identification (ID card)\". https://www.investkorea.org/ik-en/cntnts/i-351/web.do"
+  },
+  {
+   "id": "kr-fdi-company-registration",
+   "where": "KR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "foreignEntity": true,
+    "newEntity": true
+   },
+   "method": "in_person",
+   "currency": "KRW",
+   "fee": null,
+   "form": "Foreign-invested company registration application (외국인투자기업 등록)",
+   "title": [
+    "Foreign-invested company registration",
+    "外商投资企业登记"
+   ],
+   "agency": [
+    "KOTRA or the foreign exchange bank that took the notification",
+    "KOTRA 或受理申报的外汇银行"
+   ],
+   "how": [
+    "This is the last step for a foreign-owned company, after incorporation. File it where the investment was first notified, within 60 days of paying in the investment.",
+    "这是外资公司在设立登记之后的最后一步。须在投资款缴付后60天内，向最初受理投资申报的机构办理。"
+   ],
+   "url": "https://www.investkorea.org/ik-en/cntnts/i-351/web.do",
+   "takes": [
+    "Immediately",
+    "当场办结"
+   ],
+   "takesUrl": "https://www.investkorea.org/ik-en/cntnts/i-2557/web.do",
+   "proof": [
+    "https://www.investkorea.org/ik-en/cntnts/i-351/web.do",
+    "The registration should be completed within 60 days following the payment of the object of investment."
+   ],
+   "fields": [],
+   "who_may_file": "not found for this step (agents are accepted for the notification on the same page)"
+  },
+  {
+   "id": "kr-food-service-report",
+   "where": "KR",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "restaurant"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "in_person",
+   "currency": "KRW",
+   "fee": 28000,
+   "feeNote": [
+    "KRW 28,000 in person or by post, KRW 25,200 online (owner only).",
+    "到场或邮寄28,000韩元，网上25,200韩元（仅限本人办理）。"
+   ],
+   "form": "식품 영업 신고서 (식품위생법 시행규칙 별지 제37호서식)",
+   "title": [
+    "Food service business report",
+    "餐饮营业申报"
+   ],
+   "agency": [
+    "City, county or district office (hygiene department)",
+    "市、郡、区厅（卫生科）"
+   ],
+   "how": [
+    "Report each shop to its city, county or district office after the equipment is in place and before opening. A bubble tea shop files as a rest restaurant (휴게음식점), which may not serve alcohol; a shop that wants to sell alcohol files as a general restaurant (일반음식점). The person in charge needs hygiene training and a health check first.",
+    "设备安装完毕后、开业之前，每家店须向所在市、郡、区厅申报。奶茶店按休闲餐饮店（휴게음식점）申报，不得供应酒类；要卖酒须按普通餐饮店（일반음식점）申报。负责人须先完成卫生培训和健康检查。"
+   ],
+   "url": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14600000021&tp_seq=02",
+   "takes": [
+    "Immediately, within 3 working hours",
+    "当场办理，工作时间内3小时"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14600000021&tp_seq=02",
+   "proof": [
+    "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14600000021&tp_seq=02",
+    "이 민원은 신고대상 식품관련 영업을 하고자 하는 자가 영업의 종류별, 영업소별로 시장·군수·구청장에게 신고하는 민원입니다."
+   ],
+   "fields": [
+    "교육이수증",
+    "건강진단결과서",
+    "수질검사(시험)성적서 (if ground water is used)",
+    "액화석유가스 사용시설완성검사증명서 (if LPG is used)",
+    "안전시설등 완비증명서 (larger shops, see kr-fire-multiuse)"
+   ],
+   "who_may_file": "Yes on paper, not online: \"본인 또는 대리인(온라인은 대리인 신청 불가)\". https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14600000021&tp_seq=02"
+  },
+  {
+   "id": "kr-food-manufacturing-registration",
+   "where": "KR",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "food": true,
+    "manufactures": true
+   },
+   "method": "in_person",
+   "currency": "KRW",
+   "fee": 28000,
+   "feeNote": [
+    "KRW 28,000 in person or by post, KRW 25,200 online (owner only).",
+    "到场或邮寄28,000韩元，网上25,200韩元（仅限本人办理）。"
+   ],
+   "form": "식품영업등록신청서 (식품위생법 시행규칙 별지 제41호의2서식)",
+   "title": [
+    "Food manufacturing business registration",
+    "食品制造加工业登记"
+   ],
+   "agency": [
+    "City, county or district office, or the regional food and drug office",
+    "市、郡、区厅或地方食品医药品安全厅"
+   ],
+   "how": [
+    "A factory that makes or processes food registers each site before it starts. This is a registration that must be granted, not a simple report like a cafe's.",
+    "生产或加工食品的工厂，每个厂址在开工前都要登记。这是需要批准的登记，不同于餐饮店的简单申报。"
+   ],
+   "url": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=13520000026",
+   "takes": [
+    "3 days in total",
+    "共3天"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=13520000026",
+   "proof": [
+    "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=13520000026",
+    "이 민원은 식품등록영업(식품 및 식품첨가물 제조·가공업)을 하고자 하는 자가 영업의 종류별, 영업소별로 식품의약품안전처장, 시장, 군수, 구청장에게 등록을 신청하는 민원입니다."
+   ],
+   "fields": [],
+   "who_may_file": "Yes on paper, not online: \"본인 또는 대리인(온라인은 대리인 신청 불가)\". https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=13520000026"
+  },
+  {
+   "id": "kr-food-product-report",
+   "where": "KR",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "food": true,
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "KRW",
+   "fee": 0,
+   "form": "식품(식품첨가물) 품목제조보고서 (식품위생법 시행규칙 별지 제43호서식)",
+   "title": [
+    "Food product manufacturing report",
+    "食品品类制造报告"
+   ],
+   "agency": [
+    "City, county or district office, or the regional food and drug office",
+    "市、郡、区厅或地方食品医药品安全厅"
+   ],
+   "how": [
+    "A registered food factory reports each product it makes, with the manufacturing method and the reason for the shelf life it sets.",
+    "已登记的食品工厂须就所生产的每个产品提交报告，附制造方法说明和保质期设定依据。"
+   ],
+   "url": "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=14710000004",
+   "takes": [
+    "No processing time: it is a report",
+    "属报告事项，无办理时限"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=14710000004",
+   "proof": [
+    "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=14710000004",
+    "이 민원은 제조가공하고자 하는 식품, 식품첨가물의 주요사항, 제조방법설명서 등에 대하여 관할 시군구에 보고하는 민원입니다."
+   ],
+   "fields": [
+    "제조방법설명서",
+    "유통기한의 설정사유서 1부",
+    "할랄인증 식품 인증서 사본(할랄인증 식품의 표시·광고를 하는 경우만 해당)"
+   ],
+   "who_may_file": "Yes, \"본인 또는 대리인\" (the applicant or an agent). https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=14710000004"
+  },
+  {
+   "id": "kr-haccp",
+   "where": "KR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "food": true,
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "KRW",
+   "fee": 200000,
+   "feeNote": [
+    "KRW 200,000 for each food type.",
+    "每种食品类型200,000韩元。"
+   ],
+   "form": "식품안전관리인증기준(HACCP)적용업소 인증(연장)신청서 (식품위생법 시행규칙 별지 제52호서식)",
+   "title": [
+    "HACCP food safety certification",
+    "HACCP 食品安全管理认证"
+   ],
+   "agency": [
+    "Korea Agency of HACCP Accreditation and Services",
+    "韩国食品安全管理认证院"
+   ],
+   "how": [
+    "Makers of snacks, candy, bread and rice cakes, among other listed foods, must follow HACCP and be certified. A snack factory should plan this before it starts selling. Certification is granted food type by food type.",
+    "生产饼干零食、糖果、面包、年糕等所列食品的企业必须执行 HACCP 并取得认证。零食工厂应在开始销售前就安排好。认证按食品类型分别办理。"
+   ],
+   "url": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A06003&CappBizCD=14700000014",
+   "takes": [
+    "40 days for certification, 60 days for a renewal",
+    "认证40天，延期60天"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A06003&CappBizCD=14700000014",
+   "renews": [
+    "Every 3 years",
+    "每3年一次"
+   ],
+   "renewsUrl": "https://www.easylaw.go.kr/CSP/CnpClsMain.laf?csmSeq=1007&ccfNo=2&cciNo=3&cnpClsNo=1",
+   "renewsQuote": "인증의 유효기간은 인증을 받은 날부터 3년이며",
+   "proof": [
+    "https://www.easylaw.go.kr/CSP/CnpClsMain.laf?csmSeq=1007&ccfNo=2&cciNo=3&cnpClsNo=1",
+    "다음의 어느 하나에 해당하는 식품을 제조·가공·조리·소분·유통하는 영업자는 식품의약품안전처장이 식품별로 정한 식품안전관리인증기준을 지켜야 합니다."
+   ],
+   "fields": [
+    "적용대상 식품별 식품안전관리인증계획서 (critical control points, limits, monitoring, corrective action, verification)"
+   ],
+   "who_may_file": "Yes, \"본인 또는 대리인\" (the applicant or an agent). https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A06003&CappBizCD=14700000014"
+  },
+  {
+   "id": "kr-food-import-business",
+   "where": "KR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "seller",
+    "restaurant",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true,
+    "imports": true
+   },
+   "method": "online",
+   "currency": "KRW",
+   "fee": 28000,
+   "form": "영업등록신청서 (수입식품안전관리 특별법 시행규칙 별지 제17호서식)",
+   "title": [
+    "Imported food business registration",
+    "进口食品营业登记"
+   ],
+   "agency": [
+    "Regional Office of Food and Drug Safety (Ministry of Food and Drug Safety)",
+    "地方食品医药品安全厅（食品医药品安全处）"
+   ],
+   "how": [
+    "A company that imports food to sell registers as an imported food business with the regional food and drug office before its first shipment. Training comes first, and rented storage needs its contract.",
+    "进口食品用于销售的公司，在第一批货到之前须向地方食品医药品安全厅登记。须先完成培训，租用仓储的还要提交合同。"
+   ],
+   "url": "https://impfood.mfds.go.kr",
+   "takes": [
+    "3 days in total",
+    "共3天"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A06003&CappBizCD=14710000059",
+   "proof": [
+    "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A06003&CappBizCD=14710000059",
+    "이 민원은 수입식품등 수입.판매업, 수입식품등 신고 대행업, 수입식품등 인터넷 구매 대행업, 수입식품등 보관업을 하려는 경우 영업등록을 신청하는 민원입니다."
+   ],
+   "fields": [
+    "교육이수증",
+    "시설사용계약서 (보관시설을 임차한 경우)",
+    "영업장의 시설내역 및 배치도(수입식품등 보관업만 해당합니다)"
+   ],
+   "who_may_file": "\"누구나 신청 가능\" (anyone may apply). https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A06003&CappBizCD=14710000059"
+  },
+  {
+   "id": "kr-food-import-declaration",
+   "where": "KR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "seller",
+    "restaurant",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true,
+    "imports": true
+   },
+   "method": "online",
+   "currency": "KRW",
+   "fee": 0,
+   "form": "수입식품등의 수입신고서 (수입식품안전관리 특별법 시행규칙 별지 제25호서식)",
+   "title": [
+    "Imported food declaration, each shipment",
+    "进口食品申报（每批）"
+   ],
+   "agency": [
+    "Regional Office of Food and Drug Safety",
+    "地方食品医药品安全厅"
+   ],
+   "how": [
+    "Each shipment of food imported for sale or business use is declared to the regional food and drug office. Korean labels, or their text, go with it. It may be checked on paper, on site or in a laboratory.",
+    "每批用于销售或经营的进口食品都要向地方食品医药品安全厅申报，并附韩文标签或标签内容。可能进行书面、现场或实验室检查。"
+   ],
+   "url": "https://impfood.mfds.go.kr",
+   "takes": [
+    "2 days for a paper check, 3 days on site, up to 15 days with laboratory testing",
+    "书面检查2天，现场检查3天，实验室检验最长15天"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A06003&CappBizCD=14710000033&tp_seq=",
+   "proof": [
+    "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A06003&CappBizCD=14710000033&tp_seq=",
+    "이 민원은 영업자가 판매를 목적으로 하거나 영업상 사용할 목적으로 수입식품등을 수입하려면 식품의약품안전처장에게 수입식품등의 수입을 신고하는 민원입니다."
+   ],
+   "fields": [
+    "한글표시가 된 포장지 또는 한글표시 내용이 적힌 서류",
+    "수입식품등의 사진",
+    "시험ㆍ검사성적서 (정밀검사 대상만 해당)",
+    "영업허가 등 인허가 서류 사본 또는 품목제조보고서 사본 (own raw materials)"
+   ],
+   "who_may_file": "Yes, \"본인 또는 대리인\" (the applicant or an agent). https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A06003&CappBizCD=14710000033&tp_seq="
+  },
+  {
+   "id": "kr-customs-code",
+   "where": "KR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "seller",
+    "retail",
+    "restaurant",
+    "warehouse"
+   ],
+   "needs": {
+    "imports": true
+   },
+   "method": "online",
+   "currency": "KRW",
+   "fee": 0,
+   "form": "사업자 통관고유부호 신규, 변경 신청서",
+   "title": [
+    "Customs clearance code for businesses",
+    "企业通关固有编号"
+   ],
+   "agency": [
+    "Korea Customs Service",
+    "韩国关税厅"
+   ],
+   "how": [
+    "A business that imports gets its own customs code, used on its customs declarations. File on UNI-PASS or with a customs office.",
+    "有进口业务的企业申请自己的通关固有编号，用于报关。可在 UNI-PASS 网上办理，也可向海关办理。"
+   ],
+   "url": "https://unipass.customs.go.kr",
+   "takes": [
+    "1 day in total",
+    "共1天"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09002&CappBizCD=12200000244",
+   "proof": [
+    "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09002&CappBizCD=12200000244",
+    "이 민원은 사업자가 통관고유부호를 등록하고자 할 경우 신청하는 민원사무입니다."
+   ],
+   "fields": [
+    "대표자의 주민등록증 사본 (외국인의 경우 여권 사본)",
+    "위임장 (if an agent files)",
+    "사업자등록증명",
+    "법인등기사항증명서"
+   ],
+   "who_may_file": "Yes, \"본인 또는 대리인\" (the applicant or an agent). https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09002&CappBizCD=12200000244"
+  },
+  {
+   "id": "kr-mail-order-report",
+   "where": "KR",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "seller"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "KRW",
+   "fee": 0,
+   "form": "통신판매업 신고서 (전자상거래 등에서의 소비자보호에 관한 법률 시행규칙 별지 제1호서식)",
+   "title": [
+    "Online and mail order sales report",
+    "通信销售业（网店）申报"
+   ],
+   "agency": [
+    "City, county or district office; Korea Fair Trade Commission if the head office is abroad",
+    "市、郡、区厅；总部在国外的向公平交易委员会办理"
+   ],
+   "how": [
+    "A business that sells to consumers online or by other distance sales reports it to the office where its main office is. A seller whose main office is abroad files with the Fair Trade Commission. Sellers who take payment first attach proof of a purchase protection service.",
+    "通过网络等远程方式向消费者销售的企业，须向主要办事处所在地的市、郡、区厅申报。主要办事处在国外的，向公平交易委员会申报。先收款后发货的，要附购买安全服务证明。"
+   ],
+   "url": "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=11300000006",
+   "takes": [
+    "3 days in total",
+    "共3天"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=11300000006",
+   "proof": [
+    "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=11300000006",
+    "이 민원은 전기통신매체, 광고물 등을 통해 소비자와 직접 상거래가 이루어지는 통신판매업을 하고자 하는 경우 신고하는 민원사무입니다."
+   ],
+   "fields": [
+    "구매안전서비스 이용 확인증 (선지급식 통신판매)",
+    "사업자등록증명",
+    "법인등기부등본(법인사업자에 한함)"
+   ],
+   "who_may_file": "Yes on paper, not online: \"본인 또는 대리인(온라인은 대리인 신청 불가)\". https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=11300000006"
+  },
+  {
+   "id": "kr-sign-permit",
+   "where": "KR",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {
+    "sign": true
+   },
+   "method": "online",
+   "currency": "KRW",
+   "fee": null,
+   "feeNote": [
+    "Set by each city or district ordinance.",
+    "由各市、区条例规定。"
+   ],
+   "form": "옥외광고물등 표시(변경)허가신청(신고)서",
+   "title": [
+    "Outdoor sign permit or report",
+    "户外招牌许可或申报"
+   ],
+   "agency": [
+    "City, county or district office",
+    "市、郡、区厅"
+   ],
+   "how": [
+    "A wall sign of 5 square metres or more, or on the 4th floor or higher, must be reported. One with a side of 10 metres or more needs a permit. File with the district office before hanging it, with the building owner's consent.",
+    "面积5平方米以上或设在4层以上的墙面招牌须申报，任一边长10米以上的须取得许可。安装前向区厅办理，并附房东同意书。"
+   ],
+   "url": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=13100000152",
+   "takes": [
+    "10 days for a permit, 5 days for a report, 20 days if a committee reviews it",
+    "许可10天，申报5天，需委员会审议的20天"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=13100000152",
+   "proof": [
+    "https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?popMenu=ov&csmSeq=897&ccfNo=3&cciNo=1&cnpClsNo=2",
+    "옥외광고 허가를 받거나 또는 신고를 하려는 자는 옥외광고물 등 표시 신청서에 관련 서류를 첨부해서 특별자치도지사·시장·군수 또는 구청장에게 제출하면 됩니다."
+   ],
+   "fields": [
+    "설치장소의 주변 원색사진",
+    "광고물등의 형상.규격.구조.의장등에 관한 설명서",
+    "설계도서",
+    "소유자 또는 관리자의 사용승락 증명서류"
+   ],
+   "who_may_file": "\"누구나 신청 가능\" (anyone may apply). https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=13100000152"
+  },
+  {
+   "id": "kr-factory-approval",
+   "where": "KR",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "KRW",
+   "fee": 0,
+   "form": "공장설립 (변경)승인 신청서, 사업계획서 (별지 제2호의2서식)",
+   "title": [
+    "Factory establishment approval",
+    "建厂批准"
+   ],
+   "agency": [
+    "City, county or district office",
+    "市、郡、区厅"
+   ],
+   "how": [
+    "A factory with 500 square metres or more of factory building area needs approval before it is built, enlarged or changed to another industry. A smaller one may apply if it wants related permits handled in the same approval. This describes sites outside an industrial complex.",
+    "厂房建筑面积500平方米以上的工厂，在新建、扩建或变更行业之前须取得批准。面积较小的工厂如想一并办理相关许可，也可以申请。此处说的是产业园区以外的厂址。"
+   ],
+   "url": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14100000265",
+   "takes": [
+    "7 to 30 days, depending on which other permits are included",
+    "7至30天，视一并办理的其他许可而定"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14100000265",
+   "proof": [
+    "https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?popMenu=ov&csmSeq=660&ccfNo=3&cciNo=1&cnpClsNo=1",
+    "공장건축면적이 500제곱미터 이상인 공장의 신설·증설 또는 업종변경(이하 “공장설립등”이라 함)을 하려는 자는 시장·군수·구청장의 승인을 받아야 합니다."
+   ],
+   "fields": [
+    "사업계획서",
+    "인·허가명세서 (if related permits are deemed granted)",
+    "토지 또는 건물의 사용권을 증명하는 서류 (if owned by others)"
+   ],
+   "who_may_file": "Yes, \"본인 또는 대리인\" (the applicant or an agent). https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14100000265"
+  },
+  {
+   "id": "kr-factory-completion",
+   "where": "KR",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "in_person",
+   "currency": "KRW",
+   "fee": 0,
+   "form": "공장설립 등의 완료신고서",
+   "title": [
+    "Factory completion report",
+    "建厂完工申报"
+   ],
+   "agency": [
+    "City, county or district office",
+    "市、郡、区厅"
+   ],
+   "how": [
+    "A factory that was approved reports completion within 2 months after the building and its machines are in place.",
+    "获批的工厂在厂房建成、机器设备安装完毕后2个月内申报完工。"
+   ],
+   "url": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14100000264",
+   "takes": [
+    "3 days, or 20 days when other registrations are included",
+    "3天，含其他登记的20天"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14100000264",
+   "proof": [
+    "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14100000264",
+    "이 민원은 공장설립(변경)등의 승인을 받은 자가 공장건설을 완료하고, 기계장치의 설치를 완료한 때에는 2개월 이내에 군수에게 공장설립 등의 완료신고를 하여야 합니다."
+   ],
+   "fields": [],
+   "who_may_file": "Yes, \"본인 또는 대리인\" (the applicant or an agent). https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14100000264"
+  },
+  {
+   "id": "kr-air-emission",
+   "where": "KR",
+   "place": "",
+   "level": "state",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "KRW",
+   "fee": 10000,
+   "form": "대기배출시설 (허가신청서, 신고서) (대기환경보전법 시행규칙 별지 제2호서식)",
+   "title": [
+    "Air emission facility permit or report",
+    "大气排放设施许可或申报"
+   ],
+   "agency": [
+    "Metropolitan city or province, or the regional environmental office",
+    "广域市、道或地方环境厅"
+   ],
+   "how": [
+    "Only for a factory that installs a facility the air law lists as an emission source. Apply before installing it and its control equipment. Whether a given line is listed must be checked for each plant.",
+    "仅适用于安装大气法所列排放设施的工厂。须在安装排放设施和防治设施之前申请。具体生产线是否在列，须逐厂核对。"
+   ],
+   "url": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14800000067",
+   "takes": [
+    "10 days in total",
+    "共10天"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14800000067",
+   "proof": [
+    "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14800000067",
+    "이 민원은 대기배출시설 및 방지시설을 설치할 때 허가를 신청하거나 신고를 하기 위한 민원사무입니다."
+   ],
+   "fields": [
+    "배출시설 및 방지시설 설치내역서 1부",
+    "방지시설의 일반도 1부",
+    "방지시설의 연간 유지관리계획서 1부",
+    "원료(연료를 포함)의 사용량 및 제품의 생산량과 대기오염물질 등의 배출량을 예측한 명세서"
+   ],
+   "who_may_file": "\"누구나 신청 가능\" (anyone may apply). https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14800000067"
+  },
+  {
+   "id": "kr-wastewater",
+   "where": "KR",
+   "place": "",
+   "level": "state",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "in_person",
+   "currency": "KRW",
+   "fee": 10000,
+   "form": "폐수배출시설 설치 허가신청서(신고서) (물환경보전법 시행규칙 별지 제12호서식)",
+   "title": [
+    "Wastewater discharge facility permit or report",
+    "废水排放设施许可或申报"
+   ],
+   "agency": [
+    "Province, city, county or district",
+    "市、道或市、郡、区"
+   ],
+   "how": [
+    "Only for a factory that installs a facility discharging wastewater covered by the water law. Apply before installing it, in person or by post.",
+    "仅适用于安装水环境法所规定废水排放设施的工厂。须在安装前申请，到场或邮寄办理。"
+   ],
+   "url": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14800000112",
+   "takes": [
+    "10 days in total",
+    "共10天"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14800000112",
+   "proof": [
+    "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14800000112",
+    "이 민원은 수질오염물질을 배출하는 시설물·기계·기구 기타 물체로서 오염물질을 배출하는 시설에 대해 설치를 하고자 할 때 신청하는 민원사무입니다."
+   ],
+   "fields": [
+    "폐수배출시설의 위치도 및 폐수배출공정흐름도",
+    "원료(용수를 포함합니다)의 사용명세 및 제품의 생산량과 발생할 것으로 예측되는 수질오염물질의 명세서",
+    "수질오염방지시설의 설치명세서 및 그 도면"
+   ],
+   "who_may_file": "Unclear: the page says both \"누구나 신청 가능\" and \"사업자(대표자)\". https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14800000112"
+  },
+  {
+   "id": "kr-fire-multiuse",
+   "where": "KR",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "restaurant"
+   ],
+   "needs": {
+    "food": true,
+    "build": true
+   },
+   "method": "in_person",
+   "currency": "KRW",
+   "fee": null,
+   "form": "안전시설등 설치(완공)신고서 (다중이용업소의 안전관리에 관한 특별법 시행규칙 별지 제6호서식)",
+   "title": [
+    "Fire safety facility report and completion certificate",
+    "消防安全设施申报与完备证明"
+   ],
+   "agency": [
+    "Fire station",
+    "消防署"
+   ],
+   "how": [
+    "For a cafe or restaurant with 100 square metres or more of floor area, or 66 or more in a basement. Shops at ground level whose main door opens straight to the outside are exempt. Report before installing the safety equipment and again when it is done; the fire station inspects and issues the certificate that the food report needs.",
+    "适用于营业面积100平方米以上（地下层66平方米以上）的咖啡店或餐厅。位于地面层且主要出入口直通室外的店铺除外。安装安全设施之前先申报，完工后再申报；消防署检查合格后发给完备证明，办理餐饮营业申报时要用。"
+   ],
+   "url": "https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=839&ccfNo=3&cciNo=1&cnpClsNo=2",
+   "proof": [
+    "https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=839&ccfNo=3&cciNo=1&cnpClsNo=2",
+    "다중이용업을 하려는 자는 다중이용업소에 안전시설 등을 설치하거나 영업장 내부구조를 변경하는 등의 경우에는 안전시설 등을 설치하기 전에 미리 소방본부장이나 소방서장에게"
+   ],
+   "fields": [
+    "안전시설등 설치(완공)신고서",
+    "안전시설등 설치명세서 (별지 제6호의2서식)"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "kr-franchise-disclosure",
+   "where": "KR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "KRW",
+   "fee": 0,
+   "form": "정보공개서 신규등록 신청서 (별지 제1호서식)",
+   "title": [
+    "Franchise disclosure document registration",
+    "特许经营信息公开书登记"
+   ],
+   "agency": [
+    "Korea Fair Trade Mediation Agency; Seoul, Incheon, Gyeonggi and Busan for companies there",
+    "韩国公平交易调解院；首尔、仁川、京畿、釜山的企业向当地政府办理"
+   ],
+   "how": [
+    "Only the franchisor files this, before it recruits franchisees in Korea. A shop owner who joins a franchise does not.",
+    "只有特许总部需要办理，须在韩国招募加盟商之前完成登记。加盟店主不需要办理。"
+   ],
+   "url": "https://franchise.ftc.go.kr",
+   "takes": [
+    "30 days in total",
+    "共30天"
+   ],
+   "takesUrl": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=11300000028&tp_seq=",
+   "proof": [
+    "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=11300000028&tp_seq=",
+    "이 민원은 ㅇ 가맹본부가 신규가맹점 모집을 하기 앞서서 반드시 제공하도록 한 정보공개서를 공정거래위원회에 신규등록하는 사무입니다."
+   ],
+   "fields": [
+    "정보공개서",
+    "바로 전 3개 사업연도의 대차대조표 및 손익계산서",
+    "직영점 및 가맹점 목록",
+    "가맹계약서 양식 사본",
+    "임직원수를 확인할 수 있는 서류"
+   ],
+   "who_may_file": "\"누구나 신청 가능\" (anyone may apply). https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=11300000028&tp_seq="
+  },
+  {
+   "id": "kr-seoul-food-service",
+   "where": "KR-SEO",
+   "place": "Seoul",
+   "level": "city",
+   "segs": [
+    "restaurant"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "in_person",
+   "currency": "KRW",
+   "fee": 28000,
+   "feeNote": [
+    "The KRW 28,000 fee is from Gangnam-gu's page. Licence tax by floor area is extra: KRW 27,000 under 300 square metres, 40,500 from 300, 54,000 from 500, 67,500 from 1,000.",
+    "28,000韩元手续费来自江南区页面。另按面积缴执照税：300平方米以下27,000韩元，300平方米起40,500，500平方米起54,000，1,000平方米起67,500。"
+   ],
+   "form": "식품영업신고서",
+   "title": [
+    "Seoul food service business report",
+    "首尔餐饮营业申报"
+   ],
+   "agency": [
+    "District office hygiene department (Seoul)",
+    "首尔各区厅卫生部门"
+   ],
+   "how": [
+    "In Seoul the shop's own district office takes the report, after a talk before filing, and issues the certificate the same day. A licence tax is paid when the certificate is collected. In Gangnam a company also brings its corporate seal certificate, registry extract and seal, and an agent brings a power of attorney and ID.",
+    "在首尔，由店铺所在区厅受理，申报前先咨询，当天发证。领证时缴纳执照税。在江南区，公司还须带法人印鉴证明、登记簿誊本和法人印章，代理人须带委托书和身份证件。"
+   ],
+   "url": "https://news.seoul.go.kr/welfare/archives/221025",
+   "takes": [
+    "Immediately, within 3 hours of filing",
+    "当场受理，提交后3小时内办结"
+   ],
+   "takesUrl": "https://news.seoul.go.kr/welfare/archives/221025",
+   "proof": [
+    "https://news.seoul.go.kr/welfare/archives/221025",
+    "영업의 신고수리 : 즉시 (접수 후 3시간이내 처리)"
+   ],
+   "fields": [
+    "위생교육 수료증",
+    "건강진단결과서",
+    "건물 임대차계약서",
+    "법인인감증명서 원본(3개월 이내의 것)",
+    "법인등기부등본(3개월 이내의 것)",
+    "소방완비증명서 (100㎡ or more, 66㎡ in a basement)",
+    "위임장"
+   ],
+   "who_may_file": "Yes in Gangnam-gu, with the corporate seal certificate, registry extract, seal, the agent's ID and a power of attorney (위임장). https://health.gangnam.go.kr/web/hygiene/report/food/sub01.do"
+  },
+  {
+   "id": "kr-seoul-franchise-disclosure",
+   "where": "KR-SEO",
+   "place": "Seoul",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "KRW",
+   "fee": 0,
+   "feeNote": [
+    "The national page for the same filing says there is no fee.",
+    "同一事项的全国页面写明不收手续费。"
+   ],
+   "form": "정보공개서 신규등록 신청서",
+   "title": [
+    "Seoul franchise disclosure registration",
+    "首尔特许经营信息公开书登记"
+   ],
+   "agency": [
+    "Seoul Metropolitan Government, Fair Economy Division",
+    "首尔特别市公正经济科"
+   ],
+   "how": [
+    "A franchisor based in Seoul registers its disclosure document with the city, on the franchise site with a business certificate, or in person or by registered post. Shop owners who join a franchise do not file it.",
+    "总部设在首尔的特许人向首尔市登记信息公开书，可凭企业通用证书在特许经营网站办理，也可到场或挂号邮寄。加盟店主不需要办理。"
+   ],
+   "url": "https://franchise.ftc.go.kr",
+   "proof": [
+    "https://news.seoul.go.kr/economy/archives/501229",
+    "“가맹사업을 영위하는 가맹본부”에 한해 정보공개서 등록의무(가맹사업법 제6조의2 제1항)를 규정하고 있으므로"
+   ],
+   "fields": [],
+   "who_may_file": "not found on Seoul's page; the national page says \"누구나 신청 가능\". https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=11300000028&tp_seq="
+  },
+  {
+   "id": "kr-seoul-gangnam-sign",
+   "where": "KR-SEO",
+   "place": "Seoul (Gangnam-gu)",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail"
+   ],
+   "needs": {
+    "sign": true
+   },
+   "method": "in_person",
+   "currency": "KRW",
+   "fee": null,
+   "form": "옥외광고물 등 표시 신청서",
+   "title": [
+    "Gangnam-gu outdoor sign permit or report",
+    "江南区户外招牌许可或申报"
+   ],
+   "agency": [
+    "Gangnam-gu Office",
+    "江南区厅"
+   ],
+   "how": [
+    "Only for shops in Gangnam-gu; each Seoul district has its own sign ordinance. Apply to the district head. A structural safety document is also needed for a wall sign of 30 square metres or more, or one that uses neon, electric or digital light.",
+    "仅适用于江南区的店铺，首尔各区有各自的招牌条例。向区厅长申请。墙面招牌面积30平方米以上，或使用霓虹、电光、数字显示的，还要附结构安全证明。"
+   ],
+   "url": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=13100000152",
+   "proof": [
+    "https://easylaw.go.kr/CSP/CnpClsOrdinMain.laf?csmOrdinSeq=12&areaCsmOrdinSeq=1351&ccfNo=1&cciNo=1&cnpClsNo=1",
+    "광고물등의 허가를 받거나 신고를 하려는 자는 「옥외광고물 등의 관리와 옥외광고산업 진흥에 관한 법률 시행령」 제7조제1항에 따른 서류 및 도서를 첨부해서 구청장에게 제출해야 합니다"
+   ],
+   "fields": [
+    "원색사진, 설명서, 설계도서",
+    "구조안전확인서류 (30㎡ or more, neon, electric or digital)"
+   ],
+   "who_may_file": "\"누구나 신청 가능\" (anyone may apply). https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=13100000152"
+  }
+ ],
+ "left_out": [
+  {
+   "what": "KC safety filings for clothing and furniture (safety confirmation, supplier conformity)",
+   "why": "The filing pages were found (safetykorea.kr, gov.kr CappBizCD=14500000117), but which garments and furniture fall in which class was not verified, so no entry."
+  },
+  {
+   "what": "Incorporation cost: registration licence tax, its Seoul surcharge and the court filing fee",
+   "why": "The official page read states no amounts; fee is null."
+  },
+  {
+   "what": "Factories inside an industrial complex (tenancy contract, 입주계약) and registration of factories under 500 square metres",
+   "why": "Different route from kr-factory-approval; not researched to a quote."
+  },
+  {
+   "what": "Minimum foreign investment amount",
+   "why": "Not stated on the Invest KOREA pages read."
+  },
+  {
+   "what": "Deadline for the food product report",
+   "why": "The government page gives none; not filled in from memory."
+  },
+  {
+   "what": "Fire safety manager appointment",
+   "why": "The page gives a 14 day report rule, but the sizes that apply to a shop or factory were not clear."
+  },
+  {
+   "what": "Seoul Fire Department and Mapo-gu pages",
+   "why": "The sites refused or did not answer the automated reader; the national page and Gangnam-gu's page were used."
+  },
+  {
+   "what": "Employment rules, noise and vibration, waste, and building use change filings",
+   "why": "Not researched; time went to the core filings."
+  },
+  {
+   "what": "Separate VAT registration",
+   "why": "No separate filing was found; kr-business-registration is the tax registration, but the pages read do not say in so many words that it covers VAT."
+  }
+ ]
+}

@@ -1,0 +1,666 @@
+{
+ "country": "BR",
+ "read": "2026-12-29",
+ "entries": [
+  {
+   "id": "br-sp-jucesp",
+   "where": "BR-SP",
+   "place": "São Paulo (state)",
+   "level": "state",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "newEntity": true
+   },
+   "method": "online",
+   "currency": "BRL",
+   "fee": 201.55,
+   "form": "Registro de contrato social, alteração contratual e atas (JUCESP)",
+   "title": [
+    "Register the articles of a limited company with the São Paulo Board of Trade",
+    "在圣保罗州商业登记局登记有限公司章程"
+   ],
+   "agency": [
+    "São Paulo State Board of Trade (JUCESP)",
+    "圣保罗州商业登记局（JUCESP）"
+   ],
+   "how": [
+    "A partner or an appointed attorney signs, and the act is filed online through VRE Redesim with an e-CPF certificate, or at JUCESP. This page and its price are for small companies (ME or EPP).",
+    "由股东或受托代理人签署，凭 e-CPF 数字证书在 VRE Redesim 网上提交，也可到 JUCESP 办理。该页面及其价格适用于小型企业（ME 或 EPP）。"
+   ],
+   "url": "https://vreredesim.sp.gov.br/home",
+   "takes": [
+    "Decided within 2 business days",
+    "2 个工作日内作出决定"
+   ],
+   "takesUrl": "https://www.poupatempo.sp.gov.br/carta/2E490E1B-52C1-4832-9E88-8196B6C03E0A",
+   "proof": [
+    "https://www.poupatempo.sp.gov.br/carta/2E490E1B-52C1-4832-9E88-8196B6C03E0A",
+    "O contrato social é o instrumento de abertura de sociedade empresária"
+   ],
+   "fields": [],
+   "who_may_file": "A duly appointed attorney may sign: \"ou procurador devidamente constituído\". https://www.poupatempo.sp.gov.br/carta/2E490E1B-52C1-4832-9E88-8196B6C03E0A"
+  },
+  {
+   "id": "br-sp-icms",
+   "where": "BR-SP",
+   "place": "São Paulo (state)",
+   "level": "state",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "BRL",
+   "fee": 0,
+   "form": "Inscrição Estadual, CADESP (Cadastro de Contribuintes do ICMS)",
+   "title": [
+    "São Paulo state tax registration (ICMS)",
+    "圣保罗州税务登记（ICMS）"
+   ],
+   "agency": [
+    "São Paulo State Treasury (SEFAZ SP)",
+    "圣保罗州财政厅（SEFAZ SP）"
+   ],
+   "how": [
+    "Each establishment where an ICMS taxpayer works needs its own number, factories, depots and branches included. It is requested on the Redesim form; the tax office can ask for more papers through SIPET.",
+    "ICMS 纳税人的每个经营场所都须单独登记，包括工厂、仓库和分店。通过 Redesim 表格申请，税务局可要求经 SIPET 补交材料。"
+   ],
+   "url": "https://portal.fazenda.sp.gov.br/servicos/cadesp/Paginas/Abertura-de-Empresas.aspx",
+   "proof": [
+    "https://servicos.sp.gov.br/fcarta/C703FB0B-D680-4816-BAF0-BD70A467A872",
+    "é obrigatória para todo estabelecimento (seja filial, sucursal, agência, depósito, fábrica ou outro"
+   ],
+   "fields": [
+    "Ato constitutivo da entidade devidamente registrado no órgão competente"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "br-sao-ccm",
+   "where": "BR-SAO",
+   "place": "São Paulo",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "BRL",
+   "fee": null,
+   "form": "Cadastro de Contribuintes Mobiliários (CCM)",
+   "title": [
+    "São Paulo city taxpayer registration (CCM)",
+    "圣保罗市纳税人登记（CCM）"
+   ],
+   "agency": [
+    "São Paulo City Treasury",
+    "圣保罗市财政局"
+   ],
+   "how": [
+    "Every business that pays the city's business taxes registers within 30 days of starting. The number is also asked for when you request the operating licence online.",
+    "凡缴纳市级营业类税费的企业，须在开始营业后 30 天内登记。网上申请营业许可时也需要该编号。"
+   ],
+   "url": "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/ccm/index.php?p=2368",
+   "proof": [
+    "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/ccm/index.php?p=2368",
+    "Todos os contribuintes de tributos mobiliários estão legalmente obrigados ao registro no CCM"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "br-sao-alf",
+   "where": "BR-SAO",
+   "place": "São Paulo",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "BRL",
+   "fee": 0,
+   "feeNote": [
+    "Issued online it is exempt from the city's price. In person the price is not stated on this page.",
+    "网上签发免收市政费用。当面办理的费用本页未列明。"
+   ],
+   "form": "Auto de Licença de Funcionamento (ALF)",
+   "title": [
+    "São Paulo city operating licence",
+    "圣保罗市营业许可"
+   ],
+   "agency": [
+    "São Paulo City Hall, Subprefectures",
+    "圣保罗市政府，各区分局"
+   ],
+   "how": [
+    "The person responsible for the activity requests it on the city portal before opening in a non-residential use. If the system can't take the property or activity, it goes to the local subprefecture. Buildings over 150 m² need a registered technical professional.",
+    "由经营活动负责人在开业前通过市政府网站申请。系统无法受理的物业或业务，须到当地区分局办理。面积超过 150 平方米的建筑须有注册技术人员。"
+   ],
+   "url": "https://prefeitura.sp.gov.br/web/subprefeituras/w/sp_mais_facil/slea/alf/986",
+   "proof": [
+    "https://prefeitura.sp.gov.br/web/subprefeituras/w/sp_mais_facil/slea/alf/986",
+    "Todos aqueles que pretendam instalar um uso não residencial para um imóvel dependem de licença prévia da Prefeitura"
+   ],
+   "fields": [
+    "Cadastro de Contribuintes Mobiliários (CCM)",
+    "IPTU (SQL)",
+    "atividade",
+    "área utilizada"
+   ],
+   "who_may_file": "The person responsible for the activity: \"O responsável pela atividade a ser exercida.\" https://prefeitura.sp.gov.br/web/subprefeituras/w/sp_mais_facil/slea/alf/986"
+  },
+  {
+   "id": "br-sao-sanitary",
+   "where": "BR-SAO",
+   "place": "São Paulo",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "portal",
+   "currency": "BRL",
+   "fee": null,
+   "form": "Licença de Funcionamento Sanitária / Certificado de Licenciamento Integrado (CLI)",
+   "title": [
+    "São Paulo city sanitary licence for food businesses",
+    "圣保罗市食品企业卫生许可"
+   ],
+   "agency": [
+    "São Paulo City Health Department, Health Surveillance (COVISA, UVIS)",
+    "圣保罗市卫生局卫生监督部门（COVISA、UVIS）"
+   ],
+   "how": [
+    "Start on VRE Redesim. Medium risk food shops get the CLI there, which counts as the sanitary licence. High risk work such as making food is then requested at the health unit (UVIS) nearest the site. Some low risk activities are exempt by activity code.",
+    "先在 VRE Redesim 提交。中等风险的食品店在该平台取得 CLI，即等同卫生许可。食品生产等高风险业务须再向最近的卫生监督站（UVIS）申请。部分低风险业务按行业代码可豁免。"
+   ],
+   "url": "https://vreredesim.sp.gov.br/home",
+   "proof": [
+    "https://prefeitura.sp.gov.br/documents/d/saude/perguntas-frequentes-2026-pdf",
+    "o licenciamento sanitário deverá ser solicitado na Unidade de Vigilância em Saúde (UVIS)"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "br-sp-cli",
+   "where": "BR-SP",
+   "place": "São Paulo (state)",
+   "level": "state",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "BRL",
+   "fee": null,
+   "form": "Solicitação de Licenciamento, VRE|REDESIM (Certificado de Licenciamento Integrado)",
+   "title": [
+    "São Paulo state integrated licensing request",
+    "圣保罗州综合许可申请"
+   ],
+   "agency": [
+    "VRE Redesim, State of São Paulo",
+    "圣保罗州 VRE Redesim 平台"
+   ],
+   "how": [
+    "One request covers health surveillance, the fire service, the environmental agency CETESB and farm defence, plus the city if it has joined. Each body's result shows on one certificate with its own validity.",
+    "一次申请涵盖卫生监督、消防局、环保机构 CETESB 和农业防疫，已接入的市政府也包括在内。各机构的结果列在同一张证书上，各有有效期。"
+   ],
+   "url": "https://vreredesim.sp.gov.br/home",
+   "proof": [
+    "https://vreredesim.sp.gov.br/Documentacao/Manuais/PRD/24%20Solicita%C3%A7%C3%A3o%20de%20Licenciamento.pdf",
+    "obrigatoriamente o solicitante deve fazer parte do quadro societário da empresa ou ser o responsável pela empresa"
+   ],
+   "fields": [],
+   "who_may_file": "The requester must be a partner or the person responsible for the company; otherwise an accountant must be designated. https://vreredesim.sp.gov.br/Documentacao/Manuais/PRD/24%20Solicita%C3%A7%C3%A3o%20de%20Licenciamento.pdf"
+  },
+  {
+   "id": "br-sp-fire",
+   "where": "BR-SP",
+   "place": "São Paulo (state)",
+   "level": "state",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "BRL",
+   "fee": null,
+   "feeNote": [
+    "Poupatempo's page calls the service free, but confirm in Via Fácil before telling a client so.",
+    "Poupatempo 页面称该服务免费，但告知客户前应在 Via Fácil 系统核实。"
+   ],
+   "form": "Certificado de Licença (CLCB) ou Auto de Vistoria do Corpo de Bombeiros (AVCB)",
+   "title": [
+    "São Paulo fire service licence (CLCB or AVCB)",
+    "圣保罗州消防许可（CLCB 或 AVCB）"
+   ],
+   "agency": [
+    "Fire Department of the State of São Paulo",
+    "圣保罗州消防局"
+   ],
+   "how": [
+    "Requested on Via Fácil Bombeiros. The larger route is a technical project (PT or PTS), then an inspection, then the certificate.",
+    "在 Via Fácil Bombeiros 系统申请。较大型的流程为先提交技术方案（PT 或 PTS），再接受检查，然后领取证书。"
+   ],
+   "url": "https://viafacil2.policiamilitar.sp.gov.br",
+   "proof": [
+    "https://www.corpodebombeiros.sp.gov.br/assets/midias/folders/EDIFICACAO-MAIS-SEGURA.pdf",
+    "necessitam estar regularizados junto ao Corpo de Bombeiros"
+   ],
+   "fields": [
+    "Procuração do proprietário",
+    "Projeto Técnico (PT) ou Projeto Técnico Simplificado (PTS)"
+   ],
+   "who_may_file": "An owner's power of attorney is among the papers listed: \"Procuração do proprietário\". https://www.poupatempo.sp.gov.br/carta/FC1FEE4F-986C-4262-9C5B-3A54E9279A5B"
+  },
+  {
+   "id": "br-sp-cetesb",
+   "where": "BR-SP",
+   "place": "São Paulo (state)",
+   "level": "state",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "BRL",
+   "fee": null,
+   "feeNote": [
+    "Poupatempo's page calls the service free; CETESB's own price page was not read.",
+    "Poupatempo 页面称该服务免费；CETESB 自己的收费页面未能查阅。"
+   ],
+   "form": "Licenciamento ambiental simplificado e informatizado (CETESB)",
+   "title": [
+    "Simplified environmental licence for a low impact factory",
+    "低环境影响工厂的简化环保许可"
+   ],
+   "agency": [
+    "Environmental Company of the State of São Paulo (CETESB)",
+    "圣保罗州环保公司（CETESB）"
+   ],
+   "how": [
+    "Online only, on CETESB's environmental portal: fill in the questionnaire and upload the papers it asks for. It is for low impact activities under CONSEMA Resolution 01/2019; others take the ordinary licence.",
+    "仅限网上办理，在 CETESB 环保平台填写问卷并上传所需材料。适用于 CONSEMA 01/2019 号决议规定的低影响业务，其他业务走普通许可。"
+   ],
+   "url": "https://portalambiental.cetesb.sp.gov.br/pla",
+   "proof": [
+    "https://www.poupatempo.sp.gov.br/carta/97A2B5A7-644F-42D9-ACBE-0FBE5ED6C48F",
+    "Aprova a localização, concepção, construção ou ampliação da edificação, instalação e funcionamento do"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "br-sao-cadan",
+   "where": "BR-SAO",
+   "place": "São Paulo",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {
+    "sign": true
+   },
+   "method": "online",
+   "currency": "BRL",
+   "fee": null,
+   "form": "Licença de anúncio indicativo (CADAN)",
+   "title": [
+    "São Paulo shop sign licence",
+    "圣保罗市店铺招牌许可"
+   ],
+   "agency": [
+    "São Paulo City Hall (CADAN)",
+    "圣保罗市政府（CADAN）"
+   ],
+   "how": [
+    "Licence the sign before it goes up, online at CADAN or at the local subprefecture. The sign must fit inside the facade, and the site must hold a valid operating licence.",
+    "招牌须在安装前取得许可，可在 CADAN 网上办理或到当地区分局办理。招牌不得超出外墙范围，且场所须有有效的营业许可。"
+   ],
+   "url": "http://cadan.prefeitura.sp.gov.br/",
+   "renews": [
+    "No renewal unless the sign, its size or its support changes",
+    "除非招牌、尺寸或支架有变动，否则无需续期"
+   ],
+   "renewsUrl": "https://gestaourbana.prefeitura.sp.gov.br/wp-content/uploads/2016/10/Cartilha-Lei-Cidade-Limpa.pdf",
+   "renewsQuote": "Não será necessária a renovação da licença do anúncio indicativo",
+   "proof": [
+    "https://gestaourbana.prefeitura.sp.gov.br/wp-content/uploads/2016/10/Cartilha-Lei-Cidade-Limpa.pdf",
+    "Os anúncios indicativos só poderão ser instalados após o devido licenciamento"
+   ],
+   "fields": [
+    "Requerimento para licença de anúncio preenchido e assinado pelo interessado"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "br-rio-alvara",
+   "where": "BR-RIO",
+   "place": "Rio de Janeiro",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "BRL",
+   "fee": null,
+   "form": "Alvará de Licença para Estabelecimento",
+   "title": [
+    "Rio de Janeiro business premises licence",
+    "里约热内卢市营业场所许可"
+   ],
+   "agency": [
+    "Rio de Janeiro City Treasury, Licensing and Inspection Coordination",
+    "里约热内卢市财政局许可与监察处"
+   ],
+   "how": [
+    "Start with a prior consultation on the address on the Carioca Digital portal, then upload the papers. A licence fee (TLE) falls due 15 days after approval. Read from the city's 2020 service charter.",
+    "先在 Carioca Digital 平台办理地址预先咨询，再上传材料。许可费（TLE）在批准后 15 天到期。依据该市 2020 年服务章程。"
+   ],
+   "url": "https://carioca.rio",
+   "takes": [
+    "Within 24 hours of the papers being attached online",
+    "网上附齐材料后 24 小时内"
+   ],
+   "takesUrl": "https://www.rio.rj.gov.br/dlstatic/10112/13263059/4334016/CLFCartadeServicos.pdf",
+   "proof": [
+    "https://www.rio.rj.gov.br/dlstatic/10112/13263059/4334016/CLFCartadeServicos.pdf",
+    "Concessão de licença para estabelecimento de um negócio ou alteração de um alvará já existente."
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "br-rio-sign",
+   "where": "BR-RIO",
+   "place": "Rio de Janeiro",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {
+    "sign": true
+   },
+   "method": "online",
+   "currency": "BRL",
+   "fee": null,
+   "form": "Autorização para Exibição de Publicidade",
+   "title": [
+    "Rio de Janeiro permit for a sign or advert on a facade",
+    "里约热内卢市外墙招牌广告许可"
+   ],
+   "agency": [
+    "Rio de Janeiro City Treasury, Licensing and Inspection Coordination",
+    "里约热内卢市财政局许可与监察处"
+   ],
+   "how": [
+    "Request it online, then take the form and papers to the local licensing office (GRLF). The fee (TAP) depends on place and size. Read from the city's 2020 service charter, which says renewals are generally due by 30 June each year.",
+    "先网上申请，再携带表格和材料到当地许可办公室（GRLF）。费用（TAP）按位置和尺寸计算。依据该市 2020 年服务章程，续期一般须在每年 6 月 30 日前办理。"
+   ],
+   "url": "https://carioca.rio",
+   "proof": [
+    "https://www.rio.rj.gov.br/dlstatic/10112/13263059/4334016/CLFCartadeServicos.pdf",
+    "Obtenção de autorização para legalizar ou instalar uma publicidade em fachadas, empenas cegas de edifícios"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "br-rj-fire",
+   "where": "BR-RJ",
+   "place": "Rio de Janeiro (state)",
+   "level": "state",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "BRL",
+   "fee": null,
+   "form": "Certificado de Aprovação / Certificado de Aprovação Simplificado (CBMERJ)",
+   "title": [
+    "Rio de Janeiro fire service licence",
+    "里约热内卢州消防许可"
+   ],
+   "agency": [
+    "Fire Department of the State of Rio de Janeiro (CBMERJ)",
+    "里约热内卢州消防局（CBMERJ）"
+   ],
+   "how": [
+    "Start with the viability request on the Board of Trade site (JUCERJA) and fill in its fire section, which shows whether the business is waived, simplified or needs the full certificate. The simplified route ends with a signed responsibility statement.",
+    "先在商业登记局（JUCERJA）网站提交可行性查询并填写消防部分，系统会显示豁免、简化或完整审批。简化流程最后须签署责任声明。"
+   ],
+   "url": "https://www.jucerja.rj.gov.br",
+   "takes": [
+    "15 days for the document review of the full certificate",
+    "完整证书的文件审查为 15 天"
+   ],
+   "takesUrl": "https://www.cbmerj.rj.gov.br/wp-content/uploads/2022/02/cartilha-cbmerj-licenciamento.pdf",
+   "renews": [
+    "Full certificates issued since 5 March 2018 last 5 years",
+    "2018 年 3 月 5 日起签发的完整证书有效期为 5 年"
+   ],
+   "renewsUrl": "https://www.cbmerj.rj.gov.br/wp-content/uploads/2022/02/cartilha-cbmerj-licenciamento.pdf",
+   "renewsQuote": "Prazo de validade: 05 anos, para os Certificados de Aprovação emitidos a partir do dia 05/03/2018.",
+   "proof": [
+    "https://www.cbmerj.rj.gov.br/wp-content/uploads/2022/02/cartilha-cbmerj-licenciamento.pdf",
+    "Dependendo da atividade realizada pela empresa, ela deve ser licenciada no CBMERJ"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "br-siscomex",
+   "where": "BR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "imports": true
+   },
+   "method": "online",
+   "currency": "BRL",
+   "fee": 0,
+   "form": "Habilitação de pessoa jurídica para operar no Siscomex (RADAR)",
+   "title": [
+    "Importer and exporter clearance for Siscomex (RADAR)",
+    "Siscomex 进出口经营资格（RADAR）"
+   ],
+   "agency": [
+    "Federal Revenue of Brazil (Receita Federal)",
+    "巴西联邦税务局（Receita Federal）"
+   ],
+   "how": [
+    "The company's representative is cleared on the Portal Único Siscomex. If the automatic route does not work, the request goes through e-CAC with a signed form.",
+    "由公司代表在 Portal Único Siscomex 办理资格。若无法自动通过，则签署申请表后经 e-CAC 提交。"
+   ],
+   "url": "https://portalunico.siscomex.gov.br/portal/",
+   "takes": [
+    "Up to 10 calendar days",
+    "最多 10 个日历日"
+   ],
+   "takesUrl": "https://www.gov.br/pt-br/servicos/credenciar-pessoa-juridica-no-siscomex",
+   "proof": [
+    "https://www.gov.br/pt-br/servicos/credenciar-pessoa-juridica-no-siscomex",
+    "Solicite a habilitação do responsável legal da pessoa jurídica para realizar operações de importação"
+   ],
+   "fields": [],
+   "who_may_file": "An attorney may, with papers: \"Procuração e documentos de identificação do procurador e do requerente, se houver.\" https://www.gov.br/pt-br/servicos/credenciar-pessoa-juridica-no-siscomex"
+  },
+  {
+   "id": "br-esocial",
+   "where": "BR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "online",
+   "currency": "BRL",
+   "fee": null,
+   "form": "eSocial, evento S-1000 (Informações do Empregador/Contribuinte/Órgão Público)",
+   "title": [
+    "Register as an employer on eSocial",
+    "在 eSocial 登记为雇主"
+   ],
+   "agency": [
+    "eSocial, Federal Government of Brazil",
+    "巴西联邦政府 eSocial 系统"
+   ],
+   "how": [
+    "The employer sends its own data first (event S-1000); no staff record can be sent before it. The establishment table (S-1005) comes before the hiring event (S-2200).",
+    "雇主须先提交自身信息（S-1000），在此之前不能发送任何员工记录。场所信息表（S-1005）须先于入职事件（S-2200）提交。"
+   ],
+   "url": "https://www.gov.br/esocial/pt-br",
+   "proof": [
+    "https://www.gov.br/esocial/pt-br/empresas/manual-web-geral",
+    "Esse é o primeiro evento que deve ser transmitido pelo empregador/contribuinte/órgão público."
+   ],
+   "fields": [],
+   "who_may_file": "Through an electronic power of attorney with the profile \"eSocial - Grupo Acesso WEB\" and a digital certificate. https://www.gov.br/esocial/pt-br/empresas/manual-web-geral"
+  },
+  {
+   "id": "br-bcb-ied",
+   "where": "BR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "foreignEntity": true
+   },
+   "method": "online",
+   "currency": "BRL",
+   "fee": null,
+   "form": "SCE-IED, Prestação de Informações de Capital Estrangeiro de Investimento Estrangeiro Direto",
+   "title": [
+    "Report foreign direct investment to the Central Bank",
+    "向巴西央行申报外国直接投资"
+   ],
+   "agency": [
+    "Central Bank of Brazil",
+    "巴西中央银行"
+   ],
+   "how": [
+    "The Brazilian company that receives the money reports it when a transfer from a non-resident investor is US$100,000 or more. The code it gets is needed to settle the exchange. Periodic returns apply by total assets.",
+    "非居民投资者单笔汇入达 10 万美元及以上时，由接收投资的巴西公司申报。所得代码为结汇所需。定期申报按总资产规模适用。"
+   ],
+   "url": "https://www3.bcb.gov.br/sce-ied",
+   "proof": [
+    "https://www.bcb.gov.br/content/estabilidadefinanceira/rde/manuais_RDE/Manual-SCE-IED3.pdf",
+    "A prestação de informações de operações de investimento estrangeiro direto deve ser realizada pelo responsável quando"
+   ],
+   "fields": [],
+   "who_may_file": "Agents may: \"Os receptores de IED podem prestar as informações diretamente ou por intermédio de seus mandatários.\" https://www.bcb.gov.br/content/estabilidadefinanceira/rde/manuais_RDE/Manual-SCE-IED3.pdf"
+  },
+  {
+   "id": "br-ibama-ctf",
+   "where": "BR",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "BRL",
+   "fee": null,
+   "form": "Cadastro Técnico Federal de Atividades Potencialmente Poluidoras (CTF/APP), pessoa jurídica",
+   "title": [
+    "Federal register of potentially polluting activities (CTF/APP)",
+    "潜在污染活动联邦登记（CTF/APP）"
+   ],
+   "agency": [
+    "Brazilian Institute of Environment (IBAMA)",
+    "巴西环境与可再生自然资源研究所（IBAMA）"
+   ],
+   "how": [
+    "For a company whose activity is on IBAMA's list and is under environmental licensing. Check the activity table first: it was not confirmed here for snacks or furniture, and an activity the environmental agency waives from licensing is not obliged.",
+    "适用于业务列入 IBAMA 清单且受环保许可管理的公司。请先核对业务清单：零食和家具行业在此尚未确认。经环保机构豁免许可的业务无需登记。"
+   ],
+   "url": "https://servicos.ibama.gov.br/ctf/cadastroInicialPessoaJuridica.php",
+   "proof": [
+    "https://www.gov.br/ibama/pt-br/servicos/cadastros/ctf/ctf-app/ctf-app",
+    "a obrigação da inscrição incide sobre a pessoa física ou jurídica que exercer a atividade"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  }
+ ],
+ "left_out": [
+  {
+   "what": "Rio de Janeiro sanitary licence for food (IVISA-Rio)",
+   "why": "The city's health surveillance site, carioca.rio and the city gazette refused the reader, so no quote. A new decree, 57.501 of 30 January 2026, is in force and must be read by hand."
+  },
+  {
+   "what": "Rio de Janeiro state tax registration (ICMS) and environmental licence (INEA or city)",
+   "why": "No official page was read for either."
+  },
+  {
+   "what": "Ministry of Agriculture registration for drinks and animal origin food makers and importers",
+   "why": "Official page found, but the shared page-fetch budget ran out before it could be read."
+  },
+  {
+   "what": "São Paulo licences: real fees for fire and CETESB, and validity of the ordinary operating licence",
+   "why": "Not stated plainly, or the agency's own page could not be opened."
+  },
+  {
+   "what": "CNPJ through Redesim and ANVISA food regularisation",
+   "why": "Already in the library (br-redesim-cnpj, br-anvisa)."
+  },
+  {
+   "what": "Final re-read",
+   "why": "The shared page-fetch budget ran out before a last pass. Quotes were returned by the fetch tool, some asked for twice; long sentences are quoted as one continuous part. The Rio charter is from 2020 and the São Paulo sign manual from 2016."
+  }
+ ]
+}

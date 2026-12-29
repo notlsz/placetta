@@ -1,0 +1,1196 @@
+{
+ "country": "IN",
+ "read": "2026-12-29",
+ "entries": [
+  {
+   "id": "in-spice",
+   "where": "IN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "newEntity": true
+   },
+   "method": "online",
+   "currency": "INR",
+   "fee": null,
+   "feeNote": [
+    "MCA's 2020 FAQ: no filing fee when authorised capital is up to Rs 15,00,000, only stamp duty, which differs by state; a separate name reservation (Part A) costs Rs 1,000.",
+    "公司事务部 2020 年问答：授权资本不超过 150 万卢比时免申报费，只缴各邦不同的印花税；单独核名（A 部分）收 1,000 卢比。"
+   ],
+   "form": "SPICe+ web form (Part A name, Part B incorporation; formerly SPICe INC-32), with AGILE-PRO-S",
+   "title": [
+    "Register the company (SPICe+)",
+    "注册公司（SPICe+ 一站式表格）"
+   ],
+   "agency": [
+    "Ministry of Corporate Affairs",
+    "印度公司事务部"
+   ],
+   "how": [
+    "Every new company reserves its name and incorporates through one web form, which also covers director numbers, PAN, TAN, EPFO, ESIC and a bank account, and GST if you ask for it. A director and a practising professional both sign it digitally.",
+    "新公司用这一张网上表格核名并注册，同时办理董事编号、税号（PAN 和 TAN）、公积金（EPFO）、雇员保险（ESIC）和银行开户，也可一并申请 GST。表格须由一名董事和一名执业专业人士共同电子签名。"
+   ],
+   "url": "https://www.mca.gov.in/content/mca/global/en/mca/e-filing/incorporation-change-services/spice.html",
+   "proof": [
+    "https://www.mca.gov.in/Ministry/pdf/SpicePlusFAQS_20112020.pdf",
+    "SPICe+ webform offers 11 services"
+   ],
+   "fields": [
+    "Proposed company name (Part A)",
+    "Registered office and authorised capital",
+    "Directors (DIN)",
+    "PAN and TAN",
+    "EPFO and ESIC registration",
+    "Profession tax (Maharashtra, Karnataka and West Bengal)",
+    "Bank account",
+    "GSTIN (optional)",
+    "Shops and Establishment number (Delhi, optional)"
+   ],
+   "who_may_file": "MCA: \"Form is digitally signed by the director as well as the Professional\". https://www.mca.gov.in/Ministry/pdf/SpicePlusFAQS_20112020.pdf"
+  },
+  {
+   "id": "in-gst",
+   "where": "IN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "INR",
+   "fee": null,
+   "form": "FORM GST REG-01, Part A and Part B",
+   "title": [
+    "GST registration",
+    "商品与服务税（GST）登记"
+   ],
+   "agency": [
+    "Central Board of Indirect Taxes and Customs and the state tax department",
+    "中央间接税与海关委员会及各邦税务部门"
+   ],
+   "how": [
+    "The business applies on the GST portal in each state where it is liable, starting with its PAN. Sellers who supply across state lines must register whatever their turnover; for others a turnover limit applies, and the limit in the GST Council's FAQ (Rs 20 lakh, Rs 10 lakh in some states) is from an early edition, so confirm today's figure.",
+    "企业在应税的每个邦通过 GST 网站申请，先填 PAN 税号。跨邦销售的，不论营业额多少都要登记；其他企业看营业额门槛。GST 委员会问答写的是 200 万卢比（部分邦 100 万），属早期版本，请先核实现行数字。"
+   ],
+   "url": "https://services.gst.gov.in/services/quicklinks/registration/",
+   "proof": [
+    "https://www.gstcouncil.gov.in/sites/default/files/2024-02/final-gst-faq-edition.pdf",
+    "A person should take a Registration, within thirty days from the date on which he becomes liable to registration."
+   ],
+   "fields": [
+    "PAN and State or Union territory (Part A)",
+    "Mobile number and e-mail linked to the PAN, checked by one-time passwords",
+    "Part B with the required documents, signed or verified by electronic verification code",
+    "Aadhaar authentication, if chosen"
+   ],
+   "who_may_file": "GST Council FAQ: a taxable person may prepare the application himself or \"can approach the GST Practitioner for assistance.\" https://www.gstcouncil.gov.in/sites/default/files/2024-02/final-gst-faq-edition.pdf"
+  },
+  {
+   "id": "in-epf",
+   "where": "IN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "portal",
+   "currency": "INR",
+   "fee": null,
+   "form": "Common Registration for EPFO and ESIC (Unified Shram Suvidha Portal)",
+   "title": [
+    "Provident fund registration (EPFO)",
+    "雇员公积金登记（EPFO）"
+   ],
+   "agency": [
+    "Employees' Provident Fund Organisation",
+    "雇员公积金组织"
+   ],
+   "how": [
+    "Needed once there are 20 or more employees. A company formed through SPICe+ gets its EPFO registration there; others use the common form on the Shram Suvidha portal, which can also cover ESIC.",
+    "雇员达到 20 人即须登记。通过 SPICe+ 新设的公司已在注册时办理；其他企业在 Shram Suvidha 网站填写统一表格，可同时办 ESIC。"
+   ],
+   "url": "https://registration.shramsuvidha.gov.in/us",
+   "proof": [
+    "https://www.labour.gov.in/static/uploads/2026/02/83978455025732b99b0165def80ab171.pdf",
+    "The provisions apply to all establishments employing 20 or more employees."
+   ],
+   "fields": [
+    "Establishment name, work-place address, state, district, PIN code, nearest police station",
+    "Setup date and establishment category",
+    "PAN; licence details for factories",
+    "Primary manager and primary owner: name, date of birth, designation, PAN",
+    "Worker counts (male, female, contract, other) and wage details",
+    "Branch / division addresses",
+    "Primary business type and nature of work",
+    "Scans: PAN, address proof, setup-date proof, licence proof, specimen signature, cheque"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-esic",
+   "where": "IN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "portal",
+   "currency": "INR",
+   "fee": null,
+   "form": "Common Registration for EPFO and ESIC (Unified Shram Suvidha Portal)",
+   "title": [
+    "Employees' State Insurance registration (ESIC)",
+    "雇员国家保险登记（ESIC）"
+   ],
+   "agency": [
+    "Employees' State Insurance Corporation",
+    "雇员国家保险公司"
+   ],
+   "how": [
+    "Needed once there are 10 or more persons, and from the first employee in hazardous work. A company formed through SPICe+ gets it there; others tick ESIC on the same common form as the provident fund.",
+    "人数达到 10 人即须登记，危险作业从第一名雇员起就要登记。通过 SPICe+ 新设的公司已一并办理；其他企业在与公积金相同的统一表格上勾选 ESIC。"
+   ],
+   "url": "https://registration.shramsuvidha.gov.in/us",
+   "proof": [
+    "https://www.labour.gov.in/static/uploads/2026/02/83978455025732b99b0165def80ab171.pdf",
+    "The provisions apply to every establishment employing 10 or more persons, except seasonal factories."
+   ],
+   "fields": [
+    "Establishment name, work-place address, state, district, PIN code, nearest police station",
+    "Setup date and establishment category",
+    "PAN; licence details for factories",
+    "Primary manager and primary owner: name, date of birth, designation, PAN",
+    "Worker counts (male, female, contract, other) and wage details",
+    "Branch / division addresses",
+    "Primary business type and nature of work",
+    "Scans: PAN, address proof, setup-date proof, licence proof, specimen signature, cheque",
+    "Date since when 10 or more coverable employees were employed"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-osh",
+   "where": "IN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "portal",
+   "currency": "INR",
+   "fee": null,
+   "form": "Form-I, registration of establishment, Occupational Safety, Health and Working Conditions (Central) Rules, 2026",
+   "title": [
+    "Register the workplace under the OSH Code",
+    "按职业安全健康法典登记工作场所"
+   ],
+   "agency": [
+    "Labour department of the state, or the Ministry of Labour and Employment for central establishments",
+    "各邦劳工部门；中央管辖的单位由劳动和就业部办理"
+   ],
+   "how": [
+    "A workplace with 10 or more employees applies online within 60 days of starting. Shops and most factories fall under the state, which sets its own form and portal; Form-I is the central one, and Maharashtra's own rules were still a draft on its labour department's page.",
+    "雇员满 10 人的场所须在开业后 60 天内网上申请。商店和多数工厂归所在邦管理，表格和网站由邦规定；Form-I 是中央版本，马哈拉施特拉邦劳工部门网页上的邦规则仍是草案。"
+   ],
+   "url": "https://registration.shramsuvidha.gov.in/us",
+   "takes": [
+    "7 days from a complete application under the central rules, then treated as registered",
+    "按中央规则，资料齐全后 7 天内发证，逾期视为已登记"
+   ],
+   "takesUrl": "https://www.labour.gov.in/static/uploads/2026/05/ee246f790cad0b8e99c3828f34fa09a6.pdf",
+   "proof": [
+    "https://www.labour.gov.in/static/uploads/2026/02/83978455025732b99b0165def80ab171.pdf",
+    "Every establishment employing 10 or more employees must apply for registration within 60 days of its existence."
+   ],
+   "fields": [
+    "Particulars of the establishment (Form-I)",
+    "Documents on registration, identity and address proof"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-fssai-registration",
+   "where": "IN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "online",
+   "currency": "INR",
+   "fee": 100,
+   "feeNote": [
+    "Rs 100 in FSSAI's April 2026 eligibility table.",
+    "见 FSSAI 2026 年 4 月资格表，100 卢比。"
+   ],
+   "form": "FSSAI registration, on FoSCoS",
+   "title": [
+    "Food business registration (turnover up to Rs 1.5 crore)",
+    "食品经营登记（年营业额不超过 1,500 万卢比）"
+   ],
+   "agency": [
+    "Food Safety and Standards Authority of India (FSSAI)",
+    "印度食品安全与标准局"
+   ],
+   "how": [
+    "Restaurants, shops, vending stalls and most food makers with turnover up to Rs 1.5 crore register on FoSCoS, one registration for each premises. This limit has applied since 1 April 2026; importers always need a Central licence instead.",
+    "年营业额不超过 1,500 万卢比的餐厅、商店、摊点和多数食品加工者在 FoSCoS 网站登记，每个经营场所各办一份。此标准自 2026 年 4 月 1 日起执行；进口商一律须办中央许可证。"
+   ],
+   "url": "https://foscos.fssai.gov.in/",
+   "takes": [
+    "7 days, or up to 30 days when an inspection is needed",
+    "7 天；需要现场检查的，30 天内检查"
+   ],
+   "takesUrl": "https://www.fssai.gov.in/upload/uploadfiles/files/FAQs_Licensing_Registration_26_07_2022.pdf",
+   "renews": [
+    "No renewal date since the 2026 reform (perpetual validity), subject to inspections; the fee table still shows licence fees per year",
+    "2026年改革后长期有效，不再定期换证，但仍要接受检查；收费表上的许可费仍按年计"
+   ],
+   "renewsUrl": "https://fssai.gov.in/upload/uploadfiles/files/Press%20Release_FSSAI%20Reforms_130326.pdf",
+   "renewsQuote": "the proposal for perpetual validity of FSSAI registrations and licences has been approved.",
+   "proof": [
+    "https://www.fssai.gov.in/upload/uploadfiles/files/FAQs_Licensing_Registration_26_07_2022.pdf",
+    "A separate license or registration has to be obtained for each unit/premise"
+   ],
+   "fields": [
+    "Kind of food business (documents are classified by it)",
+    "Turnover (decides registration, State licence or Central licence)",
+    "Each unit or premises separately"
+   ],
+   "who_may_file": "FSSAI: \"Digital Mitras are being recognized and trained by FSSAI\"; they may help a business file its application. https://www.fssai.gov.in/upload/uploadfiles/files/FAQs_Licensing_Registration_26_07_2022.pdf"
+  },
+  {
+   "id": "in-fssai-licence",
+   "where": "IN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "online",
+   "currency": "INR",
+   "fee": null,
+   "feeNote": [
+    "State licence Rs 5,000 a year, Central licence Rs 7,500 a year for restaurants, retailers and general manufacturers (FSSAI table, April 2026).",
+    "餐厅、零售和一般生产：邦级许可证每年 5,000 卢比，中央许可证每年 7,500 卢比（FSSAI 2026 年 4 月表）。"
+   ],
+   "form": "FSSAI State License or Central License, on FoSCoS",
+   "title": [
+    "Food licence (turnover above Rs 1.5 crore)",
+    "食品许可证（年营业额超过 1,500 万卢比）"
+   ],
+   "agency": [
+    "FSSAI (Central) and the state food safety department",
+    "印度食品安全与标准局及各邦食品安全部门"
+   ],
+   "how": [
+    "Above Rs 1.5 crore and up to Rs 50 crore of turnover, a food business needs a State licence; above Rs 50 crore, a Central licence. Each premises has its own, and one licence can cover several food activities at the same address.",
+    "年营业额超过 1,500 万、不超过 5 亿卢比的办邦级许可证，超过 5 亿卢比的办中央许可证。每个场所各办一份，同一地址的多项食品业务可用一份许可证。"
+   ],
+   "url": "https://foscos.fssai.gov.in/",
+   "takes": [
+    "Within 60 days of a complete application",
+    "资料齐全后 60 天内"
+   ],
+   "takesUrl": "https://www.fssai.gov.in/upload/uploadfiles/files/FAQs_Licensing_Registration_26_07_2022.pdf",
+   "renews": [
+    "No renewal date since the 2026 reform (perpetual validity), subject to inspections; the fee table still shows licence fees per year",
+    "2026年改革后长期有效，不再定期换证，但仍要接受检查；收费表上的许可费仍按年计"
+   ],
+   "renewsUrl": "https://fssai.gov.in/upload/uploadfiles/files/Press%20Release_FSSAI%20Reforms_130326.pdf",
+   "renewsQuote": "the proposal for perpetual validity of FSSAI registrations and licences has been approved.",
+   "proof": [
+    "https://www.fssai.gov.in/upload/uploadfiles/files/FAQs_Licensing_Registration_26_07_2022.pdf",
+    "A license has to be issued by the Licensing Authority within 60 days"
+   ],
+   "fields": [
+    "Kind of food business (documents are classified by it)",
+    "Turnover (decides registration, State licence or Central licence)",
+    "Each unit or premises separately"
+   ],
+   "who_may_file": "FSSAI: \"Digital Mitras are being recognized and trained by FSSAI\"; they may help a business file its application. https://www.fssai.gov.in/upload/uploadfiles/files/FAQs_Licensing_Registration_26_07_2022.pdf"
+  },
+  {
+   "id": "in-fssai-importer",
+   "where": "IN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "seller",
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true,
+    "imports": true
+   },
+   "method": "online",
+   "currency": "INR",
+   "fee": 7500,
+   "feeNote": [
+    "Rs 7,500 per year (FSSAI table, April 2026).",
+    "每年 7,500 卢比（FSSAI 2026 年 4 月表）。"
+   ],
+   "form": "FSSAI Central License, Importer category, on FoSCoS",
+   "title": [
+    "Food importer licence",
+    "食品进口商许可证"
+   ],
+   "agency": [
+    "Food Safety and Standards Authority of India (FSSAI)",
+    "印度食品安全与标准局"
+   ],
+   "how": [
+    "Anyone importing food needs a Central licence in the Importer category, whatever the turnover. A business that already holds a State licence must modify it to add the category.",
+    "进口食品者不论营业额大小，都须办理进口商类别的中央许可证。已有邦级许可证的，须变更增加该类别。"
+   ],
+   "url": "https://foscos.fssai.gov.in/",
+   "renews": [
+    "No renewal date since the 2026 reform (perpetual validity), subject to inspections; the fee table still shows licence fees per year",
+    "2026年改革后长期有效，不再定期换证，但仍要接受检查；收费表上的许可费仍按年计"
+   ],
+   "renewsUrl": "https://fssai.gov.in/upload/uploadfiles/files/Press%20Release_FSSAI%20Reforms_130326.pdf",
+   "renewsQuote": "the proposal for perpetual validity of FSSAI registrations and licences has been approved.",
+   "proof": [
+    "https://www.fssai.gov.in/upload/uploadfiles/files/FAQs_Licensing_Registration_26_07_2022.pdf",
+    "all Importers need to obtain FSSAI Central License under Importer Category"
+   ],
+   "who_may_file": "FSSAI: \"Digital Mitras are being recognized and trained by FSSAI\"; they may help a business file its application. https://www.fssai.gov.in/upload/uploadfiles/files/FAQs_Licensing_Registration_26_07_2022.pdf"
+  },
+  {
+   "id": "in-iec",
+   "where": "IN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "seller",
+    "warehouse",
+    "restaurant",
+    "retail"
+   ],
+   "needs": {
+    "imports": true
+   },
+   "method": "online",
+   "currency": "INR",
+   "fee": 500,
+   "feeNote": [
+    "Five hundred rupees (Appendix 2K).",
+    "500 卢比（附录 2K）。"
+   ],
+   "form": "ANF-2A, Application for Importer Exporter Code (IEC)",
+   "title": [
+    "Importer Exporter Code (IEC)",
+    "进出口商代码（IEC）"
+   ],
+   "agency": [
+    "Directorate General of Foreign Trade",
+    "对外贸易总局"
+   ],
+   "how": [
+    "Anyone importing or exporting goods applies online with the company's PAN; the code is the same as the PAN. The holder must confirm or update it at least once a year.",
+    "进出口货物前用公司 PAN 在网上申请，代码与 PAN 相同。持有人每年至少要确认或更新一次。"
+   ],
+   "url": "https://www.dgft.gov.in/CP/?opt=iec-profile-management",
+   "takes": [
+    "Generated automatically after the online application; notice by e-mail and SMS",
+    "网上申请后系统自动生成，以邮件和短信通知"
+   ],
+   "takesUrl": "https://content.dgft.gov.in/Website/dgftprod/e1cb52ea-0c3a-4c2a-8cd7-dd992e9bdc98/HBP_2023.pdf",
+   "renews": [
+    "Update every year between April and June, no fee in that window",
+    "每年 4 月至 6 月更新一次，此期间免费"
+   ],
+   "renewsUrl": "https://content.dgft.gov.in/Website/dgftprod/d62065a3-1ad4-44a2-bca7-192850af74e4/Updated_Appendix%202K.pdf",
+   "renewsQuote": "Annual updation of IEC during the period April to June as per Para 2.05 of HBPi",
+   "proof": [
+    "https://www.dgft.gov.in/CP/",
+    "No person shall make any import or export except under an IEC Number granted by the DGFT."
+   ],
+   "fields": [
+    "Entity name, address, phone, e-mail",
+    "Entity type (proprietorship, partnership, LLP, private limited, public limited and others)",
+    "Preferred activity",
+    "Bank details: account holder, account number, bank, branch, IFS code",
+    "Branches, units and factories",
+    "PAN, CIN or LLPIN, date of incorporation",
+    "Each director or partner: name, PAN, DIN",
+    "Declaration, signatory name, designation and PAN",
+    "Uploads: premises proof, bank certificate or cancelled cheque"
+   ],
+   "who_may_file": "ANF-2A is signed by the proprietor, partner, director or other authorised signatory of the entity. https://content.dgft.gov.in/Website/ANF-2A_0.pdf"
+  },
+  {
+   "id": "in-fcgpr",
+   "where": "IN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "foreignEntity": true
+   },
+   "method": "portal",
+   "currency": "INR",
+   "fee": null,
+   "form": "Form FC-GPR, in the Single Master Form (SMF) on FIRMS",
+   "title": [
+    "Report the foreign shareholder's investment (FC-GPR)",
+    "申报外资入股（FC-GPR）"
+   ],
+   "agency": [
+    "Reserve Bank of India",
+    "印度储备银行"
+   ],
+   "how": [
+    "An Indian company that issues shares to an investor abroad reports it on the RBI's FIRMS portal within 30 days of the issue. It then files a yearly return on foreign liabilities and assets (FLA) by 15 July.",
+    "印度公司向境外投资者发行股份后，须在 30 天内通过储备银行 FIRMS 网站申报。此后每年 7 月 15 日前提交外国负债与资产年报（FLA）。"
+   ],
+   "url": "https://firms.rbi.org.in/firms/faces/pages/login.xhtml",
+   "renews": [
+    "FLA return every year by 15 July",
+    "每年 7 月 15 日前提交 FLA 年报"
+   ],
+   "renewsUrl": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11723&Mode=0",
+   "renewsQuote": "on or before the 15th day of July of each year.",
+   "proof": [
+    "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11723&Mode=0",
+    "not later than thirty days from the date of issue of equity instruments."
+   ],
+   "fields": [
+    "Date of issue (the date the instruments were allotted)"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-lmpc-packer",
+   "where": "IN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "warehouse",
+    "seller"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "INR",
+   "fee": 500,
+   "feeNote": [
+    "Rule 27: a fee of rupees five hundred.",
+    "第 27 条：500 卢比。"
+   ],
+   "form": "Application for registration under rule 27, Legal Metrology (Packaged Commodities) Rules, 2011",
+   "title": [
+    "Register as a maker or packer of packaged goods",
+    "预包装商品生产商或包装商登记"
+   ],
+   "agency": [
+    "Department of Consumer Affairs (Director of Legal Metrology) or the state Controller",
+    "消费者事务部（法定计量主任）或邦法定计量主管"
+   ],
+   "how": [
+    "A company that pre-packs goods for sale, such as packets of snacks, registers with the Director or the state Controller within 90 days of starting to pack.",
+    "预先包装商品出售的公司（如袋装零食）须在开始包装后 90 天内向法定计量主任或邦主管登记。"
+   ],
+   "url": "https://lm.doca.gov.in/",
+   "proof": [
+    "https://consumeraffairs.gov.in/public/upload/admin/cmsfiles/whatsnews/Book_on_Legal_Metrology_Packaged_Commodities_Rules,2011_with_all_amendments_whatsnews.pdf",
+    "within ninety days from the date on which he or it commences such pre-packing"
+   ],
+   "fields": [
+    "Name of the applicant",
+    "Complete address of the premises where pre-packing or import is done",
+    "Name of the commodities"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-lmpc-importer",
+   "where": "IN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "seller",
+    "warehouse",
+    "retail"
+   ],
+   "needs": {
+    "imports": true
+   },
+   "method": "online",
+   "currency": "INR",
+   "fee": 500,
+   "form": "Application for registration under rule 27, Legal Metrology (Packaged Commodities) Rules, 2011",
+   "title": [
+    "Register as an importer of packaged goods",
+    "预包装商品进口商登记"
+   ],
+   "agency": [
+    "Department of Consumer Affairs (Director of Legal Metrology) or the state Controller",
+    "消费者事务部（法定计量主任）或邦法定计量主管"
+   ],
+   "how": [
+    "A company that imports goods already packed for sale registers its name, its premises and the goods within 90 days of starting. The fee is Rs 500.",
+    "进口已包装商品出售的公司，须在开始进口后 90 天内登记公司名称、经营场所和商品名称，费用 500 卢比。"
+   ],
+   "url": "https://lm.doca.gov.in/",
+   "proof": [
+    "https://consumeraffairs.gov.in/public/upload/admin/cmsfiles/whatsnews/Book_on_Legal_Metrology_Packaged_Commodities_Rules,2011_with_all_amendments_whatsnews.pdf",
+    "shall make an application, accompanied by a fee of rupees five hundred, to the Director or the Controller"
+   ],
+   "fields": [
+    "Name of the applicant",
+    "Complete address of the premises where pre-packing or import is done",
+    "Name of the commodities"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-bis-furniture",
+   "where": "IN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "portal",
+   "currency": "INR",
+   "fee": null,
+   "form": "BIS licence to use the Standard Mark, Scheme-I of Schedule-II",
+   "title": [
+    "BIS licence for furniture",
+    "家具 BIS 强制认证许可"
+   ],
+   "agency": [
+    "Bureau of Indian Standards; order by the Department for Promotion of Industry and Internal Trade",
+    "印度标准局；命令由工业和内贸促进部发布"
+   ],
+   "how": [
+    "Work chairs, tables and desks, storage units, bunk beds and other listed furniture must meet the Indian Standard and carry the Standard Mark under a BIS licence. The order took effect 12 months after it was gazetted in February 2025, 18 months for smaller enterprises, and 2026 amendments add exemptions, so check them first; goods made for export are exempt.",
+    "办公椅、桌子、储物柜、双层床等列明家具须符合印度标准，并凭 BIS 许可加贴标准标志。命令 2025 年 2 月刊宪，12 个月后生效，小型企业为 18 个月；2026 年多次修订增加豁免，请先核对。专供出口的产品豁免。"
+   ],
+   "url": "https://www.bis.gov.in/apply-for-a-license/?lang=en",
+   "proof": [
+    "https://bis.gov.in/wp-content/uploads/2025/02/Furniture-QCO-17-02-2025.pdf",
+    "Standard Mark under a license from the Bureau of Indian Standards as per Scheme-I of Schedule-II"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-mh-shops",
+   "where": "IN-MH",
+   "place": "Maharashtra",
+   "level": "state",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "online",
+   "currency": "INR",
+   "fee": null,
+   "form": "Application for registration (20 or more workers) or intimation of business (fewer than 20), Maharashtra Shops and Establishments Act, 2017",
+   "title": [
+    "Shop registration or notice of business",
+    "商店与机构登记或开业通知"
+   ],
+   "agency": [
+    "Labour Department, Government of Maharashtra; in Mumbai the BMC Shops and Establishments Department",
+    "马哈拉施特拉邦劳工部门；孟买由市政府商店与机构部门办理"
+   ],
+   "how": [
+    "With 20 or more workers the shop applies online for registration; with fewer it only sends an online notice that it has started business. The limit went from 10 to 20 with effect from 1 October 2025, as set out in the 2025 amending bill that Mumbai's municipality publishes.",
+    "员工 20 人及以上的网上申请登记；不足 20 人的只需网上通知已开业。孟买市政府公布的 2025 年修正案把门槛由 10 人改为 20 人，自 2025 年 10 月 1 日起算。"
+   ],
+   "url": "https://lms.mahaonline.gov.in/",
+   "proof": [
+    "https://portal.mcgm.gov.in/irj/go/km/docs/documents/Services/Shops%20&%20Establishments/SHOP%20ACT/%E0%A4%B5%E0%A4%BF%E0%A4%A7%E0%A4%BE%E0%A4%A8%E0%A4%B8%E0%A4%AD%E0%A4%BE%20%E0%A4%B5%E0%A4%BF.%E0%A4%95%E0%A5%8D%E0%A4%B0.%20%E0%A5%AE%E0%A5%AF%20-%20%E0%A4%87%E0%A4%82%E0%A4%97%E0%A5%8D%E0%A4%B0%E0%A4%9C%E0%A5%80.pdf",
+    "Establishments with less than 20 workers will no longer need a registration certificate from the Facilitator"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-mh-factory",
+   "where": "IN-MH",
+   "place": "Maharashtra",
+   "level": "state",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "INR",
+   "fee": null,
+   "form": "Form No. 2, registration and licence, after plan approval on Form No. 1 (Maharashtra Factories Rules, 1963)",
+   "title": [
+    "Factory registration and licence",
+    "工厂登记与许可证"
+   ],
+   "agency": [
+    "Directorate of Industrial Safety and Health (DISH), Maharashtra",
+    "马哈拉施特拉邦工业安全与健康局"
+   ],
+   "how": [
+    "The occupier needs a licence before using premises as a factory: 20 or more workers with power, or 40 or more without. DISH first approves the site, building and machinery plans. The national OSH Code has replaced the Factories Act, but Maharashtra's own OSH rules were still a draft when read, so confirm the form with DISH.",
+    "用动力且工人 20 人以上、或不用动力且 40 人以上的场所，使用前须取得工厂许可证，并先由该局批准场地、厂房和设备布置图。全国职业安全健康法典已取代《工厂法》，但查阅时该邦的实施规则仍是草案，请先向该局确认表格。"
+   ],
+   "url": "https://lms.mahaonline.gov.in/",
+   "renews": [
+    "Renewed online, for up to 10 years at a time; apply by 31 October",
+    "网上续期，一次最长 10 年，须在 10 月 31 日前申请"
+   ],
+   "renewsUrl": "https://mahadish.in/faq",
+   "renewsQuote": "Licence can be renewed maximum up to 10 years at any single time.",
+   "proof": [
+    "https://mahadish.in/faq",
+    "Occupier is not allowed to use any premises as a 'factory' unless he has obtained a valid factory Act licence."
+   ],
+   "fields": [
+    "Site plan, building layout plan, plant and machinery layout plan with sectional elevation",
+    "Questionnaire",
+    "Raw material list",
+    "Process flow chart",
+    "Product list"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-mh-consent",
+   "where": "IN-MH",
+   "place": "Maharashtra",
+   "level": "state",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "INR",
+   "fee": null,
+   "form": "Consent to Establish and Consent to Operate (Water and Air Acts), Ec-MPCB web portal",
+   "title": [
+    "Pollution consent: to establish, then to operate",
+    "污染防治许可：先建设许可，后运营许可"
+   ],
+   "agency": [
+    "Maharashtra Pollution Control Board",
+    "马哈拉施特拉邦污染控制委员会"
+   ],
+   "how": [
+    "A factory that discharges to water, land or air gets Consent to Establish before it sets up, then Consent to Operate once the plant and its pollution controls are in place. The industry's colour category sets the fee and the term.",
+    "向水、土地或空气排放污染物的工厂，建厂前须取得建设许可，设备和治污设施装好后再取得运营许可。行业的颜色类别决定费用和有效期。"
+   ],
+   "url": "https://www.mpcb.gov.in/en/consentmgt/water-and-air-act",
+   "renews": [
+    "Red 1 year, Orange 2 years, Green 3 years",
+    "红色类 1 年，橙色类 2 年，绿色类 3 年"
+   ],
+   "renewsUrl": "https://www.mpcb.gov.in/en/consentmgt/water-and-air-act",
+   "renewsQuote": "The term of consent for Red, Orange and Green category of Industry is one, two and three years respectively.",
+   "proof": [
+    "https://www.mpcb.gov.in/en/consentmgt/water-and-air-act",
+    "This consent is to be obtained prior to establishing any industry or process."
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-mum-trade",
+   "where": "IN-MUM",
+   "place": "Mumbai",
+   "level": "city",
+   "segs": [
+    "warehouse",
+    "retail"
+   ],
+   "needs": {},
+   "method": "in_person",
+   "currency": "INR",
+   "fee": null,
+   "form": "Application for licence under section 394, Mumbai Municipal Corporation Act, 1888 (storages and trades in Schedule 'M')",
+   "title": [
+    "Mumbai trade and storage licence (section 394)",
+    "孟买经营与仓储许可证（第 394 条）"
+   ],
+   "agency": [
+    "Brihanmumbai Municipal Corporation, Licence Department",
+    "孟买市政府许可证部门"
+   ],
+   "how": [
+    "Needed only when the trade or storage is listed in Schedule M, so check the list first. The form goes to the ward office with the processing fee and a No Objection Certificate from the Chief Fire Officer.",
+    "只有列入附表 M 的行业或仓储才需要，请先查附表。表格连同手续费和消防总长的无异议证明交到所在区办公室。"
+   ],
+   "url": "https://portal.mcgm.gov.in/irj/go/km/docs/documents/Citizen%20Services/394-English-Trade.pdf",
+   "renews": [
+    "Every year, or two years if chosen",
+    "每年续期，也可选两年"
+   ],
+   "renewsUrl": "https://www.mcgm.gov.in/irj/go/km/docs/documents/MCGM%20Department%20List/Licence%20Department/RTI%20Manuals/Licence_Department_RTI_E01.pdf",
+   "renewsQuote": "licences are being issued under section 394 as per checklist and renewed on yearly basis.",
+   "proof": [
+    "https://www.mcgm.gov.in/irj/go/km/docs/documents/MCGM%20Department%20List/Licence%20Department/RTI%20Manuals/Licence_Department_RTI_E01.pdf",
+    "licences are being issued under section 394 as per checklist and renewed on yearly basis."
+   ],
+   "fields": [
+    "Name of agency / firm / company, postal address, telephone",
+    "Status of establishment",
+    "Details of partners, directors, proprietor or authorised signatory: name, designation, mobile, PAN",
+    "Applicant's name and residential address",
+    "Storages or trades applied for, with quantities or area",
+    "Total area of premises; mezzanine, loft or basement",
+    "Premises type (shed, shop, godown, workshop, industrial unit and others)",
+    "Shop and Establishment registration number",
+    "Other licences or permits held"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-mum-health",
+   "where": "IN-MUM",
+   "place": "Mumbai",
+   "level": "city",
+   "segs": [
+    "restaurant"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "online",
+   "currency": "INR",
+   "fee": null,
+   "form": "Health licence under section 394 (eating house), Common Business Application on the BMC portal",
+   "title": [
+    "Mumbai health licence for an eating house",
+    "孟买餐饮卫生许可证"
+   ],
+   "agency": [
+    "Brihanmumbai Municipal Corporation, Public Health Department",
+    "孟买市政府公共卫生部门"
+   ],
+   "how": [
+    "A place that prepares and serves food applies through the BMC portal's Common Business Application with proof of the premises and a fire No Objection Certificate or compliance undertaking. The circular asks for two rooms, dining and kitchen, each at least 150 sq ft.",
+    "制作并供应餐食的场所通过市政府网站的通用商业申请办理，附经营场所证明以及消防无异议证明或合规承诺。通告要求设用餐间和厨房两间，各不小于 150 平方英尺。"
+   ],
+   "url": "https://portal.mcgm.gov.in/",
+   "proof": [
+    "https://portal.mcgm.gov.in/irj/go/km/docs/documents/CBA/Health/Circular.pdf",
+    "The Eating House licence shall be issued only in respect to Health & Hygiene point of view as stipulated u/s 394."
+   ],
+   "fields": [
+    "Aadhaar number and registered e-mail",
+    "Proof of possession of the premises",
+    "Proof of authenticity of the premises",
+    "Fire safety: NOC from the Chief Fire Officer or compliance undertaking",
+    "Police NOC, where the checklist asks for it",
+    "List of ancillary commodities"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-mum-sign",
+   "where": "IN-MUM",
+   "place": "Mumbai",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail"
+   ],
+   "needs": {
+    "sign": true
+   },
+   "method": "in_person",
+   "currency": "INR",
+   "fee": null,
+   "form": "Permission for sky signs and advertisements, sections 328 and 328A",
+   "title": [
+    "Mumbai permission for an illuminated sign",
+    "孟买发光招牌许可"
+   ],
+   "agency": [
+    "Brihanmumbai Municipal Corporation, Licence Department",
+    "孟买市政府许可证部门"
+   ],
+   "how": [
+    "Illuminated advertisements and sky signs need the municipality's permission. The 2025 guidelines exempt some advertisements that are not lit; read section 1.9 before relying on it for a plain name board.",
+    "发光广告和屋顶招牌须经市政府许可。2025 年指引豁免部分不发光的广告；普通店名招牌是否豁免，请先核对第 1.9 节。"
+   ],
+   "url": "https://portal.mcgm.gov.in/irj/portal/anonymous/qladvtlic?guest_user=english",
+   "proof": [
+    "https://portal.mcgm.gov.in/irj/go/km/docs/documents/HomePage%20Data/Policy%20Guidelines%20For%20Display%20of%20Outdoor%20Advertisement%202025_27_11_2025.pdf",
+    "excluding illuminated advertisements and sky- signs, are not required to obtain permission from Corporation"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-del-shops",
+   "where": "IN-DEL",
+   "place": "Delhi",
+   "level": "state",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "online",
+   "currency": "INR",
+   "fee": 0,
+   "feeNote": [
+    "Labour Department FAQ: \"No fees is payable for the said Registration certificate\".",
+    "劳工部门问答：登记证不收费。"
+   ],
+   "form": "Form A statement, Delhi Shops and Establishments Act, 1954, online registration",
+   "title": [
+    "Delhi shop registration",
+    "德里商店与机构登记"
+   ],
+   "agency": [
+    "Labour Department, Government of NCT of Delhi",
+    "德里首都辖区政府劳工部门"
+   ],
+   "how": [
+    "The occupier registers online within 90 days of starting work; the certificate comes at once and no papers are asked for. A 2026 amending Act limits the law to 20 or more employees from a date the government notifies, so confirm that date before a smaller shop skips it.",
+    "经营者在开业后 90 天内网上登记，证书即时生成，无需交文件。2026 年修正案把适用范围限于 20 人以上，生效日期由政府另行公布；小店不登记之前请先确认该日期。"
+   ],
+   "url": "https://labourcis.nic.in/",
+   "takes": [
+    "At once, online",
+    "网上即时"
+   ],
+   "takesUrl": "https://labour.delhi.gov.in/sites/default/files/generic_multiple_files/faq_shop_0.pdf",
+   "proof": [
+    "https://labour.delhi.gov.in/labour/delhi-shops-act-1954",
+    "the occupier of every establishment shall send to the Chief Inspector a statement in a prescribed form"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-del-trade",
+   "where": "IN-DEL",
+   "place": "Delhi",
+   "level": "city",
+   "segs": [
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "INR",
+   "fee": 1100,
+   "feeNote": [
+    "Rs 1,100 registration and processing, plus a yearly licence fee set by locality and size.",
+    "1,100 卢比为登记和手续费，另按地段和面积收取年度许可费。"
+   ],
+   "form": "General Trade / Storage Licence, section 417, Delhi Municipal Corporation Act, 1957",
+   "title": [
+    "Delhi general trade or storage licence",
+    "德里一般经营或仓储许可证"
+   ],
+   "agency": [
+    "Municipal Corporation of Delhi",
+    "德里市政公司"
+   ],
+   "how": [
+    "Anyone opening a general trade or storage business in MCD's area applies on its portal with proof of the premises, photo ID, photos, a site plan and a self-declaration. The New Delhi Municipal Council area is separate.",
+    "在德里市政公司辖区开设一般经营或仓储业务的，须在其网站申请，提交场所证明、身份证件、照片、平面图和自我声明。新德里市议会辖区另行办理。"
+   ],
+   "url": "https://mcdonline.nic.in/gtlmcd/web/citizen/registration",
+   "renews": [
+    "Every year, 1 to 30 April",
+    "每年 4 月 1 日至 30 日"
+   ],
+   "renewsUrl": "https://mcdonline.nic.in/gtlmcd/web/citizen/gtl/downloadGTLdocuments/brochure",
+   "renewsQuote": "Licence can be renewed from 1st April to 30th April",
+   "proof": [
+    "https://mcdonline.nic.in/gtlmcd/web/citizen/gtl/downloadGTLdocuments/brochure",
+    "any person, who desires to establish business of a General Trade and Storage, is required to obtain licence from MCD"
+   ],
+   "fields": [
+    "Proof of legal occupancy",
+    "Photo ID",
+    "Photos of the premises",
+    "Site or key plan",
+    "Self-declaration (Annexure-I)",
+    "Passport-size photo"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-del-health",
+   "where": "IN-DEL",
+   "place": "Delhi",
+   "level": "city",
+   "segs": [
+    "restaurant"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "online",
+   "currency": "INR",
+   "fee": null,
+   "feeNote": [
+    "One-time registration plus yearly fee, 2025 to 2028: tea and snack stall without seats Rs 10,000 + 5,750; up to 20 seats Rs 10,000 + 11,500; 21 to 50 seats Rs 15,000 + 23,000; above 50 seats Rs 20,000 + 28,750.",
+    "一次性登记费加年费（2025 至 2028 年度）：无座茶点摊 10,000 加 5,750 卢比；20 座以内 10,000 加 11,500；21 至 50 座 15,000 加 23,000；50 座以上 20,000 加 28,750。"
+   ],
+   "form": "Health Trade Licence / Eating House Licence, MCD HTL Portal",
+   "title": [
+    "Delhi health trade licence for an eating house",
+    "德里餐饮卫生经营许可证"
+   ],
+   "agency": [
+    "Municipal Corporation of Delhi, Public Health Department",
+    "德里市政公司公共卫生部门"
+   ],
+   "how": [
+    "Eating houses in MCD's area now file only on the MCD HTL portal, not the old police portal. Get the fire No Objection Certificate first.",
+    "德里市政公司辖区的餐饮场所现在只在该公司的 HTL 网站申请，不再使用原警方网站。须先取得消防无异议证明。"
+   ],
+   "url": "https://mcdonline.nic.in/htlmcd/web/citizen/info",
+   "takes": [
+    "Average 1 day, as the portal states",
+    "网站称平均 1 天"
+   ],
+   "takesUrl": "https://mcdonline.nic.in/htlmcd/web/citizen/info",
+   "renews": [
+    "Up to six financial years, as chosen and paid",
+    "可选最长六个财政年度，按年缴费"
+   ],
+   "renewsUrl": "https://mcdonline.nic.in/htlmcd/web/citizen/htl/downloadHtldocuments/gtc",
+   "renewsQuote": "applicant/licensee will have choice to avail license certificate validity for six financial years, after paying requisite license fee.",
+   "proof": [
+    "https://mcdonline.nic.in/htlmcd/web/citizen/info",
+    "submit new applications and access all Eating House License services only through the MCD HTL Portal."
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-del-consent",
+   "where": "IN-DEL",
+   "place": "Delhi",
+   "level": "state",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "portal",
+   "currency": "INR",
+   "fee": null,
+   "form": "Consent to Establish / Consent to Operate (Air and Water Acts), UCAMS portal",
+   "title": [
+    "Delhi pollution consent",
+    "德里污染防治许可"
+   ],
+   "agency": [
+    "Delhi Pollution Control Committee",
+    "德里污染控制委员会"
+   ],
+   "how": [
+    "Red, Orange and Green category industries get Consent to Establish, then Consent to Operate; White category units send an online undertaking instead. New applications now go through the UCAMS portal, and some industries are not allowed in Delhi at all.",
+    "红、橙、绿色类行业先办建设许可再办运营许可；白色类只需网上提交承诺书。新申请现通过 UCAMS 网站提交，部分行业在德里完全禁止。"
+   ],
+   "url": "https://ucams.cpcb.gov.in",
+   "proof": [
+    "https://dpcc.delhi.gov.in/dpcc/consent-policy",
+    "only need to apply for Consent to Establish/ Operate under the Air & Water Acts."
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "in-ka-shops",
+   "where": "IN-KA",
+   "place": "Karnataka",
+   "level": "state",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "INR",
+   "fee": null,
+   "form": "Form 'A', Combined Application for Registration/Renewal/Any change, Karnataka Shops and Commercial Establishments Act, 1961",
+   "title": [
+    "Karnataka shop registration",
+    "卡纳塔克邦商店与商业机构登记"
+   ],
+   "agency": [
+    "Department of Labour, Government of Karnataka",
+    "卡纳塔克邦劳工部门"
+   ],
+   "how": [
+    "Shops and offices, Bengaluru's included, register on the e-Karmika site with a signed Form A, ID, proof of the premises and the company papers. The 2026 amending bill keeps a registration valid until the business closes and exempts a workplace of 10 or more already registered under the national OSH Code.",
+    "商店和办公室（包括班加罗尔）在 e-Karmika 网站登记，上传签好的表格 A、身份证明、场所证明和公司文件。2026 年修正案规定登记有效至停业为止，10 人以上且已按全国职业安全健康法典登记的单位可豁免。"
+   ],
+   "url": "https://www.ekarmika.karnataka.gov.in/ekarmika/Static/Home.aspx",
+   "renews": [
+    "Valid until the business closes under the 2026 amending bill",
+    "按 2026 年修正案，有效至停业"
+   ],
+   "renewsUrl": "https://kla.kar.nic.in/council/house/bills/159/10e.pdf",
+   "renewsQuote": "shall be valid until the closure or cessation of business of the establishment.",
+   "proof": [
+    "https://www.ekarmika.karnataka.gov.in/ekarmika/Documents/1.pdf",
+    "Entrepreneurs owning shops and commercial establishments can register online"
+   ],
+   "fields": [
+    "Name of the establishment and postal address",
+    "Name of the Head Office, if any",
+    "Proprietor / Managing Partner / Director",
+    "Head of Unit / Authorised signatory / Manager",
+    "Nature of Business",
+    "Date of commencement of Business",
+    "Family members employed",
+    "No. of employees: male, female, young persons",
+    "Particulars of fees remitted",
+    "Notified Weekly Holiday"
+   ],
+   "who_may_file": "Form A is signed by the \"Employer/ Authorised Signatory\". https://www.ekarmika.karnataka.gov.in/ekarmika/Documents/FORMAKSCEAct%20(1).pdf"
+  },
+  {
+   "id": "in-blr-trade",
+   "where": "IN-BLR",
+   "place": "Bengaluru",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "INR",
+   "fee": null,
+   "feeNote": [
+    "An undated BBMP schedule sets the fee by trade: air-conditioned eatery Rs 10,000, not air-conditioned Rs 5,000, tea or coffee stall under 200 sq ft Rs 1,000, maker of processed food Rs 20,000. Confirm the current figure on the portal.",
+    "一份无日期的 BBMP 收费表按行业收费：有空调餐饮 10,000 卢比，无空调 5,000，200 平方英尺以下茶或咖啡摊 1,000，加工食品生产 20,000。请在网站核实现行金额。"
+   ],
+   "form": "Online Trade License, New Registration (BBMP, now Greater Bengaluru Authority)",
+   "title": [
+    "Bengaluru trade licence",
+    "班加罗尔经营许可证"
+   ],
+   "agency": [
+    "Greater Bengaluru Authority (formerly BBMP), Health Department",
+    "大班加罗尔管理局（原 BBMP）卫生部门"
+   ],
+   "how": [
+    "Apply online with the owner's consent letter or lease, an electricity bill and the occupancy certificate if there is one; an officer checks the site. A licence covers 1 to 5 years, and renewals open each February, with a penalty from March.",
+    "网上申请，提交业主同意书或租约、电费单，有入住证的一并提交，官员会到场核查。许可证可办 1 至 5 年，每年 2 月开始续期，3 月起加收罚款。"
+   ],
+   "url": "https://trade.bbmpgov.in/Forms/frmTradeLicenceRegistration.aspx",
+   "proof": [
+    "https://site.bbmp.gov.in/tradelicensefaq.html",
+    "a license or a permit issued by the municipal corporation to allow any individual or business to carry out a particular trade"
+   ],
+   "fields": [
+    "Applicant representing as",
+    "Trade type",
+    "Trade name",
+    "Property type",
+    "Applicant name",
+    "Mobile number",
+    "Ward",
+    "MLA constituency",
+    "Power (if applicable)"
+   ],
+   "who_may_file": "not found"
+  }
+ ],
+ "left_out": [
+  {
+   "what": "Fire safety clearance (Mumbai Fire Brigade, Delhi Fire Service, Karnataka) as its own filing",
+   "why": "No official page giving the requirement was read before the fetch budget ran out; Mumbai's and Delhi's licences do ask for a fire No Objection Certificate."
+  },
+  {
+   "what": "Karnataka factory licence and pollution consent (KSPCB)",
+   "why": "esuraksha, surakshate, kspcb and ebiz.karnataka.gov.in could not be fetched (robots.txt unreachable on two tries)."
+  },
+  {
+   "what": "Profession tax registration (PTRC and PTEC) in Maharashtra and Karnataka",
+   "why": "mahagst.gov.in could not be fetched. MCA says SPICe+ covers it for new companies in those states."
+  },
+  {
+   "what": "INC-20A declaration of commencement of business",
+   "why": "MCA's instruction kit failed to load, so there is no quote."
+  },
+  {
+   "what": "Factory plan approval as its own entry (Maharashtra)",
+   "why": "Folded into in-mh-factory; the page quote does not state the requirement in one sentence."
+  },
+  {
+   "what": "Delhi factory licence; New Delhi Municipal Council licences; other states",
+   "why": "Not reached."
+  },
+  {
+   "what": "GST turnover limits in force today",
+   "why": "The official FAQ read is an early edition; later limits were not confirmed on an official page."
+  },
+  {
+   "what": "Check pass on every quote",
+   "why": "Quotes were copied from the page text each fetch returned; the separate second fetch per quote was not done because the shared fetch budget ran out. The SPICe+ page, GST, FIRMS, BIS, lm.doca, labourcis, BBMP and lms.mahaonline filing addresses came from official-domain search results and were not opened."
+  }
+ ]
+}

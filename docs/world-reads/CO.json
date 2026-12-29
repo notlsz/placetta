@@ -1,0 +1,602 @@
+{
+ "country": "CO",
+ "read": "2026-12-29",
+ "entries": [
+  {
+   "id": "co-sucursal",
+   "where": "CO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "foreignEntity": true
+   },
+   "method": "portal",
+   "currency": "COP",
+   "fee": null,
+   "feeNote": [
+    "Registration charges of about one minimum monthly wage, as the official investment window puts it.",
+    "官方投资窗口说明登记费约为一个月最低工资。"
+   ],
+   "form": "Apertura de sucursal de sociedad extranjera (registro mercantil)",
+   "title": [
+    "Open a branch of a foreign company",
+    "设立外国公司分公司"
+   ],
+   "agency": [
+    "Chamber of commerce of the city",
+    "所在城市商会"
+   ],
+   "how": [
+    "The foreign company registers the act opening the branch with the chamber of commerce, with its legalised foreign papers and a representative in Colombia.",
+    "外国公司向商会登记设立分公司的决议，并提交经认证的外国文件，同时须在哥伦比亚指定代表。"
+   ],
+   "url": "https://www.rues.org.co/",
+   "takes": [
+    "10 to 15 business days in normal conditions",
+    "正常情况下 10 至 15 个工作日"
+   ],
+   "takesUrl": "https://vui.gov.co/es/portafolio-de-tramites/creacion-de-empresa",
+   "proof": [
+    "https://vui.gov.co/es/portafolio-de-tramites/creacion-de-empresa",
+    "Este procedimiento permite que una sociedad constituida en el exterior pueda establecer una presencia formal"
+   ],
+   "fields": [
+    "Documentos de la sociedad extranjera",
+    "Acto de apertura de la sucursal",
+    "Legalización de documentos extranjeros",
+    "Representación en Colombia"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "co-banrep-ied",
+   "where": "CO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "foreignEntity": true
+   },
+   "method": "portal",
+   "currency": "COP",
+   "fee": 0,
+   "form": "Declaración de Cambio / Declaración de Registro de Inversiones Internacionales",
+   "title": [
+    "Register foreign investment with the central bank",
+    "向央行登记外国投资"
+   ],
+   "agency": [
+    "Bank of the Republic (Banco de la República)",
+    "哥伦比亚共和国银行（央行）"
+   ],
+   "how": [
+    "Money brought in through a bank or exchange intermediary is registered automatically once the exchange declaration carries the investment data. Investment without a currency transfer is declared in the central bank's exchange information system.",
+    "通过银行或外汇中介汇入的资金，只要外汇申报中填有投资信息即自动登记。没有外汇流入的投资，须在央行外汇信息系统中申报。"
+   ],
+   "url": "https://www.banrep.gov.co/es/politica-monetaria-cambiaria/regulacion-operaciones-cambiarias/sistema-informacion",
+   "takes": [
+    "2 to 5 business days",
+    "2 至 5 个工作日"
+   ],
+   "takesUrl": "https://vui.gov.co/es/portafolio-de-tramites/creacion-de-empresa",
+   "proof": [
+    "https://www.banrep.gov.co/sites/default/files/reglamentacion/archivos/dcip-83-compendio-capitulo7.pdf",
+    "Las inversiones directas realizadas en divisas se entenderán registradas en forma automática"
+   ],
+   "fields": [],
+   "who_may_file": "The foreign investor must name an attorney: \"Los inversionistas de capital del exterior deberán nombrar un apoderado en Colombia\". https://www.banrep.gov.co/sites/default/files/reglamentacion/archivos/dcip-83-compendio-capitulo7.pdf"
+  },
+  {
+   "id": "co-rub",
+   "where": "CO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "newEntity": true
+   },
+   "method": "online",
+   "currency": "COP",
+   "fee": null,
+   "form": "Registro Único de Beneficiarios Finales (RUB), formatos 2687 y 2688",
+   "title": [
+    "Final beneficiaries register (RUB)",
+    "最终受益人登记（RUB）"
+   ],
+   "agency": [
+    "National Tax and Customs Directorate (DIAN)",
+    "哥伦比亚国家税务海关总局（DIAN）"
+   ],
+   "how": [
+    "Companies formed since 1 June 2023 report their final beneficiaries in DIAN's online system within two months of their tax registration (RUT).",
+    "2023 年 6 月 1 日起成立的公司，须在税务登记（RUT）后两个月内在 DIAN 网上系统申报最终受益人。"
+   ],
+   "url": "https://www.dian.gov.co/impuestos/RUB/Paginas/Generalidades.aspx",
+   "proof": [
+    "https://www.dian.gov.co/impuestos/RUB/Documents/Abece-Registro-Beneficiarios-Finales-RUB.pdf",
+    "a más tardar dentro de los dos (2) meses siguientes a: (I) la inscripción en el Registro Único Tributario RUT"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "co-seguridad-social",
+   "where": "CO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "online",
+   "currency": "COP",
+   "fee": 0,
+   "form": "Afiliación del empleador y de los trabajadores a pensiones, EPS, ARL y caja de compensación",
+   "title": [
+    "Join the social security system as an employer",
+    "以雇主身份加入社会保障体系"
+   ],
+   "agency": [
+    "Ministry of Health (Mi Seguridad Social), with each fund and insurer",
+    "卫生部（Mi Seguridad Social 平台）及各基金和保险机构"
+   ],
+   "how": [
+    "The employer joins a labour risk insurer (ARL) and a family compensation fund, and enrols each worker in the health insurer (EPS) and pension fund the worker chooses. ARL cover starts the day after joining.",
+    "雇主须加入劳动风险保险机构（ARL）和家庭补偿基金，并为每名员工在其自选的医疗保险机构（EPS）和养老基金登记。ARL 保障自加入次日生效。"
+   ],
+   "url": "https://miseguridadsocial.gov.co/",
+   "takes": [
+    "ARL and EPS 3 business days, pension 1 business day",
+    "ARL 和 EPS 为 3 个工作日，养老金为 1 个工作日"
+   ],
+   "takesUrl": "https://vui.gov.co/es/portafolio-de-tramites/contratacion-de-personal",
+   "proof": [
+    "https://vui.gov.co/es/portafolio-de-tramites/contratacion-de-personal",
+    "Es obligación del empleador afiliar a sus trabajadores al Sistema General de Pensiones"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "co-invima-food",
+   "where": "CO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "online",
+   "currency": "COP",
+   "fee": null,
+   "form": "Registro Sanitario (RSA), Permiso Sanitario (PSA) o Notificación Sanitaria (NSA) de alimentos",
+   "title": [
+    "INVIMA registration of a packaged food product",
+    "INVIMA 食品产品登记"
+   ],
+   "agency": [
+    "National Food and Drug Surveillance Institute (INVIMA)",
+    "哥伦比亚国家食品药品监督局（INVIMA）"
+   ],
+   "how": [
+    "The maker or importer files for each food sold to consumers. The product's risk decides which of the three applies. Untransformed foods such as grain, fruit and fresh vegetables are among those exempt.",
+    "由生产商或进口商为每种面向消费者销售的食品申请。三种手续适用哪一种取决于产品风险等级。谷物、水果和新鲜蔬菜等未加工食品属于豁免之列。"
+   ],
+   "url": "https://app.invima.gov.co/ovirtual/",
+   "renews": [
+    "Registro 5 years, Permiso 7 years, Notificación 10 years; ask three months before it ends",
+    "Registro 为 5 年，Permiso 为 7 年，Notificación 为 10 年；须在到期前三个月申请续期"
+   ],
+   "renewsUrl": "https://normograma.invima.gov.co/normograma/compilacion/docs/resolucion_minsaludps_2674_2013.htm",
+   "renewsQuote": "El Registro Sanitario tendrá una vigencia de cinco (5) años",
+   "proof": [
+    "https://normograma.invima.gov.co/normograma/compilacion/docs/resolucion_minsaludps_2674_2013.htm",
+    "Todo alimento que se expenda directamente al consumidor deberá obtener, de acuerdo con el riesgo en salud pública"
+   ],
+   "fields": [],
+   "who_may_file": "Signed by the legal representative, the owner or an attorney: \"o por el respectivo apoderado\". https://normograma.invima.gov.co/normograma/compilacion/docs/resolucion_minsaludps_2674_2013.htm"
+  },
+  {
+   "id": "co-vuce",
+   "where": "CO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "imports": true
+   },
+   "method": "online",
+   "currency": "COP",
+   "fee": null,
+   "feeNote": [
+    "0.800 UVT for each 1,800 characters of the registration.",
+    "登记内容每 1,800 个字符收取 0.800 UVT。"
+   ],
+   "form": "Registro de Importación (VUCE)",
+   "title": [
+    "Import registration on VUCE",
+    "VUCE 进口登记"
+   ],
+   "agency": [
+    "Ministry of Commerce, Industry and Tourism (VUCE)",
+    "哥伦比亚商工旅游部（VUCE）"
+   ],
+   "how": [
+    "Only when the goods need it, for example a prior approval from INVIMA; check the customs tariff first. The importer needs a chamber of commerce registration and a RUT. From US$30,000 it signs with a digital certificate.",
+    "仅在货物需要时办理，例如须经 INVIMA 事先批准；请先查海关税则。进口商须有商会登记和 RUT。货值达 3 万美元及以上时须用数字证书签名。"
+   ],
+   "url": "http://www.vuce.gov.co",
+   "proof": [
+    "https://www.mincit.gov.co/mincomercioexterior/como-importar-a-colombia",
+    "Este procedimiento se hace únicamente por medio electrónico a través de la página web de la VUCE"
+   ],
+   "fields": [],
+   "who_may_file": "A customs agency or special attorney may, with a signed power of attorney from the importer. https://www.mincit.gov.co/mincomercioexterior/como-importar-a-colombia"
+  },
+  {
+   "id": "co-sic-clothing",
+   "where": "CO",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "COP",
+   "fee": null,
+   "form": "Registro de Fabricantes e Importadores de productos sujetos a Reglamentos Técnicos (SIC)",
+   "title": [
+    "Clothing makers and importers register with the SIC",
+    "服装生产商和进口商在 SIC 登记"
+   ],
+   "agency": [
+    "Superintendence of Industry and Commerce (SIC)",
+    "哥伦比亚工商监督局（SIC）"
+   ],
+   "how": [
+    "Clothing only: whoever makes it in Colombia or imports it registers before selling, and labels show the country of origin and the maker's or importer's NIT. An importer with a valid DIAN textile importer code is exempt.",
+    "仅适用于服装：在哥伦比亚生产或进口服装者须在销售前登记，标签须注明原产国及生产商或进口商的 NIT。持有有效 DIAN 纺织品进口商代码者可豁免。"
+   ],
+   "url": "https://www.sic.gov.co",
+   "proof": [
+    "https://www.sic.gov.co/sites/default/files/documentos/042021/Reglamento_confecciones_julio6_2016.pdf",
+    "los fabricantes en Colombia como los importadores de tales productos, deberán estar inscritos"
+   ],
+   "fields": [
+    "Datos de la empresa",
+    "Representante legal",
+    "Establecimientos",
+    "Productos o servicios"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "co-bog-rit",
+   "where": "CO-BOG",
+   "place": "Bogotá",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "COP",
+   "fee": null,
+   "form": "Registro de Información Tributaria (RIT)",
+   "title": [
+    "Bogotá city tax registration (RIT)",
+    "波哥大市税务登记（RIT）"
+   ],
+   "agency": [
+    "Bogotá District Treasury",
+    "波哥大市财政局"
+   ],
+   "how": [
+    "Industry and commerce taxpayers register within two months of starting, in the Treasury's virtual office under Solicitar RIT por primera vez.",
+    "工商税纳税人须在开始营业后两个月内，在财政局网上办事处选择 Solicitar RIT por primera vez 办理登记。"
+   ],
+   "url": "https://www.haciendabogota.gov.co/es/sdh/oficina-virtual",
+   "proof": [
+    "https://bogota.gov.co/mi-ciudad/hacienda/como-obtener-el-registro-de-informacion-tributaria-rit-en-bogota-2026",
+    "tienen un plazo de dos (2) meses, luego de iniciar actividades, para hacer la inscripción."
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "co-bog-uso-suelo",
+   "where": "CO-BOG",
+   "place": "Bogotá",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "in_person",
+   "currency": "COP",
+   "fee": null,
+   "form": "Concepto de uso del suelo",
+   "title": [
+    "Bogotá land use opinion for the premises",
+    "波哥大市经营场所土地用途意见"
+   ],
+   "agency": [
+    "Bogotá urban curators (Curadurías Urbanas)",
+    "波哥大城市规划审查处（Curadurías Urbanas）"
+   ],
+   "how": [
+    "Shows that the activity is allowed at that address under the city's land use plan. Ask an urban curator for it when you open the business.",
+    "证明该地址按城市土地规划允许从事该业务。开业时向城市规划审查处申请。"
+   ],
+   "url": "https://bogota.gov.co/mi-ciudad/gobierno/conoce-los-requisitos-para-abrir-y-operar-un-negocio-en-bogota-2025",
+   "proof": [
+    "https://bogota.gov.co/mi-ciudad/gobierno/conoce-los-requisitos-para-abrir-y-operar-un-negocio-en-bogota-2025",
+    "Se solicita en las Curadurías Urbanas al momento de apertura del negocio."
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "co-bog-sanitary",
+   "where": "CO-BOG",
+   "place": "Bogotá",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "online",
+   "currency": "COP",
+   "fee": 0,
+   "form": "Concepto sanitario",
+   "title": [
+    "Bogotá sanitary inspection and opinion",
+    "波哥大市卫生检查意见"
+   ],
+   "agency": [
+    "Bogotá District Health Department",
+    "波哥大市卫生局"
+   ],
+   "how": [
+    "Register the shop with the Health Department first, then ask for the visit online with the registration number it gives you. It can also be requested in person at Carrera 32 # 12-81.",
+    "先在卫生局登记店铺，再凭登记号在网上申请上门检查。也可到 Carrera 32 # 12-81 当面申请。"
+   ],
+   "url": "https://conceptosanitario.saludcapital.gov.co/",
+   "proof": [
+    "https://bogota.gov.co/mi-ciudad/salud/donde-sacar-concepto-sanitario-en-bogota-tramite-secretaria-de-salud",
+    "La Secretaría de Salud de Bogotá es la entidad que se encarga de emitir el concepto sanitario a estos establecimientos"
+   ],
+   "fields": [
+    "Número de Inscripción"
+   ],
+   "who_may_file": "Any person: \"cualquier persona puede solicitar de manera gratuita\". https://bogota.gov.co/mi-ciudad/salud/donde-sacar-concepto-sanitario-en-bogota-tramite-secretaria-de-salud"
+  },
+  {
+   "id": "co-bog-bomberos",
+   "where": "CO-BOG",
+   "place": "Bogotá",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "portal",
+   "currency": "COP",
+   "fee": 0,
+   "form": "Concepto técnico de seguridad humana y protección contra incendios",
+   "title": [
+    "Bogotá fire safety opinion",
+    "波哥大市消防安全技术意见"
+   ],
+   "agency": [
+    "Bogotá Official Fire Department (UAECOB)",
+    "波哥大市消防局（UAECOB）"
+   ],
+   "how": [
+    "The fire department says this opinion is not a legal condition for opening, but the safety rules still apply and the police or the local mayor's office can ask for it. The business requests the visit on the department's service portal.",
+    "消防局说明该意见并非开业的法定条件，但安全规定仍须遵守，警方或区政府可要求出示。企业在消防局服务平台申请检查。"
+   ],
+   "url": "https://servicios.bomberosbogota.gov.co/home_gdr",
+   "renews": [
+    "Yearly, by the city's list for businesses",
+    "按市政府的企业事项清单，每年一次"
+   ],
+   "renewsUrl": "https://bogota.gov.co/mi-ciudad/gobierno/conoce-los-requisitos-para-abrir-y-operar-un-negocio-en-bogota-2025",
+   "renewsQuote": "Renovación anual.",
+   "proof": [
+    "https://www.bomberosbogota.gov.co/preguntas-frecuentes-concepto-tecnico",
+    "a partir del 07 de junio de 2024, este trámite ante NO tiene ningún costo."
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "co-bog-sign",
+   "where": "CO-BOG",
+   "place": "Bogotá",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {
+    "sign": true
+   },
+   "method": "online",
+   "currency": "COP",
+   "fee": null,
+   "form": "Registro de Publicidad Exterior Visual (PEV)",
+   "title": [
+    "Bogotá outdoor sign registration",
+    "波哥大市户外招牌登记"
+   ],
+   "agency": [
+    "Bogotá District Environment Department",
+    "波哥大市环境局"
+   ],
+   "how": [
+    "Register outdoor advertising before it goes up, online with the Environment Department or at a CADE or SuperCADE. A facade sign may not cover more than 30% of the shop's facade.",
+    "户外广告须在安装前登记，可在环境局网上办理，也可到 CADE 或 SuperCADE 办理。外墙招牌不得超过店铺外墙面积的 30%。"
+   ],
+   "url": "https://bogota.gov.co/servicios/servicios-del-distrito/requisitos-para-registrar-publicidad-exterior-en-bogota",
+   "proof": [
+    "https://bogota.gov.co/servicios/servicios-del-distrito/requisitos-para-registrar-publicidad-exterior-en-bogota",
+    "Si vas a utilizar publicidad exterior visual en la ciudad, debes hacer un previo registro"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "co-bog-vertimientos",
+   "where": "CO-BOG",
+   "place": "Bogotá",
+   "level": "city",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "in_person",
+   "currency": "COP",
+   "fee": null,
+   "form": "Formulario Único Nacional de Solicitud de Permiso de Vertimientos",
+   "title": [
+    "Bogotá wastewater discharge permit",
+    "波哥大市废水排放许可"
+   ],
+   "agency": [
+    "Bogotá District Environment Department",
+    "波哥大市环境局"
+   ],
+   "how": [
+    "For a factory or other site whose work produces wastewater discharges. The file includes a discharge plan, an environmental assessment and proof that the evaluation charge was paid.",
+    "适用于生产经营过程中产生废水排放的工厂或其他场所。材料包括排放平面图、环境评估以及评审费付款凭证。"
+   ],
+   "url": "https://www.ambientebogota.gov.co/nosotros/servicios/servicios-ciudadania/permiso-de-vertimientos",
+   "proof": [
+    "https://www.ambientebogota.gov.co/nosotros/servicios/servicios-ciudadania/permiso-de-vertimientos",
+    "toda persona natural o jurídica cuya actividad o servicio genere vertimientos"
+   ],
+   "fields": [
+    "Identificación del solicitante",
+    "Certificado de existencia y representación legal",
+    "Plano de descargas",
+    "Evaluación ambiental del vertimiento",
+    "Plan de gestión del riesgo"
+   ],
+   "who_may_file": "An attorney may: \"Poder debidamente otorgado cuando actúe mediante apoderado.\" https://www.ambientebogota.gov.co/nosotros/servicios/servicios-ciudadania/permiso-de-vertimientos"
+  },
+  {
+   "id": "co-med-rit",
+   "where": "CO-MDE",
+   "place": "Medellín",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "COP",
+   "fee": 0,
+   "form": "Registro de Información Tributaria, formulario SUIT-2083-T05001",
+   "title": [
+    "Medellín industry and commerce tax registration",
+    "麦德林市工商税登记"
+   ],
+   "agency": [
+    "Medellín Treasury Department",
+    "麦德林市财政局"
+   ],
+   "how": [
+    "File the form online with a copy of the legal representative's identity document and the RUT, or in person at Calle 44 # 52-165.",
+    "网上提交表格，并附法定代表人身份证件复印件和 RUT，也可到 Calle 44 # 52-165 当面办理。"
+   ],
+   "url": "https://www.medellin.gov.co/irj/portal/medellin/acceso-formulario-inscripcion-matriculaRIT",
+   "takes": [
+    "1 month",
+    "1 个月"
+   ],
+   "takesUrl": "https://www.medellin.gov.co/es/tramites-y-servicios/registro-de-contribuyentes-del-impuesto-de-industria-y-comercio/",
+   "proof": [
+    "https://www.medellin.gov.co/es/tramites-y-servicios/registro-de-contribuyentes-del-impuesto-de-industria-y-comercio/",
+    "Incorporarse al mecanismo de identificación, ubicación y clasificación de los contribuyentes"
+   ],
+   "fields": [
+    "Copia del documento de identidad",
+    "Copia del Registro Único Tributario (RUT)"
+   ],
+   "who_may_file": "not found"
+  }
+ ],
+ "left_out": [
+  {
+   "what": "Medellín sanitary opinion, land use certificate and shop sign",
+   "why": "The sanitary page was not read before the shared page-fetch budget ran out and the land use page did not open. The city's outdoor advertising page describes large billboards and does not say it covers shop signs."
+  },
+  {
+   "what": "Registering a food factory with INVIMA",
+   "why": "Resolution 2674 of 2013, article 50, obliges food establishments to register with the health authority, but the INVIMA page that says where a factory files refused the reader."
+  },
+  {
+   "what": "INVIMA fees and product risk list",
+   "why": "INVIMA's own pages refused the reader."
+  },
+  {
+   "what": "Forest operations book for furniture factories (Bogotá and the Aburrá Valley)",
+   "why": "Official pages found; one refused the reader and the other was not read before the budget ran out."
+  },
+  {
+   "what": "RUT and commercial registration",
+   "why": "Already in the library (co-rut, co-registro-mercantil)."
+  },
+  {
+   "what": "Final re-read",
+   "why": "The shared page-fetch budget ran out before a last pass. Quotes were returned by the fetch tool, some asked for twice; long sentences are quoted as one continuous part. The Bogotá sign page dates from 2019."
+  }
+ ]
+}

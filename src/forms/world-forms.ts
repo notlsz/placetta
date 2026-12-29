@@ -66,6 +66,11 @@ export const COUNTRIES: Country[] = [
   { code: "AU", en: "Australia", zh: "澳大利亚", currency: "AUD", names: /\baustralia\b|澳大利亚|澳洲/i },
   { code: "NZ", en: "New Zealand", zh: "新西兰", currency: "NZD", names: /new zealand|新西兰|纽西兰/i },
   { code: "JP", en: "Japan", zh: "日本", currency: "JPY", names: /\bjapan\b|日本/i },
+  // read from their governments' own pages on 2026-12-29 (src/forms/worldReads.ts). India's "IN" is Indiana's code too
+  { code: "IN", en: "India", zh: "印度", currency: "INR", names: /\bindia\b|印度(?!尼)/i },
+  { code: "BD", en: "Bangladesh", zh: "孟加拉国", currency: "BDT", names: /\bbangladesh\b|孟加拉国?/i },
+  { code: "KR", en: "South Korea", zh: "韩国", currency: "KRW", names: /\b(south korea|korea|republic of korea)\b|韩国|韓國|대한민국|한국/i },
+  { code: "TW", en: "Taiwan", zh: "中国台湾", currency: "TWD", names: /\btaiwan\b|台湾|台灣|臺灣/i },
   { code: "MX", en: "Mexico", zh: "墨西哥", currency: "MXN", names: /(?<!new )\bmexico\b|(?<!新)墨西哥|\bcdmx\b|quintana roo|nuevo leon|\bjalisco\b/i },
 ];
 

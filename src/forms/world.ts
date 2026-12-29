@@ -56,9 +56,11 @@ export const CITIES: City[] = [
 
   /* South America, Southeast Asia and Africa (src/forms/intl.ts): the national steps apply; Kuala Lumpur's and Nairobi's
      own licence is in the library, the others' local steps are researched live */
-  c("BR-SAO", "BR", "São Paulo", "圣保罗", ["sao paulo, brazil", "sao paulo, sp", "são paulo", "sao paulo", "圣保罗"], false),
+  c("BR-SAO", "BR", "São Paulo", "圣保罗", ["sao paulo, brazil", "sao paulo, sp", "são paulo", "sao paulo", "圣保罗"], false, "BR-SP"),
+  c("BR-RIO", "BR", "Rio de Janeiro", "里约热内卢", ["rio de janeiro", "里约热内卢", "里约"], false, "BR-RJ"),
   c("CL-SCL", "CL", "Santiago", "圣地亚哥（智利）", ["santiago, chile", "santiago de chile", "智利圣地亚哥"], false),
   c("CO-BOG", "CO", "Bogotá", "波哥大", ["bogota", "波哥大"], false),
+  c("CO-MDE", "CO", "Medellín", "麦德林", ["medellin, colombia", "medellin, antioquia", "medellin", "麦德林"], false),
   c("AR-BUE", "AR", "Buenos Aires", "布宜诺斯艾利斯", ["buenos aires", "caba", "布宜诺斯艾利斯"], false),
   c("PE-LIM", "PE", "Lima", "利马", ["lima, peru", "lima, perú", "miraflores, lima", "利马"], false),
   c("SG-SIN", "SG", "Singapore", "新加坡", ["singapore", "新加坡"], true),
@@ -74,6 +76,14 @@ export const CITIES: City[] = [
   c("MAC-MAC", "MAC", "Macau", "澳门", ["macau", "macao", "澳门", "澳門", "taipa", "氹仔", "cotai", "路氹", "coloane", "路环", "路環"], false),
   c("AU-SYD", "AU", "Sydney", "悉尼", ["sydney, nsw", "sydney, new south wales", "sydney, australia", "sydney nsw", "sydney", "悉尼"], true, "AU-NSW"),
   c("AU-MEL", "AU", "Melbourne", "墨尔本", ["melbourne, vic", "melbourne, victoria", "melbourne, australia", "melbourne vic", "melbourne", "墨尔本"], true, "AU-VIC"),
+  c("IN-MUM", "IN", "Mumbai", "孟买", ["mumbai", "bombay", "孟买"], false, "IN-MH"),
+  c("IN-DEL", "IN", "New Delhi", "新德里", ["new delhi", "delhi, india", "delhi ncr", "新德里", "德里"], false),
+  c("IN-BLR", "IN", "Bengaluru", "班加罗尔", ["bengaluru", "bangalore", "班加罗尔"], false, "IN-KA"),
+  c("BD-DHK", "BD", "Dhaka", "达卡", ["dhaka", "达卡"], false),
+  c("TW-NWT", "TW", "New Taipei", "新北", ["new taipei", "新北市", "新北"], false),
+  c("TW-TPE", "TW", "Taipei", "台北", ["taipei", "台北", "臺北"], false),
+  c("TW-TXG", "TW", "Taichung", "台中", ["taichung", "台中", "臺中"], false),
+  c("KR-SEO", "KR", "Seoul", "首尔", ["seoul", "首尔", "首爾", "서울", "gangnam", "myeongdong"], false),
   c("NZ-AKL", "NZ", "Auckland", "奥克兰", ["auckland", "奥克兰"]),
   c("JP-TYO", "JP", "Tokyo", "东京", ["tokyo", "東京", "东京", "shinjuku", "新宿", "shibuya", "涩谷", "ginza", "银座"]),
   c("ZA-JNB", "ZA", "Johannesburg", "约翰内斯堡", ["johannesburg", "sandton", "约翰内斯堡"], false),
@@ -153,6 +163,7 @@ export const CITIES: City[] = [
   c("TR-ANK", "TR", "Ankara", "安卡拉", ["ankara", "安卡拉"]),
   c("EG-CAI", "EG", "Cairo", "开罗", ["cairo", "开罗", "new cairo", "giza"]),
   c("JO-AMM", "JO", "Amman", "安曼", ["amman", "安曼"]),
+  c("GR-THE", "GR", "Thessaloniki", "塞萨洛尼基", ["thessaloniki", "塞萨洛尼基"], false),
   c("IL-TLV", "IL", "Tel Aviv", "特拉维夫", ["tel aviv", "特拉维夫"]),
   ...([["AE", "Ajman", "阿治曼"], ["AE", "Ras Al Khaimah", "哈伊马角"], ["AE", "Al Ain", "艾因"], ["SA", "Medina", "麦地那"], ["SA", "Mecca", "麦加"],
     ["TR", "Izmir", "伊兹密尔"], ["TR", "Antalya", "安塔利亚"], ["EG", "Alexandria", "亚历山大"], ["IL", "Haifa", "海法"], ["IL", "Jerusalem", "耶路撒冷"]] as const)

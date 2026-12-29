@@ -1,0 +1,638 @@
+{
+ "country": "VN",
+ "read": "2026-12-29",
+ "entries": [
+  {
+   "id": "vn-irc",
+   "where": "VN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "foreignEntity": true
+   },
+   "method": "in_person",
+   "currency": "VND",
+   "fee": null,
+   "form": "Giấy chứng nhận đăng ký đầu tư (Investment Registration Certificate)",
+   "title": [
+    "Investment registration certificate for foreign investors",
+    "外国投资者投资登记证书"
+   ],
+   "agency": [
+    "Provincial Department of Finance, or the management board of the industrial or economic zone",
+    "省财政厅，或工业区、经济区管理委员会"
+   ],
+   "how": [
+    "Every project of a foreign investor needs this certificate. Under the 2025 Investment Law the investor may set up the company first and apply afterwards, if it meets the market access conditions.",
+    "外国投资者的每个投资项目都须取得此证书。按 2025 年投资法，符合市场准入条件的投资者可先设立公司，再申请证书。"
+   ],
+   "url": "https://dichvucong.gov.vn",
+   "proof": [
+    "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/223-vbhn-vpqh.signed.pdf",
+    "Các dự án phải thực hiện thủ tục cấp Giấy chứng nhận đăng ký đầu tư bao gồm:"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "vn-social-insurance",
+   "where": "VN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "online",
+   "currency": "VND",
+   "fee": 0,
+   "form": "Tờ khai đăng ký tham gia bảo hiểm xã hội của người sử dụng lao động",
+   "title": [
+    "Social insurance registration for employers",
+    "雇主社会保险登记"
+   ],
+   "agency": [
+    "Vietnam Social Security (Bảo hiểm xã hội)",
+    "越南社会保险机构"
+   ],
+   "how": [
+    "The employer files its own declaration and one for each employee within 30 days of the day the employee must be insured. It can be filed online, in person or by post.",
+    "员工应参保之日起 30 天内，雇主须提交单位申报表和每名员工的申报表。可在线、现场或邮寄办理。"
+   ],
+   "url": "https://dichvucong.gov.vn",
+   "takes": [
+    "5 working days from a complete file",
+    "资料齐全后 5 个工作日"
+   ],
+   "takesUrl": "https://xaydungchinhsach.chinhphu.vn/thu-tuc-dang-ky-tham-gia-bao-hiem-xa-hoi-va-cap-so-bao-hiem-xa-hoi-119250818153510195.htm",
+   "proof": [
+    "https://xaydungchinhsach.chinhphu.vn/thu-tuc-dang-ky-tham-gia-bao-hiem-xa-hoi-va-cap-so-bao-hiem-xa-hoi-119250818153510195.htm",
+    "Người sử dụng lao động có trách nhiệm kê khai và nộp hồ sơ tham gia bảo hiểm xã hội bắt buộc"
+   ],
+   "fields": [
+    "Tờ khai đăng ký tham gia bảo hiểm xã hội của người sử dụng lao động",
+    "Tờ khai đăng ký tham gia bảo hiểm xã hội của người lao động"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "vn-einvoice",
+   "where": "VN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "VND",
+   "fee": null,
+   "form": "Đăng ký sử dụng hóa đơn điện tử, Mẫu số 01/ĐKTĐ-HĐĐT (Circular 91/2026/TT-BTC)",
+   "title": [
+    "E-invoice registration",
+    "电子发票使用登记"
+   ],
+   "agency": [
+    "Tax authority (Cơ quan thuế)",
+    "越南税务机关"
+   ],
+   "how": [
+    "Register before issuing the first e-invoice, through an e-invoice provider, the tax management system or the national public service portal. This is on top of the tax code that comes with the enterprise registration.",
+    "开具首张电子发票前须登记，可通过电子发票服务商、税务管理系统或国家公共服务门户办理。企业登记时取得的税号不能代替此登记。"
+   ],
+   "url": "https://dichvucong.gov.vn",
+   "takes": [
+    "Acceptance notice by the next working day",
+    "最迟下一个工作日发出受理通知"
+   ],
+   "takesUrl": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/8/6/470171-1785986965_v1_1786011300_signed.pdf",
+   "proof": [
+    "https://congbaocdn.chinhphu.vn/180507251028987904/2026/8/6/470171-1785986965_v1_1786011300_signed.pdf",
+    "Nội dung thông tin đăng ký theo Mẫu số 01/ĐKTĐ-HĐĐT Phụ lục III kèm theo Thông tư này."
+   ],
+   "fields": [
+    "Taxpayer name and tax code",
+    "Managing tax office",
+    "Legal representative: date of birth, ID or passport number, phone, address",
+    "Address and e-mail",
+    "Invoice type (with or without a tax authority code, or cash register)",
+    "Method of sending invoice data",
+    "Digital certificates in use",
+    "Service provider"
+   ],
+   "who_may_file": "Registration may go through an e-invoice service provider (https://congbaocdn.chinhphu.vn/180507251028987904/2026/8/6/470171-1785986965_v1_1786011300_signed.pdf)"
+  },
+  {
+   "id": "vn-retail-outlet",
+   "where": "VN",
+   "place": "",
+   "level": "state",
+   "segs": [
+    "retail"
+   ],
+   "needs": {
+    "foreignEntity": true
+   },
+   "method": "in_person",
+   "currency": "VND",
+   "fee": null,
+   "form": "Giấy phép kinh doanh (Mẫu số 01) và Giấy phép lập cơ sở bán lẻ (Mẫu số 04), Decree 09/2018/NĐ-CP",
+   "title": [
+    "Retail trading and outlet licences for foreign-owned shops",
+    "外资零售经营许可与零售店设立许可"
+   ],
+   "agency": [
+    "Department of Industry and Trade (Sở Công Thương)",
+    "省工贸厅"
+   ],
+   "how": [
+    "A company with foreign capital needs a business licence to retail goods and a separate licence for each shop. The two can be applied for together. Outlets after the first may face an economic needs test.",
+    "有外资的公司零售商品须取得经营许可，每家门店另须设立许可，两者可一并申请。第二家及以后的门店可能要做经济需求审查。"
+   ],
+   "url": "https://dichvucong.gov.vn",
+   "proof": [
+    "https://baochinhphu.vn/dn-co-von-nuoc-ngoai-co-phai-xin-giay-phep-lap-co-so-ban-le-102243262.htm",
+    "tổ chức kinh tế có vốn đầu tư nước ngoài phải thực hiện thủ tục cấp Giấy phép lập cơ sở bán lẻ"
+   ],
+   "fields": [
+    "Đơn đề nghị cấp Giấy phép kinh doanh (Mẫu số 01)",
+    "Đơn đề nghị cấp Giấy phép lập cơ sở bán lẻ (Mẫu số 04)",
+    "Explanation of the site and location",
+    "Business plan of the outlet",
+    "Tax office paper on overdue tax",
+    "Copies of enterprise and investment registration certificates"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "vn-franchise",
+   "where": "VN",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail"
+   ],
+   "needs": {
+    "foreignEntity": true
+   },
+   "method": "pdf_mail",
+   "currency": "VND",
+   "fee": null,
+   "form": "Đăng ký Nhượng quyền thương mại từ nước ngoài vào Việt Nam (mã 2.000168)",
+   "title": [
+    "Registration of a foreign franchise",
+    "境外品牌特许经营登记"
+   ],
+   "agency": [
+    "Ministry of Industry and Trade (Bộ Công Thương)",
+    "越南工贸部"
+   ],
+   "how": [
+    "The foreign brand owner that will franchise into Vietnam registers with the ministry, in person or by post. Franchising inside Vietnam needs no registration, only reports to the provincial trade department.",
+    "拟在越南授权加盟的境外品牌方须向工贸部登记，可现场或邮寄办理。越南境内的特许经营无须登记，只需向省工贸厅报告。"
+   ],
+   "url": "https://dichvucong.moit.gov.vn/VdxpTTHCOnlineDetail.aspx?DocId=415",
+   "takes": [
+    "5 working days from a complete file",
+    "资料齐全后 5 个工作日"
+   ],
+   "takesUrl": "https://dichvucong.moit.gov.vn/VdxpTTHCOnlineDetail.aspx?DocId=415",
+   "proof": [
+    "https://dichvucong.moit.gov.vn/VdxpTTHCOnlineDetail.aspx?DocId=415",
+    "Bên dự kiến nhượng quyền thương mại gửi hồ sơ đề nghị đăng ký hoạt động nhượng quyền thương mại đến Bộ Công Thương"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "vn-food-safety-cert",
+   "where": "VN",
+   "place": "",
+   "level": "state",
+   "segs": [
+    "restaurant"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "portal",
+   "currency": "VND",
+   "fee": null,
+   "form": "Giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm",
+   "title": [
+    "Food safety certificate for the shop",
+    "餐饮店食品安全合格证书"
+   ],
+   "agency": [
+    "The food safety authority named by the province or city",
+    "省市指定的食品安全主管机关"
+   ],
+   "how": [
+    "Trading in food without this certificate, where the law requires one, is banned. File the application with staff health and food safety training papers; the site is then inspected. Shops that only sell packaged food are exempt.",
+    "依法须持证而无证经营食品属禁止行为。申请时附员工健康证明和食品安全培训证明，随后现场检查。只卖预包装食品的店铺免办。"
+   ],
+   "url": "https://dichvucong.gov.vn",
+   "takes": [
+    "Site inspection within 15 days of a complete file",
+    "资料齐全后 15 天内现场检查"
+   ],
+   "takesUrl": "https://vanban.chinhphu.vn/default.aspx?pageid=27160&docid=96032",
+   "renews": [
+    "Every 3 years; apply 6 months before it ends",
+    "每 3 年；到期前 6 个月申请"
+   ],
+   "renewsUrl": "https://vanban.chinhphu.vn/default.aspx?pageid=27160&docid=96032",
+   "renewsQuote": "Giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm có hiệu lực trong thời gian 03 năm.",
+   "proof": [
+    "https://vanban.chinhphu.vn/default.aspx?pageid=27160&docid=96032",
+    "Sản xuất, kinh doanh thực phẩm tại cơ sở không có giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm"
+   ],
+   "fields": [
+    "Đơn đề nghị cấp Giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm",
+    "Bản sao Giấy chứng nhận đăng ký kinh doanh",
+    "Bản thuyết minh về cơ sở vật chất, trang thiết bị, dụng cụ",
+    "Giấy xác nhận đủ sức khoẻ của chủ cơ sở và người trực tiếp sản xuất, kinh doanh thực phẩm",
+    "Giấy xác nhận đã được tập huấn kiến thức về an toàn vệ sinh thực phẩm"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "vn-food-factory-cert",
+   "where": "VN",
+   "place": "",
+   "level": "state",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "food": true,
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "VND",
+   "fee": null,
+   "form": "Cấp Giấy chứng nhận đủ điều kiện an toàn thực phẩm đối với cơ sở sản xuất, cơ sở vừa sản xuất vừa kinh doanh thực phẩm (Bộ Công Thương)",
+   "title": [
+    "Food safety certificate for a snack factory",
+    "零食工厂食品安全合格证书"
+   ],
+   "agency": [
+    "Provincial People's Committee, trade sector",
+    "省人民委员会（工贸系统）"
+   ],
+   "how": [
+    "For makers of foods that the trade ministry manages; check the product's ministry first. File online, in person or by post. A factory with a valid HACCP, ISO 22000 or similar certificate is exempt.",
+    "适用于归工贸部主管的食品，请先确认产品的主管部门。可在线、现场或邮寄办理。持有有效 HACCP、ISO 22000 等证书的工厂免办。"
+   ],
+   "url": "https://dichvucong.moit.gov.vn/VdxpTTHCOnlineDetail.aspx?DocId=55",
+   "takes": [
+    "22 working days from a complete file",
+    "资料齐全后 22 个工作日"
+   ],
+   "takesUrl": "https://dichvucong.moit.gov.vn/VdxpTTHCOnlineDetail.aspx?DocId=55",
+   "proof": [
+    "https://dichvucong.moit.gov.vn/VdxpTTHCOnlineDetail.aspx?DocId=55",
+    "Cơ sở sản xuất, kinh doanh thực phẩm gửi 01 bộ hồ sơ đề nghị cấp giấy chứng nhận"
+   ],
+   "fields": [
+    "Đơn đề nghị",
+    "Copy of the enterprise registration certificate",
+    "Bản thuyết minh về cơ sở vật chất, trang thiết bị, dụng cụ (Mẫu 02a)",
+    "Health certificates of the owner and direct handlers",
+    "Food safety training certificate confirmed by the establishment"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "vn-self-declaration",
+   "where": "VN",
+   "place": "",
+   "level": "state",
+   "segs": [
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true
+   },
+   "method": "portal",
+   "currency": "VND",
+   "fee": null,
+   "form": "Bản tự công bố sản phẩm (Decree 15/2018/NĐ-CP)",
+   "title": [
+    "Self-declaration of packaged food",
+    "预包装食品自行公布"
+   ],
+   "agency": [
+    "The agency named by the provincial People's Committee",
+    "省人民委员会指定的机关"
+   ],
+   "how": [
+    "The maker or importer declares each packaged food and notifies the agency the province names. All papers must be in Vietnamese, with notarised translations. Decree 15/2018 stays in force while the 2026 replacement is suspended.",
+    "生产商或进口商须就每种预包装食品自行公布，并通知省指定的机关。文件须为越南文，外文须附经公证的译文。2026 年的新法令暂停执行期间，仍适用第 15/2018 号法令。"
+   ],
+   "url": "https://dichvucong.gov.vn",
+   "proof": [
+    "https://chinhsachonline.chinhphu.vn/co-quan-nao-xac-nhan-an-toan-doi-voi-thuc-pham-che-bien-san-21816.htm",
+    "phải thực hiện thủ tục tự công bố sản phẩm hoặc đăng ký bản công bố sản phẩm"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "vn-ecommerce-notice",
+   "where": "VN",
+   "place": "",
+   "level": "state",
+   "segs": [
+    "seller"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "VND",
+   "fee": null,
+   "form": "Tờ khai thông tin theo Mẫu số 01, thông báo nền tảng thương mại điện tử kinh doanh trực tiếp (Decree 248/2026/NĐ-CP)",
+   "title": [
+    "Notice of an online store with ordering",
+    "网店（含在线下单）通知备案"
+   ],
+   "agency": [
+    "Provincial People's Committee",
+    "省人民委员会"
+   ],
+   "how": [
+    "Since 1 July 2026, a business that sells on its own site or app with online ordering must have its notice confirmed before the store runs. File it on the national public service portal.",
+    "自 2026 年 7 月 1 日起，用自有网站或应用接受在线下单的企业，须在上线前取得通知确认。在国家公共服务门户提交。"
+   ],
+   "url": "https://dichvucong.gov.vn",
+   "takes": [
+    "3 working days from a complete file",
+    "资料齐全后 3 个工作日"
+   ],
+   "takesUrl": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/7/18/469983-1784195076_v1_1784336573_signed.pdf",
+   "proof": [
+    "https://congbaocdn.chinhphu.vn/180507251028987904/2026/7/18/469983-1784195076_v1_1784336573_signed.pdf",
+    "phải được xác nhận thông báo trước khi vận hành nền tảng"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "vn-fire-design",
+   "where": "VN",
+   "place": "",
+   "level": "state",
+   "segs": [
+    "restaurant",
+    "retail",
+    "warehouse"
+   ],
+   "needs": {
+    "build": true
+   },
+   "method": "portal",
+   "currency": "VND",
+   "fee": null,
+   "feeNote": [
+    "Project investment times a rate, from VND 500,000 to VND 150,000,000 for each project (https://congbaocdn.chinhphu.vn/180507251028987904/2026/7/23/470085-1784715024_v1_1784768631_signed.pdf).",
+    "按项目投资额乘以费率计收，每个项目 50 万至 1.5 亿越南盾。"
+   ],
+   "form": "Văn bản đề nghị thẩm định thiết kế về phòng cháy và chữa cháy (Mẫu số PC11), Decree 105/2025/NĐ-CP as amended by 347/2026/NĐ-CP",
+   "title": [
+    "Fire safety design appraisal",
+    "消防设计审查"
+   ],
+   "agency": [
+    "Fire police, or the construction authority for works it appraises",
+    "消防警察，或负责审查该工程的建设主管机关"
+   ],
+   "how": [
+    "Only for larger premises: restaurants from 3,000 m² of floor, shops with flammable goods from 2,000 m², and factories by hazard class, such as class C from 2,000 m². Before opening, the owner records the acceptance results in the national fire database.",
+    "只适用于较大场所：餐饮店 3,000 平方米起，经营易燃商品的商店 2,000 平方米起，工厂按火灾危险类别，如丙类 2,000 平方米起。启用前，业主须在国家消防数据库申报验收结果。"
+   ],
+   "url": "https://dichvucong.bocongan.gov.vn",
+   "proof": [
+    "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/347_2026_nd-cp_08092026_11-signed.pdf",
+    "nhà hàng, cửa hàng ăn uống có tổng diện tích sàn từ 3.000 m2trở lên"
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "vn-environment-registration",
+   "where": "VN",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "portal",
+   "currency": "VND",
+   "fee": null,
+   "form": "Đăng ký môi trường (or Giấy phép môi trường for larger emissions)",
+   "title": [
+    "Environmental registration for a factory",
+    "工厂环境登记"
+   ],
+   "agency": [
+    "Commune-level People's Committee; the province for an environmental permit",
+    "乡坊级人民委员会；环境许可由省级办理"
+   ],
+   "how": [
+    "A small factory, such as a wood workshop with low emissions, registers with the commune. Under Resolution 66.19/2026, valid to 28 February 2027, a factory above the limits for wastewater or air emissions needs a permit instead.",
+    "排放较少的小型工厂，如木材加工作坊，向乡坊登记即可。按有效期至 2027 年 2 月 28 日的第 66.19/2026 号决议，废水或废气超过限值的工厂须改办环境许可。"
+   ],
+   "url": "https://dichvucong.gov.vn",
+   "proof": [
+    "https://baochinhphu.vn/co-so-che-bien-go-xin-giay-phep-hay-dang-ky-moi-truong-102260530103841118.htm",
+    "thì không thuộc đối tượng phải có giấy phép môi trường nhưng phải thực hiện đăng ký môi trường tại UBND cấp xã."
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "vn-work-permit",
+   "where": "VN",
+   "place": "",
+   "level": "state",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "online",
+   "currency": "VND",
+   "fee": null,
+   "form": "Hồ sơ đề nghị cấp giấy phép lao động (Decree 393/2026/NĐ-CP)",
+   "title": [
+    "Work permit for foreign staff",
+    "外籍员工工作许可"
+   ],
+   "agency": [
+    "Public Administration Service Centre of the place of work",
+    "工作地公共行政服务中心"
+   ],
+   "how": [
+    "Only when hiring foreign staff. The employer files at least 10 working days and at most 60 days before the planned start, at the local service centre, by post or on the national portal. Decree 393/2026 has applied since 5 December 2026.",
+    "仅在雇用外籍员工时需要。雇主须在预计上岗前至少 10 个工作日、最多 60 天内提交，可到当地服务中心、邮寄或在国家门户办理。第 393/2026 号法令自 2026 年 12 月 5 日起施行。"
+   ],
+   "url": "https://dichvucong.gov.vn",
+   "takes": [
+    "10 working days from a complete file",
+    "资料齐全后 10 个工作日"
+   ],
+   "takesUrl": "https://baochinhphu.vn/thoi-han-cap-giay-phep-lao-dong-cho-nguoi-nuoc-ngoai-102261224141225801.htm",
+   "proof": [
+    "https://baochinhphu.vn/thoi-han-cap-giay-phep-lao-dong-cho-nguoi-nuoc-ngoai-102261224141225801.htm",
+    "người sử dụng lao động nộp hồ sơ đề nghị cấp giấy phép lao động trực tiếp hoặc thông qua dịch vụ bưu chính"
+   ],
+   "fields": [],
+   "who_may_file": "An agent may file: \"hoặc qua thuê dịch vụ của doanh nghiệp, cá nhân hoặc qua ủy quyền\" (https://baochinhphu.vn/thoi-han-cap-giay-phep-lao-dong-cho-nguoi-nuoc-ngoai-102261224141225801.htm)"
+  },
+  {
+   "id": "vn-sgn-food-safety-agri",
+   "where": "VN-SGN",
+   "place": "Ho Chi Minh City",
+   "level": "city",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "food": true,
+    "manufactures": true
+   },
+   "method": "online",
+   "currency": "VND",
+   "fee": 700000,
+   "feeNote": [
+    "VND 700,000 for each establishment, subject to the fee rules in force.",
+    "每家 70 万越南盾，以现行收费规定为准。"
+   ],
+   "form": "Cấp Giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm đối với cơ sở sản xuất, kinh doanh thực phẩm nông, lâm, thủy sản",
+   "title": [
+    "Food safety certificate in Ho Chi Minh City (farm, forest and fishery foods)",
+    "胡志明市食品安全合格证书（农林水产食品）"
+   ],
+   "agency": [
+    "Ho Chi Minh City Department of Food Safety (Sở An toàn thực phẩm)",
+    "胡志明市食品安全厅"
+   ],
+   "how": [
+    "For a factory whose foods come under the agriculture sector, such as processed farm or fishery products. File on the national portal or at 18 Cách Mạng Tháng Tám, Bến Thành ward.",
+    "适用于产品归农业系统主管的工厂，如农产品或水产加工品。可在国家门户或滨城坊八月革命街 18 号递交。"
+   ],
+   "url": "https://dichvucong.gov.vn",
+   "takes": [
+    "11 working days from a complete file",
+    "资料齐全后 11 个工作日"
+   ],
+   "takesUrl": "https://congbao.hochiminhcity.gov.vn/cong-bao/van-ban/quyet-dinh/so/2208-qd-ubnd/ngay/20-10-2025/tai-ve/49089?cbid=49092",
+   "proof": [
+    "https://congbao.hochiminhcity.gov.vn/cong-bao/van-ban/quyet-dinh/so/2208-qd-ubnd/ngay/20-10-2025/tai-ve/49089?cbid=49092",
+    "Cấp Giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm đối với cơ sở sản xuất, kinh doanh thực phẩm"
+   ],
+   "fields": [
+    "Đơn đề nghị cấp Giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm",
+    "Bản sao Giấy chứng nhận đăng ký kinh doanh",
+    "Bản thuyết minh về cơ sở vật chất, trang thiết bị, dụng cụ",
+    "Giấy xác nhận đủ sức khoẻ của chủ cơ sở và người trực tiếp sản xuất, kinh doanh thực phẩm",
+    "Giấy xác nhận đã được tập huấn kiến thức về an toàn vệ sinh thực phẩm"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "vn-han-food-safety-agri",
+   "where": "VN-HAN",
+   "place": "Hanoi",
+   "level": "city",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "food": true,
+    "manufactures": true
+   },
+   "method": "portal",
+   "currency": "VND",
+   "fee": null,
+   "form": "Cấp Giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm đối với cơ sở sản xuất, kinh doanh thực phẩm nông, lâm, thủy sản (mã 2.001827)",
+   "title": [
+    "Food safety certificate in Hanoi (farm, forest and fishery foods)",
+    "河内食品安全合格证书（农林水产食品）"
+   ],
+   "agency": [
+    "Hanoi Department of Agriculture and Environment; the commune for businesses it registered",
+    "河内市农业与环境厅；由乡坊登记的业者归乡坊办理"
+   ],
+   "how": [
+    "For a factory whose foods come under the agriculture sector. A company registered by the city applies to the department; a household business registered by a commune or ward applies there.",
+    "适用于产品归农业系统主管的工厂。由市登记的公司向该厅申请；由乡坊登记的个体户向乡坊申请。"
+   ],
+   "url": "https://dichvucong.gov.vn",
+   "proof": [
+    "https://datafiles.hanoi.gov.vn/gov-hni/6244/VanBan/2026/1/15/PLQD-231-2026.pdf",
+    "Cấp, thu hồi Giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm"
+   ],
+   "fields": [
+    "Đơn đề nghị cấp Giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm",
+    "Bản sao Giấy chứng nhận đăng ký kinh doanh",
+    "Bản thuyết minh về cơ sở vật chất, trang thiết bị, dụng cụ",
+    "Giấy xác nhận đủ sức khoẻ của chủ cơ sở và người trực tiếp sản xuất, kinh doanh thực phẩm",
+    "Giấy xác nhận đã được tập huấn kiến thức về an toàn vệ sinh thực phẩm"
+   ],
+   "who_may_file": "not found"
+  }
+ ],
+ "left_out": [
+  {
+   "what": "City pages for the restaurant food safety certificate in Ho Chi Minh City and Hanoi",
+   "why": "sattp.hochiminhcity.gov.vn, hanoi.gov.vn and dichvucong.gov.vn could not be read (robots.txt unreachable). The national entry stands; which office takes a bubble tea shop's file in each city is not confirmed."
+  },
+  {
+   "what": "State inspection of imported food (Decree 15/2018, chapter VI)",
+   "why": "No readable official text of the decree; the one official page read covers only listed food additives (Circular 15/2024/TT-BYT)."
+  },
+  {
+   "what": "Shop sign rules (biển hiệu) and advertising notice",
+   "why": "The Hanoi culture department page could not be read, and the official answer read does not say whether a shop sign needs a filing."
+  },
+  {
+   "what": "Environmental permit limits (m³ of wastewater and air emissions)",
+   "why": "Annex IX of Resolution 66.19/2026 was not readable, so no numbers are given."
+  },
+  {
+   "what": "Processing time of the investment registration certificate",
+   "why": "Article 47 of Decree 96/2026 lies past the readable part of the gazette file."
+  },
+  {
+   "what": "Enterprise registration and tax code",
+   "why": "Already in the library (vn-erc)."
+  },
+  {
+   "what": "Customs registration for importers",
+   "why": "Not reached within the fetch budget."
+  }
+ ]
+}

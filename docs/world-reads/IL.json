@@ -1,0 +1,634 @@
+{
+ "country": "IL",
+ "read": "2026-12-29",
+ "entries": [
+  {
+   "id": "il-company",
+   "where": "IL",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "newEntity": true
+   },
+   "method": "online",
+   "currency": "ILS",
+   "fee": 2559,
+   "feeNote": [
+    "2026 rates (https://www.gov.il/BlobFolder/reports/companies-fee-rates-2020/he/companies-fee-rates-2025.pdf): NIS 2,559 online, NIS 3,123 on paper. A yearly company fee of NIS 1,338 applies if paid by 31 March, NIS 1,777 after.",
+    "2026 年费率：在线 2,559 谢克尔，纸质 3,123 谢克尔。另有公司年费，3 月 31 日前缴 1,338 谢克尔，之后 1,777 谢克尔。"
+   ],
+   "form": "בקשה לרישום חברה (Application to register a company)",
+   "title": [
+    "Company registration",
+    "公司注册"
+   ],
+   "agency": [
+    "Israeli Corporations Authority, Companies Unit (Ministry of Justice)",
+    "以色列公司管理局公司处（司法部）"
+   ],
+   "how": [
+    "File the application, the first directors' declaration and the shareholders' declaration, online or by post or deposit box. The page has separate guidance for online filing.",
+    "提交注册申请、首任董事声明和股东声明，可在线办理，也可邮寄或投递到收件箱。网上办理另有指南。"
+   ],
+   "url": "https://www.gov.il/he/service/company_registration",
+   "proof": [
+    "https://www.gov.il/he/service/company_registration",
+    "שירות זה מאפשר לרשום חברה במרשם יחידת החברות."
+   ],
+   "fields": [
+    "טופס בקשה לרישום חברה",
+    "הצהרת דירקטורים ראשונים",
+    "הצהרת בעלי מניות"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "il-vat",
+   "where": "IL",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "in_person",
+   "currency": "ILS",
+   "fee": 0,
+   "form": "בקשה לפתיחת תיק עוסק מורשה (טופס 821) / Form 821",
+   "title": [
+    "VAT registration (authorised dealer)",
+    "增值税登记（授权经营者）"
+   ],
+   "agency": [
+    "Israel Tax Authority, regional VAT office",
+    "以色列税务局地区增值税办公室"
+   ],
+   "how": [
+    "Print, fill in and sign Form 821 and hand it in at the VAT office nearest the business, by appointment, or through a representative. Bring the lease or purchase contract and bank details.",
+    "打印、填写并签署 821 表，预约后到离营业地最近的增值税办公室递交，也可由代表办理。须带租约或购房合同及银行账户资料。"
+   ],
+   "url": "https://www.gov.il/he/service/vat-821",
+   "proof": [
+    "https://www.gov.il/he/service/vat-821",
+    "שירות זה מאפשר להגיש בקשה לפתיחת תיק עוסק מורשה במע\"מ."
+   ],
+   "fields": [
+    "תעודת זהות",
+    "Voided cheque or bank letter confirming the business account",
+    "הסכם שכירות או רכישת מקום בית העסק"
+   ],
+   "who_may_file": "A representative (accountant or tax adviser) may open the file: \"ניתן לפתוח את התיק באמצעות מייצג (רואה חשבון, יועץ מס).\" (https://www.gov.il/he/service/vat-821)"
+  },
+  {
+   "id": "il-vat-foreign",
+   "where": "IL",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "foreignEntity": true
+   },
+   "method": "in_person",
+   "currency": "ILS",
+   "fee": 0,
+   "form": "בקשה לפתיחת תיק במע\"מ עבור עוסק זר (טופס 22), with Form 821",
+   "title": [
+    "VAT file for a foreign company",
+    "外国公司增值税登记"
+   ],
+   "agency": [
+    "Israel Tax Authority, regional VAT office",
+    "以色列税务局地区增值税办公室"
+   ],
+   "how": [
+    "A foreign company or a non-resident who wants to trade in Israel appoints a representative there, who files Form 22 together with Form 821. If signed abroad, the power of attorney must be notarised.",
+    "想在以色列经营的外国公司或非居民须指定当地代表，由其将 22 表与 821 表一并提交。在境外签署的授权书须经公证。"
+   ],
+   "url": "https://www.gov.il/he/service/vat22",
+   "proof": [
+    "https://www.gov.il/he/service/vat22",
+    "תושב חוץ או חברה זרה נדרשים למנות נציג בארץ."
+   ],
+   "fields": [
+    "טופס מע\"מ 22",
+    "טופס 821",
+    "Certificate of the foreign corporation",
+    "Notarised power of attorney if signed abroad"
+   ],
+   "who_may_file": "The appointed representative in Israel files for the foreign company (https://www.gov.il/he/service/vat22)"
+  },
+  {
+   "id": "il-income-tax-4436",
+   "where": "IL",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "newEntity": true
+   },
+   "method": "online",
+   "currency": "ILS",
+   "fee": null,
+   "form": "פתיחת תיק לתאגיד במס הכנסה ו/או ניכויים (טופס 4436) / Form 4436",
+   "title": [
+    "Income tax and withholding file",
+    "所得税与代扣税立档"
+   ],
+   "agency": [
+    "Israel Tax Authority, assessing office",
+    "以色列税务局评税办公室"
+   ],
+   "how": [
+    "A new company opens its income tax file, and its payroll withholding file if it has staff. Online filing goes through a representative linked to the tax computer service; otherwise send the form by e-mail or post, or bring it by appointment.",
+    "新公司须开立所得税档案，有员工的还须开立工资代扣档案。在线办理须由接入税务计算机系统的代表提交；否则可用电邮、邮寄或预约到场递交表格。"
+   ],
+   "url": "https://www.gov.il/he/service/itc4436",
+   "proof": [
+    "https://www.gov.il/he/service/itc4436",
+    "שירות זה מיועד למבקשים לפתוח חברה, עמותה, הקדש, איחוד עוסקים ועוד, על מנת שיוכלו להתחיל פעילות עסקית."
+   ],
+   "fields": [],
+   "who_may_file": "Online filing only by a representative linked to the tax computer service (שע\"מ) (https://www.gov.il/he/service/itc4436)"
+  },
+  {
+   "id": "il-btl-employer",
+   "where": "IL",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "pdf_mail",
+   "currency": "ILS",
+   "fee": null,
+   "form": "רישום כמעסיק בביטוח לאומי (פתיחת תיק ניכויים)",
+   "title": [
+    "Employer registration with National Insurance",
+    "国民保险雇主登记"
+   ],
+   "agency": [
+    "National Insurance Institute (Bituach Leumi)",
+    "以色列国民保险局"
+   ],
+   "how": [
+    "Open the withholding file with the Tax Authority first; National Insurance then opens the employer file from it and posts a questionnaire. Fill in the questionnaire and return it to the branch.",
+    "先在税务局开立代扣档案，国民保险局随后据此开立雇主档案并寄出问卷。填好问卷后寄回所属分局。"
+   ],
+   "url": "https://www.btl.gov.il/Insurance/Maasik/MToshavYisrael/Pages/PtichatTik.aspx",
+   "proof": [
+    "https://www.btl.gov.il/Insurance/Maasik/MToshavYisrael/Pages/PtichatTik.aspx",
+    "מעסיק שמתחיל/חוזר להעסיק עובדים, חייב להירשם כמעסיק בביטוח הלאומי, בהתאם לתקנה 12 לתקנות הרישום."
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "il-factory-licence",
+   "where": "IL",
+   "place": "",
+   "level": "city",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "portal",
+   "currency": "ILS",
+   "fee": null,
+   "form": "בקשה לרישיון עסק (פריט 10.16 ב ייצור רהיטים; פריט 4.6 ייצור מזון)",
+   "title": [
+    "Business licence for a factory",
+    "工厂营业许可"
+   ],
+   "agency": [
+    "The local authority where the factory stands",
+    "工厂所在地的地方政府"
+   ],
+   "how": [
+    "Furniture making (item 10.16 B) and food production (item 4.6) are on the national list of businesses that must be licensed. Apply to the city or council where the factory is; the order lists a 10 year term for both.",
+    "家具制造（10.16 B 项）和食品生产（4.6 项）都在全国须领营业许可的名录上。向工厂所在的市或地方议会申请；名录所列许可期限均为 10 年。"
+   ],
+   "url": "https://www.gov.il/BlobFolder/dynamiccollectorresultitem/legislation-011/he/info-page_legislation_legislation-1--011.pdf",
+   "proof": [
+    "https://www.gov.il/BlobFolder/dynamiccollectorresultitem/legislation-011/he/info-page_legislation_legislation-1--011.pdf",
+    "העסקים המפורטים בתוספת הם עסקים טעוני רישוי."
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "il-toxins-permit",
+   "where": "IL",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "warehouse"
+   ],
+   "needs": {
+    "manufactures": true
+   },
+   "method": "pdf_mail",
+   "currency": "ILS",
+   "fee": null,
+   "feeNote": [
+    "Depends on the class the district office sets.",
+    "取决于地区办公室核定的类别。"
+   ],
+   "form": "בקשה להיתר רעלים",
+   "title": [
+    "Toxic substances permit",
+    "有毒物质许可"
+   ],
+   "agency": [
+    "Ministry of Environmental Protection, district office",
+    "以色列环境保护部地区办公室"
+   ],
+   "how": [
+    "Needed when a factory handles substances defined as toxins, above the exempt amounts and concentrations. First applications go to the district office by e-mail or post; the office sets the class and then the fee.",
+    "工厂处理法定有毒物质且超过豁免数量和浓度时须申请。首次申请用电邮或邮寄交地区办公室，由其核定类别后再缴费。"
+   ],
+   "url": "https://www.gov.il/he/service/toxins-permit-request",
+   "proof": [
+    "https://www.gov.il/he/service/toxins-permit-request",
+    "העולים על הקבוע בתקנות סיווג ופטור, התשנ\"ו-1996 מצריך היתר רעלים."
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "il-food-importer",
+   "where": "IL",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true,
+    "imports": true
+   },
+   "method": "online",
+   "currency": "ILS",
+   "fee": 0,
+   "form": "בקשת רישום יבואן חדש (מזון שאינו מהחי)",
+   "title": [
+    "Food importer certificate",
+    "食品进口商登记证"
+   ],
+   "agency": [
+    "Ministry of Health, National Food Service",
+    "以色列卫生部国家食品服务局"
+   ],
+   "how": [
+    "A company or authorised dealer registered in Israel applies in the food service portal before importing food that is not of animal origin. It needs a licensed storage place, its own or by contract.",
+    "在以色列注册的公司或授权经营者，进口非动物源食品前须在食品服务门户申请。须有持证仓库，自有或签约均可。"
+   ],
+   "url": "https://fcs.health.gov.il/fcs",
+   "takes": [
+    "10 working days from a complete application",
+    "资料齐全后 10 个工作日"
+   ],
+   "takesUrl": "https://www.gov.il/he/service/non-animal-derived-food-importer-registration",
+   "renews": [
+    "Every two years",
+    "每两年"
+   ],
+   "renewsUrl": "https://www.gov.il/he/service/non-animal-derived-food-importer-registration",
+   "renewsQuote": "התעודה ניתנת לתקופה של שנתיים.",
+   "proof": [
+    "https://www.gov.il/he/service/non-animal-derived-food-importer-registration",
+    "כל חברה, תאגיד או עוסק מורשה הרשומים בישראל, יכולים להגיש בקשה לקבלת רישום יבואן."
+   ],
+   "fields": [
+    "Importer registration application",
+    "Importer declaration",
+    "Valid storage business licence, or a contract with a licensed storage provider"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "il-food-import-declaration",
+   "where": "IL",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "food": true,
+    "imports": true
+   },
+   "method": "online",
+   "currency": "ILS",
+   "fee": 384,
+   "form": "הצהרת יבואן ליבוא מזון רגיל (לא מזון רגיש)",
+   "title": [
+    "Import declaration for regular food",
+    "普通食品进口声明"
+   ],
+   "agency": [
+    "Ministry of Health, National Food Service",
+    "以色列卫生部国家食品服务局"
+   ],
+   "how": [
+    "The registered importer, or its representative, files a declaration online for regular (not sensitive) food and pays a one-time fee for each one. Sensitive food follows another route.",
+    "已登记的进口商或其代表，就普通（非敏感）食品在线提交声明，每份声明缴一次费用。敏感食品走另外的程序。"
+   ],
+   "url": "https://fcs.health.gov.il/fcs",
+   "takes": [
+    "Release within one business day for shipments that meet the conditions and are not sampled",
+    "符合条件且未被抽检的货物一个工作日内放行"
+   ],
+   "takesUrl": "https://www.gov.il/he/service/electronic-submission-import-non-sensitive-food",
+   "proof": [
+    "https://www.gov.il/he/service/electronic-submission-import-non-sensitive-food",
+    "שירות זה מאפשר להגיש הצהרת יבואן ליבוא מזון רגיל (לא מזון רגיש) באופן מקוון."
+   ],
+   "fields": [],
+   "who_may_file": "Importers and their representatives: \"נציגים של היבואנים.\" (https://www.gov.il/he/service/electronic-submission-import-non-sensitive-food)"
+  },
+  {
+   "id": "il-import-standard",
+   "where": "IL",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "imports": true
+   },
+   "method": "online",
+   "currency": "ILS",
+   "fee": null,
+   "form": "אישור ליבוא טובין שחל עליהם תקן רשמי",
+   "title": [
+    "Standards approval for imported goods",
+    "进口商品标准批准"
+   ],
+   "agency": [
+    "Commissioner of Standardization, Ministry of Economy and Industry, through approved laboratories",
+    "经济与产业部标准专员（经认可实验室）"
+   ],
+   "how": [
+    "For imported goods that an official Israeli standard covers and that sit in import group 1; other groups may use a declaration. The importer applies directly to an approved laboratory. Check the product in the Free Import Order search first.",
+    "适用于受以色列官方标准约束、属第 1 进口组的商品；其他组别可用声明。进口商直接向认可实验室申请。请先在自由进口令查询系统核对商品。"
+   ],
+   "url": "https://www.gov.il/he/service/approval-from-the-regulatory-commissioner-for-imported-goods",
+   "proof": [
+    "https://www.gov.il/he/service/approval-from-the-regulatory-commissioner-for-imported-goods",
+    "טובין המשויכים לקבוצת יבוא מספר 1 בהתאם להוראות צו היבוא והיצוא (קבוצות יבוא)."
+   ],
+   "fields": [],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "il-foreign-expert",
+   "where": "IL",
+   "place": "",
+   "level": "federal",
+   "segs": [
+    "restaurant",
+    "retail",
+    "seller",
+    "warehouse"
+   ],
+   "needs": {
+    "employees": true
+   },
+   "method": "online",
+   "currency": "ILS",
+   "fee": 1420,
+   "feeNote": [
+    "NIS 1,420 for experts, NIS 1,060 for expert chefs.",
+    "专家 1,420 谢克尔，专业厨师 1,060 谢克尔。"
+   ],
+   "form": "בקשה להיתר להעסקת עובד זר מומחה",
+   "title": [
+    "Permit to employ a foreign expert",
+    "外国专家雇用许可"
+   ],
+   "agency": [
+    "Population and Immigration Authority",
+    "以色列人口与移民局"
+   ],
+   "how": [
+    "Only for a business that brings in a foreign expert or expert chef. The Israeli employer files online with the national digital ID; a foreign company with no Israeli branch files through a representative with a power of attorney.",
+    "仅适用于引进外国专家或专业厨师的企业。以色列雇主用国家数字身份在线申请；在以色列没有分支的外国公司由持授权书的代表办理。"
+   ],
+   "url": "https://auth.govforms.gov.il/mw/forms/expert@piba.gov.il",
+   "proof": [
+    "https://www.gov.il/he/service/working_permit_for_foreign_workers",
+    "שירות זה מאפשר למעסיקים להגיש בקשה להעסקת עובד זר מומחה או להאריך היתר קיים."
+   ],
+   "fields": [
+    "CV and certificates of the expert",
+    "Accountant's letter that the company is active",
+    "Form 102 for the last three months",
+    "Reasoned explanation letter"
+   ],
+   "who_may_file": "A foreign company with no Israeli branch acts through a holder of a power of attorney (https://www.gov.il/he/service/working_permit_for_foreign_workers)"
+  },
+  {
+   "id": "il-tlv-business-licence",
+   "where": "IL-TLV",
+   "place": "Tel Aviv",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "ILS",
+   "fee": null,
+   "feeNote": [
+    "Charged per licence item; the city's payment page holds the current rates.",
+    "按许可项目计费，现行费率见市政府缴费页面。"
+   ],
+   "form": "בקשה לרישיון עסק (מערכת רישוי עסקים מקוון)",
+   "title": [
+    "Business licence in Tel Aviv",
+    "特拉维夫营业许可"
+   ],
+   "agency": [
+    "Tel Aviv-Yafo Municipality, Business Licensing Department",
+    "特拉维夫雅法市营业许可处"
+   ],
+   "how": [
+    "Restaurants, cafes, takeaways and factories apply online with a business plan signed by an architect or engineer. Clothing and shoe shops need no licence unless the sales floor is over 800 m².",
+    "餐厅、咖啡店、外带店和工厂须在线申请，并附建筑师或工程师签署的营业平面图。服装店和鞋店无须许可，销售面积超过 800 平方米的除外。"
+   ],
+   "url": "https://myrishuyasakim.tel-aviv.gov.il/",
+   "takes": [
+    "Affidavit track: 21 days. Fast track A: 21 days, fast track B: 49 days, each for a 180 day permit",
+    "声明通道 21 天；快速通道 A 21 天、B 49 天，先发 180 天临时许可"
+   ],
+   "takesUrl": "https://www.tel-aviv.gov.il/Business/BusinessLicense/Pages/RequestApplication.aspx",
+   "renews": [
+    "Every 1, 5 or 10 years, by business type",
+    "按业态每 1、5 或 10 年"
+   ],
+   "renewsUrl": "https://www.tel-aviv.gov.il/Business/BusinessLicense/Pages/ReceivingLicense.aspx",
+   "renewsQuote": "רישיון שיינתן לתקופה של שנה אחת או חמש שנים או עשר שנים",
+   "proof": [
+    "https://www.tel-aviv.gov.il/Business/BusinessLicense/Pages/RequestApplication.aspx",
+    "על בעל העסק או מיופה כוחו להגיש את הבקשה המלאה (כולל המסמכים הנדרשים) במערכת רישוי עסקים מקוון."
+   ],
+   "fields": [
+    "Business plan signed by a licensed professional",
+    "Proof of fee payment",
+    "Signed lease or purchase contract",
+    "Copy of ID",
+    "Company certificate and directors' appointment",
+    "Accessibility forms"
+   ],
+   "who_may_file": "The owner or a holder of a power of attorney files (https://www.tel-aviv.gov.il/Business/BusinessLicense/Pages/RequestApplication.aspx)"
+  },
+  {
+   "id": "il-jlm-business-licence",
+   "where": "IL-JLM",
+   "place": "Jerusalem",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "warehouse"
+   ],
+   "needs": {},
+   "method": "online",
+   "currency": "ILS",
+   "fee": null,
+   "feeNote": [
+    "The city's fee page shows NIS 330 for each licence item, without naming the year (https://www.jerusalem.muni.il/he/business/licenses/rate/).",
+    "市政府费率页面显示每个许可项目 330 谢克尔，但未注明年份。"
+   ],
+   "form": "בקשה לרישיון עסק",
+   "title": [
+    "Business licence in Jerusalem",
+    "耶路撒冷营业许可"
+   ],
+   "agency": [
+    "Jerusalem Municipality, Business Licensing",
+    "耶路撒冷市营业许可部门"
+   ],
+   "how": [
+    "Filed on the city's online form for a new business, a renewal, a sign or outdoor fixtures. Attach the lease, the plan set, accessibility and fire safety forms, and the sign application.",
+    "新开业、续期、招牌或店外设施均用市政府在线表格申请。须附租约、整套平面图、无障碍和消防声明，以及招牌申请。"
+   ],
+   "url": "https://www.jerusalem.muni.il/he/business/licenses/business-promotional-information/business-license/",
+   "proof": [
+    "https://www.jerusalem.muni.il/he/business/licenses/business-promotional-information/business-license/",
+    "הגשת בקשה נדרשת במקרים הבאים: עסק חדש"
+   ],
+   "fields": [
+    "Lease or ownership document",
+    "Accessibility form 8 or 34",
+    "Fire safety declaration",
+    "Sign licence or sign application",
+    "Registry certificate and company extract",
+    "Business plan set in one PDF"
+   ],
+   "who_may_file": "not found"
+  },
+  {
+   "id": "il-jlm-sign",
+   "where": "IL-JLM",
+   "place": "Jerusalem",
+   "level": "city",
+   "segs": [
+    "restaurant",
+    "retail"
+   ],
+   "needs": {
+    "sign": true
+   },
+   "method": "online",
+   "currency": "ILS",
+   "fee": null,
+   "form": "הגשת בקשה לרישיון שילוט (טופס בקשה מקוון לשלט)",
+   "title": [
+    "Shop sign licence in Jerusalem",
+    "耶路撒冷店铺招牌许可"
+   ],
+   "agency": [
+    "Jerusalem Municipality, Signage",
+    "耶路撒冷市招牌部门"
+   ],
+   "how": [
+    "Apply online with a photo of the place showing the sign, a drawing, the property owner's consent and an electrician's approval. An application with documents missing is not considered.",
+    "在线申请，附标明招牌位置的照片、图纸、业主同意书和电工合格证明。材料不全的申请不予受理。"
+   ],
+   "url": "https://www.jerusalem.muni.il/he/business/signageandadvertising/signboard-requestt/",
+   "proof": [
+    "https://www.jerusalem.muni.il/he/business/signageandadvertising/signboard-requestt/",
+    "בקשה אשר לא יצורפו אליה המסמכים הנדרשים לא תדון"
+   ],
+   "fields": [
+    "Photo of the location with the sign marked",
+    "תרשים השלט",
+    "הסכמת בעל או בעלת הנכס",
+    "אישור קונסטרוקטור או מהנדס (on request)",
+    "אישור בודק חשמל"
+   ],
+   "who_may_file": "not found"
+  }
+ ],
+ "left_out": [
+  {
+   "what": "Food manufacturing licence (Ministry of Health, רישיון ייצור) for the snack factory",
+   "why": "The ministry's pages (food-production, local-food-production-and-distribution) load by script only, the law's PDF refused the fetch, and the readable guide is a 2011 draft. No quote, so no entry; the factory does need this checked."
+  },
+  {
+   "what": "Registration of a foreign company with the Companies Registrar (חברת חוץ)",
+   "why": "The Justice Ministry page could not be read and the Companies Law PDFs cut off before section 346. The VAT route for a foreign company is covered."
+  },
+  {
+   "what": "Fire safety affidavit as its own filing",
+   "why": "The fire service pages load by script only; the document is listed under the city licences."
+  },
+  {
+   "what": "Packaging Law contract with a recognised body",
+   "why": "Only the recognition letter was readable and it was valid until 2026-11-30, so its present status is unknown."
+  },
+  {
+   "what": "Jerusalem licensing hub and four-steps pages",
+   "why": "They refused the fetch."
+  },
+  {
+   "what": "Tel Aviv shop sign",
+   "why": "Already in the library (il-tlv-sign)."
+  }
+ ]
+}
