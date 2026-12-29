@@ -17532,3 +17532,40 @@ Why: each language got its word for a phone, and only some got their words for "
 Fix: those words are in WORLD_PLAIN (src/contactWords.ts), and a curly apostrophe reads as a straight one. An owner's, a landlord's
 and a delivery's stay nobody's store.
 Rule: a word list for a language is tested with the label that language's own forms print, not with the bare noun.
+## 2026-12-28: "Joe's Pizza: renew the retail food license" was left to Joe (caught by the bug hunt)
+
+**What happened.** The renewal runway decided a reminder was a person's own certificate by finding any 's in its title beside "license", "card" or
+"certificate". So a shop called Joe's had its license "renewed by Joe", with Odelia offering to text Joe about it, and Ohio's vendor's license, a furniture
+dealer's license and "Columbus's business license" went to "the holder" and to "Columbus". Turned round, José's, Marco’s (a phone's apostrophe),
+Carlos' and 王芳's cards were the business's, and "Marco Diaz's" was held by "Diaz", twice on the page. The monitor never asked at all: it started a job
+to file a person's food handler card with the agency.
+
+Beside it, a business that starts from "I already have stores" keeps each license on its store and as a reminder (src/plan/existing.ts toPlan). Nothing
+knew they were one license: it was listed twice, told twice, and had two renewal jobs. And one store's license report listed another store's reminders,
+since a reminder on no application read as the whole business's.
+
+**The cause.** A mark of grammar read as a fact about who holds the paper, in the one spelling its author pictured; and a title that names its store read
+by nobody but the person looking at it.
+
+**The guards.** `reminderAbout` (src/reminderAbout.ts) reads the store, the license and the holder from a reminder's title, once, for the runway, Ideas,
+the morning head start and the monitor. `npm run test:incumbents`, "the business's, so Odelia renews it", "theirs to renew, by their whole name", "each
+store's license is one line", "never lists another store's renewal"; supabase/functions/monitor/renewals_test.ts, "one job and one alert, not two".
+
+**Rule.** Who a paper belongs to is read from the paper and the names on record, never from an apostrophe. And where one thing is written in two places,
+whatever starts work from them asks first whether they are the same thing.
+
+**Caught on the way out.** The monitor's shared part of its two alerts was an object of its own, so its `kind: "renewal"` was any string to the type
+checker, and CI's functions job stopped the push. The hunt had run the monitor's tests under node, which drops types without reading them. A change
+under supabase/functions isn't checked until `deno check` has read it: where deno can't run, CI's functions job runs on the branch before main.
+
+## 2026-12-29: main failed its own checks a day after passing them, with nothing changed (found while shipping the renewal fix)
+
+**What happened.** The home page's sample report passed `npm run test:seo` on December 27, the day it was made, and failed from the 28th: "the report on
+the landing page is older than the app's". No push had touched the report. The next push to main would have gone red and held every deploy.
+
+**The cause.** `scripts/report-pages.mjs` pins the day the report is read on (November 12), but the sample shop it reads counts its own dates from
+today (`daysFromNow` in src/time.ts), so five of its dates moved each midnight and the fingerprint with them.
+
+**The guard.** The script reads the sample with its clock at noon on the day the report was made, both when it makes the report and when it checks it.
+
+**Rule.** A fingerprint is only of what is fixed: before one is written down, make it again with the clock a day and a year on, and it must be the same.

@@ -2,6 +2,7 @@ import { fmtDay } from "./time";
 import { B, type Bi } from "./bi";
 import { renewalInHand } from "./renewal";
 import { heldBy } from "./closedHold";
+import { reminderAbout } from "./reminderAbout";
 import type { Application, CheckItem, MemoryBook, Workspace } from "./model";
 import { agencyEmail } from "./security/registry";
 import { personContact, staffDue } from "./staffClock";
@@ -218,6 +219,7 @@ export function morning(w: Workspace, today: string, o: { contacts: Contact[]; c
     if (d.kind !== "renewal") continue;
     const days = dayNum(d.date) - t0;
     if (days > PREP_FROM || days < PREP_TO) continue;
+    if (!d.app && reminderAbout(d.title, w.stores, w.business).person) continue;   // a person's own certificate: theirs to renew
     if (renewalInHand(w.apps, d.app, d.date)) continue;   // filed or approved already: nothing to get ahead of
     if (heldBy(w.stores, { app: d.app })) continue;        // its store's app says it closed: held until the owner answers
     const app = d.app ? w.apps.find(x => x.id === d.app) : undefined;
