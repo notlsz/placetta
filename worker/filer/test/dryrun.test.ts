@@ -25,7 +25,7 @@ const NAMES: Record<string, string> = {
   "etaxstatement.sfgov.org": "Foggy Pearl Milk Tea LLC", "sjpermits.org": "Silicon Spice Noodle Bar LLC",
   "myhealthdepartment.com": "Happy Hen Hot Pot LLC", "aca-prod.accela.com": "Copper Kettle Congee LLC",
   "county-taxes.net": "Sunshine Scallion Pancake LLC", "denvergov.org": "Mile High Mooncake Co. LLC",
-  "abc.austintexas.gov": "Lone Star Lychee Lounge LLC", "bsd.sos.mo.gov": "Show-Me Soup Dumpling Co. LLC",
+  "abc.austintexas.gov": "Lone Star Lychee Lounge LLC", "bsd.sos.mo.gov": "Show-Me Soup Dumpling Co. LLC", "www.access.fda.gov": "Lucky Lotus Noodle Works LLC",
 };
 const b = (s: string) => ({ en: s, zh: s });
 const norm = (s: string) => s.replace(/\s*\*\s*$/, "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -203,9 +203,12 @@ for (const m of mocks) {
       assert.equal((r as { kind?: string }).kind, "submitted", `${m.host} reaches its receipt: ${last.slice(-3).join(" | ")}`);
       assert.equal(w.sent(), 1, "submitted once");
       const signIn = m.pages.some((pg) => /type="password"/.test(pg.html));
-      assert.deepEqual([...new Set(handed)].sort(), [...(signIn ? ["account"] : []), "declaration", "payment", "secret_number"], `${m.host} hands back only the applicant's steps: ${handed}`);
+      // what is theirs on this portal, read from its copy: a passport line, a fee page, and each page that asks for a declaration
+      const passport = m.pages.some((pg) => PASSPORT_NO.test(pg.html)), fee = steps.some((s) => s.do === "pay");
+      const declared = pb.declares ? steps.filter((s, k) => pb.declares!.some((w) => norm(m.pages[k].title).includes(norm(w)))).length : 1;
+      assert.deepEqual([...new Set(handed)].sort(), [...(signIn ? ["account"] : []), "declaration", ...(fee ? ["payment"] : []), ...(passport ? ["secret_number"] : [])], `${m.host} hands back only the applicant's steps: ${handed}`);
       assert.ok(!store.f.agent_log.some((e) => e.kind === "fill_login" || /Signed in|Filled (the )?password/i.test(e.en)), "Odelia never signed in to the applicant's own account");
-      assert.ok(store.typed >= 1 && store.declared === 1, "the applicant typed the passport number and ticked the declaration");
+      assert.ok((!passport || store.typed >= 1) && store.declared === declared, `the applicant typed what is theirs and ticked each declaration (${store.declared} of ${declared})`);
       assert.ok(!store.f.agent_log.some((e) => e.kind === "fill" && PASSPORT_NO.test(e.en)), "Odelia never filled the passport number");
     }
   });

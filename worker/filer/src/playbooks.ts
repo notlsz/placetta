@@ -19,8 +19,9 @@
 // The steps guide the model, which still picks one action at a time. What the code enforces whatever the model does:
 // only approved values are typed (guards.ts), the final-submit guard runs before every button in `final`, and every
 // page named in `pay` goes to the person, who pays the agency's fee themselves.
-import type { PageState } from "./guards.ts";
+import { declarationLines, type Control, type PageState } from "./guards.ts";
 import type { Probe } from "./probe.ts";
+import { FEDERAL_PLAYBOOKS } from "./federalPlaybooks.ts";
 import { FORMATION_PLAYBOOKS } from "./formationPlaybooks.ts";
 import { VISA_PLAYBOOKS } from "./visaPlaybooks.ts";
 
@@ -42,6 +43,9 @@ export type Playbook = {
   /** The person filing is the applicant, who makes the form's declarations themselves (a visa portal's "I declare the
       information is true"): Odelia never ticks one, she hands the page back for it (run.ts stopOf). */
   applicant?: true;
+  /** With applicant: the pages, by words in their heading, whose every check box is the person's own statement even when it
+      doesn't open with "I declare" (FDA's inspection statement: "FDA will be permitted to inspect the facility ..."). */
+  declares?: string[];
   forms: Record<string, FormSteps>;                       // official form id → its steps
   final: Final[];
   /** Buttons the guide shows only opening the next form, on the page it names ("Schedule Inspection" on AB+C's My
@@ -664,7 +668,7 @@ export const US_PLAYBOOKS: Playbook[] = [
   },
 ];
 /** Every portal playbook: the US agencies above, then the online visa portals (src/visaPlaybooks.ts). */
-export const PLAYBOOKS: Playbook[] = [...US_PLAYBOOKS, ...VISA_PLAYBOOKS, ...FORMATION_PLAYBOOKS];
+export const PLAYBOOKS: Playbook[] = [...US_PLAYBOOKS, ...VISA_PLAYBOOKS, ...FORMATION_PLAYBOOKS, ...FEDERAL_PLAYBOOKS];
 
 const norm =(s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
 const headings = (s: PageState) => [s.title, ...s.headings].map(norm).join(" | ");
@@ -738,6 +742,14 @@ export function navProblems(p: Playbook): string[] {
     if (p.pay.some((w) => norm(n.page).includes(norm(w)) || norm(w).includes(norm(n.page)))) out.push(`${p.host}: "${n.page}" is also a fee page`);
   }
   return out;
+}
+
+/** The check boxes on this page that are the person's own statement: the ones that say so in their own words (guards.ts), and
+ *  every one on a page the guide names as a statement. Odelia never ticks one. */
+export function theirBoxes(p: Playbook | undefined, s: PageState): Control[] {
+  const said = declarationLines(s);
+  if (!p?.declares?.some((w) => headings(s).includes(norm(w)))) return said;
+  return s.controls.filter((c) => c.type === "checkbox");
 }
 
 /** This page is where the agency takes its fee: the person pays it. */

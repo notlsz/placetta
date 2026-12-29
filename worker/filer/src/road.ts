@@ -61,7 +61,7 @@ export async function readsOnly(page: Page, onRefused: (what: string) => void): 
   await ctx.routeWebSocket(/.*/, (w) => { onRefused("web socket"); void w.close(); });
 }
 
-class Memory implements Store {
+export class Memory implements Store {
   f: Filing; constructor(f: Filing) { this.f = f; }
   async claim() { return null; }
   async reload() { return { ...this.f }; }

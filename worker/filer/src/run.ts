@@ -13,7 +13,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Browser, Locator, Page } from "playwright-core";
-import { heldBy, APPLICANT_SIGNIN_MSG, confirmPattern, declarationLines, DECLARATION_MSG, einFillOk, passportDetail, fieldFor, humanCheck, inertScriptLink, secretControl, isFinal, mustStop, noChoice, onPage, OPT_OUT_LOG, optOutQuestion, paymentControl, onPortal, optionFor, reviewMismatch, staffMay, stopBesidesCard, stopLinesFilled, type From, type PageState } from "./guards.ts";
+import { heldBy, APPLICANT_SIGNIN_MSG, confirmPattern, DECLARATION_MSG, einFillOk, passportDetail, fieldFor, humanCheck, inertScriptLink, secretControl, isFinal, mustStop, noChoice, onPage, OPT_OUT_LOG, optOutQuestion, paymentControl, onPortal, optionFor, reviewMismatch, staffMay, stopBesidesCard, stopLinesFilled, type From, type PageState } from "./guards.ts";
 import { typedCheck } from "./checks.ts";
 import { dateOrder, dateIn, composedFields, composedValue, dateOf, deriveValue, derivedOption, partsCover, type Derived, type Part } from "./derive.ts";
 import { type Model, TOOLS } from "./model.ts";
@@ -26,7 +26,7 @@ import { acting, chooseDrawn, chooseShown, clearCover, during, focusAt, pickDay,
 import type { Signer } from "./signed.ts";
 import { spotOf, type Spot } from "./spot.ts";
 import { around, canvasShare, needsEyes, onCanvas, picture, type Picture, showsPrivate, spotRefusal } from "./sight.ts";
-import { finalOn, type FormSteps, guideLines, navOn, pageOutline, payOn, type Playbook } from "./playbooks.ts";
+import { finalOn, type FormSteps, guideLines, navOn, pageOutline, payOn, type Playbook, theirBoxes } from "./playbooks.ts";
 import { analogLines, type Analog, type Want } from "./nearest.ts";
 import { caseOf, knownLines, leaks } from "./cases.ts";
 import { answeredBy, asks, forEveryone, goOf, lay, leftOn, type Lexicon, movedOn, remold, type Sheet, sheetFor, sheetsOf, sight, whichLine } from "./mold.ts";
@@ -979,7 +979,7 @@ export class Worker {
       return { ok: true };
     }
     if (a.action === "check") {
-      if (ctx.pb?.playbook.applicant && a.on && control && declarationLines(st).includes(control)) {
+      if (ctx.pb?.playbook.applicant && a.on && control && theirBoxes(ctx.pb.playbook, st).includes(control)) {
         ctx.f = await this.c.store.step(ctx.f, log("Didn't tick the applicant's declaration: only they make it", "未勾选申请人声明：只能由申请人本人勾选", "refused"));
         return { end: await this.handBack(ctx, "declaration", DECLARATION_MSG) };
       }
@@ -1499,7 +1499,7 @@ export class Worker {
     if (reason === "payment") return moved && stop?.reason !== "payment" && !payOn(ctx.pb?.playbook, st);
     if (reason === "captcha") return stop?.reason !== "captcha" || await this.answered(ctx, st);
     if (reason === "code" || reason === "secret_number") return stop?.reason !== reason || stopLinesFilled(reason, st, ctx.f.payload);
-    if (reason === "declaration") return moved || declarationLines(st).every((c) => c.checked);
+    if (reason === "declaration") return moved || theirBoxes(ctx.pb?.playbook, st).every((c) => c.checked);
     return moved && stop?.reason !== reason;
   }
   /** The stop the person just finished, on the same page: let it pass once what they did is there. */
@@ -1507,7 +1507,7 @@ export class Worker {
     if (stop.reason === "captcha" && await this.passedItself(ctx, st)) return true;
     if (!ctx.waive || ctx.waive.reason !== stop.reason || ctx.waive.at !== `${urlKey(st.url)}|${headingOf(st)}`) return false;
     if (stop.reason === "captcha") return await this.answered(ctx, st);
-    if (stop.reason === "declaration") return declarationLines(st).every((c) => c.checked);
+    if (stop.reason === "declaration") return theirBoxes(ctx.pb?.playbook, st).every((c) => c.checked);
     return (stop.reason === "code" || stop.reason === "secret_number") && stopLinesFilled(stop.reason, st, ctx.f.payload);
   }
   /** A check for people on a page with boxes still to fill: she fills them first and calls the person when only the check is
@@ -1573,7 +1573,7 @@ export class Worker {
     // the applicant's own account: they sign in themselves (Playbook.applicant; accountGate is skipped for them)
     if (st.controls.some((c) => c.type === "password" && !c.value)) return { reason: "account", ...APPLICANT_SIGNIN_MSG };
     // an applicant's own declaration, not yet ticked: theirs to make
-    return declarationLines(st).some((c) => !c.checked) ? { reason: "declaration", ...DECLARATION_MSG } : null;
+    return theirBoxes(ctx.pb.playbook, st).some((c) => !c.checked) ? { reason: "declaration", ...DECLARATION_MSG } : null;
   }
 
   /** Before anything opens: whose account the site's is. A person's own identity is handed back with the reason; a site

@@ -1,0 +1,67 @@
+# The rehearsal fleet (docs/REHEARSALS.md): Odelia's real worker on every filing's own official page and every official PDF,
+# as far as it goes without sending, paying, signing in or making an account. Every request that isn't a plain read is
+# refused inside the browser, a page closed to robots or asking for a person is left and recorded, and one machine asks one
+# agency at a time. On main it only measures and keeps the run's files; on the branch that builds from it, the results are
+# committed there. Every action is pinned to a full commit SHA (the tag it was taken from is in the comment).
+name: Rehearsal fleet
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 6"   # Saturdays, 05:17 UTC
+  push:
+    branches: [claude/odelia-worldwide-coverage-z4y92c]
+    paths: [worker/filer/bench/fleet.txt]
+concurrency:
+  group: rehearse-${{ github.ref }}
+  cancel-in-progress: true
+permissions: { contents: read }
+jobs:
+  drive:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix: { shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm ci --prefix worker/filer
+      - name: Chromium
+        working-directory: worker/filer
+        run: |
+          node node_modules/playwright-core/cli.js install --with-deps chromium
+          echo "CHROMIUM_PATH=$(node -e "console.log(require('playwright-core').chromium.executablePath())")" >> "$GITHUB_ENV"
+      - run: npm run -s rehearse:list -- /tmp/list.json
+      - name: Drive every page, send nothing
+        working-directory: worker/filer
+        run: node --experimental-strip-types src/rehearse.ts --list /tmp/list.json --out /tmp/out --shard ${{ matrix.shard }}/12 --minutes 38
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with: { name: "rehearse-${{ matrix.shard }}", path: /tmp/out, retention-days: 30, if-no-files-found: ignore }
+  write:
+    needs: drive
+    if: always()
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 40
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { pattern: "rehearse-*", path: /tmp/run, merge-multiple: true }
+      - run: npm run -s rehearse:list -- /tmp/list.json
+      - name: Fill every official PDF
+        run: npm run -s rehearse:paper -- /tmp/list.json /tmp/run /tmp/run/rehearse-*.json
+      - run: npm run -s rehearse:write -- /tmp/run
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: { name: fleet, path: "/tmp/run\nsrc/coverage/rehearsed.json\nworker/filer/bench/misses.json", retention-days: 60 }
+      - name: Keep the results on the branch that asked
+        if: github.event_name == 'push' && github.ref == 'refs/heads/claude/odelia-worldwide-coverage-z4y92c'
+        run: |
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add src/coverage/rehearsed.json worker/filer/bench/misses.json worker/filer/bench/exam.json
+          git commit -qm "Rehearsal fleet: results of $(date -u +%F)" || exit 0
+          git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"

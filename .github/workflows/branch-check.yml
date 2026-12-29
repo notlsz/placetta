@@ -1,0 +1,67 @@
+# Only while claude/odelia-worldwide-coverage-z4y92c is being built (removed before it merges): regenerates what the library
+# writes and runs the checks a change to the forms and the portal worker touches, saying each failure on the run itself.
+name: Branch check
+on:
+  push:
+    branches: [claude/odelia-worldwide-coverage-z4y92c]
+    paths-ignore: [worker/filer/bench/**, src/coverage/rehearsed.json]
+concurrency: { group: "branch-check", cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  write:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Regenerate
+        run: |
+          say() { n="$1"; shift; if ! "$@" > /tmp/o 2>&1; then echo "::error title=$n::$(tail -c 3500 /tmp/o | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; fi; }
+          say library npm run -s library:write
+          say beam bash -c "npm run beam && npm run site:check && npm run guides:build"
+      - name: Commit it
+        run: |
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add -A docs src scripts && git commit -qm "Library documents regenerated" || exit 0
+          git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        what:
+          - "npx tsc -b"
+          - "npm run test:agent"
+          - "npm run test:prevention"
+          - "npm run build:agent && deno test -A supabase/functions/file"
+          - "npm run test:new-forms"
+          - "npm run test:accuracy && npm run test:registry && npm run test:lessons"
+          - "npm run typecheck --prefix worker/filer"
+          - "cd worker/filer && npm test"
+          - "cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium && node test-files.mjs --test-timeout=180000 test/replay.test.ts test/dryrun.test.ts test/filer.test.ts test/road.test.ts"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        if: contains(matrix.what, 'deno')
+        with: { deno-version: v2.x }
+      - run: npm ci && npm ci --prefix worker/filer
+      - name: Run it
+        env: { WHAT: "${{ matrix.what }}" }
+        run: |
+          set +e
+          bash -c "$WHAT" > /tmp/o 2>&1; s=$?
+          tail -80 /tmp/o
+          if [ $s -ne 0 ]; then
+            grep -nE "FAIL|not ok|Error|error TS|✖|AssertionError|expected|actual|FAILED" /tmp/o | head -60 | cut -c1-400 > /tmp/e
+            esc() { sed 's/%/%25/g; s/\r/%0D/g' | sed ':a;N;$!ba;s/\n/%0A/g'; }
+            echo "::error title=what failed::$(head -c 3500 /tmp/e | esc)"
+            echo "::error title=more::$(tail -c +3501 /tmp/e | head -c 3500 | esc)"
+            echo "::error title=the end::$(tail -c 3500 /tmp/o | esc)"
+          fi
+          exit $s

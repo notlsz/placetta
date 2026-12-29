@@ -395,12 +395,16 @@ export const DEST: Record<string, Dest> = {
     source: "https://dos.ny.gov/limited-liability-company-articles-organization",
   },
   "fda-ffr": {
-    // FDA Industry Systems at www.access.fda.gov, "created to facilitate making submissions to FDA, including registrations"
-    portal: "www.access.fda.gov",
+    // FDA Industry Systems at www.access.fda.gov, "created to facilitate making submissions to FDA, including registrations".
+    // 21 CFR 1.225(c): "If you are the owner, operator, or agent in charge of a facility, you may authorize an individual to
+    // register your facility on your behalf." The FDA account, the inspection statement and the certification stay the
+    // owner's (worker/filer/src/playbooks.ts, applicant); a renewal is on the same account, October 1 to December 31.
+    portal: "www.access.fda.gov", portalUrl: "https://www.access.fda.gov/",
     signature: "none",
-    payment: "none",
-    checked: "2026-10-13",
+    payment: "none", onBehalf: "allowed",
+    checked: "2026-12-29",
     source: "https://www.fda.gov/food/registration-food-facilities",
+    also: ["https://www.law.cornell.edu/cfr/text/21/1.225", "https://www.fda.gov/media/166887/download"],
   },
 
   // ---- Read from the agencies' own pages on 2026-10-18 for the 33 metros, their states and the federal forms. ----
