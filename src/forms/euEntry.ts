@@ -20,6 +20,8 @@ export type EuEntry = {
   /** [the page read, the sentence that states the renewal rule, the day it was read]: as OfficialForm.renewsProof */
   renewsProof?: readonly [string, string, string];
   info?: string;
+  /** what the application asks for, read on the agency's own page with the rest of the entry: [id, English, Chinese] */
+  lines?: (readonly [string, string, string])[];
   /** places inside `where` where a local entry replaces this one (Paris's Préfecture de police for the mairie) */
   except?: string[];
   /** internal only, never shown or cited: a secondary source that named the filing when no official page could be read */
@@ -31,7 +33,7 @@ export function E(o: EuEntry): OfficialForm {
     id: o.id, form: o.form, title: b(o.title), agency: b(o.agency), level: o.level, where: o.where, segments: o.segs ?? ALL,
     ...(o.needs ? { needs: o.needs } : {}), ...(o.anyOf ? { anyOf: o.anyOf } : {}), ...(o.unless ? { unless: o.unless } : {}), method: o.method, how: b(o.how), url: o.url, info,
     fee: o.fee === undefined ? null : o.fee, currency: o.cur, ...(o.feeNote ? { feeNote: b(o.feeNote) } : {}), ...(o.takes ? { takes: b(o.takes) } : {}),
-    ...(o.renews ? { renews: b(o.renews) } : {}), fields: [], ...(o.foreign ? { foreign: b(o.foreign) } : {}), ...(o.specialist ? { specialist: b(o.specialist) } : {}),
+    ...(o.renews ? { renews: b(o.renews) } : {}), fields: (o.lines ?? []).map(([id, en, zh]) => ({ id, line: "", label: B(en, zh) })), ...(o.foreign ? { foreign: b(o.foreign) } : {}), ...(o.specialist ? { specialist: b(o.specialist) } : {}),
     ...(o.plain ? { plain: b(o.plain) } : {}), ...(o.except ? { except: o.except } : {}), ...(o.lead ? { lead: o.lead } : {}), checked: o.proof ? "page" : "known", order: o.order,
     ...(o.proof ? { proof: { read: o.proof[0], quote: o.proof[1], checked: READ_EU, ...(o.proof[2] ? { en: o.proof[2] } : {}) } } : {}),
     ...(o.renewsProof ? { renewsProof: { read: o.renewsProof[0], quote: o.renewsProof[1], checked: o.renewsProof[2] } } : {}),
