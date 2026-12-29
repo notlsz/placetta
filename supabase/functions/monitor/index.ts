@@ -147,7 +147,7 @@ export function deadlineUpdates(ws: string, list: unknown, today: string, apps?:
       const about = d.app ? undefined : reminderAbout(title, stores, business);
       if (about && onStore(about, d.date, stores)) continue;
       if (about?.person) {
-        const who = about.person.name, at = n >= 0 ? bucket(n, RENEWAL_ALERTS) : undefined, row = { workspace_id: ws, kind: "renewal", app_id: null };
+        const who = about.person.name, at = n >= 0 ? bucket(n, RENEWAL_ALERTS) : undefined, row = { workspace_id: ws, kind: "renewal" as const, app_id: null };
         const says = (when: Bi, w: Bi): Bi => ({ en: `${when.en} ${w.en}`, zh: `${when.zh}${w.zh}` });
         if (at !== undefined) out.push({ ...row, dedupe: `renewal:${d.id}:${d.date}:${at}`, title: { en: `${title.en}: ${when(n, "expires", "到期").en}`, zh: `${title.zh}：${when(n, "expires", "到期").zh}` },
           body: says({ en: `Expires ${d.date}.`, zh: `${d.date} 到期。` }, theirsToRenew(who)) });
