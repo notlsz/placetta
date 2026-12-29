@@ -17727,3 +17727,42 @@ for it, on every run. That evening one of the seven took half a minute to answer
 **The fix.** The test's browser answers every address outside the machine with an empty page (`worker/filer/test/checks.test.ts`). Nothing in it reads what is inside a frame. It takes 0.7 seconds now where it took five.
 
 **Rule.** A test asks nothing of the internet unless that is what it tests, and one that says so in its first lines proves it: with everything outside the machine cut off, it still passes.
+
+## 2026-12-28: 850 lines of the site stood in another language than the reader's (live since the languages were first filled in on 2026-12-10)
+
+**What happened.** Denmark read half the terms in German and 69 lines in Russian, Sweden a visa's name in Spanish, the Netherlands the filing authorization in Polish, Swahili had Vietnamese in it, and Bengali and Kannada a hundred and forty lines
+in plain English. Dutch said "u" in four lines of five and "je" in the fifth; the Spanish ones went from "tú" to "usted" and back.
+
+**Why.** Every line is asked for by the language's name, many lines at a time, and now and then the model goes over into another language in the middle of an answer and stays there. What came back was checked for its script, its numbers, its
+names and its length. German has the same script as Danish. Nobody had said which "you" a language uses, so each answer chose.
+
+**The fix.** `supabase/functions/_shared/tongues.ts`: a line is held to the small words of its own language against those of sixteen others, to the letters it writes with, and to how the site speaks to its reader there. One that fails counts as
+not translated, so the page shows the English until the line is made again, and the next run of Languages makes it. The request says "never go over into another language" and names the form of address. The rule was held to all
+227,687 lines before it was let near one: 850 fail it, read one by one, and the right ones an earlier try refused are in `scripts/i18n-tongues.json` beside the wrong ones.
+
+**Rules.**
+- What a model writes is checked for the thing that was asked first of all: here, the language.
+- A check on text that is already kept is first run over everything there is, and what it refuses is read, before it decides what a page shows.
+- How a language addresses its reader is decided once, written down, and asked for in every request.
+
+## 2026-12-28: seven languages were handed out with up to 1,400 lines missing (live since 2026-12-10)
+
+**What happened.** The same list of Danish asked for twice came back with 6,221 lines, then 5,709, of 7,167. Amharic, Arabic, Bengali, Bhojpuri, Dutch and Greek lost lines too, others each time. A page in one of them showed English first, and asked a second
+time for what it already had.
+
+**Why.** The database hands out 1,000 rows at a time, and the pages were asked for by their place: rows 1 to 1,000, then 1,001 to 2,000. No order was named, so each page was cut from the list in whatever order the database found quickest that time, and that changes from one page to the
+next: some rows came twice, and as many never came.
+
+**The fix.** `everyRow` (`_shared/ui_i18n.ts`): each page is asked for by the last key read, in the keys' order, in sixteen strands side by side. All of them, each once, in one round trip where it took eight.
+
+**Rule.** A list read in pages names its order, by something no two rows share (`npm run test:lessons` finds a `.range(` without an `.order(`).
+
+## 2026-12-28: a long word lay on the word beside it (the list's four names, on a phone in eight languages)
+
+**What happened.** Over the list's columns, 36 points wide on a phone, stand four names: Odelia, You, Agency, On the wall. "Myndighet" lay on "På väggen", "Ведомство" on "На стене".
+
+**Why.** The columns were drawn for the English words. The tests of a longer language made every line longer by adding words, which wrap; one long word doesn't.
+
+**The fix.** The four are one size, as large as the widest word lets them be, and where a word is too long for that, the one who wrote it says where it breaks: a soft hyphen in `scripts/i18n-own` ("Myndig­het"). Checked in sixteen languages at six widths with the words the site shows.
+
+**Rule.** A label in a fixed column is tested with the longest single word of the thirty-three languages, not with a longer sentence.

@@ -746,7 +746,7 @@ Deno.serve(async (req) => {
   const states = new Map<string, { deadlines?: unknown; stores?: unknown } | null>();
   const inspectionTasks: ReturnType<typeof inspectionWork>["tasks"] = [];
   for (let from = 0; ; from += 500) {
-    const { data: rows, error } = await admin.from("workspaces").select("id, name, state").order("created_at").range(from, from + 499);
+    const { data: rows, error } = await admin.from("workspaces").select("id, name, state").order("created_at").order("id").range(from, from + 499);
     if (error) return json(500, { error: "workspaces: " + error.code });
     for (const w of rows ?? []) {
       names.set(w.id, String(w.name ?? "Your business"));
@@ -1472,7 +1472,7 @@ function pickupStarter(key: string, cap = 5): Start {
 async function sentinelSweep(): Promise<{ ok: true; workspaces: number; findings: number; errors: number; cleared: number; told: number; failed: number }> {
   const at = new Date().toISOString(), out = { ok: true as const, workspaces: 0, findings: 0, errors: 0, cleared: 0, told: 0, failed: 0 };
   for (let from = 0; ; from += 500) {
-    const { data: rows, error } = await admin.from("workspaces").select("id, name, state").order("created_at").range(from, from + 499);
+    const { data: rows, error } = await admin.from("workspaces").select("id, name, state").order("created_at").order("id").range(from, from + 499);
     if (error) throw new Error("workspaces: " + error.code);
     for (const r of rows ?? []) {
       try {

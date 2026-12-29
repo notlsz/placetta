@@ -6436,6 +6436,16 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   forEvery("greys: every ink the app writes in stands 4.5 to 1 or better on every ground it writes on, by day and by night", pairs, ([t, ink, g, a, b]) => (!!a && !!b && apart(a, b) >= 4.5) || `${t}: ${ink} on ${g} is ${a && b ? apart(a, b).toFixed(2) : "missing"}`);
 }
 
+/* 2026-12-28: a language's lines were read from the database in pages of 1,000 with no order named, so a page could hold rows of the one before it:
+   seven of the 33 languages were handed out with up to 1,400 lines missing, others each time. */
+{
+  const under = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(`${d}/${e.name}`) : /\.ts$/.test(e.name) && !/_test\.ts$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  const pages = (f: string, code: string) => [...code.matchAll(/\.range\(/g)].map(m => { const from = Math.max(code.lastIndexOf(";", m.index), code.lastIndexOf(".from(", m.index)); return [f, code.slice(from, m.index)] as const; }).filter(([, q]) => /\.select\(/.test(q));
+  const all = under("supabase/functions").flatMap(f => pages(f, readFileSync(f, "utf8")));
+  forEvery("pages: a list read in pages names its order, to the last row (by its id or its key)", all, ([f, q]) => /\.order\("(?:id|key)"\)\s*$/.test(q) || `${f}: ${q.replace(/\s+/g, " ").slice(0, 160)}`);
+  forEvery("pages: and one that names none, or only a time two rows can share, is caught", ['x.from("t").select("key").eq("lang", l).range(0, 999);', 'x.from("t").select("id").order("created_at").range(0, 999);'], c => !/\.order\("(?:id|key)"\)\s*$/.test(pages("", c)[0]?.[1] ?? 'order("id")') || "let through");
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

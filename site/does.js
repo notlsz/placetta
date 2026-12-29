@@ -71,8 +71,11 @@
       const n = Math.round(t); put(day, fmt(n, true)); slide.style.setProperty("--p", t / LAST * 100 + "%"); if (document.activeElement !== slide || play) slide.value = n; slide.setAttribute("aria-valuetext", fmt(n, true));
       put(say, hant(told > performance.now() ? w.say[2] : need ? w.say[0] : t > 351 ? w.say[3] : w.say[1])); box.classList.toggle("ask", !!need);
     }
-    /** Every row is as tall as the tallest thing it will say in the year, and the line below the list as well, so nothing grows while the year runs and the page under it stays still. */
-    let tall = 0, foot = 0; const fit = () => {
+    /** Every row is as tall as the tallest thing it will say in the year, and the line below the list as well, so nothing grows while the year runs and the page under it stays still.
+     *  The four names over the columns are one size: as it is, or as large as the longest word lets them be in a column of 36 to 50 points ("Myndighet" lay on "På väggen").
+     *  A word goes over two lines where the one who wrote it put a soft hyphen (scripts/i18n-own). */
+    let tall = 0, foot = 0; const names = $$(".ldg-who b"), fit = () => {
+      for (const e of names) e.style.cssText = "width:min-content"; const over = Math.max(...names.map(e => e.offsetWidth / (e.parentNode.offsetWidth - .5))), px = parseFloat(getComputedStyle(names[0]).fontSize); for (const e of names) e.style.cssText = over > 1 ? `font-size:${Math.max(8, Math.floor(px / over * 10) / 10)}px` : "";
       const w = W(); let h = 0, f = 0; box.classList.remove("ask"); put(day, fmt(361, true));
       for (let k = 0; k < 5; k++) { for (const r of rows) { put(r.nx, hant(w.next[Math.min(k, 3)])); put(r.on, k < 3 ? "" : fmt(r.due, k - 3, k - 3)); } put(say, hant(w.say[k % 4])); for (const r of rows) h = Math.max(h, r.tx.offsetHeight); f = Math.max(f, say.offsetHeight); }
       draw(); if (h !== tall) box.style.setProperty("--tall", (tall = h) + "px"); if (f !== foot) box.style.setProperty("--foot", (foot = f) + "px");
@@ -99,7 +102,7 @@
     const tabs = $$("[data-st]"); tabs.forEach(b => b.addEventListener("click", () => { tabs.forEach(x => x.setAttribute("aria-pressed", String(x === b))); for (const r of rows) r.el.classList.toggle("dim", b.dataset.st !== "" && +b.dataset.st !== r.store); track("ledger_store", { n: b.dataset.st || "all" }); }));
     sight(box, on => { seen = on; if (on) go(); else { cancelAnimationFrame(frame); frame = 0; } });
     if (!RM.matches) set(true); else set(false);
-    draw(); return { words() { const w = W(); tabs.forEach(b => put(b, hant(b.dataset.st === "" ? w.all : w.s[+b.dataset.st]))); slide.setAttribute("aria-label", hant(w.year)); set(play); $$("[data-m]").forEach(e => put(e, new Date(Date.UTC(NOW, +e.dataset.m, 1)).toLocaleDateString(html.lang || "en", { month: "short", timeZone: "UTC" }))); draw(); }, at(n) { set(false); want = t = n; for (const r of rows) r.ok = n - r.due > AT.ask; draw(); }, where: () => rows.map(r => ({ ...where(r, t), ok: r.ok, due: r.due })), day: () => t, playing: () => play && seen };
+    draw(); return { words() { const w = W(); tabs.forEach(b => put(b, hant(b.dataset.st === "" ? w.all : w.s[+b.dataset.st]))); slide.setAttribute("aria-label", hant(w.year)); set(play); $$("[data-m]").forEach(e => put(e, new Date(Date.UTC(NOW, +e.dataset.m, 1)).toLocaleDateString(html.lang || "en", { month: "short", timeZone: "UTC" }))); draw(); requestAnimationFrame(fit); }, at(n) { set(false); want = t = n; for (const r of rows) r.ok = n - r.due > AT.ask; draw(); }, where: () => rows.map(r => ({ ...where(r, t), ok: r.ok, due: r.due })), day: () => t, playing: () => play && seen };
   }
 
   /* =============================================================== 2. a report you can hand over */
