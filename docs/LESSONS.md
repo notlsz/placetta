@@ -17536,3 +17536,15 @@ whatever starts work from them asks first whether they are the same thing.
 **Caught on the way out.** The monitor's shared part of its two alerts was an object of its own, so its `kind: "renewal"` was any string to the type
 checker, and CI's functions job stopped the push. The hunt had run the monitor's tests under node, which drops types without reading them. A change
 under supabase/functions isn't checked until `deno check` has read it: where deno can't run, CI's functions job runs on the branch before main.
+
+## 2026-12-29: main failed its own checks a day after passing them, with nothing changed (found while shipping the renewal fix)
+
+**What happened.** The home page's sample report passed `npm run test:seo` on December 27, the day it was made, and failed from the 28th: "the report on
+the landing page is older than the app's". No push had touched the report. The next push to main would have gone red and held every deploy.
+
+**The cause.** `scripts/report-pages.mjs` pins the day the report is read on (November 12), but the sample shop it reads counts its own dates from
+today (`daysFromNow` in src/sample.ts), so two of its dates moved each midnight and the fingerprint with them.
+
+**The guard.** The script reads the sample with its clock at noon on the day the report was made, both when it makes the report and when it checks it.
+
+**Rule.** A fingerprint is only of what is fixed: before one is written down, make it again with the clock a day and a year on, and it must be the same.
