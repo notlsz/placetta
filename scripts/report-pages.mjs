@@ -22,7 +22,10 @@ for (const [k, d] of Object.entries(DOCS) as any) { const r = buildReport(JSON.p
 ${check ? "" : `const files = async (n: string) => new Uint8Array(readFileSync(${JSON.stringify(join(ROOT, "site/fonts/pdf") + "/")} + n)); writeFileSync(${JSON.stringify(tmp + "/")} + d.file, d.file.endsWith(".pdf") ? await reportPdf(r, d.lang, files) : xlsx(said[k], { title: r.business.en + ": license and permit report" }));`} }
 writeFileSync(${JSON.stringify(join(tmp, "said.json"))}, JSON.stringify(said));`);
 execFileSync(join(ROOT, "node_modules/.bin/esbuild"), [entry, "--bundle", "--platform=node", "--format=esm", `--outfile=${out}`, "--external:*.pdf?inline", "--external:thinking-orbs", "--external:pdfjs-dist", "--log-level=error"], { cwd: ROOT, stdio: "inherit" });
-try { execFileSync("node", [out], { cwd: ROOT, stdio: "inherit" }); } finally { rmSync(out, { force: true }); }
+// the sample shop's own dates count from today (src/sample.ts), so its clock stands at noon on the day the report was made: read by the real one, the
+// check failed on every day but that one (docs/LESSONS.md, 2026-12-29)
+const MADE = "2026-12-27T12:00:00Z", CLOCK = `data:text/javascript,${encodeURIComponent(`const D = Date; globalThis.Date = class extends D { constructor(...a) { a.length ? super(...a) : super("${MADE}"); } static now() { return D.parse("${MADE}"); } };`)}`;
+try { execFileSync("node", ["--import", CLOCK, out], { cwd: ROOT, stdio: "inherit" }); } finally { rmSync(out, { force: true }); }
 const said = readFileSync(join(tmp, "said.json"), "utf8"), from = createHash("sha256").update(said + readFileSync(join(ROOT, "src/reportPdf.ts"), "utf8") + readFileSync(join(ROOT, "src/pdfDoc.ts"), "utf8")).digest("hex").slice(0, 16);
 if (check) {
   const log = existsSync(LOG) ? JSON.parse(readFileSync(LOG, "utf8")) : { pages: {} }; rmSync(tmp, { recursive: true, force: true });

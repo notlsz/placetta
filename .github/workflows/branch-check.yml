@@ -41,6 +41,20 @@ jobs:
           say seo bash -c "npm run -s guides && npm run -s seo"
       - name: Commit it
         run: bash scripts/keep-results.sh "Library documents, regenerated" $(git ls-files -m docs src scripts site; git ls-files -o --exclude-standard docs src scripts site)
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with: { go-version: stable, cache: false }
+      - run: go install -ldflags "-X github.com/zricethezav/gitleaks/v8/version.Version=v8.30.1" github.com/zricethezav/gitleaks/v8@v8.30.1
+      - name: This branch's own commits
+        run: |
+          "$(go env GOPATH)/bin/gitleaks" git --config .github/gitleaks.toml --redact --no-banner --max-target-megabytes 5 --report-format json --report-path /tmp/r.json --log-opts="origin/main..HEAD" . && s=0 || s=1
+          echo "::notice title=where::$(jq -r '.[]|[.RuleID,.File,.StartLine,.Commit[0:9]]|@tsv' /tmp/r.json | sort -u | head -60 | sed ':a;N;$!ba;s/\n/%0A/g')"
+          exit $s
   tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -55,6 +69,13 @@ jobs:
           - "npm run test:new-forms"
           - "npm run beam && npm run site:check && npm run guides:build && npm run test:accuracy && npm run test:registry && npm run test:lessons"
           - "npm run typecheck --prefix worker/filer"
+          - "bash scripts/run-each.sh test:late test:handover test:extreme test:bot test:presence test:bounty test:overhead test:turn test:home test:map test:road test:sectors test:leads test:fda test:notice test:docfill test:molds test:kind-asks"
+          - "bash scripts/run-each.sh test:lint test:finances test:places test:paid-walk test:records test:human test:speech test:next-path test:redteam test:redteam-agent test:reply-leak test:eval test:optimize test:learned test:plan test:world test:forms test:smart test:asks test:learn test:ideas"
+          - "npm run beam && npm run site:check && npm run guides:build && bash scripts/run-each.sh test:edges test:start test:visa-e2e test:banking test:entity-kinds test:live-bugs test:documents test:invariants test:risk test:sentinel test:flow test:channels test:markets test:seo test:minify test:fast test:host test:startup test:paid test:links && node scripts/filing-coverage.mjs --check && npx vite build && npm run test:leak"
+          - "npm run test:jurisdictions"
+          - "npm run beam && npm run site:check && npm run guides:build && (npm ci --prefix worker/filer && cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium) && bash scripts/run-each.sh test:crash test:snow test:globe test:tea test:where test:doors test:lit test:sign test:inspect test:logos test:who test:does test:orphans"
+          - "npm run beam && npm run site:check && npm run guides:build && (npm ci --prefix worker/filer && cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium) && bash scripts/run-each.sh test:visas test:locale-parts test:locale test:site-links test:renewal test:delaware test:plan-page test:licenses test:once test:once-page test:count-on"
+          - "npm run beam && npm run site:check && npm run guides:build && (npm ci --prefix worker/filer && cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium) && bash scripts/run-each.sh test:extension test:keyframes test:fill test:fill-gym test:touch test:invite"
           - "cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium && npm test"
           - "cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium && node test-files.mjs --test-timeout=180000 test/replay.test.ts test/dryrun.test.ts test/road.test.ts"
     steps:
@@ -72,7 +93,7 @@ jobs:
           bash -c "$WHAT" > /tmp/o 2>&1; s=$?
           tail -80 /tmp/o
           if [ $s -ne 0 ]; then
-            grep -nE "FAIL|^not ok|  error: |Error|error TS|✖|AssertionError|expected|actual|FAILED" /tmp/o | head -60 | cut -c1-400 > /tmp/e
+            grep -nE "^FAILED|FAIL|^not ok|  error: |Error|error TS|✖|AssertionError|expected|actual|FAILED" /tmp/o | head -60 | cut -c1-400 > /tmp/e
             esc() { sed 's/%/%25/g; s/\r/%0D/g' | sed ':a;N;$!ba;s/\n/%0A/g'; }
             echo "::error title=what failed::$(head -c 3500 /tmp/e | esc)"
             echo "::error title=more::$(tail -c +3501 /tmp/e | head -c 3500 | esc)"

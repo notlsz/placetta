@@ -1,6 +1,7 @@
 import { B, type Bi } from "./bi.ts";
 import type { Workspace } from "./model.ts";
 import { heldBy, heldWords } from "./closedHold.ts";
+import { reminderAbout } from "./reminderAbout.ts";
 
 /* The renewal runway: everything that renews in the next 90 days, firm licenses and people's certificates alike, in
    three lanes (30, 60 and 90 days out) plus what has lapsed. Harbor Compliance's License Manager shows "licensing
@@ -69,32 +70,36 @@ function nextStep(kind: RunwayItem["kind"], days: number, date: string, holder?:
 
 /** Everything renewing within 90 days of `today`, or lapsed within 90, soonest first. `store` keeps one store's lines
  *  and the business-wide ones (reminders not tied to another store's application). */
-export function runway(ws: Pick<Workspace, "deadlines" | "stores" | "apps">, today: string, o: { store?: string } = {}): RunwayItem[] {
+export function runway(ws: Pick<Workspace, "deadlines" | "stores" | "apps"> & { business?: Bi }, today: string, o: { store?: string } = {}): RunwayItem[] {
   const out: RunwayItem[] = [];
   const stores = ws.stores ?? [];
   const storeOf = (app?: string) => app ? stores.find(s => s.apps?.includes(app))?.id : undefined;
-  const seen = new Set<string>();
+  const seen = new Set<string>(), told = new Set<string>();
   for (const d of ws.deadlines ?? []) {
     if (d.kind !== "renewal" || !isDay(d.date)) continue;
     const days = between(today, d.date), lane = laneOf(days);
     if (lane === null) continue;
-    const st = storeOf(d.app);
+    // whose it is, from its own words when it hangs on no application (src/reminderAbout.ts)
+    const about = d.app && ws.apps.some(a => a.id === d.app) ? undefined : reminderAbout(d.title, stores, ws.business);
+    const st = storeOf(d.app) ?? about?.store?.id;
     if (o.store && st && st !== o.store) continue;
     const app = d.app ? ws.apps.find(a => a.id === d.app) : undefined;
     // a person's certificate reminder ("Renew Marco's food protection certificate") is the person's to renew
-    const person = /\b\w+'s\b/.test(d.title.en) && /certificat|card|licen[cs]e/i.test(d.title.en) && !app;
-    const key = (app ? "app:" + app.id : "t:" + permitName(d.title).en.toLowerCase()) + ":" + d.date;
+    const person = !!about?.person;
+    const key = (app ? "app:" + app.id : (about?.store ? about.store.id + ":" : "") + "t:" + permitName(d.title).en.toLowerCase()) + ":" + d.date;
     if (seen.has(key)) continue;
     seen.add(key);
-    const holder = person ? (() => { const m = /\b([A-Z][\w-]*)'s\b/.exec(d.title.en); return m ? { en: m[1], zh: m[1] } : undefined; })() : undefined;
+    const holder = person ? (about!.person!.name ? { en: about!.person!.name, zh: about!.person!.name } : undefined) : about?.store?.name;
+    // the store's own record of this license is this line, not a second one
+    if (st) told.add(`${st}:${(app?.name ?? about?.permit ?? d.title).en.toLowerCase()}:${d.date}`);
     const held = person ? undefined : heldBy(stores, { app: d.app });
-    out.push({ id: d.id, name: app?.name ?? permitName(d.title), agency: d.agency ?? app?.agency, date: d.date, days, lane, kind: person ? "person" : "license",
+    out.push({ id: d.id, name: app?.name ?? (about?.store ? about.permit : permitName(d.title)), agency: d.agency ?? app?.agency, date: d.date, days, lane, kind: person ? "person" : "license",
       app: d.app, store: st, holder, next: held ? heldWords(held) : nextStep(person ? "person" : "license", days, d.date, holder), ...(held ? { held } : {}) });
   }
   for (const s of stores) {
     if (o.store && s.id !== o.store) continue;
     for (const p of s.permits ?? []) {
-      if (!isDay(p.expires)) continue;
+      if (!isDay(p.expires) || told.has(`${s.id}:${p.name.en.toLowerCase()}:${p.expires}`)) continue;
       const days = between(today, p.expires);
       if (days > FAR) continue;
       const lane = laneOf(days);
@@ -111,7 +116,7 @@ export function runway(ws: Pick<Workspace, "deadlines" | "stores" | "apps">, tod
       if (lane === null) continue;
       const first = c.person.split(/\s+/)[0];
       // the same certificate may also sit on Deadlines as "Renew Marco's ..."; one line is enough
-      if (out.some(x => x.kind === "person" && x.holder?.en === first && Math.abs(between(x.date, c.expires)) <= 31)) continue;
+      if (out.some(x => x.kind === "person" && (x.holder?.en === first || x.holder?.en === c.person) && Math.abs(between(x.date, c.expires)) <= 31)) continue;
       const holder = { en: c.person, zh: c.person };
       out.push({ id: `rw-${s.id}-${c.id}`, name: c.kind, holder, date: c.expires, days, lane, kind: "person", store: s.id, next: nextStep("person", days, c.expires, holder) });
     }
