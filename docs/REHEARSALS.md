@@ -20,11 +20,16 @@ question for the owner. A page of search boxes, a guide, a copy we made: none of
 ## What she learns, and the exam
 
 1. **One filing in four is kept back for good**, by a hash of its name (`held`). Its form goes to `scripts/learn/exam.json.gz`.
-2. **The others teach.** Each box is marked with what it asks for (`scripts/learn/taught.json.gz`), and `npm run forms:learn`
-   trains her reader on them beside the forms mapped by hand.
+2. **The others teach.** Each box is marked with what it asks for (`scripts/learn/taught.json.gz`), and
+   `FLEET=1 npm run forms:learn` trains her word counts on them beside the forms mapped by hand.
 3. **The exam decides.** `npm run learn:exam` scores her on the kept-back forms and prints totals only. It fails when she gets
    worse than the floor in `docs/eval-exam.json`, or when what she writes alone is right less than 95% of the time. It is in
    `npm run test:new-forms`, so CI stops a change that fails it.
+
+**The first lesson was refused.** Taught 57 more forms, her word counts agreed with her rules more often and were wrong more often:
+92.0% the same as the hand-checked maps, from 93.9%, and 86.2% right on the kept-back forms, from 87.7%. So the lesson isn't in her.
+The third reader below is what moved the score, and it was built from what the open forms showed: her two readers can't tell whose
+address a bare "City" is when its words are in a heading or the line above.
 
 **Rules.** Whoever writes a rule, a map or a prompt never opens `exam.json.gz`. The marks are made by two readers who work
 apart and see no answer of hers; a box they mark differently is left out. A form added to the library later is kept back or not

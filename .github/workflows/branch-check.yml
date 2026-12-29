@@ -22,24 +22,8 @@ jobs:
           say proofs npm run -s proof:new
       - name: Commit it
         run: bash scripts/keep-results.sh "New sentences read on their pages" $(git ls-files -m docs src scripts site; git ls-files -o --exclude-standard docs src scripts site)
-  learn:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    permissions: { contents: write }
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: |
-          say() { n="$1"; shift; "$@" > /tmp/o 2>&1; s=$?; [ $s -eq 0 ] && k=notice || k=error; echo "::$k title=$n::$(tail -c 9000 /tmp/o | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; }
-          say learned npm run -s forms:learn
-          say heldout npm run -s forms:learn -- --eval
-          say exam npm run -s learn:exam -- --write
-      - name: Commit it
-        run: bash scripts/keep-results.sh "Her reader, taught by the fleet's forms" $(git ls-files -m docs src scripts site; git ls-files -o --exclude-standard docs src scripts site)
   library:
-    needs: [proofs, learn]
+    needs: [proofs]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 25

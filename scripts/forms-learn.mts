@@ -1,5 +1,5 @@
-// Teaches Odelia what the boxes on an agency's form mean, from every form Placetta has mapped by hand (src/forms/maps) and
-// every one the rehearsal fleet brought back and a reader marked (scripts/learn),
+// Teaches Odelia what the boxes on an agency's form mean, from every form Placetta has mapped by hand (src/forms/maps) and,
+// with FLEET=1, every one the rehearsal fleet brought back and a reader marked (scripts/learn),
 // and measures how well that holds on forms she has never seen (src/forms/meaning.ts).
 //   npm run forms:learn                writes src/forms/learned.json from every map
 //   npm run forms:learn -- --check     fails when learned.json is not what the maps teach today (in test:new-forms)
@@ -22,7 +22,10 @@ if (mode === "--one") {
   process.exit(0);
 }
 const corpus = await taught();
-const fleet = fromFleet();
+// FLEET=1 teaches her the rehearsal fleet's marked forms too. Tried 2026-12-29 and refused by both exams: on the mapped forms
+// held out one at a time, what she writes alone went from 93.9% the same as the map to 92.0% (266 of 289, bar 93), and on the
+// kept-back forms from 87.7% right to 86.2%. It stays off until a run of `FLEET=1 npm run forms:learn -- --eval` passes.
+const fleet = process.env.FLEET === "1" ? fromFleet() : [];
 const examples = (skip?: string): Example[] => [...examplesOf(corpus, skip), ...fleet];
 const stamp = createHash("sha256").update(JSON.stringify(examples())).digest("hex").slice(0, 16);
 
