@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "placetta": {
+      "type": "streamable-http",
+      "url": "https://www.placetta.com/mcp/chatgpt",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "mixed",
+            "authorizationUrl": "https://www.placetta.com/mcp/oauth/authorize",
+            "tokenUrl": "https://www.placetta.com/mcp/oauth/token",
+            "registrationUrl": "https://www.placetta.com/mcp/oauth/register",
+            "client": { "mode": "dcr" }
+          }
+        }
+      }
+    }
+  }
+}

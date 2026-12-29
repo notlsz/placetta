@@ -46,6 +46,10 @@
       "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/mcp/.well-known/oauth-protected-resource"
     },
     {
+      "source": "/.well-known/oauth-protected-resource/mcp/chatgpt",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/mcp/chatgpt/.well-known/oauth-protected-resource"
+    },
+    {
       "source": "/.well-known/oauth-authorization-server",
       "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/mcp/.well-known/oauth-authorization-server"
     },

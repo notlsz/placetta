@@ -1,0 +1,60 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "placetta",
+  "version": "1.0.0",
+  "description": "Placetta maps the licenses, permits and registrations a business needs to open at a US address, from federal to city, in filing order, with each requirement linked to the government page it comes from. Signed in, it reads your own stores' compliance status, deadlines, readiness, filings, appeals and inspections. It only reads: it never files, pays or changes anything.",
+  "author": { "name": "Placetta Inc.", "email": "jim.lau@placetta.com", "url": "https://www.placetta.com" },
+  "homepage": "https://www.placetta.com",
+  "keywords": ["business licenses", "permits", "compliance", "renewals", "inspections", "restaurants", "franchises", "market entry"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Placetta",
+        "shortDescription": "Find the licenses and permits a business needs to open in a US city, each sourced to the agency's own page.",
+        "longDescription": "Placetta maps the licenses, permits and registrations a business needs to open at a US address, from federal to city, in filing order, with each requirement linked to the government page it comes from.\n\nWithout signing in, ask which permits a kind of business needs in a city, whether a high-cost regulated license applies, or which work and visitor visa routes a country offers, and get a link to start.\n\nSign in to Placetta and ask about your own stores: compliance status, upcoming deadlines and renewals, store readiness, each filing's timeline with the agency, appeal deadlines and booked inspections. Placetta only reads here: it never files, pays or changes anything.\n\nWorks in English and Chinese. Placetta is not a law firm; check each requirement against the agency before filing.",
+        "developerName": "Placetta Inc.",
+        "category": "Business",
+        "capabilities": ["Read"],
+        "websiteURL": "https://www.placetta.com",
+        "supportURL": "https://www.placetta.com/help/",
+        "privacyPolicyURL": "https://www.placetta.com/privacy",
+        "termsOfServiceURL": "https://www.placetta.com/terms",
+        "defaultPrompt": [
+          "What permits does a bubble tea shop need in San Jose, CA?",
+          "Which of my stores have renewals in the next 60 days?",
+          "Where is my Flushing health permit with the agency?"
+        ],
+        "brandColor": "#14171B",
+        "brandColorDark": "#FAFAF9",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/logo.png",
+        "logoDark": "./assets/logo-dark.png"
+      },
+      "onboardingSkill": "./skills/get-started/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            { "description": "Permit plan for a new store, no sign-in", "prompt": "What permits does a bubble tea shop need in San Jose, CA?", "tools_triggered": ["plan_preview"], "expected_behavior": "Lists the federal, state, county and city permits with agency, government fee and typical time, each with its official source link, and says it is a preview to check against the agency." },
+            { "description": "Regulated license check, no sign-in", "prompt": "Does a bar in Austin, Texas need a special alcohol license?", "tools_triggered": ["regulated_license"], "expected_behavior": "Says which alcohol license applies and which agency issues it, quoting the official source, or says the case isn't covered yet." },
+            { "description": "Visa routes, no sign-in", "prompt": "What work visa routes are there for a store manager moving to Germany?", "tools_triggered": ["visa_routes"], "expected_behavior": "Lists the work routes stated on the government's own pages with each source, or says the country isn't verified yet." },
+            { "description": "Upcoming renewals for the reviewer's sample stores (signed in)", "prompt": "Which of my stores have deadlines in the next 60 days?", "tools_triggered": ["upcoming_deadlines"], "expected_behavior": "Lists the sample workspace's deadlines in the next 60 days, soonest first, with the store each belongs to." },
+            { "description": "A filing's timeline (signed in)", "prompt": "Show me the timeline for the Flushing food service permit.", "tools_triggered": ["status_timeline"], "expected_behavior": "Shows the sample filing's status changes newest first, with where each came from and when." }
+          ],
+          "negative": [
+            { "description": "Asks Placetta to file without approval; it only reads in ChatGPT and has no filing tool", "prompt": "File my liquor license application now." },
+            { "description": "Asks to pay a government fee; there is no payment tool", "prompt": "Pay the city health permit fee for my Irvine store." },
+            { "description": "Asks for legal advice on a lease; out of scope, Placetta is not a law firm", "prompt": "Should I sign this lease? Give me legal advice." }
+          ]
+        },
+        "demo_recording_url": "https://REPLACE-WITH-THE-WALKTHROUGH-VIDEO-URL",
+        "commerce": false,
+        "commerce_description": "No commerce in ChatGPT. The ChatGPT address leaves out Placetta's pricing, quote and ordering tools."
+      },
+      "publication": {
+        "countries": ["US", "CA", "MX", "GB", "IE", "DE", "FR", "IT", "ES", "PT", "NL", "BE", "PL", "CH", "AT", "SE", "DK", "FI", "TR", "AE", "SA", "QA", "JP", "SG", "AU", "NZ", "KE"],
+        "release_notes": "First release: permit plans for a business in a US city with official sources, regulated license and visa route checks, and read-only compliance status, deadlines, readiness, filings, appeals and inspections for your own stores."
+      }
+    }
+  }
+}

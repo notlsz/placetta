@@ -8,7 +8,7 @@ import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { type Audit, type Deps, handle, type Token } from "./logic.ts";
 // @ts-types="./tools.d.ts"
-import { checkArgs, preloadGazetteer, getPrompt, listResources, ORDER_TOOLS, page, PROMPTS, PUBLIC_TOOLS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS, type EventRow, type FilingRow } from "./tools.js";
+import { CHATGPT_HIDDEN, CHATGPT_OMIT, checkArgs, preloadGazetteer, getPrompt, listResources, ORDER_TOOLS, page, PROMPTS, PUBLIC_TOOLS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS, type EventRow, type FilingRow } from "./tools.js";
 
 const URL_ = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
@@ -57,6 +57,8 @@ const deps: Deps = {
   // Agents ordering for a business (request_order; docs/AGENT-COMMERCE.md). On (the founder, 2026-12-18) unless AGENT_ORDERS=off: each order is
   // a plan_requests row (source agent:mcp) and an email to the team (INTENT_ALERT_TO, else jim.lau@placetta.com).
   orderTools: ORDER_TOOLS,
+  // The ChatGPT app's address, /mcp/chatgpt (logic.ts): no pricing, quote or ordering tools, OAuth only.
+  chatgpt: { hide: CHATGPT_HIDDEN, omit: CHATGPT_OMIT },
   ...(Deno.env.get("AGENT_ORDERS") !== "off" ? { order: saveOrder } : {}),
   run: runMcpTool,
   isToolError: (e) => e instanceof ToolError,
@@ -70,6 +72,7 @@ const deps: Deps = {
   oauth: {
     base: (Deno.env.get("MCP_PUBLIC_URL") ?? `${publicFunctionsUrl((k) => Deno.env.get(k))}/mcp`).replace(/\/+$/, ""),
     consent: Deno.env.get("MCP_CONSENT_URL") ?? `${appOriginsSetting((k) => Deno.env.get(k)).split(",")[0]}/app/`,
+    variants: ["chatgpt"],
     async limit(key, max, windowSeconds) {
       const { data, error } = await admin.rpc("rate_hit", { p_key: key, p_limit: max, p_window_seconds: windowSeconds });
       if (error) { console.error("rate_hit", error.code ?? ""); return false; }

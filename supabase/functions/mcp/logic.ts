@@ -66,7 +66,13 @@ export type Deps = {
   order?(row: Record<string, unknown>, answer: Record<string, unknown>): Promise<boolean>;
   /** One line per call made without a token (no workspace to audit it in): which tool, and whether it ran. */
   usage?(tool: string, decision: Audit["decision"]): void;
+  /** The ChatGPT app's address (.../mcp/chatgpt): the same server with the tools OpenAI's rules bar left out, fields
+   *  left out of some answers, and sign-in by OAuth only (no token in the address). Unset: that address is the main one. */
+  chatgpt?: { hide: ReadonlySet<string>; omit: Readonly<Record<string, readonly string[]>> };
 };
+/** The path segment that selects the ChatGPT app's set of tools. */
+export const CHATGPT_SEGMENT = "chatgpt";
+const INSTRUCTIONS_CHATGPT = "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Without signing in you can call: plan_preview (the permits a kind of business needs in a US city, each with its official source and agency fee), visa_routes, regulated_license and start_plan (a link the person opens to start: free, no card). Never sign up, sign or approve filings for the business. Every other tool reads a customer's own stores, only reads, and asks them to sign in to Placetta. These are previews from official sources to check against the agency, not legal advice.";
 
 const enc = new TextEncoder();
 export async function sha256(s: string): Promise<string> {
@@ -101,13 +107,16 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
 
   // the token: the Authorization header, or the last part of the path for assistants whose setup only takes a URL
   const bearer = /^Bearer\s+(\S+)$/i.exec(req.headers.get("authorization") ?? "")?.[1] ?? "";
-  const tail = new URL(req.url).pathname.split("/").filter(Boolean).pop() ?? "";
-  const raw = TOKEN.test(bearer) ? bearer : TOKEN.test(tail) ? tail : "";
+  const parts = new URL(req.url).pathname.split("/").filter(Boolean);
+  const tail = parts[parts.length - 1] ?? "";
+  // the ChatGPT app's address signs in by OAuth only: a token in the address isn't read there (OpenAI: no fixed tokens)
+  const chat = d.chatgpt && parts.includes(CHATGPT_SEGMENT) ? d.chatgpt : undefined;
+  const raw = TOKEN.test(bearer) ? bearer : !chat && TOKEN.test(tail) ? tail : "";
   const tok = raw ? await d.auth(await sha256(raw)) : null;
-  const presented = !!(bearer || TOKEN.test(tail));
+  const presented = !!(bearer || (!chat && TOKEN.test(tail)));
   // with OAuth on, the 401 points at the protected resource metadata, which starts sign-in in Claude and ChatGPT
   const signIn = (asked: boolean) => reply({ status: 401,
-    headers: { "WWW-Authenticate": d.oauth ? wwwAuthenticate(d.oauth.base, asked) : `Bearer realm="placetta", error="invalid_token", error_description="Make a token in Placetta, Settings, AI assistants"` },
+    headers: { "WWW-Authenticate": d.oauth ? wwwAuthenticate(chat ? `${d.oauth.base.replace(/\/+$/, "")}/${CHATGPT_SEGMENT}` : d.oauth.base, asked) : `Bearer realm="placetta", error="invalid_token", error_description="Make a token in Placetta, Settings, AI assistants"` },
     body: rpcError(null, -32001, "Placetta needs a valid workspace token. Make one in Settings, AI assistants; a revoked token, or one whose maker is no longer an owner or admin, stops working.", { code: "unauthorized" }) });
   // A token that doesn't work is never read as "no token": the assistant must learn its sign-in ended. With no token
   // at all, the public tools answer (lazy authentication); everything else asks for sign-in below.
@@ -148,7 +157,14 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
 
   // Without a token every tool is listed, so a call to one that needs the person's stores can start their sign-in.
   // With one: the tools its scopes allow, and the public ones.
-  const tools = d.tools.filter((t) => !tok || tok.scopes.includes(t.scope) || d.public?.has(t.name)).sort((a, b) => a.name.localeCompare(b.name));
+  const tools = d.tools.filter((t) => !chat?.hide.has(t.name)).filter((t) => !tok || tok.scopes.includes(t.scope) || d.public?.has(t.name)).sort((a, b) => a.name.localeCompare(b.name));
+  // an answer as this address gives it: the ChatGPT app's leaves out the fields its rules bar (CHATGPT_OMIT)
+  const shape = (tool: string, out: unknown) => {
+    const drop = chat?.omit[tool];
+    if (!drop || !out || typeof out !== "object" || Array.isArray(out)) return out;
+    return Object.fromEntries(Object.entries(out as Record<string, unknown>).filter(([k]) => !drop.includes(k)));
+  };
+  const anonText = chat ? INSTRUCTIONS_CHATGPT : INSTRUCTIONS_ANON;
   const scopes = tok ? tok.scopes : [];
   const done = (result: Record<string, unknown>) => reply({ status: 200, body: { jsonrpc: "2.0", id, result: stateless ? { resultType: "complete", ...result, _meta: { ...(result._meta as object ?? {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } : result } });
   const log = async (tool: string, args: unknown, decision: Audit["decision"], reason?: string) =>
@@ -172,11 +188,11 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
   if (method === "initialize") {
     const asked = typeof params.protocolVersion === "string" ? params.protocolVersion : "";
     await log("initialize", {}, "allow");
-    return done({ protocolVersion: LEGACY.includes(asked) ? asked : LEGACY[0], capabilities, serverInfo: SERVER_INFO, instructions: tok ? INSTRUCTIONS : INSTRUCTIONS_ANON });
+    return done({ protocolVersion: LEGACY.includes(asked) ? asked : LEGACY[0], capabilities, serverInfo: SERVER_INFO, instructions: tok ? INSTRUCTIONS : anonText });
   }
   if (method === "server/discover") {
     await log("server/discover", {}, "allow");
-    return done({ supportedVersions: SUPPORTED, capabilities, serverInfo: SERVER_INFO, instructions: tok ? INSTRUCTIONS : INSTRUCTIONS_ANON });
+    return done({ supportedVersions: SUPPORTED, capabilities, serverInfo: SERVER_INFO, instructions: tok ? INSTRUCTIONS : anonText });
   }
   if (method === "ping") return done({});
   if (method === "tools/list") {
@@ -266,9 +282,10 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
       return reply({ status: 429, headers: { "Retry-After": "3600" }, body: rpcError(id, -32000, "Too many calls from this address today. Sign in to Placetta for your own limit, or try again later.", { code: "rate_limited", retry_after_s: 3600 }) });
     }
     if (!tool) {
-      const why = d.tools.some((t) => t.name === name) ? `This token doesn't have the scope for ${name}.` : `No tool named ${name.slice(0, 60)}.`;
+      const known = d.tools.some((t) => t.name === name) && !chat?.hide.has(name);
+      const why = known ? `This token doesn't have the scope for ${name}.` : `No tool named ${name.slice(0, 60)}.`;
       await log(name || "unknown", args, "deny", why);
-      return reply({ status: 200, body: rpcError(id, -32602, why, { code: d.tools.some((t) => t.name === name) ? "scope_missing" : "unknown_tool" }) });
+      return reply({ status: 200, body: rpcError(id, -32602, why, { code: known ? "scope_missing" : "unknown_tool" }) });
     }
     const fit = d.check(tool.inputSchema, args);
     if (!fit.ok) {
@@ -297,7 +314,7 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
     try {
       const c = await ctx(tool.scope === "filings", name === "status_timeline");
       if (!c) { await log(name, args, "error", "workspace gone"); return toolError("workspace_gone", "This token's workspace no longer exists."); }
-      const out = d.run(name, args, c);
+      const out = shape(name, d.run(name, args, c));
       await log(name, args, "allow");
       return done({ content: [{ type: "text", text: JSON.stringify(out) }], structuredContent: out, isError: false });
     } catch (e) {

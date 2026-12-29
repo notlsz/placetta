@@ -10,6 +10,25 @@ lists it as a Community connector with no action from you." Some submissions als
 submission is the step that lists Placetta; the Verified label is a separate, later step
 ([verification](https://claude.com/docs/connectors/verification.md)).
 
+## Update 2026-12-29: what changed for the two directories
+
+- **Every tool states all three hints.** In `src/mcpServer.ts` every read tool has `readOnlyHint: true`,
+  `destructiveHint: false`, `openWorldHint: false` and a title; `request_order`, the one write, has `readOnlyHint: false`,
+  `destructiveHint: false` (it adds an order row and emails the team; it deletes and overwrites nothing) and
+  `openWorldHint: true`. The published server card (`site/.well-known/mcp/server-card.json`) now lists all 14 tools with
+  the same hints; `chatgpt_test.ts` fails if the two drift apart.
+- **A ChatGPT address, `https://www.placetta.com/mcp/chatgpt`.** OpenAI's app rules (read 2026-12-28) bar selling digital
+  services or subscriptions inside ChatGPT and any pricing in what an app shows, and public servers may not rely on fixed
+  tokens. So that address leaves out `pricing`, `quote` and `request_order`, drops `prices` from `start_plan`, ignores a
+  token in the address (OAuth only), and is its own OAuth resource with the same issuer. `/mcp` is unchanged for Claude
+  and every other client. The package OpenAI asks for is in `docs/mcp/chatgpt-plugin/` (its README lists the founder's
+  steps).
+- **Reviewer data.** `docs/mcp/reviewer-sample-workspace.json`: two sample stores, deadlines, a filing with its timeline,
+  an appeal and a booked inspection, every name marked sample. `chatgpt_test.ts` runs every tool on it.
+- **Still the founder's:** the reviewer account (password sign-in, no codes), loading the sample into it, OpenAI
+  business verification, OpenAI's domain token at `/.well-known/openai-apps-challenge`, dark icons, the walkthrough video,
+  testing each tool in Claude as a custom connector after deploy, the portal answers and attestations.
+
 ## What both require, and where the server stands
 
 | Requirement | Source | Placetta's server |

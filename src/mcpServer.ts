@@ -55,6 +55,13 @@ export const PUBLIC_TOOLS: ReadonlySet<string> = new Set(["plan_preview", "visa_
 /** The one tool that writes: an agent's order for its person, added as a plan request (src/agentQuote.ts, agentOrder).
  *  The server (supabase/functions/mcp/logic.ts) saves it; runMcpTool never does. It files, signs and charges nothing. */
 export const ORDER_TOOLS: ReadonlySet<string> = new Set(["request_order"]);
+/** The ChatGPT app's set (supabase/functions/mcp/logic.ts, the /chatgpt address). OpenAI's app rules
+ *  (https://developers.openai.com/apps-sdk/app-submission-guidelines, read 2026-12-28) bar selling digital services or
+ *  subscriptions inside ChatGPT and any pricing or promotion in what an app shows. So that address leaves out the tools
+ *  that price or order Placetta's own plan, and start_plan's price line. The main address, which Claude and every other
+ *  client uses, keeps every tool. */
+export const CHATGPT_HIDDEN: ReadonlySet<string> = new Set(["pricing", "quote", "request_order"]);
+export const CHATGPT_OMIT: Readonly<Record<string, readonly string[]>> = { start_plan: ["prices"] };
 /** Where a person starts: the app, with the line they would have typed. */
 export const START_ORIGIN = "https://www.placetta.com";
 const PARTNER_CODE = /^[A-Z2-9]{8}$/;

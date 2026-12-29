@@ -30,6 +30,9 @@ export type OAuthDeps = {
   client(id: string, redirect: string): Promise<{ name: string; redirect_ok: boolean } | null>;
   exchange(codeHash: string, clientId: string, redirect: string, challenge: string, resource: string | null): Promise<Grant>;
   refresh(refreshHash: string, clientId: string): Promise<Grant>;
+  /** Other addresses of the same server under base, each its own resource (e.g. "chatgpt": base/chatgpt, the ChatGPT
+   *  app's set of tools). The issuer stays base; a grant is bound to whichever resource the client named. */
+  variants?: readonly string[];
 };
 
 const enc = new TextEncoder();
@@ -97,7 +100,13 @@ export async function oauthRoute(req: Request, d: OAuthDeps): Promise<Response |
   const which = oauthPath(url.pathname);
   if (!which) return null;
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...CORS, "Access-Control-Max-Age": "600" } });
-  if (which === "prm") return req.method === "GET" ? json(200, protectedResource(d.base), { "Cache-Control": "public, max-age=300" }) : json(405, { error: "invalid_request" });
+  // a variant's metadata: base/<v>/.well-known/oauth-protected-resource, or RFC 9728's .../oauth-protected-resource/.../<v>
+  const variant = (d.variants ?? []).find((v) => url.pathname.includes(`/${v}/.well-known/oauth-protected-resource`) || new RegExp(`/\\.well-known/oauth-protected-resource/.*\\b${v}/?$`).test(url.pathname));
+  if (which === "prm") {
+    if (req.method !== "GET") return json(405, { error: "invalid_request" });
+    const pr = protectedResource(d.base);
+    return json(200, variant ? { ...pr, resource: `${trimSlash(d.base)}/${variant}` } : pr, { "Cache-Control": "public, max-age=300" });
+  }
   if (which === "as") return req.method === "GET" ? json(200, authServerMetadata(d.base), { "Cache-Control": "public, max-age=300" }) : json(405, { error: "invalid_request" });
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
 
@@ -138,7 +147,8 @@ export async function oauthRoute(req: Request, d: OAuthDeps): Promise<Response |
     const scopes = asked.length ? SCOPES.filter((s) => asked.includes(s)) : [...SCOPES];
     if (!scopes.length) return back({ error: "invalid_scope", error_description: `Scopes are ${SCOPES.join(", ")}.` });
     const resource = q.get("resource");
-    if (resource && trimSlash(resource) !== trimSlash(d.base)) return back({ error: "invalid_target", error_description: "This server's resource is its own address." });
+    const resources = [trimSlash(d.base), ...(d.variants ?? []).map((v) => `${trimSlash(d.base)}/${v}`)];
+    if (resource && !resources.includes(trimSlash(resource))) return back({ error: "invalid_target", error_description: "This server's resource is its own address." });
     const to = new URL(d.consent);
     to.searchParams.set("mcp_auth", packRequest({ client_id: clientId, redirect_uri: redirect, scope: scopes.join(" "), state, code_challenge: challenge, resource: resource ?? "", iss: trimSlash(d.base) }));
     return new Response(null, { status: 302, headers: { Location: to.toString(), "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });

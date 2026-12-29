@@ -1,0 +1,35 @@
+{
+  "_note": "SAMPLE DATA for the Claude and ChatGPT directory reviewers' test account. Not a customer. Every name says sample. The founder loads it into the reviewer's own workspace; the reviewer account itself is his to make. Checked by supabase/functions/mcp/chatgpt_test.ts (every tool answers on it).",
+  "workspace": { "name": "Sample Tea Co (sample data)" },
+  "state": {
+    "business": { "en": "Sample Tea Co (sample data)", "zh": "示例茶饮（示例数据）" },
+    "stores": [
+      { "id": "flushing", "name": { "en": "Flushing, Main St (sample)", "zh": "法拉盛（示例）" }, "address": "41-28 Main St, Flushing, NY 11355", "stage": "open", "rules": [], "logs": [], "certs": [], "value": { "closures": 0, "fines": 0, "caught": 0 }, "apps": ["health", "sign"] },
+      { "id": "sanjose", "name": { "en": "San Jose, First St (sample)", "zh": "圣何塞（示例）" }, "address": "88 N First St, San Jose, CA 95113", "stage": "opening", "plannedOpen": "2027-04-01", "rules": [], "logs": [], "certs": [], "value": { "closures": 0, "fines": 0, "caught": 0 }, "apps": ["sj-health", "sj-seller"] }
+    ],
+    "apps": [
+      { "id": "health", "name": { "en": "Food service establishment permit", "zh": "餐饮许可" }, "agency": { "en": "NYC DOHMH", "zh": "纽约市卫生局" }, "level": "city", "status": "review", "fees": [], "est": { "en": "4 weeks", "zh": "4 周" }, "source": { "label": "nyc.gov", "url": "https://www.nyc.gov/site/doh/business/permits-and-licenses/food-service-establishment.page" }, "fields": [], "checklist": [] },
+      { "id": "sign", "name": { "en": "Sign permit", "zh": "招牌许可" }, "agency": { "en": "NYC DOB", "zh": "纽约市建筑局" }, "level": "city", "status": "needs", "fees": [], "est": { "en": "2 weeks", "zh": "2 周" }, "source": { "label": "nyc.gov", "url": "https://www.nyc.gov/site/buildings/index.page" }, "fields": [], "checklist": [], "next": { "en": "Upload the landlord's consent", "zh": "上传房东同意书" } },
+      { "id": "sj-health", "name": { "en": "Health permit, Santa Clara County", "zh": "圣塔克拉拉县卫生许可" }, "agency": { "en": "Santa Clara County DEH", "zh": "圣塔克拉拉县环境卫生局" }, "level": "county", "status": "draft", "fees": [], "est": { "en": "6 weeks", "zh": "6 周" }, "source": { "label": "sccgov.org", "url": "https://deh.sccgov.org/" }, "fields": [], "checklist": [] },
+      { "id": "sj-seller", "name": { "en": "California seller's permit", "zh": "加州销售许可" }, "agency": { "en": "CDTFA", "zh": "加州税务与费用管理局" }, "level": "state", "status": "approved", "fees": [], "est": { "en": "1 week", "zh": "1 周" }, "source": { "label": "cdtfa.ca.gov", "url": "https://www.cdtfa.ca.gov/" }, "fields": [], "checklist": [] }
+    ],
+    "deadlines": [
+      { "id": "d1", "app": "sign", "title": { "en": "File the sign permit (sample)", "zh": "提交招牌许可（示例）" }, "date": "2027-01-20", "kind": "filing" },
+      { "id": "d2", "app": "health", "title": { "en": "Renew the food service permit (sample)", "zh": "续期餐饮许可（示例）" }, "date": "2027-02-15", "kind": "renewal" },
+      { "id": "d3", "app": "sj-health", "title": { "en": "Submit the San Jose health plan check (sample)", "zh": "提交圣何塞卫生图纸审查（示例）" }, "date": "2027-02-28", "kind": "filing" }
+    ],
+    "appeals": [
+      { "id": "ap1", "app": "sign", "playbook": "nyc_bsa_appeal", "route": "attorney", "store": "flushing", "decided": "2026-12-20", "reason": "zoning", "answers": {}, "stage": "drafted", "lastDay": "2027-01-19", "fileBy": "2027-01-16", "created": "2026-12-21", "updated": "2026-12-28" }
+    ],
+    "bookings": [
+      { "id": "b1", "store": "flushing", "inspection": "nyc-health", "where": "nyc", "name": { "en": "Health inspection (sample)", "zh": "卫生检查（示例）" }, "agency": { "en": "NYC DOHMH", "zh": "纽约市卫生局" }, "method": "not_booked", "status": "booked", "slot": "2027-01-27, morning", "created": "2026-12-20", "updated": "2026-12-21" }
+    ]
+  },
+  "filings": [
+    { "app_id": "health", "title": { "en": "Food service establishment permit" }, "agency": { "en": "NYC DOHMH" }, "status": "submitted", "confirmation_number": "SAMPLE-0001", "submitted_at": "2026-12-01T15:00:00Z", "decided_at": null, "updated_at": "2026-12-20T12:00:00Z" }
+  ],
+  "filing_events": [
+    { "app_id": "health", "at": "2026-12-01T15:00:00Z", "kind": "status", "status": "submitted", "title": { "en": "Submitted to the agency (sample)" }, "source": "team", "confidence": 1, "url": null },
+    { "app_id": "health", "at": "2026-12-20T12:00:00Z", "kind": "agency", "status": "in_review", "title": { "en": "The agency's lookup shows it under review (sample)" }, "source": "agency_page", "confidence": 0.9, "url": null }
+  ]
+}

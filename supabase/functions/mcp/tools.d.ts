@@ -23,6 +23,8 @@ export declare const TOOLS: McpToolDef[];
 export declare const PUBLIC_TOOLS: ReadonlySet<string>;
 /** The tools that write (request_order); the server saves what they return. */
 export declare const ORDER_TOOLS: ReadonlySet<string>;
+export declare const CHATGPT_HIDDEN: ReadonlySet<string>;
+export declare const CHATGPT_OMIT: Readonly<Record<string, readonly string[]>>;
 export declare const SCOPES: Scope[];
 export declare class ToolError extends Error { code: string; constructor(message: string, code?: string) }
 export declare function runMcpTool(name: string, args: Record<string, unknown>, ctx: McpCtx): unknown;
