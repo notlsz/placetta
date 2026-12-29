@@ -26212,5 +26212,1215 @@
   "found": true,
   "sha256": "868c92c5aba81b09",
   "context": " occupancy has been submitted. the facility is ready to pass inspection. step 7 once the facility passes the permitting inspection, the food service permit will be emailed to the address on file. step 8 please obtain a business license within your local municipality. within "
+ },
+ {
+  "id": "kr-business-registration",
+  "read": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=12100000051&tp_seq=",
+  "quote": "이 민원은 법인설립등기를 한 자가 관할세무서에 설립신고 및 사업자등록신고를 하여야 하는 민원입니다.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "e4983986b138dd02",
+  "context": "인설립신고 및 사업자등록신청서 ( 법인세법 시행규칙: 별지 서식 73호) 구비서류 있음 ( 하단 참조) 수수료 수수료 없음 기본정보 제공 내용 이 민원은 법인설립등기를 한 자가 관할세무서에 설립신고 및 사업자등록신고를 하여야 하는 민원입니다. 신청 방법 및 절차 접수 및 처리기관 (방문시) --> 1 접수 세무서 2 처리 세무서 ※ 각 기관을 선택하면 해당기관 정보조회가 가능하며, "
+ },
+ {
+  "id": "kr-social-insurance",
+  "read": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A05007&CappBizCD=14900000419&tp_seq=",
+  "quote": "이 민원은 고용.산재보험의 적용을 받는 사업주 및 적용을 받고자 하는 사업주가 고용.산재보험 등 4대사회보험의 적용을 받고자 하는 경우 작성하는 민원사무입니다.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "e66975ffdcb0d772",
+  "context": "산업재해보상보험의 보험료징수 등에 관한 법률 시행규칙: 별지 서식 2호) 구비서류 있음 ( 하단 참조) 수수료 수수료 없음 기본정보 제공 내용 이 민원은 고용.산재보험의 적용을 받는 사업주 및 적용을 받고자 하는 사업주가 고용.산재보험 등 4대사회보험의 적용을 받고자 하는 경우 작성하는 민원사무입니다. 신청 방법 및 절차 접수 및 처리기관 (방문시) --> 국민연금/건강보험 | 총3일 1 접수 국민건강보험공단 국민연금공단 2 처리 국민건강보험"
+ },
+ {
+  "id": "kr-food-service-report",
+  "read": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14600000021&tp_seq=02",
+  "quote": "이 민원은 신고대상 식품관련 영업을 하고자 하는 자가 영업의 종류별, 영업소별로 시장·군수·구청장에게 신고하는 민원입니다.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "22a73e999aaf6956",
+  "context": "수료 방문·우편 28,000원, 전자 25,200원 (한시적영업신고의 경우 방문·우편: 9,300원, 전자: 8,300원) 기본정보 제공 내용 이 민원은 신고대상 식품관련 영업을 하고자 하는 자가 영업의 종류별, 영업소별로 시장·군수·구청장에게 신고하는 민원입니다. 우편 접수시 해당 민원인 확인이 필요할 수 있으므로 연락처를 기재 바랍니다. 신청 방법 및 절차 접수 및 처리기관 (방문시) --> 1 접수 "
+ },
+ {
+  "id": "kr-food-manufacturing-registration",
+  "read": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=13520000026",
+  "quote": "이 민원은 식품등록영업(식품 및 식품첨가물 제조·가공업)을 하고자 하는 자가 영업의 종류별, 영업소별로 식품의약품안전처장, 시장, 군수, 구청장에게 등록을 신청하는 민원입니다.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "11e1e61e2e44f16c",
+  "context": " 별지 서식 41호의 2) 신청작성예시 구비서류 있음 ( 하단 참조) 수수료 방문·우편 28,000원, 전자 25,200원 기본정보 제공 내용 이 민원은 식품등록영업(식품 및 식품첨가물 제조·가공업)을 하고자 하는 자가 영업의 종류별, 영업소별로 식품의약품안전처장, 시장, 군수, 구청장에게 등록을 신청하는 민원입니다. 신청 방법 및 절차 접수 및 처리기관 (방문시) --> 1 접수 시.군.구 읍.면.동 지방식품의약품안전청 특별자치도 특별자치시 2 처리 시.군"
+ },
+ {
+  "id": "kr-food-product-report",
+  "read": "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=14710000004",
+  "quote": "이 민원은 제조가공하고자 하는 식품, 식품첨가물의 주요사항, 제조방법설명서 등에 대하여 관할 시군구에 보고하는 민원입니다.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "c75775fb9b2b49e9",
+  "context": "(식품첨가물) 품목제조보고서 ( 식품위생법 시행규칙: 별지 서식 43호) 구비서류 있음 ( 하단 참조) 수수료 수수료 없음 기본정보 제공 내용 이 민원은 제조가공하고자 하는 식품, 식품첨가물의 주요사항, 제조방법설명서 등에 대하여 관할 시군구에 보고하는 민원입니다. 신청 방법 및 절차 접수 및 처리기관 (방문시) --> 1 접수 시.군.구 지방식품의약품안전청 특별자치도 특별자치시 2 처리 시.군.구 지방식"
+ },
+ {
+  "id": "kr-food-import-business",
+  "read": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A06003&CappBizCD=14710000059",
+  "quote": "이 민원은 수입식품등 수입.판매업, 수입식품등 신고 대행업, 수입식품등 인터넷 구매 대행업, 수입식품등 보관업을 하려는 경우 영업등록을 신청하는 민원입니다.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "654ea04838a028bf",
+  "context": "록신청서 ( 수입식품안전관리 특별법 시행규칙: 별지 서식 17호) 구비서류 있음 ( 하단 참조) 수수료 1건당 28000원 기본정보 제공 내용 이 민원은 수입식품등 수입.판매업, 수입식품등 신고 대행업, 수입식품등 인터넷 구매 대행업, 수입식품등 보관업을 하려는 경우 영업등록을 신청하는 민원입니다. 신청 방법 및 절차 접수 및 처리기관 (방문시) --> 1 접수 지방식품의약품안전청 2 처리 지방식품의약품안전청 ※ 각 기관을 선택하면 해당기"
+ },
+ {
+  "id": "kr-food-import-declaration",
+  "read": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A06003&CappBizCD=14710000033&tp_seq=",
+  "quote": "이 민원은 영업자가 판매를 목적으로 하거나 영업상 사용할 목적으로 수입식품등을 수입하려면 식품의약품안전처장에게 수입식품등의 수입을 신고하는 민원입니다.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "28792c2ba3c9f26d",
+  "context": "등의 수입신고서 ( 수입식품안전관리 특별법 시행규칙: 별지 서식 25호) 구비서류 있음 ( 하단 참조) 수수료 수수료 없음 기본정보 제공 내용 이 민원은 영업자가 판매를 목적으로 하거나 영업상 사용할 목적으로 수입식품등을 수입하려면 식품의약품안전처장에게 수입식품등의 수입을 신고하는 민원입니다. 이 경우 수입되는 식품등의 도착예정일 5일전부터 미리 신고할 수 있습니다. 처리기관: 6개지방식품의약품안전청(서울,경인,부산,대전,광주,대구)"
+ },
+ {
+  "id": "kr-customs-code",
+  "read": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09002&CappBizCD=12200000244",
+  "quote": "이 민원은 사업자가 통관고유부호를 등록하고자 할 경우 신청하는 민원사무입니다.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "e905aadc859a7041",
+  "context": " 1일 처리기간 계산 방법 신청서 사업자 통관고유부호 신규, 변경 신청서 구비서류 있음 ( 하단 참조) 수수료 수수료 없음 기본정보 제공 내용 이 민원은 사업자가 통관고유부호를 등록하고자 할 경우 신청하는 민원사무입니다. 신청 방법 및 절차 접수 및 처리기관 (방문시) --> 1 접수 세관 2 처리 세관 ※ 각 기관을 선택하면 해당기관 정보조회가 가능하며, 조회"
+ },
+ {
+  "id": "kr-mail-order-report",
+  "read": "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=11300000006",
+  "quote": "이 민원은 전기통신매체, 광고물 등을 통해 소비자와 직접 상거래가 이루어지는 통신판매업을 하고자 하는 경우 신고하는 민원사무입니다.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "16be5431bcad29c0",
+  "context": "등에서의 소비자보호에 관한 법률 시행규칙: 별지 서식 1호) 신청작성예시 구비서류 있음 ( 하단 참조) 수수료 수수료 없음 기본정보 제공 내용 이 민원은 전기통신매체, 광고물 등을 통해 소비자와 직접 상거래가 이루어지는 통신판매업을 하고자 하는 경우 신고하는 민원사무입니다. 공정거래위원회는 소비자 권익보호를 위해 민원인이 신고한 통신판매업자의 신원정보(전화번호, 주소 등)를 위원회 홈페이지(www.ftc.go.kr"
+ },
+ {
+  "id": "kr-factory-completion",
+  "read": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14100000264",
+  "quote": "이 민원은 공장설립(변경)등의 승인을 받은 자가 공장건설을 완료하고, 기계장치의 설치를 완료한 때에는 2개월 이내에 군수에게 공장설립 등의 완료신고를 하여야 합니다.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "650601bd1eb000c3",
+  "context": " ( 산업집적활성화 및 공장설립에 관한 법률 시행규칙: 별지 서식 7호) 구비서류 있음 ( 하단 참조) 수수료 수수료 없음 기본정보 제공 내용 이 민원은 공장설립(변경)등의 승인을 받은 자가 공장건설을 완료하고, 기계장치의 설치를 완료한 때에는 2개월 이내에 군수에게 공장설립 등의 완료신고를 하여야 합니다. 신청 방법 및 절차 접수 및 처리기관 (방문시) --> 단순처리 | 총3일 1 접수 관리기관 시.군.구 2 처리 관리기관 시.군.구 ※ 각 기"
+ },
+ {
+  "id": "kr-air-emission",
+  "read": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14800000067",
+  "quote": "이 민원은 대기배출시설 및 방지시설을 설치할 때 허가를 신청하거나 신고를 하기 위한 민원사무입니다.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "b5ff3f5f7ead11d3",
+  "context": ", 신고서) ( 대기환경보전법 시행규칙: 별지 서식 2호) 신청작성예시 구비서류 있음 ( 하단 참조) 수수료 10,000원 기본정보 제공 내용 이 민원은 대기배출시설 및 방지시설을 설치할 때 허가를 신청하거나 신고를 하기 위한 민원사무입니다. 신청 방법 및 절차 접수 및 처리기관 (방문시) --> 1 접수 유역(지방)환경청 특별시·광역시·특별자치도·도 2 처리 유역(지방)환경청 특별"
+ },
+ {
+  "id": "kr-wastewater",
+  "read": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=14800000112",
+  "quote": "이 민원은 수질오염물질을 배출하는 시설물·기계·기구 기타 물체로서 오염물질을 배출하는 시설에 대해 설치를 하고자 할 때 신청하는 민원사무입니다.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "b3312cd238f4eba0",
+  "context": "설치 허가신청서(신고서) ( 물환경보전법 시행규칙: 별지 서식 12호) 구비서류 있음 ( 하단 참조) 수수료 10,000원 기본정보 제공 내용 이 민원은 수질오염물질을 배출하는 시설물·기계·기구 기타 물체로서 오염물질을 배출하는 시설에 대해 설치를 하고자 할 때 신청하는 민원사무입니다. 신청시기 배출시설을 설치하고자 하는 자는 대통령이 정하는 바에 의하여 허가를 받아야 함 후속 조치사항 7년이하 징역 또는 5천만원 이하 벌금("
+ },
+ {
+  "id": "kr-franchise-disclosure",
+  "read": "https://www.gov.kr/mw/AA020InfoCappView.do?HighCtgCD=A09006&CappBizCD=11300000028&tp_seq=",
+  "quote": "이 민원은 ㅇ 가맹본부가 신규가맹점 모집을 하기 앞서서 반드시 제공하도록 한 정보공개서를 공정거래위원회에 신규등록하는 사무입니다.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "a2ecfd1d160282a6",
+  "context": " 신청서 ( 가맹사업거래의 공정화에 관한 법률 시행령: 별지 서식 1호) 구비서류 있음 ( 하단 참조) 수수료 수수료 없음 기본정보 제공 내용 이 민원은 ㅇ 가맹본부가 신규가맹점 모집을 하기 앞서서 반드시 제공하도록 한 정보공개서를 공정거래위원회에 신규등록하는 사무입니다. 신청 방법 및 절차 접수 및 처리기관 (방문시) --> 정보공개서의 신규등록 | 총30일 1 접수 한국공정거래조정원 서울특별시청 인천광역시청 "
+ },
+ {
+  "id": "il-company",
+  "read": "https://www.gov.il/he/service/company_registration",
+  "quote": "שירות זה מאפשר לרשום חברה במרשם יחידת החברות.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "726276be7e91e00a",
+  "context": "ם gov.il תעשייה, מסחר ותקשורת הקמה וניהול עסק בקשה לרישום חברה בקשה לרישום חברה שירות זה מאפשר לרשום חברה במרשם יחידת החברות. לרישום חברה בקליק לחצו כאן. שתפו: שירות מקוון {{sqctrl.config.results.title}} {"
+ },
+ {
+  "id": "il-vat",
+  "read": "https://www.gov.il/he/service/vat-821",
+  "quote": "שירות זה מאפשר להגיש בקשה לפתיחת תיק עוסק מורשה במע\"מ.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "665b60224d2e22f6",
+  "context": " מס בקשה לפתיחת תיק עוסק מורשה (טופס 821) בקשה לפתיחת תיק עוסק מורשה (טופס 821) שירות זה מאפשר להגיש בקשה לפתיחת תיק עוסק מורשה במע\"מ. שתפו: לקבלת הטופס > begin--> > begin--> מי צריך להגיש את הבקשה מקימי עסק חדש. פ"
+ },
+ {
+  "id": "il-vat-foreign",
+  "read": "https://www.gov.il/he/service/vat22",
+  "quote": "תושב חוץ או חברה זרה נדרשים למנות נציג בארץ.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "714306721475b5ce",
+  "context": "קש לפעול בישראל. שתפו: לקבלת הטופס > begin--> > begin--> מי יכול להגיש את הבקשה תושב חוץ או חברה זרה נדרשים למנות נציג בארץ. נציג החברה/תושב החוץ יכול להגיש את הבקשה באמצעות מילוי והמצאת טופס מע\"מ 22. זאת"
+ },
+ {
+  "id": "il-income-tax-4436",
+  "read": "https://www.gov.il/he/service/itc4436",
+  "quote": "שירות זה מיועד למבקשים לפתוח חברה, עמותה, הקדש, איחוד עוסקים ועוד, על מנת שיוכלו להתחיל פעילות עסקית.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "6fe635d6140abe0a",
+  "context": "סה ו/או ניכויים (טופס 4436) פתיחת תיק לתאגיד במס הכנסה ו/או ניכויים (טופס 4436) שירות זה מיועד למבקשים לפתוח חברה, עמותה, הקדש, איחוד עוסקים ועוד, על מנת שיוכלו להתחיל פעילות עסקית. שתפו: לקבלת הטופס > begin--> > begin--> מי צריך להגיש את הבקשה חברה ציבורית, שו"
+ },
+ {
+  "id": "il-toxins-permit",
+  "read": "https://www.gov.il/he/service/toxins-permit-request",
+  "quote": "העולים על הקבוע בתקנות סיווג ופטור, התשנ\"ו-1996 מצריך היתר רעלים.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "cde6ac6aaa763c70",
+  "context": "ק ברעלים כהגדרתם בחוק החומרים המסוכנים, התשנ\"ג-1993 (\"החוק\"), בכמויות ובריכוזים העולים על הקבוע בתקנות סיווג ופטור, התשנ\"ו-1996 מצריך היתר רעלים. עיסוק ברעלים בלא היתר הוא עבירה פלילית לפי החוק. את הבקשה להיתר רעלים יש למלא ו"
+ },
+ {
+  "id": "il-food-importer",
+  "read": "https://www.gov.il/he/service/non-animal-derived-food-importer-registration",
+  "quote": "כל חברה, תאגיד או עוסק מורשה הרשומים בישראל, יכולים להגיש בקשה לקבלת רישום יבואן.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "9a1c019193d08022",
+  "context": ": שירות מקוון להגשת בקשה לרישום > begin--> לפני שמתחילים מי יכול להגיש את הבקשה כל חברה, תאגיד או עוסק מורשה הרשומים בישראל, יכולים להגיש בקשה לקבלת רישום יבואן. אם הייבוא הוא לשטחי הרשות הפלסטינית - בעלי תעודת זהות מהרשות הפלסטינית או חברה,"
+ },
+ {
+  "id": "il-food-import-declaration",
+  "read": "https://www.gov.il/he/service/electronic-submission-import-non-sensitive-food",
+  "quote": "שירות זה מאפשר להגיש הצהרת יבואן ליבוא מזון רגיל (לא מזון רגיש) באופן מקוון.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "47a5cb07fe0cd3d7",
+  "context": "ירות מזון ארצי --> בקשת אישור קבלת הצהרה מקוונת לייבוא מזון רגיל (לא מזון רגיש) שירות זה מאפשר להגיש הצהרת יבואן ליבוא מזון רגיל (לא מזון רגיש) באופן מקוון. שתפו: שירות מקוון להגשת הבקשה > begin--> > begin--> חוק הגנה על בריאות הציבור ("
+ },
+ {
+  "id": "il-import-standard",
+  "read": "https://www.gov.il/he/service/approval-from-the-regulatory-commissioner-for-imported-goods",
+  "quote": "טובין המשויכים לקבוצת יבוא מספר 1 בהתאם להוראות צו היבוא והיצוא (קבוצות יבוא).",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "d8cbdf093052618c",
+  "context": "תקן רשמי (ת\"ר) באילו מקרים נדרש לקבל אישור תקן רשמי אישור זה נדרש במקרים הבאים: טובין המשויכים לקבוצת יבוא מספר 1 בהתאם להוראות צו היבוא והיצוא (קבוצות יבוא). היבואנים הוגדרו כמפרי אמון בהתאם להוראות הממונה על התקינה ליבוא טובין שחל עליהם"
+ },
+ {
+  "id": "renews:il-food-importer",
+  "read": "https://www.gov.il/he/service/non-animal-derived-food-importer-registration",
+  "quote": "התעודה ניתנת לתקופה של שנתיים.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "9a1c019193d08022",
+  "context": " יאוחסן המזון המיובא. התעודה מיועדת לשימוש יבואן ספציפי בלבד ואין להעבירה לאחר. התעודה ניתנת לתקופה של שנתיים. ניתן להאריך את התעודה לשנתיים נוספת בכל פעם. אין הגבלה על מספר ההארכות. על היבו"
+ },
+ {
+  "id": "gr-ppd",
+  "read": "https://odigos-politi.pkm.gov.gr/odigosUI/page/service-view?cid=50fbb525-9527-11ee-89b8-000d3a38efb7",
+  "quote": "Υπαγωγή των Μεταποιητικών και Συναφών δραστηριοτήτων σε Πρότυπες Περιβαλλοντικές Δεσμεύσεις (ΠΠΔ)",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "66dff6fa13751bfa",
+  "context": "υπαγωγή των μεταποιητικών και συναφών δραστηριοτήτων σε πρότυπες περιβαλλοντικές δεσμεύσεις (ππδ) processing... ο ιστότοπος μας χρησιμοποιεί cookies και άλλες τεχνολογίες καταγρ"
+ },
+ {
+  "id": "tw-tax-registration",
+  "read": "https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=G0340087",
+  "quote": "營業人有下列情形之一者，應於開始營業前，填具設立登記申請書，向主管稽徵機關申請稅籍登記",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "9602730d05c096ef",
+  "context": "。本法第六條第四款所定營業人之稅籍登記，應依第三章各節條文規定辦理。第 二 章 在中華民國境內有固定營業場所之營業人稅籍登記 第 一 節 設立登記 第 3 條 營業人有下列情形之一者，應於開始營業前，填具設立登記申請書，向主管稽徵機關申請稅籍登記：一、新設立。二、因合併而另設立。三、因受讓而設立。四、因變更組織而設立。五、設立分支機構。公司、獨資、合夥及有限合夥組織之稅籍登記，由主管稽徵機關依據公司、商"
+ },
+ {
+  "id": "tw-air-permit",
+  "read": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=O0020012",
+  "quote": "公私場所應於取得固定污染源設置許可證後，始得進行固定污染源設備安裝或建造",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "29772756cb7e253c",
+  "context": "量。（六）空氣污染物之年許可排放量推估依據。（七）固定污染源許可公告批次及專責單位或人員應符合設置之規定。（八）其他經中央主管機關指定之許可事項。第 17 條 公私場所應於取得固定污染源設置許可證後，始得進行固定污染源設備安裝或建造，並應依許可證內容進行設置或變更。第 三 章 操作許可證 第 18 條 公私場所依本法第二十四條第二項規定，申請固定污染源操作許可證，應填具申請表，並檢具下列文"
+ },
+ {
+  "id": "tw-water-pollution-plan",
+  "read": "https://law.moj.gov.tw/LawClass/LawAll.aspx?Pcode=O0040001",
+  "quote": "事業於設立或變更前，應先檢具水污染防治措施計畫及相關文件，送直轄市、縣（市）主管機關或中央主管機關委託之機關審查核准。",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "41e0daa55468abca",
+  "context": "理設施，應符合水污染防治政策之需要。中央主管機關應會商直轄市、縣（市）主管機關訂定水污染防治方案，每年向立法院報告執行進度。第 三 章 防治措施 第 13 條 事業於設立或變更前，應先檢具水污染防治措施計畫及相關文件，送直轄市、縣（市）主管機關或中央主管機關委託之機關審查核准。前項事業之種類、範圍及規模，由中央主管機關會商目的事業主管機關指定公告之。第一項水污染防治措施計畫之內容、應具備之文件、申請時機、審核依據及其他應遵行事項，由中"
+ },
+ {
+  "id": "tw-interior-fitout",
+  "read": "https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=D0070148",
+  "quote": "審核合格並領得直轄市、縣（市）主管建築機關發給之許可文件後，始得施工。",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "0c300fc097228759",
+  "context": " 22 條 供公眾使用建築物或經內政部認定之非供公眾使用建築物之室內裝修，建築物起造人、所有權人或使用人應向直轄市、縣（市）主管建築機關或審查機構申請審核圖說，審核合格並領得直轄市、縣（市）主管建築機關發給之許可文件後，始得施工。非供公眾使用建築物變更為供公眾使用或原供公眾使用建築物變更為他種供公眾使用，應辦理變更使用執照涉室內裝修者，室內裝修部分應併同變更使用執照辦理。第 23 條 申"
+ },
+ {
+  "id": "renews:tw-water-pollution-plan",
+  "read": "https://law.moj.gov.tw/LawClass/LawAll.aspx?Pcode=O0040001",
+  "quote": "排放許可證及簡易排放許可文件之有效期間為五年。",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "41e0daa55468abca",
+  "context": "防治措施計畫、排放許可證、簡易排放許可文件之污染物項目排放濃度或總量限值。第二項污染物項目經各級主管機關評估有必要者，應於放流水標準新增管制項目。第 15 條 排放許可證及簡易排放許可文件之有效期間為五年。期滿仍繼續使用者，應自期滿六個月前起算五個月之期間內，向直轄市、縣（市）主管機關申請核准展延。每次展延，不得超過五年。前項許可證及簡易排放許可文件有效期間內，因"
+ },
+ {
+  "id": "in-del-trade",
+  "read": "https://mcdonline.nic.in/gtlmcd/web/citizen/gtl/downloadGTLdocuments/brochure",
+  "quote": "any person, who desires to establish business of a General Trade and Storage, is required to obtain licence from MCD",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "ee03439baa8c6b74",
+  "context": "l licence: section 417 of the dmc act-1957 (amended time to time) provides that any person, who desires to establish business of a general trade and storage, is required to obtain licence from mcd, particularly for the articles mentioned under part-i & part-ii of the eleventh"
+ },
+ {
+  "id": "in-del-health",
+  "read": "https://mcdonline.nic.in/htlmcd/web/citizen/info",
+  "quote": "submit new applications and access all Eating House License services only through the MCD HTL Portal.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "83d97ad2d1be7742",
+  "context": "d from the mha unified portal to the mcd htl portal. all users are requested to submit new applications and access all eating house license services only through the mcd htl portal. https://mcdonline.nic.in/htlmcd please use the mcd htl portal for all future ea"
+ },
+ {
+  "id": "renews:in-del-trade",
+  "read": "https://mcdonline.nic.in/gtlmcd/web/citizen/gtl/downloadGTLdocuments/brochure",
+  "quote": "Licence can be renewed from 1st April to 30th April",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "ee03439baa8c6b74",
+  "context": "t photograph of the applicant. b. renewal of municipal trade/storage licences:- licence can be renewed from 1st april to 30th april within 30 days from the date of expiry without penalty and thereafter a penalty"
+ },
+ {
+  "id": "br-sao-alf",
+  "read": "https://prefeitura.sp.gov.br/web/subprefeituras/w/sp_mais_facil/slea/alf/986",
+  "quote": "Todos aqueles que pretendam instalar um uso não residencial para um imóvel dependem de licença prévia da Prefeitura",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "96aae9616e2bdb5b",
+  "context": "ao cidadão. orientações gerais 12. quem precisa / está obrigado a se licenciar? todos aqueles que pretendam instalar um uso não residencial para um imóvel dependem de licença prévia da prefeitura, exceto nos casos mencionados no item seguinte. 13. quem está dispensado de se "
+ },
+ {
+  "id": "br-sao-sanitary",
+  "read": "https://prefeitura.sp.gov.br/documents/d/saude/perguntas-frequentes-2026-pdf",
+  "quote": "o licenciamento sanitário deverá ser solicitado na Unidade de Vigilância em Saúde (UVIS)",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "b2976bc78fa9891d",
+  "context": "aditivos para uso industrial estão enquadradas como atividades de \"alto risco\", o licenciamento sanitário deverá ser solicitado na unidade de vigilância em saúde (uvis) da região mais próxima ao estabelecimento. a licença de funcionamento sanitária"
+ },
+ {
+  "id": "gr-the-public-space",
+  "read": "https://thessaloniki.gr/wp-content/uploads/2018/05/%CE%9F%CE%B4%CE%B7%CE%B3%CE%AF%CE%B5%CF%82-%CE%A4%CF%81%CE%B1%CF%80%CE%B5%CE%B6%CE%BF%CE%BA%CE%B1%CE%B8%CE%AF%CF%83%CE%BC%CE%B1%CF%84%CE%B1.pdf",
+  "quote": "Οι ενδιαφερόμενοι που επιθυμούν να προβούν σε χρήση κοινόχρηστου χώρου, για τοποθέτηση τραπεζοκαθισμάτων",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "1a421bb021cb0aec",
+  "context": "χορήγηση άδειας χρήσης κοινόχρηστου χώρου για ανάπτυξη τραπεζοκαθισμάτων σε κυε οι ενδιαφερόμενοι που επιθυμούν να προβούν σε χρήση κοινόχρηστου χώρου, για τοποθέτηση τραπεζοκαθισμάτων, είναι υποχρεωμένοι να καταθέσουν αίτηση στο τμήμα τεχνικού ελέγχου επιχειρήσεω"
+ },
+ {
+  "id": "no-osl-serving-licence",
+  "read": "https://www.oslo.kommune.no/skatt-og-naring/salg-servering-og-skjenking/soke-bevilling-eller-gjore-endringer/serveringsbevilling/",
+  "quote": "eller selge mat fra en foodtruck eller matvogn, må dere søke om serveringsbevilling.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "651e039637684e8e",
+  "context": " endringer serveringsbevilling skal dere starte eller overta et serveringssted, eller selge mat fra en foodtruck eller matvogn, må dere søke om serveringsbevilling. når trenger dere serveringsbevilling? starte et nytt serveringssted planlegger "
+ },
+ {
+  "id": "no-osl-etablererprove",
+  "read": "https://www.oslo.kommune.no/skatt-og-naring/salg-servering-og-skjenking/etablerer-og-kunnskapsprovene/etablererproven/",
+  "quote": "Den som skal være daglig leder på et serveringssted må ha bestått etablererprøven, og ha fylt 18 år.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "b0dfaddc2c36a210",
+  "context": " care services. hvem kan ta prøven? alle som ønsker det kan ta etablererprøven. den som skal være daglig leder på et serveringssted må ha bestått etablererprøven, og ha fylt 18 år. hvor tar du prøven? i næringsetatens lokaler, mariboes gate 13, 3. etasje, 0183"
+ },
+ {
+  "id": "no-osl-sign",
+  "read": "https://www.oslo.kommune.no/plan-bygg-og-eiendom/skal-du-bygge-rive-eller-endre/ma-du-sende-byggesoknad/skilt-eller-reklame/",
+  "quote": "Noen skilt kan du sette opp uten å søke, mens andre må du må søke om.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "7f023b1acd95081f",
+  "context": " et virksomhetsskilt, reklameinnretning eller foliering med reklame eller logo? noen skilt kan du sette opp uten å søke, mens andre må du må søke om. sjekk hva som gjelder for din eiendom! alle eiendommer i oslo er omfattet av ko"
+ },
+ {
+  "id": "no-osl-grease",
+  "read": "https://www.oslo.kommune.no/vann-og-avlop/arbeider-pa-vann-og-avlopsnettet/fettutskiller/",
+  "quote": "Alle virksomheter som har avløpsvann som inneholder fett, skal ha fettutskiller.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "72817344d798b5fe",
+  "context": "skontroll av fettutskilleren. skjema for rapportering hvem må ha fettutskiller? alle virksomheter som har avløpsvann som inneholder fett, skal ha fettutskiller. eksempler på virksomheter som må ha fettutskiller: restauranter kafeer og kondi"
+ },
+ {
+  "id": "tw-food-registration",
+  "read": "https://www.health.ntpc.gov.tw/article/%E9%A3%9F%E5%93%81%E6%A5%AD%E8%80%85%E7%99%BB%E9%8C%84%E5%B0%88%E5%8D%80%E9%9D%9E%E7%99%BB%E4%B8%8D%E5%8F%AF%E9%A3%9F%E5%93%81%E6%A5%AD%E8%80%85%E7%99%BB%E5%85%A5%E8%B3%87%E8%A8%8A",
+  "quote": "經中央主管機關公告類別及規模之食品業者，應向中央或直轄市、縣（市）主管機關申請登錄，始得營業",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "dc08f46f236cb32f",
+  "context": "入資訊) 首頁 機關業務 食品藥物管理 食品安全衛生管理 食品業者自主管理::: 管理員 189731 食品業者登錄作業 依據食品安全衛生管理法第8條第3項：「經中央主管機關公告類別及規模之食品業者，應向中央或直轄市、縣（市）主管機關申請登錄，始得營業」，衛生福利部110年4月28日公告修正「應申請登錄始得營業之食品業者類別、規模及實施日期」後，食品業者具製造加工、餐飲、輸入、販售、物流的營業行為，皆應依法登"
+ },
+ {
+  "id": "renews:tw-food-registration",
+  "read": "https://www.health.ntpc.gov.tw/article/%E9%A3%9F%E5%93%81%E6%A5%AD%E8%80%85%E7%99%BB%E9%8C%84%E5%B0%88%E5%8D%80%E9%9D%9E%E7%99%BB%E4%B8%8D%E5%8F%AF%E9%A3%9F%E5%93%81%E6%A5%AD%E8%80%85%E7%99%BB%E5%85%A5%E8%B3%87%E8%A8%8A",
+  "quote": "完成登錄後，應於每年1月1日至12月31日區間內申報確認登錄內容。",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "dc08f46f236cb32f",
+  "context": "製造加工、餐飲、輸入、販售、物流的營業行為，皆應依法登錄，且依據食品業者登錄辦法第7條規定，登錄內容如有變更，食品業者應自事實發生之日起30日內，變更登錄資料。完成登錄後，應於每年1月1日至12月31日區間內申報確認登錄內容。一、那些業者須辦理食品業者登錄呢? 1.製造、加工業：辦理工廠登記、商業登記、公司登記、稅籍登記及農產品初級加工場登記並取得登記證之農民或農民團體等。2.餐飲業"
+ },
+ {
+  "id": "vn-social-insurance",
+  "read": "https://xaydungchinhsach.chinhphu.vn/thu-tuc-dang-ky-tham-gia-bao-hiem-xa-hoi-va-cap-so-bao-hiem-xa-hoi-119250818153510195.htm",
+  "quote": "Người sử dụng lao động có trách nhiệm kê khai và nộp hồ sơ tham gia bảo hiểm xã hội bắt buộc",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "3121143c15dfa574",
+  "context": " gia bảo hiểm xã hội và cấp sổ bảo hiểm xã hội 1. trình tự thực hiện: bước 1: - người sử dụng lao động có trách nhiệm kê khai và nộp hồ sơ tham gia bảo hiểm xã hội bắt buộc của người lao động cho cơ quan bảo hiểm xã hội trong thời hạn 30 ngày kể từ ngà"
+ },
+ {
+  "id": "br-sp-icms",
+  "read": "https://servicos.sp.gov.br/fcarta/C703FB0B-D680-4816-BAF0-BD70A467A872",
+  "quote": "é obrigatória para todo estabelecimento (seja filial, sucursal, agência, depósito, fábrica ou outro",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "ae50d4e1c428fb25",
+  "context": "l ocorre no cadesp - cadastro de contribuintes do icms do estado de são paulo e é obrigatória para todo estabelecimento (seja filial, sucursal, agência, depósito, fábrica ou outro, inclusive escritório meramente administrativo) onde o contribuinte exerça ativ"
+ },
+ {
+  "id": "gr-gemi-ike",
+  "read": "https://eugo.gov.gr/services/596897",
+  "quote": "Η διαδικασία αφορά στη σύσταση Ιδιωτικής Κεφαλαιουχικής Εταιρείας (Ι.Κ.Ε.) και διεκπεραιώνεται ηλεκτρονικά",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "db2b96ee27c17e34",
+  "context": "νάδα θεσμικού φορέα γενικη διευθυνση αγορας και προστασιας καταναλωτη περιγραφή η διαδικασία αφορά στη σύσταση ιδιωτικής κεφαλαιουχικής εταιρείας (ι.κ.ε.) και διεκπεραιώνεται ηλεκτρονικά μέσω της ηλεκτρονικής υπηρεσίας μίας στάσης (e-υμς). με μια ματιά σημεία εξυπηρ"
+ },
+ {
+  "id": "gr-aade-d211",
+  "read": "https://eugo.gov.gr/services/788475",
+  "quote": "Ειδικά τα νομικά πρόσωπα και οι νομικές οντότητες υποβάλλουν τη δήλωση έναρξης επιχειρηματικής δραστηριότητας",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "b3f5984ac2a1e867",
+  "context": "οίηση οποιασδήποτε συναλλαγής στο πλαίσιο της δραστηριότητας τους. <br /><br /> ειδικά τα νομικά πρόσωπα και οι νομικές οντότητες υποβάλλουν τη δήλωση έναρξης επιχειρηματικής δραστηριότητας εντός τριάντα (30) ημερών από την καταχώρηση του καταστατικού τους στο γεμη ή σ"
+ },
+ {
+  "id": "gr-kye",
+  "read": "https://eugo.gov.gr/services/556174",
+  "quote": "Ο ενδιαφερόμενος (φυσικό ή νομικό πρόσωπο) γνωστοποιεί ηλεκτρονικά στην αρμόδια αρχή",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "0872f4a4403142ca",
+  "context": "η γνωστοποίηση ίδρυσης και λειτουργίας καταστήματος υγειονομικού ενδιαφέροντος. ο ενδιαφερόμενος (φυσικό ή νομικό πρόσωπο) γνωστοποιεί ηλεκτρονικά στην αρμόδια αρχή την ίδρυση και την έναρξη λειτουργίας καταστήματος υγειονομικού ενδιαφέροντος ("
+ },
+ {
+  "id": "gr-fire",
+  "read": "https://eugo.gov.gr/services/429354",
+  "quote": "Η διαδικασία αφορά στην έκδοση πιστοποιητικού (ενεργητικής) πυροπροστασίας για τις πάσης φύσεως",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "7f25d26c1100f6e0",
+  "context": "πολιτικης προστασιας οργανική μονάδα θεσμικού φορέα πυροσβεστικο σωμα περιγραφή η διαδικασία αφορά στην έκδοση πιστοποιητικού (ενεργητικής) πυροπροστασίας για τις πάσης φύσεως επιχειρήσεις - εγκαταστάσεις κατόπιν υποβολής σχετικής αίτησης από διπλωματούχο"
+ },
+ {
+  "id": "vn-irc",
+  "read": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/223-vbhn-vpqh.signed.pdf",
+  "quote": "Các dự án phải thực hiện thủ tục cấp Giấy chứng nhận đăng ký đầu tư bao gồm:",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "9e19a206259887fe",
+  "context": " trương đầu tư. điều 26. dự án thuộc diện cấp giấy chứng nhận đăng ký đầu tư 1. các dự án phải thực hiện thủ tục cấp giấy chứng nhận đăng ký đầu tư bao gồm: 27 khoản này được bổ sung theo quy định tại khoản 12 điều 1 của luật số 34/2026"
+ },
+ {
+  "id": "vn-self-declaration",
+  "read": "https://chinhsachonline.chinhphu.vn/co-quan-nao-xac-nhan-an-toan-doi-voi-thuc-pham-che-bien-san-21816.htm",
+  "quote": "phải thực hiện thủ tục tự công bố sản phẩm hoặc đăng ký bản công bố sản phẩm",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "9610468e7b7be718",
+  "context": "ao gồm thực phẩm được sản xuất trong nước và thực phẩm nhập khẩu từ nước ngoài, phải thực hiện thủ tục tự công bố sản phẩm hoặc đăng ký bản công bố sản phẩm và thông báo cho cơ quan quản lý nhà nước do ubnd tỉnh chỉ định (tại tỉnh đắk l"
+ },
+ {
+  "id": "co-bog-rit",
+  "read": "https://bogota.gov.co/mi-ciudad/hacienda/como-obtener-el-registro-de-informacion-tributaria-rit-en-bogota-2026",
+  "quote": "tienen un plazo de dos (2) meses, luego de iniciar actividades, para hacer la inscripción.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "688beeb9cfcd0388",
+  "context": "bogotá. se recuerda que los contribuyentes del impuesto de industria y comercio tienen un plazo de dos (2) meses, luego de iniciar actividades, para hacer la inscripción. publicado por: nicolás rivera pulido únete a nuestro canal de noticias en whats"
+ },
+ {
+  "id": "co-bog-uso-suelo",
+  "read": "https://bogota.gov.co/mi-ciudad/gobierno/conoce-los-requisitos-para-abrir-y-operar-un-negocio-en-bogota-2025",
+  "quote": "Se solicita en las Curadurías Urbanas al momento de apertura del negocio.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "80ac7dd9c355294a",
+  "context": " cumple con las normas urbanísticas del plan de ordenamiento territorial (pot). se solicita en las curadurías urbanas al momento de apertura del negocio. derechos de autor: obligatorio para establecimientos que utilicen música u obra"
+ },
+ {
+  "id": "co-bog-sanitary",
+  "read": "https://bogota.gov.co/mi-ciudad/salud/donde-sacar-concepto-sanitario-en-bogota-tramite-secretaria-de-salud",
+  "quote": "La Secretaría de Salud de Bogotá es la entidad que se encarga de emitir el concepto sanitario a estos establecimientos",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "3f7e3fd72a77551c",
+  "context": "oncepto sanitario a comercio y transporte de alimentos no vence: sec. de salud) la secretaría de salud de bogotá es la entidad que se encarga de emitir el concepto sanitario a estos establecimientos, el cual se trata de un documento que da constancia del resultado de una evalua"
+ },
+ {
+  "id": "co-bog-sign",
+  "read": "https://bogota.gov.co/servicios/servicios-del-distrito/requisitos-para-registrar-publicidad-exterior-en-bogota",
+  "quote": "Si vas a utilizar publicidad exterior visual en la ciudad, debes hacer un previo registro",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "859e5a4823058d05",
+  "context": "tá estos son los pasos para registrar publicidad exterior en bogotá 16·oct·2019 si vas a utilizar publicidad exterior visual en la ciudad, debes hacer un previo registro con la secretaría de ambiente de bogotá. te contamos cómo hacerlo el trámite pu"
+ },
+ {
+  "id": "vn-einvoice",
+  "read": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/8/6/470171-1785986965_v1_1786011300_signed.pdf",
+  "quote": "Nội dung thông tin đăng ký theo Mẫu số 01/ĐKTĐ-HĐĐT Phụ lục III kèm theo Thông tư này.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "8f6a30c310a3bb06",
+  "context": "ử thông qua hệ thống thông tin quản lý thuế. công báo/số 464/ngày 08-08-2026 32 nội dung thông tin đăng ký theo mẫu số 01/đktđ-hđđt phụ lục iii kèm theo thông tư này. hệ thống thông tin quản lý thuế gửi thông báo điện tử theo mẫu số 01/tb-tnđt ph"
+ },
+ {
+  "id": "vn-ecommerce-notice",
+  "read": "https://congbaocdn.chinhphu.vn/180507251028987904/2026/7/18/469983-1784195076_v1_1784336573_signed.pdf",
+  "quote": "phải được xác nhận thông báo trước khi vận hành nền tảng",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "6c9a66f31feb40bb",
+  "context": "n tảng thương mại điện tử kinh doanh trực tiếp có chức năng đặt hàng trực tuyến phải được xác nhận thông báo trước khi vận hành nền tảng. 2. hồ sơ thông báo, sửa đổi, bổ sung thông báo, chấm dứt thông báo nền tảng th"
+ },
+ {
+  "id": "br-rj-fire",
+  "read": "https://www.cbmerj.rj.gov.br/wp-content/uploads/2022/02/cartilha-cbmerj-licenciamento.pdf",
+  "quote": "Dependendo da atividade realizada pela empresa, ela deve ser licenciada no CBMERJ",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "21688a3a92d389d1",
+  "context": "êndio e pânico. confira como o processo ficou muito mais simples!!! você sabia? dependendo da atividade realizada pela empresa, ela deve ser licenciada no cbmerj e existem atividades isentas ou dispensadas, por conta da lei da liberdade econ"
+ },
+ {
+  "id": "renews:br-rj-fire",
+  "read": "https://www.cbmerj.rj.gov.br/wp-content/uploads/2022/02/cartilha-cbmerj-licenciamento.pdf",
+  "quote": "Prazo de validade: 05 anos, para os Certificados de Aprovação emitidos a partir do dia 05/03/2018.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "21688a3a92d389d1",
+  "context": "rtificado de aprovação assistido tem validade? muito importante esta pergunta!! prazo de validade: 05 anos, para os certificados de aprovação emitidos a partir do dia 05/03/2018. atenção! os certificados emitidos antes do dia 05 de março não serão afetados, "
+ },
+ {
+  "id": "bd-bsti-cm",
+  "read": "https://bsti.gov.bd/site/page/17a59292-d18c-4b32-ab87-ef2051e371cf/%E0%A6%B8%E0%A6%BF%E0%A6%8F%E0%A6%AE-%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%B8%E0%A7%87%E0%A6%A8%E0%A7%8D%E0%A6%B8-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%A6%E0%A6%BE%E0%A6%A8-%E0%A6%A8%E0%A6%AC%E0%A6%BE%E0%A7%9F%E0%A6%A8",
+  "quote": "আবেদন পত্রের সাথে নিম্নোক্ত কাগজপত্র দাখিল করতে হবে:",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "1e4b84cfec2911bb",
+  "context": "িঃ বিএসটিআই ওয়ান স্টপ সার্ভিস সেন্টারে ডিডি, পে-অর্ডার ও নগদ অর্থে পরিশোধযোগ্য। আবেদন পত্রের সাথে নিম্নোক্ত কাগজপত্র দাখিল করতে হবে: (ক) হালনাগাদ ট্রেড লাইসেন্সের সত্যায়িত ফটোকপি; (খ) শিল্প নকশা/ট্রেড মার্ক রেজিষ"
+ },
+ {
+  "id": "no-nuf",
+  "read": "https://www.brreg.no/en/other-types-of-organisation/norwegian-registered-foreign-business-nuf/how-to-register-a-foreign-business/",
+  "quote": "the business is obliged to register in The Register of Business Enterprises.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "d769e2f07fd316dd",
+  "context": " if the norwegian registered foreign business is conducting business in norway, the business is obliged to register in the register of business enterprises. you will find more information about register requirements on your right hand s"
+ },
+ {
+  "id": "in-epf",
+  "read": "https://www.labour.gov.in/static/uploads/2026/02/83978455025732b99b0165def80ab171.pdf",
+  "quote": "The provisions apply to all establishments employing 20 or more employees.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "86d9229fd0f352c2",
+  "context": "ial security, 2020, reproduced at annexure 5. 6.1. employee's provident fund i. the provisions apply to all establishments employing 20 or more employees. the earlier requirement of coverage being limited to \"scheduled employments\" un"
+ },
+ {
+  "id": "in-esic",
+  "read": "https://www.labour.gov.in/static/uploads/2026/02/83978455025732b99b0165def80ab171.pdf",
+  "quote": "The provisions apply to every establishment employing 10 or more persons, except seasonal factories.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "86d9229fd0f352c2",
+  "context": "workers' social security act, 2008. 24 6.2. employees' state insurance (esi) i. the provisions apply to every establishment employing 10 or more persons, except seasonal factories. the provisions also apply to establishments engaged in hazardous or life-threat"
+ },
+ {
+  "id": "in-osh",
+  "read": "https://www.labour.gov.in/static/uploads/2026/02/83978455025732b99b0165def80ab171.pdf",
+  "quote": "Every establishment employing 10 or more employees must apply for registration within 60 days of its existence.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "86d9229fd0f352c2",
+  "context": " other establishments with 10 or more workers. 5.1. registration (section 3) i. every establishment employing 10 or more employees must apply for registration within 60 days of its existence. the application will be made electronically on the portal prescribed by the app"
+ },
+ {
+  "id": "renews:il-tlv-business-licence",
+  "read": "https://www.tel-aviv.gov.il/Business/BusinessLicense/Pages/ReceivingLicense.aspx",
+  "quote": "רישיון שיינתן לתקופה של שנה אחת או חמש שנים או עשר שנים",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "1da5673ce24881b0",
+  "context": "tr}} {{vm.showmoreitemstxt}} סוגי הרישיונות שמוציאה רשות הרישוי: רישיון תקופתי: רישיון שיינתן לתקופה של שנה אחת או חמש שנים או עשר שנים וכו'. רישיון עסק תקופתי שיחודש מעת לעת, לא יהיה תקף ללא תשלום האגרה הקבועה בו. "
+ },
+ {
+  "id": "in-bis-furniture",
+  "read": "https://bis.gov.in/wp-content/uploads/2025/02/Furniture-QCO-17-02-2025.pdf",
+  "quote": "Standard Mark under a license from the Bureau of Indian Standards as per Scheme-I of Schedule-II",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "b70a8160c611a8cb",
+  "context": " of the table and shall bear the [भाग ii—खण्ड 3(ii)] भारत का रािपत्र: असाधारण 3 standard mark under a license from the bureau of indian standards as per scheme-i of schedule-ii to the bureau of indian standards (conformity assessment) regulations, 2018: pr"
+ },
+ {
+  "id": "no-vat",
+  "read": "https://www.skatteetaten.no/en/business-and-organisation/vat-and-duties/vat/register-change-delete/",
+  "quote": "will normally be obliged to register the enterprise in the VAT Register",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "23f6b7a1aa355fe1",
+  "context": "r person responsible for an organisation with a turnover above a certain amount will normally be obliged to register the enterprise in the vat register. by being registered and submitting vat returns, you fulfil your obligations, a"
+ },
+ {
+  "id": "in-fssai-registration",
+  "read": "https://www.fssai.gov.in/upload/uploadfiles/files/FAQs_Licensing_Registration_26_07_2022.pdf",
+  "quote": "A separate license or registration has to be obtained for each unit/premise",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "74367c77952d9b09",
+  "context": "e or head office in addition to the license/registration for each unit/premise. a separate license or registration has to be obtained for each unit/premise depending upon that unit's capacity or turnover, from the concerned central or "
+ },
+ {
+  "id": "in-fssai-licence",
+  "read": "https://www.fssai.gov.in/upload/uploadfiles/files/FAQs_Licensing_Registration_26_07_2022.pdf",
+  "quote": "A license has to be issued by the Licensing Authority within 60 days",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "74367c77952d9b09",
+  "context": ". q58. what is the maximum time for grant of fssai license after applying? ans: a license has to be issued by the licensing authority within 60 days of making a complete application by an applicant. q59. where to approach if the"
+ },
+ {
+  "id": "in-fssai-importer",
+  "read": "https://www.fssai.gov.in/upload/uploadfiles/files/FAQs_Licensing_Registration_26_07_2022.pdf",
+  "quote": "all Importers need to obtain FSSAI Central License under Importer Category",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "74367c77952d9b09",
+  "context": "complaint. q93. if i am an importer- do, i need a licence- which one? ans: yes, all importers need to obtain fssai central license under importer category. q94. i already have an fssai's state license. can i import food products on th"
+ },
+ {
+  "id": "kr-fdi-notification",
+  "read": "https://www.investkorea.org/ik-en/cntnts/i-2557/web.do",
+  "quote": "A foreign investor is required to pre-notify the FDI to KOTRA",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "0b88b9799871c577",
+  "context": " 17 of the enforcement rules of the act. foreign direct investment notification a foreign investor is required to pre-notify the fdi to kotra (foreign investor support center in kotra headquarters or at overseas investmen"
+ },
+ {
+  "id": "kr-fdi-company-registration",
+  "read": "https://www.investkorea.org/ik-en/cntnts/i-351/web.do",
+  "quote": "The registration should be completed within 60 days following the payment of the object of investment.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "516ff7856ac4e32b",
+  "context": "nk where the notification was first made as the last step of fdi incorporation. the registration should be completed within 60 days following the payment of the object of investment. loading... services invest korea provides services support your investment jour"
+ },
+ {
+  "id": "in-del-shops",
+  "read": "https://labour.delhi.gov.in/labour/delhi-shops-act-1954",
+  "quote": "the occupier of every establishment shall send to the Chief Inspector a statement in a prescribed form",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "97f658c7bae8d6d3",
+  "context": "gistration of establishment (1) within the period specified in sub-section (5), the occupier of every establishment shall send to the chief inspector a statement in a prescribed form, together with such fees as may be prescribed, containing: (a) the name of the "
+ },
+ {
+  "id": "br-bcb-ied",
+  "read": "https://www.bcb.gov.br/content/estabilidadefinanceira/rde/manuais_RDE/Manual-SCE-IED3.pdf",
+  "quote": "A prestação de informações de operações de investimento estrangeiro direto deve ser realizada pelo responsável quando",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "55d64e51d2931336",
+  "context": "eiros em contas de não residentes em reais, bens ou sob outras formas: art. 32. a prestação de informações de operações de investimento estrangeiro direto deve ser realizada pelo responsável quando: i - ocorrer transferência financeira, inclusive movimentação de recurso de int"
+ },
+ {
+  "id": "tw-newtaipei-company",
+  "read": "https://service.ntpc.gov.tw/eservice/CaseData.action?itemId=103015",
+  "quote": "公司組織非經主管機關核准登記，不得成立。",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "a6e14a6585a36dbb",
+  "context": "流程 --> 線上填表 --> 線上申辦 外網申辦 --> 線上申辦 線上申請 --> 線上申辦 書表下載 網頁維護：新北市政府經濟發展局公司登記科 申請說明：公司組織非經主管機關核准登記，不得成立。ㄧ般民眾申請有限公司設立登記時，由本府審核，審核通過後，公司登記資料即可於網路上查詢。申請對象：一般民眾。承辦資訊：承辦單位:新北市政府經濟發展局公司登記科 地"
+ },
+ {
+  "id": "tw-newtaipei-factory",
+  "read": "https://service.ntpc.gov.tw/eservice/CaseData.action?itemId=103003",
+  "quote": "指有固定場所從事物品製造、加工，其廠房達一定面積，或其生產設備達一定電力容量、熱能者。",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "2741e05a5569dc49",
+  "context": "申辦 書表下載 網頁維護：新北市政府經濟發展局工商登記科 申請說明：以每日輪值櫃檯人員現場審核 收件時間：星期一至星期五 上午8：30~下午5：00 申請對象：指有固定場所從事物品製造、加工，其廠房達一定面積，或其生產設備達一定電力容量、熱能者。承辦資訊：承辦單位:新北市政府經濟發展局工商登記科 地址:新北市板橋區中山路1段161號3、4樓 --> 承辦人員:各審查人員配件辦理 聯絡電話:(02)296"
+ },
+ {
+  "id": "gr-kmpd",
+  "read": "https://mitos.gov.gr/index.php/%CE%94%CE%94:%CE%9A%CE%B5%CE%BD%CF%84%CF%81%CE%B9%CE%BA%CF%8C_%CE%9C%CE%B7%CF%84%CF%81%CF%8E%CE%BF_%CE%A0%CF%81%CE%B1%CE%B3%CE%BC%CE%B1%CF%84%CE%B9%CE%BA%CF%8E%CE%BD_%CE%94%CE%B9%CE%BA%CE%B1%CE%B9%CE%BF%CF%8D%CF%87%CF%89%CE%BD",
+  "quote": "Κάθε υπόχρεο νομικό πρόσωπο ή νομική οντότητα καταχωρίζει στο ΚΜΠΔ εντός προθεσμίας 60 ημερών",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "e1e3e281b758f198",
+  "context": "β 2443 2019 παρατίθενται αναλυτικά τα στοιχεία καταχώρισης υπόχρεων. σημειώσεις κάθε υπόχρεο νομικό πρόσωπο ή νομική οντότητα καταχωρίζει στο κμπδ εντός προθεσμίας 60 ημερών από την ημερομηνία ολοκλήρωσης της διαδικασίας έναρξης εργασιών στη φορολογική "
+ },
+ {
+  "id": "gr-manufacturing",
+  "read": "https://mitos.gov.gr/index.php/%CE%94%CE%94:%CE%91%CE%B4%CE%B5%CE%B9%CE%BF%CE%B4%CF%8C%CF%84%CE%B7%CF%83%CE%B7_%CE%9C%CE%B5%CF%84%CE%B1%CF%80%CE%BF%CE%B9%CE%B7%CF%84%CE%B9%CE%BA%CF%8E%CE%BD_%CE%BA%CE%B1%CE%B9_%CE%A3%CF%85%CE%BD%CE%B1%CF%86%CF%8E%CE%BD_%CE%94%CF%81%CE%B1%CF%83%CF%84%CE%B7%CF%81%CE%B9%CE%BF%CF%84%CE%AE%CF%84%CF%89%CE%BD",
+  "quote": "Η διαδικασία αφορά στην αδειοδότηση εγκαταστάσεων Μεταποιητικών και συναφών δραστηριοτήτων",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "0190958c9e3f69c3",
+  "context": "ν 8 έως 22 κόστος από 100 έως 5.000 € προθεσμία διεκπεραίωσης 1 μήνας περιγραφή η διαδικασία αφορά στην αδειοδότηση εγκαταστάσεων μεταποιητικών και συναφών δραστηριοτήτων σύμφωνα με το ισχύον θεσμικό πλαίσιο. βασικές πληροφορίες θεσμικός φορέας υπουρ"
+ },
+ {
+  "id": "in-del-consent",
+  "read": "https://dpcc.delhi.gov.in/dpcc/consent-policy",
+  "quote": "only need to apply for Consent to Establish/ Operate under the Air & Water Acts.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "a74042af82ea8d6b",
+  "context": "to dpcc online. the industries categorized under red, orange and green category only need to apply for consent to establish/ operate under the air & water acts. the period of consent to establish shall be from one year to seven years as req"
+ },
+ {
+  "id": "tw-name-check",
+  "read": "https://gcis.nat.gov.tw/mainNew/subclassNAction.do?method=getFile&amp=&pk=243",
+  "quote": "於辦理公司登記之前，民眾應先取得「公司名稱及所營事業」預查核准",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "acbfb1096595518b",
+  "context": "-南投辦公區 ★ 本業務郵寄／臨櫃申辦地址：540202南投縣南投市省府路4號 名稱預查科 一、申請案件 公司不得使用與他公司或有限合夥相同之名稱。法令並明定，於辦理公司登記之前，民眾應先取得「公司名稱及所營事業」預查核准，俾保留於一定期間內，不為他人使用。（一）申請方式 線上申辦：經由「 公司與商業及有限合夥一站式線上申請作業 」填寫申請，並繳納規費。郵寄／臨櫃申辦：申請表及規"
+ },
+ {
+  "id": "no-packaging",
+  "read": "https://www.miljodirektoratet.no/ansvarsomrader/avfall/Returordninger-avfall/emballasje/produsent/",
+  "quote": "emballerte produkter skal dere være medlem i et produsentansvarsselskap",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "5d3bbd5ad99bd3b0",
+  "context": "ektoratet.no dersom din virksomhet produserer eller importerer emballasje eller emballerte produkter skal dere være medlem i et produsentansvarsselskap. plikten omfatter også din virksomhet hvis dere importerer varer med emballasje"
+ },
+ {
+  "id": "co-banrep-ied",
+  "read": "https://www.banrep.gov.co/sites/default/files/reglamentacion/archivos/dcip-83-compendio-capitulo7.pdf",
+  "quote": "Las inversiones directas realizadas en divisas se entenderán registradas en forma automática",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "e12207d288fa40f9",
+  "context": " a lo previsto en el numeral 1 del artículo 2.17.2.5.1.1 del decreto 1068/2015, las inversiones directas realizadas en divisas se entenderán registradas en forma automática, con el suministro de la información de los datos mínimos exigidos para estas o"
+ },
+ {
+  "id": "renews:in-fssai-registration",
+  "read": "https://fssai.gov.in/upload/uploadfiles/files/Press%20Release_FSSAI%20Reforms_130326.pdf",
+  "quote": "the proposal for perpetual validity of FSSAI registrations and licences has been approved.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "7768ad4756c19c49",
+  "context": "cial regulatory reforms constituted by niti aayog. to reduce regulatory burden, the proposal for perpetual validity of fssai registrations and licences has been approved. earlier, registrations and licences were required to be renewed periodically. u"
+ },
+ {
+  "id": "renews:in-fssai-licence",
+  "read": "https://fssai.gov.in/upload/uploadfiles/files/Press%20Release_FSSAI%20Reforms_130326.pdf",
+  "quote": "the proposal for perpetual validity of FSSAI registrations and licences has been approved.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "7768ad4756c19c49",
+  "context": "cial regulatory reforms constituted by niti aayog. to reduce regulatory burden, the proposal for perpetual validity of fssai registrations and licences has been approved. earlier, registrations and licences were required to be renewed periodically. u"
+ },
+ {
+  "id": "renews:in-fssai-importer",
+  "read": "https://fssai.gov.in/upload/uploadfiles/files/Press%20Release_FSSAI%20Reforms_130326.pdf",
+  "quote": "the proposal for perpetual validity of FSSAI registrations and licences has been approved.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "7768ad4756c19c49",
+  "context": "cial regulatory reforms constituted by niti aayog. to reduce regulatory burden, the proposal for perpetual validity of fssai registrations and licences has been approved. earlier, registrations and licences were required to be renewed periodically. u"
+ },
+ {
+  "id": "br-sp-jucesp",
+  "read": "https://www.poupatempo.sp.gov.br/carta/2E490E1B-52C1-4832-9E88-8196B6C03E0A",
+  "quote": "O contrato social é o instrumento de abertura de sociedade empresária",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "a7691f468d129579",
+  "context": "de em comandita simples, sociedade em comandita por ações e sociedade limitada. o contrato social é o instrumento de abertura de sociedade empresária; as alterações contratuais modificam qualquer aspecto destas; a ata da reunião "
+ },
+ {
+  "id": "br-sp-cetesb",
+  "read": "https://www.poupatempo.sp.gov.br/carta/97A2B5A7-644F-42D9-ACBE-0FBE5ED6C48F",
+  "quote": "Aprova a localização, concepção, construção ou ampliação da edificação, instalação e funcionamento do",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "8ab1955d7e924cf2",
+  "context": "ado - cetesb iniciar última atualização: 1 de novembro de 2024 às 19:01 o que é aprova a localização, concepção, construção ou ampliação da edificação, instalação e funcionamento do empreendimento ou atividade de baixo impacto ambiental, conforme deliberação co"
+ },
+ {
+  "id": "tw-taipei-company",
+  "read": "https://tcooc-co.gov.taipei/cp.aspx?n=1DDC8C221B97A1BD",
+  "quote": "實收資本額未達新臺幣五億元其所在地在臺北市轄區內之本國公司",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "9e4ac9497c9e56f1",
+  "context": "國公司及其分公司登記。2. 實收資本額新臺幣5億元以上未達10億元之非公開發行股票之本國公司及其分公司登記。南投市省府路4號(南投辦公區) 臺北市政府（商業處）實收資本額未達新臺幣五億元其所在地在臺北市轄區內之本國公司 臺北市信義區市府路1號 新北市政府（經濟發展局）實收資本額未達新臺幣五億元其所在地在新北市轄區內之本國公司 新北市板橋區中山路1段161號 桃園市政府（經濟發"
+ },
+ {
+  "id": "no-arbeidstilsynet",
+  "read": "https://www.arbeidstilsynet.no/regelverk/byggesak/",
+  "quote": "Søknadsplikten gjelder alle tiltak som er søknadspliktige etter plan- og bygningsloven og som angår arbeidsplasser.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "01b3041110970aac",
+  "context": "var om arbeidstilsynets samtykke hvilke tiltak må ha arbeidstilsynets samtykke? søknadsplikten gjelder alle tiltak som er søknadspliktige etter plan- og bygningsloven og som angår arbeidsplasser. hvilke bygningsmessige tiltak må dere søke om? hvor lang tid tar søknadsbehandl"
+ },
+ {
+  "id": "co-rub",
+  "read": "https://www.dian.gov.co/impuestos/RUB/Documents/Abece-Registro-Beneficiarios-Finales-RUB.pdf",
+  "quote": "a más tardar dentro de los dos (2) meses siguientes a: (I) la inscripción en el Registro Único Tributario RUT",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "f80290915b0d83b1",
+  "context": "idad administra�va especial dirección de impuestos y aduanas nacionales - dian, a más tardar dentro de los dos (2) meses siguientes a: (i) la inscripción en el registro único tributario rut, o (ii) a la inscripción en el sistema de iden�ﬁcación de estructura sin person"
+ },
+ {
+  "id": "in-fcgpr",
+  "read": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11723&Mode=0",
+  "quote": "not later than thirty days from the date of issue of equity instruments.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "6d2fbf43d0198700",
+  "context": "ct investment, defined under the rules, shall report such issue in form fc-gpr, not later than thirty days from the date of issue of equity instruments. issue of 'participating interest / rights' in oil fields shall be reported in f"
+ },
+ {
+  "id": "renews:in-fcgpr",
+  "read": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11723&Mode=0",
+  "quote": "on or before the 15th day of July of each year.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "6d2fbf43d0198700",
+  "context": "ious year including the current year, shall submit form fla to the reserve bank on or before the 15th day of july of each year. explanation: year for this purpose shall be reckoned as april to march. (3) for"
+ },
+ {
+  "id": "in-mum-trade",
+  "read": "https://www.mcgm.gov.in/irj/go/km/docs/documents/MCGM%20Department%20List/Licence%20Department/RTI%20Manuals/Licence_Department_RTI_E01.pdf",
+  "quote": "licences are being issued under section 394 as per checklist and renewed on yearly basis.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "d9c61a9d6eeb3f25",
+  "context": " for computerization with effect from 1st april 2007, to grant licences wherein licences are being issued under section 394 as per checklist and renewed on yearly basis. licensee if desires, can renewed licence/s for a period of two years. (2) contr"
+ },
+ {
+  "id": "renews:in-mum-trade",
+  "read": "https://www.mcgm.gov.in/irj/go/km/docs/documents/MCGM%20Department%20List/Licence%20Department/RTI%20Manuals/Licence_Department_RTI_E01.pdf",
+  "quote": "licences are being issued under section 394 as per checklist and renewed on yearly basis.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "d9c61a9d6eeb3f25",
+  "context": " for computerization with effect from 1st april 2007, to grant licences wherein licences are being issued under section 394 as per checklist and renewed on yearly basis. licensee if desires, can renewed licence/s for a period of two years. (2) contr"
+ },
+ {
+  "id": "vn-retail-outlet",
+  "read": "https://baochinhphu.vn/dn-co-von-nuoc-ngoai-co-phai-xin-giay-phep-lap-co-so-ban-le-102243262.htm",
+  "quote": "tổ chức kinh tế có vốn đầu tư nước ngoài phải thực hiện thủ tục cấp Giấy phép lập cơ sở bán lẻ",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "b708842e13f76411",
+  "context": "eo quy định tại khoản 2 điều 5 nghị định số 09/2018/nđ-cp, để lập cơ sở bán lẻ, tổ chức kinh tế có vốn đầu tư nước ngoài phải thực hiện thủ tục cấp giấy phép lập cơ sở bán lẻ. tổ chức kinh tế có vốn đầu tư nước ngoài căn cứ vào các quy định trên để thực "
+ },
+ {
+  "id": "vn-environment-registration",
+  "read": "https://baochinhphu.vn/co-so-che-bien-go-xin-giay-phep-hay-dang-ky-moi-truong-102260530103841118.htm",
+  "quote": "thì không thuộc đối tượng phải có giấy phép môi trường nhưng phải thực hiện đăng ký môi trường tại UBND cấp xã.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "4ab345df047f7db5",
+  "context": " công đoạn sấy khoảng 2.000 m 2 / giờ và nước thải sinh hoạt khoảng 1 m 3 /ngày thì không thuộc đối tượng phải có giấy phép môi trường nhưng phải thực hiện đăng ký môi trường tại ubnd cấp xã. chinhphu.vn tham khảo thêm thẩm quyền cấp giấy phép môi trường với dự án có yếu"
+ },
+ {
+  "id": "br-siscomex",
+  "read": "https://www.gov.br/pt-br/servicos/credenciar-pessoa-juridica-no-siscomex",
+  "quote": "Solicite a habilitação do responsável legal da pessoa jurídica para realizar operações de importação",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "04b3eae6938f9538",
+  "context": "he no linkedin compartilhar essa página última modificação: 06/10/2026 o que é? solicite a habilitação do responsável legal da pessoa jurídica para realizar operações de importação e/ou exportação no comércio exterior. siscomex é o sistema que integra as ativi"
+ },
+ {
+  "id": "br-esocial",
+  "read": "https://www.gov.br/esocial/pt-br/empresas/manual-web-geral",
+  "quote": "Esse é o primeiro evento que deve ser transmitido pelo empregador/contribuinte/órgão público.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "aa8abf6e2a1b474d",
+  "context": "ão das contribuições previdenciárias devidas ao rgps e para o depósito do fgts. esse é o primeiro evento que deve ser transmitido pelo empregador/contribuinte/órgão público. não pode ser enviado qualquer outro evento antes desse. prazo de envio: a infor"
+ },
+ {
+  "id": "tw-labor-insurance",
+  "read": "https://www.bli.gov.tw/0017585.html",
+  "quote": "已辦理登記並僱用員工1人以上的單位，就應該幫員工辦理參加就業保險及勞工職業災害保險",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "51599773a10e5c2d",
+  "context": "育兒假雇主獎勵 勞工生育補助 育兒留職停薪津貼及續保 彈性育嬰留職停薪（115年12月31日前適用）3. 我們公司僱用員工未滿5人，是不是就不用幫員工加保了呢？已辦理登記並僱用員工1人以上的單位，就應該幫員工辦理參加就業保險及勞工職業災害保險 僱用員工未滿5人的公司行號，雖然不是勞保的強制投保單位，仍然可以自願投保的方式幫員工參加勞工保險，員工參加勞工保險將同時取得就業保險及勞工職業災害保險被保險人"
+ },
+ {
+  "id": "no-discharge-permit",
+  "read": "https://www.statsforvalteren.no/ostfold-buskerud-oslo-og-akershus/naringorganisasjon/tillatelse-til-a-forurense/",
+  "quote": "Du må søke om utslippstillatelse hvis virksomheten din har utslipp til luft, vann eller grunn",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "6774ddb166ef82d7",
+  "context": "latelse til å forurense tillatelse til å forurense oppdatert 10. juli kl. 10:05 du må søke om utslippstillatelse hvis virksomheten din har utslipp til luft, vann eller grunn som kan medføre skade eller ulempe for miljøet. velg tema tilsyn med forurensed"
+ },
+ {
+  "id": "co-vuce",
+  "read": "https://www.mincit.gov.co/mincomercioexterior/como-importar-a-colombia",
+  "quote": "Este procedimiento se hace únicamente por medio electrónico a través de la página web de la VUCE",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "afa5745ccf1a8986",
+  "context": "comercio, industria y turismo: ​ en caso de requerirse registro de importación: este procedimiento se hace únicamente por medio electrónico a través de la página web de la vuce: para importación de bienes cuyo valor sea mayor o igual a usd30.000: 1. se deb"
+ },
+ {
+  "id": "in-lmpc-packer",
+  "read": "https://consumeraffairs.gov.in/public/upload/admin/cmsfiles/whatsnews/Book_on_Legal_Metrology_Packaged_Commodities_Rules,2011_with_all_amendments_whatsnews.pdf",
+  "quote": "within ninety days from the date on which he or it commences such pre-packing",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "99a78e14d63e3a02",
+  "context": "re-packing or importing of any commodity after the commencement of these rules, within ninety days from the date on which he or it commences such pre-packing. (2) every application referred in sub-rule (1) shall contain the following par"
+ },
+ {
+  "id": "in-lmpc-importer",
+  "read": "https://consumeraffairs.gov.in/public/upload/admin/cmsfiles/whatsnews/Book_on_Legal_Metrology_Packaged_Commodities_Rules,2011_with_all_amendments_whatsnews.pdf",
+  "quote": "shall make an application, accompanied by a fee of rupees five hundred, to the Director or the Controller",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "99a78e14d63e3a02",
+  "context": " or which pre-packs or imports any commodity for sale, distribution or delivery shall make an application, accompanied by a fee of rupees five hundred, to the director or the controller for the registration of his or its name and complete address; and every such ap"
+ },
+ {
+  "id": "in-mum-sign",
+  "read": "https://portal.mcgm.gov.in/irj/go/km/docs/documents/HomePage%20Data/Policy%20Guidelines%20For%20Display%20of%20Outdoor%20Advertisement%202025_27_11_2025.pdf",
+  "quote": "excluding illuminated advertisements and sky- signs, are not required to obtain permission from Corporation",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "c61fd632a464a045",
+  "context": "for which permission is not required (1) the following types of advertisements, excluding illuminated advertisements and sky- signs, are not required to obtain permission from corporation: - 8 \u0003 \u0004\u0003 \u0003 \u0003 \u0003 ǡ\u0003 ǡ\u0003 \u0003 \u0003 "
+ },
+ {
+  "id": "vn-franchise",
+  "read": "https://dichvucong.moit.gov.vn/VdxpTTHCOnlineDetail.aspx?DocId=415",
+  "quote": "Bên dự kiến nhượng quyền thương mại gửi hồ sơ đề nghị đăng ký hoạt động nhượng quyền thương mại đến Bộ Công Thương",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "b71439a27346932a",
+  "context": "được luật giao quy định chi tiết lĩnh vực dịch vụ thương mại trình tự thực hiện bên dự kiến nhượng quyền thương mại gửi hồ sơ đề nghị đăng ký hoạt động nhượng quyền thương mại đến bộ công thương trong thời hạn 05 ngày làm việc, kể từ khi nhận đủ hồ sơ hợp lệ, bộ công thương"
+ },
+ {
+  "id": "vn-food-factory-cert",
+  "read": "https://dichvucong.moit.gov.vn/VdxpTTHCOnlineDetail.aspx?DocId=55",
+  "quote": "Cơ sở sản xuất, kinh doanh thực phẩm gửi 01 bộ hồ sơ đề nghị cấp giấy chứng nhận",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "693d9736a7b2a817",
+  "context": "ược luật giao quy định chi tiết lĩnh vực an toàn thực phẩm trình tự thực hiện - cơ sở sản xuất, kinh doanh thực phẩm gửi 01 bộ hồ sơ đề nghị cấp giấy chứng nhận đủ điều kiện an toàn thực phẩm đối với cơ sở sản xuất, cơ sở vừa sản xuất vừa k"
+ },
+ {
+  "id": "co-sucursal",
+  "read": "https://vui.gov.co/es/portafolio-de-tramites/creacion-de-empresa",
+  "quote": "Este procedimiento permite que una sociedad constituida en el exterior pueda establecer una presencia formal",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "cdea93227020befd",
+  "context": "mentario del sector comercio, industria y turismo. 3 - constitución de sucursal este procedimiento permite que una sociedad constituida en el exterior pueda establecer una presencia formal y legal en el país, actuando bajo las normas comerciales colombianas y sujetánd"
+ },
+ {
+  "id": "co-seguridad-social",
+  "read": "https://vui.gov.co/es/portafolio-de-tramites/contratacion-de-personal",
+  "quote": "Es obligación del empleador afiliar a sus trabajadores al Sistema General de Pensiones",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "89a83d5d5b7502ef",
+  "context": " de compensación 4 - afilie a sus empleados a un fondo de pensiones y cesantías es obligación del empleador afiliar a sus trabajadores al sistema general de pensiones a través de una administradora de fondos de pensiones (afp). este mecanismo per"
+ },
+ {
+  "id": "tw-health-insurance",
+  "read": "https://www.nhi.gov.tw/ch/dl-80382-be2b8a915c874da4906703f10f61434b-1.pdf",
+  "quote": "只要有僱用員工，不論幾人，均要成立「健保投保單位」",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "9da86b00afbc0766",
+  "context": "勞動或技藝工作獲致報酬，且未僱用有酬人員幫同工作者。5 僱用員工未滿5人，是否要成立健保投保單位及人員加保？(4/6) 成立單位 員工加保 結論 員工未滿5人 只要有僱用員工，不論幾人，均要成立「健保投保單位」 及「申請員工加保」喔 !! 成立單位 員工加保 雇主或自營業主、民營事業、機構 之受僱者為第1類被保險人，應以其 服務事業機構為投保單位 員工滿5人 6 負責"
+ },
+ {
+  "id": "il-btl-employer",
+  "read": "https://www.btl.gov.il/Insurance/Maasik/MToshavYisrael/Pages/PtichatTik.aspx",
+  "quote": "מעסיק שמתחיל/חוזר להעסיק עובדים, חייב להירשם כמעסיק בביטוח הלאומי, בהתאם לתקנה 12 לתקנות הרישום.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "31d895343996af63",
+  "context": " מילואים לעובדים העסקת עובדים עם מוגבלויות פתיחת תיק ניכויים הדפס שלח לחבר שתף ​מעסיק שמתחיל/חוזר להעסיק עובדים, חייב להירשם כמעסיק בביטוח הלאומי, בהתאם לתקנה 12 לתקנות הרישום. אי רישום עלול לגרום להגשת תביעה נגד המעסיק להחזר סכום הקצבאות שהביטוח הלאומי שי"
+ },
+ {
+  "id": "co-sic-clothing",
+  "read": "https://www.sic.gov.co/sites/default/files/documentos/042021/Reglamento_confecciones_julio6_2016.pdf",
+  "quote": "los fabricantes en Colombia como los importadores de tales productos, deberán estar inscritos",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "413e572599c1f118",
+  "context": "er importar o comercializar los productos incluidos en este reglamento técnico, los fabricantes en colombia como los importadores de tales productos, deberán estar inscritos en el registro de fabricantes e importadores de productos (bienes o servicios) "
+ },
+ {
+  "id": "in-mh-factory",
+  "read": "https://mahadish.in/faq",
+  "quote": "Occupier is not allowed to use any premises as a 'factory' unless he has obtained a valid factory Act licence.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "d1cbc4be8d408977",
+  "context": "s by publishing a notification, even if the number of workers are less than 10. occupier is not allowed to use any premises as a 'factory' unless he has obtained a valid factory act licence. what documents are required to be submitted for getting a new licence or applyi"
+ },
+ {
+  "id": "renews:in-mh-factory",
+  "read": "https://mahadish.in/faq",
+  "quote": "Licence can be renewed maximum up to 10 years at any single time.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "d1cbc4be8d408977",
+  "context": "additional 5% fees has to be paid for every month of delay (maximum up to 25%). licence can be renewed maximum up to 10 years at any single time. for what reasons, the licence under factories act needs to be get amended? if t"
+ },
+ {
+  "id": "vn-food-safety-cert",
+  "read": "https://vanban.chinhphu.vn/default.aspx?pageid=27160&docid=96032",
+  "quote": "Sản xuất, kinh doanh thực phẩm tại cơ sở không có giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "68d21ad1100052cc",
+  "context": "ẩm. 9. người mắc bệnh truyền nhiễm tham gia sản xuất, kinh doanh thực phẩm. 10. sản xuất, kinh doanh thực phẩm tại cơ sở không có giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm theo quy định của pháp luật. 11. quảng cáo thực phẩm sai sự thật, gây nhầm lẫn"
+ },
+ {
+  "id": "renews:vn-food-safety-cert",
+  "read": "https://vanban.chinhphu.vn/default.aspx?pageid=27160&docid=96032",
+  "quote": "Giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm có hiệu lực trong thời gian 03 năm.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "68d21ad1100052cc",
+  "context": ". thời hạn hiệu lực của giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm 1. giấy chứng nhận cơ sở đủ điều kiện an toàn thực phẩm có hiệu lực trong thời gian 03 năm. 2. trước 06 tháng tính đến ngày giấy chứng nhận cơ sở đủ điều kiện an toàn thực"
+ },
+ {
+  "id": "co-invima-food",
+  "read": "https://normograma.invima.gov.co/normograma/compilacion/docs/resolucion_minsaludps_2674_2013.htm",
+  "quote": "Todo alimento que se expenda directamente al consumidor deberá obtener, de acuerdo con el riesgo en salud pública",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "cd18487c931dcd01",
+  "context": "r el artículo 1 de la resolución 3168 de 2015. el nuevo texto es el siguiente:> todo alimento que se expenda directamente al consumidor deberá obtener, de acuerdo con el riesgo en salud pública y a los requisitos establecidos en la presente resolución, la correspondiente n"
+ },
+ {
+  "id": "renews:co-invima-food",
+  "read": "https://normograma.invima.gov.co/normograma/compilacion/docs/resolucion_minsaludps_2674_2013.htm",
+  "quote": "El Registro Sanitario tendrá una vigencia de cinco (5) años",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "cd18487c931dcd01",
+  "context": "ancias artículo 39. vigencia y renovación del registro y del permiso sanitario. el registro sanitario tendrá una vigencia de cinco (5) años y podrá ser renovado sucesivamente por períodos iguales. la solicitud de renova"
+ },
+ {
+  "id": "tw-importer-registration",
+  "read": "https://www.trade.gov.tw/Pages/List.aspx?nodeid=4365",
+  "quote": "公司、商號申請出進口廠商新登記，得經營輸出入業務。",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "f0237d6fb75e4fdc",
+  "context": "01 請以工商憑證或帳號密碼登入申辦 01 登入 02 新登記及變更英文名稱者，請先申請英文名稱預查。§出進口廠商登記辦法第4至6條 02 英文名稱預查 03 公司、商號申請出進口廠商新登記，得經營輸出入業務。§出進口廠商登記辦法第2條 03 新登記 04 1. 變更英文名稱，請於登入後先申請英文名稱預查，再申請變更登記 2. 變更其他事項，請於登入後直接申請變更登記"
+ },
+ {
+  "id": "co-bog-vertimientos",
+  "read": "https://www.ambientebogota.gov.co/nosotros/servicios/servicios-ciudadania/permiso-de-vertimientos",
+  "quote": "toda persona natural o jurídica cuya actividad o servicio genere vertimientos",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "f49f97ef48f66feb",
+  "context": " lo establecido en la sección 5, artículo 2.2.3.3.5.1 del decreto 1076 de 2015, toda persona natural o jurídica cuya actividad o servicio genere vertimientos a las aguas superficiales, marinas o al suelo debe solicitar y tramitar ante la"
+ },
+ {
+  "id": "in-mh-consent",
+  "read": "https://www.mpcb.gov.in/en/consentmgt/water-and-air-act",
+  "quote": "This consent is to be obtained prior to establishing any industry or process.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "5de78b106c1a6513",
+  "context": "to obtain consent, which needs to obtained in two phases; consent to establish: this consent is to be obtained prior to establishing any industry or process. consent to operate: once the industry or process plant is established along the"
+ },
+ {
+  "id": "renews:in-mh-consent",
+  "read": "https://www.mpcb.gov.in/en/consentmgt/water-and-air-act",
+  "quote": "The term of consent for Red, Orange and Green category of Industry is one, two and three years respectively.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "5de78b106c1a6513",
+  "context": "or regional office or at head quarter along with the completed prescribed form. the term of consent for red, orange and green category of industry is one, two and three years respectively. the industries can also obtain the consent for extended period up to 5 terms by"
+ },
+ {
+  "id": "no-a-melding",
+  "read": "https://www.nav.no/arbeidsgiver/rapportere-aa-registeret/en",
+  "quote": "Employers and contractors are obliged to report their employees and freelancers in the register via the a-melding.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "cb4f7e135c49c4a3",
+  "context": "ployers — for employers report to the state register of employers and employees employers and contractors are obliged to report their employees and freelancers in the register via the a-melding. contents on this page what must you do as an employer? this is how you report t"
+ },
+ {
+  "id": "renews:no-a-melding",
+  "read": "https://www.nav.no/arbeidsgiver/rapportere-aa-registeret/en",
+  "quote": "The deadline for delivering the message is the 5th of each month.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "cb4f7e135c49c4a3",
+  "context": " month until the employment relationship ends, even if you do not pay a salary. the deadline for delivering the message is the 5th of each month. if the 5th is a weekend or public holiday, the deadline is the following weekda"
+ },
+ {
+  "id": "co-med-rit",
+  "read": "https://www.medellin.gov.co/es/tramites-y-servicios/registro-de-contribuyentes-del-impuesto-de-industria-y-comercio/",
+  "quote": "Incorporarse al mecanismo de identificación, ubicación y clasificación de los contribuyentes",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "895a36bd71d13f0e",
+  "context": "tria y comercio registro de contribuyentes del impuesto de industria y comercio incorporarse al mecanismo de identificación, ubicación y clasificación de los contribuyentes del impuesto de industria y comercio. clic aquí para radicar solicitud temática"
  }
 ]
