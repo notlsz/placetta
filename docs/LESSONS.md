@@ -17532,3 +17532,7 @@ store's license is one line", "never lists another store's renewal"; supabase/fu
 
 **Rule.** Who a paper belongs to is read from the paper and the names on record, never from an apostrophe. And where one thing is written in two places,
 whatever starts work from them asks first whether they are the same thing.
+
+**Caught on the way out.** The monitor's shared part of its two alerts was an object of its own, so its `kind: "renewal"` was any string to the type
+checker, and CI's functions job stopped the push. The hunt had run the monitor's tests under node, which drops types without reading them. A change
+under supabase/functions isn't checked until `deno check` has read it: where deno can't run, CI's functions job runs on the branch before main.
