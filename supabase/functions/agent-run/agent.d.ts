@@ -236,6 +236,9 @@ export declare function instantLane(text: string, o?: { home?: string; today?: s
 export declare function templateLane(text: string, facts?: unknown[], today?: string): { text: { en: string; zh: string }; texts: { en: string; zh: string }[]; sources: unknown[] } | null;
 /** New hires with nobody asking (src/staffRoster.ts): the lists the weekly team read may fill, and the read onto them. */
 export declare function teamLists(w: Workspace): string[];
+/** The week's location read with nobody in the app (src/placesOnConnect.ts, item 113): onto the workspace, with the agent's
+ *  new timeline lines and one quiet Update, or none. */
+export declare function placesWeek(w: Workspace, places: unknown[], kinds: string[], at: string, closed?: unknown[]): { ws: Workspace; audit: { id: string; at: string; actor: string; action: { en: string; zh: string }; object: { en: string; zh: string }; detail?: { en: string; zh: string } }[]; update: { title: { en: string; zh: string }; body: { en: string; zh: string } } | null };
 export declare function teamOnto(w: Workspace, read: { source: string; people: { id: string; name: string; email?: string; jobs?: string[] }[]; books?: { name: string; email?: string; hired?: string }[] }): { ws: Workspace; changes: { app: string; added: string[]; reached: string[]; dated: string[]; undated: string[] }[]; update: { title: { en: string; zh: string }; body: { en: string; zh: string } } | null };
 /** Loads the open places database from the site (src/geo/gazetteer.ts); false when it can't be fetched in time. */
 export declare function preloadGazetteer(url?: string, ms?: number): Promise<boolean>;

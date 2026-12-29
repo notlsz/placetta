@@ -69,6 +69,9 @@
 .cloud-svg.idle .cs-ground { animation: cs-ground-idle 8.5s ease-in-out infinite; }
 @keyframes cs-ground-idle { 0%, 50%, 100% { scale: 1 1; opacity: 1; } 25% { scale: .93 .93; opacity: .8; } 58%, 82% { scale: .97 .97; opacity: .9; } }
 .cloud-svg.idle .cs-look { animation: cs-look 9s ease-in-out infinite; }
+/* a picture of her among other pictures (the menu, a line of text) holds still, and so does anything of hers off the screen
+   (src/seen.ts): five movements in the menu alone kept every page being drawn sixty times a second */
+.cloud-svg.held * { animation: none; } [data-away] * { animation-play-state: paused !important; }
 /* thinking: still, eyes closed, a slow deep breath and a slight sway */
 /* Between working and idle (Home's first line, src/HomeNow.tsx). Stopped for the owner: she looks up at you, and every
    few seconds lifts and leans as if about to speak. With the agency: she waits, breathing slowly, and keeps glancing

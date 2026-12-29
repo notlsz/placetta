@@ -2,6 +2,7 @@
    shared with the website) translates what's on screen from the catalog of the screens' English and keeps translating
    whatever React draws next, text only, so React's own updates keep working. Settings > Language picks the language
    (src/Settings.tsx); the same choice carries between the website and the app (localStorage "placetta-speak"). */
+import { siteFile } from "./siteFile";
 
 type Locale = { set: (code: string) => void; current: () => string; active: () => string | null };
 export const locale = (): Locale | undefined => (window as unknown as { PlacettaLocale?: Locale }).PlacettaLocale;
@@ -11,7 +12,7 @@ export const locale = (): Locale | undefined => (window as unknown as { Placetta
 export function loadLocale() {
   if (typeof document === "undefined" || document.querySelector("script[data-locale]")) return;
   const s = document.createElement("script");
-  s.src = "/locale.js"; s.defer = true; s.dataset.locale = "1";
+  s.src = siteFile("/locale.js"); s.defer = true; s.dataset.locale = "1";
   document.head.appendChild(s);
 }
 

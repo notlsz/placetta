@@ -1,77 +1,37 @@
-# Deploy the portal worker (Render, placetta-filer) when its code changes on main, once CI passes on that commit.
-# Render's own auto-deploy didn't fire for this service, so this calls its deploy hook instead.
+# Deploy the portal worker (Render, placetta-filer) once CI has passed on main, when a file its image is built from changed
+# (render.yaml's buildFilter). Render's own auto-deploy didn't fire for this service, so scripts/filer-deploy.mjs calls its
+# deploy hook, with the version that passed, and this is green only once the worker itself says it runs it.
+# It starts when CI has passed and never waits for it: started by the push, it waited 50 minutes for checks that take one to
+# three hours, and gave up every time (docs/LESSONS.md, 2026-12-27).
 # One-time setup: Render, placetta-filer, Settings, Deploy Hook, copy the URL; GitHub, Settings, Secrets and variables,
-# Actions, New repository secret RENDER_FILER_DEPLOY_HOOK. Without the secret nothing is deployed, and this job is red
-# until the worker runs the commit (Manual Deploy in Render does it by hand).
+# Actions, New repository secret RENDER_FILER_DEPLOY_HOOK; then Actions, Deploy filer, Run workflow. Without the secret
+# nothing is deployed: this is red for each version that changes the worker, and the nightly quality run keeps one issue open.
 name: Deploy filer
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-    paths:
-      - worker/filer/**
-      - src/renewal.ts
-      - src/banking.ts
-      - src/fieldMask.ts
-      - src/lateWords.ts
-      - supabase/functions/_shared/agent_inbox.ts
-      - supabase/functions/_shared/ai_cost.ts
-      - supabase/functions/_shared/asks.ts
-      - supabase/functions/_shared/cache_rates.ts
-      - supabase/functions/_shared/carry.ts
-      - supabase/functions/_shared/injection.ts
-      - supabase/functions/_shared/public_host.ts
-      - supabase/functions/_shared/web/**
-      - supabase/functions/_shared/zdr.ts
-      - supabase/functions/browser-step/policy.ts
-      - supabase/functions/file/accounts.ts
-      - supabase/functions/file/captcha.ts
-      - supabase/functions/file/destinations.ts
-      - supabase/functions/file/dest/**
   workflow_dispatch:
 
-concurrency:
-  group: deploy-filer
-  cancel-in-progress: true
+# one at a time; GitHub keeps the newest one waiting, and it deploys everything the ones before it would have
+concurrency: { group: deploy-filer, cancel-in-progress: false }
 
-permissions:
-  actions: read
-  contents: read
+permissions: { actions: read, contents: read }
 
 jobs:
   deploy:
+    # a pull request's branch can be called main too: only what was pushed here
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-24.04
-    timeout-minutes: 85
-    env:
-      HOOK: ${{ secrets.RENDER_FILER_DEPLOY_HOOK }}
-      GH_TOKEN: ${{ github.token }}
+    timeout-minutes: 45
     steps:
-      - name: Wait for CI on this commit
-        run: |
-          for i in $(seq 1 100); do
-            c=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --json status,conclusion -q '.[0] | "\(.status) \(.conclusion)"')
-            echo "CI: ${c:-not started}"
-            case "$c" in
-              "completed success") exit 0 ;;
-              completed*) echo "CI didn't pass; not deploying."; exit 1 ;;
-            esac
-            sleep 30
-          done
-          echo "CI took too long; not deploying."; exit 1
-      - name: Deploy on Render
-        if: env.HOOK != ''
-        run: curl -fsS -X POST "$HOOK" -o /dev/null && echo "Render deploy started for $GITHUB_SHA"
-      # Green only when the worker itself says it runs this commit. Without the secret this job used to end green having
-      # done nothing, and the worker ran code from before December 3 for three weeks (docs/LESSONS.md, 2026-12-23).
-      - name: The worker runs this commit
-        run: |
-          want=${GITHUB_SHA:0:9}
-          for i in $(seq 1 $([ -n "$HOOK" ] && echo 40 || echo 12)); do
-            at=$(curl -fsS -m 90 https://placetta-filer.onrender.com/healthz | jq -r '.commit // "a version from before 2026-12-23"' || echo "no answer")
-            echo "wanted $want, the worker runs: $at"
-            # that commit, or a later one of main that holds it
-            case "$at" in [0-9a-f]*) case "$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$at" -q .status 2>/dev/null)" in identical|ahead) exit 0 ;; esac ;; esac
-            sleep 30
-          done
-          [ -z "$HOOK" ] && echo "::error::The portal worker was not deployed: RENDER_FILER_DEPLOY_HOOK isn't set. One time: Render, placetta-filer, Settings, Deploy Hook, copy; GitHub, Settings, Secrets and variables, Actions, New repository secret. Or press Manual Deploy in Render."
-          exit 1
+      # main as it stands, for this script and render.yaml's list; what is deployed is the version that passed
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { ref: main }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - name: Deploy the version that passed, if the worker lacks it, then ask the worker what it runs
+        env: { HOOK: "${{ secrets.RENDER_FILER_DEPLOY_HOOK }}", GH_TOKEN: "${{ github.token }}" }
+        run: node scripts/filer-deploy.mjs

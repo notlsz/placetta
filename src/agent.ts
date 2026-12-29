@@ -582,6 +582,9 @@ function appeal(ctx: Context, text: string): Plan {
   };
 }
 
+/** A license's name inside a sentence: "the sign permit", but "the LLC Statement of Information" (it was "the lLC" until 2026-12-27) and "the Business Tax Certificate". */
+const midName = (s: string) => (/^[A-Z][a-z]/.test(s) && s.split(/\s+/).filter(w => /^[A-Z]/.test(w)).length <= 1 ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+
 const STATUS_SAY: Record<string, Bi> = { approved: B("approved", "已批准"), review: B("with the agency", "在机构审核中"), filing: B("being filed", "正在提交"), ready: B("ready, waiting for your approval", "已就绪，等您批准"),
   needs: B("waiting on something from you", "等您提供资料"), draft: B("being prepared", "正在准备"), waiting: B("waiting on another step first", "等前一步完成"), todo: B("not started", "尚未开始") };
 function where(ctx: Context, text: string): Plan {
@@ -590,7 +593,7 @@ function where(ctx: Context, text: string): Plan {
   const st = STATUS_SAY[a.status] ?? same(a.status);
   return {
     steps: [S("searching", `Checking the ${a.name.en.toLowerCase()}`, `查看${a.name.zh}`)],
-    reply: { text: [B(`The ${a.name.en.split(/\s+/).filter(w => /^[A-Z]/.test(w)).length > 1 ? a.name.en : a.name.en.charAt(0).toLowerCase() + a.name.en.slice(1)} is ${st.en}.${a.next ? ` ${a.next.en}.` : ""}`, `${a.name.zh}${st.zh}。${a.next ? a.next.zh + "。" : ""}`)], apps: [a.id] },
+    reply: { text: [B(`The ${midName(a.name.en)} is ${st.en}.${a.next ? ` ${a.next.en}.` : ""}`, `${a.name.zh}${st.zh}。${a.next ? a.next.zh + "。" : ""}`)], apps: [a.id] },
   };
 }
 
@@ -912,7 +915,7 @@ function file(id: string, ctx: Context): Plan {
       addDeadline({ id: "dl-r-" + c.app, date: daysFromNow(c.days), kind: id === "a-soi" ? "renewal" : "estimate", app: c.app, title: c.est, agency: a.agency }),
       ...(c.also ?? []),
     )],
-    reply: { text: [B(`Filing the ${a.name.en.charAt(0).toLowerCase() + a.name.en.slice(1)} on ${c.tool} now. Each step shows below, and I'll watch for the decision.`,
+    reply: { text: [B(`Filing the ${midName(a.name.en)} on ${c.tool} now. Each step shows below, and I'll watch for the decision.`,
       `正在 ${c.tool} 上提交${a.name.zh}。每一步都显示在下方，我会跟进审批结果。`)], files: [rid], filed: [c.app] },
   };
 }
@@ -972,7 +975,7 @@ function generic(id: string, ctx: Context): Plan {
   const site = a.source.label || "";
   const portal = site ? B(`${site}`, `${site}`) : B("the agency's portal", "机构门户");
   const titled = a.name.en.split(/\s+/).filter(w => /^[A-Z]/.test(w)).length > 1;   // "Texas Sales and Use Tax Permit" keeps its capitals
-  const rid = "d-r-" + a.id, name = titled ? a.name.en : a.name.en.charAt(0).toLowerCase() + a.name.en.slice(1);
+  const rid = "d-r-" + a.id, name = titled ? a.name.en : midName(a.name.en);
   const receipt = a.name.en.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) + "-receipt.pdf";
   return {
     steps: [

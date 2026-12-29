@@ -21,11 +21,17 @@ python3 scripts/art/emoji/make.py /dev/shm/em/full 512 56 noodles          # the
 python3 scripts/art/emoji/pack.py /dev/shm/em/full site/img/3d 320 noodles # …and who.webp, the eleven the sign's phone shows, in one
 ```
 
+- **In the app** (since 2026-12-27) all 49 are one picture, `src/ob.webp`, seven by seven in the order of `OBS` (`src/obs.ts`):
+  `python3 scripts/art/emoji/pack.py /dev/shm/em/full src/ob.webp app`; what the folder doesn't hold is taken from `site/img/3d`. `<Ob k="register" />`
+  draws one (`src/Ob.tsx`), `clay` unpainted (not started yet), `part={.4}` painted that far up from the ground (a shop, by the licenses it has).
+  Which one a license gets is read from its name; `npm run test:home` tries every form we hold.
 - **On a page** an emoji is small and stands beside the word it is for: 38 to 60 px, on the page itself or a plain field (`--field`),
   never on a circle, and it doesn't hop or lean (the founder, 2026-12-26: "more professional not like a childrens toy"). Where a large
   picture is wanted, use a place (`scripts/art/model`) or the product's own screen.
 - **Shadows.** The floor sees one lamp from straight above, so a thing never throws a long shadow; `pack.py` thins it and lets
-  it go before the edge, so no picture shows where it was cut.
+  it go by its distance from the thing, following the outline (`soft`). Let go only at the picture's edge, a wide one was a grey
+  square under the bowl, the time clock and the binder. `python3 scripts/art/emoji/pack.py site/img/3d site/img/3d soft` does it
+  to pictures already packed; once is enough.
 - **Bevels.** A sharp corner is rounded before it gets one (`heart()`), or the bevel runs out into a spike.
 - A new emoji nothing shows, or a page asking for one that isn't there, fails `npm run test:seo`.
 - Real people, real brands and other people's characters are not drawn here.

@@ -25,7 +25,7 @@ import { AskSpecialist } from "./Specialist";
 import { StatusTimeline } from "./StatusTimeline";
 import { useApp, type Signed, type Tab } from "./ctx";
 import type { Application, Approval, CheckItem, Doc, Field } from "./model";
-import { openSettings } from "./Settings";
+import { openSettings } from "./openSettings";
 import { formById, METHOD } from "./forms/registry";
 import { saveFile } from "./files";
 import * as api from "./cloud/api";

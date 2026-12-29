@@ -11,7 +11,7 @@
    APP=<url> runs it on a build already served instead. Playwright: $PLAYWRIGHT, then the project's, then the filer's
    playwright-core (what CI installs), then a global copy; CHROME to a browser to use. */
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -32,6 +32,7 @@ if (!APP) {
   const port = await new Promise(ok => { const sv = createServer(); sv.listen(0, () => { const n = sv.address().port; sv.close(() => ok(n)); }); });
   const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", dir], { stdio: "ignore" });
   process.on("exit", () => { server.kill(); rmSync(dir, { recursive: true, force: true }); });
+  cpSync(join(ROOT, "site", "app-boot.js"), join(dir, "app-boot.js"));   // the page's own guard, which draws the frame, as the site serves it
   APP = `http://127.0.0.1:${port}/app/`;
   for (let i = 0; i < 50; i++) { try { if ((await fetch(APP)).ok) break; } catch { /* not up yet */ } await new Promise(r => setTimeout(r, 100)); }
 }
@@ -48,7 +49,7 @@ let failed = 0;
 const check = (name, ok, detail) => { console.log(`  ${ok ? "pass" : "FAIL"}  ${name}${ok || detail === undefined ? "" : "  " + JSON.stringify(detail)}`); if (!ok) failed++; };
 
 /** A fresh browser profile with the backend answered here. `calls` is every request to it, in order. */
-async function open(browser, url, { before, lapsed } = {}) {
+async function open(browser, url, { before, lapsed, slow = 0, rows, joins = { n: 0 } } = {}) {
   const ctx = await browser.newContext({ viewport: { width: Number(process.env.W || 1280), height: 800 }, locale: "en-US" });
   const page = await ctx.newPage();
   const calls = [], errors = [];
@@ -58,14 +59,17 @@ async function open(browser, url, { before, lapsed } = {}) {
     const req = route.request(), u = new URL(req.url()), path = u.pathname;
     const body = (() => { try { return req.postDataJSON() ?? {}; } catch { return {}; } })();
     const who = (() => { try { return JSON.parse(Buffer.from((req.headers().authorization ?? "").split(".")[1] ?? "", "base64url").toString()); } catch { return null; } })();
-    calls.push({ method: req.method(), path, body, sub: who?.sub ?? null });
-    const json = (data, status = 200) => route.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(data) });
+    if (req.method() !== "OPTIONS") calls.push({ method: req.method(), path, body, sub: who?.sub ?? null, at: Date.now() });
+    const json = async (data, status = 200) => { if (slow) await new Promise(r => setTimeout(r, slow)); return route.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(data) }).catch(() => undefined); };
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" } });
     if (path === "/auth/v1/verify") return body.token_hash === "good-token" ? json(session(INVITEE)) : json({ code: 403, error_code: "otp_expired", msg: "Email link is invalid or has expired" }, 403);
     if (path === "/auth/v1/user") return json(who?.sub === INVITER.id ? INVITER : INVITEE);
     if (path === "/auth/v1/token") return json(session(who?.sub === INVITER.id ? INVITER : INVITEE));
     if (path.startsWith("/auth/v1/")) return json({});
+    if (path === "/rest/v1/rpc/accept_invites" && rows) { const n = joins.n; joins.n = 0; if (n) rows.push(joins.row); return json(n); }
     if (path === "/rest/v1/rpc/accept_invites") { joined = !lapsed; return json(lapsed ? 0 : 1); }
+    if (path === "/rest/v1/rpc/my_workspaces" && rows) return json(rows);
+    if (path === "/rest/v1/rpc/paywall_status" && rows) return json({ paid: true, grace_until: null });
     if (path === "/rest/v1/rpc/my_workspaces") return json(joined ? [{ id: WS, name: "Golden Bowl", state: {}, authorized_at: null, created_at: "2026-12-01T00:00:00Z", role: "viewer" }] : []);
     if (path === "/rest/v1/rpc/age_status") return json({ confirmed: true, at: "2026-12-01T00:00:00Z" });
     if (path === "/rest/v1/rpc/sso_for_email") return json({ required: false });
@@ -98,9 +102,10 @@ try {
     check("the password can be skipped", skipped, await text(page));
     await settle(page, () => !document.querySelector("input[type=password]"));
     await page.waitForTimeout(1500);
-    const i = calls.findIndex(c => c.path.endsWith("/accept_invites")), w = calls.findIndex(c => c.path.endsWith("/my_workspaces"));
+    // everything is asked for at once (src/cloud/askAll.ts), the workspaces too: what counts is that they're read again once the join has answered
+    const i = calls.findIndex(c => c.path.endsWith("/accept_invites")), w = calls.findIndex((c, k) => k > i && c.path.endsWith("/my_workspaces"));
     check("the app asks the server to join them", i >= 0 && calls[i].sub === INVITEE.id, calls.filter(c => c.path.includes("/rpc/")).map(c => c.path.split("/").pop()));
-    check("and only then reads their workspaces", i >= 0 && w > i, { accept: i, workspaces: w });
+    check("and reads their workspaces after it", i >= 0 && w > i, { accept: i, workspaces: w });
     const t = await text(page);
     check("they aren't asked to set up a new workspace", !/Set up your workspace|What are you opening|创建工作区/i.test(t), t.slice(0, 240));
     check("no error on the page", errors.length === 0, errors.slice(0, 2));
@@ -163,6 +168,40 @@ try {
     check("the join was tried first", calls.some(c => c.path.endsWith("/accept_invites")));
     check("no error on the page", errors.length === 0, errors.slice(0, 2));
     await page.screenshot({ path: process.env.SHOT || "/tmp/invite-lapsed.png" });
+    await ctx.close();
+  }
+
+  /* 6. somebody signed in here opens the app on a slow line: each answer takes 0.7 s. Their workspace's frame is there from
+     the first moment, everything is asked for at once, and nothing that is drawn waits for a third answer (it was ten in a
+     row, three to four seconds on a good line; docs/LESSONS.md, 2026-12-27) */
+  console.log("opening a workspace on a slow line");
+  {
+    const key = `sb-${new URL(API).hostname.split(".")[0]}-auth-token`, SLOW = 700, mine = [{ id: WS, name: "Golden Bowl", state: {}, authorized_at: "2026-12-01T00:00:00Z", created_at: "2026-12-01T00:00:00Z", role: "owner" }];
+    const before = async p => { await p.addInitScript(([k, v]) => { localStorage.setItem(k, v);
+      const look = () => { const T = (window.__t ??= {}); if (!T.frame && document.querySelector("#boot.in .bs u")) T.frame = Date.now(); if (!T.app && document.querySelector(".shell .side")) T.app = Date.now(); if (document.querySelector(".gate-card")) T.card = true; requestAnimationFrame(look); }; requestAnimationFrame(look); }, [key, JSON.stringify(session(INVITER))]); };
+    const joins = { n: 0, row: { ...mine[0], id: "44444444-4444-4444-8444-444444444444", name: "Lucky Star" } };
+    const { ctx, page, calls, errors } = await open(browser, APP, { slow: SLOW, rows: mine, joins, before });
+    const drew = () => settle(page, () => !!window.__t?.app, 30000), names = l => l.map(c => c.path.split("/").pop());
+    /** What the first screen is made of, and how many answers of it stood one behind another: one that left after another's answer had come waited for it. */
+    const PART = ["sso_for_email", "age_status", "whoami", "my_workspaces", "hq_stores", "paywall_status", "audit_log", "billing", "filings", "documents", "integrations", "agency_logins", "terms_status"];
+    const turns = (list, to) => { let n = 0, end = 0; for (const c of list.filter(x => x.at <= to && PART.includes(x.path.split("/").pop()))) if (c.at >= end) { n++; end = c.at + SLOW; } return n; };
+    const first = await drew(), t1 = await page.evaluate(() => window.__t), n1 = turns(calls, t1.app), lead = names(calls.filter(c => c.at < calls[0].at + SLOW * .8));
+    check("the first time: two turns, not ten", first && n1 <= 2, { turns: n1, calls: names(calls).join(" ") });
+    check("who they are, their age, their company's rule and their workspaces leave together", ["whoami", "age_status", "sso_for_email", "my_workspaces", "hq_stores"].every(x => lead.includes(x)), lead);
+    check("their workspace's frame stands there before the first answer, and no other screen comes between", t1.frame < calls[0].at + SLOW && !t1.card, { frame: t1.frame - calls[0].at, card: !!t1.card });
+    await page.waitForTimeout(SLOW * 2); calls.length = 0; await page.reload({ waitUntil: "domcontentloaded" }); const second = await drew(), t2 = await page.evaluate(() => window.__t), n2 = turns(calls, t2.app);
+    check("the next time one: the workspace open here before is asked for with the rest, each part once", second && n2 === 1 && PART.every(x => names(calls).filter(y => y === x).length === 1), { turns: n2, calls: names(calls).join(" ") });
+    // a team's invite that is found meanwhile: the workspace they're in stays as it is, with what they were typing, and it's said
+    joins.n = 1; await page.waitForTimeout(SLOW * 2); await page.reload({ waitUntil: "domcontentloaded" }); await drew();
+    const box = page.locator(".composer textarea").first(); await box.fill("the lease is signed"); let opened = 0; page.on("framenavigated", f => { if (f === page.mainFrame()) opened++; });
+    const told = await settle(page, () => /You joined 1 team workspace/.test(document.body.innerText), 9000);
+    check("an invite found meanwhile is said, and nothing they were doing moves", told && !opened && await box.inputValue() === "the lease is signed" && !(await page.evaluate(() => window.__t.card)), { told, opened, box: await box.inputValue().catch(() => "gone") });
+    // and with nobody there it holds still: a glow that didn't show wrote forty styles a frame, on every page, for as long as the app was
+    // open (docs/LESSONS.md, 2026-12-27). Out of the holidays' snow, which stops when the page is left
+    joins.n = 0; await page.evaluate(() => sessionStorage.setItem("placetta-xmas", "0")); await page.reload({ waitUntil: "domcontentloaded" }); await drew(); await page.waitForTimeout(7000);
+    const wrote = await page.evaluate(() => new Promise(done => { const P = CSSStyleDeclaration.prototype, was = P.setProperty; let n = 0; P.setProperty = function (k, ...a) { if (String(k).startsWith("--vb-")) n++; return was.call(this, k, ...a); }; setTimeout(() => { P.setProperty = was; done(n); }, 3000); }));
+    check("with nobody touching it the page is left alone: the glow round the box writes nothing while it doesn't show", wrote === 0, { wrote });
+    check("no error on the page", errors.length === 0, errors.slice(0, 2));
     await ctx.close();
   }
 } finally { await browser.close(); }
