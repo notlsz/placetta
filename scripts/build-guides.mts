@@ -1403,7 +1403,14 @@ ${sourcing(l)}
   for (const tp of topicPages) {
     const city = tp.place.name[l], title = tp.topic.title(city, l);
     let lead = `${t(tp.topic.dek, l)} ${l === "zh" ? `${city}共 ${tp.forms.length} 项相关申请。${feeLine(tp.forms, l, !!tp.place.partial)}` : `${city} has ${plural(tp.forms.length, "filing", "filings")} on this. ${feeLine(tp.forms, l, !!tp.place.partial)}`}`;
-    if (tp.topic.slug === "permit-costs") lead = l === "zh" ? `在${city}，${feeLine(tp.forms, l)}${t(ON_TOP, l)}` : `In ${city}, ${feeLine(tp.forms, l).replace(/^./, ch => ch.toLowerCase())} ${t(ON_TOP, l)}`;
+    // no business files every filing on this page, so it never sums them as one bill (the sum read as "$15,675 to open in
+    // Los Angeles", 2026-12-29); it gives what a restaurant files, from the restaurant guide, and each filing's own fee
+    if (tp.topic.slug === "permit-costs") {
+      const rg = findGuide(tp.place.slug, "restaurant"), rc = rg && costOf(rg.forms), rOk = !!rg && !tp.place.partial && !!rc && rc.fixed.length > 0;
+      lead = l === "zh"
+        ? `在${city}，这 ${tp.forms.length} 项是各类业务可能办理的申请，没有一家店会全部办理。${rOk ? `一家餐厅办理其中 ${rg!.forms.length} 项，有固定金额的政府规费约 ${money(rc!.total, rc!.cur)}。` : ""}下表列出每项申请各自的费用。${t(ON_TOP, l)}`
+        : `In ${city}, these ${tp.forms.length} filings are the ones any kind of business may make, and no business files them all. ${rOk ? `A restaurant files ${rg!.forms.length} of them, with about ${money(rc!.total, rc!.cur)} in fixed government fees. ` : ""}The table gives each filing's fee, from the agency's own page. ${t(ON_TOP, l)}`;
+    }
     const desc = `${lead} ${l === "zh" ? `共 ${tp.forms.length} 项申请，附官方链接。` : `${tp.forms.length} filings with official links.`}`.slice(0, 300);
     const body = `${hero(title, [lead, partialNote(tp.place, l)].filter(Boolean).join(" "), [...bitsFor(l, tp.forms.length), ...checkedBit(tp.forms, l)])}
 <div class="cols wrap"><div class="main">
@@ -1642,11 +1649,20 @@ ${sourcing(l)}
   const permitHubs = TOPICS.map(tp => ({ tp, ps: topicPages.filter(x => x.topic === tp) })).filter(x => x.ps.length >= 3);
   for (const { tp, ps } of permitHubs) {
     const title = tp.title(l === "zh" ? "各城市" : "each city", l);
-    const dek = `${t(tp.dek, l)} ${l === "zh" ? `覆盖 ${ps.length} 座城市，下表列出每座城市的相关申请数和固定政府规费。` : `${ps.length} cities, each with its number of filings and fixed government fees.`}`;
-    const rows = ps.map(x => { const c = costOf(x.forms); return `<tr><th scope="row"><a href="${topicPath(x.place, tp, l)}">${esc(x.place.name[l])}</a></th><td>${esc(countryName(x.place.country)[l])}</td><td>${x.forms.length}</td><td>${c.fixed.length ? money(c.total, c.cur) : (l === "zh" ? "无固定规费" : "None fixed")}</td></tr>`; }).join("\n");
+    // the permit-costs hub gives what a restaurant files in each city, from its guide: the sum of every filing any business
+    // might make is a bill nobody gets (2026-12-29)
+    const costs = tp.slug === "permit-costs";
+    const dek = costs
+      ? `${t(tp.dek, l)} ${l === "zh" ? `覆盖 ${ps.length} 座城市，下表列出一家餐厅在每座城市办理的申请数和固定政府规费；各城市页面列出每项申请的费用。` : `${ps.length} cities, each with the filings a restaurant makes there and their fixed government fees; each city's page gives every filing's own fee.`}`
+      : `${t(tp.dek, l)} ${l === "zh" ? `覆盖 ${ps.length} 座城市，下表列出每座城市的相关申请数和固定政府规费。` : `${ps.length} cities, each with its number of filings and fixed government fees.`}`;
+    const rows = ps.map(x => {
+      const rg = costs ? findGuide(x.place.slug, "restaurant") : undefined, fs = costs ? (rg && !x.place.partial ? rg.forms : null) : x.forms;
+      if (!fs) return `<tr><th scope="row"><a href="${topicPath(x.place, tp, l)}">${esc(x.place.name[l])}</a></th><td>${esc(countryName(x.place.country)[l])}</td><td colspan="2">${l === "zh" ? "见城市页面" : "On the city's page"}</td></tr>`;
+      const c = costOf(fs);
+      return `<tr><th scope="row"><a href="${costs ? guidePath(rg!, l) : topicPath(x.place, tp, l)}">${esc(x.place.name[l])}</a></th><td>${esc(countryName(x.place.country)[l])}</td><td>${fs.length}</td><td>${c.fixed.length ? money(c.total, c.cur) : (l === "zh" ? "无固定规费" : "None fixed")}</td></tr>`; }).join("\n");
     const body = `${hero(title, dek, [`${UI.updated[l]} ${day(l)}`, ...checkedBit(ps.flatMap(x => x.forms), l)])}
 <div class="cols wrap"><div class="main">
-<section class="glance"><h2>${l === "zh" ? "各城市一览" : "Every city at a glance"}</h2><div class="tscroll"><table class="lines gl"><thead><tr><th scope="col">${l === "zh" ? "城市" : "City"}</th><th scope="col">${l === "zh" ? "国家" : "Country"}</th><th scope="col">${l === "zh" ? "申请数" : "Filings"}</th><th scope="col">${l === "zh" ? "固定政府规费" : "Fixed government fees"}</th></tr></thead><tbody>
+<section class="glance"><h2>${l === "zh" ? "各城市一览" : "Every city at a glance"}</h2><div class="tscroll"><table class="lines gl"><thead><tr><th scope="col">${l === "zh" ? "城市" : "City"}</th><th scope="col">${l === "zh" ? "国家" : "Country"}</th><th scope="col">${costs ? (l === "zh" ? "餐厅申请数" : "A restaurant's filings") : (l === "zh" ? "申请数" : "Filings")}</th><th scope="col">${costs ? (l === "zh" ? "餐厅固定政府规费" : "A restaurant's fixed fees") : (l === "zh" ? "固定政府规费" : "Fixed government fees")}</th></tr></thead><tbody>
 ${rows}
 </tbody></table></div></section>
 <section class="more"><h2>${l === "zh" ? "其他专题" : "Other topics"}</h2><ul class="links">${permitHubs.filter(x => x.tp !== tp).map(x => `<li><a href="${permitPath(x.tp, l)}">${esc(x.tp.title(l === "zh" ? "各城市" : "each city", l))}</a></li>`).join("")}</ul></section>
