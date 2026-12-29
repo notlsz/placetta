@@ -4,6 +4,7 @@
 #   scripts/keep-results.sh "<message>" <file or folder>...
 set -euo pipefail
 msg=$1; shift
+[ $# -gt 0 ] || { echo "nothing new to keep"; exit 0; }
 keep=$(mktemp -d)
 tar cf "$keep/kept.tar" "$@"
 git config user.name "Claude"; git config user.email "noreply@anthropic.com"
