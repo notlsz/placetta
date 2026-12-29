@@ -8,8 +8,8 @@
 .dk-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 2px 10px; font-size: 14px; line-height: 20px; color: var(--ink2); }
 .dk-cap b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--ink); }
 .dk-cap span { flex: none; font-variant-numeric: tabular-nums; }
-.dk-sv { height: clamp(300px, calc(100svh - 372px), 600px); }
-@media (min-width: 860px) { .has-now .dk-sv, .has-now .dk-r > .dt { height: clamp(300px, calc(100svh - 408px), 600px); } }
+.dk-sv { height: clamp(300px, calc(100svh - 404px), 600px); }   /* the row of licenses stands whole over the chat bar */
+@media (min-width: 860px) { .has-now .dk-sv, .has-now .dk-r > .dt { height: clamp(300px, calc(100svh - 434px), 600px); } }
 /* what she's doing now, in one line under the sheets, her cloud beside it */
 .desk-home > .hm-now { display: flex; align-items: center; justify-content: center; gap: 11px; max-width: none; margin: 14px 0 0; padding: 0; font-size: 14px; line-height: 21px; }
 .desk-home > .hm-now .hm-hi-bot { width: 26px; height: 26px; margin: -6px 0; } .desk-home > .hm-now .hm-hi-hello:empty { display: none; } .desk-home > .hm-now .hm-hi-tx { flex: 0 1 auto; min-width: 0; }
@@ -43,29 +43,39 @@ html[lang^="zh"] .dk :is(.dk-ask, .dk-ready) h2 { font-family: inherit; font-siz
 .dk-more svg { width: 16px; height: 16px; margin-top: 2.5px; color: var(--accent); }
 .dk-more:hover span { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(var(--e), .35); }
 
-/* every form, small: blue where it's written */
+/* every license: a thing from the shop's own world, its name, and where it stands (src/Desk.tsx, Shelf) */
 .dk-shelf { position: relative; grid-column: 1 / -1; min-width: 0; }
-.dk-sheets { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 76px)); justify-content: space-between; gap: 14px 12px; margin: 0; padding: 0; list-style: none; }
-.dk-sheets.many { justify-content: start; }
-.dk-sheets li { position: relative; min-width: 0; container-type: inline-size; }
-.dk-sheets :is(button, .dk-face) { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
-.dk-sheets button { cursor: pointer; }
-.dk-paper { box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; gap: 5.6cqw; width: 100%; aspect-ratio: 17 / 22; overflow: hidden; padding: 14cqw 13cqw 0; border-radius: 3px; background: #fff; box-shadow: 0 0 0 1px rgba(20, 32, 50, .09), 0 3px 9px -4px rgba(20, 32, 50, .2); transition: transform .2s ease, box-shadow .2s ease; }
-.dk-paper i { flex: none; display: block; height: 3.9cqw; border-radius: 1px; background: #E3E7EB; }
-.dk-paper b { display: block; height: 100%; border-radius: 1px; background: #1B3FC4; transform-origin: 0 50%; transition: transform .45s cubic-bezier(.3, .1, .16, 1); }
-.dk-sheet.is-none .dk-paper { align-items: center; justify-content: center; padding: 0; background: none; box-shadow: inset 0 0 0 1px rgba(var(--e), .12); color: var(--ink3); }
-.dk-sheet.is-none .dk-paper svg { width: 20px; height: 20px; }
-.dk-sheets button:hover .dk-paper { transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(20, 32, 50, .12), 0 10px 18px -8px rgba(20, 32, 50, .3); }
-.dk-sheet.is-at .dk-paper { box-shadow: 0 0 0 2px var(--accent), 0 3px 9px -4px rgba(20, 32, 50, .2); }
-.dk-sheet.is-hit:not(.is-at) .dk-paper { background: #FFFBEA; }
+/* the shop itself, painted as far as its licenses have come */
+.dk-head { display: flex; align-items: center; gap: 12px; margin: 0 4px 12px; } .dk-shop { margin: -8px 0 -4px; }
+.dk-when { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; margin: 0; font-size: 14.5px; line-height: 21px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.dk-when b { font: 400 22px/28px var(--serif); letter-spacing: -.012em; color: var(--ink); }
+html[lang^="zh"] .dk-when b { font-family: inherit; font-size: 18px; line-height: 28px; font-weight: 600; letter-spacing: 0; }
+.dk-head > .lnk { flex: none; font-size: 14.5px; white-space: pre; } .dk-near { display: none; } .dk-when .lnk { font-size: inherit; }
+.dk-sheets { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: auto auto auto; gap: 0 4px; margin: 0 -6px; padding: 0; list-style: none; }
+.dk-sheet { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; min-width: 0; }
+.dk-sheet > :is(button, .dk-face) { box-sizing: border-box; display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; justify-items: center; width: 100%; margin: 0; padding: 12px 4px 11px; border: 0; border-radius: 18px; background: none; font: inherit; color: inherit; text-align: center; transition: background-color .15s, box-shadow .15s; }
+.dk-sheet > button { cursor: pointer; }
+.dk-sheet > button:hover { background: rgba(var(--e), .045); }
+.dk-sheet > button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dk-sheet.is-at > :is(button, .dk-face) { background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .06), 0 10px 26px -16px rgba(20, 32, 50, .38); }
+.dk-ob { position: relative; display: block; width: 52px; height: 52px; }
+.dk-name { display: grid; align-items: start; margin-top: 9px; font-size: 13px; line-height: 16.5px; font-weight: 500; color: var(--ink); text-wrap: balance; }
+.dk-name > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; word-break: normal; }
+html[lang^="zh"] .dk-name { line-height: 18px; } html[lang^="zh"] .dk-name > span { word-break: keep-all; }   /* between words: byWords (src/obs.ts) */
+.dk-st { margin-top: 3px; font-size: 12px; line-height: 16px; color: var(--ink2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dk-sheet.is-hit .dk-st { color: var(--accent); font-weight: 500; }
+.dk-rest .dk-ob { display: grid; place-items: center; font: 400 24px/1 var(--serif); color: var(--ink2); } .dk-rest .dk-name { color: var(--ink2); font-weight: 400; }
 .dk-mark { position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .12); color: var(--ink2); }
-.dk-mark.ok { background: var(--accent); box-shadow: 0 0 0 2px var(--bg); color: var(--card); }
+.dk-mark.ok { background: #2F8F5B; box-shadow: 0 0 0 2px var(--bg); color: #fff; } .is-at .dk-mark.ok { box-shadow: 0 0 0 2px var(--card); }
 .dk-mark svg { width: 12px; height: 12px; }
 .dk-pen { position: absolute; left: 0; top: 0; width: 26px; height: 26px; opacity: 0; pointer-events: none; transition: opacity .25s; }
-.dk-pen.on { opacity: 1; }
-.dk-shelf-say { margin: 18px 0 0; font-size: 14px; line-height: 21px; color: var(--ink2); text-align: center; text-wrap: balance; }
+.dk-pen.on { opacity: 1; } .dk-pen:not(.on) .cloud-svg * { animation: none; }
+.dk-shelf-say { margin: 16px 0 0; font-size: 14px; line-height: 21px; color: var(--ink2); text-align: center; text-wrap: balance; }
 .dk-shelf-say :is(.lnk, .lnk.quiet) { font-size: inherit; }
-:root[data-theme="dark"] .dk-paper { background: #F1F3F5; } :root[data-theme="dark"] .dk-sheet.is-hit:not(.is-at) .dk-paper { background: #FBF3D6; }
+/* a wide screen has the whole plan in one row, or the eleven that matter now and the way to the rest */
+@media (min-width: 860px) { .dk-sheet.is-far { display: none; } }
+/* the object of what's next, over its words */
+.dk .dk-is { margin: 0 0 14px -4px; }
 
 @media (max-width: 1099px) { .dk { grid-template-columns: minmax(250px, 320px) minmax(0, 1fr); column-gap: 36px; } .dk :is(.dk-ask, .dk-ready) h2 { font-size: 30px; line-height: 36px; } }
 @media (max-width: 859px) {
@@ -91,10 +101,27 @@ html[lang^="zh"] .dk :is(.dk-ask, .dk-ready) h2 { font-family: inherit; font-siz
   html[lang^="zh"] .dk :is(.dk-ask, .dk-ready) h2 { font-size: 23px; line-height: 32px; }
   .dk-in { margin-top: 14px; height: 52px; }
   .dk-act { margin-top: 14px; } .dk-say { margin-top: 14px; }
-  .dk-sheets { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 14px; }
-  .dk-shelf { margin-top: 10px; }
+  /* the row runs on past the screen's edge, and the finger takes it there */
+  .dk-sheets { display: flex; gap: 2px; margin: -6px -16px -22px; padding: 6px 12px 22px; overflow-x: auto; overscroll-behavior-x: contain; scroll-padding: 0 12px; scroll-snap-type: x proximity; scrollbar-width: none; } .dk-sheets::-webkit-scrollbar { display: none; }
+  .dk-sheet { flex: 0 0 92px; display: block; scroll-snap-align: start; } .dk-sheet > :is(button, .dk-face) { display: flex; flex-direction: column; align-items: center; height: 100%; padding-inline: 2px; }
+  .dk-name { min-height: 33px; font-size: 12.5px; } .dk-name > span { -webkit-line-clamp: 3; } .dk-rest { display: none; }
+  .dk-shelf { margin-top: 6px; }
+  .dk-head { margin: 0 2px 6px; } .dk-when { font-size: 14px; } .dk-when b { flex: 1 0 100%; font-size: 21px; line-height: 27px; } .dk-head > .lnk { align-self: flex-start; padding: 3px 0; } .dk-far { display: none; } .dk-near { display: inline; }
+  .dk .dk-is { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .dk-ask h2, .dk-paper b { animation: none; transition: none; } }
+/* a small laptop: the eleven stand closer, their names a size down, and where a name takes a third line the form over them
+   gives up that much; a tablet on its side: the row runs on, as on a phone */
+@media (min-width: 1120px) and (max-width: 1259px) {
+  .dk-sv, .dk-r > .dt { height: clamp(300px, calc(100svh - 421px), 600px); } .has-now :is(.dk-sv, .dk-r > .dt) { height: clamp(300px, calc(100svh - 451px), 600px); }
+}
+@media (min-width: 860px) and (max-width: 1340px) {
+  .desk-home .dk-sheets { gap: 0; } .desk-home .dk-sheet > :is(button, .dk-face) { padding-inline: 2px; } .desk-home .dk-name { font-size: 12.5px; } .desk-home .dk-name > span { -webkit-line-clamp: 3; }
+}
+@media (min-width: 860px) and (max-width: 1119px) {
+  .desk-home .dk-sheets { display: flex; margin: -6px -12px -22px; padding: 6px 6px 22px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; } .desk-home .dk-sheets::-webkit-scrollbar { display: none; }
+  .desk-home :is(.dk-sheet, .dk-sheet.is-far) { flex: 0 0 92px; display: block; scroll-snap-align: start; } .desk-home .dk-sheet > :is(button, .dk-face) { display: flex; flex-direction: column; align-items: center; height: 100%; } .desk-home .dk-name { min-height: 33px; } .desk-home .dk-rest { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .dk-ask h2 { animation: none; } .ob { transition: none; } }
 
 /* the approval (src/Drawer.tsx ApproveModal): the form to read on the left, the decision on the right */
 .modal.wide.ap-desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 468px); width: min(1240px, 100%); height: min(860px, 100%); max-height: 100%; }
@@ -118,9 +145,8 @@ html[lang^="zh"] .dk :is(.dk-ask, .dk-ready) h2 { font-family: inherit; font-siz
 
 /* what's on the desk when it isn't an agency's page (src/DeskThing.tsx): a text, an email, a website's answers, papers,
    a bill. The same desk, the same white paper, the same blue ink. */
-.dt { position: relative; box-sizing: border-box; display: grid; place-items: center; overflow: hidden; padding: 24px; border-radius: 18px; background: #EDEEEB; color: #14171B; }
-:root[data-theme="dark"] .dt { background: #14181D; }
-.dk-r > .dt { height: clamp(300px, calc(100svh - 372px), 600px); }
+.dt { position: relative; box-sizing: border-box; display: grid; place-items: center; overflow: hidden; padding: 24px; border-radius: 18px; background: var(--stage); color: #14171B; }
+.dk-r > .dt { height: clamp(300px, calc(100svh - 404px), 600px); }
 /* a page longer than the desk runs off its edge, as paper does, and scrolls */
 .dt:has(> .dt-slip, > .dt-mail, > .dt-steps) { overflow-y: auto; overscroll-behavior: contain; place-items: safe center; scrollbar-width: none; } .dt > :is(.dt-slip, .dt-mail, .dt-steps) { max-height: none; }
 .dt.dt-scroll { overflow: auto; overscroll-behavior: contain; place-items: safe center; outline: 0; }
@@ -134,12 +160,16 @@ html[lang^="zh"] .dt-paper { font-family: Helvetica, Arial, "PingFang SC", "Micr
 .dt-gap { padding: 1px 3px; margin: 0 -1px; border-radius: 3px; background: #F6E09A; color: #4A3A05; -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* still blank: the yellow of a line left to the pen */
 .dt-small { margin: 14px 0 0; font-size: 12.5px; line-height: 18px; color: #4B5563; }
 /* a text: who gets it, then the words in their bubble */
-.dt-text { display: flex; flex-direction: column; align-items: stretch; width: min(370px, 100%); max-height: 100%; }
+.dt-text { display: flex; flex-direction: column; align-items: center; width: 100%; min-height: 100%; }
+.dt:has(> .dt-text) { padding-bottom: 0; overflow-y: auto; overscroll-behavior: contain; place-items: start center; scrollbar-width: none; }
+/* their phone stands in the frame and goes on past its lower edge; a long message makes it taller, never cuts the words */
+.dt-phone { box-sizing: border-box; position: relative; flex: 1 0 auto; width: min(318px, 100%); padding: 40px 14px 26px; border: 7px solid #14171B; border-bottom: 0; border-radius: 40px 40px 0 0; background: #fff; box-shadow: 0 22px 44px -20px rgba(20, 32, 50, .45); }
+.dt-phone::before { content: ""; position: absolute; left: 50%; top: 11px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #14171B; }
 .dt-who { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
 .dt-who li { padding: 5px 12px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1px rgba(20, 32, 50, .06); font-size: 13.5px; line-height: 18px; color: #14171B; }
 .dt-who .slim { display: none; } @media (max-width: 480px) { .dt-who .wide { display: none; } .dt-who .slim { display: block; } }
-.dt-bubble { margin: 0; padding: 13px 17px 14px; border-radius: 22px 22px 6px 22px; background: #1B3FC4; color: #fff; font-size: 15.5px; line-height: 22px; white-space: pre-line; overflow-wrap: anywhere; box-shadow: 0 10px 26px -14px rgba(27, 63, 196, .7); }
-.dt-from { margin: 10px 4px 0; font-size: 12.5px; line-height: 18px; text-align: right; color: #5B6470; } :root[data-theme="dark"] .dt-from { color: #A7B0BB; }
+.dt-bubble { margin: 0; padding: 12px 15px 13px; border-radius: 20px 20px 20px 6px; background: #1B3FC4; color: #fff; font-size: 15px; line-height: 21px; white-space: pre-line; overflow-wrap: anywhere; }
+.dt-from { display: flex; align-items: center; gap: 8px; margin: 0 2px 14px; font-size: 14.5px; line-height: 20px; font-weight: 600; color: #14171B; } .dt-from > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dt-clips { display: grid; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
 .dt-clips li { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 13px; line-height: 18px; color: #4B5563; }
 .dt-clips svg { flex: none; width: 14px; height: 14px; } .dt-clips span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -176,11 +206,12 @@ html[lang^="zh"] .dt-paper { font-family: Helvetica, Arial, "PingFang SC", "Micr
 .dt-rule blockquote { margin: 16px 0 0; padding: 0; font-size: 16px; line-height: 23px; color: #14171B; } .dt-rule .lnk { display: inline-flex; align-items: center; gap: 5px; margin-top: 16px; font-size: 13px; color: #1B3FC4; } .dt-rule .lnk svg { width: 12px; height: 12px; }
 @media (max-width: 859px) {
   .dk-r > .dt { height: auto; min-height: clamp(168px, 31svh, 280px); max-height: 46svh; padding: 16px; border-radius: 14px; }
+  .dk-r > .dt:has(> .dt-text) { padding-bottom: 0; }
   .dk-r > .dt.dt-scroll { height: clamp(168px, 31svh, 280px); min-height: 0; max-height: none; }   /* a website's lines take what a form takes: the question stays on the screen */
   /* a swipe that starts on the paper moves the page once the paper is at its end; and whatever is on the desk scrolls
      when the words leave it less room than it needs */
   .dk-r > .dt, .dk-r > .dt.dt-scroll { overscroll-behavior: auto; }
-  .dk-r > .dt:has(> .dt-papers, > .dt-text) { overflow-y: auto; place-items: safe center; scrollbar-width: none; } .dk-r .dt-papers { height: auto; } .dk-r .dt-text { max-height: none; }
+  .dk-r > .dt:has(> .dt-papers) { overflow-y: auto; place-items: safe center; scrollbar-width: none; } .dk-r .dt-papers { height: auto; }
   .dt-who { gap: 5px; margin-bottom: 14px; } .dt-who li { padding: 4px 10px; font-size: 13px; }
   .dt-paper { padding: 18px 18px; } .dt-slip dl { gap: 10px; margin-top: 14px; }
   .dt-papers ul { grid-template-columns: repeat(var(--p), minmax(0, 104px)); gap: 14px; } .dt-papers li:nth-child(n + 4) { display: none; } .dt-name { font-size: 12.5px; line-height: 16px; margin-top: 8px; }
@@ -204,7 +235,7 @@ html[lang^="zh"] .dt-paper { font-family: Helvetica, Arial, "PingFang SC", "Micr
   .dk { gap: 12px; } .desk-home .dk:has(.dk-ready) > .dk-top { gap: 12px; } .dk-cap { margin-bottom: 6px; } .dk-sv { height: clamp(150px, 26svh, 200px); }
   .dk-ask .dk-picks { margin-top: 14px; } .dk-in { margin-top: 10px; height: 50px; } .dk-act { margin-top: 12px; }
   .dk-r > .dt { min-height: 150px; padding: 12px; } .dk-r > .dt.dt-scroll { height: clamp(150px, 26svh, 200px); }
-  .dt-who { margin-bottom: 9px; } .dt-bubble { padding: 10px 14px 11px; font-size: 14.5px; line-height: 19px; } .dt-from { display: none; }
+  .dt-who { margin-bottom: 9px; } .dt-bubble { padding: 10px 13px 11px; font-size: 14.5px; line-height: 19px; } .dt-phone { padding: 32px 12px 18px; } .dt-from { margin-bottom: 9px; }
   .dt-papers { gap: 12px; } .dt-papers ul { grid-template-columns: repeat(var(--p), minmax(0, 84px)); } .dt-name { -webkit-line-clamp: 2; }
   .dt-paper { padding: 14px 16px; } .dt-sum { margin-top: 12px; font-size: 32px; line-height: 38px; }
 }

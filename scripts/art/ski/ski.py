@@ -131,13 +131,13 @@ def pose(yaw=0, roll=0, pitch=0, crouch=.25, flipa=0, arms=(20, -10, 20, -10), m
 
 E = lambda u: u * u * (3 - 2 * u)     # ease
 def frames():
-    """(name, pose) of every picture, in the order site/snow.js knows them: carve 12, flip 14, land 4, stop 8, wave 8, go 6."""
+    """(name, pose) of every picture, in the order site/snow.js knows them: carve 16, flip 20, land 4, stop 8, wave 8, go 6, spin 12, fall 6."""
     F = []
-    for k in range(12):
-        f = 2 * math.pi * k / 12; yaw = 24 * math.cos(f)
+    for k in range(16):
+        f = 2 * math.pi * k / 16; yaw = 24 * math.cos(f)
         F.append(("carve", dict(yaw=yaw, roll=-15 * math.sin(f), face_=46 - yaw, crouch=.34 + .2 * abs(math.sin(f)), arms=(-14 + 34 * math.cos(f), 16, -14 - 34 * math.cos(f), 16), hat_=(1 + .12 * math.sin(2 * f), .4 + .3 * math.sin(2 * f + 1)))))
-    for k in range(14):
-        u = k / 13; tuck = math.sin(math.pi * min(1, max(0, (u - .08) / .84))) ** .7
+    for k in range(20):
+        u = k / 19; tuck = math.sin(math.pi * min(1, max(0, (u - .08) / .84))) ** .7
         F.append(("flip", dict(flipa=360 * E(min(1, max(0, (u - .04) / .92))), face_=46, crouch=.15 + .8 * tuck, mouth=1 if .05 < u < .97 else 0, arms=(-10 + 40 * tuck, 20 + 52 * tuck, -10 + 40 * tuck, 20 + 52 * tuck), hat_=(1 - .5 * tuck, .5 + .5 * math.sin(6 * u)))))
     for k, c in enumerate((1.25, .95, .6, .4)): F.append(("land", dict(face_=46, crouch=c, mouth=1, arms=(30 - 16 * k, 66 - 16 * k, 30 - 16 * k, 66 - 16 * k), hat_=(.55 + .15 * k, 1.0 - .2 * k))))
     for k in range(8):
@@ -146,6 +146,12 @@ def frames():
         f = 2 * math.pi * k / 8; F.append(("wave", dict(yaw=78, face_=12 + 4 * math.sin(f), crouch=.06 + .07 * (1 - math.cos(f)) / 2, arms=(150 + 6 * math.cos(f), 10 + 20 * math.sin(f), 18, 20), mouth=1, blink=1 if k == 6 else 0, hat_=(.25 + .1 * math.sin(f), -.1 + .12 * math.cos(f)))))
     for k in range(6):
         u = k / 5; yaw = 78 * (1 - E(u)); net = 44 * E(u); F.append(("go", dict(yaw=yaw, face_=90 - net - yaw, crouch=.12 + .5 * math.sin(math.pi * u) + .22 * u, arms=(70 - 120 * E(u), 14, 70 - 120 * E(u), 14), hat_=(.3 + .7 * u, .1 + .3 * u))))
+    # a turn about herself, one mitten on the ski: her back goes by, and the tail of the hat streams out behind
+    for k in range(12):
+        f = 2 * math.pi * k / 12; F.append(("spin", dict(yaw=360 * k / 12, roll=9 * math.sin(f), pitch=-6, face_=0, crouch=.72, up=.06, mouth=1, arms=(-34, 8, 26, 58), hat_=(1.35, .75 + .15 * math.sin(2 * f)))))
+    # sat down in the snow, skis in the air and crossed; then she shakes her head and laughs
+    for k in range(6):
+        w = (0, 1, -1, 1, -1, 0)[k]; F.append(("fall", dict(yaw=30 - 6 * k, roll=0, pitch=(-20, -38, -36, -34, -32, -30)[k], face_=26 + 13 * w, crouch=(.9, 1.35, 1.3, 1.3, 1.25, 1.1)[k], wedge=(8, 24, 26, 26, 24, 18)[k], part=.6, up=(.18, .44, .44, .40, .37, .33)[k], blink=1 if k in (1, 2) else 0, mouth=1 if k > 2 else 0, arms=(-20, 62, -16, 60), hat_=(.2 + .5 * abs(w), .55 - .8 * (k == 1)))))
     return F
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)

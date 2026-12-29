@@ -11,6 +11,8 @@
 //
 // POST {action: "start", workspace_id, prompt, history?, lang?, deep?}         a member (Supabase session)
 // POST {action: "continue", run_id, token?, ticket?} | {action: "watchdog"} | {action: "watch", workspace_id}   the server itself (monitor key)
+// POST {action: "places", workspace_id}   the monitor key: no model; the week's locations from the apps an owner connected
+//                                         (integrations places_week) onto the stores (src/placesOnConnect.ts placesWeek)
 // POST {action: "team", workspace_id}     the monitor key: no model; the week's team from Square or Toast (integrations
 //                                         team_read) onto the staff-credential lists the business keeps (teamOnto)
 // POST {action: "settle", workspace_id}   the monitor key: no model; the filings' record onto the workspace, each job
@@ -78,7 +80,7 @@ import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
 import { heavyRoom, holdBreath, instantLane, preloadGazetteer, templateLane } from "./agent.js";
 import { announced, announcedByText, earlierRuns, jobCarries, renewalClaim, renewalNews, renewalStuck, renewalTries, resumedJob, stillWaiting, TEXT_CARDS, type Claim } from "./agent.js";
-import { teamLists, teamOnto } from "./agent.js";
+import { placesWeek, teamLists, teamOnto } from "./agent.js";
 import { STORED_COLS, type StoredRow, withStored } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
 import { appOriginsSetting } from "../_shared/public_url.ts";
@@ -399,6 +401,43 @@ async function teamWeek(ws: string): Promise<{ changed: boolean; added: number; 
   await admin.from("updates").upsert({ workspace_id: ws, kind: "agent", title: r.update.title, body: r.update.body, dedupe: `team:${day}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true });
   await admin.from("audit_log").upsert({ workspace_id: ws, client_id: `team-${day}`, actor: "agent", actor_id: null, action: r.update.title, object: { en: "Staff certificates", zh: "员工证书" }, detail: r.update.body }, { onConflict: "workspace_id,client_id", ignoreDuplicates: true });
   return { changed: true, added: r.changes.reduce((n, c) => n + c.added.length, 0), dated: r.changes.reduce((n, c) => n + c.dated.length, 0) };
+}
+
+/** places: the week's location read with nobody in the app (docs/AUTONOMY.md items 113 and 117): the location apps an
+ *  owner connected (integrations "places_week", the monitor key) onto the stores as the app's own load puts them
+ *  (src/placesOnConnect.ts placesWeek): an empty phone or hours filled, a new location waiting on Stores, a store the app
+ *  marks closed said on its page. Saved the way team saves, with its timeline lines and one quiet Update ("places:"). */
+async function placesWeekRun(ws: string, sources: unknown): Promise<{ changed: boolean; read: string[]; lines: number; skipped?: string }> {
+  const read = async () => {
+    const { data: fresh, error: e } = await admin.from("workspaces").select("name, state, updated_at").eq("id", ws).maybeSingle();
+    if (e) throw err("save_failed", "Couldn't read the workspace: " + e.code);
+    return fresh?.updated_at ? { w: normalizeState(String(fresh.name ?? ""), fresh.state ?? {}), version: String(fresh.updated_at) } : null;
+  };
+  const first = await read();
+  if (!first) return { changed: false, read: [], lines: 0, skipped: "no workspace" };
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/integrations`, {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${env("SUPABASE_ANON_KEY")}`, apikey: env("SUPABASE_ANON_KEY"), "x-monitor-key": await monitorKey() },
+    body: JSON.stringify({ action: "places_week", workspace_id: ws, ...(Array.isArray(sources) ? { sources: sources.slice(0, 5).map(String) } : {}) }),
+  });
+  const got = await res.json().catch(() => ({})) as { places?: unknown; closed?: unknown; kinds?: unknown; error?: { message?: string } };
+  if (!res.ok) throw new Error(got?.error?.message ?? `places_week ${res.status}`);
+  const kinds = Array.isArray(got.kinds) ? (got.kinds as unknown[]).map(String) : [];
+  if (!kinds.length) return { changed: false, read: [], lines: 0, skipped: "no location app an owner connected" };
+  const places = Array.isArray(got.places) ? got.places : [], closed = Array.isArray(got.closed) ? got.closed : [];
+  const at = new Date().toISOString();
+  let said: ReturnType<typeof placesWeek> | null = null;
+  await saveOnto<Workspace>({
+    tries: SAVE_TRIES, read,
+    async write(next, version) {
+      const { data: saved, error: e } = await admin.from("workspaces").update({ state: stripState(next), updated_at: new Date().toISOString() }).eq("id", ws).eq("updated_at", version).select("id");
+      if (e) throw err("save_failed", "save failed: " + e.code);
+      return !!saved?.length;
+    },
+  }, (w) => { said = placesWeek(w, places, kinds, at, closed); return said.ws; });
+  const r = said as ReturnType<typeof placesWeek> | null;
+  if (r?.audit.length) await admin.from("audit_log").upsert(r.audit.map((a) => ({ workspace_id: ws, client_id: a.id, actor: "agent", actor_id: null, action: a.action, object: a.object, detail: a.detail ?? null })), { onConflict: "workspace_id,client_id", ignoreDuplicates: true });
+  if (r?.update) await admin.from("updates").upsert({ workspace_id: ws, kind: "agent", title: r.update.title, body: r.update.body, dedupe: `places:${at.slice(0, 10)}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true });
+  return { changed: true, read: kinds, lines: r?.audit.length ?? 0 };
 }
 
 async function servicesFor(ws: string, run: Run, token: string | null): Promise<Services> {
@@ -1625,7 +1664,7 @@ export async function handle(req: Request): Promise<Response> {
   } catch { return fail(400, "bad_request", "Send JSON."); }
   const action = String(body.action ?? "start");
   // (a run waits for the places beside its own first reads: work, above)
-  if (["text_approve", "team", "settle", "learn", "selftest"].includes(action)) await places();
+  if (["text_approve", "team", "places", "settle", "learn", "selftest"].includes(action)) await places();
 
   // text_approve: an owner replied "YES 4821" from their verified number (odelia-sms), with the monitor key
   if (action === "text_approve") {
@@ -1636,8 +1675,13 @@ export async function handle(req: Request): Promise<Response> {
     catch (e) { console.error("text approve", String((e as Error)?.message ?? e).slice(0, 160)); return fail(500, "upstream_error", "Couldn't approve it."); }
   }
 
-  if (action === "continue" || action === "watchdog" || action === "watch" || action === "selftest" || action === "learn" || action === "settle" || action === "team") {
+  if (action === "continue" || action === "watchdog" || action === "watch" || action === "selftest" || action === "learn" || action === "settle" || action === "team" || action === "places") {
     if (!(await monitorKeyOk(req))) return fail(401, "unauthorized", "unauthorized");
+    if (action === "places") {
+      const ws = String(body.workspace_id ?? "");
+      if (!UUID.test(ws)) return fail(400, "bad_request", "workspace_id is required.");
+      try { return json(200, { ok: true, ...(await placesWeekRun(ws, body.sources)) }); } catch (e) { console.error("places", ws, String(e).slice(0, 160)); return fail(500, "upstream_error", "Couldn't read the locations."); }
+    }
     if (action === "team") {
       const ws = String(body.workspace_id ?? "");
       if (!UUID.test(ws)) return fail(400, "bad_request", "workspace_id is required.");

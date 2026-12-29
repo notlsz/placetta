@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useApp } from "./ctx";
 import { B } from "./bi";
 import * as api from "./cloud/api";
-import { Btn, Group } from "./Settings";
+import { Btn, Group } from "./setBits";
 import { ARL_SOURCE, commitmentEnd, expansions, NOTICE_MAX, NOTICE_MIN, yearUsd } from "./contract.ts";
 import { MODULES, moduleFactsOf, moduleQuantity, modulesYearCents, moduleStates, priceLabel, unitCount, type Module, type ModuleQuote } from "./modules.ts";
 import { allowanceOf, quoteFiling } from "./overage.ts";

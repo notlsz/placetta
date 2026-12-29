@@ -1629,3 +1629,25 @@ Overall 7.7, short of 9.5, and more code won't close most of it. No customer has
 The worker that files on portals is live but only rehearses (`FILER_DRY_RUN`), and only the founder can switch it on. Nine in ten of them
 are a name and a page: Odelia still has to read the page. New Jersey, Georgia, Michigan and Arizona are thin because
 their sites refuse automated readers and they publish no register. Not claimed: that anything here is 100,000 times anything.
+
+## 25. The signed-in app again: there at once, and every license a thing (Dec 27)
+
+The founder: "Make app after login with odelia 100,000x better. Make ui 100,000x better. Make it 100,000x faster load time. 100,000x more
+accurate. No crashes". A hundred thousand times can't be measured. What can be is below, each measured the same way on the version that was
+live that morning and on this one; section 14 has how Skydive and Groktimus do.
+
+| Part | Before | Now | Score |
+| --- | --- | --- | --- |
+| Opening it, somebody signed in, their files kept, a server that answers in 200 ms | 3.0 s on a home line; 4.2 s at a phone's speed on a phone's line; a pulsing mark meanwhile | 1.2 s and 1.6 s; the workspace's own frame is there after 0.2 s | 9.6 |
+| The first time, or a new device | 3.4 s and 5.7 s | 1.7 s and 4.2 s: 2 MB has to come, and the library of every form is 0.8 of it | 9 |
+| What a new version sends to whoever was here before | 2.4 MB | 0.7 MB | 9.5 |
+| After Home is there | Its heavy work was done while the owner waited for it; the longest stop after it 0.13 to 0.19 s at a phone's speed | Home comes seconds sooner, so some of that work is after it, in pieces: the longest stop 0.16 to 0.21 s, the forms only when the hands are off the screen | 9.3 |
+| While nobody touches it | A third of a laptop's thread, on every page, for a glow that doesn't show | 71 ms of each second on a phone's Home, from 330, most of it the holidays' snow | 9.5 |
+| The licenses on Home | A row of small grey pages with no names: a press on each to find out | Each is a thing from the shop's own world with its name under it, painted as it fills; the shop itself is painted as they are approved (`src/obs.ts`: 1,295 of the 1,299 forms have a thing of their own) | 9.5 |
+| Odelia's page | "What can I do for you?" and an empty page, whatever she was in the middle of | A greeting, how far the opening is, up to four things that wait for the owner, each a press from done, and what she is on now | 9.6 |
+| Reading it | The quiet grey at 3.2 to 1 | 4.5 to 1 or better on every ground, day and night | 9.6 |
+| Right | A visa for "Visa (electronic) visa"; a press on the map unanswered for the rest of the visit | Every visa of every country named and read; a press answered at once, and asked again when the list didn't come | 9.5 |
+| Not breaking | It opened itself again up to eight times | It opens once (`docs/LESSONS.md`, 2026-12-26 and 27, seen on the live page), and `npm run test:crash` presses its way through every place at a phone's and a laptop's width | 9.5 |
+
+Overall 9.5. What holds it back: the first time still brings the library of every form in the world before Home, and only some of it is this
+workspace's; and it is judged by our own eyes and clocks until owners use it every day.

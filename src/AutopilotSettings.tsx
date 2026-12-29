@@ -6,7 +6,7 @@ import { AUTOPILOT_AUTHORIZES, AUTOPILOT_MONTHS, AUTOPILOT_STATEMENT, autopilotP
 import { device, recordFileName, recordText, sha256Text, stamp, type SigningTrail } from "./signingRecord";
 import { saveFile } from "./files";
 import { formById } from "./forms/registry";
-import { LEGAL, UPDATED } from "./legal.ts";
+import { UPDATED } from "./legalVersion.ts";
 import { nowIso } from "./time";
 import { Guard } from "./SafeBoundary";
 import { SetSheet } from "./SetUI";
@@ -105,9 +105,10 @@ export function AutopilotSign({ onClose }: { onClose: () => void }) {
     if (!ready) return;
     setBusy(true);
     try {
-      const t = trail.current, doc = LEGAL.find(d => d.id === "authorization")?.body[zh ? "zh" : "en"];
+      // the moment of the press first: the document itself comes when it's needed (58 KB nobody else's opening waits for)
+      const t = trail.current, pressed_at = stamp(), { LEGAL } = await import("./legal.ts"), doc = LEGAL.find(d => d.id === "authorization")?.body[zh ? "zh" : "en"];
       const evidence: SigningTrail = {
-        lang, ...t, pressed_at: stamp(), ...(byPerson === undefined ? {} : { pressed_by_person: byPerson }),
+        lang, ...t, pressed_at, ...(byPerson === undefined ? {} : { pressed_by_person: byPerson }),
         statement_shown: b(AUTOPILOT_STATEMENT), authorization_shown: b(AUTOPILOT_AUTHORIZES), button: signLabel,
         document_sha256: doc ? await sha256Text(doc) : undefined, ...device(),
         stores: scope.stores.map(x => b(storeName(x))), agencies: scope.agencies.map(x => (zh ? agencyZh(x) : x)), filings: scope.forms.map(x => b(formName(x))),
