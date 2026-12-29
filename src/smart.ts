@@ -618,7 +618,9 @@ export function suggestions(w: Workspace, today: string, fallback: Bi[]): Bi[] {
     if (out.length >= 4) break;
     if (s.stage === "opening") {
       const p = openingPath(s, w, today);
-      if (p.verdict === "late" || p.verdict === "tight") out.push(B(`How do we get ${s.name.en} back on schedule?`, `怎样让${s.name.zh}回到原定进度？`));
+      // a plan nobody has started yet isn't behind anything: it can only open sooner
+      if ((p.verdict === "late" || p.verdict === "tight") && w.firstPlan && !w.apps.some(a => a.status === "review" || a.status === "filing" || a.status === "approved")) out.push(B("How do we open sooner?", "怎样更早开业？"));
+      else if (p.verdict === "late" || p.verdict === "tight") out.push(B(`How do we get ${s.name.en} back on schedule?`, `怎样让${s.name.zh}回到原定进度？`));
       else if (p.verdict === "not_mapped") out.push(B(`Map every permit ${s.name.en} needs`, `梳理${s.name.zh}所需的全部许可`));
     } else {
       const soon = (s.permits ?? []).filter(p => p.expires >= today && between(today, p.expires) <= 45).sort((x, y) => x.expires.localeCompare(y.expires))[0];

@@ -26,7 +26,7 @@
   --line: rgba(20, 20, 19, .09);
   --ink: #141413;
   --ink2: #5E5D59;
-  --ink3: #8A8982;
+  --ink3: #6F6E68;   /* 4.6 to 1 or better on every ground it stands on (it was 3.2: a store's name under its license, 2026-12-27) */
   --ink-hover: #30302E;
   --e: 20, 20, 19;
   --sky-wash: #EEF1F4;
@@ -674,7 +674,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .fin-c .bar.hot i { background: #C8735A; } .fin-c .bar.sage i { background: #6FA383; } .fin-c .bar.amber i { background: #C9A04F; }
 .fin-bud { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 8px; color: var(--ink); }
 .fin-bud em { font-style: normal; font-size: 11.5px; color: var(--ink3); font-variant-numeric: tabular-nums; }
-.fin-bud em.hot { color: #B05B3B; } .fin-bud em.amber { color: #9A7428; }
+.fin-bud em.hot { color: #B05B3B; } .fin-bud em.amber { color: #8A6620; }
 .fin-bud .bar { grid-column: 1 / -1; }
 .fin-donut { position: relative; align-self: center; width: 104px; height: 104px; }
 .fin-donut svg { transform: rotate(-90deg); }

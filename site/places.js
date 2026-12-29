@@ -76,9 +76,20 @@
   // a flat box laid on four points of a picture: the sign stands at an angle, and so do the words. Turned and leaned, never bent in depth: the
   // four are a pixel from straight, and an engine that draws without depth puts the end of a long name on the wall. An Arabic page is turned
   // around, stylesheets and all (site/locale.js), and a picture isn't, so the corner it is measured from is set here, where nothing turns it
-  const quad = (w, h, [a, b, c, d]) => { const u = [0, 1].map(k => (b[k] + c[k] - a[k] - d[k]) / 2 / w), v = [0, 1].map(k => (c[k] + d[k] - a[k] - b[k]) / 2 / h), o = [0, 1].map(k => (a[k] + b[k] + c[k] + d[k]) / 4 - u[k] * w / 2 - v[k] * h / 2); return `matrix(${[...u, ...v, ...o].map(n => +n.toFixed(5)).join()})`; };
+  const lean = (w, h, [a, b, c, d]) => { const u = [0, 1].map(k => (b[k] + c[k] - a[k] - d[k]) / 2 / w), v = [0, 1].map(k => (c[k] + d[k] - a[k] - b[k]) / 2 / h), o = [0, 1].map(k => (a[k] + b[k] + c[k] + d[k]) / 4 - u[k] * w / 2 - v[k] * h / 2); return [...u, ...v, ...o]; }, quad = (w, h, at) => `matrix(${lean(w, h, at).map(n => +n.toFixed(5)).join()})`;
   const corner = e => Object.assign(e.style, { left: "0", right: "auto", top: "0", transformOrigin: "0 0" });
   P.signOf = (kind, w, h) => { const s = SIGN[kind] || SIGN[kind.split("-")[0]]; return { w: s[0], h: s[1], at: s[2].map(([x, y]) => [x / 100 * w, y / 100 * h]) }; };
+  /* the words on a sign, painted in the sign's own measure (x is a canvas already turned to lie on it): raised letters, lit from above, as
+     large as the board takes. A long name goes on two lines before it goes small. On the page and in the picture that is saved (P.poster) */
+  P.words = (x, s, name, sub, serif, sans) => {
+    const room = s.w * .9, wide = (t, z) => { x.font = `500 ${z}px ${serif}`; return x.measureText(t).width; }, fits = (t, z) => { const w = wide(t, z); return w > room ? z * room / w : z; }, one = fits(name, s.h * (sub ? .5 : .6));
+    let lines = [name], z = one; const cut = /\s/.test(name) ? [...name.matchAll(/\s+/g)].map(m => [name.slice(0, m.index), name.slice(m.index + m[0].length)]) : /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/.test(name) && name.length > 7 ? [[name.slice(0, Math.ceil(name.length / 2)), name.slice(Math.ceil(name.length / 2))]] : [];
+    const best = cut.map(two => [Math.max(...two.map(q => wide(q, 40))), two]).sort((a, b) => a[0] - b[0])[0]; if (best) { const t = Math.min(...best[1].map(q => fits(q, s.h * (sub ? .32 : .40)))); if (t > z * 1.12) { z = t; lines = best[1]; } }   // cut where the two halves come out nearest
+    const step = z * 1.04, low = sub ? s.h * .185 : 0, all = lines.length * step + (sub ? low * 1.3 : 0); let y = (s.h - all) / 2 + step * .5; x.textAlign = "center"; x.textBaseline = "alphabetic"; let widest = 0;
+    for (const t of lines) { widest = Math.max(widest, wide(t, z)); const m = x.measureText("H"), up = m.actualBoundingBoxAscent || z * .66, base = y + up * .5, g = x.createLinearGradient(0, base - up, 0, base); g.addColorStop(0, "#FFFFFF"); g.addColorStop(1, "#E3E0D6"); x.fillStyle = "rgba(2,9,28,.55)"; x.fillText(t, s.w / 2 + z * .022, base + z * .05); x.fillStyle = g; x.fillText(t, s.w / 2, base); y += step; }
+    if (sub) { let q = low; x.font = `500 ${q}px ${sans}`; const w = x.measureText(sub).width; if (w > room) { q *= room / w; x.font = `500 ${q}px ${sans}`; } x.fillStyle = "#BFD3F2"; x.fillText(sub, s.w / 2, y - step * .5 + low * .95); }
+    return { size: z, lines: lines.length, wide: widest / s.w, high: all / s.h };
+  };
   /* a flag in a light wind. cc: the country's two letters, "" for a bare pole. The cloth is painted a strip at a time, each a little
      higher or lower than the last, darker where it turns away. It hangs still for somebody who asked for no motion, and stops off screen */
   const cloth = (box, at) => {
@@ -100,14 +111,22 @@
   P.countryOf = async text => { try { await P.script("/flag.js"); return await window.plCountry(text); } catch { return ""; } };
   P.scene = fig => {
     const box = fig.querySelector(".sc-box"), img = box.querySelector(".sc-img"), sign = box.querySelector(".sc-sign"), big = sign.querySelector("b"), small = sign.querySelector("small"), papers = fig.querySelector(".sc-papers"); let kind = fig.dataset.scene, want = kind; corner(sign);
-    const lay = () => { const s = P.signOf(kind, box.clientWidth, box.clientHeight); if (!box.clientWidth) return; sign.style.width = s.w + "px"; sign.style.height = s.h + "px"; sign.style.transform = quad(s.w, s.h, s.at); sign.classList.add("on"); };
+    /* The name is painted at the size it is seen, on a canvas over the board. As a 600px line of text shrunk to a sixth it was right in every
+       browser here, and on an iPhone it wasn't (the founder, 2026-12-27: "coffee logo text visual is fucked up"): there the layer is drawn large
+       first and shrunk after, and the thin strokes of the letters fall apart. The text itself stays in the page, unseen, where it was. */
+    const ink = document.createElement("canvas"), g = ink.getContext("2d"); ink.className = "sc-ink"; ink.setAttribute("aria-hidden", "true"); sign.after(ink);
+    const lay = () => { const W = box.clientWidth, H = box.clientHeight; if (!W) return; const s = P.signOf(kind, W, H); sign.style.width = s.w + "px"; sign.style.height = s.h + "px"; sign.style.transform = quad(s.w, s.h, s.at); sign.classList.add("on");
+      const k = Math.min(3, Math.max(1, window.devicePixelRatio || 1)), xs = s.at.map(p => p[0]), ys = s.at.map(p => p[1]), l = Math.floor(Math.min(...xs)) - 1, t = Math.floor(Math.min(...ys)) - 1, w = Math.ceil(Math.max(...xs)) + 1 - l, h = Math.ceil(Math.max(...ys)) + 1 - t, m = lean(s.w, s.h, s.at);
+      ink.width = Math.round(w * k); ink.height = Math.round(h * k); Object.assign(ink.style, { left: l + "px", right: "auto", top: t + "px", width: w + "px", height: h + "px" }); g.setTransform(m[0] * k, m[1] * k, m[2] * k, m[3] * k, (m[4] - l) * k, (m[5] - t) * k);
+      const of = e => getComputedStyle(e).fontFamily; ink._is = big.textContent.trim() ? P.words(g, s, big.textContent.trim(), small ? small.textContent.trim() : "", of(big), of(small || sign)) : null; };
     // as large as the sign takes, in one line; a long name gets smaller, never cut
-    const fit = () => { const s = SIGN[kind] || SIGN[kind.split("-")[0]], room = s[0] * .92, top = small && small.textContent ? s[1] * .5 : s[1] * .62; big.style.fontSize = top + "px"; const w = big.scrollWidth; if (w > room) big.style.fontSize = Math.max(18, top * room / w) + "px"; };
-    new ResizeObserver(lay).observe(box); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    const fit = () => { const s = SIGN[kind] || SIGN[kind.split("-")[0]], room = s[0] * .92, top = small && small.textContent ? s[1] * .5 : s[1] * .62; big.style.fontSize = top + "px"; const w = big.scrollWidth; if (w > room) big.style.fontSize = Math.max(18, top * room / w) + "px"; lay(); };
+    new ResizeObserver(lay).observe(box); addEventListener("resize", lay, { passive: true }); new MutationObserver(lay).observe(sign, { childList: true, characterData: true, subtree: true });
+    if (document.fonts) { if (document.fonts.ready) document.fonts.ready.then(fit); if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fit); if (document.fonts.load) document.fonts.load('500 40px Newsreader', big.textContent || "A").then(fit, () => {}); }
     fig.classList.add("sc-on"); const fly = FLAG[kind] ? cloth(box, FLAG[kind]) : null;
     return {
       flag(cc) { if (fly) fly(cc); },
-      name(t, sub) { if (big.textContent === t && (!small || small.textContent === (sub || ""))) return; big.textContent = t; if (small) small.textContent = sub || ""; fit(); lay(); if (!calm()) { big.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.9,.3,1.2)" }); } },
+      name(t, sub) { if (big.textContent === t && (!small || small.textContent === (sub || ""))) return; big.textContent = t; if (small) small.textContent = sub || ""; fit(); lay(); if (!calm()) ink.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.9,.3,1.2)" }); },
       papers(list) { const k = list.map(x => x.join("|")).join("||"); if (papers._k === k) return; papers._k = k;
         papers.innerHTML = list.map(([t, a], i) => `<li style="--i:${i}">${OK}<b>${P.esc(t)}</b><span>${P.esc(a)}</span></li>`).join(""); },
       picture(next, alt) { if (next === want) return; want = next; const im = new Image(), src = "/img/places/" + next; im.srcset = `${src}-680.webp 680w, ${src}.webp 1320w`; im.sizes = img.sizes; im.src = src + ".webp"; im.decoding = "async";
@@ -163,7 +182,7 @@
     const text = (t, y, size, font, color, max, weight = 400) => { let s = size; do { x.font = `${weight} ${s}px ${font}`; } while (x.measureText(t).width > max && (s -= 2) > 18); x.fillStyle = color; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillText(t, W / 2, y); };
     x.fillStyle = "#FAFAF8"; x.fillRect(0, 0, W, H); text(o.name, 150, 92, serif, "#141413", W - 120); text(o.big, 214, 36, sans, "#5E5D59", W - 140, 500);
     const w = 960, h = w * pic.naturalHeight / pic.naturalWidth, px = (W - w) / 2, py = 250 + Math.max(0, (858 - h) / 2); x.drawImage(pic, px, py, w, h);
-    { const s = P.signOf(o.kind, w, h), [a, b, , d] = s.at; x.save(); x.transform((b[0] - a[0]) / s.w, (b[1] - a[1]) / s.w, (d[0] - a[0]) / s.h, (d[1] - a[1]) / s.h, px + a[0], py + a[1]); let z = s.h * .6; do { x.font = `600 ${z}px ${serif}`; } while (x.measureText(o.name).width > s.w * .92 && (z -= 2) > 20); x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(o.name, s.w / 2, s.h * .53); x.restore(); }
+    { const s = P.signOf(o.kind, w, h), [a, b, , d] = s.at; x.save(); x.transform((b[0] - a[0]) / s.w, (b[1] - a[1]) / s.w, (d[0] - a[0]) / s.h, (d[1] - a[1]) / s.h, px + a[0], py + a[1]); P.words(x, s, o.name, "", serif, sans); x.restore(); }
     const qr = window.plQr(o.url), n = qr.length, q = 148, bx = 84, by = H - 84 - q, u = q / n; x.fillStyle = "#141413"; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr[r][k]) x.fillRect(bx + k * u, by + r * u, u + .4, u + .4);
     x.textAlign = "left"; x.textBaseline = "alphabetic"; let fs = 38; do { x.font = `400 ${fs}px ${serif}`; } while (x.measureText(o.line).width > W - bx * 2 - q - 40 && (fs -= 2) > 22); x.fillStyle = "#141413"; x.fillText(o.line, bx + q + 40, by + 66); x.font = `500 26px ${sans}`; x.fillStyle = "#5E5D59"; x.fillText(o.foot, bx + q + 40, by + 112);
     return new Promise(r => c.toBlob(r, "image/png"));

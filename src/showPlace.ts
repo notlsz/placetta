@@ -10,7 +10,7 @@
    goes there directly, as she did before. */
 
 import { placeById, type Place } from "./appPlaces";
-import { openSettings } from "./Settings";
+import { loadSettings, openSettings } from "./openSettings";
 import { SETTINGS_CATS } from "./settingsSections";
 import { hrefOf, readRoute, routed } from "./route";
 import { stillMotion, walk, type Walk } from "./presence";
@@ -75,7 +75,8 @@ export async function showPlace(show: { place: string; open?: boolean }, go: (v:
       await until(() => (showing(p.view) ? document.body : null), 1500);
       await pause(160);
     }
-    // 2. the page's tab, or Settings' category
+    // 2. the page's tab, or Settings' category (Settings is code of its own: what she points at is there once that has come)
+    if (settings) await loadSettings().catch(() => undefined);
     if (settings && p.sub) {
       const cat = SETTINGS_CATS.find(c => c.id === p.sub || c.items.includes(p.sub!))?.id;
       const tab = cat ? await until(() => linkTo(hrefOf("settings", cat), ".set-nav"), 1200) : null;

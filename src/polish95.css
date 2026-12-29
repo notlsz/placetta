@@ -32,7 +32,7 @@
 .steps li span { white-space: normal; }
 
 /* ---------- phone: the message box on its own band above the tab bar ---------- */
-.phone .dockbar::before { bottom: -12px; height: 96px; background: linear-gradient(rgba(var(--w), 0), var(--bg) 26px); }
+.phone .dockbar::before { right: 0; bottom: -12px; height: 96px; background: linear-gradient(rgba(var(--w), 0), var(--bg) 26px); }
 
 /* ---------- Stores: one action and a More menu; the readiness rows without dots ---------- */
 .st-acts { align-items: center; }

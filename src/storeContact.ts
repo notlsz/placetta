@@ -18,6 +18,7 @@ import { eastParts } from "./geo/eastLine";
 import type { Approval, Store, Workspace } from "./model";
 import { HOURS_LINE, MORE_THAN_PLACE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, notStoreHoursLine, notStorePhoneLine, keptKey, awayKey, awayLines, samePhone, samePlace, storeLine, tradeName } from "./connectorFacts";
 import { premisesValue } from "./premisesLine";
+import { addressAs } from "./addressAsked";
 import { worldContactWhat, worldNotStore, worldOut } from "./contactWords";
 
 export type ContactWhat = "phone" | "hours";
@@ -277,13 +278,16 @@ function addressCarry(w: Workspace, s: Store, v: string, from: Bi, skip: (a: Wor
       if (!premisesLine(f)) return f;
       // the old address: the record's own words, whoever wrote them, or the same place as Placetta filled it (from Stores
       // or the app); a line that names another place, or already says the new one, is left alone
-      const held1 = !!f.value.trim() && addrKey(f.value) !== addrKey(v) && (addrKey(f.value) === addrKey(old) || (samePlace(f.value, old) && ours.has(f.from?.en ?? "")));
+      // the new address with every part the line names (item 112); where it lacks one, an empty line stays empty and the
+      // old address comes off, for a person to write
+      const asked = addressAs(f.label.en, v), oldAsked = addressAs(f.label.en, old);
+      const held1 = !!f.value.trim() && addrKey(f.value) !== addrKey(asked ?? v) && (addrKey(f.value) === addrKey(old) || (!!oldAsked && addrKey(f.value) === addrKey(oldAsked)) || (samePlace(f.value, old) && ours.has(f.from?.en ?? "")));
       const empty = !f.value.trim();
-      if (!held1 && !empty) return f;
+      if ((!held1 && !empty) || (empty && !asked)) return f;
       changed = true;
       lines.push(line(a, f.label.en));
       const { quote: _q, from: _f, ...bare } = f;
-      return { ...bare, value: v, from };
+      return asked ? { ...bare, value: asked, from } : { ...bare, value: "" };
     });
     return changed ? { ...a, fields } : a;
   });
@@ -322,7 +326,7 @@ export function lineAnswer(w: Workspace, appId: string, fieldId: string, choice:
   const fields = a.fields.map(f => {
     if (!storeLine(f) || addrKey(f.value) !== addrKey(l.says) || (MORE_THAN_PLACE(f.label.en) && (f.id !== fieldId || !l.as))) return f;
     const { quote: _q, confirm: _c, ...bare } = f;
-    return { ...bare, value: MORE_THAN_PLACE(f.label.en) ? l.as! : l.store.address, from: B("From Stores", "来自门店") };
+    return { ...bare, value: MORE_THAN_PLACE(f.label.en) ? l.as! : addressAs(f.label.en, l.store.address) ?? l.store.address, from: B("From Stores", "来自门店") };
   });
   const now = l.as ?? l.store.address;
   return { ws: audit("you", B("Changed the address on the form", "修改表格上的地址"), a.name, B(`${now} (was ${l.says})`, `${now}（原为 ${l.says}）`))({ ...w, apps: w.apps.map(x => (x.id === appId ? { ...x, fields } : x)) }), ok: true };

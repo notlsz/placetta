@@ -414,26 +414,34 @@ item in a row on one axis, one focus per screen).
     or nothing. A sole proprietor's or partnership's name stays a person's, now item 137. Settled on 2026-12-26 (09:00
     run): Los Angeles County's fictitious business name line ends "signed date and signature" and South Coast AQMD's two
     lines ask for a Fax, so neither can be whole from the record; they stay a person's.)
-112. The address a line asks for in parts: "city + zip" or "city/st/zip" beside the street is written whole today
-    (the store's one address string). Where the line's own order splits street and city, write them as it asks, and
-    hold any line whose parts the store's address can't be read into (an address abroad, no ZIP on file).
-113. The week's location read with nobody in the app: item 97's read runs when someone opens Placetta, so a business
-    whose owner doesn't open it for a month learns of a new location only then. Run it from the monitor with the team
-    read (monitor team.ts teamDue, routine_runs "places"), through an integrations action that reads only an account an
-    owner connected (access.ts mayReadUnattended), saved with saveOnto as agent-run's team does, and the Update quiet.
-114. A location's phone or hours changed in the app after the first read: the weekly read (item 97) now sees it, and
-    placeFills fills only what's empty, so a changed number waits on the store's page. Where the store's value came from
-    that same app (phoneFrom/hoursFrom) and no person typed it, follow the app as contactSet does, with the line in the
-    timeline, so a number the owner changed in Square isn't a question on Placetta too.
-115. No renewal for a store its app says closed: a store marked closed (Store.closedApp) still has its renewals started
-    60 to 90 days out (monitor, renewals). Hold a renewal's start while the mark waits on the owner's answer, with the
-    reason on the Deadline ("Square says this location closed"), so Odelia never prepares or files for a shop that's gone;
-    Still open lets it start the same day.
+112. (Done 2026-12-27 09:00 UTC: a line that names the address's parts ("Location Address, City, State, Zip",
+    "Facility address, unit, city, ZIP", "Address of Establishment; Suite; Zip Code", "street address, city + zip,
+    phone") is checked against them (src/addressAsked.ts addressAs, premisesLine.ts): the record's whole address, with
+    the county (countyAt) or the country it names added in its own mark, or held where the address can't give a part
+    (abroad, no ZIP, a county the city and ZIP don't settle), from Stores, at signup (prefill.ts), on Use this and on a
+    move (storeContact.ts addressCarry, which takes the old address off such a line). A box that names fewer parts
+    still takes them all, as the forms' own pages show; a line that takes a province or a postal code takes an address
+    abroad as it is. Remainder: items 140 and 141.)
+113. (Done 2026-12-27 13:00 UTC with item 117: on the workspace's weekday, with nobody in the app, the monitor reads each
+    location app an owner connected (supabase/functions/monitor/places.ts placesWeekDue, routine_runs "places",
+    agent-run "places", integrations places_week through mayReadUnattended), and what it found goes on as the app's own
+    load puts it (src/placesOnConnect.ts placesWeek): an empty phone or hours filled, a new location waiting on Stores, a
+    store the app marks closed said on its page, with its timeline lines and one quiet Update ("places:"). Never under
+    Ask me first or Plan first. Remainder: item 142.)
+114. (Done 2026-12-27 17:00 UTC: a phone or hours the store holds from an app, which that app now says differently,
+    follows the app (src/placesFollow.ts, connectorFacts follows, status "follow"): the store, and each open line that
+    held the old value from Stores or that app, in the app's read, the chat's connected_locations and the week's read with
+    nobody in the app; one timeline line says what it was. A value someone typed, another app's, one the owner kept, two
+    values from one app, or a form waiting for approval or filed stays as it was. Remainder: items 144 and 145.)
+115. (Done 2026-12-27 21:00 UTC: while a store's app mark waits on the owner, its renewals are held, src/closedHold.ts:
+    the monitor starts no renewal job for the store's permits or for a reminder renewing one of its applications, the
+    61 to 90 day head start doesn't prepare one, and the renewal alerts, the runway and the store's page say why
+    ("Square says this location closed, so Odelia holds the renewal"), with the runway's Start it hidden. Still open
+    puts them back in play at once (Start it on the runway, or the monitor's next round). Remainder: item 146.)
 116. Closed in Clover and Toast: Clover's merchant and Toast's restaurant have no closed field read today. Read each one's
     own docs that day for a field that says a place closed for good (never a day's hours), and feed it to the same
     `closed` list (supabase/functions/integrations/places.ts).
-117. The closed mark with nobody in the app: item 113's unattended weekly read should carry `closed` through closedOnto as
-    the app's own load does, so a store closed in Square is marked even when nobody opens Placetta that week.
+117. (Done 2026-12-27 13:00 UTC with item 113: the unattended read carries `closed` through closedOnto, in placesWeek.)
 118. (Done 2026-12-23 21:00 UTC: a floor plan review_documents reads, with several stores, puts its Seats on the store it
     names: the store whose application it was uploaded to, the store whose address is printed on it (addressFact's same
     place), or in a store's own job the job's store when it names no other; the count is audited as the plan's with its
@@ -666,8 +674,98 @@ item in a row on one axis, one focus per screen).
     Telephone Number of Premises, Mailing Address and Business Website (field names PG3-County and the rest). Map them as
     their own lines in src/forms/lines.json, read against the PDF that day, so the store's phone and county fill
     them as the other phone lines do.
+140. A store abroad on a line in parts: addressAs holds "City, State, Zip" for an address outside the US, since a
+    province isn't a state. Where a form's own country is the store's (a Canadian or a UK form, src/forms/world.ts),
+    read the province and the postal code with worldPlaces and write them in the line's parts, so the hold is only for a
+    US form and a store abroad.
+141. The county a city spans: "…, ZIP, county" is held where countyAt can't settle it from the city and ZIP (a city
+    split between counties with a ZIP not in ACROSS). Read the county from the connected app's own place record where
+    its docs say it keeps one (Google's administrative area), checked against the ZIP, so the line fills instead.
+142. A member's location app with nobody in the app: places_week reads only an account an owner connected and is still
+    an owner of (mayReadUnattended), so a Square a manager connected is read only when that manager opens Placetta.
+    Tell the owner once, in the week's quiet Update, which app waits on whom, or let an owner adopt the connection in
+    Settings, so no location app goes a month unread.
+143. Say a closed store in the morning notice: the unattended read marks a store its app says closed on the store's page
+    and in a quiet Update, but item 115's held renewal is the only thing that reaches the owner. Until it ships, put
+    "Square says <store> closed" among the morning's needs (src/notice.ts standingNotice) once, as a decision only they
+    can make.
+144. A followed number on a filed license: a phone or hours that followed its app (item 114) changes only open forms, so
+    a filed or approved license keeps the old one. Read, per form in the library, whether the agency asks to be told of
+    a new phone (its own sentence, with proof), and name that license on the store's page as needing an update, as
+    Use this names an address amendment (item 88).
+145. Hours past what a license allows: hours that follow Square or Google (item 114) can run past the hours a license
+    sets (a liquor license's or a sidewalk café's, where the library holds the limit with its sentence). Check the new
+    hours against each filed license's limit and hold the follow on the store's page with the reason, instead of
+    following, so the store's record never says it opens when it may not.
+146. A held renewal the owner never answers: a store marked closed whose permit then lapses stays held with no word
+    beyond the alert. When a held renewal is 14 days from its date, put the store's Still open or Remove it on the
+    Updates list once ("Square says Flushing closed; its sign permit expires in 14 days"), so the question is answered
+    before the date passes, never by Odelia alone.
+147. Hold the staff clocks and inspections the same way: a store marked closed still gets its staff certificate
+    reminders (src/staffClock.ts) and its inspection prep (monitor inspections.ts). Read each for the store's mark and
+    say why it waits, as the renewals now do.
 
 ## Log
+
+- 2026-12-27 21:00 UTC (Dec 27 4 pm, Eastern), autonomy builder: no renewal for a store its app says closed (item 115;
+  the feedback query ran read-only and returned no open asks; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait).
+  Before, a store Square, Shopify or Google marked closed, still waiting on the owner's Still open or Remove it, had its
+  renewals started 60 days out and prepared 61 to 90 days out like any other, and its alerts said "Placetta can start the
+  renewal now", so Odelia could prepare (and put up for approval) a renewal for a shop that's gone, and the owner had one
+  more card to turn down (1 needless job and 1 approval a permit). Now the monitor's renewal jobs, the morning head start,
+  the renewal alerts, the runway and the store's page read the mark (src/closedHold.ts): nothing starts, each says why
+  ("Square says this location closed, so Odelia holds the renewal"), and Still open puts the renewals back in play (0
+  jobs, 0 cards until the owner answers). A reminder no store holds, another store's permits and a renewal already filed
+  are told and started as before. 1 new deno test (renewals_test.ts) and 7 new checks in test:agent (2 fail without it).
+  Screens: the store's page line and the runway row, checked at 375, 768 and 1280 with fit-check and --align on a
+  sample with Flushing marked closed (0 offenders). Score 9.5: Harbor Compliance and Gamut alert on every license on
+  file; none of the named companies stops a renewal because the business's own POS says the shop closed. Next: items 146
+  and 147.
+- 2026-12-27 17:00 UTC (Dec 27 12 pm, Eastern), autonomy builder: a number changed in Square follows Square (item 114;
+  the feedback query was not run, as no database read is open to this run; items 1 to 5, 12, 16, 17, 76, 88, 99 and
+  104 still wait). Before, a phone or hours Placetta first took from Square, Clover, Shopify, Toast or Google Business
+  Profile, once changed there, waited under the store's line with Use this and Keep, so the owner answered on Placetta
+  what they had already decided in the app (1 tap a change, and a form line holding the old number until they did).
+  Now, where the store's value came from that same app and nobody typed it since, the app's newer value goes on the
+  store and on every open line that held the old one, as the owner's own correction would (src/placesFollow.ts through
+  contactSet), in the app's read, the chat's connected_locations and the week's unattended read, with one timeline line
+  ("phone +1 718-555-0142 (was +1 718-555-0100)") (0 taps). A value someone typed, another app's, one they kept, two
+  values from one app, and forms waiting for approval or filed stay as they were; a follow nobody applied waits on the
+  page as before, never half-done. 18 new checks in npm run test:agent (8 fail without it). No screen changed, so no
+  screenshots. Score 9.5: as Lindy and Sierra keep a field that came from a system of record in step with it, and only
+  ask where a person's own words are in the way; a filed license carrying the old number and hours past a license's
+  limit are items 144 and 145.
+
+- 2026-12-27 13:00 UTC (Dec 27 8 am, Eastern), autonomy builder: the week's location read runs with nobody in the app
+  (items 113 and 117; the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Item
+  112 was built here a second time while the 09:00 run was still pushing it; that run pushed first, so this copy was
+  dropped unpushed (the second fetch came after the first test, not before it). Before, a location opened in Square, a
+  changed number or a store Square marks closed reached Placetta only when someone opened the app (item 97), so an
+  owner away for a month had a month of it waiting, and a form line that a new phone would fill stayed empty (1 visit a
+  week the owner had to make). Now the monitor reads each location app an owner connected on the workspace's own
+  weekday (monitor/places.ts placesWeekDue, routine_runs "places", agent-run "places", integrations places_week through
+  mayReadUnattended) and puts it on as the load does (src/placesOnConnect.ts placesWeek, closed through closedOnto),
+  saved with saveOnto, its timeline lines in audit_log and one quiet Update ("places:", in QUIET_HEADS); never under Ask
+  me first or Plan first (0 visits). 8 new checks in npm run test:agent and 5 in monitor/places_test.ts, each failing
+  without it. No screen changed, so no screenshots. Score 9: as Sierra and Lindy keep a connected system in sync on a
+  schedule rather than on a visit; not 9.5 because the monitor to agent-run to integrations path can't be run here
+  against a live Square, so its first firing after the deploy is its end-to-end proof. Next: items 142 and 143.
+
+- 2026-12-27 09:00 UTC (Dec 27 4 am, Eastern), autonomy builder: a line that names the address's parts gets every one
+  of them or waits (item 112; the feedback query was not run, as no database read is open to this run; items 1 to 5, 12,
+  16, 17, 76, 88, 99 and 104 still wait). Before, the 14 library lines that name a ZIP, a state or a county beside the
+  street ("Location Address, City, State, Zip", "Address of Establishment; Suite; Zip Code", "street address, city +
+  zip, phone") took the store's one address string whatever it held, so a store with no ZIP on file or one abroad went to
+  approval with a line marked "From Stores" short of a part. Now src/addressAsked.ts reads the parts each line names,
+  writes the record's whole address with the county (countyAt) or country it adds, and holds a line the address can't
+  give (no ZIP, abroad, a county the city and ZIP don't settle), from Stores, at signup, on Use this and on a move; a
+  line that takes a province or a postal code (the IRS's) takes an address abroad as it is (14 lines checked, 0 short).
+  The first try wrote only the named parts and dropped the state from 46 lines the forms' own pages show whole; caught
+  by test:answers, now a lesson and its row. 27 new checks in npm run test:agent (7 fail with the
+  reader unwired); one answers line
+  re-read (Contra Costa's "…, Zip Code, Country" now ends ", USA"). No screen changed, so no screenshots. Score 9.5: as
+  Harvey and Legora fill a field only with what the record proves and flag the rest; abroad and split counties are
+  items 140 and 141.
 
 - 2026-12-26 21:00 UTC (Dec 26 4 pm, Eastern), autonomy builder: the State Liquor Authority's applicant line fills itself
   (item 111; the feedback query was not run, as no database read is open to this run; items 1 to 5, 12, 16, 17, 76, 88, 99

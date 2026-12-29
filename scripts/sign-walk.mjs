@@ -5,7 +5,8 @@
         wider than the screen, every button big enough and on one line, "Say it for me" in sight without scrolling; it
         asks for its own files only, and the shop's details are in no request;
      2. it works with no signal once it has been opened, with the shop's own papers and numbers;
-     3. handed over, it speaks English to the inspector and the reader's language to whoever fetches the paper;
+     3. handed over, it speaks English to the inspector and the reader's language to whoever fetches the paper; what it says aloud is a
+        natural voice, recorded, with no signal too, and the phone's own only where there is no recording or it can't be had;
      4. /door in three languages: the sign beside the form is the sign (its code is read back off the drawing), the phone
         turns into the visitor's shop, printing prints the sign alone, what's typed leaves the page in no request and is in
         none of the site's own counts, and the phone on a page dials nothing;
@@ -18,15 +19,16 @@ import { extname, join, resolve } from "node:path";
 const ROOT = resolve(new URL("..", import.meta.url).pathname), SITE = join(ROOT, "site");
 for (const f of ["door.js", "door-maker.js"]) if (!existsSync(join(SITE, f))) { console.error("Run npm run site:check first: site/" + f + " is built, not kept."); process.exit(2); }
 const { chromium } = await import(process.env.PLAYWRIGHT || "playwright").catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")));
-const lib = await import("data:text/javascript;base64," + Buffer.from((await build({ stdin: { contents: 'export { pack, placeOf, doorLink } from "./src/door/link"; export { demoDoor } from "./src/door/demo"; export { qrMatrix } from "./src/qr"; export { PANE } from "./src/door/sign"; export { doorOf } from "./src/door/maker";', resolveDir: ROOT, loader: "ts" }, bundle: true, write: false, format: "esm", platform: "node", logLevel: "error" })).outputFiles[0].contents).toString("base64"));
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png", ".jpg": "image/jpeg" };
+const lib = await import("data:text/javascript;base64," + Buffer.from((await build({ stdin: { contents: 'export { pack, placeOf, doorLink } from "./src/door/link"; export { demoDoor } from "./src/door/demo"; export { qrMatrix } from "./src/qr"; export { PANE } from "./src/door/sign"; export { doorOf } from "./src/door/maker"; export { SAID } from "./src/door/said";', resolveDir: ROOT, loader: "ts" }, bundle: true, write: false, format: "esm", platform: "node", logLevel: "error" })).outputFiles[0].contents).toString("base64"));
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png", ".jpg": "image/jpeg", ".mp3": "audio/mpeg" };
 const file = u => { const p = join(SITE, decodeURIComponent(new URL(u, "http://x").pathname)); if (!p.startsWith(SITE)) return ""; for (const f of [p, p + ".html", join(p, "index.html")]) if (existsSync(f) && statSync(f).isFile()) return f; return ""; };
-const server = createServer((q, r) => { const f = file(q.url); if (!f) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "content-type": TYPES[extname(f)] || "application/octet-stream", "cache-control": "no-store" }); r.end(readFileSync(f)); });
+const CSP = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8")).headers.find(h => h.source === "/((?!app/).*)").headers.find(h => h.key === "Content-Security-Policy").value;      // the live site's own rules; a page's own small scripts are files there, and still in the page here
+const server = createServer((q, r) => { const f = file(q.url); if (!f) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "content-type": TYPES[extname(f)] || "application/octet-stream", "cache-control": "no-store", ...(f.endsWith(".html") ? { "content-security-policy": CSP.replace("; upgrade-insecure-requests", "").replace("script-src 'self'", "script-src 'self' 'unsafe-inline'") } : {}) }); r.end(readFileSync(f)); });
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const BASE = `http://127.0.0.1:${server.address().port}`, b = await chromium.launch({ args: ["--font-render-hinting=none"], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 let pass = 0, fail = 0; const ok = (c, m, more = "") => { c ? pass++ : fail++; if (!c || process.env.LOUD) console.log((c ? "ok   " : "FAIL ") + m + (c || !more ? "" : "  -> " + String(more).slice(0, 500))); };
-const SPEECH = () => { try { Object.defineProperty(window, "speechSynthesis", { value: { cancel() {}, speak(u) { (window.__said ??= []).push(u.text); }, getVoices: () => [] } }); } catch { /* there already */ } if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = function (t) { this.text = t; }; };
-const shop = { ...lib.demoDoor, store: "Panadería Esperanza", boss: [{ name: "Mei", phone: "4085550142" }, { name: "Kevin", phone: "4085550177" }], sells: ["food", "alcohol"] }, CODE = lib.pack(shop);
+const SPEECH = () => { const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__voice = this; return play.call(this); }; try { Object.defineProperty(window, "speechSynthesis", { value: { cancel() {}, speak(u) { (window.__said ??= []).push(u.text); }, getVoices: () => [] } }); } catch { /* there already */ } if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = function (t) { this.text = t; }; };
+const SAID = lib.SAID, shop = { ...lib.demoDoor, store: "Panadería Esperanza", boss: [{ name: "Mei", phone: "4085550142" }, { name: "Kevin", phone: "4085550177" }], sells: ["food", "alcohol"] }, CODE = lib.pack(shop);
 
 /* 1. every screen, on the smallest phones there are */
 const look = () => {
@@ -57,7 +59,7 @@ for (const lang of ["en", "es", "zh", "hant"]) for (const [w, h] of [[320, 568],
     await see(`${k} done`);
   }
   ok(!wrong.length, `${lang}, ${w} by ${h}, ${name}: every screen fits`, wrong.slice(0, 6).join(" | "));
-  const other = asked.filter(u => u !== "about:blank" && !/\/(d|door\.js|door\.css|door-sw\.js|favicon\.svg)$|\/img\/3d\/who\.webp$|\/fonts\/(files\/|fonts\.css$)/.test(new URL(u).pathname)), told = asked.filter(u => /4085550142|Esperanza/i.test(decodeURIComponent(u)) || (CODE.length > 20 && new URL(u).pathname.includes(CODE.slice(0, 20))) || new URL(u).search);
+  const other = asked.filter(u => u !== "about:blank" && !/\/(d|door\.js|door\.css|door-sw\.js|favicon\.svg)$|\/say\/phone-[0-9a-f]{8}\.mp3$|\/img\/3d\/who\.webp$|\/fonts\/(files\/|fonts\.css$)/.test(new URL(u).pathname)), told = asked.filter(u => /4085550142|Esperanza/i.test(decodeURIComponent(u)) || (CODE.length > 20 && new URL(u).pathname.includes(CODE.slice(0, 20))) || new URL(u).search);
   ok(!other.length && !told.length && !errs.length, `${lang}, ${w} by ${h}, ${name}: its own files only, nothing about the shop asked for, no script fails`, [...new Set([...other, ...told, ...errs])].join(" "));
   await c.close();
 }
@@ -66,10 +68,14 @@ ok(screens > 900, "every screen was looked at", screens);
 /* 2 and 3. a kitchen with no signal; the phone handed over */
 {
   const c = await b.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, locale: "zh-CN" }), p = await c.newPage(); await c.addInitScript(SPEECH);
-  await p.goto(BASE + "/d#" + CODE); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForFunction(async () => (await (await caches.open("placetta-door-1")).keys()).length >= 3);
+  await p.goto(BASE + "/d#" + CODE); await p.evaluate(() => navigator.serviceWorker.ready); for (let i = 0; i < 40 && !(await p.evaluate(async () => { for (const k of await caches.keys()) if (k.startsWith("placetta-door-") && (await (await caches.open(k)).keys()).some(r => /\/say\/phone-/.test(r.url))) return true; return false; })); i++) await p.waitForTimeout(250);
   await c.setOffline(true); server.closeAllConnections?.(); await p.goto("about:blank"); await p.goto(BASE + "/d#" + CODE);
   ok(await p.locator('[data-kind="health"]').innerText().then(t => /卫生检查员/.test(t)), "with no signal, it opens in the phone's own language");
-  await p.click('[data-kind="health"]'); await p.click(".dr-speak"); ok((await p.evaluate(() => window.__said))?.[0]?.startsWith("Hello, welcome. May I see your ID"), "it says the English aloud", JSON.stringify(await p.evaluate(() => window.__said)));
+  await p.click('[data-kind="health"]'); await p.click(".dr-speak"); const [from, to] = SAID["Hello, welcome. May I see your ID, please? I'm calling my manager now."];
+  const heard = await p.waitForFunction(([a, z]) => { const v = window.__voice; return v && !v.paused && /^blob:/.test(v.src) && v.currentTime > a + .3 && v.currentTime < z ? [v.currentTime, v.volume, v.muted] : false; }, [from, to], { timeout: 8000 }).then(h => h.jsonValue(), () => null);
+  ok(heard && !(await p.evaluate(() => window.__said)), "with no signal it says the English aloud in the recorded voice, not the phone's own", JSON.stringify([heard, await p.evaluate(() => [window.__said, window.__voice?.src, window.__voice?.currentTime])])); ok(await p.locator(".dr-speak.on").count() === 1, "and the button says so while it does");
+  await p.waitForFunction(() => !document.querySelector(".dr-speak.on"), null, { timeout: 12000 }).then(() => ok(true, ""), () => ok(false, "it stops at the end of the line")); ok(await p.evaluate(z => window.__voice.paused && window.__voice.currentTime < z + .45, to), "it stops at the end of the line, before the next one", String(await p.evaluate(() => window.__voice.currentTime)));
+  await p.click(".dr-speak"); await p.waitForFunction(a => window.__voice.currentTime > a && !window.__voice.paused, from + .2, { timeout: 8000 }); await p.click(".dr-speak"); await p.waitForTimeout(80); ok(await p.evaluate(() => window.__voice.paused && !document.querySelector(".dr-speak.on")), "a second press stops it");
   await p.locator(".dr-foot .dr-b").last().click();
   const call = await p.evaluate(() => ({ tel: [...document.querySelectorAll('a[href^="tel:"]')].map(a => a.getAttribute("href")), said: document.querySelector(".dr-main").innerText }));
   ok(call.tel.join() === "tel:4085550177,tel:4085550142" && /\(408\) 555-0142/.test(call.said) && /没人接？Kevin/.test(call.said), "it calls who the sign names, and has the second one ready", JSON.stringify(call));
@@ -79,7 +85,14 @@ ok(screens > 900, "every screen was looked at", screens);
   await p.goBack(); ok(await p.locator(".dr-at-counter").count() === 1, "the phone's own Back goes back one screen");
   await p.goto("about:blank"); await p.goto(BASE + "/d#" + CODE); await p.click('[data-kind="emergency"]');
   const em = await p.evaluate(() => ({ tel: document.querySelector(".dr-red").getAttribute("href"), en: document.querySelector(".dr-en").textContent })); ok(em.tel === "tel:911" && em.en === "I need an ambulance at 88 N First St, San Jose, CA 95113. I speak Mandarin.", "911, with the address and the language to say", JSON.stringify(em));
+  await p.click(".dr-speak"); ok(await p.waitForFunction(([a, z]) => window.__voice && !window.__voice.paused && window.__voice.currentTime > a && window.__voice.currentTime < z, SAID["I need an ambulance at 88 N First St, San Jose, CA 95113."], { timeout: 8000 }).then(() => true, () => false), "a line of two recordings starts with the first"); ok(await p.waitForFunction(([a, z]) => !window.__voice.paused && window.__voice.currentTime > a && window.__voice.currentTime < z, SAID["I speak Mandarin."], { timeout: 15000 }).then(() => true, () => false), "and goes on with the second");
   await c.close();
+}
+
+{ // the recording can't be had: the phone's own voice, and an address that nobody recorded is said whole by it
+  const c = await b.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, locale: "en-US", serviceWorkers: "block" }), p = await c.newPage(); await c.addInitScript(SPEECH); await p.route(/\/say\//, r => r.abort());
+  await p.goto(BASE + "/d#" + CODE); await p.click('[data-kind="health"]'); await p.click(".dr-speak"); await p.waitForFunction(() => window.__said, null, { timeout: 6000 }).catch(() => {}); ok((await p.evaluate(() => window.__said))?.[0]?.startsWith("Hello, welcome. May I see your ID"), "without the recording, the phone's own voice says it", JSON.stringify(await p.evaluate(() => window.__said)));
+  await p.unroute(/\/say\//); await p.goto("about:blank"); await p.goto(BASE + "/d#" + lib.pack({ ...shop, address: "5 St. Marks Pl, New York, NY 10003" })); await p.click('[data-kind="emergency"]'); await p.click(".dr-speak"); await p.waitForTimeout(300); ok((await p.evaluate(() => window.__said))?.[0] === "I need an ambulance at 5 St. Marks Pl, New York, NY 10003.", "an address is said whole, in one voice", JSON.stringify(await p.evaluate(() => window.__said))); await c.close();
 }
 
 /* 4. making the sign */
@@ -137,7 +150,7 @@ for (const path of ["/door", "/zh/door"]) {
 for (const [path, w, h, lang] of [["/", 1280, 800, "en"], ["/zh", 390, 844, "zh-Hans"], ["/zh-hant", 390, 844, "zh-Hant"]]) {
   const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, reducedMotion: "reduce" }), p = await c.newPage(), asked = [], errs = []; p.on("request", q => asked.push(new URL(q.url()).pathname)); p.on("pageerror", e => errs.push(String(e).slice(0, 200)));
   await p.route(/\.(mp4|webm)(\?|$)|supabase\.co|googletag/, r => r.abort()); await p.goto(BASE + path + "?xmas=0"); await p.waitForFunction(() => window.placettaLate !== "loading", null, { timeout: 15000 }); await p.waitForTimeout(600);
-  ok(!asked.some(x => /^\/door/.test(x)), `${path}: the phone's files aren't asked for on the first screen`, asked.filter(x => /door/.test(x)).join());
+  ok(!asked.some(x => /^\/(door|say)/.test(x)), `${path}: the phone's files aren't asked for on the first screen`, asked.filter(x => /door|say/.test(x)).join());
   await p.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; document.querySelector("#door").scrollIntoView(); }); await p.waitForSelector("#door .dr", { timeout: 10000 });
   ok(await p.getAttribute("#door .dr", "lang") === lang, `${path}: the phone speaks the page's language`, await p.getAttribute("#door .dr", "lang"));
   await p.click('#door [data-kind="police"]'); ok(await p.locator("#door .dr-say").count() === 1 && !await p.locator('#door a[href^="tel:"]').count() && !errs.length, `${path}: it works, and dials nothing`, errs.join(" | "));

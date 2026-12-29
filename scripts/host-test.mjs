@@ -31,6 +31,10 @@ export function sent(text, path) {
 const pattern = (s) => new RegExp("^" + s.replace(/:[A-Za-z]\w*(\([^)]*\))/g, "$1").replace(/\/:[A-Za-z]\w*\*/g, "(?:/.*)?").replace(/:[A-Za-z]\w*/g, "[^/]+").replace(/\.(?![*+])/g, "\\.") + "$");
 const meant = (path) => { const out = {}; for (const h of v.headers) if (!h.has && pattern(h.source).test(path)) for (const x of h.headers) out[x.key.toLowerCase()] = x.value; return out; };
 
+/* 0. the file is whole: a rule is an address and its headers, a header a name and a value, and nothing else sits among them (a rule once landed inside another's list, 2026-12-27) */
+const torn = v.headers.flatMap((h) => (typeof h.source === "string" && Array.isArray(h.headers) && h.headers.length ? h.headers.filter((x) => typeof x.key !== "string" || typeof x.value !== "string" || Object.keys(x).length !== 2).map((x) => `under ${h.source}: ${JSON.stringify(x).slice(0, 160)}`) : [`a rule with no address or no headers: ${JSON.stringify(h).slice(0, 160)}`]));
+ok(!torn.length, "vercel.json is whole: every rule has its address, every header its name and value", torn.join("\n      ")); if (torn.length) process.exit(1);
+
 /* 1. every header vercel.json asks for is sent, on every kind of page */
 const { text, common, appOnly } = headersOf(v), some = v.headers.filter((h) => !h.has).map((h) => h.source.replace("/((?!app/).*)", "/visas").replace(/\(\.\*\)$/, "x/y").replace(/:[A-Za-z]\w*(\([^)]*\))?[*+]?/g, "x"));
 const paths = [...new Set(["/", "/visas", "/start", "/fda-renewal", "/guides/houston/restaurant", "/opening-orders/", "/pull-list/", "/pull-list/zh/", "/zh/", "/trip/", "/app/", "/app/stores", "/app/assets/index-B66XwCEU.js", "/app/data/places-v2.json", "/app-boot.js", ...some])];
@@ -92,14 +96,26 @@ const OWN = "https://www.placetta.com/app/assets/index-B66XwCEU.js", OTHERS = ["
 ok(guard(OWN) === 1 && guard(OWN, { drew: true }) === 0 && guard(OWN, { drawsAt: 500 }) === 0, "the app's own script failing opens the page again, and never once the app is on the screen", [guard(OWN), guard(OWN, { drew: true }), guard(OWN, { drawsAt: 500 })].join());
 ok(OTHERS.every((s) => guard(s) === 0), "anybody else's script failing (the host's counter, an extension's) opens nothing again", OTHERS.map((s) => `${guard(s)} ${s}`).join("; "));
 
+// and on a device somebody is signed in on, what their workspace opens with is asked for at once (docs/LESSONS.md, 2026-12-27)
+const asks = (key, path = "/app/") => {
+  const got = [], node = () => ({ style: {}, className: "", setAttribute() {}, removeAttribute() {}, append() {}, insertAdjacentHTML() {} });
+  runInNewContext(read("site/app-boot.js"), { document: { getElementById: () => node(), createElement: node, currentScript: { getAttribute: (n) => (n === "data-parts" ? "App-AAAAAAAA.js reg-BBBBBBBB.js" : null) }, querySelector: () => ({ getAttribute: () => "/app/assets/s.css" }), head: { appendChild: (l) => got.push(l) } }, addEventListener() {}, setTimeout() {}, navigator: { onLine: true, language: "en" }, location: { origin: "https://www.placetta.com", pathname: path, reload() {} },
+    localStorage: { length: key ? 1 : 0, key: () => key, getItem: () => null }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} } });
+  return got.map((l) => `${l.rel} ${l.href} ${l.fetchPriority}`).join("; ");
+};
+ok(asks("sb-esquxzcfsylffuijvzec-auth-token") === "preload /app/assets/s.css low; modulepreload /app/assets/App-AAAAAAAA.js low; modulepreload /app/assets/reg-BBBBBBBB.js low", "a device signed in here asks for the workspace's files with the page", asks("sb-esquxzcfsylffuijvzec-auth-token"));
+ok(asks("") === "" && asks("placetta-lang") === "" && asks("sb-esquxzcfsylffuijvzec-auth-token", "/app/trust/abc") === "", "nobody else does: not a visitor, nor whoever opens a shared page", [asks(""), asks("placetta-lang")].join("|"));
+
 /* 5. the host takes a number of files, not only a size (docs/LESSONS.md, 2026-12-25). Over it, nothing goes live; near it,
       the last version's files don't fit and a push breaks the app for whoever has it open. What a build holds is what is in
       site/ once the guides are built, public/, the opening orders, and what its later steps add: the PDF reader's files, the
-      app's code, the pull list and the travel page (456 on 2026-12-25, `npm run build` less the rest), and a Markdown copy of
+      app's code, the pull list and the travel page (482 on 2026-12-27, `npm run build` less the rest), and a Markdown copy of
       each page a search engine may list, counted here so that a new page brings its own (scripts/agent-ready.mjs). */
-const SITE = new URL("../site/", import.meta.url), NEEDS = 120;   // the app's own code is 110 files, and all of them can change at once
+// what changes at once is the app's code, 71 of its 135 files: a file that names another is named anew with it, a picture only when it is
+// itself another (it was counted as every file it had; and what lasts between versions is in files of its own now, vite.config.ts KEPT)
+const SITE = new URL("../site/", import.meta.url), NEEDS = 90;
 const COPIES = readdirSync(SITE, { recursive: true }).map(String).filter((p) => p.endsWith(".html") && !/^(guides|visas)\//.test(p)).filter((p) => { const h = readFileSync(new URL(p, SITE), "utf8"); return /<link rel="canonical" href="https:\/\/www\.placetta\.com/.test(h) && !/<meta name="robots" content="[^"]*noindex/i.test(h); }).length;
-const LATER = 456 + COPIES;
+const LATER = 482 + COPIES;
 const files = (d) => (existsSync(new URL("../" + d, import.meta.url)) ? readdirSync(new URL("../" + d, import.meta.url), { recursive: true, withFileTypes: true }).filter((x) => x.isFile()).length : 0);
 if (files("site/guides") > 10_000) { const n = files("site") + files("public") + files("opening-orders") + LATER, room = LIMIT - 20 - n;
   ok(room >= NEEDS, `a build is about ${n.toLocaleString("en")} files (${COPIES} of them Markdown copies) of the ${LIMIT.toLocaleString("en")} the host takes: ${room} places for the version it replaces, which needs ${NEEDS}`, "put two files in one that is read anyway, before adding one a city, a form or a language (docs/LESSONS.md, 2026-12-25)");

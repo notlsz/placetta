@@ -37,6 +37,8 @@ import { daysFromNow, fmtDay, sevOf } from "./time";
 import { ledger, ledgerCounts, shownStatus, type LedgerGroup, type LedgerRow, type FocusStep } from "./turn";
 import { workspaceEstimate } from "./smart";
 import { useEvidence } from "./evidence";
+import { Ob } from "./Ob";
+import { obOf } from "./obs";
 import "./ledger.css";
 
 /** When it's due, said the way a person counts it: days while they're few, then the date; for an approved license, the
@@ -152,7 +154,7 @@ export function LicenseLedger({ rows: list }: { rows: Application[] }) {
               <div key={r.key} className={"lg-row lg-open lg-r-" + r.group + (lead ? " lg-lead" : "")} data-key={r.key} role="row" tabIndex={0}
                 aria-label={[b(r.app.name), r.app.filed?.status === "rejected" ? t("s_denied") : t(("s_" + st) as Key), due?.text, f, txt(r.now)].filter(Boolean).join(", ")}
                 onClick={() => openApp(r.app.id)} onKeyDown={e => keyOpen(e, r.app.id)}>
-                <span className="lg-name" role="cell"><b title={b(r.app.name)}>{b(r.app.name)}</b><small title={store ? `${b(store.name)}, ${b(r.app.agency)}` : b(r.app.agency)}>
+                <span className="lg-name" role="cell"><Ob k={obOf(r.app)} size={42} clay={r.group === "waiting" || (r.group === "odelia" && !r.app.fields.some(x => x.value))} /><b title={b(r.app.name)}>{b(r.app.name)}</b><small title={store ? `${b(store.name)}, ${b(r.app.agency)}` : b(r.app.agency)}>
                   <span className="lg-where">{store ? b(store.name) : b(r.app.agency)}</span>
                   {/* who on the team has it; its comments are in the drawer (a count here pushed the store off the line) */}
                   {who && <span className="lg-who"><I.user />{personName(who)}</span>}

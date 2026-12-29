@@ -17124,3 +17124,427 @@ What was done: one rule says whether a form is a place's (`appliesAt`: its code,
 own), and the plans, Odelia's search and the box all use it.
 Rule: a rule the code already has is called, never written again beside it. And read all of what a page shows, to the last line: the
 first answer was right in every picture.
+
+## 2026-12-27: a line that asks for the ZIP took an address without one (found by the autonomy builder, item 112)
+
+**What happened.** "Location Address, City, State, Zip", "Address of Establishment; Suite; Zip Code" and the other lines
+that name the address's parts were filled with the store's one address string, whatever it held. A store saved as "41-28 Main
+St, Flushing, NY" (no ZIP), or one abroad, put that on a line that asks for a ZIP and a US state, marked "From Stores", so it
+read as done and went to approval short of a part.
+
+**The cause.** A premises line was read as "an address" or "not an address"; nothing compared the parts it names with the
+parts the record has. The first fix this run then went the other way and wrote only the parts named ("Flushing 11355" for
+"city + zip"), which dropped the state from 46 lines the form's own page shows whole (`npm run test:answers` failed on them).
+
+**The guards.** `src/addressAsked.ts` reads the parts a line names; a line naming a ZIP, a state or a county the record can't
+give is held, a line that takes a province or a postal code takes an address abroad as it is. `npm run test:agent`, "The
+store's address in the parts the line asks for", and `npm run test:answers` on every library line.
+
+**Rule.** A line is filled only with every part it names, and with nothing the record's address loses: a box that asks for
+fewer parts still takes the whole address, and a part the record lacks holds the line for a person.
+## 2026-12-27: opening a workspace asked the server ten questions, one at a time (since there were accounts)
+
+**What happened.** The founder: "Make it 100,000x faster load time". The server's log had the answer: every opening of the app was
+ten calls in a row, each sent when the one before had come back, three to four seconds on a good line, under a mark that
+pulsed on an empty page.
+
+**The cause.** Each gate added itself in front of the workspace where it was needed (two steps, a company's sign-in, age, an
+invite, the paid plan), with an `await` of its own. Every one was a third of a second when it was written, and nobody ever
+measured the sum.
+
+**What it is now.** Everything leaves at once (`src/cloud/askAll.ts`), the workspace open here before with it, and the answers are read in
+the order they always were, so the gate that decided first still does. The server refuses what a gate stands before, and an
+answer that was refused is never looked at. The page itself draws the workspace's frame before any of our code has run
+(`index.html`, `#boot.in`, by `site/app-boot.js`). Measured against a server that takes 330 ms an answer: from 4.1 seconds to 1.0 on a laptop, from 5.4
+to 1.8 at a phone's speed, and the frame from 0.1.
+
+**The rules.**
+
+1. What a screen needs is asked for together. An `await` before a request says that the request can't be made without that answer: if it
+   can, it leaves now and is read later.
+2. A gate is a question about answers, not a reason to hold the asking. The server is what refuses.
+3. The time to the first screen is counted in turns, answers standing one behind another: `npm run test:invite` allows two the first time and one
+   after that. A new question joins a turn.
+
+## 2026-12-27: every new version sent everyone the whole app again (found by timing an opening with the files really kept)
+
+**What happened.** The first opening after each deploy downloaded 2.4 MB, though what had changed was a line in one file. With several deploys a
+day, that was most openings of whoever uses it most.
+
+**The cause.** A file is named by its content, and the names of the files it imports are part of its content. The forms library, a third of the
+app, needs four small modules (a line in two languages, old and new Chinese characters, the places database and its codes) that lived in the app's first file. That one
+names every other file, so every version renames it; the library named it, was renamed too, and with it whatever names the library.
+
+Two more things made the wait longer than the download. The workspace's files were asked for only when the first file had come and run, with the line
+idle meanwhile. And 435 KB nobody was waiting for, the places database and the Chinese typefaces' sheets, were sent "after the page's load": the
+browser calls a page loaded when what its HTML names has come, and the workspace is asked for after that.
+
+**What it is now.** What lasts is in files of its own (`vite.config.ts`, `KEPT`), so a version sends 0.7 MB. The page tells a browser that is signed in
+here which files to ask for at once (`scripts/fast-site.mjs` `partsOf`, `site/app-boot.js`). The places come when something is drawn. Settings, the
+team's queue and the terms, a fifth of the workspace's code, come once the screen is quiet. With a server that answers in 200 ms: the first opening went
+from 3.4 seconds to 1.7 on a home line and from 5.7 to 4.2 at a phone's speed on a phone's line, and every one after it from 3.0 to 1.2 and from 4.2 to 1.6.
+
+**The guards.** `npm run test:startup` finds what the forms library shares with the first file and holds it to a file of its own; and that a workspace opens without
+Settings. `npm run test:fast` and `test:host`: the list on the page is what a workspace can't open without, and only a signed-in device asks for it.
+
+**The rules.**
+
+1. Time an opening three ways: never here before, here yesterday with a new version since, here a minute ago. Only the second shows what a deploy costs.
+2. A file that changes with every version is imported by nothing big. What a big file needs from it moves out.
+3. "Loaded" is the browser's word for its HTML. For ours, wait until something is on the screen.
+
+## 2026-12-27: Home had come and a phone didn't answer for half a second (found by measuring the seconds after the opening)
+
+**What happened.** With the opening down to a second, the first presses on Home were the slowest part of it. At a phone's speed the screen
+stood still nine times in the six seconds after Home came, once for half a second.
+
+**The cause.** Work nobody was waiting for, each piece done in one go the moment it could be:
+
+- The towns whose names hold another place's, worked out from the same lists at every start. The build had written that table into
+  Odelia's server since 2026-12-14; the app never got it.
+- The index a mistyped town is read against, 42,000 names in one run, called from an idle moment. Idle says when a thing starts, not how long it goes on.
+- The agencies' forms, filled one after another without a pause: a new plan has a dozen.
+
+**What it is now.** The tables are written into the app by its build (`scripts/known.mjs`, the same for both). The index is built five
+milliseconds at a time (`warmSlips`, `src/geo/typos.ts`). The forms are filled one by one once the hands are off the screen
+(`src/quiet.ts`), and that pass steps aside for a form somebody asks for. The longest stop went from half a second to a fifth of one.
+
+**The rules.**
+
+1. The time to the first screen is half the measure; the other is what the next press waits for. Count every task over 50 ms in the ten seconds after it.
+2. Work nobody waits for is cut into pieces with the page's turn between them, and gives way to work somebody does wait for.
+3. What is the same at every start is worked out by the build, for the app and the server alike.
+
+## 2026-12-27: a glow nobody saw was drawn sixty times a second on every page (found by watching a page nobody touched)
+
+**What happened.** The app was asked one more question before it went out: what does it do while nobody touches it? A third of a laptop's thread, for as long as
+it was open, and four times that is more than a phone has. A phone in that state gets warm, answers late, and its browser may close the page.
+
+**The cause.** Light rides round the message box while Odelia works or listens. At rest a rule hides every layer of it, and the library behind it went on
+working out where the light would be: forty styles written, the page's styles and its layout worked out again, at every frame. Beside it the same in small:
+a cloud that writes, waiting at opacity 0 with its hands moving; the cloud in the menu, five movements at once; and one below the edge of the screen.
+
+**What it is now.** The glow is paused when it doesn't show (`src/Composer.tsx`). A picture of her among other pictures holds still, and so does what is off the
+screen (`src/seen.ts`); her canvas rests when nobody has touched the page for half a minute (`useHush`, `src/quiet.ts`). On a phone Home's cost at rest went
+from 330 ms of every second to 71, most of it the holidays' snow.
+
+**The guard.** `npm run test:invite`, "with nobody touching it the page is left alone": 6,265 writes in three seconds before, none after.
+
+**The rules.**
+
+1. Hidden isn't stopped. What is hidden by a style goes on costing what it cost; whoever hides it stops it.
+2. Every page is measured once with nobody there: what it does in a second at rest should be next to nothing.
+3. Something that moves for company moves where it can be seen, one at a time.
+
+## 2026-12-27: grey on cream, red on black, and a button eight pixels under its title (found by looking at every page again)
+
+**What happened.** The app's quiet grey stood 3.2 to 1 on its own ground: a store's name under its license, who has it, and "Nothing is signed,
+paid or submitted without you". At night "Denied" was a dark red on black, 2.7 to 1. And on Licenses and Stores the button beside the title stood 4 and 8
+pixels under the middle of its letters, with an alignment check passing on both.
+
+**The cause.** The grey was picked beside other greys, not on the ground it is read on. The red was written for the day and had no twin. The check
+compares things of one line, and a title with a sentence under it is two; and the serif that came on December 3 has its capitals four pixels higher in the
+line than the letter it replaced, so a button centered on the line was centered on nothing anyone sees.
+
+**The guards.** `npm run test:lessons` holds every ink to 4.5 to 1 on every ground, by day and by night. `scripts/fit-check.mjs --align` measures the
+title's capitals against the button beside them.
+
+**The rules.**
+
+1. A color of words is chosen by its number on the ground it stands on, and every one written for the day is written for the night in the same line.
+2. Center on what is drawn, the capitals, and not on the box they came in. A new typeface means measuring that again.
+
+## 2026-12-27: a list that failed to load once was kept empty for the rest of the visit
+
+**What happened.** On the Stores map a press on a state could go unanswered, however often it was repeated.
+
+**The cause.** The map's cities come the first time it is touched. Two things were wrong. A press before they had come said nothing
+until they had. And when they couldn't be read, the failure was caught as an empty list, `[]` is true, and the map took it for
+the world's: every press after that looked for the nearest of no cities, and found none, without a word.
+
+**The guard.** A press answers at once with the state's name and that it is looking; it says when nothing is near, and when the list didn't
+load, with a button that asks again (`src/WorldMap.tsx`, `seek`). `npm run test:crash` presses New Mexico with the list refused, then slow, then there.
+
+**The rules.**
+
+1. "It failed" and "there is none" are two answers. A catch that returns an empty list, an empty string or 0 tells the code after it that all is well.
+2. Every press shows something within a tenth of a second, if only that it was heard.
+
+## 2026-12-27: a visa called "Visa (electronic) visa", and a trademark for "Hot pot restaurant in Irvine"
+
+**What happened.** A visa for Antigua and Barbuda was listed as "Visa (electronic) visa", and a workspace with no brand yet could be offered a
+trademark for the line it was opened with.
+
+**The cause.** A visa's name was its short name with "visa" put after it. That is right for H-1B, the first one written, and wrong for a pass, a permit, a
+card and everything that says visa already: more than half of the 213. The trademark's box refused a description by a list of a
+dozen kinds of shop, and a line of any other kind went through.
+
+**The guard.** `visaCaseName` (`src/start.ts`) reads the name first, and `npm run test:start` names every visa of every country in both languages. A
+workspace still called by the line it was opened with has no brand to offer, whatever the line says (`calledByLine`).
+
+**The rule.** A name put together from parts is printed for every member of its set before it ships, and read. The first one is always right.
+
+## 2026-12-27: things stood on grey squares, and an iPhone drew pale ones round them (found by looking in Safari's engine before it went out)
+
+**What happened.** Home's row of licenses had a grey square under the bowl, the time clock and the binder; in Safari's engine each thing not done yet also
+stood on a faint white square; and at 1280 wide three names were cut ("Health permit t…").
+
+**The cause.** Three. A thing's shadow was let go only near the edge of its picture, so a wide one took the picture's own shape. The clay a thing wears
+until it is done came partly from `contrast()`, which moves every colour towards grey, the clear pixels' too, and WebKit paints the result where
+Chromium keeps it clear. And eleven names share a row whose columns were measured with the wider window in mind: two lines of 13 px don't hold
+"Business Tax Certificate" in 85 px.
+
+**The guard.** `soft` in `scripts/art/emoji/pack.py` ends a shadow by its distance from the thing (the site's 58 and the app's 49 were all done again).
+`npm run test:home`: "a thing not done yet is in clay by filters that leave what is clear alone". `scripts/fit-check.mjs` has a new finding, `short`: a
+name people know a thing by, cut to its first lines.
+
+**The rule.** A picture with a clear ground is looked at on the ground it will stand on, in both engines, in every state it has. A name that is
+the only word for a thing is never shortened: the row runs on, or the type gives way.
+
+## 2026-12-27: the filing worker's deploy gave up before the checks were done, every time (found by reading the log of a failure we thought we knew)
+
+**What happened.** "Deploy filer" started with a push and waited for CI on that commit, 50 minutes at most. CI on main takes
+61 to 194 minutes (the 30 that passed from December 25 to 27; 97 in the middle), so the job ended "CI took too long; not
+deploying" on every push that changed the worker. A push whose own CI run gave way to a newer push's (337d61dda, this
+morning) was refused too, and the newer push, which changed nothing of the worker's, didn't start the job at all.
+
+**Why nobody saw it.** The job was already red for a reason we knew: the secret RENDER_FILER_DEPLOY_HOOK isn't set. The
+founder was asked for that key, and with it set the next change to the worker would still not have reached it. The wait was
+written when CI took 8 minutes; nothing tied one number to the other.
+
+**The fix.** The job is started by CI passing on main, as the server functions' is, and waits for nothing. scripts/filer-deploy.mjs
+asks the worker which version it runs, compares it with the newest version that passed, and deploys that version (Render's
+hook takes the commit) when a file in render.yaml's buildFilter differs, so what one run missed the next one carries. It ends
+green only when the worker says it runs it. The list of the worker's files is kept in one place now, not two.
+
+**The guard.** `npm run test:fda` runs the script against a GitHub, a Render and a worker made up for it, this morning's case
+among them; `npm run test:edges` (`deploy-starts`) fails a deploy that isn't started by CI passing on a push here.
+
+**The rules.** A job that needs another to finish is started by it; it never waits a length of time somebody guessed. And a
+failure with a known cause has its log read all the same: a second cause stands behind the first, and shows only when the
+first is gone.
+## 2026-12-27: the English page sold to one country (live since the first landing page)
+
+**What happened.** The founder: "dont say just for chinese brands thats not it. In chinese version yes. In traditional for hong kong and
+macau brands. In each language you need to make the difference." The line under the first screen, the page's title and description, a
+question in the FAQ and two service pages said "for Chinese brands" in English, and so in the 33 languages made from the English: a baker in
+Lyon read, in French, that this was for Chinese brands.
+
+**Why.** Who the page speaks to was a word in one string. Every other language is a translation of the English, and a translation
+keeps who is spoken to.
+
+**The fix.** English speaks to brands opening in America, from anywhere. Each other language names its own country's brands, in lines written
+by hand (`scripts/i18n-own/*.json`; 日本のブランド, les marques françaises, deutsche Marken), Simplified Chinese says 中国品牌 and Traditional 港澳品牌
+(`BRANDS_OF`, scripts/hant.mjs). The row of brands starts with each country's own (`BRANDS_AT_HOME`, site/landing.js).
+
+**Rules.**
+- A line that says who the page is for is written once for each language, never translated. It goes in `scripts/i18n-own`.
+- English names no country's businesses unless the page is about that country.
+
+## 2026-12-27: lines nobody had drawn (live for weeks; the founder's phone)
+
+**What happened.** "No horizontal line in landing page", though the stylesheet draws none and `test:seo` checks that. What he saw were
+edges: two sections with a ground a shade darker than the page, which begin and end in a line as wide as the screen, and on a phone a hair
+of white where the first screen meets the next section.
+
+**Why.** The check read the stylesheet for rules (`border`, `box-shadow`). A line is also made by two grounds side by side, and by a section
+whose height isn't a whole number of the screen's points: a phone with 2.625 or 3 of them to a CSS pixel shows the page through the gap.
+
+**The fix.** Both sections stand on the page's own ground and their cards carry the shade; the section after the first screen starts 2 px
+under it.
+
+**Rules.**
+- The home page has one ground from the first screen to the footer. What needs a ground of its own is a card with round corners.
+- Two dark sections that meet overlap by 2 px.
+- A complaint about what is seen is looked for in the picture of the page, down its margins, on screens of 1.25, 2.625 and 3 points to a pixel
+  (`test:doors`), not in the stylesheet.
+
+## 2026-12-27: letters that fell apart on an iPhone (/universities, live for a day)
+
+**What happened.** "Coffee logo text visual on our visual is fucked up." The name on the café's sign was a line of text 600 px wide, turned to
+lie on the picture and shrunk to a sixth by a CSS transform. It was right in every browser here.
+
+**Why.** Most likely (no iPhone here to see it on): there the layer is drawn at its own size and the picture of it is shrunk, so a serif's thin
+strokes drop out. Other engines draw the letters again at the size they are seen.
+
+**The fix.** The name is painted on a canvas over the board, at the size it is seen and at the screen's own number of points (`P.words`,
+site/places.js), again when the width, the font or the words change. The text stays in the page, unseen, for a reader's software.
+
+**Rule.** No text is laid out large and shrunk by a transform. Words that lie on a picture at an angle are painted at the size they are seen
+(`test:who` measures the paint: its points to a pixel, and that all of it is on the board).
+
+## 2026-12-27: a picture whose places are written in code needs a new name when it changes (found before it shipped)
+
+**What happened.** Odelia's skiing is 81 small pictures in one file, and where each is, is a line in site/snow.js. The new run has other
+pictures in other places. Pictures are kept by browsers for a day and shown stale for a week after that; the script isn't. A visitor of the
+day before would have had the new places on the old picture: half a hat, somebody else's skis.
+
+**The fix.** The file's name carries a mark of what is in it (`run-<mark>.webp`, `t0-<mark>.webp`), written by the script that packs it, into
+the code or the page that reads it. `test:snow` works the mark out from the file.
+
+**Rule.** A picture that code reads by position (a sheet, a layer laid over another) is named by its contents. One that only stands by itself
+keeps its name.
+
+## 2026-12-27: two pictures of screens where the product should have been (live for weeks)
+
+**What happened.** "Every license and renewal" and "A report you can hand over" were a cropped picture of a table and of a page. The founder asked
+for both a hundred thousand times better. A picture of a screen is small, can't be touched, and is in one language: a visitor from Osaka
+looked at English.
+
+**The fix.** Each does what its sentence says (site/does.js): the list is alive, a paper stands in the column of whoever has it and a year can
+be pulled along under it; the report is the app's own, its pages turn, and each of the three readers in the sentence gets the version the app
+makes for them, as a file that opens. The app's screens didn't change; the report's pages are made by the app's code
+(scripts/report-pages.mjs) and `test:seo` fails when the app's report is newer.
+
+**Rules.**
+- A picture beside a sentence shows the sentence happening. Ask what a visitor could do with their hand there.
+- What it shows of the product is made by the product, with a check that says when it is old.
+- A demonstration that files something stops at the owner's yes, also when it runs by itself (`test:does`).
+
+## 2026-12-27: a question in two halves that don't fit (/nonprofits in every language but English and Chinese, live for a day)
+
+**What happened.** "Does Odelia apply for our 501(c)(3) status?" stood in Japanese as "Odelia, our tax exemption's / 501(c)(3) / status?", with
+no verb. Read beside the English while the pages were being translated, each half was a fair translation of its half.
+
+**Why.** A `<span>` kept "501(c)(3)" on one line. Text is translated piece by piece as it stands in the page, so the sentence was three
+pieces, and in a language that puts the verb last the halves can't be put side by side.
+
+**The fix.** U+2060 (a word joiner: no width, no break) between `501(c)` and `(3)`, and after the hyphen of "90-day". The line is one piece again;
+`norm` in `site/locale.js` and `scripts/i18n-catalog.mjs` leaves the mark out of its words.
+
+**Rule.** No element inside a sentence only to style it or to keep it on one line. A link and a number that changes are the exceptions
+(`test:locale-parts` reads eighteen pages for it).
+
+## 2026-12-27: a robot spoke for us (the phone on the home page, live for two days)
+
+**What happened.** "For the speaking in our demo make the voice sound more human. Not a robot." The phone that greets an inspector said its line
+with the browser's own speech, and on most computers that is a machine from the nineties.
+
+**Why.** `speechSynthesis` is whichever voice the visitor's machine happens to have. The tests put a stand-in in its place and saw that the right
+words were handed over; nobody had asked what came out.
+
+**The fix.** Every line that never changes is recorded in a natural voice (a made one, nobody's: `scripts/voice`), and the phone's own is for a street address or when the
+recording can't be had, and then the best one it has. All the lines are one file, fetched when a hand first touches the phone: which line was
+played, and so who is standing at the counter, is in no request.
+
+**Rules.**
+- What a visitor hears is made by us and measured before it ships, never left to their browser.
+- A file asked for one line at a time tells whoever reads the logs which line it was. Where that matters, the lines go in one file.
+
+## 2026-12-27: the skier vanished in the middle of a wave (found before it shipped)
+
+**What happened.** On a phone saving its battery the woman on the home page stopped, lifted a pole to wave, and was gone, and the snow with her.
+
+**Why.** A guard counted frames more than 30 ms apart as a phone that can't keep up, and forty-five of them ended the snow. A phone saving its
+battery draws thirty frames a second on purpose: 33 ms apart, every one of them, and nothing is wrong with it.
+
+**The fix.** Slow is over 40 ms. A phone that really can't keep up first draws half the flakes, then lets her finish her run, and only then lets the snow rest.
+
+**Rules.**
+- A limit on speed is set beside the speeds devices really run at (120, 90, 60, 30), never on one of them.
+- What gives way when a device is slow gives way between two acts, not in the middle of one.
+
+## 2026-12-27: a rule for the host landed inside another rule (found before it shipped)
+
+**What happened.** The voice's cache rule was written into the middle of `/samples/`'s list of headers in `vercel.json`. The file was still valid JSON, so nothing
+that only opened it complained.
+
+**Why.** It was put in by a script that looked for a line of text, and that line stands in the file more than twenty times.
+
+**The fix.** The rule has its own place, and `test:host` now reads the shape of every rule first and says which one is torn.
+
+**Rule.** A file with a shape (JSON, a config) is changed by its shape, or read back by its shape right after. "It still opens" is not a check.
+
+## 2026-12-27: a line was put back in English on every frame (the eight forms on the home page, in 33 languages)
+
+**What happened.** Under the clock of the eight forms, "1/120 speed" was put back in English on every frame and translated again on the next: 130 times in
+two seconds on a phone. The new list of licenses did the same with every line it says, and was caught before it shipped.
+
+**Why.** The script asked "is the text on the page what I want to say?" and compared it with its own English. `site/locale.js` had written the reader's language over it, so the answer was
+never yes. In English and Chinese nothing was wrong, and those were the two languages the pictures were looked at in.
+
+**The fix.** A script remembers what it last put, not what the page shows, and puts it in the reader's language itself when the words are here (`PlacettaLocale.translate`).
+
+**Rules.**
+- Never compare the page's text with your own words to decide whether to write them: somebody else may have translated them.
+- Anything that moves is watched in a third language, with a dictionary, not only in English and Chinese (`test:locale` counts how often a line is written).
+
+## 2026-12-27: the page under a list moved while the list ran (found before it shipped)
+
+**What happened.** On most phones a row of the list of licenses grew by a line when its next step was longer, and shrank again a few weeks of the year later. The page under it
+moved each time, up to six times in half a minute, under the eyes of whoever was reading there.
+
+**Why.** It was looked at on the days that were photographed, at the width it was designed at (390), where nothing wrapped.
+
+**The fix.** The list measures the tallest thing it will say, in the language it is read in, and every row is that tall from the start. The longest lines were also made shorter.
+
+**Rule.** A picture that runs by itself keeps its size through the whole run: measure it at every step, at 320, 360, 375, 390, 412 and up, and in a longer language (`test:does`).
+
+## 2026-12-27: a page turned round a staple stayed there, crumpled (the report on the home page, found by the founder before it shipped)
+
+**What happened.** "After page turns, visual is messed up top left corner, defies laws of physics, and unnatural." The report was held by a staple at its corner. A page that had been
+turned was drawn folded behind the others, and its fold stuck out at the corner for as long as the next page was read.
+
+**Why.** Each moment of the turn was looked at, and the page that stayed behind afterwards was not. Paper turned round a staple can't lie flat behind the others: the shape that was drawn has no
+counterpart on a table, and an eye that has handled paper all its life sees it at once.
+
+**The fix.** The report is bound with a wire, over a back cover. A page goes round the wire and lies behind the cover, where nothing of it shows. Its shape comes from three rules, not from taste: paper bends
+round one cylinder at a time and never stretches; its holes stay on the wire; it passes the report on the left of the wire and never through it. The shade on each page is worked out from what the turning page takes away of
+the window's light and of the sky.
+
+**Rules.**
+- Something that moves is looked at after it has moved, too: the picture at rest is the one people look at longest.
+- What pretends to be an object obeys the object's rules, and the rules are counted (`test:does`: stretch, the wire, going through, and that a turned page leaves no trace).
+- If the honest shape is ugly, change the object, not the physics.
+
+## 2026-12-27: a voice described as husky was an old woman's (the inspector phone, heard by the founder before it shipped)
+
+**What happened.** "Make the inspector sound more like a 20 year old college student, young, lively, smart. Not a old lady." The voice had been asked for as a twenty-two-year-old
+student's, and measured: every word right, the pitch a young woman's (233 Hz), rising and falling as people do.
+
+**Why.** The description also said "mid to low, a little husky, with a touch of vocal fry". People hear age in the grain of a voice, and rough is old. Only the pitch was measured, and pitch doesn't say it.
+
+**The fix.** "Clear and smooth, unmistakably young", with huskiness and fry ruled out by name, in takes short enough that the voice doesn't climb into a child's. The descriptions that were tried, what each came to, and the
+numbers to stay between are in `scripts/voice/README.md`.
+
+**Rules.**
+- What a listener will judge by ear goes to a person's ear as a ten-second sample before the whole of it is recorded.
+- A measure that comes out right for something plainly wrong is measuring something else. Find what the ear goes by and measure that.
+
+## 2026-12-28: "Joe's Pizza: renew the retail food license" was left to Joe (caught by the bug hunt)
+
+**What happened.** The renewal runway decided a reminder was a person's own certificate by finding any 's in its title beside "license", "card" or
+"certificate". So a shop called Joe's had its license "renewed by Joe", with Odelia offering to text Joe about it, and Ohio's vendor's license, a furniture
+dealer's license and "Columbus's business license" went to "the holder" and to "Columbus". Turned round, José's, Marco’s (a phone's apostrophe),
+Carlos' and 王芳's cards were the business's, and "Marco Diaz's" was held by "Diaz", twice on the page. The monitor never asked at all: it started a job
+to file a person's food handler card with the agency.
+
+Beside it, a business that starts from "I already have stores" keeps each license on its store and as a reminder (src/plan/existing.ts toPlan). Nothing
+knew they were one license: it was listed twice, told twice, and had two renewal jobs. And one store's license report listed another store's reminders,
+since a reminder on no application read as the whole business's.
+
+**The cause.** A mark of grammar read as a fact about who holds the paper, in the one spelling its author pictured; and a title that names its store read
+by nobody but the person looking at it.
+
+**The guards.** `reminderAbout` (src/reminderAbout.ts) reads the store, the license and the holder from a reminder's title, once, for the runway, Ideas,
+the morning head start and the monitor. `npm run test:incumbents`, "the business's, so Odelia renews it", "theirs to renew, by their whole name", "each
+store's license is one line", "never lists another store's renewal"; supabase/functions/monitor/renewals_test.ts, "one job and one alert, not two".
+
+**Rule.** Who a paper belongs to is read from the paper and the names on record, never from an apostrophe. And where one thing is written in two places,
+whatever starts work from them asks first whether they are the same thing.
+
+**Caught on the way out.** The monitor's shared part of its two alerts was an object of its own, so its `kind: "renewal"` was any string to the type
+checker, and CI's functions job stopped the push. The hunt had run the monitor's tests under node, which drops types without reading them. A change
+under supabase/functions isn't checked until `deno check` has read it: where deno can't run, CI's functions job runs on the branch before main.
+
+## 2026-12-29: main failed its own checks a day after passing them, with nothing changed (found while shipping the renewal fix)
+
+**What happened.** The home page's sample report passed `npm run test:seo` on December 27, the day it was made, and failed from the 28th: "the report on
+the landing page is older than the app's". No push had touched the report. The next push to main would have gone red and held every deploy.
+
+**The cause.** `scripts/report-pages.mjs` pins the day the report is read on (November 12), but the sample shop it reads counts its own dates from
+today (`daysFromNow` in src/time.ts), so five of its dates moved each midnight and the fingerprint with them.
+
+**The guard.** The script reads the sample with its clock at noon on the day the report was made, both when it makes the report and when it checks it.
+
+**Rule.** A fingerprint is only of what is fixed: before one is written down, make it again with the clock a day and a year on, and it must be the same.

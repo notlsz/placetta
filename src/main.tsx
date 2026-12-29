@@ -16,6 +16,8 @@ import "./severity.css";     // three light tones, warning yellow, hazard orange
 import "./cloud/paywall.css";
 import "./sheet.css";        // an agency's own page, written on (src/SheetView.tsx)
 import "./desk.css";         // the desk: the work itself as the screen (src/Desk.tsx), over the passes above
+import "./ob.css";           // our 3D objects: the licenses' and the menu's (src/Ob.tsx)
+import "./brief.css";        // what Odelia's page opens on (src/OdeliaBrief.tsx)
 import { Guard } from "./SafeBoundary";
 import { cloudConfigured, preparePreview } from "./cloud/api";
 import { CloudRoot } from "./cloud/Root";
@@ -26,8 +28,14 @@ import { preloadGazetteer } from "./geo/gazetteer";
 // the open places database (src/geo/gazetteer.ts, 356 KB gzipped): fetched once in the background, so a place typed
 // later is read with every city and province in the world; until it arrives the lists typed by hand read it, as before
 const idle = (globalThis as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
-// after the first screen: nothing here is asked for while the app's own code is still on its way (docs/LESSONS.md, 2026-12-22)
-const afterLoad = (f: () => void) => { if (document.readyState === "complete") idle(f); else addEventListener("load", () => idle(f), { once: true }); };
+// after the first screen: nothing here is asked for while the app's own code is still on its way (docs/LESSONS.md, 2026-12-22).
+// The page's "load" doesn't say that: it comes before the workspace's code does, and 435 KB of places and typefaces shared a
+// phone's line with it (2026-12-27). What says it is something drawn
+const drawn = (f: () => void) => {
+  const root = document.getElementById("root"); if (!root || root.firstChild) return f();
+  const m = new MutationObserver(() => { if (root.firstChild) { m.disconnect(); f(); } }); m.observe(root, { childList: true });
+};
+const afterLoad = (f: () => void) => { const go = () => drawn(() => idle(f)); if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true }); };
 afterLoad(() => void preloadGazetteer(`${import.meta.env.BASE_URL ?? "/app/"}data/places-v2.json`).then(ok => {
   // and the index a slip of the finger is read against (src/geo/typos.ts), built while the page is idle, so a mistyped
   // city is read at once when it comes

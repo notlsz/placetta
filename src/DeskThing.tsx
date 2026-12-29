@@ -7,6 +7,7 @@ import { BY_HAND } from "./guard";
 import { money } from "./time";
 import type { Job } from "./jobs";
 import { atBlanks } from "./letters";
+import { Ob } from "./Ob";
 import { I } from "./ui";
 import "./sheet.css";
 import "./desk.css";
@@ -46,9 +47,12 @@ export function Letter({ a, lang, files = [] }: { a: Approval; lang: Lang; files
     <div className="dt-text">
       {/* one row of names: six on a computer, three on a phone, and how many more */}
       <ul className="dt-who">{to.slice(0, 6).map((x, i) => <li key={x} className={i > 2 ? "wide" : undefined}>{x}</li>)}{to.length > 3 && <li className="slim">+{to.length - 3}</li>}{to.length > 6 && <li className="wide">+{to.length - 6}</li>}</ul>
-      <p className="dt-bubble">{inked(msg)}</p>
-      {clips}
-      {from && <p className="dt-from">{zh ? `发件人：${from}` : `From ${from}`}</p>}
+      {/* on their phone, as they'll read it: who it's from, then the words */}
+      <div className="dt-phone">
+        {from && <p className="dt-from"><Ob k="bubble" size={30} /><span><span className="sr">{zh ? "发件人：" : "From "}</span>{from}</span></p>}
+        <p className="dt-bubble">{inked(msg)}</p>
+        {clips}
+      </div>
     </div>
   );
 }

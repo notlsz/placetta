@@ -113,6 +113,7 @@ import { billLaterNote } from "./forms/billLater";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
 import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewing } from "./renewCarry";
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, sameSpot, storeLines, type PlaceRecord } from "./connectorFacts";
+import { placesFollow } from "./placesFollow";
 import { withFound } from "./placesFound";
 import { closedOnto } from "./placesClosed";
 import { countyFor, nycCity, storeAddress, twinStore, withStore, type NewStore } from "./newStore";
@@ -4453,7 +4454,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const facts = placeFacts(get(), clean);
           // what fills an empty place goes there now, no question (the store's phone and hours, the empty lines that ask
           // for them); what disagrees with the record is still asked, or waits on its page
-          const { filled, shown: waiting } = placeFills(get(), facts);
+          // a phone or hours that came from that app and changed there follows it, no question (src/placesFollow.ts, item 114)
+          const fillAll = (w: Workspace) => { const fa = placeFacts(w, clean), fo = placesFollow(w, fa), f = placeFills(fo.ws, fa); return { ws: f.ws, filled: [...fo.filled, ...f.filled], shown: f.shown }; };
+          const { filled, shown: waiting } = fillAll(get());
           // a location that's no store yet waits on Stores for one tap, not in the chat (src/placesFound.ts, item 89)
           if (withFound(get(), facts, r.read) !== get()) { apply(w => withFound(w, facts, r.read)); mark(); }
           // a store the app marks closed is said on its page with Still open and Remove it, never closed here (item 98)
@@ -4462,9 +4465,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           if (closedOnto(get(), shut, r.read, daysFromNow(0)) !== get()) { apply(w => closedOnto(w, shut, r.read, daysFromNow(0))); mark(); }
           const marked = (get().stores ?? []).filter(st => st.closedApp && !before.has(st.id)).map(st => `${st.name.en}: ${st.closedApp!.source} marks this location closed. It's on the store's page with Still open and Remove it; nothing was changed. Say so in one sentence and never remove the store yourself.`);
           // what an app says differently goes on the store's page with Use this and Keep, not into the chat (item 79)
-          if (!filled.length && waiting.length) { apply(w => placeFills(w, placeFacts(w, clean)).ws); mark(); }
+          if (!filled.length && waiting.length) { apply(w => fillAll(w).ws); mark(); }
           if (filled.length) {
-            apply(w => { const f = placeFills(w, placeFacts(w, clean)); return audit("agent", L(`Filled ${f.filled.length} from ${[...new Set(f.filled.map(x => x.source))].join(", ")}`, `从 ${[...new Set(f.filled.map(x => x.source))].join("、")} 填写 ${f.filled.length} 项`), L("Stores", "门店"), same(fillWords(f.filled)))(f.ws); });
+            apply(w => { const f = fillAll(w); return audit("agent", L(`Filled ${f.filled.length} from ${[...new Set(f.filled.map(x => x.source))].join(", ")}`, `从 ${[...new Set(f.filled.map(x => x.source))].join("、")} 填写 ${f.filled.length} 项`), L("Stores", "门店"), same(fillWords(f.filled)))(f.ws); });
             for (const a of get().apps) if (filled.some(x => x.application === a.name.en)) made.apps.add(a.id);
             mark();
           }

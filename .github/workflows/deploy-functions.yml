@@ -14,7 +14,8 @@ concurrency: { group: deploy-functions, cancel-in-progress: false }
 permissions: { contents: read }
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # a pull request's branch can be called main too: only what was pushed here
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     # GitHub's own machines: the repository is public, and a self-hosted runner on a public repository is a security risk
     runs-on: ubuntu-24.04
     defaults: { run: { shell: bash } }
