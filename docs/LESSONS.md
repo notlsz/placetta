@@ -17543,7 +17543,7 @@ under supabase/functions isn't checked until `deno check` has read it: where den
 the landing page is older than the app's". No push had touched the report. The next push to main would have gone red and held every deploy.
 
 **The cause.** `scripts/report-pages.mjs` pins the day the report is read on (November 12), but the sample shop it reads counts its own dates from
-today (`daysFromNow` in src/sample.ts), so two of its dates moved each midnight and the fingerprint with them.
+today (`daysFromNow` in src/time.ts), so five of its dates moved each midnight and the fingerprint with them.
 
 **The guard.** The script reads the sample with its clock at noon on the day the report was made, both when it makes the report and when it checks it.
 
