@@ -524,8 +524,8 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
 
 /* 20. A file the portal worker imports that its image doesn't carry (LESSONS 2026-12-10 "main's filer check went
       red"): every file outside worker/ that the worker reaches, through any chain of imports, is copied by its
-      Dockerfile, listed in render.yaml's buildFilter and in deploy-filer.yml's paths. The filer's own test checks the
-      first two only in its CI job, after a push; this runs with no packages, before one. */
+      Dockerfile and listed in render.yaml's buildFilter, the one list its deploy reads too (scripts/filer-deploy.mjs). The
+      filer's own test checks both only in its CI job, after a push; this runs with no packages, before one. */
 {
   const L = "2026-12-10: main's filer check went red: the worker reached a new file its image didn't copy";
   const seen = new Set<string>(), outside = new Set<string>();
@@ -541,13 +541,10 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
   };
   for (const f of readdirSync("worker/filer/src")) if (f.endsWith(".ts")) walk(resolve("worker/filer/src", f));
   const docker = readFileSync("worker/filer/Dockerfile", "utf8"), render = readFileSync("render.yaml", "utf8");
-  const paths = [...readFileSync(".github/workflows/deploy-filer.yml", "utf8").matchAll(/^\s+- ([\w./*-]+)$/gm)].map((m) => m[1]);
-  const glob = (g: string) => new RegExp("^" + g.replace(/[.]/g, "\\.").replace(/\*\*/g, "\0").replace(/\*/g, "[^/]*").replace(/\0/g, ".*") + "$");
   for (const f of outside) {
     const missing = [
       !docker.includes(`COPY ${f} ${f}`) && "worker/filer/Dockerfile (a COPY line)",
       !render.includes(`- ${f}`) && "render.yaml's buildFilter",
-      !paths.some((g) => glob(g).test(f)) && ".github/workflows/deploy-filer.yml's paths",
     ].filter(Boolean);
     const harm = docker.includes(`COPY ${f} ${f}`) ? "a change to it alone doesn't rebuild the worker" : "the container crashes on start";
     if (missing.length) add("filer-image", L, "error", f, `the portal worker imports it, and ${missing.join(", ")} ${missing.length > 1 ? "leave" : "leaves"} it out: ${harm}`,
@@ -607,8 +604,27 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
     for (const step of readFileSync(`${dir}/${f}`, "utf8").split(/\n {6}- (?=name:|uses:|run:|if:)/).slice(1)) if (/\bif:[^\n]*(?:env|secrets)\.\w+ == ''/.test(step) && !/exit 1/.test(step))
       add("idle-deploy", L, "error", `${dir}/${f}`, `the step "${/name: (.*)/.exec(step)?.[1] ?? "?"}" ends green when a secret is missing, so nothing is deployed and nobody is told`, "fail the job there (exit 1), and end it green only when the thing deployed says which commit it runs");
   }
-  if (!/healthz/.test(readFileSync(`${dir}/deploy-filer.yml`, "utf8")) || !/identical\|ahead/.test(readFileSync(`${dir}/deploy-filer.yml`, "utf8"))) add("idle-deploy", L, "error", `${dir}/deploy-filer.yml`, "it no longer asks the worker which commit it runs", "read .commit from /healthz and compare it");
+  const run = "scripts/filer-deploy.mjs", how = readFileSync(run, "utf8");
+  if (!readFileSync(`${dir}/deploy-filer.yml`, "utf8").includes(`node ${run}`) || !/\/healthz/.test(how) || !/"identical", "ahead"/.test(how)) add("idle-deploy", L, "error", run, "the deploy no longer asks the worker which commit it runs", "read .commit from /healthz and compare it");
+  if (!/"\.\.\/render\.yaml"/.test(how)) add("idle-deploy", L, "error", run, "the deploy no longer reads render.yaml's buildFilter for what the worker is built from", "keep one list: filesOf(render.yaml)");
   console.log(`idle-deploy: ${n} deploy workflows read`);
+}
+
+/* deploy-starts: a deploy is started by CI passing on main, and never waits for it (LESSONS 2026-12-27 "the filing worker's
+   deploy gave up before the checks were done, every time"). A wait has a length somebody guessed; CI's grew from 8 minutes
+   to three hours. And only what was pushed here: a pull request's branch can be called main too. */
+{
+  const L = "2026-12-27: the filing worker's deploy gave up before the checks were done, every time";
+  const dir = ".github/workflows"; let n = 0;
+  for (const f of readdirSync(dir).filter(x => /^deploy-.*\.ya?ml$/.test(x))) {
+    n++;
+    const y = readFileSync(`${dir}/${f}`, "utf8").replace(/^\s*#.*$/gm, ""), gate = /\n {2}\w+:\s*\n {4}if: (.+)/.exec(y)?.[1] ?? "";
+    if (/^ {2}(push|schedule|pull_request\w*):/m.test(y) || !/^ {2}workflow_run:\s*\n {4}workflows: \[CI\]\s*\n {4}types: \[completed\]\s*\n {4}branches: \[main\]/m.test(y))
+      add("deploy-starts", L, "error", `${dir}/${f}`, "this deploy isn't started by CI passing on main", "on: workflow_run, workflows: [CI], types: [completed], branches: [main]");
+    if (!/workflow_run\.conclusion == 'success'/.test(gate) || !/workflow_run\.event != 'pull_request'/.test(gate))
+      add("deploy-starts", L, "error", `${dir}/${f}`, "its first job doesn't ask that CI passed, on a push to this repository", "if: … (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')");
+  }
+  console.log(`deploy-starts: ${n} deploy workflows read`);
 }
 
 /* report */

@@ -36,10 +36,13 @@ import { cityOf, cityRecords, type CityRecord } from "../../../src/opendata.ts";
 import { workspaceToday } from "../../../src/localDay.ts";
 import { renewalInHand } from "../../../src/renewal.ts";
 import { renewalStage } from "../../../src/renewalNews.ts";
+import { heldBy, heldWords } from "../../../src/closedHold.ts";
+import { onStore, reminderAbout, theirsLapsed, theirsToRenew } from "../../../src/reminderAbout.ts";
 import { weekDone, weekDoneUpdate, type WeekAudit } from "../../../src/weekDone.ts";
 import { wsDailyLimit } from "../_shared/ai_gate.ts";
 import { weeklyGovernance } from "./governance.ts";
 import { teamDue } from "./team.ts";
+import { placesWeekDue } from "./places.ts";
 import { dueNotices, noticeFor, type RenewalRow } from "./renewal_notice.ts";
 import { billingHealth, issuingOn } from "../_shared/stripe_catalog.ts";
 import { configStore } from "../_shared/stripe_db.ts";
@@ -126,13 +129,32 @@ const underWay = (apps: unknown, approvals: unknown, app: string | null | undefi
   return s.stage === "preparing" ? { en: `Expires ${date}. Odelia is preparing the renewal and puts it up for your approval when it's ready.`, zh: `${date} 到期。Odelia 正在准备续办，备好后请您批准。` } : null;
 };
 
-export function deadlineUpdates(ws: string, list: unknown, today: string, apps?: unknown, approvals?: unknown): Update[] {
+/** A renewal held because the store's app says it closed (src/closedHold.ts, item 115): why nothing starts. */
+const held = (source: string | undefined, date: string, lapsed = false): Bi | null => {
+  if (!source) return null;
+  const w = heldWords(source);
+  return lapsed ? { en: `It expired ${date}. ${w.en}`, zh: `已于 ${date} 过期。${w.zh}` } : { en: `Expires ${date}. ${w.en}`, zh: `${date} 到期。${w.zh}` };
+};
+
+export function deadlineUpdates(ws: string, list: unknown, today: string, apps?: unknown, approvals?: unknown, stores?: unknown, business?: unknown): Update[] {
   const out: Update[] = [];
   for (const raw of Array.isArray(list) ? list : []) {
     const d = raw as Deadline;
     if (!d || typeof d.id !== "string" || !isDate(d.date)) continue;
     const n = daysUntil(today, d.date), title = bi(d.title);
     if (d.kind === "renewal") {
+      // a person's own certificate is theirs to renew, and a license its store keeps too is told once, by storeUpdates
+      const about = d.app ? undefined : reminderAbout(title, stores, business);
+      if (about && onStore(about, d.date, stores)) continue;
+      if (about?.person) {
+        const who = about.person.name, at = n >= 0 ? bucket(n, RENEWAL_ALERTS) : undefined, row = { workspace_id: ws, kind: "renewal" as const, app_id: null };
+        const says = (when: Bi, w: Bi): Bi => ({ en: `${when.en} ${w.en}`, zh: `${when.zh}${w.zh}` });
+        if (at !== undefined) out.push({ ...row, dedupe: `renewal:${d.id}:${d.date}:${at}`, title: { en: `${title.en}: ${when(n, "expires", "到期").en}`, zh: `${title.zh}：${when(n, "expires", "到期").zh}` },
+          body: says({ en: `Expires ${d.date}.`, zh: `${d.date} 到期。` }, theirsToRenew(who)) });
+        else if (n < 0 && n >= -30) out.push({ ...row, dedupe: `lapsed:${d.id}:${d.date}`, title: { en: `Lapsed: ${permitOf(title.en)}`, zh: `已过期：${permitOf(title.zh)}` },
+          body: says({ en: `It expired ${d.date}.`, zh: `已于 ${d.date} 过期。` }, theirsLapsed(who)) });
+        continue;
+      }
       // its renewal is filed or approved (src/renewal.ts renewalInHand): no one is told to start it again
       const hand = renewalInHand(apps, d.app, d.date);
       if (hand === "agency" && n < 0 && n >= -30) out.push({ workspace_id: ws, kind: "renewal", app_id: d.app ?? null, dedupe: `lapsed:${d.id}:${d.date}`,
@@ -141,7 +163,7 @@ export function deadlineUpdates(ws: string, list: unknown, today: string, apps?:
       const b = n >= 0 ? bucket(n, RENEWAL_ALERTS) : undefined;
       if (b !== undefined) out.push({ workspace_id: ws, kind: "renewal", app_id: d.app ?? null, dedupe: `renewal:${d.id}:${d.date}:${b}`,
         title: { en: `${title.en}: ${when(n, "expires", "到期").en}`, zh: `${title.zh}：${when(n, "expires", "到期").zh}` },
-        body: underWay(apps, approvals, d.app, d.date) ?? (b === 90 ? early(d.date) : { en: `Expires ${d.date}. Ask Placetta to start the renewal.`, zh: `${d.date} 到期。可以让快哉开始续办。` }) });
+        body: underWay(apps, approvals, d.app, d.date) ?? held(heldBy(stores, { app: d.app }), d.date) ?? (b === 90 ? early(d.date) : { en: `Expires ${d.date}. Ask Placetta to start the renewal.`, zh: `${d.date} 到期。可以让快哉开始续办。` }) });
     } else if (n >= 0) {
       const b = bucket(n, [0, 1, 3, 7, 14]);
       if (b !== undefined) out.push({ workspace_id: ws, kind: "deadline", app_id: d.app ?? null, dedupe: `deadline:${d.id}:${d.date}:${b}`,
@@ -179,10 +201,10 @@ export function storeUpdates(ws: string, stores: unknown, today: string, apps?: 
       const b = n >= 0 ? bucket(n, RENEWAL_ALERTS) : undefined;
       if (b !== undefined) out.push({ workspace_id: ws, kind: "renewal", dedupe: `permit:${s.id}:${name.en}:${p.expires}:${b}`,
         title: { en: `${store.en}: ${name.en} ${when(n, "expires", "到期").en}`, zh: `${store.zh}：${name.zh}${when(n, "expires", "到期").zh}` },
-        body: underWay(apps, approvals, storePermitApp(apps, s, name.en), p.expires) ?? (b === 90 ? early(p.expires) : { en: `Expires ${p.expires}. Placetta can start the renewal now.`, zh: `${p.expires} 到期。快哉现在就可以开始续办。` }) });
+        body: underWay(apps, approvals, storePermitApp(apps, s, name.en), p.expires) ?? held(heldBy(stores, { store: s.id }), p.expires) ?? (b === 90 ? early(p.expires) : { en: `Expires ${p.expires}. Placetta can start the renewal now.`, zh: `${p.expires} 到期。快哉现在就可以开始续办。` }) });
       else if (n < 0 && n >= -30) out.push({ workspace_id: ws, kind: "renewal", dedupe: `lapsed:${s.id}:${name.en}:${p.expires}`,
         title: { en: `Lapsed: ${store.en}, ${name.en}`, zh: `已过期：${store.zh}，${name.zh}` },
-        body: hand ? lapsedInHand(p.expires) : { en: `It expired ${p.expires}. Operating without it risks a fine or a closure.`, zh: `已于 ${p.expires} 过期。无证经营可能被罚款或停业。` } });
+        body: hand ? lapsedInHand(p.expires) : held(heldBy(stores, { store: s.id }), p.expires, true) ?? { en: `It expired ${p.expires}. Operating without it risks a fine or a closure.`, zh: `已于 ${p.expires} 过期。无证经营可能被罚款或停业。` } });
     }
   }
   return out;
@@ -213,14 +235,18 @@ export function renewalJobs(ws: string, state: unknown, today: string): RenewalJ
   const seen: { permit: string; expires: string; app: string | null; what: Bi }[] = [];
   for (const raw of Array.isArray(st.deadlines) ? st.deadlines : []) {
     const d = raw as Deadline;
-    if (!d || d.kind !== "renewal" || typeof d.id !== "string" || !isDate(d.date)) continue;
+    // no job for a person's own certificate, and one, not two, for a license its store keeps too (src/reminderAbout.ts)
+    const about = d && !d.app ? reminderAbout(d.title, st.stores, (st as { business?: unknown }).business) : undefined;
+    if (!d || d.kind !== "renewal" || typeof d.id !== "string" || !isDate(d.date) || about && (about.person || onStore(about, d.date, st.stores))) continue;
     // "Renew the sign permit" is about the "sign permit" (permitOf), so the job names the permit, not the reminder
     const t = bi(d.title);
+    // a store its app says closed: held until the owner answers (src/closedHold.ts)
+    if (heldBy(st.stores, { app: d.app })) continue;
     seen.push({ permit: d.app ? `app:${d.app}` : `deadline:${d.id}`, expires: d.date, app: d.app ?? null, what: { en: permitOf(t.en), zh: permitOf(t.zh) } });
   }
   for (const raw of Array.isArray(st.stores) ? st.stores : []) {
     const s = raw as StoreRow;
-    if (typeof s?.id !== "string") continue;
+    if (typeof s?.id !== "string" || heldBy(st.stores, { store: s.id })) continue;
     const store = bi(s.name);
     for (const p of Array.isArray(s.permits) ? (s.permits as StorePermit[]) : []) {
       if (!p || !isDate(p.expires)) continue;
@@ -728,7 +754,7 @@ Deno.serve(async (req) => {
       // days to a deadline count from the stores' own date, not UTC's (src/localDay.ts)
       const local = workspaceToday((w.state as { stores?: unknown } | null)?.stores, started);
       const insp = inspectionWork(w.id, w.state, local);
-      byWs.set(w.id, [...deadlineUpdates(w.id, st.deadlines, local, (w.state as { apps?: unknown } | null)?.apps, (w.state as { approvals?: unknown } | null)?.approvals), ...storeUpdates(w.id, (w.state as { stores?: unknown } | null)?.stores, local, (w.state as { apps?: unknown } | null)?.apps, (w.state as { approvals?: unknown } | null)?.approvals), ...insp.updates]);
+      byWs.set(w.id, [...deadlineUpdates(w.id, st.deadlines, local, (w.state as { apps?: unknown } | null)?.apps, (w.state as { approvals?: unknown } | null)?.approvals, (w.state as { stores?: unknown } | null)?.stores, (w.state as { business?: unknown } | null)?.business), ...storeUpdates(w.id, (w.state as { stores?: unknown } | null)?.stores, local, (w.state as { apps?: unknown } | null)?.apps, (w.state as { approvals?: unknown } | null)?.approvals), ...insp.updates]);
       inspectionTasks.push(...insp.tasks);
       states.set(w.id, (w.state ?? null) as { deadlines?: unknown; stores?: unknown } | null);
       all.push({ id: w.id, state: { apps: (w.state as { apps?: unknown } | null)?.apps } });
@@ -1203,6 +1229,33 @@ Deno.serve(async (req) => {
     }
   }
 
+  // The week's locations with nobody in the app (places.ts, docs/AUTONOMY.md items 113 and 117): on the workspace's
+  // weekday, each location app an owner connected is read for a new location, a changed number or a store it marks
+  // closed (agent-run "places", no model), as the app's own load does. The claim is a routine_runs row (places, the day);
+  // six days back is checked first. PLACES_READS=off turns it off.
+  let placesReads = 0;
+  if (Deno.env.get("PLACES_READS") !== "off") {
+    const { data: appRows } = await admin.from("integrations").select("workspace_id, kind").in("kind", ["gbp", "clover", "shopify", "square", "toast"]).eq("status", "connected");
+    const apps = new Map<string, string[]>();
+    for (const r of (appRows ?? []) as { workspace_id: string; kind: string }[]) apps.set(r.workspace_id, [...(apps.get(r.workspace_id) ?? []), r.kind]);
+    if (apps.size) {
+      const { data: read } = await admin.from("routine_runs").select("workspace_id").eq("routine_id", "places").gte("day", new Date(now - 6 * 864e5).toISOString().slice(0, 10)).in("workspace_id", [...apps.keys()]);
+      const rows = [...states].filter(([id]) => apps.has(id)).map(([id, state]) => ({ id, name: names.get(id) ?? "", state }));
+      for (const due of placesWeekDue(rows, apps, started.getUTCDay(), weekdayOf, new Set(((read ?? []) as { workspace_id: string }[]).map((r) => r.workspace_id)), today).slice(0, 40)) {
+        const { data: plan } = await admin.rpc("plan_of", { ws: due.ws });
+        if (plan === "none") continue;
+        const { data: claim } = await admin.from("routine_runs").upsert({ workspace_id: due.ws, routine_id: "places", day: today }, { onConflict: "workspace_id,routine_id,day", ignoreDuplicates: true }).select("routine_id");
+        if (!claim?.length) continue;
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/agent-run`, {
+          method: "POST", headers: { "Content-Type": "application/json", "x-monitor-key": req.headers.get("x-monitor-key") ?? "" },
+          body: JSON.stringify({ action: "places", workspace_id: due.ws, sources: due.sources }),
+        }).catch(() => null);
+        if (res?.ok) placesReads++;
+        else { console.error("places", due.ws, res?.status ?? "unreachable"); await admin.from("routine_runs").delete().eq("workspace_id", due.ws).eq("routine_id", "places").eq("day", today); }
+      }
+    }
+  }
+
   // Odelia's own jobs, in the background: routines that run today, renewals 60 days out or closer and lapsed ones (she
   // prepares the renewal and puts it up for approval), filings past the agency's usual time (she checks and drafts a
   // status inquiry), filings the agency sent back or asked about (she drafts the answer), and jobs she stopped partway
@@ -1381,7 +1434,7 @@ Deno.serve(async (req) => {
   }
 
   await admin.from("app_settings").update({ monitor_last_run: started.toISOString() }).eq("id", true);
-  return json(200, { ok: true, mention_notices: mentions, self_filing: sweep ? { requeued: sweep.requeued, refreshed: sweep.refreshed, worker_wake: sweep.wake ?? null, fell_back: sweep.fell_back ?? 0 } : null, workspaces: byWs.size, created: created.length, emailed, team_alerts: team, white_glove: whiteGloveSent, hq_reports: hqSent, renewal_notices: renewalNotices, email: !!(MAIL_ON && FROM), weekly_checks: watches, phone_notices: phoned, team_chats: chats, odelia_jobs: jobs, settled, team_reads: teamReads, resumed, chases_sent: initiativeSent, agency_asks: answered, status_checks: status, carry: carried, ai_alerts: aiAlerts, ai_throttled: throttled, business_rules: ruled, billing_ok: billingOk, law_watch: law });
+  return json(200, { ok: true, mention_notices: mentions, self_filing: sweep ? { requeued: sweep.requeued, refreshed: sweep.refreshed, worker_wake: sweep.wake ?? null, fell_back: sweep.fell_back ?? 0 } : null, workspaces: byWs.size, created: created.length, emailed, team_alerts: team, white_glove: whiteGloveSent, hq_reports: hqSent, renewal_notices: renewalNotices, email: !!(MAIL_ON && FROM), weekly_checks: watches, phone_notices: phoned, team_chats: chats, odelia_jobs: jobs, settled, team_reads: teamReads, places_reads: placesReads, resumed, chases_sent: initiativeSent, agency_asks: answered, status_checks: status, carry: carried, ai_alerts: aiAlerts, ai_throttled: throttled, business_rules: ruled, billing_ok: billingOk, law_watch: law });
 });
 
 

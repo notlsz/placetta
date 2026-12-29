@@ -597,7 +597,7 @@ export const WORLD_VISAS: VisaRoute[] = [
     employer: ["A longer stay needs a visa or an extension from the Immigration Department.", "更长停留须办理签证或向移民局申请延期。"],
     agency: ["Department of Immigration, Antigua and Barbuda", "安提瓜和巴布达移民局"], url: AG_EXEMPT,
     proof: { quote: "*Citizens of China and Cuba are exempt from the visa requirements if their travel do not exceed thirty (30) days.", read: AG_EXEMPT } }),
-  visit({ id: "ag-evisa", country: "AG", short: "Visa (electronic)", name: ["Antigua and Barbuda visa, applied for electronically", "安提瓜和巴布达签证（电子申请）"],
+  visit({ id: "ag-evisa", country: "AG", short: "Electronic visa", name: ["Antigua and Barbuda visa, applied for electronically", "安提瓜和巴布达签证（电子申请）"],
     who: ["A citizen of a country on none of the Immigration Department's exempt lists.", "不在移民局任何免签名单上的国家公民。"],
     employer: ["Applied for through the Department's electronic visa process.", "通过移民局的电子签证程序申请。"],
     agency: ["Department of Immigration, Antigua and Barbuda", "安提瓜和巴布达移民局"], url: AG_SERVICES,

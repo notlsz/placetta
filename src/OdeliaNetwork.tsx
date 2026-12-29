@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "./ctx";
 import { B } from "./model";
-import { Btn, Group, Toggle, usePin } from "./Settings";
+import { Btn, Group, Toggle, usePin } from "./setBits";
 import { SetSheet } from "./SetUI";
 import { CloudSvg } from "./CloudSvg";
 import { copyText } from "./clipboard";

@@ -66,6 +66,11 @@ export declare const REF_RE: RegExp;
 /** The staff-credential lists the weekly team read may fill by itself (src/staffRoster.ts): empty under Ask me first or
  *  Plan first, without a staff list, or where Never rules cover them all. */
 export declare function teamLists(w: Record<string, unknown>): string[];
+/** The location apps a workspace's week read is due for (src/placesOnConnect.ts placesDue, item 113). */
+export declare function placesDue(w: Record<string, unknown>, connected: string[], today?: string): string[];
+/** Whether the read may change anything with nobody in the app: not under Ask me first or Plan first. */
+export declare function placesUnattended(w: Record<string, unknown>): boolean;
+export declare const PLACE_APPS: readonly string[];
 /** Loads the open places database from the site (src/geo/gazetteer.ts); false when it can't be fetched in time. */
 export declare function preloadGazetteer(url?: string, ms?: number): Promise<boolean>;
 /** Sentinel (src/sentinel.ts): every application, filled form, filing and permit checked again. */

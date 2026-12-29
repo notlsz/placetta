@@ -9,7 +9,7 @@ import type { Application } from "./model";
 import { canFileLine, firstRunFacts, firstToFill, needLine, nowLine, restLine, untilSay, whoFiles, type FirstRun } from "./firstRun.ts";
 import { CheckList, ChecksSheet } from "./Checks";
 import { TrustShare } from "./TrustShare";
-import { openSettings } from "./Settings";
+import { openSettings } from "./openSettings";
 import * as api from "./cloud/api";
 import { useTeam } from "./Comments";
 import { CostSheet, useCost } from "./CostToOpen";

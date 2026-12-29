@@ -35,7 +35,8 @@ import { appPdf, fillForm, stampSignature } from "./forms/fill";
 import { signRule } from "./forms/esign";
 import { sha256Hex } from "./adoptedSignature";
 import { readBack } from "./forms/readback";
-import { answersHash, fieldsOf, fileable, formName, latestVersion, needsForm, problemLine, problemsOf, refreshForms, TYPING_MS, type FilledCopy } from "./forms/versions";
+import { answersHash, fieldsOf, fileable, FIRST_FILL_MS, formName, latestVersion, needsForm, problemLine, problemsOf, refreshForms, TYPING_MS, type FilledCopy } from "./forms/versions";
+import { quiet } from "./quiet";
 import { ApproveModal, AppDrawer } from "./Drawer";
 import { initialFeed, type FeedItem, type Turn } from "./feed";
 import { PERMANENT, accountAgent, serverModel, type Model, type Turn as Msg } from "./agentCore";
@@ -49,12 +50,16 @@ import { applicationFile, auditCsv, auditExportCsv, docBlob, downloads, saveFile
 import { applyAccent, saveTheme, unlockAudio, useNarrow, useSpeak } from "./hooks";
 import { S, fmt, type Key, type Lang } from "./i18n";
 import { Logo, Mark } from "./Logo";
+import { Ob } from "./Ob";
+import { CloudSvg } from "./CloudSvg";
+import type { ObName } from "./obs";
 import { SAMPLE_WS } from "./sample";
 import { cleanName, learnAsk, prepared, readAsk, refusal, shortName } from "./upload";
 import { foldUpdates } from "./notice";
 import { B, same, type Application, type Approval, type Bi, type Doc, type LicenseHit, type UpdateItem, type Workspace } from "./model";
 import { FindLicenses, Overview, PageHead, Permits, Tabs, UpdatesPage } from "./pages";
-import { connectAsk, openIntegrations, Settings } from "./Settings";
+import { connectAsk } from "./connectAsk";
+import { loadSettings, openIntegrations } from "./openSettings";
 import { showPlace } from "./showPlace";
 import { navAsk, placeName, plainZh, sampleAnswer } from "./appPlaces";
 import { openStore, thingAsk } from "./openThing";
@@ -73,8 +78,7 @@ import type { KindId } from "./door/data";
 import { CommandBar, useCommandKey } from "./CommandBar";
 import { Walkthrough } from "./Walkthrough";
 import { Headquarters } from "./Headquarters";
-import { LegalReader } from "./Legal";
-import { UPDATED } from "./legal.ts";
+import { UPDATED } from "./legalVersion.ts";
 import { daysFromNow, daysUntil, fmtDay, nowIso } from "./time";
 import { typedStart } from "./start";
 import { todos } from "./doNext";
@@ -94,7 +98,6 @@ import { DEFAULT_POLICY, decide, type Purchase } from "./spend.ts";
 import { runApproved, type McpTool } from "./mcp";
 import { normalize, withServer, type CloudSession } from "./cloud/session";
 import { Plans } from "./cloud/Plans";
-import { Queue, QueueLocked } from "./cloud/Ops";
 import { PartnerPage, usePartnerMe } from "./Partner";
 import { byHand } from "./whiteGlove.ts";
 /* Owner controls: Plan first, Ask me first, Always allow, business rules and Undo (src/autonomy.ts, src/rewind.ts) */
@@ -114,7 +117,14 @@ import { placesDue, placesOnto } from "./placesOnConnect";
 import { placesWaiting } from "./connectorFacts";
 import type { PlaceRecord } from "./connectorFacts";
 
+/** The page still and idle, and the index a mistyped town is read against there: a form's address is read against it, and built in the
+ *  middle of a form it held the screen for as long as the form itself. */
+const calm = () => quiet().then(() => import("./geo/typos")).then(m => m.warmSlips()).catch(() => undefined);
 const door = () => import("./Door");
+const LegalReader = lazy(() => import("./Legal").then(m => ({ default: m.LegalReader })));   // the terms, for whoever opens them
+// behind their own doors, and fetched once the first screen is quiet (below): Settings, and the Placetta team's own queue
+const Settings = lazy(() => loadSettings().then(m => ({ default: m.Settings })));
+const ops = () => import("./cloud/Ops"), Queue = lazy(() => ops().then(m => ({ default: m.Queue }))), QueueLocked = lazy(() => ops().then(m => ({ default: m.QueueLocked })));
 const DoorPage = lazy(() => door().then(m => ({ default: m.DoorPage }))), DoorNow = lazy(() => door().then(m => ({ default: m.DoorNow })));
 
 const KEY = "placetta-api-key", KEY_MODEL = "placetta-api-model";
@@ -130,26 +140,28 @@ const readLang = (): Lang => {
 /* Four places, like the agents people already know how to use: Home (what needs me, what Odelia is doing, what's next),
    Permits (everything you file, with its documents and dates), Stores, and Odelia (the chat, her work, her playbooks and
    the updates inbox). Settings keeps the rest. Everything that used to be its own page still opens from one of these. */
-const NAV: { v: View; k: Key; Icon: () => React.ReactElement }[] = [
-  { v: "overview", k: "nav_overview", Icon: I.overview },
-  { v: "permits", k: "nav_apps", Icon: I.apps },
-  { v: "stores", k: "nav_stores", Icon: I.store },
-  { v: "door", k: "nav_door", Icon: I.door },
-  { v: "odelia", k: "nav_odelia", Icon: I.spark },
+/* Each place has its thing (src/obs.ts), drawn and placed as scripts/art/emoji/README.md says: small, beside its word, on the
+   page itself. */
+const NAV: { v: View; k: Key; ob: ObName }[] = [
+  { v: "overview", k: "nav_overview", ob: "house" },
+  { v: "permits", k: "nav_apps", ob: "frame" },
+  { v: "stores", k: "nav_stores", ob: "store" },
+  { v: "door", k: "nav_door", ob: "clipboard" },
+  { v: "odelia", k: "nav_odelia", ob: "bubble" },
 ];
 /* The pages that moved under tabs, for anyone who knew them as entries of their own: a folded "More" group below the
    four places (it opens when you're on one of them, and remembers open or closed per browser), and the same list in
    the phone menu. Each links to the page's new address and lights up there. Updates isn't listed: the bell by the logo
    (and in the phone's top bar) opens it with its unread count, and so do Odelia's Updates tab and Home's "Odelia is
    working on". */
-const MORE_ALL: { id: string; v: View; sub?: string; k: Key; Icon: () => React.ReactElement }[] = [
-  { id: "work", v: "odelia", sub: "work", k: "nav_work", Icon: I.queue },
-  { id: "playbooks", v: "odelia", sub: "playbooks", k: "nav_playbooks", Icon: I.book },
-  { id: "documents", v: "permits", sub: "documents", k: "nav_docs", Icon: I.docs },
-  { id: "deadlines", v: "permits", sub: "deadlines", k: "nav_deadlines", Icon: I.deadlines },
-  { id: "find", v: "find", k: "nav_find", Icon: I.find },
-  { id: "activity", v: "settings", sub: "activity", k: "nav_audit", Icon: I.audit },
-  { id: "facts", v: "settings", sub: "facts", k: "nav_context", Icon: I.context },
+const MORE_ALL: { id: string; v: View; sub?: string; k: Key; ob: ObName }[] = [
+  { id: "work", v: "odelia", sub: "work", k: "nav_work", ob: "cabinet" },
+  { id: "playbooks", v: "odelia", sub: "playbooks", k: "nav_playbooks", ob: "report" },
+  { id: "documents", v: "permits", sub: "documents", k: "nav_docs", ob: "binder" },
+  { id: "deadlines", v: "permits", sub: "deadlines", k: "nav_deadlines", ob: "calendar" },
+  { id: "find", v: "find", k: "nav_find", ob: "magnifier" },
+  { id: "activity", v: "settings", sub: "activity", k: "nav_audit", ob: "clock" },
+  { id: "facts", v: "settings", sub: "facts", k: "nav_context", ob: "clipboard" },
 ];
 /* Less is more (Rams): the sidebar's More keeps the three an owner reaches for, Documents, Deadlines and Business
    facts. Work, Playbooks, Find and Activity are a tab or a button away where they live, and ⌘K finds every one. */
@@ -314,6 +326,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const canQueue = !!(cloud?.me.staff || cloud?.me.staff_email), canHq = !!cloud?.hq.length || !cloud;
   // a partner account (src/Partner.tsx) gets a nav entry; anyone signed in can open /app/partner to sign up
   const partnerMe = usePartnerMe(!!cloud);
+  // Settings comes while nobody is waiting, so the press that opens it finds it here
+  useEffect(() => { void quiet(1500).then(loadSettings).catch(() => undefined); }, []);
   // what waits on the Placetta team, counted beside Queue for a member of it: asked on arrival, when they come back to the
   // tab and every three minutes (a customer's filing a specialist files has no other way to reach them while email is off)
   const [teamOpen, setTeamOpen] = useState(0);
@@ -705,24 +719,29 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
      browser for the sample), read back line by line. A run on the server makes its own versions. */
   const formCopies = useRef(new Map<string, FilledCopy>());
   const formsBusy = useRef(false);
-  const lastFill = useRef(new Map<string, number>());
+  const lastFill = useRef(new Map<string, number>()), openedAt = useRef(Date.now()), gentle = useRef<{ halt: () => void; over: Promise<void> } | null>(null);
   const [formsTick, setFormsTick] = useState(0);
-  const fillForms = useCallback(async (ids?: string[], by?: Bi) => {
+  const fillForms = useCallback(async (ids?: string[], by?: Bi, pause?: () => Promise<void>) => {
+    // a pass nobody waits for (it pauses between forms) steps aside for one somebody does
+    if (!pause && gentle.current) { gentle.current.halt(); await gentle.current.over; }
     if (formsBusy.current) return null;
     formsBusy.current = true;
+    let halted = false, halt = () => undefined as void, over = () => undefined as void;
+    const stopped = new Promise<void>(r => { halt = () => { halted = true; r(); }; });
+    if (pause) gentle.current = { halt, over: new Promise<void>(r => { over = r; }) };
     // what this pass reads: the newest render, or what it just changed when the page hasn't drawn it yet
     let seen = wsRef.current, mine = wsRef.current;
     const get = () => { if (wsRef.current !== seen) { seen = wsRef.current; mine = seen; } return mine; };
     try {
       return await refreshForms({
-        get, apply: p => { mine = p(get()); setWs(p); }, load: appPdf, ids, cache: formCopies.current, by,
+        get, apply: p => { mine = p(get()); setWs(p); }, load: appPdf, ids, cache: formCopies.current, by, ...(pause ? { pause: () => Promise.race([pause(), stopped]), stop: () => halted || busyRef.current } : {}),
         keep: async (file: File, a: Application) => {
           if (cloud && !api.PREVIEW) { const row = await api.uploadDoc(cloud.wsId, file, a.id); paths.current.set(file.name, row.path); return { path: row.path }; }
           kept.current.set(file.name, file);
         },
       });
     } catch { return null; }
-    finally { formsBusy.current = false; setFormsTick(n => n + 1); }
+    finally { formsBusy.current = false; if (pause) { gentle.current = null; over(); } setFormsTick(n => n + 1); }
   }, [cloud]);
 
   /* Memory that acts (src/recall.ts): after a run in this browser, what the person wrote is read for durable details
@@ -811,7 +830,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         setWs(keepRun({ id: `local-${Date.now().toString(36)}`, at: askedAt, steps: moments }, askedAt));
         // and the forms it changed are filled again; the reply ends with each one (a card that opens the PDF)
         // (once the page has drawn what the run changed, and any fill already under way has finished)
-        await new Promise(res => setTimeout(res, 60));
+        await new Promise(res => setTimeout(res, 60)); gentle.current?.halt();
         for (let i = 0; i < 300 && formsBusy.current; i++) await new Promise(res => setTimeout(res, 100));
         const changed = wsRef.current.apps.filter(a => answersBefore.get(a.id) !== answersHash(a) && needsForm(a)).map(a => a.id);
         if (changed.length) {
@@ -868,8 +887,10 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     const due = view_.apps.filter(needsForm);
     if (!due.length) return;
     const now = Date.now();
-    const wait = Math.max(1200, ...due.map(a => TYPING_MS - (now - (lastFill.current.get(a.id) ?? 0))));
-    const timer = window.setTimeout(() => { due.forEach(a => lastFill.current.set(a.id, Date.now())); void fillForms(due.map(a => a.id)); }, wait);
+    // the first pass lets the screen settle, and none of them comes between a press and its answer: whoever approves a filing or
+    // opens its form has it filled on the spot
+    const wait = Math.max(1200, FIRST_FILL_MS - (now - openedAt.current), ...due.map(a => TYPING_MS - (now - (lastFill.current.get(a.id) ?? 0))));
+    const timer = window.setTimeout(() => { due.forEach(a => lastFill.current.set(a.id, Date.now())); void fillForms(due.map(a => a.id), undefined, calm); }, wait);
     return () => clearTimeout(timer);
   }, [view_.apps, busy, cloud, fillForms, formsTick]);
 
@@ -1907,8 +1928,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   );
   const page = {
     overview: <Overview />, permits: <Permits tab={permitsTab} />, stores: <Stores />, odelia,
-    find: <FindLicenses result={match} live={matching ? (step ? step.label[lang] + "…" : t("working") + "…") : null} />, settings: <Settings />,
-    queue: cloud?.me.staff ? <Queue /> : cloud?.me.staff_email ? <QueueLocked /> : <Overview />,
+    find: <FindLicenses result={match} live={matching ? (step ? step.label[lang] + "…" : t("working") + "…") : null} />, settings: <Suspense fallback={null}><Settings /></Suspense>,
+    queue: cloud?.me.staff ? <Suspense fallback={null}><Queue /></Suspense> : cloud?.me.staff_email ? <Suspense fallback={null}><QueueLocked /></Suspense> : <Overview />,
     hq: cloud?.hq.length ? <Headquarters lang={lang} initial={cloud.hq} /> : !cloud ? <Headquarters lang={lang} initial={[]} sample={{ ws: view_, team: collab }} /> : <Overview />,
     partner: <PartnerPage lang={lang} sample={!cloud} />,
     finances: <FinancesPage />,
@@ -1938,7 +1959,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const moreBadge: Record<string, number> = { work: waitingJobs };
   const moreRows = MORE.map(m => (
     <li key={m.id}><a {...navLink(m.v, m.sub)} aria-current={atMore(m, view, sub) ? "page" : undefined} title={slim ? t(m.k) : undefined}>
-      <m.Icon /><span>{t(m.k)}</span>{moreBadge[m.id] ? <em>{moreBadge[m.id]}</em> : null}
+      <Ob k={m.ob} size={26} /><span>{t(m.k)}</span>{moreBadge[m.id] ? <em>{moreBadge[m.id]}</em> : null}
     </a></li>
   ));
   const side = (
@@ -1966,7 +1987,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         <ul className="nav">
           {nav.map(n => (
             <li key={n.v}><a {...navLink(n.v)} aria-current={current(n.v) ? "page" : undefined} title={slim ? t(n.k) : undefined}>
-              {n.v === "odelia" ? <span className="nav-odelia" aria-hidden="true"><I.odelia />{busy && <i className="nav-live" />}</span> : <n.Icon />}
+              {n.v === "odelia" ? <span className="nav-odelia" aria-hidden="true"><CloudSvg size={26} still />{busy && <i className="nav-live" />}</span> : <Ob k={n.ob} size={26} />}
               <span>{t(n.k)}</span>{badge[n.v] && !current(n.v) ? <em>{badge[n.v]}</em> : null}
             </a></li>
           ))}
@@ -1977,11 +1998,11 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         </ul>
       )}
       <ul className="nav">
-        <li><button type="button" className="cmdk-open" onClick={() => setCmdk(true)} title={lang === "zh" ? "搜索，或直接交给 Odelia" : "Search, or hand Odelia a job"}><I.find /><span>{lang === "zh" ? "搜索" : "Search"}</span><kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"}</kbd></button></li>
-        <li><a {...navLink("finances")} aria-current={view === "finances" ? "page" : undefined} title={slim ? (lang === "zh" ? "财务" : "Finances") : undefined}><I.card /><span>{lang === "zh" ? "财务" : "Finances"}</span><em className="nav-beta">Beta</em></a></li>
-        {canHq && (moreOpen || phone || !SIDE_MORE) && <li><a {...navLink("hq")} aria-current={view === "hq" ? "page" : undefined} title={slim ? t("nav_hq") : undefined}><I.hq /><span>{t("nav_hq")}</span></a></li>}
-        {!!partnerMe && <li><a {...navLink("partner")} aria-current={view === "partner" ? "page" : undefined} title={slim ? b(B("Partner", "合作伙伴")) : undefined}><I.user /><span>{b(B("Partner", "合作伙伴"))}</span></a></li>}
-        {(cloud?.me.staff || cloud?.me.staff_email) && <li><a {...navLink("queue")} aria-current={view === "queue" ? "page" : undefined} title={slim ? t("nav_queue") : undefined}><I.queue /><span>{t("nav_queue")}</span>{teamOpen && view !== "queue" ? <em>{teamOpen}</em> : null}</a></li>}
+        <li><button type="button" className="cmdk-open" onClick={() => setCmdk(true)} title={lang === "zh" ? "搜索，或直接交给 Odelia" : "Search, or hand Odelia a job"}><Ob k="magnifier" size={26} /><span>{lang === "zh" ? "搜索" : "Search"}</span><kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"}</kbd></button></li>
+        <li><a {...navLink("finances")} aria-current={view === "finances" ? "page" : undefined} title={slim ? (lang === "zh" ? "财务" : "Finances") : undefined}><Ob k="invoice" size={26} /><span>{lang === "zh" ? "财务" : "Finances"}</span><em className="nav-beta">Beta</em></a></li>
+        {canHq && (moreOpen || phone || !SIDE_MORE) && <li><a {...navLink("hq")} aria-current={view === "hq" ? "page" : undefined} title={slim ? t("nav_hq") : undefined}><Ob k="stores" size={26} /><span>{t("nav_hq")}</span></a></li>}
+        {!!partnerMe && <li><a {...navLink("partner")} aria-current={view === "partner" ? "page" : undefined} title={slim ? b(B("Partner", "合作伙伴")) : undefined}><Ob k="badge" size={26} /><span>{b(B("Partner", "合作伙伴"))}</span></a></li>}
+        {(cloud?.me.staff || cloud?.me.staff_email) && <li><a {...navLink("queue")} aria-current={view === "queue" ? "page" : undefined} title={slim ? t("nav_queue") : undefined}><Ob k="cabinet" size={26} /><span>{t("nav_queue")}</span>{teamOpen && view !== "queue" ? <em>{teamOpen}</em> : null}</a></li>}
       </ul>
       {phone && <>
         <p className="nav-h">{t("nav_more")}</p>
@@ -1998,7 +2019,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         ))}
       </ul>}
       <div className="side-bot">
-        <a {...navLink("settings")} className={"setb" + (view === "settings" ? " on" : "")} aria-current={view === "settings" ? "page" : undefined} title={slim ? t("nav_settings") : undefined}><I.settings /><span>{t("nav_settings")}</span></a>
+        <a {...navLink("settings")} className={"setb" + (view === "settings" ? " on" : "")} aria-current={view === "settings" ? "page" : undefined} title={slim ? t("nav_settings") : undefined}><Ob k="gear" size={26} /><span>{t("nav_settings")}</span></a>
         <div className="lang" role="group" aria-label={t("langSwitch")}>
           <button type="button" data-lang="en" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
           <ZhButtons lang={lang} setLang={setLang} />
@@ -2045,7 +2066,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
             <nav className="tabbar" aria-label={t("nav_more")} style={{ "--n": nav.length } as React.CSSProperties}>
               {nav.map(n => (
                 <a key={n.v} {...navLink(n.v)} aria-current={current(n.v) ? "page" : undefined}>
-                  {n.v === "odelia" ? <span className="nav-odelia" aria-hidden="true"><I.odelia />{busy && <i className="nav-live" />}</span> : <n.Icon />}
+                  {n.v === "odelia" ? <span className="nav-odelia" aria-hidden="true"><CloudSvg size={28} still />{busy && <i className="nav-live" />}</span> : <Ob k={n.ob} size={28} />}
                   {/* the count sits level with the label, in the label's grey, as on the desktop list (panel 3) */}
                   <span>{t(n.k)}{badge[n.v] && !current(n.v) ? <em>{badge[n.v]}</em> : null}</span>
                 </a>
@@ -2057,7 +2078,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         {drawer && <AppDrawer id={drawer.id} tab={drawer.tab} edit={drawer.edit} version={drawer.v} onTab={tab => setDrawer(d => (d ? { ...d, tab, edit: false } : d))} onClose={() => setDrawer(null)} />}
         {modal && <ApproveModal id={modal} onClose={() => setModal(null)} />}
         {replay && <ReplayDrawer job={replay} onClose={() => setReplay(null)} />}
-        {legal && <LegalReader id={legal} onClose={() => setLegal(null)} />}
+        {legal && <Suspense fallback={null}><LegalReader id={legal} onClose={() => setLegal(null)} /></Suspense>}
         {plans && cloudCtx && <Plans reason={plans} filing={plans === "file" ? pendingFiling.current ?? undefined : undefined} onClose={() => setPlans(null)} />}
         {limitHit && cloudCtx && (
           <Modal label={lang === "zh" ? "Odelia 额度" : "Odelia allowance"} onClose={() => setLimitHit(false)}>

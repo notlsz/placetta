@@ -9,7 +9,7 @@
    person writes it on the signed copy. Pure: each start returns the new workspace and the application to open. */
 import { B, same, type Bi } from "./bi";
 import { fmtDay } from "./time";
-import { addApp, audit, isBlank, uid } from "./core";
+import { addApp, audit, calledByLine, isBlank, uid } from "./core";
 import { formById, type OfficialForm } from "./forms/registry";
 import { I129_BY_HAND, I129_ID } from "./forms/visa";
 import { VISA_PORTAL_OF } from "./forms/visaPortals";
@@ -172,6 +172,20 @@ function portalFields(form: OfficialForm, who: string, visit: boolean, from?: st
   });
 }
 
+/** A visa case as a person would call it. A class that is only a name takes the word ("H-1B visa, United States"); a
+ *  document that says what it is keeps its own ("Employment Pass, Singapore"; "Electronic visa, Antigua and Barbuda").
+ *  Until 2026-12-27 every one had "visa" put after it, and a list read "Visa (electronic) visa" (docs/LESSONS.md).
+ *  Chinese has the document's full name, which says 签证, 许可 or 准证 as each one is, after its country. */
+const SAYS_ITSELF = /\b(e-?visas?|visas?|visa-free|permits?|pass|cards?|residen(?:ts?|ce)|authori[sz]ation|permission|scheme|policy|stay|status|e?TAs?|entry|exemption|waiver|certificate|letter|registration)\b/i;
+export function visaCaseName(v: { short: string; name: Bi }, place: Bi, who = ""): Bi {
+  const at = place.en.replace(/^the /i, ""), gap = (l: string, r: string) => l + (/^[A-Za-z0-9]/.test(r) || /[A-Za-z0-9]$/.test(l) ? " " : "") + r;
+  // "Schengen visa (Germany), Germany": the country once
+  const short = v.short.replace(new RegExp(`\\s*\\((?:the )?${at.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)$`, "i"), "");
+  const en = SAYS_ITSELF.test(short) ? short : `${short} visa`, zh = v.name.zh;
+  if (who) return B(`${en} for ${who}`, gap(`${who} 的`, zh));
+  return B(short.toLowerCase().includes(at.toLowerCase()) ? en : `${en}, ${at}`, zh.includes(place.zh) ? zh : gap(place.zh, zh));
+}
+
 export function startVisa(w: Workspace, o: { country: string; route: string; where?: VisaWhere; today: string; who?: string; purpose?: Purpose; from?: string }): Started | null {
   const visit = o.purpose === "visit";
   const opt = visaChoices(o.country, o.today, o.from, o.purpose ?? "work").find(x => x.route.id === o.route);
@@ -196,7 +210,7 @@ export function startVisa(w: Workspace, o: { country: string; route: string; whe
     : [B("The person's passport biographic page", "此人的护照资料页"), B("The job offer or employment agreement", "录用通知或雇佣协议")]);
   const checklist: CheckItem[] = docs.map((d, k) => ({ id: "c" + k, label: d, state: /supplement/i.test(d.en) ? "auto" as const : "missing" as const }));
   const id = freshId(w, "x-visa-" + v.id);
-  const name: Bi = who ? B(`${v.short} for ${who}`, `${who} 的 ${v.short}`) : B(`${v.short} visa, ${place.en.replace(/^the /, "")}`, `${place.zh} ${v.short} 签证`);
+  const name = visaCaseName(v, place, who);
   const app: Application = {
     id, name, agency: v.agency, level: "federal", status: statusOf(fields, checklist),
     next: h.by === "partner" ? B("A licensed immigration firm advises and files there; I prepare the packet for it.", "当地须由持牌移民机构提供咨询并递交；我为其准备材料。")
@@ -230,7 +244,8 @@ export function markGuess(w: Workspace): string {
   const legal = (fact(/^legal name$|^entity name$/i) || w.entities?.[0]?.name || "").replace(/[,\s]+(l\.?l\.?c\.?|inc\.?|incorporated|corp\.?|corporation|co\.?|ltd\.?|limited|l\.?p\.?|llp)\s*$/i, "").trim();
   if (legal) return legal;
   const biz = w.business.en.trim(), what = (w.meta?.what ?? w.firstPlan?.what ?? "").trim().toLowerCase();
-  const described = (!!what && biz.toLowerCase().startsWith(what)) || /\b(restaurant|shop|store|cafe|café|bakery|salon|bar|studio|clinic|market|truck|business|company)(?![\p{L}\p{N}_]).* in [A-Z]/u.test(biz);
+  // whatever the kind ("Axe throwing in Boise", 尔湾火锅店): the line they typed is still what the workspace is called
+  const described = calledByLine(w) || (!!what && biz.toLowerCase().startsWith(what)) || /\S\s+in\s+\p{Lu}[\p{L}.' -]*(?:,\s*\p{L}+)?$/u.test(biz);
   return described ? "" : biz;
 }
 
