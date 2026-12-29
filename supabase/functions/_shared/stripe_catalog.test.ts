@@ -120,7 +120,7 @@ Deno.test("itemOf and storePlanItemOf know a price by its id or its lookup key",
 });
 
 Deno.test("the webhook: every event the app relies on", () => {
-  assertEquals(WEBHOOK_EVENTS, ["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "invoice.paid", "invoice.payment_failed", "charge.refunded", "checkout.session.expired"]);
+  assertEquals(WEBHOOK_EVENTS, ["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "invoice.paid", "invoice.payment_failed", "charge.refunded", "charge.dispute.created", "checkout.session.expired"]);
 });
 
 Deno.test("the webhook: env secret, made and kept, events brought up to date, made again if deleted, a lost one replaced, a hand-made one left alone", async () => {
@@ -290,6 +290,6 @@ Deno.test("no function opens Stripe's page any other way: a checkout added next 
     const src = Deno.readTextFileSync(new URL(e.name, u)); for (const m of src.matchAll(/(?:post|stripe)\(\s*["'`]checkout\/sessions["'`]\s*,\s*([^\n]{0,40})/g)) own.push(`${e.name}: ${m[1]}`); } } };
   walk(root);
   // openCheckout itself, and the two wallet sheets drawn on our own pages (/visas, /start), which have no Stripe page to name
-  assertEquals(own.map((x) => x.split(":")[0]).sort(), ["index.ts", "index.ts", "stripe_catalog.ts"]);
-  assert(own.filter((x) => x.startsWith("index.ts")).every((x) => /ExpressParams\(/.test(x)), JSON.stringify(own));
+  assertEquals(own.map((x) => x.split(":")[0]).sort(), ["handler.ts", "index.ts", "stripe_catalog.ts"]);
+  assert(own.filter((x) => !x.startsWith("stripe_catalog.ts")).every((x) => /ExpressParams\(/.test(x)), JSON.stringify(own));
 });

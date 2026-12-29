@@ -29,6 +29,8 @@ export const WEBHOOK_EVENTS = [
   "checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed",
   "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted",
   "invoice.paid", "invoice.payment_failed", "charge.refunded",
+  // a bank took a visa order's payment back: the order is held and a person told (stripe-webhook/handler.ts)
+  "charge.dispute.created",
   // someone who opened Stripe's page and didn't pay: counted (stripe-webhook/index.ts left), so the last step before a
   // payment is measured too. It is also the one event that needs no payment, so it proves the endpoint and its secret
   "checkout.session.expired",

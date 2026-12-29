@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { askedTrip, EXPRESS_VERSION, orderRef, preparedFor, visaCheckoutParams, visaExpressParams, visaEmails, visaFromSession, visaOrder, type Data, tripDetails } from "./order.ts";
+import { askedTrip, EXPRESS_VERSION, orderRef, preparedFor, visaCheckoutParams, visaExpressParams, visaEmails, visaFromSession, visaOrder, type Data, tripDetails, unmatchedVisa } from "./order.ts";
 import { preparedText, VISA_LINES } from "../../../src/visas/prepare.ts";
 import { recordVisa } from "./record.ts";
 import { COUNTRY_PRICES, VISA_PRICES, VISA_TIERS, visaKind, visaPrice, visaSellable } from "../../../src/visas/sell.ts";
@@ -227,7 +227,7 @@ Deno.test("prepared with no account: every portal route's form answered line for
   // where a government's own page settles the trip (GOV_SAYS), that page is there from the start
   assert(/gov\.br\//.test(preparedFor({ route: "check", to: "BR", from: "US" }, t, data, null)!.where.url), "Brazil for an American: the foreign ministry's page at once");
   assertEquals(preparedFor({ route: "check", to: "ZZ", from: "CN" }, t, data, null), null);
-  // an unknown route: the team prepares it
+  // an unknown route: nothing is prepared, and the fee goes back on its day (visa_order_owed)
   assertEquals(preparedFor({ route: "nope", to: consular.p.code, from: "CN" }, t, data, null), null);
   // the email: both languages, the form's address, never a passport number line with a value
   const text = preparedText(preparedFor({ route: portals[0].r.id, to: portals[0].p.code, from: "CN" }, t, data, "mei@example.com")!, 0, "Vietnam", "PV-AAAA-BBBB");
@@ -248,7 +248,7 @@ Deno.test("prepared: only the whole name given, it is split as the passport writ
     if (!("error" in tripDetails({ name: "Mei Chen", born: "1994-03-02", arrive: "2099-05-01", purpose: "tourism", stay: "Hanoi", phone: "+86 138 0000 0000", ...bad }, "2026-12-20"))) throw new Error(`refused: ${why}`);
 });
 
-Deno.test("accuracy: names in the passport's letters, the trip checked against the visa, ready only when nothing is left", () => {
+Deno.test("accuracy: names in the passport's letters, the trip checked against the visa, ready when nothing is left to settle, and never waiting for a person", () => {
   const base = { born: "1990-05-04", arrive: "2027-05-01", leave: "2027-05-10", purpose: "tourism", stay: "Hanoi", phone: "+1 415 555 0100", sex: "female",
     pob: "Seville", issued: "2022-03-01", expires: "2032-02-28", job: "Buyer", home: "1 Market St", entry: "Noi Bai" };
   // a name in another script is refused, the passport's own Latin letters asked for
@@ -262,16 +262,25 @@ Deno.test("accuracy: names in the passport's letters, the trip checked against t
   assert(pr.ready, "every line answered on the government's online form, nothing to fix: ready on its own");
   // not ready: a line missing, a business trip the visa may not cover, a study trip, a consulate visa
   const { home: _h, ...noHome } = t;
-  assert(!preparedFor({ route: vn.r.id, to: vn.p.code, from: "US" }, noHome, data, "jose@example.com")!.ready, "a line open: the team finishes it");
-  assert(!preparedFor({ route: vn.r.id, to: vn.p.code, from: "US" }, t, data, null)!.ready, "no email to put on the form: the team finishes it");
+  const open = preparedFor({ route: vn.r.id, to: vn.p.code, from: "US" }, noHome, data, "jose@example.com")!;
+  assert(open.ready && open.filled === open.of - 1 && open.lines.find((l) => l.id === "vp_home")!.yours![0].startsWith("Not given"), "a line nobody gave is said, and holds nothing up");
+  assert(preparedFor({ route: vn.r.id, to: vn.p.code, from: "US" }, t, data, null)!.ready, "nor does an email Stripe didn't have");
+  const short = preparedFor({ route: vn.r.id, to: vn.p.code, from: "US" }, { ...t, expires: "2027-05-04" }, data, "jose@example.com")!;
+  assert(!short.ready && short.blocks.join() === "passport", "a passport that ends before the trip does is settled first");
   const tourist = portal.find((x) => !x.r.business && !/business/i.test(x.r.name[0]))!;
   const biz = preparedFor({ route: tourist.r.id, to: tourist.p.code, from: "US" }, { ...t, purpose: "business" }, data, "jose@example.com")!;
-  assert(!biz.ready && /business trip/.test(biz.warn[0][0]), `${tourist.r.id}: a business trip on a visa not shown to cover it is checked by the team`);
+  assert(!biz.ready && biz.blocks.join() === "purpose" && /business trip/.test(biz.warn[0][0]), `${tourist.r.id}: a business trip on a visa not shown to cover it is the traveler's to settle`);
   const ph = portal.find((x) => x.r.business)!;
   assert(preparedFor({ route: ph.r.id, to: ph.p.code, from: "US" }, { ...t, purpose: "business" }, data, "jose@example.com")!.ready, `${ph.r.id}: a visa that covers business, ready`);
-  assert(!preparedFor({ route: vn.r.id, to: vn.p.code, from: "US" }, { ...t, purpose: "study" }, data, "jose@example.com")!.ready, "a study trip is checked by the team");
+  assert(!preparedFor({ route: vn.r.id, to: vn.p.code, from: "US" }, { ...t, purpose: "study" }, data, "jose@example.com")!.ready, "a study trip is settled first");
   const consular = data.places.flatMap((p) => p.routes.filter((r) => r.sell && !r.portal && !r.only).map((r) => ({ p, r })))[0];
-  assert(!preparedFor({ route: consular.r.id, to: consular.p.code, from: "US" }, t, data, "jose@example.com")!.ready, "no online form: the team finishes it");
+  const paper = preparedFor({ route: consular.r.id, to: consular.p.code, from: "US" }, t, data, "jose@example.com")!;
+  assert(paper.ready && /^To the visa officer,/.test(paper.letter!) && /JOSE MARIA NUNEZ-O'BRIEN/.test(paper.letter!) && /My passport number is ____/.test(paper.letter!) && /____ \(signature\)/.test(paper.letter!), "no online form: ready too, with a letter whose passport number and signature are left to the traveler");
+  assert(preparedText(paper, 0, "France", "PV-AAAA-BBBB").includes(paper.letter!) && !preparedText(pr, 0, "Vietnam", "PV-AAAA-BBBB").includes("To the visa officer"), "the letter is in the email, and only where one is needed");
+  // the check order: nothing to send until the rule is read, and none of it a person's
+  const unread = preparedFor({ route: "check", to: "KW", from: "CN" }, t, data, null)!;
+  assert(!unread.ready && unread.blocks.join() === "rule", "a rule not read yet: not ready");
+  for (const x of [open, short, biz, paper, unread, pr]) assert(!/\bteam\b|团队/.test(JSON.stringify(x)), "no application says it waits for a team");
 });
 
 Deno.test("each destination has its own price, by the kind of visa, and a paid Checkout must match its kind's price", () => {
@@ -293,6 +302,14 @@ Deno.test("each destination has its own price, by the kind of visa, and a paid C
   const cn = (cents: number) => visaFromSession({ id: "cs_test_abcdefghijkl", payment_status: "paid", amount_total: cents, currency: "usd", metadata: { kind: "visa", route: "cn-visit", to: "CN", from: "US", tier: "standard", price_kind: "embassy" }, customer_details: { email: "a@b.co" } });
   assertEquals([cn(11900)?.cents, cn(9900)], [11900, null], "China is paid at its own price, not the kind's");
   assertEquals(s(2900, "authorization")?.cents, 2900);
+});
+
+Deno.test("paid at the price the Checkout was opened with: a price changed since is still an order, and one that fits nothing is told, never dropped", () => {
+  const s = (cents: number, meta: Record<string, string>, more = {}) => ({ id: "cs_test_abcdefghijkl", payment_status: "paid", amount_total: cents, currency: "usd", metadata: { kind: "visa", route: "vn-evisa", to: "VN", from: "US", tier: "standard", price_kind: "evisa", ...meta }, customer_details: { email: "a@b.co" }, ...more });
+  assertEquals(visaFromSession(s(3900, { usd: "39" }))?.cents, 3900, "39 was the price when it was opened");
+  for (const x of [s(100, { usd: "39" }), s(3900, { usd: "39" }, { currency: "eur" })]) { assertEquals(visaFromSession(x), null); const u = unmatchedVisa(x)!; assertEquals([u.session, u.detail.to, u.detail.cents], ["cs_test_abcdefghijkl", "VN", x.amount_total]); }
+  assert(!/a@b/.test(JSON.stringify(unmatchedVisa(s(100, {})))), "the team's note names no traveler");
+  assertEquals([unmatchedVisa(s(3900, { usd: "39" })), unmatchedVisa({ ...s(100, {}), payment_status: "unpaid" }), unmatchedVisa(s(100, { kind: "gift" }))], [null, null, null]);
 });
 
 Deno.test("the nonprofit rate: a quarter off Placetta's fee, the organization named, and the paid amount checked against it", async () => {

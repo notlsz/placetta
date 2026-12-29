@@ -134,6 +134,7 @@
     "test:trip": "node scripts/trip-test.mjs",
     "test:orphans": "node scripts/orphans.mjs",
     "test:visas": "node scripts/visas-page-test.mjs",
+    "test:visa-through": "node scripts/visa-through.mjs",
     "test:renewal": "node scripts/fda-page-test.mjs",
     "test:delaware": "node scripts/delaware-page-test.mjs",
     "test:plan-page": "node scripts/plan-page-test.mjs",

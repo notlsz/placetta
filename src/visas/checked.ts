@@ -18,15 +18,19 @@ const web = (x: unknown) => { try { const u = new URL(String(x)); return u.proto
 /** The most sentences one answer shows. */
 export const MOST_FACTS = 8;
 
+/** The way an order may act on: none needed before the trip, with the days when the sentence says them (the fee goes back,
+ *  supabase/migrations/20261229100000_visa_through.sql visa_order_unneeded). Any other way is the globe's alone. */
+const free = (w: unknown): { way?: Way } => { const x = (w && typeof w === "object" ? w : {}) as { k?: unknown; days?: unknown }; return x.k === "free" ? { way: { k: "free", ...(Number.isInteger(x.days) ? { days: x.days as number } : {}) } } : {}; };
+
 /** The database's copy, taken apart and put together again: https addresses only, every sentence with its quote, and null
  *  when nothing was read. */
 export function checkedOf(x: unknown): Checked | null {
-  const o = (x && typeof x === "object" ? x : {}) as { at?: unknown; page?: unknown; facts?: unknown };
+  const o = (x && typeof x === "object" ? x : {}) as { at?: unknown; page?: unknown; facts?: unknown; way?: unknown };
   const facts = (Array.isArray(o.facts) ? o.facts as Record<string, unknown>[] : []).flatMap((f) => {
     const g: CheckedFact = { kind: text(f?.kind, 8), say_en: text(f?.say_en, 300), say_zh: text(f?.say_zh, 200), quote: text(f?.quote, 440), url: web(f?.url), agency_en: text(f?.agency_en, 90), agency_zh: text(f?.agency_zh, 60), ...(f?.answers === true ? { answers: true } : {}), ...(f?.via === "search" ? { via: "search" as const } : {}) };
     return g.say_en && g.say_zh && g.quote && g.url ? [g] : [];
   }).slice(0, MOST_FACTS);
-  return facts.length ? { at: text(o.at, 30), page: web(o.page) || facts[0].url, facts } : null;   // `way` is for the globe, never for an order
+  return facts.length ? { at: text(o.at, 30), page: web(o.page) || facts[0].url, facts, ...free(o.way) } : null;
 }
 
 /** The page to send a traveler to: the one most of the sentences stand on, and before that one that answers them; of two

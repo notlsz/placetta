@@ -274,10 +274,12 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
     { kind: "rule", say_en: "United States passport holders need a visitor visa for Brazil.", say_zh: "持美国护照者前往巴西须办理访客签证。", quote: "Nationals of the United States <b>need</b> a visa.", url: "https://www.gov.br/mre/en/visas", agency_en: "Foreign ministry", agency_zh: "外交部", answers: true },
     { kind: "fee", say_en: "The visa costs US$80.90.", say_zh: "签证费用为 80.90 美元。", quote: "Fee: US$ 80.90", url: "https://www.gov.br/mre/en/fees", agency_en: "Foreign ministry", agency_zh: "外交部" }] };
   await p.route("**/functions/v1/visa", (r) => { const x = JSON.parse(r.request().postData() || "{}"), j = (o) => r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(o) });
-    if (x.action === "receipt") { at.asked++; return j({ ok: true, order: { ref: "PV-7KQM-R2XN", route: "check", to: "BR", from: "US", tier: "standard", cents: 4900, due: "2026-12-28", status: "paid", checked: at.part ? { ...checked, facts: [{ ...checked.facts[1], via: "search" }] } : at.read ? checked : null, checking: !at.read && !at.team && !at.part } }); }
+    if (x.action === "receipt") { at.asked++; return j({ ok: true, order: { ref: "PV-7KQM-R2XN", route: "check", to: "BR", from: "US", tier: "standard", cents: 4900, due: "2026-12-28", status: "paid", checked: at.part ? { ...checked, facts: [{ ...checked.facts[1], via: "search" }] } : at.read ? checked : null, checking: !at.read && !at.team && !at.part }, mail: false, ...(at.trip ? made() : {}) }); }
     if (x.action !== "details") return j({ ok: true });
-    at.sent++; const d = x.details, pr = prepareVisa({ route: { name: ["Visa for Brazil", "巴西签证"], url: at.read ? checked.page : "", agency: ["", ""] }, passport: ["United States", "美国"], email: "ada@example.com", trip: { ...d, name: `${d.given} ${d.surname}` }, checked: at.read ? checked : null });
-    return j({ ok: true, prepared: pr, mailed: false, text: preparedText(pr, 0, "Brazil", "PV-7KQM-R2XN") }); });
+    at.sent++; at.trip = x.details; return j({ ok: true, mailed: false, ...made() }); });
+  // the function draws the application from the order each time it is asked, so what she read since is in it
+  const made = () => { const d = at.trip, pr = prepareVisa({ route: { name: ["Visa for Brazil", "巴西签证"], url: at.read ? checked.page : "", agency: ["", ""] }, passport: ["United States", "美国"], email: "ada@example.com", trip: { ...d, name: `${d.given} ${d.surname}` }, checked: at.read ? checked : null, unread: !at.read });
+    return { prepared: pr, text: preparedText(pr, 0, "Brazil", "PV-7KQM-R2XN") }; };
   const go = () => p.goto(BASE + "/visas-thanks.html?session_id=cs_test_checkedtrip0001", { waitUntil: "networkidle" }); await go(); await p.waitForTimeout(700);
   const see = () => p.evaluate(() => { const r = [...document.querySelectorAll("[data-visa-thanks]")].find((x) => x.offsetParent), c = r.querySelector("[data-check]"), q = r.querySelector("[data-prep]"), g = r.querySelector("[data-prep-go]"), on = (e) => !!e && e.checkVisibility();
     return { h: on(c) && c.querySelector("h2").innerText, says: [...c.querySelectorAll("li")].map((e) => [e.querySelector("p").innerText, e.querySelector("a").href, e.querySelectorAll("b").length]), bar: on(c.querySelector("[data-check-bar]")), text: on(c) && c.innerText.replace(/\s+/g, " "), form: on(r.querySelector("[data-trip-form]")), prep: on(q) && q.querySelector("h2").innerText, lines: q.querySelectorAll(".vt-ans > div").length, go: on(g) && g.href, save: on(q.querySelector("[data-prep-save]")), all: r.innerText.replace(/\s+/g, " "), over: document.documentElement.scrollWidth - innerWidth }; });
@@ -288,18 +290,18 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   const b1 = await see(); ok(b1.prep === "Your answers are ready" && b1.lines === 18 && !b1.go && b1.save && at.sent === 1, "the trip sent before she has finished: every line answered, and no button to a page that isn't known yet", JSON.stringify([b1.prep, b1.lines, b1.go, b1.save, at.sent]));
   at.read = true; await p.waitForTimeout(11000);
   const c1 = await see(); ok(c1.h === "What Brazil's government says" && !c1.bar && c1.says.length === 2 && c1.says.every(([, u, n]) => /^https:\/\/www\.gov\.br\//.test(u) && !n) && /December 24/.test(c1.text), "what she found shows by itself: each sentence, the government's own words and its page", JSON.stringify(c1.says));
-  ok(c1.go === checked.page && at.sent === 2 && !/inbox|emails it/i.test(c1.all), "and the application is made again with her page in it, promising no email", JSON.stringify([c1.go, at.sent]));
+  ok(c1.go === checked.page && at.sent === 1 && !/inbox|emails it/i.test(c1.all), "and the application has her page in it, with nothing sent twice and no email promised", JSON.stringify([c1.go, at.sent]));
   const [dl] = await Promise.all([p.waitForEvent("download"), p.locator("[data-prep-save]:visible").click()]), kept = readFileSync(await dl.path(), "utf8");
   ok(dl.suggestedFilename() === "placetta-visa-PV-7KQM-R2XN.txt" && /What the government's own pages say:\n- United States passport holders need a visitor visa/.test(kept) && /Surname, as in the passport: LOVELACE/.test(kept), "it is saved as a file the traveler keeps, rule and answers in it", dl.suggestedFilename());
   await go(); await p.waitForTimeout(900);
-  const e1 = await see(); ok(!e1.form && e1.lines === 18 && e1.go === checked.page && e1.says.length === 2 && at.sent === 2, "opened again on the same device, the application is still there and nothing is asked twice", JSON.stringify([e1.form, e1.lines, e1.go, at.sent]));
-  ok(!/Our team confirms the visa itself|a search of those pages/.test(e1.all), "with the rule itself on it, nothing more is promised");
-  // only what it costs, and from a search of those pages: said so, and a person settles the visa itself
-  at.read = false; at.part = true; await p.evaluate(() => localStorage.clear()); await go(); await p.waitForTimeout(700);
-  const h1 = await see(); ok(h1.h === "What Brazil's government says" && h1.says.length === 1 && /Some of it comes from a search of those pages: open each one to confirm\. Our team confirms the visa itself and writes to you by Monday, December 28\./.test(h1.text), "a fee and no rule: the page says our team confirms the visa itself, and by when", h1.text); at.part = false;
-  // she couldn't confirm it: a person reads it, by the day the order names
+  const e1 = await see(); ok(!e1.form && e1.lines === 18 && e1.go === checked.page && e1.says.length === 2 && at.sent === 1, "opened again on the same device, the application is still there and nothing is asked twice", JSON.stringify([e1.form, e1.lines, e1.go, at.sent]));
+  ok(!/your fee comes back in full by itself|a search of those pages/.test(e1.all), "with the rule itself on it, nothing more is promised");
+  // only what it costs, and from a search of those pages: said so, with the day the fee comes back if that's all there is
+  at.read = false; at.part = true; at.trip = null; await p.evaluate(() => localStorage.clear()); await go(); await p.waitForTimeout(700);
+  const h1 = await see(); ok(h1.h === "What Brazil's government says" && h1.says.length === 1 && /Some of it comes from a search of those pages: open each one to confirm\. Those pages don't say whether you need a visa\. If it isn't confirmed by Monday, December 28, your fee comes back in full by itself\./.test(h1.text), "a fee and no rule: the page says so, and by when the fee comes back", h1.text); at.part = false;
+  // she couldn't confirm it: the fee comes back by itself, on the day the order names
   at.read = false; at.team = true; await p.evaluate(() => localStorage.clear()); await go(); await p.waitForTimeout(700); const n = at.asked;
-  const t1 = await see(); ok(t1.h === "Our team is reading this one" && /by Monday, December 28\./.test(t1.text) && !t1.bar && t1.form, "where she couldn't confirm it the page says a person reads it, and by when", t1.text);
+  const t1 = await see(); ok(t1.h === "This rule isn't confirmed yet" && /If it isn't confirmed by Monday, December 28, your fee comes back in full by itself\./.test(t1.text) && !t1.bar && t1.form, "where she couldn't confirm it the page says when the fee comes back", t1.text);
   await p.waitForTimeout(10500); ok(at.asked === n, "and stops asking", String(at.asked - n));
   ok(p.errs.length === 0, "no script error on any of it", p.errs.join(" | "));
   await p.context().close();

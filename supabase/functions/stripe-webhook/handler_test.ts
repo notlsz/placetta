@@ -378,3 +378,15 @@ Deno.test("another shop's checkout on the same Stripe account is no sale of Plac
   for (const m of [{ workspace_id: WS, kind: "pack", credit_usd: "25" }, { kind: "visa" }, { kind: "gift" }, { kind: "service" }, { kind: "store_start" }]) await post({ ...d, visaPaid: async () => {}, servicePaid: async () => {} }, event("checkout.session.completed", { ...mug, id: "cs_" + (m.kind ?? "x"), metadata: m, amount_total: 4900 })).catch(() => null);
   assertEquals(seen.filter((x) => x.startsWith("sold")).length, 5);
 });
+
+Deno.test("a visa's fee sent back in full, or disputed, reaches its order; part of one, and everything else, goes where it went", async () => {
+  const db = fakeDb(), seen: string[] = [], d: Deps = { ...deps(db, { pi_visa: { kind: "visa" }, pi_lic: { workspace_id: WS, kind: "license", charge_id: "c-1" } }), visaRefunded: async (pi, r) => void seen.push(`refunded ${pi} ${r}`), visaDisputed: async (pi) => void seen.push(`disputed ${pi}`) };
+  const ch = { id: "ch_v", object: "charge", amount: 4900, amount_refunded: 4900, refunded: true, payment_intent: "pi_visa", metadata: {}, refunds: { data: [{ id: "re_9" }] } };
+  assertEquals((await post(d, event("charge.refunded", ch))).status, 200);
+  await post(d, event("charge.refunded", { ...ch, amount_refunded: 1000, refunded: false }));
+  await post(d, event("charge.dispute.created", { id: "dp_1", object: "dispute", amount: 4900, payment_intent: "pi_visa", metadata: {} }));
+  await post(d, event("charge.dispute.created", { id: "dp_2", object: "dispute", amount: 14900, payment_intent: "pi_lic", metadata: {} }));
+  assertEquals(seen, ["refunded pi_visa re_9", "disputed pi_visa"]);
+  // the database down while closing it: Stripe is told to send it again
+  assertEquals((await post({ ...d, visaRefunded: async () => { throw new Error("db down"); } }, event("charge.refunded", ch))).status, 500);
+});

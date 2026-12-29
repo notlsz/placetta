@@ -17510,3 +17510,42 @@ numbers to stay between are in `scripts/voice/README.md`.
 **Rules.**
 - What a listener will judge by ear goes to a person's ear as a ten-second sample before the whole of it is recorded.
 - A measure that comes out right for something plainly wrong is measuring something else. Find what the ear goes by and measure that.
+
+## 2026-12-29: a button promised in every visa email wasn't on the page (found by walking an order through)
+
+**What happened.** The email with a prepared visa application says "open this page and one button types these answers into the government's form". The page had no such button from
+December 24 on. No order had been paid yet, so nobody met it.
+
+**Why.** The button's markup was added to the built file, `site/visas-thanks.html`, and not to what builds it (`scripts/seo/build.mjs`). The next build wrote the page again without it. The script that
+fills the button looks for it and does nothing when it isn't there, so nothing failed.
+
+**The fix.** The markup is in the builder, and `test:visa-through` presses the button on the built page.
+
+**Rules.**
+- A page the build makes is changed where the build makes it. After changing one, build, and look at the diff of the built file: it holds your change and nothing else.
+- What an email promises is checked on the page it opens.
+
+## 2026-12-29: a visa paid for at yesterday's price would have been dropped (found before anyone paid)
+
+**What happened.** A Checkout stays open for a day. A visa order was recorded only when the amount matched the price list as it stood when the payment arrived, so a price changed in between made a paid Checkout
+that no order was made of, and nothing said so.
+
+**Why.** The price was checked against the list, to refuse an amount we never asked for, and "we never asked for it" was taken to be the same as "it isn't today's price".
+
+**The fix.** The price a Checkout was opened with travels on it, written with our own key, and is what the payment is held to. A paid visa Checkout that still matches nothing goes on the team's list
+(`visa_order_unmatched`).
+
+**Rules.**
+- A payment is held to the price it was offered at, never to the price of the moment it lands.
+- Code that decides "this isn't ours" about money that has moved tells somebody. Returning null is losing it.
+
+## 2026-12-29: refunds and checks were promised by the page and kept by nobody (visas)
+
+**What happened.** The visas page says the fee comes back if no visa is needed or Odelia can't prepare it, and that "our team" checks what she couldn't. Nothing did either: 92 of the 125 visas on sale could never
+become ready without a person, and a refund was a person's to notice, make and tell.
+
+**Why.** Each part was built and tested up to the point where it handed over to "the team", and the team was a row in a table.
+
+**The fix.** An order ends in ready or refunded by itself (docs/VISAS.md, "From paid to decided"), and the whole of it is run, not its parts (`scripts/visa-through.mjs`).
+
+**Rule.** Every state something can wait in has a clock and an end with nobody in it. "The team does it" is a state without an end unless a named person has said yes to it.

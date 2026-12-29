@@ -906,6 +906,18 @@
     if (foot) io.observe(foot);
   }
 
+  /* The way back to an order paid for on this device (site/visas-thanks.js "remember"): somebody who closed the tab, with
+     no email to open, finds it where they left. The newest one, named by its place; nothing of the traveler is kept. */
+  const mine = document.querySelectorAll("[data-mine]");
+  if (mine.length) {
+    let had = []; try { had = JSON.parse(localStorage.getItem("visaOrders") || "[]").filter(o => o && /^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(o.s) && /^[A-Z]{2,3}$/.test(o.to) && Date.now() - o.t < 200 * 864e5); } catch { /* private window */ }
+    if (had.length) for (const a of mine) {
+      const o = had[0], l = +a.dataset.l, opt = [...document.querySelectorAll("[data-visa]")].filter(c => +c.dataset.l === l).map(c => c.querySelector(`[data-to] option[value="${o.to}"]`))[0]; if (!opt) continue;
+      a.href = "/visas-thanks.html?session_id=" + o.s; a.textContent = ""; const f = new Image(24, 18); f.alt = ""; f.onerror = () => f.remove(); f.src = flagSrc(o.to);
+      const t = document.createElement("span"); t.textContent = l ? `继续你的${opt.textContent}签证订单` : `Continue your ${opt.textContent} visa order`; a.append(f, t); a.hidden = false;
+    }
+  }
+
   if (cards.length) {
     // A link can carry the trip (/visas?to=JP&from=CN, or after a # on our own pages: one address for a search engine). Else most Chinese-language visitors hold a Chinese passport, and
     // an English browser names its country: the search opens on that passport, and one tap changes it. The example the

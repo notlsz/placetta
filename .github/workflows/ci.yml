@@ -462,6 +462,33 @@ jobs:
       # website runs this one too (scripts/ci-local.mjs)
       - name: Every way in ends on the visitor's plan and its pay page
         run: PLAYWRIGHT=$PWD/worker/filer/node_modules/playwright-core/index.mjs node scripts/buy-walk.mjs
+  # A visa order, whole: paid, prepared, sent, decided, and every way it goes wrong (paid twice, a lost webhook, a bank's
+  # transfer that fails, a rule nobody could confirm, a refusal, the mail off), on the real page, function, webhook and
+  # database, with only Stripe, the mail and the government's site played (scripts/visa-through.mjs). Called by its file,
+  # as pay-walk is: it needs Postgres and a browser together. A picture of every state is kept for three days
+  visas:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17.11
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env: { PGHOST: localhost, PGPORT: "5432", PGUSER: postgres, PGPASSWORD: postgres }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run beam && npm run site:check
+      - name: A browser (the filer's Playwright)
+        run: npm ci --prefix worker/filer && cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: A visa order, from the payment to the decision
+        run: SHOTS=visa-shots PLAYWRIGHT=$PWD/worker/filer/node_modules/playwright-core/index.mjs node scripts/visa-through.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with: { name: visa-shots, path: visa-shots, retention-days: 3, if-no-files-found: ignore }
   # docs/soc2/policies/secure-development.md and vulnerability-management.md
   security:
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}

@@ -5,8 +5,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { client, webhookSecret } from "../_shared/stripe_catalog.ts";
 import { configStore, stripeDb } from "../_shared/stripe_db.ts";
 import { handle } from "./handler.ts";
-import { visaFromSession, type Data } from "../visa/order.ts";
-import { recordVisa } from "../visa/record.ts";
+import type { Data } from "../visa/order.ts";
+import { visaHooks } from "../visa/hooks.ts";
 import { serviceFromSession } from "../service/order.ts";
 import { recordService } from "../service/record.ts";
 import { startFromSession } from "../buy/logic.ts";
@@ -46,8 +46,8 @@ Deno.serve((req) => handle(req, {
   } },
   env,
   secret: () => webhookSecret(env, configStore(admin)),
-  // a paid visa order from /visas: recorded once, with its task and its two emails (../visa/record.ts)
-  visaPaid: async (o) => { const v = visaFromSession(o); if (v) await recordVisa(admin, env, v, visaData as unknown as Data); },
+  // a paid visa order from /visas, its fee sent back, or its payment disputed (../visa/hooks.ts)
+  ...visaHooks(admin, env, visaData as unknown as Data, () => client(env)),
   // a paid one-click service: the same way (../service/record.ts)
   servicePaid: async (o) => { const v = serviceFromSession(o); if (v) await recordService(admin, env, v); },
   // the store plan paid on /start: kept once, with the payer's email and the team's task (../buy/record.ts)

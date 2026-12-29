@@ -406,6 +406,8 @@ an Odelia job.
 write to ask. Prepare it on the government's own form. Mark it with `visa_order_set(ref, 'preparing' | 'ready' | 'refunded')`.
 If it can't be prepared, or no visa is needed, refund the fee in Stripe and mark it refunded.
 
+(Since 2026-12-29 no order waits for this: "From paid to decided", below.)
+
 **Not live until** the migration `20261217110000_visa_orders.sql` is applied and main deploys the `visa` function. Until
 the migration is applied, the function refuses to open Checkout ("Visa orders aren't open yet. Nothing was charged."),
 so no one can pay for an order that can't be recorded.
@@ -853,3 +855,46 @@ page had the old one. **Next:** `npm run proof:read` on the eight; Costa Rica's 
 States', not read word for word); North Macedonia, Kosovo and Bosnia, which take a Schengen visa for 15 days and whose sentence we
 haven't got; Colombia (Resolution 5488 of 2022); the places that give a visa on arrival or online to somebody with one of these
 (the Emirates, Turkey, Egypt, Oman), which turn mint and not green.
+
+## From paid to decided (2026-12-29)
+
+The founder: "make visa work as intended, payments and what happens afterwards completely automated." A paid order now ends in
+one of two places with nobody in it: the application is ready, sent by the traveler and decided, or the whole fee has gone back.
+
+| State | What moves it on | What the traveler has |
+|---|---|---|
+| `paid` | the trip, given on the order's page | the page, one email, a reminder after an hour and after a day |
+| `preparing` | nothing left to settle | what has to be settled, and the one or two buttons that settle it |
+| `ready` | "I've sent it" | the application, the button that types it, the letter for an embassy, two reminders |
+| `submitted` | "It's approved" or "It was refused" | the date and the number they were given, and a question every week or so |
+| `approved` | the trip | what to check, the arrival card, the calendar file, one email before the flight |
+| `refused` | "Fix my answers and send again" | their answers, and nothing more to pay |
+| `refunded` | | why, in the page's and the email's same words |
+
+**Settled on the page, not by a team** (`Prepared.blocks`, src/visas/prepare.ts). A line nobody gave holds nothing up: it is said
+beside it, with a button that opens the form there. Three things do hold an order: a reason for going that this visa isn't known
+to cover (change it, or the fee back), a passport that ends before the trip does, and a rule no government page has confirmed. A
+visa with no online form is ready too: the answers, the government's page, and a cover letter whose passport number and signature
+are left blank. Answers can be corrected until they are sent; the application is made and mailed again.
+
+**The fee goes back by itself** (`visa_order_owed`, `visa_refund_start`; supabase/functions/visa/refund.ts), only where the page
+has always said it does: no visa is needed after all (at once), the rule couldn't be confirmed or the application couldn't be
+prepared by its day (when that day is over everywhere on earth). Two more are the traveler's to press: the same trip paid for
+twice, and a purpose this visa may not cover. One refund an order: the database remembers it was asked for before Stripe is
+asked, Stripe gets a key of the order's own, and an answer that got lost is asked for again every five minutes. After three
+refusals `people_waiting()` names it. `VISA_REFUNDS=off` in the function's settings stops them all.
+
+**What Stripe says reaches the order** (supabase/functions/visa/hooks.ts): a refund made by hand closes it and tells the traveler; a
+bank's dispute (`charge.dispute.created`) holds it, stops the emails and names it for a person; a payment that matches no order is
+on the team's list. An order is recorded at the price its Checkout was opened with, whatever the price list says since.
+
+**Still a person's.** A rule Odelia couldn't read in three tries (a person may answer before the day; if nobody does, the fee goes
+back), a dispute, a payment that matches nothing, a refund Stripe keeps refusing, and confirming a nonprofit's rate.
+
+**Still the traveler's, and why.** The passport number and the declaration (theirs to state), the government's fee (paid to it), its
+robot check, and pressing send: the portals' terms on applying for somebody else haven't been read, and the page promises it.
+
+**The mail.** Every letter waits until a mail key is set (`RESEND_API_KEY`, Supabase, Edge Functions, Secrets). Until then the page
+carries the whole order and says to keep its link, and /visas shows the way back on the same device.
+
+`npm run test:visa-through` runs all of it on the real page, function, webhook and database (scripts/visa-through.mjs).

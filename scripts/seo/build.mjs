@@ -1146,6 +1146,7 @@ const visaBody = l => {
 <p class="vz-eye">${v.eye}</p>
 <h1>${v.h1}</h1>
 <p class="vz-lead">${v.lead}</p>
+<a class="vz-mine" data-mine data-l="${i}" href="/visas" hidden></a>
 </div>
 <div class="gv-w">
 <div class="vz-sky" id="${id("check")}" data-visa data-l="${i}" data-example="${v.example.to}"${v.example.from ? ` data-example-from="${v.example.from}"` : ""} style="--vz-ink:url(#${id("vz-ink")})">
@@ -1412,17 +1413,27 @@ const visaThanks = l => {
   const zh = l === "zh";
   return `<div class="vt" data-visa-thanks data-l="${zh ? 1 : 0}" data-wait="${zh ? "正在确认付款" : "Confirming your payment"}" data-none="${zh ? "还没找到这笔订单。如果你已付款，请稍后刷新本页，或写信至 support@placetta.com。" : "We can't find this order yet. If you paid, refresh in a minute, or write to support@placetta.com."}">
 <p class="vt-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
-<header class="vt-head"><h1>${zh ? "你的签证订单已确认" : "Your visa order is confirmed"}</h1>
+<header class="vt-head"><h1 data-h1>${zh ? "你的签证订单已确认" : "Your visa order is confirmed"}</h1>
 <p class="vt-lead" data-status role="status">${zh ? "正在确认付款" : "Confirming your payment"}</p>
-<p class="vt-lead" data-going hidden>${zh ? "你要去<span data-to></span>了。" : "You're going to <span data-to></span>."}</p></header>
+<p class="vt-lead" data-going hidden>${zh ? "你要去<span data-to></span>了。" : "You're going to <span data-to></span>."}</p>
+<a class="vt-main" data-pay-go href="/visas" hidden></a></header>
 <article class="vt-order" hidden>
 <p class="vt-art" data-art data-tiles="${VISA_TILES.map(t => t.join(":")).join(",")}"><img data-pic alt="" width="168" height="168" hidden><img data-bigflag alt="" width="132" height="99" hidden></p>
 <div class="vt-title"><p><b data-what></b><small><span data-from></span>${zh ? "，由 Odelia 准备" : ", prepared by Odelia"}</small></p><img data-flag alt="" width="56" height="56" hidden></div>
 <div class="vt-days"><p><b data-due></b><small>${zh ? "备好日期" : "Ready by"}</small></p><i aria-hidden="true"></i><p><b data-tier></b><small data-tier-n></small></p></div>
-<a class="vt-main" href="#trip">${zh ? "填写行程，开始办理" : "Add your trip details"}</a>
+<ol class="vt-way" data-way aria-label="${zh ? "进度" : "Where it stands"}">${[["paid", "Paid", "已付款"], ["ready", "Prepared", "已备好"], ["submitted", "Sent", "已提交"], ["decided", "Decided", "有结果"]].map(([k, en, z]) => `<li data-k="${k}">${zh ? z : en}</li>`).join("")}</ol>
+<a class="vt-main" data-top href="#trip">${zh ? "填写行程，开始办理" : "Add your trip details"}</a>
 <dl class="vt-rows"><div><dt>${zh ? "已付（美元）" : "Amount (USD)"}</dt><dd data-paid></dd></div><div><dt>${zh ? "订单号" : "Order code"}</dt><dd data-ref></dd></div></dl>
 <a class="vt-alt" data-mail href="mailto:support@placetta.com">${zh ? "关于这笔订单联系我们" : "Ask about this order"}</a>
 </article>
+<section class="vt-now" data-now hidden aria-live="polite">
+<h2 class="vt-h2" data-now-h></h2>
+<p class="vt-note" data-now-p></p>
+<ul class="vt-have" data-now-list hidden></ul>
+<div class="vt-two" data-now-acts></div>
+<p class="vt-err" data-now-err role="alert" hidden></p>
+<button type="button" class="vt-link" data-now-undo hidden></button>
+</section>
 <section class="vt-check" data-check hidden aria-live="polite">
 <h2 class="vt-h2" data-check-h></h2>
 <p class="vt-note" data-check-p></p>
@@ -1430,8 +1441,8 @@ const visaThanks = l => {
 <ul class="vt-said" data-check-list></ul>
 </section>
 <form class="vt-form" id="trip" data-trip-form hidden novalidate>
-<h2 class="vt-h2">${zh ? "告诉我们你的行程" : "Tell us your trip"}</h2>
-<p class="vt-note">${zh ? "一分钟。发送后 Odelia 当场在本页备好申请，无需注册。我们从不索要护照号码。" : "One minute. Odelia prepares your application right here the moment you send it. No account, and never your passport number."}</p>
+<h2 class="vt-h2" data-form-h>${zh ? "告诉我们你的行程" : "Tell us your trip"}</h2>
+<p class="vt-note" data-form-p>${zh ? "一分钟。发送后 Odelia 当场在本页备好申请，无需注册。我们从不索要护照号码。" : "One minute. Odelia prepares your application right here the moment you send it. No account, and never your passport number."}</p>
 <fieldset class="vt-grp"><legend>${zh ? "与护照一致" : "As on your passport"}</legend>
 <label class="vt-f"><span>${zh ? "姓" : "Surname"}</span><input placeholder=" " name="surname" autocomplete="family-name" required maxlength="60"></label>
 <label class="vt-f"><span>${zh ? "名" : "Given names"}</span><input placeholder=" " name="given" autocomplete="given-name" required maxlength="80"></label>
@@ -1457,32 +1468,58 @@ const visaThanks = l => {
 </div>
 </details>
 <p class="vt-err" data-trip-err role="alert" hidden></p>
-<button class="vt-go" type="submit">${zh ? "备好我的申请" : "Prepare my application"}</button>
+<button class="vt-go" type="submit" data-form-go>${zh ? "备好我的申请" : "Prepare my application"}</button>
+<button type="button" class="vt-link" data-form-back hidden>${zh ? "不改了" : "Keep it as it was"}</button>
 </form>
-<p class="vt-lead" data-trip-done role="status" hidden>${zh ? "收到了。Odelia 已开始准备，备好后会写信给你。" : "Got it. Odelia is preparing it now, and writes to you when it's ready."}</p>
+<p class="vt-lead" data-trip-done role="status" hidden>${zh ? "收到了。Odelia 正在准备，备好后会显示在本页。" : "Got it. Odelia is preparing it now, and it shows on this page when it's ready."}</p>
 <section class="vt-prep" data-prep hidden aria-labelledby="vt-prep-h">
 <h2 class="vt-h2" id="vt-prep-h">${zh ? "你的申请已备好" : "Your application is ready to send"}</h2>
-<p class="vt-note" data-prep-lead>${zh ? "每一项都已按政府表格的顺序填好。复制到官方表格，亲自填写护照号码，确认声明，并在那里付费。" : "Every line is answered, in the order the government's form asks. Copy them into its form, type your passport number yourself, accept the declaration, and pay there."}</p>
+<p class="vt-note" data-prep-lead role="status">${zh ? "每一项都已按政府表格的顺序填好。复制到官方表格，亲自填写护照号码，确认声明，并在那里付费。" : "Every line is answered, in the order the government's form asks. Copy them into its form, type your passport number yourself, accept the declaration, and pay there."}</p>
 <p class="vt-warn" data-prep-warn role="alert" hidden></p>
 <a class="vt-main" data-prep-go href="#" target="_blank" rel="noopener">${zh ? "打开政府官方表格" : "Open the government's form"}</a>
+<p class="vt-note" data-prep-down role="status" hidden>${zh ? "政府网站目前没有响应，问题出在对方。你的答案会一直保留在这里，请稍后再试。" : "The government's site isn't answering right now. That's on its side: your answers stay here, so try it again later."}</p>
+<div class="vt-type" data-prep-fill hidden>
+<h3>${zh ? "不用逐项复制，一个按钮全部填好" : "Don't copy. Let one button type it."}</h3>
+<p>${zh ? "把这个按钮拖到书签栏，打开政府的表格，在那里点一下。它会把你的答案填进对应的栏目。护照号码由你填写，核对后由你提交。" : "Drag this button to your bookmarks bar, open the government's form, and press it there. It types your answers into the form's own lines. You add your passport number, read it through and send it."}</p>
+<a class="vt-grab" data-prep-grab href="#">${zh ? "填写我的签证表格" : "Fill my visa form"}</a>
+<p data-prep-bar>${zh ? "没有书签栏？按 Ctrl+Shift+B，Mac 上按 Command+Shift+B。" : "No bookmarks bar? Press Ctrl+Shift+B. On a Mac, Command+Shift+B."}</p>
+</div>
+<p class="vt-note" data-prep-phone hidden>${zh ? "在电脑上，一个按钮就能把这些答案全部填进政府的表格。请在电脑上打开本页。" : "On a computer, one button types all of this into the government's form for you. Open this page there."}</p>
+<div class="vt-ans-h"><h3 class="vt-h3">${zh ? "你的答案" : "Your answers"}</h3><button type="button" class="vt-link" data-prep-edit>${zh ? "修改" : "Change"}</button></div>
 <dl class="vt-ans" data-prep-lines></dl>
+<section class="vt-letter" data-letter hidden>
+<h3 class="vt-h3">${zh ? "说明信" : "Your cover letter"}</h3>
+<p class="vt-note">${zh ? "填写空白处，核对后亲笔签名。如果该国政府要求其他语言，请先翻译。" : "Fill in the blanks, read it through and sign it. If that government asks for another language, translate it first."}</p>
+<pre data-letter-t translate="no" data-no-hant lang="en"></pre>
+<button type="button" class="vt-alt" data-letter-copy>${zh ? "复制说明信" : "Copy the letter"}</button>
+</section>
+<div data-prep-todo>
 <h3 class="vt-h3">${zh ? "准备好" : "Have at hand"}</h3>
 <ul class="vt-have" data-prep-attach></ul>
 <h3 class="vt-h3">${zh ? "步骤" : "Steps"}</h3>
 <ol class="vt-steps" data-prep-steps></ol>
+</div>
+<section class="vt-sent" data-sent hidden aria-labelledby="${zh ? "vt-sent-zh" : "vt-sent-en"}">
+<h3 id="${zh ? "vt-sent-zh" : "vt-sent-en"}">${zh ? "提交了吗？" : "Sent it?"}</h3>
+<p>${zh ? "告诉 Odelia，她会记下日期和编号，并告诉你接下来做什么。" : "Tell Odelia. She keeps the date and the number here, and shows you what comes next."}</p>
+<label class="vt-f"><span>${zh ? "申请编号（选填，不是护照号码）" : "Application number, if you got one"}</span><input placeholder=" " data-sent-ref maxlength="60" autocomplete="off" spellcheck="false"></label>
+<button type="button" class="vt-go" data-sent-go>${zh ? "我已提交" : "I've sent it"}</button>
+<p class="vt-err" data-sent-err role="alert" hidden></p>
+</section>
 <button type="button" class="vt-alt vt-save" data-prep-save hidden>${zh ? "保存一份" : "Save a copy"}</button>
 <p class="vt-note" data-prep-keep></p>
 </section>
 <section class="vt-next">
-<div class="vt-sec"><h2>${zh ? "Odelia 负责准备" : "Odelia is preparing it"}</h2><p>${zh ? "她用你的资料填写该国政府的官方表格，并对照官方页面核对每一行。" : "She fills the government's own form from your details, and checks every line against its official page."}</p></div>
-<div class="vt-sec"><h2>${zh ? "接下来会怎样" : "Know what to expect"}</h2><p>${zh ? "备好日期前，你会拿到全部材料，以及在官方网站提交的每一步。如果 Odelia 无法准备，服务费全额退还。" : "By the ready date you have everything, with each step to submit it on the government's own site. If Odelia can't prepare it, every dollar comes back."}</p></div>
+<div class="vt-sec" data-link hidden><h2>${zh ? "随时回来" : "Come back any time"}</h2><p data-link-p>${zh ? "这个链接就是你的订单，在任何设备上都能打开。请不要发给别人。" : "This page's link is your order, on any device. Keep it to yourself."}</p><button type="button" class="vt-alt" data-link-copy>${zh ? "复制链接" : "Copy the link"}</button></div>
+<div class="vt-sec" data-before><h2>${zh ? "Odelia 负责准备" : "Odelia is preparing it"}</h2><p>${zh ? "她用你的资料填写该国政府的官方表格，并对照官方页面核对每一行。" : "She fills the government's own form from your details, and checks every line against its official page."}</p></div>
+<div class="vt-sec" data-before><h2>${zh ? "接下来会怎样" : "Know what to expect"}</h2><p>${zh ? "备好日期前，你会拿到全部材料，以及在官方网站提交的每一步。如果 Odelia 无法准备，服务费全额退还。" : "By the ready date you have everything, with each step to submit it on the government's own site. If Odelia can't prepare it, every dollar comes back."}</p></div>
 <div class="vt-sec" data-with hidden><h2>${zh ? "有人和你一起去吗？" : "Is anyone coming with you?"}</h2><p data-with-p></p><button type="button" class="vt-alt" data-with-send>${zh ? "发给同行的人" : "Send them the trip"}</button></div>
 <div class="vt-sec"><h2>${zh ? "客户支持" : "Customer support"}</h2><p class="vt-links"><a href="/help/">${zh ? "访问帮助中心" : "Visit Help Center"}</a><a data-mail href="mailto:support@placetta.com">${zh ? "联系快哉" : "Contact Placetta"}</a></p></div>
 </section>
 </div>`;
 };
 infoPage({ file: "site/visas-thanks.html", path: "/visas-thanks.html", title: "Your visa order", titleZh: "你的签证订单", type: "WebPage", wide: true,
-  desc: "Your Placetta visa order: its number, the day it is ready, and what Odelia and the team do next, step by step.",
+  desc: "Your Placetta visa order: its number, the day it is ready, and what comes next, step by step, until the government decides.",
   headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<script src="/visas-thanks.js" defer></script>\n`,
   en: visaThanks("en"), zh: visaThanks("zh") });
 put("site/visas-thanks.html", out.get("site/visas-thanks.html").replace('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">', '<meta name="robots" content="noindex">'));

@@ -146,20 +146,31 @@ export function orderRef(rand: (n: number) => Uint8Array = (n) => crypto.getRand
 
 export type PaidVisa = { session: string; cents: number; route: string; to: string; from: string; tier: VisaTier; travel: string | null; email: string | null; lang: "en" | "zh"; ngo?: string | null };
 /** A paid visa Checkout, as the row the database keeps; null when it isn't one, isn't paid, or doesn't match its price. */
-export function visaFromSession(s: { id?: unknown; payment_status?: unknown; amount_total?: unknown; currency?: unknown; metadata?: Record<string, unknown> | null; customer_details?: { email?: unknown } | null; customer_email?: unknown }): PaidVisa | null {
+export function visaFromSession(s: { id?: unknown; payment_status?: unknown; amount_total?: unknown; currency?: unknown; currency_conversion?: unknown; metadata?: Record<string, unknown> | null; customer_details?: { email?: unknown } | null; customer_email?: unknown }): PaidVisa | null {
   const m = s.metadata ?? {};
   const tier = visaTier(m.tier);
   if (m.kind !== "visa" || s.payment_status !== "paid" || typeof s.id !== "string" || !tier) return null;
-  const cents = Number(s.amount_total);
-  // the price of its kind and destination (src/visas/sell.ts); a Checkout from before per-destination prices has no
-  // kind and was the one price of its speed
+  // paid in the traveler's own currency (Stripe's Adaptive Pricing): the dollars it was made from
+  const conv = s.currency_conversion as { source_currency?: unknown; amount_total?: unknown } | null | undefined, local = String(s.currency ?? "").toLowerCase() !== "usd" && conv?.source_currency === "usd";
+  const cents = Number(local ? conv!.amount_total : s.amount_total), currency = local ? "usd" : String(s.currency ?? "").toLowerCase();
+  // the price this function put on the Checkout when it made it (metadata only our own key can write): a price list that
+  // changed while the page was open must not lose a payment (docs/LESSONS.md, 2026-12-29). One from before that has
+  // none: the price of its kind and destination, or the one price of its speed
+  const quoted = /^[1-9]\d{0,3}$/.test(String(m.usd ?? "")) ? Number(m.usd) : 0;
   const kind = m.price_kind === undefined ? null : visaKindOf(m.price_kind);
   const list = m.price_kind === undefined ? VISA_TIERS[tier].usd : kind ? visaPrice(kind, tier, String(m.to ?? "").toUpperCase()) : 0;
-  const ngo = typeof m.ngo === "string" && m.ngo.trim() ? m.ngo.trim().slice(0, 120) : null, due = ngo && list ? ngoPrice(list) : list;
-  if (!due || cents !== due * 100 || String(s.currency ?? "").toLowerCase() !== "usd") return null;
+  const ngo = typeof m.ngo === "string" && m.ngo.trim() ? m.ngo.trim().slice(0, 120) : null, due = quoted || (ngo && list ? ngoPrice(list) : list);
+  if (!due || due > 1000 || cents !== due * 100 || currency !== "usd") return null;
   const email = typeof s.customer_details?.email === "string" ? s.customer_details.email : typeof s.customer_email === "string" ? s.customer_email : null;
   return { session: s.id, cents, route: String(m.route ?? ""), to: String(m.to ?? ""), from: String(m.from ?? ""), tier,
     travel: /^\d{4}-\d{2}-\d{2}$/.test(String(m.travel ?? "")) ? String(m.travel) : null, email, lang: m.lang === "zh" ? "zh" : "en", ...(ngo ? { ngo } : {}) };
+}
+
+/** A Checkout that says it is a visa and is paid, and still makes no order (no speed, another amount): money nobody may
+ *  lose sight of. What the team needs to find it, nothing of the traveler. */
+export function unmatchedVisa(s: Parameters<typeof visaFromSession>[0]): { session: string; detail: Record<string, unknown> } | null {
+  if (s.metadata?.kind !== "visa" || s.payment_status !== "paid" || typeof s.id !== "string" || visaFromSession(s)) return null;
+  return { session: s.id, detail: { cents: Number(s.amount_total) || 0, currency: String(s.currency ?? ""), to: String(s.metadata.to ?? "").slice(0, 3), route: String(s.metadata.route ?? "").slice(0, 80) } };
 }
 
 /** The thank-you page of an order, where the trip is given: the address Stripe brought the traveler to. */
@@ -173,10 +184,10 @@ export function visaEmails(v: PaidVisa, ref: string, names: { route: string; pla
   while (left > 0) { due.setUTCDate(due.getUTCDate() + 1); if (due.getUTCDay() % 6 !== 0) left--; }
   const dueDay = due.toISOString().slice(0, 10), usd = `$${(v.cents / 100).toLocaleString("en-US")}`;
   const traveler = v.lang === "zh"
-    ? { subject: `你的${names.place}签证订单 ${ref}`, text: `已收到你的订单 ${ref}：${names.route}，${t.name.zh}，${usd}。\n\n${v.route === "check" ? "Odelia 正在查阅政府针对你护照的官方规定。" : ""}${dueDay} 前，你会拿到申请所需的一切，使用政府官方表格，并附上在官方网站提交的每一步。${v.route === "check" ? "一个工作日内，团队会写信向你了解表格所需的行程信息。" : `如果还没有填写行程，只需一分钟，Odelia 收到后立即准备：\n\n${tripAt(v.session)}\n\n`}我们从不索要护照号码：护照号码由你自己在政府网站填写。\n\n政府收费直接付给政府。如果 Odelia 无法准备，服务费全额退还。\n\n直接回复本邮件即可联系我们。` }
-    : { subject: `Your ${names.place} visa order ${ref}`, text: `We have your order ${ref}: ${names.route}, ${t.name.en}, ${usd}.\n\n${v.route === "check" ? "Odelia is reading the government's own rule for your passport now. " : ""}By ${dueDay} you'll have everything the application needs, on the government's own form, with each step to submit it there. ${v.route === "check" ? "Within one business day the team writes to you for the trip details that form asks for. " : `If you haven't given your trip yet, it takes a minute, and Odelia prepares the application the moment you send it:\n\n${tripAt(v.session)}\n\n`}Never your passport number: you type that on the government's site yourself.\n\nThe government's fee is paid to the government. If Odelia can't prepare it, your fee comes back in full.\n\nReply to this email to reach us.` };
+    ? { subject: `你的${names.place}签证订单 ${ref}`, text: `已收到你的订单 ${ref}：${names.route}，${t.name.zh}，${usd}。\n\n${v.route === "check" ? "Odelia 正在查阅政府针对你护照的官方规定。" : ""}${dueDay} 前，你会拿到申请所需的一切，使用政府官方表格，并附上在官方网站提交的每一步。${`如果还没有填写行程，只需一分钟${v.route === "check" ? "" : "，Odelia 收到后立即准备"}：\n\n${tripAt(v.session)}\n\n这个链接也是你的订单页面：以后随时可以在那里查看进度。\n\n`}我们从不索要护照号码：护照号码由你自己在政府网站填写。\n\n政府收费直接付给政府。如果 Odelia 无法准备，服务费全额退还。\n\n直接回复本邮件即可联系我们。` }
+    : { subject: `Your ${names.place} visa order ${ref}`, text: `We have your order ${ref}: ${names.route}, ${t.name.en}, ${usd}.\n\n${v.route === "check" ? "Odelia is reading the government's own rule for your passport now. " : ""}By ${dueDay} you'll have everything the application needs, on the government's own form, with each step to submit it there. ${`If you haven't given your trip yet, it takes a minute${v.route === "check" ? "" : ", and Odelia prepares the application the moment you send it"}:\n\n${tripAt(v.session)}\n\nThat link is your order's own page: come back to it any time to see where it stands.\n\n`}Never your passport number: you type that on the government's site yourself.\n\nThe government's fee is paid to the government. If Odelia can't prepare it, your fee comes back in full.\n\nReply to this email to reach us.` };
   const team = { subject: `Paid visa order ${ref}: ${names.place}, ${t.name.en}, due ${dueDay}`,
-    text: `${ref}\n${names.route}\nPassport: ${names.passport} (${v.from})\nTo: ${names.place} (${v.to})\nTier: ${t.name.en}, ${usd}, due ${dueDay}\n${v.ngo ? `Nonprofit rate: confirm ${v.ngo} employs the traveler before preparing; refund in full if not.\n` : ""}Travel: ${v.travel ?? "not given"}\nTraveler: ${v.email ?? "no email"} (${v.lang})\nStripe Checkout: ${v.session}\n\nPrepare it on the government's own form (docs/VISAS.md, "Paid orders"). If it can't be prepared, refund the fee in Stripe and mark it refunded.` };
+    text: `${ref}\n${names.route}\nPassport: ${names.passport} (${v.from})\nTo: ${names.place} (${v.to})\nTier: ${t.name.en}, ${usd}, due ${dueDay}\n${v.ngo ? `Nonprofit rate: confirm ${v.ngo} employs the traveler before preparing; refund in full if not.\n` : ""}Travel: ${v.travel ?? "not given"}\nTraveler: ${v.email ?? "no email"} (${v.lang})\nStripe Checkout: ${v.session}\n\nOdelia prepares it when the trip is in. If she can't by its day, the fee goes back by itself.` };
   return { traveler, team, due: dueDay };
 }
 
@@ -224,7 +235,7 @@ export function preparedFor(o: { route: string; to: string; from: string; checke
     if (!pass || !name) return null;
     const checked = checkedOf(o.checked), f = checked?.facts[0], known = data.need ? govSays(data.need, o.from, o.to)?.url ?? (place ? answerFor(place, o.from, data.need).r0?.url : undefined) : undefined;
     return prepareVisa({ route: { name: [`Visa for ${name[0]}`, `${name[1]}签证`], url: checked?.page ?? known ?? "", agency: f ? [f.agency_en, f.agency_zh] : ["", ""] },
-      passport: [pass[1], pass[2]], email, trip, card: arrivalCard(o.to, o.from), checked });
+      passport: [pass[1], pass[2]], email, trip, card: arrivalCard(o.to, o.from), checked, unread: !checked });
   }
   const route = place?.routes.find((r) => r.id === o.route);
   if (!route || !pass) return null;

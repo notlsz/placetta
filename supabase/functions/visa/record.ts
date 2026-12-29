@@ -25,3 +25,10 @@ export async function recordVisa(db: Rpc, env: (k: string) => string | undefined
   if (hook) await f(hook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: m.team.subject + "\n" + m.team.text }) }).catch(() => null);
   return r.ref;
 }
+
+/** A paid visa Checkout that makes no order (order.ts unmatchedVisa): on the team's list once, so no payment is dropped. */
+export async function unmatched(db: Rpc, u: { session: string; detail: Record<string, unknown> }): Promise<void> {
+  console.error("visa: a paid checkout matches no order", u.session.slice(0, 16));
+  const { error } = await db.rpc("visa_order_unmatched", { p_session: u.session, p_detail: u.detail });
+  if (error) throw new Error(`visa_order_unmatched: ${error.message}`);
+}

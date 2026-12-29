@@ -7,7 +7,8 @@
 //                                         plan, status, period, stores paid for (Odelia's allowance), unless an event
 //                                         created later was already applied (Stripe doesn't deliver in order)
 //   invoice.payment_failed / invoice.paid the dunning notice, and clearing it
-//   charge.refunded                       a license charge let go, a pack's credit taken back
+//   charge.refunded                       a license charge let go, a pack's credit taken back, a visa order closed
+//   charge.dispute.created                a visa order whose payment a bank took back: held, and a person told
 //   checkout.session.async_payment_succeeded / _failed
 //                                         a delayed method (a bank debit) cleared: fulfilled now; or failed: nothing
 //   checkout.session.expired              someone opened Stripe's page and didn't pay: counted, nothing else
@@ -35,6 +36,9 @@ export type Deps = {
   secret: () => Promise<string | undefined>;
   /** a paid visa order (kind "visa"): recorded, with the team's task and the two emails (../visa/record.ts) */
   visaPaid?: (o: Obj) => Promise<void>;
+  /** a visa order's payment sent back in full, or disputed: the payment is named, never the order (../visa/refund.ts sessionOf) */
+  visaRefunded?: (paymentIntent: string, refund: string | null) => Promise<void>;
+  visaDisputed?: (paymentIntent: string) => Promise<void>;
   /** a paid one-click service (kind "service"): the same, for src/services/sell.ts (../service/record.ts) */
   servicePaid?: (o: Obj) => Promise<void>;
   /** a store plan paid on /start before there is an account (kind "store_start"): kept once for its buyer to open (../buy/record.ts) */
@@ -68,7 +72,7 @@ export async function sign(raw: string, secret: string, t: number): Promise<stri
 export { verified };
 
 export const HANDLED = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "checkout.session.expired",
-  "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "invoice.paid", "invoice.payment_failed", "charge.refunded",
+  "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "invoice.paid", "invoice.payment_failed", "charge.refunded", "charge.dispute.created",
   "issuing_authorization.created", "issuing_transaction.created"]);
 
 export async function handle(req: Request, d: Deps): Promise<Response> {
@@ -124,7 +128,15 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
     } else if (event.type.startsWith("checkout.session.")) await applyCheckoutSession(d.db, o, event.type);
     else if (event.type.startsWith("customer.subscription.")) await applySubscription(d.db, o, event.type, createdAt, d.env);
     else if (event.type.startsWith("invoice.")) await applyInvoice(d.db, o, event.type, createdAt);
-    else if (event.type === "charge.refunded") await applyRefund(d.db, o, d.paymentIntentMeta);
+    else if (event.type === "charge.refunded" || event.type === "charge.dispute.created") {
+      // the payment behind it says what it paid for: a visa order has no workspace, everything else is stripe_apply's
+      const pi = typeof o.payment_intent === "string" ? o.payment_intent : o.payment_intent?.id, own = event.type === "charge.refunded" ? o.metadata?.kind : undefined;
+      const kind = own ?? (typeof pi === "string" && pi ? (await d.paymentIntentMeta(pi))?.kind : undefined);
+      if (kind === "visa" && pi) {
+        if (event.type === "charge.dispute.created") await d.visaDisputed?.(pi);
+        else if (o.refunded === true || (Number(o.amount_refunded) > 0 && Number(o.amount_refunded) >= Number(o.amount))) await d.visaRefunded?.(pi, o.refunds?.data?.[0]?.id ?? null);
+      } else if (event.type === "charge.refunded") await applyRefund(d.db, o, d.paymentIntentMeta);
+    }
     else if (event.type === "issuing_authorization.created") { if (o.approved === true) await d.issuing!.authorized?.(o); }
     else if (event.type === "issuing_transaction.created") {
       if (d.issuing!.settled) await d.issuing!.settled(o);

@@ -55,6 +55,7 @@ const CMD = {
 // above to ci.yml, so a new one is decided on, never missed
 const NOT_HERE = {
   "scripts/pay-walk.mjs": "Postgres, Deno and a browser together",
+  "scripts/visa-through.mjs": "Postgres and a browser together",
   "scripts/tenancy/run.ts": "Postgres and Deno together", "scripts/e2e/team.ts": "the same", "scripts/e2e/run.ts": "the same", "scripts/e2e/cpu.ts": "the same, and it holds nothing up in CI either",
   "scripts/restore-selftest.sh": "a backup and its restore: by hand when a migration makes something outside the public schema",
 };
