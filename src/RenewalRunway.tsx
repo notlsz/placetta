@@ -39,7 +39,7 @@ export function RenewalRunway() {
               <span className="tl-act">
                 <em className={"in" + (x.days <= 7 ? " hot" : "")}>{x.days < 0 ? (zh ? `已过期 ${-x.days} 天` : `${-x.days} day${x.days === -1 ? "" : "s"} ago`) : fmtIn(x.days, lang)}</em>
                 {x.app ? <button type="button" className="pill quiet sm" onClick={() => openApp(x.app!)}>{zh ? "打开" : "Open"}</button>
-                  : x.kind === "license" && x.days <= 60 ? <button type="button" className="pill quiet sm" disabled={busy} onClick={() => ask(b(B(`Start the renewal of the ${x.name.en}${x.holder ? ` for ${x.holder.en}` : ""}, which expires ${x.date}.`, `开始续办${x.holder ? x.holder.zh + "的" : ""}${x.name.zh}，${x.date} 到期。`)))}>{zh ? "开始续办" : "Start it"}</button> : null}
+                  : x.kind === "license" && x.days <= 60 && !x.held ? <button type="button" className="pill quiet sm" disabled={busy} onClick={() => ask(b(B(`Start the renewal of the ${x.name.en}${x.holder ? ` for ${x.holder.en}` : ""}, which expires ${x.date}.`, `开始续办${x.holder ? x.holder.zh + "的" : ""}${x.name.zh}，${x.date} 到期。`)))}>{zh ? "开始续办" : "Start it"}</button> : null}
               </span>
             </li>
           );

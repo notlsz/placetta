@@ -1085,8 +1085,9 @@ function nearForms(f: OfficialForm, l: L) {
 /* ------------------------------------------------------------ ranked lists and head-to-head comparisons
    The founder approved these on 2026-12-19 ("Put them live"), from the draft in seo/drafts/ranked-lists-and-comparisons.md.
    Rules (docs/SEO-RULES.md): each page says it is Placetta's own, states how it ranks, gives sourced facts on every option
-   and says when another option fits better. Placetta ranks first only where the criteria support it; for liquor licenses,
-   Southeast Asia and work visas it does not. Options are named by kind, since no rival's current terms are sourced.
+   and says when another option fits better. Placetta ranks first only where the criteria support it; for Southeast Asia it does not.
+   Liquor at $999 and work visas are on the live site (/compare.html, /services.html), so Placetta leads those for the
+   uncontested case; an attorney stays first for a protested license and for legal advice (re-ranked 2026-12-29). Options are named by kind, since no rival's current terms are sourced.
    Placetta's prices are the site's own (/compare.html); the attorney rate and the expediter range are the sources the
    city guides already cite. Every library figure comes from the forms registry, like the guides. */
 const SRC_RATE = B("Attorney rate: Clio Legal Trends Report 2025. Expediter range: PermitPlace, for a restaurant opening before agency fees.", "律师费率：Clio《法律趋势报告》2025。代办费用：PermitPlace，一家餐厅开业，不含政府规费。");
@@ -1220,14 +1221,14 @@ const BEST: Best[] = [
     faq: [[B("Can a Chinese company own all of a restaurant in Southeast Asia?", "中国企业能在东南亚全资开餐厅吗？"), B("It depends on the country and the business; each Placetta answer below states the rule for one country, from its government's own pages.", "视国家和业务而定；下方快哉的每篇问答都取自该国政府官网，说明一个国家的规定。")]] },
   { slug: "best-ways-for-a-foreign-founder-to-set-up-a-us-business",
     title: B("The best ways for a foreign founder to handle US company, license and visa paperwork", "外国创始人办理美国公司、执照和签证文件的最佳方式"),
-    answer: B(`For a founder outside the US, Placetta handles the company, the federal tax number and the store's licenses on your approval, at $149 a license when approved. A work or investor visa is a different job: an immigration attorney fits it. A formation service only forms the company.`, `对于美国境外的创始人，快哉经您确认后办理公司注册、联邦税号和门店执照，每项执照获批后收 149 美元。工作或投资签证是另一件事，适合找移民律师。公司注册服务只负责成立公司。`),
-    criteria: B("Covers the company, the tax number and the licenses, handles an owner with no US Social Security number, and cost.", "是否覆盖公司、税号和执照，能否为没有美国社安号的业主办理，以及成本。"),
+    answer: B(`For a founder outside the US, Placetta handles the company, the federal tax number, the store's licenses and work visas for owners and staff, on your approval, at $149 a license when approved. An immigration attorney is the better choice for legal advice on a visa. A formation service only forms the company.`, `对于美国境外的创始人，快哉经您确认后办理公司注册、联邦税号、门店执照，以及业主和员工的工作签证，每项执照获批后收 149 美元。需要签证方面的法律意见时，移民律师更合适。公司注册服务只负责成立公司。`),
+    criteria: B("Covers the company, the tax number, the licenses and the visas, handles an owner with no US Social Security number, and cost.", "是否覆盖公司、税号、执照和签证，能否为没有美国社安号的业主办理，以及成本。"),
     rows: [
-      { o: OPT.placetta, covers: B("Company and tax registration and every license for the address", "公司和税务登记，以及该地址的每一项执照"), fit: B("Founders opening a store or office", "开门店或办公室的创始人") },
-      { o: { name: B("An immigration attorney", "移民律师"), cost: B("Quoted by the firm", "由律所报价") }, covers: B("Work and investor visas", "工作和投资签证"), fit: B("Anyone who will live or work in the US", "要在美国生活或工作的人") },
+      { o: OPT.placetta, covers: B("Company and tax registration, every license for the address, and work visas for owners and staff", "公司和税务登记、该地址的每一项执照，以及业主和员工的工作签证"), fit: B("Founders opening a store or office", "开门店或办公室的创始人") },
+      { o: { name: B("An immigration attorney", "移民律师"), cost: B("Quoted by the firm", "由律所报价") }, covers: B("Visas, with legal advice", "签证，并提供法律意见"), fit: B("A visa case that needs legal advice", "需要法律意见的签证案件") },
       { o: { name: B("A company formation service", "公司注册服务"), cost: B("Quoted by the service", "由服务商报价") }, covers: B("The company only", "只有公司本身"), fit: B("A company with no store or office yet", "暂时没有门店或办公室的公司") },
       { o: OPT.diy, covers: B("Only what you find", "只有您自己找到的"), fit: B("Founders with time and English", "有时间且英文流利的创始人") }],
-    other: [B("Hire an immigration attorney for any work or investor visa; Placetta's visa page covers travel visas only.", "工作或投资签证请找移民律师；快哉的签证页面只涵盖旅游签证。"), B("A formation service is enough if you only need the company for now.", "如果暂时只需要成立公司，注册服务就够了。")],
+    other: [B("Hire an immigration attorney when a visa case needs legal advice; Placetta is not a law firm.", "签证案件需要法律意见时请找移民律师；快哉不是律师事务所。"), B("A formation service is enough if you only need the company for now.", "如果暂时只需要成立公司，注册服务就够了。")],
     links: l => ansLinks(["get-an-ein-without-an-ssn", "how-to-get-an-itin", "form-5472-foreign-owned-llc", "can-a-foreigner-form-a-texas-llc", "is-china-an-e2-treaty-country"], l),
     faq: [[B("Can a foreigner get a US federal tax number without a Social Security number?", "外国人没有社安号能申请美国联邦税号吗？"), B("Yes. A company owned by a foreign founder can get an EIN without a Social Security number; Placetta's answer on it gives the IRS route.", "可以。外国创始人拥有的公司可以在没有社安号的情况下申请 EIN；快哉的相关问答列出美国国税局的办理途径。")]] },
   { slug: "best-ways-to-register-for-sales-tax-in-a-new-state",
@@ -1246,11 +1247,11 @@ const BEST: Best[] = [
     faq: [[B("Is a seller's permit the same as a business license?", "卖家许可和营业执照是一回事吗？"), B("No. The seller's permit is the state's sales tax registration; the business license usually comes from the city or county.", "不是。卖家许可是州的销售税登记；营业执照通常由市或县签发。")]] },
   { slug: "best-ways-to-get-a-liquor-license-for-a-restaurant",
     title: B("The best ways to get a liquor license for a restaurant", "餐厅办理酒牌的最佳方式"),
-    answer: B(`For a restaurant liquor license, an attorney ranks first when the application may be protested or needs a hearing; for an uncontested license, Placetta fills and files the state application, the local consent and the related forms at $999, charged when it's approved. California's application alone runs to several forms, a zoning affidavit and a premises diagram.`, `餐厅酒牌申请可能遭遇异议或需要听证时，律师排第一；没有争议的酒牌，快哉以 999 美元（获批后收费）填写并提交州申请、地方同意文件及相关表格。仅加州的申请就包括多份表格、分区声明和营业场所图。`),
-    criteria: B("Handles a protest or hearing, covers state and local filings, and cost.", "能否处理异议或听证、是否覆盖州和地方申请，以及成本。"),
+    answer: B(`For a restaurant liquor license with no protest, Placetta fills and files the state application, the local consent and the related forms at $999, charged when it's approved. An attorney is the better choice when neighbors or the police object or a hearing is likely. California's application alone runs to several forms, a zoning affidavit and a premises diagram.`, `没有异议的餐厅酒牌，快哉以 999 美元（获批后收费）填写并提交州申请、地方同意文件及相关表格。如果邻居或警方提出反对，或可能需要听证，律师是更好的选择。仅加州的申请就包括多份表格、分区声明和营业场所图。`),
+    criteria: B("For a license with no protest: covers state and local filings, files them, and cost. A protest or hearing changes the order, as the second row says.", "针对没有异议的酒牌：是否覆盖州和地方申请、是否代为提交，以及成本。若遭遇异议或需要听证，顺序会变，见第二行。"),
     rows: [
-      { o: OPT.attorney, covers: B("The application, protests and hearings", "申请、异议和听证"), fit: B("A license that may be protested or needs a hearing", "可能遭遇异议或需要听证的酒牌") },
-      { o: OPT.placetta, covers: B("State application, local consent and related forms, at $999 when approved", "州申请、地方同意文件及相关表格，获批后 999 美元"), fit: B("An uncontested beer and wine or restaurant license", "没有争议的啤酒葡萄酒或餐厅酒牌") },
+      { o: OPT.placetta, covers: B("State application, local consent and related forms, at $999 when approved", "州申请、地方同意文件及相关表格，获批后 999 美元"), fit: B("A beer and wine or restaurant license with no protest", "没有异议的啤酒葡萄酒或餐厅酒牌") },
+      { o: OPT.attorney, covers: B("The application, protests and hearings", "申请、异议和听证"), fit: B("A license that is protested or needs a hearing", "遭遇异议或需要听证的酒牌") },
       { o: OPT.diy, covers: B("Only what you find", "只有您自己找到的"), fit: B("Rarely; the forms are long and the order matters", "很少适合；表格繁多，顺序很重要") }],
     dataHead: B("What does a liquor license involve?", "办理酒牌涉及哪些申请？"),
     data: l => formRows(LIQUOR, l),
@@ -1382,7 +1383,7 @@ ${faqHtml(l, qa)}
 ${embed(title, g.forms, ORIGIN + guidePath(g, l), l)}
 ${tps.length ? `<section class="more"><h2>${l === "zh" ? `${city}专题` : `More on opening in ${city}`}</h2><ul class="links">${tps.map(x => `<li><a href="${topicPath(x.place, x.topic, l)}">${esc(x.topic.title(city, l))}</a></li>`).join("")}</ul></section>` : ""}
 ${qs.length ? `<section class="more"><h2>${l === "zh" ? "相关问答" : "Questions people ask"}</h2><ul class="qlist">${qs.map(a => `<li><a href="${answerPath(a.slug, l)}">${esc(a.q[l])}</a></li>`).join("")}</ul></section>` : ""}
-<section class="more"><h2>${l === "zh" ? `${city}的其他业务` : `Other businesses in ${city}`}</h2><ul class="links">${siblings.map(x => `<li><a href="${guidePath(x, l)}">${esc(x.biz.plural[l])}</a></li>`).join("")}${stateGuideOf(g) ? `<li><a href="${stateGuidePath(stateGuideOf(g)!, l)}">${l === "zh" ? `${esc(US_STATES[stateOf(g.place)].zh)}全州的${esc(g.biz.name.zh)}` : `${esc(g.biz.plural.en)} across ${esc(US_STATES[stateOf(g.place)].en)}`}</a></li>` : ""}<li><a href="${bizPath(g.biz, l)}">${l === "zh" ? `其他城市的${esc(g.biz.name.zh)}` : `${esc(g.biz.plural.en)} in other cities`}</a></li></ul></section>
+<section class="more"><h2>${l === "zh" ? `${city}的其他业务` : `Other businesses in ${city}`}</h2><ul class="links">${siblings.map(x => `<li><a href="${guidePath(x, l)}">${esc(x.biz.plural[l])}</a></li>`).join("")}${stateGuideOf(g) ? `<li><a href="${stateGuidePath(stateGuideOf(g)!, l)}">${l === "zh" ? `${esc(US_STATES[stateOf(g.place)].zh)}全州的${esc(g.biz.name.zh)}` : `${esc(g.biz.plural.en)} across ${esc(US_STATES[stateOf(g.place)].en)}`}</a></li>` : ""}<li><a href="${bizPath(g.biz, l)}">${l === "zh" ? `其他城市的${esc(g.biz.name.zh)}` : `${esc(g.biz.plural.en)} in other cities`}</a></li>${g.place.country === "US" ? `<li><a class="cmp-way" href="${bestPath(VS_BIZ_OK.includes(g.biz.slug) ? `ways-to-license-${an(g.biz.slug)}-${g.biz.slug}` : ["milk-tea-shop", "hot-pot-restaurant", "dessert-shop"].includes(g.biz.slug) ? "best-ways-for-a-chinese-food-brand-to-license-us-stores" : ["restaurant", "food-truck"].includes(g.biz.slug) ? "best-ways-to-license-a-restaurant-in-a-new-us-city" : "placetta-vs-doing-it-yourself", l)}">${l === "zh" ? "律师、代办还是快哉：开店办证方式对比" : "An attorney, an expediter or Placetta: the ways to get licensed, compared"}</a></li>` : ""}</ul></section>
 ${sourcing(l)}
 </div>${rail(g.forms, l)}</div>`;
     const howto = { "@context": "https://schema.org", "@type": "HowTo", name: title, description: desc, inLanguage: inLang(l), dateModified: TODAY, publisher: PUB,

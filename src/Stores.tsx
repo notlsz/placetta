@@ -409,7 +409,7 @@ function StoreClosed({ s }: { s: Store }) {
   };
   return (
     <p className="sd-line sd-app sd-closed-app">
-      <span className="sd-says">{b(B(`${c.source} says this location closed. Its renewals may not be needed.`, `${c.source} 显示此门店已关闭，续期可能不再需要。`))}</span>
+      <span className="sd-says">{b(B(`${c.source} says this location closed. Odelia holds its renewals until you answer.`, `${c.source} 显示此门店已关闭。在您回复前，Odelia 暂缓其续办。`))}</span>
       <button type="button" className="lnk sd-keep" disabled={busy} onClick={() => answer("open")}>{b(B("Still open", "仍在营业"))}</button>
       <button type="button" className="lnk sd-use" disabled={busy} onClick={() => answer("remove")}>{b(B("Remove it", "移除"))}</button>
     </p>
