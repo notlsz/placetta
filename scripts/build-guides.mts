@@ -1403,7 +1403,14 @@ ${sourcing(l)}
   for (const tp of topicPages) {
     const city = tp.place.name[l], title = tp.topic.title(city, l);
     let lead = `${t(tp.topic.dek, l)} ${l === "zh" ? `${city}共 ${tp.forms.length} 项相关申请。${feeLine(tp.forms, l, !!tp.place.partial)}` : `${city} has ${plural(tp.forms.length, "filing", "filings")} on this. ${feeLine(tp.forms, l, !!tp.place.partial)}`}`;
-    if (tp.topic.slug === "permit-costs") lead = l === "zh" ? `在${city}，${feeLine(tp.forms, l)}${t(ON_TOP, l)}` : `In ${city}, ${feeLine(tp.forms, l).replace(/^./, ch => ch.toLowerCase())} ${t(ON_TOP, l)}`;
+    // no business files every filing on this page, so it never sums them as one bill (the sum read as "$15,675 to open in
+    // Los Angeles", 2026-12-29); it gives what a restaurant files, from the restaurant guide, and each filing's own fee
+    if (tp.topic.slug === "permit-costs") {
+      const rg = findGuide(tp.place.slug, "restaurant"), rc = rg && costOf(rg.forms), rOk = !!rg && !tp.place.partial && !!rc && rc.fixed.length > 0;
+      lead = l === "zh"
+        ? `在${city}，这 ${tp.forms.length} 项是各类业务可能办理的申请，没有一家店会全部办理。${rOk ? `一家餐厅办理其中 ${rg!.forms.length} 项，有固定金额的政府规费约 ${money(rc!.total, rc!.cur)}。` : ""}下表列出每项申请各自的费用。${t(ON_TOP, l)}`
+        : `In ${city}, these ${tp.forms.length} filings are the ones any kind of business may make, and no business files them all. ${rOk ? `A restaurant files ${rg!.forms.length} of them, with about ${money(rc!.total, rc!.cur)} in fixed government fees. ` : ""}The table gives each filing's fee, from the agency's own page. ${t(ON_TOP, l)}`;
+    }
     const desc = `${lead} ${l === "zh" ? `共 ${tp.forms.length} 项申请，附官方链接。` : `${tp.forms.length} filings with official links.`}`.slice(0, 300);
     const body = `${hero(title, [lead, partialNote(tp.place, l)].filter(Boolean).join(" "), [...bitsFor(l, tp.forms.length), ...checkedBit(tp.forms, l)])}
 <div class="cols wrap"><div class="main">
@@ -1642,11 +1649,20 @@ ${sourcing(l)}
   const permitHubs = TOPICS.map(tp => ({ tp, ps: topicPages.filter(x => x.topic === tp) })).filter(x => x.ps.length >= 3);
   for (const { tp, ps } of permitHubs) {
     const title = tp.title(l === "zh" ? "各城市" : "each city", l);
-    const dek = `${t(tp.dek, l)} ${l === "zh" ? `覆盖 ${ps.length} 座城市，下表列出每座城市的相关申请数和固定政府规费。` : `${ps.length} cities, each with its number of filings and fixed government fees.`}`;
-    const rows = ps.map(x => { const c = costOf(x.forms); return `<tr><th scope="row"><a href="${topicPath(x.place, tp, l)}">${esc(x.place.name[l])}</a></th><td>${esc(countryName(x.place.country)[l])}</td><td>${x.forms.length}</td><td>${c.fixed.length ? money(c.total, c.cur) : (l === "zh" ? "无固定规费" : "None fixed")}</td></tr>`; }).join("\n");
+    // the permit-costs hub gives what a restaurant files in each city, from its guide: the sum of every filing any business
+    // might make is a bill nobody gets (2026-12-29)
+    const costs = tp.slug === "permit-costs";
+    const dek = costs
+      ? `${t(tp.dek, l)} ${l === "zh" ? `覆盖 ${ps.length} 座城市，下表列出一家餐厅在每座城市办理的申请数和固定政府规费；各城市页面列出每项申请的费用。` : `${ps.length} cities, each with the filings a restaurant makes there and their fixed government fees; each city's page gives every filing's own fee.`}`
+      : `${t(tp.dek, l)} ${l === "zh" ? `覆盖 ${ps.length} 座城市，下表列出每座城市的相关申请数和固定政府规费。` : `${ps.length} cities, each with its number of filings and fixed government fees.`}`;
+    const rows = ps.map(x => {
+      const rg = costs ? findGuide(x.place.slug, "restaurant") : undefined, fs = costs ? (rg && !x.place.partial ? rg.forms : null) : x.forms;
+      if (!fs) return `<tr><th scope="row"><a href="${topicPath(x.place, tp, l)}">${esc(x.place.name[l])}</a></th><td>${esc(countryName(x.place.country)[l])}</td><td colspan="2">${l === "zh" ? "见城市页面" : "On the city's page"}</td></tr>`;
+      const c = costOf(fs);
+      return `<tr><th scope="row"><a href="${costs ? guidePath(rg!, l) : topicPath(x.place, tp, l)}">${esc(x.place.name[l])}</a></th><td>${esc(countryName(x.place.country)[l])}</td><td>${fs.length}</td><td>${c.fixed.length ? money(c.total, c.cur) : (l === "zh" ? "无固定规费" : "None fixed")}</td></tr>`; }).join("\n");
     const body = `${hero(title, dek, [`${UI.updated[l]} ${day(l)}`, ...checkedBit(ps.flatMap(x => x.forms), l)])}
 <div class="cols wrap"><div class="main">
-<section class="glance"><h2>${l === "zh" ? "各城市一览" : "Every city at a glance"}</h2><div class="tscroll"><table class="lines gl"><thead><tr><th scope="col">${l === "zh" ? "城市" : "City"}</th><th scope="col">${l === "zh" ? "国家" : "Country"}</th><th scope="col">${l === "zh" ? "申请数" : "Filings"}</th><th scope="col">${l === "zh" ? "固定政府规费" : "Fixed government fees"}</th></tr></thead><tbody>
+<section class="glance"><h2>${l === "zh" ? "各城市一览" : "Every city at a glance"}</h2><div class="tscroll"><table class="lines gl"><thead><tr><th scope="col">${l === "zh" ? "城市" : "City"}</th><th scope="col">${l === "zh" ? "国家" : "Country"}</th><th scope="col">${costs ? (l === "zh" ? "餐厅申请数" : "A restaurant's filings") : (l === "zh" ? "申请数" : "Filings")}</th><th scope="col">${costs ? (l === "zh" ? "餐厅固定政府规费" : "A restaurant's fixed fees") : (l === "zh" ? "固定政府规费" : "Fixed government fees")}</th></tr></thead><tbody>
 ${rows}
 </tbody></table></div></section>
 <section class="more"><h2>${l === "zh" ? "其他专题" : "Other topics"}</h2><ul class="links">${permitHubs.filter(x => x.tp !== tp).map(x => `<li><a href="${permitPath(x.tp, l)}">${esc(x.tp.title(l === "zh" ? "各城市" : "each city", l))}</a></li>`).join("")}</ul></section>
@@ -1765,7 +1781,7 @@ ${SECTORS.map(sc => ({ sc, hs: bizHubs.filter(x => x.b.sector === sc.id) })).fil
 <section class="wrap block" id="by-state"><h2 class="sec">${l === "zh" ? "按美国州" : "By US state"}</h2><ul class="qgrid">${STATE_HUBS.map(c => `<li><a href="${statePath(c, l)}">${esc(US_STATES[c][l])}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="compare"><h2 class="sec">${esc(COMPARE_HUB[l])}</h2><ul class="qgrid">${[...BEST.map(b => [b.slug, b.title[l]]), ...VS_ONE.map(v => [v.slug, v.title[l]]), ...VS_BIZ_OK.map(s => { const bz = guides.find(g => g.biz.slug === s)!.biz; return [`ways-to-license-${an(s)}-${s}`, l === "zh" ? `开${bz.name.zh}办理执照的四种方式` : `${bz.plural.en}: four ways to get licensed`]; })].map(([s, n]) => `<li><a href="${bestPath(s, l)}">${esc(n)}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="answers"><h2 class="sec">${UI.answers[l]}</h2><ul class="qgrid">${ANSWERS.map(a => `<li data-f="${esc((a.q.en + " " + a.q.zh).toLowerCase())}"><a href="${answerPath(a.slug, l)}">${esc(a.q[l])}</a></li>`).join("")}</ul></section>
-<section class="wrap block" id="languages"><h2 class="sec">${l === "zh" ? "其他语言：企业进入美国" : "In other languages: entering the US"}</h2><ul class="qgrid">${WORLD_LANGS.map(x => `<li><a href="${worldHub(x.code)}" hreflang="${x.code}" lang="${x.code}">${esc(x.ui.name)}: ${esc(x.ui.hubTitle)}</a></li>`).join("")}</ul></section>
+<section class="wrap block" id="languages"><h2 class="sec">${l === "zh" ? "其他语言：企业进入美国" : "In other languages: entering the US"}</h2><ul class="qgrid">${WORLD_LANGS.map(x => `<li><a href="${worldHub(x.code)}" hreflang="${x.code}" lang="${x.code}">${esc(x.ui.name)}: ${esc(x.ui.hubTitle)}</a></li>`).join("")}<li><a href="/guides/mx/licencia-de-funcionamiento-restaurante-cdmx.html" hreflang="es-MX" lang="es-MX">Licencia de funcionamiento para un restaurante en la CDMX</a></li><li><a href="/guides/pt/brasil/licenca-de-funcionamento-restaurante-sao-paulo.html" hreflang="pt-BR" lang="pt-BR">Licença de funcionamento para restaurante em São Paulo</a></li><li><a href="/guides/zh/world/sao-paulo-restaurant-licenses.html" hreflang="zh-CN" lang="zh-CN">在巴西圣保罗开餐厅需要哪些执照</a></li><li><a href="/guides/kz/almaty/otkrytie-restorana.html" hreflang="ru-KZ" lang="ru-KZ">Как открыть ресторан или кафе в Алматы</a></li><li><a href="/guides/zh/world/almaty-restaurant-licenses.html" hreflang="zh-CN" lang="zh-CN">在哈萨克斯坦阿拉木图开餐厅需要哪些执照</a></li><li><a href="/guides/espana/madrid/licencia-apertura-restaurante.html" hreflang="es-ES" lang="es-ES">Licencia para abrir un restaurante en Madrid</a></li><li><a href="/guides/zh/world/madrid-restaurant-licenses.html" hreflang="zh-CN" lang="zh-CN">在西班牙马德里开餐厅需要哪些许可</a></li></ul></section>
 <section class="wrap block" id="forms"><h2 class="sec">${UI.forms[l]}</h2>
 ${agencies.map(w => { const fs = FORMS.filter(f => where(f, l) === w); return `<details class="fgroup"${w === (l === "zh" ? "美国联邦" : "US federal") ? " open" : ""}><summary><b>${esc(w)}</b><span>${fs.length}</span></summary><ul class="fgrid">${fs.map(f => `<li data-f="${esc((f.form + " " + f.title.en + " " + f.title.zh + " " + f.agency.en + " " + f.agency.zh).toLowerCase())}"><a href="${formPath(f, l)}"><b>${esc(f.form)}</b><span>${esc(t(f.title, l))}</span></a></li>`).join("")}</ul></details>`; }).join("")}
 </section>`;
@@ -1930,6 +1946,213 @@ ${[...(en.source ? [en.source] : []), ...(en.sources ?? [])].filter(x => new URL
       hasPart: WORLD_TOPICS.map(x => ({ "@type": "Article", name: x.t[l].q, url: ORIGIN + worldPath(l, x.t[l].slug) })) }] }));
   urls.push({ path: hubPath, alt: "/guides/", type: "world" }); worldUrls.push({ path: hubPath, alts: hubAlts });
 }
+
+/* ------------------------------------------------------------ local-language pages for markets competitors overlook
+   The founder, 2026-12-29: "add us to ... countries our competitors arent pushing" and "we will offer in native language
+   and localization for each region". The ranked pick is /mnt/project-files/seo/overlooked-markets.md. Each page is
+   written for how people there search, in their language and currency, and every fact is one an official government page
+   states (read 2026-12-29, linked on the page). Placetta is said to do something in a country only where the live site
+   or product supports it: Mexico City has full city guides; São Paulo has none yet, so its pages offer the plan and claim
+   no filing. */
+type LocalRow = { name: string; agency: string; fee: string; how: string; url: string };
+type Local = { path: string; lang: string; og: string; title: string; desc: string; answer: string; tableH: string; cols: [string, string, string, string]; rows: LocalRow[]; secs: [string, string][]; faq: [string, string][]; alts: [string, string][]; ui: { skip: string; updated: string; sources: string; checked: string; fine: string; cvHead: string; cvBody: string; plan: string; home: string; guides: string; crumbs: string; related: string; links: [string, string][] } };
+const LOCAL: Local[] = [
+  { path: "/guides/mx/licencia-de-funcionamiento-restaurante-cdmx.html", lang: "es-MX", og: "es_MX",
+    title: "Licencia de funcionamiento para un restaurante en la CDMX: qué trámites pide la ley",
+    desc: "Qué necesita un restaurante para abrir en la Ciudad de México: aviso en SIAPEM, uso de suelo, protección civil, visto bueno y aviso sanitario, con la fuente oficial de cada uno.",
+    answer: "En la Ciudad de México no existe una sola \"licencia de funcionamiento\". Un restaurante presenta un aviso ante SEDECO en el sistema SIAPEM, con su Certificado Único de Zonificación de Uso del Suelo, y además el aviso de funcionamiento sanitario. Con más de 50 personas de aforo pide además un visto bueno de seguridad y operación, y con más de 100 personas y 250 m², un programa interno de protección civil.",
+    tableH: "Los trámites de un restaurante en la CDMX", cols: ["Trámite", "Dependencia", "Costo", "Cómo se presenta"],
+    rows: [
+      { name: "Aviso de funcionamiento del establecimiento mercantil (impacto vecinal o bajo impacto)", agency: "SEDECO", fee: "Aviso de bajo impacto: gratuito, según la guía de SEDECO", how: "En línea, en SIAPEM (Sistema Electrónico de Avisos y Permisos de Establecimientos Mercantiles)", url: "https://www.sedeco.cdmx.gob.mx/storage/app/media/uploaded-files/Apertura%20de%20Negocios.pdf" },
+      { name: "Certificado Único de Zonificación de Uso del Suelo", agency: "SEDUVI", fee: "Derechos según el Código Fiscal de la CDMX", how: "Se exige antes del aviso (Ley de Establecimientos Mercantiles, art. 31, fr. VII)", url: "https://www.sedeco.cdmx.gob.mx/storage/app/media/uploaded-files/Apertura%20de%20Negocios.pdf" },
+      { name: "Programa Interno de Protección Civil (más de 100 personas y más de 250 m²)", agency: "Alcaldía; lo revisa y registra la SGIRPC", fee: "Honorarios del tercero acreditado, variables", how: "Autodiagnóstico y tercero acreditado; hasta 120 días después de la apertura", url: "https://proteccioncivil.cdmx.gob.mx/storage/app/uploads/public/69e/7fd/038/69e7fd038c02d973911840.pdf" },
+      { name: "Visto Bueno de Seguridad y Operación (aforo de más de 50 personas)", agency: "Ventanilla Única de la alcaldía", fee: "Gratuito, según la guía de SEDECO", how: "En ventanilla", url: "https://www.sedeco.cdmx.gob.mx/storage/app/media/uploaded-files/Apertura%20de%20Negocios.pdf" },
+      { name: "Aviso de funcionamiento sanitario o licencia sanitaria (solo uno de los dos)", agency: "Secretaría de Salud de la CDMX (AGEPSA) y COFEPRIS", fee: "Gratuito en línea, según AGEPSA", how: "En línea", url: "https://agepsa.cdmx.gob.mx/storage/app/uploads/public/67b/7ad/72f/67b7ad72f21bb445765795.pdf" }],
+    secs: [
+      ["¿Mi restaurante es de impacto vecinal o de bajo impacto?", "La Ley de Establecimientos Mercantiles de la Ciudad de México lista los restaurantes como de impacto vecinal (art. 19, fr. II) y la venta de alimentos preparados como de bajo impacto (art. 35, fr. XIII). En ambos casos se presenta un aviso, no un permiso, según el texto de la ley actualizado al 21 de agosto de 2026. Una guía anterior de SEDECO llama \"solicitud de permiso\" al trámite de impacto vecinal; si tu local vende alcohol o tiene otro giro, confirma en SIAPEM cuál te toca."],
+      ["¿Qué pide el aviso de un restaurante de impacto vecinal?", "Entre otros requisitos, el artículo 31 de la ley pide el Certificado Único de Zonificación de Uso del Suelo y el comprobante de pago de los derechos que correspondan (fr. XII)."],
+      ["¿Cuándo necesito protección civil?", "La ley exige el Programa Interno de Protección Civil cuando el local recibe a más de 100 personas y mide más de 250 m² (art. 10, fr. X). Lo elabora un tercero acreditado y se presenta hasta 120 días después de abrir, según la guía de SEDECO."]],
+    faq: [["¿Cuánto cuesta la licencia de funcionamiento de un restaurante en la CDMX?", "El aviso de bajo impacto en SIAPEM es gratuito según la guía de SEDECO, y el aviso sanitario es gratuito en línea según AGEPSA. El uso de suelo paga derechos según el Código Fiscal, y el programa de protección civil, cuando aplica, los honorarios del tercero acreditado."],
+      ["¿Una empresa extranjera puede abrir un restaurante en la CDMX?", "Sí. Primero necesita su sociedad y su RFC en México, y luego los mismos trámites del local que cualquier restaurante."]],
+    alts: [["es-MX", "/guides/mx/licencia-de-funcionamiento-restaurante-cdmx.html"]],
+    ui: { skip: "Ir al contenido", updated: "Actualizado", sources: "Fuentes: páginas oficiales del gobierno", checked: "Fuentes verificadas el 29 de diciembre de 2026", fine: "Información general, no asesoría legal. Cada dato viene de una página oficial; los requisitos cambian, así que confírmalos en la página de la dependencia antes de presentar. Investigación dirigida por Elizabeth von der Leyen, Head of Global Research de Placetta.", cvHead: "Tu lista de trámites para tu dirección", cvBody: "Placetta reúne todos los trámites que necesita tu local, llena los formularios oficiales con tus datos, anota los plazos y te lo presenta todo para que lo apruebes.", plan: "Obtener mi plan", home: "Inicio", guides: "Guías", crumbs: "Ruta de navegación", related: "Guías relacionadas",
+      links: [["/guides/mexico-city/restaurant.html", "Guía de la Ciudad de México en inglés (Restaurants in Mexico City)"], ["/guides/es/", "Guía de Estados Unidos en español"]] } },
+  { path: "/guides/pt/brasil/licenca-de-funcionamento-restaurante-sao-paulo.html", lang: "pt-BR", og: "pt_BR",
+    title: "Licença de funcionamento para restaurante em São Paulo: viabilidade, CCM, alvará e vigilância sanitária",
+    desc: "O que um restaurante precisa para abrir na cidade de São Paulo: viabilidade, inscrição no CCM, Auto de Licença de Funcionamento e licença sanitária, com a fonte oficial de cada etapa.",
+    answer: "Na cidade de São Paulo, um restaurante abre pelo Empreenda Fácil e pela REDESIM: consulta de viabilidade do endereço, inscrição municipal no CCM, Auto de Licença de Funcionamento com o Certificado de Licenciamento Integrado e licença sanitária. A licença sanitária não depende de pagamento de taxas, segundo a portaria da Saúde; a TFE é cobrada à parte.",
+    tableH: "As etapas de um restaurante em São Paulo", cols: ["Etapa", "Órgão", "Custo", "Como se faz"],
+    rows: [
+      { name: "Consulta de viabilidade (endereço e risco)", agency: "Prefeitura de São Paulo, Empreenda Fácil", fee: "Não informado na página", how: "VRE | REDESIM, \"Nova Viabilidade\"", url: "https://empreendafacil.prefeitura.sp.gov.br/arquivos/2021/servico-3/primeiraetapa.pdf" },
+      { name: "Inscrição municipal (CCM)", agency: "Secretaria Municipal da Fazenda", fee: "Não informado na página", how: "Empreenda Fácil, ou requerimento de inscrição no CCM pela internet", url: "https://prefeitura.sp.gov.br/fazenda/servicos/ccm" },
+      { name: "Auto de Licença de Funcionamento (ALF), com o Certificado de Licenciamento Integrado (CLI)", agency: "Prefeitura; subprefeitura para atividades de alto risco", fee: "Não informado na página", how: "VRE | REDESIM, \"Novo Licenciamento\", depois \"Emitir CLI\" (risco médio)", url: "https://empreendafacil.prefeitura.sp.gov.br/arquivos/2021/servico-3/terceiraetapa.pdf" },
+      { name: "Licença de Funcionamento Sanitária (número CMVS)", agency: "Vigilância sanitária municipal, coordenada pela Covisa; UVIS no alto risco", fee: "Não condicionada ao pagamento de taxas (art. 40 da portaria)", how: "Portal Integrador Estadual; no risco médio, o CLI equivale à licença sanitária", url: "https://prefeitura.sp.gov.br/documents/d/saude/portaria-266_25_completa_rev-11_-22062026-1-pdf" },
+      { name: "TFE, Taxa de Fiscalização de Estabelecimentos", agency: "Secretaria Municipal da Fazenda", fee: "Conforme a tabela por CNAE", how: "Pagamento por DAMSP", url: "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/taxas/index.php?p=2540" }],
+    secs: [
+      ["Quanto tempo leva para abrir uma empresa em São Paulo?", "A Prefeitura informou em 24 de novembro de 2025 que o Empreenda Fácil reduziu a abertura de empresas \"de 100 dias para 22 horas\". O prazo do restaurante depende ainda do risco da atividade e das vistorias."],
+      ["Restaurante de risco médio precisa ir à UVIS?", "Segundo a portaria da Saúde, no risco médio o CLI emitido no licenciamento equivale à Licença de Funcionamento Sanitária; no alto risco, a licença é tratada na UVIS. Confira o risco do seu CNAE na consulta de viabilidade."]],
+    faq: [["Uma empresa estrangeira pode abrir um restaurante em São Paulo?", "Sim. Ela precisa primeiro da empresa brasileira e do CNPJ, e depois das mesmas etapas municipais de qualquer restaurante."],
+      ["A licença sanitária tem taxa?", "Não. O art. 40 da portaria diz que a licença não está condicionada ao pagamento de taxas ou emolumentos. A TFE, da Fazenda, é uma taxa separada."]],
+    alts: [["pt-BR", "/guides/pt/brasil/licenca-de-funcionamento-restaurante-sao-paulo.html"], ["zh-CN", "/guides/zh/world/sao-paulo-restaurant-licenses.html"]],
+    ui: { skip: "Ir para o conteúdo", updated: "Atualizado", sources: "Fontes: páginas oficiais do governo", checked: "Fontes verificadas em 29 de dezembro de 2026", fine: "Informação geral, não é aconselhamento jurídico. Cada dado vem de uma página oficial; as exigências mudam, então confirme na página do órgão antes de protocolar. Pesquisa coordenada por Elizabeth von der Leyen, Head of Global Research da Placetta.", cvHead: "A lista de etapas para o seu endereço", cvBody: "Diga o endereço e o tipo de negócio, e a Placetta monta a lista de etapas, na ordem, a partir das páginas oficiais.", plan: "Receber minha lista", home: "Início", guides: "Guias", crumbs: "Navegação", related: "Leia também",
+      links: [["/guides/", "Placetta license guides (English)"]] } },
+  { path: "/guides/zh/world/sao-paulo-restaurant-licenses.html", lang: "zh-CN", og: "zh_CN",
+    title: "在巴西圣保罗开餐厅需要哪些执照：可行性查询、CCM、营业许可和卫生许可",
+    desc: "中国餐饮品牌在圣保罗市开店的市政步骤：地址可行性查询、市政登记 CCM、营业许可 ALF 和卫生许可，每一步附市政府官方来源。",
+    answer: "在巴西圣保罗市开餐厅，通过市政府的 Empreenda Fácil 和 REDESIM 系统办理：先查询地址可行性，再办理市政登记（CCM），然后取得附综合许可证书（CLI）的营业许可（ALF）和卫生许可。根据卫生部门条例，卫生许可不以缴费为条件；机构检查费（TFE）另行缴纳。",
+    tableH: "圣保罗餐厅的办理步骤", cols: ["步骤", "机构", "费用", "办理方式"],
+    rows: [
+      { name: "地址可行性查询（地址与风险等级）", agency: "圣保罗市政府 Empreenda Fácil", fee: "页面未注明", how: "VRE | REDESIM 的 \"Nova Viabilidade\"", url: "https://empreendafacil.prefeitura.sp.gov.br/arquivos/2021/servico-3/primeiraetapa.pdf" },
+      { name: "市政登记（CCM）", agency: "市财政局", fee: "页面未注明", how: "Empreenda Fácil，或在网上提交 CCM 登记申请", url: "https://prefeitura.sp.gov.br/fazenda/servicos/ccm" },
+      { name: "营业许可（ALF），附综合许可证书（CLI）", agency: "市政府；高风险业务由区政府办理", fee: "页面未注明", how: "VRE | REDESIM 的 \"Novo Licenciamento\"，再\"Emitir CLI\"（中风险）", url: "https://empreendafacil.prefeitura.sp.gov.br/arquivos/2021/servico-3/terceiraetapa.pdf" },
+      { name: "卫生营业许可（CMVS 编号）", agency: "市卫生监督系统，由 Covisa 协调；高风险在 UVIS", fee: "不以缴费为条件（条例第 40 条）", how: "州级综合门户；中风险时 CLI 等同于卫生许可", url: "https://prefeitura.sp.gov.br/documents/d/saude/portaria-266_25_completa_rev-11_-22062026-1-pdf" },
+      { name: "机构检查费（TFE）", agency: "市财政局", fee: "按 CNAE 行业表收取", how: "通过 DAMSP 缴费单缴纳", url: "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/taxas/index.php?p=2540" }],
+    secs: [["在圣保罗开公司要多久？", "圣保罗市政府在 2025 年 11 月 24 日表示，Empreenda Fácil 把开办企业的时间\"从 100 天缩短到 22 小时\"。餐厅的实际时间还取决于业务风险等级和现场检查。"]],
+    faq: [["中国公司可以在圣保罗开餐厅吗？", "可以。需要先成立巴西公司并取得 CNPJ（企业税号），再办理和其他餐厅相同的市政步骤。"]],
+    alts: [["pt-BR", "/guides/pt/brasil/licenca-de-funcionamento-restaurante-sao-paulo.html"], ["zh-CN", "/guides/zh/world/sao-paulo-restaurant-licenses.html"]],
+    ui: { skip: "跳到正文", updated: "更新于", sources: "来源：政府官方页面", checked: "来源核对于 2026 年 12 月 29 日", fine: "这是一般信息，不是法律意见。每项事实都来自政府官方页面；要求可能变化，办理前请以机构官网为准。研究由快哉全球研究负责人 Elizabeth von der Leyen 领导。", cvHead: "按您的地址获取办理清单", cvBody: "告诉我们地址和业务类型，快哉根据官方页面，按顺序列出每一步。", plan: "获取我的清单", home: "首页", guides: "指南", crumbs: "导航", related: "延伸阅读",
+      links: [["/guides/zh/", "快哉开店许可指南"]] } },
+
+  { path: "/guides/kz/almaty/otkrytie-restorana.html", lang: "ru-KZ", og: "ru_RU",
+    title: "Как открыть ресторан или кафе в Алматы: регистрация, санэпидемзаключение и лицензия на алкоголь",
+    desc: "Что нужно ресторану или кафе в Алматы: регистрация ИП или ТОО, санитарно-эпидемиологическое заключение или уведомление (по числу мест), лицензия на алкоголь и учет по НДС, со ссылкой на официальный источник.",
+    answer: "Чтобы открыть ресторан в Алматы, нужно зарегистрировать ИП (бесплатно, на elicense.kz) или ТОО, а затем пройти санитарный этап. Объект общественного питания более чем на 50 посадочных мест получает санитарно-эпидемиологическое заключение (бесплатно, 13 рабочих дней); на 50 мест и меньше достаточно уведомления. Для продажи алкоголя нужна отдельная лицензия.",
+    tableH: "Что оформляет ресторан в Алматы", cols: ["Документ", "Орган", "Стоимость", "Как подать"],
+    rows: [
+      { name: "Уведомление о начале деятельности в качестве индивидуального предпринимателя", agency: "Министерство финансов РК", fee: "Бесплатно", how: "Онлайн на elicense.kz с ЭЦП", url: "https://www.gov.kz/services/3886?lang=ru" },
+      { name: "Государственная регистрация юридического лица (ТОО)", agency: "Министерство юстиции РК", fee: "Платно (сумма на странице не указана)", how: "Госкорпорация «Правительство для граждан» или портал цифрового правительства", url: "https://www.gov.kz/services/3932?lang=ru" },
+      { name: "Санитарно-эпидемиологическое заключение (объект высокой эпидемической значимости, более 50 мест)", agency: "Министерство здравоохранения РК", fee: "Бесплатно", how: "Порталы elicense или egov, 13 рабочих дней", url: "https://www.gov.kz/services/3276?lang=ru" },
+      { name: "Уведомление о начале деятельности объекта незначительной эпидемиологической значимости (50 мест и меньше)", agency: "Комитет санитарно-эпидемиологического контроля", fee: "На странице не указана", how: "Приложение eGov, раздел «Услуги», вкладка eLicense", url: "https://adilet.zan.kz/rus/docs/V2000021710" },
+      { name: "Лицензия на хранение и реализацию алкогольной продукции", agency: "Комитет государственных доходов Минфина РК", fee: "В столице и городах республиканского и областного значения 100 МРП за объект; с 2026 года платится один раз, при получении", how: "egov.kz", url: "https://www.gov.kz/memleket/entities/kgd-vko/press/news/details/1245795?lang=ru" },
+      { name: "Постановка на регистрационный учет по НДС", agency: "Комитет государственных доходов", fee: "На странице не указана", how: "Кабинет налогоплательщика или egov.kz", url: "https://www.gov.kz/memleket/entities/kgd-zhetysu/press/article/details/167693?lang=ru" }],
+    secs: [
+      ["От чего зависит санитарный этап?", "От числа посадочных мест. Приказ Минздрава № ҚР ДСМ-220/2020 относит объекты общественного питания более чем на 50 посадочных мест к объектам высокой эпидемической значимости: им нужно заключение. Объекты на 50 мест и меньше, а также кухни заказных блюд без посадочных мест относятся к незначительной значимости: им достаточно уведомления."],
+      ["Что нужно ТОО с иностранным учредителем?", "Минюст просит легализованную выписку из торгового реестра страны учредителя и паспорт учредителя, с нотариальным переводом на казахский и русский языки. Онлайн-регистрация ТОО с иностранным участником без ИИН занимает 1 рабочий день."],
+      ["Где нельзя продавать алкоголь?", "Помещение должно быть стационарным, с водой, электричеством, канализацией и зарегистрированным кассовым аппаратом. Нельзя продавать алкоголь на объектах здравоохранения, образования, спорта, АЗС, рынков и культуры и на их территории."]],
+    faq: [["Сколько стоит открыть ресторан в Алматы?", "Регистрация ИП бесплатна, санитарно-эпидемиологическое заключение бесплатно. Регистрация ТОО платная, а лицензия на алкоголь стоит 100 МРП за объект в городах республиканского значения, один раз при получении."],
+      ["Может ли китайская компания открыть ресторан в Алматы?", "Да. Она регистрирует ТОО с иностранным учредителем, а затем проходит тот же санитарный этап, что и любой ресторан."]],
+    alts: [["ru-KZ", "/guides/kz/almaty/otkrytie-restorana.html"], ["zh-CN", "/guides/zh/world/almaty-restaurant-licenses.html"]],
+    ui: { skip: "Перейти к содержанию", updated: "Обновлено", sources: "Источники: официальные государственные страницы", checked: "Источники проверены 29 декабря 2026 года", fine: "Общая информация, а не юридическая консультация. Каждый факт взят с официальной страницы; требования меняются, поэтому перед подачей проверьте страницу органа. Исследованием руководит Elizabeth von der Leyen, Head of Global Research в Placetta.", cvHead: "Список шагов для вашего адреса", cvBody: "Укажите адрес и вид бизнеса, и Placetta составит список шагов по порядку на основе официальных страниц.", plan: "Получить мой список", home: "Главная", guides: "Справочники", crumbs: "Навигация", related: "Читайте также",
+      links: [["/guides/", "Placetta license guides (English)"]] } },
+  { path: "/guides/zh/world/almaty-restaurant-licenses.html", lang: "zh-CN", og: "zh_CN",
+    title: "在哈萨克斯坦阿拉木图开餐厅或茶饮店需要哪些执照：注册、卫生许可和酒类许可",
+    desc: "中国茶饮和餐饮品牌在阿拉木图开店的步骤：个体户或有限责任公司注册、按座位数办理卫生结论或通知、酒类许可和增值税登记，每一步附哈萨克斯坦政府官方来源。",
+    answer: "在阿拉木图开餐厅，先注册个体户（在 elicense.kz 免费办理）或有限责任公司（ТОО），再办理卫生环节：超过 50 个座位的餐饮场所须取得卫生防疫结论（免费，13 个工作日）；50 个座位及以下只需提交开业通知。卖酒还需单独的酒类许可证。",
+    tableH: "阿拉木图餐厅需要办理的事项", cols: ["事项", "机构", "费用", "办理方式"],
+    rows: [
+      { name: "个体户开业通知", agency: "哈萨克斯坦财政部", fee: "免费", how: "在 elicense.kz 用电子签名在线办理", url: "https://www.gov.kz/services/3886?lang=ru" },
+      { name: "法人（有限责任公司 ТОО）国家注册", agency: "哈萨克斯坦司法部", fee: "收费（页面未注明金额）", how: "政府便民中心或数字政府门户", url: "https://www.gov.kz/services/3932?lang=ru" },
+      { name: "卫生防疫结论（高流行病学意义场所，超过 50 个座位）", agency: "哈萨克斯坦卫生部", fee: "免费", how: "elicense 或 egov 门户，13 个工作日", url: "https://www.gov.kz/services/3276?lang=ru" },
+      { name: "低流行病学意义场所开业通知（50 个座位及以下）", agency: "卫生防疫监督委员会", fee: "页面未注明", how: "eGov 手机应用，\"服务\"中的 eLicense 标签", url: "https://adilet.zan.kz/rus/docs/V2000021710" },
+      { name: "酒类储存和销售许可证", agency: "财政部国家收入委员会", fee: "首都及共和国级、州级城市每个场所 100 个月核算指数（МРП）；自 2026 年起领证时一次性缴纳", how: "egov.kz", url: "https://www.gov.kz/memleket/entities/kgd-vko/press/news/details/1245795?lang=ru" },
+      { name: "增值税登记", agency: "国家收入委员会", fee: "页面未注明", how: "纳税人个人账户或 egov.kz", url: "https://www.gov.kz/memleket/entities/kgd-zhetysu/press/article/details/167693?lang=ru" }],
+    secs: [
+      ["卫生环节看什么？", "看座位数。卫生部第 ҚР ДСМ-220/2020 号令把超过 50 个座位的餐饮场所列为高流行病学意义场所，须取得卫生防疫结论；50 个座位及以下以及没有座位的外卖厨房属于低流行病学意义场所，提交通知即可。"],
+      ["外国股东的有限责任公司要准备什么？", "司法部要求提供股东所在国商业登记的认证摘录和股东护照，并附哈萨克语和俄语的公证翻译。有外国股东且没有个人识别号（ИИН）的公司在线注册需要 1 个工作日。"]],
+    faq: [["中国公司可以在阿拉木图开奶茶店吗？", "可以。注册有外国股东的有限责任公司后，办理和其他餐饮店相同的卫生环节；座位不超过 50 个只需提交通知。"]],
+    alts: [["ru-KZ", "/guides/kz/almaty/otkrytie-restorana.html"], ["zh-CN", "/guides/zh/world/almaty-restaurant-licenses.html"]],
+    ui: { skip: "跳到正文", updated: "更新于", sources: "来源：政府官方页面", checked: "来源核对于 2026 年 12 月 29 日", fine: "这是一般信息，不是法律意见。每项事实都来自政府官方页面；要求可能变化，办理前请以机构官网为准。研究由快哉全球研究负责人 Elizabeth von der Leyen 领导。", cvHead: "按您的地址获取办理清单", cvBody: "告诉我们地址和业务类型，快哉根据官方页面，按顺序列出每一步。", plan: "获取我的清单", home: "首页", guides: "指南", crumbs: "导航", related: "延伸阅读",
+      links: [["/guides/zh/world/sao-paulo-restaurant-licenses.html", "在巴西圣保罗开餐厅需要哪些执照"], ["/guides/zh/", "快哉开店许可指南"]] } },
+  { path: "/guides/espana/madrid/licencia-apertura-restaurante.html", lang: "es-ES", og: "es_ES",
+    title: "Licencia para abrir un restaurante en Madrid: declaración responsable, turismo, registro sanitario y terraza",
+    desc: "Qué presenta un restaurante o bar para abrir en Madrid: declaración responsable urbanística, inicio de actividad de restauración, registro sanitario de comercio minorista y terraza, con la fuente oficial de cada trámite.",
+    answer: "En Madrid, un restaurante abre con una declaración responsable urbanística ante el Ayuntamiento o una ECU, que surte efecto desde su entrada en el registro si está completa. Además comunica el inicio de actividad de restauración a la Comunidad de Madrid, sin tasas, y se inscribe en el registro sanitario de comercio minorista. La terraza necesita una autorización aparte.",
+    tableH: "Los trámites de un restaurante en Madrid", cols: ["Trámite", "Organismo", "Coste", "Cómo se presenta"],
+    rows: [
+      { name: "Declaración responsable urbanística (Ordenanza 6/2022)", agency: "Ayuntamiento de Madrid o una Entidad Colaboradora Urbanística (ECU)", fee: "Tasa por prestación de servicios urbanísticos (Ordenanza Fiscal 10/2023); con obras, ICIO del 3,75 % del presupuesto", how: "En línea, en la sede electrónica del Ayuntamiento, o a través de una ECU", url: "https://sede.madrid.es/portal/site/tramites/menuitem.62876cb64654a55e2dbd7003a8a409a0/?vgnextoid=0e615339c8bf8310VgnVCM2000000c205a0aRCRD&vgnextchannel=92e637c190180210VgnVCM100000c90da8c0RCRD&vgnextfmt=default" },
+      { name: "Inicio de actividad de establecimientos de restauración", agency: "Comunidad de Madrid, D. G. de Turismo y Hostelería", fee: "No requiere el pago de tasas", how: "Electrónicamente, con certificado digital", url: "https://sede.comunidad.madrid/comunicaciones-declaraciones/inicio-actividad-restauracion" },
+      { name: "Comunicación al Registro de Empresas Alimentarias de Comercio al por Menor (Decreto 26/2026)", agency: "Comunidad de Madrid, Salud Pública", fee: "No se menciona", how: "Registro electrónico de la Comunidad, al iniciar la actividad", url: "https://www.comunidad.madrid/transparencia/sites/default/files/bocm-20260327-1.pdf" },
+      { name: "Autorización para la instalación de terrazas de hostelería y restauración (Ordenanza 7/2025)", agency: "Ayuntamiento de Madrid", fee: "Tasa por ocupación de la vía pública, tras la autorización", how: "Registro electrónico, en cualquier momento", url: "https://sede.madrid.es/portal/site/tramites/menuitem.62876cb64654a55e2dbd7003a8a409a0/?vgnextoid=5f15f93b82900410VgnVCM1000000b205a0aRCRD&vgnextchannel=e4f537c190180210VgnVCM100000c90da8c0RCRD&vgnextfmt=default" }],
+    secs: [
+      ["¿Un restaurante se inscribe en el Registro General Sanitario (RGSEAA)?", "No. El RGSEAA excluye los establecimientos minoristas de alimentación; los bares, cafeterías y restaurantes van al nuevo registro de comercio minorista de la Comunidad de Madrid (Decreto 26/2026, BOCM del 27 de marzo de 2026). Los que ya funcionaban tienen un año desde el 28 de marzo de 2026 para inscribirse. Una cocina central o un importador de alimentos sí van al RGSEAA."],
+      ["¿Qué limita la categoría que declaro?", "El catálogo de la Comunidad de Madrid (Decreto 184/1998, modificado por el Decreto 40/2019) fija lo que puede hacer cada local. Un restaurante admite música en directo de hasta cuatro intérpretes al día, sin escenario ni espectáculos. Un bar-restaurante musical necesita insonorización antes de abrir y no puede tener música y terraza a la vez."],
+      ["¿Qué pide la terraza?", "La solicitud debe citar el título habilitante de funcionamiento del local, los seguros de responsabilidad civil e incendios y los planos exigidos. Las empresas la presentan siempre por vía electrónica."]],
+    faq: [["¿Cuánto tarda la licencia de un restaurante en Madrid?", "Con declaración responsable, el local puede abrir desde que la declaración completa entra en el registro; la terraza y el registro sanitario se tramitan aparte."],
+      ["¿Una empresa extranjera puede abrir un restaurante en Madrid?", "Sí. Presenta los mismos trámites del local, todos por vía electrónica con certificado digital reconocido."]],
+    alts: [["es-ES", "/guides/espana/madrid/licencia-apertura-restaurante.html"], ["zh-CN", "/guides/zh/world/madrid-restaurant-licenses.html"]],
+    ui: { skip: "Ir al contenido", updated: "Actualizado", sources: "Fuentes: páginas oficiales de las administraciones", checked: "Fuentes verificadas el 29 de diciembre de 2026", fine: "Información general, no asesoramiento jurídico. Cada dato procede de una página oficial; los requisitos cambian, así que compruébalos en la página del organismo antes de presentar. Investigación dirigida por Elizabeth von der Leyen, Head of Global Research de Placetta.", cvHead: "La lista de trámites para tu local", cvBody: "Indica la dirección y el tipo de negocio, y Placetta prepara la lista de trámites, en orden, a partir de las páginas oficiales.", plan: "Recibir mi lista", home: "Inicio", guides: "Guías", crumbs: "Ruta de navegación", related: "Guías relacionadas",
+      links: [["/guides/madrid/", "Madrid en las guías de Placetta (en inglés)"], ["/guides/mx/licencia-de-funcionamiento-restaurante-cdmx.html", "Licencia de funcionamiento para un restaurante en la CDMX"]] } },
+  { path: "/guides/zh/world/madrid-restaurant-licenses.html", lang: "zh-CN", og: "zh_CN",
+    title: "在西班牙马德里开餐厅需要哪些许可：责任声明、旅游登记、卫生登记和露天座位",
+    desc: "中国餐饮品牌在马德里开店要办的手续：城市规划责任声明、餐饮业开业登记、零售食品企业卫生登记和露天座位许可，每一项附西班牙政府官方来源。",
+    answer: "在马德里开餐厅，向市政府或认证合作机构（ECU）提交城市规划责任声明，材料齐全时自登记之日起生效。此外要向马德里大区申报餐饮业开业（免费），并登记到零售食品企业卫生登记册。露天座位需要另行申请许可。",
+    tableH: "马德里餐厅需要办理的手续", cols: ["手续", "机构", "费用", "办理方式"],
+    rows: [
+      { name: "城市规划责任声明（第 6/2022 号条例）", agency: "马德里市政府或认证合作机构（ECU）", fee: "城市规划服务费（第 10/2023 号税费条例）；有工程时另缴预算 3.75% 的建筑税（ICIO）", how: "在市政府电子平台在线提交，或通过 ECU", url: "https://sede.madrid.es/portal/site/tramites/menuitem.62876cb64654a55e2dbd7003a8a409a0/?vgnextoid=0e615339c8bf8310VgnVCM2000000c205a0aRCRD&vgnextchannel=92e637c190180210VgnVCM100000c90da8c0RCRD&vgnextfmt=default" },
+      { name: "餐饮场所开业申报", agency: "马德里大区旅游与餐饮总局", fee: "无需缴费", how: "用数字证书在线提交", url: "https://sede.comunidad.madrid/comunicaciones-declaraciones/inicio-actividad-restauracion" },
+      { name: "零售食品企业卫生登记（第 26/2026 号法令）", agency: "马德里大区公共卫生部门", fee: "未提及", how: "大区电子登记处，开业时提交", url: "https://www.comunidad.madrid/transparencia/sites/default/files/bocm-20260327-1.pdf" },
+      { name: "餐饮露天座位许可（第 7/2025 号条例）", agency: "马德里市政府", fee: "获批后缴纳公共道路占用费", how: "电子登记处，随时可申请", url: "https://sede.madrid.es/portal/site/tramites/menuitem.62876cb64654a55e2dbd7003a8a409a0/?vgnextoid=5f15f93b82900410VgnVCM1000000b205a0aRCRD&vgnextchannel=e4f537c190180210VgnVCM100000c90da8c0RCRD&vgnextfmt=default" }],
+    secs: [["餐厅要在国家食品卫生总登记（RGSEAA）登记吗？", "不需要。RGSEAA 不收录食品零售场所；酒吧、咖啡馆和餐厅登记到马德里大区新的零售食品企业登记册（第 26/2026 号法令，2026 年 3 月 27 日公报）。中央厨房或食品进口商则需要在 RGSEAA 登记。"]],
+    faq: [["中国公司可以在马德里开餐厅吗？", "可以。办理与其他餐厅相同的手续，企业须使用认可的数字证书在线提交。"]],
+    alts: [["es-ES", "/guides/espana/madrid/licencia-apertura-restaurante.html"], ["zh-CN", "/guides/zh/world/madrid-restaurant-licenses.html"]],
+    ui: { skip: "跳到正文", updated: "更新于", sources: "来源：政府官方页面", checked: "来源核对于 2026 年 12 月 29 日", fine: "这是一般信息，不是法律意见。每项事实都来自政府官方页面；要求可能变化，办理前请以机构官网为准。研究由快哉全球研究负责人 Elizabeth von der Leyen 领导。", cvHead: "按您的地址获取办理清单", cvBody: "告诉我们地址和业务类型，快哉根据官方页面，按顺序列出每一步。", plan: "获取我的清单", home: "首页", guides: "指南", crumbs: "导航", related: "延伸阅读",
+      links: [["/guides/zh/madrid/", "快哉马德里开店指南"], ["/guides/zh/world/sao-paulo-restaurant-licenses.html", "在巴西圣保罗开餐厅需要哪些执照"]] } },
+];
+function localPage(x: Local) {
+  const url = ORIGIN + x.path, zh = x.lang.startsWith("zh");
+  const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [[x.ui.home, "/"], [x.ui.guides, zh ? "/guides/zh/" : "/guides/"], [x.title, x.path]].map(([name, p], i) => ({ "@type": "ListItem", position: i + 1, name, item: ORIGIN + p })) };
+  const art = { "@context": "https://schema.org", "@type": "Article", "@id": url + "#article", headline: x.title.slice(0, 110), name: x.title, description: x.answer, inLanguage: x.lang, url, mainEntityOfPage: url, isPartOf: { "@id": SITE_ID }, datePublished: PUBLISHED, dateModified: TODAY, author: PUB, publisher: PUB, image: ORIGIN + "/guides/og.png",
+    editor: { "@type": "Person", "@id": ORIGIN + "/editorial.html#research-lead", name: "Elizabeth von der Leyen", jobTitle: "Head of Global Research", worksFor: { "@id": ORIGIN + "/#organization" } }, citation: [...new Set(x.rows.map(r => r.url))].map(u => ({ "@type": "CreativeWork", url: u })) };
+  const faq = { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: x.lang, mainEntity: x.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
+  const body = `<header class="hero wrap"><h1>${esc(x.title)}</h1><p class="dek">${esc(x.answer)}</p><p class="meta"><span>${esc(x.ui.sources)}</span><span>${esc(x.ui.checked)}</span></p></header>
+<div class="cols wrap"><div class="main">
+<section><h2>${esc(x.tableH)}</h2><div class="tscroll"><table class="lines"><thead><tr>${x.cols.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>
+${x.rows.map(r => `<tr><th scope="row"><a href="${esc(r.url)}" rel="noopener">${esc(r.name)}</a></th><td>${esc(r.agency)}</td><td>${esc(r.fee)}</td><td>${esc(r.how)}</td></tr>`).join("\n")}
+</tbody></table></div></section>
+${x.secs.map(([h, p]) => `<section><h2>${esc(h)}</h2><p>${esc(p)}</p></section>`).join("\n")}
+<section class="faqs"><h2>${zh ? "常见问题" : x.lang.startsWith("pt") ? "Perguntas frequentes" : "Preguntas frecuentes"}</h2>${x.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}</section>
+<section class="more"><h2>${esc(x.ui.related)}</h2><ul class="links">${x.ui.links.map(([h, n]) => `<li><a href="${h}">${esc(n)}</a></li>`).join("")}</ul></section>
+<p class="fine">${esc(x.ui.fine)} <a href="/editorial.html">${zh ? "我们如何核对来源" : "Editorial"}</a></p>
+</div></div>`;
+  const html = `<!doctype html>
+<html lang="${x.lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(clipTitle(x.title))} | Placetta</title>
+<meta name="description" content="${esc(x.desc)}">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="${url}">
+${x.alts.map(([h, p]) => `<link rel="alternate" hreflang="${h}" href="${ORIGIN}${p}">`).join("\n")}
+<link rel="alternate" hreflang="x-default" href="${ORIGIN}${x.alts[0][1]}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${esc(x.title)}">
+<meta property="og:description" content="${esc(x.desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${ORIGIN}/guides/og.png">
+<meta property="og:site_name" content="Placetta">
+<meta property="og:locale" content="${x.og}">
+<meta property="article:modified_time" content="${TODAY}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(x.title)}">
+<meta name="twitter:description" content="${esc(x.desc)}">
+<meta name="twitter:image" content="${ORIGIN}/guides/og.png">
+${FAVICON}
+<link rel="stylesheet" href="${zh ? FONTS_ZH : FONTS}">
+<link rel="stylesheet" href="/guides/guides.css">
+${[crumbs, art, faq].map(ldTag).join("\n")}
+<script src="/guides/guides.js" defer></script>
+</head>
+<body class="pg-answer pg-world">
+<a class="skip" role="link" tabindex="0" data-to="main">${esc(x.ui.skip)}</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
+  <a class="btn" href="/app/" data-plan="" data-track="nav_cta">${esc(x.ui.plan)}</a>
+</div></header>
+<main id="main">
+<nav class="crumbs wrap" aria-label="${esc(x.ui.crumbs)}"><ol><li><a href="/">${esc(x.ui.home)}</a></li><li><a href="${zh ? "/guides/zh/" : "/guides/"}">${esc(x.ui.guides)}</a></li><li aria-current="page">${esc(x.title)}</li></ol></nav>
+${body}
+<section class="convert" id="get-plan"><div class="wrap"><div class="cv-copy"><h2>${esc(x.ui.cvHead)}</h2><p>${esc(x.ui.cvBody)}</p></div><p><a class="btn big" href="/app/" data-plan="" data-track="local_plan">${esc(x.ui.plan)}</a></p></div></section>
+</main>
+<footer class="foot"><div class="wrap"><small>© 2026 Placetta</small></div></footer>
+</body>
+</html>
+`;
+  write(x.path, html);
+  urls.push({ path: x.path, alt: x.alts.find(([, p]) => p !== x.path)?.[1] ?? x.path, type: "world" });
+  worldUrls.push({ path: x.path, alts: x.alts });
+}
+for (const x of LOCAL) localPage(x);
 
 /* ------------------------------------------------------------ assets, data and the files engines read */
 
