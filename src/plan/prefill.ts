@@ -35,6 +35,7 @@ import { DRINKS, MEALS } from "./line";
 import { MOBILE, stateName } from "./preview";
 import { daysFromNow } from "../time";
 import { premisesParts, premisesValue } from "../premisesLine";
+import { addressAs } from "../addressAsked";
 import { personName } from "../personName";
 
 /** What the person told us at sign-up. Everything but what and where is optional. */
@@ -762,7 +763,11 @@ function line(f: FormField, c: Ctx, form = ""): Answer {
     // New York's building forms ask for the number and the street apart ("136-20" and "Roosevelt Ave")
     if (/^(house number|street name)$/.test(l)) { const m = /^(\d[\w-]*)\s+(\S.*)$/.exec(a.street); return m ? { v: l === "street name" ? m[2] : m[1] } : null; }
     if (/street address 1|^mailing address \(room|house number and street|^street address( of business)?$|^number,? (and )?street|^street\/p\.o\. box$/.test(l)) return { v: a.street };
-    return { v: /zip,? (and )?county$/.test(l) ? c.county ? `${fullAddress(a)}, ${c.county}` : "" : fullAddress(a) };
+    if (/zip,? (and )?county$/.test(l)) return { v: c.county ? `${fullAddress(a)}, ${c.county}` : "" };
+    // with every part the line names ("Facility address, unit, city, ZIP", "Address of Establishment; Suite; Zip Code"),
+    // or held when the address lacks one, as a ZIP not yet known (docs/AUTONOMY.md item 112)
+    const asked = addressAs(f.label.en, fullAddress(a));
+    return asked ? { v: asked } : null;
   }
   // what it is
   if (/naics/.test(l)) {

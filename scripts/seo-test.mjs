@@ -228,7 +228,7 @@ group(`every page (${files.length}): one h1, title, description, canonical, card
       }
       if (j["@type"] === "FAQPage") for (const q of j.mainEntity ?? []) {
         // spaces dropped on both sides: tags inside Chinese text leave spaces the source never had
-        const vis = strip(b).replace(/\s/g, ""), sq = x => norm(x).replace(/\s/g, "");
+        const vis = strip(b).replace(/[\s\u2060]/g, ""), sq = x => norm(x).replace(/\s/g, "");      // U+2060 only keeps a name on one line
         if (!vis.includes(sq(q.name))) note("FAQ question is visible on the page", `${f} "${q.name}"`);
         if (!vis.includes(sq(q.acceptedAnswer?.text ?? "").slice(0, 160))) note("FAQ answer is visible on the page", `${f} "${q.name}"`);
       }
@@ -319,7 +319,7 @@ group("help and trust pages readable without JavaScript", () => {
 });
 
 group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates", () => {
-  const guides = [...pages.keys()].filter(f => /^site\/guides\/(?!zh\/|zh-hant\/|forms\/|answers\/|compare\/|business\/|permits\/|states\/|(?:de|fr|el|it|es|ja|ko|vi|cs|ru)\/)[^/]+\/(?!index)[^/]+\.html$/.test(f));
+  const guides = [...pages.keys()].filter(f => /^site\/guides\/(?!zh\/|zh-hant\/|forms\/|answers\/|compare\/|mx\/|business\/|permits\/|states\/|(?:de|fr|el|it|es|ja|ko|vi|cs|ru)\/)[^/]+\/(?!index)[^/]+\.html$/.test(f));
   const bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
   for (const f of guides) {
     const h = pages.get(f), b = bodyOf(h);
@@ -473,6 +473,9 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   // the landing page's pictures of the product are taken from the screens as they are now (docs/LESSONS.md, 2026-12-17)
   try { execFileSync("node", ["scripts/feat-shots.mjs", "--check"], { stdio: "pipe" }); check("the landing page's product pictures match their screens", true); }
   catch (e) { check("the landing page's product pictures match their screens", false, String(e.stderr || e.message)); }
+  // the report on the landing's table is the app's own, page for page, and so are the files it offers (scripts/report-pages.mjs, 2026-12-27)
+  try { execFileSync("node", ["scripts/report-pages.mjs", "--check"], { stdio: "pipe" }); check("the report on the landing page is the one the app makes today", true); }
+  catch (e) { check("the report on the landing page is the one the app makes today", false, String(e.stderr || e.message)); }
   // the Latin faces and the Chinese ones (fonts-zh.css, linked where a page opens in Chinese and added by hant.js)
   const latin = read("site/fonts/fonts.css"), css = latin + read("site/fonts/fonts-zh.css") + read("site/fonts/fonts-zh-web.css");
   const urls = [...css.matchAll(/url\(([^)]+)\)/g)].map(m => m[1]);
@@ -738,7 +741,9 @@ group("the landing wears the Harvey layer: near-black ink, the proof in equal ce
     const zh = f.includes("hant") ? "hant" : "zh";
     // since land25 the second of the four is the agency's own form itself, filling itself in with the visitor's brand on it
     check(`${f}: the agency's own form is the product's second picture, not on the first screen`, /class="ft-s peach ft-pap"><!-- paper --><figure class="pap" id="pap"/.test(h));
-    check(`${f}: three real product screens and Home's next two cards, each for a phone and a desktop, in English and Chinese, every file on disk`, h.includes('id="does"') && shots.length === 10 && shots.every(m => m[4] === m[8] && m[4] === (m[1] === "en" ? "en" : zh) && existsSync("site/" + m[3]) && existsSync("site/" + m[7])), shots.length);
+    // since 2026-12-27 the list of licenses and the report are no pictures of screens but the things themselves, to be used (site/does.js, npm run test:does)
+    check(`${f}: the list of licenses and the report are there to be used, and in the page before any script`, /<!-- ledger -->[\s\S]*?class="ldg[ "][\s\S]*?<!-- \/ledger -->/.test(h) && /<!-- report -->[\s\S]*?class="rp[ "][\s\S]*?<!-- \/report -->/.test(h) && /<script[^>]+src="\/does(\.hant)?\.js/.test(h));
+    check(`${f}: the real Home screen and its next two cards, each for a phone and a desktop, in English and Chinese, every file on disk`, h.includes('id="does"') && shots.length === 6 && shots.every(m => m[4] === m[8] && m[4] === (m[1] === "en" ? "en" : zh) && existsSync("site/" + m[3]) && existsSync("site/" + m[7])), shots.length);
   }
   check("the proof is four equal cells, the plans three", /#case #tsGrid\{display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/.test(layer) && /#ready \.rd-g\{display:grid!important;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/.test(layer));
 });

@@ -29,6 +29,8 @@ const hrefOf = (tag) => /\bhref="([^"]*)"/i.exec(tag)?.[1] ?? "";
 const NOT_APP = '{"not":{"href_matches":"/app/*"}},{"not":{"href_matches":"/app"}},{"not":{"href_matches":"/api/*"}},{"not":{"selector_matches":"[download],[target=_blank]"}}';
 const RULE = `[{"where":{"and":[{"href_matches":"/*"},${NOT_APP}]},"eagerness":"moderate"}]`;
 export const AHEAD = `<script type="speculationrules">{"prerender":${RULE},"prefetch":${RULE}}</script>`;
+/** The website's scripts the app asks for by itself (src/siteFile.ts); test:fast holds the list to what its code names. */
+export const BY_APP = ["/hant.js", "/locale.js", "/snow.js"];
 /** The app's first files, fetched when a visitor shows they're about to open it. Not on a metered or very slow line. */
 export const warm = (files) => `(function(){var F=${JSON.stringify(files)},on=0,E=["pointerover","touchstart","focusin"];function go(e){var t=e.target;if(on||!t||!t.closest||!t.closest('a[href^="/app"],form.starter,form.sg-f,[data-open]'))return;on=1;E.forEach(function(k){removeEventListener(k,go,true)});var c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||"")))return;F.forEach(function(u){var l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.appendChild(l)})}E.forEach(function(k){addEventListener(k,go,{capture:true,passive:true})})})();`;
 const INLINE_MAX = 130_000;
@@ -108,8 +110,11 @@ export function fastSite(root) {
   if (ahead.length) { files.set("/warm.js", warm(ahead)); writeFileSync(join(root, "warm.js"), warm(ahead)); }
   // every script and sheet a page names, by its content's name. The app's own files have theirs already (/app/assets/)
   const byContent = (html, at) => html.replace(/(<(?:script|link)\b[^>]*\b(?:src|href)=")([^"]+\.(?:js|css)(?:\?v=[\w.]*)?)(")/gi, (m, a, href, z) => { const abs = at(href); return !abs || /^\/(?:js\/inline|app)\//.test(abs) || load(abs) === null ? m : a + versioned(abs) + z; });
-  // the app's page too: it is never kept, but the small scripts in its head are, for a day (docs/LESSONS.md, 2026-12-27)
-  if (existsSync(shell)) writeFileSync(shell, byContent(appShell(readFileSync(shell, "utf8"), load, signInNames((f) => readFileSync(new URL("../" + f, import.meta.url), "utf8"))), (href) => (/^\/(?!\/)/.test(href) ? href.split(/[?#]/)[0] : "")));
+  // the app's page too: it is never kept, but the small scripts in its head are, for a day (docs/LESSONS.md, 2026-12-27). The
+  // ones the app asks for by itself are said there as well (data-site, read by src/siteFile.ts)
+  const byApp = Object.fromEntries(BY_APP.filter((u) => load(u) !== null).map((u) => [u, versioned(u).split("?v=")[1]]));
+  const parts = existsSync(shell) ? partsOf(join(root, "app", "assets"), readFileSync(shell, "utf8")) : [];
+  if (existsSync(shell)) writeFileSync(shell, byContent(appShell(readFileSync(shell, "utf8"), load, signInNames((f) => readFileSync(new URL("../" + f, import.meta.url), "utf8"))), (href) => (/^\/(?!\/)/.test(href) ? href.split(/[?#]/)[0] : "")).replace(/(<script\b[^>]*\bsrc="\/app-boot\.js[^"]*")/, (m) => m + (Object.keys(byApp).length ? ` data-site='${JSON.stringify(byApp)}'` : "") + (parts.length ? ` data-parts="${parts.join(" ")}"` : "")));
   for (const file of walk(root)) {
     const src = readFileSync(file, "utf8"); let html = src;
     const at = (href) => { const p = href.split(/[?#]/)[0]; return /^(https?:)?\/\//.test(p) ? "" : p.startsWith("/") ? p : "/" + posix.join(dirname(file).slice(root.length).replace(/\\/g, "/").replace(/^\//, ""), p); };
@@ -142,6 +147,14 @@ export function signInNames(read) {
 /** The app's page draws from its first response: Placetta's mark (#boot, index.html), then sign-in, whose rules are inside
  *  the page. The whole sheet is only named here; src/cloud/later.ts asks for it with the first screen past sign-in, and
  *  holds that screen until it has come. */
+/** What a workspace opens with: src/App.tsx, src/cloud/After.tsx and every file those can't do without, as the build named them.
+ *  The page says them to a browser that is signed in here (data-parts, site/app-boot.js), which asks for them at once and not
+ *  when our first file has come, run and asked (docs/LESSONS.md, 2026-12-27). */
+export function partsOf(dir, said = "", first = /^(?:App|After)-[\w-]{8}\.js$/) {
+  const all = new Set(existsSync(dir) ? readdirSync(dir) : []), seen = new Set(), go = [...all].filter((f) => first.test(f));
+  while (go.length) { const f = go.pop(); if (seen.has(f) || !all.has(f)) continue; seen.add(f); for (const m of readFileSync(join(dir, f), "utf8").matchAll(/(?:\bfrom|\bimport)\s*["']\.\/([\w.-]+\.js)["']/g)) go.push(m[1]); }
+  return [...seen].filter((f) => !said.includes(f)).sort((a, b) => statSync(join(dir, b)).size - statSync(join(dir, a)).size);
+}
 export function appShell(html, sheet, names) {
   if (!html.includes('id="boot"')) return html;
   let out = html, tail = "";

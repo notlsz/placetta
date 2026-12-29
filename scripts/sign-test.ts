@@ -5,9 +5,16 @@
 //   3. the owner's own version never tells them to call themselves;
 //   4. the code gives back exactly what was put in, holds any shop there could be, and takes nothing it's handed on trust;
 //   5. "the inspector is here" opens it at once, and a question about inspectors never does;
-//   6. what the maker says is ready is what staff could put on the counter.
+//   6. what the maker says is ready is what staff could put on the counter;
+//   7. it is offered where it applies;
+//   8. every line it says that never changes is recorded in a natural voice (scripts/voice), and kept for a kitchen with no signal.
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { applies, COUNTER, HELP911, ISSUED, KINDS, MAKER, MY_LANGUAGE, NYC_MANAGER, PAPERS, SHELVES, SIGN, SOURCES, SPOTS, SPOTS_SHORT, UI, type PaperId, type Step, type T } from "../src/door/data";
+import { demoDoor } from "../src/door/demo";
+import { FILE, SAID } from "../src/door/said";
+import { bestOwn, spans } from "../src/door/voice";
 import { DOOR_AT, EMPTY, dial, doorLink, pack, placeOf, pretty, ROOM, unpack, type Door } from "../src/door/link";
 import { cityIn, doorOf, NEW_SHOP, readShop, readyNow, shelvesFor, type Shop } from "../src/door/maker";
 import { line, papersFor, stepsFor } from "../src/door/view";
@@ -109,4 +116,16 @@ is([inUs("88 N First St, San Jose, CA 95113"), inUs("Main St, Flushing, NY (samp
 const ws = SAMPLE_WS, abroad: Workspace = { ...ws, stores: ws.stores!.map(s => ({ ...s, address: "10 Downing St, London, UK" })) };
 ok(doorHere(ws) && !doorHere(abroad) && signDue(ws) && !signDue(abroad), "offered to the sample, never to a store abroad");
 ok(!signDue({ ...ws, stores: ws.stores!.map(s => ({ ...s, door: { ...shop, printed: "2026-12-25" } })) }), "and not again once it's printed");
+/* 8. the voice */
+{
+  const say = new Set(KINDS.flatMap(k => k.steps.flatMap(s => [s.say?.en, s.own?.say?.en])).filter((x): x is string => !!x));
+  for (const l of Object.values(MY_LANGUAGE)) for (const x of l) say.add(`I speak ${x.say}.`);
+  for (const h of HELP911) { say.add(`${h.en.replace(/ at$/, "")}.`); say.add(`${h.en} ${demoDoor.address}.`); }
+  ok(say.size > 20 && [...say].every(x => SAID[x]), "every line that never changes is recorded (scripts/voice/README.md)", [...say].filter(x => !SAID[x])); ok(Object.keys(SAID).every(x => say.has(x)), "and nothing it no longer says", Object.keys(SAID).filter(x => !say.has(x)));
+  const bytes = readFileSync("site" + FILE), at = Object.values(SAID).map(x => [...x]).sort((a, b) => a[0] - b[0]);
+  is(FILE, `/say/phone-${createHash("sha1").update(bytes).digest("hex").slice(0, 8)}.mp3`, "the recording's name is the mark of what is in it"); ok(readFileSync("site/door-sw.js", "utf8").includes(`"${FILE}"`), "the page keeps it for a kitchen with no signal");
+  ok(at.every(([a, z], i) => z > a + .5 && z < a + 12 && (!i || a - at[i - 1][1] >= .5)) && at[at.length - 1][1] < bytes.length / 5000, "each line stands alone in it, half a second from the next", at); ok(bytes.length < 9e5, "and it is small enough for a phone", bytes.length);
+  is([spans(`I need an ambulance at ${demoDoor.address}. I speak Mandarin.`).length, spans("I need an ambulance. I speak Spanish.").length, spans("I need an ambulance at 1 Main St, Austin, TX 78701. I speak Mandarin.").length, spans("I need an ambulance at 5 St. Marks Pl, New York, NY. I speak Mandarin.").length], [2, 2, 0, 0], "a line of two pieces is two recordings, and an address nobody recorded is the phone's own voice, whole");
+  const v = (name: string, lang = "en-US") => ({ name, lang }); is([[v("Fred"), v("Samantha"), v("Daniel", "en-GB")], [v("Google US English"), v("Microsoft Jenny Online (Natural) - English (United States)")], [v("Samantha"), v("Ava (Premium)")], [v("Zed", "de-DE")]].map(x => bestOwn(x)?.name ?? null), ["Samantha", "Microsoft Jenny Online (Natural) - English (United States)", "Ava (Premium)", null], "the phone's own voice, when it has to be, is the best it has");
+}
 console.log(fail ? `test:sign: ${fail} failed, ${pass} passed` : `test:sign: all ${pass} checks passed`); process.exit(fail ? 1 : 0);

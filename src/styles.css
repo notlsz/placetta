@@ -1296,7 +1296,7 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 :root[data-theme="dark"] {
   --bg: #0E1116; --card: #161A21; --card2: #13171D; --card3: #191E26; --side: #11151B;
   --mist: #1A1F27; --mist2: #232A34; --line: rgba(255, 255, 255, .08);
-  --ink: #EEF1F5; --ink2: #A9B2BE; --ink3: #77818E; --on-ink: #0E1116; --ink-hover: #D7DCE3;
+  --ink: #EEF1F5; --ink2: #A9B2BE; --ink3: #8791A0; --on-ink: #0E1116; --ink-hover: #D7DCE3;
   --blue: #8FB0D8; --blue-ink: #A3C0E3; --blue-deep: #BCD2EC; --sky: #24324A; --sky-wash: #172131;
   --warm: #E2B565; --warm-soft: #2A2316; --hover-sky: #2E3E57; --hover-mist: #2A313C;
   --e: 255, 255, 255; --w: 14, 17, 22;
@@ -2234,9 +2234,6 @@ main.content:has(~ .dockbar:not(.here-only)) { scroll-padding-bottom: 112px; }
 .panel.full { flex: 1; min-height: 0; animation: none; }
 .panel.full .pn-h { padding: 14px 16px 8px 18px; }
 .panel.full .feed { padding: 8px 22px 14px; }
-.feed-empty { margin: auto; max-width: 420px; padding: 24px 0; text-align: center; }
-.feed-empty b { display: block; margin-bottom: 8px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
-.feed-empty p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink2); }
 @media (max-width: 859px) {
   .page.odelia.chat { padding: 8px 8px calc(64px + env(safe-area-inset-bottom)); }
   .page.odelia.chat .ptabs { margin: 0 0 8px; }

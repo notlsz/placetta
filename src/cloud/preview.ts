@@ -9,7 +9,7 @@
  * ------------------------------------------------------------------ */
 
 import { cleanName } from "../upload";
-import { UPDATED } from "../legal.ts";
+import { UPDATED } from "../legalVersion.ts";
 import { moreRest, moreRpc, type PreviewKit } from "./previewMore";
 import { trustRpc } from "./previewTrust";
 import { networkRpc } from "./previewNetwork";

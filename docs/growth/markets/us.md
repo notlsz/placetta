@@ -49,6 +49,13 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-27: who the home page speaks to (the founder: "dont say just for chinese brands ... in each language you need to make the difference"). In
+  English it is for brands opening in the USA, from anywhere; each other language names its own country's brands, in lines written by hand
+  (`scripts/i18n-own`), and the row of brands starts with that country's own. The sample plan's shop is a photographed model that becomes real permit
+  by permit, the list of licenses and the report are things a visitor can use (`site/does.js`), and the phone
+  that greets an inspector, and the film on /more, speak in a recorded voice instead of the browser's own (`scripts/voice`). Watch, week over
+  week against Dec 26: `ledger_yes`, `ledger_pull`, `report_open` and `report_to` for each visit that reaches "Every license, handled in one place",
+  and plans started after one of them. No number is on file yet: no claim is made from this.
 - 2026-12-26: something to send. "You're the inspector" (/inspect): one restaurant kitchen a day with seven things wrong in it, a minute to
   find them, and a line to send that is funnier for losing ("I gave it an A. There was a rat."). It is played in 44 places, each with its own
   sign, grade and line (`docs/growth/SHARING.md`). Its last panel is what we sell: whether yours would pass, one question from the free plan

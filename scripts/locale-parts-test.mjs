@@ -68,13 +68,21 @@ const part = (end, lang = "") => new Function("C", "MutationObserver", "get", "p
 // the lines a person wrote (scripts/i18n-own): all of them in each of the languages, each with its placeholders and numbers, in its own
 // script, and no price a month where the English names none. site/locale.js knows which languages have them, and puts them over the server's
 {
-  const dir = join(ROOT, "scripts/i18n-own"), read = f => JSON.parse(readFileSync(join(dir, f), "utf8")), lines = read("lines.json"), codes = readdirSync(dir).filter(f => f !== "lines.json").map(f => f.slice(0, -5)).sort(), off = [];
+  const dir = join(ROOT, "scripts/i18n-own"), read = f => JSON.parse(readFileSync(join(dir, f), "utf8")), lines = read("lines.json"), codes = readdirSync(dir).filter(f => f !== "lines.json" && f !== "more.json").map(f => f.slice(0, -5)).sort(), off = [];
   const same = part("return sameNumbers;"), slots = s => (s.match(/\{\d+\}/g) || []).sort().join(), SCRIPT = { ar: /[\u0600-\u06ff]/, bn: /[\u0980-\u09ff]/, "hi-IN": /[\u0900-\u097f]/, "ja-JP": /[\u3040-\u30ff\u4e00-\u9fff]/, "ko-KR": /[\uac00-\ud7af]/, th: /[\u0e00-\u0e7f]/ };
   for (const t of lines) if (!has(t)) off.push(`no page says it any more: ${t}`);
   // a language may have more of them: the lines the translator got wrong there (scripts/i18n-whose.mjs)
   for (const l of codes) { const own = read(`${l}.json`); for (const t of new Set([...lines, ...Object.keys(own)])) { const v = own[t], bad = !v ? "missing" : slots(v) !== slots(t) ? "placeholders" : !same(t, v) && !t.startsWith("Cold food is kept at 41°F") ? "a number" : /[—–•·"]/.test(v) ? "a mark" : SCRIPT[l] && !SCRIPT[l].test(v) ? "another script" : v.length > t.length * 2.4 + 24 ? "too long" : /911/.test(t) && !/911/.test(v) ? "911" : ""; if (bad) off.push(`${l}: ${bad}: ${t.slice(0, 40)} => ${String(v).slice(0, 40)}`); } for (const t in own) if (!has(t)) off.push(`${l}: no page says it any more: ${t.slice(0, 50)}`); }
   ok(codes.length >= 21 && !off.length, `${lines.length} lines a person wrote, in ${codes.length} languages`, off.slice(0, 6));
   ok((SRC.match(/var OWN = "([^"]+)"/) || [])[1] === codes.join(" "), "site/locale.js knows which languages have them", codes.join(" "));
+  // who the first screen speaks to (the founder, 2026-12-27): English names no country's brands, and each other language is written by hand for its own
+  // country's, so no language is told the page is for somebody else
+  {
+    const FOR = "Built for brands opening in the USA. Copy. Paste. Open.", more = read("more.json"), all = [...readFileSync(join(ROOT, "supabase/functions/_shared/ui_i18n.ts"), "utf8").split("export const UI_LANGS")[1].split("};")[0].matchAll(/"?([a-z]{2,3}(?:-[A-Z\d]+)?)"?: "/g)].map(m => m[1]), said = l => (codes.includes(l) ? read(`${l}.json`) : more[l] || {})[FOR], none = all.filter(l => !said(l)), same = all.filter((l, i) => said(l) && all.some((m, j) => j < i && said(m) === said(l)));
+    ok(has(FOR) && all.length === 33 && !none.length && !same.length && !/[—–•·]/.test(all.map(said).join("")), "the first screen says who it is for in each of the 33 languages, by hand", { none, same });
+    const home = readFileSync(join(ROOT, "site/index.html"), "utf8"), zh = readFileSync(join(ROOT, "site/zh.html"), "utf8"), hant = readFileSync(join(ROOT, "site/zh-hant.html"), "utf8"), hantJs = readFileSync(join(ROOT, "site/landing.hant.js"), "utf8");
+    ok(!/chinese brand/i.test(home) && zh.includes("专为中国品牌出海美国而建") && hant.includes("專為港澳品牌出海美國而建") && !/中國品牌/.test(hant + hantJs), "English speaks to any brand, Simplified to China's, Traditional to Hong Kong's and Macau's");
+  }
   // and they are what a page shows as soon as the list is there, over anything the server has kept, before the server answers
   const { siteCatalog } = await import("./i18n-catalog.mjs"), S = siteCatalog(), K = t => C.s.find(([, x]) => x === t)[0], shown = new Function("C", "S", "MutationObserver", "get", "put", "document", "root", "API", "CATALOG", "fetch", "localStorage", "paint", "told", `${HEAD}\n;index(S); lang = "ja-JP"; loadDict("ja-JP"); merge({ "${K("Call 911 now.")}": "今すぐ119番に通報してください。", "${K("Save")}": "保存" }); return function (s) { return translate(s); };`)(C, S, function () { return { observe() {}, disconnect() {} }; }, () => null, () => {}, { dispatchEvent() {} }, {}, "", "", () => new Promise(() => {}), { length: 0 }, () => {}, () => {});
   ok(shown("Call 911 now.") === read("ja-JP.json")["Call 911 now."] && shown("Save") === "保存", "a line written by hand stands over the server's", shown("Call 911 now."));
@@ -161,6 +169,19 @@ if (typeof Intl.Segmenter === "function") {
   const a = SRC.indexOf("  function phrases(t)"), b = SRC.indexOf("  function paintText(node)"), cut = new Function("Intl", `var SEG = null;${SRC.slice(a, b)};return phrases`)(Intl), wrong = [];
   for (const [text, want] of [["役所の書類8枚が、", "役所の|書類8枚が、"], ["検査員は、あなたです。", "検査員は、|あなたです。"], ["夢に見たどの街にも、開店。", "夢に|見たどの|街にも、|開店。"], ["お申し込みは5分で終わります", "お申し込みは|5分で|終わります"], ["オーダーメイドのソリューションをご利用ください", "オーダーメイドの|ソリューションを|ご利用ください"], ["よくあるご質問", "よくあるご質問"], ["全部で$1,788、割引なし", "全部で|$1,788、|割引なし"]]) { const got = cut(text).split("\u200b").join("|"); if (got !== want) wrong.push(`${want} came out ${got}`); }
   ok(a > 0 && b > a && !wrong.length, "a Japanese heading may break between its phrases, never inside a word or before a mark", wrong);
+}
+
+/* a sentence cut in two only to be styled (a span that keeps "501(c)(3)" on one line, an <i> round "90-day") is translated as two half
+   sentences: in Japanese one half asked for the status and the other had no verb. U+2060 keeps a name on one line and leaves the sentence
+   whole, and is no part of its words (docs/LESSONS.md, 2026-12-27) */
+{
+  const PAGES = ["index", "government", "universities", "nonprofits", "pricing", "visas", "together", "partners", "inspect", "door", "start", "plan", "why", "compare", "customers", "services", "about", "trust"], cut = [];
+  for (const p of PAGES) {
+    const h = readFileSync(join(ROOT, `site/${p}.html`), "utf8").replace(/<(script|style|svg|template)\b[\s\S]*?<\/\1>/g, "");
+    for (const m of h.matchAll(/[A-Za-z]{2,} <(span|i|b|em|strong|s|u)((?: [^>]*)?)>([^<>]{1,40})<\/\1>(?=[ ,.]? ?[A-Za-z])/g)) if (!/ data-(?!i18n)/.test(m[2])) cut.push(`${p}: ${m[0]}`);
+  }
+  ok(!cut.length, `no English sentence on ${PAGES.length} pages is in pieces only to be styled`, cut.slice(0, 5));
+  const page = load(SRC); ok(page("Does Odelia apply for our 501(c)\u2060(3) status?") === "[es] Does Odelia apply for our 501(c)(3) status?", "a word joiner isn't part of a line's words", page("Does Odelia apply for our 501(c)\u2060(3) status?"));
 }
 
 if (failed) { console.log(`\n${failed} failed`); process.exit(1); }

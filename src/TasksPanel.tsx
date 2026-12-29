@@ -3,7 +3,7 @@ import { useApp } from "./ctx";
 import { B, type Bi } from "./bi";
 import { dayGroup, daysFromNow, fmtDay } from "./time";
 import { I, Menu, Prose } from "./ui";
-import { openSettings } from "./Settings";
+import { openSettings } from "./openSettings";
 import { ChiefRow, PlanCard } from "./Work";
 import { TodoButton, whyLine } from "./pages";
 import { cadence, type Routine } from "./jobs";

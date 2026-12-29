@@ -5,6 +5,7 @@ import { minifySite } from "./scripts/minify-site.mjs";
 import { besideApp } from "./scripts/beside-app.mjs";
 import { fastSite } from "./scripts/fast-site.mjs";
 import { cleanLinks } from "./scripts/clean-links.mjs";
+import { known } from "./scripts/known.mjs";
 import { defineConfig, type Plugin } from "vite";
 import type { Plugin as PostcssPlugin } from "postcss";
 import react from "@vitejs/plugin-react";
@@ -161,12 +162,27 @@ export const dvhTwin = (): PostcssPlugin => ({
 // `vite` (npm run dev) and when PLACETTA_LOCAL_AGENT=1 is set; off in every other build, so the production bundle and
 // the one-file build carry none of Odelia's instructions, tools or playbooks (npm run test:leak).
 // serverOnly(): the build fails if anything the browser loads imports a server-only module (docs/SECURITY.md).
-export default defineConfig(({ mode, command }) => {
+// KEPT: what lasts from one version to the next, in files of its own. A file is named by its content, and the names of the files
+// it imports are part of that: the four small modules the forms library needs lived in the app's first file, which every version
+// changes, so every version sent everyone the whole library again (790 KB, a third of the app; docs/LESSONS.md, 2026-12-27).
+const KEPT = [
+  { name: "react", test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+  { name: "base", test: /[\\/]src[\\/](bi|zhFold|legalVersion|geo[\\/](gazetteer|subdivisionCodes))\.ts$/ },
+  { name: "supabase", test: /[\\/]node_modules[\\/](@supabase|tslib)[\\/]/ },
+  // the small modules everything reads, in one file and not in nine (the host counts files: npm run test:host)
+  { name: "kit", test: /[\\/]src[\\/](time|count|personName|spend|letters|counties|core|model|siteFile|hant|consent|Picker|uiBase)\.tsx?$|preload-helper/ },
+  { name: "drawn", test: /[\\/]node_modules[\\/](bot-avatars|border-beam)[\\/]/ },
+  { name: "glow", test: /[\\/]node_modules[\\/](voice-glow|thinking-orbs)[\\/]/ },
+  { name: "terms", test: /[\\/]src[\\/]legal\.ts$/ },
+  { name: "rounds", test: /[\\/]src[\\/]inspections[\\/]data[\\/]/ },
+];
+// known(): what the app would work out again at every start from the same lists, worked out here and written in (scripts/known.mjs).
+export default defineConfig(async ({ mode, command }) => {
   const local = command === "serve" || process.env.PLACETTA_LOCAL_AGENT === "1";
-  const define = { __LOCAL_AGENT__: JSON.stringify(local), __PLACETTA_PUBLIC_BUNDLE__: JSON.stringify(!local) };
+  const define = { __LOCAL_AGENT__: JSON.stringify(local), __PLACETTA_PUBLIC_BUNDLE__: JSON.stringify(!local), ...(command === "build" ? await known() : {}) };
   const guard = serverOnly(define.__LOCAL_AGENT__ === "true");
   const css = { postcss: { plugins: [dvhTwin()] } };
   return mode === "single"
     ? { define, css, plugins: [oneSheet(), react(), viteSingleFile(), guard], build: { outDir: "dist-single" } }
-    : { define, css, base: "/app/", plugins: [oneSheet(), react(), website(), pdfjsAssets(), devFonts(), guard], build: { outDir: "dist/app", emptyOutDir: true, sourcemap: false } };
+    : { define, css, base: "/app/", plugins: [oneSheet(), react(), website(), pdfjsAssets(), devFonts(), guard], build: { outDir: "dist/app", emptyOutDir: true, sourcemap: false, rolldownOptions: { output: { codeSplitting: { groups: KEPT } } } } };
 });

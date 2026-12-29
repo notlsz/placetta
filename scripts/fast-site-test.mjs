@@ -1,7 +1,7 @@
 // npm run test:fast: what scripts/fast-site.mjs does to the built pages (docs/LESSONS.md, 2026-12-22).
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os"; import { join } from "node:path";
-import { AHEAD, appShell, couldMatch, fastSite, firstScreen, namesIn, photos, picturesNamed, splitLanding, warm } from "./fast-site.mjs";
+import { AHEAD, BY_APP, appShell, couldMatch, fastSite, firstScreen, namesIn, photos, picturesNamed, splitLanding, warm } from "./fast-site.mjs";
 let bad = 0; const ok = (c, name, got) => { console.log(`${c ? "ok  " : "FAIL"} ${name}`); if (!c) { bad++; if (got !== undefined) console.log("     ", String(got).slice(0, 600)); } };
 const names = namesIn('<html class="hv"><section class="hero l10" id="top"><h1>x</h1></section>');
 ok(["html.hv", ".hero h1", "#top>.l10:hover", "[data-x] h1::before", ":root", "*", ".hero:not(.gone)", "h1:is(.a,.b)"].every((s) => couldMatch(s, names)), "a selector that could match the first screen is kept, whatever its states and attributes");
@@ -27,11 +27,23 @@ const p = readFileSync(join(D, "p.html"), "utf8"), g = readFileSync(join(D, "gui
 ok(p.includes('<style data-from="/nav.css">.n{background:url(/img/x.png)}</style>') && p.includes("/fonts/fonts-zh.css") && /src="\/nav\.js\?v=[0-9a-f]{10}"/.test(p) && !p.includes("_vercel") && p.includes(AHEAD) && /\/warm\.js\?v=/.test(p), "a page holds its small sheets, names its scripts by content, and asks for nothing the host doesn't have", p);
 ok(/href="\/nav\.css\?v=/.test(g) && !g.includes("data-from"), "a guide keeps its shared sheet linked", g);
 // the app's page as well: a fix to a script in its head reaches whoever opens the app next, not a day later (docs/LESSONS.md, 2026-12-27)
-{ const S = '<head><script defer src="/nav.js"></script><script defer src="/gone.js"></script><script type="module" crossorigin src="/app/assets/i-1.js"></script><link rel="modulepreload" href="/app/assets/r-1.js"><script src="https://x.org/nav.js"></script></head><body><div id="root"></div><div id="boot"></div></body>';
+{ const S = '<head><script defer src="/nav.js"></script><script defer src="/app-boot.js"></script><script defer src="/gone.js"></script><script type="module" crossorigin src="/app/assets/i-1.js"></script><link rel="modulepreload" href="/app/assets/r-1.js"><script src="https://x.org/nav.js"></script></head><body><div id="root"></div><div id="boot"></div></body>';
   mkdirSync(join(D, "app", "assets")); for (const f of ["i-1.js", "r-1.js"]) writeFileSync(join(D, "app", "assets", f), "2");
-  const app = (js) => { writeFileSync(join(D, "nav.js"), js); writeFileSync(join(D, "app", "index.html"), S); fastSite(D); return readFileSync(join(D, "app", "index.html"), "utf8"); }, of = (h) => /src="\/nav\.js\?v=([0-9a-f]{10})"/.exec(h)?.[1], one = app("1"), two = app("2");
+  const app = (js) => { writeFileSync(join(D, "nav.js"), js); writeFileSync(join(D, "snow.js"), js); writeFileSync(join(D, "app-boot.js"), "b"); writeFileSync(join(D, "app", "index.html"), S); fastSite(D); return readFileSync(join(D, "app", "index.html"), "utf8"); }, of = (h) => /src="\/nav\.js\?v=([0-9a-f]{10})"/.exec(h)?.[1], one = app("1"), two = app("2");
   ok(of(one) && of(two) && of(one) !== of(two), "the app's page names the site's scripts by their content, so a changed one is asked for at the next opening", one);
+  const says = (h) => JSON.parse(/<script defer src="\/app-boot\.js\?v=[0-9a-f]{10}" data-site='([^']+)'/.exec(h)?.[1] ?? "{}"), [s1, s2] = [says(one), says(two)];
+  ok(/^[0-9a-f]{10}$/.test(s1["/snow.js"]) && s1["/snow.js"] !== s2["/snow.js"] && Object.keys(s2).length === 1, "and says which one each script the app loads by itself is today", JSON.stringify([s1, s2]));
+  // the app's own code (src/ but for src/site, which is the website's): whatever script it adds to the page by a root path goes through siteFile
+  const code = readdirSync(new URL("../src/", import.meta.url), { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f) && !/^site[/\\]/.test(f)).map((f) => readFileSync(new URL("../src/" + f, import.meta.url), "utf8")).join("\n");
+  const asked = [...new Set([...code.matchAll(/siteFile\("(\/[^"]+)"\)/g)].map((m) => m[1]))].sort(), plain = [...code.matchAll(/\.src\s*=\s*["'`](\/[\w-]+\.js)/g)].map((m) => m[1]);
+  ok(asked.join() === BY_APP.join() && !plain.length, "those are all the scripts of the website's that the app's code loads, each by that address", JSON.stringify([asked, plain]));
   ok(two.includes('src="/app/assets/i-1.js"') && two.includes('href="/app/assets/r-1.js"') && two.includes('src="/gone.js"') && two.includes('src="https://x.org/nav.js"'), "its own files, named by their content already, a file that isn't there and another site's are left as written", two); }
+// what a workspace opens with is written on the page, for a browser that is signed in here to ask for at once (docs/LESSONS.md, 2026-12-27)
+{ const A = { "App-AAAA-AAA.js": 'import{a}from"./reg-BBBB_BBB.js";import"./i-1.js";const s=()=>import("./Set-CCCCCCCC.js");', "After-DDDDDDDD.js": 'import{b as c}from"./reg-BBBB_BBB.js";import"./tiny-FFFFFFFF.js"', "reg-BBBB_BBB.js": 'import{d}from"./base-EEEEEEEE.js";' + "x".repeat(400), "base-EEEEEEEE.js": "1", "tiny-FFFFFFFF.js": "2", "Set-CCCCCCCC.js": "3", "AppMenu-GGGGGGGG.js": "4" };
+  for (const [f, js] of Object.entries(A)) writeFileSync(join(D, "app", "assets", f), js);
+  writeFileSync(join(D, "app", "index.html"), '<head><script defer src="/app-boot.js"></script><script type="module" src="/app/assets/i-1.js"></script><link rel="modulepreload" href="/app/assets/base-EEEEEEEE.js"></head><body><div id="root"></div><div id="boot"></div></body>'); fastSite(D);
+  const said = (/data-parts="([^"]*)"/.exec(readFileSync(join(D, "app", "index.html"), "utf8"))?.[1] ?? "").split(" ");
+  ok(said[0] === "reg-BBBB_BBB.js" && [...said].sort().join() === ["After-DDDDDDDD.js", "App-AAAA-AAA.js", "reg-BBBB_BBB.js", "tiny-FFFFFFFF.js"].sort().join(), "the page says every file a workspace can't open without, the biggest first: not what it names itself, nor what waits for a press", said.join(" ")); }
 // a script that another script loads is asked for by its content (docs/LESSONS.md, 2026-12-24, "the snow a returning visitor kept")
 const told = (snow) => { writeFileSync(join(D, "snow.js"), snow); writeFileSync(join(D, "crew.js"), 'if(!document.querySelector(\'script[src*="/snow.js"]\')){s.src="/snow.js"}x.src = \'/gone.js\';y.src="https://x.org/snow.js";fetch("/snow.js");get("/list.txt")'); writeFileSync(join(D, "list.txt"), "towns " + snow); writeFileSync(join(D, "p.html"), P.replace("</head>", '<script src="/crew.js" defer></script></head>')); fastSite(D); return [readFileSync(join(D, "crew.js"), "utf8"), /\/crew\.js\?v=(\w+)/.exec(readFileSync(join(D, "p.html"), "utf8"))?.[1]]; };
 const [c1, v1] = told("1"), [c2, v2] = told("2"), [c3, v3] = told("2");

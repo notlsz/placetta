@@ -1,5 +1,6 @@
 import { applies, COUNTER, HELP911, KINDS, MAKER, MY_LANGUAGE, NYC_MANAGER, PAPERS, SPOTS, UI, type Kind, type KindId, type PaperId, type Step, type T } from "./data";
 import { dial, pretty, type Contact, type Door } from "./link";
+import { speaker, warm } from "./voice";
 import HANT from "./hant.json";
 
 /* The screen a frightened person holds (src/door/data.ts has the words). One thing at a time, big enough to read with
@@ -69,19 +70,16 @@ export function mountDoor(root: HTMLElement, given: Door, o: DoorOpts = {}) {
   const boss = (): Contact | null => door.boss[0] ?? mine, name = () => boss()?.name ?? "";
   const L = (x: T, more?: Record<string, string>) => line(x, lang, name(), more);
   const box = el("div", "dr"); root.append(box);
+  for (const t of ["pointerdown", "keydown"]) box.addEventListener(t, () => void warm(), { once: true, passive: true });      // the voice is on its way before it is asked for
 
   /* ---- what the phone does ---- */
   const tell = (s: string) => { note = s; clearTimeout(noteT); noteT = window.setTimeout(() => { note = ""; box.querySelector(".dr-note")?.remove(); }, 2600); draw(); };
-  const hush = () => { try { window.speechSynthesis?.cancel(); } catch { /* none */ } };
-  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance === "function";
+  /* a natural voice, recorded; the phone's own where there is no recording (./voice.ts) */
+  const voice = speaker(), hush = voice.hush;
   function speak(text: string, b: HTMLElement) {
-    if (b.classList.contains("on")) { hush(); b.classList.remove("on"); return; }
-    hush();
-    const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = .92;
-    const v = window.speechSynthesis.getVoices().filter(x => /^en[-_]US/i.test(x.lang)); u.voice = v.find(x => /Samantha|Google US English|Natural|Aria|Jenny/i.test(x.name)) ?? v[0] ?? null;
-    const end = () => { b.classList.remove("on"); b.querySelector("span")!.textContent = L(UI.say); };
-    u.onend = end; u.onerror = end; b.classList.add("on"); b.querySelector("span")!.textContent = L(UI.saying);
-    window.speechSynthesis.speak(u);
+    const word = b.querySelector("span")!, end = () => { b.classList.remove("on"); word.textContent = L(UI.say); };
+    if (b.classList.contains("on")) { hush(); return end(); }
+    b.classList.add("on"); word.textContent = L(UI.saying); voice.say(text, end);
   }
   const awake = () => { try { void (navigator as Navigator & { wakeLock?: { request(k: string): Promise<unknown> } }).wakeLock?.request("screen").catch(() => { /* refused */ }); } catch { /* none */ } };
   const smsText = (k: KindId) => { const w = KINDS.find(x => x.id === k)!, time = new Date(started || Date.now()).toLocaleTimeString(lang === "en" ? "en-US" : lang === "es" ? "es-US" : "zh-CN", { hour: "numeric", minute: "2-digit" }); return line(UI.texted, lang, name(), { who: line(w.name, lang), store: door.store || (lang === "es" ? "la tienda" : lang === "en" ? "the shop" : lang === "zh" ? "店里" : "店裡"), time }); };
@@ -114,7 +112,7 @@ export function mountDoor(root: HTMLElement, given: Door, o: DoorOpts = {}) {
   };
   const sayCard = (en: string, means?: string) => el("section", "dr-say", [
     el("p", "dr-en", en, { lang: "en" }), means && lang !== "en" ? el("p", "dr-means", means) : null,
-    el("div", "dr-sayb", [canSpeak ? el("button", "dr-speak", [icon("sound"), el("span", "", L(UI.say))], { type: "button", onclick: (e: Event) => speak(en, e.currentTarget as HTMLElement) }) : null,
+    el("div", "dr-sayb", [voice.can(en) ? el("button", "dr-speak", [icon("sound"), el("span", "", L(UI.say))], { type: "button", onclick: (e: Event) => speak(en, e.currentTarget as HTMLElement) }) : null,
       el("button", "dr-hold", [icon("big"), el("span", "", L(UI.hold))], { type: "button", onclick: () => go({ at: "hold", text: en, from: at }) })]),
   ]);
   const spot = (id: PaperId) => { const v = door.spots[id]; return v === undefined ? L(o.own ? UI.noOwn : UI.noSpot) : typeof v === "number" ? L(o.own && v === SPOTS.length - 1 ? UI.ownSpot : SPOTS[v]) : v; };
@@ -185,7 +183,7 @@ export function mountDoor(root: HTMLElement, given: Door, o: DoorOpts = {}) {
       el("footer", "dr-foot", [o.own ? null : callB("dr-line dr-short", true), btn(L(UI.papers), () => go({ at: "counter", k: k.id, i }), "dr-ink dr-grow"), btn(L(UI.next), next, "dr-quiet")]),
     ];
   }
-  const hold = (text: string) => [el("main", "dr-main dr-hold-p", [title(text, "dr-big"), canSpeak ? el("button", "dr-speak dr-lone", [icon("sound"), el("span", "", L(UI.say))], { type: "button", onclick: (e: Event) => speak(text, e.currentTarget as HTMLElement) }) : null], { lang: "en" }), el("footer", "dr-foot", btn(L(UI.back), back, "dr-line dr-grow"))];
+  const hold = (text: string) => [el("main", "dr-main dr-hold-p", [title(text, "dr-big"), voice.can(text) ? el("button", "dr-speak dr-lone", [icon("sound"), el("span", "", L(UI.say))], { type: "button", onclick: (e: Event) => speak(text, e.currentTarget as HTMLElement) }) : null], { lang: "en" }), el("footer", "dr-foot", btn(L(UI.back), back, "dr-line dr-grow"))];
   function bossForm() {
     const n = el("input", "", [], { type: "text", name: "name", autocomplete: "off", maxlength: 24, "aria-label": L(UI.bossName), placeholder: L(UI.bossName), value: mine?.name ?? "" }), p = el("input", "", [], { type: "tel", name: "tel", autocomplete: "off", maxlength: 20, "aria-label": L(UI.bossPhone), placeholder: L(UI.bossPhone), value: mine?.phone ?? "" });
     const save = (e: Event) => { e.preventDefault(); if (!dial(p.value)) { p.focus(); return; } mine = { name: n.value.trim().slice(0, 24), phone: dial(p.value) }; keep({ boss: mine }); back(); };

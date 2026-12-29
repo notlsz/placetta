@@ -1,8 +1,8 @@
 # How Placetta's AI works
 
-Last updated: 2026-12-14
+Last updated: 2026-12-27
 
-Effective date: 2026-12-14.
+Effective date: 2026-12-27.
 
 Placetta uses an AI agent, Odelia, to handle the paperwork of getting licenses, permits and registrations. This page explains what she does and where her limits are.
 
@@ -46,6 +46,7 @@ Placetta checks her work too: every application is checked line by line before y
 
 - Odelia runs on Claude models from Anthropic and, when our paid Google account is on, Gemini models from Google. If those can't answer, a backup open model on Groq, Cerebras or OpenRouter answers, without your files. Models from OpenAI and DeepSeek can be switched on, and are off by default. Every company that processes your information is listed at https://placetta.com/trust
 - Spoken replies in the app are generated with Microsoft Azure text to speech.
+- The voice in our film, and on the phone that speaks to an inspector for your staff, was made with an AI voice model. It is nobody's own.
 - On calls, Odelia's voice and speech recognition run through Telnyx.
 - We do not use your content to train AI models, and we choose providers whose terms for our account don't allow training on what we send.
 - Zero data retention is not in place today. We are asking each AI provider to confirm it in writing, and Placetta can limit AI processing to providers that have.
@@ -70,9 +71,9 @@ Email: support@placetta.com
 
 # 快哉的 AI 如何工作
 
-最后更新：2026-12-14
+最后更新：2026-12-27
 
-生效日期：2026-12-14。
+生效日期：2026-12-27。
 
 快哉使用 AI 智能体 Odelia，处理办理执照、许可和登记过程中的文书工作。本页说明她能做什么，以及她的局限在哪里。
 
@@ -116,6 +117,7 @@ AI 生成的内容可能有误。批准前，请审核每一份申请和每一�
 
 - Odelia 基于 Anthropic 的 Claude 模型运行；我们的 Google 付费账户开启时，也使用 Google 的 Gemini 模型。如果它们无法回答，会改由 Groq、Cerebras 或 OpenRouter 上的备用开源模型回答，且不会收到您的文件。OpenAI 和 DeepSeek 的模型可以开启，默认关闭。处理您信息的每一家公司都列在 https://placetta.com/trust
 - 应用中的语音回复由 Microsoft Azure 文字转语音服务生成。
+- 我们影片中的声音，以及手机代替员工对检查员说话的声音，均由 AI 语音模型生成，不是任何真人的声音。
 - 通话中，Odelia 的语音和语音识别通过 Telnyx 提供。
 - 我们不会用您的内容训练 AI 模型；我们选择的提供方，其针对我们账户的条款不允许用我们发送的内容进行训练。
 - 目前尚未实现零数据保留。我们正在请每家 AI 提供方以书面形式确认；快哉可以将 AI 处理限定于已作出确认的提供方。
