@@ -25,6 +25,7 @@ jobs:
           log={(e['read'],e['quote']) for e in json.load(open('scripts/eval/proof-log.json')) if e.get('found')}
           json.dump([p for p in json.load(open('/tmp/all.json')) if (p['read'],p['quote']) not in log and re.match('(in|bd|kr|tw|vn|no|il|gr|br|co)-',p['id'])],open('/tmp/new.json','w'))\" && python3 -I scripts/eval/proof-read.py /tmp/new.json scripts/eval/proof-log.json"
           tail -c 3000 /tmp/o; echo "::notice title=proofs::$(tail -c 3500 /tmp/o | sed ':a;N;$!ba;s/\n/%0A/g')"
+          say learn bash -c "npm run -s forms:learn && npm run -s forms:learn -- --eval && npm run -s learn:exam -- --write"
           say guides bash -c "npm run beam && npm run site:check && npm run guides:build"
           say library npm run -s library:write
           say seo bash -c "npm run -s guides && npm run -s seo"

@@ -206,7 +206,7 @@ const newFormElsewhere = {
   name: "new-form-elsewhere",
   setup(b) {
     b.onResolve({ filter: /\/forms\/newForm$/ }, () => ({ path: "newForm", namespace: "new-form-elsewhere" }));
-    b.onLoad({ filter: /.*/, namespace: "new-form-elsewhere" }, () => ({ contents: "export const newFormDraft = async () => null;", loader: "js" }));
+    b.onLoad({ filter: /.*/, namespace: "new-form-elsewhere" }, () => ({ contents: "export const newFormDraft = async () => null; export const readerSheet = () => null;", loader: "js" }));
   },
 };
 const sharedDetector = {

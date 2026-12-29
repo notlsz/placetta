@@ -17510,3 +17510,40 @@ numbers to stay between are in `scripts/voice/README.md`.
 **Rules.**
 - What a listener will judge by ear goes to a person's ear as a ten-second sample before the whole of it is recorded.
 - A measure that comes out right for something plainly wrong is measuring something else. Find what the ear goes by and measure that.
+
+## 2026-12-29: the nightly road test said nothing for five nights (found while building the rehearsal fleet)
+
+**What happened.** The nightly run that drives Odelia's worker on real agency pages was cancelled at its 25-minute limit every
+night from Dec 24 to 28. A cancelled run is neither green nor red, so nobody was told, and the pages that had worked weren't
+written down either.
+
+**The cause.** One page that never settled held the loop, and a browser it left open would have held the process after it.
+
+**The guards.** `worker/filer/src/road.ts`: each page has two and a half minutes, then it is that page's own result ("took over
+two and a half minutes") and the next one starts; the run ends by itself when the report is written.
+
+**The rule.** A loop over other people's sites gives each one its own time limit, writes down the ones that ran out, and exits
+by itself. A run that ends "cancelled" is a failure: look at it.
+
+## 2026-12-29: the fleet's results were made and thrown away, twice
+
+**What happened.** The rehearsal fleet's first run worked for half an hour on twelve machines, and its last step could not push
+the results to the branch. The rerun failed the same way.
+
+**The cause.** `npm ci` installs the repository's own pre-push check, which found errors in the code and refused the push. The
+step printed nothing a person could see from outside, and `git pull --rebase` would have refused a changed or shallow checkout.
+
+**The guards.** `scripts/keep-results.sh` puts the named files on top of the branch as it stands, tries three times and says on
+the run itself why it couldn't.
+
+**The rule.** A job that takes long keeps its results as an artifact before it does anything else with them, and a step that
+publishes says why when it fails.
+
+## 2026-12-29: a test's own sample answer was refused, and looked like a broken filing
+
+**What happened.** The FDA registration stopped on "Refused a value the customer didn't approve" in the dry run.
+
+**The cause.** The dry run made up answers by a line's words and knew "email", not "e-mail": it approved a street address for
+the e-mail line, and the guard was right to refuse it.
+
+**The rule.** A refusal by a guard is read as right until the value it refused has been looked at.

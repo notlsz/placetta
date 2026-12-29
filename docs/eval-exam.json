@@ -1,0 +1,25 @@
+{
+ "built": "2026-12-29",
+ "about": "npm run learn:exam: official forms no map, rule or learned word came from. The third reader's answers were given by a stand-in for the production model (docs/REHEARSALS.md).",
+ "forms": 19,
+ "two_readers": {
+  "answerable": 249,
+  "alone": 81,
+  "alone_right": 71,
+  "one_yes": 47,
+  "one_yes_right": 23,
+  "alone_right_pct": 87.7,
+  "alone_covers_pct": 28.5,
+  "with_one_yes_covers_pct": 37.8
+ },
+ "three_readers": {
+  "answerable": 249,
+  "alone": 129,
+  "alone_right": 129,
+  "one_yes": 85,
+  "one_yes_right": 85,
+  "alone_right_pct": 100,
+  "alone_covers_pct": 51.8,
+  "with_one_yes_covers_pct": 85.9
+ }
+}

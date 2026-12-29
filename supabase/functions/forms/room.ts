@@ -2,6 +2,7 @@
 // merge are supabase/migrations/20261226210000_form_molds.sql). Odelia's server asks with the monitor key:
 //   words     the words printed beside each box of this same form, read on an earlier copy: nobody reads them off the page
 //             again. For a PDF with no boxes, the places to write too.
+//   sheet     the question that has a model read the whole form (src/forms/boxReader.ts), for a form no copy taught yet
 //   work_out  the form worked out box by box, started from its template, or the last edition's, or what its words held on
 //             other forms
 //   learn     a finished copy: what each box was for, never what was written in it. Kept once the owner says yes; held
@@ -9,10 +10,10 @@
 // deno-lint-ignore-file no-explicit-any
 
 /** Her reader (src/forms/newForm.ts, built into ./newform.js; the app's tests hand over the source itself). */
-export type Reader = { learnCopy: (...a: any[]) => any; newFormDraft: (...a: any[]) => Promise<any>; wordsOf: (...a: any[]) => string[] };
+export type Reader = { learnCopy: (...a: any[]) => any; newFormDraft: (...a: any[]) => Promise<any>; readerSheet: (...a: any[]) => string | null; wordsOf: (...a: any[]) => string[] };
 type Rpc = (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: any; error: unknown }>;
 export type Asked = Record<string, unknown>;
-export const ROOM = new Set(["words", "work_out", "learn"]);
+export const ROOM = new Set(["words", "sheet", "work_out", "learn"]);
 
 const list = <T,>(v: unknown, n: number): T[] => (Array.isArray(v) ? v.slice(0, n) : []) as T[];
 const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
@@ -37,6 +38,12 @@ export async function room(o: Asked, rpc: Rpc, reader: Reader): Promise<unknown>
     return { copies: same.copies, labels: of("l"), heads: of("h") };
   }
   const book = { facts: list(o.facts, 400), apps: list(o.apps, 300) }, spots = list<any>(o.spots, 600), label = words(o.labels, 300), head = words(o.heads, 120);
+  if (o.action === "sheet") {
+    // a form an earlier copy taught is started from its template: nothing to ask a model
+    if (fp) { const { data } = await rpc("form_mold_find", { p_fingerprint: fp, p_names: [], p_url: null }); if ((data as Found | null)?.same) return null; }
+    const prompt = reader.readerSheet(String(o.name ?? "form").slice(0, 160), spots, label, head);
+    return prompt ? { prompt } : null;
+  }
   if (o.action === "work_out") {
     let taught: Record<string, unknown> | null = null;
     // a template that can't be reached never stops the form: it is worked out from its own words, as before
@@ -49,6 +56,7 @@ export async function room(o: Asked, rpc: Rpc, reader: Reader): Promise<unknown>
       }
       taught = { mold: found?.same?.boxes ?? null, copies: found?.same?.copies ?? 0, olds: found?.near ?? [], phrases };
     } catch { taught = null; }
+    if (o.said && typeof o.said === "object") taught = { ...(taught ?? {}), said: o.said };
     return await reader.newFormDraft(spots, label, book, o.lang === "zh" ? "zh" : "en", head, taught);
   }
   // learn

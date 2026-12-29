@@ -2364,7 +2364,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
     "Stockholm, Sweden", "Gothenburg, Sweden", "Oslo, Norway", "Helsinki, Finland", "Warsaw, Poland", "Istanbul, Turkey", "Dubai, UAE", "Abu Dhabi, UAE", "Sharjah, UAE", "Riyadh, Saudi Arabia",
     "Doha, Qatar", "Singapore", "Kuala Lumpur, Malaysia", "Tokyo, Japan", "Hong Kong", "Macau", "Shanghai, China", "Sydney, Australia", "Melbourne, Australia", "Toronto, Canada",
     "Vancouver, Canada", "Montreal, Canada", "Mexico City, Mexico", "Guadalajara, Mexico", "Cancun, Mexico", "San Pedro Garza Garcia, Mexico", "Zapopan, Mexico", "Queretaro, Mexico",
-    "Tijuana, Mexico", "Puebla, Mexico", "Lagos, Nigeria", "Bangkok, Thailand"];
+    "Tijuana, Mexico", "Puebla, Mexico", "Lagos, Nigeria", "Bangkok, Thailand", "Rio de Janeiro, Brazil", "Bogota, Colombia"];
   const rowIds = (what: string, where: string) => previewPlan(what, where, undefined, { today: "2026-12-09" }).apps.map(a => a.official ?? a.id);
   const reached = (places: string[]) => new Set(places.flatMap(where => ["Restaurant", "Bar serving cocktails", "200-seat restaurant"].flatMap(what => rowIds(what, where))).filter(id => FIXED_PREMISES.has(id)));
   const inUS = reached(US), inAbroad = reached(ABROAD);

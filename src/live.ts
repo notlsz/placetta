@@ -126,7 +126,7 @@ import { replyMoment, scrubStep, traced } from "./replay";
 import { webTools, type Browse } from "./webTools";
 import { emailsIn, injected, keptOut, SECRET_WHY } from "./guard";
 import { doesFor } from "./approvalRoute";
-import { newFormDraft } from "./forms/newForm";
+import { newFormDraft, readerSheet } from "./forms/newForm";
 import { ASKS, kindLines } from "./forms/asks";
 import { usPlace } from "./forms/usplace";
 import { findPages, pageById, pageForm, shardOfId, shardsFor, type LicensePage, type PageShard } from "./licenses/pages";
@@ -491,7 +491,7 @@ export type Services = {
    *  carries neither the reader nor its model (the 5 MB deploy limit): "words", the labels an earlier copy of this same
    *  form was read with; "work_out", the form worked out box by box from its template; "learn", what a finished copy
    *  teaches: meanings, never an answer. null when there is nothing yet, or it can't be reached. */
-  formRoom?(action: "words" | "work_out" | "learn", o: Record<string, unknown>): Promise<Record<string, unknown> | null>;
+  formRoom?(action: "words" | "sheet" | "work_out" | "learn", o: Record<string, unknown>): Promise<Record<string, unknown> | null>;
   /** Every other license as its government lists it, one file a state or country (src/licenses/pages.ts): the site's own
    *  /data/licenses/<file>.json. null when it can't be had. */
   licensePages?(file: string): Promise<PageShard | null>;
@@ -2941,9 +2941,15 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const heads = Object.fromEntries([...(boxLabels.get(d.name)?.heads ?? new Map<string, string>())].filter(([k]) => list.some(sp => sp.where === k)));
           // started from what earlier copies of it taught, on Odelia's server (supabase/functions/forms/room.ts)
           const ap = get().apps.find(z => z.id === d.app), off = ap?.official ? formById(ap.official) : undefined;
+          // the third reader (src/forms/boxReader.ts): a model reads the whole list of boxes once, for a form no copy taught
+          // yet, and says what each asks for. It sees the form's words and no answer of the business's; what it can't
+          // read, or couldn't be asked, is worked out by the other two as before
+          const sheet = !pdf || !list.length ? null : x.svc?.formRoom ? (await x.svc.formRoom("sheet", { spots: list, labels, heads, fp, name: d.name }).catch(() => null))?.prompt : readerSheet(d.name, list, wh => labels[wh], wh => heads[wh]);
+          if (typeof sheet === "string") S("shaping", L(`Reading what ${d.name} asks for`, `读取 ${d.name} 要填什么`), "files");
+          const said = typeof sheet === "string" ? await x.model.json<Record<string, unknown>>(sheet, { signal: x.signal, role: "draft", max: 4000 }).catch(() => null) : null;
           const worked0 = !pdf || !list.length ? null : x.svc?.formRoom
-            ? await x.svc.formRoom("work_out", { spots: list, labels, heads, fp, names: form.spots.map(sp => sp.where), url: off?.pdf, facts: get().facts, apps: get().apps.map(a => ({ name: a.name, status: a.status, fields: a.fields })), lang }).catch(() => null)
-            : await newFormDraft(list, wh => labels[wh], get(), lang, wh => heads[wh]).catch(() => null);
+            ? await x.svc.formRoom("work_out", { ...(said ? { said } : {}), spots: list, labels, heads, fp, names: form.spots.map(sp => sp.where), url: off?.pdf, facts: get().facts, apps: get().apps.map(a => ({ name: a.name, status: a.status, fields: a.fields })), lang }).catch(() => null)
+            : await newFormDraft(list, wh => labels[wh], get(), lang, wh => heads[wh], said ? { said } : undefined).catch(() => null);
           return { document: d.name, ...(worked0 ? { ...worked0, do_next: NEW_FORM_NEXT } : {}), to_fill: list.map(sp => ({ label: sp.label, kind: sp.kind, ...(pdf ? { box: sp.where } : {}), ...(sp.page ? { page: sp.page } : {}), ...(sp.options ? { choices: sp.options } : {}), ...(sp.kind === "cell" ? { cell: sp.where } : {}) })),
             ...(reading ? { label_reading: reading } : {}),
             ...(unread ? { unread_labels: unread, caution: `${unread} of these boxes are named only by a code (like f1_1) and their printed labels couldn't be read. Never guess which line a box is from its place in the list: fill only boxes whose label you have, and tell the person which lines are left for them.` } : {}),

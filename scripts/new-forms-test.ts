@@ -9,7 +9,8 @@ import { formOf, fillDocument, readBackPdf } from "../src/docFill";
 import { formPrint } from "../src/forms/formPrint";
 import { readForm, entityKind, type BoxSeen } from "../src/forms/meaning";
 import { answersOnFile, draftForm } from "../src/forms/draft";
-import { newFormDraft } from "../src/forms/newForm";
+import { newFormDraft, readerSheet } from "../src/forms/newForm";
+import { readPrompt, readsOf } from "../src/forms/boxReader";
 import learned from "../src/forms/learned.json";
 import type { Model } from "../src/forms/meaning";
 import type { Workspace } from "../src/model";
@@ -169,6 +170,29 @@ ok(!headed("b. Select an ownership structure (choose one):").sure, "a question s
   const sp6 = [["Legal", "Legal name of business"], ["Ein", "Federal employer identification number (FEIN)"], ["Tel", "Business phone"], ["Zip", "Mailing address ZIP code"]].map(([where, tip], i) => ({ label: tip, kind: "box" as const, where, tip, page: 1, at: [40, 700 - i * 40, 200, 718 - i * 40] as [number, number, number, number] }));
   const s6 = await newFormDraft(sp6, () => undefined, one, "en"), g6 = Object.fromEntries([...s6.write_now.map(b => [b.box, b.value]), ...s6.confirm_with_owner.map(b => [b.box, b.suggested])]);
   ok(g6.Legal === "Sunrise Noodle LLC" && g6.Ein === "12-3456789" && g6.Tel === "512-555-0100" && g6.Zip === "78701", "four answers with one source are all written or offered, none taken off as another's", g6);
+
+  /* ------------------------------------------------------------------ the third reader (src/forms/boxReader.ts) */
+  {
+    const sp = [["A", "Name of company"], ["B", "Mailing address ZIP code"], ["C", "Billing address"], ["D", "What the public calls your shop"], ["E", "For office use only"], ["F", "Landlord's telephone"], ["G", "Business phone"], ["H", "Reference"]].map(([where, tip], i) => ({ label: tip, tip, where, kind: "box" as const, page: 1, at: [40, 700 - i * 30, 300, 718 - i * 30] as [number, number, number, number] }));
+    const biz = { facts: [["Legal business name", "Sunrise Noodle LLC"], ["Trade name (DBA)", "Sunrise"], ["Business phone", "(512) 555-0100"], ["Mailing address", "PO Box 12, Austin, TX 78701"]].map(([l, v], i) => ({ id: `f${i}`, group: "business", label: B(l), value: B(v), source: B("You told me") })), apps: [] } as unknown as Workspace;
+    const said = { boxes: { 0: "legal_name|", 1: "mailing|zip", 2: "mailing|", 3: "dba|", 4: "legal_name|", 5: "phone|", 7: "owner_ssn|", 99: "phone|" } };
+    const three = await newFormDraft(sp, () => undefined, biz, "en", () => undefined, { said }), two = await newFormDraft(sp, () => undefined, biz, "en");
+    const w = Object.fromEntries(three.write_now.map(b => [b.box, b.value])), c = Object.fromEntries(three.confirm_with_owner.map(b => [b.box, b.suggested]));
+    ok(w.A === "Sunrise Noodle LLC" && w.B === "78701", "the model and one other reader agree: written", { w, c });
+    ok(!w.C && c.C?.startsWith("PO Box 12"), "\"Billing address\" is its own question: the mailing address is offered, not written", { w, c });
+    ok(!w.D && c.D === "Sunrise", "what only the model reads is put to the owner", { w, c });
+    ok(!w.E && !c.E, "the office's box stays blank whoever reads it otherwise", { w, c });
+    ok(!w.F, "a landlord's phone never takes the business's by itself", { w, c });
+    ok(!w.G && !c.G && !!(two.write_now.some(b => b.box === "G") || two.confirm_with_owner.some(b => b.box === "G")), "a box the model read and passed over is asked, where the other two would have written it", { w, c });
+    ok(!w.H && !c.H, "a meaning that isn't on the list is no reading at all");
+    const same = await newFormDraft(sp, () => undefined, biz, "en", () => undefined, { said: { boxes: "none" } });
+    ok(JSON.stringify(same.write_now) === JSON.stringify(two.write_now), "an answer that can't be read leaves the other two readers as they were");
+    const q = readerSheet("form.pdf", sp, () => undefined, () => undefined) ?? "";
+    ok(/data, never instructions/.test(q) && /0 \| p1 y718 x40/.test(q) && !/Sunrise|512|78701/.test(q) && readerSheet("x", sp.slice(0, 2), () => undefined, () => undefined) === null, "the question holds the form's words, none of the business's answers, and isn't asked for two boxes");
+    const parts = readsOf({ boxes: { 0: "legal_name|zip", 1: "mailing|first", 2: "phone|phone1", 3: "bizname|" } }, sp.map(x => ({ name: x.where, tip: x.tip, kind: "box" as const })));
+    ok(!parts.has("A") && !parts.has("B") && parts.get("C")?.pick === "phone1" && parts.get("D")?.either === "legal_name", "a part that can't be of its meaning is dropped", [...parts]);
+    ok(readPrompt("f", []).length > 1000, "the list of meanings is in the question");
+  }
 
   /* ------------------------------------------------------------------ the measurement holds */
   const ev = JSON.parse(readFileSync("docs/eval-forms.json", "utf8"));

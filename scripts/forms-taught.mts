@@ -1,6 +1,7 @@
 // The forms Placetta mapped by hand, box by box, as Odelia reads them and with what each box holds: what her reader learns
 // from (scripts/forms-learn.mts) and what the molds are tested on (scripts/form-molds-test.mts).
 import { readFileSync, existsSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { MAPS } from "../src/forms/maps/index.ts";
 import { FORMS } from "../src/forms/registry.ts";
@@ -40,6 +41,11 @@ export function truthOf(formId: string): Map<string, { line: string; cls: string
   }
   return t;
 }
+
+/** What the rehearsal fleet brought back and a reader marked box by box: official forms nobody mapped (scripts/learn/taught.json.gz,
+ *  docs/REHEARSALS.md). Never the forms kept back for the exam. */
+export const fromFleet = (): Example[] => (JSON.parse(gunzipSync(readFileSync(new URL("scripts/learn/taught.json.gz", root))).toString()) as { id: string; boxes: (Example["box"] & { cls: string })[] }[])
+  .flatMap(f => f.boxes.filter(b => b.cls !== SKIP).map(({ cls, ...box }) => ({ form: `fleet:${f.id}`, box, cls })));
 
 export const SKIP = "skip";
 const ENTITY = /^\^?\(?(llc|l\.?l\.?c|corporation|corp|sole|partnership|general|limited|individual|nonprofit|non-profit|trust|s.?corp|professional)/i;

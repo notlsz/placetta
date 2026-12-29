@@ -1,4 +1,5 @@
-// Teaches Odelia what the boxes on an agency's form mean, from every form Placetta has mapped by hand (src/forms/maps),
+// Teaches Odelia what the boxes on an agency's form mean, from every form Placetta has mapped by hand (src/forms/maps) and
+// every one the rehearsal fleet brought back and a reader marked (scripts/learn),
 // and measures how well that holds on forms she has never seen (src/forms/meaning.ts).
 //   npm run forms:learn                writes src/forms/learned.json from every map
 //   npm run forms:learn -- --check     fails when learned.json is not what the maps teach today (in test:new-forms)
@@ -7,7 +8,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { guess, NONE, readForm, train, type Example, type Model } from "../src/forms/meaning.ts";
-import { examplesOf, readPdf, root, SKIP, taught } from "./forms-taught.mts";
+import { examplesOf, fromFleet, readPdf, root, SKIP, taught } from "./forms-taught.mts";
 
 const OUT = new URL("src/forms/learned.json", root);
 
@@ -21,7 +22,8 @@ if (mode === "--one") {
   process.exit(0);
 }
 const corpus = await taught();
-const examples = (skip?: string): Example[] => examplesOf(corpus, skip);
+const fleet = fromFleet();
+const examples = (skip?: string): Example[] => [...examplesOf(corpus, skip), ...fleet];
 const stamp = createHash("sha256").update(JSON.stringify(examples())).digest("hex").slice(0, 16);
 
 if (mode === "--export") {

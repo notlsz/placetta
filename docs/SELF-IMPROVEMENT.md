@@ -288,3 +288,7 @@ notary or an in-person visit. Odelia names those at the start of a job and hands
 - 2026-12-26 (later): a license the library doesn't hold line by line is asked what its kind asks (`src/forms/asks.ts`, 1,120 of
   1,236 such forms), and 50,604 more can be looked up by name from their governments' own lists and carried to the same end
   (docs/LICENSE-PAGES.md). Each one a business files makes a template like any other's, so the list gets better where it's used.
+- 2026-12-29 (the founder: "work even without prior rehearsal on completely new licenses/permits"): a fleet rehearses every filing on
+  the agency's own page and paper, one in four kept back as an exam nobody writes rules from, and a third reader reads forms nobody
+  mapped. On the exam she goes from 28.5% to 51.8% of the shared questions written alone and from 37.8% to 85.9% with the owner's one
+  yes, with a stand-in for the production model (docs/REHEARSALS.md). CI holds the score (`npm run learn:exam`).

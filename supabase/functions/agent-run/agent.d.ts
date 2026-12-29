@@ -33,7 +33,7 @@ export type Services = {
   officialPdf?(url: string): Promise<Uint8Array | null>;
   /** An agency's form Placetta has no box map for, by the forms function (../forms/room.ts): the labels an earlier copy
    *  was read with, the form worked out from its template, and what a finished copy teaches. null when unreachable. */
-  formRoom?(action: "words" | "work_out" | "learn", o: Record<string, unknown>): Promise<Record<string, unknown> | null>;
+  formRoom?(action: "words" | "sheet" | "work_out" | "learn", o: Record<string, unknown>): Promise<Record<string, unknown> | null>;
   licensePages?(file: string): Promise<PageShard | null>;
   /** Team review: the workspace's comments, for read_comments (src/live.ts AgentComment). */
   comments?(item?: { kind: "app" | "doc" | "job"; id: string }): Promise<{ id: string; item: { kind: "app" | "doc" | "job"; id: string }; by: string; hq: boolean; text: string; at: string; resolved: boolean }[]>;

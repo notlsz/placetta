@@ -11,6 +11,7 @@ import type { BoxSeen, Model } from "./meaning";
 import { CONCEPTS, phraseOf, type Concept } from "./meaning";
 export { formPrint } from "./formPrint";
 import { answersOnFile, asksOf, checkDraft, draftForm, type Drafted } from "./draft";
+import { readable, readPrompt, readsOf } from "./boxReader";
 import { carry, moldOf, overlay, phraseKey, pour, withWords, type Boxed, type Mold, type Phrases } from "./formMold";
 
 let model: Model | null | undefined;
@@ -39,7 +40,9 @@ const onFileOf = (w: Book) => answersOnFile(w.facts, w.apps.map(a => ({ name: a.
 
 /** What earlier copies taught (form_molds, form_phrases): this same form's template and on how many copies, the templates
     of forms with the same boxes or address (an older edition is one of them), and what its boxes' words held elsewhere. */
-export type Taught = { mold?: Mold | null; copies?: number; olds?: { name: string; copies?: number; boxes: Mold }[]; phrases?: Phrases };
+export type Taught = { mold?: Mold | null; copies?: number; olds?: { name: string; copies?: number; boxes: Mold }[]; phrases?: Phrases;
+  /** what a model said each box asks for, as it answered readerSheet's question (./boxReader.ts) */
+  said?: unknown };
 /** A business's earlier answer to a question in the same words, on any of its filings: "Number of parking spaces". */
 function saidBefore(w: Book): Map<string, { value: string; from: { en: string; zh: string } } | null> {
   const out = new Map<string, { value: string; from: { en: string; zh: string } } | null>();
@@ -55,7 +58,7 @@ const HERE = /\b(date|hours?|today|sign|inspection|floor|seats?|square|occupan|a
 /** The draft of a form Placetta never mapped, for the tool result. */
 export async function newFormDraft(spots: Spot[], readLabel: (where: string) => string | undefined, w: Book, lang: "en" | "zh", headOf: (where: string) => string | undefined = () => undefined, taught?: Taught | null) {
   const boxes = inOrder(spots), see = boxes.map(sp => seen(sp, readLabel(sp.where), headOf(sp.where))), onFile = onFileOf(w);
-  const d = draftForm(see, onFile, await learned(), lang);
+  const d = draftForm(see, onFile, await learned(), lang, undefined, taught?.said ? readsOf(taught.said, see) : null);
   // this same form's template; or the closest earlier edition's, where at least a third of the boxes still say the same
   let mold = taught?.mold && Object.keys(taught.mold).length ? taught.mold : null, copies = taught?.copies ?? 1, from: "this form" | "an earlier edition" | null = mold ? "this form" : null, name = "", again = 0;
   if (!mold) for (const o of taught?.olds ?? []) { const c = carry(o.boxes, see), n = Object.values(c.mold).filter(m => m.m || m.q).length, best = mold ? Object.values(mold).filter(m => m.m || m.q).length : 0; if (n >= 4 && c.kept >= see.length / 3 && n > best) { mold = c.mold; copies = o.copies ?? 1; from = "an earlier edition"; name = o.name; again = c.read_again.length; } }
@@ -82,6 +85,13 @@ export async function newFormDraft(spots: Spot[], readLabel: (where: string) => 
     reading: { boxes: out.length, written_now: count("sure"), to_confirm: count("confirm"), to_ask: count("ask"), left_blank: count("blank"),
       how: "Each box read from its own words, its section and the boxes beside it, and checked against what boxes worded like it held on the forms Placetta mapped by hand and on the copies businesses approved. write_now: two of these agree and the answer is on file; confirm_with_owner: one is sure; ask_owner: the form's own words, asked once each." },
   };
+}
+
+/** The question that has a model read this form as a third reader, or null where there is too little to read. Asked once
+    for a form nobody taught her: the first filled copy leaves its template, and no later copy asks again. */
+export function readerSheet(name: string, spots: Spot[], readLabel: (where: string) => string | undefined, headOf: (where: string) => string | undefined): string | null {
+  const see = inOrder(spots).map(sp => seen(sp, readLabel(sp.where), headOf(sp.where)));
+  return readable(see).length < 3 ? null : readPrompt(name, see);
 }
 
 /** What a filled copy teaches: the form's template (what each box means, never what anybody wrote), and the words its boxes

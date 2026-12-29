@@ -82,7 +82,7 @@ export const CITIES: City[] = [
   c("BD-DHK", "BD", "Dhaka", "达卡", ["dhaka", "达卡"], false),
   c("TW-NWT", "TW", "New Taipei", "新北", ["new taipei", "新北市", "新北"], false),
   c("TW-TPE", "TW", "Taipei", "台北", ["taipei", "台北", "臺北"], false),
-  c("TW-TXG", "TW", "Taichung", "台中", ["taichung", "台中", "臺中"], false),
+  c("TW-TXG", "TW", "Taichung", "台中", ["taichung", "台中市", "臺中市"], false),
   c("KR-SEO", "KR", "Seoul", "首尔", ["seoul", "首尔", "首爾", "서울", "gangnam", "myeongdong"], false),
   c("NZ-AKL", "NZ", "Auckland", "奥克兰", ["auckland", "奥克兰"]),
   c("JP-TYO", "JP", "Tokyo", "东京", ["tokyo", "東京", "东京", "shinjuku", "新宿", "shibuya", "涩谷", "ginza", "银座"]),

@@ -2,7 +2,7 @@
 // same rules as supabase/migrations/20261226210000_form_molds.sql, whose merge scripts/fixtures/mold-merge.json holds to
 // src/forms/formMold.ts. For tests that need several businesses to file one form.
 import { room, type Reader } from "../supabase/functions/forms/room.ts";
-import { learnCopy, newFormDraft, wordsOf } from "../src/forms/newForm";
+import { learnCopy, newFormDraft, readerSheet, wordsOf } from "../src/forms/newForm";
 import { merge, type Mold } from "../src/forms/formMold";
 
 type Row = { name: string; url: string | null; official: boolean; boxes: Mold; by: string[] };
@@ -27,7 +27,7 @@ export function roomInMemory() {
       : fn === "form_mold_hold" ? (held.push({ ws: a.p_workspace as string, app: a.p_app as string, fp, copy: a.p_copy as Copy }), null) : null;
     return Promise.resolve({ data, error: null });
   };
-  const reader = { learnCopy, newFormDraft, wordsOf } as unknown as Reader;
+  const reader = { learnCopy, newFormDraft, readerSheet, wordsOf } as unknown as Reader;
   return {
     /** Odelia's server's way in, as one workspace. */
     as: (workspace: string) => async (action: "words" | "work_out" | "learn", o: Record<string, unknown>) => JSON.parse(JSON.stringify(await room({ ...JSON.parse(JSON.stringify(o)), action, workspace }, rpc, reader) ?? null)) as Record<string, unknown> | null,

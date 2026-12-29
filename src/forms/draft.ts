@@ -14,6 +14,7 @@
    Measured on forms held out of the learning (scripts/forms-learn.mts --eval, docs/eval-forms.json). */
 
 import type { Bi, BoxSeen, Concept, Model, Reading } from "./meaning";
+import type { Said } from "./boxReader";
 import { CONCEPTS, conceptOf, entityKind, guess, readForm } from "./meaning";
 import { pick as pickPart } from "./boxes";
 
@@ -120,14 +121,39 @@ export function asksOf(out: Drafted[], boxes: BoxSeen[], lang: "en" | "zh" = "en
   return { questions: [...asked.values()], choices, unread };
 }
 
+/** A qualifier that makes a familiar line its own question ("Billing address", "Project address", "Covered employees"): the
+ *  reading may well be the answer, and the owner says so. */
+const ITS_OWN = /\b(billing|project|records?|covered|seasonal|under new|new owner(ship)?|previous|former|paid|if different|other than)\b/i;
+/** One box read by the rules (r), the word counts (model) and a model that read the whole form (c), as one reading. */
+function withThird(r: Reading, b: BoxSeen, c: Said | undefined, model: Model | null, alone: Set<string>): Reading {
+  if (b.kind !== "box") return r;
+  // the office's boxes, fees, signatures and ID numbers stay blank whoever says otherwise
+  if (!r.concept && /office|fee|signature|ID number/.test(r.why)) return r;
+  if (r.pick === "check" || r.pick === "choice") return r;
+  if (!c) return r.concept && r.sure ? { concept: null, pick: "", sure: false, why: "only one reader made something of this box" } : r;
+  const flat = (x: string) => x.replace(/\|date$/, "|").replace(/\|middle$/, "|mi"), mine = [c.concept, ...(c.either ? [c.either] : [])].map(k => flat(`${k}|${c.pick}`));
+  const rules = r.sure && r.concept ? [r.concept, ...(r.either ? [r.either] : [])].map(k => flat(`${k}|${r.pick}`)) : [], second = model ? flat(guess(model, b).cls) : "";
+  const same = rules.find(x => mine.includes(x));
+  // a rule reading that knows more (whether "business name" is the trade name's box, "if different") is kept where it agrees
+  if (same) return { ...r, why: r.why, sure: true };
+  if (!mine.includes(second) || ITS_OWN.test(`${b.printed ?? ""} ${b.tip ?? ""} ${b.name}`) || (!r.concept && /someone else|second/.test(r.why))) alone.add(b.name);
+  return { concept: c.concept, pick: c.pick, ...(c.either ? { either: c.either } : {}), sure: true, why: "read with the whole form in view", ...(r.ifDifferent && r.concept === c.concept ? { ifDifferent: true } : {}) };
+}
+
 /** The whole form, drafted: every box with what it means, its answer and how sure; the questions for the owner, each
     once and in the form's words; and how much of the form is ready. model: the learned reader (./learned.json); without
     it nothing is sure, everything Odelia's rules read is shown to confirm. */
 export function draftForm(boxes: BoxSeen[], onFile: Map<Concept, OnFile>, model?: Model | null, lang: "en" | "zh" = "en",
   /** what owners confirmed each box of this same form means, on earlier copies (by hand in tests; formMold.ts lays templates over the draft): one business's
    *  confirmation is shown to confirm, two businesses' is written */
-  known?: Map<string, { concept: Concept; pick: string; by: number }>) {
-  const reads: Reading[] = readForm(boxes).map((r, i) => {
+  known?: Map<string, { concept: Concept; pick: string; by: number }>,
+  /** what a model that read the whole form says each box asks for (./boxReader.ts), or nothing where it wasn't asked */
+  third?: Map<string, Said> | null) {
+  // three readers, one rule: a reading is written when the model and one of the other two say the same; the model's alone is
+  // put to the owner; what only the rules or the counts say, on a form the model read and passed over, is asked (on 19
+  // official forms kept from all three, those were right 3 times in 27: docs/REHEARSALS.md)
+  const alone = new Set<string>();
+  const reads: Reading[] = readForm(boxes).map((r, i) => third?.size ? withThird(r, boxes[i], third.get(boxes[i].name), model ?? null, alone) : r).map((r, i) => {
     const k = known?.get(boxes[i].name);
     if (!k) return r;
     const [pick, option] = k.pick.split(":");
@@ -147,7 +173,8 @@ export function draftForm(boxes: BoxSeen[], onFile: Map<Concept, OnFile>, model?
     const second = model ? guess(model, b) : null;
     const cls = `${r.concept}|${r.pick}`;
     const confirmedTwice = (known?.get(b.name)?.by ?? 0) >= 2;
-    const agree = confirmedTwice || !!second && (second.cls === cls || second.cls.replace(/\|date$/, "|") === cls.replace(/\|date$/, "|") || (!!r.either && second.cls === `${r.either}|${r.pick}`));
+    const byThree = !!third?.size && r.pick !== "check" && r.pick !== "choice" && b.kind === "box";
+    const agree = confirmedTwice || byThree ? confirmedTwice || !alone.has(b.name) : !!second && (second.cls === cls || second.cls.replace(/\|date$/, "|") === cls.replace(/\|date$/, "|") || (!!r.either && second.cls === `${r.either}|${r.pick}`));
     if (!r.sure) { out.push({ ...base, means, tier: "ask", why: r.why }); return; }
     // a list of the kinds of entity: the business's own, when exactly one choice is it
     if (r.pick === "choice") {

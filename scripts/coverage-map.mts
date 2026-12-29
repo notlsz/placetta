@@ -30,6 +30,7 @@ import { DEST } from "../supabase/functions/file/destinations";
 import { PLAYBOOKS } from "../worker/filer/src/playbooks";
 import { CITIES_ABROAD, FRANCHISE_METROS, NOT_SERVED, RANKED_BY, TOP_ECONOMIES, US_STATE_CITY, US_TOP20 } from "../src/coverage/places";
 import { VISA_TYPES, visaTypeOf } from "../src/coverage/visaTypes";
+import { tallyOf, WHY_NOT, type Row } from "../src/coverage/rehearsals";
 
 const OUT = "src/coverage/map.json", PAGE = "docs/COVERAGE-MAP.md", MOCKS = "worker/filer/test/mocks";
 /** Filings an agency has taken from Placetta for a real business, from the filing ledger. */
@@ -40,6 +41,9 @@ type Place = { place: string; country: string; tier: "state" | "city" | "metro" 
 type MapFile = { day: string; filed: typeof FILED; forms: Record<string, Counts>; places: Place[]; visas: Record<string, string[]> };
 const was: MapFile | null = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : null;
 const day = check && was ? was.day : new Date().toISOString().slice(0, 10);
+
+/** The rehearsal fleet's last word on every filing, on the agency's own page or paper (docs/REHEARSALS.md). */
+const fleet = existsSync("src/coverage/rehearsed.json") ? (JSON.parse(readFileSync("src/coverage/rehearsed.json", "utf8")).filings as Record<string, Row>) : {};
 
 /** What each kind of business says of itself; the plan reads the rest from these words. */
 const KINDS = { franchise: "Bubble tea shop", shop: "Clothing store", "food factory": "Packaged snack manufacturer", factory: "Furniture factory" } as const;
@@ -105,6 +109,8 @@ function page(m: MapFile): string {
     "**Listed**: a filing in the library with a sentence seen on the agency's own page in the last 90 days. **Fills**: Placetta writes the agency's own paper, or has its portal's steps written down. **Sends**: a checked way to the agency that Placetta may use. **Rehearsed**: filed end to end on a copy, or a filled paper with a checked address. Insurance and a person's own certificate are left out.", "",
     `**Filed for a real business: ${m.filed.count}** (the filing ledger, ${m.filed.read}). Nothing below says otherwise.`, "",
     "## The library", "", ...HEAD, ...Object.entries(m.forms).map(([n, c]) => row(n === "visas" ? "visa applications" : n, c)), "",
+    "## Rehearsed on the agency's own form", "", "The rehearsal fleet (docs/REHEARSALS.md) opens each filing's own official page or PDF, fills what it can for a made-up business, reads it back and stops before anything is sent, paid or signed up for. It counts only where every box of the real form was met.", "", "| | Filings | Rehearsed on the real form | Why the rest weren't |", "|---|---:|---:|---|",
+    ...([["United States", FORMS.filter((f) => !f.id.startsWith("visa-") && isUS(f))], ["abroad", FORMS.filter((f) => !f.id.startsWith("visa-") && !isUS(f))], ["visa applications", FORMS.filter((f) => f.id.startsWith("visa-"))]] as const).map(([n, fs]) => { const t = tallyOf(fs.map((f) => f.id), fleet); return `| ${n} | ${t.of} | ${t.rehearsed} (${pct(t.rehearsed, t.of)}) | ${t.why.map(([k, c]) => `${c}: ${WHY_NOT[k] ?? k}`).join("; ")} |`; }), "",
     "## The places he named", "", "Each row adds up the plans of four businesses in each place: a bubble tea franchise, a clothing store, a snack factory and a furniture factory.", "", ...HEAD,
     row("The 50 states and DC, state and federal steps", total(tier("state"))), row("The 20 largest US cities", total(tier("city"))), row("The 78 biggest franchise metros", total(metro)), row(`${abroad.length} countries, up to 20 cities each`, total(tier("abroad"))), "",
     "By business, in all of them:", "", ...HEAD, ...Object.keys(KINDS).map((k) => row(k, total(m.places, k))), "",
