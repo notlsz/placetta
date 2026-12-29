@@ -12,6 +12,7 @@ import { execFileSync } from "node:child_process";
 import { CITIES, COUNTRIES } from "../src/forms/world.ts";
 import { COUNTIES } from "../src/forms/usplace.ts";
 import { anyCountry } from "../src/geo/allCountries.ts";
+import { WORLD_READS } from "../src/forms/worldReads.ts";
 import { FORMS, METHOD, appliesAt, formById, formsFor, placesOf, type Needs, type OfficialForm, type Segment } from "../src/forms/registry.ts";
 import { kindFactsAt, type KindFact, type StoreKind } from "../src/forms/kinds.ts";
 import { proofCurrent } from "../src/plan/ask.ts";
@@ -509,7 +510,11 @@ const noFee = (f: OfficialForm) => { const s = feeSays(f); return "word" in s &&
 const isUnread = (f: OfficialForm) => { const s = feeSays(f); return "word" in s && s.word === ITS_PAGE; };
 /** The same inside a sentence: the amount or the range, else that it varies. */
 const feeSaid = (f: OfficialForm, l: L) => (f.fee === null && "word" in feeSays(f) ? t(VARIES, l) : fee(f, l));
-const formPath = (f: OfficialForm, l: L) => `${base(l)}/forms/${f.id}.html`;
+/** The filings read on 2026-12-29 in ten more countries have no page of their own: three files each took the build to 20,472
+ *  of the 20,000 the host takes (docs/LESSONS.md). The library, the plans and Odelia hold them, and a page that names one
+ *  leads to the agency's own page about it. They get theirs when two files are put in one somewhere else. */
+const PAGELESS = new Set(WORLD_READS.map(f => f.id)), AWAY = new Set(WORLD_READS.map(f => f.info.replace(/&/g, "&amp;")));
+const formPath = (f: OfficialForm, l: L) => (PAGELESS.has(f.id) ? f.info.replace(/&/g, "&amp;") : `${base(l)}/forms/${f.id}.html`);
 const answerPath = (s: string, l: L) => `${base(l)}/answers/${s}.html`;
 const cityPath = (p: Place, l: L) => `${base(l)}/${p.slug}/`;
 /* Until 2026-12-09 every code above that the short lists didn't name went onto the page as itself: "Where it applies:
@@ -522,6 +527,8 @@ const WHERE_MORE: Record<string, Bi> = {
   NLE: B("Nuevo León, Mexico", "墨西哥新莱昂州"), JAL: B("Jalisco, Mexico", "墨西哥哈利斯科州"), ROO: B("Quintana Roo, Mexico", "墨西哥金塔纳罗奥州"),
   "CA-BC": B("British Columbia, Canada", "加拿大不列颠哥伦比亚省"), "CA-ON": B("Ontario, Canada", "加拿大安大略省"), "CA-QC": B("Quebec, Canada", "加拿大魁北克省"),
   "CH-BE": B("Canton of Bern, Switzerland", "瑞士伯尔尼州"), "CH-ZH": B("Canton of Zurich, Switzerland", "瑞士苏黎世州"),
+  "BR-SP": B("São Paulo state, Brazil", "巴西圣保罗州"), "BR-RJ": B("Rio de Janeiro state, Brazil", "巴西里约热内卢州"),
+  "IN-MH": B("Maharashtra, India", "印度马哈拉施特拉邦"), "IN-KA": B("Karnataka, India", "印度卡纳塔克邦"),
   MEX: B("State of Mexico", "墨西哥州"), QUE: B("Querétaro, Mexico", "墨西哥克雷塔罗州"), BCN: B("Baja California, Mexico", "墨西哥下加利福尼亚州"),
 };
 const countyName = (code: string, l: L) => {
@@ -640,7 +647,8 @@ const headOf = (html: string) => {
   const m = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || html.match(/<title>([\s\S]*?)<\/title>/);
   return m ? m[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").replace(/ \| Placetta$/, "").trim() : "";
 };
-const write = (path: string, html: string) => {
+const write = (path: string, page: string) => {
+  const html = page.replace(/<a href="(https:\/\/[^"]+)">/g, (m, u: string) => (AWAY.has(u) ? `<a href="${u}" rel="noopener">` : m));
   HEADS[path] = headOf(html);
   const prev = DATES[path], { h, d, out: dated } = datedPage(html, TODAY, prev);
   const pub = [prev?.p, ADDED[path], d].filter((x): x is string => !!x).sort()[0];
@@ -676,7 +684,7 @@ for (const place of PLACES) {
   for (const biz of BUSINESSES) {
     const forms = formsFor({ segment: biz.seg, where: place.where, needs: { ...biz.needs, ...(place.country !== "US" ? { foreignEntity: true } : {}) } })
       .filter(f => !biz.needs.truck || !fixedFoodStep(f, TODAY));
-    if (forms.length < 3) continue;
+    if (forms.filter(f => !PAGELESS.has(f.id)).length < 3) continue;   // nor does a city's guide start from them (three files each)
     const g = { place, biz, forms, facts: factsFor(biz, place) };
     if (biz.only && !biz.only(forms, g.facts, place)) continue;
     guides.push(g);
@@ -915,7 +923,7 @@ const bizHubsEn: { b: Biz }[] = [];
    The dates every owner has to keep and no one page listed: each US licence, registration and annual report in the library
    that falls due on a fixed day, by month, from its agency's own rule (guides-offer.mts drops one whose rule stops naming
    its day), and the same dates as a calendar file. */
-const RENEWALS = FORMS.map(f => ({ f, due: dueOf(f, TODAY) })).filter((x): x is { f: OfficialForm; due: NonNullable<ReturnType<typeof dueOf>> } => !!x.due).sort((a, b) => a.due.iso.localeCompare(b.due.iso) || a.f.order - b.f.order || a.f.id.localeCompare(b.f.id));
+const RENEWALS = FORMS.filter(f => !PAGELESS.has(f.id)).map(f => ({ f, due: dueOf(f, TODAY) })).filter((x): x is { f: OfficialForm; due: NonNullable<ReturnType<typeof dueOf>> } => !!x.due).sort((a, b) => a.due.iso.localeCompare(b.due.iso) || a.f.order - b.f.order || a.f.id.localeCompare(b.f.id));
 const RENEWAL_YEAR = +new Date(Date.parse(TODAY + "T12:00:00Z") + 45 * 864e5).toISOString().slice(0, 4);
 const renewalName = (x: (typeof RENEWALS)[number], l: L) => x.due.name?.[l] ?? t(x.f.title, l);
 const monthOf = (iso: string, l: L) => new Date(iso + "T12:00:00Z").toLocaleDateString(l === "zh" ? "zh-CN" : "en-US", { year: "numeric", month: "long", timeZone: "UTC" });
@@ -1516,6 +1524,7 @@ ${more.html}
     : `<section class="note" data-from="2027-01-01" hidden><h2>Missed December 31? Register again</h2><p>The FDA counts an expired registration as none. <a href="/fda-registration" data-track="guide_fda_registration">Have Placetta register it again for $149</a>, back in full if the FDA doesn't confirm it, or do it yourself, free, on the FDA's site.</p></section>
 <section class="note" data-due="2026-12-31"><h2>The 2026 renewal closes December 31</h2><p>Every facility registered before October 1 renews this year, or its registration expires. <a href="/fda-renewal" data-track="guide_fda_renewal">Have Placetta do it for $99</a>, or do it yourself, free, on the FDA's site.</p></section>\n`;
   for (const f of FORMS) {
+    if (PAGELESS.has(f.id)) continue;
     const name = t(f.title, l);
     const plain = formPlainTitle(f, l);
     // Nine states call it "Application for Certificate of Authority (foreign limited liability company)" and fifteen
@@ -2200,10 +2209,10 @@ const planHant = (f: OfficialForm) => { const zh = [t(f.title, "zh"), t(f.agency
  *  and what sets the fee (n) where the agency states them, the page to file on, the agency's page about it where that's
  *  another one (w), whether it comes after opening day (y, the app's own line for that, src/plan/preview.ts AFTER_OPENING),
  *  and whose paper the page fills in for it (o, scripts/once): its own, or the filing's it shares one with; q when there's no
- *  paper, and what it lays out is the answers for the agency's own site; yr when that paper is one year's. z and s: for a reader of Traditional Chinese; s marks a form whose Chinese
+ *  paper, and what it lays out is the answers for the agency's own site; yr when that paper is one year's. np when it has no page of its own (PAGELESS). z and s: for a reader of Traditional Chinese; s marks a form whose Chinese
  *  page is kept out of search, so it has no Traditional one. */
 const planMore = (f: OfficialForm, us: boolean) => { const two = (x?: Bi) => (x ? [t(x, "en"), t(x, "zh")] : undefined), z = planHant(f), form = formPath(f, "zh");
-  return { i: f.id, p: two(f.plain ?? f.how), m: two(METHOD[f.method]), t: two(f.takes), r: two(f.renews), n: two(feeNoteOf(f)), u: new URL(f.url).href, ...(f.info && new URL(f.info).href !== new URL(f.url).href ? { w: new URL(f.info).href } : {}), ...(f.order >= AFTER_OPENING ? { y: 1 } : {}), ...(us && onPage(f.id) ? { o: twinOf(f.id), ...(f.year ? { yr: f.year } : {}) } : us && onSheet(f.id) ? { o: f.id, q: 1 } : {}), ...(z.length ? { z } : {}), ...(/#script=hant$/.test(inHantAt(form)) ? { s: 1 } : {}) }; };
+  return { i: f.id, p: two(f.plain ?? f.how), m: two(METHOD[f.method]), t: two(f.takes), r: two(f.renews), n: two(feeNoteOf(f)), u: new URL(f.url).href, ...(f.info && new URL(f.info).href !== new URL(f.url).href ? { w: new URL(f.info).href } : {}), ...(f.order >= AFTER_OPENING ? { y: 1 } : {}), ...(us && onPage(f.id) ? { o: twinOf(f.id), ...(f.year ? { yr: f.year } : {}) } : us && onSheet(f.id) ? { o: f.id, q: 1 } : {}), ...(z.length ? { z } : {}), ...(PAGELESS.has(f.id) ? { np: 1 } : /#script=hant$/.test(inHantAt(form)) ? { s: 1 } : {}) }; };
 /** The fixed fees added up, how many more depend on the store, how many are free. */
 const planCost = (forms: OfficialForm[], l: L) => { const c = costOf(forms); return [c.fixed.length ? money(c.total, c.cur) : "", c.varies.length + c.unread.length, c.free.length]; };
 /** An American city has a file of its own. Abroad a country's cities share nearly every row (China's 42 hold 18 between
@@ -2381,4 +2390,4 @@ writeFileSync("site/guides/urls.txt", prettyUrls(urls.filter(u => !NOINDEX.has(u
     writeFileSync(hubFile, readFileSync(hubFile, "utf8").split("@@SEARCH_N@@").join(n));
     console.log(`search: ${rows.length} pages in search-${l}.json`);
   }
-}console.log(`guides: ${urls.length} pages (${urls.length - NOINDEX.size} indexed, ${NOINDEX.size} near-duplicates noindexed): per language ${placesUsed.length} cities, ${guides.length} business guides, ${topicPages.length} topic pages, ${FORMS.length} form pages, ${ANSWERS.length} answers, ${STATE_HUBS.length} state hubs`);
+}console.log(`guides: ${urls.length} pages (${urls.length - NOINDEX.size} indexed, ${NOINDEX.size} near-duplicates noindexed): per language ${placesUsed.length} cities, ${guides.length} business guides, ${topicPages.length} topic pages, ${FORMS.length - PAGELESS.size} form pages, ${ANSWERS.length} answers, ${STATE_HUBS.length} state hubs`);

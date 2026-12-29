@@ -17584,3 +17584,22 @@ today (`daysFromNow` in src/time.ts), so five of its dates moved each midnight a
 **The guard.** The script reads the sample with its clock at noon on the day the report was made, both when it makes the report and when it checks it.
 
 **Rule.** A fingerprint is only of what is fixed: before one is written down, make it again with the clock a day and a year on, and it must be the same.
+
+## 2026-12-29: 157 new filings would have stopped every deploy, and put an address where a web address goes (caught before it shipped)
+
+**What happened.** The branch that added filings in ten more countries passed the checks picked for it. The site's whole list of
+checks then found three things none of those had looked at. Three files a filing took the build to 20,472 files of the 20,000 the
+host takes, so nothing would have deployed. A new shop's street address was filled in on "Web address (online sellers)", "Area of
+the factory premises" and "Branch or division addresses", and its name on the FDA's "Facility Name Suffix". And twenty filings had
+no picture of their own.
+
+**The cause.** The branch's own check ran the tests its author thought the change touched. `ci.yml` stops at the first failure, so
+running it by hand would have shown these one run at a time.
+
+**The guards.** `scripts/run-each.sh` runs every check named and says each failure, and a branch this size runs all of them before
+anyone is asked to ship it. The new filings have no page of their own (`PAGELESS`, scripts/build-guides.mts): a page that names one
+leads to the agency's. `NOT_A_PLACE` (src/plan/prefill.ts) knows a web address, a branch, an area and a storage place, and the lines
+were read again into `scripts/answers-lines.json`.
+
+**The rule.** A change to the forms library is a change to the site, the app, the filler and the host at once: run the whole list,
+not the part you expect to break.

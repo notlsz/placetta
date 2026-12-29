@@ -11,7 +11,7 @@ export const EMPTY: Plan = { kind: "", city: "", name: "", sign: 1, open: "", do
 
 /** What a city's file holds (guides/plan/<city>.json, scripts/build-guides.mts): its filings, and for each kind of business
  *  which of them, how many agencies, the fees and its guide. */
-export type More = { i: string; p?: [string, string]; m?: [string, string]; t?: [string, string]; r?: [string, string]; n?: [string, string]; u: string; w?: string; y?: 1; o?: string; yr?: number; q?: 1; z?: (string | 0)[]; s?: 1 };
+export type More = { i: string; p?: [string, string]; m?: [string, string]; t?: [string, string]; r?: [string, string]; n?: [string, string]; u: string; w?: string; y?: 1; o?: string; yr?: number; q?: 1; z?: (string | 0)[]; s?: 1; np?: 1 };
 export type Row = [string, string, string, string, string, string, More];
 export type City = { d: string; partial: boolean; f: Row[]; g: Record<string, { f: number[]; k: number; c: [string, number, number]; u: [string, string, string] }> };
 /** Outside the United States a country's cities share a file: r is every row of theirs, and a city's f says which are its own. */

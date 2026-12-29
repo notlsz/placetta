@@ -654,7 +654,7 @@ function ss4(id: string, c: Ctx, has: (id: string) => boolean): Answer {
 /** Someone else's name or place, or this business's own under another name or at another time. */
 const NOT_THEIRS = /\b(previous|former|prior|predecessor|transferor|from whom|remodel|contractor|attorney|representative|supervis(or|ion)|daily operations|insurer|disposal|lend(er|ing)|architect|engineer|agent|contact|notices to|directors?|authorized to execute|other persons|in-care-of|care of|headquarters|if different from|individual petitioner|reporting corporation)\b/;
 /** A question, a count, a measure, a thing in the room, a document: not a name and not an address. */
-const NOT_A_PLACE = /\?|square f|how many|number of|\btotal\b|existing|\bsinks?\b|heater|\btrap\b|machine|equipment|slicer|\bexam\b|description|activit|alcohol|\bplan of\b|proof|statement|certificate|seller's permit|tenancy|transparen|cross street|parking|parcel number( of| \(if)|\b(ubi|id|lin)\b|return (address|correspondence|the filed)|correspondence|during the stay|other [a-z ]*locations?|if 4a is not|withholding/;
+const NOT_A_PLACE = /\?|square f|how many|number of|\btotal\b|existing|\bsinks?\b|heater|\btrap\b|machine|equipment|slicer|\bexam\b|description|activit|alcohol|\bplan of\b|proof|statement|certificate|seller's permit|tenancy|transparen|cross street|parking|parcel number( of| \(if)|\b(ubi|id|lin)\b|return (address|correspondence|the filed)|correspondence|during the stay|other [a-z ]*locations?|if 4a is not|withholding|web address|\bbranch|each unit|premises type|\barea of\b|premises data|storage premises|preferred mailing/;
 /** Several answers in one line, in a pattern the label spells out ("'name; street; city, ST ZIP'"), of which signup has some. */
 const PATTERN = /'[^']*;[^']*'|"[^"]*, [^"]*name[^"]*"|name, address, city|and address$|and (ownership information|county$|legal description)|, county and /;
 
@@ -719,7 +719,7 @@ function line(f: FormField, c: Ctx, form = ""): Answer {
   // a name on the sign that isn't the legal one, only when they gave one ("Trade name, if different from the business
   // name", "Fictitious Business Name(s)", "Registered trade name of the business, or None")
   if (/^(registered )?trade name\b|^fictitious business name(\(s\))?$/.test(l) && !NOT_THEIRS.test(l)) return c.brand ? { v: c.brand } : null;
-  if (/business name|name of (the )?business|facility name|establishment name|name of establishment|business owner \(dba\)/.test(l)) {
+  if (/business name|name of (the )?business|facility name|establishment name|name of establishment|business owner \(dba\)/.test(l) && !/suffix/.test(l)) {
     if (NOT_THEIRS.test(l) || PATTERN.test(l) || /proof|statement|certificate based/.test(l)) return null;
     // the registered name where the line asks for that one, and on every IRS form; the name on the sign elsewhere
     const name = form.startsWith("irs-") ? legal : c.brand || legal;

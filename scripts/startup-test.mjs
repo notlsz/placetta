@@ -28,7 +28,7 @@ const behind = [...plan].filter(f => /^src\/(App|pages|Settings|Headquarters|Sto
 ok(plan.size > 20 && !behind.length, "a visitor's plan brings nothing of the workspace with it", behind.map(trail).join("; "));
 const after = Object.keys(outs).find(k => outs[k].entryPoint === "src/cloud/After.tsx"), got = new Set(), q = [after]; while (q.length) { const k = q.pop(); if (!k || got.has(k)) continue; got.add(k); for (const i of outs[k].imports) if (i.kind === "import-statement" && outs[i.path]) q.push(i.path); }
 const extra = Math.round([...got].filter(k => !seen.has(k)).reduce((n, k) => n + outs[k].bytes, 0) / 1024);
-ok(extra > 100 && extra <= 5900, `and adds ${extra} KB of code to the page (5,900 at most, most of it the forms library)`);
+ok(extra > 100 && extra <= 6100, `and adds ${extra} KB of code to the page (6,100 at most, most of it the forms library; 5,900 until ten more countries joined it on 2026-12-29)`);
 // Settings, the Placetta team's queue and the terms wait behind their own doors: a workspace opens without them (2026-12-27: they were a fifth of its code)
 {
   const go = [Object.keys(outs).find(k => outs[k].entryPoint === "src/App.tsx")], got = new Set(), src = new Set(); while (go.length) { const k = go.pop(); if (!k || got.has(k)) continue; got.add(k); for (const f of Object.keys(outs[k].inputs)) src.add(f); for (const i of outs[k].imports) if (i.kind === "import-statement" && outs[i.path]) go.push(i.path); }

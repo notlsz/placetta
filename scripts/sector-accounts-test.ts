@@ -53,7 +53,8 @@ const ACCOUNTS = [
   // world: their plans name the steps and claim none, so Odelia takes none to an agency until she has read its page.
   { sector: "Wuhan hot pot", line: "我想在武汉开火锅店", what: "火锅店", city: "Wuhan", state: "China", zip: "", street: "中山大道 1 号, Jianghan", country: "CN" },
   { sector: "Reykjavik restaurant", line: "Restaurant in Reykjavik, Iceland", what: "Restaurant", city: "Reykjavik", state: "Iceland", zip: "", street: "Laugavegur 1", country: "IS", held: false },
-  { sector: "Seoul milk tea", line: "在韩国首尔开奶茶店", what: "奶茶店", city: "Seoul", state: "South Korea", zip: "", street: "1 Sejong-daero", country: "KR", held: false },
+  { sector: "Seoul milk tea", line: "在韩国首尔开奶茶店", what: "奶茶店", city: "Seoul", state: "South Korea", zip: "", street: "1 Sejong-daero", country: "KR" },
+  { sector: "Prague milk tea", line: "在捷克布拉格开奶茶店", what: "奶茶店", city: "Prague", state: "Czechia", zip: "", street: "Václavské náměstí 1", country: "CZ", held: false },
 ] as { sector: string; what: string; city: string; state: string; zip: string; line?: string; street?: string; country?: string; held?: boolean }[];
 
 const plausible = (label: string) =>
@@ -89,7 +90,7 @@ for (const c of ACCOUNTS) {
       // nothing held there: every row names who Odelia confirms with, or says what that government's own page says, with
       // its sentence and link (src/world/facts.ts), and none claims a form, a fee or a US filing
       const claimed = w.apps.filter(a => !(a.abstain || a.told && a.source.quote && /^https:/.test(a.source.url)) || a.official || a.fees.some(f => f.amount) || /\bEIN\b|Internal Revenue|[Uu]nemployment insurance|Secretary of State/.test(a.name.en + " " + a.agency.en));
-      ok(worldPlaces(`${c.city}, ${c.state}`).country?.code === c.country && claimed.length === 0 && w.apps.every(a => a.told || a.name.en.includes(c.state) || a.name.en.includes(c.city) || /Reykjavik|Seoul/.test(a.name.en)),
+      ok(worldPlaces(`${c.city}, ${c.state}`).country?.code === c.country && claimed.length === 0 && w.apps.every(a => a.told || a.name.en.includes(c.state) || a.name.en.includes(c.city) || /Reykjavik|Prague/.test(a.name.en)),
         `${c.sector}: a plan in a country the registry doesn't hold names ${w.apps.length} steps in ${c.state} and claims none`, claimed.map(a => a.name.en));
       // and no opening date: one office's time on its own page is not when the business opens, with the other steps
       // unread (2026-12-23: Iceland's company register's "3-5 working days" became "Opening around Jan 29" on Home)

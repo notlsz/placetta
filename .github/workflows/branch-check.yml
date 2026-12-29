@@ -55,6 +55,11 @@ jobs:
           "$(go env GOPATH)/bin/gitleaks" git --config .github/gitleaks.toml --redact --no-banner --max-target-megabytes 5 --report-format json --report-path /tmp/r.json --log-opts="origin/main..HEAD" . && s=0 || s=1
           echo "::notice title=where::$(jq -r '.[]|[.RuleID,.File,.StartLine,.Commit[0:9]]|@tsv' /tmp/r.json | sort -u | head -60 | sed ':a;N;$!ba;s/\n/%0A/g')"
           exit $s
+      - name: The whole history, as a run by hand reads it (where, never what)
+        if: always()
+        run: |
+          "$(go env GOPATH)/bin/gitleaks" git --config .github/gitleaks.toml --redact --no-banner --max-target-megabytes 5 --report-format json --report-path /tmp/all.json . || true
+          echo "::notice title=whole history::$(jq -r '.[]|[.RuleID,.File,.StartLine,.Commit[0:9],.Date]|@tsv' /tmp/all.json | sort -u | head -40 | sed ':a;N;$!ba;s/\n/%0A/g')"
   tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 45

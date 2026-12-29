@@ -54,6 +54,13 @@ const KIND: [RegExp, ObName][] = [
   [/one-stop portal|government portal/i, "hall"],
   [/articles|incorporat|organization|formation|corporat|limited liability|\bLLC\b|foreign (qualif|investment)|statement of information|annual (report|accounts)|registered agent|good standing|beneficial owner|(company|companies|commercial|trade|enterprise|branch|business) (or branch )?(register|registration|creation|establishment|house|deed)|companies house|confirmation statement|limited company|entity classification|notary|enterprises registration|out-of-state|annual return|registered (office|seat)|company setup|register a (branch|non-|move)|significant controllers|departing director|business (identification )?number/i, "binder"],
   [/extension of time|change of address/i, "calendar"],
+  // abroad (2026-12-29): an investor's report to a central bank, a company's name held, a factory's consent to operate
+  [/foreign (direct )?(shareholder|invest)|branch of a foreign company|set up a (private )?company|company name/i, "binder"],
+  [/pollution|environmental (clearance|commitment|consent)/i, "sprout"],
+  [/online store|online and mail order|mail order sales/i, "parcel"],
+  [/factory completion/i, "hardhat"],
+  [/new hire|\bworkplace\b/i, "clock"],
+  [/serving manager/i, "wine"],
   [/inspection/i, "clipboard"],
   [/child|school|tutoring|education/i, "school"],
   [/\bpets?\b|animal|\bdog\b|kennel/i, "dog"],
@@ -61,7 +68,7 @@ const KIND: [RegExp, ObName][] = [
   [/privacy|data protection|cyber|alarm|electronic signature/i, "lock"],
   [/poster|labor law notice/i, "clipboard"],
   [/\btax(payer|es)?\b|\bfees?\b|business rates/i, "invoice"],
-  [/licen[cs]e|permit|certificat|regist(er|ration|ry)|approval|authori[sz]ation|dealer/i, "frame"],   // whatever else hangs on the wall
+  [/licen[cs](e|ing)|permit|certificat|regist(er|ration|ry)|approval|authori[sz]ation|dealer/i, "frame"],   // whatever else hangs on the wall
 ];
 /** The words the first lines read too well: a business tax certificate is a license on the wall, not a bill. */
 const WALL = /business (tax|licen[cs]e|registration) (certificate|receipt)|business licen[cs]e|local business tax/i;
