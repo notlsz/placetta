@@ -33,15 +33,15 @@ Each row adds up the plans of four businesses in each place: a bubble tea franch
 | The 50 states and DC, state and federal steps | 1016 | 961 (95%) | 393 (39%) | 816 (80%) | 333 (33%) |
 | The 20 largest US cities | 683 | 603 (88%) | 340 (50%) | 463 (68%) | 239 (35%) |
 | The 78 biggest franchise metros | 2640 | 1852 (70%) | 875 (33%) | 1497 (57%) | 636 (24%) |
-| 38 countries, up to 20 cities each | 15458 | 11947 (77%) | 0 (0%) | 0 (0%) | 0 (0%) |
+| 38 countries, up to 20 cities each | 15397 | 11947 (78%) | 0 (0%) | 0 (0%) | 0 (0%) |
 
 By business, in all of them:
 
 | | Steps | Listed | Fills | Sends | Rehearsed |
 |---|---:|---:|---:|---:|---:|
-| franchise | 5168 | 3778 (73%) | 323 (6%) | 583 (11%) | 221 (4%) |
+| franchise | 5127 | 3778 (74%) | 323 (6%) | 583 (11%) | 221 (4%) |
 | shop | 4047 | 3344 (83%) | 284 (7%) | 534 (13%) | 213 (5%) |
-| food factory | 5526 | 4106 (74%) | 406 (7%) | 717 (13%) | 341 (6%) |
+| food factory | 5506 | 4106 (75%) | 406 (7%) | 717 (13%) | 341 (6%) |
 | factory | 4408 | 3563 (81%) | 276 (6%) | 506 (11%) | 211 (5%) |
 
 Countries by IMF World Economic Outlook, October 2026, nominal GDP for 2026: 39 of 196 economies, and Greece. Cities by U.S. Census Bureau, Vintage 2025 estimates, July 1, 2025. Metros by FRANdata, franchised units by metro area, 2026: the first 78 of 387. Cities abroad by GeoNames population, a district inside a listed city left out. Russia is in the first list and Placetta doesn't work there.
@@ -59,7 +59,7 @@ Countries by IMF World Economic Outlook, October 2026, nominal GDP for 2026: 39 
 | Italy | 20 | 484 | 446 (92%) | 0 | 20 |
 | Brazil | 20 | 242 | 180 (74%) | 0 | 2 |
 | Canada | 20 | 324 | 269 (83%) | 0 | 3 |
-| South Korea | 20 | 640 | 380 (59%) | 0 | 20 |
+| South Korea | 20 | 620 | 380 (61%) | 0 | 20 |
 | Mexico | 20 | 636 | 612 (96%) | 0 | 8 |
 | Australia | 20 | 281 | 242 (86%) | 0 | 2 |
 | Spain | 20 | 452 | 412 (91%) | 0 | 2 |
@@ -80,9 +80,9 @@ Countries by IMF World Economic Outlook, October 2026, nominal GDP for 2026: 39 
 | Norway | 20 | 466 | 346 (74%) | 0 | 1 |
 | Austria | 20 | 448 | 408 (91%) | 0 | 20 |
 | Thailand | 20 | 200 | 80 (40%) | 0 | 0 |
-| Colombia | 20 | 459 | 259 (56%) | 0 | 2 |
+| Colombia | 20 | 458 | 259 (57%) | 0 | 2 |
 | Malaysia | 20 | 278 | 80 (29%) | 0 | 1 |
-| Vietnam | 20 | 460 | 260 (57%) | 0 | 0 |
+| Vietnam | 20 | 420 | 260 (62%) | 0 | 0 |
 | Bangladesh | 20 | 648 | 40 (6%) | 0 | 1 |
 | Philippines | 20 | 200 | 0 (0%) | 0 | 0 |
 | Denmark | 20 | 368 | 328 (89%) | 0 | 2 |
