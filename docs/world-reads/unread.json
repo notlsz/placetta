@@ -1,0 +1,356 @@
+[
+ [
+  "in-spice",
+  "https://www.mca.gov.in/Ministry/pdf/SpicePlusFAQS_20112020.pdf",
+  "SPICe+ webform offers 11 services"
+ ],
+ [
+  "in-gst",
+  "https://www.gstcouncil.gov.in/sites/default/files/2024-02/final-gst-faq-edition.pdf",
+  "A person should take a Registration, within thirty days from the date on which he becomes liable to registration."
+ ],
+ [
+  "in-iec",
+  "https://www.dgft.gov.in/CP/",
+  "No person shall make any import or export except under an IEC Number granted by the DGFT."
+ ],
+ [
+  "renews:in-iec",
+  "https://content.dgft.gov.in/Website/dgftprod/d62065a3-1ad4-44a2-bca7-192850af74e4/Updated_Appendix%202K.pdf",
+  "Annual updation of IEC during the period April to June as per Para 2.05 of HBPi",
+  "2026-12-29",
+  "Update every year between April and June, no fee in that window",
+  "每年 4 月至 6 月更新一次，此期间免费"
+ ],
+ [
+  "in-mum-health",
+  "https://portal.mcgm.gov.in/irj/go/km/docs/documents/CBA/Health/Circular.pdf",
+  "The Eating House licence shall be issued only in respect to Health & Hygiene point of view as stipulated u/s 394."
+ ],
+ [
+  "renews:in-del-health",
+  "https://mcdonline.nic.in/htlmcd/web/citizen/htl/downloadHtldocuments/gtc",
+  "applicant/licensee will have choice to avail license certificate validity for six financial years, after paying requisite license fee.",
+  "2026-12-29",
+  "Up to six financial years, as chosen and paid",
+  "可选最长六个财政年度，按年缴费"
+ ],
+ [
+  "in-ka-shops",
+  "https://www.ekarmika.karnataka.gov.in/ekarmika/Documents/1.pdf",
+  "Entrepreneurs owning shops and commercial establishments can register online"
+ ],
+ [
+  "renews:in-ka-shops",
+  "https://kla.kar.nic.in/council/house/bills/159/10e.pdf",
+  "shall be valid until the closure or cessation of business of the establishment.",
+  "2026-12-29",
+  "Valid until the business closes under the 2026 amending bill",
+  "按 2026 年修正案，有效至停业"
+ ],
+ [
+  "in-blr-trade",
+  "https://site.bbmp.gov.in/tradelicensefaq.html",
+  "a license or a permit issued by the municipal corporation to allow any individual or business to carry out a particular trade"
+ ],
+ [
+  "bd-rjsc-name",
+  "https://app.roc.gov.bd/Guidlines/faq.html",
+  "For NC clearance: @ BDT 100.00 for each of the proposed names."
+ ],
+ [
+  "bd-rjsc-company",
+  "https://app.roc.gov.bd/Guidlines/RJSC_bus_pro_Reg.htm",
+  "Filled in Form I: Declaration on Registration of Company [Section 25]."
+ ],
+ [
+  "bd-etin",
+  "https://nbr.gov.bd/faq/income-tax-faq/eng",
+  "www. incometax.gov.bd এই সাইটের মাধ্যমে আবেদন করতে পারেন",
+  "You can apply through the site www.incometax.gov.bd"
+ ],
+ [
+  "bd-vat",
+  "https://nbr.gov.bd/faq/vat-faq/eng",
+  "You have to take Registration or Enlistment within 15 (Fifteen) days of arising the necessity"
+ ],
+ [
+  "bd-bida",
+  "https://bida.gov.bd/details/what-are-categories-investment-registration",
+  "Following industries need to be registered with BIDA outside the jurisdiction of BIDA/BEZA/Hi-Tech Park/BEPZA:"
+ ],
+ [
+  "bd-irc-commercial",
+  "https://olm.ccie.gov.bd/faq",
+  "(১) নির্ধারিত ফরমে আবেদন ; (২) ট্রেড লাইসেন্সের মূল/সত্যায়িত কপি ;",
+  "(1) Application on the prescribed form; (2) original or attested copy of the trade licence;"
+ ],
+ [
+  "bd-irc-industrial",
+  "https://www.bida.gov.bd/faq",
+  "New industries are provided IRC on ad hoc basis based on BIDA recommendation."
+ ],
+ [
+  "bd-ecc",
+  "https://www.bida.gov.bd/faq",
+  "an investor must secure an Environment Clearance Certificate from the Department of Environment (DOE)."
+ ],
+ [
+  "bd-fire",
+  "https://www.bida.gov.bd/faq",
+  "Fire License is another obligatory permit required by all factories"
+ ],
+ [
+  "bd-dife",
+  "https://dife.gov.bd/pages/files/6922da10933eb65569e023a0",
+  "কারখানা, শিল্প প্রতিষ্ঠান, বাণিজ্য প্রতিষ্ঠান, বাণিজ্যিক ব্যাংক ও বীমা প্রতিষ্ঠান, দোকান এবং ঠিকাদার সংস্থা রেজিস্ট্রিকরণ ও লাইসেন্স প্রাপ্তির আবেদনপত্র",
+  "Application form for the registration and licensing of factories, industrial and commercial establishments, commercial banks and insurers, shops and contractors"
+ ],
+ [
+  "bd-bfsa-registration",
+  "https://bfsa.gov.bd/pages/static-pages/registration-form-61ahsl-6ae1a8adffd11fcb4bdfbd36",
+  "খাদ্য ব্যবসার রেজিস্ট্রেশন ফর্ম",
+  "Food business registration form"
+ ],
+ [
+  "bd-bfsa-licence",
+  "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-bfsa/2026/9/d316943a-392b-42bf-a1de-b6f02b356797.pdf",
+  "নিরাপদ খাদ্য (রেজিস্ট্রেশন ও লাইসেন্স) প্রবিধানমালা, ২০২৬ এর বিধান অনুসারে আবেদন দাখিল",
+  "Submitting an application under the Safe Food (Registration and Licence) Regulations, 2026"
+ ],
+ [
+  "bd-dhk-dscc-trade",
+  "https://dscc.gov.bd/pages/static-pages/6922e024933eb65569e25ae1",
+  "ব্যবসা পরিচালনার জন্য নির্দিষ্ট আঞ্চলিক অফিস থেকে ব্যবসার ট্রেড লাইসেন্স গ্রহণ করা আইনানুগ বাধ্যতামূলক",
+  "To do business, taking a trade licence from the assigned zonal office is legally required"
+ ],
+ [
+  "renews:bd-dhk-dscc-trade",
+  "https://dscc.gov.bd/pages/static-pages/6922dba2933eb65569e0b707",
+  "বৎসর ভিত্তিক নবায়ন সোনালী ব্যাংকের সংশ্লিষ্ট শাখায় নির্ধারিত ফি জমা প্রদানের মাধ্যমে করা হয়।",
+  "2026-12-29",
+  "Every year, paid at Sonali Bank",
+  "每年续期，在 Sonali 银行缴费"
+ ],
+ [
+  "bd-dhk-dncc-trade",
+  "https://dncc.gov.bd/site/page/b2d1c756-f2d5-4bb5-80cc-e648631dc0a5/New-and-Renewal-of-Trade-License",
+  "সিটি কর্পোরেশন আদর্শ কর তফসিল, ২০১৬ এর ১০ (৪) ধারা অনুযায়ী নির্ধারিত ফি",
+  "The fee set by section 10(4) of the City Corporation Model Tax Schedule, 2016"
+ ],
+ [
+  "kr-incorporation",
+  "https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?popMenu=ov&csmSeq=736&ccfNo=5&cciNo=2&cnpClsNo=1",
+  "주식회사의 설립등기는 대표자가 신청하며, 본점소재지에서 설립등기를 함으로써 회사가 성립합니다.",
+  "The representative applies for the incorporation registration of a stock company, and the company is formed when it is registered at its head office."
+ ],
+ [
+  "kr-haccp",
+  "https://www.easylaw.go.kr/CSP/CnpClsMain.laf?csmSeq=1007&ccfNo=2&cciNo=3&cnpClsNo=1",
+  "다음의 어느 하나에 해당하는 식품을 제조·가공·조리·소분·유통하는 영업자는 식품의약품안전처장이 식품별로 정한 식품안전관리인증기준을 지켜야 합니다.",
+  "Businesses that make, process, cook, divide or distribute any of the following foods must follow the HACCP standards set for each food."
+ ],
+ [
+  "renews:kr-haccp",
+  "https://www.easylaw.go.kr/CSP/CnpClsMain.laf?csmSeq=1007&ccfNo=2&cciNo=3&cnpClsNo=1",
+  "인증의 유효기간은 인증을 받은 날부터 3년이며",
+  "2026-12-29",
+  "Every 3 years",
+  "每3年一次"
+ ],
+ [
+  "kr-sign-permit",
+  "https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?popMenu=ov&csmSeq=897&ccfNo=3&cciNo=1&cnpClsNo=2",
+  "옥외광고 허가를 받거나 또는 신고를 하려는 자는 옥외광고물 등 표시 신청서에 관련 서류를 첨부해서 특별자치도지사·시장·군수 또는 구청장에게 제출하면 됩니다.",
+  "Anyone who needs a permit for or must report an outdoor sign files the application with its papers with the mayor, county head or district head."
+ ],
+ [
+  "kr-factory-approval",
+  "https://www.easylaw.go.kr/CSP/CnpClsMainBtr.laf?popMenu=ov&csmSeq=660&ccfNo=3&cciNo=1&cnpClsNo=1",
+  "공장건축면적이 500제곱미터 이상인 공장의 신설·증설 또는 업종변경(이하 “공장설립등”이라 함)을 하려는 자는 시장·군수·구청장의 승인을 받아야 합니다.",
+  "Anyone building, extending or changing the industry of a factory with 500 square metres or more of factory building must have the approval of the mayor, county head or district head."
+ ],
+ [
+  "kr-fire-multiuse",
+  "https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=839&ccfNo=3&cciNo=1&cnpClsNo=2",
+  "다중이용업을 하려는 자는 다중이용업소에 안전시설 등을 설치하거나 영업장 내부구조를 변경하는 등의 경우에는 안전시설 등을 설치하기 전에 미리 소방본부장이나 소방서장에게",
+  "Anyone opening such a business must first tell the fire chief before installing safety facilities or changing the interior"
+ ],
+ [
+  "tw-taichung-company",
+  "https://www.economic.taichung.gov.tw/16103/16461/16464/16467/16473/16476/44684",
+  "申請人於收文櫃台送件、繳交規費後，案件交由承辦人審核。",
+  "After the applicant files at the counter and pays the fee, the case goes to an officer for review."
+ ],
+ [
+  "tw-foreign-investment",
+  "https://dir.moea.gov.tw/businessPub.view?lang=ch&op_id_one=1",
+  "因此外國投資人如擬來臺投資新設一家公司，無論投資金額多寡，均應填具申請書並檢附相關附件，事先向本司提出申請。",
+  "A foreign investor who plans to set up a new company in Taiwan must apply to this department first, whatever the amount."
+ ],
+ [
+  "tw-mainland-investment",
+  "https://dir.moea.gov.tw/businessPub.view?lang=ch&op_id_one=3",
+  "大陸地區人民、法人、團體、其他機構或其於第三地區投資之公司，非經主管機關許可，不得在臺灣地區從事投資行為。",
+  "People, companies or other bodies from the mainland, or companies they invest in elsewhere, may not invest in Taiwan without the authority's permit."
+ ],
+ [
+  "tw-food-import-inspection",
+  "https://www.fda.gov.tw/tc/includes/GetFile.ashx?id=f638913659559818692",
+  "報驗義務人應於產品到達港埠前十五日內或到達港埠後，向輸入港埠所在地之查驗機關申請查驗。",
+  "The importer applies for inspection within 15 days before the goods reach the port, or after they arrive."
+ ],
+ [
+  "tw-factory-registration",
+  "https://law.moea.gov.tw/LawContent.aspx?id=FL011071",
+  "工廠設廠完成後，應依本法規定申請登記，經主管機關核准登記後，始得從事物品製造、加工。",
+  "After a factory is set up it must apply for registration, and may make or process goods only once the registration is approved."
+ ],
+ [
+  "tw-taichung-factory",
+  "https://www.economic.taichung.gov.tw/45097/post",
+  "工廠登記收費標準：登記規費5,000元。",
+  "Factory registration fees: registration fee NTD 5,000."
+ ],
+ [
+  "tw-sign-permit",
+  "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070140",
+  "設置招牌廣告及樹立廣告者，應備具申請書，檢同設計圖說，設置處所之所有權或使用權證明及其他相關證明文件，向直轄市、縣（市）主管建築機關或其委託之專業團體申請審查許可。",
+  "Anyone putting up a sign applies to the local building authority with the drawings and proof of the right to use the place."
+ ],
+ [
+  "renews:tw-sign-permit",
+  "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070140",
+  "招牌廣告及樹立廣告許可之有效期限為五年",
+  "2026-12-29",
+  "Every 5 years",
+  "每5年一次"
+ ],
+ [
+  "tw-taichung-sign",
+  "https://law.taichung.gov.tw/LawContent.aspx?id=GL000601",
+  "招牌廣告及樹立廣告設置許可審查程序分為圖說審查及竣工查驗。圖說審查合格者，准予施工，並應於三個月內辦理竣工查驗。",
+  "A sign permit is checked in two parts: the drawings, then the finished sign within three months."
+ ],
+ [
+  "tw-fire-plan",
+  "https://www.119.gov.taipei/News_Content.aspx?n=2A571B4F6051BF47&sms=AA06A255CE04190C&s=1125EDA81EFEFD77",
+  "應由管理權人遴用防火管理人，責其訂定消防防護計畫，報請消防機關備查，並依該計畫執行有關防火管理上必要之業務。",
+  "The person in charge appoints a fire prevention manager, who writes the fire protection plan and files it with the fire department."
+ ],
+ [
+  "vn-fire-design",
+  "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/347_2026_nd-cp_08092026_11-signed.pdf",
+  "nhà hàng, cửa hàng ăn uống có tổng diện tích sàn từ 3.000 m2trở lên",
+  "restaurants and eating places with a total floor area of 3,000 m² or more"
+ ],
+ [
+  "no-mattilsynet",
+  "https://www.mattilsynet.no/skjemaer/registrering-av-naeringsmiddelvirksomhet",
+  "Du skal være registrert eller godkjent hos Mattilsynet om du produserer, importerer, håndterer, lagrer eller omsetter næringsmidler.",
+  "You must be registered with or approved by the Food Safety Authority if you make, import, handle, store or sell food."
+ ],
+ [
+  "no-food-importer",
+  "https://www.toll.no/no/varer/mat/import",
+  "Du må registrere deg som importør av næringsmidler elektronisk via Mattilsynets skjematjenester.",
+  "You must register as a food importer electronically through the Food Safety Authority's forms."
+ ],
+ [
+  "no-customs-declaration",
+  "https://www.toll.no/no/bedrift/import/importguide/",
+  "Alle varer skal som hovedregel også deklareres for Tolletaten ved import, ved avlevering av en tolldeklarasjon.",
+  "As a rule all goods must also be declared to Customs on import, by filing a customs declaration."
+ ],
+ [
+  "il-factory-licence",
+  "https://www.gov.il/BlobFolder/dynamiccollectorresultitem/legislation-011/he/info-page_legislation_legislation-1--011.pdf",
+  "העסקים המפורטים בתוספת הם עסקים טעוני רישוי.",
+  "The businesses listed in the schedule are businesses that need a licence."
+ ],
+ [
+  "il-tlv-business-licence",
+  "https://www.tel-aviv.gov.il/Business/BusinessLicense/Pages/RequestApplication.aspx",
+  "על בעל העסק או מיופה כוחו להגיש את הבקשה המלאה (כולל המסמכים הנדרשים) במערכת רישוי עסקים מקוון.",
+  "The business owner or someone they authorise files the full application, papers included, in the online business licensing system."
+ ],
+ [
+  "il-jlm-business-licence",
+  "https://www.jerusalem.muni.il/he/business/licenses/business-promotional-information/business-license/",
+  "הגשת בקשה נדרשת במקרים הבאים: עסק חדש",
+  "An application is needed in these cases: a new business"
+ ],
+ [
+  "il-jlm-sign",
+  "https://www.jerusalem.muni.il/he/business/signageandadvertising/signboard-requestt/",
+  "בקשה אשר לא יצורפו אליה המסמכים הנדרשים לא תדון",
+  "An application without the required papers will not be considered"
+ ],
+ [
+  "gr-gemi-branch",
+  "https://www.businessportal.gr/%CE%B5%CF%80%CE%AD%CE%BA%CF%84%CE%B1%CF%83%CE%B7-%CE%BB%CE%B5%CE%B9%CF%84%CE%BF%CF%85%CF%81%CE%B3%CE%AF%CE%B1%CF%82-%CF%85%CE%BC%CF%83-%CE%B3%CE%B9%CE%B1-%CE%B5%CF%80%CE%B9%CE%B3%CF%81%CE%B1%CE%BC/",
+  "Διαθέσιμη πλέον η online καταχώριση υποκαταστημάτων αλλοδαπής (κρατών ΕΕ) μέσω της e-ΥΜΣ.",
+  "Online registration of branches of foreign (EU) companies is now available through e-YMS."
+ ],
+ [
+  "gr-ergani-e3",
+  "https://www.gov.gr/ipiresies/epikheirematike-drasterioteta/elektronikos-phakelos-epikheireses/anaggelia-proslepses-ergane-e3",
+  "Οι επιχειρήσεις υποβάλλετε το έντυπο Ε3 της Εργάνης για την αναγγελία πρόσληψης",
+  "Businesses file Ergani's form E3 to announce a hire"
+ ],
+ [
+  "gr-eori",
+  "https://www.aade.gr/en/eori-economic-operator-registration-and-identification-registration-using-eori",
+  "Economic Operators, in order to obtain an EORI number, must submit or send by e-mail"
+ ],
+ [
+  "gr-ath-public-space",
+  "https://www.cityofathens.gr/service/vitrinatrapezok/",
+  "ο ενδιαφερόμενος υποβάλλει στην υπηρεσία μας (Λιοσίων 22 – 3ος όροφος – Γραφείο 2) αίτηση",
+  "the person concerned files an application with our service (Liosion 22, 3rd floor, office 2)"
+ ],
+ [
+  "br-sao-ccm",
+  "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/ccm/index.php?p=2368",
+  "Todos os contribuintes de tributos mobiliários estão legalmente obrigados ao registro no CCM",
+  "All taxpayers of municipal service taxes are legally required to register in the CCM"
+ ],
+ [
+  "br-sp-cli",
+  "https://vreredesim.sp.gov.br/Documentacao/Manuais/PRD/24%20Solicita%C3%A7%C3%A3o%20de%20Licenciamento.pdf",
+  "obrigatoriamente o solicitante deve fazer parte do quadro societário da empresa ou ser o responsável pela empresa",
+  "the applicant must be one of the company's partners or the person responsible for the company"
+ ],
+ [
+  "br-sp-fire",
+  "https://www.corpodebombeiros.sp.gov.br/assets/midias/folders/EDIFICACAO-MAIS-SEGURA.pdf",
+  "necessitam estar regularizados junto ao Corpo de Bombeiros",
+  "must be in good standing with the Fire Department"
+ ],
+ [
+  "br-sao-cadan",
+  "https://gestaourbana.prefeitura.sp.gov.br/wp-content/uploads/2016/10/Cartilha-Lei-Cidade-Limpa.pdf",
+  "Os anúncios indicativos só poderão ser instalados após o devido licenciamento",
+  "Business name signs may be installed only after they are licensed"
+ ],
+ [
+  "renews:br-sao-cadan",
+  "https://gestaourbana.prefeitura.sp.gov.br/wp-content/uploads/2016/10/Cartilha-Lei-Cidade-Limpa.pdf",
+  "Não será necessária a renovação da licença do anúncio indicativo",
+  "2026-12-29",
+  "No renewal needed unless the sign, its size or its support changes",
+  "无需续期，除非招牌、尺寸或支架有变动"
+ ],
+ [
+  "br-rio-alvara",
+  "https://www.rio.rj.gov.br/dlstatic/10112/13263059/4334016/CLFCartadeServicos.pdf",
+  "Concessão de licença para estabelecimento de um negócio ou alteração de um alvará já existente.",
+  "Granting of a licence to open a business or a change to an existing licence."
+ ],
+ [
+  "br-rio-sign",
+  "https://www.rio.rj.gov.br/dlstatic/10112/13263059/4334016/CLFCartadeServicos.pdf",
+  "Obtenção de autorização para legalizar ou instalar uma publicidade em fachadas, empenas cegas de edifícios",
+  "Obtaining authorisation to legalise or install advertising on façades and blind walls of buildings"
+ ]
+]
