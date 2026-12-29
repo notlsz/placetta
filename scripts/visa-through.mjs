@@ -130,7 +130,7 @@ await part("1", "from the Pay button to an approved visa, on an online form", as
   await shot(s, "1-paid", ["en", "zh", "hant"]);
   const form = p.locator("[data-trip-form]:visible"); for (const [k, x] of Object.entries(TRIP)) if (k === "sex") await form.locator(".vt-seg label").first().click(); else if (k !== "purpose") await form.locator(`[name=${k}]`).fill(x);
   await form.locator("[type=submit]").click(); await p.waitForTimeout(700); v = await see(p);
-  ok(row(s.id).status === "ready" && v.st === "prepared" && v.way === 2 && v.prep === "Your application is ready to send" && /answered 11 of 17 lines/.test(v.prepLead) && !v.form, "seven answers: prepared on the spot, ready, with nobody in it", [row(s.id).status, v.prep, v.prepLead]);
+  ok(row(s.id).status === "ready" && v.st === "prepared" && v.way === 2 && v.h1 === "Your application is ready to send" && /answered 11 of 17 lines/.test(v.prepLead) && !v.form, "seven answers: prepared on the spot, ready, with nobody in it", [row(s.id).status, v.h1, v.prepLead]);
   ok(v.fill === "Fill my visa form" && v.go === "Open the government's form" && v.sent === "I've sent it", "on a computer: the button that types the answers, the government's form, and where to say it was sent", [v.fill, v.go, v.sent]);
   ok(/^javascript:/.test(await p.locator("[data-prep-grab]:visible").getAttribute("href")), "and that button carries the answers");
   const got = to("one@example.com"); ok(got.length === 2 && /ready to send/.test(got[1].subject) && got[1].text.includes(`session_id=${s.id}`), "the application is in the inbox, with the way back", got.map((x) => x.subject));
@@ -167,7 +167,7 @@ await part("1", "from the Pay button to an approved visa, on an online form", as
 await part("2", "paid twice for one trip", async () => {
   const a = await order("KE", "US", { email: "two@example.com" }), c = await order("KE", "US", { email: "two@example.com" }), n = S.refunds.length, p = await open(1280);
   await at(p, a); ok((await see(p)).st === "paid", "the first is an order like any other");
-  await at(p, c); let v = await see(p); ok(v.st === "twin" && v.now === "You've already paid for this trip" && v.say.includes(row(a.id).ref) && !v.form, "the second says so, with the first one's number", v); await shot(c, "6-twice", ["en", "zh"]);
+  await at(p, c); let v = await see(p); ok(v.st === "twin" && v.h1 === "You've already paid for this trip" && v.say.includes(row(a.id).ref) && !v.form, "the second says so, with the first one's number", v); await shot(c, "6-twice", ["en", "zh"]);
   await press(p, "No, refund $29"); v = await see(p);
   ok(S.refunds.length === n + 1 && S.refunds.at(-1).amount === 2900 && S.refunds.at(-1).payment_intent === c.payment_intent && row(c.id).status === "refunded" && v.st === "refunded", "one press: that one's whole fee goes back", [S.refunds, v.now]);
   ok(row(a.id).status === "paid" && to("two@example.com").filter((x) => /^Refunded/.test(x.subject)).length === 1, "the first order is untouched, and the refund is said once");
@@ -204,7 +204,7 @@ await part("5", "an embassy's visa", async () => {
 
 await part("6", "a rule nobody could confirm, and Stripe down when the fee is due back", async () => {
   const s = await order("KW", "CN", { route: "check", email: "six@example.com" }); await give(s); const p = await open(1280); await at(p, s); let v = await see(p);
-  ok(v.st === "prepared" && !v.go && !v.sent && v.prep === "Your answers are ready", "before the rule is read: the answers kept, and nobody told to apply", v); await shot(s, "10-reading");
+  ok(v.st === "prepared" && !v.go && !v.sent && v.h1 === "Your answers are ready", "before the rule is read: the answers kept, and nobody told to apply", v); await shot(s, "10-reading");
   psql(`update public.visa_orders set checks = 3, check_at = now() - interval '10 minutes' where stripe_session = '${s.id}'`); await at(p, s); v = await see(p); ok(/your fee comes back in full by itself/.test(v.check), "not confirmed: the page says the day the fee comes back", v.check); await shot(s, "11-unconfirmed", ["en", "zh"]);
   const n = S.refunds.length; await sweep(); ok(S.refunds.length === n, "nothing goes back before its day");
   later(s.id, "9 days"); S.refuse = 2; await sweep(); ok(row(s.id).refund_state === "asked" && row(s.id).refund_tries === 1 && S.refunds.length === n, "its day passed and Stripe is down: asked for, and remembered", row(s.id).note);
@@ -224,7 +224,7 @@ await part("6", "a rule nobody could confirm, and Stripe down when the fee is du
 
 await part("7", "a reason for going this visa may not cover", async () => {
   const { p: pl, r } = portals.find((x) => !/business/i.test(x.r.name[0]) && sold(x.p.code, x.r.id, "US")), s = await order(pl.code, "US", { route: r.id, email: "seven@example.com" }); await give(s, { ...FULL, purpose: "business" }); const p = await open(1280); await at(p, s); let v = await see(p);
-  ok(row(s.id).status === "preparing" && v.now === "One thing to settle first" && v.acts.length === 2 && !v.go && !v.sent, `${r.id}, for business: one thing to settle, on the page`, v); await shot(s, "12-settle", ["en", "zh"]);
+  ok(row(s.id).status === "preparing" && v.h1 === "One thing to settle first" && v.acts.length === 2 && !v.go && !v.sent, `${r.id}, for business: one thing to settle, on the page`, v); await shot(s, "12-settle", ["en", "zh"]);
   await press(p, "Change why I'm going"); const form = p.locator("[data-trip-form]:visible"); await form.locator(".vt-chips label").first().click(); await form.locator("[type=submit]").click(); await p.waitForTimeout(700); v = await see(p); ok(row(s.id).status === "ready" && v.go, "another reason: ready at once", row(s.id).status);
   const t = await order(pl.code, "US", { route: r.id, email: "sevenb@example.com" }), n = S.refunds.length; await give(t, { ...FULL, purpose: "study" }); await at(p, t); await press(p, `Refund my $${t.amount_total / 100}`); ok(S.refunds.length === n + 1 && row(t.id).status === "refunded", "or the fee back, one press");
   const w = await call({ action: "refund", session_id: s.id, reason: "purpose" }); ok(w.http === 409 && S.refunds.length === n + 1, "a visa that covers the trip isn't refunded this way", w); await p.context().close();
@@ -251,7 +251,7 @@ await part("9", "money that hasn't arrived, ran out, was disputed, or was refund
 
 await part("10", "no mail, and a government's site that is down", async () => {
   on.mail = false; on.portal = 503; const { p: pl, r } = portals.findLast((x) => sold(x.p.code, x.r.id, "US")), s = await order(pl.code, "US", { route: r.id, email: "ten@example.com" }); await give(s, FULL); const p = await open(1280); await at(p, s); await p.waitForTimeout(500); const v = await see(p);
-  ok(row(s.id).status === "ready" && v.prep === "Your application is ready to send" && !/inbox/.test(v.all) && /Save it somewhere now/.test(v.all), "with the mail off the page alone carries it, and says to keep its link", v.all.slice(-400));
+  ok(row(s.id).status === "ready" && v.h1 === "Your application is ready to send" && !/inbox/.test(v.all) && /Save it somewhere now/.test(v.all), "with the mail off the page alone carries it, and says to keep its link", v.all.slice(-400));
   ok(/isn't answering right now/.test(v.down ?? ""), "the government's site is down: said beside its button, with the answers kept", v.down);
   await press(p, "Copy the link"); ok(await p.evaluate(() => window.__copied) === `${BASE}/visas-thanks.html?session_id=${s.id}`, "the link copies"); await shot(s, "15-down");
   later(s.id, "2 hours"); await sweep(); ok(!to("ten@example.com").length); on.mail = true; later(s.id, "2 hours"); await sweep(); ok(to("ten@example.com").some((x) => /ready to send/.test(x.subject)), "and the email goes when mail comes on"); await p.context().close();

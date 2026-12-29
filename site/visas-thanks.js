@@ -165,15 +165,19 @@
     each(function (root) {
       var zh = !!+root.getAttribute("data-l"), l = zh ? 1 : 0, q = function (k) { return root.querySelector("[data-" + k + "]"); }, place = nameOf(order.to, l);
       root.dataset.st = st;
-      q("h1").textContent = st === "refunded" ? (free ? (zh ? "你无需申请签证" : "No visa to apply for") : zh ? "服务费已退还" : "Your fee is on its way back") : st === "approved" ? (zh ? "签证已获批" : "Your visa is approved") : st === "refused" ? (zh ? "签证被拒" : "Your visa was refused")
+      // the application, or the one thing to press, comes first; the order itself is under it once there is something to do
+      var held = st === "prepared" && (blocked("purpose") || blocked("passport")), card = root.querySelector(".vt-order"), first = st === "paid";
+      if (first) root.insertBefore(card, q("now")); else root.insertBefore(card, q("next"));
+      root.querySelector("[data-art]").hidden = !first;
+      if (st === "prepared") prepTitle(root, zh, app.p, held);
+      q("h1").textContent = st === "prepared" ? (held ? (zh ? "申请前先确认一件事" : "One thing to settle first") : q("prep-h").textContent) : st === "twin" ? (zh ? "这趟行程你之前已付过款" : "You've already paid for this trip") : st === "refunded" ? (free ? (zh ? "你无需申请签证" : "No visa to apply for") : zh ? "服务费已退还" : "Your fee is on its way back") : st === "approved" ? (zh ? "签证已获批" : "Your visa is approved") : st === "refused" ? (zh ? "签证被拒" : "Your visa was refused")
         : st === "submitted" ? (zh ? "已提交，等待政府审批" : "Sent. Now the government decides") : (zh ? "你的签证订单已确认" : "Your visa order is confirmed");
       q("going").hidden = (st === "refunded" && !free) || st === "refused";
       // four steps, the one it's on in ink
       var at = { paid: 0, twin: 0, prepared: app && !app.p.ready ? 0 : 1, submitted: 2, approved: 3, refused: 3 }[st];
       q("way").hidden = st === "refunded";
       [].forEach.call(q("way").children, function (li, i) { li.className = i <= at ? "on" : ""; if (i === at) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
-      var top = q("top"); top.hidden = !(st === "paid" || st === "prepared"); top.textContent = st === "prepared" ? (zh ? "查看你的申请" : "See your application") : (zh ? "填写行程，开始办理" : "Add your trip details");
-      top.setAttribute("href", st === "prepared" && !editing ? "#application" : "#trip");
+      q("top").hidden = !first;
       if (order.route === "check" && (st !== "refunded" || free)) check(root, zh, order); else q("check").hidden = true;
       now(root, zh, st, place);
       q("trip-form").hidden = !(st === "paid" || editing);
@@ -181,9 +185,11 @@
       if (app && st !== "refunded") prep(root, zh, app.p, st);
       // what these two say will happen has happened once the application is here
       [].forEach.call(root.querySelectorAll("[data-before]"), function (x) { x.hidden = st !== "paid" && st !== "twin"; });
+      if (st === "refused" || (st === "refunded" && !free && order.refund.reason !== "duplicate")) q("with").hidden = true;
       q("link").hidden = st === "refunded" || st === "approved";
       if (!mailOn) q("link-p").textContent = zh ? "这个链接就是你的订单，在任何设备上都能打开。请先保存好，不要发给别人。" : "This page's link is your order, on any device. Save it somewhere now, and keep it to yourself.";
-      var go = to && q(to); if (go && root.offsetParent) try { go.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); } catch (e) {}
+      var go = to && q(to === "prep" || to === "now" ? "h1" : to);   // both begin with the page's own heading
+       if (go && root.offsetParent) try { go.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); } catch (e) {}
     });
     if (app && st === "prepared" && app.p.where.online && app.p.where.url) portal();
   };
@@ -236,7 +242,7 @@
       btn(zh ? "修改答案，重新提交" : "Fix my answers and send again", function () { act(root, zh, { action: "step", step: "again" }, "visa_again").then(function () { if (order.status === "ready") edit(root); }); }, true);
       undo.textContent = zh ? "点错了，没有被拒" : "I pressed this by mistake"; undo.hidden = false; undo.onclick = function () { act(root, zh, { action: "step", step: "undo" }); };
     }
-    q("p").hidden = !q("p").textContent;
+    q("p").hidden = !q("p").textContent; q("h").hidden = st === "prepared" || st === "twin";   // those two are the page's own heading
   };
   var line = function (id) { var x = app && app.p.lines.filter(function (y) { return y.id === id; })[0]; return (x && x.value) || ""; };
   var dates = function () { return /^\d{4}-\d{2}-\d{2}$/.test(line("vp_arrive")); };
@@ -274,7 +280,7 @@
     var today = new Date().toISOString().slice(0, 10);
     f.elements.arrive.min = today; f.elements.leave.min = today; f.elements.born.max = today; f.elements.issued.max = today; f.elements.expires.min = today;
     f.elements.arrive.addEventListener("change", function () { f.elements.leave.min = f.elements.arrive.value || today; });
-    q("top").addEventListener("click", function (e) { e.preventDefault(); var x = q(stage() === "prepared" && !editing ? "prep" : "trip-form"); x.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); });
+    q("top").addEventListener("click", function (e) { e.preventDefault(); q("trip-form").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); });
     f.querySelector("[data-form-back]").onclick = function () { editing = false; draw("prep"); };
     f.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -304,11 +310,12 @@
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && order && app && !editing && stage() === "prepared" && gone()) draw("sent"); });
   // is that government's site answering? Asked once a visit; said only when it isn't
   var knocked = false, portal = function () { if (knocked) return; knocked = true; post({ action: "portal" }).then(function (j) { each(function (r) { r.querySelector("[data-prep-down]").hidden = !(j && j.up === false); }); }).catch(function () {}); };
+  var prepTitle = function (root, zh, p, held) { root.querySelector("[data-prep-h]").textContent = !p.where.url || blocked("rule") ? (zh ? "你的答案已备好" : "Your answers are ready") : held ? (zh ? "你的申请草稿" : "Your application so far") : (zh ? "你的申请已备好" : "Your application is ready to send"); };
   // the application Odelia prepared from those details (src/visas/prepare.ts): the government's form to open, each line
   // answered in its order with a copy button, the letter where one is needed, what to have at hand, and the steps
   var prep = function (root, zh, p, st) {
     var l = zh ? 1 : 0, box = root.querySelector("[data-prep]"), q = function (k) { return box.querySelector("[data-" + k + "]"); }, live = st === "prepared", held = blocked("purpose") || blocked("passport"), missing = p.of - p.filled, unread = !p.where.url;
-    box.querySelector(".vt-h2").textContent = !live ? (zh ? "你提交的内容" : "What you sent") : unread || blocked("rule") ? (zh ? "你的答案已备好" : "Your answers are ready") : held ? (zh ? "你的申请草稿" : "Your application so far") : (zh ? "你的申请已备好" : "Your application is ready to send");
+    if (!live) q("prep-h").textContent = zh ? "你提交的内容" : "What you sent"; q("prep-h").hidden = live;
     var by = root.querySelector("[data-check]").dataset.state;
     q("prep-lead").textContent = !live ? (zh ? "如果政府来信询问，答案都在这里。" : "Your answers stay here, in case the government writes with a question.")
       : unread ? (zh ? "按签证表格的提问顺序排列。" + (by === "reading" ? "Odelia 查到规定后，会把政府的页面加到这里。" : "") : "In the order visa forms ask." + (by === "reading" ? " Odelia adds the government's page here as soon as she has read it." : ""))

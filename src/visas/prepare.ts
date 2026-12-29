@@ -132,10 +132,10 @@ export function prepareVisa(o: {
   if (t.purpose === "study") blocks.push("purpose"), warn.push(["A visitor visa covers a short course at most, and Odelia couldn't confirm it covers yours.", "访客签证最多只涵盖短期课程，Odelia 无法确认是否涵盖你的课程。"]);
   if (t.purpose === "transit" && !covers(/transit|过境/i)) blocks.push("purpose"), warn.push(["Many countries have a transit visa of their own, or none for a short connection. Odelia couldn't confirm this one covers yours.", "许多国家有单独的过境签证，短暂转机则可能免签。Odelia 无法确认此签证是否涵盖你的中转。"]);
   const attach: Pair[] = [["Your passport's photo page, a clear scan", "护照资料页，清晰扫描件"], ["A recent passport-style photo", "近期证件照"]];
-  if (o.route.business || t.purpose === "business") attach.push(["For business: the invitation letter from the company you're visiting", "商务出行：所拜访公司出具的邀请函"]);
+  if (t.purpose === "business") attach.push(["For business: the invitation letter from the company you're visiting", "商务出行：所拜访公司出具的邀请函"]);
   if (t.purpose === "family") attach.push(["For a family visit: your host's name, address and phone", "探亲访友：接待人的姓名、地址和电话"]);
   // an embassy's or consulate's file: what they ask for beyond the form, said as what it is, since each names its own list
-  if (!online) attach.push(["The cover letter below, signed by you", "下方的说明信，由你本人签名"], ["Whatever else the government's page lists. Many ask for bookings, bank statements or travel insurance", "政府官方页面列出的其他材料。许多国家会要求提供预订单、银行流水或旅行保险"]);
+  if (!online) attach.push(["Your cover letter, signed by you", "说明信，由你本人签名"], ["Whatever else the government's page lists. Many ask for bookings, bank statements or travel insurance", "政府官方页面列出的其他材料。许多国家会要求提供预订单、银行流水或旅行保险"]);
   const steps: Prepared["steps"] = online ? [
     ["Open the government's form, above.", "打开上方的政府官方表格。"],
     ["Press your button on the form, or copy each answer into the line with the same name.", "在表格页面点一下你的按钮，或将每一项答案复制到名称相同的栏目中。"],

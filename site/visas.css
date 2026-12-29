@@ -342,7 +342,7 @@ html[lang^="zh"] .vz-stamp{font-family:var(--zh);font-size:12px;letter-spacing:.
    slash; one wide button; ruled rows; an outlined button; then the trip form and Airbnb's closing sections. */
 .gv .vt { display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; padding: 56px max(20px, env(safe-area-inset-right, 0px)) 96px max(20px, env(safe-area-inset-left, 0px)); text-align: left; }
 .gv .vt-tick { display: none; }
-.gv .vt h1 { margin: 0; font: 600 clamp(28px, 4vw, 34px)/1.15 var(--sans); letter-spacing: -.02em; text-wrap: balance; }
+.gv .vt h1 { margin: 0; scroll-margin-top: 104px; font: 600 clamp(28px, 4vw, 34px)/1.15 var(--sans); letter-spacing: -.02em; text-wrap: balance; }
 .gv .vt-lead { margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: var(--fg2); }
 .gv .vt-lead[hidden] { display: none; }
 .gv .vt-order { display: flex; flex-direction: column; margin: 24px 0 0; padding: 0; }
@@ -481,7 +481,7 @@ html[lang^="zh"] .gv .vd h2 { font-size: 22px; }
 .gv .vt-ans dd { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0; margin: 0; font-size: 16px; line-height: 22px; color: var(--fg); text-align: right; }
 .gv .vt-ans dd span { min-width: 0; overflow-wrap: anywhere; }
 .gv .vt-ans dd.vt-yours { font-size: 14px; line-height: 20px; color: var(--fg2); }
-.gv .vt-copy { flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(20, 20, 19, .06); font: 600 13px/32px var(--sans); color: var(--fg); cursor: pointer; }
+.gv .vt-copy { flex: none; min-width: 58px; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(20, 20, 19, .06); font: 600 13px/32px var(--sans); color: var(--fg); cursor: pointer; }
 .gv .vt-copy:hover { background: rgba(20, 20, 19, .1); }
 .gv .vt-copy:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
 .gv .vt-h3 { margin: 32px 0 8px; font: 600 17px/1.3 var(--sans); }
@@ -626,12 +626,15 @@ html[lang^="zh"] .vp-l [role=option]{font-family:var(--zh)}
 .vd-who p{margin:0;padding:0 20px 18px;font-size:14.5px;line-height:23px;color:var(--fg2);text-wrap:pretty}
 /* From paid to decided on the order's own page (site/visas-thanks.js draw): four steps, the ones behind it in ink; one
    section that says where it stands with the one or two things to press; and the box that says it was sent. */
-.gv .vt-way { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 24px 0 0; padding: 0; list-style: none; }
+.gv .vt-way { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 20px 0 0; padding: 0; list-style: none; }
 .gv .vt-way[hidden], .gv .vt-now[hidden], .gv .vt-sent[hidden], .gv .vt-letter[hidden], .gv .vt-link[hidden], .gv .vt-have[hidden], .gv .vt-note[hidden], .gv .vt-go[hidden], .gv .vt-f[hidden], .gv [data-prep-todo][hidden] { display: none; }
 .gv .vt-way li { margin: 0; padding: 10px 0 0; border-top: 4px solid rgba(20, 20, 19, .1); font-size: 14px; line-height: 20px; color: var(--fg2); }
 .gv .vt-way li.on { border-color: var(--fg); }
 .gv .vt-way li[aria-current] { font-weight: 600; color: var(--fg); }
-.gv .vt-now { margin: 40px 0 0; scroll-margin-top: 88px; }
+.gv .vt-now, .gv .vt:not([data-st="paid"]) .vt-prep { margin: 28px 0 0; scroll-margin-top: 88px; }
+.gv .vt-now:not([hidden]) ~ .vt-prep:not([hidden]) { margin-top: 48px; }
+.gv .vt-art[hidden], .gv .vt-prep .vt-h2[hidden], .gv .vt-now .vt-h2[hidden] { display: none; }
+.gv .vt:not([data-st="paid"]) .vt-order { margin-top: 48px; }
 .gv .vt-now .vt-note { margin: 4px 0 0; }
 .gv .vt-now .vt-have { margin: 12px 0 0; }
 .gv .vt-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 20px 0 0; }
