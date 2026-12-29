@@ -40,7 +40,7 @@ const mocks: Mock[] = readdirSync(DIR).filter((f) => f.endsWith(".html") && (!pr
 /** A made-up value for a field, by its label. */
 function valueFor(label: string, name: string): string {
   const l = label.toLowerCase();
-  if (/email/.test(l)) return "owner@example.test";
+  if (/e-?mail/.test(l)) return "owner@example.test";
   if (/phone/.test(l)) return "(415) 555-0142";
   if (/zip|postal/.test(l)) return "94107";
   if (/address|street|location|office/.test(l) && !/name/.test(l)) return "100 Test Street, San Francisco, CA 94107";

@@ -508,7 +508,12 @@ async function previewRefine() {
     "Arlington TX, Portland ME, Columbus GA, Fairfax Ave and Plano Rd stay out; Alexandria, VA is in Virginia, not Egypt");
   // Israel's country code is also Illinois's: Tel Aviv gets none of Illinois's or Chicago's forms
   const tlv = formsFor({ segment: "restaurant", where: "Tel Aviv", needs: { food: true, employees: true, buildout: true, newEntity: true } });
-  ok(!tlv.some(f => f.where === "IL" || f.where === "CHI"), "Tel Aviv doesn't pick up Illinois's forms", tlv.map(f => f.id));
+  ok(!tlv.some(f => f.where === "CHI" || (f.where === "IL" && (f.currency ?? "USD") === "USD")), "Tel Aviv doesn't pick up Illinois's forms", tlv.map(f => f.id));
+  // the same the other way, for every code a country shares with a state: Israel IL, India IN, Colombia CO
+  for (const [city, prefix] of [["Chicago, IL", "il-"], ["Indianapolis, IN", "in-"], ["Denver, CO", "co-"]] as const) {
+    const got = formsFor({ segment: "restaurant", where: city, needs: { food: true, employees: true, buildout: true, newEntity: true, signage: true, imports: true, manufactures: true } });
+    ok(got.length > 4 && !got.some(f => f.id.startsWith(prefix) && (f.currency ?? "USD") !== "USD"), `${city} picks up none of the forms of the country that shares its state's code`, got.filter(f => (f.currency ?? "USD") !== "USD").map(f => f.id));
+  }
 }
 
 /* The first win (src/plan/prefill.ts): the three optional answers at sign-up fill the plan's official forms with no

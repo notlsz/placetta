@@ -61,9 +61,9 @@ export function replicateTests(ok: Ok, eq: Eq) {
   // the places, as the owner pastes them (Dec 19: "as easy as copy and paste"): one a line, street addresses, anywhere
   {
     const pasted = parseTargets("123 Main St, Dallas, TX 75201\n88 Queen St W, Toronto, ON M5H 2N2\nCalle Gran Vía 1, 28013 Madrid, Spain\nCalle de Serrano 41, 28001 Madrid, Spain\n台北市信义区松高路11号\nNo. 5 Admiralty Way, Lekki, Lagos, Nigeria\nReykjavík\nParis, France");
-    eq(pasted.places, ["Dallas, TX", "Toronto, Canada", "Madrid, Spain", "Calle de Serrano 41, Madrid, Spain", "台北, Taiwan", "Lagos, Nigeria", "Reykjavík, Iceland", "Paris, France"], "a pasted list: one location a line, from five continents, a second Madrid address its own location");
+    eq(pasted.places, ["Dallas, TX", "Toronto, Canada", "Madrid, Spain", "Calle de Serrano 41, Madrid, Spain", "Taipei, Taiwan", "Lagos, Nigeria", "Reykjavík, Iceland", "Paris, France"], "a pasted list: one location a line, from five continents, a second Madrid address its own location");
     eq(pasted.unknown, [], "nothing in the pasted list goes unplaced");
-    ok(pasted.addresses["Dallas, TX"] === "123 Main St, Dallas, TX 75201" && pasted.addresses["台北, Taiwan"] === "台北市信义区松高路11号" && pasted.addresses["Calle de Serrano 41, Madrid, Spain"] === "Calle de Serrano 41, 28001 Madrid, Spain", "each pasted street address comes back as that location's address", pasted.addresses);
+    ok(pasted.addresses["Dallas, TX"] === "123 Main St, Dallas, TX 75201" && pasted.addresses["Taipei, Taiwan"] === "台北市信义区松高路11号" && pasted.addresses["Calle de Serrano 41, Madrid, Spain"] === "Calle de Serrano 41, 28001 Madrid, Spain", "each pasted street address comes back as that location's address", pasted.addresses);
     ok(!pasted.addresses["Reykjavík, Iceland"] && !pasted.addresses["Paris, France"], "a city alone is no address");
     eq(parseTargets("Paris, France").places, ["Paris, France"], "\"Paris, France\" is Paris, not all of France");
     eq(parseTargets("Washington, DC\nPortland, ME\nKansas City, MO 64105").places, ["Washington, DC", "Portland, ME", "Kansas City, MO"], "a city and its state's code is one place, even a city named for a state");
