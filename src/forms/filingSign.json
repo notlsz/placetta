@@ -121,7 +121,7 @@
 "fda-5066": {"s":"typed","f":"esign","p":"none","site":"direct.fda.gov","src":"https://www.fda.gov/cosmetics/registration-listing-cosmetic-product-facilities-and-products/cosmetics-direct","chk":"2026-10-18"},
 "fda-5067": {"s":"typed","f":"esign","p":"none","site":"direct.fda.gov","src":"https://www.fda.gov/cosmetics/registration-listing-cosmetic-product-facilities-and-products/cosmetics-direct","chk":"2026-10-18"},
 "fda-device-reg": {"s":"none","f":"none","p":"portal","site":"www.access.fda.gov","src":"https://www.fda.gov/medical-devices/device-registration-and-listing/how-register-and-list","chk":"2026-10-24"},
-"fda-ffr": {"s":"none","f":"none","p":"none","site":"www.access.fda.gov","src":"https://www.fda.gov/food/registration-food-facilities","chk":"2026-10-13"},
+"fda-ffr": {"s":"none","f":"none","p":"none","site":"www.access.fda.gov","src":"https://www.fda.gov/food/registration-food-facilities","chk":"2026-12-29"},
 "ffx-food-permit": {"s":"typed","f":"esign","p":"portal","site":"plus.fairfaxcounty.gov","src":"https://www.fairfaxcounty.gov/health/permits/new-food-establishment","chk":"2026-10-18"},
 "ffx-nonrup": {"s":"typed","f":"esign","p":"portal","site":"plus.fairfaxcounty.gov","src":"https://www.fairfaxcounty.gov/landdevelopment/sites/landdevelopment/files/assets/documents/22-10-changes-nonrup-process.pdf","chk":"2026-10-18"},
 "ffx-plan-review": {"s":"typed","f":"esign","p":"portal","site":"plus.fairfaxcounty.gov","src":"https://www.fairfaxcounty.gov/health/permits/new-food-establishment","chk":"2026-10-18"},
