@@ -37,7 +37,7 @@ create function net.http_post(url text, body jsonb default '{}'::jsonb, params j
   headers jsonb default '{"Content-Type": "application/json"}'::jsonb, timeout_milliseconds int default 5000) returns bigint
 language sql as $$ insert into net.http_request_queue (url, headers, body, timeout_milliseconds) values (url, headers, body, timeout_milliseconds) returning id $$;
 -- More of GoTrue's auth.users, for the functions that read or delete accounts.
-alter table auth.users add column if not exists phone text, add column if not exists deleted_at timestamptz,
+alter table auth.users add column if not exists phone text, add column if not exists deleted_at timestamptz, add column if not exists banned_until timestamptz,
   add column if not exists encrypted_password text, add column if not exists last_sign_in_at timestamptz, add column if not exists is_anonymous boolean not null default false;
 -- GoTrue's sessions and refresh tokens (revoke_sessions), and the SAML providers registered with `supabase sso add`.
 create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade, created_at timestamptz default now());
