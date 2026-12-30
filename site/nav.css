@@ -44,6 +44,8 @@ html[lang^="zh"] .snav .wm .wm-zh{display:block}
   .snav .mnb[aria-expanded="true"] .mn1{transform:rotate(45deg) translateY(3px)}
   .snav .mnb[aria-expanded="true"] .mn2{transform:rotate(-45deg) translateY(-3px)}
   .snw .msheet:not([hidden]){box-sizing:border-box;display:flex;flex-direction:column;gap:16px;padding:4px max(var(--np),env(safe-area-inset-right,0px)) 20px max(var(--np),env(safe-area-inset-left,0px))}
+  /* a menu taller than the phone scrolls in its own box: under a header that stays put, its last button could not be reached */
+  .snw .msheet:not([hidden]){max-height:calc(100dvh - 64px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain}
   .snw .msheet nav{display:flex;flex-direction:column}
   .snw .msheet nav a{display:flex;align-items:center;min-height:48px;font-size:18px;letter-spacing:-.2px;color:#0F0E0D;text-decoration:none}
   .snw .msheet .sl{display:flex;gap:8px;color:#0F0E0D}
@@ -78,7 +80,7 @@ html[lang^="zh"] .snav .wm .wm-zh{display:block}
 .snav .dd-side .dd-all{margin-top:6px;font-weight:500}
 .snav .dd-p a:focus-visible{outline:2px solid #0F0E0D;outline-offset:2px;border-radius:6px}
 @media (prefers-reduced-motion:reduce){.snav .dd-p,.snav .dd-t::after{transition:none}}
-/* the Customers menu: the stories, and the three pages made for somebody (2026-12-25). Its small 3D pictures are asked for
+/* the Customers menu: the stories, the three pages made for somebody, and the one for a large buyer (2026-12-27). Its small 3D pictures are asked for
    when it opens, so no page pays for them while it loads. */
 .snav .dd-who{grid-template-columns:repeat(2,248px);grid-template-rows:none;gap:6px 10px;padding:14px}
 .snav .dd-who .dd-big,.snav .dd-who .dd-big+.dd-big{position:relative;grid-column:auto;margin:0;gap:3px;padding:12px 12px 12px 64px}
@@ -87,3 +89,5 @@ html[lang^="zh"] .snav .wm .wm-zh{display:block}
 .snav .dd:hover .dd-who a:nth-child(2)::before,.snav .dd.open .dd-who a:nth-child(2)::before{background-image:url(/img/3d/hall.webp)}
 .snav .dd:hover .dd-who a:nth-child(3)::before,.snav .dd.open .dd-who a:nth-child(3)::before{background-image:url(/img/3d/school.webp)}
 .snav .dd:hover .dd-who a:nth-child(4)::before,.snav .dd.open .dd-who a:nth-child(4)::before{background-image:url(/img/3d/house.webp)}
+.snav .dd-who .dd-big:nth-child(5){grid-column:1/-1}
+.snav .dd:hover .dd-who a:nth-child(5)::before,.snav .dd.open .dd-who a:nth-child(5)::before{background-image:url(/img/3d/stores.webp)}

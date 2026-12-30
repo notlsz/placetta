@@ -22,7 +22,7 @@
 //                            2026-12-13 on developer.squareup.com (objects/BusinessHoursPeriod, docs/locations-api);
 //                            its status (LocationStatus: ACTIVE "A location that is active for business.", INACTIVE "A
 //                            location that is not active for business.", read 2026-12-23 on enums/LocationStatus)
-// A location an app marks closed (Square's INACTIVE, Shopify's isActive false, Google's CLOSED_PERMANENTLY) is never one
+// A location an app marks closed (Square's INACTIVE, Shopify's isActive false, Google's CLOSED_PERMANENTLY, Toast's archived) is never one
 // of the places: it goes into the `closed` list the caller passes, so a store Placetta tracks there can be raised on its
 // page (src/placesClosed.ts, docs/AUTONOMY.md item 98), and it is never offered as a store to add.
 //   Toast                    each connected restaurant's RestaurantInfo: GET /restaurants/v1/restaurants/{guid}, its
@@ -30,6 +30,12 @@
 //                            phone) and schedules (weekSchedule names a day schedule for each day, null when closed;
 //                            each DaySchedule's openTime and closeTime, "06:00:00.000"), read 2026-12-13 on
 //                            doc.toasttab.com/openapi/restaurants/operation/restaurantsRestaurantGuidGet/
+//                            and general.archived: "Returns `true` if the restaurant has been archived from the Toast
+//                            platform, otherwise returns `false`." ("A common reason for archiving a restaurant is if the
+//                            restaurant was created in error."), read 2026-12-30 on .../tag/Data-definitions/schema/General/:
+//                            an archived restaurant goes to `closed`, unless another restaurant Toast still runs is at the
+//                            same address (the one made in error), and the owner answers it as any app's mark
+//   (Clover's merchant page, read 2026-12-30, shows no field that says a merchant closed: none is read, never guessed)
 //   Xero                     the organisation's legal name, addresses, phone and tax and registration numbers:
 //                            GET https://api.xero.com/api.xro/2.0/Organisation with xero-tenant-id
 // Field names not shown on a page this pass could read are marked "to confirm" in SETUP.md
@@ -228,7 +234,7 @@ export async function squarePlaces(call: Call, base: string, version: string, cl
 type ToastDay = { scheduleName?: string; openTime?: string; closeTime?: string };
 export type ToastInfo = {
   guid?: string;
-  general?: { name?: string; locationName?: string };
+  general?: { name?: string; locationName?: string; archived?: boolean };
   location?: { address1?: string; address2?: string; city?: string; stateCode?: string; administrativeArea?: string; zipCode?: string; country?: string; phone?: string };
   schedules?: { daySchedules?: Record<string, ToastDay>; weekSchedule?: Partial<Record<string, string | null>> };
 };
@@ -258,19 +264,30 @@ export function toastInfoPlace(saved: ToastPlace, j: ToastInfo): Place | null {
   };
 }
 
+/** Toast archived the restaurant ("archived from the Toast platform"): only `true` itself, never a missing field. */
+export const toastArchived = (j: ToastInfo) => j.general?.archived === true;
+const sameStreet = (a: Place, b: Place) => {
+  const k = (p: Place) => [p.address.line1, p.address.city, p.address.zip.slice(0, 5)].map((x) => x.toLowerCase().replace(/[^a-z0-9]+/g, "")).join("|");
+  return !!a.address.line1 && k(a) === k(b);
+};
+
 /** The connected Toast restaurants' places, one call each (Toast's partner token, pos.ts toastGet). A location Toast
- *  hasn't opened or no longer knows is left out; when none could be read, Toast's own answer is the error. */
-export async function toastLocations(ctx: ToastCtx, saved: ToastPlace[]): Promise<Place[]> {
-  const out: Place[] = [];
-  let first: unknown = null;
+ *  hasn't opened or no longer knows is left out; when none could be read, Toast's own answer is the error. An archived
+ *  restaurant goes to `closed` (a store there is raised on its page, src/placesClosed.ts), except where a restaurant
+ *  Toast hasn't archived is at the same street: that one is the store, and the archived copy says nothing. */
+export async function toastLocations(ctx: ToastCtx, saved: ToastPlace[], closed: Closed = []): Promise<Place[]> {
+  const out: Place[] = [], gone: Place[] = [];
+  let first: unknown = null, any = false;
   for (const p of saved.slice(0, 25)) {
     try {
       const j = await toastGet<ToastInfo>(ctx, `/restaurants/v1/restaurants/${encodeURIComponent(p.guid)}`, p.guid);
+      any = true;
       const place = toastInfoPlace(p, j);
-      if (place) out.push(place);
+      if (place) (toastArchived(j) ? gone : out).push(place);
     } catch (e) { first ??= e; }
   }
-  if (!out.length && first) throw first;
+  if (!any && first) throw first;
+  for (const g of gone) if (!out.some((o) => sameStreet(o, g)) && closed.length < MAX) closed.push(g);
   return out;
 }
 

@@ -20,7 +20,7 @@
       "find": "A store and city, or any license", "findl": "Find a form",
       "read": "Read it on {h}", "seen": "Read {d}", "fee": "Fee", "next": "Next form", "how": "How to file it",
       "found": "{n} forms", "found1": "1 form", "none": "No form by that name yet. Try a place, or one word.",
-      "aria": "A wall of {n} small sheets, one for each government form", "src": "{a} agencies, {s} official websites.",
+      "aria": "A wall of {n} small sheets, one for each government form", "src": "{a} agencies, {s} official websites.", "onto": "Inside the Permission Ontology",
       "store": "<b>{n} of {t}</b> for a {k} in {c}.", "some": "<b>{n} forms</b> for a {k} in {c}.", "go": "Have Odelia file them", "try": "{k} in {c}",
     },
     zh: {
@@ -30,7 +30,7 @@
       "find": "您的店和城市，或任何執照", "findl": "查一張表格",
       "read": "到 {h} 核對原文", "seen": "{d}已讀", "fee": "規費", "next": "下一張", "how": "怎麼辦理",
       "found": "{n} 張", "found1": "1 張", "none": "暫時沒有這個名稱的表格。試試地名，或只輸入一個詞。",
-      "aria": "一面由 {n} 張小表格組成的牆，每張對應一份官方表格", "src": "{a} 個機構，{s} 個官方網站。",
+      "aria": "一面由 {n} 張小表格組成的牆，每張對應一份官方表格", "src": "{a} 個機構，{s} 個官方網站。", "onto": "走進准入本體",
       "store": "在{c}開{k}，<b>{t} 張裡只需這 {n} 張</b>。", "some": "在{c}開{k}，需要 <b>{n} 張</b>。", "go": "交給 Odelia 辦理", "try": "在{c}開{k}",
     },
   };
@@ -205,7 +205,7 @@
   }
   function words() {
     const w = W(), o = { n: num(N), d: day(root.dataset.read), a: num(+root.dataset.agencies), s: num(+root.dataset.sites) }, set = (s, t, html) => { const e = $(s); if (!e) return; if (html) e.innerHTML = t; else e.textContent = t; };
-    set("[data-w=h]", put(w.h, o), true); set("[data-w=sub]", put(w.sub, o)); set("[data-w=src]", put(w.src, o)); set("[data-w=fee]", w.fee); set("[data-w=next]", w.next); find.placeholder = w.find; find.setAttribute("aria-label", w.findl); cv.setAttribute("aria-label", put(w.aria, o));
+    set("[data-w=h]", put(w.h, o), true); set("[data-w=sub]", put(w.sub, o)); set("[data-w=src]", put(w.src, o)); set("[data-w=onto]", w.onto); set("[data-w=fee]", w.fee); set("[data-w=next]", w.next); find.placeholder = w.find; find.setAttribute("aria-label", w.findl); cv.setAttribute("aria-label", put(w.aria, o));
     root.querySelectorAll("[data-band-b] span").forEach((e, i) => { e.textContent = w.bands[i]; });
     if (showing) { showing = false; hops = 0; plan = null; pool = null; keep = null; said.textContent = ""; } counter();
     if (got) { load().then(() => { if (asked || only >= 0) filter(); }); }

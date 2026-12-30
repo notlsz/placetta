@@ -538,6 +538,31 @@ def merged(log, before, partial):
     return [e for e in before if (e["id"], e["read"], e["quote"]) not in read] + log
 
 
+def office(url):
+    """The office a page belongs to: its host without the name of a server in front ("www", "s1", "apps2")."""
+    host = urllib.parse.urlsplit(url).netloc.lower().split(":")[0]
+    return re.sub(r"^(?:www|s|web|apps?|portal)\d*\.(?=[^.]+\.[^.]+)", "", host)
+
+
+def same_office(log, bad):
+    """{office: [ids]} for each office one of whose sentences is gone today: every other proof read on that office's
+    pages. An office that changes one fee has usually changed its schedule, and its other pages keep the old numbers
+    for months. Missouri's Secretary of State took $5 off every filing on 2026-10-01; on 2026-12-30 only the foreign
+    LLC's form had been replaced at the address we read, so one sentence was called gone, while the FAQ, the
+    "business.asp" page and the old forms on another server still said $105, $58 and $155, and five more rows went on
+    being found, wrong. A sentence that leaves is a reason to read the office's own schedule and each of these again."""
+    gone = set(bad)
+    out = {}
+    for e in log:
+        if e["id"] in gone:
+            out.setdefault(office(e["read"]), [])
+    for e in log:
+        o = office(e["read"])
+        if o in out and e["id"] not in gone and e["id"] not in out[o]:
+            out[o].append(e["id"])
+    return {o: ids for o, ids in out.items() if ids}
+
+
 def going_quiet(log, today, warn=60, limit=90):
     """[days left, id] for every sentence found but last seen `warn` days ago or more, soonest first. A sentence nobody
     has seen for `limit` days stops being claimed (MAX_PROOF_AGE, src/plan/ask.ts), and the pages this script can't
@@ -645,6 +670,8 @@ def main():
         # not a wall and not an outage: the agency took the page down or moved it. Each is to be found at its new address
         # (and its sentence read there) before its last-seen day runs out.
         print(f"{len(moved)} of the unreadable answered with a not-found page (find where each moved): {moved}")
+    for o, ids in same_office(log, bad).items():
+        print(f"{o} changed a sentence, and may have changed its fees: read its own schedule, then each of its other {len(ids)} rows again, whatever was found today: {ids}")
     late = going_quiet(log, today)
     if late:
         print(f"{len(late)} sentences were last seen 60 days ago or more and stop being claimed at 90 (days left, id): {late}")

@@ -9,7 +9,7 @@ import { allowanceOf, filingKindOf, filingModeOf, quoteFiling, validCap } from "
 import { commitmentEnd, consentLine, disclosure, expansions, noticeDue, renewalNotice, yearUsd } from "../src/contract.ts";
 import { MODULES, moduleFactsOf, moduleQuantity, moduleQuote, modulesYearCents, moduleStates, placeOf, priceLabel } from "../src/modules.ts";
 import { cleanCode, hqQuote, inviteLink } from "../src/hqPlan.ts";
-import { APPROVED, MODULE_PRICES, moduleStripeCents, PROPOSED, PUBLISHED, stripePriceMatches, termYearCents } from "../src/pricing.ts";
+import { NEXT_LICENSE, APPROVED, MODULE_PRICES, moduleStripeCents, PROPOSED, PUBLISHED, stripePriceMatches, termYearCents } from "../src/pricing.ts";
 import { readFileSync } from "node:fs";
 import type { Workspace } from "../src/model";
 
@@ -181,6 +181,8 @@ export function growthTests(ok: Ok, eq: Eq) {
     ok(!site.includes("$299") && site.includes("If it's turned down because of a mistake on our side, you pay nothing") && site.includes("如因我们的失误被退回，您无需付费")
       && !/nothing unless (it's )?approved|only when the city approves/i.test(site), "the landing page says $149 when approved, nothing for our mistake, never 'nothing unless approved'");
     ok(!new RegExp(`\\$${APPROVED.personYearUsd} (a|per) (year|person)`).test(site) && !/FOUNDER TO CONFIRM|people past those included/i.test(site), "no proposed price is published");
-    ok(!/\$199|\$1,500 (one time|a country|for each)|\$240 (a|per) |\$588|\$79 a|\$500 a month|legal entity in each state|a licensed location|% off/i.test(site), "no owner price is on the landing page");
+    // $199 is also a license's next price, published with its day (NEXT_LICENSE, 2026-12-29): that one sentence is let through and no other $199
+    const next = `$${NEXT_LICENSE.usd} from ${NEXT_LICENSE.day.en}`; ok(site.includes(next), "the landing page gives the license's next price with its day");
+    ok(!/\$199|\$1,500 (one time|a country|for each)|\$240 (a|per) |\$588|\$79 a|\$500 a month|legal entity in each state|a licensed location|% off/i.test(site.replaceAll(next, "")), "no owner price is on the landing page");
   }
 }

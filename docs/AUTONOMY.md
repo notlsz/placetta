@@ -438,9 +438,11 @@ item in a row on one axis, one focus per screen).
     61 to 90 day head start doesn't prepare one, and the renewal alerts, the runway and the store's page say why
     ("Square says this location closed, so Odelia holds the renewal"), with the runway's Start it hidden. Still open
     puts them back in play at once (Start it on the runway, or the monitor's next round). Remainder: item 146.)
-116. Closed in Clover and Toast: Clover's merchant and Toast's restaurant have no closed field read today. Read each one's
-    own docs that day for a field that says a place closed for good (never a day's hours), and feed it to the same
-    `closed` list (supabase/functions/integrations/places.ts).
+116. (Done 2026-12-30 01:00 UTC for Toast: general.archived, "Returns `true` if the restaurant has been archived from the
+    Toast platform", read that day on Toast's General schema, puts the restaurant in `closed`, unless a restaurant Toast
+    hasn't archived is at the same street (Toast's own page: "A common reason for archiving a restaurant is if the
+    restaurant was created in error"). Clover's merchant page, read that day, shows no such field: none is read.
+    Remainder, now item 151.)
 117. (Done 2026-12-27 13:00 UTC with item 113: the unattended read carries `closed` through closedOnto, in placesWeek.)
 118. (Done 2026-12-23 21:00 UTC: a floor plan review_documents reads, with several stores, puts its Seats on the store it
     names: the store whose application it was uploaded to, the store whose address is printed on it (addressFact's same
@@ -702,18 +704,59 @@ item in a row on one axis, one focus per screen).
     Updates list once ("Square says Flushing closed; its sign permit expires in 14 days"), so the question is answered
     before the date passes, never by Odelia alone.
 147. Done 2026-12-29 (staff clocks and inspections held for a store its app says closed; log).
-148. The held inspection's booking in the app: an inspection booking the owner starts in the chat (inspection_booking
-    book, src/live.ts) for a store marked closed still goes up for approval and to the filer. Read the mark there and
-    answer with why it waits, as the monitor now does, so no booking for a closed shop reaches an agency's portal.
+148. Done 2026-12-30 (an inspection booking for a store its app says closed is held in the chat and on its card; log).
 149. A held inspection deadline with no app: deadlineUpdates holds an inspection's reminder through its deadline's app;
     one saved without an app (an older booking) still says the prep. Read the booking (insp-<booking>-<date>) for its
     store, so every inspection of a closed store says why it waits.
 150. A store's staff on Remove it: when the owner removes a closed store, its staff list rows and their clocks stay on the
     list. Offer, on the same tap, to close the rows of staff who worked only there, so nobody is reminded for a shop
     that's gone.
+151. Clover's closed merchant: Clover's merchant reference page shows no field that says a merchant closed (read
+    2026-12-30). Read Clover's merchant object schema or its app-uninstall and merchant webhooks, on Clover's own pages,
+    for a sign a merchant is gone for good, and only then feed it to `closed` (integrations places.ts cloverPlaces).
+152. An app's two records at one address: Toast's archived copy beside a live restaurant at the same street says nothing
+    (item 116), but Square, Shopify and Google are read without that check, so an INACTIVE duplicate beside an ACTIVE
+    location at one street would mark the store closed. Apply the same same-street check in readPlaces for every app.
+153. A held renewal's card already up: a renewal prepared and put up for approval before the store's app marked it
+    closed can still be approved and filed. Read the mark in fileable (src/forms/versions.ts) for a renewal's
+    application as item 148 does for a booking, saying why it waits, while a form that closes or surrenders the license
+    still files.
+154. Still open said in the chat: "Flushing is still open" while a store is marked closed changes nothing until the owner
+    taps Still open on the store's page. Put the same Still open up as a one-tap card from the chat (closedAnswer), so
+    the owner answers where they already are.
 
 ## Log
 
+- 2026-12-30 05:00 UTC (Dec 30 12 am, Eastern), autonomy builder: an inspection booking for a store its app says closed
+  is held in the chat and on its card (item 148; the feedback query was not run, as no database read is open to this
+  run; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, with Flushing marked closed by Square and
+  waiting on the owner's Still open or Remove it, "book the inspection" in the chat made a booking request and put it up
+  for approval, "move the inspection" had the team or Odelia's email ask the agency for a new time, and a booking card
+  already up before the mark could still be approved and sent to the portal worker (in the tests' case: 1 booking
+  request, 1 approval card, 1 ask to the agency, 1 card that files). Now inspection_booking's book and reschedule, its
+  plan, request_filing_approval and fileable (the app's tap, a text's approve, Autopilot and Approve all) read the same
+  mark (src/closedHold.ts bookingHeldBy): nothing is made or sent, the old card is taken down in the chat and can't be
+  approved in the app, and each says why ("Square says this location closed, so Odelia holds the inspection's booking
+  and nothing goes to the agency") (0, 0, 0, 0 until the owner answers). The mock inspection still runs; Still open, or
+  a closed store that isn't this one, lets the card file. 9 new checks in npm run test:agent (they fail without it). Screen:
+  the approval sheet's alert line, at 375, 768 and 1280 with fit-check and --align on the sample with its stores marked
+  closed and its card made a booking's (0 offenders). Score 9.5: like Sierra and Lindy checking the system of record
+  before an action that reaches someone outside, the card itself refuses, not only the morning job; Harbor Compliance and
+  Gamut book what's asked. Next: items 149 to 154.
+- 2026-12-30 01:00 UTC (Dec 29 8 pm, Eastern), autonomy builder: a restaurant Toast archived is read as closed (item
+  116; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88, 99
+  and 104 still wait). Before, Toast's RestaurantInfo was read for its address, phone and hours only, so a restaurant
+  Toast archived stayed one of the business's places: a store there kept its renewals, inspections and staff reminders
+  going until the owner thought to remove it, and an untracked one could be offered as a store to add (1 needless store row
+  and every renewal card it brings). Now general.archived, read that day on Toast's General schema ("Returns `true` if
+  the restaurant has been archived from the Toast platform"), puts it in `closed` like Square's INACTIVE, so its store
+  gets Still open and Remove it on its page, and its renewals, staff clocks and inspections are held (items 115
+  and 147; 0 cards until the owner answers); an archived
+  copy beside a restaurant Toast still runs at the same street, the "created in error" case Toast's page names, says
+  nothing, and a missing field is never read as archived. Clover's merchant page shows no such field, so Clover is item
+  151. 1 new deno test in places_test.ts (fails without it). No screen changed. Score 9.5: Toast's own flag, read the
+  way Lindy and Sierra keep a record in step with its system of record, with the owner deciding; the other apps'
+  duplicates are item 152.
 - 2026-12-29 23:10 UTC (Dec 29 6 pm, Eastern), autonomy builder: a store its app says closed holds its staff clocks and
   inspections too (item 147; the feedback query ran read-only and returned no open asks; items 1 to 5, 12, 16, 17, 76,
   88, 99 and 104 still wait). Before, a store Square, Shopify or Google marked closed, still waiting on the owner's Still
