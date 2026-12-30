@@ -1,5 +1,6 @@
 import { B, type Bi } from "./bi";
 import type { CheckItem } from "./model";
+import { staffHeldWords } from "./closedHold";
 
 /* ------------------------------------------------------------------ *
  * Staff credentials on each person's own clock. A food handler card or
@@ -118,11 +119,14 @@ export function personContact<T extends { name: string }>(name: string, contacts
 const fmt = (iso: string, zh: boolean) => { const [y, m, d] = iso.split("-").map(Number); return zh ? `${m}月${d}日` : new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
 /** The line under a person's row: when it's due, and who is doing what about it. Null when the row has no proved clock
  *  or is already in. */
-export function clockLine(c: Pick<CheckItem, "hired" | "clock" | "state">, today: string): { say: Bi; late: boolean } | null {
+export function clockLine(c: Pick<CheckItem, "hired" | "clock" | "state">, today: string, held?: string): { say: Bi; late: boolean } | null {
   if (c.state !== "missing") return null;
   const d = staffDue(c, today);
   if (!d) return null;
-  const due = B(fmt(d.due, false), fmt(d.due, true)), from = B(fmt(addDays(d.due, -REMIND_AHEAD), false), fmt(addDays(d.due, -REMIND_AHEAD), true));
+  const due = B(fmt(d.due, false), fmt(d.due, true));
+  // the store's app says it closed (src/closedHold.ts): nobody is reminded until the owner answers, and the row says so
+  if (held) { const w = staffHeldWords(held); return { late: false, say: B(`Due ${due.en}, ${d.days} days after hire. ${w.en}`, `应于 ${due.zh} 前取得（入职后 ${d.days} 天）。${w.zh}`) }; }
+  const from = B(fmt(addDays(d.due, -REMIND_AHEAD), false), fmt(addDays(d.due, -REMIND_AHEAD), true));
   if (d.phase === "late") return { late: true, say: B(`${-d.left} day${d.left === -1 ? "" : "s"} late: due ${due.en}, ${d.days} days after hire`, `已逾期 ${-d.left} 天：应于 ${due.zh} 前取得（入职后 ${d.days} 天）`) };
   if (d.phase === "remind") return { late: false, say: B(`Due ${due.en}, ${d.days} days after hire. Odelia is reminding them`, `应于 ${due.zh} 前取得（入职后 ${d.days} 天）。Odelia 正在提醒对方`) };
   return { late: false, say: B(`Due ${due.en}, ${d.days} days after hire. Odelia reminds them from ${from.en}`, `应于 ${due.zh} 前取得（入职后 ${d.days} 天）。Odelia 从 ${from.zh} 起提醒对方`) };

@@ -186,6 +186,8 @@ export function morning(w: Workspace, today: string, o: { contacts: Contact[]; c
       // owner hears only about one that's late or a person Odelia can't reach. Without a hire date or a proved clock the
       // row is handled as below.
       const clock = staffDue(c, today);
+      // its store's app says it closed (src/closedHold.ts): nobody is reminded and nothing is late until the owner answers
+      if (clock && heldBy(w.stores, { app: a.id })) continue;
       if (clock) { staffMove(a, c.id, c.label.en, clock, key, c.reach); continue; }
       const holder = holderOf(c.label);
       if (holder === "odelia") continue;
