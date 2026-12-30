@@ -9,6 +9,7 @@
 // ends well only once the worker itself says it runs it.
 //
 // HOOK is the repository secret RENDER_FILER_DEPLOY_HOOK. It is never printed. GH_TOKEN only reads.
+import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import { HOW } from "./filer-behind.mjs";
 
@@ -16,8 +17,8 @@ import { HOW } from "./filer-behind.mjs";
 export const filesOf = (yaml) => [...(/buildFilter:[^\n]*\n\s+paths:[^\n]*\n((?:\s+- [^\n]+\n)+)/.exec(yaml)?.[1] ?? "").matchAll(/- (\S+)/g)].map((m) => m[1]);
 const re = (g) => new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, "\0").replace(/\*/g, "[^/]*").replace(/\0/g, ".*") + "$");
 /** Of two versions as GitHub compared them, the files the worker is built from; null when it can't say (no answer, or a list
- *  cut at GitHub's 300 files). A file moved away counts under its old name too. */
-export const touched = (cmp, globs) => !Array.isArray(cmp?.files) || cmp.files.length >= 300 ? null
+ *  cut at GitHub's 300 files that git couldn't make whole). A file moved away counts under its old name too. */
+export const touched = (cmp, globs) => !Array.isArray(cmp?.files) || (cmp.files.length >= 300 && !cmp.whole) ? null
   : cmp.files.flatMap((f) => [f.filename, f.previous_filename]).filter((f) => f && globs.some((g) => re(g).test(f)));
 
 /** What to do. want: the version that passed. live: the one the worker says it runs, or null. lacks: the worker's files that
@@ -40,6 +41,16 @@ if (process.argv[1] && import.meta.url === new URL(process.argv[1], "file:").hre
   // what the worker says it runs. Its page is read whatever its status: with a key missing it answers 503 and still says it
   const runs = async () => { try { const c = (await (await fetch(`${worker}/healthz`, { signal: AbortSignal.timeout(150_000) })).json())?.commit; return /^[0-9a-f]{7,40}$/.test(c ?? "") ? c.slice(0, 9) : null; } catch { return null; } };
 
+  // what differs between two versions. GitHub lists 300 files at most, and a push that remakes the site's pages has more: then git itself
+  // is asked, which has them all (2026-12-30: red for a push of 500 files, none of them the worker's)
+  const between = async (a, b) => {
+    const c = await gh(`compare/${a}...${b}`); if (!Array.isArray(c?.files) || c.files.length < 300) return c;
+    try {
+      const git = (...x) => execFileSync("git", x, { encoding: "utf8", maxBuffer: 5e7, timeout: 120_000, stdio: ["ignore", "pipe", "ignore"] }); git("fetch", "-q", "--depth=1", "origin", a, b);
+      return { ...c, whole: true, files: git("diff", "--name-only", "--no-renames", a, b).split("\n").filter(Boolean).map((filename) => ({ filename })) };
+    } catch { return c; }
+  };
+
   // the newest version of main that passed, and the one before it: pushes to this repository only, never a pull request,
   // whose branch can be called main too
   const passed = ((await gh("actions/workflows/ci.yml/runs?branch=main&status=success&per_page=20"))?.workflow_runs ?? []).filter((r) => r.event !== "pull_request" && r.head_repository?.full_name === repo).map((r) => r.head_sha);
@@ -48,7 +59,7 @@ if (process.argv[1] && import.meta.url === new URL(process.argv[1], "file:").hre
   const globs = filesOf(readFileSync(new URL("../render.yaml", import.meta.url), "utf8"));
   if (!globs.length) stop("render.yaml's buildFilter lists no files, so what the worker is built from isn't known.");
   const live = await runs();
-  const p = plan({ want, live, hook: !!hook, lacks: live ? touched(await gh(`compare/${live}...${sha}`), globs) : null, own: before ? touched(await gh(`compare/${before}...${sha}`), globs) : null });
+  const p = plan({ want, live, hook: !!hook, lacks: live ? touched(await between(live, sha), globs) : null, own: before ? touched(await between(before, sha), globs) : null });
   if (p.code) stop(p.say);
   say(p.say);
   if (!p.deploy) process.exit(0);

@@ -17983,3 +17983,10 @@ break are found; another fee, another name, no dots and three dots are not.
 
 **The rule.** What a page's layout puts between two facts is not part of the sentence. Before a sentence is called gone, see what differs: when it is only spacing, dots
 or a break, the reader is what is wrong.
+
+## 2026-12-30: a job went red because a list was cut at 300 (false alarm, after a push of 500 files)
+
+**What happened.** The home page went out with every page of the site remade beside it. "Deploy filer" asks GitHub which files changed, to know whether the filing worker needs them, and GitHub lists 300. It couldn't tell, said so the only way it had, and was red
+for a push that held nothing of the worker's.
+
+**The rule.** A list that comes from somebody else's API has a length it stops at. Where the answer is "nothing in it", the whole list is read, from the source that has it (here git itself), before anything is said about what isn't there.
