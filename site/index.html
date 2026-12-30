@@ -52,7 +52,7 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=a566a79236">
+<link rel="stylesheet" href="/landing.css?v=9745f3563a">
 <!-- on a phone the serif (273 KB, two files) is asked for once the first screen is drawn, not in a race with it: until
      site/late.js marks the page (html.fl) the headings are set in the serif's stand-ins, which keep its line breaks, so
      nothing moves when it arrives (docs/LESSONS.md, 2026-12-12). Wider screens preload it and are not held. Without
@@ -561,6 +561,7 @@ body .edge + .vdemo{margin-top:56px!important}
         <p class="prv"><b id="prV">$149</b><span data-i18n="price.lu">per store a month</span></p>
         <p class="prps" id="prPs">Billed yearly</p>
         <p class="prlic" data-i18n="price.lic">Plus $149 for each new license, charged when it's approved.</p>
+        <div class="prnx" id="prNx" data-until="2027-02-01T08:00:00Z"><p><b data-i18n="price.nxh">$149 a license now. $199 from February 1.</b><span data-i18n="price.nxp">Get the store plan before then and your new licenses stay $149. On a restaurant's 9 licenses, that's $450 you keep.</span></p><p class="prnx-n" id="prNxN" hidden><b></b><span data-i18n="price.nxd">days left</span></p></div>
         <a class="btn b-ink prbtn" href="/start" data-track="price_start" data-i18n="price.go">Get the store plan</a>
         <button type="button" class="prfree" data-open="pricing" data-i18n="price.free">Or see your plan free first</button>
         <p class="princ" data-i18n="price.inc">Included</p>
@@ -762,7 +763,7 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<link rel="preload" as="script" href="/landing.js?v=a3ea57a23e" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/landing.js?v=6fcf450763" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/crew.js?v=36c99f8ad9" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/someday.js?v=7ad44fff19" fetchpriority="low" data-late>
 <script defer src="/wall.js?v=b2a8fe2ded"></script>

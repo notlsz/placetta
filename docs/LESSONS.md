@@ -17781,7 +17781,7 @@ speaker, it stood with the forty-fives: dark, soft and slow. Then the pitch shif
 - Something asked for twice in the same words was not delivered the first time. Start from why the first answer was believed.
 - What is repaired in the mix is recorded again instead: a tool that pulls a voice apart leaves its marks on it.
 
-## 2026-12-29: a section moved, and the header went on asking for it (live for two hours, found by the look after the deploy)
+## 2026-12-29: a section moved, and the header went on asking for it (live for 45 minutes, found by the look after the deploy)
 
 **What happened.** The header is white on the dark of the first screens and black after them, and it knew where the dark ended by the last dark section's name. That section
 (the eight forms) moved to /more.html and the new stage took its place. So on /more the header was white on white from the top of the page to the forms, three screens
@@ -17806,3 +17806,11 @@ the test that opens the menu counted its links on a screen 800 px tall.
 
 **The rule.** Whatever opens inside something that stays put has a height of its own and scrolls in it. A thing that lists what will grow is
 tested on the shortest screen, at its end, not at its beginning.
+
+## 2026-12-30: a price change was tested without the suite that guards prices (caught before it was live)
+
+**What happened.** The next price of a license was written into Odelia's price facts and the home page, and the suites run by hand were the pages', the languages' and billing's. test:agent
+wasn't among them; run whole, it failed twice: her instructions were 31 tokens over their limit, and $199, also a private price, was on the home page.
+
+**The rule.** A change to src/pricing.ts is pushed on a run with nothing skipped: prices are read by the app, the site, billing and Odelia. A number allowed in public is let through as its
+whole sentence, never as a bare number.
