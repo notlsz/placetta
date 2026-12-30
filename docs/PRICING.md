@@ -82,6 +82,17 @@ peter thiel"). So the page prints one number each, nobody haggles, and one small
 - The two numbers are set in one place, `OFF` in scripts/seo/universities.mjs; `npm run test:seo` fails when the page,
   `llms.txt` and this section differ. To judge it: requests from universities, and teams that pay, by the end of a term.
 
+## The next price: a new license is $199 from February 1, 2027
+
+The founder's decision of 2026-12-29. A new license stays $149 until then and is $199 from February 1, 2027, midnight Pacific. A workspace that first paid
+(`billing.first_paid_at`) before that keeps $149 for its new licenses. Complex licenses, renewals and the store plan don't change.
+
+- He asked for $199 as the old price, crossed out. This page has $299 from October 22 to 28 and $149 since, and no $199, so the site says it as what it is: the next
+  price, with its day (`NEXT_LICENSE`, src/pricing.ts). Never "was $199", in any market.
+- It is only true if it happens. **Must ship by January 31, 2027:** the $199 Stripe price and its lookup key beside the $149 one; `simpleQuote` and the outcome charge
+  choosing by `first_paid_at`; the website, the app and Odelia's words for new customers. The notice hides itself on the day either way.
+- The countdown counts to that moment and nothing else, and the day isn't moved.
+
 ## Outcome pricing (2026-10-28)
 
 The founder's decision of 2026-10-28, copying Sierra and Decagon (pay per resolution), corrected by him the same day:

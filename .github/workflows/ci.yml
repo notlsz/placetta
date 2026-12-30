@@ -219,6 +219,10 @@ jobs:
       # exactly its own forms, the FDA's door closes itself after the last order (scripts/doors-test.mjs)
       - name: The first screen sells what it says, and the wall can be checked
         run: npm run test:doors
+      # /permission-ontology: every American plan lays out, every number is its file's, the agent's answer on the page is the
+      # server's own, nothing is claimed that can't be checked, and a pick answers on a phone (scripts/ontology-test.mts)
+      - name: The Permission Ontology says only what is built
+        run: npm run test:ontology
       # the sign over the shop is a built one: its sides are seen from where the camera stood, its light falls on the wall and
       # ends there, a brand's colours are kept, and it's made as quickly as somebody types (scripts/lit-test.ts)
       - name: The sign over the shop is lit as a real one is

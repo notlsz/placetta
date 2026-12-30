@@ -105,6 +105,7 @@ import {
   resolveDeps, uid, viaWords, YOURS,
 } from "./core";
 import { B, same, type Bi } from "./bi";
+import { bookingHeldBy, bookingHeldWords, heldBy } from "./closedHold";
 import type { Application, Approval, Change, CheckItem, Doc, Field, FactGroup, InspectionBooking, Level, MemoryKind, Skill, Status, Store, Workspace } from "./model";
 import { emptyBook, memoryBrief, remember as rememberFact, searchChats, searchMemory } from "./memory";
 import { contactFor } from "./recall";
@@ -1578,6 +1579,14 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       inputSchema: { type: "object", properties: { application_id: { type: "string" }, then_say: THEN_SAY, what_happens: { type: "array", items: { type: "string" }, description: "The exact steps that follow approval, in order (used outside a signed-in workspace)" } }, required: ["application_id"] },
       async execute(i) {
         let a = findApp(i.application_id); notFiled(a);
+        // an inspection booking for a store its app says closed: no card, and one already up goes (src/closedHold.ts, item 148)
+        const heldApp = bookingHeldBy(get().stores, get().bookings, a.id);
+        if (heldApp) {
+          apply(w => ({ ...w, approvals: w.approvals.filter(x => !(x.app === a.id && x.kind === "file")) }));
+          mark();
+          return { approval_requested: false, held: true, why: bookingHeldWords(heldApp).en,
+            do_next: "Tell the owner that in one sentence. Only their Still open on the store's page takes the mark off; never ask the agency or book it until then." };
+        }
         const bl = filingBlockers(a);
         if (bl.empty.length || bl.missing.length) {
           // an approval asked for earlier, before a line was emptied, goes away
@@ -3467,12 +3476,17 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const setBooking = (bk: InspectionBooking) => apply(w => ({ ...w, bookings: [...(w.bookings ?? []).filter(x => x.id !== bk.id), bk] }));
         const open = ins.checklist.filter(c => !st.ready?.[`${ins.id}:${c.id}`]);
         const slots = arr(i.slots).map(s => str(s, 60)).filter(Boolean).slice(0, 3);
+        // a store its app says closed (src/closedHold.ts, item 148): nothing is booked, moved or put up until the owner's Still open
+        const closedBy = heldBy(get().stores, { store: st.id });
+        const heldOut = (src: string) => { mark(); return { held: true, booked: false, ...(booking ? { booking_id: booking.id, status: booking.status } : {}), why: bookingHeldWords(src).en,
+          do_next: "Tell the owner that in one sentence. Nothing was booked or sent to the agency. Only their Still open on the store's page takes the mark off; never take it off yourself. The mock inspection still works." }; };
+        if (closedBy && (action === "book" || action === "reschedule")) return heldOut(closedBy);
         if (action === "plan") {
           mark();
-          return { inspection: ins.name.en, agency: ins.agency.en, how: METHOD_WORDS[way.method].en, method: way.method, agency_says: ins.book.en, needs: way.needs.en, book_url: ins.bookUrl, phone: ins.phone, lead: ins.lead?.en, source: ins.source,
+          return { ...(closedBy ? { held: true, why: bookingHeldWords(closedBy).en } : {}), inspection: ins.name.en, agency: ins.agency.en, how: METHOD_WORDS[way.method].en, method: way.method, agency_says: ins.book.en, needs: way.needs.en, book_url: ins.bookUrl, phone: ins.phone, lead: ins.lead?.en, source: ins.source,
             placetta_can_book: way.method === "portal" && !!way.dest, needs_your_account: !!way.account,
             prep: { still_open: open.length, of: ins.checklist.length, offer_mock: open.length > 0 },
-            do_next: way.method === "not_booked" ? "Nothing to book: say who schedules it and offer the mock inspection." : "Offer the owner up to three times (date and window) that fit the agency's lead time and their opening; when they pick one, call book with it." };
+            do_next: closedBy ? "Don't offer times: tell the owner why it waits in one sentence, and offer the mock inspection." : way.method === "not_booked" ? "Nothing to book: say who schedules it and offer the mock inspection." : "Offer the owner up to three times (date and window) that fit the agency's lead time and their opening; when they pick one, call book with it." };
         }
         if (action === "book") {
           const date = str(i.date, 10), window = str(i.window, 20) || "any time";
