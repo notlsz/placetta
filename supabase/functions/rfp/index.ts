@@ -86,14 +86,18 @@ async function fetchPages(url: string, from: number, most: number) {
 /* ------------------------------ the worker ------------------------------ */
 
 const io = (bid: string | null): IO => ({ db: admin, ask: asker(bid), fetchPages, now: () => Date.now() });
+/** The day's limit is reached: asked before every call that costs, whoever starts it. */
+async function spentUp(): Promise<boolean> {
+  const { data: day } = await admin.from("rfp_calls").select("usd").gte("at", new Date(Date.now() - 864e5).toISOString()).limit(5000);
+  return ((day ?? []) as { usd: number }[]).reduce((n, x) => n + Number(x.usd), 0) >= usd("RFP_DAILY_USD", 60);
+}
+const within = async () => { if (await spentUp()) throw new No(429, "spent", "Today's spending limit is reached. It can go on tomorrow."); };
 async function work(id: string) {
   const { data } = await admin.rpc("rfp_take", { p_bid: id }), bid = (data as Bid[] | null)?.[0];
   if (!bid) return;
   const end = (set: Record<string, unknown>) => admin.from("rfp_bids").update({ lease_until: null, moved_at: new Date().toISOString(), ...set }).eq("id", id);
   try {
-    const { data: day } = await admin.from("rfp_calls").select("usd").gte("at", new Date(Date.now() - 864e5).toISOString()).limit(5000);
-    const spent = ((day ?? []) as { usd: number }[]).reduce((n, x) => n + Number(x.usd), 0);
-    if (Number(bid.cost_usd) >= usd("RFP_BID_USD", 15) || spent >= usd("RFP_DAILY_USD", 60)) { await end({ stage: "held", resume: bid.stage, note: Number(bid.cost_usd) >= usd("RFP_BID_USD", 15) ? "This request reached its spending limit." : "Today's spending limit is reached. It can go on tomorrow." }); return; }
+    if (Number(bid.cost_usd) >= usd("RFP_BID_USD", 15) || await spentUp()) { await end({ stage: "held", resume: bid.stage, note: Number(bid.cost_usd) >= usd("RFP_BID_USD", 15) ? "This request reached its spending limit." : "Today's spending limit is reached. It can go on tomorrow." }); return; }
     const stage = await step(io(id), bid);
     // somebody pressed Stop while it worked: that stands
     const { data: nowRow } = await admin.from("rfp_bids").select("stage, note").eq("id", id).maybeSingle(), stopped = (nowRow as { note?: string } | null)?.note === "stopping";
@@ -142,6 +146,7 @@ const ACTIONS: Record<string, (b: Body, who: Who) => Promise<unknown>> = {
     const id = bidId(b), jpeg = text(b.jpeg, 6_000_000); if ((await one(id)).stage !== "new") throw new No(409, "started", "It has started already."); if (!/^[A-Za-z0-9+/=]{1000,}$/.test(jpeg)) throw new No(400, "bad_request", "That page didn't come through.");
     const doc = await ok<{ id: number; pages: string[]; blank: number[] } | null>(admin.from("rfp_docs").select("id, pages, blank").eq("bid_id", id).eq("id", Number(b.doc) || 0).maybeSingle()), page = Number(b.page);
     if (!doc || !(page >= 1 && page <= doc.pages.length)) throw new No(404, "gone", "Which page?");
+    await within();
     const model = modelOf("small"), t0 = Date.now(), r = await callModel(env, { payload: { model, max_tokens: 5000, system: SEE, messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: jpeg } }, { type: "text", text: "Copy out this page." }] }] }, role: "extract", research: false, beta: null }, model, null, fetch);
     const said = r.ok ? ((r.data?.content ?? []) as { type: string; text?: string }[]).filter((x) => x.type === "text").map((x) => x.text).join("\n").slice(0, 40_000) : "";
     await admin.rpc("rfp_spent", { p_bid: id, p_stage: "see", p_model: r.model, p_usd: r.ok ? costOf(r.model, r.data?.usage as Usage | undefined) : 0, p_ms: Date.now() - t0, p_ok: r.ok });
@@ -187,7 +192,7 @@ const ACTIONS: Record<string, (b: Body, who: Who) => Promise<unknown>> = {
   async apply(b) { return start(still(await one(bidId(b))).id, "fix"); },
   async remove(b) { const x = still(await one(bidId(b))); await ok(admin.from("rfp_bids").delete().eq("id", x.id)); return { removed: true }; },
   async fact(b, who) { return fact(b, who); },
-  async read_facts(b) { const name = text(b.name, 160) || "a document", t = text(b.text, 400_000); if (t.trim().length < 40) throw new No(400, "bad_request", "There are no words in that."); return { facts: await readFacts(io(null), name, t) }; },
+  async read_facts(b) { const name = text(b.name, 160) || "a document", t = text(b.text, 400_000); if (t.trim().length < 40) throw new No(400, "bad_request", "There are no words in that."); await within(); return { facts: await readFacts(io(null), name, t) }; },
 };
 const FKINDS = new Set(["company", "service", "result", "client", "person", "certificate", "security", "price", "policy"]);
 /** A fact added, changed, confirmed or retired. Confirming is the person's own act and carries their address. */

@@ -17551,6 +17551,14 @@ whatever starts work from them asks first whether they are the same thing.
 checker, and CI's functions job stopped the push. The hunt had run the monitor's tests under node, which drops types without reading them. A change
 under supabase/functions isn't checked until `deno check` has read it: where deno can't run, CI's functions job runs on the branch before main.
 
+## 2026-12-29: two ways to spend went round the day's limit (the proposal room, found before it shipped)
+What was wrong: the room stops at $60 a day, but only the steps it takes by itself looked at that. Reading a scanned page and reading
+a document of facts called a model with no limit at all.
+Why: the limit was written inside the one function that runs the steps, and the other two came later. A test of who gets in passed,
+and nobody had run `test:paid`, which asks every function that spends what stops it.
+Fix: one question, `spentUp`, before every call that costs, and `test:paid` counts the calls so a new one can't come in unseen.
+Rule: a limit on spending sits in front of the call that spends, not in the caller that happened to come first.
+
 ## 2026-12-29: main failed its own checks a day after passing them, with nothing changed (found while shipping the renewal fix)
 
 **What happened.** The home page's sample report passed `npm run test:seo` on December 27, the day it was made, and failed from the 28th: "the report on

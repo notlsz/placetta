@@ -5,9 +5,10 @@ import { readdirSync, readFileSync, existsSync } from "node:fs";
 const DIR = new URL("../supabase/functions/", import.meta.url).pathname;
 const COSTS = /\bcallModel\(|api\.openai\.com|speech\.microsoft\.com|realtime\/client_secrets/;
 const ASKS = /\bai_gate\b|ai_gate\.ts|voice_gate|\bunpaid\(|mayUseAgent\(/;
-// no workspace in it: the website's words, each translated once for everyone; and the world researcher, which reads public
-// pages for every plan (its own ceiling is checked below)
-const PUBLIC = new Set(["i18n", "research"]);
+// no workspace in it: the website's words, each translated once for everyone; the world researcher, which reads public
+// pages for every plan (its own ceiling is checked below); and the proposal room, which is Placetta's own team and no
+// customer's workspace (who gets in, and its day's limit, are checked below)
+const PUBLIC = new Set(["i18n", "research", "rfp"]);
 let bad = 0, n = 0;
 for (const f of readdirSync(DIR)) {
   const p = `${DIR}${f}/index.ts`; if (f.startsWith("_") || !existsSync(p)) continue;
@@ -18,6 +19,13 @@ for (const f of readdirSync(DIR)) {
 /* The researcher asks no workspace: only pg_cron's key starts it, and it takes no country once the day's budget is spent. */
 const world = readFileSync(`${DIR}research/index.ts`, "utf8");
 if (!/monitor_key_ok/.test(world) || world.indexOf("monitor_key_ok") > world.indexOf('rpc("world_next"') || !/p_cap: cap\(\)/.test(world)) { bad++; console.log("FAIL  research: only the monitor's key, and a day's budget, let it spend"); } else console.log("ok    research spends only on the monitor's word, under its day's budget");
+/* The proposal room: its standing is asked before any action runs, and each way it spends (a step, a scanned page, a document
+   of facts) looks at the day's limit first. */
+const room = readFileSync(`${DIR}rfp/index.ts`, "utf8"), part = (from, to) => { const i = room.indexOf(from); return i < 0 ? "" : room.slice(i, room.indexOf(to, i + 1)); };
+const first = (code, a, b) => code.includes(a) && code.includes(b) && code.indexOf(a) < code.indexOf(b);
+if (!first(room.slice(room.indexOf("Deno.serve")), 'rpc("rfp_standing"', "ACTIONS[action]")) { bad++; console.log("FAIL  rfp: an action runs before it asks who this is"); }
+if (!first(part("async function work(", "\n}"), "await spentUp()", "await step(") || !first(part("async see(b)", "\n  },"), "await within()", "callModel(") || !first(part("async read_facts(b)", "\n"), "await within()", "readFacts(")) { bad++; console.log("FAIL  rfp: something spends without looking at the day's limit"); } else console.log("ok    rfp: only the team, and a day's limit before everything that spends");
+if ((room.match(/callModel\(/g) ?? []).length !== 2 || (room.match(/\bio\(/g) ?? []).length !== 2) { bad++; console.log("FAIL  rfp: a new way to spend, which this doesn't check yet"); }
 const tts = readFileSync(`${DIR}tts/index.ts`, "utf8"), doors = (tts.match(/await unpaid\(/g) ?? []).length;
 if (doors < 2) { bad++; console.log("FAIL  tts: both ways in (hearing and reading aloud) ask"); }
 if (n < 5) { bad++; console.log(`FAIL  only ${n} paid functions found: the pattern no longer reads them`); }
