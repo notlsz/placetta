@@ -589,7 +589,10 @@ if (existsSync(join(SITE, "guides/plan/index.hant.json"))) {
     for (const el of document.querySelectorAll("[placeholder],[title],[aria-label],[alt],[data-tip]")) for (const a of ["placeholder", "title", "aria-label", "alt", "data-tip"]) { const v = el.getAttribute(a); if (v && /[一-鿿]/.test(v) && !el.closest(skip)) out.push(`@${a} ${v}`); }
     return out; };
   const open = async (path, w) => {
-    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 }, reducedMotion: "reduce" }), p = await ctx.newPage(), seen = { dict: 0 };
+    // on GitHub's clock (UTC), whatever this machine's is: the stage on the home page shows the shop of the visitor's own country, read from the
+    // clock's zone, and a clock in no country gets the page's own, China's. On 2026-12-30 that shop's label was Simplified on /zh-hant, CI failed on it
+    // twice, and every run of this check on a machine in New York had passed, where the shop was Maya's Coffee (docs/LESSONS.md)
+    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 }, reducedMotion: "reduce", timezoneId: "UTC" }), p = await ctx.newPage(), seen = { dict: 0 };
     p.on("request", r => { if (/opencc/.test(r.url())) seen.dict++; });
     await p.route("**/api/**", r => r.abort());
     await p.goto(BASE + path, { waitUntil: "load" });

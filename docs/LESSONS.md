@@ -17814,3 +17814,26 @@ wasn't among them; run whole, it failed twice: her instructions were 31 tokens o
 
 **The rule.** A change to src/pricing.ts is pushed on a run with nothing skipped: prices are read by the app, the site, billing and Odelia. A number allowed in public is let through as its
 whole sentence, never as a bare number.
+## 2026-12-30: main was red on GitHub's clock and green on ours: the shop on the Traditional home page had a Simplified label
+What was wrong: CI failed on b8723bc and would have on every commit after it, in `test:site-links`, "a page published in
+Traditional": on /zh-hant the stage's picture was labelled "小鱼的客栈. 不想上班了，去大理开个客栈。", in Simplified. `scripts/push.sh` had
+run CI's whole list on that very tree twice here, 108 of 108 each time.
+Why: the stage shows the shop of the visitor's own country, read from the clock's zone, and a clock in no country gets the
+page's own shop, China's. The script wrote that shop's sign and sentence into the picture's label as the place writes them,
+as it does the line beside it; the line is marked the place's own (`data-no-hant`, its own `lang`) and the picture was not, so
+on a page published in Traditional it stood as a Simplified sentence of ours. GitHub's clock is UTC, in no country: China's
+shop. This machine's is New York's: Maya's Coffee, in English, which the check doesn't read. One check, two clocks, two shops.
+Fix: where the script writes a place's sign and sentence into the picture's label it marks the picture as the line is marked
+(site/someday.js). The check opens its pages on UTC whatever the machine's clock is (scripts/site-links-test.mjs), where it
+failed here as it did on GitHub before the fix, and passes with it.
+Rule: a page that reads the visitor's clock is checked on a clock the check names, never on the machine's. GitHub's browser
+and GitHub's fonts were already borrowed for the walk (2026-12-12, 2026-12-26); its clock is the third thing a machine has of
+its own. And words written twice for one thing (a line and its label) carry the same marks in both places.
+
+## 2026-12-30: a check read where the stage was on its way down, one run in three (it held the fix above for an hour)
+What was wrong: `test:someday`, "pressed with its top under the header, the stage comes down to show its count", failed with
+"57 under 68" once in CI's list here and once in three runs alone, on a tree whose stage was right.
+Why: the stage comes down smoothly. The check waited until its top had passed 50 and read it at once: at 57, on its way to 68.
+Fix: two sessions met it the same morning. This one had the check wait until the top stood still for twelve frames (five runs,
+five passes); b9b3c56 reached main first and has it wait until the top is where the check wants it, and that one stands.
+Rule: a check of where something ends up waits for it to stop. "Past a line" is a moment on the way, not the end.

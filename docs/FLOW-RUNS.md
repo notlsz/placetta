@@ -479,6 +479,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   runner counted test/derive.test.ts as "no test ran (exit 0)": its report stopped at test 66 of 83 with nothing
   failed, and alone and in a second whole pass all 83 were there (Open work). Not taken up here, each with its own
   issue and task: Plano's revised food permit (#305), two filing links that died (#300). Nothing new for the founder.
+  After the push (b1b9088, 04:13 UTC on the 30th): CI on the commit under it, b8723bc, ended red in `test:site-links`, on
+  a thing this run's 108 suites had passed twice: on /zh-hant the stage's picture carried a Simplified label. The stage
+  shows the visitor's country's shop by the clock's zone; GitHub's clock (UTC) gets China's, this machine's (New York)
+  gets Maya's Coffee, which the check doesn't read. The script marks the picture as the place's own now, as the line
+  beside it is, and the check opens its pages on UTC whatever the machine's clock is: red here before the fix, green
+  with it (lesson, row). b1b9088's own CI ended red on the same check. `scripts/push.sh` ran CI's list again before the
+  second push and stopped once on `test:someday`, "the stage comes down to show its count", 57 under 68: the check read
+  the stage on its way down (one run in three alone). Fixed here and, the same hour, in b9b3c56, which reached main
+  first and stands (lesson). Main moved five times under this run's two pushes; each time the generated pages were
+  made again on the new main.
 - 2026-12-27, the fixing task (04:48 UTC): CI went red on c6ce707 because its run crossed midnight in New York, and the
   same mistake was in the app; both are fixed, the library's sources were read on the new day, and Georgia's alcohol
   license carries its renewal rule. The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue;
