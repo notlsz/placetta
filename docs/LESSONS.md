@@ -17951,3 +17951,18 @@ asked for the old one to be made better. It took what was good in the new one (t
 **The rules.**
 - A box that is a picture, a stage or a wall is `overflow:clip` (with `hidden` before it for old browsers): nothing on it can slide.
 - A check that fails one run in two is read before it is run again. The first guess here was that the page was still moving; it was at rest.
+
+## 2026-12-30: the bench said the new page was faster, and it was slower (caught before it was live, by timing the live page on the same bench)
+
+**What happened.** The first screen's new picture was timed on a slow line of our own making and came out ahead of the live page. The bench was wrong in two ways. It didn't say how long a file is, and a browser that isn't told
+judges a picture by the first piece it holds: under a twentieth of a bit a point, it is taken for empty and never counted. And it gave every file an equal share of the line, where the host sends what the browser calls urgent first.
+Put right, and with the live page beside it, the new page was half a second behind.
+
+**What that showed.** On a laptop, on the live page as well, 270 KB of type was as urgent as the picture and went before it: the picture came at 2.2 seconds and could have come at 0.8. The lit name on the sign, the point of the
+whole screen, was asked for last. And a phone was sent the whole frame of a picture whose sides it never shows.
+
+**The rules.**
+- A bench answers as the host does (the length of each file, the order asked for) or its numbers are about the bench. Before a number is believed, the live page is timed on it too, in the same hour.
+- What is seen first is asked for first: the picture, then the name on the sign, then the type. Type is preloaded at low urgency behind them; it was an eighth of a second later for it.
+- A phone is sent the part of a picture it shows.
+- Of two pictures one size, one behind the other, the browser may wait for the one behind. The hidden one covers a hair less.

@@ -25,7 +25,7 @@
         can't be saved it says so and keeps what they wrote; without its script the button still writes an email;
      7. in three languages, at a phone's and a laptop's width, nothing is wider than the window and no script fails.
    Before it: npm run beam && npm run site:check && npm run seo. Exits 1 on any failure.
-   While working on one part: node scripts/yes-test.mjs --only windows,wall,finger,fade,senses,five,call */
+   While working on one part: node scripts/yes-test.mjs --only windows,first,wall,finger,fade,senses,five,call */
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -105,6 +105,15 @@ if (part("windows")) {
     const c = await b.newContext({ viewport: { width: 1280, height: 800 } }), p = await c.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(String(e).slice(0, 200))); await p.route(/\/yes\.js|googletag|clarity/, r => r.abort()); await p.goto(BASE + "/?xmas=0"); const a = await now(p); await p.waitForTimeout(8200); const e = await now(p); ok(a.up === 1 && !e.up && e.run, "without the script they fade by themselves, and the film runs", [a, e]); await done(p, "the windows, no script"); }
   { // somebody writes on the sign, or in the box, while they fall: both are theirs at once
     const p = await open("/", 1280, 800, { wait: false }); await p.waitForSelector("#st-hero"); await p.click("#st-hero"); await p.keyboard.type("Luna Coffee in Seattle"); await p.waitForFunction(() => document.querySelector(".sg-d.gone") && document.querySelectorAll(".sg-z").length === 2, null, { timeout: 30000 }).catch(() => 0); ok(await p.inputValue("#st-hero") === "Luna Coffee in Seattle" && await p.locator("#sgH").innerText().then(t => /open in Seattle/.test(t)) && await p.locator("#sgL").textContent() === "Luna Coffee", "typed in the box while they fall, the name is on the sign and the line opens it there", await p.locator("#sgH").innerText()); await done(p, "typing while they fall"); }
+}
+
+/* and it is what a browser counts first */
+if (part("first")) {
+  // what is seen first is what a browser counts first, and search engines rank by it (2026-12-30): the shop with the forms up. Of two pictures one size it may wait for the
+  // one behind, which nobody sees yet, so the lit street covers a hair less at every width
+  for (const [w, h] of [[320, 640], [390, 844], [767, 1024], [768, 1024], [1280, 800], [1920, 1080]]) { const p = await open("/", w, h, { wait: false, init: () => { window.__big = []; new PerformanceObserver(l => { for (const e of l.getEntries()) __big.push((e.url || "words").split("/").pop()); }).observe({ type: "largest-contentful-paint", buffered: true }); } }); await p.waitForFunction(() => document.querySelector(".sg-d").matches(".go,.fade,.gone"), null, { timeout: 15000 }).catch(() => 0);
+    const r = await p.evaluate(() => { const box = document.getElementById("top").getBoundingClientRect(), seen = (r, [t, R, b, l]) => Math.max(0, Math.min(r.right - r.width * R, innerWidth) - Math.max(r.left + r.width * l, 0)) * Math.max(0, Math.min(r.bottom - r.height * b, innerHeight, box.bottom) - Math.max(r.top + r.height * t, 0)), s = document.querySelector(".sg-s"), v = (getComputedStyle(s).clipPath.match(/[\d.]+(?=%|px)/g) || [0]).map(x => x / 100), [t, R = t, b = t, l = R] = v; return { up: Math.round(seen(document.querySelector(".sg-d img").getBoundingClientRect(), [0, 0, 0, 0])), lit: Math.round(seen(s.getBoundingClientRect(), [t, R, b, l])), first: __big.at(-1), file: document.querySelector(".sg-d img").currentSrc.split("/").pop() }; });
+    ok(r.up > r.lit && r.lit > r.up * .9 && r.first === r.file && r.file === (w < 768 ? "street-up-m.avif" : w > 1600 ? "street-up-l.avif" : "street-up.avif"), `at ${w} the page's first picture is the shop with the forms up, and the browser says so`, r); await p.context().close(); }
 }
 
 /* 2, 3 and 7. the wall */

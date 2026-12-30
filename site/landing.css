@@ -4311,6 +4311,7 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
    door are cut out of it) and gives the street back the light the paper held. Where nothing can draw them falling, it fades */
 .sg-v video{opacity:0}.sg-v video.on{opacity:1}
 .sg-d{position:absolute;inset:0;background:var(--ground)}
+.sg-s{clip-path:inset(0 0 1% 0)}   /* the lit street behind it ends a hair sooner, where it is night anyway: of two pictures one size, a browser timing the page may wait for the one nobody sees yet */
 .sg-d.go{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,21.25% 40.55%,40.5% 40.55%,40.5% 71%,21.25% 71%,21.25% 40.55%,0 0,43.06% 40.66%,63.38% 40.66%,63.38% 70.34%,43.06% 70.34%,43.06% 40.66%,0 0,65.5% 40%,74.44% 40%,74.44% 73.78%,65.5% 73.78%,65.5% 40%,0 0);opacity:0;transition:opacity 1.7s .25s}
 .sg-air{position:absolute;inset:37.778% auto auto 17.5%;width:61.25%;height:51.111%}   /* the part of the frame they fall through (site/yes.js, B) */
 /* the picture falls into the night at its four edges, so it ends nowhere; but late, and slowly: the shop stands on its own pavement, between
@@ -4336,7 +4337,8 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
 .sg-l{position:relative;display:block;font-weight:inherit;color:transparent}
 .sg-y,.sg-z{position:absolute;inset:-34.645% auto auto -6.34%;width:112.766%;height:172.533%;max-width:none;pointer-events:none}
 .sg-y{--two:url(/img/sign/en.webp)}:lang(zh) .sg-y{--two:url(/img/sign/zh.webp)}   /* one picture, the letters in its upper half and their light in its lower */
-@supports (background-image:image-set(url(/img/sign/en.avif) type("image/avif"))){.sg-y{--two:image-set(url(/img/sign/en.avif) type("image/avif"),url(/img/sign/en.webp) type("image/webp"))}:lang(zh) .sg-y{--two:image-set(url(/img/sign/zh.avif) type("image/avif"),url(/img/sign/zh.webp) type("image/webp"))}}
+@supports (background-image:image-set(url(/img/sign/en.avif) type("image/avif"))){.sg-y{--two:image-set(url(/img/sign/en.avif) type("image/avif"),url(/img/sign/en.webp) type("image/webp"))}:lang(zh) .sg-y{--two:image-set(url(/img/sign/zh.avif) type("image/avif"),url(/img/sign/zh.webp) type("image/webp"))}
+ @media (max-width:767px){.sg-y{--two:image-set(url(/img/sign/en-m.avif) type("image/avif"),url(/img/sign/en.webp) type("image/webp"))}:lang(zh) .sg-y{--two:image-set(url(/img/sign/zh-m.avif) type("image/avif"),url(/img/sign/zh.webp) type("image/webp"))}}}
 .sg-y::before,.sg-y::after{content:"";position:absolute;inset:0;background:var(--two) 0 0/100% 200% no-repeat}
 .sg-y::after{background-position:0 100%}
 .sg-n:is(.own,.flat,.bare) .sg-y,.sg-n:not(.own) .sg-z,:is(.translated-ltr,.translated-rtl,.pl-said) .sg-y{display:none}
@@ -4436,6 +4438,7 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
 @media (max-width:767px){
  #top.sg{--hd:68px;--sh:calc(100vw*.836);--dx:calc(var(--sw)*.012);padding-bottom:22px}   /* a hair to the right: the light box by the door is whole, and stands off the edge of the glass */
  .sg-v video{inset:0 auto auto 14.1%;width:68%;height:88.889%}
+ .sg-s{clip-path:inset(0 18% 11.4% 12.5%)}.sg-d img{inset:0 auto auto 12.5%;width:69.5%;height:88.889%}   /* the papered shop, cut to the same and a hair more (papers.py): the rest of it isn't sent */
  .sg-e{background:linear-gradient(180deg,var(--ground) 0,rgba(12,11,10,.72) 4%,rgba(12,11,10,.2) 13%,rgba(12,11,10,0) 18%),linear-gradient(0deg,var(--ground) 11.4%,rgba(12,11,10,.86) 13.6%,rgba(12,11,10,.52) 17.6%,rgba(12,11,10,.2) 22%,rgba(12,11,10,0) 27%)}   /* the night is whole where the film ends (88.9%), so no walker is cut by its edge */
  .sg-e::after{-webkit-mask-image:linear-gradient(0deg,transparent 11.4%,#000 30%);mask-image:linear-gradient(0deg,transparent 11.4%,#000 30%)}
  .sg-w{padding-top:8px}
@@ -4465,10 +4468,6 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
  .sg-d{animation:sgPaper 1.2s 5s both}.sg.held .sg-d{animation:none}.sg-d.fade{animation:none;opacity:0;transition:opacity 1.1s}
 }
 @media (scripting:none){.sg-d{animation-delay:1.6s}}
-/* the lit shop isn't on the screen until the forms begin to leave it: two pictures of one size, one behind the other, and a browser timing the page waited for the
-   hidden one (2026-12-30: 3.0 seconds on a slow laptop for a picture that stood there at 2.0) */
-@media (scripting:enabled) and (prefers-reduced-motion:no-preference){.sg-s{animation:sgLit .01s 4.9s both}.sg.held .sg-s{animation:none}}
-@keyframes sgLit{from{visibility:hidden}to{visibility:visible}}
 .sg-d.gone{display:none}
 @media (prefers-reduced-motion:reduce){.sg-d{display:none}}
 /* a real sign has no cursor: it blinks only while somebody is writing on it */

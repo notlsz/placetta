@@ -22,7 +22,7 @@ What `clean.py` does after it:
 `papers.py` tapes the agencies' own blank forms over the shop's windows (2026-12-30): the page opens on that picture, and then the forms come down
 one by one and the shop is open (`site/yes.js`, "the shop's windows"). Paper on a window at night is lit from behind, so each sheet is the room's own light
 through a printed page: what stands close to the glass throws a shape on it, and the guest at the window is somebody waiting. Where each hangs is written once, in
-`site/yes.js`; the script takes them out of this same picture when they fall, so nothing more is fetched and nothing jumps. After moving one, run `papers.py`:
+`site/yes.js`; the script takes them out of this same picture when they fall, so nothing more is fetched and nothing jumps. A phone is sent its own cut of it (`street-up-m`), the part of the frame its film shows. After moving one, run `papers.py`:
 `npm run test:yes` fails until you do. `falling.jpg` is the page itself a second and a half in, with no sign on it, for the picture a shared link shows
 (`scripts/seo/og.mjs`, homeCard).
 

@@ -1790,6 +1790,6 @@ The first screen, scored beside the one that was live and the wall that was trie
 | A story, a feeling | 8.4 | 9.2 | 9.7 | |
 | A way to a person | 5.0 | 9.0 | 9.4 | The hour is agreed by email: no calendar is connected |
 | Proof a large company checks first | 8.0 | 7.0 | 8.0 | No named customer speaks on it, as four executives do on Sierra's. It takes one customer's written yes, and it is the one thing here that can't be made |
-| Speed | 9.2 | 9.0 | SPEED | |
+| Speed | 9.2 | 9.0 | 9.4 | On a line of 1.6 Mbps that sends what is urgent first, its picture is there at 0.7 s on a phone (0.8 on the live page) and at 0.8 s on a laptop (2.2). Everything on the page: 6.8 s against 6.3, and 8.3 against 11.5 |
 
-Overall OVERALL. Whether it brings more calls is counted from the day it is live (`docs/growth/markets/us.md`), and not before.
+Overall 9.3, and not the 9.5 he asked for: seven parts, and the one that holds it there is proof. Whether it brings more calls is counted from the day it is live (`docs/growth/markets/us.md`), and not before.

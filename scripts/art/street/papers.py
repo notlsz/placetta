@@ -35,7 +35,9 @@ out = np.clip(out, 0, 1) ** (1 / 2.2) * 255; out = Image.fromarray(np.clip(out, 
 if __name__ == "__main__":
     M = ROOT + "/site/media/"; half = out.resize((1600, 900), Image.LANCZOS)
     half.save(M + "street-up.avif", quality=49, speed=0); out.save(M + "street-up-l.avif", quality=47, speed=0); half.save(M + "street-up.webp", quality=66, method=6)   # what a phone waits for first; the page lays its own grain over it
-    FILES = ("street-up.avif", "street-up-l.avif", "street-up.webp"); sha = lambda b: hashlib.sha1(b).hexdigest()[:12]
+    # a phone shows only the middle of the frame, the part its film is cut to (site/landing.css, .sg-v video) and a hair more on the left: the rest isn't sent to it
+    phone = out.resize((1112, 800), Image.LANCZOS, box=(200 * K, 0, 1312 * K, 800 * K)); phone.save(M + "street-up-m.avif", quality=47, speed=0); phone.save(M + "street-up-m.webp", quality=64, method=6)
+    FILES = ("street-up.avif", "street-up-l.avif", "street-up.webp", "street-up-m.avif", "street-up-m.webp"); sha = lambda b: hashlib.sha1(b).hexdigest()[:12]
     for f in FILES: print(f, os.path.getsize(M + f) // 1024, "KB")
     # which list these were drawn from: a sheet moved in one and not in the other would jump as it lets go (npm run test:yes)
     json.dump({"windows": sha(LIST.encode()), **{f: sha(open(M + f, "rb").read()) for f in FILES}}, open(ROOT + "/scripts/art/street/papers.json", "w"), indent=1)
