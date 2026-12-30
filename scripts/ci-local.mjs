@@ -54,7 +54,7 @@ const CMD = {
 // CI calls these by their file too, and a push doesn't run them: why, for each. `npm run test:lessons` holds this and the lists
 // above to ci.yml, so a new one is decided on, never missed
 const NOT_HERE = {
-  "scripts/pay-walk.mjs": "Postgres, Deno and a browser together",
+  "scripts/pay-walk.mjs": "Postgres, Deno and a browser together", "scripts/rfp-walk.mjs": "the same",
   "scripts/tenancy/run.ts": "Postgres and Deno together", "scripts/e2e/team.ts": "the same", "scripts/e2e/run.ts": "the same", "scripts/e2e/cpu.ts": "the same, and it holds nothing up in CI either",
   "scripts/restore-selftest.sh": "a backup and its restore: by hand when a migration makes something outside the public schema",
 };

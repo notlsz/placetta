@@ -18,8 +18,13 @@ function runs(line: string, bold = false): string {
 }
 const p = (inner: string, style = "", pr = "") => `<w:p>${style || pr ? `<w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ""}${pr}</w:pPr>` : ""}${inner}</w:p>`;
 const W = 9360;
+/** Each column as wide as its words ask, none under a tenth of the page: a column of dates beside one of sentences. */
+function fit(rows: string[][], n: number): number[] {
+  const plain = (c = "") => c.replace(NEED, (_, x) => x).replace(/\*\*/g, ""), ask = Array.from({ length: n }, (_, c) => { const l = rows.map(r => plain(r[c])), long = Math.max(...l.flatMap(x => x.split(/\s+/).map(y => y.length))); return Math.max(Math.sqrt(l.reduce((m, x) => m + x.length, 0) / l.length) * 3, long * 1.15, 6); }), all = ask.reduce((m, x) => m + x, 0);
+  const w = ask.map(x => Math.max(W / 10, W * x / all)), sum = w.reduce((m, x) => m + x, 0); return w.map(x => Math.floor(x * W / sum));
+}
 function table(rows: string[][], widths?: number[]): string {
-  const n = Math.max(...rows.map(r => r.length)), w = widths ?? Array.from({ length: n }, () => Math.floor(W / n)), side = (k: string) => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="C9CED6"/>`;
+  const n = Math.max(...rows.map(r => r.length)), w = widths ?? fit(rows, n), side = (k: string) => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="C9CED6"/>`;
   return `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map(side).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="110" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${w.map(x => `<w:gridCol w:w="${x}"/>`).join("")}</w:tblGrid>${rows.map((r, i) => `<w:tr><w:trPr><w:cantSplit/>${i ? "" : "<w:tblHeader/>"}</w:trPr>${Array.from({ length: n }, (_, c) => `<w:tc><w:tcPr><w:tcW w:w="${w[c]}" w:type="dxa"/>${i ? "" : `<w:shd w:val="clear" w:color="auto" w:fill="F1F4F8"/>`}</w:tcPr>${p(runs(r[c] ?? "", !i), "Cell")}</w:tc>`).join("")}</w:tr>`).join("")}</w:tbl>${p("", "", `<w:spacing w:after="60"/>`)}`;
 }
 const cells = (l: string) => l.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
@@ -37,7 +42,8 @@ function body(md: string, nums: { n: number }): string {
     const h = /^(#{1,6})\s+(.*)$/.exec(t); if (h) { flush(); out.push(p(runs(h[2].replace(/\*\*/g, "")), h[1].length > 3 ? "Heading3" : "Heading2")); continue; }
     const li = /^[-*•]\s+(.*)$/.exec(t); if (li) { flush(); out.push(p(runs(li[1]), "Listed", `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>`)); continue; }
     const n = /^\d+[.)]\s+(.*)$/.exec(t); if (n) { flush(); if (!num) num = ++nums.n; out.push(p(runs(n[1]), "Listed", `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${num}"/></w:numPr>`)); continue; }
-    para.push(t);
+    // a line of its own stays one, as on the page: an address, a date, a name to sign
+    flush(); para.push(t); flush();
   }
   flush();
   return out.join("");

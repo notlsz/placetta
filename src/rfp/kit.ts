@@ -84,8 +84,8 @@ export const factsIn = (s: string): number[] => [...s.matchAll(FACT)].flatMap(m 
 /** The draft as the buyer reads it: no marks. */
 export const clean = (body: string) => body.replace(FACT, "").replace(/[ \t]+([.,;])/g, "$1");
 export const words = (s: string) => (clean(s).replace(NEED, " ").match(/[\p{L}\p{N}][\p{L}\p{N}'’.,%$/-]*/gu) ?? []).length;
-/** Words on one page of a proposal (11 point, single spaced, with headings and a table now and then). */
-export const PAGE_WORDS = 430;
+/** Words on one page of a proposal (11 point, single spaced, with headings and tables: a 4,500 word draft took 12.5 pages). */
+export const PAGE_WORDS = 360;
 
 /** The draft's sentences, each with the marks that belong to it. A table's row is one sentence. */
 export function claims(body: string): string[] {
