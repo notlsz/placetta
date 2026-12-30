@@ -154,4 +154,4 @@ html.hv body .ys-5k.btn{grid-area:b;height:54px;padding:0 26px;border-radius:13p
 
 /* the end of the page is one night: the stage, the sign, the street. Each lies a point over the one before it: where two dark grounds only meet, a
    screen of two and a half dots to the point lets a hair of the white page through between them (docs/LESSONS.md, 2026-12-27) */
-main>#someday+#night.sg{margin-top:-1px}main>#night.sg+#close.nt{margin-top:-1px!important}
+main>#someday+#night.sg{margin-top:-1px!important}main>#night.sg+#close.nt{margin-top:-1px!important}
