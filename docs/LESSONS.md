@@ -17766,3 +17766,17 @@ next: some rows came twice, and as many never came.
 **The fix.** The four are one size, as large as the widest word lets them be, and where a word is too long for that, the one who wrote it says where it breaks: a soft hyphen in `scripts/i18n-own` ("Myndig­het"). Checked in sixteen languages at six widths with the words the site shows.
 
 **Rule.** A label in a fixed column is tested with the longest single word of the thirty-three languages, not with a longer sentence.
+
+## 2026-12-29: the inspector phone's second voice was still forty-five (live for two days, asked for again by the founder)
+
+**What happened.** "Make the inspector sound more like a 20 year old college student, young, lively, smart. Not a old lady." The answer of December 27 went live, and the founder asked for the same thing again in the same words.
+
+**Why.** It was called young because its pitch was (254 Hz) and because the word "husky" had been taken out. Nothing said how old it sounded. Held against voices made on purpose at 70, 45, 20 and 10, by the print the model itself takes of a
+speaker, it stood with the forty-fives: dark, soft and slow. Then the pitch shifter that put its lines at one height made each of them rougher.
+
+**The fix.** A brighter, quicker voice, chosen by that same print, every line recorded again from ten seconds of her own steadiest ones, and nothing done to the sound but a cut and a hair of tape speed (`scripts/voice/README.md`).
+
+**Rules.**
+- "Is it young?" is a comparison. Make the thing it must not be (forty-five, seventy, a child) and see which one it is nearest to.
+- Something asked for twice in the same words was not delivered the first time. Start from why the first answer was believed.
+- What is repaired in the mix is recorded again instead: a tool that pulls a voice apart leaves its marks on it.
