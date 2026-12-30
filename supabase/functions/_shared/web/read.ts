@@ -256,19 +256,20 @@ type Word = { t: string; at: string; cjk: boolean; parts: string[]; own: boolean
 /** One thing looked for: its spellings, sorted by how a line is asked for them. Hundreds of single words are looked up
  *  by the line's own words, not one after another through the line: a site's 300,000-letter page took a third of a second
  *  of the server's two (docs/LESSONS.md, 2026-12-23). */
-type Group = { name: string; idea: string | null; whole: Set<string>; stems: Set<string>; stemMin: number; stemMax: number; phrases: Word[]; cjk: Word[] };
+type Group = { name: string; /** the words as they were asked, ready to be compared */ own: string[]; idea: string | null; whole: Set<string>; stems: Set<string>; stemMin: number; stemMax: number; phrases: Word[]; cjk: Word[] };
 const readyWords = new Map<string, Word[]>();
 const ready = (t: string, own: boolean): Word => { const p = plain(t), cjk = CJK.test(p), w = cjk ? p.replace(/\s+/g, "") : p; return { t: w, at: ` ${w} `, cjk, parts: p.split(" "), own }; };
 /** a word of six letters or more is also found with another ending: license, licenses; стоимость, стоимости */
 const stemOf = (w: string) => (w.length >= 6 ? w.slice(0, Math.max(5, w.length - 2)) : "");
-/** What to look for: each thing asked, with every spelling of the idea it names (words.ts). */
+/** What to look for: each thing asked, with every spelling of the idea it names (words.ts). One asked with a | in it is one
+ *  thing said in several ways ("China|Chinese|中国"), and goes by the first. */
 export function groupsOf(find: string[]): Group[] {
   return [...new Set(find.map((f) => String(f ?? "").trim()).filter(Boolean))].slice(0, 16).flatMap((f) => {
     if (!plain(f)) return [];
-    const idea = ideaOf(f);
+    const mine = f.split("|").map((x) => x.trim()).filter((x) => plain(x)), idea = ideaOf(mine[0]);
     if (idea && !readyWords.has(idea)) readyWords.set(idea, IDEAS[idea].map((w) => ready(w, false)).filter((w) => w.t));
-    const words = [ready(f, true), ...(idea ? readyWords.get(idea)! : [])], single = words.filter((w) => !w.cjk && w.parts.length === 1).map((w) => w.t), stems = new Set(single.map(stemOf).filter(Boolean)), size = [...stems].map((x) => x.length);
-    return [{ name: f, idea, whole: new Set(single), stems, stemMin: Math.min(99, ...size), stemMax: Math.max(0, ...size), phrases: words.filter((w) => !w.cjk && w.parts.length > 1), cjk: words.filter((w) => w.cjk && w.t.length >= 2) }];
+    const words = [...mine.map((x) => ready(x, true)), ...(idea ? readyWords.get(idea)! : [])], single = words.filter((w) => !w.cjk && w.parts.length === 1).map((w) => w.t), stems = new Set(single.map(stemOf).filter(Boolean)), size = [...stems].map((x) => x.length);
+    return [{ name: mine[0], own: mine.map(plain), idea, whole: new Set(single), stems, stemMin: Math.min(99, ...size), stemMax: Math.max(0, ...size), phrases: words.filter((w) => !w.cjk && w.parts.length > 1), cjk: words.filter((w) => w.cjk && w.t.length >= 2) }];
   });
 }
 /** A line made ready to be asked: its words with a space around each, the same without spaces for scripts that use none,
@@ -302,7 +303,7 @@ export function passages(text: string, find: string[], n = 6, max = 700): Passag
   const groups = groupsOf(find);
   if (!groups.length) return [];
   const lines = text.split("\n"), out: (Passage & { at: number; to: number })[] = [];
-  const own = groups.map((g) => plain(g.name)).filter(Boolean);
+  const own = groups.flatMap((g) => g.own);
   let head = "", headScore = 0, headAbout: string[] = [];
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i], isHead = l.startsWith("## "), it = said(l);

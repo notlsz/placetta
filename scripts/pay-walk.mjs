@@ -4,11 +4,11 @@
    the way Stripe does and sends signed webhooks (scripts/e2e/stripe.ts). No money, no account anywhere.
 
    What it holds:
-     from the homepage's plan to Stripe is three screens; the pay page shows their own store; a press before the renewal
+     from the homepage to Stripe is four screens, the free plan's own page among them; the pay page shows their own store; a press before the renewal
      box is ticked says so at the box and goes on once it is; the price at Stripe is src/pricing.ts's and the terms are
      kept with the payment; after paying, a password opens a workspace with the store in it and the plan on;
      in Chinese too, by the month, for two stores; paid from the app's own pay screen; by a wallet on the page itself;
-     from a guide in one press; an address mistyped at Stripe is put right before an account is made on it; someone who has
+     what they typed on the plan's own forms is in the account, when they asked for Odelia there; from a guide in one press; an address mistyped at Stripe is put right before an account is made on it; someone who has
      paid is never held at early access;
      leaving Stripe keeps what was chosen; a webhook that never came, a bank that sends the money later and a Stripe that
      doesn't answer each end well; a paid link opens one workspace, once; an account that already exists gets the plan
@@ -59,11 +59,11 @@ const appear = (p, sel, ms = 20000) => p.locator(sel).first().waitFor({ timeout:
 const V = "[data-start]:visible ", BAR = "[data-block]:not([hidden]) .st-bar.on";   // the page holds both languages; the one on the screen
 const session = p => p.evaluate(() => { const k = Object.keys(localStorage).find(x => /-auth-token$/.test(x)); return k ? JSON.parse(localStorage.getItem(k)) : null; });
 const last = async () => (await stripe()).sessions.at(-1);
-/** The homepage's plan, then its first button: the pay page with their store on it. */
+/** The homepage's line opens the free plan's own page (/plan); its first button is the pay page with their store on it. */
 async function fromHome(p, say, lang = "en") {
   await p.goto(base + (lang === "zh" ? "/zh" : "/")); await p.locator("#st-hero").fill(say); await p.locator("#st-hero").press("Enter");
-  if (!(await appear(p, ".mn-go"))) return false;
-  await p.locator(".mn-go").click(); await p.waitForURL(/\/start/); return appear(p, V + ".st-row");
+  if (!(await appear(p, ".pn-i"))) return false;
+  await p.locator(".pn-offer [data-hire]").click(); await p.waitForURL(/\/start/); return appear(p, V + ".st-row");
 }
 /** Tick the terms and press Pay: Stripe's page. */
 async function toStripe(p) { await p.locator(V + "[data-tick]").check(); await p.locator(V + "[data-go]").click(); return p.waitForURL(/\/stripe\//, { timeout: 25000 }).then(() => true, () => false); }
@@ -89,7 +89,7 @@ const WALKS = {
     const { p, end } = await person(), mail = "stranger@goldenox.example";
     ok("stranger: the homepage's plan offers to have it done, and the pay page shows that store", await fromHome(p, "Milk tea shop in Los Angeles"), (await text(p)).slice(0, 200));
     ok("stranger: the headline is their store's", /Your milk tea shop, open in Los Angeles\./.test(await p.locator(V + "h1").innerText()), await p.locator(V + "h1").innerText());
-    ok("stranger: the price, what's due and the license fee are beside the button", /\$149/.test(await p.locator(V + "[data-pay]").innerText()) && /Due today\s*\$1,788/.test(await p.locator(V + "[data-pay]").innerText()) && /Plus each new license, from \$149/.test(await p.locator(V + "[data-pay]").innerText()));
+    ok("stranger: the price, what's due and the license fee are beside the button", /\$149/.test(await p.locator(V + "[data-pay]").innerText()) && await p.locator(V + "input[value=month]").isChecked() && /Due today\s*\$179/.test(await p.locator(V + "[data-pay]").innerText()) && /Plus each new license, from \$149/.test(await p.locator(V + "[data-pay]").innerText()));
     ok("stranger: on a phone, the price and Pay are at the thumb before any scroll", await p.locator(BAR).isVisible()); await shot(p, "1-start");
     const before = (await stripe()).sessions.length;
     await p.locator(BAR + " [data-bar-go]").click(); await p.waitForTimeout(400);
@@ -97,13 +97,13 @@ const WALKS = {
     await p.locator(V + "[data-tick]").check();
     ok("stranger: ticking it goes straight to Stripe", await p.waitForURL(/\/stripe\//, { timeout: 25000 }).then(() => true, () => false));
     const seen = [...new Set(p.screens.map(x => x.replace(/^\/stripe\/.*/, "Stripe").replace(/^about:blank$/, "")).filter(x => x && x !== "blank"))];
-    ok(`stranger: from the homepage to Stripe is three screens (${seen.join(", ")})`, seen.length <= 3, seen.join());
+    ok(`stranger: from the homepage to Stripe is four screens (${seen.join(", ")})`, seen.length <= 4, seen.join());
     const s = await last(), li = Object.values(s.line_items ?? {});
     const asked = (await stripe()).asked.filter(x => x.path === "checkout/sessions" && x.method === "POST").at(-1).body;
-    ok("stranger: Stripe is asked for one store at the approved yearly price", Object.values(asked.line_items).map(x => `${x.price} ${x.quantity}`).join() === "price_plan 1" && asked.mode === "subscription", JSON.stringify(asked.line_items) + li.length);
+    ok("stranger: Stripe is asked for one store at the approved monthly price", Object.values(asked.line_items).map(x => `${x.price} ${x.quantity}`).join() === "price_planMonthly 1" && asked.mode === "subscription", JSON.stringify(asked.line_items) + li.length);
     ok("stranger: Stripe's page carries Placetta's name, whatever the account behind it is called", asked.branding_settings?.display_name === "Placetta", JSON.stringify(asked.branding_settings));
-    ok("stranger: the renewal terms and when they were agreed to are kept with the payment", /Renews every year/.test(s.metadata.renewal_terms) && Math.abs(Date.now() - Date.parse(s.metadata.renewal_consent)) < 120000, JSON.stringify(s.metadata));
-    ok("stranger: Stripe's own page says the price of one store first", /\$149 a store a month, billed yearly/.test(await p.locator("#msg").innerText()), await p.locator("#msg").innerText());
+    ok("stranger: the renewal terms and when they were agreed to are kept with the payment", /Renews every month/.test(s.metadata.renewal_terms) && Math.abs(Date.now() - Date.parse(s.metadata.renewal_consent)) < 120000, JSON.stringify(s.metadata));
+    ok("stranger: Stripe's own page says the price of one store first", /\$179 a store/.test(await p.locator("#msg").innerText()), await p.locator("#msg").innerText());
     await payAt(p, mail);
     ok("stranger: after paying, the app knows who they are and what they're opening", await appear(p, "#gate-pw", 25000) && (await text(p)).includes(mail) && /Milk tea shop in Los Angeles, CA/.test(await text(p)), (await text(p)).slice(0, 400));
     ok("stranger: the payment's key is off the address", !/paid=|cs_/.test(p.url()), p.url());
@@ -113,7 +113,7 @@ const WALKS = {
     const t = Date.now(); await p.locator("#gate-agree").check();
     ok("stranger: ticking them opens the workspace", await inside(p), (await text(p)).slice(0, 400)); console.log(`      ${((Date.now() - t) / 1000).toFixed(1)} seconds from the last tick to the open workspace`); await p.waitForTimeout(700); await shot(p, "4-workspace");
     const [w, more] = await owned(mail);
-    ok("stranger: one workspace, named for the store, with the plan on", w && !more && w.paid === true && w.plan === "store" && w.status === "active" && /milk tea/i.test(w.name), JSON.stringify([w, more]));
+    ok("stranger: one workspace, named for the store, with the plan on", w && !more && w.paid === true && w.plan === "store_monthly" && w.status === "active" && /milk tea/i.test(w.name), JSON.stringify([w, more]));
     ok("stranger: the agreement to the Terms and the Filing Authorization are recorded", (await db(`select count(*)::int n from public.terms_acceptances where workspace_id = '${w.id}'`))[0].n >= 1 && !!(await db(`select state->'meta'->>'authorizedAt' a, authorized_at from public.workspaces where id = '${w.id}'`))[0].authorized_at);
     const got = (await ask("/mail")).filter(m => m.to.includes(mail));
     ok("stranger: one email came, with the way in and how to stop", got.filter(m => /store plan is paid/.test(m.subject)).length === 1 && /\/app\/\?paid=cs_/.test(got[0].text) && /Settings, Billing/.test(got[0].text), JSON.stringify(got.map(m => m.subject)));
@@ -122,16 +122,16 @@ const WALKS = {
     await p.goto(base + "/start"); ok("stranger: the pay page is there for a next store", await appear(p, V + "[data-go]"));
     await end("stranger"); return { link: /http\S+\/app\/\?paid=\S+/.exec(got[0].text)[0] };
   },
-  async chinese() {   // on a laptop, in Chinese: a town the reader didn't know until 2026-12-24, two stores, by the month
+  async chinese() {   // on a laptop, in Chinese: a town the reader didn't know until 2026-12-24, two stores, by the year
     const { p, end } = await person({ lang: "zh", width: 1280 }), mail = "li@harborcafe.example";
     ok("chinese: 泽西市 is read on the homepage and the pay page", await fromHome(p, "在泽西市开奶茶店", "zh") && /把奶茶店开到泽西市/.test(await p.locator(V + "h1").innerText()), (await text(p)).slice(0, 200));
-    await p.locator(V + "input[value=month]").check(); await p.locator(V + '[data-step="1"]').click();
-    ok("chinese: two stores by the month are $358 today, and the terms say so", (await p.locator(V + "[data-due]").innerText()) === "$358" && /2 家门店：每月 358 美元/.test(await p.locator(V + "[data-terms]").innerText()), await p.locator(V + "[data-pay]").innerText()); await shot(p, "5-chinese");
+    await p.locator(V + "input[value=year]").check(); await p.locator(V + '[data-step="1"]').click();
+    ok("chinese: two stores by the year are $3,576 today, and the terms say so", (await p.locator(V + "[data-due]").innerText()) === "$3,576" && /2 家门店：每年 3,576 美元/.test(await p.locator(V + "[data-terms]").innerText()), await p.locator(V + "[data-pay]").innerText()); await shot(p, "5-chinese");
     ok("chinese: to Stripe", await toStripe(p)); const s = await last();
-    ok("chinese: Stripe is asked for two, in Chinese", s.metadata.stores === "2" && s.metadata.interval === "month" && s.metadata.lang === "zh" && (await p.locator("#qty").innerText()) === "2" && /每家门店每月 179 美元/.test(await p.locator("#msg").innerText()), JSON.stringify(s.metadata));
+    ok("chinese: Stripe is asked for two, in Chinese", s.metadata.stores === "2" && s.metadata.interval === "year" && s.metadata.lang === "zh" && (await p.locator("#qty").innerText()) === "2" && /每家门店每月 149 美元/.test(await p.locator("#msg").innerText()), JSON.stringify(s.metadata));
     await payAt(p, mail); ok("chinese: a password opens the workspace", await setPassword(p), (await text(p)).slice(0, 400));
     const [w] = await owned(mail);
-    ok("chinese: it's named for the shop, in Jersey City, with both stores paid", w?.paid === true && w.plan === "store_monthly" && w.bought === 2 && /奶茶店/.test(w.name) && !/市奶茶店$/.test(w.name.replace("泽西市", "")), JSON.stringify(w));
+    ok("chinese: it's named for the shop, in Jersey City, with both stores paid", w?.paid === true && w.plan === "store" && w.bought === 2 && /奶茶店/.test(w.name) && !/市奶茶店$/.test(w.name.replace("泽西市", "")), JSON.stringify(w));
     ok("chinese: the email is in Chinese", /门店方案已付款/.test((await ask("/mail")).filter(m => m.to.includes(mail)).map(m => m.subject).join()));
     await p.waitForTimeout(1500); const sub = (await stripe()).subs.at(-1);
     ok("chinese: opening one store doesn't take the second off the plan", sub.items.data[0].quantity === 2, JSON.stringify(sub.items.data[0].quantity)); await end("chinese");
@@ -173,15 +173,30 @@ const WALKS = {
     ok("a used link: can't put the plan on another workspace", c.status >= 400 && !(await owned(mail)).some(x => x.paid), JSON.stringify(c)); await end("a used link");
   },
   async guide() {   // from a guide, in one press; and an address mistyped on Stripe's page
-    const { p, end } = await person(); await p.goto(base + "/guides/san-jose/restaurant.html"); await p.locator(".promise a.btn").click();
-    ok("guide: one press on a guide opens that store's plan, with no account", await appear(p, "[data-plan-build=done]") && /licenses to open in San Jose, CA/.test(await text(p)) && !(await p.locator("#gate-email, #gate-pw").count()), (await text(p)).slice(0, 300));
-    await p.locator(".rd-name").fill("Harbor Bowl");   // what they call it, typed on the sign over the plan (src/road/Ahead.tsx)
-    await p.locator("[data-plan-start]").click(); await p.waitForURL(/\/start/); ok("guide: and its button opens the pay page on that store", await appear(p, V + ".st-row") && /Your restaurant, open in San Jose/.test(await p.locator(V + "h1").innerText()), await p.locator(V + "h1").innerText());
+    const { p, end } = await person(); await p.goto(base + "/guides/san-jose/restaurant.html"); await p.locator(".promise a[data-track=hero_plan]").click();
+    ok("guide: one press on a guide opens that store's plan, with no account", await appear(p, ".pn-i") && /\/plan\?kind=restaurant&city=san-jose$/.test(p.url()) && !(await p.locator("#gate-email, #gate-pw, input[type=email]").count()), p.url());
+    await p.locator("[data-name]").fill("Harbor Bowl");   // what they call it, typed on the sign over the plan (src/site/plan.ts)
+    await p.locator(".pn-offer [data-hire]").click(); await p.waitForURL(/\/start/); ok("guide: and its button opens the pay page on that store, by the name they gave it", await appear(p, V + ".st-row") && /^Harbor Bowl, open in San Jose\.$/.test(await p.locator(V + "h1").innerText()), await p.locator(V + "h1").innerText());
     ok("guide: to Stripe", await toStripe(p)); await payAt(p, "jane.typo@gmail.con");
     ok("guide: back from Stripe, the mistyped address is asked about before an account is made on it", await appear(p, "#gate-pw", 25000) && /Did you mean jane\.typo@gmail\.com/.test(await text(p)), (await text(p)).slice(0, 400)); await shot(p, "15-mistyped");
     await p.locator(".email-fix button").click(); ok("guide: one tap, a password, and the workspace opens on the right one", await setPassword(p) && (await owned("jane.typo@gmail.com"))[0]?.paid === true && !(await owned("jane.typo@gmail.con")).length, (await text(p)).slice(0, 300));
     ok("guide: and the workspace has the name they put on the sign, not one made from their words", (await owned("jane.typo@gmail.com"))[0]?.name === "Harbor Bowl", JSON.stringify(await owned("jane.typo@gmail.com")));
     ok("guide: Stripe is told the right one too, so the receipts and renewal notices arrive", (await stripe()).asked.some(x => x.method === "POST" && /^customers\//.test(x.path) && x.body.email === "jane.typo@gmail.com")); await end("guide");
+  },
+  async typed() {   // they filled in the plan's own forms, free, and asked Odelia to take it from there: nobody asks them twice
+    const { p, end } = await person(), mail = "typed.once@goldenox.example", SAY = { made: "no", legal: "Lucky Leaf Tea", brand: "Lucky Leaf", who: "Mei Chen", street: "417 Juniper St", unit: "8", zip: "90012", phone: "2135550142", email: "mei@luckyleaf.example", from: "10:00", to: "21:00", space: "new", sqft: "1200", seats: "20", people: "6", owners: "1", abroad: "no", run: "owners", hs: "22 Oak Ave", hc: "Pasadena, CA 91101", agent: "owner" };
+    await p.goto(base + "/plan?kind=milk-tea-shop&city=los-angeles&forms=1"); await appear(p, ".dk .dk-form");
+    for (let i = 0; i < 12 && !(await p.locator(".dk[data-view=end]").count()); i++) {
+      for (const done = new Set(); ;) { const k = await p.evaluate(d => [...document.querySelectorAll(".dk-form [data-k]")].map(e => e.dataset.k).find(x => !d.includes(x)), [...done]); if (!k) break; done.add(k); const v = SAY[k], el = p.locator(`.dk-form [data-k="${k}"]`); if (v) await ((await el.evaluate(e => e.tagName)) === "DIV" ? el.locator(`[data-v="${v}"]`).click() : el.fill(v)); }
+      await p.locator(".dk-next").click(); await p.waitForTimeout(80);
+    }
+    await appear(p, ".dk-end [data-go]"); ok("typed: the button that hands them over says what goes with it", /She takes these answers/.test(await p.locator(".dk-say").innerText()) && !(await p.evaluate(() => localStorage.getItem("placetta-handoff"))), await p.locator(".dk-say").innerText());
+    await p.locator(".dk-end [data-go]").click(); await p.waitForURL(/\/start/); ok("typed: the pay page has their store, by the name on its sign", await appear(p, V + ".st-row") && /^Lucky Leaf, open in Los Angeles\.$/.test(await p.locator(V + "h1").innerText()) && !/Mei|Juniper/.test(p.url()), await p.locator(V + "h1").innerText());
+    await toStripe(p); await payAt(p, mail); ok("typed: paid, and in", await setPassword(p) && (await owned(mail))[0]?.paid === true, (await text(p)).slice(0, 300));
+    const w = (await db(`select w.state from auth.users u join public.workspace_members m on m.user_id = u.id join public.workspaces w on w.id = m.workspace_id where u.email = '${mail}'`))[0]?.state ?? {}, fact = re => (w.facts ?? []).find(f => re.test(f.label.en))?.value.en, on = id => (w.apps ?? []).find(a => a.official === id)?.fields?.map(f => f.value).join(" | ") ?? "";
+    ok("typed: the company, its owner, the address, the phone and the hours are the account's from the start", fact(/^Planned company name$/) === "Lucky Leaf Tea LLC" && fact(/^Owner$/) === "Mei Chen" && fact(/^Storefront$/) === "417 Juniper St, Suite 8, Los Angeles, CA 90012" && fact(/^Business phone$/) === "(213) 555-0142" && /10:00 AM to 9:00 PM/.test(fact(/^Hours$/) ?? "") && fact(/^Floor area$/) === "1200 sq ft", JSON.stringify((w.facts ?? []).map(f => [f.label.en, f.value.en])));
+    // (the EIN form takes the company's name once the state has formed it; the paper that forms it has it now)
+    ok("typed: and on the forms already", ["Lucky Leaf Tea LLC", "Mei Chen", "417 Juniper St, Suite 8"].every(x => on("ca-llc-1").includes(x)) && ["Mei Chen", "417 Juniper St, Suite 8", "Los Angeles County, CA"].every(x => on("irs-ss4").includes(x)), `${on("ca-llc-1")} // ${on("irs-ss4")}`); ok("typed: what waited in the browser is gone", !(await p.evaluate(() => localStorage.getItem("placetta-handoff")))); await shot(p, "16-typed-once"); await end("typed once");
   },
   async held() {   // early access is on: whoever hasn't paid waits, and whoever has doesn't
     await db("update public.app_settings set early_access = true where id returning 1");
@@ -239,14 +254,14 @@ const WALKS = {
   },
   async wallet() {   // Apple Pay, Google Pay or Link, on the page itself
     const { p, end } = await person({ wallet: true }); await fromHome(p, "Hair salon in San Diego"); await p.waitForTimeout(900);
-    ok("wallet: not offered before the terms are ticked", !(await p.locator("#wallet").count())); await p.locator(V + "[data-tick]").check();
+    ok("wallet: not offered before the terms are ticked", !(await p.locator("#wallet").count())); await p.locator(V + "input[value=year]").check(); await p.locator(V + "[data-tick]").check();
     ok("wallet: offered once they are, without moving the Pay button", await appear(p, V + "[data-wallets] #wallet") && await p.evaluate(() => { const r = [...document.querySelectorAll("[data-start]")].find(x => x.offsetParent); return r.querySelector("[data-go]").getBoundingClientRect().bottom <= r.querySelector("[data-wallets]").getBoundingClientRect().top; })); await shot(p, "10-wallet");
     await p.locator("#wallet").click(); await p.waitForURL(/\/app\//); ok("wallet: one tap pays, and a password opens the workspace", await setPassword(p) && (await owned("wallet@example.com"))[0]?.paid === true, (await text(p)).slice(0, 300));
     ok("wallet: the same price and terms as the button's", (await last()).metadata.via === "express" && /Renews every year/.test((await last()).metadata.renewal_terms)); await end("wallet");
   },
   async inapp() {   // the app's own pay screen, reached through the free plan, on a phone; left open for hours
     const { p, end } = await person(), mail = "free.first@goldenox.example"; await p.clock.install(); p.fake = true; await onboardFree(p, mail);
-    ok("in the app: the price and Start are on the first screen", await p.locator(".pay-bar").isVisible() && /\$149 a store a month/.test(await p.locator(".pay-bar").innerText()), (await text(p)).slice(0, 200)); await shot(p, "11-app-pay");
+    ok("in the app: the price and Start are on the first screen, on Monthly as on the website", await p.locator(".pay-bar").isVisible() && /\$179 a store a month/.test(await p.locator(".pay-bar").innerText()), (await text(p)).slice(0, 200)); await shot(p, "11-app-pay");
     const before = (await stripe()).sessions.length; await p.locator("[data-pay-bar]").click(); await p.clock.runFor(1200); await p.locator("[data-pay-start]").click();
     ok("in the app: Start before the box is ticked says so at the box and sends nothing", await appear(p, "#pay-ask", 4000) && (await stripe()).sessions.length === before); await shot(p, "12-app-tick");
     await p.clock.fastForward("02:30:00"); await p.locator(".pay-agree input").check();
@@ -261,11 +276,11 @@ const WALKS = {
     ok("the page: at ten stores every new license is included", /Every new license is included\./.test(await p.locator(V + "[data-plus]").innerText()));
     for (let i = 0; i < 45; i++) await p.locator(V + '[data-step="1"]').click({ force: true }).catch(() => {});
     ok(`the page: stops at ${MAX} stores, as the server does`, (await p.locator(V + "[data-stores]").innerText()) === String(MAX) && new RegExp(`MAX_STORES = ${MAX};`).test(readFileSync(join(ROOT, "supabase/functions/buy/logic.ts"), "utf8")));
-    // the same line is written on the homepage (for the plan by email) and here (for the payment)
+    // the same line goes with a plan kept for later (/plan's own form) and with the payment
     for (const [say, want] of [["milk tea shop in tampa", "milk tea shop in tampa, FL"], ["Milk tea shop in Los Angeles, CA 90012, 20 seats", "Milk tea shop in Los Angeles, CA 90012, 20 seats"], ["boba in nyc", "Milk tea shop in New York City, NY"], ["Restaurant in Toronto", "Restaurant in Toronto, Canada"]]) {
-      await p.goto(base + "/"); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.locator("#st-hero").fill(say); await p.locator("#st-hero").press("Enter"); await appear(p, ".mn-go");
-      await p.fill("#mnIn", "line@goldenox.example"); await p.locator("#mnForm button[type=submit]").click(); await p.waitForFunction(() => localStorage.getItem("placetta-handoff")); const home = await p.evaluate(() => JSON.parse(localStorage.getItem("placetta-handoff")).line);
-      await p.evaluate(() => localStorage.clear()); await p.reload(); await p.locator("#st-hero").fill(say); await p.locator("#st-hero").press("Enter"); await appear(p, ".mn-go"); await p.locator(".mn-go").click(); await p.waitForURL(/\/start/); await appear(p, V + ".st-row"); await p.locator(V + "[data-tick]").check(); await p.locator(V + "[data-go]").click(); await p.waitForURL(/\/stripe\//); const paid = (await last()).metadata.line;
+      await p.goto(base + "/"); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.locator("#st-hero").fill(say); await p.locator("#st-hero").press("Enter"); await appear(p, ".pn-i");
+      await p.fill("[data-contact]", "line@goldenox.example"); await p.locator("[data-keep] button[type=submit]").click(); await p.waitForFunction(() => localStorage.getItem("placetta-handoff")); const home = await p.evaluate(() => JSON.parse(localStorage.getItem("placetta-handoff")).line);
+      await p.evaluate(() => localStorage.clear()); await p.goto(base + "/"); await p.locator("#st-hero").fill(say); await p.locator("#st-hero").press("Enter"); await appear(p, ".pn-i"); await p.locator(".pn-offer [data-hire]").click(); await p.waitForURL(/\/start/); await appear(p, V + ".st-row"); await p.locator(V + "[data-tick]").check(); await p.locator(V + "[data-go]").click(); await p.waitForURL(/\/stripe\//); const paid = (await last()).metadata.line;
       ok(`the page: "${say}" is kept as "${want}", on both`, home === want && paid === want, JSON.stringify({ home, paid }));
     }
     for (const [width, height] of [[375, 667], [768, 1024], [1280, 620], [1366, 657], [1440, 789], [1920, 950]]) {   // Pay is on the screen, or its bar is, wherever they are

@@ -108,8 +108,10 @@ plan sends the reader to the page.
   places with their province and population, 3,940 provinces and states, 3,143 US counties. `worldPlaces` asks it what
   the lists below leave open: a code at the end that is both a country's and a US state's ("Fes, MA", "Vientiane, LA",
   "Jaipur, RJ, IN"), a town and its state's code with no comma ("Shreveport LA"), a city with its province ("Nagpur,
-  Maharashtra") and a city of 900,000 or more named alone that no US place goes by ("Ulsan").
-  Verified: `npm run test:places`, 154 addresses. Not verified: the places' own steps (the plan holds the country's).
+  Maharashtra") and a city of 900,000 or more named alone that no US place goes by ("Ulsan"). Since 2026-12-27 a smaller
+  one too, when the place is that name and nothing more ("Rimini", "a guesthouse in Kumamoto", "Byron Bay"; `placeAbroadOnly`,
+  `KNOWN_ALONE`): the plan reads it as its own country's, and sign-up still asks which country.
+  Verified: `npm run test:places`, 195 addresses. Not verified: the places' own steps (the plan holds the country's).
 - `src/geo/allCountries.ts` `ABROAD_CITIES`: 261 capitals and big cities abroad that the registry's list of cities
   doesn't hold (Osaka, Busan, New Delhi, 新北市, Medellín, Accra, Reykjavik, Ulaanbaatar, Bamako, Nuuk and the rest, in
   155 countries, by 458 names in English and Chinese) place a text in their country and are the city sign-up keeps.
@@ -140,6 +142,15 @@ plan sends the reader to the page.
   is Los Angeles ("Hollywood, LA", "Santa Monica, LA"), and so is "LA", "L.A." or "DTLA" said alone; after any other
   place, and after one Louisiana has too (Arcadia, Westlake, Venice), it is Louisiana, unless a California ZIP follows.
   Every reader calls it first. Verified for every name on both lists (`test:lessons`).
+  A Los Angeles neighbourhood that no other California town shares a name with is Los Angeles before the state too ("Van
+  Nuys, CA", "San Pedro, CA"), and Queens's postal names are New York City ("Maspeth, NY", "Ozone Park, NY":
+  `NYC_HOOD`, `src/forms/registry.ts`). Brentwood, Fairfax, Bellerose and New Hyde Park are elsewhere as well, so only a
+  ZIP makes them the city's. Verified for thirty-nine names and nine that only look like them (`test:desk`).
+- `src/plan/town.ts` `townOf`: the plan is for the town the store's address is in, whatever city the first line named: a
+  known town with its own government ("Alhambra" of a plan for Los Angeles), another state's, or a ZIP outside the city
+  it's mailed as (the Las Vegas Strip). A neighbourhood the tables don't know keeps the plan its city was given. The
+  address itself is read the ways people type it (`parseAddress`, `src/plan/prefill.ts`). Verified for eight moves, given
+  at sign-up and four ways after it (`test:desk`).
 - `src/plan/line.ts` `farPlace`, `farIn`: sign-up reads a place with the plan engine's own reader, so what starts an
   account is what the plan is made for. A cuisine is not a place ("Thai restaurant", 韩国料理店).
 - `src/plan/line.ts` `stated`, `farIn`, `businessOf`, and `countryInOtherWords` (src/geo/allCountries.ts): a first line
@@ -193,6 +204,10 @@ plan sends the reader to the page.
 - `src/visas/index.ts` `openCase`, `src/licenses/research.ts` `licenseResearchCase`: the job for a country or a
   licence not verified. Its first steps are the reading; what she reads she saves (`skill_save`, kind license), and
   the tools return it the next time.
+
+- `src/site/where.ts` (2026-12-26): the first box on the website reads a town, a business and a name in the visitor's own browser, from a
+  list of its own made out of the database (docs/PLACES.md). It says a place and hands the line on; every step and every count is still
+  the app's or the free lists'. A place it reads and the app doesn't is a failure of `npm run test:where`: change the two together.
 
 ## What it does not do
 

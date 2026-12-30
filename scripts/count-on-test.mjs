@@ -275,8 +275,9 @@ try {
     await p.route(/\/fonts\/(?:fonts-zh-web\.css|files\/|hero\/)/, async r => { if (/fonts-zh-web\.css/.test(r.request().url())) slices++; await new Promise(go => setTimeout(go, late)); await r.continue().catch(() => {}); });
     await p.goto(BASE + "/customers", { waitUntil: "networkidle" });
     await p.waitForFunction(() => document.getElementById("band")?.getAttribute("data-ready") === "1", null, { timeout: 10000 }).catch(() => {});
-    await p.waitForTimeout(300);
-    const fin = await at(p, null);
+    // the page measures again when a face lands (site/count-on.js, "loadingdone"); on a busy machine that took longer than the
+    // 300 ms this once waited (2026-12-25). It is given 3 s to be right, and wrong after that is wrong
+    let fin = null; for (let t = 0; t < 12; t++) { await p.waitForTimeout(250); fin = await at(p, null); if (t && Math.abs(fin.baseline - fin.seam) <= 1) break; }
     check(Math.abs(fin.baseline - fin.seam) <= 1, `375 zh, no Chinese font on the device, fonts ${late} ms late: the seam is on the name's baseline`, `${fin.baseline} vs ${fin.seam}`);
     if (late === 0 && env) check(slices > 0, "375 zh, no Chinese font on the device: the page asks for the slices' sheet (the fonts really are hidden)", `${slices} requests`);
     await ctx.close();

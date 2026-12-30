@@ -5,24 +5,28 @@
    topic (8). Plus a page per official form,
    a page per question and the hub. Each page ends in the same conversion: the plan for your exact address.
    Run: npm run guides (output is committed; Vite copies site/ into dist/). */
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { datedPage, fmtDay, fmtWorld, seenDay } from "./guides-day.mts";
 import { execFileSync } from "node:child_process";
 import { CITIES, COUNTRIES } from "../src/forms/world.ts";
 import { COUNTIES } from "../src/forms/usplace.ts";
 import { anyCountry } from "../src/geo/allCountries.ts";
-import { FORMS, METHOD, formById, formsFor, placesOf, type Needs, type OfficialForm, type Segment } from "../src/forms/registry.ts";
+import { FORMS, METHOD, appliesAt, formById, formsFor, placesOf, type Needs, type OfficialForm, type Segment } from "../src/forms/registry.ts";
 import { kindFactsAt, type KindFact, type StoreKind } from "../src/forms/kinds.ts";
 import { proofCurrent } from "../src/plan/ask.ts";
-import { fixedFoodStep } from "../src/plan/preview.ts";
+import { AFTER_OPENING, fixedFoodStep } from "../src/plan/preview.ts";
 import { parsePlace, SELLS } from "../src/plan/line.ts";
 import { ASSEMBLY_AT } from "../src/plan/seats.ts";
+import { feeSays, ITS_PAGE, NO_FILING, NONE_LISTED, VARIES } from "../src/forms/fees.ts";
 import { B } from "../src/bi.ts";
 import { ANSWERS } from "./guides-answers.mts";
 import { WORLD_AGENCY, WORLD_FORMS, WORLD_LANGS, WORLD_TOPICS, worldHub, worldOf, worldPath, type WL, type WorldOffer } from "./guides-world.mts";
 // the site's address and the company entity: one place for every canonical, sitemap and JSON-LD (scripts/seo/config.mjs)
 import { BAIDU_META, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, websiteLd } from "./seo/config.mjs";
-import { hantAlternates, hantData, hantPath } from "./hant.mjs";
+import { hantAlternates, hantData, hantPath, toHant } from "./hant.mjs";
+import { buildOnce } from "./once/build.ts";
+import { onPage, onSheet, twinOf } from "./once/plan-forms.ts";
 // what a page may offer its reader (one filing at its published price, a visa, or nothing) and when a licence falls due
 import { DUE, RENEWAL_USD, daysTo, dueOf, offerOf, type Offer } from "./guides-offer.mts";
 
@@ -206,7 +210,11 @@ const BRAND_INLINE = (priv.match(/<span class="wm">[\s\S]*?<\/svg><\/span>/) ?? 
 // they still take the text colour (2026-12-12).
 const WM_SVGS = [...BRAND_INLINE.matchAll(/<svg class="(wm-[a-z]+)" viewBox="([^"]+)"[^>]*>([\s\S]*?)<\/svg>/g)];
 const WORDMARK_SPRITE = `<svg xmlns="http://www.w3.org/2000/svg">${WM_SVGS.map(([, id, vb, body]) => `<symbol id="${id}" viewBox="${vb}">${body}</symbol>`).join("")}</svg>`;
-const BRAND = WM_SVGS.length ? `<span class="wm">${WM_SVGS.map(([, id, vb]) => `<svg class="${id}" viewBox="${vb}" aria-hidden="true"><use href="/guides/wordmark.svg#${id}"/></svg>`).join("")}</span>` : BRAND_INLINE;
+/* The window on the page starts at 0 0, whatever corner the drawing's own box starts at: a <symbol> is always laid at
+   0 0, so a window that started where the drawing does (42 -32) cut the logo's first bar off on 6,700 pages (the
+   founder's phone, 2026-12-25; docs/LESSONS.md). `npm run test:logos` measures every logo on every kind of page. */
+const boxOf = (vb: string) => { const [, , w, h] = vb.trim().split(/[\s,]+/).map(Number); return `0 0 ${w} ${h}`; };
+const BRAND = WM_SVGS.length ? `<span class="wm">${WM_SVGS.map(([, id, vb]) => `<svg class="${id}" viewBox="${boxOf(vb)}" aria-hidden="true"><use href="/guides/wordmark.svg#${id}"/></svg>`).join("")}</span>` : BRAND_INLINE;
 const FAVICON = (priv.match(/<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>/g) ?? []).join("\n");
 // self-hosted (npm run fonts): no request to Google Fonts, so no third party sees each visit
 const FONTS = "/fonts/fonts.css";
@@ -310,7 +318,7 @@ ${[crumbs, ...o.ld].map(ldTag).join("\n")}
     <a href="${base(l)}/" data-to="forms">${UI.forms[l]}</a>
   </nav>
   <a class="lang" href="${o.alt}" hreflang="${l === "zh" ? "en" : "zh-CN"}">${UI.other[l]}</a>${l === "zh" ? `<a class="lang" href="?script=hans" lang="zh-Hans" data-no-hant>简体</a><a class="lang" href="?script=hant" lang="zh-Hant" data-no-hant>繁體</a>` : `<a class="lang" href="${o.noindex ? o.alt + "?script=hant" : hantPath(o.alt)}" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>`}
-  ${o.ctx?.sale || o.ctx?.renewals ? `<a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="nav_cta">${UI.plan[l]}</a>` : `<a class="btn" href="/app/"${planAttr(l, o.ctx?.place, o.ctx?.biz)} data-track="nav_cta">${UI.plan[l]}</a>`}
+  ${o.ctx?.sale || o.ctx?.renewals ? `<a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="nav_cta">${UI.plan[l]}</a>` : `${planLink(l, "btn", "nav_cta", o.ctx?.place, o.ctx?.biz)}${UI.plan[l]}</a>`}
 </div></header>
 <main id="main">
 <nav class="crumbs wrap" aria-label="Breadcrumb"><ol>${o.crumbs.map(([n, p, to], i) => (i < o.crumbs.length - 1 ? `<li><a href="${p}"${to ? ` data-to="${to}"` : ""}>${esc(n)}</a></li>` : `<li aria-current="page">${esc(n)}</li>`)).join("")}</ol></nav>
@@ -318,7 +326,7 @@ ${o.body}
 <section class="wrap helpful" data-helpful hidden><p>${l === "zh" ? "这一页对您有帮助吗？" : "Was this page helpful?"}</p><button type="button" class="hbtn">${l === "zh" ? "有帮助" : "Yes, it helped"}</button><span class="hcount" aria-live="polite"></span></section>
 ${convert(l, o.ctx ?? {}, o.kind)}
 </main>
-${o.ctx?.sale ? saleLink(o.ctx.sale, l, "dock", "dock_sale") : o.ctx?.renewals ? `<a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${RENEW_CTA[l]}</a>` : `<a class="dock" href="/app/"${planAttr(l, o.ctx?.place, o.ctx?.biz)} data-track="dock_cta">${esc(cityName ? (l === "zh" ? `获取${cityName}的开店方案` : `Get my plan for ${cityName}`) : UI.plan[l])}</a>`}
+${o.ctx?.sale ? saleLink(o.ctx.sale, l, "dock", "dock_sale") : o.ctx?.renewals ? `<a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${RENEW_CTA[l]}</a>` : `${planLink(l, "dock", "dock_cta", o.ctx?.place, o.ctx?.biz)}${esc(cityName ? (l === "zh" ? `获取${cityName}的开店方案` : `Get my plan for ${cityName}`) : UI.plan[l])}</a>`}
 <footer class="foot"><div class="wrap">
   ${sponsors(l)}
   <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
@@ -361,7 +369,7 @@ const saleLink = (s: Sale, l: L, cls: string, track: string) => {
   return w.href ? `<a class="${cls}" href="${w.href}" data-track="${track}">${esc(w.btn)}</a>` : `<a class="${cls}" role="link" tabindex="0" data-to="get-plan" data-track="${track}">${esc(w.btn)}</a>`;
 };
 /** Under a form page's headline: the offer, the three promises that are true today, and the next renewal date when it's close. */
-function salePromise(s: Sale, l: L) {
+function salePromise(s: Sale, l: L, second = "") {
   const zh = l === "zh", f = s.forms[0], due = s.forms.length === 1 ? dueOf(f, TODAY) : null, first = renewFirst(s);
   const pts = first ? (zh ? ["经您批准后才收费", "未经您批准，绝不提交", "开始无需绑卡"] : ["Charged when you approve it", "Nothing filed without your approval", "No card needed to start"])
     : s.offer.kind === "visa"
@@ -370,7 +378,7 @@ function salePromise(s: Sale, l: L) {
   // the day is hidden by the page's script once it has passed (data-due), so a page built before it never misstates it
   const soon = due && s.offer.kind === "file" && daysTo(due.iso, TODAY) <= 130
     ? `<p class="due" data-due="${due.iso}">${zh ? `续期截止日期：<b>${fmtDay(due.iso, l)}</b>。${first ? `新办为 ${s.offer.usd} 美元，获批后收费。` : `快哉代办续期，${RENEWAL_USD} 美元。`}` : `Renewal due <b>${fmtDay(due.iso, l)}</b>. ${first ? `A new one is $${s.offer.usd}, charged when it's approved.` : `Placetta files the renewal for $${RENEWAL_USD}.`}`} <a href="${renewalsPath(l)}">${zh ? "查看全部续期日期" : "All renewal deadlines"}</a></p>` : "";
-  return `<section class="promise wrap">${saleLink(s, l, "btn big", "hero_sale")}
+  return `<section class="promise wrap">${saleLink(s, l, "btn big", "hero_sale")}${second}
 <ul class="pr-points">${pts.map(x => `<li>${x}</li>`).join("")}</ul>${soon}</section>`;
 }
 /** How it goes in, by the way the agency takes it. */
@@ -438,6 +446,26 @@ const appSays = (b: Biz) => APP_SAYS[b.slug] ?? b.name;
 /** On a button that opens the plan in one press (scripts/guides.js): where and what the page is about, as the app reads them. */
 const planAttr = (l: L, place?: Place, biz?: Biz) => ` data-plan="${esc(place ? appPlace(place) : "")}" data-sell="${esc(biz ? t(appSays(biz), l) : "")}"`;
 
+/** Where that button goes: the free plan's own page (/plan, scripts/seo/plan-page.mjs), on this business and this city. A
+ *  business with no list in that city opens it on the city, which offers the ones it has. Not followed: the page is one
+ *  page whatever its address asks for, and 5,000 guides would hand a crawler 2,598 copies of it. */
+const planHref = (l: L, place?: Place, biz?: Biz) => { const has = !!place && placesUsed.includes(place), kind = !!biz && (!has || guides.some(g => g.place === place && g.biz === biz)) && guides.some(g => g.biz === biz);
+  return `${l === "zh" ? "/zh" : ""}/plan?${[kind ? `kind=${biz!.slug}` : "", has ? `city=${place!.slug}` : "", "from=guide"].filter(Boolean).join("&amp;")}`; };
+const planLink = (l: L, cls: string, track: string, place?: Place, biz?: Biz) => `<a class="${cls}" href="${planHref(l, place, biz)}" rel="nofollow"${planAttr(l, place, biz)} data-track="${track}">`;
+
+/** Straight to the agencies' own forms, filled in there from one set of answers (src/site/desk.ts), when its list holds any. */
+const formsLink = (l: L, place: Place, biz: Biz | undefined, forms: OfficialForm[]) => { const n = biz && place.country === "US" ? new Set(forms.map(f => f.id).filter(onPage).map(twinOf)).size : 0;
+  return n ? `<a class="btn big ghost" href="${planHref(l, place, biz).replace("from=guide", "forms=1&amp;from=guide")}" rel="nofollow" data-track="hero_forms">${l === "zh" ? `免费填好其中 ${n} 份表格` : n === 1 ? "Fill in its form, free" : `Fill in its ${n} forms, free`}</a>` : ""; };
+
+/** A form on its own page that a plan of ours fills in: there, by itself, free (/plan?form=, src/site/plan.ts). A filing made on an agency's own
+ *  site gets its answers laid out to copy. "" when neither: none of our American plans has it. */
+const fillsIn = (f: OfficialForm): "form" | "sheet" | "" => ((usedBy.get(f.id) ?? []).some(g => g.place.country === "US") ? onPage(f.id) ? "form" : onSheet(f.id) ? "sheet" : "" : "");
+/** The form's own number, as people type it: "Form SS-4 (Rev. December 2025)" is Form SS-4, "Articles of Organization (Form LLC-5.5)" is Form LLC-5.5. */
+const codeOf = (s: string) => /^(?:CBP )?Form (?=[\w.-]*\d|NJ-REG)[A-Z0-9][\w.-]*/.exec(s)?.[0] ?? /\((Form [A-Z]+-?[\d.]+|[A-Z]{2,4}(?:-[A-Z]{2})?-\d[\w/-]*)\)/.exec(s)?.[1] ?? /^[A-Z]{2,4}(?: [A-Z]{2})?[ -]\d[\w-]*/.exec(s)?.[0] ?? "";
+const fillHref = (f: OfficialForm, l: L) => `${l === "zh" ? "/zh" : ""}/plan?form=${twinOf(f.id)}&amp;from=guide`;
+/** named: on a page that isn't the form's own, the button says which. */
+const fillLink = (f: OfficialForm, l: L, cls: string, named = false) => { const w = fillsIn(f), code = named ? codeOf(f.form) : ""; return w ? `<a class="${cls}" href="${fillHref(f, l)}" rel="nofollow" data-track="hero_fill">${w === "form" ? (code ? (l === "zh" ? `免费填写 ${code}` : `Fill in ${code} free`) : named ? (l === "zh" ? "免费填好表格" : "Fill in the form, free") : l === "zh" ? "自己填写，免费" : "Fill it in yourself, free") : l === "zh" ? "排好我的答案，免费" : "Get my answers ready, free"}</a>` : ""; };
+
 /** The one conversion on every page: the plan for your exact address, prefilled from the page; on a page about a filing
  *  Placetta sells, that filing (saleBox). */
 function convert(l: L, c: Ctx, kind = "") {
@@ -469,7 +497,18 @@ function convert(l: L, c: Ctx, kind = "") {
 }
 
 const money = (n: number, cur = "USD") => new Intl.NumberFormat("en-US", { style: "currency", currency: cur, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
-const fee = (f: OfficialForm, l: L) => (f.fee === null ? (l === "zh" ? "视情况而定" : "Varies") : f.fee === 0 ? (l === "zh" ? "免费" : "Free") : money(f.fee, f.currency ?? "USD"));
+/** What a fee column says: the amount, the range the form's own note gives, or in two words what sets it (src/forms/fees.ts). */
+const fee = (f: OfficialForm, l: L) => {
+  if (f.fee !== null) return f.fee === 0 ? (l === "zh" ? "免费" : "Free") : money(f.fee, f.currency ?? "USD");
+  const s = feeSays(f), m = (n: number) => money(n, f.currency ?? "USD"); if ("word" in s) return t(s.word, l);
+  const [lo, hi] = s.span; return hi === lo ? m(lo) : hi === undefined ? (l === "zh" ? `${m(lo)} 起` : `From ${m(lo)}`) : l === "zh" ? `${m(lo)} 至 ${m(hi)}` : `${m(lo)} to ${m(hi)}`;
+};
+/** An agency that names no fee, or a rule with nothing to file: neither free in so many words nor a fee that varies. */
+const noFee = (f: OfficialForm) => { const s = feeSays(f); return "word" in s && (s.word === NO_FILING || s.word === NONE_LISTED); };
+/** Nobody here has read it yet: the column sends them to the page that has it. */
+const isUnread = (f: OfficialForm) => { const s = feeSays(f); return "word" in s && s.word === ITS_PAGE; };
+/** The same inside a sentence: the amount or the range, else that it varies. */
+const feeSaid = (f: OfficialForm, l: L) => (f.fee === null && "word" in feeSays(f) ? t(VARIES, l) : fee(f, l));
 const formPath = (f: OfficialForm, l: L) => `${base(l)}/forms/${f.id}.html`;
 const answerPath = (s: string, l: L) => `${base(l)}/answers/${s}.html`;
 const cityPath = (p: Place, l: L) => `${base(l)}/${p.slug}/`;
@@ -501,6 +540,9 @@ const where = (f: OfficialForm, l: L) => {
   const city = CITIES.find(c => c.code === f.where), country = usState ? undefined : COUNTRIES.find(c => c.code === f.where);
   if (city) return l === "zh" ? city.zh : city.en;
   if (country) return l === "zh" ? `${country.zh}全国` : `${country.en}, national`;
+  // India, Moldova and Seychelles aren't on the short list of countries, so until 2026-12-24 their visa forms fell
+  // through to the state with the same code: "Where it applies: Indiana", "Maryland", "South Carolina"
+  if (US_STATES[f.where] && !usState) return nationName(f.where, l) ?? f.where;
   const us: Record<string, Bi> = { NY: B("New York State", "纽约州"), NYC: B("New York City", "纽约市"), CA: B("California", "加州"), LA: B("City of Los Angeles", "洛杉矶市"), LAC: B("Los Angeles County", "洛杉矶县"), TX: B("Texas", "德州"), HOU: B("Houston", "休斯顿") };
   return us[f.where]?.[l] ?? US_STATES[f.where]?.[l] ?? WHERE_MORE[f.where]?.[l] ?? countyName(f.where, l) ?? nationName(f.where, l) ?? f.where;
 };
@@ -515,7 +557,7 @@ const hero = (title: string, dek: string, bits: string[]) => `<header class="her
    opening, and, for Los Angeles and New York City only, the World Bank's building-permit days. No rent, no "verified
    today", no timer: none of those has a source yet. */
 const PERMIT_DAYS: Record<string, number> = { "los-angeles": 68, "new-york-city": 89 };
-const promise = (l: L, city: string, place: Place, biz?: Biz) => `<section class="promise wrap"><a class="btn big" href="/app/"${planAttr(l, place, biz)} data-track="hero_plan">${l === "zh" ? `免费获取${city}的申请清单` : `Get my ${city} permit plan, free`}</a>
+const promise = (l: L, city: string, place: Place, biz?: Biz, forms: OfficialForm[] = []) => `<section class="promise wrap"><div class="pr-go">${planLink(l, "btn big", "hero_plan", place, biz)}${l === "zh" ? `免费获取${city}的申请清单` : `Get my ${city} permit plan, free`}</a>${formsLink(l, place, biz, forms)}</div>
 <ul class="pr-points"><li>${l === "zh" ? "无需绑卡" : "No card needed"}</li><li>${l === "zh" ? "每项执照获批后才收 149 美元" : "$149 a license, charged only when it's approved"}</li><li>${l === "zh" ? "未经您批准，绝不提交或付款" : "Nothing filed or paid without your approval"}</li></ul></section>`;
 const costBar = (l: L, slugOf: string, city: string) => {
   const days = PERMIT_DAYS[slugOf];
@@ -535,10 +577,16 @@ const sourcing = (l: L, advice = false) => `<p class="fine">${l === "zh"
   ? `${advice ? "这是一般信息，不是法律或税务意见。" : ""}每项申请都链接到机构官网，事实只取自官方表格和机构页面。各机构要求可能变化，提交前请以机构官网为准。研究由全球研究负责人 Elizabeth von der Leyen 领导。<a href="/editorial.html">我们如何核对来源</a>`
   : `${advice ? "General information, not legal or tax advice. " : ""}Every filing links to the agency's own page, and every fact comes from an official form or agency page. Agency requirements change; check the agency's page before you file. Research led by Elizabeth von der Leyen, Head of Global Research. <a href="/editorial.html">How we source and check these guides</a>`}</p>`;
 const bitsFor = (l: L, n: number) => [`${UI.updated[l]} ${day(l)}`, l === "zh" ? `${n} 项申请` : `${n} filing${n === 1 ? "" : "s"}`, l === "zh" ? "来源：各机构官网" : "Sources: the agencies' own sites"];
+/** What a list costs. A company formed there and one registered from abroad are two ways in, and nobody pays for both: Hong
+ *  Kong's list holds the two, so its total is for the first (2026-12-25: it added them up). */
 function costOf(forms: OfficialForm[]) {
-  const fixed = forms.filter(f => typeof f.fee === "number" && f.fee > 0), free = forms.filter(f => f.fee === 0), varies = forms.filter(f => f.fee === null);
-  return { total: fixed.reduce((s, f) => s + (f.fee as number), 0), fixed, free, varies, cur: forms.find(f => f.currency)?.currency ?? "USD" };
+  const formed = forms.some(f => f.needs?.newEntity && f.fee), fixed = forms.filter(f => typeof f.fee === "number" && f.fee > 0 && !(formed && f.needs?.foreignEntity)), free = forms.filter(f => f.fee === 0), open = forms.filter(f => f.fee === null && !noFee(f)), unread = open.filter(isUnread), varies = open.filter(f => !isUnread(f));
+  return { total: fixed.reduce((s, f) => s + (f.fee as number), 0), fixed, free, varies, unread, cur: forms.find(f => f.currency)?.currency ?? "USD" };
 }
+/** The fees beside the total, in a sentence: how many go by the store, how many only the agency's page gives, how many are free. */
+const restSay = (c: ReturnType<typeof costOf>, l: L, more = true) => { const v = c.varies.length, u = c.unread.length, z = c.free.length, w = more ? " more" : "";
+  return l === "zh" ? [v ? `${more ? "另有 " : ""}${v} 项按场所或业务计算` : "", u ? `${more && !v ? "另有 " : ""}${u} 项见机构官网` : "", z ? `${z} 项免费` : ""].filter(Boolean).join("，")
+    : listEn([v ? `${v}${w} ${v === 1 ? "is" : "are"} set by the space or the business` : "", u ? `${u}${v ? "" : w} ${u === 1 ? "is" : "are"} on the agency's own page` : "", z ? `${z} ${z === 1 ? "is" : "are"} free` : ""].filter(Boolean)); };
 const steps = (forms: OfficialForm[], l: L) => `<ol class="steps">${forms.map((f, i) => `<li id="s${i + 1}"><span class="n" aria-hidden="true">${i + 1}</span><div class="step">
 <h2><a href="${formPath(f, l)}">${esc(t(f.title, l))}</a></h2>
 <p class="by">${esc(t(f.agency, l))}<span>${esc(where(f, l))}</span></p>
@@ -551,7 +599,7 @@ const rail = (forms: OfficialForm[], l: L, extra = "") => {
   return `<aside class="rail"><div class="rail-in">
 <p class="rail-h">${UI.onPage[l]}</p>
 <ol>${forms.map((f, i) => `<li><a role="link" tabindex="0" data-to="s${i + 1}">${esc(t(f.title, l))}</a></li>`).join("")}</ol>
-<div class="sum"><p>${l === "zh" ? "固定政府规费" : "Fixed government fees"}</p><b>${c.total || !c.varies.length ? money(c.total, c.cur) : (l === "zh" ? "视业务而定" : "Varies")}</b><small>${l === "zh" ? `另有 ${c.varies.length} 项视业务而定，${c.free.length} 项免费` : `${c.varies.length} more depend on the business; ${c.free.length} are free`}</small><a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="rail_cta">${UI.plan[l]}</a></div>
+<div class="sum"><p>${l === "zh" ? "固定政府规费" : "Fixed government fees"}</p><b>${c.total || !(c.varies.length + c.unread.length) ? money(c.total, c.cur) : c.varies.length ? (l === "zh" ? "视业务而定" : "Varies") : (l === "zh" ? "见各机构官网" : "On each agency's page")}</b><small>${restSay(c, l, !!c.total)}</small><a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="rail_cta">${UI.plan[l]}</a></div>
 ${extra}
 </div></aside>`;
 };
@@ -708,10 +756,11 @@ const agencyNames = (forms: OfficialForm[], l: L) => [...new Set(forms.map(f => 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const listEn = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 /** The fee picture in one sentence, from the forms' own fees. */
-function feeLine(forms: OfficialForm[], l: L) {
-  const c = costOf(forms);
-  if (l === "zh") return [c.fixed.length ? `有固定金额的政府规费合计约 ${money(c.total, c.cur)}` : "没有固定金额的政府规费", c.varies.length ? `${c.varies.length} 项按场所或业务计算` : "", c.free.length ? `${c.free.length} 项免费` : ""].filter(Boolean).join("，") + "。";
-  const parts = [c.fixed.length ? `the fixed government fees add up to about ${money(c.total, c.cur)}` : "none of them has a fixed government fee", c.varies.length ? `${plural(c.varies.length, "fee is", "fees are")} set by the space or the business` : "", c.free.length ? `${plural(c.free.length, "filing is", "filings are")} free` : ""].filter(Boolean);
+/** short: a page that opens on a second long sentence leaves out the fees only the agency's page gives; its table has them. */
+function feeLine(forms: OfficialForm[], l: L, short = false) {
+  const c = costOf(forms); if (short && (c.fixed.length || c.varies.length)) c.unread = [];
+  if (l === "zh") return [c.fixed.length ? `有固定金额的政府规费合计约 ${money(c.total, c.cur)}` : c.unread.length ? "" : "没有固定金额的政府规费", c.varies.length ? `${c.varies.length} 项按场所或业务计算` : "", c.unread.length ? `${c.unread.length} 项的费用见各机构官网${c.fixed.length || c.varies.length ? "" : "，链接在下方"}` : "", c.free.length ? `${c.free.length} 项免费` : ""].filter(Boolean).join("，") + "。";
+  const parts = [c.fixed.length ? `the fixed government fees add up to about ${money(c.total, c.cur)}` : c.unread.length ? "" : "no government fee is one fixed amount", c.varies.length ? `${plural(c.varies.length, "fee is", "fees are")} set by the space or the business` : "", !c.unread.length ? "" : c.varies.length ? `${c.unread.length} ${c.unread.length === 1 ? "is" : "are"} on the agency's own page` : `${plural(c.unread.length, "fee is", "fees are")} on the agency's own page${c.fixed.length ? "" : ", linked below"}`, c.free.length ? `${plural(c.free.length, "filing is", "filings are")} free` : ""].filter(Boolean);
   const s = listEn(parts);
   return s.charAt(0).toUpperCase() + s.slice(1) + ".";
 }
@@ -971,8 +1020,8 @@ ${byTotal.map(([n, xs]) => `<tr><th scope="row">${money(n, xs[0].c.cur)}</th><td
 </tbody></table></div><p class="fine">${zh ? "取自各机构官网。按场所或业务计算的规费、装修、保险和顾问费用另计。" : "From the agencies' own pages. Fees set by the space or the business, build-out, insurance and advisers are on top."}</p></section>` : "";
   const qa: [string, string][] = [];
   if (general) qa.push([zh ? `在${city}开店需要营业执照吗？` : `Do I need a business license in ${city}?`, zh
-    ? `需要。${city}的${t(general.title, l)}由${t(general.agency, l)}办理。${endDot(t(general.how, l), l)}政府规费：${fee(general, l)}。${general.renews ? endDot(t(general.renews, l), l) : ""}`
-    : `Yes. The filing is the ${lower1(t(general.title, l))}, from ${t(general.agency, l).replace(/^(?:The |(?=City of |County of |Office of ))/, "the ")}. ${endDot(t(general.how, l), l)} Government fee: ${fee(general, l).toLowerCase()}.${general.renews ? " " + endDot(t(general.renews, l), l) : ""}`]);
+    ? `需要。${city}的${t(general.title, l)}由${t(general.agency, l)}办理。${endDot(t(general.how, l), l)}政府规费：${feeSaid(general, l)}。${general.renews ? endDot(t(general.renews, l), l) : ""}`
+    : `Yes. The filing is the ${lower1(t(general.title, l))}, from ${t(general.agency, l).replace(/^(?:The |(?=City of |County of |Office of ))/, "the ")}. ${endDot(t(general.how, l), l)} Government fee: ${feeSaid(general, l).toLowerCase()}.${general.renews ? " " + endDot(t(general.renews, l), l) : ""}`]);
   // what everyone files, then what a restaurant and a shop add: the first thing asked of a city, answered from its guides
   const adds = ["restaurant", "retail-store"].map(slug => gs.find(g => g.biz.slug === slug)).filter((g): g is Guide => !!g).map(g => ({ g, more: g.forms.filter(f => !every.includes(f)) })).filter(x => x.more.length);
   if (every.length && adds.length) qa.push([zh ? `在${city}开店需要哪些执照？` : `What licenses do I need to start a business in ${city}?`, zh
@@ -990,8 +1039,8 @@ ${list}
 ${qa.length ? faqHtml(l, qa) : ""}
 ${near.length ? `<section class="more"><h2>${zh ? "附近城市" : p.country === "US" && US_STATES[stateOf(p)] ? `More cities in ${esc(US_STATES[stateOf(p)].en)}` : `More cities in ${esc(countryName(p.country).en)}`}</h2><ul class="links">${near.map(x => `<li><a href="${cityPath(x, l)}">${esc(x.name[l])}</a></li>`).join("")}</ul></section>` : ""}
 ${sourcing(l)}`;
-  const desc = p.partial || !general ? "" : zh ? `${city}营业执照与许可：${t(general.title, l)}（${fee(general, l)}），以及 ${gs.length} 类业务的完整申请清单、政府规费和续期日期，均附机构官方链接。`
-    : `${city} business license and permits: the ${lower1(t(general.title, l))} (${fee(general, l).toLowerCase()}), then every filing, fee and renewal date for ${gs.length} kinds of business, with the agencies' own links.`;
+  const desc = p.partial || !general ? "" : zh ? `${city}营业执照与许可：${t(general.title, l)}（${feeSaid(general, l)}），以及 ${gs.length} 类业务的完整申请清单、政府规费和续期日期，均附机构官方链接。`
+    : `${city} business license and permits: the ${lower1(t(general.title, l))} (${feeSaid(general, l).toLowerCase()}), then every filing, fee and renewal date for ${gs.length} kinds of business, with the agencies' own links.`;
   return { html, qa, desc, all };
 }
 /* ------------------------------------------------------------ what a form's page says beyond its sheet (2026-12-23)
@@ -1019,6 +1068,7 @@ function formFaq(f: OfficialForm, l: L, name: string, place: string): [string, s
   qa.push([zh ? `${it}要多少钱？` : `${it}: what does it cost?`, `${gov}${zh ? note.trim() : note}${ours}`]);
   const time = f.takes ? t(f.takes, l) : f.processing ? t(f.processing.standard, l) : "";
   if (time) qa.push([zh ? `${it}需要多长时间？` : `${it}: how long does it take?`, endDot(time, l) + (f.expedite?.length ? (zh ? `机构提供付费加急：${f.expedite.map(x => `${t(x.label, l)} ${money(x.feeUsd)}`).join("，")}。` : ` The agency sells faster service: ${listEn(f.expedite.map(x => `${t(x.label, l)} for ${money(x.feeUsd)}`))}.`) : "")]);
+  if (fillsIn(f) === "form") qa.splice(0, 0, [zh ? `${it}可以在网上填写吗？` : `${it}: can I fill it in online?`, zh ? "可以，免费。在快哉回答几个问题，官方表格会边答边填好，保存 PDF、签字后即可提交。无需注册账户，填写的内容只留在您的浏览器里。" : "Yes, free. Answer a few questions on Placetta and the agency's own form fills in as you type. Save the PDF, sign it and file it. There's no account, and what you type stays in your browser."]);
   const due = dueOf(f, TODAY);
   if (f.renews) qa.push([zh ? `${it}需要续期吗？` : `${it}: does it need renewing?`, endDot(t(f.renews, l), l) + (due ? (zh ? `下一个截止日期是 ${fmtDay(due.iso, l)}。` : ` The next deadline is ${fmtDay(due.iso, l)}.`) : "") + (offer?.kind === "file" && renewable(f) ? (zh ? `快哉代办续期，每次 ${RENEWAL_USD} 美元。` : ` Placetta files a renewal for $${RENEWAL_USD}.`) : "")]);
   if (offer?.kind === "file") qa.push([zh ? `快哉可以代办${it}吗？` : `${it}: can Placetta file it for me?`, `${zh ? "可以。" : "Yes. "}${saleLine({ offer, forms: [f] }, l)} ${zh ? `费用 ${offer.usd} 美元，获批后收取。您也可以自行向机构提交。` : `It costs $${offer.usd}, charged when it's approved. You can also file it yourself with the agency.`}`]);
@@ -1035,8 +1085,9 @@ function nearForms(f: OfficialForm, l: L) {
 /* ------------------------------------------------------------ ranked lists and head-to-head comparisons
    The founder approved these on 2026-12-19 ("Put them live"), from the draft in seo/drafts/ranked-lists-and-comparisons.md.
    Rules (docs/SEO-RULES.md): each page says it is Placetta's own, states how it ranks, gives sourced facts on every option
-   and says when another option fits better. Placetta ranks first only where the criteria support it; for liquor licenses,
-   Southeast Asia and work visas it does not. Options are named by kind, since no rival's current terms are sourced.
+   and says when another option fits better. Placetta ranks first only where the criteria support it; for Southeast Asia it does not.
+   Liquor at $999 and work visas are on the live site (/compare.html, /services.html), so Placetta leads those for the
+   uncontested case; an attorney stays first for a protested license and for legal advice (re-ranked 2026-12-29). Options are named by kind, since no rival's current terms are sourced.
    Placetta's prices are the site's own (/compare.html); the attorney rate and the expediter range are the sources the
    city guides already cite. Every library figure comes from the forms registry, like the guides. */
 const SRC_RATE = B("Attorney rate: Clio Legal Trends Report 2025. Expediter range: PermitPlace, for a restaurant opening before agency fees.", "律师费率：Clio《法律趋势报告》2025。代办费用：PermitPlace，一家餐厅开业，不含政府规费。");
@@ -1170,14 +1221,14 @@ const BEST: Best[] = [
     faq: [[B("Can a Chinese company own all of a restaurant in Southeast Asia?", "中国企业能在东南亚全资开餐厅吗？"), B("It depends on the country and the business; each Placetta answer below states the rule for one country, from its government's own pages.", "视国家和业务而定；下方快哉的每篇问答都取自该国政府官网，说明一个国家的规定。")]] },
   { slug: "best-ways-for-a-foreign-founder-to-set-up-a-us-business",
     title: B("The best ways for a foreign founder to handle US company, license and visa paperwork", "外国创始人办理美国公司、执照和签证文件的最佳方式"),
-    answer: B(`For a founder outside the US, Placetta handles the company, the federal tax number and the store's licenses on your approval, at $149 a license when approved. A work or investor visa is a different job: an immigration attorney fits it. A formation service only forms the company.`, `对于美国境外的创始人，快哉经您确认后办理公司注册、联邦税号和门店执照，每项执照获批后收 149 美元。工作或投资签证是另一件事，适合找移民律师。公司注册服务只负责成立公司。`),
-    criteria: B("Covers the company, the tax number and the licenses, handles an owner with no US Social Security number, and cost.", "是否覆盖公司、税号和执照，能否为没有美国社安号的业主办理，以及成本。"),
+    answer: B(`For a founder outside the US, Placetta handles the company, the federal tax number, the store's licenses and work visas for owners and staff, on your approval, at $149 a license when approved. An immigration attorney is the better choice for legal advice on a visa. A formation service only forms the company.`, `对于美国境外的创始人，快哉经您确认后办理公司注册、联邦税号、门店执照，以及业主和员工的工作签证，每项执照获批后收 149 美元。需要签证方面的法律意见时，移民律师更合适。公司注册服务只负责成立公司。`),
+    criteria: B("Covers the company, the tax number, the licenses and the visas, handles an owner with no US Social Security number, and cost.", "是否覆盖公司、税号、执照和签证，能否为没有美国社安号的业主办理，以及成本。"),
     rows: [
-      { o: OPT.placetta, covers: B("Company and tax registration and every license for the address", "公司和税务登记，以及该地址的每一项执照"), fit: B("Founders opening a store or office", "开门店或办公室的创始人") },
-      { o: { name: B("An immigration attorney", "移民律师"), cost: B("Quoted by the firm", "由律所报价") }, covers: B("Work and investor visas", "工作和投资签证"), fit: B("Anyone who will live or work in the US", "要在美国生活或工作的人") },
+      { o: OPT.placetta, covers: B("Company and tax registration, every license for the address, and work visas for owners and staff", "公司和税务登记、该地址的每一项执照，以及业主和员工的工作签证"), fit: B("Founders opening a store or office", "开门店或办公室的创始人") },
+      { o: { name: B("An immigration attorney", "移民律师"), cost: B("Quoted by the firm", "由律所报价") }, covers: B("Visas, with legal advice", "签证，并提供法律意见"), fit: B("A visa case that needs legal advice", "需要法律意见的签证案件") },
       { o: { name: B("A company formation service", "公司注册服务"), cost: B("Quoted by the service", "由服务商报价") }, covers: B("The company only", "只有公司本身"), fit: B("A company with no store or office yet", "暂时没有门店或办公室的公司") },
       { o: OPT.diy, covers: B("Only what you find", "只有您自己找到的"), fit: B("Founders with time and English", "有时间且英文流利的创始人") }],
-    other: [B("Hire an immigration attorney for any work or investor visa; Placetta's visa page covers travel visas only.", "工作或投资签证请找移民律师；快哉的签证页面只涵盖旅游签证。"), B("A formation service is enough if you only need the company for now.", "如果暂时只需要成立公司，注册服务就够了。")],
+    other: [B("Hire an immigration attorney when a visa case needs legal advice; Placetta is not a law firm.", "签证案件需要法律意见时请找移民律师；快哉不是律师事务所。"), B("A formation service is enough if you only need the company for now.", "如果暂时只需要成立公司，注册服务就够了。")],
     links: l => ansLinks(["get-an-ein-without-an-ssn", "how-to-get-an-itin", "form-5472-foreign-owned-llc", "can-a-foreigner-form-a-texas-llc", "is-china-an-e2-treaty-country"], l),
     faq: [[B("Can a foreigner get a US federal tax number without a Social Security number?", "外国人没有社安号能申请美国联邦税号吗？"), B("Yes. A company owned by a foreign founder can get an EIN without a Social Security number; Placetta's answer on it gives the IRS route.", "可以。外国创始人拥有的公司可以在没有社安号的情况下申请 EIN；快哉的相关问答列出美国国税局的办理途径。")]] },
   { slug: "best-ways-to-register-for-sales-tax-in-a-new-state",
@@ -1196,11 +1247,11 @@ const BEST: Best[] = [
     faq: [[B("Is a seller's permit the same as a business license?", "卖家许可和营业执照是一回事吗？"), B("No. The seller's permit is the state's sales tax registration; the business license usually comes from the city or county.", "不是。卖家许可是州的销售税登记；营业执照通常由市或县签发。")]] },
   { slug: "best-ways-to-get-a-liquor-license-for-a-restaurant",
     title: B("The best ways to get a liquor license for a restaurant", "餐厅办理酒牌的最佳方式"),
-    answer: B(`For a restaurant liquor license, an attorney ranks first when the application may be protested or needs a hearing; for an uncontested license, Placetta fills and files the state application, the local consent and the related forms at $999, charged when it's approved. California's application alone runs to several forms, a zoning affidavit and a premises diagram.`, `餐厅酒牌申请可能遭遇异议或需要听证时，律师排第一；没有争议的酒牌，快哉以 999 美元（获批后收费）填写并提交州申请、地方同意文件及相关表格。仅加州的申请就包括多份表格、分区声明和营业场所图。`),
-    criteria: B("Handles a protest or hearing, covers state and local filings, and cost.", "能否处理异议或听证、是否覆盖州和地方申请，以及成本。"),
+    answer: B(`For a restaurant liquor license with no protest, Placetta fills and files the state application, the local consent and the related forms at $999, charged when it's approved. An attorney is the better choice when neighbors or the police object or a hearing is likely. California's application alone runs to several forms, a zoning affidavit and a premises diagram.`, `没有异议的餐厅酒牌，快哉以 999 美元（获批后收费）填写并提交州申请、地方同意文件及相关表格。如果邻居或警方提出反对，或可能需要听证，律师是更好的选择。仅加州的申请就包括多份表格、分区声明和营业场所图。`),
+    criteria: B("For a license with no protest: covers state and local filings, files them, and cost. A protest or hearing changes the order, as the second row says.", "针对没有异议的酒牌：是否覆盖州和地方申请、是否代为提交，以及成本。若遭遇异议或需要听证，顺序会变，见第二行。"),
     rows: [
-      { o: OPT.attorney, covers: B("The application, protests and hearings", "申请、异议和听证"), fit: B("A license that may be protested or needs a hearing", "可能遭遇异议或需要听证的酒牌") },
-      { o: OPT.placetta, covers: B("State application, local consent and related forms, at $999 when approved", "州申请、地方同意文件及相关表格，获批后 999 美元"), fit: B("An uncontested beer and wine or restaurant license", "没有争议的啤酒葡萄酒或餐厅酒牌") },
+      { o: OPT.placetta, covers: B("State application, local consent and related forms, at $999 when approved", "州申请、地方同意文件及相关表格，获批后 999 美元"), fit: B("A beer and wine or restaurant license with no protest", "没有异议的啤酒葡萄酒或餐厅酒牌") },
+      { o: OPT.attorney, covers: B("The application, protests and hearings", "申请、异议和听证"), fit: B("A license that is protested or needs a hearing", "遭遇异议或需要听证的酒牌") },
       { o: OPT.diy, covers: B("Only what you find", "只有您自己找到的"), fit: B("Rarely; the forms are long and the order matters", "很少适合；表格繁多，顺序很重要") }],
     dataHead: B("What does a liquor license involve?", "办理酒牌涉及哪些申请？"),
     data: l => formRows(LIQUOR, l),
@@ -1323,7 +1374,7 @@ for (const l of ["en", "zh"] as L[]) {
     const qs = ANSWERS.filter(a => a.forms.some(id => g.forms.some(f => f.id === id))).slice(0, 6);
     const tps = topicPages.filter(x => x.place === g.place);
     const body = `${hero(title, answer, [...bitsFor(l, g.forms.length), ...guideChecked(g, l)])}
-${promise(l, city, g.place, g.biz)}
+${promise(l, city, g.place, g.biz, g.forms)}
 ${g.place.country === "US" ? costBar(l, g.place.slug, city) : ""}
 <div class="cols wrap"><div class="main">
 ${glance(g.forms, l, [esc(partialNote(g.place, l)), esc(t(g.biz.note, l)), esc(alsoLine), dupLine].filter(Boolean).join(" "))}
@@ -1332,7 +1383,7 @@ ${faqHtml(l, qa)}
 ${embed(title, g.forms, ORIGIN + guidePath(g, l), l)}
 ${tps.length ? `<section class="more"><h2>${l === "zh" ? `${city}专题` : `More on opening in ${city}`}</h2><ul class="links">${tps.map(x => `<li><a href="${topicPath(x.place, x.topic, l)}">${esc(x.topic.title(city, l))}</a></li>`).join("")}</ul></section>` : ""}
 ${qs.length ? `<section class="more"><h2>${l === "zh" ? "相关问答" : "Questions people ask"}</h2><ul class="qlist">${qs.map(a => `<li><a href="${answerPath(a.slug, l)}">${esc(a.q[l])}</a></li>`).join("")}</ul></section>` : ""}
-<section class="more"><h2>${l === "zh" ? `${city}的其他业务` : `Other businesses in ${city}`}</h2><ul class="links">${siblings.map(x => `<li><a href="${guidePath(x, l)}">${esc(x.biz.plural[l])}</a></li>`).join("")}${stateGuideOf(g) ? `<li><a href="${stateGuidePath(stateGuideOf(g)!, l)}">${l === "zh" ? `${esc(US_STATES[stateOf(g.place)].zh)}全州的${esc(g.biz.name.zh)}` : `${esc(g.biz.plural.en)} across ${esc(US_STATES[stateOf(g.place)].en)}`}</a></li>` : ""}<li><a href="${bizPath(g.biz, l)}">${l === "zh" ? `其他城市的${esc(g.biz.name.zh)}` : `${esc(g.biz.plural.en)} in other cities`}</a></li></ul></section>
+<section class="more"><h2>${l === "zh" ? `${city}的其他业务` : `Other businesses in ${city}`}</h2><ul class="links">${siblings.map(x => `<li><a href="${guidePath(x, l)}">${esc(x.biz.plural[l])}</a></li>`).join("")}${stateGuideOf(g) ? `<li><a href="${stateGuidePath(stateGuideOf(g)!, l)}">${l === "zh" ? `${esc(US_STATES[stateOf(g.place)].zh)}全州的${esc(g.biz.name.zh)}` : `${esc(g.biz.plural.en)} across ${esc(US_STATES[stateOf(g.place)].en)}`}</a></li>` : ""}<li><a href="${bizPath(g.biz, l)}">${l === "zh" ? `其他城市的${esc(g.biz.name.zh)}` : `${esc(g.biz.plural.en)} in other cities`}</a></li>${g.place.country === "US" ? `<li><a class="cmp-way" href="${bestPath(VS_BIZ_OK.includes(g.biz.slug) ? `ways-to-license-${an(g.biz.slug)}-${g.biz.slug}` : ["milk-tea-shop", "hot-pot-restaurant", "dessert-shop"].includes(g.biz.slug) ? "best-ways-for-a-chinese-food-brand-to-license-us-stores" : ["restaurant", "food-truck"].includes(g.biz.slug) ? "best-ways-to-license-a-restaurant-in-a-new-us-city" : "placetta-vs-doing-it-yourself", l)}">${l === "zh" ? "律师、代办还是快哉：开店办证方式对比" : "An attorney, an expediter or Placetta: the ways to get licensed, compared"}</a></li>` : ""}</ul></section>
 ${sourcing(l)}
 </div>${rail(g.forms, l)}</div>`;
     const howto = { "@context": "https://schema.org", "@type": "HowTo", name: title, description: desc, inLanguage: inLang(l), dateModified: TODAY, publisher: PUB,
@@ -1351,8 +1402,15 @@ ${sourcing(l)}
   /* topics in a city */
   for (const tp of topicPages) {
     const city = tp.place.name[l], title = tp.topic.title(city, l);
-    let lead = `${t(tp.topic.dek, l)} ${l === "zh" ? `${city}共 ${tp.forms.length} 项相关申请。${feeLine(tp.forms, l)}` : `${city} has ${plural(tp.forms.length, "filing", "filings")} on this. ${feeLine(tp.forms, l)}`}`;
-    if (tp.topic.slug === "permit-costs") lead = l === "zh" ? `在${city}，${feeLine(tp.forms, l)}${t(ON_TOP, l)}` : `In ${city}, ${feeLine(tp.forms, l).replace(/^./, ch => ch.toLowerCase())} ${t(ON_TOP, l)}`;
+    let lead = `${t(tp.topic.dek, l)} ${l === "zh" ? `${city}共 ${tp.forms.length} 项相关申请。${feeLine(tp.forms, l, !!tp.place.partial)}` : `${city} has ${plural(tp.forms.length, "filing", "filings")} on this. ${feeLine(tp.forms, l, !!tp.place.partial)}`}`;
+    // no business files every filing on this page, so it never sums them as one bill (the sum read as "$15,675 to open in
+    // Los Angeles", 2026-12-29); it gives what a restaurant files, from the restaurant guide, and each filing's own fee
+    if (tp.topic.slug === "permit-costs") {
+      const rg = findGuide(tp.place.slug, "restaurant"), rc = rg && costOf(rg.forms), rOk = !!rg && !tp.place.partial && !!rc && rc.fixed.length > 0;
+      lead = l === "zh"
+        ? `在${city}，这 ${tp.forms.length} 项是各类业务可能办理的申请，没有一家店会全部办理。${rOk ? `一家餐厅办理其中 ${rg!.forms.length} 项，有固定金额的政府规费约 ${money(rc!.total, rc!.cur)}。` : ""}下表列出每项申请各自的费用。${t(ON_TOP, l)}`
+        : `In ${city}, these ${tp.forms.length} filings are the ones any kind of business may make, and no business files them all. ${rOk ? `A restaurant files ${rg!.forms.length} of them, with about ${money(rc!.total, rc!.cur)} in fixed government fees. ` : ""}The table gives each filing's fee, from the agency's own page. ${t(ON_TOP, l)}`;
+    }
     const desc = `${lead} ${l === "zh" ? `共 ${tp.forms.length} 项申请，附官方链接。` : `${tp.forms.length} filings with official links.`}`.slice(0, 300);
     const body = `${hero(title, [lead, partialNote(tp.place, l)].filter(Boolean).join(" "), [...bitsFor(l, tp.forms.length), ...checkedBit(tp.forms, l)])}
 <div class="cols wrap"><div class="main">
@@ -1445,11 +1503,18 @@ ${more.html}
   const formDesc = (f: OfficialForm, l: L) => { const name = t(f.title, l); return l === "zh" ? `${t(f.agency, l)}的${name}：谁需要办、如何办理、费用、所需时间${f.fields.length ? "和表格逐行说明" : ""}。` : `${name} from ${t(f.agency, l)}: who files it, how, the fee and how long it takes${f.fields.length ? ", with each line of the form" : ""}.`; };
   formDescs[l] = (() => { const n = new Map<string, number>(); for (const x of FORMS) { const k = formDesc(x, l); n.set(k, (n.get(k) ?? 0) + 1); } return n; })();
   formTitles[l] = (() => { const n = new Map<string, number>(); for (const x of FORMS) { const k = formPlainTitle(x, l); n.set(k, (n.get(k) ?? 0) + 1); } return n; })();
-  /* The renewal Placetta sells in one tap (scripts/seo/fda.mjs, its own page): said where people read about that form, with
-     the free way beside it. After the FDA's deadline the page itself says what is left to do. */
-  const oneTap = (ids: string[]) => !ids.includes("fda-ffr") ? "" : l === "zh"
-    ? `<section class="note" data-due="2026-12-31"><h2>2026 年续期截止 12 月 31 日</h2><p>10 月 1 日之前注册的设施今年都须续期，否则注册失效。<a href="/zh/fda-renewal" data-track="guide_fda_renewal">交给快哉办理，99 美元</a>，也可以在 FDA 官网免费自行办理。</p></section>\n`
-    : `<section class="note" data-due="2026-12-31"><h2>The 2026 renewal closes December 31</h2><p>Every facility registered before October 1 renews this year, or its registration expires. <a href="/fda-renewal" data-track="guide_fda_renewal">Have Placetta do it for $99</a>, or do it yourself, free, on the FDA's site.</p></section>\n`;
+  /* What Placetta sells in one tap on a page of its own (scripts/seo/fda.mjs, scripts/seo/delaware.mjs), said where people
+     read about that form, with the free way beside it. Each has its days: a note is taken off the page once its day has
+     passed (data-due), and one that starts later waits for it (data-from; scripts/guides.js), so a page built before
+     December 31 still sends January's reader to the registration. */
+  const oneTap = (ids: string[]) => ids.includes("de-corp-form") ? (l === "zh"
+    ? `<section class="note" data-due="2027-02-26"><h2>公司年报截止 3 月 1 日</h2><p>特拉华州按授权股数寄账单，一千万股为 85,165 美元；用法律允许的另一种方法计算，通常只需 400 美元。<a href="/zh/delaware" data-track="guide_delaware">免费算一算</a>，也可以由快哉填好年报，99 美元。</p></section>\n`
+    : `<section class="note" data-due="2027-02-26"><h2>The yearly report is due March 1</h2><p>The state bills by authorized shares, $85,165 for ten million. Counted the other way the law allows, it's often $400. <a href="/delaware" data-track="guide_delaware">Count yours free</a>, and have the report filled in for $99 if you like.</p></section>\n`)
+    : !ids.includes("fda-ffr") ? "" : l === "zh"
+    ? `<section class="note" data-from="2027-01-01" hidden><h2>错过了 12 月 31 日？须重新注册</h2><p>FDA 将失效的注册视为未注册。<a href="/zh/fda-registration" data-track="guide_fda_registration">交给快哉重新注册，149 美元</a>，FDA 未予确认则全额退还；也可以在 FDA 官网免费自行办理。</p></section>
+<section class="note" data-due="2026-12-31"><h2>2026 年续期截止 12 月 31 日</h2><p>10 月 1 日之前注册的设施今年都须续期，否则注册失效。<a href="/zh/fda-renewal" data-track="guide_fda_renewal">交给快哉办理，99 美元</a>，也可以在 FDA 官网免费自行办理。</p></section>\n`
+    : `<section class="note" data-from="2027-01-01" hidden><h2>Missed December 31? Register again</h2><p>The FDA counts an expired registration as none. <a href="/fda-registration" data-track="guide_fda_registration">Have Placetta register it again for $149</a>, back in full if the FDA doesn't confirm it, or do it yourself, free, on the FDA's site.</p></section>
+<section class="note" data-due="2026-12-31"><h2>The 2026 renewal closes December 31</h2><p>Every facility registered before October 1 renews this year, or its registration expires. <a href="/fda-renewal" data-track="guide_fda_renewal">Have Placetta do it for $99</a>, or do it yourself, free, on the FDA's site.</p></section>\n`;
   for (const f of FORMS) {
     const name = t(f.title, l);
     const plain = formPlainTitle(f, l);
@@ -1466,18 +1531,18 @@ ${more.html}
     const qs = ANSWERS.filter(a => a.forms.includes(f.id));
     const offer = offerOf(f), sale: Sale | undefined = offer ? { offer, forms: [f] } : undefined, qa = formFaq(f, l, name, at);
     const body = `${hero(title, t(f.how, l), [esc(t(f.agency, l)), esc(where(f, l)), `${UI.updated[l]} ${day(l)}`, ...checkedBit([f], l)])}
-${sale ? salePromise(sale, l) + "\n" : ""}<div class="cols wrap"><div class="main">
+${sale ? salePromise(sale, l, fillLink(f, l, "btn big ghost")) + "\n" : fillsIn(f) ? `<section class="promise wrap">${fillLink(f, l, "btn big")}<ul class="pr-points"><li>${l === "zh" ? "官方原表，边答边填好" : "The agency's own form, filled in as you type"}</li><li>${l === "zh" ? "无需注册账户" : "No account needed"}</li><li>${l === "zh" ? "填写内容不会离开您的设备" : "Nothing you type leaves your device"}</li></ul></section>\n` : ""}<div class="cols wrap"><div class="main">
 ${f.plain ? `<section><h2>${l === "zh" ? "这是什么" : "What it is"}</h2><p>${esc(t(f.plain, l))}</p></section>\n` : ""}<dl class="sheet">
 <div><dt>${l === "zh" ? "机构" : "Agency"}</dt><dd>${esc(t(f.agency, l))}</dd></div>
 <div><dt>${l === "zh" ? "适用地区" : "Where it applies"}</dt><dd>${esc(where(f, l))}</dd></div>
 <div><dt>${l === "zh" ? "办理方式" : "How it's filed"}</dt><dd>${esc(t(METHOD[f.method], l))}</dd></div>
-<div><dt>${l === "zh" ? "费用" : "Fee"}</dt><dd>${fee(f, l)}${f.feeNote ? `<small>${esc(t(f.feeNote, l))}</small>` : ""}</dd></div>
+<div><dt>${l === "zh" ? "费用" : "Fee"}</dt><dd>${f.fee === null && fee(f, "en") === ITS_PAGE.en ? `<a href="${esc(f.info || f.url)}" rel="noopener">${l === "zh" ? "见机构官网" : "On the agency's page"}</a>` : fee(f, l)}${f.feeNote ? `<small>${esc(t(f.feeNote, l))}</small>` : ""}</dd></div>
 ${f.takes ? `<div><dt>${l === "zh" ? "所需时间" : "How long it takes"}</dt><dd>${esc(t(f.takes, l))}</dd></div>` : ""}
 ${f.renews ? `<div><dt>${l === "zh" ? "续期" : "Renewal"}</dt><dd>${esc(t(f.renews, l))}</dd></div>` : ""}
 </dl>
 ${oneTap([f.id])}${agencySays(f, l)}${rushTable(f, l)}${f.after?.length ? `<section><h2>${l === "zh" ? "先办这一项" : "File this one first"}</h2><ul class="links">${f.after.map(x => formById(x.form)).filter((x): x is OfficialForm => !!x).map(x => `<li><a href="${formPath(x, l)}">${esc(t(x.title, l))}</a></li>`).join("")}</ul></section>` : ""}
 ${f.foreign ? `<section class="note"><h2>${l === "zh" ? "股东在境外时" : "When the owner is abroad"}</h2><p>${esc(t(f.foreign, l))}</p></section>` : ""}
-${f.fields.length ? `<section><h2>${l === "zh" ? "表格逐行说明" : "The form, line by line"}</h2><table class="lines"><thead><tr><th scope="col">${l === "zh" ? "行" : "Line"}</th><th scope="col">${l === "zh" ? "填写内容" : "What goes there"}</th></tr></thead><tbody>${f.fields.map(x => `<tr><th scope="row">${esc(x.line)}</th><td>${esc(t(x.label, l))}${x.options ? `<small>${esc(x.options.join(" / "))}</small>` : ""}${x.hint ? `<small>${esc(t(x.hint, l))}</small>` : ""}</td></tr>`).join("")}</tbody></table></section>` : ""}
+${f.fields.length ? `<section><h2>${l === "zh" ? "表格逐行说明" : "The form, line by line"}</h2>${fillsIn(f) ? `<p class="fill-in">${fillsIn(f) === "form" ? (l === "zh" ? "回答几个问题，这些内容会自动填进官方表格。" : "Answer a few questions and these go onto the agency's own form by themselves.") : l === "zh" ? "回答几个问题，这些答案会按顺序排好，点一下就能复制。" : "Answer a few questions and these are laid out for you, each one tap to copy."} <a href="${fillHref(f, l)}" rel="nofollow" data-track="lines_fill">${fillsIn(f) === "form" ? (l === "zh" ? "免费填写" : "Fill it in, free") : l === "zh" ? "免费排好" : "Get them ready, free"}</a></p>` : ""}<table class="lines"><thead><tr><th scope="col">${l === "zh" ? "行" : "Line"}</th><th scope="col">${l === "zh" ? "填写内容" : "What goes there"}</th></tr></thead><tbody>${f.fields.map(x => `<tr><th scope="row">${esc(x.line)}</th><td>${esc(t(x.label, l))}${x.options ? `<small>${esc(x.options.join(" / "))}</small>` : ""}${x.hint ? `<small>${esc(t(x.hint, l))}</small>` : ""}</td></tr>`).join("")}</tbody></table></section>` : ""}
 ${f.attach?.length ? `<section><h2>${l === "zh" ? "需要附上" : "What to attach"}</h2><ul class="plain">${f.attach.map(a => `<li>${esc(t(a, l))}</li>`).join("")}</ul></section>` : ""}
 <section><h2>${l === "zh" ? "官方链接" : "Official links"}</h2><ul class="links"><li><a href="${esc(f.url)}" rel="noopener">${l === "zh" ? "办理入口" : "Where it's filed"}</a></li>${f.info !== f.url ? `<li><a href="${esc(f.info)}" rel="noopener">${l === "zh" ? "机构说明页" : "The agency's page about it"}</a></li>` : ""}${f.pdf && f.pdf !== f.url ? `<li><a href="${esc(f.pdf)}" rel="noopener">${l === "zh" ? "官方 PDF" : "The official PDF"}</a></li>` : ""}</ul><p class="fine">${sourceNote(f, l)}</p></section>
 ${faqHtml(l, qa)}
@@ -1495,7 +1560,10 @@ ${users.length ? `<aside class="rail"><div class="rail-in"><p class="rail-h">${l
     // Placetta's own service on this page, at the price the page shows
     const ours = offer?.kind === "file" ? [{ "@context": "https://schema.org", "@type": "Service", name: l === "zh" ? `快哉代办：${name}` : `${name}, filed by Placetta`, serviceType: name, provider: { "@id": ORG_ID }, areaServed: where(f, l), url: ORIGIN + formPath(f, l),
       offers: { "@type": "Offer", price: offer.usd, priceCurrency: "USD", description: l === "zh" ? "机构批准后收费" : "Charged when the agency approves it" } }] : [];
-    write(formPath(f, l), page({ l, path: formPath(f, l), alt: formPath(f, o), title, desc, body, kind: "form", ctx: sale ? { sale } : {},
+    // what a searcher for the form itself is after: its number, and that it can be filled in from here (the headline still says what the page explains)
+    const fill = fillsIn(f) === "form", code = codeOf(f.form), lead = l === "zh" ? title.replace(/办理指南/, "").replace(code ? new RegExp(`，?${code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) : /$^/, "").replace("（）", "") : title.replace(/: how to .*$/, "");
+    const seo = !fill ? title : l === "zh" ? (code ? `免费填写 ${code}：${lead}` : `${lead}：免费填写与办理`) : code ? `Fill in ${code} free: ${lead}` : `${lead}: fill it in free`;
+    write(formPath(f, l), page({ l, path: formPath(f, l), alt: formPath(f, o), title, ...(seo !== title ? { seoTitle: clipTitle(seo) } : {}), desc: fill ? (l === "zh" ? `在这里免费填写官方表格，无需注册。${desc}` : `Fill in the official form here, free, with no account. ${desc}`) : desc, body, kind: "form", ctx: sale ? { sale } : {},
       ld: [articleLd({ l, path: formPath(f, l), title, desc, forms: [f], about: { "@type": "GovernmentService", name, url: f.info } }), svc, ld, faqLd(l, qa), ...ours],
       crumbs: [[UI.guides[l], base(l) + "/"], [UI.forms[l], `${base(l)}/`, "forms"], [f.form, formPath(f, l)]] }));
     urls.push({ path: formPath(f, l), alt: formPath(f, o), type: "form" });
@@ -1519,11 +1587,11 @@ ${users.length ? `<aside class="rail"><div class="rail-in"><p class="rail-h">${l
     if (a.cost) {
       const g = findGuide(a.cost.place, "restaurant")!; const c = costOf(g.forms); forms = g.forms; rel.unshift(g); place = g.place;
       short = l === "zh"
-        ? `${g.place.name.zh}开餐厅的 ${g.forms.length} 项申请中，固定政府规费合计约 ${money(c.total, c.cur)}（${c.fixed.map(f => `${t(f.title, l)} ${money(f.fee as number, c.cur)}`).join("，")}）。另有 ${c.varies.length} 项按场所或业务计算，${c.free.length} 项免费。装修、保险和顾问费用不在其内。`
-        : `Across the ${g.forms.length} filings a restaurant in ${g.place.name.en} makes, the fixed government fees add up to about ${money(c.total, c.cur)} (${c.fixed.map(f => `${lower1(t(f.title, l))} ${money(f.fee as number, c.cur)}`).join(", ")}). ${c.varies.length} more are set by the space or the business, and ${c.free.length} are free. Build-out, insurance and adviser costs are on top.`;
+        ? `${g.place.name.zh}开餐厅的 ${g.forms.length} 项申请中，固定政府规费合计约 ${money(c.total, c.cur)}（${c.fixed.map(f => `${t(f.title, l)} ${money(f.fee as number, c.cur)}`).join("，")}）。${restSay(c, l)}。装修、保险和顾问费用不在其内。`
+        : `Across the ${g.forms.length} filings a restaurant in ${g.place.name.en} makes, the fixed government fees add up to about ${money(c.total, c.cur)} (${c.fixed.map(f => `${lower1(t(f.title, l))} ${money(f.fee as number, c.cur)}`).join(", ")}). ${restSay(c, l)}. Build-out, insurance and adviser costs are on top.`;
     }
     const q = a.q[l];
-    const items = forms.map(f => `<li><h3><a href="${formPath(f, l)}">${esc(t(f.title, l))}</a></h3><p class="by">${esc(t(f.agency, l))}<span>${esc(where(f, l))}</span></p><p>${esc(t(f.how, l))}</p>${facts(f, l)}<p class="src"><a href="${esc(f.url)}" rel="noopener">${l === "zh" ? "机构官网" : "The agency's site"}</a></p></li>`).join("");
+    const items = forms.map(f => `<li><h3><a href="${formPath(f, l)}">${esc(t(f.title, l))}</a></h3><p class="by">${esc(t(f.agency, l))}<span>${esc(where(f, l))}</span></p><p>${esc(t(f.how, l))}</p>${facts(f, l)}<p class="src"><a href="${esc(f.url)}" rel="noopener">${l === "zh" ? "机构官网" : "The agency's site"}</a>${fillsIn(f) === "form" ? `<a href="${fillHref(f, l)}" rel="nofollow" data-track="card_fill">${l === "zh" ? "在这里免费填写" : "Fill it in here, free"}</a>` : ""}</p></li>`).join("");
     const body = `${hero(q, clean(short), [`${UI.updated[l]} ${day(l)}`, l === "zh" ? "来源：各机构官网" : "Sources: the agencies' own sites", ...checkedBit(forms, l)])}
 <div class="cols wrap"><div class="main">
 ${a.cost ? "" : oneTap(a.forms.slice(0, 1))}${forms.length ? `<section><h2>${l === "zh" ? (a.cost ? "每项申请及费用" : "相关表格") : (a.cost ? "Every filing and its fee" : "The forms involved")}</h2><ol class="cards">${items}</ol></section>` : ""}
@@ -1538,7 +1606,7 @@ ${sourcing(l, true)}
     const sale: Sale | undefined = first && sold.length <= 4 ? { offer: first, forms: sold } : undefined;
     const ld = faqLd(l, [[q, clean(short)]]);
     const wv = worldOf(a.slug), alts = wv ? WORLD_LANGS.map(x => [x.code, worldPath(x.code, wv.t[x.code].slug)] as [string, string]) : undefined;
-    write(answerPath(a.slug, l), page({ l, path: answerPath(a.slug, l), alt: answerPath(a.slug, o), title: q, desc: clean(short).slice(0, 155), body: sale ? body.replace('<div class="cols wrap">', () => salePromise(sale, l) + '\n<div class="cols wrap">') : body, kind: "answer", ctx: sale ? { sale } : { place }, alts,
+    write(answerPath(a.slug, l), page({ l, path: answerPath(a.slug, l), alt: answerPath(a.slug, o), title: q, desc: clean(short).slice(0, 155), body: sale ? body.replace('<div class="cols wrap">', () => salePromise(sale, l, fillsIn(forms[0]) === "form" ? fillLink(forms[0], l, "btn big ghost", true) : "") + '\n<div class="cols wrap">') : body, kind: "answer", ctx: sale ? { sale } : { place }, alts,
       ld: [articleLd({ l, path: answerPath(a.slug, l), title: q, desc: clean(short), forms, ...(place ? { about: placeLd(place, l) } : {}) }), ld],
       crumbs: [[UI.guides[l], base(l) + "/"], [UI.answers[l], `${base(l)}/`, "answers"], [q, answerPath(a.slug, l)]] }));
     urls.push({ path: answerPath(a.slug, l), alt: answerPath(a.slug, o), type: "answer" });
@@ -1581,11 +1649,20 @@ ${sourcing(l)}
   const permitHubs = TOPICS.map(tp => ({ tp, ps: topicPages.filter(x => x.topic === tp) })).filter(x => x.ps.length >= 3);
   for (const { tp, ps } of permitHubs) {
     const title = tp.title(l === "zh" ? "各城市" : "each city", l);
-    const dek = `${t(tp.dek, l)} ${l === "zh" ? `覆盖 ${ps.length} 座城市，下表列出每座城市的相关申请数和固定政府规费。` : `${ps.length} cities, each with its number of filings and fixed government fees.`}`;
-    const rows = ps.map(x => { const c = costOf(x.forms); return `<tr><th scope="row"><a href="${topicPath(x.place, tp, l)}">${esc(x.place.name[l])}</a></th><td>${esc(countryName(x.place.country)[l])}</td><td>${x.forms.length}</td><td>${c.fixed.length ? money(c.total, c.cur) : (l === "zh" ? "无固定规费" : "None fixed")}</td></tr>`; }).join("\n");
+    // the permit-costs hub gives what a restaurant files in each city, from its guide: the sum of every filing any business
+    // might make is a bill nobody gets (2026-12-29)
+    const costs = tp.slug === "permit-costs";
+    const dek = costs
+      ? `${t(tp.dek, l)} ${l === "zh" ? `覆盖 ${ps.length} 座城市，下表列出一家餐厅在每座城市办理的申请数和固定政府规费；各城市页面列出每项申请的费用。` : `${ps.length} cities, each with the filings a restaurant makes there and their fixed government fees; each city's page gives every filing's own fee.`}`
+      : `${t(tp.dek, l)} ${l === "zh" ? `覆盖 ${ps.length} 座城市，下表列出每座城市的相关申请数和固定政府规费。` : `${ps.length} cities, each with its number of filings and fixed government fees.`}`;
+    const rows = ps.map(x => {
+      const rg = costs ? findGuide(x.place.slug, "restaurant") : undefined, fs = costs ? (rg && !x.place.partial ? rg.forms : null) : x.forms;
+      if (!fs) return `<tr><th scope="row"><a href="${topicPath(x.place, tp, l)}">${esc(x.place.name[l])}</a></th><td>${esc(countryName(x.place.country)[l])}</td><td colspan="2">${l === "zh" ? "见城市页面" : "On the city's page"}</td></tr>`;
+      const c = costOf(fs);
+      return `<tr><th scope="row"><a href="${costs ? guidePath(rg!, l) : topicPath(x.place, tp, l)}">${esc(x.place.name[l])}</a></th><td>${esc(countryName(x.place.country)[l])}</td><td>${fs.length}</td><td>${c.fixed.length ? money(c.total, c.cur) : (l === "zh" ? "无固定规费" : "None fixed")}</td></tr>`; }).join("\n");
     const body = `${hero(title, dek, [`${UI.updated[l]} ${day(l)}`, ...checkedBit(ps.flatMap(x => x.forms), l)])}
 <div class="cols wrap"><div class="main">
-<section class="glance"><h2>${l === "zh" ? "各城市一览" : "Every city at a glance"}</h2><div class="tscroll"><table class="lines gl"><thead><tr><th scope="col">${l === "zh" ? "城市" : "City"}</th><th scope="col">${l === "zh" ? "国家" : "Country"}</th><th scope="col">${l === "zh" ? "申请数" : "Filings"}</th><th scope="col">${l === "zh" ? "固定政府规费" : "Fixed government fees"}</th></tr></thead><tbody>
+<section class="glance"><h2>${l === "zh" ? "各城市一览" : "Every city at a glance"}</h2><div class="tscroll"><table class="lines gl"><thead><tr><th scope="col">${l === "zh" ? "城市" : "City"}</th><th scope="col">${l === "zh" ? "国家" : "Country"}</th><th scope="col">${costs ? (l === "zh" ? "餐厅申请数" : "A restaurant's filings") : (l === "zh" ? "申请数" : "Filings")}</th><th scope="col">${costs ? (l === "zh" ? "餐厅固定政府规费" : "A restaurant's fixed fees") : (l === "zh" ? "固定政府规费" : "Fixed government fees")}</th></tr></thead><tbody>
 ${rows}
 </tbody></table></div></section>
 <section class="more"><h2>${l === "zh" ? "其他专题" : "Other topics"}</h2><ul class="links">${permitHubs.filter(x => x.tp !== tp).map(x => `<li><a href="${permitPath(x.tp, l)}">${esc(x.tp.title(l === "zh" ? "各城市" : "each city", l))}</a></li>`).join("")}</ul></section>
@@ -1704,7 +1781,7 @@ ${SECTORS.map(sc => ({ sc, hs: bizHubs.filter(x => x.b.sector === sc.id) })).fil
 <section class="wrap block" id="by-state"><h2 class="sec">${l === "zh" ? "按美国州" : "By US state"}</h2><ul class="qgrid">${STATE_HUBS.map(c => `<li><a href="${statePath(c, l)}">${esc(US_STATES[c][l])}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="compare"><h2 class="sec">${esc(COMPARE_HUB[l])}</h2><ul class="qgrid">${[...BEST.map(b => [b.slug, b.title[l]]), ...VS_ONE.map(v => [v.slug, v.title[l]]), ...VS_BIZ_OK.map(s => { const bz = guides.find(g => g.biz.slug === s)!.biz; return [`ways-to-license-${an(s)}-${s}`, l === "zh" ? `开${bz.name.zh}办理执照的四种方式` : `${bz.plural.en}: four ways to get licensed`]; })].map(([s, n]) => `<li><a href="${bestPath(s, l)}">${esc(n)}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="answers"><h2 class="sec">${UI.answers[l]}</h2><ul class="qgrid">${ANSWERS.map(a => `<li data-f="${esc((a.q.en + " " + a.q.zh).toLowerCase())}"><a href="${answerPath(a.slug, l)}">${esc(a.q[l])}</a></li>`).join("")}</ul></section>
-<section class="wrap block" id="languages"><h2 class="sec">${l === "zh" ? "其他语言：企业进入美国" : "In other languages: entering the US"}</h2><ul class="qgrid">${WORLD_LANGS.map(x => `<li><a href="${worldHub(x.code)}" hreflang="${x.code}" lang="${x.code}">${esc(x.ui.name)}: ${esc(x.ui.hubTitle)}</a></li>`).join("")}</ul></section>
+<section class="wrap block" id="languages"><h2 class="sec">${l === "zh" ? "其他语言：企业进入美国" : "In other languages: entering the US"}</h2><ul class="qgrid">${WORLD_LANGS.map(x => `<li><a href="${worldHub(x.code)}" hreflang="${x.code}" lang="${x.code}">${esc(x.ui.name)}: ${esc(x.ui.hubTitle)}</a></li>`).join("")}<li><a href="/guides/mx/licencia-de-funcionamiento-restaurante-cdmx.html" hreflang="es-MX" lang="es-MX">Licencia de funcionamiento para un restaurante en la CDMX</a></li><li><a href="/guides/pt/brasil/licenca-de-funcionamento-restaurante-sao-paulo.html" hreflang="pt-BR" lang="pt-BR">Licença de funcionamento para restaurante em São Paulo</a></li><li><a href="/guides/zh/world/sao-paulo-restaurant-licenses.html" hreflang="zh-CN" lang="zh-CN">在巴西圣保罗开餐厅需要哪些执照</a></li><li><a href="/guides/kz/almaty/otkrytie-restorana.html" hreflang="ru-KZ" lang="ru-KZ">Как открыть ресторан или кафе в Алматы</a></li><li><a href="/guides/zh/world/almaty-restaurant-licenses.html" hreflang="zh-CN" lang="zh-CN">在哈萨克斯坦阿拉木图开餐厅需要哪些执照</a></li><li><a href="/guides/espana/madrid/licencia-apertura-restaurante.html" hreflang="es-ES" lang="es-ES">Licencia para abrir un restaurante en Madrid</a></li><li><a href="/guides/zh/world/madrid-restaurant-licenses.html" hreflang="zh-CN" lang="zh-CN">在西班牙马德里开餐厅需要哪些许可</a></li></ul></section>
 <section class="wrap block" id="forms"><h2 class="sec">${UI.forms[l]}</h2>
 ${agencies.map(w => { const fs = FORMS.filter(f => where(f, l) === w); return `<details class="fgroup"${w === (l === "zh" ? "美国联邦" : "US federal") ? " open" : ""}><summary><b>${esc(w)}</b><span>${fs.length}</span></summary><ul class="fgrid">${fs.map(f => `<li data-f="${esc((f.form + " " + f.title.en + " " + f.title.zh + " " + f.agency.en + " " + f.agency.zh).toLowerCase())}"><a href="${formPath(f, l)}"><b>${esc(f.form)}</b><span>${esc(t(f.title, l))}</span></a></li>`).join("")}</ul></details>`; }).join("")}
 </section>`;
@@ -1870,6 +1947,213 @@ ${[...(en.source ? [en.source] : []), ...(en.sources ?? [])].filter(x => new URL
   urls.push({ path: hubPath, alt: "/guides/", type: "world" }); worldUrls.push({ path: hubPath, alts: hubAlts });
 }
 
+/* ------------------------------------------------------------ local-language pages for markets competitors overlook
+   The founder, 2026-12-29: "add us to ... countries our competitors arent pushing" and "we will offer in native language
+   and localization for each region". The ranked pick is /mnt/project-files/seo/overlooked-markets.md. Each page is
+   written for how people there search, in their language and currency, and every fact is one an official government page
+   states (read 2026-12-29, linked on the page). Placetta is said to do something in a country only where the live site
+   or product supports it: Mexico City has full city guides; São Paulo has none yet, so its pages offer the plan and claim
+   no filing. */
+type LocalRow = { name: string; agency: string; fee: string; how: string; url: string };
+type Local = { path: string; lang: string; og: string; title: string; desc: string; answer: string; tableH: string; cols: [string, string, string, string]; rows: LocalRow[]; secs: [string, string][]; faq: [string, string][]; alts: [string, string][]; ui: { skip: string; updated: string; sources: string; checked: string; fine: string; cvHead: string; cvBody: string; plan: string; home: string; guides: string; crumbs: string; related: string; links: [string, string][] } };
+const LOCAL: Local[] = [
+  { path: "/guides/mx/licencia-de-funcionamiento-restaurante-cdmx.html", lang: "es-MX", og: "es_MX",
+    title: "Licencia de funcionamiento para un restaurante en la CDMX: qué trámites pide la ley",
+    desc: "Qué necesita un restaurante para abrir en la Ciudad de México: aviso en SIAPEM, uso de suelo, protección civil, visto bueno y aviso sanitario, con la fuente oficial de cada uno.",
+    answer: "En la Ciudad de México no existe una sola \"licencia de funcionamiento\". Un restaurante presenta un aviso ante SEDECO en el sistema SIAPEM, con su Certificado Único de Zonificación de Uso del Suelo, y además el aviso de funcionamiento sanitario. Con más de 50 personas de aforo pide además un visto bueno de seguridad y operación, y con más de 100 personas y 250 m², un programa interno de protección civil.",
+    tableH: "Los trámites de un restaurante en la CDMX", cols: ["Trámite", "Dependencia", "Costo", "Cómo se presenta"],
+    rows: [
+      { name: "Aviso de funcionamiento del establecimiento mercantil (impacto vecinal o bajo impacto)", agency: "SEDECO", fee: "Aviso de bajo impacto: gratuito, según la guía de SEDECO", how: "En línea, en SIAPEM (Sistema Electrónico de Avisos y Permisos de Establecimientos Mercantiles)", url: "https://www.sedeco.cdmx.gob.mx/storage/app/media/uploaded-files/Apertura%20de%20Negocios.pdf" },
+      { name: "Certificado Único de Zonificación de Uso del Suelo", agency: "SEDUVI", fee: "Derechos según el Código Fiscal de la CDMX", how: "Se exige antes del aviso (Ley de Establecimientos Mercantiles, art. 31, fr. VII)", url: "https://www.sedeco.cdmx.gob.mx/storage/app/media/uploaded-files/Apertura%20de%20Negocios.pdf" },
+      { name: "Programa Interno de Protección Civil (más de 100 personas y más de 250 m²)", agency: "Alcaldía; lo revisa y registra la SGIRPC", fee: "Honorarios del tercero acreditado, variables", how: "Autodiagnóstico y tercero acreditado; hasta 120 días después de la apertura", url: "https://proteccioncivil.cdmx.gob.mx/storage/app/uploads/public/69e/7fd/038/69e7fd038c02d973911840.pdf" },
+      { name: "Visto Bueno de Seguridad y Operación (aforo de más de 50 personas)", agency: "Ventanilla Única de la alcaldía", fee: "Gratuito, según la guía de SEDECO", how: "En ventanilla", url: "https://www.sedeco.cdmx.gob.mx/storage/app/media/uploaded-files/Apertura%20de%20Negocios.pdf" },
+      { name: "Aviso de funcionamiento sanitario o licencia sanitaria (solo uno de los dos)", agency: "Secretaría de Salud de la CDMX (AGEPSA) y COFEPRIS", fee: "Gratuito en línea, según AGEPSA", how: "En línea", url: "https://agepsa.cdmx.gob.mx/storage/app/uploads/public/67b/7ad/72f/67b7ad72f21bb445765795.pdf" }],
+    secs: [
+      ["¿Mi restaurante es de impacto vecinal o de bajo impacto?", "La Ley de Establecimientos Mercantiles de la Ciudad de México lista los restaurantes como de impacto vecinal (art. 19, fr. II) y la venta de alimentos preparados como de bajo impacto (art. 35, fr. XIII). En ambos casos se presenta un aviso, no un permiso, según el texto de la ley actualizado al 21 de agosto de 2026. Una guía anterior de SEDECO llama \"solicitud de permiso\" al trámite de impacto vecinal; si tu local vende alcohol o tiene otro giro, confirma en SIAPEM cuál te toca."],
+      ["¿Qué pide el aviso de un restaurante de impacto vecinal?", "Entre otros requisitos, el artículo 31 de la ley pide el Certificado Único de Zonificación de Uso del Suelo y el comprobante de pago de los derechos que correspondan (fr. XII)."],
+      ["¿Cuándo necesito protección civil?", "La ley exige el Programa Interno de Protección Civil cuando el local recibe a más de 100 personas y mide más de 250 m² (art. 10, fr. X). Lo elabora un tercero acreditado y se presenta hasta 120 días después de abrir, según la guía de SEDECO."]],
+    faq: [["¿Cuánto cuesta la licencia de funcionamiento de un restaurante en la CDMX?", "El aviso de bajo impacto en SIAPEM es gratuito según la guía de SEDECO, y el aviso sanitario es gratuito en línea según AGEPSA. El uso de suelo paga derechos según el Código Fiscal, y el programa de protección civil, cuando aplica, los honorarios del tercero acreditado."],
+      ["¿Una empresa extranjera puede abrir un restaurante en la CDMX?", "Sí. Primero necesita su sociedad y su RFC en México, y luego los mismos trámites del local que cualquier restaurante."]],
+    alts: [["es-MX", "/guides/mx/licencia-de-funcionamiento-restaurante-cdmx.html"]],
+    ui: { skip: "Ir al contenido", updated: "Actualizado", sources: "Fuentes: páginas oficiales del gobierno", checked: "Fuentes verificadas el 29 de diciembre de 2026", fine: "Información general, no asesoría legal. Cada dato viene de una página oficial; los requisitos cambian, así que confírmalos en la página de la dependencia antes de presentar. Investigación dirigida por Elizabeth von der Leyen, Head of Global Research de Placetta.", cvHead: "Tu lista de trámites para tu dirección", cvBody: "Placetta reúne todos los trámites que necesita tu local, llena los formularios oficiales con tus datos, anota los plazos y te lo presenta todo para que lo apruebes.", plan: "Obtener mi plan", home: "Inicio", guides: "Guías", crumbs: "Ruta de navegación", related: "Guías relacionadas",
+      links: [["/guides/mexico-city/restaurant.html", "Guía de la Ciudad de México en inglés (Restaurants in Mexico City)"], ["/guides/es/", "Guía de Estados Unidos en español"]] } },
+  { path: "/guides/pt/brasil/licenca-de-funcionamento-restaurante-sao-paulo.html", lang: "pt-BR", og: "pt_BR",
+    title: "Licença de funcionamento para restaurante em São Paulo: viabilidade, CCM, alvará e vigilância sanitária",
+    desc: "O que um restaurante precisa para abrir na cidade de São Paulo: viabilidade, inscrição no CCM, Auto de Licença de Funcionamento e licença sanitária, com a fonte oficial de cada etapa.",
+    answer: "Na cidade de São Paulo, um restaurante abre pelo Empreenda Fácil e pela REDESIM: consulta de viabilidade do endereço, inscrição municipal no CCM, Auto de Licença de Funcionamento com o Certificado de Licenciamento Integrado e licença sanitária. A licença sanitária não depende de pagamento de taxas, segundo a portaria da Saúde; a TFE é cobrada à parte.",
+    tableH: "As etapas de um restaurante em São Paulo", cols: ["Etapa", "Órgão", "Custo", "Como se faz"],
+    rows: [
+      { name: "Consulta de viabilidade (endereço e risco)", agency: "Prefeitura de São Paulo, Empreenda Fácil", fee: "Não informado na página", how: "VRE | REDESIM, \"Nova Viabilidade\"", url: "https://empreendafacil.prefeitura.sp.gov.br/arquivos/2021/servico-3/primeiraetapa.pdf" },
+      { name: "Inscrição municipal (CCM)", agency: "Secretaria Municipal da Fazenda", fee: "Não informado na página", how: "Empreenda Fácil, ou requerimento de inscrição no CCM pela internet", url: "https://prefeitura.sp.gov.br/fazenda/servicos/ccm" },
+      { name: "Auto de Licença de Funcionamento (ALF), com o Certificado de Licenciamento Integrado (CLI)", agency: "Prefeitura; subprefeitura para atividades de alto risco", fee: "Não informado na página", how: "VRE | REDESIM, \"Novo Licenciamento\", depois \"Emitir CLI\" (risco médio)", url: "https://empreendafacil.prefeitura.sp.gov.br/arquivos/2021/servico-3/terceiraetapa.pdf" },
+      { name: "Licença de Funcionamento Sanitária (número CMVS)", agency: "Vigilância sanitária municipal, coordenada pela Covisa; UVIS no alto risco", fee: "Não condicionada ao pagamento de taxas (art. 40 da portaria)", how: "Portal Integrador Estadual; no risco médio, o CLI equivale à licença sanitária", url: "https://prefeitura.sp.gov.br/documents/d/saude/portaria-266_25_completa_rev-11_-22062026-1-pdf" },
+      { name: "TFE, Taxa de Fiscalização de Estabelecimentos", agency: "Secretaria Municipal da Fazenda", fee: "Conforme a tabela por CNAE", how: "Pagamento por DAMSP", url: "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/taxas/index.php?p=2540" }],
+    secs: [
+      ["Quanto tempo leva para abrir uma empresa em São Paulo?", "A Prefeitura informou em 24 de novembro de 2025 que o Empreenda Fácil reduziu a abertura de empresas \"de 100 dias para 22 horas\". O prazo do restaurante depende ainda do risco da atividade e das vistorias."],
+      ["Restaurante de risco médio precisa ir à UVIS?", "Segundo a portaria da Saúde, no risco médio o CLI emitido no licenciamento equivale à Licença de Funcionamento Sanitária; no alto risco, a licença é tratada na UVIS. Confira o risco do seu CNAE na consulta de viabilidade."]],
+    faq: [["Uma empresa estrangeira pode abrir um restaurante em São Paulo?", "Sim. Ela precisa primeiro da empresa brasileira e do CNPJ, e depois das mesmas etapas municipais de qualquer restaurante."],
+      ["A licença sanitária tem taxa?", "Não. O art. 40 da portaria diz que a licença não está condicionada ao pagamento de taxas ou emolumentos. A TFE, da Fazenda, é uma taxa separada."]],
+    alts: [["pt-BR", "/guides/pt/brasil/licenca-de-funcionamento-restaurante-sao-paulo.html"], ["zh-CN", "/guides/zh/world/sao-paulo-restaurant-licenses.html"]],
+    ui: { skip: "Ir para o conteúdo", updated: "Atualizado", sources: "Fontes: páginas oficiais do governo", checked: "Fontes verificadas em 29 de dezembro de 2026", fine: "Informação geral, não é aconselhamento jurídico. Cada dado vem de uma página oficial; as exigências mudam, então confirme na página do órgão antes de protocolar. Pesquisa coordenada por Elizabeth von der Leyen, Head of Global Research da Placetta.", cvHead: "A lista de etapas para o seu endereço", cvBody: "Diga o endereço e o tipo de negócio, e a Placetta monta a lista de etapas, na ordem, a partir das páginas oficiais.", plan: "Receber minha lista", home: "Início", guides: "Guias", crumbs: "Navegação", related: "Leia também",
+      links: [["/guides/", "Placetta license guides (English)"]] } },
+  { path: "/guides/zh/world/sao-paulo-restaurant-licenses.html", lang: "zh-CN", og: "zh_CN",
+    title: "在巴西圣保罗开餐厅需要哪些执照：可行性查询、CCM、营业许可和卫生许可",
+    desc: "中国餐饮品牌在圣保罗市开店的市政步骤：地址可行性查询、市政登记 CCM、营业许可 ALF 和卫生许可，每一步附市政府官方来源。",
+    answer: "在巴西圣保罗市开餐厅，通过市政府的 Empreenda Fácil 和 REDESIM 系统办理：先查询地址可行性，再办理市政登记（CCM），然后取得附综合许可证书（CLI）的营业许可（ALF）和卫生许可。根据卫生部门条例，卫生许可不以缴费为条件；机构检查费（TFE）另行缴纳。",
+    tableH: "圣保罗餐厅的办理步骤", cols: ["步骤", "机构", "费用", "办理方式"],
+    rows: [
+      { name: "地址可行性查询（地址与风险等级）", agency: "圣保罗市政府 Empreenda Fácil", fee: "页面未注明", how: "VRE | REDESIM 的 \"Nova Viabilidade\"", url: "https://empreendafacil.prefeitura.sp.gov.br/arquivos/2021/servico-3/primeiraetapa.pdf" },
+      { name: "市政登记（CCM）", agency: "市财政局", fee: "页面未注明", how: "Empreenda Fácil，或在网上提交 CCM 登记申请", url: "https://prefeitura.sp.gov.br/fazenda/servicos/ccm" },
+      { name: "营业许可（ALF），附综合许可证书（CLI）", agency: "市政府；高风险业务由区政府办理", fee: "页面未注明", how: "VRE | REDESIM 的 \"Novo Licenciamento\"，再\"Emitir CLI\"（中风险）", url: "https://empreendafacil.prefeitura.sp.gov.br/arquivos/2021/servico-3/terceiraetapa.pdf" },
+      { name: "卫生营业许可（CMVS 编号）", agency: "市卫生监督系统，由 Covisa 协调；高风险在 UVIS", fee: "不以缴费为条件（条例第 40 条）", how: "州级综合门户；中风险时 CLI 等同于卫生许可", url: "https://prefeitura.sp.gov.br/documents/d/saude/portaria-266_25_completa_rev-11_-22062026-1-pdf" },
+      { name: "机构检查费（TFE）", agency: "市财政局", fee: "按 CNAE 行业表收取", how: "通过 DAMSP 缴费单缴纳", url: "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/taxas/index.php?p=2540" }],
+    secs: [["在圣保罗开公司要多久？", "圣保罗市政府在 2025 年 11 月 24 日表示，Empreenda Fácil 把开办企业的时间\"从 100 天缩短到 22 小时\"。餐厅的实际时间还取决于业务风险等级和现场检查。"]],
+    faq: [["中国公司可以在圣保罗开餐厅吗？", "可以。需要先成立巴西公司并取得 CNPJ（企业税号），再办理和其他餐厅相同的市政步骤。"]],
+    alts: [["pt-BR", "/guides/pt/brasil/licenca-de-funcionamento-restaurante-sao-paulo.html"], ["zh-CN", "/guides/zh/world/sao-paulo-restaurant-licenses.html"]],
+    ui: { skip: "跳到正文", updated: "更新于", sources: "来源：政府官方页面", checked: "来源核对于 2026 年 12 月 29 日", fine: "这是一般信息，不是法律意见。每项事实都来自政府官方页面；要求可能变化，办理前请以机构官网为准。研究由快哉全球研究负责人 Elizabeth von der Leyen 领导。", cvHead: "按您的地址获取办理清单", cvBody: "告诉我们地址和业务类型，快哉根据官方页面，按顺序列出每一步。", plan: "获取我的清单", home: "首页", guides: "指南", crumbs: "导航", related: "延伸阅读",
+      links: [["/guides/zh/", "快哉开店许可指南"]] } },
+
+  { path: "/guides/kz/almaty/otkrytie-restorana.html", lang: "ru-KZ", og: "ru_RU",
+    title: "Как открыть ресторан или кафе в Алматы: регистрация, санэпидемзаключение и лицензия на алкоголь",
+    desc: "Что нужно ресторану или кафе в Алматы: регистрация ИП или ТОО, санитарно-эпидемиологическое заключение или уведомление (по числу мест), лицензия на алкоголь и учет по НДС, со ссылкой на официальный источник.",
+    answer: "Чтобы открыть ресторан в Алматы, нужно зарегистрировать ИП (бесплатно, на elicense.kz) или ТОО, а затем пройти санитарный этап. Объект общественного питания более чем на 50 посадочных мест получает санитарно-эпидемиологическое заключение (бесплатно, 13 рабочих дней); на 50 мест и меньше достаточно уведомления. Для продажи алкоголя нужна отдельная лицензия.",
+    tableH: "Что оформляет ресторан в Алматы", cols: ["Документ", "Орган", "Стоимость", "Как подать"],
+    rows: [
+      { name: "Уведомление о начале деятельности в качестве индивидуального предпринимателя", agency: "Министерство финансов РК", fee: "Бесплатно", how: "Онлайн на elicense.kz с ЭЦП", url: "https://www.gov.kz/services/3886?lang=ru" },
+      { name: "Государственная регистрация юридического лица (ТОО)", agency: "Министерство юстиции РК", fee: "Платно (сумма на странице не указана)", how: "Госкорпорация «Правительство для граждан» или портал цифрового правительства", url: "https://www.gov.kz/services/3932?lang=ru" },
+      { name: "Санитарно-эпидемиологическое заключение (объект высокой эпидемической значимости, более 50 мест)", agency: "Министерство здравоохранения РК", fee: "Бесплатно", how: "Порталы elicense или egov, 13 рабочих дней", url: "https://www.gov.kz/services/3276?lang=ru" },
+      { name: "Уведомление о начале деятельности объекта незначительной эпидемиологической значимости (50 мест и меньше)", agency: "Комитет санитарно-эпидемиологического контроля", fee: "На странице не указана", how: "Приложение eGov, раздел «Услуги», вкладка eLicense", url: "https://adilet.zan.kz/rus/docs/V2000021710" },
+      { name: "Лицензия на хранение и реализацию алкогольной продукции", agency: "Комитет государственных доходов Минфина РК", fee: "В столице и городах республиканского и областного значения 100 МРП за объект; с 2026 года платится один раз, при получении", how: "egov.kz", url: "https://www.gov.kz/memleket/entities/kgd-vko/press/news/details/1245795?lang=ru" },
+      { name: "Постановка на регистрационный учет по НДС", agency: "Комитет государственных доходов", fee: "На странице не указана", how: "Кабинет налогоплательщика или egov.kz", url: "https://www.gov.kz/memleket/entities/kgd-zhetysu/press/article/details/167693?lang=ru" }],
+    secs: [
+      ["От чего зависит санитарный этап?", "От числа посадочных мест. Приказ Минздрава № ҚР ДСМ-220/2020 относит объекты общественного питания более чем на 50 посадочных мест к объектам высокой эпидемической значимости: им нужно заключение. Объекты на 50 мест и меньше, а также кухни заказных блюд без посадочных мест относятся к незначительной значимости: им достаточно уведомления."],
+      ["Что нужно ТОО с иностранным учредителем?", "Минюст просит легализованную выписку из торгового реестра страны учредителя и паспорт учредителя, с нотариальным переводом на казахский и русский языки. Онлайн-регистрация ТОО с иностранным участником без ИИН занимает 1 рабочий день."],
+      ["Где нельзя продавать алкоголь?", "Помещение должно быть стационарным, с водой, электричеством, канализацией и зарегистрированным кассовым аппаратом. Нельзя продавать алкоголь на объектах здравоохранения, образования, спорта, АЗС, рынков и культуры и на их территории."]],
+    faq: [["Сколько стоит открыть ресторан в Алматы?", "Регистрация ИП бесплатна, санитарно-эпидемиологическое заключение бесплатно. Регистрация ТОО платная, а лицензия на алкоголь стоит 100 МРП за объект в городах республиканского значения, один раз при получении."],
+      ["Может ли китайская компания открыть ресторан в Алматы?", "Да. Она регистрирует ТОО с иностранным учредителем, а затем проходит тот же санитарный этап, что и любой ресторан."]],
+    alts: [["ru-KZ", "/guides/kz/almaty/otkrytie-restorana.html"], ["zh-CN", "/guides/zh/world/almaty-restaurant-licenses.html"]],
+    ui: { skip: "Перейти к содержанию", updated: "Обновлено", sources: "Источники: официальные государственные страницы", checked: "Источники проверены 29 декабря 2026 года", fine: "Общая информация, а не юридическая консультация. Каждый факт взят с официальной страницы; требования меняются, поэтому перед подачей проверьте страницу органа. Исследованием руководит Elizabeth von der Leyen, Head of Global Research в Placetta.", cvHead: "Список шагов для вашего адреса", cvBody: "Укажите адрес и вид бизнеса, и Placetta составит список шагов по порядку на основе официальных страниц.", plan: "Получить мой список", home: "Главная", guides: "Справочники", crumbs: "Навигация", related: "Читайте также",
+      links: [["/guides/", "Placetta license guides (English)"]] } },
+  { path: "/guides/zh/world/almaty-restaurant-licenses.html", lang: "zh-CN", og: "zh_CN",
+    title: "在哈萨克斯坦阿拉木图开餐厅或茶饮店需要哪些执照：注册、卫生许可和酒类许可",
+    desc: "中国茶饮和餐饮品牌在阿拉木图开店的步骤：个体户或有限责任公司注册、按座位数办理卫生结论或通知、酒类许可和增值税登记，每一步附哈萨克斯坦政府官方来源。",
+    answer: "在阿拉木图开餐厅，先注册个体户（在 elicense.kz 免费办理）或有限责任公司（ТОО），再办理卫生环节：超过 50 个座位的餐饮场所须取得卫生防疫结论（免费，13 个工作日）；50 个座位及以下只需提交开业通知。卖酒还需单独的酒类许可证。",
+    tableH: "阿拉木图餐厅需要办理的事项", cols: ["事项", "机构", "费用", "办理方式"],
+    rows: [
+      { name: "个体户开业通知", agency: "哈萨克斯坦财政部", fee: "免费", how: "在 elicense.kz 用电子签名在线办理", url: "https://www.gov.kz/services/3886?lang=ru" },
+      { name: "法人（有限责任公司 ТОО）国家注册", agency: "哈萨克斯坦司法部", fee: "收费（页面未注明金额）", how: "政府便民中心或数字政府门户", url: "https://www.gov.kz/services/3932?lang=ru" },
+      { name: "卫生防疫结论（高流行病学意义场所，超过 50 个座位）", agency: "哈萨克斯坦卫生部", fee: "免费", how: "elicense 或 egov 门户，13 个工作日", url: "https://www.gov.kz/services/3276?lang=ru" },
+      { name: "低流行病学意义场所开业通知（50 个座位及以下）", agency: "卫生防疫监督委员会", fee: "页面未注明", how: "eGov 手机应用，\"服务\"中的 eLicense 标签", url: "https://adilet.zan.kz/rus/docs/V2000021710" },
+      { name: "酒类储存和销售许可证", agency: "财政部国家收入委员会", fee: "首都及共和国级、州级城市每个场所 100 个月核算指数（МРП）；自 2026 年起领证时一次性缴纳", how: "egov.kz", url: "https://www.gov.kz/memleket/entities/kgd-vko/press/news/details/1245795?lang=ru" },
+      { name: "增值税登记", agency: "国家收入委员会", fee: "页面未注明", how: "纳税人个人账户或 egov.kz", url: "https://www.gov.kz/memleket/entities/kgd-zhetysu/press/article/details/167693?lang=ru" }],
+    secs: [
+      ["卫生环节看什么？", "看座位数。卫生部第 ҚР ДСМ-220/2020 号令把超过 50 个座位的餐饮场所列为高流行病学意义场所，须取得卫生防疫结论；50 个座位及以下以及没有座位的外卖厨房属于低流行病学意义场所，提交通知即可。"],
+      ["外国股东的有限责任公司要准备什么？", "司法部要求提供股东所在国商业登记的认证摘录和股东护照，并附哈萨克语和俄语的公证翻译。有外国股东且没有个人识别号（ИИН）的公司在线注册需要 1 个工作日。"]],
+    faq: [["中国公司可以在阿拉木图开奶茶店吗？", "可以。注册有外国股东的有限责任公司后，办理和其他餐饮店相同的卫生环节；座位不超过 50 个只需提交通知。"]],
+    alts: [["ru-KZ", "/guides/kz/almaty/otkrytie-restorana.html"], ["zh-CN", "/guides/zh/world/almaty-restaurant-licenses.html"]],
+    ui: { skip: "跳到正文", updated: "更新于", sources: "来源：政府官方页面", checked: "来源核对于 2026 年 12 月 29 日", fine: "这是一般信息，不是法律意见。每项事实都来自政府官方页面；要求可能变化，办理前请以机构官网为准。研究由快哉全球研究负责人 Elizabeth von der Leyen 领导。", cvHead: "按您的地址获取办理清单", cvBody: "告诉我们地址和业务类型，快哉根据官方页面，按顺序列出每一步。", plan: "获取我的清单", home: "首页", guides: "指南", crumbs: "导航", related: "延伸阅读",
+      links: [["/guides/zh/world/sao-paulo-restaurant-licenses.html", "在巴西圣保罗开餐厅需要哪些执照"], ["/guides/zh/", "快哉开店许可指南"]] } },
+  { path: "/guides/espana/madrid/licencia-apertura-restaurante.html", lang: "es-ES", og: "es_ES",
+    title: "Licencia para abrir un restaurante en Madrid: declaración responsable, turismo, registro sanitario y terraza",
+    desc: "Qué presenta un restaurante o bar para abrir en Madrid: declaración responsable urbanística, inicio de actividad de restauración, registro sanitario de comercio minorista y terraza, con la fuente oficial de cada trámite.",
+    answer: "En Madrid, un restaurante abre con una declaración responsable urbanística ante el Ayuntamiento o una ECU, que surte efecto desde su entrada en el registro si está completa. Además comunica el inicio de actividad de restauración a la Comunidad de Madrid, sin tasas, y se inscribe en el registro sanitario de comercio minorista. La terraza necesita una autorización aparte.",
+    tableH: "Los trámites de un restaurante en Madrid", cols: ["Trámite", "Organismo", "Coste", "Cómo se presenta"],
+    rows: [
+      { name: "Declaración responsable urbanística (Ordenanza 6/2022)", agency: "Ayuntamiento de Madrid o una Entidad Colaboradora Urbanística (ECU)", fee: "Tasa por prestación de servicios urbanísticos (Ordenanza Fiscal 10/2023); con obras, ICIO del 3,75 % del presupuesto", how: "En línea, en la sede electrónica del Ayuntamiento, o a través de una ECU", url: "https://sede.madrid.es/portal/site/tramites/menuitem.62876cb64654a55e2dbd7003a8a409a0/?vgnextoid=0e615339c8bf8310VgnVCM2000000c205a0aRCRD&vgnextchannel=92e637c190180210VgnVCM100000c90da8c0RCRD&vgnextfmt=default" },
+      { name: "Inicio de actividad de establecimientos de restauración", agency: "Comunidad de Madrid, D. G. de Turismo y Hostelería", fee: "No requiere el pago de tasas", how: "Electrónicamente, con certificado digital", url: "https://sede.comunidad.madrid/comunicaciones-declaraciones/inicio-actividad-restauracion" },
+      { name: "Comunicación al Registro de Empresas Alimentarias de Comercio al por Menor (Decreto 26/2026)", agency: "Comunidad de Madrid, Salud Pública", fee: "No se menciona", how: "Registro electrónico de la Comunidad, al iniciar la actividad", url: "https://www.comunidad.madrid/transparencia/sites/default/files/bocm-20260327-1.pdf" },
+      { name: "Autorización para la instalación de terrazas de hostelería y restauración (Ordenanza 7/2025)", agency: "Ayuntamiento de Madrid", fee: "Tasa por ocupación de la vía pública, tras la autorización", how: "Registro electrónico, en cualquier momento", url: "https://sede.madrid.es/portal/site/tramites/menuitem.62876cb64654a55e2dbd7003a8a409a0/?vgnextoid=5f15f93b82900410VgnVCM1000000b205a0aRCRD&vgnextchannel=e4f537c190180210VgnVCM100000c90da8c0RCRD&vgnextfmt=default" }],
+    secs: [
+      ["¿Un restaurante se inscribe en el Registro General Sanitario (RGSEAA)?", "No. El RGSEAA excluye los establecimientos minoristas de alimentación; los bares, cafeterías y restaurantes van al nuevo registro de comercio minorista de la Comunidad de Madrid (Decreto 26/2026, BOCM del 27 de marzo de 2026). Los que ya funcionaban tienen un año desde el 28 de marzo de 2026 para inscribirse. Una cocina central o un importador de alimentos sí van al RGSEAA."],
+      ["¿Qué limita la categoría que declaro?", "El catálogo de la Comunidad de Madrid (Decreto 184/1998, modificado por el Decreto 40/2019) fija lo que puede hacer cada local. Un restaurante admite música en directo de hasta cuatro intérpretes al día, sin escenario ni espectáculos. Un bar-restaurante musical necesita insonorización antes de abrir y no puede tener música y terraza a la vez."],
+      ["¿Qué pide la terraza?", "La solicitud debe citar el título habilitante de funcionamiento del local, los seguros de responsabilidad civil e incendios y los planos exigidos. Las empresas la presentan siempre por vía electrónica."]],
+    faq: [["¿Cuánto tarda la licencia de un restaurante en Madrid?", "Con declaración responsable, el local puede abrir desde que la declaración completa entra en el registro; la terraza y el registro sanitario se tramitan aparte."],
+      ["¿Una empresa extranjera puede abrir un restaurante en Madrid?", "Sí. Presenta los mismos trámites del local, todos por vía electrónica con certificado digital reconocido."]],
+    alts: [["es-ES", "/guides/espana/madrid/licencia-apertura-restaurante.html"], ["zh-CN", "/guides/zh/world/madrid-restaurant-licenses.html"]],
+    ui: { skip: "Ir al contenido", updated: "Actualizado", sources: "Fuentes: páginas oficiales de las administraciones", checked: "Fuentes verificadas el 29 de diciembre de 2026", fine: "Información general, no asesoramiento jurídico. Cada dato procede de una página oficial; los requisitos cambian, así que compruébalos en la página del organismo antes de presentar. Investigación dirigida por Elizabeth von der Leyen, Head of Global Research de Placetta.", cvHead: "La lista de trámites para tu local", cvBody: "Indica la dirección y el tipo de negocio, y Placetta prepara la lista de trámites, en orden, a partir de las páginas oficiales.", plan: "Recibir mi lista", home: "Inicio", guides: "Guías", crumbs: "Ruta de navegación", related: "Guías relacionadas",
+      links: [["/guides/madrid/", "Madrid en las guías de Placetta (en inglés)"], ["/guides/mx/licencia-de-funcionamiento-restaurante-cdmx.html", "Licencia de funcionamiento para un restaurante en la CDMX"]] } },
+  { path: "/guides/zh/world/madrid-restaurant-licenses.html", lang: "zh-CN", og: "zh_CN",
+    title: "在西班牙马德里开餐厅需要哪些许可：责任声明、旅游登记、卫生登记和露天座位",
+    desc: "中国餐饮品牌在马德里开店要办的手续：城市规划责任声明、餐饮业开业登记、零售食品企业卫生登记和露天座位许可，每一项附西班牙政府官方来源。",
+    answer: "在马德里开餐厅，向市政府或认证合作机构（ECU）提交城市规划责任声明，材料齐全时自登记之日起生效。此外要向马德里大区申报餐饮业开业（免费），并登记到零售食品企业卫生登记册。露天座位需要另行申请许可。",
+    tableH: "马德里餐厅需要办理的手续", cols: ["手续", "机构", "费用", "办理方式"],
+    rows: [
+      { name: "城市规划责任声明（第 6/2022 号条例）", agency: "马德里市政府或认证合作机构（ECU）", fee: "城市规划服务费（第 10/2023 号税费条例）；有工程时另缴预算 3.75% 的建筑税（ICIO）", how: "在市政府电子平台在线提交，或通过 ECU", url: "https://sede.madrid.es/portal/site/tramites/menuitem.62876cb64654a55e2dbd7003a8a409a0/?vgnextoid=0e615339c8bf8310VgnVCM2000000c205a0aRCRD&vgnextchannel=92e637c190180210VgnVCM100000c90da8c0RCRD&vgnextfmt=default" },
+      { name: "餐饮场所开业申报", agency: "马德里大区旅游与餐饮总局", fee: "无需缴费", how: "用数字证书在线提交", url: "https://sede.comunidad.madrid/comunicaciones-declaraciones/inicio-actividad-restauracion" },
+      { name: "零售食品企业卫生登记（第 26/2026 号法令）", agency: "马德里大区公共卫生部门", fee: "未提及", how: "大区电子登记处，开业时提交", url: "https://www.comunidad.madrid/transparencia/sites/default/files/bocm-20260327-1.pdf" },
+      { name: "餐饮露天座位许可（第 7/2025 号条例）", agency: "马德里市政府", fee: "获批后缴纳公共道路占用费", how: "电子登记处，随时可申请", url: "https://sede.madrid.es/portal/site/tramites/menuitem.62876cb64654a55e2dbd7003a8a409a0/?vgnextoid=5f15f93b82900410VgnVCM1000000b205a0aRCRD&vgnextchannel=e4f537c190180210VgnVCM100000c90da8c0RCRD&vgnextfmt=default" }],
+    secs: [["餐厅要在国家食品卫生总登记（RGSEAA）登记吗？", "不需要。RGSEAA 不收录食品零售场所；酒吧、咖啡馆和餐厅登记到马德里大区新的零售食品企业登记册（第 26/2026 号法令，2026 年 3 月 27 日公报）。中央厨房或食品进口商则需要在 RGSEAA 登记。"]],
+    faq: [["中国公司可以在马德里开餐厅吗？", "可以。办理与其他餐厅相同的手续，企业须使用认可的数字证书在线提交。"]],
+    alts: [["es-ES", "/guides/espana/madrid/licencia-apertura-restaurante.html"], ["zh-CN", "/guides/zh/world/madrid-restaurant-licenses.html"]],
+    ui: { skip: "跳到正文", updated: "更新于", sources: "来源：政府官方页面", checked: "来源核对于 2026 年 12 月 29 日", fine: "这是一般信息，不是法律意见。每项事实都来自政府官方页面；要求可能变化，办理前请以机构官网为准。研究由快哉全球研究负责人 Elizabeth von der Leyen 领导。", cvHead: "按您的地址获取办理清单", cvBody: "告诉我们地址和业务类型，快哉根据官方页面，按顺序列出每一步。", plan: "获取我的清单", home: "首页", guides: "指南", crumbs: "导航", related: "延伸阅读",
+      links: [["/guides/zh/madrid/", "快哉马德里开店指南"], ["/guides/zh/world/sao-paulo-restaurant-licenses.html", "在巴西圣保罗开餐厅需要哪些执照"]] } },
+];
+function localPage(x: Local) {
+  const url = ORIGIN + x.path, zh = x.lang.startsWith("zh");
+  const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [[x.ui.home, "/"], [x.ui.guides, zh ? "/guides/zh/" : "/guides/"], [x.title, x.path]].map(([name, p], i) => ({ "@type": "ListItem", position: i + 1, name, item: ORIGIN + p })) };
+  const art = { "@context": "https://schema.org", "@type": "Article", "@id": url + "#article", headline: x.title.slice(0, 110), name: x.title, description: x.answer, inLanguage: x.lang, url, mainEntityOfPage: url, isPartOf: { "@id": SITE_ID }, datePublished: PUBLISHED, dateModified: TODAY, author: PUB, publisher: PUB, image: ORIGIN + "/guides/og.png",
+    editor: { "@type": "Person", "@id": ORIGIN + "/editorial.html#research-lead", name: "Elizabeth von der Leyen", jobTitle: "Head of Global Research", worksFor: { "@id": ORIGIN + "/#organization" } }, citation: [...new Set(x.rows.map(r => r.url))].map(u => ({ "@type": "CreativeWork", url: u })) };
+  const faq = { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: x.lang, mainEntity: x.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
+  const body = `<header class="hero wrap"><h1>${esc(x.title)}</h1><p class="dek">${esc(x.answer)}</p><p class="meta"><span>${esc(x.ui.sources)}</span><span>${esc(x.ui.checked)}</span></p></header>
+<div class="cols wrap"><div class="main">
+<section><h2>${esc(x.tableH)}</h2><div class="tscroll"><table class="lines"><thead><tr>${x.cols.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>
+${x.rows.map(r => `<tr><th scope="row"><a href="${esc(r.url)}" rel="noopener">${esc(r.name)}</a></th><td>${esc(r.agency)}</td><td>${esc(r.fee)}</td><td>${esc(r.how)}</td></tr>`).join("\n")}
+</tbody></table></div></section>
+${x.secs.map(([h, p]) => `<section><h2>${esc(h)}</h2><p>${esc(p)}</p></section>`).join("\n")}
+<section class="faqs"><h2>${zh ? "常见问题" : x.lang.startsWith("pt") ? "Perguntas frequentes" : "Preguntas frecuentes"}</h2>${x.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}</section>
+<section class="more"><h2>${esc(x.ui.related)}</h2><ul class="links">${x.ui.links.map(([h, n]) => `<li><a href="${h}">${esc(n)}</a></li>`).join("")}</ul></section>
+<p class="fine">${esc(x.ui.fine)} <a href="/editorial.html">${zh ? "我们如何核对来源" : "Editorial"}</a></p>
+</div></div>`;
+  const html = `<!doctype html>
+<html lang="${x.lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(clipTitle(x.title))} | Placetta</title>
+<meta name="description" content="${esc(x.desc)}">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="${url}">
+${x.alts.map(([h, p]) => `<link rel="alternate" hreflang="${h}" href="${ORIGIN}${p}">`).join("\n")}
+<link rel="alternate" hreflang="x-default" href="${ORIGIN}${x.alts[0][1]}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${esc(x.title)}">
+<meta property="og:description" content="${esc(x.desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${ORIGIN}/guides/og.png">
+<meta property="og:site_name" content="Placetta">
+<meta property="og:locale" content="${x.og}">
+<meta property="article:modified_time" content="${TODAY}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(x.title)}">
+<meta name="twitter:description" content="${esc(x.desc)}">
+<meta name="twitter:image" content="${ORIGIN}/guides/og.png">
+${FAVICON}
+<link rel="stylesheet" href="${zh ? FONTS_ZH : FONTS}">
+<link rel="stylesheet" href="/guides/guides.css">
+${[crumbs, art, faq].map(ldTag).join("\n")}
+<script src="/guides/guides.js" defer></script>
+</head>
+<body class="pg-answer pg-world">
+<a class="skip" role="link" tabindex="0" data-to="main">${esc(x.ui.skip)}</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
+  <a class="btn" href="/app/" data-plan="" data-track="nav_cta">${esc(x.ui.plan)}</a>
+</div></header>
+<main id="main">
+<nav class="crumbs wrap" aria-label="${esc(x.ui.crumbs)}"><ol><li><a href="/">${esc(x.ui.home)}</a></li><li><a href="${zh ? "/guides/zh/" : "/guides/"}">${esc(x.ui.guides)}</a></li><li aria-current="page">${esc(x.title)}</li></ol></nav>
+${body}
+<section class="convert" id="get-plan"><div class="wrap"><div class="cv-copy"><h2>${esc(x.ui.cvHead)}</h2><p>${esc(x.ui.cvBody)}</p></div><p><a class="btn big" href="/app/" data-plan="" data-track="local_plan">${esc(x.ui.plan)}</a></p></div></section>
+</main>
+<footer class="foot"><div class="wrap"><small>© 2026 Placetta</small></div></footer>
+</body>
+</html>
+`;
+  write(x.path, html);
+  urls.push({ path: x.path, alt: x.alts.find(([, p]) => p !== x.path)?.[1] ?? x.path, type: "world" });
+  worldUrls.push({ path: x.path, alts: x.alts });
+}
+for (const x of LOCAL) localPage(x);
+
 /* ------------------------------------------------------------ assets, data and the files engines read */
 
 writeFileSync("site/guides/guides.css", readFileSync("scripts/guides.css", "utf8"));
@@ -1898,31 +2182,118 @@ const data = {
 };
 writeFileSync("site/guides/data.json", JSON.stringify(data)); // its addresses keep .html: the landing page and the guides build their links from them (local servers serve files by name)
 
-/* The landing page's own plan (site/landing.js, "land11"): a visitor types a city and a business and Odelia answers on
-   the page. One small file per city, in both languages, from the same forms and sentences the guides print, so the
+/* The free plan (/plan, src/site/plan.ts; the pay page and the home page read the same files): a business and a city, and
+   every filing is on the page. One small file per city, in both languages, from the same forms and sentences the guides print, so the
    page never states a filing, an agency or a fee the guide doesn't. plan/index.json is the list it matches against. */
 mkdirSync("site/guides/plan", { recursive: true });
 const PLAN_ALIASES: Record<string, string[]> = { "new-york-city": ["nyc", "new york", "manhattan", "brooklyn", "queens", "flushing", "法拉盛", "纽约"], "los-angeles": ["la", "l.a.", "hollywood"], "houston": [] };
-const planCost = (forms: OfficialForm[], l: L) => { const c = costOf(forms); return [c.fixed.length ? money(c.total, c.cur) : "", c.varies.length, c.free.length]; };
+/** The Traditional reader's address of a Chinese guide: its own page, or, for one kept out of search, which has none, the
+ *  Simplified one that turns as it opens (scripts/hant.mjs, hantOnOpen). */
+const inHantAt = (path: string): string => JSON.parse(hantData(JSON.stringify(path), NOINDEX));
+/** What the agency says of its fee, where that's more than the amount beside it. */
+const feeNoteOf = (f: OfficialForm) => (f.feeNote && !/^(?:free|no fee|\$[\d.,]+ (?:filing|application|plan review) fee)\.?$/i.test(f.feeNote.en) ? f.feeNote : undefined);
+/** z: the Traditional of each Chinese sentence of a filing, in the order they stand in it, 0 where the two are written the
+ *  same (src/site/planLink.ts, inHant). A second file a city held these until 2026-12-25: 171 of the 20,000 the host takes. */
+const planHant = (f: OfficialForm) => { const zh = [t(f.title, "zh"), t(f.agency, "zh"), fee(f, "zh"), ...[f.plain ?? f.how, METHOD[f.method], f.takes, f.renews, feeNoteOf(f)].map(x => (x ? t(x, "zh") : ""))].map(s => { const h = toHant(s); return h === s ? 0 : h; }); while (zh.length && !zh[zh.length - 1]) zh.pop(); return zh; };
+/** What the free plan page says about a filing once it's opened (/plan, src/site/plan.ts), in the library's own words:
+ *  its id, what it is (the line a person would say to an owner, else how it's filed), how it's filed, the time, the renewal
+ *  and what sets the fee (n) where the agency states them, the page to file on, the agency's page about it where that's
+ *  another one (w), whether it comes after opening day (y, the app's own line for that, src/plan/preview.ts AFTER_OPENING),
+ *  and whose paper the page fills in for it (o, scripts/once): its own, or the filing's it shares one with; q when there's no
+ *  paper, and what it lays out is the answers for the agency's own site; yr when that paper is one year's. z and s: for a reader of Traditional Chinese; s marks a form whose Chinese
+ *  page is kept out of search, so it has no Traditional one. */
+const planMore = (f: OfficialForm, us: boolean) => { const two = (x?: Bi) => (x ? [t(x, "en"), t(x, "zh")] : undefined), z = planHant(f), form = formPath(f, "zh");
+  return { i: f.id, p: two(f.plain ?? f.how), m: two(METHOD[f.method]), t: two(f.takes), r: two(f.renews), n: two(feeNoteOf(f)), u: new URL(f.url).href, ...(f.info && new URL(f.info).href !== new URL(f.url).href ? { w: new URL(f.info).href } : {}), ...(f.order >= AFTER_OPENING ? { y: 1 } : {}), ...(us && onPage(f.id) ? { o: twinOf(f.id), ...(f.year ? { yr: f.year } : {}) } : us && onSheet(f.id) ? { o: f.id, q: 1 } : {}), ...(z.length ? { z } : {}), ...(/#script=hant$/.test(inHantAt(form)) ? { s: 1 } : {}) }; };
+/** The fixed fees added up, how many more depend on the store, how many are free. */
+const planCost = (forms: OfficialForm[], l: L) => { const c = costOf(forms); return [c.fixed.length ? money(c.total, c.cur) : "", c.varies.length + c.unread.length, c.free.length]; };
+/** An American city has a file of its own. Abroad a country's cities share nearly every row (China's 42 hold 18 between
+ *  them), so they share a file, named last on the city's row of the index: r is the rows, and a city's f says which of
+ *  them are its own (src/site/planLink.ts, cityIn). */
+const abroad = new Map<string, { r: unknown[]; seen: Map<string, number>; c: Record<string, unknown> }>(), isUS = (p: (typeof placesUsed)[number]) => countryName(p.country).en === "United States", fileOf = (p: (typeof placesUsed)[number]) => `in-${slug(countryName(p.country).en)}`;
 for (const p of placesUsed) {
   const gs = guides.filter(g => g.place === p), table: OfficialForm[] = [];
   const at = (f: OfficialForm) => { let i = table.indexOf(f); if (i < 0) i = table.push(f) - 1; return i; };
-  const kinds = Object.fromEntries(gs.map(g => [g.biz.slug, { a: [guideAnswer(g, "en"), guideAnswer(g, "zh")], f: g.forms.map(at), k: agencyNames(g.forms, "en").length, c: planCost(g.forms, "en"), u: [guidePath(g, "en"), guidePath(g, "zh")] }]));
-  const planJson = JSON.stringify({ n: [p.name.en, p.name.zh], d: TODAY, partial: !!p.partial,
-    f: table.map(f => [t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh")]), g: kinds });
-  writeFileSync(`site/guides/plan/${p.slug}.json`, planJson);
-  // the same file for /zh-hant, which converts nothing while it loads (site/hant.js; docs/LESSONS.md, 2026-12-10)
-  writeFileSync(`site/guides/plan/${p.slug}.hant.json`, hantData(planJson, NOINDEX));
+  const kinds = Object.fromEntries(gs.map(g => [g.biz.slug, { f: g.forms.map(at), k: agencyNames(g.forms, "en").length, c: planCost(g.forms, "en"), u: [guidePath(g, "en"), guidePath(g, "zh"), inHantAt(guidePath(g, "zh"))] }]));
+  const city = { n: [p.name.en, p.name.zh], d: TODAY, partial: !!p.partial, f: table.map(f => [t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh"), planMore(f, isUS(p))]), g: kinds };
+  if (isUS(p)) { writeFileSync(`site/guides/plan/${p.slug}.json`, JSON.stringify(city)); continue; }
+  const file = abroad.get(fileOf(p)) ?? { r: [], seen: new Map(), c: {} }; abroad.set(fileOf(p), file);
+  file.c[p.slug] = { ...city, f: city.f.map(r => { const k = JSON.stringify(r); let i = file.seen.get(k); if (i === undefined) { i = file.r.push(r) - 1; file.seen.set(k, i); } return i; }) };
 }
+for (const [name, { r, c }] of abroad) writeFileSync(`site/guides/plan/${name}.json`, JSON.stringify({ r, c }));
 // ready plans the landing page offers by name: the first of each pair that exists
 const PLAN_READY: [string, string][] = [["los-angeles", "milk-tea-shop"], ["new-york-city", "restaurant"], ["houston", "hot-pot-restaurant"], ["san-francisco", "tech-office"], ["los-angeles", "furniture-showroom"], ["new-york-city", "nail-salon"], ["houston", "warehouse-3pl"], ["seattle", "coffee-shop"]];
 const planIndex = JSON.stringify({ d: TODAY,
-  cities: placesUsed.map(p => [p.slug, p.name.en, p.name.zh, [...new Set([...(CITIES.find(c => slug(c.en) === p.slug)?.aliases ?? []), ...(PLAN_ALIASES[p.slug] ?? [])].map(a => a.toLowerCase()))], guides.filter(g => g.place === p).map(g => BUSINESSES.indexOf(g.biz)), countryName(p.country).en, countryName(p.country).zh, stateOf(p), appPlace(p)]),   // the state's code, for a US city: "Milk tea shop in Tampa, FL" is read everywhere, "in Tampa" isn't
+  cities: placesUsed.map(p => [p.slug, p.name.en, p.name.zh, [...new Set([...(CITIES.find(c => slug(c.en) === p.slug)?.aliases ?? []), ...(PLAN_ALIASES[p.slug] ?? [])].map(a => a.toLowerCase()))], guides.filter(g => g.place === p).map(g => BUSINESSES.indexOf(g.biz)), countryName(p.country).en, countryName(p.country).zh, stateOf(p), appPlace(p), ...(isUS(p) ? [] : [fileOf(p)])]),   // the state's code, for a US city: "Milk tea shop in Tampa, FL" is read everywhere, "in Tampa" isn't
   // the last two: the app's own word for it (src/plan/line.ts SELLS), on the business that word means when it's said alone
   kinds: BUSINESSES.map(b => { const chip = BUSINESSES.find(x => x.chip === b.chip) === b ? SELLS.find(x => x.en === b.chip) : undefined; return [b.slug, b.name.en, b.name.zh, b.sector, appSays(b).en, appSays(b).zh, ...(chip ? [chip.en, chip.zh] : [])]; }),
   ready: PLAN_READY.flatMap(([ps, bs]) => { const g = guides.find(x => x.place.slug === ps && x.biz.slug === bs); return g ? [[ps, bs, g.forms.length, agencyNames(g.forms, "en").length, planCost(g.forms, "en")[0]]] : []; }) });
 writeFileSync("site/guides/plan/index.json", planIndex);
 writeFileSync("site/guides/plan/index.hant.json", hantData(planIndex, NOINDEX));
+/* Every form of the library a plan leaves out (a liquor license, a food truck's permit under a restaurant's plan), for the box
+   under it that finds any license by name (src/site/any.ts). One file for America and one for everywhere else, read when
+   somebody reaches for the box: p is the places each city's filings come from, f the forms, each by its place. */
+for (const us of [true, false]) {
+  const at = Object.fromEntries(placesUsed.filter(p => isUS(p) === us).map(p => [p.slug, placesOf(appPlace(p))])), sets = [...new Map(Object.values(at).map(x => [x.join(), x])).values()];
+  // a form is a place's by more than its code: "CA" is California and Canada, and some cities have their own in a state's stead
+  const held = JSON.stringify({ p: at, f: FORMS.filter(f => f.method !== "none" && sets.some(x => appliesAt(f, x))).map(f => [f.where, t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), new URL(f.url).href, fee(f, "en"), fee(f, "zh"), ...(f.except?.length ? [f.except.join(" ")] : [])]) });
+  writeFileSync(`site/guides/plan/library${us ? "" : "-world"}.json`, held); writeFileSync(`site/guides/plan/library${us ? "" : "-world"}.hant.json`, hantData(held, NOINDEX));
+}
+// and the agencies' own forms, for the American plans to fill in (src/site/desk.ts)
+buildOnce();
+
+/* The wall of forms on the landing page and /why (site/wall.js): every form in the library whose own sentence on the
+   agency's page is current today, one row each, one file a language, read only when the wall comes near the screen.
+   Rows: id, title, agency, place, band (0 federal, 1 a state's, 2 a county's or city's, 3 Hong Kong, Macau and the
+   mainland, 4 the rest of the world), fee, the sentence, the page it's on, the day it was read. A form whose sentence
+   is older than the rule allows (src/plan/ask.ts proofCurrent) isn't on the wall, so "check any one" stays true. */
+// a state's code can be a country's (CA, DE, IN): where() above settles the name, and the currency settles the side
+const US_LOCAL = new Set(["NYC", "LA", "HOU", "LOU", "LVC", "CLK", "LACU"]);
+const inUS = (f: OfficialForm) => f.where === "US" || ((f.currency ?? "USD") === "USD" && (!!US_STATES[f.where] || !!COUNTIES[f.where] || US_LOCAL.has(f.where) || CITIES.find(x => x.code === f.where)?.country === "US"));
+const MX_STATES = new Set(["NLE", "JAL", "ROO", "MEX", "QUE", "BCN"]);
+const wallNation = (f: OfficialForm) => (inUS(f) ? "US" : f.where === "EU" ? "" : MX_STATES.has(f.where) ? "MX" : CITIES.find(c => c.code === f.where)?.country ?? (f.where === "MAC" ? "MO" : f.where.split("-")[0]));
+const wall = FORMS.flatMap(f => { const seen = f.proof && proofCurrent(f.proof, TODAY); if (!f.proof || !seen) return [];
+  const band = f.where === "US" ? 0 : inUS(f) ? (f.level === "state" || f.level === "federal" ? 1 : 2) : ["HK", "MAC", "CN"].includes(f.where.split("-")[0]) || CITIES.find(x => x.code === f.where)?.country === "CN" ? 3 : 4;
+  return [{ f, seen, band }]; }).sort((a, b) => a.band - b.band || where(a.f, "en").localeCompare(where(b.f, "en")));
+for (const l of ["en", "zh"] as const) {
+  const rows = JSON.stringify({ d: TODAY, n: wall.length, agencies: new Set(wall.map(x => x.f.agency.en)).size, sites: new Set(wall.map(x => new URL(x.f.proof!.read).host.replace(/^www\./, ""))).size,
+    bands: [0, 1, 2, 3, 4].map(b => wall.filter(x => x.band === b).length), rows: wall.map(({ f, seen, band }) => [f.id, t(f.title, l), t(f.agency, l), where(f, l).replace(/, national$|全国$/, ""), band, fee(f, l), f.proof!.quote, f.proof!.read, seen]) });
+  writeFileSync(`site/guides/plan/wall-${l}.json`, rows);
+  if (l === "zh") writeFileSync("site/guides/plan/wall-zh.hant.json", hantData(rows, NOINDEX));
+}
+/* What stands behind each filing of an American city's plan, for the live figure on /permission-ontology (site/ontology.js): which
+   government gives it (0 a city, 1 a county, 2 a state, 3 federal), and, when it's current, the agency's own sentence, the page
+   it's on and the day it was read. A filing whose sentence isn't current has its level only, and the figure links its page. */
+const LEVEL_AT: Record<string, number> = { city: 0, county: 1, state: 2, federal: 3 };
+writeFileSync("site/guides/plan/evidence.json", JSON.stringify(Object.fromEntries([...new Set(guides.filter(g => isUS(g.place)).flatMap(g => g.forms))].map(f => {
+  const seen = f.proof && proofCurrent(f.proof, TODAY); return [f.id, [LEVEL_AT[f.level] ?? 2, ...(f.proof && seen ? [f.proof.quote, f.proof.read, seen] : [])]]; }))));
+// what the pages say about the wall, so no number on them is typed by hand (scripts/seo/build.mjs)
+writeFileSync("site/guides/plan/wall.json", JSON.stringify({ d: TODAY, checks: createHash("sha1").update(readFileSync("src/forms/proofChecks.json")).digest("hex").slice(0, 12), read: wall.map(x => x.seen).sort().pop(), n: wall.length, forms: FORMS.length, agencies: new Set(wall.map(x => x.f.agency.en)).size, sites: new Set(wall.map(x => new URL(x.f.proof!.read).host.replace(/^www\./, ""))).size,
+  bands: [0, 1, 2, 3, 4].map(b => wall.filter(x => x.band === b).length), countries: new Set(wall.map(x => wallNation(x.f)).filter(Boolean)).size }));
+
+/* The American offices whose own pages have been read, by place (/government, site/government.js): a buyer finds their
+   city, county or state and sees which of its pages Odelia has read, the sentence she took from each and the day. The
+   same rows as the wall, so nothing is claimed here that the wall can't show. Cities and counties are one file, the
+   states another, fetched only when a state is picked. */
+const OFFICE_ST: Record<string, string> = { NYC: "NY", LA: "CA", HOU: "TX", LVC: "NV", CLK: "NV", LACU: "CA" };
+const officeState = (w: string) => (w === "LOU" ? "LA" : w !== "LA" && US_STATES[w] ? w : "");
+type Office = { slug: string; en: string; zh: string; st: string; kind: "city" | "county" | "state"; rows: string[][] };
+const offices = new Map<string, Office>();
+for (const { f, seen } of wall) {
+  if (!inUS(f) || f.where === "US") continue;
+  const own = officeState(f.where), st = own || OFFICE_ST[f.where] || COUNTIES[f.where]?.state || (CITIES.find(c => c.code === f.where) as { state?: string } | undefined)?.state;
+  if (!st || !US_STATES[st]) continue;
+  const en = own ? US_STATES[st].en : (COUNTIES[f.where]?.en ?? where(f, "en")), zh = own ? US_STATES[st].zh : (COUNTIES[f.where]?.zh ?? where(f, "zh")), key = slug(own ? en : `${en} ${st}`);
+  if (!offices.has(key)) offices.set(key, { slug: key, en, zh, st, kind: own ? "state" : /County\b/.test(en) ? "county" : "city", rows: [] });
+  offices.get(key)!.rows.push([t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh"), f.proof!.quote, f.proof!.read, seen]);
+}
+// a page whose proof is a whole sentence comes before one proved by the words of a link ("Signs - Sign Permit Application")
+const says = (q: string) => (q.trim().split(/\s+/).length > 6 ? 0 : 1);
+for (const o of offices.values()) o.rows.sort((a, b) => says(String(a[6])) - says(String(b[6])));
+const officeList = [...offices.values()].sort((a, b) => a.en.localeCompare(b.en)), officeRows = (k: boolean) => Object.fromEntries(officeList.filter(o => (o.kind === "state") === k).map(o => [o.slug, o.rows]));
+mkdirSync("site/guides/offices", { recursive: true });
+writeFileSync("site/guides/offices/local.json", JSON.stringify({ d: TODAY, states: Object.fromEntries(Object.entries(US_STATES).map(([k, v]) => [k, [v.en, v.zh]])),
+  places: officeList.map(o => [o.slug, o.en, o.zh, o.st, o.kind, o.rows.length, new Set(o.rows.map(r => r[2])).size, o.rows.map(r => r[8]).sort().pop()]), rows: officeRows(false) }));
+writeFileSync("site/guides/offices/states.json", JSON.stringify({ d: TODAY, rows: officeRows(true) }));
 
 const indexed = (g: Guide) => !dupGuide.has(g);
 // dated by its pages' last change, not by the day it was built: a build on the next day (in UTC) with nothing changed
@@ -1938,8 +2309,8 @@ for (const l of ["en", "zh"] as L[]) {
   const text = (a: (typeof ANSWERS)[number]) => {
     if (!a.cost) return clean(a.a[l]);
     const g = findGuide(a.cost.place, "restaurant")!, c = costOf(g.forms);
-    return l === "zh" ? `${g.place.name.zh}开餐厅的 ${g.forms.length} 项申请中，固定政府规费合计约 ${money(c.total, c.cur)}；另有 ${c.varies.length} 项按场所或业务计算，${c.free.length} 项免费。`
-      : `Across the ${g.forms.length} filings a restaurant in ${g.place.name.en} makes, the fixed government fees add up to about ${money(c.total, c.cur)}; ${c.varies.length} more depend on the space or business and ${c.free.length} are free.`;
+    return l === "zh" ? `${g.place.name.zh}开餐厅的 ${g.forms.length} 项申请中，固定政府规费合计约 ${money(c.total, c.cur)}；${restSay(c, l)}。`
+      : `Across the ${g.forms.length} filings a restaurant in ${g.place.name.en} makes, the fixed government fees add up to about ${money(c.total, c.cur)}; ${restSay(c, l)}.`;
   };
   const items = ANSWERS.map(a => ({ a, path: answerPath(a.slug, l), dd: NEXT_DATES[answerPath(a.slug, l)] }))
     .sort((x, y) => (y.dd?.p ?? "").localeCompare(x.dd?.p ?? "") || (y.dd?.d ?? "").localeCompare(x.dd?.d ?? "")).slice(0, 50);
@@ -1977,7 +2348,7 @@ Updated ${LAST_CHANGE}. Source: ${ORIGIN}/guides/. Publisher: Placetta (${ORIGIN
 
 ## Answers
 ${ANSWERS.map(a => {
-  if (a.cost) { const g = findGuide(a.cost.place, "restaurant")!; const c = costOf(g.forms); return `### ${a.q.en}\nAcross the ${g.forms.length} filings a restaurant in ${g.place.name.en} makes, the fixed government fees add up to about ${money(c.total, c.cur)}; ${c.varies.length} more depend on the space or business and ${c.free.length} are free. ${ORIGIN}${answerPath(a.slug, "en")}`; }
+  if (a.cost) { const g = findGuide(a.cost.place, "restaurant")!; const c = costOf(g.forms); return `### ${a.q.en}\nAcross the ${g.forms.length} filings a restaurant in ${g.place.name.en} makes, the fixed government fees add up to about ${money(c.total, c.cur)}; ${restSay(c, "en")}. ${ORIGIN}${answerPath(a.slug, "en")}`; }
   return `### ${a.q.en}\n${clean(a.a.en)} ${ORIGIN}${answerPath(a.slug, "en")}`;
 }).join("\n\n")}
 

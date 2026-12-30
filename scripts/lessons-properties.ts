@@ -55,6 +55,7 @@ import { masked as recordMasked } from "../src/records";
 import { SECRET_LABEL } from "../src/placettaFill";
 import { blocked as memoryBlocked } from "../src/odeliaMemory/privacy";
 import { hantDoc } from "../src/hantText";
+import { placeAbroadOnly } from "../src/geo/gazetteer";
 import { ABROAD_CITIES, allCountries, anyCountry, countryNamed, regionOf } from "../src/geo/allCountries";
 import { cityName } from "../src/geo/places";
 import { movedHere } from "../src/pointerMoved";
@@ -73,7 +74,7 @@ import { officialSource } from "./eval/official";
 import { textApprovable } from "../src/textApprove";
 import { addDays } from "../src/runway";
 import { daysLeft, choices as appealChoices } from "../src/appeals/index";
-import { inDays, daysUntil, fmtIn, nDays } from "../src/time";
+import { inDays, daysFromNow, daysUntil, fmtIn, nDays } from "../src/time";
 import { nOf } from "../src/count";
 import { planChargeUsd, tierUsd, moduleStripeCents, MODULE_PRICES, SIMPLE, TYPICAL_OPENING, typicalOpeningUsd } from "../src/pricing";
 import { readFileSync as readPlaybookFile } from "node:fs";
@@ -82,6 +83,9 @@ import { costOf } from "../supabase/functions/_shared/ai_cost.ts";
 import { redactForVoice } from "../supabase/functions/_shared/voice_rules.ts";
 import { firstWorkspace } from "../src/plan/start";
 import { kindOf, parseAddress, prefill } from "../src/plan/prefill";
+import { countyAt, countyOf } from "../src/counties";
+import { fromForm } from "../src/plan/preview";
+import { MAPS } from "../src/forms/maps/index";
 import { latin as latinLine } from "../src/validate";
 import { printable, UNPRINTABLE } from "../src/forms/printable";
 import { writeAnswers, type FormMap, type Writer } from "../src/forms/boxes";
@@ -92,7 +96,7 @@ import { browserSeen, dollarsInWords, downPage, gatePage, holdsFee, notFoundPage
 import { ENGLISH, OWN_LANGUAGE, freshAddress, sweepInLanguages } from "../src/qa/language";
 import { landingWorkspace, planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
-import { runInNewContext } from "node:vm";
+import { runInNewContext, Script } from "node:vm";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
@@ -483,6 +487,38 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     return (downPage(page.text) === notice && is[0] === unread && sweepOk && held === null && own) || `${name}: down ${downPage(page.text)}, sent home ${sentHome(ASKED, landed)}, proof-read walled ${is[0]}, sweep ${f?.kind}/${f?.severity}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
 
+// 2026-12-25: Thailand's foreign ministry closed every embassy's site for a night and sent each page to another name of
+// the same site, maintenance-page.thaiembassy.org/, which answered 200 with the hours of the break ("System maintenance is
+// scheduled to improve performance"). Neither the words nor the address were held (the home page was on another host),
+// and the sweep called China's visa-free entry to Thailand changed, high. A site is one site under its names; a
+// country's shelf (go.th, gov.uk) is not a site, so one ministry's page that ends on another's home page is still read.
+{
+  const NOTICE = "กระทรวงการต่างประเทศ Ministry of Foreign Affairs of the Kingdom of Thailand ปิดปรับปรุงระบบชั่วคราวเพื่อเพิ่มประสิทธิภาพ ในวันที่ 25–26 ธ.ค. 2569 เวลา 22.00 – 08.00 น. (เวลาประเทศไทย) System maintenance is scheduled to improve performance. 25 DEC 2026, 22:00 hrs. – 26 DEC 2026, 08:00 hrs. (Thailand time, GMT+7)";
+  const PAD = "Copyright 2012–2024 Ministry of Foreign Affairs, Kingdom of Thailand. All rights reserved. Sri Ayudhya Road, Bangkok 10400. ".repeat(14);
+  const OTHER = "Royal Thai Embassy news, consular services, visas for foreigners, legalization and Thai passports. ".repeat(40);
+  const Q = "will be exempted from visa requirement for entry into, exit from, or transit through the Kingdom of Thailand for each single stay not exceeding thirty (30) days";
+  const ASKED = "https://hochiminh.thaiembassy.example.org/th/content/agreement-between-the-government-of-the-kingdom-of";
+  // [name, the address asked, the page's words, where the read ended, is it a page not read, is it the site's own notice]
+  const cases: [string, string, string, string, boolean, boolean][] = [
+    ["the night's break as served, on the site's other name", ASKED, `${NOTICE} ${PAD}`, "https://maintenance-page.thaiembassy.example.org/", true, true],
+    ["the same words at the page's own address", ASKED, `${NOTICE} ${PAD}`, ASKED, true, true],
+    ["sent to the site's other name with no notice at all", ASKED, OTHER, "https://maintenance-page.thaiembassy.example.org/", true, false],
+    ["sent up to the name the embassy's own sits under", ASKED, OTHER, "https://www.thaiembassy.example.org/en/", true, false],
+    ["a ministry's page that ended on another ministry's home page", "https://www.mfa.go.th/en/page/visa-exemption", OTHER, "https://www.immigration.go.th/", false, false],
+    ["the page at its own address, without the sentence", ASKED, OTHER, ASKED, false, false],
+    ["the page moved to another page of the site's other name", ASKED, OTHER, "https://consular.thaiembassy.example.org/th/content/agreement", false, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nout=[]\nfor asked,t,landed in json.load(sys.stdin):\n    m.SENT_HOME.clear()\n    if m.sent_home(asked,landed): m.SENT_HOME.add(asked)\n    out.append(bool(m.walled(t,asked)))\nprint(json.dumps(out))"], { input: JSON.stringify(cases.map(c => [c[1], c[2], c[3]])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a site's page that ended on the home page of the site's other name, or on the hours of a break, is a page not read in both readers", cases.map((c, i) => [...c, got[i]] as const), ([name, asked, t, landed, unread, notice, is]) => {
+    const proof = { id: "visa:th-cn-visa-free", url: asked, quote: Q, checked: "2026-12-24" };
+    const page = { status: 200, text: `<html><head><title>กระทรวงการต่างประเทศ</title></head><body><p>${t}</p></body></html>`, url: landed };
+    const f = sweepFinding(proof, page, "2026-12-25");
+    const sweepOk = !unread ? f?.kind === "drift" && f.severity === "high" : f?.kind === "unreachable" && f.severity === (notice ? "low" : "medium");
+    const held = sweepFinding(proof, { ...page, text: `<p>${t} ${Q}</p>` }, "2026-12-25");
+    return (downPage(page.text) === notice && is === unread && sweepOk && held === null) || `${name}: down ${downPage(page.text)}, sent home ${sentHome(asked, landed)}, proof-read walled ${is}, sweep ${f?.kind}/${f?.severity}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
+
 // 2026-12-09: the autonomy builder read its one new proof (New York City's Place of Assembly page) with proof-read.py
 // against the real log and checks files, and the script wrote a log of one entry and a checks file of one claim: every
 // other claim in the app would have abstained. A read of fewer than half the log keeps every entry it didn't read; a
@@ -501,6 +537,21 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
   const got: { id: string; checked: string }[][] = py.status === 0 ? JSON.parse(py.stdout) : [];
   forEvery("re-read: a read of a few proofs keeps every other entry in the log and the checks; a full read drops what left the library", cases.map((c, i) => [c[0], c[3], got[i]] as const),
     ([name, ok, out]) => (!!out && ok(out)) || `${name}: ${out ? out.length + " entries" : "no output " + py.stderr.slice(0, 200)}`);
+}
+
+// 2026-12-30: Missouri took $5 off every filing on October 1, and the re-read called one sentence gone (the foreign LLC's
+// form) while five more rows were found on pages the Secretary hadn't changed, each $5 too high. When a sentence leaves,
+// the reader names every other row read on that office's pages, on any of its servers, and no other office's.
+{
+  const E = (id: string, read: string) => ({ id, read, quote: "x", checked: "2026-12-30", method: "curl", found: true });
+  const log = [E("mo-llc-qualify", "https://www.sos.mo.gov/CMSImages/Business/llc4.pdf?v=2"), E("mo-llc-form", "https://s1.sos.mo.gov/CMSImages/Business/llc1.pdf"), E("mo-corp-form", "https://www.sos.mo.gov/business/faqs"),
+    E("mo-tax", "https://dor.mo.gov/register-business/"), E("ks-llc-form", "https://sos.ks.gov/forms/business_services/dl.pdf"), E("fda", "https://www.fda.gov/food")];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nprint(json.dumps([m.same_office(d['log'], b) for b in d['bad']]))"],
+    { input: JSON.stringify({ log, bad: [["mo-llc-qualify"], [], ["fda"], ["mo-llc-qualify", "mo-llc-form", "mo-corp-form"]] }), encoding: "utf8" });
+  const got: Record<string, string[]>[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a sentence that leaves names its office's other rows, on every server of that office, and nobody else's", [0], () =>
+    (got.length === 4 && JSON.stringify(got[0]) === JSON.stringify({ "sos.mo.gov": ["mo-llc-form", "mo-corp-form"] }) && !Object.keys(got[1]).length && !Object.keys(got[2]).length && !Object.keys(got[3]).length)
+      || `got ${JSON.stringify(got)} ${py.stderr.slice(0, 200)}`);
 }
 
 // 2026-12-12: Spain's Seguridad Social answered its employer registration page in English, where it had answered in
@@ -567,6 +618,22 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
   rmSync(dir, { recursive: true, force: true });
   forEvery("re-read: a read of one proof, run for real, keeps every entry of the log, two ids quoting one sentence included", [["one new proof", out, checks] as const],
     ([, o, c]) => (o.length === 12 && ["f0", "kind:f0", "new"].every(id => o.some(e => e.id === id)) && Object.keys(c).length === 10) || `${o.length} entries, ${Object.keys(c).length} checks; ${run.stderr.slice(0, 200)}`);
+}
+
+// 2026-12-26: a sentence the re-read can't fetch itself (read with WebFetch or in a browser) keeps its listed day, and
+// nothing named the ones nearing the day they stop being claimed: 46 rows read in late October were due to go quiet from
+// January 16, and Henderson's had changed on its page meanwhile. The re-read names each from its 60th day, with the days
+// it has left, and the limit it counts to is the app's own.
+{
+  const day = (n: number) => new Date(Date.UTC(2026, 11, 26) - n * 864e5).toISOString().slice(0, 10);
+  const ages = [0, 1, 30, 59, 60, 61, 69, 89, 90, 120];
+  const log = [...ages.map(n => ({ id: `a${n}`, checked: day(n), found: true })), { id: "gone", checked: day(80), found: false }];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps(m.going_quiet(json.load(sys.stdin), '2026-12-26')))"], { input: JSON.stringify(log), encoding: "utf8" });
+  const got = py.status === 0 ? JSON.parse(py.stdout) as [number, string][] : null;
+  const src = readFileSync("scripts/eval/proof-read.py", "utf8"), ask = readFileSync("src/plan/ask.ts", "utf8");
+  forEvery("re-read: a sentence last seen 60 days ago or more is named with the days it has left, soonest first, and one seen since is not", [got], g =>
+    (!!g && JSON.stringify(g) === JSON.stringify([[-30, "a120"], [0, "a90"], [1, "a89"], [21, "a69"], [29, "a61"], [30, "a60"]])
+      && /def going_quiet\(log, today, warn=60, limit=90\)/.test(src) && /export const MAX_PROOF_AGE = 90;/.test(ask) && /late = going_quiet\(log, today\)\n    if late:\n        print\(/.test(src)) || (g ? JSON.stringify(g) : "no output " + py.stderr.slice(0, 200)));
 }
 
 // 2026-12-09 (night): the provisional patent row was written in src/forms/registry.ts, which is built as code, and put
@@ -761,7 +828,10 @@ forEvery("place: a city's name typed without its accents is still that city", WO
 {
   const cases: [string, string][] = [["提交申请 22 天后即可开业", "提交申請 22 天後即可開業"], ["支付工资超过 100 美元后 15 天内", "支付工資超過 100 美元後 15 天內"],
     ["超过 1 万美元后才须缴纳", "超過 1 萬美元後才須繳納"], ["今天后到期", "今天後到期"], ["几十天后", "幾十天後"], ["１０天后", "１０天後"], ["5 千元后", "5 千元後"],
-    ["半天后", "半天後"], ["星期天后", "星期天後"], ["天后宫", "天后宮"], ["天后站", "天后站"], ["歌坛天后", "歌壇天后"], ["皇后区", "皇后區"]];
+    ["半天后", "半天後"], ["星期天后", "星期天後"], ["天后宫", "天后宮"], ["天后站", "天后站"], ["歌坛天后", "歌壇天后"], ["皇后区", "皇后區"],
+    // 2026-12-25: every Traditional visa page said 免籤 (a label) for visa-free, and 要求籤證 for "requires a visa"
+    ["免签", "免簽"], ["你们都免签。", "你們都免簽。"], ["可办理落地签。", "可辦理落地簽。"], ["电子签", "電子簽"], ["喀麦隆要求签证的外国公民", "喀麥隆要求簽證的外國公民"], ["变更签证类型", "變更簽證類型"], ["免签，落地签", "免簽，落地簽"], ["已签的文件", "已簽的文件"],
+    ["标签", "標籤"], ["带标签的行", "帶標籤的行"], ["书签", "書籤"], ["抽签", "抽籤"], ["牙签", "牙籤"], ["求签", "求籤"], ["价签", "價籤"]];
   const run = spawnSync("node", ["--input-type=module", "-e", `const {toHant}=await import(${JSON.stringify(pathToFileURL("scripts/hant.mjs").href)});console.log(JSON.stringify(${JSON.stringify(cases.map(c => c[0]))}.map(toHant)))`], { encoding: "utf8" });
   const pages: string[] = run.status === 0 ? JSON.parse(run.stdout) : [];
   forEvery("script: the search pages' 繁 says 後 after a count, a day or an amount, and keeps 天后宫 hers", cases.map((c, i) => [...c, pages[i]] as const), ([hans, want, is]) =>
@@ -770,6 +840,8 @@ forEvery("place: a city's name typed without its accents is still that city", WO
   const rule = (s: string) => (s.match(/\[[^\]]+\]\\s\*\)天后\(\?!\[[^\]]+\]\)/) || [""])[0] + (s.match(/\[[^\]]+\]\\s\*\)元后/) || [""])[0];
   forEvery("script: site/hant.js, scripts/hant.mjs and src/hantText.ts carry the same 后 rule", [["hant.js", js], ["hant.mjs", mjs]] as const, ([f, s]) =>
     (rule(s) !== "" && rule(s) === rule(ts)) || `${f}'s 后 rule differs from src/hantText.ts hantAfter`);
+  const lot = (s: string) => (s.match(/\/\(\.\?\)籤\(\?=\(\.\?\)\)\/g, [^;]*?(\/\[標[^:]*\? m : a \+ "簽")/) || [])[1] ?? "";
+  forEvery("script: and the same 簽 rule", [["hant.js", js], ["hant.mjs", mjs]] as const, ([f, s]) => (lot(s) !== "" && lot(s) === lot(ts)) || `${f}'s 簽 rule differs from src/hantText.ts hantAfter`);
   forEvery("script: forHantReader's converter goes through hantAfter", [ts], (s) => !/made\.tw = w\.OpenCC\.Converter/.test(s) || "forHantReader stores OpenCC's bare converter");
 }
 
@@ -1260,8 +1332,71 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const rows = readFileSync("docs/LESSONS-TESTS.md", "utf8").split("\n").filter(l => l.startsWith("| ") && !l.startsWith("| Lesson")).map(l => l.split("|")[1].trim());
         const backlog = new Set<string>((JSON.parse(readFileSync("scripts/eval/lessons-backlog.json", "utf8")) as { missing: string[] }).missing);
         const covered = (h: string) => { const a = words(h); return rows.some(r => { const b = words(r); let n = 0; for (const w of a) if (b.has(w)) n++; return n / Math.max(1, Math.min(a.size, b.size)) >= 0.6; }); };
+        // a helper run twice put seven of yesterday's lessons in a second time (2026-12-24)
+        forEvery("lessons: no lesson is written twice", heads, h => heads.indexOf(h) === heads.lastIndexOf(h) || `${h}: twice in docs/LESSONS.md`);
         forEvery("lessons: every lesson has its row in LESSONS-TESTS.md, or is on the backlog, which only shrinks", heads, h =>
           covered(h) ? (!backlog.has(h) || `${h}: has its row now; take it off scripts/eval/lessons-backlog.json`) : backlog.has(h) || `${h}: no row in docs/LESSONS-TESTS.md`);
+      }
+      // Dec 25: in Safari's engine (WebKitGTK 2.52) a picture with a soft shadow, far down the page and not drawn yet, also paints
+      // that shadow's box at the top left corner of the screen: a grey square behind the logo on /visas and /together. On a layer of
+      // its own it doesn't. The blurred shadow on the ground under the globe did the same; it is a gradient now.
+      {
+        const rules = ["site/visas.css", "site/world.css"].flatMap(f => [...readFileSync(f, "utf8").matchAll(/([^{}\n]+)\{([^{}]*[^-]filter:\s*(?:drop-shadow|blur)[^{}]*)\}/g)].map(m => [f, m[1].trim(), m[2]] as const)).filter(([, sel]) => !/\.vz-out$/.test(sel));   // the card itself opens on the screen
+        forEvery("look: a picture's soft shadow is on a layer of its own", rules, ([f, sel, body]) => /will-change:\s*filter/.test(body) || `${f} ${sel}: a filter without will-change: filter`);
+      }
+      // Dec 25: a new check took a name package.json already had. JSON keeps the last of two keys without a word, so the older
+      // check would have stopped running with every run still green.
+      {
+        const names = [...readFileSync("package.json", "utf8").matchAll(/^ {4}"([^"]+)":/gm)].map(m => m[1]), seen = new Map<string, number>();
+        for (const n of names) seen.set(n, (seen.get(n) ?? 0) + 1);
+        forEvery("look: package.json names each script once", [...seen], ([n, k]) => k === 1 || `${n}: ${k} times, and only the last one runs`);
+      }
+      // Dec 25: CI calls some checks by their file and not by an npm name, so a push, which reads the names, ran none of them and
+      // didn't say so; one went red on a page that was already live. Each is run before a push or is on the list of why not.
+      {
+        const steps = readFileSync(".github/workflows/ci.yml", "utf8").split("\n").filter(l => !/^\s*#/.test(l)).join("\n"), here = readFileSync("scripts/ci-local.mjs", "utf8") + readFileSync("scripts/test-db-local.sh", "utf8");
+        const files = [...new Set(steps.match(/scripts\/[\w./-]+\.(?:mjs|mts|cjs|ts|sh|py)/g) ?? [])];
+        forEvery("push: every check CI calls by its file runs before a push, or says why not", files, f => here.includes(f) || (f === "scripts/buy-walk.mjs" && here.includes('"test:buy"')) || `${f} is only in ci.yml: add it to CMD or NOT_HERE in scripts/ci-local.mjs`);
+      }
+      // Dec 25: two suites were stopped half way, the files they bundle themselves into stayed at the root, and the next commit took
+      // 313,000 lines of them. Each such file is one git doesn't see.
+      {
+        const outs = [...new Set([...readFileSync("package.json", "utf8").matchAll(/--outfile=(\.[\w-]+\.mjs)/g)].map(m => m[1]))], rule = readFileSync(".gitignore", "utf8").split("\n").includes("/.*.mjs");
+        forEvery("push: what a stopped test leaves at the root is ignored", outs, f => rule || `${f} isn't ignored: a stopped run leaves it for the next git add`);
+      }
+      // Dec 25: on a laptop every info page's words began 16 px to the right of the logo over them, and 8 px to its left at 1024: the
+      // header and the page each had a width of their own. They are one measure, at every width a header changes at.
+      {
+        const nav = readFileSync("site/nav.css", "utf8"), page = readFileSync("site/government.css", "utf8");
+        const snav = Number(nav.match(/\.snav\{[^}]*max-width:(\d+)px/)?.[1]), np = Number(nav.match(/--np:(\d+)px\}/)?.[1]);
+        const wide = page.match(/@media \(min-width:1024px\)\{\.gv-w\{max-width:(\d+)px;padding-left:(\d+)px;padding-right:(\d+)px\}\}/)?.slice(1).map(Number) ?? [];
+        forEvery("look: a page's words start under the logo", [["the header", [snav, np, np]]] as [string, number[]][], ([, h]) => (h.every(n => n > 0) && h.join() === wide.join()) || `the header is ${h.join(", ")} and the page ${wide.join(", ")} (width, left, right)`);
+      }
+      // Dec 25, the founder's phone: every picture on /visas hung from the top of its tile. On an iPhone a grid whose height comes
+      // from aspect-ratio gives its row no height to center in; a desktop's browser and our own copy of Safari's engine both
+      // center it, so no screenshot here shows it. What stands in such a box is placed (position: absolute; inset: 0; margin:
+      // auto) or centered by a flex row. And the shadow filtered from each picture left a grey box behind it there: a picture's
+      // shadow is a gradient on the ground under it.
+      {
+        const sheets = [...readdirSync("site").filter(f => /\.(css|html)$/.test(f)).map(f => `site/${f}`), "scripts/guides.css", "scripts/seo/stories.mjs", ...readdirSync("src").filter(f => f.endsWith(".css")).map(f => `src/${f}`)];
+        const boxes: [string, string, string][] = [], filtered: [string, string][] = [];
+        for (const f of sheets) {
+          const t = readFileSync(f, "utf8"), css = (f.endsWith(".html") ? [...t.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join("\n") : t).replace(/\/\*[\s\S]*?\*\//g, "");
+          const said = new Map<string, string>();
+          for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) for (const q of m[1].split(",")) { const sel = q.trim().replace(/\s+/g, " "); said.set(sel, (said.get(sel) ?? "") + ";" + m[2]); if (/(^|[\s>+~])img(?![\w-])[^\s>+~]*$/.test(sel) && /(^|;|\s)filter:\s*drop-shadow/.test(m[2])) filtered.push([f, sel]); }
+          for (const [sel, d] of said) if (/aspect-ratio:\s*[\d.]/.test(d)) boxes.push([f, sel, d]);
+        }
+        forEvery("look: nothing is centered by a grid in a box whose height comes from aspect-ratio", boxes, ([f, sel, d]) => !(/display:\s*(inline-)?grid/.test(d) && /(place|align)-(items|content):\s*center/.test(d)) || `${f} ${sel}: on an iPhone what it holds stays at the top`);
+        forEvery("look: a picture's shadow is drawn on the ground, not filtered from it", [["", ""] as [string, string], ...filtered], ([f, sel]) => !f || `${f} ${sel}: filter: drop-shadow on a picture`);
+      }
+      // Dec 25: two functions the public may call went on the test's list and not on the list security_posture() reads every
+      // night, so the live database would have raised a task about them. The two lists name the same functions.
+      {
+        const names = (sql: string, from: string, to: string) => { const i = sql.lastIndexOf(from); return i < 0 ? [] : [...sql.slice(i + from.length, sql.indexOf(to, i + from.length)).matchAll(/'([a-z_]+)'/g)].map(m => m[1]); };
+        const newest = readdirSync("supabase/migrations").filter(f => f.endsWith(".sql")).sort().reverse().map(f => readFileSync(`supabase/migrations/${f}`, "utf8")).find(t => t.includes("function public.security_posture() returns"))!;
+        const nightly = names(newest, "ok_fns text[] := array[", "]"), tested = names(readFileSync("supabase/tests/security_audit.sql", "utf8"), "and p.proname not in (", ")");
+        forEvery("database: what the public may call is the same list every night and in the tests", [...new Set([...nightly, ...tested, "world_says"])], n =>
+          !nightly.includes(n) ? `${n}: not in ok_fns, security_posture()'s newest migration` : tested.includes(n) || `${n}: not in supabase/tests/security_audit.sql`);
       }
       // Dec 5: a database check was renamed (videos joined the documents bucket) and the restore drill's list of checks
       // that can't pass on a restored copy still named it the old way, so CI's database job failed on a known limit.
@@ -1362,6 +1497,30 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         // (a gone page answers 404 one run and 403 the next, so "still gone" is: still carried on its last-seen day)
         forEvery("moved pages: the named list only holds pages not read again since", KNOWN_MOVED, id =>
           log.some(e => e.id === id && /last seen/.test(e.note ?? "")) || `${id}: read again in scripts/eval/proof-log.json; take it off KNOWN_MOVED`);
+        // Dec 24: Virginia's Employment Commission replaced iFile/iReg (on the tax department's site) with its own Employer
+        // Self Service. The re-read saw the sentence leave the page that day; the old name was also in the step's words,
+        // in the address the filer opens and in a gold case, and nothing ties those to the sentence. And the gold cases'
+        // own sentences (scripts/eval/strict) had not been read since October 22: the daily re-read never read them,
+        // so New York's reworded page went unseen for as long. A name an agency retired is gone from every place that
+        // carried it, and the gold cases are read on the days the library is.
+        {
+          const RETIRED: [string, RegExp, string][] = [["va-vec", /\biFile\b|\biReg\b|business\.tax\.virginia\.gov/i, "Employer Self Service (employerselfservice.vec.virginia.gov)"]];
+          const gold = readdirSync("scripts/eval/strict").filter(f => f.endsWith(".json")).map(f => readFileSync(`scripts/eval/strict/${f}`, "utf8"));
+          const rowOf = (text: string, id: string) => { const i = text.indexOf(`"key": "${id}"`); return i < 0 ? "" : text.slice(i, text.indexOf("}", i)); };
+          forEvery("retired names: a portal an agency replaced is named nowhere: the step's words, its sentence, the address the filer opens, the gold cases", RETIRED, ([id, old, now]) => {
+            const f = FORMS.find(x => x.id === id), d = (DEST as Record<string, unknown>)[id];
+            const where = [["the step", JSON.stringify([f?.how, f?.url, f?.proof?.quote])], ["the filer's destination", JSON.stringify(d ?? "")], ...gold.map(g => ["a gold case", rowOf(g, id)])].filter(([, text]) => old.test(text)).map(([name]) => name);
+            return (!!f && where.length === 0) || `${id}: ${f ? where.join(", ") + " still name" : "the form is gone; take the row off RETIRED, which named"} what the agency replaced with ${now}`;
+          });
+          const strict = JSON.parse(readFileSync("scripts/eval/strict-log.json", "utf8")) as { id: string; checked: string; method: string; note?: string }[];
+          const read = (l: { checked: string; method: string; note?: string }[]) => l.filter(e => e.method === "curl" && !/last seen/.test(e.note ?? ""));
+          const newest = read(log as never).map(e => e.checked).sort().pop() ?? "";
+          const days = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+          forEvery("re-read: a gold case's sentence is read within a week of the library's newest reading", read(strict), e =>
+            days(e.checked, newest) <= 7 || `${e.id}: read ${e.checked}, the library ${newest}; npm run strict:read (npm run proof:read runs it too)`);
+          const scripts = (JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> }).scripts;
+          forEvery("re-read: the command that re-reads the library re-reads the gold cases", [scripts["proof:read"] ?? ""], s => /npm run strict:read/.test(s) || "proof:read no longer runs strict:read");
+        }
       }
       // Dec 5, the jurisdiction sweep's first run: a city's name matched before the country named after it, so "San José,
       // Costa Rica" was planned as California, "Valencia, Venezuela" as Spain, and a Canadian province's name or code was
@@ -1465,16 +1624,17 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           if ((got === "MAC" ? "MO" : got) !== code) return `${n}: read in ${got ?? "the US"}, it is in ${k.en}`;
           if (ids(n) !== ids(`${n}, ${k.en}`)) return `${n}: planned apart from "${n}, ${k.en}"`;
           return far?.city === city || `${n}: sign-up keeps ${far ? far.city : "nothing"}, it is ${city}`; });
-      forEvery("world: a business named for a big city abroad, at a US address, stays in its state; a name a US town also goes by waits for its country",
+      forEvery("world: a business named for a big city abroad, at a US address, stays in its state; a name a US town also goes by waits for its country at sign-up",
         [["Osaka Sushi, Houston, TX", "TX"], ["Mumbai Grill, Edison, NJ", "NJ"], ["Cebu Bakery, Daly City, CA", "CA"], ["Hanoi Pho, Westminster, CA", "CA"], ["Busan BBQ, Fort Lee, NJ", "NJ"],
-          ["Accra Kitchen, Bronx, NY", "NY"], ["Medellin Cafe, Miami, FL", "FL"], ["Moscow", undefined], ["Delhi", undefined], ["Riga", undefined], ["Palermo", undefined], ["Odessa", undefined],
+          ["Accra Kitchen, Bronx, NY", "NY"], ["Medellin Cafe, Miami, FL", "FL"], ["Moscow", "=RU"], ["Delhi", "=IN"], ["Riga", "=LV"], ["Palermo", "=IT"], ["Odessa", undefined],
           // the afternoon's 17 more (Brno, Sarajevo, Mombasa ...) and the names a US town also goes by, which still wait
           ["Sarajevo Grill, St. Louis, MO", "MO"], ["Brno Bakery, Chicago, IL", "IL"], ["Mombasa Cafe, Seattle, WA", "WA"], ["Novi, MI", "MI"],
-          ["Belgrade", undefined], ["Montevideo", undefined], ["Brisbane", undefined], ["Malmo", undefined],
+          ["Belgrade", "=RS"], ["Montevideo", "=UY"], ["Brisbane", "=AU"], ["Malmo", "=SE"],
           // Dec 10's capitals: a business named for one stays at its US address, and a capital a US town goes by waits
           ["Samarkand Grill, Brooklyn, NY", "NY"], ["Bukhara Restaurant, Houston, TX", "TX"], ["Jaipur Palace, Chicago, IL", "IL"], ["Mogadishu Cafe, Minneapolis, MN", "MN"],
-          ["Havana", undefined], ["Kingston", undefined], ["Nassau", undefined], ["Monrovia", undefined], ["Freetown", undefined]] as [string, string | undefined][],
-        ([t, want]) => { const k = worldPlaces(t).country?.code; return (stateOf(t) === want && (!k || k === "US")) || `${t}: read in ${stateOf(t) ?? k ?? "the US"}, it is ${want ?? "the US, its state unsaid"}`; });
+          ["Havana", "=CU"], ["Kingston", undefined], ["Nassau", "=BS"], ["Monrovia", undefined], ["Freetown", "=SL"]] as [string, string | undefined][],
+        // since 2026-12-27 the plan, which has nobody to ask, reads such a name as the city fifty times the town's size ("=RU"); sign-up still asks
+        ([t, want]) => { const k = worldPlaces(t).country?.code; if (want?.startsWith("=")) return (k === want.slice(1) && !farPlace(t)) || `${t}: read in ${k ?? "the US"}, it is ${want.slice(1)}, and sign-up asks`; return (stateOf(t) === want && (!k || k === "US")) || `${t}: read in ${stateOf(t) ?? k ?? "the US"}, it is ${want ?? "the US, its state unsaid"}`; });
       // Dec 10: "Reykjavik", "Ulaanbaatar", "Bamako" and 123 more capitals and big cities were planned in the US. The Dec 9
       // list held the biggest cities of the 70 countries someone had tried, and nothing checked the rest of the 216 the
       // reader knows by name. Every one reads a city of its own named alone, or names the capital that waits, and why.
@@ -1595,7 +1755,34 @@ forEvery("approvals: nothing is approvable from nothing", [undefined], a => text
 // Calendar math: PROVED for every day from 2024 through 2031 and every offset the product uses.
 const DAYS: string[] = []; for (let t = Date.UTC(2024, 0, 1); t <= Date.UTC(2031, 11, 31); t += 864e5) DAYS.push(new Date(t).toISOString().slice(0, 10));
 forEvery("dates: adding n days and counting the days between give n back, every day for eight years", DAYS, d => { for (const n of [-366, -90, -30, -1, 0, 1, 7, 30, 31, 60, 90, 180, 365, 366, 730]) { const e = addDays(d, n); if (!/^\d{4}-\d{2}-\d{2}$/.test(e) || daysLeft(e, d) !== n) return `${d} + ${n} = ${e}, ${daysLeft(e, d)} days apart`; } return true; });
-forEvery(`dates: "in n days" is n days from today on this clock (${Intl.DateTimeFormat().resolvedOptions().timeZone}), across both clock changes`, Array.from({ length: 1601 }, (_x, i) => i - 800), n => daysUntil(inDays(n)) === n || `inDays(${n}) = ${inDays(n)}, which is ${daysUntil(inDays(n))} days away`);
+// inDays counts from the day this opened (the sample is made then, src/time.ts); daysUntil counts from today. They agree
+// until midnight on this clock, and a day apart after it: CI crossed New York's on 2026-12-27 and the property that
+// called the two one day failed on every n. `opened` is asked before and after, so a midnight between the two reads
+// is asked again and never read as a wrong date.
+// (1cc0b08, an hour before this, read it as the two reads falling either side of midnight and asked both on one day;
+// loaded a minute before midnight, that check still fails on all 1,601, since inDays keeps the day it opened.)
+forEvery(`dates: "in n days" is n days from the day this opened, on this clock (${Intl.DateTimeFormat().resolvedOptions().timeZone}), across both clock changes, also past midnight`, Array.from({ length: 1601 }, (_x, i) => i - 800), n => {
+  for (let i = 0; i < 3; i++) { const opened = daysUntil(inDays(0)), got = daysUntil(inDays(n)); if (opened === daysUntil(inDays(0))) return got === n + opened || `inDays(${n}) = ${inDays(n)}, which is ${got} days away, ${-opened} days after this opened`; }
+  return "three midnights in a row";
+});
+// The app's own today is the clock's, also in a tab or a server left open past midnight: the clock is moved on under the
+// two and each is asked again. The same failure showed that agent.ts, Stores, ReplicateStore and App took today from
+// inDays(0), the day the tab opened: a log written the next morning went under yesterday's date.
+forEvery("dates: with the clock moved on n days, today moves with it and the sample's days stay where they were made", [1, 2, 7, 30, 365], n => {
+  // noon of the day n days on, so an hour lost or gained to a clock change on the way can't move the day
+  const Real = Date, t0 = Real.now(), d0 = new Real(t0), noon = new Real(d0.getFullYear(), d0.getMonth(), d0.getDate() + n, 12).getTime(), was = { live: daysFromNow(0), kept: inDays(3) };
+  class Later extends Real { constructor(...a: unknown[]) { if (a.length) super(...(a as [number])); else super(noon); } static now() { return noon; } }
+  try { (globalThis as { Date: DateConstructor }).Date = Later as unknown as DateConstructor;
+    const live = daysFromNow(0), kept = inDays(3), until = daysUntil(was.live);
+    if (new Real(t0).getDate() !== new Real().getDate()) return true; // midnight came during the check itself
+    return (daysLeft(live, was.live) === n && until === -n && kept === was.kept) || `${n} days on: today ${was.live} -> ${live}, ${until} days until the old one, the sample's ${was.kept} -> ${kept}`;
+  } finally { (globalThis as { Date: DateConstructor }).Date = Real; }
+});
+{
+  const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  const SAMPLE_MADE_IN = new Set(["src/time.ts", "src/model.ts", "src/collab.ts", "src/feed.ts"]);
+  forEvery("dates: only the files that make the sample count from the day the tab opened (inDays); everything else asks the clock (daysFromNow)", walk("src").filter(f => !SAMPLE_MADE_IN.has(f)), f => !/\binDays\b/.test(readFileSync(f, "utf8")) || `${f} uses inDays: a tab open past midnight keeps yesterday as today`);
+}
 forEvery("dates: consecutive days never repeat or skip", Array.from({ length: 1600 }, (_x, i) => i - 800), n => daysLeft(inDays(n + 1), inDays(n)) === 1 || `${inDays(n)} then ${inDays(n + 1)}`);
 
 // Money: PROVED for 0 to 2,000 stores and every tier.
@@ -1612,11 +1799,9 @@ await forAll("cost: junk in the usage never makes a cost negative or not a numbe
 
 // The library: PROVED over every form it holds.
 forEvery("library: form ids are unique", [FORMS.map(f => f.id)], ids => new Set(ids).size === ids.length || `repeats: ${ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(", ")}`);
-// Two agency addresses are still http: Los Angeles County's public health site sends https back to http. Each was checked on 2026-12-03.
-// Named here so a third can't join them unseen: check it, switch it to https, delete its line.
-const HTTP_KNOWN = new Set(["lac-plan-check", "lac-health-permit"]);   // Los Angeles County's site answers on http only; the other two were switched to https on 2026-12-03
-forEvery("library: every form has its title, agency and filing line in both languages, and an https address (2 known http ones)", FORMS, f => (!!f.title.en && !!f.title.zh && !!f.agency.en && !!f.agency.zh && !!f.how.en && !!f.how.zh && (HTTP_KNOWN.has(f.id) ? /^http:\/\//.test(f.url) : /^https:\/\/[^\s]+$/.test(f.url))) || `${f.id}: ${f.url}`);
-forEvery("library: an official PDF is on https or is one of ours (2 known http ones)", FORMS.filter(f => f.pdf), f => (/^(https:\/\/|\/)/.test(f.pdf!) || HTTP_KNOWN.has(f.id)) || `${f.id}: ${f.pdf}`);
+// Every address is https since 2026-12-26: Los Angeles County's, the last two on http, open on admin.publichealth.lacounty.gov.
+forEvery("library: every form has its title, agency and filing line in both languages, and an https address", FORMS, f => (!!f.title.en && !!f.title.zh && !!f.agency.en && !!f.agency.zh && !!f.how.en && !!f.how.zh && /^https:\/\/[^\s]+$/.test(f.url)) || `${f.id}: ${f.url}`);
+forEvery("library: an official PDF is on https or is one of ours", FORMS.filter(f => f.pdf), f => /^(https:\/\/|\/)/.test(f.pdf!) || `${f.id}: ${f.pdf}`);
 forEvery("library: a form's lines have unique ids, and a pick-one line never lists a choice twice", FORMS.filter(f => f.fields?.length), f => { const ids = f.fields!.map(x => x.id); if (new Set(ids).size !== ids.length) return `${f.id}: line ${ids.find((x, i) => ids.indexOf(x) !== i)} twice`; const dup = f.fields!.find(x => x.options && new Set(x.options).size !== x.options.length); return !dup || `${f.id}.${dup.id}: a choice twice`; });
 
 // Documents: one entry per document, its earlier versions behind it (Dec 3, 2026: four copies of one SS-4 side by side).
@@ -2298,7 +2483,8 @@ forEvery("documents: an employer registration is about staff, the employer ident
   // that place's as much as the town's
   const own = (n: string) => { const k = countryNamed(n); return !!regionOf(n) || (!!k && k.code !== "US" && k.names.exec(n)?.[0]?.trim() === n); };
   const shared = (t: (typeof KNOWN_TOWNS)[number], n: string) => own(n) || KNOWN_TOWNS.some(u => u.state !== t.state && u.names.includes(n))
-    || WORLD_CITIES.some(c => (c.country !== "US" || c.state !== t.state) && c.aliases.some(a => unaccent(a.toLowerCase()) === n));
+    || WORLD_CITIES.some(c => (c.country !== "US" || c.state !== t.state) && c.aliases.some(a => unaccent(a.toLowerCase()) === n))
+    || !!placeAbroadOnly(n, true);   // and a city abroad fifty times its size: Brisbane is Queensland's (2026-12-27)
   forEvery("towns: a town named alone, by a name no other place goes by, is never read as another place whose name its own holds (a business in Miami Beach, 迈阿密海滩, La Puente, North Bergen)",
     KNOWN_TOWNS.flatMap(t => t.names.filter(n => !shared(t, n)).map(n => [t, n] as const)), ([t, n]) => itself(t, n, /[a-z]/.test(n) ? `a business in ${cap(n)}` : n, false));
   forEvery("towns: the City of Los Angeles's own steps go to Los Angeles by name, always with California's, and never to a place whose name only starts with La",
@@ -4869,7 +5055,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
       const f = ss4(w).find(a => a.official === "irs-ss4")?.fields, v = (id: string) => f?.find(x => x.id === id)?.value ?? "";
       const box = Object.entries(BOX).find(([k]) => l16.toLowerCase().startsWith(k))?.[1];
       const wrote = linesOf("irs-ss4", { l16: v("l16") }).filter(x => x.id === "l16").map(x => x.kind === "text" ? `text:${x.v}` : x.name);
-      const want = [`topmostSubform[0].Page1[0].c1_6[${box}]`, ...(l16.startsWith("Other: ") ? [`text:${l16.slice(7)}`] : [])];
+      const want = [`topmostSubform[0].Page1[0].c1_7[${box}]`, ...(l16.startsWith("Other: ") ? [`text:${l16.slice(7)}`] : [])];
       return (v("l16") === l16 && v("l17").startsWith(l17) && JSON.stringify(wrote) === JSON.stringify(want)) || `${w}: line 16 "${v("l16")}" (${wrote.join(", ")}), line 17 "${v("l17")}"`;
     });
   forEvery("trade kinds: a licensed trade gets the NAICS code of its industry, with its 2022 title, only where the line says which (a car dealership may sell new cars or used, a medical clinic may be a doctor's office or an outpatient centre)",
@@ -5034,7 +5220,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
     ["Other: Legal services", "Other: Food safety consulting", "Other: Real estate photography", "Other: Insurance claims software", "Other: Wholesale club consulting", "Other: Retail marketing",
      "Other: Construction cleanup", "Other: Fitness and training", "Other: Car rental app"], irs => {
       const w = linesOf("irs-ss4", { l16: irs }), boxes = w.flatMap(x => x.kind === "check" ? [x.name] : []), text = w.flatMap(x => x.kind === "text" ? [x.v] : []);
-      return (boxes.length === 1 && boxes[0].endsWith("c1_6[11]") && text.join() === irs.replace(/^Other: /, "")) || `${irs}: ticked ${boxes.join(",")}, wrote ${text.join(",")}`; });
+      return (boxes.length === 1 && boxes[0].endsWith("c1_7[11]") && text.join() === irs.replace(/^Other: /, "")) || `${irs}: ticked ${boxes.join(",")}, wrote ${text.join(",")}`; });
   forEvery("services: a long line is read in under a second",
     ["a".repeat(200000), "consulting ".repeat(20000), "pool ".repeat(40000) + "cleaning service", "web ".repeat(50000) + "design", "律师".repeat(100000), "Marketing agency for " + "law firms and ".repeat(15000)],
     w => { const t0 = performance.now(); kindOf(w); const ms = performance.now() - t0; return ms < 1000 || `${w.slice(0, 20)}…: ${Math.round(ms)} ms`; });
@@ -6068,6 +6254,47 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   });
 }
 
+/* 2026-12-24: two properties added that day read site/guides/plan/index.json, which is built and never committed. CI builds
+   the guides first; the nightly walk didn't, so its test:lessons stopped on a missing file before one property ran. In
+   every workflow, a job that runs a check reading a built guides file builds the guides before it. */
+{
+  const pkg = JSON.parse(readFileSync("package.json", "utf8")).scripts as Record<string, string>;
+  const builds = /guides:build|npm run (?:-s )?guides\b|seo:all|npm run (?:-s )?seo\b/;
+  const expand = (name: string, seen = new Set<string>()): string[] => { if (seen.has(name) || !pkg[name]) return []; seen.add(name); return [pkg[name], ...[...pkg[name].matchAll(/npm run (?:-s )?([\w:-]+)/g)].flatMap(m => expand(m[1], seen))]; };
+  const buildsThem = (name: string) => builds.test(`npm run ${name}`) || expand(name).some(c => builds.test(c));
+  // the script files a stage runs that read a file under site/guides/ without asking whether it is there
+  const readers = (name: string) => buildsThem(name) ? [] : [...new Set(expand(name).flatMap(c => [...c.matchAll(/scripts\/[\w./-]+\.(?:ts|mjs)/g)].map(m => m[0])))].filter(f => {
+    try { return readFileSync(f, "utf8").split("\n").some(l => /["'`]site\/guides\//.test(l) && /readFileSync|\bread\(/.test(l) && !/existsSync/.test(l)); } catch { return false; } });
+  const runs: [string, string, string, string, boolean][] = [];
+  for (const f of readdirSync(".github/workflows").filter(f => /\.ya?ml$/.test(f))) {
+    const wf = readFileSync(`.github/workflows/${f}`, "utf8"), jobs = wf.slice(Math.max(0, wf.search(/^jobs:/m))).split(/^(?=  [\w-]+:\s*$)/m);
+    for (const job of jobs) {
+      const lines = job.split("\n"); let built = false;
+      for (const l of lines) {
+        if (/^\s*#/.test(l)) continue;
+        const names = [...[...l.matchAll(/npm run (?:-s )?"?([\w:-]+)/g)].map(m => m[1]), ...(/for t in ([^;]+); do/.exec(l)?.[1].trim().split(/\s+/) ?? [])];
+        for (const n of names) { if (buildsThem(n)) built = true; else for (const r of readers(n)) runs.push([f, lines[0].trim(), n, r, built]); }
+        if (builds.test(l)) built = true;
+      }
+    }
+  }
+  forEvery("fresh checkout: every workflow job that runs a check reading a built guides file builds the guides before it (ci.yml, flows-nightly.yml)",
+    runs.some(r => r[0] === "flows-nightly.yml") && runs.some(r => r[0] === "ci.yml") ? runs : [["", "", "", "the checks that read site/guides/ weren't found in ci.yml and flows-nightly.yml", false] as [string, string, string, string, boolean]],
+    ([f, job, n, r, built]) => built || `${f}, ${job} npm run ${n}: ${r} reads site/guides/ and nothing built it first (npm run beam && npm run site:check && npm run guides:build)`);
+}
+
+/* 2026-12-30: CI went red on f54d374a0 with "57 under 68". A press scrolls the stage down smoothly to 60; the check waited
+   until its top had passed 50 and read it at once, on the way. A wait that lets go when a place is passed reads a moving
+   thing: a browser check waits for the thing to stand still (or for the bound it asserts), then reads it. */
+{
+  const passed = /waitForFunction\(\(\) => [^;{]*getBoundingClientRect\(\)\.(?:top|bottom|left|right|x|y) [<>]=? -?\d+\s*[,)]/;
+  const walks = readdirSync("scripts").filter(f => /\.(?:mjs|ts)$/.test(f) && f !== "lessons-properties.ts").map(f => `scripts/${f}`);
+  const was = 'await p.click("[data-sd-go]"); await p.waitForFunction(() => document.querySelector(".smd-stage").getBoundingClientRect().top > 50, null, { timeout: 12000 })';
+  forEvery("a browser check reads a place at rest: no wait lets go when an edge passes a number (every script; the line as it was is found)",
+    [...walks.map(f => [f, readFileSync(f, "utf8")] as [string, string]), ["the line as it was", was] as [string, string]],
+    ([f, src]) => { const hit = src.split("\n").findIndex(l => passed.test(l)); return f === "the line as it was" ? hit === 0 || "the old line is no longer found by this reading" : hit < 0 || `${f}:${hit + 1} waits for an edge to pass a number, then reads on: wait for it to stand still`; });
+}
+
 /* 2026-12-24: the website handed over "San Jose", the app reads "San Jose, CA", and everyone who asked for a plan in 53 US
    cities was shown a password form. Every city the home page and the guides offer is read by the app, and the plan for
    every kind of business there holds licenses, in the words each page hands over. */
@@ -6144,6 +6371,106 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
 {
   const walk = readFileSync("scripts/qa-walk.mjs", "utf8");
   forEvery("the walk: a flow that stops says how long the page went without answering", ["entryTypes: [\"longtask\"]", "__qaFroze", "the page didn't answer for", "the page isn't answering at all"], w => walk.includes(w) || `scripts/qa-walk.mjs no longer has ${w}`);
+}
+
+// 2026-12-24: a firewall's own page stood where Hong Kong's MPF page is, answered 200, and the nightly sweep called the
+// rule changed ("Quality sweep: facts to re-read", high). The re-read's reader knew that page as a wall; the sweep's didn't.
+{
+  const FIREWALL = `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns="http://www.w3.org/1999/xhtml"><head><META HTTP-EQUIV="CONTENT-TYPE" CONTENT="TEXT/HTML; CHARSET=utf-8"/><title>Error</title></head><body><H2>Error</H2><table summary="Error" border="0" bgcolor="#FEEE7A" cellpadding="0" cellspacing="0" width="400"><tr><td><table summary="Error" border="0" cellpadding="3" cellspacing="1"><tr valign="top" bgcolor="#FBFFDF" align="left"><td><STRONG>Error</STRONG></td></tr><tr valign="top" bgcolor="#FFFFFF"><td>This page can't be displayed. Contact support for additional information.<br/>The incident ID is: N/A.</td></tr></table></td></tr></table></body></html>`;
+  const LONG = "The Authority reviews each scheme every year and publishes what it finds. ".repeat(300);
+  const cases: [string, string, boolean][] = [
+    ["the firewall's page as served", FIREWALL, true],
+    ["the same page with a typographic apostrophe and an incident number", FIREWALL.replace("can't", "can\u2019t").replace("N/A", "7734002291155"), true],
+    ["the same page with the apostrophe as an entity and no incident line", FIREWALL.replace("can't", "can&#39;t").replace(/<br\/>The incident ID is: N\/A\./, ""), true],
+    ["a short page that says the scheme ended", "<html><body><p>The enrolment scheme has ended.</p></body></html>", false],
+    ["a full page that no longer says it", `<html><body><p>${LONG}</p></body></html>`, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([bool(m.walled(t)) for t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => c[1])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("sweep: a firewall's own page where an agency's page is (answered 200) is a page not read, never a changed rule, and a page that really dropped the sentence still is one", cases.map((c, i) => [...c, got[i]] as const), ([name, t, wall, is]) => {
+    const proof = (checked: string) => ({ id: "hk-mpf-enrol", url: "https://www.mpfa.example.hk/employers-enrolment-for-employees", quote: "employers are required to enrol both their full-time and part-time employees", checked });
+    const fresh = sweepFinding(proof("2026-12-24"), { status: 200, text: t }, "2026-12-24"), old = sweepFinding(proof("2026-10-01"), { status: 200, text: t }, "2026-12-24");
+    const held = sweepFinding(proof("2026-12-24"), { status: 200, text: `<html><body><p>${LONG} Except for exempt persons, ${proof("").quote} aged 18 to 64.</p></body></html>` }, "2026-12-24");
+    const ok = wall ? fresh?.kind === "unreachable" && fresh.severity === "low" && old?.kind === "unreachable" && old.severity === "medium" && is === true
+      : fresh?.kind === "drift" && fresh.severity === "high";
+    return (ok && held === null) || `${name}: sweep ${fresh?.kind}/${fresh?.severity} and ${old?.kind}/${old?.severity} when old, proof-read walled ${is}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
+
+/* 2026-12-24: a request saved on /visas, /government, /partners or /sponsor told nobody, and the home page's said only that
+   somebody hot was here: the fix of the day before had covered the page that was looked at. Every script that saves a
+   request sends the team that request, whatever page it's on. */
+{
+  const site = readdirSync("site").filter(f => /\.js$/.test(f) && !/\.hant\.js$|^(plan|beam|stores-check|email-check|delaware)\.js$/.test(f)).map(f => "site/" + f), src = readdirSync("src/site").filter(f => /\.tsx?$/.test(f)).map(f => "src/site/" + f);
+  const saves = [...site, "scripts/guides.js", ...src].filter(f => { const t = readFileSync(f, "utf8"); return /rest\/v1\/(plan_requests|\$\{leads\.table\})/i.test(t); });
+  forEvery("requests: every page that saves one tells the team the minute it's saved", saves, f => { const t = readFileSync(f, "utf8"); return (/functions\/v1\/intent/.test(t) && /\{ ?lead: /.test(t)) || `${f} saves a request and tells nobody which`; });
+  forEvery("requests: and the pages that save one are the ones we know", ["at least seven"], () => saves.length >= 7 || `only ${saves.join(", ")}`);
+}
+
+/* 2026-12-25: a county was found by the city's name alone, so a store in Pasadena, Texas, was in Los Angeles County and one
+   in Portland, Maine, in Multnomah: on the EIN form, on the store's own line, and in what Odelia looks up. */
+{
+  const TWO: [string, string, string, string[]][] = [["Pasadena", "CA", "Los Angeles County", ["TX", "MD"]], ["Portland", "OR", "Multnomah County", ["ME", "TX"]], ["Glendale", "CA", "Los Angeles County", ["AZ", "WI"]], ["Arlington", "VA", "Arlington County", ["TX", "MA"]], ["Columbus", "OH", "Franklin County", ["GA", "IN"]],
+    ["Duluth", "GA", "Gwinnett County", ["MN"]], ["Quincy", "MA", "Norfolk County", ["IL", "WA"]], ["Henderson", "NV", "Clark County", ["NC", "KY"]], ["Fremont", "CA", "Alameda County", ["NE", "OH"]], ["Miami", "FL", "Miami-Dade County", ["OK"]], ["Dallas", "TX", "Dallas County", ["OR"]], ["Houston", "TX", "Harris County", ["MO"]], ["Austin", "TX", "Travis County", ["MN"]],
+    ["Phoenix", "AZ", "Maricopa County", ["OR"]], ["Denver", "CO", "Denver County", ["NC"]], ["Philadelphia", "PA", "Philadelphia County", ["MS"]], ["Boston", "MA", "Suffolk County", ["GA"]], ["Sacramento", "CA", "Sacramento County", ["KY"]]];
+  forEvery("counties: a city's county is its own state's, and a city of the same name in another state doesn't take it", TWO, ([c, st, county, others]) => { const own = countyOf(c, st).en; if (own !== `${county}, ${st}`) return `${c}, ${st}: ${own}`; const bad = others.filter(o => countyOf(c, o).en.includes(county)); return !bad.length || `${c}, ${bad[0]}: ${countyOf(c, bad[0]).en}`; });
+  // and the same night: every store in New York City was in New York County, which is Manhattan. Its forms say the county its ZIP code is in, and nothing before there is one
+  const AT: [string, string, string, string][] = [["New York", "NY", "11354", "Queens County"], ["New York City", "NY", "11220-1234", "Kings County"], ["Flushing", "NY", "11355", "Queens County"], ["Flushing", "NY", "", "Queens County"], ["Brooklyn", "NY", "11232", "Kings County"], ["new york", "NY", "10002", "New York County"], ["New York", "NY", "", ""], ["New York", "NY", "10463", ""], ["Bronx", "NY", "10467", "Bronx County"], ["Staten Island", "NY", "10314", "Richmond County"],
+    ["Atlanta", "GA", "30340", "DeKalb County"], ["Atlanta", "GA", "30339", "Cobb County"], ["Atlanta", "GA", "30308", "Fulton County"], ["Atlanta", "GA", "", ""], ["Dallas", "TX", "75252", ""], ["Dallas", "TX", "75201", "Dallas County"], ["Portland", "OR", "97225", "Washington County"], ["Portland", "ME", "04101", ""], ["Los Angeles", "CA", "", "Los Angeles County"], ["Washington", "DC", "20001", "District of Columbia"], ["Nowhere", "CA", "90012", ""]];
+  forEvery("counties: a city in several takes its ZIP code's, and none until it's there", AT, ([c, st, z, want]) => countyAt(c, st, z) === want || `${c}, ${st} ${z}: "${countyAt(c, st, z)}"`);
+  const line6 = (address: string) => prefill([fromForm(formById("irs-ss4")!, "2026-12-25")], { what: "Milk tea shop", where: "New York, NY", address, today: "2026-12-25" }).apps[0].fields.find(f => f.id === "l6")!.value;
+  forEvery("counties: and so does the EIN form of somebody who signs up", [["136-20 Roosevelt Ave, New York, NY 11354", "Queens County, NY"], ["136-20 Roosevelt Ave, Flushing, NY 11354", "Queens County, NY"], ["1 Mott St, New York, NY 10013", "New York County, NY"], ["", ""]], ([a, want]) => line6(a) === want || `"${a}": "${line6(a)}"`);
+}
+
+/* 2026-12-25: every office and every importer went on the SS-4 as "Retail": a "Tech office", one of the first twelve
+   businesses the free plan offers, selling "Retail goods", a medical device importer selling "Consumer goods", and a furniture importer with a furniture
+   store's NAICS code. What the line doesn't say, the owner is asked. */
+{
+  const ASKED = ["Tech office", "Office", "Head office", "Corporate headquarters", "Design office", "科技公司办公室", "駐美辦事處", "公司总部", "Importer", "Import business", "Import export company", "Medical device importer", "Tea importer", "Frozen seafood importer", "Auto parts importer", "Toy importer", "Furniture importer", "Teak furniture importer", "Importer of furniture", "Grocery importer", "进口商", "進口商", "家具进口商", "医疗器械进口商", "茶叶进口商"];
+  forEvery("kinds: an office or an importer isn't put down as a retail store on a federal form: the owner is asked", ASKED, w => { const k = kindOf(w); return (!k.irs && !k.naics && !/retail|consumer goods/i.test(k.sells)) || `${w}: ${k.irs} ${k.sells} ${k.naics?.[0] ?? ""}`; });
+  forEvery("kinds: and what names its shop, sells online, or is a trade of its own stays what it is", [["Imported wine shop", "Retail"], ["Furniture importer and showroom", "Retail"], ["Importer and online seller", "Retail"], ["进口电商", "Retail"], ["Imported cars dealership", "Retail"], ["Office supply store", "Retail"], ["Tech company", "Other: Software"], ["Dental office", "Health"], ["Law office", ""], ["Real estate office", ""], ["Warehouse", "Transportation"]] as const, ([w, want]) => { const k = kindOf(w); return (k.irs.startsWith(want) && k.key !== "unsure") || `${w}: ${k.key} ${k.irs}`; });
+}
+
+/* 2026-12-26: five agencies had revised a form we fill, the IRS its EIN form among them, and nobody knew: every night the
+   sentences we quote were read again, and never the papers we write on. `npm run forms:fresh` compares those now, and has to
+   have an address for each. And owners with no Social Security number were told, in twelve languages, that they could call
+   the IRS for an EIN, which it takes only from a company formed abroad. */
+{
+  forEvery("revisions: every form we write on has the agency's own address for its PDF, so the nightly comparison can ask for it", [...new Set([...Object.keys(MAPS), "irs-ss4", "cbp-5106"])], id => { const f = formById(id); return /^https?:\/\//.test(f?.pdf ?? (/\.pdf$/i.test(f?.url ?? "") ? f!.url : "")) || `${id}: the library has no address for its PDF`; });
+  const CALL = /\b(?:call|calls|calling|phone|telephone)\b|致电|电话|telefonisch|téléphone|τηλεφωνικά|telefono|teléfono|電話|전화|điện thoại|telefonicky|телефону/i, ABROAD = /formed (?:abroad|outside)|境外成立|境外公司|außerhalb der USA|hors des États-Unis|εκτός ΗΠΑ|fuori dagli Stati Uniti|fuera de Estados Unidos|米国外|미국 밖|ngoài Hoa Kỳ|mimo USA|за пределами США/i;
+  const irs = formById("irs-ss4")!, strings = [...["scripts/guides-answers.mts", "scripts/guides-world.mts"].flatMap(f => [...readFileSync(f, "utf8").matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(m => m[1])).filter(t => /SS-4|\bEIN\b/.test(t)), irs.how.en, irs.how.zh, irs.takes!.en, irs.takes!.zh];
+  const calls = strings.flatMap(t => t.split(/(?<=[。；])|(?<!U\.S\.)(?<=[.;·])\s+/)).filter(t => CALL.test(t));
+  forEvery("revisions: nobody is told to call the IRS for an EIN but a company formed abroad, in any language", calls, t => ABROAD.test(t) || t.slice(0, 160));
+  forEvery("revisions: and that's said in every one we write it in", [["guides", 24]], ([, n]) => calls.length >= n || `only ${calls.length} sentences say who may call`);
+}
+
+/* 2026-12-25: a `const list` beside a `function list` in site/start.js would have stopped the pay page's whole script. The
+   scripts in site/ are served as they are written, so each is read here as a browser reads it, and not run. */
+{
+  const scripts = [...readdirSync("site").filter(f => /\.js$/.test(f)).map(f => "site/" + f), "scripts/guides.js"];
+  const reads = (code: string) => { try { new Script(code); return true as const; } catch (e) { return (e as Error).message; } };
+  forEvery("site: every script a visitor's browser reads is one it can read", scripts, f => { const r = reads(readFileSync(f, "utf8")); return r === true || `${f}: ${r}`; });
+  forEvery("site: and a name used twice is caught by that", ["(() => { const list = 1; function list() {} })();"], c => reads(c) !== true || "read without a word");
+}
+
+/* 2026-12-27: the app's quiet grey stood 3.2 to 1 on its own ground, so a store's name under its license, who has it and
+   "Nothing is signed, paid or submitted without you" were hard to read for anyone over forty. Read from the stylesheets. */
+{
+  const tokens = (file: string, open: string) => { const s = readFileSync(file, "utf8"), i = s.indexOf(open), m = new Map<string, string>(); for (const x of s.slice(i, s.indexOf("\n}", i)).matchAll(/(--[a-z0-9]+): (#[0-9A-Fa-f]{6});/g)) m.set(x[1], x[2]); return m; };
+  const lum = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [.2126, .7152, .0722][i], 0);
+  const apart = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  const day = tokens("src/fine.css", ":root {"), night = tokens("src/styles.css", ':root[data-theme="dark"] {'), GROUND = ["--bg", "--side", "--card", "--card2", "--card3", "--mist"];
+  const pairs = [["day", day], ["night", night]].flatMap(([t, m]) => ["--ink", "--ink2", "--ink3"].flatMap(ink => GROUND.map(g => [t, ink, g, (m as Map<string, string>).get(ink), (m as Map<string, string>).get(g)] as const)));
+  forEvery("greys: every ink the app writes in stands 4.5 to 1 or better on every ground it writes on, by day and by night", pairs, ([t, ink, g, a, b]) => (!!a && !!b && apart(a, b) >= 4.5) || `${t}: ${ink} on ${g} is ${a && b ? apart(a, b).toFixed(2) : "missing"}`);
+}
+
+/* 2026-12-28: a language's lines were read from the database in pages of 1,000 with no order named, so a page could hold rows of the one before it:
+   seven of the 33 languages were handed out with up to 1,400 lines missing, others each time. */
+{
+  const under = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(`${d}/${e.name}`) : /\.ts$/.test(e.name) && !/_test\.ts$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  const pages = (f: string, code: string) => [...code.matchAll(/\.range\(/g)].map(m => { const from = Math.max(code.lastIndexOf(";", m.index), code.lastIndexOf(".from(", m.index)); return [f, code.slice(from, m.index)] as const; }).filter(([, q]) => /\.select\(/.test(q));
+  const all = under("supabase/functions").flatMap(f => pages(f, readFileSync(f, "utf8")));
+  forEvery("pages: a list read in pages names its order, to the last row (by its id or its key)", all, ([f, q]) => /\.order\("(?:id|key)"\)\s*$/.test(q) || `${f}: ${q.replace(/\s+/g, " ").slice(0, 160)}`);
+  forEvery("pages: and one that names none, or only a time two rows can share, is caught", ['x.from("t").select("key").eq("lang", l).range(0, 999);', 'x.from("t").select("id").order("created_at").range(0, 999);'], c => !/\.order\("(?:id|key)"\)\s*$/.test(pages("", c)[0]?.[1] ?? 'order("id")') || "let through");
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

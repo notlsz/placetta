@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
 
   // a saved request: read the row, tell the team once. At most 60 a day, whatever is sent here
   if (lead) {
-    const { data: r } = await db.from("plan_requests").select("client_id,created_at,page_lang,market,email,wechat,company,answers,utm,page_url,referrer").eq("client_id", lead).maybeSingle();
+    const { data: r } = await db.from("plan_requests").select("client_id,created_at,source,page_lang,market,email,wechat,company,answers,utm,page_url,referrer").eq("client_id", lead).maybeSingle();
     if (r && freshLead(r, new Date())) {
       const { count: today } = await db.from("intent_alerts").select("key", { count: "exact", head: true }).like("key", "lead:%").gte("at", day);
       const { data: told } = await db.from("intent_alerts").select("at").eq("key", "lead:" + lead).maybeSingle();

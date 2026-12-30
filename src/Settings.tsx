@@ -1,9 +1,8 @@
 import { SETTINGS_CATS } from "./settingsSections";
-import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { ONLINE_FILING, useOnlineFiling } from "./onlineFiling";
 import { hrefOf, plainClick, readRoute, setRoute } from "./route";
 import { useApp } from "./ctx";
-export { connectAsk } from "./connectAsk";
 import { B, type Bi } from "./model";
 import { copyText } from "./clipboard";
 import { fmtAgo, fmtDay } from "./time";
@@ -65,48 +64,13 @@ import { ContractGroup, EntitiesGroup, FilingCapGroup, ModulesGroup } from "./Gr
 import { cleanCode } from "./hqPlan.ts";
 import { SuggestInput } from "./Suggest";
 import { agencySource } from "./suggestions";
-import { movedHere, type Pt } from "./pointerMoved";
+import { movedHere } from "./pointerMoved";
+import { pointer, settingsAt, takeApp, takeTarget } from "./openSettings";
+import { Btn, Group, PinLock, Toggle, usePin, type PinCtx, type Row } from "./setBits";
 
 
 /* Settings, the way Muse and Alven do it: a calm column of groups, one row per thing, the control on the right,
    one primary action per group. Only what a business needs to get and stay compliant. */
-
-/** place: the spot Odelia points at when she brings someone here (src/appPlaces.ts, data-place) */
-type Row = { label: Bi; sub?: ReactNode; right?: ReactNode; pick?: () => void; place?: string };
-export function Group({ id, title, note, rows, children, hidden }: { id: string; title: Bi; note?: Bi; rows?: Row[]; children?: ReactNode; hidden?: boolean }) {
-  const { b } = useApp();
-  if (hidden) return null;
-  return (
-    <section className="sg" id={"set-" + id}>
-      <h2>{b(title)}</h2>
-      {note && <p className="sg-note">{b(note)}</p>}
-      {rows && rows.length > 0 && (
-        <ul className="sg-list">
-          {rows.map((r, i) => (
-            <li key={i} className={"sg-row" + (r.pick ? " pick" : "")} onClick={r.pick} data-place={r.place}>
-              <span className="sg-tx"><b>{b(r.label)}</b>{r.sub && <small>{r.sub}</small>}</span>
-              {r.right && <span className="sg-r">{r.right}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
-      {children}
-    </section>
-  );
-}
-
-/* The settings PIN: when it's on and not unlocked, sensitive controls ask for it first. */
-type PinCtx = { locked: boolean; guard: (fn: () => void) => void };
-const PinLock = createContext<PinCtx>({ locked: false, guard: fn => fn() });
-export const usePin = () => useContext(PinLock);
-
-/** A settings button: quiet is a text button, line and ink are the app's pills, warm is a quiet one for what removes
- *  or ends something (Disconnect, Delete my account), never red. */
-export const Btn = ({ children, onClick, kind = "quiet", disabled, guard }: { children: ReactNode; onClick: () => void; kind?: "quiet" | "ink" | "line" | "warm"; disabled?: boolean; guard?: boolean }) => {
-  const pin = usePin();
-  const locked = guard && pin.locked;
-  return <button type="button" className={"sbtn " + (kind === "warm" ? "quiet warm" : kind) + (locked ? " pinned" : "")} onClick={() => (guard ? pin.guard(onClick) : onClick())} disabled={disabled}>{locked && <I.lock />}{children}</button>;
-};
 
 /** An app's logo on its own: no tile or disc behind it. */
 const Tile = ({ logo, wide, chat }: { logo?: string; wide?: boolean; chat?: boolean }) => <span className={"sg-logo" + (wide ? " wide" : "") + (logo && MCP_MONO.has(logo) ? " mono" : "")} aria-hidden="true">{logo ? <img src={logo} alt="" /> : chat ? <I.message /> : <I.deadlines />}</span>;
@@ -422,7 +386,7 @@ function Integrations() {
   // the app whose ways in are open under its row
   const [openApp, setOpenApp] = useState<string | null>(null);
   const [feed, setFeed] = useState("");
-  const [q, setQ] = useState(() => { const a = pendingApp; pendingApp = ""; return a; });
+  const [q, setQ] = useState(takeApp);
   const [only, setOnly] = useState(false);
   const [avail, setAvail] = useState<api.Availability | null>(null);
   const [form, setForm] = useState<{ kind: HookKind; url: string; secret: string; busy?: boolean } | null>(null);
@@ -1315,10 +1279,6 @@ function useHumanChecksRow(): Row | null {
   };
 }
 
-export function Toggle({ on, set, label, disabled }: { on: boolean; set: (v: boolean) => void; label: string; disabled?: boolean }) {
-  return <label className="switch" onClick={e => e.stopPropagation()}><input type="checkbox" checked={on} disabled={disabled} onChange={e => set(e.target.checked)} aria-label={label} /><i /></label>;
-}
-
 /** Recording a person (src/recordingConsent.ts): in California, or where nothing says where, nothing records a person's
  *  browser, teach-mode actions or calls until they turn it on here. Each switch shows the exact words agreed to; the
  *  server stores its own copy with the time. Off takes effect at once. */
@@ -1877,30 +1837,9 @@ function AssistantAccess() {
 const CLOUD_ONLY = new Set(["recording", "team", "hq", "partner", "security", "sso", "scim", "pin", "phone", "contract", "filingcap", "assistants"]);
 const catOf = (k: string) => SETTINGS_CATS.find(c => c.id === k || c.items.includes(k))?.id;
 const readCat = () => { try { return catOf(localStorage.getItem("placetta-settings-cat") ?? ""); } catch { return undefined; } };
-let settingsTarget: string | null = null;
-let settingsOpenedAt = false;
 /** How long the pointer rests on a category, wide, before it opens: under a tenth of a second reads as instant, and a
  *  sweep down the list never rests that long on a row. */
 const HOVER_REST = 70;
-/* Where the pointer is, and where it was one move before, page-wide (Settings loads with the app, so this sees every
-   move): a category opens only when the pointer itself moved onto it (src/pointerMoved.ts). */
-let ptrNow: Pt | null = null, ptrBefore: Pt | null = null;
-if (typeof document !== "undefined") document.addEventListener("pointermove", e => { ptrBefore = ptrNow; ptrNow = { x: e.clientX, y: e.clientY }; }, { capture: true, passive: true });
-const takeSettingsTarget = () => { const t = settingsTarget; settingsTarget = null; if (t) settingsOpenedAt = true; return t; };
-/** Opens Settings at one section (e.g. "hq", "security"), switching to its category. */
-/** "Connect my Gmail": the connection page with that app already searched (Muse connects an app when you ask it to). */
-let pendingApp = "";
-export function openIntegrations(go: (v: "settings") => void, app: string) {
-  pendingApp = app;
-  openSettings(go, "integrations");
-}
-
-export function openSettings(go: (v: "settings") => void, section: string) {
-  settingsTarget = section;
-  go("settings");
-  window.dispatchEvent(new CustomEvent("placetta:settings", { detail: section }));
-}
-
 export function Settings() {
   const { t, b, lang, cloud, mode, apiName, apiModels, deep, setDeep, voiceOn, setVoiceOn, applyKey, dropKey, exportAudit, openLegal, ws, editWs } = useApp();
   const [key, setKey] = useState("");
@@ -1945,16 +1884,16 @@ export function Settings() {
   const renew = bl?.current_period_end ? (lang === "zh" ? `${fmtDay(bl.current_period_end, lang, true)} 续费` : `Renews ${fmtDay(bl.current_period_end, lang, true)}`) : "";
   // Like Anthropic's settings: a short sidebar of categories, and only the chosen one on the right.
   const CATS = SETTINGS_CATS.map(c => ({ ...c, items: c.items.filter(k => cloud || !CLOUD_ONLY.has(k)) })).filter(c => c.items.length);
-  const [cat, setCatRaw] = useState<string>(() => catOf(takeSettingsTarget() ?? "") ?? catOf(readRoute().sub ?? "") ?? readCat() ?? "general");
+  const [cat, setCatRaw] = useState<string>(() => catOf(takeTarget() ?? "") ?? catOf(readRoute().sub ?? "") ?? readCat() ?? "general");
   // On a phone (or wherever the column is too narrow for the list beside it) Settings is a list of categories that
   // opens one at a time, with a row back to the list, the way a phone's own settings work. Opened at a category
   // (a link, ⌘K, a button elsewhere in the app), it starts inside that category. Wide, both always show.
-  const [inCat, setInCat] = useState(() => !!readRoute().sub || settingsOpenedAt);
+  const [inCat, setInCat] = useState(() => !!readRoute().sub || settingsAt.section);
   const pushed = useRef(false);
   const setCat = (c: string, step = false) => { setCatRaw(c); setInCat(true); setRoute("settings", c, !step); if (step) pushed.current = true; try { localStorage.setItem("placetta-settings-cat", c); } catch { /* storage off */ } };
   const toTop = () => { window.scrollTo({ top: 0 }); document.querySelector(".content")?.scrollTo({ top: 0 }); };
   const back = () => { setInCat(false); if (pushed.current) { pushed.current = false; history.back(); } else setRoute("settings", undefined, true); toTop(); };
-  useEffect(() => { settingsOpenedAt = false; if (inCat) setRoute("settings", cat, true); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { settingsAt.section = false; if (inCat) setRoute("settings", cat, true); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // the browser's Back from a category to the list, and Forward into it again
   useEffect(() => {
     const on = () => { const r = readRoute(); if (r.view === "settings") setInCat(!!r.sub); };
@@ -1987,7 +1926,7 @@ export function Settings() {
   }, [catIds, warmUp]);
   // Wide, the list selects on hover, the way a menu does (Dec 9, the founder: "hover to select"): the row the pointer
   // comes to rest on opens HOVER_REST ms after it stops, so a sweep down the list, or across it to the page, opens
-  // nothing on the way, and a row the page draws or scrolls under a still pointer opens nothing either (ptrNow above:
+  // nothing on the way, and a row the page draws or scrolls under a still pointer opens nothing either (src/openSettings.ts pointer:
   // Settings opened from a button elsewhere draws its list under a pointer that hasn't moved). Each is a swap of what
   // shows (warm, above), and it replaces the address rather than adding a step for Back. A phone's list, where a
   // category opens in place of the list, still opens on a tap.
@@ -2007,7 +1946,7 @@ export function Settings() {
   const restOn = (e: RPointerEvent<HTMLAnchorElement>, id: string) => {
     // a touch never opens a row by resting, and a row the page drew or moved under a still pointer changes nothing: the
     // pointer must have moved here (a move is compared with where the pointer was before it, an arrival with where it is)
-    if ((e.pointerType !== "mouse" && e.pointerType !== "pen") || !movedHere(e.type, e.clientX, e.clientY, ptrBefore, ptrNow)) return;
+    if ((e.pointerType !== "mouse" && e.pointerType !== "pen") || !movedHere(e.type, e.clientX, e.clientY, pointer.before, pointer.now)) return;
     restOff();
     const el = e.currentTarget, at = moves.current;
     // checked a frame later, after any pointer moves queued behind a busy moment have come in: a row the pointer only

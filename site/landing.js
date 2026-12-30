@@ -21,7 +21,7 @@ const entered = el => { const a = document.activeElement; return !!a && (el ? a 
 })();
 /* The page's photos and the hero video can't be saved, dragged out, copied or opened in a new tab (founder, 2026-11-01).
    This only stops the browser's own menus and gestures; a screenshot or the developer tools can still take them. */
-(() => { const media = t => t instanceof Element && t.closest("img,video,picture,.show-ph,.hvid");
+(() => { const media = t => t instanceof Element && t.closest("img,video,picture,.show-ph,#hVid");
   document.addEventListener("contextmenu", e => { if (media(e.target)) e.preventDefault(); });
   document.addEventListener("dragstart", e => { if (media(e.target)) e.preventDefault(); });
   document.addEventListener("copy", e => { const s = getSelection(); if (!s || s.isCollapsed || !e.clipboardData) return;
@@ -64,7 +64,7 @@ en:{
  "watch.h":"Watch Odelia file a permit.","watch.sub":"The real app, on a sample tea shop: you ask, you approve, she files. 49 seconds.","watch.play":"Watch, 0:49. Play the demo","watch.len":"Watch, 0:49","watch.aria":"Odelia demo: a San Jose sign permit, asked for, approved and filed","cmp.link":"Compare with an attorney and a permit expediter","edge.h":"Every week a permit waits, you pay rent on an empty store.","edge.p":"Agencies move at their own pace. Odelia works every step at yours, for less than the people you'd hire.","edge.1n":"Minutes","edge.1k":"to your full license plan","edge.1v":"A consultant takes weeks.","edge.2n":"$149","edge.2k":"a license, charged when approved","edge.2v":"An expediter charges $2,000 to $7,500 an opening, usually in one city.","edge.3n":"24/7","edge.3k":"Odelia watches every application","edge.3v":"When a counter needs a person, our team steps in.","vis.k":"Why we exist","vis.ill":"Illustrative scenes. The permits are the real ones each project needs.","show.by":"Cleared with Placetta:","show.1q":"We're switching on 300 wind turbines in Wyoming.","show.1d":"FAA tower clearances, state siting permit and grid interconnection.","show.2q":"Opening our first US tea house in Flushing.","show.2d":"Business license, seller's permit, health permit and sign permit.","show.3q":"Upgrading 120 miles of transmission lines.","show.3d":"Utility commission certificate, federal right-of-way and environmental review.","show.4q":"Putting our family name on a storefront in Houston.","show.4d":"Assumed name filing, sign permit and certificate of occupancy.","show.5q":"Flight-testing our autonomous drones in Arizona.","show.5d":"FAA waivers, test range approvals and export control classification.","show.6q":"Our farm wants to sell to stores in three states.","show.6d":"Food facility registration, organic certification and state seller's permits.","show.7q":"Powering on a 300 MW data center in Virginia.","show.7d":"Utility agreement, generator air permit and building approvals.","show.8q":"Our restaurant closed. How do we reopen?","show.8d":"Health reinspection, fire clearance and a renewed liquor license.","show.9q":"Our first trucks come off the line in Georgia this spring.","show.9d":"Air permit, stormwater permit and occupancy for 2 million square feet.","show.10q":"Hiring our first 40 people in Texas.","show.10d":"Employer registration, workers' comp and new-hire reporting, before day one.","show.11q":"Reopening a lithium mine in Nevada.","show.11d":"Federal plan of operations, water rights and a state reclamation bond.","show.12q":"Our new plant needs to run by spring.","show.12d":"Zoning, air permit and fire marshal sign-off, on schedule.","show.13q":"Switching on 400 MW of solar in Arizona.","show.13d":"Interconnection agreement, state siting permit and county use permit.","vis.h":"We bring the world's businesses to America.","vis.p":"Every license Odelia clears is a store that opens sooner, capital that lands instead of stalling, and jobs that start in an American town.","vis.n1":"$232B","vis.s1":"foreign investment into the US in 2025","vis.n2":"$13.8B","vis.s2":"of it built or grew a business","vis.n3":"20,700","vis.s3":"new jobs planned at those businesses","vis.src":"Source: U.S. Bureau of Economic Analysis, 2025.",
  "tm.cta":"Put Odelia to work on your stores","tm.m5":"The business tax certificate renews in 30 days. The renewal is drafted.","tm.m4":"The county asked for a revised floor plan. I let the construction manager know.","tm.m3":"Filed with Santa Clara County. The receipt is saved to your drive.","tm.m2":"The health permit packet for San José is ready. Approve it and I'll hand it to our team to file.","tm.m1":"Your week ahead: 3 filings due across 2 stores. Each one is ready for review.","tm.d5":"Fri","tm.d4":"Thu","tm.d3":"Wed","tm.d2":"Tue","tm.d1":"Mon","tm.wks":"Sample week","tm.wk":"A week with Odelia","tm.v8":"Files anything you have not approved","tm.k8":"Never","tm.v7":"Approvals, signatures, agency fees and ID checks","tm.k7":"Asks you for","tm.v6":"Every license each store needs, in order, filed on time and renewed before it lapses","tm.k6":"Owns","tm.v5":"Gmail, Outlook, Slack, Google Calendar, Google Drive","tm.k5":"Works in","tm.v4":"English and Chinese","tm.k4":"Languages","tm.v3":"Always on, every time zone","tm.k3":"Hours","tm.v2":"You","tm.k2":"Reports to","tm.v1":"Permits and licenses manager","tm.k1":"Role","tm.jdt":"Odelia","tm.jd":"Role card","tm.now":"Working now: San José health permit packet","tm.r4":"Odelia","tm.r4s":"Permits and licenses","tm.r3s":"Build-out and inspections","tm.r3":"Construction manager","tm.r2s":"Sites and leases","tm.r2":"Real estate lead","tm.r1s":"Head of US expansion","tm.a1":"Y","tm.a2":"R","tm.a3":"C","tm.r1":"You","tm.sample":"Sample team","tm.team":"US expansion team","tm.sub":"Add Odelia, Placetta's AI agent, to your expansion team like any other hire. She owns permits and licenses for every store, works in the tools your team already uses, and comes to you only for what needs a person.","tm.c1h":"She joins your team","tm.c1p":"Add Odelia like any other hire. She has a seat on your expansion team and a status you can see.","tm.on":"Online","tm.t1":"Odelia joined your team","tm.t1s":"US expansion, permits and licenses","tm.c2h":"She knows her job","tm.c2p":"One role, owned end to end: every license, filed on time and renewed before it lapses.","tm.v3s":"Always on","tm.gcal":"Google Calendar","tm.gdrive":"Google Drive","tm.t2":"Never files without your approval","tm.t2s":"You sign, pay agency fees and pass ID checks","tm.c3h":"She reports in","tm.c3p":"Updates arrive where your team already talks: Slack, email and your calendar.","tm.you":"Approved. Go ahead.","tm.t3":"Renewal drafted","tm.t3s":"Business tax certificate, 30 days before it lapses","tm.h":"Your newest teammate.","hero.badge":"Licenses and permits in 92 cities worldwide",
  "brands.l":"Built for",
- "hero.sample":"See a sample plan","hero.try":"Put Odelia to work","hero.demo":"Book a demo","how.try":"Try it on your store","aria.proof":"At a glance","pf.s3":"US states covered, plus 180+ countries", "foot.disc2":"Placetta is a private company, not a government agency. Product screens and example plans use sample data. Customer results describe their own openings; your timeline depends on your city, your build-out and each agency.", "price.m.note":"Illustrative calculation, not a quote or a promise. Your rent, timeline and agency fees will differ.", "xp.note":"Our advisors previously worked at these organizations. The organizations are not affiliated with Placetta and do not endorse it.", "bk.note":"Advisors advise personally. Their former and current employers are not affiliated with Placetta and do not endorse it.", "pf.appr":"filings sent without your approval", "pf.fm":"<a href=\"/guides/\">official forms</a>, each matched word for word to the agency\u2019s own page. Last re-read {d}", "pf.lang":"languages for every plan and dashboard: English and Chinese", "pf.ag":"government agencies we handle, across {r} regions","ag.h":"Watch Odelia work.","ag.p":"She reads your documents, checks each agency's own site, fills the forms and drafts the letters. Every value shows the words it came from, and nothing is filed until you approve.","aria.ag":"Sample agent run","ag.tag":"Sample run","ag.l1":"Read your lease and LLC filing","ag.l2":"Checked Santa Clara County and City of San José requirements","ag.l2s":"Sources: sccgov.org, sanjoseca.gov","ag.l3":"Found 8 requirements, in order, with estimated fees","ag.l4":"Filled the health permit plan check from your lease","ag.l4q":"Tenant: Qinghuan Tea House LLC","ag.l5":"Drafted the landlord consent letter","ag.l5s":"landlord-consent.docx, saved to Documents","ag.l6":"Waiting for your approval before anything is filed",
+ "hero.sample":"See a sample plan","hero.try":"Put Odelia to work","hero.demo":"Book a demo","how.try":"Try it on your store","aria.proof":"At a glance","pf.s3":"US states covered, plus 180+ countries", "foot.disc2":"Placetta is a private company, not a government agency. Product screens and example plans use sample data. Customer results describe their own openings; your timeline depends on your city, your build-out and each agency.", "price.m.note":"Illustrative calculation, not a quote or a promise. Your rent, timeline and agency fees will differ.", "xp.note":"Our advisors previously worked at these organizations. The organizations are not affiliated with Placetta and do not endorse it.", "bk.note":"Advisors advise personally. Their former and current employers are not affiliated with Placetta and do not endorse it.", "pf.appr":"filings sent without your approval", "pf.fm":"<a href=\"/guides/\">official forms</a>, each matched word for word to the agency\u2019s own page. Last re-read {d}", "pf.lang":"languages for every plan and dashboard", "pf.ag":"government agencies we handle, across {r} regions","ag.h":"Watch Odelia work.","ag.p":"She reads your documents, checks each agency's own site, fills the forms and drafts the letters. Every value shows the words it came from, and nothing is filed until you approve.","aria.ag":"Sample agent run","ag.tag":"Sample run","ag.l1":"Read your lease and LLC filing","ag.l2":"Checked Santa Clara County and City of San José requirements","ag.l2s":"Sources: sccgov.org, sanjoseca.gov","ag.l3":"Found 8 requirements, in order, with estimated fees","ag.l4":"Filled the health permit plan check from your lease","ag.l4q":"Tenant: Qinghuan Tea House LLC","ag.l5":"Drafted the landlord consent letter","ag.l5s":"landlord-consent.docx, saved to Documents","ag.l6":"Waiting for your approval before anything is filed",
  "app.proj":"Projected opening", "app.date":"Mar 2027", "app.est":"Estimate, not a guarantee", "app.done":"approved",
  "st.q":"Queued", "st.r":"In review", "st.d":"Approved", "st.b":"Blocked",
  "cost.h":"Permits set your opening date.", "cost.big":"3 to 6 mo", "cost.bigs":"The typical permit phase for a new restaurant. One late approval holds up every step that depends on it.",
@@ -88,12 +88,12 @@ en:{
  "price.risk":"Not ready? Your plan preview is free: every license a store needs, with agency fees and timelines.", "price.an.l":"A store waiting on permits", "price.an.v":"$15,000<small class=\"pmper\">a month</small>", "price.an.s":"in rent, with no sales. The example store in \"The cost of waiting\".", "price.an.l2":"Placetta for one location, billed yearly", "price.an.v2":"$5,127", "price.an.s2":"One month of waiting costs more than two restaurant openings, each with a year of Placetta.", "price.m.h":"The math on waiting", "price.m.sub":"One month of waiting costs more than a restaurant opening and a full year with Odelia.", "price.m.bad":"Without Odelia", "price.m.good":"With Odelia", "price.m.s1":"Rent with no sales, for every month a permit runs late. The example store waited 8 months.", "price.m.s2":"A restaurant opening, 9 licenses at $149 and 2 plan reviews at $999 ($3,339), plus its first year on the store plan ($1,788).", "price.m.s3":"Each new license charged when it's approved, filed and tracked to approval", "price.ex.l":"A permit expediter, per restaurant", "price.ex.v":"$2,000 to $7,500", "price.ex.s":"Typical permit expediter fee per restaurant opening, before agency fees. <a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">Source: PermitPlace</a>", "price.ex.l2":"Placetta, a typical restaurant opening", "price.ex.v2":"$3,339", "price.ex.s2":"9 licenses at $149 and 2 building plan reviews at $999, each filed and tracked to approval. From Placetta's own plan for a restaurant in San José. Agency fees at cost.", "price.f1q":"Is the plan preview free?", "price.f1a":"Yes. Every license a store needs, with agency fees and timelines, costs nothing. You pay when you start the store plan or approve a filing.", "price.f2q":"Who pays government fees?", "price.f2a":"You pay each agency directly, through the payment link we send. Estimated fees are in your plan upfront.", "price.f3q":"What if a filing is rejected?", "price.f3a":"Odelia reads the agency's reason, corrects the application with you and resubmits it, and our team steps in when the agency needs a person. Nothing is filed without your approval.", "price.fine":"The store plan includes Odelia, with a monthly allowance per store. Government fees go straight to each agency at cost, and attorneys and customs brokers bill you directly.", "price.hq":"10 or more stores on the plan? Every new license is included. <a href=\"mailto:support@placetta.com?subject=Odelia%20for%20franchisors\" data-track=\"price_scale\">Book a demo</a>", "price.entry":"<b>Not ready for a plan?</b> Your plan preview is free: every license for any market, ready in minutes.",
  "bel.ya":"Approval", "bel.yf":"Filing", "bel.yr":"Rule", "bel.sa":"Granted by the agency", "bel.sf":"Odelia prepares and files it", "bel.sr":"Odelia checks you meet it", "bel.cases":"Example plans", "bel.crit2":"Sets the payout cycle", "bel.tag":"Case study", "bel.tabs":"Markets", "bel.crit":"Sets the launch date", "bel.src":"Source: ", "bel.srcs":"Sources: ", "bel.btn":"Plan my next markets",
  "mon.allm":"All markets", "mon.sample":"See a sample alert", "mon.none2":"No deadlines in this market in the next 6 months.", "mon.al.to":"To: your team", "mon.al.subj":"Action needed: {t}", "mon.al.note":"Sample alert built from a real, sourced rule change.", "mon.body3":"Every rule change in your markets, with what it means for your stores and what to do next.", "mon.app":"Placetta Monitor",
- "mbar.t":"$149 a store a month, new licenses $149 when approved, plan preview free",
+ "mbar.t":"$149 a store a month\nNew licenses $149, when approved",
  "cta.free":"Get your free plan",
  "mon.l.aff2":"Affects", "mon.due":"Deadline in {n} days", "mon.due1":"Deadline in 1 day", "mon.duet":"Deadline today", "mon.dayn":"days left", "mon.day1":"day left",
  "ts.tabs":"Stories",
  "add.btn":"New plan", "add.c1":"Company", "add.c2":"Target market", "add.c3":"Target opening", "add.c4":"Status", "add.h":"Tell us where you're opening.<br>Get your plan in minutes.", "add.mapping":"Mapping…", "add.ready":"Plan ready", "add.r1c":"Lantern Noodle Bar", "add.r1m":"Houston, TX", "add.r1d":"Jun 2027", "add.r2c":"Copperleaf Coffee", "add.r2m":"Seattle, WA", "add.r2d":"Sep 2027", "add.r3c":"Golden Ox Hot Pot", "add.r3m":"Flushing, NY", "add.r3d":"Jan 2027", "add.r4c":"Jade Bun Bakery", "add.r4m":"Irvine, CA", "add.r4d":"Opened Aug 2026", "add.s1":"Filing", "add.s2":"In review", "add.s3":"Approved", "add.s4":"Open", "add.tab":"Plans", "cmp.1h":"Consultants", "cmp.1n":"Weeks", "cmp.2n":"Months", "cmp.3n":"Minutes", "cmp.1p":"A report, weeks later, billed by the hour.", "cmp.2h":"Doing it yourself", "cmp.2p":"Months of calls, forms and rejected applications.", "cmp.3p":"A plan in minutes, filing handled, one dashboard. The plan preview is free.", "cmp.h":"Why not a law firm or consultant?", "cn.btn":"Get my plan", "cn.t":"Lease risk flagged for both teams","cn.ts":"Odelia, before the lease is signed","cn.lm1":"Shenzhen","cn.lm2":"New York","fr.r1m":"You","fr.r1r":"Head of franchising","fr.r1l":"All 7 locations","fr.r1s":"Admin","fr.r2m":"Franchisee, Flushing NY","fr.r2r":"Franchise owner","fr.r2l":"3 locations","fr.r2s":"All current","fr.r3m":"Franchisee, Irvine CA","fr.r3r":"Franchise owner","fr.r3l":"1 location","fr.r3s":"Renews in 21 days","fr.r4m":"Franchisee, Houston TX","fr.r4r":"Franchise owner","fr.r4l":"2 locations","fr.r4s":"2 certificates due","fr.r5m":"Franchisee, San José CA","fr.r5r":"Franchise owner","fr.r5l":"1 opening","fr.r5s":"9 of 12 permits","cn.h":"Headquarters in Shenzhen. Permits in New York.", "cn.p":"Your team in Shanghai or Shenzhen decides; your team in New York signs the lease. Rules change from state to state, and some states limit leases and property ownership for foreign-owned companies. Both teams see the same dashboard, in Chinese or English, with those risks flagged before anyone signs.", "cn.q":"Su Shi, Song dynasty poet", "cn.s":"Wherever the heart is at ease, that is home.", "cn.sub":"Free plan preview. New licenses $149, charged when approved", "dash.a":"Shenzhen HQ", "dash.at":"9:00 PM", "dash.b":"New York team", "dash.bt":"9:00 AM", "dash.risk":"Risk flag: review state rules on foreign-owned leases before signing", "diff.1b":"Minutes", "diff.1s":"From target market to a full plan", "diff.after":"after", "diff.before":"before", "diff.2b":"6 → 1", "diff.2s":"Offices you chase, down to one team that handles them all", "diff.h":"The difference Placetta makes", "diff.team":"Your team", "diff.with":"with", "itl.a1":"Health permit packet for Santa Clara County is ready. Submit it?", "itl.a2":"Submitted. I'll book the inspection when the county opens a slot.", "itl.b1":"The sign permit needs your landlord's authorization. Send the request to them?", "itl.b2":"Got it. Landlord requests go to you first, at every location.", "itl.f2":"Landlord letter", "itl.h":"Odelia asks before every filing, and remembers your answer", "itl.m2":"1-page doc", "itl.saved":"Saved to your playbook", "itl.u1":"Yes, submit it 👍", "itl.u2":"No, send landlord requests to me first. I'll forward them.", "qr":"QR", "trust.1":"Partner attorneys in 180+ countries", "trust.2":"Local permit expediters", "trust.1s":"Need a lawyer? We brief one and handle the rest. You just sign.", "trust.2s":"In-person filings, pick-ups and inspections, handled in the city where you open.", "trust.ap":"Your approval, every time", "trust.3s":"Nothing is filed until you approve it, and every value shows the source it came from.", "trust.3":"English and Chinese", "trust.h":"Built for trust", "wt.l":"Work together", "wt.qr":"WeChat QR code goes here before launch", "wt.r":"from day one", "you.init":"HP",
- "xp.h":"Our experts previously worked at:", "xp.all":"Show all", "xp.less":"Show fewer", "cs.plan":"See the plan", "cs.planx":"Hide the plan", "agy.n":"{n} agencies", "agy.all":"See all {n} agencies in {r}", "agy.less":"Show fewer", "agy.h":"Where we work, and every agency we handle", "agy.tf":"We file", "agy.tp":"With partners", "agy.tm":"We monitor", "agy.kf":"Placetta's agents prepare and submit it", "agy.kp":"Agents prepare it, a licensed broker, lawyer or lab files it", "agy.km":"Agents track the rules and flag every change", "agy.note":"Placetta is not a government agency, and the agencies listed here don't endorse it.", "xp.ppl":"Placetta advisors", "fr.h":"One agreement. Every location covered.","fr.sub":"Make Odelia the required compliance system in your franchise agreement. Each franchisee pays for its own stores, and headquarters sees every store's status, live.","fr.k1":"Required across your system","fr.p1":"Written into the franchise agreement, so every new and existing franchisee runs on the same standard.","fr.k2":"Franchisees pay per location","fr.p2":"$149 a month for each store. Headquarters pays nothing extra to see them all.","fr.k3":"Odelia does the work","fr.p3":"She tracks every date, fills the forms and files them. People step in only for exceptions.","fr.hq":"Brand headquarters","fr.sample":"Sample stores","fr.o1":"Franchisee: 3 stores","fr.o2":"Franchisee: 1 store","fr.o3":"Franchisee: 2 stores","fr.o4":"Opening","fr.s1":"All current","fr.s2":"Health permit renews in 21 days","fr.s3":"2 staff certificates due","fr.s4":"9 of 12 permits approved", "fr.btn":"Add franchisee", "fr.c1":"Location", "fr.c2":"Franchisee", "fr.c3":"Stores", "fr.c4":"Status", "fr.f1":"Golden Ox Group", "fr.f2":"Jade Bun LLC", "fr.f3":"Lantern Foods", "fr.s2b":"Renewal in 21 days", "fr.s3b":"2 certificates due", "fr.new":"New franchisee", "fr.h3":"Just add Odelia<br>to your franchise agreement", "fr.btn2":"Add member", "fr.m1":"Member", "fr.m2":"Role", "fr.m3":"Locations", "fr.role":"Compliance manager", "fr.locs":"All 7 locations", "fr.join":"Joining…", "fr.watch":"On duty", "in.sample":"sample", "pt.h":"Odelia works in the portals you dread.", "pt.sub":"City permit sites, county health portals, state tax accounts, customs systems. She signs in once with your OK, then does the clicking.", "pt.s1":"Signs in with your approval", "pt.s1s":"One tap from you. Your password never leaves your vault.", "pt.s2":"Fills every field from your documents", "pt.s2s":"Lease, LLC filing and floor plan, each value linked to where it came from.", "pt.s3":"Submits, saves the receipt, follows up", "pt.s3s":"Nothing is submitted until you say so.", "pt.url":"City permit portal", "pt.form":"Food facility plan check application", "pt.sign":"Odelia signed in with your approval", "pt.f1":"Business name", "pt.f2":"Site address", "pt.f3":"Seats", "pt.f4":"Floor plan", "pt.submit":"Submit application", "pt.t":"Submitted. Receipt saved.", "pt.ts":"I'll follow up with the county on Thursday.", "pt.note":"Sample run with sample data.", "pt.s4":"Remembers your answer", "pt.s4s":"Tell her once that landlord letters go to you first, and she does it that way at every store.", "jb.h":"Give Odelia a job.", "jb.sub":"Start with one role. Add more as you open more stores.", "jb.1":"New store permits", "jb.1p":"Maps every permit for each opening, files them in order, and chases the agencies.", "jb.1c":"San José, 9 of 12 approved", "jb.2":"Renewals", "jb.2p":"Renews every license before it lapses, at every store.", "jb.2c":"Health permit due in 21 days", "jb.3":"Customs and imports", "jb.3p":"Importer filings, bonds and prior notices for every shipment.", "jb.3c":"Shipment 14 cleared", "jb.4":"Hiring paperwork", "jb.4p":"Payroll accounts, labor posters and staff certificates.", "jb.4c":"2 food handler cards due", "jb.5":"Rule monitor", "jb.5p":"Watches every market and tells you what to do next.", "jb.5c":"13 changes tracked", "jb.6":"Your own job", "jb.6p":"Show Odelia once how you handle something. She does it that way at every store.", "jb.6c":"Saved to your playbook", "in.gm":"Game studios", "in.gmp":"Entity and payroll registration, sales tax on digital goods, ESRB age ratings, children's privacy and in-game purchase rules.", "in.tkp":"Entity registration, payroll and sales tax for SaaS, privacy notices, office permits.", "in.mfp":"Air and stormwater permits, building and zoning approvals, workplace safety records.", "in.btp":"FDA facility registration, product listings, label review, sales tax.", "in.hcp":"FDA establishment registration, device listings, state licenses, lab certificates.", "in.avp":"Dealer licenses and bonds, charger permits, battery shipping registration.", "in.tk":"Technology", "in.mf":"Manufacturing", "in.bt":"Beauty and personal care", "in.hc":"Healthcare and life sciences", "in.av":"Automotive and EV", "fr.cap":"$149 per store a month, paid by each franchisee. Headquarters sees every store for free.", "fr.h2":"One agreement.<br>Every location covered.", "fr.sub2":"Written into your franchise agreement. Franchisees pay $149 per store a month, and headquarters sees every store, live.", "fr.n1":"per location a month. Each franchisee pays for its own stores.", "fr.n2":"for headquarters to see every store, live", "fr.n3":"standard, written into your franchise agreement", "fr.t1":"Irvine renewal drafted", "fr.t1s":"Health permit, sent to the franchisee to approve", "fr.tot":"locations", "fr.l1":"current", "fr.l2":"due soon", "fr.l3":"opening", "fr.a1":"Next renewal Mar 2027", "fr.a2":"Odelia drafted the renewal", "fr.a3":"Odelia reminded the franchisee","in.h":"Built for every brand entering the US.","in.sub":"Whether you open a store, an office or a factory, Odelia knows the filings your industry needs, city by city and shipment by shipment.","in.r":"Food and beverage","in.rp":"Health permits, food handler certificates, hood and pest service proof, inspections.","in.s":"Retail","in.sp":"Business licenses, sign and occupancy permits, sales tax registration, renewals.","in.f":"Home and furniture","in.fp":"Importer registration, customs bond, product safety certificates, flammability and state furniture licenses.","in.c":"Consumer goods","in.cp":"Importer and FDA registrations, product certificates, packaging and label rules.","in.w":"Logistics and warehousing","in.wp":"Fire and storage permits, hazardous materials plans, freight and customs filings.","hero.h1":"Meet Odelia,<br><em>the compliance agent for brands entering the&nbsp;US.</em>", "hero.sub":"Odelia maps every permit and registration your US launch needs, files each one with your approval in the order agencies require, and keeps them current, in English or Chinese.",
+ "xp.h":"Our experts previously worked at:", "xp.all":"Show all", "xp.less":"Show fewer", "cs.plan":"See the plan", "cs.planx":"Hide the plan", "agy.n":"{n} agencies", "agy.all":"See all {n} agencies in {r}", "agy.less":"Show fewer", "agy.h":"Where we work, and every agency we handle", "agy.tf":"We file", "agy.tp":"With partners", "agy.tm":"We monitor", "agy.kf":"Placetta's agents prepare and submit it", "agy.kp":"Agents prepare it, a licensed broker, lawyer or lab files it", "agy.km":"Agents track the rules and flag every change", "agy.note":"Placetta is not a government agency, and the agencies listed here don't endorse it.", "xp.ppl":"Placetta advisors", "fr.h":"One agreement. Every location covered.","fr.sub":"Make Odelia the required compliance system in your franchise agreement. Each franchisee pays for its own stores, and headquarters sees every store's status, live.","fr.k1":"Required across your system","fr.p1":"Written into the franchise agreement, so every new and existing franchisee runs on the same standard.","fr.k2":"Franchisees pay per location","fr.p2":"$149 a month for each store. Headquarters pays nothing extra to see them all.","fr.k3":"Odelia does the work","fr.p3":"She tracks every date, fills the forms and files them. People step in only for exceptions.","fr.hq":"Brand headquarters","fr.sample":"Sample stores","fr.o1":"Franchisee: 3 stores","fr.o2":"Franchisee: 1 store","fr.o3":"Franchisee: 2 stores","fr.o4":"Opening","fr.s1":"All current","fr.s2":"Health permit renews in 21 days","fr.s3":"2 staff certificates due","fr.s4":"9 of 12 permits approved", "fr.btn":"Add franchisee", "fr.c1":"Location", "fr.c2":"Franchisee", "fr.c3":"Stores", "fr.c4":"Status", "fr.f1":"Golden Ox Group", "fr.f2":"Jade Bun LLC", "fr.f3":"Lantern Foods", "fr.s2b":"Renewal in 21 days", "fr.s3b":"2 certificates due", "fr.new":"New franchisee", "fr.h3":"Just add Odelia<br>to your franchise agreement", "fr.btn2":"Add member", "fr.m1":"Member", "fr.m2":"Role", "fr.m3":"Locations", "fr.role":"Compliance manager", "fr.locs":"All 7 locations", "fr.join":"Joining…", "fr.watch":"On duty", "in.sample":"sample", "pt.h":"Odelia works in the portals you dread.", "pt.sub":"City permit sites, county health portals, state tax accounts, customs systems. She signs in once with your OK, then does the clicking.", "pt.s1":"Signs in with your approval", "pt.s1s":"One tap from you. Your password never leaves your vault.", "pt.s2":"Fills every field from your documents", "pt.s2s":"Lease, LLC filing and floor plan, each value linked to where it came from.", "pt.s3":"Submits, saves the receipt, follows up", "pt.s3s":"Nothing is submitted until you say so.", "pt.url":"City permit portal", "pt.form":"Food facility plan check application", "pt.sign":"Odelia signed in with your approval", "pt.f1":"Business name", "pt.f2":"Site address", "pt.f3":"Seats", "pt.f4":"Floor plan", "pt.submit":"Submit application", "pt.t":"Submitted. Receipt saved.", "pt.ts":"I'll follow up with the county on Thursday.", "pt.note":"Sample run with sample data.", "pt.s4":"Remembers your answer", "pt.s4s":"Tell her once that landlord letters go to you first, and she does it that way at every store.", "jb.h":"Give Odelia a job.", "jb.sub":"Start with one role. Add more as you open more stores.", "jb.1":"New store permits", "jb.1p":"Maps every permit for each opening, files them in order, and chases the agencies.", "jb.1c":"San José, 9 of 12 approved", "jb.2":"Renewals", "jb.2p":"Renews every license before it lapses, at every store.", "jb.2c":"Health permit due in 21 days", "jb.3":"Customs and imports", "jb.3p":"Importer filings, bonds and prior notices for every shipment.", "jb.3c":"Shipment 14 cleared", "jb.4":"Hiring paperwork", "jb.4p":"Payroll accounts, labor posters and staff certificates.", "jb.4c":"2 food handler cards due", "jb.5":"Rule monitor", "jb.5p":"Watches every market and tells you what to do next.", "jb.5c":"13 changes tracked", "jb.6":"Your own job", "jb.6p":"Show Odelia once how you handle something. She does it that way at every store.", "jb.6c":"Saved to your playbook", "in.gm":"Game studios", "in.gmp":"Entity and payroll registration, sales tax on digital goods, ESRB age ratings, children's privacy and in-game purchase rules.", "in.tkp":"Entity registration, payroll and sales tax for SaaS, privacy notices, office permits.", "in.mfp":"Air and stormwater permits, building and zoning approvals, workplace safety records.", "in.btp":"FDA facility registration, product listings, label review, sales tax.", "in.hcp":"FDA establishment registration, device listings, state licenses, lab certificates.", "in.avp":"Dealer licenses and bonds, charger permits, battery shipping registration.", "in.tk":"Technology", "in.mf":"Manufacturing", "in.bt":"Beauty and personal care", "in.hc":"Healthcare and life sciences", "in.av":"Automotive and EV", "fr.cap":"$149 per store a month, paid by each franchisee. Headquarters sees every store for free.", "fr.h2":"One agreement.<br>Every location covered.", "fr.sub2":"Written into your franchise agreement. Franchisees pay $149 per store a month, and headquarters sees every store, live.", "fr.n1":"per location a month. Each franchisee pays for its own stores.", "fr.n2":"for headquarters to see every store, live", "fr.n3":"standard, written into your franchise agreement", "fr.t1":"Irvine renewal drafted", "fr.t1s":"Health permit, sent to the franchisee to approve", "fr.tot":"locations", "fr.l1":"current", "fr.l2":"due soon", "fr.l3":"opening", "fr.a1":"Next renewal Mar 2027", "fr.a2":"Odelia drafted the renewal", "fr.a3":"Odelia reminded the franchisee","in.h":"Built for every brand entering the US.","in.sub":"Whether you open a store, an office or a factory, Odelia knows the filings your industry needs, city by city and shipment by shipment.","in.r":"Food and beverage","in.rp":"Health permits, food handler certificates, hood and pest service proof, inspections.","in.s":"Retail","in.sp":"Business licenses, sign and occupancy permits, sales tax registration, renewals.","in.f":"Home and furniture","in.fp":"Importer registration, customs bond, product safety certificates, flammability and state furniture licenses.","in.c":"Consumer goods","in.cp":"Importer and FDA registrations, product certificates, packaging and label rules.","in.w":"Logistics and warehousing","in.wp":"Fire and storage permits, hazardous materials plans, freight and customs filings.","hero.h1":"Meet Odelia,<br><em>the compliance agent for brands entering the&nbsp;US.</em>",
  "fqr.t":"Prefer WeChat? Scan to add Placetta.", "wt.qr":"Scan to open Placetta on your phone",
  "q.wc":"Prefer WeChat? Scan to add Placetta.",
  "mon.cnt2":"{n} tracked", "mon.dl6":"Next 6 months", "mon.d1":"1 day", "mon.dn":"{n} days",
@@ -121,7 +121,7 @@ en:{
  "ft.k":"Product","ft.h":"Every license, handled in one place.",
  "ft.sub":"Licenses, permits, trademarks, EIN and ITIN: Odelia fills each on the agency's own form. For a patent, she lays out every step and fee, and the inventor files it in their own name.",
  "ft.1h":"Today's one thing","ft.1p":"Open the dashboard and see what needs you now, with the day it is due.",
- "ft.2h":"The agency's own form, filled","ft.2p":"Odelia opens the agency's form with your records already on it, and asks only for what is missing.",
+ "ft.2h":"The agency's own form, filled","ft.2p":"Odelia opens the agency's form with your records already on it, and asks only for what is missing.","ft.2go":"Fill in yours, free",
  "ft.3h":"Every license and renewal","ft.3p":"One list for every store, with who has it and what happens next.",
  "ft.4h":"A report you can hand over","ft.4p":"Download it as a PDF or a spreadsheet for a landlord, a lender or headquarters.",
  "cm.1h":"Every rule has a source.",
@@ -146,7 +146,7 @@ en:{
  "mbar.r":"Finish your plan, step {n} of 4", "mbar.b":"Get my plan", "mbar.rb":"Continue",
  "map.h":"Where we work", "map.sub":"From São Paulo to Nairobi to Kuala Lumpur, one team files the paperwork. Pick a market to see what opening there takes.", "map.us":"United States", "map.world":"Worldwide", "map.s1":"US states covered", "map.s2":"countries and territories covered", "map.desc":"Map of markets where Placetta handles compliance", "map.pick":"Choose a market", "map.prompt":"Pick a state or country to start a plan there.", "map.go":"Get your free plan for {m}", "map.t1":"Deepest coverage", "map.t2":"Full coverage", "map.t3":"Growing coverage", "map.t4":"Covered",
  "faq.h":"Questions", "faq.talk":"Talk to a person on our team, in English or Chinese.",
- "foot.pricing":"Pricing", "foot.guides":"License guides", "foot.privacy":"Privacy policy", "foot.terms":"Terms & conditions", "foot.wechat":"WeChat", "foot.made":"Designed in USA", "foot.prefsrc":"Add to Preferred Sources", "vz.nav":"Visas", "vz.get":"Get a visa", "vz.getd":"Tourist or business, to every country and territory. Odelia prepares it the minute you pay, with no account.", "vz.pop":"Popular", "vz.all":"Every destination", "vz.vn":"Vietnam", "vz.cn":"China", "vz.in":"India", "vz.tr":"Türkiye", "vz.ph":"Philippines", "vz.ke":"Kenya", "foot.cp":"Placetta © 2016–2026", "foot.official":"An official website of Placetta",
+ "foot.pricing":"Pricing", "foot.guides":"License guides", "foot.privacy":"Privacy policy", "foot.terms":"Terms & conditions", "foot.wechat":"WeChat", "foot.made":"Designed in USA", "foot.prefsrc":"Add to Preferred Sources", "vz.nav":"Visas", "vz.get":"Get a visa", "vz.getd":"Tourist or business, to every country and territory. Odelia prepares it the minute you pay, with no account.", "vz.tog":"Where can we all go?", "vz.togd":"Add your friends' passports and see where none of you needs a visa.", "vz.pop":"Popular", "vz.all":"Every destination", "vz.vn":"Vietnam", "vz.cn":"China", "vz.in":"India", "vz.tr":"Türkiye", "vz.ph":"Philippines", "vz.ke":"Kenya", "foot.cp":"Placetta © 2016–2026", "foot.official":"An official website of Placetta",
  "nav.cases":"Examples",
  "st.phs":"City or state",
  "cost.sub":"One permit running late moves the whole opening, and the rules keep changing while you wait.",
@@ -169,7 +169,7 @@ zh:{
  "watch.h":"看 Odelia 办一份许可。","watch.sub":"真实的应用，演示用的示例茶饮店：您提问、您批准，她来提交。49 秒。","watch.play":"观看，0:49。播放演示","watch.len":"观看，0:49","watch.aria":"Odelia 演示：一份圣何塞招牌许可，从提问、批准到提交","cmp.link":"对比律师和许可代办","edge.h":"许可每拖一周，您就为一间空店多付一周房租。","edge.p":"政府机构有自己的节奏。Odelia 按您的节奏推进每一步，费用比您请的人更低。","edge.1n":"几分钟","edge.1k":"拿到完整的执照清单","edge.1v":"顾问要几周。","edge.2n":"$149","edge.2k":"每张执照，获批时才收费","edge.2v":"许可代办每次开店收 $2,000 至 $7,500，通常只做一个城市。","edge.3n":"24/7","edge.3k":"Odelia 全天跟进每一份申请","edge.3v":"需要有人去窗口办理时，我们的团队出面。","vis.k":"我们为何存在","vis.ill":"示意场景。许可都是每个项目真正需要的那些。","show.by":"Placetta 办妥：","show.1q":"我们要在怀俄明启用 300 台风力发电机。","show.1d":"FAA 高塔许可、州选址许可和电网并网。","show.2q":"在法拉盛开我们在美国的第一家茶馆。","show.2d":"营业执照、销售许可、卫生许可和招牌许可。","show.3q":"升级 120 英里输电线路。","show.3d":"公用事业委员会许可、联邦路权和环境审查。","show.4q":"把我们家的名字挂上休斯顿的店面。","show.4d":"商号登记、招牌许可和占用证书。","show.5q":"在亚利桑那试飞我们的自主无人机。","show.5d":"FAA 豁免、试飞场审批和出口管制分类。","show.6q":"我们的农场想把产品卖进三个州的商店。","show.6d":"食品设施注册、有机认证和各州销售许可。","show.7q":"在弗吉尼亚启用一座 300 兆瓦的数据中心。","show.7d":"电力协议、发电机空气许可和建筑审批。","show.8q":"我们的餐厅关门了，怎么重新开业？","show.8d":"卫生复检、消防许可和续期的酒类执照。","show.9q":"今年春天，我们在佐治亚的第一批卡车下线。","show.9d":"空气许可、雨水许可和 200 万平方英尺的占用证书。","show.10q":"在德州招聘我们的前 40 名员工。","show.10d":"雇主登记、工伤保险和新员工申报，第一天之前办好。","show.11q":"在内华达重启一座锂矿。","show.11d":"联邦作业计划、水权和州复垦保证金。","show.12q":"我们的新工厂必须在春天前投产。","show.12d":"分区、空气许可和消防验收，按期完成。","show.13q":"在亚利桑那接通 400 兆瓦太阳能。","show.13d":"并网协议、州选址许可和县用地许可。","vis.h":"我们把世界的企业带到美国。","vis.p":"Odelia 办下的每一张执照，都意味着一家门店更早开业、一笔资本真正落地而不是卡在手续里、一座美国小城多了几份工作。","vis.n1":"2,322 亿美元","vis.s1":"2025 年外国投资者投入美国","vis.n2":"138 亿美元","vis.s2":"用于新建或扩建企业","vis.n3":"20,700","vis.s3":"这些企业计划新增的岗位","vis.src":"来源：美国经济分析局，2025 年。",
  "tm.cta":"让 Odelia 为您的门店工作","tm.m5":"营业税证书 30 天后到期，续期申请已起草。","tm.m4":"县政府要求提供修改后的平面图，我已通知工程经理。","tm.m3":"已向圣克拉拉县提交，回执已保存到您的云端硬盘。","tm.m2":"圣何塞卫生许可申请材料已准备好。您确认后，我会交给团队提交。","tm.m1":"本周安排：2 家门店共有 3 项申请到期，均已准备好供您审阅。","tm.d5":"周五","tm.d4":"周四","tm.d3":"周三","tm.d2":"周二","tm.d1":"周一","tm.wks":"示例一周","tm.wk":"与 Odelia 共事的一周","tm.v8":"提交任何未经您确认的申请","tm.k8":"绝不","tm.v7":"确认、签名、政府费用和身份核验","tm.k7":"需要您提供","tm.v6":"每家门店所需的每一项证照，按顺序按时提交，到期前完成续期","tm.k6":"负责","tm.v5":"Gmail、Outlook、Slack、Google 日历、Google 云端硬盘","tm.k5":"工作工具","tm.v4":"中文和英文","tm.k4":"语言","tm.v3":"全天候，覆盖所有时区","tm.k3":"工作时间","tm.v2":"您","tm.k2":"汇报对象","tm.v1":"许可与证照经理","tm.k1":"岗位","tm.jdt":"Odelia","tm.jd":"岗位卡","tm.now":"正在处理：圣何塞卫生许可申请材料","tm.r4":"Odelia","tm.r4s":"许可与证照","tm.r3s":"装修与验收","tm.r3":"工程经理","tm.r2s":"选址与租约","tm.r2":"选址负责人","tm.r1s":"美国拓展负责人","tm.a1":"您","tm.a2":"址","tm.a3":"工","tm.r1":"您","tm.sample":"示例团队","tm.team":"美国拓展团队","tm.sub":"像招聘新同事一样，把快哉的 AI 智能代理 Odelia 加入您的拓展团队。她负责每家门店的许可与证照，在团队现有的工具里工作，只有需要真人处理的事才会找您。","tm.c1h":"她加入您的团队","tm.c1p":"像招聘新同事一样加入 Odelia。她在您的拓展团队中有自己的位置，工作状态一目了然。","tm.on":"在线","tm.t1":"Odelia 已加入您的团队","tm.t1s":"美国拓展，许可与证照","tm.c2h":"她清楚自己的职责","tm.c2p":"一个岗位，从头负责到底：每一项证照按时提交，到期前完成续期。","tm.v3s":"全天候","tm.gcal":"Google 日历","tm.gdrive":"Google 云端硬盘","tm.t2":"未经您确认，绝不提交","tm.t2s":"签名、政府费用和身份核验由您完成","tm.c3h":"她主动向您汇报","tm.c3p":"进展直接发到团队已在用的地方：Slack、邮件和日历。","tm.you":"确认，提交吧。","tm.t3":"续期申请已起草","tm.t3s":"营业税证书，到期前 30 天","tm.h":"您团队的新成员。","hero.badge":"执照与许可，覆盖全球 92 座城市",
  "brands.l":"适用于",
- "hero.sample":"查看示例计划","hero.try":"让 Odelia 开始工作","hero.demo":"预约演示","how.try":"用您的门店试一试","aria.proof":"概览","pf.s3":"个美国州全覆盖，另有 180 多个国家和地区", "foot.disc2":"快哉是一家私营公司，不是政府机构。产品界面与示例计划使用示例数据。客户成果描述的是其各自门店的开业经历；您的时间线取决于所在城市、装修工程和各机构的审批。", "price.m.note":"示意计算，并非报价或承诺。您的房租、时间和政府规费会有所不同。", "xp.note":"我们的顾问曾任职于上述机构。这些机构与快哉无关联，也不为快哉背书。", "bk.note":"顾问均以个人身份提供建议。其曾任职或现任职的公司与快哉无关联，也不为快哉背书。", "pf.appr":"份未经您批准而提交的申请", "pf.fm":"张<a href=\"/guides/\">官方表格</a>，每张都逐字核对过政府机构官网原文。最近一次重读：{d}", "pf.lang":"种语言：每份计划和看板都有中文和英文", "pf.ag":"个政府机构由我们办理，覆盖 {r} 个地区","ag.h":"看 Odelia 如何工作。","ag.p":"她读取您的文件，查询各政府机构的官方网站，填写表格并起草信函。每一项数据都标明出处原文，未经您确认不会提交任何申请。","aria.ag":"智能代理运行示例","ag.tag":"运行示例","ag.l1":"已读取您的租约和 LLC 注册文件","ag.l2":"已核对圣克拉拉县和圣何塞市的要求","ag.l2s":"来源：sccgov.org、sanjoseca.gov","ag.l3":"找到 8 项要求，已排序并附预估费用","ag.l4":"已根据租约填写卫生许可图纸审查申请","ag.l4q":"租户：Qinghuan Tea House LLC","ag.l5":"已起草房东同意函","ag.l5s":"landlord-consent.docx，已保存到文件","ag.l6":"等待您的确认，确认前不会提交任何申请",
+ "hero.sample":"查看示例计划","hero.try":"让 Odelia 开始工作","hero.demo":"预约演示","how.try":"用您的门店试一试","aria.proof":"概览","pf.s3":"个美国州全覆盖，另有 180 多个国家和地区", "foot.disc2":"快哉是一家私营公司，不是政府机构。产品界面与示例计划使用示例数据。客户成果描述的是其各自门店的开业经历；您的时间线取决于所在城市、装修工程和各机构的审批。", "price.m.note":"示意计算，并非报价或承诺。您的房租、时间和政府规费会有所不同。", "xp.note":"我们的顾问曾任职于上述机构。这些机构与快哉无关联，也不为快哉背书。", "bk.note":"顾问均以个人身份提供建议。其曾任职或现任职的公司与快哉无关联，也不为快哉背书。", "pf.appr":"份未经您批准而提交的申请", "pf.fm":"张<a href=\"/guides/\">官方表格</a>，每张都逐字核对过政府机构官网原文。最近一次重读：{d}", "pf.lang":"种语言，每份计划和看板都能用", "pf.ag":"个政府机构由我们办理，覆盖 {r} 个地区","ag.h":"看 Odelia 如何工作。","ag.p":"她读取您的文件，查询各政府机构的官方网站，填写表格并起草信函。每一项数据都标明出处原文，未经您确认不会提交任何申请。","aria.ag":"智能代理运行示例","ag.tag":"运行示例","ag.l1":"已读取您的租约和 LLC 注册文件","ag.l2":"已核对圣克拉拉县和圣何塞市的要求","ag.l2s":"来源：sccgov.org、sanjoseca.gov","ag.l3":"找到 8 项要求，已排序并附预估费用","ag.l4":"已根据租约填写卫生许可图纸审查申请","ag.l4q":"租户：Qinghuan Tea House LLC","ag.l5":"已起草房东同意函","ag.l5s":"landlord-consent.docx，已保存到文件","ag.l6":"等待您的确认，确认前不会提交任何申请",
  "app.proj":"预计开业", "app.date":"2027年3月", "app.est":"预估时间，非承诺", "app.done":"已批准",
  "st.q":"排队中", "st.r":"审核中", "st.d":"已批准", "st.b":"受阻",
  "cost.h":"开业日期，由许可决定。", "cost.big":"3 至 6 个月", "cost.bigs":"新餐厅常见的许可审批周期。一项审批晚了，依赖它的每一步都得跟着等。",
@@ -193,12 +193,12 @@ zh:{
  "price.risk":"还没准备好？计划预览免费：门店所需的每一项执照，附机构规费与时间。", "price.an.l":"一家等待许可的门店", "price.an.v":"15,000 美元<small class=\"pmper\">每月</small>", "price.an.s":"房租照付，却没有营业收入（即“等待的代价”中的示例门店）。", "price.an.l2":"快哉单店套餐，按年计费", "price.an.v2":"5,127 美元", "price.an.s2":"多等一个月的损失，超过两家餐厅开业再各加一年快哉的费用。", "price.m.h":"等待的账单", "price.m.sub":"多等一个月的房租，就超过一家餐厅开业加上一整年 Odelia 的费用。", "price.m.bad":"没有 Odelia", "price.m.good":"有 Odelia", "price.m.s1":"许可每晚一个月，就多付一个月没有营业收入的房租。示例门店等了 8 个月。", "price.m.s2":"一家餐厅开业：9 项执照每项 149 美元，2 项图纸审查每项 999 美元（3,339 美元），加上首年门店方案（1,788 美元）。", "price.m.s3":"每项新执照在获批时收费，提交并跟踪至获批", "price.ex.l":"许可代办公司，每家餐厅", "price.ex.v":"2,000 至 7,500 美元", "price.ex.s":"许可代办公司的常见收费，每家餐厅一次开店，不含政府规费。<a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">来源：PermitPlace</a>", "price.ex.l2":"快哉，一次典型的餐厅开业", "price.ex.v2":"3,339 美元", "price.ex.s2":"9 项执照每项 149 美元，2 项建筑图纸审查每项 999 美元，逐项提交并跟踪至获批。依据快哉为圣何塞一家餐厅制定的计划。机构规费按实际金额。", "price.f1q":"计划预览免费吗？", "price.f1a":"免费。门店所需的每一项执照，附机构规费与时间，不收任何费用。开通门店方案或批准申报时才付费。", "price.f2q":"政府规费由谁支付？", "price.f2a":"由您通过我们发送的付款链接直接支付给各机构。预估费用会提前列在计划中。", "price.f3q":"申请被退回怎么办？", "price.f3a":"Odelia 会读取机构给出的原因，与您一起修正后重新提交；如机构需要专人处理，由我们的团队接手。未经您批准，不会提交任何申请。", "price.fine":"门店方案包含 Odelia，每家门店每月有额度。政府规费按实际金额直接支付给各机构，律师和报关行直接向您收费。", "price.hq":"方案内有 10 家及以上门店？每项新执照全部包含。<a href=\"mailto:support@placetta.com?subject=Odelia%20for%20franchisors\" data-track=\"price_scale\">预约演示</a>", "price.entry":"<b>还没准备好订阅？</b>计划预览免费：任一市场的全部执照，几分钟即可生成。",
  "bel.ya":"审批", "bel.yf":"备案", "bel.yr":"合规", "bel.sa":"由机构批准", "bel.sf":"Odelia 准备并提交", "bel.sr":"Odelia 核对是否达标", "bel.cases":"示例方案", "bel.crit2":"决定付款周期", "bel.tag":"客户案例", "bel.tabs":"市场", "bel.crit":"决定上线时间", "bel.src":"来源：", "bel.srcs":"来源：", "bel.btn":"规划我的下一个市场",
  "mon.allm":"全部市场", "mon.sample":"查看提醒示例", "mon.none2":"该市场未来 6 个月没有截止日期。", "mon.al.to":"收件人：您的团队", "mon.al.subj":"需要处理：{t}", "mon.al.note":"示例提醒，内容来自真实且附来源的规则变化。", "mon.body3":"您所在市场的每项规则变化，附上对门店的影响和下一步建议。", "mon.app":"快哉监测",
- "mbar.t":"每家门店每月 149 美元，新执照获批时 149 美元，计划预览免费",
+ "mbar.t":"每家门店每月 149 美元\n新执照获批时 149 美元",
  "cta.free":"获取免费开店计划",
  "mon.l.aff2":"涉及", "mon.due":"距截止还有 {n} 天", "mon.due1":"距截止还有 1 天", "mon.duet":"今天截止", "mon.dayn":"天后截止", "mon.day1":"天后截止",
  "ts.tabs":"故事",
  "add.btn":"新建计划", "add.c1":"公司", "add.c2":"目标市场", "add.c3":"目标开业", "add.c4":"状态", "add.h":"告诉我们您在哪里开店，<br>几分钟拿到计划。", "add.mapping":"生成中…", "add.ready":"计划已就绪", "add.r1c":"灯笼面馆", "add.r1m":"得州休斯顿", "add.r1d":"2027年6月", "add.r2c":"铜叶咖啡", "add.r2m":"华盛顿州西雅图", "add.r2d":"2027年9月", "add.r3c":"金牛火锅", "add.r3m":"纽约法拉盛", "add.r3d":"2027年1月", "add.r4c":"玉包烘焙", "add.r4m":"加州尔湾", "add.r4d":"2026年8月已开业", "add.s1":"申报中", "add.s2":"审核中", "add.s3":"已批准", "add.s4":"已开业", "add.tab":"开店计划", "cmp.1h":"咨询顾问", "cmp.1n":"几周", "cmp.2n":"几个月", "cmp.3n":"几分钟", "cmp.1p":"几周后交一份报告，按小时计费。", "cmp.2h":"自己办理", "cmp.2p":"数月的电话、表格和被退回的申请。", "cmp.3p":"几分钟出计划，代办申报，一个看板。计划预览免费。", "cmp.h":"为什么不找律所或顾问？", "cn.btn":"获取我的计划", "cn.t":"双方团队均已收到租约风险提示","cn.ts":"Odelia，签约之前","cn.lm1":"深圳","cn.lm2":"纽约","fr.r1m":"您","fr.r1r":"加盟发展负责人","fr.r1l":"全部 7 家门店","fr.r1s":"管理员","fr.r2m":"加盟商，纽约法拉盛","fr.r2r":"加盟店主","fr.r2l":"3 家门店","fr.r2s":"全部有效","fr.r3m":"加盟商，加州尔湾","fr.r3r":"加盟店主","fr.r3l":"1 家门店","fr.r3s":"21 天后续期","fr.r4m":"加盟商，德州休斯顿","fr.r4r":"加盟店主","fr.r4l":"2 家门店","fr.r4s":"2 份证书到期","fr.r5m":"加盟商，加州圣何塞","fr.r5r":"加盟店主","fr.r5l":"1 家筹备中","fr.r5s":"已获批 9/12","cn.h":"总部在深圳，<br>许可在纽约。", "cn.p":"上海或深圳的团队拍板，纽约的团队签租约。各州规则各不相同，部分州还限制外资企业租赁和持有房产。两地团队看到的是同一个看板，中英文随时切换，这些风险在签约之前就会标出。", "cn.q":"苏轼《定风波》", "cn.s":"此心安处是吾乡", "cn.sub":"计划预览免费。新执照每项 149 美元，获批时收取", "dash.a":"深圳总部", "dash.at":"晚上 9:00", "dash.b":"纽约团队", "dash.bt":"上午 9:00", "dash.risk":"风险提示：签约前请复核该州对外资企业租赁的规定", "diff.1b":"几分钟", "diff.1s":"从目标市场到完整开店计划", "diff.after":"之后", "diff.before":"之前", "diff.2b":"6 → 1", "diff.2s":"原本要跑的 6 个部门，变成一个团队全部搞定", "diff.h":"快哉带来的改变", "diff.team":"您的团队", "diff.with":"携手", "itl.a1":"圣克拉拉县卫生许可材料已准备好，现在提交吗？", "itl.a2":"已提交。县里一开放检查时段，我就为您预约。", "itl.b1":"招牌许可需要房东授权。要我直接发请求给房东吗？", "itl.b2":"明白。以后所有门店的房东请求都先发给您。", "itl.f2":"房东授权书", "itl.h":"Odelia 每次申报前都先问您，并记住您的回答", "itl.m2":"1 页文档", "itl.saved":"已记入您的偏好", "itl.u1":"好的，提交吧 👍", "itl.u2":"不用，房东相关的先发给我，我来转。", "qr":"二维码", "trust.1":"180 多个国家的合作律师", "trust.2":"本地许可代办", "trust.1s":"需要律师？我们安排对接，全程代办。您只需签字。", "trust.2s":"现场递交、取件和检查，由开店所在城市的代办团队完成。", "trust.ap":"每一步都由您批准", "trust.3s":"未经您批准，任何申报都不会提交；每个数值都标明出处。", "trust.3":"中文和英文", "trust.h":"值得信赖", "wt.l":"随时协作", "wt.qr":"上线前在此放置微信二维码", "wt.r":"从第一天起", "you.init":"松",
- "xp.h":"我们的专家曾任职于：", "xp.all":"显示全部", "xp.less":"收起", "cs.plan":"查看计划", "cs.planx":"收起计划", "agy.n":"{n} 个机构", "agy.all":"查看{r}全部 {n} 个机构", "agy.less":"收起", "agy.h":"我们覆盖的市场，以及经手的每一个机构", "agy.tf":"代为申报", "agy.tp":"联合伙伴", "agy.tm":"持续监测", "agy.kf":"由快哉智能代理准备并提交", "agy.kp":"由智能代理准备，持牌报关行、律师或实验室提交", "agy.km":"智能代理持续跟踪规则，并提示每一项变化", "agy.note":"快哉不是政府机构，此处列出的机构也未为其背书。", "xp.ppl":"快哉顾问", "fr.h":"一份协议，覆盖每家门店。","fr.sub":"在加盟协议中将 Odelia 设为统一的合规系统。每位加盟商为自己的门店付费，总部实时查看每家门店的状态。","fr.k1":"全体系统一要求","fr.p1":"写入加盟协议，让每一位新老加盟商都执行同一标准。","fr.k2":"加盟商按门店付费","fr.p2":"每家门店每月 149 美元。总部查看全部门店无需额外付费。","fr.k3":"Odelia 完成具体工作","fr.p3":"她跟踪每一个日期，填写表格并提交申请。只有例外事项才需要专人介入。","fr.hq":"品牌总部","fr.sample":"示例门店","fr.o1":"加盟商：3 家门店","fr.o2":"加盟商：1 家门店","fr.o3":"加盟商：2 家门店","fr.o4":"筹备开业","fr.s1":"全部有效","fr.s2":"卫生许可 21 天后续期","fr.s3":"2 份员工证书到期","fr.s4":"12 项许可已获批 9 项", "fr.btn":"添加加盟商", "fr.c1":"门店位置", "fr.c2":"加盟商", "fr.c3":"门店数", "fr.c4":"状态", "fr.f1":"金牛餐饮集团", "fr.f2":"玉包有限公司", "fr.f3":"灯笼食品", "fr.s2b":"21 天后续期", "fr.s3b":"2 份证书到期", "fr.new":"新加盟商", "fr.h3":"把 Odelia<br>写进您的加盟协议", "fr.btn2":"添加成员", "fr.m1":"成员", "fr.m2":"职责", "fr.m3":"门店", "fr.role":"合规经理", "fr.locs":"全部 7 家门店", "fr.join":"加入中…", "fr.watch":"在岗", "in.sample":"示例", "pt.h":"那些让人头疼的政府网站，交给 Odelia。", "pt.sub":"市政许可网站、县卫生局系统、州税务账户、海关系统。经您同意登录一次，之后的点击和填写都由她完成。", "pt.s1":"经您批准后登录", "pt.s1s":"您只需点一下。密码始终保存在您的密码库中。", "pt.s2":"根据您的文件填好每一栏", "pt.s2s":"租约、公司登记和平面图，每个数值都标明出处。", "pt.s3":"提交、保存回执、持续跟进", "pt.s3s":"未经您同意，不会提交任何申请。", "pt.url":"市政许可网站", "pt.form":"餐饮设施图纸审查申请", "pt.sign":"Odelia 已经您批准登录", "pt.f1":"商户名称", "pt.f2":"门店地址", "pt.f3":"座位数", "pt.f4":"平面图", "pt.submit":"提交申请", "pt.t":"已提交，回执已保存。", "pt.ts":"我会在周四向县里跟进。", "pt.note":"示例流程，数据为示例。", "pt.s4":"记住您的回答", "pt.s4s":"告诉她一次房东信函先发给您，她会在每家门店都照此执行。", "jb.h":"给 Odelia 分配工作。", "jb.sub":"先从一个岗位开始，开的店越多，加的岗位越多。", "jb.1":"新店许可", "jb.1p":"为每家新店梳理全部许可，按顺序申报，并跟进各部门。", "jb.1c":"圣何塞：12 项已批 9 项", "jb.2":"续期", "jb.2p":"在每家门店的执照到期前完成续期。", "jb.2c":"卫生许可 21 天后到期", "jb.3":"海关与进口", "jb.3p":"每批货物的进口申报、保证金和预先通报。", "jb.3c":"第 14 批货物已清关", "jb.4":"招聘文书", "jb.4p":"工资税账户、劳动法公示和员工证书。", "jb.4c":"2 张食品从业证到期", "jb.5":"规则监测", "jb.5p":"关注每个市场，告诉您下一步该做什么。", "jb.5c":"跟踪 13 项变化", "jb.6":"您自定义的岗位", "jb.6p":"给 Odelia 演示一次您的做法，她会在每家门店都照此执行。", "jb.6c":"已记入您的工作手册", "in.gm":"游戏", "in.gmp":"公司与工资税登记、数字商品销售税、ESRB 年龄分级、儿童隐私与游戏内购规则。", "in.tkp":"公司登记、工资税与 SaaS 销售税、隐私声明、办公室许可。", "in.mfp":"空气与雨水排放许可、建筑与分区审批、职业安全记录。", "in.btp":"FDA 设施注册、产品备案、标签审核、销售税。", "in.hcp":"FDA 企业注册、器械列名、州执照、实验室证书。", "in.avp":"经销商执照与保证金、充电桩许可、电池运输登记。", "in.tk":"科技", "in.mf":"制造业", "in.bt":"美妆个护", "in.hc":"医疗与生命科学", "in.av":"汽车与新能源", "fr.cap":"每家门店每月 149 美元，由加盟商支付。总部免费查看全部门店。", "fr.h2":"一份协议，<br>覆盖每家门店。", "fr.sub2":"写入您的加盟协议。加盟商每家门店每月 149 美元，总部实时查看每家门店。", "fr.n1":"每家门店每月。每位加盟商为自己的门店付费。", "fr.n2":"总部实时查看全部门店，无需付费", "fr.n3":"套统一标准，写入您的加盟协议", "fr.t1":"已起草尔湾门店续期申请", "fr.t1s":"卫生许可，已发给加盟商审批", "fr.tot":"个门店", "fr.l1":"有效", "fr.l2":"即将到期", "fr.l3":"筹备中", "fr.a1":"下次续期 2027年3月", "fr.a2":"Odelia 已起草续期申请", "fr.a3":"Odelia 已提醒加盟商","in.h":"为每一个进入美国的品牌而建。","in.sub":"无论您开门店、办公室还是工厂，Odelia 都清楚您所在行业需要的每一项申报，逐个城市，逐批货物。","in.r":"餐饮","in.rp":"卫生许可、食品从业证书、排烟罩与虫害服务凭证、检查。","in.s":"零售","in.sp":"营业执照、招牌与使用许可、销售税登记、续期。","in.f":"家居家具","in.fp":"进口商登记、海关保证金、产品安全证书、阻燃要求和各州家具执照。","in.c":"消费品","in.cp":"进口商与 FDA 登记、产品证书、包装与标签规定。","in.w":"物流仓储","in.wp":"消防与仓储许可、危险品计划、货运与海关申报。","hero.h1":"认识 Odelia，<br><em>品牌进入美国的合规<br>智能代理。</em>", "hero.sub":"Odelia 梳理您在美国开业所需的每一项许可与登记，按各机构要求的顺序、经您确认后逐项申报，并持续更新。中英文均可。",
+ "xp.h":"我们的专家曾任职于：", "xp.all":"显示全部", "xp.less":"收起", "cs.plan":"查看计划", "cs.planx":"收起计划", "agy.n":"{n} 个机构", "agy.all":"查看{r}全部 {n} 个机构", "agy.less":"收起", "agy.h":"我们覆盖的市场，以及经手的每一个机构", "agy.tf":"代为申报", "agy.tp":"联合伙伴", "agy.tm":"持续监测", "agy.kf":"由快哉智能代理准备并提交", "agy.kp":"由智能代理准备，持牌报关行、律师或实验室提交", "agy.km":"智能代理持续跟踪规则，并提示每一项变化", "agy.note":"快哉不是政府机构，此处列出的机构也未为其背书。", "xp.ppl":"快哉顾问", "fr.h":"一份协议，覆盖每家门店。","fr.sub":"在加盟协议中将 Odelia 设为统一的合规系统。每位加盟商为自己的门店付费，总部实时查看每家门店的状态。","fr.k1":"全体系统一要求","fr.p1":"写入加盟协议，让每一位新老加盟商都执行同一标准。","fr.k2":"加盟商按门店付费","fr.p2":"每家门店每月 149 美元。总部查看全部门店无需额外付费。","fr.k3":"Odelia 完成具体工作","fr.p3":"她跟踪每一个日期，填写表格并提交申请。只有例外事项才需要专人介入。","fr.hq":"品牌总部","fr.sample":"示例门店","fr.o1":"加盟商：3 家门店","fr.o2":"加盟商：1 家门店","fr.o3":"加盟商：2 家门店","fr.o4":"筹备开业","fr.s1":"全部有效","fr.s2":"卫生许可 21 天后续期","fr.s3":"2 份员工证书到期","fr.s4":"12 项许可已获批 9 项", "fr.btn":"添加加盟商", "fr.c1":"门店位置", "fr.c2":"加盟商", "fr.c3":"门店数", "fr.c4":"状态", "fr.f1":"金牛餐饮集团", "fr.f2":"玉包有限公司", "fr.f3":"灯笼食品", "fr.s2b":"21 天后续期", "fr.s3b":"2 份证书到期", "fr.new":"新加盟商", "fr.h3":"把 Odelia<br>写进您的加盟协议", "fr.btn2":"添加成员", "fr.m1":"成员", "fr.m2":"职责", "fr.m3":"门店", "fr.role":"合规经理", "fr.locs":"全部 7 家门店", "fr.join":"加入中…", "fr.watch":"在岗", "in.sample":"示例", "pt.h":"那些让人头疼的政府网站，交给 Odelia。", "pt.sub":"市政许可网站、县卫生局系统、州税务账户、海关系统。经您同意登录一次，之后的点击和填写都由她完成。", "pt.s1":"经您批准后登录", "pt.s1s":"您只需点一下。密码始终保存在您的密码库中。", "pt.s2":"根据您的文件填好每一栏", "pt.s2s":"租约、公司登记和平面图，每个数值都标明出处。", "pt.s3":"提交、保存回执、持续跟进", "pt.s3s":"未经您同意，不会提交任何申请。", "pt.url":"市政许可网站", "pt.form":"餐饮设施图纸审查申请", "pt.sign":"Odelia 已经您批准登录", "pt.f1":"商户名称", "pt.f2":"门店地址", "pt.f3":"座位数", "pt.f4":"平面图", "pt.submit":"提交申请", "pt.t":"已提交，回执已保存。", "pt.ts":"我会在周四向县里跟进。", "pt.note":"示例流程，数据为示例。", "pt.s4":"记住您的回答", "pt.s4s":"告诉她一次房东信函先发给您，她会在每家门店都照此执行。", "jb.h":"给 Odelia 分配工作。", "jb.sub":"先从一个岗位开始，开的店越多，加的岗位越多。", "jb.1":"新店许可", "jb.1p":"为每家新店梳理全部许可，按顺序申报，并跟进各部门。", "jb.1c":"圣何塞：12 项已批 9 项", "jb.2":"续期", "jb.2p":"在每家门店的执照到期前完成续期。", "jb.2c":"卫生许可 21 天后到期", "jb.3":"海关与进口", "jb.3p":"每批货物的进口申报、保证金和预先通报。", "jb.3c":"第 14 批货物已清关", "jb.4":"招聘文书", "jb.4p":"工资税账户、劳动法公示和员工证书。", "jb.4c":"2 张食品从业证到期", "jb.5":"规则监测", "jb.5p":"关注每个市场，告诉您下一步该做什么。", "jb.5c":"跟踪 13 项变化", "jb.6":"您自定义的岗位", "jb.6p":"给 Odelia 演示一次您的做法，她会在每家门店都照此执行。", "jb.6c":"已记入您的工作手册", "in.gm":"游戏", "in.gmp":"公司与工资税登记、数字商品销售税、ESRB 年龄分级、儿童隐私与游戏内购规则。", "in.tkp":"公司登记、工资税与 SaaS 销售税、隐私声明、办公室许可。", "in.mfp":"空气与雨水排放许可、建筑与分区审批、职业安全记录。", "in.btp":"FDA 设施注册、产品备案、标签审核、销售税。", "in.hcp":"FDA 企业注册、器械列名、州执照、实验室证书。", "in.avp":"经销商执照与保证金、充电桩许可、电池运输登记。", "in.tk":"科技", "in.mf":"制造业", "in.bt":"美妆个护", "in.hc":"医疗与生命科学", "in.av":"汽车与新能源", "fr.cap":"每家门店每月 149 美元，由加盟商支付。总部免费查看全部门店。", "fr.h2":"一份协议，<br>覆盖每家门店。", "fr.sub2":"写入您的加盟协议。加盟商每家门店每月 149 美元，总部实时查看每家门店。", "fr.n1":"每家门店每月。每位加盟商为自己的门店付费。", "fr.n2":"总部实时查看全部门店，无需付费", "fr.n3":"套统一标准，写入您的加盟协议", "fr.t1":"已起草尔湾门店续期申请", "fr.t1s":"卫生许可，已发给加盟商审批", "fr.tot":"个门店", "fr.l1":"有效", "fr.l2":"即将到期", "fr.l3":"筹备中", "fr.a1":"下次续期 2027年3月", "fr.a2":"Odelia 已起草续期申请", "fr.a3":"Odelia 已提醒加盟商","in.h":"为每一个进入美国的品牌而建。","in.sub":"无论您开门店、办公室还是工厂，Odelia 都清楚您所在行业需要的每一项申报，逐个城市，逐批货物。","in.r":"餐饮","in.rp":"卫生许可、食品从业证书、排烟罩与虫害服务凭证、检查。","in.s":"零售","in.sp":"营业执照、招牌与使用许可、销售税登记、续期。","in.f":"家居家具","in.fp":"进口商登记、海关保证金、产品安全证书、阻燃要求和各州家具执照。","in.c":"消费品","in.cp":"进口商与 FDA 登记、产品证书、包装与标签规定。","in.w":"物流仓储","in.wp":"消防与仓储许可、危险品计划、货运与海关申报。","hero.h1":"认识 Odelia，<br><em>品牌进入美国的合规<br>智能代理。</em>",
  "fqr.t":"更习惯用微信？扫码添加快哉。", "wt.qr":"扫码在手机上打开快哉",
  "q.wc":"更习惯用微信？扫码添加快哉。",
  "mon.cnt2":"共 {n} 条", "mon.dl6":"未来 6 个月", "mon.d1":"1 天", "mon.dn":"{n} 天",
@@ -226,7 +226,7 @@ zh:{
   "ft.k":"产品","ft.h":"每一张执照，一处办妥。",
   "ft.sub":"执照、许可证、商标、EIN 和 ITIN：Odelia 用各机构自己的表格逐项填好。专利则由她列出每一步和每项费用，由发明人以本人名义提交。",
   "ft.1h":"今天要办的一件事","ft.1p":"打开首页，就能看到现在需要您处理的事，以及它的截止日期。",
-  "ft.2h":"机构的原表，已经填好","ft.2p":"Odelia 打开机构的官方表格，填入您已有的资料，只问还缺的内容。",
+  "ft.2h":"机构的原表，已经填好","ft.2p":"Odelia 打开机构的官方表格，填入您已有的资料，只问还缺的内容。","ft.2go":"免费填写您的",
   "ft.3h":"每一张执照和续期","ft.3p":"所有门店一张清单：谁在办，下一步是什么。",
   "ft.4h":"一份可以直接交出去的报告","ft.4p":"下载 PDF 或表格，交给房东、贷款方或总部。",
  "cm.1h":"每条要求，都有出处。",
@@ -251,7 +251,7 @@ zh:{
  "mbar.r":"完成您的计划（第 {n}/4 步）", "mbar.b":"获取计划", "mbar.rb":"继续",
  "map.h":"业务覆盖", "map.sub":"从圣保罗到内罗毕，再到吉隆坡，同一支团队为您办妥所有手续。选择一个市场，看看在当地开业需要哪些手续。", "map.us":"美国", "map.world":"全球", "map.s1":"个美国州", "map.s2":"个国家和地区", "map.desc":"快哉提供合规服务的市场地图", "map.pick":"选择市场", "map.prompt":"点击任意州或国家，开始规划在当地开店。", "map.go":"获取{m}免费开店计划", "map.t1":"覆盖最深", "map.t2":"全面覆盖", "map.t3":"覆盖扩展中", "map.t4":"已覆盖",
  "faq.h":"常见问题", "faq.talk":"直接与我们团队的人沟通，中英文均可。",
- "foot.pricing":"价格", "foot.guides":"执照指南", "foot.privacy":"隐私政策", "foot.terms":"服务条款", "foot.made":"美国设计", "foot.prefsrc":"在 Google 设为首选来源", "vz.nav":"签证", "vz.get":"办理签证", "vz.getd":"旅游或商务，覆盖全球每个国家和地区。付款后 Odelia 当场备好，无需注册。", "vz.pop":"热门", "vz.all":"全部目的地", "vz.vn":"越南", "vz.cn":"中国", "vz.in":"印度", "vz.tr":"土耳其", "vz.ph":"菲律宾", "vz.ke":"肯尼亚", "foot.cp":"快哉 © 2016–2026", "foot.official":"快哉官方网站", "foot.wechat":"微信",
+ "foot.pricing":"价格", "foot.guides":"执照指南", "foot.privacy":"隐私政策", "foot.terms":"服务条款", "foot.made":"美国设计", "foot.prefsrc":"在 Google 设为首选来源", "vz.nav":"签证", "vz.get":"办理签证", "vz.getd":"旅游或商务，覆盖全球每个国家和地区。付款后 Odelia 当场备好，无需注册。", "vz.tog":"我们能一起去哪？", "vz.togd":"加上朋友的护照，看看哪些地方大家都免签。", "vz.pop":"热门", "vz.all":"全部目的地", "vz.vn":"越南", "vz.cn":"中国", "vz.in":"印度", "vz.tr":"土耳其", "vz.ph":"菲律宾", "vz.ke":"肯尼亚", "foot.cp":"快哉 © 2016–2026", "foot.official":"快哉官方网站", "foot.wechat":"微信",
  "nav.cases":"示例方案",
  "st.phs":"城市或州",
  "cost.sub":"一张许可晚了，整个开业都得推迟；而在您等待的时候，规则还在变。",
@@ -274,16 +274,16 @@ Object.assign(T.zh, {"np.aria":"客户成果","np.1n":"5 个月","np.1s":"节省
 /* hero and before and after, from the Oct 17 redesign */
 Object.assign(T.en, {"dv.h1":"Enterprise security","dv.h2":"with fine-grained controls","dv.tc":"Trust Center","dv.b1":"SOC 2","dv.b1s":"Type I in progress","dv.b2":"ISO 27001","dv.b2s":"In progress","dv.b3":"SCIM","dv.b3s":"Rolling out","dv.b4s":"In progress","dv.b5s":"In progress","dv.b6s":"In progress","dv.l1":"Your filings and documents are always yours","dv.l2":"Nothing filed or paid without your approval","dv.l3":"Comprehensive audit logs","dv.l4":"Agency logins kept in an encrypted vault","dv.l5":"Two-step sign-in for your whole team","dv.l6":"Encrypted in transit and at rest"});
 Object.assign(T.zh, {"dv.h1":"企业级安全","dv.h2":"精细的权限控制","dv.tc":"信任中心","dv.b1":"SOC 2","dv.b1s":"Type I 审计进行中","dv.b2":"ISO 27001","dv.b2s":"进行中","dv.b3":"SCIM","dv.b3s":"即将上线","dv.b4s":"进行中","dv.b5s":"进行中","dv.b6s":"进行中","dv.l1":"您的申报和文件始终归您所有","dv.l2":"未经您批准，不申报、不付款","dv.l3":"完整的审计日志","dv.l4":"机构登录信息存放在加密保险库中","dv.l5":"全团队两步验证登录","dv.l6":"传输和存储全程加密"});
-Object.assign(T.en, {"price.det":"See details","price.detsub":"The math on waiting, how Placetta compares, and the rent calculator.","price.moresub":"Renewals outside the plan, and the free plan preview.","foot.about":"About","foot.gov":"For government","foot.visas":"Travel visas","foot.trip":"Flights and hotels"});
-Object.assign(T.zh, {"price.det":"查看详情","price.detsub":"等待的成本、与其他方式的对比，以及租金计算器。","price.moresub":"方案外的续期，以及免费的计划预览。","foot.about":"关于我们","foot.gov":"政务版","foot.visas":"旅行签证","foot.trip":"机票和酒店"});
-Object.assign(T.en, {"diff.src": "Sources: <a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">PermitPlace</a> (expediter, restaurant permits), BLS median pay for <a href=\"https://www.bls.gov/oes/current/oes111021.htm\" target=\"_blank\" rel=\"noopener\">operations managers</a> (May 2023), and <a href=\"https://www.bls.gov/ooh/legal/lawyers.htm\" target=\"_blank\" rel=\"noopener\">lawyers</a>, <a href=\"https://www.bls.gov/ooh/business-and-financial/compliance-officers.htm\" target=\"_blank\" rel=\"noopener\">compliance officers</a>, <a href=\"https://www.bls.gov/ooh/office-and-administrative-support/bookkeeping-accounting-and-auditing-clerks.htm\" target=\"_blank\" rel=\"noopener\">bookkeepers</a>, <a href=\"https://www.bls.gov/ooh/media-and-communication/interpreters-and-translators.htm\" target=\"_blank\" rel=\"noopener\">translators</a> and <a href=\"https://www.bls.gov/ooh/office-and-administrative-support/secretaries-and-administrative-assistants.htm\" target=\"_blank\" rel=\"noopener\">administrative assistants</a> (May 2025)", "diff.h": "Seven people on the clock, and still no permit", "diff.before": "Before", "diff.after": "After", "diff.2b": "7 → 1", "diff.2s": "Seven hires to pay and chase, down to one employee and Odelia", "diff.3b": "$500,000+", "diff.3s": "A year in salaries for six of them, before the expediter's fee", "diff.1b": "About 1 minute", "diff.1s": "From one line to a full plan", "diff.team": "One employee", "diff.with": "with", "hero.h1": "Your store is built.<br><em>Your permits aren't.</em>", "hero.note": "Three quick questions, under a minute. Nothing is filed or paid without your approval."});
-Object.assign(T.zh, {"diff.src": "来源：<a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">PermitPlace</a>（代办费，餐厅许可）、美国劳工统计局<a href=\"https://www.bls.gov/oes/current/oes111021.htm\" target=\"_blank\" rel=\"noopener\">运营经理</a>（2023 年 5 月），以及<a href=\"https://www.bls.gov/ooh/legal/lawyers.htm\" target=\"_blank\" rel=\"noopener\">律师</a>、<a href=\"https://www.bls.gov/ooh/business-and-financial/compliance-officers.htm\" target=\"_blank\" rel=\"noopener\">合规专员</a>、<a href=\"https://www.bls.gov/ooh/office-and-administrative-support/bookkeeping-accounting-and-auditing-clerks.htm\" target=\"_blank\" rel=\"noopener\">会计</a>、<a href=\"https://www.bls.gov/ooh/media-and-communication/interpreters-and-translators.htm\" target=\"_blank\" rel=\"noopener\">翻译</a>与<a href=\"https://www.bls.gov/ooh/office-and-administrative-support/secretaries-and-administrative-assistants.htm\" target=\"_blank\" rel=\"noopener\">行政助理</a>（2025 年 5 月）薪酬中位数", "diff.h": "请了七个人，执照还是没下来", "diff.before": "之前", "diff.after": "之后", "diff.2b": "7 → 1", "diff.2s": "要雇、要催的 7 个人，变成一名员工加 Odelia", "diff.3b": "50 万美元以上", "diff.3s": "其中六个人一年的薪酬，还不算许可代办费", "diff.1b": "约 1 分钟", "diff.1s": "从一句话到完整的开店计划", "diff.team": "一名员工", "diff.with": "携手", "hero.h1": "店装好了，<br><em>执照还没下来。</em>", "hero.note": "4 个简单问题，约一分钟。未经您批准，不提交、不付款。"});
+Object.assign(T.en, {"price.det":"See details","price.detsub":"The math on waiting, how Placetta compares, and the rent calculator.","price.moresub":"Renewals outside the plan, and the free plan preview.","foot.about":"About","foot.gov":"For government","foot.uni":"For universities","foot.np":"For nonprofits","cu.all":"Customer stories","cu.alld":"From one restaurant to 27 warehouses.","cu.gov":"Government","cu.govd":"Faster permits, from the team you have.","cu.uni":"Universities","cu.unid":"From class project to open for business.","cu.np":"Nonprofits","cu.npd":"You do the good. We do the paperwork.","cu.ent":"Enterprise","cu.entd":"The Permission Ontology, for programs across many locations.","foot.visas":"Travel visas","foot.trip":"Flights and hotels"});
+Object.assign(T.zh, {"price.det":"查看详情","price.detsub":"等待的成本、与其他方式的对比，以及租金计算器。","price.moresub":"方案外的续期，以及免费的计划预览。","foot.about":"关于我们","foot.gov":"政务版","foot.uni":"高校版","foot.np":"公益版","cu.all":"客户故事","cu.alld":"从一家餐厅，到 27 座仓库。","cu.gov":"政府机构","cu.govd":"同样的团队，更快批出许可。","cu.uni":"高校","cu.unid":"从课堂项目，到开门营业。","cu.np":"公益机构","cu.npd":"你们做好事，我们办手续。","cu.ent":"大型企业","cu.entd":"准入本体，面向多地点扩张的企业。","foot.visas":"旅行签证","foot.trip":"机票和酒店"});
+Object.assign(T.en, {"diff.src": "Sources: <a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">PermitPlace</a> (expediter, restaurant permits), BLS median pay for <a href=\"https://www.bls.gov/oes/current/oes111021.htm\" target=\"_blank\" rel=\"noopener\">operations managers</a> (May 2023), and <a href=\"https://www.bls.gov/ooh/legal/lawyers.htm\" target=\"_blank\" rel=\"noopener\">lawyers</a>, <a href=\"https://www.bls.gov/ooh/business-and-financial/compliance-officers.htm\" target=\"_blank\" rel=\"noopener\">compliance officers</a>, <a href=\"https://www.bls.gov/ooh/office-and-administrative-support/bookkeeping-accounting-and-auditing-clerks.htm\" target=\"_blank\" rel=\"noopener\">bookkeepers</a>, <a href=\"https://www.bls.gov/ooh/media-and-communication/interpreters-and-translators.htm\" target=\"_blank\" rel=\"noopener\">translators</a> and <a href=\"https://www.bls.gov/ooh/office-and-administrative-support/secretaries-and-administrative-assistants.htm\" target=\"_blank\" rel=\"noopener\">administrative assistants</a> (May 2025)", "diff.h": "Seven people on the clock, and still no permit", "diff.before": "Before", "diff.after": "After", "diff.2b": "7 → 1", "diff.2s": "Seven hires to pay and chase, down to one employee and Odelia", "diff.3b": "$500,000+", "diff.3s": "A year in salaries for six of them, before the expediter's fee", "diff.1b": "About 1 minute", "diff.1s": "From one line to a full plan", "diff.team": "One employee", "diff.with": "with", "hero.h1": "Your store is built.<br><em>Your permits aren't.</em>"});
+Object.assign(T.zh, {"diff.src": "来源：<a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">PermitPlace</a>（代办费，餐厅许可）、美国劳工统计局<a href=\"https://www.bls.gov/oes/current/oes111021.htm\" target=\"_blank\" rel=\"noopener\">运营经理</a>（2023 年 5 月），以及<a href=\"https://www.bls.gov/ooh/legal/lawyers.htm\" target=\"_blank\" rel=\"noopener\">律师</a>、<a href=\"https://www.bls.gov/ooh/business-and-financial/compliance-officers.htm\" target=\"_blank\" rel=\"noopener\">合规专员</a>、<a href=\"https://www.bls.gov/ooh/office-and-administrative-support/bookkeeping-accounting-and-auditing-clerks.htm\" target=\"_blank\" rel=\"noopener\">会计</a>、<a href=\"https://www.bls.gov/ooh/media-and-communication/interpreters-and-translators.htm\" target=\"_blank\" rel=\"noopener\">翻译</a>与<a href=\"https://www.bls.gov/ooh/office-and-administrative-support/secretaries-and-administrative-assistants.htm\" target=\"_blank\" rel=\"noopener\">行政助理</a>（2025 年 5 月）薪酬中位数", "diff.h": "请了七个人，执照还是没下来", "diff.before": "之前", "diff.after": "之后", "diff.2b": "7 → 1", "diff.2s": "要雇、要催的 7 个人，变成一名员工加 Odelia", "diff.3b": "50 万美元以上", "diff.3s": "其中六个人一年的薪酬，还不算许可代办费", "diff.1b": "约 1 分钟", "diff.1s": "从一句话到完整的开店计划", "diff.team": "一名员工", "diff.with": "携手", "hero.h1": "店装好了，<br><em>执照还没下来。</em>"});
 /* Oct 18 section pass: new strings for the sections changed that day */
 // the store plan month to month (founder, 2026-10-23): the pricing card's Yearly and Monthly choice
 Object.assign(T.en, {"price.int": "Billing", "price.yr": "Yearly", "price.mo": "Monthly", "price.mv": "$179", "price.mps": "Billed monthly, cancel anytime", "c96.c2y": "Billed yearly, plus $149 a license when approved", "c96.c2m": "$179 a store a month", "c96.c2ms": "Billed monthly, cancel anytime, plus $149 a license when approved"});
 Object.assign(T.zh, {"price.int": "计费方式", "price.yr": "按年", "price.mo": "按月", "price.mv": "179 美元", "price.mps": "按月计费，可随时取消", "c96.c2y": "按年计费，另加每项执照获批时 149 美元", "c96.c2m": "每家门店每月 179 美元", "c96.c2ms": "按月计费，可随时取消，另加每项执照获批时 149 美元"});
-Object.assign(T.en, {"map.ccnt": "{m}: {n} city and county permits and filings in our form library, plus the state's {s} and {f} federal.", "map.ccnt0": "{m}: its city and county forms are researched when you start a plan there.", "map.cnt": "{m}: {n} permits and filings in our form library, {s} state and {l} city and county, plus {f} federal.", "map.cnt0": "{m}: {f} federal filings in our form library. Its state and city forms are researched when you start a plan.", "map.tipn": "{n} state and local forms", "final.h": "<span class=\"l1\">Stop paying rent on an empty store.</span><span class=\"l2\">Hire Odelia.</span>", "wt.h": "Answer from the app your team already uses", "ch.aria": "Channels", "ch.wechat": "WeChat", "ch.slack": "Slack", "ch.lark": "Lark / 飞书", "ch.wa": "WhatsApp", "ch.im": "iMessage", "ch.mail": "Email", "ch.tel": "Phone", "ch.note": "Text Odelia on WhatsApp or iMessage, email her, call her, or add her to your team's Slack or Lark. Our team is on WeChat.", "ch.add": "Add us on WeChat", "ch.qr": "Scan with WeChat to add Placetta", "price.x": "Less than an expediter, for every store you open.", "price.xsub": "A permit expediter charges $2,000 to $7,500 to open one restaurant, before agency fees, in one city. On Placetta a typical restaurant opening is $3,339, each license charged when it's approved, and nothing for one turned down because of a mistake on our side.", "price.src": "Source: <a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">PermitPlace, permit expediter costs</a>", "price.lu": "per store a month", "price.lic": "Plus $149 for each new license, charged only when it's approved.", "price.inc": "Included", "price.i1": "Every license and renewal date tracked, with alerts", "price.i2": "Renewals Odelia files on her own, included", "price.i3": "Staff certificates and vendor proof for every store", "price.i4": "Rule-change alerts for your markets", "price.i5": "Your document vault, and Odelia for your whole team", "price.i6": "English and Chinese, for your whole team", "price.more": "More plans", "price.moresub": "Renewals outside the plan, and the free plan preview.", "fr.hqv": "Headquarters sees each store's status, never its documents.", "sec.trust": "Visit our Trust Center", "sec.soc": "In preparation. We have no SOC 2 report yet, and our Trust Center shows where each control stands.", "sec.det": "Details →", "mon.st": "Store affected", "mon.usd": "At stake", "mon.save": "You could save", "mon.smp": "Sample", "pt.f5": "Hours of operation", "pt.who": "Your answer, in WeChat", "pt.tr": "Translated from your answer in Chinese", "pt.rc": "Application received", "pt.rc1": "Confirmation no.", "pt.rc2": "Form", "pt.rc3": "Submitted", "pt.rc3v": "Oct 18, 2026, 10:42 AM", "pt.rcs": "Sample receipt, saved to your documents", "hw.more": "3 more, through the certificate of occupancy", "hw.mo": "January 2027", "ts.h": "Don't just take our word for it.", "in.h": "Every kind of store has its own permits.", "in.pm": "Permits", "app.ask": "Opening a tea house in San José. What do I need?"});
-Object.assign(T.zh, {"map.ccnt": "{m}：我们的表格库中有市县级许可与申报 {n} 项，另有州级 {s} 项和联邦 {f} 项。", "map.ccnt0": "{m}：在您开始计划时，我们会逐项调研当地市县的表格。", "map.cnt": "{m}：我们的表格库中有 {n} 项许可与申报，州级 {s} 项，市县级 {l} 项，另有联邦 {f} 项。", "map.cnt0": "{m}：表格库中有联邦 {f} 项。该州和城市的表格会在您开始计划时逐项调研。", "map.tipn": "州和地方表格 {n} 项", "final.h": "<span class=\"l1\">别再为空店付房租。</span><span class=\"l2\">让 Odelia 加入您的团队。</span>", "wt.h": "在团队常用的应用里直接回复", "ch.aria": "沟通渠道", "ch.wechat": "微信", "ch.slack": "Slack", "ch.lark": "飞书", "ch.wa": "WhatsApp", "ch.im": "iMessage", "ch.mail": "邮件", "ch.tel": "电话", "ch.note": "在 WhatsApp 或 iMessage 上给 Odelia 发消息、发邮件、打电话，或把她加入团队的 Slack 或飞书。我们的团队在微信上。", "ch.add": "添加我们的微信", "ch.qr": "用微信扫码添加快哉", "price.x": "每开一家店，都比代办公司更省。", "price.xsub": "许可代办公司办一家餐厅开业收费 2,000 至 7,500 美元，不含政府规费，且只做一个城市。在快哉，一次典型的餐厅开业为 3,339 美元，每项执照在获批时收费，因我们的失误被退回的不收费。", "price.src": "来源：<a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">PermitPlace，许可代办费用</a>", "price.lu": "每家门店每月", "price.lic": "每办一张新执照另收 149 美元，批准了才收费。", "price.inc": "包含", "price.i1": "跟踪每一项执照与续期日期，并提醒", "price.i2": "Odelia 自行提交的续期，全部包含", "price.i3": "每家门店的员工证书与供应商凭证", "price.i4": "您所在市场的规则变化提醒", "price.i5": "文件库，以及全团队可用的 Odelia", "price.i6": "中英文双语，全团队可用", "price.more": "更多方案", "price.moresub": "方案外的续期，以及免费的计划预览。", "fr.hqv": "总部能看到每家门店的进度，但看不到门店的文件。", "sec.trust": "查看信任中心", "sec.soc": "准备中。我们目前还没有 SOC 2 报告，信任中心列出了每项控制的进展。", "sec.det": "详情 →", "mon.st": "受影响门店", "mon.usd": "涉及金额", "mon.save": "可节省", "mon.smp": "示例", "pt.f5": "营业时间", "pt.who": "您在微信里的回答", "pt.tr": "根据您的中文回答译成英文", "pt.rc": "申请已受理", "pt.rc1": "受理编号", "pt.rc2": "表格", "pt.rc3": "提交时间", "pt.rc3v": "2026年10月18日 上午10:42", "pt.rcs": "示例回执，已存入您的文件", "hw.more": "还有 3 项，直到使用许可证", "hw.mo": "2027年1月", "ts.h": "别只听我们说。", "in.h": "每一种店，都有自己的一套许可。", "in.pm": "许可", "app.ask": "我要在圣何塞开一家茶饮店，需要办哪些手续？"});
+Object.assign(T.en, {"map.ccnt": "{m}: {n} city and county permits and filings in our form library, plus the state's {s} and {f} federal.", "map.ccnt0": "{m}: its city and county forms are researched when you start a plan there.", "map.cnt": "{m}: {n} permits and filings in our form library, {s} state and {l} city and county, plus {f} federal.", "map.cnt0": "{m}: {f} federal filings in our form library. Its state and city forms are researched when you start a plan.", "map.tipn": "{n} state and local forms", "final.h": "<span class=\"l1\">Stop paying rent on an empty store.</span><span class=\"l2\">Hire Odelia.</span>", "wt.h": "Answer from the app your team already uses", "ch.aria": "Channels", "ch.wechat": "WeChat", "ch.slack": "Slack", "ch.lark": "Lark / 飞书", "ch.wa": "WhatsApp", "ch.im": "iMessage", "ch.mail": "Email", "ch.tel": "Phone", "ch.note": "Text Odelia on WhatsApp or iMessage, email her, call her, or add her to your team's Slack or Lark. Our team is on WeChat.", "ch.add": "Add us on WeChat", "ch.qr": "Scan with WeChat to add Placetta", "price.x": "Less than an expediter, for every store you open.", "price.xsub": "A permit expediter charges $2,000 to $7,500 to open one restaurant, before agency fees, in one city. On Placetta a typical restaurant opening is $3,339, each license charged when it's approved, and nothing for one turned down because of a mistake on our side.", "price.src": "Source: <a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">PermitPlace, permit expediter costs</a>", "price.lu": "per store a month", "price.lic": "Plus $149 for each new license, charged when it's approved.", "price.nxh": "$149 a license now. $199 from February 1.", "price.nxp": "Get the store plan before then and your new licenses stay $149. On a restaurant's 9 licenses, that's $450 you keep.", "price.nxd": "days left", "price.nx1": "day left", "price.inc": "Included", "price.i1": "Every license and renewal date tracked, with alerts", "price.i2": "Renewals Odelia files on her own, included", "price.i3": "Staff certificates and vendor proof for every store", "price.i4": "Rule-change alerts for your markets", "price.i5": "Your document vault, and Odelia for your whole team", "price.i6": "English and Chinese, for your whole team", "price.more": "More plans", "price.moresub": "Renewals outside the plan, and the free plan preview.", "fr.hqv": "Headquarters sees each store's status, never its documents.", "sec.trust": "Visit our Trust Center", "sec.soc": "In preparation. We have no SOC 2 report yet, and our Trust Center shows where each control stands.", "sec.det": "Details →", "mon.st": "Store affected", "mon.usd": "At stake", "mon.save": "You could save", "mon.smp": "Sample", "pt.f5": "Hours of operation", "pt.who": "Your answer, in WeChat", "pt.tr": "Translated from your answer in Chinese", "pt.rc": "Application received", "pt.rc1": "Confirmation no.", "pt.rc2": "Form", "pt.rc3": "Submitted", "pt.rc3v": "Oct 18, 2026, 10:42 AM", "pt.rcs": "Sample receipt, saved to your documents", "hw.more": "3 more, through the certificate of occupancy", "hw.mo": "January 2027", "ts.h": "Don't just take our word for it.", "in.h": "Every kind of store has its own permits.", "in.pm": "Permits", "app.ask": "Opening a tea house in San José. What do I need?"});
+Object.assign(T.zh, {"map.ccnt": "{m}：我们的表格库中有市县级许可与申报 {n} 项，另有州级 {s} 项和联邦 {f} 项。", "map.ccnt0": "{m}：在您开始计划时，我们会逐项调研当地市县的表格。", "map.cnt": "{m}：我们的表格库中有 {n} 项许可与申报，州级 {s} 项，市县级 {l} 项，另有联邦 {f} 项。", "map.cnt0": "{m}：表格库中有联邦 {f} 项。该州和城市的表格会在您开始计划时逐项调研。", "map.tipn": "州和地方表格 {n} 项", "final.h": "<span class=\"l1\">别再为空店付房租。</span><span class=\"l2\">让 Odelia 加入您的团队。</span>", "wt.h": "在团队常用的应用里直接回复", "ch.aria": "沟通渠道", "ch.wechat": "微信", "ch.slack": "Slack", "ch.lark": "飞书", "ch.wa": "WhatsApp", "ch.im": "iMessage", "ch.mail": "邮件", "ch.tel": "电话", "ch.note": "在 WhatsApp 或 iMessage 上给 Odelia 发消息、发邮件、打电话，或把她加入团队的 Slack 或飞书。我们的团队在微信上。", "ch.add": "添加我们的微信", "ch.qr": "用微信扫码添加快哉", "price.x": "每开一家店，都比代办公司更省。", "price.xsub": "许可代办公司办一家餐厅开业收费 2,000 至 7,500 美元，不含政府规费，且只做一个城市。在快哉，一次典型的餐厅开业为 3,339 美元，每项执照在获批时收费，因我们的失误被退回的不收费。", "price.src": "来源：<a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">PermitPlace，许可代办费用</a>", "price.lu": "每家门店每月", "price.lic": "每办一张新执照另收 149 美元，批准了才收费。", "price.nxh": "每项执照现价 149 美元，2 月 1 日起 199 美元。", "price.nxp": "在此之前开通门店方案，您的新执照一直是 149 美元。一家餐厅要办 9 项，就省下 450 美元。", "price.nxd": "天后涨价", "price.nx1": "天后涨价", "price.inc": "包含", "price.i1": "跟踪每一项执照与续期日期，并提醒", "price.i2": "Odelia 自行提交的续期，全部包含", "price.i3": "每家门店的员工证书与供应商凭证", "price.i4": "您所在市场的规则变化提醒", "price.i5": "文件库，以及全团队可用的 Odelia", "price.i6": "中英文双语，全团队可用", "price.more": "更多方案", "price.moresub": "方案外的续期，以及免费的计划预览。", "fr.hqv": "总部能看到每家门店的进度，但看不到门店的文件。", "sec.trust": "查看信任中心", "sec.soc": "准备中。我们目前还没有 SOC 2 报告，信任中心列出了每项控制的进展。", "sec.det": "详情 →", "mon.st": "受影响门店", "mon.usd": "涉及金额", "mon.save": "可节省", "mon.smp": "示例", "pt.f5": "营业时间", "pt.who": "您在微信里的回答", "pt.tr": "根据您的中文回答译成英文", "pt.rc": "申请已受理", "pt.rc1": "受理编号", "pt.rc2": "表格", "pt.rc3": "提交时间", "pt.rc3v": "2026年10月18日 上午10:42", "pt.rcs": "示例回执，已存入您的文件", "hw.more": "还有 3 项，直到使用许可证", "hw.mo": "2027年1月", "ts.h": "别只听我们说。", "in.h": "每一种店，都有自己的一套许可。", "in.pm": "许可", "app.ask": "我要在圣何塞开一家茶饮店，需要办哪些手续？"});
 /* land95 (Oct 21): the trust and security sections, and the folds and tabs that shorten the page */
 Object.assign(T.en, {"sc.ip": "In place", "sc.in": "Each control here is marked as it stands today.", "sc.rp": "Report a security issue", "sc.ct": "Security contact", "sc.p1": "Encrypted in transit with TLS 1.2 or newer, and at rest", "sc.p2": "Saved agency logins kept in Supabase Vault, readable only by our server", "sc.p3": "Two-step sign-in for your team, and required for our staff before they open customer records", "sc.p4": "Card payments handled by Stripe; we never see full card numbers", "sc.p5": "Placetta doesn't use your content to train AI models, and doesn't sell it", "sc.p6": "Every sign-in recorded in the audit trail", "sc.p7": "SOC 2 Type I audit", "sc.p8": "Written confirmation from each AI provider that it keeps none of what we send", "sc.sh": "Where your data goes", "sc.s1": "Database, files and sign-in, in its US East region", "sc.s2": "Hosts placetta.com and the app", "sc.s3": "Plan payments", "sc.s4": "Sign-in links, reminders and filing updates by email", "sc.s5": "Claude AI models", "sc.s6": "Runs portal filing, in Oregon", "sc.sa": "All subprocessors, and the AI models used only when needed", "trust.in": "Licensed people step in wherever the law requires them."});
 Object.assign(T.zh, {"sc.ip": "已上线", "sc.in": "以下每项控制都按目前的实际进展标注。", "sc.rp": "报告安全问题", "sc.ct": "安全联系邮箱", "sc.p1": "传输中使用 TLS 1.2 或更高版本加密，存储时同样加密", "sc.p2": "保存的政府网站登录信息存放在 Supabase Vault 中，只有我们的服务器可以读取", "sc.p3": "您的团队可开启两步验证登录；我们的员工必须通过两步验证才能查看客户记录", "sc.p4": "银行卡付款由 Stripe 处理，我们看不到完整卡号", "sc.p5": "快哉不会用您的内容训练 AI 模型，也不会出售您的内容", "sc.p6": "每次登录都记入审计记录", "sc.p7": "SOC 2 Type I 审计", "sc.p8": "各 AI 服务商书面确认不保留我们发送的任何内容", "sc.sh": "您的数据交给谁处理", "sc.s1": "数据库、文件存储和登录，位于其美国东部区域", "sc.s2": "托管 placetta.com 和应用", "sc.s3": "套餐付款", "sc.s4": "通过邮件发送登录链接、提醒和申报进展", "sc.s5": "Claude AI 模型", "sc.s6": "运行政府网站申报，位于俄勒冈州", "sc.sa": "全部数据处理方，以及仅在需要时使用的 AI 模型", "trust.in": "凡是法律要求持牌专业人士办理的环节，都由他们负责。"});
@@ -308,13 +308,13 @@ Object.assign(T["en"], {"c96.you": "For your store in {city}", "c96.youv": "{n} 
 Object.assign(T["zh"], {"c96.you": "您在 {city} 的门店", "c96.youv": "{n} 项执照，快哉 {usd}", "c96.yous": "{a} 项每项 149 美元，{b} 项每项 999 美元，依据快哉为 {city} 一家餐厅制定的计划。机构规费按实际金额。", "c96.none": "免费计划预览会列出每一项执照并逐项报价", "c96.nones": "开始后，快哉会为 {city} 梳理完整计划，每项执照在您批准前显示价格。", "c96.outs": "{s} × 149 美元 × 12 个月，另加 {l} 项执照，每项 149 美元起", "c96.outc": "{s} 家门店 × 149 美元 × 12 个月。门店达 10 家及以上，新执照全部包含。", "c96.outx": "{s} × 149 美元 × 12 个月，另加 {a} 项执照每项 149 美元、{b} 项每项 999 美元", "c96.st1": "1 家门店", "c96.stn": "{n} 家门店", "c96.from": "{usd}起"});
 Object.assign(T.en, {"h95.t5": "Tracks rule changes"});
 /* Dec 2: "Check any fact yourself" (proof anyone can open) and the security contact */
-Object.assign(T.en, {"ck.h": "Check any fact yourself.", "ck.sub": "Every requirement Odelia states carries the sentence that says so and the page it came from. Here are three, from three countries. Open the source and read it.", "ck.a1": "Money transmitter, United States", "ck.a2": "Work visa, United Kingdom", "ck.a3": "Money service, Hong Kong", "ck.s1": "31 CFR 1022.380, eCFR", "ck.s2": "GOV.UK", "ck.s3": "Customs and Excise Department", "sx.note": "We don't have a SOC 2 report yet. Everyone who processes your information is listed in the <a href=\"/trust\">Trust Center</a>. Report a security issue to security@placetta.com."});
-Object.assign(T.zh, {"ck.h": "每项事实，您都可以自己核对。", "ck.sub": "Odelia 陈述的每项要求，都附有原文和出处页面。这里有三条，来自三个国家。打开出处读一读。", "ck.a1": "汇款业务，美国", "ck.a2": "工作签证，英国", "ck.a3": "金钱服务，香港", "ck.s1": "31 CFR 1022.380，eCFR", "ck.s2": "英国政府网 GOV.UK", "ck.s3": "香港海关", "sx.note": "我们目前还没有 SOC 2 报告。处理您资料的每一方都列在<a href=\"/trust\">信任中心</a>。发现安全问题，请发邮件至 security@placetta.com。"});
+Object.assign(T.en, {"ck.h": "Check any fact yourself.", "ck.sub": "Every requirement Odelia states carries the sentence that says so and the page it came from. Here are three, from three countries. Open the source and read it.", "ck.a1": "Money transmitter, United States", "ck.a2": "Work visa, United Kingdom", "ck.a3": "Money service, Hong Kong", "ck.s1": "31 CFR 1022.380, eCFR", "ck.s2": "GOV.UK", "ck.s3": "Customs and Excise Department", "sx.note": "Everyone who processes your information is listed in the <a href=\"/trust\">Trust Center</a>. Report a security issue to security@placetta.com."});
+Object.assign(T.zh, {"ck.h": "每项事实，您都可以自己核对。", "ck.sub": "Odelia 陈述的每项要求，都附有原文和出处页面。这里有三条，来自三个国家。打开出处读一读。", "ck.a1": "汇款业务，美国", "ck.a2": "工作签证，英国", "ck.a3": "金钱服务，香港", "ck.s1": "31 CFR 1022.380，eCFR", "ck.s2": "英国政府网 GOV.UK", "ck.s3": "香港海关", "sx.note": "处理您资料的每一方都列在<a href=\"/trust\">信任中心</a>。发现安全问题，请发邮件至 security@placetta.com。"});
 /* Dec 2: the security section (Grok Bot's three cards; only what the Trust Center already states) */
 Object.assign(T.en, {"sx.c3r5":"Roles for your team","sx.c3r5d":"Owner, admin, member, viewer"});
 Object.assign(T.zh, {"sx.c3r5":"团队角色","sx.c3r5d":"负责人、管理员、成员、只读"});
-Object.assign(T.en, {"sx.h": "Your name is on every filing.<br><em>So nothing leaves without it.</em>", "sx.sub": "A wrong fee or a missed date is a fine or a closed store. Odelia works inside limits you can see and check.", "sx.c1h": "Approval before it's filed", "sx.c1p": "Nothing is filed, paid or sent for your business without an owner's approval in the app.", "sx.c1t": "Waiting for you", "sx.c1r1": "File the plan check", "sx.c1r2": "Pay the sign permit fee", "sx.c1r3": "Text staff about their cards", "sx.c1w": "Needs your yes", "sx.c1d": "Approved by you", "sx.c1x": "Every action on the record", "sx.c1xs": "An audit trail you can export", "sx.c2h": "Every fact with its source", "sx.c2p": "Each requirement carries the sentence that states it and the page it was read on, re-read every night.", "sx.c2t": "Where this came from", "sx.c2from": "8 CFR 214.2, ecfr.gov", "sx.c2q": "\"A United States employer seeking to classify an alien as an H-1B, H-2A, H-2B, or H-3 temporary employee must file a petition\"", "sx.c2r1": "Older than 90 days", "sx.c2r1d": "No longer stated", "sx.c2x": "Not verified means she says so", "sx.c2xs": "Never a guess from memory", "sx.c3h": "Your information stays yours", "sx.c3p": "Encrypted in transit and at rest. Not used to train AI models, and never sold.", "sx.c3t": "Data controls", "sx.c3r1": "Encrypted in transit and at rest", "sx.c3r2": "Staff sign in with a second factor", "sx.c3r3": "Your content used to train AI", "sx.c3r4": "Odelia on a phone call", "sx.c3r4d": "Says she is an AI", "sx.on": "On", "sx.never": "Never", "sx.note": "We don't have a SOC 2 report yet. Everyone who processes your information is listed in the <a href=\"/trust\">Trust Center</a>. Report a security issue to security@placetta.com."});
-Object.assign(T.zh, {"sx.h": "每一份申请都署您的名。<br><em>所以没有您的同意，什么都不会发出。</em>", "sx.sub": "费用写错或错过日期，换来的是罚款或停业。Odelia 在您看得见、查得到的边界内工作。", "sx.c1h": "提交前先经您批准", "sx.c1p": "未经负责人在应用内批准，不会为您的企业提交、付款或发送任何内容。", "sx.c1t": "等待您处理", "sx.c1r1": "提交图纸审查", "sx.c1r2": "支付招牌许可费", "sx.c1r3": "给员工发证件提醒", "sx.c1w": "需要您同意", "sx.c1d": "您已批准", "sx.c1x": "每个操作都有记录", "sx.c1xs": "审计记录可导出", "sx.c2h": "每项事实都有出处", "sx.c2p": "每项要求都附有原文和读取它的页面，并且每晚重新核对。", "sx.c2t": "出处", "sx.c2from": "8 CFR 214.2，ecfr.gov", "sx.c2q": "“美国雇主如需将外籍人士归类为 H-1B、H-2A、H-2B 或 H-3 临时雇员，必须提交申请”（原文为英文）", "sx.c2r1": "超过 90 天未核对", "sx.c2r1d": "不再陈述", "sx.c2x": "没核实的，她会直说", "sx.c2xs": "绝不凭记忆猜测", "sx.c3h": "您的资料始终属于您", "sx.c3p": "传输和存储全程加密。不用于训练 AI 模型，也绝不出售。", "sx.c3t": "数据控制", "sx.c3r1": "传输和存储全程加密", "sx.c3r2": "员工登录需二次验证", "sx.c3r3": "用您的内容训练 AI", "sx.c3r4": "Odelia 打电话时", "sx.c3r4d": "会说明自己是 AI", "sx.on": "已开启", "sx.never": "绝不", "sx.note": "我们目前还没有 SOC 2 报告。处理您资料的每一方都列在<a href=\"/trust\">信任中心</a>。发现安全问题，请发邮件至 security@placetta.com。"});
+Object.assign(T.en, {"sx.h": "Your name is on every filing.<br><em>So nothing leaves without it.</em>", "sx.sub": "A wrong fee or a missed date is a fine or a closed store. Odelia works inside limits you can see and check.", "sx.c1h": "Approval before it's filed", "sx.c1p": "Nothing is filed, paid or sent for your business without an owner's approval in the app.", "sx.c1t": "Waiting for you", "sx.c1r1": "File the plan check", "sx.c1r2": "Pay the sign permit fee", "sx.c1r3": "Text staff about their cards", "sx.c1w": "Needs your yes", "sx.c1d": "Approved by you", "sx.c1x": "Every action on the record", "sx.c1xs": "An audit trail you can export", "sx.c2h": "Every fact with its source", "sx.c2p": "Each requirement carries the sentence that states it and the page it was read on, re-read every night.", "sx.c2t": "Where this came from", "sx.c2from": "8 CFR 214.2, ecfr.gov", "sx.c2q": "\"A United States employer seeking to classify an alien as an H-1B, H-2A, H-2B, or H-3 temporary employee must file a petition\"", "sx.c2r1": "Older than 90 days", "sx.c2r1d": "No longer stated", "sx.c2x": "Not verified means she says so", "sx.c2xs": "Never a guess from memory", "sx.c3h": "Your information stays yours", "sx.c3p": "Encrypted in transit and at rest. Not used to train AI models, and never sold.", "sx.c3t": "Data controls", "sx.c3r1": "Encrypted in transit and at rest", "sx.c3r2": "Staff sign in with a second factor", "sx.c3r3": "Your content used to train AI", "sx.c3r4": "Odelia on a phone call", "sx.c3r4d": "Says she is an AI", "sx.on": "On", "sx.never": "Never", "sx.note": "Everyone who processes your information is listed in the <a href=\"/trust\">Trust Center</a>. Report a security issue to security@placetta.com."});
+Object.assign(T.zh, {"sx.h": "每一份申请都署您的名。<br><em>所以没有您的同意，什么都不会发出。</em>", "sx.sub": "费用写错或错过日期，换来的是罚款或停业。Odelia 在您看得见、查得到的边界内工作。", "sx.c1h": "提交前先经您批准", "sx.c1p": "未经负责人在应用内批准，不会为您的企业提交、付款或发送任何内容。", "sx.c1t": "等待您处理", "sx.c1r1": "提交图纸审查", "sx.c1r2": "支付招牌许可费", "sx.c1r3": "给员工发证件提醒", "sx.c1w": "需要您同意", "sx.c1d": "您已批准", "sx.c1x": "每个操作都有记录", "sx.c1xs": "审计记录可导出", "sx.c2h": "每项事实都有出处", "sx.c2p": "每项要求都附有原文和读取它的页面，并且每晚重新核对。", "sx.c2t": "出处", "sx.c2from": "8 CFR 214.2，ecfr.gov", "sx.c2q": "“美国雇主如需将外籍人士归类为 H-1B、H-2A、H-2B 或 H-3 临时雇员，必须提交申请”（原文为英文）", "sx.c2r1": "超过 90 天未核对", "sx.c2r1d": "不再陈述", "sx.c2x": "没核实的，她会直说", "sx.c2xs": "绝不凭记忆猜测", "sx.c3h": "您的资料始终属于您", "sx.c3p": "传输和存储全程加密。不用于训练 AI 模型，也绝不出售。", "sx.c3t": "数据控制", "sx.c3r1": "传输和存储全程加密", "sx.c3r2": "员工登录需二次验证", "sx.c3r3": "用您的内容训练 AI", "sx.c3r4": "Odelia 打电话时", "sx.c3r4d": "会说明自己是 AI", "sx.on": "已开启", "sx.never": "绝不", "sx.note": "处理您资料的每一方都列在<a href=\"/trust\">信任中心</a>。发现安全问题，请发邮件至 security@placetta.com。"});
 /* Dec 2: visas, the licenses that take a specialist, and suppliers, as cards with the product in them */
 Object.assign(T.en, {"by.h": "More than permits.", "by.sub": "Visas for the people you hire, the licenses that take a specialist, and the suppliers you buy from. One rule for all of it: a fact comes with the sentence that states it, or Odelia says it isn't verified.", "by.c1h": "Visas for the people you hire", "by.c1p": "Work and visitor routes, each quoted from the government's own page. A country that isn't verified says so.", "by.c1t": "Work visa routes", "by.c1w": "Germany", "by.c1r1": "EU Blue Card (Germany)", "by.c1r1d": "bamf.de", "by.c1r2": "EU Blue Card (EU rule)", "by.c1r2d": "Directive 2021/1883", "by.c1r3": "Who may advise", "by.c1r3d": "Checked per country", "by.c1x": "Every route with its sentence", "by.c1xs": "Re-read at the source every night", "by.c2h": "Licenses that take a specialist", "by.c2p": "Money transmitter, FDA, alcohol, firearms: who needs it, and the rule that says so.", "by.c2t": "Do I need a money transmitter license?", "by.c2from": "31 CFR 1022.380, ecfr.gov", "by.c2q": "\"A money services business must be registered by filing such form as FinCEN may specify with FinCEN\"", "by.c2r1": "Each state's own license", "by.c2r1d": "Not verified yet", "by.c2x": "She says what she hasn't checked", "by.c2xs": "And never fills the gap from memory", "by.c3h": "Suppliers and buyers, in any country", "by.c3p": "A short list, each with the company's own website. Nothing is sent without your yes.", "by.c3t": "Paper cups, Vietnam", "by.sample": "Sample", "by.c3r1": "The company's own website", "by.c3r1d": "Opened", "by.c3r2": "Still trading", "by.c3r2d": "Not confirmed", "by.c3r3": "Minimum order", "by.c3r3d": "Not confirmed", "by.c3x": "First inquiry drafted", "by.c3xs": "Waiting for your approval"});
 Object.assign(T.zh, {"by.h": "不止于许可证。", "by.sub": "为您聘用的人办签证，办理需要专业人士的牌照，寻找您的供应商。只有一条规则：每项事实都附有出处原文，否则 Odelia 会说明尚未核实。", "by.c1h": "为您聘用的人办签证", "by.c1p": "工作签证与访问签证途径，每条都引自政府官方页面。尚未核实的国家会直接说明。", "by.c1t": "工作签证途径", "by.c1w": "德国", "by.c1r1": "欧盟蓝卡（德国）", "by.c1r1d": "bamf.de", "by.c1r2": "欧盟蓝卡（欧盟规则）", "by.c1r2d": "第 2021/1883 号指令", "by.c1r3": "谁可以提供咨询", "by.c1r3d": "逐国核查", "by.c1x": "每条途径都附原文", "by.c1xs": "每晚在出处重新核对", "by.c2h": "需要专业人士的牌照", "by.c2p": "汇款、FDA、酒类、枪支：谁需要办理，以及规定出自哪一条。", "by.c2t": "我需要汇款牌照吗？", "by.c2from": "31 CFR 1022.380，ecfr.gov", "by.c2q": "“货币服务企业须按 FinCEN 指定的表格向 FinCEN 注册”（原文为英文）", "by.c2r1": "各州自己的牌照", "by.c2r1d": "尚未核实", "by.c2x": "没查过的，她会直说", "by.c2xs": "绝不凭记忆填补空白", "by.c3h": "任意国家的供应商和买家", "by.c3p": "一份短名单，每家附其官网。未经您同意，不会发出任何内容。", "by.c3t": "纸杯，越南", "by.sample": "示例", "by.c3r1": "公司官网", "by.c3r1d": "已打开", "by.c3r2": "是否仍在经营", "by.c3r2d": "未确认", "by.c3r3": "最低起订量", "by.c3r3d": "未确认", "by.c3x": "已起草第一封询价信", "by.c3xs": "等待您的批准"});
@@ -324,17 +324,17 @@ Object.assign(T.zh, {"g95.all": "显示全部 {n} 项", "g95.less": "收起", "a
 /* ===== THE PAYOFF LINE (Oct 23). The founder's one line, and every place it shows: the desktop and phone subs under the
    headline, the pricing headline and the final call to action. To swap the line, change these eight strings and nothing
    else; the crawler copy (npm run seo) picks them up from here. */
-Object.assign(T.en, {"hero.sub": "Placetta's AI agent, Odelia, gets every federal, state and city license you need to open in a new market, so you start making money sooner.", "hero.subm": "Odelia gets every license you need, so you start making money sooner.", "c96.h": "Start making money sooner. <em>For less than an expediter.</em>", "final.h": "<span class=\"l1\">Start making money sooner.</span><span class=\"l2\">Hire Odelia.</span>"});
-Object.assign(T.zh, {"hero.sub": "品牌出海，第一家海外门店往往卡在执照上。快哉的 AI 助手 Odelia 用中文为您办好联邦、州和城市的每一项执照，让您更快开始赚钱。", "hero.subm": "出海开店，Odelia 用中文办好每一项执照，让您更快开始赚钱。", "c96.h": "更快开始赚钱。<em>花得比找代办公司还少。</em>", "final.h": "<span class=\"l1\">更快开始赚钱。</span><span class=\"l2\">让 Odelia 加入您的团队。</span>"});
+Object.assign(T.en, { "hero.subm": "Odelia gets every license you need, so you start making money sooner.", "c96.h": "Start making money sooner. <em>For less than an expediter.</em>", "final.h": "<span class=\"l1\">Start making money sooner.</span><span class=\"l2\">Hire Odelia.</span>"});
+Object.assign(T.zh, { "hero.subm": "出海开店，Odelia 用中文办好每一项执照，让您更快开始赚钱。", "c96.h": "更快开始赚钱。<em>花得比找代办公司还少。</em>", "final.h": "<span class=\"l1\">更快开始赚钱。</span><span class=\"l2\">让 Odelia 加入您的团队。</span>"});
 /* land97 (Oct 24): the sample workspace from the hero, the folds, the trust strip, and the store plan month to month in every price line */
 Object.assign(T.en, {"htrust": "Trusted by 31,000+ companies since 2016"});
 Object.assign(T.zh, {"htrust": "自 2016 年起，31,000 多家企业的信赖之选"});
-Object.assign(T.en, {"hero.see": "See it working, no signup", "cs97.h": "Case studies and example plans", "cs97.sub": "What we mapped for real openings, and five tea houses' plans, step by step.", "xp96.h": "Our experts previously worked at", "xp96.sub": "Advisors who worked at the U.S. FDA, U.S. Customs, Harvard, MIT and more.", "calc97.h": "Your numbers: a typical opening, and what sooner is worth", "calc97.sub": "A typical restaurant opening, priced line by line, and a calculator for your rent.", "m97.aria": "More about Placetta",
+Object.assign(T.en, { "cs97.h": "Case studies and example plans", "cs97.sub": "What we mapped for real openings, and five tea houses' plans, step by step.", "xp96.h": "Our experts previously worked at", "xp96.sub": "Advisors who worked at the U.S. FDA, U.S. Customs, Harvard, MIT and more.", "calc97.h": "Your numbers: a typical opening, and what sooner is worth", "calc97.sub": "A typical restaurant opening, priced line by line, and a calculator for your rent.", "m97.aria": "More about Placetta",
   "tr97.tc": "Trust Center: security, AI, subprocessors and your rights", "tr97.encs": "Encrypted in transit and at rest. Your filings and documents are always yours.", "tr97.acc": "Two-step sign-in and audit logs", "tr97.accs": "For your whole team, with every action on the record.", "tr97.soc": "Your data, your rights", "tr97.socs": "What we keep, who processes it, and how to export or delete it, on our Trust Center.",
   "tr97.legal": "Placetta is not a law firm or a government agency. <a href=\"/trust\">Trust Center</a>, <a href=\"privacy.html\" data-legal=\"privacy.html\">Privacy</a>, <a href=\"terms.html\" data-legal=\"terms.html\">Terms</a>.",
   "st.note": "$149 a store a month billed yearly, or $179 month to month, cancel anytime. New licenses $149, charged when approved. Turned down because of a mistake on our side, you pay nothing. Your plan preview is free.",
   "price.sub": "$149 a store a month on the store plan, billed yearly, or $179 month to month. Each new license $149 when it's approved, or $999 for a liquor license, building plan review or an import permit. If one is turned down because of a mistake on our side, you pay nothing. Each franchisee pays for its own stores."});
-Object.assign(T.zh, {"hero.see": "免注册，看看实际效果", "cs97.h": "客户案例与示例方案", "cs97.sub": "我们为真实开店梳理的计划，以及五家茶企的示例方案，逐步呈现。", "xp96.h": "我们的专家曾任职于", "xp96.sub": "顾问曾任职于美国食品药品监督管理局、美国海关、哈佛、麻省理工等机构。", "calc97.h": "算一算：典型开店费用，以及早开业值多少", "calc97.sub": "一家典型餐厅开业的逐项价格，以及按您房租计算的工具。", "m97.aria": "更多关于快哉",
+Object.assign(T.zh, { "cs97.h": "客户案例与示例方案", "cs97.sub": "我们为真实开店梳理的计划，以及五家茶企的示例方案，逐步呈现。", "xp96.h": "我们的专家曾任职于", "xp96.sub": "顾问曾任职于美国食品药品监督管理局、美国海关、哈佛、麻省理工等机构。", "calc97.h": "算一算：典型开店费用，以及早开业值多少", "calc97.sub": "一家典型餐厅开业的逐项价格，以及按您房租计算的工具。", "m97.aria": "更多关于快哉",
   "tr97.tc": "信任中心：安全、AI、数据处理方与您的权利", "tr97.encs": "传输和存储全程加密。您的申报和文件始终归您所有。", "tr97.acc": "两步验证登录与审计日志", "tr97.accs": "适用于全团队，每一步操作都有记录。", "tr97.soc": "您的数据，您的权利", "tr97.socs": "我们保存什么、由谁处理、如何导出或删除，都写在信任中心。",
   "tr97.legal": "快哉不是律师事务所，也不是政府机构。<a href=\"/trust\">信任中心</a>、<a href=\"privacy.html\" data-legal=\"privacy.html\">隐私政策</a>、<a href=\"terms.html\" data-legal=\"terms.html\">服务条款</a>。",
   "st.note": "门店方案每家门店每月 149 美元（按年计费），或按月 179 美元，可随时取消。新执照每项 149 美元，获批时收取；如因我们的失误被退回，您无需付费。计划预览免费。",
@@ -351,17 +351,17 @@ Object.assign(T.zh, {"c99.a3": "律师事务所", "c99.a3s": "按小时计费", 
 Object.assign(T.en, {"vs.1": "Mapped 8 licenses and permits", "vs.2": "Prepared the health permit packet", "vs.3": "Waiting for your approval", "vs.3d": "You approved it", "vs.4": "Filed with Santa Clara County DEH", "vs.okd": "Approved"});
 Object.assign(T.zh, {"vs.1": "梳理出 8 项执照和许可", "vs.2": "备好卫生许可申请材料", "vs.3": "等待您批准", "vs.3d": "您已批准", "vs.4": "已提交至圣克拉拉县环境卫生局", "vs.okd": "已批准"});
 /* land98: the hero's live count and the pay-and-safety band under the price table */
-Object.assign(T.en, {"hc.hit": "A restaurant in {city} needs <b>{n} licenses and permits</b>. Your free plan lists every one, with agencies, fees and timelines.",
+Object.assign(T.en, {
   "pb.h": "What you pay", "pb.p1": "$149 a store a month", "pb.p1s": "Billed yearly, or $179 month to month, cancel anytime.", "pb.p2": "$149 a license, charged when it's approved", "pb.p2s": "$999 for a liquor license, building plan review or an import permit. Turned down because of a mistake on our side, you pay nothing.", "pb.p3": "No credits, no usage meter", "pb.p3s": "Agency fees are paid at cost, by you, directly to each agency.",
   "pb.sh": "Never without you", "pb.s1": "Odelia never signs, attests, pays or submits without your approval", "pb.s1s": "You see each application first. Nothing is filed until you say so.", "pb.s2": "Odelia always says she's an AI agent", "pb.s2s": "Every time she calls an agency for you.", "pb.s3": "Every action on the record", "pb.s3s": "An append-only audit trail you can export as CSV.",
   "tr97.accs": "For your whole team, with every action on the record, exportable as CSV."});
-Object.assign(T.zh, {"hc.hit": "在 {city} 开一家餐厅，需要办理 <b>{n} 项执照和许可</b>。免费计划逐项列出，附办理机构、规费和时间。",
-  "pb.h": "您要付的费用", "pb.p1": "每家门店每月 149 美元", "pb.p1s": "按年计费，或按月 179 美元，可随时取消。", "pb.p2": "每项执照 149 美元，获批时才收取", "pb.p2s": "酒类执照、建筑图纸审查或进口许可每项 999 美元。如因我们的失误被退回，您无需付费。", "pb.p3": "没有点数，不按用量计费", "pb.p3s": "政府规费按实际金额，由您直接支付给各机构。",
+Object.assign(T.zh, {
+  "pb.h": "您要付的费用", "pb.p1": "每家门店每月 <span class=\"keep\">149 美元</span>", "pb.p1s": "按年计费，或按月 179 美元，可随时取消。", "pb.p2": "每项执照 149 美元，获批时才收取", "pb.p2s": "酒类执照、建筑图纸审查或进口许可每项 999 美元。如因我们的失误被退回，您无需付费。", "pb.p3": "没有点数，不按用量计费", "pb.p3s": "政府规费按实际金额，由您直接支付给各机构。",
   "pb.sh": "每一步都经过您", "pb.s1": "未经您批准，Odelia 绝不签署、声明、付款或提交", "pb.s1s": "每份申请先给您过目，您确认后才提交。", "pb.s2": "Odelia 始终表明自己是 AI 助手", "pb.s2s": "她每次替您致电机构时都会说明。", "pb.s3": "每个操作都有记录", "pb.s3s": "只增不改的审计记录，可导出为 CSV。",
   "tr97.accs": "适用于整个团队，每个操作都有记录，可导出为 CSV。"});
 /* land9 (Oct 29): the home page keeps the hero, proof, how it works, price, FAQ and the last call; the rest is on /more.html, one quiet row of links away */
 Object.assign(T.en, {"more.title": "More about Placetta: case studies, coverage and plans", "more.h": "More about Placetta", "more.sub": "Case studies, the numbers, where we work and the people behind Odelia.", "lk.aria": "More about Placetta", "lk.why": "Why we exist", "lk.studies": "Case studies", "lk.numbers": "Your numbers", "lk.plans": "More plans", "lk.trust": "Trust and security", "lk.cost": "Permits and your opening date", "lk.industries": "Permits by industry", "lk.apps": "Apps Odelia works in", "lk.where": "Where we work", "lk.cn": "Teams in China and the US", "lk.experts": "Our experts", "trl.tc": "Trust Center", "trl.vault": "Logins in an encrypted vault"});
-Object.assign(T.zh, {"more.title": "快哉：客户案例、覆盖范围与方案", "more.h": "更多关于快哉", "more.sub": "客户案例、费用测算、服务范围，以及 Odelia 背后的团队。", "lk.aria": "更多关于快哉", "lk.why": "我们为何存在", "lk.studies": "客户案例", "lk.numbers": "费用测算", "lk.plans": "更多方案", "lk.trust": "信任与安全", "lk.cost": "许可与开业日期", "lk.industries": "各行业许可", "lk.apps": "Odelia 支持的应用", "lk.where": "服务范围", "lk.cn": "中美两地团队", "lk.experts": "我们的专家", "trl.tc": "信任中心", "trl.vault": "登录信息加密保管"});
+Object.assign(T.zh, {"more.title": "快哉：客户案例、覆盖范围与方案", "more.h": "更多关于快哉", "more.sub": "客户案例、费用测算、服务范围，以及 Odelia 背后的团队。", "lk.aria": "更多关于快哉", "lk.why": "我们为何存在", "lk.studies": "案例研究", "lk.numbers": "费用测算", "lk.plans": "更多方案", "lk.trust": "信任与安全", "lk.cost": "许可与开业日期", "lk.industries": "各行业许可", "lk.apps": "Odelia 支持的应用", "lk.where": "服务范围", "lk.cn": "中美两地团队", "lk.experts": "我们的专家", "trl.tc": "信任中心", "trl.vault": "登录信息加密保管"});
 /* copy each PROOF flag unlocks; while a flag is false, T above holds the safe wording */
 
 /* furniture variant: placetta.com/furniture or ?for=furniture */
@@ -371,9 +371,9 @@ if (VARIANT === "furniture") {
   document.title = "Placetta for furniture brands";
   whenLoaded(() => { const b = document.querySelector('.inb[data-k="10"]'); if (b) b.click(); scrollTo(0, 0); });
   const fuT = () => {
-  Object.assign(T["en"], {"hero.h1":"Your showroom is built.<br><em>Your licenses aren't.</em>", "hero.sub":"Every month without them is rent on an empty showroom. Odelia handles the furniture licenses, safety rules and import filings for every showroom, warehouse and new market, in English or Chinese.", "brands.l":"Built for brands like", "st.ph":"Where are you opening? e.g. a showroom in Los Angeles",
+  Object.assign(T["en"], {"hero.h1":"Your showroom is built.<br><em>Your licenses aren't.</em>", "brands.l":"Built for brands like", "st.ph":"Where are you opening? e.g. a showroom in Los Angeles",
     "fu.h":"What a furniture brand files to sell in a new market.", "fu.sub":"From the first container to the hundredth showroom, every filing comes from the agency's own rules. Odelia maps them for your markets, files with your approval and renews them before they lapse.", "fu.c1":"Importing into the US", "fu.c1a":"Lacey Act declaration", "fu.c1as":"A plant and plant product declaration (PPQ Form 505) for wood products, filed by the importer.", "fu.c1b":"Formaldehyde rules for composite wood", "fu.c1bs":"TSCA import certification, and a TSCA Title VI compliance label on finished goods with the fabricator's name and production date.", "fu.c1c":"Tip-over standard", "fu.c1cs":"Dressers, chests and armoires must pass three stability tests, ship with an anti-tip device and carry a certificate of compliance (16 CFR part 1261).", "fu.c2":"Selling in each state", "fu.c2a":"California furniture license", "fu.c2as":"A state license before you operate as a retailer, importer, wholesaler or manufacturer of upholstered furniture.", "fu.c2b":"Sales tax and business registration", "fu.c2bs":"Registration in each state where you open, sell or store inventory, with returns and renewals on a calendar.", "fu.c3":"Showrooms and warehouses", "fu.c3a":"Every showroom", "fu.c3as":"Business license, certificate of occupancy and sign permits, in the order the city issues them.", "fu.c3b":"Every warehouse", "fu.c3bs":"Fire and storage permits, and the inspections that keep them current.", "fu.c4":"Expanding overseas", "fu.c4a":"EU Deforestation Regulation", "fu.c4as":"Due diligence for wood products placed on the EU market, applying to large companies from 30 December 2026.", "fu.c4b":"EU General Product Safety Regulation", "fu.c4bs":"Products from outside the EU need a responsible economic operator in the EU.", "fu.c5":"Customs and tariffs", "fu.c5a":"Importer of record and bond", "fu.c5as":"A single-entry or continuous customs bond, and from January 5, 2027 a foreign importer of record must be CTPAT validated or use a CTPAT validated broker.", "fu.c5b":"Section 301 and 232 tariffs", "fu.c5bs":"Most Chinese-origin furniture pays an added Section 301 duty. Upholstered wooden furniture, kitchen cabinets and vanities pay Section 232 tariffs, set to rise on January 1, 2027.", "fu.c5c":"Antidumping order on bedroom furniture", "fu.c5cs":"Wooden beds, nightstands, dressers and armoires from China fall under order A-570-890, with a cash deposit at entry.", "fu.c5d":"Forced labor proof", "fu.c5ds":"Goods made in Xinjiang or by entities on the UFLPA list are presumed barred, so every input needs a traceable supply chain.", "fu.c6":"California product rules", "fu.c6a":"CARB formaldehyde", "fu.c6as":"Composite wood meets California's formaldehyde limits through a third-party certifier, with a label on finished goods.", "fu.c6b":"Proposition 65", "fu.c6bs":"Warnings for listed chemicals on products sold in California. From January 1, 2028 the short-form warning names a chemical.", "fu.c6c":"TB 117-2013", "fu.c6cs":"Upholstered furniture meets the smolder standard and carries a label saying whether it contains added flame retardants.", "fu.c7":"Building a US plant", "fu.c7a":"Air permits for finishing lines", "fu.c7as":"A state permit before spray booths and finishing lines go in, and EPA's wood furniture rule (40 CFR 63 subpart JJ) for major sources.", "fu.c7b":"Stormwater and worker safety", "fu.c7bs":"Industrial stormwater coverage, and OSHA's wood dust and combustible dust rules.", "fu.c7c":"Zoning, building and fire", "fu.c7cs":"Zoning approval, building permits, fire inspections and the certificate of occupancy, in the order the county issues them.", "fu.c8":"Buying US land", "fu.c8a":"CFIUS review", "fu.c8as":"A foreign buyer's purchase or lease of land near a listed military installation can come under federal review.", "fu.c8b":"State land laws", "fu.c8bs":"Florida bars companies based in China from owning most real property, and Texas restricts buyers tied to designated countries. Other states limit farmland and sites near military bases.", "fu.note":"Agencies change their rules. Odelia re-reads each official source before she files. Tariff rates depend on each product's HTS code and origin."});
-  Object.assign(T["zh"], {"hero.h1":"展厅已经建好，<br><em>执照还没有。</em>", "hero.sub":"没有执照的每个月，都是在为空展厅付租金。Odelia 为您的每个展厅、仓库和新市场办理家具执照、安全规定和进口申报，中英文均可。", "brands.l":"适用于这些品牌", "st.ph":"您在哪里开店？例如洛杉矶的展厅",
+  Object.assign(T["zh"], {"hero.h1":"展厅已经建好，<br><em>执照还没有。</em>", "brands.l":"适用于这些品牌", "st.ph":"您在哪里开店？例如洛杉矶的展厅",
     "fu.h":"家具品牌进入新市场需要申报什么。", "fu.sub":"从第一个货柜到第一百个展厅，每项申报都依据主管机构自己的规定。Odelia 为您的市场逐项梳理，经您批准后提交，并在到期前续办。", "fu.c1":"进口到美国", "fu.c1a":"《雷斯法案》申报", "fu.c1as":"木制品须由进口商提交植物及植物产品申报（PPQ 505 表）。", "fu.c1b":"复合木材甲醛规定", "fu.c1bs":"TSCA 进口证明；含复合木材的成品须贴 TSCA Title VI 合规标签，注明制造商名称和生产年月。", "fu.c1c":"防倾倒标准", "fu.c1cs":"斗柜、五斗柜和衣柜须通过三项稳定性测试，随附防倾倒装置，并出具合规证书（16 CFR 第 1261 部分）。", "fu.c2":"在各州销售", "fu.c2a":"加州家具执照", "fu.c2as":"在加州以软体家具零售商、进口商、批发商或制造商身份经营前，须取得州执照。", "fu.c2b":"销售税与营业登记", "fu.c2bs":"在开店、销售或存放库存的每个州完成登记，报税和续期按日历进行。", "fu.c3":"展厅与仓库", "fu.c3a":"每个展厅", "fu.c3as":"营业执照、使用许可证和招牌许可，按城市的审批顺序办理。", "fu.c3b":"每个仓库", "fu.c3bs":"消防和仓储许可，以及保持有效所需的检查。", "fu.c4":"拓展海外", "fu.c4a":"欧盟《零毁林法规》", "fu.c4as":"在欧盟市场投放木制品须开展尽职调查，大型企业自 2026 年 12 月 30 日起适用。", "fu.c4b":"欧盟《通用产品安全法规》", "fu.c4bs":"欧盟以外的产品须在欧盟境内指定负责的经济经营者。", "fu.c5":"清关与关税", "fu.c5a":"进口商与海关保证金", "fu.c5as":"单次或连续海关保证金；自 2027 年 1 月 5 日起，境外进口商须通过 CTPAT 验证，或委托通过 CTPAT 验证的报关行。", "fu.c5b":"301 与 232 关税", "fu.c5bs":"多数中国原产家具须加征 301 关税。木制软体家具、橱柜和浴室柜须缴纳 232 关税，并定于 2027 年 1 月 1 日上调。", "fu.c5c":"卧室家具反倾销令", "fu.c5cs":"中国产木制床、床头柜、斗柜和衣柜受 A-570-890 号反倾销令约束，入境时须缴纳现金保证金。", "fu.c5d":"强迫劳动举证", "fu.c5ds":"在新疆生产或由 UFLPA 清单实体生产的货物被推定禁止入境，因此每种原料都须有可追溯的供应链。", "fu.c6":"加州产品规定", "fu.c6a":"CARB 甲醛规定", "fu.c6as":"复合木材须经第三方认证机构认证符合加州甲醛限值，成品须贴标签。", "fu.c6b":"65 号提案", "fu.c6bs":"在加州销售的产品须就所列化学物质作出警示。自 2028 年 1 月 1 日起，简短警示须写明化学物质名称。", "fu.c6c":"TB 117-2013", "fu.c6cs":"软体家具须符合阴燃标准，并贴标签注明是否添加阻燃剂。", "fu.c7":"在美国建厂", "fu.c7a":"涂装线空气许可", "fu.c7as":"安装喷漆房和涂装线前须取得州许可；主要排放源还须符合 EPA 木制家具规定（40 CFR 63 JJ 子部分）。", "fu.c7b":"雨水排放与职业安全", "fu.c7bs":"工业雨水排放许可，以及 OSHA 的木粉尘和可燃粉尘规定。", "fu.c7c":"分区、建筑与消防", "fu.c7cs":"分区审批、建筑许可、消防检查和使用许可证，按县里的审批顺序办理。", "fu.c8":"在美国购地", "fu.c8a":"CFIUS 审查", "fu.c8as":"外国买方在所列军事设施附近购买或租赁土地，可能须接受联邦审查。", "fu.c8b":"各州土地法", "fu.c8bs":"佛罗里达州禁止总部在中国的公司拥有大部分不动产，德州限制与指定国家相关的买方。其他州限制农地及军事基地附近的场地。", "fu.note":"主管机构会修改规定。Odelia 每次提交前都会重新核对官方来源。关税税率取决于每种产品的 HTS 编码和原产地。"});
   };
   fuT();
@@ -449,7 +449,7 @@ const FAQ = [
  [["Is this legal advice?","这是法律意见吗？"],["No. Placetta is software and a managed service. Where a step requires a licensed attorney, we introduce an independent attorney you engage directly. Placetta takes no referral fee.","不是。快哉是软件和托管服务。如某一步骤需要持牌律师，我们会为您介绍独立执业的律师，由您直接聘请。快哉不收取介绍费。"]],
  [["Which markets do you cover?","覆盖哪些市场？"],["All 50 US states and 180+ countries. Tell us your target city and we'll map every license, permit and registration it requires.","美国全部 50 个州，以及全球 180 多个国家和地区。告诉我们您的目标城市，我们会列出当地所需的全部执照、许可和登记。"]],
  [["How fast can you open my location?", "多快能让我的门店开业？"],["It depends on the jurisdiction and your build-out. Your free plan preview includes a projected timeline before you commit. Timelines are estimates, not a promise.", "取决于所在辖区和装修工程。您的免费计划预览会在您决定前给出预计时间表。时间均为预估，并非承诺。"]],
- [["Can my team in China work in Chinese?","我在中国的团队可以用中文协作吗？"],["Yes. Your plan, dashboard and updates are in English and Chinese, so your team in Shanghai or Shenzhen sees the same plan as your team in New York. We also flag US-specific risks early, like state limits on foreign-owned leases.","可以。您的计划、看板和每次更新都支持中英文，上海或深圳的团队与纽约团队看到的是同一份计划。我们还会尽早提示美国特有的风险，例如部分州对外资企业租赁的限制。"]]
+ [["Can my team at home work in its own language?","我在中国的团队可以用中文协作吗？"],["Yes. Placetta reads in 36 languages, so your team at home sees the same plan as your team in New York. We also flag US-specific risks early, like state limits on foreign-owned leases.","可以。您的计划、看板和每次更新都支持中英文，上海或深圳的团队与纽约团队看到的是同一份计划。我们还会尽早提示美国特有的风险，例如部分州对外资企业租赁的限制。"]]
 ];
 const CHECK = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.6" stroke="#0F1B33" stroke-width="1.2"/><path d="M6.3 9.1l1.9 1.9 3.6-4" stroke="#0F1B33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -480,7 +480,7 @@ function track(event, data){ window.dataLayer.push(Object.assign({event, lang, t
   try { sid = localStorage.getItem("placetta-vid"); if (!sid) { sid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/[^a-z0-9-]/gi, "").slice(0, 36); localStorage.setItem("placetta-vid", sid); } } catch(e){ return; }
   function who(){ try { var s = JSON.parse(localStorage.getItem("sb-esquxzcfsylffuijvzec-auth-token") || "null"); if (s && s.user && s.user.email) return s.user.email; var h = JSON.parse(localStorage.getItem("placetta-handoff") || "null"); return h && h.email || null; } catch(e){ return null; } }
   function send(sig){ if (sent[sig]) return; sent[sig] = 1; try { fetch(URL_, {method: "POST", keepalive: true, headers: {"content-type": "application/json"}, body: JSON.stringify({s: sid, sig: sig, path: location.pathname, ref: document.referrer ? new URL(document.referrer).host : "", email: who()})}).catch(function(){}); } catch(e){} }
-  var FWD = {price_plan_click:1, value_calc:1, rent_calculator:1, sample_plan_click:1, form_open:1, starter_submit:1, plan_request_submitted:1};
+  var FWD = {price_plan_click:1, value_calc:1, rent_calculator:1, sample_plan_click:1, form_open:1, starter_submit:1};   // a request itself goes with the row it's saved as (hearLead)
   onTrack = function(ev){ if (FWD[ev]) send(ev); };
   var p = document.getElementById("pricing"), tm;
   if (p && "IntersectionObserver" in window) new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) tm = setTimeout(function(){ send("pricing_view"); }, 3000); else clearTimeout(tm); }); }, {threshold: .35}).observe(p);
@@ -488,7 +488,7 @@ function track(event, data){ window.dataLayer.push(Object.assign({event, lang, t
 
 function applyStatic(){
   if (PG_MORE) document.title = t("more.title");
-  else document.title = lang === "zh" ? "快哉 Placetta｜中国品牌出海美国开店：执照、许可、商标、签证一次办好" : "Placetta | US Licenses, Permits & Trademarks for Chinese Brands Opening in America";
+  else document.title = lang === "zh" ? "快哉 Placetta｜中国品牌出海美国开店：执照、许可、商标、签证一次办好" : "Placetta | US Licenses, Permits & Trademarks for Brands Opening in America";
   // Only what differs is written (2026-12-10). The page arrives with its own language's words already in it, so
   // writing all of them again was a few hundred DOM changes for nothing on every load, and on /zh-hant, whose <html>
   // says zh-Hant, setting zh-CN and having hant.js set it back restyled the whole page twice.
@@ -502,7 +502,7 @@ function applyStatic(){
   const lCur = document.getElementById("lCur"); if (lCur) lCur.textContent = lang === "zh" ? "中文" : "EN";
   document.querySelectorAll("a[data-legal]").forEach(a => { a.href = a.dataset.legal + "?lang=" + lang; });
 }
-const phS = matchMedia("(max-width:639px)");
+const phS = matchMedia("(max-width:639px),(min-width:1024px) and (max-width:1279px)");   // where the box is too narrow for the whole question
 function applyPh(){ document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPhS && phS.matches ? el.dataset.i18nPhS : el.dataset.i18nPh); }); }
 phS.addEventListener("change", applyPh);
 /* land9 (Oct 29): h is each logo's height for one optical size (equal ink at height ~ 1/sqrt(width/height)), shown in one
@@ -528,8 +528,8 @@ const BOOK_URL = { en: "", zh: "" };
 const BOOK_MAIL = { en: "mailto:support@placetta.com?subject=Placetta%20demo", zh: "mailto:support@placetta.com?subject=%E5%BF%AB%E5%93%89%E6%BC%94%E7%A4%BA%EF%BC%88%E4%B8%AD%E6%96%87%EF%BC%89" };
 function applyBook(){ const u = BOOK_URL[lang] || BOOK_URL.en || BOOK_MAIL[lang] || BOOK_MAIL.en, web = /^https:\/\//.test(u);
   document.querySelectorAll("a[data-book]").forEach(a => { a.href = u; if (web) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); } }); }
-function applyAll(){ if (typeof mnRender === "function") { mnRender(); mnReady(); } applyStatic(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderCl === "function") renderCl(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
-function setLang(l){ if (l === lang) return; if (ONZH && l === "en") { try { localStorage.setItem("placetta-lang", "en"); } catch(e){} location.href = "/" + location.search + location.hash; return; } lang = l; try { localStorage.setItem("placetta-lang", l); } catch(e){} track("language_switch", {to: l}); applyAll(); if (typeof renderMap === "function") renderMap(); if (!document.getElementById("modal").hidden) renderStep(); if (typeof updateResume === "function") updateResume(); }
+function applyAll(){ if (typeof mnReady === "function") mnReady(); applyStatic(); if (typeof sgPaint === "function") sgPaint(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderCl === "function") renderCl(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
+function setLang(l){ if (l === lang) return; if (ONZH && l === "en") { try { localStorage.setItem("placetta-lang", "en"); } catch(e){} location.href = "/" + location.search + location.hash; return; } if (location.pathname === "/" && l === "zh") { let s = "hans"; try { localStorage.setItem("placetta-lang", "zh"); s = localStorage.getItem("placetta-zh-script"); } catch(e){} track("language_switch", {to: l}); location.href = (s === "hant" ? "/zh-hant" : "/zh") + location.search + location.hash; return; } lang = l; try { localStorage.setItem("placetta-lang", l); } catch(e){} track("language_switch", {to: l}); applyAll(); if (typeof renderMap === "function") renderMap(); if (!document.getElementById("modal").hidden) renderStep(); if (typeof updateResume === "function") updateResume(); }
 document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); const m = document.getElementById("lMenu"), lb = document.getElementById("lBtn"); if (m) m.hidden = true; if (lb) lb.setAttribute("aria-expanded","false"); }));
 // the footer's language picker (site/locale.js): English or Chinese switch the page's own words; the 33 others are
 // translated over the English, so the page goes to English under them
@@ -538,12 +538,11 @@ document.getElementById("lBtn")?.addEventListener("click", e => { const m = docu
 
 /* ============ video-style sample plan ============ */
 const DUR = 18; let vt = RM ? DUR : -1.8, vPlaying = false, vVisible = false, vLast = 0;
-/* vMode: "wait" (empty, until it scrolls into view), "intro" (types the city and maps the licenses, a few seconds),
-   "scroll" (each license checks itself off as the visitor scrolls past, vt eased toward vTarget), "time" (the play
-   button: runs on its own clock, as before), "still" (reduced motion: the finished plan, nothing moves) */
+/* vMode: "wait" (empty, until it scrolls into view), "intro" (a moment on the question, after Restart), "scroll" (each
+   license checks itself off as the visitor scrolls, at a pace that can be read), "time" (the play button: runs on its
+   own clock), "still" (reduced motion: the finished plan, nothing moves) */
 let vMode = RM ? "still" : "wait", vTarget = 0;
-/* the intro runs on negative time: the line types itself (-INTRO to -INTRO+TYPE), then the rows land one by one with their dates */
-const INTRO = 1.8, TYPE = .8, vSeen = {v: false}, VSPD = 1.8;
+const INTRO = 1.8, vSeen = {v: false};
 const W0 = Date.UTC(2026, 10, 16); // week 1 of the sample plan starts Mon Nov 16, 2026, so week 16 ends in Mar 2027
 function wkDates(w){ const a = new Date(W0 + (w[0] - 1) * 6048e5), b = new Date(W0 + (w[1] * 7 - 1) * 864e5), zh = lang === "zh";
   if (zh) return `${a.getUTCMonth() + 1}月${a.getUTCDate()}日至${b.getUTCMonth() !== a.getUTCMonth() ? (b.getUTCMonth() + 1) + "月" : ""}${b.getUTCDate()}日`;
@@ -553,14 +552,28 @@ function wkDates(w){ const a = new Date(W0 + (w[0] - 1) * 6048e5), b = new Date(
 function wkEnd(w){ const b = new Date(W0 + (w[1] * 7 - 1) * 864e5);
   return lang === "zh" ? `${b.getUTCMonth() + 1}月${b.getUTCDate()}日` : `${b.toLocaleString("en-US", {month: "short", timeZone: "UTC"})} ${b.getUTCDate()}`; }
 function status(r, tt){ if (tt >= r.d) return "d"; if (r.blk) return "b"; return tt >= r.s ? "r" : "q"; }
-/* the tea house (Dec 23): the sample plan drawn as the shop it opens. Eight stepping stones lead to its door, a permit
-   each; as one is approved Odelia hops onto its stone and that part of the drawing becomes the real thing
-   (scripts/tea-house.mjs, site/landing.css "tea house"). A stone can be pressed: the plan goes to that day. */
+/* the tea house (Dec 23; a photograph since 2026-12-27): the sample plan as the shop it opens. Eight stepping stones lead to its
+   door, a permit each; as one is approved Odelia hops onto its stone and that part of a porcelain model becomes the real
+   thing (scripts/art/tea, scripts/tea-house.mjs, site/landing.css "tea house"). A stone can be pressed: the plan goes to that day.
+   The open shop is in the page itself; the model and what each permit changes are fetched as the card comes near, for the
+   screen they are on, and again if a tablet is turned to the other view. */
+const thTall = matchMedia("(max-width:999px)"); let thView = "";
+function thPlace(done){
+  const art = document.querySelector("#thApp .tea-art"), od = document.getElementById("thOd"); if (!art || !od) return; const D = JSON.parse(art.dataset.tea)[thTall.matches ? "t" : "w"], p = done >= PLAN.length ? D.d : D.a[Math.max(0, done - 1)];
+  od.style.setProperty("--ox", p[0] + "%"); od.style.setProperty("--oy", p[1] + "%");
+}
+function thLoad(){
+  const art = document.querySelector("#thApp .tea-art"), v = thTall.matches ? "t" : "w"; if (!art || v === thView) return; thView = v;
+  const D = JSON.parse(art.dataset.tea)[v], big = art.clientWidth * Math.min(3, devicePixelRatio || 1) > D.w * 1.12, src = n => `/img/tea/${v}${n}-${D.m}${big ? "" : "-s"}.webp`;
+  const put = (at, box, n, win) => { const e = art.querySelector(at), im = new Image(); if (!e) return; im.alt = ""; im.decoding = "async"; im.src = src(n); e.style.cssText = `left:${box[0]}%;top:${box[1]}%;width:${box[2]}%;height:${box[3]}%` + (win ? `;clip-path:inset(${win.map(x => x + "%").join(" ")});--cx:${(win[3] + 100 - win[1]) / 2}%;--cy:${(win[0] + 100 - win[2]) / 2}%` : ""); e.replaceChildren(im); };
+  put(".t0", [0, 0, 100, 100], 0); D.l.forEach((b, k) => put(".p" + k, b, k + 1)); D.q.forEach((q, k) => put(".s" + k, D.s, "s", q)); thPlace(PLAN.filter(r => vt >= r.d).length);
+}
+if (document.querySelector("#thApp .tea-art")) { if (RM || !("IntersectionObserver" in window)) thLoad(); else { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); thLoad(); } }, {rootMargin: "700px 0px"}); o.observe(document.getElementById("spCard")); } thTall.addEventListener("change", () => { if (thView) thLoad(); else thPlace(PLAN.filter(r => vt >= r.d).length); }); }
 function renderApp(){
   const path = document.getElementById("thPath"); if (!path) return;   // the sample plan is on the home page
   const i = L(), app = document.getElementById("thApp");
   path.querySelectorAll("button").forEach((b, k) => { const r = PLAN[k]; b.querySelector(".sr").textContent = r.n[i] + (i ? "，" : ", ") + r.a[i] + (i ? "，" : ", "); b.querySelector("small").textContent = wkEnd(r.w); b.title = r.n[i]; });
-  app.dataset.k = ""; paintApp(); renderHow();
+  app.dataset.k = ""; thFit(true); paintApp(); renderHow();
 }
 /* how it works (Oct 18): card 1 shows the sample plan's first rows with their dates and status; card 3 a month of renewals */
 function renderHow(){
@@ -571,6 +584,19 @@ function renderHow(){
     cal.innerHTML = `<p class="hwmo">${t("hw.mo")}</p><div class="hwg">${wd.map(d => `<i>${d}</i>`).join("")}${Array.from({length: 5}, () => "<span></span>").join("")}${Array.from({length: 31}, (_, k) => `<span${mk[k + 1] ? ` class="${mk[k + 1]}"` : ""}>${k + 1}</span>`).join("")}</div>`; }
 }
 const thFill = (k, r) => t(k).replace("{a}", r.a[L()]).replace("{d}", L() ? wkEnd(r.w).replace(/\d+/g, " $& ").trimEnd() : wkEnd(r.w).replace(" ", "\u00a0"));
+/* the words' own room (2026-12-24): the tallest of the 17 things she says here, at this width and in this device's own
+   fonts, kept from the start. With another Chinese font one permit took a line more, and the card that stands still while
+   it is read grew under the reader's eyes. All of them are laid out once, out of sight. */
+let thFor = "";
+function thFit(again){
+  const say = document.getElementById("thSay"); if (!say || !say.clientWidth) return;
+  const i = L(), wide = getComputedStyle(say).width, is = wide + lang; if (is === thFor && !again) return; thFor = is;   // to the fraction: a third of a pixel can make a line
+  const box = document.createElement("div"), n = PLAN.length - 1; box.setAttribute("aria-hidden", "true"); box.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;width:${wide}`;
+  const put = (h, p) => { const d = document.createElement("div"); d.innerHTML = '<p class="tea-h"></p><p class="tea-p"></p>'; d.children[0].textContent = h; d.children[1].textContent = p; box.append(d); };
+  put(t("th.0h"), t("th.0p")); PLAN.forEach((r, k) => { put(r.n[i], k === n ? t("th.8r") : thFill("th.rv", r)); if (k < n) put(r.n[i], thFill("th.ap", r) + "\n" + t("th." + (k + 1))); else put(t("th.8h"), t("th.8p")); });
+  say.append(box); const high = Math.ceil(Math.max(...[...box.children].map(d => d.getBoundingClientRect().height))); box.remove(); say.style.setProperty("--say", high + "px");
+}
+document.fonts?.addEventListener?.("loadingdone", () => thFit(true));
 let thAt = -1;
 function paintApp(){
   const app = document.getElementById("thApp"); if (!app) return;
@@ -584,36 +610,61 @@ function paintApp(){
     if (!first && !RM && say.animate) say.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], {duration: 380, easing: "cubic-bezier(.2,.8,.2,1)"});
   }
   if (thAt === done) return;
-  for (let k = 0; k < PLAN.length; k++) app.querySelectorAll(".tea-art .p" + k).forEach(g => g.classList.toggle("on", k < done));
+  for (let k = 0; k < PLAN.length; k++) app.querySelectorAll(`.tea-art .p${k},.tea-art .s${k}`).forEach(g => g.classList.toggle("on", k < done));
   app.classList.toggle("open", all);
   app.querySelectorAll(".tea-path li").forEach((li, k) => { li.className = k < done ? "on" : ""; li.firstElementChild.setAttribute("aria-current", k === done - 1 ? "step" : "false"); });
-  app.style.setProperty("--at", done);
+  app.style.setProperty("--at", done); thPlace(done);
   const od = document.getElementById("thOd").firstElementChild;
   if (thAt >= 0 && !RM && od.animate) od.animate([{transform: "none"}, {transform: "translateY(-30px) rotate(-5deg)", offset: .45}, {transform: "translateY(0) scale(1.08,.9)", offset: .86}, {transform: "none"}], {duration: 620, easing: "cubic-bezier(.35,0,.3,1)"});
   thAt = done;
 }
-document.getElementById("thPath")?.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; vMode = "time"; setPlay(false); vt = PLAN[+b.dataset.k].d + .01; paintApp(); });
+/* Where the plan is, counted in permits (2026-12-24): 3.4 is four tenths of the way from the third approval to the
+   fourth. The scroll and the play button both move along this, so each permit gets the same room and the same time,
+   however many weeks it takes. Two limits keep it slow enough to read, on a phone and on a laptop:
+     distance  the shop holds still under the header while the visitor scrolls 9 steps of about a seventh of a screen
+               each (site/landing.css, .sp-pin); all 8 used to go by in four tenths of one screen;
+     time      however fast the scroll, a permit takes about .8 s, .35 s when the scroll is far ahead. */
+const STOPS = [0, ...PLAN.map(r => r.d)], LASTP = PLAN.length, vClamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const vStep = v => { if (!(v > 0)) return 0; for (let k = 1; k <= LASTP; k++) if (v < STOPS[k]) return k - 1 + (v - STOPS[k - 1]) / (STOPS[k] - STOPS[k - 1]); return LASTP; };
+const vTime = u => { if (u >= LASTP) return DUR; const k = Math.floor(Math.max(0, u)); return STOPS[k] + (Math.max(0, u) - k) * (STOPS[k + 1] - STOPS[k]); };
+const vPin = document.querySelector("#how .sp-pin"), vStage = vPin && vPin.parentElement;
+let vRun = 0, vTop = 0, vFrom = 0, vHold = 0, vRaf = 0;
+// how far it holds, and where; the card's height is told to the stylesheet, which places it (a phone too short for all of it keeps its foot in view)
+function vMeasure(){ if (!vPin) return; thFit(); vStage.style.setProperty("--ch", vPin.offsetHeight + "px"); const c = getComputedStyle(vPin); vRun = c.position === "sticky" ? vStage.offsetHeight - vPin.offsetHeight : 0; vTop = parseFloat(c.top) || 0; }
+const vHeld = () => vRun > 120;
+if (vPin) { vMeasure(); if ("ResizeObserver" in window) new ResizeObserver(vMeasure).observe(vPin); addEventListener("resize", vMeasure, {passive: true}); }
+document.getElementById("thPath")?.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const k = +b.dataset.k + 1;
+  if (vHeld()) { vMode = "scroll"; setPlay(false); scrollTo({top: scrollY + vStage.getBoundingClientRect().top - vTop + vRun * V_FULL * (k + .02) / LASTP, behavior: "smooth"}); vWake(); return; }
+  vMode = "time"; setPlay(false); vt = PLAN[k - 1].d + .01; paintApp(); });
+/** What moves next, if anything does; a frame is only asked for while something is left to play. */
 function vLoop(ts){
-  if (!vVisible) vLast = 0;
-  else if (vMode === "intro"){ if (vLast) vt += (ts - vLast) / 1000; vLast = ts; if (vt >= 0){ vt = 0; vMode = "scroll"; setPlay(false); vScrollTarget(); } paintApp(); }
-  else if (vMode === "scroll"){ vLast = 0; const d = vTarget - vt; if (Math.abs(d) > .005){ vt += Math.sign(d) * Math.min(Math.abs(d), Math.max(.04, Math.abs(d) * .12)); paintApp(); } }
-  else if (vMode === "time" && vPlaying){ if (vLast) { vt += (ts - vLast) / 1000 * (vt < 0 ? 1 : VSPD); if (vt > DUR + 3) vt = -INTRO; } vLast = ts; paintApp(); }
-  else vLast = 0;
-  requestAnimationFrame(vLoop);
+  vRaf = 0; if (!vVisible) { vLast = 0; return; }
+  const dt = vLast ? vClamp((ts - vLast) / 1000, 0, .05) : 0; vLast = ts; let more = false;
+  if (vMode === "intro"){ vt += dt; more = true; if (vt >= 0){ vt = 0; vMode = "scroll"; setPlay(false); vScrollTarget(); } paintApp(); }
+  // the last bit is taken whole: where a frame ended a hair short of the eighth permit the plan stopped there and the shop stayed shut, one visit in ten at 60 frames a second and one in five at 120
+  else if (vMode === "scroll"){ const u = vStep(vt), d = vTarget - u, far = Math.abs(d), go = dt * (1.25 + vClamp((far - 1.5) * .35, 0, 1.6)); if (far > 1e-6){ vt = vTime(far - go < .01 ? vTarget : u + Math.sign(d) * go); paintApp(); more = true; } }
+  else if (vMode === "time" && vPlaying){ more = true; const u = vStep(vt); if (vt < 0) vt += dt; else if (u < LASTP) { vt = vTime(u + dt * .45); vHold = 0; } else if ((vHold += dt) > 4) { vHold = 0; vt = -INTRO; } paintApp(); }
+  if (more) vWake(); else vLast = 0;
 }
+const vWake = () => { if (!vRaf && vVisible) vRaf = requestAnimationFrame(vLoop); };
 /* today's one thing: the cards change only while the picture is on screen */
 if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("on", e.isIntersecting)), {threshold: .35}).observe(document.getElementById("ftDay"));
-/* the scroll moment: the shop's roof travelling from three quarters down the screen to a third down it runs the plan from
-   the first permit to the last, so nothing is approved before the shop it changes is on screen. A passive scroll listener
-   reads it only while the IntersectionObserver below says the card is on screen; nothing else on the page moves with it. */
-function vScrollTarget(){ const c = document.querySelector("#thApp .tea-scene"); if (!c) return; const y = c.getBoundingClientRect().top, H = innerHeight;
-  vTarget = Math.min(1, Math.max(0, (H * .74 - y) / (H * .4))) * DUR; }
-addEventListener("scroll", () => { if (vVisible && vMode === "scroll") vScrollTarget(); }, {passive: true});
+/* the scroll moment: from the point where the shop comes to rest to just before it goes on, the plan runs from the first
+   permit to the last, and the open shop holds for the last part. Where nothing is held (an older browser), the shop's roof
+   travelling up the screen runs it. A passive listener reads it only while the card is on the screen. */
+const V_FULL = .9;
+function vScrollTarget(){
+  if (vHeld()) { vTarget = vClamp((vTop - vStage.getBoundingClientRect().top) / vRun / V_FULL, 0, 1) * LASTP; return; }
+  const c = document.querySelector("#thApp .tea-scene"); if (!c) return; const y = c.getBoundingClientRect().top, H = innerHeight;
+  vTarget = vClamp((H * .8 - y) / (H * .72), 0, 1) * LASTP; }
+addEventListener("scroll", () => { if (!vVisible) return;
+  if (vMode === "time" && vHeld() && Math.abs(scrollY - vFrom) > 60) { vMode = "scroll"; setPlay(false); }   // the hand on the page leads again
+  if (vMode === "scroll") { vScrollTarget(); vWake(); } }, {passive: true});
 function setPlay(p){ vPlaying = p; const ic = document.getElementById("vIcon"), b = document.getElementById("vPlay"); if (!ic || !b) return;
   ic.innerHTML = p ? '<rect x="1" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/>' : '<path d="M2 1.2v11.6a.8.8 0 0 0 1.2.7l9-5.8a.8.8 0 0 0 0-1.4l-9-5.8A.8.8 0 0 0 2 1.2z"/>';
   b.setAttribute("aria-label", t(p ? "aria.pause" : "aria.play")); }
-document.getElementById("vPlay")?.addEventListener("click", () => { if (vMode === "time") setPlay(!vPlaying); else { const run = vMode !== "intro"; vMode = "time"; setPlay(run); } });
-document.getElementById("vRestart")?.addEventListener("click", () => { vt = -INTRO; vMode = RM ? "time" : "intro"; setPlay(RM); paintApp(); });
+document.getElementById("vPlay")?.addEventListener("click", () => { vFrom = scrollY; if (vMode === "time") setPlay(!vPlaying); else { const run = vMode !== "intro"; vMode = "time"; setPlay(run); } if (vPlaying && vStep(vt) >= LASTP) vt = 0; vWake(); });
+document.getElementById("vRestart")?.addEventListener("click", () => { vFrom = scrollY; vt = -INTRO; vMode = RM ? "time" : "intro"; setPlay(RM); paintApp(); vWake(); });
 
 /* ============ cost of waiting: month visual + rent calculator ============ */
 let sIdx = 0, rent = 15000;
@@ -758,8 +809,8 @@ Object.assign(T.en, {"by.c2r0": "California, New York and 6 more states", "by.c2
 Object.assign(T.zh, {"by.c2r0": "加州、纽约等 8 个州", "by.c2r0d": "已引原文", "by.c2r1": "其余 42 个州"});
 /* Dec 2: the hero speaks to Chinese brands going abroad (the founder's reviewer: "the hero speaks to US shop openers
    while you're now selling to Chinese brands going abroad") */
-Object.assign(T.en, {"hero.h1": "Your brand is going abroad.<br><em>Your licenses aren't.</em>", "hero.sub": "Odelia, Placetta's AI agent, finds every license your brand needs to open in a new country, prepares each one in the local language, and files it when you approve. In English and Chinese.", "hero.subm": "Odelia gets every license your brand needs to open abroad. You approve.", "does.h": "Everything else Odelia does.", "trust.cl": "Partnered with Anthropic, NVIDIA and Google", "lp99.demo": "See Odelia plan an opening.", "lp99.stories": "Read customer stories", "lp99.co": "Placetta Inc., 1881 Page Mill Rd, Palo Alto, CA 94304, United States. New York office: 9 W 57th St, Fl 48, New York, NY 10019."});
-Object.assign(T.zh, {"hero.h1": "品牌要出海了，<br><em>执照还没有。</em>", "hero.sub": "快哉的 AI 代理 Odelia 梳理品牌在新国家开店所需的每一项执照，用当地语言逐项准备，经您确认后提交。中英文均可。", "hero.subm": "Odelia 办好品牌出海开店所需的每一项执照。您只需确认。", "does.h": "Odelia 还能做的事。", "trust.cl": "与 Anthropic、英伟达和谷歌合作", "lp99.demo": "看 Odelia 规划一次开店。", "lp99.stories": "阅读客户案例", "lp99.co": "Placetta Inc.，地址：1881 Page Mill Rd, Palo Alto, CA 94304, United States；纽约办公室：9 W 57th St, Fl 48, New York, NY 10019。"});
+Object.assign(T.en, {"hero.h1": "Your brand is going abroad.<br><em>Your licenses aren't.</em>", "hero.subm": "Odelia gets every license your brand needs to open abroad. You approve.", "does.h": "Everything else Odelia does.", "trust.cl": "Partnered with Anthropic, NVIDIA and Google", "lp99.demo": "See Odelia plan an opening.", "lp99.stories": "Read customer stories", "lp99.co": "Placetta Inc., 1881 Page Mill Rd, Palo Alto, CA 94304, United States. New York office: 9 W 57th St, Fl 48, New York, NY 10019."});
+Object.assign(T.zh, {"hero.h1": "品牌要出海了，<br><em>执照还没有。</em>", "hero.subm": "Odelia 办好品牌出海开店所需的每一项执照。您只需确认。", "does.h": "Odelia 还能做的事。", "trust.cl": "与 Anthropic、英伟达和谷歌合作", "lp99.demo": "看 Odelia 规划一次开店。", "lp99.stories": "阅读客户案例", "lp99.co": "Placetta Inc.，地址：1881 Page Mill Rd, Palo Alto, CA 94304, United States；纽约办公室：9 W 57th St, Fl 48, New York, NY 10019。"});
 /* each checkable fact says when its sentence was last found at the source (the build writes data-read from the proof log) */
 function ckDays(){ document.querySelectorAll(".ck97[data-read]").forEach(f => { const d = f.querySelector(".ckday"); if (d) d.textContent = L() ? `${pfDay(f.dataset.read)}在出处核对` : `Read at the source ${pfDay(f.dataset.read)}`; }); }
 function pfDay(d){ if (!d) return ""; const x = new Date(d + "T12:00:00Z"); return L() ? `${x.getUTCMonth() + 1} 月 ${x.getUTCDate()} 日` : x.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); }
@@ -770,18 +821,7 @@ const CHANGES = [
   { d: "2026-12-01", url: "https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Signs.aspx", src: ["City of Dallas", "达拉斯市政府"],
     en: "Dallas raised its sign permit fee from $281 to $296. We corrected it the same day.", zh: "达拉斯把招牌许可费从 281 美元调到了 296 美元，我们当天已更正。" },
 ];
-/* the hero's three facts (Dec 1): each one checkable on the page it links to, the forms count and its day read from
-   the same proof log as the numbers further down (scripts/seo/build.mjs writes them on #pfRow) */
-function renderHeroTrust(){
-  const el = document.getElementById("hTrust"), pf = document.getElementById("pfRow"); if (!el) return;
-  const n = pf && +pf.dataset.forms ? Number(pf.dataset.forms).toLocaleString("en-US") : "", d = pf ? pfDay(pf.dataset.read) : "";
-  const ck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
-  // the forms line is plain text (the founder, 2026-12-01: "make this not clickable")
-  const items = [n && [t("htr.forms").replace("{n}", n).replace("{d}", d), null], [t("htr.appr"), "/trust"]].filter(Boolean);
-  el.innerHTML = items.map(([x, href]) => `<li>${ck}${href ? `<a href="${href}">${esc(x)}</a>` : `<span>${esc(x)}</span>`}</li>`).join("");
-}
 function renderProof(){ ckDays();
-  renderHeroTrust();
   const chg = document.getElementById("pfChg"), c = CHANGES[0];
   if (chg && c) chg.innerHTML = `${esc(L() ? `${pfDay(c.d)}重读：` : `Re-read ${pfDay(c.d)}: `)}${esc(L() ? c.zh : c.en)} <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.src[L() ? 1 : 0])}</a>`;
   const el = document.getElementById("pfRow"); if (!el) return;
@@ -794,24 +834,24 @@ function renderProof(){ ckDays();
     ["50", t("pf.s3")],                                           // the US map covers every state
     +el.dataset.forms && [Number(el.dataset.forms).toLocaleString("en-US"), t("pf.fm").replace("{d}", pfDay(el.dataset.read))],   // written by scripts/seo/build.mjs from the proof log
     ["0", t("pf.appr")],                                          // policy: nothing is filed without the customer's approval
-    ["2", t("pf.lang")]                                           // the site, plans and dashboard ship in English and Chinese
+    ["36", t("pf.lang")]                                          // English, Simplified and Traditional Chinese, and the 33 of site/locale.js (src/langs.ts)
   ].filter(Boolean).slice(0, 4);
   el.innerHTML = items.map(([b, x]) => `<div role="listitem"><b>${esc(b)}</b><span>${x}</span></div>`).join("");
 }
 
-Object.assign(T.en, {"hk.t": "Your newest teammate, for every license", "pt10.t": "Partnered with Anthropic, NVIDIA and Google.", "pt10.l": "Read the announcements", "c96.h": "One price per store. <em>Less than an expediter.</em>"});
-Object.assign(T.zh, {"hk.t": "您团队的新成员，专办每一张执照", "pt10.t": "与 Anthropic、NVIDIA 和 Google 建立合作。", "pt10.l": "查看公告", "c96.h": "每家店一个价。<em>比找代办公司还省。</em>"});
+Object.assign(T.en, { "pt10.t": "Partnered with Anthropic, NVIDIA and Google.", "pt10.l": "Read the announcements", "c96.h": "One price per store. <em>Less than an expediter.</em>"});
+Object.assign(T.zh, { "pt10.t": "与 Anthropic、NVIDIA 和 Google 建立合作。", "pt10.l": "查看公告", "c96.h": "每家店一个价。<em>比找代办公司还省。</em>"});
 Object.assign(T.en, {"st.note": "$149 a store a month. Nothing is filed or paid without your approval."});
 Object.assign(T.zh, {"st.note": "每家门店每月 149 美元。未经您批准，不提交、不付款。"});
 Object.assign(T.en, {"cs10.k": "Plans we have mapped", "cs10.b": "Blank Robotics", "cs10.bs": "9 requirements in the US and the EU, for a unicorn backed by SoftBank, Apollo and Amazon", "cs10.w": "Wakimasu Wagyu", "cs10.ws": "10 requirements, from the plant in Japan to a New York dining room", "cs10.y": "Yeesy Capital", "cs10.ys": "27 US warehouses in six states, a $240 million build", "cs10.q": "Qiaomu Foods", "cs10.qs": "First US factory, a $38 million plant in Ontario, California"});
 Object.assign(T.zh, {"cs10.k": "我们梳理过的方案", "cs10.b": "Blank Robotics", "cs10.bs": "获软银、阿波罗和亚马逊投资的独角兽，进入美国和欧盟的 9 项要求", "cs10.w": "Wakimasu 和牛", "cs10.ws": "10 项要求，从日本工厂到纽约餐厅", "cs10.y": "易赛资本", "cs10.ys": "在美国六个州开设 27 座仓库，总投资 2.4 亿美元", "cs10.q": "乔木食品", "cs10.qs": "首家美国工厂，位于加州安大略市，投资 3,800 万美元"});
 // land10d: a named plan shows only while its PROOF flag is on, like the quotes
-document.querySelectorAll("#case .pf-big[data-flag]").forEach(e => { e.hidden = !PROOF[e.dataset.flag]; });
+document.querySelectorAll("#case .pf-big[data-flag], #hTrust [data-flag]").forEach(e => { e.hidden = !PROOF[e.dataset.flag]; });
 { const c = document.getElementById("cs10"); if (c) { c.querySelectorAll("[data-flag]").forEach(li => { li.hidden = !PROOF[li.dataset.flag]; }); if (![...c.querySelectorAll("[data-flag]")].some(li => !li.hidden)) c.classList.add("solo"); } }
-Object.assign(T.en, {"cl.more": "and more", "cl.h": "Trusted by teams at", "pt97.k": "Partners", "pt97.h": "Built with the leaders in AI.", "pt97.sub": "Odelia works with the AI platform the world's largest companies trust with their hardest work.", "pt97.ah": "Partnered with Anthropic.", "pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.al": "Congratulations to Anthropic on the largest IPO in history", "pt97.gh": "Partnered with Google.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.nh": "Partnered with NVIDIA.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on. We are proud to count them as a partner as Odelia reaches more markets.", "pt97.nl": "Read the announcement", "ipo.k": "Partners", "ipo.t": "Congratulations to our partner Anthropic on its IPO"});
-Object.assign(T.zh, {"cl.more": "等等", "cl.h": "这些团队信赖快哉", "pt97.k": "合作伙伴", "pt97.h": "与 AI 领军者携手打造。", "pt97.sub": "Odelia 与全球大企业托付最重要工作的 AI 平台携手合作。", "pt97.ah": "携手 Anthropic。", "pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与 Anthropic 成为合作伙伴。", "pt97.al": "祝贺 Anthropic 完成史上规模最大的 IPO", "pt97.gh": "携手谷歌。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。在 Odelia 走向更多市场的路上，我们很荣幸与谷歌成为合作伙伴。", "pt97.nh": "携手英伟达。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。在 Odelia 走向更多市场的路上，我们很荣幸与英伟达成为合作伙伴。", "pt97.nl": "阅读公告", "ipo.k": "合作伙伴", "ipo.t": "祝贺我们的合作伙伴 Anthropic 成功上市"});
-Object.assign(T.en, { "htr.aria": "Why owners trust it", "htr.forms": "{n} official forms, re-read on the agencies' pages {d}", "htr.appr": "Free to start, no card. You approve each filing.", "htr.lang": "Plans and filings in English and Chinese" });
-Object.assign(T.zh, { "htr.aria": "值得信赖的理由", "htr.forms": "{n} 张官方表格，{d}已在政府官网逐一重读", "htr.appr": "免费开始，无需银行卡。每次提交都由您批准。", "htr.lang": "计划与申报中英双语" });
+Object.assign(T.en, {"cl.more": "and more", "cl.h": "Trusted by teams at", "pt97.k": "Partners", "pt97.nl": "Read the announcement", "ipo.k": "Partners", "ipo.t": "Congratulations to our partner Anthropic on its IPO"});
+Object.assign(T.zh, {"cl.more": "等等", "cl.h": "这些团队信赖快哉", "pt97.k": "合作伙伴", "pt97.nl": "阅读公告", "ipo.k": "合作伙伴", "ipo.t": "祝贺我们的合作伙伴 Anthropic 成功上市"});
+Object.assign(T.en, { "htr.aria": "Why owners trust it", "htr.lang": "Plans and filings in English and Chinese" });
+Object.assign(T.zh, { "htr.aria": "值得信赖的理由", "htr.lang": "计划与申报中英双语" });
 /* ============ pricing, faq ============ */
 let PR_INT = "year";
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#prInt [data-int]"); if (!b || b.dataset.int === PR_INT) return; PR_INT = b.dataset.int; renderPrice(); });
@@ -841,8 +881,8 @@ function onScroll(){
   requestAnimationFrame(() => {
     ticking = false;
     const top = document.getElementById("top"), hero = top ? top.getBoundingClientRect() : {bottom: 0};   // /more.html has no hero: the light header
-    const hdr = document.getElementById("hdr");
-    hdr.classList.toggle("light", hero.bottom < 70 || !!(top && top.classList.contains("hl10")));
+    const hdr = document.getElementById("hdr"), night = document.getElementById("someday"), dark = night ? night.getBoundingClientRect().bottom : hero.bottom;   // the stage under the first screen goes on in its dark
+    hdr.classList.toggle("light", dark < 70 || !!(top && top.classList.contains("hl10")));
     hdr.classList.toggle("past", scrollY > 24);   // off the top of a photo hero, the menu needs its own ground: the hero's words pass under it
   });
 }
@@ -860,11 +900,11 @@ const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.
 if (io && !RM) document.querySelectorAll(".rv").forEach(el => { if (el.getBoundingClientRect().top > innerHeight) io.observe(el); });
 // the finished plan is the still frame; the first time it scrolls into view (motion allowed) it plays from the typed line
 // land10c: on the landing the sample plan rises out of the hero, so the question types itself as soon as its top strip shows
-const V_START = document.querySelector(".hero.l10") ? .08 : .3;
-new IntersectionObserver(es => es.forEach(e => { vVisible = e.isIntersecting; if (vVisible && !vSeen.v && e.intersectionRatio >= V_START){ vSeen.v = true; if (vMode === "wait"){ vt = 0; vMode = "scroll"; vScrollTarget(); paintApp(); } } if (vVisible && vMode === "scroll") vScrollTarget(); }), {threshold: [0, V_START]}).observe(document.getElementById("spCard"));
+const V_START = document.querySelector("#top.sg") ? .08 : .3;
+new IntersectionObserver(es => es.forEach(e => { vVisible = e.isIntersecting; if (vVisible && !vSeen.v && e.intersectionRatio >= V_START){ vSeen.v = true; if (vMode === "wait"){ vt = 0; vMode = "scroll"; vScrollTarget(); paintApp(); } } if (vVisible && vMode === "scroll") vScrollTarget(); vWake(); }), {threshold: [0, V_START]}).observe(document.getElementById("spCard"));
 
 /* ============ sample-plan links ============ */
-document.addEventListener("click", e => { if (e.target.closest('a[data-sec="sample"]')) { track("sample_plan_click", {}); vt = -INTRO; vMode = RM ? "time" : "intro"; setPlay(RM); } });
+document.addEventListener("click", e => { if (e.target.closest('a[data-sec="sample"]')) { track("sample_plan_click", {}); vFrom = scrollY; vt = -INTRO; vMode = RM ? "time" : "intro"; setPlay(RM); vWake(); } });
 
 /* ============ plan request: 4 quick steps ============ */
 const MARKETS = [["Los Angeles, CA","加州洛杉矶"],["New York, NY","纽约"],["San Francisco Bay Area","旧金山湾区"],["Houston, TX","得州休斯顿"],["Seattle, WA","华盛顿州西雅图"],["Several markets","多个市场"]];
@@ -1052,12 +1092,20 @@ function leadRow(){
     company: Q.company || null, website: Q.website || null, answers: Object.assign({}, Q), utm,
     page_url: location.href.slice(0, 500), referrer: document.referrer.slice(0, 500) || null, user_agent: navigator.userAgent.slice(0, 300)};
 }
+/** The team hears of a request the minute it's saved (supabase/functions/intent, 2026-12-24): it gets the saved row's id
+    and reads the row itself. Until then this page told them only that somebody hot was here, and nothing at all of a
+    visitor with Global Privacy Control or Do Not Track on; that visitor's request now goes as the id alone. */
+function hearLead(row){
+  let s = null; try { if (!(navigator.globalPrivacyControl || navigator.doNotTrack === "1" || window.doNotTrack === "1")) s = localStorage.getItem("placetta-vid"); } catch(e){}
+  fetch(`${LEADS.url}/functions/v1/intent`, {method: "POST", keepalive: true, headers: {"content-type": "application/json"},
+    body: JSON.stringify(Object.assign({lead: row.client_id}, s ? {s, sig: "plan_request_submitted", path: location.pathname, email: row.email} : {}))}).catch(() => {});
+}
 function postLead(row){
   if (!LEADS.url || !LEADS.key) return Promise.resolve(false);
   return fetch(`${LEADS.url}/rest/v1/${LEADS.table}`, {method: "POST", keepalive: true,
       headers: {"apikey": LEADS.key, "Content-Type": "application/json", "Prefer": "return=minimal"}, body: JSON.stringify(row)})
     // saved, or already saved by an earlier retry; a 400 means the row itself was refused, so retrying cannot help
-    .then(r => r.ok ? "saved" : r.status === 409 ? "dup" : (r.status === 400 || r.status === 422) ? "refused" : false).catch(() => false);
+    .then(r => { if (r.ok) hearLead(row); return r; }).then(r => r.ok ? "saved" : r.status === 409 ? "dup" : (r.status === 400 || r.status === 422) ? "refused" : false).catch(() => false);
 }
 function outbox(){ try { return JSON.parse(localStorage.getItem(OUTBOX) || "[]"); } catch(e){ return []; } }
 function setOutbox(a){ try { if (a.length) localStorage.setItem(OUTBOX, JSON.stringify(a.slice(-20))); else localStorage.removeItem(OUTBOX); } catch(e){} }
@@ -1090,13 +1138,12 @@ function submit(){
    except the team in Supabase). The publishable key is meant for the browser. */
 const marketLabelEn = () => { const m = MARKETS.find(x => x[0] === Q.market); return m ? m[0] : Q.market.trim(); };
 
-/* the Beam rides the sheet's border when Get my plan is clicked in the hero; its bundle loads once, ahead of time when idle */
+/* the Beam rides the sheet's border when Get my plan is clicked in the hero; its bundle loads once, when a hand or the cursor comes to what opens the sheet */
 let beamP = null;
 function beamLoad(){ return beamP || (beamP = new Promise(r => { const sc = document.createElement("script"); sc.src = "/beam.js"; sc.async = true; sc.onload = r; sc.onerror = r; document.head.appendChild(sc); })); }
 function beam(on){ if (!on && !beamP) return; beamLoad().then(() => window.placettaBeam && window.placettaBeam(on && !modal.hidden)); }
-whenLoaded(() => setTimeout(() => (window.requestIdleCallback || setTimeout)(beamLoad), 2500));
+for (const k of ["focusin", "pointerover", "touchstart"]) document.addEventListener(k, e => { if (!beamP && e.target && e.target.closest && e.target.closest("#sgF, .starter, [data-open]")) beamLoad(); }, {passive: true});
 function openForm(src, preset){
-  if (src === "mobile_bar" && mnBar) { mnKeep(); track("plan_start", {source: src}); location.href = mnBar.go; return; }
   source = src; lastFocus = document.activeElement; leaveShown = false;
   if (submitted && qStep > 3){ Q = blankQ(); qStep = 0; submitted = false; try { localStorage.removeItem("placetta-sent"); } catch(e){} }
   if (qStep <= 3) submitted = false;
@@ -1137,20 +1184,32 @@ addEventListener("keydown", e => {
   if (e.key === "Tab"){ const f = [...document.getElementById("sheet").querySelectorAll('button:not([disabled]),input,summary,a[href]')].filter(x => x.offsetParent !== null); if (!f.length) return;
     if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length-1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length-1]) { e.preventDefault(); f[0].focus(); } }
 });
-document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openForm(b.dataset.open)));
+document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => { if (b.id === "mbarB" && inProgress()) openForm(b.dataset.open); else { track("plan_door", {source: b.dataset.open}); location.href = planAt(b.dataset.open); } }));
 // plan buttons are re-rendered on every language switch, so they are handled by delegation
-["tiers", "tiers2"].filter(id => document.getElementById(id)).forEach(id => document.getElementById(id).addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) { track("price_plan_click", {plan: b.textContent}); openForm(b.dataset.open); } }));
-/** One line typed into a box (the hero's, the closing one, the footer's, or a footer's on another page via /?ask=):
-    a line that names a city or a business is answered on the page (land11); anything else opens the steps. */
+["tiers", "tiers2"].filter(id => document.getElementById(id)).forEach(id => document.getElementById(id).addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) { track("price_plan_click", {plan: b.textContent}); location.href = planAt(b.dataset.open); } }));
+/** The plan's own page (/plan, src/site/plan.ts) in the language on the screen, on the store they named. The name goes after
+    the #, which a browser never sends to anybody. */
+const planAt = (from, kind, city, name) => { const q = [kind && "kind=" + kind, city && "city=" + city, from && "from=" + encodeURIComponent(from)].filter(Boolean).join("&"); return drFdaAt("/plan") + (q ? "?" + q : "") + (name ? "#n=" + encodeURIComponent(name).replace(/%20/g, "+") : ""); };
+/** The app draws the plan of any business in any place, with no account: what the free lists don't cover goes there, with the
+    state or the country they left out put in. */
+const planDrawn = line => "/app/?line=" + encodeURIComponent(line.slice(0, 140)).replace(/%20/g, "+");
+/** One line typed into a box (the hero's, the closing one, the footer's, or a footer's on another page via /?ask=): one that
+    names a town or a business opens its plan, and an empty one opens the page that asks for each with a tap. Anything else
+    goes to the team through the steps, as it always has. */
 function startPlan(v, src, inp){
   track("starter_submit", {source: src, has_market: !!v});
-  if (!v && !Q.market){ openForm(src); return; }
-  const clear = () => { if (inp) { inp.value = ""; inp.blur(); } };
-  const classic = () => { openForm(src, v || null); if (inp) inp.value = ""; };
-  if (!v || typeof mnOpen !== "function" || !document.getElementById("mnApp")) { classic(); return; }
-  mnOpen(v, src).then(ok => { if (ok) clear(); else classic(); }).catch(classic);
+  const sign = src === "hero" ? sgName() : "", classic = () => { openForm(src, v); if (inp) inp.value = ""; }, kindOn = W => (sign ? W.read(sign).kind : "");
+  // nothing in the box: the plan's page asks for the rest with a tap, and has the name (and the kind, when the name says it)
+  if (!v) { if (!sign) { location.href = planAt(src); return; } whLoad().then(W => { location.href = planAt(src, W && kindOn(W), "", sign); }); return; }
+  whLoad().then(W => { if (!W) { location.href = planDrawn(v); return; } const r = W.read(v), c = whCity(r), k = r.kind || (r.named ? "" : kindOn(W)), kd = k ? mnIdx.kinds.findIndex(x => x[0] === k) : -1, name = sign || r.name;
+    if (!r.place && !k && !r.named) { classic(); return; }
+    // a pair with no ready list, or a town that isn't one of ours
+    if (r.other || r.named && !r.kind || (k && r.place && !(c && c[4].includes(kd))) || (r.place && !r.place.wide && !c)) { track("plan_no_list", {source: src, kind: k || "other", city: c ? c[0] : null}); location.href = planDrawn(r.place && !r.place.wide ? r.line : v); return; }
+    // the line itself waits in this browser: it can say more than two names do ("CA 90012, 20 seats"), and the pay page and the app read it
+    if (c && k) try { localStorage.setItem("placetta-typed", JSON.stringify({v: v.slice(0, 160), kind: k, city: c[0], at: Date.now()})); } catch(e){}
+    location.href = planAt(src, k, c && c[0], name); }).catch(classic);
 }
-document.querySelectorAll("form.starter, form.fask").forEach(f => f.addEventListener("submit", e => {
+document.querySelectorAll("form.starter, form.sg-f, form.fask").forEach(f => f.addEventListener("submit", e => {
   e.preventDefault(); const inp = f.querySelector("input"), v = inp.value.trim();
   // the footer's box is a question: sent empty, it waits for one
   if (!v && f.classList.contains("fask")) { inp.focus(); return; }
@@ -1166,15 +1225,17 @@ function updateResume(){
   updateMbar();
 }
 document.getElementById("resume")?.addEventListener("click", () => openForm("resume_chip"));
-var mnBar = null;   // a visitor's own plan is on the page (mnRender): the bar names it and goes to the pay page
+const inProgress = () => !submitted && qStep >= 1 && qStep <= 3;
 function updateMbar(){
   const bar = document.getElementById("mbar"); if (!bar) return;
-  const top = document.getElementById("top"), ctas = document.querySelector(".ctas");   // /more.html has neither: the bar shows there
+  const top = document.getElementById("top"), ctas = document.getElementById("close");   // /more.html has neither: the bar shows there
   const hero = top ? top.getBoundingClientRect() : {bottom: -1}, fin = ctas ? ctas.getBoundingClientRect() : {top: Infinity};
-  const inProg = !submitted && qStep >= 1 && qStep <= 3;
-  document.getElementById("mbarT").textContent = mnBar ? mnBar.text : inProg ? t("mbar.r").replace("{n}", qStep + 1) : t("mbar.t");
-  document.getElementById("mbarB").textContent = mnBar ? t("mn.go") : inProg ? t("mbar.rb") : t("mbar.b");
-  bar.classList.toggle("show", modal.hidden && hero.bottom < 0 && fin.top > innerHeight - 40);
+  const inProg = inProgress();
+  document.getElementById("mbarT").textContent = inProg ? t("mbar.r").replace("{n}", qStep + 1) : t("mbar.t");
+  document.getElementById("mbarB").textContent = inProg ? t("mbar.rb") : t("mbar.b");
+  // not over the tea house while it holds still: the path it would cover is the plan (2026-12-24)
+  const held = vHeld() && vStage.getBoundingClientRect().bottom > innerHeight * .8;
+  bar.classList.toggle("show", modal.hidden && hero.bottom < 0 && !held && fin.top > innerHeight - 40);
 }
 addEventListener("scroll", () => requestAnimationFrame(updateMbar), {passive:true});
 
@@ -1207,6 +1268,10 @@ const STRIP_INDUSTRIES = [["Milk tea shops", "Coffee shops", "Restaurants", "Hot
   ["奶茶店", "咖啡店", "餐厅", "火锅店", "烘焙店", "快餐店", "零售门店", "家具展厅", "健身房", "美妆个护", "消费品", "进口商", "仓储物流", "食品工厂", "科技公司", "游戏工作室", "医疗与生命科学", "汽车与新能源"]];
 const FURN = ["Ligne Roset","Natuzzi","Roche Bobois","BoConcept","Calligaris","Gautier","Schmidt","KUKA Home","QM Qumei","Oppein Home","Quanu"];
 if (VARIANT === "furniture") { const rest = BRANDS.filter(b => !FURN.includes(b)); BRANDS.length = 0; BRANDS.push(...FURN, ...rest); }
+// each country sees its own brands first in the row (the founder, 2026-12-27: "in each language you need to make the difference"); the rest follow as they were
+const BRANDS_AT_HOME = {"zh-CN": ["Molly Tea", "Chagee", "Luckin Coffee", "Mixue", "Happy Lamb Hot Pot", "Naisnow", "Zhu Guang Yu Hot Pot", "Cotti Coffee", "Guming", "LINLEE"], ja: ["Gyu-Kaku", "7-Eleven", "Lawson", "FamilyMart"], ko: ["Paris Baguette", "Tous les Jours", "bb.q Chicken"],
+  fr: ["Ligne Roset", "Roche Bobois", "Gautier", "Schmidt"], it: ["Natuzzi", "Calligaris"], de: ["Bosch"], da: ["BoConcept"], fil: ["Jollibee"], "es-419": ["Pollo Campero"]};
+function brandsHere(){ const c = document.documentElement.lang || "en", h = VARIANT === "furniture" ? [] : BRANDS_AT_HOME[c] || BRANDS_AT_HOME[c.split("-")[0]] || []; return h.concat(BRANDS.filter(b => !h.includes(b))); }
 function renderStrip(){
   if (!document.getElementById("mqt")) return;   // the hero's strip; /more.html has no hero
   if (!PROOF.customerNames) { const list = STRIP_INDUSTRIES[lang === "zh" ? 1 : 0], el = document.getElementById("mqt");
@@ -1223,11 +1288,12 @@ function renderStrip(){
       : `<span class="lg${tall ? " tall" : ""}${thin ? " thin" : ""}${mid ? " mid" : ""}${big ? " big" : ""}${typeof L === "object" && L.mq ? " mq" : ""}"${h}><img src="${src}" alt="${hide ? "" : esc(b)}" decoding="async"${dimAttr(src)}></span>`;
   };
   // phones get a shorter loop of logo brands: iOS Safari drops very wide animated layers, which made the strip vanish
-  const list = innerWidth < 768 ? BRANDS.filter(b => LOGOS[b]).slice(0, 18) : BRANDS;
+  const all = brandsHere(), list = innerWidth < 768 ? all.filter(b => LOGOS[b]).slice(0, 18) : all;
   const t = document.getElementById("mqt"); t.innerHTML = list.map(b => item(b, false)).join("") + list.map(b => item(b, true)).join("");
   t.style.animationDuration = Math.round(list.length * 1.25) + "s";
 }
 renderStrip();
+if (document.getElementById("mqt")) { let first = brandsHere()[0]; new MutationObserver(() => { const f = brandsHere()[0]; if (f !== first) { first = f; renderStrip(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); }
 /* Phones: iOS Safari drops a very wide animated layer under a mask, so the strip vanished. There it scrolls the
    container instead (scrolled content is tiled natively, at any width), paused when off screen. */
 (() => {
@@ -1235,20 +1301,18 @@ renderStrip();
   if (!mq || !(innerWidth < 768 || matchMedia("(pointer:coarse)").matches)) return;
   mq.classList.add("mqs");
   if (RM) return;
-  let x = 0, last = 0, on = true;
-  new IntersectionObserver(es => { on = es[0].isIntersecting; }).observe(mq);
-  const step = now => {
-    const dt = Math.min(64, now - (last || now)); last = now;
-    if (on && !document.hidden) {
-      const half = t.scrollWidth / 2;
-      if (half > 0) { x = (x + dt * 0.04) % half; mq.scrollLeft = x; }
-    }
-    requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+  // how long one round of it is is read when it changes, not at every frame: reading it lays the page out. Off the screen nothing runs
+  let x = 0, last = 0, on = true, half = 0, raf = 0;
+  const round = () => { half = t.scrollWidth / 2; }, step = now => {
+    raf = 0; const dt = Math.min(64, now - (last || now)); last = now;
+    if (half > 0) { x = (x + dt * 0.04) % half; mq.scrollLeft = x; }
+    go();
+  }, go = () => { if (!on || document.hidden) last = 0; else if (!raf) raf = requestAnimationFrame(step); };
+  round(); if (window.ResizeObserver) new ResizeObserver(round).observe(t); else setInterval(round, 1000); whenLoaded(round);
+  new IntersectionObserver(es => { on = es[es.length - 1].isIntersecting; go(); }).observe(mq); document.addEventListener("visibilitychange", go); go();
 })();
 
-/* ============ hero: real footage under a blue tint ============ */
+/* ============ hero: the founder's film, a shop at night (the sign on it: "land25") ============ */
 const HMAP = {world: [], states: [], dots: []};   // filled from /data/more.json (moreData)
 // /more.html has no hero: the film and its tint are then stand-ins nothing shows, so the code below runs the same way
 const hVid = document.getElementById("hVid") || document.createElement("video");
@@ -1258,11 +1322,13 @@ const hPlay = () => { if (!hRM.matches) hVid.play().catch(() => {}); };
 if (hRM.matches) { hVid.autoplay = false; hVid.removeAttribute("autoplay"); hVid.pause(); }
 hRM.addEventListener("change", () => { if (hRM.matches) hVid.pause(); else hPlay(); });
 new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) hPlay(); else hVid.pause(); })).observe(document.getElementById("top"));
-const hSvg = document.querySelector(".hero>svg") || document.createElementNS("http://www.w3.org/2000/svg", "svg"), hMqS = matchMedia("(max-width:639px)"), hMqM = matchMedia("(max-width:1023px)");
-const hFit = () => hSvg.setAttribute("viewBox", hMqS.matches ? "880 0 520 900" : hMqM.matches ? "700 0 812 900" : "0 0 1512 900");
-hFit(); hMqS.addEventListener("change", hFit); hMqM.addEventListener("change", hFit);
 function startScene(){ hPlay(); }
+// until it plays the page shows its first frame. A phone's film is a window of the laptop's, laid where it was cut from
+// (site/landing.css): one of another shape than its place, an older film out of a browser's store, is never shown, and a phone
+// turned on its side asks for the other one
 hVid.muted = true; hVid.defaultMuted = true;
+hVid.addEventListener("playing", () => hVid.classList.toggle("on", Math.abs(hVid.videoWidth / hVid.videoHeight - hVid.clientWidth / hVid.clientHeight) < .03));
+matchMedia("(max-width:767px)").addEventListener("change", () => { hVid.classList.remove("on"); hVid.load(); hPlay(); });
 // if the phone refused to autoplay (iOS low-power mode), start the footage on the first touch or scroll
 /* the hero film plays on its own on every phone: muted and inline, started as soon as it can play, and again on the first touch where a phone blocks autoplay (Low Power Mode) */
 (() => { const kick = () => { const top = document.getElementById("top"); if (!top) return; const r = top.getBoundingClientRect(); if (hVid.paused && r.bottom > 0) hPlay(); }; ["loadedmetadata", "canplay"].forEach(ev => hVid.addEventListener(ev, kick)); ["touchstart", "touchend", "pointerdown", "click", "scroll", "visibilitychange", "pageshow"].forEach(ev => addEventListener(ev, kick, {passive: true})); kick(); })();
@@ -1778,17 +1844,7 @@ function renderCl(){
   g.innerHTML = on.map(c => `<li><img src="${c.s}" alt="${esc(c.a[i])}" style="--h:${c.h}px" loading="lazy" decoding="async" draggable="false"></li>`).join("") + `<li class="clmore">${esc(t("cl.more"))}</li>`;
   fitCl();
   const pt = document.getElementById("partners"); if (pt) pt.hidden = !PROOF.partners;
-  const ptg = document.getElementById("ptG"); if (ptg) ptg.hidden = !PROOF.partners;
-  // three partners show; TikTok, bp and Siemens open under See more (the founder, Dec 9)
-  const ptx = document.getElementById("ptX"); if (ptx) ptx.hidden = !PROOF.partners;
 }
-document.addEventListener("click", e => {
-  const b = e.target.closest("#ptMore"); if (!b) return;
-  const m = document.getElementById("ptM"); if (!m) return;
-  const open = m.hidden; m.hidden = !open; b.setAttribute("aria-expanded", String(open));
-  const l = b.querySelector("span"); l.dataset.i18n = open ? "pt97.less" : "pt97.more"; l.textContent = t(l.dataset.i18n);
-  if (!open) b.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" });
-});
 let tsK = 0, tsHold = false, tsVis = true;
 document.addEventListener("click", e => { const b = e.target.closest(".tsx"); if (!b) return; const t2 = document.querySelector(`.tstab[data-ts="${b.dataset.ts}"]`); if (t2) { t2.click(); document.getElementById("tsBar").scrollIntoView({behavior: RM ? "auto" : "smooth", block: "center"}); } });
 function renderTsStrip(){
@@ -1980,13 +2036,21 @@ if (!RM) setInterval(() => { rIdx = (rIdx + 1) % CH.length; paintRot(); }, 2000)
 
 const XPG = [[["Government and academia", "政府与学术界"], [["U.S. FDA", "美国食品药品监督管理局"], ["Harvard University", "哈佛大学"], ["MIT", "麻省理工学院"], ["University of Pennsylvania", "宾夕法尼亚大学"], ["Princeton University", "普林斯顿大学"], ["Stanford University", "斯坦福大学"]]], [["Customs", "海关"], [["U.S. Customs and Border Protection", "美国海关与边境保护局"], ["Mexico's National Customs Agency (ANAM)", "墨西哥国家海关署（ANAM）"], ["EU Customs Union (DG TAXUD)", "欧盟关税同盟（DG TAXUD）"]]], [["AI and technology", "人工智能与科技"], [["OpenAI", "OpenAI"], ["Google", "谷歌"], ["Amazon", "亚马逊"], ["Huawei", "华为"], ["TikTok", "TikTok"], ["NVIDIA", "英伟达"], ["Tesla", "特斯拉"], ["TSMC", "台积电"]]], [["Trading and finance", "交易与金融"], [["Jane Street", "简街资本"], ["Citadel", "城堡投资"], ["Hudson River Trading", "哈德逊河交易"], ["Optiver", "澳帝华"], ["Renaissance Technologies", "文艺复兴科技"], ["Goldman Sachs", "高盛"], ["J.P. Morgan", "摩根大通"], ["Blackstone", "黑石集团"]]], [["Consumer, health and logistics", "消费、医疗与物流"], [["Walmart", "沃尔玛"], ["Costco", "开市客"], ["Johnson & Johnson", "强生"], ["DHL", "DHL"], ["Maersk", "马士基"]]]];
 /* experts tapestry: company names with the advisors' portraits woven in, each portrait pixelated until hovered */
-const XPN = 60, xpImgs = [], xpPx = [7, 11, 18, 32, 64];
+const XPN = 60, xpFaces = [], xpWait = [], xpPx = [7, 11, 18, 32, 64];
 let xpNear = !("IntersectionObserver" in window), xpQ = [];
 if (!xpNear) { const xpEl = document.getElementById("experts"); if (!xpEl) xpNear = true; else { const xio = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { xio.disconnect(); xpNear = true; xpQ.splice(0).forEach(a => xpDraw(...a)); } }, {rootMargin: "1200px 0px"}); xio.observe(xpEl); } }
-function xpImg(k){ if (!xpImgs[k]) { const im = new Image(); im.decoding = "async"; im.src = "media/people/advisor-" + (k + 1) + ".jpg"; xpImgs[k] = im; } return xpImgs[k]; }
+// the sixty portraits are one picture, eight across, 128px each (scripts/people/sheet.py); cut apart once, so none takes a
+// pixel from its neighbour. Calls back when they are there.
+function xpSheet(fn){
+  if (xpFaces.length) return fn();
+  if (xpWait.push(fn) > 1) return;
+  const im = new Image(); im.decoding = "async";
+  im.onload = () => { for (let k = 0; k < XPN; k++) { const c = document.createElement("canvas"); c.width = c.height = 128; c.getContext("2d").drawImage(im, k % 8 * 128, (k >> 3) * 128, 128, 128, 0, 0, 128, 128); xpFaces[k] = c; } xpWait.splice(0).forEach(f => f()); };
+  im.src = "media/people/advisors.webp";
+}
 function xpDraw(cv, k, px){
   if (!xpNear) { xpQ.push([cv, k, px]); return; }
-  const im = xpImg(k); if (!im.complete || !im.naturalWidth) { im.addEventListener("load", () => xpDraw(cv, k, cv._px || px), {once: true}); return; }
+  const im = xpFaces[k]; if (!im) { xpSheet(() => xpDraw(cv, k, cv._px || px)); return; }
   const S = cv.width, g = cv.getContext("2d"), t = xpDraw.tmp || (xpDraw.tmp = document.createElement("canvas")), tg = t.getContext("2d");
   cv._px = px;
   if (px >= S) { g.imageSmoothingEnabled = true; g.drawImage(im, 0, 0, S, S); return; }
@@ -2024,23 +2088,24 @@ function renderXp(){
 (function xpWallInit(){
   const cv = document.getElementById("xpWall"); if (!cv) return;
   const g = cv.getContext("2d"), ims = [], tiles = [], mk = document.createElement("canvas"), mg = mk.getContext("2d", {willReadFrequently: true});
-  let W = 0, H = 0, dpr = 1, run = false, t0 = performance.now(), loaded = 0, cols = 80, rows = 28, cell = 15, sc = 1, offX = 0, offY = 0;
+  let W = 0, H = 0, dpr = 1, run = false, t0 = performance.now(), cols = 80, rows = 28, cell = 15, sc = 1, offX = 0, offY = 0;
   // the still whale is drawn once at 4x the cell grid; each frame its rear columns are shifted up and down along a
   // travelling wave and the result is box-filtered down to one pixel per cell
   const SS = 4, st = document.createElement("canvas"), sg = st.getContext("2d"), bt = document.createElement("canvas"), bg = bt.getContext("2d"),
     hf = document.createElement("canvas"), hg = hf.getContext("2d");
-  // each portrait is pre-scaled once to the exact device-pixel size of a tile (halving step by step from the 512px
-  // original, so it stays crisp), and drawn on whole pixels: no resampling at draw time, so no blur
+  // each portrait is pre-scaled once to the exact device-pixel size of a tile (halving step by step from the sheet's
+  // 128px, so it stays crisp), and drawn on whole pixels: no resampling at draw time, so no blur
   let TP = 0;
   const mkTile = k => { const im = ims[k]; if (!im || !TP) return;
-    let src = im, w = im.naturalWidth;
+    let src = im, w = im.width;
     while (w / 2 >= TP) { const h = document.createElement("canvas"); w = Math.round(w / 2); h.width = h.height = w; const hg2 = h.getContext("2d"); hg2.imageSmoothingQuality = "high"; hg2.drawImage(src, 0, 0, w, w); src = h; }
     const c = document.createElement("canvas"); c.width = c.height = TP; const cg = c.getContext("2d"); cg.imageSmoothingQuality = "high"; cg.drawImage(src, 0, 0, TP, TP); tiles[k] = c; };
-  // Oct 18: the whale is drawn at once in plain tiles and each face fills in as its photo arrives, so the panel is never empty
+  // Oct 18: the whale is drawn at once in plain tiles and the faces fill in when their picture arrives, so the panel is never
+  // empty. With motion off nothing else draws it again, so it is drawn then (Dec 25: such a visitor never saw a face)
   let pend = false;
-  const redraw = () => { if (run || pend) return; pend = true; requestAnimationFrame(n => { pend = false; frame(n); }); };
+  const redraw = () => { if ((run && !RM) || pend) return; pend = true; requestAnimationFrame(n => { pend = false; frame(n); }); };
   // phone95: the advisors' photos load when the panel is a screen or so away, not with the first screen
-  ((el, fn) => { if (!el || !("IntersectionObserver" in window)) return fn(); const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {rootMargin: "1200px 0px"}); io.observe(el); })(document.getElementById("experts"), () => { for (let k = 0; k < XPN; k++) { const im = new Image(); im.decoding = "async"; im.onload = () => { ims[k] = im; mkTile(k); loaded++; redraw(); }; im.src = "media/people/advisor-" + (k + 1) + ".jpg"; } });
+  ((el, fn) => { if (!el || !("IntersectionObserver" in window)) return fn(); const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, {rootMargin: "1200px 0px"}); io.observe(el); })(document.getElementById("experts"), () => xpSheet(() => { xpFaces.forEach((c, k) => { ims[k] = c; mkTile(k); }); redraw(); }));
   const size = () => {
     if (W && cv.clientWidth === W) return;   // its height follows its width only: a phone's toolbar moving changes nothing here
     dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth;
@@ -2501,231 +2566,68 @@ new IntersectionObserver(es => es.forEach(e => {
 if (RM && document.getElementById("newRow")){ document.getElementById("newRow").classList.add("open"); }
 new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting && !fDone){ fDone = true; o.disconnect(); if (RM) { document.getElementById("frNew").classList.add("open"); renderFrRow(false); } else renderFrRow(true); } }), {threshold:.4}).observe(document.getElementById("frBox"));
 addEventListener("resize", fitTable);
-/* ============ land11 (Dec 3): Odelia answers on the page ============
-   A visitor types what they are opening and where, and the plan window under the hero becomes their own plan: the
-   filings for that business in that city, with each agency and fee, from the files the guides are built from
-   (site/guides/plan/, scripts/build-guides.mts). No model is called. The email is asked after the answer, and the
-   request is saved the way the steps save it (sendLead). A line that names neither a city nor a business opens the
-   steps as before, so nobody meets a dead end. */
+/* ============ what they typed, read ============
+   A line in a box names a business and a city, in the visitor's own words; the guides' index (/guides/plan/index.json) says
+   which of ours they are. The answer is the plan's own page (planAt). Until 2026-12-24 it was drawn in the window under the
+   hero: five filings of sixteen, an email box for the rest, and no address to send to anybody. */
 Object.assign(T.en, {"st.ph": "What are you opening, and where?", "st.phs": "Business and city",
-  "mn.title": "{k} in {c}", "mn.sub": "Your plan, from the agencies' own pages, checked {d}", "mn.reqs": "What you file", "mn.count": "{n} filings",
-  "mn.more": "and {n} more, in order, in your plan", "mn.fees": "Fixed government fees", "mn.feesn": "{n} more are set by your space or business", "mn.feesv": "Set by your space",
-  "mn.askKind": "What are you opening in {c}?", "mn.askCity": "Where are you opening your {k}?", "mn.noKind": "I don't have the verified list for a {k} in {c} yet. Pick the closest one, or tell me more and I'll build yours.",
-  "mn.else": "Something else", "mn.elseCity": "Another city", "mn.hint": "Tell me what you are opening and the list fills in here.",
-  "mn.offer": "I can prepare each one for your address and file it when you approve. Where should I send your plan?",
-  "mn.send": "Send my plan", "mn.useW": "Use WeChat instead", "mn.useE": "Use email instead",
-  "mn.done": "Saved for {c}. Open your plan and I fill in each one for your address: the agency, the fee, the order and how long it takes.",
-  "mn.doneW": "Saved. We will message you on WeChat at {c} with your plan.",
-  "mn.note": "Filings and fees come from each agency's own page. Your plan confirms each one for your address.", "mn.guide": "Read the full guide", "mn.back": "Back to the sample plan",
+  "mn.title": "{k} in {c}",
   "rd.h": "Start with a plan that knows your business.", "rd.sub": "Each one lists what that business files in that city, from the agencies' own pages. Open one, or type yours at the top.",
-  "rd.n": "{n} filings with {k} agencies", "rd.f": "About {f} in fixed government fees", "rd.fv": "Fees are set by the space", "rd.go": "Open this plan", "hx.l": "Or open one", "hx.aria": "Ready plans"});
+  "rd.n": "{n} filings with {k} agencies", "rd.f": "About {f} in fixed government fees", "rd.fv": "Fees are set by the space", "rd.go": "Open this plan"});
 Object.assign(T.zh, {"st.ph": "您要开什么店？开在哪里？", "st.phs": "业务和城市",
-  "mn.title": "在{c}开{k}", "mn.sub": "您的计划，依据各机构官网，{d}已核对", "mn.reqs": "需要办理的申请", "mn.count": "共 {n} 项",
-  "mn.more": "另有 {n} 项，按顺序列在您的计划里", "mn.fees": "固定金额的政府规费", "mn.feesn": "另有 {n} 项按场所或业务计算", "mn.feesv": "按场所计算",
-  "mn.askKind": "您要在{c}开什么店？", "mn.askCity": "您的{k}要开在哪里？", "mn.noKind": "{c}的{k}，我还没有核实过的清单。请选最接近的一项，或告诉我更多，我来为您梳理。",
-  "mn.else": "其他业务", "mn.elseCity": "其他城市", "mn.hint": "告诉我您要开什么店，清单会显示在这里。",
-  "mn.offer": "我可以按您的地址逐项准备，经您批准后提交。计划发到哪里？",
-  "mn.send": "把计划发给我", "mn.useW": "改用微信", "mn.useE": "改用邮箱",
-  "mn.done": "已保存到 {c}。打开计划后，我会按您的地址逐项补全：主管机构、费用、顺序和所需时间。",
-  "mn.doneW": "已保存。我们会通过微信 {c} 把计划发给您。",
-  "mn.note": "申请和费用均来自各机构官网。您的计划会按具体地址逐项确认。", "mn.guide": "阅读完整指南", "mn.back": "返回示例计划",
+  "mn.title": "在{c}开{k}",
   "rd.h": "从一份懂您行业的计划开始。", "rd.sub": "每份计划列出该行业在该城市需要办理的申请，均来自各机构官网。打开一份，或在页面顶部输入您的业务。",
-  "rd.n": "{k} 个机构，{n} 项申请", "rd.f": "固定金额的政府规费约 {f}", "rd.fv": "费用按场所计算", "rd.go": "打开这份计划", "hx.l": "或直接打开", "hx.aria": "现成计划"});
-// the words people use for each kind of business the guides cover; the longest match wins
-const MN_SYN = {"milk-tea-shop": ["milk tea", "bubble tea", "boba", "tea shop", "tea house", "teahouse", "tea store", "奶茶", "茶饮", "茶馆", "茶舍", "茶店"],
-  "coffee-shop": ["coffee", "cafe", "espresso", "咖啡"], "restaurant": ["restaurant", "diner", "eatery", "bistro", "noodle", "餐厅", "餐馆", "饭店", "餐饮", "面馆"],
-  "hot-pot-restaurant": ["hot pot", "hotpot", "火锅"], "bakery": ["bakery", "bake shop", "面包", "烘焙"], "dessert-shop": ["dessert", "ice cream", "gelato", "甜品", "冰淇淋"],
-  "grocery-store": ["grocery", "supermarket", "market", "超市", "杂货"], "retail-store": ["retail", "boutique", "store", "shop", "零售", "商店", "门店"],
-  "cosmetics-store": ["cosmetics store", "beauty store", "makeup store", "美妆店"], "toy-store": ["toy", "玩具"],
-  "importer-ecommerce": ["ecommerce", "e-commerce", "online store", "importer", "import", "电商", "进口"], "warehouse-3pl": ["warehouse", "3pl", "fulfillment", "仓库", "仓储"],
-  "tech-office": ["tech office", "tech company", "software", "startup", "saas", "office", "科技", "软件", "办公室"], "game-studio": ["game", "游戏"],
-  "consumer-products-brand": ["consumer products", "consumer brand", "consumer goods", "消费品"], "cosmetics-brand": ["cosmetics brand", "cosmetics", "skincare", "美妆", "护肤"],
-  "nail-salon": ["nail", "manicure", "美甲"], "hair-salon": ["hair", "barber", "美发", "理发"], "medical-device-importer": ["medical device", "医疗器械"],
-  "auto-repair-shop": ["auto repair", "car repair", "mechanic", "auto shop", "汽修", "修车"], "light-manufacturing": ["manufactur", "factory", "plant", "工厂", "制造"],
-  "furniture-showroom": ["furniture showroom", "showroom", "furniture", "家具展厅", "展厅", "家具"], "furniture-importer": ["furniture import", "家具进口"], "furniture-maker": ["furniture maker", "furniture factory", "家具制造", "家具厂"]};
-// the kinds offered first when the visitor named only a city, and the cities offered when they named only a business
-const MN_KINDS = ["restaurant", "milk-tea-shop", "coffee-shop", "retail-store", "nail-salon", "tech-office", "warehouse-3pl", "furniture-showroom", "light-manufacturing", "importer-ecommerce", "bakery", "hair-salon"];
-const MN_CITIES = ["los-angeles", "new-york-city", "san-francisco", "houston", "seattle", "chicago"];
-const MN_IND = {food: "fb", retail: "retail", beauty: "health", health: "health"};   // the steps' own industry values, so a request reads the same either way
-let mnIdx = null, mnIdxP = null, M = null;
+  "rd.n": "{k} 个机构，{n} 项申请", "rd.f": "固定金额的政府规费约 {f}", "rd.fv": "费用按场所计算", "rd.go": "打开这份计划"});
+let mnIdx = null, mnIdxP = null;
 // On a page published in Traditional (/zh-hant) this script's own Chinese is Traditional (scripts/hant.mjs hantScript:
-// site/landing.hant.js), and so are the plan files it reads (.hant.json). What a reader types is read in Traditional
+// site/landing.hant.js), and so is the plans' index it reads (.hant.json). What a reader types is read in Traditional
 // too, so a Simplified 纽约 still finds 紐約: the dictionary is fetched when the reader first steps into a text box.
 const HANT_PAGE = document.documentElement.getAttribute("data-zh-script") === "hant";
 const typedZh = s => (HANT_PAGE && window.PlacettaHant && window.PlacettaHant.to ? window.PlacettaHant.to(String(s || "")) : s);
 const MN_JSON = HANT_PAGE ? ".hant.json" : ".json";
 if (HANT_PAGE) { const need = e => { if (!(e.target && e.target.matches && e.target.matches("input,textarea"))) return; document.removeEventListener("focusin", need);
   const H = window.PlacettaHant; if (H && H.load) H.load().catch(() => {}); }; document.addEventListener("focusin", need); if (entered()) need({ target: document.activeElement }); }
-const mnFold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[.,，。、]/g, " ").replace(/\s+/g, " ").trim();
-const mnRx = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const mnCjk = s => /[^\x00-\x7f]/.test(s);
 function mnIndex(){ return mnIdxP || (mnIdxP = fetch("/guides/plan/index" + MN_JSON).then(r => r.ok ? r.json() : null).then(j => (mnIdx = j && j.cities && j.kinds ? j : null)).catch(() => null)); }
-function mnCity(text){
-  const f = mnFold(typedZh(text)); let best = null, len = 0;
-  for (const c of mnIdx.cities) for (const raw of [c[1], c[2]].concat(c[3])) { const n = mnFold(raw);
-    if (n.length > len && (mnCjk(n) ? f.includes(n) : new RegExp("(^|[^a-z0-9])" + mnRx(n) + "($|[^a-z0-9])").test(f))) { best = c; len = n.length; } }
-  return best;
+/* What somebody types in a box is read on their own machine (src/site/where.ts): the town, the business, and the shop's name
+   when one is there. The reader and its list of 14,000 places come when somebody steps into a box, and never before. */
+let WH = null, whP = null;
+function whLoad(){
+  if (whP) return whP; const get = u => fetch(u).then(r => (r.ok ? r.text() : "")).catch(() => ""), run = new Promise(ok => { const s = document.createElement("script"); s.src = "/where.js"; s.onload = s.onerror = ok; document.head.append(s); });
+  return whP = Promise.all([mnIndex(), get("/where.txt"), run]).then(([i, list]) => { const W = window.PlacettaWhere; if (!i || !list || !W) { whP = null; return null; } W.load(list, i); return WH = W; });
 }
-function mnKind(text){
-  const f = mnFold(typedZh(text)); let best = null, len = 0;
-  const tryIt = (slug, raw) => { const w = mnFold(raw); if (w.length > len && (mnCjk(w) ? f.includes(w) : new RegExp("(^|[^a-z0-9])" + mnRx(w)).test(f))) { best = slug; len = w.length; } };
-  for (const k of mnIdx.kinds) { tryIt(k[0], k[1]); tryIt(k[0], k[2]); (MN_SYN[k[0]] || []).forEach(w => tryIt(k[0], w)); }
-  return best;
-}
+/** The city of a line, when the free lists cover it. */
+const whCity = r => (r && r.place && r.place.slug && mnIdx.cities.find(c => c[0] === r.place.slug)) || null;
 const mnCap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const mnKindName = s => { const k = mnIdx.kinds.find(x => x[0] === s); return k ? k[1 + L()] : s; };
 const mnDay = d => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(d || ""); if (!m) return ""; return lang === "zh" ? `${+m[2]} 月 ${+m[3]} 日` : `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2] - 1]} ${+m[3]}`; };
 const mnFill = (k, o) => Object.keys(o).reduce((s, x) => s.split("{" + x + "}").join(o[x]), t(k));
-/** Opens the visitor's plan in the window. preset: [city slug, kind slug] from a ready plan. False when there is nothing to show. */
-async function mnOpen(text, src, preset){
-  const idx = await mnIndex(); if (!idx) return false;
-  const c = preset ? idx.cities.find(x => x[0] === preset[0]) : mnCity(text), k = preset ? preset[1] : mnKind(text);
-  if (!c && !k) return false;
-  let data = null;
-  if (c) { data = await fetch("/guides/plan/" + c[0] + MN_JSON).then(r => r.ok ? r.json() : null).catch(() => null); if (!data || !data.g) return false; }
-  M = {text: String(text || "").slice(0, 200), src, city: c || null, data, kind: c && k && data.g[k] ? k : null, want: k || null, sent: false, err: false, val: "",
-    contact: (lang === "zh") ? "wechat" : "email"};
-  mnShow(); return true;
-}
-function mnShow(){
-  const card = document.getElementById("spCard"), app = document.getElementById("mnApp"), note = document.getElementById("mnNote"); if (!card || !app) return;
-  card.classList.add("mine"); app.hidden = false;
-  const sn = document.querySelector(".sp-note:not(#mnNote)"); if (sn) sn.hidden = true; if (note) note.hidden = false;
-  mnRender();
-  const y = card.getBoundingClientRect().top + scrollY - (innerWidth < 768 ? 84 : 104);
-  scrollTo({top: Math.max(0, y), behavior: RM ? "auto" : "smooth"});
-  track("page_plan_shown", {source: M.src, city: M.city ? M.city[0] : null, kind: M.kind, asked_kind: M.want, typed: !!M.text});
-}
-function mnExit(){
-  const card = document.getElementById("spCard"), app = document.getElementById("mnApp"), note = document.getElementById("mnNote");
-  M = null; mnBar = null; updateMbar(); if (card) card.classList.remove("mine"); if (app) app.hidden = true; if (note) note.hidden = true;
-  const sn = document.querySelector(".sp-note:not(#mnNote)"); if (sn) sn.hidden = false;
-}
-function mnRender(){
-  const body = document.getElementById("mnBody"); if (!body || !M || !mnIdx) return;
-  const i = L(), c = M.city, cn = c ? c[1 + i] : "", kd = M.kind ? M.data.g[M.kind] : null;
-  const title = c && M.kind ? mnFill("mn.title", {k: i ? mnKindName(M.kind) : mnCap(mnKindName(M.kind)), c: cn}) : c ? cn : mnCap(mnKindName(M.want));
-  document.getElementById("mnTitle").textContent = title;
-  document.getElementById("mnSub").textContent = kd ? mnFill("mn.sub", {d: mnDay(M.data.d)}) : "";
-  const say = kd ? kd.a[i] : !c ? mnFill("mn.askCity", {k: mnKindName(M.want)}) : M.want && !M.data.g[M.want] ? mnFill("mn.noKind", {k: mnKindName(M.want), c: cn}) : mnFill("mn.askKind", {c: cn});
-  let chips = "";
-  if (!c) chips = MN_CITIES.map(s => mnIdx.cities.find(x => x[0] === s)).filter(Boolean).map(x => `<button type="button" data-mc="${x[0]}">${esc(x[1 + i])}</button>`).join("") + `<button type="button" data-melse>${t("mn.elseCity")}</button>`;
-  else if (!kd) { const have = Object.keys(M.data.g); chips = MN_KINDS.filter(s => have.includes(s)).concat(have.filter(s => !MN_KINDS.includes(s))).slice(0, 8).map(s => `<button type="button" data-mk="${s}">${esc(mnCap(mnKindName(s)))}</button>`).join("") + `<button type="button" data-melse>${t("mn.else")}</button>`; }
-  const who = '<p class="sp-who"><svg class="sp-od" viewBox="0 0 100 100" aria-hidden="true"><use href="#od-av"/></svg><b>Odelia</b></p>';
-  let plan = `<div class="sp-ph"><b>${t("mn.reqs")}</b><em>${kd ? mnFill("mn.count", {n: kd.f.length}) : ""}</em></div>`, c2 = "";
-  if (kd){
-    const rows = kd.f.map(n => M.data.f[n]), show = rows.slice(0, innerWidth < 768 ? 5 : 8), more = rows.length - show.length;   // a phone shows five, so the question after the list is one thumb away
-    plan += `<div class="sp-rows">${show.map(r => `<div class="sp-row"><div class="sp-rn"><b>${esc(r[i])}</b><small title="${esc(r[2 + i])}">${esc(r[2 + i])}</small></div><div class="sp-rs"><span class="mn-fee">${esc(r[4 + i])}</span></div></div>`).join("")}</div>`
-      + (more > 0 ? `<p class="mn-more">${mnFill("mn.more", {n: more})}</p>` : "")
-      + `<div class="sp-proj"><span><small>${t("mn.fees")}</small><em>${kd.c[1] ? mnFill("mn.feesn", {n: kd.c[1]}) : ""}</em></span><strong>${esc(kd.c[0] || t("mn.feesv"))}</strong></div>`;
-    const wc = M.contact === "wechat";
-    // 2026-12-24: the first thing offered is having it done (/start, the store already on it, paid with no account first);
-    // the plan by email is the second. Until then the plan's only button took an email address
-    c2 = M.sent
-      ? `<div class="sp-rep">${who}<p class="sp-say">${esc(mnFill(wc ? "mn.doneW" : "mn.done", {c: M.val.trim()}))}</p></div><a class="btn b-ink mn-open" href="/app/" data-track="handoff_app">${t("q.go")}</a>`
-      : `<div class="sp-rep">${who}<p class="sp-say">${t("mn.offer")}</p></div>
-         <div class="mn-buy"><a class="btn b-ink mn-go" href="${esc(mnStart())}" data-track="plan_start">${t("mn.go")}</a><p>${t("mn.price")}</p></div>
-         <p class="mn-or">${t("mn.or")}</p>
-         <form class="mn-f" id="mnForm" novalidate><label class="sr" for="mnIn">${wc ? t("q.wechat") : t("q.email")}</label><input class="mn-in" id="mnIn" ${wc ? 'autocomplete="off"' : 'type="email" autocomplete="email" inputmode="email"'} autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="${wc ? t("q.wechatph") : t("q.emailph")}" value="${esc(M.val)}" ${M.err ? 'aria-invalid="true"' : ""}><button type="submit" class="btn b-out">${t("mn.send")}</button></form>
-         <p class="qerr mn-err" id="mnErr" ${M.err ? "" : "hidden"}>${wc ? t("q.errWechat") : t("q.errEmail")}</p>
-         <p class="mn-fine"><span>${t("q.free")}</span><button type="button" class="mn-alt" data-mct="${wc ? "email" : "wechat"}">${wc ? t("mn.useE") : t("mn.useW")}</button></p>`;
-  } else plan += `<p class="mn-hint">${t("mn.hint")}</p>`;
-  body.innerHTML = `<div class="mn-c1"><div class="sp-ask"><span>${esc(M.text || title)}</span></div><div class="sp-rep">${who}<p class="sp-say">${esc(say)}</p></div>${chips ? `<div class="mn-chips" role="group">${chips}</div>` : ""}</div>
-    <div class="sp-plan mn-plan">${plan}</div>${c2 ? `<div class="mn-c2">${c2}</div>` : ""}`;
-  const note = document.getElementById("mnNote");
-  if (note) note.innerHTML = kd ? `${t("mn.note")} <a href="${esc(kd.u[i])}" data-track="page_plan_guide">${t("mn.guide")}</a>` : "";
-  const rs = document.getElementById("vRestart"); if (rs) rs.setAttribute("aria-label", t("mn.back"));
-  mnBar = kd && !M.sent ? {text: title, go: mnStart()} : null; updateMbar();
-}
-/** The pay page (site/start.js), in the language on the screen; mnStart opens it on the plan's own store. */
+/** The pay page (site/start.js), in the language on the screen. */
 const startAt = q => `/start?${q ? q + "&" : ""}lang=${L() ? "zh" : "en"}${HANT_PAGE ? "#script=hant" : ""}`;
-const mnStart = () => startAt(`kind=${M.kind}&city=${M.city[0]}`);
 document.querySelector(".prbtn")?.addEventListener("click", e => { e.currentTarget.href = startAt(""); });
-/** The plan on the screen in one line, as the app reads it back (src/plan/line.ts): the business and the place with the
- *  state or country that settles it ("Milk tea shop in Tampa, FL"), in their own words where those name the place.
- *  site/start.js line() writes the same one; scripts/pay-walk.mjs holds the two together. */
-function mnLine(){
-  const c = M.city, k = mnIdx.kinds.find(x => x[0] === M.kind), us = c[5] === "United States", st = c[7] || "", said = M.text;
-  if (said) {
-    const at = said.toLowerCase().indexOf(c[1].toLowerCase()), rest = at < 0 ? "" : said.slice(at + c[1].length);
-    if (at >= 0 && /^\s*,/.test(rest)) return said.slice(0, 160);
-    if (at >= 0) return (said.slice(0, at + c[1].length) + ", " + (us ? st : c[5]) + rest.replace(new RegExp("^\\s+" + st + "\\b"), "")).slice(0, 160);
-    if (said.includes(c[2])) return said.slice(0, 160);
-  }
-  return L() ? k[2] + "，" + (us ? "" : c[6]) + c[2] : mnCap(k[1]) + " in " + c[1] + (us ? (st && !c[1].endsWith(st) ? ", " + st : "") : ", " + c[5]);
-}
-function mnSubmit(){
-  const wc = M.contact === "wechat", v = wc ? M.val.trim() : mailTidy(M.val);
-  if (!(wc ? /^[A-Za-z0-9_+\-]{5,30}$/.test(v) : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))) {
-    M.err = true; mnRender(); const inp = document.getElementById("mnIn"); if (inp) inp.focus();
-    track("form_validation_error", {step: 4, field: M.contact, source: M.src}); return;
-  }
-  const slip = wc || slipSeen === v ? "" : mailSlip(v);
-  if (slip) { slipSeen = v; const er = document.getElementById("mnErr"); if (er) { er.innerHTML = slipLine(slip); er.hidden = false; track("form_email_slip", {step: 4, source: M.src}); return; } }
-  const sector = (mnIdx.kinds.find(x => x[0] === M.kind) || [])[3];
-  Q = Object.assign(blankQ(), {market: M.city[1], industry: MN_IND[sector] || "other", contact: M.contact, email: wc ? "" : v, wechat: wc ? v : "", plang: lang,
-    city: M.city[0], kind: M.kind, asked: M.text, via: "page_plan"});
-  source = M.src;
-  track("plan_request_submitted", {source, audience: audienceOf(source), preferred_language: lang, contact_method: M.contact, industry: Q.industry, market: Q.market, kind: M.kind, via: "page_plan"});
-  sendLead(leadRow());
-  submitted = true; qStep = 4;
-  try { localStorage.setItem("placetta-handoff", JSON.stringify({v: 1, at: Date.now(), email: wc ? "" : v, company: "", market: M.city[1] + (M.city[7] && !M.city[1].endsWith(M.city[7]) ? ", " + M.city[7] : ""), industry: Q.industry, opening: "", plang: lang, line: mnLine()})); } catch(e){}
-  try { localStorage.setItem("placetta-sent", "1"); localStorage.removeItem("placetta-draft"); } catch(e){}
-  M.sent = true; M.err = false; mnRender(); if (typeof updateResume === "function") updateResume();
-}
-/** What they typed goes to the pay page with them, in this browser, never in the address. */
-function mnKeep(){ try { const was = JSON.parse(localStorage.getItem("placetta-start") || "null") || {}; localStorage.setItem("placetta-start", JSON.stringify(Object.assign({}, was, {v: 1, at: Date.now(), kind: M.kind, city: M.city[0], typed: M.text}))); } catch(e){} }
-document.getElementById("mnApp")?.addEventListener("click", e => {
-  if (!M) return;
-  if (e.target.closest(".mn-go")) { mnKeep(); return; }
-  const k = e.target.closest("[data-mk]"), c = e.target.closest("[data-mc]"), ct = e.target.closest("[data-mct]");
-  if (k) { M.kind = k.dataset.mk; M.want = M.kind; track("page_plan_kind", {source: M.src, city: M.city[0], kind: M.kind}); mnRender(); return; }
-  if (c) { mnOpen(M.text, M.src, [c.dataset.mc, M.want]); return; }
-  if (ct) { M.contact = ct.dataset.mct; M.val = ""; M.err = false; mnRender(); const inp = document.getElementById("mnIn"); if (inp) inp.focus(); return; }
-  const fx = e.target.closest("[data-fix]");
-  if (fx) { M.val = fx.dataset.fix; mnSubmit(); return; }
-  if (e.target.closest("[data-melse]")) { const src = M.src, pre = M.city ? M.city[1] : (M.text || null); mnExit(); openForm(src, pre); }
-});
-document.getElementById("mnApp")?.addEventListener("input", e => { if (M && e.target.id === "mnIn") { M.val = e.target.value; if (M.err) { M.err = false; const er = document.getElementById("mnErr"); if (er) er.hidden = true; e.target.removeAttribute("aria-invalid"); } } });
-document.getElementById("mnApp")?.addEventListener("submit", e => { e.preventDefault(); if (M) mnSubmit(); });
-// the window's restart button leaves the visitor's plan and goes back to the sample
-document.addEventListener("click", e => { if (M && e.target.closest("#vRestart")) { e.stopImmediatePropagation(); mnExit(); const rs = document.getElementById("vRestart"); if (rs) rs.setAttribute("aria-label", t("aria.restart")); } }, true);
-/* ready plans: six named plans with their own counts, from plan/index.json. Each is a link to its guide; on this page it opens in the window. */
+/* ready plans: six named plans with their own counts, from plan/index.json. Each is a link to its guide; a press opens the plan itself (planAt). */
 function mnReady(){
   const g = document.getElementById("rdG"), sec = document.getElementById("ready"); if (!g || !sec) return;
   if (!mnIdx) { if (!mnIdxP) mnIndex().then(j => { if (j) mnReady(); }); return; }
   const i = L(), items = (mnIdx.ready || []).slice(0, 6);
-  if (items.length < 3) { sec.hidden = true; const hx = document.getElementById("hx"); if (hx) { hx.classList.remove("hx-wait"); hx.hidden = true; } return; }
+  if (items.length < 3) { sec.hidden = true; return; }
   g.innerHTML = items.map(r => { const c = mnIdx.cities.find(x => x[0] === r[0]); if (!c) return "";
     return `<a class="rd-c" href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}.html" data-rc="${r[0]}" data-rk="${r[1]}"><b>${esc(mnFill("mn.title", {k: i ? mnKindName(r[1]) : mnCap(mnKindName(r[1])), c: c[1 + i]}))}</b><span>${mnFill("rd.n", {n: r[2], k: r[3]})}</span><span>${r[4] ? mnFill("rd.f", {f: esc(r[4])}) : t("rd.fv")}</span><i>${t("rd.go")}<span aria-hidden="true">→</span></i></a>`; }).join("");
-  // land17 (2026-12-16): the cards repeated the hero's chips word for word, so the section stays hidden and the
-  // three plans live on as the chips below (the founder: "copy anthropic.com and sierra.ai so we are 9")
-  // land12: the first three, as one-tap chips under the hero's box, so a visitor gets a plan without typing
-  const hx = document.getElementById("hx"), hr = document.getElementById("hxR");
-  if (hx && hr) {
-    hr.innerHTML = items.slice(0, 3).map(r => { const c = mnIdx.cities.find(x => x[0] === r[0]); if (!c) return "";
-      return `<a href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}.html" data-rc="${r[0]}" data-rk="${r[1]}">${esc(mnFill("mn.title", {k: i ? mnKindName(r[1]) : mnCap(mnKindName(r[1])), c: c[1 + i]}))}</a>`; }).join("");
-    hr.setAttribute("aria-label", t("hx.aria")); hx.classList.remove("hx-wait"); hx.hidden = !hr.children.length;
-  }
 }
-document.getElementById("hxR")?.addEventListener("click", e => {
-  const a = e.target.closest("a[data-rc]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-  e.preventDefault(); track("hero_ready_open", {city: a.dataset.rc, kind: a.dataset.rk});
-  mnOpen("", "hero_ready", [a.dataset.rc, a.dataset.rk]).then(ok => { if (!ok) location.href = a.href; });
-});
 document.getElementById("rdG")?.addEventListener("click", e => {
   const a = e.target.closest("a[data-rc]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   e.preventDefault(); track("ready_plan_open", {city: a.dataset.rc, kind: a.dataset.rk});
-  mnOpen("", "ready", [a.dataset.rc, a.dataset.rk]).then(ok => { if (!ok) location.href = a.href; });
+  location.href = planAt("ready", a.dataset.rk, a.dataset.rc);
 });
-if (document.getElementById("mnApp")) {
+if (document.getElementById("st-hero") || document.getElementById("st-final")) {
   // the list of cities and kinds loads when the page is idle, and at the latest when the box is touched
   (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => mnIndex().then(() => mnReady()));
-  ["st-hero", "st-final"].forEach(id => { const el = document.getElementById(id); if (!el) return; el.addEventListener("focus", () => mnIndex(), {once: true}); if (entered(el)) mnIndex(); });
+  // the first touch of a box fetches the plan's page too, so the answer is there as the button is let go
+  const near = () => { whLoad(); if (near.done) return; near.done = true; for (const [href, as] of [[drFdaAt("/plan"), "document"], ["/plan.js", "script"], ["/plan.css", "style"], ["/media/plan/shop-shut.avif", "image"]]) { const l = document.createElement("link"); l.rel = "prefetch"; l.href = href; l.as = as; document.head.appendChild(l); } };
+  ["sgI", "st-hero", "st-final"].forEach(id => { const el = document.getElementById(id); if (!el) return; el.addEventListener("focus", near, {once: true}); if (entered(el)) near(); });
 }
 // land10d: each partner card says what the partner does, once; the shared second sentence is gone
-Object.assign(T.en, {"pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people.", "pt97.th": "Partnered with TikTok.", "pt97.tp": "Odelia prepares the company, licenses and FDA filings a brand needs before its first sale on TikTok.", "pt97.bh": "Partnered with BP.", "pt97.bp": "bp supplies energy to homes, businesses and cities around the world.", "pt97.sh": "Partnered with Siemens.", "pt97.sp": "Siemens' technology runs factories, power grids, trains and hospitals around the world.", "pt97.ih": "Partnered with Intuit.", "pt97.zh": "Partnered with Zoe Atkin.", "pt97.fh": "Partnered with Fernando Mendoza.", "lf.k": "What Odelia does", "lf.more": "See all 16 services", "lf.h": "From the first permit to the last day.", "lf.sub": "Odelia works your side of the lease, for the whole life of a store. Nothing is filed, paid or sent without your approval.", "lf.1h": "Open", "lf.1p": "Every license a new store needs, on the agency's own form, filed in the right order.", "lf.2h": "Renew", "lf.2p": "Every expiry date watched, and each renewal prepared before it's due.", "lf.3h": "Inspections", "lf.3p": "The store made ready from the agency's own checklist, and every citation fixed.", "lf.4h": "Lease", "lf.4p": "Your lease read against your licenses, and every lease date on the calendar.", "lf.5h": "Repairs", "lf.5p": "Contractors whose licenses she checked, and a permit when the work needs one.", "lf.6h": "Rent and fees", "lf.6p": "Rent, royalties, agency fees and taxes on one calendar, with a warning before each.", "lf.7h": "Books", "lf.7p": "Sales, payroll and income read from your apps into the returns that depend on them.", "lf.8h": "Close or move", "lf.8p": "Every license cancelled or transferred in order, and the record for your deposit.", "za.k": "Athletes", "za.h": "Olympic medallist Zoe Atkin joins Placetta.", "za.d": "The halfpipe world champion and an Olympic medallist at Milano Cortina 2026, with our partner Tor Labs.", "za.s1": "World champion", "za.s1d": "Halfpipe, 2025", "za.s2": "Gold", "za.s2d": "X Games Aspen 2026", "za.s3": "Olympic medal", "za.s3d": "Milano Cortina 2026", "pt97.fp": "Heisman winner and the first pick of the 2026 NFL Draft, with our partner Tor Labs.", "pt97.zp": "Halfpipe world champion and Olympic medallist, with our partner Tor Labs.", "fc.l": "Security and compliance", "fc.soc": "SOC 2 Type I", "fc.csa": "CSA STAR Level 1", "fc.pci": "PCI DSS", "fc.gdpr": "GDPR", "fc.ai": "EU AI Act", "fc.st": "In progress", "pt97.ip": "Intuit's QuickBooks keeps the books for millions of small businesses around the world.", "pt97.more": "See more partners", "pt97.less": "See fewer partners"});
-Object.assign(T.zh, {"pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。", "pt97.th": "携手 TikTok。", "pt97.tp": "品牌在 TikTok 卖出第一件商品之前所需的公司、执照和 FDA 申报，Odelia 都会准备好。", "pt97.bh": "携手英国石油。", "pt97.bp": "英国石油为世界各地的家庭、企业和城市供应能源。", "pt97.sh": "携手西门子。", "pt97.sp": "西门子的技术驱动着世界各地的工厂、电网、列车和医院。", "pt97.ih": "携手 Intuit。", "pt97.zh": "携手 Zoe Atkin。", "pt97.fh": "携手 Fernando Mendoza。", "lf.k": "Odelia 能做什么", "lf.more": "查看全部 16 项服务", "lf.h": "从第一张许可，到最后一天。", "lf.sub": "在门店的整个生命周期里，Odelia 站在您这一边。未经您批准，绝不提交、付款或发送。", "lf.1h": "开店", "lf.1p": "新店所需的每项执照，用机构自己的表格填写，按正确顺序提交。", "lf.2h": "续期", "lf.2p": "盯住每个到期日，在到期前备好每项续期。", "lf.3h": "检查", "lf.3p": "按机构自己的清单让门店做好准备，并整改每一项被指出的问题。", "lf.4h": "租约", "lf.4p": "对照您的证照阅读租约，并把租约上的每个日期记入日历。", "lf.5h": "维修", "lf.5p": "找已核实执照的承包商，施工需要许可时一并办理。", "lf.6h": "租金与规费", "lf.6p": "租金、特许权使用费、政府规费和税款放在同一个日历上，到期前提醒。", "lf.7h": "账目", "lf.7p": "从您的应用读取销售、薪资和收入，填入相关的各项申报。", "lf.8h": "关店或迁址", "lf.8p": "按顺序注销或转移每一项证照，并留存取回押金所需的记录。", "za.k": "运动员", "za.h": "奥运奖牌得主 Zoe Atkin 加入快哉。", "za.d": "U 型场地世界冠军、米兰-科尔蒂纳 2026 冬奥会奖牌得主，经由我们的合作伙伴 Tor Labs。", "za.s1": "世界冠军", "za.s1d": "U 型场地，2025", "za.s2": "金牌", "za.s2d": "2026 阿斯彭 X Games", "za.s3": "奥运奖牌", "za.s3d": "米兰-科尔蒂纳 2026", "pt97.fp": "海斯曼奖得主、2026 年 NFL 选秀状元，经由我们的合作伙伴 Tor Labs。", "pt97.zp": "U 型场地世界冠军、奥运奖牌得主，经由我们的合作伙伴 Tor Labs。", "fc.l": "安全与合规", "fc.soc": "SOC 2 Type I", "fc.csa": "CSA STAR 一级", "fc.pci": "PCI DSS", "fc.gdpr": "GDPR", "fc.ai": "欧盟《人工智能法》", "fc.st": "进行中", "pt97.ip": "Intuit 旗下的 QuickBooks，为全球数以百万计的小企业记账。", "pt97.more": "查看更多合作伙伴", "pt97.less": "收起"});
+Object.assign(T.en, {"lf.k": "What Odelia does", "lf.more": "See all 16 services", "lf.h": "From the first permit to the last day.", "lf.sub": "Odelia works your side of the lease, for the whole life of a store. Nothing is filed, paid or sent without your approval.", "lf.1h": "Open", "lf.1p": "Every license a new store needs, on the agency's own form, filed in the right order.", "lf.2h": "Renew", "lf.2p": "Every expiry date watched, and each renewal prepared before it's due.", "lf.3h": "Inspections", "lf.3p": "The store made ready from the agency's own checklist, and every citation fixed.", "lf.4h": "Lease", "lf.4p": "Your lease read against your licenses, and every lease date on the calendar.", "lf.5h": "Repairs", "lf.5p": "Contractors whose licenses she checked, and a permit when the work needs one.", "lf.6h": "Rent and fees", "lf.6p": "Rent, royalties, agency fees and taxes on one calendar, with a warning before each.", "lf.7h": "Books", "lf.7p": "Sales, payroll and income read from your apps into the returns that depend on them.", "lf.8h": "Close or move", "lf.8p": "Every license cancelled or transferred in order, and the record for your deposit.", "za.k": "Athletes", "za.h": "Olympic medallist Zoe Atkin joins Placetta.", "za.d": "The halfpipe world champion and an Olympic medallist at Milano Cortina 2026, with our partner Tor Labs.", "za.s1": "World champion", "za.s1d": "Halfpipe, 2025", "za.s2": "Gold", "za.s2d": "X Games Aspen 2026", "za.s3": "Olympic medal", "za.s3d": "Milano Cortina 2026", "fc.l": "Security and compliance", "fc.soc": "SOC 2 Type I", "fc.csa": "CSA STAR Level 1", "fc.pci": "PCI DSS", "fc.gdpr": "GDPR", "fc.ai": "EU AI Act", "fc.st": "In progress"});
+Object.assign(T.zh, {"lf.k": "Odelia 能做什么", "lf.more": "查看全部 16 项服务", "lf.h": "从第一张许可，到最后一天。", "lf.sub": "在门店的整个生命周期里，Odelia 站在您这一边。未经您批准，绝不提交、付款或发送。", "lf.1h": "开店", "lf.1p": "新店所需的每项执照，用机构自己的表格填写，按正确顺序提交。", "lf.2h": "续期", "lf.2p": "盯住每个到期日，在到期前备好每项续期。", "lf.3h": "检查", "lf.3p": "按机构自己的清单让门店做好准备，并整改每一项被指出的问题。", "lf.4h": "租约", "lf.4p": "对照您的证照阅读租约，并把租约上的每个日期记入日历。", "lf.5h": "维修", "lf.5p": "找已核实执照的承包商，施工需要许可时一并办理。", "lf.6h": "租金与规费", "lf.6p": "租金、特许权使用费、政府规费和税款放在同一个日历上，到期前提醒。", "lf.7h": "账目", "lf.7p": "从您的应用读取销售、薪资和收入，填入相关的各项申报。", "lf.8h": "关店或迁址", "lf.8p": "按顺序注销或转移每一项证照，并留存取回押金所需的记录。", "za.k": "运动员", "za.h": "奥运奖牌得主 Zoe Atkin 加入快哉。", "za.d": "U 型场地世界冠军、米兰-科尔蒂纳 2026 冬奥会奖牌得主，经由我们的合作伙伴 Tor Labs。", "za.s1": "世界冠军", "za.s1d": "U 型场地，2025", "za.s2": "金牌", "za.s2d": "2026 阿斯彭 X Games", "za.s3": "奥运奖牌", "za.s3d": "米兰-科尔蒂纳 2026", "fc.l": "安全与合规", "fc.soc": "SOC 2 Type I", "fc.csa": "CSA STAR 一级", "fc.pci": "PCI DSS", "fc.gdpr": "GDPR", "fc.ai": "欧盟《人工智能法》", "fc.st": "进行中"});
 Object.assign(T.en, {"th.loc": "Wuyi Mountains to San José", "th.aria": "The 8 licenses and permits, in order", "th.note": "A sample plan. Dates are estimates, not a guarantee.", "th.ap": "Approved by the {a}, {d}.", "th.rv": "In review at the {a}.",
  "th.0h": "You need 8 licenses and permits.", "th.0p": "From the state, the county and the city. I file them in order.", "th.1": "You can do business in California.", "th.2": "You can sell, and collect the sales tax.", "th.3": "The city knows you by name.", "th.4": "Your kitchen can be built.",
  "th.5": "The build-out can begin.", "th.6": "The lanterns can be lit.", "th.7": "Your sign goes up.", "th.8r": "Comes with the final inspection.", "th.8h": "Open in March 2027.", "th.8p": "All 8 are approved. I track every renewal from here."});
@@ -2740,21 +2642,308 @@ Object.assign(T.zh, {"fask.l": "向 Odelia 咨询许可和执照", "fask.ph": "�
 /* land15 (2026-12-03, the founder: "you should sell the dream to the buyer. buyers buy because they believe in the dream"):
    the hero leads with where the brand ends up, open in the cities its owner pictures, and Odelia is how. Nothing here
    promises a date or a count: every country works (docs/WORLD.md), and she files only on approval. */
-Object.assign(T.en, {"hero.h1": "Your brand, open<br><em>in every city you dream of.</em>", "hero.sub": "Pick the city. Odelia, Placetta's AI agent, finds every license it takes to open there, prepares each one in the local language, and files it when you approve. In English and Chinese.", "hero.subm": "Pick the city. Odelia gets every license it takes to open there. You approve.", "lp99.demo": "Watch a store go from an idea to open."});
+Object.assign(T.en, { "hero.subm": "Pick the city. Odelia gets every license it takes to open there. You approve.", "lp99.demo": "Watch a store go from an idea to open."});
 Object.assign(T.en, {"final.h": "<span class=\"l1\">Your next city is waiting.</span><span class=\"l2\">Hire Odelia.</span>"});
 Object.assign(T.zh, {"final.h": "<span class=\"l1\">下一座城市在等您。</span><span class=\"l2\">让 Odelia 加入您的团队。</span>"});
-Object.assign(T.zh, {"hero.h1": "把品牌开到<br><em>您想去的每一座城市。</em>", "hero.sub": "选好城市，快哉的 AI 代理 Odelia 梳理在当地开店所需的每一项执照，用当地语言逐项准备，经您确认后提交。中英文均可。", "hero.subm": "选好城市，Odelia 办好在当地开店所需的每一项执照。您只需确认。", "lp99.demo": "看一家门店从想法走到开业。"});
+Object.assign(T.zh, { "hero.subm": "选好城市，Odelia 办好在当地开店所需的每一项执照。您只需确认。", "lp99.demo": "看一家门店从想法走到开业。"});
 Object.assign(T.en, {"foot.store": "Open a store in the USA", "foot.tm": "US trademark", "foot.l1": "L-1 visa guide"});
 Object.assign(T.zh, {"foot.store": "美国开店", "foot.tm": "美国商标注册", "foot.l1": "L1签证", "foot.pricing": "价格"});
 // 2026-12-24: paying is one press from the plan and from the price (/start, docs/PRICING.md "Paying before an account")
-Object.assign(T.en, {"mn.offer": "I can prepare each one for your address and file it when you approve.", "mn.go": "Have Odelia file them", "mn.price": "$149 a store a month, billed yearly. No account needed first.", "mn.or": "Not yet? Save your plan, free.", "mn.send": "Save my plan", "mn.doneW": "Saved. We'll message you on WeChat at {c}. Your plan is ready now.", "q.goW": "Saved for {c}. We'll message you there. Nothing is filed without your approval.", "price.go": "Get the store plan", "price.free": "Or see your plan free first"});
-Object.assign(T.zh, {"mn.offer": "我可以按您的地址逐项准备，经您批准后提交。", "mn.go": "交给 Odelia 办理", "mn.price": "每家门店每月 149 美元，按年付费，无需先注册。", "mn.or": "还没决定？先免费保存计划。", "mn.send": "保存计划", "mn.doneW": "已保存。我们会通过微信 {c} 联系您。计划现在就可以打开。", "q.goW": "已保存：{c}。我们会通过微信联系您。未经您批准，不会提交任何申请。", "price.go": "开通门店方案", "price.free": "或先免费查看计划"});
-Object.assign(T.en, {"pt97.wh": "Partnered with AWS.", "pt97.wp": "Amazon Web Services runs the cloud that millions of businesses around the world are built on."});
-Object.assign(T.zh, {"pt97.wh": "携手 AWS。", "pt97.wp": "亚马逊云科技（AWS）是全球数以百万计企业所依托的云平台。"});
-/* the wedge (the founder, 2026-12-21): Chinese brands opening stores in the USA, said first on the homepage */
-Object.assign(T.en, {"hero.sub": "Built for Chinese brands opening stores in the USA: visas, licenses, permits, trademarks. Copy. Paste. Open.", "hero.subm": "Built for Chinese brands opening in the USA. Copy. Paste. Open."});
-Object.assign(T.zh, {"hero.sub": "专为中国品牌出海美国而建：签证、执照、许可、商标，一次建成，处处开业。", "hero.subm": "专为中国品牌出海美国而建，一次建成，处处开业。"});
-applyAll(); fitTable(); bindCounters(); setPlay(vPlaying); onScroll(); requestAnimationFrame(vLoop); updateResume(); startScene(); renderMap();
+Object.assign(T.en, {"q.goW": "Saved for {c}. We'll message you there. Nothing is filed without your approval.", "price.go": "Get the store plan", "price.free": "Or see your plan free first"});
+Object.assign(T.zh, {"q.goW": "已保存：{c}。我们会通过微信联系您。未经您批准，不会提交任何申请。", "price.go": "开通门店方案", "price.free": "或先免费查看计划"});
+/* who it is for, said first (the founder, 2026-12-21: Chinese brands opening in the USA; 2026-12-27: that is said to the people it is true of).
+   English speaks to any brand; Simplified to China's, Traditional to Hong Kong's and Macau's (scripts/hant.mjs BRANDS_OF), and each of the 33
+   other languages to its own country's (scripts/i18n-own, more.json) */
+Object.assign(T.en, { "hero.subm": "Built for brands opening in the USA. Copy.\u00a0Paste.\u00a0Open."});
+Object.assign(T.zh, { "hero.subm": "<span class=\"keep\">专为中国品牌出海美国而建，</span><span class=\"keep\">一次建成，处处开业。</span>"});
+/* land25 (Dec 26): the first screen is one picture, one line, one box (the founder: "do it like Elon Musk and Peter Thiel").
+   The headline's first words are the sign over the shop, and a visitor writes their own there; the box under it asks what and
+   where, and the line and the count answer as it's typed. A visa and the FDA's renewal stand beside the box, each a press
+   from its own page. Every word of theirs is what that page sells: src/visas/sell.ts (the lowest tier) and
+   scripts/seo/fda.mjs, held by npm run test:seo. When the FDA's last renewal order is taken its door turns by itself into
+   the registration's, for whoever missed the date (/fda-registration). */
+Object.assign(T.en, {"foot.sd": "Open a friend's shop", "foot.why": "Why Placetta", "foot.onto": "The Permission Ontology", "foot.door": "When an inspector walks in", "foot.insp": "You're the inspector", "dh.i": "Or be the inspector for a minute", "dh.h": "The inspector is here.<br>You're not.", "dh.p": "Put this sign by the register. Whoever's on shift scans it. Their phone tells them what to do, says it in English for them, and calls you.", "dh.a": "Make my sign", "dh.t": "Tap it. The phone works.", "dh.ph": "A working phone: what your staff see when they scan the sign", "sg.you": "Your brand", "hero.h1": "open in every city you dream of.", "sg.in": "open in {c}.", "sg.hint": "Write your brand on the sign", "sg.send": "Send this to your partner", "sg.sent": "Link copied", "sg.logo": "Add your logo", "sg.letters": "Use letters instead", "sg.save": "Save the picture", "sg.saved": "Saved", "sg.nologo": "We couldn't find a logo in that file. Try a PNG.", "sg.hold": "Press and hold the picture to save it.", "sg.shut": "Close",
+  "hero.how": "Odelia files each license, and you pay when it's approved.", "sg.n": "{what} takes {n} filings with {k} agencies there.", "sg.go": "See every license {what} needs there, free.", "sg.goit": "See every license it takes there, free.", "sg.ask": "Add what you're opening to see every license it takes.", "sg.city": "Add the city to see every license it takes.", "dr.see": "See my licenses", "dr.note.store": "Free list, no card. Then from $149 a store a month.",
+  "dr.visa": "Get a visa", "dr.visap": "From $29", "dr.fda": "FDA renewal", "dr.fdue": "$99, by Dec 31", "dr.days": "$99, {n} days left", "dr.day": "$99, 1 day left", "dr.last": "$99, last day", "dr.reg": "FDA registration", "dr.regp": "$149",
+  "pap.n": "Example: <b>{f}</b>, filled in by Odelia", "pap.one": "<b>{f}</b>, 1 of your {n} filings", "pap.yours": "<b>{f}</b>, with your store on it", "pap.light": "Light: examples", "pap.sign": "You sign here", "pap.name": "Your store's name", "pap.alt": "{f}, filled in by Odelia for a made-up tea house"});
+Object.assign(T.zh, {"foot.sd": "替朋友开一家店", "foot.why": "为什么是快哉", "foot.onto": "准入本体", "foot.door": "检查员来了怎么办", "foot.insp": "你是检查员", "dh.i": "也可以当一分钟检查员", "dh.h": "检查员来了，<br>您却不在店里。", "dh.p": "把这张标牌贴在收银台旁。谁当班，谁扫一扫：手机会一步步告诉他怎么做，替他说英文，再打给您。", "dh.a": "制作我的标牌", "dh.t": "点点看，这部手机能用。", "dh.ph": "一部可以操作的手机：员工扫码后看到的画面", "sg.you": "您的品牌", "hero.h1": "开到您想去的每一座城市。", "sg.in": "开到{c}。", "sg.hint": "在招牌上写下您的品牌", "sg.send": "发给合伙人看看", "sg.sent": "链接已复制", "sg.logo": "放上您的标志", "sg.letters": "改用文字", "sg.save": "保存图片", "sg.saved": "已保存", "sg.nologo": "没能从这个文件里认出标志，换一张 PNG 试试。", "sg.hold": "长按图片即可保存。", "sg.shut": "关闭",
+  "hero.how": "<span class=\"keep\">每一项执照都由 Odelia 办理，</span><span class=\"keep\">获批后才收取该项费用。</span>", "sg.n": "<span class=\"keep\">在当地开{what}，</span><span class=\"keep\">需向 {k} 个机构办理 {n} 项申请。</span>", "sg.go": "<span class=\"keep\">在当地经营{what}需要哪些执照，</span><span class=\"keep\">点一下就能看到，免费。</span>", "sg.goit": "<span class=\"keep\">在当地开业需要哪些执照，</span><span class=\"keep\">点一下就能看到，免费。</span>", "sg.ask": "<span class=\"keep\">再写上您要开什么店，</span><span class=\"keep\">就能看到需要办的每一项执照。</span>", "sg.city": "<span class=\"keep\">再写上城市，</span><span class=\"keep\">就能看到需要办的每一项执照。</span>", "dr.see": "查看所需执照", "dr.note.store": "清单免费，无需银行卡。之后每店每月 149 美元起。",
+  "dr.visa": "办签证", "dr.visap": "29 美元起", "dr.fda": "FDA 续期", "dr.fdue": "99 美元，年底截止", "dr.days": "99 美元，剩 {n} 天", "dr.day": "99 美元，剩 1 天", "dr.last": "99 美元，今天截止", "dr.reg": "FDA 注册", "dr.regp": "149 美元",
+  "pap.n": "示例：<b>{f}</b>，由 Odelia 填写", "pap.one": "<b>{f}</b>，您 {n} 项申请之一", "pap.yours": "<b>{f}</b>，已写上您的店", "pap.light": "浅色为示例", "pap.sign": "您在此签字", "pap.name": "您的店名", "pap.alt": "{f}，由 Odelia 为一家虚构的茶馆填写"});
+
+/* ============ what waiting costs: the visitor's own rent, counted while they read (2026-12-27) ============ */
+Object.assign(T.en, {"wait.h": "An empty store pays rent by the second.", "wait.s": "since you opened this page", "wait.d": "That's {d} a day. Placetta is {p}."});
+Object.assign(T.zh, {"wait.h": "空着的店，每一秒都在付房租。", "wait.s": "从您打开这个页面算起", "wait.d": "一天就是 {d}，快哉一天只要 {p}。"});
+(() => {
+  const box = document.getElementById("wait"), rent = document.getElementById("waitR"), n = document.getElementById("waitN"), d = document.getElementById("waitD"); if (!box || !rent) return;
+  const usd = (v, c) => "$" + v.toLocaleString("en-US", {minimumFractionDigits: c, maximumFractionDigits: c}), DAY = 365 / 12, ONE = 149 * 12 / 365;
+  let month = 6800, near = false;
+  const tick = () => { n.textContent = usd(month / DAY / 86400 * performance.now() / 1000, 2); };
+  const say = () => { d.textContent = t("wait.d").replace("{d}", usd(month / DAY, 0)).replace("{p}", usd(ONE, 2)); };
+  rent.addEventListener("input", () => { month = Math.min(999999, +rent.value.replace(/\D/g, "") || 0); const at = rent.value.length - rent.selectionStart; rent.value = month ? month.toLocaleString("en-US") : ""; const to = Math.max(0, rent.value.length - at); rent.setSelectionRange(to, to); tick(); say(); });
+  rent.addEventListener("change", () => track("wait_rent", {rent: Math.round(month / 1000) * 1000}));
+  tick(); say(); new MutationObserver(say).observe(document.documentElement, {attributes: true, attributeFilter: ["lang"]});
+  new IntersectionObserver(es => { near = es[es.length - 1].isIntersecting; if (near) tick(); }).observe(box); setInterval(() => { if (near && !document.hidden) tick(); }, 1000);
+})();
+/* land24 (Dec 24): the work itself, on the first screen. A visitor had to type before the page showed them anything, and
+   what it showed was a list, which is what we say other software sells. Now one of the agencies' own forms fills itself
+   in beside the box, by the code that fills a customer's (npm run seo:papers: the picture, and where
+   each answer lands). It arrives as Los Angeles County's; a store typed in the box, or a ready plan under the pointer,
+   turns it to that city's own, with the visitor's words on it in ink and the example's answers lighter. */
+const PAPERS = {
+  "lac-health-permit": ["LA County's own form", "洛杉矶县官方表格"], "oc-health-permit": ["Orange County's own form", "橙县官方表格"], "sf-dph-plan-check": ["San Francisco's own form", "旧金山官方表格"],
+  "ny-dol-100": ["New York State's own form", "纽约州官方表格"], "hou-food-dealer": ["Houston's own form", "休斯顿官方表格"], "aus-food-permit": ["Austin's own form", "奥斯汀官方表格"],
+  "tx-ap201": ["Texas's own form", "得克萨斯州官方表格"], "wa-bls": ["Washington's own form", "华盛顿州官方表格"], "bos-food-permit": ["Boston's own form", "波士顿官方表格"],
+  "il-tax": ["Illinois's own form", "伊利诺伊州官方表格"], "fl-dbpr": ["Florida's own form", "佛罗里达州官方表格"], "snhd-plan-review": ["Las Vegas's own form", "拉斯维加斯官方表格"],
+  "nj-reg": ["New Jersey's own form", "新泽西州官方表格"], "az-tpt": ["Arizona's own form", "亚利桑那州官方表格"], "md-cra": ["Maryland's own form", "马里兰州官方表格"],
+  "fulton-plan-review": ["Fulton County's own form", "富尔顿县官方表格"], "irs-ss4": ["The IRS's own form", "美国国税局官方表格"]
+};
+// whose sheet a city turns to: the food permit of its own health department, else what any business in the state files
+const PAPER_CITY = {"los-angeles": "lac-health-permit", arcadia: "lac-health-permit", alhambra: "lac-health-permit", torrance: "lac-health-permit", glendale: "lac-health-permit", "san-gabriel": "lac-health-permit",
+  irvine: "oc-health-permit", "san-francisco": "sf-dph-plan-check", houston: "hou-food-dealer", austin: "aus-food-permit", boston: "bos-food-permit", miami: "fl-dbpr", tampa: "fl-dbpr", orlando: "fl-dbpr",
+  "las-vegas": "snhd-plan-review", henderson: "snhd-plan-review", atlanta: "fulton-plan-review"};
+const PAPER_STATE = {NY: "ny-dol-100", TX: "tx-ap201", IL: "il-tax", NJ: "nj-reg", AZ: "az-tpt", MD: "md-cra", WA: "wa-bls"};
+/** Drawn the same by the build (scripts/seo/build.mjs takes this object as it stands) and by the page. */
+const PAPER_DRAW = {
+  esc: s => String(s).split("&").join("&amp;").split("<").join("&lt;").split('"').join("&quot;"),
+  pc: (n, of) => +(n / of * 100).toFixed(2) + "%",
+  /** The answers, in the order a pen reaches them. f: the visitor's own words ({name, city, st}); what they haven't
+   *  said yet stays the example's, lighter. ph: what stands where a store's name goes until there is one. */
+  rows(j, f, ph) {
+    const { esc, pc } = this;
+    return j.on.map((r, i) => {
+      if (typeof r[3] !== "string") return `<b style="left:${pc(r[0], j.w)};top:${pc(r[1], j.h)};width:${pc(r[2], j.w)};height:${pc(r[3], j.h)};--i:${i}"${f ? ' class="ex"' : ""}></b>`;
+      const [x, y, size, text, k, w, cells] = r, at = f && f.city && f.st ? f.city + ", " + f.st : "";
+      const mine = f && (k === "n" || (k === "c" && f.city) || (k === "s" && f.st) || (k === "a" && at)), say = !mine ? text : k === "n" ? f.name || ph : k === "c" ? f.city : k === "s" ? f.st : at;
+      const s = +Math.max(5, Math.min(k === "n" ? Math.max(size, 9) : size, (w - 3) / Math.max(1, say.length * .54))).toFixed(1), cls = [cells ? "cb" : "", f && !mine ? "ex" : "", mine ? (k !== "n" ? "me" : f.name ? "me nm" : "me nm ask") : ""].filter(Boolean).join(" ");
+      return `<i style="left:${pc(x, j.w)};top:${pc(y - s * .85, j.h)};--s:${s};--i:${i}${cells ? `;width:${pc(w, j.w)};--c:${cells}` : ""}"${cls ? ` class="${cls}"` : ""}>${cells ? [...say].slice(0, cells).map(c => `<u>${esc(c)}</u>`).join("") : esc(say)}</i>`;
+    }).join("");
+  },
+  /** The sheet's own measures, and where it's cut: below the line the owner signs, or the last answer. */
+  size(j) { const l = j.on[j.on.length - 1]; return `--w:${j.w};--cut:${Math.round(Math.min(j.h, j.sign ? j.sign[1] + j.sign[3] + 16 : Math.max(j.w, l[1] + 46)))}`; },
+  /** Odelia is the pen: she goes from answer to answer and comes to rest where the owner signs. */
+  fly(j) {
+    const u = n => +(n / j.w * 100).toFixed(1) + "cqw", at = (x, y) => `transform:translate(calc(${u(x)} - 50%),calc(${u(y)} - 96%))`, n = j.on.length, step = Math.max(1, Math.round(n / 14)), out = [];
+    for (let i = 0; i < n; i += step) { const r = j.on[i], t = typeof r[3] === "string"; out.push(`${+((i + .6) / n * 92).toFixed(1)}%{${at(t ? r[0] + Math.min(r[5], r[3].length * r[2] * .5) : r[0] + r[2], t ? r[1] - r[2] : r[1])}}`); }
+    const e = j.sign || (r => typeof r[3] === "string" ? [r[0], r[1], Math.min(r[5], r[3].length * r[2] * .5), 0] : r)(j.on[n - 1]);
+    return `@keyframes papFly{0%{${at(j.w * .5, 0)}}${out.join("")}100%{transform:translate(calc(${u(e[0] + e[2])} - ${j.sign ? 96 : 50}%),calc(${u(e[1] + (e[3] || 0) / 2)} - ${j.sign ? 50 : 96}%))}}`;
+  },
+  /** The sheet's inside: the picture, the answers, the line the owner signs, and Odelia. */
+  sheet(id, j, f, w) {
+    const { esc, pc } = this, n = j.on.length;
+    return `<style>${this.fly(j)}</style><img src="/img/paper/${id}.webp" width="${Math.round(j.w * 5 / 3)}" height="${Math.round(j.h * 5 / 3)}" alt="${esc(w.alt)}" decoding="async" fetchpriority="low"><div class="pap-i" aria-hidden="true" style="--n:${n};--d:${Math.min(95, Math.round((f || w.quick ? 1500 : 3200) / n))}ms">${this.rows(j, f, w.name)}${j.sign ? `<em style="left:${pc(j.sign[0], j.w)};top:${pc(j.sign[1] - 2, j.h)};width:${pc(j.sign[2], j.w)};height:${pc(j.sign[3] + 4, j.h)}"><span>${esc(w.sign)}</span></em>` : ""}<span class="pap-o"><svg viewBox="0 0 100 100"><use href="#od-av"/></svg></span></div>`;
+  },
+};
+let paperReady = false;
+/** A page's address in the page's own script. */
+// a declaration, not a const: a box already being typed in asks for the plan's address before the script gets here
+function drFdaAt(p){ return (L() ? (document.documentElement.lang === "zh-Hant" ? "/zh-hant" : "/zh") : "") + p; }
+/** The days until a new license's next price (src/pricing.ts, NEXT_LICENSE), beside today's price. The day it does, this says nothing. */
+function nxClock(){
+  const d = document.getElementById("prNx"), n = document.getElementById("prNxN"); if (!d || !n) return;
+  const left = Math.ceil((Date.parse(d.dataset.until) - Date.now()) / 864e5), w = n.lastElementChild; d.hidden = left < 1; n.hidden = left < 1;
+  n.firstElementChild.textContent = left; w.dataset.i18n = left === 1 ? "price.nx1" : "price.nxd"; w.textContent = t(w.dataset.i18n);
+}
+/** What is left of the FDA's own days, beside its price; past the last order its door leads to the registration instead. */
+function drClock(){
+  const d = document.getElementById("drFda"), e = document.getElementById("drLeft"); if (!d || !e) return;
+  const left = Math.floor((Date.parse(d.dataset.deadline) - Date.now()) / 864e5), shut = Date.now() >= Date.parse(d.dataset.until), w = d.querySelector("b"), k = shut ? "dr.reg" : "dr.fda";
+  e.textContent = shut ? t("dr.regp") : left > 1 ? t("dr.days").replace("{n}", left) : left === 1 ? t("dr.day") : t("dr.last");
+  d.href = drFdaAt(shut ? "/fda-registration" : "/fda-renewal"); w.dataset.i18n = k; w.textContent = t(k);
+}
+/* The sign. What is written on it is built and lit on the wall over the shop, on the visitor's own machine (src/site/lit.ts):
+   the letters that stood already stay lit, the new ones flicker on. The name is the visitor's own: it is kept in this browser
+   and nowhere else, goes to the plan's page after the #, which a browser never sends to anybody, and is lit again when they
+   come back. */
+const sg = {name: "", mine: false, at: null, what: null, other: false, n: 0, k: 0, wait: false, line: "", logo: null, pic: null, hung: null, run: 0, maker: null, due: 0}, sgAt = id => document.getElementById(id);
+function sgName(){ return sg.name.trim(); }
+/** The page has been put in another language, by site/locale.js or by the browser's own translator. */
+const sgFar = () => /\b(pl-said|translated-(ltr|rtl))\b/.test(document.documentElement.className);
+/** What the maker is to hang: their name, or the page's own words where they are in another language, as there is no picture of those. */
+function sgSays(){ const l = sgAt("sgL"); return sgName() || (sgFar() && !l.classList.contains("dim") ? l.textContent.trim() : ""); }
+/** As large as the wall takes, whatever the name's length. */
+function sgFit(){
+  const l = sgAt("sgL"), n = sgAt("sgN"); if (!l || !n) return; const x = l.parentElement; x.style.setProperty("--fit", 1);
+  const w = l.getBoundingClientRect().width, room = n.clientWidth * .92; if (w > room) x.style.setProperty("--fit", Math.max(.14, room / w).toFixed(3));
+}
+/** v: what stands on the sign now. by: "hand" when they write on it, "box" when the box below names the shop, "link" when
+    somebody sent it to them: that one is shown and not kept, so it never takes the place of a name of their own. */
+function sgWrite(v, by){
+  const l = sgAt("sgL"); if (!l) return; const s = String(v || "").replace(/\s+/g, " ").replace(/^ /, "").slice(0, 40), was = l.dataset.t || "", here = by === "hand";
+  if (here && s.trim() && sg.logo) sgLogo(null); if (s !== sg.name) { sg.pic = null; l.closest(".sg-w").classList.remove("sent"); }
+  if (by) sg.mine = here ? !!s.trim() : by === "link" || sg.mine; sg.name = s; l.closest(".sg-w").classList.toggle("named", !!s.trim());
+  if (!s) { const bare = here && document.activeElement === sgAt("sgI"); if (bare || was || l.classList.contains("dim") || !sgFar()) l.textContent = bare ? "\u200b" : t("sg.you"); l.removeAttribute("data-t"); l.classList.toggle("dim", bare); sgFit(); }
+  else {
+    l.classList.remove("dim"); l.textContent = s; l.dataset.t = s; sgFit();
+    l.parentElement.classList.toggle("rtl", /[\u0590-\u08ff]/.test(s));
+  }
+  let k = 0; while (k < was.length && k < s.length && was[k] === s[k]) k++; sgHang(k);      // what stood already: the letters both have from the start
+  sgBox();
+  try { if (here) { if (s.trim()) localStorage.setItem("placetta-sign", s.trim()); else localStorage.removeItem("placetta-sign"); } } catch(e){}
+}
+/** The light box by the door: their logo where its shape fits, or the first letter of what is on the sign (in Thai and Lao a vowel can be written before it). The page's own is the sheet's (site/landing.css, .sg-m). */
+function sgBox(){
+  const m = sgAt("sgM"), g = sg.logo, box = !!g && g.ratio < 1.9 && g.ratio > .4, one = ([...sgSays()].find(c => !/[\u0e40-\u0e44\u0ec0-\u0ec4]/.test(c)) || "").toUpperCase(); if (!m) return; if (m.textContent !== one) m.textContent = one;
+  m.classList.toggle("mk", box); m.classList.toggle("no", !one && !box && (!!g || sgAt("sgL").classList.contains("dim"))); m.style.setProperty("--mk", box ? `url(${g.dark})` : "none");
+}
+/** Hangs what is written, or their logo, on the wall: two pictures laid over the film, the letters unlit and their light. The
+    page's own two words were made ahead (site/landing.css, .sg-y). Until the maker is here the words themselves shine, and so
+    they do in a browser that won't draw. Keys that come within one frame are one sign, so a slow phone keeps up with the hand.
+    In another language the page's words come a frame after English does (site/locale.js): what hangs there stays until then.
+    was: how many of the letters stood there already. */
+function sgHang(was, late){
+  const n = sgAt("sgN"), l = sgAt("sgL"), x = l.parentElement, name = sgSays(), blank = l.classList.contains("dim"), k = Math.min(1.6, Math.max(1, Math.round(devicePixelRatio * n.clientWidth / 940 * 10) / 10)), key = blank ? "" : [name, sg.logo ? sg.logo.art.length + sg.logo.art.slice(-40) : "", k, L()].join("|");
+  clearTimeout(sg.due); if (!late && name && !sgName() && !sg.logo && name === t("sg.you")) { sg.due = setTimeout(() => sgHang(0, true), 900); return; }
+  if (!name && !sg.logo && !blank) { sg.hung = null; sg.run++; n.classList.remove("own", "flat"); for (const c of n.querySelectorAll(".sg-z")) c.remove(); return; }
+  if (sg.hung === key) return; sg.hung = key; const run = ++sg.run, put = z => { for (const c of n.querySelectorAll(".sg-z")) c.remove(); for (const c of z) n.append(c); n.classList.add("own"); n.classList.remove("flat"); };
+  if (blank) { put([]); return; } if (!sg.maker || !n.classList.contains("own")) { n.classList.remove("own"); n.classList.add("flat"); }
+  sgMaker().then(M => new Promise(ok => requestAnimationFrame(() => ok(M)))).then(M => (sg.maker = M) && run === sg.run ? M.draw({name, logo: sg.logo, k, font: getComputedStyle(x).fontFamily, was}) : null).then(h => {
+    if (run !== sg.run) return; if (!h) { n.classList.remove("own"); n.classList.add("flat"); return; }
+    const fresh = !RM && !sg.logo && was < name.length && !/[\u0590-\u08ff]/.test(name), up = fresh && document.createElement("canvas"); h.off.className = "sg-z"; h.on.className = "sg-z on"; for (const c of [h.off, h.on]) c.setAttribute("aria-hidden", "true");
+    if (up) { up.width = h.on.width; up.height = h.on.height; up.getContext("2d").drawImage(h.on, 0, 0); up.className = "sg-z nw go"; up.setAttribute("aria-hidden", "true"); for (const c of [h.on, up]) c.style.setProperty("--a", (was ? h.from * 100 : -5).toFixed(2) + "%"); up.addEventListener("animationend", () => { h.on.style.removeProperty("--a"); up.remove(); }); } put([h.off, h.on, up].filter(Boolean));
+  }).catch(() => { if (run === sg.run) { n.classList.remove("own"); n.classList.add("flat"); } });
+}
+/** The page's own two words are a picture. Where it can't be had, the words themselves shine, so the headline never loses its first half. */
+function sgSeen(){
+  if (sgFar()) return; const y = document.querySelector(".sg-y"), from = y ? [...getComputedStyle(y, "::before").backgroundImage.matchAll(/url\("?([^")]+)/g)].map(x => x[1]) : []; if (!from.length) return;
+  const p = document.createElement("picture"), i = new Image(), s = document.createElement("source"); if (from[1]) { s.type = "image/avif"; s.srcset = from[0]; p.append(s); } p.append(i); i.onerror = () => y.parentElement.classList.add("bare"); i.src = from[from.length - 1];
+}
+/** The shop as it stands, for somebody else to open: the name and what the box says go after the #, which a browser sends to
+    nobody. Theirs opens with the name already lit. */
+function sgLink(){
+  const u = new URLSearchParams({n: sgName()}), q = (sgAt("st-hero").value || "").trim(); if (q) u.set("q", q);
+  return location.origin + (drFdaAt("") || "/") + "#" + u;
+}
+async function sgSend(){
+  const b = sgAt("sgS"), url = sgLink(), text = sgName() + (L() ? "，" : ", ") + sgAt("sgH").textContent, sent = () => { b.closest(".sg-w").classList.add("sent"); sgPicture(); }; track("hero_sign_sent", {});
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) { navigator.share({title: text, text, url}).catch(() => {}); sent(); return; }
+  try { await navigator.clipboard.writeText(url); }
+  catch(e) { const a = document.createElement("textarea"); a.value = url; a.style.cssText = "position:fixed;top:0;opacity:0"; document.body.append(a); a.select(); try { document.execCommand("copy"); } catch(x){} a.remove(); b.focus({preventScroll: true}); }
+  sent(); sgFlash(b, "sg.sent", "sg.send");
+}
+const sgFlash = (b, now, then) => { b.textContent = t(now); clearTimeout(b.back); b.back = setTimeout(() => { b.textContent = t(then); }, 2600); };
+/* Their own logo in place of the letters, and the picture of the shop with it: both made on their machine by a script that comes
+   when it's asked for (src/site/sign.ts). The logo is kept in this browser and sent nowhere. */
+let sgMakerP = null;
+const sgMaker = () => sgMakerP || (sgMakerP = new Promise(ok => { const s = document.createElement("script"); s.src = "/sign.js"; s.onload = () => ok(window.PlacettaSign || null); s.onerror = () => { sgMakerP = null; ok(null); }; document.head.append(s); }));
+/** g: a logo as the maker read it, or null for letters again. It takes the wall as the letters do: whole, whatever its shape. */
+function sgLogo(g){
+  sg.logo = g; sg.pic = null; sgAt("sgN").closest(".sg-w").classList.toggle("logo", !!g); sgHang(99); sgBox(); if (g) sgPicture();
+  try { if (g) localStorage.setItem("placetta-logo", JSON.stringify(g)); else localStorage.removeItem("placetta-logo"); } catch(e){}
+}
+async function sgTake(file, how){
+  if (!file) return; const M = await sgMaker(), g = M && await M.logo(file); track("hero_logo", {how, lit: !!g}); if (g) { sgLogo(g); return; }
+  const w = sgAt("sgN").closest(".sg-w"), e = sgAt("sgE"); e.textContent = t("sg.nologo"); w.classList.add("note"); clearTimeout(sgTake.t); sgTake.t = setTimeout(() => { w.classList.remove("note"); e.textContent = ""; }, 4200);
+}
+/** The picture, made ahead of the press that saves it: a phone lets a page share a file only while the press is fresh. */
+function sgPicture(){
+  if (sg.pic) return sg.pic; const f = e => getComputedStyle(e).fontFamily, h = sgAt("sgH"), p = sgAt("sgP"), x = sgAt("sgL").parentElement, name = sgName();
+  const run = sg.pic = sgMaker().then(M => M && M.picture({name, logo: sg.logo, line: h.textContent, small: p.textContent, site: "placetta.com", link: name || (sgAt("st-hero").value || "").trim() ? sgLink() : location.origin + (drFdaAt("") || "/"), zh: !!L(), fonts: {sign: f(x), line: f(h), text: f(p)}}))
+    .then(b => b && new File([b], ((name || t("sg.you")) + " " + h.textContent).replace(/[\\/:*?"<>|.。]+/g, " ").replace(/\s+/g, " ").trim() + ".jpg", {type: "image/jpeg"})).catch(() => null); run.then(v => { if (!v && sg.pic === run) sg.pic = null; else run.file = v; }); return run;
+}
+async function sgSave(){
+  const b = sgAt("sgV"), had = sg.pic && sg.pic.file, file = had || await sgPicture(); track("hero_picture", {logo: !!sg.logo}); if (!file) return;
+  const url = URL.createObjectURL(file), touch = matchMedia("(pointer:coarse)").matches, talk = /MicroMessenger/i.test(navigator.userAgent);
+  let can = false; try { can = touch && !talk && navigator.canShare && navigator.canShare({files: [file]}); } catch(e){}
+  if (can) { const ok = await navigator.share({files: [file]}).then(() => true, e => e && e.name === "AbortError"); if (ok) return; }
+  if (!touch) { const a = document.createElement("a"); a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 6e4); sgFlash(b, "sg.saved", "sg.save"); return; }
+  // a phone that can't hand the file on (WeChat's own browser): the picture itself, to press and hold
+  const d = document.createElement("dialog"), i = new Image(), p = document.createElement("p"), x = document.createElement("button"); d.className = "sg-dl"; i.src = talk ? await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(file); }) : url; i.alt = ""; p.textContent = t("sg.hold"); x.type = "button"; x.textContent = t("sg.shut"); x.onclick = () => d.close(); d.onclose = () => d.remove(); d.append(i, p, x); document.body.append(d); d.showModal();
+}
+/** The line under the shop, and the one under it, as the box is typed in: "milk tea shop in Los Angeles" opens it there, and
+    what it takes there stands where the page said whom it is for. A count stands only where a list is ready; for any other
+    town or business the line says what comes of pressing, or what is missing. Each keeps its room (site/landing.css), so the
+    box they are typing in stays where it is. */
+function sgSay(){
+  const h = sgAt("sgH"), p = sgAt("sgP"); if (!h || !p) return; const i = L(), at = sg.at, own = i && HANT_PAGE && window.PlacettaHant && window.PlacettaHant.to || (x => x), line = at ? t("sg.in").replace("{c}", i ? own(at.zh) : at.en) : t("hero.h1");
+  const what = sg.what ? own(sg.what[i]) : "", an = /^[aeiou]/i.test(what) ? "an " : "a ", say = !at && !what && !sg.other ? t("hero.subm") : sg.n ? mnFill("sg.n", {n: sg.n, k: sg.k, what: i ? what : mnCap(an) + what}) : mnFill(!at || at.wide ? "sg.city" : what ? "sg.go" : sg.other ? "sg.goit" : "sg.ask", {what: i ? what : an + what});
+  if (!sg.wait && p.dataset.say !== say) { p.dataset.say = say; p.innerHTML = say; } sg.pic = null;
+  if (h.textContent === line) return;
+  if (RM || !h.offsetParent) { h.textContent = line; return; }
+  h.style.opacity = 0; clearTimeout(sgSay.t); sgSay.t = setTimeout(() => { h.textContent = line; h.style.opacity = ""; }, 170);
+}
+async function sgRead(v){
+  sg.line = v; if (!v.trim()) { Object.assign(sg, {at: null, what: null, other: false, n: 0, k: 0, wait: false}); if (!sg.mine) sgWrite("", "box"); sgSay(); return; }
+  const H = HANT_PAGE && window.PlacettaHant; if (H && H.load) await H.load().catch(() => {});   // the names of towns, in the page's own script
+  const W = WH || await whLoad(); if (!W || sg.line !== v) return;
+  const r = W.read(v), k = r.kind || (!r.named && sg.mine ? W.read(sg.name).kind : ""), kind = k && mnIdx.kinds.findIndex(x => x[0] === k), c = whCity(r); if (!sg.mine && r.name !== sg.name) sgWrite(r.name, "box");
+  Object.assign(sg, {at: r.place, what: r.named || (k ? mnIdx.kinds[kind].slice(1, 3) : null), other: r.other || (!!r.name && !r.named), n: 0, k: 0, wait: false}); if (!c || !k || !c[4].includes(kind)) { sgSay(); return; }
+  sg.wait = true; sgSay(); const j = await fetch("/guides/plan/" + c[0] + ".json").then(x => x.ok ? x.json() : null).catch(() => null), g = j && j.g[k]; if (sg.line !== v) return; if (g) { sg.n = g.f.length; sg.k = g.k; } sg.wait = false; sgSay();
+}
+{ const i = sgAt("sgI"), box = sgAt("st-hero"), l = sgAt("sgL"); if (i && box && l) {
+  let wait = 0; box.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(() => sgRead(box.value), 90); });
+  // the page's own words, put in another language: the sign takes them at their own length
+  new MutationObserver(() => { if (l.dataset.t) return; sgFit(); sgHang(0); sgBox(); }).observe(l, {childList: true, characterData: true, subtree: true});
+  i.addEventListener("input", () => { sgWrite(i.value, "hand"); if (/^#n=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); if (sg.at && box.value) sgRead(box.value); });
+  const open = () => { sgMaker(); if (!i.value) sgWrite("", "hand"); track("hero_sign_open", {}); };
+  i.addEventListener("focus", open); if (entered(i)) open(); i.addEventListener("pointerenter", sgMaker, {once: true}); setTimeout(sgSeen, 4000);
+  i.addEventListener("blur", () => { if (!i.value) { sgWrite("", "hand"); if (!sg.mine && box.value) sgRead(box.value); } else track("hero_sign_named", {letters: sgName().length}); });
+  i.addEventListener("keydown", e => { if (e.key !== "Enter" || e.isComposing) return; e.preventDefault(); if (box.value.trim()) sgAt("sgF").requestSubmit(); else box.focus(); });
+  // the sign is there to be written on, so a key pressed with nothing else open is written there
+  addEventListener("keydown", e => { if (e.key.length !== 1 || e.key === " " || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+    const a = document.activeElement; if (a && a !== document.body) return; if (scrollY > innerHeight * .4 || document.querySelector("dialog[open],[aria-modal=true]:not([hidden])")) return; i.focus({preventScroll: true}); });
+  // written before the script was here, kept by the browser, or from the last visit
+  const sent = /^#n=/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)) : null, from = sent && !entered() ? (sent.get("n") || "").trim().slice(0, 40) : "", asked = sent && !entered() ? (sent.get("q") || "").trim().slice(0, 80) : "";
+  if (from) { i.value = from; sgWrite(from, "link"); } if (asked) box.value = asked; if (from || asked) track("hero_sign_opened", {});
+  let kept = ""; try { kept = localStorage.getItem("placetta-sign") || ""; } catch(e){} if (!i.value && kept && !entered(i)) i.value = kept.slice(0, 40);
+  if (i.value && !from) sgWrite(i.value, "hand"); if (box.value) sgRead(box.value); if (sgFar() && !sgName()) { sgFit(); sgHang(0); sgBox(); }
+  sgAt("sgS").addEventListener("click", sgSend); sgAt("sgV").addEventListener("click", sgSave); sgAt("sgX").addEventListener("click", () => { sgLogo(null); i.focus({preventScroll: true}); });
+  // a logo: picked (before this script was here, too), dropped on the shop, pasted, or left from the last visit
+  const up = sgAt("sgU"), sec = sgAt("top"), w = l.closest(".sg-w"), pick = () => { const f = up.files && up.files[0]; if (f) sgTake(f, "pick"); up.value = ""; }; up.addEventListener("change", pick); if (up.files && up.files[0]) pick();
+  const held = e => !!e.dataTransfer && [...e.dataTransfer.types].includes("Files"); let out = 0; sec.addEventListener("dragover", e => { if (!held(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; clearTimeout(out); w.classList.add("over"); sgMaker(); });
+  sec.addEventListener("dragleave", () => { clearTimeout(out); out = setTimeout(() => w.classList.remove("over"), 120); }); sec.addEventListener("drop", e => { if (!held(e)) return; e.preventDefault(); w.classList.remove("over"); sgTake(e.dataTransfer.files[0], "drop"); });
+  document.addEventListener("paste", e => { const f = e.clipboardData && [...e.clipboardData.files].find(x => /^image\//.test(x.type)); if (!f || scrollY > innerHeight * .6 || document.querySelector("dialog[open],[aria-modal=true]:not([hidden])")) return; e.preventDefault(); sgTake(f, "paste"); });
+  if (!from) try { const g = JSON.parse(localStorage.getItem("placetta-logo") || "null"); if (g && g.v === 2 && g.art && g.ratio > 0) sgLogo(g); else localStorage.removeItem("placetta-logo"); } catch(e){}
+  addEventListener("resize", () => { sgFit(); sgHang(99); }, {passive: true}); if (document.fonts && document.fonts.ready) document.fonts.ready.then(sgFit);
+  for (const [id, ev] of [["drVisa", "visa"], ["drFda", "fda"]]) sgAt(id).addEventListener("click", () => track("hero_door", {door: ev}));
+  setInterval(drClock, 6e4);
+} }
+/** The page's words were set again (its first run, or another language), the sign's default among them: what stands on it stands. */
+function sgPaint(){ if (!sgAt("sgL")) return; drClock(); nxClock(); sgWrite(sg.name, ""); sgSay(); if (paperReady) paperSays(); }
+paperReady = true;
+const paperGot = {}, paperNow = {id: "lac-health-permit", key: "", f: null, n: 0};
+const paperGet = id => paperGot[id] || (paperGot[id] = Promise.all([fetch(`/img/paper/${id}.json`).then(r => r.ok ? r.json() : null).catch(() => null), new Promise(ok => { const im = new Image(); im.onload = im.onerror = () => ok(); im.src = `/img/paper/${id}.webp`; })]).then(x => x[0]));
+/** The caption: whose form it is, and whose answers are on it. */
+function paperSays(){
+  const fig = document.getElementById("pap"); if (!fig) return; const q = e => fig.querySelector(e), {id, f, n} = paperNow, name = PAPERS[id][L()];
+  q("figcaption span").innerHTML = mnFill(f ? (n ? "pap.one" : "pap.yours") : "pap.n", {f: name, n}); q("figcaption small").textContent = t("pap.light"); q("figcaption small").hidden = !f;
+  // that very form, theirs to fill in, with the store's name on it when they've written one
+  const go = document.getElementById("papGo"); if (go) go.href = drFdaAt("/plan?form=" + id + "&from=home") + (f && f.name ? "#n=" + encodeURIComponent(f.name).replace(/%20/g, "+") : "");
+  const im = q("img"), y = q("em span"), ask = q(".ask"); if (im) im.alt = mnFill("pap.alt", {f: name}); if (y) y.textContent = t("pap.sign"); for (const e of fig.querySelectorAll(".ask")) e.textContent = t("pap.name");
+}
+/** Turns to another agency's form, or writes the visitor's words on the one that's there. */
+async function paperTurn(id, f, n){
+  const fig = document.getElementById("pap"), key = JSON.stringify([id, f, n || 0]); if (!fig || !PAPERS[id] || key === paperNow.key) return;
+  const turn = id !== paperNow.id; paperNow.key = key;
+  const j = await paperGet(id); if (!j || paperNow.key !== key) return;
+  Object.assign(paperNow, {id, f, n: n || 0, j});
+  const s = fig.querySelector(".pap-s"), w = {alt: "", sign: t("pap.sign"), name: t("pap.name"), quick: true};
+  if (turn) { s.parentElement.style.cssText = PAPER_DRAW.size(j); s.innerHTML = PAPER_DRAW.sheet(id, j, f, w); fig.dataset.id = id; s.classList.remove("still"); fig.classList.remove("turn"); void fig.offsetWidth; fig.classList.add("turn"); track("hero_sheet", {form: id, typed: !!f}); }
+  else { s.classList.add("still"); const box = s.querySelector(".pap-i"), rest = [...box.children].filter(e => e.matches("em,.pap-o")); box.innerHTML = PAPER_DRAW.rows(j, f, w.name); box.append(...rest); }
+  paperSays();
+}
+const paperOf = (c, k) => { if (!c || c[5] !== "United States") return ""; const food = !k || (mnIdx.kinds.find(x => x[0] === k) || [])[3] === "food", at = PAPER_CITY[c[0]], st = PAPER_STATE[c[7]]; return at && food ? at : st || "irs-ss4"; };
+/** What they typed, as it's typed. A place abroad, or none yet, leaves the sheet where it is. */
+async function paperTyped(text){
+  // a name goes on an American form when its letters are Latin: the one on the sign, or the one in the line
+  const lat = n => (/[a-z]/i.test(n) && !/[^\x00-\x7f]/.test(n.replace(/[À-ÿ’]/g, "")) ? n : ""), sign = typeof sgName === "function" ? lat(sgName()) : "";
+  if (!String(text || "").trim()) { paperTurn("lac-health-permit", sign ? {name: sign, city: "", st: ""} : null); return; }
+  const W = WH || await whLoad(); if (!W) return; const r = W.read(text), c = whCity(r), k = r.kind, at = r.place && r.place.cc === "US" ? r.place : null, id = c ? paperOf(c, k) : at ? PAPER_STATE[at.st] || "irs-ss4" : "";
+  const f = {name: sign || lat(r.name), city: !id || at.wide ? "" : c ? (c[0] === "new-york-city" ? "New York" : c[1]) : at.en.replace(/,.*$/, ""), st: id ? at.st : ""};
+  if (!id && !f.name) { if (!c) paperTurn(paperNow.id, paperNow.f && paperNow.f.city ? paperNow.f : null, paperNow.n); return; }
+  const data = c && id && k ? await fetch("/guides/plan/" + c[0] + ".json").then(r => r.ok ? r.json() : null).catch(() => null) : null, el = document.getElementById("st-hero");
+  if (el && el.value !== text) return;   // they went on typing while it loaded
+  paperTurn(id || paperNow.id, f, data && data.g[k] ? data.g[k].f.length : 0);
+}
+{ const el = document.getElementById("st-hero"), si = document.getElementById("sgI"), fig = document.getElementById("pap"); if (el && fig) {
+  let wait = 0; const again = () => { clearTimeout(wait); wait = setTimeout(() => paperTyped(el.value), 120); };
+  el.addEventListener("input", again); if (si) si.addEventListener("input", again); if (el.value || sgName()) again();
+  // it is filled in when it's first seen, not behind the visitor's back
+  new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); fig.classList.add("go"); } }, {threshold: .35}).observe(fig);
+  const go = document.getElementById("papGo"), fill = how => track("paper_fill", {form: paperNow.id, how, typed: !!(paperNow.f && paperNow.f.name)});
+  if (go) { go.addEventListener("click", () => fill("link")); fig.addEventListener("click", () => { fill("sheet"); location.href = go.href; }); }
+} }
+applyAll(); fitTable(); bindCounters(); setPlay(vPlaying); onScroll(); vWake(); updateResume(); startScene(); renderMap();
 (function signedIn(){
   // Someone already signed in to the app on this site sees "Open app" instead of "Log in".
   try {
@@ -2919,14 +3108,7 @@ const CITY_PRICES = {"New York City":{"n":7,"c":1,"usd":2042},"Los Angeles":{"n"
   lIn.addEventListener("input", () => { lTouched = true; paintCalc(); });
   sIn.addEventListener("input", () => { fillL(); paintCalc(); });
   [sIn, lIn].forEach(el => el.addEventListener("change", () => track("compare_calc", {stores: num(sIn, 1, 999, 1), licenses: num(lIn, 0, 9999, 0)})));
-  // land98: the hero answers as the visitor types. A city with a counted plan shows its own count; anything else keeps
-  // the prompt. The count is CITY_PRICES (Placetta's registry plan for a restaurant there), the same as the pricing table.
-  const hc = document.getElementById("hCity");
-  function paintHero(){ if (!hc) return; const raw = hero && hero.value.trim(), c = raw ? cityOf(raw) : null;
-    if (c){ const q = CITY_PRICES[c]; hc.innerHTML = fill("hc.hit", {city: esc(raw.slice(0, 40)), n: q.n + q.c}); hc.classList.add("on"); }
-    else { hc.textContent = ""; hc.classList.remove("on"); } }
   function paint(){
-    paintHero();
     paintYou();
     const c = cityOf(typed());
     if (!lTouched){ const p = c ? CITY_PRICES[c] : null; mix = p || (typed() ? null : TYPICAL); fillL(); }
@@ -3090,24 +3272,24 @@ track("page_view", {});
     ["San Francisco", "旧金山", "California", "加利福尼亚州", A("San Francisco"), ["sf", "s f", "san fran", "三藩市"]],
     ["San Jose", "圣何塞", "California", "加利福尼亚州", A("San Jose"), ["silicon valley", "硅谷", "圣荷西"]],
     ["Houston", "休斯顿", "Texas", "得克萨斯州", A("Houston"), ["休士顿"]],
-    ["Seattle", "西雅图", "Washington", "华盛顿州", A("Seattle"), ["bellevue", "贝尔维尤"]],
+    ["Seattle", "西雅图", "Washington", "华盛顿州", A("Seattle"), []],
     ["Chicago", "芝加哥", "Illinois", "伊利诺伊州", A("Chicago"), ["chi", "芝城"]],
-    ["Boston", "波士顿", "Massachusetts", "马萨诸塞州", A("Boston"), ["cambridge", "剑桥"]],
+    ["Boston", "波士顿", "Massachusetts", "马萨诸塞州", A("Boston"), []],
     ["Miami", "迈阿密", "Florida", "佛罗里达州", A("Miami"), ["miami beach", "迈阿密海滩"]],
-    ["Dallas", "达拉斯", "Texas", "得克萨斯州", A("Dallas"), ["plano", "fort worth", "普莱诺"]],
+    ["Dallas", "达拉斯", "Texas", "得克萨斯州", A("Dallas"), []],
     ["Austin", "奥斯汀", "Texas", "得克萨斯州", A("Austin"), []],
     ["Washington, DC", "华盛顿特区", "District of Columbia", "哥伦比亚特区", A("Washington, DC"), ["dc", "d c", "washington dc", "华府"]],
     ["Atlanta", "亚特兰大", "Georgia", "佐治亚州", A("Atlanta"), []],
     ["Philadelphia", "费城", "Pennsylvania", "宾夕法尼亚州", A("Philadelphia"), ["philly"]],
     ["Las Vegas", "拉斯维加斯", "Nevada", "内华达州", A("Las Vegas"), ["vegas", "赌城"]],
-    ["Irvine", "尔湾", "California", "加利福尼亚州", A("Irvine"), ["orange county", "oc", "橙县", "costa mesa"]],
-    ["Phoenix", "凤凰城", "Arizona", "亚利桑那州", A("Phoenix"), ["scottsdale", "tempe"]],
-    ["Jersey City", "泽西市", "New Jersey", "新泽西州", A("Jersey City"), ["edison", "爱迪生"]],
+    ["Irvine", "尔湾", "California", "加利福尼亚州", A("Irvine"), ["orange county", "oc", "橙县"]],
+    ["Phoenix", "凤凰城", "Arizona", "亚利桑那州", A("Phoenix"), []],
+    ["Jersey City", "泽西市", "New Jersey", "新泽西州", A("Jersey City"), []],
     ["Cupertino", "库比蒂诺", "California", "加利福尼亚州", A("Cupertino"), []],
     ["Milpitas", "米尔皮塔斯", "California", "加利福尼亚州", A("Milpitas"), []],
     ["Daly City", "戴利城", "California", "加利福尼亚州", A("Daly City"), []],
     ["San Diego", "圣地亚哥", "California", "加利福尼亚州", A("San Diego"), ["圣迭戈"]],
-    ["Denver", "丹佛", "Colorado", "科罗拉多州", A("Denver"), ["boulder"]],
+    ["Denver", "丹佛", "Colorado", "科罗拉多州", A("Denver"), []],
     ["Nashville", "纳什维尔", "Tennessee", "田纳西州", A("Nashville"), []],
     ["Portland", "波特兰", "Oregon", "俄勒冈州", A("Portland"), []],
     ["Honolulu", "檀香山", "Hawaii", "夏威夷州", A("Honolulu"), ["hawaii", "夏威夷", "火奴鲁鲁"]],
@@ -3136,30 +3318,33 @@ track("page_view", {});
   const bold = (label, q) => { const f = typedZh(q).trim(); if (!f) return esc(label); const i = label.toLowerCase().indexOf(f.toLowerCase());
     return i < 0 ? esc(label) : esc(label.slice(0, i)) + "<b>" + esc(label.slice(i, i + f.length)) + "</b>" + esc(label.slice(i + f.length)); };
 
-  // The hero line under the box ("A restaurant in San Jose needs 11 licenses") lived with the price comparison, which
-  // moved to /more, so on the home page it never answered. It answers here when that comparison isn't on the page.
-  const hc = document.getElementById("hCity"), counts = typeof CITY_PRICES === "object" ? CITY_PRICES : {};
-  function paintHero(v){
-    if (!hc || document.getElementById("c96You")) return;
-    const f = fold(v), c = f && CITIES.find(x => keysOf(x).includes(f) || fold(x[0] + " " + (ABBR[x[2]] || "")) === f || fold(x[0] + " " + x[2]) === f);
-    const q = c && counts[c[0]];
-    if (q) { hc.innerHTML = (zh() ? "在 {city} 开一家餐厅，需要办理 <b>{n} 项执照和许可</b>。免费计划逐项列出，附办理机构、规费和时间。" : "A restaurant in {city} needs <b>{n} licenses and permits</b>. Your free plan lists every one, with agencies, fees and timelines.").replace("{city}", esc(v.trim().slice(0, 40))).replace("{n}", q.n + q.c); hc.classList.add("on"); }
-    else { hc.textContent = ""; hc.classList.remove("on"); }
+  /* What the list answers to: the place, wherever it stands in the line. "milk tea shop in los" looks for "los", and a pick
+     writes the rest of that word and leaves the business alone (until Dec 26 it answered a bare city only, and a pick
+     wiped what was typed before it). */
+  /* A place that stands finished at the end of the line is left alone: "Austin, TX", "Miami FL", "Plano". Until Dec 26 the list took
+     "TX" for a city being typed and offered Houston first, so Enter turned "bakery in Austin, TX" into "bakery in Austin, Houston". */
+  function finished(line, head, q){
+    const f = fold(typedZh(q)); if (!f) return false;
+    if (WH) { const p = WH.read(q).place, all = WH.read(line).place; return !!p && !p.wide || !!all && !all.wide && (p ? all.cc === p.cc && (!p.st || p.st === all.st) : all.st.toLowerCase() === f); }
+    // before the reader is here: a city's own name, with its state or without, or a state after a comma
+    return CITIES.some(c => keysOf(c).some(k => k === f || f === k + " " + (ABBR[c[2]] || "") || f === k + " " + fold(c[2]))) || /[,，]\s*$/.test(head) && (f.length === 2 && !/[㐀-鿿]/.test(f) || CITIES.some(c => fold(c[2]) === f || c[3] === f));
   }
-  const heroIn = document.getElementById("st-hero"); let ht = 0;
-  if (heroIn) heroIn.addEventListener("input", () => { clearTimeout(ht); ht = setTimeout(() => paintHero(heroIn.value), 200); });
+  const cutAt = q => { const m = /^([\s\S]*(?:\b(?:in|at|near)\s+|[,，]\s*))([^,，]*)$/i.exec(q); return m && m[1].trim() ? [m[1], m[2]] : ["", q]; };
   ["st-hero", "st-final"].forEach(id => {
     const inp = document.getElementById(id); if (!inp) return;
-    const wrap = inp.closest(".stwrap"), form = inp.closest("form");
+    const wrap = inp.closest(".stwrap"), form = inp.closest("form"), hero = id === "st-hero";
     const box = document.createElement("div"); box.className = "cpk"; box.hidden = true; box.id = id + "-list"; box.setAttribute("role", "listbox");
     document.body.appendChild(box);
     inp.setAttribute("role", "combobox"); inp.setAttribute("aria-autocomplete", "list"); inp.setAttribute("aria-expanded", "false"); inp.setAttribute("aria-controls", box.id);
     let rows = [], act = -1, picked = false;
     function render(){
-      const q = inp.value;
-      rows = q.trim() ? CITIES.map((c, i) => ({c, n: score(q, c), i})).filter(x => x.n > 0).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, 6).map(x => x.c) : CITIES.slice(0, POPULAR);
+      const [head, q] = cutAt(inp.value), f = fold(typedZh(q));
+      // on the first screen it opens for a place being written, not for an empty box: the shop is over it
+      if (hero && !inp.value.trim() || finished(inp.value, head, q)) { close(); return; }
+      rows = q.trim() ? CITIES.map((c, i) => ({c, n: score(q, c), i})).filter(x => x.n > 0).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, hero ? 3 : 6).map(x => x.c) : CITIES.slice(0, hero ? 3 : POPULAR);
       if (!rows.length || (rows.length === 1 && fold(nameOf(rows[0])) === fold(q))) { close(); return; }
-      act = q.trim() ? 0 : -1;
+      // Enter takes the first one only when it is the word being typed, finished ("los": Los Angeles); any other is there to be chosen
+      act = f && (fold(rows[0][0]).startsWith(f) || rows[0][1].startsWith(f)) ? 0 : -1;
       box.innerHTML = (q.trim() ? "" : '<p class="cpkh">' + (zh() ? "热门开店城市" : "Popular places to open") + "</p>") +
         rows.map((c, i) => '<div class="cpko' + (i === act ? " on" : "") + '" role="option" id="' + id + "-o" + i + '" aria-selected="' + (i === act) + '" data-i="' + i + '"><span class="cpki">' + c[4] + '</span><span class="cpkt"><span class="cpkn">' + bold(nameOf(c), q) + '</span><span class="cpks">' + esc(subOf(c)) + "</span></span></div>").join("");
       box.hidden = false; inp.setAttribute("aria-expanded", "true"); paintAct();
@@ -3169,8 +3354,8 @@ track("page_view", {});
     function place(){
       if (box.hidden) return;
       const r = form.getBoundingClientRect(), need = Math.min(box.scrollHeight, 420) + 12;
-      // room below the box, and above it under the fixed site header
-      const below = innerHeight - r.bottom - 16, above = r.top - 96;
+      // room below the box (over a phone's keyboard, when it's up), and above it under the fixed site header
+      const seen = window.visualViewport ? visualViewport.height + visualViewport.offsetTop : innerHeight, below = seen - r.bottom - 16, above = r.top - 96;
       const up = below < Math.min(need, 240) && above > below;
       box.style.maxHeight = Math.max(160, Math.min(420, up ? above : below)) + "px";
       box.style.left = r.left + "px"; box.style.width = r.width + "px";
@@ -3181,13 +3366,14 @@ track("page_view", {});
     function paintAct(){ [...box.querySelectorAll(".cpko")].forEach((o, i) => { o.classList.toggle("on", i === act); o.setAttribute("aria-selected", String(i === act)); });
       if (act >= 0) inp.setAttribute("aria-activedescendant", id + "-o" + act); else inp.removeAttribute("aria-activedescendant"); }
     function close(){ box.hidden = true; inp.setAttribute("aria-expanded", "false"); inp.removeAttribute("aria-activedescendant"); act = -1; }
-    function pick(i){ const c = rows[i]; if (!c) return; inp.value = nameOf(c); picked = true; close();
+    function pick(i){ const c = rows[i]; if (!c) return; inp.value = cutAt(inp.value)[0] + nameOf(c); picked = true; close();
       inp.dispatchEvent(new Event("input", {bubbles: true}));
       if (typeof track === "function") track("city_suggestion_pick", {source: form.dataset.src, city: c[0], typed: !!inp.value}); inp.focus(); }
-    inp.addEventListener("focus", () => { if (!picked) render(); }); if (entered(inp) && !inp.value) render();
+    inp.addEventListener("focus", () => { if (!WH) whLoad().then(() => { if (!box.hidden) render(); }); if (!picked) render(); }); if (entered(inp) && !inp.value) render();
     inp.addEventListener("click", () => { if (box.hidden) render(); });
     inp.addEventListener("input", e => { if (e.isTrusted) { picked = false; render(); } });
     inp.addEventListener("keydown", e => {
+      if (e.isComposing) return;      // an Enter that ends a word in Chinese input is the keyboard's
       if (box.hidden) { if (e.key === "ArrowDown") { render(); e.preventDefault(); } return; }
       if (e.key === "ArrowDown") { act = Math.min(rows.length - 1, act + 1); paintAct(); e.preventDefault(); }
       else if (e.key === "ArrowUp") { act = Math.max(-1, act - 1); paintAct(); e.preventDefault(); }
@@ -3231,7 +3417,7 @@ addEventListener("popstate", () => { const sec = PATH_SEC[location.pathname.repl
 (function(){ let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch(e){}
   if (h && !SEC_PATH[h] && document.getElementById(h)) { whenLoaded(() => setTimeout(() => goSec(h, false), 60)); return; }
   const sec = SEC_PATH[h] ? h : PATH_SEC[location.pathname.replace(/\/+$/, "") || "/"] || null;
-  if (location.hash) history.replaceState(null, "", (sec ? SEC_PATH[sec] : location.pathname) + location.search);
+  if (location.hash && !/^#n=/.test(location.hash)) history.replaceState(null, "", (sec ? SEC_PATH[sec] : location.pathname) + location.search);   // a sign somebody sent keeps its name in the address
   if (sec && sec !== "top") whenLoaded(() => setTimeout(() => goSec(sec, false), 60)); })();
 
 /* experts: one line per category, "Show all" opens them; phones: each case study's plan folds behind "See the plan" */
@@ -3266,7 +3452,7 @@ addEventListener("popstate", () => { const sec = PATH_SEC[location.pathname.repl
     if (!e.isIntersecting) return;
     const g = e.target; o.unobserve(g); g.classList.add("in"); setTimeout(() => g.classList.remove("sg9", "in"), 1400);
   }), { rootMargin: "0px 0px -12% 0px" });
-  document.querySelectorAll(".pt97g, .cm-g, .ck97g, #how .feat, #tsGrid").forEach(g => {
+  document.querySelectorAll(".cm-g, .ck97g, #how .feat, #tsGrid").forEach(g => {
     if (g.getBoundingClientRect().top > innerHeight) { g.classList.add("sg9"); o.observe(g); }
   });
 })();
@@ -3286,4 +3472,13 @@ addEventListener("popstate", () => { const sec = PATH_SEC[location.pathname.repl
     dd.addEventListener("keydown", function (e) { if (e.key === "Escape" && dd.classList.contains("open")) { set(false); t.focus(); } });
     dd.addEventListener("focusout", function (e) { if (!dd.contains(e.relatedTarget)) set(false); });
   });
+})();
+
+/* At the door (Dec 25): the phone in #door works (src/door, built as /door.js). Its two files come when the section is
+   about to be seen, so a visitor who never gets there never waits for them. */
+(function(){
+  const h = document.querySelector("#door [data-door]"); if (!h) return;
+  const get = () => { const c = document.createElement("link"), s = document.createElement("script"); c.rel = "stylesheet"; c.href = "/door.css"; s.src = "/door.js"; document.head.append(c, s); };
+  if (!window.IntersectionObserver) return get();
+  new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); get(); } }, {rootMargin: "1200px 0px"}).observe(h);
 })();

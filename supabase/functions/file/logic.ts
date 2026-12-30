@@ -18,6 +18,7 @@ export type LogEntry = { at?: string; en: string; zh: string; kind: string; ref?
 export type Payload = {
   official?: string;
   form?: Bi;
+  source?: { label?: string; url?: string };        // the agency's page the application was prepared from
   fields?: { id?: string; label: Bi; value: string }[];
   checklist?: { label: Bi; state: string; doc?: string }[];
   attachments?: { name: string; path: string }[];
@@ -341,7 +342,7 @@ const DATE_SHAPE = /\b\d{4}[-/.]\d{1,2}[-/.]\d{1,2}\b|\b\d{1,2}[-/.]\d{1,2}[-/.]
 /** A field's English and Chinese labels and its box id, read together as the line it is. */
 const lineOf = (x: { id?: string; label: { en: string; zh?: string } }) => [x.label.en, x.label.zh ?? "", x.id ?? ""].join(" \n ");
 
-/** The owner applies from outside the US: SS-4 line 7b says "Foreign", or the business has no US address. */
+/** The owner applies from outside the US: SS-4 line 7d (l7b) says "Foreign", or the business has no US address. */
 export function isForeign(p: Payload): boolean {
   if (p.us_address === false) return true;
   const l7b = p.fields?.find((x) => x.id === "l7b")?.value ?? "";
@@ -909,6 +910,12 @@ export function ownerPacket(f: Filing, d: Dest): { en: string; zh: string; lines
 /** The hand-back that gives a filing to the business to send itself, with the packet Odelia prepared. */
 export const YOURS_REF = "yours";
 
+/** "I'll send it now" (2026-12-26): a specialist has this filing and hasn't started on it, and its owner would rather not
+    wait. Once somebody has started, or anything may have reached the agency, it is theirs alone, so nobody sends it twice. */
+export const mineNow = (f: Pick<Filing, "status" | "agent_state" | "submit_clicked_at" | "agent_log">): boolean =>
+  f.status === "requested" && f.agent_state === "handoff" && !f.submit_clicked_at && f.agent_log[f.agent_log.length - 1]?.kind === "white_glove";
+export const MINE: Bi = { en: "You chose to send this one yourself.", zh: "您选择自行提交这一份。" };
+
 /** A hand-back the business finishes by sending it themselves: "I've sent it" (with the agency's confirmation number
     when there is one) marks it submitted, and Odelia tracks it from there. */
 export const sentByYou = (e: Pick<LogEntry, "kind" | "ref"> | undefined): boolean =>
@@ -916,7 +923,9 @@ export const sentByYou = (e: Pick<LogEntry, "kind" | "ref"> | undefined): boolea
 
 /** Where the business sends a form itself, in the order the agency's page gives the ways: its site, email, fax, mail. */
 export function waysToSend(d: Dest | undefined, p: Payload): { en: string[]; zh: string[]; link: string | null } {
-  if (!d) return { en: [], zh: [], link: null };
+  // no destination of its own (a filing a specialist sends by hand, or a licence from outside the forms library): the
+  // agency's page it was prepared from, so the owner who sends it is never left without an address
+  if (!d) { const at = /^https:\/\/[^\s]+$/.test(p.source?.url ?? "") ? p.source!.url! : null; return at ? { en: [`On the agency's page: ${at}`], zh: [`在机构页面：${at}`], link: at } : { en: [], zh: [], link: null }; }
   const site = d.portalUrl ?? (d.portal ? `https://${d.portal}${d.tenant ?? ""}` : null);
   const m = mailTo(d, p), fax = faxTo(d, p);
   const addr = m ? [m.name, m.line1, m.line2, `${m.city}, ${m.state} ${m.zip}`].filter(Boolean).join(", ") : "";

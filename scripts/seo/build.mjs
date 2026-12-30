@@ -19,10 +19,32 @@ import { BAIDU_META, GA4_ID, CLARITY_ID, BAIDU_TONGJI_ID, YANDEX_METRICA_ID, AHR
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch, toHant } from "../hant.mjs";
 import { MONEY, TM } from "./money.mjs";
-import { FDA, fdaBody, fdaFaq, FDA_META, FDA_PATHS, fdaThanks } from "./fda.mjs";
+import { FDA, fdaBody, fdaFaq, FDA_META, FDA_PATHS, fdaThanks, REG, REG_META, REG_PATHS } from "./fda.mjs";
+import { DE, deBody, deFaq, DE_META, DE_PATHS, deThanks } from "./delaware.mjs";
+import { PLAN_EARLY, PLAN_META, PLAN_PATHS, planBody } from "./plan-page.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
 import { giftBody, giftThanksBody, referBody } from "./rewards-pages.mjs";
 import { startBody } from "./start-page.mjs";
+import { wallAttrs, wallBody } from "./wall.mjs";
+import { fillAttrs, fillBody } from "./fill.mjs";
+import { SOMEDAY_GIFTS, SOMEDAY_META, SOMEDAY_PATHS, somedayAttrs, somedayGift, somedayBody, somedayData, somedayStage } from "./someday-page.mjs";
+import { companyAttrs, companyBody } from "./company.mjs";
+import { ledgerBody, reportBody } from "./does.mjs";
+import { KINDS, NEAR, WALL_CSS, wall } from "./companies.mjs";
+import { paperFigure, paperFiles, PAPERS } from "./paper.mjs";
+import { odSymbol, whyBody, whyCss, WHY_META, WHY_PATHS } from "./why.mjs";
+import { ontoBody, ONTO_CSS, ONTO_META, ONTO_PATHS } from "./ontology.mjs";
+import { GOV_META, govBody, govFaq, OK as GOV_OK } from "./government.mjs";
+import { OFF as UNI_OFF, UNI_META, uniBody, uniFaq } from "./universities.mjs";
+import { NP_META, npBody, npFaq } from "./nonprofits.mjs";
+import { doorBody, DOOR_CSS, doorFaq, DOOR_META, DOOR_PATHS, DOOR_PIC } from "./door-page.mjs";
+import { inspectBody, INSPECT_META, INSPECT_PATHS, KITCHEN } from "./inspect-page.mjs";
+import { transformSync } from "esbuild";
+
+// what a partner earns on one restaurant (explained at /partners below); the home page says the same figure
+const PT_STORE = { plan: 1788, fees: 3339 }; // a restaurant's first year on Placetta, from its own price
+const PT_PART = [PT_STORE.plan * 0.20 * 3, PT_STORE.fees * 0.20]; // three years of the plan, one opening's license fees
+const PT_PER = Math.round((PT_PART[0] + PT_PART[1]) * 100) / 100; // 1740.6
 
 const CHECK = process.argv.includes("--check");
 const TODAY = process.env.SEO_TODAY ?? new Date().toISOString().slice(0, 10);
@@ -74,7 +96,7 @@ const dated = (path, html) => {
 
 /* ------------------------------------------------------------ shared head */
 const OG_IMAGE = ORIGIN + "/media/og-home.png", GUIDES_OG = ORIGIN + "/guides/og.png";
-function head({ path, title, desc, type = "website", image = OG_IMAGE, ld = [], zh = false, extra = "", locale = "en_US" }) {
+function head({ path, title, desc, type = "website", image = OG_IMAGE, ld = [], zh = false, extra = "", locale = "en_US", said = title }) {
   const url = ORIGIN + path;
   return [
     `<meta name="description" content="${esc(desc)}">`,
@@ -82,10 +104,10 @@ function head({ path, title, desc, type = "website", image = OG_IMAGE, ld = [], 
     `<link rel="canonical" href="${url}">`,
     zh ? BAIDU_META : "",
     verifyTags(),
-    `<meta property="og:type" content="${type}">`, `<meta property="og:site_name" content="Placetta">`, `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:type" content="${type}">`, `<meta property="og:site_name" content="Placetta">`, `<meta property="og:title" content="${esc(said)}">`,
     `<meta property="og:description" content="${esc(desc)}">`, `<meta property="og:url" content="${url}">`, `<meta property="og:image" content="${image}">`,
     `<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`, `<meta property="og:locale" content="${locale}">`, `<meta property="og:locale:alternate" content="${locale === "en_US" ? "zh_CN" : "en_US"}">`,
-    `<meta name="twitter:card" content="summary_large_image">`, `<meta name="twitter:title" content="${esc(title)}">`, `<meta name="twitter:description" content="${esc(desc)}">`, `<meta name="twitter:image" content="${image}">`,
+    `<meta name="twitter:card" content="summary_large_image">`, `<meta name="twitter:title" content="${esc(said)}">`, `<meta name="twitter:description" content="${esc(desc)}">`, `<meta name="twitter:image" content="${image}">`,
     extra,
     ...ld.map(ldTag),
   ].filter(Boolean).join("\n");
@@ -106,7 +128,7 @@ const { T, FAQ, TIERS } = landingData(landingJs);
 /** The page's own script and stylesheet, each linked with a version from its content, so a deploy never pairs a page with
  *  an old copy of either. */
 const assetV = f => createHash("sha256").update(read(f)).digest("hex").slice(0, 10);
-const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/(src|href)="\/landing\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/(src|href)="\/crew\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/crew.js?v=${assetV(CREW_JS)}"`);
+const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/(src|href)="\/landing\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/(src|href)="\/crew\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/crew.js?v=${assetV(CREW_JS)}"`).replace(/src="\/wall\.js(\?v=[0-9a-f]+)?"/, `src="/wall.js?v=${assetV("site/wall.js")}"`).replace(/src="\/fill\.js(\?v=[0-9a-f]+)?"/, `src="/fill.js?v=${assetV("site/fill.js")}"`).replace(/src="\/company\.js(\?v=[0-9a-f]+)?"/, `src="/company.js?v=${assetV("site/company.js")}"`).replace(/(src|href)="\/someday\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/someday.js?v=${assetV("site/someday.js")}"`).replace(/src="\/does\.js(\?v=[0-9a-f]+)?"/, `src="/does.js?v=${assetV("site/does.js")}"`);
 /** The copy the script sets (data-i18n, aria labels, placeholders), written into html[lo, hi) in one language. */
 function fillCopy(html, lo, hi, get) {
   const ok = k => typeof get(k) === "string";
@@ -165,14 +187,19 @@ function demoFill(html, i, get) {
   html = html.replace('<div class="sp-win" id="spCard">', '<div class="sp-win asked go" id="spCard">')
     .replace(/<span id="appAsk">[^<]*<\/span>/, `<span id="appAsk">${esc1(get("app.ask"))}</span>`)
     .replace(/<em id="appCount">[^<]*<\/em>/, `<em id="appCount">${i ? `${get("app.done")} 0/8` : `0 of 8 ${get("app.done")}`}</em>`);
-  // the line under the box (renderHeroTrust): the forms count from the proof band's own attributes, then the approval
-  // line; phones show only the second, so both are written, as the script writes them
-  const pf = /<div class="pfrow" id="pfRow"[^>]*>/.exec(html)?.[0] ?? "", forms = +(/data-forms="(\d+)"/.exec(pf)?.[1] ?? 0), read = /data-read="([^"]*)"/.exec(pf)?.[1] ?? "";
-  const day = read ? (x => (i ? `${x.getUTCMonth() + 1} 月 ${x.getUTCDate()} 日` : x.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })))(new Date(read + "T12:00:00Z")) : "";
-  const ck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
-  const items = [forms && [get("htr.forms").replace("{n}", forms.toLocaleString("en-US")).replace("{d}", day), null], [get("htr.appr"), "/trust"]].filter(Boolean);
-  html = html.replace(/(<ul class="htr" id="hTrust"[^>]*>)[\s\S]*?(<\/ul>)/, (_, open, close) => open + items.map(([x, href]) => `<li>${ck}${href ? `<a href="${href}">${esc1(x)}</a>` : `<span>${esc1(x)}</span>`}</li>`).join("") + close);
   html = fillDiv(html, '<div class="sp-rows" id="appRows">', rows);
+  // the wall of forms (Dec 24), counted when the guides were built
+  html = html.replace(/<section class="sec wl" id="wall"[^>]*>/, `<section class="sec wl" id="wall" ${wallAttrs(i ? "zh" : "en")} aria-labelledby="wallH">`)
+    .replace(/(<!-- wall -->)[\s\S]*?(<!-- \/wall -->)/, (_, a, b) => `${a}\n${wallBody(i ? "zh" : "en")}\n${b}`);
+  // the shop everybody says they'll open, opened in one breath (Dec 27); the eight forms it fills are on /more.html at their own speed
+  html = html.replace(/<section class="smd" id="someday"[^>]*>/, `<section class="smd" id="someday" ${somedayAttrs(i ? "zh" : "en")} aria-labelledby="sdH">`)
+    .replace(/(<!-- someday -->)[\s\S]*?(<!-- \/someday -->)/, (_, a, b) => `${a}\n${somedayStage(i ? "zh" : "en")}\n${b}`);
+  // the partners, and the tenth place (Dec 26): the commission is /partners' own
+  html = html.replace(/<section class="sec co" id="partners"[^>]*>/, `<section class="sec co" id="partners" ${companyAttrs(i ? "zh" : "en", PT_PER)} aria-labelledby="ptH">`)
+    .replace(/(<!-- company -->)[\s\S]*?(<!-- \/company -->)/, (_, a, b) => `${a}\n${companyBody(i ? "zh" : "en", PT_PER)}\n${b}`);
+  // every license and renewal, and the report (Dec 27): their words are site/does.js's own
+  html = html.replace(/(<!-- ledger -->)[\s\S]*?(<!-- \/ledger -->)/, (_, a, z) => a + ledgerBody(i ? "zh" : "en") + z).replace(/(<!-- report -->)[\s\S]*?(<!-- \/report -->)/, (_, a, z) => a + reportBody(i ? "zh" : "en") + z);
+  html = html.replace(/(<!-- paper -->)[\s\S]*?(<!-- \/paper -->)/, (_, a, z) => a + paperFigure(i, get) + z);
   return fillDiv(html, '<div class="sp-steps" id="vSteps">', steps);
 }
 {
@@ -220,9 +247,9 @@ const HERO_FONT = JSON.parse(readFileSync("site/fonts/hero/hero.json", "utf8"));
 const HERO_PRELOAD = `<link rel="preload" as="font" type="font/woff2" href="/fonts/${HERO_FONT.file}" crossorigin>`;
 const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin media="(min-width:768px)">`).join("\n");
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">\n${hantAlternates(ORIGIN + "/zh-hant")}`;
-const LANDING_TITLE = { en: "Placetta | US Licenses, Permits & Trademarks for Chinese Brands Opening in America", zh: "快哉 Placetta｜中国品牌出海美国开店：执照、许可、商标、签证一次办好" };
+const LANDING_TITLE = { en: "Placetta | US Licenses, Permits & Trademarks for Brands Opening in America", zh: "快哉 Placetta｜中国品牌出海美国开店：执照、许可、商标、签证一次办好" };
 // the homepage's own descriptions (the founder, 2026-12-21); other pages keep DESCRIPTION
-const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every license, permit, trademark and visa filing done with its AI agent Odelia, at a fixed price, in Chinese and English, and you approve every filing. Free plan preview.", zh: "中国品牌出海美国开店，快哉 AI 代理 Odelia 一次办好全部执照、许可、商标与签证申报：固定价、中英文服务、每份申报经您确认。免费获取开店许可清单。" };
+const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license, permit, trademark and visa filing done with its AI agent Odelia, at a fixed price, and you approve every filing. Free plan preview.", zh: "中国品牌出海美国开店，快哉 AI 代理 Odelia 一次办好全部执照、许可、商标与签证申报：固定价、中英文服务、每份申报经您确认。免费获取开店许可清单。" };
 {
   // dated as written: with the versions of its script and stylesheet this run sets, so one run settles the date
   // (dated before them, a changed landing.css took two runs, and seo --check on a later day failed in between)
@@ -235,12 +262,13 @@ const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every l
   landing = block(landing, "head", head({ path: "/", title: LANDING_TITLE.en, desc: HOME_DESC.en, ld: [orgLd(), websiteLd(SEARCH_PATH), page, service, faqLd],
     // the headline's fonts, on tablets and wider: in the fallback serif the headline took an extra line at 1280px and the demo
     // jumped 30px when Newsreader arrived (CLS 0.14, 2026-12-09); phones keep their bytes for the hero image
-    extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">\n${YANDEX}` }), "</title>");
+    // and before all of it, a reader whose browser is in Chinese is taken to the page written in Chinese (site/home.js)
+    extra: `<script async src="/home.js"></script>\n<link rel="preload" as="image" href="/media/street-off.webp" fetchpriority="high">\n<link rel="preload" as="image" href="/media/street.webp" imagesrcset="/media/street.webp 1600w, /media/street-l.webp 2560w" imagesizes="(max-width:767px) 500px, 100vw" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">\n${YANDEX}` }), "</title>");
   landing = versioned(landing.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.en)}</title>`));
   // crawlable links to the content for anything that doesn't run the page's script (people with it see the page as before)
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
   const links = [["/guides/", "License guides, city by city"], ...data.hubs.business.slice(0, 7).map(x => [x.url.replace(ORIGIN, ""), x.name]), ...data.hubs.permits.map(x => [x.url.replace(ORIGIN, ""), x.name]),
-    ...data.cities.slice(0, 12).map(c => [c.url.replace(ORIGIN, ""), `Opening a business in ${c.city}`]), ["/about.html", "About Placetta"], ["/editorial.html", "How we source and check the guides"], ["/help/", "Help Center"], ["/trust", "Trust and security"], ["/ai.html", "How Placetta's AI works"], ["/stats.html", "Measured results"]];
+    ...data.cities.slice(0, 12).map(c => [c.url.replace(ORIGIN, ""), `Opening a business in ${c.city}`]), ["/guides/compare/best-ways-to-license-a-restaurant-in-a-new-us-city", "Restaurant licenses in a new US city, ranked"], ["/guides/compare/best-ways-for-a-chinese-food-brand-to-license-us-stores", "Licensing a Chinese food brand's US stores"], ["/guides/compare/best-ways-to-find-every-license-for-a-business-address", "Find every license an address needs"], ["/guides/compare/best-ways-to-get-a-health-permit-for-a-food-business", "Health permits for food businesses"], ["/guides/compare/placetta-vs-a-law-firm", "Placetta or a law firm"], ["/guides/compare/placetta-vs-a-permit-expediter", "Placetta or a permit expediter"], ["/zh", "快哉 中文"], ["/zh-hant", "快哉 繁體中文"], ["/guides/zh/", "开店许可指南"], ["/guides/zh-hant/", "開店許可指南"], ["/giftcards.html", "Gift cards"], ["/dpa.html", "Data processing agreement"], ["/zh-hant/pricing", "價格"], ["/zh-hant/services", "服務"], ["/zh-hant/open-store-usa", "在美國開店"], ["/zh-hant/us-trademark", "美國商標"], ["/about.html", "About Placetta"], ["/editorial.html", "How we source and check the guides"], ["/help/", "Help Center"], ["/trust", "Trust and security"], ["/ai.html", "How Placetta's AI works"], ["/stats.html", "Measured results"]];
   landing = block(landing, "links", `<noscript><nav class="ctr" aria-label="Site" style="display:flex;flex-wrap:wrap;gap:8px 20px;padding:24px 0;font-size:14px">${links.map(([h, n]) => `<a href="${h}">${esc(n)}</a>`).join("")}</nav></noscript>`, "<footer>");
   put(LANDING, landing);
 }
@@ -267,13 +295,13 @@ const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every l
   }
   page = page.replace('<p class="prps" id="prPs">Billed yearly</p>', '<p class="prps" id="prPs">按年计费</p>');
   // the footer's money links go to the Chinese pages on /zh (the founder, 2026-12-21: 美国开店 / 美国商标注册 / 价格 / L1签证)
-  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"')
+  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"').replace('href="/why"', 'href="/zh/why"').replace(/href="\/permission-ontology"/g, 'href="/zh/permission-ontology"').replace('href="/door"', 'href="/zh/door"').replace('href="/plan?form=', 'href="/zh/plan?form=').replace('href="/inspect"', 'href="/zh/inspect"').replace('href="/someday"', 'href="/zh/someday"')
     .replace(/<a href="\/pricing" data-sec="pricing" data-i18n="foot.pricing">/g, '<a href="/zh/pricing" data-sec="pricing" data-i18n="foot.pricing">');
   const d = dated("/zh", versioned(page));
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
   const wp = { ...webPageLd({ path: "/zh", title: LANDING_TITLE.zh, desc: HOME_DESC.zh, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } }), inLanguage: "zh-CN" };
   page = block(page, "head", head({ path: "/zh", title: LANDING_TITLE.zh, desc: HOME_DESC.zh, zh: true, locale: "zh_CN", ld: [orgLd(), websiteLd(SEARCH_PATH), wp, faqLd],
-    extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${HERO_PRELOAD}\n${HREFLANG}` }), "</title>");
+    extra: `<link rel="preload" as="image" href="/media/street-off.webp" fetchpriority="high">\n<link rel="preload" as="image" href="/media/street.webp" imagesrcset="/media/street.webp 1600w, /media/street-l.webp 2560w" imagesizes="(max-width:767px) 500px, 100vw" fetchpriority="high">\n${HERO_PRELOAD}\n${HREFLANG}` }), "</title>");
   page = versioned(page.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.zh)}</title>`));
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
   const zlinks = [["/guides/zh/", "开店许可指南"], ...data.cities.slice(0, 12).map(c => [c.url.replace(ORIGIN, "").replace("/guides/", "/guides/zh/"), `${c.city} 开店许可指南`]), ["/help/", "帮助中心"], ["/trust", "信任中心"], ["/about.html", "关于快哉"], ["/stats.html", "实测结果"]];
@@ -285,7 +313,7 @@ const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every l
     // and its script is the landing's own with its Chinese in Traditional (scripts/hant.mjs hantScript), so the page
     // doesn't write Simplified over itself and convert it back
     let hant = hantPage(hantUnswitch(page), { zhPath: "/zh", origin: ORIGIN });
-    for (const [src, name] of [[LANDING_JS, "landing"], [CREW_JS, "crew"]]) {
+    for (const [src, name] of [[LANDING_JS, "landing"], [CREW_JS, "crew"], ["site/wall.js", "wall"], ["site/company.js", "company"], ["site/does.js", "does"]]) {
       const js = hantScript(read(src));
       put(`site/${name}.hant.js`, js);
       // the page names its script on a preload it runs after the first paint (site/late.js), or on a <script>
@@ -293,6 +321,8 @@ const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every l
       if (!at.test(hant)) throw new Error(`zh-hant: nothing names /${name}.js to point at ${name}.hant.js`);
       hant = hant.replace(at, (_, a) => `${a}="/${name}.hant.js?v=${createHash("sha256").update(js).digest("hex").slice(0, 10)}"`);
     }
+    if (!hant.includes('data-someday data-page="zh"')) throw new Error("zh-hant: the stage of \"Someday\" isn't on the page");
+    hant = hant.replace('data-someday data-page="zh"', 'data-someday data-page="hant"');
     put("site/zh-hant.html", hant);
   }
 }
@@ -308,6 +338,9 @@ const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every l
   let main = src.slice(i, j + b.length);
   main = fillCopy(main, 0, main.length, en);
   main = fillDiv(main, '<div class="plans" id="tiers">', tiersHtml(0, en("price.risk")));
+  // eight forms filled at once (Dec 26): the counts and the seconds are the product's own
+  main = main.replace(/<section class="f8 f8-m" id="fill"[^>]*>/, `<section class="f8 f8-m" id="fill" ${fillAttrs("en")} aria-labelledby="fillH">`)
+    .replace(/(<!-- fill -->)[\s\S]*?(<!-- \/fill -->)/, (_, a, b) => `${a}\n${fillBody("en")}\n${b}`);
   let page = landing;
   const ms = page.indexOf("<main>") + "<main>".length, me = page.indexOf("</main>"), hw = page.indexOf('<div class="hwrap">');
   const hwrap = page.slice(hw, closeOf(page, "div", page.indexOf(">", hw) + 1) + "</div>".length);
@@ -320,6 +353,12 @@ const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every l
   // serif at every width, because its heading breaks its lines differently without it (docs/LESSONS.md, 2026-12-10)
   page = page.replace(/<!-- on a phone the serif[^]*?-->\n<style id="serifLate">[^\n]*\n<noscript>[^\n]*<\/noscript>\n/, "");
   if (page.includes("serifLate")) throw new Error("site/more.html: the home page's serifLate style is still in its head");
+  // the stage of "Someday" is the home page's; the eight forms at their own speed are this one's
+  if (!/<link rel="preload" as="script" href="\/someday\.js[^>]*>\n/.test(page) || !main.includes("<!-- fill -->")) throw new Error("site/more.html: the home page's /someday.js line, or the eight forms here, are missing");
+  page = page.replace(/<link rel="preload" as="script" href="\/someday\.js[^>]*>\n/, `<script defer src="/fill.js?v=${assetV("site/fill.js")}"></script>\n`);
+  // its first screen is white: the header is the one for a white page before any script says so
+  if (!page.includes('<header class="hdr" id="hdr">')) throw new Error("site/more.html: the home page's header isn't where it was");
+  page = page.replace('<header class="hdr" id="hdr">', '<header class="hdr light" id="hdr">');
   const title = "More about Placetta: case studies, coverage and plans", desc = "Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.";
   const d = dated("/more.html", versioned(page));
   page = block(page, "head", head({ path: "/more.html", title, desc, extra: SERIF_PRELOAD, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");
@@ -338,6 +377,10 @@ const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every l
   const missing = keys.filter(k => typeof T.en[k] !== "string");
   if (missing.length) throw new Error(`site/customers.html's footer names strings the landing doesn't have: ${missing.join(", ")}`);
   const F = Object.fromEntries(keys.map(k => [k, [strip(T.en[k]), strip(T.zh[k] ?? T.en[k])]]));
+  // the wall of companies (Dec 26): one list and one style with /partners (scripts/seo/companies.mjs)
+  html = html.replace(/(\/\* companies \*\/)[\s\S]*?(\/\* \/companies \*\/)/, (_, a, z) => `${a}\n${WALL_CSS}\n${z}`)
+    .replace(/(<!-- companies -->)[\s\S]*?(<!-- \/companies -->)/, (_, a, z) => a + wall({ you: "Your brand", to: "/plan", track: "wall_yours" }) + z)
+    .replace(/(\/\* near \*\/)[\s\S]*?(\/\* \/near \*\/)/, (_, a, z) => `${a}\n${NEAR}\n${z}`);
   html = block(html, "foot", `<script type="application/json" id="footI18n">${JSON.stringify(F).replace(/</g, "\\u003c")}</script>`, "</footer>");
   put(CUST, html);
 }
@@ -452,10 +495,14 @@ const shellSrc = readFileSync("site/trust.html", "utf8");
 const shellHead = shellSrc.slice(0, shellSrc.indexOf('<main class="lw">')), shellFoot = shellSrc.slice(shellSrc.indexOf("</main>"));
 const faqA = (re, l) => { const f = FAQ.find(x => re.test(x[0][0])); return f ? f[1][l] : ""; };
 /* wide: a page with its own layout and its own h1 (site/government.html), full width, styled by headExtra's stylesheet */
-function infoPage({ file, path, title, titleZh, desc, en: enBody, zh: zhBody, type, extraLd = [], wide = false, headExtra = "", image }) {
+/* what the three pages with a place at the top have in common (site/places.js, site/places.css): the picture is asked for first */
+const placeHead = pic => `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/places.css">\n<link rel="stylesheet" href="/book.css">\n<link rel="preload" as="image" href="/img/places/${pic}.webp" imagesrcset="/img/places/${pic}-680.webp 680w, /img/places/${pic}.webp 1320w" imagesizes="(min-width: 1024px) 54vw, (min-width: 600px) 560px, 100vw" type="image/webp" fetchpriority="high">\n<script src="/places.js" defer></script>\n`;
+function infoPage({ file, path, title, titleZh, desc, en: enBody, zh: zhBody, type, extraLd = [], wide = false, headExtra = "", image, own = false }) {
   const cls = wide ? "gv" : "trust", h1 = t => wide ? "" : `<h1>${esc(t)}</h1>\n`;
   let html = shellHead.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} | Placetta</title>`).replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "")
     + `<main class="${wide ? "gvm" : "lw"}">\n<article data-block="en" lang="en" data-title="${esc(title)} | Placetta" class="${cls}">\n${h1(title)}${enBody}\n</article>\n<article data-block="zh" lang="zh-CN" data-title="${esc(titleZh)} | 快哉" class="${cls}" hidden>\n${h1(titleZh)}${zhBody}\n</article>\n` + shellFoot;
+  // a page that shows a government's building says at its foot, once, whose page it is (site/legal.js turns it with the language)
+  if (own) html = html.replace(/(  <span class="cp"[^\n]*<\/span>\n)/, '$1  <span class="own" data-ui="own">A private company, not a government agency.</span>\n');
   const d = dated(path, html);
   html = block(html, "head", head({ path, title: `${title} | Placetta`, desc, ...(image ? { image } : {}), extra: SERIF_PRELOAD + headExtra, ld: [webPageLd({ path, title, desc, d, type }), crumbsLd([["Placetta", "/"], [title, path]]), ...extraLd] }), "</title>");
   put(file, html);
@@ -637,9 +684,6 @@ infoPage({
    The dashboard in the hero is an illustration, its figures the terms applied to list prices. A request adds a row to
    public.plan_requests (source "partner"); site/partners.js sends it and runs the calculator. Styles: government.css,
    then partners.css. */
-const PT_STORE = { plan: 1788, fees: 3339 }; // a restaurant's first year on Placetta, from its own price
-const PT_PART = [PT_STORE.plan * 0.20 * 3, PT_STORE.fees * 0.20]; // three years of the plan, one opening's license fees
-const PT_PER = Math.round((PT_PART[0] + PT_PART[1]) * 100) / 100; // 1740.6
 /* The partners the founder named (2026-12-20: "For partners add anthropic, google, microsoft, amazon, tor labs, nvidia,
    tiktok, intuit"), Anthropic, NVIDIA and Google first as he asked on 2026-12-09. Each mark is the company's own
    (docs/BRAND-LOGOS.md); the heights even out what each looks like at a glance. */
@@ -665,6 +709,7 @@ const ptBody = l => {
       ["storefront", "集成", "收银、支付、租赁和加盟管理软件", "把开店计划框放进您的产品，或通过合作伙伴 API 读取进展。经由它来的商家，三年 20%。"],
       ["certification", "签署", "律师、建筑师、报关行、行政书士", "Odelia 准备申请；法律要求持证人员的地方，由您审核签署并直接收费。您介绍的客户同样三年 20%。"],
       ["visas", "出行", "旅行社、大学和雇主", "推荐需要签证的旅客，签证按政府官方表格准备。每份签证，您获得快哉服务费的 20%。"]],
+    cH: "为这样的公司而设。", cM: "找到您所在的一类。", cL: "公司类别", you: "贵公司",
     eH: "您能赚多少。", eM: "按快哉自己的价格计算。",
     eL: "您的客户一年开多少家店", eUnit: "家店", ePer: "您介绍的每家餐厅，三年约带来 1,741 美元佣金。", eOut: "三年内，您的佣金约为",
     eRows: [["方案", "每家店每年方案费用 1,788 美元的 20%，共三年"], ["执照", "每家店开业执照服务费 3,339 美元的 20%"]],
@@ -700,6 +745,7 @@ const ptBody = l => {
       ["storefront", "Build", "POS, payments, lease and franchise software", "Put the plan box in your product or read progress through the Partner API. Businesses that arrive through it earn you 20% for three years."],
       ["certification", "Sign", "Attorneys, architects, customs brokers", "Odelia prepares the filing. Where the law asks for a licensed professional, you review, sign and bill directly, and earn 20% on clients you introduce."],
       ["visas", "Travel", "Travel agencies, universities and employers", "Send travelers for visas prepared from the government's own form. Earn 20% of Placetta's fee on every visa."]],
+    cH: "Built for companies like these.", cM: "Find your kind.", cL: "Kinds of company", you: "Your company",
     eH: "What you'd earn.", eM: "From Placetta's own prices.",
     eL: "Stores your clients open in a year", eUnit: "stores", ePer: "Each restaurant you introduce earns you about $1,741 over three years.", eOut: "Your commission over three years, about",
     eRows: [["Plan", "20% of $1,788 a store a year, for 3 years"], ["Licenses", "20% of $3,339 a store in opening license fees"]],
@@ -744,6 +790,12 @@ const ptBody = l => {
 <ul class="pt-tracks">
 ${t.tracks.map(([ic, h, who, p]) => `<li><img src="/img/services/${ic}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>${h}</h3><p class="pt-who">${who}</p><p>${p}</p></li>`).join("\n")}
 </ul>
+</div></section>
+<section class="gv-sec" id="${id("companies")}"><div class="gv-w">
+<div class="gv-head"><h2>${t.cH} <span class="m">${t.cM}</span></h2></div>
+<div class="pt-kinds" role="group" aria-label="${esc(t.cL)}">${KINDS[l].map(([k, n, say], i) => `<button type="button" class="pt-chip" data-kind="${k}" data-say="${esc(say)}" aria-pressed="${!i}">${n}</button>`).join("")}</div>
+<p class="pt-why" aria-live="polite">${KINDS[l][0][2]}</p>
+${wall({ you: t.you, to: `#${id("partner")}`, track: "wall_yours" })}
 </div></section>
 <section class="gv-sec" id="${id("earn")}"><div class="gv-w">
 <div class="gv-head"><h2>${t.eH} <span class="m">${t.eM}</span></h2></div>
@@ -802,411 +854,33 @@ ${t.gets.map(([h, p]) => `<li><h3>${tick}<span>${h}</span></h3><p>${p}</p></li>`
 </form>
 </div></section>`;
 };
+put("site/partners.css", read("site/partners.css").replace(/(\/\* companies \*\/)[\s\S]*?(\/\* \/companies \*\/)/, (_, a, z) => `${a}\n${WALL_CSS}\n${z}`));
+put("site/partners.js", read("site/partners.js").replace(/(\/\* near \*\/)[\s\S]*?(\/\* \/near \*\/)/, (_, a, z) => `${a}\n${NEAR}\n${z}`));
 infoPage({
   file: "site/partners.html", path: "/partners.html", title: "Partner with Placetta", titleZh: "成为快哉合作伙伴", type: "WebPage",
   desc: "Introduce businesses opening in a new city or country and earn 20% of what they pay Placetta for three years. Refer, co-sell, resell, build on the Partner API, or sign where the law asks for a licensed professional. By application only.",
   en: ptBody("en"), zh: ptBody("zh"), wide: true,
   headExtra: `\n<link rel="preload" as="image" href="/media/customers-street.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/partners.css">\n<script src="/partners.js" defer></script>\n`,
 });
-/* Placetta for government (the founder, 2026-12-14: "make it look like devin.ai and openai.com ... copy anthropic and
-   devin exactly for each component ... more visuals, less containers ... stop with the bentos ... for restaurant add a
-   3d model of a restaurant ... for monday report also make it a 3d visual that looks as impressive as the shop ... this
-   entire page should be geared towards government buyers"). A light page, as Devin's, OpenAI's and Anthropic's home pages are, built from their
-   components as read in the browser that day: Anthropic's hero (a serif headline, the words left and the picture
-   right) and its testimonials (a small flag, a rule at the left); Devin's two-tone headings, its bots (a 3D icon on a
-   pale square, the words beside it), its numbered rows that alternate picture and words, and its closing line on the
-   page with no box; OpenAI's map. The pictures are ours, rendered in 3D (three.js scenes in scripts/art/gov) to
-   site/img/gov: a noodle restaurant with its permits arriving approved, the applicant's four documents with the one
-   gap flagged, City Hall with the Monday report rising over it, and the service and team icons. The question and
-   answer sit on a photograph the customers page already uses. Every section speaks to the office that buys: what its
-   reviewers, its counter, its IT and security team and its buyers each get, in that order of who has to say yes.
-   Security lines are the trust page's own facts (US storage, encryption, staff sign-in), and what isn't done yet says
-   so. Our own words and facts only: no customers, logos or audits Placetta doesn't have, and the pictures say
-   they're illustrations. The officials' lines are their public statements about their own programs, each under 15
-   words, copied from the page it links to (read 2026-12-16: the government's own page, except the mayor of San José's,
-   which Government Technology reported). The founder, 2026-12-16: the people who run permits (a governor, mayors,
-   the heads of permitting agencies), not heads of state. They sit under a heading that says each is about the
-   speaker's own program (the founder, 2026-12-16, had the separate no-endorsement line removed): nobody has endorsed
-   Placetta, and the page must never read as if someone had. Planning and permits first, then services, then trust. Half the pilot's price depends on the
-   result (Sierra's outcome pricing, never free), under San Francisco's limit for buying general services directly
-   ("valued at $20,000 or less", sf.gov, Chapter 21 contracting basics). The form adds a row to public.plan_requests
-   (source "government"); site/government.js sends it. Styles: site/government.css. Map: site/img/gov/us.svg (U.S.
-   Census boundaries through us-atlas 3.0.1). Flags: site/img/flags (flag-icons 7.2.3, MIT, unchanged). */
-const GV_OK = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const GV_GO = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-// flag, official page, the words as that page gives them, the speaker
-const GOV_Q = [
-  ["us", "https://www.govtech.com/artificial-intelligence/san-jose-will-leverage-ai-to-address-the-housing-crisis", "It's time to bring permitting into the 21st century", "Matt Mahan"],
-  ["au", "https://www.nsw.gov.au/ministerial-releases/nsw-takes-lead-on-adoption-of-artificial-intelligence-planning", "…using technology to do more of the heavy lifting in the planning system", "Paul Scully"],
-  ["us", "https://www.news.caloes.ca.gov/governor-newsom-announces-launch-of-new-ai-tool-to-supercharge-the-approval-of-building-permits-and-speed-recovery-from-los-angeles-fires/", "The current pace of issuing permits locally is not meeting the magnitude of the challenge…", "Gavin Newsom"],
-  ["ca", "https://www.kelowna.ca/node/526658", "The City's building permit chatbots support homeowners, builders and the development community", "Andreas Boehm"],
-  ["us", "https://harrell.seattle.gov/2025/06/23/mayor-harrell-orders-comprehensive-permitting-reforms-to-accelerate-housing-and-small-business-growth/", "With this executive order, we're improving how the City does business…", "Bruce Harrell"],
-  ["ae", "https://cd1.mediaoffice.ae/en/news/2026/august/09-08/dubai-redefines-the-future-of-building-permits-with-an-ai-system-that-issues-licences-automatically", "…using artificial intelligence not merely to improve government services…", "Mariam Al Muhairi"],
-  ["us", "https://www.honolulu.gov/dpp/city-earns-national-ai-50-award-for-innovative-permit-review-technology/", "It's a win for our customers, our staff, and our community.", "Dawn Takeuchi Apuna"],
-  ["kr", "https://en.president.go.kr/news/korea-net/kPoB7oeu", "The core of an AI-powered democratic government is not simply adopting AI…", "Yun Ho Jung"],
-  // Europe (the founder, 2026-12-19: "add some from France ... Britain, Germany"), each read on its government's own page
-  // on 2026-12-19; a quote not in English carries its language and an English rendering in its context line
-  ["gb", "https://www.gov.uk/government/news/ai-tool-to-slash-planning-decision-times-as-government-accelerates-push-to-build-15-million-homes", "…it's about taking admin off their desks so they can focus…", "Ian Murray"],
-  ["fr", "https://www.info.gouv.fr/actualite/ia-connaissez-vous-albert", "À l'IA les tâches rébarbatives, et aux agents publics, le lien avec nos concitoyens", "Gabriel Attal", "fr"],
-  ["de", "https://www.bundesregierung.de/breg-de/service/newsletter-und-abos/bulletin/bmds-zwischenbilanz-2429726", "Genehmigung statt Geduldspiel. Wir machen den Staat schneller und wirksamer.", "Karsten Wildberger", "de"],
-];
-const GOV = {
-  en: {
-    eye: "Placetta for government",
-    h1: "Faster permits,<br>from the team you&nbsp;have",
-    lead: "Odelia, Placetta's AI agent, checks every application against your own published checklists before it reaches your counter, and answers applicants in their language. Your reviewers open complete files and spend their day deciding.",
-    cta: "Start a pilot", cta2: "See what it does", proof: ["Live in two weeks, nothing to install", "Half the fee is due only if returns fall", "Backed by up to $1 million in credits"],
-    quick: { label: "Work email", ph: "you@city.gov", btn: "Get a written quote", more: "Add your office's details" },
-    // the three questions a buyer in an agency asks, answered before anything else (the founder, 2026-12-16: "gear the
-    // pitch towards the government agency ... why? what can it do for them? why us?")
-    ans: [["Why", "An incomplete file costs your office twice.", "Once to send it back, and once to read it again. The check can happen before the file ever reaches you."],
-      ["What it does", "Checks every file against your own checklist.", "Odelia finds what's missing, explains it in the applicant's language and cites your page for every point."],
-      ["Why Placetta", "We're paid on the result, and we back it.", "Half the fee is due only if returns fall. If Odelia falls short, we fund up to $1 million in credits."]],
-    // the founder's guarantee (2026-12-16: "we have up to $1M USD in credits ... if we mess up", after Cognition's for
-    // Devin, which funds usage in credits when Devin delivers less than a customer paid for). Credits, never cash, and
-    // the measure is the agreement's own: this page states the ceiling and nothing it wasn't told.
-    why: { h: "Why Placetta.", h2: "If Odelia falls short, the cost is ours.", big: "$1,000,000", bigL: "in service credits, the most we fund",
-      p: "If Odelia falls short of what your office paid for, we fund your usage with service credits until she delivers, up to $1 million. What counts as falling short is written into your agreement and measured from your own records.",
-      items: [["Paid on the result", "A 90-day pilot for one permit type at $9,500. Half is due only if returns fall below your baseline."],
-        ["Nothing to install", "Odelia works from the pages you already publish. Live in two weeks, with no access to your permitting system."],
-        ["Your reviewers decide", "A person decides every application. Nothing is filed or sent without one."],
-        ["Your data stays yours", "Stored in the United States, never sold and never used to train AI models."]] },
-    art: "Illustration: a noodle restaurant, its permits arriving approved",
-    q: { h: "Governments are putting AI to work, so their offices move faster.", h2: "In their own words.", p: "What each official said about their own government's program, linked to its source.", src: "Source",
-      rows: [["United States", "Mayor of San José, California, September 2025", "On San José's AI pilot for building permits, reported by Government Technology."],
-        ["Australia", "New South Wales Minister for Planning and Public Spaces, September 2025", "On putting AI to work in New South Wales' planning assessments."],
-        ["United States", "Governor of California, April 2025", "Launching an AI tool to speed building permit approvals after the Los Angeles fires."],
-        ["Canada", "Intelligent Cities Manager, City of Kelowna, British Columbia, August 2024", "On the AI chatbots that guide Kelowna's building permit applicants."],
-        ["United States", "Mayor of Seattle, Washington, June 2025", "Ordering permit reforms, with an AI pilot to help applicants catch common errors."],
-        ["United Arab Emirates", "CEO, Building Regulation and Permits Agency, Dubai Municipality, August 2026", "On Dubai's AI system that issues building permits automatically."],
-        ["United States", "Director, Honolulu Department of Planning and Permitting, July 2026", "On CivCheck, the AI check Honolulu runs on permit plans."],
-        ["South Korea", "Minister of the Interior and Safety, August 2026", "On Korea's plan for AI in government services, with citizens at its center."],
-        ["United Kingdom", "Minister for Data and Modern Digital Government, UK, June 2026", "On the AI tools England is giving every council's planning officers."],
-        ["France", "Prime Minister of France, April 2024", "In English: \u201cLeave the tedious tasks to AI, and the bond with citizens to public servants.\u201d On Albert, the French state's AI for public services."],
-        ["Germany", "Federal Minister for Digital Affairs and State Modernisation, Germany, May 2026", "In English: \u201cApproval instead of a waiting game. We are making the state faster and more effective.\u201d On checking permit procedures with AI."]] },
-    svc: { h: "Services for permit offices.", h2: "Start with one. Add the rest when it works.", how: "How it works",
-      items: [["precheck", "Application pre-check", "Applicants check their files against your published checklists before they submit, so your reviewers open complete ones."],
-        ["help", "Applicant help", "Odelia answers applicants day or night, in English or Chinese, and cites your page for every answer, so fewer questions reach your counter."],
-        ["report", "Weekly report", "Every Monday your team sees what applicants missed and why, by permit type, so you can fix the page or form behind it."],
-        ["review", "Page review", "During setup we read every checklist, form and fee page you publish for the permit type, and show you where they disagree."]] },
-    roles: { h: "Built for every team that signs off.", h2: "Each one gets what it needs to say yes.",
-      items: [["permit", "Permit center", "Complete files, fewer repeat questions", "Applicants fix their gaps before they file, and Odelia answers the questions your counter hears every day.", ["Reviewers keep every decision", "A report every Monday"], "How it works", "how"],
-        ["secure", "IT and security", "Nothing to install or integrate", "Odelia works from the pages you already publish. The pilot needs no access to your permitting system.", ["Data stored in the United States", "Single sign-on and an exportable audit trail"], "Security status", "security"],
-        ["buy", "Procurement and legal", "Small, fixed and tied to results", "A 90-day pilot at $9,500, under San Francisco's limit for buying directly. Half the fee is due only if returns fall.", ["A written quote and your vendor forms, done", "Nothing renews on its own"], "Pricing", "offer"]] },
-    how: { h: "From application to approval,", h2: "your team gets its time back.", cap: "Illustration",
-      short: ["Applicants check their files against your checklists before they submit.", "Odelia explains each gap in the applicant's language and cites your page.", "A Monday report shows what applicants missed that week, by permit type."],
-      steps: [["Your reviewers open complete files", "Applicants check their files against your published checklists before they submit. Odelia finds what's missing, like the make and model of each unit on an equipment list.", "How the pilot works", "steps"],
-        ["Your counter hears fewer repeat questions", "Odelia explains each gap in the applicant's language, English or Chinese, and cites your page. When your rules don't settle it, she sends them to your counter.", "Read the FAQ", "faq"],
-        ["You see what to fix, every Monday", "The Monday report shows what applicants missed that week, by permit type, and where two of your own pages disagree, so your team can fix the page behind it.", "Security status", "security"]],
-      docs: "Illustration: the applicant's floor plan, menu, equipment list and fee receipt. Three are complete; the equipment list is flagged.",
-      say: "Your equipment list needs the make and model of each unit. The plan review checklist asks for both.",
-      ask: "我的设备清单还缺什么？", gloss: "What is my equipment list missing?",
-      ans: [["请写明每台设备的品牌和型号。图纸审查清单要求两项都提供。", "zh-CN"], ["Add the make and model of each unit. The plan review checklist asks for both.", "en"]],
-      src: "Source: your plan review checklist",
-      rep: "Monday report", repSay: "Most missed this week: the make and model of each unit on the equipment list.",
-      repAlt: "Illustration: City Hall, with this week's Monday report rising over it, the three reasons most missed standing out as bars and last week's reports stacked behind." },
-    // ways to buy (the founder, 2026-12-19: "make it easiest for gov to buy and procure, underneath their budget also have
-    // options"; after openai.com/solutions/industries/government's "how to buy"). Each option is its own scope, never one
-    // job cut into pieces to stay under a limit (FAR 13.003 forbids that). Limits quoted: the federal micro-purchase
-    // threshold, $15,000 since 2025-10-01 (FAR 2.101, acquisition.gov "Threshold Changes"), with the purchase card the
-    // preferred way to pay (FAR 13.201); San Francisco's $20,000 (sf.gov, Chapter 21). Never free.
-    buy: { h: "Ways to buy.", h2: "Each one fits under a direct-purchase limit.",
-      p: "Pay by purchasing card or invoice. We send a written quote, a W-9 and your vendor forms, and nothing renews on its own. Working to a smaller limit? Tell us, and we'll scope the pilot to fit it.",
-      items: [["$2,500", "Page review", "Two weeks, one permit type. We read every checklist, form and fee page you publish and show you where they disagree.", ["Payable by purchasing card", "A written report your team keeps"]],
-        ["$9,500", "90-day pilot", "Pre-checks and applicant help for one permit type. Half the fee is due only if returns fall below your baseline.", ["Under the federal $15,000 micro-purchase limit", "Under San Francisco's $20,000 limit for direct purchases"]],
-        ["Quoted", "After the pilot", "More permit types, priced from your pilot's results and bought your usual way: a direct contract, or a bid we answer.", ["You see the results before you decide", "Backed by up to $1 million in credits"]]] },
-    offer: { h: "A pilot priced on results",
-      p: "A 90-day pilot for one permit type at $9,500, under San Francisco's $20,000 limit for buying general services directly. Half is due only if returns fall below your baseline, measured from your own records.",
-      b2: "Read the FAQ", stats: [["$4,750", "at kickoff"], ["$4,750", "at day 90, only if returns fall"]], map: "Map of the United States" },
-    s2: { h: "A pilot built for government.", h2: "Live in two weeks, measured against your own records.",
-      steps: [["Weeks 1 and 2", "Set up in two weeks", "We load your published checklists, forms and fees for one permit type.", ["A link for your permit page", "A sign for your counter"]],
-        ["The next 90 days", "Pre-checks", "Applicants check their files before they submit. Your team spends about an hour a week with us.", ["Reviewers keep every decision", "Nothing is filed or sent without a person"]],
-        ["Day 90", "Results you can verify", "We compare returns with your baseline, from your own records. You decide what comes next.", ["A report every Monday", "Half the fee depends on the result"]]] },
-    sec: { h: "Security status.", h2: "What's in place, and what isn't yet.", btn: "Trust and security", btn2: "How Placetta's AI works", cols: ["Control", "Status"], on: "In place", off: "Not yet",
-      rows: [["Database and files stored in the United States", 1], ["Encrypted in transit and at rest", 1], ["Staff reach data only with multi-factor sign-in", 1],
-        ["Single sign-on (SAML) and SCIM", 1], ["Audit trail of every action, exportable", 1], ["Human approval before anything is filed or sent", 1],
-        ["No AI training on your data", 1], ["No AI providers based in China", 1], ["SOC 2 Type I audit", 0], ["GovRAMP (formerly StateRAMP)", 0], ["Outside accessibility audit (WCAG 2.1 AA)", 0]],
-      note: "Send your security questionnaire and we'll answer it in writing before you sign." },
-    faq: { h: "FAQ", groups: [
-      ["1. The pilot", [["Which permit types?", "One to start: restaurants and food businesses, where returns cost owners the most. Add more after the pilot."],
-        ["Which languages?", "English and Chinese, in Traditional or Simplified characters."],
-        ["What does Odelia read?", "Your published checklists, forms, codes and fees, plus what applicants share with her. Every point she raises cites its source."],
-        ["Does it connect to our permitting system?", "No. For the pilot, Odelia works from the checklists, forms and fees you publish, so there's nothing for your IT team to install or integrate."],
-        ["Does it replace reviewers?", "No. Reviewers decide every application. Odelia helps applicants submit complete ones."]]],
-      ["2. Security and data", [["Where is data stored?", "In the United States. Our database and files are kept with Supabase in the US, and every company that processes data for us is listed on our trust page."],
-        ["What data do you keep?", "Counts and reasons for your weekly report. Applicants' documents stay theirs unless they choose to share them. We never sell data or use it to train AI models."],
-        ["Is it accessible?", "An outside accessibility audit against WCAG 2.1 AA hasn't been done yet. Ask us for its status before you sign."],
-        ["What if she gets something wrong?", "Tell us and we fix it for every applicant after. Your team can email ours directly for the whole pilot."]]],
-      ["3. Pricing and procurement", [["How do we buy it?", "Directly, in most cities, by purchasing card or invoice. A page review is $2,500 and the pilot $9,500, under the federal $15,000 micro-purchase limit and San Francisco's $20,000 limit for general services. We'll send a written quote, a W-9 and your vendor forms."],
-        ["What happens after 90 days?", "The pilot ends. You see the results against your baseline first, then decide whether to continue. Nothing renews on its own."],
-        ["What do you need from us?", "Links to your checklists and forms, last year's return rate for the permit type, and about an hour a week."],
-        ["What does the $1 million cover?", "If Odelia falls short of what your office paid for, we fund your usage with service credits until she delivers, up to $1 million. Credits pay for Placetta's services; they aren't cash. What counts as falling short is written into your agreement and measured from your own records."]]]] },
-    form: { h: "Start a pilot in your office", p: "Tell us about your office and the permit type you'd start with. We'll reply with a written quote and a start date.",
-      next: ["A written quote and a start date, by email", "Your vendor forms, done", "Half the fee is due only if returns fall", "Backed by up to $1 million in credits"],
-      alt: `Or email <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a>.` },
-    f: { first: "First name", last: "Last name", title: "Title", agency: "Agency or department", email: "Work email", phone: "Phone", place: "City and state", note: "Anything else", opt: "optional" },
-    permitL: "Permit type to start", permits: [["restaurants", "Restaurants and food businesses"], ["retail", "Retail"], ["other", "Another type"]],
-    volL: "Applications a month", vols: [["under-50", "Under 50"], ["50-200", "50 to 200"], ["200-500", "200 to 500"], ["over-500", "Over 500"]],
-    langL: "Languages your applicants need", langs: [["en", "English"], ["zh", "Chinese"], ["es", "Spanish"], ["fil", "Filipino"], ["vi", "Vietnamese"], ["other", "Other"]],
-    consent: "We'll only use this to reply about a pilot. We never sell it.",
-    submit: "Start a pilot",
-    msg: { sending: "Sending…", ok: "Thank you. We'll be in touch by email.", err: "That didn't go through. Please email support@placetta.com.", bad: "Please complete the fields above." },
-    end: { h: "Start with one permit type.", h2: "Bring Placetta to your government.", mail: "Email us" },
-  },
-  zh: {
-    eye: "快哉政务版",
-    h1: "同样的团队，<br>更快批出许可",
-    lead: "快哉的 AI 代理 Odelia 在申请递到您窗口前，对照您自己公布的清单逐项检查，并用申请人的语言解答。审查员打开的都是完整材料，把时间用在作出决定上。",
-    cta: "开始试点", cta2: "看看它做什么", proof: ["两周上线，无需安装", "一半费用仅在退件减少时支付", "以最高 100 万美元的服务额度作保"],
-    quick: { label: "工作邮箱", ph: "name@agency.gov", btn: "获取书面报价", more: "补充您办公室的情况" },
-    ans: [["为什么", "一份不完整的材料，要让您的部门花两次功夫。", "退回一次，再审一次。这道检查可以在材料到您手上之前完成。"],
-      ["它做什么", "对照您自己的清单检查每一份材料。", "Odelia 找出缺漏，用申请人的语言说明，每一点都注明出自您的哪个网页。"],
-      ["为什么选快哉", "我们按结果收费，并为结果作保。", "一半费用只有在退件减少时才需支付。如果 Odelia 没有做到，我们提供最高 100 万美元的服务额度。"]],
-    why: { h: "为什么选快哉。", h2: "如果 Odelia 没有做到，成本由我们承担。", big: "100 万美元", bigL: "服务额度，我们承担的上限",
-      p: "如果 Odelia 交付的成果低于您所支付的费用，我们将以服务额度承担您的使用费用，直到她做到为止，最高 100 万美元。怎样算没有做到，会写进您的协议，并以您自己的记录衡量。",
-      items: [["按结果付费", "一种许可类型的 90 天试点，价格 9,500 美元。一半费用只有在退件率低于您的基线时才需支付。"],
-        ["无需安装", "Odelia 只读取您已经公开的网页。两周上线，不需要接入您的许可系统。"],
-        ["决定权在审查员", "每一份申请都由人来决定。未经人工批准，不提交、不发送。"],
-        ["数据属于您", "存储在美国，绝不出售，也绝不用于训练 AI 模型。"]] },
-    art: "示意图：一家面馆，各项许可陆续获批",
-    q: { h: "各国政府正在让 AI 投入工作，让办事更快。", h2: "他们自己的话。", p: "每位官员谈的是本地政府自己的计划，均链接到出处。", src: "来源",
-      rows: [["美国", "加州圣何塞市市长，2025 年 9 月", "谈圣何塞的建筑许可 AI 试点，由 Government Technology 报道。"],
-        ["澳大利亚", "新南威尔士州规划与公共空间部长，2025 年 9 月", "谈新南威尔士州把 AI 用于规划评估。"],
-        ["美国", "加州州长，2025 年 4 月", "洛杉矶山火后，推出加快建筑许可审批的 AI 工具。"],
-        ["加拿大", "不列颠哥伦比亚省基洛纳市智慧城市经理，2024 年 8 月", "谈为基洛纳建筑许可申请人答疑的 AI 助手。"],
-        ["美国", "华盛顿州西雅图市市长，2025 年 6 月", "下令改革许可审批，并试点用 AI 帮申请人发现常见错误。"],
-        ["阿联酋", "迪拜市政府建筑法规与许可局首席执行官，2026 年 8 月", "谈迪拜自动签发建筑许可的 AI 系统。"],
-        ["美国", "檀香山规划与许可局局长，2026 年 7 月", "谈檀香山用于审查许可图纸的 AI 工具 CivCheck。"],
-        ["韩国", "行政安全部长，2026 年 8 月", "谈韩国以公民为中心的政府服务 AI 计划。"],
-        ["英国", "英国数据与现代数字政府部长，2026 年 6 月", "谈英格兰为各地议会规划审批人员提供的 AI 工具。"],
-        ["法国", "法国总理，2024 年 4 月", "意为：\u201c把繁琐的工作交给 AI，把与民众的联系留给公务人员。\u201d谈法国政府为公共服务开发的 AI 工具 Albert。"],
-        ["德国", "德国联邦数字化与国家现代化部长，2026 年 5 月", "意为：\u201c以审批取代漫长等待。我们让国家更快、更有效。\u201d在联邦议院谈用 AI 审查许可程序。"]] },
-    svc: { h: "面向许可部门的服务。", h2: "从一项开始，见效后再增加。", how: "如何运作",
-      items: [["precheck", "申请预审", "申请人在提交前对照您公布的清单自查材料，审查员打开的就是完整的申请。"],
-        ["help", "申请人解答", "Odelia 全天候用英文或中文解答申请人，每个回答都注明出自您的哪个网页，窗口的问题因此更少。"],
-        ["report", "每周报告", "每周一，您的团队都能看到申请人缺了什么、为什么，按许可类型列出，便于修改背后的网页或表格。"],
-        ["review", "网页审阅", "设置期间，我们阅读您为该许可类型公布的每一份清单、表格和收费网页，并指出相互矛盾的地方。"]] },
-    roles: { h: "为每一个要点头的团队而设计。", h2: "每个团队都能得到所需的依据。",
-      items: [["permit", "许可中心", "材料完整，重复问题更少", "申请人在提交前补齐缺漏，窗口每天听到的问题由 Odelia 解答。", ["所有决定都由审查员做出", "每周一一份报告"], "如何运作", "how"],
-        ["secure", "信息技术与安全", "无需安装，无需对接", "Odelia 只读取您已经公开的网页。试点不需要接入您的许可系统。", ["数据存储在美国", "单点登录和可导出的审计记录"], "安全状况", "security"],
-        ["buy", "采购与法务", "金额小、期限固定、按结果付费", "90 天试点，价格 9,500 美元，低于旧金山的直接采购上限。一半费用只有在退件减少时才需支付。", ["提供书面报价，并填写您的供应商表格", "到期不会自动续约"], "价格", "offer"]] },
-    how: { h: "从申请到批准，", h2: "您的团队省下时间。", cap: "示意图",
-      short: ["申请人在提交前，对照您公布的清单检查材料。", "Odelia 用申请人的语言说明每一处缺漏，并注明出自您的哪个网页。", "周一报告按许可类型列出申请人本周缺了什么。"],
-      steps: [["审查员打开的都是完整材料", "申请人在提交前对照您公布的清单检查材料。Odelia 会找出缺漏，比如设备清单上每台设备的品牌和型号。", "试点如何进行", "steps"],
-        ["窗口听到的重复问题更少", "Odelia 用申请人的语言（英文或中文）说明每一处缺漏，并注明出自您的哪个网页。如果您的规定无法确定，她会请申请人到窗口咨询。", "查看常见问题", "faq"],
-        ["每周一，看到该改进什么", "周一报告按许可类型列出申请人本周缺了什么，以及您自己的哪两个网页说法不一致，便于您的团队修改背后的网页。", "安全状况", "security"]],
-      docs: "示意图：申请人的平面图、菜单、设备清单和缴费收据。三份完整，设备清单被标出。",
-      say: "设备清单需要写明每台设备的品牌和型号，图纸审查清单要求两项都提供。",
-      ask: "我的设备清单还缺什么？", gloss: "",
-      ans: [["请写明每台设备的品牌和型号。图纸审查清单要求两项都提供。", "zh-CN"], ["Add the make and model of each unit. The plan review checklist asks for both.", "en"]],
-      src: "出处：您的图纸审查清单",
-      rep: "周一报告", repSay: "本周最常缺：设备清单上每台设备的品牌和型号。",
-      repAlt: "示意图：市政厅上方浮起本周的周一报告，三项最常缺的内容以柱形显示，之前几周的报告叠在后面。" },
-    buy: { h: "采购方式。", h2: "每一种都在直接采购上限之内。",
-      p: "可用政府采购卡或发票付款。我们提供书面报价、W-9 表和您的供应商表格，不会自动续约。如果您的上限更低，告诉我们，我们会按上限调整试点范围。",
-      items: [["2,500 美元", "页面审查", "两周，一种许可类型。我们通读您公布的每一份清单、表格和收费页面，指出它们相互矛盾的地方。", ["可用采购卡支付", "一份您团队留存的书面报告"]],
-        ["9,500 美元", "90 天试点", "为一种许可类型提供提交前检查和申请人答疑。一半费用只有在退件率低于您的基线时才需支付。", ["低于联邦 15,000 美元小额采购上限", "低于旧金山 20,000 美元直接采购上限"]],
-        ["按报价", "试点之后", "增加更多许可类型，按试点结果定价，用您惯常的方式采购：直接签约，或由我们参与投标。", ["先看结果，再做决定", "最高 100 万美元服务抵扣额度作保障"]]] },
-    offer: { h: "按结果定价的试点",
-      p: "一种许可类型的 90 天试点，价格 9,500 美元，低于旧金山直接采购一般服务的 20,000 美元上限。一半费用只有在退件率低于您的基线时才需支付，基线取自您自己的记录。",
-      b2: "查看常见问题", stats: [["4,750 美元", "启动时支付"], ["4,750 美元", "第 90 天，仅在退件减少时支付"]], map: "美国地图" },
-    s2: { h: "为政府设计的试点。", h2: "两周上线，以您自己的记录衡量结果。",
-      steps: [["第 1 至 2 周", "两周完成设置", "我们导入您一种许可的公开清单、表格和收费标准。", ["可放在许可网页上的链接", "放在柜台的告示"]],
-        ["接下来 90 天", "预审", "申请人在提交前先检查材料。您的团队每周与我们配合约一小时。", ["所有决定都由审查员做出", "未经人工批准，不提交、不发送"]],
-        ["第 90 天", "可以核实的结果", "我们根据您自己的记录，把退件情况与基线对比。下一步由您决定。", ["每周一一份报告", "一半费用取决于结果"]]] },
-    sec: { h: "安全状况。", h2: "哪些已经具备，哪些尚未完成。", btn: "信任与安全", btn2: "快哉的 AI 如何工作", cols: ["措施", "状态"], on: "已具备", off: "尚未完成",
-      rows: [["数据库和文件存储在美国", 1], ["传输和存储全程加密", 1], ["员工须经多重身份验证才能访问数据", 1],
-        ["单点登录（SAML）和 SCIM", 1], ["每一项操作的审计记录，可导出", 1], ["提交或发送前须经人工批准", 1],
-        ["不用您的数据训练 AI", 1], ["不使用位于中国的 AI 服务商", 1], ["SOC 2 Type I 审计", 0], ["GovRAMP（原 StateRAMP）", 0], ["外部无障碍审计（WCAG 2.1 AA）", 0]],
-      note: "把安全问卷发给我们，我们会在签约前书面答复。" },
-    faq: { h: "常见问题", groups: [
-      ["1. 试点", [["支持哪些许可类型？", "先从一种开始：餐厅和食品企业，退件对店主代价最大。试点结束后可以增加。"],
-        ["支持哪些语言？", "英文和中文，繁体或简体。"],
-        ["Odelia 读取哪些内容？", "您公布的清单、表格、法规和收费标准，以及申请人与她分享的材料。她提出的每一点都注明出处。"],
-        ["会接入我们的许可系统吗？", "不会。试点期间，Odelia 只使用您公布的清单、表格和收费标准，您的信息技术团队无需安装或对接任何东西。"],
-        ["会取代审查员吗？", "不会。每一份申请都由审查员决定。Odelia 只帮助申请人提交完整的申请。"]]],
-      ["2. 安全与数据", [["数据存储在哪里？", "在美国。我们的数据库和文件存放在 Supabase 的美国服务器上，为我们处理数据的每一家公司都列在我们的信任页面上。"],
-        ["你们保留哪些数据？", "每周报告所需的数量和原因。申请人的文件归申请人所有，除非他们选择分享。我们绝不出售数据，也绝不用它训练 AI 模型。"],
-        ["是否无障碍？", "尚未进行外部 WCAG 2.1 AA 无障碍审计。签约前请向我们询问最新进展。"],
-        ["如果她出错怎么办？", "告诉我们，我们会为之后的每一位申请人改正。整个试点期间，您的团队可以直接发邮件给我们的团队。"]]],
-      ["3. 价格与采购", [["怎么采购？", "大多数城市可以直接采购，用采购卡或发票付款。页面审查 2,500 美元，试点 9,500 美元，都低于联邦 15,000 美元小额采购上限和旧金山一般服务 20,000 美元的直接采购上限。我们会提供书面报价、W-9 表，并填写您的供应商表格。"],
-        ["90 天之后呢？", "试点结束。您先看到与基线对比的结果，再决定是否继续。不会自动续约。"],
-        ["需要我们做什么？", "提供清单和表格的链接、该许可类型去年的退件率，以及每周约一小时。"],
-        ["100 万美元承担的是什么？", "如果 Odelia 交付的成果低于您所支付的费用，我们将以服务额度承担您的使用费用，直到她做到为止，最高 100 万美元。服务额度用于抵扣快哉的服务，不是现金。怎样算没有做到，会写进您的协议，并以您自己的记录衡量。"]]]] },
-    form: { h: "在您的办公室开始试点", p: "介绍一下您的办公室，以及想先从哪种许可开始。我们会回复书面报价和开始日期。",
-      next: ["通过邮件回复书面报价和开始日期", "您的供应商表格由我们填写", "一半费用仅在退件减少时支付", "以最高 100 万美元的服务额度作保"],
-      alt: `或发邮件至 <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a>。` },
-    f: { first: "名", last: "姓", title: "职务", agency: "机构或部门", email: "工作邮箱", phone: "电话", place: "城市和州", note: "其他说明", opt: "选填" },
-    permitL: "先从哪种许可开始", permits: [["restaurants", "餐厅和食品企业"], ["retail", "零售"], ["other", "其他类型"]],
-    volL: "每月申请数量", vols: [["under-50", "少于 50"], ["50-200", "50 至 200"], ["200-500", "200 至 500"], ["over-500", "超过 500"]],
-    langL: "申请人需要的语言", langs: [["en", "英文"], ["zh", "中文"], ["es", "西班牙文"], ["fil", "菲律宾文"], ["vi", "越南文"], ["other", "其他"]],
-    consent: "我们只用这些信息回复试点事宜，绝不出售。",
-    submit: "开始试点",
-    msg: { sending: "正在发送…", ok: "谢谢，我们会通过邮件联系您。", err: "没有发送成功，请发邮件至 support@placetta.com。", bad: "请填写上面的必填项。" },
-    end: { h: "从一种许可类型开始。", h2: "把快哉带到您的政府。", mail: "发邮件给我们" },
-  },
-};
-/* Short, since 2026-12-16 (the founder, the same evening the page was re-pitched: "make it shorter. instead of so
-   long. short, sharp, concise."). Seven parts in place of thirteen: the hero, the three answers, the three pictures in
-   one row, why Placetta (the guarantee, with the price and the two weeks inside its four reasons), four officials, six
-   questions and a form of four boxes. The long page's parts (the numbered rows, the price with its map, the pilot's
-   three steps, the services, the teams, the security table, all eight officials, every question, the long form, the
-   closing line) are still written below: GOV_FULL = true brings them back. The questions the page shows are the
-   questions its structured data lists (govFaq), never more. */
-const GOV_FULL = false;
-const GOV_SHORT = ["hero", "answers", "trio", "whybuy", "quotes", "faq", "form"];
-// eight officials on the short page, two rows of four: four who run permits in the United States, where the pilot is
-// sold, Dubai's permits agency, and
-// the ministers of the United Kingdom, France and Germany (the founder, 2026-12-19)
-const GOV_Q_SHORT = [0, 8, 9, 10, 2, 4, 6, 5];
-// [group, question] in GOV[l].faq.groups: reviewers, the permitting system, where data is kept, how to buy, day 90, the $1 million
-const GOV_FAQ_SHORT = [[0, 4], [0, 3], [1, 0], [2, 0], [2, 1], [2, 3]];
-const govFaq = l => GOV_FULL ? GOV[l].faq.groups : [["", GOV_FAQ_SHORT.map(([a, b]) => GOV[l].faq.groups[a][1][b])]];
-const govBody = l => {
-  const g = GOV[l], id = s => `${s}-${l}`, each = (a, f) => a.map(f).join("\n"), s = g.svc, h = g.how, r = g.roles;
-  const field = (n, type, auto, req, full) => `<label${full ? ' class="gv-full"' : ""}><span>${g.f[n]}${req ? "" : ` <small>(${g.f.opt})</small>`}</span><input name="${n}" type="${type}" autocomplete="${auto}"${req ? " required" : ""}></label>`;
-  const opts = (name, type, a, pick, cols) => `<div class="gv-opts ${cols}">${a.map(([v, t]) => `<label><input type="${type}" name="${name}" value="${v}"${v === pick ? " checked" : ""}><span>${t}</span></label>`).join("")}</div>`;
-  const who = `<b class="gv-who"><i class="gv-orb" aria-hidden="true"></i>Odelia</b>`;
-  // the three pictures beside the numbered rows: the documents, the question and answer, the Monday report
-  const pics = [
-    `<figure class="gv-vis" data-cap="${h.cap}"><img src="/img/gov/precheck.webp" srcset="/img/gov/precheck-600.webp 600w, /img/gov/precheck.webp 1200w" sizes="(min-width: 1024px) 50vw, 100vw" alt="${h.docs}" width="1200" height="960" loading="lazy" decoding="async"><p class="gv-say">${who}<span>${h.say}</span></p></figure>`,
-    `<figure class="gv-vis gv-photo" data-cap="${h.cap}"><picture><source type="image/avif" srcset="/media/customers-sky.avif"><img src="/media/customers-sky.jpg" alt="" width="2000" height="833" loading="lazy" decoding="async"></picture><div class="gv-chat"><p class="gv-me" lang="zh-CN">${h.ask}${h.gloss ? `<small lang="en">${h.gloss}</small>` : ""}</p><div class="gv-od">${who}${h.ans.map(([t, lg]) => `<p lang="${lg}">${t}</p>`).join("")}<p class="gv-src">${h.src}</p></div></div></figure>`,
-    `<figure class="gv-vis gv-sage" data-cap="${h.cap}"><img src="/img/gov/report-${l}.webp" srcset="/img/gov/report-${l}-600.webp 600w, /img/gov/report-${l}.webp 1200w" sizes="(min-width: 1024px) 50vw, 100vw" alt="${h.repAlt}" width="1200" height="960" loading="lazy" decoding="async"><p class="gv-say gv-tr"><b class="gv-who"><img src="/img/gov/svc-report.webp" alt="" width="320" height="320" loading="lazy" decoding="async">${h.rep}</b><span>${h.repSay}</span></p></figure>`,
-  ];
-  // the hero's one field: a work email is enough to start; the form at the foot asks the rest
-  const quick = `<form class="gv-quick" data-gov-quick novalidate data-sending="${g.msg.sending}" data-ok="${g.msg.ok}" data-err="${g.msg.err}" data-bad="${g.msg.bad}"><label><span class="gv-sr">${g.quick.label}</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="${g.quick.ph}" required></label><button class="gv-btn" type="submit">${g.quick.btn}</button><p class="gv-status" role="status" aria-live="polite"></p></form>`;
-  const ctas = to => `<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="#${id(to)}">${to === "how" ? s.how : g.offer.b2}</a></div>`;
-  const quote = i => { const [flag, url, words, who, ql = "en"] = GOV_Q[i]; return `<figure class="gv-q"><img src="/img/flags/${flag}.svg" alt="${g.q.rows[i][0]}" width="44" height="33" loading="lazy" decoding="async"><blockquote lang="${ql}" cite="${url}">“${words}”</blockquote><p class="ctx">${g.q.rows[i][2]}</p><figcaption><b>${who}</b><span>${g.q.rows[i][1]}</span><a href="${url}" rel="noopener">${g.q.src}</a></figcaption></figure>`; };
-  // ways to buy: its own part on the long page; on the short one it closes the "Why Placetta" part (seven parts at most)
-  const buyIn = `<div class="gv-w gv-buyw">
-<div class="gv-head"><h2>${g.buy.h} <span class="m">${g.buy.h2}</span></h2><p class="gv-sub">${g.buy.p}</p></div>
-<ol class="gv-three gv-buy">
-${each(g.buy.items, ([price, t, p, lines]) => `<li class="gv-st"><p class="gv-price">${price}</p><h3>${t}</h3><p>${p}</p><ul>${lines.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul></li>`)}
-</ol>
-${ctas("faq")}
-</div>`;
-  const sec = {
-    hero: `<section class="gv-hero"><div class="gv-w gv-hero-in">
-<div class="gv-hero-tx">
-<p class="gv-eye">${g.eye}</p>
-<h1>${g.h1}</h1>
-<p class="gv-lead">${g.lead}</p>
-${quick}
-<p class="gv-also"><a class="gv-link" href="#${id("how")}">${g.cta2}${GV_GO}</a><a class="gv-link" href="#${id("pilot")}" data-gov-more hidden>${g.quick.more}${GV_GO}</a></p>
-<ul class="gv-proof">${g.proof.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul>
-</div>
-<figure class="gv-art"><img src="/img/gov/restaurant.webp" srcset="/img/gov/restaurant-560.webp 560w, /img/gov/restaurant.webp 1120w" sizes="(min-width: 1024px) 50vw, (min-width: 600px) 560px, 100vw" alt="${g.art}" width="1120" height="1078" fetchpriority="high" decoding="async"></figure>
-</div></section>`,
-    answers: `<section class="gv-sec gv-answers"><div class="gv-w">
-<ul class="gv-ans">
-
-${each(g.ans, ([k, t, p]) => `<li class="gv-an"><p class="gv-when">${k}</p><h2>${t}</h2><p>${p}</p></li>`)}
-</ul>
-</div></section>`,
-    // the short page: the three pictures in one row, a name and one line under each
-    trio: `<section class="gv-sec" id="${id("how")}"><div class="gv-w">
-<div class="gv-head"><h2><span class="m">${h.h}</span> ${h.h2}</h2></div>
-<ol class="gv-trio">
-${each(h.steps, ([t], i) => `<li>${pics[i]}<h3>${t}</h3><p>${h.short[i]}</p></li>`)}
-</ol>
-</div></section>`,
-    how: `<section class="gv-sec" id="${id("how")}"><div class="gv-w">
-<div class="gv-head"><h2><span class="m">${h.h}</span> ${h.h2}</h2></div>
-<ol class="gv-steps">
-${each(h.steps, ([t, p, lt, to], i) => `<li class="gv-step"><div class="gv-step-tx"><p class="gv-n">${i + 1}</p><h3>${t}</h3><p>${p}</p><a class="gv-link" href="#${id(to)}">${lt}${GV_GO}</a></div>${pics[i]}</li>`)}
-</ol>
-</div></section>`,
-    why: `<section class="gv-sec" id="${id("why")}"><div class="gv-w">
-<div class="gv-head"><h2>${g.why.h} <span class="m">${g.why.h2}</span></h2>${ctas("faq")}</div>
-<div class="gv-why">
-<p class="gv-big"><b>${g.why.big}</b><span>${g.why.bigL}</span></p>
-<p class="gv-why-p">${g.why.p}</p>
-</div>
-<ul class="gv-reasons">
-${each(g.why.items, ([t, p]) => `<li><h3>${t}</h3><p>${p}</p></li>`)}
-</ul>
-<p class="gv-also gv-why-more"><a class="gv-link" href="/trust">${g.sec.btn}${GV_GO}</a><a class="gv-link" href="/ai.html">${g.sec.btn2}${GV_GO}</a></p>
-</div></section>`,
-    offer: `<section class="gv-sec" id="${id("offer")}"><div class="gv-w gv-offer-in">
-<div class="gv-map"><img src="/img/gov/us.svg" alt="${g.offer.map}" width="975" height="610" loading="lazy" decoding="async"></div>
-<div class="gv-offer-tx">
-<h2>${g.offer.h}</h2>
-<p>${g.offer.p}</p>
-<div class="gv-stats">${g.offer.stats.map(([a, t]) => `<p><b>${a}</b><span>${t}</span></p>`).join("")}</div>
-${ctas("faq")}
-</div>
-</div></section>`,
-    buy: `<section class="gv-sec" id="${id("buy")}">${buyIn}</section>`,
-    steps: `<section class="gv-sec" id="${id("steps")}"><div class="gv-w">
-<div class="gv-head"><h2>${g.s2.h} <span class="m">${g.s2.h2}</span></h2></div>
-<ol class="gv-three">
-${each(g.s2.steps, ([when, t, p, lines]) => `<li class="gv-st"><p class="gv-when">${when}</p><h3>${t}</h3><p>${p}</p><ul>${lines.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul></li>`)}
-</ol>
-</div></section>`,
-    services: `<section class="gv-sec" id="${id("services")}"><div class="gv-w">
-<div class="gv-head"><h2>${s.h} <span class="m">${s.h2}</span></h2>${ctas("how")}</div>
-<div class="gv-bots">
-${each(s.items, ([k, t, p]) => `<div class="gv-bot"><span class="gv-tile"><img src="/img/gov/svc-${k}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><div><h3>${t}</h3><p>${p}</p></div></div>`)}
-</div>
-</div></section>`,
-    roles: `<section class="gv-sec"><div class="gv-w">
-<div class="gv-head"><h2>${r.h} <span class="m">${r.h2}</span></h2></div>
-<div class="gv-roles">
-${each(r.items, ([k, who, t, p, lines, lt, to]) => `<div class="gv-role"><img src="/img/gov/role-${k}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><p class="gv-when">${who}</p><h3>${t}</h3><p>${p}</p><ul>${lines.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul><a class="gv-link" href="#${id(to)}">${lt}${GV_GO}</a></div>`)}
-</div>
-</div></section>`,
-    security: `<section class="gv-sec" id="${id("security")}"><div class="gv-w gv-split">
-<div class="gv-split-h"><h2>${g.sec.h} <span class="m">${g.sec.h2}</span></h2><div class="gv-ctas"><a class="gv-btn gv-ghost" href="/trust">${g.sec.btn}</a><a class="gv-btn gv-ghost" href="/ai.html">${g.sec.btn2}</a></div></div>
-<div>
-<div class="gv-tblw"><table class="gv-tbl"><thead><tr><th scope="col">${g.sec.cols[0]}</th><th scope="col">${g.sec.cols[1]}</th></tr></thead><tbody>
-${each(g.sec.rows, ([c, on]) => `<tr><td>${c}</td><td class="${on ? "on" : "off"}">${on ? `${GV_OK}${g.sec.on}` : g.sec.off}</td></tr>`)}
-</tbody></table></div>
-<p class="gv-note">${g.sec.note}</p>
-</div>
-</div></section>`,
-    quotes: `<section class="gv-sec"><div class="gv-w">
-<div class="gv-head"><h2>${g.q.h} <span class="m">${g.q.h2}</span></h2><p class="gv-sub">${g.q.p}</p></div>
-<div class="gv-quotes">
-${each(GOV_FULL ? GOV_Q.map((_, i) => i) : GOV_Q_SHORT, quote)}
-</div>
-</div></section>`,
-    faq: `<section class="gv-sec" id="${id("faq")}"><div class="gv-w gv-split">
-<div class="gv-split-h"><h2>${g.faq.h}</h2></div>
-<div>
-${each(govFaq(l), ([gh, qs]) => `<div class="gv-faq-g">${gh ? `<h3>${gh}</h3>` : ""}${qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`)}
-</div>
-</div></section>`,
-    form: `<section class="gv-sec" id="${id("pilot")}"><div class="gv-w gv-formw">
-<div class="gv-form-tx"><h2>${g.form.h}</h2><p>${g.form.p}</p><ul class="gv-next">${g.form.next.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul><p class="gv-note">${g.form.alt}</p></div>
-<form class="gv-form" data-gov-form novalidate data-sending="${g.msg.sending}" data-ok="${g.msg.ok}" data-err="${g.msg.err}" data-bad="${g.msg.bad}">
-<div class="gv-fields">
-${field("first", "text", "given-name", 1)}
-${field("last", "text", "family-name", 1)}
-${GOV_FULL ? field("title", "text", "organization-title", 0) + "\n" : ""}${field("agency", "text", "organization", 1)}
-${field("email", "email", "email", 1)}
-${GOV_FULL ? field("phone", "tel", "tel", 0) + "\n" : ""}${field("place", "text", "address-level2", 0, 1)}
-</div>${GOV_FULL ? `
-<fieldset><legend>${g.permitL}</legend>${opts("permit", "radio", g.permits, "restaurants", "c1")}</fieldset>
-<fieldset><legend>${g.volL}</legend>${opts("volume", "radio", g.vols, null, "c4")}</fieldset>
-<fieldset><legend>${g.langL}</legend>${opts("langs", "checkbox", g.langs, null, "c3")}</fieldset>` : ""}
-<label class="gv-full"><span>${g.f.note} <small>(${g.f.opt})</small></span><textarea name="note" rows="3" maxlength="2000"></textarea></label>
-<p class="gv-note">${g.consent}</p>
-<div class="gv-send"><button class="gv-btn" type="submit">${g.submit}</button><p class="gv-status" role="status" aria-live="polite"></p></div>
-</form>
-</div></section>`,
-    end: `<section class="gv-end"><div class="gv-w">
-<h2><span class="m">${g.end.h}</span> ${g.end.h2}</h2>
-<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="mailto:support@placetta.com?subject=Government%20pilot">${g.end.mail}</a></div>
-</div></section>`,
-  };
-  return (GOV_FULL ? ["hero", "answers", "how", "why", "offer", "buy", "steps", "services", "roles", "security", "quotes", "faq", "form", "end"] : GOV_SHORT).map(k => k === "whybuy" ? sec.why.replace(/<\/section>$/, buyIn.replace('class="gv-w gv-buyw"', `class="gv-w gv-buyw" id="${id("buy")}"`) + "</section>") : sec[k]).join("\n");
-};
+/* Placetta for government: its words, its parts and why they are what they are, are scripts/seo/government.mjs. */
+const GV_OK = GOV_OK;
 infoPage({
-  file: "site/government.html", path: "/government.html", title: "AI services for permit offices", titleZh: "面向许可部门的 AI 服务", type: "WebPage",
-  desc: "Placetta for government: AI services for permit offices. Complete applications before they're filed, answers in the applicant's language, a Monday report for your team, and a 90-day pilot priced on results.",
-  en: govBody("en"), zh: govBody("zh"), wide: true,
-  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="preload" as="image" href="/img/gov/restaurant.webp" imagesrcset="/img/gov/restaurant-560.webp 560w, /img/gov/restaurant.webp 1120w" imagesizes="(min-width: 1024px) 50vw, (min-width: 600px) 560px, 100vw" type="image/webp" fetchpriority="high">\n<script src="/government.js" defer></script>\n`,
-  extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/government.html#faq", mainEntity: govFaq("en").flatMap(([, qs]) => qs).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
+  file: "site/government.html", path: "/government.html", title: GOV_META.title, titleZh: GOV_META.titleZh, type: "WebPage", desc: GOV_META.desc,
+  en: govBody("en"), zh: govBody("zh"), wide: true, image: ORIGIN + "/media/og-government.jpg", own: true,
+  headExtra: placeHead("hall") + `<script src="/government.js" defer></script>\n`,
+  extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/government.html#faq", mainEntity: govFaq("en").map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
+});
+const faqLd = (path, qs) => ({ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", mainEntity: qs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
+/* Universities, and their entrepreneurship centers (scripts/seo/universities.mjs) */
+infoPage({
+  file: "site/universities.html", path: "/universities.html", title: UNI_META.title, titleZh: UNI_META.titleZh, type: "WebPage", desc: UNI_META.desc,
+  en: uniBody("en", cov), zh: uniBody("zh", cov), wide: true, image: ORIGIN + "/media/og-universities.jpg", headExtra: placeHead("campus-coffee") + `<script src="/universities.js" defer></script>\n`, extraLd: [faqLd("/universities.html", uniFaq("en", cov))],
+});
+/* Nonprofits (scripts/seo/nonprofits.mjs); the states' filings are npm run site:nonprofits */
+const NP_CA = JSON.parse(readFileSync("site/data/nonprofits.json", "utf8")).states.CA;
+infoPage({
+  file: "site/nonprofits.html", path: "/nonprofits.html", title: NP_META.title, titleZh: NP_META.titleZh, type: "WebPage", desc: NP_META.desc,
+  en: npBody("en", NP_CA), zh: npBody("zh", NP_CA), wide: true, image: ORIGIN + "/media/og-nonprofits.jpg", headExtra: placeHead("house-pantry") + `<script src="/nonprofits.js" defer></script>\n`, extraLd: [faqLd("/nonprofits.html", npFaq("en"))],
 });
 
 /* ------------------------------------------------------------ sponsors (site/sponsor.html)
@@ -1338,37 +1012,49 @@ const VISA_DATA = JSON.parse(readFileSync("site/data/visas.json", "utf8"));
 const VISA_JS = {}; runInNewContext(readFileSync("site/visas.js", "utf8"), VISA_JS);
 const VISA_HOSTS = new Set(VISA_DATA.places.flatMap(p => p.routes.map(r => r.host)));
 const visaPlace = c => VISA_DATA.places.find(p => p.code === c);
+/* The visas somebody may already have (src/visas/need.ts VISAS_HELD, HELD_RULES): what one opens besides its own country, for everyone and
+   for some passports; and several of them named in one breath, for a country's own page. */
+const HELD = VISA_DATA.need.held, heldPlace = (c, l) => { const n = VISA_DATA.places.find(p => p.code === c).name; return l === "zh" ? n[1] : VISA_JS.__visaThe(n[0]); };
+const listOf = (xs, l, or) => l === "zh" ? xs.join("、") : xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${or} ${xs[xs.length - 1]}`;
+const HELD_OPENS = (v, l) => { const all = Object.entries(HELD.by).flatMap(([c, rs]) => rs.filter(h => h[0].includes(v)).map(h => [c, h]));
+  const free = all.filter(([, h]) => !h[6]).map(([c]) => heldPlace(c, l)), some = all.filter(([, h]) => h[6]).map(([c, h]) => l === "zh" ? `${heldPlace(c, l)}（限${h[6].map(x => VISA_DATA.passports.find(p => p[0] === x)[2]).join("、")}护照）` : `${heldPlace(c, l)} on a ${h[6].map(x => ({ CN: "Chinese", IN: "Indian" })[x] || x).join(" or ")} passport`);
+  return l === "zh" ? [...free, ...some].join("、") : free.join(", ") + (some.length ? ", and " + some.join(", ") : ""); };
+const heldNames = (by, l) => { const short = by.filter(v => v !== "US").map(v => HELD.v[v][l === "zh" ? 1 : 0].replace(/ visa$|签证$/, "")), us = by.includes("US") ? HELD.v.US[l === "zh" ? 3 : 2] : "";
+  return !short.length ? us : l === "zh" ? `${us ? us + "，或" : ""}${short.join("、")}签证` : `${us ? us + ", or your " : ""}${listOf(short, l, "or")} visa`; };
+const HELD_LINKS = ["US", "SCH", "GB", "CA", "JP"].map(v => [v, `/visas/with-a-${HELD.v[v][0].toLowerCase().replace(/ /g, "-")}`]);   // each has a page of its own (visaHeldPage)
+const heldSay = (h, by, l) => h[l === "zh" ? 2 : 1].replace("{v}", heldNames(by, l));
 const visaSlug = p => p.name[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const visaFlag = c => `/img/flags/s/${c === "MAC" ? "mo" : c.toLowerCase()}.webp`;
 const visaHas = list => list.filter(c => visaPlace(Array.isArray(c) ? c[0] : c));
 // where the shortcuts under the search go: for a Chinese reader, where Chinese travellers go most (src/visas/world.ts)
 const VISA_CHIPS = { en: visaHas(["JP", "VN", "FR", "US", "TR", "IN"]), zh: visaHas(["JP", "TH", "VN", "SG", "MY", "FR"]) };
-// the eight pictured places: each has a route for every passport, a picture in site/img/visas (its LICENSE), and a
-// quiet solid tint taken from that picture
+// the pictures and tints of eight places, for the page after a purchase (site/visas-thanks.js)
 const VISA_TILES = visaHas([["JP", "d-jp", "#F6E7E1"], ["VN", "d-vn", "#E4EDDF"], ["FR", "d-fr", "#ECE8F3"], ["US", "d-us", "#DFEEEA"], ["TR", "d-tr", "#F3EBDA"], ["ID", "d-id", "#DEE9F4"], ["EG", "d-eg", "#F5E9D8"], ["IN", "d-in", "#F8E8DA"]]);
 const VISA_STRIP = [...new Map(visaHas(["JP", "VN", "FR", "US", "TR", "ID", "IN", "EG", "KE", "SG", "MY", "TH", "BR", "MX", "LK", "KH", "AU", "GB", "CA", "NZ"])
   .map(c => [visaPlace(c).routes[0].host, c])).entries()].map(([host, c]) => [c, host]);
 const VISA = {
   en: {
     eye: "Placetta Visas", h1: "Your visa, ready before your bags are",
-    lead: "See the visa that fits your passport and your trip, quoted from the government's own page. Odelia prepares it for you.",
+    lead: "See whether your passport needs a visa, and which one, from the government's own page. Odelia prepares it for you.",
     fine: "Placetta is a private company, not a government agency. You apply on the government's own site, and you can always do that yourself.",
     example: { to: "VN" },
     pick: { from: "Passport", fromPh: "Your passport", to: "Going to", toPh: "Where to?", btn: "Check my visa", try: "Popular destinations" },
     proof: { h: "Every answer shows its source.", h2: "Nothing is guessed.", hosts: n => `Read on ${n} official sites, these among them`,
       nums: [[String(VISA_DATA.countries), "countries checked at the source, and read again every night"],
-        [String(VISA_DATA.countries + VISA_DATA.more.length), "destinations you can order a visa for: the rest are read for your passport when you order"],
+        [String(VISA_DATA.countries + VISA_DATA.more.length), "destinations: first whether your passport needs a visa at all, then what it takes"],
         ["31,000+", `businesses the team has worked with since 2016. <a href="/about">About us</a>`],
         ["0", "passport numbers asked for. You type yours on the government's own site"]] },
-    places: { h: "Where to next?", p: "Pick a place and its visa prints at the top of the page.", all: n => `All ${n} countries` },
+    places: { h: "See where you can go.", h2: "Then add your friends.", p: "Green needs no visa. Tap a country, or add a friend's passport to see where you can both go.", all: n => `All ${n} countries` },
     how: { h: "Three steps.", h2: "One of them is yours.", step: n => `Step ${n}`, rows: [
-      ["step-map", "Say where you're going", "Your passport and your destination. That's all she needs to start."],
+      ["step-map", "Say where you're going", "Your passport and your destination. The page says first whether you need a visa at all."],
       ["step-source", "Odelia reads the source and prepares it", "She finds the visa that fits on the government's own page and prepares the application from what you told her."],
       ["step-pen", "You approve and send", "You check it, add your passport number yourself, and submit on the government's own site. The fee goes straight to the government."]] },
     cmp: { h: "You can do this yourself.", h2: "Here is what Odelia takes off your hands.", a: "On your own", b: "With Odelia",
       diy: ["Find the real government site among the look-alikes", "Work out which visa fits your passport and your trip", "Read the rules in a language that may not be yours", "Fill in every field yourself"],
       odelia: ["The official application, never a look-alike", "The visa that fits, with the sentence that says so", "Explained in English or Chinese", "Your application prepared for you to check"] },
     faq: { h: "Questions travellers ask", groups: [["", [
+      ["Do I need a visa at all?", "Choose your passport and your destination and the page says so first, before any price. Where a government publishes its own list of who needs none, the answer comes from that list. Everywhere else it comes from a public record of entry rules, used only where it said the same in January 2025 and in December 2026, with a link to the government's page. Where a rule moved lately, Odelia reads it for you, free."],
+      ["I already have a US visa, a green card or a Schengen visa. Do I still need another one?", `Often not. A US visa or green card also opens ${HELD_OPENS("US", "en")}. A Schengen visa covers the 29 Schengen countries, and ${HELD_OPENS("SCH", "en")}. UK, Canadian, Japanese, Australian and Irish visas open some of these too. Each government sets its own condition, such as a visa that allows several entries, and the page shows it in that government's own words before any price.`],
       ["Is Placetta a government site?", "No. Placetta is a private company. Odelia works from each government's own pages and links you to them, and the visa is always applied for on the government's own site."],
       ["Which countries can I go to?", `Every country. ${VISA_DATA.countries} are checked against the government's own page and read again every night. For the other ${VISA_DATA.more.length}, Odelia reads that government's rule for your passport when you order, and if you don't need a visa your fee comes back in full.`],
       ["Do you submit the application for me?", "Not today. Odelia prepares your answers and you submit them on the government's portal. We'll say so here when that changes."],
@@ -1381,25 +1067,27 @@ const VISA = {
     end: { h: "The trip is the fun part.", h2: "Leave the form to Odelia.", cta: "Check my visa" },
   },
   zh: {
-    eye: "快哉签证", h1: "行李还没收好，签证材料已经备齐",
-    lead: "马上看到适合你的护照和行程的签证，原文引自该国政府官网，Odelia 替你准备好。",
+    eye: "快哉签证", h1: "行李还没收好，<span class=\"keep\">签证材料已经备齐</span>",
+    lead: "先看你的护照要不要签证、要哪一种，依据来自该国政府官网，Odelia 替你准备好。",
     fine: "快哉是一家私营公司，不是政府机构。签证在该国政府的官方网站申请，你也可以随时自行办理。",
     example: { to: "TH", from: "CN" },
     pick: { from: "护照", fromPh: "选择护照", to: "目的地", toPh: "去哪里？", btn: "查签证", try: "热门目的地" },
     proof: { h: "每个答案都附官方原文。", h2: "从不凭猜测。", hosts: n => `答案来自 ${n} 个官方网站，以下是其中一部分`,
       nums: [[String(VISA_DATA.countries), "个国家已按官方来源核对，每晚重新核对"],
-        [String(VISA_DATA.countries + VISA_DATA.more.length), "个目的地可下单办理签证：其余目的地在下单时按你的护照核对"],
+        [String(VISA_DATA.countries + VISA_DATA.more.length), "个目的地：先告诉你这本护照要不要签证，再说怎么办"],
         ["31,000+", `家企业：团队自 2016 年以来服务过的数量。<a href="/about">关于我们</a>`],
         ["0", "我们索要护照号码的次数。号码由你自己在政府网站填写"]] },
-    places: { h: "下一站去哪？", p: "点选一个目的地，它的签证会显示在页面顶部。", all: n => `全部 ${n} 个国家` },
+    places: { h: "看看你能去哪。", h2: "再加上你的朋友。", p: "绿色的地方免签。点选一个国家，或加上朋友的护照，看看你们都能去哪。", all: n => `全部 ${n} 个国家` },
     how: { h: "三步完成。", h2: "只有一步需要你。", step: n => `第 ${n} 步`, rows: [
-      ["step-map", "告诉她你要去哪里", "你的护照和目的地，有这些她就能开始。"],
+      ["step-map", "告诉她你要去哪里", "选好护照和目的地，页面先告诉你到底要不要签证。"],
       ["step-source", "Odelia 查阅官方原文并准备材料", "她在该国政府的官方页面找到适合你的签证，并根据你提供的信息准备好申请表。"],
       ["step-pen", "你确认并提交", "你核对一遍，自己填上护照号码，在该国政府的官方网站提交。费用直接付给政府。"]] },
     cmp: { h: "你当然可以自己办。", h2: "这些事，Odelia 替你省掉。", a: "自己办", b: "交给 Odelia",
       diy: ["在众多仿冒网站中找到真正的政府官网", "弄清哪种签证适合你的护照和行程", "阅读可能不是你母语的规定", "每一栏都自己填"],
       odelia: ["只用官方申请入口，绝不是仿冒网站", "适合你的签证，并附上原文依据", "用中文或英文讲清楚", "申请材料替你准备好，等你核对"] },
     faq: { h: "旅客常问的问题", groups: [["", [
+      ["我到底要不要签证？", "选好护照和目的地，页面会先告诉你，然后才有价格。政府公布了免签名单的，依据就是那份名单；其他地方依据公开的入境规定记录，且只采用 2025 年 1 月与 2026 年 12 月两次一致的内容，并附上政府官方页面的链接。规定最近有变化的，由 Odelia 免费替你查阅。"],
+      ["我已有美国签证、绿卡或申根签证，还需要另办签证吗？", `往往不用。美国签证或绿卡还能去${HELD_OPENS("US", "zh")}。申根签证可以去 29 个申根国家，还能去${HELD_OPENS("SCH", "zh")}。英国、加拿大、日本、澳大利亚和爱尔兰签证也能去其中一些地方。各国条件不同，例如须为可多次入境的签证；页面会在显示价格之前，引用该国政府的原文说明。`],
       ["快哉是政府网站吗？", "不是。快哉是一家私营公司。Odelia 依据各国政府的官方页面工作并附上链接，签证始终在该国政府的官方网站申请。"],
       ["可以去哪些国家？", `所有国家。其中 ${VISA_DATA.countries} 个已按政府官方页面核对，并且每晚重新核对。其余 ${VISA_DATA.more.length} 个，Odelia 会在你下单时查阅该国政府针对你护照的规定；如果你不需要签证，服务费全额退还。`],
       ["你们替我提交申请吗？", "目前不替。Odelia 为你准备好答案，由你在政府的官方系统提交。以后有变化，我们会在这里说明。"],
@@ -1413,6 +1101,46 @@ const VISA = {
   },
 };
 const VZ_NO = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+/* The globe and everything around it (site/globe.js, site/world.js, site/world.css), on /visas under the search and at the
+   top of /together. It is published filled in for the passport most readers of that language hold, by the same rule the
+   browser uses (site/visas.js WAY), so it says something before any script runs and nothing jumps when one does. */
+const WORLD = {
+  en: { first: "US", you: "You", add: "Add a friend", kinds: { free: "No visa", easy: "Online or on arrival", first: "Visa first" }, n: "places you can enter with no visa", show: "Show on the globe",
+    invite: "Invite friends", pic: "Save the picture", spin: "Spin", closer: "Closer", further: "Further away", note: "Entry rules for a short visit, not travel advice.", come: ["A friend is planning a trip with you", "Add your passport to see where all of you can go.", "Add me", "I have a visa"], globe: n => `A globe. ${n} places in green need no visa. The list under it says the same.`, rest: (n, shut) => `${n} more have no settled record yet. Pick one and Odelia reads its rule.${shut ? ` Not open to this passport: ${shut}.` : ""}` },
+  zh: { first: "CN", you: "你", add: "加上朋友", kinds: { free: "免签", easy: "在线或落地办理", first: "先办签证" }, n: "个地方，你免签就能去", show: "在地球仪上显示",
+    invite: "邀请朋友", pic: "保存图片", spin: "转一转", closer: "放大", further: "缩小", note: "这里说的是短期访问的入境规定，不是旅行安全建议。", come: ["朋友想和你一起旅行", "加上你的护照，看看大家都能去哪。", "加入", "我有签证"], globe: n => `地球仪，绿色的 ${n} 个地方免签，下方列表内容相同。`, rest: (n, shut) => `另有 ${n} 个地方的规定尚无定论，选中后由 Odelia 查阅。${shut ? `不接受这本护照入境的地方：${shut} 个。` : ""}` },
+};
+const WORLD_TINT = ["#F6E7E1", "#E4EDDF", "#ECE8F3", "#DFEEEA", "#F3EBDA", "#DEE9F4", "#F5E9D8", "#F8E8DA"];
+// the passports asked about a visa they may already have (site/world.js asksHas), so an invitation keeps room for it from the first moment
+const heldWays = (who, has) => [...VISA_DATA.places, ...VISA_DATA.more.map(m => ({ code: m[0], routes: [], ...(m[3] ? { advise: [m[3], m[4], m[5]] } : {}) }))].map(p => VISA_JS.__visaWay(p, who, VISA_DATA.need, has));
+const WORLD_HAS = VISA_DATA.passports.map(p => p[0]).filter(who => Object.keys(HELD.v).some(v => { const w = heldWays(who, "-" + v).filter(x => x.v); return w.length >= 8 || w.filter(x => !x.own).length >= 2; })).join(" ");
+const heldFree = has => heldWays("CN", has).filter(w => w.k === "free").length;
+const WORLD_FEW = { en: ["MX", "CA", "GB", "FR", "IT", "JP", "ES", "DE", "GR", "PT", "KR", "TH"], zh: ["TH", "SG", "MY", "AE", "MU", "MV", "RS", "GE", "MA", "PH", "BS", "FJ"] };
+const worldBlock = (l, head, asked) => {
+  const w = WORLD[l], i = l === "zh" ? 1 : 0, all = [...VISA_DATA.places, ...VISA_DATA.more.map(m => ({ code: m[0], name: [m[1], m[2]], routes: [], ...(m[3] ? { advise: [m[3], m[4], m[5]] } : {}) }))];
+  const way = Object.fromEntries(all.map(p => [p.code, VISA_JS.__visaWay(p, w.first, VISA_DATA.need)])), of = k => all.filter(p => way[p.code].k === k), flag = (c, n) => `<img class="vz-flag" src="${visaFlag(c)}" alt="" width="${n}" height="${n * .75}" loading="lazy" decoding="async">`;
+  const holder = VISA_DATA.passports.find(p => p[0] === w.first), 
+    // a place's own picture, the small one, or its flag (site/visas-pick.js vzPic draws the same three)
+    pic = c => { const k = c.toLowerCase(), has = f => existsSync(`site/img/visas/${f}-${k}.webp`), n = has("d") ? 256 : 96; return has("d") || has("i") ? `<img src="/img/visas/${has("d") ? "d" : "i"}-${k}.webp" alt="" width="${n}" height="${n}" loading="lazy" decoding="async">`
+      : `<span class="vp-i vp-fl"><img src="${visaFlag(c)}" alt="" width="64" height="48" loading="lazy" decoding="async"></span>`; };
+  const few = WORLD_FEW[l].map(c => all.find(p => p.code === c)).filter(p => p && way[p.code].k === "free").slice(0, 12);
+  return `<div class="wd-in">
+<div class="wd-head">${head}</div>
+<div class="wd-come" data-come hidden>${w.come && asked ? `<p><b>${w.come[0]}</b><span>${w.come[1]}</span></p><div class="wd-j"><button type="button" class="wd-j-p" disabled aria-hidden="true"><span></span></button><button type="button" class="gv-btn" disabled>${w.come[2]}</button></div><div class="wd-j-us"><span class="wd-us"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>${w.come[3]}</span></span></div>` : ""}</div>
+<ul class="wd-people" data-people data-hscroll><li class="wd-p"><div class="wd-who"><span class="wd-face"><img src="/img/friends/fox.webp" alt="" width="72" height="72" decoding="async">${flag(w.first, 24)}</span><b>${w.you}</b><span class="wd-cc">${esc(holder[1 + i])}</span></div></li><li class="wd-p"><div class="wd-who wd-add"><span class="wd-face"><svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"><rect x="8" y="8" width="56" height="56" rx="18" fill="none" stroke="currentColor" stroke-opacity=".34" stroke-width="1.6" stroke-dasharray="5 5"/><path d="M36 27v18M27 36h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>${w.add}</b><span class="wd-cc"></span></div></li></ul>
+<div class="wd-globe"><canvas data-globe width="620" height="620" role="img" aria-label="${w.globe(of("free").length)}"></canvas><div class="wd-tools"><button type="button" class="wd-spin" data-spin><img src="/img/globe/die.webp" alt="" width="30" height="30" decoding="async"><span>${w.spin}</span></button><span class="wd-zoom"><button type="button" data-closer aria-label="${w.closer}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button type="button" data-further aria-label="${w.further}" disabled><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4.5 10h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></span></div><p class="wd-tip" data-tip hidden></p><div class="wd-card" data-card hidden></div></div>
+<p class="wd-num"><b data-n data-v="${of("free").length}">${of("free").length}</b><span data-n-t>${w.n}</span></p>
+<div class="wd-kinds" data-kinds role="group" aria-label="${w.show}">${["free", "easy", "first"].map(k => `<button type="button" class="wd-k wd-k-${k}" data-kind="${k}" aria-pressed="${k === "free"}"><i aria-hidden="true"></i><span>${w.kinds[k]}</span><b>${of(k).length}</b></button>`).join("")}</div>
+<div class="wd-do"><button type="button" class="gv-btn" data-invite>${w.invite}</button><button type="button" class="wd-2" data-pic>${w.pic}</button></div>
+<p class="wd-say" data-say role="status" hidden></p>
+</div>
+<ul class="vz-places wd-rail" data-rail data-hscroll>
+${few.map(p => `<li><a href="${visaPlace(p.code) ? "/visas/" + visaSlug(p) : "/visas.html?to=" + p.code.toLowerCase()}" data-at="${p.code}"><span class="vz-tile" style="--t:${WORLD_TINT[(p.code.charCodeAt(0) * 7 + p.code.charCodeAt(1)) % 8]}">${pic(p.code)}</span><span class="vz-pl"><b>${esc(p.name[i])}</b></span><span class="vz-pk">${esc(VISA_JS.__visaSay(way[p.code], i))}</span></a></li>`).join("\n")}
+</ul>
+<button type="button" class="wd-every" data-every hidden></button>
+<p class="wd-note"><span data-rest>${w.rest(of("open").length, of("no").length)}</span> <span>${w.note}</span></p>
+<p class="wd-note wd-else"><span>${l === "zh" ? "已经有签证？看看还能去哪：" : "Already have a visa? See where it lets you go:"}</span> ${HELD_LINKS.map(([v, href]) => `<a href="${href}">${l === "zh" ? HELD.v[v][1] : HELD.v[v][0]}</a>`).join(" ")}</p>`;
+};
 const visaBody = l => {
   const v = VISA[l], k = v.pick, id = s => `${s}-${l}`, i = l === "zh" ? 1 : 0;
   const by = (a, b) => a.localeCompare(b, i ? "zh-Hans-CN" : "en");
@@ -1425,8 +1153,8 @@ const visaBody = l => {
   const first = i ? passports.filter(p => p[0] === "CN") : [];
   const flag = (c, n) => `<img class="vz-flag" src="${visaFlag(c)}" alt="" width="${n}" height="${n * .75}" loading="lazy" decoding="async">`;
   // the example the page opens on, drawn by the browser's own function so the two never differ
-  const to = visaPlace(v.example.to), from = v.example.from && VISA_DATA.passports.find(p => p[0] === v.example.from), fits = VISA_JS.__visaFits(to, v.example.from || "");
-  const example = VISA_JS.__visaPass({ l: i, lang: l, example: true, from: from ? { code: from[0], name: from[1 + i] } : null, to: { code: to.code, name: to.name[i] }, r: fits[0] || null, also: fits[1] || null, depends: !!fits[0] && !fits[0].only, advise: null }, VISA_JS.__visaWords[l]);
+  const to = visaPlace(v.example.to), from = v.example.from && VISA_DATA.passports.find(p => p[0] === v.example.from), said = VISA_JS.__visaAnswer(to, v.example.from || "", VISA_DATA.need);
+  const example = VISA_JS.__visaPass({ l: i, lang: l, example: true, from: from ? { code: from[0], name: from[1 + i] } : null, to: { code: to.code, name: to.name[i] }, ...said, r: said.r || null, also: said.also || null, depends: !!said.r && !said.r.only, advise: null }, VISA_JS.__visaWords[l]);
   const strip = VISA_STRIP.map(([c, host]) => `<li>${flag(c, 20)}<span>${esc(host)}</span></li>`).join("");
   return `<section class="vz-hero"><div class="gv-w vz-top">
 <p class="vz-eye">${v.eye}</p>
@@ -1443,11 +1171,15 @@ const visaBody = l => {
 <label class="vz-seg"><span>${k.to}</span><select data-to name="to" required><option value="">${k.toPh}</option>${dests.map(p => opt(p.code, p.name[i])).join("")}</select></label>
 <button class="vz-find" type="submit">${k.btn}</button>
 </form>
-<div class="vz-try" role="group" aria-label="${k.try}">${VISA_CHIPS[l].map(c => `<button type="button" data-pick="${c}" aria-pressed="false">${flag(c, 24)}<span>${esc(visaPlace(c).name[i])}</span></button>`).join("")}</div>
+<div class="vz-try" data-hscroll role="group" aria-label="${k.try}">${VISA_CHIPS[l].map(c => `<button type="button" data-pick="${c}" aria-pressed="false">${flag(c, 24)}<span>${esc(visaPlace(c).name[i])}</span></button>`).join("")}</div>
 <div class="vz-out" data-out aria-live="polite">${example}</div>
 <svg class="vz-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="${id("vz-ink")}" x="-6%" y="-12%" width="112%" height="124%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".9" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.5 0 0 0 1.72" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg>
 </div>
 <p class="vz-fine">${v.fine}</p>
+</div></section>
+<section class="gv-sec wd" id="${id("world")}" data-world data-l="${i}"><div class="gv-w">
+${worldBlock(l, `<h2>${v.places.h} <span class="m">${v.places.h2}</span></h2><p class="gv-sub">${v.places.p}</p>`)}
+<details class="vz-all"><summary>${v.places.all(dests.length)}</summary><ul>${dests.map(p => `<li><a href="#${id("check")}" data-pick="${p.code}">${esc(p.name[i])}</a></li>`).join("")}</ul></details>
 </div></section>
 <section class="gv-sec vz-sec-proof" id="${id("proof")}"><div class="gv-w">
 <div class="gv-head"><h2>${v.proof.h} <span class="m">${v.proof.h2}</span></h2></div>
@@ -1456,13 +1188,6 @@ const visaBody = l => {
 </div>
 <div class="vz-hosts" translate="no" data-no-hant><div class="vz-hosts-in"><ul>${strip}</ul><ul aria-hidden="true">${strip}</ul></div></div>
 </section>
-<section class="gv-sec" id="${id("places")}"><div class="gv-w">
-<div class="gv-head"><h2>${v.places.h}</h2><p class="gv-sub">${v.places.p}</p></div>
-<ul class="vz-places">
-${VISA_TILES.map(([c, img, tint]) => { const p = visaPlace(c), r = p.routes.find(x => !x.only) || p.routes[0]; return `<li><a href="#${id("check")}" data-pick="${c}"><span class="vz-tile" style="--t:${tint}"><img src="/img/visas/${img}.webp" alt="" width="256" height="256" loading="lazy" decoding="async"></span><span class="vz-pl">${flag(c, 24)}<b>${esc(p.name[i])}</b></span><span class="vz-pk">${esc(r.name[i])}</span></a></li>`; }).join("\n")}
-</ul>
-<details class="vz-all"><summary>${v.places.all(dests.length)}</summary><ul>${dests.map(p => `<li><a href="#${id("check")}" data-pick="${p.code}">${esc(p.name[i])}</a></li>`).join("")}</ul></details>
-</div></section>
 <section class="gv-sec" id="${id("how")}"><div class="gv-w">
 <div class="gv-head"><h2>${v.how.h} <span class="m">${v.how.h2}</span></h2></div>
 <ol class="vz-steps">
@@ -1484,7 +1209,7 @@ ${v.faq.groups.map(([, qs]) => `<div class="gv-faq-g">${qs.map(([q, a]) => `<det
 </div></section>
 <section class="gv-sec" id="${id("every")}"><div class="gv-w">
 <div class="gv-head"><h2>${l === "zh" ? "各目的地的签证规定" : "Visa rules for every destination"}</h2></div>
-<ul class="vz-dest">${[...VISA_DATA.places].sort((a, b) => a.name[0].localeCompare(b.name[0])).map(p => `<li><a href="/visas/${visaSlug(p)}">${esc(p.name[l === "zh" ? 1 : 0])}</a></li>`).join("")}</ul>
+<details class="vz-all"><summary>${l === "zh" ? `全部 ${VISA_DATA.places.length} 个目的地` : `All ${VISA_DATA.places.length} destinations`}</summary><ul>${[...VISA_DATA.places].sort((a, b) => a.name[0].localeCompare(b.name[0])).map(p => `<li><a href="/visas/${visaSlug(p)}">${esc(p.name[l === "zh" ? 1 : 0])}</a></li>`).join("")}</ul></details>
 </div></section>
 <section class="gv-end"><div class="gv-w">
 <h2><span class="m">${v.end.h}</span> ${v.end.h2}</h2>
@@ -1494,10 +1219,65 @@ ${v.faq.groups.map(([, qs]) => `<div class="gv-faq-g">${qs.map(([q, a]) => `<det
 };
 infoPage({
   file: "site/visas.html", path: "/visas.html", title: "Travel visas, prepared for you", titleZh: "旅行签证，替你备好", type: "WebPage",
-  desc: `Placetta Visas: pick your passport and destination, see the visa that fits quoted from the government's own page, and have Odelia prepare the application. ${VISA_DATA.countries} countries checked at the source.`,
+  desc: `See whether your passport needs a visa, and which one, from the government's own page. Odelia prepares it for you. ${VISA_DATA.countries} countries checked at the source.`,
   en: visaBody("en"), zh: visaBody("zh"), wide: true, image: ORIGIN + "/media/og-visas.jpg",
-  headExtra: `\n<link rel="preload" as="image" href="/media/customers-sky.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<script src="/visas.js" defer></script>\n<script src="/visas-pick.js" defer></script>\n`,
+  headExtra: `\n<link rel="preload" as="image" href="/media/customers-sky.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<link rel="stylesheet" href="/world.css">\n<script src="/visas.js" defer></script>\n<script src="/visas-pick.js" defer></script>\n<script src="/globe.js" defer></script>\n<script src="/world.js" defer></script>\n`,
   extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/visas.html#faq", mainEntity: VISA.en.faq.groups.flatMap(([, qs]) => qs).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
+});
+
+/* "Where can we all go?" (/together, 2026-12-24): the globe on a page of its own, so the link friends send opens on it and
+   shows its own picture in a chat. What the link carries and what is kept: docs/VISAS.md, "Where can we all go?". */
+const TOGETHER = {
+  en: { eye: "Placetta Visas", h1: "Where can we all go?", lead: "Add everyone's passport. The globe turns green where none of you needs a visa.",
+    how: { h: "Settle it in one link.", step: n => `Step ${n}`, rows: [
+      ["step-map", "Add the passports", "Yours and your friends'. Only which country, never a number."],
+      ["step-pen", "Send the link", "Everyone adds themselves and marks where they want to go. No account and no names."],
+      ["plane", "Get the visas", "Whoever needs one can have Odelia prepare it from the same page."]] },
+    faq: { h: "Questions friends ask", qs: [
+      ["Where do the answers come from?", "Where a government publishes its own list of who needs no visa, from that list. Everywhere else from a public record of entry rules, used only where it said the same in January 2025 and in December 2026. Open a place to see its rule and its government's page."],
+      ["Is it free?", "Yes. Placetta earns a fee only when someone has Odelia prepare a visa, and the page shows it before you pay."],
+      ["One of us already has a visa. Does it count?", `Yes. Press "Has a visa" under that face and tick the ones they have. A visa opens the country that gave it, and the places whose government takes it instead of its own. A Chinese passport goes to ${heldFree("")} places with no visa; with a US visa in it, to ${heldFree("-US")}; with a Schengen visa, to ${heldFree("-SCH")}. Open a place to see its government's condition.`],
+      ["What do you keep?", "Which countries the passports are from, which of seven kinds of visa are already in them, and the places you mark. No names, no accounts, no passport or visa numbers. A link nobody has used for 180 days is deleted."],
+      ["Does green mean safe?", "No. Green means no visa for a short visit. Read your own government's travel advice before you book."],
+      ["What if one of us has two passports?", "Try each one. Keep the one that turns more of the globe green."]] },
+    end: { h: "One of you needs a visa?", h2: "Odelia gets it ready.", cta: "Check my visa" } },
+  zh: { eye: "快哉签证", h1: "我们能一起去哪？", lead: "加上每个人的护照，变绿的地方你们都免签。",
+    how: { h: "一个链接就能定下来。", step: n => `第 ${n} 步`, rows: [
+      ["step-map", "加上护照", "你的和朋友的。只需要选国家或地区，不用填号码。"],
+      ["step-pen", "发出链接", "每个人自己加入，标出想去的地方。不用注册，也不用填姓名。"],
+      ["plane", "办好签证", "谁需要签证，就在同一个页面交给 Odelia 准备。"]] },
+    faq: { h: "朋友们常问的问题", qs: [
+      ["这些答案从哪里来？", "政府公布了免签名单的，依据就是那份名单；其他地方依据公开的入境规定记录，且只采用 2025 年 1 月与 2026 年 12 月两次一致的内容。点开一个地方，就能看到规定和该国政府的页面。"],
+      ["要收费吗？", "不收费。只有当有人请 Odelia 准备签证时，快哉才收取服务费，并且付款前会先显示金额。"],
+      ["有人已经有签证了，算数吗？", `算。点一下头像下面的“有签证”，勾选已有的签证。签证除了能去签发国，还能去承认它的地方：中国护照有 ${heldFree("")} 个地方免签，加上美国签证是 ${heldFree("-US")} 个，加上申根签证是 ${heldFree("-SCH")} 个。点开一个地方，就能看到该国政府的条件。`],
+      ["你们会保存什么？", "只保存护照所属的国家或地区、已有七类签证中的哪几类，以及你们标出的地方。没有姓名，没有账号，也没有护照或签证号码。链接连续 180 天无人使用就会删除。"],
+      ["绿色代表安全吗？", "不代表。绿色只表示短期访问免签。预订之前，请先查看本国政府的旅行提醒。"],
+      ["如果有人持两本护照呢？", "两本都试一试，留下让地球仪更绿的那一本。"]] },
+    end: { h: "有人需要签证？", h2: "交给 Odelia 准备。", cta: "查签证" } },
+};
+const togetherBody = l => { const t = TOGETHER[l], i = l === "zh" ? 1 : 0; return `<section class="wd wd-top" id="world-${l}" data-world data-l="${i}"><div class="gv-w">
+${worldBlock(l, `<h1>${t.h1.replace("一起去哪？", "<span>一起去哪？</span>")}</h1><p class="gv-sub">${t.lead}</p>`, true)}
+</div></section>
+<section class="gv-sec" id="how-${l}"><div class="gv-w">
+<div class="gv-head"><h2>${t.how.h}</h2></div>
+<ol class="vz-steps">
+${t.how.rows.map(([img, h, p], n) => `<li><img src="/img/visas/${img}.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><p class="gv-when">${t.how.step(n + 1)}</p><h3>${h}</h3><p>${p}</p></li>`).join("\n")}
+</ol>
+</div></section>
+<section class="gv-sec" id="faq-${l}"><div class="gv-w gv-split">
+<div class="gv-split-h"><h2>${t.faq.h}</h2></div>
+<div><div class="gv-faq-g">${t.faq.qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></div>
+</div></section>
+<section class="gv-end"><div class="gv-w">
+<h2><span class="m">${t.end.h}</span> ${t.end.h2}</h2>
+<div class="gv-ctas"><a class="gv-btn" href="/visas.html">${t.end.cta}</a></div>
+</div></section>`; };
+infoPage({
+  file: "site/together.html", path: "/together.html", title: "Where can we all go?", titleZh: "我们能一起去哪？", type: "WebPage",
+  desc: "Friends with different passports, one trip: add everyone's passport and see every place that lets all of you in without a visa. Free, no account.",
+  en: togetherBody("en"), zh: togetherBody("zh"), wide: true, image: ORIGIN + "/media/og-together.jpg",
+  headExtra: `\n<script src="/asked.js" data-has="${WORLD_HAS}"></script>\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<link rel="stylesheet" href="/world.css">\n<script src="/visas.js" defer></script>\n<script src="/visas-pick.js" defer></script>\n<script src="/globe.js" defer></script>\n<script src="/world.js" defer></script>\n`,
+  extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/together.html#faq", mainEntity: TOGETHER.en.faq.qs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
 });
 
 /* One page per destination (/visas/<country>), Dec 18, 2026: the visas page answers in the browser, so search and AI
@@ -1507,27 +1287,70 @@ infoPage({
    button into the visas page with the destination chosen. One page per destination, never per passport: the rule is
    the destination's, and 217 passport copies of it would be the thin pages search engines drop. */
 function visaDestPage(p) {
-  const L = l => l === "zh" ? 1 : 0, nm = l => p.name[L(l)];
+  const L = l => l === "zh" ? 1 : 0, nm = l => p.name[L(l)], the = VISA_JS.__visaThe(p.name[0]); // "enters the Bahamas"
   const fee = (r, l) => r.fee ? `${r.fee[1]} ${r.fee[0].toLocaleString(l === "zh" ? "zh-CN" : "en-US")}` : (l === "zh" ? "见官方页面" : "On the official page");
   const passName = (codes, l) => codes.map(c => { const x = VISA_DATA.passports.find(q => q[0] === c); return x ? x[1 + L(l)] : c; }).join(l === "zh" ? "、" : ", ");
-  const forWho = (r, l) => r.only ? (l === "zh" ? `仅限${passName(r.only, l)}护照。` : `For ${passName(r.only, l)} passports only.`) : r.notFor ? (l === "zh" ? `不适用于${passName(r.notFor, l)}护照。` : `Not for ${passName(r.notFor, l)} passports.`) : "";
+  const forWho = (r, l) => r.only ? (r.only.length > 12 ? (l === "zh" ? `适用于 ${r.only.length} 种护照，见上方名单。` : `For ${r.only.length} passports, listed above.`) : l === "zh" ? `仅限${passName(r.only, l)}护照。` : `For ${passName(r.only, l)} passports only.`) : r.notFor ? (l === "zh" ? `不适用于${passName(r.notFor, l)}护照。` : `Not for ${passName(r.notFor, l)} passports.`) : "";
+  /* Who needs one, passport by passport (2026-12-24): the same answer the search gives (site/visas.js ANSWER), said once
+     as short lists, so "do I need a visa for France with a Brazilian passport" is on the page a search engine reads. */
+  const who = { free: [], auth: [], arrival: [], need: [], permit: [], no: [], read: [] }, stays = {};
+  for (const [c] of VISA_DATA.passports) {
+    if (c === p.code) continue;
+    const a = VISA_JS.__visaAnswer(p, c, VISA_DATA.need), n = VISA_JS.__visaNeed(VISA_DATA.need, c, p.code), mine = a.st === null || a.st === "own";
+    const k = a.st === "free" || (a.st === "own" && a.r.free) ? "free" : a.st === "eta" || (mine && a.r && a.r.auth && (a.needs || a.st === "own")) ? "auth" : a.st === "arrival" || a.needs === "arr_too" ? "arrival"
+      : a.st === "no" || a.st === "permit" ? a.st : a.st === "changed" || (a.st === null && !a.needs) ? "read" : "need";
+    who[k].push(c); if (k === "free" && n && n.days) stays[n.days] = (stays[n.days] || 0) + 1;
+  }
+  // "most for up to 90 days" only where that stay is on record for most of them: on many pages it was for five of eighty
+  const top = Object.entries(stays).sort((a, b) => b[1] - a[1])[0], usual = top && top[1] * 2 > who.free.length ? +top[0] : 0, ownList = p.routes.find(r => r.only && r.free && r.only.length > 5) || p.routes.find(r => r.full);
+  const BIG = ["US", "CN", "IN", "GB", "DE", "FR", "CA", "AU", "JP", "KR", "BR", "MX", "ID", "VN", "PH", "TH", "MY", "SG", "TW", "HK", "RU", "TR", "SA", "AE", "NG", "PK", "BD"];
+  const some = (k, l, n = 6) => { const big = BIG.filter(c => who[k].includes(c)).slice(0, n); return l === "zh" ? passName(big, l) : big.map(c => VISA_JS.__visaThe(passName([c], l))).join(", ").replace(/, ([^,]+)$/, " and $1"); };
+  const count = (k, l, en, one, zh) => !who[k].length ? "" : l === "zh" ? `${who[k].length} 种护照${zh}${some(k, l) ? `，包括${some(k, l)}` : ""}。` : ` ${who[k].length} ${who[k].length === 1 ? one : en}${some(k, l) ? `, among them ${some(k, l)}` : ""}.`;
+  const needs = l => l === "zh"
+    ? (who.free.length ? `${who.free.length} 种护照短期前往${nm(l)}无需签证${usual ? `，多数可停留最长 ${usual} 天` : ""}${some("free", l) ? `，包括${some("free", l)}` : ""}。` : `目前记录中没有护照可以免签前往${nm(l)}。`)
+      + count("auth", l, "", "", "无需签证，但须在线办理旅行许可") + count("arrival", l, "", "", "可办理落地签证") + count("need", l, "", "", "须在出行前取得签证")
+    : (who.free.length ? `${who.free.length} ${who.free.length === 1 ? "passport needs" : "passports need"} no visa for a short visit to ${the}${usual ? `, most for up to ${usual} days` : ""}${some("free", l) ? `, among them ${some("free", l)}` : ""}.` : `No passport on record enters ${the} without a visa${who.auth.length ? " or an authorization" : ""}.`)
+      + count("auth", l, "need an online travel authorization instead of a visa", "needs an online travel authorization instead of a visa", "") + count("arrival", l, "can get a visa on arrival", "can get a visa on arrival", "") + count("need", l, "need one before they travel", "needs one before it travels", "");
+  const lists = l => [["free", "No visa for a short visit", "短期访问无需签证"], ["auth", "An online authorization, not a visa", "须在线办理旅行许可，无需签证"], ["arrival", "A visa on arrival", "可办理落地签证"], ["need", "A visa before you travel", "出行前须取得签证"], ["permit", "A travel permit, not a visa", "使用通行证，而非签证"], ["no", "Entry barred or suspended, by the public record", "公开记录显示禁止或暂停入境"], ["read", "Odelia reads this one first, free", "由 Odelia 先行查阅，不收费"]].filter(([k]) => who[k].length)
+    .map(([k, en, zh], i) => `<details${i ? "" : " open"}><summary>${l === "zh" ? zh : en}<small>${who[k].length}</small></summary><p>${esc(passName(who[k], l))}</p></details>`).join("");
   const day = (iso, l) => new Date(iso + "T12:00:00Z").toLocaleDateString(l === "zh" ? "zh-CN" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
   const main = p.routes.find(r => !r.only) || p.routes[0];
   // a place entered only through another (Vatican City, through Italy): whose rules apply first, then that country's visa
   const via = l => p.via ? p.via[L(l) ? 7 : 6] + (L(l) ? "" : " ") : "", rn = l => p.via ? p.via[1 + L(l)] : nm(l);
-  const answer = l => via(l) + (l === "zh"
-    ? `${rn(l)}的${main.name[1]}由${main.agency[1]}签发。${main.who[1]}${main.stay[1]}${main.fee ? `政府规费为 ${fee(main, l)}。` : ""}${main.online ? "可以在线申请。" : ""}${p.routes.length > 1 ? `我们核实了 ${p.routes.length} 种途径，见下表。` : ""}是否需要签证取决于你的护照；快哉的 Odelia 可以替你核查并准备。`
-    : `${rn(l)}'s ${main.name[0]} is issued by ${/^the /i.test(main.agency[0]) ? main.agency[0].replace(/^The /, "the ") : "the " + main.agency[0]}. ${main.who[0]} ${main.stay[0]}${main.fee ? ` The government fee is ${fee(main, l)}.` : ""}${main.online ? " You apply online." : ""}${p.routes.length > 1 ? ` We have verified ${p.routes.length} routes, in the table below.` : ""} Whether you need it depends on your passport; Odelia checks and prepares it for you.`);
+  // the visa itself, in a sentence: what is applied for, from whom, for how much
+  const visa = l => { const n = main.name[L(l)], by = main.agency[0].replace(/^The /, "the "), f = main.fee ? fee(main, l) : "";
+    return l === "zh"
+      ? (main.free ? `${n}。${main.who[1]}${main.stay[1]}` : `要办理的是${n}，由${main.agency[1]}签发${f ? `，政府规费 ${f}` : ""}${main.online ? "，可在线申请" : ""}。${main.stay[1]}`) + (p.routes.length > 1 ? `我们核实了 ${p.routes.length} 种途径，见下表。` : "")
+      : (main.free ? `${n}. ${main.who[0]} ${main.stay[0]}` : `What you apply for is the ${n}, from ${/^the /i.test(by) ? by : "the " + by}${f ? `, for a government fee of ${f}` : ""}${main.online ? ", online" : ""}. ${main.stay[0]}`) + (p.routes.length > 1 ? ` We have verified ${p.routes.length} routes, in the table below.` : ""); };
+  const answer = l => via(l) + needs(l) + (l === "zh" ? "" : " ") + visa(l);
+  // the free form every visitor fills in before landing (src/visas/arrival.ts), and what this government's own page
+  // settles where the record doesn't (src/visas/need.ts GOV_SAYS): each said once, with its page
+  const card = (VISA_DATA.cards || {})[p.code], pageAt = u => `<a href="${esc(u)}" target="_blank" rel="noopener" translate="no">${esc(new URL(u).host.replace(/^www\./, ""))}</a>`;
+  const own = [...new Map(Object.entries(VISA_DATA.need.gov || {}).filter(([k]) => k.endsWith(">" + p.code)).map(([, g]) => [g[0], g])).values()];
+  // a visa somebody already has that does in place of this one: what most people who live in the US or in Europe ask first
+  const rules = HELD.by[p.code] || [], heldBy = v => rules.find(h => h[0].includes(v)), quotes = [...new Map(rules.map(h => [h[3], h])).values()];
   const faq = l => [
-    [l === "zh" ? `去${nm(l)}需要什么签证？` : `What visa do I need for ${nm(l)}?`, answer(l)],
-    [l === "zh" ? `${nm(l)}签证由谁签发？` : `Who issues the ${nm(l)} visa?`, p.routes.map(r => l === "zh" ? `${r.name[1]}：${r.agency[1]}（${r.url}）。` : `${r.name[0]}: ${r.agency[0]} (${r.url}).`).join(" ")]];
+    [l === "zh" ? `去${nm(l)}需要签证吗？` : `Do I need a visa for ${the}?`, needs(l)],
+    ...["US", "SCH"].filter(heldBy).map(v => [l === "zh" ? `有${HELD.v[v][3]}，去${nm(l)}还需要签证吗？` : `Do I need a visa for ${the} if I have a ${HELD.v[v][2]}?`, heldSay(heldBy(v), [v], l)]),
+    [l === "zh" ? `去${nm(l)}办什么签证？` : `What visa do I apply for to visit ${the}?`, via(l) + visa(l)],
+    ...(card ? [[l === "zh" ? `去${nm(l)}落地前要填什么？` : `What do I fill in before landing in ${the}?`, `${card[L(l)]}${l === "zh" ? "填写网址：" : " The form: "}${card[2]}`]] : []),
+    [l === "zh" ? `${nm(l)}签证由谁签发？` : `Who issues the visa for ${the}?`, p.routes.map(r => l === "zh" ? `${r.name[1]}：${r.agency[1]}（${r.url}）。` : `${r.name[0]}: ${r.agency[0]} (${r.url}).`).join(" ")]];
   const body = l => `<div class="vd">
 <p class="vd-crumb"><a href="/visas.html">${l === "zh" ? "旅行签证" : "Travel visas"}</a></p>
 <h1>${l === "zh" ? `${esc(nm(l))}签证要求` : `${esc(nm(l))} visa requirements`}</h1>
 <p class="vd-answer">${esc(answer(l))}</p>
-<p class="vd-meta">${l === "zh" ? `依据官方页面，核对于 ${day(main.seen, l)}` : `Checked against the official page on ${day(main.seen, l)}`}</p>
-<div class="vd-cta"><a class="gv-btn" href="/visas.html?to=${p.code.toLowerCase()}">${l === "zh" ? `让 Odelia 准备${esc(nm(l))}签证` : `Have Odelia prepare my ${esc(nm(l))} visa`}</a><span>${(() => { const ps = p.routes.filter(r => r.sell && r.price).map(r => r.price[0]), lo = ps.length ? Math.min(...ps) : VISA_DATA.check; return l === "zh" ? `${lo} 美元起。Odelia 无法准备时全额退款，从不索要护照号码。` : `From $${lo}. Your fee back in full if Odelia can't prepare it. We never ask for your passport number.`; })()}</span></div>
-<h2>${l === "zh" ? `${esc(nm(l))}的签证途径` : `Visa routes for ${esc(nm(l))}`}</h2>
+${card ? `<p class="vd-land"><b>${l === "zh" ? "落地前" : "Before landing"}</b> ${esc(card[L(l)])} ${pageAt(card[2])}</p>\n` : ""}<p class="vd-meta">${l === "zh" ? `依据官方页面，核对于 ${day(main.seen, l)}` : `Checked against the official page on ${day(main.seen, l)}`}</p>
+<div class="vd-cta"><a class="gv-btn" href="/visas.html?to=${p.code.toLowerCase()}">${l === "zh" ? "查我的护照" : "Check my passport"}</a><span>${(() => { const ps = p.routes.filter(r => r.sell && r.price).map(r => r.price[0]), lo = ps.length ? Math.min(...ps) : VISA_DATA.check; return p.advise ? (l === "zh" ? "查询免费。这个国家的签证快哉不收费代办，我们为你指向政府的官方页面。" : "Checking is free. Placetta doesn't prepare this one for a fee: we show you the government's own page.") : l === "zh" ? `查询免费。如果需要签证，由 Odelia 代为准备，${lo} 美元起，无法准备时全额退款。` : `Checking is free. If you need one, Odelia prepares it from $${lo}, and your fee comes back in full if she can't.`; })()}</span></div>
+<h2>${l === "zh" ? `谁去${esc(nm(l))}需要签证` : `Who needs a visa for ${esc(the)}`}</h2>
+<div class="vd-who">${lists(l)}</div>
+${own.map(g => `<p class="vd-meta">${esc(g[L(l)])} ${pageAt(g[2])}</p>\n`).join("")}<p class="vd-meta">${(() => { const d1 = day(VISA_DATA.need.read[0], l), d2 = day(VISA_DATA.need.read[1], l), own = ownList && ownList.agency[L(l)];
+    return l === "zh" ? `${ownList ? `${ownList.free ? "免签名单" : "旅行许可名单"}依据${esc(own)}的官方页面，读取于 ${day(ownList.seen, l)}；其余依据` : "依据"}公开的入境规定记录，${d1}与${d2}两次一致。规定可能变化，预订前请再看一眼政府页面。`
+      : `${ownList ? `The ${ownList.free ? "visa-free" : "authorization"} list is the government's own (${esc(own)}), read on ${day(ownList.seen, l)}. The rest is` : "This is"} the public record of entry rules, the same on ${d1} and ${d2}. Rules can change: look at the government's page before you book.`; })()}</p>
+${rules.length ? `<h2 id="held">${l === "zh" ? "已有其他国家的签证" : "With a visa you already have"}</h2>
+${rules.map(h => `<p class="vd-us">${esc(heldSay(h, h[0], l))}</p>`).join("\n")}
+${quotes.map(h => `<figure class="vd-quote"><blockquote cite="${esc(h[4])}" translate="no">“${esc(h[3])}”</blockquote><figcaption>${pageAt(h[4])}</figcaption></figure>`).join("\n")}
+<p class="vd-more">${l === "zh" ? "还能去哪：" : "Where else it goes: "}${HELD_LINKS.filter(([v]) => rules.some(h => h[0].includes(v))).map(([v, href]) => `<a href="${href}">${esc(HELD.v[v][L(l)])}</a>`).join(" ")}</p>
+` : ""}<h2>${l === "zh" ? `${esc(nm(l))}的签证途径` : `Visa routes for ${esc(the)}`}</h2>
 <div class="vd-scroll"><table class="vd-table"><thead><tr><th>${l === "zh" ? "签证" : "Visa"}</th><th>${l === "zh" ? "适用于" : "Who it's for"}</th><th>${l === "zh" ? "签发机构" : "Issued by"}</th><th>${l === "zh" ? "政府规费" : "Government fee"}</th><th>${l === "zh" ? "在线申请" : "Online"}</th><th>${l === "zh" ? "官方页面" : "Official page"}</th></tr></thead><tbody>
 ${p.routes.map(r => `<tr><td>${esc(r.name[L(l)])}</td><td>${esc(r.who[L(l)])} ${esc(forWho(r, l))}</td><td>${esc(r.agency[L(l)])}</td><td>${esc(fee(r, l))}</td><td>${r.online ? (l === "zh" ? "是" : "Yes") : (l === "zh" ? "见官方页面" : "See the official page")}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener" translate="no">${esc(r.host)}</a></td></tr>`).join("\n")}
 </tbody></table></div>
@@ -1540,7 +1363,7 @@ ${p.via ? `<figure class="vd-quote"><blockquote cite="${esc(p.via[3])}" translat
 </div>`;
   const path = `/visas/${visaSlug(p)}`;
   infoPage({ file: `site${path}.html`, path, title: `${p.name[0]} visa requirements`, titleZh: `${p.name[1]}签证要求`, type: "WebPage", wide: true,
-    desc: answer("en").slice(0, 155),
+    desc: answer("en").length <= 155 ? answer("en") : answer("en").slice(0, 155).replace(/[\s,]+\S*$/, ""),
     headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n`,
     en: body("en"), zh: body("zh"),
     extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", mainEntity: faq("en").map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] });
@@ -1548,6 +1371,54 @@ ${p.via ? `<figure class="vd-quote"><blockquote cite="${esc(p.via[3])}" translat
   put(`site${path}.html`, out.get(`site${path}.html`).replace(/(href|src)="(?![a-z]+:|\/|#)([^"]+)"/g, '$1="/$2"'));
 }
 VISA_DATA.places.forEach(visaDestPage);
+
+/* "Countries you can visit with a US visa": what a visa somebody already has opens, passport by passport, and what each of those
+   governments asks, in its own words (src/visas/need.ts HELD_RULES). People look this up and send it on; five visas have enough to say. */
+const HELD_ASKED = ["CN", "IN", "PH", "VN", "ID", "TH", "TR", "EG", "PK", "BD", "ZA", "CO", "MA", "LK", "KE", "KZ"];
+const heldPath = v => HELD_LINKS.find(x => x[0] === v)[1], HELD_PAGES = HELD_LINKS.map(x => x[0]);
+function visaHeldPage(v) {
+  const L = l => (l === "zh" ? 1 : 0), short = l => HELD.v[v][L(l)], name = l => HELD.v[v][2 + L(l)], rules = Object.entries(HELD.by).flatMap(([c, rs]) => rs.filter(h => h[0].includes(v)).map(h => [c, h])), n = rules.length, only = (l, h) => h[6] ? (l === "zh" ? `（限${h[6].map(x => VISA_DATA.passports.find(p => p[0] === x)[2]).join("、")}护照）` : ` (${h[6].map(x => ({ CN: "Chinese", IN: "Indian" })[x] || x).join(" and ")} passports)`) : "";
+  const all = who => heldWays(who, ""), free = (who, has) => heldWays(who, has).filter(w => w.k === "free").length, rows = HELD_ASKED.map(who => [who, free(who, ""), free(who, "-" + v)]).filter(([, a, b]) => b - a >= 2), up = rows[0];
+  const own = { US: ["the United States, Puerto Rico, Guam, the Northern Marianas and the US Virgin Islands", "美国、波多黎各、关岛、北马里亚纳群岛和美属维尔京群岛"], SCH: ["the 29 Schengen countries, for up to 90 days in any 180", "29 个申根国家（任意 180 天内不超过 90 天）"], GB: ["the United Kingdom", "英国"], CA: ["Canada", "加拿大"], JP: ["Japan", "日本"] }[v];
+  const several = l => rules.filter(([, h]) => /several entries/.test(h[1])).map(([c]) => heldPlace(c, l)), who0 = l => VISA_DATA.passports.find(p => p[0] === up[0])[1 + L(l)], adj = l => l === "zh" ? `${who0(l)}护照` : "A Chinese passport";
+  const title = l => l === "zh" ? `有${name("zh")}，还能免签去哪些国家` : `Countries you can visit with a ${short("en")}`;
+  const lead = l => l === "zh" ? `${name("zh")}除了能去${own[1]}，还有 ${n} 个国家承认它，不用另办签证：${HELD_OPENS(v, "zh")}。${adj("zh")}原本有 ${up[1]} 个地方免签，加上${short("zh")}是 ${up[2]} 个。`
+    : `A ${name("en")} covers ${own[0]}. ${n} more countries let you in on it instead of asking for a visa of their own: ${HELD_OPENS(v, "en")}. ${adj("en")} goes from ${up[1]} places with no visa to ${up[2]}.`;
+  const faq = l => l === "zh" ? [
+    ...(v === "US" ? [["绿卡也算吗？", "算。上面这些国家都承认有效的美国绿卡，出行时请带上卡片原件和护照。"]] : []),
+    ["签证必须能多次入境吗？", several("zh").length ? `有的国家要求：${several("zh").join("、")}。其他国家要求签证在有效期内。以上每个国家的条件都写在它的名字下面。` : "上面这些国家要求签证在有效期内。每个国家的条件都写在它的名字下面。"],
+    ["签证过期了还能用吗？", "不能。入境当天签证必须仍在有效期内。"],
+    ["还需要准备什么？", "护照和签证原件。有些国家还要求所有旅客在线填写免费的入境申报，在签证页选好护照和目的地就能看到。"]] : [
+    ...(v === "US" ? [["Does a green card count?", "Yes. Each of these countries takes a valid US green card too. Carry the card itself with your passport."]] : []),
+    ["Does the visa have to allow several entries?", several("en").length ? `For some, yes: ${listOf(several("en"), "en", "and")}. The others ask for a valid one. What each country asks is under its name above.` : "These countries ask for a valid one. What each asks is under its name above."],
+    ["Can I use a visa that has expired?", "No. It has to be valid on the day you arrive."],
+    ["What else do I need?", "Your passport and the visa itself. Some countries also ask every visitor for a free arrival form online: choose your passport and your destination on the visas page to see it."]];
+  const at = u => `<a href="${esc(u)}" target="_blank" rel="noopener" translate="no">${esc(new URL(u).host.replace(/^www\./, ""))}</a>`;
+  const body = l => `<div class="vd">
+<p class="vd-crumb"><a href="/visas.html">${l === "zh" ? "旅行签证" : "Travel visas"}</a></p>
+<h1>${esc(title(l))}</h1>
+<p class="vd-answer">${esc(lead(l))}</p>
+<div class="vd-cta"><a class="gv-btn" href="/together#has=${v}">${l === "zh" ? "查我的护照" : "See it for my passport"}</a><span>${l === "zh" ? "地球仪上变绿的地方，你都不用再办签证。免费，不用注册。" : "The globe turns green where you need no other visa. Free, with no account."}</span></div>
+<h2>${l === "zh" ? "不同护照能多去多少地方" : "What it adds to your passport"}</h2>
+<table class="vd-table vd-t3"><thead><tr><th>${l === "zh" ? "护照" : "Passport"}</th><th>${l === "zh" ? "免签" : "No visa"}</th><th>${l === "zh" ? `有${esc(short(l))}` : `With a ${esc(short(l))}`}</th></tr></thead><tbody>
+${rows.map(([who, a, b]) => `<tr><td>${esc(VISA_DATA.passports.find(p => p[0] === who)[1 + L(l)])}</td><td>${a}</td><td>${b}</td></tr>`).join("\n")}
+</tbody></table>
+<h2>${l === "zh" ? "每个国家的条件" : "What each country asks"}</h2>
+${rules.map(([c, h]) => `<h3 class="vd-c"><a href="/visas/${visaSlug(visaPlace(c))}">${esc(visaPlace(c).name[L(l)])}</a>${esc(only(l, h))}</h3>
+<p class="vd-us">${esc(heldSay(h, [v], l))}</p>
+<figure class="vd-quote"><blockquote cite="${esc(h[4])}" translate="no">“${esc(h[3])}”</blockquote><figcaption>${at(h[4])}</figcaption></figure>`).join("\n")}
+<h2>${l === "zh" ? "常见问题" : "Questions"}</h2>
+<div class="vd-faq">${faq(l).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
+<p class="vd-fine">${l === "zh" ? "以上是短期访问的入境规定，可能随时变化，订票前请以该国政府的页面为准。快哉是一家私营公司，不是政府机构。" : "These are rules for a short visit, and they can change: the government's page is the final word before you book. Placetta is a private company, not a government agency."}</p>
+<p class="vd-more">${HELD_PAGES.filter(x => x !== v).map(x => `<a href="${heldPath(x)}">${l === "zh" ? `有${esc(HELD.v[x][1])}` : `With a ${esc(HELD.v[x][0])}`}</a>`).join(" ")}</p>
+</div>`;
+  const path = heldPath(v), desc = `${n} countries let you in on a ${name("en")} instead of asking for their own. See which, on your passport, in each government's own words.`;
+  infoPage({ file: `site${path}.html`, path, title: title("en"), titleZh: title("zh"), type: "WebPage", wide: true, desc,
+    headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n`, en: body("en"), zh: body("zh"),
+    extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", mainEntity: faq("en").map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] });
+  put(`site${path}.html`, out.get(`site${path}.html`).replace(/(href|src)="(?![a-z]+:|\/|#)([^"]+)"/g, '$1="/$2"'));
+}
+HELD_PAGES.forEach(visaHeldPage);
 
 /* The page Stripe returns a paid visa order to (supabase/functions/visa): the order number, what was bought, the day
    it is due and what happens next, read back from the order itself (site/visas-thanks.js). For one buyer: noindex. */
@@ -1566,9 +1437,15 @@ const visaThanks = l => {
 <dl class="vt-rows"><div><dt>${zh ? "已付（美元）" : "Amount (USD)"}</dt><dd data-paid></dd></div><div><dt>${zh ? "订单号" : "Order code"}</dt><dd data-ref></dd></div></dl>
 <a class="vt-alt" data-mail href="mailto:support@placetta.com">${zh ? "关于这笔订单联系我们" : "Ask about this order"}</a>
 </article>
+<section class="vt-check" data-check hidden aria-live="polite">
+<h2 class="vt-h2" data-check-h></h2>
+<p class="vt-note" data-check-p></p>
+<p class="vt-bar" data-check-bar aria-hidden="true"><i></i></p>
+<ul class="vt-said" data-check-list></ul>
+</section>
 <form class="vt-form" id="trip" data-trip-form hidden novalidate>
 <h2 class="vt-h2">${zh ? "告诉我们你的行程" : "Tell us your trip"}</h2>
-<p class="vt-note">${zh ? "一分钟。发送后 Odelia 当场在本页备好申请，并发到你的邮箱，无需注册。我们从不索要护照号码。" : "One minute. Odelia prepares your application right here the moment you send it, and emails it to you. No account, and never your passport number."}</p>
+<p class="vt-note">${zh ? "一分钟。发送后 Odelia 当场在本页备好申请，无需注册。我们从不索要护照号码。" : "One minute. Odelia prepares your application right here the moment you send it. No account, and never your passport number."}</p>
 <fieldset class="vt-grp"><legend>${zh ? "与护照一致" : "As on your passport"}</legend>
 <label class="vt-f"><span>${zh ? "姓" : "Surname"}</span><input placeholder=" " name="surname" autocomplete="family-name" required maxlength="60"></label>
 <label class="vt-f"><span>${zh ? "名" : "Given names"}</span><input placeholder=" " name="given" autocomplete="given-name" required maxlength="80"></label>
@@ -1599,7 +1476,7 @@ const visaThanks = l => {
 <p class="vt-lead" data-trip-done role="status" hidden>${zh ? "收到了。Odelia 已开始准备，备好后会写信给你。" : "Got it. Odelia is preparing it now, and writes to you when it's ready."}</p>
 <section class="vt-prep" data-prep hidden aria-labelledby="vt-prep-h">
 <h2 class="vt-h2" id="vt-prep-h">${zh ? "你的申请已备好" : "Your application is ready to send"}</h2>
-<p class="vt-note" data-prep-lead>${zh ? "每一项都已按政府表格的顺序填好。复制到官方表格，亲自填写护照号码，确认声明，并在那里付费。我们也已发到你的邮箱。" : "Every line is answered, in the order the government's form asks. Copy them into its form, type your passport number yourself, accept the declaration, and pay there. It's in your inbox too."}</p>
+<p class="vt-note" data-prep-lead>${zh ? "每一项都已按政府表格的顺序填好。复制到官方表格，亲自填写护照号码，确认声明，并在那里付费。" : "Every line is answered, in the order the government's form asks. Copy them into its form, type your passport number yourself, accept the declaration, and pay there."}</p>
 <p class="vt-warn" data-prep-warn role="alert" hidden></p>
 <a class="vt-main" data-prep-go href="#" target="_blank" rel="noopener">${zh ? "打开政府官方表格" : "Open the government's form"}</a>
 <dl class="vt-ans" data-prep-lines></dl>
@@ -1607,10 +1484,13 @@ const visaThanks = l => {
 <ul class="vt-have" data-prep-attach></ul>
 <h3 class="vt-h3">${zh ? "步骤" : "Steps"}</h3>
 <ol class="vt-steps" data-prep-steps></ol>
+<button type="button" class="vt-alt vt-save" data-prep-save hidden>${zh ? "保存一份" : "Save a copy"}</button>
+<p class="vt-note" data-prep-keep></p>
 </section>
 <section class="vt-next">
 <div class="vt-sec"><h2>${zh ? "Odelia 负责准备" : "Odelia is preparing it"}</h2><p>${zh ? "她用你的资料填写该国政府的官方表格，并对照官方页面核对每一行。" : "She fills the government's own form from your details, and checks every line against its official page."}</p></div>
 <div class="vt-sec"><h2>${zh ? "接下来会怎样" : "Know what to expect"}</h2><p>${zh ? "备好日期前，你会拿到全部材料，以及在官方网站提交的每一步。如果 Odelia 无法准备，服务费全额退还。" : "By the ready date you have everything, with each step to submit it on the government's own site. If Odelia can't prepare it, every dollar comes back."}</p></div>
+<div class="vt-sec" data-with hidden><h2>${zh ? "有人和你一起去吗？" : "Is anyone coming with you?"}</h2><p data-with-p></p><button type="button" class="vt-alt" data-with-send>${zh ? "发给同行的人" : "Send them the trip"}</button></div>
 <div class="vt-sec"><h2>${zh ? "客户支持" : "Customer support"}</h2><p class="vt-links"><a href="/help/">${zh ? "访问帮助中心" : "Visit Help Center"}</a><a data-mail href="mailto:support@placetta.com">${zh ? "联系快哉" : "Contact Placetta"}</a></p></div>
 </section>
 </div>`;
@@ -1738,14 +1618,16 @@ infoPage({
 
 /* ------------------------------------------------------------ measured results (site/stats.js fills them in) */
 // Every number on this page is measured on real filings and shown only with 20 or more behind it (public_outcomes in
-// supabase/migrations/20261105091400_outcomes.sql). Until then the line says so. Nothing here is typed by hand.
+// supabase/migrations/20261224200000_first_time_yes.sql). Until then the line says so. Nothing here is typed by hand.
 const WAIT = ["We publish this once we have 20 filings.", "满 20 份申请后公布。"];
 const statRows = l => [
+  ["first_time_pct", "Approved by the agency the first time", "机构第一次就批准的比例"],
   ["licenses_approved", "Licenses approved by the agency", "机构已批准的许可证"],
   ["median_days", "Median days from submission to approval", "从提交到批准的天数中位数"],
   ["human_free_pct", "Filed with no person handling it after the owner's approval", "店主批准后全程无人经手的申请"],
   ["owner_touches", "Times the owner touched a license", "每张许可证店主操作次数"],
   ["owner_hours", "Owner's hours per license", "每张许可证店主所花小时"],
+  ["fda_renewals", "FDA food facility renewals the FDA has confirmed", "FDA 已确认的食品设施注册续期"],
 ].map(([k, en, zh]) => `<tr data-metric="${k}"><th scope="row">${l ? zh : en}</th><td data-value>${WAIT[l]}</td></tr>`).join("");
 infoPage({
   file: "site/stats.html", path: "/stats.html", title: "Placetta's measured results", titleZh: "快哉的实测结果", type: "WebPage",
@@ -1756,7 +1638,7 @@ infoPage({
 <h2>Against the alternative</h2>
 <div data-comparisons><p>We publish a comparison once we have 20 filings of a form and a public source for the other side: the agency's published processing time, an expediter's published price, or the agency's own estimate of the hours it takes to do yourself.</p></div>
 <h2>How it is measured</h2>
-<p>Days are counted from the day a filing reached the agency to the day the agency approved it. An owner touch is an approval, an upload, picking up something Odelia handed back, or an answer; hours are estimated per touch. "No person" means nobody at Placetta and nothing more from the owner after the approval. Comparisons name their source and the day it was read.</p>
+<p>"The first time" means the license's first filing came back approved: never returned, never asked for more, never sent twice, whoever was at fault. Days are counted from the day a filing reached the agency to the day the agency approved it. An owner touch is an approval, an upload, picking up something Odelia handed back, or an answer; hours are estimated per touch. "No person" means nobody at Placetta and nothing more from the owner after the approval. Comparisons name their source and the day it was read.</p>
 <p><a href="/about.html">About Placetta</a>, <a href="/editorial.html">how we source and check the guides</a>, <a href="/trust">trust and security</a>.</p>
 <script src="/stats.js" defer></script>
 </div>`,
@@ -1766,7 +1648,7 @@ infoPage({
 <h2>与其他办法对比</h2>
 <div data-comparisons><p>某张表格满 20 份申请、且另一方有公开来源（机构公布的办理时间、代办公司公布的价格，或机构自己估算的办理小时数）后，我们才公布对比。</p></div>
 <h2>如何测量</h2>
-<p>天数从申请送达机构之日算到机构批准之日。店主操作指一次批准、一次上传、处理 Odelia 交回的事项或一次回复；小时数按每次操作估算。“无人经手”指店主批准后，快哉无人参与，店主也无需再做任何事。每项对比都注明来源和读取日期。</p>
+<p>“第一次就批准”指该许可证的第一份申请直接获批：没有被退回，没有被要求补充，也没有重新提交，无论责任在谁。天数从申请送达机构之日算到机构批准之日。店主操作指一次批准、一次上传、处理 Odelia 交回的事项或一次回复；小时数按每次操作估算。“无人经手”指店主批准后，快哉无人参与，店主也无需再做任何事。每项对比都注明来源和读取日期。</p>
 <p><a href="/about.html">关于快哉</a>、<a href="/editorial.html">我们如何核对来源</a>、<a href="/trust">信任与安全</a>。</p>
 </div>`,
 });
@@ -1781,11 +1663,23 @@ function moneyAlts(m) {
   return [`<link rel="alternate" hreflang="en" href="${ORIGIN}${m.en}">`, `<link rel="alternate" hreflang="zh-Hans" href="${ORIGIN}${m.zh}">`,
     `<link rel="alternate" hreflang="zh-Hant" href="${ORIGIN}${m.hant}">`, `<link rel="alternate" hreflang="x-default" href="${ORIGIN}${m.en}">`].join("\n");
 }
+/* A Traditional page on the info pages' shell keeps to one script: nothing on it is converted in the browser (site/hant.js,
+   PINNED), and the scripts that write Chinese on it are Traditional copies, like the landing page's. Until Dec 24 its
+   header and footer were Simplified over a Traditional article. */
+for (const n of ["legal", "nav", "fda-renewal", "inspect"]) put(`site/${n}.hant.js`, hantScript(readFileSync(`site/${n}.js`, "utf8")));
+/* and a Chinese page says its menu and footer in Chinese before any script runs (Dec 24): they were English until nav.js and
+   legal.js wrote over them, and the header moved as the words changed length. The words are those scripts' own. */
+const NAV_T = new Function("return (" + cutDecl(readFileSync("site/nav.js", "utf8").replace("var T = ", "const T = "), "T").code + ")")(), LEGAL_UI = new Function("return (" + cutDecl(readFileSync("site/legal.js", "utf8"), "UI").code + ")")();
+const zhShell = (html, conv = x => x) => html.replace(/(<[^<>]*\sdata-n="([^"]+)"[^<>]*>)[^<]*(?=<)/g, (m, a, k) => NAV_T[k] ? a + esc(conv(NAV_T[k][1])) : m)
+  .replace(/(<[^<>]*\sdata-ui="([^"]+)"[^<>]*>)[^<]*(?=<)/g, (m, a, k) => LEGAL_UI.zh[k] ? a + esc(conv(LEGAL_UI.zh[k])) : m)
+  .replace(/<[^<>]*\sdata-n-aria="([^"]+)"[^<>]*>/g, (m, k) => NAV_T[k] ? m.replace(/\saria-label="[^"]*"/, ` aria-label="${esc(conv(NAV_T[k][1]))}"`) : m)
+  .replace(/(data-lang="en" aria-pressed=")true"/g, '$1false"').replace(/(<button[^<>]*data-lang="zh" aria-pressed=")false("[^<>]*>)/g, (m, a, b) => (/data-script="hant"/.test(b) === (conv("简") !== "简") ? a + "true" + b : m));
+const pinHant = (html, hans) => html.replace(/<html lang="zh-Hant"/, `<html lang="zh-Hant" data-zh-script="hant" data-hans="${hans}"`).replace(/src="\/?(legal|nav|fda-renewal|wall|inspect)\.js(\?v=[0-9a-f]+)?"/g, 'src="/$1.hant.js"');
 const MONEY_CSS = `<style>.mlead{font-size:1.1em}.mcta{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0}.mcta .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;text-decoration:none;font-weight:600}.mcta .b-ink{background:#1f2a37;color:#fff}.mcta .b-out{border:1px solid currentColor;color:inherit}.moffers{display:grid;grid-template-columns:1fr;gap:16px;margin:24px 0}@media(min-width:600px){.moffers{grid-template-columns:1fr 1fr}}.moff{border:1px solid rgba(0,0,0,.12);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}.moff h2{margin:0;font-size:1rem;font-weight:500}.moff p{margin:0}.moff .mp{font-size:1.6rem;font-weight:600}.moff .mp small{font-size:.9rem;font-weight:400}.moff a{margin-top:auto}.mtw{overflow-x:auto}.mtw table{width:100%;border-collapse:collapse}.mtw th,.mtw td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid rgba(0,0,0,.08)}</style>`;
 function moneyPage(m, lang) {
   const path = m[lang], zhish = lang !== "en", L = lang === "en" ? "en" : "zh";
   // the pay page is one page in every script: a link from the Traditional page opens it in Traditional (site/hant.js)
-  const conv = x => lang === "hant" ? toHant(x).replace(/href="\/start\?lang=zh"/g, 'href="/start?lang=zh#script=hant"') : x;
+  const conv = x => lang === "hant" ? toHant(x).replace(/href="\/start\?lang=zh"/g, 'href="/start?lang=zh#script=hant"').replace(/href="\/zh\/(fda-renewal|fda-registration|delaware|permission-ontology)"/g, 'href="/zh-hant/$1"') : x;
   const title = conv(m.title[L]), desc = conv(m.desc[L]), h1 = conv(m.h1[L]), body = conv(m.body[L].join("\n"));
   const htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang], store = L;
   let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
@@ -1811,35 +1705,154 @@ function moneyPage(m, lang) {
           offer("Complex license", 999, "license"), offer("Renewal outside the plan", 99, "renewal"), offer("US trademark, one class, all in", TM.class, "class"), offer("US trademark and DBA", TM.dba)] });
   }
   html = block(html, "head", head({ path, title, desc, zh: zhish, locale: zhish ? "zh_CN" : "en_US", extra: SERIF_PRELOAD + "\n" + moneyAlts(m), ld }), "</title>");
-  put(`site${path}.html`, html);
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), m.zh) : lang === "zh" ? zhShell(html) : html);
 }
 for (const m of MONEY) for (const lang of ["en", "zh", "hant"]) if (!(lang === "en" && m.enExists)) moneyPage(m, lang);
-/* ------------------------------------------------------------ the FDA renewal (scripts/seo/fda.mjs), one page a language */
+/* ------------------------------------------------------------ what is sold on a page of its own, one page a language:
+   the FDA renewal and registration (scripts/seo/fda.mjs), Delaware's report (scripts/seo/delaware.mjs). Prices and dates
+   are src/services/sell.ts's, held to it by test:renewal and test:delaware */
 const FDA_HEAD = `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/fda-renewal.css">\n<script src="/fda-renewal.js" defer></script>\n`;
-for (const lang of ["en", "zh", "hant"]) {
-  const path = FDA_PATHS[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x) : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang];
-  const title = conv(FDA_META.title[L]), desc = conv(FDA_META.desc[L]);
+const DE_HEAD = `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/fda-renewal.css">\n<link rel="stylesheet" href="/delaware.css">\n<script src="/delaware.js" defer></script>\n`;
+/** A page of its own in one language: the info pages' shell, its own body, and the other two languages a press away.
+ *  carry: the language button takes the address's own part along (a plan is in its address). */
+function onePage({ paths, meta, body, headExtra, og, ogx = "png", ld, carry, early = "" }, lang) {
+  const path = paths[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x).replace(/href="\/zh\//g, 'href="/zh-hant/') : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang];
+  const title = conv(meta.title[L]), desc = conv(meta.desc[L]), go = carry ? "to[k]+location.search+location.hash" : "to[k]";
   let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
-    + `<main class="gvm">\n<article lang="${htmlLang}" class="gv">\n${conv(fdaBody(L))}\n</article>\n` + shellFoot;
+    + `<main class="gvm">\n<article lang="${htmlLang}" class="gv">\n${conv(body(L, lang))}\n</article>\n` + shellFoot;
   html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
-    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")}catch(e){}</script>\n</head>`)
-    .replace("</body>", `<script>(function(){var to=${JSON.stringify(FDA_PATHS)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=to[k]}},true)})})()</script>\n</body>`)
+    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")${early && ";" + early}}catch(e){}</script>\n</head>`)
+    .replace("</body>", `<script>(function(){var to=${JSON.stringify(paths)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=${go}}},true)})})()</script>\n</body>`)
     .replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
   const d = dated(path, html);
-  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", extra: SERIF_PRELOAD + "\n" + moneyAlts(FDA_PATHS) + FDA_HEAD, ld: [
-    { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [title.replace(/[｜|:：].*$/, "").trim(), path]]),
-    { "@context": "https://schema.org", "@type": "Service", "@id": ORIGIN + path + "#service", name: "FDA food facility registration renewal, 2026", serviceType: "FDA food facility registration renewal", provider: { "@id": ORG_ID }, areaServed: "Worldwide", availableLanguage: ["English", "Chinese"], url: ORIGIN + path,
-      offers: { "@type": "Offer", price: FDA.usd, priceCurrency: "USD", availabilityEnds: FDA.ordersUntil, priceSpecification: { "@type": "UnitPriceSpecification", price: FDA.usd, priceCurrency: "USD", unitText: "facility" }, seller: { "@id": ORG_ID } } },
-    { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", inLanguage: htmlLang, mainEntity: fdaFaq(L).map(([q, a]) => ({ "@type": "Question", name: conv(q), acceptedAnswer: { "@type": "Answer", text: conv(a) } })) }] }), "</title>");
-  put(`site${path}.html`, html);
+  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", image: `${ORIGIN}/media/${og}${{ en: "", zh: "-zh", hant: "-hant" }[lang]}.${ogx}`, extra: SERIF_PRELOAD + "\n" + moneyAlts(paths) + headExtra, ld: [
+    { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [title.replace(/[｜|:：].*$/, "").trim(), path]]), ...ld({ path, htmlLang, L, conv })] }), "</title>");
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), paths.zh) : lang === "zh" ? zhShell(html) : html);
 }
-infoPage({ file: "site/fda-renewal-thanks.html", path: "/fda-renewal-thanks.html", title: "Your FDA renewal order", titleZh: "您的 FDA 续期订单", type: "WebPage", wide: true, headExtra: FDA_HEAD,
-  desc: "Your FDA food facility renewal order: tell us the facility, and see what has to be settled before it is submitted.", en: fdaThanks("en"), zh: fdaThanks("zh") });
-put("site/fda-renewal-thanks.html", out.get("site/fda-renewal-thanks.html").replace('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">', '<meta name="robots" content="noindex">'));
+const sellPage = ({ faq, name, unit, usd, until, ...page }, lang) => onePage({ ...page, ld: ({ path, htmlLang, L, conv }) => [
+  { "@context": "https://schema.org", "@type": "Service", "@id": ORIGIN + path + "#service", name, serviceType: name.replace(/, 2026$/, ""), provider: { "@id": ORG_ID }, areaServed: "Worldwide", availableLanguage: ["English", "Chinese"], url: ORIGIN + path,
+    offers: { "@type": "Offer", price: usd, priceCurrency: "USD", ...(until ? { availabilityEnds: until } : {}), priceSpecification: { "@type": "UnitPriceSpecification", price: usd, priceCurrency: "USD", unitText: unit }, seller: { "@id": ORG_ID } } },
+  { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", inLanguage: htmlLang, mainEntity: faq(L).map(([q, a]) => ({ "@type": "Question", name: conv(q), acceptedAnswer: { "@type": "Answer", text: conv(a) } })) }] }, lang);
+const SELL = [
+  { paths: FDA_PATHS, meta: FDA_META, body: l => fdaBody(l), faq: l => fdaFaq(l), headExtra: FDA_HEAD, name: "FDA food facility registration renewal, 2026", unit: "facility", usd: FDA.usd, until: FDA.ordersUntil, og: "og-fda-renewal" },
+  { paths: REG_PATHS, meta: REG_META, body: l => fdaBody(l, true), faq: l => fdaFaq(l, true), headExtra: FDA_HEAD, name: "FDA food facility registration", unit: "facility", usd: REG.usd, og: "og-fda-registration" },
+  { paths: DE_PATHS, meta: DE_META, body: deBody, faq: deFaq, headExtra: DE_HEAD, name: "Delaware annual report and franchise tax, 2026", unit: "company", usd: DE.usd, until: DE.ordersUntil, og: "og-delaware" },
+];
+for (const x of SELL) for (const lang of ["en", "zh", "hant"]) sellPage(x, lang);
+/* ------------------------------------------------------------ a store's whole plan, free, at an address of its own
+   (scripts/seo/plan-page.mjs, src/site/plan.ts). The first choices are names from the guides' own index */
+const PLAN_INDEX = JSON.parse(readFileSync("site/guides/plan/index.json", "utf8")), LEADS = new Function("return (" + cutDecl(readFileSync("site/landing.js", "utf8"), "LEADS").code + ")")();
+for (const lang of ["en", "zh", "hant"]) onePage({ paths: PLAN_PATHS, meta: PLAN_META, og: "og-plan", ogx: "jpg", carry: true, early: PLAN_EARLY, headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/plan.css">\n<link rel="preload" as="fetch" href="/guides/plan/index${lang === "hant" ? ".hant" : ""}.json" crossorigin="anonymous">\n<script src="/plan.js" defer></script>\n`,
+  body: (l, of) => planBody(l, { leads: LEADS, kinds: PLAN_INDEX.kinds, cities: PLAN_INDEX.cities, papers: PAPERS, hant: of === "hant" }),
+  ld: ({ path, htmlLang }) => [{ "@context": "https://schema.org", "@type": "WebApplication", "@id": ORIGIN + path + "#app", name: "Placetta plan", applicationCategory: "BusinessApplication", operatingSystem: "Any", inLanguage: htmlLang, isAccessibleForFree: true, url: ORIGIN + path, offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, provider: { "@id": ORG_ID } }] }, lang);
+{ const p = paperFiles(); put("site/paper.js", p.js); put("site/paper.css", p.css); }
+/* one buyer's page after paying, never for search */
+const thanksPage = o => { infoPage({ type: "WebPage", wide: true, ...o }); put(o.file, out.get(o.file).replace('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">', '<meta name="robots" content="noindex">')); };
+thanksPage({ file: "site/fda-renewal-thanks.html", path: "/fda-renewal-thanks.html", title: "Your FDA order", titleZh: "您的 FDA 订单", headExtra: FDA_HEAD,
+  desc: "Your FDA food facility order: tell us the facility, and see what has to be settled before it is submitted.", en: fdaThanks("en"), zh: fdaThanks("zh") });
+thanksPage({ file: "site/delaware-thanks.html", path: "/delaware-thanks.html", title: "Your Delaware report", titleZh: "您的特拉华州年报", headExtra: DE_HEAD,
+  desc: "Your Delaware annual report order: tell us about the company, and see what has to be settled before it is filled in.", en: deThanks("en"), zh: deThanks("zh") });
+/* ------------------------------------------------------------ why Placetta (scripts/seo/why.mjs), one page a language, built as the FDA page is */
+put("site/why.css", whyCss(readFileSync("site/landing.css", "utf8")));
+for (const lang of ["en", "zh", "hant"]) {
+  const path = WHY_PATHS[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x) : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang];
+  const title = conv(WHY_META.title[L]), desc = conv(WHY_META.desc[L]);
+  let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
+    + `<main class="gvm">\n${odSymbol(readFileSync("site/index.html", "utf8"))}\n<article lang="${htmlLang}" class="gv">\n${conv(whyBody(L))}\n</article>\n` + shellFoot;
+  html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
+    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")}catch(e){}</script>\n</head>`)
+    .replace("</body>", `<script>(function(){var to=${JSON.stringify(WHY_PATHS)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=to[k]}},true)})})()</script>\n<script>(function(){var p=document.getElementById("whyPap");if(!p||!window.IntersectionObserver)return;p.classList.add("wait");new IntersectionObserver(function(e,o){if(e.some(function(x){return x.isIntersecting})){p.classList.remove("wait");o.disconnect()}},{threshold:.25}).observe(p)})()</script>\n</body>`)
+    .replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
+  const d = dated(path, html);
+  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", extra: SERIF_PRELOAD + "\n" + moneyAlts(WHY_PATHS) + `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/why.css">\n<script src="/wall.js" defer></script>\n`, ld: [
+    { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [title.replace(/[｜|:：].*$/, "").trim(), path]])] }), "</title>");
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), WHY_PATHS.zh) : lang === "zh" ? zhShell(html) : html);
+}
+/* ------------------------------------------------------------ the Permission Ontology (scripts/seo/ontology.mjs), one page a language, built as /why is */
+// its styles are in the page and its script is one for three languages: the host counts files (npm run test:host)
+for (const lang of ["en", "zh", "hant"]) {
+  const path = ONTO_PATHS[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x).replace(/href="\/zh(?=[/#])/g, 'href="/zh-hant').replace(/data-to="\/zh\//g, 'data-to="/zh-hant/') : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang];
+  const title = conv(ONTO_META.title[L]), desc = conv(ONTO_META.desc[L]);
+  let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
+    + `<main class="gvm">\n<article lang="${htmlLang}" class="gv">\n${conv(ontoBody(L))}\n</article>\n` + shellFoot;
+  html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
+    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")}catch(e){}</script>\n</head>`)
+    .replace("</body>", `<script>(function(){var to=${JSON.stringify(ONTO_PATHS)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=to[k]}},true)})})()</script>\n</body>`)
+    .replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
+  const d = dated(path, html);
+  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", image: ORIGIN + `/media/og-ontology${lang === "en" ? "" : "-" + lang}.jpg`, extra: SERIF_PRELOAD + "\n" + moneyAlts(ONTO_PATHS) + `\n<link rel="stylesheet" href="/government.css">\n<style>${ONTO_CSS.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n+/g, "\n").trim()}</style>\n<script src="/places.js" defer></script>\n<script src="/ontology.js" defer></script>\n`, ld: [
+    { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [title.replace(/[｜|:：].*$/, "").trim(), path]])] }), "</title>");
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), ONTO_PATHS.zh) : lang === "zh" ? zhShell(html) : html);
+}
+/* ------------------------------------------------------------ the sign by the register (scripts/seo/door-page.mjs, src/door), one page a language */
+{
+  const min = f => transformSync(readFileSync(f, "utf8"), { loader: "css", minify: true }).code;
+  put("site/door-page.css", DOOR_CSS + "/* the phone the sign opens (src/door/door.css) */\n" + min("src/door/door.css") + "/* the sign's maker (src/door/maker.css) */\n" + min("src/door/maker.css"));
+  put("site/door.css", min("src/door/door.css"));
+}
+for (const lang of ["en", "zh", "hant"]) {
+  const path = DOOR_PATHS[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x) : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang];
+  const title = conv(DOOR_META.title[L]), desc = conv(DOOR_META.desc[L]);
+  let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
+    + `<main class="gvm">\n<article lang="${htmlLang}" class="gv">\n${conv(doorBody(L, lang))}\n</article>\n` + shellFoot;
+  html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
+    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")}catch(e){}</script>\n</head>`)
+    .replace("</body>", `<script>(function(){var to=${JSON.stringify(DOOR_PATHS)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=to[k]}},true)})})()</script>\n</body>`)
+    .replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
+  const d = dated(path, html);
+  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", image: ORIGIN + `/media/og-door${lang === "en" ? "" : "-" + lang}.jpg`, said: conv(DOOR_META.said[L]), extra: SERIF_PRELOAD + "\n" + moneyAlts(DOOR_PATHS) + `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/places.css">\n<link rel="stylesheet" href="/book.css">\n<link rel="stylesheet" href="/door-page.css">\n<link rel="preload" as="image" href="${DOOR_PIC.src}" imagesrcset="${DOOR_PIC.set}" imagesizes="${DOOR_PIC.sizes}" type="image/webp" fetchpriority="high">\n<script src="/places.js" defer></script>\n<script src="/door-maker.js" defer></script>\n`, ld: [
+    { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [title.replace(/[｜|:：].*$/, "").trim(), path]]),
+    { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", inLanguage: htmlLang, mainEntity: doorFaq(L).map(([q, a]) => ({ "@type": "Question", name: conv(q), acceptedAnswer: { "@type": "Answer", text: conv(a) } })) }] }), "</title>");
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), DOOR_PATHS.zh) : lang === "zh" ? zhShell(html) : html);
+}
+/* ------------------------------------------------------------ "You're the inspector" (scripts/seo/inspect-page.mjs, site/inspect.js), one page a language */
+for (const lang of ["en", "zh", "hant"]) {
+  const path = INSPECT_PATHS[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x) : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang];
+  const title = conv(INSPECT_META.title[L]), desc = conv(INSPECT_META.desc[L]);
+  let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"${lang === "en" ? " data-speak-guest" : ""}`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
+    + `<main class="gvm">\n<article lang="${htmlLang}" class="gv">\n${inspectBody(L, lang, conv)}\n</article>\n` + shellFoot;
+  html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
+    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")}catch(e){}</script>\n</head>`)
+    .replace("</body>", `<script>(function(){var to=${JSON.stringify(INSPECT_PATHS)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=to[k]}},true)})})()</script>\n</body>`)
+    .replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
+  const d = dated(path, html);
+  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", image: ORIGIN + `/media/og-inspect${lang === "en" ? "" : "-" + lang}.jpg`, said: conv(INSPECT_META.said[L]), extra: SERIF_PRELOAD + "\n" + moneyAlts(INSPECT_PATHS) + `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/places.css">\n<link rel="stylesheet" href="/inspect.css">\n<link rel="preload" as="image" href="/img/inspect/clean-1200.webp" imagesrcset="/img/inspect/clean-1200.webp 1200w, /img/inspect/clean.webp ${KITCHEN.w}w" imagesizes="(min-width:1024px) 66vw, 100vw" type="image/webp" fetchpriority="high">\n<script src="/inspect.js" defer></script>\n`, ld: [
+    { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [title.replace(/[｜|:：].*$/, "").trim(), path]]),
+    { "@context": "https://schema.org", "@type": "Game", "@id": ORIGIN + path + "#game", name: title.replace(/[｜|:：].*$/, "").trim(), description: desc, url: ORIGIN + path, inLanguage: htmlLang, isAccessibleForFree: true, image: ORIGIN + `/media/og-inspect${lang === "en" ? "" : "-" + lang}.jpg`, publisher: { "@id": ORIGIN + "/#organization" } }] }), "</title>");
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), INSPECT_PATHS.zh) : lang === "zh" ? zhShell(html) : html);
+}
+/* ------------------------------------------------------------ "Someday" (scripts/seo/someday-page.mjs, site/someday.js), one page a language */
+put("site/someday.json", somedayData(toHant));
+for (const lang of ["en", "zh", "hant"]) {
+  const path = SOMEDAY_PATHS[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x) : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang], N = new Intl.DisplayNames([L === "zh" ? "zh-CN" : "en"], { type: "region" });
+  const title = conv(SOMEDAY_META.title[L]), desc = conv(SOMEDAY_META.desc[L]), said = conv(SOMEDAY_META.said[L]), country = id => ({ "ca-qc": ["Quebec", "魁北克"], hk: ["Hong Kong", "香港"], tr: ["Turkey", "土耳其"] }[id] ?? [N.of(id.toUpperCase()), N.of(id.toUpperCase())])[L === "zh" ? 1 : 0];
+  let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"${lang === "en" ? " data-speak-guest" : ""}`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
+    + `<main class="gvm">\n<article lang="${htmlLang}" class="gv">\n${somedayBody(lang, conv, country)}\n</article>\n` + shellFoot;
+  html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
+    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")}catch(e){}</script>\n</head>`)
+    .replace("</body>", `<script>(function(){var to=${JSON.stringify(SOMEDAY_PATHS)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=to[k]+location.hash}},true)})})()</script>\n</body>`)
+    .replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
+  const d = dated(path, html), og = ORIGIN + `/media/og-someday${lang === "en" ? "" : "-" + lang}.jpg`;
+  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", image: og, said, extra: SERIF_PRELOAD + "\n" + moneyAlts(SOMEDAY_PATHS) + `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/places.css">\n<link rel="stylesheet" href="/someday.css">\n<script src="/someday.js" defer></script>\n`, ld: [
+    { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [said.replace(/[.。]$/, ""), path]])] }), "</title>");
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), SOMEDAY_PATHS.zh) : lang === "zh" ? zhShell(html) : html);
+  // a gift's own address (SOMEDAY_GIFTS): the same page, with the words and the picture a chat shows over the link in that country's language. For
+  // whoever is sent it, not for search
+  if (lang === "en") for (const id of Object.keys(SOMEDAY_GIFTS)) {
+    const G = somedayGift(id), at = `/someday/${id}`, card = head({ path: at, title: G.said, desc: G.x, locale: G.l.replace("-", "_"), image: `${ORIGIN}/media/og-someday-${id === "tw" ? "hant" : id}.jpg`, said: G.said, extra: SERIF_PRELOAD + `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/places.css">\n<link rel="stylesheet" href="/someday.css">\n<script src="/someday.js" defer></script>\n`, ld: [{ ...webPageLd({ path: at, title: G.said, desc: G.x, d }), inLanguage: G.l }] })
+      .replace('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">', '<meta name="robots" content="noindex, max-image-preview:large">');
+    put(`site${at}.html`, block(html.replace(/<title>[^<]*<\/title>/, `<title>${esc(G.title)}</title>`).replace('id="someday" data-sd-page', `id="someday" data-sd-page data-at="${id}"`), "head", card, "</title>"));
+  }
+}
 const MONEY_PATHS = MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant]);
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(FDA_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/sponsor.html", "/visas.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(ONTO_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), ...Object.values(SOMEDAY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
@@ -1879,10 +1892,15 @@ ${DESCRIPTION_ZH}快哉为每个门店地址梳理所需的全部执照、许可
 - [中文開店許可指南（繁體）](${ORIGIN}/guides/zh-hant/): every city guide in Traditional Chinese
 - [About Placetta](${ORIGIN}/about.html): the company, what it does, where it works and its prices
 - [How the guides are sourced and checked](${ORIGIN}/editorial.html): the official-source rule
+- [What staff should do when an inspector walks in](${ORIGIN}/door): the steps for a health, fire, building, labor, safety or alcohol inspector, immigration agents, the police, court papers or an emergency, each with the agency's own page, and a printable sign for the register that opens them on any phone in English, Spanish or Chinese
+- [Somebody opened your shop](${ORIGIN}/someday): the shop everybody says they'll quit their job and open, in 44 places' own words: a friend's name goes on its sign, Odelia fills in the papers such a shop needs there, and it opens. In Los Angeles the papers are the agencies' own eight forms, filled in by the program that fills a customer's.
+- [You're the inspector](${ORIGIN}/inspect): a free game, one restaurant kitchen a day with seven things wrong in it, found in a minute; every one breaks a real rule (FDA Food Code 2022, OSHA, Regulation (EC) 852/2004 in the EU and the UK), named with its page. In each of 44 places the restaurant is named after what people there say when something isn't quite right
 - [Measured results](${ORIGIN}/stats.html): what Placetta's filings take, published once 20 real filings are behind a number
 - [License guides, city by city](${ORIGIN}/guides/): every city, business and official form
 - [License renewal deadlines](${ORIGIN}/guides/renewal-deadlines): the US licenses, registrations and yearly reports that fall due on a fixed day, by month, each with its agency's rule (as a calendar file: ${ORIGIN}/guides/renewal-deadlines.ics)
 - [FDA food facility registration renewal](${ORIGIN}/guides/answers/renew-fda-food-facility-registration): due December 31 of every even-numbered year, how to do it, and what a missed one means
+- [FDA food facility registration, new or expired](${ORIGIN}/fda-registration): $149 a facility, back in full if the FDA doesn't confirm it; the FDA itself charges nothing
+- [Delaware franchise tax calculator](${ORIGIN}/delaware): what a Delaware corporation owes by authorized shares and by assumed par value capital, free, and the annual report due March 1 filled in for $99
 - [Full text of the answers and city guides](${ORIGIN}/llms-full.txt)
 - [Structured data for all guides](${ORIGIN}/guides/data.json)
 
@@ -1890,12 +1908,18 @@ ${DESCRIPTION_ZH}快哉为每个门店地址梳理所需的全部执照、许可
 Each page gives the visa route for that destination, who issues it, the government fee, whether it is applied for online, the government's own sentence and the day it was read; Odelia prepares the application from the trip details.
 ${[...VISA_DATA.places].sort((a, b) => a.name[0].localeCompare(b.name[0])).map(p => `- [${p.name[0]} visa requirements](${ORIGIN}/visas/${visaSlug(p)})`).join("\n")}
 
+## Where a visa you already have lets you go
+Each page gives the countries that let a visitor in on that visa instead of asking for their own, with each government's own sentence and conditions, and how many places it adds to sixteen passports.
+${HELD_PAGES.map(v => `- [Countries you can visit with a ${HELD.v[v][0]}](${ORIGIN}${heldPath(v)})`).join("\n")}
+
 ## For agents
 Every page of the website and the Help Center has a Markdown copy beside it, the page's name with .md (a folder's page: index.md): [${ORIGIN}/index.md](${ORIGIN}/index.md), [a help article](${ORIGIN}/help/essentials/sign-in/index.md). The city guides and answers have none (the host takes 20,000 files); their full text is in [llms-full.txt](${ORIGIN}/llms-full.txt) and their data in [guides/data.json](${ORIGIN}/guides/data.json).
 - [Setup guide for agents](${ORIGIN}/SKILL.md): connect Placetta's MCP server (${ORIGIN}/mcp) to Claude, ChatGPT, Claude Code, Codex, Cursor or any MCP client, then map, price and start a business's licenses; the landing page's "Start with your agent" hands a person this guide
+- [The free plan, ready to open](${ORIGIN}/plan): every filing to open one of ${PLAN_INDEX.kinds.length} kinds of business in one of ${PLAN_INDEX.cities.length} cities, in order, each with its agency, fee and official page; no email or account. Link a person straight to theirs: ${ORIGIN}/plan?kind=milk-tea-shop&city=san-jose (Chinese: /zh/plan, /zh-hant/plan). The names of both are in [guides/plan/index.json](${ORIGIN}/guides/plan/index.json), and each city's filings in guides/plan/<city>.json
 - [What agents may read and use](${ORIGIN}/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
 - [News, guides and help as they change](${ORIGIN}/feed.xml) (Atom; [RSS](${ORIGIN}/rss.xml))
 - [The plan preview and Partner API (OpenAPI)](${ORIGIN}/openapi.json)
+- [The Permission Ontology](${ORIGIN}/permission-ontology): Placetta's model of the authority, obligation, evidence and action behind each license, permit and registration a business needs, resolved in filing order for one location. Try it on the page with any of 55 US cities.
 - [Placetta's MCP server](${ORIGIN}/.well-known/mcp/server-card.json): at ${ORIGIN}/mcp. No sign-in for permit plans, visa routes, regulated licenses, prices, a priced quote, ordering Placetta for a business and a start link for the person; a customer's own stores are read only and ask them to sign in
 - [Buying Placetta for a business](${ORIGIN}/agents.txt): quote, then request_order once your person agrees; nothing is filed or charged without the business's approval
 
@@ -1922,8 +1946,10 @@ ${data.cities.map(c => `- [${c.city}, ${c.country}](${c.url})`).join("\n")}
 ## Help Center
 ${helpLinks.join("\n")}
 
-## For government
-- [Placetta for government](${ORIGIN}/government.html): AI services for permit offices. Applications checked against the office's own checklists before they're filed, answers for applicants in English or Chinese, a Monday report for the permit team, and a 90-day pilot for one permit type at $9,500, half of it due only if returns fall.
+## For government, universities and nonprofits
+- [Placetta for government](${ORIGIN}/government.html): AI services for permit offices. Find a US city, county or state and see which of its own permit pages Placetta has read, with the sentence taken from each; applications checked against the office's own checklists before they're filed; answers for applicants in English or Chinese; a Monday report; a two-week page review at $2,500, or a 90-day pilot for one permit type at $9,500, half of it due only if returns fall. The page writes a quote as a PDF at once.
+- [Placetta for universities](${ORIGIN}/universities.html): every filing a student team needs to open, by idea and city or campus, free; ${UNI_OFF.uni}% off Placetta's published prices for universities, and ${UNI_OFF.center}% off, with a session each term, for entrepreneurship centers and the teams they send (in writing, before anything is filed); an assignment any class can copy.
+- [Placetta for nonprofits](${ORIGIN}/nonprofits.html): what it takes to start a nonprofit in each US state, with the fee and the official page; 25% off Placetta's fee on visas for staff of nonprofits, NGOs and humanitarian organizations.
 - [Sponsor the guides](${ORIGIN}/sponsor.html): for companies whose products owners use to open and run a business. A logo and link in the "Sponsored by" strip on every guide, in every language, marked rel="sponsored"; sponsors never change what a guide says; priced by written quote.
 
 ## Trust
@@ -1980,7 +2006,9 @@ const TRACK_TAG = '<script defer src="/track.js"></script>';
    Only prefetch, never prerender, so no page runs its scripts (or counts a visit) before it's really opened; the app
    and the API are left out. The site's CSP allows it with 'inline-speculation-rules' (vercel.json). */
 const SPECULATION_TAG = '<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/app/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"selector_matches":"[download],[target=_blank]"}}]},"eagerness":"moderate"}]}</script>';
-const GA_SKIP = f => /^site\/(app|vendor)\//.test(f) || /^site\/(yandex_[0-9a-f]+|google[0-9a-f]+|naver[0-9a-f]+)\.html$/.test(f);
+// site/d.html, where the sign by the register leads, is never counted by anyone, us included: its buttons hold a manager's
+// name and number, and its address holds the shop (npm run test:sign)
+const GA_SKIP = f => f === "site/d.html" || /^site\/(app|vendor)\//.test(f) || /^site\/(yandex_[0-9a-f]+|google[0-9a-f]+|naver[0-9a-f]+)\.html$/.test(f);
 if (CLARITY_ID && !/^[a-z0-9]{8,12}$/.test(CLARITY_ID)) { console.error(`seo: CLARITY_ID "${CLARITY_ID}" isn't a Clarity project ID (lowercase letters and digits)`); process.exit(1); }
 if (BAIDU_TONGJI_ID && !/^[0-9a-f]{32}$/.test(BAIDU_TONGJI_ID)) { console.error(`seo: BAIDU_TONGJI_ID "${BAIDU_TONGJI_ID}" isn't a Baidu Tongji code (32 hex characters)`); process.exit(1); }
 if (YANDEX_METRICA_ID && !/^[0-9]{5,12}$/.test(YANDEX_METRICA_ID)) { console.error(`seo: YANDEX_METRICA_ID "${YANDEX_METRICA_ID}" isn't a Yandex Metrica counter number`); process.exit(1); }

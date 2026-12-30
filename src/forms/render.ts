@@ -1,4 +1,5 @@
 import type { Mark } from "./versions";
+import type { SheetBox, SheetGeo } from "../sheet";
 
 /* The filled form's pages as pictures, drawn here with pdf.js: the app's pages may not embed a PDF (its security
    policy allows no frames), and a phone's browser often can't show one inline anyway. pdf.js, its worker and its
@@ -83,4 +84,41 @@ export async function renderPdf(bytes: Uint8Array, o: { width: number; marks?: M
       page.cleanup();
     }
   } finally { void Promise.resolve(task.destroy?.()).catch(() => undefined); }
+}
+
+/** An agency's blank form, opened to be written on in front of someone (src/SheetView.tsx): where its boxes are, and
+ *  each page drawn when it's asked for, sharp at `scale` screen pixels to a point. The canvas itself is handed over: as a
+ *  picture it would be encoded and decoded again first. Kept open while the app is, so a page costs only its drawing. */
+export type OpenSheet = { geo: SheetGeo; page: (n: number, scale: number) => Promise<HTMLElement> };
+/** The most pixels a page is drawn with: past this an older iPhone drops the canvas. */
+const MOST = 7_000_000;
+export async function openSheet(bytes: Uint8Array): Promise<OpenSheet> {
+  const m = await pdfjs();
+  const doc = await m.getDocument({ data: bytes.slice(), ...OPEN }).promise;
+  return { geo: await sheetGeo(doc), page: async (n, scale) => {
+    const page = await doc.getPage(n + 1), base = page.getViewport({ scale: 1 }), dpr = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
+    const vp = page.getViewport({ scale: Math.min(scale * dpr, Math.sqrt(MOST / (base.width * base.height))) }), canvas = document.createElement("canvas");
+    canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
+    // without the form's own fields: a blank box is drawn as the paper under it, not as a grey field
+    await page.render({ canvas, canvasContext: canvas.getContext("2d")!, viewport: vp, annotationMode: 0 }).promise;
+    page.cleanup();
+    return canvas;
+  } };
+}
+/** Every page's size and every box on it, from the top left. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function sheetGeo(doc: any): Promise<SheetGeo> {
+  const pages: SheetGeo["pages"] = [], boxes: SheetBox[] = [];
+  for (let n = 0; n < doc.numPages; n++) {
+    const page = await doc.getPage(n + 1), vp = page.getViewport({ scale: 1 });
+    pages.push({ w: vp.width, h: vp.height, t: vp.transform });
+    for (const a of await page.getAnnotations()) {
+      if (a.subtype !== "Widget" || !a.fieldName || !a.rect) continue;
+      const t = vp.transform, [l, d, r, u] = a.rect, x0 = t[0] * l + t[2] * d + t[4], y0 = t[1] * l + t[3] * d + t[5], x1 = t[0] * r + t[2] * u + t[4], y1 = t[1] * r + t[3] * u + t[5];
+      const on = a.radioButton ? a.buttonValue : a.checkBox ? a.exportValue : undefined;
+      boxes.push({ name: a.fieldName, page: n, x: Math.min(x0, x1), y: Math.min(y0, y1), w: Math.abs(x1 - x0), h: Math.abs(y1 - y0),
+        ...(on != null ? { on: String(on) } : {}), ...(a.maxLen ? { max: a.maxLen } : {}), ...(a.comb ? { comb: true } : {}), ...(a.multiLine ? { multi: true } : {}) });
+    }
+  }
+  return { pages, boxes };
 }

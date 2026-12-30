@@ -358,15 +358,19 @@ export async function authProviders(): Promise<SignInOptions> {
     return { google: !!j.external?.google, azure: !!j.external?.azure, phone: j.external?.phone === true, saml: j.saml_enabled === true };
   } catch { return { google: false, azure: false, phone: false, saml: false }; }
 }
+/** What the access token says about this session: how it signed in (amr), and whether a second step was taken (aal). */
+async function claims(): Promise<{ amr?: unknown; aal?: unknown }> {
+  const t = (await getSession())?.access_token ?? "";
+  try { const part = t.split(".")[1] ?? ""; return JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(part.length / 4) * 4, "="))) as { amr?: unknown; aal?: unknown }; }
+  catch { return {}; }
+}
 /** How this session signed in (the access token's amr claim): "password", "otp", "oauth", "sso/saml", "totp"... */
 export async function sessionMethods(): Promise<string[]> {
-  const t = (await getSession())?.access_token ?? "";
-  try {
-    const part = t.split(".")[1] ?? "";
-    const c = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(part.length / 4) * 4, "="))) as { amr?: unknown };
-    return Array.isArray(c.amr) ? c.amr.map(x => (x && typeof x === "object" ? String((x as { method?: unknown }).method ?? "") : String(x))) : [];
-  } catch { return []; }
+  const { amr } = await claims();
+  return Array.isArray(amr) ? amr.map(x => (x && typeof x === "object" ? String((x as { method?: unknown }).method ?? "") : String(x))) : [];
 }
+/** Two-step sign-in is on and this session hasn't taken the second step, as far as this browser knows without asking. */
+export const secondStepDue = async (): Promise<boolean> => !!(await getSession())?.user.factors?.some(f => f.status === "verified") && (await claims()).aal !== "aal2";
 /** Whether this session meets the sign-in rule its email's domain sets (the database checks it on every request too). */
 export const meetsSso = (rule: { required: boolean; method?: string }, methods: string[]) =>
   !rule.required || (rule.method === "saml" ? methods.includes("sso/saml") : methods.includes("oauth"));
@@ -974,6 +978,8 @@ export const resumeFiling = (ws: string, filingId: string, resubmit = false, con
 /** The agency's confirmation number for a filing the business sent itself, added after "I've sent it". */
 export const addConfirmation = (ws: string, filingId: string, confirmation: string) =>
   fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "confirmation", confirmation: confirmation.trim() });
+/** "I'll send it now": a filing a specialist has and hasn't started on comes back to its owner, with the packet. */
+export const mineFiling = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "mine" });
 /** "Show Odelia how": the person files it in the live browser while the portal worker records the steps (teach mode). */
 export const teachFiling = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "teach" });
 /** The owner's answer about an agency site's "prove you're human" check: me (one tap), team, route (another way) or ask

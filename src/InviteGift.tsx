@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useApp } from "./ctx";
 import { B } from "./bi";
-import { Btn, Group } from "./Settings";
+import { Btn, Group } from "./setBits";
 import * as api from "./cloud/api";
 import * as pa from "./cloud/partnersApi";
 import { BUSINESS } from "./rewards";

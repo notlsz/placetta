@@ -31,10 +31,10 @@ export type Services = {
   formPdf?(file: string): Promise<Uint8Array | null>;
   /** An agency's own PDF of an official form by its link (src/live.ts get_official_form); government hosts only. */
   officialPdf?(url: string): Promise<Uint8Array | null>;
-  /** A form Placetta never mapped, worked out box by box (src/forms/newForm.ts) by the forms function: the boxes
-   *  fill_document listed, the labels read off the page, and the business's facts and filings. null when unreachable. */
-  formMap?: { get(fingerprint: string): Promise<Record<string, { c: string; p?: string; by?: unknown[] }> | null>; save(fingerprint: string, name: string, boxes: Record<string, { c: string; p?: string }>): Promise<void> };
-  newForm?(o: { spots: unknown[]; labels: Record<string, string>; heads: Record<string, string>; known?: Record<string, unknown>; facts: unknown[]; apps: unknown[]; lang: "en" | "zh" }): Promise<Record<string, unknown> | null>;
+  /** An agency's form Placetta has no box map for, by the forms function (../forms/room.ts): the labels an earlier copy
+   *  was read with, the form worked out from its template, and what a finished copy teaches. null when unreachable. */
+  formRoom?(action: "words" | "work_out" | "learn", o: Record<string, unknown>): Promise<Record<string, unknown> | null>;
+  licensePages?(file: string): Promise<PageShard | null>;
   /** Team review: the workspace's comments, for read_comments (src/live.ts AgentComment). */
   comments?(item?: { kind: "app" | "doc" | "job"; id: string }): Promise<{ id: string; item: { kind: "app" | "doc" | "job"; id: string }; by: string; hq: boolean; text: string; at: string; resolved: boolean }[]>;
   /** A Placetta specialist (src/escalate.ts, ask_specialist): opens a review for the team; when they answer by. */
@@ -236,6 +236,9 @@ export declare function instantLane(text: string, o?: { home?: string; today?: s
 export declare function templateLane(text: string, facts?: unknown[], today?: string): { text: { en: string; zh: string }; texts: { en: string; zh: string }[]; sources: unknown[] } | null;
 /** New hires with nobody asking (src/staffRoster.ts): the lists the weekly team read may fill, and the read onto them. */
 export declare function teamLists(w: Workspace): string[];
+/** The week's location read with nobody in the app (src/placesOnConnect.ts, item 113): onto the workspace, with the agent's
+ *  new timeline lines and one quiet Update, or none. */
+export declare function placesWeek(w: Workspace, places: unknown[], kinds: string[], at: string, closed?: unknown[]): { ws: Workspace; audit: { id: string; at: string; actor: string; action: { en: string; zh: string }; object: { en: string; zh: string }; detail?: { en: string; zh: string } }[]; update: { title: { en: string; zh: string }; body: { en: string; zh: string } } | null };
 export declare function teamOnto(w: Workspace, read: { source: string; people: { id: string; name: string; email?: string; jobs?: string[] }[]; books?: { name: string; email?: string; hired?: string }[] }): { ws: Workspace; changes: { app: string; added: string[]; reached: string[]; dated: string[]; undated: string[] }[]; update: { title: { en: string; zh: string }; body: { en: string; zh: string } } | null };
 /** Loads the open places database from the site (src/geo/gazetteer.ts); false when it can't be fetched in time. */
 export declare function preloadGazetteer(url?: string, ms?: number): Promise<boolean>;
@@ -256,3 +259,5 @@ export declare function renewalClaim(run: string, claims: Claim[], jobs: unknown
 export declare function resumedJob(claims: Claim[], run: string): string | null;
 export declare function earlierRuns(jobs: unknown, job: string | null, run: string): string[];
 export declare const RENEWAL_TRIES: number;
+/** One state's or country's licenses as its government lists them (src/licenses/pages.ts). */
+export type PageShard = { shard: string; read: string; base?: string; agencies: string[]; places: string[]; rows: [string, number, number, string, ...(string | undefined)[]][] };

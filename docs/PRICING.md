@@ -26,6 +26,11 @@ each number is in `docs/PRICING-RESEARCH.md`; how the team quotes it is in `docs
 | Plan preview | Free | Never |
 | Government, agency and notary fees | At cost, never marked up | Paid by the business to the agency, or passed through at cost |
 
+The pay page (/start) starts on Monthly since 2026-12-24: a stranger's first payment is $179, one month's, and Yearly stands
+beside it with the $360 a year it saves. Nothing in the list changed. Before, Yearly was chosen for them and the first
+number a stranger met was $1,788. One constant sets it (`FIRST` in scripts/seo/start-page.mjs); a link can still choose
+(`?billing=year`). To judge it: payments per visit to /start, and how many monthly stores take Yearly later.
+
 Paid customers only (the founder, 2026-12-04: "we only offer our service to paid customers"). Without the store plan
 (or a comp), a workspace has its plan preview and nothing else: no Odelia, no filings, no team work. The database
 refuses them (`plan_paid`, `ai_budget` with no allowance, `can_file_app`; migration 20261204150000_paid_only) and the
@@ -38,6 +43,55 @@ every store (it had been the 10+ chain plan only), so tracking moved from free i
 on her own are included in it. The plan preview stays the free entry point. The $299, $999 and $99 prices and
 government fees at cost are the founder's numbers, unchanged: each sits inside the range of the real alternatives
 (`docs/PRICING-RESEARCH.md`).
+
+### Sold on a page of its own (2026-12-23 and 24)
+
+One thing, one price, one button, no account. The catalog is `src/services/sell.ts`; the checkout, its emails and the
+team's steps are `supabase/functions/service`; each page's walk is `npm run test:renewal` or `npm run test:delaware`.
+
+| Page | Price | Taken | Open |
+| --- | --- | --- | --- |
+| `/fda-renewal`: an FDA food facility's renewal | $99 a facility, the published renewal | When ordered. Back in full if it can't be submitted before the FDA's deadline | Until noon Eastern on December 31, 2026; then the page leads to the next row |
+| `/fda-registration`: the same registration made new, for a new facility or one that expired | $149 a facility, the published new registration | When ordered. Back in full if the FDA doesn't confirm it | Always |
+| `/delaware`: a Delaware corporation's annual report, filled in on the state's site and signed and paid there by the buyer | $99, the published renewal | When ordered. Back in full if Delaware doesn't accept the amount we work out | Until noon Eastern on February 26, 2027 |
+
+A new registration on its own page is paid when it's ordered, where the app charges one on the agency's decision: WeChat
+Pay and Alipay can't hold a payment for later, and the refund leaves the buyer in the same place. Claude's call on
+2026-12-24, for the founder to confirm; the Terms don't mention pages of their own yet.
+
+### The sign by the register (2026-12-25)
+
+The sign by the register (placetta.com/door, 2026-12-25) has no price: any shop can print one, with no account. Its page is a file
+and the shop's details are in the code on the paper, so serving it costs nothing, and each one stands by a register with our address
+on it. In the app it comes with the store plan.
+
+### Universities (2026-12-25)
+
+25% off Placetta's published prices for any part of a university. 50% off for a university's entrepreneurship center,
+incubator or accelerator, and for every student team it sends. The founder asked for "discounted rate" and "heavily
+discounted" (Dec 25, 01:32); asked whether to print 25 and 50, he left it to us (18:39: "Idk do it like elon. Musk and
+peter thiel"). So the page prints one number each, nobody haggles, and one small market is won first.
+
+- It comes off Placetta's own fee. The half is for what a team files: licenses, renewals, the store plan. The quarter is for
+  those and for visas, where it is the rate nonprofits already get (`NGO_OFF`). Government, agency, notary and partner fees
+  stay at cost.
+- Nothing at the checkout gives it. A person confirms the university's address, puts the discount in writing before
+  anything is filed, and sends the invoice. The simple model still has no promotion codes.
+- What it leaves (est., docs/UNIT-ECONOMICS.md): at half price a license keeps about 68%, a complex one 37%, a renewal the
+  team does 36%, a store-month 94% (36% at the AI ceiling). At 25% off: 77%, 57%, 56% and 95%.
+- The two numbers are set in one place, `OFF` in scripts/seo/universities.mjs; `npm run test:seo` fails when the page,
+  `llms.txt` and this section differ. To judge it: requests from universities, and teams that pay, by the end of a term.
+
+## The next price: a new license is $199 from February 1, 2027
+
+The founder's decision of 2026-12-29. A new license stays $149 until then and is $199 from February 1, 2027, midnight Pacific. A workspace that first paid
+(`billing.first_paid_at`) before that keeps $149 for its new licenses. Complex licenses, renewals and the store plan don't change.
+
+- He asked for $199 as the old price, crossed out. This page has $299 from October 22 to 28 and $149 since, and no $199, so the site says it as what it is: the next
+  price, with its day (`NEXT_LICENSE`, src/pricing.ts). Never "was $199", in any market.
+- It is only true if it happens. **Must ship by January 31, 2027:** the $199 Stripe price and its lookup key beside the $149 one; `simpleQuote` and the outcome charge
+  choosing by `first_paid_at`; the website, the app and Odelia's words for new customers. The notice hides itself on the day either way.
+- The countdown counts to that moment and nothing else, and the day isn't moved.
 
 ## Outcome pricing (2026-10-28)
 
@@ -86,7 +140,8 @@ Grandfathering is unchanged: legacy workspaces keep their plans. A simple-model 
 - The database enforces it too: on the simple model a filing goes in only when its own charge is paid, authorized with a
   saved card (outcome pricing), or recorded as included at $0, or the workspace has 10 or more stores on the plan (`can_file_app`, policy "members request filings
   they can file").
-- No discounts and no promotion codes on the simple model.
+- No discounts and no promotion codes on the simple model. A university's discount is quoted in writing and invoiced by a
+  person ("Universities" above).
 - The open-by-date guarantee is not offered on the simple model (it refunded an opening fee, which no longer exists).
   No lapse guarantee is advertised. Customers who bought the guarantee keep it under their terms.
 

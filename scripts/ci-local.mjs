@@ -14,8 +14,10 @@
    Exits 1 when any fails. */
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { availableParallelism } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf("--" + k); return i < 0 ? "" : args[i + 1] ?? ""; };
@@ -45,8 +47,24 @@ const CMD = {
   // the security job's gitleaks step, over the commits about to be pushed (2026-12-17: a vendored folder went to main
   // unscanned and that job went red on a placeholder); skips itself where gitleaks isn't installed
   "secret scan (gitleaks)": ["bash", ["scripts/secret-scan-local.sh"]],
+  // the small checks CI's jobs call by their file, which the pattern above can't see: three seconds here, or an hour later there
+  "tools (node --test)": ["node", ["--test", "scripts/agent-ready.test.mjs", "scripts/soc2-evidence.test.mjs", "scripts/log-export.test.mjs", "scripts/access-review.test.mjs", "scripts/mint-role-key.test.mjs", "scripts/waiting.test.mjs", "scripts/schedule-age.test.mjs", "scripts/fit-pages.test.mjs"]],
+  "dependabot": ["node", ["scripts/check-dependabot.mjs"]],
+};
+// CI calls these by their file too, and a push doesn't run them: why, for each. `npm run test:lessons` holds this and the lists
+// above to ci.yml, so a new one is decided on, never missed
+const NOT_HERE = {
+  "scripts/pay-walk.mjs": "Postgres, Deno and a browser together",
+  "scripts/tenancy/run.ts": "Postgres and Deno together", "scripts/e2e/team.ts": "the same", "scripts/e2e/run.ts": "the same", "scripts/e2e/cpu.ts": "the same, and it holds nothing up in CI either",
+  "scripts/restore-selftest.sh": "a backup and its restore: by hand when a migration makes something outside the public schema",
 };
 for (const k of Object.keys(CMD)) if (!skip.has(k) && !only.size) tests.unshift(k);
+// CI's walk from every way in to the pay page, and a mistyped address on every form (scripts/buy-walk.mjs, in its "pay" job). It
+// needs a browser and no database, so a push that changes the website runs it here. 2026-12-25: /government asked for an office
+// before an address, everything here passed, and that walk said so in CI once the page was already live
+const WALK = "test:buy", SITE = /^(site\/|vercel\.json$|scripts\/(seo\/|build-guides|guides|buy-walk)|src\/(site|start|plan)\/|src\/(emailFix|pricing)\.ts$)/;
+const touches = () => { try { return execFileSync("git", ["diff", "--name-only", "origin/main"], { encoding: "utf8" }).split("\n").some(f => SITE.test(f)); } catch { return true; } };
+if (!skip.has(WALK) && (only.size ? only.has(WALK) : touches())) tests.push(WALK);
 // CI installs package-lock.json's packages; a machine that has others tests something CI doesn't run, and can stop before
 // what CI would find (2026-12-24: a package added that day was missing here, and its error hid a failing test behind it)
 const behind = Object.entries(JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url), "utf8")).packages).filter(([k, v]) => k.startsWith("node_modules/") && !v.link && !v.optional).flatMap(([k, v]) => {
@@ -54,6 +72,12 @@ const behind = Object.entries(JSON.parse(readFileSync(new URL("../package-lock.j
   return have === v.version ? [] : [`${k.slice(13)} ${have} (CI: ${v.version})`];
 });
 if (behind.length) console.log(`note ${behind.length} packages here aren't the ones CI installs, so a pass or a failure here may not be CI's: ${behind.slice(0, 8).join(", ")}. Fix: npm ci`);
+// and CI's browser is the filer's Playwright's. Another build, with other fonts, sets a line of text its own way (2026-12-26: words that
+// fitted their blank here were cut there, once the page was live)
+const buildOf = (...paths) => { for (const p of paths) try { return JSON.parse(readFileSync(p, "utf8")).browsers.find(b => b.name === "chromium-headless-shell").revision; } catch { /* not there */ } return ""; };
+const FILER = new URL("../worker/filer/node_modules/playwright-core/", import.meta.url), mine = process.env.PLAYWRIGHT ? dirname(process.env.PLAYWRIGHT) : "";
+const theirs = buildOf(new URL("browsers.json", FILER)), ours = mine ? buildOf(join(mine, "browsers.json"), join(mine, "../playwright-core/browsers.json"), join(mine, "node_modules/playwright-core/browsers.json")) : theirs;
+if (theirs && ours !== theirs) console.log(`note the browser here is build ${ours || "unknown"} and CI's is ${theirs}: what fits in one can be cut in the other. CI's own: PLAYWRIGHT_BROWSERS_PATH=<a folder> node worker/filer/node_modules/playwright-core/cli.js install chromium-headless-shell, then run this with that folder and PLAYWRIGHT=${fileURLToPath(FILER)}index.mjs`);
 const run = t => new Promise(res => {
   const t0 = Date.now();
   const p = t === DB ? spawn("bash", ["scripts/test-db-local.sh"], { stdio: ["ignore", "pipe", "pipe"] })
@@ -108,5 +132,6 @@ const queue = [...tests].filter(t => t !== FN);
 const WORKERS = Math.max(1, Math.min(4, availableParallelism()));
 await Promise.all(Array.from({ length: WORKERS }, async () => { for (let t; (t = queue.shift());) { const r = await run(t); if (r.code !== 0) failed.push(r); } }));
 for (const f of failed) console.log(`\n--- ${f.t}\n${f.out.split("\n").filter(l => /FAIL|Error|error|failed|^XX |too large|^\$ /.test(l)).slice(-15).join("\n")}`);
+if (!only.size) console.log(`\nonly CI runs: ${Object.entries(NOT_HERE).map(([f, why]) => `${f} (${why})`).join("; ")}`);
 console.log(`\n${tests.length - failed.length} of ${tests.length} suites passed${failed.length ? `; failed: ${failed.map(f => f.t).join(", ")}` : ""}`);
 process.exit(failed.length ? 1 : 0);

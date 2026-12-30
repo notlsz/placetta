@@ -1,0 +1,117 @@
+/* The letter: what /government, /universities, /nonprofits and /door ask of somebody, on one sheet of their own paper. The founder,
+   2026-12-26: "take inspiration from interactive fill in the blank children's books … as few items as possible … a neutral color
+   that doesnt seem unprofessional for governments", and that morning, of the open picture book it was first: "make each page more
+   professional not like a childrens toy". So the game stayed, one sentence with blanks, and the toy went: it is a letter now, with
+   the writer's name at its head and the day, and when it is sent it gets the stamp an office puts on what it has received. Used by
+   site/places.js (P.book) and src/door/maker.ts. */
+.bk{--ink:#141413;--ink2:#55534E;--ink3:#6B6963;--pen:#1B3FC4;--sheet:#FFFFFF;--desk:#EEECE6;--no:#B4412B;position:relative;display:block;color:var(--ink)}
+.bk :is(p,h2,h3,ul,ol,fieldset,legend,figure){margin:0;padding:0}
+.bk fieldset{min-width:0;border:0}
+/* the desk, the place on the left of it and the sheet on the right */
+.bk-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:26px;padding:28px 12px 12px;border-radius:24px;background:var(--desk)}
+.bk-p{position:relative;min-width:0}
+.bk-p1{display:flex;flex-direction:column;gap:10px;padding:0 10px}
+.bk-p2{padding:26px 20px 28px;border-radius:14px;background:var(--sheet);box-shadow:0 1px 2px rgba(20,24,36,.07),0 18px 44px -18px rgba(20,24,36,.24)}
+@media (min-width:640px){.bk-in{padding:40px 32px 32px}.bk-p1{padding:0}.bk-p2{padding:38px 40px 38px}}
+@media (min-width:960px){.bk-in{grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);gap:48px;padding:52px 52px 52px 48px;border-radius:28px}.bk-p2{padding:46px 52px 46px}}
+.gv .bk .bk-h,.bk .bk-h{font-family:var(--serif,Newsreader,Georgia,serif);font-size:clamp(28px,2.8vw,40px);font-weight:400;line-height:1.14;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+html[lang^="zh"] .gv .bk .bk-h,html[lang^="zh"] .bk .bk-h{font-size:clamp(25px,2.3vw,32px);font-weight:500;letter-spacing:0;line-height:1.36}
+@media (min-width:960px){.bk .bk-h span{display:block}}
+.bk-art{position:relative;margin:auto 0;width:100%}
+.bk-art .sc,.gv .bk-art .sc{width:100%;max-width:440px;margin:0 auto}
+@media (min-width:960px){.bk-art .sc,.gv .bk-art .sc{max-width:none;width:112%;margin-left:-6%}}
+/* the head of the sheet: whose paper it is, and the day */
+.bk-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
+.bk-top b{min-width:0;font-family:var(--serif,Newsreader,Georgia,serif);font-size:21px;font-weight:600;line-height:28px;letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere;transition:color .2s}
+.bk-top b.yet{color:#8B8880}
+.bk-top time{font:400 14px/22px var(--sans,Inter,system-ui,sans-serif);color:var(--ink3);white-space:nowrap}
+.gv .bk-dear,.bk-dear{margin:26px 0 6px!important;font-family:var(--serif,Newsreader,Georgia,serif);font-size:clamp(20px,1.7vw,23px);line-height:1.5;letter-spacing:-.005em;color:var(--ink)}
+/* the sentence: a line for each thing it says, and every blank runs to the margin, so nothing moves while it is filled in.
+   The room under a blank is for the words that say what goes in it; what comes before a blank sits right on top of it. */
+.bk-s{font-family:var(--serif,Newsreader,Georgia,serif);font-size:clamp(23px,2.05vw,29px);line-height:1.5;letter-spacing:-.01em;color:var(--ink)}
+html[lang^="zh"] .bk-s{font-size:clamp(21px,1.8vw,25px);letter-spacing:0;line-height:1.7}
+.bk-l{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.26em}
+html[lang^="zh"] .bk-l{column-gap:.14em}
+.bk-l>span{min-width:0}
+.bk-nb{display:flex;flex:1 1 auto;max-width:100%;align-items:baseline;margin-bottom:26px;white-space:nowrap}
+.bk-nb>span:first-child:not(.bk-b){flex:none;margin-right:.26em}
+html[lang^="zh"] .bk-nb>span:first-child:not(.bk-b){margin-right:.14em}
+.bk-b{position:relative;display:block;box-sizing:border-box;flex:1 1 auto;min-width:4.6em;margin-right:.06em;line-height:1.35}
+/* words too long for the room beside the sentence get the next line whole */
+.bk-nb.own{flex-basis:100%}
+/* what a blank has to have room for on its line, or it takes the next one to itself: an address, a name, a phone number, a choice's own words */
+.bk-nw .bk-b{min-width:8em}
+.bk-ns .bk-b{min-width:2.9em}
+.bk-nt .bk-b{min-width:6.6em}
+.bk-np .bk-b{min-width:0}
+/* the line of type a blank stands on, whatever size the words in it are */
+.bk-b::before{content:"x";visibility:hidden}
+.bk .bk-b input{position:absolute;inset:0;box-sizing:border-box;width:100%;min-width:0;height:100%;margin:0;padding:0 .22em;border:0;border-radius:6px 6px 0 0;background:#F4F6FD;box-shadow:inset 0 -1.5px 0 #9AA7DA;color:var(--pen);font:inherit;letter-spacing:inherit;line-height:1.35;text-align:left;outline:none;-webkit-appearance:none;appearance:none;transition:background-color .15s,box-shadow .15s}
+.bk .bk-b input::placeholder{color:#74716A;opacity:1}
+.bk .bk-b input:focus{background:#EAEEFC;box-shadow:inset 0 -2px 0 var(--pen)}
+.bk-b small{position:absolute;left:.02em;top:100%;margin-top:4px;font:400 12.5px/16px var(--sans,Inter,system-ui,sans-serif);letter-spacing:0;color:var(--ink3);white-space:nowrap}
+.bk-b.miss input,.bk-b.miss .bk-pick{background:#FCF1EE!important;box-shadow:inset 0 -2px 0 var(--no)!important}
+.bk-b.miss small{color:var(--no)}
+/* the blank a choice goes into */
+.bk-b-pick::before{content:none}
+.bk .bk-pick{position:relative;display:block;width:100%;min-height:1.35em;margin:0;padding:0 .22em;border:0;border-radius:6px 6px 0 0;background:#F4F6FD;box-shadow:inset 0 -1.5px 0 #9AA7DA;color:#74716A;font:inherit;line-height:inherit;letter-spacing:inherit;white-space:normal;text-align:left;cursor:pointer}
+.bk-b.on .bk-pick{color:var(--pen)}
+.bk-pick:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
+.bk-b.on small{visibility:hidden}
+.bk-b.miss small{visibility:visible}
+/* "Did you mean jane@gmail.com?" (src/site/email-check.ts), where the words under the blank were */
+.bk .em-fix{font-family:var(--sans,Inter,system-ui,sans-serif);letter-spacing:0;color:var(--ink2)}
+.bk .em-fix button{color:var(--pen)!important}
+/* the choices: two to a row on a phone, three on a computer, and none left alone beside a gap */
+.bk-tray{margin-top:12px!important;container-type:inline-size}
+.bk-tray legend{display:block;font:500 14.5px/22px var(--sans,Inter,system-ui,sans-serif);color:var(--ink2)}
+.bk-tray>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.bk-tray label:last-child:nth-child(odd){grid-column:1/-1}
+/* by the letter's own width, not the window's: at 1024 it is narrower than on a tablet */
+@container (min-width:372px){.bk-tray>div{grid-template-columns:repeat(3,minmax(0,1fr))}.bk-tray label:last-child:nth-child(odd){grid-column:auto}}
+.bk-tray label{position:relative;display:block;min-width:0;cursor:pointer}
+.bk-tray input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.bk-tray span{display:flex;align-items:center;gap:9px;height:100%;min-height:58px;box-sizing:border-box;padding:6px 12px 6px 8px;border-radius:13px;background:#F6F5F1;text-align:left;transition:background-color .15s,box-shadow .15s}
+.bk-tray img{flex:none;display:block;width:42px;height:42px}
+.bk-tray b{min-width:0;font:500 14.5px/19px var(--sans,Inter,system-ui,sans-serif);color:var(--ink);text-wrap:balance}
+.bk-tray b i{font-style:normal;white-space:nowrap}
+@container (max-width:420px){.bk-tray span{gap:8px;padding-right:7px}}
+@container (max-width:250px){.bk-tray span{gap:6px;padding:6px 5px 6px 6px}.bk-tray img{width:32px;height:32px}.bk-tray b{font-size:13.5px}}
+@media (hover:hover){.bk-tray label:hover span{background:#EFEDE7}}
+.bk-tray input:checked+span{background:#EEF1FD;box-shadow:inset 0 0 0 1.5px var(--pen)}
+.bk-tray input:checked+span b{color:var(--pen);font-weight:600}
+.bk-tray input:focus-visible+span{outline:2px solid var(--pen);outline-offset:2px}
+/* one more line, only when they have a question */
+.bk-more{display:block;margin-top:18px}
+.bk-more[hidden]{display:none}
+.bk-more span{font:500 14.5px/22px var(--sans,Inter,system-ui,sans-serif);color:var(--ink2)}
+.bk .bk-more textarea{display:block;box-sizing:border-box;width:100%;min-height:88px;margin-top:8px;padding:12px 14px;border:0;border-radius:12px;resize:vertical;outline:none;color:var(--pen);font:400 17px/26px var(--sans,Inter,system-ui,sans-serif);background:#F4F6FD;box-shadow:inset 0 0 0 1px #CBD3F0}
+.bk .bk-more textarea::placeholder{color:#74716A;opacity:1}
+.bk .bk-more textarea:focus{box-shadow:inset 0 0 0 2px var(--pen)}
+/* sending it */
+.bk-send{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:26px}
+.gv .bk .bk-send .gv-btn{height:54px;padding:0 34px;font-size:17px}
+.gv .bk .bk-st{font-size:15px;line-height:22px}
+.gv .bk .bk-note,.bk .bk-note{margin-top:16px;font-size:13.5px;line-height:20px;color:var(--ink3)}
+.bk-note a{color:var(--ink2);text-underline-offset:3px}
+/* sent: the letter stays on the desk as it was written, and is stamped */
+.bk.sent .bk-fill{display:none}
+.bk.sent .bk-b small{visibility:hidden}
+.bk.sent .bk-b input,.bk.sent .bk-pick{background:none;box-shadow:none;cursor:default;opacity:1}
+.bk-end{position:relative;display:grid;justify-items:start;gap:10px;margin-top:6px;outline:none}
+.bk-end[hidden]{display:none}
+.gv .bk-fin,.bk-fin{font-family:var(--serif,Newsreader,Georgia,serif);font-size:clamp(30px,2.8vw,40px);line-height:1.15;letter-spacing:-.02em;color:var(--ink)}
+html[lang^="zh"] .gv .bk-fin{letter-spacing:0;line-height:1.3}
+.gv .bk-then,.bk-then{max-width:25em;font-size:17px;line-height:27px;color:var(--ink2);overflow-wrap:anywhere}
+.bk-then b{font-weight:600;color:var(--pen)}
+.bk-again{margin:0;padding:0;min-height:44px;border:0;background:none;font:500 15px/22px var(--sans,Inter,system-ui,sans-serif);color:var(--ink2);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.gv .bk-seal,.bk-seal{display:grid;justify-items:center;gap:1px;margin:4px 0 14px!important;padding:9px 20px 10px!important;border:2.5px solid #1F4FA8;border-radius:7px;color:#1F4FA8;transform:rotate(-5deg);transform-origin:50% 50%}
+.bk-seal b{font:700 21px/26px var(--sans,Inter,system-ui,sans-serif);letter-spacing:.06em;text-transform:uppercase}
+.bk-seal time,.bk-seal span{font:600 13.5px/19px var(--sans,Inter,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+@media (min-width:640px){.gv .bk-seal,.bk-seal{position:absolute;right:0;top:-6px;margin:0!important}.gv .bk-then,.bk-then{max-width:20em}}
+@media (prefers-reduced-motion:no-preference){
+  .bk.sent .bk-seal{animation:bk-seal .34s cubic-bezier(.4,0,.2,1) both .12s}
+  .bk.sent .bk-fin,.bk.sent .bk-then,.bk.sent .bk-again{animation:bk-in .45s cubic-bezier(.2,.7,.2,1) both .34s}
+  @keyframes bk-seal{from{opacity:0;transform:rotate(-9deg) scale(1.7)}62%{opacity:1;transform:rotate(-4.4deg) scale(.96)}to{opacity:1;transform:rotate(-5deg)}}
+  @keyframes bk-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}

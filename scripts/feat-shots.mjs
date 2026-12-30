@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-/* The landing page's pictures of the product (site/img/feat/licenses-*.webp, report-*.webp): taken from the app
-   itself, so the picture is the product.
+/* The landing page's pictures of the product's first screen (site/img/feat/home-*.webp): taken from the app itself, so the
+   picture is the product. The list of licenses and the report beside it were pictures too, until Dec 27, 2026: now they are
+   alive (site/does.js), and the report's pages are the app's own (scripts/report-pages.mjs).
 
    Why (docs/LESSONS.md, 2026-12-17): the Licenses page was redrawn on Dec 16 and the landing page went on showing a
    picture of it from Dec 7. The founder looked at the landing page and saw the old one. A picture drawn by hand goes
@@ -25,14 +26,10 @@ import { extname, join, resolve } from "node:path";
 const ROOT = resolve(new URL("..", import.meta.url).pathname), OUT = join(ROOT, "site/img/feat"), LOG = join(ROOT, "scripts/feat-shots.json");
 /** What each picture is drawn from: when one of these changes, the picture is old. */
 export const SHOTS = {
-  // Home: the greeting and today's one task, then the two that follow it (home-next: the two cards alone, one above the other in one file, laid over the first)
-  home: ["src/pages.tsx", "src/home-simple.css"],
-  licenses: ["src/LicenseLedger.tsx", "src/ledger.css"],
-  report: ["src/LicenseReport.tsx", "src/report.css"],
-  // "The agency's own form, filled": the Application tab's sheet, each answer with where it came from
-  form: ["src/Drawer.tsx", "src/formsheet.css"],
+  // Home: the desk with today's one thing on it, then the two that follow (home-next: the same card twice, one above the other in one file, laid over the first)
+  home: ["src/Desk.tsx", "src/DeskThing.tsx", "src/desk.css", "src/obs.ts", "src/ob.css"],
 };
-export const FILES = k => (k === "home" ? ["home", "home-next"] : [k]).flatMap(n => ["en", "zh", "hant"].flatMap(l => [`${n}-${l}.webp`, `${n}-${l}-m.webp`]));
+export const FILES = k => [k, k + "-next"].flatMap(n => ["en", "zh", "hant"].flatMap(l => [`${n}-${l}.webp`, `${n}-${l}-m.webp`]));
 const stamp = files => createHash("sha256").update(files.map(f => readFileSync(join(ROOT, f), "utf8")).join("\n")).digest("hex").slice(0, 16);
 /** The landing page names each picture's own size, so nothing moves while it loads. The Chinese pages are built from it (npm run seo). */
 export function sizes() {
@@ -113,23 +110,26 @@ for (const lang of ["en", "zh", "hant"]) for (const [m, width, scale] of [["", 6
   };
   const settle = p => p.mouse.move(1, 1).then(() => p.waitForTimeout(700));
 
-  // Home: the greeting and the one task; then the next two cards of the same shape, alone
+  // Home: the desk with today's one thing on it, as one card; then the next two, the same card with another thing on it
   let [c, p] = await open(width);
-  await p.goto(url, { waitUntil: "networkidle" }); await p.waitForSelector(".page.home .dtn"); await p.waitForTimeout(1200);
-  await bare(p, ".page.home", ".page.home{background:transparent!important}.hm-bento{display:none!important}");
-  const plain = () => p.locator(".dtn").getAttribute("data-do-next").then(x => /^a:/.test(x || ""));   // an approval: a title, a line and its button, no count of steps
-  const next = async () => { await p.locator(".dtn-act .lnk.quiet").last().click(); await settle(p); };
-  // the tallest of the three sets the height of all three, so each covers the one before it
-  let tall = 0; const cards = [];
-  for (let k = 0; k < 5; k++) { if (await plain()) { cards.push(k); tall = Math.max(tall, Math.ceil((await p.locator(".dtn").boundingBox()).height)); } await next(); }
-  if (cards.length < 3) throw new Error(`home (${lang}${m}): only ${cards.length} plain cards in the sample`);
-  await p.addStyleTag({ content: `.page.home > .dtn{min-height:${tall}px!important;display:flex!important;flex-direction:column;justify-content:center}` });
-  const top = await p.locator(".hm-hi.part-hi").boundingBox(), end = await p.locator(".hm-after").boundingBox();
-  const clip = { x: 0, y: top.y - 12, width, height: end.y + end.height - top.y + 28 };
-  await settle(p); await take(p, "home", clip);   // five cards on, the first is back
-  await p.addStyleTag({ content: ".page.home *{visibility:hidden}.page.home > .dtn,.page.home > .dtn *{visibility:visible}" });
-  const two = [];
-  for (let k = 1; k < 5 && two.length < 2; k++) { await next(); if (cards.includes(k)) two.push((await shoot(p, clip)).toString("base64")); }
+  await p.goto(url, { waitUntil: "networkidle" }); await p.waitForSelector(".page.home .dk .dt"); await p.waitForTimeout(1200);
+  const edgeOf = m ? 14 : 20, tallOf = m ? 368 : 330;   // the whole message, on its phone
+  await p.addStyleTag({ content: `.page.home.desk-home{max-width:none!important;padding:0!important}.dk-shelf,.hm-now,.hm-start{display:none!important}
+.page.home .dk{box-sizing:border-box;width:auto!important;margin:${edgeOf}px ${edgeOf}px 44px!important;padding:${m ? "14px 16px 22px" : "18px 22px 26px"}!important;border-radius:24px;background:#FAFAF8;box-shadow:0 24px 54px -30px rgba(15,14,13,.5)}
+.page.home .dk-r{position:static!important;padding:0!important;background:none!important;box-shadow:none!important}.page.home .dk-r>.dt{height:${tallOf}px!important;min-height:0!important;max-height:none!important}.page.home .dk-ready{margin:0}` });
+  await bare(p, ".page.home .dk"); await settle(p);
+  // a message, papers and a website's lines: three things that look nothing alike. The tallest words set the height of all three
+  const kind = () => p.locator(".dk .dt > *").first().evaluate(e => (/dt-(text|papers|slip)/.exec(e.className) || [""])[0]);
+  const next = async () => { await p.locator(".dk-act .lnk.quiet").last().click(); await settle(p); };
+  let tall = 0; const cards = new Map();
+  for (let k = 0; k < 7; k++) { const x = await kind(); if (x && !cards.has(x)) { cards.set(x, k); tall = Math.max(tall, Math.ceil((await p.locator(".dk-l").boundingBox()).height)); } if (cards.size === 3) break; await next(); }
+  if (cards.size < 3 || cards.get("dt-text") !== 0) throw new Error(`home (${lang}${m}): the sample shows ${JSON.stringify([...cards])}`);
+  await p.addStyleTag({ content: `.page.home .dk-l{min-height:${tall}px!important}` }); await settle(p);
+  const box = await p.locator(".page.home .dk").boundingBox(), clip = { x: 0, y: box.y - edgeOf, width, height: box.height + edgeOf + (m ? 26 : 34) };
+  const at = new Map([[await kind(), await shoot(p, clip)]]);   // the third is on the desk now; the other two a few steps on
+  for (let k = 0; k < 14 && at.size < 3; k++) { await next(); const x = await kind(); if (x && !at.has(x) && cards.has(x)) at.set(x, await shoot(p, clip)); }
+  await take(p, "home", at.get("dt-text"));
+  const two = ["dt-papers", "dt-slip"].map(x => at.get(x).toString("base64"));
   // one file for both: the host counts files (docs/LESSONS.md, 2026-12-21)
   await take(p, "home-next", Buffer.from(await p.evaluate(async two => {
     const im = await Promise.all(two.map(async d => { const i = new Image(); i.src = "data:image/png;base64," + d; await i.decode(); return i; }));
@@ -137,33 +137,6 @@ for (const lang of ["en", "zh", "hant"]) for (const [m, width, scale] of [["", 6
     return c.toDataURL("image/png").split(",")[1];
   }, two), "base64"));
 
-  // the Licenses page: its first rows
-  await p.goto(url + "permits", { waitUntil: "networkidle" }); await p.waitForSelector(".page.permits .lg-row"); await p.waitForTimeout(700);
-  await bare(p, ".page.permits .lg-t"); await settle(p);
-  let r = await p.locator(".lg-t").boundingBox(); const edge = (width - r.width) / 2;
-  await take(p, "licenses", { x: r.x - edge, y: r.y - 24, width, height: 560 }, m ? [390, 450] : [380, 460]);
-
-  // the agency's form: the license whose Application tab has the most lines
-  await p.goto(url + "permits", { waitUntil: "networkidle" }); await p.waitForSelector(".page.permits .lg-row"); await p.waitForTimeout(600);
-  const rows = p.locator(".lg-open"), count = await rows.count();
-  for (let i = 0; i < count; i++) {
-    await rows.nth(i).click(); await p.waitForTimeout(600);
-    const tab = p.getByRole("tab", { name: /^(Application|申请|申請)/ }).first();
-    if (await tab.count()) { await tab.click(); await p.waitForTimeout(500); if (await p.locator(".paper dl > div").count() > 5) break; }
-    await p.keyboard.press("Escape"); await p.waitForTimeout(300);
-  }
-  await p.locator(".paper").first().evaluate(e => e.scrollIntoView({ block: "start" })); await bare(p, ".paper"); await settle(p);
-  r = await p.locator(".paper").first().boundingBox();
-  await take(p, "form", { x: r.x - (width - r.width) / 2, y: r.y - 24, width, height: 560 }, m ? [390, 450] : [380, 460]);
-  await c.close();
-
-  // the report: its cover
-  [c, p] = await open(m ? width : 760);
-  await p.goto(url + "permits", { waitUntil: "networkidle" }); await p.waitForSelector(".page.permits .lg-row"); await p.waitForTimeout(600);
-  await p.locator(".page.permits .pm-foot button").filter({ hasText: /License report|许可报告|許可報告/ }).click(); await p.waitForSelector(".lr-root .lr-row"); await p.waitForTimeout(600);
-  await bare(p, ".lr-paper"); await settle(p);
-  r = await p.locator(".lr-paper").boundingBox(); const W = m ? width : 760;
-  await take(p, "report", { x: r.x - (W - r.width) / 2, y: r.y - 20, width: W, height: 640 }, m ? [390, 450] : [505, 590]);
   await c.close();
 }
 await b.close(); if (server) server.close();

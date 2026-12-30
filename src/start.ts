@@ -9,7 +9,7 @@
    person writes it on the signed copy. Pure: each start returns the new workspace and the application to open. */
 import { B, same, type Bi } from "./bi";
 import { fmtDay } from "./time";
-import { addApp, audit, isBlank, uid } from "./core";
+import { addApp, audit, calledByLine, isBlank, uid } from "./core";
 import { formById, type OfficialForm } from "./forms/registry";
 import { I129_BY_HAND, I129_ID } from "./forms/visa";
 import { VISA_PORTAL_OF } from "./forms/visaPortals";
@@ -17,8 +17,10 @@ import { domainOf } from "./agentCore";
 import type { Application, CheckItem, Field, Status, Workspace } from "./model";
 import { carryForward, renewalName } from "./renewCarry";
 import { runway, type RunwayItem } from "./runway";
-import { VISA_COUNTRIES, VISIT_COUNTRIES, countryOf, handling, visaCountryName, visaRoutes, type Purpose, type VisaOption } from "./visas";
+import { VISA_COUNTRIES, VISIT_COUNTRIES, countryOf, handling, visaCountryName, visaRoutes, visitNeed, type Purpose, type VisaOption, type VisitNeed } from "./visas";
+import { visaFree } from "./visas/sell";
 import { FROM_SIGNUP, parseAddress, prefill, type Signup } from "./plan/prefill";
+import { personName } from "./personName";
 import { proofCurrent } from "./plan/ask";
 import { WORLD_COUNTRIES } from "./visas/countries";
 
@@ -76,6 +78,13 @@ export type VisaWhere = "abroad" | "inside";
 /** The routes for a country: to work (the default), or a short trip (Dec 3: travel visas too, founder's ask). */
 export function visaChoices(country: string, today: string, from?: string, purpose: Purpose = "work"): VisaOption[] {
   return visaRoutes({ to: country, from, today, purpose });
+}
+/** A trip on a known passport, answered before a route is offered (src/visas/need.ts, the same rule as /visas): what to
+ *  say first, the routes there is something to start for, and whether that answer is the whole of it (no visa needed, one
+ *  given at the border, a permit), so nothing is offered. */
+export function tripFor(country: string, from: string, today: string): { need: VisitNeed; routes: VisaOption[]; settled: boolean } {
+  const need = visitNeed(country, from, today), routes = need.named.filter(x => !visaFree({ id: x.route.id, name: [x.route.name.en] }));
+  return { need, routes, settled: !routes.length && !["need", "changed"].includes(need.answer.st ?? "") };
 }
 /** The countries the "Get a visa" sheet offers: the business's own first, then every country with a current route for
  *  that purpose (2026-12-04: the list was kept for work only, so 65 countries with a travel route couldn't be picked). */
@@ -152,15 +161,29 @@ function i129Fields(w: Workspace, form: OfficialForm, routeId: string, where: Vi
 /** An online visa application's lines (src/forms/visaPortals.ts): the passport number is written by the applicant on the
  *  portal's own page, and the name told in chat goes in as given. */
 function portalFields(form: OfficialForm, who: string, visit: boolean, from?: string): Field[] {
-  const told = B("You told me", "您告诉我的"), parts = who.split(/\s+/).filter(Boolean);
+  const told = B("You told me", "您告诉我的"), { given, family } = personName(who);
   return form.fields.map(f => {
     if (f.id === "vp_nationality" && from) return { id: f.id, label: f.label, value: visaCountryName(from).en.replace(/^the /, ""), from: FROM_PICK, confirm: true };
     if (f.id === "vp_passport") return { id: f.id, label: f.label, value: "By hand", from: B("The applicant writes it on the portal", "由申请人在官方网站上填写") };
-    if (f.id === "vp_given" && parts.length > 1) return { id: f.id, label: f.label, value: parts.slice(0, -1).join(" "), from: told, confirm: true };
-    if (f.id === "vp_surname" && parts.length) return { id: f.id, label: f.label, value: parts[parts.length - 1], from: told, confirm: true };
+    if (f.id === "vp_given" && given) return { id: f.id, label: f.label, value: given, from: told, confirm: true };
+    if (f.id === "vp_surname" && family) return { id: f.id, label: f.label, value: family, from: told, confirm: true };
     if (f.id === "vp_purpose" && !visit) return { id: f.id, label: f.label, value: "Business", from: B("A work trip", "因公出行"), confirm: true };
     return { id: f.id, label: f.label, value: "" };
   });
+}
+
+/** A visa case as a person would call it. A class that is only a name takes the word ("H-1B visa, United States"); a
+ *  document that says what it is keeps its own ("Employment Pass, Singapore"; "Electronic visa, Antigua and Barbuda").
+ *  Until 2026-12-27 every one had "visa" put after it, and a list read "Visa (electronic) visa" (docs/LESSONS.md).
+ *  Chinese has the document's full name, which says 签证, 许可 or 准证 as each one is, after its country. */
+const SAYS_ITSELF = /\b(e-?visas?|visas?|visa-free|permits?|pass|cards?|residen(?:ts?|ce)|authori[sz]ation|permission|scheme|policy|stay|status|e?TAs?|entry|exemption|waiver|certificate|letter|registration)\b/i;
+export function visaCaseName(v: { short: string; name: Bi }, place: Bi, who = ""): Bi {
+  const at = place.en.replace(/^the /i, ""), gap = (l: string, r: string) => l + (/^[A-Za-z0-9]/.test(r) || /[A-Za-z0-9]$/.test(l) ? " " : "") + r;
+  // "Schengen visa (Germany), Germany": the country once
+  const short = v.short.replace(new RegExp(`\\s*\\((?:the )?${at.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)$`, "i"), "");
+  const en = SAYS_ITSELF.test(short) ? short : `${short} visa`, zh = v.name.zh;
+  if (who) return B(`${en} for ${who}`, gap(`${who} 的`, zh));
+  return B(short.toLowerCase().includes(at.toLowerCase()) ? en : `${en}, ${at}`, zh.includes(place.zh) ? zh : gap(place.zh, zh));
 }
 
 export function startVisa(w: Workspace, o: { country: string; route: string; where?: VisaWhere; today: string; who?: string; purpose?: Purpose; from?: string }): Started | null {
@@ -187,7 +210,7 @@ export function startVisa(w: Workspace, o: { country: string; route: string; whe
     : [B("The person's passport biographic page", "此人的护照资料页"), B("The job offer or employment agreement", "录用通知或雇佣协议")]);
   const checklist: CheckItem[] = docs.map((d, k) => ({ id: "c" + k, label: d, state: /supplement/i.test(d.en) ? "auto" as const : "missing" as const }));
   const id = freshId(w, "x-visa-" + v.id);
-  const name: Bi = who ? B(`${v.short} for ${who}`, `${who} 的 ${v.short}`) : B(`${v.short} visa, ${place.en.replace(/^the /, "")}`, `${place.zh} ${v.short} 签证`);
+  const name = visaCaseName(v, place, who);
   const app: Application = {
     id, name, agency: v.agency, level: "federal", status: statusOf(fields, checklist),
     next: h.by === "partner" ? B("A licensed immigration firm advises and files there; I prepare the packet for it.", "当地须由持牌移民机构提供咨询并递交；我为其准备材料。")
@@ -221,7 +244,8 @@ export function markGuess(w: Workspace): string {
   const legal = (fact(/^legal name$|^entity name$/i) || w.entities?.[0]?.name || "").replace(/[,\s]+(l\.?l\.?c\.?|inc\.?|incorporated|corp\.?|corporation|co\.?|ltd\.?|limited|l\.?p\.?|llp)\s*$/i, "").trim();
   if (legal) return legal;
   const biz = w.business.en.trim(), what = (w.meta?.what ?? w.firstPlan?.what ?? "").trim().toLowerCase();
-  const described = (!!what && biz.toLowerCase().startsWith(what)) || /\b(restaurant|shop|store|cafe|café|bakery|salon|bar|studio|clinic|market|truck|business|company)(?![\p{L}\p{N}_]).* in [A-Z]/u.test(biz);
+  // whatever the kind ("Axe throwing in Boise", 尔湾火锅店): the line they typed is still what the workspace is called
+  const described = calledByLine(w) || (!!what && biz.toLowerCase().startsWith(what)) || /\S\s+in\s+\p{Lu}[\p{L}.' -]*(?:,\s*\p{L}+)?$/u.test(biz);
   return described ? "" : biz;
 }
 
@@ -315,7 +339,7 @@ function signupOf(w: Workspace, today: string): Signup {
   const owner = w.facts.find(f => /^owner|responsible|^contact name/i.test(f.label.en) && !isBlank(f.value.en) && !/^you\b/i.test(f.value.en) && !/•/.test(f.value.en));
   return {
     what: fact(w, /what you sell|activity|business type|products/i)?.value.en ?? "", where: m ? `${m[1]}, ${m[2]}` : "",
-    legal: named(w, LEGAL_NAME)?.value.en, owner: owner?.value.en, address: address || undefined, brand: w.business?.en, today,
+    legal: named(w, LEGAL_NAME)?.value.en, owner: owner?.value.en, address: address || undefined, brand: w.business?.en, today, formedIn: w.facts.find(f => f.id === "f-formed-in")?.value.en,
   };
 }
 
@@ -342,8 +366,8 @@ export function startItin(w: Workspace, o: { who?: string; renew?: boolean }, to
   const fields = blankLines(form);
   const put = (id: string, value: string, from: Bi, confirm = false) => { const f = fields.find(x => x.id === id); if (f && value) Object.assign(f, { value, from, ...(confirm ? { confirm } : {}) }); };
   put("app_type", o.renew ? "Renew an existing ITIN" : "Apply for a new ITIN", FROM_PICK);
-  const parts = /^[A-Za-z][A-Za-z.'-]*( [A-Za-z][A-Za-z.'-]*)+$/.test(who) ? who.split(" ") : [];
-  if (parts.length) { put("first_name", parts[0], told, true); put("last_name", parts[parts.length - 1], told, true); if (parts.length > 2) put("middle_name", parts.slice(1, -1).join(" "), told, true); }
+  const parts = /^[A-Za-z][A-Za-z.'-]*( [A-Za-z][A-Za-z.'-]*)+$/.test(who) ? personName(who) : null, firsts = parts?.given.split(" ") ?? [];
+  if (parts?.given) { put("first_name", firsts[0], told, true); put("last_name", parts.family, told, true); if (firsts.length > 1) put("middle_name", firsts.slice(1).join(" "), told, true); }
   put("id_number", HAND, FROM_SIGNER);
   if (o.renew) { put("prev_itin", "Yes", FROM_PICK); put("prev_number", HAND, FROM_SIGNER); }
   const checklist: CheckItem[] = [

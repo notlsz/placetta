@@ -14,9 +14,12 @@ import { simpPlace } from "./zhFold";
 import { COUNTRIES } from "./forms/world-forms";
 import { isCountryName, countryInOtherWords } from "./geo/allCountries";
 import { farPlace } from "./plan/line";
+import { eastParts } from "./geo/eastLine";
 import type { Approval, Store, Workspace } from "./model";
 import { HOURS_LINE, MORE_THAN_PLACE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, notStoreHoursLine, notStorePhoneLine, keptKey, awayKey, awayLines, samePhone, samePlace, storeLine, tradeName } from "./connectorFacts";
 import { premisesValue } from "./premisesLine";
+import { addressAs } from "./addressAsked";
+import { worldContactWhat, worldNotStore, worldOut } from "./contactWords";
 
 export type ContactWhat = "phone" | "hours";
 export type ContactLine = { application: string; name: Bi; line: string };
@@ -133,14 +136,16 @@ const foldLabel = (l: string) => simpPlace(l).replace(/电話/g, "电话").repla
 
 /** Which of a store's two lines a business fact names (docs/AUTONOMY.md item 81, 2026-12-20): "Phone", "Business
  *  phone", "Telephone", "电话" the store's phone; "Hours", "Business hours", "Opening hours", "营业时间" its hours. Null
- *  for anything else, an owner's cell, a fax or staff hours among them, the same exclusions the forms' lines use. A
+ *  for anything else, an owner's cell, a fax or staff hours among them, the same exclusions the forms' lines use. In
+ *  the other languages Placetta speaks too, by src/contactWords.ts: "Teléfono", "전화번호", "Öffnungszeiten". A
  *  label can still name whose it is ("Flushing phone", "Landlord phone"): factStores reads that. */
 export function factContactWhat(label: string): ContactWhat | null {
   const l = foldLabel(String(label ?? "")).trim();
-  if (!l || l.length > 60) return null;
+  if (!l || l.length > 60 || worldNotStore(l)) return null;
   if (PHONE_LINE.test(l) && !NOT_STORE_PHONE.test(l) && !/\b(number of|carrier|plan|bill)\b/i.test(l)) return "phone";
   if ((HOURS_LINE.test(l) || /\b(hours|opening times?)\b|营业时间/i.test(l)) && !NOT_STORE_HOURS.test(l) && !/\b(number|total)\b/i.test(l)) return "hours";
-  return null;
+  // the other languages Placetta speaks: "Teléfono", "전화번호", "Öffnungszeiten" (item 104, src/contactWords.ts)
+  return NOT_STORE_PHONE.test(l) || NOT_STORE_HOURS.test(l) ? null : worldContactWhat(String(label ?? ""));
 }
 
 /** The words a label uses for any store's phone or hours, which say nothing about whose it is. */
@@ -153,10 +158,12 @@ const wordsOf = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300
  *  "business hours". names: true, it says whose, and `stores` are the ones whose name or address holds every word of
  *  it: "Flushing phone" the Flushing store's, "Landlord phone" or "Sign contractor telephone" nobody's here, so a number
  *  that belongs to someone else never lands on a store. A store is also named by a place its address is in and doesn't
- *  spell (item 91): "Queens phone" or 法拉盛电话 for a store recorded as "Flushing, NY 11354"; two there, both fit. */
+ *  spell (item 91): "Queens phone" or 法拉盛电话 for a store recorded as "Flushing, NY 11354"; two there, both fit. In
+ *  the other languages Placetta speaks too (item 104): "Teléfono de Queens", "Queens 전화번호". */
 export function factStores(w: Workspace, label: string): { names: boolean; stores: Store[] } {
   const zhOf = (t: string) => t.replace(PLAIN_ZH, " ").match(/[\u3400-\u9fff]+/g) ?? [], enOf = (t: string) => wordsOf(t).filter(x => !PLAIN.has(x));
-  const said = foldLabel(label), zh = zhOf(said), words = enOf(said);
+  // "Teléfono de Queens", "Queens 전화": the other languages' words for a phone or hours say no more than "phone" (item 104)
+  const said = foldLabel(worldOut(label)), zh = zhOf(said), words = enOf(said);
   // "Main phone" is the business's own; "Main St phone" a street's
   if (!zh.length && (!words.length || (words.length === 1 && words[0] === "main"))) return { names: false, stores: [] };
   const holds = (text: string, rest = said) => { const on = new Set(wordsOf(text)), t = simpPlace(text); return enOf(rest).every(x => on.has(x)) && zhOf(rest).every(x => x.length > 1 && t.includes(x)); };
@@ -271,13 +278,16 @@ function addressCarry(w: Workspace, s: Store, v: string, from: Bi, skip: (a: Wor
       if (!premisesLine(f)) return f;
       // the old address: the record's own words, whoever wrote them, or the same place as Placetta filled it (from Stores
       // or the app); a line that names another place, or already says the new one, is left alone
-      const held1 = !!f.value.trim() && addrKey(f.value) !== addrKey(v) && (addrKey(f.value) === addrKey(old) || (samePlace(f.value, old) && ours.has(f.from?.en ?? "")));
+      // the new address with every part the line names (item 112); where it lacks one, an empty line stays empty and the
+      // old address comes off, for a person to write
+      const asked = addressAs(f.label.en, v), oldAsked = addressAs(f.label.en, old);
+      const held1 = !!f.value.trim() && addrKey(f.value) !== addrKey(asked ?? v) && (addrKey(f.value) === addrKey(old) || (!!oldAsked && addrKey(f.value) === addrKey(oldAsked)) || (samePlace(f.value, old) && ours.has(f.from?.en ?? "")));
       const empty = !f.value.trim();
-      if (!held1 && !empty) return f;
+      if ((!held1 && !empty) || (empty && !asked)) return f;
       changed = true;
       lines.push(line(a, f.label.en));
       const { quote: _q, from: _f, ...bare } = f;
-      return { ...bare, value: v, from };
+      return asked ? { ...bare, value: asked, from } : { ...bare, value: "" };
     });
     return changed ? { ...a, fields } : a;
   });
@@ -316,7 +326,7 @@ export function lineAnswer(w: Workspace, appId: string, fieldId: string, choice:
   const fields = a.fields.map(f => {
     if (!storeLine(f) || addrKey(f.value) !== addrKey(l.says) || (MORE_THAN_PLACE(f.label.en) && (f.id !== fieldId || !l.as))) return f;
     const { quote: _q, confirm: _c, ...bare } = f;
-    return { ...bare, value: MORE_THAN_PLACE(f.label.en) ? l.as! : l.store.address, from: B("From Stores", "来自门店") };
+    return { ...bare, value: MORE_THAN_PLACE(f.label.en) ? l.as! : addressAs(f.label.en, l.store.address) ?? l.store.address, from: B("From Stores", "来自门店") };
   });
   const now = l.as ?? l.store.address;
   return { ws: audit("you", B("Changed the address on the form", "修改表格上的地址"), a.name, B(`${now} (was ${l.says})`, `${now}（原为 ${l.says}）`))({ ...w, apps: w.apps.map(x => (x.id === appId ? { ...x, fields } : x)) }), ok: true };
@@ -343,8 +353,11 @@ const unPost = (x: string) => x.replace(/^〒?\s*\d[\d-]{2,}\s+/, "").replace(/\
  *  United States, a country with no city, or a country update_store can't move a store to. named: the country is written,
  *  not only implied by the city. */
 function farRead(t: string): FarAddress | null {
-  const parts = String(t ?? "").normalize("NFKC").replace(/\s*\([^)]*\)\s*$/, "").split(/[,，]/).map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
-  if (!parts.length || usRead(parts.join(", "))) return null;
+  const raw = String(t ?? "").normalize("NFKC").replace(/\s*\([^)]*\)\s*$/, "").split(/[,，]/).map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (!raw.length || usRead(raw.join(", "))) return null;
+  // a line in its own script, largest place first ("東京都渋谷区道玄坂2-1-1", item 107): read in the order below, the street
+  // written back in the line's own order, and the line kept as typed
+  const east = eastParts(raw), parts = east?.parts ?? raw;
   const last = parts[parts.length - 1], named = isCountryName(unPost(last)) || !!countryInOtherWords(unPost(last));
   for (let k = 1; k <= Math.min(3, parts.length); k++) {
     const place = parts.slice(-k).map(unPost).filter(Boolean);
@@ -355,12 +368,18 @@ function farRead(t: string): FarAddress | null {
     const c = COUNTRIES.find(x => x.en.toLowerCase() === land.toLowerCase()) ?? COUNTRIES.find(x => x.names.test(land));
     if (!c || c.code === "US") return null;
     // the whole address as written, postal code and province kept, ending in the country's English name as a store's does
+    if (east) {
+      const before = parts.slice(0, -k), head = before.slice(0, east.at), tail = before.slice(east.at).map((x, j) => (j ? x.replace(/\s+\d[\d-]{2,}$/, "") : x)).reverse().join(east.east.sep);
+      const typed = [...raw.slice(0, east.index), `${east.east.post ? `${east.east.post} ` : ""}${east.east.line}`, ...raw.slice(east.index + 1)];
+      const lastRaw = typed[typed.length - 1], landOnly = typed.length > 1 && (isCountryName(unPost(lastRaw)) || !!countryInOtherWords(unPost(lastRaw)));
+      return { street: [...head, tail].filter(Boolean).join(", "), city: far.city, country: { en: c.en, zh: c.zh }, code: c.code, named, whole: [...(landOnly ? typed.slice(0, -1) : typed), c.en].join(", ") };
+    }
     return { street: parts.slice(0, -k).join(", "), city: far.city, country: { en: c.en, zh: c.zh }, code: c.code, named, whole: [...(named ? parts.slice(0, -1) : parts), c.en].join(", ") };
   }
   return null;
 }
 /** A street abroad as words to compare, any spelling of its numbers and marks aside. */
-const farWords = (s: string) => new Set(String(s ?? "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean));
+const farWords = (s: string) => { const raw = String(s ?? "").normalize("NFKC").split(/[,，]/).map(x => x.trim()).filter(Boolean); return new Set((eastParts(raw)?.parts ?? raw).join(" ").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean)); };
 
 export type AddressFact = { kind: "none" | "other" | "same" | "fix" | "move" | "clash"; store?: Store; value: string; to?: UsAddress; abroad?: { street: string; city: string; country: { en: string; zh: string } } };
 /** What an address remembered as a fact ("our address is ...") means for a store (docs/AUTONOMY.md item 86, 2026-12-21).
@@ -426,7 +445,11 @@ export function updateAddress(w: Workspace, storeId: string, address: string, ci
   const s = (w.stores ?? []).find(x => x.id === storeId), street = String(address ?? "").trim();
   // abroad (item 94): the street, city and country as one line; a fuller street there is a fix too, and the same one nothing
   if (s && street && city && country && !state) {
-    const f = addressFact(w, "Address", COUNTRIES.find(c => c.en === country)?.names.test(street.split(/[,，]/).pop() ?? "") ? street : `${street}, ${city}, ${country}`, storeId);
+    // a street that already names its city after the first part ("1 Rue de Rivoli, 75001 Paris", "100 Queen St W, Toronto,
+    // ON M5H 2N2") takes only the country, so the city, its province and postal code aren't written twice (item 108)
+    const bits = street.split(/[,，]/).map(x => x.trim()), tail = bits[bits.length - 1];
+    const line = COUNTRIES.find(c => c.en === country)?.names.test(tail) ? street : bits.slice(1).some(b => unPost(b).toLowerCase() === city.toLowerCase()) ? `${street}, ${country}` : `${street}, ${city}, ${country}`;
+    const f = addressFact(w, "Address", line, storeId);
     return f.abroad ? f : null;
   }
   if (!s || !street || !city || !state) return null;

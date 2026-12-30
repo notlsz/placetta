@@ -75,6 +75,12 @@ export const BEACHHEAD: OfficialForm[] = [
     agency: B("Georgia Department of Revenue, Alcohol and Tobacco Division", "佐治亚州税务局酒类与烟草处"), level: "state", where: "GA", segments: [R, T], needs: { alcohol: true }, method: "online", order: 71,
     how: B("Filed online in the Georgia Tax Center; the city or county licenses the place first and sets its own requirements.", "通过佐治亚税务中心在线申请；须先取得所在市或县的执照，并满足其要求。"),
     url: "https://gtc.dor.ga.gov", info: "https://dor.georgia.gov/alcohol/apply-license-sell-alcohol", fee: null,
+    // the Department's "Renew an Alcohol License" page (read 2026-12-27 with curl): one season for every license, from
+    // the first business day of September through December 31, whenever the license was issued. The page adds "Renew
+    // before November 1 to ensure you receive your license before January 1st of the following year", and its retail
+    // steps and renewal delays pages state no other day
+    renews: B("Every year by December 31.", "每年 12 月 31 日前。"),
+    renewsProof: { quote: "The alcohol renewal season begins the first business day of September thru December 31st of each year.", read: "https://dor.georgia.gov/alcohol/renew-alcohol-license", checked: "2026-12-27" },
     proof: P("Applicants must file and complete the appropriate license online using the Georgia Tax Center (GTC).", "https://dor.georgia.gov/alcohol/apply-license-sell-alcohol") }),
   f({ id: "gw-plan-review", form: "Food Service Plan Review", title: B("Food service plan review", "餐饮服务图纸审查"),
     agency: B("Gwinnett County Environmental Health (GNR Public Health)", "格威内特县环境卫生处（GNR 公共卫生）"), level: "county", where: "GWIN", segments: [R, T], needs: { food: true, buildout: true }, method: "in_person", order: 60,
@@ -101,6 +107,10 @@ export const BEACHHEAD: OfficialForm[] = [
     how: B("A restaurant serving beer and wine applies for the BG permit; spirits take a Mixed Beverage permit. The application goes with the Required Certifications form signed by the city and county officials.", "供应啤酒和葡萄酒的餐厅申请 BG 许可证；供应烈酒须申请混合饮料许可证。申请须附市、县官员签署的必要认证表。"),
     url: "https://www.tabc.texas.gov/static/sites/default/files/2021-08/required-certifications-form-l-cert.pdf", info: "https://www.tabc.texas.gov/static/sites/default/files/2021-08/wine-and-malt-beverage-retailers-permit-bg-on-premise-lc.pdf",
     fee: null, proof: P("You are authorized to sell wine and malt beverages at your bar or restaurant.", "https://www.tabc.texas.gov/static/sites/default/files/2021-08/wine-and-malt-beverage-retailers-permit-bg-on-premise-lc.pdf"),
+    // TABC's own sheet for the BG permit, under "License Renewal" (read 2026-12-30 with curl; the page's "its" is the page's):
+    // two years from the day of issue, renewal open from 30 days before it expires, and TABC sends a notice
+    renews: B("Every two years.", "每两年一次。"),
+    renewsProof: { quote: "Your license is valid for two years from the date its issued.", read: "https://www.tabc.texas.gov/static/sites/default/files/2021-08/wine-and-malt-beverage-retailers-permit-bg-on-premise-lc.pdf", checked: "2026-12-30" },
     plain: B("The state permit to serve beer and wine in Texas.", "在德州供应啤酒和葡萄酒的州许可证。") }),
   f({ id: "sl-plan-review", form: "Food establishment plan review (Citizen Self-Service portal)", title: B("Food establishment plan review", "食品经营场所图纸审查"),
     agency: B("City of Sugar Land Permits Office", "糖城许可办公室"), level: "city", where: "SUG", segments: [R, T], needs: { food: true, buildout: true }, method: "portal", order: 60,
@@ -150,6 +160,14 @@ export const BEACHHEAD: OfficialForm[] = [
     agency: B("Florida Department of Business and Professional Regulation, Division of Alcoholic Beverages and Tobacco", "佛罗里达州商业与职业监管局酒类与烟草处"), level: "state", where: "FL", segments: [R, T], needs: { alcohol: true }, method: "online", order: 71,
     how: B("Apply to the Division for the license that fits what you sell: beer and wine on premises, or a quota or special restaurant license for spirits.", "按销售内容向该处申请相应执照：堂饮啤酒和葡萄酒，或供应烈酒所需的配额执照或特别餐厅执照。"),
     url: "https://www2.myfloridalicense.com/alcoholic-beverages-and-tobacco/", info: "https://www2.myfloridalicense.com/alcoholic-beverages-and-tobacco/", fee: null,
+    // Florida Statutes § 561.26(1), on the Legislature's own site (read 2026-12-29 with curl): only annual licenses, renewed
+    // on a schedule the Division sets, "which may provide for a semiannual schedule based on a division of the state into two
+    // geographic regions". The Division's two renewal notices (ABT-Group1-Renewal.pdf, ABT-Group-2-Renewal.pdf on its site)
+    // give September 30 for one group of licenses and March 31 for the other, and no page read says which county is in
+    // which, so no date is read from this line and Odelia asks for the one printed on the license. § 561.27(2): late pays
+    // $5 a month or 5% of the fee, whichever is more, and a license not renewed within 60 days is canceled
+    renews: B("Every year, by the date printed on the license.", "每年续期，日期以执照所印为准。"),
+    renewsProof: { quote: "Licenses shall be renewed annually, and the division shall adopt an appropriate rule establishing the schedule for license renewals", read: "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0500-0599/0561/Sections/0561.26.html", checked: "2026-12-29" },
     proof: P("issues licenses or permits that are required for any business or person to manufacture, import, export, store, distribute or sell alcoholic beverages", "https://www2.myfloridalicense.com/alcoholic-beverages-and-tobacco/") }),
 
   /* ------------------------------------------------ Virginia, Hawaii, Utah ------------------------------------------------ */
@@ -208,7 +226,7 @@ export const BEACHHEAD: OfficialForm[] = [
     how: B("Email the Building Division the permit application and plans; a restaurant includes plans approved by San Mateo County Health. Permits must be obtained within 180 days of applying.", "将许可申请表和图纸通过电子邮件发给建筑处；餐厅须附圣马特奥县卫生部门批准的图纸。须在申请后 180 天内领取许可。"),
     url: "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement", info: "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement", fee: null,
     after: [{ form: "smc-plan-check", label: B("County-approved plans", "县政府批准的图纸") }],
-    proof: P("Restaurant applications require a set of plans reviewed and approved by the San Mateo County Health Department.", "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement") }),
+    proof: P("Restaurant applications require a set of plans reviewed and approved by the San Mateo County Health Department", "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement") }),
   /* ------------------------------------------------ California: who serves alcohol (read 2026-12-06) ------------------------------------------------ */
   // the founder's list of what employees need (Dec 6): beside the food handler card, every alcohol server and manager
   f({ id: "ca-abc-rbs", form: "RBS Portal registration, approved training and the RBS exam", title: B("Alcohol server training (RBS certification)", "酒类服务培训（RBS 认证）"),
@@ -308,7 +326,15 @@ export const BEACHHEAD: OfficialForm[] = [
     how: B("Register with the State of Nevada first, then apply online; conditional licenses need their inspections approved within 60 days.", "先在内华达州登记，再在线申请；有条件执照须在 60 天内通过检查。"),
     url: "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license", info: "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license", fee: null,
     after: [{ form: "nv-silverflume", label: B("State business license", "州营业执照") }],
-    proof: P("register your business with the State of Nevada prior to applying for a Henderson business license.", "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license") }),
+    // Business Licensing's FAQs, "Business License: How long is a license good for?" (read 2026-12-25 with WebFetch, which
+    // gave its stored copy; the city's site answers curl 403): six months, renewed semiannually; gaming licences three
+    // months. A payment not in the office by the due date pays 10%, with no grace period. No page says which day the six
+    // months end, so no date is read from this line and Odelia asks for the one printed on the license
+    renews: B("Every six months, by the date printed on the license.", "每六个月续期，日期以执照所印为准。"),
+    renewsProof: { quote: "All licenses issued by City of Henderson, except for gaming business licenses, are valid for six months", read: "https://www.cityofhenderson.com/government/departments/business-licensing/faqs", checked: "2026-12-25" },
+    // the Apply page's sentence as it stands on 2026-12-26 ("If you have not registered your business with the State
+    // of Nevada prior to applying for a Henderson business license, ..."); the row quoted "register ... license." before
+    proof: P("registered your business with the State of Nevada prior to applying for a Henderson business license", "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license") }),
   f({ id: "bel-license", form: "Bellevue business license (FileLocal)", title: B("City of Bellevue business license", "贝尔维尤市营业执照"),
     agency: B("City of Bellevue Finance, Tax Division", "贝尔维尤市财政局税务处"), level: "city", where: "BEL", segments: ALL, method: "online", order: 55,
     how: B("Needed once Bellevue gross receipts reach $4,000 a year (or for a regulated activity), after the Washington business license; apply through FileLocal. It doesn't expire, but tax returns are due on the assigned schedule.", "在贝尔维尤年营业额达 4,000 美元（或从事受监管活动）时须办理，须先取得华盛顿州营业执照；通过 FileLocal 申请。执照不过期，但须按指定频率申报税款。"),

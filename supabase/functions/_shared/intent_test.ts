@@ -52,3 +52,67 @@ Deno.test("a plan request without a filing says so", () => {
   const a = leadAlert({ ...LEAD, answers: { business: "restaurant", city: "Los Angeles" } });
   assertEquals(a.subject, "New request: a plan for restaurant in Los Angeles, Acme Foods");
 });
+
+// 2026-12-25: /government, /universities and /nonprofits. Each says who is asking and what for, and the first reply asks one
+// thing in two or three short sentences; what somebody typed never adds a line of its own to the email.
+Deno.test("a government, a university and a nonprofit are each told apart, with a first reply that asks one thing", () => {
+  const base = { ...LEAD, company: "King County, Washington", market: "King County, Washington", email: "pat@kingcounty.gov" };
+  const g = leadAlert({ ...base, source: "government", answers: { quote: "261225-MBDA", kind: "pilot", numbers: { apps: 150, back: 40 } } });
+  assertEquals(g.subject, "New request: a quote, and has it: the 90-day pilot, 261225-MBDA, King County, Washington");
+  assert(g.text.includes("Their numbers: apps 150, back 40") && g.draft.subject === "King County, Washington x Placetta");
+  assertEquals(g.draft.body, "Your quote is 261225-MBDA. Which permit type would you start with? Reply with one link to its checklist, and we'll set a start date.");
+  const u = leadAlert({ ...base, source: "university", company: "Test University", answers: { first: "Ana", last: "Ruiz", role: "center", teams: 40, note: "Spring term\r\nBcc: x@y.z" } });
+  assert(u.subject.includes("a university rate for an entrepreneurship center") && u.text.includes("Teams this term: 40") && u.text.includes("They wrote: Spring term Bcc: x@y.z") && !/\nBcc:/.test(u.text));
+  assert(/how many student teams/.test(u.draft.body) && !/%|\$/.test(u.draft.body));
+  const n = leadAlert({ ...base, market: null, source: "nonprofit", company: "邻里餐桌", page_lang: "zh", answers: { role: "place" } });
+  assert(n.subject.includes("help for a nonprofit to open a place") && /所在的州/.test(n.draft.body) && n.draft.subject === "邻里餐桌 x 快哉");
+  for (const x of [g, u]) assert(x.draft.body.split(/[.?!]\s/).length <= 3 && x.draft.body.length < 200);
+  // every other request reads as it did
+  assert(leadAlert(LEAD).subject === leadAlert({ ...LEAD, source: "landing" }).subject);
+});
+
+// 2026-12-26: each page ends in a book that asks three things. What the office asked for changes the first reply, and a
+// name nobody was asked for is never missed.
+Deno.test("a government's book asks for the pilot, the page review or an answer, and each gets its own first reply", () => {
+  const base = { client_id: "c", created_at: "2026-12-26T09:00:00Z", page_lang: "en", email: "ana@city.gov", company: "City of Test", page_url: "https://www.placetta.com/government" };
+  const g = (ask: string, more = {}, lang = "en") => leadAlert({ ...base, page_lang: lang, source: "government", answers: { ask, ...more } });
+  assert(g("pilot").subject.includes("a government pilot") && g("pilot").draft.body === "Got your note from City of Test. Which permit type would you start with? Reply with one link to its checklist, and we'll set a start date.");
+  assert(g("review").subject.includes("a government page review") && g("review").draft.body === "Got your note from City of Test. Which page should we read first? Reply with one link, and we'll set a start date.");
+  const q = g("question", { note: "Do you read PDFs?" });
+  assert(q.text.includes("They wrote: Do you read PDFs?") && q.draft.body.includes("we'll answer in writing") && !/start date|pilot/.test(q.draft.body));
+  assert(g("review", {}, "zh").draft.body.includes("先读哪一页") && g("question", {}, "zh").draft.body.includes("书面答复"));
+  assert(!/Name:/.test(g("pilot").text), "no name was asked for, so none is said to be missing");
+  // a quote already handed over is still what the reply is about
+  assert(g("review", { quote: "261226-MBDA", kind: "review" }).draft.body.startsWith("Your quote is 261226-MBDA."));
+});
+Deno.test("the plan someone made on the page comes with their note, and a state already picked isn't asked for again", () => {
+  const base = { client_id: "c", created_at: "2026-12-26T09:00:00Z", page_lang: "en", email: "ana@example.org", company: "Neighbors' Table", page_url: "https://www.placetta.com/nonprofits" };
+  const n = leadAlert({ ...base, source: "nonprofit", market: "California", answers: { role: "start", plan: { state: "california", idea: "pantry" } } });
+  assert(n.text.includes("Plan on the page: pantry, california") && n.draft.body === "Got your note from Neighbors' Table. Reply with what you're opening or renewing, and we'll send what it takes and a price in writing.");
+  const u = leadAlert({ ...base, source: "university", market: "Austin", answers: { role: "team", plan: { city: "austin-tx", idea: "coffee" } } });
+  assert(u.text.includes("Plan on the page: coffee, austin tx") && !/Teams this term/.test(u.text));
+});
+
+
+Deno.test("each page's request is told as it was asked, with one question back, in the reader's language", () => {
+  const none = { ...LEAD, company: null, answers: {} as Record<string, unknown> };
+  const want: [string, Record<string, unknown>, string, RegExp, RegExp][] = [
+    ["visas", { market: "Japan", answers: { passport: "United States" } }, "New request: a visa for Japan, ops@acme.cn", /When do you fly\?$/, /您哪天出发？$/],
+    ["visas", { market: "Japan" }, "New request: a visa for Japan, ops@acme.cn", /which passport do you hold\?$/, /持哪国护照？$/],
+    ["partner", { company: "Lin Realty" }, "New request: the partner program, Lin Realty", /How many openings/, /多少家店？$/],
+    ["partner", { company: "Lin Realty", answers: { way: "refer", volume: "1–10" } }, "New request: the partner program, Lin Realty", /How many openings/, /多少家店？$/],
+    ["partner", { company: "Lin Realty", answers: { way: "cosell", volume: "30", from: "home" } }, "New request: the partner program, Lin Realty", /Which cities are those stores opening in\?$/, /哪些城市？$/],
+    ["sponsor", { company: "Acme POS" }, "New request: sponsoring Placetta, Acme POS", /Which readers/, /哪些读者看到您？$/],
+    ["plan_page", { company: "Moon Tea", market: "San Jose", page_url: "https://www.placetta.com/plan?kind=milk-tea-shop&city=san-jose", answers: { business: "milk tea shop", place: "San Jose", city: "san-jose", done: 3, of: 16, open: "2027-04" } },
+      "New request: a plan kept, milk tea shop in San Jose, Moon Tea", /^Your plan for a milk tea shop in San Jose is saved: https:\/\/www\.placetta\.com\/plan\?kind=milk-tea-shop&city=san-jose Do you have the space yet\?$/, /店面定了吗？$/],
+  ];
+  for (const [source, more, subject, en, zh] of want) {
+    const a = leadAlert({ ...none, ...more, source } as never), z = leadAlert({ ...none, ...more, source, page_lang: "zh-Hant" } as never);
+    assertEquals(a.subject, subject); assert(en.test(a.draft.body), a.draft.body); assert(zh.test(z.draft.body), z.draft.body);
+    assert((a.draft.body.match(/\?/g) ?? []).length - (source === "plan_page" ? 1 : 0) === 1, "one question: " + a.draft.body);
+    assert(!/asked for a plan\b/.test(a.text) && a.text.includes(a.draft.body), a.text);
+  }
+  assert(leadAlert({ ...none, source: "partner", company: "Lin Realty", answers: { way: "cosell", volume: "30", from: "home" } } as never).text.startsWith("Lin Realty applied to join the partner program, bringing franchisees, about 30 stores a year."));
+  const p = leadAlert({ ...none, source: "plan_page", company: "Moon Tea", market: "San Jose", answers: { business: "auto repair shop", place: "San Jose", done: 3, of: 16, open: "2027-04" } } as never);
+  assert(p.text.startsWith("Moon Tea kept a plan: auto repair shop in San Jose, 3 of 16 filings done, opening 2027-04.")); assert(/Your plan for an auto repair shop/.test(p.draft.body));
+});

@@ -182,7 +182,7 @@ html[lang^="zh"] .hero h1 { word-break: keep-all; max-width: 13em; letter-spacin
 .pill { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 40px; border-radius: 999px; font-size: 14px; font-weight: 500; white-space: nowrap; transition: background .2s, opacity .2s; }
 .pill.primary { padding: 0 8px 0 17px; background: var(--sky); color: var(--ink); }
 .pill.primary:hover:not(:disabled) { background: var(--hover-sky); }
-.pill.ink { padding: 0 8px 0 18px; background: var(--ink); color: var(--on-ink); }
+.pill.ink { padding: 0 18px; background: var(--ink); color: var(--on-ink); }   /* its arrow is gone (fine.css), so its words sit in the middle */
 .pill.ink:hover:not(:disabled) { background: var(--ink-hover); }
 .pill.quiet { gap: 6px; padding: 0 15px; background: var(--mist2); color: var(--ink); }
 .pill.quiet:hover:not(:disabled) { background: var(--hover-mist); }
@@ -705,7 +705,7 @@ dd.src-q { border-left: 0; padding: 0; margin: 0; }
 .ap-hand ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.45; color: var(--ink2); }
 .kv.data > div { grid-template-columns: 172px minmax(0, 1fr); border-radius: 12px; }
 .kv.data dd { font-size: 14.5px; }
-.m-body .files { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.m-body .files { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
 .m-f { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px 16px 30px; border-top: 1px solid var(--line); background: var(--card2); }
 .m-f p { margin: 0; max-width: 40ch; font-size: 12.5px; color: var(--ink3); }
 .m-btns { display: flex; gap: 8px; flex: none; }
@@ -1032,7 +1032,7 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 /* ------------------------------ sign in and onboarding ------------------------------ */
 .gate { min-height: 100%; display: flex; flex-direction: column; background: radial-gradient(1200px 600px at 50% -200px, #E1E9F4 0%, rgba(225, 238, 252, .5) 45%, rgba(var(--w), 0) 75%) no-repeat, var(--bg); }
 .gate-top { display: flex; align-items: center; justify-content: space-between; padding: 22px 28px; color: var(--ink); }
-.gate-main { flex: 1; display: grid; place-items: center; padding: 20px 16px 40px; }
+.gate-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 20px 16px 40px; }
 .gate-card { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(420px, 100%); text-align: center; }
 .gate-card.wide { width: min(640px, 100%); text-align: left; align-items: stretch; }
 .gate-card h1 { margin: 6px 0 0; font: 400 34px/1.12 var(--display); letter-spacing: -.035em; }
@@ -1296,7 +1296,7 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 :root[data-theme="dark"] {
   --bg: #0E1116; --card: #161A21; --card2: #13171D; --card3: #191E26; --side: #11151B;
   --mist: #1A1F27; --mist2: #232A34; --line: rgba(255, 255, 255, .08);
-  --ink: #EEF1F5; --ink2: #A9B2BE; --ink3: #77818E; --on-ink: #0E1116; --ink-hover: #D7DCE3;
+  --ink: #EEF1F5; --ink2: #A9B2BE; --ink3: #8791A0; --on-ink: #0E1116; --ink-hover: #D7DCE3;
   --blue: #8FB0D8; --blue-ink: #A3C0E3; --blue-deep: #BCD2EC; --sky: #24324A; --sky-wash: #172131;
   --warm: #E2B565; --warm-soft: #2A2316; --hover-sky: #2E3E57; --hover-mist: #2A313C;
   --e: 255, 255, 255; --w: 14, 17, 22;
@@ -1448,6 +1448,12 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 /* self-filing: the hand-back card, the agent's log, the signature pad */
 .finish-step { margin: 14px 0; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--accent, #c2410c); background: color-mix(in srgb, var(--accent, #c2410c) 8%, transparent); }
 .finish-step p { margin: 6px 0 10px; }
+.finish-step .m-btns { justify-content: flex-start; }
+/* the button that types the answers on the agency's page (FillIt.tsx): picked up and dragged, so it has a grab hand */
+.fill-it { margin: 14px 0 18px; }
+.fill-it[hidden] { display: none; }
+.fill-grab { cursor: grab; }
+.fill-grab:active { cursor: grabbing; }
 .sent-it { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 /* "Mail me the page": where to mail the page to sign, one short form */
 .kit-addr { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; width: 100%; }
@@ -1690,7 +1696,7 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 .sh-row.hi { background: var(--sky-wash); box-shadow: 0 0 0 2px var(--blue); }
 .sh-btn { align-self: flex-end; margin-top: 8px; padding: 7px 18px; border-radius: 8px; background: var(--ink); color: var(--on-ink); font-size: 12.5px; }
 .sh-ok { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in oklab, #3F9A62 16%, transparent); color: #2F7D4F; }
-.sh-note { position: absolute; right: 10px; bottom: 8px; font-style: normal; font-size: 11px; color: var(--ink3); }
+.shot .sh-note { position: absolute; right: 10px; bottom: 8px; font-style: normal; font-size: 11px; color: var(--ink3); }
 .shot.sm { pointer-events: none; }
 .shot.draw.sm { width: 256px; height: 168px; transform: scale(.25); transform-origin: 0 0; }
 .shot.blank { display: grid; place-items: center; min-height: 240px; padding: 30px; background: var(--mist); text-align: center; }
@@ -2027,6 +2033,9 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 /* Onboarding in one line */
 .onb input.onb-line { height: 58px; font-size: 18px; padding: 0 18px; border-radius: 16px; }
 .onb .chips.ex { margin-top: -8px; }
+/* five answers: three and two, never four and one; two by two on a phone, with "not sure" across both */
+.onb .more-box .chips:has(> :nth-child(5):last-child) { display: grid; grid-template-columns: repeat(3, max-content); }
+@media (max-width: 480px) { .onb .more-box .chips:has(> :nth-child(5):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .onb .more-box .chips > :nth-child(5):last-child { grid-column: 1 / -1; } }
 .onb .chips.ex .chip { font-size: 13px; color: var(--ink2); }
 /* Still needed: every missing line and document in one list, any order, each one Odelia can be asked to find */
 .still .sec-h { align-items: center; }
@@ -2167,7 +2176,7 @@ html[lang^="zh"] .sel { font-family: var(--zh); }
 .mbar .icbtn:hover { background: none; color: var(--ink); }
 
 /* the phone's bottom tab bar */
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: rgba(var(--w), .92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 -1px 0 var(--line); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: rgba(var(--w), .92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 -1px 0 var(--line); }
 .tabbar a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 52px; border-radius: 14px; font-size: 11.5px; font-weight: 500; color: var(--ink3); text-decoration: none; transition: color .15s, background .15s; }
 .tabbar a svg { width: 22px; height: 22px; }
 .tabbar a > span:not(.nav-bot) { line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2225,9 +2234,6 @@ main.content:has(~ .dockbar:not(.here-only)) { scroll-padding-bottom: 112px; }
 .panel.full { flex: 1; min-height: 0; animation: none; }
 .panel.full .pn-h { padding: 14px 16px 8px 18px; }
 .panel.full .feed { padding: 8px 22px 14px; }
-.feed-empty { margin: auto; max-width: 420px; padding: 24px 0; text-align: center; }
-.feed-empty b { display: block; margin-bottom: 8px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
-.feed-empty p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink2); }
 @media (max-width: 859px) {
   .page.odelia.chat { padding: 8px 8px calc(64px + env(safe-area-inset-bottom)); }
   .page.odelia.chat .ptabs { margin: 0 0 8px; }

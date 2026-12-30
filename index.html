@@ -12,8 +12,18 @@
     <link rel="stylesheet" href="/fonts/fonts.css" />
     <!-- the Chinese sheets (760 KB of rules) are added by src/main.tsx after the first paint: every visitor waited for them here -->
     <link rel="preconnect" href="https://esquxzcfsylffuijvzec.supabase.co" crossorigin />
-    <style>#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#FAF9F5}#boot svg{width:44px;height:44px;fill:#0F1B33;animation:boot 1.6s ease-in-out infinite}#root:not(:empty)~#boot{display:none}@keyframes boot{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#boot svg{animation:none}}</style>
+    <!-- what stands here until the app draws. For somebody signed in on this device it's their workspace's own frame (#boot.in, site/app-boot.js), so
+         nothing changes place when the workspace comes; for anybody else Placetta's mark, and only when a quarter of a second has gone by -->
+    <style>#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#FAF9F5}#boot svg{width:44px;height:44px;fill:#0F1B33;animation:boot-in .3s .25s both,boot 1.6s .6s ease-in-out infinite}#root:not(:empty)~#boot{display:none}@keyframes boot{50%{opacity:.35}}@keyframes boot-in{from{opacity:0}}
+#boot.in{display:grid;grid-template-columns:232px minmax(0,1fr);align-items:stretch;justify-content:stretch;color:rgba(20,20,19,.07)}#boot.in>svg{position:absolute;left:24px;top:30px;width:20px;height:20px;animation:none}#boot.in>.bs,#boot.in>.bm{position:relative;display:block}.bs{background:#F4F3EC}#boot.in.slim{grid-template-columns:68px minmax(0,1fr)}#boot.in u{position:absolute;display:block;border-radius:99px;background:currentColor;animation:boot 1.6s ease-in-out infinite}
+.bs u{left:24px;height:12px}.bs u:nth-child(1){top:92px;width:104px}.bs u:nth-child(n+2){width:92px}.bs u:nth-child(2){top:150px}.bs u:nth-child(3){top:187px;width:72px}.bs u:nth-child(4){top:224px;width:60px}.bs u:nth-child(5){top:261px;width:84px}.bs u:nth-child(6){top:298px;width:58px}.slim .bs u{width:20px!important}
+.bm u:nth-child(1){left:max(42px,calc(50% - 524px));top:29%;width:min(300px,60%);height:30px}.bm u:nth-child(2){left:max(42px,calc(50% - 524px));top:calc(29% + 46px);width:min(220px,44%);height:14px}#boot .bm u:nth-child(3){right:max(42px,calc(50% - 524px));top:66px;width:min(528px,50%);height:49%;border-radius:18px;background:#E9EFF9;animation:none}#boot .bm u:nth-child(4){left:50%;bottom:46px;width:min(820px,calc(100% - 64px));height:56px;margin-left:calc(min(820px,100% - 64px)/-2);border-radius:28px;background:#fff;animation:none}
+@media(max-width:860px){#boot.in,#boot.in.slim{grid-template-columns:minmax(0,1fr)}#boot.in>.bs{display:none}#boot.in>svg{left:50%;margin-left:-49px;top:14px}#boot .bm u:nth-child(1){left:28px;top:46%}#boot .bm u:nth-child(2){left:28px;top:calc(46% + 46px)}#boot .bm u:nth-child(3){left:28px;right:28px;top:92px;width:auto;height:30%}#boot .bm u:nth-child(4){bottom:72px;width:calc(100% - 52px);margin-left:calc((100% - 52px)/-2)}}
+#boot.night{background:#0E1116;color:rgba(255,255,255,.08)}#boot.night>svg{fill:#fff}.night .bs{background:#12161C}#boot.night .bm u:nth-child(4){background:#171C23}#boot.night .bm u:nth-child(3){background:#131A25}
+@media (prefers-reduced-motion:reduce){#boot svg,#boot.in u{animation:none}}</style>
   <script defer src="/track.js"></script>
+  <!-- before the app's own script: when that can't be fetched, this one tries again and says so (site/app-boot.js) -->
+  <script defer src="/app-boot.js"></script>
 </head>
   <body>
     <div id="root"></div>

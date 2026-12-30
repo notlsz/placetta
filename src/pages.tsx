@@ -1,12 +1,13 @@
 import { HomeSnow } from "./Snow";
 import { Guard } from "./SafeBoundary";
 import { nOf } from "./count.ts";
-import { ApprovedMoment } from "./Approved";
+import { ApprovedLine, ApprovedMoment } from "./Approved";
 import { sampleScope } from "./sampleScope";
 import { FILLABLE } from "./docFill";
 import { HomeNow } from "./HomeNow";
+import { Ob } from "./Ob";
 import { odeliaNow, type Now } from "./now";
-import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ThinkingOrb } from "thinking-orbs";
 import { useApp, type PermitsTab, type Sending, type View } from "./ctx";
 import { baseName, extOf } from "./upload";
@@ -34,14 +35,14 @@ import { AgentBot, TaskBot, Working } from "./Bot";
 import { taskVerb } from "./tasks";
 import { StoresStrip } from "./Stores";
 import { B, same, type Bi } from "./model";
-import { takeAutostart } from "./cloud/handoff";
+import { takeAutostart, takeWant } from "./cloud/handoff";
 import { awayWait, nextRun } from "./jobs";
 import { ChiefRow, PlanCard } from "./Work";
 import { hrefOf, plainClick } from "./route";
 import { HomeMetrics } from "./Metrics";
 import { HeldSends, LocalHold, useApprovalHold } from "./SendHold";
 import { CostLine } from "./CostToOpen";
-import { FirstAction, FirstRunHead, FirstRunMore, untilSay, useFirstRun } from "./FirstRun";
+import { firstActionOf, FirstRunHead, FirstRunMore, untilSay, useFirstRun } from "./FirstRun";
 import { headLine, isFirstRun, splitLine } from "./firstRun.ts";
 import { firstSentence } from "./phrase";
 /* Team review: the review table, comments on documents, and the Mine filter (src/ReviewTable.tsx, src/Comments.tsx) */
@@ -51,6 +52,7 @@ import { SignButton } from "./SignDoc";
 import { AlsoNeed } from "./AlsoNeed";
 import { findItAsk } from "./StillNeeded";
 import { headline, nextRenewal, todos, type Todo } from "./doNext";
+import { blanksOf } from "./letters";
 import { readPasted, type Read } from "./intakeParse";
 import { SuggestInput } from "./Suggest";
 import { factSource, kindSource, placeSource, remember } from "./suggestions";
@@ -60,8 +62,17 @@ import { RenewalRunway } from "./RenewalRunway";
 import { runway } from "./runway";
 import { renewable, startEin, usBusiness } from "./start";
 import { StartSheet, type StartKind } from "./StartSheet";
+import { askable, HomeDesk, onDesk, readyLine, ThingDesk } from "./Desk";
+import { greeting } from "./greeting";
+import { signDue } from "./door/where";
+import { ownersLines } from "./plain";
+import { Steps, thingOfApp, thingOfApproval, type Thing } from "./DeskThing";
+import { cardFiles } from "./sendFiles";
+import { openQuestions, paperApp } from "./firstAnswers";
 import { DoneScreen } from "./DoneScreen";
 import { LicenseLedger } from "./LicenseLedger";
+
+const SignThing = lazy(() => import("./Door").then(m => ({ default: m.SignThing })));
 
 /** What the Mine filter keeps: an application or job assigned to this person, or a job about one that is. */
 const mineApp = (team: Collab, id?: string) => !!id && team.isMine({ kind: "app", id });
@@ -243,9 +254,9 @@ function Welcome() {
   const what = ws.meta?.what ?? "";
   const ops = /importer|seller|warehouse|3pl/i.test(what);
   const whatZh = ({ "Importer or online seller": "进口商或电商卖家", "Warehouse or 3PL": "仓库或第三方物流" } as Record<string, string>)[what] ?? what;
-  const start = () => ask(b(B(`Map every license, permit and registration ${b(ws.business)} needs ${ops ? `to operate${place ? ` in ${place}` : ""} as ${/^[aeiou]/i.test(what) ? "an" : "a"} ${what.toLowerCase()}` : `to open its store${place ? ` in ${place}` : ""}${what ? `, which sells ${what.charAt(0).toLowerCase() + what.slice(1)}` : ""}`}. Use the agencies' official forms. Prepare an application for each one, fill what you can from my business facts, and tell me what you need from me.`, `梳理${b(ws.business)}${place ? `在${place}` : ""}${ops ? `以${whatZh}身份经营` : what ? `开设${what}` : "开店"}所需的全部执照、许可和登记，使用各机构的官方表格，为每一项准备申请，用资料填写能填的内容，并告诉我还需要我提供什么。`)));
+  const start = (want: string[] = []) => ask(b(B(`Map every license, permit and registration ${b(ws.business)} needs ${ops ? `to operate${place ? ` in ${place}` : ""} as ${/^[aeiou]/i.test(what) ? "an" : "a"} ${what.toLowerCase()}` : `to open its store${place ? ` in ${place}` : ""}${what ? `, which sells ${what.charAt(0).toLowerCase() + what.slice(1)}` : ""}`}. Use the agencies' official forms. Prepare an application for each one, fill what you can from my business facts, and tell me what you need from me.${want.length ? ` Get me these too, which I looked up by name: ${want.join("; ")}.` : ""}`, `梳理${b(ws.business)}${place ? `在${place}` : ""}${ops ? `以${whatZh}身份经营` : what ? `开设${what}` : "开店"}所需的全部执照、许可和登记，使用各机构的官方表格，为每一项准备申请，用资料填写能填的内容，并告诉我还需要我提供什么。${want.length ? `另外，我按名称找到的这几项也请一并办理：${want.join("；")}。` : ""}`)));
   // Came from the website's "Get my plan": start mapping as soon as the agent is ready, once.
-  useEffect(() => { if (cloud && mode === "server" && cloud.plan !== "none" && takeAutostart()) setTimeout(start, 0); }, [mode]);   // after this commit, once the agent is wired up // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (cloud && mode === "server" && cloud.plan !== "none" && takeAutostart()) { const want = takeWant(); setTimeout(() => start(want), 0); } }, [mode]);   // after this commit, once the agent is wired up // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="page home">
       <header className="hero">
@@ -255,7 +266,7 @@ function Welcome() {
         <div className="hero-act">
           {cloud && cloud.plan === "none"
             ? <Pill kind="ink" onClick={() => cloud.openPlans("start")}>{b(B("Get your entry plan, $299", "开通开店计划，$299"))}</Pill>
-            : <Pill kind="ink" disabled={busy} onClick={start}>{b(B("Map my licenses", "梳理我的执照"))}</Pill>}
+            : <Pill kind="ink" disabled={busy} onClick={() => start()}>{b(B("Map my licenses", "梳理我的执照"))}</Pill>}
           <button type="button" className="pill quiet" onClick={() => go("find")}><I.find />{t("nav_find")}</button>
         </div>
         {cloud && cloud.plan === "none" && <p className="ctx">{b(B("One market, one time. Credited toward your first year if you start a plan within 60 days.", "每个市场一次性付费；60 天内开通套餐可抵扣首年费用。"))}</p>}
@@ -311,7 +322,7 @@ export function TodoButton({ x, big }: { x: Todo; big?: boolean }) {
     const missing = x.app?.checklist.find(c => c.state === "missing" && !c.dep);
     return <>{btn(t("upload"), () => (x.app && missing ? pick.current?.click() : x.app && openApp(x.app.id, "check")))}{x.app && missing && picker(x.app.id, missing.id)}</>;
   }
-  return btn(big ? b(B("Review and approve", "查看并批准")) : t("approve"), () => openApproval(a.id));
+  return btn(blanksOf(a).length ? b(B("Fill in the blanks", "填写空白处")) : big ? b(B("Review and approve", "查看并批准")) : t("approve"), () => openApproval(a.id));
 }
 
 /** Why it's first, in one short line: its date, that the opening waits on it, or what happens once you act. Nothing
@@ -323,10 +334,10 @@ export function whyLine(x: Todo, lang: "en" | "zh", t: (k: Key) => string): Reac
   const due = x.due && x.days != null ? (x.days < 0 ? (zh ? `已过期 ${-x.days} 天。` : `${-x.days} day${x.days === -1 ? "" : "s"} late.`) : zh ? `${fmtIn(x.days, lang)}到期。` : `Due ${fmtIn(x.days, lang).toLowerCase()}.`) : "";
   if (x.blocks) parts.push(zh ? "开业日期取决于它。" : "Your opening waits on this.");
   if (x.kind === "approval") {
-    const a = x.a, fee = a.kind === "pay" ? a.fee ?? 0 : x.app && a.kind === "file" ? feeTotal(x.app) : 0;
+    const a = x.a, fee = a.kind === "pay" ? a.fee ?? 0 : x.app && a.kind === "file" ? feeTotal(x.app) : 0, gaps = blanksOf(a).length;
     const say = {
       file: zh ? "已填好，批准后提交。" : "Filled in. Filed once you approve.",
-      send: zh ? "批准后才会发出。" : "Sent once you approve.",
+      send: gaps ? (zh ? `还有 ${gaps} 处空白，填好才能发出。` : `${gaps} blank${gaps === 1 ? "" : "s"} to fill in before it can go.`) : zh ? "批准后才会发出。" : "Sent once you approve.",
       upload: zh ? "缺少它就交不了申请。" : "The application needs it.",
       pay: zh ? "付款后机构才会继续。" : "The agency waits on payment.",
       change: zh ? "您确认前不会更改。" : "Nothing changes until you confirm.",
@@ -403,7 +414,7 @@ function WorkLine({ title, status, children, onOpen }: { title: string; status: 
 const CLASSIC_HOME = false as boolean;
 
 export function Overview() {
-  const { t, b, ws, lang, go, ask, busy, live, updates, queued, editWs, openApp } = useApp();
+  const { t, b, ws, lang, go, ask, busy, live, updates, queued, editWs, openApp, upload } = useApp();
   const n = ws.apps.length;
   /* Time to plan: from the signup press (src/cloud/Root.tsx) to this plan on screen, recorded once in the workspace,
      with one line in the audit trail, and the first win's approval request logged the way Odelia's is. */
@@ -429,8 +440,13 @@ export function Overview() {
   const [tab, setTabState] = useState<HomeTab>(readTab);
   const setTab = (v: HomeTab) => { setTabState(v); try { localStorage.setItem(HOME_TAB, v); } catch { /* storage blocked */ } };
   const [more, setMoreState] = useState(readMore);
+  // "Later" on the sign holds for two weeks
+  const [signLater, setSignLater] = useState(() => { try { const d = localStorage.getItem("placetta-sign-later"); return !!d && daysUntil(d) > -14; } catch { return false; } });
   const setMore = (v: boolean) => { setMoreState(v); try { localStorage.setItem(HOME_MORE, v ? "1" : "0"); } catch { /* storage blocked */ } };
   const ev = useEvidence();
+  // a new plan with answers still to give that would fill its forms: they're asked beside the form (src/Desk.tsx)
+  const asksHere = useMemo(() => { const p = isFirstRun(ws) ? paperApp(ws) : undefined; return !!p && (onDesk(p) || (askable(p) && (openQuestions(ws).length > 0 || ownersLines(p).length > 0))); }, [ws]);
+  const me = useContext(CollabCtx)?.me;
   if (!n) return <Welcome />;
   const zh = lang === "zh";
   /* the first run (src/firstRun.ts): a plan written at sign-up with nothing filed yet leads with the outcome */
@@ -520,6 +536,82 @@ export function Overview() {
     needs: { n: ordered.length, first: top ? headline(top) : undefined },
   });
 
+  /* The desk (src/Desk.tsx): Home's one thing is a form, so Home is the form: a new plan's first questions beside the
+     first application they fill, or a finished application beside the button that files it. Anything else that's next
+     (a message, a document, a payment) keeps its card. */
+  const toFile = !CLASSIC_HOME && top?.kind === "approval" && top.a.kind === "file" && onDesk(top.app) ? top : null;
+  const setAside = () => setLater(l => [...l.filter(k => k !== top!.key), top!.key]);
+  const howMany = ordered.length > 1 ? (zh ? `有 ${ordered.length} 件事需要您，先做这一件。` : `${ordered.length} things need you.`) : "";
+  // what she's doing now, under the sheets; the approval that just came in is in the line over it, its tick on its sheet
+  const nowLine = !firstRun && now.state !== "idle" ? <HomeNow hi="" now={now} /> : null;
+  // over the row of licenses: the day it all leads to, and how far along it is
+  const day = landing ? fmtDay(landing, lang, daysUntil(landing) > 300) : "", count = zh ? `已批准 ${approved}/${n} 项。` : `${approved} of ${n} approved.`;
+  const head = <>
+    <Ob k="store" size={44} part={n ? approved / n : 0} className="dk-shop" />
+    <p className="dk-when"><b>{day ? (zh ? `预计 ${day}前后开业` : `Opening around ${day}`) : count.replace(/[.。]$/, "")}</b><span>{firstRun ? <DeskPlan /> : <>{day ? count : ""}{day && !zh ? " " : ""}<ApprovedLine /></>}</span></p>
+    <button type="button" className="lnk" onClick={() => go("permits")} aria-label={zh ? "查看全部执照" : "See every license"}>{zh ? "查看全部" : "See "}<span className="dk-far">{zh ? "执照" : "every license"}</span>{!zh && <span className="dk-near">all</span>}</button>
+  </>;
+  /* Nothing waits on the owner. A new plan with no form to show starts with Odelia's first step on it; an old one shows
+     what is with an agency now, or the license that came through last, with the next renewal beside it. */
+  const start = !CLASSIC_HOME && firstRun && !top && !asksHere ? firstActionOf(ws.apps) : null;
+  const resting = !CLASSIC_HOME && !firstRun && !top ? withAgency.find(onDesk) ?? withAgency[0] ?? [...done].reverse().find(onDesk) ?? done[done.length - 1] : undefined;
+  /* Nothing waits, and a store that's open has no sign by its register: that is the one thing left worth doing (src/Door.tsx) */
+  if (resting && !signLater && signDue(ws)) return (
+    <div className={"page home desk-home" + (nowLine ? " has-now" : "")}>
+      <DoneScreen />
+      <Guard quiet><HomeSnow key="none" /></Guard>
+      <ThingDesk title={biz} head={head} ob="shopsign" hello={<p className="dk-hi">{greeting(me?.name, zh)}{zh ? "" : " "}{zh ? "都办好了。" : "You're all set."}</p>} thing={{ cap: B("The sign by the register", "收银台旁的标牌"), node: <Suspense fallback={null}><SignThing /></Suspense> }}
+        next={{ key: "door", h: zh ? "检查员来的时候，您不一定在店里。" : "The inspector won't wait for you to get there.", why: zh ? "把这张标牌贴在收银台旁。谁当班谁扫一扫：手机告诉他怎么做，替他说英文，再打给您。" : "Put this by the register. Whoever's on shift scans it: it tells them what to do, says it in English for them, and calls you.", act: <><button type="button" className="pill ink dtn-go" onClick={() => go("door")}><span>{zh ? "做成我的" : "Make it ours"}</span></button><button type="button" className="lnk quiet" onClick={() => { setSignLater(true); try { localStorage.setItem("placetta-sign-later", today); } catch { /* storage off */ } }}>{zh ? "稍后" : "Later"}</button></> }} />
+      {nowLine}
+      <HomeStart />
+    </div>
+  );
+  if (start || resting) {
+    const app = (start?.app ?? resting)!, by = resting ? decision(resting.id) : undefined, filed = !!resting && FILED.includes(resting.status) && resting.status !== "approved";
+    const next = start ? { key: "first", h: b(start.h), why: b(start.why), act: <button type="button" className="pill ink dtn-go" disabled={busy} onClick={() => ask(b(start.say))}><span>{b(start.act)}</span></button> }
+      : { key: "calm", h: zh ? "都办好了。" : "You're all set.", act: null, why: <>{zh ? "有需要您处理的事，Odelia 会告诉您。" : "Odelia will tell you when something needs you."}{renewal && <span className="dk-then">{zh ? `下次续期：${b(renewal.title)}，${fmtDay(renewal.date, lang, true)}` : `Next renewal: ${b(renewal.title)}, ${fmtDay(renewal.date, lang, true)}`}</span>}</> };
+    const say = filed ? (by ? B(`Decision expected ${fmtDay(by.date, "en")}`, `预计 ${fmtDay(by.date, "zh")} 出结果`) : B("With the agency", "机构审核中")) : resting ? B("Approved", "已批准") : undefined;
+    return (
+      <div className={"page home desk-home" + (nowLine ? " has-now" : "")}>
+        <DoneScreen />
+        <Guard quiet><HomeSnow key={top?.key ?? "none"} /></Guard>
+        <ThingDesk title={biz} at={app.id} form={onDesk(app) ? app : undefined} thing={{ ...thingOfApp(app, lang), ...(say ? { note: say } : {}) }} head={head} next={next}
+          hello={<p className="dk-hi"><span>{greeting(me?.name, zh)}{zh ? "" : " "}{firstRun ? <DeskCount /> : null}</span>{firstRun && <DeskNews />}</p>} />
+        {nowLine}
+        <HomeStart />
+      </div>
+    );
+  }
+  if (!CLASSIC_HOME && top && !toFile && (!asksHere || top.kind === "approval")) {
+    const onFiles = (item: string, files: File[]) => { if (top.app) upload(top.app.id, item, files); };
+    const thing: Thing = top.kind === "approval" ? thingOfApproval(top.a, top.app, lang, { files: top.a.kind === "send" ? cardFiles(top.a, ws).files : undefined, onFiles, busy })
+      : top.kind === "doc" ? thingOfApp(top.app, lang, { docs: true, item: top.item, onFiles, busy }) : { cap: B("The job", "任务"), node: <Steps job={top.job} lang={lang} /> };
+    return (
+      <div className={"page home desk-home" + (nowLine ? " has-now" : "")}>
+        <DoneScreen />
+        <Guard quiet><HomeSnow key={top?.key ?? "none"} /></Guard>
+        <ThingDesk title={biz} at={top.app?.id} ob={top.kind !== "approval" ? "clipboard" : top.a.kind === "send" ? "envelope" : top.a.kind === "pay" ? "invoice" : "clipboard"} thing={thing} head={head} hello={<p className="dk-hi">{greeting(me?.name, zh)}{zh ? "" : " "}{howMany}</p>}
+          next={{ key: top.key, h: b(headline(top)), why: whyLine(top, lang, t), act: <><TodoButton x={top} big />{top.kind === "doc" && <button type="button" className="lnk quiet" disabled={busy} onClick={() => ask(b(findItAsk(top.label, top.app.name)))}>{zh ? "帮我找" : "Find it for me"}</button>}{ordered.length > 1 && <button type="button" className="lnk quiet" onClick={setAside}>{top.kind === "doc" ? (zh ? "跳过" : "Skip") : zh ? "稍后" : "Later"}</button>}</> }} />
+        {nowLine}
+        <HomeStart />
+      </div>
+    );
+  }
+  if (!CLASSIC_HOME && (toFile || (asksHere && top?.kind !== "approval"))) {
+    return (
+      <div className={"page home desk-home" + (nowLine ? " has-now" : "")}>
+        <DoneScreen />
+        <Guard quiet><HomeSnow key={top?.key ?? "none"} /></Guard>
+        {/* one desk from the first question to the yes: the same sheet stays on it, and isn't written over again */}
+        <HomeDesk key="desk" title={biz} first={!toFile} hello={<p className="dk-hi"><span>{greeting(me?.name, zh)}{zh ? "" : " "}{toFile && howMany ? howMany : firstRun ? <DeskCount /> : null}</span>{firstRun && !(toFile && howMany) && <DeskNews />}</p>}
+          ready={toFile ? { app: toFile.app!, key: toFile.key, h: b(readyLine(toFile.app!)), why: whyLine(toFile, lang, t), act: <><TodoButton x={toFile} big />{ordered.length > 1 && <button type="button" className="lnk quiet" onClick={setAside}>{zh ? "稍后" : "Later"}</button>}</> } : undefined}
+          head={head} />
+        {nowLine}
+        {!firstRun && <HomeStart />}
+      </div>
+    );
+  }
+
   return (
     <div className={"page home" + (CLASSIC_HOME ? "" : " simple-home") + (top ? " has-next" : "")}>
       {CLASSIC_HOME ? firstRun && <FirstRunHead /> : <HomeHello need={ordered.length} firstRun={firstRun} landing={landing} n={n} approved={approved} agency={agency} now={now} />}
@@ -529,7 +621,7 @@ export function Overview() {
       {!CLASSIC_HOME && !top && <div id="hm-ask" className="hm-ask" />}
       {!CLASSIC_HOME && <Guard quiet><HomeSnow key={top ? "task" : "ask"} /></Guard>}
       <DoneScreen />
-      {top ? <DoNextCard x={top} n={ordered.length} docs={docAt} title={biz} onLater={() => setLater(l => [...l.filter(k => k !== top.key), top.key])} /> : firstRun && !mine ? <FirstAction title={biz} /> : (
+      {top ? <DoNextCard x={top} n={ordered.length} docs={docAt} title={biz} onLater={() => setLater(l => [...l.filter(k => k !== top.key), top.key])} /> : (
         <section className="hm-calm" aria-live="polite">
           <h1 className="vh">{biz}</h1>
           <span className="hm-calm-i" aria-hidden="true"><I.check /></span>
@@ -720,6 +812,23 @@ function GoalTile({ n, approved, agency, landing }: { n: number; approved: numbe
   );
 }
 
+/** On the desk of a new plan: how many licenses there are, and under the sheets who does them and when it can open. */
+function DeskCount() {
+  const { b, lang, ws } = useApp(), f = useFirstRun(), at = ws.firstPlan?.where ?? "", most = useRef({ at, n: 0 });
+  most.current = { at, n: most.current.at === at ? Math.max(most.current.n, f.permits) : f.permits };
+  // a company that exists doesn't have to be formed: said when the list gets shorter in front of them
+  const off = ws.firstPlan?.moved || ws.firstPlan?.unsure ? 0 : most.current.n - f.permits;
+  return <>{b(headLine(f))}{off > 0 && (lang === "zh" ? `公司已成立，少办 ${off} 项。` : ` ${off} came off: the company already exists.`)}</>;
+}
+/** A store in another town than their first line named takes that town's licenses (src/plan/town.ts): said, on a phone too.
+ *  A name that may be a town or a part of the city is said to be what it is, a thing Odelia finds out first. */
+function DeskNews() {
+  const { lang, ws } = useApp(), fp = ws.firstPlan, zh = lang === "zh", city = (fp?.where ?? "").split(",")[0], town = zh ? fp?.whereZh ?? ` ${city}` : city;
+  const news = fp?.moved ? (zh ? `门店在${town}，清单已换成当地的。` : `The store is in ${town}, so the list is now ${town}'s.`)
+    : fp?.unsure ? (zh ? `地址在 ${fp.unsure}，Odelia 会先核实由哪里发照。` : `The address is in ${fp.unsure}. Odelia checks whose licenses apply there first.`) : "";
+  return news ? <span className="dk-news">{zh ? "" : " "}{news}</span> : null;
+}
+function DeskPlan() { const { b } = useApp(), f = useFirstRun(), split = splitLine(f); return <>{b(split ?? headLine(f))}</>; }
 function HomeHello({ need, firstRun, now }: { need: number; firstRun: boolean; landing?: string | null; n?: number; approved?: number; agency?: number; now: Now }) {
   const { b, lang, ws } = useApp();
   const f = useFirstRun();
@@ -764,13 +873,13 @@ function HomeStart() {
   };
   // each opens a pick, not a chat (src/StartSheet.tsx): the application is there the moment the person chooses
   const items: { k: string; icon: ReactNode; label: Bi; sub: Bi; run: () => void }[] = [
-    { k: "new", icon: <I.plus />, label: B("License or permit", "执照或许可"), sub: B("Say what and where", "说明办什么、在哪办"), run: () => go("find") },
-    { k: "renew", icon: <I.renew />, label: B("Renew", "续期"), sub: due ? B(`${due} due in 90 days`, `90 天内 ${due} 项到期`) : B("Nothing due in 90 days", "90 天内没有到期"), run: () => setOpen("renew") },
-    { k: "tm", icon: <I.shield />, label: B("Trademark", "注册商标"), sub: B("Your name or logo", "名称或标志"), run: () => setOpen("tm") },
-    { k: "patent", icon: <I.bulb />, label: B("Patent", "专利"), sub: B("Your invention's filing date", "为发明取得申请日"), run: () => setOpen("patent") },
-    { k: "ein", icon: <I.hq />, label: B("EIN", "EIN 税号"), sub: B("Your business's federal tax number", "企业的联邦税号"), run: ein },
-    { k: "itin", icon: <I.user />, label: B("ITIN", "ITIN 税号"), sub: B("A tax number without a Social Security number", "无社会安全号者的税号"), run: () => setOpen("itin") },
-    { k: "visa", icon: <I.globe />, label: B("Get a visa", "办签证"), sub: B("Pick the type", "选择类型"), run: () => setOpen("visa") },
+    { k: "new", icon: <Ob k="frame" size={30} />, label: B("License or permit", "执照或许可"), sub: B("Say what and where", "说明办什么、在哪办"), run: () => go("find") },
+    { k: "renew", icon: <Ob k="calendar" size={30} />, label: B("Renew", "续期"), sub: due ? B(`${due} due in 90 days`, `90 天内 ${due} 项到期`) : B("Nothing due in 90 days", "90 天内没有到期"), run: () => setOpen("renew") },
+    { k: "tm", icon: <Ob k="stamp" size={30} />, label: B("Trademark", "注册商标"), sub: B("Your name or logo", "名称或标志"), run: () => setOpen("tm") },
+    { k: "patent", icon: <Ob k="flask" size={30} />, label: B("Patent", "专利"), sub: B("Your invention's filing date", "为发明取得申请日"), run: () => setOpen("patent") },
+    { k: "ein", icon: <Ob k="badge" size={30} />, label: B("EIN", "EIN 税号"), sub: B("Your business's federal tax number", "企业的联邦税号"), run: ein },
+    { k: "itin", icon: <Ob k="invoice" size={30} />, label: B("ITIN", "ITIN 税号"), sub: B("A tax number without a Social Security number", "无社会安全号者的税号"), run: () => setOpen("itin") },
+    { k: "visa", icon: <Ob k="passport" size={30} />, label: B("Get a visa", "办签证"), sub: B("Pick the type", "选择类型"), run: () => setOpen("visa") },
   ].filter(x => us || !US_ONLY.has(x.k));
   return (
     <section className="sec hm-start" aria-label={zh ? "开始办理" : "Start something"}>

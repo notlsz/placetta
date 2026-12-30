@@ -53,8 +53,10 @@ the card's Ask Odelia asks her to look them up with the source and date of every
 ## States and provinces on the map
 
 Added 2026-12-19 (the founder: "make each 50 state show clear borders in usa, province show in other countries like
-china when clicked"). `public/data/admin1/<ISO>.json`, one file per country (241 of them, 3.1 MB in all, the US 58 KB,
-China 51 KB), fetched only when that country is opened on the Stores map and drawn as thin ink lines over it. A tapped
+china when clicked"). `public/data/admin1`, 240 countries, 3.1 MB in all, fetched only when that country is opened on the
+Stores map and drawn as thin ink lines over it. The 53 with much to draw have a file each (`US.json` 58 KB, `CN.json`
+51 KB); a smaller one is in its first letter's (`a.json` holds Andorra, the biggest letter is 124 KB, 34 KB as sent), 79 files in
+all since 2026-12-26: the host takes 20,000 files, and 161 places were given back to it. A tapped
 city's card names the state or province it is in. Built by `scripts/places/build-provinces.mjs` from Natural Earth's
 admin-1 states and provinces at 1:10m (public domain), simplified to about 1/800 of the country's span and rounded to
 0.01 degrees; the outer rings are wound clockwise for d3-geo. Natural Earth draws disputed lines one way; the map is for
@@ -98,6 +100,11 @@ Who loads it: the Node tests and scripts read it from the repo (`PLACETTA_NO_PLA
 `PLACETTA_PLACES_DB` points at another file); the app fetches it in the background at start (`src/main.tsx`); the
 server functions (agent-run, partner-api, mcp, monitor, and text-to-start) fetch it from the site once per isolate,
 with a 3-second limit. Until it arrives, places are read by the lists alone, as before.
+
+The first box on the website is a reader of its own (`src/site/where.ts`, 2026-12-26): it runs in the visitor's browser, answers as they
+type and may not cost them this file. `npm run where` (part of `npm run guides:build`) picks 14,217 towns out of it into `site/where.txt`,
+253 KB, about 100 KB as it is sent: American towns of 3,000 people or more, others of 100,000 or more, and every city the app knows by a Chinese
+name. GeoNames is credited on its first line. `npm run test:where` holds it to the app: what the box says it read, the app must read too.
 
 ## Rebuilding it
 

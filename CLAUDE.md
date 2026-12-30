@@ -16,9 +16,35 @@ Every bug fixed in the git history has a row in [docs/FIXES-TESTS.md](docs/FIXES
 `npm run test:fixes` (`scripts/fixes/`), the lesson property that holds it, or why no property can. When you fix a bug,
 add its property (it must fail on the commit before your fix) and its row.
 
+## Logos are never cut (the founder, 2026-12-25: "ensure these never happens again anywhere, create a rule")
+
+Any logo, ours, a sponsor's, a customer's or an agency's, on any page, at any width, is drawn whole. In practice:
+- A window onto a shared drawing (`<svg viewBox><use href="…#symbol">`) starts at `0 0` and has the symbol's own width and height.
+- A logo file holds shapes, never live type (`<text>`): each phone has its own font, and a wider one runs out of the frame.
+- A logo's `<img>` keeps its proportions (`width: auto`, or `object-fit: contain` where a `max-width` can hold it), and no box over
+  it hides part of it.
+- Run `npm run test:logos` after adding or moving a logo, or touching a header or a footer. It is in CI, and
+  `scripts/fit-check.mjs` reports a cut logo on any page it opens, the app's too.
+- In a box whose height comes from `aspect-ratio`, center with `position: absolute; inset: 0; margin: auto` or flex, never a grid: on
+  an iPhone a grid leaves it at the top. A picture's shadow is a gradient under it, never `filter: drop-shadow`.
+
+- The companies on /customers and /partners are one file (`site/logos/companies.svg`) and one list (`scripts/seo/companies.mjs`); how to add
+  one is in [scripts/art/logos/README.md](scripts/art/logos/README.md). The words over a wall must be true of every name on it: "built for",
+  unless the company has signed.
+
+## The sign over the shop is a built one (the founder, 2026-12-26: "make it like its a real sign")
+
+What hangs over the shop on the first screen is letters with a lit face, metal sides and lamps that light the wall, made on the visitor's
+machine by `src/site/lit.ts` and hung by `src/site/sign.ts`; it was fitted to one photographed in a light simulator (`scripts/art/lit`). The
+page's own two words are pictures it made ahead (`site/img/sign`, committed) in English and Chinese; in any other language they are hung
+as a visitor's name is (`sgSays`, site/landing.js). After changing either file, the sign's typeface or the
+street behind it: `npm run lit:pictures`, then `npm run test:lit` and `npm run test:doors`. Words that glow by a text shadow (`.flat`, `.bare`)
+are only for a browser that can have neither.
+
 ## What the build makes is not in the repo
 
-`site/guides/` (6,760 files), `site/stores-check.js`, `site/beam.js`, `dist-single/` and Odelia's server copy (the six
+`site/guides/` (6,760 files), `site/stores-check.js`, `site/email-check.js`, `site/delaware.js`, `site/plan.js`, `site/desk.js`, `site/desk-pdf.js`, `site/door.js`,
+`site/door-maker.js`, `site/where.js`, `site/where.txt`, `site/sign.js`, `site/flag.js`, `site/beam.js`, `dist-single/` and Odelia's server copy (the six
 bundles `npm run build:agent` writes under `supabase/functions/`) are built, never committed. Run `npm run build:agent`
 before the deno tests, `test:e2e` or `test:qa` on a fresh checkout (the last two do it themselves).
 The deploy builds the guides (`npm run guides:build`, the same bytes every time), so the live pages don't depend on a
@@ -26,6 +52,12 @@ copy in the repo. Before serving `site/` or running `test:seo` on a fresh checko
 `npm run beam && npm run site:check && npm run guides:build`.
 After changing what a guide says: `npm run seo:all` (the guides, then the sitemaps they re-date), then commit
 `scripts/guides-dates.json` and the changed files under `site/`.
+The forms the free plan fills in ("Type it once", `src/site/desk.ts`, `src/once/`) are packed by the same build, from the
+pictures in `scripts/once/pages/`. After a form's PDF or map changes, run `npm run once:pages`; `npm run test:once` fails
+until you do. A new form's lines go in `src/once/lines.ts`, read beside the form itself. A filing made on an agency's own
+site, with no paper of theirs in the repo, goes in `SITES` there: its answers go on a sheet of ours (`scripts/once/sheet.ts`).
+Each of them also opens by itself, at `/plan?form=<id>`, from its guide page: what it asks is worked out from its lines, so a
+new form needs nothing more for that.
 `dist/trip/` (placetta.com/trip/, Trip by Tor) is built last by `npm run build` from `trip/` and is never in `site/`.
 
 ## The site's host serves files, and the live site is not a test bench (2026-12-12)
@@ -34,7 +66,8 @@ Vercel paused all of placetta.com for 30 days when a middleware that ran on ever
 4 hours of CPU (docs/LESSONS.md, 2026-12-12, two entries). A page visit runs no code of ours, on either host: on
 Vercel the one middleware matches `/app/region.json` only, with no function and no cron (`npm run test:agent`
 checks); on Cloudflare Pages `functions/[[path]].js` runs only on the paths `_routes.json` names
-(`scripts/cloudflare-pages.mjs` writes it from `vercel.json`). A redirect or a header is a line in `vercel.json`,
+(`scripts/cloudflare-pages.mjs` writes it from `vercel.json`; the app's own page is a file, and each build keeps the last
+version's app files, so a page never outlives them; `npm run test:host`). A redirect or a header is a line in `vercel.json`,
 written plainly enough for that script to carry; anything else is done at build time or on Supabase.
 Measure speed, layout and links on a local build (`npm run beam && npm run site:check && npm run guides:build`, then
 serve `site/`). The live site is measured once per deploy, three runs a page at most, never in a loop: our own

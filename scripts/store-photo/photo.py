@@ -125,31 +125,87 @@ def thing(title, keep, idx, paints, smooth=True):
 full = np.zeros(len(part), dtype=bool); full[:solid] = True; IDX = np.concatenate([which, np.zeros(len(part) - solid, dtype=which.dtype)]); PART = spec["parts"]; hide = {PART[k] for k in ("patio", "bar", "scale", "music", "bins", "board")} | set(range(PART["binder"], PART["binder"] + 8)); hide -= {PART[k] for k in str(opt.get("with", "")).split(",") if k in PART}
 real = {PART["shell"], PART["door"]}; today = opt.get("day") == "today"; things = {}
 for q in sorted(set(part[:solid].tolist())):
-    if q in hide or (today and q not in real): continue
-    things[q] = thing(f"part{q}", full & (part == q), IDX, mats)
+    if q in hide or (today and q not in real) or (view == "garage" and q != PART["sign"]): continue
+    things[q] = thing(f"part{q}", full & (part == q) & (pos.reshape(-1, 3, 3)[:, :, 2].mean(1) < .19 if view in ("poster", "garage") and q == PART["sign"] else True), IDX, mats)
 # glass: what it reflects over what is behind it, so the street can be put behind it later
 def clear(kind):   # as much light back as glass gives, from either side of it
     p = Paint(f"glass{kind}"); edge = p.math("POWER", p.n("LayerWeight", i0=.5).outputs["Facing"], 5.0); f = p.math("ADD", .07 if kind == 0 else .06, p.math("MULTIPLY", edge, .9)); g = p.n("BsdfGlossy", i0=(1, 1, 1), i1=.0 if kind == 0 else .015); tint = (.97, .985, .975) if kind == 0 else (.95, .965, .96); p.out(p.n("MixShader", i0=f, i1=p.n("BsdfTransparent", i0=tint), i2=g)); return p.m
 panes = [clear(0), clear(1), clear(2)]; GL = np.zeros(len(part), dtype=np.int64); GL[solid:] = np.minimum(2, mat[solid:, 1]); glass = ~full
-outdoors = view == "front"
+outdoors = view in ("front", "poster", "garage")
 for q in sorted(set(part[solid:].tolist())):
-    if q in hide or (today and q not in real) or (not outdoors and q in (PART["shell"], PART["door"])): continue
+    if view == "garage" or q in hide or (today and q not in real) or (not outdoors and q in (PART["shell"], PART["door"])): continue
     things[1000 + q] = thing(f"glass{q}", glass & (part == q), GL, panes)
+
+
+if view in ("poster", "garage"):   # the shop front straight on: a white sign to be tinted later, the door shut, paper on the windows until it opens
+    white = Paint("signwhite"); co = white.here(); white.body(Base_Color=white.mix(white.noise(co, 1.2, 5), (.80, .80, .79), (.88, .88, .87)), Roughness=.42, Normal=white.bump(white.noise(co, 160, 3), .05, .0012))
+    o = things.get(PART["sign"])
+    if o:
+        for i, m in enumerate(o.data.materials):
+            if not m.name.startswith("iron"): o.data.materials[i] = white.m
+    if "open" not in opt and view == "poster":
+        from mathutils import Matrix
+        hinge = P((-.555, 0, -.11)); R = Matrix.Translation(hinge) @ Matrix.Rotation(float(opt.get("shut", -1.36)), 4, "Z") @ Matrix.Translation(-hinge)
+        for q in (PART["door"], 1000 + PART["door"]):
+            if things.get(q): things[q].matrix_world = R @ things[q].matrix_world
+    if "paper" in opt and view == "poster":
+        import random as _r; _r.seed(5)
+        tone = hexa(str(opt.get("tone", "#C79A67")) if str(opt.get("tone", "")).startswith("#") else "#C79A67")
+        def sheet(x0, x1, y0, y1, z, tilt=0.0):
+            nx, ny = 26, 40; v = []; f = []
+            for j in range(ny + 1):
+                for i in range(nx + 1):
+                    a, b = i / nx, j / ny; x = x0 + (x1 - x0) * a + tilt * (b - .5); y = y0 + (y1 - y0) * b + (.006 * math.sin(a * 9 + x0 * 7) if j == 0 else 0)
+                    v.append(P((x, y, z - .006 * math.sin(a * 5.1 + b * 3.7 + x0 * 3) - .004 * math.sin(b * 11 + a * 2))))
+            for j in range(ny):
+                for i in range(nx): k = j * (nx + 1) + i; f.append((k, k + 1, k + nx + 2, k + nx + 1))
+            m = bpy.data.meshes.new("sheet"); m.from_pydata(v, [], f); m.polygons.foreach_set("use_smooth", np.ones(len(m.polygons), dtype=bool)); p = Paint("kraft"); co = p.here()
+            fib = p.noise(co, 420, 4, .7); big = p.noise(co, 1.7, 3, .5); long = p.noise(p.here(6.5, 1, .75), 1.0, 2, .45, .5); fine = p.noise(p.here(21, 1, 2.6), 1.0, 3, .5, .8)
+            up = p.n("SeparateXYZ", i0=co).outputs[2]; wob = p.math("MULTIPLY", p.math("SUBTRACT", p.noise(co, 3.0, 2), .5), .012); fold = 0.0
+            for q in (y0 + (y1 - y0) * (.335 + _r.uniform(-.012, .012)), y0 + (y1 - y0) * (.668 + _r.uniform(-.012, .012))): fold = p.math("MAXIMUM", fold, p.ramp(p.math("ABSOLUTE", p.math("SUBTRACT", p.math("ADD", up, wob), q)), (.0, 1.0), (.011, 0.0)))
+            wave = p.math("ADD", p.math("MULTIPLY", long, .7), p.math("MULTIPLY", fine, .3)); lit = p.ramp(wave, (.33, 0.0), (.68, 1.0))
+            a = p.mix(big, shade(tone, .92), shade(tone, 1.06)); a = p.mix(p.math("MULTIPLY", fib, .3), a, shade(tone, .7)); nrm = p.bump(p.math("ADD", wave, p.math("MULTIPLY", fold, .06)), .55, .035)
+            glow = p.mix(lit, shade(tone, .93), shade(tone, 1.32)); glow = p.mix(p.math("MULTIPLY", fold, .34), glow, shade(tone, .6)); glow = p.mix(p.math("MULTIPLY", fib, .16), glow, shade(tone, .62))
+            d = p.n("BsdfDiffuse", i0=a, Normal=nrm); t = p.n("BsdfTranslucent", i0=glow, Normal=nrm); p.out(p.n("MixShader", i0=float(opt.get("thin", .42)), i1=d, i2=t)); m.materials.append(p.m); o = bpy.data.objects.new("sheet", m); scene.collection.objects.link(o)
+        for x0, x1 in ((-2.93, -.635), (.635, 2.93)):
+            n = 3; w_ = (x1 - x0) / n
+            for i in range(n): sheet(x0 + i * w_ - .03, x0 + (i + 1) * w_ + .035, .40, 2.36, -.135 - .006 * (i % 2), .03 * _r.uniform(-1, 1))
+            sheet(x0 - .02, x1 + .02, 2.34, 2.92, -.15)
+        sheet(-.6, .6, 2.34, 2.92, -.15); sheet(-.58, .58, -.02, 2.36, -.185)
+        # what holds it up: strips of paper tape over the seams and the corners, on the glass side
+        tp = Paint("tape"); co = tp.here(); tb = tp.mix(tp.noise(co, 60, 4), (.66, .60, .47), (.80, .74, .60)); tp.out(tp.n("MixShader", i0=.22, i1=tp.n("BsdfDiffuse", i0=tb), i2=tp.n("BsdfTranslucent", i0=tb)))
+        def tape(x, y, w_, h_, a_):
+            c_, s_ = math.cos(a_), math.sin(a_); q = [(x + c_ * u - s_ * v, y + s_ * u + c_ * v, -.127) for u, v in ((-w_ / 2, -h_ / 2), (w_ / 2, -h_ / 2), (w_ / 2, h_ / 2), (-w_ / 2, h_ / 2))]
+            m = bpy.data.meshes.new("tape"); m.from_pydata([P(k) for k in q], [], [(0, 1, 2, 3)]); m.materials.append(tp.m); scene.collection.objects.link(bpy.data.objects.new("tape", m))
+        for x0, x1 in ((-2.93, -.635), (.635, 2.93)):
+            w_ = (x1 - x0) / 3
+            for i in (1, 2):
+                for y in (2.16, 1.36, .62): tape(x0 + i * w_ + _r.uniform(-.012, .012), y + _r.uniform(-.09, .09), .17, .05, _r.uniform(-.12, .12))
+            for x, a_ in ((x0 + .05, .75), (x1 - .05, -.75)): tape(x, 2.27, .17, .05, a_)
 
 def warm(k):
     t = k / 100; r = 255 if t <= 66 else 329.7 * (t - 60) ** -.1332; g = 99.47 * math.log(t) - 161.12 if t <= 66 else 288.12 * (t - 60) ** -.0755; b = 255 if t >= 66 else 0 if t <= 19 else 138.52 * math.log(t - 10) - 305.04; q = [linear(max(0, min(255, x))) for x in (r, g, b)]; return [x / max(q) for x in q]
-lamp = float(opt.get("lamps", 1)) * (0 if today else 1)
+lamp = float(opt.get("lamps", 1)) * (0 if today and "lit" not in opt else 1)
 for i, l in enumerate(spec["lamps"]):
-    if not lamp: break
+    if not lamp or view == "garage": break
     if l["kind"] == "ball": d = bpy.data.lights.new(f"l{i}", "POINT"); d.shadow_soft_size = l["size"][0] + .004
     elif l["kind"] == "spot": d = bpy.data.lights.new(f"l{i}", "SPOT"); d.shadow_soft_size = l["size"][0]; d.spot_size = l["size"][1] * 2; d.spot_blend = .8
     else: d = bpy.data.lights.new(f"l{i}", "AREA"); d.shape = "RECTANGLE"; d.size, d.size_y = l["size"]
-    d.energy = l["watts"] * lamp; d.color = warm(l["warm"]); o = bpy.data.objects.new(d.name, d); scene.collection.objects.link(o); o.location = P(l["at"]); o.visible_camera = False
+    d.energy = l["watts"] * lamp; d.color = warm(l["warm"] * float(opt.get("lampk", 1))); o = bpy.data.objects.new(d.name, d); scene.collection.objects.link(o); o.location = P(l["at"]); o.visible_camera = False
     if l.get("to"): o.rotation_euler = (P(l["to"]) - P(l["at"])).to_track_quat("-Z", "Y").to_euler()
 
+
+def area(at, to, size, watts, kelvin, spread=180):
+    d = bpy.data.lights.new("eve", "AREA"); d.shape = "RECTANGLE"; d.size, d.size_y = size; d.energy = watts; d.color = warm(kelvin); d.spread = math.radians(spread); o = bpy.data.objects.new("eve", d); scene.collection.objects.link(o); o.location = P(at); o.rotation_euler = (P(to) - P(at)).to_track_quat("-Z", "Y").to_euler(); o.visible_camera = False; o.visible_glossy = False; return o
+if view in ("poster", "garage"):
+    g = float(opt.get("glow", 0))
+    if g and view == "poster":
+        for x, y, w_, k_ in ((-2.35, 1.75, .5, .9), (-1.2, 1.35, .5, 1.05), (0, 1.6, .5, .8), (1.15, 1.75, .5, 1.05), (2.3, 1.3, .5, .85)): area((x, y, -1.15), (x, y - .05, 0), (w_, .7), g * k_, float(opt.get("glowk", 2900)))
+    sl = float(opt.get("signlight", 0))
+    if sl: area((0, 3.712, .148), (0, 3.1, .118), (6.2, .02), sl, float(opt.get("signk", 3800)), 150)
 # outside: a real sky over a real city square, the sun where it's told to be, pavement and road, and the store's own wall
 hour = opt.get("hour", "day"); W = bpy.data.worlds.new("w"); scene.world = W; W.use_nodes = True; t = W.node_tree; env = t.nodes.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(os.path.join(folder, str(opt.get("hdr", "sky.hdr")))); tc = t.nodes.new("ShaderNodeTexCoord"); mp = t.nodes.new("ShaderNodeMapping"); mp.inputs[2].default_value = (0, 0, math.radians(float(opt.get("turn", 40)))); t.links.new(tc.outputs[0], mp.inputs[0]); t.links.new(mp.outputs[0], env.inputs[0]); bg = t.nodes["Background"]; t.links.new(env.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = float(opt.get("sky", 1.0))
-sun = bpy.data.lights.new("sun", "SUN"); sun.energy = float(opt.get("sun", 5.0)); sun.angle = math.radians(.6); sun.color = (1, .93, .83); so = bpy.data.objects.new("sun", sun); scene.collection.objects.link(so); az, al = float(opt.get("az", 42)), float(opt.get("alt", 37)); d = Vector((-math.sin(math.radians(az)) * math.cos(math.radians(al)), math.cos(math.radians(az)) * math.cos(math.radians(al)), -math.sin(math.radians(al)))); so.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+sun = bpy.data.lights.new("sun", "SUN"); sun.energy = float(opt.get("sun", 5.0)); sun.angle = math.radians(.6); sun.color = tuple(float(q) for q in str(opt.get("suncolor", "1,.93,.83")).split(",")); so = bpy.data.objects.new("sun", sun); scene.collection.objects.link(so); az, al = float(opt.get("az", 42)), float(opt.get("alt", 37)); d = Vector((-math.sin(math.radians(az)) * math.cos(math.radians(al)), math.cos(math.radians(az)) * math.cos(math.radians(al)), -math.sin(math.radians(al)))); so.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
 def slab(q, c, r=.8, how=None):
     m = bpy.data.meshes.new("s"); m.from_pydata([P(p) for p in q], [], [(0, 1, 2, 3)]); p = Paint("slab"); co = p.here(); (how or (lambda p, co: p.body(Base_Color=p.mix(p.noise(co, 1.6, 6), shade(c, .82), shade(c, 1.15)), Roughness=r, Normal=p.bump(p.noise(co, 180, 4), .3, .003))))(p, co); m.materials.append(p.m); o = bpy.data.objects.new("s", m); scene.collection.objects.link(o); o.visible_camera = outdoors; return o
 def paving(p, co):   # poured concrete, scored in squares, walked on for years
@@ -166,10 +222,13 @@ def brickwork(p, co):   # brick under many coats of warm white paint
 slab([(-40, -.02, .02), (-40, -.02, 4.4), (40, -.02, 4.4), (40, -.02, .02)], (.42, .41, .39), how=paving); slab([(-40, -.15, 4.55), (-40, -.15, 60), (40, -.15, 60), (40, -.15, 4.55)], (.075, .075, .078), how=asphalt); slab([(-40, -.02, 4.4), (-40, -.02, 4.55), (40, -.02, 4.55), (40, -.02, 4.4)], (.4, .39, .37)); slab([(-40, -.15, 4.55), (40, -.15, 4.55), (40, -.02, 4.55), (-40, -.02, 4.55)], (.36, .35, .33))
 for a, b in ((-40, -3.2), (3.2, 40)): slab([(a, -.02, .0), (b, -.02, .0), (b, 12, .0), (a, 12, .0)], (.55, .52, .47), how=brickwork)
 slab([(-3.2, 3.42, .0), (3.2, 3.42, .0), (3.2, 12, .0), (-3.2, 12, .0)], (.55, .52, .47), how=brickwork); X = 3.23
-for q in ([(-X, -.1, 0), (-X, -.1, -10.7), (-X, 3.5, -10.7), (-X, 3.5, 0)], [(X, -.1, 0), (X, -.1, -10.7), (X, 3.5, -10.7), (X, 3.5, 0)], [(-X, 3.43, 0), (X, 3.43, 0), (X, 3.43, -10.7), (-X, 3.43, -10.7)], [(-X, -.1, -10.7), (X, -.1, -10.7), (X, 3.5, -10.7), (-X, 3.5, -10.7)], [(-X, -.03, 0), (X, -.03, 0), (X, -.03, -10.7), (-X, -.03, -10.7)]): slab(q, (.4, .4, .4)).visible_camera = False
+if view != "garage":
+    for q in ([(-X, -.1, 0), (-X, -.1, -10.7), (-X, 3.5, -10.7), (-X, 3.5, 0)], [(X, -.1, 0), (X, -.1, -10.7), (X, 3.5, -10.7), (X, 3.5, 0)], [(-X, 3.43, 0), (X, 3.43, 0), (X, 3.43, -10.7), (-X, 3.43, -10.7)], [(-X, -.1, -10.7), (X, -.1, -10.7), (X, 3.5, -10.7), (-X, 3.5, -10.7)], [(-X, -.03, 0), (X, -.03, 0), (X, -.03, -10.7), (-X, -.03, -10.7)]): slab(q, (.4, .4, .4)).visible_camera = False
+if view == "poster":
+    slab([(-3.21, .016, .03), (3.21, .016, .03), (3.21, .016, -.2), (-3.21, .016, -.2)], (.10, .10, .105)); slab([(-3.21, -.03, .03), (3.21, -.03, .03), (3.21, .016, .03), (-3.21, .016, .03)], (.10, .10, .105))
 rnd = np.random.default_rng(7)
 if outdoors:   # a street tree out of the picture, for its shade on the front
-    n = 15000; reach = 11.5; sx, sz, sy = math.sin(math.radians(az)) * math.cos(math.radians(al)), math.cos(math.radians(az)) * math.cos(math.radians(al)), math.sin(math.radians(al)); hub = rnd.integers(0, 26, n); hubs = np.stack([rnd.normal(-3.3, 1.5, 26), rnd.normal(3.6, .95, 26), rnd.normal(0, .8, 26)], 1); c = hubs[hub] + rnd.normal(0, .36, (n, 3)) + np.array([-sx * reach, sy * reach, sz * reach]); u = rnd.normal(size=(n, 3)); u /= np.linalg.norm(u, axis=1)[:, None]; v = np.cross(u, rnd.normal(size=(n, 3))); v /= np.linalg.norm(v, axis=1)[:, None]; k = rnd.uniform(.05, .095, n)[:, None]
+    n = 15000; reach = 11.5; sx, sz, sy = math.sin(math.radians(az)) * math.cos(math.radians(al)), math.cos(math.radians(az)) * math.cos(math.radians(al)), math.sin(math.radians(al)); hub = rnd.integers(0, 26, n); tr = [float(q) for q in str(opt.get('tree', '-3.3,1.5,3.6,.95')).split(',')]; hubs = np.stack([rnd.normal(tr[0], tr[1], 26), rnd.normal(tr[2], tr[3], 26), rnd.normal(0, .8, 26)], 1); c = hubs[hub] + rnd.normal(0, .36, (n, 3)) + np.array([-sx * reach, sy * reach, sz * reach]); u = rnd.normal(size=(n, 3)); u /= np.linalg.norm(u, axis=1)[:, None]; v = np.cross(u, rnd.normal(size=(n, 3))); v /= np.linalg.norm(v, axis=1)[:, None]; k = rnd.uniform(.05, .095, n)[:, None]
     q = np.stack([c - u * k, c + v * k * .55, c + u * k, c - v * k * .55], 1).reshape(-1, 3); m = bpy.data.meshes.new("tree"); m.from_pydata([P(x) for x in q], [], [(4 * i, 4 * i + 1, 4 * i + 2, 4 * i + 3) for i in range(n)]); p = Paint("treeleaf"); p.out(p.n("MixShader", i0=.4, i1=p.n("BsdfDiffuse", i0=(.09, .15, .03)), i2=p.n("BsdfTranslucent", i0=(.2, .32, .05)))); m.materials.append(p.m); o = bpy.data.objects.new("tree", m); scene.collection.objects.link(o); o.visible_camera = False; o.visible_glossy = False
 
 # ---------------------------------------------------------------- what a shop collects in its first week, on top of what the licenses put there
@@ -215,6 +274,93 @@ if "props" in opt:   # their shapes, for the marks (marks.py)
         for o in l:
             e = o.evaluated_get(dg); m = e.to_mesh(); m.calc_loop_triangles(); v = np.empty(len(m.vertices) * 3); m.vertices.foreach_get("co", v); v = v.reshape(-1, 3) @ np.array(o.matrix_world)[:3, :3].T + np.array(o.matrix_world)[:3, 3]; q = np.empty(len(m.loop_triangles) * 3, dtype=np.int32); m.loop_triangles.foreach_get("vertices", q); tri.append(np.stack([v[q][:, 0], v[q][:, 2], -v[q][:, 1]], 1)); ids.append(np.full(len(m.loop_triangles), PART[k], dtype=np.uint8))
     np.concatenate(tri).astype(np.float32).tofile(f"{folder}/props-pos.bin"); np.concatenate(ids).tofile(f"{folder}/props-part.bin"); print(sum(len(i) for i in ids), "triangles of extras"); sys.exit()
+
+if view == "garage":   # a workshop's front on the same wall: a steel door in eight ribs, and behind it a room of cartons
+    for l_ in EXTRA.values():
+        for o in l_: o.hide_render = True
+    slab([(-2.26, .012, .05), (2.26, .012, .05), (2.26, .012, -.1), (-2.26, .012, -.1)], (.12, .12, .125)); slab([(-2.26, -.03, .05), (2.26, -.03, .05), (2.26, .012, .05), (-2.26, .012, .05)], (.12, .12, .125))
+    slab([(-3.2, -.03, .03), (-2.2, -.03, .03), (-2.2, .01, .03), (-3.2, .01, .03)], (.30, .28, .26)); slab([(2.2, -.03, .03), (3.2, -.03, .03), (3.2, .01, .03), (2.2, .01, .03)], (.30, .28, .26))
+    rg = np.random.default_rng(11); G = 2.2; HI = 2.75; opened = "open" in opt
+    for a, b, y0, y1 in ((-3.2, -G, -.02, 3.42), (G, 3.2, -.02, 3.42), (-G, G, HI, 3.42)): slab([(a, y0, 0), (b, y0, 0), (b, y1, 0), (a, y1, 0)], (.55, .52, .47), how=brickwork)
+    IRON = plain((.035, .037, .042), .45, "frame"); STEELY = plain((.30, .33, .36), .38, "track", Metallic=.6)
+    for sx in (-1, 1): wear(block((sx * (G + .03), HI / 2, .012), (.075, HI + .06, .09), .006, title="jamb"), IRON)
+    wear(block((0, HI + .03, .012), (G * 2 + .14, .075, .09), .006, title="lintel"), IRON)
+    # the walls' thickness, the floor, the room
+    white_ = lambda p, co: p.body(Base_Color=p.mix(p.noise(co, 1.4, 5), (.70, .68, .63), (.80, .78, .73)), Roughness=.7, Normal=p.bump(p.noise(co, 30, 3), .12, .004))
+    def poured(p, co): b = p.noise(co, .7, 7, .62); a = p.mix(b, (.30, .29, .275), (.47, .455, .43)); p.body(Base_Color=p.mix(p.math("MULTIPLY", p.noise(co, 300, 3), .2), a, (.36, .35, .33)), Roughness=p.math("ADD", p.math("MULTIPLY", b, .22), .22), Normal=p.bump(p.noise(co, 9, 4), .08, .003))
+    R0, DP, TP = 3.05, 8.2, 3.2
+    slab([(-R0, 0, .0), (R0, 0, .0), (R0, 0, -DP), (-R0, 0, -DP)], (.4, .4, .4), how=poured)
+    slab([(-R0, 0, -.12), (-R0, TP, -.12), (-R0, TP, -DP), (-R0, 0, -DP)], (.7, .7, .7), how=white_); slab([(R0, 0, -.12), (R0, TP, -.12), (R0, TP, -DP), (R0, 0, -DP)], (.7, .7, .7), how=white_)
+    slab([(-R0, 0, -DP), (R0, 0, -DP), (R0, TP, -DP), (-R0, TP, -DP)], (.7, .7, .7), how=white_); slab([(-R0, TP, -.12), (R0, TP, -.12), (R0, TP, -DP), (-R0, TP, -DP)], (.6, .6, .6), how=white_)
+    slab([(-R0, HI, -.12), (R0, HI, -.12), (R0, TP, -.12), (-R0, TP, -.12)], (.5, .5, .5)); [slab([(sx * G, 0, -.12), (sx * R0, 0, -.12), (sx * R0, TP, -.12), (sx * G, TP, -.12)], (.5, .5, .5)) for sx in (-1, 1)]
+    [slab([(sx * G, 0, .0), (sx * G, 0, -.12), (sx * G, HI, -.12), (sx * G, HI, .0)], (.45, .43, .4)) for sx in (-1, 1)]; slab([(-G, HI, .0), (G, HI, .0), (G, HI, -.12), (-G, HI, -.12)], (.45, .43, .4))
+    if not opened:
+        paintd = Paint("doorpaint"); co = paintd.here(); up = paintd.n("SeparateXYZ", i0=co).outputs[2]; rib = paintd.math("SINE", paintd.math("MULTIPLY", up, 2 * math.pi / .1146)); dirt = paintd.noise(co, 2.1, 6, .62)
+        col = hexa(str(opt.get("door", "#5F7385"))); paintd.body(Base_Color=paintd.mix(paintd.math("MULTIPLY", dirt, .5), shade(col, 1.08), shade(col, .74)), Roughness=paintd.math("ADD", paintd.math("MULTIPLY", dirt, .2), .32), Normal=paintd.bump(rib, .5, .010))
+        n = 5; hh = (HI - .03) / n; win = Paint("winglow"); co = win.here(); gl = win.noise(co, 1.3, 3); win.out(win.n("AddShader", i0=win.n("Emission", i0=win.mix(gl, (1.0, .30, .055), (1.0, .43, .12)), i1=float(opt.get("winlight", 1.7))), i1=win.n("BsdfGlossy", i0=(.02, .02, .02), i1=.12)))
+        for i in range(n):
+            y = .035 + hh * i; wear(block((0, y + hh / 2, -.07), (G * 2 - .02, hh - .012, .055), .012, title="section"), paintd.m)
+            if i == 3:
+                for x in (-1.62, -.54, .54, 1.62): wear(block((x, y + hh / 2, -.041), (.86, .34, .012), .02, title="winframe"), IRON); wear(block((x, y + hh / 2, -.034), (.79, .27, .008), .012, title="window"), win.m)
+        wear(block((0, .75, -.03), (.34, .035, .03), .01, title="handle"), STEELY)
+        for x in (-1.4, 0, 1.4): area((x, .30, -.8), (x, .02, .6), (1.2, .12), 9, 2700)
+    else:
+        for sx in (-1, 1): wear(block((sx * (G - .035), HI / 2, -.16), (.05, HI, .07), .006, title="rail"), STEELY)
+        wear(block((0, HI - .05, -.24), (G * 2 - .1, .10, .22), .03, title="curl"), plain(hexa(str(opt.get("door", "#5F7385"))), .4, "curlpaint"))
+        def cardboard(k):
+            p = Paint("carton"); co = p.here(); f = p.noise(co, 260, 4, .7); b = p.noise(co, 5, 4); c = (.47 * k, .305 * k, .165 * k); p.body(Base_Color=p.mix(p.math("MULTIPLY", f, .3), p.mix(b, shade(c, .9), shade(c, 1.1)), shade(c, .7)), Roughness=.78, Normal=p.bump(p.noise(p.here(180, 180, 6), 1.0, 2), .10, .0012)); return p.m
+        KR = [cardboard(k) for k in (.92, 1.0, 1.1, 1.22)]; TAPE = plain((.62, .47, .28), .3, "cartontape"); LAB = plain((.84, .83, .80), .6, "label"); WOOD = plain((.42, .30, .19), .7, "pallet"); BEAM = plain(hexa("#D4502F"), .45, "beam"); POST = plain(hexa("#2F4D6B"), .5, "post")
+        def carton(x, y, z, w_, h_, d_, yaw=0.0):
+            wear(block((x, y + h_ / 2, z), (w_, h_, d_), .006, yaw, title="carton"), KR[int(rg.integers(0, 4))]); fz = z + d_ / 2 * math.cos(yaw); fx = x - d_ / 2 * math.sin(-yaw) * -1
+            wear(block((x + math.sin(yaw) * d_ / 2, y + h_ - .045, z + math.cos(yaw) * d_ / 2), (.052, .09, .003), .0006, yaw, title="tape"), TAPE)
+            if rg.random() < .6: wear(block((x + math.sin(yaw) * d_ / 2 + w_ * .24 * math.cos(yaw), y + h_ * .45, z + math.cos(yaw) * d_ / 2), (min(.13, w_ * .34), min(.09, h_ * .3), .003), .0006, yaw, title="label"), LAB)
+        def shelf(cx, cz, long, deep, yaw, levels, fill=.93):   # long runs across the shelf's own front
+            c_, s_ = math.cos(yaw), math.sin(yaw); on = lambda u, v: (cx + c_ * u + s_ * v, cz - s_ * u + c_ * v)
+            for u in (-long / 2, long / 2):
+                for v in (-deep / 2, deep / 2): x, z = on(u, v); wear(block((x, 1.24, z), (.05, 2.48, .05), .004, yaw, title="post"), POST)
+            for y in levels:
+                for v in (-deep / 2, deep / 2): x, z = on(0, v); wear(block((x, y - .05, z), (long, .075, .03), .004, yaw, title="beam"), BEAM)
+                x, z = on(0, 0); wear(block((x, y - .012, z), (long, .02, deep), .003, yaw, title="deck"), WOOD)
+                u = -long / 2 + .06
+                while u < long / 2 - .3:
+                    w_ = float(rg.uniform(.30, .56)); h_ = float(rg.uniform(.24, .56)); d_ = float(rg.uniform(.34, deep - .06)); w_ = min(w_, long / 2 - .05 - u)
+                    if rg.random() < fill:
+                        x, z = on(u + w_ / 2, deep / 2 - d_ / 2 - .03 - float(rg.uniform(0, .05))); carton(x, y, z, w_ - .02, h_, d_, yaw + float(rg.uniform(-.03, .03)))
+                        if h_ < .36 and rg.random() < .5: carton(x, y + h_, z, w_ * .8, float(rg.uniform(.16, .26)), d_ * .8, yaw + float(rg.uniform(-.08, .08)))
+                    u += w_ + float(rg.uniform(.01, .05))
+        shelf(-.98, -DP + .5, 1.9, .72, 0, (.14, .92, 1.70, 2.46)); shelf(1.0, -DP + .5, 1.9, .72, 0, (.14, .92, 1.70, 2.46))
+        for z in (-2.1, -4.2, -6.3): shelf(-2.62, z, 1.95, .70, math.pi / 2, (.14, .92, 1.70)); shelf(2.62, z, 1.95, .70, -math.pi / 2, (.14, .92, 1.70))
+        def pallet(cx, cz, yaw, rows_, n_):
+            for k in range(5): wear(block((cx + math.cos(yaw) * (k - 2) * .24, .12, cz - math.sin(yaw) * (k - 2) * .24), (.18, .022, .95), .003, yaw, title="plank"), WOOD)
+            for k in (-1, 0, 1): wear(block((cx + math.sin(yaw) * k * .4, .055, cz + math.cos(yaw) * k * .4), (1.15, .09, .09), .003, yaw, title="runner"), WOOD)
+            for j in range(rows_):
+                for a_ in range(n_):
+                    for b_ in range(2):
+                        if j == rows_ - 1 and rg.random() < .35: continue
+                        u, v = (a_ - (n_ - 1) / 2) * (1.12 / n_), (b_ - .5) * .46; carton(cx + math.cos(yaw) * u + math.sin(yaw) * v, .132 + j * .335, cz - math.sin(yaw) * u + math.cos(yaw) * v, 1.12 / n_ - .012, .33, .45, yaw + float(rg.uniform(-.015, .015)))
+        pallet(-1.05, -3.1, .10, 3, 3); pallet(.62, -5.2, -.07, 4, 2)
+        # a bench to pack at, a lamp over it, a hand truck, a roll of tape
+        wear(block((1.28, .88, -2.5), (1.15, .045, .62), .006, .06, title="bench"), plain((.52, .37, .22), .45, "benchtop"))
+        for u in (-.5, .5):
+            for v in (-.24, .24): wear(block((1.28 + u, .43, -2.5 + v), (.045, .86, .045), .004, .06, title="leg"), IRON)
+        carton(1.05, .9025, -2.52, .42, .26, .34, .2); carton(1.56, .9025, -2.6, .26, .18, .24, -.3)
+        wear(stick((-.02, .02, -2.0), (-.16, 1.24, -2.42), .014, title="truck"), BEAM); wear(stick((.32, .02, -2.0), (.18, 1.24, -2.42), .014, title="truck"), BEAM)
+        for t_ in (.18, .5, .82): wear(stick((-.02 - .14 * t_, .02 + 1.22 * t_, -2.0 - .42 * t_), (.32 - .14 * t_, .02 + 1.22 * t_, -2.0 - .42 * t_), .010, title="truck"), BEAM)
+        wear(block((.15, .03, -1.9), (.38, .012, .2), .002, title="plate"), STEELY)
+        for x in (-.02, .32): o_ = stick((x - .02, .1, -2.06), (x + .02, .1, -2.06), .1, 40, "wheel"); wear(o_, plain((.03, .03, .032), .6, "tyre"))
+        for x, z in ((-1.25, -1.9), (1.25, -1.9), (-1.25, -5.0), (1.25, -5.0)):
+            wear(lathe([(.03, .2), (.05, .19), (.06, .12), (.21, .0), (.205, -.004), (.055, .11)], at=(x, 2.62, z), title="shade"), plain((.05, .055, .06), .4, "shade")); wear(lathe([(0, .0), (.045, .02), (.05, .06), (0, .1)], at=(x, 2.62, z), title="bulb"), make("glow", 1, (1, .72, .42), 0)); wear(stick((x, 2.8, z), (x, 3.2, z), .004, title="cord"), IRON)
+            d = bpy.data.lights.new("pend", "SPOT"); d.energy = 210; d.color = warm(3000); d.spot_size = math.radians(140); d.spot_blend = .9; d.shadow_soft_size = .07; o = bpy.data.objects.new("pend", d); scene.collection.objects.link(o); o.location = P((x, 2.58, z)); o.rotation_euler = (0, 0, 0); o.visible_camera = False
+        area((0, 3.1, -4), (0, 0, -4), (4.5, 6.5), 120, 3300)
+    # a lamp on the brick either side of the door
+    for sx in (-1, 1):
+        x = sx * 2.74; wear(block((x, 2.44, .03), (.09, .15, .05), .01, title="plate"), IRON); wear(stick((x, 2.47, .05), (x, 2.52, .17), .012, title="arm"), IRON)
+        wear(lathe([(.02, .10), (.035, .09), (.045, .06), (.105, -.02), (.10, -.024), (.04, .05)], at=(x, 2.44, .19), title="lampshade"), IRON); wear(lathe([(0, -.02), (.03, .0), (.032, .03), (0, .055)], at=(x, 2.44, .19), title="bulb"), make("glow", 1, (1, .70, .38), 0))
+        d = bpy.data.lights.new("bulk", "SPOT"); d.energy = float(opt.get("bulk", 26)); d.color = warm(2800); d.spot_size = math.radians(118); d.spot_blend = .85; d.shadow_soft_size = .03; o = bpy.data.objects.new("bulk", d); scene.collection.objects.link(o); o.location = P((x, 2.42, .19)); o.rotation_euler = (0, 0, 0); o.visible_camera = False
+
+if "paper" in opt:   # what lies on the sill would be in front of the paper
+    for o in scene.objects:
+        if o.name.startswith("books"): o.hide_render = True
 
 # the photographer: eye height, the walls upright, one thing sharp
 s = VIEWS[view]; opt.setdefault("f", s["f"]); eye, look, fov = [float(x) for x in s["eye"]], [float(x) for x in s["look"]], float(opt.get("fov", s["fov"])); cam = bpy.data.cameras.new("c"); o = bpy.data.objects.new("c", cam); scene.collection.objects.link(o); scene.camera = o; o.location = P(eye); d = P(look) - P(eye); flat = Vector((d.x, d.y, 0)); o.rotation_euler = flat.to_track_quat("-Z", "Y").to_euler()

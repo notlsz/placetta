@@ -10,13 +10,13 @@ A form can have more than one channel. Team only means Placetta has no route it 
 
 | Channel | Before (2026-10-17) | Now |
 |---|---:|---:|
-| Team only | 231 | 434 |
-| Email | 5 | 40 |
+| Team only | 231 | 432 |
+| Email | 5 | 42 |
 | Fax | 4 | 28 |
-| Certified mail | 13 | 104 |
+| Certified mail | 13 | 106 |
 | Agency portal | 16 | 378 |
 | Owner packet | 0 | 32 |
-| Any route Placetta sends on | 703 | 468 |
+| Any route Placetta sends on | 703 | 470 |
 
 ## How each form would go on its first try
 
@@ -30,12 +30,12 @@ With every channel switched on, a saved login for each portal and a connected ma
 | By certified mail | 0 | 0 | 1 |
 | Owner packet: the owner sends it | 0 | 31 | 32 |
 | Signed by hand, then Placetta faxes it | 3 | 6 | 10 |
-| Signed by hand, then Placetta emails it | 0 | 0 | 24 |
+| Signed by hand, then Placetta emails it | 0 | 0 | 26 |
 | Signed by hand, mailed back in Placetta's return envelope | 0 | 0 | 47 |
 | Signed by hand and sent by the owner | 6 | 25 | 1 |
-| The Placetta team | 233 | 336 | 437 |
+| The Placetta team | 233 | 336 | 435 |
 
-Of the 437 forms with the team, 18 are insurance the owner buys from an insurer (workers' compensation), which the plan keeps as the owner's step: nothing is filed, so 419 are forms the team files.
+Of the 435 forms with the team, 18 are insurance the owner buys from an insurer (workers' compensation), which the plan keeps as the owner's step: nothing is filed, so 417 are forms the team files.
 
 ## Portal logins
 
@@ -53,7 +53,7 @@ Of the 378 forms filed on an agency portal, who makes the account when the busin
 
 | Place | Form | Channels | First try | Signature | Fee | Source (checked) |
 |---|---|---|---|---|---|---|
-| Federal | Application for Employer Identification Number (EIN) (`irs-ss4`) | fax, mail: +18556416935, Internal Revenue Service, Cincinnati | Signed by hand, then Placetta faxes it | by hand | no fee | [page](https://www.irs.gov/filing/where-to-file-your-taxes-for-form-ss-4) (2026-10-07) |
+| Federal | Application for Employer Identification Number (EIN) (`irs-ss4`) | fax, mail: +18556416935, Internal Revenue Service, Cincinnati | Signed by hand, then Placetta faxes it | by hand | no fee | [page](https://www.irs.gov/filing/where-to-file-your-taxes-for-form-ss-4) (2026-12-25) |
 | Federal | Information Return of a 25% Foreign-Owned U.S. Corporation or a Foreign Corporation Engaged in a U.S. Trade or Business (`irs-5472`) | fax, mail: +18558877737, Internal Revenue Service, Ogden | Signed by hand, then Placetta faxes it | by hand | no fee | [page](https://www.irs.gov/zh-hant/instructions/i5472) (2026-10-13) |
 | Federal | Beneficial ownership report for foreign companies registered in a U.S. state (`fincen-boir`) | portal: boiefiling.fincen.gov | On the agency's portal | none | no fee | [page](https://boiefiling.fincen.gov/resources/BOIR_E-File_Online_Step-by-Step_Instructions.pdf) (2026-10-13) |
 | Federal | ACE Secure Data Portal account for importers (`cbp-ace`) | portal: ace-accounts.cbp.gov | On the agency's portal | typed | no fee | [page](https://content.govdelivery.com/accounts/USDHSCBP/bulletins/41113af) (2026-10-18) |
@@ -172,7 +172,7 @@ Of the 378 forms filed on an agency portal, who makes the account when the busin
 | Washington, DC | DC certified food protection manager card (`dc-food-manager`) | owner packet | Owner packet: the owner sends it | by hand | sent with it | [page](https://doh.dc.gov/sites/default/files/dc/sites/doh/publication/attachments/Application%20for%20ID%20Cards.pdf) (2026-10-18) |
 | Washington, DC | Food services business license (`dc-food`) | portal: boss.dc.gov | On the agency's portal | typed | on the portal | [page](https://dlcp.dc.gov/page/food-services-0) (2026-10-18) |
 | Virginia | Virginia business tax registration (`va-tax`) | portal: account.tax.virginia.gov | On the agency's portal | typed | no fee | [page](https://www.tax.virginia.gov/register-business-virginia) (2026-10-18) |
-| Virginia | Unemployment insurance employer registration (`va-vec`) | mail, portal: www.business.tax.virginia.gov, Virginia Employment Commission, Richmond | On the agency's portal | by hand | no fee | [page](https://vec.virginia.gov/tax-filing-registration) (2026-10-18) |
+| Virginia | Unemployment insurance employer registration (`va-vec`) | mail, portal: employerselfservice.vec.virginia.gov, Virginia Employment Commission, Richmond | On the agency's portal | by hand | no fee | [page](https://vec.virginia.gov/tax-filing-registration) (2026-12-24) |
 | Virginia | Certified food protection manager (`va-food-manager`) | owner packet | Owner packet: the owner sends it | none | in person | [page](https://www.vdh.virginia.gov/environmental-health/food-safety-in-virginia/cfpm/) (2026-10-18) |
 | Arlington | Arlington County business license (`arl-bpol`) | portal: capp.arlingtonva.us | On the agency's portal | typed | not stated | [page](https://www.arlingtonva.us/Government/Programs/Taxes/Business-License-and-Taxes) (2026-10-18) |
 | Arlington | Food service plan review (`arl-plan-review`) | portal: aca-prod.accela.com | On the agency's portal | typed | on the portal | [page](https://arlingtonva.us/Government/Programs/Health/Environmental-Health/Food-Establishment-Plans-Construction) (2026-10-18) |
@@ -244,7 +244,7 @@ Of the 378 forms filed on an agency portal, who makes the account when the busin
 | Montgomery County, MD | Certified food service manager (`moco-cfsm`) | owner packet | Owner packet: the owner sends it | by hand | sent with it | [page](https://www.montgomerycountymd.gov/department-health-human-services/about-us/licensure-regulatory-services/environmental-health-unit/food-service-facility-license) (2026-12-10) |
 | Rockville | Building permit for the build-out (`rock-building`) | portal: mgoconnect.org | On the agency's portal | typed | on the portal | [page](https://www.rockvillemd.gov/services/apply-for-a-building-or-trade-permit/) (2026-12-10) |
 | Rockville | Commercial occupancy permit (`rock-occupancy`) | portal: mgoconnect.org | On the agency's portal | typed | on the portal | [page](https://www.rockvillemd.gov/services/apply-for-a-building-or-trade-permit/) (2026-12-10) |
-| Georgia | Unemployment insurance tax account (DOL-1N) (`ga-dol`) | fax, mail: +14042323285, Georgia Department of Labor, Atlanta | Signed by hand, then Placetta faxes it | by hand | no fee | [page](https://dol.georgia.gov/faqs-employers/employers-faqs-unemployment-insurance) (2026-10-24) |
+| Georgia | Unemployment insurance tax account (DOL-1N) (`ga-dol`) | fax, mail: +14042323285, Georgia Department of Labor, Atlanta | Signed by hand, then Placetta faxes it | by hand | no fee | [page](https://dol.georgia.gov/document/unemployment-tax/application-gdol-tax-account-or-status-change-dol-1n/download) (2026-12-26) |
 | Georgia | Georgia state alcohol license, with the local license (`ga-alcohol`) | portal: gtc.dor.ga.gov | On the agency's portal | typed | not stated | [page](https://dor.georgia.gov/alcohol/apply-license-sell-alcohol) (2026-10-24) |
 | Duluth, GA | Business zoning and use certificate (`dul-zoning`) | portal: app.govwell.com | On the agency's portal | typed | not stated | [page](https://www.duluthga.net/services/city_clerk/new_business_applications/index.php) (2026-10-24) |
 | Duluth, GA | Duluth occupational tax certificate (business license) (`dul-otc`) | portal: duluthga.govbuilt.com | On the agency's portal | typed | not stated | [page](https://www.duluthga.net/services/city_clerk/new_business_applications/index.php) (2026-10-24) |
@@ -268,6 +268,8 @@ Of the 378 forms filed on an agency portal, who makes the account when the busin
 | Federal | Federal basic importer's permit for wine, beer or spirits (`ttb-importer`) | portal: www.ttbonline.gov | On the agency's portal | typed | no fee | [page](https://www.ttb.gov/import-export/itd/importing-bottled-alcohol-beverages-into-the-united-states) (2026-10-24) |
 | Minnesota | Articles of Organization (Minnesota LLC) (`mn-sos-llc`) | portal: mblsportal.sos.state.mn.us | On the agency's portal | typed | on the portal | [page](https://www.sos.mn.gov/business-liens/start-a-business/) (2026-10-24) |
 | Washington | Registration of an out-of-state company (`wa-sos-foreign`) | portal: ccfs.sos.wa.gov | On the agency's portal | typed | on the portal | [page](https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/register-foreign-non-wa-limited-liability-company-llc-online) (2026-10-24) |
+| DEKALB | Food service plan review (`dekalb-plan-review`) | email, mail: dekalb.eh@dph.ga.gov, DeKalb Public Health, Division of Environmental Health, Decatur | Signed by hand, then Placetta emails it | by hand | billed after | [page](https://dekalbpublichealth.com/wp-content/uploads/2025/03/FS-FoodServiceApplication.pdf) (2026-12-26) |
+| DEKALB | Food service permit (`dekalb-food-permit`) | email, mail: dekalb.eh@dph.ga.gov, DeKalb Public Health, Division of Environmental Health, Decatur | Signed by hand, then Placetta emails it | by hand | billed after | [page](https://dekalbpublichealth.com/wp-content/uploads/2025/03/FS-FoodServiceApplication.pdf) (2026-12-26) |
 | Santa Clara County | Fictitious business name (DBA) (`scc-fbn`) | email, mail: bus-rdc@rec.sccgov.org, Clerk-Recorder's Office, Business Division, San Jose | Signed by hand, mailed back in Placetta's return envelope | by hand | sent with it | [page](https://clerkrecorder.santaclaracounty.gov/business-services/apply-renew-or-refile-fictitious-business-name-fbn-statement) (2026-10-31) |
 | Pennsylvania | Registration of an out-of-state company to do business in the state (`pa-foreign-registration`) | portal: file.dos.pa.gov | On the agency's portal | typed | on the portal | [page](https://www.pa.gov/services/dos/register-a-business) (2026-10-24) |
 | Virginia | Registration of an out-of-state company to do business in the state (`va-foreign-registration`) | portal: cis.scc.virginia.gov | On the agency's portal | typed | on the portal | [page](https://www.scc.virginia.gov/businesses/forms-and-fees/foreign-limited-liability-companies/) (2026-10-24) |
@@ -333,7 +335,7 @@ Of the 378 forms filed on an agency portal, who makes the account when the busin
 | Ohio | Ohio employer withholding registration (`oh-withholding`) | portal: myportal.tax.ohio.gov | On the agency's portal | typed | no fee | [page](https://tax.ohio.gov/business/employer-withholding) (2026-10-28) |
 | MI | Michigan sales tax license (`mi-sales`) | portal: mto.treasury.michigan.gov | On the agency's portal | typed | no fee | [page](https://www.michigan.gov/taxes/business-taxes/new-biz) (2026-10-28) |
 | MI | Michigan income tax withholding registration (`mi-withholding`) | portal: mto.treasury.michigan.gov | On the agency's portal | typed | no fee | [page](https://www.michigan.gov/taxes/business-taxes/new-biz) (2026-10-28) |
-| MI | Unemployment insurance employer registration (`mi-uia`) | portal: milogintp.michigan.gov | On the agency's portal | typed | no fee | [page](https://www.michigan.gov/en/leo/bureaus-agencies/uia/employers) (2026-10-28) |
+| MI | Unemployment insurance employer registration (`mi-uia`) | portal: michigan.gov | On the agency's portal | typed | no fee | [page](https://www.michigan.gov/en/leo/bureaus-agencies/uia/employers) (2026-10-28) |
 | MI | Michigan food establishment license (`mi-mdard-food`) | mail: Michigan Department of Agriculture & Rural Development, Lansing | Signed by hand, mailed back in Placetta's return envelope | by hand | sent with it | [page](https://www.michigan.gov/mdard/licensing/food/food-establishment-license/food-establishment-licensing-step-by-step-guide) (2026-10-28) |
 | WI | Wisconsin seller's permit (sales tax) (`wi-seller`) | portal: tap.revenue.wi.gov | On the agency's portal | typed | billed after | [page](https://www.revenue.wi.gov/Pages/FAQS/using-mta-general-questions.aspx) (2026-10-28) |
 | WI | Wisconsin withholding tax registration (`wi-withholding`) | portal: tap.revenue.wi.gov | On the agency's portal | typed | billed after | [page](https://www.revenue.wi.gov/Pages/FAQS/using-mta-general-questions.aspx) (2026-10-28) |
@@ -712,8 +714,6 @@ Of the 378 forms filed on an agency portal, who makes the account when the busin
 | Arizona | Registration of an out-of-state LLC (`az-acc-foreign`) | Not researched yet. |  |
 | Illinois | Registration of an out-of-state LLC (`il-sos-foreign-llc`) | Not researched yet. |  |
 | New York State | Assumed name (DBA) for a company trading under a brand name (`ny-assumed-name`) | Waiting for verification: dos.ny.gov refused an automated read (403), so the Department of State's online filing route wasn't confirmed. | [page](https://dos.ny.gov/certificate-assumed-name-domestic-and-foreign-business-corporations) |
-| DEKALB | Food service plan review (`dekalb-plan-review`) | Not researched yet. |  |
-| DEKALB | Food service permit (`dekalb-food-permit`) | Not researched yet. |  |
 | Los Angeles County | Fictitious business name (DBA) (`lac-fbn`) | Waiting for verification: lavote.gov refused an automated read (403), so the Registrar-Recorder's online filing route wasn't confirmed. | [page](https://lavote.gov/home/county-clerk/fictitious-business-names/frequently-asked-questions) |
 | Nevada | Registration of an out-of-state company to do business in the state (`nv-foreign-registration`) | Not researched yet. |  |
 | Oregon | Registration of an out-of-state company to do business in the state (`or-foreign-registration`) | Not researched yet. |  |

@@ -12,7 +12,7 @@ export { COUNTRIES, type Country };
    own requirements live and saves what it learns as a skill. */
 
 import { ABROAD_CITIES, allCountries, anyCountry, cityAlias, cityWhole, countryNamed, isCountryName, provinceOf, regionOf, regionWritten } from "../geo/allCountries";
-import { BIG_ALONE, cityAbroadAlone, cityInRegion, codeAbroad, placesNamed, regionsNamed, townThenCode, usPlaceNamed } from "../geo/gazetteer";
+import { BIG_ALONE, cityAbroadAlone, cityInRegion, codeAbroad, placeAbroadOnly, placesNamed, regionsNamed, townThenCode, usPlaceNamed } from "../geo/gazetteer";
 import { hoodCities, hoodNames } from "../geo/hoods";
 import { CITY_SITES } from "./citySites";
 import { nearestName, shown } from "../geo/typos";
@@ -433,6 +433,22 @@ const ABROAD_NAMED = anyNamed(TOWNS_ABROAD.map(t => ({ en: t.en, state: t.countr
  *  for one ("Guam Grill, Houston, TX", "波多黎各餐厅, 纽约") is where its address says. */
 const US_TERRITORY = /(^|[^a-z])(puerto rico|u\.?\s?s\.?\s+virgin islands|usvi|guam|northern mariana islands|cnmi|american samoa)\.?(\s+\d{5}(-\d{4})?)?(\s*,?\s*(usa|u\.s\.a?\.?|united states( of america)?))?\s*$|,\s*(pr|vi|gu|mp|as)\.?(\s+\d{5}(-\d{4})?)?\s*$|^\s*(美国)?(波多黎各|关岛|美属维尔京群岛|北马里亚纳群岛|美属萨摩亚)/i;
 export const usTerritory = (place: string) => US_TERRITORY.test(unaccent(place));
+const TERRITORIES: [RegExp, string, string, Record<string, string>?][] = [
+  [/puerto rico|,\s*pr\b|波多黎各/i, "Puerto Rico", "波多黎各", { 圣胡安: "San Juan", 庞塞: "Ponce", 卡罗来纳: "Carolina" }],
+  [/virgin islands|usvi|,\s*vi\b|维尔京/i, "US Virgin Islands", "美属维尔京群岛"], [/guam|,\s*gu\b|关岛/i, "Guam", "关岛"],
+  [/mariana|cnmi|,\s*mp\b|马里亚纳/i, "Northern Mariana Islands", "北马里亚纳群岛", { 塞班: "Saipan", 塞班岛: "Saipan" }], [/samoa|,\s*as\b|萨摩亚/i, "American Samoa", "美属萨摩亚"]];
+/** Their towns, for a place written with no comma between ("San Juan Puerto Rico"): what else stands there is a business. */
+const TERRITORY_TOWN = /^(?:(?:old )?san juan|bayamon|carolina|ponce|caguas|guaynabo|mayaguez|arecibo|humacao|fajardo|dorado|isla verde|condado|santurce|tamuning|tumon|hagatna|agana|dededo|yigo|mangilao|barrigada|saipan|garapan|tinian|rota|(?:st\.?|saint) (?:thomas|croix|john)|charlotte amalie|christiansted|pago pago)$/i;
+/** The territory a place is in, and its town there ("San Juan, Puerto Rico", "Tamuning, GU 96913", 波多黎各圣胡安). The town is
+ *  the territory itself where none is named; a place with other words in it is no place. Until 2026-12-26 a first line that
+ *  named a territory started no plan. */
+export function territoryIn(place: string): { en: string; zh: string; town: string } | undefined {
+  if (!usTerritory(place)) return undefined; const s = unaccent(place).trim(), t = TERRITORIES.find(([re]) => re.test(s)); if (!t) return undefined; const [, en, zh, towns] = t;
+  if (/[\u3400-\u9fff]/.test(s)) { const rest = s.replace(/^美国/, "").replace(zh, "").replace(/[\s,，]+/g, "").replace(/[市岛]$/, ""), town = !rest ? en : Object.entries(towns ?? {}).find(([k]) => k.replace(/岛$/, "") === rest)?.[1]; return town ? { en, zh, town } : undefined; }
+  const parts = place.trim().replace(/[\s,]*(?:usa|u\.s\.a?\.?|united states(?: of america)?)\s*$/i, "").split(",").map(x => x.trim()).filter(Boolean), last = (parts.pop() ?? "").replace(/\s+\d{5}(?:-\d{4})?$/, "").replace(/\.$/, "");
+  const left = last.replace(/(?:the\s+)?(?:u\.?\s?s\.?\s+)?virgin islands$|puerto rico$|usvi$|guam$|(?:the\s+)?northern mariana islands$|cnmi$|american samoa$|^(?:pr|vi|gu|mp|as)$/i, "").trim(), town = left || parts.pop() || en;
+  return left && !TERRITORY_TOWN.test(unaccent(left)) || /\d|\b(?:in|at|near|on)\b/i.test(town) || town.split(/\s+/).length > 4 ? undefined : { en, zh, town };
+}
 /** Georgia the country, which shares its name with a US state: by its cities, its Chinese name, or said outright. */
 const GEORGIA_THE_COUNTRY = /\btbilisi\b|\bbatumi\b|\bkutaisi\b|republic of georgia|georgia \(country\)|格鲁吉亚|第比利斯/i;
 /** A country the registry has no forms for, as the registry names countries. Its code never joins the place's codes
@@ -473,10 +489,21 @@ function commaBeforeCode(text: string): string {
   const end = t.at + t.town.length;
   return `${text.slice(0, end)},${text.slice(end)}`;
 }
+/** Places abroad people name alone that the open database spells another way or leaves out for their size (Gent, Brugge,
+ *  Zermatt's 6,000 people), or where another place has the name (Queenstown; Cádiz with its accent, which Kentucky's and the
+ *  Philippines' go without): the country each is in. Read by the
+ *  plan when nothing else in the text says where it is. Until 2026-12-27 each was planned as the United States. */
+const KNOWN_ALONE: Record<string, string | undefined> = Object.assign(Object.create(null), Object.fromEntries((`AU byron bay,noosa,margaret river,barossa valley,yarra valley;AT hallstatt,kitzbuhel,st anton,zell am see,tyrol,tirol;BE ghent,bruges,ypres;CA quebec city,banff,whistler,tofino,niagara-on-the-lake,prince edward island;
+CH zermatt,st moritz,interlaken,grindelwald,verbier,gstaad,davos;CR tamarindo,la fortuna;CZ cesky krumlov,karlovy vary;ES cádiz,san sebastian,costa brava,costa del sol,mallorca,majorca,menorca,tenerife,lanzarote,fuerteventura,gran canaria,formentera;
+FR provence,larzac,luberon,dordogne,ardeche,normandy,brittany,alsace,chamonix,saint-tropez,st tropez,corsica,cote d'azur,french riviera;GB cotswolds,the cotswolds,lake district,the lake district,peak district,isle of skye,isle of wight,snowdonia,st ives;
+GR santorini,mykonos,paros,naxos,corfu,crete,rhodes,zakynthos,kefalonia;HR hvar,istria,dalmatia;ID canggu,seminyak,uluwatu,lombok,gili trawangan;IE galway,connemara,dingle,killarney,doolin;IN goa,coorg;IS vik;IT amalfi,positano,portofino,capri,ischia,taormina,cinque terre,lake como,sardinia,sardegna,puglia,apulia,umbria,cortina d'ampezzo;
+JP niseko,hakone,furano,karuizawa,izu,nikko,okinawa;KR jeju,gyeongju;LK ella,galle;MX tulum,san miguel de allende,sayulita,riviera maya,isla mujeres,holbox;NO lofoten;NZ queenstown,wanaka,waiheke;PH boracay,el nido,siargao,palawan;
+PT sintra,algarve,the algarve,madeira,azores,ericeira;TH koh samui,ko samui,krabi,koh phangan,koh tao,hua hin,pai;TR cappadocia,bodrum;VN sapa,sa pa,phu quoc,ha long,mui ne;ZA franschhoek,garden route`)
+  .replace(/\n/g, "").split(";").flatMap(l => l.slice(3).split(",").map(n => [n, l.slice(0, 2)] as const))));
 /** The city abroad that a place names when no list typed by hand knows it and nothing else in the place says where it
  *  is: a city followed by its own province ("Nagpur, Maharashtra"), or a big city that no US place shares a name with
  *  ("Ulsan", "a restaurant in Nagpur"). From the open places database (src/geo/gazetteer.ts); undefined otherwise. */
-function placeAbroadAlone(w: string): string | undefined {
+function placeAbroadAlone(w: string, typed = w): string | undefined {
   const parts = w.split(/[,，]/).map(p => p.trim()).filter(Boolean);
   // a name a US town on the lists typed by hand goes by waits for its country ("Riga", "Cheltenham")
   const tail = (p: string) => { const t = p.replace(/^.*\b(?:in|at|near)\s+/i, "").trim(); return usListed().has(t) ? "" : t; };
@@ -489,6 +516,12 @@ function placeAbroadAlone(w: string): string | undefined {
     // (a city of that name smaller than BIG_ALONE, as Riga and Kumamoto are, waits for its country: see cityAbroadAlone)
     const k = [...ks][0];
     if (ks.size === 1 && k !== "US" && t.length >= 4 && !usPlaceNamed(t) && !STATES.some(x => x.names.test(t)) && !placesNamed(t).some(x => x.country === k && x.pop < BIG_ALONE)) return k;
+  }
+  // and last, a smaller place abroad, where the place is that name and nothing more: "Rimini", "Byron Bay", "a guesthouse in Kumamoto"
+  // (as it was typed, accents and all: "Cádiz" isn't Cadiz, Kentucky)
+  if (parts.length === 1 && !/[,，]/.test(typed)) {
+    const t = typed.replace(/^.*\b(?:in|at|near)\s+/i, "").trim().normalize("NFC").toLowerCase(), l = unaccent(t);
+    return KNOWN_ALONE[t] ?? KNOWN_ALONE[l] ?? placeAbroadOnly(l, usListed().has(l))?.country;
   }
   return undefined;
 }
@@ -744,7 +777,7 @@ const STREET_WORD = /\b(st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|way
  *  state by name or code, or a town the lists know. */
 const namesSomething = (p: string) => {
   const l = unaccent(p.toLowerCase()).trim();
-  return /^[a-z]{2}$/.test(l) || placesNamed(l).length > 0 || regionsNamed(l).length > 0 || isCountryName(l) || l in US_STATE_NAMES || usListed().has(l) || listedAbroad().has(l) || !!cityAlias(l) || hoodCities(l).length > 0;
+  return /^[a-z]{2}$/.test(l) || placesNamed(l).length > 0 || regionsNamed(l).length > 0 || isCountryName(l) || l in US_STATE_NAMES || usListed().has(l) || listedAbroad().has(l) || Object.hasOwn(KNOWN_ALONE, l) || !!cityAlias(l) || hoodCities(l).length > 0;
 };
 const TYPOS = new Map<string, Typos>();
 export type Typos = { text: string; fixes: { from: string; to: string; close?: string }[] };
@@ -971,7 +1004,7 @@ export function worldPlaces(place: string): Place {
   const abroad = city || !abroadIn ? undefined : TOWNS_ABROAD.find(t => (!country0 || country0.code === t.country) && t.names.some(n => has(w, n)));
   // and with nothing else read, a city abroad that only the open places database knows (placeAbroadAlone above). Until
   // 2026-12-09 "Ulsan", "Nagpur" and "Saskatoon" alone were read as US addresses.
-  const alone = country0 || abroad || city || held || usState ? undefined : placeAbroadAlone(cw);
+  const alone = country0 || abroad || city || held || usState ? undefined : placeAbroadAlone(cw, place);
   const country = country0 ?? (abroad ? COUNTRIES.find(x => x.code === abroad.country) ?? elsewhere(abroad.en) : undefined) ?? (alone ? countryByCode(alone) : undefined);
   const town = country && country.code !== "US" ? undefined : held;
   // a state's name inside a town's ("Hawaiian Gardens", "Virginia, MN", "Nevada City, CA") isn't that state: where the

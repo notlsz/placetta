@@ -3,12 +3,18 @@
    and hours to keep, and Xero's legal name against the entity on file. Run from scripts/agent-test.ts. */
 import { B } from "../src/bi";
 import { addrKey, awayLines, companyFacts, factLines, placeFacts, placeFills, placesWaiting, samePlace, storeLines } from "../src/connectorFacts";
-import { placesDue, placesOnto } from "../src/placesOnConnect";
+import { placesDue, placesOnto, placesUnattended, placesWeek } from "../src/placesOnConnect";
 import { addFound, notAStore, withFound } from "../src/placesFound";
+import { placesFollow } from "../src/placesFollow";
 import { closedAnswer, closedOnto } from "../src/placesClosed";
+import { runway } from "../src/runway";
+import { morning } from "../src/initiative";
 import { lineAnswer, addressAnswer, addressSaid, contactAnswer, contactClean, contactSaid, contactSet } from "../src/storeContact";
 import { preflight } from "../src/smart";
 import { premisesParts, premisesValue } from "../src/premisesLine";
+import { addressAs } from "../src/addressAsked";
+import { LINE_READS, lineReadSources, readLineValue } from "../src/forms/lineReads";
+import { proofCurrent } from "../src/plan/ask";
 import { prefill } from "../src/plan/prefill";
 import { formById } from "../src/forms/registry";
 import type { Approval, Workspace } from "../src/model";
@@ -128,6 +134,40 @@ function placeFillsTests(ok: Ok, eq: Eq) {
 
   eq(placeFills(ws, placeFacts(ws, places)).filled.length, 0, "read again, nothing more to fill");
 
+  // a phone or hours that came from the app follows it when the owner changes it there (docs/AUTONOMY.md item 114)
+  console.log("\n# A number changed in Square follows Square, no question");
+  const ready = { ...ws, apps: [...ws.apps, app("fl-ready", "Fire permit", "ready", [f("p", "Business phone", "+1 718-555-0100")])], stores: ws.stores!.map(s => (s.id === "fl" ? { ...s, apps: [...(s.apps ?? []), "fl-ready"] } : s)) } as Workspace;
+  const moved = [{ ...places[0], phone: "+1 718-555-0142", hours: ["MON 11:00-23:00"] }, places[1]];
+  const mfw = placeFacts(ready, moved);
+  eq(mfw.filter(x => x.store?.id === "fl" && (x.kind === "store_phone" || x.kind === "store_hours")).map(x => x.status), ["follow", "follow"], "Flushing's phone and hours came from Square, so Square's new ones are to follow, not to ask");
+  eq(mfw.find(x => x.store?.id === "sj" && x.kind === "store_phone")!.status, "check", "San Jose's number the owner holds (no app beside it) is still a question");
+  const fw = placesFollow(ready, mfw), fol = fw.ws.stores!.find(s => s.id === "fl")!;
+  eq([fol.phone, fol.phoneFrom, fol.hours, fol.hoursFrom, fol.phoneApp, fol.hoursApp], ["+1 718-555-0142", "Square", "MON 11:00-23:00", "Square", undefined, undefined], "the store takes Square's new phone and hours, still from Square, with nothing waiting under them");
+  const fwh = fw.ws.apps.find(a => a.id === "health")!.fields, fwv = (id: string) => fwh.find(x => x.id === id)!.value;
+  eq([fwv("p"), fwv("h")], ["+1 718-555-0142", "MON 11:00-23:00"], "the open health permit's phone and hours lines that held Square's old ones carry the new ones");
+  eq([fw.ws.apps.find(a => a.id === "sign")!.fields[0].value, fw.ws.apps.find(a => a.id === "fl-ready")!.fields[0].value], ["(718) 555-7777", "+1 718-555-0100"], "a number someone typed, and a form waiting for approval, are never changed");
+  ok(fw.filled.some(x => x.what === "phone" && x.value === "+1 718-555-0142 (was +1 718-555-0100)" && x.source === "Square"), "what changed says what it was", fw.filled);
+  eq(fw.ws.audit, ready.audit, "no second audit line of its own: the caller writes the one line");
+  const pfw = placeFills(fw.ws, mfw);
+  eq([pfw.ws.stores!.find(s => s.id === "fl")!.phoneApp, pfw.ws.stores!.find(s => s.id === "sj")!.phoneApp?.value], [undefined, "+1 408-555-0123"], "after it, only San Jose's own number waits on its page");
+  ok(!factLines(mfw, pfw.ws).some(l => /Flushing/.test(l) && /phone|hours/.test(l)), "and Odelia doesn't ask about Flushing's phone or hours in the chat", factLines(mfw, pfw.ws));
+  const unapplied = placeFills(ready, mfw), ufl = unapplied.ws.stores!.find(s => s.id === "fl")!;
+  eq([ufl.phone, ufl.phoneApp, unapplied.ws.apps.find(a => a.id === "health")!.fields.find(x => x.id === "p")!.value], ["+1 718-555-0100", { value: "+1 718-555-0142", source: "Square" }, "+1 718-555-0100"], "a follow nobody applied waits on the page as a question would, never half-done");
+  ok(factLines(mfw, ready).some(l => /Flushing/.test(l) && /718-555-0142/.test(l)), "and is said as a question, not as filled");
+  const google = placeFacts(ws, [{ ...places[0], source: "Google Business Profile", phone: "+1 718-555-0999" }]).find(x => x.kind === "store_phone")!;
+  eq(google.status, "check", "another app's number for a store whose number came from Square is a question");
+  const keptFl = { ...ws, stores: ws.stores!.map(s => (s.id === "fl" ? { ...s, contactKept: ["phone:Square:7185550142"] } : s)) } as Workspace;
+  eq(placeFacts(keptFl, moved).find(x => x.store?.id === "fl" && x.kind === "store_phone")!.status, "check", "a number the owner kept the record over is never followed");
+  const twice = placeFacts(ws, [{ ...places[0], phone: "+1 718-555-0142" }, { ...places[0], name: "Moonleaf Flushing 2", phone: "+1 718-555-0143" }]);
+  eq(placesFollow(ws, twice).ws.stores!.find(s => s.id === "fl")!.phone, "+1 718-555-0100", "two numbers from Square for one store: none is followed");
+  eq(placesFollow(ws, placeFacts(ws, [{ ...places[0], phone: "call us" }])).ws, ws, "a phone that isn't one changes nothing");
+  const onto = placesOnto(ready, moved, ["square"], "2026-12-27T17:00:00Z");
+  ok(onto.ws.stores!.find(s => s.id === "fl")!.phone === "+1 718-555-0142" && /was \+1 718-555-0100/.test(onto.ws.audit[0].detail?.en ?? "") && /from Square/.test(onto.ws.audit[0].action.en), "the app's read puts it on with one line in the timeline", onto.ws.audit[0]);
+  const week = placesWeek(ready, moved, ["square"], "2026-12-27T17:00:00Z");
+  ok(week.update && week.ws.stores!.find(s => s.id === "fl")!.phone === "+1 718-555-0142", "the week's read with nobody in the app follows it too, in its quiet Update", week.update);
+  const asking = { ...ready, controls: { autonomy: "ask" } } as Workspace;
+  eq(placesWeek(asking, moved, ["square"], "2026-12-27T17:00:00Z").ws, asking, "never under Ask me first");
+
   // an application made later takes the store's phone and hours from the record
   const later = { ...ws, apps: [...ws.apps, app("fire", "Fire permit", "draft", [f("p", "Business telephone"), f("h", "Days and hours of operation")])] } as Workspace;
   later.stores = later.stores!.map(s => (s.id === "fl" ? { ...s, apps: [...(s.apps ?? []), "fire"] } : s));
@@ -170,6 +210,24 @@ function placeFillsTests(ok: Ok, eq: Eq) {
   ok(on.ws.audit[0].action.en === "Filled 2 from Square" && /San Jose: hours/.test(on.ws.audit[0].detail?.en ?? ""), "one line in the timeline says what was filled", on.ws.audit[0]);
   const grown = { ...on.ws, stores: [...on.ws.stores!, store("ir", "Irvine", "2 Spectrum Center Dr, Irvine, CA 92618", [])] } as Workspace;
   eq(placesDue(grown, ["square"]), ["square"], "a store added later is read for too");
+
+  // the week's read with nobody in the app (docs/AUTONOMY.md items 113 and 117): the same fills, its timeline lines and
+  // one quiet Update; nothing under Ask me first or Plan first; a store the app marks closed said on its page
+  const wk = placesWeek(w, [bad, places[1]], ["square"], "2026-12-27T13:00:00Z");
+  eq([wk.ws.stores!.find(s => s.id === "sj")!.hours, wk.ws.meta?.placesReadOn?.square, placesDue(wk.ws, ["square"], "2026-12-28")], ["MON 09:00-21:00", "2026-12-27", []], "the week's read fills what the app's load fills, and is marked read for the week");
+  eq([wk.audit.map(a => a.action.en), wk.update?.title.en, /San Jose: hours/.test(wk.update?.body.en ?? "")], [["Filled 2 from Square"], "Filled 2 from Square", true], "its new timeline line, and one Update that says it");
+  eq(placesDue(wk.ws, ["square"], "2027-01-03"), ["square"], "and a week on it is due again");
+  const quietWk = placesWeek(on.ws, [places[1]], ["square"], "2026-12-27T13:00:00Z");
+  eq([quietWk.audit.length, quietWk.update, quietWk.ws.meta?.placesReadOn?.square], [0, null, "2026-12-27"], "nothing new: no line, no Update, but the read is marked");
+  for (const mode of ["ask", "plan"] as const) {
+    const held = { ...w, controls: { ...(w.controls ?? {}), autonomy: mode } } as Workspace;
+    const r = placesWeek(held, [places[1]], ["square"], "2026-12-27T13:00:00Z");
+    eq([r.ws === held, r.update, placesUnattended(held)], [true, null, false], `under ${mode === "ask" ? "Ask me first" : "Plan first"} nothing changes by itself`);
+  }
+  eq(placesWeek(w, [places[1]], [], "2026-12-27T13:00:00Z").ws === w, true, "no app read: nothing changes");
+  const fl0 = w.stores!.find(s => s.id === "fl")!;
+  const shut = placesWeek(w, [], ["square"], "2026-12-27T13:00:00Z", [{ source: "Square", name: "Moonleaf Flushing", address: { line1: "41-28 Main St", city: "Flushing", state: "NY", zip: "11355", country: "US" } }]);
+  eq([shut.ws.stores!.find(s => s.id === "fl")!.closedApp?.source, shut.audit.some(a => /marks it closed/.test(a.action.en)), shut.update !== null, !!fl0.closedApp], ["Square", true, true, false], "a store Square marks closed is marked with nobody in the app, said in the timeline and the Update (item 117)");
 
   // Toast keeps a restaurant's address, phone and hours too (integrations places_read, places.ts toastInfoPlace): a
   // Toast restaurant's phone and hours fill the moment Toast connects, as Square's do
@@ -328,6 +386,7 @@ function awayTests(ok: Ok, eq: Eq) {
   // item 96 (2026-12-23): a line that asks for more than the address takes every part from the record, in its own order,
   // or nothing; the library's own lines
   premisesTests(ok, eq, w, lib, app, f, HOME, AWAY);
+  addressPartsTests(ok, eq, w, lib);
 
   // the chat: a connected app read again asks nothing about these lines, and nothing about a mailing address
   const facts = placeFacts(w, [{ source: "Square", name: "Moonleaf", address: { line1: "41-28 Main St", city: "Flushing", state: "NY", zip: "11355" } }]);
@@ -372,6 +431,20 @@ function closedTests(ok: Ok, eq: Eq) {
   ok(card?.does.length === 2 && /Square marks this location closed/.test(card.data?.[0]?.value ?? ""), "the card says what goes and why", card);
   eq(closedAnswer(rm.ws, "fl", "remove").ws.approvals.length, 1, "a second tap opens the same card, never two");
   eq(closedAnswer(w, "fl", "open").ok, false, "a store with no mark has nothing to answer");
+
+  // item 115: while the mark waits on the owner, the store's renewals are held, and say why
+  const today = "2026-12-27", plus = (n: number) => new Date(Date.parse(today + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const dated = (x: Workspace): Workspace => ({ ...x, stores: x.stores!.map(s => ({ ...s, permits: [{ name: B("Sign permit", "招牌许可"), expires: plus(40) }] })),
+    deadlines: [{ id: "rn-h", date: plus(75), kind: "renewal", title: B("Renew the health permit", "续期卫生许可"), app: "h" }, { id: "rn-b", date: plus(75), kind: "renewal", title: B("Renew the business license", "续期营业执照") }] } as Workspace);
+  const rw = runway(dated(on), today);
+  const heldRows = rw.filter(x => x.held);
+  eq(heldRows.map(x => x.id).sort(), ["rn-h", "rw-fl-Sign permit"], "on the runway, the closed store's permit and its application's reminder are held; the other store's and the business-wide ones aren't");
+  ok(heldRows.every(x => /^Square says this location closed, so Odelia holds the renewal\./.test(x.next.en) && /Square 显示此门店已关闭/.test(x.next.zh)), "and each says why, in both languages", heldRows.map(x => x.next));
+  ok(rw.filter(x => !x.held).every(x => !/holds the renewal/.test(x.next.en)), "the rest say what happens next as before");
+  eq(runway(dated(kept.ws), today).filter(x => x.held).length, 0, "Still open: nothing is held");
+  const prep = (x: Workspace) => morning({ ...x, apps: x.apps.map(a => ({ ...a, checklist: [] })) }, today, { contacts: [] }).moves.filter(m => m.kind === "renewal").map(m => (m as { deadline: string }).deadline);
+  eq(prep(dated(on)), ["rn-b"], "the 61 to 90 day head start doesn't prepare the closed store's renewal");
+  eq(prep(dated(kept.ws)).sort(), ["rn-b", "rn-h"], "and once it's still open, it does");
 }
 
 /* A location a connected app has and Placetta doesn't, settled on Stores in one tap (docs/AUTONOMY.md item 89). */
@@ -439,10 +512,62 @@ function foundTests(ok: Ok, eq: Eq) {
   eq([two.audit[0].action.en, two.audit[0].action.zh], ["Found 2 locations you haven't added", "找到 2 个尚未添加的地点"], "two found: one line, in English and Chinese");
 }
 
+/* The address in the parts a line asks for (docs/AUTONOMY.md item 112, 2026-12-27): the library's own lines. */
+function addressPartsTests(ok: Ok, eq: Eq, w: Workspace, lib: (label: string, value?: string) => Workspace) {
+  console.log("\n# The store's address in the parts the line asks for");
+  const SUITE = "41-28 Main St, Ste 2, Flushing, NY 11355", FAR = "5 Rue de Rivoli, 75001 Paris, France", NOZIP = "41-28 Main St, Flushing, NY";
+  for (const [l, want] of [
+    ["Location Address, City, State, Zip", SUITE],
+    ["Business Address, City, State, Zip (PO Boxes are not allowed)", SUITE],
+    ["Facility address, unit, city, ZIP (CA)", SUITE],
+    ["Address of Establishment; Suite; Zip Code", SUITE],
+    ["Address where you operate your business (street, city, ST ZIP)", SUITE],
+    ["Location Address; Suite; City; State; Zip Code; County", `${SUITE}; Queens County`],
+    ["Business Location Address Line 1, Line 2, City, State, Zip Code, Country", `${SUITE}, USA`],
+    ["Street address of principal place of business, city, state, ZIP, county", `${SUITE}, Queens County`],
+    ["Physical business address", SUITE],
+  ] as const) eq(addressAs(l, SUITE), want, `in the line's own parts and order: ${l}`);
+  for (const l of ["Location Address, City, State, Zip", "Address of Establishment; Suite; Zip Code", "Facility address, unit, city, ZIP (CA)"]) {
+    eq(addressAs(l, FAR), null, `an address abroad is held, never a province for a state: ${l}`);
+    eq(addressAs(l, NOZIP), null, `no ZIP on file holds a line that asks for one: ${l}`);
+  }
+  eq([addressAs("Physical business address", FAR), addressAs("Premises address", NOZIP)], [FAR, NOZIP], "a line that names the address alone takes it whole, as before");
+  const IRS = "Address: number and street, city, state or province, ZIP or postal code, and country if abroad";
+  eq([addressAs(IRS, SUITE), addressAs(IRS, FAR)], [SUITE, FAR], "a line that takes a province and a postal code takes an address abroad as it is, and adds no country to a US one");
+  eq(addressAs("Location Address, City, County, State, Zip", "88 Mott St, New York, NY 10013"), "88 Mott St, New York, NY 10013, New York County", "a county the city and ZIP settle");
+  eq(addressAs("Location Address, City, County, State, Zip", "1 Main St, Springfield, ZZ 99999"), null, "and held where they don't");
+  eq(premisesValue("Facility name, facility address, city/st/zip", { name: "Moonleaf", address: NOZIP }), null, "San Mateo County's line waits for the ZIP");
+  eq(premisesValue("Establishment name, street address, city + zip, phone", { name: "Moonleaf", address: FAR, phone: "1" }), null, "Alameda County's line is held for a store abroad");
+
+  // filled by itself from Stores, in parts, or left for a person
+  const one = (x: Workspace) => (storeLines(x).ws.apps[0].fields[0] as { value: string }).value;
+  const at = (address: string) => (label: string) => ({ ...lib(label, ""), stores: w.stores!.map(s => ({ ...s, address })) }) as unknown as Workspace;
+  eq(one(at(SUITE)("Address of Establishment; Suite; Zip Code")), SUITE, "an empty line takes the address, ZIP and all, from Stores");
+  eq(one(at(NOZIP)("Location Address, City, State, Zip")), "", "and stays empty with no ZIP on file, never an address short of its ZIP");
+  eq(one(at(FAR)("Location Address, City, State, Zip")), "", "or with the store abroad");
+  eq(one(at(NOZIP)("Premises address")), NOZIP, "a plain premises line still takes the address whole");
+
+  // the plan's own fill at signup
+  const form = (id: string) => { const o = formById(id)!; return { id, official: id, name: B(o.title.en, o.title.zh), agency: o.agency, fees: [], status: "draft", checklist: [], fields: o.fields.map(x => ({ id: x.id, label: x.label, value: "" })) }; };
+  const lines = (zip: string) => prefill([form("ac-plan-check"), form("smc-plan-check")].filter(a => a.fields.length) as never, { what: "Milk tea shop", legal: "Lucky Leaf Tea LLC", owner: "Mei Chen", brand: "Lucky Leaf", today: "2026-12-27", where: "San Mateo, CA", address: `1 B St, San Mateo, CA${zip}` }).apps.flatMap(a => a.fields);
+  const sm = (zip: string) => lines(zip).find(x => /^Facility name, facility address, city\/st\/zip$/.test(x.label.en))?.value;
+  eq([sm(" 94401"), sm("")], ["Lucky Leaf, 1 B St, San Mateo, CA 94401", ""], "San Mateo County's line at signup: whole with its ZIP, empty without one");
+
+  // a move carries the new address in each line's parts
+  const moving = { ...lib("Address of Establishment; Suite; Zip Code", "41-28 Main St, Flushing, NY 11355"), stores: w.stores!.map(s => ({ ...s, address: "41-28 Main St, Flushing, NY 11355", addressApp: { value: "41-28 Main St, Ste 2, Flushing, NY 11355", source: "Google Business Profile" } })) } as unknown as Workspace;
+  const moved = addressAnswer(moving, "fl", "use");
+  eq([moved.ok, (moved.ws.apps[0].fields[0] as { value: string }).value], [true, SUITE], "Use this: a line that held the old address takes the new one");
+  const abroad = { ...moving, stores: moving.stores!.map(s => ({ ...s, addressApp: { value: FAR, source: "Google Business Profile" } })) } as unknown as Workspace;
+  const far = addressAnswer(abroad, "fl", "use");
+  if (far.ok) eq((far.ws.apps[0].fields[0] as { value: string }).value, "", "and an address it can't be read into takes the old one off, for a person to write");
+}
+
 /* A premises line that holds more than the address (docs/AUTONOMY.md item 96, 2026-12-23). */
 function premisesTests(ok: Ok, eq: Eq, w: Workspace, lib: (label: string, value?: string) => Workspace, app: (id: string, status: string, fields: unknown[], more?: object) => unknown, f: (id: string, label: string, value: string, more?: object) => unknown, HOME: string, AWAY: string) {
   console.log("\n# A premises line that asks for more than the address, from the record");
   const PH = "(718) 555-0100";
+  // Alameda County's line asks for the city and ZIP after the street: the record's address has both (item 112)
+  const AC = HOME;
   const rec = (label: string, value = "", more: Partial<Workspace> = {}, phone: string | null = PH) => ({ ...lib(label, value), business: B("Moonleaf Tea", "Moonleaf Tea"), stores: w.stores!.map(s => ({ ...s, ...(phone ? { phone } : {}) })), ...more }) as unknown as Workspace;
   const got = (x: Workspace) => storeLines(x).ws.apps[0].fields[0] as { value: string; from?: { en: string } };
   // the library's lines, each read part by part
@@ -450,7 +575,7 @@ function premisesTests(ok: Ok, eq: Eq, w: Workspace, lib: (label: string, value?
   eq(premisesParts("Facility name, facility address, city/st/zip")?.parts, ["name", "address"], "San Mateo County's: name, then the address with its city and ZIP");
   eq(premisesParts("Food facility name (DBA) and address")?.parts, ["name", "address"], "Los Angeles County's plan check");
   eq(premisesParts("Trade name/DBA and business location street address")?.parts, ["name", "address"], "New York's AGM-20C");
-  eq(premisesParts("General excise business location: 'address; name'"), { parts: ["address", "name"], sep: "; " }, "Hawaii's BB-1, in its own order and with its own mark");
+  eq(premisesParts("General excise business location: 'address; name'"), { parts: ["address", "name"], sep: "; ", address: "whole" }, "Hawaii's BB-1, in its own order and with its own mark");
   for (const l of ["Registrant Name, Name of Business, Registrant Address; signed date and signature", "Business address and legal description", "APPLICANT: Premises Street Address, Name of Applicant, Trade Name (DBA), E-mail address",
     "Equipment Location Is: Fixed / Various; Street Address, City, Zip, Contact Name, Title, Phone, Fax, E-Mail", "Business name and mailing address", "Owner name and home address", "Premises address"])
     eq(premisesParts(l), null, `never a line with a part the record can't answer, another place's address, or the address alone: ${l}`);
@@ -458,7 +583,7 @@ function premisesTests(ok: Ok, eq: Eq, w: Workspace, lib: (label: string, value?
 
   // filled where it's empty
   const ac = got(rec("Establishment name, street address, city + zip, phone"));
-  eq([ac.value, ac.from?.en], [`Moonleaf Tea, ${HOME}, ${PH}`, "From Stores"], "an empty line takes the name, the address and the phone, in its order, from Stores");
+  eq([ac.value, ac.from?.en], [`Moonleaf Tea, ${AC}, ${PH}`, "From Stores"], "an empty line takes the name, the address and the phone, in its order, from Stores");
   eq(got(rec("Establishment name, street address, city + zip, phone", "", {}, null)).value, "", "with no phone on file it stays empty");
   eq(got(rec("Establishment name, street address, city + zip, phone", "", { business: B("", "") })).value, "", "with no name on file it stays empty, never the phone alone in it");
   eq(got(rec("Facility name, facility address, city/st/zip", "", { facts: [{ id: "d", group: "business", label: B("DBA", "DBA"), value: B("Moonleaf", "Moonleaf"), source: B("You", "您") }] })).value, `Moonleaf, ${HOME}`, "the name the store trades under, when Context has one");
@@ -469,9 +594,9 @@ function premisesTests(ok: Ok, eq: Eq, w: Workspace, lib: (label: string, value?
   // a line that says another place: Use the store's record in one tap
   const away = rec("Establishment name, street address, city + zip, phone", `Moonleaf, ${AWAY}, ${PH}`);
   const l = awayLines(away)[0];
-  eq([l?.whole, l?.as], [false, `Moonleaf Tea, ${HOME}, ${PH}`], "the row offers the whole line from the record");
+  eq([l?.whole, l?.as], [false, `Moonleaf Tea, ${AC}, ${PH}`], "the row offers the whole line from the record");
   const used = lineAnswer(away, "build", "a", "use");
-  eq([used.ok, (used.ws.apps[0].fields[0] as { value: string }).value, awayLines(used.ws).length], [true, `Moonleaf Tea, ${HOME}, ${PH}`, 0], "Use the store's record: the line takes it, and the row goes");
+  eq([used.ok, (used.ws.apps[0].fields[0] as { value: string }).value, awayLines(used.ws).length], [true, `Moonleaf Tea, ${AC}, ${PH}`, 0], "Use the store's record: the line takes it, and the row goes");
   eq(lineAnswer(rec("Establishment name, street address, city + zip, phone", `Moonleaf, ${AWAY}, ${PH}`, {}, null), "build", "a", "use").ok, false, "with a part missing it stays Keep only");
   const two = { ...away, apps: [app("build", "draft", [f("a", "Establishment name, street address, city + zip, phone", `Moonleaf, ${AWAY}, ${PH}`), f("b", "Site address", AWAY)])] } as unknown as Workspace;
   const both = lineAnswer(two, "build", "b", "use").ws.apps[0].fields as { value: string }[];
@@ -479,10 +604,10 @@ function premisesTests(ok: Ok, eq: Eq, w: Workspace, lib: (label: string, value?
 
   // a phone typed on the store's page: the whole line, never the phone alone in it
   const typed = (x: Workspace, phone: string) => contactSet(x, "fl", "phone", phone).ws.apps[0].fields[0] as { value: string; from?: { en: string } };
-  eq(typed(rec("Establishment name, street address, city + zip, phone", "", {}, null), PH).value, `Moonleaf Tea, ${HOME}, ${PH}`, "a phone typed on the store's page completes the empty line, whole");
+  eq(typed(rec("Establishment name, street address, city + zip, phone", "", {}, null), PH).value, `Moonleaf Tea, ${AC}, ${PH}`, "a phone typed on the store's page completes the empty line, whole");
   eq(typed(rec("Establishment name, street address, city + zip, phone", "", { business: B("", "") }, null), PH).value, "", "and with no name on file leaves it empty, never the phone alone");
   const filledAc = storeLines(rec("Establishment name, street address, city + zip, phone")).ws;
-  eq(typed(filledAc, "(718) 555-0199").value, `Moonleaf Tea, ${HOME}, (718) 555-0199`, "a new phone redoes the line Placetta made");
+  eq(typed(filledAc, "(718) 555-0199").value, `Moonleaf Tea, ${AC}, (718) 555-0199`, "a new phone redoes the line Placetta made");
   eq(typed(rec("Establishment name, street address, city + zip, phone", "Moonleaf Tea Flushing, call ahead"), "(718) 555-0199").value, "Moonleaf Tea Flushing, call ahead", "never one someone typed");
 
   // the plan's own fill at signup, from what was typed
@@ -495,4 +620,55 @@ function premisesTests(ok: Ok, eq: Eq, w: Workspace, lib: (label: string, value?
   eq(bb?.value, "1450 Ala Moana Blvd, Honolulu, HI 96814; Lucky Leaf", "BB-1's line takes the address and the name, not the address alone");
   const acp = prefill([form("ac-plan-check")] as never, { ...signup, where: "Oakland, CA", address: "1 Broadway, Oakland, CA 94607" }).apps[0].fields.find(x => /phone$/.test(x.label.en));
   eq(acp?.value, "", "a line that also asks for the phone, which the signup doesn't give, stays empty");
+  slaLineTests(ok, eq);
+}
+
+/* The State Liquor Authority's applicant line, read by its own instructions (docs/AUTONOMY.md item 111, 2026-12-26). */
+function slaLineTests(ok: Ok, eq: Eq) {
+  console.log("\n# A line the agency's instructions read part by part: the SLA's applicant line");
+  const LABEL = "APPLICANT: Premises Street Address, Name of Applicant, Trade Name (DBA), E-mail address", DAY = "2026-12-26";
+  const fact = (label: string, value: string) => ({ id: label, group: "business", label: B(label, label), value: B(value, value), source: B("You", "您") });
+  const FACTS = [fact("Legal name", "Moonleaf Tea LLC"), fact("DBA", "Moonleaf Tea House"), fact("Business email", "hello@moonleaf.example")];
+  const ws = (o: { address?: string; facts?: unknown[]; official?: string; value?: string; status?: string } = {}) => ({
+    business: B("Moonleaf", "Moonleaf"), facts: o.facts ?? FACTS, audit: [], approvals: [], deadlines: [], docs: [],
+    stores: [{ id: "mt", name: B("Mott St", "Mott St"), address: o.address ?? "88 Mott St, New York, NY 10013", stage: "opening", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: ["sla"] }],
+    apps: [{ id: "sla", official: "official" in o ? o.official : "ny-sla-rw", name: B("Restaurant wine license", "餐厅葡萄酒执照"), agency: B("SLA", "SLA"), fees: [], status: o.status ?? "draft", checklist: [],
+      fields: [{ id: "applicant", label: B(LABEL, LABEL), value: o.value ?? "" }] }],
+  }) as unknown as Workspace;
+  const got = (x: Workspace, today = DAY, appOnly = false) => storeLines(x, undefined, [], appOnly, today).ws.apps[0].fields[0] as { value: string; from?: { en: string } };
+  const WHOLE = "88 Mott St, New York, NY 10013, New York County; Moonleaf Tea LLC; Moonleaf Tea House; hello@moonleaf.example";
+
+  // every part's sentence is on the SLA's own page, re-read with the other proofs, and seen today
+  eq(lineReadSources().length, 5, "five sentences: the premises and its county, the LLC's and the corporation's name, the DBA, the email");
+  ok(lineReadSources().every(r => r.read === LINE_READS["ny-sla-rw:applicant"].read && proofCurrent(r, DAY)), "each one seen on the SLA's instructions within 90 days", lineReadSources());
+  eq(premisesParts(LABEL), null, "the generic premises reading still leaves the line alone: Name of Applicant isn't the name over the door");
+
+  const one = got(ws());
+  eq([one.value, one.from?.en], [WHOLE, "From Stores and Context"], "an empty line is written whole, in the SLA's order, with the county the SLA asks for");
+  eq(got(ws({ facts: [fact("Legal name", "Moonleaf Tea Inc."), FACTS[1], FACTS[2]] })).value, WHOLE.replace("Moonleaf Tea LLC", "Moonleaf Tea Inc."), "a corporation: its corporate name");
+  eq(got(ws({ address: "350 Atlantic Ave, Brooklyn, NY 11217" })).value.split("; ")[0], "350 Atlantic Ave, Brooklyn, NY 11217, Kings County", "Brooklyn's ZIP gives Kings County");
+  for (const [why, x] of [
+    ["a sole proprietor's or a partnership's name is a person's to write", ws({ facts: [fact("Legal name", "Mei Chen"), FACTS[1], FACTS[2]] })],
+    ["an LLP is a partnership: each partner, which the record doesn't hold", ws({ facts: [fact("Legal name", "Moonleaf Tea LLP"), FACTS[1], FACTS[2]] })],
+    ["no DBA on file: the business's name may not be the one on its Assumed Name receipt", ws({ facts: [FACTS[0], FACTS[2]] })],
+    ["no business email on file", ws({ facts: [FACTS[0], FACTS[1]] })],
+    ["no ZIP code, so no county", ws({ address: "88 Mott St, New York, NY" })],
+    ["a premises outside New York State", ws({ address: "1 Main St, Hoboken, NJ 07030" })],
+    ["the same words on a form with no read", ws({ official: undefined })],
+  ] as [string, Workspace][]) eq(got(x).value, "", `left whole for a person, never half filled: ${why}`);
+  // the day is counted from the day the sentences were last seen, which the re-read moves on every night: until
+  // 2026-12-27 it was written here as "2027-03-27", 91 days after the first read and 90 after the second
+  const seen = lineReadSources().map(r => proofCurrent(r, DAY) ?? "").sort().pop()!, later = (n: number) => new Date(Date.parse(seen + "T12:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
+  eq(got(ws(), later(90)).value, WHOLE, "a sentence last seen 90 days ago still fills the line");
+  eq(got(ws(), later(91)).value, "", "a sentence unseen for more than 90 days: the line is a person's again (fail closed)");
+  eq(got(ws(), DAY, true).value, "", "a connected app's read alone never writes it: every part but the address is Context's");
+  eq(got(ws({ value: "Typed by the owner" })).value, "Typed by the owner", "a line someone filled is never touched");
+  eq(got(ws({ status: "ready" })).value, "", "nor one waiting for approval");
+  eq(readLineValue("ny-sla-rw", "applicant", { address: "88 Mott St, New York, NY 10013", legal: "Moonleaf Tea LLC", dba: "Moonleaf Tea House", email: "not an email" }, DAY), null, "an email that isn't one");
+
+  // a line that says another place: the row offers the whole line from the record
+  const away = ws({ value: "1 Other Rd, New York, NY 10013; Moonleaf Tea LLC; Moonleaf Tea House; hello@moonleaf.example" });
+  const l = awayLines(away)[0];
+  eq([l?.whole, l?.as], [false, WHOLE], "Use the store's record writes the SLA's line whole, county and all");
+  eq((lineAnswer(away, "sla", "applicant", "use").ws.apps[0].fields[0] as { value: string }).value, WHOLE, "and one tap puts it there");
 }

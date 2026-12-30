@@ -184,8 +184,28 @@
       "permanent": true
     },
     {
+      "source": "/universities",
+      "destination": "/universities.html",
+      "permanent": true
+    },
+    {
+      "source": "/education",
+      "destination": "/universities.html",
+      "permanent": true
+    },
+    {
+      "source": "/nonprofits",
+      "destination": "/nonprofits.html",
+      "permanent": true
+    },
+    {
       "source": "/visas",
       "destination": "/visas.html",
+      "permanent": true
+    },
+    {
+      "source": "/together",
+      "destination": "/together.html",
       "permanent": true
     },
     {
@@ -197,6 +217,16 @@
       "source": "/refer",
       "destination": "/refer.html",
       "permanent": true
+    },
+    {
+      "source": "/ein",
+      "destination": "/plan?form=irs-ss4",
+      "permanent": false
+    },
+    {
+      "source": "/zh/ein",
+      "destination": "/zh/plan?form=irs-ss4",
+      "permanent": false
     },
     {
       "source": "/giftcards",
@@ -684,7 +714,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'inline-speculation-rules' https://js.stripe.com https://*.js.stripe.com https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://hm.baidu.com https://mc.yandex.ru https://analytics.ahrefs.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com https://hm.baidu.com https://mc.yandex.ru https://mc.yandex.com; media-src 'self'; connect-src 'self' https://api.stripe.com https://esquxzcfsylffuijvzec.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://hm.baidu.com https://mc.yandex.ru https://mc.yandex.com https://analytics.ahrefs.com https://cloudflareinsights.com; frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'inline-speculation-rules' https://js.stripe.com https://*.js.stripe.com https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://hm.baidu.com https://mc.yandex.ru https://analytics.ahrefs.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com https://hm.baidu.com https://mc.yandex.ru https://mc.yandex.com; media-src 'self' blob:; connect-src 'self' https://api.stripe.com https://esquxzcfsylffuijvzec.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://hm.baidu.com https://mc.yandex.ru https://mc.yandex.com https://analytics.ahrefs.com https://cloudflareinsights.com; frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         }
       ]
     },
@@ -780,6 +810,15 @@
       ]
     },
     {
+      "source": "/app-boot.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
       "source": "/warm.js",
       "headers": [
         {
@@ -816,6 +855,33 @@
       ]
     },
     {
+      "source": "/where.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/where.txt",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/sign.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
       "source": "/logos/(.*)",
       "headers": [
         {
@@ -839,6 +905,28 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/samples/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/say/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     },

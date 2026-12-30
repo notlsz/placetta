@@ -8,7 +8,10 @@
    the visa picks, the plan form's steps and abandons, the price clicks), and on leaving: the time on the page, the
    deepest scroll and the last thing done. No cookie, no IP address, no form contents: a random id kept for the tab's
    session, and an anonymous id for this browser so a return visit and a payment are tied to the first visit's source
-   (localStorage, never a cookie). Also: errors on the page, Core Web Vitals and rage clicks. Nothing at all is sent for a visitor with Global Privacy Control or Do Not Track on. */
+   (localStorage, never a cookie). Also: errors on the page, Core Web Vitals and rage clicks. Nothing at all is sent for a visitor with Global Privacy Control or Do Not Track on.
+   A part of a page marked data-private (the free plan's forms, src/site/desk.ts; the sign's maker and its phone) says nothing typed there leaves the
+   device, and what a button there says can be somebody's answer: a press inside it is counted by the button's own tracking name, or as "private", never by its
+   words or its link. And a plan's title, which can hold the store's name, isn't sent. */
 (function start() {
   // a page the browser built ahead of a click (the speculation rules, scripts/fast-site.mjs) is a visit only once it's opened
   if (document.prerendering) { document.addEventListener("prerenderingchange", start, { once: true }); return; }
@@ -29,6 +32,7 @@
     first = localStorage.getItem("pl-first") || "";
   } catch (e) {}
   window.plIds = function () { return { sid: sid, vid: vid }; };
+  var title = function () { return /(^|\/)plan\/?$/.test(location.pathname) ? "" : document.title; };
   var cut = function (s, k) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, k); };
   var lang = function () { return (document.documentElement.lang || "").slice(0, 8); };
   function flush(beacon) {
@@ -36,9 +40,10 @@
     if (!q.length) return;
     var body = JSON.stringify({ s: sid, v: vid, f: first, p: location.pathname.slice(0, 200), e: q.splice(0, 40) });
     try {
-      if (beacon && navigator.sendBeacon && navigator.sendBeacon(URL_, new Blob([body], { type: "text/plain" }))) return;
-      fetch(URL_, { method: "POST", keepalive: true, headers: { "content-type": "text/plain" }, body: body }).catch(function () {});
+      if (!(beacon && navigator.sendBeacon && navigator.sendBeacon(URL_, new Blob([body], { type: "text/plain" }))))
+        fetch(URL_, { method: "POST", keepalive: true, headers: { "content-type": "text/plain" }, body: body }).catch(function () {});
     } catch (e) {}
+    // forty at a time, and all of them: a page closed with more than that waiting used to lose the rest
     if (q.length) flush(beacon);
   }
   // one event: a name, a short label and a few plain fields; at most 300 a page
@@ -53,11 +58,13 @@
   window.plTrack = add;
 
   // the visit
-  var ref = ""; try { ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; } catch (e) {}
-  if (ref === location.hostname.replace(/^www\./, "")) ref = "";
+  var ref = "", host = location.hostname.replace(/^www\./, ""), from = function (u) { try { return u ? new URL(u).hostname.replace(/^www\./, "") : ""; } catch (e) { return ""; } };
+  ref = from(document.referrer);
+  if (ref === host) { ref = ""; try { ref = from(sessionStorage.getItem("pl-from")); } catch (e) {} if (ref === host) ref = ""; }   // the home page handed a Chinese reader over (site/home.js)
+  try { sessionStorage.removeItem("pl-from"); } catch (e) {}
   var qs = new URLSearchParams(location.search), utm = {};
   ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "ref"].forEach(function (k) { if (qs.get(k)) utm[k.replace("utm_", "")] = qs.get(k); });
-  utm.ref_host = ref; utm.lang = lang(); utm.w = Math.round(innerWidth / 100) * 100; utm.title = document.title;
+  utm.ref_host = ref; utm.lang = lang(); utm.w = Math.round(innerWidth / 100) * 100; utm.title = title();
   // the visit's source: an ad or campaign tag first, then the site that linked here, else direct
   var src = utm.source ? utm.source + (utm.medium ? "/" + utm.medium : "") + (utm.campaign ? "/" + utm.campaign : "") : utm.gclid ? "google/cpc" : ref ? ref + "/referral" : "direct";
   utm.src = cut(src, 80);
@@ -74,9 +81,11 @@
   document.addEventListener("click", function (ev) {
     var el = ev.target && ev.target.closest ? ev.target.closest("a,button,[role=button],[data-track],summary,label,select") : null;
     if (!el) return;
-    var name = el.getAttribute("data-track") || el.getAttribute("data-sec") || "";
-    var href = el.tagName === "A" ? el.getAttribute("href") || "" : "";
-    var words = cut(el.getAttribute("aria-label") || el.textContent, 60);
+    // (inside a data-private part only the tracking name is counted: the note at the top)
+    var priv = !!el.closest("[data-private]");
+    var name = el.getAttribute("data-track") || el.getAttribute("data-sec") || (priv ? "private" : "");
+    var href = !priv && el.tagName === "A" ? el.getAttribute("href") || "" : "";
+    var words = priv ? "" : cut(el.getAttribute("aria-label") || el.textContent, 60);
     var out = /^https?:/.test(href) && href.indexOf(location.host) < 0;
     add(out ? "click_out" : "click", name || href || words, { tag: el.tagName.toLowerCase(), words: words, sec: (el.closest("section[id],[data-block],main,footer,header,nav") || {}).id || "" });
   }, { capture: true, passive: true });
@@ -87,7 +96,7 @@
     var el = ev.target, now = Date.now();
     if (el === rage.el && now - rage.t < 1000) rage.n++; else { rage.el = el; rage.n = 1; }
     rage.t = now;
-    if (rage.n === 3) add("rage_click", cut((el.closest && el.closest("[data-track],a,button") || el).textContent || el.tagName, 60), { tag: (el.tagName || "").toLowerCase() });
+    if (rage.n === 3) add("rage_click", el.closest && el.closest("[data-private]") ? "private" : cut((el.closest && el.closest("[data-track],a,button") || el).textContent || el.tagName, 60), { tag: (el.tagName || "").toLowerCase() });
   }, { capture: true, passive: true });
 
   // what broke: the page's errors, without the visitor's data (message, file and line only)
@@ -125,7 +134,7 @@
 
   // a page that changes its address without loading (the app): each new screen is a view of its own
   var at = location.pathname;
-  function moved() { if (location.pathname === at) return; flush(true); at = location.pathname; deep = 0; marks = [25, 50, 75, 100]; add("view", "", { spa: true, title: document.title, src: first }); }
+  function moved() { if (location.pathname === at) return; flush(true); at = location.pathname; deep = 0; marks = [25, 50, 75, 100]; add("view", "", { spa: true, title: title(), src: first }); }
   ["pushState", "replaceState"].forEach(function (k) { var o = history[k]; history[k] = function () { var r = o.apply(this, arguments); setTimeout(moved, 0); return r; }; });
   addEventListener("popstate", function () { setTimeout(moved, 0); });
 

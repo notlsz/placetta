@@ -17,8 +17,8 @@ const PH = {
   site:    ["[Website address]", "【网站地址】"]
 };
 const UI = {
-  en: {prefsrc: "Add to Preferred Sources", back: "Back to Home", brand: "Placetta", home: "Home", privacy: "Privacy Policy", terms: "Terms of Service", authorization: "Filing Authorization", ai: "How Placetta's AI works", trust: "Trust and security", visas: "Travel visas", copy: "Placetta © 2016–2026"},
-  zh: {prefsrc: "在 Google 设为首选来源", back: "返回首页", brand: "快哉", home: "首页", privacy: "隐私政策", terms: "服务条款", authorization: "申报授权书", ai: "快哉的 AI 如何工作", trust: "信任与安全", visas: "旅行签证", copy: "快哉 © 2016–2026"}
+  en: {prefsrc: "Add to Preferred Sources", back: "Back to Home", brand: "Placetta", home: "Home", privacy: "Privacy Policy", terms: "Terms of Service", authorization: "Filing Authorization", ai: "How Placetta's AI works", trust: "Trust and security", visas: "Travel visas", copy: "Placetta © 2016–2026", own: "A private company, not a government agency."},
+  zh: {prefsrc: "在 Google 设为首选来源", back: "返回首页", brand: "快哉", home: "首页", privacy: "隐私政策", terms: "服务条款", authorization: "申报授权书", ai: "快哉的 AI 如何工作", trust: "信任与安全", visas: "旅行签证", copy: "快哉 © 2016–2026", own: "快哉是私营公司，不是政府机构。"}
 };
 
 let lang = "en";
@@ -46,7 +46,7 @@ function fillCompany(){
 function setLang(l){
   lang = l;
   try { localStorage.setItem("placetta-lang", l); } catch (e) {}
-  document.documentElement.lang = l === "zh" ? "zh-CN" : "en";
+  document.documentElement.lang = l !== "zh" ? "en" : /^\/zh-hant(\/|$)/.test(location.pathname) ? "zh-Hant" : "zh-CN"; // a Traditional page keeps its own script
   document.querySelectorAll("[data-block]").forEach(b => { b.hidden = b.dataset.block !== l; });
   document.querySelectorAll("[data-ui]").forEach(el => { el.textContent = UI[l][el.dataset.ui]; });
   document.querySelectorAll(".lt [data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));

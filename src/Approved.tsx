@@ -71,3 +71,11 @@ export function ApprovedMoment() {
     </section>
   );
 }
+
+/** The same news in the line under the desk's sheets (src/Desk.tsx), where the sheet itself carries the tick. */
+export function ApprovedLine() {
+  const { b, lang, ws, openApp } = useApp(), zh = lang === "zh", win = useMemo(() => latestWin(ws, nowIso()), [ws]);
+  if (!win || seen(win.app.id)) return null;
+  const name = b(win.app.name);
+  return <><button type="button" className="lnk" onClick={() => { keep(win.app.id); openApp(win.app.id, "receipt"); }}>{zh ? `您的${name}已办好。` : `Your ${/^[A-Z]{2}/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1)} is in.`}</button>{zh ? "" : " "}</>;
+}

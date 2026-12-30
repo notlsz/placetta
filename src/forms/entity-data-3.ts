@@ -41,7 +41,7 @@ const MN_ONLINE: readonly [string, string] = ["Online or in person; $20 less by 
 
 /* ------------------------------------------------------------------ Mississippi to Oregon */
 const MS_FEES = "https://www.sos.ms.gov/content/documents/Business/FeeSchedule.pdf";
-const MO_BIZ = "https://www.sos.mo.gov/business/corporations/business.asp";
+const MO_BIZ = "https://www.sos.mo.gov/business/corporations/business.asp", MO_FEES = "https://www.sos.mo.gov/CMSImages/Business/fees.pdf?v=2025";
 const MT_FEES = "https://sosmt.gov/business/fees/";
 const NE_FEES = "https://sos.nebraska.gov/business-services/forms-and-fee-information";
 const NE_FLLC = "https://sos.nebraska.gov/sites/sos.nebraska.gov/files/doc/Form%20Cert%20of%20Authority%20Foreign%20LLC_7.01.2021.pdf";
@@ -148,11 +148,11 @@ export const LATER_STATES: StateData[] = [
       ["same", 425, [MD_FEES, "Same-day service has an expedited fee of $425."], ["On paper, in the dropbox by 10 AM or in person by appointment", "纸质提交，须在上午 10 点前投入投递箱或预约现场递交"]]],
     rows: {
       "llc-form": { id: "md-llc" },
-      "corp-form": { form: "Articles of Incorporation for a Stock Corporation", fee: 120, url: "https://dat.maryland.gov/SDAT%20Forms/stock.pdf",
+      "corp-form": { form: "Articles of Incorporation for a Stock Corporation", fee: 120, url: "https://dat.maryland.gov/media/152",
         feeNote: ["$100 plus the $20 organization and capitalization fee.", "100 美元，另加 20 美元组织及资本费。"], proof: [MD_FEES, "Articles of Incorporation: $100 *$20 $50"] },
       "llc-qualify": { id: "md-foreign-registration", doc: ["Registration of a Foreign LLC", "外州 LLC 注册"], form: "Registration of a Foreign Limited Liability Company", fee: 100,
         proof: [MD_FEES, "Registration $100 (foreign) $50 Certificate of Amendment $100 (foreign) $50"] },
-      "corp-qualify": { doc: ["Foreign Corporation Qualification", "外州公司资格登记"], form: "Foreign Corporation Qualification (to do intrastate business)", fee: 100, url: "https://dat.maryland.gov/SDAT%20Forms/forcp.pdf",
+      "corp-qualify": { doc: ["Foreign Corporation Qualification", "外州公司资格登记"], form: "Foreign Corporation Qualification (to do intrastate business)", fee: 100, url: "https://dat.maryland.gov/media/172",
         proof: [MD_FEES, "Qualification to do intrastate business $100 $50"] },
     },
   },
@@ -207,15 +207,19 @@ export const LATER_STATES: StateData[] = [
   {
     st: "MO", name: ["Missouri", "密苏里州"], agency: ["Missouri Secretary of State, Corporations Division", "密苏里州州务卿公司处"],
     site: MO_BIZ,
+    // Missouri's fees came down $5 on October 1, 2026 (the Secretary's "Schedule of Fees and Charges (October 1, 2026)" and the
+    // forms revised 10/2026, read 2026-12-30 with curl at the addresses the Secretary's forms page links). Its FAQ and its
+    // "business.asp" page still gave the old amounts that day ($105, $58, $155), and so did the 01/2025 forms on the s1 host:
+    // the schedule and the form a person files are what is quoted
     rows: {
-      "llc-form": { form: "Articles of Organization (Form LLC-1)", fee: 105, feeNote: ["$105 on paper; the Secretary's FAQ says $50 online.", "纸质 105 美元；州务卿常见问题称在线 50 美元。"],
-        url: "https://s1.sos.mo.gov/CMSImages/Business/llc1.pdf", proof: ["https://s1.sos.mo.gov/CMSImages/Business/llc1.pdf", "(Submit with filing fee of $105.00)"] },
-      "corp-form": { form: "Articles of Incorporation (general business corporation)", fee: 58, feeNote: ["The least it costs, for up to 30,000 authorized shares; more shares cost more.", "最多 30,000 股授权股份时的最低费用；股份越多费用越高。"],
-        proof: ["https://www.sos.mo.gov/business/faqs", "30,000 shares are the most that may be authorized for the minimum incorporation fee of $58.00"] },
-      "llc-qualify": { doc: ["Application for Registration", "注册申请"], form: "Application for Registration of a Foreign Limited Liability Company (Form LLC-4)", fee: 105,
-        url: "https://www.sos.mo.gov/CMSImages/Business/llc4.pdf?v=2", proof: ["https://www.sos.mo.gov/CMSImages/Business/llc4.pdf?v=2", "(Submit with filing fee of $105.00)"] },
-      "corp-qualify": { doc: ["Application for Certificate of Authority", "营业授权证书申请"], form: "Application for Certificate of Authority (foreign corporation)", fee: 155,
-        proof: [MO_BIZ, "There is a fee of $155 to obtain a certificate of authority."] },
+      "llc-form": { form: "Articles of Organization (Form LLC-1)", fee: 100, feeNote: ["$100 on paper; the Secretary's schedule of fees says $45 online.", "纸质 100 美元；州务卿收费表称在线 45 美元。"],
+        url: "https://www.sos.mo.gov/CMSImages/Business/llc1.pdf?v=2025", proof: ["https://www.sos.mo.gov/CMSImages/Business/llc1.pdf?v=2025", "(Submit with filing fee of $100.00)"] },
+      "corp-form": { form: "Articles of Incorporation (general business corporation)", fee: 53, feeNote: ["The least it costs, for $30,000 or less of authorized capital; more costs more.", "授权资本不超过 30,000 美元时的最低费用；资本越多费用越高。"],
+        proof: [MO_FEES, "$30,000 or less.................................................................................$53.00"] },
+      "llc-qualify": { doc: ["Application for Registration", "注册申请"], form: "Application for Registration of a Foreign Limited Liability Company (Form LLC-4)", fee: 100,
+        url: "https://www.sos.mo.gov/CMSImages/Business/llc4.pdf?v=2", proof: ["https://www.sos.mo.gov/CMSImages/Business/llc4.pdf?v=2", "(Submit with filing fee of $100.00)"] },
+      "corp-qualify": { doc: ["Application for Certificate of Authority", "营业授权证书申请"], form: "Application for Certificate of Authority (foreign corporation)", fee: 150,
+        url: "https://www.sos.mo.gov/CMSImages/Business/corp42.pdf?v=2025", proof: ["https://www.sos.mo.gov/CMSImages/Business/corp42.pdf?v=2025", "(Submit with filing fee of $150.00)"] },
     },
   },
   {
@@ -456,9 +460,9 @@ export const LATER_STATES: StateData[] = [
       "llc-form": { form: "Articles of Organization (Form LLD-1)", fee: 100, proof: [WV_FEES, "Articles of Organization -- Domestic Limited Liability Company $100.00"] },
       "corp-form": { form: "Articles of Incorporation, domestic for-profit corporation (Form CD-1)", fee: 100, proof: [WV_FEES, "Articles of Incorporation -- Domestic For-Profit Corporation $100.00"] },
       "llc-qualify": { doc: ["Application for Certificate of Authority", "营业授权证书申请"], form: "Application for Certificate of Authority (foreign limited liability company, Form LLF-1)", fee: 150,
-        url: "https://sos.wv.gov/sites/default/files/2026-07/llf-1.pdf", proof: [WV_FEES, "Domestic Limited Liability Company $100.00 Foreign Limited Liability Company $150.00"] },
+        url: "https://sos.wv.gov/media/289/download?inline", proof: [WV_FEES, "Domestic Limited Liability Company $100.00 Foreign Limited Liability Company $150.00"] },
       "corp-qualify": { doc: ["Certificate of Authority", "营业授权证书"], form: "Application for Certificate of Authority (foreign for-profit corporation, Form CF-1)", fee: 100,
-        url: "https://sos.wv.gov/sites/default/files/2026-04/cf-1.pdf", proof: [WV_FEES, "Certificate of Authority -- Foreign For-Profit Corporation $100.00"] },
+        url: "https://sos.wv.gov/media/252/download?inline", proof: [WV_FEES, "Certificate of Authority -- Foreign For-Profit Corporation $100.00"] },
     },
   },
   {

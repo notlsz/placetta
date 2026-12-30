@@ -8,8 +8,8 @@
 // Each finding opens one GitHub issue labelled sentinel; it closes itself after its check runs clean twice in a row.
 // Writes sentinel.json (this run's findings and new ones) and a step summary. DRY=1 writes nothing to GitHub.
 import { execSync } from "node:child_process";
-import { appendFileSync, writeFileSync } from "node:fs";
-import { reconcile, redact, ROTATION, rotationPick } from "./sentinel-issues.mjs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { again, BUILD_FIRST, readsBuilt, reconcile, redact, ROTATION, rotationPick } from "./sentinel-issues.mjs";
 
 const REPO = process.env.GITHUB_REPOSITORY ?? "notlsz/placetta";
 const GH = process.env.GITHUB_TOKEN ?? "";
@@ -22,10 +22,15 @@ const WATCHERS = ["heartbeat.yml", "probe.yml", "edges.yml", "quality.yml", "flo
 const findings = [], checked = [];
 const find = (scope, key, severity, title, body) => findings.push({ fp: `${scope}:${key}`, scope, severity, title: `Sentinel: ${title}`, body });
 
+// A read is asked again when the connection dropped under it (after the test suite's minutes the one kept open is dead);
+// a write is asked once, and the read before it has already put a live connection in its place.
 async function gh(path, init = {}) {
-  const r = await fetch(`https://api.github.com/${path}`, { ...init, headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${GH}`, "X-GitHub-Api-Version": "2022-11-28", ...(init.body ? { "Content-Type": "application/json" } : {}) } });
-  if (!r.ok) throw new Error(`${init.method ?? "GET"} ${path}: ${r.status} ${(await r.text()).slice(0, 200)}`);
-  return r.status === 204 ? null : r.json();
+  const ask = async () => {
+    const r = await fetch(`https://api.github.com/${path}`, { ...init, signal: AbortSignal.timeout(30_000), headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${GH}`, "X-GitHub-Api-Version": "2022-11-28", ...(init.body ? { "Content-Type": "application/json" } : {}) } });
+    if (!r.ok) throw Object.assign(new Error(`${init.method ?? "GET"} ${path}: ${r.status} ${(await r.text()).slice(0, 200)}`), { answered: true });
+    return r.status === 204 ? null : r.json();
+  };
+  return (init.method ?? "GET") === "GET" ? again(ask) : ask();
 }
 
 // live: the site and its sitemap
@@ -83,8 +88,18 @@ if (process.env.SUPABASE_ACCESS_TOKEN) {
 // one test suite, in rotation
 const test = process.env.TEST || rotationPick(ROTATION, Date.now());
 {
-  checked.push(test);
-  try { execSync(`npm run -s ${test}`, { stdio: "pipe", timeout: 15 * 60_000, maxBuffer: 64 << 20 }); }
+  // a suite that reads what the build makes gets it built first: this checkout is fresh, and a missing file is not a
+  // failing test (2026-12-29). A build that fails is its own finding, and the suite waits for the next turn.
+  let built = true;
+  if (readsBuilt(test, JSON.parse(readFileSync("package.json", "utf8")).scripts, f => readFileSync(f, "utf8")).length) {
+    checked.push("build");
+    try { execSync(BUILD_FIRST, { stdio: "pipe", timeout: 10 * 60_000, maxBuffer: 64 << 20 }); }
+    catch (e) { built = false; find("build", "fails", "high", "the site's built files don't build on main", `\`${BUILD_FIRST}\` failed on main (${process.env.GITHUB_SHA?.slice(0, 9) ?? "local"}), so \`npm run ${test}\`, which reads what it makes, was not run.\n\n\`\`\`\n${`${e.stdout ?? ""}\n${e.stderr ?? ""}`.slice(-2500)}\n\`\`\``); }
+  }
+  if (built) checked.push(test);
+  // test:lessons in one time zone here (2026-12-30): its three take 21 minutes on GitHub's machine, past this run's 15 and the job's 25, so built or not
+  // it could not have passed here. CI and the nightly walk run all three
+  if (built) try { execSync(`npm run -s ${test}`, { stdio: "pipe", timeout: 15 * 60_000, maxBuffer: 64 << 20, env: { ...process.env, LESSONS_TZ: "UTC" } }); }
   catch (e) {
     const out = `${e.stdout ?? ""}\n${e.stderr ?? ""}`;
     const fails = out.split("\n").filter(l => /^FAIL\b|✘|Error:|failed/.test(l)).slice(0, 12);

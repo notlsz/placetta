@@ -19,6 +19,7 @@ import { prefill } from "../src/plan/prefill";
 import { B } from "../src/model";
 import ts from "typescript";
 import { deadOverrides } from "./css-order.mjs";
+import { deadRules, siteText } from "./dead-rules.mjs";
 import { deadBoundaries } from "./dead-boundary.mjs";
 import { asciiTails } from "./ascii-tail.mjs";
 import { clashes } from "./class-clash.mjs";
@@ -69,9 +70,9 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
   const L = "2026-10-31: forms library, a name line that also asks for the street waits for it";
   let n = 0;
   for (const f of forms) {
-    const lines = (f.full.fields ?? []).filter(o => /name/i.test(o.label.en) && /address|location|street/i.test(o.label.en));
+    const lines = (f.full.fields ?? []).filter(o => /name/i.test(o.label.en) && /address|location|street/i.test(o.label.en.replace(/ at this location\b/i, "")));   // Arizona asks the name "at this location", not where
     if (!lines.length) continue;
-    const app = { id: "a-" + f.id, official: f.id, name: B(f.id, f.id), fields: lines.map(o => ({ id: o.id, label: o.label, value: "" })), checklist: [], fees: [], status: "todo" };
+    const app = { id: "a-" + f.id, official: f.id, name: B(f.id, f.id), agency: B("An agency", "机构"), source: { label: "agency.gov", url: "" }, fields: lines.map(o => ({ id: o.id, label: o.label, value: "" })), checklist: [], fees: [], status: "todo" };
     const out = prefill([app as never], { what: "milk tea shop", where: "San Jose, CA", legal: "Moonleaf Tea LLC" }).apps[0];
     for (const x of out.fields) { n++; if (x.value) add("name-without-street", L, "error", f.id, `"${x.label.en}" was filled with "${x.value}" before the owner gave a street address`, "src/plan/prefill.ts: a business-name line that also asks where takes both or waits"); }
   }
@@ -214,6 +215,15 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
   const sheets = ["site/landing.css", "scripts/guides.css", ...readdirSync("src").filter(f => f.endsWith(".css")).map(f => `src/${f}`), ...readdirSync("site").filter(f => f.endsWith(".css") && f !== "landing.css").map(f => `site/${f}`)];
   for (const file of sheets) for (const d of deadOverrides(readFileSync(file, "utf8")).dead as { sel: string; prop: string; val: string; media: string; line: number }[])
     add("override-before-base", L, "error", `${file}:${d.line}`, `${d.sel}{${d.prop}:${d.val}} in ${d.media} never applies: the same selector sets ${d.prop} later, outside any query`, "move the query's rule after the base rule, or delete it (node scripts/css-order.mjs)");
+}
+
+/* 10b. A rule for something no page has any more (LESSONS 2026-12-26 "four first screens' rules were sent with the fifth").
+       The landing's sheet: every class and id a selector asks for is named by a page, a script, the data they draw from, or
+       what builds them. */
+{
+  const L = "2026-12-26: four first screens' rules were sent with the fifth", dead = deadRules(readFileSync("site/landing.css", "utf8"), siteText()) as { sel: string; name: string; line: number }[];
+  for (const d of dead) add("dead-rule", L, "error", `site/landing.css:${d.line}`, `${d.sel} asks for "${d.name}", which no page and no script has`, "take the rule out along with what it drew; a name a script builds from two halves goes in BUILT (scripts/dead-rules.mjs)");
+  console.log(`dead-rule: ${dead.length} rules of site/landing.css for things no page has`);
 }
 
 /* 11. Two functions with one name in one scope (LESSONS 2026-11-01 "two functions named sendLead"). In every script the
@@ -514,8 +524,8 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
 
 /* 20. A file the portal worker imports that its image doesn't carry (LESSONS 2026-12-10 "main's filer check went
       red"): every file outside worker/ that the worker reaches, through any chain of imports, is copied by its
-      Dockerfile, listed in render.yaml's buildFilter and in deploy-filer.yml's paths. The filer's own test checks the
-      first two only in its CI job, after a push; this runs with no packages, before one. */
+      Dockerfile and listed in render.yaml's buildFilter, the one list its deploy reads too (scripts/filer-deploy.mjs). The
+      filer's own test checks both only in its CI job, after a push; this runs with no packages, before one. */
 {
   const L = "2026-12-10: main's filer check went red: the worker reached a new file its image didn't copy";
   const seen = new Set<string>(), outside = new Set<string>();
@@ -531,13 +541,10 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
   };
   for (const f of readdirSync("worker/filer/src")) if (f.endsWith(".ts")) walk(resolve("worker/filer/src", f));
   const docker = readFileSync("worker/filer/Dockerfile", "utf8"), render = readFileSync("render.yaml", "utf8");
-  const paths = [...readFileSync(".github/workflows/deploy-filer.yml", "utf8").matchAll(/^\s+- ([\w./*-]+)$/gm)].map((m) => m[1]);
-  const glob = (g: string) => new RegExp("^" + g.replace(/[.]/g, "\\.").replace(/\*\*/g, "\0").replace(/\*/g, "[^/]*").replace(/\0/g, ".*") + "$");
   for (const f of outside) {
     const missing = [
       !docker.includes(`COPY ${f} ${f}`) && "worker/filer/Dockerfile (a COPY line)",
       !render.includes(`- ${f}`) && "render.yaml's buildFilter",
-      !paths.some((g) => glob(g).test(f)) && ".github/workflows/deploy-filer.yml's paths",
     ].filter(Boolean);
     const harm = docker.includes(`COPY ${f} ${f}`) ? "a change to it alone doesn't rebuild the worker" : "the container crashes on start";
     if (missing.length) add("filer-image", L, "error", f, `the portal worker imports it, and ${missing.join(", ")} ${missing.length > 1 ? "leave" : "leaves"} it out: ${harm}`,
@@ -597,8 +604,27 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
     for (const step of readFileSync(`${dir}/${f}`, "utf8").split(/\n {6}- (?=name:|uses:|run:|if:)/).slice(1)) if (/\bif:[^\n]*(?:env|secrets)\.\w+ == ''/.test(step) && !/exit 1/.test(step))
       add("idle-deploy", L, "error", `${dir}/${f}`, `the step "${/name: (.*)/.exec(step)?.[1] ?? "?"}" ends green when a secret is missing, so nothing is deployed and nobody is told`, "fail the job there (exit 1), and end it green only when the thing deployed says which commit it runs");
   }
-  if (!/healthz/.test(readFileSync(`${dir}/deploy-filer.yml`, "utf8")) || !/identical\|ahead/.test(readFileSync(`${dir}/deploy-filer.yml`, "utf8"))) add("idle-deploy", L, "error", `${dir}/deploy-filer.yml`, "it no longer asks the worker which commit it runs", "read .commit from /healthz and compare it");
+  const run = "scripts/filer-deploy.mjs", how = readFileSync(run, "utf8");
+  if (!readFileSync(`${dir}/deploy-filer.yml`, "utf8").includes(`node ${run}`) || !/\/healthz/.test(how) || !/"identical", "ahead"/.test(how)) add("idle-deploy", L, "error", run, "the deploy no longer asks the worker which commit it runs", "read .commit from /healthz and compare it");
+  if (!/"\.\.\/render\.yaml"/.test(how)) add("idle-deploy", L, "error", run, "the deploy no longer reads render.yaml's buildFilter for what the worker is built from", "keep one list: filesOf(render.yaml)");
   console.log(`idle-deploy: ${n} deploy workflows read`);
+}
+
+/* deploy-starts: a deploy is started by CI passing on main, and never waits for it (LESSONS 2026-12-27 "the filing worker's
+   deploy gave up before the checks were done, every time"). A wait has a length somebody guessed; CI's grew from 8 minutes
+   to three hours. And only what was pushed here: a pull request's branch can be called main too. */
+{
+  const L = "2026-12-27: the filing worker's deploy gave up before the checks were done, every time";
+  const dir = ".github/workflows"; let n = 0;
+  for (const f of readdirSync(dir).filter(x => /^deploy-.*\.ya?ml$/.test(x))) {
+    n++;
+    const y = readFileSync(`${dir}/${f}`, "utf8").replace(/^\s*#.*$/gm, ""), gate = /\n {2}\w+:\s*\n {4}if: (.+)/.exec(y)?.[1] ?? "";
+    if (/^ {2}(push|schedule|pull_request\w*):/m.test(y) || !/^ {2}workflow_run:\s*\n {4}workflows: \[CI\]\s*\n {4}types: \[completed\]\s*\n {4}branches: \[main\]/m.test(y))
+      add("deploy-starts", L, "error", `${dir}/${f}`, "this deploy isn't started by CI passing on main", "on: workflow_run, workflows: [CI], types: [completed], branches: [main]");
+    if (!/workflow_run\.conclusion == 'success'/.test(gate) || !/workflow_run\.event != 'pull_request'/.test(gate))
+      add("deploy-starts", L, "error", `${dir}/${f}`, "its first job doesn't ask that CI passed, on a push to this repository", "if: … (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')");
+  }
+  console.log(`deploy-starts: ${n} deploy workflows read`);
 }
 
 /* report */

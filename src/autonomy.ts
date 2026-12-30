@@ -3,7 +3,7 @@ import { addApproval, audit } from "./core";
 import { formById } from "./forms/registry";
 import { fire, isInspection, ruleLabel, validRule, type BrEvent, type BusinessRule, type Notice } from "./businessRules";
 import type { Approval, Store, Workspace } from "./model";
-import { addressFact, factStore, factStores, updateAddress } from "./storeContact";
+import { addressFact, factStore, factStores, labelSaysWhose, updateAddress } from "./storeContact";
 import { cityName, stateCode } from "./counties";
 import { COUNTRIES } from "./forms/world-forms";
 import type { Lang } from "./i18n";
@@ -528,7 +528,23 @@ export type ControlCtx = {
   autofile?: (approvalId: string) => void;
   /** Agency sites with a saved login (hosts), when the run knows them. */
   logins?: string[];
+  /** A store's bot: the store its job is for. A change it makes with no store named is that store's (src/live.ts
+   *  ownStore), so the controls read and hold the call with that store written in (docs/AUTONOMY.md item 106). */
+  store?: string;
 };
+
+/** A store's bot's change with no store named, written with the job's store (item 106): update_store always, remember
+ *  when the label says nobody's ("Phone", "Address"), prepare_application for a local filing. These are the calls the
+ *  tools give the job's store (src/live.ts ownStore), so Never and Always allow rules, Ask me first's suite check and
+ *  the changes card read the same store the tool changes, and a held call approved later (src/held.ts, with no job)
+ *  still changes that store. Anything else, or a call that names its store, is left as it is. */
+export function pinStore(w: Workspace, store: string | undefined, tool: string, input: Record<string, unknown>): Record<string, unknown> {
+  if (!store || str(input.store_id) || !(w.stores ?? []).some(s => s.id === store)) return input;
+  const off = tool === "prepare_application" && str(input.official_form_id) ? formById(str(input.official_form_id)) : undefined;
+  const mine = tool === "update_store" || (tool === "remember" && !labelSaysWhose(w, str(input.label, 80)))
+    || (tool === "prepare_application" && (!off || off.level === "city" || off.level === "county"));
+  return mine ? { ...input, store_id: store } : input;
+}
 
 /** Why a card the run would have sent or filed on its own waits instead: the run read planted instructions. */
 export const TAINT_WHY = "this run read content with instructions aimed at an AI, so nothing it makes goes out on its own";
@@ -574,8 +590,8 @@ export function withControls(tools: Tool[], c: ControlCtx): Tool[] {
   const tainted = () => (c.taint?.() ?? "none") !== "none";
   return tools.map(t => ({
     ...t,
-    async execute(input: Record<string, unknown>) {
-      const w = c.get(), name = t.name;
+    async execute(given: Record<string, unknown>) {
+      const w = c.get(), name = t.name, input = pinStore(w, c.store, name, given);
       // Never rules: in every mode, for every channel, connected apps' tools included (by the app's own name too)
       const no = denyRule(w, name, input, name.startsWith(MCP_PREFIX) ? [mcpApp(t)] : []);
       if (no) {

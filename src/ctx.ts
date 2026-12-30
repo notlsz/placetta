@@ -9,7 +9,7 @@ import type { AgencyLogin, Billing, Filing, Integration, IntegrationKind, Plan }
 
 /** The four places (Home, Permits, Stores, Odelia), Settings, and the pages reached from them: Find licenses (a button
  *  on Permits), the staff filing queue and Headquarters. Permits and Odelia carry their tabs in the address (route.ts). */
-export type View = "overview" | "permits" | "stores" | "odelia" | "find" | "settings" | "queue" | "hq" | "partner" | "finances";
+export type View = "overview" | "permits" | "stores" | "odelia" | "find" | "settings" | "queue" | "hq" | "partner" | "finances" | "door";
 export type PermitsTab = "todo" | "filed" | "review" | "documents" | "deadlines";
 export type OdeliaTab = "chat" | "work" | "leads" | "ideas" | "playbooks" | "updates";
 export type Tab = "progress" | "check" | "form" | "fees" | "receipt" | "comments";
@@ -76,6 +76,7 @@ export type CloudCtx = {
   addConfirmation(filingId: string, confirmation: string): Promise<void>;
   /** "Show Odelia how": file it once yourself in the live browser while Odelia records the steps (teach mode). */
   teachFiling(filingId: string): Promise<void>;
+  mineFiling(filingId: string): Promise<void>;
   /** How a "prove you're human" check on this filing's agency site is handled, remembered for that site. */
   captchaChoice(filingId: string, choice: "me" | "team" | "route" | "ask" | "team_month"): Promise<void>;
   uploadSigned(filingId: string, appId: string, file: File): Promise<void>;
@@ -131,6 +132,8 @@ export type Ctx = {
   /** The tab open on the current page, from its address. */
   sub?: string;
   ask(text: string, voice?: boolean): void;
+  /** Someone official is at the store, or someone is hurt: the steps, over everything else (src/Door.tsx). */
+  openDoor(kind?: import("./door/data").KindId, store?: string): void;
   /** What you gave Odelia while she was busy: she takes them in order. */
   queued: { id: string; text: string }[];
   /** Jobs she started beside the one in the chat, running on the server at the same time (up to ODELIA_PARALLEL). */

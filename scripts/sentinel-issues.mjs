@@ -48,3 +48,31 @@ export function reconcile(issues, findings, checked) {
 export const ROTATION = ["test:sentinel", "test:risk", "test:smart", "test:plan", "test:words", "test:notice", "test:stores", "test:turn", "test:lessons", "test:edges", "test:bot", "test:invariants", "test:accuracy"];
 /** Which of the rotation's tests this run takes: one per half hour, so each runs several times a day. */
 export const rotationPick = (tests, now) => tests[Math.floor(now / 1_800_000) % tests.length];
+
+/** What makes the files a build writes and the repo doesn't keep (site/guides/ and what the site's own scripts are packed
+ *  into): CLAUDE.md, "What the build makes is not in the repo". */
+export const BUILD_FIRST = "npm run -s beam && npm run -s site:check && npm run -s guides:build";
+/** The script files a suite runs that read a file under site/guides/ without asking whether it is there, when nothing the
+ *  suite runs builds the guides first. The hunt's checkout is fresh every run, so such a suite stops on a missing file
+ *  before one check runs, and that reads as "fails on main" (2026-12-29, test:lessons). The hunt builds first when this
+ *  is not empty. scripts: package.json's; read: a file's text. */
+export function readsBuilt(test, scripts, read) {
+  const builds = /guides:build|npm run (?:-s )?guides\b|seo:all|npm run (?:-s )?seo\b/;
+  const expand = (name, seen = new Set()) => { if (seen.has(name) || !scripts[name]) return []; seen.add(name); return [scripts[name], ...[...scripts[name].matchAll(/npm run (?:-s )?([\w:-]+)/g)].flatMap(m => expand(m[1], seen))]; };
+  const cmds = expand(test);
+  if (cmds.some(c => builds.test(c))) return [];
+  return [...new Set(cmds.flatMap(c => [...c.matchAll(/scripts\/[\w./-]+\.(?:ts|mjs)/g)].map(m => m[0])))].filter(f => {
+    try { return read(f).split("\n").some(l => /["'`]site\/guides\//.test(l) && /readFileSync|\bread\(/.test(l) && !/existsSync/.test(l)); } catch { return false; } });
+}
+
+/** A read asked again when the line dropped under it. The hunt runs a test suite for minutes between its calls to
+ *  GitHub (execSync, nothing else moving), and the connection kept open from before is gone by then: the next request
+ *  is written to a dead socket ("fetch failed", EPIPE or ETIMEDOUT; 2026-12-25, twice, each before any issue was opened
+ *  or closed). Only what threw without an answer is asked again, on a new connection; an answer with a status is the
+ *  answer. For reads only: a write asked twice could open one finding's issue twice. */
+export async function again(ask, { tries = 3, wait = 2_000, sleep = (ms) => new Promise(ok => setTimeout(ok, ms)) } = {}) {
+  for (let n = 1; ; n++) {
+    try { return await ask(); }
+    catch (e) { if (n >= tries || e?.answered) throw e; await sleep(wait * n); }
+  }
+}

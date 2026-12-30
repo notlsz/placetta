@@ -81,7 +81,7 @@ Survey), which the CSP's `img-src` allows; `npm run test:road` checks that `src/
    `vercel.json`: Steel's and Browserbase's viewers, the worker's own view). The worker's view may be framed by
    Placetta's origins and nobody else (`frame-ancestors`, `worker/filer/src/live.ts` `ancestorsOf`;
    `worker/filer/test/embed.test.ts`). The public site runs one outside script for payment: Stripe.js, loaded from
-   js.stripe.com only when /visas shows its wallet buttons (script-src js.stripe.com, frame-src js.stripe.com and
+   js.stripe.com only when /visas or /start shows its wallet buttons (script-src js.stripe.com, frame-src js.stripe.com and
    hooks.stripe.com, connect-src api.stripe.com, Permissions-Policy `payment` for js.stripe.com; docs/VISAS.md). Its
    publishable key comes from the visa function's answer; the secret key never leaves the function.
 10. A bank's access token from Plaid lives in the vault (`bank_links.secret_id`), never in a column or the browser;

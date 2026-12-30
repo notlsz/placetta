@@ -81,8 +81,9 @@ export const KIND_ROWS: Row[] = [
   ["MD", "llp", 100, ["https://dat.maryland.gov/Documents/Accessible%20Documents/Charter%20-%20Resource%20Docs/List%20of%20Fees%20for%20Charter%20Services%20and%20Document%20Filings_0326-A.pdf", "Documents Relating to Limited Liability Partnerships Certificate of Limited Liability Partnership $100 (domestic)"]],
   ["MS", "lp", 50, ["https://www.sos.ms.gov/content/documents/Business/FeeSchedule.pdf", "F0004 Certificate of MS Limited Partnerships $50"]],
   ["MS", "llp", 250, ["https://www.sos.ms.gov/content/documents/Business/FeeSchedule.pdf", "FSO710 Statement of Qualification for Domestic LLP $250"]],
-  ["MO", "lp", 105, ["https://www.sos.mo.gov/business/corporations/business.asp", "The fee for filing both an original certificate of limited partnership and for registering a foreign limited partnership is $105."]],
-  ["MO", "llp", 105, ["https://www.sos.mo.gov/business/corporations/business.asp", "$105, plus an additional $50 for each new partner added up to a maximum fee of $205."], ["Plus $50 for each new partner, up to $205", "每增加一名合伙人加 50 美元，最高 205 美元"]],
+  // Missouri's schedule of fees of October 1, 2026 (read 2026-12-30; src/forms/entity-data-3.ts says why not the older pages)
+  ["MO", "lp", 100, ["https://www.sos.mo.gov/CMSImages/Business/fees.pdf?v=2025", "Certificate of Limited Partnership (domestic/foreign)............................................................................................................................................ $100.00"]],
+  ["MO", "llp", 55, ["https://www.sos.mo.gov/CMSImages/Business/fees.pdf?v=2025", "2 partners @ $55.00; 3 partners @ $80.00; 4 or more partners @ $105.00"], ["$55 for two partners, $80 for three, $105 for four or more", "两位合伙人 55 美元，三位 80 美元，四位及以上 105 美元"]],
   ["MT", "np", 20, ["https://sosmt.gov/business/fees/", "Articles Of Incorporation – Non-profit Corporation $20.00"]],
   ["MT", "llp", 20, ["https://sosmt.gov/business/fees/", "Registration Of Limited Liability Partnership $20.00"]],
   ["MT", "lp", 10, ["https://sosmt.gov/business/fees/", "Certificate Of Domestic Limited Partnership $10.00"]],

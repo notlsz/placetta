@@ -18,7 +18,9 @@
   if (window.PlacettaHant) return;
   function after(s) {
     return s.replace(/([0-9\uFF10-\uFF19一二三四五六七八九十百千万萬两兩几幾数數半多今明昨前每那这這当當整聊些个個第期拜]\s*)天后(?![宫宮站庙廟诞誕娘古])/g, "$1天後")
-      .replace(/([0-9\uFF10-\uFF19十百千万萬美港欧歐加澳日新台韩韓坡币幣]\s*)元后/g, "$1元後");
+      .replace(/([0-9\uFF10-\uFF19十百千万萬美港欧歐加澳日新台韩韓坡币幣]\s*)元后/g, "$1元後")
+      // a visa or a signature (免簽, 落地簽, 要求簽證), never a label or a lot (標籤, 抽籤): OpenCC wrote 免籤
+      .replace(/(.?)籤(?=(.?))/g, function (m, a, b) { return /[標書抽牙竹便價藥木棉搖吊浮掛中靈詩]/.test(a) || (a === "求" && b !== "證") || /[詩筒文條]/.test(b) ? m : a + "簽"; });
   }
   var KEY = "placetta-zh-script";
   var read = function () { if (PINNED) return true; try { return localStorage.getItem(KEY) === "hant"; } catch (e) { return false; } };
@@ -27,6 +29,9 @@
   // a page published in Traditional (/zh-hant, /guides/zh-hant/…; scripts/hant.mjs) carries data-zh-script="hant": what
   // it draws later stays Traditional, and its 简 goes back to the Simplified address in data-hans
   var PINNED = root.getAttribute("data-zh-script") === "hant", HANS = root.getAttribute("data-hans") || "";
+  // somebody whose browser is in Traditional characters (Taiwan, Hong Kong, Macau) and who has picked neither is shown those: until 2026-12-29 they
+  // were shown Simplified until they found the 繁
+  try { var own = (navigator.languages || [navigator.language]).filter(function (l) { return /^zh/i.test(l); })[0] || ""; if (!localStorage.getItem(KEY) && /hant|-(tw|hk|mo)\b/i.test(own)) write(true); } catch (e) { /* storage off */ }
   // a link can choose it: #script=hant or #script=hans (the guides' 繁體 / 简体 links), then the address is tidied.
   // ?script= is the same, for links shared before 2026-12-23; as a query it made a second address of every Chinese page
   // for a search engine to read (docs/LESSONS.md), which a fragment never does
@@ -207,7 +212,8 @@
   }
 
   /* the Chinese faces are in their own sheet (scripts/fonts.mjs, 2026-12-10): an English page doesn't block on them;
-     the moment it shows another language (Chinese here, or one of site/locale.js's), the sheet is added.
+     the moment it shows Chinese, the sheet is added. Other languages have no use for it: it set Japanese in a Chinese
+     typeface, and sent for 760 KB of rules on a phone reading German (docs/LESSONS.md, 2026-12-26).
      That sheet, /fonts/fonts-zh.css, is five faces that name the device's own fonts and nothing to download. The 496
      downloadable slices are /fonts/fonts-zh-web.css (760 KB of rules), fetched only when one of the five finds no font
      on this device: asked for by name, a face with nothing behind it fails, and that is the signal. It goes before
@@ -230,7 +236,7 @@
     }, webFonts);
   }
   function zhFonts() {
-    if (/^en/i.test(root.lang || "en")) return;
+    if (!/^zh/i.test(root.lang || "en")) return;
     var l = sheet(ZH);
     if (!l) { l = document.createElement("link"); l.rel = "stylesheet"; l.href = ZH; (document.head || root).appendChild(l); }
     if (sheet(WEB) || asked) return;

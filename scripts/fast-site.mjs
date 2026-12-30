@@ -11,10 +11,12 @@ import postcss from "postcss";
  *       landing.css right after that screen. A stylesheet there holds back only what follows it, so the first screen
  *       paints at once and nothing below it is ever seen undressed. The page's own <style> follows it, in the order it
  *       had, so the cascade ends the same.
- *    3. Every script and stylesheet a page names carries its content's hash (?v=), so vercel.json can keep it for good. So
+ *    3. Every script and stylesheet a page names, the app's page included, carries its content's hash (?v=), so vercel.json can keep it for good. So
  *       does every picture a page or a sheet names (site/img, logos, media): the edge keeps a picture for a day and serves
  *       it stale for a week, so one changed in place is asked for at a new address and nobody is shown the old one
  *       (docs/LESSONS.md, 2026-12-20 and 2026-12-23). A picture named only by a script is not: it still gets a new name.
+ *       A script that another script loads (`x.src = "/snow.js"`) is asked for by its content's hash too, so what was shipped
+ *       is what a returning visitor sees: the snow was kept for four hours, the language button's code for a day.
  *    4. A photo with an AVIF copy beside it (a third to a fifth of the JPEG) is offered as that copy; the one a page opens
  *       with is asked for from the head.
  *    5. The page a visitor points at is built ahead, whole, in the background (speculation rules, "prerender"), so the
@@ -27,8 +29,10 @@ const hrefOf = (tag) => /\bhref="([^"]*)"/i.exec(tag)?.[1] ?? "";
 const NOT_APP = '{"not":{"href_matches":"/app/*"}},{"not":{"href_matches":"/app"}},{"not":{"href_matches":"/api/*"}},{"not":{"selector_matches":"[download],[target=_blank]"}}';
 const RULE = `[{"where":{"and":[{"href_matches":"/*"},${NOT_APP}]},"eagerness":"moderate"}]`;
 export const AHEAD = `<script type="speculationrules">{"prerender":${RULE},"prefetch":${RULE}}</script>`;
+/** The website's scripts the app asks for by itself (src/siteFile.ts); test:fast holds the list to what its code names. */
+export const BY_APP = ["/hant.js", "/locale.js", "/snow.js"];
 /** The app's first files, fetched when a visitor shows they're about to open it. Not on a metered or very slow line. */
-export const warm = (files) => `(function(){var F=${JSON.stringify(files)},on=0,E=["pointerover","touchstart","focusin"];function go(e){var t=e.target;if(on||!t||!t.closest||!t.closest('a[href^="/app"],form.starter,[data-open]'))return;on=1;E.forEach(function(k){removeEventListener(k,go,true)});var c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||"")))return;F.forEach(function(u){var l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.appendChild(l)})}E.forEach(function(k){addEventListener(k,go,{capture:true,passive:true})})})();`;
+export const warm = (files) => `(function(){var F=${JSON.stringify(files)},on=0,E=["pointerover","touchstart","focusin"];function go(e){var t=e.target;if(on||!t||!t.closest||!t.closest('a[href^="/app"],form.starter,form.sg-f,[data-open]'))return;on=1;E.forEach(function(k){removeEventListener(k,go,true)});var c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||"")))return;F.forEach(function(u){var l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.appendChild(l)})}E.forEach(function(k){addEventListener(k,go,{capture:true,passive:true})})})();`;
 const INLINE_MAX = 130_000;
 
 /** The names a piece of page uses: its tags, classes and ids, and every word of its inline scripts (they add classes). */
@@ -64,20 +68,23 @@ export function firstScreen(css, names) {
 /** Addresses inside a sheet are relative to the sheet; inside a page they'd be relative to the page. */
 const absolute = (css, sheet) => css.replace(/url\(\s*(['"]?)(?!data:|https?:|\/|#)([^'")]+)\1\s*\)/g, (_, q, u) => `url(${q}${posix.join(posix.dirname(sheet), u)}${q})`);
 
-const PICTURE = /^\/(?:img|logos|media)\/[^?#]+\.(?:webp|avif|png|jpe?g|svg|gif)$/i;
+// a film is a picture too (docs/LESSONS.md, 2026-12-26)
+const PICTURE = /^\/(?:img|logos|media)\/[^?#]+\.(?:webp|avif|png|jpe?g|svg|gif|mp4|webm)$/i;
 /** A piece of page or a sheet with every picture it names asked for by `name(address)`, which answers with the address to
  *  use, or null to leave it as it stands. Scripts are left alone: what they hold is data. */
 export function picturesNamed(text, name) {
   const one = (u) => name(u.trim()) ?? u, set = (v) => v.split(",").map((x) => x.replace(/^(\s*)(\S+)/, (_, sp, u) => sp + one(u))).join(",");
   const kept = [], t = text.replace(/<script\b[\s\S]*?<\/script>/gi, (m) => { kept.push(m); return `\u0000${kept.length - 1}\u0000`; });
   return t.replace(/<(?:img|source|image|link|video|input)\b[^>]*>/gi, (tag) => tag.replace(/(\s(?:src|href|poster)=")([^"]+)(")/gi, (_, a, u, z) => a + one(u) + z).replace(/(\s(?:image)?srcset=")([^"]+)(")/gi, (_, a, v, z) => a + set(v) + z))
+    // one drawing out of a file of many (<use href="/logos/companies.svg#sap">, or data-href until the wall is near): the file is what is named
+    .replace(/(<use\b[^>]*\bhref=")([^"#]+)(#[^"]*")/gi, (_, a, u, z) => a + one(u) + z)
     .replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (m, q, u) => { const to = name(u.trim()); return to ? `url(${q}${to}${q})` : m; })
     .replace(/\u0000(\d+)\u0000/g, (_, i) => kept[i]);
 }
 
 export function fastSite(root) {
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => { const p = join(dir, d.name); return d.isDirectory() ? (p === join(root, "app") || p === join(root, "trip") ? [] : walk(p)) : p.endsWith(".html") ? [p] : []; });
-  const files = new Map(), guides = join(root, "guides") + "/", stats = { pages: 0, inlined: 0, split: 0, first: 0 };
+  const files = new Map(), guides = join(root, "guides") + "/", stats = { pages: 0, inlined: 0, split: 0, first: 0, told: 0 };
   const load = (abs) => { if (!files.has(abs)) { const f = join(root, abs); files.set(abs, existsSync(f) && statSync(f).isFile() ? readFileSync(f, "utf8") : null); } return files.get(abs); };
   const hash = new Map(), versioned = (abs) => { if (!hash.has(abs)) { const c = load(abs); hash.set(abs, c === null ? "" : createHash("sha256").update(c).digest("hex").slice(0, 10)); } return hash.get(abs) ? `${abs}?v=${hash.get(abs)}` : abs; };
   // a picture's address with its bytes' hash; null for what isn't one of the site's own pictures, or isn't there
@@ -91,9 +98,23 @@ export function fastSite(root) {
     const css = load("/" + d.name), named = picturesNamed(css, picture((u) => (u.startsWith("/") ? u : "/" + posix.join("", u))));
     if (named !== css) { files.set("/" + d.name, named); writeFileSync(join(root, d.name), named); }
   }
+  // what a script loads (another script, or the list it reads: get("/where.txt")) is named before the script itself is, so a
+  // change in the one is a new address for both
+  const told = new Set(), names = (abs) => {
+    if (told.has(abs)) return; told.add(abs); const js = load(abs); if (js === null) return;
+    const out = js.replace(/(\.src\s*=\s*|\bget\()(["'`])(\/[\w-]+(?:\.[\w-]+)*\.(?:js|txt))\2/g, (m, a, q, u) => { if (u === abs || load(u) === null) return m; if (u.endsWith(".js")) names(u); stats.told++; return `${a}${q}${versioned(u)}${q}`; });
+    if (out !== js) { files.set(abs, out); writeFileSync(join(root, abs), out); }
+  };
+  for (const d of readdirSync(root, { withFileTypes: true })) if (d.isFile() && d.name.endsWith(".js")) names("/" + d.name);
   const shell = join(root, "app", "index.html"), ahead = existsSync(shell) ? [...readFileSync(shell, "utf8").matchAll(/(?:src|href)="(\/app\/assets\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]) : [];
   if (ahead.length) { files.set("/warm.js", warm(ahead)); writeFileSync(join(root, "warm.js"), warm(ahead)); }
-  if (existsSync(shell)) writeFileSync(shell, appShell(readFileSync(shell, "utf8"), load, signInNames((f) => readFileSync(new URL("../" + f, import.meta.url), "utf8"))));
+  // every script and sheet a page names, by its content's name. The app's own files have theirs already (/app/assets/)
+  const byContent = (html, at) => html.replace(/(<(?:script|link)\b[^>]*\b(?:src|href)=")([^"]+\.(?:js|css)(?:\?v=[\w.]*)?)(")/gi, (m, a, href, z) => { const abs = at(href); return !abs || /^\/(?:js\/inline|app)\//.test(abs) || load(abs) === null ? m : a + versioned(abs) + z; });
+  // the app's page too: it is never kept, but the small scripts in its head are, for a day (docs/LESSONS.md, 2026-12-27). The
+  // ones the app asks for by itself are said there as well (data-site, read by src/siteFile.ts)
+  const byApp = Object.fromEntries(BY_APP.filter((u) => load(u) !== null).map((u) => [u, versioned(u).split("?v=")[1]]));
+  const parts = existsSync(shell) ? partsOf(join(root, "app", "assets"), readFileSync(shell, "utf8")) : [];
+  if (existsSync(shell)) writeFileSync(shell, byContent(appShell(readFileSync(shell, "utf8"), load, signInNames((f) => readFileSync(new URL("../" + f, import.meta.url), "utf8"))), (href) => (/^\/(?!\/)/.test(href) ? href.split(/[?#]/)[0] : "")).replace(/(<script\b[^>]*\bsrc="\/app-boot\.js[^"]*")/, (m) => m + (Object.keys(byApp).length ? ` data-site='${JSON.stringify(byApp)}'` : "") + (parts.length ? ` data-parts="${parts.join(" ")}"` : "")));
   for (const file of walk(root)) {
     const src = readFileSync(file, "utf8"); let html = src;
     const at = (href) => { const p = href.split(/[?#]/)[0]; return /^(https?:)?\/\//.test(p) ? "" : p.startsWith("/") ? p : "/" + posix.join(dirname(file).slice(root.length).replace(/\\/g, "/").replace(/^\//, ""), p); };
@@ -106,13 +127,14 @@ export function fastSite(root) {
       if (big) html = splitLanding(html, big.tag, `<link rel="stylesheet" href="${versioned(big.abs)}" fetchpriority="low">`, load(big.abs), stats);
     }
     html = picturesNamed(photos(html, (abs) => load(abs) !== null), picture(at));
-    // what's left is asked for by its content's name
-    html = html.replace(/(<(?:script|link)\b[^>]*\b(?:src|href)=")([^"]+\.(?:js|css)(?:\?v=[\w.]*)?)(")/gi, (m, a, href, z) => { const abs = at(href); return !abs || abs.startsWith("/js/inline/") || load(abs) === null ? m : a + versioned(abs) + z; });
-    if (file.startsWith(join(root, "email") + "/")) { /* a message, not a page */ } else if (html.includes('<script type="speculationrules">')) html = html.replace(/<script type="speculationrules">[\s\S]*?<\/script>/, () => AHEAD); else html = html.replace("</head>", () => AHEAD + "</head>");
-    if (ahead.length && !file.startsWith(join(root, "email") + "/")) html = html.replace("</head>", () => `<script defer src="${versioned("/warm.js")}"></script></head>`);
+    html = byContent(html, at);   // what's left is asked for by its content's name
+    // a message isn't a page, and the page the sign by the register opens (/d) leads nowhere and asks for nothing it doesn't use
+    const alone = file.startsWith(join(root, "email") + "/") || file === join(root, "d.html");
+    if (alone) { /* as it is */ } else if (html.includes('<script type="speculationrules">')) html = html.replace(/<script type="speculationrules">[\s\S]*?<\/script>/, () => AHEAD); else html = html.replace("</head>", () => AHEAD + "</head>");
+    if (ahead.length && !alone) html = html.replace("</head>", () => `<script defer src="${versioned("/warm.js")}"></script></head>`);
     if (html !== src) { writeFileSync(file, html); stats.pages++; }
   }
-  console.log(`fast: ${stats.pages} pages, ${stats.inlined} small sheets inside their pages, ${stats.split} pages draw their first screen from ${Math.round(stats.first / 1024 / (stats.split || 1))} KB of rules`);
+  console.log(`fast: ${stats.pages} pages, ${stats.inlined} small sheets inside their pages, ${stats.split} pages draw their first screen from ${Math.round(stats.first / 1024 / (stats.split || 1))} KB of rules, ${stats.told} scripts loaded by another asked for by their content`);
   return stats;
 }
 /** What the sign-in screens are drawn by: every word in these files counts as a class they could use. */
@@ -125,6 +147,14 @@ export function signInNames(read) {
 /** The app's page draws from its first response: Placetta's mark (#boot, index.html), then sign-in, whose rules are inside
  *  the page. The whole sheet is only named here; src/cloud/later.ts asks for it with the first screen past sign-in, and
  *  holds that screen until it has come. */
+/** What a workspace opens with: src/App.tsx, src/cloud/After.tsx and every file those can't do without, as the build named them.
+ *  The page says them to a browser that is signed in here (data-parts, site/app-boot.js), which asks for them at once and not
+ *  when our first file has come, run and asked (docs/LESSONS.md, 2026-12-27). */
+export function partsOf(dir, said = "", first = /^(?:App|After)-[\w-]{8}\.js$/) {
+  const all = new Set(existsSync(dir) ? readdirSync(dir) : []), seen = new Set(), go = [...all].filter((f) => first.test(f));
+  while (go.length) { const f = go.pop(); if (seen.has(f) || !all.has(f)) continue; seen.add(f); for (const m of readFileSync(join(dir, f), "utf8").matchAll(/(?:\bfrom|\bimport)\s*["']\.\/([\w.-]+\.js)["']/g)) go.push(m[1]); }
+  return [...seen].filter((f) => !said.includes(f)).sort((a, b) => statSync(join(dir, b)).size - statSync(join(dir, a)).size);
+}
 export function appShell(html, sheet, names) {
   if (!html.includes('id="boot"')) return html;
   let out = html, tail = "";
@@ -159,7 +189,9 @@ export function splitLanding(html, tag, link, css, stats = { split: 0, first: 0 
   const head = html.indexOf("</head>"), one = html.indexOf("<section", head), next = html.indexOf("<section", one + 1);
   // inside the end of what stands before it, so "the section right after this one" rules (.a + .b) still hold
 let two = next;
-  for (let was = -1; two > 0 && was !== two;) { was = two; two = html.slice(0, two).trimEnd().length; if (html.slice(0, two).endsWith("-->")) two = html.lastIndexOf("<!--", two - 1); }
+  // (a note, or a sheet or a script of the next section's own, stands before it and holds nothing: the last thing on the first screen is before those too)
+  for (let was = -1; two > 0 && was !== two;) { was = two; two = html.slice(0, two).trimEnd().length; const till = html.slice(0, two), own = /<\/(style|script|noscript)>$/i.exec(till), link = /<link\b[^>]*>$/i.exec(till);
+    if (till.endsWith("-->")) two = html.lastIndexOf("<!--", two - 1); else if (own) two = till.toLowerCase().lastIndexOf("<" + own[1].toLowerCase(), two - 1); else if (link) two = link.index; }
   two = html[two - 1] === ">" && html.startsWith("</", html.lastIndexOf("<", two - 1)) ? html.lastIndexOf("<", two - 1) : html.slice(0, next).lastIndexOf("</section>");
   if (head < 0 || one < 0 || two < one || html.indexOf(tag) > head) return html;
   const names = namesIn(html.slice(html.search(/<html\b/i), html.indexOf("<head", 0) + 5) + html.slice(head, two)), own = [], from = html.indexOf(tag) + tag.length;
@@ -170,5 +202,7 @@ let two = next;
   const first = firstScreen(css, names); stats.split++; stats.first += first.length;
   // the head tells the browser to paint once its first screen is read (rel="expect", docs/LESSONS.md): that is here now
   const top = html.slice(0, from - tag.length).replace(/(<link rel="expect" href=")#[\w-]+(" blocking="render">)/, "$1#fsEnd$2");
+  // a sheet named inside another's rules is words, not a sheet: the page would come undressed (docs/LESSONS.md, 2026-12-27)
+  const open = html.slice(0, two), inside = ["style", "script", "noscript", "template", "textarea"].find((t) => open.toLowerCase().lastIndexOf("<" + t) > open.toLowerCase().lastIndexOf("</" + t)); if (inside || open.lastIndexOf("<!--") > open.lastIndexOf("-->")) throw new Error(`fast-site: the whole sheet would stand inside a ${inside ? `<${inside}>` : "comment"}, where nobody asks for it`);
   return top + `<style data-from="first-screen">${first}</style>` + rest + html.slice(head, two) + `<i id="fsEnd" hidden></i>` + link + own.join("") + html.slice(two);
 }

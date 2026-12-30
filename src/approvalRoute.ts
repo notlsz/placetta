@@ -1,5 +1,7 @@
 import { B, type Bi } from "./bi";
 import type { Application, Approval } from "./model";
+import { BY_HAND, SECRET_LINE } from "./guard";
+import { money } from "./time";
 import { formById } from "./forms/registry";
 import { expediteOptions } from "./forms/expedite";
 import { fasterLine } from "./forms/speed";
@@ -64,6 +66,38 @@ export function personSteps(app?: Pick<Application, "official">): Bi[] {
   if (k !== "portal" || !app?.official) return [];
   const steps = Object.prototype.hasOwnProperty.call(STEPS_BY_ID, app.official) ? STEPS_BY_ID[app.official] : [];
   return (Array.isArray(steps) ? steps : []).filter((s) => s === "pay").map((s) => STEP[s]);
+}
+
+/** Who does what between the yes and the agency, by this form's own route (src/approvalRoute.ts): the card says how this
+ *  one is filed, never a list of the ways a form can be. */
+const BY_ROUTE: Record<RouteKind, (site: string) => Bi[]> = {
+  portal: site => [B(`Odelia files it on ${site} and saves the confirmation`, `Odelia 在 ${site} 上提交，并保存回执`), B("If the site asks for a CAPTCHA, an identity check or a payment, you're asked to do that one step", "如网站要求验证码、身份验证或付款，会请您完成这一步")],
+  email: () => [B("Odelia emails it to the agency and saves the confirmation", "Odelia 通过邮件提交给机构，并保存回执")],
+  fax: () => [B("Odelia faxes it to the agency and saves the confirmation", "Odelia 传真给机构，并保存回执")],
+  mail: () => [B("Odelia sends it to the agency by certified mail and saves the tracking", "Odelia 用挂号信寄给机构，并保存寄件记录")],
+  faxSigned: () => [B("You sign the page by hand and send back a photo of it", "您在表格上手写签字，并拍照传回"), B("Odelia faxes it to the agency and saves the confirmation", "Odelia 传真给机构，并保存回执")],
+  emailSigned: () => [B("You sign the page by hand and send back a photo of it", "您在表格上手写签字，并拍照传回"), B("Odelia emails it to the agency and saves the confirmation", "Odelia 通过邮件提交给机构，并保存回执")],
+  kitReturn: () => [B("Odelia mails you the page with a return envelope", "Odelia 把表格和回邮信封寄给您"), B("You sign it and post it to the agency", "您签字后寄给机构")],
+  owner: () => [B("Odelia prepares it, ready to send, and you send it to the agency", "Odelia 准备好，由您寄给机构")],
+  ownerSigns: () => [B("Odelia prepares it, ready to sign, and you sign it and send it to the agency", "Odelia 准备好，由您签字后寄给机构")],
+  notReady: site => [B(`Odelia prepares it, and you submit it on ${site}`, `Odelia 准备好，由您在 ${site} 上提交`)],
+  specialist: () => [B("A Placetta specialist files it for you and saves the confirmation", "由快哉专员为您提交，并保存回执")],
+  team: () => [B("Odelia prepares it, ready to send, and you send it to the agency", "Odelia 准备好，由您提交给机构")],
+};
+/** What happens on approval, as the form stands now: said again when an answer leaves less for the pen (`readied`). */
+export function doesFor(a: Application): Bi[] {
+  const fee = a.fees.reduce((t, f) => t + f.amount, 0), site = a.source.label || a.agency.en, hand = a.fields.filter(f => BY_HAND.test(f.value)), kind = routeOf(a), way = BY_ROUTE[kind](site);
+  // what the pen is for is said before the page leaves, never after it
+  const leaves = /^(email|fax|mail|faxSigned|emailSigned|kitReturn)$/.test(kind) ? way.length - 1 : way.length;
+  return [
+    B("Placetta checks it against the agency's current requirements", "快哉对照机构现行要求逐项核对"),
+    ...way.slice(0, leaves),
+    ...(hand.length === 1 && SECRET_LINE.test(hand[0].label.en) ? [B("When you sign, you write in the Social Security number yourself. Placetta never stores it", "签字时由您本人手写社会安全号。快哉从不保存")]
+      : hand.length ? [B(`When you sign, you write the ${hand.length} line${hand.length === 1 ? "" : "s"} left to your pen${hand.some(f => SECRET_LINE.test(f.label.en)) ? ", such as the Social Security number" : ""}`, `签字时，您手写留给您的 ${hand.length} 栏${hand.some(f => SECRET_LINE.test(f.label.en)) ? "，例如社会安全号" : ""}`)] : []),
+    ...way.slice(leaves),
+    ...(fee ? [B(`The agency's fee (about ${money(fee, a.currency)}) is paid by you directly to the agency, through the payment link we send`, `机构费用（约 ${money(fee, a.currency)}）由您通过我们发送的付款链接直接支付给机构`)] : []),
+    B("The receipt and every status change appear here", "收据和每次状态变化都会显示在这里"),
+  ];
 }
 
 /** What the plan's open items are, by who acts (M6, the plan card): only from the route data above, never a guess.

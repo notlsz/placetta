@@ -49,6 +49,88 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-27: who the home page speaks to (the founder: "dont say just for chinese brands ... in each language you need to make the difference"). In
+  English it is for brands opening in the USA, from anywhere; each other language names its own country's brands, in lines written by hand
+  (`scripts/i18n-own`), and the row of brands starts with that country's own. The sample plan's shop is a photographed model that becomes real permit
+  by permit, the list of licenses and the report are things a visitor can use (`site/does.js`), and the phone
+  that greets an inspector, and the film on /more, speak in a recorded voice instead of the browser's own (`scripts/voice`). Watch, week over
+  week against Dec 26: `ledger_yes`, `ledger_pull`, `report_open` and `report_to` for each visit that reaches "Every license, handled in one place",
+  and plans started after one of them. No number is on file yet: no claim is made from this.
+- 2026-12-26: something to send. "You're the inspector" (/inspect): one restaurant kitchen a day with seven things wrong in it, a minute to
+  find them, and a line to send that is funnier for losing ("I gave it an A. There was a rat."). It is played in 44 places, each with its own
+  sign, grade and line (`docs/growth/SHARING.md`). Its last panel is what we sell: whether yours would pass, one question from the free plan
+  (`inspect_plan`), or sent to whoever runs the kitchen they thought of (`inspect_owner`). Watch: `inspect_send` for each
+  `inspect_end` (under 1 in 10, change the line before anything else), and `inspect_start` from a friend's link.
+- 2026-12-26: the home page shows the work and asks for partners. "Eight government forms in 1.3 seconds" is what our own filler takes
+  on eight real forms, measured, slowed down 120 times so it can be seen, and it takes the visitor's own store name
+  (`scripts/seo/fill.mjs`); "In good company" says in one sentence what each of the nine partners is to an opening, and the tenth place
+  is the reader's, with what they'd earn worked out from the program's own terms and a letter with three blanks. Watch: `fill_named` and
+  `partner_slide` against `partner_request`.
+- 2026-12-26: the sign's page and the three pages for people who send us others were drawn again after the founder saw them ("it
+  looks like shit right now", "use custom designed emojis like airbnb"), and once more that morning ("more professional not like a
+  childrens toy"). The places are architect's models of our own (`scripts/art/model`); City Hall flies the flag of the country the
+  office is in, and none when the place isn't known (`src/site/flag.ts`); each page's form is a letter, one sentence with three blanks,
+  stamped when it arrives; the sign by the register is one question over a door, its words twice the size. Watch: `door_start` against
+  `door_print`, and `book_start` against each page's `_request`.
+- 2026-12-25: the sign by the register (placetta.com/door, `src/door/`). Every filing we do is seen by one owner, once. This is seen
+  by everyone who works in the shop, stands by its register with our address on it, and is for the moment they are most afraid of:
+  an inspector, the police or ICE at the counter, or someone hurt. It costs nothing to serve (the shop's details are in the code
+  itself, and nothing of ours runs), so a shop can have it before it pays us. In the app it is the page called Inspections. The way to a sale is the maker's own question, "where is
+  it?": a permit they don't have leads to the store plan with their city. In English, Spanish, and both Chinese scripts, since that
+  is who works a shift in the kitchens we sell to. What to watch: signs printed, and how many of them lead to a plan (`door_print`,
+  `door_get`, then `start_view`). Rules learned: the steps come only from an agency's own page, read and dated; and what a page says
+  it doesn't send is tested on the built page, because our own build had put a counter on it.
+- 2026-12-25: three pages for people who send us others. An office finds itself among 121 whose pages are read and leaves with a
+  written quote; a university entrepreneurship center gets a heavily discounted rate for every team it sends, a session a term and
+  a person who answers (`/universities`); a nonprofit sees what its state charges to start (`/nonprofits`). A center is the one to win
+  first: one yes brings a term's worth of teams, and each team's stand is a picture and a link they pass on. The two rates have no
+  number until the founder sets them. Rule learned: give the buyer something with their own name on it before asking for theirs.
+- 2026-12-25: the plan goes with the store's address. Owners say the big city and open beside it: "Los Angeles" and an address
+  in Alhambra, Monterey Park or Arcadia, "San Jose" and Cupertino, "Dallas" and Plano, "New York" and Fort Lee or Great Neck.
+  Each of those licenses its own shops, and until now the plan kept the big city's. It changes with the address, at sign-up and
+  after, and says so (`src/plan/town.ts`). Queens's postal names (Maspeth, Ozone Park, Little Neck) are New York City, and the
+  Valley's (Van Nuys, Encino) are Los Angeles. Rule learned: ask for the address early. It decides more than the city does.
+- 2026-12-24: the first order, on the founder's ask. Counted that day: no paid order yet on any page, five plan requests
+  since launch, and almost nobody but us on the pages that take money. So the pages don't sell yet, people do; what sells
+  is a date they can't miss, one price, no account. Three such dates (src/services/sell.ts, docs/PRICING.md):
+  1. The FDA's renewal, December 31 ($99). About 100,000 foreign facilities are due each round and about 25,000 don't
+     make it, by the count of the largest agent in the trade (https://www.forbes.com/sites/paulnoble/2026/10/29/fda-compliance-is-now-a-supply-chain-data-problem-2028-will-prove-it/).
+     Published prices elsewhere run from $100 to $900 a facility.
+  2. The same facilities in January, registering again ($149): an expired registration counts as none (21 CFR 1.241(b)),
+     no number comes until the DUNS address matches and the U.S. agent says yes (1.231(a)(3) and (5)), and food from an
+     unregistered facility abroad can be held at the port (1.285). It surfaces weeks later, as a stopped shipment.
+  3. Delaware's annual report, March 1 ($99). The state bills by authorized shares, $85,165 for ten million; by assumed
+     par value capital a young company often owes $400 (https://corp.delaware.gov/frtaxcalc/). The count is free on
+     /delaware. A report saved on the state's site reopens for two weeks by its session number, so we fill it in and the
+     buyer reads, signs and pays there: no password, no card, no call.
+  Who to ask first: people the founder knows, then owner-run importers. One importer's yes reaches every plant it buys
+  from: ask each for proof it renewed, free, and the ones that didn't can order. Customs brokers hear of a lapse first.
+  Learned: Delaware tells companies to distrust any mail about this report that isn't the state's or their registered
+  agent's (https://corp.delaware.gov/consumeralert/). Never write to a stranger about it: people the founder knows, and
+  whoever finds the page. Its LLC tax is $400 now (June 1, no report), not the $300 most pages still say.
+  When an importer says yes, each supplier gets this, in its own language, the same day, with the importer named and only
+  after the importer has sent the list. The answer is a confirmation from the FDA, an order, or nothing; the importer gets
+  the list back with one of the three beside each name.
+  - English: "[Importer] asked us to make sure your FDA registration is renewed before December 31 at 11:59 PM Eastern, so
+    your next shipment clears. Could you send me the FDA's confirmation, or a screenshot of it? If it isn't renewed yet, we
+    can do it with you on a short call today for $99, or you can do it free on the FDA's site."
+  - 中文："[进口商] 请我们确认贵司的 FDA 注册已在 12 月 31 日前续期，以便下一批货顺利清关。能否把 FDA 的续期确认信息或截图发给我？
+    如果还没续，我们今天就能在一次简短通话中帮您办好，99 美元一处；您也可以在 FDA 官网免费自行办理。"
+  - Italiano: "[Importatore] ci ha chiesto di verificare che la vostra registrazione FDA sia rinnovata entro il 31 dicembre
+    alle 23:59, ora di New York, così la prossima spedizione passa senza problemi. Può inviarmi la conferma della FDA, o uno
+    screenshot? Se non è ancora rinnovata, possiamo farlo insieme oggi in una breve chiamata per 99 dollari, oppure può farlo
+    gratis sul sito della FDA."
+- 2026-12-24, evening: the first screen shows the finished form before it asks for anything. An American city typed in its box
+  brings that city's own: the health departments of Los Angeles County, Orange County, San Francisco, Houston, Austin, Las
+  Vegas, Boston and Fulton County, Seattle's business license, Florida's restaurant license, the state registrations of New
+  York, Texas, Illinois, New Jersey, Arizona and Maryland, and the IRS's EIN application everywhere else. To add one: a line
+  in `scripts/seo/papers.json`, its name in `site/landing.js` (PAPERS, PAPER_CITY), `npm run seo:papers`, `npm run seo`.
+- 2026-12-24: what the landing sells, said first. A store's licenses, a visa and the FDA's renewal are three doors on the first
+  screen. The renewal is the nearest thing to a proof this market offers: due December 31, 2026 for every registered food
+  facility, one form, and the FDA answers the day it's submitted. At 20 facilities
+  confirmed, /stats prints the count on a line of its own; it is never added to the licenses. Rule learned: against expediters, don't claim to be cheaper. A restaurant's eleven licenses
+  come to $3,339, inside PermitPlace's $2,000 to $7,500. Say what comes with it: the agency's own sentence
+  beside each rule, a price due when the agency approves, and the renewals after.
 - 2026-12-18: food trucks, where Placetta files itself (no partner, no licensed filer: the owner signs, Odelia prepares). The vehicle's own health permit is in the library for Texas (state, DSHS), Florida (state, DBPR), Los Angeles County, New York City (license and unit permit; street permits are waitlisted, Restricted Area ones aren't), Chicago, King County (Seattle, Bellevue), Southern Nevada (Las Vegas, Henderson) and Maricopa County (Phoenix), each quoted from the agency's page (src/forms/mobileFood.ts). 23 city guides and a business hub; Odelia's truck plans in those places now claim the permit instead of abstaining. Next: Denver, Portland, the other California counties, Atlanta, Philadelphia, DC.
 
 - 2026-12-18: availability, not a wave. European businesses entering the US can read the ten questions they ask first

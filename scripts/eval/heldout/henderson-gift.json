@@ -73,7 +73,7 @@
       "source": "https://www.cityofhenderson.com/government/departments/finance/business-licensing/apply-for-a-business-license",
       "match": "(henderson.*business licen|business licen).*(henderson)|(henderson).*(henderson.*business licen|business licen)",
       "agencyMatch": "henderson",
-      "quote": "register your business with the State of Nevada prior to applying for a Henderson business license."
+      "quote": "registered your business with the State of Nevada prior to applying for a Henderson business license"
     },
     {
       "key": "nv-workers-comp",

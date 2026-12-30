@@ -1,0 +1,209 @@
+{
+ "built": "2026-12-26",
+ "forms": 86,
+ "what": "Three businesses with nothing in common file every form Placetta mapped by hand, one after another; the map plays each one's approved copy and the template sees only the filled boxes. on_file: boxes whose answer the business had already given. done: written by herself and right; or_one_yes: with the ones she offers for the owner's yes.",
+ "same_form": {
+  "second_business": {
+   "today": {
+    "boxes": 2433,
+    "on_file": 1188,
+    "on_file_right": 269,
+    "on_file_yes": 181,
+    "written": 300,
+    "right": 269,
+    "confirm": 234,
+    "confirm_right": 182,
+    "asked": 1456,
+    "choice": 0,
+    "nothing": 459,
+    "false_fill": 16,
+    "written_right_pct": 89.7,
+    "on_file_done_pct": 22.6,
+    "on_file_done_or_one_yes_pct": 37.9
+   },
+   "with_molds": {
+    "boxes": 2433,
+    "on_file": 1188,
+    "on_file_right": 445,
+    "on_file_yes": 372,
+    "written": 464,
+    "right": 445,
+    "confirm": 538,
+    "confirm_right": 373,
+    "asked": 733,
+    "choice": 219,
+    "nothing": 482,
+    "false_fill": 3,
+    "written_right_pct": 95.9,
+    "on_file_done_pct": 37.5,
+    "on_file_done_or_one_yes_pct": 68.8
+   }
+  },
+  "third_business": {
+   "today": {
+    "boxes": 2267,
+    "on_file": 1207,
+    "on_file_right": 444,
+    "on_file_yes": 7,
+    "written": 478,
+    "right": 445,
+    "confirm": 50,
+    "confirm_right": 7,
+    "asked": 1353,
+    "choice": 0,
+    "nothing": 404,
+    "false_fill": 18,
+    "written_right_pct": 93.1,
+    "on_file_done_pct": 36.8,
+    "on_file_done_or_one_yes_pct": 37.4
+   },
+   "with_molds": {
+    "boxes": 2267,
+    "on_file": 1207,
+    "on_file_right": 972,
+    "on_file_yes": 72,
+    "written": 979,
+    "right": 972,
+    "confirm": 175,
+    "confirm_right": 73,
+    "asked": 985,
+    "choice": 126,
+    "nothing": 4,
+    "false_fill": 2,
+    "written_right_pct": 99.3,
+    "on_file_done_pct": 80.5,
+    "on_file_done_or_one_yes_pct": 86.5
+   }
+  }
+ },
+ "new_edition": {
+  "forms": 2,
+  "boxes": 269,
+  "kept_from_the_old": 112,
+  "today": {
+   "boxes": 60,
+   "on_file": 22,
+   "on_file_right": 3,
+   "on_file_yes": 10,
+   "written": 3,
+   "right": 3,
+   "confirm": 11,
+   "confirm_right": 10,
+   "asked": 36,
+   "choice": 0,
+   "nothing": 10,
+   "false_fill": 0,
+   "written_right_pct": 100,
+   "on_file_done_pct": 13.6,
+   "on_file_done_or_one_yes_pct": 59.1
+  },
+  "one_copy_of_the_old": {
+   "boxes": 60,
+   "on_file": 22,
+   "on_file_right": 5,
+   "on_file_yes": 10,
+   "written": 5,
+   "right": 5,
+   "confirm": 12,
+   "confirm_right": 10,
+   "asked": 34,
+   "choice": 0,
+   "nothing": 9,
+   "false_fill": 0,
+   "written_right_pct": 100,
+   "on_file_done_pct": 22.7,
+   "on_file_done_or_one_yes_pct": 68.2
+  },
+  "two_copies_of_the_old": {
+   "boxes": 60,
+   "on_file": 22,
+   "on_file_right": 7,
+   "on_file_yes": 8,
+   "written": 7,
+   "right": 7,
+   "confirm": 10,
+   "confirm_right": 8,
+   "asked": 34,
+   "choice": 0,
+   "nothing": 9,
+   "false_fill": 0,
+   "written_right_pct": 100,
+   "on_file_done_pct": 31.8,
+   "on_file_done_or_one_yes_pct": 68.2
+  }
+ },
+ "a_form_never_seen": {
+  "today": {
+   "boxes": 2433,
+   "on_file": 1188,
+   "on_file_right": 259,
+   "on_file_yes": 181,
+   "written": 290,
+   "right": 259,
+   "confirm": 234,
+   "confirm_right": 182,
+   "asked": 1466,
+   "choice": 0,
+   "nothing": 459,
+   "false_fill": 16,
+   "written_right_pct": 89.3,
+   "on_file_done_pct": 21.8,
+   "on_file_done_or_one_yes_pct": 37
+  },
+  "with_what_other_forms_taught": {
+   "boxes": 2433,
+   "on_file": 1188,
+   "on_file_right": 274,
+   "on_file_yes": 186,
+   "written": 309,
+   "right": 274,
+   "confirm": 240,
+   "confirm_right": 187,
+   "asked": 1441,
+   "choice": 0,
+   "nothing": 459,
+   "false_fill": 16,
+   "written_right_pct": 88.7,
+   "on_file_done_pct": 23.1,
+   "on_file_done_or_one_yes_pct": 38.7
+  },
+  "after_how_many_forms": [
+   {
+    "forms": 0,
+    "written": 290,
+    "right_pct": 89.3,
+    "done_pct": 21.8,
+    "done_or_one_yes_pct": 37
+   },
+   {
+    "forms": 10,
+    "written": 290,
+    "right_pct": 89.3,
+    "done_pct": 21.8,
+    "done_or_one_yes_pct": 37.6
+   },
+   {
+    "forms": 25,
+    "written": 295,
+    "right_pct": 88.8,
+    "done_pct": 22.1,
+    "done_or_one_yes_pct": 37.3
+   },
+   {
+    "forms": 50,
+    "written": 305,
+    "right_pct": 88.5,
+    "done_pct": 22.7,
+    "done_or_one_yes_pct": 37.8
+   },
+   {
+    "forms": 86,
+    "written": 309,
+    "right_pct": 88.7,
+    "done_pct": 23.1,
+    "done_or_one_yes_pct": 38.7
+   }
+  ]
+ },
+ "ms_to_pour_a_form": 8.87
+}

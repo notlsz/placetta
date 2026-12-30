@@ -5,6 +5,7 @@
    comes back as "[<code>] <the English>", placeholders kept, the way the real function answers with a translation. So
    what's checked is everything but the model: the picker, what gets translated and what doesn't, the language carried
    from the website into the app, Arabic right to left, Chinese and 繁 taking over, and English put back exactly. */
+import { execFileSync } from "node:child_process";
 import { readFileSync, mkdtempSync, mkdirSync, symlinkSync, readdirSync, existsSync, statSync, rmSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
@@ -22,7 +23,7 @@ const appLangs = [...readFileSync(join(ROOT, "src/langs.ts"), "utf8").matchAll(/
 const siteLangs = [...readFileSync(join(ROOT, "site/locale.js"), "utf8").matchAll(/\["([\w-]+)", "([^"]+)", "([^"]+)"\]/g)].map(m => m.slice(1, 4).join("|"));
 ok(appLangs.length === 36, "the app offers 36 languages (Greek added 2026-12-18)", appLangs.length);
 ok(JSON.stringify(appLangs) === JSON.stringify(siteLangs), "the website's picker offers the same 36, in the same order, with the same names", { appLangs, siteLangs });
-const serverLangs = Object.keys(Object.fromEntries([...readFileSync(join(ROOT, "supabase/functions/_shared/ui_i18n.ts"), "utf8").matchAll(/"?([a-zA-Z]{2,3}(?:-[A-Z0-9]{2,3})?)"?: "[^"]+"/g)].map(m => [m[1], 1])));
+const serverLangs = Object.keys(Object.fromEntries([...readFileSync(join(ROOT, "supabase/functions/_shared/ui_i18n.ts"), "utf8").split("export const UI_LANGS")[1].split("};")[0].matchAll(/"?([a-zA-Z]{2,3}(?:-[A-Z0-9]{2,3})?)"?: "[^"]+"/g)].map(m => [m[1], 1])));
 const translated = appLangs.map(x => x.split("|")[0]).filter(c => !/^(en|zh)/.test(c));
 ok(translated.length === 33 && translated.every(c => serverLangs.includes(c)) && serverLangs.length === 33, "the server translates exactly the 33 that aren't English or Chinese", { translated, serverLangs });
 
@@ -55,17 +56,22 @@ ok(keys.size === cat.s.length, "every template has its own key");
 /* ------------------------------ the browser ------------------------------ */
 // docs/LESSONS.md, 2026-12-10: the website's scripts are read by every browser that opens the site, the old ones too. A
 // regex lookbehind ((?<= or (?<!) is a SyntaxError before Safari 16.4, and one in site/locale.js took the 35-language
-// picker and every translation off the site on iOS 15. The app may use one; the website's own scripts may not. The three
+// picker and every translation off the site on iOS 15. The app may use one; the website's own scripts may not. The
 // bundles the build writes into site/ (npm run beam, npm run site:check) are the app's code, built in CI before this
 // runs and never committed: they follow the app's rule, so they're not read here (LESSONS.md, 2026-12-11).
 {
-  const BUILT = new Set(["beam.js", "stores-check.js", "email-check.js"]);
+  const BUILT = new Set(["beam.js", "stores-check.js", "email-check.js", "qr.js", "delaware.js", "plan.js", "desk.js", "desk-pdf.js", "door.js", "door-maker.js", "where.js", "sign.js", "flag.js", "fill-kit.js", "fill-page.js", "any.js"]);
   const bad = readdirSync(join(ROOT, "site")).filter(f => f.endsWith(".js") && !BUILT.has(f)).filter(f => /\(\?<[=!]/.test(readFileSync(join(ROOT, "site", f), "utf8")));
   ok(!bad.length, "no website script uses a regex lookbehind (older Safari can't parse it)", bad);
   // a bundle a page loads is read by the same old browsers, so the app code it's built from may hold none either:
   // stores-check.js carries ~140 of the app's lookbehinds and no page loads it now (the landing went back to Oct 15's);
   // putting it back on a page fails here until those are rewritten (LESSONS.md, 2026-12-11)
-  const SRC = { "beam.js": "src/site/beam.tsx", "stores-check.js": "src/site/stores-check.ts", "email-check.js": "src/site/email-check.ts" };
+  const SRC = { "beam.js": "src/site/beam.tsx", "stores-check.js": "src/site/stores-check.ts", "email-check.js": "src/site/email-check.ts", "qr.js": "src/site/qr.ts", "delaware.js": "src/site/delaware.ts", "plan.js": "src/site/plan.ts", "desk.js": "src/site/desk.ts", "desk-pdf.js": "src/site/desk-pdf.ts", "door.js": "src/site/door.ts", "door-maker.js": "src/site/door-maker.ts", "where.js": "src/site/where.ts", "sign.js": "src/site/sign.ts", "flag.js": "src/site/flag.ts", "fill-kit.js": "src/site/fill-kit.ts", "fill-page.js": "src/site/fill-page.ts", "any.js": "src/site/any.ts" };
+  // a bundle takes no name the repository already holds: the build writes over the page's own script and .gitignore hides
+  // it (the fill button's script was first called fill.js, the home page's own: LESSONS.md, 2026-12-26)
+  const made = [...JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).scripts["site:check"].matchAll(/src\/site\/([\w-]+)\.tsx?/g)].map(m => `${m[1]}.js`);
+  const held = execFileSync("git", ["ls-files", "--", ...made.map(f => `site/${f}`)], { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean);
+  ok(!held.length && made.every(f => BUILT.has(f)), "no script the build makes has the name of one the repository holds", [...held, ...made.filter(f => !BUILT.has(f))]);
   const pages = readdirSync(join(ROOT, "site")).filter(f => /\.(html|js)$/.test(f) && !BUILT.has(f)).map(f => readFileSync(join(ROOT, "site", f), "utf8")).join("\n");
   const graph = start => {
     const seen = new Set(), todo = [join(ROOT, start)];
@@ -82,8 +88,9 @@ ok(keys.size === cat.s.length, "every template has its own key");
     return [...seen];
   };
   for (const [name, src] of Object.entries(SRC)) {
-    if (!new RegExp(`["'/]${name.replace(".", "\\.")}["']`).test(pages)) continue;
-    const lb = graph(src).filter(f => /\(\?<[=!]/.test(readFileSync(f, "utf8"))).map(f => f.slice(ROOT.length + 1));
+    if (!new RegExp(`["'/]${name.replace(".", "\\.")}["']`).test(pages) && name !== "desk-pdf.js" && name !== "fill-page.js" && name !== "any.js") continue;   // (desk.js and the app ask for those two themselves)
+    // the file a browser gets, when it's built; else everything its source names, types and all (plan.ts names desk.ts's types, and through them half the app's)
+    const built = join(ROOT, "site", name), lb = existsSync(built) ? (/\(\?<[=!]/.test(readFileSync(built, "utf8")) ? [name] : []) : graph(src).filter(f => /\(\?<[=!]/.test(readFileSync(f, "utf8"))).map(f => f.slice(ROOT.length + 1));
     ok(!lb.length, `${name}, which a page loads, is built from code with no regex lookbehind`, lb);
   }
 }
@@ -219,6 +226,20 @@ const overlaps = p => p.evaluate(() => {
   const v = await visible(p);
   ok(v.marked > 40 && v.marked / (v.marked + v.english) > 0.85, `the page's visible text is translated (${v.marked} of ${v.marked + v.english} pieces)`, v);
   ok(p.asked > 0 && p.asked <= 2000, `it asked the server only for catalog templates (${p.asked})`);
+  // the sign over the shop: the page's own two words there are a picture, in English and in Chinese. In any other language they are
+  // built by the sign's maker, as a name is: "Your brand" hung in English over a page in Japanese (2026-12-26)
+  const hung = () => p.waitForFunction(() => { const n = document.getElementById("sgN"), z = n.querySelectorAll(".sg-z"); return n.classList.contains("own") && z.length === 2 && !z[1].style.getPropertyValue("--a"); }, null, { timeout: 12000 }).then(() => 1, () => 0);
+  const sign = () => p.evaluate(() => {
+    const l = document.getElementById("sgL"), n = document.getElementById("sgN"), z = n.querySelector(".sg-z"), R = e => e.getBoundingClientRect(); let a = 0, b = 0;
+    if (z && z.width) { const d = z.getContext("2d").getImageData(0, 0, z.width, z.height).data; a = z.width; for (let i = 0; i < z.height; i++) for (let j = 0; j < z.width; j++) if (d[(i * z.width + j) * 4 + 3] > 251) { if (j < a) a = j; if (j > b) b = j; } }
+    const k = z && z.width ? R(z).width / z.width : 0;
+    return { words: l.textContent.replace(/\u200b/g, ""), picture: getComputedStyle(document.querySelector(".sg-y")).display, built: k ? +((b - a) * k / R(l).width).toFixed(2) : 0, inside: k > 0 && R(z).left + a * k > R(n).left && R(z).left + b * k < R(n).right, box: document.getElementById("sgM").textContent };
+  });
+  const said = await hung() && await sign();
+  ok(said && said.words === "[es-419] Your brand" && said.picture === "none" && Math.abs(said.built - 1) < .14 && said.inside && said.box === "[", "the sign over the shop says it in the language, built as a name is, and so does the light box by the door", said);
+  await p.evaluate(() => document.getElementById("sgI").focus({ preventScroll: true })); await p.waitForTimeout(250); const bare = await sign();
+  await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(60); const again = await hung() && await sign();
+  ok(bare.words === "" && !bare.built && bare.picture === "none" && again && again.words === "[es-419] Your brand" && Math.abs(again.built - 1) < .14, "opened and left with nothing written, it says so again, and never in English", { bare, again });
   ok((await p.locator(".pl-locale-btn").innerText()).replace(/\s+/g, " ").trim() === "Español Latinoamérica", "the picker shows the language in its own words");
   ok(await p.evaluate(() => [PlacettaLocale.translate("Dec 9, 2026"), PlacettaLocale.translate("December 2026"), PlacettaLocale.translate("Sat")].every(x => x && !/Dec|Sat/.test(x))), "dates and days are written as the language writes them", await p.evaluate(() => [PlacettaLocale.translate("Dec 9, 2026"), PlacettaLocale.translate("December 2026"), PlacettaLocale.translate("Sat")]));
   await p.evaluate(() => PlacettaLocale.translate("“Placetta got it done in 2 weeks instead of 4 months.”")); await p.waitForTimeout(1500);
@@ -241,12 +262,14 @@ const overlaps = p => p.evaluate(() => {
   await p.reload(); await settle(p);
   await p.waitForFunction(() => ((document.querySelector("h1") || {}).innerText || "").startsWith("[es-419]"), null, { timeout: 10000 }).catch(() => {});
   ok((await p.locator("h1").first().innerText()).startsWith("[es-419]"), "after a reload it's still Spanish");
-  // Arabic: right to left
+  // Arabic: right to left. The street isn't turned around: the film, the sign, the light box and the snow's edge stand where they do in Spanish
+  const street = () => p.evaluate(() => { const m = document.querySelector(".sg-w").getBoundingClientRect(), mid = (m.left + m.right) / 2; return [".sg-v", "#hVid", "#sgN", "#sgM", "#sgTop"].map(q => Math.round(document.querySelector(q).getBoundingClientRect().left - mid)).join(); }), before = await street();
   await p.locator(".pl-locale-btn").click(); await p.locator(".pl-locale-q").fill("arab"); await p.keyboard.press("Enter"); await settle(p);
   // the direction turns at once; the words come from the server a moment later (on a slow CI machine, more than a settle)
   await p.waitForFunction(() => /[\u0600-\u06FF]/.test((document.querySelector("h1") || {}).innerText || ""), null, { timeout: 10000 }).catch(() => {});
   ok(await p.evaluate(() => document.documentElement.dir) === "rtl" && /[\u0600-\u06FF]/.test(await p.locator("h1").first().innerText()), "Arabic reads right to left");
   ok(await p.evaluate(() => document.querySelectorAll("style[data-pl-rtl]").length > 1 && [...document.querySelectorAll('link[rel~=stylesheet]')].filter(l => new URL(l.href).origin === location.origin).every(l => l.media === "not all")), "every stylesheet is mirrored, the originals switched off");
+  const after = await street(); ok(after === before, "the shop on the first screen stands where it stood: a street has no reading direction", { before, after });
   const logoAr = await p.evaluate(() => { const r = document.querySelector("header a, nav a").getBoundingClientRect(); return { l: r.left, r: innerWidth - r.right }; });
   ok(logoAr.r < logoAr.l, "the logo moves to the right, as an Arabic page reads", logoAr);
   const ovAr = await overlaps(p);
@@ -282,6 +305,23 @@ const overlaps = p => p.evaluate(() => {
   await p.context().close();
 }
 
+// what is said in a picture is said by who stands there: on /door the inspector and the person at the counter kept their places in Arabic, and
+// each other's words (2026-12-27)
+{
+  const where = async code => { const p = await page(1280, 900); await p.goto(BASE + "/index.html"); await p.evaluate(c => { localStorage.setItem("placetta-speak", c); localStorage.setItem("placetta-lang", "en"); }, code); await p.goto(BASE + "/door.html"); await p.waitForFunction(d => document.documentElement.dir === d || !d, code === "ar" ? "rtl" : "", { timeout: 10000 }).catch(() => {}); await settle(p);
+    const at = await p.evaluate(() => { const b = document.querySelector(".sc-shop .sc-img").getBoundingClientRect(); return [".dg-they", ".dg-we"].map(q => { const r = document.querySelector(".sc-shop " + q).getBoundingClientRect(); return [Math.round((r.left - b.left) / b.width * 100), Math.round((r.top - b.top) / b.height * 100)]; }).join(" ") + " " + document.documentElement.dir; }); await p.context().close(); return at; };
+  const en = await where("en-US"), ar = await where("ar"); ok(ar.endsWith("rtl") && ar.replace(/ rtl$/, "") === en.replace(/ \w*$/, ""), "on /door, in Arabic too, each line is said by the person who says it", { en, ar });
+}
+
+// a line that counts or moves is put when it changes, not every time it is drawn. Two on the home page were compared with their English, so in 33 languages the
+// English went back sixty times a second and was translated again each time (2026-12-27)
+for (const [where, parts] of [["/index.html", ["#someday", "#how", "#does .ft-ldg", "#does .ft-rp"]], ["/more.html", ["#fill"]]]) {
+  const p = await page(1280, 900); await p.goto(BASE + where); await p.evaluate(() => { localStorage.setItem("placetta-speak", "de-DE"); localStorage.setItem("placetta-lang", "en"); }); const at = Date.now(); await p.goto(BASE + where); await asked(p, at, "de-DE");
+  await p.evaluate(() => { const n = window.__put = new Map(); new MutationObserver(l => { for (const m of l) { const e = m.target.nodeType === 3 ? m.target.parentElement : m.target, t = (e && e.textContent || "").replace(/^\[[\w-]+\] /, "").trim().slice(0, 50); if (/[A-Za-z]{3}/.test(t)) n.set(t, (n.get(t) || 0) + 1); } }).observe(document.body, { childList: true, characterData: true, subtree: true }); });
+  const busy = [], away = []; for (const q of parts) { if (!(await p.locator(q).count())) { away.push(q); continue; } await p.evaluate(q => { document.querySelector(q).scrollIntoView({ block: "center", behavior: "instant" }); }, q); await settle(p); await p.evaluate(() => window.__put.clear()); await p.waitForTimeout(2200); busy.push(...await p.evaluate(() => [...window.__put].filter(x => x[1] > 20).map(x => `${x[1]} times: ${x[0]}`))); }
+  ok(!away.length && !busy.length, `on ${where}, in another language, no line is written over and over`, { away, busy }); await p.context().close();
+}
+
 // 3. every page: the website's other pages and a guide load the translator and show the picker at their foot
 for (const path of ["about.html", "help/index.html", "customers.html", "privacy.html", "guides/irvine/index.html"]) {
   if (!existsSync(join(dir, path)) && !existsSync(join(ROOT, "site", path))) { console.log(`skip ${path} (not built here)`); continue; }
@@ -304,8 +344,30 @@ for (const path of ["about.html", "help/index.html", "customers.html", "privacy.
       ok(ar.n === ar.turned, `${path} in Arabic: its ${ar.n} arrow icons point right to left`, ar);
     }
     ok(!p.errors.length, `${path} in ${code}: no error`, p.errors);
+    // words that aren't English any more say which language they are in, for a screen reader's voice; and none is left saying so in English
+    if (!late && w === 1280) {
+      const says = () => p.evaluate(() => { let is = 0, en = 0, odd = 0; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement, l = e && e.closest("[lang]"); if (!n.data.trim() || !l || e.closest("script,style,.pl-locale")) continue; const its = l.lang; if (/\[(ja-JP|es-419|de-DE)\]|[\u0600-\u06FF\u3040-\u30ff]/.test(n.data)) (/^en/.test(its) ? en++ : is++); else if (/^(ja|ar)/.test(its) && document.documentElement.lang === "en") odd++; } return { is, en, odd }; });
+      const said = await says(); ok(said.is > 3 && !said.en, `${path} in ${code}: every translated word says its language (${said.is})`, said);
+    }
+    // Japanese in Japanese letters: the Chinese typefaces the pages name stand for Japanese ones while the page is in Japanese, and only then
+    if (path === "about.html" && !late && w === 1280) {
+      const named = () => p.evaluate(() => [...new Set([...document.fonts].map(f => f.family.replace(/"/g, "")).filter(f => /^(Songti SC|PingFang SC|STSong)$/.test(f)))].sort().join()), now = await named(), sheets = await p.evaluate(() => document.querySelectorAll('link[href*="fonts-zh"]').length); await p.evaluate(() => PlacettaLocale.set("en-US")); const after = await named();
+      ok(now === (code === "ja-JP" ? "PingFang SC,STSong,Songti SC" : "") && after === "", `${path} in ${code}: a page in Japanese is set in Japanese typefaces, and only that one`, { now, after });
+      ok(!sheets, `${path} in ${code}: and it fetches no Chinese typeface`, sheets);
+    }
     await p.context().close();
   }
+}
+
+// what a list offers is translated, and what it sends isn't: the two lists a visitor chooses from on the page where people pay were in English in
+// every language until 2026-12-27. The travel page's lists keep their English, which its own pickers search by
+{
+  const p = await page(); await p.goto(BASE + "/start.html"); await p.waitForSelector(".pl-locale-btn"); await p.waitForFunction(() => document.querySelector("[data-kind]").options.length > 5);
+  const lists = () => p.evaluate(() => { const o = [...document.querySelectorAll("article:not([hidden]) [data-kind] option, article:not([hidden]) [data-city] option")]; return { n: o.length, said: o.filter(x => x.text.startsWith("[es-419]")).length, values: o.map(x => x.value).join() }; }), was = await lists();
+  await p.evaluate(() => window.PlacettaLocale.set("es-419")); await p.waitForFunction(() => /^\[es-419\]/.test(document.querySelector("[data-kind]").options[1].text), null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500); const now = await lists(); await p.evaluate(() => window.PlacettaLocale.set("en-US")); const back = await lists();
+  ok(was.n > 100 && now.said > now.n * .9 && now.values === was.values && !was.said && !back.said, `the lists on the page where people pay: ${now.said} of ${now.n} choices translated, what each sends unchanged, and in English again after`, { n: [was.n, now.n], said: [was.said, now.said, back.said], same: now.values === was.values });
+  await p.goto(BASE + "/visas.html"); await p.waitForSelector("[data-visa] [data-to]", { state: "attached" }); await p.evaluate(() => window.PlacettaLocale.set("es-419")); await p.waitForTimeout(2500); const kept = await p.evaluate(() => [...document.querySelector("[data-visa] [data-to]").options].some(o => o.text === "Japan")); ok(kept, "the travel page's pickers still find Japan by its English name");
+  ok(!p.errors.length, "the lists: no error", p.errors); await p.context().close();
 }
 
 // 4. the app: the language carried from the website, Settings > Language, and every view after it

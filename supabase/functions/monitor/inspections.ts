@@ -1,7 +1,9 @@
 // Inspections, from the monitor's side (src/inspections/booking.ts holds the bookings in the workspace):
 //   a booking the team must make by phone or email becomes a team task with the call script, once;
 //   a booked inspection's reminders (deadlineUpdates, 7, 3 and 1 days before and on the day) carry the prep;
-//   the day after a booked inspection with no result, the owner is asked how it went, once.
+//   the day after a booked inspection with no result, the owner is asked how it went, once;
+//   a store its app says closed (src/closedHold.ts, item 147) gets neither until the owner says it's still open.
+import { heldBy } from "../../../src/closedHold.ts";
 type Bi = { en: string; zh: string };
 export type Booking = { id: string; store: string; inspection: string; name: Bi; agency: Bi; method: string; status: string; slot?: string; script?: string; deadline?: string; result?: unknown };
 export type InspectionWork = {
@@ -17,9 +19,11 @@ export const PREP: Bi = {
 
 export function inspectionWork(ws: string, state: unknown, today: string): InspectionWork {
   const out: InspectionWork = { tasks: [], updates: [] };
-  const bookings = (((state ?? {}) as { bookings?: unknown }).bookings ?? []) as Booking[];
+  const st = (state ?? {}) as { bookings?: unknown; stores?: unknown };
+  const bookings = (st.bookings ?? []) as Booking[];
   for (const b of Array.isArray(bookings) ? bookings : []) {
     if (!b || typeof b.id !== "string") continue;
+    if (heldBy(st.stores, { store: b.store })) continue;   // its store's app says it closed: held until the owner answers
     if (b.status === "with_team") {
       out.tasks.push({ workspace_id: ws, dedupe: `book:${ws}:${b.id}:${b.slot ?? ""}`.slice(0, 300),
         title: `Book the ${b.name?.en ?? "inspection"} with ${b.agency?.en ?? "the agency"} (${b.method}), preferred ${b.slot ?? "the first opening"}. Record the confirmed time with Odelia (inspection_booking confirm).`,

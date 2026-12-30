@@ -1,30 +1,37 @@
-/* /fda-renewal and its thank-you page (scripts/seo/fda.mjs; supabase/functions/service). One tap to pay: the days left are
-   counted from the FDA's own deadline, the page asks only how many facilities, and Stripe's page takes the rest. After
+/* /fda-renewal, /fda-registration and the thank-you page they share (scripts/seo/fda.mjs; supabase/functions/service). One
+   tap to pay: the page asks only how many facilities, and Stripe's page takes the rest. The renewal counts the days to the
+   FDA's own deadline and closes before it, with a button to the registration; the registration has no last day. After
    paying, the facilities are given here and what has to be settled first is said at once. No inline script (the CSP). */
 (function () {
-  var API = "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/service", ID = "fda-food-renewal";
+  var API = "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/service";
   var all = function (r, q) { return Array.prototype.slice.call(r.querySelectorAll(q)); };
   var push = function (e) { try { (window.dataLayer = window.dataLayer || []).push(e); } catch (x) {} };
   var post = function (b) { return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }); };
-  var said = function (j, zh, or) { return (j && j.error && (zh ? j.error.message_zh : j.error.message)) || or; };
+  // a page is live within minutes of a push and the payment function within the hour: until it knows a service, say when
+  var said = function (j, zh, or) { var m = j && j.error && j.error.message; return !m ? or : /isn't on the list/.test(m) ? (zh ? "本项服务将在一小时内开放下单，未收取任何费用。" : "Orders for this open within the hour. Nothing was charged.") : zh ? j.error.message_zh : m; };
 
   // ---- the order card, at the top of the page and again at its end: one number for both
   var cards = all(document, "[data-fda]"), qty = 1;
   var draw = function () {
     var now = Date.now();
     cards.forEach(function (c) {
-      var end = Date.parse(c.dataset.deadline), left = end - now, days = Math.floor(left / 864e5), open = now < Date.parse(c.dataset.until), say = c.querySelector("[data-left]");
-      c.querySelector("[data-open]").hidden = !open; c.querySelector("[data-closed]").hidden = open;
-      if (!say.dataset.many) say.dataset.many = say.textContent;
-      c.querySelector("[data-days]").textContent = days > 0 ? String(days) : "";
-      say.textContent = days > 1 ? say.dataset.many : days === 1 ? say.dataset.one : say.dataset.last;
+      var open = !c.dataset.until || now < Date.parse(c.dataset.until), shut = c.querySelector("[data-closed]"), say = c.querySelector("[data-left]");
+      c.querySelector("[data-open]").hidden = !open; if (shut) shut.hidden = open;
+      if (say) {
+        var days = Math.floor((Date.parse(c.dataset.deadline) - now) / 864e5);
+        if (!say.dataset.many) say.dataset.many = say.textContent;
+        c.querySelector("[data-days]").textContent = days > 0 ? String(days) : "";
+        say.textContent = days > 1 ? say.dataset.many : days === 1 ? say.dataset.one : say.dataset.last;
+      }
       c.querySelector("[data-qty]").textContent = String(qty);
       c.querySelector("[data-total]").textContent = "$" + (qty * +c.dataset.usd).toLocaleString("en-US");
       c.querySelector("[data-less]").disabled = qty <= 1; c.querySelector("[data-more]").disabled = qty >= +c.dataset.max;
+      // the cheaper way, for as long as it's there
+      all(c, "[data-before]").forEach(function (e) { e.hidden = now >= Date.parse(e.dataset.before); });
     });
   };
   cards.forEach(function (c) {
-    var zh = c.dataset.l === "1", btn = c.querySelector("[type=submit]"), err = c.querySelector("[data-err]");
+    var ID = c.dataset.fda, zh = c.dataset.l === "1", btn = c.querySelector("[type=submit]"), err = c.querySelector("[data-err]");
     c.querySelector("[data-less]").addEventListener("click", function () { if (qty > 1) { qty--; draw(); } });
     c.querySelector("[data-more]").addEventListener("click", function () { if (qty < +c.dataset.max) { qty++; draw(); } });
     c.addEventListener("submit", function (e) {
@@ -49,7 +56,8 @@
       var zh = r.dataset.l === "1", form = r.querySelector("[data-form]"), facs = r.querySelector("[data-facs]"), add = r.querySelector("[data-add]"), err = r.querySelector("[data-ferr]"), first = facs.querySelector("[data-fac]");
       r.querySelector("[data-status]").hidden = true; r.querySelector("[data-order]").hidden = false;
       r.querySelector("[data-ref]").textContent = o.ref; r.querySelector("[data-paid]").textContent = "$" + (o.cents / 100).toLocaleString("en-US");
-      all(r, "[data-mail]").forEach(function (a) { a.href = "mailto:support@placetta.com?subject=" + encodeURIComponent("FDA renewal " + o.ref); });
+      all(r, "[data-mail]").forEach(function (a) { a.href = "mailto:support@placetta.com?subject=" + encodeURIComponent("FDA order " + o.ref); });
+      all(r, "[data-for]").forEach(function (e) { e.hidden = e.dataset.for !== o.service; });
       if (o.details) { r.querySelector("[data-done]").hidden = false; return; }
       form.hidden = false;
       var count = function () { var n = all(facs, "[data-fac]"); n.forEach(function (f, i) { f.querySelector("[data-i]").textContent = o.qty > 1 ? String(i + 1) : ""; }); add.hidden = n.length >= o.qty; };
@@ -60,7 +68,7 @@
         e.preventDefault(); var b = form.querySelector("[type=submit]"); if (b.disabled) return;
         var v = function (f, n) { return (f.querySelector("[name=" + n + "]").value || "").trim(); };
         var d = { contact: v(form, "contact"), email: v(form, "email"), phone: v(form, "phone"), authorized: form.querySelector("[name=authorized]").checked,
-          facilities: all(facs, "[data-fac]").map(function (f) { return { name: v(f, "name"), address: v(f, "address"), number: v(f, "number"), duns: v(f, "duns"), foreign: f.querySelector("[name=foreign]").checked, agent: v(f, "agent"), changed: v(f, "changed") }; }) };
+          facilities: all(facs, "[data-fac]").map(function (f) { return { name: v(f, "name"), address: v(f, "address"), number: v(f, "number"), duns: v(f, "duns"), foreign: f.querySelector("[name=foreign]").checked, agent: v(f, "agent"), changed: v(f, "changed"), does: v(f, "does") }; }) };
         b.disabled = true; err.hidden = true;
         post({ action: "details", session_id: sid, lang: zh ? "zh" : "en", details: d }).then(function (j) {
           if (!j || !j.ok) throw j;
@@ -68,11 +76,11 @@
           var stops = (j.checks || []).filter(function (c) { return c.level === "stop"; }), ol = r.querySelector("[data-checks]");
           stops.forEach(function (c) { var li = document.createElement("li"); li.textContent = zh ? c.zh : c.en; ol.appendChild(li); });
           r.querySelector("[data-first]").hidden = !stops.length;
-          push({ event: "service_details", service: ID }); scrollTo({ top: 0, behavior: "smooth" });
+          push({ event: "service_details", service: o.service }); scrollTo({ top: 0, behavior: "smooth" });
         }).catch(function (j) { err.textContent = said(j, zh, r.dataset.err); err.hidden = false; b.disabled = false; });
       });
     });
-    push({ event: "service_paid", service: ID, value: o.cents / 100, currency: "USD", transaction_id: o.ref });
+    push({ event: "service_paid", service: o.service, value: o.cents / 100, currency: "USD", transaction_id: o.ref });
   };
   (function ask() {
     post({ action: "receipt", session_id: sid }).then(function (j) { if (j && j.order) show(j.order); else if (++tries < 10) setTimeout(ask, 2000); else none(); })

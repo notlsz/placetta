@@ -82,6 +82,7 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
+import { known as known_ } from "./known.mjs";
 // A leaf: an array or plain object whose values are all strings, numbers, true, false or null, like a B() pair or a list
 // of segments. One leaf used in two rows (a shared fee note) is read back as two equal copies, which no code can tell
 // apart unless it compares them by identity or changes one in place, and the tables are never changed: allowed (Dec 4:
@@ -182,17 +183,10 @@ function onePdfFile(out) {
   if (/from\s*"npm:pdf-lib/.test(one)) throw new Error(`build-agent: ${out} loads pdf-lib at every start: import it where the PDF is made (await import("pdf-lib")), as src/pdfDoc.ts does`);
   writeTmp(out, one);
 }
-// What every start would work out again from the same lists (src/server/known-entry.ts), worked out here and written in:
-// each is named in its module as a constant that is only there in these bundles, and worked out as before anywhere else.
-const known = await (async () => {
-  const r = await esbuild({ entryPoints: ["src/server/known-entry.ts"], bundle: true, format: "esm", platform: "node", write: false, logLevel: "error", external: ["*.pdf?inline", "thinking-orbs"] });
-  tsDataDir ??= mkdtempSync(`${tmpdir()}/placetta-ts-data-`);
-  writeTmp(`${tsDataDir}/known.mjs`, r.outputFiles[0].text);
-  const k = (await import(pathToFileURL(`${tsDataDir}/known.mjs`).href)).known();
-  for (const [name, v] of Object.entries(k)) if (typeof v !== "string" || v.length < 100) throw new Error(`build-agent: ${name} came out as ${JSON.stringify(v).slice(0, 80)}`);
-  return Object.fromEntries(Object.entries(k).map(([name, v]) => [name, JSON.stringify(v)]));
-})();
-// Odelia's server copy doesn't carry them: agent-run fetches them from the site (/app/forms/irs-fss4.pdf and
+// What every start would work out again from the same lists, worked out once and written in (scripts/known.mjs; the app's
+// build does the same).
+const known = await known_();
+// Odelia's server copy doesn't carry them: agent-run fetches them from the site (/app/forms/irs-fss4-2026-12.pdf and
 // cbp-5106.pdf, copies in public/forms) like every other agency PDF, which keeps the function under Supabase's 5 MB.
 const fetchedPdf = {
   name: "fetched-pdf",
@@ -206,7 +200,7 @@ const fetchedPdf = {
 // of it inside agent.js. agent.js imports the function's copy instead (2026-12-12: agent-run stood 4 KB under its
 // 4.6 MB line and a 10 KB module put it over). Only this bundle: it is the only one that sits beside ../_shared/.
 // A form Placetta never mapped is worked out by the forms function (supabase/functions/forms/newform.js, built below),
-// which agent-run asks (svc.newForm): agent-run carries neither the reader nor its learned model (Dec 18: with them
+// which agent-run asks (svc.formRoom): agent-run carries neither the reader nor its learned model (Dec 18: with them
 // inside, agent-run stood at 4.66 MB, over its 4.6 MB line). Only this bundle; the app runs src/forms/newForm.ts itself.
 const newFormElsewhere = {
   name: "new-form-elsewhere",
@@ -265,7 +259,7 @@ await build({
   outfile: "supabase/functions/partner-api/plan.js",
 });
 console.log("built supabase/functions/partner-api/plan.js");
-// A form Placetta never mapped, worked out box by box, for the forms function (agent-run asks it: svc.newForm).
+// A form Placetta never mapped, worked out box by box, for the forms function (agent-run asks it: svc.formRoom).
 await build({
   entryPoints: ["src/server/newform-entry.ts"],
   bundle: true, format: "esm", platform: "neutral", target: "es2022", minify: true, legalComments: "none",
@@ -315,9 +309,7 @@ for (const f of ["agent-run/agent.js", "_shared/opening.js", "_shared/start.js",
 // the screens' English catalog for the 33 other languages: what supabase/functions/i18n checks keys against, and what
 // site/locale.js reads (scripts/i18n-catalog.mjs)
 {
-  const { buildCatalog } = await import("./i18n-catalog.mjs");
-  const { mkdirSync: mk, writeFileSync: put } = await import("node:fs");
-  const c = buildCatalog(), t = JSON.stringify(c);
-  for (const f of ["site/i18n/catalog.json", "supabase/functions/i18n/catalog.json"]) { mk(f.replace(/\/[^/]+$/, ""), { recursive: true }); put(f, t); }
+  const { writeCatalog } = await import("./i18n-catalog.mjs");
+  const c = writeCatalog();
   console.log(`built the i18n catalog: ${c.n} templates`);
 }

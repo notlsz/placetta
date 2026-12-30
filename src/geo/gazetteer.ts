@@ -125,7 +125,8 @@ export function preloadGazetteer(url = "/app/data/places-v2.json", ms = 8000): P
       // a timer of its own, cleared when the fetch ends, so nothing is left running after it (a server's tests check that)
       const stop = new AbortController(), timer = setTimeout(() => stop.abort(), ms);
       try {
-        const res = await fetch(url, { signal: stop.signal });
+        // behind whatever the first screen still waits for: a phone's line is one, and nothing on it waits for this
+        const res = await fetch(url, { signal: stop.signal, priority: "low" } as RequestInit);
         if (!res.ok) { await res.body?.cancel(); return false; }
         loadGazetteer(await res.json());
         return true;
@@ -139,11 +140,14 @@ export function preloadGazetteer(url = "/app/data/places-v2.json", ms = 8000): P
 export const placesNamed = (name: string): GazPlace[] => { nodeLoad(); if (!DB) return []; const k = placeKey(name); return k ? placesOn(DB, shelfOf(k)).get(k) ?? [] : []; };
 /** Every name the database holds, places and divisions, as compared (placeKey): what a slip of the finger is read against
  *  (src/geo/typos.ts). Empty until it has loaded. */
-export const nameKeys = (): string[] => {
+export const nameKeys = (): string[] => [...nameShelves()].flat();
+/** The same names a shelf at a time: opening them all at once held a phone for a fifth of a second. */
+export function* nameShelves(): Generator<string[]> {
   nodeLoad();
-  const db = DB;
-  return db ? [...Object.keys(db.places).flatMap(s => [...placesOn(db, s).keys()]), ...Object.keys(db.named).flatMap(s => [...divisionsOn(db, s).keys()])] : [];
-};
+  const db = DB; if (!db) return;
+  for (const s of Object.keys(db.places)) yield [...placesOn(db, s).keys()];
+  for (const s of Object.keys(db.named)) yield [...divisionsOn(db, s).keys()];
+}
 /** The first-level divisions a name or code is ("Ontario", "Maharashtra", 安大略省), in any country. */
 export const regionsNamed = (name: string): GazRegion[] => { nodeLoad(); if (!DB) return []; const k = placeKey(name); return k ? divisionsOn(DB, shelfOf(k)).get(k) ?? [] : []; };
 /** The states a US county's name is in ("Los Angeles County": CA). A name without "County" isn't a county here. */
@@ -226,6 +230,21 @@ export function cityAbroadAlone(part: string): GazPlace | undefined {
   // near a million people or more: below that, a US town too small for the database may share the name ("Riga", 740,000,
   // and Riga, New York; "Malmo"), and the lists' own tests keep such a name waiting for its country
   if (top.pop < BIG_ALONE) return undefined;
+  if (next && next.country !== top.country && next.pop * 3 > top.pop) return undefined;
+  return top;
+}
+
+/** What a place standing alone is for the plan, when nothing else in it says where it is: a place the database holds only
+ *  abroad ("Rimini", "Innsbruck", "Kumamoto", "Riga"), or one of 200,000 people or more beside a US place of the name a
+ *  fiftieth its size ("Nice", "Brisbane"). Where two countries share the name, only one three times the other's size. Until 2026-12-27 each was planned as the United
+ *  States: a guesthouse in Rimini was told to get an IRS employer number, and the plan never said it hadn't read the
+ *  place. A US town too small for the database may share a name (Riga, New York), but the plan it was given instead named
+ *  no state either; sign-up still asks such a line for its country (src/plan/line.ts, farPlace). listed: a US town the
+ *  lists typed by hand hold goes by it too. */
+export function placeAbroadOnly(part: string, listed = false): GazPlace | undefined {
+  const all = placesNamed(part.trim()), us = all.find(x => x.country === "US"), [top, next] = all.filter(x => x.country !== "US");
+  if (!top || top.name.length < 4) return undefined;
+  if ((us || listed) && !(top.pop >= 200 && us && top.pop >= us.pop * 50)) return undefined;
   if (next && next.country !== top.country && next.pop * 3 > top.pop) return undefined;
   return top;
 }

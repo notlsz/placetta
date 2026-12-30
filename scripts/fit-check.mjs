@@ -29,7 +29,11 @@
                sideways (a chip row, a tab strip, a table wrapper: see SIDEWAYS_OK) or what runs past it is an
                illustration marked to bleed off the edge (data-bleed, the cards around Finances' start)
      text      text that runs out of its own box without an ellipsis
+     short     a name cut to its first lines where people know a thing by it: a license's under its picture on Home (Dec 27)
+     beside    on a phone, a gap beside the ground behind the chat bar, where the page under it shows (Dec 27)
      strip     a drawer or dialog whose content scrolls in a box under half its height while the rest stands still
+     logo      a logo drawn short of a piece: cut by its own window, by a box over it or by the screen, or squeezed
+               (scripts/logo-measure.mjs; the founder's phone, Dec 25)
      moves     what a flow says holds still while a control is worked, and didn't: the button that goes to the next
                license ran out from under the pointer when a longer line pushed it down (Dec 23)
    Findings go to <out>/findings.json, with a screenshot of each page that has any, the offenders outlined.
@@ -50,6 +54,8 @@
      icon      an icon (an svg up to 28px, or the small box holding only it) in a row whose single line of text it
                sits beside, off that line's center by more than 1.5px (to the first line when the row aligns to
                the top)
+     title     a page's title and a button beside it (.ph) whose middles differ by more than 2px: the title's is the
+               middle of its capitals, or of its characters in a script without them
      column    a header, card or list in the main column (.page, its sections, the settings column) whose left
                edge is off its column's by more than 1px, unless it's indented on purpose (data-indent)
      dock      the chatbar not centered in the content area (the scrolling column, scrollbar excluded), or the
@@ -66,6 +72,7 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { logoFaults } from "./logo-measure.mjs";
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
@@ -210,6 +217,13 @@ function check(SIDEWAYS_OK) {
       }
     }
   }
+  // beside: on a phone the ground behind the chat bar goes from edge to edge. The 14px a laptop leaves for its scrollbar showed a
+  // sliver of the row of licenses beside the bar (Dec 27)
+  const dock = document.querySelector(".phone .dockbar");
+  if (dock && dock.getClientRects().length && parseFloat(getComputedStyle(dock, "::before").right) > 0) mark(dock, { kind: "beside", sel: sel(dock), text: "", detail: `its ground stops ${getComputedStyle(dock, "::before").right} short of the edge` });
+  // short: a name people read a thing by, cut to its first lines (Home's row of licenses read "Health permit t…" and "Business
+  // Tax…" at 1280, Dec 27; the ellipsis kept it out of "text")
+  for (const el of document.querySelectorAll(".dk-name > span, [data-whole]")) if (el.clientWidth && el.scrollHeight > el.clientHeight + 1) mark(el, { kind: "short", sel: sel(el), text: label(el), detail: `${el.clientHeight}px of ${el.scrollHeight}px shown, in ${el.clientWidth}px` });
   // strip: a drawer or dialog whose content scrolls in a box under half its height while the rest of it stands still
   // (Dec 5, the founder: a permit drawer's tall header left the tab "a scroll at the bottom", "super hard to navigate")
   for (const sh of document.querySelectorAll(".sheet, [role=dialog]")) {
@@ -264,9 +278,11 @@ function align(INDENT_OK) {
   /** The content box, scrollbars left out. */
   const inner = el => {
     const r = R(el), s = css(el);
-    const left = r.left + el.clientLeft + px(s.paddingLeft), top = r.top + el.clientTop + px(s.paddingTop);
-    const w = el.clientWidth || r.width, h = el.clientHeight || r.height;
-    return { left, top, right: r.left + el.clientLeft + w - px(s.paddingRight), bottom: r.top + el.clientTop + h - px(s.paddingBottom) };
+    // a thing drawn at a fifth less (the phone on At the door's desk) reports its own sizes unscaled and its place scaled
+    const k = el.offsetWidth && Math.abs(r.width / el.offsetWidth - 1) > .01 ? r.width / el.offsetWidth : 1;
+    const left = r.left + k * (el.clientLeft + px(s.paddingLeft)), top = r.top + k * (el.clientTop + px(s.paddingTop));
+    const w = k * el.clientWidth || r.width, h = k * el.clientHeight || r.height;
+    return { left, top, right: r.left + k * (el.clientLeft - px(s.paddingRight)) + w, bottom: r.top + k * (el.clientTop - px(s.paddingBottom)) + h };
   };
   const inFlow = el => { const p = css(el).position; return p !== "absolute" && p !== "fixed"; };
   const kids = el => {
@@ -444,6 +460,20 @@ function align(INDENT_OK) {
     if (Math.abs(off) > 1.5) mark(ic, "icon", `${f1(off)}px ${off > 0 ? "below" : "above"} the center of "${(near.node.textContent || "").trim().slice(0, 30)}"`);
   }
 
+  /* ---------------- a page's title and the button beside it ----------------
+     A title with a sentence under it is two lines, so the row check below leaves it out; the eye still reads the title and
+     the button at its side as one line (Licenses stood 4px off and Stores 8, 2026-12-27). */
+  for (const h of document.querySelectorAll(".ph h1")) {
+    const rg = document.createRange(); rg.selectNodeContents(h); const ln = rg.getClientRects()[0];
+    if (!shown(h) || !ln || !onScreen(ln)) continue;
+    const g = document.createElement("canvas").getContext("2d"), s = css(h); g.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    const m = g.measureText("H"), mid = /[A-Z]/.test(h.textContent) ? ln.top + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent / 2 : (ln.top + ln.bottom) / 2;
+    for (const k of h.closest(".ph").querySelectorAll("button, a")) {
+      const r = R(k); if (!shown(k) || h.contains(k) || r.left < ln.right || r.top > ln.bottom || r.bottom < ln.top) continue;
+      const off = (r.top + r.bottom) / 2 - mid; if (Math.abs(off) > 2) mark(k, "title", `${f1(Math.abs(off))}px ${off > 0 ? "below" : "above"} the middle of "${label(h)}"`);
+    }
+  }
+
   /* ---------------- row: things side by side on one line share one center ----------------
      The founder's rule (Oct 29 2026): buttons, links, text, numbers and badges that sit next to each other on one line
      are on the same y axis. In every flex row (and every block that lays out inline buttons), the one-line items that
@@ -513,7 +543,7 @@ function align(INDENT_OK) {
       if (s.textAlign === "center" || s.alignItems === "center") continue;
       const edge = inner(c).left, mid = (inner(c).left + inner(c).right) / 2;
       for (const k of kids(c).filter(inFlow)) {
-        if (k.matches(INDENT_OK) || k.matches(".hero, .foot")) continue;
+        if (k.matches(INDENT_OK) || k.matches(".hero, .sg, .foot")) continue;
         const kr = R(k);
         if (Math.abs((kr.left + kr.right) / 2 - mid) <= 1 && kr.left > edge + 1) continue;   // centered on purpose
         if (Math.abs(kr.left - edge) > 1) mark(k, "column", `left edge ${f1(kr.left - edge)}px off its column (${sel(c).split(" > ").pop()})`);
@@ -639,6 +669,8 @@ function align(INDENT_OK) {
     if (!shown(el)) continue;
     const s = css(el);
     if (!((/flex/.test(s.display) && s.flexDirection.startsWith("row") && s.flexWrap === "wrap") || /grid/.test(s.display))) continue;
+    // a list read down its columns (a plan's licenses, 1 to 8 and 9 to 15) ends its first column one lower: nothing is orphaned
+    if (/grid/.test(s.display) && s.gridAutoFlow.startsWith("column")) continue;
     const items = kids(el).filter(inFlow);
     if (items.length < 3 || new Set(items.map(k => `${k.tagName}.${[...k.classList].sort().join(".")}`)).size !== 1) continue;
     const rows = [];
@@ -657,6 +689,8 @@ function align(INDENT_OK) {
 
 /* -------------------------------- getting around -------------------------------- */
 const settle = p => p.waitForTimeout(450);
+/** The button under a sign-up question: on the desk (src/Desk.tsx), or on the card a plan with no form to show asks on. */
+const ANSWER = "form.onb button[type=submit], form.dk-ask button[type=submit]";
 const tourOff = async p => { const s = p.locator(".tour-skip"); if (await s.count() && await s.first().isVisible()) { await s.first().click(); await settle(p); } };
 const open = async (p, path) => {
   await p.goto(URL_ + path); await p.waitForLoadState("networkidle").catch(() => {});
@@ -667,6 +701,8 @@ const open = async (p, path) => {
 };
 /** Finances at one of its steps (the start, the goals, linking, the page itself): the step is kept in this browser, so
  *  it's set before the page opens. */
+/** Home's next thing, n presses of Later on. */
+const later = async (p, n) => { await open(p, ""); for (let i = 0; i < n; i++) { const l = p.locator(".dk-act .lnk.quiet").last(); if (!(await l.count())) return false; await l.click(); await settle(p); } return true; };
 const finances = async (p, stage) => {
   await p.goto(URL_);
   await p.evaluate(st => { try { localStorage.setItem("placetta-finances:sample", JSON.stringify({ stage: st, goals: ["accounts", "where"] })); } catch { /* storage blocked */ } }, stage);
@@ -753,7 +789,7 @@ async function signIn(p) {
    addresses (/work, /applications, /context and the rest) are checked too: each opens its new home. */
 const SETTINGS = ["general", "facts", "team", "odelia", "connections", "billing", "security", "privacy", "activity", "improve", "help"];
 const PAGES = [["home", ""], ["permits", "permits"], ["permits-filed", "permits/filed"], ["permits-review", "permits/review"], ["permits-documents", "permits/documents"], ["permits-deadlines", "permits/deadlines"],
-  ["find", "permits/find"], ["stores", "stores"], ["odelia-chat", "odelia"], ["odelia-work", "odelia/work"], ["odelia-leads", "odelia/leads"], ["odelia-playbooks", "odelia/playbooks"], ["odelia-updates", "odelia/updates"],
+  ["find", "permits/find"], ["stores", "stores"], ["door", "door"], ["odelia-chat", "odelia"], ["odelia-work", "odelia/work"], ["odelia-leads", "odelia/leads"], ["odelia-playbooks", "odelia/playbooks"], ["odelia-updates", "odelia/updates"],
   ["headquarters", "headquarters"], ["partner", "partner"],
   ["old-work", "work"], ["old-applications", "applications"], ["old-documents", "documents"], ["old-deadlines", "deadlines"], ["old-activity", "activity"], ["old-context", "context"], ["old-find", "find"]];
 
@@ -791,6 +827,13 @@ const STATES = [
     await btn.first().click(); await settle(p);
     return (await p.locator(".vl-wrap .menu").count()) > 0;
   } },
+  /* the desk (src/Desk.tsx, Dec 24): each kind of thing it holds, one press of Later after another; an approval beside its
+     message and beside a filing's lines; an application open on its own form, and one line of it being answered */
+  ...[1, 2, 4].map(n => ({ name: "desk-later-" + n, go: p => later(p, n) })),
+  { name: "desk-approve-text", go: async p => { await open(p, ""); return click(p, ".dk-act .dtn-go"); } },
+  { name: "desk-approve-lines", go: async p => (await later(p, 4)) && click(p, ".dk-act .dtn-go") },
+  { name: "desk-application", go: async p => { await open(p, ""); return (await click(p, ".dk-sheets [data-app=edd] button")) && !!(await p.locator(".sp[data-ready], .lp .sv[data-ready]").first().waitFor({ timeout: 12000 }).then(() => 1, () => 0)); } },
+  { name: "desk-line", go: async p => { await open(p, ""); if (!(await click(p, ".dk-sheets [data-app=edd] button"))) return false; await p.locator(".sp[data-ready], .lp .sv[data-ready]").first().waitFor({ timeout: 12000 }).catch(() => 0); const l = p.locator(".sv-hit").nth(2); if (!(await l.count())) return false; await l.click({ force: true }); await settle(p); return (await p.locator(".lp.on").count()) > 0; } },
   { name: "ws-menu", go: async p => { await open(p, ""); const w = p.locator("button.wsname:not(:disabled)"); if (!(await w.count())) return false; return viaMenu(p, "button.wsname"); } },
   /* Home's starts and the sheet each opens (src/StartSheet.tsx; the founder, 2026-12-09: licenses, permits, trademarks,
      patents, EIN and ITIN): the patent's three fees on one line, the ITIN's two choices, the trademark's and the visa's */
@@ -883,6 +926,10 @@ const STATES = [
   // sample has none unless its meta.placesFound is given some, so these are skipped there
   { name: "stores-found", go: async p => { await open(p, "stores"); return (await p.locator(".found-row").count()) > 0; } },
   { name: "stores-found-answered", go: async p => { await open(p, "stores"); if (!(await click(p, ".found-act .pill"))) return false; await click(p, ".found-no"); return true; } },
+  // At the door (src/Door.tsx): the papers given a place, and someone here now, from the choice of store to a step
+  { name: "door-papers", go: async p => { await open(p, "door"); if (!(await click(p, ".dm-all button"))) return false; await p.locator(".dm-papers").scrollIntoViewIfNeeded(); await settle(p); return true; } },
+  { name: "door-now", go: async p => { await open(p, "door"); if (!(await click(p, ".dp-here"))) return false; if (await p.locator(".dn-store").count()) await click(p, ".dn-store"); return (await p.locator(".dn .dr-k").count()) > 0; } },
+  { name: "door-now-step", go: async p => { await open(p, "door"); if (!(await click(p, ".dp-here"))) return false; if (await p.locator(".dn-store").count()) await click(p, ".dn-store"); return click(p, '.dn [data-kind="health"]'); } },
   { name: "store-detail", go: async p => { await open(p, "stores"); return click(p, "button.store-row"); } },
   // the store's seats corrected in place (docs/AUTONOMY.md item 36): the line under the address opens to one field
   { name: "store-detail-seats", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false; return click(p, ".sd-seats .lnk"); } },
@@ -1020,6 +1067,7 @@ async function record(p, W, name) {
   const ATTR = ALIGN ? "data-al" : "data-fit";
   await p.evaluate(a => document.querySelectorAll(`[${a}]`).forEach(e => e.removeAttribute(a)), ATTR);
   const { out: found, notes } = ALIGN ? { out: await p.evaluate(align, INDENT_OK), notes: [] } : await p.evaluate(check, SIDEWAYS_OK);
+  if (!ALIGN) for (const x of (await p.evaluate(logoFaults)).faults) found.push({ kind: "logo", sel: x.who, text: x.fault, detail: `${x.how}, at ${x.at.join(", ")}` });
   for (const [sel, at] of stood) if (at.size > 1) found.push({ kind: "moves", sel, text: "", detail: `stood at ${[...at].sort((x, y) => x - y).join(", ")} px as it was worked` }); stood.clear();
   for (const f of found) { const k = (byKind[f.kind] ??= {}); k[W] = (k[W] ?? 0) + 1; }
   for (const n of notes) scrolls.push({ page: name, width: W, ...n });
@@ -1104,9 +1152,9 @@ async function gate(W) {
     ["paywall", async () => {
       await p.evaluate(() => sessionStorage.setItem("placetta-preview-paywall", "1"));
       for (const [id, v] of [["#onb-owner", "Mei Chen"], ["#onb-address", "18800 Colima Rd, Rowland Heights, CA 91748"]]) {
-        await p.click("form.onb button[type=submit]"); await p.locator(id).waitFor({ timeout: 5000 }); await p.fill(id, v);
+        await p.click(ANSWER); await p.locator(id).waitFor({ timeout: 5000 }); await p.fill(id, v);
       }
-      await p.click("form.onb button[type=submit]");
+      await p.click(ANSWER);
       await p.locator(".pay").first().waitFor({ timeout: 15000 }); await settle(p); return true;
     }],
   ];

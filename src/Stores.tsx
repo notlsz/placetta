@@ -1,3 +1,5 @@
+import { CloudSvg } from "./CloudSvg";
+import { Ob } from "./Ob";
 import { nOf } from "./count.ts";
 import { inspectionsFor } from "./inspections/forStore";
 import { OutcomeIcon } from "./OutcomeIcon";
@@ -6,12 +8,12 @@ import { StoreTools, type ToolKey } from "./StoreTools";
 import { SetSheet } from "./SetUI";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Guard } from "./SafeBoundary";
-import { openSettings } from "./Settings";
+import { openSettings } from "./openSettings";
 import { useApp } from "./ctx";
 import { B, type Cert, type Store, type Workspace } from "./model";
 import { countyOf, stateCode, cityName } from "./counties";
 import { FWW_SOURCE, FWW_THRESHOLD, GRADES_SOURCE, readiness, todayLogs, usLocations, valueOf, type Readiness } from "./stores.ts";
-import { daysFromNow, daysUntil, fmtAgo, fmtDay, fmtIn, inDays, sevOf } from "./time";
+import { daysFromNow, daysUntil, fmtAgo, fmtDay, fmtIn, sevOf } from "./time";
 import { basisLine, estimateSay, openingLine, openingPath, type Evidence } from "./smart";
 import { EstimateDate, HingeLine } from "./OpeningEstimate";
 import { useEvidence } from "./evidence";
@@ -44,6 +46,7 @@ import { addressAnswer, addressSaid, contactAnswer, contactSaid, contactSet, typ
 /* The world map loads only when the Stores page shows it (the outline of the world is 100 KB), inside a quiet boundary:
    if it can't draw, the list below is the page (docs/LESSONS.md, every visual that isn't ours to break sits in one). */
 const WorldMap = lazy(() => import("./WorldMap"));
+const DoorRow = lazy(() => import("./Door").then(m => ({ default: m.DoorRow })));
 
 /* Stores: every store inspection-ready every day. A score per store, today's logs, staff certificates, schedules,
    a mock inspection, and the three numbers that show the value: opened on time, stayed open, no fines. Each store has
@@ -177,12 +180,12 @@ function StoreRow({ s: raw, onOpen }: { s: Store; onOpen: () => void }) {
       onTouchStart={CLASSIC_STORES ? undefined : e => touchPick(e, raw.id, b(s.name))}>
       {CLASSIC_STORES
         ? <span className="sr-bot" aria-hidden="true"><StoreBot id={raw.id} size={28} label={b(s.name)} busy={bot.open.some(j => j.status === "running")} /></span>
-        : <span className={"sr-ico" + (bot.open.some(j => j.status === "running") ? " on" : "")} aria-hidden="true"><I.store /></span>}
+        : <span className={"sr-ico" + (bot.open.some(j => j.status === "running") ? " on" : "")} aria-hidden="true"><Ob k="store" size={52} part={s.stage === "opening" && marks.length ? marks.filter(m => m === "done").length / marks.length : undefined} /></span>}
       <span className="sr-tx"><b>{b(s.name)}</b><small>{where.replace(/\.\s*$/, "")}{zh ? "。" : "."}</small>
         {/* the store's licenses, one mark each, the same signature as Home (Paul Smith): done, with the agency, to do */}
         {!CLASSIC_STORES && s.stage !== "open" && marks.length > 1 && marks.length <= 24 && <span className="hm-segs sr-segs" role="img" aria-label={zh ? `${marks.filter(m => m === "done").length}/${marks.length} 项执照已办好` : `${marks.filter(m => m === "done").length} of ${marks.length} licenses done`}>{marks.map((m, i) => <i key={i} className={m} />)}</span>}
         {!CLASSIC_STORES && needs && <em className="sr-step">{step ? `${step.replace(/^(your approval|您的批准)[:：]\s*/i, zh ? "批准：" : "Approve: ").replace(/[.。]\s*$/, "")}${waiting + expiring > 1 ? (zh ? `，另有 ${waiting + expiring - 1} 项` : `, and ${waiting + expiring - 1} more`) : ""}` : needs}</em>}
-        {!CLASSIC_STORES && doing && <span className="sr-she"><i className="sr-she-dot" aria-hidden="true" />{(() => { const full = b(doing.title), nm = b(s.name); const t = full.startsWith(nm) ? full.slice(nm.length).replace(/^[:：,，]\s*/, "") : full; return zh ? `我在做：${t}` : `I'm on it: ${t}`; })()}</span>}</span>
+        {!CLASSIC_STORES && doing && <span className="sr-she"><span className="sr-she-bot" aria-hidden="true"><CloudSvg size={20} still /></span>{(() => { const full = b(doing.title), nm = b(s.name); const t = full.startsWith(nm) ? full.slice(nm.length).replace(/^[:：,，]\s*/, "") : full; return zh ? `我在做：${t}` : `I'm on it: ${t}`; })()}</span>}</span>
       {CLASSIC_STORES ? (needs ? <em className="sr-need">{needs}</em> : <span className="sr-ok">{zh ? "没有需要您的" : "Nothing needs you"}</span>) : when ? <span className={"sr-when" + (cert ? sevOf(daysUntil(cert.expires)) : "")}>{when}</span> : null}
       <I.chevR />
     </button>
@@ -291,7 +294,7 @@ function StoreSeats({ s }: { s: Store }) {
   const on = storeSeats(ws, s);
   const save = () => {
     const n = v.trim() === "" ? undefined : Number(v.trim().replace(/,/g, ""));
-    const r = seatsSet(ws, s.id, n, inDays(0));
+    const r = seatsSet(ws, s.id, n, daysFromNow(0));
     if (!r.ok) { say(b(B("A whole number of people, 1 or more.", "请填写 1 或以上的整数人数。"))); return; }
     editWs(() => r.ws);
     setEdit(false);
@@ -406,7 +409,7 @@ function StoreClosed({ s }: { s: Store }) {
   };
   return (
     <p className="sd-line sd-app sd-closed-app">
-      <span className="sd-says">{b(B(`${c.source} says this location closed. Its renewals may not be needed.`, `${c.source} 显示此门店已关闭，续期可能不再需要。`))}</span>
+      <span className="sd-says">{b(B(`${c.source} says this location closed. Odelia holds its renewals until you answer.`, `${c.source} 显示此门店已关闭。在您回复前，Odelia 暂缓其续办。`))}</span>
       <button type="button" className="lnk sd-keep" disabled={busy} onClick={() => answer("open")}>{b(B("Still open", "仍在营业"))}</button>
       <button type="button" className="lnk sd-use" disabled={busy} onClick={() => answer("remove")}>{b(B("Remove it", "移除"))}</button>
     </p>
@@ -420,9 +423,9 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
   const [reading, setReading] = useState("");
   const [askTemp, setAskTemp] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [cert, setCert] = useState<Omit<Cert, "id">>({ person: "", kind: B("Food Protection Certificate", "食品保护证书"), expires: inDays(365) });
+  const [cert, setCert] = useState<Omit<Cert, "id">>({ person: "", kind: B("Food Protection Certificate", "食品保护证书"), expires: daysFromNow(365) });
   const log = (kind: "temps" | "cleaning" | "pest", value?: string) => updateStore(s.id, x => ({
-    ...x, logs: [...x.logs.filter(l => !(l.date === inDays(0) && l.kind === kind)), { date: inDays(0), kind, done: true, by: lang === "zh" ? "您" : "You", reading: value }],
+    ...x, logs: [...x.logs.filter(l => !(l.date === daysFromNow(0) && l.kind === kind)), { date: daysFromNow(0), kind, done: true, by: lang === "zh" ? "您" : "You", reading: value }],
   }), { action: B("Logged", "记录"), object: s.name, detail: B(kind === "temps" ? `Temperatures${value ? ": " + value : ""}` : kind === "cleaning" ? "Cleaning and sanitizing" : "Pest check", kind === "temps" ? `温度${value ? "：" + value : ""}` : kind === "cleaning" ? "清洁与消毒" : "虫害检查") });
   const covered = usLocations(ws) >= FWW_THRESHOLD;
   const guide = inspectionsFor(s.address);
@@ -443,7 +446,7 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
         </div>
         <Grade s={s} />
         {s.stage === "opening" && <Pill disabled={busy} onClick={() => {
-          const today = inDays(0), est = permitsOnOpening({ name: s.name.en, address: s.address }, ws.business.en || ws.goal.en, today);
+          const today = daysFromNow(0), est = permitsOnOpening({ name: s.name.en, address: s.address }, ws.business.en || ws.goal.en, today);
           updateStore(s.id, x => ({ ...x, stage: "open", opened: today, permits: [...(x.permits ?? []), ...est.filter(e => !(x.permits ?? []).some(p => p.name.en === e.name.en))] }),
             { action: B("Opened", "开业"), object: s.name, detail: B(`${nOf(est.length, "renewal")} now tracked`, `已跟踪 ${est.length} 项续期`) });
         }}>{lang === "zh" ? "标记为已开业" : "Mark opened"}</Pill>}
@@ -468,6 +471,8 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
           </div>
         ))}
       </div>}
+
+      <Suspense fallback={null}><DoorRow id={s.id} /></Suspense>
 
       <StoreChecks s={s} />
 
@@ -590,7 +595,7 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
 
       {s.mock && (
         <Section title={b(B("Mock inspection", "模拟检查"))} sub={b(B(`Last run ${fmtDay(s.mock.date, "en", true)}. Fix what fails before the real inspector finds it.`, `上次 ${fmtDay(s.mock.date, "zh", true)}。在真正检查前修好未通过的项目。`))}
-          side={<button type="button" className="more" onClick={() => updateStore(s.id, x => ({ ...x, mock: x.mock && { date: inDays(0), checks: x.mock.checks.map(c => ({ ...c, ok: null })) } }), { action: B("Started a mock inspection", "开始模拟检查"), object: s.name })}>{b(B("Run again", "重新检查"))}</button>}>
+          side={<button type="button" className="more" onClick={() => updateStore(s.id, x => ({ ...x, mock: x.mock && { date: daysFromNow(0), checks: x.mock.checks.map(c => ({ ...c, ok: null })) } }), { action: B("Started a mock inspection", "开始模拟检查"), object: s.name })}>{b(B("Run again", "重新检查"))}</button>}>
           <ul className="tray mock">
             {s.mock.checks.map(c => (
               <li key={c.id} className="row">
@@ -642,7 +647,7 @@ function BulkPlan({ onClose, onBack }: { onClose: () => void; onBack?: () => voi
   const [text, setText] = useState("");
   const [stats, setStats] = useState<FormStat[]>([]);
   useEffect(() => { if (cloud) void api.filingStats().then(setStats); }, [cloud]);
-  const today = inDays(0);
+  const today = daysFromNow(0);
   const rows = useMemo(() => parseStoreList(text), [text]);
   const plans = useMemo(() => planStores(rows, ws.business.en || ws.goal.en, stats, today), [rows, ws.business.en, ws.goal.en, stats, today]);
   const fees = plans.reduce((s, p) => s + p.fees, 0), forms = plans.reduce((s, p) => s + p.forms.length, 0), late = plans.filter(p => p.late).length;

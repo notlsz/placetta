@@ -282,3 +282,43 @@ needs no visa is still offered one. Each list below fixes that for its destinati
 - 2026-12-23: Search Console read (report of Dec 17): 4,960 pages indexed, 8,220 found and not yet read, 0 links from other sites. Every internal link now names the page itself (docs/LESSONS.md). Score: on the page 9.5, being found 3; links from other sites are now the limit.
 - 2026-12-23: the filing pages sell their filing, renewal deadlines, the FDA renewal in 12 languages, city and state
   answers, requests that reach a person (above). The baseline is with the founder.
+- 2026-12-25: Five pages people look up and pass on: "Countries you can visit with a US visa" (Schengen, UK, Canadian,
+  Japanese), `/visas/with-a-us-visa` and its four, English and Chinese on one address, the Chinese title as it is asked
+  there (有美国签证或绿卡，还能免签去哪些国家). Each gives what the visa adds to sixteen passports, counted by the same rule as the globe,
+  and what each government asks in its own sentence; its button opens the globe with that visa ticked. Linked from the
+  globe, the ten countries' pages, the sitemap and `llms.txt`. The Visas menu names the friends page on every page. To
+  watch on the first of the month: whether any of the five is indexed, and how many reach the globe from one (`#has=` in
+  the address).
+- 2026-12-25: `/universities` (also `/education`) and `/nonprofits`, English and Chinese on one address, and `/government` built again.
+  Each answers a search on the page: what a student business needs in a city (173 campuses find theirs), what starting a nonprofit costs
+  in each state with the official page, which of an American office's own permit pages have been read. In the sitemap, `llms.txt`, the
+  home page's footer and a Customers menu on every page. To watch: whether "start a nonprofit in {state} fee" reaches `/nonprofits`; if it
+  does, a page a state is the next step (the fees are on file for 24).
+- 2026-12-26: The home page's first screen is a shop with the visitor's own name on its sign, in English, Simplified and Traditional
+  (docs/COMPARE-ALL.md, 18). A written sign can be sent: `placetta.com/#n=Molly+Tea&q=milk+tea+shop+in+Seattle` opens it lit, with the
+  count for that city, and what stands after the # reaches no server. For outreach: write the brand on the sign, press "Send this to your
+  partner", and put the link in the email; each prospect opens a page about their own shop. To watch: `hero_sign_sent`, `hero_sign_opened`.
+- 2026-12-26: `/universities` prints its two discounts, 25% and 50% (docs/PRICING.md, "Universities"); it said "discounted" before.
+- 2026-12-26 (later): the sign takes a logo, and the shop can be saved as a picture. For outreach: open placetta.com, paste the prospect's
+  logo (copy it from their site, then Ctrl or Cmd V), type their business and city in the box, press "Save the picture", and put it in the
+  email or in WeChat. The code on it opens that shop on their phone, with their name in letters when the box holds it ("Molly Tea in
+  Seattle"): the logo itself never leaves your computer. A brand's logo goes only to that brand, about its own store: never in an advert,
+  on our pages or to anybody else. The box answers any town and business now, so a prospect in Fremont or 尔湾 gets their own answer. To
+  watch: `hero_logo`, `hero_picture`.
+- 2026-12-26 (noon): the sign over the shop is a built one, lit as real ones are (docs/COMPARE-ALL.md, 18). The headline's first words are
+  still words in the page, under a picture of them, so what a machine or a screen reader reads hasn't changed. The saved picture has the new
+  sign too, and a prospect's logo stands on it in its own colours now, not all in white.
+- 2026-12-26 (evening): 78 companies stand on /customers ("Built for brands like these") and /partners ("Built for companies like these"), and
+  SpaceXSI and SAP on the home page's wall as companies we're built for. Nothing on file says any of them is a customer or a partner, so for
+  outreach: never write to one of them, or about one of them, as if it were. On /partners the wall is by kind, and `#companies-en` opens it: a
+  bank, a carrier or a software company can be sent there with the line that is about them. To watch: `wall_yours`, `partner_look` with
+  `spacexsi`, `sap` and `yours`.
+- 2026-12-27: the home page's pictures of the app (site/img/feat) are taken again from the app as it is now: today's one thing on a phone, whole, and the
+  licenses each with its own object. For outreach that shows the product, use these and nothing older.
+- 2026-12-27: `/someday` ("Somebody opened your shop"), `/zh/someday` and `/zh-hant/someday`, in the page sitemap and llms.txt: the shop everybody says they'll quit
+  and open, in 44 places' own words. For outreach and for press: the film (`/media/someday-wide-en.mp4`, upright `someday-tall-en.mp4`, and `-zh`), 55 seconds, every form in
+  it an agency's own. Twenty gift pages (`/someday/jp` …) are noindex: each is for whoever is sent it, with that country's shop and words over the link. The home page
+  ends on the same forty-four, and its footer holds every link that stood in a row above it.
+- 2026-12-29: `/` opened by a browser in Chinese goes to `/zh`, or to `/zh-hant` when it is in Traditional (site/home.js); every other browser, and every crawler that doesn't say it
+  reads Chinese, gets the English page as before, and the hreflang links are unchanged. EN there comes back and stays. The visit keeps who sent it (`pl-from`, site/track.js). For
+  outreach to Hong Kong, Macau and Taiwan: send `placetta.com` itself, it opens in Traditional.

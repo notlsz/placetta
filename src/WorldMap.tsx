@@ -63,23 +63,28 @@ const SHAPE_CC = new Map(SHAPES.map(s => [s.id + s.name, SHAPE_NAMES[s.name] ?? 
 const xy = (p: { lat: number; lng: number }) => proj([p.lng, p.lat]) ?? [0, 0];
 
 /* Every city of 40,000 people or more, with where it is (public/data/map-cities-v1.json, GeoNames, docs/PLACES.md), so a
-   tap or a dropped store anywhere on earth lands on a named city. Loaded the first time the map is touched, never in a
-   bundle: name, country, US state, latitude, longitude, thousands of people. */
+   tap or a dropped store anywhere on earth lands on a named city. Loaded the first time a pointer is over the map, never
+   in a bundle: name, country, US state, latitude, longitude, thousands of people. When it can't be read it is asked for
+   again at the next tap, and the card says so: an empty list used to be kept as if it were the world's, and a tap on a
+   state then did nothing for the rest of the visit (docs/LESSONS.md, 2026-12-27). */
 type MapCity = [name: string, cc: string, state: string, lat: number, lng: number, popK: number, zone: number];
 let CITY_DB: MapCity[] | null = null, ZONES: string[] = [], cityLoad: Promise<MapCity[]> | null = null;
-const loadCities = (): Promise<MapCity[]> => (cityLoad ??= fetch("/app/data/map-cities-v1.json").then(r => (r.ok ? r.json() : Promise.reject(r.status))).then((d: { zones?: string[]; cities: MapCity[] }) => { ZONES = d.zones ?? []; return (CITY_DB = d.cities); }).catch(() => { cityLoad = null; return []; }));
+const loadCities = (): Promise<MapCity[]> => (cityLoad ??= fetch("/app/data/map-cities-v1.json").then(r => (r.ok ? r.json() : Promise.reject(r.status))).then((d: { zones?: string[]; cities: MapCity[] }) => { ZONES = d.zones ?? []; return (CITY_DB = d.cities); }).catch(e => { cityLoad = null; throw e; }));
 const kmBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
   const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
   return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
 };
-/* Each country's states and provinces (public/data/admin1/<ISO>.json, Natural Earth, public domain, docs/PLACES.md),
-   fetched when that country is opened and kept for the visit. Their outlines are drawn over it, thin and quiet. */
+/* Each country's states and provinces (public/data/admin1, Natural Earth, public domain, docs/PLACES.md), fetched when that
+   country is opened and kept for the visit. Their outlines are drawn over it, thin and quiet. */
+/** Countries whose outlines are a file of their own; a smaller one's are in its first letter's (scripts/places/build-provinces.mjs). */
+const OWN_REGIONS = "AF AO AQ AZ BF BG BR CA CI CL CN CO DE DZ ES FI FR GB GL GN GR HR HU ID IE IN IR IT JP KR LV MG MK MM MX NG NO PE PG PH RO RS RU SE SI TH TR TZ UA UG US VE VN".split(" ");
 type Region = { code: string; en: string; zh: string; geo: { type: "MultiPolygon"; coordinates: number[][][][] }; d: string };
 const ADMIN = new Map<string, Promise<Region[]>>();
 const loadRegions = (cc: string): Promise<Region[]> => {
-  if (!ADMIN.has(cc)) ADMIN.set(cc, fetch(`/app/data/admin1/${cc}.json`).then(r => (r.ok ? r.json() : { regions: [] }))
-    .then((d: { regions: { code: string; en: string; zh: string; rings: number[][][] }[] }) => d.regions.map(x => {
+  type Drawn = { code: string; en: string; zh: string; rings: number[][][] }[];
+  if (!ADMIN.has(cc)) ADMIN.set(cc, fetch(`/app/data/admin1/${OWN_REGIONS.includes(cc) ? cc : cc[0].toLowerCase()}.json`).then(r => (r.ok ? r.json() : {}))
+    .then((d: { regions?: Drawn; countries?: Record<string, Drawn> }) => (d.regions ?? d.countries?.[cc] ?? []).map(x => {
       const geo = { type: "MultiPolygon" as const, coordinates: x.rings.map(r => [r]) };
       return { code: x.code, en: x.en, zh: x.zh, geo, d: path(geo as GeoPermissibleObjects) ?? "" };
     })).catch(() => { ADMIN.delete(cc); return []; }));
@@ -139,7 +144,9 @@ type Sel =
   | { kind: "trade"; at: Point; item: TradeItem }
   | { kind: "conflict"; id: string }
   | { kind: "country"; cc?: string; name: string }
-  | { kind: "place"; city: MapCity; at: Point; region?: { en: string; zh: string } };
+  | { kind: "place"; city: MapCity; at: Point; region?: { en: string; zh: string } }
+  /** a tap answered at once, before the cities are here; or what became of it when it leads to none */
+  | { kind: "seek"; at: Point; region?: { en: string; zh: string }; how: "looking" | "none" | "failed"; again: () => void };
 type Layer = "stores" | "trade" | "embargo" | "conflict";
 
 export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string) => void; onCopy?: (storeId: string | undefined, place: string) => void }) {
@@ -172,6 +179,7 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
   const [at, setAt] = useState<string | null>(home);
   const [view, setView] = useState<View>(() => (home ? viewOf(home) : WORLD));
   const [sel, setSel] = useState<Sel | null>(null);
+  const now = useRef<Sel | null>(null); now.current = sel;
   const [db, setDb] = useState<MapCity[] | null>(CITY_DB);
   // the open country's states or provinces: drawn once it's opened (the founder, Dec 19)
   const [regions, setRegions] = useState<{ cc: string; list: Region[] } | null>(null);
@@ -179,6 +187,7 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
   // while a store is carried over the map: where the finger or pointer is, and the city under it
   const [hover, setHover] = useState<{ left: string; top: string; city: MapCity | null } | null>(null);
   const cities = () => (db ? Promise.resolve(db) : loadCities().then(d => { setDb(d); return d; }));
+  const ahead = () => { if (!db) void cities().catch(() => { /* asked for again by the tap, which says so if it fails */ }); };
   // the store that runs best is the one a new place is planned like: the first open one, else the first
   const best = stores.find(s => s.stage === "open") ?? stores[0];
   // the business's own buildings share one color; each supplier and customer company has its own (src/Drawings.tsx)
@@ -273,10 +282,16 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
     here(regionAt(regions?.cc === c[1] ? regions.list : undefined, at2));
     if (regions?.cc !== c[1]) void loadRegions(c[1]).then(list => { const r = regionAt(list, at2); if (r) setSel(s => (s?.kind === "place" && s.city === c ? { ...s, region: { en: r.en, zh: r.zh } } : s)); });
   };
-  const tapPlace = (clientX: number, clientY: number, cc?: string) => {
-    const p = pointAt(clientX, clientY);
-    if (!p) return;
-    void cities().then(d => { const c = nearestCity(d, p, cc) ?? nearestCity(d, p); if (c) openCity(c); });
+  const tapPlace = (clientX: number, clientY: number, cc?: string) => { const p = pointAt(clientX, clientY); if (p) seek(p, cc); };
+  /** The city nearest a point of the map: said at once that it's being looked for, and what became of it. Asked again, it's the
+   *  same point of the map, wherever the page has scrolled to since. */
+  const seek = (p: { lat: number; lng: number }, cc?: string) => {
+    const here = regionAt(regions?.cc === cc ? regions?.list : undefined, p), region = here && { en: here.en, zh: here.zh };
+    const say = (how: "looking" | "none" | "failed") => ({ kind: "seek" as const, at: { ...p, cc: cc ?? "" }, region, how, again: () => seek(p, cc) });
+    // the later tap counts: an answer that comes after another tap, or after the card was closed, is dropped
+    const had = !!db, wait = say("looking"), still = () => had || now.current === wait;
+    if (!had) setSel(wait);
+    void cities().then(d => { if (!still()) return; const c = nearestCity(d, p, cc) ?? nearestCity(d, p); if (c) openCity(c); else setSel(say("none")); }, () => { if (still()) setSel(say("failed")); });
   };
   // the city under a carried store, for the line that follows it: found as it moves, once the cities have loaded
   const hoverAt = (clientX: number, clientY: number) => {
@@ -285,14 +300,13 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
     const r = el.getBoundingClientRect();
     if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) { setHover(null); return; }
     const c = db ? nearestCity(db, p) : null;
-    if (!db) void cities();
+    ahead();
     setHover({ left: `${((clientX - r.left) / r.width) * 100}%`, top: `${((clientY - r.top) / r.height) * 100}%`, city: c });
   };
-  const dropAt = (id: string, clientX: number, clientY: number) => {
-    const p = pointAt(clientX, clientY);
-    setHover(null); setDragging(null);
-    if (!id || !p) return;
-    void cities().then(d => { const c = nearestCity(d, p); if (c) onCopy?.(id, placeOfCity(c)); });
+  const dropAt = (id: string, clientX: number, clientY: number) => { const p = pointAt(clientX, clientY); setHover(null); setDragging(null); if (id && p) copyTo(id, p); };
+  const copyTo = (id: string, p: { lat: number; lng: number }) => {
+    const say = (how: "none" | "failed") => setSel({ kind: "seek", at: { ...p, cc: "" }, how, again: () => copyTo(id, p) });
+    void cities().then(d => { const c = nearestCity(d, p); if (c) onCopy?.(id, placeOfCity(c)); else say("none"); }, () => say("failed"));
   };
   const dropOn = (e: React.DragEvent) => {
     const id = e.dataTransfer.getData(STORE_DRAG) || dragging() || "";
@@ -344,7 +358,7 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
       {/* on the United States, every state is one choice away, Alaska and Hawaii too (they sit off the map's frame) */}
       {at === "US" && (
         <label className="wm-state wm-state-top"><span className="sr-only">{zh ? "选一个州" : "Pick a state"}</span>
-          <Select value="" onChange={e => { const code = e.target.value; void cities().then(d => { const c = d.find(x => x[1] === "US" && x[2] === code); if (c) openCity(c); }); }}>
+          <Select value="" onChange={e => { const code = e.target.value; void cities().then(d => { const c = d.find(x => x[1] === "US" && x[2] === code); if (c) openCity(c); }, () => setSel({ kind: "country", cc: "US", name: cname("US", "United States") })); }}>
             <option value="" disabled>{zh ? "选一个州，看在那里开店" : "Pick any of the 50 states, or DC"}</option>
             {US_STATES.map(([code, en, zhName]) => <option key={code} value={code}>{zh ? zhName : en}</option>)}
           </Select></label>
@@ -359,7 +373,7 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
       )}
       {onCopy && stores.length > 0 && <p className="wm-hint"><DrawDrag size={34} /><span>{zh ? "把门店拖到地图上任何地方，就能在那里照样开一家；点任何城市，看在那里开店需要什么。" : "Drag a store anywhere on the map to open one like it there. Tap any city to see what it would take."}</span></p>}
       <div className="wm-body">
-      <div className={"wm-frame" + (hover ? " dropping" : "")} ref={frame} data-surface=""
+      <div className={"wm-frame" + (hover ? " dropping" : "")} ref={frame} data-surface="" onPointerEnter={ahead}
         onDragOver={e => { if (!onCopy || !e.dataTransfer.types.includes(STORE_DRAG)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; hoverAt(e.clientX, e.clientY); }}
         onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHover(null); }}
         onDrop={dropOn}>
@@ -379,7 +393,7 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
               // every country has its code, not only the ones the business is in: the outline's own name read as a country
               const cc = NUM2CC[s.id] ?? SHAPE_CC.get(s.id + s.name), emb = on.embargo && embargoed.has(s.id);
               return <path key={s.id + s.name} d={s.d} className={"wm-c" + (on.stores && mine.has(s.id) ? " mine" : "") + (emb ? " emb" : "") + (at && (at === cc || at === s.name) ? " at" : "")}
-                onClick={e => (view.k >= 1.6 && at === cc ? tapPlace(e.clientX, e.clientY, cc) : (open(cc, s.name, s.id), void cities()))}><title>{cname(cc, s.name)}</title></path>;
+                onClick={e => (view.k >= 1.6 && at === cc ? tapPlace(e.clientX, e.clientY, cc) : (open(cc, s.name, s.id), ahead()))}><title>{cname(cc, s.name)}</title></path>;
             })}
             {shownRegions && <g className="wm-adm">{shownRegions.map(r => (
               <path key={r.code + r.en} d={r.d} className={"wm-region" + (overRegion === r.code + r.en ? " over" : "") + (sel?.kind === "place" && sel.region?.en === r.en && sel.at.cc === at ? " picked" : "")}
@@ -416,7 +430,7 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
 
 
         {shownRegions && overRegion && !hover && (() => { const r = shownRegions.find(x => x.code + x.en === overRegion); return r && <span className="wm-region-name" aria-hidden="true">{zh && r.zh ? r.zh : r.en}</span>; })()}
-        {sel?.kind === "place" && inFrame(sel.at) && <span className="wm-m m-place on" style={spot(sel.at)} aria-hidden="true"><i /></span>}
+        {(sel?.kind === "place" || sel?.kind === "seek") && inFrame(sel.at) && <span className="wm-m m-place on" style={spot(sel.at)} aria-hidden="true"><i /></span>}
       </div>
       {sel && (
         <aside ref={card} className={"wm-card" + (cardLeft ? " left" : "")} aria-live="polite">
@@ -446,6 +460,12 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
             <p className="wm-src"><a href={conflict.url} target="_blank" rel="noopener noreferrer">{CONFLICTS.source}<I.ext /></a><span className="wm-read">{zh ? `${day(CONFLICTS.read)} 读取` : `Read ${day(CONFLICTS.read)}`}</span></p>
           </>}
           {sel.kind === "place" && <PlaceCard city={sel.city} region={sel.region} best={best} near={stores} onCopy={onCopy} />}
+          {sel.kind === "seek" && <div className="wm-seek" aria-busy={sel.how === "looking"}>
+            <p className="wm-k">{sel.region ? (zh ? "州、省或地区" : "Region") : zh ? "地图上的这一点" : "This spot"}</p>
+            {sel.region && <h3>{zh && sel.region.zh ? sel.region.zh : sel.region.en}</h3>}
+            <p className="wm-d">{sel.how === "looking" ? (zh ? "正在找最近的城市" : "Finding the nearest city") : sel.how === "none" ? (zh ? "附近没有四万人以上的城市。换一个地方点。" : "No city of 40,000 people is near here. Tap another spot.") : zh ? "城市列表没有读到。" : "The list of cities didn't load."}</p>
+            {sel.how === "looking" ? <div className="wm-wait" aria-hidden="true"><i /><i /><i /></div> : sel.how === "failed" && <button type="button" className="wm-go" onClick={sel.again}>{zh ? "重试" : "Try again"}</button>}
+          </div>}
           {sel.kind === "country" && <>
             <p className="wm-k">{zh ? "国家或地区" : "Country"}</p>
             <h3>{cname(sel.cc, sel.name)}</h3>

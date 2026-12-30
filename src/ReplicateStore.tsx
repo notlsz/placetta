@@ -4,7 +4,7 @@ import { useApp } from "./ctx";
 import { B, type Approval, type Bi, type Store } from "./model";
 import { addApproval } from "./core";
 import { Pill, Select } from "./ui";
-import { fmtDay, inDays } from "./time";
+import { fmtDay, daysFromNow } from "./time";
 import { EstimateDate, HingeLine } from "./OpeningEstimate";
 import { contactAsked, COVERAGE_SAY, coveredCities, daysSay, feesSay, missingFacts, openDoes, parseTargets, priceSay, replicate, seatsAsked, seatsTyped, setLocationFacts, sourceFacts, type LocationFacts, type ReplicaKind, type TargetPlan } from "./replicate";
 import { storeSeats } from "./plan/seatsStep";
@@ -74,7 +74,7 @@ export function ReplicateSheet({ onClose, onBack, source: first, places }: { onC
   const [facts, setFacts] = useState<Record<string, LocationFacts>>({});
   const [pending, setPending] = useState<string | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
-  const today = inDays(0);
+  const today = daysFromNow(0);
   // typing stays instant: the plans (about 100ms for 12 places) follow a beat behind the keys, never in front of them
   const typed = useDeferredValue(text);
   const parsed = useMemo(() => parseTargets(typed), [typed]);
@@ -213,9 +213,9 @@ export function ReplicaFacts() {
   const save = () => {
     const clean = Object.fromEntries(Object.entries(facts).map(([id, f]) => [id, cleanFacts(f)]).filter(([, f]) => Object.keys(f).length));
     if (!Object.keys(clean).length) return;
-    const had = new Set(ws.apps.map(a => a.id)), next = setLocationFacts(ws, clean, inDays(0)), added = next.apps.filter(a => !had.has(a.id));
+    const had = new Set(ws.apps.map(a => a.id)), next = setLocationFacts(ws, clean, daysFromNow(0)), added = next.apps.filter(a => !had.has(a.id));
     const at = added.length === 1 ? next.stores?.find(s => s.apps?.includes(added[0].id)) : undefined;
-    editWs(w => setLocationFacts(w, clean, inDays(0)));
+    editWs(w => setLocationFacts(w, clean, daysFromNow(0)));
     setFacts({});
     const saved = zh ? "已保存，相关申请已重新填写。" : "Saved. Their applications are filled again from it.";
     say(!added.length ? saved : at ? (zh ? `已保存。按座位数，${b(at.name)}的计划已加入：${b(added[0].name)}。` : `Saved. By the guests it holds, ${b(at.name)}'s plan now has: ${b(added[0].name)}.`)

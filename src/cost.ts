@@ -2,6 +2,7 @@ import { CATALOG } from "../supabase/functions/_shared/stripe_catalog.ts";
 import { B, type Bi } from "./bi";
 import { COMPLEX_LIST, licenseTierOf, PLAN_STORE_YEAR_USD, SIMPLE } from "./pricing";
 import { formById } from "./forms/registry";
+import { whyNoFee } from "./forms/fees";
 import type { Store, Workspace } from "./model";
 import { basisLine, openingPath, workspaceOpening, type Evidence } from "./smart";
 
@@ -63,7 +64,7 @@ export function feeOf(a: Workspace["apps"][number]): FeeRow {
   const base = { app: a.id, name: a.name, agency: a.agency };
   if (!f) return { ...base, fee: null, currency: a.currency ?? "USD", why: B("Not in Placetta's registry yet. Odelia confirms it with the agency before you pay.", "快哉的登记库还没有收录。付款前 Odelia 会向机构确认。") };
   const form = f.form.split(" (")[0], source = f.info || f.url, currency = f.currency ?? "USD";
-  if (f.fee == null) return { ...base, fee: null, currency, form, source, why: f.feeNote ?? B("The agency sets it case by case and doesn't publish one amount.", "由机构按具体情况确定，没有公布统一金额。") };
+  if (f.fee == null) return { ...base, fee: null, currency, form, source, why: whyNoFee(f) };
   return { ...base, fee: f.fee, currency, form, source, why: f.fee === 0 ? B("The agency charges nothing.", "机构不收费。") : B("The agency's published fee.", "机构公布的费用。") };
 }
 

@@ -70,6 +70,8 @@ Add it to `appFindings` or `storeFindings` with a stable `kind`, then add a case
   SELECT.
 - **test:\*:** one hermetic test suite, in rotation (`ROTATION` in `scripts/sentinel-issues.mjs`). Every suite runs
   several times a day, so a test that a date or the run order breaks is found the day it breaks.
+  `test:lessons` runs in one time zone here (`LESSONS_TZ=UTC`, about 7 minutes): all three take 21 on GitHub's
+  machine, past the 15 the hunt gives a suite.
 
 ### Issues
 

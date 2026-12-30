@@ -9,7 +9,8 @@
 
    What a visitor does in the moment before the scripts have run is not lost: a touch or a key starts them at once, a
    plan asked for in that moment is held and asked again when they have run (without them the form would post to the
-   page itself), and the scripts themselves look at which box is already entered (site/landing.js, entered()). */
+   page itself), a language pressed then is pressed again when they have run (2026-12-29), and the scripts themselves look at which box is already
+   entered (site/landing.js, entered()). */
 (function () {
   var links = document.querySelectorAll("link[data-late]"), started = false;
   if (!links.length) return;
@@ -22,14 +23,19 @@
     if (started) return; started = true;
     var left = links.length;
     function one() { if (--left > 0) return; window.placettaLate = "done"; try { dispatchEvent(new Event("placetta:late")); } catch (e) { /* an old browser: the scripts have run all the same */ }
-      removeEventListener("submit", hold, true);
+      removeEventListener("submit", hold, true); removeEventListener("click", press, true); if (lang) setTimeout(function () { lang.click(); }, 0);
       if (held) setTimeout(function () { if (held.requestSubmit) held.requestSubmit(); else held.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); }, 0); }
     for (var i = 0; i < links.length; i++) { var s = document.createElement("script"); s.src = links[i].href; s.async = false; s.onload = s.onerror = one; document.head.appendChild(s); }
   }
-  // a plan asked for before the scripts have run: held, and asked again once they have
+  // a plan asked for before the scripts have run: held, and asked again once they have. Held whole: when the page's own
+  // script had run and the one after it hadn't, the form heard the press too, and one press asked twice
   var held = null;
-  function hold(e) { var f = e.target; if (window.placettaLate === "done" || !(f && f.matches && f.matches("form.starter"))) return; e.preventDefault(); held = f; go(); }
+  function hold(e) { var f = e.target; if (window.placettaLate === "done" || !(f && f.matches && f.matches("form.starter,form.sg-f"))) return; e.preventDefault(); e.stopImmediatePropagation(); held = f; go(); }
   addEventListener("submit", hold, true);
+  // EN, 简 or 繁 pressed before anything listens for it: the first press is the one meant (繁 presses 简 for itself, site/hant.js)
+  var lang = null;
+  function press(e) { var b = window.placettaLate !== "done" && e.target && e.target.closest && e.target.closest("[data-lang]"); if (b && !lang) lang = b; }
+  addEventListener("click", press, true);
   // one more frame after the paint, so the frame is on the screen before the script starts
   function soon() { requestAnimationFrame(function () { setTimeout(go, 0); }); }
   // the largest words are drawn again when their font arrives: wait for it, 300 ms at most

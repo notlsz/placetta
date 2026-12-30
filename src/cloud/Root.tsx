@@ -25,7 +25,8 @@ import { captureRef, embedLine } from "../referral";
 import { partnerMe } from "./partnersApi";
 import { captureMcpAuth, pendingMcpAuth } from "./mcpRequest";
 import { landingWorkspace } from "./link";
-import { app, later, withStyles } from "./later";
+import { ahead, app, hq, later, partners, withStyles } from "./later";
+import { askAll, room } from "./askAll";
 
 /* Sign-in is its own small download (docs/LESSONS.md, 2026-12-23): this file and what it imports. Everything after it
    (onboarding, the paywall, the workspace itself, and the filing engine they share) is one more, src/cloud/After.tsx,
@@ -35,8 +36,8 @@ const App = lazy(app);
 const PlanFirst = lazy(() => later().then(m => ({ default: m.PlanFirst })));
 const ClaimStart = lazy(() => later().then(m => ({ default: m.ClaimStart })));
 const Onboard = lazy(() => later().then(m => ({ default: m.Onboard })));
-const HqHome = lazy(() => later().then(m => ({ default: m.HqHome })));
-const PartnerHome = lazy(() => later().then(m => ({ default: m.PartnerHome })));
+const HqHome = lazy(() => hq().then(m => ({ default: m.HqHome })));
+const PartnerHome = lazy(() => partners().then(m => ({ default: m.PartnerHome })));
 const McpConsent = lazy(() => later().then(m => ({ default: m.McpConsent })));
 const Verified = lazy(() => later().then(m => ({ default: m.Verified })));
 const Paywall = lazy(() => later().then(m => ({ default: m.Paywall })));
@@ -191,6 +192,8 @@ const mainland = (() => { try { return /^Asia\/(Shanghai|Chongqing|Chungking|Har
 function SignIn({ lang, start, note, paid, onPlan }: { lang: Lang; start?: StartPeek | null; note?: string; paid?: PaidPeek | null;
   /** someone new, with nothing to sign in to: their plan first (src/cloud/After.tsx, PlanFirst) */ onPlan?: () => void }) {
   const L = (x: Bi) => x[lang];
+  // on the sign-in screen: the rest comes while they type, so it's here when they're in
+  useEffect(() => { const t = setTimeout(() => { void ahead(); }, 1200); return () => clearTimeout(t); }, []);
   const [hand] = useState(readHandoff);
   // the line someone arrived with (a partner's plan box, or a link an AI assistant gave them: ?line=): say their plan
   // is waiting, so the sign-in screen isn't the first thing that forgets what they came for
@@ -502,8 +505,11 @@ type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welco
   | { k: "early"; email: string; waitlisted: boolean };
 
 /** Someone who'll need the rest at once: signed in on this device already, or arriving with a plan or a link. */
-const expected = () => { try { return !!readHandoff() || !!pendingStart() || !!pendingPaid() || Object.keys(localStorage).some(k => /-auth-token$/.test(k)); } catch { return false; } };
-if (typeof location !== "undefined" && expected()) { void later().catch(() => undefined); void app().catch(() => undefined); }
+const theirs = () => { try { return !!pendingStart() || !!pendingPaid() || Object.keys(localStorage).some(k => /-auth-token$/.test(k)); } catch { return false; } };
+const expected = () => { try { return theirs() || !!readHandoff() || !!embedLine(); } catch { return false; } };
+// a visitor with a plan and no account needs the plan, not the workspace: that comes once they're signing in (SignIn).
+// Until 2026-12-24 it came with the plan, 800 KB of it, on the same phone line
+if (typeof location !== "undefined" && expected()) { void later().catch(() => undefined); if (theirs()) void app().catch(() => undefined); }
 
 export function CloudRoot() {
   const [lang, setLangState] = useState<Lang>(() => readHandoff()?.lang ?? readLang());
@@ -550,41 +556,52 @@ export function CloudRoot() {
     }, () => setPaid({ state: "paid" })).finally(() => clearTimeout(late));
     return () => clearTimeout(late);
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
-  // on the sign-in screen: the rest comes while they type, so it's here when they're in
-  useEffect(() => {
-    if (phase.k !== "signin") return;
-    const t = setTimeout(() => { void later().then(app).catch(() => undefined); }, 1200);
-    return () => clearTimeout(t);
-  }, [phase.k]);
-
   const open = useCallback(async (wsId: string, notice?: string) => {
     setPhase({ k: "loading" });
     try {
-      const two = await api.twoStepStatus();
+      // everything the workspace needs leaves at once (src/cloud/askAll.ts), and the answers are read in the order below; an
+      // account whose second step is still to come asks about that alone
+      const email = (await api.getSession())?.user.email ?? "", second = api.twoStepStatus();
+      let ask = (await api.secondStepDue()) ? null : askAll(email, wsId);
+      const two = await second;
       if (two.next === "aal2" && two.current !== "aal2" && two.factorId) { setPhase({ k: "twostep", factorId: two.factorId }); return; }
+      ask ??= askAll(email, wsId);
       // a company that requires single sign-on: a session that didn't use it reaches nothing (the database refuses it)
-      const email = (await api.getSession())?.user.email ?? "";
-      if (email) {
-        const rule = await api.ssoForEmail(email);
-        if (!api.meetsSso(rule, await api.sessionMethods())) { setPhase({ k: "sso", email, method: rule.method ?? "saml" }); return; }
-      }
+      const rule = await ask.rule;
+      if (rule && !api.meetsSso(rule, await api.sessionMethods())) { setPhase({ k: "sso", email, method: rule.method ?? "saml" }); return; }
       // 18 or older (src/age.ts): asked once, at sign-up or the next sign-in; the database refuses every workspace
       // until it's answered, so this is the app's question for a rule the server already enforces
-      const age = await api.ageStatus();
+      const age = await ask.age;
       if (age && !age.confirmed) { setPhase({ k: "age" }); return; }
       // signed in by phone, with no email yet: renewal notices need one, asked once
       const who = (await api.getSession())?.user;
       if (who?.phone && !who.email && !who.new_email && !emailSkipped(who.id)) { setPhase({ k: "addemail", uid: who.id }); return; }
       // where this person is (country and state), for the recording rules; best effort, never blocks
       void api.noteRegion();
-      const joined = await api.acceptInvites().catch(() => 0);
+      let rows = await ask.rows;
+      // An invite is joined before anything is shown where one is expected: a link that names a workspace, someone who just
+      // signed in here, or nobody's workspace yet. For everyone else it's looked for while their workspace opens, and nothing on
+      // the screen moves for it.
+      const joinedSay = (n: number) => (lang === "zh" ? `已加入 ${n} 个团队工作区。` : `You joined ${n} team workspace${n > 1 ? "s" : ""}.`);
+      const expecting = !rows.length || !!landingWorkspace(location.search, "") || signedInHere.current;
+      const joined = expecting ? await api.acceptInvites().catch(() => 0) : 0;
+      if (joined) rows = await api.myWorkspaces();
+      if (!expecting) { const to = wsId; void api.acceptInvites().then(async n => {
+        if (!n) return;
+        const more = await api.myWorkspaces();
+        for (let i = 0; i < 60 && phaseKey.current === "loading"; i++) await new Promise(r => setTimeout(r, 250));
+        // the workspace they're in stays as it is, with whatever they've typed: the new one joins the menu, and it's said
+        if (phaseKey.current === "app") setPhaseRaw(p => (p.k === "app" ? { ...p, s: { ...p.s, workspaces: more.map(r => ({ id: r.id, name: r.name })), notice: joinedSay(n) } } : p));
+        else void open(to, joinedSay(n));
+      }).catch(() => undefined); }
       void api.recordSignIn();
       // Agreed at sign-up (the checkbox), before there was a session: record it now, if it's still the current version.
       const agreed = api.termsAgreed.take(), authorized = api.filingAgreed.take();
       if (agreed === UPDATED) await api.acceptTerms(agreed).catch(() => null);
       // both agreed to beside the button that made the account: the workspace can open from the line they already gave
       const atOnce = agreed === UPDATED && authorized === UPDATED;
-      const me = await api.whoami();
+      let touched = agreed === UPDATED;   // something here changed the workspace after its part was asked for: it's asked for again
+      const me = await ask.me;
       // A plan Odelia texted waits to be claimed: that comes first. A link that's used up or expired is let go, and a
       // plan this person already claimed just opens.
       const tok = api.PREVIEW ? null : pendingStart();
@@ -603,7 +620,6 @@ export function CloudRoot() {
             : peek.status === "used" ? L(B("That texted plan was already opened in another account.", "该短信计划已在另一个账户中打开。")) : notice;
         }
       }
-      let rows = await api.myWorkspaces();
       // The Placetta team works from the filing queue; give them a workspace of their own to open it from.
       if (!rows.length && me.staff_email) { await api.createWorkspace("Placetta team", normalize("Placetta team", {})); rows = await api.myWorkspaces(); }
       // A store plan paid on the website before there was an account (src/cloud/paidStart.ts): it goes in a workspace of
@@ -625,12 +641,12 @@ export function CloudRoot() {
             : L(B("Your store plan is paid. Tell us what you're opening and where, and Odelia starts.", "您的门店方案已付款。告诉我们您要开什么店、开在哪里，Odelia 就开始。")) }); return; }
           got = await openPaid(paidId, [made]); rows = await api.myWorkspaces(); wsId = made;
         }
-        if ("ws" in got) { wsId = got.ws; notice = L(B("Payment received. Your store plan is on.", "已收到付款，门店方案已开通。")); }
+        if ("ws" in got) { wsId = got.ws; touched = true; notice = L(B("Payment received. Your store plan is on.", "已收到付款，门店方案已开通。")); }
         else if (got.code === "clearing" || got.code === "upstream_error") clearing = true;   // the pay screen keeps asking
         else notice = (lang === "zh" && got.message_zh) || got.message;
       }
       // Headquarters: franchisees that shared their stores with this email (read only, never forces onboarding)
-      const hq = await api.hqStores().catch(() => [] as HqRow[]);
+      const hq = await ask.hq;
       const row = rows.find(r => r.id === wsId) ?? rows[0];
       if (!row) {
         // a partner (or someone opening /app/partner to become one) with no workspace of their own gets the partner page
@@ -654,7 +670,7 @@ export function CloudRoot() {
       // an AI assistant signing in to Placetta (src/cloud/McpConsent.tsx): the person decides, then goes back to it
       const mcpReq = pendingMcpAuth();
       if (mcpReq) { setPhase({ k: "mcp", email: me.email, req: mcpReq, rows: rows.filter(r => r.role === "owner" || r.role === "admin").map(r => ({ id: r.id, name: r.name })), start: row.id }); return; }
-      if (joined) notice = lang === "zh" ? `已加入 ${joined} 个团队工作区。` : `You joined ${joined} team workspace${joined > 1 ? "s" : ""}.`;
+      if (joined) notice = joinedSay(joined);
       // A link named a workspace this person isn't on (an invite that ran out or was withdrawn, or they were removed):
       // say so, rather than opening another workspace with no word about the one they expected.
       const named = landingWorkspace(location.search, "");
@@ -662,6 +678,7 @@ export function CloudRoot() {
       lastWs.set(row.id);
       const params = new URLSearchParams(location.search);
       if (params.get("connect_finish")) {
+        touched = true;
         try { const r = await api.integration<{ kind: string; account?: string }>(row.id, "finish", { id: params.get("connect_finish") }); notice = `${lang === "zh" ? "已连接" : "Connected"} ${r.account ?? r.kind}`; }
         catch (e) { notice = (e as api.ApiError).message; }
       }
@@ -674,7 +691,7 @@ export function CloudRoot() {
         // apply what Stripe says now, before billing is read below (the webhook may be late). It writes only what Stripe
         // has: an unpaid delayed payment or an incomplete subscription stays off until it's paid.
         const sid = params.get("session_id");
-        if (sid && /^cs_[A-Za-z0-9_]+$/.test(sid)) await api.confirmCheckout(row.id, sid).catch(() => null);
+        if (sid && /^cs_[A-Za-z0-9_]+$/.test(sid)) { touched = true; await api.confirmCheckout(row.id, sid).catch(() => null); }
       }
       if (params.get("billing") === "cancel" || params.get("billing") === "canceled") notice = lang === "zh" ? "已取消付款。" : "Checkout canceled.";
       // a brand's invite link (src/hqPlan.ts inviteLink): kept for Settings, Team, Headquarters, where an owner joins
@@ -686,6 +703,7 @@ export function CloudRoot() {
       const awsCode = awsLinkCode();
       if (awsCode) {
         if (row.role === "owner") {
+          touched = true;
           const r = await api.awsLink(row.id, awsCode);
           try { sessionStorage.removeItem("placetta-aws-link"); } catch { /* storage off */ }
           notice = r.ok
@@ -705,12 +723,9 @@ export function CloudRoot() {
       void api.rememberLang(lang);
       // Paid customers only (migration 20261204150000_paid_only): without a paid plan, the free plan preview and the
       // store plan, before anything else. Inside a workspace's notice it opens, and says until when.
-      const pay = await api.paywallStatus(row.id);
+      const its = !touched && ask.room?.id === row.id ? ask.room : room(row.id), pay = await its.pay;
       if (!pay.paid) { setPhase({ k: "pay", email: me.email, row, rows, pending: backFromCheckout, hq }); return; }
-      const [audit, billing, filings, docs, integrations, logins, terms] = await Promise.all([
-        api.listAudit(row.id), api.getBilling(row.id), api.listFilings(row.id), api.listDocs(row.id), api.listIntegrations(row.id), api.listLogins(row.id),
-        api.termsStatus().catch(() => null),
-      ]);
+      const [audit, billing, filings, docs, integrations, logins, terms] = await its.all;
       setPhase({ k: "app", s: {
         me, role: row.role, wsId: row.id, initial: normalize(row.name, row.state), audit, billing, filings, docs, integrations, logins,
         workspaces: rows.map(r => ({ id: r.id, name: r.name })), hq, terms, notice, graceUntil: pay.grace_until ?? undefined, approval: row.id === params.get("ws") ? params.get("approval") ?? undefined : undefined,
@@ -779,7 +794,11 @@ export function CloudRoot() {
   }, [gate]);
 
   const opening = <div className="gate-card"><div className="gate-bot"><GateBot busy /></div><p className="gate-sub">{L(B("Opening your workspace…", "正在打开工作区…"))}</p></div>;
-  const wait = <Frame lang={lang} setLang={setLang}>{opening}</Frame>;
+  // Somebody signed in here before looks at their workspace's own frame until the workspace is there (index.html, #boot.in):
+  // the page draws it before any of this runs, and it shows for as long as nothing is drawn here. One screen, not three
+  const framed = typeof document !== "undefined" && document.getElementById("boot")?.className.startsWith("in") === true && !signedInHere.current;
+  const wait = framed ? null : <Frame lang={lang} setLang={setLang}>{opening}</Frame>;
+  if (framed && phase.k === "loading") return null;
   if (phase.k === "app") return <Suspense fallback={wait}><App key={phase.s.wsId} cloud={phase.s} /></Suspense>;
   if (phase.k === "hq") return <Suspense fallback={wait}><HqHome lang={lang} setLang={setLang} email={phase.email} rows={phase.rows}
     onNew={() => setPhase({ k: "onboard", email: phase.email, back: "" })} onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} /></Suspense>;

@@ -2036,30 +2036,47 @@ const placesRead: Action = async (c) => {
   const only = c.body.source === undefined || c.body.source === null || c.body.source === "" ? null : kindParam(c.body.source, PLACE_KINDS);
   const rows = (await listIntegrations(c.ws, only ? [only] : PLACE_KINDS)).filter((r) => mayRead(c.access, r, c.user.id));
   if (!rows.length) throw new HttpError("not_connected", "Connect Google Business Profile, Clover, Shopify, Square or Toast in Settings.", "请在设置中连接 Google 商家资料、Clover、Shopify、Square 或 Toast。");
-  const places: Place[] = [], closed: Place[] = [], read: string[] = [], failed: string[] = [];
+  return ok(await readPlaces(c.ws, rows));
+};
+
+/** Each app's locations, read one app at a time: a location the app marks closed goes to `closed`, never to places
+ *  (src/placesClosed.ts); an app that fails is named in `failed` (alone, it throws). `read` holds the kinds read. */
+async function readPlaces(ws: string, rows: Awaited<ReturnType<typeof listIntegrations>>): Promise<{ places: Place[]; read: string[]; kinds: string[]; closed?: Place[]; failed?: string[] }> {
+  const places: Place[] = [], closed: Place[] = [], read: string[] = [], kinds: string[] = [], failed: string[] = [];
   for (const row of rows) {
     try {
       if (row.kind === "toast") {
-        places.push(...await toastLocations(toastCtx(), (await toastPlaces(c.ws, null)).places));
-        read.push(NAMES[row.kind].en);
-        continue;
+        places.push(...await toastLocations(toastCtx(), (await toastPlaces(ws, null)).places, closed));
+      } else {
+        const conn = await Conn.fromRow(row);
+        const call: Call = (url, init) => conn.call(url, init ?? {}, 30000);
+        if (row.kind === "gbp") places.push(...await gbpPlaces(call, 3, closed));
+        else if (row.kind === "clover") places.push(...await cloverPlaces(call, row.meta?.env === "sandbox" ? "https://apisandbox.dev.clover.com" : cloverApi(), String(row.meta?.merchant_id ?? "")));
+        else if (row.kind === "shopify") places.push(...await shopifyPlaces(call, String(row.meta?.shop ?? ""), SHOPIFY_VERSION(), 2, closed));
+        else if (row.kind === "square") places.push(...await squarePlaces(call, squareBaseOf(conn), SQUARE_VERSION(), closed));
       }
-      const conn = await Conn.fromRow(row);
-      const call: Call = (url, init) => conn.call(url, init ?? {}, 30000);
-      // a location the app marks closed goes to `closed`, never to places (src/placesClosed.ts)
-      if (row.kind === "gbp") places.push(...await gbpPlaces(call, 3, closed));
-      else if (row.kind === "clover") places.push(...await cloverPlaces(call, row.meta?.env === "sandbox" ? "https://apisandbox.dev.clover.com" : cloverApi(), String(row.meta?.merchant_id ?? "")));
-      else if (row.kind === "shopify") places.push(...await shopifyPlaces(call, String(row.meta?.shop ?? ""), SHOPIFY_VERSION(), 2, closed));
-      else if (row.kind === "square") places.push(...await squarePlaces(call, squareBaseOf(conn), SQUARE_VERSION(), closed));
       read.push(NAMES[row.kind].en);
+      kinds.push(row.kind);
     } catch (e) {
       if (rows.length === 1) posFail(e);
       console.error(`${row.kind} places failed:`, e instanceof Error ? e.message.slice(0, 80) : "");
       failed.push(NAMES[row.kind].en);
     }
   }
-  return ok({ places: places.slice(0, 200), read, ...(closed.length ? { closed: closed.slice(0, 60) } : {}), ...(failed.length ? { failed } : {}) });
-};
+  return { places: places.slice(0, 200), read, kinds, ...(closed.length ? { closed: closed.slice(0, 60) } : {}), ...(failed.length ? { failed } : {}) };
+}
+
+/** The week's location read with nobody signed in (agent-run "places", the monitor key; docs/AUTONOMY.md item 113): the
+ *  apps asked for, only those an owner connected and is still an owner of (access.ts mayReadUnattended), as the team read.
+ *  An app a member connected waits for them to open the app. */
+async function placesWeekRead(ws: string, sources: unknown): Promise<Response> {
+  const want = Array.isArray(sources) ? PLACE_KINDS.filter((k) => sources.includes(k)) : PLACE_KINDS;
+  const { data: members } = await admin.from("workspace_members").select("user_id, role").eq("workspace_id", ws);
+  const owners = ((members ?? []) as { user_id: string; role: string }[]).filter((m) => m.role === "owner").map((m) => m.user_id);
+  const rows = want.length ? (await listIntegrations(ws, want)).filter((r) => mayReadUnattended(r, owners)) : [];
+  if (!rows.length) return ok({ places: [], read: [], kinds: [], skipped: "No location app an owner connected." });
+  return ok(await readPlaces(ws, rows));
+}
 
 /** The company's own record in Xero: legal name, addresses, phone, tax and registration numbers. Read only. */
 const companyProfile: Action = async (c) => {
@@ -2201,6 +2218,8 @@ serve(async (req) => {
     if (body.action === "inbox_sweep") return await inboxSweep();
     // agent-run "team": the weekly read of who works, for the staff-credential lists (src/staffRoster.ts teamOnto)
     if (body.action === "team_read") return await teamRead(uuidParam(body.workspace_id, "workspace_id"));
+    // agent-run "places": the week's read of the locations in the apps an owner connected (src/placesOnConnect.ts placesWeek)
+    if (body.action === "places_week") return await placesWeekRead(uuidParam(body.workspace_id, "workspace_id"), body.sources);
     // the carry step: a paper an agency asks for, looked for in the drive an owner connected before the owner is asked
     if (body.action === "drive_find") return await driveFind(body);
     if (body.action === "drive_take") return await driveTake(body);

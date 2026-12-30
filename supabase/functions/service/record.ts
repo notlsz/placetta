@@ -2,12 +2,13 @@
 // it once (service_order_record, which files the team's task in the same step), and only the call that made it sends the
 // two emails. Shared by service/index.ts and stripe-webhook/index.ts, as ../visa/record.ts is for visas.
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
-import { type PaidService, paidEmails, serviceRef } from "./order.ts";
+import { dueOf } from "../../../src/services/sell.ts";
+import { type PaidService, paidEmails, serviceRef, serviceTask } from "./order.ts";
 
 type Rpc = { rpc(fn: string, args: Record<string, unknown>): PromiseLike<{ data: unknown; error: { message: string } | null }> };
 export async function recordService(db: Rpc, env: (k: string) => string | undefined, v: PaidService, f: typeof fetch = fetch): Promise<string | null> {
   const { data: got, error } = await db.rpc("service_order_record", { p_session: v.session, p_ref: serviceRef(), p_cents: v.cents, p_service: v.service.id, p_qty: v.qty,
-    p_email: v.email, p_lang: v.lang, p_due: v.service.deadline, p_title: `FDA renewal: ${v.qty} ${v.qty === 1 ? "facility" : "facilities"}, submit by Dec 31` });
+    p_email: v.email, p_lang: v.lang, p_due: dueOf(v.service), p_title: serviceTask(v) });
   if (error) throw new Error(`service_order_record: ${error.message}`);
   const r = got as { ref: string; created: boolean } | null;
   if (!r?.created) return r?.ref ?? null;

@@ -3,6 +3,7 @@
    whatever React draws next. The language stays "zh" everywhere in the app; only the script differs. */
 import { useState } from "react";
 import type { Lang } from "./i18n";
+import { siteFile } from "./siteFile";
 
 const KEY = "placetta-zh-script";
 export const hantOn = (): boolean => { try { return localStorage.getItem(KEY) === "hant"; } catch { return false; } };
@@ -12,7 +13,7 @@ const choose = (hant: boolean) => { try { localStorage.setItem(KEY, hant ? "hant
 export function loadHant() {
   if (typeof document === "undefined" || document.querySelector('script[data-hant]')) return;
   const s = document.createElement("script");
-  s.src = "/hant.js"; s.defer = true; s.dataset.hant = "1";
+  s.src = siteFile("/hant.js"); s.defer = true; s.dataset.hant = "1";
   document.head.appendChild(s);
 }
 

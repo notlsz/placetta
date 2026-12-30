@@ -13,8 +13,10 @@
     set(); new MutationObserver(set).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
   const meta = () => ({ page_url: location.href.slice(0, 500), referrer: document.referrer.slice(0, 500) || null, user_agent: navigator.userAgent.slice(0, 300) });
+  // the team hears of it the minute it's saved (supabase/functions/intent): it gets the saved row's id, and nothing else
+  const tell = id => { fetch(URL_.replace("rest/v1/plan_requests", "functions/v1/intent"), { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lead: id }) }).catch(() => { /* it's saved all the same */ }); };
   const send = async row => { const r = await fetch(URL_, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) });
-    if (!r.ok && r.status !== 409) throw new Error(String(r.status)); };
+    if (!r.ok && r.status !== 409) throw new Error(String(r.status)); if (r.ok) tell(row.client_id); };
   const langOf = f => (f.closest("article") || document.documentElement).lang || "en";
   const base = f => ({ client_id: uuid(), source: "partner", page_lang: langOf(f), industry: "partner", contact_method: "email", ...meta() });
   const wire = (f, row, done) => {
@@ -49,6 +51,15 @@
     chips.forEach(b => b.addEventListener("click", () => { inp.value = b.dataset.n; show(b.dataset.n); }));
     inp.addEventListener("input", () => show(inp.value));
   }
+  // the companies: a kind picked stands in its own colours, with one line on how it would partner
+  for (const g of document.querySelectorAll(".pt-kinds")) {
+    const chips = [...g.children], why = g.nextElementSibling, w = why.nextElementSibling;
+    g.addEventListener("click", e => { const b = e.target.closest("[data-kind]"); if (!b) return; const k = b.dataset.kind;
+      chips.forEach(c => c.setAttribute("aria-pressed", String(c === b))); why.textContent = b.dataset.say; w.classList.toggle("pick", !!k); for (const li of w.children) li.classList.toggle("on", !!k && li.dataset.k === k); });
+  }
+  /* near */
+for (const w of document.querySelectorAll("[data-cw]")) { const go = () => { for (const u of w.querySelectorAll("use[data-href]")) { u.setAttribute("href", u.dataset.href); u.removeAttribute("data-href"); } }; if (!("IntersectionObserver" in window)) { go(); continue; } new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); go(); } }, { rootMargin: "900px 0px" }).observe(w); }
+/* /near */
 })();
 /* a mistyped address is caught in its box (src/site/email-check.ts): asked for the first time someone steps into one */
 { const mail = e => { if (!e.target || e.target.type !== "email") return; document.removeEventListener("focusin", mail); const s = document.createElement("script"); s.src = "/email-check.js"; document.head.appendChild(s); };

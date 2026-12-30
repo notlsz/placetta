@@ -74,7 +74,8 @@ export function firstRunTests(ok: Ok) {
       // the day without its year matches both forms: Home drops the year for an opening under ten months away (Dec 4)
       ok(!f.opening || count(text(h), new RegExp(fmtDay(f.opening, lang).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) === 1, `${name} ${lang}: the opening date, once`);
       ok(count(h, PRIMARY) === 1, `${name} ${lang}: exactly one primary button`, count(h, PRIMARY));
-      ok(h.includes("hm-odelia") || h.includes("hm-now-b"), `${name} ${lang}: what Odelia is doing, one line`);
+      // the work itself (Dec 24, src/Desk.tsx): the first form being written on, and every form in the plan under it
+      ok(count(h, /data-app="/g) === ws.apps.length && /cloud-svg/.test(h) && /data-sheet="|class="dt"/.test(h), `${name} ${lang}: the first form on the desk, every form in the plan under it, and Odelia at them`, count(h, /data-app="/g));
       ok(!h.includes("hm-calm"), `${name} ${lang}: never "You're all set" on a plan with nothing filed`);
       ok(!/[·•]/.test(w) && !/(^|[^\d.,:$])0\d/.test(w), `${name} ${lang}: no dot separators, no leading zeros`);
       ok(!/saved|节省/i.test(w), `${name} ${lang}: no savings claimed`);

@@ -103,8 +103,8 @@
       "verified": true,
       "fee": null,
       "source": "https://dol.ny.gov/register-unemployment-insurance-0",
-      "quote": "You must complete an employer registration form for us to decide if you are liable under the New York State Unemployment Insurance Law.",
-      "read": "2026-10-21",
+      "quote": "Liable employers pay into the unemployment fund and must register with us (NYSDOL).",
+      "read": "2026-12-24",
       "match": "\\bny-dol-100\\b|unemployment insurance",
       "agencyMatch": "department of labor"
     },

@@ -146,7 +146,10 @@
 
   /* the plan in one press (2026-12-24): where and what this page is about go to the app, which shows the plan with no account
      and asks for whichever of the two the page doesn't know. The button led to a form here, then to a password. */
-  const hand = x => { if (WORLD) set("placetta-speak", WORLD); set("placetta-handoff", JSON.stringify(Object.assign({ v: 1, at: Date.now(), email: "", company: "", market: "", near: "", sell: "", plang: zh ? "zh" : "en" }, x))); };
+  // "Have Odelia file it", pressed beside this form as they filled it in (/plan?form=, src/site/plan.ts), comes back here: the request box has the name,
+  // the address and the email they typed, for them to send, and an account opened from it has the rest of their answers
+  let brought = null; try { const x = JSON.parse(sessionStorage.getItem("placetta-ask") || "null"); sessionStorage.removeItem("placetta-ask"); if (x && x.at > Date.now() - 36e5) brought = x; } catch (e) { /* they type it here */ }
+  const hand = x => { if (WORLD) set("placetta-speak", WORLD); set("placetta-handoff", JSON.stringify(Object.assign({ v: 1, at: Date.now(), email: "", company: "", market: "", near: "", sell: "", plang: zh ? "zh" : "en" }, brought && brought.forms ? { forms: brought.forms } : {}, x))); };
   document.addEventListener("click", e => { const a = e.target.closest("a[data-plan]"); if (a) hand({ market: a.dataset.plan, near: a.dataset.plan, sell: a.dataset.sell }); });
 
   /* the conversion */
@@ -172,8 +175,10 @@
     fetch(SUPA + "/functions/v1/intent", { method: "POST", keepalive: true, headers: { "content-type": "application/json" },
       body: JSON.stringify(Object.assign({ lead: row.client_id }, s ? { s, sig: "plan_request_submitted", path: location.pathname, email: row.email } : {})) }).catch(() => {});
   };
-  // a renewal date that has passed since the page was built comes off it
-  document.querySelectorAll("[data-due]").forEach(x => { const t = new Date(), p = n => String(n).padStart(2, "0"); if (x.dataset.due < t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate())) x.remove(); });
+  // a renewal date that has passed since the page was built comes off it, and what follows it takes its place that day
+  { const t = new Date(), p = n => String(n).padStart(2, "0"), today = t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate());
+    document.querySelectorAll("[data-due]").forEach(x => { if (x.dataset.due < today) x.remove(); });
+    document.querySelectorAll("[data-from]").forEach(x => { if (x.dataset.from <= today) x.hidden = false; }); }
   // a guide to one business in one city (/guides/los-angeles/milk-tea-shop.html): someone who has read what it takes can
   // have it done from here, without the form. The pay page opens on this store (site/start.js). The guides in the other
   // languages are published in them, so the line is only on the ones this file has words for
@@ -186,6 +191,7 @@
   });
   document.querySelectorAll("form[data-lead]").forEach(form => {
     let started = false, seen = "";
+    if (brought) { for (const k of ["company", "address", "email"]) { const e = form.elements[k]; if (e && !e.value && brought[k]) e.value = String(brought[k]).slice(0, e.maxLength > 0 ? e.maxLength : 200); } started = true; track("lead_brought"); }
     form.addEventListener("input", () => { if (!started) { started = true; track("lead_form_start"); } }, { once: false });
     form.addEventListener("submit", e => {
       e.preventDefault();

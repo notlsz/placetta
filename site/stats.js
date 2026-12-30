@@ -1,5 +1,5 @@
 /* The stats page's numbers (site/stats.html), from public.public_outcomes() in
-   supabase/migrations/20261105091400_outcomes.sql. The server returns a number only once 20 or more real filings are
+   supabase/migrations/20261224200000_first_time_yes.sql. The server returns a number only once 20 or more real filings are
    behind it, and a comparison only where Placetta's side is measured and the other side has a public source. This
    page checks both again before it prints anything: until then each line keeps "We publish this once we have 20
    filings." No ratio is ever typed here; it is the baseline divided by the measured number.
@@ -41,6 +41,8 @@
     var min = Math.max(MIN, num(d.min_n) || 0);
     var out = { metrics: {}, comparisons: [] };
     var m;
+    m = measured(d.first_time_pct, min); out.metrics.first_time_pct = m && m.v >= 0 && m.v <= 100 ? fmt(m.v, 0) + "%" + (zh ? "（" + m.n + " 份已有结果的申请）" : " (" + m.n + " decided)") : null;
+    m = measured(d.fda_renewals, min); out.metrics.fda_renewals = m ? fmt(m.v, 0) + (zh ? " 处设施" : " facilities") : null;
     m = measured(d.licenses_approved, min); out.metrics.licenses_approved = m ? fmt(m.v, 0) + (zh ? "（" + m.n + " 份申请）" : " (" + m.n + " filings)") : null;
     m = measured(d.median_days, min); out.metrics.median_days = m ? (zh ? fmt(m.v) + " 天（" + m.n + " 份申请）" : fmt(m.v) + " days (" + m.n + " filings)") : null;
     m = measured(d.human_free_pct, min); out.metrics.human_free_pct = m && m.v >= 0 && m.v <= 100 ? fmt(m.v, 0) + "%" + (zh ? "（" + m.n + " 份申请）" : " (" + m.n + " filings)") : null;

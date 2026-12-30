@@ -75,6 +75,7 @@ export type PreviewPlan = {
   facts: PlanFact[];                     // what an official page says differs for those kinds here, each quoted and current
   withheld: string[];                    // facts for this place and kind whose quote isn't current: not stated (fail closed)
   have: Have;                            // what the business does, for the lifecycle's triggers (src/forms/lifecycle.ts)
+  yearly: string[];                      // the yearly taxes and reports a business like this files here, by form (California's $800 LLC tax): not steps to open
   also: AlsoRow[];                       // beyond the permits: conditional filings, labels, workplace rules, what an agency decides (src/plan/also.ts)
 };
 /** A fact about this kind of business here, as the plan states it: only with a current quote from its official page. */
@@ -178,7 +179,8 @@ const cityOf = (where: string) => { const c = usPlace(where).city; if (c) return
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
 const addDays = (iso: string, n: number) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const BUFFER = 7;            // a week to gather documents and fix what the agency bounces, as in src/plan.ts
-const AFTER_OPENING = 88;    // library order from which forms are yearly taxes and reports, not steps to open
+export const AFTER_OPENING = 88;    // library order from which forms are yearly taxes and reports, not steps to open
+const YEARLY_TO = 90;        // and up to here they are due every year from every business like it; past it, labels and rules
 const FEE_SET = B("Set by the agency's fee schedule. Odelia confirms it before you pay.", "按机构收费标准计算，付款前 Odelia 会确认。");
 const FEE_PUB = B("The agency's published fee. Odelia confirms it before you pay.", "机构公布的费用，付款前 Odelia 会确认。");
 const NO_TIME = B("The agency doesn't publish a processing time. Placetta tracks it from the day it's filed.", "机构未公布办理时间。快哉从提交之日起跟踪。");
@@ -736,7 +738,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // the intake's answers win over what the words suggest
     ...(o.upholstered !== undefined && FURNITURE.test(what) ? { upholstered: o.upholstered } : {}), ...(o.children !== undefined ? { children: o.children } : {}),
     ...(o.antimicrobial !== undefined && sellsCleaning(what) ? { antimicrobial: o.antimicrobial } : {}) };
-  const forms = formsFor({ segment, where, needs }).filter(f => f.order < AFTER_OPENING);
+  const every = formsFor({ segment, where, needs }), forms = every.filter(f => f.order < AFTER_OPENING);
   const rows: { a: Application; f: OfficialForm | null; order: number }[] = forms.map(f => ({ a: fromForm(f, today), f, order: f.order }));
   const roles = () => new Set(rows.flatMap(r => rolesAll(r.f, r.a)));
   const city = cityOf(where);
@@ -773,7 +775,9 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     const healthKnown = !!cityBoard || (!!named && permitter?.who !== "varies");
     const healthLevel: Level = cityBoard || up.ownHealth || !county ? "city" : "county";
     const healthAsk = permitter?.who === "varies" && code === "TX" ? B(`${health.en} (or the Texas Department of State Health Services where neither permits food places)`, `${health.zh}（两者都不发证时为德州州卫生服务部）`) : health;
-    const local = info.local && !up.unincorporated;
+    // (New York City by a borough's or a neighbourhood's name too: until 2026-12-25 a shop in the Bronx, Jamaica or Elmhurst
+    // had the city's own steps and two rows saying its city's weren't known)
+    const local = (info.local || places.includes("NYC")) && !up.unincorporated;
     // the state layer: sales tax, then the employer account. The state's tax agency is named, but with no quote from its
     // page on record the row abstains (src/plan/ask.ts) and names that agency as who to ask
     // a business that sells only a service: California issues its seller's permit only to those who sell or lease goods
@@ -1258,7 +1262,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     apps, deadlines, projectedOpen, segment, food, country, places, local: info.local,
     fromRegistry: rows.filter(r => r.f).length, generic: rows.filter(r => !r.f).length, layers, abstained: apps.filter(a => a.abstain).length, conflicts,
     fees: apps.reduce((s, a) => s + a.fees.reduce((t, f) => t + f.amount, 0), 0), varies: apps.filter(a => a.fees.some(f => f.tbd)).length,
-    kinds, facts, withheld, have, also,
+    kinds, facts, withheld, have, also, yearly: every.filter(f => f.order >= AFTER_OPENING && f.order < YEARLY_TO && !!f.renews).map(f => f.id),
   };
 }
 

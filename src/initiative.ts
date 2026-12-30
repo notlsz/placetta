@@ -1,6 +1,8 @@
 import { fmtDay } from "./time";
 import { B, type Bi } from "./bi";
 import { renewalInHand } from "./renewal";
+import { heldBy } from "./closedHold";
+import { reminderAbout } from "./reminderAbout";
 import type { Application, CheckItem, MemoryBook, Workspace } from "./model";
 import { agencyEmail } from "./security/registry";
 import { personContact, staffDue } from "./staffClock";
@@ -184,6 +186,8 @@ export function morning(w: Workspace, today: string, o: { contacts: Contact[]; c
       // owner hears only about one that's late or a person Odelia can't reach. Without a hire date or a proved clock the
       // row is handled as below.
       const clock = staffDue(c, today);
+      // its store's app says it closed (src/closedHold.ts): nobody is reminded and nothing is late until the owner answers
+      if (clock && heldBy(w.stores, { app: a.id })) continue;
       if (clock) { staffMove(a, c.id, c.label.en, clock, key, c.reach); continue; }
       const holder = holderOf(c.label);
       if (holder === "odelia") continue;
@@ -217,7 +221,9 @@ export function morning(w: Workspace, today: string, o: { contacts: Contact[]; c
     if (d.kind !== "renewal") continue;
     const days = dayNum(d.date) - t0;
     if (days > PREP_FROM || days < PREP_TO) continue;
+    if (!d.app && reminderAbout(d.title, w.stores, w.business).person) continue;   // a person's own certificate: theirs to renew
     if (renewalInHand(w.apps, d.app, d.date)) continue;   // filed or approved already: nothing to get ahead of
+    if (heldBy(w.stores, { app: d.app })) continue;        // its store's app says it closed: held until the owner answers
     const app = d.app ? w.apps.find(x => x.id === d.app) : undefined;
     const name = app?.name ?? d.title;
     moves.push({ kind: "renewal", key: `prep:${d.id}:${d.date}`, deadline: d.id, ...(app ? { app: app.id } : {}), name, date: d.date, days, title: B(`Getting ahead of the ${lowerFirst(name.en)} renewal (${fmtDay(d.date, "en", true)}, ${days} days)`, `提前准备${name.zh}续期（${fmtDay(d.date, "zh", true)}，还有 ${days} 天）`) });

@@ -26,7 +26,7 @@
   --line: rgba(20, 20, 19, .09);
   --ink: #141413;
   --ink2: #5E5D59;
-  --ink3: #8A8982;
+  --ink3: #6F6E68;   /* 4.6 to 1 or better on every ground it stands on (it was 3.2: a store's name under its license, 2026-12-27) */
   --ink-hover: #30302E;
   --e: 20, 20, 19;
   --sky-wash: #EEF1F4;
@@ -39,8 +39,9 @@
 
 /* 1. the ground: flat paper, no wash; whatever fades into the page fades into paper */
 :root:not([data-theme="dark"]) .content.wash { background: var(--bg); }
-.dockbar::before, .content.wash ~ .dockbar::before { background: linear-gradient(rgba(250, 249, 245, 0), var(--bg) 50%); }
-:root[data-theme="dark"] .dockbar::before { background: linear-gradient(rgba(14, 17, 22, 0), var(--bg) 50%); }
+/* whole by the bar's own top edge (102 of its 150 px up), so what scrolls behind it never shows as slivers along it */
+.dockbar::before, .content.wash ~ .dockbar::before { background: linear-gradient(rgba(250, 249, 245, 0), var(--bg) 28%); }
+:root[data-theme="dark"] .dockbar::before { background: linear-gradient(rgba(14, 17, 22, 0), var(--bg) 28%); }
 
 /* 2. the serif: a page's title, the one step, the calm line, the large numbers */
 html:not([lang^="zh"]) :is(.ph h1, .page.home > .dtn h2, .hm-calm h2, .set h1, .settings h1, .wm-card h3) {
@@ -673,7 +674,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .fin-c .bar.hot i { background: #C8735A; } .fin-c .bar.sage i { background: #6FA383; } .fin-c .bar.amber i { background: #C9A04F; }
 .fin-bud { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 8px; color: var(--ink); }
 .fin-bud em { font-style: normal; font-size: 11.5px; color: var(--ink3); font-variant-numeric: tabular-nums; }
-.fin-bud em.hot { color: #B05B3B; } .fin-bud em.amber { color: #9A7428; }
+.fin-bud em.hot { color: #B05B3B; } .fin-bud em.amber { color: #8A6620; }
 .fin-bud .bar { grid-column: 1 / -1; }
 .fin-donut { position: relative; align-self: center; width: 104px; height: 104px; }
 .fin-donut svg { transform: rotate(-90deg); }

@@ -6,6 +6,7 @@
 import { CITIES, placeGuess, placeTypos, worldPlaces } from "../src/forms/world";
 import { readFileSync } from "node:fs";
 import { codeAbroad, countyStates, gazetteerLoaded, isSubdivision, loadGazetteer, nameKeys, placeKey, placesNamed, regionsNamed } from "../src/geo/gazetteer";
+import { warmSlips } from "../src/geo/typos";
 import { stateOf } from "../src/plan/preview";
 import { countryOf } from "../src/visas/index";
 import { placeOfAddress } from "../src/forms/addressCheck";
@@ -36,7 +37,13 @@ const ROWS: [string, string, Want?][] = [
   ["Shreveport LA", "US", { state: "LA" }], ["Metairie LA", "US", { state: "LA" }], ["Baton Rouge LA 70801", "US", { state: "LA" }], ["Bakery in Lafayette LA", "US", { state: "LA" }],
   ["Bakery in Columbus GA", "US", { state: "GA" }], ["Boise ID", "US", { state: "ID" }], ["Bakery in Plano TX", "US", { state: "TX" }],
   // a city abroad alone, or with its own division (2026-12-09: "Busan", "New Delhi" and 新北市 read as US addresses)
-  ["Busan", "KR"], ["New Delhi", "IN"], ["新北市", "TW"], ["Ulsan", "KR"], ["Nagpur", "IN"], ["Surat", "IN"], ["Changsha", "CN"], ["Hefei", "CN"], ["Saskatoon, Saskatchewan", "CA"], ["Riga", "US"], ["Malmo", "US"],
+  ["Busan", "KR"], ["New Delhi", "IN"], ["新北市", "TW"], ["Ulsan", "KR"], ["Nagpur", "IN"], ["Surat", "IN"], ["Changsha", "CN"], ["Hefei", "CN"], ["Saskatoon, Saskatchewan", "CA"], ["Riga", "LV"], ["Malmo", "SE"],
+  // a smaller place abroad named alone (until 2026-12-27 each was planned as the United States), as written there too
+  ["Rimini", "IT"], ["a guesthouse in Rimini", "IT"], ["Innsbruck", "AT"], ["Florianópolis", "BR"], ["Oaxaca", "MX"], ["Kumamoto", "JP"], ["Kanazawa", "JP"], ["Hoi An", "VN"], ["Cork", "IE"], ["Tromsø", "NO"], ["Bordeaux", "FR"], ["Ubud", "ID"],
+  ["Cairns", "AU"], ["Rotorua", "NZ"], ["Stellenbosch", "ZA"], ["Safed", "IL"], ["Nice", "FR"], ["Brisbane", "AU"], ["Cádiz", "ES"], ["Byron Bay", "AU"], ["Zermatt", "CH"], ["Ghent", "BE"], ["Galway", "IE"], ["Quebec City", "CA"], ["Mykonos", "GR"],
+  ["Queenstown", "NZ"], ["Provence", "FR"], ["Tulum", "MX"], ["Hakone", "JP"], ["Boracay", "PH"],
+  // and a US town of that name, said with its state or no smaller than the other, stays American
+  ["Cadiz, KY", "US"], ["Riga, NY", "US"], ["Nice, CA", "US"], ["Brisbane, CA", "US"], ["Ghent, NY", "US"], ["Galway, NY", "US"], ["Cadiz", "US"], ["Bath", "US"], ["Cornwall", "US"], ["Orange", "US"], ["Reading", "US"],
   ["Ibadan", "NG"], ["Arequipa, Peru", "PE"], ["Ecatepec de Morelos", "MX"], ["Chittagong", "BD"], ["Hai Phong", "VN"], ["Kumamoto, Kumamoto", "JP"], ["Sendai", "JP"],
   ["Bakery in Ulsan", "KR"], ["Tea shop in Hefei", "CN"], ["Restaurant in Nagpur", "IN"],
   ["Pune, Maharashtra", "IN"], ["Chennai, Tamil Nadu", "IN"], ["Shenzhen, Guangdong", "CN"], ["Wuhan, Hubei", "CN"], ["Kingston, Ontario", "CA"], ["Kitchener, Ontario", "CA"],
@@ -151,7 +158,12 @@ if (process.env.PLACETTA_NO_PLACES_DB !== "1") {
       const s = readStart(line);
       if (!s || s.state !== st || s.what !== what) bad.push(`readers(${line}): ${s ? `"${s.what}" in ${s.where}` : "nothing"}, want "${what}" in ${st}`);
     }
-  const TOWNS: [string, string, string][] = [["新泽西爱迪生开火锅店", "Edison, NJ", "火锅店"], ["在紐約市開奶茶店", "New York, NY", "奶茶店"], ["纽约市中心奶茶店", "New York, NY", "奶茶店"], ["在洛杉矶市开了一家咖啡店", "Los Angeles, CA", "咖啡店"],
+  const TOWNS: [string, string, string][] = [    // an American territory starts a plan (2026-12-26: none did), and a business named for one is where its address says; an address's
+    // ZIP is no part of the name ("Coffee shop 78701")
+    ["Restaurant in San Juan, Puerto Rico", "San Juan, Puerto Rico", "Restaurant"], ["Coffee shop, San Juan, PR 00901", "San Juan, Puerto Rico", "Coffee shop"], ["Nail salon in Guam", "Guam, Guam", "Nail salon"], ["Nail salon, Tamuning, Guam 96913", "Tamuning, Guam", "Nail salon"],
+    ["Restaurant in Saipan, Northern Mariana Islands", "Saipan, Northern Mariana Islands", "Restaurant"], ["波多黎各圣胡安开餐厅", "San Juan, Puerto Rico", "餐厅"], ["在关岛开奶茶店", "Guam, Guam", "奶茶店"], ["Guam Grill, Houston, TX", "Houston, TX", "Guam Grill"], ["波多黎各餐厅，纽约", "New York, NY", "波多黎各餐厅"],
+    ["Coffee shop, Austin, TX 78701", "Austin, TX", "Coffee shop"], ["Cafe 94107, San Francisco, CA", "San Francisco, CA", "Cafe 94107"],
+["新泽西爱迪生开火锅店", "Edison, NJ", "火锅店"], ["在紐約市開奶茶店", "New York, NY", "奶茶店"], ["纽约市中心奶茶店", "New York, NY", "奶茶店"], ["在洛杉矶市开了一家咖啡店", "Los Angeles, CA", "咖啡店"],
     ["纽约市场推广公司", "New York, NY", "市场推广公司"], ["澤西市奶茶店", "Jersey City, NJ", "奶茶店"], ["昆西小吃店，Houston, TX", "Houston, TX", "昆西小吃店"]];
   for (const [line, where, what] of TOWNS) { const s = readStart(line); if (s?.where !== where || s.what !== what) bad.push(`readers(${line}): ${s ? `"${s.what}" in ${s.where}` : "nothing"}, want "${what}" in ${where}`); }
   // another state's town of the same Chinese name, and a state's name that holds a town's, are not the list's town
@@ -184,6 +196,16 @@ if (process.env.PLACETTA_NO_PLACES_DB !== "1") {
     const file = JSON.parse(readFileSync("public/data/places-v2.json", "utf8")), t0 = performance.now();
     loadGazetteer(file); placesNamed("Houston"); regionsNamed("Texas"); placesNamed("Jersey City");
     if (performance.now() - t0 > 12) bad.push(`the places database took ${(performance.now() - t0).toFixed(0)} ms to take in and find three names, want under 12`);
+  }
+  // 2026-12-27: the index a slip is read against is built a piece at a time, the page having its turn between two; a slip that
+  // comes meanwhile isn't kept waiting for the rest, and the pieces read what the whole did
+  {
+    const again = () => { loadGazetteer(JSON.parse(readFileSync("public/data/places-v2.json", "utf8"))); };
+    let turns = 0; again(); await warmSlips(async () => { turns++; }, 0);
+    if (turns * 200 < nameKeys().length) bad.push(`readers(slip index): ${turns} turns for ${nameKeys().length} names, so a phone is held while it is built`);
+    for (const [slip, want] of SLIPS) { const got = placeTypos(`${slip} `).text.trim(); if (got !== want) bad.push(`readers(slip index in pieces, ${slip}): read as "${got}", want "${want}"`); }
+    turns = 0; again(); let read = ""; await warmSlips(async () => { if (!turns++) read = placeTypos("Toronot,  ON").text.replace(/\s+/g, " "); }, 0);
+    if (turns !== 1 || read !== "Toronto, ON") bad.push(`readers(a slip while the index is built): "${read}" after ${turns} turns, want "Toronto, ON" after 1`);
   }
   // and fast: a place read whole, slips and neighbourhoods included, in well under a millisecond on average
   const lines = WHERE.map(x => x[0].replace(/^.*?\bin\s+/, "")), w0 = performance.now();

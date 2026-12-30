@@ -181,7 +181,7 @@ export const DEST: Record<string, Dest> = {
     },
     signature: "wet",                                 // until the IRS e-signature list includes Form SS-4
     payment: "none",
-    checked: "2026-10-07",                            // page last reviewed 28-Apr-2026
+    checked: "2026-12-25",                            // and in the instructions for the form (Rev. December 2026), "Apply by fax", "Apply by mail"
     source: "https://www.irs.gov/filing/where-to-file-your-taxes-for-form-ss-4",
   },
 
@@ -1014,12 +1014,13 @@ export const DEST: Record<string, Dest> = {
     checked: "2026-10-18", source: "https://www.tax.virginia.gov/register-business-virginia",
   },
   "va-vec": {
-    // "Register a business online through iFile/iReg" (www.business.tax.virginia.gov), or "Mail a completed VEC FC-27 form
+    // "Register a business online through Employer Self Service (ESS)" (employerselfservice.vec.virginia.gov; until
+    // December 2026 the page said iFile/iReg, on the tax department's site), or "Mail a completed VEC FC-27 form
     // to: Virginia Employment Commission, Employer Accounts, P.O. Box 26441, Richmond, VA 23261-6441".
-    portal: "www.business.tax.virginia.gov", portalUrl: "https://www.business.tax.virginia.gov/",
+    portal: "employerselfservice.vec.virginia.gov", portalUrl: "https://employerselfservice.vec.virginia.gov/welcome",
     mail: { name: "Virginia Employment Commission", line1: "Employer Accounts", line2: "P.O. Box 26441", city: "Richmond", state: "VA", zip: "23261-6441" },
     signature: "wet", payment: "none", onBehalf: "unstated",
-    checked: "2026-10-18", source: "https://vec.virginia.gov/tax-filing-registration",
+    checked: "2026-12-24", source: "https://vec.virginia.gov/tax-filing-registration",
   },
   "arl-plan-review": {
     // "Submit your plans and the Food Service Plan Review Application using the Permit Arlington Customer Portal"
@@ -1175,6 +1176,21 @@ export const DEST: Record<string, Dest> = {
     checked: "2026-10-18", source: "https://www.columbus.gov/files/sharedassets/city/v/10/public-health/planreview-application.pdf",
     also: ["https://www.columbus.gov/Services/Food-Protection-Program"],
   },
+  // DeKalb County, Georgia. The packet (page 2): "All applications should be submitted to DeKalb County Environmental Health
+  // Office by email (preferred), mail or in-person"; "Application must be signed and notarized". The page: "Once the
+  // application is successfully processed, you will need to pay all applicable fees." One packet asks for both.
+  "dekalb-plan-review": {
+    email: "dekalb.eh@dph.ga.gov", mail: { name: "DeKalb Public Health, Division of Environmental Health", line1: "445 Winn Way, Suite 320", city: "Decatur", state: "GA", zip: "30030" },
+    signature: "wet", payment: "invoice", onBehalf: "unstated",
+    checked: "2026-12-26", source: "https://dekalbpublichealth.com/wp-content/uploads/2025/03/FS-FoodServiceApplication.pdf",
+    also: ["https://dekalbpublichealth.com/environmental-health/food-safety/opening-a-fixed-non-mobile-food-service-operation/"],
+  },
+  "dekalb-food-permit": {
+    email: "dekalb.eh@dph.ga.gov", mail: { name: "DeKalb Public Health, Division of Environmental Health", line1: "445 Winn Way, Suite 320", city: "Decatur", state: "GA", zip: "30030" },
+    signature: "wet", payment: "invoice", onBehalf: "unstated",
+    checked: "2026-12-26", source: "https://dekalbpublichealth.com/wp-content/uploads/2025/03/FS-FoodServiceApplication.pdf",
+    also: ["https://dekalbpublichealth.com/environmental-health/food-safety/opening-a-fixed-non-mobile-food-service-operation/"],
+  },
   "mc-food-handler": {
     owner: {
       why: "Each food employee takes the course themselves, the county's or an accredited one: the person in charge ensures they're trained under the \"Maricopa County Environmental Health Code, within 30 days of performing any Food Employee activity.\"",
@@ -1269,7 +1285,7 @@ export const DEST: Record<string, Dest> = {
   "ca-food-manager": {
     owner: {
       why: "An owner or employee passes a food protection manager exam from an accredited organization; the person keeps the certificate for the inspector.",
-      url: "http://publichealth.lacounty.gov/eh/business/certified-food-handler-manager.htm",
+      url: "https://admin.publichealth.lacounty.gov/eh/business/certified-food-handler-manager.htm",
     },
     signature: "none", payment: "in_person",
     checked: "2026-10-17", source: "https://emd.saccounty.gov/EH/Documents/CERTIFIED%20FOOD%20MGR%2008%2005%2015.pdf",
@@ -1838,16 +1854,16 @@ export const DEST: Record<string, Dest> = {
   "ga-dol": {
     // "You must complete an Application for GDOL Tax Account or Status Change (DOL-1A) form and return it to the Georgia
     // Department of Labor, Suite 850, 148 Andrew Young International Blvd., Atlanta, GA. 30303-1751." The forms page
-    // now publishes it as "Application for GDOL Tax Account or Status Change - DOL 1N" (Employer Status Report, R-3/13),
+    // now publishes it as "Application for GDOL Tax Account or Status Change - DOL 1N" (Employer Status Report, R-10-25),
     // which "must be signed by owner, partner or principal officer" and asks for a Social Security number that Placetta
     // never writes: the signer adds it by hand. The form itself (page 2) says "RETURN ORIGINAL WITHIN TEN (10) DAYS TO:
-    // Georgia Department of Labor, P O Box 740234, Atlanta, GA 30374-0234 OR FAX TO: Adjudication Section 404-232-3285";
-    // the mail address here is the FAQ's, the newer of the two.
+    // Georgia Department of Labor P.O. Box 740234 Atlanta, GA 30374-0234 OR FAX TO: Adjudication Section 404-232-3285";
+    // it's the form's own address here, printed on the October 2025 revision, newer than the FAQ's.
     fax: { us: "+14042323285" },
-    mail: { name: "Georgia Department of Labor", line1: "148 Andrew Young International Blvd NE", line2: "Suite 850", city: "Atlanta", state: "GA", zip: "30303-1751" },
+    mail: { name: "Georgia Department of Labor", line1: "P.O. Box 740234", city: "Atlanta", state: "GA", zip: "30374-0234" },
     signature: "wet", payment: "none", onBehalf: "unstated",
-    checked: "2026-10-24", source: "https://dol.georgia.gov/faqs-employers/employers-faqs-unemployment-insurance",
-    also: ["https://dol.georgia.gov/documents", "https://dol.georgia.gov/document/unemployment-tax/application-gdol-tax-account-or-status-change-dol-1n/download"],
+    checked: "2026-12-26", source: "https://dol.georgia.gov/document/unemployment-tax/application-gdol-tax-account-or-status-change-dol-1n/download",
+    also: ["https://dol.georgia.gov/documents", "https://dol.georgia.gov/faqs-employers/employers-faqs-unemployment-insurance"],
   },
   "cc-business-license": {
     // Step five of "A Step-By-Step Guide to Apply for a General Business License": "OPTION 1: APPLY ONLINE Apply online at

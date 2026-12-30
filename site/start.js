@@ -13,6 +13,7 @@
   const WORDS = {
     en: {
       "h": "Your {k}, open in {c}.",
+      "hb": "{b}, open in {c}.",
       "lead": "{n} filings with {a} agencies. Odelia does them in order, and files only when you say yes.",
       "part": "The first {n} filings, with {a} agencies. Odelia finds the rest for your address, and files only when you say yes.",
       "title": "{k}, {c}",
@@ -32,6 +33,7 @@
     },
     zh: {
       "h": "把{k}开到{c}。",
+      "hb": "把{b}开到{c}。",
       "lead": "{a} 个机构，{n} 项申请。Odelia 按顺序办理，您点头后才提交。",
       "part": "先列出 {a} 个机构的 {n} 项申请。其余的由 Odelia 按您的地址查清，您点头后才提交。",
       "title": "{c}{k}",
@@ -65,7 +67,9 @@
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1), num = n => n.toLocaleString("en-US");
   const put = (s, o) => Object.keys(o).reduce((x, k) => x.split("{" + k + "}").join(o[k]), s);
   const cfgs = roots.map(r => JSON.parse(r.dataset.cfg)), MAX = cfgs[0].max;
-  const S = { kind: "", city: "", typed: "", stores: 1, interval: "year", agreed: false, asked: false, all: false, busy: false, back: false };
+  /** What they called their store on their plan (the app keeps it beside the line): the page they pay on is that store's. */
+  const NAMED = String((kept(HAND, 3) || {}).company || "").replace(/\s+/g, " ").trim().slice(0, 40);
+  const S = { kind: "", city: "", typed: "", stores: 1, interval: (roots[0].querySelector("input[name=interval]:checked") || { value: "month" }).value, agreed: false, asked: false, all: false, busy: false, back: false };
   const here = () => roots.find(r => r.offsetParent !== null) || roots[0];
   const usdOf = (l, n) => (l ? num(n) + " 美元" : "$" + num(n));
 
@@ -104,20 +108,29 @@
       k.disabled = c.disabled = false;
     });
   }
-  const plan = city => plans[city] || (plans[city] = fetch("/guides/plan/" + city + ".json").then(r => (r.ok ? r.json() : null)).then(j => (j && j.g ? (plans[city].got = j) : null)).catch(() => { delete plans[city]; return null; }));
+  /* an American city has a file of its own; elsewhere a country's cities share one, named last on the city's row of the
+     index: r is its rows, and a city's f says which of them are its own */
+  const cities = fetch("/guides/plan/index.json").then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const plan = city => plans[city] || (plans[city] = cities.then(i => { const c = i && i.cities && i.cities.find(x => x[0] === city), at = c && c[9];
+    return fetch("/guides/plan/" + (at || city) + ".json").then(r => (r.ok ? r.json() : null)).then(j => { const own = j && at ? j.c[city] : j; return own && at ? { ...own, f: own.f.map(n => j.r[n]) } : own; });
+  }).then(j => (j && j.g ? (plans[city].got = j) : null)).catch(() => { delete plans[city]; return null; }));
 
   /* ---- drawing: the words change in place, so nothing a person is touching is redrawn under them */
   const text = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
   const first = roots.map(r => ({ h: r.querySelector("[data-h]").textContent, lead: r.querySelector("[data-lead]").textContent, title: r.querySelector("[data-title]").textContent }));
+  /* a link that names a store ("coffee shop in Seattle", or its two slugs) has the headline right before the lists have
+     arrived, so nothing under it moves when they do. The words are the link's, so they're letters only, and once the lists
+     are here only a business and a city they hold are ever shown */
+  const told = () => { const m = S.kind && S.city ? [0, S.kind.replace(/-/g, " "), S.city.replace(/-/g, " ")] : /^([a-z][a-z '&-]{2,38}) in ([a-z][a-z .'-]{1,38})$/i.exec(S.typed); return !idx && m ? { k: m[1].toLowerCase(), c: m[2].replace(/(^|[ -])([a-z])/g, (x, a, b) => a + b.toUpperCase()) } : null; };
   function draw() {
     const c = cityOf(), k = kindOf(), got = c && plans[S.city] && plans[S.city].got, kd = got && k && got.g[S.kind];
     roots.forEach((r, i) => {
       const l = +r.dataset.l, W = WORDS[l ? "zh" : "en"], C = cfgs[i][S.interval], $ = s => r.querySelector(s), name = k && ((CALL[S.kind] || [])[l] || k[1 + l]);
       const ks = $("[data-kind]"), cs = $("[data-city]"); ks.value = S.kind; cs.value = S.city;
       ks.parentElement.classList.toggle("none", !S.kind); cs.parentElement.classList.toggle("none", !S.city);
-      text($("[data-h]"), c && k ? put(W.h, { k: name, c: c[1 + l] }) : first[i].h);
+      text($("[data-h]"), c && k ? (NAMED ? put(W.hb, { b: NAMED, c: c[1 + l] }) : put(W.h, { k: name, c: c[1 + l] })) : !l && told() ? put(W.h, told()) : first[i].h);
       text($("[data-lead]"), kd ? put(got.partial ? W.part : W.lead, { n: kd.f.length, a: kd.k }) : first[i].lead);
-      text($("[data-title]"), c && k ? put(W.title, { k: l ? name : cap(name), c: c[1 + l] }) : S.typed && !(c && k) ? S.typed : first[i].title);
+      text($("[data-title]"), c && k ? (NAMED || put(W.title, { k: l ? name : cap(name), c: c[1 + l] })) : S.typed && !(c && k) ? S.typed : first[i].title);
       list($("[data-list]"), $("[data-rows]"), kd, got, l, W);
       // the money: what's due, the terms the box agrees to, and the same amount on both buttons
       const due = "$" + num(C.unit * S.stores), go = $("[data-go]"), pay = put(go.dataset.t, { p: due });
@@ -127,12 +140,13 @@
       text($("[data-due]"), due); text($("[data-terms]"), put(C.terms[S.stores === 1 ? 0 : 1], { n: S.stores, u: num(C.unit * S.stores) }));
       const saves = $("[data-saves]"); text(saves, put(saves.dataset.saves, { p: num(cfgs[i].saves * S.stores) }));
       const plus = $("[data-plus]"); text(plus, S.stores >= cfgs[i].chain ? plus.dataset.every : plus.dataset.some);
+      const soon = $(".st-soon"); if (soon) soon.hidden = S.stores >= cfgs[i].chain || Date.now() >= Date.parse(soon.dataset.until);   // the next price: nothing to say once it is the price
       const tick = $("[data-tick]"), ask = S.asked && !S.agreed; tick.checked = S.agreed; tick.setAttribute("aria-invalid", String(ask));
       $("[data-agree]").classList.toggle("ask", ask); $("[data-ask]").hidden = !ask;
       if (!S.busy) text(go, pay);
       go.disabled = S.busy;
       const back = $("[data-back]"); back.hidden = !S.back; text(back, S.back ? W.back : "");
-      const free = $("[data-free]"); free.href = c && k ? "/app/" : l ? "/zh?start=plan" : "/?start=plan";
+      const free = $("[data-free]"); free.href = (l ? (document.documentElement.dataset.zhScript === "hant" ? "/zh-hant" : "/zh") : "") + "/plan" + (c && k ? "?kind=" + S.kind + "&city=" + S.city : "");
       const bar = r.parentElement.querySelector("[data-bar]");
       text(bar.querySelector("[data-bar-p]"), put(W.bar, { p: usdOf(l, C.month) })); text(bar.querySelector("[data-bar-s]"), S.interval === "month" ? W.barm : W.bary);
       const bg = bar.querySelector("[data-bar-go]"); text(bg, pay); bg.disabled = S.busy;
@@ -278,7 +292,7 @@
   if (paid && /^cs_(test|live)_[A-Za-z0-9]{8,200}$/.test(paid.id || "")) for (const r of roots) {   // paid already on this browser: the way in, never a second payment
     r.querySelector("[data-pay]").hidden = true; r.querySelector("[data-paid]").hidden = false; r.querySelector("[data-open]").href = "/app/?paid=" + encodeURIComponent(paid.id);
   }
-  if (was) Object.assign(S, { typed: String(was.typed || "").slice(0, 160), stores: Math.min(MAX, Math.max(1, Math.round(+was.stores) || 1)), interval: was.interval === "month" ? "month" : "year" });
+  if (was) Object.assign(S, { typed: String(was.typed || "").slice(0, 160), stores: Math.min(MAX, Math.max(1, Math.round(+was.stores) || 1)), interval: /^(year|month)$/.test(was.interval) ? was.interval : S.interval });
   if (/^\d{1,2}$/.test(q.get("stores") || "")) S.stores = Math.min(MAX, Math.max(1, +q.get("stores")));
   if (/^(year|month)$/.test(q.get("billing") || "")) S.interval = q.get("billing");
   S.back = q.has("back");
@@ -289,7 +303,7 @@
   Object.assign(S, asked.kind || asked.city ? asked : words || !was ? {} : { kind: slug(was.kind), city: slug(was.city) });
   if (S.city) plan(S.city).then(() => idx && draw());
   draw();
-  fetch("/guides/plan/index.json").then(r => (r.ok ? r.json() : null)).then(j => {
+  cities.then(j => {
     if (!j || !j.cities || !j.kinds) return;
     idx = j; choices();
     if (S.typed && !S.kind && !S.city) { Object.assign(S, named(S.typed)); if (!S.kind && was && was.sell && was.typed === S.typed) S.kind = named(was.sell).kind; }   // words with no slugs: the app's free plan, a link's "for"

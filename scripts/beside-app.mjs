@@ -19,9 +19,9 @@ const FETCHED = ["hant.js", "vendor", "locale.js", "i18n"];
 
 const sources = dir => readdirSync(dir).flatMap(f => { const p = join(dir, f); return statSync(p).isDirectory() ? sources(p) : /\.tsx?$/.test(f) ? [p] : []; });
 
-/** The root paths the app's own code gives a script at run time: `s.src = "/snow.js"`. */
+/** The root paths the app's own code gives a script at run time: `s.src = "/snow.js"`, or siteFile("/snow.js") (src/siteFile.ts). */
 export function addedByApp(root) {
-  return [...new Set(sources(join(root, "src")).flatMap(f => [...readFileSync(f, "utf8").matchAll(/\.src\s*=\s*["'`]\/([^"'`/?#]+)/g)].map(m => m[1])))];
+  return [...new Set(sources(join(root, "src")).flatMap(f => [...readFileSync(f, "utf8").matchAll(/\.src\s*=\s*(?:siteFile\(\s*)?["'`]\/([^"'`/?#]+)/g)].map(m => m[1])))];
 }
 
 /** The top-level names under site/ to serve beside the app: files and folders. */
@@ -30,7 +30,7 @@ export function besideApp(root) {
   const held = n => existsSync(join(root, "site", n));
   const asked = [...page.matchAll(/\b(?:src|href)="\/([^"/?#]+)/g)].map(m => m[1]);
   const first = [...new Set([...asked, ...addedByApp(root), ...FETCHED])].filter(held);
-  // what those scripts name in turn: "/img/snow/odelia.webp" asks for img
+  // what those scripts name in turn: "/img/snow/run-<mark>.webp" asks for img
   const inTurn = first.filter(n => n.endsWith(".js") && statSync(join(root, "site", n)).isFile())
     .flatMap(n => [...readFileSync(join(root, "site", n), "utf8").matchAll(/["'`]\/([A-Za-z0-9._-]+)\//g)].map(m => m[1]));
   return [...new Set([...first, ...inTurn])].filter(held);

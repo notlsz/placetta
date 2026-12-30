@@ -13,12 +13,10 @@ sit inside a shape, an SVG filter knocks them out so the wall's one-ink filter k
 | File | Brand | Source | SHA-256 of the source | How |
 | --- | --- | --- | --- | --- |
 | `/logos/brands/asml.svg` | ASML | https://www.asml.com/images/icons/asml-logo.svg (symbol #logo) | `8f0586bb792efce6e216d913fd8e9b8bf69f549d0c929555bf08b7b59c9ce44d` | brand site |
-| `/logos/brands/sap.svg` | SAP | https://www.sap.com/dam/application/shared/logos/sap-logo-svg.svg/sap-logo-svg.svg | `f1d179ede6a6293481f6276b8ea23bb4387a0f348750a6415cf7da089085bb18` | brand site |
-| `/logos/brands/mercado-libre.svg` | Mercado Libre | https://http2.mlstatic.com/frontend-assets/ml-web-navigation/ui-navigation/7.55.0/mercadolibre/logo_large_plus@2x.webp (mercadolibre.com.ar header) | `8820f3891576fb3216b768d8094a9a1164a46b260fb9d117310ed517700980a7` | brand site |
+| `/logos/brands/sap.svg` | SAP | https://www.sap.com/dam/application/shared/logos/sap-logo-svg.svg/sap-logo-svg.svg | `f1d179ede6a6293481f6276b8ea23bb4387a0f348750a6415cf7da089085bb18` | brand site; redrawn from it on 2026-12-26 with the white letters cut out of the shape instead of by a filter, its own gradient kept |
 | `/logos/brands/dole.png` | Dole | https://www.dole.com/themes/custom/circle_dot/src/img/logo@2x.webp (one ink derived: colour and solid dark are ink, white and the drop shadow are not) | `3fb4f13ee85ad44a92ad6af35d9b3934e4fb59eb38d17ca3cd811f366dbbd382` | brand site, derived |
 | `/logos/brands/itau-unibanco.svg` | Itaú Unibanco | https://www.itau.com.br/media/dam/m/59ca6000bfbf59d6/original/ITAU_LOGO_HEX_48X48.png (600 x 600) | `0fb00a532cc5a13996d70e221efb7e158157c7f202d62f9dc37ac1a0dda46eaf` | brand site |
 | `/logos/brands/ambev.svg` | Ambev | https://www.ambev.com.br/sites/g/files/wnfebl12286/files/styles/webp/public/2025-01/logo-grid2.png.webp?itok=7WEcJSVi (ambev.com.br's age gate; white, drawn dark by the wall) | `2a403ed250e4dfe160da0e352ef65289ab620032b9b8503020d875334c81fabd` | brand site |
-| `/logos/brands/vodafone.svg` | Vodafone | https://www.vodafone.com/~/media/Images/V/vodafone/corp/logo/logo-dark.svg (the site uses the speech mark alone) | `f56f3e3aff2d0f4161366b72ed7e83b1381fdaac07f65a31901e2c61a79bd655` | brand site |
 | `/logos/brands/bnp-paribas.svg` | BNP Paribas | https://cdn-group.bnpparibas.com/build/images/logo-bnp.svg | `ee5906a33a8cc2b8e11f95b29fe45ea9d19d7c8744012ec292d527abc2e62e1f` | brand site |
 | `/logos/brands/santander.svg` | Banco Santander | https://www.santander.com/content/dam/santander-com/images/Santander_Logo.svg (footer, white lockup) | `8049a2e59856f2c2d4680e725e82e25871dd55a0d5be0f39433c36e90cd1e641` | brand site |
 | `/logos/brands/credit-agricole.svg` | Crédit Agricole | https://www.credit-agricole.com/var/ca/storage/images/_aliases/logo/1406826-1542-eng-GB/5c28b6a096ba-home.png (credit-agricole.com header; the white artwork is the ink, its green tab left out) | `1f167567ef20dffda8b9766fd5ee7ff54ffc7e8e3e5652ba2446adb7f12a441d` | brand site |
@@ -89,9 +87,7 @@ large size, and the screenshot is the source; the hash is of that capture.
 
 | File | Brand | Source | SHA-256 of the source | How |
 | --- | --- | --- | --- | --- |
-| `/logos/brands/openai-word.png` | OpenAI | https://openai.com/ (header wordmark, inline SVG) | `6f351a02d1a0808b07ba16ba40bce0c7f65a1818b8a4330261aa21cb9aa30747` | brand site, one ink |
 | `/logos/brands/cognition.png` | Cognition | https://cognition.ai/ (header logo, inline SVG) | `4701469048f75898287fe2ff46cb339db3efbb9892fd554fa77a584c7abc0901` | brand site, one ink |
-| `/logos/brands/harvey.png` | Harvey | https://www.harvey.ai/ (header wordmark, text in its Harvey serif font) | `a61a3995fb4592478c9ed6dc7fa3ec855623bd6c4a57490f5442d1c772cf7619` | brand site, rendered from the header |
 | `/logos/brands/thinking-machines.png` | Thinking Machines Lab | https://thinkingmachines.ai/images/home.png | `910a8560f363d7051adf8d1a8c9c32212f973ac98b99161d5e4a7eb10f6b5fb6` | brand site, one ink |
 | `/logos/brands/discovery-loop.png` | Discovery Loop | https://www.discoveryloop.com/ (header: DISCOVERY in Jost and assets/infinity.svg) | `3e8873234ccd384c8a495278005445579b5666b9ff5ac923ff02a07e2f04747d` | brand site, rendered from the header |
 | `/logos/brands/mirendil.png` | Mirendil | https://mirendil.com/assets/logo-hero.png?v=3 | `eb525d7615012fbd22c42050fdcf47e28373cda1b1b5c2084275715062397173` | brand site, one ink |
@@ -263,7 +259,6 @@ Re-source these from the brand's own site when touched, and move each to the tab
 - `/logos/brands/air-china.png`
 - `/logos/brands/airbus.png`
 - `/logos/brands/airfrance.svg`
-- `/logos/brands/alibaba-word.png`
 - `/logos/brands/alo.svg`
 - `/logos/brands/anthropic-word.png`
 - `/logos/brands/apple.png`
@@ -312,7 +307,6 @@ Re-source these from the brand's own site when touched, and move each to the tab
 - `/logos/brands/estee-lauder.png`
 - `/logos/brands/evergrande.png`
 - `/logos/brands/exxonmobil.svg`
-- `/logos/brands/fedex.png`
 - `/logos/brands/fenty-beauty.png`
 - `/logos/brands/fox.svg`
 - `/logos/brands/foxconn.png`
@@ -328,7 +322,6 @@ Re-source these from the brand's own site when touched, and move each to the tab
 - `/logos/brands/iberdrola.svg`
 - `/logos/brands/icbc.png`
 - `/logos/brands/insta360.svg`
-- `/logos/brands/intel.svg`
 - `/logos/brands/johnson-johnson.png`
 - `/logos/brands/kering.png`
 - `/logos/brands/kindermorgan.svg`
@@ -369,7 +362,6 @@ Re-source these from the brand's own site when touched, and move each to the tab
 - `/logos/brands/sands.png`
 - `/logos/brands/sanofi.png`
 - `/logos/brands/sasa.png`
-- `/logos/brands/scale.svg`
 - `/logos/brands/schneider-word.png`
 - `/logos/brands/selfridges.png`
 - `/logos/brands/sempra.png`
@@ -380,7 +372,6 @@ Re-source these from the brand's own site when touched, and move each to the tab
 - `/logos/brands/singaporeairlines.svg`
 - `/logos/brands/sinopec.png`
 - `/logos/brands/sony.png`
-- `/logos/brands/spacex.svg`
 - `/logos/brands/stanley.png`
 - `/logos/brands/state-grid.png`
 - `/logos/brands/sunny-optical.png`
@@ -394,14 +385,11 @@ Re-source these from the brand's own site when touched, and move each to the tab
 - `/logos/brands/unitree.png`
 - `/logos/brands/universal-studios.png`
 - `/logos/brands/universal.svg`
-- `/logos/brands/ups.png`
 - `/logos/brands/vacheron-constantin.png`
 - `/logos/brands/vattenfall.png`
-- `/logos/brands/verizon.png`
 - `/logos/brands/vitasoy.png`
 - `/logos/brands/volkswagen-group.png`
 - `/logos/brands/volvo.svg`
-- `/logos/brands/walmart.png`
 - `/logos/brands/wanda.svg`
 - `/logos/brands/warnerbros-word.png`
 - `/logos/brands/watsons.png`
@@ -495,3 +483,112 @@ Government logos: the national emblem (国徽) and US federal seals are never on
 Not on the wall yet: Lao Gan Ma (laoganma.com.cn answered 403 to every request on 2026-12-06) and Wuqiong (its site answers with a verification page, which isn't worked around). Stanley, Hydro Flask and Juewei (绝味) were already on the wall.
 
 Not on the wall yet: AG1 (drinkag1.com answered 429 to an automated read on 2026-12-22, which isn't worked around, and Commons has no file found).
+
+## The sponsors' strip (2026-12-25)
+
+`scripts/sponsors/<name>.svg`, shown on every guide. Each is the brand's mark and its name as shapes, 24 units tall, the name's
+capitals 14 units tall in all three. Drawings from @lobehub/icons-static-svg 1.107.0 (MIT), which redraws the brands' own logos:
+`bytedance-color` + `bytedance-text` in the blue of `bytedance-brand-color` (#325AB4); `alibaba-text` beside the mark already here
+(#FF6A00); DeepSeek's file is unchanged. ByteDance's and Alibaba's names were live type until this day and ran out of the frame on an
+iPhone (docs/LESSONS.md).
+
+Windows opened to the whole of their ink on the same day: `brands/dji.svg` (it was cut top and bottom), `brands/ralph-lauren.svg`,
+`brands/accf.svg`. `npm run test:logos` holds every file to it.
+
+## The wall of companies (2026-12-26)
+
+`/logos/companies.svg` holds 78 marks, one `<symbol>` each, for the walls on /customers and /partners (the founder that day: "Add to customers
+page Walmart, bytedance, meituan ... Also add to partners page"). `scripts/seo/companies.mjs` is the list; `npm run test:seo` fails a mark
+without a row here, a row without a mark, and a place on a wall without either. The page says "Built for companies like these": nothing on
+file says any of them is a customer or a partner, and the walls that do say so are others.
+
+The rule above (the brand's own current site first) could not be met for most: the machine this was made on reaches package registries and
+GitHub, and nothing else. So each comes from a collection kept up to date, by its version, or from a repository of the company's own, and was
+looked at beside the others for being the newest (Walmart's heavier word, Verizon's without its check, HPE's three letters, the one in TOTVS's own docs). A company
+that sends its own file replaces its row. How each became one ink: `scripts/art/logos/`.
+
+The home page's wall has two more files: `/logos/brands/spacexsi.svg`, the same SpaceXSI wordmark by itself ("SPACEX" is all it says: the kit's
+black file, SHA-256 `e2789764a71064f057b699d95e639376df041e8dc99986291ced523b1ea248b1`), and SAP's, recorded above. SpaceXSI's brand rules
+(spacexsi.com/legal/brand-guidelines, read 2026-12-26) ask that the files be used as they are and never in a way that suggests SpaceXSI endorses
+the site or misstates the relationship; the wall's words say only what we are built for.
+
+| Symbol | Company | Source | SHA-256 of the source | How |
+| --- | --- | --- | --- | --- |
+| `walmart` | Walmart | @thesvg/icons 4.1.11 walmart | `513b36a5cbb7d24e2c621e53a76b85b18fe9674dacba09cd22a50757e693ced3` | as is |
+| `google` | Google (Alphabet) | /logos/brands/google-word.svg | `a33a47a20c0ec6b0c13af43ae681bf73023e4a35f792cb055700e94d467f236d` | as is |
+| `microsoft` | Microsoft | /logos/brands/microsoft.svg | `34ec1619e4a62515d67c5240fe5762ef5a1838fe67d2fb1fb0b001099cebf1db` | as is |
+| `nvidia` | NVIDIA | pheralb/svgl nvidia-wordmark-light | `bdf5f3ae72bcfda892a686c03b7932985c694e9a9828643c980601bbc9e53cb4` | as is |
+| `amazon` | Amazon | /logos/brands/amazon-word.svg | `3e499eed099aec3b9c24c4e6eb8d076b2414cf43fd7f293b199eccd40e06162f` | as is |
+| `meta` | Meta | @thesvg/icons 4.1.11 meta/wordmark | `a8ab10e7bb41b92b7ac9ed9b785bb892a21d0d5a44be581e80007d8c11d439a6` | as is |
+| `openai` | OpenAI | pheralb/svgl openai_wordmark_light | `b88314de4d1d4be19df6c160100fb9b7ec204d9a9a9b29457b1452abce47f30d` | as is |
+| `anthropic` | Anthropic | pheralb/svgl anthropic_black_wordmark | `8881186cd4eeca6259631d6f0c96733049b9f9c597da283908cadc51f04a5005` | as is |
+| `bytedance` | ByteDance 字节跳动 | @lobehub/icons-static-svg 1.107.0 bytedance-brand | `6b7890571ffdc6d7e3d09a8f9ba9dd3e5191a66a317a9317911ab18561b4a6de` | as is |
+| `cisco` | Cisco | simple-icons 16.41.0 cisco | `005c240c62355768860ad0bb19820033bc840ee390192c7139f8777d78291391` | as is |
+| `alibaba` | Alibaba | @lobehub/icons-static-svg 1.107.0 alibaba + @lobehub/icons-static-svg 1.107.0 alibaba-text | `9ecd942970e4616933c9e1c014f58ad31ea4c1775efefc4f41b55ea166f443ee / 7da16b8d80636ae41064a5902078a996522a943259fcaa97bf93b220f5ade8ff` | mark and name set side by side |
+| `americanexpress` | American Express | simple-icons 16.41.0 americanexpress | `ff353acb8288d8466d45f757dd02106fbf464362a663160edd3f8d3f2347e0f4` | white cut out |
+| `spacexsi` | SpaceX and SpaceXSI | SpaceXSI's brand kit (spacexsi.com/brand), wordmark, black, as don-linux/spacexsi-villahermosa carries it | `e2789764a71064f057b699d95e639376df041e8dc99986291ced523b1ea248b1` | as is |
+| `target` | Target | simple-icons 16.41.0 target | `4085202ff6b3e3de8752f93bbc7677f37d7a3e8e868b60dda6a89e120a4f9948` | as is |
+| `oracle` | Oracle | @thesvg/icons 4.1.11 oracle | `9df094765c7193710c94c818f65bd076be708a3b2cebd6756b877397f2eb8cd0` | as is |
+| `tencent` | Tencent | @lobehub/icons-static-svg 1.107.0 tencent-text | `499184e5394e13c093d7a06a2887694cf0d70952fc6f67a9a9482c2330f112af` | as is |
+| `homedepot` | The Home Depot | @thesvg/icons 4.1.11 home-depot | `d26a16b1874ef0c94e3e4127a8fd2b1663e47c57b98ef936e87c4d92f495f133` | white cut out |
+| `att` | AT&T | detain/svg-logos at-t-logo-2016 | `f79cc55bcfc3b77c18061bf660ad80015db6b02c371e1a0e2b80a17b12e51c6b` | as is |
+| `ibm` | IBM | gilbarbara/logos ibm | `4ab790217bc213342bca473358087bf2cdc8a102f529bbfcbb533a8857360dc2` | as is |
+| `jd` | JD.com | cncf/landscape hosted_logos/jd.com.svg, where members give their own | `25deeda4e636722b1904002714f6ec2ad35e2792913e60a16d7dec1fd9a4904e` | the name alone: the dog beside it is a painting |
+| `hp` | HP | simple-icons 16.41.0 hp | `29c08a63cdea89850876a3840d93096b4125151dbba17a27926a08f9f3b0f788` | as is |
+| `verizon` | Verizon | saadgb/saadportfolio/assets/img/logos/verizon-logo.svg | `47d166acae271aaf5f4ffd2fec462268b589b10a942c42d1a102564fbd38cf89` | as is |
+| `databricks` | Databricks | gilbarbara/logos databricks | `ff4c901b33c07f8a1f551965b05b527646b72a4223e488515fec8550f68d3a99` | as is |
+| `siemens` | Siemens | radzenhq/radzen-blazor/src/logos/siemens.svg | `0aa60db65110f414575ba5cabcbd470c0b67bf5b3324cd056948ef3c4e1c361c` | as is |
+| `fedex` | FedEx | simple-icons 16.41.0 fedex | `237e19475a22b0b9aea796c68d553097b30c4fefa951166fddbe829e806d26ee` | as is |
+| `meituan` | Meituan 美团 | simple-icons 16.41.0 meituan | `851a1b8c8c050a609766cc7b64d3fd233b5838cecf638cecf30113f9e846817a` | as is |
+| `mistral` | Mistral AI | @lobehub/icons-static-svg 1.107.0 mistral + @lobehub/icons-static-svg 1.107.0 mistral-text | `a06cfa54e7deff7f7544175b006b7f8a03fbc5624c44f7d553a44d07ea96e629 / 062ae336243badd51ca21763b30b722092cd265b7eefcb39df6b8641d883d60c` | mark and name set side by side |
+| `telekom` | Deutsche Telekom | simple-icons 16.41.0 deutschetelekom | `02b09a7d3fee5623e033d87590a448a5c6d4bd65573d176a60db26648670884e` | as is |
+| `intel` | Intel | simple-icons 16.41.0 intel | `25d0d4387af0999eb5dc79b165ecfd7b972ff43047406da533f3207ac92c0a57` | as is |
+| `capitalone` | Capital One | @thesvg/icons 4.1.11 capital-one | `11561d385ef400af6ccc8ba3457a3183e9bc23f15233707ac20e33c89e5fcf2a` | as is |
+| `ups` | UPS | simple-icons 16.41.0 ups | `175f7a34692e0539d3d52bc4ab69f8461ba68e2cab434345fb2516c6d094b1db` | as is |
+| `perplexity` | Perplexity | pheralb/svgl perplexity_wordmark_light | `692b36e80a85c8255d828247f7e03051a60ef32800aeb2ef1f78890830ee03ab` | as is |
+| `sap` | SAP | sap.com/dam/application/shared/logos/sap-logo-svg.svg, SAP's own header file | `f1d179ede6a6293481f6276b8ea23bb4387a0f348750a6415cf7da089085bb18` | white cut out |
+| `cursor` | Cursor (Anysphere) | gilbarbara/logos cursor | `5d56c7772882a352070b93e1d0811a1942635e9811fde71a318fc4fb51e93379` | as is |
+| `lowes` | Lowe's | @thesvg/icons 4.1.11 lowes | `84f4c4ab6e3ed3abe64150d4a693d8fc20df7a5614c7599caa7d853b79f47e31` | white cut out |
+| `pingan` | Ping An 中国平安 | detain/svg-logos ping-an-2 | `0a473c1875b299dd0b54a8acf910bd27eeb0a741f804714c32f5c252c599a58b` | both names; the line of business under them, since changed, left out |
+| `salesforce` | Salesforce | gilbarbara/logos salesforce | `64146dd7e51386eb07349e2003496ef5be920683a64a4e41d63c91684a107d3f` | white cut out |
+| `cohere` | Cohere | gilbarbara/logos cohere | `d2151a182c335955a096269bf7d154ea6ec0d27da234947962b20190dfec0b6e` | as is |
+| `vodafone` | Vodafone | simple-icons 16.41.0 vodafone (vodafone.com shows the speech mark alone) | `34f76381fbc56f72a21eec2f838650b206a1e8a8e669859e932b103f126ae2da` | as is |
+| `huggingface` | Hugging Face | @lobehub/icons-static-svg 1.107.0 huggingface + @lobehub/icons-static-svg 1.107.0 huggingface-text | `de7f2c60f974b75b385116ef0dc6a9fa62f2fd7bf58156b5623301a5436b91c4 / e29e296dfc795040fc567abf8893c7b0c5be1cc18055eab2691298b265211814` | mark and name set side by side |
+| `mercadolibre` | Mercado Libre | pheralb/svgl mercado-libre-wordmark | `9045dc1575d82ab15912142ea2e0189eb2b67821a7ae53b24d2169f12e118473` | white cut out |
+| `dell` | Dell Technologies | simple-icons 16.41.0 dell | `be787bc8a294cecf64f7197b36f3f095583b2274f13ab336e7dabfe582353c45` | as is |
+| `comcast` | Comcast | detain/svg-logos comcast | `a64c7d4325024d9d1370319794fffbc72f822fed266cf2a6372311bce5f40f84` | as is |
+| `palantir` | Palantir | detain/svg-logos palantir-technologies-logo | `efb159a116d94bb2d480a1fe6044024a5be8214361cfc56ea651a15c30260e1b` | as is |
+| `rakuten` | Rakuten | detain/svg-logos rakuten | `c613e65e3d9983d1ec38838c3a0a71655c71b53832a65dc2a632a33769bd6356` | as is |
+| `elevenlabs` | ElevenLabs | gilbarbara/logos elevenlabs | `925db021f46939e6bbe794bbc47d26b5f07fe6dacaf3dde3175d7daf059b231f` | as is |
+| `hpe` | Hewlett Packard Enterprise | homarr-labs/dashboard-icons/svg/hpe.svg | `18ceb6c9b927255ddad2e117eca135e7b28a6c0428f85765ce58474e47e88119` | as is |
+| `naver` | Naver | detain/svg-logos naver-2 | `aba49be098cd96cab20d790e234ea5e9ef95d40a14b48e8d976172a833f3fcfb` | as is |
+| `grab` | Grab | detain/svg-logos grab | `6afbf626c8f5456190214b357a2b706e9ed8147cc9b2851b0ccf24d3ed2e34e9` | as is |
+| `aws` | Amazon Web Services | @thesvg/icons 4.1.11 aws/mono | `678e59e19a70aecc94ed5085d115c24e634dbb4990a1a75a2bac64d5a363281b` | as is |
+| `telefonica` | Telefónica | detain/svg-logos telefonica-5 | `bbb8974f1ea8776003b1060357d7d379c3482de6c5fc18c5818411577012517f` | as is |
+| `scale` | Scale AI | scale.com's wordmark, the file recorded here before 2026-12-26 | `92d042b8bfad709243c2c0387102c07bef008dcf398e6072d1af05a8e2afdf77` | as is |
+| `dbs` | DBS | Honey-Universal-Digital-Private-Limited/honeystudyabroad/public/logos/dbs-bank.svg | `17db6c6208625a56acd0380b00747a5b6db8a79f2adbe272844f0cff6ba923c7` | white cut out |
+| `snowflake` | Snowflake | gilbarbara/logos snowflake | `ec9a922fe3abe4862f79acf519bae9a40b37cfe95f300808e483c7d231108700` | as is |
+| `singtel` | Singtel | detain/svg-logos singtel | `84f0664224ea5615cf32af4453377b23643e524dd9e92461366ac2a016d0c175` | as is |
+| `glean` | Glean | warith-harchaoui/does-ai-money-go-round-in-circles/data/logos/glean.svg | `7ad7fd129054cfe9e456a6042021f410fd298f1871441b259e0f7d3680b620fe` | as is |
+| `shopee` | Shopee (Sea Limited) | detain/svg-logos shopee-1 | `d287b3e2075c36ffce8443031397584468070326895bb903197dd0e85beff37c` | white cut out |
+| `servicenow` | ServiceNow | flanksource/flanksource-icons/svg/servicenow-logo.svg | `933d759a5dcd436b102807f1ddbf2aa90ce8404f17b772220675580a28d5913d` | as is |
+| `claro` | Claro (América Móvil) | detain/svg-logos claro | `f82ab06f90149eafb295d2b89f4934690c1d588e9a93771bbf7cc36806d1561b` | white cut out |
+| `sierra` | Sierra | mhacks/mhacks-live/public/images/companies/sierra.svg | `d268e84bb63b1de48b37727da89381ce4e72ac0ea5f2bd17b08d9492d86a28c9` | as is |
+| `ocbc` | OCBC | akhmdrdlo/myaccountant public/logos/ocbc.svg | `a936027aab9aa82c1b8cf825092449988c893c3d74022254f5f8e92ad3e09595` | as is |
+| `atlassian` | Atlassian | ApoorvSaxena/lozad.js/brands/atlassian.svg | `33396120dc029677cc929fd61e5b43b6d00a0b97257c374499389b5e592899b5` | as is |
+| `telkom` | Telkom Indonesia | riezaf51/next-portofolio/public/company_logos/telkom-indonesia.svg | `3d35bc0ad9fd009d21b4220c55b76ef815cf639aa0f12b2b82618d701d4ef56a` | white cut out |
+| `harvey` | Harvey | harvey.ai's header wordmark, the picture recorded here on 2026-12-07 | `b84752c032cdb0f9f813c4678011c3d5a5a9f5ad1e1054eb258dcd92c52bfa34` | drawn round the picture's edge at 3x |
+| `takealot` | Takealot | FelixTellmann/flext/src/assets/tech-logos/takealot.svg | `6bd1e9ab72e71103aa790d95d285ede16896a8edb912649b93fa56cf40476cca` | white cut out |
+| `xero` | Xero | simple-icons 16.41.0 xero | `dd5e32b56b284d6cb642d0de47247793bd0714f095bbbd5a21491c0c578fbac8` | white cut out |
+| `telstra` | Telstra | @thesvg/icons 4.1.11 telstra | `788d85143e52a529f97df1c540184804ded26c0e645fbe8a395d7f82d6580e75` | the lit side at half ink |
+| `runway` | Runway | gilbarbara/logos runway | `252bf7a3fef3e310eee362040e6cf8ff08a8ee471cd22874d81cb89a959d66b4` | as is |
+| `paystack` | Paystack | detain/svg-logos paystack-2 | `e06ecc86ac9a88bef2844c0c39658d8aa87c4c3858868835b21fcfe29966fb10` | as is |
+| `zoho` | Zoho | simple-icons 16.41.0 zoho | `6571537c1ebb1c0cbea06d94c403d7e4e0685499c963996b559485d5aa013b9b` | as is |
+| `mtn` | MTN Group | detain/svg-logos mtn-3 | `b26be6425e286305a45330f1b98053632e3ab2109c01bce58c94fd64f23a07fb` | as is |
+| `totvs` | TOTVS | totvs/totvstec-doc, TOTVS's own repository, static/img/totvs/totvs-logo.svg | `3e095490dbcdad0eef70adb9e28118b99b2caad6fe84688a66f1d2eba6d31d35` | as is |
+| `prosus` | Prosus | @thesvg/icons 4.1.11 prosus/wordmark | `94dcfd1fbc84d7997ccfae0705018f7290b48d3ad38ca68dc012c351947dc153` | as is |
+| `freshworks` | Freshworks | samsolit-india/maa-dump/front-end/assets/5f16ec24d8bd7908a5d24625/5f46bc42a86b540f5cf78af8_freshworks-logo.svg | `359beac13a464d94d203ed263a526d851d8ceda7d43604f460b56300129c9c10` | as is |
+| `vodacom` | Vodacom | VeriGate-Org/verigate/verigate-public-website/public/logos/vodacom.svg | `d39c9bac75a73803c03dd53f1f6f6e1eab663115efd47d396e848e4c8d60a5a8` | as is |
+| `flutterwave` | Flutterwave | detain/svg-logos flutterwave-2 | `c6159be1b8507eec011c50676500d5f92ddf6bc7222c44c3301f77f2f5e78282` | as is |
+| `naspers` | Naspers | monopolies/monopolies.net/logos/naspers/naspers.svg | `87b059618dc0bd85e7ba7fbfde969e8c87a1f1e74a5c2a83839f6338ba6049d5` | as is |
+| `americamovil` | América Móvil | detain/svg-logos america-movil.svg | `e46e47366c0bf0c88539805a5109846021d8fd77ea7667774e5704f2b9ca0374` | drawn round its edge: the file is 380 slices of a gradient |

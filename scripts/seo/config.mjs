@@ -46,6 +46,8 @@ export const GA4_ID = process.env.GA4_MEASUREMENT_ID || "";
 /* Microsoft Clarity (asked for 2026-12-19): heatmaps and session recordings, and AI-assistant referrals. Empty writes
    nothing. Paste the project ID (Clarity: Settings, Overview, the ten-character ID) here or in CLARITY_PROJECT_ID. It
    records sessions, so the privacy policy names it in the same push, and its "masking" setting stays on Strict. */
+/* Before this is turned on: the home page's sign holds a visitor's own name and logo, and the page's word is that they stay on
+   their machine. `data-clarity-mask` is on it (#sgN); watch one recording and see neither, or leave Clarity off that page. */
 export const CLARITY_ID = process.env.CLARITY_PROJECT_ID || "";
 /* Three more site analytics, each off until its ID is set (asked for 2026-12-19). Each sets the privacy policy's terms
    apart, so the policy names it in the same push. Baidu Tongji and Yandex Metrica set cookies; Ahrefs Web Analytics doesn't.

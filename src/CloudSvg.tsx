@@ -64,7 +64,9 @@ const SANTA_INK = { santa: ["#97344A", "#6B1A2B", "#46101C"], "santa-green": ["#
 const isSanta = (w?: Wear): w is "santa" | "santa-green" => w === "santa" || w === "santa-green";
 
 export type CloudProps = {
-  size: number; busy?: boolean; wear?: Wear; open?: boolean; still?: boolean; shut?: boolean;
+  size: number; busy?: boolean; wear?: Wear; open?: boolean; shut?: boolean;
+  /** thinks in place while busy; not busy, a picture of her (the menu's) that holds as still as the pictures beside it */
+  still?: boolean;
   /** a Christmas hat worn with the step's outfit (glasses or a bow tie), in the holidays */
   hat?: "santa" | "santa-green";
   /** works at a prop: stays put with a small quick bob instead of hopping */
@@ -90,7 +92,7 @@ export function CloudSvg({ size, busy, wear, hat, still, shut, focus, done, look
   const u = (n: number | string) => `url(#${id}${n})`;
   // lines stay at least about 0.9px wide however small the cloud (1.1px for the simplified small face)
   const tiny = size < 30, small = size < 40, px = 100 / size, line = (w: number) => Math.max(w, (tiny ? 1.1 : 0.9) * px);
-  const mode = done ? "done" : busy && still ? "calm" : busy && focus ? "focus" : busy ? "hop" : wait === "you" ? "ask" : wait === "agency" ? "away" : "idle";
+  const mode = done ? "done" : busy && still ? "calm" : busy && focus ? "focus" : busy ? "hop" : wait === "you" ? "ask" : wait === "agency" ? "away" : still ? "held" : "idle";
   const outfit = useSwap(wear);
   const festive = !!hat || isSanta(wear) || isSanta(outfit.prev);
   // the big open smile while hopping, as the canvas does; the small one while idle, thinking or at a prop

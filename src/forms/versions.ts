@@ -8,6 +8,7 @@ import { addressProblems } from "./addressCheck";
 import { appPdf, fillable, fillForm, pdfFile, linesOf, type Filled, type LoadPdf } from "./fill";
 import { readBack, type ReadBack, type ReadIssue } from "./readback";
 import { formById } from "./registry";
+import { bookingHeldBy, bookingHeldWords } from "../closedHold";
 import { preflight } from "../smart";
 
 /* ------------------------------------------------------------------ *
@@ -165,6 +166,8 @@ export type FormsCtx = {
   each?(one: FormsOut): void;
   /** No more forms here: the run was stopped, or another instance fills the rest. */
   stop?(): boolean;
+  /** Waited for before each form, when nobody is waiting for this pass (src/quiet.ts). */
+  pause?(): Promise<void>;
 };
 export type FormsOut = { notes: FilledNote[]; cards: string[]; withdrawn: string[] };
 
@@ -180,8 +183,9 @@ export async function refreshForms(c: FormsCtx): Promise<FormsOut> {
   const out: FormsOut = { notes: [], cards: [], withdrawn: [] };
   for (const id of c.ids ?? c.get().apps.map(a => a.id)) {
     if (c.stop?.()) break;
-    const a = c.get().apps.find(x => x.id === id);
+    let a = c.get().apps.find(x => x.id === id);
     if (!a || !needsForm(a)) continue;
+    if (c.pause) { await c.pause(); if (c.stop?.()) break; a = c.get().apps.find(x => x.id === id); if (!a || !needsForm(a)) continue; }
     let made: FilledCopy | null;
     try { made = await fillAndRead(a, c.load ?? appPdf, c.cache); }
     catch { continue; }   // the agency's PDF didn't load here: the app fills it the next time it's open
@@ -218,6 +222,9 @@ export async function refreshForms(c: FormsCtx): Promise<FormsOut> {
 export function fileable(w: Workspace, ap: Approval): { ok: true; version?: FormVersion } | { ok: false; why: Bi; estimates?: number } {
   if (ap.kind !== "file" || !ap.app) return { ok: true };
   if (ap.withdrawn) return { ok: false, why: CHANGED_SINCE };
+  // an inspection booking for a store its app says closed waits on the owner's Still open (src/closedHold.ts, item 148)
+  const held = bookingHeldBy(w.stores, w.bookings, ap.app);
+  if (held) return { ok: false, why: bookingHeldWords(held) };
   const a = w.apps.find(x => x.id === ap.app);
   if (!a) return { ok: true };
   const h = answersHash(a);
@@ -283,3 +290,5 @@ export async function highlighted(pdf: Uint8Array, formId: string, answers: Reco
 
 /** At most one fill per application every few seconds while the person types (the app's watcher waits this long). */
 export const TYPING_MS = 3000;
+/** The first pass after a workspace opens. */
+export const FIRST_FILL_MS = 5000;

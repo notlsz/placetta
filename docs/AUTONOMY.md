@@ -376,57 +376,74 @@ item in a row on one axis, one focus per screen).
     application belongs to, and the store of a deadline's application (src/autonomy.ts callStores), for every kind of
     action, so it stops that store's filings, fills and deadlines and nobody else's. It only ever stops more.
     Remainder: item 127.)
-104. A neighborhood the address doesn't spell, and other languages: "Tribeca phone" for "88 Mott St, New York, NY 10013"
-    needs a ZIP to neighborhood table the library doesn't hold (hoods.ts lists names, not ZIPs), and "teléfono de Queens"
-    or "Queens 전화" isn't read as a phone at all (factContactWhat reads English and Chinese). Add the words for phone and
-    hours in the languages Placetta speaks (site/locale.js), and a neighborhood only where a public ZIP list says it.
-105. The rest of a store's bot's tools: check_stores, store_checks, where_we_stand and the other reads whose store_id is
-    optional read every store when none is given, so a store's bot sees the other stores' gaps and may report them as its
-    own. In a store's job, read its store when none is given, and leave the main Odelia's reads as they are.
-106. Which store an update_store with no store_id is, under Ask me first: in a store's job the tool takes the job's store
-    (item 92), but the Ask me first check reads a suite as a fix only when store_id is given or the business has one
-    store, so a store's bot adding a suite with no store_id among several stores changes it without the changes card. Give
-    the controls the job's store (ControlCtx), so the check reads the same store the tool will change.
-107. An address abroad written in its own script on one line: "东京都渋谷区道玄坂2-1-1" or "서울특별시 강남구 테헤란로 152" has
-    no commas, so farRead finds no city in it and it stays a fact with a hint to call update_store. Read the prefecture,
-    city and ward from the line's own order (zhFold, ZH_CITIES and the registry's city names), so a store there takes it too.
-108. The postal code and province on a confirmed move abroad: move_store writes street, city and country, so "1 Rue de
-    Rivoli, 75001 Paris, France" confirmed is stored without 75001, and a form that asks for the postal code is typed. Carry
-    the whole address the owner gave through the card (a zip or postal field on the change), as a US move keeps its ZIP.
-109. A legal name with another entity suffix: the line check's name rule compares nameKey, which drops LLC, Inc, Corp
-    and the rest, so "Moonleaf Tea Inc" on a form for "Moonleaf Tea LLC" passes with no warning, on the card and under
-    Autopilot. Agencies match it to the registration letter for letter: read the suffix as part of the name (a missing
-    one is still the same name; a different one is not), and let autoFixes write the registered form when only the
-    punctuation differs ("Moonleaf Tea, LLC").
-110. A warning answered once stays answered: an owner who keeps a legal name or a fee that differs on one card is asked
-    again on the next filing with the same line. Keep "kept" with the business's facts (lineAnswer, src/storeContact.ts,
-    is the pattern for addresses) so Autopilot reads the owner's answer instead of holding the next filing on it.
-111. The three premises lines still typed: Los Angeles County's fictitious business name statement ("Registrant Name, Name
-    of Business, Registrant Address; signed date and signature"), the State Liquor Authority's retail wine application
-    ("Premises Street Address, Name of Applicant, Trade Name (DBA), E-mail address") and South Coast AQMD's equipment
-    line ("... Contact Name, Title, Phone, Fax, E-Mail"). Each holds a person's name, title or email beside the
-    store's: read who the owner named as the contact (Context's owner and contact facts, coreFields' owner line) and
-    put that person's parts in only when Context has each one, so the line is whole or untouched, as item 96's are.
-112. The address a line asks for in parts: "city + zip" or "city/st/zip" beside the street is written whole today
-    (the store's one address string). Where the line's own order splits street and city, write them as it asks, and
-    hold any line whose parts the store's address can't be read into (an address abroad, no ZIP on file).
-113. The week's location read with nobody in the app: item 97's read runs when someone opens Placetta, so a business
-    whose owner doesn't open it for a month learns of a new location only then. Run it from the monitor with the team
-    read (monitor team.ts teamDue, routine_runs "places"), through an integrations action that reads only an account an
-    owner connected (access.ts mayReadUnattended), saved with saveOnto as agent-run's team does, and the Update quiet.
-114. A location's phone or hours changed in the app after the first read: the weekly read (item 97) now sees it, and
-    placeFills fills only what's empty, so a changed number waits on the store's page. Where the store's value came from
-    that same app (phoneFrom/hoursFrom) and no person typed it, follow the app as contactSet does, with the line in the
-    timeline, so a number the owner changed in Square isn't a question on Placetta too.
-115. No renewal for a store its app says closed: a store marked closed (Store.closedApp) still has its renewals started
-    60 to 90 days out (monitor, renewals). Hold a renewal's start while the mark waits on the owner's answer, with the
-    reason on the Deadline ("Square says this location closed"), so Odelia never prepares or files for a shop that's gone;
-    Still open lets it start the same day.
-116. Closed in Clover and Toast: Clover's merchant and Toast's restaurant have no closed field read today. Read each one's
-    own docs that day for a field that says a place closed for good (never a day's hours), and feed it to the same
-    `closed` list (supabase/functions/integrations/places.ts).
-117. The closed mark with nobody in the app: item 113's unattended weekly read should carry `closed` through closedOnto as
-    the app's own load does, so a store closed in Square is marked even when nobody opens Placetta that week.
+104. A neighborhood the address doesn't spell: "Tribeca phone" for "88 Mott St, New York, NY 10013" needs a ZIP to
+    neighborhood table the library doesn't hold (hoods.ts lists names, not ZIPs); add one only where a public ZIP list
+    says it. (Other languages done 2026-12-24 21:00 UTC: "Teléfono de Queens", "Queens 매장 전화번호", "Öffnungszeiten San
+    Jose", "Queensの電話" and the phone and hours words of the languages site/locale.js lists name the store's phone or
+    hours and whose they are, src/contactWords.ts; a mobile, a fax, an owner's, a landlord's or staff's in them is no store's.)
+105. (Done 2026-12-25 01:00 UTC: in a store's job, check_stores, store_checks, check_progress, where_we_stand,
+    value_report, answer_questionnaire and city_records with no store named read the job's store alone and say so
+    (only_store, scope), src/live.ts readSid and ownRead; store_id given still reads that store, and the main Odelia's
+    reads still read every store. Remainder, now item 128.)
+106. (Done 2026-12-25 05:00 UTC: a store's bot's update_store, remember with a label that says nobody's, and city or
+    county prepare_application with no store named carry the job's store into the controls (ControlCtx.store, pinStore in
+    src/autonomy.ts), so Never and Always allow rules, Ask me first's suite check and the changes card read the store the
+    tool changes, and a held call approved later with no job running changes that store.)
+107. (Done 2026-12-25 13:00 UTC for Japan and China: a one-line address in its own script, "東京都渋谷区道玄坂2-1-1",
+    "〒150-0043 東京都…", "上海市浦东新区世纪大道100号", is cut where its place words end (src/geo/eastLine.ts) and read by
+    farRead, so the store there takes it as typed, a floor added is a fix, another street a move card with its street in
+    the line's order, and 日本 before the line counts as the country written. Korean lines are cut too, but South Korea and
+    Taiwan are not countries update_store moves a store to (COUNTRIES), so they change nothing until they are; Kyoto
+    (京都府京都市…) and Kanagawa (神奈川県横浜市…) are cut but farPlace reads neither prefecture or city yet, now item 132.)
+108. (Done 2026-12-25 21:00 UTC: a move abroad carries the whole address the card shows (move_store's line), so
+    "1 Rue de Rivoli, 75001 Paris, France" confirmed is the store's and its open forms' address with 75001, a province
+    ("ON M5H 2N2") and a 〒 code kept; through update_store a street that already names its city takes only the country.
+    Remainder, now item 133: a postal code written before a letter, as Argentina's "C1043".)
+109. (Done 2026-12-26 01:00 UTC: the line check reads a legal name's ending as its kind (nameSuffix, sameLegalName in
+    src/smart.ts), so "Moonleaf Tea Inc" or "Moonleaf Tea Corporation" on a form for "Moonleaf Tea LLC" is warned ("Ends in
+    another entity type than the legal name on file") and Autopilot holds it for the owner's Use or Keep; "L.L.C.",
+    "Limited Liability Company" and a name with no ending are the same name, and autoFixes writes the registered form when
+    only dots, commas, case or spacing differ (sameLetters). Remainder, now item 134.)
+110. (Done 2026-12-26 05:00 UTC: the owner's own approval of a card with a legal name or fee warning keeps that answer
+    with the business (Workspace.kept, src/keptLines.ts keepAnswered), so the next card with the same name over the same
+    legal name, or the same fee for the same form over the same published fee, asks nothing and Autopilot doesn't hold on
+    it; another name, a new legal name on file or a new published fee asks again. Remainder, now items 135 and 136.)
+111. (Done 2026-12-26 21:00 UTC: the State Liquor Authority's applicant line is written whole from Stores and Context,
+    read by the SLA's own instructions (src/forms/lineReads.ts, five sentences re-read as `line-read:` proofs): the premises
+    with its county, the company or corporate name for an LLC, LP or corporation, the DBA on file and the business email,
+    or nothing. A sole proprietor's or partnership's name stays a person's, now item 137. Settled on 2026-12-26 (09:00
+    run): Los Angeles County's fictitious business name line ends "signed date and signature" and South Coast AQMD's two
+    lines ask for a Fax, so neither can be whole from the record; they stay a person's.)
+112. (Done 2026-12-27 09:00 UTC: a line that names the address's parts ("Location Address, City, State, Zip",
+    "Facility address, unit, city, ZIP", "Address of Establishment; Suite; Zip Code", "street address, city + zip,
+    phone") is checked against them (src/addressAsked.ts addressAs, premisesLine.ts): the record's whole address, with
+    the county (countyAt) or the country it names added in its own mark, or held where the address can't give a part
+    (abroad, no ZIP, a county the city and ZIP don't settle), from Stores, at signup (prefill.ts), on Use this and on a
+    move (storeContact.ts addressCarry, which takes the old address off such a line). A box that names fewer parts
+    still takes them all, as the forms' own pages show; a line that takes a province or a postal code takes an address
+    abroad as it is. Remainder: items 140 and 141.)
+113. (Done 2026-12-27 13:00 UTC with item 117: on the workspace's weekday, with nobody in the app, the monitor reads each
+    location app an owner connected (supabase/functions/monitor/places.ts placesWeekDue, routine_runs "places",
+    agent-run "places", integrations places_week through mayReadUnattended), and what it found goes on as the app's own
+    load puts it (src/placesOnConnect.ts placesWeek): an empty phone or hours filled, a new location waiting on Stores, a
+    store the app marks closed said on its page, with its timeline lines and one quiet Update ("places:"). Never under
+    Ask me first or Plan first. Remainder: item 142.)
+114. (Done 2026-12-27 17:00 UTC: a phone or hours the store holds from an app, which that app now says differently,
+    follows the app (src/placesFollow.ts, connectorFacts follows, status "follow"): the store, and each open line that
+    held the old value from Stores or that app, in the app's read, the chat's connected_locations and the week's read with
+    nobody in the app; one timeline line says what it was. A value someone typed, another app's, one the owner kept, two
+    values from one app, or a form waiting for approval or filed stays as it was. Remainder: items 144 and 145.)
+115. (Done 2026-12-27 21:00 UTC: while a store's app mark waits on the owner, its renewals are held, src/closedHold.ts:
+    the monitor starts no renewal job for the store's permits or for a reminder renewing one of its applications, the
+    61 to 90 day head start doesn't prepare one, and the renewal alerts, the runway and the store's page say why
+    ("Square says this location closed, so Odelia holds the renewal"), with the runway's Start it hidden. Still open
+    puts them back in play at once (Start it on the runway, or the monitor's next round). Remainder: item 146.)
+116. (Done 2026-12-30 01:00 UTC for Toast: general.archived, "Returns `true` if the restaurant has been archived from the
+    Toast platform", read that day on Toast's General schema, puts the restaurant in `closed`, unless a restaurant Toast
+    hasn't archived is at the same street (Toast's own page: "A common reason for archiving a restaurant is if the
+    restaurant was created in error"). Clover's merchant page, read that day, shows no such field: none is read.
+    Remainder, now item 151.)
+117. (Done 2026-12-27 13:00 UTC with item 113: the unattended read carries `closed` through closedOnto, in placesWeek.)
 118. (Done 2026-12-23 21:00 UTC: a floor plan review_documents reads, with several stores, puts its Seats on the store it
     names: the store whose application it was uploaded to, the store whose address is printed on it (addressFact's same
     place), or in a store's own job the job's store when it names no other; the count is audited as the plan's with its
@@ -464,6 +481,26 @@ item in a row on one axis, one focus per screen).
     address ("prepare the Flushing health permit") is for no store until the application is added to one, so "Never
     prepare anything for the Queens store" reads only the words. Read the call's address or city through addressFact's
     same-place rule, so the application the call would add to a store is held as that store's own are.
+128. (Done 2026-12-25 09:00 UTC: in a store's job, find_documents lists that store's documents first, the business's
+    next and the other stores' last, each marked (store, other_store); whose a document is comes from its application's
+    store or a name only that store has, its own or a place only its address is in (src/storeDocs.ts docStores).)
+129. A store's bot's other document reads: review_documents with none named reads every store's files, and
+    fill_document, read_records and send attach take any store's by name. In a store's job, review its own store's and
+    the business's files when none are named, and say when a file named is another store's (docStores) before it is
+    filled or sent as this store's.
+130. A document's store from what it says: docStores reads only the name, label and application; review_documents
+    already reads the premises address on a lease or certificate (business_facts Address). Tie the document to the store
+    whose address that is (addressFact's same-place rule), so "Scan 0042.pdf" with San Jose's address is San Jose's.
+131. An upload in a store's job is that store's: a file sent to a store's bot with no application lands in Documents
+    with no store. Tie it to the job's store (a store field on Doc, read first by docStores), so the next job finds it.
+132. Kyoto and Yokohama written in Japanese: farPlace reads 京都府, 京都市, 神奈川県 and 横浜市 as no place (京都 is left out
+    because 北京都 holds it; 横浜 is in ABROAD_CITIES but 横浜市, 神奈川県 isn't read), so "京都府京都市中京区…" and
+    "神奈川県横浜市西区…" cut by eastLine still change no store. Read a prefecture with its 府 or 県 and a city with its 市 as
+    places, in an address only (farRead), never in what finds a place in a sentence.
+133. Postal codes with a letter in front: "Av. Corrientes 1234, C1043 Buenos Aires, Argentina" is read as no city
+    (unPost in src/storeContact.ts takes digits first, Canada's and the UK's shapes), so the address waits as "other" and
+    the owner is asked. Read each country's own post office page that day for the shape (Correo Argentino's CPA, the
+    Netherlands' 1234 AB, Ireland's Eircode) before adding it, and only when the city then reads as farPlace's.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -617,10 +654,301 @@ item in a row on one axis, one focus per screen).
     a profile attribute read that day on Google's attributes list) needs a step that asks the company for its permit
     number, not one that files. Read the LAPD's page and Google's attribute name that day; word it as the owner's ask to
     the company, and only then add it.
-
+134. A record that only adds the ending: companyFacts (src/connectorFacts.ts) compares the connected app's legal name to
+    the entities on file with its own key, so "Moonleaf Tea" on file and QuickBooks' "Moonleaf Tea LLC" is a "check" the
+    owner answers. Read them with sameLegalName: the same words with one ending missing is a match, and the entity on
+    file takes the record's ending (with the quote), so the next form's name line is the registration letter for letter.
+135. Take a kept answer back: what an owner kept by approving (Workspace.kept) is in the audit trail, but nothing lists it or
+    lets it be asked again. Show the kept names and fees in Settings beside Autopilot's limits, each with "Ask again", so
+    the answer the owner gave once stays theirs to change without a support question.
+136. Kept by text and in a batch: an approval by text (src/textApprove.ts) or "Approve all" files the card but keeps
+    nothing, because the warnings weren't in front of the owner there. Put the name or fee warning in the text that asks
+    (and in the batch's list), and only then keep it, so an owner who answers from their phone isn't asked again either.
+137. The SLA's applicant line for a sole proprietor: the SLA's instructions say "Enter sole proprietor’s full name." Where
+    Context says the business is a sole proprietorship (the entity fact, never a guess from a name with no ending) and the
+    owner's full name is on file (a first and a last name), give that name as the applicant (src/forms/lineReads.ts
+    applicantFor), with the sentence added to the line's proofs. A partnership's partners stay a person's.
+138. A Context fact saved after the form was prepared: storeLines runs when prepare_application makes the form and when a
+    location app is read, so an SLA applicant line prepared before the business email or DBA was saved stays empty until a
+    person types it. Run the read lines (wholeLine) again for the open applications when save_fact saves a legal name,
+    DBA or email, as contactSet carries a phone to every open line.
+139. The rest of the SLA's line 1: the library maps line 1 as one line, while the SLA's own PDF has its own boxes for County,
+    Telephone Number of Premises, Mailing Address and Business Website (field names PG3-County and the rest). Map them as
+    their own lines in src/forms/lines.json, read against the PDF that day, so the store's phone and county fill
+    them as the other phone lines do.
+140. A store abroad on a line in parts: addressAs holds "City, State, Zip" for an address outside the US, since a
+    province isn't a state. Where a form's own country is the store's (a Canadian or a UK form, src/forms/world.ts),
+    read the province and the postal code with worldPlaces and write them in the line's parts, so the hold is only for a
+    US form and a store abroad.
+141. The county a city spans: "…, ZIP, county" is held where countyAt can't settle it from the city and ZIP (a city
+    split between counties with a ZIP not in ACROSS). Read the county from the connected app's own place record where
+    its docs say it keeps one (Google's administrative area), checked against the ZIP, so the line fills instead.
+142. A member's location app with nobody in the app: places_week reads only an account an owner connected and is still
+    an owner of (mayReadUnattended), so a Square a manager connected is read only when that manager opens Placetta.
+    Tell the owner once, in the week's quiet Update, which app waits on whom, or let an owner adopt the connection in
+    Settings, so no location app goes a month unread.
+143. Say a closed store in the morning notice: the unattended read marks a store its app says closed on the store's page
+    and in a quiet Update, but item 115's held renewal is the only thing that reaches the owner. Until it ships, put
+    "Square says <store> closed" among the morning's needs (src/notice.ts standingNotice) once, as a decision only they
+    can make.
+144. A followed number on a filed license: a phone or hours that followed its app (item 114) changes only open forms, so
+    a filed or approved license keeps the old one. Read, per form in the library, whether the agency asks to be told of
+    a new phone (its own sentence, with proof), and name that license on the store's page as needing an update, as
+    Use this names an address amendment (item 88).
+145. Hours past what a license allows: hours that follow Square or Google (item 114) can run past the hours a license
+    sets (a liquor license's or a sidewalk café's, where the library holds the limit with its sentence). Check the new
+    hours against each filed license's limit and hold the follow on the store's page with the reason, instead of
+    following, so the store's record never says it opens when it may not.
+146. A held renewal the owner never answers: a store marked closed whose permit then lapses stays held with no word
+    beyond the alert. When a held renewal is 14 days from its date, put the store's Still open or Remove it on the
+    Updates list once ("Square says Flushing closed; its sign permit expires in 14 days"), so the question is answered
+    before the date passes, never by Odelia alone.
+147. Done 2026-12-29 (staff clocks and inspections held for a store its app says closed; log).
+148. Done 2026-12-30 (an inspection booking for a store its app says closed is held in the chat and on its card; log).
+149. A held inspection deadline with no app: deadlineUpdates holds an inspection's reminder through its deadline's app;
+    one saved without an app (an older booking) still says the prep. Read the booking (insp-<booking>-<date>) for its
+    store, so every inspection of a closed store says why it waits.
+150. A store's staff on Remove it: when the owner removes a closed store, its staff list rows and their clocks stay on the
+    list. Offer, on the same tap, to close the rows of staff who worked only there, so nobody is reminded for a shop
+    that's gone.
+151. Clover's closed merchant: Clover's merchant reference page shows no field that says a merchant closed (read
+    2026-12-30). Read Clover's merchant object schema or its app-uninstall and merchant webhooks, on Clover's own pages,
+    for a sign a merchant is gone for good, and only then feed it to `closed` (integrations places.ts cloverPlaces).
+152. An app's two records at one address: Toast's archived copy beside a live restaurant at the same street says nothing
+    (item 116), but Square, Shopify and Google are read without that check, so an INACTIVE duplicate beside an ACTIVE
+    location at one street would mark the store closed. Apply the same same-street check in readPlaces for every app.
+153. A held renewal's card already up: a renewal prepared and put up for approval before the store's app marked it
+    closed can still be approved and filed. Read the mark in fileable (src/forms/versions.ts) for a renewal's
+    application as item 148 does for a booking, saying why it waits, while a form that closes or surrenders the license
+    still files.
+154. Still open said in the chat: "Flushing is still open" while a store is marked closed changes nothing until the owner
+    taps Still open on the store's page. Put the same Still open up as a one-tap card from the chat (closedAnswer), so
+    the owner answers where they already are.
 
 ## Log
 
+- 2026-12-30 05:00 UTC (Dec 30 12 am, Eastern), autonomy builder: an inspection booking for a store its app says closed
+  is held in the chat and on its card (item 148; the feedback query was not run, as no database read is open to this
+  run; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, with Flushing marked closed by Square and
+  waiting on the owner's Still open or Remove it, "book the inspection" in the chat made a booking request and put it up
+  for approval, "move the inspection" had the team or Odelia's email ask the agency for a new time, and a booking card
+  already up before the mark could still be approved and sent to the portal worker (in the tests' case: 1 booking
+  request, 1 approval card, 1 ask to the agency, 1 card that files). Now inspection_booking's book and reschedule, its
+  plan, request_filing_approval and fileable (the app's tap, a text's approve, Autopilot and Approve all) read the same
+  mark (src/closedHold.ts bookingHeldBy): nothing is made or sent, the old card is taken down in the chat and can't be
+  approved in the app, and each says why ("Square says this location closed, so Odelia holds the inspection's booking
+  and nothing goes to the agency") (0, 0, 0, 0 until the owner answers). The mock inspection still runs; Still open, or
+  a closed store that isn't this one, lets the card file. 9 new checks in npm run test:agent (they fail without it). Screen:
+  the approval sheet's alert line, at 375, 768 and 1280 with fit-check and --align on the sample with its stores marked
+  closed and its card made a booking's (0 offenders). Score 9.5: like Sierra and Lindy checking the system of record
+  before an action that reaches someone outside, the card itself refuses, not only the morning job; Harbor Compliance and
+  Gamut book what's asked. Next: items 149 to 154.
+- 2026-12-30 01:00 UTC (Dec 29 8 pm, Eastern), autonomy builder: a restaurant Toast archived is read as closed (item
+  116; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88, 99
+  and 104 still wait). Before, Toast's RestaurantInfo was read for its address, phone and hours only, so a restaurant
+  Toast archived stayed one of the business's places: a store there kept its renewals, inspections and staff reminders
+  going until the owner thought to remove it, and an untracked one could be offered as a store to add (1 needless store row
+  and every renewal card it brings). Now general.archived, read that day on Toast's General schema ("Returns `true` if
+  the restaurant has been archived from the Toast platform"), puts it in `closed` like Square's INACTIVE, so its store
+  gets Still open and Remove it on its page, and its renewals, staff clocks and inspections are held (items 115
+  and 147; 0 cards until the owner answers); an archived
+  copy beside a restaurant Toast still runs at the same street, the "created in error" case Toast's page names, says
+  nothing, and a missing field is never read as archived. Clover's merchant page shows no such field, so Clover is item
+  151. 1 new deno test in places_test.ts (fails without it). No screen changed. Score 9.5: Toast's own flag, read the
+  way Lindy and Sierra keep a record in step with its system of record, with the owner deciding; the other apps'
+  duplicates are item 152.
+- 2026-12-29 23:10 UTC (Dec 29 6 pm, Eastern), autonomy builder: a store its app says closed holds its staff clocks and
+  inspections too (item 147; the feedback query ran read-only and returned no open asks; items 1 to 5, 12, 16, 17, 76,
+  88, 99 and 104 still wait). Before, a store Square, Shopify or Google marked closed, still waiting on the owner's Still
+  open or Remove it, had its staff reminded of their food handler cards (and the owner told when one ran late or asked
+  for an email), the team given a task to phone in its inspection booking, the owner asked how a past inspection went,
+  and each inspection reminder offering a mock inspection (in the tests' cases: 1 reminder and 2 owner needs a staff
+  list, 1 team task and 1 ask a booking). Now the morning (src/initiative.ts), the monitor's inspection work
+  (monitor/inspections.ts) and its inspection reminders (deadlineUpdates) read the same mark (src/closedHold.ts): none
+  of it goes out, the person's row says "Square says this location closed, so Odelia holds the reminders" instead of
+  late, and the reminder says why the booking and prep wait (0 reminders, 0 needs, 0 tasks, 0 asks until the owner
+  answers). Another store's lists and bookings go on as before. 5 new checks in test:agent and 1 new deno test
+  (inspections_test.ts), each failing without it. Screen: the staff row's line in the application drawer, at 375, 768
+  and 1280 with fit-check and --align on the sample with its stores marked closed (0 offenders in 54 states). Score 9.5:
+  Harbor Compliance and Gamut keep reminding on every person and license on file; like Sierra and Lindy holding work when
+  the system of record says the account closed, Odelia stops and says why. Next: items 148 to 150.
+
+- 2026-12-27 21:00 UTC (Dec 27 4 pm, Eastern), autonomy builder: no renewal for a store its app says closed (item 115;
+  the feedback query ran read-only and returned no open asks; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait).
+  Before, a store Square, Shopify or Google marked closed, still waiting on the owner's Still open or Remove it, had its
+  renewals started 60 days out and prepared 61 to 90 days out like any other, and its alerts said "Placetta can start the
+  renewal now", so Odelia could prepare (and put up for approval) a renewal for a shop that's gone, and the owner had one
+  more card to turn down (1 needless job and 1 approval a permit). Now the monitor's renewal jobs, the morning head start,
+  the renewal alerts, the runway and the store's page read the mark (src/closedHold.ts): nothing starts, each says why
+  ("Square says this location closed, so Odelia holds the renewal"), and Still open puts the renewals back in play (0
+  jobs, 0 cards until the owner answers). A reminder no store holds, another store's permits and a renewal already filed
+  are told and started as before. 1 new deno test (renewals_test.ts) and 7 new checks in test:agent (2 fail without it).
+  Screens: the store's page line and the runway row, checked at 375, 768 and 1280 with fit-check and --align on a
+  sample with Flushing marked closed (0 offenders). Score 9.5: Harbor Compliance and Gamut alert on every license on
+  file; none of the named companies stops a renewal because the business's own POS says the shop closed. Next: items 146
+  and 147.
+- 2026-12-27 17:00 UTC (Dec 27 12 pm, Eastern), autonomy builder: a number changed in Square follows Square (item 114;
+  the feedback query was not run, as no database read is open to this run; items 1 to 5, 12, 16, 17, 76, 88, 99 and
+  104 still wait). Before, a phone or hours Placetta first took from Square, Clover, Shopify, Toast or Google Business
+  Profile, once changed there, waited under the store's line with Use this and Keep, so the owner answered on Placetta
+  what they had already decided in the app (1 tap a change, and a form line holding the old number until they did).
+  Now, where the store's value came from that same app and nobody typed it since, the app's newer value goes on the
+  store and on every open line that held the old one, as the owner's own correction would (src/placesFollow.ts through
+  contactSet), in the app's read, the chat's connected_locations and the week's unattended read, with one timeline line
+  ("phone +1 718-555-0142 (was +1 718-555-0100)") (0 taps). A value someone typed, another app's, one they kept, two
+  values from one app, and forms waiting for approval or filed stay as they were; a follow nobody applied waits on the
+  page as before, never half-done. 18 new checks in npm run test:agent (8 fail without it). No screen changed, so no
+  screenshots. Score 9.5: as Lindy and Sierra keep a field that came from a system of record in step with it, and only
+  ask where a person's own words are in the way; a filed license carrying the old number and hours past a license's
+  limit are items 144 and 145.
+
+- 2026-12-27 13:00 UTC (Dec 27 8 am, Eastern), autonomy builder: the week's location read runs with nobody in the app
+  (items 113 and 117; the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Item
+  112 was built here a second time while the 09:00 run was still pushing it; that run pushed first, so this copy was
+  dropped unpushed (the second fetch came after the first test, not before it). Before, a location opened in Square, a
+  changed number or a store Square marks closed reached Placetta only when someone opened the app (item 97), so an
+  owner away for a month had a month of it waiting, and a form line that a new phone would fill stayed empty (1 visit a
+  week the owner had to make). Now the monitor reads each location app an owner connected on the workspace's own
+  weekday (monitor/places.ts placesWeekDue, routine_runs "places", agent-run "places", integrations places_week through
+  mayReadUnattended) and puts it on as the load does (src/placesOnConnect.ts placesWeek, closed through closedOnto),
+  saved with saveOnto, its timeline lines in audit_log and one quiet Update ("places:", in QUIET_HEADS); never under Ask
+  me first or Plan first (0 visits). 8 new checks in npm run test:agent and 5 in monitor/places_test.ts, each failing
+  without it. No screen changed, so no screenshots. Score 9: as Sierra and Lindy keep a connected system in sync on a
+  schedule rather than on a visit; not 9.5 because the monitor to agent-run to integrations path can't be run here
+  against a live Square, so its first firing after the deploy is its end-to-end proof. Next: items 142 and 143.
+
+- 2026-12-27 09:00 UTC (Dec 27 4 am, Eastern), autonomy builder: a line that names the address's parts gets every one
+  of them or waits (item 112; the feedback query was not run, as no database read is open to this run; items 1 to 5, 12,
+  16, 17, 76, 88, 99 and 104 still wait). Before, the 14 library lines that name a ZIP, a state or a county beside the
+  street ("Location Address, City, State, Zip", "Address of Establishment; Suite; Zip Code", "street address, city +
+  zip, phone") took the store's one address string whatever it held, so a store with no ZIP on file or one abroad went to
+  approval with a line marked "From Stores" short of a part. Now src/addressAsked.ts reads the parts each line names,
+  writes the record's whole address with the county (countyAt) or country it adds, and holds a line the address can't
+  give (no ZIP, abroad, a county the city and ZIP don't settle), from Stores, at signup, on Use this and on a move; a
+  line that takes a province or a postal code (the IRS's) takes an address abroad as it is (14 lines checked, 0 short).
+  The first try wrote only the named parts and dropped the state from 46 lines the forms' own pages show whole; caught
+  by test:answers, now a lesson and its row. 27 new checks in npm run test:agent (7 fail with the
+  reader unwired); one answers line
+  re-read (Contra Costa's "…, Zip Code, Country" now ends ", USA"). No screen changed, so no screenshots. Score 9.5: as
+  Harvey and Legora fill a field only with what the record proves and flag the rest; abroad and split counties are
+  items 140 and 141.
+
+- 2026-12-26 21:00 UTC (Dec 26 4 pm, Eastern), autonomy builder: the State Liquor Authority's applicant line fills itself
+  (item 111; the feedback query was not run, as no database read is open to this run; items 1 to 5, 12, 16, 17, 76, 88, 99
+  and 104 still wait). Before, "APPLICANT: Premises Street Address, Name of Applicant, Trade Name (DBA), E-mail address" on
+  every restaurant wine application was typed by the owner (1 line, 4 parts), because "Name of Applicant" could be a person.
+  Now the SLA's own instructions, read with curl that day (five sentences, logged as `line-read:` proofs), say what each
+  part is, and the line is written whole from Stores and Context (src/forms/lineReads.ts, connectorFacts wholeLine): the
+  premises with the county the SLA asks for, the company or corporate name for an LLC, LP or corporation, the DBA on file
+  and the business email, or left untouched when any is missing, for a sole proprietor or a partnership, outside New York,
+  or once a sentence is 90 days unseen (0 lines typed for an LLC with its DBA and email in Context). 20 new checks in
+  npm run test:agent (5 fail without it); lesson and row added (the 09:00 run took WebFetch's unanswered permission for
+  the page's answer). No screen changed, so no screenshots. Score 9.5: as Harvey and Legora fill a form's party from the
+  matter's own record and cite the instruction for each field; a sole proprietor's name, a fact saved later and the rest
+  of line 1 are items 137 to 139.
+
+- 2026-12-26 09:00 UTC (Dec 26 4 am, Eastern), autonomy builder: nothing shipped but this line. Item 110 was built a
+  second time here while the 05:00 run was still finishing it; that run pushed first, so this copy was dropped unpushed
+  (0 owner touches changed). Item 111 was read and narrowed: two of its three lines can never be whole from the record
+  (a signature, a fax), so it is now the SLA's line alone, and the SLA's instructions could not be opened by the reader
+  this run, so no agency fact was stated. Score: none, nothing built. Rule for the next run: fetch origin/main again
+  before building, and once more before the first test, so an item a longer run is still on isn't built twice.
+
+- 2026-12-26 05:00 UTC (Dec 26 12 am, Eastern), autonomy builder: a warning answered once stays answered (item 110; the
+  feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, an owner who kept
+  "Moonleaf Holdings Inc" over the legal name on file, or a $180 fee where the agency publishes $280, by approving that card,
+  was asked again on every next filing with the same line, and Autopilot held each one on it (1 ask and 1 held filing a
+  card). Now the owner's own approval in the app keeps the pair it was about with the business (src/keptLines.ts
+  keepAnswered, src/smart.ts nameKeptKey and feeKeptKey, Workspace.kept carried by normalizeState), with "Kept the name on
+  the form" in the audit trail: the next card with the same name or the same fee for the same form raises nothing and goes
+  alone under Autopilot (0 asks), while another name, a new legal name on file or a new published fee asks again, and an
+  approval Autopilot made keeps nothing. 11 new checks in npm run test:agent (3 fail without it); lesson and row added. No
+  screen changed, so no screenshots. Score 9.5: as Sierra's and Decagon's agents keep a customer's stated preference for
+  the next conversation, scoped to exactly what was asked; taking an answer back and answering by text are items 135, 136.
+
+- 2026-12-26 01:00 UTC (Dec 25 8 pm, Eastern), autonomy builder: another entity ending is another name (item 109; the
+  feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, the name check dropped
+  LLC, Inc, Corp and the rest on both sides, so "Moonleaf Tea Inc" on a form for "Moonleaf Tea LLC" passed with no
+  warning and went alone under Autopilot, to come back from the agency (1 rejection and a refiling for the owner), while
+  "Moonleaf Tea Limited Liability Company" was held as another name (1 needless ask). Now the ending is read as its kind
+  (src/smart.ts nameSuffix, sameLegalName): Inc, Corp, Co or PLLC for an LLC waits with "Ends in another entity type than
+  the legal name on file", the same ending spelled out or left off goes alone (0 asks), and "Moonleaf Tea, L.L.C." is
+  written as registered by autoFixes (sameLetters; 0 touches). 5 new checks in npm run test:agent (3 fail without it) and
+  9 in npm run test:risk; lesson and row added. No screen changed, so no screenshots. Score 9.5: Harvey's and Legora's
+  entity checks read the suffix as part of the name the same way; the record that only adds an ending is next, item 134.
+
+- 2026-12-25 21:00 UTC (Dec 25 4 pm, Eastern), autonomy builder: a move abroad keeps the postal code and province the
+  owner gave (item 108; the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before,
+  "1 Rue de Rivoli, 75001 Paris, France" put up a move card whose To said exactly that, and confirming it wrote "1 Rue de
+  Rivoli, Paris, France" on the store and its open forms, rebuilt from the change's street, city and country, so a form
+  asking for the postal code was typed (1 touch a form; the same for Toronto's "ON M5H 2N2" and Tokyo's 〒 code), and
+  update_store's "1 Rue de Rivoli, 75001 Paris" with city Paris was written with Paris twice. Now move_store carries line,
+  the whole address as read (src/model.ts, live.ts for remember and update_store), which core.ts writes when it ends in
+  the card's country, and updateAddress gives a street that already names its city only the country (0 touches; the
+  card's To and the confirmed record are the same string). 7 new checks in npm run test:agent, 5 fail without it;
+  lesson and row added. No screen changed, so no screenshots. Score 9.5: as Sierra's and Decagon's agents write back the
+  record they read back to the customer; letter-first postal codes (Buenos Aires's C1043) next, item 133.
+
+- 2026-12-25 13:00 UTC (Dec 25 8 am, Eastern), autonomy builder: an address in Japan or China written in its own script on
+  one line lands on its store (item 107; no open owner asks read this run; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104
+  still wait). Before, "東京都渋谷区道玄坂2-1-1" or "上海市浦东新区世纪大道100号" remembered as the address had no commas, so
+  farRead found no city, the store kept "Tokyo, Japan" and its open forms their empty or city-only lines, and the owner
+  typed the street on each (1 touch a form). Now src/geo/eastLine.ts cuts the line where its own place words end (都道府県,
+  省, 市, 区, 郡, 县; in Korean 특별시, 광역시, 도, 시, 구, 군), largest first, only when the street has an address number (2-1-1,
+  100号; never "上海市有2家店"), and farRead reads it as it reads "2-1-1 Dogenzaka, Shibuya, Tokyo": the store and its open
+  forms take the line as typed with the postal code kept (0 touches), a floor added is a fix, another street a move card
+  with its street in the line's own order, the same place in Latin letters still asks, and a US store moves only with 日本
+  written. 8 new checks in npm run test:agent fail without it (2 more read the cutter). No screen changed, so no
+  screenshots. Score 9.5: Sierra's and Decagon's agents take a customer's address as the customer writes it; Korea and
+  Taiwan wait on being countries a store can be in, and Kyoto and Yokohama on farPlace (item 132). Also: test:visas
+  measured the stamp mid-thump under CI's load and held this push twice; it now waits for the animation (lesson added).
+
+- 2026-12-25 09:00 UTC (Dec 25 4 am, Eastern), autonomy builder: a store's bot finds its own store's documents first
+  (item 128; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88, 99, 104 and 107
+  to 127's open ones still wait). Before, find_documents in Flushing's job listed every store's "lease" newest first and
+  unmarked, so San Jose's newer lease came first and could be read, filled or attached as Flushing's. Now
+  src/storeDocs.ts reads whose each document is (its application's store, or a name only that store has: its own name
+  without the street, or a place only its address is in, "Queens", 法拉盛, "California"); in a store's job its own come
+  first, the business's next, the other stores' last, marked store or other_store with a scope note; the main Odelia's
+  list is unchanged. Another store's document listed first in a store's job: 1 of 1 search to 0; unmarked: 4 of 4 to
+  0. 6 new checks in npm run test:agent (3 fail without it), lesson and row added. No screen changed. Score 9.5: as
+  Sierra's and Decagon's agents answer inside the account they were opened for; items 129 to 131 next.
+
+- 2026-12-25 05:00 UTC (Dec 25 midnight, Eastern), autonomy builder: a store's bot's held change is that store's (item
+  106; no open owner asks; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, in a store's job under Ask
+  me first, update_store, remember and a city permit with no store named were held as given, with no store: approved
+  later (src/held.ts, no job), seats came back "I made 0 of the 1 changes you approved", the phone landed on no store, a
+  Never on that store didn't stop its own bot, and a suite went through with no card. Now the controls are told the job's
+  store (ControlCtx.store from serverRun's child) and write it into the call before any rule, check or card reads it
+  (pinStore). Approved changes from a store's job lost: 2 of 2 kinds to 0; a Never on the store skipped by its bot: 1 to
+  0; a suite changed with no card under Ask me first: 1 to 0. 6 new checks in npm run test:agent (5 fail without it),
+  lesson and row added. Score 9.5: as Sierra's and Decagon's agents carry the account they were opened for into every
+  approval they queue; find_documents (item 128) and item 107 are next.
+- 2026-12-25 01:00 UTC (Dec 24 8 pm, Eastern), autonomy builder: a store's bot reads its own store (item 105; no
+  open owner asks; items 1 to 5, 12, 16, 17, 76, 88 and 99 still wait on the founder, a key, a page that opens or item 38;
+  104's remainder waits on a public ZIP to neighborhood list). Before, seven reads whose store_id is optional
+  (check_stores, store_checks, check_progress, where_we_stand, value_report, answer_questionnaire, city_records) read every
+  store in a store's job, so the San Jose job saw Flushing's failing logs and its permit and could report them as San
+  Jose's, and city_records with nothing named threw back to ask which store. Now, with no store named, each reads the
+  job's store and says so (only_store, scope), src/live.ts readSid and ownRead; store_id still picks another store, and
+  the main Odelia's reads are unchanged. Reads that leaked other stores into a store's job: 7 to 0; city_records'
+  "pass store_id or an address" in a store's job: gone. 10 new checks in npm run test:agent (5 fail without it).
+  Score 9.5: as Sierra's and Decagon's agents answer inside the account they were opened for; find_documents is next
+  (item 128).
+- 2026-12-24 21:00 UTC (Dec 24 4 pm, Eastern), autonomy builder: a store's phone and hours remembered in another of
+  the languages Placetta speaks land on that store (item 104, its languages half; no open owner asks, the feedback query
+  read 0 rows; items 1 to 5, 12, 16, 17, 76, 88 and 99 still wait on the founder, a key, a page that opens or item 38).
+  Before, factContactWhat read English and Chinese only, so "Teléfono de Queens", "Queens 매장 전화번호", "Номер
+  телефона Queens", "Öffnungszeiten San Jose" or "Queensの電話" stayed a fact in Context while the store and its open
+  forms kept the old number or hours, and the owner typed it again on each form (1 touch a form); "Téléphone de Queens"
+  read as a phone but named nobody, so it landed on no store either. Now src/contactWords.ts reads the phone and hours
+  words of the 36 languages in site/locale.js (whole words where the script has spaces, inside the word where it joins:
+  Korean, Thai, Arabic, the Indic scripts), takes them and their small words ("de", "del", "tienda", 매장, の) out to read
+  whose it is, and keeps a mobile, a fax, an owner's, a landlord's or staff's line or hours off every store (0 touches).
+  English and Chinese labels read as before. Tests: 24 in test:agent (17 fail without the change). No screen changed, so
+  no screenshots. Score 9.5: Sierra's and Decagon's agents take a customer's words in the customer's language; this
+  matches them for the two lines a store's forms ask most, fails safe (an unknown word changes nothing), and the ZIP to
+  neighborhood half stays open until a public list is read.
 - 2026-12-24 09:00 UTC (Dec 24 4 am, Eastern), autonomy builder: a Never on a store by place holds that store's filings
   (item 103; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88 and 99 still wait on
   the founder, a key, a page that opens or item 38). Before, "Never file anything for the Queens store" was matched
