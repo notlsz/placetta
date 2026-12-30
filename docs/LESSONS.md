@@ -18051,3 +18051,19 @@ points had no numbers. Every test passed, because each asked whether the card ch
 **Rule.** What a press changes is on the screen, beside what was pressed. A control says what it opens (its name) before it's
 pressed; a number alone isn't a name. What is pressed again and again (Next) stays in one place when the content above or under it
 changes. A test of a press measures where the answer stands, not only that it came.
+
+## 2026-12-30: seven official forms were counted as eight (the demo, caught before anyone saw it)
+
+**What happened.** The demo said "8 official forms" for a coffee shop in Los Angeles. Seven are the agencies' own papers; the eighth, the seller's permit, is filed on the
+state's site, and what stood there was its questions laid out by us. The count was right and the word wasn't. Nothing caught it: the number came from the product's own code.
+
+**Rule.** A number is checked with its noun. What a count covers is read from the data's own mark (`own` on a form's pack: a page of ours, no PDF of theirs) before a word is
+put beside it, and the word fits all of them ("applications") or the count leaves some out.
+
+## 2026-12-30: a yes was lost while the picture was busy (the demo's microphone)
+
+**What happened.** The demo hears "yes" in the page, with no network. On a slow machine it missed two in three: the sound was taken in pieces on the page's own thread, and a
+piece that came while a frame was being drawn was gone. The net that weighs the word was then blamed and it was the word that had a hole in it.
+
+**Rule.** Sound is read from a buffer the browser keeps for us (an AnalyserNode holds the last two thirds of a second), each look taking what follows the end of the last one,
+so a late look loses nothing. A listener is tested through the browser's own microphone with the picture running, on people it never heard, and says how many it got.

@@ -1085,7 +1085,7 @@ group("a page about one filing offers that filing, at the published price", () =
 
 group("the build stays under the host's 20,000 files", () => {
   const files = (d) => readdirSync(d, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).length;
-  const n = files("site"), beside = files("public") + files("opening-orders") + files("pull-list"), all = n + beside + 450;
+  const n = files("site"), beside = files("public") + files("opening-orders") + files("pull-list") + files("demo/site"), all = n + beside + 450;
   check(`site/ holds ${n} files and the folders beside it ${beside}; with what the build makes about ${all} of 20,000`, all <= 19950, String(all));
 });
 
