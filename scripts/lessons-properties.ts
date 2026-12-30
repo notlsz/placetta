@@ -6283,6 +6283,18 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
     ([f, job, n, r, built]) => built || `${f}, ${job} npm run ${n}: ${r} reads site/guides/ and nothing built it first (npm run beam && npm run site:check && npm run guides:build)`);
 }
 
+/* 2026-12-30: CI went red on f54d374a0 with "57 under 68". A press scrolls the stage down smoothly to 60; the check waited
+   until its top had passed 50 and read it at once, on the way. A wait that lets go when a place is passed reads a moving
+   thing: a browser check waits for the thing to stand still (or for the bound it asserts), then reads it. */
+{
+  const passed = /waitForFunction\(\(\) => [^;{]*getBoundingClientRect\(\)\.(?:top|bottom|left|right|x|y) [<>]=? -?\d+\s*[,)]/;
+  const walks = readdirSync("scripts").filter(f => /\.(?:mjs|ts)$/.test(f) && f !== "lessons-properties.ts").map(f => `scripts/${f}`);
+  const was = 'await p.click("[data-sd-go]"); await p.waitForFunction(() => document.querySelector(".smd-stage").getBoundingClientRect().top > 50, null, { timeout: 12000 })';
+  forEvery("a browser check reads a place at rest: no wait lets go when an edge passes a number (every script; the line as it was is found)",
+    [...walks.map(f => [f, readFileSync(f, "utf8")] as [string, string]), ["the line as it was", was] as [string, string]],
+    ([f, src]) => { const hit = src.split("\n").findIndex(l => passed.test(l)); return f === "the line as it was" ? hit === 0 || "the old line is no longer found by this reading" : hit < 0 || `${f}:${hit + 1} waits for an edge to pass a number, then reads on: wait for it to stand still`; });
+}
+
 /* 2026-12-24: the website handed over "San Jose", the app reads "San Jose, CA", and everyone who asked for a plan in 53 US
    cities was shown a password form. Every city the home page and the guides offer is read by the app, and the plan for
    every kind of business there holds licenses, in the words each page hands over. */

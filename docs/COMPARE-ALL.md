@@ -1748,3 +1748,48 @@ name, or that Odelia has filed for anyone (`npm run test:ontology` holds the pag
 **Where the words stop.** The big words are for whoever buys many openings. A shop owner with one form to file reads "$99" and
 "See my licenses"; the app and the pay pages don't change. No clearance search was made for the name: a lawyer does that before it's
 registered.
+
+## 28. A first screen that is a story, and a call that is two presses away (Dec 30)
+
+The founder: "make landing page 100,000x better than sierra.ai, devin.ai, anthropic.com, scale.com, openai.com. be creative, be radically different … we
+sell a story, an epic story people buy and believe in … a feeling, a dream, something intangible that evokes the 5 senses, pathos, ethos, logos", and "our
+number of customer demo calls, discovery calls". A hundred thousand times can't be measured, and nothing here claims it. The five, as read that week (Sierra's from a copy of October 27):
+
+| Who | What its first screen says and shows | Copied, or not |
+| --- | --- | --- |
+| [Sierra](https://sierra.ai) | Better outcomes, over two films; customers' marks, four executives' words, nine badges. No way to a person on the page itself | Paid when it worked. Ours was already so, and stands in the lines under the headline |
+| [Devin](https://devin.ai) | What it is, in one line; start, or book a demo; customers' marks | The two ways in, side by side: do it yourself, or a person |
+| [Anthropic](https://www.anthropic.com) | What the company is for, over a film; then its news | Not copied: it speaks of itself, to people who know its name |
+| [Scale](https://scale.com) | That the largest decisions need AI that can be relied on; one button, to a demo | One thing to press for whoever is large. Ours is beside the five thousand |
+| [OpenAI](https://openai.com) | A question and a box | The box is the page. Ours answers as it's typed in |
+
+All five say what the company is. None says what it is like on the other side, and none has anything on its first screen that is about the person looking at it.
+
+**Two first screens, side by side.** The first try replaced the shop at night with a wall of the agencies' forms, floor to ceiling, and somebody behind each. By itself it
+was given 9.5. Beside the shop, it was 8.5 against 7.9: nobody else had it and it asked for the call, but its first second was only paperwork, it was busier, and it no longer
+said whom Placetta is for. The founder: "move new hero below old hero … i like old hero lowk but improve old hero to make it 9.5." He was right about both halves.
+
+**The first screen** is the shop again, and it opens as a shop does. Its name is up. The lights are on, but the windows are papered with the agencies' own forms, and somebody
+sits waiting behind them, a shape on the paper. Then they come down one by one, as paper does, the last off the word OPEN on the door; and the street goes on, people walk past, snow falls. Four seconds,
+once. Type "Luna Coffee in Seattle" in the box and the sign says *Luna Coffee*, lit, with "open in Seattle." under the shop and how many filings that takes, before anything is pressed.
+
+**Then** the wall, as the story's second half: behind every form, somebody is waiting for a yes. A permit in grey beside the night the lights came on; what a yes smells, sounds, tastes,
+feels and looks like, each with the papers it took; one sheet a store, five thousand of them turning into the day a company opens.
+
+**A call.** Two buttons, both near the foot of the page, opened a blank email. Now a call stands in the header, beside the box on the first screen, on the wall, beside the five thousand, under the questions and at the
+end, and each opens one sheet: a day, a part of it, an address (or a WeChat name, in Chinese). Nothing is
+chosen for them, no weekend or holiday is offered, and the team is told at once with the reply ready to send.
+
+The first screen, scored beside the one that was live and the wall that was tried (by our own eye; no visitor has compared them):
+
+| Part | Live until now | The wall | The shop, papered | What holds it back |
+| --- | --- | --- | --- | --- |
+| Beauty | 9.3 | 8.5 | 9.6 | |
+| Clear in two seconds: for whom, and what | 8.8 | 8.0 | 9.4 | "Licenses" is in the box and the line, not in the headline |
+| Unlike anybody's | 7.8 | 9.4 | 9.7 | |
+| A story, a feeling | 8.4 | 9.2 | 9.7 | |
+| A way to a person | 5.0 | 9.0 | 9.4 | The hour is agreed by email: no calendar is connected |
+| Proof a large company checks first | 8.0 | 7.0 | 8.0 | No named customer speaks on it, as four executives do on Sierra's. It takes one customer's written yes, and it is the one thing here that can't be made |
+| Speed | 9.2 | 9.0 | 9.4 | On a line of 1.6 Mbps that sends what is urgent first, its picture is there at 0.7 s on a phone (0.8 on the live page) and at 0.8 s on a laptop (2.2). Everything on the page: 6.8 s against 6.3, and 8.3 against 11.5 |
+
+Overall 9.3 (7.9 and 8.5 for the two beside it, counted the same way: the first six parts, speed aside), and not the 9.5 he asked for: the one part that holds it there is proof. Whether it brings more calls is counted from the day it is live (`docs/growth/markets/us.md`), and not before.

@@ -356,7 +356,7 @@
       const gap = last ? now - last : 16; last = now;
       // a frame that keeps running long: fewer flakes, then none in the air and the drift as it lies. A phone saving its battery draws thirty
       // a second and keeps up, so long is longer than that; and she is never taken off the hill in the middle of a run
-      if (gap < 200) { slow = clamp(slow + (gap > 40 ? 1 : -.5), 0, 60); if (slow >= 45) { slow = 0; if (flakes.length > 30) flakes.length = flakes.length >> 1; else if (run && !weary) weary = true; else return rest(now); } }
+      if (gap < 200) { slow = clamp(slow + (gap > 40 ? 1 : -.5), 0, 60); if (slow >= 45) { slow = 0; if (flakes.length > 30) flakes.length = flakes.length >> 1; else if (run) weary = true; else return rest(now); } }
       if (o.fixed) place();
       const dt = clamp(gap / 1000, 0, .05); now_ = now; step(dt, now); if (weary && !run) return rest(now);
       if (pales.length && ledges[0]) for (const f of pales) { f.s += dt; f.y += f.v * dt; f.x = ledges[0].x + f.u * ledges[0].w + Math.sin(f.s) * 7; if (f.y > -at(ledges[0], f.x - ledges[0].x)) { f.y = -rise; f.u = Math.random(); } const w = words.some(q => f.x > q[0] && f.x < q[2] && f.y > q[1] && f.y < q[3]); f.c = clamp(f.c + (w ? -9 : 2.4) * dt, 0, 1); }
@@ -418,7 +418,7 @@
   if (!hero || !box || !hero.classList.contains("sg")) return;
   // never deeper than the room above the box: the words over it stay in the clear
   const room = () => { const b = box.getBoundingClientRect(), a = [...document.querySelectorAll("#top .sg-p,#top .sg-q,#top h1 em")].map(x => x.getBoundingClientRect()).filter(r => r.width && r.bottom <= b.top + 1 && r.right > b.left).map(r => r.bottom); return a.length ? b.top - Math.max(...a) : 20; };
-  const snow = start({ over: hero, behind: hero.querySelector(".sg-w"), stage: card || box, wrap: card && card.closest(".sp-stage"), get photo() { return document.querySelector("#top .sg-s")?.currentSrc || "/media/street.webp"; }, clear: "#someday", hands: true, target: box.querySelector("input"), z: 4,
+  const snow = start({ over: hero, behind: hero.querySelector(".sg-w"), stage: card || box, wrap: card && card.closest(".sp-stage"), get photo() { return document.querySelector("#top .sg-s")?.currentSrc || "/media/street.webp"; }, clear: "#senses", hands: true, target: box.querySelector("input"), z: 4,
     ledges: [{ el: box, get cap() { return clamp(room() - 5, 0, 19); } }, ...(card ? [{ el: card, get cap() { return window.innerWidth < 700 ? 34 : 54; }, ride: true }] : []), ...(roof ? [{ el: roof, get cap() { return clamp(roof.clientWidth / 62, 6, 15); }, inset: 0, cls: "snow-roof" }] : [])] });
   if (!snow) return;
   const b = button(snow, "snow-b"); hero.appendChild(b);

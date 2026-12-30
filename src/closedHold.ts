@@ -9,7 +9,8 @@
    The same mark holds a closed store's staff clocks and inspections (item 147, 2026-12-29): its staff aren't reminded
    of a certificate (the morning, src/initiative.ts; the row says why, src/staffClock.ts clockLine), the team gets no
    task to book its inspection and the owner isn't asked how one went (monitor/inspections.ts), and an inspection's
-   reminder says it's held instead of offering a mock inspection (monitor deadlineUpdates). Still open takes them up
+   reminder says it's held instead of offering a mock inspection (monitor deadlineUpdates; a date saved with no
+   application is read through its booking, inspectionHeldBy, item 149). Still open takes them up
    again with the renewals.
 
    Pure and import-free: the monitor (Deno) and the app both read it. */
@@ -55,6 +56,19 @@ export const inspectionHeldWords = (source: string): Words => ({
 export function bookingHeldBy(stores: unknown, bookings: unknown, app: unknown): string | undefined {
   if (typeof app !== "string" || !app) return undefined;
   const b = (Array.isArray(bookings) ? bookings : []).find(x => (x as { app?: unknown })?.app === app) as { store?: unknown } | undefined;
+  return b && typeof b.store === "string" ? heldBy(stores, { store: b.store }) : undefined;
+}
+
+/** The app that marks closed the store an inspection's date is at (item 149, 2026-12-30). The date (insp-<booking>-<day>,
+ *  saved by inspection_booking confirm or result) names its application when the booking had one; a booking by phone,
+ *  email or the team has none, nor does an older one, so the booking it came from is read for its store. */
+export function inspectionHeldBy(stores: unknown, bookings: unknown, d: { id?: unknown; date?: unknown; app?: unknown }): string | undefined {
+  const byApp = heldBy(stores, { app: d.app });
+  if (byApp || typeof d.id !== "string" || !d.id.startsWith("insp-")) return byApp;
+  const b = (Array.isArray(bookings) ? bookings : []).find(x => {
+    const o = x as { id?: unknown; deadline?: unknown } | null;
+    return !!o && typeof o.id === "string" && (o.deadline === d.id || d.id === `insp-${o.id}-${String(d.date)}`);
+  }) as { store?: unknown } | undefined;
   return b && typeof b.store === "string" ? heldBy(stores, { store: b.store }) : undefined;
 }
 
