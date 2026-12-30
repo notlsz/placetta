@@ -108,8 +108,10 @@ plan sends the reader to the page.
   places with their province and population, 3,940 provinces and states, 3,143 US counties. `worldPlaces` asks it what
   the lists below leave open: a code at the end that is both a country's and a US state's ("Fes, MA", "Vientiane, LA",
   "Jaipur, RJ, IN"), a town and its state's code with no comma ("Shreveport LA"), a city with its province ("Nagpur,
-  Maharashtra") and a city of 900,000 or more named alone that no US place goes by ("Ulsan").
-  Verified: `npm run test:places`, 154 addresses. Not verified: the places' own steps (the plan holds the country's).
+  Maharashtra") and a city of 900,000 or more named alone that no US place goes by ("Ulsan"). Since 2026-12-27 a smaller
+  one too, when the place is that name and nothing more ("Rimini", "a guesthouse in Kumamoto", "Byron Bay"; `placeAbroadOnly`,
+  `KNOWN_ALONE`): the plan reads it as its own country's, and sign-up still asks which country.
+  Verified: `npm run test:places`, 195 addresses. Not verified: the places' own steps (the plan holds the country's).
 - `src/geo/allCountries.ts` `ABROAD_CITIES`: 261 capitals and big cities abroad that the registry's list of cities
   doesn't hold (Osaka, Busan, New Delhi, 新北市, Medellín, Accra, Reykjavik, Ulaanbaatar, Bamako, Nuuk and the rest, in
   155 countries, by 458 names in English and Chinese) place a text in their country and are the city sign-up keeps.

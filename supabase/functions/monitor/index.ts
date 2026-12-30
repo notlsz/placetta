@@ -36,7 +36,7 @@ import { cityOf, cityRecords, type CityRecord } from "../../../src/opendata.ts";
 import { workspaceToday } from "../../../src/localDay.ts";
 import { renewalInHand } from "../../../src/renewal.ts";
 import { renewalStage } from "../../../src/renewalNews.ts";
-import { heldBy, heldWords } from "../../../src/closedHold.ts";
+import { heldBy, heldWords, inspectionHeldWords } from "../../../src/closedHold.ts";
 import { onStore, reminderAbout, theirsLapsed, theirsToRenew } from "../../../src/reminderAbout.ts";
 import { weekDone, weekDoneUpdate, type WeekAudit } from "../../../src/weekDone.ts";
 import { wsDailyLimit } from "../_shared/ai_gate.ts";
@@ -136,6 +136,12 @@ const held = (source: string | undefined, date: string, lapsed = false): Bi | nu
   return lapsed ? { en: `It expired ${date}. ${w.en}`, zh: `已于 ${date} 过期。${w.zh}` } : { en: `Expires ${date}. ${w.en}`, zh: `${date} 到期。${w.zh}` };
 };
 
+/** An inspection's reminder: the prep, or, for a store its app says closed, why it waits (src/closedHold.ts, item 147). */
+const inspectionBody = (date: string, source: string | undefined): Bi => {
+  const w = source ? inspectionHeldWords(source) : PREP;
+  return { en: `Date: ${date}. ${w.en}`, zh: `日期：${date}。${w.zh}` };
+};
+
 export function deadlineUpdates(ws: string, list: unknown, today: string, apps?: unknown, approvals?: unknown, stores?: unknown, business?: unknown): Update[] {
   const out: Update[] = [];
   for (const raw of Array.isArray(list) ? list : []) {
@@ -168,7 +174,7 @@ export function deadlineUpdates(ws: string, list: unknown, today: string, apps?:
       const b = bucket(n, [0, 1, 3, 7, 14]);
       if (b !== undefined) out.push({ workspace_id: ws, kind: "deadline", app_id: d.app ?? null, dedupe: `deadline:${d.id}:${d.date}:${b}`,
         title: { en: `${title.en}: ${when(n, d.kind === "due" ? "due" : "", d.kind === "due" ? "截止" : "").en}`, zh: `${title.zh}：${when(n, d.kind === "due" ? "due" : "", d.kind === "due" ? "截止" : "").zh}` },
-        body: d.id.startsWith("insp-") ? { en: `Date: ${d.date}. ${PREP.en}`, zh: `日期：${d.date}。${PREP.zh}` } : { en: `Date: ${d.date}.`, zh: `日期：${d.date}。` } });
+        body: d.id.startsWith("insp-") ? inspectionBody(d.date, heldBy(stores, { app: d.app })) : { en: `Date: ${d.date}.`, zh: `日期：${d.date}。` } });
     } else if (d.kind === "due" && n >= -30) {
       out.push({ workspace_id: ws, kind: "deadline", app_id: d.app ?? null, dedupe: `overdue:${d.id}:${d.date}`,
         title: { en: `Overdue: ${title.en}`, zh: `已逾期：${title.zh}` }, body: { en: `It was due ${d.date}.`, zh: `截止日期为 ${d.date}。` } });
@@ -746,7 +752,7 @@ Deno.serve(async (req) => {
   const states = new Map<string, { deadlines?: unknown; stores?: unknown } | null>();
   const inspectionTasks: ReturnType<typeof inspectionWork>["tasks"] = [];
   for (let from = 0; ; from += 500) {
-    const { data: rows, error } = await admin.from("workspaces").select("id, name, state").order("created_at").range(from, from + 499);
+    const { data: rows, error } = await admin.from("workspaces").select("id, name, state").order("created_at").order("id").range(from, from + 499);
     if (error) return json(500, { error: "workspaces: " + error.code });
     for (const w of rows ?? []) {
       names.set(w.id, String(w.name ?? "Your business"));
@@ -1472,7 +1478,7 @@ function pickupStarter(key: string, cap = 5): Start {
 async function sentinelSweep(): Promise<{ ok: true; workspaces: number; findings: number; errors: number; cleared: number; told: number; failed: number }> {
   const at = new Date().toISOString(), out = { ok: true as const, workspaces: 0, findings: 0, errors: 0, cleared: 0, told: 0, failed: 0 };
   for (let from = 0; ; from += 500) {
-    const { data: rows, error } = await admin.from("workspaces").select("id, name, state").order("created_at").range(from, from + 499);
+    const { data: rows, error } = await admin.from("workspaces").select("id, name, state").order("created_at").order("id").range(from, from + 499);
     if (error) throw new Error("workspaces: " + error.code);
     for (const r of rows ?? []) {
       try {

@@ -1,5 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { acceptable, apart, batchesOf, proofRequest, readAnswer, sameNames, sameNumbers, sameSize, translateRequest, UI_LANGS } from "./ui_i18n.ts";
+import { acceptable, apart, batchesOf, everyRow, proofRequest, readAnswer, sameNames, sameNumbers, sameSize, translateRequest, UI_LANGS } from "./ui_i18n.ts";
+import { inTongue, sameForm, SPEAK } from "./tongues.ts";
 
 Deno.test("ui_i18n: lines asked for again are asked twelve at a time at most, and never beside a line that stood beside them", () => {
   for (const n of [1, 3, 5, 12, 13, 48, 60, 240]) {
@@ -115,4 +116,30 @@ const STRANGERS: [string, string, string, boolean][] = JSON.parse(await Deno.rea
 Deno.test("ui_i18n: a line that got another line's words isn't kept: it lost every name, or is a third as long, or three times", () => {
   for (const [lang, src, t, want] of STRANGERS) assertEquals([lang, src, t, sameNames(src, t, lang) && sameSize(src, t, lang)], [lang, src, t, want]);
   assertEquals(acceptable("Tourist or business, to every country and territory. Odelia prepares it the minute you pay, with no account.", "Obtenir un visa", "fr-FR"), false);
+});
+/** Real lines of the site on 2026-12-28: the first were shown in the wrong language, and the others an earlier try of the rule refused. */
+const TONGUES: [string, string, string, boolean][] = JSON.parse(await Deno.readTextFile(new URL("../../../scripts/i18n-tongues.json", import.meta.url)));
+Deno.test("ui_i18n: a line is kept only in the language it was asked in (Danish came back in German and Russian, Swahili in Vietnamese, Bengali in English)", () => {
+  for (const [lang, src, t, want] of TONGUES) assertEquals([lang, t, inTongue(src, t, lang)], [lang, t, want]);
+  assertEquals([TONGUES.filter(x => x[3]).length > 25, TONGUES.filter(x => !x[3]).length > 20], [true, true]);
+  assertEquals(acceptable("Chad e-Visa application", "Solicitud de e-Visa para Chad", "tr"), false);
+  assertEquals(acceptable("Chad e-Visa application", "Solicitud de e-Visa para Chad", "es-419"), true);
+  assertEquals(readAnswer('{"1": ["Alarm permit", "Kibali cha kengele"], "2": ["Close", "Rufe"]}', [["a", "Alarm permit"], ["b", "Close"]], "ha"), { b: "Rufe" });
+});
+Deno.test("ui_i18n: a language speaks to its reader in one form, in the request and in what is kept", () => {
+  for (const [lang, t, want] of [["de-DE", "Du", false], ["de-DE", "Sie", true], ["de-DE", "An deine Freunde senden", false], ["nl", "Je logo verschijnt op elke pagina.", false], ["nl", "Uw logo verschijnt op elke pagina.", true], ["nl", "Waar niemand van jullie een visum nodig heeft", true],
+    ["tr", "Sen", false], ["tr", "Siz", true], ["es-419", "Usted aprueba cada trámite.", false], ["es-419", "Tú apruebas cada trámite.", true], ["es-ES", "Ninguno de ustedes necesita visado", true], ["el", "Βρες την πόλη σου", false], ["el", "Σου Σι, ποιητής", true], ["fr-FR", "Vous", true]] as [string, string, boolean][]) assertEquals([lang, t, sameForm("You", t, lang)], [lang, t, want]);
+  assertEquals(sameForm("Je Suis, a café in Lyon", "Je Suis, een café in Lyon", "nl"), true);
+  assertEquals([translateRequest("nl", [["a", "Save"]]).system.includes("Speak to the reader as u and uw"), proofRequest("de-DE", [["a", "Save"]], { a: "Speichern" }).system.includes("The reader is spoken to as Sie"), translateRequest("am", [["a", "Save"]]).system.includes("Speak to the reader")], [true, true, false]);
+  assertEquals(Object.keys(SPEAK).every(l => l in UI_LANGS), true);
+});
+Deno.test("ui_i18n: a language is handed out whole, each line once, however many it has (seven languages came out with up to 1,400 lines missing)", async () => {
+  for (const n of [0, 1, 999, 7_355, 41_000]) {
+    let seed = n + 1; const hex = () => { let s = ""; for (let i = 0; i < 12; i++) { seed = (seed * 48271) % 2147483647; s += (seed % 16).toString(16); } return s; };
+    const keys = [...new Set(Array.from({ length: n }, hex))], asked: string[] = [];
+    // as the database answers: the rows between two keys, in order, 1,000 at the most
+    const got = await everyRow((after, before) => { asked.push(after); return Promise.resolve(keys.filter(k => k > after && k < before).sort().slice(0, 1000).map(key => ({ key }))); });
+    assertEquals([got.length, new Set(got.map(r => r.key)).size], [keys.length, keys.length]);
+    assertEquals(asked.length <= 16 + Math.ceil(n / 1000) + 16, true);
+  }
 });

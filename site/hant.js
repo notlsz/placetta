@@ -29,6 +29,9 @@
   // a page published in Traditional (/zh-hant, /guides/zh-hant/…; scripts/hant.mjs) carries data-zh-script="hant": what
   // it draws later stays Traditional, and its 简 goes back to the Simplified address in data-hans
   var PINNED = root.getAttribute("data-zh-script") === "hant", HANS = root.getAttribute("data-hans") || "";
+  // somebody whose browser is in Traditional characters (Taiwan, Hong Kong, Macau) and who has picked neither is shown those: until 2026-12-29 they
+  // were shown Simplified until they found the 繁
+  try { var own = (navigator.languages || [navigator.language]).filter(function (l) { return /^zh/i.test(l); })[0] || ""; if (!localStorage.getItem(KEY) && /hant|-(tw|hk|mo)\b/i.test(own)) write(true); } catch (e) { /* storage off */ }
   // a link can choose it: #script=hant or #script=hans (the guides' 繁體 / 简体 links), then the address is tidied.
   // ?script= is the same, for links shared before 2026-12-23; as a query it made a second address of every Chinese page
   // for a search engine to read (docs/LESSONS.md), which a fragment never does

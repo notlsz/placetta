@@ -37,7 +37,13 @@ const ROWS: [string, string, Want?][] = [
   ["Shreveport LA", "US", { state: "LA" }], ["Metairie LA", "US", { state: "LA" }], ["Baton Rouge LA 70801", "US", { state: "LA" }], ["Bakery in Lafayette LA", "US", { state: "LA" }],
   ["Bakery in Columbus GA", "US", { state: "GA" }], ["Boise ID", "US", { state: "ID" }], ["Bakery in Plano TX", "US", { state: "TX" }],
   // a city abroad alone, or with its own division (2026-12-09: "Busan", "New Delhi" and 新北市 read as US addresses)
-  ["Busan", "KR"], ["New Delhi", "IN"], ["新北市", "TW"], ["Ulsan", "KR"], ["Nagpur", "IN"], ["Surat", "IN"], ["Changsha", "CN"], ["Hefei", "CN"], ["Saskatoon, Saskatchewan", "CA"], ["Riga", "US"], ["Malmo", "US"],
+  ["Busan", "KR"], ["New Delhi", "IN"], ["新北市", "TW"], ["Ulsan", "KR"], ["Nagpur", "IN"], ["Surat", "IN"], ["Changsha", "CN"], ["Hefei", "CN"], ["Saskatoon, Saskatchewan", "CA"], ["Riga", "LV"], ["Malmo", "SE"],
+  // a smaller place abroad named alone (until 2026-12-27 each was planned as the United States), as written there too
+  ["Rimini", "IT"], ["a guesthouse in Rimini", "IT"], ["Innsbruck", "AT"], ["Florianópolis", "BR"], ["Oaxaca", "MX"], ["Kumamoto", "JP"], ["Kanazawa", "JP"], ["Hoi An", "VN"], ["Cork", "IE"], ["Tromsø", "NO"], ["Bordeaux", "FR"], ["Ubud", "ID"],
+  ["Cairns", "AU"], ["Rotorua", "NZ"], ["Stellenbosch", "ZA"], ["Safed", "IL"], ["Nice", "FR"], ["Brisbane", "AU"], ["Cádiz", "ES"], ["Byron Bay", "AU"], ["Zermatt", "CH"], ["Ghent", "BE"], ["Galway", "IE"], ["Quebec City", "CA"], ["Mykonos", "GR"],
+  ["Queenstown", "NZ"], ["Provence", "FR"], ["Tulum", "MX"], ["Hakone", "JP"], ["Boracay", "PH"],
+  // and a US town of that name, said with its state or no smaller than the other, stays American
+  ["Cadiz, KY", "US"], ["Riga, NY", "US"], ["Nice, CA", "US"], ["Brisbane, CA", "US"], ["Ghent, NY", "US"], ["Galway, NY", "US"], ["Cadiz", "US"], ["Bath", "US"], ["Cornwall", "US"], ["Orange", "US"], ["Reading", "US"],
   ["Ibadan", "NG"], ["Arequipa, Peru", "PE"], ["Ecatepec de Morelos", "MX"], ["Chittagong", "BD"], ["Hai Phong", "VN"], ["Kumamoto, Kumamoto", "JP"], ["Sendai", "JP"],
   ["Bakery in Ulsan", "KR"], ["Tea shop in Hefei", "CN"], ["Restaurant in Nagpur", "IN"],
   ["Pune, Maharashtra", "IN"], ["Chennai, Tamil Nadu", "IN"], ["Shenzhen, Guangdong", "CN"], ["Wuhan, Hubei", "CN"], ["Kingston, Ontario", "CA"], ["Kitchener, Ontario", "CA"],
