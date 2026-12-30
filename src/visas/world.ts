@@ -29,6 +29,7 @@ const more = (en: string, zh: string, quote: string, read: string) => ({ text: B
 /* ------------------------------------------------------------------ sources */
 const ZW_HOME = "https://www.zimimmigration.gov.zw/", ZW_B = "https://www.zimimmigration.gov.zw/?p=7186";
 const GH_VISAS = "https://www.gis.gov.gh/visas/";
+const AU_ETA = "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601", AU_EVISITOR = "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/evisitor-651";
 const BD_MRV = "https://visa.gov.bd/";
 const PE_TOURIST = "https://www.gob.pe/36240-solicitar-visa-de-turista-para-ingresar-al-peru?child=112920";
 const TW_FREE = "https://www.boca.gov.tw/cp-220-4486-7785a-2.html";
@@ -829,6 +830,30 @@ export const WORLD_VISAS: VisaRoute[] = [
     agency: ["Ministry of Foreign Affairs of Japan", "日本外务省"], url: "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
     proof: { quote: "Japan has reciprocal visa exemption arrangements with 74 countries and regions listed in the table below.", read: "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html" },
     only: { nationals: ["BN", "ID", "MY", "KR", "SG", "TH", "HK", "MAC", "TW", "AD", "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IS", "IE", "IT", "LV", "LI", "LT", "LU", "MT", "MC", "ME", "NL", "MK", "NO", "PL", "PT", "RO", "SM", "RS", "SK", "SI", "ES", "SE", "CH", "GB", "CA", "US", "AR", "BS", "BB", "BR", "CL", "CR", "DO", "SV", "GT", "HN", "MX", "PA", "PY", "PE", "SR", "UY", "AU", "NZ", "IL", "QA", "TR", "AE", "LS", "MU", "TN"], text: B("Nationals of the 74 countries and regions on Japan's visa-exemption list.", "日本免签名单所列 74 个国家和地区的公民。") } }),
+  /* Australia's two lists (Department of Home Affairs, the eVisitor (subclass 651) and ETA (subclass 601) pages, both
+     "Last updated: 28/11/2026"), read whole with curl on 2026-12-29: 36 passports for the eVisitor, 34 lines for the ETA
+     (33 passports and British National (Overseas), which has no passport code here, so it is named in the text instead).
+     Together they are the 45 passports the public record marks as an authorization for Australia, no more and no fewer,
+     so the two agree and neither is FULL. Both are visas in Australian law, applied for before the trip; everyone else
+     applies for the Visitor visa (subclass 600). The eVisitor is first: it is free, and a passport on both lists may use
+     either. The people of Jersey, Guernsey, the Isle of Man and the Dutch, Danish, French and Finnish places hold their
+     country's passport (visaMarks adds them). */
+  visit({ id: "au-evisitor", country: "AU", short: "eVisitor (subclass 651), free, applied for online", name: ["Australia eVisitor visa (subclass 651)", "澳大利亚 eVisitor 电子访客签证（651 类别）"],
+    who: ["Citizens of the 36 European countries on Australia's eVisitor list, the EU's, the United Kingdom (British citizens), Andorra, Iceland, Liechtenstein, Monaco, Norway, San Marino, Switzerland and the Vatican among them.", "澳大利亚 eVisitor 名单所列 36 个欧洲国家的公民，包括欧盟国家、英国（英国公民）、安道尔、冰岛、列支敦士登、摩纳哥、挪威、圣马力诺、瑞士和梵蒂冈。"],
+    employer: ["Applied for online before the trip, free. It is valid for 12 months, with stays of up to 3 months after each entry, for a holiday, family, or business visits; no work. British passports other than a British citizen's (British National (Overseas) among them) can't be used. Vatican passports must show Vatican nationality.", "出行前在线申请，免费。有效期 12 个月，每次入境可停留最长 3 个月，可用于旅游、探亲或商务访问，不得工作。英国公民以外的英国护照（包括英国国民（海外））不可申请。梵蒂冈护照须注明梵蒂冈国籍。"],
+    agency: ["Department of Home Affairs, Australia", "澳大利亚内政部"], url: AU_EVISITOR,
+    proof: { quote: "You must be a citizen of and hold a valid passport from one of these countries to be eligible for the eVisitor", read: AU_EVISITOR },
+    more: [more("The eVisitor is free.", "eVisitor 免费。", "The eVisitor is free.", AU_EVISITOR),
+      more("Each visit can last up to 3 months.", "每次入境可停留最长 3 个月。", "You can stay in Australia for 3 months after each entry.", AU_EVISITOR)],
+    only: { nationals: ["AD", "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IS", "IE", "IT", "LV", "LI", "LT", "LU", "MT", "MC", "NL", "NO", "PL", "PT", "RO", "SM", "SK", "SI", "ES", "SE", "CH", "GB", "VA"], text: B("Citizens of the countries on Australia's eVisitor list.", "澳大利亚 eVisitor 名单所列国家的公民。") } }),
+  visit({ id: "au-eta", country: "AU", short: "Electronic Travel Authority (ETA, subclass 601), in the Australian ETA app", name: ["Australia Electronic Travel Authority (ETA, subclass 601)", "澳大利亚电子旅行授权（ETA，601 类别）"],
+    who: ["Holders of a passport from one of the 34 countries and jurisdictions on Australia's ETA list: the United States, Canada, Japan, South Korea, Singapore, Malaysia, Brunei, Hong Kong, Taiwan, the United Kingdom (British citizens and British Nationals (Overseas)) and 24 European countries.", "持澳大利亚 ETA 名单所列 34 个国家和地区护照者：美国、加拿大、日本、韩国、新加坡、马来西亚、文莱、香港、台湾、英国（英国公民及英国国民（海外））以及 24 个欧洲国家。"],
+    employer: ["Applied for in the Australian ETA app before the trip, with a live photo of the face; the app's service charge is AUD20 and there is no other charge. It is valid for 12 months or until the passport expires, with stays of up to 3 months after each entry; no work. Taiwan's official and diplomatic passports are not eligible.", "出行前通过 Australian ETA 应用程序申请，须现场拍摄面部照片；应用程序服务费为 20 澳元，无其他费用。有效期 12 个月或至护照到期（以较早者为准），每次入境可停留最长 3 个月，不得工作。台湾公务及外交护照不适用。"],
+    agency: ["Department of Home Affairs, Australia", "澳大利亚内政部"], url: AU_ETA,
+    proof: { quote: "You must hold a valid passport from one of these countries or jurisdictions to be eligible for an ETA.", read: AU_ETA },
+    more: [more("The app's service charge is AUD20, and there is no other charge.", "应用程序服务费为 20 澳元，无其他费用。", "There is a service charge of AUD20 to use the Australian ETA app. There is no other charge payable for an ETA.", AU_ETA),
+      more("Each visit can last up to 3 months.", "每次入境可停留最长 3 个月。", "You can remain in Australia for 3 months after each entry.", AU_ETA)],
+    only: { nationals: ["AD", "AT", "BE", "BN", "CA", "DK", "FI", "FR", "DE", "GR", "HK", "IS", "IE", "IT", "JP", "LI", "LU", "MY", "MT", "MC", "NO", "PT", "SM", "SG", "KR", "ES", "SE", "CH", "TW", "NL", "GB", "US", "VA"], text: B("Holders of a passport from the countries and jurisdictions on Australia's ETA list.", "持澳大利亚 ETA 名单所列国家和地区护照者。") } }),
   visit({ id: "gb-eta", country: "GB", short: "Electronic travel authorisation (ETA) instead of a visa", name: ["UK electronic travel authorisation (ETA)", "英国电子旅行许可（ETA）"],
     who: ["Nationals of the 83 countries and territories on the Immigration Rules' ETA list, who visit for up to 6 months without a visa.", "《移民规则》ETA 名单所列 83 个国家和地区的公民，短期访问最长 6 个月，无需签证。"],
     employer: ["Applied for in the UK ETA app or on GOV.UK before travelling, one for each traveller, babies included.", "出行前在 UK ETA 应用或 GOV.UK 网站申请，每位旅客（包括婴儿）都须办理。"],

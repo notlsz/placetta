@@ -316,6 +316,13 @@ def text_of(url, ua=UA, lang=None):
     # are valid UTF-8, and Windows-1252 when they aren't (planalto.gov.br declares none and serves it: read as UTF-8,
     # every accented letter of Brazil's migration law became a replacement mark and its quote was "not on the page")
     s = decode(data)
+    # a page whose body is carried as JSON-escaped HTML in an attribute, for a script to draw (Australia's Home Affairs
+    # visa pages, 2026-12-29: the list of eligible passports is only there): that copy is read as well, unescaped
+    if "\\u003c" in s:
+        j = html.unescape(s)
+        for a, b in (("\\u003c", "<"), ("\\u003e", ">"), ("\\u0026", "&"), ("\\u0027", "'"), ('\\"', '"'), ("\\n", " "), ("\\t", " "), ("\\r", " ")):
+            j = j.replace(a, b)
+        s = s + "\n" + re.sub(r'"[a-zA-Z]+":"?', " ", j)
     s = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", s)
     s = re.sub(r"<[^>]+>", " ", s)
     return html.unescape(s), "200"

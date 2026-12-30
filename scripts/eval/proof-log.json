@@ -26212,5 +26212,65 @@
   "found": true,
   "sha256": "868c92c5aba81b09",
   "context": " occupancy has been submitted. the facility is ready to pass inspection. step 7 once the facility passes the permitting inspection, the food service permit will be emailed to the address on file. step 8 please obtain a business license within your local municipality. within "
+ },
+ {
+  "id": "visa:au-evisitor",
+  "read": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/evisitor-651",
+  "quote": "You must be a citizen of and hold a valid passport from one of these countries to be eligible for the eVisitor",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "47c5befc3450d45c",
+  "context": "criteria to be eligible for the evisitor. \"}, [{ have an eligible passport\", \", you must be a citizen of and hold a valid passport from one of these countries to be eligible for the evisitor: andorra austria belgium bulgaria croatia cyprus czech republic denmark estonia"
+ },
+ {
+  "id": "visa:au-evisitor:more1",
+  "read": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/evisitor-651",
+  "quote": "The eVisitor is free.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "47c5befc3450d45c",
+  "context": "ne listed on your passport, must submit a separate application. \"},{ -1, cost\", the evisitor is free. \"},{ -1, apply from\", you must be outside australia when you apply. do not arra"
+ },
+ {
+  "id": "visa:au-evisitor:more2",
+  "read": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/evisitor-651",
+  "quote": "You can stay in Australia for 3 months after each entry.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "47c5befc3450d45c",
+  "context": "u can leave and re-enter australia as many times as you want while it is valid. you can stay in australia for 3 months after each entry. if you want to stay longer than 3 months at a time, you must apply for a differ"
+ },
+ {
+  "id": "visa:au-eta",
+  "read": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601",
+  "quote": "You must hold a valid passport from one of these countries or jurisdictions to be eligible for an ETA.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "fb6a34562311c2d3",
+  "context": "gible for an electronic travel authority. \"}, [{ have an eligible passport\", \", you must hold a valid passport from one of these countries or jurisdictions to be eligible for an eta. you cannot apply for an eta with a non-citizen passport, certificate of identit"
+ },
+ {
+  "id": "visa:au-eta:more1",
+  "read": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601",
+  "quote": "There is a service charge of AUD20 to use the Australian ETA app. There is no other charge payable for an ETA.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "fb6a34562311c2d3",
+  "context": " (vevo) my tourist refund scheme (trs) ​ \" /> up to 3 months at a time</p> \" /> there is a service charge of aud20 to use the australian eta app. there is no other charge payable for an eta.&nbsp;</p> \" /> in most cases we will tell you of the result of your eta applica"
+ },
+ {
+  "id": "visa:au-eta:more2",
+  "read": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601",
+  "quote": "You can remain in Australia for 3 months after each entry.",
+  "checked": "2026-12-29",
+  "method": "curl",
+  "found": true,
+  "sha256": "fb6a34562311c2d3",
+  "context": "u can leave and re-enter australia as many times as you want while it is valid. you can remain in australia for 3 months after each entry. if you stay in australia for long periods or make frequent visits to australia,"
  }
 ]

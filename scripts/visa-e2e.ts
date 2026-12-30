@@ -186,6 +186,16 @@ for (const [q, from, to, st] of [
   const a = visaAnswer(q, { home: "San Jose, CA", today: TODAY });
   ok(a?.purpose === "visit" && a.country === to && a.from === from && visitNeed(to, from, TODAY).answer.st === st, "asked plainly", `"${q}": a ${from} passport to ${to}`, [a?.purpose, a?.from, a?.country, visitNeed(to, from, TODAY).answer.st]);
 }
+/* Australia's two lists, Home Affairs' own (src/visas/world.ts au-evisitor and au-eta, read 2026-12-29): 36 passports for the
+   free eVisitor and 33 for the ETA, 45 in all, the same 45 the public record marks as an authorization. A passport on both
+   is shown the eVisitor first; a New Zealander needs neither; everyone else is told the Visitor visa (subclass 600). */
+{
+  const EV = VISAS.find(v => v.id === "au-evisitor"), ETA = VISAS.find(v => v.id === "au-eta");
+  ok(EV?.only?.nationals.length === 36 && ETA?.only?.nationals.length === 33 && new Set([...EV.only!.nationals, ...ETA.only!.nationals]).size === 45 && ["US", "JP", "KR", "SG", "MY", "BN", "HK", "TW", "CA"].every(c => ETA.only!.nationals.includes(c) && !EV.only!.nationals.includes(c)) && ["PL", "RO", "HR", "CZ"].every(c => EV.only!.nationals.includes(c) && !ETA.only!.nationals.includes(c)), "australia", "the eVisitor list holds 36 passports and the ETA list 33, 45 in all", [EV?.only?.nationals.length, ETA?.only?.nationals.length]);
+  for (const [from, st, r] of [["US", "own", "au-eta"], ["JP", "own", "au-eta"], ["HK", "own", "au-eta"], ["GB", "own", "au-evisitor"], ["DE", "own", "au-evisitor"], ["PL", "own", "au-evisitor"], ["JE", "own", "au-evisitor"], ["NZ", "free", undefined], ["CN", null, "au-visitor-600"], ["IN", null, "au-visitor-600"], ["MX", null, "au-visitor-600"]] as [string, string | null, string | undefined][]) {
+    const a = visitNeed("AU", from, TODAY).answer; ok(a.st === st && a.r?.id === r, "australia", `a ${from} passport to Australia: ${st ?? "the visa"}`, [a.st, a.r?.id]);
+  }
+}
 for (const [q, from, to] of [["Which work visa does my Thai restaurant need for a cook from Mexico?", "MX", "US"], ["Can I bring my cook from China to the US on a visa?", "CN", "US"], ["Which visa does a French engineer need to work in Japan?", "FR", "JP"], ["Do I need a work visa for Mexico?", undefined, "MX"]] as [string, string | undefined, string][]) {
   const a = visaAnswer(q, { home: "San Jose, CA", today: TODAY }); ok(a?.purpose === "work" && a.country === to && a.from === from, "asked plainly", `"${q}": work in ${to}, from ${from ?? "unsaid"}`, [a?.purpose, a?.from, a?.country]);
 }

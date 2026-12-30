@@ -218,7 +218,8 @@ needs no visa is still offered one. Each list below fixes that for its destinati
 3. [ ] United Kingdom: the visa national list (Immigration Rules, Appendix Visitor: Visa national list) and the ETA.
 4. [ ] Japan: the Ministry of Foreign Affairs' visa exemption list.
 5. [ ] China: the unilateral visa-free list and the 240-hour transit list (the National Immigration Administration).
-6. [ ] Canada (eTA or visa, IRPR), Australia (ETA, eVisitor), South Korea (K-ETA exemptions), Thailand, Singapore,
+6. [ ] Canada (eTA or visa, IRPR; on branch `growth/2026-12-26`, waiting for the push), Australia (ETA, eVisitor; on
+   branch `growth/2026-12-29`, waiting for the push: `au-evisitor` 36 and `au-eta` 33, read 2026-12-29), South Korea (K-ETA exemptions), Thailand, Singapore,
    Malaysia, Türkiye, Mexico, Saudi Arabia, the UAE, Indonesia, India: one a day.
 7. [ ] Once 2 to 6 are in: a page per destination and passport for the 20 passports in the founder's lists of
    2026-12-20 (US, China, India, UK, Germany, France, Canada, Korea, Japan, Australia, Mexico, Brazil, the
@@ -322,3 +323,13 @@ needs no visa is still offered one. Each list below fixes that for its destinati
 - 2026-12-29: `/` opened by a browser in Chinese goes to `/zh`, or to `/zh-hant` when it is in Traditional (site/home.js); every other browser, and every crawler that doesn't say it
   reads Chinese, gets the English page as before, and the hreflang links are unchanged. EN there comes back and stays. The visit keeps who sent it (`pl-from`, site/track.js). For
   outreach to Hong Kong, Macau and Taiwan: send `placetta.com` itself, it opens in Traditional.
+- 2026-12-29 (evening, the daily growth queue): Australia. Home Affairs' own eVisitor (subclass 651) and ETA (subclass 601)
+  pages (both "Last updated: 28/11/2026"), read whole with curl today: 36 passports may use the free eVisitor and 33 (and
+  British Nationals (Overseas)) the ETA, AUD20 in its app; each visit up to 3 months. `au-evisitor` and `au-eta` carry them
+  in `src/visas/world.ts` with six sentences in proof-log.json and proofChecks.json, so a British, German or Polish passport
+  is now shown the eVisitor and an American, Japanese or Singaporean one the ETA, each with its page, where before they got
+  only "an authorization" and a link. The two lists together are exactly the 45 the public record marks, so nothing it said
+  was wrong and neither is a complete list (`FULL`). The proof reader now also reads a page carried as escaped HTML for a
+  script to draw (Home Affairs' lists are only there). WebFetch was refused for these pages today, so curl is the one
+  reading. test:visa-e2e checks both lists and 11 passports. Score against iVisa and VisaHQ: 9 (every Australian answer
+  quoted from Home Affairs; Papua New Guinea's arrangements of July 1, 2026 and New Zealanders' own page not yet read).

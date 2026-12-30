@@ -71,7 +71,9 @@ const ARRIVAL = /\bvoa\b|on arrival|at the border|permit on arrival/i;
 /** Something applied for: a visa, an electronic authorization, a pre-registration, a permit. */
 const APPLIED = /visa|\beta\b|etas|ease|authori[sz]ation|permit|schengen/i;
 
-const AUTHORIZATION = /authori[sz]ation|\beta\b|etas|ease|qazeta/i;
+/* Australia's eVisitor (subclass 651) is a visa in its law, as its ETA (601) is, but both are asked for online by passports
+   that need nothing else, so both are read as authorizations (2026-12-29). */
+const AUTHORIZATION = /authori[sz]ation|\beta\b|etas|ease|qazeta|evisitor/i;
 /** An electronic authorization: asked for online even by a passport that needs no visa. */
 export const visaAuthorization = (r: Route): boolean => AUTHORIZATION.test(en(r) + " " + r.id);
 /** Entry with no visa and nothing to apply for. */
