@@ -438,9 +438,11 @@ item in a row on one axis, one focus per screen).
     61 to 90 day head start doesn't prepare one, and the renewal alerts, the runway and the store's page say why
     ("Square says this location closed, so Odelia holds the renewal"), with the runway's Start it hidden. Still open
     puts them back in play at once (Start it on the runway, or the monitor's next round). Remainder: item 146.)
-116. Closed in Clover and Toast: Clover's merchant and Toast's restaurant have no closed field read today. Read each one's
-    own docs that day for a field that says a place closed for good (never a day's hours), and feed it to the same
-    `closed` list (supabase/functions/integrations/places.ts).
+116. (Done 2026-12-30 01:00 UTC for Toast: general.archived, "Returns `true` if the restaurant has been archived from the
+    Toast platform", read that day on Toast's General schema, puts the restaurant in `closed`, unless a restaurant Toast
+    hasn't archived is at the same street (Toast's own page: "A common reason for archiving a restaurant is if the
+    restaurant was created in error"). Clover's merchant page, read that day, shows no such field: none is read.
+    Remainder, now item 151.)
 117. (Done 2026-12-27 13:00 UTC with item 113: the unattended read carries `closed` through closedOnto, in placesWeek.)
 118. (Done 2026-12-23 21:00 UTC: a floor plan review_documents reads, with several stores, puts its Seats on the store it
     names: the store whose application it was uploaded to, the store whose address is printed on it (addressFact's same
@@ -711,9 +713,29 @@ item in a row on one axis, one focus per screen).
 150. A store's staff on Remove it: when the owner removes a closed store, its staff list rows and their clocks stay on the
     list. Offer, on the same tap, to close the rows of staff who worked only there, so nobody is reminded for a shop
     that's gone.
+151. Clover's closed merchant: Clover's merchant reference page shows no field that says a merchant closed (read
+    2026-12-30). Read Clover's merchant object schema or its app-uninstall and merchant webhooks, on Clover's own pages,
+    for a sign a merchant is gone for good, and only then feed it to `closed` (integrations places.ts cloverPlaces).
+152. An app's two records at one address: Toast's archived copy beside a live restaurant at the same street says nothing
+    (item 116), but Square, Shopify and Google are read without that check, so an INACTIVE duplicate beside an ACTIVE
+    location at one street would mark the store closed. Apply the same same-street check in readPlaces for every app.
 
 ## Log
 
+- 2026-12-30 01:00 UTC (Dec 29 8 pm, Eastern), autonomy builder: a restaurant Toast archived is read as closed (item
+  116; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88, 99
+  and 104 still wait). Before, Toast's RestaurantInfo was read for its address, phone and hours only, so a restaurant
+  Toast archived stayed one of the business's places: a store there kept its renewals, inspections and staff reminders
+  going until the owner thought to remove it, and an untracked one could be offered as a store to add (1 needless store row
+  and every renewal card it brings). Now general.archived, read that day on Toast's General schema ("Returns `true` if
+  the restaurant has been archived from the Toast platform"), puts it in `closed` like Square's INACTIVE, so its store
+  gets Still open and Remove it on its page, and its renewals, staff clocks and inspections are held (items 115
+  and 147; 0 cards until the owner answers); an archived
+  copy beside a restaurant Toast still runs at the same street, the "created in error" case Toast's page names, says
+  nothing, and a missing field is never read as archived. Clover's merchant page shows no such field, so Clover is item
+  151. 1 new deno test in places_test.ts (fails without it). No screen changed. Score 9.5: Toast's own flag, read the
+  way Lindy and Sierra keep a record in step with its system of record, with the owner deciding; the other apps'
+  duplicates are item 152.
 - 2026-12-29 23:10 UTC (Dec 29 6 pm, Eastern), autonomy builder: a store its app says closed holds its staff clocks and
   inspections too (item 147; the feedback query ran read-only and returned no open asks; items 1 to 5, 12, 16, 17, 76,
   88, 99 and 104 still wait). Before, a store Square, Shopify or Google marked closed, still waiting on the owner's Still
