@@ -17837,3 +17837,33 @@ Why: the stage comes down smoothly. The check waited until its top had passed 50
 Fix: two sessions met it the same morning. This one had the check wait until the top stood still for twelve frames (five runs,
 five passes); b9b3c56 reached main first and has it wait until the top is where the check wants it, and that one stands.
 Rule: a check of where something ends up waits for it to stop. "Past a line" is a moment on the way, not the end.
+
+## 2026-12-29: the sentinel called a missing file a failing test (issue #306, a false alarm; found by the fixing task)
+
+**What happened.** The sentinel's hunt runs one suite every half hour on a fresh checkout. When test:lessons' turn came it stopped at `ENOENT: site/guides/plan/index.json` before one
+property ran, and the hunt opened "npm run test:lessons fails on main". Nothing was failing: with the guides built, every property held.
+
+**The cause.** The guides are built, never committed, and two properties read them since December 24. That day's rule, "a job that runs a check reading a built guides file builds the guides
+before it", was written for workflow files and its property reads workflow files; the hunt starts its suite from a script (`scripts/sentinel-hunt.mjs`, `ROTATION`), where the property never looked.
+
+**The guard.** The hunt asks of the suite it picked whether it reads site/guides/ (`readsBuilt`, scripts/sentinel-issues.mjs), builds first when it does, and reports a build that fails as
+its own finding without running the suite. `npm run test:sentinel` holds it.
+
+**The rule.** A rule about what runs before a check covers every place a check is started from: a workflow line, and a script that runs suites by name. A watcher's finding says what it
+saw; a file that isn't there is not a test that failed.
+
+## 2026-12-30: a state lowered every filing fee, and one row of six said so (found by the re-read, fixed before anyone was quoted the old fee twice)
+
+**What happened.** The Missouri Secretary of State took $5 off its filings on October 1, 2026 ("Schedule of Fees and Charges (October 1, 2026)"; forms revised 10/2026). On December 30 the
+re-read called one sentence gone: the foreign LLC's form, replaced that day at the address we read, said $100.00 where it had said $105.00. The LLC's own articles, the corporation's
+incorporation and authority, and the two partnerships went on being found, each on a page the Secretary hadn't changed (the FAQ, "business.asp", last year's forms on the s1 server), and each
+$5 over what the office charges; the partnership row had read the renewal's fee as the registration's since December 4.
+
+**The cause.** A sentence is checked against the page it was read on, and an office keeps more than one page. A fee change shows on the schedule and on the form a person files months
+before the pages that explain them catch up, so "found today" was true of five rows that were wrong.
+
+**The guard.** When a sentence leaves, the reader names every other row read on that office's pages, on any of its servers, and says to read the office's schedule and each of them again
+(`same_office`, scripts/eval/proof-read.py). A property holds it.
+
+**The rule.** A fee is quoted from the office's schedule of fees or from the form that is filed, before any page that explains them. One sentence gone at an office is a question about
+all of that office's rows, the same day.

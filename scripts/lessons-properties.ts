@@ -539,6 +539,21 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     ([name, ok, out]) => (!!out && ok(out)) || `${name}: ${out ? out.length + " entries" : "no output " + py.stderr.slice(0, 200)}`);
 }
 
+// 2026-12-30: Missouri took $5 off every filing on October 1, and the re-read called one sentence gone (the foreign LLC's
+// form) while five more rows were found on pages the Secretary hadn't changed, each $5 too high. When a sentence leaves,
+// the reader names every other row read on that office's pages, on any of its servers, and no other office's.
+{
+  const E = (id: string, read: string) => ({ id, read, quote: "x", checked: "2026-12-30", method: "curl", found: true });
+  const log = [E("mo-llc-qualify", "https://www.sos.mo.gov/CMSImages/Business/llc4.pdf?v=2"), E("mo-llc-form", "https://s1.sos.mo.gov/CMSImages/Business/llc1.pdf"), E("mo-corp-form", "https://www.sos.mo.gov/business/faqs"),
+    E("mo-tax", "https://dor.mo.gov/register-business/"), E("ks-llc-form", "https://sos.ks.gov/forms/business_services/dl.pdf"), E("fda", "https://www.fda.gov/food")];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nprint(json.dumps([m.same_office(d['log'], b) for b in d['bad']]))"],
+    { input: JSON.stringify({ log, bad: [["mo-llc-qualify"], [], ["fda"], ["mo-llc-qualify", "mo-llc-form", "mo-corp-form"]] }), encoding: "utf8" });
+  const got: Record<string, string[]>[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a sentence that leaves names its office's other rows, on every server of that office, and nobody else's", [0], () =>
+    (got.length === 4 && JSON.stringify(got[0]) === JSON.stringify({ "sos.mo.gov": ["mo-llc-form", "mo-corp-form"] }) && !Object.keys(got[1]).length && !Object.keys(got[2]).length && !Object.keys(got[3]).length)
+      || `got ${JSON.stringify(got)} ${py.stderr.slice(0, 200)}`);
+}
+
 // 2026-12-12: Spain's Seguridad Social answered its employer registration page in English, where it had answered in
 // Spanish that afternoon, and the Spanish sentence the row quotes was called gone by the re-read, then reported as a
 // changed rule by the nightly sweep. Its cache keeps one language per address, whoever asks. A real page without the
