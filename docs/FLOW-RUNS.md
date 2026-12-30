@@ -179,7 +179,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   accounts; across the whole library 79 licences of kinds that usually renew carried no rule (2026-12-10: health permits
   in San Francisco, San Mateo, Alameda and San Diego counties and San Antonio; business licences and tax certificates
   in Las Vegas, Clark County, Henderson, Tampa, Miami, Milpitas and Alhambra; the
-  states' alcohol licences), one a run. Read on 2026-12-11 and found to state no term: Tampa's business tax pages
+  states' alcohol licences), one a run. Of the states' alcohol licences Georgia's, Florida's and Texas's carry a rule
+  (Texas since 2026-12-30, from TABC's own sheet for the permit); Virginia's, New Jersey's, Massachusetts's,
+  Pennsylvania's and Utah's carry none yet. Read on 2026-12-11 and found to state no term: Tampa's business tax pages
   (tampa.gov/business-tax, its "how do I" and "about us" pages and the new receipt application). Read on 2026-12-12
   and found to state no term: Milpitas's business licence pages (milpitas.gov/243/Apply and /251/Renew say only that
   notices go out 45 days before the licence expires; try the municipal code), and San Diego County's food FAQ and
@@ -448,6 +450,37 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-30, the fixing task (08:48 UTC): Missouri lowered its filing fees and six rows say so now; the sentinel no longer
+  calls a missing file a failing test; the library's sources were read again; Texas's alcohol permit carries its renewal
+  rule. The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and its coverage check
+  held (484 places, 11 kinds, 5,324 plans, baseline met). 5 of 15 schedules were late at the start (the heartbeat, the
+  jurisdiction watch, the log export, the sentinel and waiting.yml); the watch's two checks were run here. CI on main was red from f54d374 to 717f601 on one check, `test:site-links`, the Simplified label on the Traditional
+  home page: fixed by the run before this one in c7e13c9, which reached main while this run walked, and not touched here.
+  The sentinel's #306, "npm run test:lessons fails on main", was a false alarm: its hunt runs one suite each half hour on a
+  fresh checkout, and test:lessons reads site/guides/plan/index.json, which is built and never kept, so it stopped on a
+  missing file before one property ran (with the guides built, all hold). The hunt now asks whether the suite it picked
+  reads site/guides/, builds first when it does, and reports a build that fails as its own finding (`readsBuilt`,
+  scripts/sentinel-issues.mjs; four checks in `npm run test:sentinel`; lesson and row).
+  The re-read: 2,642 proofs, 2,459 found today with curl, 54 by WebFetch and 11 in a browser on their listed days, 118
+  not readable today (last-seen day kept; the proxy dropped Hamburg's, Zürich's and the Vigili del Fuoco's hosts among
+  them; `ms-mdes-ui` and `major:cn-trademark` answered with a not-found page, as before), and one sentence gone:
+  `mo-llc-qualify`. The Missouri Secretary of State took $5 off its filings on October 1, 2026 (its "Schedule of Fees
+  and Charges (October 1, 2026)" and the forms revised 10/2026); the foreign LLC's form at the address we read was
+  replaced between yesterday's read and today's. Five more Missouri rows were still found, on pages the Secretary
+  hasn't changed (the FAQ, business.asp, last year's forms on its s1 server), each wrong. All six now quote the schedule
+  or the form that is filed, read today with curl: LLC articles $100 on paper ($45 online), foreign LLC $100,
+  incorporation from $53, a foreign corporation's authority $150, a limited partnership $100, and a limited liability
+  partnership $55 for two partners, $80 for three, $105 for four or more (its row had carried the renewal's fee as the
+  registration's). The reader now names every other row of an office when one of its sentences leaves (`same_office`,
+  scripts/eval/proof-read.py; a property; lesson and row). Gold cases: 236, 227 with curl, 9 by WebFetch, none missing;
+  36 library sentences read by hand have 17 days or more left (`cbp-5106`, `fre-business-tax` and San José's two
+  building rows first: read them by January 10, as Open work says), and 8 of the gold cases' 20.
+  Widened (Open work, renewal rules): Texas's alcohol permit renews every two years, from TABC's own sheet for the BG
+  permit ("Your license is valid for two years from the date its issued.", the page's spelling), found by the re-read's
+  own reader. Before the push: `scripts/push.sh`, which runs CI's whole list on GitHub's browser and fonts after the
+  rebase, with deno; before it, here: types, sectors, agent (5,055), lessons, home, smart, edges, invariants,
+  jurisdictions, registry, accuracy, sentinel and test:seo (490). Not taken up here, each with its own issue and task:
+  Plano's revised food permit (#305), two filing links that died (#300). Nothing new for the founder.
 - 2026-12-29, the fixing task (23:06 UTC): two red runs had one cause each and both are fixed; the library's sources were
   read again; Florida's alcohol license carries its renewal rule. The watch: no "Jurisdiction watch failing" or "Nightly
   flow walk failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). 2 of

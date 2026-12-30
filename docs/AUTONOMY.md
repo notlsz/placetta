@@ -704,9 +704,7 @@ item in a row on one axis, one focus per screen).
     Updates list once ("Square says Flushing closed; its sign permit expires in 14 days"), so the question is answered
     before the date passes, never by Odelia alone.
 147. Done 2026-12-29 (staff clocks and inspections held for a store its app says closed; log).
-148. The held inspection's booking in the app: an inspection booking the owner starts in the chat (inspection_booking
-    book, src/live.ts) for a store marked closed still goes up for approval and to the filer. Read the mark there and
-    answer with why it waits, as the monitor now does, so no booking for a closed shop reaches an agency's portal.
+148. Done 2026-12-30 (an inspection booking for a store its app says closed is held in the chat and on its card; log).
 149. A held inspection deadline with no app: deadlineUpdates holds an inspection's reminder through its deadline's app;
     one saved without an app (an older booking) still says the prep. Read the booking (insp-<booking>-<date>) for its
     store, so every inspection of a closed store says why it waits.
@@ -719,9 +717,32 @@ item in a row on one axis, one focus per screen).
 152. An app's two records at one address: Toast's archived copy beside a live restaurant at the same street says nothing
     (item 116), but Square, Shopify and Google are read without that check, so an INACTIVE duplicate beside an ACTIVE
     location at one street would mark the store closed. Apply the same same-street check in readPlaces for every app.
+153. A held renewal's card already up: a renewal prepared and put up for approval before the store's app marked it
+    closed can still be approved and filed. Read the mark in fileable (src/forms/versions.ts) for a renewal's
+    application as item 148 does for a booking, saying why it waits, while a form that closes or surrenders the license
+    still files.
+154. Still open said in the chat: "Flushing is still open" while a store is marked closed changes nothing until the owner
+    taps Still open on the store's page. Put the same Still open up as a one-tap card from the chat (closedAnswer), so
+    the owner answers where they already are.
 
 ## Log
 
+- 2026-12-30 05:00 UTC (Dec 30 12 am, Eastern), autonomy builder: an inspection booking for a store its app says closed
+  is held in the chat and on its card (item 148; the feedback query was not run, as no database read is open to this
+  run; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, with Flushing marked closed by Square and
+  waiting on the owner's Still open or Remove it, "book the inspection" in the chat made a booking request and put it up
+  for approval, "move the inspection" had the team or Odelia's email ask the agency for a new time, and a booking card
+  already up before the mark could still be approved and sent to the portal worker (in the tests' case: 1 booking
+  request, 1 approval card, 1 ask to the agency, 1 card that files). Now inspection_booking's book and reschedule, its
+  plan, request_filing_approval and fileable (the app's tap, a text's approve, Autopilot and Approve all) read the same
+  mark (src/closedHold.ts bookingHeldBy): nothing is made or sent, the old card is taken down in the chat and can't be
+  approved in the app, and each says why ("Square says this location closed, so Odelia holds the inspection's booking
+  and nothing goes to the agency") (0, 0, 0, 0 until the owner answers). The mock inspection still runs; Still open, or
+  a closed store that isn't this one, lets the card file. 9 new checks in npm run test:agent (they fail without it). Screen:
+  the approval sheet's alert line, at 375, 768 and 1280 with fit-check and --align on the sample with its stores marked
+  closed and its card made a booking's (0 offenders). Score 9.5: like Sierra and Lindy checking the system of record
+  before an action that reaches someone outside, the card itself refuses, not only the morning job; Harbor Compliance and
+  Gamut book what's asked. Next: items 149 to 154.
 - 2026-12-30 01:00 UTC (Dec 29 8 pm, Eastern), autonomy builder: a restaurant Toast archived is read as closed (item
   116; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88, 99
   and 104 still wait). Before, Toast's RestaurantInfo was read for its address, phone and hours only, so a restaurant
