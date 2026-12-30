@@ -17780,3 +17780,16 @@ speaker, it stood with the forty-fives: dark, soft and slow. Then the pitch shif
 - "Is it young?" is a comparison. Make the thing it must not be (forty-five, seventy, a child) and see which one it is nearest to.
 - Something asked for twice in the same words was not delivered the first time. Start from why the first answer was believed.
 - What is repaired in the mix is recorded again instead: a tool that pulls a voice apart leaves its marks on it.
+
+## 2026-12-29: a section moved, and the header went on asking for it (live for two hours, found by the look after the deploy)
+
+**What happened.** The header is white on the dark of the first screens and black after them, and it knew where the dark ended by the last dark section's name. That section
+(the eight forms) moved to /more.html and the new stage took its place. So on /more the header was white on white from the top of the page to the forms, three screens
+down, and on the home page a white bar lay over the dark stage. Every suite passed: none asked whether the header could be read.
+
+**The rule.** Before a section moves, read everything that asks for it by name, scripts too, not only its links and its styles; and look at the page it moves to from its first
+screen, as it ships. Whether words can be read is measured off the screen (`npm run test:someday`, part 13), not off a class.
+
+**And.** The same look found three cards further down /more, their words printed over one another, and a note saying we have no SOC 2 report under a footer that shows one (the founder
+confirmed the five seals on December 14). The layout checker had listed that page two days before, and it was put down as an older finding. On a page we are changing there are no
+older findings: it is fixed, or the reason it stands is written beside it.

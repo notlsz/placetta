@@ -355,6 +355,9 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
   // the stage of "Someday" is the home page's; the eight forms at their own speed are this one's
   if (!/<link rel="preload" as="script" href="\/someday\.js[^>]*>\n/.test(page) || !main.includes("<!-- fill -->")) throw new Error("site/more.html: the home page's /someday.js line, or the eight forms here, are missing");
   page = page.replace(/<link rel="preload" as="script" href="\/someday\.js[^>]*>\n/, `<script defer src="/fill.js?v=${assetV("site/fill.js")}"></script>\n`);
+  // its first screen is white: the header is the one for a white page before any script says so
+  if (!page.includes('<header class="hdr" id="hdr">')) throw new Error("site/more.html: the home page's header isn't where it was");
+  page = page.replace('<header class="hdr" id="hdr">', '<header class="hdr light" id="hdr">');
   const title = "More about Placetta: case studies, coverage and plans", desc = "Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.";
   const d = dated("/more.html", versioned(page));
   page = block(page, "head", head({ path: "/more.html", title, desc, extra: SERIF_PRELOAD, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");

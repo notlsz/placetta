@@ -4585,3 +4585,17 @@ html[lang^="zh"] body .wait h3{font-family:var(--zhserif);line-height:1.35;lette
 .wait-n b{font:300 clamp(48px,5.4vw,68px)/1.1 var(--serif);letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums lining-nums}
 .wait-d{margin:4px 0 0;font-size:16px;line-height:1.5;color:var(--ink2)}
 @media (min-width:1024px){body #pricing .wait{grid-column:1;grid-row:3;align-self:end}}
+
+/* ---------------------------------------------------- /more.html: the three cards of "Your name is on every filing" (2026-12-29)
+   The home page's own #security is a heading with a list beside it, and its two columns took this one too: three cards in what was left, a hundred
+   pixels each, their words printed over one another. Here the heading stands over the cards, and they have the page's width. */
+html.hv body #security.sec:has(.tmfeat) .ctr{grid-template-columns:minmax(0,1fr)}
+html.hv body #security.sec:has(.tmfeat) .sh{max-width:44em!important}
+html.hv body #security.sec:has(.tmfeat) .fcrow .nm{min-width:0;flex:1 1 auto}
+html.hv body #security.sec:has(.tmfeat) .fct{padding-inline:0!important}
+html.hv body #security.sec:has(.tmfeat) .fcv{margin-inline:0!important}
+html.hv body #security.sec:has(.tmfeat) .sh .sub{margin-top:14px!important}
+/* the three pictures start on one line whatever the words over them take; a phone has the words alone, one under the other */
+@media (min-width:900px){html.hv body #security.sec .tmfeat{grid-template-rows:auto 1fr;row-gap:0}html.hv body #security.sec .tmfeat>.fcard{display:grid;grid-row:span 2;grid-template-rows:subgrid}}
+@media (max-width:767px){html.hv body #security.sec .tmfeat{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:26px!important;margin:0!important;padding:0!important;overflow:visible!important}}
+html.hv body #security.sec:has(.tmfeat) .fcrow :is(.pill,.dt){flex:none;max-width:52%;text-align:right;white-space:normal}

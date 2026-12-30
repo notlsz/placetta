@@ -49,7 +49,7 @@
 <link rel="stylesheet" href="/fonts/fonts-zh.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=1108b9b5df">
+<link rel="stylesheet" href="/landing.css?v=0a6bfc313e">
 <!-- on a phone the serif (273 KB, two files) is asked for once the first screen is drawn, not in a race with it: until
      site/late.js marks the page (html.fl) the headings are set in the serif's stand-ins, which keep its line breaks, so
      nothing moves when it arrives (docs/LESSONS.md, 2026-12-12). Wider screens preload it and are not held. Without
@@ -758,7 +758,7 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<link rel="preload" as="script" href="/landing.js?v=096baa8b75" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/landing.js?v=a232ea40d4" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/crew.js?v=36c99f8ad9" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/someday.js?v=7ad44fff19" fetchpriority="low" data-late>
 <script defer src="/wall.js?v=01503d804d"></script>
