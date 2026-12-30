@@ -4436,7 +4436,7 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
 /* a phone: the shop from one edge of the screen to the other, and the film cut to it (scripts/art/street/cut.sh: a window
    of 1360 by 1000 whose left edge is at 282 of the frame's 2,000) */
 @media (max-width:767px){
- #top.sg{--hd:68px;--sh:calc(100vw*.836);--dx:calc(var(--sw)*.012);padding-bottom:22px}   /* a hair to the right: the light box by the door is whole, and stands off the edge of the glass */
+ #top.sg{--hd:68px;--sh:calc(100vw*.836);--dx:calc(var(--sw)*.012);padding-bottom:32px}   /* a hair to the right: the light box by the door is whole, and stands off the edge of the glass */
  .sg-v video{inset:0 auto auto 14.1%;width:68%;height:88.889%}
  .sg-s{clip-path:inset(0 18% 11.4% 12.5%)}.sg-d img{inset:0 auto auto 12.5%;width:69.5%;height:88.889%}   /* the papered shop, cut to the same and a hair more (papers.py): the rest of it isn't sent */
  .sg-e{background:linear-gradient(180deg,var(--ground) 0,rgba(12,11,10,.72) 4%,rgba(12,11,10,.2) 13%,rgba(12,11,10,0) 18%),linear-gradient(0deg,var(--ground) 11.4%,rgba(12,11,10,.86) 13.6%,rgba(12,11,10,.52) 17.6%,rgba(12,11,10,.2) 22%,rgba(12,11,10,0) 27%)}   /* the night is whole where the film ends (88.9%), so no walker is cut by its edge */
