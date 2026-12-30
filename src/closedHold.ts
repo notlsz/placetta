@@ -6,6 +6,12 @@
    again from that moment: Start it on the runway, or the monitor's next round. Nothing else changes: the store, its
    permits and its deadlines stay as they are, and a renewal already filed or approved is left alone.
 
+   The same mark holds a closed store's staff clocks and inspections (item 147, 2026-12-29): its staff aren't reminded
+   of a certificate (the morning, src/initiative.ts; the row says why, src/staffClock.ts clockLine), the team gets no
+   task to book its inspection and the owner isn't asked how one went (monitor/inspections.ts), and an inspection's
+   reminder says it's held instead of offering a mock inspection (monitor deadlineUpdates). Still open takes them up
+   again with the renewals.
+
    Pure and import-free: the monitor (Deno) and the app both read it. */
 
 type Words = { en: string; zh: string };
@@ -29,4 +35,16 @@ export function heldBy(stores: unknown, o: { store?: unknown; app?: unknown }): 
 export const heldWords = (source: string): Words => ({
   en: `${source} says this location closed, so Odelia holds the renewal. If it's still open, say so on the store's page and Odelia takes the renewal back up.`,
   zh: `${source} 显示此门店已关闭，Odelia 暂缓续办。如果仍在营业，请在门店页面点“仍在营业”，Odelia 会继续续办。`,
+});
+
+/** What a held staff certificate reminder says, on the person's row. */
+export const staffHeldWords = (source: string): Words => ({
+  en: `${source} says this location closed, so Odelia holds the reminders`,
+  zh: `${source} 显示此门店已关闭，Odelia 暂停提醒`,
+});
+
+/** What a held inspection says, in its date's reminder. */
+export const inspectionHeldWords = (source: string): Words => ({
+  en: `${source} says this location closed, so Odelia holds the inspection's booking and prep. If it's still open, say so on the store's page and Odelia takes them back up.`,
+  zh: `${source} 显示此门店已关闭，Odelia 暂缓检查的预约和准备。如果仍在营业，请在门店页面点“仍在营业”，Odelia 会继续。`,
 });

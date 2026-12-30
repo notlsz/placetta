@@ -147,6 +147,30 @@ console.log(`   ${asked} questions asked`);
   ok(held > 120, "held", "the panel holds trips each visa opens", held);
   ok([...SCHENGEN_STATES, "AX", "MC", "VA"].sort().join() === [...VISAS_HELD.SCH.own].sort().join(), "held", "a Schengen visa is for the countries the library says are Schengen's, and the three entered on it", VISAS_HELD.SCH.own.join());
   for (const [c, rs] of Object.entries(HELD_RULES)) for (const h of rs) for (const l of ["en", "zh"] as const) ok(h.by.length > 0 && (h.by.length === 1 || h.say[l].includes("{v}")) && !/\{(?!v\})/.test(h.say[l]) && h.quote.length > 40 && h.url.startsWith("https://"), "held", `${c}: the rule names the visas it is for`, h.say[l]);
+  // naming one isn't having one (2026-12-25, bug hunt): "I don't have a US visa" was told that theirs takes the place of Mexico's
+  const TAKES = /take the place of a visa|可以不用另办签证/, HINT = /If you have a US visa or green card/;
+  const NO = ["I'm Chinese and I don't have a US visa. Do I need a visa for Mexico?", "I have a Chinese passport and no US visa, going to Mexico", "I'm Indian, going to Mexico without a green card. Do I need a visa?", "I'm Chinese and never had a US visa. Do I need a visa for Costa Rica?",
+    "I'm Chinese. Do I need a visa for Mexico if I don't have a US visa or a green card?", "My US visa was refused. Can I visit Mexico on a Chinese passport?", "I was denied a US visa. I'm Chinese, do I need a visa for Panama?", "I'm Chinese, my US visa got revoked, do I need a visa for Mexico?",
+    "中国护照，没有美国签证，去墨西哥旅游需要签证吗？", "中国护照，没有美签和绿卡，去墨西哥旅游需要签证吗？", "中国护照，美签被拒，去墨西哥旅游需要签证吗？", "中国护照，无美国签证，去巴拿马旅游需要签证吗？", "中国护照，还没拿到美国签证，去墨西哥旅游需要签证吗？"];
+  const OPEN = ["My US visa expired. I'm Chinese, do I need a visa for Mexico?", "I'm Chinese with an expired US visa. Do I need a visa for Mexico?", "I'm Chinese, my US visa isn't valid anymore, do I need a visa for Mexico?", "I'm Chinese and I'm applying for a US visa. Do I need a visa for Mexico?", "I'm Chinese and my US visa application is pending. Do I need a visa for Mexico?",
+    "Do I need a visa for Mexico with a Chinese passport and a Mexican green card?", "I'm Chinese and I used to have a US visa. Do I need a visa for Mexico?", "中国护照，美国签证过期了，去墨西哥旅游需要签证吗？", "我是中国公民，正在申请美国签证，去墨西哥旅游需要签证吗？", "中国护照，美签还没下来，去墨西哥旅游需要签证吗？"];
+  const HAS = ["I'm Chinese with a valid US visa. Do I need a visa for Mexico?", "My US visa is not expired. I'm Chinese, do I need a visa for Mexico?", "I'm Chinese and I've had a US visa since 2023. Do I need a visa for Mexico?", "I'm Chinese. Do I need a visa for Mexico if I have a US visa?", "I'm Chinese, I have a US visa but no green card. Do I need a visa for Mexico?",
+    "I used my US visa last year. I'm Chinese, do I need a visa for Mexico?", "I'm Chinese and I have a permanent resident green card. Do I need a visa for Mexico?", "中国护照，美国签证没过期，去墨西哥旅游需要签证吗？", "中国护照，美签明年到期，去墨西哥旅游需要签证吗？", "中国护照，有十年美签，去墨西哥旅游需要签证吗？"];
+  for (const [qs, takes, hint] of [[NO, false, false], [OPEN, false, true], [HAS, true, false]] as const) for (const q of qs) {
+    const a = visaAnswer(q, { home: "San Jose, CA", today: TODAY }), t = a ? a.text.en + a.text.zh : "";
+    ok(!!a && ["MX", "CR", "PA"].includes(a.country) && TAKES.test(t) === takes && HINT.test(t) === hint, "held", `"${q}": ${takes ? "has one" : hint ? "not in hand, told what one would do" : "has none, and isn't told of one"}`, a?.country + " " + a?.text.en.slice(0, 160));
+  }
+  // the other six are read the same way, two named together, and a second sentence about the first (2026-12-29)
+  const names = (q: string) => { const a = visaAnswer(q, { home: "San Jose, CA", today: TODAY }), t = a?.text.en ?? ""; return [a?.country, /^Your .* (take the place of|is what)/.test(t) ? "had" : "", (/If you have ([^.]*?), you may not/.exec(t) ?? [])[1] ?? ""].join("|"); };
+  const ALL = "a US visa or green card, or a Schengen, UK, Canadian or Japanese visa", NO_US = "a Schengen, UK, Canadian or Japanese visa";
+  for (const [q, want] of [
+    ["I'm Chinese and I don't have a Schengen visa. Do I need a visa to visit France?", "FR||"], ["I'm Chinese and my Schengen visa expired. Do I need a visa to visit France?", "FR||"], ["我是中国公民，没有申根签证，去法国旅游需要签证吗？", "FR||"],
+    ["I'm Chinese, my UK visa was refused. Do I need a visa for Mexico?", "MX||a US visa or green card, or a Schengen, Canadian or Japanese visa"], ["I'm Chinese and I have no US or Schengen visa. Do I need a visa for Mexico?", "MX||a UK, Canadian or Japanese visa"],
+    ["中国护照，没有美国或申根签证，去墨西哥旅游需要签证吗？", "MX||a UK, Canadian or Japanese visa"], ["中国护照，英国签证过期了，去墨西哥旅游需要签证吗？", "MX||" + ALL], ["中国护照，日本签证被拒，去墨西哥旅游需要签证吗？", "MX||a US visa or green card, or a Schengen, UK or Canadian visa"],
+    ["I don't have a US visa but I have a Schengen visa. I'm Chinese, do I need a visa for Mexico?", "MX|had|"], ["I'm Chinese and I have a US visa. It expired last year. Do I need a visa for Mexico?", "MX||" + ALL], ["My US visa and my green card expired. I'm Chinese, do I need a visa for Mexico?", "MX||" + ALL],
+    ["I'm Chinese, I have a US visa and my Schengen visa expired. Do I need a visa for Mexico?", "MX|had|"], ["I'm Chinese and my US visa from 2015 has expired. Do I need a visa for Mexico?", "MX||" + ALL],
+    ["I'm Chinese and I can't get a US visa. Do I need a visa for Mexico?", "MX||" + NO_US], ["im chinese and i dont have a us visa, do i need a visa for mexico?", "MX||" + NO_US], ["We're Chinese and none of us has a US visa. Do we need a visa for Mexico?", "MX||" + NO_US], ["I'm Chinese and I haven't got a US visa yet. Do I need a visa for Mexico?", "MX||" + NO_US], ["中国护照，有美签，但已过期，去墨西哥旅游需要签证吗？", "MX||" + ALL], ["中国护照，美签没有了，去墨西哥旅游需要签证吗？", "MX||" + NO_US], ["中国护照，有美国签证，没有墨西哥签证，去墨西哥旅游需要签证吗？", "MX|had|"], ["I'm Chinese with a valid Schengen visa. Do I need a visa for Mexico?", "MX|had|"],
+  ] as const) ok(names(q) === want, "held", `"${q}": ${want}`, names(q));
 }
 /* The way people really ask (2026-12-24): the passport comes with "with", "on" or "I'm", in any case, and nobody says
    "visit". "Do I need a visa for France with a US passport?" was answered with the United States' work visas. */

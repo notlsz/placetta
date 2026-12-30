@@ -15,7 +15,7 @@
 // translate role's route (_shared/llm.ts), cheapest first; the text is public, so a free tier may take it (publicOnly).
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { callModel } from "../_shared/llm.ts";
-import { type About, acceptable, apart, batchesOf, distinct, messageText, proofRequest, readAnswer, translateRequest, UI_LANGS } from "../_shared/ui_i18n.ts";
+import { type About, acceptable, apart, batchesOf, distinct, everyRow, messageText, proofRequest, readAnswer, translateRequest, UI_LANGS } from "../_shared/ui_i18n.ts";
 import catalog from "./catalog.json" with { type: "json" };
 
 const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
@@ -56,22 +56,16 @@ function busy(ip: string): boolean {
   return t.length > 12;
 }
 
+type Row = { key: string; text: string; model: string | null };
 type Kept = { t: Record<string, string>; old: string[]; last: string[] };
 /** What a language has, less any line that would be refused today; the website's lines not yet read twice; and those asked for again. */
 async function kept(lang: string, keys?: string[]): Promise<Kept> {
-  const out: Kept = { t: {}, old: [], last: [] };
-  for (let from = 0; ; from += 1000) {
-    let q = admin.from("ui_translations").select("key, text, model").eq("lang", lang).range(from, from + 999);
-    if (keys) q = q.in("key", keys);
-    const { data, error } = await q;
-    if (error) throw error;
-    for (const r of data ?? []) {
-      const key = r.key as string, src = SOURCE.get(key);
-      if (src !== undefined && !acceptable(src, r.text, lang)) continue;
-      out.t[key] = r.text as string;
-      const model = String(r.model ?? ""); if (model.endsWith(AGAIN)) out.last.push(key); else if (main(key) && !model.endsWith(READ_TWICE)) out.old.push(key);
-    }
-    if (!data || data.length < 1000 || keys) break;
+  const out: Kept = { t: {}, old: [], last: [] }, mine = () => admin.from("ui_translations").select("key, text, model").eq("lang", lang);
+  const read = async (q: PromiseLike<{ data: unknown; error: unknown }>) => { const { data, error } = await q; if (error) throw error; return (data ?? []) as Row[]; };
+  for (const r of await (keys ? read(mine().in("key", keys)) : everyRow<Row>((after, before) => read(mine().gt("key", after).lt("key", before).order("key").limit(1000))))) {
+    const src = SOURCE.get(r.key); if (src !== undefined && !acceptable(src, r.text, lang)) continue;
+    out.t[r.key] = r.text;
+    const model = r.model ?? ""; if (model.endsWith(AGAIN)) out.last.push(r.key); else if (main(r.key) && !model.endsWith(READ_TWICE)) out.old.push(r.key);
   }
   return out;
 }

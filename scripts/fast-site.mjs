@@ -189,7 +189,9 @@ export function splitLanding(html, tag, link, css, stats = { split: 0, first: 0 
   const head = html.indexOf("</head>"), one = html.indexOf("<section", head), next = html.indexOf("<section", one + 1);
   // inside the end of what stands before it, so "the section right after this one" rules (.a + .b) still hold
 let two = next;
-  for (let was = -1; two > 0 && was !== two;) { was = two; two = html.slice(0, two).trimEnd().length; if (html.slice(0, two).endsWith("-->")) two = html.lastIndexOf("<!--", two - 1); }
+  // (a note, or a sheet or a script of the next section's own, stands before it and holds nothing: the last thing on the first screen is before those too)
+  for (let was = -1; two > 0 && was !== two;) { was = two; two = html.slice(0, two).trimEnd().length; const till = html.slice(0, two), own = /<\/(style|script|noscript)>$/i.exec(till), link = /<link\b[^>]*>$/i.exec(till);
+    if (till.endsWith("-->")) two = html.lastIndexOf("<!--", two - 1); else if (own) two = till.toLowerCase().lastIndexOf("<" + own[1].toLowerCase(), two - 1); else if (link) two = link.index; }
   two = html[two - 1] === ">" && html.startsWith("</", html.lastIndexOf("<", two - 1)) ? html.lastIndexOf("<", two - 1) : html.slice(0, next).lastIndexOf("</section>");
   if (head < 0 || one < 0 || two < one || html.indexOf(tag) > head) return html;
   const names = namesIn(html.slice(html.search(/<html\b/i), html.indexOf("<head", 0) + 5) + html.slice(head, two)), own = [], from = html.indexOf(tag) + tag.length;
@@ -200,5 +202,7 @@ let two = next;
   const first = firstScreen(css, names); stats.split++; stats.first += first.length;
   // the head tells the browser to paint once its first screen is read (rel="expect", docs/LESSONS.md): that is here now
   const top = html.slice(0, from - tag.length).replace(/(<link rel="expect" href=")#[\w-]+(" blocking="render">)/, "$1#fsEnd$2");
+  // a sheet named inside another's rules is words, not a sheet: the page would come undressed (docs/LESSONS.md, 2026-12-27)
+  const open = html.slice(0, two), inside = ["style", "script", "noscript", "template", "textarea"].find((t) => open.toLowerCase().lastIndexOf("<" + t) > open.toLowerCase().lastIndexOf("</" + t)); if (inside || open.lastIndexOf("<!--") > open.lastIndexOf("-->")) throw new Error(`fast-site: the whole sheet would stand inside a ${inside ? `<${inside}>` : "comment"}, where nobody asks for it`);
   return top + `<style data-from="first-screen">${first}</style>` + rest + html.slice(head, two) + `<i id="fsEnd" hidden></i>` + link + own.join("") + html.slice(two);
 }

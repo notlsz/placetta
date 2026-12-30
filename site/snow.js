@@ -72,7 +72,9 @@
     // the air behind the words, and the things that move over the card: each is wiped only where it was drawn
     const air = over && behind ? make(behind, -1) : null, ag = air && air.getContext("2d"), front = make(host, (o.z || 4) + 1), fg = front.getContext("2d");
     let W = 0, H = 0, HX = 0, HY = 0, UP = 0, free = 150, left = 0, flakes = [], bits = [], balls = [], glints = [], wiped = [], ledges = [], wind = 0, gust = 0, last = 0, raf = 0, on = true, seen = true, slow = 0, weary = false, still = false, run = null, next = 0, runs = 0, played = false, threw = false, ptr = null, hit = false, dead = false, pale = !!o.light, lion = 0, lionV = 0, light = null, lastY = scrollY, shakeN = 0;
-    const small = () => W < 700, sheet = new Image(); if (o.ledges.some(L => L.ride)) sheet.src = "/img/snow/run-7005f9.webp"; const ready = () => sheet.complete && sheet.naturalWidth > 0 && F.length > LION;
+    const small = () => W < 700, sheet = new Image(), piste = o.ledges.find(L => L.ride); // her pictures (300 KB) are asked for on the way down to her card
+    if (piste) { const ask = () => { sheet.src = "/img/snow/run-7005f9.webp"; }; if (!("IntersectionObserver" in window)) ask(); else new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); ask(); } }, { rootMargin: "900px 0px" }).observe(piste.el); }
+    const ready = () => sheet.complete && sheet.naturalWidth > 0 && F.length > LION;
 
     /* The drift's own shape: the wind's, not an even coat. On the card it is a run: a hill to come in over, a long ramp that
        ends in a lip, a roller to land behind, on a wide screen a second lip, and a flat place by the lion. Thin at the corners. */
@@ -416,7 +418,7 @@
   if (!hero || !box || !hero.classList.contains("sg")) return;
   // never deeper than the room above the box: the words over it stay in the clear
   const room = () => { const b = box.getBoundingClientRect(), a = [...document.querySelectorAll("#top .sg-p,#top .sg-q,#top h1 em")].map(x => x.getBoundingClientRect()).filter(r => r.width && r.bottom <= b.top + 1 && r.right > b.left).map(r => r.bottom); return a.length ? b.top - Math.max(...a) : 20; };
-  const snow = start({ over: hero, behind: hero.querySelector(".sg-w"), stage: card || box, wrap: card && card.closest(".sp-stage"), photo: "/media/street.webp", clear: "#fill", hands: true, target: box.querySelector("input"), z: 4,
+  const snow = start({ over: hero, behind: hero.querySelector(".sg-w"), stage: card || box, wrap: card && card.closest(".sp-stage"), get photo() { return document.querySelector("#top .sg-s")?.currentSrc || "/media/street.webp"; }, clear: "#someday", hands: true, target: box.querySelector("input"), z: 4,
     ledges: [{ el: box, get cap() { return clamp(room() - 5, 0, 19); } }, ...(card ? [{ el: card, get cap() { return window.innerWidth < 700 ? 34 : 54; }, ride: true }] : []), ...(roof ? [{ el: roof, get cap() { return clamp(roof.clientWidth / 62, 6, 15); }, inset: 0, cls: "snow-roof" }] : [])] });
   if (!snow) return;
   const b = button(snow, "snow-b"); hero.appendChild(b);

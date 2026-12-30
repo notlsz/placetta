@@ -79,6 +79,9 @@ const devFonts = (): Plugin => ({
 
 /** pdf.js's image decoders, standard fonts and character maps, next to the app (pdfjs/), for drawing the filled forms' pages
  *  (src/forms/render.ts). Without them a form still draws, minus the odd scanned image. Not in the one-file build. */
+/** The character maps a PDF may name: the format's own list (ISO 32000-2, table 116), the 2004 pair Japanese software writes, and pdf.js's four that turn a
+ *  character's number into Unicode. 65 of its 168: the host takes 20,000 files, and nobody's PDF can ask for the rest (docs/LESSONS.md, 2026-12-27). */
+const NAMED = new Set("GB-EUC-H GB-EUC-V GBpc-EUC-H GBpc-EUC-V GBK-EUC-H GBK-EUC-V GBKp-EUC-H GBKp-EUC-V GBK2K-H GBK2K-V UniGB-UCS2-H UniGB-UCS2-V UniGB-UTF16-H UniGB-UTF16-V B5pc-H B5pc-V HKscs-B5-H HKscs-B5-V ETen-B5-H ETen-B5-V ETenms-B5-H ETenms-B5-V CNS-EUC-H CNS-EUC-V UniCNS-UCS2-H UniCNS-UCS2-V UniCNS-UTF16-H UniCNS-UTF16-V 83pv-RKSJ-H 90ms-RKSJ-H 90ms-RKSJ-V 90msp-RKSJ-H 90msp-RKSJ-V 90pv-RKSJ-H Add-RKSJ-H Add-RKSJ-V EUC-H EUC-V Ext-RKSJ-H Ext-RKSJ-V H V UniJIS-UCS2-H UniJIS-UCS2-V UniJIS-UCS2-HW-H UniJIS-UCS2-HW-V UniJIS-UTF16-H UniJIS-UTF16-V UniJIS2004-UTF16-H UniJIS2004-UTF16-V KSC-EUC-H KSC-EUC-V KSCms-UHC-H KSCms-UHC-V KSCms-UHC-HW-H KSCms-UHC-HW-V KSCpc-EUC-H UniKS-UCS2-H UniKS-UCS2-V UniKS-UTF16-H UniKS-UTF16-V Adobe-GB1-UCS2 Adobe-CNS1-UCS2 Adobe-Japan1-UCS2 Adobe-Korea1-UCS2".split(" "));
 const pdfjsAssets = (): Plugin => ({
   name: "placetta-pdfjs-assets",
   apply: "build",
@@ -87,7 +90,7 @@ const pdfjsAssets = (): Plugin => ({
     for (const dir of ["wasm", "standard_fonts", "cmaps"]) {   // cmaps: Chinese, Japanese and Korean PDFs that name a standard character map (src/forms/render.ts)
       if (!existsSync(root + dir)) continue;
       for (const f of readdirSync(root + dir)) {
-        if (/^quickjs/.test(f)) continue;   // the PDF scripting engine: never used here
+        if (/^quickjs/.test(f) || (f.endsWith(".bcmap") && !NAMED.has(f.slice(0, -6)))) continue;   // (quickjs: the PDF scripting engine, never used here)
         this.emitFile({ type: "asset", fileName: `pdfjs/${dir}/${f}`, source: readFileSync(root + dir + "/" + f) });
       }
     }

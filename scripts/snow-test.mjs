@@ -86,7 +86,8 @@ for (const [w, h, path] of [[375, 740, "/?xmas=1"], [768, 1024, "/?xmas=1"], [12
   await p.context().close();
 }
 // the run, on the page's own clock
-const ready = p => p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page && window.placettaSnow.page.look().ready, null, { timeout: 15000 });
+/** Her pictures are asked for on the way down to her card (2026-12-27): there, and back. */
+const ready = async p => { await p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page, null, { timeout: 15000 }); await show(p); await p.waitForFunction(() => window.placettaSnow.page.look().ready, null, { timeout: 15000 }); await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.waitForTimeout(150); };
 /** In the page: a finger on the snow of the card, at a share of its width (or a distance from the lion), d px over the card's edge. */
 const HAND = () => { const S = window.placettaSnow.page, pad = document.querySelector(".sp-pin > .snow-hit"), at = (t, x, y, id) => pad.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: x, clientY: y, bubbles: true, isPrimary: true })); window.__hand = { S, at, box: () => pad.getBoundingClientRect(), press(u = .5, id = 5) { const b = pad.getBoundingClientRect(); at("pointerdown", b.left + b.width * u, b.bottom - 6, id); }, let(u = .5, id = 5) { const b = pad.getBoundingClientRect(); at("pointerup", b.left + b.width * u, b.bottom - 6, id); }, until(f, most = 1200) { let i = 0; for (; i < most && !f(S.look()); i++) window.__step(1); return i < most; } }; };
 for (const [w, h] of [[375, 740], [768, 1024], [1280, 800], [1680, 950]]) {
@@ -122,7 +123,7 @@ for (const [w, h] of [[375, 740], [768, 1024], [1280, 800], [1680, 950]]) {
   ok(hitL.tilt > .02, `the lion at ${w}: shakes when a snowball hits it`, JSON.stringify(hitL));
   ok(!p.errs.length, `the run at ${w}: no error from the page or the canvas`, p.errs.join(" | ")); await p.context().close();
 }
-{ const p = await open(1280, 800); await p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page && window.placettaSnow.page.look().ready); await p.waitForTimeout(300);
+{ const p = await open(1280, 800); await ready(p); await p.waitForTimeout(300);
   await show(p); await own(p); await p.evaluate(() => { const S = window.placettaSnow.page; S.set(true); S.go(); for (let i = 0; i < 1200; i++) { window.__step(1); const k = S.look().skier; if (k && k.at === "wave") { window.__step(20); break; } } }); const s = (await look(p)).skier;
   if (s) await p.mouse.click(s.x, s.y - await p.evaluate(() => scrollY));
   ok(!!s && await p.evaluate(() => document.activeElement === document.querySelector("#sgF input")), "pressing Odelia on her run puts the cursor in the box", JSON.stringify(s));
@@ -134,13 +135,17 @@ for (const [w, h] of [[375, 740], [768, 1024], [1280, 800], [1680, 950]]) {
 { const p = await open(1280, 800, "/?xmas=1", { reducedMotion: "reduce" }); await p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page); ok(await p.evaluate(() => !window.placettaSnow.page.on), "less motion asked for: no snow"); await p.click(".snow-b"); ok(await p.evaluate(() => window.placettaSnow.page.on), "and one press turns it on"); await p.context().close(); }
 { const p = await open(1280, 800, "/?xmas=0"); await p.waitForTimeout(2500); ok(!p.got.includes("/snow.js"), "out of season it isn't even fetched"); await p.context().close(); }
 // a phone saving its battery draws thirty frames a second: the whole run is seen, and the snow goes on. One that can't keep up at all lets her finish, then rests
-{ const p = await open(390, 844, "/?xmas=1", { deviceScaleFactor: 2, isMobile: true, hasTouch: true }); await p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page && window.placettaSnow.page.look().ready); await p.waitForTimeout(800); await own(p);
+{ const p = await open(390, 844, "/?xmas=1", { deviceScaleFactor: 2, isMobile: true, hasTouch: true }); await ready(p); await p.waitForTimeout(800); await own(p);
   const run = hz => p.evaluate(hz => { const S = window.placettaSnow.page, seen = []; S.set(true); __step(10, hz); S.go(); for (let i = 0; i < hz * 14; i++) { __step(1, hz); const k = S.look().skier; if (k && seen[seen.length - 1] !== k.at) seen.push(k.at); if (!k && seen.length) break; } const left = S.look(); __step(hz * 3, hz); return { seen, still: left.still, after: S.look().still }; }, hz);
   const thirty = await run(30), eleven = await run(11); ok(/stop,wave,go/.test(thirty.seen.join()) && !thirty.still && !thirty.after, "at thirty frames a second she skis, stops, waves and goes, and the snow goes on", JSON.stringify(thirty)); ok(/stop,wave,go/.test(eleven.seen.join()) && eleven.after, "on a phone that can't keep up she still finishes, and then the snow rests", JSON.stringify(eleven)); await p.context().close(); }
 // what it costs a slow phone: the script of a frame, four times slower than here
-{ const p = await open(390, 844, "/?xmas=1", { deviceScaleFactor: 2, isMobile: true, hasTouch: true }); await p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page && window.placettaSnow.page.look().ready); await p.waitForTimeout(800);
+{ const p = await open(390, 844, "/?xmas=1", { deviceScaleFactor: 2, isMobile: true, hasTouch: true }); await ready(p); await p.waitForTimeout(800);
   const cdp = await p.context().newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   await own(p); const c = await p.evaluate(() => { window.placettaSnow.page.set(true); window.__step(20); window.placettaSnow.page.go(); const t = []; const real = () => { const a = new Date(); return a.getTime(); }; for (let i = 0; i < 40; i++) { const a = real(); window.__step(12); t.push((real() - a) / 12); } t.sort((x, y) => x - y); return { mid: t[20], most: t[39], still: window.placettaSnow.page.look().still }; });
   ok(c.mid < 8 && !c.still, `a frame costs a slow phone ${c.mid.toFixed(1)} ms at the middle`, JSON.stringify(c)); await p.context().close(); }
+// as the built page names its pictures, each with its content's hash (scripts/fast-site.mjs): the street's photo is asked for once, not again by the snow under its bare name (48 KB more on a phone until 2026-12-27)
+{ const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "en-US" }), p = await c.newPage(), got = []; p.on("request", r => { const u = new URL(r.url()); if (/^\/media\/street(-l)?\.webp$/.test(u.pathname)) got.push(u.pathname + u.search); }); await p.route(/\.(mp4|webm)$/, r => r.abort());
+  await p.route(BASE + "/?xmas=1", async r => { const f = await r.fetch(); await r.fulfill({ response: f, body: (await f.text()).replace(/media\/street(?:-l)?\.webp/g, "$&?v=1") }); });
+  await p.goto(BASE + "/?xmas=1"); await p.waitForFunction(() => window.placettaSnow && window.placettaSnow.page); await p.waitForTimeout(1200); ok(got.length && new Set(got).size === 1, "the street's photo has one address: the snow reads the one the page shows", got.join(" ")); /* (asked for twice here, where a routed page keeps no cache) */ await c.close(); }
 await b.close(); server.close();
 console.log(`\ntest:snow: ${bad ? bad + " failed" : "all passed"}`); process.exit(bad ? 1 : 0);
