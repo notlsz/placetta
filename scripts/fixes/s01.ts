@@ -526,12 +526,14 @@ s => {
 });
 
 // 2026-10-18 9bee9054c: SS-4 line 10 was cut at 18 characters, which ran past its short blank and split a word ("Started a new m")
-const SS4 = FORMS.find(f => f.fill === "ss4")!.id;
+const SS4F = FORMS.find(f => f.fill === "ss4")!, SS4 = SS4F.id;
+// the December 2026 edition (eb46c03d9, 2026-12-26) numbers line 10's short blank f1_24 and the line below f1_25; before, f1_25 and f1_26
+const [L10A, L10B] = /December 2026/.test(SS4F.form ?? "") ? [/f1_24\[/, /f1_25\[/] : [/f1_25\[/, /f1_26\[/];
 await forAll("fill: SS-4 line 10 fills its short blank with whole words of at most 11 characters and prints every word", r =>
   Array.from({ length: int(r, 1, 9) }, () => pick(r, ["Started", "a", "new", "milk", "tea", "business", "Hiring", "employees", "Banking", "purpose", "Changed", "type", "of", "organization", "Supercalifragilistic", "LLC", "x".repeat(int(r, 1, 14))])).join(pick(r, [" ", "  "])),
 v => {
   const w = linesOf(SS4, { l10: v }).filter(x => x.id === "l10" && x.kind === "text") as { name: string; v: string }[];
-  const short = w.find(x => /f1_25/.test(x.name))?.v ?? "", rest = w.find(x => /f1_26/.test(x.name))?.v ?? "";
+  const short = w.find(x => L10A.test(x.name))?.v ?? "", rest = w.find(x => L10B.test(x.name))?.v ?? "";
   const all = v.trim().split(/\s+/);
   return (short.length <= 11 && [short, rest].filter(Boolean).join(" ") === all.join(" ") && (!short || all.slice(0, short.split(" ").length).join(" ") === short)) || `"${v}": "${short}" + "${rest}"`;
 });
