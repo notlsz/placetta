@@ -238,6 +238,11 @@ section("uploads: a Chinese PDF that names a standard character map is read");
   await task.destroy();
   ok(/cMapUrl: BASE \+ "cmaps\/"/.test(render) && /cMapPacked: true/.test(render) && (render.match(/getDocument\(/g) ?? []).length >= 3 && (render.match(/getDocument\(\{ data: bytes\.slice\(\), \.\.\.OPEN \}\)/g) ?? []).length === (render.match(/getDocument\(/g) ?? []).length, "the app opens every PDF with the maps");
   ok(/\["wasm", "standard_fonts", "cmaps"\]/.test(vite) && fs.existsSync(root + "cmaps/UniGB-UCS2-H.bcmap") && fs.existsSync(root + "cmaps/Adobe-GB1-UCS2.bcmap"), "the build ships the maps next to the app");
+  // what ships is what a PDF may name (ISO 32000-2, table 116: 14 for GB1, 14 for CNS1, 20 for Japan1, 11 for Korea1), the 2004 pair and pdf.js's own four; and none of
+  // them leans on one left at home (a map names the one it adds to after an 0xE1)
+  const named = (/NAMED = new Set\("([^"]+)"/.exec(vite)?.[1] ?? "").split(" "), maps = fs.readdirSync(root + "cmaps").filter(f => f.endsWith(".bcmap")).map(f => f.slice(0, -6)), lost = named.filter(n => !maps.includes(n));
+  const leans = named.filter(n => maps.includes(n)).flatMap(n => { const b = fs.readFileSync(`${root}cmaps/${n}.bcmap`, "latin1").slice(0, 200); return maps.filter(m => !named.includes(m) && b.includes(`\u00e1${String.fromCharCode(m.length)}${m}`)).map(m => `${n} on ${m}`); });
+  ok(named.length === 65 && new Set(named).size === 65 && !lost.length && !leans.length && ["UniGB-UCS2-H", "GBK-EUC-H", "ETen-B5-H", "90ms-RKSJ-H", "UniJIS-UTF16-H", "KSCms-UHC-H", "Adobe-GB1-UCS2", "Adobe-Japan1-UCS2"].every(n => named.includes(n)), "every map a PDF can name is shipped, and none of them leans on one that isn't", [named.length, lost, leans]);
   const pages = fs.readFileSync("src/pages.tsx", "utf8");
   ok(/if \(unread\.length\) upload\("", "", unread, "facts"\);/.test(pages) && !/Add it under Documents/.test(pages), "a file Business facts can't read goes to Documents itself, for its facts; the person is never told to take it there");
 }

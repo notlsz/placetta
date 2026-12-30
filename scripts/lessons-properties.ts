@@ -55,6 +55,7 @@ import { masked as recordMasked } from "../src/records";
 import { SECRET_LABEL } from "../src/placettaFill";
 import { blocked as memoryBlocked } from "../src/odeliaMemory/privacy";
 import { hantDoc } from "../src/hantText";
+import { placeAbroadOnly } from "../src/geo/gazetteer";
 import { ABROAD_CITIES, allCountries, anyCountry, countryNamed, regionOf } from "../src/geo/allCountries";
 import { cityName } from "../src/geo/places";
 import { movedHere } from "../src/pointerMoved";
@@ -1608,16 +1609,17 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           if ((got === "MAC" ? "MO" : got) !== code) return `${n}: read in ${got ?? "the US"}, it is in ${k.en}`;
           if (ids(n) !== ids(`${n}, ${k.en}`)) return `${n}: planned apart from "${n}, ${k.en}"`;
           return far?.city === city || `${n}: sign-up keeps ${far ? far.city : "nothing"}, it is ${city}`; });
-      forEvery("world: a business named for a big city abroad, at a US address, stays in its state; a name a US town also goes by waits for its country",
+      forEvery("world: a business named for a big city abroad, at a US address, stays in its state; a name a US town also goes by waits for its country at sign-up",
         [["Osaka Sushi, Houston, TX", "TX"], ["Mumbai Grill, Edison, NJ", "NJ"], ["Cebu Bakery, Daly City, CA", "CA"], ["Hanoi Pho, Westminster, CA", "CA"], ["Busan BBQ, Fort Lee, NJ", "NJ"],
-          ["Accra Kitchen, Bronx, NY", "NY"], ["Medellin Cafe, Miami, FL", "FL"], ["Moscow", undefined], ["Delhi", undefined], ["Riga", undefined], ["Palermo", undefined], ["Odessa", undefined],
+          ["Accra Kitchen, Bronx, NY", "NY"], ["Medellin Cafe, Miami, FL", "FL"], ["Moscow", "=RU"], ["Delhi", "=IN"], ["Riga", "=LV"], ["Palermo", "=IT"], ["Odessa", undefined],
           // the afternoon's 17 more (Brno, Sarajevo, Mombasa ...) and the names a US town also goes by, which still wait
           ["Sarajevo Grill, St. Louis, MO", "MO"], ["Brno Bakery, Chicago, IL", "IL"], ["Mombasa Cafe, Seattle, WA", "WA"], ["Novi, MI", "MI"],
-          ["Belgrade", undefined], ["Montevideo", undefined], ["Brisbane", undefined], ["Malmo", undefined],
+          ["Belgrade", "=RS"], ["Montevideo", "=UY"], ["Brisbane", "=AU"], ["Malmo", "=SE"],
           // Dec 10's capitals: a business named for one stays at its US address, and a capital a US town goes by waits
           ["Samarkand Grill, Brooklyn, NY", "NY"], ["Bukhara Restaurant, Houston, TX", "TX"], ["Jaipur Palace, Chicago, IL", "IL"], ["Mogadishu Cafe, Minneapolis, MN", "MN"],
-          ["Havana", undefined], ["Kingston", undefined], ["Nassau", undefined], ["Monrovia", undefined], ["Freetown", undefined]] as [string, string | undefined][],
-        ([t, want]) => { const k = worldPlaces(t).country?.code; return (stateOf(t) === want && (!k || k === "US")) || `${t}: read in ${stateOf(t) ?? k ?? "the US"}, it is ${want ?? "the US, its state unsaid"}`; });
+          ["Havana", "=CU"], ["Kingston", undefined], ["Nassau", "=BS"], ["Monrovia", undefined], ["Freetown", "=SL"]] as [string, string | undefined][],
+        // since 2026-12-27 the plan, which has nobody to ask, reads such a name as the city fifty times the town's size ("=RU"); sign-up still asks
+        ([t, want]) => { const k = worldPlaces(t).country?.code; if (want?.startsWith("=")) return (k === want.slice(1) && !farPlace(t)) || `${t}: read in ${k ?? "the US"}, it is ${want.slice(1)}, and sign-up asks`; return (stateOf(t) === want && (!k || k === "US")) || `${t}: read in ${stateOf(t) ?? k ?? "the US"}, it is ${want ?? "the US, its state unsaid"}`; });
       // Dec 10: "Reykjavik", "Ulaanbaatar", "Bamako" and 123 more capitals and big cities were planned in the US. The Dec 9
       // list held the biggest cities of the 70 countries someone had tried, and nothing checked the rest of the 216 the
       // reader knows by name. Every one reads a city of its own named alone, or names the capital that waits, and why.
@@ -2466,7 +2468,8 @@ forEvery("documents: an employer registration is about staff, the employer ident
   // that place's as much as the town's
   const own = (n: string) => { const k = countryNamed(n); return !!regionOf(n) || (!!k && k.code !== "US" && k.names.exec(n)?.[0]?.trim() === n); };
   const shared = (t: (typeof KNOWN_TOWNS)[number], n: string) => own(n) || KNOWN_TOWNS.some(u => u.state !== t.state && u.names.includes(n))
-    || WORLD_CITIES.some(c => (c.country !== "US" || c.state !== t.state) && c.aliases.some(a => unaccent(a.toLowerCase()) === n));
+    || WORLD_CITIES.some(c => (c.country !== "US" || c.state !== t.state) && c.aliases.some(a => unaccent(a.toLowerCase()) === n))
+    || !!placeAbroadOnly(n, true);   // and a city abroad fifty times its size: Brisbane is Queensland's (2026-12-27)
   forEvery("towns: a town named alone, by a name no other place goes by, is never read as another place whose name its own holds (a business in Miami Beach, 迈阿密海滩, La Puente, North Bergen)",
     KNOWN_TOWNS.flatMap(t => t.names.filter(n => !shared(t, n)).map(n => [t, n] as const)), ([t, n]) => itself(t, n, /[a-z]/.test(n) ? `a business in ${cap(n)}` : n, false));
   forEvery("towns: the City of Los Angeles's own steps go to Los Angeles by name, always with California's, and never to a place whose name only starts with La",
@@ -6431,6 +6434,16 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   const day = tokens("src/fine.css", ":root {"), night = tokens("src/styles.css", ':root[data-theme="dark"] {'), GROUND = ["--bg", "--side", "--card", "--card2", "--card3", "--mist"];
   const pairs = [["day", day], ["night", night]].flatMap(([t, m]) => ["--ink", "--ink2", "--ink3"].flatMap(ink => GROUND.map(g => [t, ink, g, (m as Map<string, string>).get(ink), (m as Map<string, string>).get(g)] as const)));
   forEvery("greys: every ink the app writes in stands 4.5 to 1 or better on every ground it writes on, by day and by night", pairs, ([t, ink, g, a, b]) => (!!a && !!b && apart(a, b) >= 4.5) || `${t}: ${ink} on ${g} is ${a && b ? apart(a, b).toFixed(2) : "missing"}`);
+}
+
+/* 2026-12-28: a language's lines were read from the database in pages of 1,000 with no order named, so a page could hold rows of the one before it:
+   seven of the 33 languages were handed out with up to 1,400 lines missing, others each time. */
+{
+  const under = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(`${d}/${e.name}`) : /\.ts$/.test(e.name) && !/_test\.ts$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  const pages = (f: string, code: string) => [...code.matchAll(/\.range\(/g)].map(m => { const from = Math.max(code.lastIndexOf(";", m.index), code.lastIndexOf(".from(", m.index)); return [f, code.slice(from, m.index)] as const; }).filter(([, q]) => /\.select\(/.test(q));
+  const all = under("supabase/functions").flatMap(f => pages(f, readFileSync(f, "utf8")));
+  forEvery("pages: a list read in pages names its order, to the last row (by its id or its key)", all, ([f, q]) => /\.order\("(?:id|key)"\)\s*$/.test(q) || `${f}: ${q.replace(/\s+/g, " ").slice(0, 160)}`);
+  forEvery("pages: and one that names none, or only a time two rows can share, is caught", ['x.from("t").select("key").eq("lang", l).range(0, 999);', 'x.from("t").select("id").order("created_at").range(0, 999);'], c => !/\.order\("(?:id|key)"\)\s*$/.test(pages("", c)[0]?.[1] ?? 'order("id")') || "let through");
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

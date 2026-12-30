@@ -233,6 +233,11 @@ jobs:
       # starts, nothing sent, and everything big enough to tap on a small phone (scripts/inspect-test.mjs)
       - name: One kitchen a day can be inspected anywhere
         run: npm run test:inspect
+      # "Someday": 44 shops, each its country's own, played to the end with a pointer, a thumb and a keyboard; two papers caught, nothing
+      # sent before the yes, a gift opened in its own words with the name in no request, whole on a small phone in four languages, and
+      # still a page where there is no 3D (scripts/someday-test.mjs)
+      - name: A friend's shop can be opened anywhere
+        run: npm run test:someday
       # every logo whole: each logo file inside its own window, and every logo on every kind of page inside its window, its
       # boxes and the screen, at five widths (scripts/logo-test.mjs; the founder's phone, 2026-12-25)
       - name: No logo is cut
