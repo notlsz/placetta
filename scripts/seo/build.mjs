@@ -27,6 +27,7 @@ import { giftBody, giftThanksBody, referBody } from "./rewards-pages.mjs";
 import { startBody } from "./start-page.mjs";
 import { wallAttrs, wallBody } from "./wall.mjs";
 import { fillAttrs, fillBody } from "./fill.mjs";
+import { SOMEDAY_GIFTS, SOMEDAY_META, SOMEDAY_PATHS, somedayAttrs, somedayGift, somedayBody, somedayData, somedayStage } from "./someday-page.mjs";
 import { companyAttrs, companyBody } from "./company.mjs";
 import { ledgerBody, reportBody } from "./does.mjs";
 import { KINDS, NEAR, WALL_CSS, wall } from "./companies.mjs";
@@ -126,7 +127,7 @@ const { T, FAQ, TIERS } = landingData(landingJs);
 /** The page's own script and stylesheet, each linked with a version from its content, so a deploy never pairs a page with
  *  an old copy of either. */
 const assetV = f => createHash("sha256").update(read(f)).digest("hex").slice(0, 10);
-const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/(src|href)="\/landing\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/(src|href)="\/crew\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/crew.js?v=${assetV(CREW_JS)}"`).replace(/src="\/wall\.js(\?v=[0-9a-f]+)?"/, `src="/wall.js?v=${assetV("site/wall.js")}"`).replace(/src="\/fill\.js(\?v=[0-9a-f]+)?"/, `src="/fill.js?v=${assetV("site/fill.js")}"`).replace(/src="\/company\.js(\?v=[0-9a-f]+)?"/, `src="/company.js?v=${assetV("site/company.js")}"`).replace(/src="\/does\.js(\?v=[0-9a-f]+)?"/, `src="/does.js?v=${assetV("site/does.js")}"`);
+const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/(src|href)="\/landing\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/(src|href)="\/crew\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/crew.js?v=${assetV(CREW_JS)}"`).replace(/src="\/wall\.js(\?v=[0-9a-f]+)?"/, `src="/wall.js?v=${assetV("site/wall.js")}"`).replace(/src="\/fill\.js(\?v=[0-9a-f]+)?"/, `src="/fill.js?v=${assetV("site/fill.js")}"`).replace(/src="\/company\.js(\?v=[0-9a-f]+)?"/, `src="/company.js?v=${assetV("site/company.js")}"`).replace(/(src|href)="\/someday\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/someday.js?v=${assetV("site/someday.js")}"`).replace(/src="\/does\.js(\?v=[0-9a-f]+)?"/, `src="/does.js?v=${assetV("site/does.js")}"`);
 /** The copy the script sets (data-i18n, aria labels, placeholders), written into html[lo, hi) in one language. */
 function fillCopy(html, lo, hi, get) {
   const ok = k => typeof get(k) === "string";
@@ -189,9 +190,9 @@ function demoFill(html, i, get) {
   // the wall of forms (Dec 24), counted when the guides were built
   html = html.replace(/<section class="sec wl" id="wall"[^>]*>/, `<section class="sec wl" id="wall" ${wallAttrs(i ? "zh" : "en")} aria-labelledby="wallH">`)
     .replace(/(<!-- wall -->)[\s\S]*?(<!-- \/wall -->)/, (_, a, b) => `${a}\n${wallBody(i ? "zh" : "en")}\n${b}`);
-  // eight forms filled at once (Dec 26): the counts and the seconds are the product's own
-  html = html.replace(/<section class="f8" id="fill"[^>]*>/, `<section class="f8" id="fill" ${fillAttrs(i ? "zh" : "en")} aria-labelledby="fillH">`)
-    .replace(/(<!-- fill -->)[\s\S]*?(<!-- \/fill -->)/, (_, a, b) => `${a}\n${fillBody(i ? "zh" : "en")}\n${b}`);
+  // the shop everybody says they'll open, opened in one breath (Dec 27); the eight forms it fills are on /more.html at their own speed
+  html = html.replace(/<section class="smd" id="someday"[^>]*>/, `<section class="smd" id="someday" ${somedayAttrs(i ? "zh" : "en")} aria-labelledby="sdH">`)
+    .replace(/(<!-- someday -->)[\s\S]*?(<!-- \/someday -->)/, (_, a, b) => `${a}\n${somedayStage(i ? "zh" : "en")}\n${b}`);
   // the partners, and the tenth place (Dec 26): the commission is /partners' own
   html = html.replace(/<section class="sec co" id="partners"[^>]*>/, `<section class="sec co" id="partners" ${companyAttrs(i ? "zh" : "en", PT_PER)} aria-labelledby="ptH">`)
     .replace(/(<!-- company -->)[\s\S]*?(<!-- \/company -->)/, (_, a, b) => `${a}\n${companyBody(i ? "zh" : "en", PT_PER)}\n${b}`);
@@ -260,7 +261,8 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
   landing = block(landing, "head", head({ path: "/", title: LANDING_TITLE.en, desc: HOME_DESC.en, ld: [orgLd(), websiteLd(SEARCH_PATH), page, service, faqLd],
     // the headline's fonts, on tablets and wider: in the fallback serif the headline took an extra line at 1280px and the demo
     // jumped 30px when Newsreader arrived (CLS 0.14, 2026-12-09); phones keep their bytes for the hero image
-    extra: `<link rel="preload" as="image" href="/media/street-off.webp" fetchpriority="high">\n<link rel="preload" as="image" href="/media/street.webp" imagesrcset="/media/street.webp 1600w, /media/street-l.webp 2560w" imagesizes="(max-width:767px) 500px, 100vw" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">\n${YANDEX}` }), "</title>");
+    // and before all of it, a reader whose browser is in Chinese is taken to the page written in Chinese (site/home.js)
+    extra: `<script async src="/home.js"></script>\n<link rel="preload" as="image" href="/media/street-off.webp" fetchpriority="high">\n<link rel="preload" as="image" href="/media/street.webp" imagesrcset="/media/street.webp 1600w, /media/street-l.webp 2560w" imagesizes="(max-width:767px) 500px, 100vw" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">\n${YANDEX}` }), "</title>");
   landing = versioned(landing.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.en)}</title>`));
   // crawlable links to the content for anything that doesn't run the page's script (people with it see the page as before)
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
@@ -292,7 +294,7 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
   }
   page = page.replace('<p class="prps" id="prPs">Billed yearly</p>', '<p class="prps" id="prPs">按年计费</p>');
   // the footer's money links go to the Chinese pages on /zh (the founder, 2026-12-21: 美国开店 / 美国商标注册 / 价格 / L1签证)
-  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"').replace('href="/why"', 'href="/zh/why"').replace('href="/door"', 'href="/zh/door"').replace('href="/plan?form=', 'href="/zh/plan?form=').replace('href="/inspect"', 'href="/zh/inspect"')
+  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"').replace('href="/why"', 'href="/zh/why"').replace('href="/door"', 'href="/zh/door"').replace('href="/plan?form=', 'href="/zh/plan?form=').replace('href="/inspect"', 'href="/zh/inspect"').replace('href="/someday"', 'href="/zh/someday"')
     .replace(/<a href="\/pricing" data-sec="pricing" data-i18n="foot.pricing">/g, '<a href="/zh/pricing" data-sec="pricing" data-i18n="foot.pricing">');
   const d = dated("/zh", versioned(page));
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
@@ -310,7 +312,7 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
     // and its script is the landing's own with its Chinese in Traditional (scripts/hant.mjs hantScript), so the page
     // doesn't write Simplified over itself and convert it back
     let hant = hantPage(hantUnswitch(page), { zhPath: "/zh", origin: ORIGIN });
-    for (const [src, name] of [[LANDING_JS, "landing"], [CREW_JS, "crew"], ["site/wall.js", "wall"], ["site/fill.js", "fill"], ["site/company.js", "company"], ["site/does.js", "does"]]) {
+    for (const [src, name] of [[LANDING_JS, "landing"], [CREW_JS, "crew"], ["site/wall.js", "wall"], ["site/company.js", "company"], ["site/does.js", "does"]]) {
       const js = hantScript(read(src));
       put(`site/${name}.hant.js`, js);
       // the page names its script on a preload it runs after the first paint (site/late.js), or on a <script>
@@ -318,6 +320,8 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
       if (!at.test(hant)) throw new Error(`zh-hant: nothing names /${name}.js to point at ${name}.hant.js`);
       hant = hant.replace(at, (_, a) => `${a}="/${name}.hant.js?v=${createHash("sha256").update(js).digest("hex").slice(0, 10)}"`);
     }
+    if (!hant.includes('data-someday data-page="zh"')) throw new Error("zh-hant: the stage of \"Someday\" isn't on the page");
+    hant = hant.replace('data-someday data-page="zh"', 'data-someday data-page="hant"');
     put("site/zh-hant.html", hant);
   }
 }
@@ -333,6 +337,9 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
   let main = src.slice(i, j + b.length);
   main = fillCopy(main, 0, main.length, en);
   main = fillDiv(main, '<div class="plans" id="tiers">', tiersHtml(0, en("price.risk")));
+  // eight forms filled at once (Dec 26): the counts and the seconds are the product's own
+  main = main.replace(/<section class="f8 f8-m" id="fill"[^>]*>/, `<section class="f8 f8-m" id="fill" ${fillAttrs("en")} aria-labelledby="fillH">`)
+    .replace(/(<!-- fill -->)[\s\S]*?(<!-- \/fill -->)/, (_, a, b) => `${a}\n${fillBody("en")}\n${b}`);
   let page = landing;
   const ms = page.indexOf("<main>") + "<main>".length, me = page.indexOf("</main>"), hw = page.indexOf('<div class="hwrap">');
   const hwrap = page.slice(hw, closeOf(page, "div", page.indexOf(">", hw) + 1) + "</div>".length);
@@ -345,6 +352,9 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
   // serif at every width, because its heading breaks its lines differently without it (docs/LESSONS.md, 2026-12-10)
   page = page.replace(/<!-- on a phone the serif[^]*?-->\n<style id="serifLate">[^\n]*\n<noscript>[^\n]*<\/noscript>\n/, "");
   if (page.includes("serifLate")) throw new Error("site/more.html: the home page's serifLate style is still in its head");
+  // the stage of "Someday" is the home page's; the eight forms at their own speed are this one's
+  if (!/<link rel="preload" as="script" href="\/someday\.js[^>]*>\n/.test(page) || !main.includes("<!-- fill -->")) throw new Error("site/more.html: the home page's /someday.js line, or the eight forms here, are missing");
+  page = page.replace(/<link rel="preload" as="script" href="\/someday\.js[^>]*>\n/, `<script defer src="/fill.js?v=${assetV("site/fill.js")}"></script>\n`);
   const title = "More about Placetta: case studies, coverage and plans", desc = "Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.";
   const d = dated("/more.html", versioned(page));
   page = block(page, "head", head({ path: "/more.html", title, desc, extra: SERIF_PRELOAD, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");
@@ -1795,9 +1805,33 @@ for (const lang of ["en", "zh", "hant"]) {
     { "@context": "https://schema.org", "@type": "Game", "@id": ORIGIN + path + "#game", name: title.replace(/[｜|:：].*$/, "").trim(), description: desc, url: ORIGIN + path, inLanguage: htmlLang, isAccessibleForFree: true, image: ORIGIN + `/media/og-inspect${lang === "en" ? "" : "-" + lang}.jpg`, publisher: { "@id": ORIGIN + "/#organization" } }] }), "</title>");
   put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), INSPECT_PATHS.zh) : lang === "zh" ? zhShell(html) : html);
 }
+/* ------------------------------------------------------------ "Someday" (scripts/seo/someday-page.mjs, site/someday.js), one page a language */
+put("site/someday.json", somedayData(toHant));
+for (const lang of ["en", "zh", "hant"]) {
+  const path = SOMEDAY_PATHS[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x) : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang], N = new Intl.DisplayNames([L === "zh" ? "zh-CN" : "en"], { type: "region" });
+  const title = conv(SOMEDAY_META.title[L]), desc = conv(SOMEDAY_META.desc[L]), said = conv(SOMEDAY_META.said[L]), country = id => ({ "ca-qc": ["Quebec", "魁北克"], hk: ["Hong Kong", "香港"], tr: ["Turkey", "土耳其"] }[id] ?? [N.of(id.toUpperCase()), N.of(id.toUpperCase())])[L === "zh" ? 1 : 0];
+  let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"${lang === "en" ? " data-speak-guest" : ""}`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
+    + `<main class="gvm">\n<article lang="${htmlLang}" class="gv">\n${somedayBody(lang, conv, country)}\n</article>\n` + shellFoot;
+  html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
+    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")}catch(e){}</script>\n</head>`)
+    .replace("</body>", `<script>(function(){var to=${JSON.stringify(SOMEDAY_PATHS)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=to[k]+location.hash}},true)})})()</script>\n</body>`)
+    .replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
+  const d = dated(path, html), og = ORIGIN + `/media/og-someday${lang === "en" ? "" : "-" + lang}.jpg`;
+  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", image: og, said, extra: SERIF_PRELOAD + "\n" + moneyAlts(SOMEDAY_PATHS) + `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/places.css">\n<link rel="stylesheet" href="/someday.css">\n<script src="/someday.js" defer></script>\n`, ld: [
+    { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [said.replace(/[.。]$/, ""), path]])] }), "</title>");
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), SOMEDAY_PATHS.zh) : lang === "zh" ? zhShell(html) : html);
+  // a gift's own address (SOMEDAY_GIFTS): the same page, with the words and the picture a chat shows over the link in that country's language. For
+  // whoever is sent it, not for search
+  if (lang === "en") for (const id of Object.keys(SOMEDAY_GIFTS)) {
+    const G = somedayGift(id), at = `/someday/${id}`, card = head({ path: at, title: G.said, desc: G.x, locale: G.l.replace("-", "_"), image: `${ORIGIN}/media/og-someday-${id === "tw" ? "hant" : id}.jpg`, said: G.said, extra: SERIF_PRELOAD + `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/places.css">\n<link rel="stylesheet" href="/someday.css">\n<script src="/someday.js" defer></script>\n`, ld: [{ ...webPageLd({ path: at, title: G.said, desc: G.x, d }), inLanguage: G.l }] })
+      .replace('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">', '<meta name="robots" content="noindex, max-image-preview:large">');
+    put(`site${at}.html`, block(html.replace(/<title>[^<]*<\/title>/, `<title>${esc(G.title)}</title>`).replace('id="someday" data-sd-page', `id="someday" data-sd-page data-at="${id}"`), "head", card, "</title>"));
+  }
+}
 const MONEY_PATHS = MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant]);
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), ...Object.values(SOMEDAY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
@@ -1838,6 +1872,7 @@ ${DESCRIPTION_ZH}快哉为每个门店地址梳理所需的全部执照、许可
 - [About Placetta](${ORIGIN}/about.html): the company, what it does, where it works and its prices
 - [How the guides are sourced and checked](${ORIGIN}/editorial.html): the official-source rule
 - [What staff should do when an inspector walks in](${ORIGIN}/door): the steps for a health, fire, building, labor, safety or alcohol inspector, immigration agents, the police, court papers or an emergency, each with the agency's own page, and a printable sign for the register that opens them on any phone in English, Spanish or Chinese
+- [Somebody opened your shop](${ORIGIN}/someday): the shop everybody says they'll quit their job and open, in 44 places' own words: a friend's name goes on its sign, Odelia fills in the papers such a shop needs there, and it opens. In Los Angeles the papers are the agencies' own eight forms, filled in by the program that fills a customer's.
 - [You're the inspector](${ORIGIN}/inspect): a free game, one restaurant kitchen a day with seven things wrong in it, found in a minute; every one breaks a real rule (FDA Food Code 2022, OSHA, Regulation (EC) 852/2004 in the EU and the UK), named with its page. In each of 44 places the restaurant is named after what people there say when something isn't quite right
 - [Measured results](${ORIGIN}/stats.html): what Placetta's filings take, published once 20 real filings are behind a number
 - [License guides, city by city](${ORIGIN}/guides/): every city, business and official form

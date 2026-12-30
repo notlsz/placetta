@@ -315,3 +315,10 @@ needs no visa is still offered one. Each list below fixes that for its destinati
   `spacexsi`, `sap` and `yours`.
 - 2026-12-27: the home page's pictures of the app (site/img/feat) are taken again from the app as it is now: today's one thing on a phone, whole, and the
   licenses each with its own object. For outreach that shows the product, use these and nothing older.
+- 2026-12-27: `/someday` ("Somebody opened your shop"), `/zh/someday` and `/zh-hant/someday`, in the page sitemap and llms.txt: the shop everybody says they'll quit
+  and open, in 44 places' own words. For outreach and for press: the film (`/media/someday-wide-en.mp4`, upright `someday-tall-en.mp4`, and `-zh`), 55 seconds, every form in
+  it an agency's own. Twenty gift pages (`/someday/jp` …) are noindex: each is for whoever is sent it, with that country's shop and words over the link. The home page
+  ends on the same forty-four, and its footer holds every link that stood in a row above it.
+- 2026-12-29: `/` opened by a browser in Chinese goes to `/zh`, or to `/zh-hant` when it is in Traditional (site/home.js); every other browser, and every crawler that doesn't say it
+  reads Chinese, gets the English page as before, and the hreflang links are unchanged. EN there comes back and stays. The visit keeps who sent it (`pl-from`, site/track.js). For
+  outreach to Hong Kong, Macau and Taiwan: send `placetta.com` itself, it opens in Traditional.

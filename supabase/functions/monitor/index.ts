@@ -37,6 +37,7 @@ import { workspaceToday } from "../../../src/localDay.ts";
 import { renewalInHand } from "../../../src/renewal.ts";
 import { renewalStage } from "../../../src/renewalNews.ts";
 import { heldBy, heldWords } from "../../../src/closedHold.ts";
+import { onStore, reminderAbout, theirsLapsed, theirsToRenew } from "../../../src/reminderAbout.ts";
 import { weekDone, weekDoneUpdate, type WeekAudit } from "../../../src/weekDone.ts";
 import { wsDailyLimit } from "../_shared/ai_gate.ts";
 import { weeklyGovernance } from "./governance.ts";
@@ -135,13 +136,25 @@ const held = (source: string | undefined, date: string, lapsed = false): Bi | nu
   return lapsed ? { en: `It expired ${date}. ${w.en}`, zh: `已于 ${date} 过期。${w.zh}` } : { en: `Expires ${date}. ${w.en}`, zh: `${date} 到期。${w.zh}` };
 };
 
-export function deadlineUpdates(ws: string, list: unknown, today: string, apps?: unknown, approvals?: unknown, stores?: unknown): Update[] {
+export function deadlineUpdates(ws: string, list: unknown, today: string, apps?: unknown, approvals?: unknown, stores?: unknown, business?: unknown): Update[] {
   const out: Update[] = [];
   for (const raw of Array.isArray(list) ? list : []) {
     const d = raw as Deadline;
     if (!d || typeof d.id !== "string" || !isDate(d.date)) continue;
     const n = daysUntil(today, d.date), title = bi(d.title);
     if (d.kind === "renewal") {
+      // a person's own certificate is theirs to renew, and a license its store keeps too is told once, by storeUpdates
+      const about = d.app ? undefined : reminderAbout(title, stores, business);
+      if (about && onStore(about, d.date, stores)) continue;
+      if (about?.person) {
+        const who = about.person.name, at = n >= 0 ? bucket(n, RENEWAL_ALERTS) : undefined, row = { workspace_id: ws, kind: "renewal" as const, app_id: null };
+        const says = (when: Bi, w: Bi): Bi => ({ en: `${when.en} ${w.en}`, zh: `${when.zh}${w.zh}` });
+        if (at !== undefined) out.push({ ...row, dedupe: `renewal:${d.id}:${d.date}:${at}`, title: { en: `${title.en}: ${when(n, "expires", "到期").en}`, zh: `${title.zh}：${when(n, "expires", "到期").zh}` },
+          body: says({ en: `Expires ${d.date}.`, zh: `${d.date} 到期。` }, theirsToRenew(who)) });
+        else if (n < 0 && n >= -30) out.push({ ...row, dedupe: `lapsed:${d.id}:${d.date}`, title: { en: `Lapsed: ${permitOf(title.en)}`, zh: `已过期：${permitOf(title.zh)}` },
+          body: says({ en: `It expired ${d.date}.`, zh: `已于 ${d.date} 过期。` }, theirsLapsed(who)) });
+        continue;
+      }
       // its renewal is filed or approved (src/renewal.ts renewalInHand): no one is told to start it again
       const hand = renewalInHand(apps, d.app, d.date);
       if (hand === "agency" && n < 0 && n >= -30) out.push({ workspace_id: ws, kind: "renewal", app_id: d.app ?? null, dedupe: `lapsed:${d.id}:${d.date}`,
@@ -222,7 +235,9 @@ export function renewalJobs(ws: string, state: unknown, today: string): RenewalJ
   const seen: { permit: string; expires: string; app: string | null; what: Bi }[] = [];
   for (const raw of Array.isArray(st.deadlines) ? st.deadlines : []) {
     const d = raw as Deadline;
-    if (!d || d.kind !== "renewal" || typeof d.id !== "string" || !isDate(d.date)) continue;
+    // no job for a person's own certificate, and one, not two, for a license its store keeps too (src/reminderAbout.ts)
+    const about = d && !d.app ? reminderAbout(d.title, st.stores, (st as { business?: unknown }).business) : undefined;
+    if (!d || d.kind !== "renewal" || typeof d.id !== "string" || !isDate(d.date) || about && (about.person || onStore(about, d.date, st.stores))) continue;
     // "Renew the sign permit" is about the "sign permit" (permitOf), so the job names the permit, not the reminder
     const t = bi(d.title);
     // a store its app says closed: held until the owner answers (src/closedHold.ts)
@@ -739,7 +754,7 @@ Deno.serve(async (req) => {
       // days to a deadline count from the stores' own date, not UTC's (src/localDay.ts)
       const local = workspaceToday((w.state as { stores?: unknown } | null)?.stores, started);
       const insp = inspectionWork(w.id, w.state, local);
-      byWs.set(w.id, [...deadlineUpdates(w.id, st.deadlines, local, (w.state as { apps?: unknown } | null)?.apps, (w.state as { approvals?: unknown } | null)?.approvals, (w.state as { stores?: unknown } | null)?.stores), ...storeUpdates(w.id, (w.state as { stores?: unknown } | null)?.stores, local, (w.state as { apps?: unknown } | null)?.apps, (w.state as { approvals?: unknown } | null)?.approvals), ...insp.updates]);
+      byWs.set(w.id, [...deadlineUpdates(w.id, st.deadlines, local, (w.state as { apps?: unknown } | null)?.apps, (w.state as { approvals?: unknown } | null)?.approvals, (w.state as { stores?: unknown } | null)?.stores, (w.state as { business?: unknown } | null)?.business), ...storeUpdates(w.id, (w.state as { stores?: unknown } | null)?.stores, local, (w.state as { apps?: unknown } | null)?.apps, (w.state as { approvals?: unknown } | null)?.approvals), ...insp.updates]);
       inspectionTasks.push(...insp.tasks);
       states.set(w.id, (w.state ?? null) as { deadlines?: unknown; stores?: unknown } | null);
       all.push({ id: w.id, state: { apps: (w.state as { apps?: unknown } | null)?.apps } });

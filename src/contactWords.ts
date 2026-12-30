@@ -6,7 +6,7 @@
    A mobile, a fax, an owner's or staff's line or hours in these languages is nobody's store, the same exclusions. */
 
 /** Lower case, with Latin and Greek accents taken off and every other script left whole (Hangul recomposed). */
-export const foldWorld = (t: string) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").toLowerCase();
+export const foldWorld = (t: string) => String(t ?? "").replace(/[’ʼ]/g, "'").normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").toLowerCase();
 
 /** Words in a script with spaces between them: matched whole. */
 const whole = (words: string) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${words})(?![\\p{L}\\p{N}])`, "gu");
@@ -15,18 +15,18 @@ const inside = (words: string) => new RegExp(`(?:${words})`, "gu");
 
 const PHONE_WHOLE = whole([
   "telefono", "telefonos", "telefone", "telephone", "telefon", "telefonnummer", "telefoon", "telefoonnummer", "puhelin", "puhelinnumero", "telepono",
-  "telepon", "simu", "lambar waya", "waya", "(?:so )?(?:đien|dien) thoai", "τηλεφωνο", "τηλεφωνου", "телефон", "телефона",
+  "telepon", "telefonnummern", "telefonen", "telefonu", "τηλεφωνα", "телефоны", "simu", "lambar waya", "waya", "(?:so )?(?:đien|dien) thoai", "τηλεφωνο", "τηλεφωνου", "телефон", "телефона",
 ].join("|"));
-const PHONE_INSIDE = inside(["هاتف", "फ\u093C?ोन", "दूरभाष", "ফোন", "ફોન", "தொலைபேசி", "ఫోన్", "ಫೋನ್", "ഫോൺ", "ഫോണ്", "โทรศัพท์", "เบอร์โทร", "전화", "ስልክ"].join("|"));
+const PHONE_INSIDE = inside(["الهاتف", "هاتف", "फ\u093C?ोन", "दूरभाष", "ফোন", "ફોન", "தொலைபேசி", "ఫోన్", "ಫೋನ್", "ഫോൺ", "ഫോണ്", "โทรศัพท์", "เบอร์โทรศัพท์", "เบอร์โทร", "전화", "ስልክ"].join("|"));
 
 const HOURS_WHOLE = whole([
-  "horario", "horarios", "horaire", "horaires", "heures d'ouverture", "offnungszeiten", "geschaftszeiten", "orari", "orario",
+  "horario", "horarios", "horaires? d'ouverture", "horaire", "horaires", "heures d'ouverture", "offnungszeiten", "geschaftszeiten", "orari", "orario",
   "openingstijden", "openingsuren", "abningstider", "apningstider", "oppettider", "aukioloajat", "aukioloaika",
   "oras ng operasyon", "oras ng negosyo", "jam buka", "jam operasional", "saa za kufungua", "saa za biashara",
-  "cal[ıi]sma saatleri", "ac[ıi]l[ıi]s saatleri", "gio mo cua", "gio lam viec", "часы работы", "режим работы",
+  "cal[ıi]sma saatleri", "ac[ıi]l[ıi]s saatleri", "gio mo cua", "gio lam viec", "часы работы", "режим работы", "график работы", "gio hoat đong", "gio hoat dong",
   "время работы", "ωρες λειτουργιας", "ωραριο",
 ].join("|"));
-const HOURS_INSIDE = inside(["ساعات العمل", "مواعيد العمل", "खुलने का समय", "খোলার সময়", "திறக்கும் நேரம்", "เวลาทำการ", "เวลาเปิด", "영업 ?시간", "営業時間"].join("|"));
+const HOURS_INSIDE = inside(["ساعات العمل", "مواعيد العمل", "ساعات الدوام", "खुलने का समय", "খোলার সময়", "திறக்கும் நேரம்", "เวลาทำการ", "เวลาเปิด ?[-–]? ?ปิด", "เวลาเปิด", "영업 ?시간", "営業時間"].join("|"));
 
 /** Whose it is when it is no store's: a mobile, a fax, an owner, staff, an emergency line, work hours. */
 const NOT_STORE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${[
@@ -53,15 +53,19 @@ export function worldContactWhat(label: string): "phone" | "hours" | null {
  *  "tienda", 매장, "của". Taken out only from a label that named a phone or hours in one of them. */
 const WORLD_PLAIN = new Set(("de del la el los las d du des le les di della dello da do dos das der die den van het for fra i pa av ng sa ya za wa " +
   "cua tai numero nomor nummer nr no nº номер apertura funcionamento atencion atendimento comercial ouverture contacto contato tienda negocio loja magasin geschaft laden negozio winkel butik kauppa tindahan toko duka " +
-  "magaza hang restaurante ristorante restaurant sucursal filial filiale succursale local nostro nuestro nuestra notre unser vores vart var").split(" "));
-const WORLD_PLAIN_JOINED = /매장|지점|가게|번호|의|の|ร้าน|สาขา|ของ|الرقم|رقم|المتجر|متجر/gu;
+  "magaza hang restaurante ristorante restaurant sucursal filial filiale succursale local nostro nuestro nuestra notre unser vores vart var " +
+  // "phone number" and "the shop's" in the rest of them (2026-12-25): "फ़ोन नंबर", "Αριθμός τηλεφώνου", "Телефон магазина", "Butikens telefonnummer"
+  "नंबर नम्बर क्रमांक दुकान की का के নম্বর নাম্বার দোকানের எண் கடை நம்பர் నంబర్ నెంబర్ సంఖ్య ಸಂಖ್ಯೆ ನಂಬರ್ നമ്പർ નંબર દુકાનનો ቁጥር αριθμος καταστηματος καταστημα магазина магазин ресторана кафе нашего нашей наш " +
+  "numarası numarasi magazanin dukkan nambari namba lambar geschafts geschaftes ladens butiken butikens butikken butikkens restaurangens restaurantens myymalan kaupan negozi lojas tiendas magasins").split(" "));
+const WORLD_PLAIN_JOINED = /매장|지점|가게|번호|의|お店|店舗|当店|番号|の|ร้าน|สาขา|ของ|หมายเลข|الرقم|رقم|للمتجر|المتجر|متجر/gu;
 
 /** A label with the other languages' phone and hours words taken out, so what is left says whose it is: "Teléfono de
  *  Queens" leaves "queens", "Queens 매장 전화번호" leaves "queens". The label as it was when it names none of them. */
 export function worldOut(label: string): string {
   // Japanese joins with の: "Queensの電話", "法拉盛店の営業時間"
-  if (!worldContactWhat(label) && !/[\u3040-\u30ff]/.test(label)) return label;
+  if (!worldContactWhat(label) && !/[\u3040-\u30ff]|店舗|番号/.test(label)) return label;
   let t = foldWorld(label);
   for (const re of [PHONE_WHOLE, PHONE_INSIDE, HOURS_WHOLE, HOURS_INSIDE, WORLD_PLAIN_JOINED]) t = t.replace(re, " ");
+  t = t.replace(/(?<![\p{L}\p{N}])(?:d|l|dell|nell|all)'(?=\p{L})/gu, " ");
   return t.split(/(\s+)/).map(x => (WORLD_PLAIN.has(x.replace(/[.,:;'’]+$/, "")) ? " " : x)).join("").replace(/\s+/g, " ").trim();
 }

@@ -361,7 +361,7 @@ Object.assign(T.zh, {
   "tr97.accs": "適用於整個團隊，每個操作都有記錄，可導出為 CSV。"});
 /* land9 (Oct 29): the home page keeps the hero, proof, how it works, price, FAQ and the last call; the rest is on /more.html, one quiet row of links away */
 Object.assign(T.en, {"more.title": "More about Placetta: case studies, coverage and plans", "more.h": "More about Placetta", "more.sub": "Case studies, the numbers, where we work and the people behind Odelia.", "lk.aria": "More about Placetta", "lk.why": "Why we exist", "lk.studies": "Case studies", "lk.numbers": "Your numbers", "lk.plans": "More plans", "lk.trust": "Trust and security", "lk.cost": "Permits and your opening date", "lk.industries": "Permits by industry", "lk.apps": "Apps Odelia works in", "lk.where": "Where we work", "lk.cn": "Teams in China and the US", "lk.experts": "Our experts", "trl.tc": "Trust Center", "trl.vault": "Logins in an encrypted vault"});
-Object.assign(T.zh, {"more.title": "快哉：客戶案例、覆蓋範圍與方案", "more.h": "更多關於快哉", "more.sub": "客戶案例、費用測算、服務範圍，以及 Odelia 背後的團隊。", "lk.aria": "更多關於快哉", "lk.why": "我們為何存在", "lk.studies": "客戶案例", "lk.numbers": "費用測算", "lk.plans": "更多方案", "lk.trust": "信任與安全", "lk.cost": "許可與開業日期", "lk.industries": "各行業許可", "lk.apps": "Odelia 支持的應用", "lk.where": "服務範圍", "lk.cn": "中美兩地團隊", "lk.experts": "我們的專家", "trl.tc": "信任中心", "trl.vault": "登錄信息加密保管"});
+Object.assign(T.zh, {"more.title": "快哉：客戶案例、覆蓋範圍與方案", "more.h": "更多關於快哉", "more.sub": "客戶案例、費用測算、服務範圍，以及 Odelia 背後的團隊。", "lk.aria": "更多關於快哉", "lk.why": "我們為何存在", "lk.studies": "案例研究", "lk.numbers": "費用測算", "lk.plans": "更多方案", "lk.trust": "信任與安全", "lk.cost": "許可與開業日期", "lk.industries": "各行業許可", "lk.apps": "Odelia 支持的應用", "lk.where": "服務範圍", "lk.cn": "中美兩地團隊", "lk.experts": "我們的專家", "trl.tc": "信任中心", "trl.vault": "登錄信息加密保管"});
 /* copy each PROOF flag unlocks; while a flag is false, T above holds the safe wording */
 
 /* furniture variant: placetta.com/furniture or ?for=furniture */
@@ -529,7 +529,7 @@ const BOOK_MAIL = { en: "mailto:support@placetta.com?subject=Placetta%20demo", z
 function applyBook(){ const u = BOOK_URL[lang] || BOOK_URL.en || BOOK_MAIL[lang] || BOOK_MAIL.en, web = /^https:\/\//.test(u);
   document.querySelectorAll("a[data-book]").forEach(a => { a.href = u; if (web) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); } }); }
 function applyAll(){ if (typeof mnReady === "function") mnReady(); applyStatic(); if (typeof sgPaint === "function") sgPaint(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderCl === "function") renderCl(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
-function setLang(l){ if (l === lang) return; if (ONZH && l === "en") { try { localStorage.setItem("placetta-lang", "en"); } catch(e){} location.href = "/" + location.search + location.hash; return; } lang = l; try { localStorage.setItem("placetta-lang", l); } catch(e){} track("language_switch", {to: l}); applyAll(); if (typeof renderMap === "function") renderMap(); if (!document.getElementById("modal").hidden) renderStep(); if (typeof updateResume === "function") updateResume(); }
+function setLang(l){ if (l === lang) return; if (ONZH && l === "en") { try { localStorage.setItem("placetta-lang", "en"); } catch(e){} location.href = "/" + location.search + location.hash; return; } if (location.pathname === "/" && l === "zh") { let s = "hans"; try { localStorage.setItem("placetta-lang", "zh"); s = localStorage.getItem("placetta-zh-script"); } catch(e){} track("language_switch", {to: l}); location.href = (s === "hant" ? "/zh-hant" : "/zh") + location.search + location.hash; return; } lang = l; try { localStorage.setItem("placetta-lang", l); } catch(e){} track("language_switch", {to: l}); applyAll(); if (typeof renderMap === "function") renderMap(); if (!document.getElementById("modal").hidden) renderStep(); if (typeof updateResume === "function") updateResume(); }
 document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); const m = document.getElementById("lMenu"), lb = document.getElementById("lBtn"); if (m) m.hidden = true; if (lb) lb.setAttribute("aria-expanded","false"); }));
 // the footer's language picker (site/locale.js): English or Chinese switch the page's own words; the 33 others are
 // translated over the English, so the page goes to English under them
@@ -568,7 +568,7 @@ function thLoad(){
   const put = (at, box, n, win) => { const e = art.querySelector(at), im = new Image(); if (!e) return; im.alt = ""; im.decoding = "async"; im.src = src(n); e.style.cssText = `left:${box[0]}%;top:${box[1]}%;width:${box[2]}%;height:${box[3]}%` + (win ? `;clip-path:inset(${win.map(x => x + "%").join(" ")});--cx:${(win[3] + 100 - win[1]) / 2}%;--cy:${(win[0] + 100 - win[2]) / 2}%` : ""); e.replaceChildren(im); };
   put(".t0", [0, 0, 100, 100], 0); D.l.forEach((b, k) => put(".p" + k, b, k + 1)); D.q.forEach((q, k) => put(".s" + k, D.s, "s", q)); thPlace(PLAN.filter(r => vt >= r.d).length);
 }
-if (document.querySelector("#thApp .tea-art")) { if (RM || !("IntersectionObserver" in window)) thLoad(); else { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); thLoad(); } }, {rootMargin: "1500px 0px"}); o.observe(document.getElementById("spCard")); } thTall.addEventListener("change", () => { if (thView) thLoad(); else thPlace(PLAN.filter(r => vt >= r.d).length); }); }
+if (document.querySelector("#thApp .tea-art")) { if (RM || !("IntersectionObserver" in window)) thLoad(); else { const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); thLoad(); } }, {rootMargin: "700px 0px"}); o.observe(document.getElementById("spCard")); } thTall.addEventListener("change", () => { if (thView) thLoad(); else thPlace(PLAN.filter(r => vt >= r.d).length); }); }
 function renderApp(){
   const path = document.getElementById("thPath"); if (!path) return;   // the sample plan is on the home page
   const i = L(), app = document.getElementById("thApp");
@@ -1138,11 +1138,11 @@ function submit(){
    except the team in Supabase). The publishable key is meant for the browser. */
 const marketLabelEn = () => { const m = MARKETS.find(x => x[0] === Q.market); return m ? m[0] : Q.market.trim(); };
 
-/* the Beam rides the sheet's border when Get my plan is clicked in the hero; its bundle loads once, ahead of time when idle */
+/* the Beam rides the sheet's border when Get my plan is clicked in the hero; its bundle loads once, when a hand or the cursor comes to what opens the sheet */
 let beamP = null;
 function beamLoad(){ return beamP || (beamP = new Promise(r => { const sc = document.createElement("script"); sc.src = "/beam.js"; sc.async = true; sc.onload = r; sc.onerror = r; document.head.appendChild(sc); })); }
 function beam(on){ if (!on && !beamP) return; beamLoad().then(() => window.placettaBeam && window.placettaBeam(on && !modal.hidden)); }
-whenLoaded(() => setTimeout(() => (window.requestIdleCallback || setTimeout)(beamLoad), 2500));
+for (const k of ["focusin", "pointerover", "touchstart"]) document.addEventListener(k, e => { if (!beamP && e.target && e.target.closest && e.target.closest("#sgF, .starter, [data-open]")) beamLoad(); }, {passive: true});
 function openForm(src, preset){
   source = src; lastFocus = document.activeElement; leaveShown = false;
   if (submitted && qStep > 3){ Q = blankQ(); qStep = 0; submitted = false; try { localStorage.removeItem("placetta-sent"); } catch(e){} }
@@ -1228,7 +1228,7 @@ document.getElementById("resume")?.addEventListener("click", () => openForm("res
 const inProgress = () => !submitted && qStep >= 1 && qStep <= 3;
 function updateMbar(){
   const bar = document.getElementById("mbar"); if (!bar) return;
-  const top = document.getElementById("top"), ctas = document.querySelector(".ctas");   // /more.html has neither: the bar shows there
+  const top = document.getElementById("top"), ctas = document.getElementById("close");   // /more.html has neither: the bar shows there
   const hero = top ? top.getBoundingClientRect() : {bottom: -1}, fin = ctas ? ctas.getBoundingClientRect() : {top: Infinity};
   const inProg = inProgress();
   document.getElementById("mbarT").textContent = inProg ? t("mbar.r").replace("{n}", qStep + 1) : t("mbar.t");
@@ -1301,17 +1301,15 @@ if (document.getElementById("mqt")) { let first = brandsHere()[0]; new MutationO
   if (!mq || !(innerWidth < 768 || matchMedia("(pointer:coarse)").matches)) return;
   mq.classList.add("mqs");
   if (RM) return;
-  let x = 0, last = 0, on = true;
-  new IntersectionObserver(es => { on = es[0].isIntersecting; }).observe(mq);
-  const step = now => {
-    const dt = Math.min(64, now - (last || now)); last = now;
-    if (on && !document.hidden) {
-      const half = t.scrollWidth / 2;
-      if (half > 0) { x = (x + dt * 0.04) % half; mq.scrollLeft = x; }
-    }
-    requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
+  // how long one round of it is is read when it changes, not at every frame: reading it lays the page out. Off the screen nothing runs
+  let x = 0, last = 0, on = true, half = 0, raf = 0;
+  const round = () => { half = t.scrollWidth / 2; }, step = now => {
+    raf = 0; const dt = Math.min(64, now - (last || now)); last = now;
+    if (half > 0) { x = (x + dt * 0.04) % half; mq.scrollLeft = x; }
+    go();
+  }, go = () => { if (!on || document.hidden) last = 0; else if (!raf) raf = requestAnimationFrame(step); };
+  round(); if (window.ResizeObserver) new ResizeObserver(round).observe(t); else setInterval(round, 1000); whenLoaded(round);
+  new IntersectionObserver(es => { on = es[es.length - 1].isIntersecting; go(); }).observe(mq); document.addEventListener("visibilitychange", go); go();
 })();
 
 /* ============ hero: the founder's film, a shop at night (the sign on it: "land25") ============ */
@@ -2664,14 +2662,29 @@ Object.assign(T.zh, { "hero.subm": "<span class=\"keep\">專為港澳品牌出�
    from its own page. Every word of theirs is what that page sells: src/visas/sell.ts (the lowest tier) and
    scripts/seo/fda.mjs, held by npm run test:seo. When the FDA's last renewal order is taken its door turns by itself into
    the registration's, for whoever missed the date (/fda-registration). */
-Object.assign(T.en, {"foot.why": "Why Placetta", "foot.door": "When an inspector walks in", "foot.insp": "You're the inspector", "dh.i": "Or be the inspector for a minute", "dh.h": "The inspector is here.<br>You're not.", "dh.p": "Put this sign by the register. Whoever's on shift scans it. Their phone tells them what to do, says it in English for them, and calls you.", "dh.a": "Make my sign", "dh.t": "Tap it. The phone works.", "dh.ph": "A working phone: what your staff see when they scan the sign", "sg.you": "Your brand", "hero.h1": "open in every city you dream of.", "sg.in": "open in {c}.", "sg.hint": "Write your brand on the sign", "sg.send": "Send this to your partner", "sg.sent": "Link copied", "sg.logo": "Add your logo", "sg.letters": "Use letters instead", "sg.save": "Save the picture", "sg.saved": "Saved", "sg.nologo": "We couldn't find a logo in that file. Try a PNG.", "sg.hold": "Press and hold the picture to save it.", "sg.shut": "Close",
+Object.assign(T.en, {"foot.sd": "Open a friend's shop", "foot.why": "Why Placetta", "foot.door": "When an inspector walks in", "foot.insp": "You're the inspector", "dh.i": "Or be the inspector for a minute", "dh.h": "The inspector is here.<br>You're not.", "dh.p": "Put this sign by the register. Whoever's on shift scans it. Their phone tells them what to do, says it in English for them, and calls you.", "dh.a": "Make my sign", "dh.t": "Tap it. The phone works.", "dh.ph": "A working phone: what your staff see when they scan the sign", "sg.you": "Your brand", "hero.h1": "open in every city you dream of.", "sg.in": "open in {c}.", "sg.hint": "Write your brand on the sign", "sg.send": "Send this to your partner", "sg.sent": "Link copied", "sg.logo": "Add your logo", "sg.letters": "Use letters instead", "sg.save": "Save the picture", "sg.saved": "Saved", "sg.nologo": "We couldn't find a logo in that file. Try a PNG.", "sg.hold": "Press and hold the picture to save it.", "sg.shut": "Close",
   "hero.how": "Odelia files each license, and you pay when it's approved.", "sg.n": "{what} takes {n} filings with {k} agencies there.", "sg.go": "See every license {what} needs there, free.", "sg.goit": "See every license it takes there, free.", "sg.ask": "Add what you're opening to see every license it takes.", "sg.city": "Add the city to see every license it takes.", "dr.see": "See my licenses", "dr.note.store": "Free list, no card. Then from $149 a store a month.",
   "dr.visa": "Get a visa", "dr.visap": "From $29", "dr.fda": "FDA renewal", "dr.fdue": "$99, by Dec 31", "dr.days": "$99, {n} days left", "dr.day": "$99, 1 day left", "dr.last": "$99, last day", "dr.reg": "FDA registration", "dr.regp": "$149",
   "pap.n": "Example: <b>{f}</b>, filled in by Odelia", "pap.one": "<b>{f}</b>, 1 of your {n} filings", "pap.yours": "<b>{f}</b>, with your store on it", "pap.light": "Light: examples", "pap.sign": "You sign here", "pap.name": "Your store's name", "pap.alt": "{f}, filled in by Odelia for a made-up tea house"});
-Object.assign(T.zh, {"foot.why": "為什麼是快哉", "foot.door": "檢查員來了怎麼辦", "foot.insp": "你是檢查員", "dh.i": "也可以當一分鐘檢查員", "dh.h": "檢查員來了，<br>您卻不在店裡。", "dh.p": "把這張標牌貼在收銀臺旁。誰當班，誰掃一掃：手機會一步步告訴他怎麼做，替他說英文，再打給您。", "dh.a": "製作我的標牌", "dh.t": "點點看，這部手機能用。", "dh.ph": "一部可以操作的手機：員工掃碼後看到的畫面", "sg.you": "您的品牌", "hero.h1": "開到您想去的每一座城市。", "sg.in": "開到{c}。", "sg.hint": "在招牌上寫下您的品牌", "sg.send": "發給合夥人看看", "sg.sent": "鏈接已複製", "sg.logo": "放上您的標誌", "sg.letters": "改用文字", "sg.save": "保存圖片", "sg.saved": "已保存", "sg.nologo": "沒能從這個文件裡認出標誌，換一張 PNG 試試。", "sg.hold": "長按圖片即可保存。", "sg.shut": "關閉",
+Object.assign(T.zh, {"foot.sd": "替朋友開一家店", "foot.why": "為什麼是快哉", "foot.door": "檢查員來了怎麼辦", "foot.insp": "你是檢查員", "dh.i": "也可以當一分鐘檢查員", "dh.h": "檢查員來了，<br>您卻不在店裡。", "dh.p": "把這張標牌貼在收銀臺旁。誰當班，誰掃一掃：手機會一步步告訴他怎麼做，替他說英文，再打給您。", "dh.a": "製作我的標牌", "dh.t": "點點看，這部手機能用。", "dh.ph": "一部可以操作的手機：員工掃碼後看到的畫面", "sg.you": "您的品牌", "hero.h1": "開到您想去的每一座城市。", "sg.in": "開到{c}。", "sg.hint": "在招牌上寫下您的品牌", "sg.send": "發給合夥人看看", "sg.sent": "鏈接已複製", "sg.logo": "放上您的標誌", "sg.letters": "改用文字", "sg.save": "保存圖片", "sg.saved": "已保存", "sg.nologo": "沒能從這個文件裡認出標誌，換一張 PNG 試試。", "sg.hold": "長按圖片即可保存。", "sg.shut": "關閉",
   "hero.how": "<span class=\"keep\">每一項執照都由 Odelia 辦理，</span><span class=\"keep\">獲批後才收取該項費用。</span>", "sg.n": "<span class=\"keep\">在當地開{what}，</span><span class=\"keep\">需向 {k} 個機構辦理 {n} 項申請。</span>", "sg.go": "<span class=\"keep\">在當地經營{what}需要哪些執照，</span><span class=\"keep\">點一下就能看到，免費。</span>", "sg.goit": "<span class=\"keep\">在當地開業需要哪些執照，</span><span class=\"keep\">點一下就能看到，免費。</span>", "sg.ask": "<span class=\"keep\">再寫上您要開什麼店，</span><span class=\"keep\">就能看到需要辦的每一項執照。</span>", "sg.city": "<span class=\"keep\">再寫上城市，</span><span class=\"keep\">就能看到需要辦的每一項執照。</span>", "dr.see": "查看所需執照", "dr.note.store": "清單免費，無需銀行卡。之後每店每月 149 美元起。",
   "dr.visa": "辦簽證", "dr.visap": "29 美元起", "dr.fda": "FDA 續期", "dr.fdue": "99 美元，年底截止", "dr.days": "99 美元，剩 {n} 天", "dr.day": "99 美元，剩 1 天", "dr.last": "99 美元，今天截止", "dr.reg": "FDA 註冊", "dr.regp": "149 美元",
   "pap.n": "示例：<b>{f}</b>，由 Odelia 填寫", "pap.one": "<b>{f}</b>，您 {n} 項申請之一", "pap.yours": "<b>{f}</b>，已寫上您的店", "pap.light": "淺色為示例", "pap.sign": "您在此簽字", "pap.name": "您的店名", "pap.alt": "{f}，由 Odelia 為一家虛構的茶館填寫"});
+
+/* ============ what waiting costs: the visitor's own rent, counted while they read (2026-12-27) ============ */
+Object.assign(T.en, {"wait.h": "An empty store pays rent by the second.", "wait.s": "since you opened this page", "wait.d": "That's {d} a day. Placetta is {p}."});
+Object.assign(T.zh, {"wait.h": "空著的店，每一秒都在付房租。", "wait.s": "從您打開這個頁面算起", "wait.d": "一天就是 {d}，快哉一天只要 {p}。"});
+(() => {
+  const box = document.getElementById("wait"), rent = document.getElementById("waitR"), n = document.getElementById("waitN"), d = document.getElementById("waitD"); if (!box || !rent) return;
+  const usd = (v, c) => "$" + v.toLocaleString("en-US", {minimumFractionDigits: c, maximumFractionDigits: c}), DAY = 365 / 12, ONE = 149 * 12 / 365;
+  let month = 6800, near = false;
+  const tick = () => { n.textContent = usd(month / DAY / 86400 * performance.now() / 1000, 2); };
+  const say = () => { d.textContent = t("wait.d").replace("{d}", usd(month / DAY, 0)).replace("{p}", usd(ONE, 2)); };
+  rent.addEventListener("input", () => { month = Math.min(999999, +rent.value.replace(/\D/g, "") || 0); const at = rent.value.length - rent.selectionStart; rent.value = month ? month.toLocaleString("en-US") : ""; const to = Math.max(0, rent.value.length - at); rent.setSelectionRange(to, to); tick(); say(); });
+  rent.addEventListener("change", () => track("wait_rent", {rent: Math.round(month / 1000) * 1000}));
+  tick(); say(); new MutationObserver(say).observe(document.documentElement, {attributes: true, attributeFilter: ["lang"]});
+  new IntersectionObserver(es => { near = es[es.length - 1].isIntersecting; if (near) tick(); }).observe(box); setInterval(() => { if (near && !document.hidden) tick(); }, 1000);
+})();
 /* land24 (Dec 24): the work itself, on the first screen. A visitor had to type before the page showed them anything, and
    what it showed was a list, which is what we say other software sells. Now one of the agencies' own forms fills itself
    in beside the box, by the code that fills a customer's (npm run seo:papers: the picture, and where

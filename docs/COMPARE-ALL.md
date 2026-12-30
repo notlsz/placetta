@@ -1651,3 +1651,54 @@ live that morning and on this one; section 14 has how Skydive and Groktimus do.
 
 Overall 9.5. What holds it back: the first time still brings the library of every form in the world before Home, and only some of it is this
 workspace's; and it is judged by our own eyes and clocks until owners use it every day.
+
+## 26. A demo people pass on, the end of the page, and what waiting costs (Dec 27)
+
+The founder: "Add the best 100,000x demo to landing page", "Give odelia an instantly viral feature", "make multiple versions, automatically
+tailors itself based on the region/demographic", "Create a exceptional demo video of odelia performing difficult filings, licenses, visas",
+"make a footer 100,000x better than pickle.com", "FOMO, urgency metrics", "a cursor like claude duet". A hundred thousand times can't be
+measured, and nothing here claims it. What was read first, on the same day:
+
+| Who | What it shows | Copied, or not |
+| --- | --- | --- |
+| [OpenAI Skydive](https://openai.com) (Dec 14; as [reported](https://betanews.com/article/openai-skydive-chatgpt-mac-voice-control/)) | A Mac driven by voice, live. On the paid Pro and Business Premium plans, not for Pro in the EEA, the UK or Switzerland, 5 to 25 hours a week; it waits for slow sites like anybody | The hands you can watch. Not the race for speed: an agency's clock is what an owner waits for, and nobody else works on that |
+| Six open ones: [Freefall](https://github.com/walidboulanouar/freefall), [MiniSkydive](https://github.com/MiG-NJU/MiniSkydive), [OpenSky](https://github.com/saadkamal/opensky), [Open Skydive](https://github.com/Valen-Team/open-skydive), [DeskDive](https://github.com/lymvista/DeskDive), [StarDive](https://github.com/starixs/StarDive) | Desktop agents that click for you. The best ideas in them: a mode that only points (Open Skydive, DeskDive); any key or mouse of yours stops it and lets go at once; a Confirm that no tool can press | We have the last two (`src/presence.ts`, and the yes that only an owner can give). The first is noted for filings a person must do alone. No code was taken; StarDive's license allows no commercial use of it |
+| Pickle | A launch video that [people took apart in a day](https://www.eweek.com/news/pickle-soul-computer-ar-glasses-neuron/): the restaurant in it doesn't exist | The lesson: every paper in our film is the agency's own, filled in by the program that fills a customer's |
+| ChatGPT's first week, Instagram, BeReal, Wordle | Understood in a second, about the person who gets it, and theirs where they live | The stage below |
+
+**The stage** (`site/someday.js`, the home page and /someday). Everybody has a friend who says they'll quit and open a little place. Type
+the name, hold your breath, and it opens: that country's shop, built for it, with the friend's name on the sign. Odelia fills in the papers
+such a shop needs there (in Los Angeles the agencies' own eight), stops at two that disagree, waits for a yes, and the lights come on. The
+link opens the friend's own shop, in the friend's language.
+
+| Part | Score | What holds it back |
+| --- | --- | --- |
+| Understood in five seconds, with nothing to sign up for | 9.6 | |
+| Shows what she does, not a mock-up of it | 9.5 | Outside the United States the papers are samples under their real names, and say so |
+| Worth sending: it is about whoever gets it | 9.6 | Nobody has sent it yet; that number is the one that counts |
+| Each place its own: 44 shops, sentences, papers and messages, 32 languages, 20 gift pages with their own picture in a chat | 9.6, until natives have read it: 9.0 | docs/growth/SHARING.md, "Someday" |
+| Works on a small phone, by keyboard, without motion, without 3D | 9.5 | On a slow phone the first shop is 0.4 MB away |
+| Leads to a customer | 8.7 | One press from the end card to a real plan; no customer has come that way yet |
+
+**The film** (`scripts/art/shops/film.html`): 55 seconds, wide and upright, English and Chinese: seven countries say it, sixteen real forms (eight
+of them California's liquor license), a lease that disagrees with its floor plan, a passport that ends too soon after a trip, one yes, all 44
+shops lit. 9.5 beside Skydive's and Claude's own launch films: theirs show a person at work, which we can't until an owner says we may.
+
+**The end of the page.** Before: a grey band with half of it empty, a row of links, and a column of fifteen. Now the last thing asked stands
+over a street of the 44 shops at night, each of which opens its own, and the links are four even columns of eight. pickle.com couldn't be
+read here (it answers a plain reader with nothing but its name), so it is not scored against. 9.5.
+
+**What waiting costs.** Asked for: a price made higher so it could be cut, and pressure on the visitor. Not done: a former price nobody was
+charged is false advertising in every market we sell in, and it is the one thing that would undo a page whose every number has a source. In
+its place is a true one that presses harder: the visitor's own rent, counted by the second since they opened the page, beside what Placetta costs
+a day ($4.90, from $149 a month). The FDA deadline on the first screen was already a real one. 9.3: it needs a customer's own figure for days saved.
+
+**The cursor.** The app's was a sharp kite folded like paper; it is now the round one on the stage, with her name in a pill, in one drawing for both
+(`src/presence.ts`, `site/someday.js`). 9.5.
+
+**Speed** (the built page, as a phone on a slow line has it, 1.6 Mbps and a slow chip, the middle of three runs). The first picture stands at 0.84 seconds, was 0.86; the whole
+first visit is here at 6.9 seconds, was 10.4, and weighs 1.80 MB, was 2.05, with a shop in 3D in it: the shop is made on the way down to it, the tea house, the skier and the light
+round the sheet are fetched when somebody is near them, and the street's photograph is no longer fetched twice. 9.4: the page's own script (140 KB) and its three faces
+of type (320 KB) are what is left to cut.
+
+Overall 9.4, by our own eye.

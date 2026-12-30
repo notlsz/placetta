@@ -12,7 +12,7 @@ export { COUNTRIES, type Country };
    own requirements live and saves what it learns as a skill. */
 
 import { ABROAD_CITIES, allCountries, anyCountry, cityAlias, cityWhole, countryNamed, isCountryName, provinceOf, regionOf, regionWritten } from "../geo/allCountries";
-import { BIG_ALONE, cityAbroadAlone, cityInRegion, codeAbroad, placesNamed, regionsNamed, townThenCode, usPlaceNamed } from "../geo/gazetteer";
+import { BIG_ALONE, cityAbroadAlone, cityInRegion, codeAbroad, placeAbroadOnly, placesNamed, regionsNamed, townThenCode, usPlaceNamed } from "../geo/gazetteer";
 import { hoodCities, hoodNames } from "../geo/hoods";
 import { CITY_SITES } from "./citySites";
 import { nearestName, shown } from "../geo/typos";
@@ -489,10 +489,21 @@ function commaBeforeCode(text: string): string {
   const end = t.at + t.town.length;
   return `${text.slice(0, end)},${text.slice(end)}`;
 }
+/** Places abroad people name alone that the open database spells another way or leaves out for their size (Gent, Brugge,
+ *  Zermatt's 6,000 people), or where another place has the name (Queenstown; Cádiz with its accent, which Kentucky's and the
+ *  Philippines' go without): the country each is in. Read by the
+ *  plan when nothing else in the text says where it is. Until 2026-12-27 each was planned as the United States. */
+const KNOWN_ALONE: Record<string, string | undefined> = Object.assign(Object.create(null), Object.fromEntries((`AU byron bay,noosa,margaret river,barossa valley,yarra valley;AT hallstatt,kitzbuhel,st anton,zell am see,tyrol,tirol;BE ghent,bruges,ypres;CA quebec city,banff,whistler,tofino,niagara-on-the-lake,prince edward island;
+CH zermatt,st moritz,interlaken,grindelwald,verbier,gstaad,davos;CR tamarindo,la fortuna;CZ cesky krumlov,karlovy vary;ES cádiz,san sebastian,costa brava,costa del sol,mallorca,majorca,menorca,tenerife,lanzarote,fuerteventura,gran canaria,formentera;
+FR provence,larzac,luberon,dordogne,ardeche,normandy,brittany,alsace,chamonix,saint-tropez,st tropez,corsica,cote d'azur,french riviera;GB cotswolds,the cotswolds,lake district,the lake district,peak district,isle of skye,isle of wight,snowdonia,st ives;
+GR santorini,mykonos,paros,naxos,corfu,crete,rhodes,zakynthos,kefalonia;HR hvar,istria,dalmatia;ID canggu,seminyak,uluwatu,lombok,gili trawangan;IE galway,connemara,dingle,killarney,doolin;IN goa,coorg;IS vik;IT amalfi,positano,portofino,capri,ischia,taormina,cinque terre,lake como,sardinia,sardegna,puglia,apulia,umbria,cortina d'ampezzo;
+JP niseko,hakone,furano,karuizawa,izu,nikko,okinawa;KR jeju,gyeongju;LK ella,galle;MX tulum,san miguel de allende,sayulita,riviera maya,isla mujeres,holbox;NO lofoten;NZ queenstown,wanaka,waiheke;PH boracay,el nido,siargao,palawan;
+PT sintra,algarve,the algarve,madeira,azores,ericeira;TH koh samui,ko samui,krabi,koh phangan,koh tao,hua hin,pai;TR cappadocia,bodrum;VN sapa,sa pa,phu quoc,ha long,mui ne;ZA franschhoek,garden route`)
+  .replace(/\n/g, "").split(";").flatMap(l => l.slice(3).split(",").map(n => [n, l.slice(0, 2)] as const))));
 /** The city abroad that a place names when no list typed by hand knows it and nothing else in the place says where it
  *  is: a city followed by its own province ("Nagpur, Maharashtra"), or a big city that no US place shares a name with
  *  ("Ulsan", "a restaurant in Nagpur"). From the open places database (src/geo/gazetteer.ts); undefined otherwise. */
-function placeAbroadAlone(w: string): string | undefined {
+function placeAbroadAlone(w: string, typed = w): string | undefined {
   const parts = w.split(/[,，]/).map(p => p.trim()).filter(Boolean);
   // a name a US town on the lists typed by hand goes by waits for its country ("Riga", "Cheltenham")
   const tail = (p: string) => { const t = p.replace(/^.*\b(?:in|at|near)\s+/i, "").trim(); return usListed().has(t) ? "" : t; };
@@ -505,6 +516,12 @@ function placeAbroadAlone(w: string): string | undefined {
     // (a city of that name smaller than BIG_ALONE, as Riga and Kumamoto are, waits for its country: see cityAbroadAlone)
     const k = [...ks][0];
     if (ks.size === 1 && k !== "US" && t.length >= 4 && !usPlaceNamed(t) && !STATES.some(x => x.names.test(t)) && !placesNamed(t).some(x => x.country === k && x.pop < BIG_ALONE)) return k;
+  }
+  // and last, a smaller place abroad, where the place is that name and nothing more: "Rimini", "Byron Bay", "a guesthouse in Kumamoto"
+  // (as it was typed, accents and all: "Cádiz" isn't Cadiz, Kentucky)
+  if (parts.length === 1 && !/[,，]/.test(typed)) {
+    const t = typed.replace(/^.*\b(?:in|at|near)\s+/i, "").trim().normalize("NFC").toLowerCase(), l = unaccent(t);
+    return KNOWN_ALONE[t] ?? KNOWN_ALONE[l] ?? placeAbroadOnly(l, usListed().has(l))?.country;
   }
   return undefined;
 }
@@ -757,7 +774,7 @@ const STREET_WORD = /\b(st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|way
  *  state by name or code, or a town the lists know. */
 const namesSomething = (p: string) => {
   const l = unaccent(p.toLowerCase()).trim();
-  return /^[a-z]{2}$/.test(l) || placesNamed(l).length > 0 || regionsNamed(l).length > 0 || isCountryName(l) || l in US_STATE_NAMES || usListed().has(l) || listedAbroad().has(l) || !!cityAlias(l) || hoodCities(l).length > 0;
+  return /^[a-z]{2}$/.test(l) || placesNamed(l).length > 0 || regionsNamed(l).length > 0 || isCountryName(l) || l in US_STATE_NAMES || usListed().has(l) || listedAbroad().has(l) || Object.hasOwn(KNOWN_ALONE, l) || !!cityAlias(l) || hoodCities(l).length > 0;
 };
 const TYPOS = new Map<string, Typos>();
 export type Typos = { text: string; fixes: { from: string; to: string; close?: string }[] };
@@ -984,7 +1001,7 @@ export function worldPlaces(place: string): Place {
   const abroad = city || !abroadIn ? undefined : TOWNS_ABROAD.find(t => (!country0 || country0.code === t.country) && t.names.some(n => has(w, n)));
   // and with nothing else read, a city abroad that only the open places database knows (placeAbroadAlone above). Until
   // 2026-12-09 "Ulsan", "Nagpur" and "Saskatoon" alone were read as US addresses.
-  const alone = country0 || abroad || city || held || usState ? undefined : placeAbroadAlone(cw);
+  const alone = country0 || abroad || city || held || usState ? undefined : placeAbroadAlone(cw, place);
   const country = country0 ?? (abroad ? COUNTRIES.find(x => x.code === abroad.country) ?? elsewhere(abroad.en) : undefined) ?? (alone ? countryByCode(alone) : undefined);
   const town = country && country.code !== "US" ? undefined : held;
   // a state's name inside a town's ("Hawaiian Gardens", "Virginia, MN", "Nevada City, CA") isn't that state: where the

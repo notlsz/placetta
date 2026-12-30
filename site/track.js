@@ -58,8 +58,10 @@
   window.plTrack = add;
 
   // the visit
-  var ref = ""; try { ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; } catch (e) {}
-  if (ref === location.hostname.replace(/^www\./, "")) ref = "";
+  var ref = "", host = location.hostname.replace(/^www\./, ""), from = function (u) { try { return u ? new URL(u).hostname.replace(/^www\./, "") : ""; } catch (e) { return ""; } };
+  ref = from(document.referrer);
+  if (ref === host) { ref = ""; try { ref = from(sessionStorage.getItem("pl-from")); } catch (e) {} if (ref === host) ref = ""; }   // the home page handed a Chinese reader over (site/home.js)
+  try { sessionStorage.removeItem("pl-from"); } catch (e) {}
   var qs = new URLSearchParams(location.search), utm = {};
   ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "ref"].forEach(function (k) { if (qs.get(k)) utm[k.replace("utm_", "")] = qs.get(k); });
   utm.ref_host = ref; utm.lang = lang(); utm.w = Math.round(innerWidth / 100) * 100; utm.title = title();
