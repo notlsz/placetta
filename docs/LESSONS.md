@@ -17806,3 +17806,11 @@ the test that opens the menu counted its links on a screen 800 px tall.
 
 **The rule.** Whatever opens inside something that stays put has a height of its own and scrolls in it. A thing that lists what will grow is
 tested on the shortest screen, at its end, not at its beginning.
+
+## 2026-12-30: a price change was tested without the suite that guards prices (caught before it was live)
+
+**What happened.** The next price of a license was written into Odelia's price facts and the home page, and the suites run by hand were the pages', the languages' and billing's. test:agent
+wasn't among them; run whole, it failed twice: her instructions were 31 tokens over their limit, and $199, also a private price, was on the home page.
+
+**The rule.** A change to src/pricing.ts is pushed on a run with nothing skipped: prices are read by the app, the site, billing and Odelia. A number allowed in public is let through as its
+whole sentence, never as a bare number.

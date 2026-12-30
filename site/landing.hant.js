@@ -2738,7 +2738,7 @@ let paperReady = false;
 /** A page's address in the page's own script. */
 // a declaration, not a const: a box already being typed in asks for the plan's address before the script gets here
 function drFdaAt(p){ return (L() ? (document.documentElement.lang === "zh-Hant" ? "/zh-hant" : "/zh") : "") + p; }
-/** The days until a new license goes to $199 (src/pricing.ts, NEXT_LICENSE), beside today's price. The day it does, this says nothing. */
+/** The days until a new license's next price (src/pricing.ts, NEXT_LICENSE), beside today's price. The day it does, this says nothing. */
 function nxClock(){
   const d = document.getElementById("prNx"), n = document.getElementById("prNxN"); if (!d || !n) return;
   const left = Math.ceil((Date.parse(d.dataset.until) - Date.now()) / 864e5), w = n.lastElementChild; d.hidden = left < 1; n.hidden = left < 1;
