@@ -705,9 +705,7 @@ item in a row on one axis, one focus per screen).
     before the date passes, never by Odelia alone.
 147. Done 2026-12-29 (staff clocks and inspections held for a store its app says closed; log).
 148. Done 2026-12-30 (an inspection booking for a store its app says closed is held in the chat and on its card; log).
-149. A held inspection deadline with no app: deadlineUpdates holds an inspection's reminder through its deadline's app;
-    one saved without an app (an older booking) still says the prep. Read the booking (insp-<booking>-<date>) for its
-    store, so every inspection of a closed store says why it waits.
+149. Done 2026-12-30 (an inspection's date saved with no application is held through its booking's store; log).
 150. A store's staff on Remove it: when the owner removes a closed store, its staff list rows and their clocks stay on the
     list. Offer, on the same tap, to close the rows of staff who worked only there, so nobody is reminded for a shop
     that's gone.
@@ -724,9 +722,27 @@ item in a row on one axis, one focus per screen).
 154. Still open said in the chat: "Flushing is still open" while a store is marked closed changes nothing until the owner
     taps Still open on the store's page. Put the same Still open up as a one-tap card from the chat (closedAnswer), so
     the owner answers where they already are.
+155. A held inspection's date already on the owner's calendar: an inspection Odelia put on a connected calendar (the
+    calendar tool in src/live.ts, "an inspection, a hearing") stays there unchanged when its store is marked closed.
+    Say once, in the held reminder, that the calendar still has it, so the owner clears it or keeps it.
+156. A booking the team was already asked to make: inspectionWork drops the team's task for a closed store, but a task
+    already opened before the mark stays on the team's list. Close it with the reason when the mark lands, and reopen it
+    on Still open.
 
 ## Log
 
+- 2026-12-30 13:00 UTC (Dec 30 8 am, Eastern), autonomy builder: an inspection's date saved with no application is
+  held through its booking's store (item 149; no database read is open to this run, so the feedback query was not run;
+  items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, a date booked by phone, email or the team (the
+  booking has no request application) and a re-inspection saved by result named no application, so deadlineUpdates
+  read no store and, for a store Square marked closed, still sent the 14, 7, 3, 1 and day-of reminders offering a mock
+  inspection (in the test's case 2 of the closed store's 2 dates). Now src/closedHold.ts inspectionHeldBy reads the date's
+  application first and else the booking it came from (its deadline, or insp-<booking>-<day>), and the monitor passes the
+  workspace's bookings, so both dates say "Square says this location closed, so Odelia holds the inspection's booking and
+  prep" (0 offering the prep); an open store's booking and a date no booking made keep the prep. 1 new deno test in
+  monitor/inspections_test.ts (fails without it). No screen changed. Score 9.5: every reminder of a closed store's
+  inspection now agrees with the record, as Sierra and Lindy keep a reminder in step with its system of record; the
+  calendar and the team's open task are items 155 and 156.
 - 2026-12-30 05:00 UTC (Dec 30 12 am, Eastern), autonomy builder: an inspection booking for a store its app says closed
   is held in the chat and on its card (item 148; the feedback query was not run, as no database read is open to this
   run; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, with Flushing marked closed by Square and
