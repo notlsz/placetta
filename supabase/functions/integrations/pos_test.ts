@@ -127,6 +127,32 @@ Deno.test("Square staff: the team, published shifts and timecards with unpaid br
   assertEquals([o2.scheduled, o2.notes.length, o2.complete], [[], 1, true]);
 });
 
+Deno.test("Square's team: where each person works, by address, closed locations too, explicit ones only", async () => {
+  const { call } = api([
+    [(s) => s.url === `${SQ}/v2/locations`, () => ({ locations: [
+      { id: "L1", name: "Flushing", status: "INACTIVE", address: { address_line_1: "41-28 Main St", locality: "Flushing", administrative_district_level_1: "NY", postal_code: "11355" } },
+      { id: "L2", name: "San Jose", status: "ACTIVE", address: { address_line_1: "88 N First St", locality: "San Jose", administrative_district_level_1: "CA", postal_code: "95113" } },
+      { id: "L3", name: "Pop-up", status: "ACTIVE" },
+    ] })],
+    [(s) => s.url.endsWith("/v2/team-members/search"), () => ({ team_members: [
+      { id: "T1", given_name: "Ana", family_name: "Ruiz", assigned_locations: { assignment_type: "EXPLICIT_LOCATIONS", location_ids: ["L1"] } },
+      { id: "T2", given_name: "Ben", family_name: "Li", assigned_locations: { assignment_type: "ALL_CURRENT_AND_FUTURE_LOCATIONS", location_ids: ["L1"] } },
+      { id: "T3", given_name: "Dee", family_name: "Park", assigned_locations: { location_ids: ["L1", "L2"] } },
+      { id: "T4", given_name: "Eli", family_name: "Moss", assigned_locations: { assignment_type: "EXPLICIT_LOCATIONS", location_ids: ["L3"] } },
+    ] })],
+    [(s) => s.url.endsWith("/scheduled-shifts/search"), () => ({ scheduled_shifts: [] })],
+    [(s) => s.url.endsWith("/timecards/search"), () => ({ timecards: [] })],
+  ]);
+  const out = await squareStaff(call, SQ, V, "2026-12-01", "2026-12-14");
+  assertEquals(out.people.map((p) => [p.name, p.at ?? null]), [
+    ["Ana Ruiz", ["41-28 Main St, Flushing, NY, 11355"]],
+    ["Ben Li", null],
+    ["Dee Park", ["41-28 Main St, Flushing, NY, 11355", "88 N First St, San Jose, CA, 95113"]],
+    ["Eli Moss", null],
+  ], "a closed location's address is read; every location, or one with no address, gives no place");
+  assertEquals(teamOnly(out).map((p) => p.at ?? null)[0], ["41-28 Main St, Flushing, NY, 11355"], "the weekly read carries the places");
+});
+
 /* ------------------------------------------------------------------ Toast */
 
 const TB = "https://ws-api.toasttab.com", GUID = "4721e7a9-b4ae-4fef-9230-b3dae186e0a4";
@@ -253,7 +279,7 @@ Deno.test("Toast staff: employees with jobs, shifts by local day, time entries b
   assertEquals(new URL(te.url).searchParams.get("includeMissedBreaks"), "true");
 });
 
-Deno.test("the weekly team read keeps only who works: names, emails and job titles, no hours or places", () => {
+Deno.test("the weekly team read keeps only who works: names, emails and job titles, no hours or location names (the addresses a person is assigned to go with them)", () => {
   const out = teamOnly({ people: [{ id: "TM1", name: "Carla Ortiz", email: "carla@example.com", jobs: ["Barista"], locations: ["Downtown"] }, { id: "TM2", name: "Diego Ruiz" }] });
   assertEquals(out, [{ id: "TM1", name: "Carla Ortiz", email: "carla@example.com", jobs: ["Barista"] }, { id: "TM2", name: "Diego Ruiz" }]);
   assertEquals(teamOnly({ people: Array.from({ length: 700 }, (_, i) => ({ id: `T${i}`, name: "A B" })) }).length, 500);

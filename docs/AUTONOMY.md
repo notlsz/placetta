@@ -706,9 +706,7 @@ item in a row on one axis, one focus per screen).
 147. Done 2026-12-29 (staff clocks and inspections held for a store its app says closed; log).
 148. Done 2026-12-30 (an inspection booking for a store its app says closed is held in the chat and on its card; log).
 149. Done 2026-12-30 (an inspection's date saved with no application is held through its booking's store; log).
-150. A store's staff on Remove it: when the owner removes a closed store, its staff list rows and their clocks stay on the
-    list. Offer, on the same tap, to close the rows of staff who worked only there, so nobody is reminded for a shop
-    that's gone.
+150. Done 2026-12-30 (a removed store's staff come off the lists on the same tap, a list that holds another store's crew stays; log).
 151. Clover's closed merchant: Clover's merchant reference page shows no field that says a merchant closed (read
     2026-12-30). Read Clover's merchant object schema or its app-uninstall and merchant webhooks, on Clover's own pages,
     for a sign a merchant is gone for good, and only then feed it to `closed` (integrations places.ts cloverPlaces).
@@ -734,9 +732,31 @@ item in a row on one axis, one focus per screen).
 158. Two shops in one building: settleClosed compares line 1, the city and the ZIP, not line 2, so an app's closed
     record in Suite 2 beside its live one in Suite 5 of the same building says nothing. Where both records carry a
     suite or unit and they differ, read them as two places.
+159. Toast's crew by restaurant: Toast's employees are read per restaurant (pos.ts toastStaff, one restaurant GUID a call),
+    so each person's restaurants are known, but its rows get no `at` (item 150), and removing a Toast store takes nobody off.
+    Read Toast's Labor API Employee page for how an employee belongs to a restaurant, then give the rows the restaurant's
+    address as Square's get theirs.
+160. The removed store's new hire reports and staff contacts: a person taken off the lists on a store's removal may still have a
+    new hire report open (src/newHireReport.ts) or a saved contact Odelia reminds; say on the same card that their report,
+    if still due, stays the owner's, and stop any chase already queued for them.
 
 ## Log
 
+- 2026-12-30 17:00 UTC (Dec 30 12 pm, Eastern), autonomy builder: a removed store's staff come off the staff lists on the
+  same tap (item 150; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17,
+  76, 88, 99 and 104 still wait). Before, Remove it (or remove_store) on a closed store left the rows of people who worked
+  only there on the business's food handler list, so the morning kept reminding them of a card for a shop that's gone, and
+  a list the removed store happened to hold was dropped whole, its other stores' crew with it (in the test's case: 2 rows
+  left reminding, or 3 people at other stores taken off). Now Square's team read carries each person's explicit locations
+  by address, closed ones too ("The explicit locations that the team member is assigned to", TeamMemberAssignedLocations,
+  read today; never ALL_CURRENT_AND_FUTURE_LOCATIONS), the rows keep it (CheckItem.at, src/storeStaff.ts), the removal's
+  card says "Take Carla Ortiz, Ana Ruiz off Food handler cards: Square has them at this location only" and that the list
+  stays for the other stores, and confirming does both (0 rows left reminding, 0 others removed); a row with no place is
+  never touched. The weekly read saves places quietly. 12 new checks in npm run test:agent and 1 deno test in
+  integrations/pos_test.ts (they fail without it); a lesson for the dropped list. test:startup caught a first version
+  that had applyChange read addresses (5,194 KB at sign-in): the card now carries the rows it names. Screen: the
+  confirmation card's lines, at 375, 768 and 1280 with fit-check and --align (0 offenders). Score 9.5: the record decides, as Lindy and Sierra act on the system of record, and the owner sees every name on
+  the one card; Toast's rows are item 159.
 - 2026-12-30 13:00 UTC (Dec 30 8 am, Eastern), autonomy builder: an inspection's date saved with no application is
   held through its booking's store (item 149; no database read is open to this run, so the feedback query was not run;
   items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, a date booked by phone, email or the team (the

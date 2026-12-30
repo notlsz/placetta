@@ -385,7 +385,7 @@ async function teamWeek(ws: string): Promise<{ changed: boolean; added: number; 
   if (!res.ok) throw new Error(team?.error?.message ?? `team_read ${res.status}`);
   if (!team.source || !Array.isArray(team.people)) return { changed: false, added: 0, dated: 0, skipped: "no point of sale an owner connected" };
   const got = { source: team.source, people: team.people as { id: string; name: string }[], ...(Array.isArray(team.books) ? { books: team.books as { name: string }[] } : {}) };
-  if (!teamOnto(first.w, got).changes.length) return { changed: false, added: 0, dated: 0 };
+  if (teamOnto(first.w, got).ws === first.w) return { changed: false, added: 0, dated: 0 };
   let said: ReturnType<typeof teamOnto> | null = null;
   await saveOnto<Workspace>({
     tries: SAVE_TRIES, read,
@@ -394,9 +394,10 @@ async function teamWeek(ws: string): Promise<{ changed: boolean; added: number; 
       if (e) throw err("save_failed", "save failed: " + e.code);
       return !!saved?.length;
     },
-  }, (w) => { said = teamOnto(w, got); return said.changes.length ? said.ws : w; });
+  }, (w) => { said = teamOnto(w, got); return said.ws; });
   const r = said as ReturnType<typeof teamOnto> | null;
-  if (!r?.update) return { changed: false, added: 0, dated: 0 };
+  // where people work, saved with nothing to tell (src/storeStaff.ts)
+  if (!r?.update) return { changed: true, added: 0, dated: 0 };
   const day = new Date().toISOString().slice(0, 10);
   await admin.from("updates").upsert({ workspace_id: ws, kind: "agent", title: r.update.title, body: r.update.body, dedupe: `team:${day}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true });
   await admin.from("audit_log").upsert({ workspace_id: ws, client_id: `team-${day}`, actor: "agent", actor_id: null, action: r.update.title, object: { en: "Staff certificates", zh: "员工证书" }, detail: r.update.body }, { onConflict: "workspace_id,client_id", ignoreDuplicates: true });

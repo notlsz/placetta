@@ -96,7 +96,8 @@ export function staffForModel<T extends Row>(r: T): T {
     const j = cleanJobs(p.jobs), had = Array.isArray(p.jobs) ? p.jobs.length : 0;
     jobs += Math.max(0, had - j.length);
     const locs = Array.isArray(p.locations) ? p.locations.map(where).filter((x): x is string => !!x) : null;
-    const { jobs: _j, locations: _l, ...rest } = p;
+    // the addresses a person is assigned to are for the lists only (src/storeStaff.ts), never the model's
+    const { jobs: _j, locations: _l, at: _a, ...rest } = p;
     return { ...rest, name: who(p.name), ...(j.length ? { jobs: j } : {}), ...(locs?.length ? { locations: locs } : {}) };
   });
   for (const k of ["scheduled", "worked"]) {

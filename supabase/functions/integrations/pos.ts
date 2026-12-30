@@ -121,8 +121,9 @@ async function sqJson<T>(call: Call, url: string, version: string, body?: unknow
 
 const sqAddress = (l: SqLocation) => [l.address?.address_line_1, l.address?.locality, l.address?.administrative_district_level_1, l.address?.postal_code].filter(Boolean).join(", ");
 /** The seller's active locations, or the one asked for (by id or a word of its name). */
-export async function squareLocations(call: Call, base: string, version: string, only?: string | null): Promise<SqLocation[]> {
+export async function squareLocations(call: Call, base: string, version: string, only?: string | null, all?: { inactive: SqLocation[] }): Promise<SqLocation[]> {
   const j = await sqJson<{ locations?: SqLocation[] }>(call, `${base}/v2/locations`, version);
+  if (all) all.inactive.push(...(j.locations ?? []).filter((l) => l.status === "INACTIVE"));
   let locs = (j.locations ?? []).filter((l) => l.status !== "INACTIVE");
   if (only) {
     const k = only.toLowerCase();
@@ -163,7 +164,9 @@ export async function squareSales(call: Call, base: string, version: string, mon
 
 /* ------------------------------------------------------------------ staff */
 
-export type Person = { id: string; name: string; email?: string; jobs?: string[]; locations?: string[] };
+/** at: the addresses of the locations the person is explicitly assigned to (Square), for a store's removal
+ *  (src/storeStaff.ts); none for a person on every location, or when one of them has no address. */
+export type Person = { id: string; name: string; email?: string; jobs?: string[]; locations?: string[]; at?: string[] };
 export type Shift = { person: string; location?: string; date: string; start: string; end: string | null; hours: number };
 export type Worked = Shift & { breaks: { minutes: number; paid: boolean; missed?: boolean }[]; overtime_hours?: number };
 export type StaffOut = {
@@ -171,9 +174,11 @@ export type StaffOut = {
   totals: { person: string; days_worked: number; worked_hours: number; longest_shift_hours: number; by_week: Record<string, number> }[];
   notes: string[]; complete: boolean;
 };
-/** Only who works, for the weekly team read: no hours, no schedules, no locations; at most 500 people. */
-export function teamOnly(out: Pick<StaffOut, "people">): Pick<Person, "id" | "name" | "email" | "jobs">[] {
-  return (out.people ?? []).slice(0, 500).map((p) => ({ id: String(p.id), name: String(p.name ?? ""), ...(p.email ? { email: String(p.email) } : {}), ...(p.jobs?.length ? { jobs: p.jobs.map(String).slice(0, 10) } : {}) }));
+/** Only who works, for the weekly team read: no hours, no schedules, no location names; at most 500 people. The
+ *  addresses a person is assigned to (`at`) go with them, so a store's removal takes off only who worked there alone. */
+export function teamOnly(out: Pick<StaffOut, "people">): Pick<Person, "id" | "name" | "email" | "jobs" | "at">[] {
+  return (out.people ?? []).slice(0, 500).map((p) => ({ id: String(p.id), name: String(p.name ?? ""), ...(p.email ? { email: String(p.email) } : {}), ...(p.jobs?.length ? { jobs: p.jobs.map(String).slice(0, 10) } : {}),
+    ...(p.at?.length ? { at: p.at.map(String).slice(0, 10) } : {}) }));
 }
 const MAX_ROWS = 300;
 /** Each person's hours: days worked, total, the longest shift, and hours by ISO week. */
@@ -192,15 +197,26 @@ const finish = (o: Omit<StaffOut, "totals">): StaffOut => {
   return { people: o.people, scheduled: o.scheduled.slice(0, MAX_ROWS), worked: o.worked.slice(0, MAX_ROWS), totals: staffTotals(o.worked), notes, complete: o.complete };
 };
 
-type SqMember = { id: string; given_name?: string; family_name?: string; email_address?: string; status?: string; is_owner?: boolean; assigned_locations?: { location_ids?: string[] } };
+type SqMember = { id: string; given_name?: string; family_name?: string; email_address?: string; status?: string; is_owner?: boolean; assigned_locations?: { assignment_type?: string; location_ids?: string[] } };
 type SqShiftDetails = { location_id?: string; team_member_id?: string; start_at?: string; end_at?: string; is_deleted?: boolean; timezone?: string };
 type SqTimecard = { team_member_id?: string; location_id?: string; timezone?: string; start_at?: string; end_at?: string | null; wage?: { title?: string }; breaks?: { start_at?: string; end_at?: string; is_paid?: boolean }[] };
 
 /** Square's team for a date range (up to 31 days): active team members, published shifts, and timecards. A part
  *  Square won't give (scheduling not used, a permission missing) becomes a note instead of an error. */
 export async function squareStaff(call: Call, base: string, version: string, from: string, to: string, o: { location?: string | null; deadline?: number } = {}): Promise<StaffOut> {
-  const locs = await squareLocations(call, base, version, o.location);
+  const closed = { inactive: [] as SqLocation[] };
+  const locs = await squareLocations(call, base, version, o.location, closed);
   const locName = new Map(locs.map((l) => [l.id, l.name ?? l.id]));
+  // where each person works, by address, closed locations too (a store Square marks INACTIVE is the one being removed):
+  // only explicit locations ("The explicit locations that the team member is assigned to", TeamMemberAssignedLocations,
+  // read 2026-12-30), never ALL_CURRENT_AND_FUTURE_LOCATIONS, and none when one of them has no address (src/storeStaff.ts)
+  const locAddr = new Map([...locs, ...closed.inactive].map((l) => [l.id, sqAddress(l)]));
+  const atOf = (m: SqMember): string[] | undefined => {
+    const a = m.assigned_locations, ids = a?.location_ids ?? [];
+    if (!ids.length || (a?.assignment_type && a.assignment_type !== "EXPLICIT_LOCATIONS")) return undefined;
+    const at = ids.map((id) => locAddr.get(id) ?? "");
+    return at.every(Boolean) ? at : undefined;
+  };
   const tz = locs.find((l) => l.timezone)?.timezone ?? "UTC";
   const ids = o.location ? locs.map((l) => l.id) : undefined;
   const notes: string[] = [];
@@ -232,7 +248,7 @@ export async function squareStaff(call: Call, base: string, version: string, fro
   for (const c of cards) if (c.team_member_id && c.wage?.title) jobs.set(c.team_member_id, (jobs.get(c.team_member_id) ?? new Set()).add(c.wage.title));
   return finish({
     people: members.map((m) => ({ id: m.id, name: who(m.id), ...(m.email_address ? { email: m.email_address } : {}),
-      ...(jobs.get(m.id)?.size ? { jobs: [...jobs.get(m.id)!] } : {}), ...(m.assigned_locations?.location_ids?.length ? { locations: m.assigned_locations.location_ids.map((l) => locName.get(l) ?? l) } : {}) })),
+      ...(jobs.get(m.id)?.size ? { jobs: [...jobs.get(m.id)!] } : {}), ...(m.assigned_locations?.location_ids?.length ? { locations: m.assigned_locations.location_ids.map((l) => locName.get(l) ?? l) } : {}), ...(atOf(m) ? { at: atOf(m) } : {}) })),
     scheduled: shifts.map((s) => s.published_shift_details).filter((d): d is SqShiftDetails => !!d && !d.is_deleted && !!d.start_at).map((d) => ({
       person: who(d.team_member_id), location: locName.get(d.location_id ?? "") ?? d.location_id, date: localDate(d.start_at!, d.timezone ?? tz), start: d.start_at!, end: d.end_at ?? null, hours: round2(hoursBetween(d.start_at, d.end_at)),
     })),

@@ -273,11 +273,14 @@ export const applyChange = (c: Change): P => w => {
   if (c.op === "remove_store") {
     // its applications that aren't filed go with it (and their approvals and deadlines); filed ones stay as the record
     const gone = w.stores?.find(x => x.id === c.store);
-    const drop = new Set((gone?.apps ?? []).filter(id => !["filing", "review", "approved"].includes(w.apps.find(a => a.id === id)?.status ?? "")));
+    // a staff list it holds that also holds the crew of another store stays, without the people of this store only: what
+    // the card named when it was made (src/storeStaff.ts)
+    const shared = new Set(c.keep ?? []), off = new Map((c.staff ?? []).map(x => [x.app, new Set(x.rows)]));
+    const drop = new Set((gone?.apps ?? []).filter(id => !shared.has(id) && !["filing", "review", "approved"].includes(w.apps.find(a => a.id === id)?.status ?? "")));
     const stores = (w.stores ?? []).filter(x => x.id !== c.store);
     const city = gone?.address.split(",").slice(-2, -1)[0]?.trim().toLowerCase();
     const locations = city && !stores.some(x => x.address.toLowerCase().includes(city)) ? w.locations.filter(l => l.name.en.toLowerCase() !== city) : w.locations;
-    return { ...w, stores, locations, apps: w.apps.filter(a => !drop.has(a.id)), approvals: w.approvals.filter(a => !a.app || !drop.has(a.app)), deadlines: w.deadlines.filter(d => !d.app || !drop.has(d.app)) };
+    return { ...w, stores, locations, apps: w.apps.filter(a => !drop.has(a.id)).map(a => (off.has(a.id) ? { ...a, checklist: (a.checklist ?? []).filter(x => !off.get(a.id)!.has(x.id)) } : a)), approvals: w.approvals.filter(a => !a.app || !drop.has(a.app)), deadlines: w.deadlines.filter(d => !d.app || !drop.has(d.app)) };
   }
   if (c.op === "set_budgets") {
     const spend = w.spend ?? { policy: DEFAULT_POLICY, purchases: [] };

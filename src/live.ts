@@ -121,6 +121,7 @@ import { countyFor, nycCity, storeAddress, twinStore, withStore, type NewStore }
 import { addressAnswer, addressFact, addressFix, addressSaid, moveLeaves, updateAddress, contactClean, contactSaid, contactSet, factContactWhat, factStore, factStores, factToStore, labelSaysWhose, type ContactWhat } from "./storeContact";
 import { ownFirst } from "./storeDocs";
 import { staffForModel, cleanPlaceName } from "./appWords";
+import { removeStore, staffOffLines } from "./storeStaff";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { hireReports, hireReportsForModel } from "./newHireReport";
 import { replyMoment, scrubStep, traced } from "./replay";
@@ -2554,11 +2555,12 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const st = findStore(i.store_id);
         const twin = pendingChange(c => c.op === "remove_store" && c.store === st.id);
         if (twin) { made.approvals.push(twin.id); mark(); return { confirmation_requested: true, approval_id: twin.id, note: "Already waiting for the person to confirm." }; }
-        const id = freshId(get(), "ap-chg"), change: Change = { op: "remove_store", store: st.id };
+        const id = freshId(get(), "ap-chg"), change: Change = removeStore(get(), st.id);
         S("composing", L(`Asking you to confirm removing ${st.name.en}`, `请您确认移除${st.name.zh}`));
         apply(w => audit("agent", L("Asked to confirm a change", "请求确认更改"), st.name, L("Remove", "移除"))(addApproval({ id, kind: "change", change, title: L(`Remove ${st.name.en}`, `移除${st.name.zh}`), action: B("Confirm removal", "确认移除"),
           does: [L(`Remove ${st.name.en} (${st.address}) from Stores`, `从门店中移除${st.name.zh}（${st.address}）`),
-            ...((st.apps ?? []).some(id => !["filing", "review", "approved"].includes(get().apps.find(a => a.id === id)?.status ?? "")) ? [L("Remove its applications that aren't filed yet, with their approvals and deadlines. Filed ones stay on record", "移除其尚未提交的申请及相关审批和截止日期，已提交的保留记录")] : [])], data: str(i.reason) ? [{ id: "why", label: L("Why", "原因"), value: str(i.reason, 200) }] : [] })(w)));
+            ...((st.apps ?? []).some(id => !["filing", "review", "approved"].includes(get().apps.find(a => a.id === id)?.status ?? "")) ? [L("Remove its applications that aren't filed yet, with their approvals and deadlines. Filed ones stay on record", "移除其尚未提交的申请及相关审批和截止日期，已提交的保留记录")] : []),
+            ...staffOffLines(get(), st.id)], data: str(i.reason) ? [{ id: "why", label: L("Why", "原因"), value: str(i.reason, 200) }] : [] })(w)));
         made.approvals.push(id); mark();
         return { confirmation_requested: true, approval_id: id, note: "Nothing changes until the person confirms in the app." };
       },

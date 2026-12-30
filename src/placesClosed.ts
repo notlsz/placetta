@@ -9,6 +9,7 @@ import { B } from "./bi";
 import { addApproval, audit } from "./core";
 import { samePlace, type PlaceRecord } from "./connectorFacts";
 import type { Store, Workspace } from "./model";
+import { removeStore, staffOffLines } from "./storeStaff";
 
 const line = (a: PlaceRecord["address"]) => [a.line1, a.line2, [a.city, [a.state, a.zip].map(x => x?.trim()).filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(", ");
 /** What the owner said when they kept a store the app marks closed: that app never raises it again. */
@@ -51,9 +52,10 @@ export function closedAnswer(w: Workspace, storeId: string, choice: "open" | "re
   if (twin) return { ws: w, ok: true, approval: twin.id };
   const id = `ap-chg-closed-${storeId}`.slice(0, 80);
   const open = (s.apps ?? []).some(a => !["filing", "review", "approved"].includes(w.apps.find(x => x.id === a)?.status ?? ""));
-  const ws = addApproval({ id, kind: "change", change: { op: "remove_store", store: storeId }, title: B(`Remove ${s.name.en}`, `移除${s.name.zh}`), action: B("Confirm removal", "确认移除"),
+  const ws = addApproval({ id, kind: "change", change: removeStore(w, storeId), title: B(`Remove ${s.name.en}`, `移除${s.name.zh}`), action: B("Confirm removal", "确认移除"),
     does: [B(`Remove ${s.name.en} (${s.address}) from Stores`, `从门店中移除${s.name.zh}（${s.address}）`),
-      ...(open ? [B("Remove its applications that aren't filed yet, with their approvals and deadlines. Filed ones stay on record", "移除其尚未提交的申请及相关审批和截止日期，已提交的保留记录")] : [])],
+      ...(open ? [B("Remove its applications that aren't filed yet, with their approvals and deadlines. Filed ones stay on record", "移除其尚未提交的申请及相关审批和截止日期，已提交的保留记录")] : []),
+      ...staffOffLines(w, storeId)],
     data: [{ id: "why", label: B("Why", "原因"), value: `${c.source} marks this location closed` }] })(w);
   return { ws: audit("you", B("Asked to confirm a change", "请求确认更改"), s.name, B("Remove", "移除"))(ws), ok: true, approval: id };
 }

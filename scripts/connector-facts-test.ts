@@ -7,6 +7,9 @@ import { placesDue, placesOnto, placesUnattended, placesWeek } from "../src/plac
 import { addFound, notAStore, withFound } from "../src/placesFound";
 import { placesFollow } from "../src/placesFollow";
 import { closedAnswer, closedOnto } from "../src/placesClosed";
+import { applyChange } from "../src/core";
+import { teamOnto, withRoster } from "../src/staffRoster";
+import { removeStore, staffOnlyAt } from "../src/storeStaff";
 import { runway } from "../src/runway";
 import { morning } from "../src/initiative";
 import { lineAnswer, addressAnswer, addressSaid, contactAnswer, contactClean, contactSaid, contactSet } from "../src/storeContact";
@@ -64,6 +67,7 @@ export function connectorFactsTests(ok: Ok, eq: Eq) {
   awayTests(ok, eq);
   foundTests(ok, eq);
   closedTests(ok, eq);
+  storeStaffTests(ok, eq);
 
   eq(companyFacts(w, { source: "Xero", name: "Moonleaf", legal_name: "Moonleaf Tea, L.L.C." })[0].status, "matches", "Xero's legal name, written another way, is the entity on file");
   const off = companyFacts(w, { source: "Xero", name: "Moonleaf", legal_name: "Moonleaf Holdings Inc" })[0];
@@ -671,4 +675,56 @@ function slaLineTests(ok: Ok, eq: Eq) {
   const l = awayLines(away)[0];
   eq([l?.whole, l?.as], [false, WHOLE], "Use the store's record writes the SLA's line whole, county and all");
   eq((lineAnswer(away, "sla", "applicant", "use").ws.apps[0].fields[0] as { value: string }).value, WHOLE, "and one tap puts it there");
+}
+
+/* A removed store's staff (docs/AUTONOMY.md item 150): the people Square has at that store only come off the staff lists
+   on the same tap, a list that holds another store's crew stays, and a row with no place is never touched. */
+function storeStaffTests(ok: Ok, eq: Eq) {
+  console.log("\n# A removed store's staff");
+  const FL = "41-28 Main St, Flushing, NY 11355", SJ = "88 N First St, San Jose, CA 95113";
+  const store = (id: string, address: string, apps: string[] = []) => ({ id, name: B(id, id), address, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps });
+  // one food handler list for the business, held by Flushing (the first store); the cards are on California's clock
+  const list = { id: "fh", status: "needs", official: "ca-food-handler", fields: [], name: B("Food handler cards", "食品从业人员卡"), checklist: [
+    { id: "typed", label: B("Carla Ortiz", "Carla Ortiz"), state: "missing", clock: "ca-food-handler", hired: "2026-12-01" }] };
+  const w0 = { stores: [store("fl", FL, ["fh", "h"]), store("sj", SJ)], apps: [list, { id: "h", status: "draft", fields: [], checklist: [], name: B("Health", "卫生") }],
+    approvals: [], audit: [], locations: [], facts: [], docs: [], deadlines: [], business: B("Tea shop", "茶店"), goal: B("", ""), declined: [] } as unknown as Workspace;
+  // Square's team, read with the places it assigns each person to (integrations pos.ts squareStaff, at)
+  const team = [
+    { id: "T1", name: "Ana Ruiz", jobs: ["Cook"], at: ["41-28 Main Street, Flushing, NY, 11355"] },
+    { id: "T2", name: "Ben Li", jobs: ["Cook"], at: ["88 N First St, San Jose, CA, 95113"] },
+    { id: "T3", name: "Dee Park", jobs: ["Cook"], at: ["41-28 Main St, Flushing, NY, 11355", "88 N First St, San Jose, CA, 95113"] },
+    { id: "T4", name: "Eli Moss", jobs: ["Cook"] },
+    { id: "T5", name: "Carla Ortiz", jobs: ["Cook"], at: ["41-28 Main St, Flushing, NY, 11355"] },
+  ];
+  const w = withRoster(w0, team, "Square").ws;
+  const rows = w.apps[0].checklist;
+  eq(rows.map(c => [c.label.en, c.at?.length ?? 0, c.atFrom ?? null]), [["Carla Ortiz", 1, "Square"], ["Ana Ruiz", 1, "Square"], ["Ben Li", 1, "Square"], ["Dee Park", 2, "Square"], ["Eli Moss", 0, null]],
+    "each row the point of sale fills knows where the person works; one on every location has no place");
+  eq(withRoster(w, team, "Square").ws, w, "read again, nothing changes");
+  const moved = withRoster(w, team.map(p => (p.id === "T1" ? { ...p, at: undefined } : p)), "Square");
+  eq([moved.changes.length, moved.ws.apps[0].checklist[1].at], [0, undefined], "a person moved to every location loses the place, quietly");
+  eq(withRoster(w, team.map(p => (p.id === "T1" ? { ...p, at: ["<b>x", 7] as unknown as string[] } : p)), "Square").ws.apps[0].checklist[1].at, undefined, "an app's place that isn't a plain line is never kept");
+
+  eq(staffOnlyAt(w, "fl").map(o => o.names), [["Carla Ortiz", "Ana Ruiz"]], "Flushing only: Carla and Ana, not Dee (both stores) or Eli (no place)");
+  const on = { ...w, stores: w.stores!.map(s => (s.id === "fl" ? { ...s, closedApp: { source: "Square", on: "2026-12-30" } } : s)) } as Workspace;
+  const rm = closedAnswer(on, "fl", "remove"), card = rm.ws.approvals.find(a => a.id === rm.approval)!;
+  ok(card.does.some(d => /^Take Carla Ortiz, Ana Ruiz off Food handler cards: Square has them at this location only/.test(d.en) && /Carla Ortiz、Ana Ruiz/.test(d.zh)), "Remove it's card names who comes off which list, in both languages", card.does);
+  ok(card.does.some(d => /^Keep Food handler cards for the people who work at your other stores/.test(d.en)), "and that the list stays for the other stores", card.does);
+
+  const after = applyChange(card.change!)(rm.ws);
+  const kept = after.apps.find(a => a.id === "fh");
+  eq([after.stores!.map(s => s.id), kept?.checklist.map(c => c.label.en), after.apps.some(a => a.id === "h")], [["sj"], ["Ben Li", "Dee Park", "Eli Moss"], false],
+    "confirmed: the store goes, its health draft goes, the list stays with San Jose's and the unplaced crew, Flushing's own people off it");
+  const solo = withRoster(w0, team.filter(p => p.id === "T1" || p.id === "T5"), "Square").ws, oneStore = applyChange(removeStore(solo, "fl"))(solo);
+  eq(oneStore.apps.some(a => a.id === "fh"), false, "a list with nobody at another store goes with its store, as before");
+  const noPlaces = withRoster(w0, team.map(p => ({ ...p, at: undefined })), "Square").ws;
+  eq([staffOnlyAt(noPlaces, "sj"), applyChange(removeStore(noPlaces, "sj"))(noPlaces).apps.find(a => a.id === "fh")?.checklist.length], [[], 5], "with no places from the app, removing a store takes nobody off (fail closed)");
+  const done = { ...w, apps: w.apps.map(a => (a.id === "fh" ? { ...a, status: "approved" } : a)) } as Workspace;
+  eq(staffOnlyAt(done, "fl"), [], "a list that's done is left as the record");
+  eq(applyChange({ op: "remove_store", store: "fl" })(w).apps.some(a => a.id === "fh"), false, "an older card, made before this, removes as it said it would");
+
+  // the week's read with nobody in the app saves where people work even when nobody new is added
+  const auto = { ...w0, controls: { autonomy: "usual" }, apps: [{ ...list, checklist: [...list.checklist, { id: "pos-T1", label: B("Ana Ruiz", "Ana Ruiz"), state: "missing", clock: "ca-food-handler" }] }, w0.apps[1]] } as unknown as Workspace;
+  const wk = teamOnto(auto, { source: "Square", people: team.filter(p => p.id === "T1") }, "2026-12-30");
+  eq([wk.changes.length, wk.update, wk.ws.apps[0].checklist[1].at?.[0]], [0, null, "41-28 Main Street, Flushing, NY, 11355"], "teamOnto saves the place with nothing to tell");
 }

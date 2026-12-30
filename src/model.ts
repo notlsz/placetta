@@ -43,6 +43,11 @@ export type CheckItem = {
   clock?: string;
   /** How Odelia reaches that employee when no saved contact is them: the email their point of sale keeps (src/staffRoster.ts). */
   reach?: { email: string; from: string };
+  /** Where that employee works, as the point of sale assigns them (the addresses of Square's explicit locations;
+   *  none for a person on every location), and the app it came from: what a store's removal reads to take off only
+   *  the people who worked there alone (src/storeStaff.ts). */
+  at?: string[];
+  atFrom?: string;
 };
 
 export type Application = {
@@ -157,7 +162,9 @@ export type Approval = {
 /** A change to something that already exists, which the agent only makes after you confirm it. */
 export type Change =
   | { op: "move_store"; store: string; name?: string; address?: string; city: string; state: string; /** a move outside the US: the country, and state is "" */ country?: { en: string; zh: string }; /** the new place's ZIP, kept on the address */ zip?: string; /** a move abroad: the whole address as the owner gave it, ending in the country's English name, so its postal code and province are kept (docs/AUTONOMY.md item 108) */ line?: string; /** asked for from outside the app: only an owner confirms it */ via?: string; planned_open?: string }
-  | { op: "remove_store"; store: string }
+  /** staff: the rows the card names to take off (the people the point of sale has at this store only), keep: the lists
+   *  it holds that stay for the other stores (src/storeStaff.ts), both worked out when the card is made */
+  | { op: "remove_store"; store: string; staff?: { app: string; rows: string[] }[]; keep?: string[] }
   | { op: "remove_app"; app: string; reason?: string }
   | { op: "set_budgets"; budgets: Budget[] }
   /** A business fact (legal name, EIN, address, owners) asked for from outside the app: an owner confirms it in the app

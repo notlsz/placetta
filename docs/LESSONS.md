@@ -17879,6 +17879,22 @@ before the pages that explain them catch up, so "found today" was true of five r
 
 **The rule.** A fee is quoted from the office's schedule of fees or from the form that is filed, before any page that explains them. One sentence gone at an office is a question about
 all of that office's rows, the same day.
+
+## 2026-12-30: removing a store dropped the whole staff list it held, the other stores' crew with it (found while building, before anyone removed one)
+
+**What happened.** A food handler card list is the business's: one list holds the crew of every store in the state, and it sits in the apps of one store
+(the first, or the one it was started for). Removing a store (Remove it on its page, or remove_store) drops that store's applications that aren't filed,
+and a staff list is never filed, so removing the store that held it would have taken every other store's people off with it, and their cards' reminders
+stopped. The people who worked only at the removed store, on a list the store didn't hold, went on being reminded of a card for a shop that's gone.
+
+**The cause.** A store's removal read "belongs to the store" from `Store.apps`, which says where a list was started, not whose people are on it.
+
+**The guard.** Each row the point of sale fills keeps where the person works (`CheckItem.at`, Square's explicit locations, src/storeStaff.ts); a list
+that holds anyone at another store stays (`sharedLists`), and only rows whose every place is the removed store come off (`removeStore`, worked out when the card is made and carried on its change, so `applyChange` reads no address), named on the
+removal's own card. A row with no place is never touched. Tested in `npm run test:agent` ("A removed store's staff").
+
+**The rule.** What something belongs to is read from what it holds, not from where it was put. A removal that takes along "its" records checks each one
+for anything that belongs elsewhere.
 ## 2026-12-30: a rule about an app's records was written for one app (found reading the code, never seen live)
 
 **What happened.** Toast's archived copy of a restaurant, beside the restaurant Toast still runs at the same street, was made to say nothing (item 116). Square's INACTIVE,

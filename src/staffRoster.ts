@@ -7,6 +7,7 @@ import type { CheckItem, Workspace } from "./model";
 import { dealsInFood } from "./plan/preview";
 import { hireReportLine, hireReports } from "./newHireReport";
 import { CLOCKS, personContact } from "./staffClock";
+import { cleanAt } from "./storeStaff";
 
 /* ------------------------------------------------------------------ *
  * The crew from the point of sale. A food handler card or an RBS
@@ -39,7 +40,9 @@ import { CLOCKS, personContact } from "./staffClock";
  * kept to letters and the usual name marks.
  * ------------------------------------------------------------------ */
 
-export type RosterPerson = { id: string; name: string; email?: string; jobs?: string[]; hired?: string };
+/** at: the addresses of the locations the point of sale assigns the person to, when it names them (Square's explicit
+ *  locations; integrations pos.ts squareStaff): what a store's removal reads (src/storeStaff.ts). */
+export type RosterPerson = { id: string; name: string; email?: string; jobs?: string[]; hired?: string; at?: string[] };
 
 /* ------------------------------------------------------------------ *
  * Hire dates from QuickBooks. Square and Toast keep none, so the owner
@@ -149,9 +152,18 @@ export function withRoster(w: Workspace, people: RosterPerson[], from: string): 
   const crew = people.slice(0, 200).map(p => {
     const email = String(p.email ?? "").trim().toLowerCase();
     const hired = realDay(p.hired);
-    return { id: String(p.id ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60), name: cleanName(p.name), jobs: cleanJobs(p.jobs), ...(EMAIL.test(email) && email.length <= 120 ? { email } : {}), ...(hired ? { hired } : {}) };
+    const at = cleanAt(p.at);
+    return { id: String(p.id ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60), name: cleanName(p.name), jobs: cleanJobs(p.jobs), ...(EMAIL.test(email) && email.length <= 120 ? { email } : {}), ...(hired ? { hired } : {}), ...(at ? { at } : {}) };
   }).filter(p => p.id && p.name);
   const changes: RosterChange[] = [];
+  let placed = false;
+  // where the person works, as the app says it today (src/storeStaff.ts): put on, changed or taken off with each read
+  const where = (row: CheckItem, p: { at?: string[] }): CheckItem => {
+    if (JSON.stringify(row.at ?? null) === JSON.stringify(p.at ?? null) && (!p.at || row.atFrom === from)) return row;
+    placed = true;
+    const { at: _a, atFrom: _f, ...rest } = row;
+    return p.at ? { ...rest, at: p.at, atFrom: from } : rest;
+  };
   const apps = w.apps.map(a => {
     const clock = clockOfApp(a);
     // a food handler list Odelia started is the staff's own certificate (yours: "certificate"), and still their list
@@ -170,23 +182,23 @@ export function withRoster(w: Workspace, people: RosterPerson[], from: string): 
       if (!c.reach && p.email) { reached.push(c.label.en); row = { ...row, reach: { email: p.email, from } }; }
       // the hire date QuickBooks keeps, on a row that has none; one the owner typed is never replaced
       if (!c.hired && p.hired) { dated.push(c.label.en); row = { ...row, hired: p.hired, clock: row.clock ?? clock }; }
-      return row;
+      return where(row, p);
     });
     for (const p of due) {
       if (taken.has(p.id)) continue;
       const id = `pos-${p.id}`;
       if (checklist.some(c => c.id === id)) continue;
-      const row: CheckItem = { id, label: same(p.name), state: "missing", clock, ...(p.hired ? { hired: p.hired } : {}), ...(p.email ? { reach: { email: p.email, from } } : {}) };
+      const row: CheckItem = { id, label: same(p.name), state: "missing", clock, ...(p.hired ? { hired: p.hired } : {}), ...(p.email ? { reach: { email: p.email, from } } : {}), ...(p.at ? { at: p.at, atFrom: from } : {}) };
       checklist = [...checklist, row];
       added.push(p.name);
       if (p.hired) dated.push(p.name);
     }
-    if (!added.length && !reached.length && !dated.length) return a;
+    if (!added.length && !reached.length && !dated.length) return checklist.every((c, k) => c === a.checklist[k]) ? a : { ...a, checklist };
     const undated = checklist.filter(c => onClock(c) && c.state === "missing" && !c.hired).map(c => c.label.en);
     changes.push({ app: a.id, added, reached, dated, undated });
     return { ...a, checklist };
   });
-  return { ws: changes.length ? { ...w, apps } : w, changes };
+  return { ws: changes.length || placed ? { ...w, apps } : w, changes };
 }
 
 /** One line for Odelia per list that changed. `dates` names where hire dates came from ("QuickBooks"), when any did. */
@@ -245,9 +257,10 @@ export function teamOnto(w: Workspace, read: TeamRead, today = new Date().toISOS
   // only the lists it may fill: the rest are put back as they were
   const r = withRoster(w, people, from);
   const changes = r.changes.filter(c => lists.has(c.app));
-  if (!changes.length) return { ws: w, changes: [], update: null };
   const keep = new Map(r.ws.apps.filter(a => lists.has(a.id)).map(a => [a.id, a]));
   const ws: Workspace = { ...w, apps: w.apps.map(a => keep.get(a.id) ?? a) };
+  // only where people work changed (src/storeStaff.ts): saved, with nothing to tell
+  if (!changes.length) return { ws: ws.apps.every((a, k) => a === w.apps[k]) ? w : ws, changes: [], update: null };
   const added = [...new Set(changes.flatMap(c => c.added))], dated = [...new Set(changes.flatMap(c => c.dated))], undated = [...new Set(changes.flatMap(c => c.undated))];
   const names = (xs: string[]) => xs.slice(0, 6).join(", ") + (xs.length > 6 ? ` and ${xs.length - 6} more` : "");
   const namesZh = (xs: string[]) => xs.slice(0, 6).join("、") + (xs.length > 6 ? ` 等 ${xs.length} 人` : "");
