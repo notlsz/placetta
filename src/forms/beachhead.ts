@@ -107,6 +107,10 @@ export const BEACHHEAD: OfficialForm[] = [
     how: B("A restaurant serving beer and wine applies for the BG permit; spirits take a Mixed Beverage permit. The application goes with the Required Certifications form signed by the city and county officials.", "供应啤酒和葡萄酒的餐厅申请 BG 许可证；供应烈酒须申请混合饮料许可证。申请须附市、县官员签署的必要认证表。"),
     url: "https://www.tabc.texas.gov/static/sites/default/files/2021-08/required-certifications-form-l-cert.pdf", info: "https://www.tabc.texas.gov/static/sites/default/files/2021-08/wine-and-malt-beverage-retailers-permit-bg-on-premise-lc.pdf",
     fee: null, proof: P("You are authorized to sell wine and malt beverages at your bar or restaurant.", "https://www.tabc.texas.gov/static/sites/default/files/2021-08/wine-and-malt-beverage-retailers-permit-bg-on-premise-lc.pdf"),
+    // TABC's own sheet for the BG permit, under "License Renewal" (read 2026-12-30 with curl; the page's "its" is the page's):
+    // two years from the day of issue, renewal open from 30 days before it expires, and TABC sends a notice
+    renews: B("Every two years.", "每两年一次。"),
+    renewsProof: { quote: "Your license is valid for two years from the date its issued.", read: "https://www.tabc.texas.gov/static/sites/default/files/2021-08/wine-and-malt-beverage-retailers-permit-bg-on-premise-lc.pdf", checked: "2026-12-30" },
     plain: B("The state permit to serve beer and wine in Texas.", "在德州供应啤酒和葡萄酒的州许可证。") }),
   f({ id: "sl-plan-review", form: "Food establishment plan review (Citizen Self-Service portal)", title: B("Food establishment plan review", "食品经营场所图纸审查"),
     agency: B("City of Sugar Land Permits Office", "糖城许可办公室"), level: "city", where: "SUG", segments: [R, T], needs: { food: true, buildout: true }, method: "portal", order: 60,

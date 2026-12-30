@@ -121,11 +121,11 @@ export const MONEY = [
       zh: `快哉价格：每项执照 ${usdZh(P.license)}，获批后收费；门店方案每家门店每月 ${usdZh(P.store)}，按年计费；酒类执照、图纸审查或进口许可 ${usdZh(P.complex)}；美国商标单一类别全包 ${usdZh(TM.class)}。以美元计价。` },
     body: {
       en: [p(`Prices in USD. Each filing shows its price in its approval card before you approve it, and nothing is charged without your approval. Agency fees are paid at cost.`), offerCards("en"), `<h2>Every price</h2>`, catalog.en,
-        p(`With 10 or more stores on the store plan, every new license is included. If a license is turned down because of a mistake on our side, you pay nothing for it.`), p(tmNote.en),
+        p(`With 10 or more stores on the store plan, every new license is included. If a license is turned down because of a mistake on our side, you pay nothing for it.`), p(`Opening across many locations or countries? That is a program, scoped to your footprint: <a href="/permission-ontology">the Permission Ontology</a>.`), p(tmNote.en),
         `<h2>An example</h2>`, p(`Placetta's own plan for a restaurant in San José has 9 licenses at ${usd(P.license)} and 2 building plan reviews at ${usd(P.complex)}: $3,339 to open, plus agency fees at cost. A permit expediter charges $2,000 to $7,500 for one restaurant opening, before agency fees.`),
         p(`More: <a href="/open-a-store-in-the-usa">what it takes to open a store in the USA</a>, <a href="/us-trademark-for-chinese-companies">the US trademark, for companies based abroad too</a>, <a href="/services">every service</a> and <a href="/help/billing/plans/">plans and billing in the Help Center</a>.`), START.en],
       zh: [p(`以美元计价。每一项申报在您批准前都会在审批卡片中显示价格，未经您批准不收取任何费用。政府规费按实际金额支付。`), offerCards("zh"), `<h2>全部价格</h2>`, catalog.zh,
-        p(`门店方案达到 10 家及以上门店，所有新执照均包含在内。如因我们的失误导致执照被驳回，该项执照您无需付费。`), p(tmNote.zh),
+        p(`门店方案达到 10 家及以上门店，所有新执照均包含在内。如因我们的失误导致执照被驳回，该项执照您无需付费。`), p(`要在多个地点或国家开业？我们按您的布局单独定案：<a href="/zh/permission-ontology">准入本体</a>。`), p(tmNote.zh),
         `<h2>一个例子</h2>`, p(`快哉为圣何塞一家餐厅制定的计划包含 9 项执照（每项 ${usdZh(P.license)}）和 2 项建筑图纸审查（每项 ${usdZh(P.complex)}）：开业共 3,339 美元，另加按实际金额支付的机构规费。许可代办公司办一家餐厅开业收费 2,000 至 7,500 美元，不含政府规费。`),
         p(`更多：<a href="/zh/open-store-usa">美国开店</a>、<a href="/zh/us-trademark">美国商标注册</a>、<a href="/zh/services">全部服务</a>、<a href="/visas/united-states">L1签证（免费指引）</a>。`), START.zh],
     } },

@@ -140,6 +140,7 @@
       text($("[data-due]"), due); text($("[data-terms]"), put(C.terms[S.stores === 1 ? 0 : 1], { n: S.stores, u: num(C.unit * S.stores) }));
       const saves = $("[data-saves]"); text(saves, put(saves.dataset.saves, { p: num(cfgs[i].saves * S.stores) }));
       const plus = $("[data-plus]"); text(plus, S.stores >= cfgs[i].chain ? plus.dataset.every : plus.dataset.some);
+      const soon = $(".st-soon"); if (soon) soon.hidden = S.stores >= cfgs[i].chain || Date.now() >= Date.parse(soon.dataset.until);   // the next price: nothing to say once it is the price
       const tick = $("[data-tick]"), ask = S.asked && !S.agreed; tick.checked = S.agreed; tick.setAttribute("aria-invalid", String(ask));
       $("[data-agree]").classList.toggle("ask", ask); $("[data-ask]").hidden = !ask;
       if (!S.busy) text(go, pay);

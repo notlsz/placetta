@@ -84,7 +84,7 @@ export function hantPage(html, { zhPath, origin }) {
   h = h.replace(new RegExp(`(${esc(origin)}|href="|href=&quot;)/guides/zh(?=[/"#?&])`, "g"), "$1/guides/zh-hant");
   // a page of its own has its Traditional twin: what is sold on one (scripts/seo/fda.mjs, scripts/seo/delaware.mjs), and why
   // Placetta (scripts/seo/why.mjs), the sign by the register (scripts/seo/door-page.mjs), the inspector's game (scripts/seo/inspect-page.mjs), and a friend's shop (scripts/seo/someday-page.mjs)
-  h = h.replace(/href="\/zh\/(fda-renewal|fda-registration|delaware|why|door|inspect|someday)"/g, 'href="/zh-hant/$1"');
+  h = h.replace(/href="\/zh\/(fda-renewal|fda-registration|delaware|why|door|inspect|someday|permission-ontology)"/g, 'href="/zh-hant/$1"');
   h = h.replace(/href="\/zh\/plan(?=["?#])/g, 'href="/zh-hant/plan');   // the free plan, on the business and city it names
   // a guide's own script, in Traditional (buildGuides writes it)
   h = h.replace(/src="\/guides\/guides\.js"/, 'src="/guides/guides.hant.js"');

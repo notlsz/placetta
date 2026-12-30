@@ -3,7 +3,7 @@ import { normalizeState } from "../src/core";
 import { answersHash } from "../src/forms/versions";
 import { B, same, type Application, type Store, type Workspace } from "../src/model";
 import { readFileSync } from "node:fs";
-import { again, CLEAN_TO_CLOSE, markerOf, reconcile, redact, ROTATION, rotationPick, withMarker } from "./sentinel-issues.mjs";
+import { again, BUILD_FIRST, CLEAN_TO_CLOSE, markerOf, readsBuilt, reconcile, redact, ROTATION, rotationPick, withMarker } from "./sentinel-issues.mjs";
 import { holdsFor, NOTIFY_MAX, review, reviewApp, sentinelBrief, sweepPlan, tallyOf } from "../src/sentinel";
 
 let fails = 0;
@@ -184,6 +184,19 @@ const kinds = (w: Workspace, id: string) => reviewApp(w, id, TODAY).map(x => x.k
   ok(picks.size === ROTATION.length, "a day of half-hour runs covers every test in the rotation");
   const pkg = JSON.parse(readFileSync("package.json", "utf8")).scripts;
   ok(ROTATION.every((t: string) => pkg[t]), "every test in the rotation is a script in package.json", ROTATION.filter((t: string) => !pkg[t]));
+
+  // a suite that reads a built file is not run on a bare checkout (2026-12-29: test:lessons, "fails on main" for a missing file)
+  const text = (f: string) => readFileSync(f, "utf8"), huntSrc = text("scripts/sentinel-hunt.mjs");
+  const made: Record<string, string> = { "test:a": "node scripts/a.mjs", "test:b": "npm run guides:build && node scripts/a.mjs", "test:c": "npm run -s test:a && node scripts/c.mjs", "test:d": "node scripts/d.mjs" };
+  const files: Record<string, string> = { "scripts/a.mjs": 'const i = JSON.parse(readFileSync("site/guides/plan/index.json", "utf8"));', "scripts/c.mjs": "1", "scripts/d.mjs": 'if (!existsSync("site/guides/plan/index.json")) process.exit(2); const i = readFileSync("site/guides/plan/index.json");' };
+  const rb = (t: string) => readsBuilt(t, made, (f: string) => { if (!(f in files)) throw new Error("no file"); return files[f]; });
+  ok(same(rb("test:a"), ["scripts/a.mjs"]) && same(rb("test:c"), ["scripts/a.mjs"]) && !rb("test:b").length && !rb("test:d").length && !rb("test:none").length,
+    "a suite that reads site/guides/ is named, also through the suite it runs; one that builds the guides or asks first is not", [rb("test:a"), rb("test:b"), rb("test:c"), rb("test:d")]);
+  const need = ROTATION.filter((t: string) => readsBuilt(t, pkg, text).length);
+  ok(need.includes("test:lessons"), "test:lessons reads the built guides, and the rotation knows", need);
+  const at = huntSrc.indexOf("execSync(BUILD_FIRST"), run = huntSrc.indexOf("execSync(`npm run -s ${test}`");
+  ok(/readsBuilt\(test,/.test(huntSrc) && at > 0 && run > at && /if \(built\) try \{ execSync\(`npm run -s \$\{test\}`/.test(huntSrc), "the hunt builds before a suite that reads built files, and doesn't run it on a failed build");
+  ok(BUILD_FIRST.split("&&").every((c: string) => pkg[c.trim().replace(/^npm run -s /, "")]) && /guides:build/.test(BUILD_FIRST), "what it builds with are scripts in package.json, the guides among them", BUILD_FIRST);
 
   // the line dropped under a read (2026-12-25): asked again, and only then
   const dropped = () => Object.assign(new TypeError("fetch failed"), { cause: { code: "EPIPE" } });
