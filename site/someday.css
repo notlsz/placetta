@@ -1,7 +1,9 @@
 /* "Someday" (site/someday.js, scripts/seo/someday-page.mjs): the stage on the home page and on /someday, and below it there, everybody's sentence. */
 .smd{position:relative;background:#0C0B0A;color:#F6F4EF;--g:max(24px,calc((100vw - 1200px)/2));-webkit-tap-highlight-color:transparent}
 .smd [hidden]{display:none!important}
-.smd-stage{position:relative;height:max(620px,min(100svh - 60px,860px));scroll-margin-top:60px;overflow:hidden;isolation:isolate;-webkit-user-select:none;user-select:none}
+/* clip, not hidden: a box that only hides what runs past it can still be scrolled, by a browser bringing a button into view, and everything on this one then
+   stood 78 points too high for good (docs/LESSONS.md, 2026-12-30) */
+.smd-stage{position:relative;height:max(620px,min(100svh - 60px,860px));scroll-margin-top:60px;overflow:hidden;overflow:clip;isolation:isolate;-webkit-user-select:none;user-select:none}
 /* the floor's own light, so the shop stands on something */
 .smd-stage:before{content:"";position:absolute;z-index:-1;left:0;right:0;top:8%;bottom:-10%;background:radial-gradient(closest-side at var(--fx,50%) var(--fy,52%),rgba(255,190,120,.15),rgba(255,190,120,.05) 46%,rgba(12,11,10,0));transition:opacity .9s}
 .smd.s-on:not(.s-over) .smd-stage:before{opacity:.35}

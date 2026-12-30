@@ -1,15 +1,17 @@
 # The wall of paper, and what is behind it
 
-The home page's first screen since 2026-12-30: the agencies' own forms cover the window, and as they come off, behind each one is
+Under the home page's first screen since 2026-12-30: the agencies' own forms cover the window, and as they come off, behind each one is
 somebody the second the yes came. The founder: "be creative, be radically different … we sell a story, an epic story people buy and
-believe in … a feeling, a dream, something intangible that evokes the 5 senses, pathos, ethos, logos."
+believe in … a feeling, a dream, something intangible that evokes the 5 senses, pathos, ethos, logos." For a few hours it was the first screen
+itself, and never live there: "move new hero below old hero". The first screen is the shop at night, whose windows are papered with the
+same forms until they come down (`scripts/art/street/README.md`).
 
 | File | What it is |
 |---|---|
 | `make.py` | Makes every picture in `site/img/yes`: the photographs in a phone's size and a computer's, the forms as folded sheets of paper, and the crew the five thousand sheets turn into |
-| `site/yes.js` | The wall: which sheet comes off when, and how paper falls (a chain of 25 points seen from the side: it doesn't stretch and bends one way at a time) |
+| `site/yes.js` | How paper falls (a chain of 25 points seen from the side: it doesn't stretch and bends one way at a time); the sheets on the shop's windows; the wall: which sheet comes off when |
 | `site/yes-more.js` | What a yes smells, sounds, tastes, feels and looks like, "Hear it", "High five", and the five thousand |
-| `site/yes.css` | All of it, and where the sign film stands now, at the end of the page |
+| `site/yes.css` | All of it but the shop, whose styles are in `site/landing.css`, "the sign" |
 | `site/call.js` | "Book a call": a day, a part of it, an email |
 | `scripts/yes-test.mjs` | `npm run test:yes` holds all of the above |
 

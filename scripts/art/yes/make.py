@@ -1,4 +1,4 @@
-"""The pictures of the home page's first screen: the photographs in a phone's size, and the agencies' own forms as sheets of paper.
+"""The pictures of the wall under the home page's first screen: the photographs in a phone's size, and the agencies' own forms as sheets of paper.
 python3 scripts/art/yes/make.py     (Pillow with AVIF; writes site/img/yes)
 
 A photograph: site/img/stories/<name>.webp, 900 x 1200, made for the founder (docs/LANDING-PHOTOS.md). Here also at 540 x 720.
@@ -7,7 +7,7 @@ A sheet: site/img/paper/<form>.webp, the agency's own page, blank, its seals lef
 import os, numpy as np
 from PIL import Image, ImageFilter
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")); OUT = ROOT + "/site/img/yes"; os.makedirs(OUT, exist_ok=True)
-PHOTOS = "harvest manufacturing family mining datacenter energy defense first-shift open-night grid wind reopen".split()
+PHOTOS = "harvest manufacturing factory family mining datacenter energy defense first-shift open-night grid wind reopen".split()
 FORMS = "lac-health-permit irs-ss4 bos-food-permit ny-dol-100 snhd-plan-review tx-ap201 il-tax nj-reg oc-health-permit hou-food-dealer wa-bls az-tpt".split()
 SIZE = {}
 
@@ -35,7 +35,7 @@ for n in PHOTOS:
     im = Image.open(f"{ROOT}/site/img/stories/{n}.webp").convert("RGB"); save(im.resize((540, 720), Image.LANCZOS), f"p-{n}", 52, 72); save(im, f"p-{n}-l", 50, 74)
 for i, n in enumerate(FORMS):
     im = Image.open(f"{ROOT}/site/img/paper/{n}.webp").convert("RGB")
-    for w, k, q in ((480, "", 28), (720, "-l", 30)): save(sheet(im, w, i + 3), f"f-{n}{k}", q, 58)   # these are what a phone waits for first
+    for w, k, q in ((480, "", 28), (720, "-l", 30)): save(sheet(im, w, i + 3), f"f-{n}{k}", q, 58)   # a dozen of them are on the screen together
 # five thousand: the crew waving their caps, cut above the truck's badge, which is somebody's trademark
 im = Image.open(f"{ROOT}/site/img/stories/manufacturing.webp").convert("RGB").crop((0, 14, 900, 446)); im = im.resize((1440, 691), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 60, 2)); im.save(f"{OUT}/scale.webp", quality=72, method=6); print("scale", os.path.getsize(f"{OUT}/scale.webp") // 1024, "KB")
 print({k: f"{v // 1024} KB" for k, v in SIZE.items()}, len(os.listdir(OUT)), "files")

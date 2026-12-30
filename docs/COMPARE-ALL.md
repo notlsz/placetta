@@ -1757,7 +1757,7 @@ number of customer demo calls, discovery calls". A hundred thousand times can't 
 
 | Who | What its first screen says and shows | Copied, or not |
 | --- | --- | --- |
-| [Sierra](https://sierra.ai) | Better outcomes, over two films; customers' marks, four executives' words, nine badges. No way to a person on the page itself | Paid when it worked. Ours was already so, and stands in the line under the headline |
+| [Sierra](https://sierra.ai) | Better outcomes, over two films; customers' marks, four executives' words, nine badges. No way to a person on the page itself | Paid when it worked. Ours was already so, and stands in the lines under the headline |
 | [Devin](https://devin.ai) | What it is, in one line; start, or book a demo; customers' marks | The two ways in, side by side: do it yourself, or a person |
 | [Anthropic](https://www.anthropic.com) | What the company is for, over a film; then its news | Not copied: it speaks of itself, to people who know its name |
 | [Scale](https://scale.com) | That the largest decisions need AI that can be relied on; one button, to a demo | One thing to press for whoever is large. Ours is beside the five thousand |
@@ -1765,26 +1765,31 @@ number of customer demo calls, discovery calls". A hundred thousand times can't 
 
 All five say what the company is. None says what it is like on the other side, and none has anything on its first screen that is about the person looking at it.
 
-**The first screen.** The agencies' own blank forms, floor to ceiling. They come down one after another, as paper does, and behind each is somebody the
-second the yes came. The first is no photograph: it is a shop at night, its lights come on as the sheet leaves it, and its sign says *Your brand*. Type
-"Luna Coffee in Seattle" in the box and it says *Luna Coffee*, lit, with "open in Seattle" under it and how many filings that takes, before anything is pressed.
+**Two first screens, side by side.** The first try replaced the shop at night with a wall of the agencies' forms, floor to ceiling, and somebody behind each. By itself it
+was given 9.5. Beside the shop, it was 8.5 against 7.9: nobody else had it and it asked for the call, but its first second was only paperwork, it was busier, and it no longer
+said whom Placetta is for. The founder: "move new hero below old hero … i like old hero lowk but improve old hero to make it 9.5." He was right about both halves.
 
-**Then** a permit in grey beside the night the lights came on; what a yes smells, sounds, tastes, feels and looks like, each with the papers it took; one sheet a
-store, five thousand of them turning into the day a company opens; and, at the end, that same shop as wide as the window, already open in the town they typed.
+**The first screen** is the shop again, and it opens as a shop does. Its name is up. The lights are on, but the windows are papered with the agencies' own forms, and somebody
+sits waiting behind them, a shape on the paper. Then they come down one by one, as paper does, the last off the word OPEN on the door; and the street goes on, people walk past, snow falls. Four seconds,
+once. Type "Luna Coffee in Seattle" in the box and the sign says *Luna Coffee*, lit, with "open in Seattle." under the shop and how many filings that takes, before anything is pressed.
 
-**A call.** Two buttons, both near the foot of the page, opened a blank email. Now a call stands in six places, the header and the first screen among them, and each opens one sheet: a day, a part of it, an address (or a WeChat name, in Chinese). Nothing is
+**Then** the wall, as the story's second half: behind every form, somebody is waiting for a yes. A permit in grey beside the night the lights came on; what a yes smells, sounds, tastes,
+feels and looks like, each with the papers it took; one sheet a store, five thousand of them turning into the day a company opens.
+
+**A call.** Two buttons, both near the foot of the page, opened a blank email. Now a call stands in the header, beside the box on the first screen, on the wall, beside the five thousand, under the questions and at the
+end, and each opens one sheet: a day, a part of it, an address (or a WeChat name, in Chinese). Nothing is
 chosen for them, no weekend or holiday is offered, and the team is told at once with the reply ready to send.
 
-| Part | Score | What holds it back |
-| --- | --- | --- |
-| Grabs, in two seconds | 9.7 | |
-| Unlike anybody's | 9.7 | |
-| A feeling before a product | 9.6 | The people are illustrations and say so. Customers of ours, photographed on their own opening night, would be worth more than all of it |
-| The five senses | 9.4 | Sound needs a press and touch a phone: no page can do more unasked |
-| What we do, understood | 9.2 | It is in the line under the headline, not in it |
-| Proof a large company checks first | 9.0 | No named customer speaks on the first screen, as four executives do on Sierra's; Devin's shows its customers' marks there |
-| A way to a person | 9.4 | The hour is agreed by email: no calendar is connected |
-| For whoever can't have motion, a graphics card or a mouse | 9.6 | |
-| Speed | 9.3 | As built, on a slow phone (4G at 1.6 Mbps, a processor four times slower than ours) it is drawn in 0.6 seconds and its largest picture stands in 2.0, as the page before it did; then the phone rests, where the snow kept it working. On a laptop as slow, 2.5 against 2.2: eight sheets of paper weigh more than one dark street |
+The first screen, scored beside the one that was live and the wall that was tried (by our own eye; no visitor has compared them):
 
-Overall 9.5, by our own eye. Whether it brings more calls is counted from the day it is live (`docs/growth/markets/us.md`), and not before.
+| Part | Live until now | The wall | The shop, papered | What holds it back |
+| --- | --- | --- | --- | --- |
+| Beauty | 9.3 | 8.5 | 9.6 | |
+| Clear in two seconds: for whom, and what | 8.8 | 8.0 | 9.4 | "Licenses" is in the box and the line, not in the headline |
+| Unlike anybody's | 7.8 | 9.4 | 9.7 | |
+| A story, a feeling | 8.4 | 9.2 | 9.7 | |
+| A way to a person | 5.0 | 9.0 | 9.4 | The hour is agreed by email: no calendar is connected |
+| Proof a large company checks first | 8.0 | 7.0 | 8.0 | No named customer speaks on it, as four executives do on Sierra's. It takes one customer's written yes, and it is the one thing here that can't be made |
+| Speed | 9.2 | 9.0 | SPEED | |
+
+Overall OVERALL. Whether it brings more calls is counted from the day it is live (`docs/growth/markets/us.md`), and not before.

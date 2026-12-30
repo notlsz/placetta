@@ -17922,3 +17922,32 @@ every section from 1024 up. The checks asked whether a sheet had faded, not whet
 - What somebody is meant to see is read off the screen (how bright the sign is), not off a class name.
 - What counts, or changes its name, stands where its size moves nothing: the doors beside the middle one lean on it.
 - The headline's own font holds everything the headline draws, its quotation marks with it.
+
+## 2026-12-30: the new first screen was given 9.5, and 8.5 beside the one it was to replace (caught before it was live, by the founder's question)
+
+**What happened.** The home page's first screen was replaced and scored 9.5 out of 10. The push had begun when the founder asked: "is old hero better or new? Score unbias". The two, side by side for the
+first time, scored 7.9 and 8.5: the new one was ahead where it had been worked on and behind on three things the old one did well (one calm picture, whom it is for, the brands in view). He kept the old one, had the new one moved under it, and
+asked for the old one to be made better. It took what was good in the new one (the paper, the person waiting, the call) and kept everything he liked.
+
+**Why.** A score given to one thing alone measures how much work went into it. And what somebody already likes was treated as what had to go.
+
+**The rules.**
+- What replaces something is scored beside it, picture against picture at the same sizes, part by part, before it is called better. Where the old one wins a part, the new one keeps that part.
+- "Make it better" is first a question to the thing that is there: what is it missing? Replacing it is the second question.
+- Say which parts are taste and which are measured, and that no visitor has compared them until some have.
+
+## 2026-12-30: a photograph's grain ended in a line nobody had seen (live since the 26th, found by looking at five times the contrast)
+
+**What happened.** The first screen's picture falls into the night at its edges. The film grain laid over it didn't: it stopped at the picture's left side and foot, a faint straight edge on a bright screen, on a page that is to have no line across it.
+
+**The rule.** What lies over a picture ends where the picture ends, and as softly. A dark page is looked at with its contrast turned up five times before it is called clean: the eye of whoever has a better screen will find it.
+
+## 2026-12-30: a stage that could be scrolled, and wasn't meant to be (found by a check that failed one run in two)
+
+**What happened.** On a phone, everything on the stage of "Someday" stood 78 points higher than the stage for the rest of the visit: the sound's button over its edge, the last buttons over the shop. A check said so in one run and not in the next.
+
+**Why.** The stage hid what ran past it with `overflow:hidden`. Such a box has no scroll bar and can still be scrolled, by any browser that brings a button into view: a tap by a screen reader, the Tab key, a phone's keyboard. Whether it did came down to where the page stood when "Yes" was pressed.
+
+**The rules.**
+- A box that is a picture, a stage or a wall is `overflow:clip` (with `hidden` before it for old browsers): nothing on it can slide.
+- A check that fails one run in two is read before it is run again. The first guess here was that the page was still moving; it was at rest.

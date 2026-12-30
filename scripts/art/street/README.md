@@ -19,7 +19,14 @@ What `clean.py` does after it:
 - closes the loop behind a walker, where there used to be a one second dissolve with two crowds showing through each other;
 - begins on the emptiest frame, and writes that street with nobody in it beside the film (`master-plate.png`).
 
-`dark.py` turns the shop's lights off in that plate: the page opens on it, and then the shop is switched on.
+`papers.py` tapes the agencies' own blank forms over the shop's windows (2026-12-30): the page opens on that picture, and then the forms come down
+one by one and the shop is open (`site/yes.js`, "the shop's windows"). Paper on a window at night is lit from behind, so each sheet is the room's own light
+through a printed page: what stands close to the glass throws a shape on it, and the guest at the window is somebody waiting. Where each hangs is written once, in
+`site/yes.js`; the script takes them out of this same picture when they fall, so nothing more is fetched and nothing jumps. After moving one, run `papers.py`:
+`npm run test:yes` fails until you do. `falling.jpg` is the page itself a second and a half in, with no sign on it, for the picture a shared link shows
+(`scripts/seo/og.mjs`, homeCard).
+
+`dark.py` turns the shop's lights off in that plate. From the 24th to the 30th the page opened on it, and then the shop was switched on; nothing shows it now.
 
 The light box by the door is a built one (2026-12-26, `scripts/art/lit`): the clip's own had burnt out to a white shape with a ragged edge.
 `sharp.py` and `dark.py` hang the new one in its place, lit and unlit. In front of the old one a person is whatever is broad and darker than its
@@ -49,7 +56,7 @@ still, so it needs drawing only once, at twice its size:
     python3 scripts/art/street/stack.py master.mp4 master-plate.png plate2x.png   # the street at 3,200 by 1,800, out of the film itself
     python3 scripts/art/street/sharp.py master.mp4 master-plate.png plate2x.png master-sharp.mp4 still.png
     scripts/art/street/cut.sh master-sharp.mp4 site/media           # the six films, street.webp, street-l.webp, hero-poster.jpg
-    python3 scripts/art/street/dark.py master-plate.png site/media/street-off.webp
+    python3 scripts/art/street/papers.py                            # street-up, the shop with the forms on its windows, from street-l.webp
     npm run lit:pictures                                            # the page's own words on the sign are lit on that wall
     npm run seo                                                     # the pages name each picture by its bytes
 

@@ -1,11 +1,13 @@
-/* "Yes" (2026-12-30): the home page's first screen, what a yes smells and sounds like, and five thousand of them (site/yes.js,
-   site/yes-more.js). A wall of the agencies' own forms; behind each, somebody the second the yes came. */
+/* "Yes" (2026-12-30): a wall of the agencies' own forms under the first screen, and behind each somebody the second the yes came; what a yes smells
+   and sounds like; and five thousand of them (site/yes.js, site/yes-more.js). The first screen's own styles are in site/landing.css. */
 
 /* ---- the wall: four across, three on a tablet, two on a phone, each column begun somewhere else ---- */
-.ys{position:relative;display:grid;grid-template-columns:minmax(0,1fr);isolation:isolate;padding-top:64px;background:var(--bg);-webkit-tap-highlight-color:transparent}
+.ys{position:relative;display:grid;grid-template-columns:minmax(0,1fr);isolation:isolate;background:var(--bg);-webkit-tap-highlight-color:transparent}
 .ys>*{grid-area:1/1}
+html body main>#yes.ys{margin-top:0!important;padding:0!important}   /* it begins where the first screen ends */
 .ys-w{--n:4;--h:calc(100vw/var(--n)*4/3);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-auto-rows:var(--h);height:calc(var(--h)*2.38);overflow:hidden;overflow:clip;background:#E9E6DD}
 .ys-t{position:relative;margin:0;min-width:0;transform:translateY(calc(var(--h)*var(--y,0)*-1));cursor:pointer;-webkit-user-select:none;user-select:none}
+html.ys-wait :is(.ys-t>*,.ys-sp picture){display:none}   /* until the first screen has what it needs (site/yes.js); each keeps its place */
 .ys-t:nth-child(4n+2){--y:.48}.ys-t:nth-child(4n+3){--y:.19}.ys-t:nth-child(4n){--y:.62}
 .ys-t.o{cursor:default}
 .ys-p,.ys-p img,.ys-f,.ys-f img{display:block;width:100%;height:100%}
@@ -19,19 +21,6 @@
 .ys-t b:lang(zh),.ys-t b:lang(ja),.ys-t b:lang(ko){font:400 clamp(34px,3.7vw,62px)/1.1 var(--zhserif,var(--serif));letter-spacing:.02em}
 .ys-t b:is(:lang(ar),:lang(fa),:lang(ur),:lang(he),:lang(hi),:lang(bn),:lang(th)){font-style:normal;letter-spacing:0;line-height:1.2}
 .ys-t figcaption span{display:block;max-width:22em;margin-top:12px;font:500 14.5px/1.38 var(--sans);letter-spacing:-.005em;text-wrap:balance}
-/* the first one is no photograph but the shop's own film (site/landing.css, .sg-v), the part of it a phone gets: its still, the film over it
-   once it runs, the sign where it hangs, and the same street unlit until the sheet is off it. All in the film's own frame, 1600 by 900 */
-.ys-vi{position:absolute;top:0;left:-78.27%;width:266.67%;height:112.5%}
-.ys-vi :is(img,video,.ys-y,canvas){position:absolute;max-width:none}
-.ys-vi>img{inset:0;width:100%;height:100%;object-fit:fill}
-.ys-vi video{inset:0 auto auto 14.1%;width:68%;height:88.889%;object-fit:fill;opacity:0}.ys-vi video.on{opacity:1}
-.ys-y{inset:12.222% auto auto 15%;width:66.25%;height:27.778%;transform:scale(var(--s,1));transform-origin:50% 49%}
-.ys-y::before,.ys-y::after{content:"";position:absolute;inset:0;background:var(--two) 0 0/100% 200% no-repeat}.ys-y::after{background-position:0 100%}
-.ys-y canvas{inset:0;width:100%;height:100%}
-.ys-y.own::before,.ys-y.own::after,:is(.translated-ltr,.translated-rtl,.pl-said) .ys-y::before,:is(.translated-ltr,.translated-rtl,.pl-said) .ys-y::after{content:none}
-.ys-vi .ys-d{display:none}.ys-p.ys-v::after{inset:52% 0 0}
-/* its name in lights is what is written under it, in the page's words */
-.ys-t #ysW span{display:inline;margin:0;max-width:none}.ys-t #ysW.own>span:first-child{display:none}
 /* the other word for it: the same yes, somewhere else in the world */
 .ys-x{position:absolute;inset:0;display:grid;place-items:center;padding-top:var(--a,0);background:var(--c);color:#15130F;font:300 clamp(64px,8.6vw,150px)/1 var(--serif);letter-spacing:-.03em}
 .ys-x:lang(zh),.ys-x:lang(ja),.ys-x:lang(ko){font-family:var(--zhserif,var(--serif));letter-spacing:0}
@@ -46,62 +35,37 @@
  .ys-t b,.ys-t figcaption span{opacity:0;transform:translateY(12px);transition:opacity .5s .5s,transform .7s .5s cubic-bezier(.16,.8,.3,1)}.ys-t figcaption span{transition-delay:.68s}
  .ys-t.o b,.ys-t.o figcaption span{opacity:1;transform:none}
 }
-/* the night the lights came on: the sign first, then the shop, as they do at the end of the page (site/landing.css, sgSign and sgShop) */
-@media (scripting:enabled) and (prefers-reduced-motion:no-preference){
- .ys-vi .ys-d{display:block}.ys-y::after,.ys-y canvas+canvas{opacity:0}
- .ys-t.o .ys-y::after,.ys-t.o .ys-y canvas+canvas{animation:sgSign .95s .45s both}.ys-t.o .ys-d{animation:sgShop 1.1s .95s both}
- .ys-t.lit .ys-y::after,.ys-t.lit .ys-y canvas+canvas{opacity:1;animation:none}.ys-t.lit .ys-d{display:none}
-}
 .ys-air{position:sticky;top:0;z-index:3;display:block;width:100%;height:100vh;height:100svh;pointer-events:none}
 
-/* ---- the sheet that stays: what this is, the box, a person ---- */
-.ys-k{position:relative;z-index:4;pointer-events:none;padding:0 20px 56px}
-.ys-card{position:sticky;top:max(84px,calc(50vh - 206px));top:max(84px,calc(50svh - 206px));pointer-events:auto;box-sizing:border-box;width:min(100%,644px);margin:calc(max(84px,50vh - 206px) - 64px) auto 0;margin-top:calc(max(84px,50svh - 206px) - 64px);padding:42px 44px 30px;border-radius:4px;background:#fff;color:var(--ink);text-align:center;box-shadow:0 40px 90px rgba(18,13,6,.34),0 4px 14px rgba(18,13,6,.14)}
-html body .ys h1{margin:0 auto;max-width:11.4em;font:300 clamp(40px,4vw,56px)/1.02 var(--serif);letter-spacing:-.028em;color:var(--ink);text-wrap:balance}
-.ys h1 .keep{display:inline-block;white-space:normal}.ys h1 .keep .keep{white-space:nowrap}
-html[lang^="zh"] body .ys h1{font-family:var(--zhserif);font-weight:400;font-size:clamp(32px,3.1vw,44px);line-height:1.24;letter-spacing:0}
-.ys .sg-p{margin:16px auto 0;max-width:30em;min-height:1.45em;font-size:17px;color:var(--ink2)}
-.ys .sg-f{margin-top:24px;padding:6px;border-radius:17px;background:#F0EEE8}
-.ys .sg-f input{height:52px}.ys .sg-f button{height:52px;border-radius:12px}
-.ys .sg-f:focus-within{box-shadow:0 0 0 2px var(--ink)}
-.ys .sg-f button:focus-visible,.ys .sg-a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-/* the two outer doors lean on the middle one, so the last can count its days, or turn into another door, and nothing beside it moves */
-.ys-r{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px 34px;margin-top:20px}
-.ys .sg-a{gap:10px;color:var(--ink)}
-:is(.pl-said,.translated-ltr,.translated-rtl) .ys .sg-a span{white-space:normal}   /* a language of long words has a second line, not a wider card */
-.ys .sg-a img{width:38px;height:38px}
-.ys .sg-a b{font-size:15px}.ys .sg-a small{font-size:13.5px;color:var(--ink2)}
-.ys .sg-t{gap:2px 22px;margin-top:20px;font-size:13.5px;color:var(--ink2)}
-/* whom it is for, on the page's own ground */
-.ys-b{padding:26px 0 0;background:var(--bg)}
-.ys-b .sg-b{max-width:1280px;margin:0 auto;padding:0 var(--hv-pad,40px)}
-.ys-b .sg-b p{color:var(--ink2)}
-.ys-b .sg-b .mqt span.lg img{filter:brightness(0);opacity:.72}
-.ys-n{max-width:1280px;margin:14px auto 0;padding:0 var(--hv-pad,40px);font:400 12.5px/1.45 var(--sans);color:var(--ink2)}
-@media (min-width:1800px) and (min-height:900px){.ys-card{width:740px;padding:54px 56px 36px;top:calc(50svh - 246px);margin-top:calc(50svh - 246px - 64px)}html body .ys h1{font-size:66px}.ys .sg-p{font-size:19px}.ys .sg-t{font-size:15px}.ys-t figcaption span{font-size:17px}}
-@media (min-width:768px) and (max-height:700px){.ys-card{padding:26px 36px 20px;top:84px;margin-top:20px}html body .ys h1{font-size:38px}.ys .sg-f{margin-top:16px}.ys-r{margin-top:14px}.ys .sg-t{margin-top:12px}}
+/* ---- the sheet that stays while the wall goes by: what it is about, and two ways on ---- */
+.ys-k{position:relative;z-index:4;pointer-events:none;padding:clamp(150px,24vh,260px) 20px 72px}
+.ys-card{position:sticky;top:max(96px,calc(50vh - 168px));top:max(96px,calc(50svh - 168px));pointer-events:auto;box-sizing:border-box;width:min(100%,664px);margin:0 auto;padding:52px 44px 48px;border-radius:4px;background:#fff;color:var(--ink);text-align:center;box-shadow:0 40px 90px rgba(18,13,6,.34),0 4px 14px rgba(18,13,6,.14)}
+html body .ys h2{margin:0 auto;max-width:11.4em;font:300 clamp(42px,4.2vw,60px)/1.02 var(--serif);letter-spacing:-.028em;color:var(--ink);text-wrap:balance}
+.ys h2 .keep{display:inline-block;white-space:normal}.ys h2 .keep .keep{white-space:nowrap}
+html[lang^="zh"] body .ys h2{font-family:var(--zhserif);font-weight:400;font-size:clamp(34px,3.3vw,48px);line-height:1.24;letter-spacing:0}
+.ys-go{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
+html.hv body .ys-go .btn{flex:none;height:54px;padding:0 26px;border-radius:13px!important;font:600 16.5px/54px var(--sans);letter-spacing:-.01em}
+html.hv body .ys-go .b-out{background:#F0EEE8!important;border-color:transparent!important;color:var(--ink)!important}html.hv body .ys-go .b-out:hover{background:#E4E1D8!important}
+/* said where the pictures are: nobody in them is a customer */
+.ys .ys-n{grid-area:2/1;box-sizing:border-box;width:100%;max-width:1280px;margin:14px auto 0;padding:0 var(--hv-pad,40px);font:400 12.5px/1.45 var(--sans);color:var(--ink2)}
+@media (min-width:1800px) and (min-height:900px){.ys-card{width:760px;padding:64px 56px 58px;top:calc(50svh - 196px)}html body .ys h2{font-size:70px}.ys-t figcaption span{font-size:17px}}
+@media (min-width:768px) and (max-height:700px){.ys-k{padding-top:110px}.ys-card{padding:34px 36px 32px;top:88px}html body .ys h2{font-size:42px}.ys-go{margin-top:22px}}
 @media (min-width:768px) and (max-width:1099px){.ys-w{--n:3;height:calc(var(--h)*3.1)}.ys-t:nth-child(n){--y:0}.ys-t:nth-child(3n+2){--y:.44}.ys-t:nth-child(3n){--y:.2}.ys-card{width:min(100%,600px)}}
 @media (max-width:767px){
- .ys{padding-top:64px}
  .ys-w{--n:2;height:calc(var(--h)*3.62)}
  .ys-t{order:var(--m,9)}.ys-t.ys-no{display:none}
  .ys-t:nth-child(n){--y:0}.ys-t.ys-rt{--y:.36}
  .ys-t b{font-size:clamp(38px,12vw,54px)}.ys-t figcaption{inset:auto 12px 12px 13px}.ys-t figcaption span{margin-top:7px;font-size:12.5px;line-height:1.32}
  .ys-x{font-size:24vw}
- .ys-k{padding:0 10px 14px}
- .ys-card{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin-top:max(120px,calc(100svh - 64px - 12px - var(--ck,452px)));padding:24px 18px 18px;width:100%;box-shadow:0 24px 60px rgba(18,13,6,.42),0 3px 10px rgba(18,13,6,.16)}
- html body .ys h1{font-size:clamp(31px,9vw,38px);max-width:10.6em}
- html[lang^="zh"] body .ys h1{font-size:clamp(26px,7.4vw,32px)}
- .ys .sg-p{margin-top:10px;font-size:15.5px;line-height:1.4;min-height:2.8em;display:grid;align-content:center}
- .ys .sg-f{margin-top:14px;padding:5px;gap:5px}.ys .sg-f input{height:46px;padding:0 13px}.ys .sg-f button{height:48px}
- .ys-r{margin-top:14px;gap:6px;padding:0}.ys .sg-a{gap:6px}.ys .sg-a img{width:26px;height:26px}.ys .sg-a b{font-size:13.5px}.ys .sg-a small{font-size:12px}
- .ys .sg-t{margin-top:12px;font-size:12.5px}
- .ys-b{padding-top:18px}
+ /* a phone's stays at the foot of the screen, and the wall goes by over it */
+ .ys-k{display:flex;flex-direction:column;padding:180px 10px 12px}
+ .ys-card{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin-top:auto;padding:26px 18px 20px;width:100%;box-shadow:0 24px 60px rgba(18,13,6,.42),0 3px 10px rgba(18,13,6,.16)}
+ html body .ys h2{font-size:clamp(31px,9vw,38px);max-width:10.6em}
+ html[lang^="zh"] body .ys h2{font-size:clamp(26px,7.4vw,32px)}
+ .ys-go{margin-top:20px;gap:8px}html.hv body .ys-go .btn{flex:1 1 0;height:50px;padding:0 12px;line-height:50px;font-size:16px;white-space:nowrap}
 }
-@media (max-width:389px){.ys .sg-a img{display:none}}
-@media (max-width:429px){.ys-r:has([href*="/fda-registration"]) img,:is(.pl-said,.translated-ltr,.translated-rtl) .ys .sg-a img{display:none}}   /* the longer name the last door has once the FDA's year is over, and other languages' */
-@media (max-width:350px){.ys-card{padding-left:12px!important;padding-right:12px!important}.ys .sg-f input{padding:0 9px}html[lang^="zh"] body .ys h1{font-size:22.5px}}   /* the whole question in the box, and the headline's second half on one line */
-@media (max-width:767px) and (max-height:700px){.ys-t:nth-child(n):not(.ys-rt){--y:.2}.ys-card{padding:18px 16px 14px;--ck:380px}html body .ys h1{font-size:29px}.ys .sg-p{font-size:14.5px;min-height:0}.ys .sg-t li+li{display:none}}
+@media (max-width:350px){.ys-card{padding-left:12px;padding-right:12px}html[lang^="zh"] body .ys h2{font-size:22.5px}html.hv body .ys-go .btn{font-size:15px;padding:0 8px}}   /* the headline's second half on one line */
+@media (max-width:767px) and (max-height:700px){.ys-k{padding-top:120px}.ys-card{padding:20px 16px 16px}html body .ys h2{font-size:29px}}
 
 /* ---- why: the permit is grey, the night isn't ---- */
 .ys-m{max-width:1280px;margin:0 auto;padding:clamp(110px,17vw,240px) var(--hv-pad,40px) clamp(96px,14vw,200px)}
@@ -152,6 +116,6 @@ html[lang^="zh"] body #scale .h2{font-size:clamp(34px,4.6vw,68px)!important;line
 html.hv body .ys-5k.btn{grid-area:b;height:54px;padding:0 26px;border-radius:13px!important;font:600 16.5px/54px var(--sans)}
 @media (max-width:767px){.ys-5b{aspect-ratio:1/1;margin-inline:calc(var(--hv-pad,20px)*-1);border-radius:0}.ys-5c{grid-template-columns:minmax(0,1fr);grid-template-areas:"n" "l" "r" "b";gap:0}.ys-5l{margin-top:4px}.ys-5c input{margin:8px 0 10px}html.hv body .ys-5k.btn{text-align:center;justify-content:center}}
 
-/* the end of the page is one night: the stage, the sign, the street. Each lies a point over the one before it: where two dark grounds only meet, a
-   screen of two and a half dots to the point lets a hair of the white page through between them (docs/LESSONS.md, 2026-12-27) */
-main>#someday+#night.sg{margin-top:-1px!important}main>#night.sg+#close.nt{margin-top:-1px!important}
+/* the end of the page is one night: the stage, then the street. One lies a point over the other: where two dark grounds only meet, a screen of two and
+   a half dots to the point lets a hair of the white page through between them (docs/LESSONS.md, 2026-12-27) */
+main>#someday+#close.nt{margin-top:-1px!important}
