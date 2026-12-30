@@ -13,6 +13,11 @@
    application is read through its booking, inspectionHeldBy, item 149). Still open takes them up
    again with the renewals.
 
+   A renewal already prepared and up for approval when the mark lands waits too (item 153, 2026-12-30): its card can't
+   be approved from the app, a text or Autopilot, and the chat puts no new one up (renewalHeldBy, read by fileable in
+   src/forms/versions.ts and request_filing_approval in src/live.ts). Only a renewal is held: a form that closes or
+   surrenders a license, or anything else the owner files for the store, still files.
+
    Pure and import-free: the monitor (Deno) and the app both read it. */
 
 type Words = { en: string; zh: string };
@@ -77,3 +82,10 @@ export const bookingHeldWords = (source: string): Words => ({
   en: `${source} says this location closed, so Odelia holds the inspection's booking and nothing goes to the agency. If it's still open, say so on the store's page and Odelia books it.`,
   zh: `${source} 显示此门店已关闭，Odelia 暂缓预约检查，不会向机构提交。如果仍在营业，请在门店页面点“仍在营业”，Odelia 会继续预约。`,
 });
+
+/** The app that marks closed the store a renewal application belongs to (item 153, 2026-12-30): the store whose apps
+ *  hold the renewal, or else the license it renews. An application that renews nothing is never held here. */
+export function renewalHeldBy(stores: unknown, a: { id?: unknown; renewalOf?: unknown } | undefined): string | undefined {
+  if (!a || typeof a.renewalOf !== "string" || !a.renewalOf) return undefined;
+  return heldBy(stores, { app: a.id }) ?? heldBy(stores, { app: a.renewalOf });
+}

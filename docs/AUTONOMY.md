@@ -714,10 +714,8 @@ item in a row on one axis, one focus per screen).
     for a sign a merchant is gone for good, and only then feed it to `closed` (integrations places.ts cloverPlaces).
 152. (Done 2026-12-30 09:00 UTC: Square's, Shopify's and Google's closed record beside a live one of the same app at the
     same street says nothing, as Toast's does, settleClosed in integrations places.ts; log.)
-153. A held renewal's card already up: a renewal prepared and put up for approval before the store's app marked it
-    closed can still be approved and filed. Read the mark in fileable (src/forms/versions.ts) for a renewal's
-    application as item 148 does for a booking, saying why it waits, while a form that closes or surrenders the license
-    still files.
+153. (Done 2026-12-30 21:00 UTC: a renewal's card up before its store's app marked it closed can't be approved from the
+    app, a text or Autopilot, and the chat puts no new one up, each saying why, renewalHeldBy in src/closedHold.ts; log.)
 154. Still open said in the chat: "Flushing is still open" while a store is marked closed changes nothing until the owner
     taps Still open on the store's page. Put the same Still open up as a one-tap card from the chat (closedAnswer), so
     the owner answers where they already are.
@@ -734,9 +732,27 @@ item in a row on one axis, one focus per screen).
 158. Two shops in one building: settleClosed compares line 1, the city and the ZIP, not line 2, so an app's closed
     record in Suite 2 beside its live one in Suite 5 of the same building says nothing. Where both records carry a
     suite or unit and they differ, read them as two places.
+159. A held card offered by text: a renewal or booking card held by the closed mark is still offered as approvable by
+    text (textApprovable, src/textApprove.ts) and in the morning's count of what waits, then refused when the owner
+    answers. Leave a held card out of what a text offers and out of that count, saying once in the morning why it waits.
 
 ## Log
 
+- 2026-12-30 21:00 UTC (Dec 30 4 pm, Eastern), autonomy builder: a renewal already up for approval when its store's app
+  marks it closed waits on the owner's Still open (item 153; the feedback query ran read-only and returned no open asks;
+  items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, a renewal prepared before Square marked the store
+  closed kept a card that the app, a text "yes" or Autopilot could still file (1 filing for a shop that may be gone, with
+  no tap under Autopilot), and request_filing_approval put a fresh one up. Now src/closedHold.ts renewalHeldBy reads the
+  renewal's store (or the license it renews) and fileable (src/forms/versions.ts) says "Square says this location closed,
+  so Odelia holds the renewal" on the card, by text and to Autopilot (0 such filings); the chat's request_filing_approval
+  puts no card up and tells the model never to take the mark off itself. A form that renews nothing (closing or
+  surrendering the license) still files, and Still open lets the card file again. 6 new checks in test:agent (the first
+  fails without it). No screen's layout changed (the card's existing gate line carries the words). Score 9.5: every way a
+  renewal reaches the agency now reads the same mark, as Sierra and Decagon hold an action when the system of record
+  changes under it; the text and the morning count that still offer a held card are item 159. Not pushed to main by
+  this run: scripts/push.sh stops on test:yes and test:doors, which fail the same way on unchanged main in this run's
+  container (its browser draws the landing's sign and processor card differently), so the commit waits on the branch
+  autonomy/item-153 for the next push.sh from a machine where they pass.
 - 2026-12-30 13:00 UTC (Dec 30 8 am, Eastern), autonomy builder: an inspection's date saved with no application is
   held through its booking's store (item 149; no database read is open to this run, so the feedback query was not run;
   items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, a date booked by phone, email or the team (the

@@ -1275,6 +1275,28 @@ async function renewalCarries() {
   const filedOnce = { ...base, apps: [held, app("cert-r", "review", { official: "bos-cert", renewalOf: "cert", fields: lines })], stores: [shop("s1", "South End", ["cert", "cert-r"]), shop("s2", "Allston", [])] };
   const r2 = await agent({ ws: filedOnce, svc, prompt: "Start the renewal of the business certificate.", script: [() => ask(["prepare_application", { official_form_id: "bos-cert", store_id: "s1", renewal: true }]), () => say("Already filed.")] });
   ok(callNamed(r2, "prepare_application")[0].parsed!.already_filed === true && r2.w.apps.length === 2, "one already with the agency is never prepared a second time", callNamed(r2, "prepare_application")[0].parsed);
+  // a renewal up for approval when its store's app marks it closed waits on the owner's Still open (src/closedHold.ts, item 153)
+  {
+    const ready = app("cert-r", "ready", { official: "bos-cert", renewalOf: "cert", fields: lines });
+    const card = { id: "ap-cert-r", kind: "file" as const, app: "cert-r", title: same("File the renewal"), does: [], action: same("Approve") };
+    const surrender = app("cert-x", "ready", { official: "bos-cert", fields: lines });
+    const xcard = { ...card, id: "ap-cert-x", app: "cert-x" };
+    const open = { ...base, apps: [held, ready, surrender], approvals: [card, xcard], stores: [shop("s1", "South End", ["cert", "cert-r", "cert-x"]), shop("s2", "Allston", [])] } as Workspace;
+    const shut = { ...open, stores: open.stores!.map(s => (s.id === "s1" ? { ...s, closedApp: { source: "Square", on: "2026-12-20" } } : s)) } as Workspace;
+    eq([fileable(open, card).ok, fileable(shut, card).ok], [true, false], "the renewal's card, up before Square marked South End closed, can no longer be filed");
+    const why = (fileable(shut, card) as { why: Bi }).why;
+    ok(/Square says this location closed, so Odelia holds the renewal/.test(why.en) && /仍在营业/.test(why.zh), "and the card says why, in English and Chinese", why);
+    ok(fileable(shut, xcard).ok, "a form for that store that renews nothing (closing or surrendering it) still files");
+    // only under the license it renews: the store's apps don't hold the renewal itself
+    const under = { ...shut, stores: shut.stores!.map(s => (s.id === "s1" ? { ...s, apps: ["cert"] } : s)) } as Workspace;
+    ok(!fileable(under, card).ok, "a renewal found only through the license it renews is held too");
+    const r4 = await agent({ ws: { ...shut, approvals: [xcard] } as Workspace, svc, prompt: "Put the business certificate renewal up for approval.",
+      script: [() => ask(["request_filing_approval", { application_id: "cert-r" }]), () => say("Square says South End closed, so the renewal waits.")] });
+    const hf = callNamed(r4, "request_filing_approval")[0].parsed as Record<string, any>;
+    ok(hf?.approval_requested === false && hf.held === true && /holds the renewal/.test(hf.why) && /never take it off yourself/.test(hf.do_next) && !r4.w.approvals.some(a => a.app === "cert-r"), "the chat puts no renewal card up for a closed store, and says why", hf);
+    const still = { ...shut, stores: open.stores } as Workspace;
+    ok(fileable(still, card).ok, "Still open takes the mark off, and the card files again");
+  }
   // a licence off the library keeps the lines it was filed with
   const own = app("lq", "approved", { name: same("Village pushcart licence"), agency: same("Village of Oak"), fields: [{ id: "f-cart", label: same("Cart serial number"), value: "C-118", from: typed }, { id: "f-gross", label: same("Gross receipts last year"), value: "90000", from: typed }] });
   const r3 = await agent({ ws: workspace({ apps: [own] }), svc, prompt: "Renew the pushcart licence.", script: [() => ask(["prepare_application", { name: "Village pushcart licence", agency: "Village of Oak", renewal: true, renews_application_id: "lq" }]), () => say("Started.")] });

@@ -105,7 +105,7 @@ import {
   resolveDeps, uid, viaWords, YOURS,
 } from "./core";
 import { B, same, type Bi } from "./bi";
-import { bookingHeldBy, bookingHeldWords, heldBy } from "./closedHold";
+import { bookingHeldBy, bookingHeldWords, heldBy, heldWords, renewalHeldBy } from "./closedHold";
 import type { Application, Approval, Change, CheckItem, Doc, Field, FactGroup, InspectionBooking, Level, MemoryKind, Skill, Status, Store, Workspace } from "./model";
 import { emptyBook, memoryBrief, remember as rememberFact, searchChats, searchMemory } from "./memory";
 import { contactFor } from "./recall";
@@ -1586,6 +1586,13 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           mark();
           return { approval_requested: false, held: true, why: bookingHeldWords(heldApp).en,
             do_next: "Tell the owner that in one sentence. Only their Still open on the store's page takes the mark off; never ask the agency or book it until then." };
+        }
+        // a renewal for a store its app says closed: no new card; one already up stays, saying why it waits (item 153)
+        const heldRenew = renewalHeldBy(get().stores, a);
+        if (heldRenew) {
+          mark();
+          return { approval_requested: false, held: true, why: heldWords(heldRenew).en,
+            do_next: "Tell the owner that in one sentence. Only their Still open on the store's page takes the mark off; never take it off yourself or file the renewal until then." };
         }
         const bl = filingBlockers(a);
         if (bl.empty.length || bl.missing.length) {

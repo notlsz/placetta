@@ -8,7 +8,7 @@ import { addressProblems } from "./addressCheck";
 import { appPdf, fillable, fillForm, pdfFile, linesOf, type Filled, type LoadPdf } from "./fill";
 import { readBack, type ReadBack, type ReadIssue } from "./readback";
 import { formById } from "./registry";
-import { bookingHeldBy, bookingHeldWords } from "../closedHold";
+import { bookingHeldBy, bookingHeldWords, heldWords, renewalHeldBy } from "../closedHold";
 import { preflight } from "../smart";
 
 /* ------------------------------------------------------------------ *
@@ -227,6 +227,9 @@ export function fileable(w: Workspace, ap: Approval): { ok: true; version?: Form
   if (held) return { ok: false, why: bookingHeldWords(held) };
   const a = w.apps.find(x => x.id === ap.app);
   if (!a) return { ok: true };
+  // a renewal put up before its store's app marked it closed waits the same way; a surrender or a closing form files (item 153)
+  const renewHeld = renewalHeldBy(w.stores, a);
+  if (renewHeld) return { ok: false, why: heldWords(renewHeld) };
   const h = answersHash(a);
   if (ap.hash && ap.hash !== h) return { ok: false, why: CHANGED_SINCE };
   // Odelia's estimates wait for the person: confirmed or changed on the card, never filed as a guess
