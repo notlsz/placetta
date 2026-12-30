@@ -4602,3 +4602,13 @@ html.hv body #security.sec:has(.tmfeat) .sh .sub{margin-top:14px!important}
 @media (min-width:900px){html.hv body #security.sec .tmfeat{grid-template-rows:auto 1fr;row-gap:0}html.hv body #security.sec .tmfeat>.fcard{display:grid;grid-row:span 2;grid-template-rows:subgrid}}
 @media (max-width:767px){html.hv body #security.sec .tmfeat{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:26px!important;margin:0!important;padding:0!important;overflow:visible!important}}
 html.hv body #security.sec:has(.tmfeat) .fcrow :is(.pill,.dt){flex:none;max-width:52%;text-align:right;white-space:normal}
+
+/* the license's next price, a real one with its day (src/pricing.ts, NEXT_LICENSE) */
+.prnx{display:flex;align-items:center;gap:18px;margin-top:20px;padding:16px 18px;border-radius:12px;background:#eef2fb;color:var(--ink)}
+.prnx[hidden],.prnx-n[hidden]{display:none}
+.prnx p:first-child{flex:1 1 auto;min-width:0}
+.prnx p:first-child b{display:block;font-size:16px;line-height:1.35;font-weight:600;text-wrap:balance}
+.prnx p:first-child span{display:block;margin-top:4px;font-size:14px;line-height:1.45;color:var(--ink2);text-wrap:pretty}
+.prnx-n{flex:none;text-align:center}
+.prnx-n b{display:block;font-family:var(--serif);font-weight:300;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.prnx-n span{display:block;margin-top:4px;font-size:12px;line-height:1.3;color:var(--ink2)}
