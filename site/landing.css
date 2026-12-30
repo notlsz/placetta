@@ -4423,7 +4423,7 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
 }
 /* on a computer the wall under it begins at the foot of the screen, never a hair over it; on a tablet the light box by the door stands off the edge */
 @media (min-width:1024px){#top.sg{min-height:calc(var(--vh)*100);box-sizing:border-box}}
-@media (min-width:768px) and (max-width:1023px){#top.sg{--dx:calc(var(--sw)*.009)}}
+@media (min-width:768px) and (max-width:1023px){#top.sg{--dx:calc(var(--sw)*.009)}.sg-t li:has(.sg-fd:not([hidden])){flex-basis:100%;text-align:center}}   /* what has a date on it stands over the two facts, as on a phone: three don't fit on one line here */
 @media (min-width:1160px){#top.sg h1{font-family:var(--news),var(--serif)}}
 /* a phone asks for the serif after its first screen is drawn (html.fl, site/late.js) */
 @media (max-width:767px) and (scripting:enabled){html:not(.fl) #top.sg{--news:var(--stand)}}
