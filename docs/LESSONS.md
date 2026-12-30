@@ -17781,7 +17781,7 @@ speaker, it stood with the forty-fives: dark, soft and slow. Then the pitch shif
 - Something asked for twice in the same words was not delivered the first time. Start from why the first answer was believed.
 - What is repaired in the mix is recorded again instead: a tool that pulls a voice apart leaves its marks on it.
 
-## 2026-12-29: a section moved, and the header went on asking for it (live for two hours, found by the look after the deploy)
+## 2026-12-29: a section moved, and the header went on asking for it (live for 45 minutes, found by the look after the deploy)
 
 **What happened.** The header is white on the dark of the first screens and black after them, and it knew where the dark ended by the last dark section's name. That section
 (the eight forms) moved to /more.html and the new stage took its place. So on /more the header was white on white from the top of the page to the forms, three screens
