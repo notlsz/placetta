@@ -19,7 +19,12 @@ import { closeAll, fileForm, type Form } from "./gymkit.ts";
 
 type Session = Awaited<ReturnType<typeof openBrowser>>;
 let s: Session, page: Page;
-before(async () => { s = await openBrowser(); page = s.page as Page; });
+before(async () => {
+  s = await openBrowser(); page = s.page as Page;
+  // seven vendors' frames are named in the pages below, and nothing here reads what is in one: each is answered with an empty page. Until 2026-12-27 they
+  // were really asked for, and an evening when one of them took half a minute failed the checks of a change that had nothing to do with them
+  await page.route((u) => /^https?:$/.test(u.protocol) && !/^(127\.0\.0\.1|localhost)$/.test(u.hostname), (r) => r.fulfill({ status: 200, contentType: "text/html", body: "" }));
+});
 after(async () => { await s?.close(); });
 const form = `<h1>Business licence</h1><p><label>Legal name <input name="n"></label></p>`, go = `<button>Continue</button>`;
 const size = (w: number, h: number) => `style="display:block;width:${w}px;height:${h}px;background:#dde"`;

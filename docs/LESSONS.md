@@ -15844,6 +15844,8 @@ lasts 360, so it ends at 560. Alone the check passed; with CI's suites run four 
 screen, twice in a row, and held a push whose change touched no page.
 Rule: a check that measures what an animation moves waits for the animations that end (`document.getAnimations()`, each one's
 `finished`), never a fixed number of milliseconds; a check that fails only under load is a check that guessed a time.
+Again on 2026-12-27: `npm run test:does` compared one day of the list with itself while a button pressed a moment before was still fading, and failed only when
+eight suites ran beside it. It waits for that button now.
 ## 2026-12-25: CI's walk of the forms went red on a page that was already live
 What was wrong: the new `/government` asks which office you are before it asks for an address. `scripts/buy-walk.mjs`, which types a
 mistyped address into each page's box, looked for the box at once and found it hidden: 2 of its 125 checks failed on ab976d0df. The page
@@ -17678,3 +17680,103 @@ the plain address with a browser in their language, not the address we know is t
 
 **And.** GitHub's slower browser pressed EN on the Chinese page before that page's scripts had run, and nothing heard it: the loader held a plan asked for that early and not a
 language (live since the scripts run late, Dec 11). It holds both now (site/late.js). A button that is drawn before its script is ready keeps the press for it.
+## 2026-12-27: the report's shadow ended in a straight line across the names under it (live for an evening, found by looking again)
+
+**What happened.** While a page of the report turned, the shadow under it stopped dead in a line from one side of the card to the other, through "Your lender" and "Headquarters". It was there for about a second on every
+turn, on every screen, in the picture that had just been rebuilt because it broke the laws of physics.
+
+**Why.** The drawing ends 60px under the table, behind the three readers. At rest the shadow is short and never gets there; a report held in the air throws one that does, and the canvas cut it. It was checked at eleven moments of the
+turn, on pictures cropped to the table and 50px more: ten pixels short of the cut. Walking the page in WebKit, whole screens at a time, showed it at once.
+
+**The fix.** The shadow fades to nothing before the drawing ends (`foot`, site/does.js).
+
+**Beside it, the first and the last frame of every turn.** They jumped: the page's own shadow was added whole the moment a turn began and taken away whole the moment it ended, and the page underneath moved up a pixel when it
+became the top one. Each turn now starts from the report exactly as it lies and ends in it exactly as it will lie. It was found by taking the difference between every two frames of the film: a frame that changes far more than
+the one before it and the one after it is a jump.
+
+**Rules.**
+- What an animation adds for the time it runs (a shadow, a height, a state) is zero at its first and its last frame (`test:does`, "a turn starts and ends without a jump").
+- A canvas that ends inside a card lets nothing soft reach its edge: a shadow, a glow and a blur are gone before it (`test:does`, "the shadow on the table never ends in a line").
+- A picture is checked in the whole screen it stands in, never in a crop of itself: what is wrong at its edge is exactly what the crop leaves out.
+- Before something drawn in WebGL ships, it is walked in WebKit too: `apt-get install --no-install-recommends webkit2gtk-driver xvfb`, then `npm run walk:webkit` (it opens the home page's report since today).
+
+## 2026-12-27: papers placed by hand lay on each other, were cut, or stood outside the page (/universities, /government, /nonprofits; live since the pages were rebuilt)
+
+**What happened.** The papers beside the three buildings: at 1024 the two on the right of the campus covered each other, the names of half the agencies ended in "…", and at every width from 1024 the last one stood up to
+38px past the page's margin, 2px from the window's edge at 1280.
+
+**Why.** Each stood at a `top` and a `right` chosen by eye for one city's names, and the figure they are placed in is 6% wider than the column on purpose, for the picture. The day's earlier lesson ("a third line on a
+paper") kept the placing and cut the words. The test let papers lie up to 16px on each other, and asked only that they stay in the window.
+
+**The fix.** Two stacks, one on each side of the building: a long name moves the paper under it down. The stacks end at the page's margin. Tried with the papers of every city, kind of shop and office on file, 5,440 of them, at 768, 1024
+and 1280: none lies on another or on the building's sign.
+
+**Rules.**
+- What can be any length stands in the flow, in a stack or a grid; a place chosen by eye is for things whose size is known.
+- The margin is part of the design: what floats stops at it, unless it is a picture that fades out.
+- When a fix cuts words to keep a placing, the placing is what's wrong.
+
+## 2026-12-27: another company's slow page failed our checks (CI on 0a97f7ff77)
+
+**What happened.** The filer's checks failed on a push that never touched the filer: two tests waited thirty seconds for a page to load and gave up. A red run holds back the server's deploy and the day's translations, so both
+waited for the next one.
+
+**Why.** The test draws the "are you a person" checks of twenty-five countries by hand, and says that no vendor's script runs. Seven of its pages name the vendor's frame at the vendor's own address, and the browser really went and asked
+for it, on every run. That evening one of the seven took half a minute to answer.
+
+**The fix.** The test's browser answers every address outside the machine with an empty page (`worker/filer/test/checks.test.ts`). Nothing in it reads what is inside a frame. It takes 0.7 seconds now where it took five.
+
+**Rule.** A test asks nothing of the internet unless that is what it tests, and one that says so in its first lines proves it: with everything outside the machine cut off, it still passes.
+
+## 2026-12-28: 850 lines of the site stood in another language than the reader's (live since the languages were first filled in on 2026-12-10)
+
+**What happened.** Denmark read half the terms in German and 69 lines in Russian, Sweden a visa's name in Spanish, the Netherlands the filing authorization in Polish, Swahili had Vietnamese in it, and Bengali and Kannada a hundred and forty lines
+in plain English. Dutch said "u" in four lines of five and "je" in the fifth; the Spanish ones went from "tú" to "usted" and back.
+
+**Why.** Every line is asked for by the language's name, many lines at a time, and now and then the model goes over into another language in the middle of an answer and stays there. What came back was checked for its script, its numbers, its
+names and its length. German has the same script as Danish. Nobody had said which "you" a language uses, so each answer chose.
+
+**The fix.** `supabase/functions/_shared/tongues.ts`: a line is held to the small words of its own language against those of sixteen others, to the letters it writes with, and to how the site speaks to its reader there. One that fails counts as
+not translated, so the page shows the English until the line is made again, and the next run of Languages makes it. The request says "never go over into another language" and names the form of address. The rule was held to all
+227,687 lines before it was let near one: 850 fail it, read one by one, and the right ones an earlier try refused are in `scripts/i18n-tongues.json` beside the wrong ones.
+
+**Rules.**
+- What a model writes is checked for the thing that was asked first of all: here, the language.
+- A check on text that is already kept is first run over everything there is, and what it refuses is read, before it decides what a page shows.
+- How a language addresses its reader is decided once, written down, and asked for in every request.
+
+## 2026-12-28: seven languages were handed out with up to 1,400 lines missing (live since 2026-12-10)
+
+**What happened.** The same list of Danish asked for twice came back with 6,221 lines, then 5,709, of 7,167. Amharic, Arabic, Bengali, Bhojpuri, Dutch and Greek lost lines too, others each time. A page in one of them showed English first, and asked a second
+time for what it already had.
+
+**Why.** The database hands out 1,000 rows at a time, and the pages were asked for by their place: rows 1 to 1,000, then 1,001 to 2,000. No order was named, so each page was cut from the list in whatever order the database found quickest that time, and that changes from one page to the
+next: some rows came twice, and as many never came.
+
+**The fix.** `everyRow` (`_shared/ui_i18n.ts`): each page is asked for by the last key read, in the keys' order, in sixteen strands side by side. All of them, each once, in one round trip where it took eight.
+
+**Rule.** A list read in pages names its order, by something no two rows share (`npm run test:lessons` finds a `.range(` without an `.order(`).
+
+## 2026-12-28: a long word lay on the word beside it (the list's four names, on a phone in eight languages)
+
+**What happened.** Over the list's columns, 36 points wide on a phone, stand four names: Odelia, You, Agency, On the wall. "Myndighet" lay on "På väggen", "Ведомство" on "На стене".
+
+**Why.** The columns were drawn for the English words. The tests of a longer language made every line longer by adding words, which wrap; one long word doesn't.
+
+**The fix.** The four are one size, as large as the widest word lets them be, and where a word is too long for that, the one who wrote it says where it breaks: a soft hyphen in `scripts/i18n-own` ("Myndig­het"). Checked in sixteen languages at six widths with the words the site shows.
+
+**Rule.** A label in a fixed column is tested with the longest single word of the thirty-three languages, not with a longer sentence.
+
+## 2026-12-29: the inspector phone's second voice was still forty-five (live for two days, asked for again by the founder)
+
+**What happened.** "Make the inspector sound more like a 20 year old college student, young, lively, smart. Not a old lady." The answer of December 27 went live, and the founder asked for the same thing again in the same words.
+
+**Why.** It was called young because its pitch was (254 Hz) and because the word "husky" had been taken out. Nothing said how old it sounded. Held against voices made on purpose at 70, 45, 20 and 10, by the print the model itself takes of a
+speaker, it stood with the forty-fives: dark, soft and slow. Then the pitch shifter that put its lines at one height made each of them rougher.
+
+**The fix.** A brighter, quicker voice, chosen by that same print, every line recorded again from ten seconds of her own steadiest ones, and nothing done to the sound but a cut and a hair of tape speed (`scripts/voice/README.md`).
+
+**Rules.**
+- "Is it young?" is a comparison. Make the thing it must not be (forty-five, seventy, a child) and see which one it is nearest to.
+- Something asked for twice in the same words was not delivered the first time. Start from why the first answer was believed.
+- What is repaired in the mix is recorded again instead: a tool that pulls a voice apart leaves its marks on it.
