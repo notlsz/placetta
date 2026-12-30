@@ -17879,3 +17879,11 @@ before the pages that explain them catch up, so "found today" was true of five r
 
 **The rule.** A fee is quoted from the office's schedule of fees or from the form that is filed, before any page that explains them. One sentence gone at an office is a question about
 all of that office's rows, the same day.
+## 2026-12-30: a rule about an app's records was written for one app (found reading the code, never seen live)
+
+**What happened.** Toast's archived copy of a restaurant, beside the restaurant Toast still runs at the same street, was made to say nothing (item 116). Square's INACTIVE,
+Shopify's deactivated and Google's closed-for-good records went on being read one by one, so a location made again in Square, or Google's old duplicate listing, would put
+Still open and Remove it on a store that is open, and hold its renewals, staff clocks and inspections until the owner answered.
+
+**The rule.** What one app's records mean is decided once, for every app that has such records (`settleClosed` in supabase/functions/integrations/places.ts), and its test
+reads each app. A rule added for one app names, in the same change, the apps it doesn't reach and why.
