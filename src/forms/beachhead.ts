@@ -156,6 +156,14 @@ export const BEACHHEAD: OfficialForm[] = [
     agency: B("Florida Department of Business and Professional Regulation, Division of Alcoholic Beverages and Tobacco", "佛罗里达州商业与职业监管局酒类与烟草处"), level: "state", where: "FL", segments: [R, T], needs: { alcohol: true }, method: "online", order: 71,
     how: B("Apply to the Division for the license that fits what you sell: beer and wine on premises, or a quota or special restaurant license for spirits.", "按销售内容向该处申请相应执照：堂饮啤酒和葡萄酒，或供应烈酒所需的配额执照或特别餐厅执照。"),
     url: "https://www2.myfloridalicense.com/alcoholic-beverages-and-tobacco/", info: "https://www2.myfloridalicense.com/alcoholic-beverages-and-tobacco/", fee: null,
+    // Florida Statutes § 561.26(1), on the Legislature's own site (read 2026-12-29 with curl): only annual licenses, renewed
+    // on a schedule the Division sets, "which may provide for a semiannual schedule based on a division of the state into two
+    // geographic regions". The Division's two renewal notices (ABT-Group1-Renewal.pdf, ABT-Group-2-Renewal.pdf on its site)
+    // give September 30 for one group of licenses and March 31 for the other, and no page read says which county is in
+    // which, so no date is read from this line and Odelia asks for the one printed on the license. § 561.27(2): late pays
+    // $5 a month or 5% of the fee, whichever is more, and a license not renewed within 60 days is canceled
+    renews: B("Every year, by the date printed on the license.", "每年续期，日期以执照所印为准。"),
+    renewsProof: { quote: "Licenses shall be renewed annually, and the division shall adopt an appropriate rule establishing the schedule for license renewals", read: "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0500-0599/0561/Sections/0561.26.html", checked: "2026-12-29" },
     proof: P("issues licenses or permits that are required for any business or person to manufacture, import, export, store, distribute or sell alcoholic beverages", "https://www2.myfloridalicense.com/alcoholic-beverages-and-tobacco/") }),
 
   /* ------------------------------------------------ Virginia, Hawaii, Utah ------------------------------------------------ */

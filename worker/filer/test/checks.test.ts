@@ -19,7 +19,14 @@ import { closeAll, fileForm, type Form } from "./gymkit.ts";
 
 type Session = Awaited<ReturnType<typeof openBrowser>>;
 let s: Session, page: Page;
-before(async () => { s = await openBrowser(); page = s.page as Page; });
+before(async () => {
+  s = await openBrowser(); page = s.page as Page;
+  // seven vendors' frames are named in the pages below, and nothing here reads what is in one: each is answered with an empty page. Until 2026-12-27 they
+  // were really asked for, and an evening when one of them took half a minute failed the checks of a change that had nothing to do with them
+  await page.route((u) => /^https?:$/.test(u.protocol) && !/^(127\.0\.0\.1|localhost)$/.test(u.hostname), (r) => { HERE.push(r.request().url()); return r.fulfill({ status: 200, contentType: "text/html", body: "" }); });
+});
+/** What a page here asked of somebody outside, each answered on this machine and never sent. */
+const HERE: string[] = [];
 after(async () => { await s?.close(); });
 const form = `<h1>Business licence</h1><p><label>Legal name <input name="n"></label></p>`, go = `<button>Continue</button>`;
 const size = (w: number, h: number) => `style="display:block;width:${w}px;height:${h}px;background:#dde"`;
@@ -99,6 +106,15 @@ test("she knows where it is, so a phone shows the check and little else", async 
     shown++; assert.ok(b.w * b.h < 0.55 && b.x >= 0 && b.y >= 0 && b.x + b.w <= 1.001 && b.y + b.h <= 1.001, `${region}: ${JSON.stringify(b)}`);
   }
   assert.ok(shown >= WORLD.length - 5, `${shown} of ${WORLD.length} framed`);
+});
+
+test("a page drawn here asks nobody outside: each vendor's address is answered on this machine, in well under a second", async () => {
+  const asked = WORLD.filter(([, , , html]) => /src="https:/.test(html)); assert.ok(asked.length >= 7, `${asked.length} pages name a vendor's address`);
+  for (const [region, , , html] of asked) {
+    const host = new URL(/src="(https:[^"]+)"/.exec(html)![1]).host, n = HERE.length, t = Date.now(); await show(html);
+    assert.ok(HERE.slice(n).some((u) => new URL(u).host === host), `${region}: ${host} was answered here (${HERE.slice(n).join(" ") || "nothing was"})`);
+    assert.ok(Date.now() - t < 5_000, `${region}: ${Date.now() - t} ms for a page that waits for nobody`);
+  }
 });
 
 test("an ordinary form is not mistaken for a check", async () => {

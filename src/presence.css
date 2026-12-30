@@ -67,19 +67,17 @@
   transition: transform .22s cubic-bezier(.3, 1.5, .5, 1);
 }
 /* a paper rim, so it reads on any page, light or dark */
-.od-rim { fill: #fff; stroke: #fff; stroke-width: 3.4; stroke-linejoin: round; }
-.od-body { fill: var(--od); stroke: var(--od); stroke-width: 1.3; stroke-linejoin: round; }
-/* folded along its spine, like paper: the upper half catches the light */
-.od-fold { fill: #fff; opacity: .2; }
+.od-rim { fill: #fff; stroke: #fff; stroke-width: 5; stroke-linejoin: round; }
+.od-body { fill: var(--od); stroke: var(--od); stroke-width: 2.2; stroke-linejoin: round; }
 /* a press: the pointer dips at its tip and springs back */
 .od-cur.od-down .od-arrow { transform: scale(.82); transition: transform .07s ease-in; }
 /* her name rides with her, until it hangs from a frame of hers */
 .od-cur-tag {
-  position: absolute; left: 17px; top: 20px; padding: 3px 8px 4px; border-radius: 6px;
+  position: absolute; left: 18px; top: 20px; padding: 3px 9px 4px; border-radius: 11px;
   background: var(--od); color: var(--od-on);
   font: 600 11.5px/14px var(--sans, system-ui, sans-serif); letter-spacing: .012em; white-space: nowrap;
   -webkit-font-smoothing: antialiased;
-  box-shadow: 0 2px 6px rgba(10, 18, 36, .14);
+  box-shadow: 0 0 0 1.5px #fff, 0 3px 8px rgba(10, 18, 36, .22);
   transition: opacity .24s ease, transform .24s ease;
 }
 .od-cur.od-docked .od-cur-tag { opacity: 0; transform: translate(-4px, -4px) scale(.92); }

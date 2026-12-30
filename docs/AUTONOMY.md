@@ -701,11 +701,34 @@ item in a row on one axis, one focus per screen).
     beyond the alert. When a held renewal is 14 days from its date, put the store's Still open or Remove it on the
     Updates list once ("Square says Flushing closed; its sign permit expires in 14 days"), so the question is answered
     before the date passes, never by Odelia alone.
-147. Hold the staff clocks and inspections the same way: a store marked closed still gets its staff certificate
-    reminders (src/staffClock.ts) and its inspection prep (monitor inspections.ts). Read each for the store's mark and
-    say why it waits, as the renewals now do.
+147. Done 2026-12-29 (staff clocks and inspections held for a store its app says closed; log).
+148. The held inspection's booking in the app: an inspection booking the owner starts in the chat (inspection_booking
+    book, src/live.ts) for a store marked closed still goes up for approval and to the filer. Read the mark there and
+    answer with why it waits, as the monitor now does, so no booking for a closed shop reaches an agency's portal.
+149. A held inspection deadline with no app: deadlineUpdates holds an inspection's reminder through its deadline's app;
+    one saved without an app (an older booking) still says the prep. Read the booking (insp-<booking>-<date>) for its
+    store, so every inspection of a closed store says why it waits.
+150. A store's staff on Remove it: when the owner removes a closed store, its staff list rows and their clocks stay on the
+    list. Offer, on the same tap, to close the rows of staff who worked only there, so nobody is reminded for a shop
+    that's gone.
 
 ## Log
+
+- 2026-12-29 23:10 UTC (Dec 29 6 pm, Eastern), autonomy builder: a store its app says closed holds its staff clocks and
+  inspections too (item 147; the feedback query ran read-only and returned no open asks; items 1 to 5, 12, 16, 17, 76,
+  88, 99 and 104 still wait). Before, a store Square, Shopify or Google marked closed, still waiting on the owner's Still
+  open or Remove it, had its staff reminded of their food handler cards (and the owner told when one ran late or asked
+  for an email), the team given a task to phone in its inspection booking, the owner asked how a past inspection went,
+  and each inspection reminder offering a mock inspection (in the tests' cases: 1 reminder and 2 owner needs a staff
+  list, 1 team task and 1 ask a booking). Now the morning (src/initiative.ts), the monitor's inspection work
+  (monitor/inspections.ts) and its inspection reminders (deadlineUpdates) read the same mark (src/closedHold.ts): none
+  of it goes out, the person's row says "Square says this location closed, so Odelia holds the reminders" instead of
+  late, and the reminder says why the booking and prep wait (0 reminders, 0 needs, 0 tasks, 0 asks until the owner
+  answers). Another store's lists and bookings go on as before. 5 new checks in test:agent and 1 new deno test
+  (inspections_test.ts), each failing without it. Screen: the staff row's line in the application drawer, at 375, 768
+  and 1280 with fit-check and --align on the sample with its stores marked closed (0 offenders in 54 states). Score 9.5:
+  Harbor Compliance and Gamut keep reminding on every person and license on file; like Sierra and Lindy holding work when
+  the system of record says the account closed, Odelia stops and says why. Next: items 148 to 150.
 
 - 2026-12-27 21:00 UTC (Dec 27 4 pm, Eastern), autonomy builder: no renewal for a store its app says closed (item 115;
   the feedback query ran read-only and returned no open asks; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait).

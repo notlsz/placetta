@@ -1,0 +1,128 @@
+<!doctype html><meta charset="utf-8"><title>Say it once more: the film</title>
+<link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/fonts/fonts-zh.css">
+<style>body{margin:0;background:#0C0B0A}</style>
+<script src="/toy.js"></script><script src="/someday.js"></script>
+<script>
+/* The film on the home page (scripts/art/shops/README.md): seven countries say it, somebody holds their breath, sixteen of the agencies' own
+   forms are filled in, two papers and a passport are caught, one yes, and the lights come on. It is the stage's own drawing (site/someday.js) with
+   a clock of its own, so nothing in it is a mock-up: the forms are the real ones, filled in by the program that fills a customer's.
+   film.load(w, h, langs) → seconds; film.at(t) draws one moment in each language and returns the pictures; film.sound() → its WAV. */
+const S = window.plSomeday, { official, blank, place2, onScreen, caption, round, SW, SH, PAD } = S.parts, k01 = x => Math.max(0, Math.min(1, x)), mix = (a, b, k) => a + (b - a) * k, ease = S.ease, out = x => 1 - Math.pow(1 - k01(x), 3), back = x => { x = k01(x); return x <= 0 ? 0 : 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2); };
+const VOICES = [["us", 2.7], ["jp", 1.6], ["it", 1.15], ["kr", 1.0], ["br", .9], ["sa", .85], ["fr", .8]];
+const SAY = {
+  en: { all: "Everybody says it.", la: "Los Angeles. The agencies’ own eight forms.", wine: "And wine in the evenings?", abc: "Eight more, for California’s liquor license.", trip: "And the trip to buy the beans?", pass: "Her passport runs out seven weeks after the trip. Many countries turn that away.", home: "Caught at home, not at the airport.", one: "Sixteen papers. One yes.", more: "Say it once more.", url: "placetta.com" },
+  zh: { all: "谁都说过这句话。", la: "洛杉矶。各机构自己的八份表格。", wine: "晚上还想卖点红酒？", abc: "再加八份，加州的酒牌。", trip: "还要出国挑豆子？", pass: "护照在行程结束七周后到期，很多国家因此不让入境。", home: "在家就发现了，不是在机场。", one: "十六份材料，点一次头。", more: "再说一遍试试。", url: "placetta.com" },
+};
+const film = {}; window.film = film; let W, H, tall, toy, A, G, cuts, F, langs, wall = [], T, UM, marks, mk, z0;
+const say = (x, s, X, Y, w, z, a, l, o = {}) => { if (a <= 0 || !s) return; x.save(); x.globalAlpha *= a; x.fillStyle = o.col || "#fff"; x.textAlign = o.align || "center"; x.textBaseline = "alphabetic"; x.direction = S.RTL.test(l) ? "rtl" : "ltr"; let q = z, r; const fam = o.sans ? S.sans(l) : S.serif(l), wt = o.wt || (o.sans ? 500 : 400), put = () => { x.font = `${wt} ${q}px ${fam}`; const parts = s.includes("|") ? s.split("|") : /^(zh|ja|th)/.test(l) ? [...new Intl.Segmenter(l, { granularity: "word" }).segment(s)].map(v => v.segment) : s.match(/\S+\s*/g), rows = [""]; for (const p of parts) { if (x.measureText(rows[rows.length - 1] + p).width > w && rows[rows.length - 1].trim() && !/^[\p{P}\s]+$/u.test(p)) rows.push(p); else rows[rows.length - 1] += p; } return rows.map(v => v.trim()); }; r = put(); while ((r.length > (o.rows || 3) || r.some(v => x.measureText(v).width > w)) && q > z * .4) { q -= 1.5; r = put(); }
+  // two short lines are better than a long one and a scrap
+  if (r.length === 2 && !s.includes("|")) { const w0 = w; for (let k = .94; k > .5; k -= .04) { w = w0 * k; const t = put(); if (t.length > 2) break; r = t; } }
+  const lh = q * (o.lh || (/^(ja|zh|ko|th|hi)/.test(l) ? 1.34 : 1.14)), up = o.top ? q * .8 : -(r.length - 1) * lh; r.forEach((v, i) => x.fillText(v, X, Y + up + i * lh)); x.restore(); return r.length * lh; };
+const quote = p => { const x = p.k2 || p.x, l = p.l; return /^(zh|ja)/.test(l) ? `「${x}」`.replace("。」", "」") : /^fr/.test(l) ? `«\u202f${x}\u202f»` : /^(it|es|nb)/.test(l) ? `«${x}»` : /^de/.test(l) ? `„${x}“` : `“${x}”`; };
+
+/* ---- a passport and the ticket beside it. Nobody's: no country's name, no face, and the word across it says so */
+function passport() {
+  const w = 700, h = 494, [c, g] = blank(w, h); g.save(); round(g, 0, 0, w, h, 14); g.clip(); g.fillStyle = "#EEF0E8"; g.fillRect(0, 0, w, h); for (let i = 0; i < 46; i++) { g.strokeStyle = i % 2 ? "rgba(70,120,140,.12)" : "rgba(170,110,60,.10)"; g.lineWidth = 1; g.beginPath(); for (let x = 0; x <= w; x += 6) { const y = i * 13 - 40 + 22 * Math.sin(x / 74 + i * .33) + 8 * Math.sin(x / 23 + i); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+  g.fillStyle = "#24405C"; g.font = "600 22px Inter"; g.fillText("PASSPORT", 36, 46); g.fillStyle = "#C9D0CF"; round(g, 36, 70, 186, 236, 8); g.fill(); g.fillStyle = "#93A0A5"; g.beginPath(); g.arc(129, 158, 40, 0, 7); g.fill(); g.beginPath(); g.ellipse(129, 292, 74, 74, 0, Math.PI, 0); g.fill();
+  const f = (t, s, x, y, big) => { g.fillStyle = "#6C7B80"; g.font = "500 14px Inter"; g.fillText(t, x, y); g.fillStyle = "#17232E"; g.font = `600 ${big || 23}px Inter`; g.fillText(s, x, y + 28); }; f("Surname", "SPECIMEN", 250, 88); f("Given names", "MAYA", 250, 152); f("Date of birth", "09 SEP 1998", 250, 216); f("Date of expiry", "18 MAR 2027", 250, 280, 26);
+  g.fillStyle = "#F7F7F1"; g.fillRect(0, h - 122, w, 122); g.fillStyle = "#17232E"; g.font = "500 25px 'IBM Plex Mono',monospace"; g.fillText("P<XXXSPECIMEN<<MAYA<<<<<<<<<<<<<<<<<<<<<<<<<<".slice(0, 44), 30, h - 72, w - 60); g.fillText("0000000000XXX9809090F2703180<<<<<<<<<<<<<<00", 30, h - 32, w - 60);
+  g.translate(w * .68, h * .36); g.rotate(-.34); g.textAlign = "center"; g.fillStyle = "rgba(20,40,70,.07)"; g.font = "700 88px Inter"; g.fillText("SPECIMEN", 0, 0); g.restore(); return { c, w, h, mark: [342, 297, 116, 34] };
+}
+function ticket(l) {
+  const w = 700, h = 300, [c, g] = blank(w, h), zh = l === "zh"; g.fillStyle = "#2F6BE0"; round(g, 0, 0, w, 62, 6); g.fill(); g.fillStyle = "#fff"; g.font = `600 22px ${S.sans(l)}`; g.fillText(zh ? "往返机票" : "Round trip", 32, 39); g.textAlign = "right"; g.fillText("SPECIMEN", w - 32, 39); g.textAlign = "left";
+  g.fillStyle = "#15171C"; g.font = "600 66px Inter"; g.fillText("LAX", 32, 146); g.fillText("SGN", 322, 146); g.strokeStyle = "#9AA3B0"; g.lineWidth = 3; g.lineCap = "round"; g.beginPath(); g.moveTo(200, 122); g.lineTo(288, 122); g.moveTo(274, 110); g.lineTo(290, 122); g.lineTo(274, 134); g.stroke();
+  const f = (t, s, x) => { g.fillStyle = "#6C7480"; g.font = `500 17px ${S.sans(l)}`; g.fillText(t, x, 204); g.fillStyle = "#15171C"; g.font = "600 32px Inter"; g.fillText(s, x, 244); }; f(zh ? "去程" : "Out", "14 JAN 2027", 32); f(zh ? "回程" : "Back", "28 JAN 2027", 322); return { c, w, h, mark: [420, 233, 118, 36] };
+}
+const ring = (g, m, q) => { if (q <= 0) return; g.strokeStyle = "#E4572E"; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.ellipse(m[0], m[1], m[2], m[3], -.05, -2.3, -2.3 + Math.PI * 2.08 * q); g.stroke(); };
+/** Whoever says yes: a plain white arrow, so hers and theirs are never mistaken. */
+const mouse = (g, x, y, z, a) => { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.translate(x, y); g.scale(z, z); g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 8 * z; g.shadowOffsetY = 3 * z; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 24); g.lineTo(5.6, 18.8); g.lineTo(9.4, 27.4); g.lineTo(13.4, 25.7); g.lineTo(9.7, 17.3); g.lineTo(17.2, 16.6); g.closePath(); g.fillStyle = "#fff"; g.fill(); g.shadowColor = "transparent"; g.strokeStyle = "#0F0E0D"; g.lineWidth = 1.8; g.lineJoin = "round"; g.stroke(); g.restore(); };
+
+film.load = async (w, h, ls) => {
+  W = w; H = h; tall = w < h; langs = ls; A = document.createElement("canvas"); A.width = W; A.height = H; toy = plToy.Toy(A, { keep: true }); G = {}; for (const l of ["base", ...langs]) { G[l] = document.createElement("canvas"); G[l].width = W; G[l].height = H; } G.over = document.createElement("canvas"); G.over.width = W; G.over.height = H; z0 = tall ? W / 390 * .92 : H / 760;
+  await S.load(); await Promise.all(["400 40px Newsreader", "500 40px Newsreader", "600 20px Inter", "500 20px Inter", "500 20px 'IBM Plex Mono'"].map(f => document.fonts.load(f, "Say 0123")));
+  cuts = {}; for (const [id] of VOICES) cuts[id] = await S.film(id, "", "en", toy); const us = await S.papers(cuts.us);
+  const D = await (await fetch("/film/hard/forms.json")).json(), pic = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; }), more = await Promise.all(D.forms.map(async f => official(f, await pic(`/film/hard/${f.id}.webp`), us.p, "Maya")));
+  // the tests' example shop is in San José and sells tea; this one is in Los Angeles, and hers alone
+  const HERS = [[/^Santa Clara$/, "Los Angeles"], [/^E Rosemary St$/, "N Spring St"], [/^230-29-031$/, "0000-000-000"], [/tea house/, "coffee and wine"], [/^\(213\) 535-3555$/, "(213) 555-0150"], [/^Chen, Mei$/, "Maya"], [/^Zhou, Jason$/, ""]]; for (const s of more) { for (const b of s.on) if (b.s) for (const [a, c] of HERS) b.s = b.s.replace(a, c); s.on = s.on.filter(b => b.tick || b.s); }
+  const PACE = [.92, .70, .58, .52, .48, .44, .42, .40], t1 = us.t.papers, P = t1.map(x => ({ ...x })); let t = P[7].b + 1.2; const eight = P[7].b + .9; for (let k = 0; k < 8; k++) { P.push({ a: t, b: t + PACE[k] * .86 }); t += PACE[k]; } const times = { ...us.t, papers: P, yes: t + .7 };
+  UM = { eight, abc: P[8].a - .35, done: P[15].b + .8, yes: times.yes }; F = {}; for (const l of langs) F[l] = { ...us, wl: l, w: S.words(l), sheets: [...us.sheets, ...more], t: times, hand: null, handU: 0, name: "Maya", shop: us.shop };
+  for (let i = 1; i <= 4; i++) wall.push(await pic(`/img/shops/wall-${i}.webp`)); film.pass = passport(); film.tick = Object.fromEntries(langs.map(l => [l, ticket(l)]));
+  // the clock: each scene's name, and when it starts
+  const C = {}; let q = 0; const add = (k, d) => { C[k] = [q, q + d]; q += d; }; for (const [id, d] of VOICES) add("v-" + id, d); add("all", 1.5); add("hold", 1.9); add("eight", (eight - 1.9) / 1.2); add("wine", 1.7); add("abc", (UM.done - UM.abc) / 1.05); add("trip", 1.7); add("pass", 4.9); add("yes", 2.1); add("go", S.LAMP + 3.5); add("wall", 7.4); T = C; film.C = C; film.T = q; for (const l of langs) times.all = C.go[0] + S.LAMP - C.hold[0]; film.n = D.forms.reduce((a, f) => a + f.n, 0); return { seconds: q, C, answers: film.n };
+};
+const now = t => Object.keys(T).find(k => t < T[k][1]) || "wall";
+/** What the shop is doing at t, and what is on the table. */
+function state(t) {
+  const k = now(t), q = t - T[k][0], d = T[k][1] - T[k][0]; let m = { on: true, u: 0, v: 0, clock: t, drag: 0, tip: 0, held: Math.max(0, t - T.hold[0]) };
+  if (k.startsWith("v-")) return { k, q, d, id: k.slice(2), m: { on: false, clock: t, drag: 9 - 13 * (q / d) * (k === "v-us" ? 1.2 : .7), tip: 0 } };
+  if (k === "all") return { k, q, d, id: "us", m: { on: false, clock: t, drag: 0, tip: 0 } };
+  if (k === "hold") m.u = q; else if (k === "eight") m.u = Math.min(UM.eight, 1.9 + q * 1.2); else if (k === "wine") m.u = UM.eight; else if (k === "abc") m.u = Math.min(UM.done, UM.abc + q * 1.05); else if (k === "trip" || k === "pass") m.u = UM.done; else if (k === "yes") m.u = UM.yes; else { m.u = UM.yes; m.v = k === "go" ? Math.max(.0001, q) : S.LAMP + 3.5; }
+  return { k, q, d, id: "us", m };
+}
+const ground = (x, F1, m) => { x.fillStyle = "#0C0B0A"; x.fillRect(0, 0, W, H); const L = S.lay(W, H), r = m.on ? L.shop : L.idle, li = S.shown(F1, m, W, H), cx = r[0] * W, cy = (r[1] + .10) * H, R = Math.max(W, H) * .55, gr = x.createRadialGradient(cx, cy, 0, cx, cy, R), warm = li.lit * li.night; gr.addColorStop(0, `rgba(${Math.round(mix(180, 255, warm))},190,${Math.round(mix(215, 120, warm))},.13)`); gr.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = gr; x.fillRect(0, 0, W, H); };
+let shown = "";
+film.draw = t => {
+  const s = state(t), { k, q, d, m } = s, base = G.base.getContext("2d"); base.setTransform(1, 0, 0, 1, 0, 0); base.globalAlpha = 1;
+  if (k !== "wall" || q < .7) { const F1 = cuts[s.id]; if (shown !== s.id + (m.on ? "M" : "")) { shown = s.id + (m.on ? "M" : ""); toy.show(F1.shop); toy.sign(...S.board(F1.p, F1.shop, s.id === "us" ? "Maya" : "")); } const X = m.on ? F[langs[0]] : F1; ground(base, X, m); toy.draw(S.shown(X, m, W, H)); base.drawImage(A, 0, 0); } else { base.fillStyle = "#0C0B0A"; base.fillRect(0, 0, W, H); }
+  if (k === "wall") all44(base, q);
+  for (const l of langs) { const x = G[l].getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.drawImage(G.base, 0, 0); over(x, l, s, t); }
+};
+const L0 = () => (tall ? { x: W * .5, y: H * .715, w: W * .86, big: 45 * z0, top: H * .15 } : { x: W * .225, y: H * .50, w: W * .36, big: 60 * z0, top: 0 });
+function over(x, l, s, t) {
+  const { k, q, d, m } = s, C = SAY[l], P = L0(), Fl = F[l];
+  if (k.startsWith("v-")) { const p = cuts[s.id].p, a = k === "v-us" ? ease((q - .15) / .4) : ease(q / .12), fast = k !== "v-us", mean = p.m[l === "zh" ? 1 : 0]; if (tall) { say(x, quote(p), P.x, H * .135, W * .88, 41 * z0, a, p.l, { rows: 3, top: 1 }); if (mean && p.l !== l) say(x, mean, P.x, H * .80, W * .8, 18.5 * z0, a * .86, l, { sans: 1, rows: 3, top: 1, lh: 1.4 }); } else { const n = say(x, quote(p), W * .055, H * .43, W * .36, 58 * z0, a, p.l, { rows: 3, align: "left", top: 1 }) || 0; if (mean && p.l !== l) say(x, mean, W * .055, H * .43 + n + 26 * z0, W * .32, 19 * z0, a * .8, l, { sans: 1, rows: 3, align: "left", top: 1, lh: 1.42 }); } return; }
+  if (k === "all") { say(x, C.all, tall ? P.x : W * .055, tall ? H * .20 : H * .52, tall ? P.w : W * .315, P.big * 1.16, ease(q / .25) * (1 - ease((q - d + .25) / .25)), l, { align: tall ? "center" : "left" }); return; }
+  if (k === "wall") { ending(x, l, q); return; }
+  // the table: dimmed while a question is asked, and while she has a passport in her hand
+  let dim = k === "wine" ? 1 - ease(q / .3) * (1 - ease((q - d + .28) / .28)) * .93 : k === "trip" ? 1 - ease(q / .3) * .93 : k === "pass" ? mix(.07, 1, ease((q - d + .45) / .45)) : 1;
+  const o = G.over.getContext("2d"); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, W, H); o.globalAlpha = 1; S.draw(o, W, H, Fl, { ...m, calm: k === "yes" || k === "trip" || k === "pass" || k === "wine" }, toy); x.globalAlpha = dim; x.drawImage(G.over, 0, 0); x.globalAlpha = 1;
+  // (the breath's ring goes on whatever is dimmed)
+  if (dim < 1) { x.save(); x.beginPath(); const R = S.lay(W, H).ring; x.arc(R[0], R[1], 40 * z0, 0, 7); x.clip(); x.globalAlpha = 1; x.drawImage(G.over, 0, 0); x.restore(); }
+  // (upright, a note goes over the shop: the foot of the picture is where a phone's own buttons and captions are)
+  const note = (c, a, o = {}) => say(x, c, P.x, tall ? H * .175 : H * .95, tall ? W * .84 : W * .40, (tall ? 24 : 21) * z0, a * (o.col ? 1 : .94), l, { rows: 2, ...o });
+  const T1 = Fl.t; if (k === "eight" && (m.u < T1.c.a - .1 || m.u > T1.c.b + .5)) note(C.la, m.u < T1.c.a ? ease((m.u - (tall ? T1.papers[0].b + .35 : 2.6)) / .4) * (1 - ease((m.u - T1.c.a + .5) / .35)) : ease((m.u - T1.c.b - .5) / .35) * (1 - ease((q - d + .3) / .3)));
+  if (k === "abc") note(C.abc, ease((q - .3) / .35) * (1 - ease((q - d + .25) / .25)));
+  if (k === "wine") say(x, C.wine, P.x, P.y, P.w, P.big, ease((q - .15) / .3) * (1 - ease((q - d + .3) / .28)), l);
+  if (k === "trip") say(x, C.trip, P.x, P.y, P.w, P.big, ease((q - .15) / .3) * (1 - ease((q - d + .25) / .25)), l);
+  if (k === "pass") {
+    const up = out(q / .45), off = ease((q - d + .42) / .4), a = up * (1 - off), z = tall ? W * .80 / 700 : W * .355 / 700, X = P.x, Y1 = tall ? H * .648 : H * .318, Y2 = tall ? H * .838 : H * .705, dy = (1 - up) * 90 * z0 + off * 70 * z0, put = (s1, y, r, delay) => { const e = out((q - delay) / .45); x.save(); x.globalAlpha = a * e; x.translate(X, y + dy + (1 - e) * 60 * z0); x.rotate(r); x.scale(z, z); x.translate(-s1.w / 2, -s1.h / 2); x.drawImage(s1.c, -PAD, -PAD); return s1; };
+    const p1 = put(film.pass, Y1, -.022, 0); ring(x, p1.mark, ease((q - 1.0) / .45)); x.restore(); const p2 = put(film.tick[l], Y2, .018, .18); ring(x, p2.mark, ease((q - 1.75) / .45)); x.restore();
+    const spot = (s1, y, r) => [X + (s1.mark[0] + s1.mark[2] * .7 - s1.w / 2) * z, y + (s1.mark[1] + s1.mark[3] * .8 - s1.h / 2) * z], h0 = [P.x + W * (tall ? .3 : .12), H * (tall ? .93 : .8)], h1 = spot(film.pass, Y1), h2 = spot(film.tick[l], Y2), e1 = ease((q - .45) / .5), e2 = ease((q - 1.3) / .4); S.pointer(x, mix(mix(h0[0], h1[0], e1), h2[0], e2), mix(mix(h0[1], h1[1], e1), h2[1], e2) + dy, (tall ? .92 : 1.12) * z0, 0, l, a);
+    note(C.pass, ease((q - 2.05) / .3) * (1 - ease((q - 3.75) / .25))); note(C.home, ease((q - 3.95) / .25) * (1 - off), { col: "#9DBBFF" });
+  }
+  if (k === "yes" || (k === "go" && q < .3)) {
+    const e = k === "yes" ? q : d + q + 9, a = k === "yes" ? ease(q / .3) : 1 - ease(q / .25), L = S.lay(W, H), by = tall ? H * .905 : H * .80, s1 = Fl.w.y, pr = k === "yes" ? ease((q - 1.72) / .12) : 1 - ease(q / .15); say(x, C.one, P.x, tall ? H * .175 : H * .155, tall ? P.w : W * .40, P.big * .72, a, l, { rows: 2 });
+    x.save(); x.globalAlpha = a; x.font = `600 ${20 * z0}px ${S.sans(l)}`; const bw = x.measureText(s1).width + 60 * z0, bh = 56 * z0; x.translate(P.x, by); x.scale(1 - .05 * pr, 1 - .05 * pr); const hp = (t * 1.1) % 1; x.strokeStyle = `rgba(255,255,255,${(.35 * (1 - hp)).toFixed(3)})`; x.lineWidth = 3 * z0; round(x, -bw / 2 - 16 * z0 * hp, -bh / 2 - 16 * z0 * hp, bw + 32 * z0 * hp, bh + 32 * z0 * hp, bh); x.stroke(); round(x, -bw / 2, -bh / 2, bw, bh, bh / 2); x.fillStyle = "#fff"; x.fill(); x.fillStyle = "#0F0E0D"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(s1, 0, 1.5 * z0); x.restore();
+    if (k === "yes") { const e1 = ease((q - .7) / .85), from = tall ? [W * .95, H * 1.02] : [W * .42, H * .99], to = [P.x + 26 * z0, by + 8 * z0]; mouse(x, mix(from[0], to[0], e1), mix(from[1], to[1], e1), 1.25 * z0 * (1 - .08 * pr), ease((q - .6) / .2)); } else mouse(x, P.x + 26 * z0, by + 8 * z0, 1.25 * z0, 1 - ease(q / .3));
+  }
+}
+/* ---- all forty-four, from the one that just opened */
+const COLS = () => (tall ? 5 : 8), ORDER = (() => { const o = []; for (let i = 0; i < 44; i++) o.push(i); return o; })();
+function cells() { const c = COLS(), rows = Math.ceil(44 / c) + (tall ? 0 : 0), list = []; let n = 0; const mid = tall ? [2, 4] : [4, 2], seat = []; for (let r = 0; r < (tall ? 9 : 6); r++) for (let k = 0; k < c; k++) { if (!tall && (r === 0 || r === 5) && (k === 0 || k === c - 1)) continue; if (tall && r === 8 && k === c - 1) continue; seat.push([k, r]); } seat.sort((a, b) => Math.hypot(a[0] - mid[0], a[1] - mid[1]) - Math.hypot(b[0] - mid[0], b[1] - mid[1])); return seat.slice(0, 44).map((s, i) => ({ at: s, i: ORDER[i], order: i })); }
+function all44(x, q) {
+  const c = COLS(), rows = tall ? 9 : 6, list = film.cells || (film.cells = cells()), cw = tall ? H / rows / .75 : W / c, ch = cw * .75, gw = cw * c, gh = ch * rows, L = S.lay(W, H), far = ease(q / 3.0), mid = list[0].at, zoom = mix(tall ? 2.6 : 3.4, 1, far), cx = (mid[0] + .5) * cw - gw / 2, cy = (mid[1] + .5) * ch - gh / 2, ox = mix(tall ? 0 : W * .155, 0, far), oy = mix(tall ? -H * .1 : 0, 0, far), dim = 1 - .80 * ease((q - 3.5) / .7); x.save(); x.globalAlpha = ease(q / .7); x.fillStyle = "#0C0B0A"; x.fillRect(0, 0, W, H); x.translate(W / 2 + ox - cx * zoom * (1 - far), H / 2 + oy - cy * zoom * (1 - far)); x.scale(zoom, zoom); const a0 = ease(q / .7);
+  x.globalCompositeOperation = "lighten"; for (const e of list) { const lit = e.order === 0 ? 1 : ease((q - .45 - e.order * .047) / .28), pop = e.order ? Math.sin(Math.PI * k01((q - .45 - e.order * .047) / .5)) * .05 : 0; x.globalAlpha = a0 * dim * mix(.10, 1, lit); const im = wall[Math.floor(e.i / 12)], sx = (e.i % 4) * 640, sy = Math.floor(e.i % 12 / 4) * 480, X = -gw / 2 + e.at[0] * cw, Y = -gh / 2 + e.at[1] * ch; x.drawImage(im, sx, sy, 640, 480, X - cw * pop / 2, Y - ch * pop / 2, cw * (1 + pop), ch * (1 + pop)); } x.restore();
+}
+function ending(x, l, q) { const a = ease((q - 3.7) / .5), C = SAY[l]; if (a <= 0) return; say(x, C.more, W / 2, H * (tall ? .47 : .50), W * .86, (tall ? 58 : 104) * z0, a, l, { rows: 2 }); const b = ease((q - 4.3) / .5); if (b > 0 && film.mark) { const h = (tall ? 27 : 34) * z0, w = h * film.mark.width / film.mark.height; x.save(); x.globalAlpha = b; x.drawImage(film.mark, W / 2 - w / 2, H * (tall ? .535 : .60), w, h); x.restore(); } }
+film.jpg = t => { film.draw(t); return langs.map(l => G[l].toDataURL("image/jpeg", .93)); };
+
+/* ---- what it sounds like: the stage's own sounds, at this clock, and a few long notes under them */
+film.sound = async () => {
+  const R = 48000, ac = new OfflineAudioContext(2, Math.ceil(R * (film.T + .4)), R), bus = ac.createGain(), comp = ac.createDynamicsCompressor(); bus.gain.value = .92; bus.connect(comp).connect(ac.destination); const s = S.sound(ac, bus), X = F[langs[0]], sc = S.score({ ...X }), at = k => T[k][0];
+  const when = u => (u < 1.9 ? at("hold") + u : u <= UM.eight ? at("eight") + (u - 1.9) / 1.2 : u >= UM.abc && u <= UM.done ? at("abc") + (u - UM.abc) / 1.05 : -1);
+  for (const [u, what, a] of sc.u) { if (what === "beat") continue; const t = when(u); if (t >= 0) s[what](t, a, a); }
+  // the heart, a little quicker the longer it is held
+  { const a = at("hold") + 1.4, b = at("go"); let t = a; while (t < b + 1.4) { s.beat(t, mix(.22, .58, k01((t - a) / (b - a)))); t += mix(1.08, .64, k01((t - a) / (b - a))); } }
+  for (const [v, what, a] of sc.v) if (what !== "beat") s[what](at("go") + v, a, a);
+  const tone = (t, f, a, h, d, v, type = "sine", pan = 0) => { const o = ac.createOscillator(), g = ac.createGain(), p = ac.createStereoPanner(); o.type = type; o.frequency.value = f; p.pan.value = pan; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + a + h); g.gain.exponentialRampToValueAtTime(.0001, t + a + h + d); o.connect(g).connect(p).connect(bus); o.start(t); o.stop(t + a + h + d + .05); };
+  const pad = (t, d, notes, v) => notes.forEach((f, i) => { tone(t, f, .5, Math.max(.01, d - .5), 1.1, v / (1 + i * .25), "triangle", (i - 1.5) * .3); tone(t, f * 1.004, .6, Math.max(.01, d - .6), 1.2, v * .5 / (1 + i * .25), "sine", (1.5 - i) * .3); }), bell = (t, f, v, pan = 0) => { tone(t, f, .003, .02, 1.5, v, "sine", pan); tone(t, f * 2.01, .003, .01, .7, v * .3, "sine", pan); };
+  // each country has its note, on the way up
+  const N = [261.63, 329.63, 392, 440, 523.25, 587.33, 659.25]; VOICES.forEach(([id], i) => { bell(at("v-" + id) + .02, N[i], .13, (i % 2 ? 1 : -1) * .35); if (i) bell(at("v-" + id) + .02, N[i] / 2, .08); }); pad(0, 4.2, [130.81, 196, 246.94, 329.63], .050); pad(4.3, 4.6, [110, 164.81, 220, 261.63], .050); pad(at("all"), 1.3, [87.31, 130.81, 220, 329.63], .052); bell(at("all") + .05, 783.99, .11);
+  pad(at("eight") + 5.2, 4.2, [98, 146.83, 196, 246.94], .016); pad(at("wine"), 1.5, [110, 164.81, 220, 329.63], .026); bell(at("wine") + .15, 659.25, .05); pad(at("abc"), T.abc[1] - at("abc"), [87.31, 130.81, 174.61, 261.63], .020); pad(at("trip"), 1.5, [98, 146.83, 220, 293.66], .026); bell(at("trip") + .15, 587.33, .05);
+  s.up(at("pass")); s.up(at("pass") + .18); s.stop(at("pass") + 1.05); s.stop(at("pass") + 1.8); s.right(at("pass") + 3.95); pad(at("yes"), 1.6, [98, 146.83, 196, 293.66], .018);
+  // and forty-four lamps, one after another
+  const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5]; for (let i = 1; i < 44; i++) bell(at("wall") + .45 + i * .047, PENTA[(i * 5) % 8] * (i % 3 ? 1 : .5), .026 + .016 * (i % 4 === 0), ((i * 37) % 100) / 50 - 1); pad(at("wall") + .2, 3.4, [130.81, 196, 329.63, 493.88], .056); pad(at("wall") + 3.7, 3.2, [87.31, 174.61, 261.63, 392], .054); pad(at("wall") + 5.6, 1.6, [130.81, 196, 261.63, 392], .048); bell(at("wall") + 3.8, 1046.5, .085); bell(at("wall") + 4.35, 1318.5, .07);
+  const b = await ac.startRendering(), L = b.getChannelData(0), Rr = b.getChannelData(1), n = L.length, end = Math.floor(film.T * R); let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(Rr[i])); const g = .89 / peak, v = new DataView(new ArrayBuffer(44 + n * 4)), str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); str(0, "RIFF"); v.setUint32(4, 36 + n * 4, true); str(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, R, true); v.setUint32(28, R * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) { const fade = i > end - R * .8 ? Math.max(0, (end - i) / (R * .8)) : 1; v.setInt16(44 + i * 4, Math.max(-1, Math.min(1, L[i] * g * fade)) * 32767, true); v.setInt16(46 + i * 4, Math.max(-1, Math.min(1, Rr[i] * g * fade)) * 32767, true); } let s2 = ""; const u8 = new Uint8Array(v.buffer); for (let i = 0; i < u8.length; i += 32768) s2 += String.fromCharCode(...u8.subarray(i, i + 32768)); return btoa(s2);
+};
+</script>

@@ -20,8 +20,11 @@ function stand() {
     const json = (x: unknown, h: Record<string, string> = {}) => new Response(JSON.stringify(x), { status: 200, headers: { "content-type": "application/json", ...h } });
     if (url.host === "db.test") {
       if (method === "POST") { for (const r of JSON.parse(body) as Row[]) rows.set(`${r.lang}|${r.key}`, r); return new Response(null, { status: 201 }); }
-      const lang = url.searchParams.get("lang")!.replace("eq.", ""), only = url.searchParams.get("key")?.replace(/^in\.\(|\)$/g, "").split(",");
-      return json([...rows.values()].filter(r => r.lang === lang && (!only || only.includes(r.key))).map(({ key, text, model }) => ({ key, text, model })));
+      const lang = url.searchParams.get("lang")!.replace("eq.", ""), asks = url.searchParams.getAll("key").map(q => q.split(/\.(.*)/s)), most = Number(url.searchParams.get("limit") ?? 1000);
+      // as the database answers: the keys named, or those between two, in order when one is asked for
+      const fits = (k: string) => asks.every(([how, v]) => how === "in" ? v.slice(1, -1).split(",").includes(k) : how === "gt" ? k > v : how === "lt" ? k < v : false), found = [...rows.values()].filter(r => r.lang === lang && fits(r.key));
+      if (url.searchParams.get("order") === "key.asc") found.sort((a, b) => a.key < b.key ? -1 : 1);
+      return json(found.slice(0, most).map(({ key, text, model }) => ({ key, text, model })));
     }
     if (url.host === "api.anthropic.com") {
       const b = JSON.parse(body), system = JSON.stringify(b.system), user = typeof b.messages[0].content === "string" ? b.messages[0].content : b.messages[0].content.map((x: { text?: string }) => x.text ?? "").join(""), second = system.includes("native Japanese editor");

@@ -71,8 +71,11 @@
       const n = Math.round(t); put(day, fmt(n, true)); slide.style.setProperty("--p", t / LAST * 100 + "%"); if (document.activeElement !== slide || play) slide.value = n; slide.setAttribute("aria-valuetext", fmt(n, true));
       put(say, hant(told > performance.now() ? w.say[2] : need ? w.say[0] : t > 351 ? w.say[3] : w.say[1])); box.classList.toggle("ask", !!need);
     }
-    /** Every row is as tall as the tallest thing it will say in the year, and the line below the list as well, so nothing grows while the year runs and the page under it stays still. */
-    let tall = 0, foot = 0; const fit = () => {
+    /** Every row is as tall as the tallest thing it will say in the year, and the line below the list as well, so nothing grows while the year runs and the page under it stays still.
+     *  The four names over the columns are one size: as it is, or as large as the longest word lets them be in a column of 36 to 50 points ("Myndighet" lay on "På väggen").
+     *  A word goes over two lines where the one who wrote it put a soft hyphen (scripts/i18n-own). */
+    let tall = 0, foot = 0; const names = $$(".ldg-who b"), fit = () => {
+      for (const e of names) e.style.cssText = "width:min-content"; const over = Math.max(...names.map(e => e.offsetWidth / (e.parentNode.offsetWidth - .5))), px = parseFloat(getComputedStyle(names[0]).fontSize); for (const e of names) e.style.cssText = over > 1 ? `font-size:${Math.max(8, Math.floor(px / over * 10) / 10)}px` : "";
       const w = W(); let h = 0, f = 0; box.classList.remove("ask"); put(day, fmt(361, true));
       for (let k = 0; k < 5; k++) { for (const r of rows) { put(r.nx, hant(w.next[Math.min(k, 3)])); put(r.on, k < 3 ? "" : fmt(r.due, k - 3, k - 3)); } put(say, hant(w.say[k % 4])); for (const r of rows) h = Math.max(h, r.tx.offsetHeight); f = Math.max(f, say.offsetHeight); }
       draw(); if (h !== tall) box.style.setProperty("--tall", (tall = h) + "px"); if (f !== foot) box.style.setProperty("--foot", (foot = f) + "px");
@@ -99,7 +102,7 @@
     const tabs = $$("[data-st]"); tabs.forEach(b => b.addEventListener("click", () => { tabs.forEach(x => x.setAttribute("aria-pressed", String(x === b))); for (const r of rows) r.el.classList.toggle("dim", b.dataset.st !== "" && +b.dataset.st !== r.store); track("ledger_store", { n: b.dataset.st || "all" }); }));
     sight(box, on => { seen = on; if (on) go(); else { cancelAnimationFrame(frame); frame = 0; } });
     if (!RM.matches) set(true); else set(false);
-    draw(); return { words() { const w = W(); tabs.forEach(b => put(b, hant(b.dataset.st === "" ? w.all : w.s[+b.dataset.st]))); slide.setAttribute("aria-label", hant(w.year)); set(play); $$("[data-m]").forEach(e => put(e, new Date(Date.UTC(NOW, +e.dataset.m, 1)).toLocaleDateString(html.lang || "en", { month: "short", timeZone: "UTC" }))); draw(); }, at(n) { set(false); want = t = n; for (const r of rows) r.ok = n - r.due > AT.ask; draw(); }, where: () => rows.map(r => ({ ...where(r, t), ok: r.ok, due: r.due })), day: () => t, playing: () => play && seen };
+    draw(); return { words() { const w = W(); tabs.forEach(b => put(b, hant(b.dataset.st === "" ? w.all : w.s[+b.dataset.st]))); slide.setAttribute("aria-label", hant(w.year)); set(play); $$("[data-m]").forEach(e => put(e, new Date(Date.UTC(NOW, +e.dataset.m, 1)).toLocaleDateString(html.lang || "en", { month: "short", timeZone: "UTC" }))); draw(); requestAnimationFrame(fit); }, at(n) { set(false); want = t = n; for (const r of rows) r.ok = n - r.due > AT.ask; draw(); }, where: () => rows.map(r => ({ ...where(r, t), ok: r.ok, due: r.due })), day: () => t, playing: () => play && seen };
   }
 
   /* =============================================================== 2. a report you can hand over */
@@ -115,22 +118,22 @@ vec3 bend(vec2 p){ float q = dot(p, n) - l; vec3 o = vec3(p, 0.); if (q > 0. && 
 precision highp float; in vec2 a; uniform mat4 M; uniform vec2 s, o; out vec2 p; ${BEND}
 void main(){ p = a * s + o; vec3 b = bend(p); gl_Position = M * vec4(b.x, -b.y, b.z + z, 1.); }`;
   const FRAG = `#version 300 es
-precision highp float; precision highp int; in vec2 p; out vec4 c; uniform sampler2D t; uniform mediump sampler2D D; uniform vec2 s; uniform vec4 b1, b2; uniform float kind, busy, me, g1, g2, k, pan, part, fade; ${BEND}
+precision highp float; precision highp int; in vec2 p; out vec4 c; uniform sampler2D t; uniform mediump sampler2D D; uniform vec2 s; uniform vec4 b1, b2; uniform float kind, busy, me, g1, g2, k, pan, part, fade, foot; ${BEND}
 float box(vec2 q, vec2 h, float e){ vec2 d = abs(q) - h + e; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - e; }
 float e1(float x){ return tanh(1.2 * x); }
 /* the soft shadow of a flat thing b (left, top, right, bottom), h above the table, under a window up and to the left */
 float slab(vec4 b, float h, float f, vec2 d){ return .25 * (e1((p.x - b.x - d.x) / f) - e1((p.x - b.z - d.x) / f)) * (e1((p.y - b.y - d.y) / f) - e1((p.y - b.w - d.y) / f)); }
 void main(){
  if (kind > 2.5) { vec2 h = s * .5; float d = box(p - h + .012 * vec2(0., 1.), h, .016), a = 1. - smoothstep(-.0012, .0012, d); if (a < .01) discard; vec3 v = mix(vec3(.17, .135, .29), vec3(.33, .28, .48), smoothstep(-.006, -.001, d)); c = vec4(v, 1.) * a; return; }
- if (kind > 1.5) { float a = 1. - (1. - .30 * slab(b1, g1, .016 + .40 * g1, g1 * vec2(.35, .5))) * (1. - .24 / (1. + 2.2 * g1) * slab(b1, g1, .03 + .85 * g1, vec2(0., .02))) * (1. - .20 * busy * slab(b2, g2, .05 + .36 * g2, g2 * vec2(.35, .5))); a *= fade; c = vec4(vec3(.17, .12, .33) * a, a); return; }
+ if (kind > 1.5) { float a = 1. - (1. - .30 * slab(b1, g1, .016 + .40 * g1, g1 * vec2(.35, .5))) * (1. - .24 / (1. + 2.2 * g1) * slab(b1, g1, .03 + .85 * g1, vec2(0., .02))) * (1. - .20 * busy * slab(b2, g2, .05 + .36 * g2, g2 * vec2(.35, .5))); a *= fade * smoothstep(0., foot, gl_FragCoord.y); c = vec4(vec3(.17, .12, .33) * a, a); return; }
  if (kind > .5) { vec2 h = s * .5; float d = box(p - h, h, .05), a = 1. - smoothstep(-.0012, .0012, d); if (a < .01) discard; vec3 v = mix(vec3(.10, .10, .115), vec3(.30, .30, .33), k); float in_ = box(p - h, h - .03, .024);
   if (k < .001) { vec2 u = (p - .03) / (s - .06); vec3 x = texture(t, vec2(pan + u.x * part, u.y)).rgb; v = mix(x, v, smoothstep(-.0012, .0012, in_)); v += .05 * smoothstep(.0, .5, u.x - u.y * .55 - .62); } c = vec4(v, 1.) * a; return; }
  // the holes the wire goes through
  float i = clamp(floor((p.y - YR) / PR + .5), 0., NR - 1.); vec2 h = vec2(p.x - .026, p.y - YR - i * PR); float hole = box(h, vec2(.0105, .0145), .003); if (hole < 0.) discard;
  vec3 x = texture(t, p / vec2(1., H)).rgb, v = x; float q = dot(p, n) - l, g = w > 0. ? clamp(q / r, 0., w) : 0., A = cos(th), B = sin(th); vec3 m = vec3(-sin(g) * n, cos(g)); m = vec3(m.x * A - m.z * B, m.y, m.x * B + m.z * A);
  bool front = gl_FrontFacing; float sky = 1., key = 1.; if (!front) { m = -m; v = mix(vec3(.985, .98, .972), x, .06); }
- if (busy > .5) { vec2 T = me > .5 ? vec2(cos(th + g), sin(th + g)) : vec2(-1., 0.), e = texture(D, vec2((clamp(p.x, 0., 1.) * ${NX - 1}. + .5) / ${NX}., (clamp(p.y / H, 0., 1.) * ${NQ - 1}. + .5 + ${NQ}. * me) / ${2 * NQ}.)).xy;
-  if (front) { sky = .5 + .5 * e.x; key = mix(1., smoothstep(-.24, .34, e.x - dot(L.xz, T) / .9045), smoothstep(0., .5 * e.y + .04, p.y)); } else sky = mix(1., .72, clamp(-2.4 * bend(p).z, 0., 1.)); }
+ if (busy > 0.) { vec2 T = me > .5 ? vec2(cos(th + g), sin(th + g)) : vec2(-1., 0.), e = texture(D, vec2((clamp(p.x, 0., 1.) * ${NX - 1}. + .5) / ${NX}., (clamp(p.y / H, 0., 1.) * ${NQ - 1}. + .5 + ${NQ}. * me) / ${2 * NQ}.)).xy;
+  if (front) { sky = .5 + .5 * e.x; key = mix(1., smoothstep(-.24, .34, e.x - dot(L.xz, T) / .9045), smoothstep(0., .5 * e.y + .04, p.y)); } else sky = mix(1., .72, clamp(-2.4 * bend(p).z, 0., 1.)); sky = mix(1., sky, busy); key = mix(1., key, busy); }
  float d = dot(m, L) / .8537, E = .46 * max(d, 0.) * key + .54 * pow(sky, .75) * (.66 + .34 * m.z) + .27 * (1. - sky) + .16 * max(-d, 0.);
  v *= E * mix(vec3(.95, .90, 1.06), vec3(1.), clamp(E * 1.05, 0., 1.));
  vec2 f = min(p, vec2(1., H) - p); v *= mix(.80, 1., smoothstep(0., .0035, min(f.x, f.y))); v *= 1. - .30 * exp(-hole * hole / 1.6e-5);
@@ -167,7 +170,7 @@ precision highp float; in vec3 m; out vec4 c; const vec3 L = vec3(-.2988, -.4268
       const sh = (k, s) => { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
       const link = (v, f, ...names) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(p, 0, "a"); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const U = { p }; for (const n of names) U[n] = gl.getUniformLocation(p, n); return U; };
       const mesh = (nx, ny) => { const v = [], f = [], o = { a: gl.createVertexArray() }; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) v.push(i / nx, j / ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const e = j * (nx + 1) + i; f.push(e, e + nx + 1, e + 1, e + 1, e + nx + 1, e + nx + 2); } gl.bindVertexArray(o.a); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(f), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); o.n = f.length; return o; };
-      const U = link(VERT, FRAG, "M", "s", "o", "n", "l", "r", "w", "th", "z", "t", "D", "b1", "b2", "kind", "busy", "me", "g1", "g2", "k", "pan", "part", "fade"), I = link(WVERT, WFRAG, "M"), paper = mesh(84, 108), wire = mesh(30, 8);
+      const U = link(VERT, FRAG, "M", "s", "o", "n", "l", "r", "w", "th", "z", "t", "D", "b1", "b2", "kind", "busy", "me", "g1", "g2", "k", "pan", "part", "fade", "foot"), I = link(WVERT, WFRAG, "M"), paper = mesh(84, 108), wire = mesh(30, 8);
       const D = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, D); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, NX, NQ * 2, 0, gl.RG, gl.FLOAT, null); gl.activeTexture(gl.TEXTURE0); gl.useProgram(U.p); gl.uniform1i(U.D, 1);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
       R = { U, I, paper, wire, D, dark: new Float32Array(NX * NQ * 4), tex: {}, an: gl.getExtension("EXT_texture_filter_anisotropic") }; return true;
@@ -186,7 +189,7 @@ precision highp float; in vec3 m; out vec4 c; const vec3 L = vec3(-.2988, -.4268
     const pose = (d, t) => { let x = 0, y = 0, z = 0, a = d.kind.sheet ? -.05 : -.062, f = 1; if (d.in) { const k = clamp((t - d.in.t) / 780), e = 1 - Math.pow(1 - k, 3.4); x = (1 - e) * -2.9 * d.in.side; a += (1 - e) * .42 * d.in.side; y = (1 - e) * -.25; z = Math.sin(k * Math.PI) * .10; } if (d.out) { const k = clamp((t - d.out.t) / 620), e = k * k * (2.2 - 1.2 * k); x = e * 3.1 * d.out.side; a -= e * .38 * d.out.side; y = e * .32; z = Math.sin(Math.min(1, k * 1.2) * Math.PI) * .22; f = 1 - k * .5; } return { x, y, z, a, f }; };
     const model = (d, t, down) => { const p = pose(d, t), s = scale(d.kind.sheet), up = down ? 0 : lifted(d); return { p, s, up, M: mul(mul(mul(mul(mul(rx(-.40 + lean[1]), ry(lean[0])), move(p.x + up * .06, p.y - up * .05, p.z + up * .12 * s)), ry(up * .09)), rz(p.a)), new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1])) }; };
     const FLAT = { n: [1, 0], l: 9, r: .1, w: 0, th: 0 };
-    function quad(M, o) { const U = R.U, b = o.b || FLAT; gl.uniformMatrix4fv(U.M, false, M); gl.uniform2fv(U.s, o.s); gl.uniform2fv(U.o, o.o || [0, 0]); gl.uniform2fv(U.n, b.n); gl.uniform1f(U.l, b.l); gl.uniform1f(U.r, b.r); gl.uniform1f(U.w, b.w); gl.uniform1f(U.th, b.th); gl.uniform1f(U.z, o.z || 0); gl.uniform1f(U.k, o.k || 0); gl.uniform1f(U.kind, o.kind || 0); gl.uniform1f(U.me, o.b ? 1 : 0); gl.uniform1f(U.busy, o.busy ? 1 : 0); gl.uniform1f(U.pan, o.pan || 0); gl.uniform1f(U.part, o.part || 1); gl.uniform1f(U.fade, o.fade ?? 1); if (o.b1) { gl.uniform4fv(U.b1, o.b1); gl.uniform1f(U.g1, o.g1); gl.uniform4fv(U.b2, o.b2 || [0, 0, 0, 0]); gl.uniform1f(U.g2, o.g2 || .1); } if (o.t) gl.bindTexture(gl.TEXTURE_2D, o.t); gl.drawElements(gl.TRIANGLES, R.paper.n, gl.UNSIGNED_SHORT, 0); }
+    function quad(M, o) { const U = R.U, b = o.b || FLAT; gl.uniformMatrix4fv(U.M, false, M); gl.uniform2fv(U.s, o.s); gl.uniform2fv(U.o, o.o || [0, 0]); gl.uniform2fv(U.n, b.n); gl.uniform1f(U.l, b.l); gl.uniform1f(U.r, b.r); gl.uniform1f(U.w, b.w); gl.uniform1f(U.th, b.th); gl.uniform1f(U.z, o.z || 0); gl.uniform1f(U.k, o.k || 0); gl.uniform1f(U.kind, o.kind || 0); gl.uniform1f(U.me, o.b ? 1 : 0); gl.uniform1f(U.busy, +(o.busy || 0)); gl.uniform1f(U.pan, o.pan || 0); gl.uniform1f(U.part, o.part || 1); gl.uniform1f(U.fade, o.fade ?? 1); if (o.b1) { gl.uniform4fv(U.b1, o.b1); gl.uniform1f(U.g1, o.g1); gl.uniform4fv(U.b2, o.b2 || [0, 0, 0, 0]); gl.uniform1f(U.g2, o.g2 || .1); } if (o.t) gl.bindTexture(gl.TEXTURE_2D, o.t); gl.drawElements(gl.TRIANGLES, R.paper.n, gl.UNSIGNED_SHORT, 0); }
     /** What the turning page takes away of the sky, over the pages that lie flat (the first half of the map) and over itself (the second): from each place, how high the page beyond it stands, as the cosine of that
      *  angle, and how far off. In the plane across the wire, which is where paper on a wire turns. Gives back how far it reaches left and right, and its height in the middle. */
     function shade(b, zt) {
@@ -199,14 +202,16 @@ precision highp float; in vec3 m; out vec4 c; const vec3 L = vec3(-.2988, -.4268
     }
     function lay(d, t, V) {
       const { M: m, p, s, up } = model(d, t), S = d.kind.sheet ? [1.5, 1.5 * 646 / 960 + .02] : [1, H], C = mul(V, mul(m, move(-S[0] / 2, S[1] / 2, 0))), g1 = .06 + .32 * up + p.z / s, n = d.kind.n, T = d.turn; gl.useProgram(R.U.p); gl.bindVertexArray(R.paper.a);
-      const ground = more => { gl.depthMask(false); quad(C, { s: [S[0] + 1.6, S[1] + 1.5], o: [-.8, -.7], kind: 2, z: -g1, fade: p.f, b1: d.kind.sheet ? [0, 0, S[0], S[1]] : [-.03, -.012, 1.014, H + .012], g1, ...more }); gl.depthMask(true); };
+      // the drawing ends 60px under the table, behind the choices, and the shadow is gone before it does: it stopped there in a line across their names while a page turned (2026-12-27)
+      const ground = more => { gl.depthMask(false); gl.uniform1f(R.U.foot, 76 * cv.height / size[1]); quad(C, { s: [S[0] + 1.6, S[1] + 1.5], o: [-.8, -.7], kind: 2, z: -g1, fade: p.f, b1: d.kind.sheet ? [0, 0, S[0], S[1]] : [-.03, -.012, 1.014, H + .012], g1, ...more }); gl.depthMask(true); };
       if (d.kind.sheet) { ground(); const x = load(src(d.k, 0)), part = x.ok ? S[0] / S[1] * x.h / x.w * .985 : .3; d.part = part; for (let i = 7; i > 0; i--) quad(C, { s: S, kind: 1, k: i === 7 ? .15 : .55 + i * .05, z: -.006 * i }); quad(C, { s: S, kind: 1, t: x.t, pan: d.pan * (1 - part), part }); return; }
-      const b = T ? path(T.k) : null, up_ = T ? T.i : d.cur, thick = .0045 * n + .004, zt = b ? .0008 - (thick + .012) * step(3.4, 5.6, b.th) : 0; let b2 = null, g2 = .1;
+      // a turn starts from the report as it lies and ends in it: the page's own shadow comes and goes with its height, the pages under it move up into its place while it is in the air, and it ends close against the back of the cover
+      const b = T ? path(T.k) : null, up_ = T ? T.i : d.cur, thick = .0045 * n + .004, on = b ? step(0, .05, T.k) : 0, high = b ? step(0, .2, T.k) * (1 - step(.82, 1, T.k)) : 0, rise = b ? .0045 * step(.5, .85, T.k) : 0, zt = b ? .0008 * step(0, .06, T.k) - (thick + .0028 + .010 * (1 - step(.9, 1, T.k))) * step(3.4, 5.6, b.th) : 0; let b2 = null, g2 = .1;
       if (b) { const z0 = shade(b, zt); b2 = [z0[0], 0, z0[1], H]; g2 = Math.max(.02, g1 + z0[2]); }
-      ground(b ? { busy: 1, b2, g2 } : {}); quad(C, { s: [1.014, H + .024], o: [0, -.012], kind: 3, z: -thick });
+      ground(b ? { busy: high, b2, g2 } : {}); quad(C, { s: [1.014, H + .024], o: [0, -.012], kind: 3, z: -thick });
       // the pages already turned lie behind the cover; the others lie flat on it, the lowest first, and the one in the hand comes last
-      for (let i = n - 1; i >= up_ + (T ? 1 : 0); i--) { const o = i - up_; quad(C, { s: S, o: [0, 0], t: load(src(d.k, i)).t, z: -.0045 * o, busy: !!b }); }
-      if (b) quad(C, { s: S, t: load(src(d.k, T.i)).t, b, z: zt, busy: 1 });
+      for (let i = n - 1; i >= up_ + (T ? 1 : 0); i--) { const o = i - up_; quad(C, { s: S, o: [0, 0], t: load(src(d.k, i)).t, z: -.0045 * o + rise, busy: on }); }
+      if (b) quad(C, { s: S, t: load(src(d.k, T.i)).t, b, z: zt, busy: on });
       gl.useProgram(R.I.p); gl.bindVertexArray(R.wire.a); gl.uniformMatrix4fv(R.I.M, false, C); gl.drawElementsInstanced(gl.TRIANGLES, R.wire.n, gl.UNSIGNED_SHORT, 0, NR * 2);
     }
     function paint(t) {
