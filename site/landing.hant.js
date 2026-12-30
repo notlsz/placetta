@@ -497,6 +497,7 @@ function applyStatic(){
   if (root.lang !== tag) root.lang = tag;
   document.querySelectorAll("[data-i18n]").forEach(el => { const v = t(el.dataset.i18n); if (el.innerHTML !== v) el.innerHTML = v; });
   applyPh();
+  document.querySelectorAll("[data-i18n-alt]").forEach(el => { const v = t(el.dataset.i18nAlt); if (el.alt !== v) el.alt = v; });
   document.querySelectorAll("[data-i18n-aria]").forEach(el => { const v = t(el.dataset.i18nAria); if (el.getAttribute("aria-label") !== v) el.setAttribute("aria-label", v); });
   document.querySelectorAll(".lgt [data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   const lCur = document.getElementById("lCur"); if (lCur) lCur.textContent = lang === "zh" ? "中文" : "EN";
@@ -528,6 +529,12 @@ const BOOK_URL = { en: "", zh: "" };
 const BOOK_MAIL = { en: "mailto:support@placetta.com?subject=Placetta%20demo", zh: "mailto:support@placetta.com?subject=%E5%BF%AB%E5%93%89%E6%BC%94%E7%A4%BA%EF%BC%88%E4%B8%AD%E6%96%87%EF%BC%89" };
 function applyBook(){ const u = BOOK_URL[lang] || BOOK_URL.en || BOOK_MAIL[lang] || BOOK_MAIL.en, web = /^https:\/\//.test(u);
   document.querySelectorAll("a[data-book]").forEach(a => { a.href = u; if (web) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); } }); }
+/* until there is a booking link, every "Book a call" opens the sheet that asks for a day and an address (site/call.js, 2026-12-30);
+   with the script gone or a key held, the link is still the email it was */
+let bookGot = null;
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[data-book]"); if (!a || /^https:/.test(a.getAttribute("href") || "") || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault();
+  const box = document.getElementById("st-hero"), what = box ? box.value.trim() : "", go = () => { if (window.placettaCall) window.placettaCall.open({what, from: a.dataset.track || ""}); else location.href = a.href; };
+  if (window.placettaCall) { go(); return; } bookGot = bookGot || new Promise(ok => { const s = document.createElement("script"); s.src = "/call.js"; s.onload = s.onerror = () => ok(); document.head.append(s); }); bookGot.then(go); });
 function applyAll(){ if (typeof mnReady === "function") mnReady(); applyStatic(); if (typeof sgPaint === "function") sgPaint(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderCl === "function") renderCl(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
 function setLang(l){ if (l === lang) return; if (ONZH && l === "en") { try { localStorage.setItem("placetta-lang", "en"); } catch(e){} location.href = "/" + location.search + location.hash; return; } if (location.pathname === "/" && l === "zh") { let s = "hans"; try { localStorage.setItem("placetta-lang", "zh"); s = localStorage.getItem("placetta-zh-script"); } catch(e){} track("language_switch", {to: l}); location.href = (s === "hant" ? "/zh-hant" : "/zh") + location.search + location.hash; return; } lang = l; try { localStorage.setItem("placetta-lang", l); } catch(e){} track("language_switch", {to: l}); applyAll(); if (typeof renderMap === "function") renderMap(); if (!document.getElementById("modal").hidden) renderStep(); if (typeof updateResume === "function") updateResume(); }
 document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); const m = document.getElementById("lMenu"), lb = document.getElementById("lBtn"); if (m) m.hidden = true; if (lb) lb.setAttribute("aria-expanded","false"); }));
@@ -882,7 +889,7 @@ function onScroll(){
     ticking = false;
     const top = document.getElementById("top"), hero = top ? top.getBoundingClientRect() : {bottom: 0};   // /more.html has no hero: the light header
     const hdr = document.getElementById("hdr"), night = document.getElementById("someday"), dark = night ? night.getBoundingClientRect().bottom : hero.bottom;   // the stage under the first screen goes on in its dark
-    hdr.classList.toggle("light", dark < 70 || !!(top && top.classList.contains("hl10")));
+    hdr.classList.toggle("light", dark < 70 || !!(top && top.matches(".hl10,.ys")));   // the wall has the menu on a bar of the page's own ground
     hdr.classList.toggle("past", scrollY > 24);   // off the top of a photo hero, the menu needs its own ground: the hero's words pass under it
   });
 }
@@ -900,7 +907,7 @@ const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.
 if (io && !RM) document.querySelectorAll(".rv").forEach(el => { if (el.getBoundingClientRect().top > innerHeight) io.observe(el); });
 // the finished plan is the still frame; the first time it scrolls into view (motion allowed) it plays from the typed line
 // land10c: on the landing the sample plan rises out of the hero, so the question types itself as soon as its top strip shows
-const V_START = document.querySelector("#top.sg") ? .08 : .3;
+const V_START = document.querySelector("#top.ys") ? .22 : .3;
 new IntersectionObserver(es => es.forEach(e => { vVisible = e.isIntersecting; if (vVisible && !vSeen.v && e.intersectionRatio >= V_START){ vSeen.v = true; if (vMode === "wait"){ vt = 0; vMode = "scroll"; vScrollTarget(); paintApp(); } } if (vVisible && vMode === "scroll") vScrollTarget(); vWake(); }), {threshold: [0, V_START]}).observe(document.getElementById("spCard"));
 
 /* ============ sample-plan links ============ */
@@ -1198,7 +1205,7 @@ const planDrawn = line => "/app/?line=" + encodeURIComponent(line.slice(0, 140))
     goes to the team through the steps, as it always has. */
 function startPlan(v, src, inp){
   track("starter_submit", {source: src, has_market: !!v});
-  const sign = src === "hero" ? sgName() : "", classic = () => { openForm(src, v); if (inp) inp.value = ""; }, kindOn = W => (sign ? W.read(sign).kind : "");
+  const sign = src === "hero" || src === "final" ? sgName() : "", classic = () => { openForm(src, v); if (inp) inp.value = ""; }, kindOn = W => (sign ? W.read(sign).kind : "");
   // nothing in the box: the plan's page asks for the rest with a tap, and has the name (and the kind, when the name says it)
   if (!v) { if (!sign) { location.href = planAt(src); return; } whLoad().then(W => { location.href = planAt(src, W && kindOn(W), "", sign); }); return; }
   whLoad().then(W => { if (!W) { location.href = planDrawn(v); return; } const r = W.read(v), c = whCity(r), k = r.kind || (r.named ? "" : kindOn(W)), kd = k ? mnIdx.kinds.findIndex(x => x[0] === k) : -1, name = sign || r.name;
@@ -1321,17 +1328,21 @@ const hRM = matchMedia("(prefers-reduced-motion: reduce)");
 const hPlay = () => { if (!hRM.matches) hVid.play().catch(() => {}); };
 if (hRM.matches) { hVid.autoplay = false; hVid.removeAttribute("autoplay"); hVid.pause(); }
 hRM.addEventListener("change", () => { if (hRM.matches) hVid.pause(); else hPlay(); });
-new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) hPlay(); else hVid.pause(); })).observe(document.getElementById("top"));
-function startScene(){ hPlay(); }
+// (its place is the end of the page since 2026-12-30: it is fetched when somebody is near, and its lights come on as they arrive)
+const hNight = document.getElementById("night") || document.getElementById("top");
+new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) hPlay(); else hVid.pause(); }), {rootMargin: "300px 0px"}).observe(hNight);
+new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); hNight.classList.add("in"); } }, {threshold: .35}).observe(hNight);
+const hNear = () => { if (!hNight) return false; const r = hNight.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight + 300; };
+function startScene(){ if (hNear()) hPlay(); }
 // until it plays the page shows its first frame. A phone's film is a window of the laptop's, laid where it was cut from
 // (site/landing.css): one of another shape than its place, an older film out of a browser's store, is never shown, and a phone
 // turned on its side asks for the other one
 hVid.muted = true; hVid.defaultMuted = true;
 hVid.addEventListener("playing", () => hVid.classList.toggle("on", Math.abs(hVid.videoWidth / hVid.videoHeight - hVid.clientWidth / hVid.clientHeight) < .03));
-matchMedia("(max-width:767px)").addEventListener("change", () => { hVid.classList.remove("on"); hVid.load(); hPlay(); });
+matchMedia("(max-width:767px)").addEventListener("change", () => { hVid.classList.remove("on"); hVid.load(); if (hNear()) hPlay(); });
 // if the phone refused to autoplay (iOS low-power mode), start the footage on the first touch or scroll
 /* the hero film plays on its own on every phone: muted and inline, started as soon as it can play, and again on the first touch where a phone blocks autoplay (Low Power Mode) */
-(() => { const kick = () => { const top = document.getElementById("top"); if (!top) return; const r = top.getBoundingClientRect(); if (hVid.paused && r.bottom > 0) hPlay(); }; ["loadedmetadata", "canplay"].forEach(ev => hVid.addEventListener(ev, kick)); ["touchstart", "touchend", "pointerdown", "click", "scroll", "visibilitychange", "pageshow"].forEach(ev => addEventListener(ev, kick, {passive: true})); kick(); })();
+(() => { const kick = () => { if (hVid.paused && hNear()) hPlay(); }; ["loadedmetadata", "canplay"].forEach(ev => hVid.addEventListener(ev, kick)); ["touchstart", "touchend", "pointerdown", "click", "scroll", "visibilitychange", "pageshow"].forEach(ev => addEventListener(ev, kick, {passive: true})); kick(); })();
 
 const FLOWS = {"lanes": [], "hubs": [], "ports": [], "notes": []};   // filled from /data/more.json on the page that shows it (moreData)
 // containers ride each lane on a loop; Pacific lanes leave the right edge and come back on the left, as on any Atlantic-centred map
@@ -2662,11 +2673,11 @@ Object.assign(T.zh, { "hero.subm": "<span class=\"keep\">專為港澳品牌出�
    from its own page. Every word of theirs is what that page sells: src/visas/sell.ts (the lowest tier) and
    scripts/seo/fda.mjs, held by npm run test:seo. When the FDA's last renewal order is taken its door turns by itself into
    the registration's, for whoever missed the date (/fda-registration). */
-Object.assign(T.en, {"foot.sd": "Open a friend's shop", "foot.why": "Why Placetta", "foot.onto": "The Permission Ontology", "foot.door": "When an inspector walks in", "foot.insp": "You're the inspector", "dh.i": "Or be the inspector for a minute", "dh.h": "The inspector is here.<br>You're not.", "dh.p": "Put this sign by the register. Whoever's on shift scans it. Their phone tells them what to do, says it in English for them, and calls you.", "dh.a": "Make my sign", "dh.t": "Tap it. The phone works.", "dh.ph": "A working phone: what your staff see when they scan the sign", "sg.you": "Your brand", "hero.h1": "open in every city you dream of.", "sg.in": "open in {c}.", "sg.hint": "Write your brand on the sign", "sg.send": "Send this to your partner", "sg.sent": "Link copied", "sg.logo": "Add your logo", "sg.letters": "Use letters instead", "sg.save": "Save the picture", "sg.saved": "Saved", "sg.nologo": "We couldn't find a logo in that file. Try a PNG.", "sg.hold": "Press and hold the picture to save it.", "sg.shut": "Close",
+Object.assign(T.en, {"ys.m1": "Nobody tells their grandchildren about a permit.", "ys.m2": "They tell them about the night the lights came on.", "ys.m3": "We do the permit. You get the night.", "ys.s1": "You can smell a yes.", "ys.s1p": "The first tray, before the street is awake.", "ys.s1n": "It took a health permit, an employer registration and workers' comp.", "ys.s2": "You can hear it down the block.", "ys.s2p": "Your friends on a wet sidewalk, louder than a stadium.", "ys.s2n": "It took a business license, a seller's permit, a health permit and a sign permit.", "ys.s3": "You can taste it.", "ys.s3p": "The first glass you pour after they let you back in.", "ys.s3n": "It took a health reinspection, a fire clearance and a renewed liquor license.", "ys.s4": "You can feel it.", "ys.s4p": "A high five at midnight, so hard it stings.", "ys.s4n": "It took a utility commission certificate, a federal right-of-way and an environmental review.", "ys.s5": "You can see it for miles.", "ys.s5p": "Three hundred red lights, blinking on all at once.", "ys.s5n": "It took FAA tower clearances, a state siting permit and a grid interconnection.", "ys.hear": "Hear it", "ys.five": "High five", "ys.5h": "One yes, or five thousand.", "ys.5p": "Every store, every license and every renewal on one list. She files, you approve. With 10 or more stores, every new license is included.", "ys.5l": "stores open", "ys.5a": "A wall of small forms. Each one turns over as a store opens, and together they become a photograph of a factory crew waving their caps", "ys.h": "Behind every form, somebody is waiting for a yes.", "ys.yes": "Yes.", "ys.you":"Your brand, open in every city you dream of.", "ys.a.film":"A small shop at night with its sign lit and a guest at the window", "ys.a.harvest":"A girl on her father's shoulders holds up ears of corn in front of a combine at dusk, her mother laughing beside them", "ys.a.night":"A couple walks out of their new tea house on its first night, friends on both sides clapping and filming", "ys.a.family":"A mother blows a kiss from a car window beside her son, their lit shop behind them", "ys.a.line":"Workers wave their caps as the first truck comes down a new assembly line", "ys.a.bakers":"Three bakers laugh over the first steaming trays of bread", "ys.a.miner":"A miner covers his face with both hands while his crew smiles around him", "ys.a.solar":"An engineer in a white hard hat dances in front of solar panels at night while two of her crew film her", "ys.a.drones":"Seven people around a laptop on a truck's tailgate cheer in the desert at night, small lights in formation above them", "ys.a.servers":"People in rain jackets laugh under umbrellas beside a wall of lit servers", "ys.a.license":"A woman laughs into her hand at a restaurant table with wine and a cake with one candle, as a man shows her the framed license", "ys.a.hands":"Two engineers in hard hats slap hands in front of a lit substation at night", "ys.a.wind":"Three muddy wind technicians cheer on a truck's tailgate, a row of red turbine lights on the dark horizon behind them", "ys.call": "Book a call", "ys.callp": "With a person", "foot.sd": "Open a friend's shop", "foot.why": "Why Placetta", "foot.onto": "The Permission Ontology", "foot.door": "When an inspector walks in", "foot.insp": "You're the inspector", "dh.i": "Or be the inspector for a minute", "dh.h": "The inspector is here.<br>You're not.", "dh.p": "Put this sign by the register. Whoever's on shift scans it. Their phone tells them what to do, says it in English for them, and calls you.", "dh.a": "Make my sign", "dh.t": "Tap it. The phone works.", "dh.ph": "A working phone: what your staff see when they scan the sign", "sg.you": "Your brand", "hero.h1": "open in every city you dream of.", "sg.in": "open in {c}.", "sg.hint": "Write your brand on the sign", "sg.send": "Send this to your partner", "sg.sent": "Link copied", "sg.logo": "Add your logo", "sg.letters": "Use letters instead", "sg.save": "Save the picture", "sg.saved": "Saved", "sg.nologo": "We couldn't find a logo in that file. Try a PNG.", "sg.hold": "Press and hold the picture to save it.", "sg.shut": "Close",
   "hero.how": "Odelia files each license, and you pay when it's approved.", "sg.n": "{what} takes {n} filings with {k} agencies there.", "sg.go": "See every license {what} needs there, free.", "sg.goit": "See every license it takes there, free.", "sg.ask": "Add what you're opening to see every license it takes.", "sg.city": "Add the city to see every license it takes.", "dr.see": "See my licenses", "dr.note.store": "Free list, no card. Then from $149 a store a month.",
   "dr.visa": "Get a visa", "dr.visap": "From $29", "dr.fda": "FDA renewal", "dr.fdue": "$99, by Dec 31", "dr.days": "$99, {n} days left", "dr.day": "$99, 1 day left", "dr.last": "$99, last day", "dr.reg": "FDA registration", "dr.regp": "$149",
   "pap.n": "Example: <b>{f}</b>, filled in by Odelia", "pap.one": "<b>{f}</b>, 1 of your {n} filings", "pap.yours": "<b>{f}</b>, with your store on it", "pap.light": "Light: examples", "pap.sign": "You sign here", "pap.name": "Your store's name", "pap.alt": "{f}, filled in by Odelia for a made-up tea house"});
-Object.assign(T.zh, {"foot.sd": "替朋友開一家店", "foot.why": "為什麼是快哉", "foot.onto": "准入本體", "foot.door": "檢查員來了怎麼辦", "foot.insp": "你是檢查員", "dh.i": "也可以當一分鐘檢查員", "dh.h": "檢查員來了，<br>您卻不在店裡。", "dh.p": "把這張標牌貼在收銀臺旁。誰當班，誰掃一掃：手機會一步步告訴他怎麼做，替他說英文，再打給您。", "dh.a": "製作我的標牌", "dh.t": "點點看，這部手機能用。", "dh.ph": "一部可以操作的手機：員工掃碼後看到的畫面", "sg.you": "您的品牌", "hero.h1": "開到您想去的每一座城市。", "sg.in": "開到{c}。", "sg.hint": "在招牌上寫下您的品牌", "sg.send": "發給合夥人看看", "sg.sent": "鏈接已複製", "sg.logo": "放上您的標誌", "sg.letters": "改用文字", "sg.save": "保存圖片", "sg.saved": "已保存", "sg.nologo": "沒能從這個文件裡認出標誌，換一張 PNG 試試。", "sg.hold": "長按圖片即可保存。", "sg.shut": "關閉",
+Object.assign(T.zh, {"ys.m1": "沒有人會跟孫輩講起一張許可證。", "ys.m2": "他們講的，是燈亮起來的那個晚上。", "ys.m3": "許可證我們來辦，那個晚上歸您。", "ys.s1": "一聲“批了”，聞得到。", "ys.s1p": "整條街還沒醒，第一盤面包已經出爐。", "ys.s1n": "為了它，辦了衛生許可、僱主登記和工傷保險。", "ys.s2": "半條街外，都聽得到。", "ys.s2p": "雨後的人行道上，朋友們的掌聲比球場還響。", "ys.s2n": "為了它，辦了營業執照、銷售許可、衛生許可和招牌許可。", "ys.s3": "嘗得到。", "ys.s3p": "重新開門以後，您倒的第一杯酒。", "ys.s3n": "為了它，辦了衛生複檢、消防許可和續期的酒類執照。", "ys.s4": "摸得到。", "ys.s4p": "午夜的一次擊掌，響得手心發麻。", "ys.s4n": "為了它，辦了公用事業委員會許可、聯邦路權和環境審查。", "ys.s5": "幾英里外，都看得到。", "ys.s5p": "三百盞紅燈，同一刻亮起。", "ys.s5n": "為了它，辦了 FAA 高塔許可、州選址許可和電網併網。", "ys.hear": "聽一聽", "ys.five": "擊個掌", "ys.5h": "一句“批了”，或者五千句。", "ys.5p": "每家門店、每項執照、每次續期，都在一張清單上。她來提交，您來批准。門店滿 10 家，新執照全部包含在內。", "ys.5l": "家門店開業", "ys.5a": "一面由小表格拼成的牆：每開一家店，就翻過一張，最後合成一張照片，工廠裡的工人們揮著帽子", "ys.h": "<span class=\"keep\">每張表格背後，</span><span class=\"keep\">都有人在等一句<span class=\"keep\">“批了”。</span></span>", "ys.yes": "批了。", "ys.you":"您的品牌，開到您想去的每一座城市。", "ys.a.film":"夜裡的一家小店，招牌亮著，窗邊坐著一位客人", "ys.a.harvest":"黃昏時分，女孩騎在父親肩上，在收割機前舉起玉米，母親在一旁大笑", "ys.a.night":"一對夫妻在開業第一晚走出自己的新茶館，兩旁的朋友又鼓掌又拍照", "ys.a.family":"母親在車窗邊送出一個飛吻，兒子在她身旁，身後是他們亮著燈的店", "ys.a.line":"第一輛車駛下新生產線，工人們揮舞著帽子", "ys.a.bakers":"三位麵包師圍著第一盤冒著熱氣的麵包大笑", "ys.a.miner":"一名礦工雙手捂著臉，身邊的工友都在笑", "ys.a.solar":"戴白色安全帽的工程師夜裡在太陽能板前跳舞，兩名同事在拍她", "ys.a.drones":"沙漠的夜裡，七個人圍著皮卡尾板上的電腦歡呼，頭頂是排成隊形的點點燈光", "ys.a.servers":"人們穿著雨衣、撐著傘，在一排亮著燈的服務器旁大笑", "ys.a.license":"餐桌上有酒和插著一支蠟燭的蛋糕，女人捂著嘴笑，男人給她看裝了框的執照", "ys.a.hands":"夜裡，兩名戴安全帽的工程師在亮著燈的變電站前擊掌", "ys.a.wind":"三名滿身泥點的風機技師坐在皮卡尾板上歡呼，身後漆黑的地平線上是一排紅色的風機燈", "ys.call": "預約通話", "ys.callp": "真人接聽", "foot.sd": "替朋友開一家店", "foot.why": "為什麼是快哉", "foot.onto": "准入本體", "foot.door": "檢查員來了怎麼辦", "foot.insp": "你是檢查員", "dh.i": "也可以當一分鐘檢查員", "dh.h": "檢查員來了，<br>您卻不在店裡。", "dh.p": "把這張標牌貼在收銀臺旁。誰當班，誰掃一掃：手機會一步步告訴他怎麼做，替他說英文，再打給您。", "dh.a": "製作我的標牌", "dh.t": "點點看，這部手機能用。", "dh.ph": "一部可以操作的手機：員工掃碼後看到的畫面", "sg.you": "您的品牌", "hero.h1": "開到您想去的每一座城市。", "sg.in": "開到{c}。", "sg.hint": "在招牌上寫下您的品牌", "sg.send": "發給合夥人看看", "sg.sent": "鏈接已複製", "sg.logo": "放上您的標誌", "sg.letters": "改用文字", "sg.save": "保存圖片", "sg.saved": "已保存", "sg.nologo": "沒能從這個文件裡認出標誌，換一張 PNG 試試。", "sg.hold": "長按圖片即可保存。", "sg.shut": "關閉",
   "hero.how": "<span class=\"keep\">每一項執照都由 Odelia 辦理，</span><span class=\"keep\">獲批後才收取該項費用。</span>", "sg.n": "<span class=\"keep\">在當地開{what}，</span><span class=\"keep\">需向 {k} 個機構辦理 {n} 項申請。</span>", "sg.go": "<span class=\"keep\">在當地經營{what}需要哪些執照，</span><span class=\"keep\">點一下就能看到，免費。</span>", "sg.goit": "<span class=\"keep\">在當地開業需要哪些執照，</span><span class=\"keep\">點一下就能看到，免費。</span>", "sg.ask": "<span class=\"keep\">再寫上您要開什麼店，</span><span class=\"keep\">就能看到需要辦的每一項執照。</span>", "sg.city": "<span class=\"keep\">再寫上城市，</span><span class=\"keep\">就能看到需要辦的每一項執照。</span>", "dr.see": "查看所需執照", "dr.note.store": "清單免費，無需銀行卡。之後每店每月 149 美元起。",
   "dr.visa": "辦簽證", "dr.visap": "29 美元起", "dr.fda": "FDA 續期", "dr.fdue": "99 美元，年底截止", "dr.days": "99 美元，剩 {n} 天", "dr.day": "99 美元，剩 1 天", "dr.last": "99 美元，今天截止", "dr.reg": "FDA 註冊", "dr.regp": "149 美元",
   "pap.n": "示例：<b>{f}</b>，由 Odelia 填寫", "pap.one": "<b>{f}</b>，您 {n} 項申請之一", "pap.yours": "<b>{f}</b>，已寫上您的店", "pap.light": "淺色為示例", "pap.sign": "您在此簽字", "pap.name": "您的店名", "pap.alt": "{f}，由 Odelia 為一家虛構的茶館填寫"});
@@ -2779,6 +2790,7 @@ function sgWrite(v, by){
   }
   let k = 0; while (k < was.length && k < s.length && was[k] === s[k]) k++; sgHang(k);      // what stood already: the letters both have from the start
   sgBox();
+  ysSay(sg.at ? t("sg.in").replace("{c}", L() ? (HANT_PAGE && window.PlacettaHant && window.PlacettaHant.to || (x => x))(sg.at.zh) : sg.at.en) : t("hero.h1"));
   try { if (here) { if (s.trim()) localStorage.setItem("placetta-sign", s.trim()); else localStorage.removeItem("placetta-sign"); } } catch(e){}
 }
 /** The light box by the door: their logo where its shape fits, or the first letter of what is on the sign (in Thai and Lao a vowel can be written before it). The page's own is the sheet's (site/landing.css, .sg-m). */
@@ -2794,14 +2806,28 @@ function sgBox(){
 function sgHang(was, late){
   const n = sgAt("sgN"), l = sgAt("sgL"), x = l.parentElement, name = sgSays(), blank = l.classList.contains("dim"), k = Math.min(1.6, Math.max(1, Math.round(devicePixelRatio * n.clientWidth / 940 * 10) / 10)), key = blank ? "" : [name, sg.logo ? sg.logo.art.length + sg.logo.art.slice(-40) : "", k, L()].join("|");
   clearTimeout(sg.due); if (!late && name && !sgName() && !sg.logo && name === t("sg.you")) { sg.due = setTimeout(() => sgHang(0, true), 900); return; }
-  if (!name && !sg.logo && !blank) { sg.hung = null; sg.run++; n.classList.remove("own", "flat"); for (const c of n.querySelectorAll(".sg-z")) c.remove(); return; }
-  if (sg.hung === key) return; sg.hung = key; const run = ++sg.run, put = z => { for (const c of n.querySelectorAll(".sg-z")) c.remove(); for (const c of z) n.append(c); n.classList.add("own"); n.classList.remove("flat"); };
+  if (!name && !sg.logo && !blank) { sg.hung = null; sg.run++; n.classList.remove("own", "flat"); for (const c of n.querySelectorAll(".sg-z")) c.remove(); ysHang(); return; }
+  if (sg.hung === key) return; sg.hung = key; const run = ++sg.run, put = z => { for (const c of n.querySelectorAll(".sg-z")) c.remove(); for (const c of z) n.append(c); n.classList.add("own"); n.classList.remove("flat"); ysHang(); };
   if (blank) { put([]); return; } if (!sg.maker || !n.classList.contains("own")) { n.classList.remove("own"); n.classList.add("flat"); }
   sgMaker().then(M => new Promise(ok => requestAnimationFrame(() => ok(M)))).then(M => (sg.maker = M) && run === sg.run ? M.draw({name, logo: sg.logo, k, font: getComputedStyle(x).fontFamily, was}) : null).then(h => {
     if (run !== sg.run) return; if (!h) { n.classList.remove("own"); n.classList.add("flat"); return; }
     const fresh = !RM && !sg.logo && was < name.length && !/[\u0590-\u08ff]/.test(name), up = fresh && document.createElement("canvas"); h.off.className = "sg-z"; h.on.className = "sg-z on"; for (const c of [h.off, h.on]) c.setAttribute("aria-hidden", "true");
     if (up) { up.width = h.on.width; up.height = h.on.height; up.getContext("2d").drawImage(h.on, 0, 0); up.className = "sg-z nw go"; up.setAttribute("aria-hidden", "true"); for (const c of [h.on, up]) c.style.setProperty("--a", (was ? h.from * 100 : -5).toFixed(2) + "%"); up.addEventListener("animationend", () => { h.on.style.removeProperty("--a"); up.remove(); }); } put([h.off, h.on, up].filter(Boolean));
   }).catch(() => { if (run === sg.run) { n.classList.remove("own"); n.classList.add("flat"); } });
+}
+/** The same shop is on the first screen too, behind the first sheet that comes off (site/yes.js): what hangs on the sign hangs there, as large
+    as that window takes, and the words under it are theirs. So a name typed in the first box is in lights beside it as it's typed. */
+function ysHang(){
+  const y = sgAt("ysY"), n = sgAt("sgN"); if (!y) return; const own = n.classList.contains("own"), z = own ? [...n.querySelectorAll(".sg-z:not(.nw)")] : []; for (const c of y.querySelectorAll("canvas")) c.remove(); y.classList.toggle("own", own);
+  if (z.length < 2) { y.style.removeProperty("--s"); return; } for (const c of z) { const k = document.createElement("canvas"); k.width = c.width; k.height = c.height; k.getContext("2d").drawImage(c, 0, 0); y.append(k); }
+  // how far the letters reach, read off a small copy of the unlit ones: that window shows 57 hundredths of the picture's width, and they keep off its edges
+  const s = document.createElement("canvas"), W = 212, H = 50; s.width = W; s.height = H; const g = s.getContext("2d", {willReadFrequently: true}); g.drawImage(z[0], 0, 0, W, H); let a = W, b = 0, d; try { d = g.getImageData(0, 0, W, H).data; } catch(e){ return; } for (let i = 3; i < d.length; i += 4) if (d[i] > 200) { const x = (i >> 2) % W; if (x < a) a = x; if (x > b) b = x; }
+  const wide = b > a ? (b - a + 1) / W : 0; y.style.setProperty("--s", wide > .52 ? (.52 / wide).toFixed(3) : 1); if ((sgName() || sg.logo) && window.placettaPaper && window.placettaPaper.show) window.placettaPaper.show();
+}
+/** The words under it: the page's own, or their name and the town they typed. */
+function ysSay(line){
+  const w = sgAt("ysW"); if (!w) return; const who = sgName(), own = !!who || !!sg.at; let e = w.querySelector(".ys-o");
+  if (own) { if (!e) { e = document.createElement("span"); e.className = "ys-o"; e.innerHTML = "<span></span><span translate=no></span><span></span>"; w.append(e); } const [a, c, l] = e.children; a.textContent = who || t("sg.you"); who ? a.setAttribute("translate", "no") : a.removeAttribute("translate"); c.textContent = L() ? "，" : ", "; l.textContent = line; } else if (e) e.remove(); w.classList.toggle("own", own);
 }
 /** The page's own two words are a picture. Where it can't be had, the words themselves shine, so the headline never loses its first half. */
 function sgSeen(){
@@ -2856,8 +2882,9 @@ async function sgSave(){
     box they are typing in stays where it is. */
 function sgSay(){
   const h = sgAt("sgH"), p = sgAt("sgP"); if (!h || !p) return; const i = L(), at = sg.at, own = i && HANT_PAGE && window.PlacettaHant && window.PlacettaHant.to || (x => x), line = at ? t("sg.in").replace("{c}", i ? own(at.zh) : at.en) : t("hero.h1");
-  const what = sg.what ? own(sg.what[i]) : "", an = /^[aeiou]/i.test(what) ? "an " : "a ", say = !at && !what && !sg.other ? t("hero.subm") : sg.n ? mnFill("sg.n", {n: sg.n, k: sg.k, what: i ? what : mnCap(an) + what}) : mnFill(!at || at.wide ? "sg.city" : what ? "sg.go" : sg.other ? "sg.goit" : "sg.ask", {what: i ? what : an + what});
+  const what = sg.what ? own(sg.what[i]) : "", an = /^[aeiou]/i.test(what) ? "an " : "a ", say = !at && !what && !sg.other ? t("hero.how") : sg.n ? mnFill("sg.n", {n: sg.n, k: sg.k, what: i ? what : mnCap(an) + what}) : mnFill(!at || at.wide ? "sg.city" : what ? "sg.go" : sg.other ? "sg.goit" : "sg.ask", {what: i ? what : an + what});
   if (!sg.wait && p.dataset.say !== say) { p.dataset.say = say; p.innerHTML = say; } sg.pic = null;
+  ysSay(line);
   if (h.textContent === line) return;
   if (RM || !h.offsetParent) { h.textContent = line; return; }
   h.style.opacity = 0; clearTimeout(sgSay.t); sgSay.t = setTimeout(() => { h.textContent = line; h.style.opacity = ""; }, 170);
@@ -2870,29 +2897,31 @@ async function sgRead(v){
   Object.assign(sg, {at: r.place, what: r.named || (k ? mnIdx.kinds[kind].slice(1, 3) : null), other: r.other || (!!r.name && !r.named), n: 0, k: 0, wait: false}); if (!c || !k || !c[4].includes(kind)) { sgSay(); return; }
   sg.wait = true; sgSay(); const j = await fetch("/guides/plan/" + c[0] + ".json").then(x => x.ok ? x.json() : null).catch(() => null), g = j && j.g[k]; if (sg.line !== v) return; if (g) { sg.n = g.f.length; sg.k = g.k; } sg.wait = false; sgSay();
 }
-{ const i = sgAt("sgI"), box = sgAt("st-hero"), l = sgAt("sgL"); if (i && box && l) {
-  let wait = 0; box.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(() => sgRead(box.value), 90); });
+{ const i = sgAt("sgI"), box = sgAt("st-hero"), l = sgAt("sgL"), end = sgAt("st-final") || box; if (i && box && l) {
+  let wait = 0; box.addEventListener("input", () => { if (end.value !== box.value) end.value = box.value; clearTimeout(wait); wait = setTimeout(() => sgRead(box.value), 90); });
+  // one line in two boxes: the first screen's, and the one under the sign at the end of the page. What was typed in either stands in both, so the shop is already open there when they come to it
+  if (end !== box) { end.addEventListener("input", () => { if (box.value !== end.value) { box.value = end.value; box.dispatchEvent(new Event("input", {bubbles: true})); } }); if (end.value && !box.value) box.value = end.value; }
   // the page's own words, put in another language: the sign takes them at their own length
   new MutationObserver(() => { if (l.dataset.t) return; sgFit(); sgHang(0); sgBox(); }).observe(l, {childList: true, characterData: true, subtree: true});
   i.addEventListener("input", () => { sgWrite(i.value, "hand"); if (/^#n=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); if (sg.at && box.value) sgRead(box.value); });
   const open = () => { sgMaker(); if (!i.value) sgWrite("", "hand"); track("hero_sign_open", {}); };
   i.addEventListener("focus", open); if (entered(i)) open(); i.addEventListener("pointerenter", sgMaker, {once: true}); setTimeout(sgSeen, 4000);
   i.addEventListener("blur", () => { if (!i.value) { sgWrite("", "hand"); if (!sg.mine && box.value) sgRead(box.value); } else track("hero_sign_named", {letters: sgName().length}); });
-  i.addEventListener("keydown", e => { if (e.key !== "Enter" || e.isComposing) return; e.preventDefault(); if (box.value.trim()) sgAt("sgF").requestSubmit(); else box.focus(); });
-  // the sign is there to be written on, so a key pressed with nothing else open is written there
+  i.addEventListener("keydown", e => { if (e.key !== "Enter" || e.isComposing) return; e.preventDefault(); if (end.value.trim()) end.closest("form").requestSubmit(); else end.focus(); });
+  // the first screen is there to be asked, so a key pressed with nothing else open is written in its box; at the end of the page, on the sign
   addEventListener("keydown", e => { if (e.key.length !== 1 || e.key === " " || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
-    const a = document.activeElement; if (a && a !== document.body) return; if (scrollY > innerHeight * .4 || document.querySelector("dialog[open],[aria-modal=true]:not([hidden])")) return; i.focus({preventScroll: true}); });
+    const a = document.activeElement; if (a && a !== document.body) return; if (document.querySelector("dialog[open],[aria-modal=true]:not([hidden])")) return; const here = e => { const r = e.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight; }; if (here(box)) box.focus({preventScroll: true}); else if (here(sgAt("sgN"))) i.focus({preventScroll: true}); });
   // written before the script was here, kept by the browser, or from the last visit
   const sent = /^#n=/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)) : null, from = sent && !entered() ? (sent.get("n") || "").trim().slice(0, 40) : "", asked = sent && !entered() ? (sent.get("q") || "").trim().slice(0, 80) : "";
-  if (from) { i.value = from; sgWrite(from, "link"); } if (asked) box.value = asked; if (from || asked) track("hero_sign_opened", {});
+  if (from) { i.value = from; sgWrite(from, "link"); } if (asked) box.value = asked; if (box.value && end.value !== box.value) end.value = box.value; if (from || asked) track("hero_sign_opened", {});
   let kept = ""; try { kept = localStorage.getItem("placetta-sign") || ""; } catch(e){} if (!i.value && kept && !entered(i)) i.value = kept.slice(0, 40);
   if (i.value && !from) sgWrite(i.value, "hand"); if (box.value) sgRead(box.value); if (sgFar() && !sgName()) { sgFit(); sgHang(0); sgBox(); }
   sgAt("sgS").addEventListener("click", sgSend); sgAt("sgV").addEventListener("click", sgSave); sgAt("sgX").addEventListener("click", () => { sgLogo(null); i.focus({preventScroll: true}); });
   // a logo: picked (before this script was here, too), dropped on the shop, pasted, or left from the last visit
-  const up = sgAt("sgU"), sec = sgAt("top"), w = l.closest(".sg-w"), pick = () => { const f = up.files && up.files[0]; if (f) sgTake(f, "pick"); up.value = ""; }; up.addEventListener("change", pick); if (up.files && up.files[0]) pick();
+  const up = sgAt("sgU"), sec = sgAt("night"), w = l.closest(".sg-w"), pick = () => { const f = up.files && up.files[0]; if (f) sgTake(f, "pick"); up.value = ""; }; up.addEventListener("change", pick); if (up.files && up.files[0]) pick();
   const held = e => !!e.dataTransfer && [...e.dataTransfer.types].includes("Files"); let out = 0; sec.addEventListener("dragover", e => { if (!held(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; clearTimeout(out); w.classList.add("over"); sgMaker(); });
   sec.addEventListener("dragleave", () => { clearTimeout(out); out = setTimeout(() => w.classList.remove("over"), 120); }); sec.addEventListener("drop", e => { if (!held(e)) return; e.preventDefault(); w.classList.remove("over"); sgTake(e.dataTransfer.files[0], "drop"); });
-  document.addEventListener("paste", e => { const f = e.clipboardData && [...e.clipboardData.files].find(x => /^image\//.test(x.type)); if (!f || scrollY > innerHeight * .6 || document.querySelector("dialog[open],[aria-modal=true]:not([hidden])")) return; e.preventDefault(); sgTake(f, "paste"); });
+  document.addEventListener("paste", e => { const f = e.clipboardData && [...e.clipboardData.files].find(x => /^image\//.test(x.type)); if (!f || (r => r.bottom < 0 || r.top > innerHeight * .7)(sec.getBoundingClientRect()) || document.querySelector("dialog[open],[aria-modal=true]:not([hidden])")) return; e.preventDefault(); sgTake(f, "paste"); });
   if (!from) try { const g = JSON.parse(localStorage.getItem("placetta-logo") || "null"); if (g && g.v === 2 && g.art && g.ratio > 0) sgLogo(g); else localStorage.removeItem("placetta-logo"); } catch(e){}
   addEventListener("resize", () => { sgFit(); sgHang(99); }, {passive: true}); if (document.fonts && document.fonts.ready) document.fonts.ready.then(sgFit);
   for (const [id, ev] of [["drVisa", "visa"], ["drFda", "fda"]]) sgAt(id).addEventListener("click", () => track("hero_door", {door: ev}));

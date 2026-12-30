@@ -142,6 +142,7 @@
     "once:pages": "esbuild scripts/once/pages.mts --bundle --platform=node --format=esm --outfile=.once-pages.mjs '--external:*.pdf?inline' --external:pdfjs-dist '--external:*?url' --external:thinking-orbs --external:pdf-lib --log-level=error && node .once-pages.mjs; s=$?; rm -f .once-pages.mjs; exit $s",
     "test:tea": "node scripts/tea-test.mjs",
     "test:doors": "node scripts/doors-test.mjs",
+    "test:yes": "node scripts/yes-test.mjs",
     "test:inspect": "node scripts/inspect-test.mjs",
     "test:someday": "node scripts/someday-test.mjs",
     "lit:pictures": "npm run -s site:check && node scripts/lit-pictures.mjs",

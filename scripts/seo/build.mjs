@@ -128,7 +128,8 @@ const { T, FAQ, TIERS } = landingData(landingJs);
 /** The page's own script and stylesheet, each linked with a version from its content, so a deploy never pairs a page with
  *  an old copy of either. */
 const assetV = f => createHash("sha256").update(read(f)).digest("hex").slice(0, 10);
-const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/(src|href)="\/landing\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/(src|href)="\/crew\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/crew.js?v=${assetV(CREW_JS)}"`).replace(/src="\/wall\.js(\?v=[0-9a-f]+)?"/, `src="/wall.js?v=${assetV("site/wall.js")}"`).replace(/src="\/fill\.js(\?v=[0-9a-f]+)?"/, `src="/fill.js?v=${assetV("site/fill.js")}"`).replace(/src="\/company\.js(\?v=[0-9a-f]+)?"/, `src="/company.js?v=${assetV("site/company.js")}"`).replace(/(src|href)="\/someday\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/someday.js?v=${assetV("site/someday.js")}"`).replace(/src="\/does\.js(\?v=[0-9a-f]+)?"/, `src="/does.js?v=${assetV("site/does.js")}"`);
+const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/(src|href)="\/landing\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/(src|href)="\/crew\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/crew.js?v=${assetV(CREW_JS)}"`).replace(/src="\/wall\.js(\?v=[0-9a-f]+)?"/, `src="/wall.js?v=${assetV("site/wall.js")}"`).replace(/src="\/fill\.js(\?v=[0-9a-f]+)?"/, `src="/fill.js?v=${assetV("site/fill.js")}"`).replace(/src="\/company\.js(\?v=[0-9a-f]+)?"/, `src="/company.js?v=${assetV("site/company.js")}"`).replace(/(src|href)="\/someday\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/someday.js?v=${assetV("site/someday.js")}"`).replace(/src="\/does\.js(\?v=[0-9a-f]+)?"/, `src="/does.js?v=${assetV("site/does.js")}"`)
+  .replace(/href="\/yes\.css(\?v=[0-9a-f]+)?"/, `href="/yes.css?v=${assetV("site/yes.css")}"`).replace(/src="\/(yes|yes-more)\.js(\?v=[0-9a-f]+)?"/g, (_, n) => `src="/${n}.js?v=${assetV(`site/${n}.js`)}"`);
 /** The copy the script sets (data-i18n, aria labels, placeholders), written into html[lo, hi) in one language. */
 function fillCopy(html, lo, hi, get) {
   const ok = k => typeof get(k) === "string";
@@ -137,6 +138,7 @@ function fillCopy(html, lo, hi, get) {
   hi += html.length - before;
   return html.slice(0, lo) + html.slice(lo, hi)
     .replace(/<[a-zA-Z][^>]*\sdata-i18n-aria="([^"]+)"[^>]*>/g, (tag, k) => (ok(k) ? setAttr(tag, "aria-label", strip(get(k))) : tag))
+    .replace(/<img\b[^>]*\sdata-i18n-alt="([^"]+)"[^>]*>/g, (tag, k) => (ok(k) ? setAttr(tag, "alt", strip(get(k))) : tag))
     .replace(/<input\b[^>]*\sdata-i18n-ph="([^"]+)"[^>]*>/g, (tag, k) => (ok(k) ? setAttr(tag, "placeholder", get(k)) : tag)) + html.slice(hi);
 }
 const CHECKSVG = cutDecl(landingJs, "CHECK").code.slice(1, -1);
@@ -263,7 +265,7 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
     // the headline's fonts, on tablets and wider: in the fallback serif the headline took an extra line at 1280px and the demo
     // jumped 30px when Newsreader arrived (CLS 0.14, 2026-12-09); phones keep their bytes for the hero image
     // and before all of it, a reader whose browser is in Chinese is taken to the page written in Chinese (site/home.js)
-    extra: `<script async src="/home.js"></script>\n<link rel="preload" as="image" href="/media/street-off.webp" fetchpriority="high">\n<link rel="preload" as="image" href="/media/street.webp" imagesrcset="/media/street.webp 1600w, /media/street-l.webp 2560w" imagesizes="(max-width:767px) 500px, 100vw" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">\n${YANDEX}` }), "</title>");
+    extra: `<script async src="/home.js"></script>\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">\n${YANDEX}` }), "</title>");
   landing = versioned(landing.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.en)}</title>`));
   // crawlable links to the content for anything that doesn't run the page's script (people with it see the page as before)
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
@@ -301,7 +303,7 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
   const wp = { ...webPageLd({ path: "/zh", title: LANDING_TITLE.zh, desc: HOME_DESC.zh, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } }), inLanguage: "zh-CN" };
   page = block(page, "head", head({ path: "/zh", title: LANDING_TITLE.zh, desc: HOME_DESC.zh, zh: true, locale: "zh_CN", ld: [orgLd(), websiteLd(SEARCH_PATH), wp, faqLd],
-    extra: `<link rel="preload" as="image" href="/media/street-off.webp" fetchpriority="high">\n<link rel="preload" as="image" href="/media/street.webp" imagesrcset="/media/street.webp 1600w, /media/street-l.webp 2560w" imagesizes="(max-width:767px) 500px, 100vw" fetchpriority="high">\n${HERO_PRELOAD}\n${HREFLANG}` }), "</title>");
+    extra: `${HERO_PRELOAD}\n${HREFLANG}` }), "</title>");
   page = versioned(page.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.zh)}</title>`));
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
   const zlinks = [["/guides/zh/", "开店许可指南"], ...data.cities.slice(0, 12).map(c => [c.url.replace(ORIGIN, "").replace("/guides/", "/guides/zh/"), `${c.city} 开店许可指南`]), ["/help/", "帮助中心"], ["/trust", "信任中心"], ["/about.html", "关于快哉"], ["/stats.html", "实测结果"]];
@@ -345,10 +347,10 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
   const ms = page.indexOf("<main>") + "<main>".length, me = page.indexOf("</main>"), hw = page.indexOf('<div class="hwrap">');
   const hwrap = page.slice(hw, closeOf(page, "div", page.indexOf(">", hw) + 1) + "</div>".length);
   page = page.slice(0, ms) + "\n" + hwrap + "\n" + main + "\n" + page.slice(me);
-  // the home page draws nothing until it has read #does, the part after its first screen (rel="expect"). Here #does is
-  // four fifths of the way down, and this page's first screen ends under its carousel: it waits for #showEnd instead
-  if (!page.includes('<link rel="expect" href="#does" blocking="render">') || !main.includes(' id="showEnd"')) throw new Error("site/more.html: the rel=\"expect\" line or #showEnd, the part it waits for here, is missing");
-  page = page.replace('<link rel="expect" href="#does" blocking="render">', '<link rel="expect" href="#showEnd" blocking="render">').replace("The page draws once #does, the section after the", "The page draws once #showEnd, the line after the");
+  // the home page draws nothing until it has read #senses, the part after its first screen (rel="expect"). There is none
+  // here, and this page's first screen ends under its carousel: it waits for #showEnd instead
+  if (!page.includes('<link rel="expect" href="#senses" blocking="render">') || !main.includes(' id="showEnd"')) throw new Error("site/more.html: the rel=\"expect\" line or #showEnd, the part it waits for here, is missing");
+  page = page.replace('<link rel="expect" href="#senses" blocking="render">', '<link rel="expect" href="#showEnd" blocking="render">').replace("The page draws once #senses, the section after the", "The page draws once #showEnd, the line after the");
   // and it doesn't hold the serif back on a phone as the home pages do (<style id="serifLate">): this page preloads the
   // serif at every width, because its heading breaks its lines differently without it (docs/LESSONS.md, 2026-12-10)
   page = page.replace(/<!-- on a phone the serif[^]*?-->\n<style id="serifLate">[^\n]*\n<noscript>[^\n]*<\/noscript>\n/, "");
@@ -356,9 +358,11 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
   // the stage of "Someday" is the home page's; the eight forms at their own speed are this one's
   if (!/<link rel="preload" as="script" href="\/someday\.js[^>]*>\n/.test(page) || !main.includes("<!-- fill -->")) throw new Error("site/more.html: the home page's /someday.js line, or the eight forms here, are missing");
   page = page.replace(/<link rel="preload" as="script" href="\/someday\.js[^>]*>\n/, `<script defer src="/fill.js?v=${assetV("site/fill.js")}"></script>\n`);
-  // its first screen is white: the header is the one for a white page before any script says so
-  if (!page.includes('<header class="hdr" id="hdr">')) throw new Error("site/more.html: the home page's header isn't where it was");
-  page = page.replace('<header class="hdr" id="hdr">', '<header class="hdr light" id="hdr">');
+  // its first screen is white, as the home page's is since 2026-12-30: the header is the one for a white page before any script says so
+  if (!page.includes('<header class="hdr light" id="hdr">')) throw new Error("site/more.html: the home page's header isn't where it was, or isn't the light one");
+  // the wall, the senses and the five thousand are the home page's (site/yes.js, site/yes-more.js); this page has none of them
+  if (!/<script defer src="\/yes\.js[^>]*><\/script>\n/.test(page) || !/<script defer src="\/yes-more\.js[^>]*><\/script>\n/.test(page)) throw new Error("site/more.html: the home page's /yes.js and /yes-more.js lines are missing");
+  page = page.replace(/<script defer src="\/yes(?:-more)?\.js[^>]*><\/script>\n/g, "");
   const title = "More about Placetta: case studies, coverage and plans", desc = "Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.";
   const d = dated("/more.html", versioned(page));
   page = block(page, "head", head({ path: "/more.html", title, desc, extra: SERIF_PRELOAD, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");

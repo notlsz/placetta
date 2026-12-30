@@ -35,7 +35,9 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=9745f3563a">
+<link rel="stylesheet" href="/landing.css?v=cdd30809dc">
+<link rel="stylesheet" href="/yes.css?v=234b935d87">
+<noscript><style>.ys-f{display:none!important}</style></noscript>
 <style>
 /* the edge, right under the hero: one line of the problem, three numbers against the alternatives, same y in a row */
 .edge{padding-block:64px 8px}
@@ -167,6 +169,7 @@ body .edge + .vdemo{margin-top:56px!important}
     </nav>
     <div class="right">
       <div class="lgt" role="group" aria-label="Language" data-i18n-aria="aria.lang"><button type="button" data-lang="en" aria-pressed="true">EN</button><span>/</span><button type="button" data-lang="zh" aria-pressed="false" data-hant-done="1" data-no-hant="" lang="zh-Hans">简</button><span>/</span><button type="button" data-lang="zh" aria-pressed="false" data-hant-done="1" data-no-hant="" data-script="hant" lang="zh-Hant">繁</button></div>
+      <a class="login ys-nav" href="mailto:support@placetta.com?subject=Placetta%20demo" data-book data-track="nav_call" data-i18n="ys.call">Book a call</a>
       <a href="/app/" class="login" data-track="nav_login" data-i18n="nav.login">Log in</a>
       <button type="button" class="btn b-white" data-open="nav" data-i18n="cta.plan">Start for free</button>
       <button type="button" class="mnb" id="mnBtn" aria-expanded="false" aria-controls="mSheet" aria-label="Menu" data-i18n-aria="menu.open"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path class="mn1" d="M3 7h14"/><path class="mn2" d="M3 13h14"/></svg></button>
@@ -184,6 +187,7 @@ body .edge + .vdemo{margin-top:56px!important}
       <a href="/pricing" data-sec="pricing" data-i18n="foot.pricing">Pricing</a>
       <a href="/faq" data-sec="faq" data-i18n="nav.faq">FAQ</a>
       <a href="/guides/" data-i18n="foot.guides">License guides</a>
+      <a href="mailto:support@placetta.com?subject=Placetta%20demo" data-book data-track="menu_call" data-i18n="ys.call">Book a call</a>
       <a href="/app/" data-track="menu_login" data-i18n="nav.login">Log in</a>
     </nav>
     <div class="lgt mslang" role="group" aria-label="Language" data-i18n-aria="aria.lang"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="zh" aria-pressed="false" data-hant-done="1" data-no-hant="" lang="zh-Hans">简体中文</button><button type="button" data-lang="zh" aria-pressed="false" data-hant-done="1" data-no-hant="" data-script="hant" lang="zh-Hant">繁體中文</button></div>
@@ -953,7 +957,7 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<link rel="preload" as="script" href="/landing.js?v=7bc11781ba" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/landing.js?v=19884a8a13" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/crew.js?v=36c99f8ad9" fetchpriority="low" data-late>
 <script defer src="/fill.js?v=74744aacab"></script>
 <script defer src="/wall.js?v=b2a8fe2ded"></script>

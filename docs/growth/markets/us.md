@@ -49,6 +49,14 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-30: the home page opens on what a yes is worth (the founder: "be creative, be radically different ... we sell a story ... a feeling ... the 5
+  senses, pathos, ethos, logos", and "our number of customer demo calls, discovery calls"). The first screen is a wall of the agencies' own blank forms;
+  they come down, and behind each is somebody the second the yes came ("Behind every form, somebody is waiting for a yes."). Then what a yes smells,
+  sounds, tastes, feels and looks like, each with the permits it took; one sheet a store, up to 5,000, for whoever opens many; and the shop with a visitor's
+  own sign on it is the end of the page, already open in the town they typed at the top. "Book a call" stands in the header, on the first screen, beside
+  the five thousand, under the questions and at the end, and opens a sheet (a day, a part of it, an email: `site/call.js`) where it opened a blank email.
+  Watch, week over week against Dec 29: `call_open` and `call_request` for each visit, `starter_submit`, and which of `yes_wall`, `yes_hear`, `yes_scale`
+  comes before either. No number is on file yet: no claim is made from this. How it is made: `scripts/art/yes/README.md`.
 - 2026-12-27: who the home page speaks to (the founder: "dont say just for chinese brands ... in each language you need to make the difference"). In
   English it is for brands opening in the USA, from anywhere; each other language names its own country's brands, in lines written by hand
   (`scripts/i18n-own`), and the row of brands starts with that country's own. The sample plan's shop is a photographed model that becomes real permit

@@ -17887,3 +17887,23 @@ Still open and Remove it on a store that is open, and hold its renewals, staff c
 
 **The rule.** What one app's records mean is decided once, for every app that has such records (`settleClosed` in supabase/functions/integrations/places.ts), and its test
 reads each app. A rule added for one app names, in the same change, the apps it doesn't reach and why.
+## 2026-12-30: a voice made to a description was wrong three times (the phone's lines, asked for again by the founder)
+
+**What happened.** "Make voice 100,000x better", the third time in four days. Each time a voice had been described to a model in words ("lively, smart, twenty"), measured, believed and put live.
+
+**Why.** A voice made from words is what those words mean on average: right by every measure, and nobody in particular. And what she was given to say had been written, not said: "May I have your name, badge number and the report number, please?" is a form talking.
+
+**The fix.** A voice chosen from a catalog instead of described, quicker, with the top of her sound put back where the model had lost it (`scripts/voice/README.md`). Every line first rewritten as somebody at a register says it: "Hi, welcome in! Can I see your ID, please?" And three voices went to the founder to listen to, forty-seven seconds of them, before one was live.
+
+**Rules.**
+- What nobody here can hear is played to somebody who can before it is live: two or three to choose from, under a minute.
+- The words come before the voice. Read a line aloud as the person who has to say it, then record it.
+- The same complaint for the third time is about the way a thing is made, not about its last number.
+
+## 2026-12-30: two ways to one picture, and only one of them finished it (caught before it was live, by the test of the first screen)
+
+**What happened.** Five thousand small sheets turn over into one photograph. Turning, they ended whole; at once, as they do for a visitor who asked for less motion, thin lines of paper were left between them.
+
+**Why.** Each sheet clears a place a point wider than itself before it is painted. Painted from the middle outwards, a later one clears the edge of one that is done. The way that moves ended with everything painted once more in reading order; the way that doesn't had been written beside it and ended without.
+
+**The rule.** When a thing can come about in two ways (moving and still, a graphics card and none, dragged and typed), both end in the same last step, and the test looks at the end of each.

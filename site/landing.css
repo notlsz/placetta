@@ -3818,7 +3818,6 @@ html.hv body #how.sps .sp-steps li.d i{background-image:url("data:image/svg+xml,
 /* the hero's proof line, over the headline (the founder, 2026-12-19, from a "Trusted by 500,000+ people" badge): the
    count on file since 2016 (PROOF.stats31000, site/landing.js), as the About page words it. No stars: there is no rating
    on record to show. */
-/* the smallest phones (320 wide): the whole of "Business and city" in the box, and the snow's button clear of the line beside it */
 /* Google's Preferred Sources deeplink in the footer's last row (developers.google.com/search/docs/appearance/preferred-sources), in ink like every footer link */
 footer .fbase a.fps{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;line-height:1.4;text-decoration:none}
 .fbase .fps .psg{width:14px;height:14px;flex:none}
@@ -3863,14 +3862,12 @@ html body #hdr nav .dd:hover .dd-who a:nth-child(5)::before,html body #hdr nav .
 /* AWS joins Anthropic, NVIDIA and Google up top (2026-12-22): four featured cards, one row of four from 1200px, two by
    two from 1024px, the subgrid's rows doubled for the second row */
 
-/* the snow's switch (site/snow.js), on the hero's first line, at the right margin: a plain snowflake, 44px to press */
-.snow-b{position:absolute;z-index:5;top:116px;right:28px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:#fff;opacity:.82;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s,transform .5s cubic-bezier(.2,.7,.3,1)}
-.snow-b:hover{opacity:1;transform:rotate(60deg)}
+/* the snow's switch (site/snow.js), with the card's other two buttons and the size they are: a plain snowflake */
+.snow-b svg{transition:transform .5s cubic-bezier(.2,.7,.3,1)}.snow-b:hover svg{transform:rotate(60deg)}
 .snow-b[aria-pressed="false"]{opacity:.5}
-.snow-b:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:12px}
-@media (max-width:1023px){.snow-b{right:20px}}
-@media (max-width:767px){.snow-b{right:8px}}
-@media (prefers-reduced-motion:reduce){.snow-b{transition:none}.snow-b:hover{transform:none}}
+/* a phone has room for two beside the name: it goes under them */
+@media (max-width:767px){.sp-ctl:has(.snow-b){flex-wrap:wrap;justify-content:flex-end;width:74px}.sp-ctl .snow-b{order:3}}
+@media (prefers-reduced-motion:reduce){.snow-b svg{transition:none}.snow-b:hover svg{transform:none}}
 
 /* ======================= tea house (land21, Dec 23; a photograph since 2026-12-27) =======================
    The sample plan as the shop it opens: a porcelain model on still water that becomes the real thing, a permit at a time
@@ -4298,11 +4295,11 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
 @font-face{font-family:"Sign Noto";font-style:italic;font-weight:350 449;font-display:swap;src:local("Noto Serif Italic"),local("NotoSerif-Italic");unicode-range:U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;size-adjust:84.97%;ascent-override:86.50%;descent-override:31.19%;line-gap-override:0%}
 @font-face{font-family:"Sign DejaVu";font-style:normal;font-weight:450 800;font-display:swap;src:local("DejaVu Serif"),local("DejaVuSerif");unicode-range:U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;size-adjust:91.83%;ascent-override:80.04%;descent-override:28.86%;line-gap-override:0%}
 @font-face{font-family:"Sign DejaVu";font-style:italic;font-weight:350 449;font-display:swap;src:local("DejaVu Serif Italic"),local("DejaVuSerif-Italic");unicode-range:U+0000-024F,U+0259,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2113,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;size-adjust:79.10%;ascent-override:92.92%;descent-override:33.50%;line-gap-override:0%}
-#top.sg{--stand:"Sign Georgia","Sign Times","Sign Noto","Sign DejaVu";--news:"Newsreader",var(--stand);--vh:1vh;--hd:76px;--words:282px;--brands:68px;--fold:calc(var(--vh)*100 - var(--brands));
+#night.sg{--stand:"Sign Georgia","Sign Times","Sign Noto","Sign DejaVu";--news:"Newsreader",var(--stand);--vh:1vh;--hd:76px;--words:282px;--brands:68px;--fold:calc(var(--vh)*100 - var(--brands));
  --sh:clamp(400px,min(calc((var(--fold) - var(--words) - var(--hd))/.589),calc((100vw - 24px)*.8588)),1240px);--sw:calc(var(--sh)*16/9);
  --lit:#FFF6E2;--ground:#0C0B0A;position:relative;isolation:isolate;overflow:hidden;padding:calc(var(--hd) + var(--sh)*.589) 0 170px;background:var(--ground);color:#fff;text-align:center}
-@supports (height:1svh){#top.sg{--vh:1svh}}
-@media (max-height:799px) and (min-width:768px){#top.sg{--fold:calc(var(--vh)*100)}}
+@supports (height:1svh){#night.sg{--vh:1svh}}
+@media (max-height:799px) and (min-width:768px){#night.sg{--fold:calc(var(--vh)*100)}}
 /* a street has no reading direction: what is placed on the picture says so with inset, which a page in Arabic doesn't turn around (site/locale.js) */
 .sg-v{position:absolute;z-index:0;inset:calc(var(--hd) - var(--sh)*.178) auto auto calc(50% - var(--sw)*.481);width:var(--sw);height:var(--sh);pointer-events:none}
 .sg-v :is(img,video){position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:fill}
@@ -4316,10 +4313,10 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
 .sg-e::after{content:"";position:absolute;inset:0;background:url(/img/grain.webp) 0 0/128px;opacity:.55}
 .sg-w{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:12px var(--hv-pad,40px) 0}
 /* the headline: its first half is the sign, its second stands under the shop */
-#top.sg h1{position:static;margin:0;padding:0;max-width:none;color:#fff;font:400 clamp(38px,min(4.6vw,calc(var(--vh)*8)),68px)/1.08 var(--serif);letter-spacing:-.018em;text-wrap:balance}
-#top.sg h1 em{display:block;font-style:italic;font-weight:inherit;color:inherit;transition:opacity .18s}
-:lang(zh) #top.sg h1{font-family:var(--zhserif,var(--serif));font-size:clamp(30px,min(3.9vw,calc(var(--vh)*6.8)),56px);line-height:1.25;letter-spacing:0}
-:lang(zh) #top.sg h1 em{font-style:normal}
+#night.sg h2{position:static;margin:0;padding:0;max-width:none;color:#fff;font:400 clamp(38px,min(4.6vw,calc(var(--vh)*8)),68px)/1.08 var(--serif);letter-spacing:-.018em;text-wrap:balance}
+#night.sg h2 em{display:block;font-style:italic;font-weight:inherit;color:inherit;transition:opacity .18s}
+:lang(zh) #night.sg h2{font-family:var(--zhserif,var(--serif));font-size:clamp(30px,min(3.9vw,calc(var(--vh)*6.8)),56px);line-height:1.25;letter-spacing:0}
+:lang(zh) #night.sg h2 em{font-style:normal}
 .sg-n,.sg-i{position:absolute;left:50%;top:calc(var(--sh)*-.589);width:calc(var(--sw)*.5875);height:calc(var(--sh)*.161);margin-left:calc(var(--sw)*-.29375)}
 .sg-n{z-index:1;display:grid;place-items:center;pointer-events:none;forced-color-adjust:none}
 .sg-x{position:relative;display:block;margin-top:.1em;white-space:pre;font:500 calc(var(--sh)*.107*var(--fit,1))/1 var(--news),var(--serif);font-variation-settings:"opsz" 72;letter-spacing:.004em}   /* one cut of the letter at every size: a sign's */
@@ -4330,8 +4327,8 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
    there unlit, and their light, which comes on. Both lie over the frame from x 240 to 1300 and y 110 to 360 (lit.ts, BOX) */
 .sg-l{position:relative;display:block;font-weight:inherit;color:transparent}
 .sg-y,.sg-z{position:absolute;inset:-34.645% auto auto -6.34%;width:112.766%;height:172.533%;max-width:none;pointer-events:none}
-.sg-y{--two:url(/img/sign/en.webp)}:lang(zh) .sg-y{--two:url(/img/sign/zh.webp)}   /* one picture, the letters in its upper half and their light in its lower */
-@supports (background-image:image-set(url(/img/sign/en.avif) type("image/avif"))){.sg-y{--two:image-set(url(/img/sign/en.avif) type("image/avif"),url(/img/sign/en.webp) type("image/webp"))}:lang(zh) .sg-y{--two:image-set(url(/img/sign/zh.avif) type("image/avif"),url(/img/sign/zh.webp) type("image/webp"))}}
+.sg-y,.ys-y{--two:url(/img/sign/en.webp)}:lang(zh) :is(.sg-y,.ys-y){--two:url(/img/sign/zh.webp)}   /* one picture, the letters in its upper half and their light in its lower */
+@supports (background-image:image-set(url(/img/sign/en.avif) type("image/avif"))){.sg-y,.ys-y{--two:image-set(url(/img/sign/en.avif) type("image/avif"),url(/img/sign/en.webp) type("image/webp"))}:lang(zh) :is(.sg-y,.ys-y){--two:image-set(url(/img/sign/zh.avif) type("image/avif"),url(/img/sign/zh.webp) type("image/webp"))}}
 .sg-y::before,.sg-y::after{content:"";position:absolute;inset:0;background:var(--two) 0 0/100% 200% no-repeat}
 .sg-y::after{background-position:0 100%}
 .sg-n:is(.own,.flat,.bare) .sg-y,.sg-n:not(.own) .sg-z,:is(.translated-ltr,.translated-rtl,.pl-said) .sg-y{display:none}
@@ -4354,7 +4351,6 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
 /* the edge of the roof, where the season's snow lies (site/snow.js), in the street's light and not the page's */
 .sg-top{position:absolute;inset:calc(var(--sh)*-.5895) auto auto calc(50% - var(--sw)*.3215);width:calc(var(--sw)*.617);height:10px;pointer-events:none}
 .snow-roof{filter:brightness(.5) saturate(1.5)}
-#top:has(.snow-b) .sg-b{padding-right:36px}
 /* on the canopy, where a shop has its small print: what can be done with the sign. Which of them stand there goes by what
    is on it: nothing yet, a name (.named), a name just sent (.sent) or a logo (.logo); while a name is written, none */
 .sg-k{position:absolute;z-index:3;left:50%;top:calc(var(--sh)*-.589 + var(--sh)*.183);display:flex;align-items:center;gap:0 22px;transform:translate(-50%,-50%);font:500 13.5px/1.2 var(--sans);color:rgba(255,255,255,.86);white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.7)}
@@ -4400,38 +4396,38 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
 .sg-b p{flex:none;margin:0;font:400 14.5px/1.4 var(--sans);color:rgba(255,255,255,.74)}
 .sg-b .mq{flex:1 1 0;min-width:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .sg-b .mqt span.lg img{filter:brightness(0) invert(1);opacity:.86}
-#top.sg .keep{display:inline-block}
+#night.sg .keep{display:inline-block}
 /* a large screen: the words grow with the shop */
 @media (min-width:1800px) and (min-height:900px){
- #top.sg{--words:346px;--brands:76px}
- #top.sg h1{font-size:84px}:lang(zh) #top.sg h1{font-size:68px}
+ #night.sg{--words:346px;--brands:76px}
+ #night.sg h2{font-size:84px}:lang(zh) #night.sg h2{font-size:68px}
  .sg-k{font-size:16.5px}.sg-p,.sg-q{max-width:900px;font-size:21px}
  .sg-r{grid-template-columns:minmax(0,1fr) minmax(0,740px) minmax(0,1fr);margin-top:26px}
  .sg-f input,.sg-f button{height:62px;font-size:18.5px}.sg-f button{padding:0 30px}
  .sg-a img{width:52px;height:52px}.sg-a b{font-size:17.5px}.sg-a small{font-size:15.5px}
  .sg-t{margin-top:16px;font-size:16px}
 }
-@media (min-width:1160px){#top.sg h1{font-family:var(--news),var(--serif)}}
+@media (min-width:1160px){#night.sg h2{font-family:var(--news),var(--serif)}}
 /* a phone asks for the serif after its first screen is drawn (html.fl, site/late.js) */
-@media (max-width:767px) and (scripting:enabled){html:not(.fl) #top.sg{--news:var(--stand)}}
+@media (max-width:767px) and (scripting:enabled){html:not(.fl) #night.sg{--news:var(--stand)}}
 /* a small laptop and a tablet: the two doors stand under the box */
 @media (max-width:1159px){
  .sg-r{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 44px;max-width:640px;margin-left:auto;margin-right:auto}   /* the pair is centered as one, whatever each door says */
  .sg-f{flex:0 0 100%;order:-1}
- #top.sg{--words:336px}
+ #night.sg{--words:336px}
 }
 /* a phone: the shop from one edge of the screen to the other, and the film cut to it (scripts/art/street/cut.sh: a window
    of 1360 by 1000 whose left edge is at 282 of the frame's 2,000) */
 @media (max-width:767px){
- #top.sg{--hd:68px;--sh:calc(100vw*.836);padding-bottom:120px}
+ #night.sg{--hd:68px;--sh:calc(100vw*.836);padding-bottom:120px}
  .sg-v video{inset:0 auto auto 14.1%;width:68%;height:88.889%}
  .sg-e{background:linear-gradient(180deg,var(--ground) 0,rgba(12,11,10,.72) 4%,rgba(12,11,10,.2) 13%,rgba(12,11,10,0) 18%),linear-gradient(0deg,var(--ground) 11.4%,rgba(12,11,10,.86) 13.6%,rgba(12,11,10,.52) 17.6%,rgba(12,11,10,.2) 22%,rgba(12,11,10,0) 27%)}   /* the night is whole where the film ends (88.9%), so no walker is cut by its edge */
  .sg-w{padding-top:8px}
- #top.sg h1{font-size:clamp(33px,9.6vw,44px);line-height:1.06}
- :lang(zh) #top.sg h1{font-size:clamp(29px,8.3vw,38px);line-height:1.24}
- :lang(ja) #top.sg h1{font-size:clamp(29px,8.7vw,44px);line-height:1.24;text-wrap:wrap}   /* its first phrase, ten characters, on the first line, and no more */
+ #night.sg h2{font-size:clamp(33px,9.6vw,44px);line-height:1.06}
+ :lang(zh) #night.sg h2{font-size:clamp(29px,8.3vw,38px);line-height:1.24}
+ :lang(ja) #night.sg h2{font-size:clamp(29px,8.7vw,44px);line-height:1.24;text-wrap:wrap}   /* its first phrase, ten characters, on the first line, and no more */
  /* two lines' room each, whatever they come to say (landing.js, sgSay): the box under them never moves while it's typed in */
- #top.sg h1 em{display:grid;align-content:center;min-height:2.12em}:lang(zh) #top.sg h1 em{min-height:2.48em}.sg-p{display:grid;align-content:center;min-height:2.84em}
+ #night.sg h2 em{display:grid;align-content:center;min-height:2.12em}:lang(zh) #night.sg h2 em{min-height:2.48em}.sg-p{display:grid;align-content:center;min-height:2.84em}
  .sg-k{font-size:12.5px;gap:0 18px}.sg-k>:not(.sr){position:relative;padding:10px 0}.sg-k>:not(.sr,#sgE)::after{content:"";position:absolute;inset:-4px -9px -6px}   /* a thumb's 44 px */
  .sg-p,.sg-q{font-size:16px;line-height:1.42}
  .sg-r{gap:14px 40px;margin-top:16px}
@@ -4452,6 +4448,8 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
  .sg-z.go{animation:sgLetter .42s both}
  .sg-d{animation:sgShop 1.1s 1s both}
 }
+/* at the end of the page the lights wait for somebody to come (site/landing.js, hNight) */
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference){.sg:not(.in) .sg-d,.sg:not(.in) .sg-y::after{animation-play-state:paused}}
 @media (prefers-reduced-motion:reduce){.sg-d{display:none}}
 /* a real sign has no cursor: it blinks only while somebody is writing on it */
 .sg-w:has(.sg-i:focus) .sg-c{opacity:1}
@@ -4463,7 +4461,7 @@ html[lang^="zh"] .dh .dh-say .h2{font-size:clamp(32px,9vw,52px)!important;line-h
 /* fill:css: eight forms on the same dark, before the tea house (site/fill.js, scripts/seo/fill.mjs). Not ".fl": that is a mark on
    the page itself (html.fl, site/late.js), and its rules here once reached every heading below */
 .f8{position:relative;background:#0C0B0A;color:#F6F4EF;padding:clamp(8px,2vw,24px) 0 calc(130px + clamp(112px,13vw,168px))}
-#top.sg:has(+ .hwrap + .f8){padding-bottom:84px}
+#night.sg:has(+ .hwrap + .f8){padding-bottom:84px}
 .f8-g{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
 /* the sign and the eight forms are one dark ground: this one starts two pixels over the other's end, in the same color. Side by side, the two edges
    fell on a fraction of a pixel on many screens (1.25, 1.5 and 2.625 pixels a point) and the light page showed between them as a line (2026-12-27) */
@@ -4572,8 +4570,8 @@ html[lang^="zh"] body .co-p h3{font-weight:500;font-size:clamp(31px,3.5vw,50px);
 html.hv body main>#case#case#case,html.hv body main>.ctas.ctas.ctas,html.hv body .ctas.ctas.ctas{background:none!important;margin-top:0!important}
 html.hv body #case figure.tq97,html.hv body #case figure.ck97{background:var(--card)!important}
 html.hv body .ctas .starter,html.hv body .ctas .btn.b-out{background:var(--card)!important}
-/* the page under it: the tea house stands over the street's end */
-html.hv body main>#how.sps{position:relative;z-index:2;margin-top:-130px!important;padding:0 0 clamp(48px,6vw,80px)!important;background:none!important}
+/* the page under it: the tea house, after the five senses (until 2026-12-30 it stood over the end of the first screen's street) */
+html.hv body main>#how.sps{position:relative;z-index:2;margin-top:clamp(120px,calc(80px + 9vw),210px)!important;padding:0 0 clamp(48px,6vw,80px)!important;background:none!important}
 /* /land25 */
 
 /* ---- what waiting costs (2026-12-27): under the price's heading, beside the price itself on a wide screen */

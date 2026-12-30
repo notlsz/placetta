@@ -284,10 +284,9 @@ group("landing page readable without JavaScript", () => {
     check(`${f} runs its landing and crew scripts after the first paint, in that order`, late.length === (f === "site/more.html" ? 2 : 3) && /^landing(\.hant)?$/.test(late[0]) && /^crew(\.hant)?$/.test(late[1]) && (late[2] ?? "someday") === "someday" && p.includes('<script defer src="/late.js"></script>') && !/<script[^>]*src="\/(landing|crew)[.a-z]*\.js/.test(p), late.join(", "));
   }
   // nothing is drawn from a half-read page (docs/LESSONS.md, 2026-12-11): each landing page names the part that ends
-  // its first screen, in the head, before the stylesheet: #does on the home pages, #showEnd on /more.html (where #does
-  // is four fifths of the way down)
+  // its first screen, in the head, before the stylesheet: #senses on the home pages, #showEnd on /more.html (which has none)
   { const bad = [];
-    for (const [f, want] of [["site/index.html", "does"], ["site/zh.html", "does"], ["site/zh-hant.html", "does"], ["site/more.html", "showEnd"]]) { const p = read(f), id = /<link rel="expect" href="#([\w-]+)" blocking="render">/.exec(p)?.[1], at = p.indexOf('<link rel="expect"');
+    for (const [f, want] of [["site/index.html", "senses"], ["site/zh.html", "senses"], ["site/zh-hant.html", "senses"], ["site/more.html", "showEnd"]]) { const p = read(f), id = /<link rel="expect" href="#([\w-]+)" blocking="render">/.exec(p)?.[1], at = p.indexOf('<link rel="expect"');
       if (id !== want || !p.includes(` id="${id}"`) || at > p.indexOf('<link rel="stylesheet"') || at > p.indexOf("<main") || p.indexOf(` id="${id}"`) > p.length / 2) bad.push(`${f} waits for #${id}`); }
     check("each landing page draws nothing until the part after its first screen is read, and that part is in its first half", bad.length === 0, bad.join(", ")); }
   // on a phone the serif is asked for after the first paint (docs/LESSONS.md, 2026-12-12): the home pages hold it back
@@ -682,11 +681,12 @@ group("the landing answers on the page, from the guides' own files", () => {
 group("the landing keeps its video hero, brand marquee and partners section", () => {
   for (const f of ["site/index.html", "site/zh.html"]) {
     const h = read(f);
-    check(`${f}: hero video`, h.includes('id="hVid"'));
-    // 2026-12-03 (land13): "Keep the video though. In hero." The keep is the video as the hero's own background,
-    // not the same file moved somewhere else on the page.
-    const hero13 = h.slice(h.indexOf('<section class="sg" id="top">'), h.indexOf("</section>", h.indexOf('<section class="sg" id="top">')));
-    check(`${f}: the video is inside the hero`, hero13.includes('id="hVid"'));
+    // 2026-12-03 (land13): "Keep the video though. In hero." The keep is the video on the first screen itself, not the same
+    // file moved somewhere else on the page. Since 2026-12-30 it is what the first sheet of the wall uncovers, and it is
+    // there again, as wide as the window, where the page ends.
+    const at = h.indexOf('<section class="ys" id="top"'), hero13 = h.slice(at, h.indexOf("</section>", at)), one = hero13.slice(hero13.indexOf('data-n="1"'), hero13.indexOf("</figure>", hero13.indexOf('data-n="1"')));
+    check(`${f}: the video is on the first screen, behind the first sheet to come off`, at > 0 && (hero13.match(/<video\b/g) || []).length === 1 && /<video id="ysV"[\s\S]*?<source src="\/media\/street-m\.webm"/.test(one));
+    check(`${f}: and is the end of the page, whole`, h.includes('id="hVid"') && h.indexOf('id="hVid"') > h.indexOf('<section class="sg" id="night">') && h.indexOf('id="night"') > h.indexOf('id="faq"') && h.indexOf('id="night"') < h.indexOf('id="close"'));
     check(`${f}: brand marquee`, h.includes('id="mqt"'));
     check(`${f}: partners section`, h.includes('id="partners"'));
     check(`${f}: the sample plan comes right after the hero`, h.indexOf('id="spCard"') > 0 && h.indexOf('id="spCard"') < h.indexOf('id="crew"'));
@@ -737,7 +737,7 @@ group("the landing wears the Harvey layer: near-black ink, the proof in equal ce
     check(`${f}: the customers open with the figure the PROOF switchboard substantiates, behind its flag`, /<p class="pf-big" data-flag="stats31000" data-i18n="price\.proof">/.test(h));
   }
   check("the figure is hidden when its flag is off", /querySelectorAll\("#case \.pf-big\[data-flag\], #hTrust \[data-flag\]"\)\.forEach\(e => \{ e\.hidden = !PROOF\[e\.dataset\.flag\]/.test(read("site/landing.js")));
-  check("the product rises out of the hero's lower edge, so it starts inside the first screen", /#top\.sg\{[^}]*\) 0 170px;/.test(l14) && /main>#how\.sps\{[^}]*margin-top:-130px!important/.test(l14));
+  check("the wall runs past the foot of the first screen, so the page goes on (site/yes.css)", /\.ys-w\{--n:4;--h:calc\(100vw\/var\(--n\)\*4\/3\)[^}]*height:calc\(var\(--h\)\*2\.38\)/.test(read("site/yes.css")));
   for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
     const h = read(f), shots = [...h.matchAll(/<picture class="ft-(en|zh)( o[23])?"><source media="\(max-width:767px\)" srcset="(img\/feat\/[a-z0-9-]+-(en|zh|hant)-m\.webp)" width="(\d+)" height="(\d+)"><img src="(img\/feat\/[a-z0-9-]+-(en|zh|hant)\.webp)"/g)];
     const zh = f.includes("hant") ? "hant" : "zh";
@@ -773,11 +773,13 @@ group("the landing stands on white: no dark ground, no blank box, and the hero s
     check(`${f}: the product window is never blank: the question, the first line, the shop's drawing and all eight permits are in the page`, /id="appAsk"[^>]*>[^<]{10,}</.test(app) && /class="tea-h"[^>]*>[^<]{6,}</.test(app) && [0, 1, 2, 3, 4, 5, 6, 7].every((k) => app.includes(`class="pt p${k}`) && app.includes(`data-k="${k}"`)), app.length);
   }
   check("the shop's drawing is the one its script makes, and it asks nothing of the reader's network", (() => { execFileSync("node", ["scripts/tea-house.mjs", "--check"], { stdio: "pipe" }); return !/<image|href="http/.test(read("site/index.html").split("<!-- tea-house -->")[1].split("<!-- /tea-house -->")[0]); })());
-  // land25 (Dec 26): the headline's first words are the sign over the shop, its second half stands under it
-  for (const [f, you, line, close] of [["site/index.html", "Your brand", "open in every city you dream of.", "Your next city is waiting."], ["site/zh.html", "您的品牌", "开到您想去的每一座城市。", "下一座城市在等您。"]]) {
-    const h = read(f), h1 = (h.match(/<h1>([\s\S]*?)<\/h1>/) ?? [])[1] ?? "";
-    check(`${f}: the headline is where the brand ends up, read whole by a machine too, and the close is the next city`, strip(h1).replace(/\s+/g, " ").replace(/\s?,\s?/, ", ").trim() === `${you}, ${line}` && h.includes(close), strip(h1));
-    check(`${f}: the hero still has its video, the brands and the box`, /id="hVid"/.test(h) && /<form class="sg-f" id="sgF" data-src="hero"/.test(h) && /id="partners"/.test(h));
+  // Dec 30: the headline is who is waiting; the dream it opens on since land25 (Dec 26), the shop with the visitor's own sign, is behind the
+  // first sheet, and the end of the page: the sign over it is that line's first words, and its second half stands under it
+  for (const [f, head, you, line, close] of [["site/index.html", "Behind every form, somebody is waiting for a yes.", "Your brand", "open in every city you dream of.", "Your next city is waiting."], ["site/zh.html", "每张表格背后，都有人在等一句“批了”。", "您的品牌", "开到您想去的每一座城市。", "下一座城市在等您。"]]) {
+    const h = read(f), h1 = [...h.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map(m => strip(m[1]).trim()), night = h.slice(h.indexOf('<section class="sg" id="night">'), h.indexOf("</section>", h.indexOf('<section class="sg" id="night">'))), h2 = (night.match(/<h2>([\s\S]*?)<\/h2>/) ?? [])[1] ?? "";
+    check(`${f}: one headline, and it is who is waiting`, h1.length === 1 && (f.includes("zh") ? h1[0].replace(/\s/g, "") : h1[0]) === head, h1.join(" | "));
+    check(`${f}: where the brand ends up is read whole by a machine too, behind the first sheet and at the end, and the close is the next city`, strip(h2).replace(/\s+/g, " ").replace(/\s?,\s?/, ", ").trim() === `${you}, ${line}` && h.includes(`data-i18n="ys.you">${you}${f.includes("zh") ? "，" : ", "}${line}</span>`) && h.includes(close), strip(h2));
+    check(`${f}: the first screen has the box, and the brands stand under the wall`, /<form class="sg-f" id="sgF" data-src="hero"/.test(h) && /<\/section>\s*<div class="ys-b"><div class="sg-b"><p id="sgB"/.test(h) && /id="partners"/.test(h));
     check(`${f}: the sign takes a name, says so, and its default is a sign made ahead in the page's language`, /<input class="sg-i" id="sgI"[^>]*maxlength="40"/.test(h) && /<label class="sg-h" id="sgK" for="sgI"/.test(h) && h.includes(`data-i18n="sg.you">${you}</b>`) && /<i class="sg-y" aria-hidden="true"><\/i>/.test(h) && [".webp", ".avif"].every(e => { const n = `/img/sign/${f.includes("zh") ? "zh" : "en"}${e}`; return css.includes(`url(${n})`) && existsSync("site" + n); }));
     check(`${f}: once a name is on it, the sign can be sent`, /<button type="button" class="sg-u" id="sgS"[^>]*data-i18n="sg\.send">[^<]+<\/button>/.test(h) && /<button type="button" class="sg-u" id="sgV"[^>]*>[^<]+<\/button><input class="sr" id="sgU" type="file" accept="image\/\*"><label class="sg-u" id="sgG" for="sgU"/.test(h));
   }
@@ -792,21 +794,25 @@ group("the landing stands on white: no dark ground, no blank box, and the hero s
     if (h > 0) { const c = b.subarray(h + 4); let bits = 0; for (let k = 0; k < 32; k++) if ((c[2 + (k >> 3)] >> (7 - (k & 7))) & 1) bits += 2 ** k; return `hvc1.${c[1] & 31}.${bits.toString(16)}.${(c[1] >> 5) & 1 ? "H" : "L"}${c[12]}.${hex(c[6])}`; }
     return a > 0 ? `avc1.${hex(b[a + 5])}${hex(b[a + 6])}${hex(b[a + 7])}` : ""; };
   for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) { const said = [...read(f).matchAll(/<source src="\/?(media\/street[\w-]*\.(?:webm|mp4))[^"]*" type=(?:"([^"]*)"|'([^']*)')/g)].map(m => [m[1], /codecs="([^"]+)"/.exec(m[2] ?? m[3])?.[1] ?? "", codec(m[1])]);
-    check(`${f}: each of the six films is what the page says it is`, said.length === 6 && said.every(([, page, is]) => (page ? page === is : /^avc1\.6400([0-2]\d)$/.test(is) && parseInt(is.slice(-2), 16) <= 40)), JSON.stringify(said)); }
+    check(`${f}: each film is what the page says it is, the phone's three behind the first sheet, and those and the laptop's three at the end`, said.length === 9 && said.every(([, page, is]) => (page ? page === is : /^avc1\.6400([0-2]\d)$/.test(is) && parseInt(is.slice(-2), 16) <= 40)), JSON.stringify(said)); }
   check("the dream promises no date and no count", hero.length > 0 && !/\b(guarantee|in \d+ (days|weeks)|on time|by [A-Z][a-z]+ \d)/i.test(hero));
 });
 
-// The first screen's one action (2026-12-03, land12; land25, Dec 26: "one picture, one line, one box"): the box is a white
-// field with a dark button on every width, and nothing else on the screen is. What stood round it (three doors, ready plans,
-// a sheet, a tint over the film) is gone, and stays gone. scripts/hero-check.mjs measures the same in a browser.
-group("the first screen is one picture, one line and one box", () => {
-  const css = read("site/landing.css"), js = read("site/landing.js"), sheet = css.slice(css.indexOf("the sign (land25"));
+// The first screen's one action (2026-12-03, land12; Dec 26: "one picture, one line, one box"; Dec 30: a wall of the agencies' forms, and
+// one card on it). The box is the one thing to fill in, with a dark button on every width; a visa, a call and the FDA's renewal stand under
+// it, and nothing else does. scripts/hero-check.mjs measures the same in a browser, npm run test:yes holds what the wall does.
+group("the first screen is a wall of forms with one line and one box on it", () => {
+  const css = read("site/landing.css"), js = read("site/landing.js"), sheet = css.slice(css.indexOf("the sign (land25")), yes = read("site/yes.css");
   for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
-    const h = read(f), hero = h.slice(h.indexOf('<section class="sg" id="top">'), h.indexOf("</section>", h.indexOf('<section class="sg" id="top">')));
-    check(`${f}: one form, two doors beside it, and none of what stood round it`, (hero.match(/<form\b/g) ?? []).length === 1 && (hero.match(/class="sg-a"/g) ?? []).length === 2 && !/id="(desk|hx|pap|papVisa|papFda|hCity)"/.test(hero), hero.length);
-    check(`${f}: the film says nothing of another business: its own first frame is under it, and it shows once it runs`, /<img class="sg-s" src="media\/street\.webp/.test(hero) && !/poster=/.test(hero) && /\.sg-v video\{opacity:0\}\.sg-v video\.on\{opacity:1\}/.test(css));
+    const h = read(f), at = h.indexOf('<section class="ys" id="top"'), hero = h.slice(at, h.indexOf("</section>", at)), tiles = hero.match(/<figure class="ys-t[\s\S]*?<\/figure>/g) ?? [], end = h.indexOf('<section class="sg" id="night">'), night = h.slice(end, h.indexOf("</section>", end));
+    check(`${f}: one form, three doors under it, one of them a call, and none of what stood round it`, (hero.match(/<form\b/g) ?? []).length === 1 && (hero.match(/class="sg-a( ys-c)?"/g) ?? []).length === 3 && (hero.match(/data-book/g) ?? []).length === 1 && !/id="(desk|hx|pap|papVisa|papFda|hCity)"/.test(hero), hero.length);
+    const turns = tiles.map(t => +/data-n="(\d+)"/.exec(t)[1]).sort((x, y) => x - y), files = [...hero.matchAll(/\/img\/yes\/[\w-]+\.(?:avif|webp)/g)].map(m => m[0]);
+    check(`${f}: twelve sheets, each an agency's own page and each with a turn of its own; behind each somebody, or the word for yes, and every picture is there`, tiles.length === 12 && turns.join() === "1,2,3,4,5,6,7,8,9,10,11,12" && tiles.every(t => /<picture class="ys-f">[\s\S]*?\/img\/yes\/f-[\w-]+\.webp/.test(t) && (/class="ys-x"/.test(t) || /<b data-i18n="ys\.yes">[^<]+<\/b><span/.test(t) && /<img [^>]*alt="[^"]{12,}"/.test(t))) && files.length > 40 && files.every(x => existsSync("site" + x)), `${tiles.length} ${turns}`);
+    check(`${f}: it says under them that the scenes are illustrative, and nobody on the wall is called a customer`, /<p class="ys-n" data-i18n="vis\.ill">[^<]{12,}<\/p>/.test(h) && !/customer|client|客户|客戶/i.test(strip(hero)), strip(hero).slice(0, 200));
+    check(`${f}: the film says nothing of another business: its own first frame is under it, and it shows once it runs`, /<img class="sg-s" src="media\/street\.webp/.test(night) && !/poster=/.test(night + hero) && /\.sg-v video\{opacity:0\}\.sg-v video\.on\{opacity:1\}/.test(css) && /\.ys-vi video\{[^}]*opacity:0\}\.ys-vi video\.on\{opacity:1\}/.test(yes));
   }
-  check("the box is white with a dark button", /\.sg-f\{[^}]*background:#fff/.test(sheet) && /\.sg-f button\{[^}]*background:#0F0E0D;color:#fff/.test(sheet));
+  check("the card is white, and its button dark", /\.ys-card\{[^}]*background:#fff/.test(yes) && /\.sg-f button\{[^}]*background:#0F0E0D;color:#fff/.test(sheet));
+  check("the shop on the wall shows the part of the film a phone gets, where the sheet lays it, with the sign where it hangs (scripts/art/street/cut.sh; src/site/lit.ts, BOX)", (() => { const [, W, H, w, h, x] = read("scripts/art/street/cut.sh").match(/scale=(\d+):(\d+):flags=lanczos,crop=(\d+):(\d+):(\d+):0/) ?? [], of = (a, b) => +(+a / +b * 100).toFixed(3), B = /BOX = \{ x: (\d+), y: (\d+), w: (\d+), h: (\d+) \}/.exec(read("src/site/lit.ts")); return !!w && !!B && yes.includes(`.ys-vi video{inset:0 auto auto ${of(x, W)}%;width:${of(w, W)}%;height:${of(h, H)}%`) && yes.includes(`.ys-y{inset:${of(B[2], 900)}% auto auto ${of(B[1], 1600)}%;width:${of(B[3], 1600)}%;height:${of(B[4], 900)}%`); })());
   check("the lights come on by themselves, and stand lit where less motion is asked for", /@keyframes sgShop/.test(sheet) && /prefers-reduced-motion:reduce\)\{\.sg-d\{display:none\}/.test(sheet));
   check("the film is cut for a phone where the sheet lays it (scripts/art/street/cut.sh)", (() => { const [, W, H, w, h, x] = read("scripts/art/street/cut.sh").match(/scale=(\d+):(\d+):flags=lanczos,crop=(\d+):(\d+):(\d+):0/) ?? [], of = (a, b) => +(+a / +b * 100).toFixed(3); return !!w && sheet.includes(`.sg-v video{inset:0 auto auto ${of(x, W)}%;width:${of(w, W)}%;height:${of(h, H)}%}`); })());
   // no model redraws a film of ours (docs/LESSONS.md, 2026-12-26, "it looks ai generated rn"): the street is laid together from its own frames, lit and unlit in one colour, with grain over both
@@ -1116,7 +1122,7 @@ group("the first screen's doors say what their pages sell", () => {
   const visas = JSON.parse(read("site/data/visas.json")), least = Math.min(...visas.places.flatMap(p => p.routes.filter(r => r.sell && r.price).map(r => r.price[0])));
   check(`the visa door's "from" price is the least any trip costs ($${least})`, word("dr.visap", 0) === `From $${least}` && word("dr.visap", 1) === `${least} 美元起`, word("dr.visap", 0));
   for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
-    const h = read(f), hero = h.slice(h.indexOf('<section class="sg" id="top">'), h.indexOf("</section>", h.indexOf('<section class="sg" id="top">')));
+    const h = read(f), hero = h.slice(h.indexOf('<section class="ys" id="top"'), h.indexOf("</section>", h.indexOf('<section class="ys" id="top"')));
     check(`${f}: a visa and the FDA, each a link to its own page before any script runs`, /id="drVisa" href="\/visas"/.test(hero) && /id="drFda" href="\/(zh\/|zh-hant\/)?fda-renewal"/.test(hero));
     check(`${f}: the FDA's door closes when its page does`, h.includes(`data-deadline="${FDA.deadline}"`) && h.includes(`data-until="${FDA.ordersUntil}"`));
   }

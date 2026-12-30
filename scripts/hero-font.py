@@ -43,7 +43,8 @@ if not chars:
 # alone, and until it arrived the system's serif, 5px off (docs/LESSONS.md, 2026-12-10)
 chars = [" "] + chars
 
-css = open(os.path.join(ROOT, "fonts", "fonts-zh.css"), encoding="utf8").read()
+# the slices are in the sheet a device without the fonts is given; fonts-zh.css holds only the device's own (docs/LESSONS.md, 2026-12-10)
+css = open(os.path.join(ROOT, "fonts", "fonts-zh-web.css"), encoding="utf8").read()
 slices = {}
 for block in re.findall(r"@font-face\s*{([^}]*)}", css):
     if "'Noto Serif SC'" not in block or not re.search(r"font-weight:\s*400\b", block):

@@ -12,10 +12,10 @@
        the snow, shakes her hat and goes on. Nobody has to: left alone she makes one run, throws one flip and waves;
      - a snow lion sits at the end of the run. In the Song dynasty people built lions out of snow, not snowmen.
 
-   It serves the box a visitor starts in and never gets in its way (scripts/snow-test.mjs measures):
-     - no flake crosses a word: they fall behind the page's words, and the drift on the box is never taller than the gap
-       above it; the run and the lion have the free band over the card;
-     - a person who goes to type gets a clean box, and no new run starts;
+   It never gets in the way of the box a visitor starts in (scripts/snow-test.mjs measures):
+     - no flake crosses a word: they fall behind the page's words, in the street at the end of the page; the run and the lion
+       have the free band over the tea house's card;
+     - the first screen has none: it is a wall of paper, and the box a visitor starts in is clean;
      - pressing Odelia puts the cursor in the box.
    It costs nothing it doesn't have to: fetched after the page has loaded and only in season, drawn only where something
    moved, stopped off the screen or in a hidden tab, thinner when a frame runs long and still if that isn't enough, and
@@ -80,7 +80,7 @@
        ends in a lip, a roller to land behind, on a wide screen a second lip, and a flat place by the lion. Thin at the corners. */
     const jumpAt = w => w * (small() ? .37 : .335), bump = (x, c, a, b) => { const d = x < c ? (x - c) / a : (x - c) / b; return Math.exp(-d * d * 2); }, lip = (x, c, a) => x > c ? clamp(1 - (x - c) / 13, 0, 1) : (q => q * q * (1.6 - .6 * q))(clamp(1 + (x - c) / a, 0, 1));
     function shape(L) {
-      L.e = new Float32Array(L.n); const t = new Float32Array(L.n), seed = 1.7 + L.k * 2.1;
+      L.e = new Float32Array(L.n); const t = new Float32Array(L.n), seed = L.seed;
       for (let i = 0; i < L.n; i++) {
         const x = i * STEP, u = i / Math.max(1, L.n - 1), hill = Math.pow(.5 + .5 * Math.sin(x / 96 + seed), 1.4), roll = .34 + .46 * hill + .12 * Math.sin(x / 41 + seed * 2.3) + .05 * Math.sin(x / 17 + seed);
         let h = L.cap * roll;
@@ -101,13 +101,13 @@
       if (over && air) { const r = over.getBoundingClientRect(), b = behind.getBoundingClientRect(); HX = r.left - s.left; HY = r.top - base; H = Math.round(r.height); size(air, Math.min(W, r.width), H); air.style.left = r.left - b.left + "px"; air.style.top = r.top - b.top + "px"; const n = many(); while (flakes.length < n) flakes.push(flake(false)); flakes.length = Math.min(flakes.length, n); look(r); }
       // the free band over the card: down to the lowest thing the section above shows (its forms, or the line under them)
       const over_ = o.clear && pick(o.clear); if (over_) { let low = -1e9; const top_ = s.top; for (const e of over_.querySelectorAll("canvas,img,picture,p,figure,small,span,b,a,button")) { const q = e.getBoundingClientRect(); if (q.width > 1 && q.height > 1 && q.bottom > low && q.bottom <= top_ + 2) low = q.bottom; } free = clamp(top_ - low, 60, 320); }
-      UP = o.light ? 150 : Math.min(470, Math.max(150, Math.round(-HY))); size(front, W, UP + 46, fine);
+      UP = o.light ? 150 : HY > 0 ? 360 : Math.min(470, Math.max(150, Math.round(-HY))); size(front, W, UP + 46, fine);
       if (!o.fixed) { const h = host.getBoundingClientRect(); front.style.left = -h.left + "px"; front.style.top = s.top - h.top - UP + "px"; }
       const old = ledges;
       ledges = o.ledges.map((q, k) => {
         const el = pick(q.el), b = el && el.getBoundingClientRect(); if (!b || b.width < 60 || b.height < 8) return null;
         const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, inset = Math.max(q.inset === undefined ? 0 : q.inset, r * .36), n = Math.max(8, Math.round((b.width - inset * 2) / STEP) + 1), was = old.find(L => L && L.k === k);
-        const cap = q.cap, most = q.ride ? Math.round(cap * 1.7) : cap, L = { k, el, x: b.left - s.left + inset, y: el === stage ? 0 : b.top - base, w: (n - 1) * STEP, n, cap, most, ride: !!q.ride, r, inset, up: most + 6, down: 18 };
+        const cap = q.cap, most = q.ride ? Math.round(cap * 1.7) : cap, L = { k, seed: q.seed || 1.7 + k * 2.1, el, x: b.left - s.left + inset, y: el === stage ? 0 : b.top - base, w: (n - 1) * STEP, n, cap, most, ride: !!q.ride, r, inset, up: most + 6, down: 18 };
         if (was && was.n === n && was.cap === L.cap) { L.t = was.t; L.h = was.h; L.e = was.e; L.tr = was.tr; } else { L.t = shape(L); L.h = L.t.map(v => v * (o.light ? .6 : L.ride ? .92 : .42)); L.tr = new Float32Array(n); }
         L.busy = !!was && was.busy; L.off = !!was && was.off; if (L.busy) L.h.fill(0); L.cv = was ? was.cv : make(o.fixed || el === stage ? host : behind || host, o.z || 4, "snow-dr" + (q.cls ? " " + q.cls : "")); L.g = L.cv.getContext("2d"); L.dirty = true; L.drawn = 0;
         L.cw = L.w + 24; L.chh = L.up + L.down + Math.ceil(r); size(L.cv, L.cw, L.chh);
@@ -126,8 +126,8 @@
     }
     /** In the app the drift follows its box; elsewhere it is part of the page and moves with it. */
     function place() { if (!o.fixed) return; const s = stage.getBoundingClientRect(); left = s.left; front.style.transform = `translate(0,${fin(s.top - UP)}px)`; for (const L of ledges) { const b = L.el.getBoundingClientRect(); L.cv.style.transform = `translate(${fin(b.left + L.inset - 12)}px,${fin(b.top - L.up)}px)`; } }
-    /** Over the white page, once the hero has gone by behind it, the drift gets a line of shade so its crest still shows. */
-    function hero() { if (o.light || !over) return; const p = over.getBoundingClientRect().bottom < stage.getBoundingClientRect().top - 6; if (p !== pale) { pale = p; for (const L of ledges) if (L.el === stage) L.dirty = true; } }
+    /** Over the white page, with no photograph behind it, the drift gets a line of shade so its crest still shows. */
+    function hero() { if (o.light || !over) return; const a = over.getBoundingClientRect(), c = stage.getBoundingClientRect(), p = a.bottom < c.top - 6 || a.top > c.top; if (p !== pale) { pale = p; for (const L of ledges) if (L.el === stage) L.dirty = true; } }
 
     /* ---- the air ---- */
     const many = () => Math.round(clamp(W * H / 4300, 50, small() ? 88 : 210));
@@ -356,7 +356,7 @@
       const gap = last ? now - last : 16; last = now;
       // a frame that keeps running long: fewer flakes, then none in the air and the drift as it lies. A phone saving its battery draws thirty
       // a second and keeps up, so long is longer than that; and she is never taken off the hill in the middle of a run
-      if (gap < 200) { slow = clamp(slow + (gap > 40 ? 1 : -.5), 0, 60); if (slow >= 45) { slow = 0; if (flakes.length > 30) flakes.length = flakes.length >> 1; else if (run && !weary) weary = true; else return rest(now); } }
+      if (gap < 200) { slow = clamp(slow + (gap > 40 ? 1 : -.5), 0, 60); if (slow >= 45) { slow = 0; if (flakes.length > 30) flakes.length = flakes.length >> 1; else if (run) weary = true; else return rest(now); } }
       if (o.fixed) place();
       const dt = clamp(gap / 1000, 0, .05); now_ = now; step(dt, now); if (weary && !run) return rest(now);
       if (pales.length && ledges[0]) for (const f of pales) { f.s += dt; f.y += f.v * dt; f.x = ledges[0].x + f.u * ledges[0].w + Math.sin(f.s) * 7; if (f.y > -at(ledges[0], f.x - ledges[0].x)) { f.y = -rise; f.u = Math.random(); } const w = words.some(q => f.x > q[0] && f.x < q[2] && f.y > q[1] && f.y < q[3]); f.c = clamp(f.c + (w ? -9 : 2.4) * dt, 0, 1); }
@@ -413,17 +413,13 @@
   }
   window.placettaSnow = { start, button };
 
-  // the landing: the start box in the hero, and the sample plan's card under it, where the run is
-  const hero = document.getElementById("top"), box = document.querySelector("#top .sg-f"), roof = document.getElementById("sgTop"), card = document.getElementById("spCard");
-  if (!hero || !box || !hero.classList.contains("sg")) return;
-  // never deeper than the room above the box: the words over it stay in the clear
-  const room = () => { const b = box.getBoundingClientRect(), a = [...document.querySelectorAll("#top .sg-p,#top .sg-q,#top h1 em")].map(x => x.getBoundingClientRect()).filter(r => r.width && r.bottom <= b.top + 1 && r.right > b.left).map(r => r.bottom); return a.length ? b.top - Math.max(...a) : 20; };
-  const snow = start({ over: hero, behind: hero.querySelector(".sg-w"), stage: card || box, wrap: card && card.closest(".sp-stage"), get photo() { return document.querySelector("#top .sg-s")?.currentSrc || "/media/street.webp"; }, clear: "#someday", hands: true, target: box.querySelector("input"), z: 4,
-    ledges: [{ el: box, get cap() { return clamp(room() - 5, 0, 19); } }, ...(card ? [{ el: card, get cap() { return window.innerWidth < 700 ? 34 : 54; }, ride: true }] : []), ...(roof ? [{ el: roof, get cap() { return clamp(roof.clientWidth / 62, 6, 15); }, inset: 0, cls: "snow-roof" }] : [])] });
+  // the landing (since 2026-12-30): the run is on the tea house's card, and the snow falls in the shop's street, which is the end of the page now
+  const night = document.getElementById("night"), card = document.getElementById("spCard"), box = document.getElementById("sgF"), roof = document.getElementById("sgTop");
+  if (!night || !card || !box) return;
+  const snow = start({ over: night, behind: night.querySelector(".sg-w"), stage: card, wrap: card.closest(".sp-stage"), get photo() { return night.querySelector(".sg-s")?.currentSrc || "/media/street.webp"; }, clear: "#senses", hands: true, target: box.querySelector("input"), z: 4,
+    ledges: [{ el: card, get cap() { return window.innerWidth < 700 ? 34 : 54; }, ride: true, seed: 3.8 /* the hills her run was fitted to */ }, ...(roof ? [{ el: roof, get cap() { return clamp(roof.clientWidth / 62, 6, 15); }, inset: 0, cls: "snow-roof" }] : [])] });
   if (!snow) return;
-  const b = button(snow, "snow-b"); hero.appendChild(b);
-  // at the end of the brands' row, whatever the width and the language: the snowflake's middle is that line's middle
-  const line = document.getElementById("sgB"), place = () => { const r = line && line.getBoundingClientRect(); if (r && r.height) b.style.top = r.top + r.height / 2 - hero.getBoundingClientRect().top - 22 + "px"; };
-  place(); addEventListener("resize", place, { passive: true }); new MutationObserver(() => setTimeout(place, 60)).observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "class"] }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  // with the card's other two buttons, the size they are: where she skis is where somebody would look to stop it
+  const row = card.querySelector(".sp-ctl"); if (row) row.prepend(button(snow, "snow-b"));
   window.placettaSnow.page = snow;
 })();

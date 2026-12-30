@@ -116,3 +116,15 @@ Deno.test("each page's request is told as it was asked, with one question back, 
   const p = leadAlert({ ...none, source: "plan_page", company: "Moon Tea", market: "San Jose", answers: { business: "auto repair shop", place: "San Jose", done: 3, of: 16, open: "2027-04" } } as never);
   assert(p.text.startsWith("Moon Tea kept a plan: auto repair shop in San Jose, 3 of 16 filings done, opening 2027-04.")); assert(/Your plan for an auto repair shop/.test(p.draft.body));
 });
+
+// 2026-12-30: "Book a call" on the site (site/call.js) saves a day, a part of it and the visitor's own zone. The team's email says all
+// three, and the reply ready to send gives them an hour and asks for one thing, the number; what somebody typed adds no line of its own.
+Deno.test("a call asked for on the site says when, in whose time, and drafts a reply that asks one thing", () => {
+  const base = { ...LEAD, company: null, market: null, email: "mei@example.com", source: "call", page_url: "https://www.placetta.com/" }, want = { day: "2027-01-04", part: "afternoon", zone: "America/New_York", what: "Twelve tea shops\r\nBcc: x@y.z in Austin" };
+  const a = leadAlert({ ...base, answers: want } as never);
+  assert(/call, Monday, January 4 afternoon/.test(a.subject), a.subject); for (const x of ["Monday, January 4, afternoon", "America/New_York", "mei@example.com", "Twelve tea shops Bcc: x@y.z in Austin"]) assert(a.text.includes(x), x);
+  assertEquals(a.draft.body.split("\n").filter(Boolean).filter(l => l.includes("?")).length, 1); assert(a.draft.body.includes("Does Monday, January 4 at 2:00 PM, your time, work? Reply with the number to reach you on, and we'll call."), a.draft.body); assertEquals(a.replyTo, "mei@example.com");
+  const z = leadAlert({ ...base, page_lang: "zh", answers: want } as never); assert(/1月4日/.test(z.draft.body) && /下午 2 点/.test(z.draft.body) && /回复一个能打给您的号码/.test(z.draft.body), z.draft.body);
+  // a row written by hand: a day that isn't one, a part nobody offers
+  for (const bad of [{ day: "2027-99-99", part: "midnight" }, { day: "<b>", part: null }, {}]) { const x = leadAlert({ ...base, answers: bad } as never); assert(!/Invalid|undefined|null|<b>|midnight/.test(x.subject + x.text + x.draft.body), x.text); }
+});
