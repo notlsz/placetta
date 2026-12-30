@@ -1785,6 +1785,6 @@ chosen for them, no weekend or holiday is offered, and the team is told at once 
 | Proof a large company checks first | 9.0 | A named customer speaking on the first screen is what the other five have and we don't |
 | A way to a person | 9.4 | The hour is agreed by email: no calendar is connected |
 | For whoever can't have motion, a graphics card or a mouse | 9.6 | |
-| Speed | SPEED | |
+| Speed | 9.3 | As built, on a slow phone (4G at 1.6 Mbps, a processor four times slower than ours) it is drawn in 0.6 seconds and its largest picture stands in 2.0, as the page before it did; then the phone rests, where the snow kept it working. On a laptop as slow, 2.5 against 2.2: eight sheets of paper weigh more than one dark street |
 
 Overall 9.5, by our own eye. Whether it brings more calls is counted from the day it is live (`docs/growth/markets/us.md`), and not before.
