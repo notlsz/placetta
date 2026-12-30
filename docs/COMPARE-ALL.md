@@ -1782,7 +1782,7 @@ chosen for them, no weekend or holiday is offered, and the team is told at once 
 | A feeling before a product | 9.6 | The people are illustrations and say so. Customers of ours, photographed on their own opening night, would be worth more than all of it |
 | The five senses | 9.4 | Sound needs a press and touch a phone: no page can do more unasked |
 | What we do, understood | 9.2 | It is in the line under the headline, not in it |
-| Proof a large company checks first | 9.0 | A named customer speaking on the first screen is what the other five have and we don't |
+| Proof a large company checks first | 9.0 | No named customer speaks on the first screen, as four executives do on Sierra's; Devin's shows its customers' marks there |
 | A way to a person | 9.4 | The hour is agreed by email: no calendar is connected |
 | For whoever can't have motion, a graphics card or a mouse | 9.6 | |
 | Speed | 9.3 | As built, on a slow phone (4G at 1.6 Mbps, a processor four times slower than ours) it is drawn in 0.6 seconds and its largest picture stands in 2.0, as the page before it did; then the phone rests, where the snow kept it working. On a laptop as slow, 2.5 against 2.2: eight sheets of paper weigh more than one dark street |
