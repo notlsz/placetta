@@ -104,6 +104,7 @@ html[lang^="zh"] .gv .wy-cut li{padding:26px 24px}
 .wl-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.82fr);gap:16px 64px;align-items:end;margin:0 0 clamp(28px,3.4vw,44px)}
 .wl .wl-top h2{margin:0!important;max-width:none!important;text-align:left!important;font-size:clamp(34px,4.3vw,58px)!important;line-height:1.05!important}
 .wl-sub [data-w=src]{display:block}
+.wl-on{display:inline-block;margin-top:6px;font-weight:500;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .wl-sub{margin:0 0 6px;font-size:17px;line-height:26px;color:var(--ink2,#56534D);text-wrap:pretty}
 .wl-g{display:grid;grid-template-columns:minmax(0,1.86fr) minmax(0,1fr);gap:clamp(28px,3.4vw,48px);align-items:stretch}
 .wl-box{position:relative;min-height:452px;align-self:center}

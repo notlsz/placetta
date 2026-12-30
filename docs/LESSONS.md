@@ -17781,7 +17781,7 @@ speaker, it stood with the forty-fives: dark, soft and slow. Then the pitch shif
 - Something asked for twice in the same words was not delivered the first time. Start from why the first answer was believed.
 - What is repaired in the mix is recorded again instead: a tool that pulls a voice apart leaves its marks on it.
 
-## 2026-12-29: a section moved, and the header went on asking for it (live for two hours, found by the look after the deploy)
+## 2026-12-29: a section moved, and the header went on asking for it (live for 45 minutes, found by the look after the deploy)
 
 **What happened.** The header is white on the dark of the first screens and black after them, and it knew where the dark ended by the last dark section's name. That section
 (the eight forms) moved to /more.html and the new stage took its place. So on /more the header was white on white from the top of the page to the forms, three screens
@@ -17793,3 +17793,77 @@ screen, as it ships. Whether words can be read is measured off the screen (`npm 
 **And.** The same look found three cards further down /more, their words printed over one another, and a note saying we have no SOC 2 report under a footer that shows one (the founder
 confirmed the five seals on December 14). The layout checker had listed that page two days before, and it was put down as an older finding. On a page we are changing there are no
 older findings: it is fixed, or the reason it stands is written beside it.
+## 2026-12-27: on a small phone the menu's last button was below the screen, and nothing could bring it up (found adding a line to the menu)
+
+**What happened.** On every page but Home the phone menu opens inside the header. Its ten links, the languages and "Get my plan" are 692 px tall
+under a header of 64, so on an iPhone SE (667 px) the button at its end was cut, and with an eleventh link it was gone.
+
+**The cause.** The header stays put while the page scrolls (`position: sticky`), and the menu is part of it: scrolling moved the page behind the
+menu, never the menu. Home's menu had its own height and its own scroll since November; the copy in `site/nav.css` was written without it, and
+the test that opens the menu counted its links on a screen 800 px tall.
+
+**The guard.** `npm run test:site-links`: the open menu is walked to its end on a phone 600 px tall, and its last button must be on the screen.
+
+**The rule.** Whatever opens inside something that stays put has a height of its own and scrolls in it. A thing that lists what will grow is
+tested on the shortest screen, at its end, not at its beginning.
+
+## 2026-12-30: a price change was tested without the suite that guards prices (caught before it was live)
+
+**What happened.** The next price of a license was written into Odelia's price facts and the home page, and the suites run by hand were the pages', the languages' and billing's. test:agent
+wasn't among them; run whole, it failed twice: her instructions were 31 tokens over their limit, and $199, also a private price, was on the home page.
+
+**The rule.** A change to src/pricing.ts is pushed on a run with nothing skipped: prices are read by the app, the site, billing and Odelia. A number allowed in public is let through as its
+whole sentence, never as a bare number.
+## 2026-12-30: main was red on GitHub's clock and green on ours: the shop on the Traditional home page had a Simplified label
+What was wrong: CI failed on b8723bc and would have on every commit after it, in `test:site-links`, "a page published in
+Traditional": on /zh-hant the stage's picture was labelled "小鱼的客栈. 不想上班了，去大理开个客栈。", in Simplified. `scripts/push.sh` had
+run CI's whole list on that very tree twice here, 108 of 108 each time.
+Why: the stage shows the shop of the visitor's own country, read from the clock's zone, and a clock in no country gets the
+page's own shop, China's. The script wrote that shop's sign and sentence into the picture's label as the place writes them,
+as it does the line beside it; the line is marked the place's own (`data-no-hant`, its own `lang`) and the picture was not, so
+on a page published in Traditional it stood as a Simplified sentence of ours. GitHub's clock is UTC, in no country: China's
+shop. This machine's is New York's: Maya's Coffee, in English, which the check doesn't read. One check, two clocks, two shops.
+Fix: where the script writes a place's sign and sentence into the picture's label it marks the picture as the line is marked
+(site/someday.js). The check opens its pages on UTC whatever the machine's clock is (scripts/site-links-test.mjs), where it
+failed here as it did on GitHub before the fix, and passes with it.
+Rule: a page that reads the visitor's clock is checked on a clock the check names, never on the machine's. GitHub's browser
+and GitHub's fonts were already borrowed for the walk (2026-12-12, 2026-12-26); its clock is the third thing a machine has of
+its own. And words written twice for one thing (a line and its label) carry the same marks in both places.
+
+## 2026-12-30: a check read where the stage was on its way down, one run in three (it held the fix above for an hour)
+What was wrong: `test:someday`, "pressed with its top under the header, the stage comes down to show its count", failed with
+"57 under 68" once in CI's list here and once in three runs alone, on a tree whose stage was right.
+Why: the stage comes down smoothly. The check waited until its top had passed 50 and read it at once: at 57, on its way to 68.
+Fix: two sessions met it the same morning. This one had the check wait until the top stood still for twelve frames (five runs,
+five passes); b9b3c56 reached main first and has it wait until the top is where the check wants it, and that one stands.
+Rule: a check of where something ends up waits for it to stop. "Past a line" is a moment on the way, not the end.
+
+## 2026-12-29: the sentinel called a missing file a failing test (issue #306, a false alarm; found by the fixing task)
+
+**What happened.** The sentinel's hunt runs one suite every half hour on a fresh checkout. When test:lessons' turn came it stopped at `ENOENT: site/guides/plan/index.json` before one
+property ran, and the hunt opened "npm run test:lessons fails on main". Nothing was failing: with the guides built, every property held.
+
+**The cause.** The guides are built, never committed, and two properties read them since December 24. That day's rule, "a job that runs a check reading a built guides file builds the guides
+before it", was written for workflow files and its property reads workflow files; the hunt starts its suite from a script (`scripts/sentinel-hunt.mjs`, `ROTATION`), where the property never looked.
+
+**The guard.** The hunt asks of the suite it picked whether it reads site/guides/ (`readsBuilt`, scripts/sentinel-issues.mjs), builds first when it does, and reports a build that fails as
+its own finding without running the suite. `npm run test:sentinel` holds it.
+
+**The rule.** A rule about what runs before a check covers every place a check is started from: a workflow line, and a script that runs suites by name. A watcher's finding says what it
+saw; a file that isn't there is not a test that failed.
+
+## 2026-12-30: a state lowered every filing fee, and one row of six said so (found by the re-read, fixed before anyone was quoted the old fee twice)
+
+**What happened.** The Missouri Secretary of State took $5 off its filings on October 1, 2026 ("Schedule of Fees and Charges (October 1, 2026)"; forms revised 10/2026). On December 30 the
+re-read called one sentence gone: the foreign LLC's form, replaced that day at the address we read, said $100.00 where it had said $105.00. The LLC's own articles, the corporation's
+incorporation and authority, and the two partnerships went on being found, each on a page the Secretary hadn't changed (the FAQ, "business.asp", last year's forms on the s1 server), and each
+$5 over what the office charges; the partnership row had read the renewal's fee as the registration's since December 4.
+
+**The cause.** A sentence is checked against the page it was read on, and an office keeps more than one page. A fee change shows on the schedule and on the form a person files months
+before the pages that explain them catch up, so "found today" was true of five rows that were wrong.
+
+**The guard.** When a sentence leaves, the reader names every other row read on that office's pages, on any of its servers, and says to read the office's schedule and each of them again
+(`same_office`, scripts/eval/proof-read.py). A property holds it.
+
+**The rule.** A fee is quoted from the office's schedule of fees or from the form that is filed, before any page that explains them. One sentence gone at an office is a question about
+all of that office's rows, the same day.

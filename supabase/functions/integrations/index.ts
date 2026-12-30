@@ -2046,7 +2046,7 @@ async function readPlaces(ws: string, rows: Awaited<ReturnType<typeof listIntegr
   for (const row of rows) {
     try {
       if (row.kind === "toast") {
-        places.push(...await toastLocations(toastCtx(), (await toastPlaces(ws, null)).places));
+        places.push(...await toastLocations(toastCtx(), (await toastPlaces(ws, null)).places, closed));
       } else {
         const conn = await Conn.fromRow(row);
         const call: Call = (url, init) => conn.call(url, init ?? {}, 30000);

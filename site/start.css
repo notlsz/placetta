@@ -151,3 +151,5 @@ html[lang^="zh"] .gv .st-head h1{font-size:clamp(33px,4vw,52px);line-height:1.24
 @media (min-width:640px){.st-bar{padding-inline:max(24px,calc((100vw - 592px)/2))}}
 @media (min-width:1000px){.st-bar{padding-inline:max(40px,calc((100vw - 1200px)/2))}}
 @media (prefers-reduced-motion:reduce){.st-bar,.gv .st-sel,.gv .st-opt,.gv .st-agree{transition:none}}
+.gv .st-soon{color:var(--fg);font-weight:600}
+.gv .st-soon[hidden]{display:none}
