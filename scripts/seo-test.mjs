@@ -534,7 +534,7 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     const inRange = new Set((/unicode-range:\s*([^;]+)/.exec(last)?.[1] ?? "").split(",").map(r => parseInt(r.trim().slice(2), 16)));
     for (const f of ["site/zh.html", "site/zh-hant.html"]) {
       const h = read(f), h1 = (/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(h)?.[1] ?? "").replace(/<[^>]+>/g, "");
-      const lacks = [...new Set([...h1].filter(c => c.codePointAt(0) >= 0x2e80 && !inRange.has(c.codePointAt(0))))];
+      const lacks = [...new Set([...h1].filter(c => (c.codePointAt(0) >= 0x2e80 || "“”‘’—…".includes(c)) && !inRange.has(c.codePointAt(0))))];
       check(`${f}: the headline font holds every character of the headline (else: npm run fonts:hero)`, h1.length > 4 && !lacks.length, lacks.join(""));
       const pre = [...h.matchAll(/<link rel="preload" as="font"[^>]*href="([^"]+)"/g)].map(m => m[1]);
       check(`${f} preloads the headline font and no other`, pre.length === 1 && pre[0] === `/fonts/${hero.file}`, pre.join(", "));

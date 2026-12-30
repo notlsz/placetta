@@ -35,7 +35,7 @@ for n in PHOTOS:
     im = Image.open(f"{ROOT}/site/img/stories/{n}.webp").convert("RGB"); save(im.resize((540, 720), Image.LANCZOS), f"p-{n}", 52, 72); save(im, f"p-{n}-l", 50, 74)
 for i, n in enumerate(FORMS):
     im = Image.open(f"{ROOT}/site/img/paper/{n}.webp").convert("RGB")
-    for w, k in ((480, ""), (720, "-l")): save(sheet(im, w, i + 3), f"f-{n}{k}", 40, 58)
+    for w, k, q in ((480, "", 28), (720, "-l", 30)): save(sheet(im, w, i + 3), f"f-{n}{k}", q, 58)   # these are what a phone waits for first
 # five thousand: the crew waving their caps, cut above the truck's badge, which is somebody's trademark
 im = Image.open(f"{ROOT}/site/img/stories/manufacturing.webp").convert("RGB").crop((0, 14, 900, 446)); im = im.resize((1440, 691), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 60, 2)); im.save(f"{OUT}/scale.webp", quality=72, method=6); print("scale", os.path.getsize(f"{OUT}/scale.webp") // 1024, "KB")
 print({k: f"{v // 1024} KB" for k, v in SIZE.items()}, len(os.listdir(OUT)), "files")
