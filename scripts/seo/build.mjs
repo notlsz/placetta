@@ -33,6 +33,7 @@ import { ledgerBody, reportBody } from "./does.mjs";
 import { KINDS, NEAR, WALL_CSS, wall } from "./companies.mjs";
 import { paperFigure, paperFiles, PAPERS } from "./paper.mjs";
 import { odSymbol, whyBody, whyCss, WHY_META, WHY_PATHS } from "./why.mjs";
+import { ontoBody, ONTO_CSS, ONTO_META, ONTO_PATHS } from "./ontology.mjs";
 import { GOV_META, govBody, govFaq, OK as GOV_OK } from "./government.mjs";
 import { OFF as UNI_OFF, UNI_META, uniBody, uniFaq } from "./universities.mjs";
 import { NP_META, npBody, npFaq } from "./nonprofits.mjs";
@@ -294,7 +295,7 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
   }
   page = page.replace('<p class="prps" id="prPs">Billed yearly</p>', '<p class="prps" id="prPs">按年计费</p>');
   // the footer's money links go to the Chinese pages on /zh (the founder, 2026-12-21: 美国开店 / 美国商标注册 / 价格 / L1签证)
-  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"').replace('href="/why"', 'href="/zh/why"').replace('href="/door"', 'href="/zh/door"').replace('href="/plan?form=', 'href="/zh/plan?form=').replace('href="/inspect"', 'href="/zh/inspect"').replace('href="/someday"', 'href="/zh/someday"')
+  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"').replace('href="/why"', 'href="/zh/why"').replace(/href="\/permission-ontology"/g, 'href="/zh/permission-ontology"').replace('href="/door"', 'href="/zh/door"').replace('href="/plan?form=', 'href="/zh/plan?form=').replace('href="/inspect"', 'href="/zh/inspect"').replace('href="/someday"', 'href="/zh/someday"')
     .replace(/<a href="\/pricing" data-sec="pricing" data-i18n="foot.pricing">/g, '<a href="/zh/pricing" data-sec="pricing" data-i18n="foot.pricing">');
   const d = dated("/zh", versioned(page));
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
@@ -1678,7 +1679,7 @@ const MONEY_CSS = `<style>.mlead{font-size:1.1em}.mcta{display:flex;flex-wrap:wr
 function moneyPage(m, lang) {
   const path = m[lang], zhish = lang !== "en", L = lang === "en" ? "en" : "zh";
   // the pay page is one page in every script: a link from the Traditional page opens it in Traditional (site/hant.js)
-  const conv = x => lang === "hant" ? toHant(x).replace(/href="\/start\?lang=zh"/g, 'href="/start?lang=zh#script=hant"').replace(/href="\/zh\/(fda-renewal|fda-registration|delaware)"/g, 'href="/zh-hant/$1"') : x;
+  const conv = x => lang === "hant" ? toHant(x).replace(/href="\/start\?lang=zh"/g, 'href="/start?lang=zh#script=hant"').replace(/href="\/zh\/(fda-renewal|fda-registration|delaware|permission-ontology)"/g, 'href="/zh-hant/$1"') : x;
   const title = conv(m.title[L]), desc = conv(m.desc[L]), h1 = conv(m.h1[L]), body = conv(m.body[L].join("\n"));
   const htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang], store = L;
   let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
@@ -1769,6 +1770,23 @@ for (const lang of ["en", "zh", "hant"]) {
     { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [title.replace(/[｜|:：].*$/, "").trim(), path]])] }), "</title>");
   put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), WHY_PATHS.zh) : lang === "zh" ? zhShell(html) : html);
 }
+/* ------------------------------------------------------------ the Permission Ontology (scripts/seo/ontology.mjs), one page a language, built as /why is */
+// its styles are in the page and its script is one for three languages: the host counts files (npm run test:host)
+for (const lang of ["en", "zh", "hant"]) {
+  const path = ONTO_PATHS[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x).replace(/href="\/zh(?=[/#])/g, 'href="/zh-hant').replace(/data-to="\/zh\//g, 'data-to="/zh-hant/') : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang];
+  const title = conv(ONTO_META.title[L]), desc = conv(ONTO_META.desc[L]);
+  let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
+    + `<main class="gvm">\n<article lang="${htmlLang}" class="gv">\n${conv(ontoBody(L))}\n</article>\n` + shellFoot;
+  html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
+    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")}catch(e){}</script>\n</head>`)
+    .replace("</body>", `<script>(function(){var to=${JSON.stringify(ONTO_PATHS)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=to[k]}},true)})})()</script>\n</body>`)
+    .replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
+  const d = dated(path, html);
+  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", image: ORIGIN + `/media/og-ontology${lang === "en" ? "" : "-" + lang}.jpg`, extra: SERIF_PRELOAD + "\n" + moneyAlts(ONTO_PATHS) + `\n<link rel="stylesheet" href="/government.css">\n<style>${ONTO_CSS.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n+/g, "\n").trim()}</style>\n<script src="/places.js" defer></script>\n<script src="/ontology.js" defer></script>\n`, ld: [
+    { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [title.replace(/[｜|:：].*$/, "").trim(), path]])] }), "</title>");
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), ONTO_PATHS.zh) : lang === "zh" ? zhShell(html) : html);
+}
 /* ------------------------------------------------------------ the sign by the register (scripts/seo/door-page.mjs, src/door), one page a language */
 {
   const min = f => transformSync(readFileSync(f, "utf8"), { loader: "css", minify: true }).code;
@@ -1834,7 +1852,7 @@ for (const lang of ["en", "zh", "hant"]) {
 }
 const MONEY_PATHS = MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant]);
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), ...Object.values(SOMEDAY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(ONTO_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), ...Object.values(SOMEDAY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
@@ -1901,6 +1919,7 @@ Every page of the website and the Help Center has a Markdown copy beside it, the
 - [What agents may read and use](${ORIGIN}/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
 - [News, guides and help as they change](${ORIGIN}/feed.xml) (Atom; [RSS](${ORIGIN}/rss.xml))
 - [The plan preview and Partner API (OpenAPI)](${ORIGIN}/openapi.json)
+- [The Permission Ontology](${ORIGIN}/permission-ontology): Placetta's model of the authority, obligation, evidence and action behind each license, permit and registration a business needs, resolved in filing order for one location. Try it on the page with any of 55 US cities.
 - [Placetta's MCP server](${ORIGIN}/.well-known/mcp/server-card.json): at ${ORIGIN}/mcp. No sign-in for permit plans, visa routes, regulated licenses, prices, a priced quote, ordering Placetta for a business and a start link for the person; a customer's own stores are read only and ask them to sign in
 - [Buying Placetta for a business](${ORIGIN}/agents.txt): quote, then request_order once your person agrees; nothing is filed or charged without the business's approval
 

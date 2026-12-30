@@ -2260,8 +2260,14 @@ for (const l of ["en", "zh"] as const) {
   writeFileSync(`site/guides/plan/wall-${l}.json`, rows);
   if (l === "zh") writeFileSync("site/guides/plan/wall-zh.hant.json", hantData(rows, NOINDEX));
 }
+/* What stands behind each filing of an American city's plan, for the live figure on /permission-ontology (site/ontology.js): which
+   government gives it (0 a city, 1 a county, 2 a state, 3 federal), and, when it's current, the agency's own sentence, the page
+   it's on and the day it was read. A filing whose sentence isn't current has its level only, and the figure links its page. */
+const LEVEL_AT: Record<string, number> = { city: 0, county: 1, state: 2, federal: 3 };
+writeFileSync("site/guides/plan/evidence.json", JSON.stringify(Object.fromEntries([...new Set(guides.filter(g => isUS(g.place)).flatMap(g => g.forms))].map(f => {
+  const seen = f.proof && proofCurrent(f.proof, TODAY); return [f.id, [LEVEL_AT[f.level] ?? 2, ...(f.proof && seen ? [f.proof.quote, f.proof.read, seen] : [])]]; }))));
 // what the pages say about the wall, so no number on them is typed by hand (scripts/seo/build.mjs)
-writeFileSync("site/guides/plan/wall.json", JSON.stringify({ d: TODAY, checks: createHash("sha1").update(readFileSync("src/forms/proofChecks.json")).digest("hex").slice(0, 12), read: wall.map(x => x.seen).sort().pop(), n: wall.length, agencies: new Set(wall.map(x => x.f.agency.en)).size, sites: new Set(wall.map(x => new URL(x.f.proof!.read).host.replace(/^www\./, ""))).size,
+writeFileSync("site/guides/plan/wall.json", JSON.stringify({ d: TODAY, checks: createHash("sha1").update(readFileSync("src/forms/proofChecks.json")).digest("hex").slice(0, 12), read: wall.map(x => x.seen).sort().pop(), n: wall.length, forms: FORMS.length, agencies: new Set(wall.map(x => x.f.agency.en)).size, sites: new Set(wall.map(x => new URL(x.f.proof!.read).host.replace(/^www\./, ""))).size,
   bands: [0, 1, 2, 3, 4].map(b => wall.filter(x => x.band === b).length), countries: new Set(wall.map(x => wallNation(x.f)).filter(Boolean)).size }));
 
 /* The American offices whose own pages have been read, by place (/government, site/government.js): a buyer finds their

@@ -363,8 +363,11 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
       else if (w < 1024) {
         await p.click(".snav .mnb");
         const m = await p.evaluate(() => { const s = document.getElementById("snSheet"); return { open: !s.hidden, links: s.querySelectorAll("nav a").length, langs: s.querySelectorAll("[data-lang]").length, cta: !!s.querySelector(".cta") }; });
-        if (!m.open || m.links !== 10 || m.langs < 2 || !m.cta) fail(where, `the menu ${JSON.stringify(m)}`);
+        if (!m.open || m.links !== 11 || m.langs < 2 || !m.cta) fail(where, `the menu ${JSON.stringify(m)}`);
         else ok(`${where}: the menu opens with its links, the language and Get my plan${r.text !== null ? ", the wordmark over the text" : ""}`);
+        // on a short phone the menu is taller than the screen: its last button must still come into reach (LESSONS, 2026-12-27)
+        await p.setViewportSize({ width: w, height: 600 }); const low = await p.evaluate(() => { const s = document.getElementById("snSheet"); s.scrollTop = 1e5; return Math.round(s.querySelector(".cta").getBoundingClientRect().bottom); });
+        if (low > 600) fail(where, `on a phone 600px tall the menu's last button ends at ${low}px`); else ok(`${where}: on a short phone the menu scrolls to its last button`);
       } else {
         await p.click(".snav .sl [data-lang='zh']"); await p.waitForTimeout(150);
         const zh = await p.evaluate(() => [...document.querySelectorAll(".snav nav a")].filter(a => !a.closest(".dd-p")).map(a => a.textContent).join("|"));

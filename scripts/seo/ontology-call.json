@@ -1,0 +1,15 @@
+{
+ "args": {
+  "business": "restaurant",
+  "place": "Los Angeles, CA"
+ },
+ "permit": {
+  "name": "Public health permit (food facility)",
+  "agency": "Los Angeles County Department of Public Health, Environmental Health",
+  "level": "county",
+  "source": {
+   "quote": "After payment of the Public Health Permit fee is made, the permit will be issued.",
+   "url": "https://admin.publichealth.lacounty.gov/eh/inspection/how-to-obtain-restaurant-food-facility-permit.htm"
+  }
+ }
+}
