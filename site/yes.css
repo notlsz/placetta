@@ -100,7 +100,7 @@ html[lang^="zh"] body .ys h1{font-family:var(--zhserif);font-weight:400;font-siz
 }
 @media (max-width:389px){.ys .sg-a img{display:none}}
 @media (max-width:429px){.ys-r:has([href*="/fda-registration"]) img,:is(.pl-said,.translated-ltr,.translated-rtl) .ys .sg-a img{display:none}}   /* the longer name the last door has once the FDA's year is over, and other languages' */
-@media (max-width:350px){.ys-card{padding-left:12px!important;padding-right:12px!important}.ys .sg-f input{padding:0 9px}}   /* the whole question in the box */
+@media (max-width:350px){.ys-card{padding-left:12px!important;padding-right:12px!important}.ys .sg-f input{padding:0 9px}html[lang^="zh"] body .ys h1{font-size:22.5px}}   /* the whole question in the box, and the headline's second half on one line */
 @media (max-width:767px) and (max-height:700px){.ys-t:nth-child(n):not(.ys-rt){--y:.2}.ys-card{padding:18px 16px 14px;--ck:380px}html body .ys h1{font-size:29px}.ys .sg-p{font-size:14.5px;min-height:0}.ys .sg-t li+li{display:none}}
 
 /* ---- why: the permit is grey, the night isn't ---- */

@@ -17907,3 +17907,18 @@ reads each app. A rule added for one app names, in the same change, the apps it 
 **Why.** Each sheet clears a place a point wider than itself before it is painted. Painted from the middle outwards, a later one clears the edge of one that is done. The way that moves ended with everything painted once more in reading order; the way that doesn't had been written beside it and ended without.
 
 **The rule.** When a thing can come about in two ways (moving and still, a graphics card and none, dragged and typed), both end in the same last step, and the test looks at the end of each.
+
+## 2026-12-30: the new first page was looked at in one state, and broken in four others (caught before it was live, by looking again)
+
+**What happened.** A hundred checks passed. Then a walk through the page as other people have it found: the first shop, whose lights come on as its form falls, stayed dark for
+whoever has asked their phone for less motion; a white band lay between the stage and the street on every screen from 1024 up; the Chinese headline moved 20 seconds in on
+a slow phone, when the slice with its two quotation marks came; and the FDA's door, counting its days, pushed the two doors beside it.
+
+**Why.** Each rule was right where it was written and lost to an older one nobody had in mind: `.ys-p img{display:block}` over `.ys-d{display:none}`, and `margin-top:72px!important` for
+every section from 1024 up. The checks asked whether a sheet had faded, not whether the shop behind it could be seen; and for lines between dark sections, not for a band of white.
+
+**The rules.**
+- A new page is looked at in every state it has before it is called done: less motion, no graphics card, 390 to 1920, each script, a language of long words, and the day after its date has passed.
+- What somebody is meant to see is read off the screen (how bright the sign is), not off a class name.
+- What counts, or changes its name, stands where its size moves nothing: the doors beside the middle one lean on it.
+- The headline's own font holds everything the headline draws, its quotation marks with it.
