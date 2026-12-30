@@ -284,6 +284,16 @@ export function initiativeTests(ok: Ok, eq: Eq) {
       eq(clockLine(card("s1", "C. Ortiz", "2026-11-25"), today)?.say.en, "Due Dec 25, 30 days after hire. Odelia reminds them from Dec 15", "the row says when, and that Odelia has it");
       ok(clockLine(card("s1", "C. Ortiz", "2026-11-01"), today)?.late, "a late row says so");
       eq(clockLine({ ...card("s1", "C. Ortiz", "2026-11-01"), state: "done" as const }, today), null, "a card that's in says nothing");
+      // a store its app says closed holds its staff clocks too (src/closedHold.ts, item 147)
+      const shut = (w: Workspace, source = "Square") => ({ ...w, stores: [{ id: "fl", name: B("Flushing", "法拉盛"), address: "1 Main St", apps: ["fh"], closedApp: { source, on: "2026-12-01" } }] }) as unknown as Workspace;
+      const heldSoon = morning(shut(crew([card("s1", "C. Ortiz", "2026-11-10")])), today, { contacts });
+      eq([heldSoon.needs.length, heldSoon.moves.length], [0, 0], "closed per Square: Carla isn't reminded (1 reminder before, 0 now)");
+      const heldLate = morning(shut(crew([card("s1", "C. Ortiz", "2026-11-01"), card("s2", "F. Patel", "2026-11-10")])), today, { contacts });
+      eq([heldLate.needs.length, heldLate.moves.length], [0, 0], "...and nothing is late or asked for a closed store (2 needs before, 0 now)");
+      const elsewhere = { ...shut(crew([card("s1", "C. Ortiz", "2026-11-10")])), stores: [{ id: "fl", apps: ["other"], closedApp: { source: "Square", on: "2026-12-01" } }] } as unknown as Workspace;
+      eq(morning(elsewhere, today, { contacts }).moves.length, 1, "another store closed: this list's reminders go out as before");
+      eq(clockLine(card("s1", "C. Ortiz", "2026-11-01"), today, "Square")?.say.en, "Due Nov 1, 30 days after hire. Square says this location closed, so Odelia holds the reminders".replace("Nov 1", "Dec 1"), "the row says why it waits, not that it's late");
+      ok(clockLine(card("s1", "C. Ortiz", "2026-11-01"), today, "Square")?.late === false && /暂停提醒/.test(clockLine(card("s1", "C. Ortiz", "2026-11-01"), today, "Square")!.say.zh), "...not marked late, and in Chinese");
 
       console.log("\n# The crew from the point of sale (src/staffRoster.ts)");
       const team: RosterPerson[] = [

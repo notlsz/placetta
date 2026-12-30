@@ -234,6 +234,21 @@ export function cityAbroadAlone(part: string): GazPlace | undefined {
   return top;
 }
 
+/** What a place standing alone is for the plan, when nothing else in it says where it is: a place the database holds only
+ *  abroad ("Rimini", "Innsbruck", "Kumamoto", "Riga"), or one of 200,000 people or more beside a US place of the name a
+ *  fiftieth its size ("Nice", "Brisbane"). Where two countries share the name, only one three times the other's size. Until 2026-12-27 each was planned as the United
+ *  States: a guesthouse in Rimini was told to get an IRS employer number, and the plan never said it hadn't read the
+ *  place. A US town too small for the database may share a name (Riga, New York), but the plan it was given instead named
+ *  no state either; sign-up still asks such a line for its country (src/plan/line.ts, farPlace). listed: a US town the
+ *  lists typed by hand hold goes by it too. */
+export function placeAbroadOnly(part: string, listed = false): GazPlace | undefined {
+  const all = placesNamed(part.trim()), us = all.find(x => x.country === "US"), [top, next] = all.filter(x => x.country !== "US");
+  if (!top || top.name.length < 4) return undefined;
+  if ((us || listed) && !(top.pop >= 200 && us && top.pop >= us.pop * 50)) return undefined;
+  if (next && next.country !== top.country && next.pop * 3 > top.pop) return undefined;
+  return top;
+}
+
 /** A city with a division of its own country after it, where neither is a US place or state: "Nagpur, Maharashtra",
  *  "Ulsan, Gyeongsangnam-do", "Shenzhen, Guangdong", "Kingston, Ontario". The country and the city, or undefined. */
 export function cityInRegion(city: string, region: string): { country: string; place?: GazPlace } | undefined {

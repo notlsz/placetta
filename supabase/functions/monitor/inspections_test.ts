@@ -26,3 +26,17 @@ Deno.test("an inspection's reminder carries the prep; other deadlines don't", ()
   ok(u[0].body!.en.includes(PREP.en) && u[0].body!.zh.includes(PREP.zh));
   ok(!u[1].body!.en.includes("mock inspection"));
 });
+
+Deno.test("a store its app says closed: no booking task, no how-did-it-go, and its reminder says why it waits (item 147)", () => {
+  const stores = [{ id: "s1", apps: ["insp-app"], closedApp: { source: "Square", on: "2026-10-01" } }];
+  const before = inspectionWork("w", state, "2026-10-22");
+  const w = inspectionWork("w", { ...state, stores }, "2026-10-22");
+  eq([before.tasks.length, before.updates.length, w.tasks.length, w.updates.length], [1, 1, 0, 0], "1 team task and 1 ask before, none now");
+  const other = inspectionWork("w", { ...state, stores: [{ id: "s2", closedApp: { source: "Square", on: "2026-10-01" } }] }, "2026-10-22");
+  eq([other.tasks.length, other.updates.length], [1, 1], "another store closed: this one's work goes on");
+  const dl = [{ id: "insp-bk-2-2026-10-25", date: "2026-10-25", kind: "milestone", app: "insp-app", title: b("Building final, morning") }];
+  const u = deadlineUpdates("w", dl, "2026-10-22", [], [], stores);
+  ok(/Square says this location closed, so Odelia holds the inspection's booking and prep/.test(u[0].body!.en) && !u[0].body!.en.includes("mock inspection"), u[0].body!.en);
+  ok(/暂缓检查的预约和准备/.test(u[0].body!.zh));
+  ok(deadlineUpdates("w", dl, "2026-10-22", [], [], [])[0].body!.en.includes(PREP.en), "open store: the prep as before");
+});

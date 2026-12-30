@@ -1,6 +1,7 @@
 // The screens in 32 more languages (site/locale.js, scripts/i18n-catalog.mjs, functions/i18n): which languages, how a
 // batch of the catalog's English templates is put to the translate role, and what comes back is checked before it's
 // kept. Pure: no database, no network, so it's tested on its own (ui_i18n_test.ts).
+import { inTongue, sameForm, SPEAK } from "./tongues.ts";
 
 /** The languages the screens are translated into: src/langs.ts's 35 less English and the two Chinese: 32 (their own
  *  dictionaries). The name is what the model is told, with the regional variant that decides spelling and words. */
@@ -80,7 +81,7 @@ export function translateRequest(lang: string, batch: [string, string][], about?
   const name = UI_LANGS[lang], where = placed(batch, about), some = Object.keys(where).length > 0;
   const system = [
     `You translate the website and the user interface of Placetta, a compliance product that gets businesses their licenses, permits and filings with government agencies. Translate every line into ${name}.`,
-    `Write every line in ${name} only, in its own script. Place names (Chinese cities and provinces included) are written the way ${name} writes them, never in Chinese characters${lang === "ja-JP" ? " unless Japanese writes them so" : ""}.`,
+    `Write every line in ${name} only, in its own script, from the first line to the last: never go over into another language on the way.${SPEAK[lang] ? ` Speak to the reader as ${SPEAK[lang]}, in every line.` : ""} Place names (Chinese cities and provinces included) are written the way ${name} writes them, never in Chinese characters${lang === "ja-JP" ? " unless Japanese writes them so" : ""}.`,
     "These are buttons, menu items, labels, headings, short notes and sentences on screen. Write what a native product writer for that market would put there: short, plain, natural, polite and professional, the way the best local apps and government portals word it. Buttons and menu items stay short (a verb or a noun, as that language's apps do).",
     SAME,
     `What these words mean here: ${WORDS}.`,
@@ -102,6 +103,7 @@ export function proofRequest(lang: string, batch: [string, string][], got: Recor
     `You are a native ${own} editor. You check the website of Placetta, a compliance product that gets businesses their licenses, permits and filings with government agencies, before it is published. Each number holds an English line (en) and its ${name} translation (tr). ${ORDER}`,
     ...(some ? [PLACES] : []),
     `${SAME} What these words mean here: ${WORDS}.`,
+    `Every translation is in ${name}: one in another language, or still in English, is made anew.${SPEAK[lang] ? ` The reader is spoken to as ${SPEAK[lang]}, in every line.` : ""}`,
     `First see that each translation is of its own English: a line is sometimes given the words of the line beside it. Then change a line when it says something else than its English, when a reader could misunderstand it, or when no ${own}-speaking company would write it that way. A corrected line says what its own English says, all of it and nothing more; never move words from one line to another. Leave a good line alone, even if you would have worded it differently.`,
     `Placeholders like {0}, {1} stay, once each. Keep unchanged: ${KEEP}.`,
     `Answer with one JSON object only: for each line you changed, its number, the first three words of its English, then the whole corrected line in ${name}. Example: {"7": ["Every license a", "…"]}. When every line is right, answer {}.`,
@@ -190,7 +192,7 @@ export function sameSize(src: string, t: string, lang: string): boolean {
  *  every one of its numbers, keeps the names in it and about its length, names no price a month where the English names none,
  *  carries no markup or quoting the model added, and is written in the language's own script: no Chinese characters
  *  the English didn't have (Japanese aside), and for a language with its own script, some of it unless the value is
- *  the source kept as it is (a name). */
+ *  the source kept as it is (a name). It is in that language and no other, and speaks to the reader as the rest does (tongues.ts). */
 export function acceptable(src: string, out: unknown, lang?: string): out is string {
   if (typeof out !== "string") return false;
   const t = out.trim();
@@ -200,6 +202,7 @@ export function acceptable(src: string, out: unknown, lang?: string): out is str
   if (slots(t) !== slots(src)) return false;
   if (!sameNumbers(src, t) || !samePeriod(src, t, lang)) return false;
   if (lang && (!sameNames(src, t, lang) || !sameSize(src, t, lang))) return false;
+  if (lang && (!inTongue(src, t, lang) || !sameForm(src, t, lang))) return false;
   if (/[<>]/.test(t) && !/[<>]/.test(src)) return false;
   if (/^```|^["“«].*["”»]$/.test(t) && !/^["“«]/.test(src)) return false;
   return true;
@@ -236,3 +239,14 @@ export function readAnswer(text: string, batch: [string, string][], lang?: strin
 /** The text of an Anthropic-format message (what callModel returns, whichever vendor answered). */
 export const messageText = (data: Record<string, unknown> | undefined): string =>
   Array.isArray(data?.content) ? (data!.content as { type?: string; text?: string }[]).filter(b => b.type === "text").map(b => b.text ?? "").join("") : "";
+
+/** Every row a language has, each once. The table is read in pages of 1,000 (the most the database hands out at a time), sixteen strands side by side by the
+ *  first letter of the key, and each page is asked for by the last key read, in the keys' order. Asked for by its place in the list with no order named,
+ *  a page could hold rows of the page before it: on 2026-12-28 seven of the 33 languages were handed out with up to 1,400 lines missing. */
+export async function everyRow<T extends { key: string }>(page: (after: string, before: string) => Promise<T[]>, size = 1000): Promise<T[]> {
+  const HEX = "0123456789abcdefg";
+  return (await Promise.all([...HEX.slice(0, 16)].map(async (first, i) => {
+    const out: T[] = [];
+    for (let after = first; ; after = out[out.length - 1].key) { const got = await page(after, HEX[i + 1]); out.push(...got); if (got.length < size) return out; }
+  }))).flat();
+}

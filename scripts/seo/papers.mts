@@ -14,11 +14,11 @@ import { sample } from "../forms-samples.mts";
 
 type Paper = { id: string; to?: "fill"; page?: number; crop: [number, number, number, number]; set?: Record<string, string>; tel?: string; seals?: [number, number, number, number][]; close?: [number, number, number, number] };
 const check = process.argv.includes("--check"), out = "site/img/paper", DPI = 120;   // --check: the committed answers are still the product's
-const PAPERS: Paper[] = JSON.parse(readFileSync("scripts/seo/papers.json", "utf8"));
+const PAPERS: Paper[] = JSON.parse(readFileSync(process.env.PAPERS ?? "scripts/seo/papers.json", "utf8"));   // PAPERS and FILL: another list and folder, for the film's forms (scripts/art/shops/README.md)
 mkdirSync(out, { recursive: true });
 let stale = 0;
 /** The eight the home page's demo fills at once (site/fill.js): whole pages, one file of answers, every seal off. A Los Angeles tea shop's. */
-const FILL = "site/img/fill", fill: Record<string, unknown>[] = [], la = (s: string) => s.replace(/Irvine, CA 92604/g, "Los Angeles, CA 90012").replace(/\b(?:San Jos[eé]|Irvine|San Gabriel)\b/g, "Los Angeles").replace(/\b727 N Broadway\b/g, "100 Main St").replace(/Santa Clara County/g, "Los Angeles County").replace(/\b(?:95112|95113|92604|91776)\b/g, "90012").replace(/\((?:408|949)\)/g, "(213)");
+const FILL = process.env.FILL ?? "site/img/fill", fill: Record<string, unknown>[] = [], la = (s: string) => s.replace(/Irvine, CA 92604/g, "Los Angeles, CA 90012").replace(/\b(?:San Jos[eé]|Irvine|San Gabriel)\b/g, "Los Angeles").replace(/\b727 N Broadway\b/g, "100 Main St").replace(/Santa Clara County/g, "Los Angeles County").replace(/\b(?:95112|95113|92604|91776)\b/g, "90012").replace(/\((?:408|949)\)/g, "(213)");
 
 /** The tests' example shop, as the website tells it: its name there, a street of no one's in particular, an address at
  *  nobody's mail server, the IRS's own example number. */
