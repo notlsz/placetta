@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..
 
 
 def say(text, voice, seed, t, pace):
-    """The same words, seed, temperature and pace give the same sound."""
+    """The same words, seed, temperature and pace give the same sound: to the sample in one run, to the ear in the next."""
     if pace not in _m: _m[pace] = ptts.TTS("hf://gradium/phonon-31m-en", lang="en", quant="q8", conditions={"duration_delta": float(pace)})
     return np.asarray(_m[pace].synth(text, voice=voice, seed=seed, temperature=t), np.float32)
 

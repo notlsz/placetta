@@ -91,7 +91,7 @@ ok(screens > 900, "every screen was looked at", screens);
 
 { // the recording can't be had: the phone's own voice, and an address that nobody recorded is said whole by it
   const c = await b.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, locale: "en-US", serviceWorkers: "block" }), p = await c.newPage(); await c.addInitScript(SPEECH); await p.route(/\/say\//, r => r.abort());
-  await p.goto(BASE + "/d#" + CODE); await p.click('[data-kind="health"]'); await p.click(".dr-speak"); await p.waitForFunction(() => window.__said, null, { timeout: 6000 }).catch(() => {}); ok((await p.evaluate(() => window.__said))?.[0]?.startsWith("Hello, welcome. May I see your ID"), "without the recording, the phone's own voice says it", JSON.stringify(await p.evaluate(() => window.__said)));
+  await p.goto(BASE + "/d#" + CODE); await p.click('[data-kind="health"]'); await p.click(".dr-speak"); await p.waitForFunction(() => window.__said, null, { timeout: 6000 }).catch(() => {}); ok((await p.evaluate(() => window.__said))?.[0]?.startsWith("Hi, welcome in! Can I see your ID"), "without the recording, the phone's own voice says it", JSON.stringify(await p.evaluate(() => window.__said)));
   await p.unroute(/\/say\//); await p.goto("about:blank"); await p.goto(BASE + "/d#" + lib.pack({ ...shop, address: "5 St. Marks Pl, New York, NY 10003" })); await p.click('[data-kind="emergency"]'); await p.click(".dr-speak"); await p.waitForTimeout(300); ok((await p.evaluate(() => window.__said))?.[0] === "I need an ambulance at 5 St. Marks Pl, New York, NY 10003.", "an address is said whole, in one voice", JSON.stringify(await p.evaluate(() => window.__said))); await c.close();
 }
 

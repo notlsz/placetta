@@ -5,14 +5,16 @@ human. Like a college girl. Not a robot. Natural"; of the first ones: "young, li
 
 Since 2026-12-30 she is **Marlowe**, from the catalog of [Phonon](https://github.com/gradium-ai/xn-ptts) (Gradium; model, runner and voices Apache 2.0 or MIT, for business
 use too). It is the smallest model there is of its kind and the one people chose most often in blind pairs among those that are free (its makers' own test: 468 raters). The three
-before her were invented from a description by a larger model (Qwen3-TTS): every word was right, and each was a voice nobody has. The film on /more still has the second of them.
+before her were invented from a description by a larger model (Qwen3-TTS): every word was right, and each was a voice nobody has. She speaks no Chinese, so the Chinese film on /more still has
+the second of them; the English one is hers.
 
 | File | What it does |
 |---|---|
 | `phone.json` | The lines the phone says to an inspector (`src/door`), as the page shows them and as she was asked to say them, with the seed of the take that was chosen |
 | `phone.py` | Says them all, masters them and writes one file: `site/say/phone-<mark>.mp3`, `src/door/said.ts`, the name in `site/door-sw.js`. 25 seconds of work |
 | `first.py` | "Hear it" on the home page: rain, the bell over a door, "Hi, welcome in! You're our first customer, ever!", and her friends (`site/yes-more.js`) |
-| `takes.json`, `speak.py`, `keep.py`, `film.py` | The narration of the film on /more (`site/media/odelia-launch.*`), in English and Chinese, in the voice of December 27 |
+| `film_en.py`, `film.py`, `takes.json` | The English film on /more (`site/media/odelia-launch.mp4`, `.webm`): her nine lines, laid over the film's own music, the picture copied as it is |
+| `speak.py`, `keep.py` | How the Chinese film's voice was made on December 27 (`takes.json`, `film_said`) |
 
 **When a line the phone says changes** (`say` in `src/door/data.ts`), `npm run test:sign` fails until it is spoken again: add it to `phone.json`, try a dozen seeds, keep the best,
 run `phone.py`. The 911 lines are recorded without an address and with the sample shop's; any other address is said by the phone's own voice, whole, because two voices in one

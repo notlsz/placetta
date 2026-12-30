@@ -1,5 +1,16 @@
 {
- "_": "The narration of the film on /more, still in the voice of December 27 (speak.py, keep.py, film.py). film_voice: the take that made her; film_said: every line, said by itself; film: [from, to, start in the film, the latest it may end, the file, semitones], by language. The phone's lines are in phone.json.",
+ "_": "The narration of the film on /more. film_en: Marlowe's nine lines in English [what she was given, seed, temperature, pace, 1 when the greeting in front is cut off again, where it starts in the film, the latest it may end] (film_en.py, 2026-12-30). The Chinese film is still in the voice of December 27, because the model she comes from speaks no Chinese: film_voice, the take that made it; film_said, every line, said by itself; film: [from, to, start in the film, the latest it may end, the file, semitones]. The phone's lines are in phone.json.",
+ "film_en": [
+  ["Oh my gosh, hi! Three hundred and fifteen days! Forty-five steps, eight agencies, and you're paying rent the whole time.", 6, 0.8, -0.12, 1, 0.1, 6.3],
+  ["Hi! Or, you just hand it all to Oh-deelia.", 1, 0.8, -0.12, 1, 6.54, 8.82],
+  ["Hi! Every morning, she tells you what needs you. Ask her anything, like you'd ask a friend. She knows where every license stands.", 6, 0.8, -0.1, 1, 8.98, 16.6],
+  ["Then just tell her, file everything that's ready.", 12, 0.8, -0.12, 0, 17.12, 19.8],
+  ["Hi! You see exactly what she'll do. One tap, and you've got ten minutes to undo it.", 12, 0.8, -0.12, 1, 22.47, 27.14],
+  ["Hi! Then she fills in the city's own form, page by page, and checks every line.", 12, 0.8, -0.12, 1, 27.34, 32.95],
+  ["Hi! You get your confirmation number, and the receipt is saved. English or Chinese, either one.", 2, 0.8, -0.12, 1, 33.87, 39.1],
+  ["Hi! Nothing's filed, paid, or sent without your yes. It's one forty-nine a license, and only when it's approved.", 14, 0.8, -0.1, 1, 39.29, 45.65],
+  ["Hi! Placetta. Open sooner!", 1, 0.8, -0.12, 1, 45.97, 47.9]
+ ],
  "film_voice": {
   "name": "voice",
   "seed": 27,
@@ -9,51 +20,6 @@
   "words": "Hello, welcome. May I see your ID, please? I'm calling my manager now. Hello, welcome. May I see your ID, please? Hello. How can I help? I'm calling my manager now."
  },
  "film_said": [
-  {
-   "name": "e0",
-   "text": "Three hundred and fifteen days. Forty-five steps, eight agencies, and you're paying rent the whole time.",
-   "seed": 27
-  },
-  {
-   "name": "e1",
-   "text": "Or... you just hand it all to Odelia.",
-   "seed": 27
-  },
-  {
-   "name": "e2",
-   "text": "Every morning, she tells you what needs you. Ask her anything, like you'd ask a friend. She knows where every license stands.",
-   "seed": 27
-  },
-  {
-   "name": "e3",
-   "text": "Then just tell her, file everything that's ready.",
-   "seed": 27
-  },
-  {
-   "name": "e4",
-   "text": "You see exactly what she'll do. One tap, and you've got ten minutes to undo it.",
-   "seed": 27
-  },
-  {
-   "name": "e5",
-   "text": "Then she fills in the city's own form, page by page, and checks every line.",
-   "seed": 27
-  },
-  {
-   "name": "e6",
-   "text": "You get your confirmation number, and the receipt's saved. English or Chinese, either one.",
-   "seed": 27
-  },
-  {
-   "name": "e7",
-   "text": "Nothing's filed, paid, or sent without your yes. It's one forty-nine a license, and only when it's approved.",
-   "seed": 27
-  },
-  {
-   "name": "e8_a",
-   "text": "Pla-settuh. Open sooner.",
-   "seed": 27
-  },
   {
    "name": "z0",
    "text": "三百一十五天。四十五个步骤，八个机构，房租可是一天都不会停。",
@@ -110,17 +76,6 @@
   }
  ],
  "film": {
-  "en": [
-   [0.12, 5.86, 0.05, 6.3, "e0.wav", 1.7],
-   [0.21, 2.52, 6.42, 8.82, "e1.wav", 0.0],
-   [0.03, 6.67, 8.86, 16.6, "e2.wav", 2.1],
-   [0.2, 2.75, 17.0, 19.8, "e3.wav", 2.4],
-   [0.24, 4.81, 22.35, 27.14, "e4.wav", 0.0],
-   [0.18, 4.39, 27.22, 32.95, "e5.wav", 3.0],
-   [0.25, 5.35, 33.75, 39.1, "e6.wav", 3.0],
-   [0.03, 6.16, 39.17, 45.65, "e7.wav", 0.0],
-   [0.01, 1.45, 45.85, 47.9, "e8_a.wav", 3.0]
-  ],
   "zh": [
    [0.27, 5.33, 0.15, 6.25, "z0.wav", 3.0],
    [0.09, 2.28, 6.4, 8.75, "z1.wav", 1.0],
