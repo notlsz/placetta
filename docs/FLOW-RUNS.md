@@ -207,7 +207,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   states' alcohol licences (Virginia: Code § 4.1-203 on law.lis.virginia.gov, "the last day of the twelfth month next
   ensuing or the last day of the designated month and year of expiration", so the printed date; Utah's licensing
   page speaks of a renewal month and names none; Texas's renewal page moved, find it; Pennsylvania unread; Washington's
-  `wa-lcb` says "Every year." with no sentence yet: lcb.wa.gov/licensing/renew-your-license is the page to read).
+  `wa-lcb` says "Every year." with no sentence yet. Read on 2026-12-30 with curl and ready for the next day's
+  widening, not added that day because Texas's was that day's one: the Liquor and Cannabis Board's
+  lcb.wa.gov/licensing/renew-your-license says "You must pay your annual license fee before or on your expiration date
+  to avoid late renewal penalties"; it gives no day and does not count the first term from the approval, so the rule
+  to write is "Every year, by the date printed on the license." with that sentence as `renewsProof`, as Florida's is).
   Done: Florida's alcoholic beverage license (2026-12-29: every year, Florida Statutes § 561.26(1) on the Legislature's
   site, "Licenses shall be renewed annually, and the division shall adopt an appropriate rule establishing the schedule
   for license renewals"; read with curl. The Division's two renewal notices give September 30 for one group and March 31
@@ -450,6 +454,26 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-30, the fixing task (04:50 UTC, pushed after the 08:48 run below): what this run found, the runs on either
+  side of it had fixed and pushed by the time its own checks were through, so their fixes stand and this one adds four
+  things beside them. The watch at its start: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the
+  sweep and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met); all 15 schedules had started on
+  time; CI red on f54d374 (`test:someday`) and b8723bc (`test:site-links`), and the sentinel's #306. Found here as well
+  and already on main: the stage's label (c7e13c9), the check that read the stage on its way down (b9b3c56), the
+  sentinel's missing build and Missouri's fees (83ce708; this run had two of the six rows). Added: (1) behind the
+  sentinel's missing file stood a second stop: `test:lessons` takes 21 minutes in its three time zones on GitHub's
+  machine and the hunt gives a suite 15, so #306 would have come back as a timeout; the hunt runs it in one zone
+  (`LESSONS_TZ=UTC`; on a tree with nothing built here: built in 64 s, the suite in 5 minutes) and a check in
+  `test:sentinel` holds the sum. (2) A property reads every script for a wait that lets go when an edge passes a
+  number, and finds the stage's line as it was. (3) The Traditional check names its language beside its clock: on UTC
+  the stage falls back on the browser's language, "en-US@posix" on GitHub (China's shop) and en-US on most machines
+  (the American shop, and nothing read); it opens on a clock in China now, and was red here on the script as it was.
+  (4) `test:snow` failed once in this run's pass of CI's list, after a 300 ms sleep before a reading with a hundred
+  suites beside it, and waits for its answer now. Not widened: Texas's permit was the day's one widening; Washington's
+  liquor license was read here and its sentence is under Open work for the next. The re-read here (2,642 proofs, one
+  sentence gone, Missouri's) is superseded by the later one below and not committed. `scripts/push.sh` ran CI's whole
+  list on GitHub's Chromium and fonts; main had moved under this run six times before the tree that was pushed. Nothing
+  new for the founder.
 - 2026-12-30, the fixing task (08:48 UTC): Missouri lowered its filing fees and six rows say so now; the sentinel no longer
   calls a missing file a failing test; the library's sources were read again; Texas's alcohol permit carries its renewal
   rule. The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and its coverage check

@@ -17829,6 +17829,9 @@ failed here as it did on GitHub before the fix, and passes with it.
 Rule: a page that reads the visitor's clock is checked on a clock the check names, never on the machine's. GitHub's browser
 and GitHub's fonts were already borrowed for the walk (2026-12-12, 2026-12-26); its clock is the third thing a machine has of
 its own. And words written twice for one thing (a line and its label) carry the same marks in both places.
+And the language is the fourth: on UTC the stage falls back on the browser's language, then on China for a Chinese page. GitHub's browser, and this machine's with GitHub's
+fonts, says "en-US@posix", no place's, so UTC opened Dali; a browser that says en-US opens the American shop on the same clock and the check reads nothing. The check now opens its
+pages on a clock in China with its language named, where the Chinese shop is shown whatever the machine says.
 
 ## 2026-12-30: a check read where the stage was on its way down, one run in three (it held the fix above for an hour)
 What was wrong: `test:someday`, "pressed with its top under the header, the stage comes down to show its count", failed with
@@ -17837,6 +17840,10 @@ Why: the stage comes down smoothly. The check waited until its top had passed 50
 Fix: two sessions met it the same morning. This one had the check wait until the top stood still for twelve frames (five runs,
 five passes); b9b3c56 reached main first and has it wait until the top is where the check wants it, and that one stands.
 Rule: a check of where something ends up waits for it to stop. "Past a line" is a moment on the way, not the end.
+And (a third session, the same morning): sampled every 80 ms in CI's browser the stage read -90, -82, 57, 60, 60; it rests at 60, its scroll margin. A property now reads
+every script for a wait that lets go when an edge passes a number and the check reads on (`npm run test:lessons`, "a browser check reads a place at rest"), and finds the line as it was.
+`test:snow` did the like once with every suite of CI running beside it on one machine ("back on it, it goes on", after a 300 ms sleep) and passed alone: it waits for the answer now, up
+to 8 seconds, and asks what it asked. A sleep is a guess at how busy the machine is.
 
 ## 2026-12-29: the sentinel called a missing file a failing test (issue #306, a false alarm; found by the fixing task)
 
@@ -17851,6 +17858,11 @@ its own finding without running the suite. `npm run test:sentinel` holds it.
 
 **The rule.** A rule about what runs before a check covers every place a check is started from: a workflow line, and a script that runs suites by name. A watcher's finding says what it
 saw; a file that isn't there is not a test that failed.
+
+**And behind the missing file stood a second stop** (2026-12-30, another run of the fixing task). The suite's three time zones take 21 minutes on GitHub's machine (CI, run 52658825287),
+the hunt gives a suite 15 and its job has 25: built or not, test:lessons could not have passed there, and #306 would have come back as a timeout. The hunt runs it in one zone
+(`LESSONS_TZ=UTC`; on a tree with nothing built here: built in 64 s, the suite in 5 minutes); CI and the nightly walk run all three. A watcher that runs a suite is tried on a machine as
+bare as its own, for as long as it is given: a finding that cannot clear is not a finding.
 
 ## 2026-12-30: a state lowered every filing fee, and one row of six said so (found by the re-read, fixed before anyone was quoted the old fee twice)
 
