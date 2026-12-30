@@ -41,7 +41,7 @@ const about = (k: string): About => {
 };
 /** The pages people land on: their lines are read again beside the English by a second model, and say so on their row. The
  *  rest (help, stories, news, the app) are translated once. */
-const MAIN = new Set(["/", "/inspect", "/door", "/plan", "/start", "/pricing", "/visas", "/government", "/universities", "/nonprofits", "/together", "/partners", "/why", "/compare", "/customers", "/services", "/about"]);
+const MAIN = new Set(["/", "/inspect", "/door", "/plan", "/start", "/pricing", "/visas", "/government", "/universities", "/nonprofits", "/together", "/partners", "/why", "/permission-ontology", "/compare", "/customers", "/services", "/about"]);
 const main = (k: string) => MAIN.has(C.at?.[k]?.[0] ?? "");
 const ONCE = "+1", READ_TWICE = "+3", AGAIN = "+4";       // +2 were read by a request that gave some of them the words of the line beside them (docs/LESSONS.md, 2026-12-27)
 const MAX_KEYS = 240;

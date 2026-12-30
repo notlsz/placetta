@@ -1702,3 +1702,49 @@ round the sheet are fetched when somebody is near them, and the street's photogr
 of type (320 KB) are what is left to cut.
 
 Overall 9.4, by our own eye.
+
+## 27. One name for how it works: the Permission Ontology (Dec 27)
+
+The founder: "use complex terms like palantir's ontology … the more advanced our technology sounds, the more people willing to
+pay full price for it, copy palantir playbook … this allows us to avoid competing for cheaper rates against other boring companies in
+my niche". Read that day: palantir.com/platforms/ontology in a browser, its docs, and its 10-K for 2024.
+
+| What Palantir does | What we took | Where |
+|---|---|---|
+| One borrowed word, owned. Everything else is that word and a plain noun: Ontology Language, Engine, Toolchain | The Permission Ontology (准入本体), with Ontology Engine, Language, Reasoning, Memory, Governance and Toolchain. No second coined name | `/permission-ontology`, `/zh/…`, `/zh-hant/…` |
+| Four plain nouns under it: data, logic, action, security | Authority, obligation, evidence, action (主管机构、义务、依据、行动) | the live card shows the four for any permission |
+| Every term links to the documentation that defines it | Every term stands beside its count and what it is in plain words; trust, authorization and the agent address are linked | the same page |
+| No price on the page: "Talk to us" | No price on the page: "Request a briefing", a form of two required lines that reaches the team as any request does. The pages that sell one filing keep their prices and plain words | the closing section, `site/places.js`, one line on `/pricing` |
+| Boot camps: a buyer sees it work on their own data in one to five days, and the 10-K credits them with faster deals | The page is the boot camp: pick a business and a city, and it answers in milliseconds, with no form and no call | the figure, `site/ontology.js` |
+
+**Words and what each one names. A term with no part behind it isn't used.**
+
+| Say | It is | In the code |
+|---|---|---|
+| Jurisdictional resolution | which filings apply to this business here, and in what order | `formsFor`, `needs`, `anyOf`, `order` in `src/forms/registry.ts` |
+| Continuous verification | the nightly reading of each agency's sentence; out after 90 days | `src/plan/ask.ts` `proofCurrent`, `scripts/eval/proof-read.py` |
+| Grounded inference | the model reasons; fees, times and rules are quoted from the library | `src/sources.ts` |
+| Procedural memory | templates from approved copies: what each box is for, never what was in it | `src/forms/formMold.ts` |
+| Governance | nothing filed, paid or sent before the owner's yes; the audit trail | `src/autonomy.ts`, `worker/filer/src/guards.ts` |
+| Toolchain | the MCP server and the partner API | `supabase/functions/mcp`, `partner-api` |
+
+**The second version, the same afternoon (the founder: "make visual and ui 100,000x better … make f500, f100 customers think we are professional, advanced, high-tech, frontier").** The first
+drew four flat rings. What Palantir's page has and it didn't: one drawn language from top to bottom, and size. What theirs hasn't: nothing on it runs on the reader's own case, its numbers are
+absent, a film's own label was left on it that day ("Vimeo Video Title Here"), and there is no form. So:
+
+- The figure is the governments themselves: the nation, the state lifted out of it, the county out of the state, the city out of the county, each in its Census outline (`site/data/jurisdictions`,
+  `scripts/onto-geo.mjs`), each permission on the one that gives it, one path through them in filing order. All 55 American cities, 1,230 plans, 25 kinds of business.
+- One dark band with all 52,086 permissions as dots; what is within reach of the place rises, what is required is lifted out and lined up.
+- The county's real health permit form, page 1, with the answers that are in place raised off the paper: 5 of 21 without memory, 17 with it (`npm run test:molds -- --draw lac-health-permit`).
+- Enterprise controls, only the ones `docs/ENTERPRISE.md` says are live: roles, an audit trail to take away, SCIM 2.0, retention, row-level isolation, encryption. Not said: SAML, SOC 2, zero retention.
+- "Enterprise" in the Customers menu of every page.
+
+Measured, not felt: 60 frames a second while it turns and 30 on a laptop four times slower; no layout shift; no task over 50 ms while it loads; 60 KB of page and 11 KB of script, zipped.
+
+**Not taken.** Their word alone: "ontology" by itself is theirs and by now everybody's. "Nomology", the science of laws, was the
+first choice and was dropped: Regology and Nomos AI sell compliance software. Not said either: a multiple, "leading", another company's
+name, or that Odelia has filed for anyone (`npm run test:ontology` holds the page to it).
+
+**Where the words stop.** The big words are for whoever buys many openings. A shop owner with one form to file reads "$99" and
+"See my licenses"; the app and the pay pages don't change. No clearance search was made for the name: a lawyer does that before it's
+registered.
