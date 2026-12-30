@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* Draws the social cards (1200x630) in a headless browser: site/media/og-home.png (the landing page's own headline),
-   site/guides/og.png (the guides' title and their real counts from site/guides/data.json, so the card never shows
+/* Draws the social cards (1200x630) in a headless browser: site/media/og-home.jpg, -zh and -hant (the landing page's first
+   screen: its wall, some sheets still up, and its own headline; --home draws only these), site/guides/og.png (the guides' title and their real counts from site/guides/data.json, so the card never shows
    a stale number), and one for each page that sells a single thing (site/media/og-<page>.png, -zh and -hant): most people
    meet those as a link in a text message, so the picture says the whole offer; and the free plan's own
    (site/media/og-plan.jpg, -zh and -hant), with the front the plan page itself draws. Run after npm run guides when the
@@ -61,6 +61,20 @@ h1{margin:auto 0 0;font:400 72px/1.04 Newsreader,Georgia,serif;letter-spacing:-.
 html[lang^=zh] h1{font:600 56px/1.28 Inter,"Noto Sans SC",${lang === "zh-Hant" ? '"Noto Sans CJK TC",' : ""}"Noto Sans CJK SC",sans-serif;letter-spacing:0}
 p{margin:26px 0 0;font-size:29px;line-height:1.3;color:#5E5D59}canvas{position:absolute;left:570px;top:0;width:630px;height:630px}</style></head>
 <body><div class="t"><div class="b">${mark.replace(/<\?xml[^>]*>/, "").replace(/<style>[\s\S]*?<\/style>/, "<style>path{fill:#141413}</style>")}placetta</div><h1>${w.h}</h1><p>${w.p}</p></div><canvas></canvas></body></html>`;
+/* the home page's card: its wall as it stands a few seconds in, and the headline as the page has it. Read at a third of its size, in a message */
+const WALL = [["street"], ["f-oc-health-permit"], ["p-family"], ["p-first-shift"], ["p-harvest"], ["p-energy"], ["f-irs-ss4"], ["p-defense"], ["p-mining"], ["p-datacenter"], ["p-manufacturing"], ["f-bos-food-permit"]];
+const homeCard = (h1, lang) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/fonts/fonts-zh-web.css"><link rel="stylesheet" href="/fonts/fonts-zh.css">
+<style>html,body{margin:0}body{width:1200px;height:630px;overflow:hidden;position:relative;background:#E9E6DD;display:grid;grid-template-columns:repeat(4,300px);grid-auto-rows:400px;align-content:start}
+.t{position:relative;overflow:hidden;background:#15120E;transform:translateY(calc(var(--y)*-1px))}.t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.t:nth-child(4n+1){--y:36}.t:nth-child(4n+2){--y:196}.t:nth-child(4n+3){--y:104}.t:nth-child(4n){--y:236}.t.f{overflow:visible;background:none}.t.f img{inset:-1%;width:102%;height:102%;transform:rotate(-.6deg);box-shadow:0 1px 3px rgba(24,18,8,.3)}
+.t.st img{left:-78.27%;top:0;width:266.67%;height:112.5%;max-width:none;object-fit:fill}.t.st i{position:absolute;left:-38.27%;top:13.75%;width:176.67%;height:31.25%;background:url(/img/sign/${lang === "en" ? "en" : "zh"}.webp) 0 100%/100% 200% no-repeat}
+.k{position:absolute;left:236px;top:104px;width:728px;height:422px;box-sizing:border-box;padding:44px 40px 0;border-radius:7px;background:#fff;color:#0F0E0D;text-align:center;box-shadow:0 30px 80px rgba(18,13,6,.45),0 4px 14px rgba(18,13,6,.2)}
+.b{display:flex;justify-content:center;align-items:center;gap:12px;font:500 34px/1 Inter,sans-serif;letter-spacing:-.6px}.b svg{width:34px;height:34px}
+h1{margin:34px 0 0;font:300 82px/1 Newsreader,Georgia,serif;letter-spacing:-.03em;text-wrap:balance}
+html[lang^=zh] h1{margin-top:72px;font:400 53px/1.46 "Noto Serif SC",${lang === "zh-Hant" ? '"Noto Serif CJK TC",' : ""}"Noto Serif CJK SC",serif;letter-spacing:0}h1 span{display:inline-block}</style></head>
+<body>${WALL.map(([n]) => n === "street" ? `<div class="t st"><img src="/media/street.webp" alt=""><i></i></div>` : `<div class="t${n[0] === "f" ? " f" : ""}"><img src="/img/yes/${n}${n[0] === "p" ? "-l" : ""}.webp" alt=""></div>`).join("")}
+<div class="k"><div class="b">${mark.replace(/<\?xml[^>]*>/, "").replace(/<style>[\s\S]*?<\/style>/, "<style>path{fill:#0F0E0D}</style>")}placetta</div><h1>${h1}</h1></div></body></html>`;
 const ORIGIN = "http://og.local";
 const browser = await pw.chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
@@ -70,6 +84,7 @@ await page.route("**/*", route => {
   if (u.origin !== ORIGIN) return route.abort();
   if (u.pathname === "/") return route.fulfill({ contentType: "text/html; charset=utf-8", body: html });
   if (/^\/fonts\/[\w./-]+$/.test(u.pathname) && !u.pathname.includes("..")) return route.fulfill({ path: "site" + u.pathname, contentType: u.pathname.endsWith(".css") ? "text/css" : "font/woff2" });
+  if (/^\/(img\/(yes|sign)\/[\w-]+|media\/street)\.webp$/.test(u.pathname)) return route.fulfill({ path: "site" + u.pathname, contentType: "image/webp" });
   if (u.pathname === "/media/plan/shop-shut.jpg") return route.fulfill({ path: "site" + u.pathname, contentType: "image/jpeg" });
   return route.fulfill({ status: 404, body: "" });
 });
@@ -84,6 +99,16 @@ const drawPlan = async () => {
     writeFileSync(`site/media/og-plan${l}.jpg`, await page.screenshot({ type: "jpeg", quality: 88 })); console.log("og:", `site/media/og-plan${l}.jpg`);
   }
 };
+/** The headline as the page has it, in each script. */
+const drawHome = async () => {
+  for (const [l, file, lang] of [["", "index", "en"], ["-zh", "zh", "zh-CN"], ["-hant", "zh-hant", "zh-Hant"]]) {
+    const h1 = /<h1 id="ysH"[^>]*>([\s\S]*?)<\/h1>/.exec(readFileSync(`site/${file}.html`, "utf8"))[1]; html = homeCard(h1, lang);
+    await page.goto(ORIGIN + "/", { waitUntil: "networkidle" }); await page.evaluate(async h => { await Promise.all(['300 82px "Newsreader"', '400 62px "Noto Serif SC"', '500 34px "Inter"'].map(f => document.fonts.load(f, h).catch(() => { /* the device's own face, on a device without it */ }))); await document.fonts.ready; }, h1.replace(/<[^>]+>/g, "") + "placetta");
+    if (await page.evaluate(() => { const k = document.querySelector(".k").getBoundingClientRect(), h = document.querySelector("h1").getBoundingClientRect(); return h.bottom > k.bottom - 40 || [...document.images].some(i => !i.naturalWidth); })) throw new Error(`og: og-home${l} doesn't fit its card, or a picture is missing`);
+    writeFileSync(`site/media/og-home${l}.jpg`, await page.screenshot({ type: "jpeg", quality: 86 })); console.log("og:", `site/media/og-home${l}.jpg`);
+  }
+};
+if (process.argv.includes("--home")) { await drawHome(); await browser.close(); process.exit(0); }
 if (!process.argv.includes("--offers")) await drawPlan();
 if (process.argv.includes("--plan")) { await browser.close(); process.exit(0); }
 for (const [name, words] of Object.entries(OFFERS)) for (const [l, o] of [["", words.en], ["-zh", words.zh], ["-hant", Object.fromEntries(Object.entries(words.zh).map(([k, v]) => [k, typeof v === "string" ? toHant(v) : Array.isArray(v) ? v.map(([a, b]) => [toHant(a), b]) : v]))]]) {
@@ -94,8 +119,8 @@ for (const [name, words] of Object.entries(OFFERS)) for (const [l, o] of [["", w
   await page.screenshot({ path: `site/media/${name}${l}.png`, type: "png" }); console.log("og:", `site/media/${name}${l}.png`);
 }
 if (process.argv.includes("--offers")) { await browser.close(); process.exit(0); }
+await drawHome();
 for (const [file, title, sub] of [
-  ["site/media/og-home.png", "Your store is built.<br><i>Your permits aren't.</i>", "Licenses, permits and registrations to open in a new market. In English and 中文."],
   ["site/guides/og.png", "Every license to open,<br>city by city", `${cov.cities} cities. ${cov.official_forms} official forms. In English and 中文.`],
 ]) {
   html = card(title, sub);

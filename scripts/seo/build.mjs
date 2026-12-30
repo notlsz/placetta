@@ -95,8 +95,8 @@ const dated = (path, html) => {
 };
 
 /* ------------------------------------------------------------ shared head */
-const OG_IMAGE = ORIGIN + "/media/og-home.png", GUIDES_OG = ORIGIN + "/guides/og.png";
-function head({ path, title, desc, type = "website", image = OG_IMAGE, ld = [], zh = false, extra = "", locale = "en_US", said = title }) {
+const OG_IMAGE = ORIGIN + "/media/og-home.jpg", ogOf = (path, zh) => (path.startsWith("/zh-hant") ? OG_IMAGE.replace(".jpg", "-hant.jpg") : zh ? OG_IMAGE.replace(".jpg", "-zh.jpg") : OG_IMAGE), GUIDES_OG = ORIGIN + "/guides/og.png";
+function head({ path, title, desc, type = "website", zh = false, image = ogOf(path, zh), ld = [], extra = "", locale = "en_US", said = title }) {
   const url = ORIGIN + path;
   return [
     `<meta name="description" content="${esc(desc)}">`,
@@ -301,7 +301,7 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
     .replace(/<a href="\/pricing" data-sec="pricing" data-i18n="foot.pricing">/g, '<a href="/zh/pricing" data-sec="pricing" data-i18n="foot.pricing">');
   const d = dated("/zh", versioned(page));
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
-  const wp = { ...webPageLd({ path: "/zh", title: LANDING_TITLE.zh, desc: HOME_DESC.zh, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } }), inLanguage: "zh-CN" };
+  const wp = { ...webPageLd({ path: "/zh", title: LANDING_TITLE.zh, desc: HOME_DESC.zh, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: ogOf("/zh", true) } }), inLanguage: "zh-CN" };
   page = block(page, "head", head({ path: "/zh", title: LANDING_TITLE.zh, desc: HOME_DESC.zh, zh: true, locale: "zh_CN", ld: [orgLd(), websiteLd(SEARCH_PATH), wp, faqLd],
     extra: `${HERO_PRELOAD}\n${HREFLANG}` }), "</title>");
   page = versioned(page.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.zh)}</title>`));
@@ -325,6 +325,8 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
     }
     if (!hant.includes('data-someday data-page="zh"')) throw new Error("zh-hant: the stage of \"Someday\" isn't on the page");
     hant = hant.replace('data-someday data-page="zh"', 'data-someday data-page="hant"');
+    // and a link to it shows its own first screen
+    hant = hant.replaceAll("/media/og-home-zh.jpg", "/media/og-home-hant.jpg");
     put("site/zh-hant.html", hant);
   }
 }
@@ -362,7 +364,8 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
   if (!page.includes('<header class="hdr light" id="hdr">')) throw new Error("site/more.html: the home page's header isn't where it was, or isn't the light one");
   // the wall, the senses and the five thousand are the home page's (site/yes.js, site/yes-more.js); this page has none of them
   if (!/<script defer src="\/yes\.js[^>]*><\/script>\n/.test(page) || !/<script defer src="\/yes-more\.js[^>]*><\/script>\n/.test(page)) throw new Error("site/more.html: the home page's /yes.js and /yes-more.js lines are missing");
-  page = page.replace(/<script defer src="\/yes(?:-more)?\.js[^>]*><\/script>\n/g, "");
+  if (!/<link rel="stylesheet" href="\/yes\.css[^>]*>\n<noscript>[^\n]*<\/noscript>\n/.test(page)) throw new Error("site/more.html: the home page's /yes.css line isn't where it was");
+  page = page.replace(/<script defer src="\/yes(?:-more)?\.js[^>]*><\/script>\n/g, "").replace(/<link rel="stylesheet" href="\/yes\.css[^>]*>\n<noscript>[^\n]*<\/noscript>\n/, "");
   const title = "More about Placetta: case studies, coverage and plans", desc = "Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.";
   const d = dated("/more.html", versioned(page));
   page = block(page, "head", head({ path: "/more.html", title, desc, extra: SERIF_PRELOAD, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");

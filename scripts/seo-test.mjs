@@ -273,8 +273,10 @@ group("landing page readable without JavaScript", () => {
   // the description names Placetta and what it does; since 2026-12-19 it opens with the owner's outcome (the founder's wording)
   check("description meta says what Placetta is", /\bPlacetta (finds|gets|is)\b/.test(metaOf(h, "name", "description") ?? ""));
   check("crawlable links to the content", ["/guides/", "/about.html", "/help/"].every(p => b.includes(`href="${p}"`)) && (b.match(/href="\/guides\/[^"]+"/g) ?? []).length >= 10);
-  check("the first screen's two pictures are preloaded: the street with the shop dark, and lit", ["street-off", "street"].every(x => h.includes(`rel="preload" as="image" href="/media/${x}.webp"`)));
-  check("social card image exists", existsSync("site/media/og-home.png") && existsSync("site/guides/og.png"));
+  // what is seen first is asked for first: the sheets (2026-12-30). The photographs behind them wait their turn, and the shop's film until it is uncovered
+  const wall = h.slice(h.indexOf('<section class="ys" id="top"'), h.indexOf("</section>", h.indexOf('<section class="ys" id="top"'))), pics = [...wall.matchAll(/<img [^>]*src="(\/(?:img\/yes|media)\/[^"]+)"[^>]*>/g)];
+  check("the first screen asks for its sheets first, for what is behind them after, and for no film", pics.filter(m => /\/f-/.test(m[1]) && /fetchpriority="high"/.test(m[0])).length >= 5 && pics.filter(m => !/\/f-/.test(m[1])).every(m => /fetchpriority="low"|loading="lazy"/.test(m[0])) && /<video id="ysV"[^>]* preload="none"/.test(wall) && !/rel="preload" as="image"/.test(h), pics.length);
+  check("each home page's link shows its own first screen, in a picture small enough for a message", [["index", ""], ["zh", "-zh"], ["zh-hant", "-hant"]].every(([f, l]) => read(`site/${f}.html`).includes(`<meta property="og:image" content="https://www.placetta.com/media/og-home${l}.jpg">`) && existsSync(`site/media/og-home${l}.jpg`) && statSync(`site/media/og-home${l}.jpg`).size < 300e3) && existsSync("site/guides/og.png"));
   // the page's script is its own file since land9 (site/landing.js), shared by /, /zh and /more.html
   check("the page links its script and stylesheet with a version", /href="\/landing\.js\?v=[0-9a-f]{10}"/.test(h) && /href="\/landing\.css\?v=[0-9a-f]{10}"/.test(h));
   // the landing's two big scripts run after the first screen is drawn (site/late.js; docs/LESSONS.md, 2026-12-11): each
