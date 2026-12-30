@@ -1714,7 +1714,7 @@ my niche". Read that day: palantir.com/platforms/ontology in a browser, its docs
 | One borrowed word, owned. Everything else is that word and a plain noun: Ontology Language, Engine, Toolchain | The Permission Ontology (准入本体), with Ontology Engine, Language, Reasoning, Memory, Governance and Toolchain. No second coined name | `/permission-ontology`, `/zh/…`, `/zh-hant/…` |
 | Four plain nouns under it: data, logic, action, security | Authority, obligation, evidence, action (主管机构、义务、依据、行动) | the live card shows the four for any permission |
 | Every term links to the documentation that defines it | Every term stands beside its count and what it is in plain words; trust, authorization and the agent address are linked | the same page |
-| No price on the page: "Talk to us" | No price on the page: "Request a briefing", a form of two required lines that reaches the team as any request does. The pages that sell one filing keep their prices and plain words | the closing section, `site/places.js`, one line on `/pricing` |
+| No price on the page: "Talk to us" | No price on the page: "Request a briefing", a form of one required line (two until Dec 30) that reaches the team as any request does. The pages that sell one filing keep their prices and plain words | the closing section, `site/places.js`, one line on `/pricing` |
 | Boot camps: a buyer sees it work on their own data in one to five days, and the 10-K credits them with faster deals | The page is the boot camp: pick a business and a city, and it answers in milliseconds, with no form and no call | the figure, `site/ontology.js` |
 
 **Words and what each one names. A term with no part behind it isn't used.**
@@ -1740,6 +1740,19 @@ absent, a film's own label was left on it that day ("Vimeo Video Title Here"), a
 - "Enterprise" in the Customers menu of every page.
 
 Measured, not felt: 60 frames a second while it turns and 30 on a laptop four times slower; no layout shift; no task over 50 ms while it loads; 60 KB of page and 11 KB of script, zipped.
+
+**The third version (Dec 30, the founder: "especially the number clicking … higher trust logos … ultimately conversions").**
+
+| | Before | Now |
+|---|---|---|
+| Pressing a number | The card changed 700 px lower | The eye flies to that government, the road there is drawn, the rest steps back, and the answer opens beside the point. 89 frames a second, 41 on a machine four times slower, in a browser with no graphics card |
+| Knowing what a number is | "4, State" | Its name and its agency on the pointer, and a list by name under the figure |
+| Showing it to a room | Press thirteen times | "Walk the sequence": one press, first to last. "Copy link" opens on the same permission; it lives after the `#`, so no server sees it |
+| Who stands behind it | Nobody on the page | First screen: four customers and four partners, only names the site already gives, in the places it gives them; then three published results. A dealer isn't shown as its brand |
+| Asking for a briefing | One form at the end, two required lines of five | One line, the email, also at the end of the walk. A company is read from the address, never from a free mailbox |
+
+9.3, by our own eye. What would make it more is written proof a large buyer can check: a signed reference, a SOC 2 report. Whether it brings requests isn't known until it's live;
+`onto_walk`, `onto_walked` and `ontology_request` (with `from`) count it.
 
 **Not taken.** Their word alone: "ontology" by itself is theirs and by now everybody's. "Nomology", the science of laws, was the
 first choice and was dropped: Regology and Nomos AI sell compliance software. Not said either: a multiple, "leading", another company's

@@ -18042,3 +18042,12 @@ And a headline in Chinese put its comma at the start of a line, because the phra
 **The rules.**
 - A one-column grid says `minmax(0,1fr)`, at the first width as at the others.
 - Where a section hides what runs past it, a check asks each word and each control where it is, not whether the page scrolls. 320 is one of the widths, in Chinese too.
+## 2026-12-30: a press answered below the screen (/permission-ontology, live for three hours)
+
+**What happened.** The founder pressed the numbers on the page's figure and called it bad. He was right: the answer opened in a card
+about 700 px under the point, off the screen on most laptops; the row of buttons beside it read "State, State, State"; on a phone the
+points had no numbers. Every test passed, because each asked whether the card changed, and none where it was.
+
+**Rule.** What a press changes is on the screen, beside what was pressed. A control says what it opens (its name) before it's
+pressed; a number alone isn't a name. What is pressed again and again (Next) stays in one place when the content above or under it
+changes. A test of a press measures where the answer stands, not only that it came.
