@@ -8,6 +8,7 @@ import { addressProblems } from "./addressCheck";
 import { appPdf, fillable, fillForm, pdfFile, linesOf, type Filled, type LoadPdf } from "./fill";
 import { readBack, type ReadBack, type ReadIssue } from "./readback";
 import { formById } from "./registry";
+import { bookingHeldBy, bookingHeldWords } from "../closedHold";
 import { preflight } from "../smart";
 
 /* ------------------------------------------------------------------ *
@@ -221,6 +222,9 @@ export async function refreshForms(c: FormsCtx): Promise<FormsOut> {
 export function fileable(w: Workspace, ap: Approval): { ok: true; version?: FormVersion } | { ok: false; why: Bi; estimates?: number } {
   if (ap.kind !== "file" || !ap.app) return { ok: true };
   if (ap.withdrawn) return { ok: false, why: CHANGED_SINCE };
+  // an inspection booking for a store its app says closed waits on the owner's Still open (src/closedHold.ts, item 148)
+  const held = bookingHeldBy(w.stores, w.bookings, ap.app);
+  if (held) return { ok: false, why: bookingHeldWords(held) };
   const a = w.apps.find(x => x.id === ap.app);
   if (!a) return { ok: true };
   const h = answersHash(a);

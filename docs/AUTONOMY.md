@@ -438,9 +438,11 @@ item in a row on one axis, one focus per screen).
     61 to 90 day head start doesn't prepare one, and the renewal alerts, the runway and the store's page say why
     ("Square says this location closed, so Odelia holds the renewal"), with the runway's Start it hidden. Still open
     puts them back in play at once (Start it on the runway, or the monitor's next round). Remainder: item 146.)
-116. Closed in Clover and Toast: Clover's merchant and Toast's restaurant have no closed field read today. Read each one's
-    own docs that day for a field that says a place closed for good (never a day's hours), and feed it to the same
-    `closed` list (supabase/functions/integrations/places.ts).
+116. (Done 2026-12-30 01:00 UTC for Toast: general.archived, "Returns `true` if the restaurant has been archived from the
+    Toast platform", read that day on Toast's General schema, puts the restaurant in `closed`, unless a restaurant Toast
+    hasn't archived is at the same street (Toast's own page: "A common reason for archiving a restaurant is if the
+    restaurant was created in error"). Clover's merchant page, read that day, shows no such field: none is read.
+    Remainder, now item 151.)
 117. (Done 2026-12-27 13:00 UTC with item 113: the unattended read carries `closed` through closedOnto, in placesWeek.)
 118. (Done 2026-12-23 21:00 UTC: a floor plan review_documents reads, with several stores, puts its Seats on the store it
     names: the store whose application it was uploaded to, the store whose address is printed on it (addressFact's same
@@ -701,11 +703,110 @@ item in a row on one axis, one focus per screen).
     beyond the alert. When a held renewal is 14 days from its date, put the store's Still open or Remove it on the
     Updates list once ("Square says Flushing closed; its sign permit expires in 14 days"), so the question is answered
     before the date passes, never by Odelia alone.
-147. Hold the staff clocks and inspections the same way: a store marked closed still gets its staff certificate
-    reminders (src/staffClock.ts) and its inspection prep (monitor inspections.ts). Read each for the store's mark and
-    say why it waits, as the renewals now do.
+147. Done 2026-12-29 (staff clocks and inspections held for a store its app says closed; log).
+148. Done 2026-12-30 (an inspection booking for a store its app says closed is held in the chat and on its card; log).
+149. Done 2026-12-30 (an inspection's date saved with no application is held through its booking's store; log).
+150. A store's staff on Remove it: when the owner removes a closed store, its staff list rows and their clocks stay on the
+    list. Offer, on the same tap, to close the rows of staff who worked only there, so nobody is reminded for a shop
+    that's gone.
+151. Clover's closed merchant: Clover's merchant reference page shows no field that says a merchant closed (read
+    2026-12-30). Read Clover's merchant object schema or its app-uninstall and merchant webhooks, on Clover's own pages,
+    for a sign a merchant is gone for good, and only then feed it to `closed` (integrations places.ts cloverPlaces).
+152. (Done 2026-12-30 09:00 UTC: Square's, Shopify's and Google's closed record beside a live one of the same app at the
+    same street says nothing, as Toast's does, settleClosed in integrations places.ts; log.)
+153. A held renewal's card already up: a renewal prepared and put up for approval before the store's app marked it
+    closed can still be approved and filed. Read the mark in fileable (src/forms/versions.ts) for a renewal's
+    application as item 148 does for a booking, saying why it waits, while a form that closes or surrenders the license
+    still files.
+154. Still open said in the chat: "Flushing is still open" while a store is marked closed changes nothing until the owner
+    taps Still open on the store's page. Put the same Still open up as a one-tap card from the chat (closedAnswer), so
+    the owner answers where they already are.
+155. A held inspection's date already on the owner's calendar: an inspection Odelia put on a connected calendar (the
+    calendar tool in src/live.ts, "an inspection, a hearing") stays there unchanged when its store is marked closed.
+    Say once, in the held reminder, that the calendar still has it, so the owner clears it or keeps it.
+156. A booking the team was already asked to make: inspectionWork drops the team's task for a closed store, but a task
+    already opened before the mark stays on the team's list. Close it with the reason when the mark lands, and reopen it
+    on Still open.
+157. Two apps that disagree about one store: Square's INACTIVE at a street where Google Business Profile still lists the
+    store open puts Still open and Remove it on its page as if both agreed. Read every connected app's records before
+    the mark, and where another app still runs that street say both on the store's page ("Square says this location
+    closed; Google still lists it open"), the owner still deciding.
+158. Two shops in one building: settleClosed compares line 1, the city and the ZIP, not line 2, so an app's closed
+    record in Suite 2 beside its live one in Suite 5 of the same building says nothing. Where both records carry a
+    suite or unit and they differ, read them as two places.
 
 ## Log
+
+- 2026-12-30 13:00 UTC (Dec 30 8 am, Eastern), autonomy builder: an inspection's date saved with no application is
+  held through its booking's store (item 149; no database read is open to this run, so the feedback query was not run;
+  items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, a date booked by phone, email or the team (the
+  booking has no request application) and a re-inspection saved by result named no application, so deadlineUpdates
+  read no store and, for a store Square marked closed, still sent the 14, 7, 3, 1 and day-of reminders offering a mock
+  inspection (in the test's case 2 of the closed store's 2 dates). Now src/closedHold.ts inspectionHeldBy reads the date's
+  application first and else the booking it came from (its deadline, or insp-<booking>-<day>), and the monitor passes the
+  workspace's bookings, so both dates say "Square says this location closed, so Odelia holds the inspection's booking and
+  prep" (0 offering the prep); an open store's booking and a date no booking made keep the prep. 1 new deno test in
+  monitor/inspections_test.ts (fails without it). No screen changed. Score 9.5: every reminder of a closed store's
+  inspection now agrees with the record, as Sierra and Lindy keep a reminder in step with its system of record; the
+  calendar and the team's open task are items 155 and 156.
+- 2026-12-30 09:00 UTC (Dec 30 4 am, Eastern), autonomy builder: a closed copy beside a live record is quiet in every
+  app, not only Toast (item 152; the feedback query ran read-only and returned no open asks; items 1 to 5,
+  12, 16, 17, 76, 88, 99 and 104 still wait; items 148 and 149 shipped from the 05:00 and 13:00 runs while this one was testing; it pushed last). Before, a
+  location made again in Square (the old one INACTIVE), a deactivated Shopify location beside the active one, or
+  Google's duplicate listing closed for good beside the live one, at the same street, marked the open store closed: Still
+  open and Remove it on its page, and its renewals, staff clocks and inspections held until the owner tapped (1 needless
+  tap and every held reminder, a store). Now each reader collects its closed records and settleClosed (integrations
+  places.ts) keeps only those with no live record of the same app at that street, the check Toast's archived copy
+  already had, so the chat's read, the store's page and the monitor's weekly read all agree (0 taps); a closed record at
+  a street the app no longer runs is marked as before. 1 new deno test in places_test.ts over Square, Google and
+  Shopify (fails without it), and the lesson with its row. No screen changed. Score 9.5: as Lindy and Sierra settle a
+  system of record's duplicates before they ask a person; two apps that disagree and two suites in one building are
+  items 157 and 158.
+- 2026-12-30 05:00 UTC (Dec 30 12 am, Eastern), autonomy builder: an inspection booking for a store its app says closed
+  is held in the chat and on its card (item 148; the feedback query was not run, as no database read is open to this
+  run; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, with Flushing marked closed by Square and
+  waiting on the owner's Still open or Remove it, "book the inspection" in the chat made a booking request and put it up
+  for approval, "move the inspection" had the team or Odelia's email ask the agency for a new time, and a booking card
+  already up before the mark could still be approved and sent to the portal worker (in the tests' case: 1 booking
+  request, 1 approval card, 1 ask to the agency, 1 card that files). Now inspection_booking's book and reschedule, its
+  plan, request_filing_approval and fileable (the app's tap, a text's approve, Autopilot and Approve all) read the same
+  mark (src/closedHold.ts bookingHeldBy): nothing is made or sent, the old card is taken down in the chat and can't be
+  approved in the app, and each says why ("Square says this location closed, so Odelia holds the inspection's booking
+  and nothing goes to the agency") (0, 0, 0, 0 until the owner answers). The mock inspection still runs; Still open, or
+  a closed store that isn't this one, lets the card file. 9 new checks in npm run test:agent (they fail without it). Screen:
+  the approval sheet's alert line, at 375, 768 and 1280 with fit-check and --align on the sample with its stores marked
+  closed and its card made a booking's (0 offenders). Score 9.5: like Sierra and Lindy checking the system of record
+  before an action that reaches someone outside, the card itself refuses, not only the morning job; Harbor Compliance and
+  Gamut book what's asked. Next: items 149 to 154.
+- 2026-12-30 01:00 UTC (Dec 29 8 pm, Eastern), autonomy builder: a restaurant Toast archived is read as closed (item
+  116; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88, 99
+  and 104 still wait). Before, Toast's RestaurantInfo was read for its address, phone and hours only, so a restaurant
+  Toast archived stayed one of the business's places: a store there kept its renewals, inspections and staff reminders
+  going until the owner thought to remove it, and an untracked one could be offered as a store to add (1 needless store row
+  and every renewal card it brings). Now general.archived, read that day on Toast's General schema ("Returns `true` if
+  the restaurant has been archived from the Toast platform"), puts it in `closed` like Square's INACTIVE, so its store
+  gets Still open and Remove it on its page, and its renewals, staff clocks and inspections are held (items 115
+  and 147; 0 cards until the owner answers); an archived
+  copy beside a restaurant Toast still runs at the same street, the "created in error" case Toast's page names, says
+  nothing, and a missing field is never read as archived. Clover's merchant page shows no such field, so Clover is item
+  151. 1 new deno test in places_test.ts (fails without it). No screen changed. Score 9.5: Toast's own flag, read the
+  way Lindy and Sierra keep a record in step with its system of record, with the owner deciding; the other apps'
+  duplicates are item 152.
+- 2026-12-29 23:10 UTC (Dec 29 6 pm, Eastern), autonomy builder: a store its app says closed holds its staff clocks and
+  inspections too (item 147; the feedback query ran read-only and returned no open asks; items 1 to 5, 12, 16, 17, 76,
+  88, 99 and 104 still wait). Before, a store Square, Shopify or Google marked closed, still waiting on the owner's Still
+  open or Remove it, had its staff reminded of their food handler cards (and the owner told when one ran late or asked
+  for an email), the team given a task to phone in its inspection booking, the owner asked how a past inspection went,
+  and each inspection reminder offering a mock inspection (in the tests' cases: 1 reminder and 2 owner needs a staff
+  list, 1 team task and 1 ask a booking). Now the morning (src/initiative.ts), the monitor's inspection work
+  (monitor/inspections.ts) and its inspection reminders (deadlineUpdates) read the same mark (src/closedHold.ts): none
+  of it goes out, the person's row says "Square says this location closed, so Odelia holds the reminders" instead of
+  late, and the reminder says why the booking and prep wait (0 reminders, 0 needs, 0 tasks, 0 asks until the owner
+  answers). Another store's lists and bookings go on as before. 5 new checks in test:agent and 1 new deno test
+  (inspections_test.ts), each failing without it. Screen: the staff row's line in the application drawer, at 375, 768
+  and 1280 with fit-check and --align on the sample with its stores marked closed (0 offenders in 54 states). Score 9.5:
+  Harbor Compliance and Gamut keep reminding on every person and license on file; like Sierra and Lindy holding work when
+  the system of record says the account closed, Odelia stops and says why. Next: items 148 to 150.
 
 - 2026-12-27 21:00 UTC (Dec 27 4 pm, Eastern), autonomy builder: no renewal for a store its app says closed (item 115;
   the feedback query ran read-only and returned no open asks; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait).

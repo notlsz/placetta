@@ -23,7 +23,7 @@ import { join } from "node:path";
 export const FAMILIES = [
   { name: "Inter", pkg: "@fontsource-variable/inter", css: ["index.css"], from: "Inter Variable" },                 // 400 to 600, one variable file
   { name: "Newsreader", pkg: "@fontsource-variable/newsreader", css: ["opsz.css", "opsz-italic.css"], from: "Newsreader Variable" }, // opsz 6 to 72, 300 to 500, roman and italic
-  { name: "Noto Sans SC", pkg: "@fontsource/noto-sans-sc", css: ["400.css", "500.css", "600.css"], zh: true },
+  { name: "Noto Sans SC", pkg: "@fontsource/noto-sans-sc", css: ["400.css", "500.css", "600.css"], zh: true, as: { 500: 400 } },   // its Medium is drawn with its Regular's chunks, below
   { name: "Noto Serif SC", pkg: "@fontsource/noto-serif-sc", css: ["400.css", "500.css"], zh: true },
   { name: "IBM Plex Mono", pkg: "@fontsource/ibm-plex-mono", css: ["400.css", "500.css"] },
 ];
@@ -45,7 +45,8 @@ const CHECK = process.argv.includes("--check");
    whichever font draws it. The serif takes only its own design (Noto or Source Han): a heading in Songti or SimSun next
    to a headline in Noto Serif would be two typefaces.
    A missing Medium takes the device's Regular (a shade lighter, not a download); a missing SemiBold or Bold downloads,
-   so bold stays bold. */
+   so bold stays bold. A device with no Chinese font at all is given the same: the sans' Medium is its Regular's chunks
+   (`as`), and not 99 files more in a site whose host takes 20,000 (2026-12-30, npm run test:host). */
 const LOCAL = {
   "Noto Sans SC": {
     400: ["Noto Sans CJK SC Regular", "NotoSansCJKsc-Regular", "Noto Sans CJK SC", "Noto Sans SC Regular", "NotoSansSC-Regular", "Source Han Sans SC Regular", "SourceHanSansSC-Regular", "Source Han Sans CN Regular", "SourceHanSansCN-Regular", "PingFang SC Regular", "PingFangSC-Regular", "Microsoft YaHei", "WenQuanYi Micro Hei", "WenQuanYi Zen Hei", "Droid Sans Fallback"],
@@ -132,7 +133,7 @@ export function build(root = "node_modules") {
         if (!KEEP(m[1], f.name)) continue;
         let rule = face
           .replace(/,\s*url\(\.\/files\/[^)]+\.woff\) format\('woff'\)/g, "")
-          .replace(/url\(\.\/files\/([^)]+\.woff2)\)/g, (_x, file) => { files.set(file, join(dir, "files", file)); return `url(files/${file})`; });
+          .replace(/url\(\.\/files\/([^)]+\.woff2)\)/g, (_x, named) => { const file = named.replace(/-(\d{3})-normal/, (x, w) => (f.as?.[w] ? `-${f.as[w]}-normal` : x)); files.set(file, join(dir, "files", file)); return `url(files/${file})`; });
         if (f.from) rule = rule.replace(`font-family: '${f.from}'`, `font-family: '${f.name}'`);
         if (f.zh) rule = localFirst(rule, f.name);
         if (!rule.includes(`font-family: '${f.name}'`)) throw new Error(`${f.pkg}/${sheet}: "${label}" isn't ${f.name}`);

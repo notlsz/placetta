@@ -351,7 +351,7 @@ export function scriptLines(name, root = ROOT) {
  *  2026-12-26). The pages people land on come first, so a line they share is read as it stands there. */
 export function contexts(root = ROOT, cat = buildCatalog(root)) {
   const known = new Set(cat.s.map(x => x[0])), site = join(root, "site"), out = {};
-  const first = ["index", "inspect", "door", "plan", "start", "pricing", "visas", "government", "universities", "nonprofits", "together", "partners", "why", "compare", "customers", "services", "about"];
+  const first = ["index", "someday", "inspect", "door", "plan", "start", "pricing", "visas", "government", "universities", "nonprofits", "together", "partners", "why", "compare", "customers", "services", "about"];
   const pages = [...first.map(f => `${f}.html`), ...readdirSync(site).filter(f => f.endsWith(".html") && !first.includes(f.slice(0, -5))), ...["help", "customers", "news"].filter(d => existsSync(join(site, d))).flatMap(d => walk(join(site, d)).filter(f => f.endsWith(".html")).map(f => f.slice(site.length + 1)))];
   for (const f of pages) {
     // long legal text reads the same on its own, and is a courtesy beside the English that binds: translated, not placed

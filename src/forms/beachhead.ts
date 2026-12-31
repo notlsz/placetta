@@ -107,6 +107,10 @@ export const BEACHHEAD: OfficialForm[] = [
     how: B("A restaurant serving beer and wine applies for the BG permit; spirits take a Mixed Beverage permit. The application goes with the Required Certifications form signed by the city and county officials.", "供应啤酒和葡萄酒的餐厅申请 BG 许可证；供应烈酒须申请混合饮料许可证。申请须附市、县官员签署的必要认证表。"),
     url: "https://www.tabc.texas.gov/static/sites/default/files/2021-08/required-certifications-form-l-cert.pdf", info: "https://www.tabc.texas.gov/static/sites/default/files/2021-08/wine-and-malt-beverage-retailers-permit-bg-on-premise-lc.pdf",
     fee: null, proof: P("You are authorized to sell wine and malt beverages at your bar or restaurant.", "https://www.tabc.texas.gov/static/sites/default/files/2021-08/wine-and-malt-beverage-retailers-permit-bg-on-premise-lc.pdf"),
+    // TABC's own sheet for the BG permit, under "License Renewal" (read 2026-12-30 with curl; the page's "its" is the page's):
+    // two years from the day of issue, renewal open from 30 days before it expires, and TABC sends a notice
+    renews: B("Every two years.", "每两年一次。"),
+    renewsProof: { quote: "Your license is valid for two years from the date its issued.", read: "https://www.tabc.texas.gov/static/sites/default/files/2021-08/wine-and-malt-beverage-retailers-permit-bg-on-premise-lc.pdf", checked: "2026-12-30" },
     plain: B("The state permit to serve beer and wine in Texas.", "在德州供应啤酒和葡萄酒的州许可证。") }),
   f({ id: "sl-plan-review", form: "Food establishment plan review (Citizen Self-Service portal)", title: B("Food establishment plan review", "食品经营场所图纸审查"),
     agency: B("City of Sugar Land Permits Office", "糖城许可办公室"), level: "city", where: "SUG", segments: [R, T], needs: { food: true, buildout: true }, method: "portal", order: 60,
@@ -130,7 +134,13 @@ export const BEACHHEAD: OfficialForm[] = [
   f({ id: "wa-lcb", form: "Beer and/or wine restaurant license (RCW 66.24.320)", title: B("Beer and/or wine restaurant license", "餐厅啤酒和/或葡萄酒执照"),
     agency: B("Washington State Liquor and Cannabis Board", "华盛顿州酒类与大麻管理局"), level: "state", where: "WA", segments: [R], needs: { alcohol: true }, method: "online", order: 71,
     how: B("Added to the Washington business license as a liquor license application; $600 a year for beer and wine together.", "作为酒类执照申请附加在华盛顿州营业执照上；啤酒和葡萄酒合并年费 600 美元。"),
-    url: "https://secure.dor.wa.gov/home", info: "https://app.leg.wa.gov/RCW/default.aspx?cite=66.24.320", fee: 600, feeNote: B("$600 a year for a combined beer and wine license ($300 for one).", "啤酒和葡萄酒合并执照每年 600 美元（单项 300 美元）。"), renews: B("Every year.", "每年。"),
+    url: "https://secure.dor.wa.gov/home", info: "https://app.leg.wa.gov/RCW/default.aspx?cite=66.24.320", fee: 600, feeNote: B("$600 a year for a combined beer and wine license ($300 for one).", "啤酒和葡萄酒合并执照每年 600 美元（单项 300 美元）。"), 
+    // the Liquor and Cannabis Board's own "Renew Your License" page (read 2026-12-30 with curl): the yearly fee is due on
+    // the license's expiration date, the Department of Revenue sends the notice about 45 days before it, and the page
+    // gives no day of the year and does not count the first term from the approval, so no date is read from this line
+    // and Odelia asks for the one printed on the license (as Florida's, above)
+    renews: B("Every year, by the date printed on the license.", "每年续期，日期以执照所印为准。"),
+    renewsProof: { quote: "You must pay your annual license fee before or on your expiration date to avoid late renewal penalties", read: "https://lcb.wa.gov/licensing/renew-your-license", checked: "2026-12-30" },
     proof: P("a beer and/or wine restaurant license to sell beer, including strong beer, or wine, or both, at retail, for consumption on the premises.", "https://app.leg.wa.gov/RCW/default.aspx?cite=66.24.320") }),
   f({ id: "nj-abc", form: "Plenary retail consumption license (municipal)", title: B("Retail alcohol license from the municipality", "市镇签发的酒类零售执照"),
     agency: B("Your municipality's issuing authority, with the NJ Division of Alcoholic Beverage Control", "所在市镇签发机关（会同新泽西州酒类管理处）"), level: "city", where: "NJ", segments: [R, T], needs: { alcohol: true }, method: "in_person", order: 71,
@@ -156,6 +166,14 @@ export const BEACHHEAD: OfficialForm[] = [
     agency: B("Florida Department of Business and Professional Regulation, Division of Alcoholic Beverages and Tobacco", "佛罗里达州商业与职业监管局酒类与烟草处"), level: "state", where: "FL", segments: [R, T], needs: { alcohol: true }, method: "online", order: 71,
     how: B("Apply to the Division for the license that fits what you sell: beer and wine on premises, or a quota or special restaurant license for spirits.", "按销售内容向该处申请相应执照：堂饮啤酒和葡萄酒，或供应烈酒所需的配额执照或特别餐厅执照。"),
     url: "https://www2.myfloridalicense.com/alcoholic-beverages-and-tobacco/", info: "https://www2.myfloridalicense.com/alcoholic-beverages-and-tobacco/", fee: null,
+    // Florida Statutes § 561.26(1), on the Legislature's own site (read 2026-12-29 with curl): only annual licenses, renewed
+    // on a schedule the Division sets, "which may provide for a semiannual schedule based on a division of the state into two
+    // geographic regions". The Division's two renewal notices (ABT-Group1-Renewal.pdf, ABT-Group-2-Renewal.pdf on its site)
+    // give September 30 for one group of licenses and March 31 for the other, and no page read says which county is in
+    // which, so no date is read from this line and Odelia asks for the one printed on the license. § 561.27(2): late pays
+    // $5 a month or 5% of the fee, whichever is more, and a license not renewed within 60 days is canceled
+    renews: B("Every year, by the date printed on the license.", "每年续期，日期以执照所印为准。"),
+    renewsProof: { quote: "Licenses shall be renewed annually, and the division shall adopt an appropriate rule establishing the schedule for license renewals", read: "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0500-0599/0561/Sections/0561.26.html", checked: "2026-12-29" },
     proof: P("issues licenses or permits that are required for any business or person to manufacture, import, export, store, distribute or sell alcoholic beverages", "https://www2.myfloridalicense.com/alcoholic-beverages-and-tobacco/") }),
 
   /* ------------------------------------------------ Virginia, Hawaii, Utah ------------------------------------------------ */

@@ -1,0 +1,50 @@
+{
+ "_": "What the phone says to an inspector, and how each line was asked for (scripts/voice/phone.py). voice: a name from the catalog of Gradium's Phonon. say: [the words exactly as src/door/data.ts has them, the words she was given, seed, temperature, pace (less is quicker), 1 when a greeting was put in front to lift her voice and is cut off again]. first: the greeting of the home page's 'Hear it', and her friends.",
+ "voice": "Marlowe",
+ "tape": 1.05,
+ "say": [
+  ["Hi, welcome in! Can I see your ID, please? I'm calling my manager right now.", "Hi, welcome in! Can I see your ID, please? I'm calling my manager right now.", 4, 0.5, -0.18],
+  ["Hi, welcome in! Can I see your ID, please?", "Hi, welcome in! Can I see your ID, please?", 4, 0.8, -0.18],
+  ["Hi! How can I help you? I'm calling my manager right now.", "Hi! How can I help you? I'm calling my manager right now.", 4, 0.8, -0.18],
+  ["Hi! How can I help you?", "Hi! How can I help you?", 3, 0.8, -0.18],
+  ["Hi! Who are you with, and what brings you in today? Can I see your ID, please?", "Hi! Who are you with, and what brings you in today? Can I see your ID, please?", 2, 0.8, -0.18],
+  ["Can I see your papers, please?", "Can I see your papers, please?", 5, 0.5, -0.18],
+  ["Can I get your name, your badge number and the report number, please?", "Can I get your name, your badge number and the report number, please?", 2, 0.5, -0.18],
+  ["When do we need to fix this by? And can I get a copy, please?", "When do we need to fix this by? And can I get a copy, please?", 1, 0.8, -0.18],
+  ["I'm not sure. My manager can answer that.", "I'm not sure! My manager can answer that.", 26, 0.7, -0.08],
+  ["I'm not sure. Let me check and get back to you.", "I'm not sure! Let me check and get back to you.", 26, 0.7, -0.08],
+  ["My manager keeps the pay records. What do you need, and by when?", "My manager keeps the pay records! What do you need, and by when?", 27, 0.7, -0.08],
+  ["Okay, what records do you need, and by when?", "Okay! What records do you need, and by when?", 24, 0.7, -0.08],
+  ["Sorry, I can't give you permission to go in the back. Please talk to my manager.", "Sorry! I can't give you permission to go in the back. Please talk to my manager!", 45, 0.7, -0.06],
+  ["I don't give you permission to go in the back without a judge's warrant.", "I don't give you permission to go in the back, without a judge's warrant!", 45, 0.7, -0.06],
+  ["No, thank you! Can you send that to my manager in writing, please?", "No, thank you! Can you send that to my manager in writing, please?", 22, 0.7, -0.08],
+  ["No, thank you! Can you send that to me in writing, please?", "No, thank you! Can you send that to me in writing, please?", 23, 0.7, -0.08],
+  ["I speak Spanish.", "Hi! I speak Spanish!", 26, 0.7, -0.08, 1],
+  ["I speak Mandarin.", "Hi! I speak Mandarin!", 24, 0.7, -0.08, 1],
+  ["I speak Cantonese.", "Hi! I speak Cantonese!", 28, 0.7, -0.08, 1],
+  ["I need an ambulance.", "Please! I need an ambulance!", 24, 0.7, -0.08, 1],
+  ["There is a fire.", "There is a fire!", 5, 0.5, -0.18],
+  ["I need the police.", "I need the police!", 3, 0.5, -0.18],
+  ["I need an ambulance at 88 N First St, San Jose, CA 95113.", "I need an ambulance at eighty-eight North First Street, San Jose, California, nine five one one three.", 4, 0.8, -0.18],
+  ["There is a fire at 88 N First St, San Jose, CA 95113.", "There is a fire at eighty-eight North First Street, San Jose, California, nine five one one three.", 6, 0.8, -0.18],
+  ["I need the police at 88 N First St, San Jose, CA 95113.", "I need the police at eighty-eight North First Street, San Jose, California, nine five one one three.", 2, 0.5, -0.18]
+ ],
+ "first": {
+  "her": ["Hi! Welcome in! You're our first customer, ever!", 67, 0.8, -0.08],
+  "friends": [
+   ["Brooklyn", "Wooo! Congratulations!", 81, 0.95, -0.1],
+   ["Easton", "Yes! You did it!", 81, 0.95, -0.1],
+   ["Easton", "Yeah!", 81, 0.95, -0.1],
+   ["Harper", "Yes!", 81, 0.95, -0.1],
+   ["Harper", "Woohoo!", 81, 0.95, -0.1],
+   ["Juniper", "You guys! You did it!", 81, 0.95, -0.1],
+   ["Juniper", "Yay!", 81, 0.95, -0.1],
+   ["Micah", "Woo! Yes!", 81, 0.95, -0.1],
+   ["Micah", "Wooo! Let's go!", 81, 0.95, -0.1],
+   ["Miles", "Whoo! Congratulations!", 81, 0.95, -0.1],
+   ["Russell", "Yeah! Let's go!", 81, 0.95, -0.1],
+   ["Zoey", "Oh my gosh, yes!", 81, 0.95, -0.1],
+   ["Zoey", "Woo!", 81, 0.95, -0.1]
+  ]
+ }
+}

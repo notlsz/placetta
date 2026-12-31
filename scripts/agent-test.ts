@@ -3183,6 +3183,36 @@ async function inspectionBookings() {
   ok(mock2?.gaps?.[0]?.item_id === "installer" && mock2.done === 2 && mock2.next?.item_id === "auto-shutoff", "a gap is recorded and the next item comes up", mock2);
   const st = r.w.stores?.find(s => s.id === "ny");
   ok(st?.mock?.checks.find(c => c.id === "installer")?.doc === "d-hood" && st.ready?.["fire-hood:matches-plans"] === true, "the photo is kept on the item, and a passed item ticks the store's checklist");
+
+  console.log("\n# A store its app says closed: no inspection is booked, moved or put up for approval (src/closedHold.ts, item 148)");
+  {
+    const laApp = la.application_id as string, card = r.w.approvals.find(a => a.app === laApp && a.kind === "file")!;
+    const shut = (w: Workspace, ids: string[]) => ({ ...w, stores: (w.stores ?? []).map(s => (ids.includes(s.id) ? { ...s, closedApp: { source: "Square", on: "2026-12-20" } } : s)),
+      bookings: (w.bookings ?? []).map(b => (b.store === "ny" ? { ...b, status: "booked" as const } : b)) }) as Workspace;
+    const w0 = shut(r.w, ["la", "ny"]);
+    eq([fileable(r.w, card).ok, fileable(w0, card).ok], [true, false], "the LA booking's card, up before Square marked the store closed, can no longer be filed");
+    ok(/Square says this location closed/.test((fileable(w0, card) as { why: Bi }).why.en) && /仍在营业/.test((fileable(w0, card) as { why: Bi }).why.zh), "and the card says why, in English and Chinese");
+    const before = { apps: w0.apps.length, bookings: JSON.stringify(w0.bookings) };
+    const nyBk = w0.bookings!.find(b => b.store === "ny")!;
+    const rc = await agent({ ws: w0, prompt: "Book the LA building final for the 12th, ask to move Flushing's inspection, and put the LA request up again.",
+      script: [() => ask(["inspection_booking", { action: "plan", store_id: "la", inspection_id: "building-final" }],
+        ["inspection_booking", { action: "book", store_id: "la", inspection_id: "building-final", date: soon, window: "afternoon", permit_number: "25016-30000-05143" }],
+        ["inspection_booking", { action: "reschedule", booking_id: nyBk.id, slots: [`${daysFromNow(14)}, morning`], note: "Can't make it" }],
+        ["request_filing_approval", { application_id: laApp }],
+        ["inspection_booking", { action: "mock", store_id: "la", inspection_id: "building-final" }]),
+        () => say("Square says both stores closed, so nothing was booked.")] });
+    const [hp, hb, hr, hm] = callNamed(rc, "inspection_booking").map(c => c.parsed as Record<string, any>);
+    const hf = callNamed(rc, "request_filing_approval")[0].parsed as Record<string, any>;
+    ok(hp?.held === true && /Don't offer times/.test(hp.do_next), "plan says it's held and offers no times", hp);
+    ok(hb?.held === true && hb.booked === false && /nothing goes to the agency/.test(hb.why) && /never take it off yourself/.test(hb.do_next), "book is held, with why", hb);
+    ok(hr?.held === true && !rc.w.bookings?.find(b => b.id === nyBk.id)?.reschedule, "reschedule asks the agency for nothing", hr);
+    ok(hf?.approval_requested === false && hf.held === true && !rc.w.approvals.some(a => a.app === laApp && a.kind === "file"), "the LA request goes up for no approval, and its old card is taken down", hf);
+    ok(rc.w.apps.length === before.apps && JSON.stringify(rc.w.bookings) === before.bookings, "no booking request made and no booking changed");
+    ok(Array.isArray(hm?.gaps) && !!hm.next, "the mock inspection still runs for the owner", hm);
+    // Still open takes the mark off, and booking works again; another store's booking was never held
+    const w1 = { ...w0, stores: (w0.stores ?? []).map(s => (s.id === "la" ? (({ closedApp: _c, ...rest }) => rest)(s) : s)) } as Workspace;
+    ok(fileable(w1, card).ok && fileable(shut(r.w, ["ny"]), card).ok, "once the owner says still open (or only another store is closed), the card files again");
+  }
 }
 
 async function addresses() {
@@ -4701,6 +4731,12 @@ async function contactByFactForStore() {
   }
   ok(factContactWhat("Teléfono") === "phone" && factContactWhat("전화번호") === "phone" && factContactWhat("Öffnungszeiten") === "hours" && factContactWhat("เวลาทำการ") === "hours" && factContactWhat("営業時間") === "hours" && !factStores(two, "Teléfono").names && !factStores(two, "영업시간").names, "a phone or hours in another language with no store named says nobody's in particular");
   for (const label of ["Teléfono", "전화번호"]) { const r = await go({ label, value: NEW }, one); ok(r.w.stores![0].phone === NEW && line(r.w, "fl-health") === NEW, `"${label}" with one store is that store's`); }
+  // "phone number" and "the shop's" in the rest of the languages are nobody's in particular, as "Phone number" is (2026-12-25, bug hunt)
+  for (const label of ["फ़ोन नंबर", "ফোন নম্বর", "தொலைபேசி எண்", "ఫోన్ నంబర్", "ಫೋನ್ ಸಂಖ್ಯೆ", "ഫോൺ നമ്പർ", "ફોન નંબર", "رقم الهاتف", "電話番号", "店舗の電話番号", "เบอร์โทรศัพท์", "ስልክ ቁጥር", "Αριθμός τηλεφώνου", "Τηλέφωνο καταστήματος", "Telefon numarası", "Mağaza telefonu", "Nambari ya simu", "Телефон магазина", "Telefonnummer des Geschäfts", "Butikkens telefonnummer", "Butikens telefonnummer"])
+    ok(factContactWhat(label) === "phone" && !factStores(two, label).names && factToStore(one, label, NEW).ws.stores![0].phone === NEW, `"${label}" is the store's phone`, [factContactWhat(label), factStores(two, label).names]);
+  for (const label of ["Horaires d'ouverture", "Horaires d’ouverture", "Heures d’ouverture", "Öffnungszeiten des Ladens", "店舗の営業時間", "Часы работы магазина", "График работы", "Giờ hoạt động", "ساعات الدوام", "เวลาเปิด-ปิด"])
+    ok(factContactWhat(label) === "hours" && factToStore(one, label, "9:00-21:00").ws.stores![0].hours === "9:00-21:00", `"${label}" is the store's hours`, [factContactWhat(label), factStores(two, label).names]);
+  for (const label of ["मालिक का फ़ोन नंबर", "رقم هاتف المالك", "大家の電話番号", "オーナーの電話番号", "เบอร์โทรศัพท์เจ้าของ", "Телефон владельца магазина", "Horaires de livraison", "祝日の営業時間", "Teléfono del gerente de la tienda"]) ok(!factToStore(one, label, /horaires|時間/i.test(label) ? "9:00-21:00" : NEW).what, `"${label}" is still no store's`);
   const el = st("el", "Elmhurst", "82-10 Broadway, Elmhurst, NY 11373", [], OLD), q2 = await go({ label: "Queens phone", value: NEW }, { ...two, stores: [fl, sj, el] });
   ok(q2.w.stores!.every(s => s.phone === OLD) && JSON.stringify(callNamed(q2, "remember")[0].parsed?.stores_not_changed) === JSON.stringify(["Flushing, Main St", "Elmhurst"]), "two stores in Queens: neither changes and she asks which of those two", callNamed(q2, "remember")[0].parsed);
   for (const label of ["Queens landlord phone", "法拉盛房东电话", "Queens Village phone", "Brooklyn phone", "Queens Blvd phone", "New York State phone"]) ok(!factToStore(one, label, NEW).what, `"${label}" is not the Flushing store's`);

@@ -2,7 +2,7 @@
 // Store locations from Google Business Profile, Clover, Shopify, Square and Toast, and the company's profile from Xero, read
 // against recorded answers shaped like each API's documented response: what is asked, and what comes back.
 import { deepStrictEqual as assertEquals, ok as assert, rejects } from "node:assert";
-import { cloverPlaces, gbpClosed, GBP_ATTR_READS, GBP_READ_MASK, gbpLiveMusic, gbpPlace, gbpPlaces, placeLine, SHOPIFY_LOCATIONS, shopifyPlaces, squarePlaces, squareHours, toastInfoPlace, toastLocations, type Place, xeroProfile } from "./places.ts";
+import { cloverPlaces, gbpClosed, GBP_ATTR_READS, GBP_READ_MASK, gbpLiveMusic, gbpPlace, gbpPlaces, placeLine, SHOPIFY_LOCATIONS, shopifyPlaces, squarePlaces, squareHours, toastArchived, toastInfoPlace, toastLocations, type Place, xeroProfile } from "./places.ts";
 import { type Call, PosError, type ToastCtx } from "./pos.ts";
 
 type Seen = { url: string; method: string; headers: Headers; body: Record<string, unknown> | null };
@@ -69,6 +69,31 @@ Deno.test("A location the app marks closed is never a place, and goes to the clo
   const sc: Place[] = [];
   assertEquals(await shopifyPlaces(sh.call, "x.myshopify.com", "2026-10", 2, sc), []);
   assertEquals(sc.map((p) => p.name), ["Closed pop-up"]);
+});
+
+Deno.test("every app: a closed record beside one the same app still runs at that street says nothing (item 152)", async () => {
+  const flushing = { locality: "Flushing", administrative_district_level_1: "NY", postal_code: "11354" };
+  const q = api([[() => true, () => ({ locations: [
+    { id: "L1", name: "Flushing", status: "ACTIVE", address: { address_line_1: "136-20 Roosevelt Ave", ...flushing } },
+    { id: "L0", name: "Flushing (old)", status: "INACTIVE", address: { address_line_1: "136-20 ROOSEVELT AVE.", ...flushing, postal_code: "11354-2201" } },
+    { id: "L9", name: "Main St", status: "INACTIVE", address: { address_line_1: "40-02 Main St", ...flushing } },
+  ] })]]);
+  const qc: Place[] = [];
+  assertEquals((await squarePlaces(q.call, "https://connect.squareup.com", "2026-09-16", qc)).map((p) => p.id), ["L1"]);
+  assertEquals(qc.map((p) => p.id), ["L9"], "only the closed one with no live record at its street is a closed store");
+  const at = (line: string) => ({ addressLines: [line], locality: "Queens", administrativeArea: "NY", postalCode: "11101", regionCode: "US" });
+  const g = api([[() => true, () => ({ locations: [
+    { name: "locations/1", title: "Golden Ox", storefrontAddress: at("1 Main St"), openInfo: { status: "OPEN" } },
+    { name: "locations/2", title: "Golden Ox", storefrontAddress: at("1 MAIN ST."), openInfo: { status: "CLOSED_PERMANENTLY" } },
+  ] })]]);
+  const gc: Place[] = [];
+  assertEquals((await gbpPlaces(g.call, 3, gc)).map((p) => p.id), ["locations/1"]);
+  assertEquals(gc, [], "Google's duplicate listing closed for good beside the live one");
+  const node = (id: string, isActive: boolean, address1: string) => ({ id, name: "Shop", isActive, address: { address1, city: "Queens", provinceCode: "NY", zip: "11101", countryCode: "US" } });
+  const sh = api([[() => true, () => ({ data: { locations: { nodes: [node("gid://shopify/Location/2", false, "1 Main St"), node("gid://shopify/Location/3", true, "1 Main St"), node("gid://shopify/Location/4", false, "9 Elm St")], pageInfo: { hasNextPage: false } } } })]]);
+  const sc: Place[] = [];
+  assertEquals((await shopifyPlaces(sh.call, "x.myshopify.com", "2026-10", 2, sc)).map((p) => p.id), ["gid://shopify/Location/3"]);
+  assertEquals(sc.map((p) => p.id), ["gid://shopify/Location/4"]);
 });
 
 Deno.test("Google Business Profile: live music from each location's own attributes, and only a true BOOL says so", async () => {
@@ -226,4 +251,27 @@ Deno.test("Toast: each connected restaurant read with its own header; one Toast 
   assertEquals(seen, [{ url: `https://ws-api.toasttab.com/restaurants/v1/restaurants/${TG1}`, guid: TG1 }, { url: `https://ws-api.toasttab.com/restaurants/v1/restaurants/${TG2}`, guid: TG2 }]);
   await rejects(toastLocations(ctxOf(() => new Response("", { status: 403 })), [{ guid: TG2, name: "Golden Ox" }]), (e: unknown) => e instanceof PosError && e.status === 403);
   assertEquals(await toastLocations(ctxOf(() => json(toastInfo)), []), []);
+});
+
+// general.archived on doc.toasttab.com/openapi/restaurants/tag/Data-definitions/schema/General/ (read 2026-12-30):
+// "Returns `true` if the restaurant has been archived from the Toast platform, otherwise returns `false`."
+Deno.test("Toast: an archived restaurant is closed, never a place; one made in error beside the live one at its street says nothing", async () => {
+  assertEquals([toastArchived({ general: { archived: true } }), toastArchived({ general: { archived: false } }), toastArchived({ general: {} }), toastArchived({}), toastArchived({ general: { archived: "true" as unknown as boolean } })], [true, false, false, false, false]);
+  const json = (o: unknown) => new Response(JSON.stringify(o), { status: 200 });
+  const ctxOf = (answer: (guid: string) => Response): ToastCtx => ({
+    base: "https://ws-api.toasttab.com", token: async () => "tok", sleep: async () => {},
+    f: (async (_u: string, init?: RequestInit) => answer(new Headers(init?.headers).get("toast-restaurant-external-id") ?? "")) as typeof fetch,
+  });
+  const sj = { guid: TG2, general: { name: "Golden Ox", archived: true }, location: { address1: "1 Main St", city: "San Jose", stateCode: "CA", zipCode: "95113" } };
+  const archivedFlushing = { ...toastInfo, guid: TG3, general: { ...toastInfo.general, archived: true }, location: { ...toastInfo.location, address1: "136-20 ROOSEVELT AVE.", zipCode: "11354-1234" } };
+  const closed: Place[] = [];
+  const places = await toastLocations(ctxOf((g) => json(g === TG1 ? toastInfo : g === TG2 ? sj : archivedFlushing)), [{ guid: TG1, name: "Golden Ox" }, { guid: TG2, name: "Golden Ox" }, { guid: TG3, name: "Golden Ox" }], closed);
+  assertEquals(places.map((p) => p.id), [TG1]);
+  assertEquals(closed.map((p) => [p.id, p.source, p.address.city]), [[TG2, "Toast", "San Jose"]]);
+  // the only restaurant archived, read fine while another fails: Toast answered, so it's closed, not an error
+  const only: Place[] = [];
+  assertEquals(await toastLocations(ctxOf((g) => g === TG2 ? json(sj) : new Response("", { status: 403 })), [{ guid: TG2, name: "Golden Ox" }, { guid: TG1, name: "Golden Ox" }], only), []);
+  assertEquals(only.map((p) => p.id), [TG2]);
+  // with no list passed, an archived one is still never a place
+  assertEquals(await toastLocations(ctxOf(() => json(sj)), [{ guid: TG2, name: "Golden Ox" }]), []);
 });

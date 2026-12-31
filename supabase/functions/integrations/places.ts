@@ -22,14 +22,21 @@
 //                            2026-12-13 on developer.squareup.com (objects/BusinessHoursPeriod, docs/locations-api);
 //                            its status (LocationStatus: ACTIVE "A location that is active for business.", INACTIVE "A
 //                            location that is not active for business.", read 2026-12-23 on enums/LocationStatus)
-// A location an app marks closed (Square's INACTIVE, Shopify's isActive false, Google's CLOSED_PERMANENTLY) is never one
+// A location an app marks closed (Square's INACTIVE, Shopify's isActive false, Google's CLOSED_PERMANENTLY, Toast's archived) is never one
 // of the places: it goes into the `closed` list the caller passes, so a store Placetta tracks there can be raised on its
-// page (src/placesClosed.ts, docs/AUTONOMY.md item 98), and it is never offered as a store to add.
+// page (src/placesClosed.ts, docs/AUTONOMY.md item 98), and it is never offered as a store to add. One the same app
+// still runs another record of at the same street says nothing (settleClosed, item 152): that record is the store.
 //   Toast                    each connected restaurant's RestaurantInfo: GET /restaurants/v1/restaurants/{guid}, its
 //                            location (address1, address2, city, stateCode or administrativeArea, zipCode, country,
 //                            phone) and schedules (weekSchedule names a day schedule for each day, null when closed;
 //                            each DaySchedule's openTime and closeTime, "06:00:00.000"), read 2026-12-13 on
 //                            doc.toasttab.com/openapi/restaurants/operation/restaurantsRestaurantGuidGet/
+//                            and general.archived: "Returns `true` if the restaurant has been archived from the Toast
+//                            platform, otherwise returns `false`." ("A common reason for archiving a restaurant is if the
+//                            restaurant was created in error."), read 2026-12-30 on .../tag/Data-definitions/schema/General/:
+//                            an archived restaurant goes to `closed`, unless another restaurant Toast still runs is at the
+//                            same address (the one made in error), and the owner answers it as any app's mark
+//   (Clover's merchant page, read 2026-12-30, shows no field that says a merchant closed: none is read, never guessed)
 //   Xero                     the organisation's legal name, addresses, phone and tax and registration numbers:
 //                            GET https://api.xero.com/api.xro/2.0/Organisation with xero-tenant-id
 // Field names not shown on a page this pass could read are marked "to confirm" in SETUP.md
@@ -66,6 +73,18 @@ export type CompanyProfile = {
 
 const s = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const MAX = 200;
+
+/** Two records of one app at one street (line 1, city and the ZIP's first five, letters and digits only). */
+const sameStreet = (a: Place, b: Place) => {
+  const k = (p: Place) => [p.address.line1, p.address.city, p.address.zip.slice(0, 5)].map((x) => x.toLowerCase().replace(/[^a-z0-9]+/g, "")).join("|");
+  return !!a.address.line1 && k(a) === k(b);
+};
+/** The app's closed records into `closed`, except one at the same street as a record the same app still runs there:
+ *  that one is the store (a location made again, a duplicate listing, a restaurant created in error), and the closed
+ *  copy says nothing, so the store isn't marked closed while its app runs it. Every app is read the same way. */
+export function settleClosed(live: Place[], gone: Place[], closed: Closed) {
+  for (const g of gone) if (!live.some((o) => sameStreet(o, g)) && closed.length < MAX) closed.push(g);
+}
 
 async function getJson<T>(call: Call, url: string, app: string, init: RequestInit = {}): Promise<T> {
   const res = await call(url, { ...init, headers: { Accept: "application/json", ...(init.headers ?? {}) } });
@@ -137,15 +156,16 @@ export async function gbpPlaces(call: Call, maxPages = 3, closed: Closed = []): 
 }
 
 async function gbpLocations(call: Call, maxPages: number, closed: Closed): Promise<Place[]> {
-  const out: Place[] = [];
+  const out: Place[] = [], gone: Place[] = [];
   let token = "";
   for (let page = 0; page < maxPages; page++) {
     const q = new URLSearchParams({ readMask: GBP_READ_MASK, pageSize: "100", ...(token ? { pageToken: token } : {}) });
     const j = await getJson<{ locations?: GbpLocation[]; nextPageToken?: string }>(call, `https://mybusinessbusinessinformation.googleapis.com/v1/accounts/-/locations?${q}`, "Google Business Profile");
-    for (const l of j.locations ?? []) { const p = gbpPlace(l); if (p && gbpClosed(l)) { if (closed.length < MAX) closed.push(p); } else if (p) out.push(p); }
+    for (const l of j.locations ?? []) { const p = gbpPlace(l); if (p && gbpClosed(l)) gone.push(p); else if (p) out.push(p); }
     token = s(j.nextPageToken);
     if (!token || out.length >= MAX) break;
   }
+  settleClosed(out, gone, closed);
   return out.slice(0, MAX);
 }
 
@@ -170,7 +190,7 @@ type ShopifyReply = { data?: { locations?: { nodes?: ShopifyLocation[]; pageInfo
 type ShopifyLocation = { id?: string; name?: string; isActive?: boolean; address?: { address1?: string; address2?: string; city?: string; provinceCode?: string; zip?: string; countryCode?: string; phone?: string } };
 
 export async function shopifyPlaces(call: Call, shop: string, version: string, maxPages = 2, closed: Closed = []): Promise<Place[]> {
-  const out: Place[] = [];
+  const out: Place[] = [], gone: Place[] = [];
   let after: string | null = null;
   for (let page = 0; page < maxPages; page++) {
     const j: ShopifyReply = await getJson<ShopifyReply>(
@@ -182,12 +202,13 @@ export async function shopifyPlaces(call: Call, shop: string, version: string, m
       const p: Place = { source: "Shopify", id: s(l.id), name: s(l.name),
         address: { line1: s(a.address1), ...(s(a.address2) ? { line2: s(a.address2) } : {}), city: s(a.city), state: s(a.provinceCode), zip: s(a.zip), country: s(a.countryCode) },
         ...(s(a.phone) ? { phone: s(a.phone) } : {}) };
-      if (l.isActive === false) { if (closed.length < MAX) closed.push(p); } else out.push(p);
+      if (l.isActive === false) gone.push(p); else out.push(p);
     }
     const info: { hasNextPage?: boolean; endCursor?: string } | undefined = j.data?.locations?.pageInfo;
     if (!info?.hasNextPage || !info.endCursor || out.length >= MAX) break;
     after = info.endCursor;
   }
+  settleClosed(out, gone, closed);
   return out.slice(0, MAX);
 }
 
@@ -219,8 +240,9 @@ export async function squarePlaces(call: Call, base: string, version: string, cl
     ...(s(l.phone_number) ? { phone: s(l.phone_number) } : {}),
     ...(() => { const hours = squareHours(l.business_hours); return hours.length ? { hours } : {}; })() });
   const all = (j.locations ?? []).filter((l) => s(l.address?.locality));
-  closed.push(...all.filter((l) => l.status === "INACTIVE").slice(0, Math.max(0, MAX - closed.length)).map(place));
-  return all.filter((l) => l.status !== "INACTIVE").slice(0, MAX).map(place);
+  const live = all.filter((l) => l.status !== "INACTIVE").map(place);
+  settleClosed(live, all.filter((l) => l.status === "INACTIVE").map(place), closed);
+  return live.slice(0, MAX);
 }
 
 /* ------------------------------------------------------------------ Toast */
@@ -228,7 +250,7 @@ export async function squarePlaces(call: Call, base: string, version: string, cl
 type ToastDay = { scheduleName?: string; openTime?: string; closeTime?: string };
 export type ToastInfo = {
   guid?: string;
-  general?: { name?: string; locationName?: string };
+  general?: { name?: string; locationName?: string; archived?: boolean };
   location?: { address1?: string; address2?: string; city?: string; stateCode?: string; administrativeArea?: string; zipCode?: string; country?: string; phone?: string };
   schedules?: { daySchedules?: Record<string, ToastDay>; weekSchedule?: Partial<Record<string, string | null>> };
 };
@@ -258,19 +280,25 @@ export function toastInfoPlace(saved: ToastPlace, j: ToastInfo): Place | null {
   };
 }
 
+/** Toast archived the restaurant ("archived from the Toast platform"): only `true` itself, never a missing field. */
+export const toastArchived = (j: ToastInfo) => j.general?.archived === true;
 /** The connected Toast restaurants' places, one call each (Toast's partner token, pos.ts toastGet). A location Toast
- *  hasn't opened or no longer knows is left out; when none could be read, Toast's own answer is the error. */
-export async function toastLocations(ctx: ToastCtx, saved: ToastPlace[]): Promise<Place[]> {
-  const out: Place[] = [];
-  let first: unknown = null;
+ *  hasn't opened or no longer knows is left out; when none could be read, Toast's own answer is the error. An archived
+ *  restaurant goes to `closed` (a store there is raised on its page, src/placesClosed.ts), except where a restaurant
+ *  Toast hasn't archived is at the same street: that one is the store, and the archived copy says nothing. */
+export async function toastLocations(ctx: ToastCtx, saved: ToastPlace[], closed: Closed = []): Promise<Place[]> {
+  const out: Place[] = [], gone: Place[] = [];
+  let first: unknown = null, any = false;
   for (const p of saved.slice(0, 25)) {
     try {
       const j = await toastGet<ToastInfo>(ctx, `/restaurants/v1/restaurants/${encodeURIComponent(p.guid)}`, p.guid);
+      any = true;
       const place = toastInfoPlace(p, j);
-      if (place) out.push(place);
+      if (place) (toastArchived(j) ? gone : out).push(place);
     } catch (e) { first ??= e; }
   }
-  if (!out.length && first) throw first;
+  if (!any && first) throw first;
+  settleClosed(out, gone, closed);
   return out;
 }
 

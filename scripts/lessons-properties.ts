@@ -55,6 +55,7 @@ import { masked as recordMasked } from "../src/records";
 import { SECRET_LABEL } from "../src/placettaFill";
 import { blocked as memoryBlocked } from "../src/odeliaMemory/privacy";
 import { hantDoc } from "../src/hantText";
+import { placeAbroadOnly } from "../src/geo/gazetteer";
 import { ABROAD_CITIES, allCountries, anyCountry, countryNamed, regionOf } from "../src/geo/allCountries";
 import { cityName } from "../src/geo/places";
 import { movedHere } from "../src/pointerMoved";
@@ -536,6 +537,45 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
   const got: { id: string; checked: string }[][] = py.status === 0 ? JSON.parse(py.stdout) : [];
   forEvery("re-read: a read of a few proofs keeps every other entry in the log and the checks; a full read drops what left the library", cases.map((c, i) => [c[0], c[3], got[i]] as const),
     ([name, ok, out]) => (!!out && ok(out)) || `${name}: ${out ? out.length + " entries" : "no output " + py.stderr.slice(0, 200)}`);
+}
+
+// 2026-12-30: Missouri took $5 off every filing on October 1, and the re-read called one sentence gone (the foreign LLC's
+// form) while five more rows were found on pages the Secretary hadn't changed, each $5 too high. When a sentence leaves,
+// the reader names every other row read on that office's pages, on any of its servers, and no other office's.
+{
+  const E = (id: string, read: string) => ({ id, read, quote: "x", checked: "2026-12-30", method: "curl", found: true });
+  const log = [E("mo-llc-qualify", "https://www.sos.mo.gov/CMSImages/Business/llc4.pdf?v=2"), E("mo-llc-form", "https://s1.sos.mo.gov/CMSImages/Business/llc1.pdf"), E("mo-corp-form", "https://www.sos.mo.gov/business/faqs"),
+    E("mo-tax", "https://dor.mo.gov/register-business/"), E("ks-llc-form", "https://sos.ks.gov/forms/business_services/dl.pdf"), E("fda", "https://www.fda.gov/food")];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nprint(json.dumps([m.same_office(d['log'], b) for b in d['bad']]))"],
+    { input: JSON.stringify({ log, bad: [["mo-llc-qualify"], [], ["fda"], ["mo-llc-qualify", "mo-llc-form", "mo-corp-form"]] }), encoding: "utf8" });
+  const got: Record<string, string[]>[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a sentence that leaves names its office's other rows, on every server of that office, and nobody else's", [0], () =>
+    (got.length === 4 && JSON.stringify(got[0]) === JSON.stringify({ "sos.mo.gov": ["mo-llc-form", "mo-corp-form"] }) && !Object.keys(got[1]).length && !Object.keys(got[2]).length && !Object.keys(got[3]).length)
+      || `got ${JSON.stringify(got)} ${py.stderr.slice(0, 200)}`);
+}
+
+// 2026-12-31: Missouri's Secretary of State saved its fee schedule again with one dot fewer between two filings' names and
+// their fees (80 where the row quoted 81, 139 where 140), every fee as it was, and the re-read called both rows gone. A
+// row of leader dots is layout, as a line break is: any four or more read alike, with or without a space after them. A
+// changed fee, a changed name and an ellipsis of three still read as what they are.
+{
+  const d = (n: number) => ".".repeat(n);
+  const cases: [string, string, boolean][] = [
+    [`$30,000 or less${d(81)}$53.00`, `Fees: $30,000 or less${d(80)}$53.00 120,001 to 130,000${d(60)}$103.00`, true],
+    [`Certificate of Limited Partnership (domestic/foreign)${d(140)} $100.00`, `Certificate of Limited Partnership (domestic/foreign)${d(139)} $100.00 Amendment${d(50)} $20.00`, true],
+    [`Certificate of Limited Partnership (domestic/foreign)${d(140)} $100.00`, `Certificate of Limited Partnership (domestic/foreign)${d(12)}\n$100.00`, true],
+    [`Expedited Filing Service - Same Business Day${d(46)}$1,400.00`, `Expedited Filing Service - Same Business Day ${". ".repeat(30)}$1,400.00`, true],
+    [`$30,000 or less${d(81)}$53.00`, `$30,000 or less${d(81)}$58.00`, false],
+    [`$30,000 or less${d(81)}$53.00`, `$30,000 or less $53.00`, false],
+    [`$30,000 or less${d(81)}$53.00`, `$30,000 or less... $53.00`, false],
+    [`$30,000 or less${d(81)}$53.00`, `$40,000 or less${d(81)}$53.00`, false],
+    ["wait... then file", "You may wait.... then file", false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([m.norm(q) in m.norm(t) for q,t in json.load(sys.stdin)]))"],
+    { input: JSON.stringify(cases.map(c => [c[0], c[1]])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a row of leader dots between a filing and its fee is found however many dots the page has today, and a changed fee or name is not", cases.map((c, i) => [c[0], c[1], c[2], got[i]] as const), ([q, t, want, is]) =>
+    is === want || `${q.slice(0, 24)} in ${t.slice(0, 40)}: found is ${is}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`);
 }
 
 // 2026-12-12: Spain's Seguridad Social answered its employer registration page in English, where it had answered in
@@ -1608,16 +1648,17 @@ forEvery("place: a city's name typed without its accents is still that city", WO
           if ((got === "MAC" ? "MO" : got) !== code) return `${n}: read in ${got ?? "the US"}, it is in ${k.en}`;
           if (ids(n) !== ids(`${n}, ${k.en}`)) return `${n}: planned apart from "${n}, ${k.en}"`;
           return far?.city === city || `${n}: sign-up keeps ${far ? far.city : "nothing"}, it is ${city}`; });
-      forEvery("world: a business named for a big city abroad, at a US address, stays in its state; a name a US town also goes by waits for its country",
+      forEvery("world: a business named for a big city abroad, at a US address, stays in its state; a name a US town also goes by waits for its country at sign-up",
         [["Osaka Sushi, Houston, TX", "TX"], ["Mumbai Grill, Edison, NJ", "NJ"], ["Cebu Bakery, Daly City, CA", "CA"], ["Hanoi Pho, Westminster, CA", "CA"], ["Busan BBQ, Fort Lee, NJ", "NJ"],
-          ["Accra Kitchen, Bronx, NY", "NY"], ["Medellin Cafe, Miami, FL", "FL"], ["Moscow", undefined], ["Delhi", undefined], ["Riga", undefined], ["Palermo", undefined], ["Odessa", undefined],
+          ["Accra Kitchen, Bronx, NY", "NY"], ["Medellin Cafe, Miami, FL", "FL"], ["Moscow", "=RU"], ["Delhi", "=IN"], ["Riga", "=LV"], ["Palermo", "=IT"], ["Odessa", undefined],
           // the afternoon's 17 more (Brno, Sarajevo, Mombasa ...) and the names a US town also goes by, which still wait
           ["Sarajevo Grill, St. Louis, MO", "MO"], ["Brno Bakery, Chicago, IL", "IL"], ["Mombasa Cafe, Seattle, WA", "WA"], ["Novi, MI", "MI"],
-          ["Belgrade", undefined], ["Montevideo", undefined], ["Brisbane", undefined], ["Malmo", undefined],
+          ["Belgrade", "=RS"], ["Montevideo", "=UY"], ["Brisbane", "=AU"], ["Malmo", "=SE"],
           // Dec 10's capitals: a business named for one stays at its US address, and a capital a US town goes by waits
           ["Samarkand Grill, Brooklyn, NY", "NY"], ["Bukhara Restaurant, Houston, TX", "TX"], ["Jaipur Palace, Chicago, IL", "IL"], ["Mogadishu Cafe, Minneapolis, MN", "MN"],
-          ["Havana", undefined], ["Kingston", undefined], ["Nassau", undefined], ["Monrovia", undefined], ["Freetown", undefined]] as [string, string | undefined][],
-        ([t, want]) => { const k = worldPlaces(t).country?.code; return (stateOf(t) === want && (!k || k === "US")) || `${t}: read in ${stateOf(t) ?? k ?? "the US"}, it is ${want ?? "the US, its state unsaid"}`; });
+          ["Havana", "=CU"], ["Kingston", undefined], ["Nassau", "=BS"], ["Monrovia", undefined], ["Freetown", "=SL"]] as [string, string | undefined][],
+        // since 2026-12-27 the plan, which has nobody to ask, reads such a name as the city fifty times the town's size ("=RU"); sign-up still asks
+        ([t, want]) => { const k = worldPlaces(t).country?.code; if (want?.startsWith("=")) return (k === want.slice(1) && !farPlace(t)) || `${t}: read in ${k ?? "the US"}, it is ${want.slice(1)}, and sign-up asks`; return (stateOf(t) === want && (!k || k === "US")) || `${t}: read in ${stateOf(t) ?? k ?? "the US"}, it is ${want ?? "the US, its state unsaid"}`; });
       // Dec 10: "Reykjavik", "Ulaanbaatar", "Bamako" and 123 more capitals and big cities were planned in the US. The Dec 9
       // list held the biggest cities of the 70 countries someone had tried, and nothing checked the rest of the 216 the
       // reader knows by name. Every one reads a city of its own named alone, or names the capital that waits, and why.
@@ -2466,7 +2507,8 @@ forEvery("documents: an employer registration is about staff, the employer ident
   // that place's as much as the town's
   const own = (n: string) => { const k = countryNamed(n); return !!regionOf(n) || (!!k && k.code !== "US" && k.names.exec(n)?.[0]?.trim() === n); };
   const shared = (t: (typeof KNOWN_TOWNS)[number], n: string) => own(n) || KNOWN_TOWNS.some(u => u.state !== t.state && u.names.includes(n))
-    || WORLD_CITIES.some(c => (c.country !== "US" || c.state !== t.state) && c.aliases.some(a => unaccent(a.toLowerCase()) === n));
+    || WORLD_CITIES.some(c => (c.country !== "US" || c.state !== t.state) && c.aliases.some(a => unaccent(a.toLowerCase()) === n))
+    || !!placeAbroadOnly(n, true);   // and a city abroad fifty times its size: Brisbane is Queensland's (2026-12-27)
   forEvery("towns: a town named alone, by a name no other place goes by, is never read as another place whose name its own holds (a business in Miami Beach, 迈阿密海滩, La Puente, North Bergen)",
     KNOWN_TOWNS.flatMap(t => t.names.filter(n => !shared(t, n)).map(n => [t, n] as const)), ([t, n]) => itself(t, n, /[a-z]/.test(n) ? `a business in ${cap(n)}` : n, false));
   forEvery("towns: the City of Los Angeles's own steps go to Los Angeles by name, always with California's, and never to a place whose name only starts with La",
@@ -6265,6 +6307,18 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
     ([f, job, n, r, built]) => built || `${f}, ${job} npm run ${n}: ${r} reads site/guides/ and nothing built it first (npm run beam && npm run site:check && npm run guides:build)`);
 }
 
+/* 2026-12-30: CI went red on f54d374a0 with "57 under 68". A press scrolls the stage down smoothly to 60; the check waited
+   until its top had passed 50 and read it at once, on the way. A wait that lets go when a place is passed reads a moving
+   thing: a browser check waits for the thing to stand still (or for the bound it asserts), then reads it. */
+{
+  const passed = /waitForFunction\(\(\) => [^;{]*getBoundingClientRect\(\)\.(?:top|bottom|left|right|x|y) [<>]=? -?\d+\s*[,)]/;
+  const walks = readdirSync("scripts").filter(f => /\.(?:mjs|ts)$/.test(f) && f !== "lessons-properties.ts").map(f => `scripts/${f}`);
+  const was = 'await p.click("[data-sd-go]"); await p.waitForFunction(() => document.querySelector(".smd-stage").getBoundingClientRect().top > 50, null, { timeout: 12000 })';
+  forEvery("a browser check reads a place at rest: no wait lets go when an edge passes a number (every script; the line as it was is found)",
+    [...walks.map(f => [f, readFileSync(f, "utf8")] as [string, string]), ["the line as it was", was] as [string, string]],
+    ([f, src]) => { const hit = src.split("\n").findIndex(l => passed.test(l)); return f === "the line as it was" ? hit === 0 || "the old line is no longer found by this reading" : hit < 0 || `${f}:${hit + 1} waits for an edge to pass a number, then reads on: wait for it to stand still`; });
+}
+
 /* 2026-12-24: the website handed over "San Jose", the app reads "San Jose, CA", and everyone who asked for a plan in 53 US
    cities was shown a password form. Every city the home page and the guides offer is read by the app, and the plan for
    every kind of business there holds licenses, in the words each page hands over. */
@@ -6431,6 +6485,16 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   const day = tokens("src/fine.css", ":root {"), night = tokens("src/styles.css", ':root[data-theme="dark"] {'), GROUND = ["--bg", "--side", "--card", "--card2", "--card3", "--mist"];
   const pairs = [["day", day], ["night", night]].flatMap(([t, m]) => ["--ink", "--ink2", "--ink3"].flatMap(ink => GROUND.map(g => [t, ink, g, (m as Map<string, string>).get(ink), (m as Map<string, string>).get(g)] as const)));
   forEvery("greys: every ink the app writes in stands 4.5 to 1 or better on every ground it writes on, by day and by night", pairs, ([t, ink, g, a, b]) => (!!a && !!b && apart(a, b) >= 4.5) || `${t}: ${ink} on ${g} is ${a && b ? apart(a, b).toFixed(2) : "missing"}`);
+}
+
+/* 2026-12-28: a language's lines were read from the database in pages of 1,000 with no order named, so a page could hold rows of the one before it:
+   seven of the 33 languages were handed out with up to 1,400 lines missing, others each time. */
+{
+  const under = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(`${d}/${e.name}`) : /\.ts$/.test(e.name) && !/_test\.ts$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  const pages = (f: string, code: string) => [...code.matchAll(/\.range\(/g)].map(m => { const from = Math.max(code.lastIndexOf(";", m.index), code.lastIndexOf(".from(", m.index)); return [f, code.slice(from, m.index)] as const; }).filter(([, q]) => /\.select\(/.test(q));
+  const all = under("supabase/functions").flatMap(f => pages(f, readFileSync(f, "utf8")));
+  forEvery("pages: a list read in pages names its order, to the last row (by its id or its key)", all, ([f, q]) => /\.order\("(?:id|key)"\)\s*$/.test(q) || `${f}: ${q.replace(/\s+/g, " ").slice(0, 160)}`);
+  forEvery("pages: and one that names none, or only a time two rows can share, is caught", ['x.from("t").select("key").eq("lang", l).range(0, 999);', 'x.from("t").select("id").order("created_at").range(0, 999);'], c => !/\.order\("(?:id|key)"\)\s*$/.test(pages("", c)[0]?.[1] ?? 'order("id")') || "let through");
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

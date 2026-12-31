@@ -33,7 +33,7 @@ const TINT = ["#F6E09A", "#BFDDF0", "#C4DCD0", "#F6CDB8", "#D6CEEE"];
 export function wallBody(l, { top = "", h = "h3" } = {}) {
   const c = wallCount(), w = WORDS[l], data = JSON.parse(readFileSync(`site/guides/plan/wall-${l}.json`, "utf8")), r = data.rows.find(x => x[0] === FIRST.find(id => data.rows.some(y => y[0] === id))) ?? data.rows[0];
   const o = { n: num(c.n), d: day(c.read, l), a: num(c.agencies), s: num(c.sites) }, host = new URL(r[7]).host.replace(/^www\./, "");
-  return `${top || `<div class="wl-top"><h2 class="h2" id="wallH" data-w="h">${put(w.h, o)}</h2><p class="wl-sub"><span data-w="sub">${esc(put(w.sub, o))}</span> <span data-w="src">${esc(put(w.src, o))}</span></p></div>`}
+  return `${top || `<div class="wl-top"><h2 class="h2" id="wallH" data-w="h">${put(w.h, o)}</h2><p class="wl-sub"><span data-w="sub">${esc(put(w.sub, o))}</span> <span data-w="src">${esc(put(w.src, o))}</span> <a class="wl-on" data-w="onto" href="${l === "zh" ? "/zh" : ""}/permission-ontology">${w.onto}</a></p></div>`}
 <div class="wl-g">
 <div class="wl-box" data-wall-box><canvas role="img" aria-label="${esc(put(w.aria, o))}"></canvas><span class="wl-od" data-wall-od aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#od-av"/></svg></span></div>
 <article class="wl-s" data-sheet data-id="${esc(r[0])}" data-band="${r[4]}">

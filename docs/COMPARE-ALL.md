@@ -1651,3 +1651,145 @@ live that morning and on this one; section 14 has how Skydive and Groktimus do.
 
 Overall 9.5. What holds it back: the first time still brings the library of every form in the world before Home, and only some of it is this
 workspace's; and it is judged by our own eyes and clocks until owners use it every day.
+
+## 26. A demo people pass on, the end of the page, and what waiting costs (Dec 27)
+
+The founder: "Add the best 100,000x demo to landing page", "Give odelia an instantly viral feature", "make multiple versions, automatically
+tailors itself based on the region/demographic", "Create a exceptional demo video of odelia performing difficult filings, licenses, visas",
+"make a footer 100,000x better than pickle.com", "FOMO, urgency metrics", "a cursor like claude duet". A hundred thousand times can't be
+measured, and nothing here claims it. What was read first, on the same day:
+
+| Who | What it shows | Copied, or not |
+| --- | --- | --- |
+| [OpenAI Skydive](https://openai.com) (Dec 14; as [reported](https://betanews.com/article/openai-skydive-chatgpt-mac-voice-control/)) | A Mac driven by voice, live. On the paid Pro and Business Premium plans, not for Pro in the EEA, the UK or Switzerland, 5 to 25 hours a week; it waits for slow sites like anybody | The hands you can watch. Not the race for speed: an agency's clock is what an owner waits for, and nobody else works on that |
+| Six open ones: [Freefall](https://github.com/walidboulanouar/freefall), [MiniSkydive](https://github.com/MiG-NJU/MiniSkydive), [OpenSky](https://github.com/saadkamal/opensky), [Open Skydive](https://github.com/Valen-Team/open-skydive), [DeskDive](https://github.com/lymvista/DeskDive), [StarDive](https://github.com/starixs/StarDive) | Desktop agents that click for you. The best ideas in them: a mode that only points (Open Skydive, DeskDive); any key or mouse of yours stops it and lets go at once; a Confirm that no tool can press | We have the last two (`src/presence.ts`, and the yes that only an owner can give). The first is noted for filings a person must do alone. No code was taken; StarDive's license allows no commercial use of it |
+| Pickle | A launch video that [people took apart in a day](https://www.eweek.com/news/pickle-soul-computer-ar-glasses-neuron/): the restaurant in it doesn't exist | The lesson: every paper in our film is the agency's own, filled in by the program that fills a customer's |
+| ChatGPT's first week, Instagram, BeReal, Wordle | Understood in a second, about the person who gets it, and theirs where they live | The stage below |
+
+**The stage** (`site/someday.js`, the home page and /someday). Everybody has a friend who says they'll quit and open a little place. Type
+the name, hold your breath, and it opens: that country's shop, built for it, with the friend's name on the sign. Odelia fills in the papers
+such a shop needs there (in Los Angeles the agencies' own eight), stops at two that disagree, waits for a yes, and the lights come on. The
+link opens the friend's own shop, in the friend's language.
+
+| Part | Score | What holds it back |
+| --- | --- | --- |
+| Understood in five seconds, with nothing to sign up for | 9.6 | |
+| Shows what she does, not a mock-up of it | 9.5 | Outside the United States the papers are samples under their real names, and say so |
+| Worth sending: it is about whoever gets it | 9.6 | Nobody has sent it yet; that number is the one that counts |
+| Each place its own: 44 shops, sentences, papers and messages, 32 languages, 20 gift pages with their own picture in a chat | 9.6, until natives have read it: 9.0 | docs/growth/SHARING.md, "Someday" |
+| Works on a small phone, by keyboard, without motion, without 3D | 9.5 | On a slow phone the first shop is 0.4 MB away |
+| Leads to a customer | 8.7 | One press from the end card to a real plan; no customer has come that way yet |
+
+**The film** (`scripts/art/shops/film.html`): 55 seconds, wide and upright, English and Chinese: seven countries say it, sixteen real forms (eight
+of them California's liquor license), a lease that disagrees with its floor plan, a passport that ends too soon after a trip, one yes, all 44
+shops lit. 9.5 beside Skydive's and Claude's own launch films: theirs show a person at work, which we can't until an owner says we may.
+
+**The end of the page.** Before: a grey band with half of it empty, a row of links, and a column of fifteen. Now the last thing asked stands
+over a street of the 44 shops at night, each of which opens its own, and the links are four even columns of eight. pickle.com couldn't be
+read here (it answers a plain reader with nothing but its name), so it is not scored against. 9.5.
+
+**What waiting costs.** Asked for: a price made higher so it could be cut, and pressure on the visitor. Not done: a former price nobody was
+charged is false advertising in every market we sell in, and it is the one thing that would undo a page whose every number has a source. In
+its place is a true one that presses harder: the visitor's own rent, counted by the second since they opened the page, beside what Placetta costs
+a day ($4.90, from $149 a month). The FDA deadline on the first screen was already a real one. 9.3: it needs a customer's own figure for days saved.
+
+**The cursor.** The app's was a sharp kite folded like paper; it is now the round one on the stage, with her name in a pill, in one drawing for both
+(`src/presence.ts`, `site/someday.js`). 9.5.
+
+**Speed** (the built page, as a phone on a slow line has it, 1.6 Mbps and a slow chip, the middle of three runs). The first picture stands at 0.84 seconds, was 0.86; the whole
+first visit is here at 6.9 seconds, was 10.4, and weighs 1.80 MB, was 2.05, with a shop in 3D in it: the shop is made on the way down to it, the tea house, the skier and the light
+round the sheet are fetched when somebody is near them, and the street's photograph is no longer fetched twice. 9.4: the page's own script (140 KB) and its three faces
+of type (320 KB) are what is left to cut.
+
+Overall 9.4, by our own eye.
+
+## 27. One name for how it works: the Permission Ontology (Dec 27)
+
+The founder: "use complex terms like palantir's ontology … the more advanced our technology sounds, the more people willing to
+pay full price for it, copy palantir playbook … this allows us to avoid competing for cheaper rates against other boring companies in
+my niche". Read that day: palantir.com/platforms/ontology in a browser, its docs, and its 10-K for 2024.
+
+| What Palantir does | What we took | Where |
+|---|---|---|
+| One borrowed word, owned. Everything else is that word and a plain noun: Ontology Language, Engine, Toolchain | The Permission Ontology (准入本体), with Ontology Engine, Language, Reasoning, Memory, Governance and Toolchain. No second coined name | `/permission-ontology`, `/zh/…`, `/zh-hant/…` |
+| Four plain nouns under it: data, logic, action, security | Authority, obligation, evidence, action (主管机构、义务、依据、行动) | the live card shows the four for any permission |
+| Every term links to the documentation that defines it | Every term stands beside its count and what it is in plain words; trust, authorization and the agent address are linked | the same page |
+| No price on the page: "Talk to us" | No price on the page: "Request a briefing", a form of two required lines that reaches the team as any request does. The pages that sell one filing keep their prices and plain words | the closing section, `site/places.js`, one line on `/pricing` |
+| Boot camps: a buyer sees it work on their own data in one to five days, and the 10-K credits them with faster deals | The page is the boot camp: pick a business and a city, and it answers in milliseconds, with no form and no call | the figure, `site/ontology.js` |
+
+**Words and what each one names. A term with no part behind it isn't used.**
+
+| Say | It is | In the code |
+|---|---|---|
+| Jurisdictional resolution | which filings apply to this business here, and in what order | `formsFor`, `needs`, `anyOf`, `order` in `src/forms/registry.ts` |
+| Continuous verification | the nightly reading of each agency's sentence; out after 90 days | `src/plan/ask.ts` `proofCurrent`, `scripts/eval/proof-read.py` |
+| Grounded inference | the model reasons; fees, times and rules are quoted from the library | `src/sources.ts` |
+| Procedural memory | templates from approved copies: what each box is for, never what was in it | `src/forms/formMold.ts` |
+| Governance | nothing filed, paid or sent before the owner's yes; the audit trail | `src/autonomy.ts`, `worker/filer/src/guards.ts` |
+| Toolchain | the MCP server and the partner API | `supabase/functions/mcp`, `partner-api` |
+
+**The second version, the same afternoon (the founder: "make visual and ui 100,000x better … make f500, f100 customers think we are professional, advanced, high-tech, frontier").** The first
+drew four flat rings. What Palantir's page has and it didn't: one drawn language from top to bottom, and size. What theirs hasn't: nothing on it runs on the reader's own case, its numbers are
+absent, a film's own label was left on it that day ("Vimeo Video Title Here"), and there is no form. So:
+
+- The figure is the governments themselves: the nation, the state lifted out of it, the county out of the state, the city out of the county, each in its Census outline (`site/data/jurisdictions`,
+  `scripts/onto-geo.mjs`), each permission on the one that gives it, one path through them in filing order. All 55 American cities, 1,230 plans, 25 kinds of business.
+- One dark band with all 52,086 permissions as dots; what is within reach of the place rises, what is required is lifted out and lined up.
+- The county's real health permit form, page 1, with the answers that are in place raised off the paper: 5 of 21 without memory, 17 with it (`npm run test:molds -- --draw lac-health-permit`).
+- Enterprise controls, only the ones `docs/ENTERPRISE.md` says are live: roles, an audit trail to take away, SCIM 2.0, retention, row-level isolation, encryption. Not said: SAML, SOC 2, zero retention.
+- "Enterprise" in the Customers menu of every page.
+
+Measured, not felt: 60 frames a second while it turns and 30 on a laptop four times slower; no layout shift; no task over 50 ms while it loads; 60 KB of page and 11 KB of script, zipped.
+
+**Not taken.** Their word alone: "ontology" by itself is theirs and by now everybody's. "Nomology", the science of laws, was the
+first choice and was dropped: Regology and Nomos AI sell compliance software. Not said either: a multiple, "leading", another company's
+name, or that Odelia has filed for anyone (`npm run test:ontology` holds the page to it).
+
+**Where the words stop.** The big words are for whoever buys many openings. A shop owner with one form to file reads "$99" and
+"See my licenses"; the app and the pay pages don't change. No clearance search was made for the name: a lawyer does that before it's
+registered.
+
+## 28. A first screen that is a story, and a call that is two presses away (Dec 30)
+
+The founder: "make landing page 100,000x better than sierra.ai, devin.ai, anthropic.com, scale.com, openai.com. be creative, be radically different … we
+sell a story, an epic story people buy and believe in … a feeling, a dream, something intangible that evokes the 5 senses, pathos, ethos, logos", and "our
+number of customer demo calls, discovery calls". A hundred thousand times can't be measured, and nothing here claims it. The five, as read that week (Sierra's from a copy of October 27):
+
+| Who | What its first screen says and shows | Copied, or not |
+| --- | --- | --- |
+| [Sierra](https://sierra.ai) | Better outcomes, over two films; customers' marks, four executives' words, nine badges. No way to a person on the page itself | Paid when it worked. Ours was already so, and stands in the lines under the headline |
+| [Devin](https://devin.ai) | What it is, in one line; start, or book a demo; customers' marks | The two ways in, side by side: do it yourself, or a person |
+| [Anthropic](https://www.anthropic.com) | What the company is for, over a film; then its news | Not copied: it speaks of itself, to people who know its name |
+| [Scale](https://scale.com) | That the largest decisions need AI that can be relied on; one button, to a demo | One thing to press for whoever is large. Ours is beside the five thousand |
+| [OpenAI](https://openai.com) | A question and a box | The box is the page. Ours answers as it's typed in |
+
+All five say what the company is. None says what it is like on the other side, and none has anything on its first screen that is about the person looking at it.
+
+**Two first screens, side by side.** The first try replaced the shop at night with a wall of the agencies' forms, floor to ceiling, and somebody behind each. By itself it
+was given 9.5. Beside the shop, it was 8.5 against 7.9: nobody else had it and it asked for the call, but its first second was only paperwork, it was busier, and it no longer
+said whom Placetta is for. The founder: "move new hero below old hero … i like old hero lowk but improve old hero to make it 9.5." He was right about both halves.
+
+**The first screen** is the shop again, and it opens as a shop does. Its name is up. The lights are on, but the windows are papered with the agencies' own forms, and somebody
+sits waiting behind them, a shape on the paper. Then they come down one by one, as paper does, the last off the word OPEN on the door; and the street goes on, people walk past, snow falls. Four seconds,
+once. Type "Luna Coffee in Seattle" in the box and the sign says *Luna Coffee*, lit, with "open in Seattle." under the shop and how many filings that takes, before anything is pressed.
+
+**Then** the wall, as the story's second half: behind every form, somebody is waiting for a yes. A permit in grey beside the night the lights came on; what a yes smells, sounds, tastes,
+feels and looks like, each with the papers it took; one sheet a store, five thousand of them turning into the day a company opens.
+
+**A call.** Two buttons, both near the foot of the page, opened a blank email. Now a call stands in the header, beside the box on the first screen, on the wall, beside the five thousand, under the questions and at the
+end, and each opens one sheet: a day, a part of it, an address (or a WeChat name, in Chinese). Nothing is
+chosen for them, no weekend or holiday is offered, and the team is told at once with the reply ready to send.
+
+The first screen, scored beside the one that was live and the wall that was tried (by our own eye; no visitor has compared them):
+
+| Part | Live until now | The wall | The shop, papered | What holds it back |
+| --- | --- | --- | --- | --- |
+| Beauty | 9.3 | 8.5 | 9.6 | |
+| Clear in two seconds: for whom, and what | 8.8 | 8.0 | 9.4 | "Licenses" is in the box and the line, not in the headline |
+| Unlike anybody's | 7.8 | 9.4 | 9.7 | |
+| A story, a feeling | 8.4 | 9.2 | 9.7 | |
+| A way to a person | 5.0 | 9.0 | 9.4 | The hour is agreed by email: no calendar is connected |
+| Proof a large company checks first | 8.0 | 7.0 | 8.0 | No named customer speaks on it, as four executives do on Sierra's. It takes one customer's written yes, and it is the one thing here that can't be made |
+| Speed | 9.2 | 9.0 | 9.4 | On a line of 1.6 Mbps that sends what is urgent first, its picture is there at 0.7 s on a phone (0.8 on the live page) and at 0.8 s on a laptop (2.2). Everything on the page: 6.8 s against 6.3, and 8.3 against 11.5 |
+
+Overall 9.3 (7.9 and 8.5 for the two beside it, counted the same way: the first six parts, speed aside), and not the 9.5 he asked for: the one part that holds it there is proof. Whether it brings more calls is counted from the day it is live (`docs/growth/markets/us.md`), and not before.

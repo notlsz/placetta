@@ -20,6 +20,7 @@ Free license guides: 171 cities in 29 countries (55 in the US), 25 kinds of busi
 - [About Placetta](https://www.placetta.com/about): the company, what it does, where it works and its prices
 - [How the guides are sourced and checked](https://www.placetta.com/editorial): the official-source rule
 - [What staff should do when an inspector walks in](https://www.placetta.com/door): the steps for a health, fire, building, labor, safety or alcohol inspector, immigration agents, the police, court papers or an emergency, each with the agency's own page, and a printable sign for the register that opens them on any phone in English, Spanish or Chinese
+- [Somebody opened your shop](https://www.placetta.com/someday): the shop everybody says they'll quit their job and open, in 44 places' own words: a friend's name goes on its sign, Odelia fills in the papers such a shop needs there, and it opens. In Los Angeles the papers are the agencies' own eight forms, filled in by the program that fills a customer's.
 - [You're the inspector](https://www.placetta.com/inspect): a free game, one restaurant kitchen a day with seven things wrong in it, found in a minute; every one breaks a real rule (FDA Food Code 2022, OSHA, Regulation (EC) 852/2004 in the EU and the UK), named with its page. In each of 44 places the restaurant is named after what people there say when something isn't quite right
 - [Measured results](https://www.placetta.com/stats): what Placetta's filings take, published once 20 real filings are behind a number
 - [License guides, city by city](https://www.placetta.com/guides/): every city, business and official form
@@ -224,6 +225,7 @@ Every page of the website and the Help Center has a Markdown copy beside it, the
 - [What agents may read and use](https://www.placetta.com/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
 - [News, guides and help as they change](https://www.placetta.com/feed.xml) (Atom; [RSS](https://www.placetta.com/rss.xml))
 - [The plan preview and Partner API (OpenAPI)](https://www.placetta.com/openapi.json)
+- [The Permission Ontology](https://www.placetta.com/permission-ontology): Placetta's model of the authority, obligation, evidence and action behind each license, permit and registration a business needs, resolved in filing order for one location. Try it on the page with any of 55 US cities.
 - [Placetta's MCP server](https://www.placetta.com/.well-known/mcp/server-card.json): at https://www.placetta.com/mcp. No sign-in for permit plans, visa routes, regulated licenses, prices, a priced quote, ordering Placetta for a business and a start link for the person; a customer's own stores are read only and ask them to sign in
 - [Buying Placetta for a business](https://www.placetta.com/agents.txt): quote, then request_order once your person agrees; nothing is filed or charged without the business's approval
 

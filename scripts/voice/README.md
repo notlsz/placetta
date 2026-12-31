@@ -1,31 +1,36 @@
 # The voice
 
-What Placetta says aloud on its website, in one kind of voice: a young woman of twenty, a student in California, quick, clear and lively, talking to one person. The founder,
-2026-12-27: "make the voice sound more human. Like a college girl. Not a robot. Natural", and of the first one: "more like a 20 year old college student, young, lively, smart. Not an old lady."
+What Placetta says aloud on its website: a young American woman, quick, warm and lively, talking to one person. The founder, 2026-12-27: "make the voice sound more
+human. Like a college girl. Not a robot. Natural"; of the first ones: "young, lively, smart … not a old lady"; and on December 30, twice: "make voice 100,000x better".
 
-She is nobody. The voice was made from a description in words by Qwen3-TTS (12 Hz, 1.7B, VoiceDesign and Base; Apache-2.0) and imitates no person and
-no recording. Never ask it for somebody's voice, and never give `keep.py` a recording of a person.
+Since 2026-12-30 she is **Marlowe**, from the catalog of [Phonon](https://github.com/gradium-ai/xn-ptts) (Gradium; model, runner and voices Apache 2.0 or MIT, for business
+use too). It is the smallest model there is of its kind and the one people chose most often in blind pairs among those that are free (its makers' own test: 468 raters). The three
+before her were invented from a description by a larger model (Qwen3-TTS): every word was right, and each was a voice nobody has. She speaks no Chinese, so the Chinese film on /more still has
+the second of them; the English one is hers.
 
 | File | What it does |
 |---|---|
-| `takes.json` | The description, the words, the seeds, and where each phrase is cut out of what came back |
-| `speak.py` | Makes a voice from a description, with the maker's own package and model (VoiceDesign). Two cores and 5 GB of memory do a second of sound in about ten |
-| `keep.py` | Says every other line in that same voice, one at a time, from ten seconds of the take that made it (the same maker's Base model). English and Chinese are one person |
-| `phone.py` | The lines the phone says to an inspector (`src/door`), one file: `site/say/phone-<mark>.mp3`, `src/door/said.ts` |
-| `film.py` | Lays a narration over the film's own music (`site/media/odelia-launch.*`, on /more) |
+| `phone.json` | The lines the phone says to an inspector (`src/door`), as the page shows them and as she was asked to say them, with the seed of the take that was chosen |
+| `phone.py` | Says them all, masters them and writes one file: `site/say/phone-<mark>.mp3`, `src/door/said.ts`, the name in `site/door-sw.js`. 25 seconds of work |
+| `first.py` | "Hear it" on the home page: rain, the bell over a door, "Hi, welcome in! You're our first customer, ever!", and her friends (`site/yes-more.js`) |
+| `film_en.py`, `film.py`, `takes.json` | The English film on /more (`site/media/odelia-launch.mp4`, `.webm`): her nine lines, laid over the film's own music, the picture copied as it is |
+| `speak.py`, `keep.py` | How the Chinese film's voice was made on December 27 (`takes.json`, `film_said`) |
 
-**When a line the phone says changes** (`say` in `src/door/data.ts`), `npm run test:sign` fails until it is spoken again. Add it to `said`,
-have `keep.py` say it, find where its sound starts and ends, run `phone.py`. The 911 lines are recorded without an address and with the sample shop's; any other address is
-said by the phone's own voice, whole, because two voices in one sentence are harder to follow.
+**When a line the phone says changes** (`say` in `src/door/data.ts`), `npm run test:sign` fails until it is spoken again: add it to `phone.json`, try a dozen seeds, keep the best,
+run `phone.py`. The 911 lines are recorded without an address and with the sample shop's; any other address is said by the phone's own voice, whole, because two voices in one
+sentence are harder to follow.
 
-**What makes a take good.** Nobody who works in this repo can hear it, so it is measured and then a person listens:
+**What makes it sound like somebody.** Nobody who works in this repo can hear it, so it is measured, and then a person listens:
 
-- a speech recognizer writes down every word that was asked for, also over the music, and the name comes back as "Placetta" (spell it so; "Pla-setta" is
-  read as "play");
-- the middle of the pitch is about 235 to 285 Hz in English, line by line, and it moves by 3.5 semitones or more. Under 210 she is no longer twenty, over 320 she is a child;
-- **age is in the grain, not in the pitch.** "Mid to low, a little husky, with a touch of vocal fry" made an old woman of a twenty-two-year-old at 233 Hz; "bright, light, high, silvery" made a child at 350. What
-  works: "mid to low, relaxed, clear and smooth, unmistakably young", with "not husky, not raspy, no vocal fry" and "never high-pitched or childish" both said;
-- a take climbs as it goes on, sooner when it is full of questions and greetings: no more than four or five lines in one, after a first line that is always the same and is cut off;
-- statements fall and questions rise: look at the pitch every tenth of a second;
-- audition first: `"steps": 75` is six seconds of the very take that the same seed, words and description will give in full;
-- one take, many lines, was how the first voice was kept the same, and it never was: each take is another person by a little. Choose one take by ear, then let `keep.py` say all the rest.
+- **the words, before the voice.** "Hello, welcome. May I see your ID, please?" is how a form speaks. A person at a register says "Hi, welcome in! Can I see your ID, please?" The page shows the same words,
+  because the person holding the phone reads along;
+- a speech recognizer writes down every word that was asked for. "I can't give permission" came back as "get permission" 24 times out of 24, which says the opposite: it is "give **you** permission" now, and was
+  heard right 40 times out of 40;
+- twelve takes of each line, and the one whose pitch stands near 235 Hz (260 for a greeting) and moves four semitones or more. A statement read by itself comes out flat and low ("I speak Mandarin." at 156 Hz): she is
+  given a "Hi!" to start from, and it is cut off again;
+- `duration_delta`, the model's own pace: -0.18 is a fifth quicker, which is how a twenty-year-old talks; -0.06 where no word may be lost;
+- the model's voices are soft on top. What is over 2,600 Hz comes up 5 dB and more: there a voice is young and a consonant is clear;
+- a hair faster as a tape is (1.05), never a pitch shifter: what comes back from one is 2 to 6 dB rougher, and rough is old;
+- a small room round her, and no silence that is quite silent.
+
+Nothing here is a recording of a person, and none may be put in: these programs are never asked for somebody's voice.

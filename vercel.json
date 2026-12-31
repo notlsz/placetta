@@ -144,6 +144,11 @@
       "permanent": true
     },
     {
+      "source": "/media/og-home.png",
+      "destination": "/media/og-home.jpg",
+      "permanent": true
+    },
+    {
       "source": "/privacy",
       "destination": "/privacy.html",
       "permanent": true

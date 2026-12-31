@@ -363,8 +363,11 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
       else if (w < 1024) {
         await p.click(".snav .mnb");
         const m = await p.evaluate(() => { const s = document.getElementById("snSheet"); return { open: !s.hidden, links: s.querySelectorAll("nav a").length, langs: s.querySelectorAll("[data-lang]").length, cta: !!s.querySelector(".cta") }; });
-        if (!m.open || m.links !== 10 || m.langs < 2 || !m.cta) fail(where, `the menu ${JSON.stringify(m)}`);
+        if (!m.open || m.links !== 11 || m.langs < 2 || !m.cta) fail(where, `the menu ${JSON.stringify(m)}`);
         else ok(`${where}: the menu opens with its links, the language and Get my plan${r.text !== null ? ", the wordmark over the text" : ""}`);
+        // on a short phone the menu is taller than the screen: its last button must still come into reach (LESSONS, 2026-12-27)
+        await p.setViewportSize({ width: w, height: 600 }); const low = await p.evaluate(() => { const s = document.getElementById("snSheet"); s.scrollTop = 1e5; return Math.round(s.querySelector(".cta").getBoundingClientRect().bottom); });
+        if (low > 600) fail(where, `on a phone 600px tall the menu's last button ends at ${low}px`); else ok(`${where}: on a short phone the menu scrolls to its last button`);
       } else {
         await p.click(".snav .sl [data-lang='zh']"); await p.waitForTimeout(150);
         const zh = await p.evaluate(() => [...document.querySelectorAll(".snav nav a")].filter(a => !a.closest(".dd-p")).map(a => a.textContent).join("|"));
@@ -586,7 +589,12 @@ if (existsSync(join(SITE, "guides/plan/index.hant.json"))) {
     for (const el of document.querySelectorAll("[placeholder],[title],[aria-label],[alt],[data-tip]")) for (const a of ["placeholder", "title", "aria-label", "alt", "data-tip"]) { const v = el.getAttribute(a); if (v && /[一-鿿]/.test(v) && !el.closest(skip)) out.push(`@${a} ${v}`); }
     return out; };
   const open = async (path, w) => {
-    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 }, reducedMotion: "reduce" }), p = await ctx.newPage(), seen = { dict: 0 };
+    // on GitHub's clock (UTC), whatever this machine's is: the stage on the home page shows the shop of the visitor's own country, read from the
+    // clock's zone, and a clock in no country gets the page's own, China's. On 2026-12-30 that shop's label was Simplified on /zh-hant, CI failed on it
+    // twice, and every run of this check on a machine in New York had passed, where the shop was Maya's Coffee (docs/LESSONS.md)
+    // UTC alone did not name it: there the stage falls back on the browser's language, "en-US@posix" on GitHub (no place's, so China's shop) and en-US on
+    // most machines (the American shop). A clock in China shows the Chinese shop whatever the browser says, and the language is named beside it
+    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 }, reducedMotion: "reduce", timezoneId: "Asia/Shanghai", locale: "en-US" }), p = await ctx.newPage(), seen = { dict: 0 };
     p.on("request", r => { if (/opencc/.test(r.url())) seen.dict++; });
     await p.route("**/api/**", r => r.abort());
     await p.goto(BASE + path, { waitUntil: "load" });

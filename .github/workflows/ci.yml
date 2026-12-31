@@ -199,7 +199,7 @@ jobs:
       # docs/LESSONS.md). It uses the filer's Playwright and the Chromium the step above installed.
       - name: No crash and no blank page in a real browser
         run: npm run test:crash
-      # the holiday snow on the landing (site/snow.js): never over a word or a button, gone from the box while it is used,
+      # the holiday snow on the landing (site/snow.js): on the tea house's card and in the shop's street, never over a word or on the first screen,
       # off where less motion is asked for, not fetched out of season (scripts/snow-test.mjs)
       - name: The snow is never in the way
         run: npm run test:snow
@@ -215,10 +215,18 @@ jobs:
       # wrong town, a business it isn't, or a count the app wouldn't give (scripts/where-test.ts, scripts/where-lines.txt)
       - name: The first box reads any town and any business
         run: npm run test:where
+      # the wall of paper on the first screen: a sheet falls as paper does and always lets go, nobody stays hidden behind one,
+      # a typed name is in lights on the shop, nothing draws when nothing falls; and "Book a call" saves what was chosen (scripts/yes-test.mjs)
+      - name: Behind every form somebody is waiting
+        run: npm run test:yes
       # the first screen's three doors, the wall of forms and /why: each door says what its page sells, a store keeps
       # exactly its own forms, the FDA's door closes itself after the last order (scripts/doors-test.mjs)
       - name: The first screen sells what it says, and the wall can be checked
         run: npm run test:doors
+      # /permission-ontology: every American plan lays out, every number is its file's, the agent's answer on the page is the
+      # server's own, nothing is claimed that can't be checked, and a pick answers on a phone (scripts/ontology-test.mts)
+      - name: The Permission Ontology says only what is built
+        run: npm run test:ontology
       # the sign over the shop is a built one: its sides are seen from where the camera stood, its light falls on the wall and
       # ends there, a brand's colours are kept, and it's made as quickly as somebody types (scripts/lit-test.ts)
       - name: The sign over the shop is lit as a real one is
@@ -233,6 +241,11 @@ jobs:
       # starts, nothing sent, and everything big enough to tap on a small phone (scripts/inspect-test.mjs)
       - name: One kitchen a day can be inspected anywhere
         run: npm run test:inspect
+      # "Someday": 44 shops, each its country's own, played to the end with a pointer, a thumb and a keyboard; two papers caught, nothing
+      # sent before the yes, a gift opened in its own words with the name in no request, whole on a small phone in four languages, and
+      # still a page where there is no 3D (scripts/someday-test.mjs)
+      - name: A friend's shop can be opened anywhere
+        run: npm run test:someday
       # every logo whole: each logo file inside its own window, and every logo on every kind of page inside its window, its
       # boxes and the screen, at five widths (scripts/logo-test.mjs; the founder's phone, 2026-12-25)
       - name: No logo is cut
