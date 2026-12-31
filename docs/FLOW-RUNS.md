@@ -179,8 +179,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   accounts; across the whole library 79 licences of kinds that usually renew carried no rule (2026-12-10: health permits
   in San Francisco, San Mateo, Alameda and San Diego counties and San Antonio; business licences and tax certificates
   in Las Vegas, Clark County, Henderson, Tampa, Miami, Milpitas and Alhambra; the
-  states' alcohol licences), one a run. Of the states' alcohol licences Georgia's, Florida's and Texas's carry a rule
-  (Texas since 2026-12-30, from TABC's own sheet for the permit); Virginia's, New Jersey's, Massachusetts's,
+  states' alcohol licences), one a run. Of the states' alcohol licences Georgia's, Florida's, Texas's and
+  Washington's carry a rule (Texas since 2026-12-30, from TABC's own sheet for the permit; Washington since 2026-12-31); Virginia's, New Jersey's, Massachusetts's,
   Pennsylvania's and Utah's carry none yet. Read on 2026-12-11 and found to state no term: Tampa's business tax pages
   (tampa.gov/business-tax, its "how do I" and "about us" pages and the new receipt application). Read on 2026-12-12
   and found to state no term: Milpitas's business licence pages (milpitas.gov/243/Apply and /251/Renew say only that
@@ -206,9 +206,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   month it was issued" (src/renewal.ts; twelve months from the approval would be up to a month late). Next: the other
   states' alcohol licences (Virginia: Code § 4.1-203 on law.lis.virginia.gov, "the last day of the twelfth month next
   ensuing or the last day of the designated month and year of expiration", so the printed date; Utah's licensing
-  page speaks of a renewal month and names none; Texas's renewal page moved, find it; Pennsylvania unread; Washington's
-  `wa-lcb` says "Every year." with no sentence yet: lcb.wa.gov/licensing/renew-your-license is the page to read).
-  Done: Florida's alcoholic beverage license (2026-12-29: every year, Florida Statutes § 561.26(1) on the Legislature's
+  page speaks of a renewal month and names none; Texas's renewal page moved, find it; Pennsylvania unread).
+  Done: Washington's beer and wine restaurant license (2026-12-31: every year by the date printed on the license, on the
+  Liquor and Cannabis Board's "Renew Your License" page, "You must pay your annual license fee before or on your
+  expiration date to avoid late renewal penalties"; read with curl. The page gives no day of the year, and the Department
+  of Revenue sends the notice about 45 days before the license expires, so Odelia asks for the day printed on it);
+  Florida's alcoholic beverage license (2026-12-29: every year, Florida Statutes § 561.26(1) on the Legislature's
   site, "Licenses shall be renewed annually, and the division shall adopt an appropriate rule establishing the schedule
   for license renewals"; read with curl. The Division's two renewal notices give September 30 for one group and March 31
   for the other and no page read says which county is in which, so Odelia asks for the day printed on the license; only
@@ -260,8 +263,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (its sentence had changed), Iowa's ten (one line respaced), San José's business tax certificate, Glendale's
   registration certificate and Daly City's tenant improvement guide (its sentence has no full stop now). Still to
   read again, a site or two a run, each quote asked for word for word, and its day moved in `WEBFETCH_SEEN` or
-  `BROWSER_SEEN` (scripts/eval/proof-read.py), by January 10: San José's other four (`sj-building-ti`,
-  `sj-building-final`, `sj-sign`, `sj-fire-systems`), Santa Clara County's three (`scc-*`), Fremont (a search gives
+  `BROWSER_SEEN` (scripts/eval/proof-read.py), by January 10: San José's sign permit page (`sj-sign`: no search gave its
+  address on 2026-12-31, and WebFetch reads only an address a search gave; its other three, `sj-building-ti`,
+  `sj-building-final` and `sj-fire-systems`, were read that day and stand as quoted), Santa Clara County's three (`scc-*`), Fremont (a search gives
   the business tax page, not the "apply" page the row cites), CBP's Form 5106 notice on govinfo.gov, Chicago's two,
   Atlanta's two, Ireland's CRO, Auckland's food registration, California's two food-safety sections on leginfo (read
   in a browser) and Illinois's five on ilga.gov (a search finds the Act's section at
@@ -450,6 +454,52 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-31, the fixing task (00:48 UTC): two of Missouri's fees were called gone over one dot, and the reader no longer counts
+  dots; the library's sources were read again; Washington's liquor license carries its renewal rule. The watch: no
+  "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and its coverage check held (484 places, 11
+  kinds, 5,324 plans, baseline met); all 15 schedules had started on time; CI on main (eb166d8) passed. One red run on
+  main, "Deploy filer" (the sentinel's #307): `RENDER_FILER_DEPLOY_HOOK` isn't set, which waits on the founder below since
+  2026-12-23 and is not listed twice. The walk held on main as it stood: sectors, agent (5,055), home, smart, edges,
+  invariants, jurisdictions, registry, accuracy, and lessons (772 properties) once the guides were built.
+  The re-read: 2,643 proofs, 2,467 found today with curl, 54 by WebFetch and 11 in a browser on their listed days, 111
+  not readable today (last-seen day kept; `ms-mdes-ui` and `major:cn-trademark` answered with a not-found page, as
+  before), and two called gone that were not: `mo-corp-form` and `mo-lp-form`, the two rows yesterday's run moved to the
+  Secretary of State's schedule of fees. The schedule was saved again overnight (its text's hash changed) with one dot
+  fewer in the row of dots between each filing's name and its fee, 80 for 81 and 139 for 140; $53.00 and $100.00 stand
+  as quoted. The reader matched leader dots one for one, and 22 rows quote them (Missouri, Michigan, Wyoming, Kansas).
+  It now reads four dots or more as four, in the quote and on the page (`norm`, scripts/eval/proof-read.py; a property
+  that is red on the reader as it was; lesson and row), and both rows were read again and found. The nightly sweep's
+  reader doesn't read a PDF's words, so it had nothing to change. Gold cases: 236, 227 with curl, 9 by WebFetch, none
+  missing. Sentences read by hand: San José's tenant improvement page, final inspection and fire express review were
+  asked of WebFetch word for word and stand as quoted (`WEBFETCH_SEEN`); its sign permit page was not read (no search
+  gave its address) and waits under Open work with the rest: 33 have 17 days or more left, `cbp-5106` and
+  `fre-business-tax` first.
+  Widened (Open work, renewal rules): Washington's beer and wine restaurant license renews every year by the date
+  printed on the license, from the Liquor and Cannabis Board's own page ("You must pay your annual license fee before
+  or on your expiration date to avoid late renewal penalties"), read with curl. Before the push: `scripts/push.sh`,
+  which runs CI's whole list after the rebase, with deno; before it, here: types, sectors, agent (5,064), registry and
+  test:seo (506). Not taken up here, each with its own issue and task: Plano's revised food permit (#305), the filing
+  links that died (#300). Nothing new for the founder.
+- 2026-12-30, the fixing task (04:50 UTC, pushed after the 08:48 run below): what this run found, the runs on either
+  side of it had fixed and pushed by the time its own checks were through, so their fixes stand and this one adds four
+  things beside them. The watch at its start: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the
+  sweep and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met); all 15 schedules had started on
+  time; CI red on f54d374 (`test:someday`) and b8723bc (`test:site-links`), and the sentinel's #306. Found here as well
+  and already on main: the stage's label (c7e13c9), the check that read the stage on its way down (b9b3c56), the
+  sentinel's missing build and Missouri's fees (83ce708; this run had two of the six rows). Added: (1) behind the
+  sentinel's missing file stood a second stop: `test:lessons` takes 21 minutes in its three time zones on GitHub's
+  machine and the hunt gives a suite 15, so #306 would have come back as a timeout; the hunt runs it in one zone
+  (`LESSONS_TZ=UTC`; on a tree with nothing built here: built in 64 s, the suite in 5 minutes) and a check in
+  `test:sentinel` holds the sum. (2) A property reads every script for a wait that lets go when an edge passes a
+  number, and finds the stage's line as it was. (3) The Traditional check names its language beside its clock: on UTC
+  the stage falls back on the browser's language, "en-US@posix" on GitHub (China's shop) and en-US on most machines
+  (the American shop, and nothing read); it opens on a clock in China now, and was red here on the script as it was.
+  (4) `test:snow` failed once in this run's pass of CI's list, after a 300 ms sleep before a reading with a hundred
+  suites beside it, and waits for its answer now. Not widened: Texas's permit was the day's one widening; Washington's
+  liquor license was read here and its sentence is under Open work for the next. The re-read here (2,642 proofs, one
+  sentence gone, Missouri's) is superseded by the later one below and not committed. `scripts/push.sh` ran CI's whole
+  list on GitHub's Chromium and fonts; main had moved under this run six times before the tree that was pushed. Nothing
+  new for the founder.
 - 2026-12-30, the fixing task (08:48 UTC): Missouri lowered its filing fees and six rows say so now; the sentinel no longer
   calls a missing file a failing test; the library's sources were read again; Texas's alcohol permit carries its renewal
   rule. The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and its coverage check

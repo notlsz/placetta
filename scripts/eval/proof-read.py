@@ -41,6 +41,13 @@ cbp-5106 cbp-301 cbp-ace fda-ffr ca-cdph-pfr ca-edd-de1 co-tax co-ui tx-twc chi-
 cup-license cup-building dly-license dly-building fre-business-tax tor-license gln-brc mil-license smc-health-permit ca-abc""".split())
 # pages that refuse curl, read word for word through WebFetch (asked whether the exact sentence is on the page), by day
 WEBFETCH_SEEN = {
+    # San José's tenant improvement page, its final inspection and the Fire Department's express plan review, three of
+    # the sentences nearing their 90 days: each asked of WebFetch word for word on 2026-12-30, from a search's link (its
+    # stored copy, which states no day of its own; the tenant improvement page says "Updated: 03/30/2026"). Each stands
+    # as quoted. The sign permit's page (sj-sign) was not read that day: no search gave its address, and it waits
+    "https://www.sanjoseca.gov/businesses/development-services-permit-center/start-your-project/commercial-industrial-properties/tenant-improvement": "2026-12-30",
+    "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/building-division/inspections/inspection-success": "2026-12-30",
+    "https://www.sanjoseca.gov/your-government/departments-offices/fire-department/fire-prevention-permits/fire-development-construction-permit-appointments/fire-development-express-permit-appointments": "2026-12-30",
     # two of the fee pages (src/forms/fees.ts) answer curl 403 from here, so the nightly re-read called their three new
     # rows not found on their first night (2026-12-26). Each line asked of WebFetch word for word, on its copies of
     # 2026-12-25: Santa Clara County's schedule has both lines; PHMSA's page has a table and not the sentence the row
@@ -478,6 +485,11 @@ def norm(s):
     # Chinese is set without spaces, and a page's markup leaves one where a tag closed: Macau's page reads "准照有效期："
     # in one element and "自簽發日起為期兩年。" in the next (2026-12-09, read as "the sentence is gone")
     s = re.sub(r"\s*([：；，。、！？（）])\s*", r"\1", s)
+    # a fee schedule's row of dots between a filing's name and its fee is layout, as a line break is: Missouri's
+    # Secretary of State saved its schedule again between 2026-12-30 and the next day's read with one dot fewer in two
+    # rows (80 where 81 were quoted, 139 where 140), every fee as it was, and both rows were called gone. Four dots or
+    # more, with the space after them, read as four; an ellipsis of three is the writer's and is left alone
+    s = re.sub(r"\.{4,}\s*", "....", s)
     return s.strip().lower()
 
 

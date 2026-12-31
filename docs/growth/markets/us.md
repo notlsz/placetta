@@ -49,6 +49,15 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-30: the home page tells a story, and asks for a call (the founder: "be creative, be radically different ... we sell a story ... a feeling ... the 5
+  senses, pathos, ethos, logos", "our number of customer demo calls, discovery calls", and then "move new hero below old hero ... improve old hero to make it 9.5").
+  The first screen is still the shop at night with a visitor's own name on its sign. It now opens with its windows papered in the agencies' own blank forms, somebody
+  waiting behind them; they come down, the last off the word OPEN. Under it a wall of those forms, and behind each somebody the second the yes came ("Behind every form,
+  somebody is waiting for a yes."); what a yes smells, sounds, tastes, feels and looks like, each with the permits it took; and one sheet a store, up to 5,000, for whoever
+  opens many. "Book a call" stands in the header, beside the box on the first screen, on the wall, beside the five thousand, under the questions and at the end, and opens a sheet (a day, a
+  part of it, an email: `site/call.js`) where it opened a blank email. The FDA renewal, which had its own place beside the box, is a line under it.
+  Watch, week over week against Dec 29: `call_open` and `call_request` for each visit, `starter_submit`, and which of `windows`, `yes_wall`, `yes_hear`, `yes_scale`
+  comes before either. No number is on file yet: no claim is made from this. How it is made: `scripts/art/street/README.md` and `scripts/art/yes/README.md`.
 - 2026-12-27: who the home page speaks to (the founder: "dont say just for chinese brands ... in each language you need to make the difference"). In
   English it is for brands opening in the USA, from anywhere; each other language names its own country's brands, in lines written by hand
   (`scripts/i18n-own`), and the row of brands starts with that country's own. The sample plan's shop is a photographed model that becomes real permit
