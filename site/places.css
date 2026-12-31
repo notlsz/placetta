@@ -112,13 +112,6 @@ html[lang^="zh"] .gv .pl-hero h1{font-size:clamp(36px,4vw,52px)}
 @media (max-width:1023px){.of{scroll-margin-top:84px}}
 
 /* the statements: eight cards of one size, two rows of four on a laptop, a row to swipe on a phone */
-.pl .gv-quotes{gap:18px}
-.pl .gv-q{padding:26px 24px 24px;border-left:0;border-radius:22px;background:#FFFFFF;box-shadow:var(--soft)}
-.pl .gv-q img{width:48px;height:36px;border-radius:7px;box-shadow:none}
-.pl .gv-q blockquote{margin-top:20px;font-size:21px;line-height:28px}
-.pl .gv-q figcaption a{min-height:24px}
-@media (max-width:639px){.pl .gv-quotes{display:flex;gap:12px;margin-inline:-16px;padding:4px 16px 12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}.pl .gv-quotes::-webkit-scrollbar{display:none}
-  .pl .gv-q{flex:0 0 min(80vw,320px);scroll-snap-align:start;display:flex;flex-direction:column}.pl .gv-q figcaption{margin-top:auto}}
 
 /* three things as they lie on a reviewer's desk. The first answers a press: the lines that were missing are written in */
 .pl .gv-trio{gap:44px 20px}
@@ -251,10 +244,6 @@ html[lang^="zh"] .gv .nu-big{font-size:clamp(40px,5vw,64px);letter-spacing:-.02e
 .tm li.no svg{color:var(--fg3)}
 .gv .tm .gv-link{margin:0 0 24px 78px}
 @media (max-width:479px){.gv .tm .gv-link{margin-left:20px}}
-.pl .gv-why{margin-top:88px}
-.gv .gv-why h3{font-family:var(--serif);font-size:clamp(23px,2.2vw,29px);font-weight:400;line-height:1.22;letter-spacing:-.015em}
-html[lang^="zh"] .gv .gv-why h3{font-weight:500;letter-spacing:0;line-height:1.4}
-.gv-why h3+.gv-why-p{margin-top:12px}
 
 /* choosing: what they are starting, what the group does */
 .ch{margin-top:26px;border:0;padding:0;margin-inline:0;min-width:0}
@@ -317,27 +306,14 @@ html[lang^="zh"] .gv .fo h3{font-size:22px;font-weight:500;letter-spacing:0;line
 }
 
 /* the center's own part: a slider, and the sign over every team's door */
-.ct{border-radius:28px;background:var(--desk);padding:40px 20px 32px;overflow:hidden}
-@media (min-width:640px){.ct{padding:56px 40px 44px}}
-@media (min-width:1024px){.ct{padding:72px 64px 56px;border-radius:36px}}
-.ct-in{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
-@media (min-width:1024px){.ct-in{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px;align-items:center}}
-.gv .ct-p{margin-top:16px;max-width:30em;font-size:17px;line-height:27px;color:var(--fg2)}
-.ct .gv-ctas{margin-top:26px}
-.ct label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;font-size:16px;line-height:22px;color:var(--fg)}
-.ct output{font-family:var(--serif);font-size:44px;line-height:1;font-variant-numeric:lining-nums tabular-nums}
-/* fourteen signs at most, then how many more: the box keeps the room fourteen need */
-.ct-teams{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;min-height:232px;margin-top:20px}
-.gv .ct-teams b{display:block;max-width:100%;box-sizing:border-box;padding:7px 14px 8px;border-radius:5px;background:#14264B;box-shadow:inset 0 0 0 1px #B58A3C;font-family:var(--serif);font-size:16px;font-weight:500;line-height:21px;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:ct-in .28s cubic-bezier(.2,.7,.2,1) both}
-.gv .ct-teams b.off{display:none}
-.ct-teams span{align-self:center;padding:0 6px;font-size:16px;line-height:36px;color:var(--fg2)}
-.ct-teams span:empty{display:none}
-@keyframes ct-in{from{opacity:0;transform:translateY(5px)}}
-@media (prefers-reduced-motion:reduce){.gv .ct-teams b{animation:none}}
-.gv .ct-say{margin-top:12px;font-size:17px;line-height:26px;color:var(--fg)}
-
-.ct-fo{margin-top:56px}
-@media (min-width:1024px){.ct-fo{margin-top:72px}}
+/* a center's teams, a lit shop each (2026-12-30): the ground, the shops and the slider are price.css's */
+.dd-tx,.dd-n{position:relative;z-index:1}.dd .gv-eye{margin-bottom:12px;color:rgba(255,255,255,.74)}
+.gv .dd h2{color:#FFFFFF;font-size:clamp(40px,4.3vw,64px);line-height:1.04}.gv .dd h2 span{display:block}.gv .dd h2 .m{color:rgba(255,255,255,.64)}.dd h2 b{font-weight:inherit;font-variant-numeric:lining-nums tabular-nums}
+.gv .dd .ct-p{margin-top:18px;max-width:27em;font-size:17px;line-height:27px;color:rgba(255,255,255,.78)}.gv .dd .ct-p a{color:#FFFFFF;text-decoration:underline;text-underline-offset:3px}
+.dd-n label span{display:block;font-size:16px;line-height:22px;color:rgba(255,255,255,.78)}.gv .dd .ct-say{margin-top:6px;font-size:17px;line-height:26px;color:#FFFFFF}.dd .gv-ctas{margin-top:22px}
+@media (min-width:960px){.dd .pr-in{grid-template-columns:minmax(0,480px);min-height:720px}}
+.ct-fo{padding-top:56px}
+@media (min-width:1024px){.ct-fo{padding-top:80px}}
 
 /* an assignment to hand out: a sheet of paper and a button that copies it */
 .as{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}

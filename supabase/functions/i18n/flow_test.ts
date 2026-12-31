@@ -90,3 +90,19 @@ Deno.test("i18n: a visitor's lines are translated once, and the pages people lan
     assertEquals([old.old, old.v, "v" in all], [[not], "+3", false]);      // and which request this function makes (scripts/i18n-warm.mjs fills nothing with another)
   } finally { globalThis.fetch = real; }
 });
+
+Deno.test("i18n: the fill is told which lines the function has never heard of, and a visitor isn't", async () => {
+  stand();
+  try {
+    await import("./index.ts");
+    const lang = "de-DE", not = keyOf("You're not."), a = "aaaaaaaaaaaa", b = "bbbbbbbbbbbb"; draft = (_k, en) => `(de) ${en}`; asked.length = 0;
+    // a page newer than the function: none of its lines is in the catalog, and nothing is asked of a model; what isn't a key at all is given back to nobody
+    let r = await ask({ lang, keys: [a, b, a, "<b>anything else</b>"], proof: true });
+    assertEquals([r.t, r.unknown, asked.length], [{}, [a, b], 0]);
+    // some of them known: those are translated as ever, and the rest are named
+    r = await ask({ lang, keys: [not, a], proof: true });
+    assertEquals([Object.keys(r.t), r.unknown], [[not], [a]]);
+    // a visitor's own question says nothing about it
+    assertEquals("unknown" in await ask({ lang, keys: [not, a] }), false); assertEquals("unknown" in await ask({ lang, keys: [a] }), false);
+  } finally { globalThis.fetch = real; }
+});

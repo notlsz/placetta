@@ -17844,6 +17844,8 @@ And (a third session, the same morning): sampled every 80 ms in CI's browser the
 every script for a wait that lets go when an edge passes a number and the check reads on (`npm run test:lessons`, "a browser check reads a place at rest"), and finds the line as it was.
 `test:snow` did the like once with every suite of CI running beside it on one machine ("back on it, it goes on", after a 300 ms sleep) and passed alone: it waits for the answer now, up
 to 8 seconds, and asks what it asked. A sleep is a guess at how busy the machine is.
+And on 2026-12-31 `test:yes` looked once, half a second after a press, for a sheet of paper that is a second and a half falling, and on a machine that draws in software found it already down: one run in two,
+on main as well. It looks from the press on, until it sees the sheet or six seconds have gone.
 
 ## 2026-12-29: the sentinel called a missing file a failing test (issue #306, a false alarm; found by the fixing task)
 
@@ -17983,3 +17985,389 @@ break are found; another fee, another name, no dots and three dots are not.
 
 **The rule.** What a page's layout puts between two facts is not part of the sentence. Before a sentence is called gone, see what differs: when it is only spacing, dots
 or a break, the reader is what is wrong.
+
+## 2026-12-30: a job went red because a list was cut at 300 (false alarm, after a push of 500 files)
+
+**What happened.** The home page went out with every page of the site remade beside it. "Deploy filer" asks GitHub which files changed, to know whether the filing worker needs them, and GitHub lists 300. It couldn't tell, said so the only way it had, and was red
+for a push that held nothing of the worker's.
+
+**The rule.** A list that comes from somebody else's API has a length it stops at. Where the answer is "nothing in it", the whole list is read, from the source that has it (here git itself), before anything is said about what isn't there.
+
+## 2026-12-30: a section was moved and its spacing stayed behind (live since the 27th, said by the founder: "way too abrupt")
+
+**What happened.** On the home page the questions ended in a light field with nothing on it, taller than a phone, and then a black stage began at a straight edge. The part that once stood
+between the two had been moved up the page; the space it had been given above and below stayed where it was, and the edge it had softened was bare.
+
+**Why.** Each section asked for its own space without knowing its neighbour, and the change of ground was nobody's: one section was light, the next was dark, and the page went from one to the other in a pixel.
+
+**The rules.**
+- A section that is moved or taken out takes its spacing with it. What is left is looked at as somebody scrolls through it, not as two pictures.
+- Two grounds that meet are one ground that changes. From the questions down, the page's own color turns to evening over a second and a half when the store comes up, everything on it turns with it, and going back up it is day.
+- A color that everything follows is one registered number (`@property --eve`), and each word, field and line is worked out from it. A second transition on the words alone runs ahead of the ground
+  and leaves dark words on dark for a third of a second.
+- What stands over the page (the header) turns only while it stands on that ground. Jumped back to the first screen from the store, it kept the evening's light ground under its white words for a second and a half.
+
+## 2026-12-30: one name was used for two things, twice in one evening (caught before it was live, by looking)
+
+**What happened.** The new pricing page counted a hundred stores and said "100" whatever was picked: `data-n` on the number is also where the header's script keeps the names of its links, and it wrote the
+old words back. An hour later the Permission Ontology's new section took the class `on-all`, which its briefing form already used for the box that spans both columns, and the form opened with two holes in it.
+
+**Why.** A name was made up where it was needed. Both pages load styles and scripts written months ago by somebody else, and nothing says a name is taken.
+
+**The rules.**
+- Before a new attribute, class or id is written, it is looked for in every style and script the page loads (`grep -rn 'name' site scripts/seo`), and gets the page's own prefix.
+- A page that gets a new section is looked at from top to bottom, not only where the section is.
+
+## 2026-12-30: a slider that wrote its own number back couldn't be moved by keyboard from its end (caught before it was live)
+
+**What happened.** The count of stores goes from 1 to 5,000 on one bar and is rounded to a number somebody would say. The rounded number was put back on the bar. From 5,000, one press of an arrow key made 4,957,
+which is said as 5,000, and the bar went back to its end: forty presses, and nothing had moved.
+
+**The rule.** A control isn't written to while a hand is on it. And a key is a step of what is being counted (99, 100, 110), not a thousandth of a bar.
+
+## 2026-12-30: three small refusals at a door (found by a test that typed as people do)
+
+**What happened.** The partner form refused "example.com" because the box was one for addresses that begin with https://. A link to a page, cut in the middle by whoever pasted it, stopped that page's script.
+And a headline in Chinese put its comma at the start of a line, because the phrase before it was one glyph wider than a phone.
+
+**The rules.**
+- What a person types is taken as they mean it: an address without https:// is an address.
+- What comes after the # in a link is somebody else's text. It is read inside a `try`, everywhere.
+- A Chinese headline that is put together by a script says where it may break (a zero-width space after each phrase): `word-break:keep-all` alone breaks wherever it must when a phrase doesn't fit.
+
+## 2026-12-30: on the smallest phone the new first screens ran off the side, and nothing said so (caught before it was live, by checking at 320)
+
+**What happened.** On a phone 320 points wide, `/pricing` drew its slider to 5,000 past the edge and the company's box half off it; `/partners` in Chinese lost the end of its headline. The page didn't scroll sideways and three checks passed.
+
+**Why.** The dark first screen is `overflow:hidden` for the city's sake, so what ran past it was cut in silence. And a grid's single column, with no width said, is as wide as the widest thing in it: here a text box, which has a width of its own nobody sees in the styles.
+
+**The rules.**
+- A one-column grid says `minmax(0,1fr)`, at the first width as at the others.
+- Where a section hides what runs past it, a check asks each word and each control where it is, not whether the page scrolls. 320 is one of the widths, in Chinese too.
+## 2026-12-30: a press answered below the screen (/permission-ontology, live for three hours)
+
+**What happened.** The founder pressed the numbers on the page's figure and called it bad. He was right: the answer opened in a card
+about 700 px under the point, off the screen on most laptops; the row of buttons beside it read "State, State, State"; on a phone the
+points had no numbers. Every test passed, because each asked whether the card changed, and none where it was.
+
+**Rule.** What a press changes is on the screen, beside what was pressed. A control says what it opens (its name) before it's
+pressed; a number alone isn't a name. What is pressed again and again (Next) stays in one place when the content above or under it
+changes. A test of a press measures where the answer stands, not only that it came.
+
+## 2026-12-30: seven official forms were counted as eight (the demo, caught before anyone saw it)
+
+**What happened.** The demo said "8 official forms" for a coffee shop in Los Angeles. Seven are the agencies' own papers; the eighth, the seller's permit, is filed on the
+state's site, and what stood there was its questions laid out by us. The count was right and the word wasn't. Nothing caught it: the number came from the product's own code.
+
+**Rule.** A number is checked with its noun. What a count covers is read from the data's own mark (`own` on a form's pack: a page of ours, no PDF of theirs) before a word is
+put beside it, and the word fits all of them ("applications") or the count leaves some out.
+
+## 2026-12-30: a yes was lost while the picture was busy (the demo's microphone)
+
+**What happened.** The demo hears "yes" in the page, with no network. On a slow machine it missed two in three: the sound was taken in pieces on the page's own thread, and a
+piece that came while a frame was being drawn was gone. The net that weighs the word was then blamed and it was the word that had a hole in it.
+
+**Rule.** Sound is read from a buffer the browser keeps for us (an AnalyserNode holds the last two thirds of a second), each look taking what follows the end of the last one,
+so a late look loses nothing. A listener is tested through the browser's own microphone with the picture running, on people it never heard, and says how many it got.
+
+## 2026-12-30: "Get married in Las Vegas" was told to form an LLC (the free plan, found before anyone typed it to us)
+
+**What happened.** The free plan was meant for whoever opens it, for themselves as much as for a company. Of 25 lines such a person would type, nine were read as nothing and four were
+answered wrongly, with confidence: every line was taken for a shop opening. The permissions were nearly all in the library already. What was missing was knowing which of them a line is about.
+
+**Rule.** A line is read for what is being done before it's answered (src/ask, ACTS), and a line that isn't understood says so. Every line somebody might type gets a row in
+`scripts/ask-test.ts` with what its answer must say and, as important, what it must never say. A row is certain only with an official page's own sentence, read in the last
+90 days; every other row names the office that decides, and no fee. "No" and "you don't need one" are answers.
+
+## 2026-12-30: half a word was answered, and the last answer flashed in the new one's place (/ask, found by filming it)
+
+**What happened.** Typing "Open an AI lab in London" passed through "Open an AI la", which was answered for Los Angeles for a tenth of a second. And for one frame, each new answer
+opened with the last one's words. Neither showed in a screenshot taken when things had settled; both were plain in a film stepped a frame at a time, with what the page said written down for each.
+
+**Rule.** An answer waits for the hand to rest (a tenth of a second), and a town already read stays while it's retyped. What is about to be shown is given its own words, and starts from
+nothing, before it is made visible. A page that moves is checked on a clock that can be stepped, reading its text on every frame.
+
+## 2026-12-30: every line in the suite was right, and three new ones in ten were not (/ask)
+
+**What happened.** The engine passed all 127 lines it was tested on, and that was the number about to be told. Lines nobody had written down, asked before anything was fixed for them, were right 43 times in 69, then about 90 in 101,
+61 in 82, 45 in 65, 45 in 62, and 30 in 60 that were meant to be odd. "Open a pet hotel" got a dog license, "register my kid for school" formed a company, "visit North Korea" was answered for South Korea.
+
+**Why.** The suite was written by whoever wrote the engine, so it asked what the engine knew. Each fix made the suite longer and the score on it no less perfect.
+
+**Rule.** The score that is told is the one on lines the engine has never seen, counted before anything is fixed for them. Then they join the suite (`HELD_OUT` in `scripts/ask-test.ts`) and stop being a score. A line about somebody's own
+life that isn't understood goes to a person, never to a business plan; a license is listed only if its name is about the line; and a place that isn't a country ("Europe") is a question, not America.
+
+## 2026-12-30: lights on the far side of the planet shone through it, and the score sat on the logo (/ask)
+
+**What happened.** The beams of permissions behind the Earth were drawn in front of it, faintly: nothing in the drawing knew the planet was in the way. And the score, added to the top row late, covered the logo on phones 320 to 375
+pixels wide, which the founder has asked never to see again.
+
+**Rule.** What stands on the Earth is hidden by the Earth, in the shader that draws it (`src/site/askEarth.ts`). Whatever is added to a row that holds the logo is measured against it at every width: the page's test reads the boxes and fails
+if anything is on the logo or off the edge.
+
+## 2026-12-30: the sounds of the lights were thrown away by the scene they belonged to (/demo, found by looking at a recording)
+
+**What happened.** When the demo's music was replaced, a yes set the notes of thirteen lights to come, each on its beat, and half a second later the next scene began by clearing whatever the last one had left to play. The lights came on
+in silence. No error, nothing on the screen; a spectrogram of the recording had no low note where the last light lands.
+
+**Rule.** A change to what is heard is checked on a recording of the page (its sound captured, drawn, and read against the times things happen), as a change to what is seen is checked on a picture. Ask what clears a list before adding to it.
+
+## 2026-12-30: what was meant to keep the picture smooth kept it blurred (/ask and /demo, seen by the founder)
+
+**What happened.** On a sharp screen the Earth and the shop looked soft. Both were drawn at a pixel and a half for every one of the page's, whatever the screen had, and a run of slow frames took more away. The slowest frames of all are the
+first, while lists and pictures are still arriving, so a fast computer lost pixels in its first second and never got them back. The shop's own pictures were 1,920 across, on screens of 2,880 and 3,840.
+
+**Why it stood.** Every picture we checked was taken at one pixel to one, on a machine that draws in software, where soft and sharp look alike.
+
+**Rule.** A page is drawn at the screen's own pixels and looked at on one with two for each of ours. What is soft anyway (haze, glow, a lit floor's color) is drawn small and spread; what has an edge (a light, a coast, a letter, a cup) is drawn
+at every pixel; so the sharp picture costs less than the blurred one did. Pixels are given up only after a run of late frames, never while something is loading, and they come back when that didn't help or when there's time again
+(`src/site/steady.ts`, `npm run test:steady`). What stands still is always whole.
+
+## 2026-12-30: the closing screen of both films was faintly blue (found by reading the finished file's numbers)
+
+**What happened.** The last scene of the films is a logo on white, and the white was very slightly blue: 127 where 128 is none. The browser's pictures were read with one table of color and the film was marked with another. Beside a white page it shows.
+
+**Rule.** A film's colors are checked in the finished file, not in the pictures it was made from: white is 235, 128, 128. The conversion names both tables (`in_color_matrix=bt601:out_color_matrix=bt709`), in every script that writes a film.
+
+## 2026-12-30: two halves of one page used the same two names (the Ontology page, caught in the merge)
+
+**What happened.** Two pieces of work on the same page landed on the same day, each with a map and a hint beside the pointer, and both had called them `.on-map` and `.on-tip`. The text merged without a complaint; the second style sheet moved the first one's hint
+off the screen. And a button that fills in the next question no longer could, because the other half had already filled the box.
+
+**Rule.** After a merge of two pieces of one page, look for a class or an id defined twice before looking at anything else, then run that page's own test on the merged page. A box remembers who wrote in it (`dataset.own`): what a page wrote, a page may write
+over; what a person typed, nothing does.
+
+## 2026-12-30: one frame did the work of thirty (/demo, found by timing its own thread)
+
+**What happened.** The founder asked for no lag. The picture had been blamed, and made two to three times as cheap; the demo still stopped for a moment where the forms arrive. In that one frame seven forms were filled, drawn and handed to the graphics
+card. Two more stops stood at the start: everything was run through once "before anybody is watching", in one go, and the Earth was unpacked in another. And a file kept as letters inside the page was read letter by letter, a quarter of a second for the largest.
+
+**Why it stood.** We timed how long a frame takes to draw, scene by scene, and averaged. A stop is one frame in two thousand, and no average shows it.
+
+**Rule.** What takes longer than a frame has to spare is cut up and done a piece at a time between frames (`chore`, `demo/src/main.ts`), and the next scene waits for the last piece instead of doing the rest in a hurry. A page that moves is played from
+end to end with drawing switched off and asked for its worst frame and what was in it, not its middle one: `node scripts/page-gaps.mjs <url>`.
+
+## 2026-12-31: two pieces of work each fitted under the host's limit, and together they didn't (caught by `npm run test:host` after the merge)
+
+**What happened.** The host takes 20,000 files. The day's work on main left room for a new version, and so did the branch with `/ask` and `/demo`; merged, a build was 19,897 files and left 83 places where a new version needs 90. Nothing would have failed at once: the next push
+would have broken the app for whoever had it open.
+
+**Rule.** The count is a thing two branches share, so it's checked after the merge and not only before it. What goes first is a file nobody would miss: a page in Traditional Chinese brought a plain-text copy of its own for machines, with the same words as its Simplified twin's,
+and now both name one (`scripts/agent-ready.mjs`), which freed 14. Before deleting a picture or a film that nothing seems to name, look for a name put together at run time: three files that no search found are the launch film as the Chinese page plays it.
+
+## 2026-12-31: a track that measured well was bad, three times over (the music of /ask, /demo and both films, said by the founder)
+
+**What happened.** Asked for music that is epic and fast, we wrote three tracks in one night. Each had better instruments than the last: a synthesizer and sampled strings, then those over a rock drummer's break, then an orchestra recorded one
+note at a time. Loudness, balance, width, chords and every hit against its beat were measured and were right. He called all three bad: they sound fake, there is no tune to remember, they don't fit the picture.
+
+**Why it stood.** Nobody who made them could hear them, and the numbers we had say whether a track is broken, not whether it is any good. The second and third tries answered "bad" with more work of the same kind, when the kind of work was
+the mistake. A composer's own recordings, free for business if he is credited, were one search away the whole time.
+
+**Rule.** What only a person can judge (music, a voice, a face) starts from something people already love, with its licence read, and not from something we made and measured. After a second "bad" the method changes, not the details, and
+what is wrong is asked in one question. Then our work is the fit: the track's silent bar is the wait for a yes, its entrance is the lights (`scripts/play-sound/track.py`). A first cut goes to a person before it goes into a page.
+
+## 2026-12-31: a film called 4K was saved at half that (the story film, caught before it was handed over)
+
+**What happened.** The page was drawn at 3,840 across for half an hour, every frame of it, and each picture was taken at 1,920: the browser gives a picture in the page's own units unless it's told the scale. The commit, the notes and the plan
+all said 4K. Reading the finished file's size, for another reason, said 1,920.
+
+**Rule.** What a file is, is read from the file (`ffprobe`), never from the setting that asked for it, before anybody is told. `demo/film/capture.mjs` reads the width of its first picture and stops if it isn't what was asked for.
+
+## 2026-12-31: a page would have sent an old iPhone five megabytes it can't read (/ask, caught by CI's list run before the push)
+
+**What happened.** The engine behind `/ask` is the app's own reading of a line, 169 regular expressions that look behind themselves among it. Safari before 16.4 can't parse one, so there the page would have loaded it, said nothing, and answered nothing.
+The site has had a rule and a test for this since 2026-12-10; the new page's two scripts weren't on the test's list, and it said so.
+
+**Rule.** A page that can't do without such a script asks the browser first (`UNREAD`, `src/site/ask.ts`), sends nothing it can't read, and takes the line where it can be answered: the home page. A new page's scripts go on the list in
+`scripts/locale-test.mjs` with the page, and CI's whole list is run on a branch before its push is asked for, not during it.
+
+## 2026-12-31: the end of a page nobody had scrolled to (/ask, its small print and its foot)
+
+**What happened.** A credit line went into the foot of `/ask`, so the foot was looked at for the first time. On a laptop the language button lay under "Another", the one button that stays in the corner while the page moves. On a phone the
+small print ran to 4 px of the glass, with 28 on its other side. The page had passed 21 checks at five widths, every one of them with a line typed and an answer on the screen.
+
+**Rule.** A page is looked at three ways: as it opens, in use, and at its very end. Whatever is fixed to the window is checked against what comes to rest beneath it there. The language button has a place of its own in the page's foot
+(`data-locale-picker`), so nothing hangs it wherever there's room.
+
+## 2026-12-31: a button 44 px tall measured 43.99998 while its window slid in (`test:yes`, which stopped a push after 98 of 99 suites)
+
+**What happened.** The check that a thumb can press everything in the call window measured it the moment it opened. The window slides up for a third of a second, and a box that is moved by a fraction of a pixel has edges whose difference is a hair
+under its own height. About one run in three said "too small" of a button that is exactly big enough, on main as on our branch.
+
+**Rule.** What moves is measured when it has stopped (`getAnimations()` is empty) or by its size in the layout (`offsetHeight`), which moving doesn't change. A check that fails now and then is mended the first time it does: every push runs all of
+them, so a check that is wrong one time in three stops one push in three.
+
+## 2026-12-31: a push that began again from nothing each time its machine stopped (`scripts/ci-local.mjs`)
+
+**What happened.** Before a push the whole of CI's list runs here, 99 suites and forty minutes on two processors. The machine restarted twice in one morning, once with 79 of them passed, and each time the next run knew nothing of the last. A change
+that was finished at two was still waiting at six.
+
+**Rule.** Work that takes longer than a machine can be counted on for writes down each part as it finishes. What passed is kept (`scripts/ci-keep.mjs`) for exactly the same tree, main, Node, browser and packages, on the same day, for six hours,
+and the run says which it kept. Nothing is left out by it: a suite is on that list because it passed on those very files. `--fresh` runs them all again.
+
+## 2026-12-31: one name for two things, four more times (caught before it was live; the last by looking at the corner of a picture)
+
+**What happened.** Four of the names given to the home page's new parts were taken. `fl` is put on the page's `<html>` when its fonts have come (site/late.js), so the whole page took the new part's styles. `x` and `before` dressed what they
+weren't written for. And `done`, the state a part is in when it's over, has had a rule of its own since the first sign-up form: `.done p`, grey, ten pixels from what's above it. The word "Open." at the end of the
+Yesfall was written in it, grey on a dark street, and nobody could read it.
+
+**Why.** The rule from the day before says to look a name up. It was looked up as a thing (`.done`), and what the old rule dresses is what stands inside (`.done p`).
+
+**The rules.**
+- A state gets the part's own prefix as a class does: `yf-done`, `pl-done`.
+- A name is taken when any rule begins with it alone, whatever comes after. `npm run test:hold`, "names", reads every class of the six parts, in the page and in their scripts, against every such rule.
+
+## 2026-12-31: what was made by one script was called missing by another (a check went red after a deploy, and nothing was wrong)
+
+**What happened.** After each deploy the pages' new words are sent to be put into 37 languages. The pages were live before the function that answers, so for some minutes it was asked for words it didn't know, and
+the run went red as if something had broken.
+
+**The rule.** Two things that are released one after the other are told apart by the later one: asked for a word it has never heard of, the function says `unknown`, and the script that asks stops there, green, and says which of
+the two is behind (`scripts/i18n-warm.mjs`; the function's own test holds the answer).
+
+## 2026-12-31: a film that couldn't come left the shop dark (caught before it was live, by taking the film away)
+
+**What happened.** On "Say yes" a line of forms falls and the shop lights up, and the lights came on when the film ended. Where the film is blocked, or too slow, it never ends.
+
+**The rule.** What a press is for happens without the film: when both kinds of it say they can't be had, or when five seconds have brought nothing, the last picture is shown and the button says it can be done again. A film is one way of
+showing it, never the thing that does it.
+
+## 2026-12-31: a part that changes its height moves everything under it (caught before it was live, by timing a slow phone and then by pressing "FAQ")
+
+**What happened.** Six new parts cost a slow phone almost a second before anything could be pressed. They were told not to be worked out until somebody is near (`content-visibility`), and the second was won back. But a part that isn't
+worked out has a guessed height, and one whose script hasn't come had another height than after it: a link to the questions landed a few hundred pixels away from them.
+
+**The rules.**
+- Each part has the height it will have, before its script comes: what only a script can show is laid out from the start and hidden, never added.
+- All of them are worked out as soon as somebody moves, one at a time in the browser's spare moments, and all at once for whoever goes to a section by a link or comes back to the page.
+- A jump looks again when the page has come to rest, and goes the rest of the way if what it was going to has moved (`landOn`, site/landing.js). Never against a hand that has started to scroll.
+- `npm run test:hold`, "room", presses the link, scrolls back up past all six, opens an address with a section in it, and reloads half way down.
+
+## 2026-12-31: a photograph's name was shown before the photograph (caught before it was live, on a slow line)
+
+**What happened.** On a phone one large picture changes for the next, sixteen of them. The name changed at once and the picture when it had come, so on a slow line the next one's name stood on the one before it.
+
+**The rule.** A picture and its words change together, when the picture is ready to be drawn (`img.decode()`), and after two and a half seconds at the latest.
+
+## 2026-12-31: a sign stood in front of the words it was calling (caught before it was live, by reading the page as a visitor does)
+
+**What happened.** The waiting room's sign stays at the top while the lines go by, and the lines went by behind it: "They don't." was read as "They don".
+
+**The rule.** What stays while a page moves has a veil of the page's own ground around it, and words fade before they reach it. It is measured as the page is read, step by step: a picture of the first screen and one of the last show nothing.
+
+## 2026-12-31: 106 files more than the host takes (caught before it was live, by the check that counts them)
+
+**What happened.** Two new pages in three languages, a hundred pictures and a third weight of the Chinese serif made 20,056 files. The host refuses a build over 20,000, and would have kept serving the old one.
+
+**The rules.**
+- A new weight of a Chinese typeface is a hundred files. The Medium that a few headings asked for is drawn from the Regular (`as: { 500: 400 }`, scripts/fonts.mjs).
+- A picture for one use has one file. The second format is kept only where a browser we serve can't read the first.
+- `npm run test:seo` fails at 19,950, before the host does.
+
+## 2026-12-31: an arrow on a card closed the card (found when its test was written a second time)
+
+**What happened.** Each filing under the shop that's cut open is a card with an arrow to the next one. The card is drawn anew for the next filing, and the press went on up the page to a line that closes the card when anything outside it is
+pressed. By then the arrow that had been pressed was in no card, and the card closed. The first test pressed the filings in the list, one by one, and never the arrows.
+
+**The rules.**
+- "Was it outside?" is asked of the way the press came (`event.composedPath()`), which is as it was when it was pressed, never of where the thing is now.
+- A test uses each control as a visitor would. Each button a part has is pressed once by its suite.
+
+## 2026-12-31: a city's filing was colored as a state's, and three cities looked like less work than they are (found by the same second reading)
+
+**What happened.** Under the shop, each filing has the color of whoever asks for it, read off the first letters of its id. Two letters meant a state; `jc` is Jersey City, `lv` Las Vegas, `oc` Orange County. And in Detroit, Charlotte and Nashville the plans know the
+state's and the federal filings only, so the shop stood on four or five sheets there, as if that were all.
+
+**The rules.**
+- A state is one of the fifty by name, never "two letters".
+- A count shown as the whole is only offered where the whole is on file. A city whose own filings we haven't read isn't on that list; its plan page says what is missing.
+
+## 2026-12-31: a number nobody could count again (119 answers; it is 118)
+
+**What happened.** The scale says how many of the blanks on one shop's forms are filled by ten answers. It said 119. The script that had counted them was thrown away after the counting, and counted again, two ways, the most it can be is 118.
+
+**The rule.** A number on a page has the script that counts it in the repository, and a test that compares the two (`scripts/hold-count.ts`; `npm run test:hold`, "count").
+
+## 2026-12-31: a shadow fell on the page beside the shop (found by looking while it moved)
+
+**What happened.** The front of the shop leans aside to be wondered about, and a soft dark edge follows it so the room behind looks deep. For the half second it leans, the shadow was wider than the gap, and lay on the white page as a grey bar the height of the screen.
+
+**The rules.**
+- A shadow is cut to what it falls on.
+- What moves is looked at in the middle of its way, not only before and after.
+
+## 2026-12-31: the work of a night was on one machine, and the machine was replaced
+
+**What happened.** Two days of work that waited for the founder's yes was committed on one cloud machine and nowhere else. The machine was replaced in the night. Everything visitors would have seen was still in the private preview he had been
+sent, and was taken back from there, file by file, checked by its fingerprint. What wasn't in the preview was gone and had to be written again: the test suite, the documents, and the scenes the pictures were rendered from.
+
+**The rules.**
+- Work that isn't pushed is saved somewhere else after every step: as one patch, in the private preview, beside the pages it makes. Not on a branch: this repository is public.
+- A preview holds the page and what the page is made from.
+- A picture whose scene is lost is its own master. The folders under `scripts/art` say which those are.
+
+## 2026-12-31: a Chinese reader was sent to another government (caught before it was live, by reading the page aloud)
+
+**What happened.** "Registration with the State Department" had been put into Chinese as 在国务院登记注册. To a reader in Chinese, 国务院 is China's State Council.
+
+**The rule.** An American office whose name is better known in Chinese as another country's carries its country: 美国国务院. The Chinese is read by itself, without the English beside it.
+
+## 2026-12-31: three of four answers weren't there without a script
+
+**What happened.** The scale shows the answers to one doubt at a time, and the other three are `hidden`. A rule shows them all where there are no scripts, and the page's own `[hidden]{display:none!important}` goes before it.
+
+**The rule.** What a rule does without scripts is looked at without scripts. `npm run test:hold`, "bare", reads each part and both story pages that way.
+
+## 2026-12-31: a skier would have flown through the words above her (caught before it was live, by her own test)
+
+**What happened.** In December the snow on the store's card has a skier, and how high she may jump is measured from the card to the lowest thing in the section above it. That section was written down by name, `#senses`. A new one was put between the two:
+she was measured against something six screens away, was given all the room there is, and would have jumped through the new section's last words and come down on the lion.
+
+**The rules.**
+- What stands beside something is looked for where it stands (`previousElementSibling`), never by the name it had when the line was written.
+- A section put between two others leaves the room between them as it was: the new one ends without space of its own where the next begins with enough for both.
+
+## 2026-12-31: six old rules were first asked about when the work was called done (caught before it was live, by running CI's whole list)
+
+**What happened.** The new parts of the home page had a suite of their own, and it was green. The project's other 112 were run at the end, and six were red: a hair of a line beside a picture on one phone, a lock screen whose shop sign and bricks drew lines from
+edge to edge, a full stop alone on a line in Chinese at 320, notes that an iPhone would have written at their top edge, the skier above, and a guard of the translations' function that had been written another way. Each breaks a rule the founder gave in his own words, or one written here.
+
+**The rule.** A new section is run against the rules everything on its page is held to while it is a draft, not after it is finished: `npm run test:doors` (no line across the page), `test:orphans` (no word alone), `test:lessons`, and the suites of whatever stands above and below it.
+Its own suite says that it does what it was made for, and nothing about the page it is on.
+
+## 2026-12-31: the list of languages opened and shut by itself (caught before it was live, by a check that failed once and passed when run again)
+
+`test:locale` failed in the push gate and passed alone, 208 of 208. Run beside two other suites it said why: the list had
+opened and was gone before a word could be typed. It closed when `scrollY` had moved by 40 pixels, as a menu does when the
+page is moved under it. But `scrollY` also moves when nobody scrolls: a part above gets its real height, and the browser
+keeps what is on the screen where it is by changing the number. The six new parts of the home page get their heights late.
+Where the browser doesn't do that (an older iPhone), the button went off the screen and the list stayed behind.
+
+Rules:
+- What closes because somebody moved the page asks whether somebody did (a wheel, a finger, a page key), not whether
+  `scrollY` changed. When the page moved by itself, what floats stays by its button, and the button stays put.
+- A check that fails once and passes when run again has a reason. Run it beside what it ran beside before calling it luck.
+- `scripts/ci-local.mjs` prints the lines that say FAIL first: it matched "no error" too, and thirteen failures were cut away.
+
+## 2026-12-31: the room kept for a part was its height and its padding again (caught before it was live, by a glide that stopped too high)
+
+`test:someday` failed in the push gate: pressed with its top under the header, the shop's stage came to rest 212 pixels too
+high. A second later and alone it passed. Written down frame by frame, the page above it was shrinking by 205 pixels at a
+time while the glide was on its way. `contain-intrinsic-size` is the size of what stands inside the padding; each of the six
+new parts gave it the height of the whole part, so its padding was counted twice until the part was laid out. The check of
+"each has its room" compared two heights that were both taken after that.
+
+Rules:
+- `contain-intrinsic-size` is without the padding. Measure the part before anything is laid out, and again after.
+- A glide aims once. Where the page above can still change its height, it is checked when it stops (`landOn`, site/landing.js).
+
+## 2026-12-31: a line that was to change at noon was changed after the page was drawn (found by the check of what moves, an hour later)
+
+The FDA line on the first screen goes from the renewal to the registration when the last order closes, 12:00 in New York. The
+script did that; the page's file still said "$99, by Dec 31", so from noon on every visitor was shown the old line for a
+moment and the row moved under the new one (0.0009). `test:site-links` passed at nine and failed at one, on the same code.
+
+Rules:
+- What a script changes on a date is also written in the page by the first build after that date. The page's file says what is
+  true now, the script what is true on another day.
+- A check that starts to fail at a time of day is asked first what the page says at that time.

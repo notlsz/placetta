@@ -176,6 +176,7 @@ import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
 import { seatsApplied, storeSeats, wordsUndone, type SeatsRemoved } from "./plan/seatsStep";
 import { docSeats } from "./plan/seatsDoc";
 import { seatsCarried, seatsCarry, type SeatsLine } from "./plan/seatsLines";
+import { areaCarried, areaCarry, areaSet, sqftTyped } from "./plan/areaLines";
 import { showsApplied } from "./plan/showsStep";
 import { atHome, dealsInFood, eventStall, libraryAnswer, liveShows, mobileFood, ownedAbroad, ownedAbroadFact, serviceNeeds, servicesOnly } from "./plan/preview";
 import { licensesFor } from "./plan/find";
@@ -1421,6 +1422,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           // and its seats lines from the store's count (src/plan/seatsLines.ts, item 100), as its phone and hours
           const sid = target?.id ?? ((r.stores ?? []).length === 1 ? r.stores![0].id : undefined);
           if (sid) r = seatsCarry(r, sid, undefined, new Set([id])).ws;
+          // and its square footage lines from the store's own size (src/plan/areaLines.ts, item 119)
+          if (sid) r = areaCarry(r, sid, undefined, new Set([id])).ws;
           let a = r.apps.find(x => x.id === id);
           // a store line the store record has nothing for keeps last time's answer
           if (a && last?.store.size) { a = { ...a, fields: a.fields.map(f => (isBlank(f.value) && last.store.get(f.id)) || f) }; r = setApp(id, { fields: a.fields })(r); }
@@ -2375,6 +2378,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         phone: { type: "string", description: "The store's phone as the person gave it, e.g. '(718) 555-0199'. Only when they said it" },
         hours: { type: "string", description: "The store's opening hours on one line, as the person gave them, e.g. 'Daily 11:00-22:00'. Only when they said them" },
         seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says ('it seats 60'). Never a guess" },
+        square_feet: { type: "number", description: "The size of the space inside in square feet, when the person says it ('1,800 square feet'): kept on the store, and every form made for it takes it. Never a guess" },
         from: { type: "string", enum: [...STORE_APPS], description: "Only when adding a location a connected app proposed (connected_locations' proposals): the app its address, phone and hours came from, as the proposal gives it. The store then shows them as that app's, not the person's" },
       }, required: ["name", "city"] },
       execute(i) {
@@ -2393,6 +2397,17 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // same rule as update_store before anything is added; the step lands through seatsNow, fail closed as always.
         const seats = typeof i.seats === "number" && Number.isInteger(i.seats) && i.seats > 0 && i.seats < 100000 ? i.seats : undefined;
         if (i.seats !== undefined && i.seats !== null && seats === undefined) throw new Error("seats must be a whole number of people, 1 or more, as the person or a floor plan said. Nothing was added.");
+        // its square footage with it (item 119): on the store, and on every form made for it (prepare_application's areaCarry)
+        const area = i.square_feet === undefined || i.square_feet === null ? undefined : sqftTyped(i.square_feet as number);
+        if (i.square_feet !== undefined && i.square_feet !== null && area === undefined) throw new Error("square_feet must be a whole number of square feet, 1 or more, as the person said. Nothing was added.");
+        const sizeOn = (storeId: string) => {
+          if (area === undefined) return {};
+          const now = get(), r = areaSet(now, storeId, area, "agent");
+          if (r.ws !== now) apply(w => areaSet(w, storeId, area, "agent").ws);
+          for (const l of r.lines) made.apps.add(l.application);
+          const said = areaCarried(r.lines);
+          return { square_feet: area, ...(said ? { say_also: said[lang] } : {}) };
+        };
         const app = i.from === undefined || i.from === null || str(i.from) === "" ? undefined : STORE_APPS.find(a => a.toLowerCase() === str(i.from, 60).toLowerCase());
         if (i.from !== undefined && i.from !== null && str(i.from) !== "" && !app) throw new Error(`from is the connected app a proposal names: ${STORE_APPS.join(", ")}. Leave it out when the person said the phone or hours. Nothing was added.`);
         const leftOut: string[] = [];
@@ -2430,7 +2445,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           if (seats !== undefined && twin.seats !== seats)
             apply(w => audit("agent", L("Updated a store", "更新门店"), twin.name, same(`${seats} seats`))({ ...w, stores: (w.stores ?? []).map(x => (x.id === twin.id ? { ...x, seats } : x)) }));
           const seated = seats !== undefined ? seatsNow(twin.id, was) : {};
-          mark(); return { store_id: twin.id, already_there: true, ...c, ...(seats !== undefined ? { seats } : {}), ...seated, ...fromApp };
+          const sized = sizeOn(twin.id);
+          mark(); return { store_id: twin.id, already_there: true, ...c, ...(seats !== undefined ? { seats } : {}), ...seated, ...sized, ...fromApp };
         }
         const id = freshId(get(), slug(name));
         S("connecting", L(`Adding ${name}`, `添加${name}`));
@@ -2440,14 +2456,15 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         apply(withStore(put, "agent"));
         const contacted = contactOn(id);
         const seated = seats !== undefined ? seatsNow() : {};
+        const sized = sizeOn(id);
         mark();
-        return { store_id: id, address, county: county.en, nyc_rules: nyc, ...contacted, ...(seats !== undefined ? { seats } : {}), ...seated, ...fromApp, ...(planned && planned < daysFromNow(0) && i.stage !== "open" ? { note: "That opening date has passed. Ask whether it's open already or the date moved." } : {}), next: `Map its permits: find_official_forms for this place, then prepare_application with this store_id for each city and county one${"added_to_plan" in seated ? " (the place of assembly permit in added_to_plan is already a step: don't prepare it again)" : ""}.` };
+        return { store_id: id, address, county: county.en, nyc_rules: nyc, ...contacted, ...(seats !== undefined ? { seats } : {}), ...seated, ...sized, ...fromApp, ...(planned && planned < daysFromNow(0) && i.stage !== "open" ? { note: "That opening date has passed. Ask whether it's open already or the date moved." } : {}), next: `Map its permits: find_official_forms for this place, then prepare_application with this store_id for each city and county one${"added_to_plan" in seated ? " (the place of assembly permit in added_to_plan is already a step: don't prepare it again)" : ""}.` };
       },
     },
     {
       name: "update_store",
       description: "Change a store. A new name or planned opening date changes right away. A new place (city and state, with the street address if known) asks the person to confirm first, then moves the store and sets its old local permits aside. Use for 'switch this store to another location'. The same street written more fully (a suite, unit or ZIP added: 'add Suite 2 to our Flushing store'), given as address, city and state (or city and country abroad), isn't a move: it changes right away on the store and its open applications, and its local permits stay. A new phone or opening hours for the store ('our number is now ...', 'we close at 10 now') change right away on the store and on every open application line that held the old one or asked for it, so don't fix those lines one by one. It can't record inspections, logs or service dates: use add_deadline, remember or draft_document for those.",
-      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says. Never a guess" }, phone: { type: "string", description: "The store's phone as the person gave it, e.g. '(718) 555-0142'. An empty string clears it" }, hours: { type: "string", description: "The store's opening hours on one line, as the person gave them, e.g. 'Mon to Sat 09:00-23:00'. An empty string clears them" }, app_address: { type: "string", enum: ["use", "keep"], description: "Only when the person answers, in the chat, the address a connected app writes differently that waits on the store's page: 'use' takes the app's address (the store and its open forms' premises lines; filed licenses are named as needing an amendment, never changed), 'keep' keeps the store's own" }, reason: { type: "string" } }, required: x.child ? [] : ["store_id"] },
+      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says. Never a guess" }, square_feet: { type: "number", description: "The size of the space inside this store in square feet, when the person says it ('it's 1,800 square feet'): kept on the store, and every open form's square footage line takes it. 0 clears it. Never a guess" }, phone: { type: "string", description: "The store's phone as the person gave it, e.g. '(718) 555-0142'. An empty string clears it" }, hours: { type: "string", description: "The store's opening hours on one line, as the person gave them, e.g. 'Mon to Sat 09:00-23:00'. An empty string clears them" }, app_address: { type: "string", enum: ["use", "keep"], description: "Only when the person answers, in the chat, the address a connected app writes differently that waits on the store's page: 'use' takes the app's address (the store and its open forms' premises lines; filed licenses are named as needing an amendment, never changed), 'keep' keeps the store's own" }, reason: { type: "string" } }, required: x.child ? [] : ["store_id"] },
       execute(i) {
         const st = findOwnStore(i.store_id);
         if (str(i.planned_open) && !isDate(str(i.planned_open))) throw new Error("planned_open must be a real date as YYYY-MM-DD");
@@ -2455,6 +2472,18 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const city = cityName(str(i.city, 60)), state = stateCode(i.state);
         const seats = typeof i.seats === "number" && Number.isInteger(i.seats) && i.seats > 0 && i.seats < 100000 ? i.seats : undefined;
         if (i.seats !== undefined && seats === undefined) throw new Error("seats must be a whole number of people, 1 or more");
+        // Square footage said in the chat (docs/AUTONOMY.md item 119, 2026-12-31): kept on the store and on its open forms'
+        // size lines in the same call, as the store's page does (areaSet); 0 clears it.
+        const hasArea = i.square_feet !== undefined && i.square_feet !== null, area = hasArea && i.square_feet === 0 ? 0 : sqftTyped(i.square_feet as number);
+        if (hasArea && area === undefined) throw new Error("square_feet must be a whole number of square feet, 1 or more (0 clears it), as the person said");
+        const areaNow = (): { square_feet?: number | string; square_feet_on_forms?: string[]; say?: string } => {
+          if (!hasArea) return {};
+          const now = get(), r = areaSet(now, st.id, area || undefined, "agent");
+          if (r.ws !== now) apply(w => areaSet(w, st.id, area || undefined, "agent").ws);
+          for (const l of r.lines) made.apps.add(l.application);
+          const said = areaCarried(r.lines);
+          return { square_feet: area || "(cleared)", ...(r.lines.length ? { square_feet_on_forms: [...new Set(r.lines.map(l => l.name.en))] } : {}), ...(said ? { say: said[lang] } : {}) };
+        };
         // A phone or hours said in the chat (docs/AUTONOMY.md item 78, 2026-12-19): the same correction as the store's
         // page, through contactSet, so it lands on the store and every open line that held the old one in one call.
         const contact = (["phone", "hours"] as ContactWhat[]).filter(k => i[k] !== undefined && i[k] !== null).map(k => {
@@ -2487,7 +2516,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // as a street, city and state used to put up a move card that sets the local permits aside. Read as remember reads
         // it (addressFact), a suite or a ZIP goes on the store and its open forms now, and the same address changes nothing.
         const fixed = city && (abroad || state) && i.app_address == null ? updateAddress(get(), st.id, str(i.address, 120), city, abroad ? "" : state, abroad ? land!.en : undefined) : null;
-        if (fixed?.kind === "same" && !str(i.name) && !planned && seats === undefined && !contact.length) { mark(); return { ok: true, unchanged: true, address: st.address, note: "That's the address the store already has; nothing to change and no move." }; }
+        if (fixed?.kind === "same" && !str(i.name) && !planned && seats === undefined && !contact.length && !hasArea) { mark(); return { ok: true, unchanged: true, address: st.address, note: "That's the address the store already has; nothing to change and no move." }; }
         if (fixed?.kind === "fix" || fixed?.kind === "same") {
           if (x.asked && fixed.kind === "fix") {
             const change: Change = { op: "set_fact", label: same("Address"), value: fixed.value, group: "location", was: st.address, store: st.id, via: x.asked.via, ...(x.asked.sender ? { from: x.asked.sender } : {}) };
@@ -2507,12 +2536,12 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           }
           if (str(i.name) || planned || seats !== undefined)
             apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned, seats !== undefined ? `${seats} seats` : ""].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen, ...(seats !== undefined ? { seats } : {}) } : x)) }));
-          const contacted = contactNow(), seated = seats !== undefined ? seatsNow(st.id, st.seats) : seatsNow();
-          const both = [out.say as string | undefined, (contacted as { say?: string }).say, (seated as { say?: string }).say].filter(Boolean);
-          mark(); return { ok: true, changed_now: true, ...out, ...contacted, ...seated, ...(both.length ? { say: both.join(" ") } : {}), note: "The same place written more fully: changed now, not a move, so the store's local permits stay as they were." };
+          const contacted = contactNow(), seated = seats !== undefined ? seatsNow(st.id, st.seats) : seatsNow(), sized = areaNow();
+          const both = [out.say as string | undefined, (contacted as { say?: string }).say, (seated as { say?: string }).say, sized.say].filter(Boolean);
+          mark(); return { ok: true, changed_now: true, ...out, ...contacted, ...seated, ...sized, ...(both.length ? { say: both.join(" ") } : {}), note: "The same place written more fully: changed now, not a move, so the store's local permits stay as they were." };
         }
         // a new street address, state or country without the city used to be dropped while the tool said it had changed
-        if (city && contact.length) throw new Error("A move waits for the person to confirm, and a phone or hours change at once: move the store first, then give its phone or hours in their own update_store call.");
+        if (city && (contact.length || hasArea)) throw new Error("A move waits for the person to confirm, and a phone, hours or square footage change at once: move the store first, then give them in their own update_store call.");
         if (!city && (str(i.address) || str(i.state) || ctry)) throw new Error("To move a store, give the new city and state too (and the street address if known); for a move outside the US, the new city and country.");
         // the address an app writes differently for the same place, answered in the chat instead of on the page (item 82)
         if (i.app_address !== undefined && i.app_address !== null) {
@@ -2529,14 +2558,14 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
             ...(r.amend.length ? { needs_amendment: [...new Set(r.amend.map(l => l.name.en))] } : {}), ...(r.held.length ? { waiting_for_approval_with_old_address: [...new Set(r.held.map(l => l.name.en))] } : {}), ...(said ? { say: said[lang] } : {}) };
         }
         if (!city) {
-          if (!str(i.name) && !planned && seats === undefined && !contact.length) throw new Error("Nothing to change: give a new name, planned_open, seats, phone, hours, or a new city and state.");
+          if (!str(i.name) && !planned && seats === undefined && !contact.length && !hasArea) throw new Error("Nothing to change: give a new name, planned_open, seats, square_feet, phone, hours, or a new city and state.");
           S("connecting", L(`Updating ${st.name[lang]}`, `更新${st.name[lang]}`));
           const contacted = contactNow();
           if (str(i.name) || planned || seats !== undefined)
             apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned, seats !== undefined ? `${seats} seats` : ""].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen, ...(seats !== undefined ? { seats } : {}) } : x)) }));
-          const seated = seats !== undefined ? seatsNow(st.id, st.seats) : seatsNow();
-          const both = [(contacted as { say?: string }).say, (seated as { say?: string }).say].filter(Boolean);
-          mark(); return { ok: true, changed_now: true, ...contacted, ...seated, ...(both.length ? { say: both.join(" ") } : {}) };
+          const seated = seats !== undefined ? seatsNow(st.id, st.seats) : seatsNow(), sized = areaNow();
+          const both = [(contacted as { say?: string }).say, (seated as { say?: string }).say, sized.say].filter(Boolean);
+          mark(); return { ok: true, changed_now: true, ...contacted, ...seated, ...sized, ...(both.length ? { say: both.join(" ") } : {}) };
         }
         if (!abroad && !state) throw new Error(`For a US move, state must be a two-letter code, with the new city (got "${str(i.state, 40)}"). For a move outside the US, pass country (its English name, e.g. 'Argentina') with the city and leave state out.`);
         const place = abroad ? land!.en : state;
