@@ -1846,3 +1846,45 @@ Scored beside what was live, by our own eye; no visitor has compared them:
 
 Beside OpenAI, Anthropic and Sierra: ahead on the price, on showing it, and on what somebody can do before talking to anyone. Behind on proof, on every page: their customers speak, by name, and their audits are listed. Three things close that, none of them a design: one large customer's written yes,
 the database's plan for single sign-on, and the audit's report where a buyer can ask for it.
+
+## 30. One line, for a company or for yourself (Dec 30)
+
+The founder asked for a product demo, for the product to be raised to match it, for a company or for the person typing, and for less on the screen. How much better can't be measured in thousands, and nothing here says so. What can be:
+
+**What was wrong.** The product a stranger meets, free, answered shops. Of 123 lines somebody might type about their company or themselves (`scripts/ask-test.ts`), the free plan had a list ready for 6, sent 96 to be drawn up by
+the app's agent, and read 21 as nothing. Of the 43 that are about the person typing (a passport, a wedding, a deck, a trip), it had a list for none.
+
+**What it is now** (`/ask`; `src/ask`, `src/site/ask.ts`). One question, one line, one answer, one thing to press, and the Earth. The line is answered as it's typed, on the visitor's own machine: how many permissions, each with the
+agency's own sentence, its page and the day it was read; or "No.", "You don't need one.", "Where?", "One of these 5."; or, when it can't be read, that a person will. Each permission stands as a light where it is given, one
+beam each. Nothing typed is sent anywhere until they ask for something to be done. The lines written down so far (`scripts/ask-test.ts`, now 236) are answered as the pages say, in 3 ms each once the lists are there.
+
+**How it does on a line nobody has written down.** That is the only score that counts, so each time a set of new lines was put to it before anything was fixed for them: 43 of 69 right, about 90 of 101, 61 of 82, 45 of 65, and
+last 45 of 62, with 4 handed to a person and 13 thin or wrong. About seven in ten. Every miss was fixed and kept as a test, and the next set still found its own: people ask for more kinds of thing than a list of kinds holds.
+What it doesn't understand it says, and a person answers; what it gets wrong with a straight face (5 of those 62) is the number to bring down.
+
+| What was looked at | Copied, or not |
+| --- | --- |
+| [OpenAI](https://openai.com), a question and a box (section 28) | The box is the page. Theirs opens a conversation; ours answers under the line, with nothing to wait for |
+| [Sierra](https://sierra.ai) and [Devin](https://devin.ai), a button to a demo (section 28) | Not copied: the page is the demo. Left alone, it types for itself; the first key makes it theirs |
+| Our own demo and film of the same day | The Earth, the type and the last line are theirs, so the film, the demo and the product are one thing |
+
+**Beside the page it stands next to** (`/plan`, which stays: it is still where a shop's whole list, its forms and its saved plan live). By our own eye; no visitor has compared them:
+
+| Part | /plan | /ask | What holds it back |
+| --- | --- | --- | --- |
+| Understood in two seconds | 8.8 | 9.5 | |
+| Works for whoever opens it | 4.0 | 8.6 | Seven new lines in ten are right the first time. One outside what it knows is handed to a person; abroad, a short list says it is only what we know so far |
+| Beauty, and unlike anybody's | 8.2 | 9.7 | |
+| Right, and shown to be | 9.3 | 9.4 | The office that decides is named without a fee where we hold no page of theirs: about one row in seven of the test's lines |
+| It gets done | 9.0 | 8.6 | Forms fill themselves for 93 filings, all American and nearly all a shop's. A passport, a visa or a marriage licence is a request to the team, answered by a person |
+| Feels like a game | 2.0 | 9.3 | Nobody outside has played it. Its music was measured (loudness, spectrum, every hit against its beat), not heard by a person |
+| Speed | 9.2 | 8.9 | The engine is 1.1 to 1.5 MB on the wire, by the host's compression, asked for after the page is drawn; until it is there the first answer waits |
+
+Overall 9.1 against 7.2, the plain average. What would make it 9.5: more of the lines nobody has written down, and the last inch, the papers people want for themselves (the passport's DS-82, the visas we already prepare) filled in on the page as a
+shop's are.
+
+**Made to be played** (the founder, the same evening: "Make bgm … better fast exciting. Make it feel like a game"). The permissions fall out of the sky and land one after another, each with a note of the tune; the ground moves; the
+count climbs as they land; each light flies to a score that stays on the device; one key plays the next line, and a press on the planet asks about the nearest town. The music is ours: 150 beats a minute, four layers, made by sums in
+`scripts/play-sound/`, a layer more with every round, and what lands waits for the beat it lands on. On the site it is silent until somebody presses the speaker, and whoever asks their device for less motion gets the answers without
+any of it. The demo at `/demo` and both films (`demo/film/`, `scripts/ask-film/`) are cut to the same track. Nobody else's page was compared with it on this.
+

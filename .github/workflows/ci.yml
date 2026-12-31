@@ -215,6 +215,10 @@ jobs:
       # wrong town, a business it isn't, or a count the app wouldn't give (scripts/where-test.ts, scripts/where-lines.txt)
       - name: The first box reads any town and any business
         run: npm run test:where
+      # /ask: any line, for a company or for the person typing it. 127 lines with the answers the agencies' own pages give, and what
+      # each must never say (somebody getting married isn't told to form an LLC); then the page as a stranger uses it (scripts/ask-test.ts, ask-page-test.mjs)
+      - name: Any line is answered, or says it can't be
+        run: npm run test:ask
       # the wall of paper on the first screen: a sheet falls as paper does and always lets go, nobody stays hidden behind one,
       # a typed name is in lights on the shop, nothing draws when nothing falls; and "Book a call" saves what was chosen (scripts/yes-test.mjs)
       - name: Behind every form somebody is waiting
@@ -311,6 +315,8 @@ jobs:
         run: npm run test:once
       - name: The free forms are filled in as they type, saved as they look, and stay on their device
         run: npm run test:once-page
+      - name: One line, answered as it's typed, on every screen, and nothing typed leaves it
+        run: npm run test:ask-page
       # the Customers page moves as claude.com/customers does: each beat of a panel's arrival at set times, one panel
       # per push of the wheel, the "Count on Placetta" band arriving when it comes into view, and nothing moving with
       # reduced motion (scripts/count-on-test.mjs; docs/LESSONS.md, 2026-12-07: the hero copied Anthropic's last frame)

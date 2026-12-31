@@ -18067,3 +18067,46 @@ piece that came while a frame was being drawn was gone. The net that weighs the 
 
 **Rule.** Sound is read from a buffer the browser keeps for us (an AnalyserNode holds the last two thirds of a second), each look taking what follows the end of the last one,
 so a late look loses nothing. A listener is tested through the browser's own microphone with the picture running, on people it never heard, and says how many it got.
+
+## 2026-12-30: "Get married in Las Vegas" was told to form an LLC (the free plan, found before anyone typed it to us)
+
+**What happened.** The free plan was meant for whoever opens it, for themselves as much as for a company. Of 25 lines such a person would type, nine were read as nothing and four were
+answered wrongly, with confidence: every line was taken for a shop opening. The permissions were nearly all in the library already. What was missing was knowing which of them a line is about.
+
+**Rule.** A line is read for what is being done before it's answered (src/ask, ACTS), and a line that isn't understood says so. Every line somebody might type gets a row in
+`scripts/ask-test.ts` with what its answer must say and, as important, what it must never say. A row is certain only with an official page's own sentence, read in the last
+90 days; every other row names the office that decides, and no fee. "No" and "you don't need one" are answers.
+
+## 2026-12-30: half a word was answered, and the last answer flashed in the new one's place (/ask, found by filming it)
+
+**What happened.** Typing "Open an AI lab in London" passed through "Open an AI la", which was answered for Los Angeles for a tenth of a second. And for one frame, each new answer
+opened with the last one's words. Neither showed in a screenshot taken when things had settled; both were plain in a film stepped a frame at a time, with what the page said written down for each.
+
+**Rule.** An answer waits for the hand to rest (a tenth of a second), and a town already read stays while it's retyped. What is about to be shown is given its own words, and starts from
+nothing, before it is made visible. A page that moves is checked on a clock that can be stepped, reading its text on every frame.
+
+## 2026-12-30: every line in the suite was right, and three new ones in ten were not (/ask)
+
+**What happened.** The engine passed all 127 lines it was tested on, and that was the number about to be told. Lines nobody had written down, asked before anything was fixed for them, were right 43 times in 69, then about 90 in 101,
+61 in 82, 45 in 65 and 45 in 62. "Open a pet hotel" got a dog license, "register my kid for school" formed a company, "visit North Korea" was answered for South Korea.
+
+**Why.** The suite was written by whoever wrote the engine, so it asked what the engine knew. Each fix made the suite longer and the score on it no less perfect.
+
+**Rule.** The score that is told is the one on lines the engine has never seen, counted before anything is fixed for them. Then they join the suite (`HELD_OUT` in `scripts/ask-test.ts`) and stop being a score. A line about somebody's own
+life that isn't understood goes to a person, never to a business plan; a license is listed only if its name is about the line; and a place that isn't a country ("Europe") is a question, not America.
+
+## 2026-12-30: lights on the far side of the planet shone through it, and the score sat on the logo (/ask)
+
+**What happened.** The beams of permissions behind the Earth were drawn in front of it, faintly: nothing in the drawing knew the planet was in the way. And the score, added to the top row late, covered the logo on phones 320 to 375
+pixels wide, which the founder has asked never to see again.
+
+**Rule.** What stands on the Earth is hidden by the Earth, in the shader that draws it (`src/site/askEarth.ts`). Whatever is added to a row that holds the logo is measured against it at every width: the page's test reads the boxes and fails
+if anything is on the logo or off the edge.
+
+## 2026-12-30: the sounds of the lights were thrown away by the scene they belonged to (/demo, found by looking at a recording)
+
+**What happened.** When the demo's music was replaced, a yes set the notes of thirteen lights to come, each on its beat, and half a second later the next scene began by clearing whatever the last one had left to play. The lights came on
+in silence. No error, nothing on the screen; a spectrogram of the recording had no low note where the last light lands.
+
+**Rule.** A change to what is heard is checked on a recording of the page (its sound captured, drawn, and read against the times things happen), as a change to what is seen is checked on a picture. Ask what clears a list before adding to it.
+

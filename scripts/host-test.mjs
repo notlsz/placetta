@@ -114,7 +114,7 @@ ok(asks("") === "" && asks("placetta-lang") === "" && asks("sb-esquxzcfsylffuijv
 // what changes at once is the app's code, 71 of its 135 files: a file that names another is named anew with it, a picture only when it is
 // itself another (it was counted as every file it had; and what lasts between versions is in files of its own now, vite.config.ts KEPT)
 const SITE = new URL("../site/", import.meta.url), NEEDS = 90;
-const COPIES = readdirSync(SITE, { recursive: true }).map(String).filter((p) => p.endsWith(".html") && !/^(guides|visas)\//.test(p)).filter((p) => { const h = readFileSync(new URL(p, SITE), "utf8"); return /<link rel="canonical" href="https:\/\/www\.placetta\.com/.test(h) && !/<meta name="robots" content="[^"]*noindex/i.test(h); }).length;
+const COPIES = readdirSync(SITE, { recursive: true }).map(String).filter((p) => p.endsWith(".html") && !/^(guides|visas)\//.test(p)).filter((p) => { const h = readFileSync(new URL(p, SITE), "utf8"); return /<link rel="canonical" href="https:\/\/www\.placetta\.com/.test(h) && !/<meta name="robots" content="[^"]*noindex/i.test(h) && !/<meta name="placetta-copy" content="none">/.test(h); }).length;
 const LATER = 379 + COPIES;
 const files = (d) => (existsSync(new URL("../" + d, import.meta.url)) ? readdirSync(new URL("../" + d, import.meta.url), { recursive: true, withFileTypes: true }).filter((x) => x.isFile()).length : 0);
 if (files("site/guides") > 10_000) { const n = files("site") + files("public") + files("opening-orders") + files("demo/site") + LATER, room = LIMIT - 20 - n;
@@ -124,12 +124,12 @@ if (files("site/guides") > 10_000) { const n = files("site") + files("public") +
 /* 6. the demo (demo/README.md) is one page, its code and one pack, read as it arrives: each part of the pack is where the page says it is, nothing is over the host's 25 MB a file, and the
       page runs no script of its own in line, which the site's policy blocks */
 { const D = new URL("../demo/site/", import.meta.url), html = readFileSync(new URL("index.html", D), "utf8"), js = readFileSync(new URL("app.js", D), "utf8"), bin = readFileSync(new URL("demo.bin", D)), at = JSON.parse(/^window\.__PACKS__=(.*);$/m.exec(js)[1]), all = Object.entries(at);
-  const end = all.reduce((m, [, x]) => Math.max(m, x[1] + x[2]), 0), wrong = all.filter(([n, [, a, l, z]]) => { const b = bin.subarray(a, a + l); return z ? b[0] !== 0x1f || b[1] !== 0x8b : n.endsWith(".webp") ? b.toString("latin1", 0, 4) !== "RIFF" : n.endsWith(".mp4") ? b.toString("latin1", 4, 8) !== "ftyp" : true; }).map(([n]) => n);
+  const end = all.reduce((m, [, x]) => Math.max(m, x[1] + x[2]), 0), wrong = all.filter(([n, [, a, l, z]]) => { const b = bin.subarray(a, a + l); return z ? b[0] !== 0x1f || b[1] !== 0x8b : n.endsWith(".webp") ? b.toString("latin1", 0, 4) !== "RIFF" : n.endsWith(".mp4") ? b.toString("latin1", 4, 8) !== "ftyp" : n.endsWith(".mp3") ? b.toString("latin1", 0, 3) !== "ID3" && b[0] !== 0xff : true; }).map(([n]) => n);
   ok(end === bin.length && !wrong.length, `the demo's pack holds its ${all.length} parts where the page looks for them`, wrong.slice(0, 5).join(", ") || `${end} of ${bin.length}`);
   ok(bin.length < 25 * 1024 * 1024, `the demo's pack is ${(bin.length / 1048576).toFixed(1)} MB, under the 25 MB the host takes in one file`);
   ok(!/<script(?![^>]*\bsrc=)[^>]*>\s*\S/i.test(html) && !/<[a-z][^>]*\son[a-z]+\s*=/i.test(html) && /<base href="\/demo\/">/.test(html), "the demo's page runs no inline script and finds its files from /demo as from /demo/");
   const forms = new Set([...js.matchAll(/\/app\/forms\/([\w.-]+\.pdf)/g)].map((m) => m[1])); for (const [n, [, a, l]] of all) if (n === "data/plans.json") for (const m of String(gunzipSync(bin.subarray(a, a + l))).matchAll(/\/app\/forms\/([\w.-]+\.pdf)/g)) forms.add(m[1]);
   const packs = Object.values(JSON.parse(String(gunzipSync(bin.subarray(at["data/plans.json"][1], at["data/plans.json"][1] + at["data/plans.json"][2])))).packs), ours = packs.filter((x) => x.o).length;
-  ok(!ours || (/sheets:"applications"/.test(js) && !/official forms/.test(js)), `the demo's papers are called applications, since some are an agency's online questions (${ours} of ${packs.length})`);
+  ok(!ours || (/own forms and questions/.test(js) && !/official forms/.test(js)), `the demo's papers are called forms and questions, since some are an agency's online questions (${ours} of ${packs.length})`);
   const gone = [...forms].filter((f) => !existsSync(new URL("../public/forms/" + f, import.meta.url))); ok(forms.size > 40 && !gone.length, `the ${forms.size} forms the demo can save are on the site`, gone.join(", ")); }
 console.log(bad ? `${bad} failed` : "all passed"); process.exit(bad ? 1 : 0);

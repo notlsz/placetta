@@ -9,6 +9,7 @@ import { speedSources } from "../../src/forms/speed";
 import { FEES } from "../../src/forms/fees";
 import { VISA_SOURCES } from "../../src/visas/routes";
 import { MAJOR_SOURCES } from "../../src/licenses/major";
+import { HELD_SOURCES } from "../../src/ask/held";
 import { DECLARES, SILENT } from "../../src/forms/esign";
 import { BILLED_LATER } from "../../src/forms/billLater";
 import { lineReadSources } from "../../src/forms/lineReads";
@@ -42,5 +43,7 @@ out.push(...LIFECYCLE_SOURCES);
 // work visa routes and who may advise on them (src/visas/routes.ts)
 out.push(...VISA_SOURCES);
 out.push(...MAJOR_SOURCES);
+// what /ask says for itself, beside the library: a passport, a marriage, a rocket (src/ask/held.ts). It stops saying a fee 90 days after its page was read
+out.push(...HELD_SOURCES);
 for (const s of [...GENERIC_SOURCES, ...STATE_SOURCES]) out.push({ id: `generic:${s.label}:${s.url}`, read: s.url, quote: s.quote });
 console.log(JSON.stringify(out, null, 1));

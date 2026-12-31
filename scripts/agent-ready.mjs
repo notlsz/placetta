@@ -109,7 +109,7 @@ export function run(dist = "dist") {
     // no copy for the guides, nor for the visa destination pages (one per country, 165 and growing): the host takes
     // 20,000 files, and on 2026-12-21 their copies took the build to 20,073, so nothing deployed (docs/LESSONS.md).
     // Their words are in the page itself and their data in /data/visas.json.
-    const copy = !rel.startsWith("/guides/") && !rel.startsWith("/visas/"), mdPath = copy ? rel.replace(/\.html$/, ".md") : null;
+    const copy = !rel.startsWith("/guides/") && !rel.startsWith("/visas/") && !/<meta name="placetta-copy" content="none">/.test(html), mdPath = copy ? rel.replace(/\.html$/, ".md") : null;
     const title = decode((html.match(/<title>([^<]*)<\/title>/) ?? [])[1] ?? "").trim();
     const desc = meta(html, "name", "description");
     const d = dates(html);

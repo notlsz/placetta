@@ -1201,16 +1201,20 @@ const planAt = (from, kind, city, name) => { const q = [kind && "kind=" + kind, 
 /** The app draws the plan of any business in any place, with no account: what the free lists don't cover goes there, with the
     state or the country they left out put in. */
 const planDrawn = line => "/app/?line=" + encodeURIComponent(line.slice(0, 140)).replace(/%20/g, "+");
+/** What isn't a shop opening is answered on a page of its own (/ask, src/ask): a passport, a wedding, a trademark, a rocket. The line stays after the #, where no server reads it. */
+const askAt = line => drFdaAt("/ask") + "#" + encodeURIComponent(line.slice(0, 200)).replace(/%20/g, "+");
+const ASKS = /\b(?:passports?|visas?|marr(?:y|ied|iage)|weddings?(?! (?:shop|venue|dress|planner|photo|cake|store))|(?:a |business )?trip (?:to|in)|travel(?:ing)? to|vacation|drones?(?! (?:store|shop|school|repair|compan|show))|dog(?! (?:groom|bakery|park|walk|day|hotel|treat|food|train|wash|spa|salon|boutique|store|shop|board|sit))|build (?:a|an) (?:deck|pool|fence|adu|shed)|deck in|remodel|renovate my|adu in|solar panels|airbnb|driver'?s licen[cs]e|real id|fishing licen[cs]e|go fishing|hunting licen[cs]e|citizen(?:ship)?|green card|trademarks?|patents?|copyright|rockets?|satellites?|robotaxis?|self-driving|driverless|waymo|nuclear reactor|(?:raise|raising) (?:a|our|\$)|(?:seed|series [a-e]) round|venture fund|h-?1b|nonprofit|c[- ]corp|incorporate|clinical trial|crypto|data cent(?:er|re)|block party|concealed carry|export (?:gpus?|chips))\b|^(?:(?:an? )?(?:llc|corporation) in|become an?|bring (?:an?|my|our)|move to|moving to|hir(?:e|ing) (?:an?|our|my|in|someone|people))\b|\b(?:form|start|register|set up|open) an? (?:llc|corporation)\b|\b(?:offices?|headquarters|hq) (?:in|at)\b|護照|護照|簽證|簽證|結婚|結婚|旅遊|旅遊|無人機(?!店|專賣)|無人機(?!店|專賣)|狗證|狗證|露臺|駕照|駕照|入籍|綠卡|綠卡|商標|商標|專利|專利|火箭|衛星|衛星|無人駕駛|無人駕駛|融資|融資|註冊公司|註冊公司|非營利|非營利|留學|留學|(?:開|設|設|開)辦公室|(?:開|開|設|設)辦公室/i;
 /** One line typed into a box (the hero's, the closing one, the footer's, or a footer's on another page via /?ask=): one that
     names a town or a business opens its plan, and an empty one opens the page that asks for each with a tap. Anything else
-    goes to the team through the steps, as it always has. */
+    opens the page that answers any line, for a company or for themselves (until 2026-12-30 it opened the steps, which ask about a store). */
 function startPlan(v, src, inp){
   track("starter_submit", {source: src, has_market: !!v});
   const sign = src === "hero" || src === "final" ? sgName() : "", classic = () => { openForm(src, v); if (inp) inp.value = ""; }, kindOn = W => (sign ? W.read(sign).kind : "");
   // nothing in the box: the plan's page asks for the rest with a tap, and has the name (and the kind, when the name says it)
   if (!v) { if (!sign) { location.href = planAt(src); return; } whLoad().then(W => { location.href = planAt(src, W && kindOn(W), "", sign); }); return; }
+  if (ASKS.test(v)) { track("plan_ask", {source: src}); location.href = askAt(v); return; }
   whLoad().then(W => { if (!W) { location.href = planDrawn(v); return; } const r = W.read(v), c = whCity(r), k = r.kind || (r.named ? "" : kindOn(W)), kd = k ? mnIdx.kinds.findIndex(x => x[0] === k) : -1, name = sign || r.name;
-    if (!r.place && !k && !r.named) { classic(); return; }
+    if (!r.place && !k && !r.named) { track("plan_ask", {source: src}); location.href = askAt(v); return; }
     // a pair with no ready list, or a town that isn't one of ours
     if (r.other || r.named && !r.kind || (k && r.place && !(c && c[4].includes(kd))) || (r.place && !r.place.wide && !c)) { track("plan_no_list", {source: src, kind: k || "other", city: c ? c[0] : null}); location.href = planDrawn(r.place && !r.place.wide ? r.line : v); return; }
     // the line itself waits in this browser: it can say more than two names do ("CA 90012, 20 seats"), and the pay page and the app read it

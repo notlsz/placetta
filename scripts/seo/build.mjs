@@ -23,6 +23,7 @@ import { priceBody, priceFaq, PRICE_META, PRICE_PATHS, PACKS, packUsd } from "./
 import { FDA, fdaBody, fdaFaq, FDA_META, FDA_PATHS, fdaThanks, REG, REG_META, REG_PATHS } from "./fda.mjs";
 import { DE, deBody, deFaq, DE_META, DE_PATHS, deThanks } from "./delaware.mjs";
 import { PLAN_EARLY, PLAN_META, PLAN_PATHS, planBody } from "./plan-page.mjs";
+import { ASK_META, ASK_PATHS, askBody } from "./ask-page.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
 import { giftBody, giftThanksBody, referBody } from "./rewards-pages.mjs";
 import { startBody } from "./start-page.mjs";
@@ -1729,12 +1730,14 @@ const FDA_HEAD = `\n<link rel="stylesheet" href="/government.css">\n<link rel="s
 const DE_HEAD = `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/fda-renewal.css">\n<link rel="stylesheet" href="/delaware.css">\n<script src="/delaware.js" defer></script>\n`;
 /** A page of its own in one language: the info pages' shell, its own body, and the other two languages a press away.
  *  carry: the language button takes the address's own part along (a plan is in its address). */
-function onePage({ paths, meta, body, headExtra, og, ogx = "png", ld, carry, early = "" }, lang) {
+function onePage({ paths, meta, body, headExtra, og, ogx = "png", ld, carry, early = "", bare = false }, lang) {
   const path = paths[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x).replace(/href="\/zh\//g, 'href="/zh-hant/') : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang];
   const title = conv(meta.title[L]), desc = conv(meta.desc[L]), go = carry ? "to[k]+location.search+location.hash" : "to[k]";
   let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
     + `<main class="gvm">\n<article lang="${htmlLang}" class="gv">\n${conv(body(L, lang))}\n</article>\n` + shellFoot;
+  // a page of its own (/ask): the shared head, and no menu, no footer and none of their files
+  if (bare) html = html.slice(0, html.indexOf("<body>")).replace(/\n<link rel="stylesheet" href="\/?(?:legal|nav)\.css[^>]*>/g, "").replace(/\n<script src="\/?nav\.js[^>]*><\/script>/g, "") + `<body class="${bare}">\n${(lang === "hant" ? toHant : x => x)(body(L, lang)).replace(/(lang="zh-Hans"[^>]*>)簡/, "$1简")}\n</body>\n</html>\n`;
   html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
     .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")${early && ";" + early}}catch(e){}</script>\n</head>`)
     .replace("</body>", `<script>(function(){var to=${JSON.stringify(paths)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=${go}}},true)})})()</script>\n</body>`)
@@ -1760,6 +1763,11 @@ const PLAN_INDEX = JSON.parse(readFileSync("site/guides/plan/index.json", "utf8"
 for (const lang of ["en", "zh", "hant"]) onePage({ paths: PLAN_PATHS, meta: PLAN_META, og: "og-plan", ogx: "jpg", carry: true, early: PLAN_EARLY, headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/plan.css">\n<link rel="preload" as="fetch" href="/guides/plan/index${lang === "hant" ? ".hant" : ""}.json" crossorigin="anonymous">\n<script src="/plan.js" defer></script>\n`,
   body: (l, of) => planBody(l, { leads: LEADS, kinds: PLAN_INDEX.kinds, cities: PLAN_INDEX.cities, papers: PAPERS, hant: of === "hant" }),
   ld: ({ path, htmlLang }) => [{ "@context": "https://schema.org", "@type": "WebApplication", "@id": ORIGIN + path + "#app", name: "Placetta plan", applicationCategory: "BusinessApplication", operatingSystem: "Any", inLanguage: htmlLang, isAccessibleForFree: true, url: ORIGIN + path, offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, provider: { "@id": ORG_ID } }] }, lang);
+/* ------------------------------------------------------------ any line, for a company or for yourself (scripts/seo/ask-page.mjs, src/site/ask.ts) */
+{ const at = "site/guides/plan/forms/", fill = [...readdirSync(at).map(f => f.replace(/\.json$/, "")).filter(f => f !== "index" && f !== "sites"), ...Object.keys(JSON.parse(readFileSync(at + "sites.json", "utf8")))].sort(), permissions = readFileSync("site/data/ask/earth.bin").readUInt32LE(0) / 4, mark = shellHead.match(/<span class="wm">[\s\S]*?<\/span>/)[0];
+  for (const lang of ["en", "zh", "hant"]) onePage({ paths: ASK_PATHS, meta: ASK_META, og: "og-ask", ogx: "jpg", bare: "ak-b", headExtra: `\n<style>${readFileSync("scripts/seo/ask.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n+/g, "\n").trim()}</style>\n<meta name="theme-color" content="#04060b">\n<meta name="placetta-copy" content="none">\n<script src="/ask.js" defer></script>\n`,
+    body: l => askBody(l, { leads: LEADS, fill, permissions, mark, lang, legal: ["privacy", "terms", "trust"].map(k => [`/${k}.html`, LEGAL_UI[l]?.[k] ?? { privacy: "Privacy Policy", terms: "Terms of Service", trust: "Trust and security" }[k]]) }),
+    ld: ({ path, htmlLang }) => [{ "@context": "https://schema.org", "@type": "WebApplication", "@id": ORIGIN + path + "#app", name: "Placetta", applicationCategory: "BusinessApplication", operatingSystem: "Any", inLanguage: htmlLang, isAccessibleForFree: true, url: ORIGIN + path, offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, provider: { "@id": ORG_ID } }] }, lang); }
 { const p = paperFiles(); put("site/paper.js", p.js); put("site/paper.css", p.css); }
 /* one buyer's page after paying, never for search */
 const thanksPage = o => { infoPage({ type: "WebPage", wide: true, ...o }); put(o.file, out.get(o.file).replace('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">', '<meta name="robots" content="noindex">')); };
@@ -1866,7 +1874,7 @@ for (const lang of ["en", "zh", "hant"]) {
 }
 const MONEY_PATHS = [...Object.values(PRICE_PATHS), ...MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant])];
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(ONTO_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), ...Object.values(SOMEDAY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...Object.values(ASK_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(ONTO_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), ...Object.values(SOMEDAY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
