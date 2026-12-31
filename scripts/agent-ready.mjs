@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* The website for AI agents and feed readers, made from the built site (runs after vite build; `npm run build` does it).
    - A Markdown copy of every public page next to it: /index.md, /zh.md, /help/<section>/<article>/index.md, and so on.
-     Each page names its copy with <link rel="alternate" type="text/markdown">, and llms.txt says the rule. The guides
+     Each page names its copy with <link rel="alternate" type="text/markdown">, and llms.txt says the rule. A page in
+     Traditional Chinese names its Simplified twin's. The guides
      get none: the host takes 20,000 files and they are 16,000 pages, so Cloudflare Pages dropped their copies while
      every guide still named one, 16,000 links that answered 404 (docs/LESSONS.md, 2026-12-18). Their full text is in
      llms-full.txt and their data in guides/data.json.
@@ -109,11 +110,14 @@ export function run(dist = "dist") {
     // no copy for the guides, nor for the visa destination pages (one per country, 165 and growing): the host takes
     // 20,000 files, and on 2026-12-21 their copies took the build to 20,073, so nothing deployed (docs/LESSONS.md).
     // Their words are in the page itself and their data in /data/visas.json.
-    const copy = !rel.startsWith("/guides/") && !rel.startsWith("/visas/") && !/<meta name="placetta-copy" content="none">/.test(html), mdPath = copy ? rel.replace(/\.html$/, ".md") : null;
+    const copy = !rel.startsWith("/guides/") && !rel.startsWith("/visas/") && !/<meta name="placetta-copy" content="none">/.test(html);
+    // a page in Traditional Chinese says what its Simplified twin says, word for word in other characters: it names the twin's copy, and one
+    // file serves both (14 of them, on a host with 83 places left where a new version needs 90; docs/LESSONS.md, 2026-12-31)
+    const twin = /^\/zh-hant(\.html$|\/)/.test(rel) ? rel.replace("/zh-hant", "/zh") : null, shared = copy && !!twin && existsSync(join(dist, twin)), mdPath = copy ? (shared ? twin : rel).replace(/\.html$/, ".md") : null;
     const title = decode((html.match(/<title>([^<]*)<\/title>/) ?? [])[1] ?? "").trim();
     const desc = meta(html, "name", "description");
     const d = dates(html);
-    if (copy) {
+    if (copy && !shared) {
       const head = [`# ${title}`, "", `Source: ${canonical}`, ...(d.modified ? [`Last changed: ${d.modified.slice(0, 10)}`] : []), ...(desc ? ["", `> ${desc}`] : []), ""].join("\n");
       writeFileSync(join(dist, mdPath), head + "\n" + toMarkdown(html)); mds++;
     }

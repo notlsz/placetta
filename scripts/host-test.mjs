@@ -110,11 +110,11 @@ ok(asks("") === "" && asks("placetta-lang") === "" && asks("sb-esquxzcfsylffuijv
       the last version's files don't fit and a push breaks the app for whoever has it open. What a build holds is what is in
       site/ once the guides are built, public/, the opening orders, the demo, and what its later steps add: the PDF reader's files, the
       app's code, the pull list and the travel page (379 on 2026-12-27, `npm run build` less the rest), and a Markdown copy of
-      each page a search engine may list, counted here so that a new page brings its own (scripts/agent-ready.mjs). */
+      each page a search engine may list, counted here so that a new page brings its own (scripts/agent-ready.mjs; a page in Traditional Chinese shares its Simplified twin's). */
 // what changes at once is the app's code, 71 of its 135 files: a file that names another is named anew with it, a picture only when it is
 // itself another (it was counted as every file it had; and what lasts between versions is in files of its own now, vite.config.ts KEPT)
 const SITE = new URL("../site/", import.meta.url), NEEDS = 90;
-const COPIES = readdirSync(SITE, { recursive: true }).map(String).filter((p) => p.endsWith(".html") && !/^(guides|visas)\//.test(p)).filter((p) => { const h = readFileSync(new URL(p, SITE), "utf8"); return /<link rel="canonical" href="https:\/\/www\.placetta\.com/.test(h) && !/<meta name="robots" content="[^"]*noindex/i.test(h) && !/<meta name="placetta-copy" content="none">/.test(h); }).length;
+const COPIES = readdirSync(SITE, { recursive: true }).map(String).filter((p) => p.endsWith(".html") && !/^(guides|visas)\//.test(p)).filter((p) => { const h = readFileSync(new URL(p, SITE), "utf8"); return /<link rel="canonical" href="https:\/\/www\.placetta\.com/.test(h) && !/<meta name="robots" content="[^"]*noindex/i.test(h) && !/<meta name="placetta-copy" content="none">/.test(h) && !(/^zh-hant(\.html$|\/)/.test(p) && existsSync(new URL(p.replace("zh-hant", "zh"), SITE))); }).length;
 const LATER = 379 + COPIES;
 const files = (d) => (existsSync(new URL("../" + d, import.meta.url)) ? readdirSync(new URL("../" + d, import.meta.url), { recursive: true, withFileTypes: true }).filter((x) => x.isFile()).length : 0);
 if (files("site/guides") > 10_000) { const n = files("site") + files("public") + files("opening-orders") + files("demo/site") + LATER, room = LIMIT - 20 - n;

@@ -1085,7 +1085,7 @@ group("a page about one filing offers that filing, at the published price", () =
 
 group("the build stays under the host's 20,000 files", () => {
   const files = (d) => readdirSync(d, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).length;
-  const n = files("site"), beside = files("public") + files("opening-orders") + files("pull-list") + files("demo/site"), all = n + beside + 450;
+  const n = files("site"), beside = files("public") + files("opening-orders") + files("pull-list") + files("demo/site"), all = n + beside + 383;   // counted: a build was 19,886 files on 2026-12-31, 19,209 of them from site/ and 294 from the folders beside it. It said 450, with the pull list's 72 counted twice. The tighter line, room for the version a push replaces, is npm run test:host's
   check(`site/ holds ${n} files and the folders beside it ${beside}; with what the build makes about ${all} of 20,000`, all <= 19950, String(all));
 });
 
