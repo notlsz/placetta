@@ -26,8 +26,8 @@ each number is in `docs/PRICING-RESEARCH.md`; how the team quotes it is in `docs
 | Plan preview | Free | Never |
 | Government, agency and notary fees | At cost, never marked up | Paid by the business to the agency, or passed through at cost |
 
-The pay page (/start) starts on Monthly since 2026-12-24: a stranger's first payment is $179, one month's, and Yearly stands
-beside it with the $360 a year it saves. Nothing in the list changed. Before, Yearly was chosen for them and the first
+The pay page (/start) starts on Monthly since 2026-12-24: a stranger's first payment is $149, one month's, and Yearly stands
+beside it with the $298 a year it saves. Nothing in the list changed. Before, Yearly was chosen for them and the first
 number a stranger met was $1,788. One constant sets it (`FIRST` in scripts/seo/start-page.mjs); a link can still choose
 (`?billing=year`). To judge it: payments per visit to /start, and how many monthly stores take Yearly later.
 
@@ -90,10 +90,10 @@ locations at the list price, and it says so.
 
 | Package | Locations | Price | Billed |
 | --- | --- | --- | --- |
-| Pilot | 10 | $1,790 a month | Month to month, stop any month |
-| Rollout | 100 | $178,800 a year | Yearly |
-| Portfolio | 500 | $894,000 a year | Yearly |
-| National | 1,000 | $1,788,000 a year | Yearly |
+| Pilot | 10 | $1,490 a month | Month to month, stop any month |
+| Rollout | 100 | $149,000 a year | Yearly |
+| Portfolio | 500 | $745,000 a year | Yearly |
+| National | 1,000 | $1,490,000 a year | Yearly |
 
 - **A location** is one address: a store, an office or a warehouse. From 10, every new license is included (the 10+ rule above), liquor licenses, plan reviews and import permits too.
 - **From 100 locations, at the same price:** a named person, a report every week, invoices on the buyer's purchase order with 30 days to pay, their contract or ours, and their vendor forms,
