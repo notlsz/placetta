@@ -306,27 +306,14 @@ html[lang^="zh"] .gv .fo h3{font-size:22px;font-weight:500;letter-spacing:0;line
 }
 
 /* the center's own part: a slider, and the sign over every team's door */
-.ct{border-radius:28px;background:var(--desk);padding:40px 20px 32px;overflow:hidden}
-@media (min-width:640px){.ct{padding:56px 40px 44px}}
-@media (min-width:1024px){.ct{padding:72px 64px 56px;border-radius:36px}}
-.ct-in{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
-@media (min-width:1024px){.ct-in{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px;align-items:center}}
-.gv .ct-p{margin-top:16px;max-width:30em;font-size:17px;line-height:27px;color:var(--fg2)}
-.ct .gv-ctas{margin-top:26px}
-.ct label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;font-size:16px;line-height:22px;color:var(--fg)}
-.ct output{font-family:var(--serif);font-size:44px;line-height:1;font-variant-numeric:lining-nums tabular-nums}
-/* fourteen signs at most, then how many more: the box keeps the room fourteen need */
-.ct-teams{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;min-height:232px;margin-top:20px}
-.gv .ct-teams b{display:block;max-width:100%;box-sizing:border-box;padding:7px 14px 8px;border-radius:5px;background:#14264B;box-shadow:inset 0 0 0 1px #B58A3C;font-family:var(--serif);font-size:16px;font-weight:500;line-height:21px;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:ct-in .28s cubic-bezier(.2,.7,.2,1) both}
-.gv .ct-teams b.off{display:none}
-.ct-teams span{align-self:center;padding:0 6px;font-size:16px;line-height:36px;color:var(--fg2)}
-.ct-teams span:empty{display:none}
-@keyframes ct-in{from{opacity:0;transform:translateY(5px)}}
-@media (prefers-reduced-motion:reduce){.gv .ct-teams b{animation:none}}
-.gv .ct-say{margin-top:12px;font-size:17px;line-height:26px;color:var(--fg)}
-
-.ct-fo{margin-top:56px}
-@media (min-width:1024px){.ct-fo{margin-top:72px}}
+/* a center's teams, a lit shop each (2026-12-30): the ground, the shops and the slider are price.css's */
+.dd-tx,.dd-n{position:relative;z-index:1}.dd .gv-eye{margin-bottom:12px;color:rgba(255,255,255,.74)}
+.gv .dd h2{color:#FFFFFF;font-size:clamp(40px,4.3vw,64px);line-height:1.04}.gv .dd h2 span{display:block}.gv .dd h2 .m{color:rgba(255,255,255,.64)}.dd h2 b{font-weight:inherit;font-variant-numeric:lining-nums tabular-nums}
+.gv .dd .ct-p{margin-top:18px;max-width:27em;font-size:17px;line-height:27px;color:rgba(255,255,255,.78)}.gv .dd .ct-p a{color:#FFFFFF;text-decoration:underline;text-underline-offset:3px}
+.dd-n label span{display:block;font-size:16px;line-height:22px;color:rgba(255,255,255,.78)}.gv .dd .ct-say{margin-top:6px;font-size:17px;line-height:26px;color:#FFFFFF}.dd .gv-ctas{margin-top:22px}
+@media (min-width:960px){.dd .pr-in{grid-template-columns:minmax(0,480px);min-height:720px}}
+.ct-fo{padding-top:56px}
+@media (min-width:1024px){.ct-fo{padding-top:80px}}
 
 /* an assignment to hand out: a sheet of paper and a button that copies it */
 .as{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}

@@ -881,7 +881,7 @@ const faqLd = (path, qs) => ({ "@context": "https://schema.org", "@type": "FAQPa
 /* Universities, and their entrepreneurship centers (scripts/seo/universities.mjs) */
 infoPage({
   file: "site/universities.html", path: "/universities.html", title: UNI_META.title, titleZh: UNI_META.titleZh, type: "WebPage", desc: UNI_META.desc,
-  en: uniBody("en", cov), zh: uniBody("zh", cov), wide: true, image: ORIGIN + "/media/og-universities.jpg", headExtra: placeHead("campus-coffee") + `<script src="/universities.js" defer></script>\n`, extraLd: [faqLd("/universities.html", uniFaq("en", cov))],
+  en: uniBody("en", cov), zh: uniBody("zh", cov), wide: true, image: ORIGIN + "/media/og-universities.jpg", headExtra: placeHead("campus-coffee") + `<link rel="stylesheet" href="/price.css">\n<script src="/city.js" defer></script>\n<script src="/universities.js" defer></script>\n`, extraLd: [faqLd("/universities.html", uniFaq("en", cov))],
 });
 /* Nonprofits (scripts/seo/nonprofits.mjs); the states' filings are npm run site:nonprofits */
 const NP_CA = JSON.parse(readFileSync("site/data/nonprofits.json", "utf8")).states.CA;

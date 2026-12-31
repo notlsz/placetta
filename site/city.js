@@ -1,7 +1,7 @@
 /* A city of lit stores, as many as somebody says (/pricing, 2026-12-30): one store, ten, five thousand, standing on one grid of streets and seen from further away the more there
    are. Every store drawn is one they asked for: the count on the page and the count in the picture are the same. The sixteen shops are ours (scripts/art/shops/city.cjs), drawn once
    at night on nothing; the name on every board is the visitor's own, and it stays on their machine.
-     plCity(canvas, { n, name, mid: [x, y], box: [w, h], max }) → { set(n, now), sign(name), size(), n }
+     plCity(canvas, { n, name, mid: [x, y], box: [w, h], max }) → { set(n, now), sign(name), names([a name each]), size(), n }
        mid: the middle of the room the stores may take, box: how much of the canvas that is; max: dots a unit at most
      plDial(root, { n, change(n, by) }) → { set(n, by), run(city), stop(), n }
        the count beside it: a number to type ([data-count]), a slider that goes up by times ([data-range]) and marks to press ([data-to])
@@ -27,16 +27,16 @@
     const reach = new Float32Array(MOST * 4); let l = 0, r2 = 0, t = 0, b = 0; out.forEach((p, i) => { l = Math.min(l, p[0]); r2 = Math.max(r2, p[0]); t = Math.min(t, p[1]); b = Math.max(b, p[1]); reach.set([l, r2, t, b], i * 4); }); const made = { at: out, deep, reach }; plots.set(key, made); return made; };
 
   window.plCity = (cv, o = {}) => {
-    const g = cv.getContext("2d"); let w = 0, h = 0, dpr = 1, n = o.n || 1, at = n, k = 0, ox = 0, oy = 0, name = o.name || "", raf = 0, last = 0, shown = 0;
+    const g = cv.getContext("2d"); let w = 0, h = 0, dpr = 1, n = o.n || 1, at = n, k = 0, ox = 0, oy = 0, name = o.name || "", each = null, raf = 0, last = 0, shown = 0;
     const mid = () => (typeof o.mid === "function" ? o.mid() : o.mid) || [.5, .5], box = () => (typeof o.box === "function" ? o.box() : o.box) || [.9, .8];
     /** Where the camera is for so many: over the middle of them, and as near as their edges allow. A store is 11.6 across and 8.6 tall. */
     const view = q => { const [bw, bh] = box(), A = w * bw, B = h * bh, P = plot(clamp(A / B, .4, 3)), i = clamp(q, 1, MOST) - 1, lo = Math.floor(i), f = i - lo, hi = Math.min(MOST - 1, lo + 1), e = j => P.reach[lo * 4 + j] * (1 - f) + P.reach[hi * 4 + j] * f, [l, r, t, b] = [e(0) + X0, e(1) - X0, e(2) - Y1, e(3) + H / K - Y1], z = Math.min(A / (r - l), B / (b - t), o.max || 46); return [z, (l + r) / 2, (t + b) / 2]; };
     /** The name on a board: its three corners say how the board leans, and the letters lean with it. */
-    const text = (kind, x, y, z) => { const b = BOARD[kind], bw = Math.hypot(b[2] - b[0], b[3] - b[1]) * z, bh = Math.abs(b[5] - b[1]) * z; if (bh < 5 || !name) return; const T = 100, L = T * bw / bh; g.save(); g.setTransform(dpr * (b[2] - b[0]) * z / L, dpr * (b[3] - b[1]) * z / L, 0, dpr * (b[5] - b[1]) * z / T, dpr * (x + b[0] * z), dpr * (y + b[1] * z)); let s = 66; const font = v => { g.font = `600 ${v}px Newsreader,"Noto Serif SC",Georgia,serif`; }; font(s); const need = g.measureText(name).width; if (need > L * .88) font(s = Math.max(12, s * L * .88 / need)); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#FFF3D6"; g.fillText(name, L / 2, T * .54); g.restore(); };
+    const text = (kind, x, y, z, name) => { const b = BOARD[kind], bw = Math.hypot(b[2] - b[0], b[3] - b[1]) * z, bh = Math.abs(b[5] - b[1]) * z; if (bh < 5 || !name) return; const T = 100, L = T * bw / bh; g.save(); g.setTransform(dpr * (b[2] - b[0]) * z / L, dpr * (b[3] - b[1]) * z / L, 0, dpr * (b[5] - b[1]) * z / T, dpr * (x + b[0] * z), dpr * (y + b[1] * z)); let s = 66; const font = v => { g.font = `600 ${v}px Newsreader,"Noto Serif SC",Georgia,serif`; }; font(s); const need = g.measureText(name).width; if (need > L * .88) font(s = Math.max(12, s * L * .88 / need)); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#FFF3D6"; g.fillText(name, L / 2, T * .54); g.restore(); };
     const draw = () => {
       if (!sheets || !w) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingQuality = "high";
       const [bw, bh] = box(), P = plot(clamp(w * bw / (h * bh), .4, 3)), [mx, my] = mid(), cx = w * mx - ox * k, cy = h * my - oy * k, lod = clamp(Math.floor(Math.log2(K / (k * dpr)) + .15), 0, 4), sh = sheets[lod], f = 1 / (1 << lod), dw = W / K * k, dh = H / K * k, far = clamp((11 - k) / 8, 0, 1), dim = 1 - .62 * far;
-      for (const i of P.deep) { if (i >= at) continue; const p = P.at[i], up = clamp(at - i, 0, 1), x = cx + (p[0] + X0) * k, y = cy + (p[1] - Y1) * k + (1 - up) * 5 * k, kind = p[2]; if (x > w || y > h || x + dw < 0 || y + dh < 0) continue; g.globalAlpha = up * dim; const big = closer && NEAR.indexOf(kind); if (k * dpr > 52 && big >= 0 && closer) g.drawImage(closer, (big % 2) * closer.width / 2, Math.floor(big / 2) * closer.height / 2, closer.width / 2, closer.height / 2, x, y, dw, dh); else g.drawImage(sh, (kind % COLS) * W * f, Math.floor(kind / COLS) * H * f, W * f, H * f, x, y, dw, dh); if (up === 1) text(kind, x, y, k); }
+      for (const i of P.deep) { if (i >= at) continue; const p = P.at[i], up = clamp(at - i, 0, 1), x = cx + (p[0] + X0) * k, y = cy + (p[1] - Y1) * k + (1 - up) * 5 * k, kind = p[2]; if (x > w || y > h || x + dw < 0 || y + dh < 0) continue; g.globalAlpha = up * dim; const big = closer && NEAR.indexOf(kind); if (k * dpr > 52 && big >= 0 && closer) g.drawImage(closer, (big % 2) * closer.width / 2, Math.floor(big / 2) * closer.height / 2, closer.width / 2, closer.height / 2, x, y, dw, dh); else g.drawImage(sh, (kind % COLS) * W * f, Math.floor(kind / COLS) * H * f, W * f, H * f, x, y, dw, dh); if (up === 1) text(kind, x, y, k, each ? each[i] : name); }
       // from far away a store is its lights
       if (far > 0) { const r = Math.max(6.5, 7.2 * k), wide = 74 * k; g.globalCompositeOperation = "lighter"; g.globalAlpha = .085 * far; for (let i = 0; i < at - 1; i += 13) { const p = P.at[i]; g.drawImage(lamp(1), cx + p[0] * k - wide / 2, cy + p[1] * k - wide / 2, wide, wide); } for (let c = 0; c < 4; c++) { const L = lamp(c); g.globalAlpha = far * [1, .95, .8, .7][c]; for (let i = 0; i < at - 1; i++) { if (LIT[P.at[i][2]] !== c) continue; const p = P.at[i], z = r * (.5 + .9 * hash(i * 3)); g.drawImage(L, cx + (p[0] + .7) * k - z / 2, cy + (p[1] - .7) * k - z / 2, z, z); } } g.globalCompositeOperation = "source-over"; } g.globalAlpha = 1; shown++; if (k * dpr > 52 && n < 9) come();
     };
@@ -45,8 +45,8 @@
     const go = () => { if (!raf && sheets) raf = requestAnimationFrame(step); };
     const me = { get n() { return n; }, get drawn() { return shown; }, get ready() { return !!sheets && w > 0; },
       size() { const b = cv.getBoundingClientRect(); if (!b.width) return; w = b.width; h = b.height; dpr = clamp(devicePixelRatio || 1, 1, 2); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); stand(); draw(); },
-      set(v, now) { n = clamp(Math.round(v) || 1, 1, 5000); if (now || calm()) { at = n; stand(); draw(); } else go(); }, sign(s) { name = String(s || "").slice(0, 24); if (!raf) draw(); } };
-    all.add(() => { if (!raf) draw(); }); load().then(() => { me.size(); cv.classList.add("on"); }).catch(() => { /* the page says it in words */ });
+      set(v, now) { n = clamp(Math.round(v) || 1, 1, 5000); if (now || calm()) { at = n; stand(); draw(); } else go(); }, sign(s) { name = String(s || "").slice(0, 24); if (!raf) draw(); }, names(a) { each = a.map(s => String(s || "").slice(0, 24)); if (!raf) draw(); } };
+    all.add(() => { if (!raf) draw(); }); load().then(() => { me.size(); if (at !== n) go(); cv.classList.add("on"); }).catch(() => { /* the page says it in words */ });
     new ResizeObserver(() => me.size()).observe(cv); if (document.fonts) document.fonts.load('600 30px Newsreader').then(() => { if (!raf) draw(); }).catch(() => {});
     return me;
   };
