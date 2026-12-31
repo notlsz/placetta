@@ -196,7 +196,7 @@ html[lang^="zh"] .gv h2{font-size:clamp(28px,3vw,40px)}
 /* FAQ */
 .gv-faq-g+.gv-faq-g{margin-top:40px}
 .gv .gv-faq-g h3{font-size:14px;font-weight:500;line-height:20px;color:var(--fg3);margin-bottom:8px}
-.gv-faq-g details{border-bottom:1px solid var(--rule)}
+.gv-faq-g details{border:0}
 .gv-faq-g summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;font-size:18px;font-weight:500;line-height:26px;color:var(--fg);cursor:pointer;list-style:none}
 .gv-faq-g summary::-webkit-details-marker{display:none}
 .gv-faq-g summary::after{content:"+";flex:none;width:20px;text-align:center;font-size:22px;font-weight:300;line-height:26px;color:var(--fg3)}

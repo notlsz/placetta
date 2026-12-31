@@ -19,6 +19,7 @@ import { BAIDU_META, GA4_ID, CLARITY_ID, BAIDU_TONGJI_ID, YANDEX_METRICA_ID, AHR
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch, toHant } from "../hant.mjs";
 import { MONEY, TM } from "./money.mjs";
+import { priceBody, priceFaq, PRICE_META, PRICE_PATHS } from "./pricing.mjs";
 import { FDA, fdaBody, fdaFaq, FDA_META, FDA_PATHS, fdaThanks, REG, REG_META, REG_PATHS } from "./fda.mjs";
 import { DE, deBody, deFaq, DE_META, DE_PATHS, deThanks } from "./delaware.mjs";
 import { PLAN_EARLY, PLAN_META, PLAN_PATHS, planBody } from "./plan-page.mjs";
@@ -702,6 +703,8 @@ infoPage({
 const PT_WITH = [["Anthropic", "brands/anthropic-word.png", 484, 54, 17], ["NVIDIA", "brands/nvidia-word.png", 865, 160, 26], ["Google", "brands/google-word.svg", 272, 92, 28],
   ["Microsoft", "brands/microsoft.svg", 338, 72, 26], ["Amazon", "brands/amazon-word.svg", 603, 182, 27], ["TikTok", "brands/tiktok-word.svg", 1000, 291, 27],
   ["Intuit", "brands/intuit-word.svg", 24, 5, 21], ["Tor Labs", "ink/tor-labs.svg", 213, 40, 26]];
+// one row for this page and /pricing
+const PT_ROW = `<ul>${PT_WITH.map(([n, f, w, h, ht]) => `<li><img src="/logos/${f}" alt="${n}" width="${w}" height="${h}" style="height:${ht}px" decoding="async" draggable="false"></li>`).join("")}</ul>`;
 const ptMoney = (n, zh) => zh ? `${n.toLocaleString("en-US", { maximumFractionDigits: 0 })} 美元` : "$" + n.toLocaleString("en-US", { maximumFractionDigits: 0 });
 const ptBody = l => {
   const zh = l === "zh", id = s => `${s}-${zh ? "zh" : "en"}`;
@@ -790,7 +793,7 @@ const ptBody = l => {
 <p class="pt-ctas"><a class="gv-btn" href="#${id("partner")}">${t.cta}</a><a class="gv-link" href="/app/partner">${t.login}${chev}</a></p>
 <p class="pt-gate">${t.gate}</p>
 </div>
-<div class="pt-with"><p>${t.withL}</p><ul>${PT_WITH.map(([n, f, w, h, ht]) => `<li><img src="/logos/${f}" alt="${n}" width="${w}" height="${h}" style="height:${ht}px" decoding="async" draggable="false"></li>`).join("")}</ul></div>
+<div class="pt-with"><p>${t.withL}</p>${PT_ROW}</div>
 <figure class="pt-stage" role="img" aria-label="${esc(t.fig.alt)}">
 <picture><source type="image/avif" srcset="/media/customers-street.avif"><img src="/media/customers-street.jpg" alt="" width="2000" height="833" fetchpriority="high" decoding="async"></picture>
 <div class="pt-card" aria-hidden="true"><p class="pt-k">${t.fig.k}</p><p class="pt-m">${t.fig.m}</p><p class="pt-tot">${t.fig.tot}</p><ul class="pt-rows">${t.fig.rows.map(([n, d, v]) => `<li><span class="pt-n">${n}<small>${d}</small></span><b>${v}</b></li>`).join("")}</ul></div>
@@ -1720,6 +1723,13 @@ function moneyPage(m, lang) {
   put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), m.zh) : lang === "zh" ? zhShell(html) : html);
 }
 for (const m of MONEY) for (const lang of ["en", "zh", "hant"]) if (!(lang === "en" && m.enExists)) moneyPage(m, lang);
+/* /pricing has a page of its own (scripts/seo/pricing.mjs, 2026-12-30): one price list for a store or a Fortune 500, the city of as many stores as they say, and the proposal */
+for (const lang of ["en", "zh", "hant"]) onePage({ paths: PRICE_PATHS, meta: PRICE_META, og: "og-pricing", ogx: "jpg", carry: true, body: l => priceBody(l, { logos: PT_ROW }),
+  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/price.css">\n<script src="/city.js" defer></script>\n<script src="/price.js" defer></script>\n`,
+  ld: ({ path, htmlLang, L, conv }) => { const offer = (name, price, unit) => ({ "@type": "Offer", name, price, priceCurrency: "USD", ...(unit ? { priceSpecification: { "@type": "UnitPriceSpecification", price, priceCurrency: "USD", unitText: unit } } : {}), seller: { "@id": ORG_ID } }); return [
+    { "@context": "https://schema.org", "@type": "Service", "@id": ORIGIN + path + "#service", name: "US licenses, permits and trademarks", serviceType: "Business licenses, permits and registrations", provider: { "@id": ORG_ID }, areaServed: "US", availableLanguage: ["English", "Chinese"], url: ORIGIN + path,
+      offers: [offer("Store plan, billed yearly", 149, "store a month"), offer("Store plan, month to month", 179, "store a month"), offer("New license, permit or registration", 149, "license"), offer("Complex license", 999, "license"), offer("Renewal outside the plan", 99, "renewal"), offer("US trademark, one class, all in", TM.class, "class"), offer("US trademark and DBA", TM.dba)] },
+    { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", inLanguage: htmlLang, mainEntity: priceFaq(L).map(([q, a]) => ({ "@type": "Question", name: conv(q), acceptedAnswer: { "@type": "Answer", text: conv(a.replace(/<[^>]+>/g, "")) } })) }]; } }, lang);
 /* ------------------------------------------------------------ what is sold on a page of its own, one page a language:
    the FDA renewal and registration (scripts/seo/fda.mjs), Delaware's report (scripts/seo/delaware.mjs). Prices and dates
    are src/services/sell.ts's, held to it by test:renewal and test:delaware */
@@ -1862,7 +1872,7 @@ for (const lang of ["en", "zh", "hant"]) {
     put(`site${at}.html`, block(html.replace(/<title>[^<]*<\/title>/, `<title>${esc(G.title)}</title>`).replace('id="someday" data-sd-page', `id="someday" data-sd-page data-at="${id}"`), "head", card, "</title>"));
   }
 }
-const MONEY_PATHS = MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant]);
+const MONEY_PATHS = [...Object.values(PRICE_PATHS), ...MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant])];
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
 const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(ONTO_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), ...Object.values(SOMEDAY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every

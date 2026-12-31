@@ -1,0 +1,88 @@
+/* /pricing (scripts/seo/pricing.mjs, site/price.js, 2026-12-30): a city of lit stores, as many as the visitor says; the proposal it makes; and one price list. */
+.pr-hero{position:relative;overflow:hidden;background:#0C0B0A;color:#fff}
+.pr-in{display:grid;gap:18px;align-content:center;padding-block:32px 44px}
+.gv .pr-hero h1{color:#fff;font-size:clamp(38px,3.75vw,58px)}.gv .pr-hero h1 .m{display:block;color:rgba(255,255,255,.64)}
+.pr-stage{position:relative;height:min(72vw,320px);margin-inline:-16px}
+.pr-stage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s}.pr-stage canvas.on{opacity:1}
+.pr-set{display:grid;gap:0;min-width:0}
+.pr-who{display:flex;align-items:center;gap:14px;font-size:16px;line-height:1.4;color:rgba(255,255,255,.74)}.pr-who span{flex:none}
+.pr-who input{flex:1;min-width:0;max-width:260px;height:48px;padding:0 16px;border:0;border-radius:12px;background:rgba(255,255,255,.13);color:#fff;font:500 17px/1.2 var(--sans);outline:0;transition:background-color .2s}
+.pr-who input::placeholder{color:rgba(255,255,255,.6);opacity:1}.pr-who input:focus{background:rgba(255,255,255,.2);box-shadow:0 0 0 2px #fff}
+.pr-n{display:flex;align-items:baseline;gap:12px;margin-top:20px!important;font:400 20px/1.2 var(--sans);color:rgba(255,255,255,.74)}
+.pr-n input{width:calc(var(--c,3) * .56em + .1em);max-width:4.1em;padding:0;border:0;border-bottom:2px solid rgba(255,255,255,.34);border-radius:0;background:none;color:#fff;font:300 clamp(56px,6vw,84px)/1 var(--serif);letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums;outline:0}
+.pr-n input:focus{border-color:#fff}
+.pr-r{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:10px 0 0;background:none;cursor:grab;touch-action:pan-y}.pr-r:active{cursor:grabbing}
+.pr-r::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(#fff,#fff) left/var(--p,54%) 100% no-repeat,rgba(255,255,255,.24)}
+.pr-r::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.24)}.pr-r::-moz-range-progress{height:6px;border-radius:3px;background:#fff}
+.pr-r::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.pr-r::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.pr-r:focus-visible{outline:0}.pr-r:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px #0C0B0A,0 0 0 7px #fff}.pr-r:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #0C0B0A,0 0 0 7px #fff}
+.pr-k{position:relative;height:44px;margin:0 15px!important}
+.pr-k button{position:absolute;top:0;left:var(--at);display:grid;place-items:center;min-width:44px;height:44px;margin:0;padding:0 6px;border:0;background:none;color:rgba(255,255,255,.66);font:500 14px/1 var(--sans);font-variant-numeric:tabular-nums;transform:translateX(-50%);cursor:pointer}
+.pr-k button:hover,.pr-k button[aria-pressed="true"]{color:#fff}.pr-k button:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:8px}
+.pr-one{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px;font-size:20px;line-height:1.3;color:#fff}.pr-one b{color:#fff;font:300 clamp(48px,4.6vw,62px)/1.05 var(--serif);letter-spacing:-.025em;font-variant-numeric:lining-nums}
+.pr-sum{margin:0;min-height:3em;font-size:17px;line-height:1.5;color:rgba(255,255,255,.76);font-variant-numeric:tabular-nums}
+.pr-hero .gv-ctas{margin-top:18px}
+.gv .pr-hero .gv-btn{height:54px;padding:0 26px;border-radius:14px;background:#fff;color:#0F0E0D;font-size:17px;font-weight:600}.gv .pr-hero .gv-btn:hover{background:#E9E7E3}
+.gv .pr-hero .gv-ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}.gv .pr-hero .gv-ghost:hover{background:rgba(255,255,255,.24)}.gv .pr-hero .gv-btn:focus-visible{outline-color:#fff}
+html[lang^="zh"] .pr-n input,html[lang^="zh"] .pr-one b{font-family:"Newsreader","Newsreader Georgia",Georgia,serif}html[lang^="zh"] .pr-hero h1{word-break:keep-all}
+:is(.pr-one,.pr-p,.pk-p) b small{font:500 .44em/1 var(--sans);letter-spacing:0}
+@media (min-width:960px){
+  .pr-in{grid-template-columns:minmax(0,480px);min-height:min(820px,calc(100svh - 64px));padding-block:36px 40px;gap:26px}.gv .pr-hero h1{white-space:nowrap}.gv .pr-one{margin-top:-12px}
+  .pr-stage{position:absolute;inset:0;height:auto;margin:0}
+  .pr-in>:not(.pr-stage){position:relative;z-index:1}.pr-sum{min-height:0}
+}
+/* who we work with: the partners page's own row */
+.pr-with{padding-block:44px 0}.pr-with p{font-size:16px;line-height:1.5;color:var(--fg2);text-align:center}
+.pr-with ul{display:flex;flex-flow:row wrap;justify-content:center;align-items:center;gap:22px 44px;margin-top:26px}.pr-with li{display:flex;align-items:center}.pr-with img{display:block;width:auto;max-width:none;filter:grayscale(1) contrast(1.05);opacity:.86}
+@media (max-width:640px){.pr-with ul{gap:20px 30px}.pr-with img{zoom:.84}}
+
+/* the proposal: a sheet of paper that is already made out */
+.pp-in{display:grid;gap:36px;align-items:start}
+.pp-sheet{position:relative;box-sizing:border-box;padding:clamp(24px,4vw,48px);border-radius:4px;background:#fff;box-shadow:0 1px 2px rgba(15,14,13,.08),0 26px 60px -18px rgba(15,14,13,.24)}
+.pp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}.pp-logo{width:40px;height:36px;flex:none;fill:#0F0E0D}
+.pp-top p{font-size:14px;line-height:1.5;text-align:right;color:var(--fg2)}.pp-top b{display:block;font-weight:600;color:var(--fg)}
+.pp-for{margin-top:clamp(28px,4vw,48px)!important;font-size:14px;line-height:1.5;color:var(--fg2)}.pp-for b{display:block;font:400 clamp(28px,3vw,40px)/1.15 var(--serif);letter-spacing:-.02em;color:var(--fg);overflow-wrap:anywhere}
+.pp-big{margin-top:clamp(24px,3vw,36px)}.pp-big p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 20px;font-size:15px;line-height:1.5;color:var(--fg2)}.pp-big p:first-child{align-items:baseline}
+.pp-big b{font-weight:600;font-size:18px;color:var(--fg);font-variant-numeric:tabular-nums}.pp-big b[data-total]{font:400 clamp(26px,2.6vw,34px)/1.2 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+.gv .pp-rows{display:grid;gap:12px;margin-top:22px}.pp-rows li{display:flex;justify-content:space-between;gap:20px;font-size:15.5px;line-height:1.45;color:var(--fg)}.pp-rows b{flex:none;max-width:45%;font-weight:600;text-align:right}
+.pp-rows li[hidden]{display:none}
+.pp-vs{margin-top:24px!important;font-size:15.5px;line-height:1.5;color:var(--fg)}
+.pp-terms{margin-top:clamp(28px,4vw,44px)!important;font-size:13.5px;line-height:1.5;color:var(--fg2)}
+.pp-set{display:grid;gap:18px;min-width:0}
+.pp-set label>span,.pp-set legend{display:block;padding:0;margin:0 0 8px;font-size:15px;font-weight:500;line-height:1.4;color:var(--fg)}
+.pp-set input[type=text]{box-sizing:border-box;width:100%;height:52px;padding:0 16px;border:0;border-radius:12px;background:#F1F0EC;color:var(--fg);font:400 17px/1.3 var(--sans);font-variant-numeric:tabular-nums;outline:0}.pp-set input[type=text]::placeholder{color:#6B6964;opacity:1}.pp-set input[type=text]:focus{box-shadow:0 0 0 2px #0F0E0D}
+.pp-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pp-set fieldset{margin:0;padding:0;border:0;min-width:0}
+.pp-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pp-seg label{position:relative}.pp-seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.gv .pp-seg span{display:grid;place-items:center;height:50px;margin:0;border-radius:12px;background:#F1F0EC;font-size:16px;font-weight:500;transition:background-color .15s,color .15s}.gv .pp-seg input:checked+span{background:#0F0E0D;color:#fff}.pp-seg input:focus-visible+span{outline:2px solid #0F0E0D;outline-offset:2px}
+.gv .pp-pdf{height:58px;border-radius:14px;font-size:18px;font-weight:600}
+.pp-more{display:flex;flex-wrap:wrap;gap:4px 22px}.gv .pp-more .gv-link{min-height:44px;padding:0;border:0;background:none;font-family:var(--sans);font-size:16px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer}
+.pp-set .gv-status:empty{display:none}.pp-src{font-size:14px;line-height:1.5}.gv .pp-src a{color:var(--fg2);text-decoration:underline;text-underline-offset:3px}
+@media (min-width:900px){.pp-in{grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:clamp(48px,7vw,104px)}.pp-set{position:sticky;top:32px}}
+
+/* four of anything, side by side and the same size */
+.pr-four{display:grid;gap:36px 28px}
+@media (min-width:640px){.pr-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.pr-four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pr-plan{display:grid;grid-template-rows:auto auto 1fr auto;align-content:start}
+.gv .pr-plan h3{font-size:17px;font-weight:600}.pr-p{margin-top:12px!important}.pr-p b{display:block;font:300 52px/1.05 var(--serif);letter-spacing:-.025em;color:var(--fg);font-variant-numeric:lining-nums}.pr-p span{display:block;min-height:1.5em;margin-top:6px;font-size:15px;line-height:1.5;color:var(--fg2)}
+.pr-plan>p:not(.pr-p){margin-top:14px;font-size:16px;line-height:1.55;color:var(--fg)}.gv .pr-plan .gv-btn{justify-self:start;margin-top:24px;height:48px;border-radius:12px;font-size:16px}
+html[lang^="zh"] .pr-p b,html[lang^="zh"] .pk-p b,html[lang^="zh"] .pp-big b[data-total]{font-family:"Newsreader","Newsreader Georgia",Georgia,"PingFang SC","Noto Sans SC",serif;font-weight:400}
+/* the packages: each one the size of its own city */
+.gv .pk-c{display:grid;grid-template-rows:auto auto auto auto 1fr auto;align-content:start;padding:0 24px 24px;border-radius:20px;overflow:hidden;background:#0C0B0A;color:#fff}
+.pk-sec .pr-four{gap:16px}
+@media (max-width:639px){.pk-sec .pr-four{display:flex;gap:12px;margin-inline:-16px;padding-inline:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}.pk-sec .pr-four::-webkit-scrollbar{display:none}.pk-sec .pk-c{flex:0 0 82%;scroll-snap-align:start}}.pk-c canvas{display:block;width:calc(100% + 48px);height:230px;margin:0 -24px}
+.gv .pk-c h3{color:#fff;font:400 28px/1.2 var(--serif);letter-spacing:-.015em}html[lang^="zh"] .gv .pk-c h3{font-family:var(--serif);font-weight:500}
+.pk-w{margin-top:4px!important;font-size:15px;line-height:1.5;color:rgba(255,255,255,.74)}.pk-p{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin-top:18px!important;font-size:15px;line-height:1.4;color:rgba(255,255,255,.74)}.pk-p b{font:300 34px/1.15 var(--serif);letter-spacing:-.02em;color:#fff;font-variant-numeric:lining-nums}
+.pk-c>p:last-of-type{margin-top:12px;font-size:16px;line-height:1.5;color:rgba(255,255,255,.88)}
+.gv .pk-c .gv-btn{margin-top:22px;height:48px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:15.5px}.gv .pk-c .gv-btn:hover{background:#fff;color:#0F0E0D}.gv .pk-c .gv-btn:focus-visible{outline-color:#fff}
+/* the four meetings */
+.gv .pr-dep h3{font:400 28px/1.2 var(--serif);letter-spacing:-.015em}html[lang^="zh"] .gv .pr-dep h3{font-weight:500}.gv .pr-dep ul{display:grid;gap:12px;margin-top:18px}.pr-dep li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;font-size:16px;line-height:1.5}.pr-dep li svg{margin-top:5px;color:var(--fg)}.gv .pr-dep .gv-link{min-height:44px;margin-top:12px;font-size:16px}
+.pr-dep>div{display:grid;grid-template-rows:auto 1fr auto;align-content:start}
+/* every price */
+.pr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pr-t table{width:100%;border-collapse:collapse}.pr-t :is(th,td){padding:11px 24px 11px 0;text-align:left;vertical-align:top;font-size:16px;line-height:1.5;color:var(--fg)}.pr-t thead th{font-size:14px;font-weight:500;color:var(--fg2)}.pr-t tbody th{width:44%;font-weight:500}.pr-t td:last-child{width:22%;padding-right:0;color:var(--fg2)}.gv .pr-t a,.gv .pr-notes a{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:719px){.pr-t thead{display:none}.pr-t :is(tbody,tr,th,td){display:block;width:auto!important}.pr-t tr{padding:14px 0}.pr-t :is(th,td){padding:0}.pr-t td{margin-top:3px}.pr-t td:last-child{font-size:14.5px}}
+.pr-notes{display:grid;gap:10px;max-width:46em;margin-top:28px}.pr-notes p{font-size:15px;line-height:1.55;color:var(--fg2)}
+.pr-end{text-align:center}.gv .pr-end h2{font-size:clamp(38px,5vw,68px)}.pr-end .gv-ctas{justify-content:center;margin-top:28px}.gv .pr-end .gv-btn{height:54px;padding:0 28px;border-radius:14px;font-size:17px}
+@media (prefers-reduced-motion:reduce){.pr-stage canvas{transition:none}}
