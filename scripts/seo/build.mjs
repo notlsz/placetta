@@ -19,7 +19,7 @@ import { BAIDU_META, GA4_ID, CLARITY_ID, BAIDU_TONGJI_ID, YANDEX_METRICA_ID, AHR
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch, toHant } from "../hant.mjs";
 import { MONEY, TM } from "./money.mjs";
-import { priceBody, priceFaq, PRICE_META, PRICE_PATHS } from "./pricing.mjs";
+import { priceBody, priceFaq, PRICE_META, PRICE_PATHS, PACKS, packUsd } from "./pricing.mjs";
 import { FDA, fdaBody, fdaFaq, FDA_META, FDA_PATHS, fdaThanks, REG, REG_META, REG_PATHS } from "./fda.mjs";
 import { DE, deBody, deFaq, DE_META, DE_PATHS, deThanks } from "./delaware.mjs";
 import { PLAN_EARLY, PLAN_META, PLAN_PATHS, planBody } from "./plan-page.mjs";
@@ -1940,6 +1940,7 @@ Every page of the website and the Help Center has a Markdown copy beside it, the
 ## Pricing
 ${TIERS.map(x => `- ${x.l[0]}: ${x.v[0]}${x.u[0]}. ${x.ps[0]}. ${x.n[0]}`.replace(/\.\./g, ".")).join("\n")}
 - ${strip(FAQ[0][1][0]).replace(/ See pricing$/, "")}
+- Chains and large companies ([pricing](${ORIGIN}/pricing)): the same price a location, from 1 to 5,000, with no volume discount. From 10 locations every new license is included. From 100, also a named person, a report every week, invoices on a purchase order with 30 days to pay, and the customer's contract or Placetta's. ${PACKS.map(p => `${p.id[0].toUpperCase() + p.id.slice(1)}: ${p.n.toLocaleString("en-US")} locations, $${packUsd(p).toLocaleString("en-US")} a ${p.month ? "month, month to month" : "year"}`).join(". ")}.
 
 ## Guides by kind of business
 ${data.hubs.business.map(x => `- [${x.name}](${x.url})`).join("\n")}

@@ -891,6 +891,7 @@ function onScroll(){
     const hdr = document.getElementById("hdr"), dark = hero.bottom;
     hdr.classList.toggle("light", (dark < 70 || !!(top && top.classList.contains("hl10"))) && document.documentElement.dataset.eveHead !== "night");
     hdr.classList.toggle("past", scrollY > 24);   // off the top of a photo hero, the menu needs its own ground: the hero's words pass under it
+    if (dark >= 70) delete document.documentElement.dataset.eveTurn;   // back over the first screen in one jump: its words are white, and the evening's ground isn't for them
   });
 }
 addEventListener("scroll", onScroll, {passive:true});

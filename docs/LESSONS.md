@@ -18003,6 +18003,7 @@ between the two had been moved up the page; the space it had been given above an
 - Two grounds that meet are one ground that changes. From the questions down, the page's own color turns to evening over a second and a half when the store comes up, everything on it turns with it, and going back up it is day.
 - A color that everything follows is one registered number (`@property --eve`), and each word, field and line is worked out from it. A second transition on the words alone runs ahead of the ground
   and leaves dark words on dark for a third of a second.
+- What stands over the page (the header) turns only while it stands on that ground. Jumped back to the first screen from the store, it kept the evening's light ground under its white words for a second and a half.
 
 ## 2026-12-30: one name was used for two things, twice in one evening (caught before it was live, by looking)
 
