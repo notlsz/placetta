@@ -18196,3 +18196,11 @@ under its own height. About one run in three said "too small" of a button that i
 
 **Rule.** What moves is measured when it has stopped (`getAnimations()` is empty) or by its size in the layout (`offsetHeight`), which moving doesn't change. A check that fails now and then is mended the first time it does: every push runs all of
 them, so a check that is wrong one time in three stops one push in three.
+
+## 2026-12-31: a push that began again from nothing each time its machine stopped (`scripts/ci-local.mjs`)
+
+**What happened.** Before a push the whole of CI's list runs here, 99 suites and forty minutes on two processors. The machine restarted twice in one morning, once with 79 of them passed, and each time the next run knew nothing of the last. A change
+that was finished at two was still waiting at six.
+
+**Rule.** Work that takes longer than a machine can be counted on for writes down each part as it finishes. What passed is kept (`scripts/ci-keep.mjs`) for exactly the same tree, main, Node, browser and packages, on the same day, for six hours,
+and the run says which it kept. Nothing is left out by it: a suite is on that list because it passed on those very files. `--fresh` runs them all again.
