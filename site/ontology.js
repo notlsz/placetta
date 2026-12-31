@@ -220,6 +220,32 @@
     let was = innerWidth; addEventListener("resize", () => { if (innerWidth === was) return; was = innerWidth; cancelAnimationFrame(raf); if (size()) paint(seen ? 2 : now); });
   }
 
+  /* ---- the whole country at once: a column on every city on file, as tall as its list, in four steps from the nation up to the city itself. The counts were made when the
+     page was built (scripts/seo/ontology.mjs, nation) ---- */
+  const land = document.querySelector("[data-all]"), sky = land?.querySelector("canvas"), pen = sky?.getContext("2d");
+  if (pen) {
+    const D = JSON.parse(land.querySelector("[data-all-data]").textContent), pick = land.querySelector("[data-all-biz]"), tip = land.querySelector("[data-all-tip]"), SHADE = [["#FFFFFF", "#D5E3F3", "#B9CEE6"], ["#A9CBF2", "#8DB3E0", "#7298C6"], ["#5C93D1", "#477DBA", "#35659C"], ["#2C5C95", "#234C7E", "#1A3C66"]], unit = v => Math.max(0, Math.min(1, +v || 0)), soft = v => { const x = unit(v); return 1 - (1 - x) ** 3; };
+    const read = k => { const s = D.kinds[k][5]; return D.at.map((_, i) => [0, 1, 2, 3].map(j => { const c = s[i * 4 + j]; return c === "." ? 0 : parseInt(c, 36) || 0; })); }, deep = D.at.map((_, i) => i).sort((a, b) => D.at[a][1] - D.at[b][1]), west = D.at.map(p => unit((p[0] - 60) / 1080));
+    let kind = pick.value, from = D.at.map(() => [0, 0, 0, 0]), to = read(kind), t = 0, raf = 0, t0 = 0, hot = -1, seen = false, dpr = 1, z = 1, STEP = 8.6, R = 7.4;   // a small map has its columns drawn larger, or nobody could read them
+    const size = () => { const b = sky.getBoundingClientRect(); if (!b.width) return false; dpr = Math.min(2, devicePixelRatio || 1); z = b.width / 1200; const g = z < .45 ? 1.75 : z < .75 ? 1.3 : 1; STEP = 8.6 * g; R = 7.4 * g; const w = Math.round(b.width * dpr), h = Math.round(b.height * dpr); if (sky.width !== w || sky.height !== h) { sky.width = w; sky.height = h; } return true; };
+    const high = i => { const k = soft(t * 1.7 - west[i] * .7); return [0, 1, 2, 3].map(j => (from[i][j] + (to[i][j] - from[i][j]) * k) * STEP); };
+    const col = i => { const [x, y] = D.at[i], h = high(i), r = R * (hot === i ? 1.28 : 1), q = r * .58; let up = 0; if (h[0] + h[1] + h[2] + h[3] < .5) return; for (const j of [3, 2, 1, 0]) { if (h[j] < .4) continue; const a = y - up * KIT.COS, b = a - h[j] * KIT.COS; up += h[j]; pen.fillStyle = SHADE[j][1]; pen.beginPath(); pen.moveTo(x - r, a); pen.lineTo(x, a + q); pen.lineTo(x, b + q); pen.lineTo(x - r, b); pen.fill(); pen.fillStyle = SHADE[j][2]; pen.beginPath(); pen.moveTo(x + r, a); pen.lineTo(x, a + q); pen.lineTo(x, b + q); pen.lineTo(x + r, b); pen.fill(); pen.fillStyle = SHADE[j][0]; pen.beginPath(); pen.moveTo(x - r, b); pen.lineTo(x, b - q); pen.lineTo(x + r, b); pen.lineTo(x, b + q); pen.fill(); } };
+    const paint = () => { pen.setTransform(dpr * z, 0, 0, dpr * z, 0, 0); pen.clearRect(0, 0, 1200, 820); for (const i of deep) col(i); };
+    const say = n => land.querySelectorAll("[data-all-n]").forEach(e => { e.textContent = num(Math.round(n[+e.dataset.allN])); }), count = land.querySelector("[data-all-k]"); let was = D.kinds[kind], next = was;
+    const tick = n => { raf = 0; t = calm.matches ? 1 : unit((n - t0) / 1500); paint(); const e = soft(t), m = [0, 1, 2, 3, 4].map(i => was[i] + (next[i] - was[i]) * e); say(m); count.textContent = num(Math.round(m[4])); if (t < 1) raf = requestAnimationFrame(tick); else was = next; };
+    const go = k => { from = D.at.map((_, i) => high(i).map(h => h / STEP)); to = read(k); kind = k; next = D.kinds[k]; hot = -1; tip.hidden = true; t = 0; t0 = performance.now(); if (!size()) return; if (calm.matches) { tick(t0); return; } if (!raf) raf = requestAnimationFrame(tick); };
+    pick.addEventListener("change", () => { was = next; go(pick.value); tell("onto_scale", { kind }); });
+    biz.addEventListener("change", () => { if (D.kinds[biz.value] && pick.value !== biz.value) { pick.value = biz.value; was = next; if (seen) go(biz.value); else { kind = biz.value; to = read(kind); next = was = D.kinds[kind]; say(was); count.textContent = num(was[4]); } } });
+    // a city under the hand says its name and its number, and opens its own list
+    const near = e => { const b = sky.getBoundingClientRect(), x = (e.clientX - b.left) / z, y = (e.clientY - b.top) / z; let m = -1, d = Math.max(15, 14 / z); for (const i of deep) { const h = to[i].reduce((a, v) => a + v, 0) * STEP * KIT.COS; if (!h) continue; const dy = y > D.at[i][1] ? y - D.at[i][1] : y < D.at[i][1] - h ? D.at[i][1] - h - y : 0, q = Math.hypot(x - D.at[i][0], dy); if (q <= d) { d = q; m = i; } } return m; };
+    const point = i => { if (i === hot) return; hot = i; sky.classList.toggle("hit", i >= 0); tip.hidden = i < 0; if (i >= 0) { const h = to[i].reduce((a, v) => a + v, 0); tip.textContent = KIT.put(D.tip, { city: D.names[i], n: h }); tip.style.left = `${D.at[i][0] * z}px`; tip.style.top = `${(D.at[i][1] - h * STEP * KIT.COS) * z}px`; } if (!raf) paint(); };
+    sky.addEventListener("pointermove", e => { if (e.pointerType === "mouse") point(near(e)); }); sky.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") point(-1); });
+    sky.addEventListener("click", e => { const i = near(e); if (i < 0) { point(-1); return; } if (hot === i && e.pointerType !== "mouse" || e.pointerType === "mouse") location.href = `${D.plan}?kind=${kind}&city=${D.slugs[i]}`; else point(i); });
+    land.querySelector("[data-all-go]").addEventListener("click", () => { const f = document.querySelector("[data-brief]"), n = f && f.elements.next, s = f && f.elements.scale; if (n && !n.value) n.value = `${pick.selectedOptions[0].textContent}, ${D.kinds[kind][2]} ${land.querySelector('[data-all-n="2"]').nextElementSibling.textContent}`; if (s && !s.value) s.selectedIndex = 3; tell("onto_footprint", { kind }); });
+    addEventListener("resize", () => { if (size() && seen) paint(); });
+    try { new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { seen = true; o.disconnect(); go(kind); } }, { threshold: .3 }).observe(sky); } catch { seen = true; go(kind); }
+  }
+
   /* ---- the briefing: one row in Placetta's database, sent when its button is pressed (site/places.js) ---- */
   const form = document.querySelector("[data-brief]");
   form?.addEventListener("submit", async e => {
