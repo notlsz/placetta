@@ -9,7 +9,7 @@ export const EN = {
   one: "That was one shop.", many: "{n} cities.", manyp: "{p} permissions.",
   world: "The world, so far.", press: "Press any light to read the law behind it.", readit: "Read it on {h}", onfile: "On file, with its official page",
   end: "The world, one yes away.", saving: "Writing your forms", saved: "Saved", notsaved: "They couldn’t be saved. Try once more.", off: "The Wi-Fi is off. Nothing here needed it.", next: "Space", wait: "One moment", tap: "Tap to go on", sound: "Sound", full: "Full screen", example: "Examples fill what you didn’t type. Check a form before you file it.",
-  price: "${p} a year.", at: "{n} stores at our list price: $149 a store a month, billed yearly.",
+  price: "${p} a year.", at: "{n} stores at our list price: $1,490 a store a year, two months free.",
   keys: [["Space", "Next"], ["Left arrow", "Back"], ["Hold Space", "Say yes"], ["N", "Say no"], ["$", "What it costs, on the map"], ["S", "Save the forms it filled"], ["F", "Full screen"], ["M", "Sound"], ["?", "Hide this"]] as [string, string][],
 };
 export type Words = typeof EN;
