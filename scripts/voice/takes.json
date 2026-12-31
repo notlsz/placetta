@@ -1,81 +1,15 @@
 {
- "_": "What was asked of the voice, and where each phrase stands in what came back, in seconds. voice: the take that made her (speak.py), the piece of it keep.py first went on from, and the ten seconds of her own steadiest lines it goes on from now (join.py: [the take, from, to, semitones]) with their words. said: every line of the phone, said by itself (keep.py), as it was asked. phone: what phone.py put together from them: [the line, the file, [[from, to]], semitones]. film: the narration on /more, still in the voice before her (film_voice, film_said): [from, to, start in the film, the latest it may end, the file, semitones].",
- "voice": {
-  "name": "a1_27",
-  "seed": 27,
-  "steps": 112,
-  "text": "Hi, welcome in! Oh, you're from the health department? Okay, perfect, one second. Can I see your ID, please? Thank you so much! I'm just gonna call my manager real quick.",
-  "instruct": "A twenty-year-old American college student in California. A young, clear, bright voice in the middle of a woman's range, forward and crisp, with a smile you can hear. She talks fast and with real energy, her pitch bouncing up and down, the way she chats with a friend between classes: quick, clever, confident, playful, warm. Spontaneous everyday speech, no pauses between sentences. Smooth and clean: no rasp, no breathiness, no vocal fry. Not an announcer, not an assistant, not an older woman, and not a child.",
-  "first": {
-   "piece": ["a1_27.wav", 2.28, 8.14, -1.2, 1.06],
-   "words": "Oh, you're from the health department? Okay, perfect, one second. Can I see your ID, please?"
-  },
-  "keep": {
-   "pieces": [
-    ["r/p01.wav", 0.03, 2.68, 0],
-    ["r/p13.wav", 0.12, 2.82, 0],
-    ["r/p15.wav", 0.12, 2.37, 1.0],
-    ["r/p02.wav", 0.02, 2.72, -1.6]
-   ],
-   "words": "Hello, welcome! May I see your ID, please? I don't give permission to go in the back without a judge's warrant. No, thank you. Please send it to me in writing. Hello! How can I help? I'm calling my manager now."
-  }
- },
- "said": [
-  {"name": "r/p01", "text": "Hello, welcome! May I see your ID, please?", "seed": 27, "from": "first"},
-  {"name": "r/p02", "text": "Hello! How can I help? I'm calling my manager now.", "seed": 27, "from": "first"},
-  {"name": "r/p13", "text": "I don't give permission to go in the back without a judge's warrant.", "seed": 27, "from": "first"},
-  {"name": "r/p15", "text": "No, thank you. Please send it to me in writing.", "seed": 27, "from": "first"},
-  {"name": "p00", "text": "Hello, welcome! May I see your ID, please? I'm calling my manager now.", "seed": 27},
-  {"name": "p01", "text": "Hello, welcome! May I see your ID, please?", "seed": 27},
-  {"name": "p02", "text": "Hello! How can I help? I'm calling my manager now.", "seed": 27},
-  {"name": "p03_11", "text": "Hello! How can I help?", "seed": 11},
-  {"name": "p04", "text": "Hello! Who are you with, and why are you here today? May I see your ID, please?", "seed": 27},
-  {"name": "p05_11", "text": "May I see your papers, please?", "seed": 11},
-  {"name": "p06", "text": "May I have your name, badge number and the report number, please?", "seed": 27},
-  {"name": "p07", "text": "When do we need to fix this by? May I have a copy, please?", "seed": 27},
-  {"name": "p08", "text": "I'm not sure. My manager can answer that.", "seed": 27},
-  {"name": "p09", "text": "I'm not sure. Let me check and get back to you.", "seed": 27},
-  {"name": "p10", "text": "My manager keeps the pay records. What do you need, and by when?", "seed": 27},
-  {"name": "p11", "text": "What records do you need, and by when?", "seed": 27},
-  {"name": "p12", "text": "I can't give permission to go in the back. Please talk to my manager.", "seed": 27},
-  {"name": "p13_11", "text": "I don't give permission to go in the back without a judge's warrant.", "seed": 11},
-  {"name": "p14", "text": "No, thank you. Please send it to my manager in writing.", "seed": 27},
-  {"name": "p16_11", "text": "I speak Spanish.", "seed": 11},
-  {"name": "p17_5", "text": "I speak Mandarin.", "seed": 5},
-  {"name": "p18_5", "text": "I speak Cantonese.", "seed": 5},
-  {"name": "p19_11", "text": "I need an ambulance!", "seed": 11},
-  {"name": "p20_11", "text": "There is a fire!", "seed": 11},
-  {"name": "p21_5", "text": "I need the police!", "seed": 5},
-  {"name": "p22", "text": "I need an ambulance at eighty-eight North First Street, San Jose, California, nine five one one three.", "seed": 27},
-  {"name": "p23_5", "text": "There is a fire at eighty-eight North First Street, San Jose, California, nine five one one three.", "seed": 5},
-  {"name": "p24_5", "text": "I need the police at eighty-eight North First Street, San Jose, California, nine five one one three.", "seed": 5}
- ],
- "phone": [
-  ["Hello, welcome. May I see your ID, please? I'm calling my manager now.", "p00.wav", [[0.03, 0.82], [1.27, 2.6], [2.95, 4.29]], 0],
-  ["Hello, welcome. May I see your ID, please?", "p01.wav", [[0.03, 0.8], [1.17, 2.48]], 0],
-  ["Hello. How can I help? I'm calling my manager now.", "p02.wav", [[0.03, 0.99], [1.46, 2.81]], 0],
-  ["Hello. How can I help?", "p03_11.wav", [[0.02, 0.99]], -0.6],
-  ["Hello. Who are you with, and why are you here today? May I see your ID, please?", "p04.wav", [[0.03, 2.36], [2.6, 3.87]], 0],
-  ["May I see your papers, please?", "p05_11.wav", [[0.06, 1.4]], 0.4],
-  ["May I have your name, badge number and the report number, please?", "p06.wav", [[0.01, 2.97]], 0],
-  ["When do we need to fix this by? May I have a copy, please?", "p07.wav", [[0.12, 2.83]], -1.0],
-  ["I'm not sure. My manager can answer that.", "p08.wav", [[0.14, 2.26]], 0],
-  ["I'm not sure. Let me check and get back to you.", "p09.wav", [[0.14, 0.87], [1.17, 2.49]], -1.0],
-  ["My manager keeps the pay records. What do you need, and by when?", "p10.wav", [[0.01, 3.36]], 0],
-  ["What records do you need, and by when?", "p11.wav", [[0.01, 1.95]], -1.2],
-  ["I can't give permission to go in the back. Please talk to my manager.", "p12.wav", [[0.03, 1.95], [2.41, 3.76]], 0],
-  ["I don't give permission to go in the back without a judge's warrant.", "p13_11.wav", [[0.0, 2.75]], 0.8],
-  ["No, thank you. Please send it to my manager in writing.", "p14.wav", [[0.04, 2.55]], -0.6],
-  ["No, thank you. Please send it to me in writing.", "r/p15.wav", [[0.14, 2.34]], 0],
-  ["I speak Spanish.", "p16_11.wav", [[0.0, 0.87]], 0.2],
-  ["I speak Mandarin.", "p17_5.wav", [[0.12, 1.15]], 0.3],
-  ["I speak Cantonese.", "p18_5.wav", [[0.1, 1.12]], 0.3],
-  ["I need an ambulance.", "p19_11.wav", [[0.0, 1.03]], 0.6],
-  ["There is a fire.", "p20_11.wav", [[0.01, 0.92]], 0],
-  ["I need the police.", "p21_5.wav", [[0.12, 1.02]], -1.0],
-  ["I need an ambulance at 88 N First St, San Jose, CA 95113.", "p22.wav", [[0.03, 5.45]], 0.7],
-  ["There is a fire at 88 N First St, San Jose, CA 95113.", "p23_5.wav", [[0.18, 2.46], [2.65, 5.69]], 0],
-  ["I need the police at 88 N First St, San Jose, CA 95113.", "p24_5.wav", [[0.12, 2.51], [2.7, 5.35]], 0]
+ "_": "The narration of the film on /more. film_en: Marlowe's nine lines in English [what she was given, seed, temperature, pace, 1 when the greeting in front is cut off again, where it starts in the film, the latest it may end] (film_en.py, 2026-12-30). The Chinese film is still in the voice of December 27, because the model she comes from speaks no Chinese: film_voice, the take that made it; film_said, every line, said by itself; film: [from, to, start in the film, the latest it may end, the file, semitones]. The phone's lines are in phone.json.",
+ "film_en": [
+  ["Oh my gosh, hi! Three hundred and fifteen days! Forty-five steps, eight agencies, and you're paying rent the whole time.", 6, 0.8, -0.12, 1, 0.1, 6.3],
+  ["Hi! Or, you just hand it all to Oh-deelia.", 1, 0.8, -0.12, 1, 6.54, 8.82],
+  ["Hi! Every morning, she tells you what needs you. Ask her anything, like you'd ask a friend. She knows where every license stands.", 6, 0.8, -0.1, 1, 8.98, 16.6],
+  ["Then just tell her, file everything that's ready.", 12, 0.8, -0.12, 0, 17.12, 19.8],
+  ["Hi! You see exactly what she'll do. One tap, and you've got ten minutes to undo it.", 12, 0.8, -0.12, 1, 22.47, 27.14],
+  ["Hi! Then she fills in the city's own form, page by page, and checks every line.", 12, 0.8, -0.12, 1, 27.34, 32.95],
+  ["Hi! You get your confirmation number, and the receipt is saved. English or Chinese, either one.", 2, 0.8, -0.12, 1, 33.87, 39.1],
+  ["Hi! Nothing's filed, paid, or sent without your yes. It's one forty-nine a license, and only when it's approved.", 14, 0.8, -0.1, 1, 39.29, 45.65],
+  ["Hi! Placetta. Open sooner!", 1, 0.8, -0.12, 1, 45.97, 47.9]
  ],
  "film_voice": {
   "name": "voice",
@@ -86,37 +20,62 @@
   "words": "Hello, welcome. May I see your ID, please? I'm calling my manager now. Hello, welcome. May I see your ID, please? Hello. How can I help? I'm calling my manager now."
  },
  "film_said": [
-  {"name": "e0", "text": "Three hundred and fifteen days. Forty-five steps, eight agencies, and you're paying rent the whole time.", "seed": 27},
-  {"name": "e1", "text": "Or... you just hand it all to Odelia.", "seed": 27},
-  {"name": "e2", "text": "Every morning, she tells you what needs you. Ask her anything, like you'd ask a friend. She knows where every license stands.", "seed": 27},
-  {"name": "e3", "text": "Then just tell her, file everything that's ready.", "seed": 27},
-  {"name": "e4", "text": "You see exactly what she'll do. One tap, and you've got ten minutes to undo it.", "seed": 27},
-  {"name": "e5", "text": "Then she fills in the city's own form, page by page, and checks every line.", "seed": 27},
-  {"name": "e6", "text": "You get your confirmation number, and the receipt's saved. English or Chinese, either one.", "seed": 27},
-  {"name": "e7", "text": "Nothing's filed, paid, or sent without your yes. It's one forty-nine a license, and only when it's approved.", "seed": 27},
-  {"name": "e8_a", "text": "Pla-settuh. Open sooner.", "seed": 27},
-  {"name": "z0", "text": "三百一十五天。四十五个步骤，八个机构，房租可是一天都不会停。", "lang": "Chinese", "seed": 27},
-  {"name": "z1", "text": "或者呢，全都交给 Odelia。", "lang": "Chinese", "seed": 27},
-  {"name": "z2", "text": "每天早上，她会告诉你，今天要办什么。想问什么就问，大白话就行。每张执照办到哪一步了，她都清清楚楚。", "lang": "Chinese", "seed": 27},
-  {"name": "z3", "text": "然后跟她说一声，把准备好的都提交。", "lang": "Chinese", "seed": 27},
-  {"name": "z4", "text": "她要做的每一步，你都看得见。点一下批准，十分钟之内还能撤回。", "lang": "Chinese", "seed": 27},
-  {"name": "z5", "text": "接着她就在市政府自己的网站上，一页一页地填，每一行都核对一遍。", "lang": "Chinese", "seed": 27},
-  {"name": "z6", "text": "确认号到手，回执也存好了。中文英文，都没问题。", "lang": "Chinese", "seed": 27},
-  {"name": "z7", "text": "你不点头，什么都不会提交、付款、发送。每张执照一百四十九美元，批准了才收费。", "lang": "Chinese", "seed": 27},
-  {"name": "z8", "text": "快哉，早点开业。", "lang": "Chinese", "seed": 27}
+  {
+   "name": "z0",
+   "text": "三百一十五天。四十五个步骤，八个机构，房租可是一天都不会停。",
+   "lang": "Chinese",
+   "seed": 27
+  },
+  {
+   "name": "z1",
+   "text": "或者呢，全都交给 Odelia。",
+   "lang": "Chinese",
+   "seed": 27
+  },
+  {
+   "name": "z2",
+   "text": "每天早上，她会告诉你，今天要办什么。想问什么就问，大白话就行。每张执照办到哪一步了，她都清清楚楚。",
+   "lang": "Chinese",
+   "seed": 27
+  },
+  {
+   "name": "z3",
+   "text": "然后跟她说一声，把准备好的都提交。",
+   "lang": "Chinese",
+   "seed": 27
+  },
+  {
+   "name": "z4",
+   "text": "她要做的每一步，你都看得见。点一下批准，十分钟之内还能撤回。",
+   "lang": "Chinese",
+   "seed": 27
+  },
+  {
+   "name": "z5",
+   "text": "接着她就在市政府自己的网站上，一页一页地填，每一行都核对一遍。",
+   "lang": "Chinese",
+   "seed": 27
+  },
+  {
+   "name": "z6",
+   "text": "确认号到手，回执也存好了。中文英文，都没问题。",
+   "lang": "Chinese",
+   "seed": 27
+  },
+  {
+   "name": "z7",
+   "text": "你不点头，什么都不会提交、付款、发送。每张执照一百四十九美元，批准了才收费。",
+   "lang": "Chinese",
+   "seed": 27
+  },
+  {
+   "name": "z8",
+   "text": "快哉，早点开业。",
+   "lang": "Chinese",
+   "seed": 27
+  }
  ],
  "film": {
-  "en": [
-   [0.12, 5.86, 0.05, 6.3, "e0.wav", 1.7],
-   [0.21, 2.52, 6.42, 8.82, "e1.wav", 0.0],
-   [0.03, 6.67, 8.86, 16.6, "e2.wav", 2.1],
-   [0.2, 2.75, 17.0, 19.8, "e3.wav", 2.4],
-   [0.24, 4.81, 22.35, 27.14, "e4.wav", 0.0],
-   [0.18, 4.39, 27.22, 32.95, "e5.wav", 3.0],
-   [0.25, 5.35, 33.75, 39.1, "e6.wav", 3.0],
-   [0.03, 6.16, 39.17, 45.65, "e7.wav", 0.0],
-   [0.01, 1.45, 45.85, 47.9, "e8_a.wav", 3.0]
-  ],
   "zh": [
    [0.27, 5.33, 0.15, 6.25, "z0.wav", 3.0],
    [0.09, 2.28, 6.4, 8.75, "z1.wav", 1.0],

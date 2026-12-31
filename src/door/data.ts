@@ -120,8 +120,8 @@ const HELLO: Step = {
   id: "hello", src: ["nyc-rights", "lac-fake"],
   do: t("Say hello. Ask to see their ID.", "Salude. Pida ver su identificación.", "先打招呼，请对方出示证件。"),
   how: t("A real inspector shows a photo ID and says why they came.", "Un inspector de verdad muestra una identificación con foto y dice a qué viene.", "真正的检查员会出示带照片的证件，并说明来意。"),
-  say: t("Hello, welcome. May I see your ID, please? I'm calling my manager now.", "Hola, bienvenido. ¿Puedo ver su identificación, por favor? Estoy llamando a mi gerente.", "您好，欢迎。请问可以看一下您的证件吗？我现在就给经理打电话。"),
-  own: { say: t("Hello, welcome. May I see your ID, please?", "Hola, bienvenido. ¿Puedo ver su identificación, por favor?", "您好，欢迎。请问可以看一下您的证件吗？") },
+  say: t("Hi, welcome in! Can I see your ID, please? I'm calling my manager right now.", "Hola, bienvenido. ¿Puedo ver su identificación, por favor? Estoy llamando a mi gerente.", "您好，欢迎。请问可以看一下您的证件吗？我现在就给经理打电话。"),
+  own: { say: t("Hi, welcome in! Can I see your ID, please?", "Hola, bienvenido. ¿Puedo ver su identificación, por favor?", "您好，欢迎。请问可以看一下您的证件吗？") },
 };
 const CALL: Step = {
   id: "call", with: "call", own: false,
@@ -137,7 +137,7 @@ const LEAVE: Step = {
   id: "leave", with: "photo",
   do: t("Before they go, get it in writing.", "Antes de que se vayan, pídalo por escrito.", "对方离开前，把结果拿到手。"),
   how: t("Ask when it has to be fixed. Take a photo of every page.", "Pregunte para cuándo hay que arreglarlo. Tome una foto de cada página.", "问清楚什么时候之前要改好，每一页都拍下来。"),
-  say: t("When do we need to fix this by? May I have a copy, please?", "¿Para cuándo tenemos que arreglarlo? ¿Me puede dar una copia, por favor?", "我们需要在什么时候之前改好？可以给我一份副本吗？"),
+  say: t("When do we need to fix this by? And can I get a copy, please?", "¿Para cuándo tenemos que arreglarlo? ¿Me puede dar una copia, por favor?", "我们需要在什么时候之前改好？可以给我一份副本吗？"),
 };
 
 /* ------------------------------ who's here ------------------------------ */
@@ -182,7 +182,7 @@ export const KINDS: Kind[] = [
     steps: [
       { ...HELLO, src: ["dol44", "ny-ls13"] }, CALL,
       { id: "private", src: ["dol44", "ny-ls13"], do: t("They may ask to talk with you alone. You can.", "Tal vez le pidan hablar a solas. Usted puede.", "对方可能想单独和您谈，您可以谈。"), how: t("Tell the truth. It's against the law to punish you for it.", "Diga la verdad. Castigarlo por eso es ilegal.", "如实说就好。因此报复您是违法的。"), own: { do: t("They may talk with your staff alone. That's allowed.", "Pueden hablar a solas con su personal. Está permitido.", "对方可以单独和员工谈话，这是允许的。"), how: t("It's against the law to punish anyone for it.", "Castigar a alguien por eso es ilegal.", "因此报复任何员工都是违法的。") } },
-      { id: "records", with: "papers", src: ["dol44"], do: t("Pay records come from {boss}.", "Los registros de pago los da {boss}.", "工资记录由{boss}提供。"), how: t("Write down what they want and when. Say this.", "Anote qué quieren y para cuándo. Diga esto.", "记下对方要什么、什么时候要，并这样说："), say: t("My manager keeps the pay records. What do you need, and by when?", "Mi gerente guarda los registros de pago. ¿Qué necesita y para cuándo?", "工资记录由我的经理保管。您需要哪些？什么时候要？"), own: { do: t("They may ask for pay records.", "Tal vez pidan los registros de pago.", "对方可能会要工资记录。"), say: t("What records do you need, and by when?", "¿Qué registros necesita y para cuándo?", "您需要哪些记录？什么时候要？") } },
+      { id: "records", with: "papers", src: ["dol44"], do: t("Pay records come from {boss}.", "Los registros de pago los da {boss}.", "工资记录由{boss}提供。"), how: t("Write down what they want and when. Say this.", "Anote qué quieren y para cuándo. Diga esto.", "记下对方要什么、什么时候要，并这样说："), say: t("My manager keeps the pay records. What do you need, and by when?", "Mi gerente guarda los registros de pago. ¿Qué necesita y para cuándo?", "工资记录由我的经理保管。您需要哪些？什么时候要？"), own: { do: t("They may ask for pay records.", "Tal vez pidan los registros de pago.", "对方可能会要工资记录。"), say: t("Okay, what records do you need, and by when?", "Muy bien, ¿qué registros necesita y para cuándo?", "好的，您需要哪些记录？什么时候要？") } },
       LEAVE,
     ],
   },
@@ -202,9 +202,9 @@ export const KINDS: Kind[] = [
     id: "immigration", pic: "passport", name: t("Immigration", "Inmigración", "移民局"), badge: "ICE, HSI", papers: [],
     steps: [
       { id: "calm", src: ["ca-gobiz"], do: t("Stay calm. Nobody runs. Nobody blocks the way.", "Mantenga la calma. Nadie corre. Nadie bloquea el paso.", "保持冷静。谁也不要跑，谁也不要拦。"), how: t("They can be anywhere customers can.", "Pueden estar donde pueden estar los clientes.", "顾客能去的地方，他们都可以去。") },
-      { ...CALL, how: t("{boss} decides about the kitchen and staff areas, not you. Say this.", "{boss} decide sobre la cocina y las áreas del personal, no usted. Diga esto.", "厨房和员工区域能不能进，由{boss}决定，不是您。这样说："), say: t("I can't give permission to go in the back. Please talk to my manager.", "No puedo dar permiso para pasar atrás. Por favor hable con mi gerente.", "我没有权力让您进后面，请和我的经理谈。"), src: ["ca-gobiz", "ca-450"],
-        own: { with: undefined, do: t("The kitchen and staff areas are private.", "La cocina y las áreas del personal son privadas.", "厨房和员工区域是非公开的。"), how: t("Without a judge's warrant, you can say no. Say this.", "Sin la orden de un juez, usted puede decir que no. Diga esto.", "没有法官签发的搜查令，您可以拒绝。这样说："), say: t("I don't give permission to go in the back without a judge's warrant.", "No doy permiso para pasar atrás sin la orden de un juez.", "没有法官签发的搜查令，我不同意您进后面。") } },
-      { id: "warrant", with: "photo", src: ["ca-450", "ca-gobiz"], do: t("Ask to see their papers. Take a photo.", "Pida ver sus papeles. Tome una foto.", "请对方出示文件，并拍照。"), how: t("A judge's warrant has a court's name at the top and a judge's signature. With one, let them in where it says.", "La orden de un juez lleva arriba el nombre de un tribunal y la firma de un juez. Con ella, déjelos entrar donde dice.", "法官签发的搜查令，顶部有法院名称，并有法官签名。有这种搜查令，就让他们进入上面写明的地方。"), say: t("May I see your papers, please?", "¿Puedo ver sus papeles, por favor?", "请问可以看一下您的文件吗？") },
+      { ...CALL, how: t("{boss} decides about the kitchen and staff areas, not you. Say this.", "{boss} decide sobre la cocina y las áreas del personal, no usted. Diga esto.", "厨房和员工区域能不能进，由{boss}决定，不是您。这样说："), say: t("Sorry, I can't give you permission to go in the back. Please talk to my manager.", "Perdone, no puedo darle permiso para pasar atrás. Por favor hable con mi gerente.", "不好意思，我没有权力让您进后面，请和我的经理谈。"), src: ["ca-gobiz", "ca-450"],
+        own: { with: undefined, do: t("The kitchen and staff areas are private.", "La cocina y las áreas del personal son privadas.", "厨房和员工区域是非公开的。"), how: t("Without a judge's warrant, you can say no. Say this.", "Sin la orden de un juez, usted puede decir que no. Diga esto.", "没有法官签发的搜查令，您可以拒绝。这样说："), say: t("I don't give you permission to go in the back without a judge's warrant.", "No le doy permiso para pasar atrás sin la orden de un juez.", "没有法官签发的搜查令，我不同意您进后面。") } },
+      { id: "warrant", with: "photo", src: ["ca-450", "ca-gobiz"], do: t("Ask to see their papers. Take a photo.", "Pida ver sus papeles. Tome una foto.", "请对方出示文件，并拍照。"), how: t("A judge's warrant has a court's name at the top and a judge's signature. With one, let them in where it says.", "La orden de un juez lleva arriba el nombre de un tribunal y la firma de un juez. Con ella, déjelos entrar donde dice.", "法官签发的搜查令，顶部有法院名称，并有法官签名。有这种搜查令，就让他们进入上面写明的地方。"), say: t("Can I see your papers, please?", "¿Puedo ver sus papeles, por favor?", "请问可以看一下您的文件吗？") },
       { id: "i9", src: ["ice-i9"], do: t("A notice about I-9 forms isn't due today.", "Un aviso sobre los formularios I-9 no vence hoy.", "关于 I-9 表格的通知，不用今天就交。"), how: t("The owner gets at least three business days. Give it to {boss} now.", "El dueño tiene al menos tres días hábiles. Déselo a {boss} ahora.", "老板至少有三个工作日。请马上交给{boss}。"), own: { how: t("You get at least three business days.", "Usted tiene al menos tres días hábiles.", "您至少有三个工作日。") } },
       { id: "staff72", only: ["CA"], src: ["ca-450"], do: t("For {boss}: tell all staff within 72 hours.", "Para {boss}: avise a todo el personal en 72 horas.", "请{boss}注意：72 小时内告知全体员工。"), how: t("California asks for it when an I-9 notice comes.", "California lo exige cuando llega un aviso de I-9.", "收到 I-9 通知后，加州要求这样做。"), own: { do: t("Tell all staff within 72 hours.", "Avise a todo el personal en 72 horas.", "72 小时内告知全体员工。") } },
       { id: "quiet", src: ["ca-kyr"], do: t("You may stay silent, and ask for a lawyer.", "Usted puede guardar silencio y pedir un abogado.", "您可以保持沉默，也可以要求见律师。"), how: t("Never lie, and never show a false paper.", "Nunca mienta ni muestre un papel falso.", "不要说谎，也不要出示假证件。") },
@@ -213,9 +213,9 @@ export const KINDS: Kind[] = [
   {
     id: "police", pic: "cap", name: t("Police", "Policía", "警察"), badge: "Police, Sheriff", papers: ["business", "liquor"],
     steps: [
-      { id: "hello", do: t("Say hello. Ask how you can help.", "Salude. Pregunte en qué puede ayudar.", "先打招呼，问需要什么帮助。"), say: t("Hello. How can I help? I'm calling my manager now.", "Hola. ¿En qué puedo ayudar? Estoy llamando a mi gerente.", "您好，请问需要什么帮助？我现在就给经理打电话。"), own: { say: t("Hello. How can I help?", "Hola. ¿En qué puedo ayudar?", "您好，请问需要什么帮助？") } },
+      { id: "hello", do: t("Say hello. Ask how you can help.", "Salude. Pregunte en qué puede ayudar.", "先打招呼，问需要什么帮助。"), say: t("Hi! How can I help you? I'm calling my manager right now.", "Hola. ¿En qué puedo ayudar? Estoy llamando a mi gerente.", "您好，请问需要什么帮助？我现在就给经理打电话。"), own: { say: t("Hi! How can I help you?", "Hola. ¿En qué puedo ayudar?", "您好，请问需要什么帮助？") } },
       { ...CALL, how: t("They want to see the back, or the cameras? {boss} answers that.", "¿Quieren ver la parte de atrás o las cámaras? Eso lo responde {boss}.", "对方想看后面或监控？由{boss}来回答。") },
-      { id: "name", with: "photo", do: t("Write down their name and badge number.", "Anote su nombre y número de placa.", "记下对方的姓名和警号。"), how: t("Ask for the report number too.", "Pida también el número de reporte.", "也问一下报案编号。"), say: t("May I have your name, badge number and the report number, please?", "¿Me puede dar su nombre, número de placa y número de reporte, por favor?", "请问您的姓名、警号和报案编号是多少？") },
+      { id: "name", with: "photo", do: t("Write down their name and badge number.", "Anote su nombre y número de placa.", "记下对方的姓名和警号。"), how: t("Ask for the report number too.", "Pida también el número de reporte.", "也问一下报案编号。"), say: t("Can I get your name, your badge number and the report number, please?", "¿Me puede dar su nombre, número de placa y número de reporte, por favor?", "请问您的姓名、警号和报案编号是多少？") },
     ],
   },
   {
@@ -229,9 +229,9 @@ export const KINDS: Kind[] = [
   {
     id: "unsure", pic: "door", name: t("I'm not sure", "No estoy seguro", "我不确定"), badge: "", papers: ["business"],
     steps: [
-      { id: "hello", src: ["nyc-rights"], do: t("Ask who they're with.", "Pregunte de dónde vienen.", "问对方是哪个部门的。"), how: t("Then check it against the photo ID.", "Luego compárelo con la identificación con foto.", "再和带照片的证件核对。"), say: t("Hello. Who are you with, and why are you here today? May I see your ID, please?", "Hola. ¿De qué oficina viene y a qué viene hoy? ¿Puedo ver su identificación, por favor?", "您好。请问您是哪个部门的？今天来是为了什么？可以看一下您的证件吗？") },
+      { id: "hello", src: ["nyc-rights"], do: t("Ask who they're with.", "Pregunte de dónde vienen.", "问对方是哪个部门的。"), how: t("Then check it against the photo ID.", "Luego compárelo con la identificación con foto.", "再和带照片的证件核对。"), say: t("Hi! Who are you with, and what brings you in today? Can I see your ID, please?", "Hola. ¿De qué oficina viene y a qué viene hoy? ¿Puedo ver su identificación, por favor?", "您好。请问您是哪个部门的？今天来是为了什么？可以看一下您的证件吗？") },
       CALL,
-      { id: "scam", src: ["lac-fake"], do: t("They want money, or sell something? Say no.", "¿Piden dinero o venden algo? Diga que no.", "对方要钱，或者推销东西？拒绝。"), how: t("Fake inspectors sell posters and certificates. A real one sells nothing.", "Los inspectores falsos venden carteles y certificados. Uno de verdad no vende nada.", "假检查员会推销海报和证书。真正的检查员什么都不卖。"), say: t("No, thank you. Please send it to my manager in writing.", "No, gracias. Por favor envíelo a mi gerente por escrito.", "不用了，谢谢。请以书面形式发给我的经理。"), own: { say: t("No, thank you. Please send it to me in writing.", "No, gracias. Por favor envíemelo por escrito.", "不用了，谢谢。请以书面形式发给我。") } },
+      { id: "scam", src: ["lac-fake"], do: t("They want money, or sell something? Say no.", "¿Piden dinero o venden algo? Diga que no.", "对方要钱，或者推销东西？拒绝。"), how: t("Fake inspectors sell posters and certificates. A real one sells nothing.", "Los inspectores falsos venden carteles y certificados. Uno de verdad no vende nada.", "假检查员会推销海报和证书。真正的检查员什么都不卖。"), say: t("No, thank you! Can you send that to my manager in writing, please?", "No, gracias. ¿Puede enviárselo a mi gerente por escrito, por favor?", "不用了，谢谢。可以用书面形式发给我的经理吗？"), own: { say: t("No, thank you! Can you send that to me in writing, please?", "No, gracias. ¿Puede enviármelo por escrito, por favor?", "不用了，谢谢。可以用书面形式发给我吗？") } },
       LEAVE,
     ],
   },

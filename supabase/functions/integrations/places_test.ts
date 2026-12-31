@@ -71,6 +71,31 @@ Deno.test("A location the app marks closed is never a place, and goes to the clo
   assertEquals(sc.map((p) => p.name), ["Closed pop-up"]);
 });
 
+Deno.test("every app: a closed record beside one the same app still runs at that street says nothing (item 152)", async () => {
+  const flushing = { locality: "Flushing", administrative_district_level_1: "NY", postal_code: "11354" };
+  const q = api([[() => true, () => ({ locations: [
+    { id: "L1", name: "Flushing", status: "ACTIVE", address: { address_line_1: "136-20 Roosevelt Ave", ...flushing } },
+    { id: "L0", name: "Flushing (old)", status: "INACTIVE", address: { address_line_1: "136-20 ROOSEVELT AVE.", ...flushing, postal_code: "11354-2201" } },
+    { id: "L9", name: "Main St", status: "INACTIVE", address: { address_line_1: "40-02 Main St", ...flushing } },
+  ] })]]);
+  const qc: Place[] = [];
+  assertEquals((await squarePlaces(q.call, "https://connect.squareup.com", "2026-09-16", qc)).map((p) => p.id), ["L1"]);
+  assertEquals(qc.map((p) => p.id), ["L9"], "only the closed one with no live record at its street is a closed store");
+  const at = (line: string) => ({ addressLines: [line], locality: "Queens", administrativeArea: "NY", postalCode: "11101", regionCode: "US" });
+  const g = api([[() => true, () => ({ locations: [
+    { name: "locations/1", title: "Golden Ox", storefrontAddress: at("1 Main St"), openInfo: { status: "OPEN" } },
+    { name: "locations/2", title: "Golden Ox", storefrontAddress: at("1 MAIN ST."), openInfo: { status: "CLOSED_PERMANENTLY" } },
+  ] })]]);
+  const gc: Place[] = [];
+  assertEquals((await gbpPlaces(g.call, 3, gc)).map((p) => p.id), ["locations/1"]);
+  assertEquals(gc, [], "Google's duplicate listing closed for good beside the live one");
+  const node = (id: string, isActive: boolean, address1: string) => ({ id, name: "Shop", isActive, address: { address1, city: "Queens", provinceCode: "NY", zip: "11101", countryCode: "US" } });
+  const sh = api([[() => true, () => ({ data: { locations: { nodes: [node("gid://shopify/Location/2", false, "1 Main St"), node("gid://shopify/Location/3", true, "1 Main St"), node("gid://shopify/Location/4", false, "9 Elm St")], pageInfo: { hasNextPage: false } } } })]]);
+  const sc: Place[] = [];
+  assertEquals((await shopifyPlaces(sh.call, "x.myshopify.com", "2026-10", 2, sc)).map((p) => p.id), ["gid://shopify/Location/3"]);
+  assertEquals(sc.map((p) => p.id), ["gid://shopify/Location/4"]);
+});
+
 Deno.test("Google Business Profile: live music from each location's own attributes, and only a true BOOL says so", async () => {
   const ATTR = "https://mybusinessbusinessinformation.googleapis.com/v1/locations/";
   const loc = (n: string, city: string) => ({ name: `locations/${n}`, title: `Store ${n}`, storefrontAddress: { regionCode: "US", postalCode: "90012", administrativeArea: "CA", locality: city, addressLines: [`${n} Main St`] } });

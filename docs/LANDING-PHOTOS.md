@@ -5,6 +5,12 @@ harsh direct on-camera flash at night, rain or dark around the edges, real unpos
 natural skin, film grain, flash falloff into black, warm tones, no readable text or logos. Generated with Higgsfield.
 Shown with "Illustrative photos, not customers." Files: site/img/stories/*.webp (900 x 1200, quality 78).
 
+## On the wall, under the first screen (since 2026-12-30)
+Nine of them stand behind the agencies' forms on the wall under the home page's first screen, five (one of the same) beside what a yes smells, sounds,
+tastes, feels and looks like, and the crew waving their caps is what five thousand sheets turn into (scripts/art/yes/README.md). The note is the one below, a
+line under the wall: "Illustrative scenes. The permits are the real ones each project needs." It stays with them wherever they go: nobody
+in these pictures is a customer.
+
 ## On the page (the home page, "Why we exist" (was site/next.html until 2026-11-01))
 Shown as one carousel copied from america.gov's hero (2026-11-01): one large rounded photo at a time, the customer's
 request in a white pill over its top edge, "Cleared with Placetta:" and the real permits that project needs below,
