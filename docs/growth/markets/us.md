@@ -49,6 +49,14 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-31: four kinds of reader, each met where they are (the founder: "promise-led, solution-aware copy ... give the process a name ... start by describing their pain better than they can ... people who dont realize
+  they have a problem", "cut in half, you show whats inside", "stack proof, demos, reviews and guarantees", "make future product offerings popup as notifications"). On the home page: a coffee shop to cut open, standing on San Francisco's
+  own list of fifteen filings (any of five kinds of shop in 52 cities); the way it's done, by name (the Yesfall; in Chinese 关关过); a wall of what it takes by hand, which comes down when its string is pulled; sixteen
+  industries, each with its rule; five things we don't sell yet, as the messages they'd send; and a doubt to put on a scale. Two pages for ads, in no menu: `/stuck`, for whoever is waiting on a permit, and `/empty-shop`, for whoever hasn't said they want a shop.
+  To judge it, from the day it is live: which doubt is pressed most (`doubt_pick`; the first screen should answer that one); what people want told first (`soon_want`, then rows in `plan_requests` with source `soon`: that is the order to build in);
+  shops cut open against plans opened from there (`cut_open`, then `cut_go`); and on the two pages, how many read to the end and go on (`stuck_called`, then `stuck_plan`; `empty_peek`, then `empty_plan`). Each page needs a few hundred
+  readers from one ad before its rate says anything.
+  Not known: whether anybody searches for or repeats the name. And the home page is long: after a week, the part with the fewest presses that answers no objection is the first to go.
 - 2026-12-30, evening: the pages a large company reads (the founder: "make fortune 500s, fortune 100, 50s, and hyperscaling startups all trust us instantly ... enterprise plans
   and packages for big corporate deals"; "100,000x more urgent and fomo"). `/pricing` asks how many stores and draws exactly that many; the price is the same $149 for everybody, from one
   store to five thousand, with four packages at it (Pilot, Rollout, Portfolio, National) and a proposal to download, made out to the company. Nobody it was compared with prints what a company

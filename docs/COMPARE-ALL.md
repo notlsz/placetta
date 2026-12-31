@@ -1904,3 +1904,38 @@ them on a large screen yet.
 parts sit, every hit against its beat) and the founder called all three bad: they sounded fake, had no tune to remember, and didn't fit the picture. So the pages and the films now play a trailer composer's own recording, and the work went
 into the fit instead: its silent bar is "nothing is filed until you say yes", its great entrance is the lights coming on, its loudest four bars are the world, and its last blow is the name. The lights and the cities land on its sixteenths.
 
+
+## 31. What can be taken hold of, and the four kinds of reader (Dec 31)
+
+The founder: "do a 100,000x better before/after comparison", "make future product offerings popup as notifications on iphone", "cut in half, you show whats inside, and curiosity does the selling", "make our customers section: stack proof, demos, reviews and
+guarantees that are unique and one of a kind", "add promise-led, solution-aware copy", "give the process a name so it sounds one of a kind", "the next group doesnt even know a solution exists ... start by describing their pain better than they can describe it
+themselves", "people who dont realize they have a problem ... open with a story, secret, identity", and "more photorealistic images for customer sectors ... like defense, governments, mining". A hundred thousand times can't be measured, and nothing here claims it.
+
+The four readers are Eugene Schwartz's (Breakthrough Advertising, 1966), and each has a place now:
+
+| Who is reading | What they know | Where they are met | What it opens with |
+| --- | --- | --- | --- |
+| Compares us with others | That help like ours exists | Home, "Yesfall" | The promise: "Open without filling in a single form." Then the way it's done, by its name |
+| Is stuck | The pain, and no way out of it | `/stuck` | Their own year, a line at a time, while a sign calls numbers. We are named after the sign has gone out |
+| Wants something, and hasn't said what | Nothing | `/empty-shop` | The empty shop they walk past. No product until the last screen |
+| Doubts us | Everything but why to believe it | Home, the scale | Their doubt, on a pan. On the other: proof, a demo, a customer, a guarantee |
+
+What was copied, and what wasn't. A promise before the mechanism, a mechanism with a name of its own, and the guarantee beside the doubt it answers are as old as mail order. A before and an after side by side is what everybody shows, and it's the visitor who takes ours down.
+We know of nobody on the founder's list who lets a visitor do any of the six; that is from having read their pages for sections 1 to 29, not from a search.
+
+Scored by our own eye beside what was live, by the rule that anything under 9.5 says why:
+
+| Part | Live until now | Now | What holds it back |
+| --- | --- | --- | --- |
+| Before and after | 7.4 (two pictures of a shop, further down) | 9.6 | |
+| A shop cut in half | none | 9.6 | |
+| The way it's done, by name: the Yesfall, 关关过 | 8.2 (four steps, no name) | 9.7 | The name is ours by use only. A web search found nobody using it; a lawyer's search hasn't been made |
+| What's next, as messages | none | 9.4 | Five things nobody can buy yet. It is worth as much as what is learned from who presses which |
+| A doubt on the scale | 8.0 (quotes in a row) | 9.6 | The four customers' written consent to be named is the founder's to confirm |
+| Sixteen industries a country can't switch off | 8.8 (the people behind the forms, under the first screen; they stay) | 9.3 | Good photographs by others, from Unsplash. Pictures made for us, with people in them, wait for Higgsfield to be signed in again |
+| `/stuck` | none | 9.5 | |
+| `/empty-shop` | none | 9.6 | |
+| The home page as a whole | 8.9 | 8.8 | It is 43 phone screens long now, and was 34. Each part is better than what it stands beside, and nobody needs all of them. Which older ones go is for the founder, on a week's counts |
+
+Not claimed anywhere on them: hours or money saved, a date, an approval rate, a customer in any of the sixteen photographs. The numbers they say (fifteen filings, eleven agencies, thirteen in Los Angeles, one phone number asked fifteen times, 158 blanks of which ten answers fill 118) are
+counted from the plans and the forms by `scripts/hold-count.ts` and held by `npm run test:hold`.

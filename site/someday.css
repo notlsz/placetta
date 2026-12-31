@@ -1,5 +1,6 @@
 /* "Someday" (site/someday.js, scripts/seo/someday-page.mjs): the stage on the home page and on /someday, and below it there, everybody's sentence. */
-.smd{position:relative;background:#0C0B0A;color:#F6F4EF;--g:max(24px,calc((100vw - 1200px)/2));-webkit-tap-highlight-color:transparent}
+.smd{position:relative;background:#0C0B0A;color:#F6F4EF;--g:max(40px,calc((100vw - 1200px)/2));-webkit-tap-highlight-color:transparent}
+@media (max-width:1023px){.smd{--g:32px}}@media (max-width:767px){.smd{--g:24px}}
 .smd [hidden]{display:none!important}
 /* clip, not hidden: a box that only hides what runs past it can still be scrolled, by a browser bringing a button into view, and everything on this one then
    stood 78 points too high for good (docs/LESSONS.md, 2026-12-30) */

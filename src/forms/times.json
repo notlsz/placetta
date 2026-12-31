@@ -56,8 +56,8 @@
   "published": true
  },
  "sf-dph-health-permit": {
-  "en": "Apply for the health permit at least 1 month before you open.",
-  "zh": "须在开业前至少 1 个月申请卫生许可证。",
+  "en": "The city says to apply at least 1 month before you open, and its restaurant guide says 6 to 8 weeks.",
+  "zh": "市政府网页说至少在开业前 1 个月申请，餐厅指南说提前 6 到 8 周。",
   "days": 30,
   "source": "https://sf.gov/get-health-permit-open-restaurant-bar-or-other-retail-food-location",
   "published": true
