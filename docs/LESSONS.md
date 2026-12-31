@@ -17966,3 +17966,20 @@ whole screen, was asked for last. And a phone was sent the whole frame of a pict
 - What is seen first is asked for first: the picture, then the name on the sign, then the type. Type is preloaded at low urgency behind them; it was an eighth of a second later for it.
 - A phone is sent the part of a picture it shows.
 - Of two pictures one size, one behind the other, the browser may wait for the one behind. The hidden one covers a hair less.
+## 2026-12-31: an office saved its fee schedule again, one dot shorter, and two fees were called gone (found by the re-read, fixed before a row abstained)
+
+**What happened.** The day after Missouri's six rows were moved to the Secretary of State's schedule of fees, the re-read called two of them gone: incorporation ("$30,000 or
+less ... $53.00") and the limited partnership's certificate ("... $100.00"). Both fees were on the schedule as quoted. The file had been saved again overnight (the page's hash
+changed) and the row of dots between each filing's name and its fee was one dot shorter: 80 where the row quoted 81, 139 where it quoted 140. The third row read on that file,
+which has no dots in it, was found.
+
+**The cause.** A schedule's leader dots were matched one for one. They are layout, set by the width of a column, and 22 rows quote them (Missouri, Michigan, Wyoming, Kansas):
+any of them would be called gone the day its office set the page again, or the day a different reader of PDFs counted the dots another way. The reader already took a line
+break, a space before a full stop and a curled quote as the same sentence.
+
+**The guard.** `norm` (scripts/eval/proof-read.py) reads four dots or more, with the space after them, as four, in the quote and on the page alike. An ellipsis of three is
+left as written, and the name before the dots and the fee after them are still matched to the letter and the cent. A property holds each: fewer dots, spaced dots and a line
+break are found; another fee, another name, no dots and three dots are not.
+
+**The rule.** What a page's layout puts between two facts is not part of the sentence. Before a sentence is called gone, see what differs: when it is only spacing, dots
+or a break, the reader is what is wrong.

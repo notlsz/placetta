@@ -554,6 +554,30 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
       || `got ${JSON.stringify(got)} ${py.stderr.slice(0, 200)}`);
 }
 
+// 2026-12-31: Missouri's Secretary of State saved its fee schedule again with one dot fewer between two filings' names and
+// their fees (80 where the row quoted 81, 139 where 140), every fee as it was, and the re-read called both rows gone. A
+// row of leader dots is layout, as a line break is: any four or more read alike, with or without a space after them. A
+// changed fee, a changed name and an ellipsis of three still read as what they are.
+{
+  const d = (n: number) => ".".repeat(n);
+  const cases: [string, string, boolean][] = [
+    [`$30,000 or less${d(81)}$53.00`, `Fees: $30,000 or less${d(80)}$53.00 120,001 to 130,000${d(60)}$103.00`, true],
+    [`Certificate of Limited Partnership (domestic/foreign)${d(140)} $100.00`, `Certificate of Limited Partnership (domestic/foreign)${d(139)} $100.00 Amendment${d(50)} $20.00`, true],
+    [`Certificate of Limited Partnership (domestic/foreign)${d(140)} $100.00`, `Certificate of Limited Partnership (domestic/foreign)${d(12)}\n$100.00`, true],
+    [`Expedited Filing Service - Same Business Day${d(46)}$1,400.00`, `Expedited Filing Service - Same Business Day ${". ".repeat(30)}$1,400.00`, true],
+    [`$30,000 or less${d(81)}$53.00`, `$30,000 or less${d(81)}$58.00`, false],
+    [`$30,000 or less${d(81)}$53.00`, `$30,000 or less $53.00`, false],
+    [`$30,000 or less${d(81)}$53.00`, `$30,000 or less... $53.00`, false],
+    [`$30,000 or less${d(81)}$53.00`, `$40,000 or less${d(81)}$53.00`, false],
+    ["wait... then file", "You may wait.... then file", false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([m.norm(q) in m.norm(t) for q,t in json.load(sys.stdin)]))"],
+    { input: JSON.stringify(cases.map(c => [c[0], c[1]])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a row of leader dots between a filing and its fee is found however many dots the page has today, and a changed fee or name is not", cases.map((c, i) => [c[0], c[1], c[2], got[i]] as const), ([q, t, want, is]) =>
+    is === want || `${q.slice(0, 24)} in ${t.slice(0, 40)}: found is ${is}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`);
+}
+
 // 2026-12-12: Spain's Seguridad Social answered its employer registration page in English, where it had answered in
 // Spanish that afternoon, and the Spanish sentence the row quotes was called gone by the re-read, then reported as a
 // changed rule by the nightly sweep. Its cache keeps one language per address, whoever asks. A real page without the
