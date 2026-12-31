@@ -754,7 +754,9 @@ item in a row on one axis, one focus per screen).
   building), a size at another time (current, proposed) and anything filed or waiting for approval never move (0 lines
   to type). 18 new checks in test:plan and 5 in test:agent (they fail without it). No screen changed. Score 9: the chat
   and every form agree, as Sierra and Lindy keep one record in step with its system; the store's page still doesn't
-  show the size (item 159) and a floor plan's area is item 121.
+  show the size (item 159) and a floor plan's area is item 121. Not on main yet: scripts/push.sh passed 110 of 111
+  suites here, and test:yes (a site page this change doesn't touch) failed on this machine's fonts, a different 2 of 175
+  checks each run, so the change waits on branch autonomy/item-119-sqft for a push from a machine with GitHub's fonts.
 - 2026-12-30 13:00 UTC (Dec 30 8 am, Eastern), autonomy builder: an inspection's date saved with no application is
   held through its booking's store (item 149; no database read is open to this run, so the feedback query was not run;
   items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, a date booked by phone, email or the team (the
