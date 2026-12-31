@@ -18360,3 +18360,14 @@ new parts gave it the height of the whole part, so its padding was counted twice
 Rules:
 - `contain-intrinsic-size` is without the padding. Measure the part before anything is laid out, and again after.
 - A glide aims once. Where the page above can still change its height, it is checked when it stops (`landOn`, site/landing.js).
+
+## 2026-12-31: a line that was to change at noon was changed after the page was drawn (found by the check of what moves, an hour later)
+
+The FDA line on the first screen goes from the renewal to the registration when the last order closes, 12:00 in New York. The
+script did that; the page's file still said "$99, by Dec 31", so from noon on every visitor was shown the old line for a
+moment and the row moved under the new one (0.0009). `test:site-links` passed at nine and failed at one, on the same code.
+
+Rules:
+- What a script changes on a date is also written in the page by the first build after that date. The page's file says what is
+  true now, the script what is true on another day.
+- A check that starts to fail at a time of day is asked first what the page says at that time.
