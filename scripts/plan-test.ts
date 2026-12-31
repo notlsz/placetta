@@ -568,6 +568,21 @@ import { docSeats } from "../src/plan/seatsDoc";
   eq([pdif.kind, pdif.kind === "differs" && pdif.had], ["differs", 70], "a count the owner set is never overwritten by a document: both go to the person");
   eq([docSeats(sf, { name: "p" }, plan("90")).kind, docSeats(two, { name: "p" }, plan("90 inside, 20 outside"), "ny").kind, docSeats(two, { name: "p" }, [...plan("90"), ...plan("60")], "ny").kind, docSeats(two, { name: "p" }, [{ label: "Hand sinks", value: "2", quote: "2" }], "ny").kind],
     ["none", "none", "none", "none"], "one store (the Seats fact counts), a count that isn't a number, two counts in one plan, or no seats: nothing here");
+  // A plan's file name says whose (docs/AUTONOMY.md item 120): one store's own word or a place only its address is in
+  const three = { ...two, stores: [...two.stores, { ...two.stores[1], id: "as", name: B("Astoria", "阿斯托利亚"), address: "31-10 Steinway St, Astoria, NY 11103", apps: [] }] };
+  const pn = docSeats(three, { name: "astoria-floor-plan.pdf" }, plan("64"));
+  eq([pn.kind, pn.kind === "store" && pn.store.id, pn.kind === "store" && pn.by], ["store", "as", "name"], "astoria-floor-plan.pdf with no application and no address: the Astoria store's, by its name");
+  eq((r => r.kind === "store" && r.store.id)(docSeats(three, { name: "Queens floor plan.pdf" }, plan("64"))), "as", "a borough only one store's address is in names that store");
+  eq((r => r.kind === "store" && r.store.id)(docSeats(three, { name: "scan.pdf", tag: B("Astoria floor plan", "阿斯托利亚平面图") }, plan("64"))), "as", "the document's label names the store the same way");
+  eq((r => r.kind === "store" && r.store.id)(docSeats(three, { name: "san-francisco-seating.pdf" }, plan("64"))), two.stores[0].id, "the San Francisco store's own city in the name");
+  eq(docSeats(three, { name: "astoria-and-san-francisco-plans.pdf" }, plan("64")).kind, "whose", "a name that fits two stores: nobody's, she asks");
+  eq(docSeats(three, { name: "floor-plan-v2.pdf" }, plan("64")).kind, "whose", "a name that says no store: nobody's, as before");
+  eq(docSeats(three, { name: "boston-floor-plan.pdf" }, plan("64")).kind, "whose", "a city that is no store's: never put on a store");
+  eq(docSeats({ ...three, stores: three.stores.map(s => (s.id === "ny" ? { ...s, apps: ["nyh"] } : s)) }, { name: "astoria-floor-plan.pdf", app: "nyh" }, plan("64")).kind, "whose", "the name says Astoria and the application another store: nobody's");
+  eq(docSeats(three, { name: "astoria-floor-plan.pdf" }, plan("64"), "ny").kind, "whose", "in the Pell St store's job, a plan named for Astoria is never put on Pell St");
+  eq((r => r.kind === "store" && r.store.id)(docSeats(three, { name: "astoria-floor-plan.pdf" }, plan("64"), "as")), "as", "in Astoria's own job its plan is Astoria's");
+  eq(docSeats(three, { name: "astoria-floor-plan.pdf" }, plan("64", [{ label: "Address", value: "9 Pell St, New York, NY" }])).kind, "whose", "the name says Astoria and the printed address Pell St: nobody's");
+  eq((r => r.kind === "store" && r.by)(docSeats(three, { name: "astoria-floor-plan.pdf" }, plan("64", [{ label: "Address", value: "31-10 Steinway St, Astoria, NY 11103" }]))), "address", "name and address agree: the address is the reason given");
 }
 // Live music an app lists, after the plan (docs/AUTONOMY.md item 34, 2026-12-18): Google Business Profile's "Live music" for
 // a store puts its city's entertainment permit in that store's plan by itself, with the app's words and the agency's.
