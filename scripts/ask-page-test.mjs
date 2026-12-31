@@ -31,7 +31,7 @@ async function open(path = "/ask", o = {}) {
   if (o.script) await p.addInitScript(o.script); await p.goto(BASE + path, { waitUntil: "load" }); return { p, c, asked, errs };
 }
 const state = p => p.evaluate(() => { const v = e => !!e && !e.hidden, $ = q => document.querySelector(q); return { say: v($("[data-say]")) ? $("[data-say]").innerText.trim() : "", note: v($("[data-note]")) ? [...$("[data-note]").querySelectorAll("span")].map(e => e.textContent).join(" ") : "", act: v($("[data-act]")) ? $("[data-act]").innerText.trim() : "", href: $("a.ak-btn")?.getAttribute("href") ?? "", rows: [...document.querySelectorAll(".ak-rows li")].map(e => ({ t: e.querySelector("b").textContent, by: e.querySelector(".ak-by").textContent, fee: e.querySelector(".ak-fee")?.textContent ?? "", sure: !e.classList.contains("ask") })), ghost: $("[data-ghost]").textContent, line: $("#ak-line").value }; });
-const say = async (p, line, until = s => !!s.say) => { await p.fill("#ak-line", line); for (let i = 0; i < 120; i++) { await p.waitForTimeout(100); const s = await state(p); if (s.line === line && until(s)) { await p.waitForTimeout(850); return state(p); } } return state(p); };
+const say = async (p, line, until = s => !!s.say) => { await p.fill("#ak-line", line); for (let i = 0; i < 120; i++) { await p.waitForTimeout(100); const s = await state(p); if (s.line === line && until(s)) { await p.waitForTimeout(850); const z = await state(p); if (until(z)) return z; } } return state(p); };   // the count may still be climbing to it
 
 /* 1, 2 */
 { const { p, asked, errs, c } = await open(); await p.click("#ak-line"); let s = await say(p, "Get married in Las Vegas", x => /^1 permission/.test(x.say));
