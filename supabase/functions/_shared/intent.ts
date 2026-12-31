@@ -72,7 +72,8 @@ export type Lead = {
   answers?: { way?: string | null; volume?: string | null; from?: string | null; file?: string | null; name?: string | null; need?: string | null; business?: string | null; city?: string | null;
     first?: string | null; last?: string | null; role?: string | null; ask?: string | null; note?: string | null; teams?: number | null; quote?: string | null; kind?: string | null; numbers?: Record<string, number> | null;
     plan?: { state?: string | null; city?: string | null; idea?: string | null } | null;
-    place?: string | null; passport?: string | null; open?: string | null; done?: number | null; of?: number | null } | null;
+    place?: string | null; passport?: string | null; open?: string | null; done?: number | null; of?: number | null;
+    day?: string | null; part?: string | null; zone?: string | null; what?: string | null } | null;
   utm?: Record<string, string> | null; page_url?: string | null; referrer?: string | null;
 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -121,6 +122,14 @@ function asked(r: Lead, zh: boolean): { short: string; says: string; subject: st
     const n = /^\d{1,4}$/.test(String(a.volume ?? "")) ? Number(a.volume) : 0, brings = ({ refer: "tenants", sign: "clients who open stores", cosell: "franchisees", build: "software for stores" } as Record<string, string>)[a.from === "home" ? String(a.way) : ""];
     return { short: "the partner program", says: `applied to join the partner program${brings ? `, bringing ${brings}` : ""}${n ? `, about ${n} stores a year` : ""}.`, subject: titled("Your application", "您的合作申请"),
       body: n ? (zh ? "已收到您的合作申请。这些店大多开在哪些城市？" : "Got your application to partner with us. Which cities are those stores opening in?") : zh ? "已收到您的合作申请。您的客户未来一年大约要开多少家店？" : "Got your application to partner with us. How many openings do your clients have in the next year?" };
+  }
+  // a call asked for on the site (site/call.js): the day, the part of it and the zone are theirs; the first reply gives the hour
+  if (r.source === "call") {
+    const read = /^\d{4}-\d{2}-\d{2}$/.test(String(a.day ?? "")) ? new Date(a.day + "T12:00:00Z") : null, day = read && !Number.isNaN(+read) ? read : null, part = (["morning", "afternoon", "evening"] as const).find(x => x === a.part), zone = line(a.zone, 40), about = line(a.what, 200);
+    const en = day ? day.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }) : "a day they'll name", cn = day ? day.toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long", timeZone: "UTC" }) : "您方便的那天";
+    const hour = { morning: "10:00 AM", afternoon: "2:00 PM", evening: "7:00 PM" }[part ?? "morning"], cnPart = { morning: "上午 10 点", afternoon: "下午 2 点", evening: "晚上 7 点" }[part ?? "morning"];
+    return { short: `a call, ${en}${part ? ` ${part}` : ""}`, says: `asked for a call: ${en}${part ? `, ${part}` : ""}${zone ? `, their time (${zone})` : ""}.${about ? ` Opening: ${about}` : ""}`, subject: titled("Your call", "您的预约通话"),
+      body: zh ? `${cn}${cnPart}（您当地的时间）可以吗？回复一个能打给您的号码，我们准时来电。` : `Does ${en} at ${hour}, your time, work? Reply with the number to reach you on, and we'll call.` };
   }
   if (r.source === "sponsor") return { short: "sponsoring Placetta", says: "asked to sponsor Placetta.", subject: titled("Your sponsorship", "您的赞助意向"), body: zh ? "已收到您的赞助意向。您最想让哪些读者看到您？" : "Got your note about sponsoring Placetta. Which readers do you most want to reach?" };
   // a plan kept from its own page (/plan): they have the whole list already, so the reply gives it back and asks about the space

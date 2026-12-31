@@ -134,7 +134,13 @@ export const BEACHHEAD: OfficialForm[] = [
   f({ id: "wa-lcb", form: "Beer and/or wine restaurant license (RCW 66.24.320)", title: B("Beer and/or wine restaurant license", "餐厅啤酒和/或葡萄酒执照"),
     agency: B("Washington State Liquor and Cannabis Board", "华盛顿州酒类与大麻管理局"), level: "state", where: "WA", segments: [R], needs: { alcohol: true }, method: "online", order: 71,
     how: B("Added to the Washington business license as a liquor license application; $600 a year for beer and wine together.", "作为酒类执照申请附加在华盛顿州营业执照上；啤酒和葡萄酒合并年费 600 美元。"),
-    url: "https://secure.dor.wa.gov/home", info: "https://app.leg.wa.gov/RCW/default.aspx?cite=66.24.320", fee: 600, feeNote: B("$600 a year for a combined beer and wine license ($300 for one).", "啤酒和葡萄酒合并执照每年 600 美元（单项 300 美元）。"), renews: B("Every year.", "每年。"),
+    url: "https://secure.dor.wa.gov/home", info: "https://app.leg.wa.gov/RCW/default.aspx?cite=66.24.320", fee: 600, feeNote: B("$600 a year for a combined beer and wine license ($300 for one).", "啤酒和葡萄酒合并执照每年 600 美元（单项 300 美元）。"), 
+    // the Liquor and Cannabis Board's own "Renew Your License" page (read 2026-12-30 with curl): the yearly fee is due on
+    // the license's expiration date, the Department of Revenue sends the notice about 45 days before it, and the page
+    // gives no day of the year and does not count the first term from the approval, so no date is read from this line
+    // and Odelia asks for the one printed on the license (as Florida's, above)
+    renews: B("Every year, by the date printed on the license.", "每年续期，日期以执照所印为准。"),
+    renewsProof: { quote: "You must pay your annual license fee before or on your expiration date to avoid late renewal penalties", read: "https://lcb.wa.gov/licensing/renew-your-license", checked: "2026-12-30" },
     proof: P("a beer and/or wine restaurant license to sell beer, including strong beer, or wine, or both, at retail, for consumption on the premises.", "https://app.leg.wa.gov/RCW/default.aspx?cite=66.24.320") }),
   f({ id: "nj-abc", form: "Plenary retail consumption license (municipal)", title: B("Retail alcohol license from the municipality", "市镇签发的酒类零售执照"),
     agency: B("Your municipality's issuing authority, with the NJ Division of Alcoholic Beverage Control", "所在市镇签发机关（会同新泽西州酒类管理处）"), level: "city", where: "NJ", segments: [R, T], needs: { alcohol: true }, method: "in_person", order: 71,
