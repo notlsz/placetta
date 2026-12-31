@@ -1,6 +1,5 @@
-# make-film.sh <scenes dir> <out.mp4>: the scenes joined as they are, and the sound the same clock made
-set -e; cd "${DEMO_WORK:-/tmp/film}"; S=$1; OUT=$2; rm -f $S/list.txt; for a in dark ask find fill yes light open many world end; do echo "file '$S/$a.mp4'" >> $S/list.txt; done
-ffmpeg -y -loglevel error -f concat -safe 0 -i $S/list.txt -c copy $S/all.mp4
-D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $S/all.mp4); I=$(ffmpeg -hide_banner -i film.wav -af ebur128=peak=true -f null - 2>&1 | grep -E "^ +I:" | tail -1 | awk '{print $2}'); G=$(python3 -c "print(round(-15.0-($I),2))"); echo "picture $D s; sound $I LUFS, raised $G dB"
-ffmpeg -y -loglevel error -i $S/all.mp4 -i film.wav -filter_complex "[1:a]volume=${G}dB,alimiter=limit=0.84:attack=4:release=120:level=false,afade=t=out:st=$(python3 -c "print(round($D-1.6,2))"):d=1.6,atrim=0:$D[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 256k -movflags +faststart "$OUT.part.mp4"; mv "$OUT.part.mp4" "$OUT"
-ffmpeg -hide_banner -i "$OUT" -af ebur128=peak=true -f null - 2>&1 | grep -E "^ +(I|LRA|Peak):" | tail -3; ls -la "$OUT" | awk '{print $5/1e6 " MB"}'; ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration -of csv=p=0 "$OUT"
+# demo/film/make-film.sh <scenes dir> <end.mp4> <out.mp4>: the scenes (capture.mjs) told again on the beat (warp.py), the white end
+#   (node scripts/ask-film/end.mjs <end.mp4>), and the track (track.py). Python needs numpy, scipy and numba.
+set -e; H=$(cd "$(dirname "$0")" && pwd); S=$1; E=$2; OUT=$3; W=$(mktemp -d); python3 "$H/warp.py" "$S" "$W/r.mp4"; python3 "$H/track.py" "$H/track.json" "$W/t.wav"
+ffmpeg -y -loglevel error -i "$W/r.mp4" -c copy -bsf:v h264_metadata=sample_aspect_ratio=1/1 "$W/a.mp4"; printf "file '%s'\nfile '%s'\n" "$W/a.mp4" "$(realpath "$E")" > "$W/list.txt"; ffmpeg -y -loglevel error -f concat -safe 0 -i "$W/list.txt" -c copy "$W/all.mp4"
+D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$W/all.mp4"); ffmpeg -y -loglevel error -i "$W/all.mp4" -ss 0.012 -i "$W/t.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -t "$D" -movflags +faststart "$OUT.part.mp4" && mv "$OUT.part.mp4" "$OUT"; rm -r "$W"; echo "$OUT $D s"

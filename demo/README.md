@@ -7,13 +7,18 @@ every light is a permission that can be pressed and read at its source.
 
 It is one clock (`src/main.ts`) with ten scenes. The film is the same page told what time it is, a frame at a time.
 
+It keeps time with its music: the track is /ask's own (`src/site/ask-sound.ts`, 150 beats a minute, made by `scripts/play-sound/`),
+a layer more for every step. `steer` says which second of a scene is which second of ours, so whatever lands, lands on a
+beat: the lines, a light a sixteenth as they're found, and after the yes, when the music stops and starts over, one light on
+every beat. Without sound the pace is the same.
+
 ## What's true in it, and how
 
 - The plan, the forms and the answers on them come from the product's own code, imported, not copied (`src/engine.ts`:
   `src/once/`, `src/forms/coded.ts`, `src/sheet.ts`, `src/road/parts.ts`).
 - Every number on the screen is counted or timed as it's shown, on the machine it's shown on. The example person and
   address say they are examples. The shop says it's a rendering.
-- The papers are called applications, not official forms: some are an agency's online questions, laid out by us
+- The papers are called the agencies' own forms and questions, not official forms: some are an agency's online questions, laid out by us
   (Los Angeles, a coffee shop: seven of the agencies' own forms and the seller's permit's questions).
 - The map counts only the cities whose list is complete, and a city whose list isn't says so.
 - "Come due again" counts the filings whose own source gives them a renewal or a report, and no other.
@@ -28,7 +33,7 @@ It is one clock (`src/main.ts`) with ten scenes. The film is the same page told 
 | `site/` | the page as it's served: `index.html`, `app.js`, `demo.bin` (the room's 45 lights, the plans, the forms, the way out, the library, in the order the scenes ask for them; it's read as it arrives) and the link's picture |
 | `src/` | the page's code; `ear.js` and `ear-net.json`, the yes and no |
 | `set/` | how the pictures were made: the shop lit one lamp at a time (`room.py`), the street (`street.py`), the way out seen again from its renders (`way.py`), and the packers |
-| `film/` | the film: `capture.mjs` takes it from the page a scene at a time, `sound.mjs` makes its sound from the page's own cues, `make-film.sh` joins them |
+| `film/` | the film: `capture.mjs` takes it from the page a scene at a time, `warp.py` tells it again on the beat, `track.py` makes its music and every sound in it, `make-film.sh` joins them |
 
 `npm run demo:build` writes `site/` again from `src/` and what's already packed in it; `DEMO_NEW=<folder>` takes newer
 pictures and plans from there first. `npm run build` copies `site/` to `dist/demo/`. `npm run test:host` checks the pack.
