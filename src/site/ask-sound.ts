@@ -1,5 +1,5 @@
-/* The sound of /ask, for whoever turns it on: the music (four layers of one track, made by scripts/play-sound/loops.py) and what each thing on
-   the screen sounds like, in the same key. It plays the way a game's does: calm while you look, and a layer more for every round.
+/* The sound of /ask, for whoever turns it on: the music (four layers of one track, written in scripts/play-sound/score.py and played there by
+   recorded strings, brass, choir and drums beside a synthesizer) and what each thing on the screen sounds like, in the same key. It plays the way a game's does: calm while you look, and a layer more for every round.
    What lands, lands on the beat, because the page asks here when the next one is (`snap`) and flies there in that long.
 
    Nothing is loaded or made until `start`, which only a press or a key may call. One file holds it all, and says where the
@@ -7,15 +7,19 @@
 import MAP from "./ask-sound.json";
 type Spot = [number, number];
 const M = MAP as unknown as { mark: number; beat: number; bar: number; loops: Spot[]; one: Record<string, Spot> };
+/** How long a beat is, in seconds: 180 of them a minute. */
+export const BEAT = M.beat;
 /** Which note the i-th light plays: the tune, or for more than twelve a run to the top. */
-const TUNE = [3, 2, 1, 0, 1, 2, 1, 0, 1, 2, 3, 4];
+const TUNE = [3, 5, 4, 5, 6, 5, 4, 3, 5, 6, 8, 10];
 
+/** Nothing leaves louder than it can be played: the last fifth bends over instead of being cut off flat, which is heard as a crackle on the drums. */
+function ceiling(c: AudioContext, from: AudioNode): void { const way = c.createGain(), top = c.createWaveShaper(), m = 1.6, curve = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = (i / 512 - 1) * m, a = Math.abs(x); curve[i] = a < .78 ? x : Math.sign(x) * (.78 + .2 * Math.tanh((a - .78) / .2)); } top.curve = curve; way.gain.value = 1 / m; from.connect(way).connect(top).connect(c.destination); }
 export class Sound {
   on = false; private c: AudioContext | null = null; private b: AudioBuffer | null = null; private out: GainNode | null = null; private bed: GainNode | null = null; private lag = 0; private t0 = 0; private loops: { s: AudioBufferSourceNode; g: GainNode }[] = []; private due: { s: AudioBufferSourceNode; t: number }[] = []; private lv = 0; private halted = 0; private getting: Promise<void> | null = null; private file: string;
   constructor(file: string) { this.file = file; }
   /** From a press or a key, never before one. */
   async start(): Promise<void> {
-    if (!this.c) { const C = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; if (!C) return; const c = (this.c = new C({ latencyHint: "interactive" })), k = c.createDynamicsCompressor(); k.threshold.value = -7; k.ratio.value = 5; k.attack.value = .003; k.release.value = .13; this.out = c.createGain(); this.bed = c.createGain(); this.bed.connect(this.out); this.out.connect(k); k.connect(c.destination); document.addEventListener("visibilitychange", () => { if (document.hidden) void c.suspend(); else if (this.on) void c.resume(); }); }
+    if (!this.c) { const C = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; if (!C) return; const c = (this.c = new C({ latencyHint: "interactive" })), k = c.createDynamicsCompressor(); k.threshold.value = -7; k.ratio.value = 5; k.attack.value = .003; k.release.value = .13; this.out = c.createGain(); this.bed = c.createGain(); this.bed.connect(this.out); this.out.connect(k); ceiling(c, k); document.addEventListener("visibilitychange", () => { if (document.hidden) void c.suspend(); else if (this.on) void c.resume(); }); }
     this.on = true; const c = this.c; void c.resume(); this.out!.gain.cancelScheduledValues(c.currentTime); this.out!.gain.setTargetAtTime(.76, c.currentTime, .03);
     await (this.getting ??= (async () => { const given = await (window as unknown as { __ask?: Record<string, ArrayBuffer | Promise<ArrayBuffer> | undefined> }).__ask?.[this.file], raw: ArrayBuffer = given ?? (await fetch(this.file).then((r): Promise<ArrayBuffer> => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(this.file))))); this.b = await c.decodeAudioData(raw.slice(0)); const d = this.b.getChannelData(0), n = Math.min(d.length, this.b.sampleRate * .4); let i = 0; while (i < n && Math.abs(d[i]) < .25) i++; this.lag = i < n ? i / this.b.sampleRate - M.mark : 0; })().catch((e) => { this.getting = null; throw e; }));
     if (!this.on) return; this.loop(c.currentTime + .05);
@@ -28,6 +32,8 @@ export class Sound {
   level(n: number): void { const k = Math.max(0, Math.min(M.loops.length - 1, n)); if (k === this.lv) return; this.lv = k; if (!this.ready) return; const c = this.c!, t = c.currentTime + (k ? this.snap(.02, M.beat) : 0); this.loops.forEach((l, i) => { l.g.gain.cancelScheduledValues(t); l.g.gain.setTargetAtTime(i <= k ? 1 : 0, t, i <= k ? .004 : .5); }); }
   /** The first beat at least this many seconds from now; without sound, just that long. */
   snap(s: number, step = M.beat): number { if (!this.ready) return s; const p = this.c!.currentTime - this.t0; return Math.max(.01, Math.ceil((p + s) / step - .04) * step - p); }
+  /** Something flies past and is here in so many seconds. */
+  pass(secs: number, gain = .5): void { const n = M.one.fly[1]; this.play("fly", Math.max(0, secs - n), gain, 0, Math.max(1, Math.min(2.6, n / Math.max(.2, secs)))); }
   play(id: string, at = 0, gain = 1, pan = 0, rate = 1): void {
     if (!this.ready) return; const w = M.one[id], c = this.c!; if (!w) return; const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime + Math.max(0, at); s.buffer = this.b; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g); if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(this.out!); } else g.connect(this.out!); s.start(t, this.lag + w[0], w[1]); if (at > .02) { this.due = this.due.filter((d) => d.t > c.currentTime); this.due.push({ s, t }); }
   }
