@@ -5,31 +5,25 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = $("[data-pr]"), wj = $("[data-words]"); if (!root || !wj) return;
   const W = JSON.parse(wj.textContent), MOST = 5000, calm = matchMedia("(prefers-reduced-motion:reduce)").matches, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), num = n => n.toLocaleString("en-US"), money = n => W.money.replace("{n}", num(n)), clean = s => String(s || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trimStart();
   const track = (event, more) => { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event, lang: document.documentElement.lang, ts: Date.now() }, more)); } catch { /* counting never stops it */ } };
-  const S = { n: 100, o: 20, bill: "y", who: "" }; let city = null, own = false, sweep = 0;
-  // the slider goes up by times, not by steps: as far from 1 to 10 as from 500 to 5,000
-  const toT = n => Math.round(Math.log(n) / Math.log(MOST) * 1000), toN = t => { const v = Math.exp(Math.log(MOST) * t / 1000), k = v < 20 ? 1 : v < 100 ? 5 : v < 500 ? 10 : v < 1000 ? 50 : 100; return clamp(Math.round(v / k) * k, 1, MOST); };
-  const total = () => S.n * W.rate[S.bill] * (S.bill === "y" ? 12 : 1), yearly = () => S.n * W.rate.y * 12, E = { n: $("[data-count]"), r: $("[data-range]"), n2: $("[data-count2]"), o: $("[data-open]"), who: $("[data-who]"), who2: $("[data-who2]"), said: $("[data-said]") };
+  const S = { n: 100, o: 20, bill: "y", who: "" }; let city = null, dial = null, own = false; if (!window.plDial) return;
+  const total = () => S.n * W.rate[S.bill] * (S.bill === "y" ? 12 : 1), yearly = () => S.n * W.rate.y * 12, E = { n2: $("[data-count2]"), o: $("[data-open]"), who: $("[data-who]"), who2: $("[data-who2]"), said: $("[data-said]") };
   const digits = i => +i.value.replace(/\D/g, "") || 0, put = (i, v) => { if (document.activeElement !== i) i.value = v; };
   const lineOf = () => (S.bill === "m" ? (S.n === 1 ? W.pp.totalM1 : W.pp.totalM) : S.n === 1 ? W.pp.total1 : W.pp.total).replace("{n}", num(S.n)), vs = () => W.pp.vs.replace("{o}", num(S.o)).replace("{a}", money(S.o * W.ex[0])).replace("{b}", money(S.o * W.ex[1])), chain = () => S.n >= W.chain;
   const hash = () => `#p=${S.n}.${S.o}.${S.bill}.${encodeURIComponent(S.who)}`, link = () => location.origin + location.pathname + hash();
   function show() {
-    put(E.n, num(S.n)); E.n.style.setProperty("--c", num(S.n).replace(/,/g, "").length + (S.n > 999 ? .5 : 0)); E.r.value = toT(S.n); E.r.style.setProperty("--p", `calc(${toT(S.n) / 10}% + ${(15 - toT(S.n) * .03).toFixed(1)}px)`); E.r.setAttribute("aria-valuetext", `${num(S.n)} ${S.n === 1 ? W.loc1 : W.loc}`); $("[data-loc]").textContent = S.n === 1 ? W.loc1 : W.loc;
-    $$("[data-to]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.to === S.n))); $("[data-sum]").textContent = W.sum.replace("{t}", money(yearly())); $("[data-inc]").textContent = chain() ? W.inc : W.not;
+    $("[data-sum]").textContent = W.sum.replace("{t}", money(yearly())); $("[data-inc]").textContent = chain() ? W.inc : W.not;
     put(E.n2, num(S.n)); put(E.o, num(S.o)); put(E.who, S.who.slice(0, 24)); put(E.who2, S.who); $("[data-name]").textContent = S.who.trim() || W.pp.you; $("[data-line]").textContent = lineOf(); $("[data-total]").textContent = money(total()); $("[data-at]").textContent = W.pp.at.replace("{p}", money(W.rate[S.bill]));
     $("[data-lic]").textContent = chain() ? W.pp.inc : W.pp.each; $("[data-bigrow]").hidden = S.n < 100; $(".pp-vs").hidden = S.o < 1; $("[data-vs]").textContent = `${vs()} ${chain() ? W.pp.vsIn : W.pp.vsOut}`; $$('[name="bill"]').forEach(i => { i.checked = i.value === S.bill; });
     $("[data-mail]").href = `mailto:?subject=${encodeURIComponent(W.mail[0].replace("{who}", S.who.trim() || W.pp.you))}&body=${encodeURIComponent(W.mail[1].replace("{who}", S.who.trim() || W.pp.you).replace("{line}", lineOf()).replace("{sum}", money(total())).replace("{link}", link()))}`;
   }
-  const many = (n, now) => { const was = S.n; S.n = clamp(Math.round(n) || 1, 1, MOST); if (!own) S.o = Math.max(1, Math.round(S.n * .2)); if (S.o > S.n) S.o = S.n; show(); if (city && was !== S.n) city.set(S.n, now); };
-  const stop = () => { if (sweep) cancelAnimationFrame(sweep); sweep = 0; };
   let told = 0; const tell = () => { clearTimeout(told); told = setTimeout(() => track("price_locations", { n: S.n }), 900); };
-
-  E.r.addEventListener("input", () => { stop(); many(toN(+E.r.value)); tell(); }); $$("[data-to]").forEach(b => { b.style.setProperty("--at", toT(+b.dataset.to) / 10 + "%"); b.addEventListener("click", () => { stop(); many(+b.dataset.to); tell(); }); });
-  for (const i of [E.n, E.n2]) { i.addEventListener("focus", () => { stop(); i.select(); }); i.addEventListener("input", () => { const v = digits(i); if (v) many(v); if (i === E.n) i.style.setProperty("--c", Math.max(1, i.value.length)); tell(); }); i.addEventListener("blur", () => { i.value = num(S.n); show(); }); }
+  dial = window.plDial(root, { n: S.n, change: (n, by) => { S.n = n; if (!own) S.o = Math.max(1, Math.round(n * .2)); if (S.o > n) S.o = n; show(); if (city) city.set(n); if (by !== "run") tell(); } });
+  E.n2.addEventListener("focus", () => { dial.stop(); E.n2.select(); }); E.n2.addEventListener("input", () => { const v = digits(E.n2); if (v) dial.set(v, "typed"); }); E.n2.addEventListener("blur", () => { E.n2.value = num(S.n); });
   E.o.addEventListener("focus", () => E.o.select()); E.o.addEventListener("input", () => { own = true; S.o = clamp(digits(E.o), 0, S.n); show(); }); E.o.addEventListener("blur", () => { E.o.value = num(S.o); });
   for (const i of [E.who, E.who2]) i.addEventListener("input", () => { S.who = clean(i.value).slice(0, 60); show(); if (city) city.sign(S.who); }); E.who.addEventListener("change", () => S.who && track("price_company", {}));
   $$('[name="bill"]').forEach(i => i.addEventListener("change", () => { S.bill = i.value; show(); track("price_billing", { bill: S.bill }); }));
   $$("form[data-set],form[data-form]").forEach(f => f.addEventListener("submit", e => { e.preventDefault(); $("#proposal").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); }));
-  $$("[data-load]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); stop(); S.bill = b.dataset.bill || "y"; many(+b.dataset.load); $("#proposal").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); track("price_pack", { n: S.n, bill: S.bill }); }));
+  $$("[data-load]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); dial.stop(); S.bill = b.dataset.bill || "y"; dial.set(+b.dataset.load, "pack"); $("#proposal").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); track("price_pack", { n: S.n, bill: S.bill }); }));
   $$("a[href='#proposal']:not([data-load])").forEach(a => a.addEventListener("click", e => { e.preventDefault(); $("#proposal").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); track("price_proposal", { n: S.n }); }));
 
   // the proposal, as a PDF anybody's reader opens: what the sheet beside it says, and nothing else
@@ -52,12 +46,11 @@
 
   $$("[data-day]").forEach(t => { try { t.textContent = new Date().toLocaleDateString(document.documentElement.lang || "en-US", { year: "numeric", month: "long", day: "numeric" }); } catch { t.textContent = day(); } });
   // a link somebody was sent: the same proposal
-  const was = location.hash.match(/^#p=(\d+)\.(\d+)\.([ym])\.(.*)$/); if (was) { own = true; S.n = clamp(+was[1], 1, MOST); S.o = clamp(+was[2], 0, S.n); S.bill = was[3]; try { S.who = clean(decodeURIComponent(was[4])).slice(0, 60); } catch { /* a cut link */ } show(); setTimeout(() => $("#proposal").scrollIntoView(), 60); } else show();
+  const was = location.hash.match(/^#p=(\d+)\.(\d+)\.([ym])\.(.*)$/); if (was) { own = true; S.o = +was[2]; S.bill = was[3]; try { S.who = clean(decodeURIComponent(was[4])).slice(0, 60); } catch { /* a cut link */ } dial.set(+was[1], "link"); S.o = clamp(+was[2], 0, S.n); show(); setTimeout(() => $("#proposal").scrollIntoView(), 60); } else show();
 
-  if (!window.plCity) return; const wide = () => innerWidth >= 960;
-  city = window.plCity($("[data-city]"), { n: was || calm ? S.n : 1, name: S.who, max: 46, mid: () => wide() ? [Math.max(.5, .5 + (600 / innerWidth) * .5) - .005, .5] : [.5, .5], box: () => wide() ? [Math.max(.3, 1 - 600 / innerWidth) , .9] : [.98, .98] });
-  // the first thing it does is what the line says: from one store to a hundred. A hand on anything ends it
-  if (!was && !calm) { const end = S.n; let t0 = 0; const go = now => { if (!city.ready) { sweep = requestAnimationFrame(go); return; } t0 = t0 || now + 650; const q = clamp((now - t0) / 2300, 0, 1), e = q * q * (3 - 2 * q); many(Math.exp(Math.log(end) * e)); sweep = q < 1 ? requestAnimationFrame(go) : 0; }; S.n = 1; S.o = 1; show(); city.set(1, true); sweep = requestAnimationFrame(go); }
+  const wide = () => innerWidth >= 960;
+  city = window.plCity($("[data-city]"), { n: S.n, name: S.who, max: 46, mid: () => wide() ? [Math.max(.5, .5 + (600 / innerWidth) * .5) - .005, .5] : [.5, .5], box: () => wide() ? [Math.max(.3, 1 - 600 / innerWidth), .9] : [.98, .98] });
+  if (!was) dial.run(city);
   // the packages' own cities, each drawn once, when it is about to be seen
   const io = new IntersectionObserver(es => es.forEach(x => { if (!x.isIntersecting) return; io.unobserve(x.target); window.plCity(x.target, { n: +x.target.dataset.pack, max: 30, mid: [.5, .52], box: [.92, .86] }); }), { rootMargin: "300px" }); $$("[data-pack]").forEach(c => io.observe(c));
 })();

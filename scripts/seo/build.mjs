@@ -712,8 +712,8 @@ const ptBody = l => {
   const tick = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const t = zh ? {
     eye: "快哉合作伙伴计划",
-    h1: "您的客户开新店，<br>每一家您都有分成",
-    lead: "把要去新城市、新国家开店的企业介绍给我们。快哉的 AI 代理 Odelia 会列出、提交并续期它需要的每一项执照。三年内，它付给快哉的每一笔费用，您都获得 20%。",
+    h1: '您的客户开新店。<span class="m">每一家您都有分成。</span>', dial: "家新店，每年", slide: "您的客户一年开多少家店", who: "他们是谁？", whos: [["one", "单店"], ["chain", "10 家以上的连锁"]], yours: "归您，三年合计", call: "预约通话",
+    lead: "把要去新城市、新国家开店的企业介绍给我们，Odelia 替它办好每一项执照。三年内，它付给快哉的每一笔费用，您都获得 20%。",
     jH: "加入快哉合作伙伴计划。", jP: "仅限申请加入。您带来的每家商家付给快哉的费用，三年内您都获得 20%。", cta: "申请加入", login: "已是合作伙伴？登录", gate: "仅限申请加入。合作伙伴团队会人工审核每一份申请。", withL: "我们与财富 500 强企业和高速成长的公司合作，覆盖 100 多个行业。", more: "算算您能赚多少",
     formCta: "提交申请",
     fig: { k: "合作伙伴后台", m: "本月佣金", rows: [["樱花茶屋", "120 家门店使用方案", "+3,576.00 美元"], ["湾区面馆", "301 项执照获批", "+8,969.80 美元"], ["流明健身", "250 家门店使用方案", "+7,450.00 美元"]], tot: "19,995.80 美元", cap: "示意图：按标准条款和公开价格计算", ref: ["您推荐的商家", "樱花茶屋", "在加州弗里蒙特签下租约"], od: "樱花茶屋的卫生许可已获批。9 项执照已完成 7 项。", chip: "佣金 +29.80 美元", alt: "示意图：一条热闹的商业街上，合作伙伴后台显示三家推荐连锁品牌带来的本月佣金" },
@@ -725,10 +725,9 @@ const ptBody = l => {
       ["certification", "签署", "律师、建筑师、报关行、行政书士", "Odelia 准备申请；法律要求持证人员的地方，由您审核签署并直接收费。您介绍的客户同样三年 20%。"],
       ["visas", "出行", "旅行社、大学和雇主", "推荐需要签证的旅客，签证按政府官方表格准备。每份签证，您获得快哉服务费的 20%。"]],
     cH: "为这样的公司而设。", cM: "找到您所在的一类。", cL: "公司类别", you: "贵公司",
-    eH: "您能赚多少。", eM: "按快哉自己的价格计算。",
-    eL: "您的客户一年开多少家店", eUnit: "家店", ePer: "您介绍的每家餐厅，三年约带来 1,741 美元佣金。", eOut: "三年内，您的佣金约为",
-    eRows: [["方案", "每家店每年方案费用 1,788 美元的 20%，共三年"], ["执照", "每家店开业执照服务费 3,339 美元的 20%"]],
-    eNote: "以餐厅估算：9 项执照每项 149 美元、2 次图纸审查每次 999 美元，加上三年的门店方案，价格取自快哉为圣何塞一家餐厅制定的计划；续期和其他服务另计。其他业态所需执照有多有少。政府规费按实际金额直接付给各机构，不计佣金。",
+    eH: "这笔钱怎么算出来的。", eM: "按快哉自己的价格计算。",
+    eRows: [["门店方案", "每家店每年方案费用 1,788 美元的 20%，共三年"], ["执照", "每家店开业执照服务费 3,339 美元的 20%"]], eIn: "连锁的方案已包含新执照", eSum: "三年合计",
+    eNote: "以餐厅估算，并假设每家店都留用方案三年。同一客户达到 10 家店，新执照已包含在方案中，您的 20% 按方案计算。9 项执照每项 149 美元、2 次图纸审查每次 999 美元，加上三年的门店方案，价格取自快哉为圣何塞一家餐厅制定的计划；续期和其他服务另计。其他业态所需执照有多有少。政府规费按实际金额直接付给各机构，不计佣金。",
     sH: "如何加入。", sM: "四步。",
     steps: [["申请", "介绍贵机构、您的客户和您服务的市场。"], ["审核", "合作伙伴团队人工审核每一份申请，只接受客户要开店、扩张或出行的机构。获批后，条款书面确认。"], ["启用", "第一天就拿到推荐链接、推荐码、二维码、开店计划框、合作伙伴 API 和后台。"], ["获得佣金", "三年内每家商家付款，您都获得 20%，每月结束后银行转账支付。商家首次通过您的链接或推荐码到达并在 90 天内注册，即算作您的推荐。"]],
     gH: "每位合作伙伴都能得到。", gM: "加入即有。",
@@ -742,14 +741,14 @@ const ptBody = l => {
       ["签证和其他服务呢？", "同样是 20%，为期三年。方案费用和执照服务费会随时记录在您的后台；签证、招聘、商标等其他服务，由团队在每月付款时一并计入。"]],
     formH: "申请加入快哉合作伙伴计划", formP: "仅限申请加入。告诉我们贵机构是谁、服务哪些客户和市场。合作伙伴团队会人工审核，并通过邮件回复。",
     next: ["每份申请都由合作伙伴团队人工审核", "获批后即得链接、推荐码、计划框和后台", "开始赚取前，条款书面确认"],
-    f: { first: "名", last: "姓", org: "机构名称", role: "职位", em: "工作邮箱", web: "官网", way: "合作方式", vol: "您一年能介绍多少家商家", mk: "您服务的市场", mkPh: "例如：美国加州、香港、新加坡", note: "您的客户是谁？", opt: "选填" },
+    f: { name: "您的姓名", org: "机构名称", role: "职位", em: "工作邮箱", web: "官网", way: "合作方式", vol: "您的客户一年开多少家店", mk: "您服务的市场", mkPh: "例如：美国加州、香港、新加坡", note: "您的客户是谁？", opt: "选填" },
     ways: [["refer", "推荐"], ["cosell", "联合销售"], ["resell", "转售"], ["build", "集成"], ["sign", "签署"], ["travel", "出行"]],
     consent: "我们只用这些信息回复合作事宜，绝不出售。", app: "已获批？打开您的后台", refer: "个人推荐一家企业",
     sending: "正在发送…", ok: "谢谢，合作伙伴团队会通过邮件联系您。", err: "没有发送成功，请发邮件至 support@placetta.com。", bad: "请填写上面的必填项。",
   } : {
     eye: "Placetta Partner Network",
-    h1: "Your clients open stores.<br>You earn on every&nbsp;one.",
-    lead: "Introduce a business opening in a new city or country. Odelia, Placetta's AI agent, maps, files and renews every license it needs. You earn 20% of what it pays Placetta, for three years.",
+    h1: 'Your clients open stores. <span class="m">You earn on every one.</span>', dial: "stores a year", dial1: "store a year", slide: "Stores your clients open in a year", who: "Who are they?", whos: [["one", "Single stores"], ["chain", "Chains of 10 or more"]], yours: "to you, over three years", call: "Book a call",
+    lead: "Introduce a business opening in a new city or country. Odelia files every license it needs. You earn 20% of what it pays Placetta, for three years.",
     jH: "Join the Placetta Partner Network.", jP: "By application only. Earn 20% of what every business you bring pays Placetta, for three years.", cta: "Apply to join", login: "Already a partner? Log in", gate: "By application only. The partner team reviews every application by hand.", withL: "We partner with Fortune 500s and hyper-scaling companies across 100+ industries.", more: "See what you'd earn",
     formCta: "Submit application",
     fig: { k: "Partner dashboard", m: "Commission this month", rows: [["Sakura Tea House", "120 stores on the plan", "+$3,576.00"], ["Bay Noodle House", "301 licenses approved", "+$8,969.80"], ["Lumen Fitness", "250 stores on the plan", "+$7,450.00"]], tot: "$19,995.80", cap: "Illustration: the standard terms applied to list prices", ref: ["Referred by you", "Sakura Tea House", "Signed a lease in Fremont, California"], od: "Health permit approved for Sakura Tea House. 7 of 9 licenses done.", chip: "+$29.80 commission", alt: "Illustration: over a busy shopping street, a partner dashboard showing this month's commission from three referred chains" },
@@ -761,10 +760,9 @@ const ptBody = l => {
       ["certification", "Sign", "Attorneys, architects, customs brokers", "Odelia prepares the filing. Where the law asks for a licensed professional, you review, sign and bill directly, and earn 20% on clients you introduce."],
       ["visas", "Travel", "Travel agencies, universities and employers", "Send travelers for visas prepared from the government's own form. Earn 20% of Placetta's fee on every visa."]],
     cH: "Built for companies like these.", cM: "Find your kind.", cL: "Kinds of company", you: "Your company",
-    eH: "What you'd earn.", eM: "From Placetta's own prices.",
-    eL: "Stores your clients open in a year", eUnit: "stores", ePer: "Each restaurant you introduce earns you about $1,741 over three years.", eOut: "Your commission over three years, about",
-    eRows: [["Plan", "20% of $1,788 a store a year, for 3 years"], ["Licenses", "20% of $3,339 a store in opening license fees"]],
-    eNote: "An estimate for restaurants: 9 licenses at $149 and 2 plan reviews at $999, and three years on the store plan, priced from Placetta's own plan for a restaurant in San José; renewals and other services earn more. Other businesses need fewer or more licenses. Government fees go straight to each agency and earn nothing.",
+    eH: "How that adds up.", eM: "From Placetta's own prices.",
+    eRows: [["The store plan", "20% of $1,788 a store a year, for 3 years"], ["New licenses", "20% of $3,339 a store in opening license fees"]], eIn: "Included in a chain's plan", eSum: "Over three years",
+    eNote: "An estimate for restaurants that keep the plan for three years. Once one client has 10 stores, its new licenses are included in the plan and your 20% is of the plan. The numbers: 9 licenses at $149 and 2 plan reviews at $999, and three years on the store plan, priced from Placetta's own plan for a restaurant in San José; renewals and other services earn more. Other businesses need fewer or more licenses. Government fees go straight to each agency and earn nothing.",
     sH: "How to join.", sM: "Four steps.",
     steps: [["Apply", "Tell us about your organization, your clients and the markets you serve."], ["Get approved", "The partner team reviews every application by hand and accepts organizations whose clients open, expand or travel. Approved partners get terms in writing."], ["Enable", "Your link, code, QR code, plan box, Partner API and dashboard, ready on day one."], ["Earn", "Earn 20% for three years as each business pays, by bank transfer after each month closes. A business is yours when it first arrives through your link or code and signs up within 90 days."]],
     gH: "What every partner gets.", gM: "From day one.",
@@ -778,27 +776,35 @@ const ptBody = l => {
       ["What about visas and other services?", "The same 20%, for three years. Your dashboard records plan and license fees as they're earned; the team adds visas, hiring, trademarks and Placetta's other services when it pays you each month."]],
     formH: "Apply to the Placetta Partner Network", formP: "By application only. Tell us who you are, who your clients are and where they open. The partner team reviews every application by hand and replies by email.",
     next: ["Every application reviewed by hand", "Link, code, plan box and dashboard once approved", "Terms in writing before you earn"],
-    f: { first: "First name", last: "Last name", org: "Organization", role: "Job title", em: "Work email", web: "Website", way: "How you'd partner", vol: "Businesses you could introduce a year", mk: "Markets you serve", mkPh: "e.g. California, Hong Kong, Singapore", note: "Who are your clients?", opt: "optional" },
+    f: { name: "Your name", org: "Organization", role: "Job title", em: "Work email", web: "Website", way: "How you'd partner", vol: "Stores your clients open in a year", mk: "Markets you serve", mkPh: "e.g. California, Hong Kong, Singapore", note: "Who are your clients?", opt: "optional" },
     ways: [["refer", "Refer"], ["cosell", "Co-sell"], ["resell", "Resell"], ["build", "Build"], ["sign", "Sign"], ["travel", "Travel"]],
     consent: "We'll only use this to reply about partnering. We never sell it.", app: "Already approved? Open your dashboard", refer: "Refer one business yourself",
     sending: "Sending…", ok: "Thank you. The partner team will be in touch by email.", err: "That didn't go through. Please email support@placetta.com.", bad: "Please complete the fields above.",
   };
   const st = `data-sending="${esc(t.sending)}" data-ok="${esc(t.ok)}" data-err="${esc(t.err)}" data-bad="${esc(t.bad)}"`;
-  const presets = [10, 50, 250, 1000];
-  return `<section class="gv-hero pt-hero"><div class="gv-w">
-<div class="pt-hero-tx">
-<p class="gv-eye">${t.eye}</p>
+  const start = 100;
+  return `<section class="pr-hero pt-hero" data-pt-earn data-zh="${zh ? 1 : 0}" data-parts="${PT_PART.join(" ")}"><div class="gv-w pr-in">
+<div class="pt-say"><p class="gv-eye">${t.eye}</p>
 <h1>${t.h1}</h1>
-<p class="gv-lead">${t.lead}</p>
-<p class="pt-ctas"><a class="gv-btn" href="#${id("partner")}">${t.cta}</a><a class="gv-link" href="/app/partner">${t.login}${chev}</a></p>
-<p class="pt-gate">${t.gate}</p>
+<p class="gv-lead">${t.lead}</p></div>
+<div class="pr-stage"><canvas data-city aria-hidden="true"></canvas></div>
+<form class="pr-set" action="#${id("partner")}">
+<p class="pr-n"><input type="text" data-count inputmode="numeric" autocomplete="off" value="${start}" maxlength="5" aria-label="${esc(t.slide)}"><span data-loc data-one="${t.dial1 || t.dial}" data-many="${t.dial}">${t.dial}</span></p>
+<input class="pr-r" type="range" data-range min="0" max="1000" value="541" aria-label="${esc(t.slide)}">
+<p class="pr-k">${[1, 10, 100, 1000, 5000].map(n => `<button type="button" data-to="${n}">${n.toLocaleString("en-US")}</button>`).join("")}</p>
+<fieldset class="pt-who2"><legend>${t.who}</legend>${t.whos.map(([v, n], i) => `<label><input type="radio" name="${id("kind")}" value="${v}" data-pt-kind${i ? "" : " checked"}><span>${n}</span></label>`).join("")}</fieldset>
+</form>
+<div class="pr-say">
+<p class="pr-one" aria-live="polite"><b data-pt-big>${ptMoney(start * PT_PER, zh)}</b><span>${t.yours}</span></p>
+<p class="gv-ctas"><a class="gv-btn" href="#${id("partner")}">${t.cta}</a><a class="gv-btn gv-ghost" data-call href="mailto:support@placetta.com?subject=Placetta%20partners">${t.call}</a></p>
+<p class="pt-gate">${t.gate} <a href="/app/partner">${t.login}</a></p>
 </div>
-<div class="pt-with"><p>${t.withL}</p>${PT_ROW}</div>
-<figure class="pt-stage" role="img" aria-label="${esc(t.fig.alt)}">
-<picture><source type="image/avif" srcset="/media/customers-street.avif"><img src="/media/customers-street.jpg" alt="" width="2000" height="833" fetchpriority="high" decoding="async"></picture>
-<div class="pt-card" aria-hidden="true"><p class="pt-k">${t.fig.k}</p><p class="pt-m">${t.fig.m}</p><p class="pt-tot">${t.fig.tot}</p><ul class="pt-rows">${t.fig.rows.map(([n, d, v]) => `<li><span class="pt-n">${n}<small>${d}</small></span><b>${v}</b></li>`).join("")}</ul></div>
-<figcaption>${t.fig.cap}</figcaption>
-</figure>
+</div></section>
+<section class="pr-with"><div class="gv-w"><p>${t.withL}</p>${PT_ROW}</div></section>
+<section class="gv-sec" id="${id("earn")}"><div class="gv-w" data-pt-sums>
+<div class="gv-head"><h2>${t.eH} <span class="m">${t.eM}</span></h2></div>
+<ol class="pt-sums">${t.eRows.map(([k, v], i) => `<li><b data-pt-r="${i}">${ptMoney(start * PT_PART[i], zh)}</b><h3>${k}</h3><p${i ? ` data-pt-in="${esc(t.eIn)}" data-pt-was="${esc(v)}"` : ""}>${v}</p></li>`).join("")}<li><b data-pt-big>${ptMoney(start * PT_PER, zh)}</b><h3>${t.eSum}</h3></li></ol>
+<p class="pt-note">${t.eNote}</p>
 </div></section>
 <section class="gv-sec"><div class="gv-w">
 <div class="gv-head"><h2>${t.tH} <span class="m">${t.tM}</span></h2></div>
@@ -812,23 +818,6 @@ ${t.tracks.map(([ic, h, who, p]) => `<li><img src="/img/services/${ic}.webp" alt
 <p class="pt-why" aria-live="polite">${KINDS[l][0][2]}</p>
 ${wall({ you: t.you, to: `#${id("partner")}`, track: "wall_yours" })}
 </div></section>
-<section class="gv-sec" id="${id("earn")}"><div class="gv-w">
-<div class="gv-head"><h2>${t.eH} <span class="m">${t.eM}</span></h2></div>
-<div class="pt-calc" data-pt-calc data-per="${PT_PER}" data-zh="${zh ? 1 : 0}">
-<div class="pt-in">
-<label class="pt-lab" for="${id("stores")}">${t.eL}</label>
-<div class="pt-pre" role="group" aria-label="${esc(t.eL)}">${presets.map((n, i) => `<button type="button" class="pt-chip" data-n="${n}" aria-pressed="${i === 0}">${n.toLocaleString("en-US")}</button>`).join("")}</div>
-<p class="pt-num"><input id="${id("stores")}" type="number" min="1" max="100000" step="1" value="${presets[0]}" inputmode="numeric"><span>${t.eUnit}</span></p>
-<p class="pt-per">${t.ePer}</p>
-</div>
-<div class="pt-out">
-<p class="pt-ol">${t.eOut}</p>
-<p class="pt-big" aria-live="polite" data-pt-big>${ptMoney(presets[0] * PT_PER, zh)}</p>
-<dl class="pt-br">${t.eRows.map(([k, v], i) => `<div><dt>${k}</dt><dd><span>${v}</span><b data-pt-r="${i}">${ptMoney(presets[0] * PT_PART[i], zh)}</b></dd></div>`).join("")}</dl>
-</div>
-</div>
-<p class="pt-note">${t.eNote}</p>
-</div></section>
 <section class="gv-sec"><div class="gv-w">
 <div class="gv-head"><h2>${t.sH} <span class="m">${t.sM}</span></h2></div>
 <ol class="gv-reasons pt-steps">
@@ -837,11 +826,15 @@ ${t.steps.map(([h, p], i) => `<li><p class="pt-sn">${i + 1}</p><h3>${h}</h3><p>$
 </div></section>
 <section class="gv-sec"><div class="gv-w">
 <div class="gv-head"><h2>${t.gH} <span class="m">${t.gM}</span></h2></div>
-<ul class="pt-gets">
+<div class="pt-get-in"><ul class="pt-gets">
 ${t.gets.map(([h, p]) => `<li><h3>${tick}<span>${h}</span></h3><p>${p}</p></li>`).join("\n")}
 </ul>
+<figure class="pt-stage" role="img" aria-label="${esc(t.fig.alt)}">
+<picture><source type="image/avif" srcset="/media/customers-street.avif"><img src="/media/customers-street.jpg" alt="" width="2000" height="833" loading="lazy" decoding="async"></picture>
+<div class="pt-card" aria-hidden="true"><p class="pt-k">${t.fig.k}</p><p class="pt-m">${t.fig.m}</p><p class="pt-tot">${t.fig.tot}</p><ul class="pt-rows">${t.fig.rows.map(([n, d, v]) => `<li><span class="pt-n">${n}<small>${d}</small></span><b>${v}</b></li>`).join("")}</ul></div>
+<figcaption>${t.fig.cap}</figcaption>
+</figure></div>
 </div></section>
-<section class="gv-sec pt-join-s"><div class="gv-w"><div class="pt-join"><div class="pt-join-tx"><h2>${t.jH}</h2><p>${t.jP}</p></div><p class="pt-join-cta"><a class="pt-wbtn" href="#${id("partner")}">${t.cta}</a><a class="pt-wlink" href="/app/partner">${t.login}${chev}</a></p></div></div></section>
 <section class="gv-sec" id="${id("faq")}"><div class="gv-w gv-split">
 <div class="gv-split-h"><h2>${t.fH}</h2></div>
 <div>
@@ -853,15 +846,14 @@ ${t.gets.map(([h, p]) => `<li><h3>${tick}<span>${h}</span></h3><p>${p}</p></li>`
 <p class="gv-also pt-also"><a class="gv-link" href="/app/partner">${t.app}${chev}</a><a class="gv-link" href="/refer.html">${t.refer}${chev}</a></p></div>
 <form class="gv-form" data-pt-form novalidate ${st}>
 <div class="gv-fields">
-<label><span>${t.f.first}</span><input name="first" type="text" autocomplete="given-name" required></label>
-<label><span>${t.f.last}</span><input name="last" type="text" autocomplete="family-name" required></label>
 <label><span>${t.f.org}</span><input name="company" type="text" autocomplete="organization" required></label>
-<label><span>${t.f.role}</span><input name="role" type="text" autocomplete="organization-title" required></label>
-<label><span>${t.f.em}</span><input name="email" type="email" autocomplete="email" required></label>
 <label><span>${t.f.web}</span><input name="website" type="url" autocomplete="url" inputmode="url" placeholder="https://" required></label>
+<label><span>${t.f.em}</span><input name="email" type="email" autocomplete="email" required></label>
+<label><span>${t.f.name}</span><input name="name" type="text" autocomplete="name" required></label>
+<label><span>${t.f.role}</span><input name="role" type="text" autocomplete="organization-title" required></label>
+<label><span>${t.f.vol}</span><input name="volume" type="text" inputmode="numeric" autocomplete="off" maxlength="5" value="${start}" data-pt-vol required></label>
 </div>
 <fieldset><legend>${t.f.way}</legend><div class="gv-opts c3">${t.ways.map(([v, n], i) => `<label><input type="radio" name="way" value="${v}"${i ? "" : " checked"}><span>${n}</span></label>`).join("")}</div></fieldset>
-<fieldset><legend>${t.f.vol}</legend><div class="gv-opts c4">${["1–10", "11–50", "51–250", "250+"].map((v, i) => `<label><input type="radio" name="volume" value="${v}"${i ? "" : " checked"}><span>${v}</span></label>`).join("")}</div></fieldset>
 <label class="gv-full"><span>${t.f.mk}</span><input name="markets" type="text" maxlength="300" placeholder="${t.f.mkPh}" required></label>
 <label class="gv-full"><span>${t.f.note} <small>(${t.f.opt})</small></span><textarea name="note" rows="3" maxlength="2000"></textarea></label>
 <p class="gv-note">${t.consent}</p>
@@ -875,7 +867,7 @@ infoPage({
   file: "site/partners.html", path: "/partners.html", title: "Partner with Placetta", titleZh: "成为快哉合作伙伴", type: "WebPage",
   desc: "Introduce businesses opening in a new city or country and earn 20% of what they pay Placetta for three years. Refer, co-sell, resell, build on the Partner API, or sign where the law asks for a licensed professional. By application only.",
   en: ptBody("en"), zh: ptBody("zh"), wide: true,
-  headExtra: `\n<link rel="preload" as="image" href="/media/customers-street.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/partners.css">\n<script src="/partners.js" defer></script>\n`,
+  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/price.css">\n<link rel="stylesheet" href="/partners.css">\n<script src="/city.js" defer></script>\n<script src="/partners.js" defer></script>\n`,
 });
 /* Placetta for government: its words, its parts and why they are what they are, are scripts/seo/government.mjs. */
 const GV_OK = GOV_OK;

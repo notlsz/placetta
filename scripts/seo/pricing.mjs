@@ -138,7 +138,7 @@ export const priceBody = (l, { logos }) => {
 <div class="pr-stage"><canvas data-city aria-hidden="true"></canvas></div>
 <form class="pr-set" data-set action="#proposal">
 <label class="pr-who"><span>${t.who}</span><input type="text" data-who maxlength="24" placeholder="${t.whoPh}" autocomplete="organization" spellcheck="false"></label>
-<p class="pr-n"><input type="text" data-count inputmode="numeric" autocomplete="off" value="${start}" maxlength="5" aria-label="${t.slide}"><span data-loc>${t.loc}</span></p>
+<p class="pr-n"><input type="text" data-count inputmode="numeric" autocomplete="off" value="${start}" maxlength="5" aria-label="${t.slide}"><span data-loc data-one="${t.loc1}" data-many="${t.loc}">${t.loc}</span></p>
 <input class="pr-r" type="range" data-range min="0" max="1000" value="541" aria-label="${t.slide}" aria-valuetext="${start} ${t.loc}">
 <p class="pr-k">${[1, 10, 100, 1000, 5000].map(n => `<button type="button" data-to="${n}">${n.toLocaleString("en-US")}</button>`).join("")}</p>
 </form>

@@ -2,7 +2,9 @@
    are. Every store drawn is one they asked for: the count on the page and the count in the picture are the same. The sixteen shops are ours (scripts/art/shops/city.cjs), drawn once
    at night on nothing; the name on every board is the visitor's own, and it stays on their machine.
      plCity(canvas, { n, name, mid: [x, y], box: [w, h], max }) → { set(n, now), sign(name), size(), n }
-       mid: where the first store stands, box: the room the stores may take, both as parts of the canvas; max: dots a unit at most
+       mid: the middle of the room the stores may take, box: how much of the canvas that is; max: dots a unit at most
+     plDial(root, { n, change(n, by) }) → { set(n, by), run(city), stop(), n }
+       the count beside it: a number to type ([data-count]), a slider that goes up by times ([data-range]) and marks to press ([data-to])
    Nothing here runs by itself: it draws while something moves, and then stops. */
 (() => {
   const W = 510, H = 378, K = 44, X0 = -5.8, Y1 = 5.7, COLS = 4, KINDS = 16, DX = 8.9, DY = 7.7, YAW = -29 * Math.PI / 180, SP = .5, C = Math.cos(YAW), S = Math.sin(YAW);
@@ -47,5 +49,17 @@
     all.add(() => { if (!raf) draw(); }); load().then(() => { me.size(); cv.classList.add("on"); }).catch(() => { /* the page says it in words */ });
     new ResizeObserver(() => me.size()).observe(cv); if (document.fonts) document.fonts.load('600 30px Newsreader').then(() => { if (!raf) draw(); }).catch(() => {});
     return me;
+  };
+
+  const MANY = 5000, toT = n => Math.round(Math.log(n) / Math.log(MANY) * 1000), toN = t => { const v = Math.exp(Math.log(MANY) * t / 1000), k = v < 20 ? 1 : v < 100 ? 5 : v < 500 ? 10 : v < 1000 ? 50 : 100; return clamp(Math.round(v / k) * k, 1, MANY); }, num = n => n.toLocaleString("en-US");
+  window.plDial = (root, o) => {
+    const box = root.querySelector("[data-count]"), bar = root.querySelector("[data-range]"), marks = [...root.querySelectorAll("[data-to]")], unit = root.querySelector("[data-loc]"), said = n => (unit ? unit.dataset[n === 1 ? "one" : "many"] || unit.textContent : ""); let n = o.n, sweep = 0;
+    const show = () => { if (document.activeElement !== box) box.value = num(n); box.style.setProperty("--c", String(n).length + (n > 999 ? .5 : 0)); const t = toT(n); bar.value = t; bar.style.setProperty("--p", `calc(${t / 10}% + ${(15 - t * .03).toFixed(1)}px)`); bar.setAttribute("aria-valuetext", `${num(n)} ${said(n)}`); if (unit) unit.textContent = said(n); marks.forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.to === n))); };
+    const stop = () => { if (sweep) cancelAnimationFrame(sweep); sweep = 0; }, set = (v, by) => { n = clamp(Math.round(v) || 1, 1, MANY); show(); o.change(n, by || ""); };
+    bar.addEventListener("input", () => { stop(); set(toN(+bar.value), "slider"); }); marks.forEach(b => { b.style.setProperty("--at", toT(+b.dataset.to) / 10 + "%"); b.addEventListener("click", () => { stop(); set(+b.dataset.to, "mark"); }); });
+    box.addEventListener("focus", () => { stop(); box.select(); }); box.addEventListener("input", () => { const v = +box.value.replace(/\D/g, "") || 0; if (v) set(v, "typed"); box.style.setProperty("--c", Math.max(1, box.value.length)); }); box.addEventListener("blur", () => { box.value = num(n); show(); }); show();
+    /** What the page does first: from one store to as many as it opens on, once. A hand on anything ends it. */
+    const run = city => { const end = n; if (calm()) return; let t0 = 0; const go = now => { if (!city.ready) { sweep = requestAnimationFrame(go); return; } t0 = t0 || now + 650; const q = clamp((now - t0) / 2300, 0, 1), e = q * q * (3 - 2 * q); set(Math.exp(Math.log(end) * e), "run"); sweep = q < 1 ? requestAnimationFrame(go) : 0; }; city.set(1, true); set(1, "run"); sweep = requestAnimationFrame(go); };
+    return { set, stop, run, show, get n() { return n; } };
   };
 })();

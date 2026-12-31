@@ -1,4 +1,4 @@
-/* Partner with Placetta (site/partners.html): the partner's request and the earnings calculator. Requests are kept in
+/* Partner with Placetta (site/partners.html): the partner's request, and the city of their clients' stores with what it pays them. Requests are kept in
    Placetta's database (public.plan_requests, source "partner"), the same table the landing, government and sponsor
    forms use: the publishable key below can only add rows; row-level security blocks reading, editing and deleting. */
 (() => {
@@ -34,23 +34,24 @@
   const val = (f, n) => String(f.elements[n] && f.elements[n].value || "").trim().slice(0, 300);
   for (const f of document.querySelectorAll("form[data-pt-form]")) wire(f, () => ({
     ...base(f), email: val(f, "email"), company: val(f, "company") || null, website: val(f, "website") || null,
-    answers: { first: val(f, "first"), last: val(f, "last"), role: val(f, "role"), way: val(f, "way"), volume: val(f, "volume"), markets: val(f, "markets"),
+    // one box for a name, kept as the two the team's list has; how many stores is a number, and the reply says it back
+    answers: { first: val(f, "name").split(/\s+/)[0], last: val(f, "name").split(/\s+/).slice(1).join(" "), role: val(f, "role"), way: val(f, "way"), volume: val(f, "volume").replace(/\D/g, "").slice(0, 5), markets: val(f, "markets"),
       clients: String(f.elements.note.value || "").trim().slice(0, 2000) || null },
   }));
-  // the calculator: stores a year times one restaurant's commission over three years (data-per, written by the build)
-  for (const c of document.querySelectorAll("[data-pt-calc]")) {
-    const per = Number(c.dataset.per), zh = c.dataset.zh === "1", parts = [1788 * 0.20 * 3, 3339 * 0.20];
-    const money = n => { const s = Math.round(n).toLocaleString("en-US"); return zh ? s + " 美元" : "$" + s; };
-    const inp = c.querySelector("input"), big = c.querySelector("[data-pt-big]"), chips = [...c.querySelectorAll(".pt-chip")];
-    const show = n => {
-      n = Math.max(0, Math.min(100000, Math.floor(Number(n) || 0)));
-      big.textContent = money(n * per);
-      c.querySelectorAll("[data-pt-r]").forEach(b => { b.textContent = money(n * parts[Number(b.dataset.ptR)]); });
-      chips.forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.n) === n)));
-    };
-    chips.forEach(b => b.addEventListener("click", () => { inp.value = b.dataset.n; show(b.dataset.n); }));
-    inp.addEventListener("input", () => show(inp.value));
+  // the first screen (2026-12-30): the stores their clients open in a year, one lit store each (site/city.js), and what 20% of them comes to over three years. A chain
+  // of ten or more has its new licenses inside the plan, so what it pays is the plan, and so is the share. The build writes both parts (data-parts)
+  const track = (event, more) => { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event, lang: document.documentElement.lang, ts: Date.now() }, more)); } catch { /* counting never stops it */ } };
+  let what = 100; const earn = [];
+  for (const root of document.querySelectorAll("[data-pt-earn]")) {
+    const art = root.closest("article") || document, zh = root.dataset.zh === "1", parts = root.dataset.parts.split(" ").map(Number), money = n => { const s = Math.round(n).toLocaleString("en-US"); return zh ? s + " 美元" : "$" + s; }, chain = () => root.querySelector("[data-pt-kind]:checked").value === "chain";
+    let city = null; const show = n => { const p = chain() ? [parts[0], 0] : parts; art.querySelectorAll("[data-pt-big]").forEach(b => { b.textContent = money(n * (p[0] + p[1])); }); art.querySelectorAll("[data-pt-r]").forEach(b => { b.textContent = money(n * p[+b.dataset.ptR]); }); art.querySelectorAll("[data-pt-in]").forEach(e => { e.textContent = chain() ? e.dataset.ptIn : e.dataset.ptWas; }); };
+    if (!window.plDial) continue; let told = 0; const dial = window.plDial(root, { n: what, change: (n, by) => { what = n; show(n); if (city) city.set(n); if (by === "run") return; art.querySelectorAll("[data-pt-vol]").forEach(i => { i.value = n.toLocaleString("en-US"); }); clearTimeout(told); told = setTimeout(() => track("partner_stores", { n, chain: chain() }), 900); } });
+    root.querySelectorAll("[data-pt-kind]").forEach(i => i.addEventListener("change", () => { show(dial.n); track("partner_kind", { chain: chain() }); })); root.querySelector("form").addEventListener("submit", e => e.preventDefault()); show(what); earn.push({ root, dial, start: () => { if (city) return; const wide = () => innerWidth >= 960; city = window.plCity(root.querySelector("[data-city]"), { n: dial.n, max: 46, mid: () => wide() ? [Math.max(.5, .5 + (600 / innerWidth) * .5) - .005, .5] : [.5, .5], box: () => wide() ? [Math.max(.3, 1 - 600 / innerWidth), .9] : [.98, .98] }); dial.run(city); } });
   }
+  // both languages are in the page and one of them is shown: its city is drawn, and the other's when somebody turns to it
+  const lit = () => earn.forEach(x => { if (x.root.getClientRects().length) x.start(); }); lit(); new MutationObserver(() => setTimeout(lit, 60)).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  // a call (site/call.js); without it the link is still an email
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-call]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); track("call_open", { from: "partners" }); const go = () => window.placettaCall ? window.placettaCall.open({ what: /^zh/.test(document.documentElement.lang) ? "合作伙伴" : "Partnering", from: "partners" }) : (location.href = a.href); if (window.placettaCall) { go(); return; } const s = document.createElement("script"); s.src = "/call.js"; s.onload = s.onerror = go; document.head.append(s); });
   // the companies: a kind picked stands in its own colours, with one line on how it would partner
   for (const g of document.querySelectorAll(".pt-kinds")) {
     const chips = [...g.children], why = g.nextElementSibling, w = why.nextElementSibling;

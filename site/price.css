@@ -34,7 +34,8 @@ html[lang^="zh"] .pr-n input,html[lang^="zh"] .pr-one b{font-family:"Newsreader"
 }
 /* who we work with: the partners page's own row */
 .pr-with{padding-block:44px 0}.pr-with p{font-size:16px;line-height:1.5;color:var(--fg2);text-align:center}
-.pr-with ul{display:flex;flex-flow:row wrap;justify-content:center;align-items:center;gap:22px 44px;margin-top:26px}.pr-with li{display:flex;align-items:center}.pr-with img{display:block;width:auto;max-width:none;filter:grayscale(1) contrast(1.05);opacity:.86}
+@media (min-width:1100px){.pr-with ul{max-width:1140px;margin-inline:auto;flex-wrap:nowrap!important;justify-content:space-between!important;gap:24px!important}}
+.pr-with ul{display:flex;flex-flow:row wrap;justify-content:center;align-items:center;gap:22px 44px;margin-top:26px}.pr-with li{display:flex;align-items:center}.pr-with img{display:block;width:auto;max-width:none;object-fit:contain;filter:brightness(0);opacity:.82;-webkit-user-drag:none;user-select:none}
 @media (max-width:640px){.pr-with ul{gap:20px 30px}.pr-with img{zoom:.84}}
 
 /* the proposal: a sheet of paper that is already made out */
