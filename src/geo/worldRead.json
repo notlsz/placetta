@@ -1,6 +1,6 @@
 {
  "embargo": {
-  "read": "2026-12-30",
+  "read": "2026-12-31",
   "programs": [
    {
     "name": "Afghanistan-Related Sanctions",
@@ -150,7 +150,7 @@
    {
     "name": "Somalia Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/somalia-sanctions",
-    "updated": "2026-12-07"
+    "updated": "2026-12-30"
    },
    {
     "name": "South Sudan-Related Sanctions",
@@ -185,7 +185,7 @@
   ]
  },
  "conflicts": {
-  "read": "2026-12-30",
+  "read": "2026-12-31",
   "listed": [
    {
     "name": "Conflict With Iran",
