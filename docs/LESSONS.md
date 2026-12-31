@@ -17990,3 +17990,44 @@ or a break, the reader is what is wrong.
 for a push that held nothing of the worker's.
 
 **The rule.** A list that comes from somebody else's API has a length it stops at. Where the answer is "nothing in it", the whole list is read, from the source that has it (here git itself), before anything is said about what isn't there.
+
+## 2026-12-30: a section was moved and its spacing stayed behind (live since the 27th, said by the founder: "way too abrupt")
+
+**What happened.** On the home page the questions ended in a light field with nothing on it, taller than a phone, and then a black stage began at a straight edge. The part that once stood
+between the two had been moved up the page; the space it had been given above and below stayed where it was, and the edge it had softened was bare.
+
+**Why.** Each section asked for its own space without knowing its neighbour, and the change of ground was nobody's: one section was light, the next was dark, and the page went from one to the other in a pixel.
+
+**The rules.**
+- A section that is moved or taken out takes its spacing with it. What is left is looked at as somebody scrolls through it, not as two pictures.
+- Two grounds that meet are one ground that changes. From the questions down, the page's own color turns to evening over a second and a half when the store comes up, everything on it turns with it, and going back up it is day.
+- A color that everything follows is one registered number (`@property --eve`), and each word, field and line is worked out from it. A second transition on the words alone runs ahead of the ground
+  and leaves dark words on dark for a third of a second.
+
+## 2026-12-30: one name was used for two things, twice in one evening (caught before it was live, by looking)
+
+**What happened.** The new pricing page counted a hundred stores and said "100" whatever was picked: `data-n` on the number is also where the header's script keeps the names of its links, and it wrote the
+old words back. An hour later the Permission Ontology's new section took the class `on-all`, which its briefing form already used for the box that spans both columns, and the form opened with two holes in it.
+
+**Why.** A name was made up where it was needed. Both pages load styles and scripts written months ago by somebody else, and nothing says a name is taken.
+
+**The rules.**
+- Before a new attribute, class or id is written, it is looked for in every style and script the page loads (`grep -rn 'name' site scripts/seo`), and gets the page's own prefix.
+- A page that gets a new section is looked at from top to bottom, not only where the section is.
+
+## 2026-12-30: a slider that wrote its own number back couldn't be moved by keyboard from its end (caught before it was live)
+
+**What happened.** The count of stores goes from 1 to 5,000 on one bar and is rounded to a number somebody would say. The rounded number was put back on the bar. From 5,000, one press of an arrow key made 4,957,
+which is said as 5,000, and the bar went back to its end: forty presses, and nothing had moved.
+
+**The rule.** A control isn't written to while a hand is on it. And a key is a step of what is being counted (99, 100, 110), not a thousandth of a bar.
+
+## 2026-12-30: three small refusals at a door (found by a test that typed as people do)
+
+**What happened.** The partner form refused "example.com" because the box was one for addresses that begin with https://. A link to a page, cut in the middle by whoever pasted it, stopped that page's script.
+And a headline in Chinese put its comma at the start of a line, because the phrase before it was one glyph wider than a phone.
+
+**The rules.**
+- What a person types is taken as they mean it: an address without https:// is an address.
+- What comes after the # in a link is somebody else's text. It is read inside a `try`, everywhere.
+- A Chinese headline that is put together by a script says where it may break (a zero-width space after each phrase): `word-break:keep-all` alone breaks wherever it must when a phrase doesn't fit.

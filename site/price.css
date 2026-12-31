@@ -85,6 +85,7 @@ html[lang^="zh"] .pr-p b,html[lang^="zh"] .pk-p b,html[lang^="zh"] .pp-big b[dat
 @media (min-width:640px) and (max-width:1023px){.pr-dep>div:nth-child(n+3){margin-top:36px}}
 /* every price */
 .pr-t table{width:100%;border-collapse:collapse}.pr-t :is(th,td){padding:11px 24px 11px 0;text-align:left;vertical-align:top;font-size:16px;line-height:1.5;color:var(--fg)}.pr-t thead th{font-size:14px;font-weight:500;color:var(--fg2)}.pr-t tbody th{width:44%;font-weight:500}.pr-t td:last-child{width:22%;padding-right:0;color:var(--fg2)}.gv .pr-t a,.gv .pr-notes a{text-decoration:underline;text-underline-offset:3px}
+html[lang^="zh"] .pr-t td{word-break:keep-all;overflow-wrap:anywhere}
 @media (max-width:719px){.pr-t thead{display:none}.pr-t :is(tbody,tr,th,td){display:block;width:auto!important}.pr-t tr{padding:14px 0}.pr-t :is(th,td){padding:0}.pr-t td{margin-top:3px}.pr-t td:last-child{font-size:14.5px}}
 .pr-notes{display:grid;gap:10px;max-width:46em;margin-top:28px}.pr-notes p{font-size:15px;line-height:1.55;color:var(--fg2)}
 .pr-end{text-align:center}.gv .pr-end h2{font-size:clamp(38px,5vw,68px)}.pr-end .gv-ctas{justify-content:center;margin-top:28px}.gv .pr-end .gv-btn{height:54px;padding:0 28px;border-radius:14px;font-size:17px}
