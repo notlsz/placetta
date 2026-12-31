@@ -196,6 +196,9 @@ const kinds = (w: Workspace, id: string) => reviewApp(w, id, TODAY).map(x => x.k
   ok(need.includes("test:lessons"), "test:lessons reads the built guides, and the rotation knows", need);
   const at = huntSrc.indexOf("execSync(BUILD_FIRST"), run = huntSrc.indexOf("execSync(`npm run -s ${test}`");
   ok(/readsBuilt\(test,/.test(huntSrc) && at > 0 && run > at && /if \(built\) try \{ execSync\(`npm run -s \$\{test\}`/.test(huntSrc), "the hunt builds before a suite that reads built files, and doesn't run it on a failed build");
+  // 2026-12-30: and a suite it can finish. test:lessons' three time zones took 21.5 minutes in CI (run 52658825287); the hunt gives a suite 15
+  const lessonsMin = 21.5, zones = (pkg["test:lessons"].match(/LESSONS_TZ:-([^}]+)\}/)?.[1] ?? "").split(" ");
+  ok(zones.length === 3 && /LESSONS_TZ: "UTC"/.test(huntSrc) && /timeout: 15 \* 60_000[^\n]*LESSONS_TZ/.test(huntSrc) && lessonsMin / zones.length < 15, "test:lessons runs in three time zones, and in one where the hunt has 15 minutes", zones);
   ok(BUILD_FIRST.split("&&").every((c: string) => pkg[c.trim().replace(/^npm run -s /, "")]) && /guides:build/.test(BUILD_FIRST), "what it builds with are scripts in package.json, the guides among them", BUILD_FIRST);
 
   // the line dropped under a read (2026-12-25): asked again, and only then

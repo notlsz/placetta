@@ -199,7 +199,7 @@ jobs:
       # docs/LESSONS.md). It uses the filer's Playwright and the Chromium the step above installed.
       - name: No crash and no blank page in a real browser
         run: npm run test:crash
-      # the holiday snow on the landing (site/snow.js): never over a word or a button, gone from the box while it is used,
+      # the holiday snow on the landing (site/snow.js): on the tea house's card and in the shop's street, never over a word or on the first screen,
       # off where less motion is asked for, not fetched out of season (scripts/snow-test.mjs)
       - name: The snow is never in the way
         run: npm run test:snow
@@ -215,6 +215,10 @@ jobs:
       # wrong town, a business it isn't, or a count the app wouldn't give (scripts/where-test.ts, scripts/where-lines.txt)
       - name: The first box reads any town and any business
         run: npm run test:where
+      # the wall of paper on the first screen: a sheet falls as paper does and always lets go, nobody stays hidden behind one,
+      # a typed name is in lights on the shop, nothing draws when nothing falls; and "Book a call" saves what was chosen (scripts/yes-test.mjs)
+      - name: Behind every form somebody is waiting
+        run: npm run test:yes
       # the first screen's three doors, the wall of forms and /why: each door says what its page sells, a store keeps
       # exactly its own forms, the FDA's door closes itself after the last order (scripts/doors-test.mjs)
       - name: The first screen sells what it says, and the wall can be checked

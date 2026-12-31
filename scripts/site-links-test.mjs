@@ -592,7 +592,9 @@ if (existsSync(join(SITE, "guides/plan/index.hant.json"))) {
     // on GitHub's clock (UTC), whatever this machine's is: the stage on the home page shows the shop of the visitor's own country, read from the
     // clock's zone, and a clock in no country gets the page's own, China's. On 2026-12-30 that shop's label was Simplified on /zh-hant, CI failed on it
     // twice, and every run of this check on a machine in New York had passed, where the shop was Maya's Coffee (docs/LESSONS.md)
-    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 }, reducedMotion: "reduce", timezoneId: "UTC" }), p = await ctx.newPage(), seen = { dict: 0 };
+    // UTC alone did not name it: there the stage falls back on the browser's language, "en-US@posix" on GitHub (no place's, so China's shop) and en-US on
+    // most machines (the American shop). A clock in China shows the Chinese shop whatever the browser says, and the language is named beside it
+    const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 }, reducedMotion: "reduce", timezoneId: "Asia/Shanghai", locale: "en-US" }), p = await ctx.newPage(), seen = { dict: 0 };
     p.on("request", r => { if (/opencc/.test(r.url())) seen.dict++; });
     await p.route("**/api/**", r => r.abort());
     await p.goto(BASE + path, { waitUntil: "load" });

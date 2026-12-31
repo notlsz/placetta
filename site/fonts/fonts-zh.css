@@ -65,14 +65,14 @@
   descent-override: 28.6%;
   line-gap-override: 0%;
 }
-/* Noto Serif SC 400: the Chinese landing headline ( 。一到去品城市座开您想把每牌的開) */
+/* Noto Serif SC 400: the Chinese landing headline ( 。一到去品城市座开您想每牌的開) */
 @font-face {
   font-family: 'Noto Serif SC';
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(hero/noto-serif-sc-hero-400.08d1541538.woff2) format('woff2');
-  unicode-range: U+20, U+3002, U+4e00, U+5230, U+53bb, U+54c1, U+57ce, U+5e02, U+5ea7, U+5f00, U+60a8, U+60f3, U+628a, U+6bcf, U+724c, U+7684, U+958b;
+  src: url(hero/noto-serif-sc-hero-400.317ddd983f.woff2) format('woff2');
+  unicode-range: U+20, U+3002, U+4e00, U+5230, U+53bb, U+54c1, U+57ce, U+5e02, U+5ea7, U+5f00, U+60a8, U+60f3, U+6bcf, U+724c, U+7684, U+958b;
   ascent-override: 115.1%;
   descent-override: 28.6%;
   line-gap-override: 0%;

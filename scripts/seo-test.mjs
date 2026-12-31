@@ -273,8 +273,11 @@ group("landing page readable without JavaScript", () => {
   // the description names Placetta and what it does; since 2026-12-19 it opens with the owner's outcome (the founder's wording)
   check("description meta says what Placetta is", /\bPlacetta (finds|gets|is)\b/.test(metaOf(h, "name", "description") ?? ""));
   check("crawlable links to the content", ["/guides/", "/about.html", "/help/"].every(p => b.includes(`href="${p}"`)) && (b.match(/href="\/guides\/[^"]+"/g) ?? []).length >= 10);
-  check("the first screen's two pictures are preloaded: the street with the shop dark, and lit", ["street-off", "street"].every(x => h.includes(`rel="preload" as="image" href="/media/${x}.webp"`)));
-  check("social card image exists", existsSync("site/media/og-home.png") && existsSync("site/guides/og.png"));
+  // what is seen first is asked for first (2026-12-30): the shop with the forms on its windows. The lit street under it, and the film, wait their turn
+  for (const [f, id] of [["index", "en"], ["zh", "zh"], ["zh-hant", "zh"]]) { const p = read(`site/${f}.html`), pre = [...p.matchAll(/<link rel="preload" as="(image|font)"[^>]*>/g)].map(m => m[0]), has = (m, q, high) => new RegExp(`href="${q}"`).test(m) && (/fetchpriority="high"/.test(m)) === high, order = ["/media/street-up-m.avif", `/img/sign/${id}-m.avif`, "/media/street-up.avif", `/img/sign/${id}.avif`];
+    check(`site/${f}.html asks first for the shop with the forms on its windows and the name in lights over it, a phone for its own cut of both, then for its type; the lit street and the film wait`, order.every((q, k) => has(pre[k] ?? "", q, true) && pre[k].includes(k < 2 ? 'media="(max-width:767px)"' : 'media="(min-width:768px)"')) && pre.slice(4).every(m => m.includes('as="font"') && (m.includes("/fonts/hero/") || m.includes('fetchpriority="low"'))) && /<img class="sg-s" (?![^>]*fetchpriority="high")/.test(p) && /<video id="hVid"[^>]* preload="none"/.test(p), pre.map(m => /href="([^"]*)"/.exec(m)[1]).join(" ")); }
+  check("the first screen's pictures are all there", ["street-up.avif", "street-up-l.avif", "street-up.webp", "street-up-m.avif", "street-up-m.webp", "street.webp"].every(f => existsSync("site/media/" + f)) && ["en", "zh"].every(id => ["", "-m"].every(m => existsSync(`site/img/sign/${id}${m}.avif`))));
+  check("each home page's link shows its own first screen, in a picture small enough for a message", [["index", ""], ["zh", "-zh"], ["zh-hant", "-hant"]].every(([f, l]) => read(`site/${f}.html`).includes(`<meta property="og:image" content="https://www.placetta.com/media/og-home${l}.jpg">`) && existsSync(`site/media/og-home${l}.jpg`) && statSync(`site/media/og-home${l}.jpg`).size < 300e3) && existsSync("site/guides/og.png"));
   // the page's script is its own file since land9 (site/landing.js), shared by /, /zh and /more.html
   check("the page links its script and stylesheet with a version", /href="\/landing\.js\?v=[0-9a-f]{10}"/.test(h) && /href="\/landing\.css\?v=[0-9a-f]{10}"/.test(h));
   // the landing's two big scripts run after the first screen is drawn (site/late.js; docs/LESSONS.md, 2026-12-11): each
@@ -284,10 +287,10 @@ group("landing page readable without JavaScript", () => {
     check(`${f} runs its landing and crew scripts after the first paint, in that order`, late.length === (f === "site/more.html" ? 2 : 3) && /^landing(\.hant)?$/.test(late[0]) && /^crew(\.hant)?$/.test(late[1]) && (late[2] ?? "someday") === "someday" && p.includes('<script defer src="/late.js"></script>') && !/<script[^>]*src="\/(landing|crew)[.a-z]*\.js/.test(p), late.join(", "));
   }
   // nothing is drawn from a half-read page (docs/LESSONS.md, 2026-12-11): each landing page names the part that ends
-  // its first screen, in the head, before the stylesheet: #does on the home pages, #showEnd on /more.html (where #does
-  // is four fifths of the way down)
+  // its first screen, in the head, before the stylesheet: #fold, right after it and its header, on the home pages, and #showEnd on
+  // /more.html (which has none)
   { const bad = [];
-    for (const [f, want] of [["site/index.html", "does"], ["site/zh.html", "does"], ["site/zh-hant.html", "does"], ["site/more.html", "showEnd"]]) { const p = read(f), id = /<link rel="expect" href="#([\w-]+)" blocking="render">/.exec(p)?.[1], at = p.indexOf('<link rel="expect"');
+    for (const [f, want] of [["site/index.html", "fold"], ["site/zh.html", "fold"], ["site/zh-hant.html", "fold"], ["site/more.html", "showEnd"]]) { const p = read(f), id = /<link rel="expect" href="#([\w-]+)" blocking="render">/.exec(p)?.[1], at = p.indexOf('<link rel="expect"');
       if (id !== want || !p.includes(` id="${id}"`) || at > p.indexOf('<link rel="stylesheet"') || at > p.indexOf("<main") || p.indexOf(` id="${id}"`) > p.length / 2) bad.push(`${f} waits for #${id}`); }
     check("each landing page draws nothing until the part after its first screen is read, and that part is in its first half", bad.length === 0, bad.join(", ")); }
   // on a phone the serif is asked for after the first paint (docs/LESSONS.md, 2026-12-12): the home pages hold it back
@@ -533,7 +536,7 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     const inRange = new Set((/unicode-range:\s*([^;]+)/.exec(last)?.[1] ?? "").split(",").map(r => parseInt(r.trim().slice(2), 16)));
     for (const f of ["site/zh.html", "site/zh-hant.html"]) {
       const h = read(f), h1 = (/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(h)?.[1] ?? "").replace(/<[^>]+>/g, "");
-      const lacks = [...new Set([...h1].filter(c => c.codePointAt(0) >= 0x2e80 && !inRange.has(c.codePointAt(0))))];
+      const lacks = [...new Set([...h1].filter(c => (c.codePointAt(0) >= 0x2e80 || "“”‘’—…".includes(c)) && !inRange.has(c.codePointAt(0))))];
       check(`${f}: the headline font holds every character of the headline (else: npm run fonts:hero)`, h1.length > 4 && !lacks.length, lacks.join(""));
       const pre = [...h.matchAll(/<link rel="preload" as="font"[^>]*href="([^"]+)"/g)].map(m => m[1]);
       check(`${f} preloads the headline font and no other`, pre.length === 1 && pre[0] === `/fonts/${hero.file}`, pre.join(", "));
@@ -737,7 +740,7 @@ group("the landing wears the Harvey layer: near-black ink, the proof in equal ce
     check(`${f}: the customers open with the figure the PROOF switchboard substantiates, behind its flag`, /<p class="pf-big" data-flag="stats31000" data-i18n="price\.proof">/.test(h));
   }
   check("the figure is hidden when its flag is off", /querySelectorAll\("#case \.pf-big\[data-flag\], #hTrust \[data-flag\]"\)\.forEach\(e => \{ e\.hidden = !PROOF\[e\.dataset\.flag\]/.test(read("site/landing.js")));
-  check("the product rises out of the hero's lower edge, so it starts inside the first screen", /#top\.sg\{[^}]*\) 0 170px;/.test(l14) && /main>#how\.sps\{[^}]*margin-top:-130px!important/.test(l14));
+  check("the wall begins where the first screen ends, and the first screen fills a computer's window, so neither shows as a hair of the other", /#top\.sg\{min-height:calc\(var\(--vh\)\*100\)/.test(l14) && /main>#yes\.ys\{margin-top:0!important;padding:0!important\}/.test(read("site/yes.css")));
   for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
     const h = read(f), shots = [...h.matchAll(/<picture class="ft-(en|zh)( o[23])?"><source media="\(max-width:767px\)" srcset="(img\/feat\/[a-z0-9-]+-(en|zh|hant)-m\.webp)" width="(\d+)" height="(\d+)"><img src="(img\/feat\/[a-z0-9-]+-(en|zh|hant)\.webp)"/g)];
     const zh = f.includes("hant") ? "hant" : "zh";
@@ -778,12 +781,17 @@ group("the landing stands on white: no dark ground, no blank box, and the hero s
     const h = read(f), h1 = (h.match(/<h1>([\s\S]*?)<\/h1>/) ?? [])[1] ?? "";
     check(`${f}: the headline is where the brand ends up, read whole by a machine too, and the close is the next city`, strip(h1).replace(/\s+/g, " ").replace(/\s?,\s?/, ", ").trim() === `${you}, ${line}` && h.includes(close), strip(h1));
     check(`${f}: the hero still has its video, the brands and the box`, /id="hVid"/.test(h) && /<form class="sg-f" id="sgF" data-src="hero"/.test(h) && /id="partners"/.test(h));
+    // Dec 30: the wall is under it (the founder: "move new hero below old hero"): one headline on the page, and who is waiting is said once, as a heading of its own
+    check(`${f}: one headline, and under the first screen the wall, with who is waiting`, (h.match(/<h1\b/g) ?? []).length === 1 && h.indexOf('id="yes"') > h.indexOf('id="top"') && h.indexOf('id="yes"') < h.indexOf('id="senses"') && strip((h.match(/<h2 id="ysH"[^>]*>([\s\S]*?)<\/h2>/) ?? [])[1] ?? "").replace(/\s+/g, f.includes("zh") ? "" : " ").trim() === (f.includes("zh") ? "每张表格背后，都有人在等一句“批了”。" : "Behind every form, somebody is waiting for a yes."));
     check(`${f}: the sign takes a name, says so, and its default is a sign made ahead in the page's language`, /<input class="sg-i" id="sgI"[^>]*maxlength="40"/.test(h) && /<label class="sg-h" id="sgK" for="sgI"/.test(h) && h.includes(`data-i18n="sg.you">${you}</b>`) && /<i class="sg-y" aria-hidden="true"><\/i>/.test(h) && [".webp", ".avif"].every(e => { const n = `/img/sign/${f.includes("zh") ? "zh" : "en"}${e}`; return css.includes(`url(${n})`) && existsSync("site" + n); }));
     check(`${f}: once a name is on it, the sign can be sent`, /<button type="button" class="sg-u" id="sgS"[^>]*data-i18n="sg\.send">[^<]+<\/button>/.test(h) && /<button type="button" class="sg-u" id="sgV"[^>]*>[^<]+<\/button><input class="sr" id="sgU" type="file" accept="image\/\*"><label class="sg-u" id="sgG" for="sgU"/.test(h));
   }
   const hero = /"hero\.h1": "open in every[\s\S]{0,120}?"sg\.hint"/.exec(js)?.[0] ?? "";
   // the phone's film is cut from the laptop's (scripts/art/street/cut.sh) and laid where it was cut; the night is whole where it ends, so nobody walking by is cut in two by its edge (docs/LESSONS.md, 2026-12-26)
-  const cut = /scale=(\d+):(\d+):flags=lanczos,crop=(\d+):(\d+):(\d+):0/.exec(read("scripts/art/street/cut.sh")), lay = /\.sg-v video\{inset:0 auto auto ([\d.]+)%;width:([\d.]+)%;height:([\d.]+)%\}\s*\.sg-e\{background:[^}]*?linear-gradient\(0deg,var\(--ground\) ([\d.]+)%/.exec(css), near = (a, b) => Math.abs(a - b) < .01;
+  const cut = /scale=(\d+):(\d+):flags=lanczos,crop=(\d+):(\d+):(\d+):0/.exec(read("scripts/art/street/cut.sh")), lay = /\.sg-v video\{inset:0 auto auto ([\d.]+)%;width:([\d.]+)%;height:([\d.]+)%\}\s*(?:\.sg-s\{[^}]*\}\.sg-d img\{[^}]*\}\s*(?:\/\*[^*]*\*\/\s*)?)?\.sg-e\{background:[^}]*?linear-gradient\(0deg,var\(--ground\) ([\d.]+)%/.exec(css), near = (a, b) => Math.abs(a - b) < .01;
+  // and so is its picture of the shop with the forms up: the same numbers where it is cut, where it is laid and where the falling sheets are cut out of it
+  const box = /box=\((\d+) \* K, 0, (\d+) \* K, (\d+) \* K\)/.exec(read("scripts/art/street/papers.py")), put = /\.sg-d img\{inset:0 auto auto ([\d.]+)%;width:([\d.]+)%;height:([\d.]+)%\}/.exec(css), out = /\? \[(\d+), (\d+)\] : \[0, 1600\]/.exec(read("site/yes.js"));
+  check("a phone's own cut of the papered shop lies where it was cut from", !!box && !!put && !!out && near(+box[1] / 16, +put[1]) && near((+box[2] - +box[1]) / 16, +put[2]) && near(+box[3] / 9, +put[3]) && +out[1] === +box[1] && +out[2] === +box[2] - +box[1] && +put[1] < +(lay?.[1] ?? 0), `${box?.slice(1)} against ${put?.slice(1)} and ${out?.slice(1)}`);
   check("the phone's film lies where it was cut from, and ends in the dark", !!cut && !!lay && near(+cut[5] / +cut[1] * 100, +lay[1]) && near(+cut[3] / +cut[1] * 100, +lay[2]) && near(+cut[4] / +cut[2] * 100, +lay[3]) && +lay[4] > 100 - +lay[3], `${cut?.slice(1)} against ${lay?.slice(1)}`);
   // a browser chooses a film by what the page says it is, before it has a byte of it: said wrong, it is passed over by a browser that
   // could play it, or taken by one that can't. An old phone's film asks for no more than H.264 level 4 (docs/LESSONS.md, 2026-12-26)
@@ -798,19 +806,26 @@ group("the landing stands on white: no dark ground, no blank box, and the hero s
 
 // The first screen's one action (2026-12-03, land12; land25, Dec 26: "one picture, one line, one box"): the box is a white
 // field with a dark button on every width, and nothing else on the screen is. What stood round it (three doors, ready plans,
-// a sheet, a tint over the film) is gone, and stays gone. scripts/hero-check.mjs measures the same in a browser.
+// a sheet, a tint over the film) is gone, and stays gone. Since Dec 30 a visa and a person to call stand beside it, the FDA's renewal in
+// the line under it, and the shop's windows are papered with the agencies' own forms until they come down (site/yes.js; npm run test:yes).
+// scripts/hero-check.mjs measures the same in a browser.
 group("the first screen is one picture, one line and one box", () => {
   const css = read("site/landing.css"), js = read("site/landing.js"), sheet = css.slice(css.indexOf("the sign (land25"));
   for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
     const h = read(f), hero = h.slice(h.indexOf('<section class="sg" id="top">'), h.indexOf("</section>", h.indexOf('<section class="sg" id="top">')));
-    check(`${f}: one form, two doors beside it, and none of what stood round it`, (hero.match(/<form\b/g) ?? []).length === 1 && (hero.match(/class="sg-a"/g) ?? []).length === 2 && !/id="(desk|hx|pap|papVisa|papFda|hCity)"/.test(hero), hero.length);
+    check(`${f}: one form, two doors beside it, one of them a call, and none of what stood round it`, (hero.match(/<form\b/g) ?? []).length === 1 && (hero.match(/class="sg-a"/g) ?? []).length === 2 && (hero.match(/data-book/g) ?? []).length === 1 && !/id="(desk|hx|pap|papVisa|papFda|hCity)"/.test(hero), hero.length);
     check(`${f}: the film says nothing of another business: its own first frame is under it, and it shows once it runs`, /<img class="sg-s" src="media\/street\.webp/.test(hero) && !/poster=/.test(hero) && /\.sg-v video\{opacity:0\}\.sg-v video\.on\{opacity:1\}/.test(css));
+    const at = h.indexOf('<section class="ys" id="yes"'), wall = h.slice(at, h.indexOf("</section>", at)), tiles = wall.match(/<figure class="ys-t[\s\S]*?<\/figure>/g) ?? [], turns = tiles.map(t => +/data-n="(\d+)"/.exec(t)[1]).sort((x, y) => x - y), files = [...wall.matchAll(/\/img\/yes\/[\w-]+\.(?:avif|webp)/g)].map(x => x[0]), shown = [...wall.matchAll(/\/img\/yes\/(p-[\w-]+?)(?:-l)?\.avif/g)].map(x => x[1]);
+    check(`${f}: twelve sheets on the wall, each an agency's own page and each with a turn of its own; behind each somebody else, or the word for yes, and every picture is there`, tiles.length === 12 && turns.join() === "1,2,3,4,5,6,7,8,9,10,11,12" && tiles.every(t => /<picture class="ys-f">[\s\S]*?\/img\/yes\/f-[\w-]+\.webp/.test(t) && (/class="ys-x"/.test(t) || /<b data-i18n="ys\.yes">[^<]+<\/b><span/.test(t) && /<img [^>]*alt="[^"]{12,}"/.test(t))) && new Set(shown).size === tiles.filter(t => /class="ys-p"/.test(t)).length && files.length > 40 && files.every(x => existsSync("site" + x)), `${tiles.length} ${turns}`);
+    check(`${f}: nothing on the wall is fetched before somebody is near it`, !/fetchpriority="high"/.test(wall) && [...wall.matchAll(/<img [^>]*>/g)].every(x => /loading="lazy"/.test(x[0])));
+    check(`${f}: it says under them that the scenes are illustrative, and nobody on the wall is called a customer`, /<p class="ys-n" data-i18n="vis\.ill">[^<]{12,}<\/p>/.test(wall) && !/customer|client|客户|客戶/i.test(strip(wall)), strip(wall).slice(0, 200));
   }
   check("the box is white with a dark button", /\.sg-f\{[^}]*background:#fff/.test(sheet) && /\.sg-f button\{[^}]*background:#0F0E0D;color:#fff/.test(sheet));
-  check("the lights come on by themselves, and stand lit where less motion is asked for", /@keyframes sgShop/.test(sheet) && /prefers-reduced-motion:reduce\)\{\.sg-d\{display:none\}/.test(sheet));
+  check("the forms leave the windows by themselves where no script takes them down, and the shop is open where less motion is asked for", /@keyframes sgPaper\{to\{opacity:0\}\}/.test(sheet) && /\.sg-d\{animation:sgPaper [\d.]+s [\d.]+s both\}/.test(sheet) && /prefers-reduced-motion:reduce\)\{\.sg-d\{display:none\}/.test(sheet));
+  check("the script's window on the street is the sheet's (site/yes.js, B; site/landing.css, .sg-air)", (() => { const [x, y, w, h] = (/B = \[(\d+), (\d+), (\d+), (\d+)\]/.exec(read("site/yes.js")) ?? []).slice(1).map(Number), of = (a, b) => +(a / b * 100).toFixed(3); return !!w && sheet.includes(`.sg-air{position:absolute;inset:${of(y, 900)}% auto auto ${of(x, 1600)}%;width:${of(w, 1600)}%;height:${of(h, 900)}%}`); })());
   check("the film is cut for a phone where the sheet lays it (scripts/art/street/cut.sh)", (() => { const [, W, H, w, h, x] = read("scripts/art/street/cut.sh").match(/scale=(\d+):(\d+):flags=lanczos,crop=(\d+):(\d+):(\d+):0/) ?? [], of = (a, b) => +(+a / +b * 100).toFixed(3); return !!w && sheet.includes(`.sg-v video{inset:0 auto auto ${of(x, W)}%;width:${of(w, W)}%;height:${of(h, H)}%}`); })());
   // no model redraws a film of ours (docs/LESSONS.md, 2026-12-26, "it looks ai generated rn"): the street is laid together from its own frames, lit and unlit in one colour, with grain over both
-  { const at = "scripts/art/street/", steps = ["street.py", "clean.py", "stack.py", "sharp.py", "dark.py", "grade.py"].map(f => read(at + f).replace(/"""[\s\S]*?"""/g, "").replace(/#.*$/gm, "")), how = read(at + "README.md");
+  { const at = "scripts/art/street/", steps = ["street.py", "clean.py", "stack.py", "sharp.py", "dark.py", "grade.py", "papers.py"].map(f => read(at + f).replace(/"""[\s\S]*?"""/g, "").replace(/#.*$/gm, "")), how = read(at + "README.md");
     check("the street is drawn from its own film", !steps.some(c => /esrgan|gfpgan|codeformer|waifu|swinir|torch|onnx|diffus|dnn_superres/i.test(c)) && /stack\.py master\.mp4 master-plate\.png plate2x\.png/.test(how) && /from grade import cube/.test(steps[3]) && /from grade import grade/.test(steps[4]) && /\.sg-e::after\{[^}]*url\(\/img\/grain\.webp\)/.test(sheet) && existsSync("site/img/grain.webp")); }
   // the first two of the headline's words never leave the browser: after the #, or kept in it
   check("the name on the sign goes to the plan after the #, and nowhere else", /"#n=" \+ encodeURIComponent\(name\)/.test(js) && !/track\([^)]*sgName\(\)(?!\.length)/.test(js) && !/track\([^)]*sg\.name/.test(js));

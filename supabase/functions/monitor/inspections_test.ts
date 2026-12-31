@@ -40,3 +40,25 @@ Deno.test("a store its app says closed: no booking task, no how-did-it-go, and i
   ok(/暂缓检查的预约和准备/.test(u[0].body!.zh));
   ok(deadlineUpdates("w", dl, "2026-10-22", [], [], [])[0].body!.en.includes(PREP.en), "open store: the prep as before");
 });
+
+Deno.test("an inspection's date saved with no application is held through its booking's store (item 149)", () => {
+  const stores = [{ id: "s1", closedApp: { source: "Square", on: "2026-10-01" } }, { id: "s2" }];
+  const bookings = [
+    { id: "bk-1", store: "s1", method: "phone", status: "booked", deadline: "insp-bk-1-2026-10-25" },
+    { id: "bk-9", store: "s2", method: "email", status: "booked", deadline: "insp-bk-9-2026-10-25" },
+  ];
+  // a phone booking's date, and a re-inspection whose id the booking's deadline field doesn't name: neither has an app
+  const dl = [
+    { id: "insp-bk-1-2026-10-25", date: "2026-10-25", kind: "milestone", title: b("Pre-operating inspection, morning") },
+    { id: "insp-bk-1-2026-10-24", date: "2026-10-24", kind: "milestone", title: b("Re-inspection: Pre-operating inspection") },
+    { id: "insp-bk-9-2026-10-25", date: "2026-10-25", kind: "milestone", title: b("Fire final, morning") },
+  ];
+  const before = deadlineUpdates("w", dl, "2026-10-22", [], [], stores);
+  eq(before.filter((u) => u.body!.en.includes(PREP.en)).length, 3, "without the bookings: all three offer the prep");
+  const u = deadlineUpdates("w", dl, "2026-10-22", [], [], stores, undefined, bookings);
+  const held = u.filter((x) => /Square says this location closed, so Odelia holds the inspection's booking and prep/.test(x.body!.en));
+  eq(held.map((x) => x.dedupe.split(":")[1]), ["insp-bk-1-2026-10-25", "insp-bk-1-2026-10-24"], "the closed store's two dates say why they wait");
+  ok(held.every((x) => !x.body!.en.includes("mock inspection") && /暂缓检查的预约和准备/.test(x.body!.zh)));
+  ok(u[2].body!.en.includes(PREP.en), "the open store's booking keeps its prep");
+  ok(deadlineUpdates("w", [{ id: "insp-bk-2-2026-10-25", date: "2026-10-25", kind: "milestone", title: b("x") }], "2026-10-22", [], [], stores, undefined, bookings)[0].body!.en.includes(PREP.en), "a date no booking made: the prep");
+});

@@ -34,8 +34,9 @@ def headline(page):
     return re.sub(r"<[^>]+>|&[a-z#0-9]+;", "", m.group(1))
 
 
-# Chinese characters and their punctuation; Latin letters and digits in a headline are Newsreader's
-chars = sorted({c for page in ("zh.html", "zh-hant.html") for c in headline(page) if ord(c) >= 0x2E80})
+# Chinese characters and their punctuation, its quotes and dashes with it: those are written outside the Chinese blocks, and a headline with a pair
+# of them moved when their slice came, 20 seconds in on a slow phone (2026-12-30). Latin letters and digits in a headline are Newsreader's
+chars = sorted({c for page in ("zh.html", "zh-hant.html") for c in headline(page) if ord(c) >= 0x2E80 or c in "“”‘’—…"})
 if not chars:
     sys.exit("the headlines hold no Chinese characters")
 # and the space. A browser sets a line by the first face in the stack that holds a space (its "primary font"), so
@@ -43,7 +44,8 @@ if not chars:
 # alone, and until it arrived the system's serif, 5px off (docs/LESSONS.md, 2026-12-10)
 chars = [" "] + chars
 
-css = open(os.path.join(ROOT, "fonts", "fonts-zh.css"), encoding="utf8").read()
+# the slices are in the sheet a device without the fonts is given; fonts-zh.css holds only the device's own (docs/LESSONS.md, 2026-12-10)
+css = open(os.path.join(ROOT, "fonts", "fonts-zh-web.css"), encoding="utf8").read()
 slices = {}
 for block in re.findall(r"@font-face\s*{([^}]*)}", css):
     if "'Noto Serif SC'" not in block or not re.search(r"font-weight:\s*400\b", block):
