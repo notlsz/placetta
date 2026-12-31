@@ -7,7 +7,7 @@
      5. the one button does what it says: a plan with forms that exist, or a request that reaches the team, and says so when it doesn't;
      6. left alone it types for itself, stops at the first key, and a press on its answer keeps it;
      7. a link to a line opens on its answer, and no server is told the line;
-     8. no worker, no WebGL, less motion: the same answers;
+     8. no worker, no WebGL, less motion: the same answers; a browser too old for the engine: the line goes to the home page;
      9. the game: what lands is counted, once, and kept on this device; Enter, Another and a press on the planet each play one; no sound until it's asked for;
     10. the picture has every pixel the screen has, on a sharp screen as on a plain one, and still has them after it has moved;
     11. it fits from 320 to 1920 in three scripts, with every thing to press big enough for a thumb, and the logo clear of what's beside it.
@@ -65,6 +65,11 @@ const say = async (p, line, until = s => !!s.say) => { await p.fill("#ak-line", 
 { const { p, c, asked } = await open("/ask#Raise+a+seed+round"); await p.waitForFunction(() => /3 permissions/.test(document.querySelector("[data-say]").innerText), null, { timeout: 20000 }).catch(() => 0); const s = await state(p); ok(s.line === "Raise a seed round" && s.rows.some(r => /Form D/.test(r.t)), "a link to a line opens on its answer", JSON.stringify(s).slice(0, 300)); ok(!asked.some(r => /seed/i.test(r.u.replace(/#.*/, "") + (r.h.referer ?? ""))), "and no server is told the line"); await say(p, "Trip to Rome", x => /need one/.test(x.say)); ok(await p.evaluate(() => location.hash) === "#Trip+to+Rome", "the address follows the line, to send to somebody"); await c.close(); }
 /* 8 */
 for (const [what, script, calm] of [["no worker", () => { delete window.Worker; }], ["no WebGL", () => { HTMLCanvasElement.prototype.getContext = () => null; }], ["less motion", null, true]]) { const { p, c, errs } = await open("/ask", { script, calm }); if (calm) { await p.waitForTimeout(1800); ok(!(await state(p)).say && !(await p.evaluate(() => document.querySelector("[data-ghost]").classList.contains("auto"))), "less motion: it doesn't type for itself"); } await p.click("#ak-line"); const s = await say(p, "Launch a rocket from Cape Canaveral", x => /^3 permissions/.test(x.say)); ok(/^3 permissions/.test(s.say) && s.rows.length === 3 && !errs.length, `${what}: the same answer`, JSON.stringify(s).slice(0, 200) + errs.join(" | ")); await c.close(); }
+{ // Safari before 16.4 can't read the engine's regular expressions: the page doesn't send it five megabytes it can't read, and the line goes where it can be answered
+  const { p, c, errs, asked } = await open("/ask", { script: () => { const R = RegExp; window.RegExp = new Proxy(R, { construct(t, a) { if (/\(\?<[=!]/.test(String(a[0]))) throw new SyntaxError("invalid group specifier name"); return Reflect.construct(t, a); } }); } });
+  await p.click("#ak-line"); await p.keyboard.type("Open an AI lab in London"); await p.waitForTimeout(500); const got = asked.filter(x => /ask-engine/.test(x.u)).length; await Promise.all([p.waitForURL(/\?ask=/, { timeout: 8000 }).catch(() => {}), p.keyboard.press("Enter")]);
+  ok(!got && new URL(p.url()).pathname === "/", "a browser that can't read the engine isn't sent it, and the line goes to the home page", `${got} asked, ${p.url()} ${errs.join(" | ")}`); await c.close();
+}
 /* 9: the game in it */
 const lit = p => p.evaluate(() => { const e = document.querySelector("[data-score]"); return e.hidden ? 0 : +e.querySelector("b").textContent.replace(/\D/g, ""); });
 { const { p, c, asked, errs } = await open(); await p.click("#ak-line"); await say(p, "Get married in Las Vegas", x => /^1 permission/.test(x.say)); await p.waitForTimeout(1200); ok(await lit(p) === 1, "a permission that lands is counted once it reaches the score", String(await lit(p)));

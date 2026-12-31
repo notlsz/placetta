@@ -17844,6 +17844,8 @@ And (a third session, the same morning): sampled every 80 ms in CI's browser the
 every script for a wait that lets go when an edge passes a number and the check reads on (`npm run test:lessons`, "a browser check reads a place at rest"), and finds the line as it was.
 `test:snow` did the like once with every suite of CI running beside it on one machine ("back on it, it goes on", after a 300 ms sleep) and passed alone: it waits for the answer now, up
 to 8 seconds, and asks what it asked. A sleep is a guess at how busy the machine is.
+And on 2026-12-31 `test:yes` looked once, half a second after a press, for a sheet of paper that is a second and a half falling, and on a machine that draws in software found it already down: one run in two,
+on main as well. It looks from the press on, until it sees the sheet or six seconds have gone.
 
 ## 2026-12-29: the sentinel called a missing file a failing test (issue #306, a false alarm; found by the fixing task)
 
@@ -18121,7 +18123,7 @@ first, while lists and pictures are still arriving, so a fast computer lost pixe
 at every pixel; so the sharp picture costs less than the blurred one did. Pixels are given up only after a run of late frames, never while something is loading, and they come back when that didn't help or when there's time again
 (`src/site/steady.ts`, `npm run test:steady`). What stands still is always whole.
 
-## 2026-12-30: white was not white (both films, found by reading the file's numbers)
+## 2026-12-30: the closing screen of both films was faintly blue (found by reading the finished file's numbers)
 
 **What happened.** The last scene of the films is a logo on white, and the white was very slightly blue: 127 where 128 is none. The browser's pictures were read with one table of color and the film was marked with another. Beside a white page it shows.
 
@@ -18152,3 +18154,29 @@ would have broken the app for whoever had it open.
 
 **Rule.** The count is a thing two branches share, so it's checked after the merge and not only before it. What goes first is a file nobody would miss: a page in Traditional Chinese brought a plain-text copy of its own for machines, with the same words as its Simplified twin's,
 and now both name one (`scripts/agent-ready.mjs`), which freed 14. Before deleting a picture or a film that nothing seems to name, look for a name put together at run time: three files that no search found are the launch film as the Chinese page plays it.
+
+## 2026-12-31: a track that measured well was bad (the music of /ask, /demo and both films, said by the founder)
+
+**What happened.** Asked for music "epic, fast paced, hyped", we wrote 180 beats a minute on a rock drummer's break, with sampled strings twelve times a second and a synthesizer on top. Its loudness, its balance by octave, its width and every
+hit against its beat were measured and were right. He called it bad.
+
+**Why it stood.** Nobody who made it could hear it, and the numbers we had say whether a track is broken, not whether it is any good. "Fast" was taken for more notes. Big film music is fast the other way round: the pulse at half the speed,
+short strokes running over it, few and long notes above, one idea that grows, and nothing at all for an instant before the blow.
+
+**Rule.** Music is made of recorded players before anything is made of filters; each is put alone to something that names sounds (`scripts/play-sound/README.md`) and has to be called what it is, and every drum rings in the chord it falls in.
+Then a person hears a first minute of it before it is cut into a page, a demo and two films, and is told it was measured and not heard.
+
+## 2026-12-31: a film called 4K was saved at half that (the story film, caught before it was handed over)
+
+**What happened.** The page was drawn at 3,840 across for half an hour, every frame of it, and each picture was taken at 1,920: the browser gives a picture in the page's own units unless it's told the scale. The commit, the notes and the plan
+all said 4K. Reading the finished file's size, for another reason, said 1,920.
+
+**Rule.** What a file is, is read from the file (`ffprobe`), never from the setting that asked for it, before anybody is told. `demo/film/capture.mjs` reads the width of its first picture and stops if it isn't what was asked for.
+
+## 2026-12-31: a page would have sent an old iPhone five megabytes it can't read (/ask, caught by CI's list run before the push)
+
+**What happened.** The engine behind `/ask` is the app's own reading of a line, 169 regular expressions that look behind themselves among it. Safari before 16.4 can't parse one, so there the page would have loaded it, said nothing, and answered nothing.
+The site has had a rule and a test for this since 2026-12-10; the new page's two scripts weren't on the test's list, and it said so.
+
+**Rule.** A page that can't do without such a script asks the browser first (`UNREAD`, `src/site/ask.ts`), sends nothing it can't read, and takes the line where it can be answered: the home page. A new page's scripts go on the list in
+`scripts/locale-test.mjs` with the page, and CI's whole list is run on a branch before its push is asked for, not during it.
