@@ -78,8 +78,11 @@ html[lang^="zh"] .pr-p b,html[lang^="zh"] .pk-p b,html[lang^="zh"] .pp-big b[dat
 .pk-c>p:last-of-type{margin-top:12px;font-size:16px;line-height:1.5;color:rgba(255,255,255,.88)}
 .gv .pk-c .gv-btn{margin-top:22px;height:48px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:15.5px}.gv .pk-c .gv-btn:hover{background:#fff;color:#0F0E0D}.gv .pk-c .gv-btn:focus-visible{outline-color:#fff}
 /* the four meetings */
-.gv .pr-dep h3{font:400 28px/1.2 var(--serif);letter-spacing:-.015em}html[lang^="zh"] .gv .pr-dep h3{font-weight:500}.gv .pr-dep ul{display:grid;gap:12px;margin-top:18px}.pr-dep li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;font-size:16px;line-height:1.5}.pr-dep li svg{margin-top:5px;color:var(--fg)}.gv .pr-dep .gv-link{min-height:44px;margin-top:12px;font-size:16px}
-.pr-dep>div{display:grid;grid-template-rows:auto 1fr auto;align-content:start}
+.gv .pr-dep h3{font:400 28px/1.2 var(--serif);letter-spacing:-.015em}html[lang^="zh"] .gv .pr-dep h3{font-weight:500}.gv .pr-dep ul{display:grid;gap:12px;margin-top:18px}.pr-dep li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;font-size:16px;line-height:1.5}.pr-dep li svg{margin-top:5px;color:var(--fg)}.pr-dep li span{text-wrap:pretty}.gv .pr-dep .gv-link{min-height:44px;margin-top:12px;font-size:16px}
+.pr-dep>div{display:grid;align-content:start}
+/* side by side, the four stand on the same lines: name, first answer, second, third, link */
+@media (min-width:640px){.pr-four.pr-dep{row-gap:12px}.pr-dep>div{grid-row:span 5;grid-template-rows:subgrid}.gv .pr-dep ul{grid-row:span 3;grid-template-rows:subgrid;gap:inherit;margin-top:6px}.gv .pr-dep .gv-link{margin-top:0}.pr-dep>div+div+div{margin-top:0}}
+@media (min-width:640px) and (max-width:1023px){.pr-dep>div:nth-child(n+3){margin-top:36px}}
 /* every price */
 .pr-t table{width:100%;border-collapse:collapse}.pr-t :is(th,td){padding:11px 24px 11px 0;text-align:left;vertical-align:top;font-size:16px;line-height:1.5;color:var(--fg)}.pr-t thead th{font-size:14px;font-weight:500;color:var(--fg2)}.pr-t tbody th{width:44%;font-weight:500}.pr-t td:last-child{width:22%;padding-right:0;color:var(--fg2)}.gv .pr-t a,.gv .pr-notes a{text-decoration:underline;text-underline-offset:3px}
 @media (max-width:719px){.pr-t thead{display:none}.pr-t :is(tbody,tr,th,td){display:block;width:auto!important}.pr-t tr{padding:14px 0}.pr-t :is(th,td){padding:0}.pr-t td{margin-top:3px}.pr-t td:last-child{font-size:14.5px}}
