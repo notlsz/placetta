@@ -318,8 +318,11 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
     ["DE", "FR", "You don't need a visa", /travel freely in France.*90-day limit for other visitors doesn't apply to you/, ""],
     ["CN", "FR", "Short-stay Schengen visa", /China passport holders need this before they travel/, "Pay $99"],
     ["CN", "JP", "You need a visa for Japan", /isn't on Japan's own list.*mofa\.go\.jp/, "Pay $49"],
-    ["CN", "KR", "You need a visa for South Korea", /public record of entry rules says so, in January 2025 and again in December 2026/, "Pay $49"],
-    ["BR", "KR", "Korea Electronic Travel Authorization (K-ETA)", /need this authorization before they travel/, "Pay $29"],
+    // South Korea's own lists (src/visas/world.ts, read 2026-12-30): not on the K-ETA site's list of 110, a visa; on it, the
+    // K-ETA; one of the 22 exempt to December 31, 2027, nothing at all
+    ["CN", "KR", "You need a visa for South Korea", /Yours isn't on South Korea's own list of passports that enter without a visa/, "Pay $49"],
+    ["BR", "KR", "Korea Electronic Travel Authorization (K-ETA)", /Nationals of the 88 visa-free countries.*k-eta\.go\.kr/, "Pay $29"],
+    ["US", "KR", "You don't need a visa", /until December 31, 2027.*nl\.mofa\.go\.kr.*Nothing to pay/, ""],
     ["US", "KZ", "You don't need a visa", /QazETA.*Voluntary until June 30, 2027.*Nothing to pay/, ""],
     ["US", "TR", "You don't need a visa", /enter Türkiye without one for a short visit/, ""],
     ["PK", "TR", "You need a visa for Türkiye", /Have Odelia check and prepare it/, "Pay $49"],

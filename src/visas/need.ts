@@ -127,7 +127,7 @@ export const heldNames = (by: VisaHeld[]): Bi => {
 };
 
 /** A government's list of who enters without a visa that names everyone it covers: a passport not on it needs one. */
-export const FULL = new Set(["eu-visa-exempt", "jp-visa-exempt", "gb-eta"]);
+export const FULL = new Set(["eu-visa-exempt", "jp-visa-exempt", "gb-eta", "kr-k-eta"]);
 
 /** Trips that run on a permit, whatever a record calls them: from > to, the permit's name in both languages. */
 export const PERMITS: Record<string, Bi> = {
@@ -181,7 +181,9 @@ export function answerFor<R extends NeedRoute>(place: NeedPlace<R>, who: string,
   // a list of who may use an e-visa isn't a list of who needs one: where today's record says this passport enters without
   // a visa, or that the rule moved, the two are at odds and it is read first (Russia's e-visa was sold to Chinese
   // travellers, who have entered without one since December 1, 2025)
-  if (own && !own.free && (d?.k === "free" || d?.k === "changed")) return place.advise ? { st: null, r: own, also: null } : { st: "changed", r: null, r0: own };
+  // An authorization's list is of who must ask for it (Korea's K-ETA, 2026-12-30: the record calls its 40 "free", meaning no
+  // visa): a record of "free" agrees with it
+  if (own && !own.free && !(own.auth && d?.k === "free") && (d?.k === "free" || d?.k === "changed")) return place.advise ? { st: null, r: own, also: null } : { st: "changed", r: null, r0: own };
   if (own) return { st: "own", r: own, also: own.free ? null : paid.find((x) => x !== own) ?? null, days: d?.days, none: !!own.free && (!d || d.k === "free" || d.k === "changed") };
   const list = place.routes.find((x) => x.full) ?? null, r0 = list ?? first;
   // a complete list that doesn't name this passport settles what the record can't: a visa. Where the record still says

@@ -17966,3 +17966,19 @@ whole screen, was asked for last. And a phone was sent the whole frame of a pict
 - What is seen first is asked for first: the picture, then the name on the sign, then the type. Type is preloaded at low urgency behind them; it was an eighth of a second later for it.
 - A phone is sent the part of a picture it shows.
 - Of two pictures one size, one behind the other, the browser may wait for the one behind. The hidden one covers a hair less.
+
+## 2026-12-30: a complete list would have told seven British territories to get a visa for Korea (caught before it was live, by the page's test)
+
+**What happened.** South Korea's K-ETA list was made complete (`FULL`): a passport not on it needs a visa. Checked against the
+public record's 199 passports it matched exactly, 110 for 110. The /visas page offers 217, and seven of the other eighteen
+(Anguilla, Bermuda, the British Virgin Islands, the Cayman Islands, the Falklands, Gibraltar, the Turks and Caicos) have no line
+in the record, so the complete list turned their "Odelia reads this one first" into "you need a visa". The K-ETA site lets
+them in without one: its "UK-BRITISH DEPENDENT TERRITORIES CITIZEN(GBD)" line is theirs.
+
+**Why.** A list's names were matched to the record's passports and not to the page's. A government writes a territory's
+people under their sovereign's name, or as a kind of passport, and our codes split them out.
+
+**The rules.**
+- A list made complete is checked against every passport the page offers (`site/data/visas.json` `passports`), not only
+  the record's: any whose answer becomes "need" that wasn't before is read on the list by name before it ships.
+- Where the government's line is a kind of passport (GBD, GBN), say in the route's comment which of our codes it is.

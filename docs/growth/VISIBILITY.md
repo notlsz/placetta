@@ -218,7 +218,9 @@ needs no visa is still offered one. Each list below fixes that for its destinati
 3. [ ] United Kingdom: the visa national list (Immigration Rules, Appendix Visitor: Visa national list) and the ETA.
 4. [ ] Japan: the Ministry of Foreign Affairs' visa exemption list.
 5. [ ] China: the unilateral visa-free list and the 240-hour transit list (the National Immigration Administration).
-6. [ ] Canada (eTA or visa, IRPR), Australia (ETA, eVisitor), South Korea (K-ETA exemptions), Thailand, Singapore,
+6. [ ] Canada (eTA or visa, IRPR; on branch `growth/2026-12-26`, waiting for the push), Australia (ETA, eVisitor; on
+   branch `growth/2026-12-29`, waiting for the push), South Korea (K-ETA exemptions; on branch `growth/2026-12-30`,
+   waiting for the push: `kr-visa-free` 22 and `kr-k-eta` 88 and 7 territories, a complete list, read 2026-12-30), Thailand, Singapore,
    Malaysia, Türkiye, Mexico, Saudi Arabia, the UAE, Indonesia, India: one a day.
 7. [ ] Once 2 to 6 are in: a page per destination and passport for the 20 passports in the founder's lists of
    2026-12-20 (US, China, India, UK, Germany, France, Canada, Korea, Japan, Australia, Mexico, Brazil, the
@@ -322,3 +324,17 @@ needs no visa is still offered one. Each list below fixes that for its destinati
 - 2026-12-29: `/` opened by a browser in Chinese goes to `/zh`, or to `/zh-hant` when it is in Traditional (site/home.js); every other browser, and every crawler that doesn't say it
   reads Chinese, gets the English page as before, and the hreflang links are unchanged. EN there comes back and stays. The visit keeps who sent it (`pl-from`, site/track.js). For
   outreach to Hong Kong, Macau and Taiwan: send `placetta.com` itself, it opens in Traditional.
+- 2026-12-30 (evening, the daily growth queue): South Korea. The K-ETA site's own list of who may apply ("Eligible
+  Countries / Applicants", k-eta.go.kr), read whole with curl today: 110 countries and regions enter without a visa, each
+  with its stay, the same 110 the public record marks, so it is complete (`FULL`) and a passport not on it is told a visa.
+  Of them, the 22 named in the Korean embassy in the Netherlands' notice (nl.mofa.go.kr, 2025-01-09) stay exempt from
+  K-ETA to December 31, 2027 (the Ministry of Justice's notice of 2026-11-23 on k-eta.go.kr, "Countries and regions that
+  are currently exempt"); the other 88, and the seven British overseas territories (the site's GBD line), apply, for
+  10,000 won. What changed for travellers: an American, Japanese, British or Taiwanese passport is told nothing to apply
+  for, where before it was offered the K-ETA; 40 passports the record called visa-free (Switzerland, Ireland, Czechia,
+  the UAE, Qatar, Greece and 34 more) are told the K-ETA, which Korea asks of them. Six sentences, all read with curl
+  today (proof-log.json, proofChecks.json). /visas/south-korea now says 33 passports need nothing, 95 an authorization
+  and 88 a visa, in English and Chinese. test:visa-e2e and test:visas check the lists and 18 passports. Score against
+  iVisa, VisaHQ and Sherpa's Korea pages: 9.0 (every Korean answer quoted from Korea's own pages and dated; the 22 come
+  from an embassy's list of January 2025 carried forward by two extensions, since no current page names them, and the
+  K-ETA site's own pop-up can't be read from here).

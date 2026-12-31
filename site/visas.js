@@ -459,7 +459,7 @@
     if (n && p.code !== who && n.eea.includes(p.code) && (n.eea.includes(who) || (who !== "FO" && n.eea.includes(n.as[who])))) return { st: "free", move: true, r: null, r0: null };
     let d = NEED(n, who, p.code);
     const own = fits[0] && fits[0].only ? fits[0] : null;
-    if (own && !own.free && d && (d.k === "free" || d.k === "changed")) return p.advise ? { st: null, r: own, also: null } : { st: "changed", r: null, r0: own };
+    if (own && !own.free && !(own.auth && d && d.k === "free") && d && (d.k === "free" || d.k === "changed")) return p.advise ? { st: null, r: own, also: null } : { st: "changed", r: null, r0: own };
     if (own) return { st: "own", r: own, also: own.free ? null : paid.find(x => x !== own) || null, days: d ? d.days : undefined, none: !!own.free && (!d || d.k === "free" || d.k === "changed") };
     const list = p.routes.find(x => x.full) || null, r0 = list || first;
     if (list && p.code !== who) d = d && d.k === "free" ? (list.free ? { k: "changed" } : d) : !d || d.k === "changed" || d.k === "eta" ? { k: "visa" } : d;

@@ -577,9 +577,12 @@ Odelia's answers and on the app's "Get a visa" sheet:
 
 1. **Free movement.** Citizens of the EU, Iceland, Liechtenstein, Norway and Switzerland, between those countries.
 2. **The government's own list**, where the library has read one that names the passport: the EU's Annex II (63 countries and
-   territories, with the EU's own citizens), Japan's 74, the United Kingdom's ETA list of 83, China's 50, the UAE's,
-   Taiwan's and others. Three of them name everyone they cover (`FULL` in src/visas/need.ts), so a passport that isn't on
+   territories, with the EU's own citizens), Japan's 74, the United Kingdom's ETA list of 83, South Korea's K-ETA list of 110
+   (read 2026-12-30: 22 exempt to December 31, 2027, `kr-visa-free`, and 88 with the seven British territories that apply, `kr-k-eta`), China's 50, the UAE's,
+   Taiwan's and others. Four of them name everyone they cover (`FULL` in src/visas/need.ts), so a passport that isn't on
    the list needs a visa, whatever a record says.
+   An authorization's list (the UK's ETA, Korea's K-ETA) is of who must ask for it: where the record says such a passport
+   needs no visa, the two agree, and the passport is told the authorization (src/visas/need.ts answerFor, 2026-12-30).
 3. **The public record**: `src/visas/need.json`, 199 passports by 199 places. It is made from the Passport Index dataset of
    January 12, 2025 (MIT, src/visas/need.LICENSE.txt) and kept only where the index read again in December 2026 still says
    the same, or where a government's page in the library settles it. Checked against the three complete lists, the record

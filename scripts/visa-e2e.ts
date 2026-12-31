@@ -176,7 +176,7 @@ console.log(`   ${asked} questions asked`);
    "visit". "Do I need a visa for France with a US passport?" was answered with the United States' work visas. */
 for (const [q, from, to, st] of [
   ["Do I need a visa for France with a US passport?", "US", "FR", "own"], ["do i need a visa for japan on my indian passport", "IN", "JP", "need"],
-  ["I have a British passport, can I go to China without a visa?", "GB", "CN", "own"], ["I'm Thai, do I need a visa for Korea?", "TH", "KR", null],
+  ["I have a British passport, can I go to China without a visa?", "GB", "CN", "own"], ["I'm Thai, do I need a visa for Korea?", "TH", "KR", "own"],
   ["US passport holder going to Vietnam, do I need a visa?", "US", "VN", null], ["My Nigerian friend wants to visit Turkey, does she need a visa?", "NG", "TR", "need"],
   ["I hold a New Zealand passport and I'm going to Australia, do I need a visa?", "NZ", "AU", "free"], ["I'm a German citizen. Do I need a visa to visit France?", "DE", "FR", "free"],
   ["持美国护照去法国需要签证吗？", "US", "FR", "own"], ["我是中国公民，去日本旅游需要签证吗？", "CN", "JP", "need"],
@@ -317,12 +317,24 @@ for (const pb of VISA_PLAYBOOKS) {
   }
 }
 
+/* South Korea by passport (src/visas/world.ts kr-visa-free and kr-k-eta, read 2026-12-30): the K-ETA site's list of 110
+   visa-free countries and regions, 22 of them exempt from K-ETA to December 31, 2027 and 88 that apply. A passport on
+   neither needs a visa. Before, 62 were told "no visa" with the K-ETA beside it, the 22 exempt among them. */
+{
+  const FREE = VISAS.find(v => v.id === "kr-visa-free"), KETA = VISAS.find(v => v.id === "kr-k-eta");
+  const both = [...(FREE?.only?.nationals ?? []), ...(KETA?.only?.nationals ?? [])];
+  ok(FREE?.only?.nationals.length === 22 && KETA?.only?.nationals.length === 95 && new Set(both).size === 117, "korea", "22 exempt from K-ETA and 88 that apply, 110 in all, and the 7 British overseas territories, none on both", [FREE?.only?.nationals.length, KETA?.only?.nationals.length, new Set(both).size]);
+  for (const [from, st, r] of [["US", "own", "kr-visa-free"], ["JP", "own", "kr-visa-free"], ["GB", "own", "kr-visa-free"], ["TW", "own", "kr-visa-free"], ["MAC", "own", "kr-visa-free"], ["CZ", "own", "kr-k-eta"], ["CH", "own", "kr-k-eta"], ["IE", "own", "kr-k-eta"], ["MX", "own", "kr-k-eta"], ["TH", "own", "kr-k-eta"], ["AE", "own", "kr-k-eta"], ["KY", "own", "kr-k-eta"], ["CN", "need", undefined], ["IN", "need", undefined], ["VN", "need", undefined]] as [string, string, string | undefined][]) {
+    const a = visitNeed("KR", from, TODAY).answer; ok(a.st === st && a.r?.id === r, "korea", `a ${from} passport to South Korea: ${st}${r ? " " + r : ""}`, [a.st, a.r?.id]);
+  }
+}
+
 /* -------------------------------------------------- the score */
 // the app's portal forms and /visas's prepared application ask the same lines, in the same order, in the same words
 // (src/forms/visaPortals.ts keeps them as data so it packs into the agent; src/visas/prepare.ts VISA_LINES)
 ok(JSON.stringify(PORTAL_FIELDS.map((f) => [f.id, f.label.en, f.label.zh, f.options ?? null])) === JSON.stringify(VISA_LINES.map((l) => [l.id, l.en, l.zh, l.options ?? null])),
   "filled", "the app's visa forms and the paid order's prepared application ask the same lines");
-const areas = ["home", "understood", "nationality", "purpose", "exact", "only", "sourced", "instant", "language", "contradiction", "current", "start", "fee", "filled", "identity", "nothing-sent", "portal", "approval", "destination", "government", "live", "worker"];
+const areas = ["home", "understood", "nationality", "purpose", "exact", "only", "sourced", "instant", "language", "contradiction", "current", "start", "fee", "filled", "identity", "nothing-sent", "portal", "approval", "destination", "government", "live", "worker", "korea"];
 console.log(`\n${passed} passed, ${failed} failed`);
 for (const a of areas) if (fails[a]) console.log(`  ${a}: ${fails[a]} failed`);
 console.log(`  countries: ${VISIT_COUNTRIES.length} with a visit route, ${VISA_COUNTRIES.length} with a work route; ${VISAS.length} routes; ${VISA_PORTAL_FORMS.length} portal forms`);

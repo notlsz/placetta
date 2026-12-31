@@ -26235,5 +26235,55 @@
   "found": true,
   "sha256": "d027abc478a83309",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
+ },
+ {
+  "id": "visa:kr-visa-free",
+  "read": "https://nl.mofa.go.kr/nl-en/brd/m_6971/view.do?seq=761778",
+  "quote": "List of 22 countries/regions eligible for temporary exemption of K-ETA: Australia, Austria, Belgium, Canada, Denmark, Finland, France, Germany, Hong Kong, Italy, Japan, Macao, Netherlands, New Zealand, Norway, Poland, Singapore, Spain, Sweden, Taiwan, UK, US(including Guam)",
+  "checked": "2026-12-30",
+  "method": "curl",
+  "found": true,
+  "sha256": "e98dc01e08cf122c",
+  "context": "ion period will be extended by one year (1st january to 31st december, 2025). o list of 22 countries/regions eligible for temporary exemption of k-eta: australia, austria, belgium, canada, denmark, finland, france, germany, hong kong, italy, japan, macao, netherlands, new zealand, norway, poland, singapore, spain, sweden, taiwan, uk, us(including guam) * those who got their k-eta approval can use it until its expiration date * not"
+ },
+ {
+  "id": "visa:kr-visa-free:more1",
+  "read": "https://www.k-eta.go.kr/portal/board/viewboarddetail.do?bbsSn=332884&tmpltNm=notice&locale=EN",
+  "quote": "The exemption will remain in effect until December 31, 2027 (KST).",
+  "checked": "2026-12-30",
+  "method": "curl",
+  "found": true,
+  "sha256": "31c90a8146ff88e9",
+  "context": "porary exemption period for an additional year to promote the tourism industry. the exemption will remain in effect until december 31, 2027 (kst). ○ extension period: from january 1, 2027 (fri) to december 31, 2027 (fri) (kst)"
+ },
+ {
+  "id": "visa:kr-visa-free:more2",
+  "read": "https://www.k-eta.go.kr/portal/board/viewboarddetail.do?bbsSn=332884&tmpltNm=notice&locale=EN",
+  "quote": "Applicable Countries/Regions: Countries and regions that are currently exempt from K-ETA.",
+  "checked": "2026-12-30",
+  "method": "curl",
+  "found": true,
+  "sha256": "31c90a8146ff88e9",
+  "context": "extension period: from january 1, 2027 (fri) to december 31, 2027 (fri) (kst) ○ applicable countries/regions: countries and regions that are currently exempt from k-eta. those who are eligible for the exemption will see a pop-up notification when th"
+ },
+ {
+  "id": "visa:kr-k-eta:more3",
+  "read": "https://www.k-eta.go.kr/portal/guide/viewetaalification.do?locale=EN",
+  "quote": "You can apply for K-ETA if you hold a passport from countries or regions listed below.",
+  "checked": "2026-12-30",
+  "method": "curl",
+  "found": true,
+  "sha256": "3eeb6e7ce3d54abf",
+  "context": " to it upon your entry. k-eta application guide eligible countries / applicants you can apply for k-eta if you hold a passport from countries or regions listed below. check country and period of stay. check application albania allowed period of s"
+ },
+ {
+  "id": "visa:kr-k-eta:more4",
+  "read": "https://www.k-eta.go.kr/portal/guide/viewetaalification.do?locale=EN",
+  "quote": "The fee is 10,000 KRW approximately USD $7~8 per person.",
+  "checked": "2026-12-30",
+  "method": "curl",
+  "found": true,
+  "sha256": "3eeb6e7ce3d54abf",
+  "context": " address 03 id photo 04 credit or debit cards that can be used to pay the fee ※ the fee is 10,000 krw approximately usd $7~8 per person. those eligible for application exemption 1. diplomatic · official passport hold"
  }
 ]

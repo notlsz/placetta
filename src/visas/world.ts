@@ -160,7 +160,8 @@ const MV_TOURIST = "https://immigration.gov.mv/visa/tourist-visa/";
 const CY_TYPES = "https://mfa.gov.cy/types-of-visa";
 const IE_VISAS = "https://api.ireland.ie/en/dfa/visas-for-ireland/";
 const CR_ENTRY = "https://www.visitcostarica.com/en/costa-rica/planning-your-trip/entry-requirements";
-const KR_KETA = "https://mofa.go.kr/il-en/wpge/m_11422/contents.do";
+const KR_KETA = "https://mofa.go.kr/il-en/wpge/m_11422/contents.do", KR_KETA_LIST = "https://www.k-eta.go.kr/portal/guide/viewetaalification.do?locale=EN";
+const KR_NOTICE = "https://www.k-eta.go.kr/portal/board/viewboarddetail.do?bbsSn=332884&tmpltNm=notice&locale=EN", KR_EXEMPT = "https://nl.mofa.go.kr/nl-en/brd/m_6971/view.do?seq=761778";
 
 export const WORLD_VISAS: VisaRoute[] = [
   /* ---------------------------------------------------------------- Southeast Asia */
@@ -779,13 +780,34 @@ export const WORLD_VISAS: VisaRoute[] = [
     more: [more("Second group: up to 30 days.", "第二组：最长 30 天。", "Countries in the second group: up to 30 calendar days", CR_ENTRY),
       more("Third group: up to 30 days, extendable.", "第三组：最长 30 天，可延期。", "Countries in the third group: up to 30 calendar days, extendable", CR_ENTRY),
       more("Every tourist goes through the immigration process of the General Immigration and Aliens Act.", "所有游客均须按《移民与外国人法》办理入境手续。", "All tourists must comply with the immigration processes established in the General Immigration and Aliens Act", CR_ENTRY)] }),
+  /* South Korea by passport (read 2026-12-30). The K-ETA site's own list of who may apply ("Eligible Countries / Applicants")
+     names the 110 countries and regions whose nationals enter without a visa, each with its stay, and the same 110 the public
+     record marks as visa-free or K-ETA, no more and no fewer: so it is complete (FULL), and a passport not on it needs a
+     visa. Of the 110, 22 are temporarily exempt from K-ETA: the list is the Korean embassy in the Netherlands' notice of
+     2025-01-09 (the K-ETA site names none), and the Ministry of Justice's notice of 2026-11-23 keeps "Countries and regions
+     that are currently exempt" exempt to December 31, 2027. The other 88 apply. From January 1, 2028 the 22 apply too:
+     take `kr-visa-free` out then. The site's "UK-BRITISH DEPENDENT TERRITORIES CITIZEN(GBD)" line (30 days) is the seven
+     British overseas territories' passports here (AI BM FK GI KY TC VG); the exempt list says only "UK", so they are told the
+     K-ETA, which any visa-free traveller may apply for. The other British lines (GBN, GBO, GBP, GBS) have no passport code
+     here, and New Caledonians hold French passports, which are exempt. */
+  visit({ id: "kr-visa-free", country: "KR", short: "No visa, and no K-ETA until December 31, 2027 (the 22 exempt countries and regions)", name: ["No visa needed, nothing to apply for until December 31, 2027", "免签，2027 年 12 月 31 日前无需申请"],
+    who: ["Nationals of the 22 countries and regions South Korea exempts from K-ETA for now: Australia, Austria, Belgium, Canada, Denmark, Finland, France, Germany, Hong Kong, Italy, Japan, Macao, the Netherlands, New Zealand, Norway, Poland, Singapore, Spain, Sweden, Taiwan, the United Kingdom and the United States (Guam included).", "韩国目前豁免 K-ETA 的 22 个国家和地区的公民：澳大利亚、奥地利、比利时、加拿大、丹麦、芬兰、法国、德国、香港、意大利、日本、澳门、荷兰、新西兰、挪威、波兰、新加坡、西班牙、瑞典、台湾、英国和美国（含关岛）。"],
+    employer: ["No visa and no K-ETA for a short visit until December 31, 2027 (KST). A K-ETA can still be applied for, for its fee, by whoever wants to skip the arrival card. No paid work.", "2027 年 12 月 31 日（韩国时间）前短期访问无需签证，也无需 K-ETA。如希望免填入境卡，仍可自费申请 K-ETA。不得从事有偿工作。"],
+    agency: ["Ministry of Justice, Korea Immigration Service (the list as published by the Ministry of Foreign Affairs)", "韩国法务部出入境管理局（名单据外交部公布）"], url: KR_EXEMPT,
+    proof: { quote: "List of 22 countries/regions eligible for temporary exemption of K-ETA: Australia, Austria, Belgium, Canada, Denmark, Finland, France, Germany, Hong Kong, Italy, Japan, Macao, Netherlands, New Zealand, Norway, Poland, Singapore, Spain, Sweden, Taiwan, UK, US(including Guam)", read: KR_EXEMPT },
+    more: [more("The exemption is extended to December 31, 2027.", "豁免延长至 2027 年 12 月 31 日。", "The exemption will remain in effect until December 31, 2027 (KST).", KR_NOTICE),
+      more("It covers the countries and regions exempt now.", "适用于目前豁免的国家和地区。", "Applicable Countries/Regions: Countries and regions that are currently exempt from K-ETA.", KR_NOTICE)],
+    only: { nationals: ["AU", "AT", "BE", "CA", "DK", "FI", "FR", "DE", "HK", "IT", "JP", "MAC", "NL", "NZ", "NO", "PL", "SG", "ES", "SE", "TW", "GB", "US"], text: B("Nationals of the 22 countries and regions exempt from K-ETA until December 31, 2027.", "2027 年 12 月 31 日前豁免 K-ETA 的 22 个国家和地区的公民。") } }),
   visit({ id: "kr-k-eta", country: "KR", short: "K-ETA travel authorization, before flying", name: ["Korea Electronic Travel Authorization (K-ETA)", "韩国电子旅行许可（K-ETA）"],
-    who: ["A national of a visa waiver or designated visa-free country, visiting South Korea for tourism or a temporary visit of up to 90 days.", "免签协定国家或指定免签国家的公民，赴韩旅游或临时访问不超过 90 天。"],
-    employer: ["Obtained online before boarding (k-eta.go.kr is the government's only site). Some visa-free nationalities are exempt until December 31, 2027: the K-ETA site lists them. Everyone else applies for a visa at a Korean mission.", "登机前在线取得（k-eta.go.kr 为政府唯一官网）。部分免签国家豁免至 2027 年 12 月 31 日，名单见 K-ETA 官网。其他人须向韩国使领馆申请签证。"],
+    who: ["Nationals of the 88 visa-free countries on the K-ETA site's list that aren't exempt from it, and British overseas territories citizens (30 days), visiting South Korea for tourism or a temporary visit: 90 days for most, 30 or 60 for some, as the list says for each.", "K-ETA 官网名单所列、未获豁免的 88 个免签国家的公民，以及英国海外领地公民（30 天），赴韩旅游或临时访问：多数 90 天，部分 30 或 60 天，以名单所列为准。"],
+    employer: ["Obtained online before boarding, on k-eta.go.kr or the K-ETA app, the government's only places for it, for 10,000 won (about USD 7 to 8). The 22 exempt countries and regions need none until December 31, 2027. Everyone else applies for a visa at a Korean mission.", "登机前在 k-eta.go.kr 或 K-ETA 应用程序（政府唯一渠道）在线取得，费用 1 万韩元（约 7 至 8 美元）。22 个豁免国家和地区在 2027 年 12 月 31 日前无需办理。其他人须向韩国使领馆申请签证。"],
     agency: ["Ministry of Justice, Korea Immigration Service (as stated by the Ministry of Foreign Affairs)", "韩国法务部出入境管理局（据外交部）"], url: KR_KETA,
     proof: { quote: "Nationals of visa waiver countries and designated visa-free countries must obtain K-ETA (Electronic Travel Authorization) before entering The Republic of Korea as long as the purpose of their visit is tourism or temporary visit up to 90 days", read: KR_KETA },
     more: [more("Some of those countries are temporarily exempt.", "其中部分国家暂时豁免。", "There are [temporary] K-ETA exempt countries among the visa waiver countries and visa-free countries mentioned above.", KR_KETA),
-      more("The exemption runs to December 31, 2027.", "豁免延长至 2027 年 12 月 31 日。", "The exemption will remain in effect until December 31, 2027 (KST).", "https://www.k-eta.go.kr/portal/board/viewboarddetail.do?bbsSn=332884&tmpltNm=notice&locale=EN")] }),
+      more("The exemption runs to December 31, 2027.", "豁免延长至 2027 年 12 月 31 日。", "The exemption will remain in effect until December 31, 2027 (KST).", KR_NOTICE),
+      more("Whose passport may apply is the K-ETA site's own list.", "可申请者以 K-ETA 官网名单为准。", "You can apply for K-ETA if you hold a passport from countries or regions listed below.", KR_KETA_LIST),
+      more("The fee is 10,000 won, about USD 7 to 8.", "费用为 1 万韩元，约 7 至 8 美元。", "The fee is 10,000 KRW approximately USD $7~8 per person.", KR_KETA_LIST)],
+    only: { nationals: ["AL", "AD", "AG", "AR", "BS", "BH", "BB", "BA", "BW", "BR", "BN", "BG", "CL", "CO", "DM", "CR", "HR", "CY", "CZ", "DO", "EC", "SV", "EE", "SZ", "FJ", "GR", "GD", "GT", "GY", "HT", "VA", "HN", "HU", "IS", "IE", "IL", "JM", "KZ", "KI", "KW", "LV", "LS", "LI", "LT", "LU", "MY", "MT", "MH", "MU", "MX", "FM", "MC", "ME", "MA", "NR", "NI", "OM", "PW", "PA", "PY", "PE", "PT", "QA", "RS", "RO", "RU", "WS", "SM", "SA", "SC", "SK", "SI", "SB", "ZA", "KN", "LC", "VC", "SR", "CH", "TH", "TO", "TT", "TN", "TR", "TV", "AE", "UY", "VE", "AI", "BM", "FK", "GI", "KY", "TC", "VG"], text: B("Nationals of the visa-free countries on the K-ETA site's list that aren't exempt from it, and British overseas territories citizens.", "K-ETA 官网名单所列、未获豁免的免签国家公民。") } }),
   /* 2026-12-21, the founder: "check against 217+ countries and territories and make it work". Each read on the
      government's own page (curl, or WebFetch where the site refuses curl: scripts/eval/proof-read.py, WEBFETCH_SEEN). */
   visit({ id: "il-eta", country: "IL", short: "ETA-IL before flying, up to 90 days a visit", name: ["Israel ETA-IL (electronic travel authorization)", "以色列电子旅行许可（ETA-IL）"],
