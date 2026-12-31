@@ -8,8 +8,8 @@ export const EN = {
   is: "{name} is open.", iss: "Every one of its permissions is in the light.",
   one: "That was one shop.", many: "{n} cities.", manyp: "{p} permissions.",
   world: "The world, so far.", press: "Press any light to read the law behind it.", readit: "Read it on {h}", onfile: "On file, with its official page",
-  end: "The world, one yes away.", save: "Save my forms", saving: "Writing your forms", saved: "Saved", print: "Print them", another: "Open another", off: "The Wi-Fi is off. Nothing here needed it.", next: "Space", wait: "One moment", tap: "Tap to go on", sound: "Sound", full: "Full screen", example: "Examples fill what you didn’t type. Check a form before you file it.",
+  end: "The world, one yes away.", saving: "Writing your forms", saved: "Saved", notsaved: "They couldn’t be saved. Try once more.", off: "The Wi-Fi is off. Nothing here needed it.", next: "Space", wait: "One moment", tap: "Tap to go on", sound: "Sound", full: "Full screen", example: "Examples fill what you didn’t type. Check a form before you file it.",
   price: "${p} a year.", at: "{n} stores at our list price: $149 a store a month, billed yearly.",
-  keys: [["Space", "Next"], ["Left arrow", "Back"], ["Hold Space", "Say yes"], ["N", "Say no"], ["$", "What it costs, on the map"], ["F", "Full screen"], ["M", "Sound"], ["?", "Hide this"]] as [string, string][],
+  keys: [["Space", "Next"], ["Left arrow", "Back"], ["Hold Space", "Say yes"], ["N", "Say no"], ["$", "What it costs, on the map"], ["S", "Save the forms it filled"], ["F", "Full screen"], ["M", "Sound"], ["?", "Hide this"]] as [string, string][],
 };
 export type Words = typeof EN;

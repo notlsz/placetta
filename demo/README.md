@@ -7,10 +7,20 @@ every light is a permission that can be pressed and read at its source.
 
 It is one clock (`src/main.ts`) with ten scenes. The film is the same page told what time it is, a frame at a time.
 
-It keeps time with its music: the track is /ask's own (`src/site/ask-sound.ts`, 150 beats a minute, made by `scripts/play-sound/`),
+It keeps time with its music: the track is /ask's own (`src/site/ask-sound.ts`, 180 beats a minute, made by `scripts/play-sound/`),
 a layer more for every step. `steer` says which second of a scene is which second of ours, so whatever lands, lands on a
 beat: the lines, a light a sixteenth as they're found, and after the yes, when the music stops and starts over, one light on
-every beat. Without sound the pace is the same.
+every beat. Without sound the pace is the same. It ends on white, with the logo and nothing else.
+
+## How it's drawn
+
+At every pixel the screen has, up to a 4K screen's worth, and without waiting on any of it:
+
+- The room is 45 lights, each a picture of brightness 1,280 across. They're added up only when one of them changes: at 1,280 while it does, at 1,920 once it holds still. `fine`, one
+  picture 3,840 across, says how much brighter a sharp render is at each point than that sum, so every edge and grain is there in any light (`set/detail.py`).
+- What is soft is drawn small: haze and glow at a quarter and a sixteenth of the pixels. What has an edge is drawn at all of them.
+- A machine that can't keep up is given fewer pixels while things move, after a run of late frames and not one (`src/site/steady.ts`,
+  `npm run test:steady`), and all of them again as soon as the picture stands still.
 
 ## What's true in it, and how
 
@@ -32,8 +42,8 @@ every beat. Without sound the pace is the same.
 | --- | --- |
 | `site/` | the page as it's served: `index.html`, `app.js`, `demo.bin` (the room's 45 lights, the plans, the forms, the way out, the library, in the order the scenes ask for them; it's read as it arrives) and the link's picture |
 | `src/` | the page's code; `ear.js` and `ear-net.json`, the yes and no |
-| `set/` | how the pictures were made: the shop lit one lamp at a time (`room.py`), the street (`street.py`), the way out seen again from its renders (`way.py`), and the packers |
-| `film/` | the film: `capture.mjs` takes it from the page a scene at a time, `warp.py` tells it again on the beat, `track.py` makes its music and every sound in it, `make-film.sh` joins them |
+| `set/` | how the pictures were made: the shop lit one lamp at a time (`room.py`), the street (`street.py`), the way out seen again from its renders (`way.py`), the packers, and the fine picture laid over the small ones (`detail.py`) |
+| `film/` | the film: `plan.py` says which second of each scene is on the screen at which sixteenth of the music, `capture.mjs` takes the page there 60 times a second, `make-film.sh` puts the white end and the track to them. `S=2` films it in 4K |
 
 `npm run demo:build` writes `site/` again from `src/` and what's already packed in it; `DEMO_NEW=<folder>` takes newer
 pictures and plans from there first. `npm run build` copies `site/` to `dist/demo/`. `npm run test:host` checks the pack.

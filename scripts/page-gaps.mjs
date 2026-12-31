@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+/* What holds a moving page up: node scripts/page-gaps.mjs <url> [seconds] [width] [height]
+   Plays the page (/ask left alone, /demo?play) with drawing switched off, so all that is counted is the page's own thread, and says how long its work took
+   in each frame, and what every stop longer than MS thousandths of a second (20) was doing. A frame has 16; a frame that needs more is one the eye misses.
+   PLAYWRIGHT=<playwright's index.mjs> CHROMIUM_PATH=<chromium>. On a busy machine every number is larger: read which, not how long. */
+const [, , url, secs = "40", W = "1280", H = "800"] = process.argv; if (!url) { console.error("node scripts/page-gaps.mjs <url> [seconds] [width] [height]"); process.exit(2); }
+const pw = await import(process.env.PLAYWRIGHT || "playwright"), { chromium } = pw.chromium ? pw : pw.default, b = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"] });
+const c = await b.newContext({ viewport: { width: +W, height: +H } }), p = await c.newPage(); p.on("pageerror", e => console.log("error:", String(e).slice(0, 300)));
+await p.addInitScript(() => {
+  const g = WebGL2RenderingContext.prototype; for (const n of ["drawArrays", "drawArraysInstanced"]) g[n] = () => undefined;
+  window.__cost = []; const raf = requestAnimationFrame.bind(window); window.requestAnimationFrame = f => raf(t => { const a = performance.now(); f(t); window.__cost.push([Math.round(a), +(performance.now() - a).toFixed(1)]); });
+});
+const d = await c.newCDPSession(p); await d.send("Profiler.enable"); await d.send("Profiler.setSamplingInterval", { interval: 500 }); await d.send("Profiler.start"); await p.goto(url, { waitUntil: "load" }); await p.waitForTimeout(+secs * 1000);
+const { profile } = await d.send("Profiler.stop"), cost = await p.evaluate(() => window.__cost), s = cost.map(x => x[1]).sort((x, y) => x - y); console.log(`${s.length} frames; the page's own work in one: ${s[s.length >> 1]} ms in the middle, ${s[Math.floor(s.length * .99)]} in one of a hundred, ${s[s.length - 1]} at worst (at ${cost.find(x => x[1] === s[s.length - 1])[0]} ms)`);
+const N = Object.fromEntries(profile.nodes.map(n => [n.id, n])), up = {}; for (const n of profile.nodes) for (const k of n.children ?? []) up[k] = n.id; const idle = k => /^\((idle|program|root)\)$/.test(N[k].callFrame.functionName), over = +(process.env.MS ?? 20); let t = 0, run = null; const stops = [];
+profile.samples.forEach((k, i) => { const dt = profile.timeDeltas[i] / 1000; t += dt; if (idle(k)) { if (run && (run.gap += dt) > 2.5) { if (run.ms > over) stops.push(run); run = null; } return; } run ??= { t, ms: 0, gap: 0, by: {} }; run.gap = 0; run.ms += dt; const seen = new Set(); for (let q = k; q; q = up[q]) { const n = N[q].callFrame.functionName || "(unnamed)"; if (!seen.has(n) && n !== "(root)") { seen.add(n); run.by[n] = (run.by[n] ?? 0) + dt; } } });
+for (const r of stops) console.log(`at ${(r.t / 1000).toFixed(2)} s, ${r.ms.toFixed(0)} ms: ${Object.entries(r.by).filter(([n]) => n !== "(unnamed)").sort((x, y) => y[1] - x[1]).slice(0, 7).map(([n, v]) => `${n} ${v.toFixed(0)}`).join(", ")}`); if (!stops.length) console.log(`nothing longer than ${over} ms`); await b.close();

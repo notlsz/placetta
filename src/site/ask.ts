@@ -12,7 +12,8 @@
 
    One clock moves everything (C): the browser's, or a film's, which steps it a frame at a time. */
 import { Earth, type Landing } from "./askEarth";
-import { Sound } from "./ask-sound";
+import { BEAT, Sound } from "./ask-sound";
+import { Steady } from "./steady";
 import type { Answer, Town } from "./ask-engine";
 import type { AskRow } from "../ask";
 
@@ -28,28 +29,30 @@ const HOME = R.dataset.site ? "" : location.pathname.replace(/\/ask(?:\.html)?\/
 
 /* ---- the clock: everything that moves is a piece here */
 type Move = { t0: number; ms: number; f: (k: number) => void; end?: () => void };
-let moves: Move[] = [], running = false, last = 0, earth: Earth | null = null, seen = true;
+let moves: Move[] = [], running = false, last = 0, earth: Earth | null = null, seen = true; const pace = new Steady();
 const out = (k: number) => 1 - (1 - k) ** 3;
 function move(ms: number, f: (k: number) => void, delay = 0, end?: () => void): Move { const m = { t0: C.now() + delay, ms: calm ? 1 : ms, f, end }; moves.push(m); wake(); return m; }
 const later = (ms: number, f: () => void) => { const m = { t0: C.now(), ms, f: () => undefined, end: f }; moves.push(m); wake(); return m; }, stop = (m?: Move) => { if (m) moves = moves.filter((x) => x !== m); };
 function wake() { if (running) return; running = true; last = C.now(); C.next(tick); }
 function tick() {
-  const t = C.now(), dt = Math.min(.1, (t - last) / 1000); last = t; const was = moves; moves = [];
+  const t = C.now(), raw = (t - last) / 1000, dt = Math.min(.1, raw); last = t; const was = moves; moves = [];
   const done: Move[] = []; for (const m of was) { const k = (t - m.t0) / m.ms; if (k < 0) { moves.push(m); continue; } m.f(Math.min(1, k)); if (k < 1) moves.push(m); else done.push(m); } for (const m of done) m.end?.();
-  if (earth && seen && earth.busy) { let d = dt; while (d > 0) { earth.step(Math.min(d, 1 / 60)); d -= 1 / 60; } earth.draw(calm ? 0 : t % 997); if (dt > .036) slow++; else if (slow) slow--; if (slow > 16 && fine > .6) { fine *= .72; slow = 0; measure(); } }
+  if (earth && seen && earth.busy) { let d = dt; while (d > 0) { earth.step(Math.min(d, 1 / 60)); d -= 1 / 60; } if (!FILMED) { pace.tick(raw); earth.k = earth.busy ? pace.k : 1; } earth.draw(calm ? 0 : t % 997); }
   if (moves.length || (earth?.busy && seen)) C.next(tick); else running = false;
 }
 
 /* ---- the Earth: lands after the words, and a browser without it keeps the still picture */
-let at: [number, number] | null = null, fine = 1, slow = 0;   // fine: how much of the screen's own sharpness this machine can draw in time
+let at: [number, number] | null = null;
+/** The screen's own resolution, whatever it is, up to a 4K screen's worth. */
+const MOST = 9.4e6;
 function measure() {
-  if (!earth) return; const c = earth.canvas, w = c.clientWidth, h = c.clientHeight, u = Math.min(devicePixelRatio || 1, w < 700 ? 2 : 1.5) * fine, g = gap.getBoundingClientRect(), box_ = c.getBoundingClientRect(), tall = w < 900;
+  if (!earth) return; const c = earth.canvas, w = c.clientWidth, h = c.clientHeight, d = Math.min(devicePixelRatio || 1, 3), u = d * Math.min(1, Math.sqrt(MOST / Math.max(1, w * h * d * d))), g = gap.getBoundingClientRect(), box_ = c.getBoundingClientRect(), tall = w < 900;
   earth.size(Math.round(w * u), Math.round(h * u), u); const x = (g.left - box_.left + g.width / 2) / w, y = (g.top - box_.top + g.height * (tall ? .86 : .70)) / h, f = earth.frame; f.ox = x * 2 - 1; f.oy = 1 - Math.min(y, .97) * 2;
   Object.assign(f, tall ? { side: 1, dark: .72, from: Math.max(.1, (g.top - box_.top) / h - .12), till: Math.max(.3, (g.top - box_.top) / h + .10), far: 4.1, close: .60, foot: cards.size ? .86 : 0, low: Math.min(1.2, (g.bottom - box_.top) / h - .06) } : { foot: 0, side: 0, dark: .90, from: .30, till: .66, far: 1.9, close: .62 }); wake();
 }
 async function world() {
   const c = $<HTMLCanvasElement>("sky"); try {
-    earth = new Earth(c); earth.calm = calm; earth.onland = landed; const u = "/data/ask/earth.bin", given = (window as unknown as { __ask?: Record<string, ArrayBuffer | string> }).__ask?.[u] as ArrayBuffer | undefined, { lights, lines, land } = Earth.open(given ?? (await fetch(u).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(u)))))), pic = await createImageBitmap(land); measure(); earth.load(lights, pic, lines); if (mine.size) earth.keep([...mine.values()]); if (calm) earth.jump(at); else if (at) earth.go(at); if (A && !self) { due = null; fall(A, false); } c.classList.add("on"); addEventListener("resize", measure); wake();
+    earth = new Earth(c); earth.calm = calm; earth.onland = landed; const u = "/data/ask/earth.bin", given = (window as unknown as { __ask?: Record<string, ArrayBuffer | string> }).__ask?.[u] as ArrayBuffer | undefined, { lights, lines, land } = Earth.open(given ?? (await fetch(u).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(u)))))), [pic] = await Promise.all([createImageBitmap(land), earth.ready()]); measure(); earth.load(lights, pic, lines); pace.rest(45); if (mine.size) earth.keep([...mine.values()]); if (calm) earth.jump(at); else if (at) earth.go(at); if (A && !self) { due = null; fall(A, false); } c.classList.add("on"); addEventListener("resize", measure); wake();
     new IntersectionObserver((e) => { seen = e[0].isIntersecting; if (seen) wake(); }).observe(c); new ResizeObserver(measure).observe(gap);
   } catch { earth = null; c.hidden = true; }
 }
@@ -82,11 +85,11 @@ function remember(at: [number, number], k: number) { if (FILMED) return; const q
 let flying = 0, rounds = 0, quiet: Move | undefined; const mark_ = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
 function tally(pulse = true) { if (!score) return; const k = lit.size - flying; score.hidden = k < 1; score.querySelector("b")!.textContent = k.toLocaleString("en-US"); score.title = put(W[PAGE].score, { n: k.toLocaleString("en-US") }); if (pulse && !calm) { const b = score.querySelector<HTMLElement>("b")!; move(260, (v) => { b.style.transform = v < 1 ? `scale(${(1 + .32 * (1 - out(v))).toFixed(3)})` : ""; }); } }
 /** One more for the score: it leaves where it landed and is counted when it gets there. */
-function collect(l: Landing, id: string, wait = 260) {
+function collect(l: Landing, id: string, wait = 180) {
   if (lit.has(id)) return; lit.add(id); if (lit.size > 4000) lit.delete(lit.values().next().value!); try { if (!PLAY && !FILMED) localStorage.setItem(KEEP, [...lit].join(",")); } catch { /* not kept, then */ }
   if (!score || calm || !earth) { tally(false); return; } flying++; tally(false); if (score.hidden) { score.hidden = false; score.querySelector("b")!.textContent = "0"; }
   const c = earth.canvas.getBoundingClientRect(), z = score.querySelector("i")!.getBoundingClientRect(), x0 = c.left + l.x * c.width, y0 = c.top + l.y * c.height, x1 = z.left + z.width / 2, y1 = z.top + z.height / 2, mx = (x0 + x1) / 2 + (l.i % 2 ? 90 : -120), my = Math.min(y0, y1) + Math.abs(y1 - y0) * .22, m = el("i", "ak-mote"); m.style.opacity = "0"; document.body.append(m);
-  move(430, (k) => { const v = k * k * (3 - 2 * k), a = (1 - v) ** 2, b = 2 * v * (1 - v), d = v * v; m.style.opacity = String(Math.min(1, k * 8) * (1 - Math.max(0, k - .92) * 10)); m.style.transform = `translate(${(a * x0 + b * mx + d * x1).toFixed(1)}px,${(a * y0 + b * my + d * y1).toFixed(1)}px) scale(${(1.25 - .6 * v).toFixed(3)})`; }, wait + l.i * 12, () => { m.remove(); flying--; tally(); sound.play(`coin${l.i % 3}`, 0, .55, .6); });
+  move(360, (k) => { const v = k * k * (3 - 2 * k), a = (1 - v) ** 2, b = 2 * v * (1 - v), d = v * v; m.style.opacity = String(Math.min(1, k * 8) * (1 - Math.max(0, k - .92) * 10)); m.style.transform = `translate(${(a * x0 + b * mx + d * x1).toFixed(1)}px,${(a * y0 + b * my + d * y1).toFixed(1)}px) scale(${(1.25 - .6 * v).toFixed(3)})`; }, wait + l.i * 12, () => { m.remove(); flying--; tally(); sound.play(`coin${l.i % 3}`, 0, .55, .6); });
 }
 /** When each of this question's lights lands, in seconds from now: the flight first, then one after another, on the beat if there is one. */
 let due: { n: number; t: number; secs: number; hits: number[] } | null = null;
@@ -94,9 +97,9 @@ type Cue = { secs: number; hits: number[]; cut?: number; tall?: number; per?: nu
 function fall(x: Answer, auto: boolean) {
   if (!earth) return; const a = x.a, rows = a.free ? [] : a.rows, k = rows.length, cue = (window as unknown as { __cue?: Cue }).__cue, now = C.now() / 1000;
   if (due?.n !== x.n) {   // a new line: how far it is, and when they come
-    const away = x.at ? earth.away(x.at) : 0, here = away < .012, tune = !auto && sound.on, secs = cue ? cue.secs : here ? 0 : (tune ? sound.snap(.5 + Math.min(.7, away * .42)) : .55 + Math.min(.65, away * .4)), first = cue ? 0 : tune ? sound.snap(Math.max(here ? .14 : secs - .02, soonest), here ? .2 : .4) : Math.max(here ? .14 : secs, soonest), gap = k <= 4 ? .2 : k <= 12 ? .1 : Math.max(.05, 1.2 / k);
-    due = { n: x.n, t: now, secs, hits: cue ? cue.hits : rows.map((_, i) => first + i * gap) }; if (cue?.cut && x.at) earth.cut(x.at, cue.cut); else if (x.at) { if (secs) { earth.fly(x.at, secs); if (tune) sound.play("fly", Math.max(0, secs - .95), .5); } else earth.go(x.at); } else if (!auto) earth.go(null);
-    if (!auto) { sound.hush(); if (k) { if (++rounds === 1 || rounds === 3 || rounds === 6) sound.level(rounds < 3 ? 1 : rounds < 6 ? 2 : 3); sound.land(due.hits.slice(0, k), !!a.no, (i) => .5 * Math.sin(i * 2.4)); } else sound.play("free", secs, .8); stop(quiet); quiet = later(26000, () => { rounds = 0; sound.level(0); }); }
+    const away = x.at ? earth.away(x.at) : 0, here = away < .012, tune = !auto && sound.on, secs = cue ? cue.secs : here ? 0 : (tune ? sound.snap(.34 + Math.min(.56, away * .34)) : .38 + Math.min(.5, away * .32)), first = cue ? 0 : tune ? sound.snap(Math.max(here ? .12 : secs - .02, soonest), here ? BEAT / 2 : BEAT) : Math.max(here ? .12 : secs, soonest), gap = k <= 4 ? BEAT / 2 : k <= 12 ? BEAT / 4 : Math.max(.04, BEAT * 3 / k);
+    due = { n: x.n, t: now, secs, hits: cue ? cue.hits : rows.map((_, i) => first + i * gap) }; if (cue?.cut && x.at) earth.cut(x.at, cue.cut); else if (x.at) { if (secs) { earth.fly(x.at, secs); if (tune) sound.pass(secs); } else earth.go(x.at); } else if (!auto) earth.go(null);
+    if (!auto) { sound.hush(); if (k) { if (++rounds === 1 || rounds === 2 || rounds === 4) sound.level(rounds < 2 ? 1 : rounds < 4 ? 2 : 3); sound.land(due.hits.slice(0, k), !!a.no, (i) => .5 * Math.sin(i * 2.4)); } else sound.play("free", secs, .8); stop(quiet); quiet = later(26000, () => { rounds = 0; sound.level(0); }); }
   }
   const gone = now - due.t, D = due; earth.stand(rows.map((q) => ({ id: q.id, sure: q.sure && !a.no })), { hits: rows.map((_, i) => Math.max(0, (D.hits[i] ?? (D.hits[D.hits.length - 1] ?? D.secs) + (i - D.hits.length + 1) * .06) - gone)), no: !!a.no, ...(cue?.tall ? { tall: cue.tall } : {}) });
 }
@@ -109,12 +112,12 @@ const lastly = () => (due && earth ? Math.max(0, (due.hits[due.hits.length - 1] 
 const base = () => (R.dataset.site ?? "") + (L === PAGE ? HOME : L === "en" ? "" : trad ? "/zh-hant" : "/zh");
 let A: Answer | null = null, L: "en" | "zh" = PAGE, w = W[PAGE], shown = 0, open = "", self = false, sent = false, clearing: Move | undefined; const cards = new Map<string, HTMLLIElement>();
 const line = () => (self ? "" : box.value.replace(/\s+/g, " ").trim()), bi = (b?: { en: string; zh: string }) => (!b ? "" : L === "zh" ? T(b.zh) : b.en);
-const show = (e: HTMLElement, on: boolean) => { if (e.hidden === !on) return; e.hidden = !on; if (on) e.style.opacity = "0"; if (on) move(420, (k) => { e.style.opacity = String(out(k)); }, e === say ? 0 : firstly() * 1000); };
+const show = (e: HTMLElement, on: boolean) => { if (e.hidden === !on) return; e.hidden = !on; if (on) e.style.opacity = "0"; if (on) move(260, (k) => { e.style.opacity = String(out(k)); }, e === say ? 0 : firstly() * 1000); };
 function roll(to: number, words: (n: number) => string) { const from = shown; shown = to; say.dataset.n = String(to); if (from === to || from === 0 && to < 3) { say.firstElementChild!.textContent = words(to); return; } say.firstElementChild!.textContent = words(Math.max(1, from)); move(Math.min(620, 240 + Math.abs(to - from) * 34), (k) => { if (shown === to) say.firstElementChild!.textContent = words(Math.round(from + (to - from) * out(k))); }); }
 const host = (u: string) => { try { return new URL(u).host.replace(/^www\./, ""); } catch { return ""; } }, day = (s: string) => new Date(`${s}T12:00:00Z`).toLocaleDateString(L === "zh" ? "zh-CN" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 
 let words__: (m: number) => string = String, final = "", settled: Move | undefined, stepping = false, toldOf = -1; const told = $("told");
-function punch(k = 1) { const e = say.firstElementChild as HTMLElement; if (calm) return; move(230, (v) => { e.style.transform = v < 1 ? `scale(${(1 + .085 * k * (1 - out(v))).toFixed(4)})` : ""; e.style.filter = v < 1 ? `brightness(${(1 + .55 * k * (1 - v)).toFixed(3)})` : ""; }); }
+function punch(k = 1) { const e = say.firstElementChild as HTMLElement; if (calm) return; move(230, (v) => { e.style.transform = v < 1 ? `scale(${(1 + .085 * k * (1 - out(v))).toFixed(4)})` : ""; }); }
 /** One is down. */
 function landed(l: Landing) { if (!A) return; const k = earth!.count, all = !!A.a.no || !!A.a.any || unsaid(A.a) || A.a.act === "listed"; if (stepping) { say.hidden = false; say.style.opacity = "1"; say.firstElementChild!.textContent = all ? final : words__(Math.max(1, k)); punch(l.n === 1 || l.no ? 1.7 : 1); } if (!self && !l.no) { const q = A.a.rows[l.i]; if (q) collect(l, mark_(`${q.id}|${A.a.place?.en ?? ""}`)); if (A.at && !l.i) remember(A.at, l.n); } }
 function clear() { stop(turning); stop(holding); stop(settled); stepping = false; toldOf = -1; due = null; sound.hush(); told.textContent = ""; A = null; shown = 0; open = ""; R.classList.remove("rows"); for (const e of [say, note, act]) e.hidden = true; list.replaceChildren(); cards.clear(); earth?.stand([], { hits: [] }); R.classList.remove("has"); tail(); }
@@ -124,7 +127,7 @@ const unsaid = (a: Answer["a"]) => !!a.needs && !a.rows.some((r) => r.sure);
 /** One answer on the page. auto: the page typed the line itself, so there is nothing to press yet. */
 function paint(x: Answer, auto: boolean) {
   const a = x.a, rows = a.rows, k = rows.length, none = a.act === "none"; stop(clearing); clearing = undefined;
-  if (none) { if (auto) return; clearing = later(A ? 650 : 1500, () => { if (n !== x.n) return; clear(); if (line().split(/\s+/).length > 2 || CJK.test(line()) && line().length > 4) { say.firstElementChild!.textContent = w.none; show(say, true); button(null); } }); return; }
+  if (none) { if (auto) return; clearing = later(A ? 500 : 1200, () => { if (n !== x.n) return; clear(); if (line().split(/\s+/).length > 2 || CJK.test(line()) && line().length > 4) { say.firstElementChild!.textContent = w.none; show(say, true); button(null); } }); return; }
   A = x; at = x.at; L = CJK.test(auto ? ghost.textContent! : box.value) ? "zh" : PAGE; w = words_(L); R.classList.add("has");
   const words = (m: number) => (a.no ? w.no : a.free ? w.free : unsaid(a) ? w.where : a.act === "listed" ? w.listed : put(a.any && m > 1 ? w.any : m === 1 ? w.one : w.many, { n: m })); words__ = words; final = words(k); told.textContent = final; say.setAttribute("aria-label", final); say.tabIndex = auto ? 0 : -1; stop(settled);
   // the number goes up with the lights; without them, or for somebody who asked for less motion, it's simply there
@@ -132,7 +135,7 @@ function paint(x: Answer, auto: boolean) {
   stepping = toldOf !== x.n && !!earth && !calm && k > 0 && !a.free && !earth.canvas.hidden; if (!stepping || a.free || !k) { stepping = false; toldOf = x.n; if (a.no || a.free || !k || unsaid(a)) { shown = 0; say.firstElementChild!.textContent = final; } else roll(k, words); show(say, true); if (!auto && !a.free && !a.no && !unsaid(a)) { rows.forEach((r, i) => collect({ i, n: k, x: 0, y: 0, sure: r.sure }, mark_(`${r.id}|${a.place?.en ?? ""}`))); if (x.at && k) remember(x.at, k); } } else if (earth!.count < 1 && (due?.n !== x.n || say.hidden)) { say.firstElementChild!.textContent = final; say.hidden = false; say.style.opacity = "0"; }
   if (!auto && earth && !calm && due?.n !== x.n && (playing || !x.at || earth.away(x.at) < .012)) fall(x, false); remark(a, auto); if (!auto) { button(x); rowsIn(rows, !!a.no || !!a.free); } else { show(act, false); list.replaceChildren(); cards.clear(); R.classList.remove("rows"); }
   // it turns when the place has settled: "in Aus" is on its way to Austin
-  const turn_ = () => { if (!earth) return; if (calm && x.at) earth.jump(x.at); fall(x, auto); wake(); settled = later(lastly() * 1000 + 160, () => { if (A !== x) return; stepping = false; say.firstElementChild!.textContent = final; say.style.opacity = "1"; say.hidden = false; }); }; stop(turning); if (auto || calm || playing || due?.n === x.n) turn_(); else turning = later(200, turn_); tail();
+  const turn_ = () => { if (!earth) return; if (calm && x.at) earth.jump(x.at); fall(x, auto); wake(); settled = later(lastly() * 1000 + 160, () => { if (A !== x) return; stepping = false; say.firstElementChild!.textContent = final; say.style.opacity = "1"; say.hidden = false; }); }; stop(turning); if (auto || calm || playing || due?.n === x.n) turn_(); else turning = later(90, turn_); tail();
 }
 /** One quiet line under the answer: what it was taken to be, and the way to change that. */
 function remark(a: Answer["a"], auto: boolean) {
@@ -174,7 +177,7 @@ function burst() { sound.play("yes", 0, 1); sound.level(3); earth?.yes(); punch(
 
 function rowsIn(rows: AskRow[], quiet: boolean) {
   const keep = new Set(rows.map((r) => r.id)); if (open && !keep.has(open)) open = ""; for (const [id, e] of cards) if (!keep.has(id) || e.dataset.l !== L) { e.remove(); cards.delete(id); } let fresh = 0;
-  for (const r of rows) { let e = cards.get(r.id); if (!e) { e = card(r); cards.set(r.id, e); const x = e, d = due && earth && !calm ? Math.max(0, ((due.hits[rows.indexOf(r)] ?? lastly()) - (C.now() / 1000 - due.t)) * 1000) : Math.min(fresh, 14) * 38; fresh++; x.style.opacity = "0"; move(460, (k) => { const v = out(k); x.style.opacity = String(v); x.style.transform = v < 1 ? `translateY(${((1 - v) * 14).toFixed(2)}px)` : ""; }, d); } list.append(e); }
+  for (const r of rows) { let e = cards.get(r.id); if (!e) { e = card(r); cards.set(r.id, e); const x = e, d = due && earth && !calm ? Math.max(0, ((due.hits[rows.indexOf(r)] ?? lastly()) - (C.now() / 1000 - due.t)) * 1000) : Math.min(fresh, 14) * 26; fresh++; x.style.opacity = "0"; move(300, (k) => { const v = out(k); x.style.opacity = String(v); x.style.transform = v < 1 ? `translateY(${((1 - v) * 14).toFixed(2)}px)` : ""; }, d); } list.append(e); }
   list.classList.toggle("quiet", quiet); R.classList.toggle("rows", rows.length > 0); measure(); if (rows.length === 1 && rows[0].says && !open) unfold(rows[0].id);
 }
 function card(r: AskRow): HTMLLIElement {
@@ -203,7 +206,7 @@ function typed() {
 onSay = (x) => { if (x.n !== n) return; if (hold && playing || hold && due?.n === x.n) { hold(x); return; } if (sent && A && x.a.act === A.a.act) return; if (self && !whole) { early = x; return; }
   // it says what it has when the hand rests, not at every letter ("an AI la" is no plan for Los Angeles), and a town half typed again ("San Franc") stays the town it was a little longer
   stop(holding); const l = line(), go = () => { if (x.n !== n) return; read_ = l; paint(x, self); }; if (self || x.a.act === "none") { go(); return; }
-  holding = later(A?.a.place && !x.a.place && l.length > read_.length && l.startsWith(read_) ? 420 : 110, go); };
+  holding = later(A?.a.place && !x.a.place && l.length > read_.length && l.startsWith(read_) ? 340 : 60, go); };
 
 /* ---- until somebody types, it types for itself */
 let turn = 0, script: Move | undefined, early: Answer | null = null, whole = false;
@@ -220,7 +223,7 @@ function begin() { self = true; ghost.classList.add("auto"); ghost.textContent =
 /* ---- the next round: a line that types itself into their box, and is theirs */
 let playing = false, turn2 = 0, asking = 0; const LONG = 200;
 function round(text: string) {
-  rest(); stop(script); playing = true; stop(turning); stop(holding); stop(hashing); clear(); box.value = ""; fit(); tail(); const from = C.now(), chars = [...text], per = (window as unknown as { __cue?: Cue }).__cue?.per ?? Math.max(11, Math.min(30, 640 / chars.length)); put_(text); const mine = n; let shown_ = 0, ans: Answer | null = null, typed_ = false; void engine().catch(() => undefined);
+  rest(); stop(script); playing = true; stop(turning); stop(holding); stop(hashing); clear(); box.value = ""; fit(); tail(); const from = C.now(), chars = [...text], per = (window as unknown as { __cue?: Cue }).__cue?.per ?? Math.max(9, Math.min(24, 480 / chars.length)); put_(text); const mine = n; let shown_ = 0, ans: Answer | null = null, typed_ = false; void engine().catch(() => undefined);
   const both = () => { if (!ans || n !== mine) return; if (typed_) { const x = ans; paint(x, false); playing = false; } };
   hold = (x) => { ans = x; if (typed_) { playing = true; paint(x, false); playing = false; return; } if (due?.n !== x.n) { const left = Math.max(0, chars.length * per - (C.now() - from)) / 1000 + .06; due = null; fall(x, false); const late = left - due!.hits[0]; if (x.a.rows.length && late > 0 && !(window as unknown as { __cue?: Cue }).__cue) { sound.hush(); due = null; soonest = left; fall(x, false); soonest = 0; } wake(); } };
   const step = () => { if (n !== mine) return; const k = Math.min(chars.length, Math.floor((C.now() - from) / per)); if (k > shown_) { shown_ = k; box.value = chars.slice(0, k).join(""); fit(); tail(); if (k % 2) sound.play(`key${k % 4}`, 0, .5, -.3); } if (k < chars.length) script = later(8, step); else { typed_ = true; hashing = later(700, () => address(`#${encodeURIComponent(text).replace(/%20/g, "+")}`)); both(); } }; step();

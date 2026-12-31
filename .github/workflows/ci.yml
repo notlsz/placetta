@@ -215,10 +215,14 @@ jobs:
       # wrong town, a business it isn't, or a count the app wouldn't give (scripts/where-test.ts, scripts/where-lines.txt)
       - name: The first box reads any town and any business
         run: npm run test:where
-      # /ask: any line, for a company or for the person typing it. 127 lines with the answers the agencies' own pages give, and what
+      # /ask: any line, for a company or for the person typing it. 264 lines with the answers the agencies' own pages give, and what
       # each must never say (somebody getting married isn't told to form an LLC); then the page as a stranger uses it (scripts/ask-test.ts, ask-page-test.mjs)
       - name: Any line is answered, or says it can't be
         run: npm run test:ask
+      # how many of the screen's pixels the Earth and the demo are drawn at: all of them, unless a machine can't keep up; never fewer for one
+      # slow second while the page opens, and all of them back when there's time again (scripts/steady-test.ts, on machines made of numbers)
+      - name: The picture stays sharp wherever it can be drawn in time
+        run: npm run test:steady
       # the wall of paper on the first screen: a sheet falls as paper does and always lets go, nobody stays hidden behind one,
       # a typed name is in lights on the shop, nothing draws when nothing falls; and "Book a call" saves what was chosen (scripts/yes-test.mjs)
       - name: Behind every form somebody is waiting

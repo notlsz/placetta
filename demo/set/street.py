@@ -22,7 +22,7 @@ L = scene.view_layers[0]
 def group(o, name):
     if name not in [g.name for g in L.lightgroups]: L.lightgroups.add(name=name)
     o.lightgroup = name
-for g in ("lamps", "sign", "amb"): L.lightgroups.add(name=g)
+for g in () if "once" in OPT else ("lamps", "sign", "amb"): L.lightgroups.add(name=g)   # --once: all of them in one picture, for detail.py
 for o in list(scene.objects):
     if o.name.startswith("eve") or o.name.startswith("tree"): bpy.data.objects.remove(o)
 bpy.data.objects.remove(bpy.data.objects["sun"]); W.lightgroup = "amb"; bg.inputs[1].default_value = float(OPT.get("sky", .22))

@@ -1,5 +1,6 @@
 """The shop of scripts/store-photo, at night, with every light in a layer of its own.
-   python3 room.py <set: lamps|day|cars> <view> <w> <h> <samples> <out.exr> [--key=value ...]"""
+   python3 room.py <set: lamps|day|cars> <view> <w> <h> <samples> <out.exr> [--key=value ...]
+   The fine picture is one render with every lamp on: room.py lamps whole 3840 2160 20 <out.exr> --fov=50 --once"""
 import os; REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")); WORK = os.environ.get("DEMO_WORK", "/tmp/film")   # the repo, and the folder the pictures are made in
 import sys, os, json, math, numpy as np
 KIND, VIEW, W_, H_, SPP, OUT = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), sys.argv[6]
@@ -17,6 +18,7 @@ exec(compile(src, SRC, "exec"), globals()); sys.argv = argv
 
 L = scene.view_layers[0]
 def group(o, name):
+    if "once" in OPT: return   # every lamp in one picture: what detail.py compares with
     if name not in [g.name for g in L.lightgroups]: L.lightgroups.add(name=name)
     o.lightgroup = name
 tri = pos.reshape(-1, 3, 3); mid = tri.mean(1); lit = np.nonzero(EMIT)[0]

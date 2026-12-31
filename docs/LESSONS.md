@@ -18110,3 +18110,45 @@ in silence. No error, nothing on the screen; a spectrogram of the recording had 
 
 **Rule.** A change to what is heard is checked on a recording of the page (its sound captured, drawn, and read against the times things happen), as a change to what is seen is checked on a picture. Ask what clears a list before adding to it.
 
+## 2026-12-30: what was meant to keep the picture smooth kept it blurred (/ask and /demo, seen by the founder)
+
+**What happened.** On a sharp screen the Earth and the shop looked soft. Both were drawn at a pixel and a half for every one of the page's, whatever the screen had, and a run of slow frames took more away. The slowest frames of all are the
+first, while lists and pictures are still arriving, so a fast computer lost pixels in its first second and never got them back. The shop's own pictures were 1,920 across, on screens of 2,880 and 3,840.
+
+**Why it stood.** Every picture we checked was taken at one pixel to one, on a machine that draws in software, where soft and sharp look alike.
+
+**Rule.** A page is drawn at the screen's own pixels and looked at on one with two for each of ours. What is soft anyway (haze, glow, a lit floor's color) is drawn small and spread; what has an edge (a light, a coast, a letter, a cup) is drawn
+at every pixel; so the sharp picture costs less than the blurred one did. Pixels are given up only after a run of late frames, never while something is loading, and they come back when that didn't help or when there's time again
+(`src/site/steady.ts`, `npm run test:steady`). What stands still is always whole.
+
+## 2026-12-30: white was not white (both films, found by reading the file's numbers)
+
+**What happened.** The last scene of the films is a logo on white, and the white was very slightly blue: 127 where 128 is none. The browser's pictures were read with one table of color and the film was marked with another. Beside a white page it shows.
+
+**Rule.** A film's colors are checked in the finished file, not in the pictures it was made from: white is 235, 128, 128. The conversion names both tables (`in_color_matrix=bt601:out_color_matrix=bt709`), in every script that writes a film.
+
+## 2026-12-30: two halves of one page used the same two names (the Ontology page, caught in the merge)
+
+**What happened.** Two pieces of work on the same page landed on the same day, each with a map and a hint beside the pointer, and both had called them `.on-map` and `.on-tip`. The text merged without a complaint; the second style sheet moved the first one's hint
+off the screen. And a button that fills in the next question no longer could, because the other half had already filled the box.
+
+**Rule.** After a merge of two pieces of one page, look for a class or an id defined twice before looking at anything else, then run that page's own test on the merged page. A box remembers who wrote in it (`dataset.own`): what a page wrote, a page may write
+over; what a person typed, nothing does.
+
+## 2026-12-30: one frame did the work of thirty (/demo, found by timing its own thread)
+
+**What happened.** The founder asked for no lag. The picture had been blamed, and made two to three times as cheap; the demo still stopped for a moment where the forms arrive. In that one frame seven forms were filled, drawn and handed to the graphics
+card. Two more stops stood at the start: everything was run through once "before anybody is watching", in one go, and the Earth was unpacked in another. And a file kept as letters inside the page was read letter by letter, a quarter of a second for the largest.
+
+**Why it stood.** We timed how long a frame takes to draw, scene by scene, and averaged. A stop is one frame in two thousand, and no average shows it.
+
+**Rule.** What takes longer than a frame has to spare is cut up and done a piece at a time between frames (`chore`, `demo/src/main.ts`), and the next scene waits for the last piece instead of doing the rest in a hurry. A page that moves is played from
+end to end with drawing switched off and asked for its worst frame and what was in it, not its middle one: `node scripts/page-gaps.mjs <url>`.
+
+## 2026-12-31: two pieces of work each fitted under the host's limit, and together they didn't (caught by `npm run test:host` after the merge)
+
+**What happened.** The host takes 20,000 files. The day's work on main left room for a new version, and so did the branch with `/ask` and `/demo`; merged, a build was 19,897 files and left 83 places where a new version needs 90. Nothing would have failed at once: the next push
+would have broken the app for whoever had it open.
+
+**Rule.** The count is a thing two branches share, so it's checked after the merge and not only before it. What goes first is a file nobody would miss: a page in Traditional Chinese brought a plain-text copy of its own for machines, with the same words as its Simplified twin's,
+and now both name one (`scripts/agent-ready.mjs`), which freed 14. Before deleting a picture or a film that nothing seems to name, look for a name put together at run time: three files that no search found are the launch film as the Chinese page plays it.
