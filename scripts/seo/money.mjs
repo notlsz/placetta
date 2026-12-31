@@ -1,5 +1,5 @@
-/* The pages that sell (the founder, 2026-12-21): /pricing and its Chinese twin, the Chinese services list, and the two
-   wedge pages, opening a store in the USA and the US trademark, each in English and Chinese. Built by scripts/seo/build.mjs
+/* The pages that sell (the founder, 2026-12-21): the Chinese services list and the two wedge pages (/pricing has its own
+   file since 2026-12-30, scripts/seo/pricing.mjs), opening a store in the USA and the US trademark, each in English and Chinese. Built by scripts/seo/build.mjs
    into real pages with their own canonical, hreflang for en, zh-Hans, zh-Hant and x-default, and a sitemap entry.
 
    Prices are the published ones (src/publishedPrices.ts, from site/landing.js): $149 a store a month, or $1,490 a store a
@@ -32,43 +32,6 @@ const START = {
   en: `<p class="mcta"><a class="btn b-ink" href="/start">Get the store plan</a> <a class="btn b-out" href="/plan">Get my free plan preview</a> <a class="btn b-out" href="mailto:support@placetta.com?subject=Placetta%20quote">Ask for a quote</a></p>`,
   zh: `<p class="mcta"><a class="btn b-ink" href="/start?lang=zh">开通门店方案</a> <a class="btn b-out" href="/zh/plan">免费获取开店许可清单</a> <a class="btn b-out" href="mailto:support@placetta.com?subject=%E5%BF%AB%E5%93%89%E6%8A%A5%E4%BB%B7">咨询报价</a></p>`,
 };
-/* the catalog, one row per service: name, price, who does it */
-const catalog = {
-  en: table(["Service", "Price", "Who does it"], [
-    ["Free plan preview", "Free", "Placetta"],
-    ["Store plan", `${usd(P.store)} a store a month, cancel anytime; ${usd(P.year)} a store a year, two months free`, "Placetta"],
-    ["New license, permit or registration", `${usd(P.license)}, charged when the agency approves it`, "Placetta"],
-    ["FDA food facility registration, new or expired", `${usd(P.license)}, back in full if the FDA doesn't confirm it. <a href="/fda-registration">Order it</a>`, "Placetta"],
-    ["Complex license: liquor license, building plan review or import permit", `${usd(P.complex)}`, "Placetta"],
-    ["Renewal outside the plan", `${usd(P.renewal)}. <a href="/fda-renewal">FDA food facility</a>`, "Placetta"],
-    ["Delaware corporation's annual report", `${usd(P.renewal)}. <a href="/delaware">Count the tax free</a>`, "Placetta"],
-    ["US trademark, one class, all in", `${usd(TM.class)}`, "Partner US attorney"],
-    ["US trademark and DBA", `${usd(TM.dba)}`, "Partner US attorney, with Placetta"],
-  ]),
-  zh: table(["服务", "价格", "办理方"], [
-    ["免费开店许可清单", "免费", "快哉自办"],
-    ["门店方案", `每家门店每月 ${usdZh(P.store)}，可随时取消；每家门店每年 ${usdZh(P.year)}，免两个月`, "快哉自办"],
-    ["新执照、许可或登记", `每项 ${usdZh(P.license)}，机构批准后才收取`, "快哉自办"],
-    ["FDA 食品设施注册，新注册或失效后重新注册", `${usdZh(P.license)}，FDA 未予确认则全额退还。<a href="/zh/fda-registration">立即办理</a>`, "快哉自办"],
-    ["复杂执照：酒类执照、建筑图纸审查或进口许可", `每项 ${usdZh(P.complex)}`, "快哉自办"],
-    ["方案外续期", `每次 ${usdZh(P.renewal)}。<a href="/zh/fda-renewal">FDA 食品设施续期</a>`, "快哉自办"],
-    ["特拉华州公司年报", `${usdZh(P.renewal)}。<a href="/zh/delaware">免费计算税额</a>`, "快哉自办"],
-    ["美国商标注册，单一类别全包", usdZh(TM.class), "合作美国律师"],
-    ["美国商标注册 + DBA 品牌名", usdZh(TM.dba), "合作美国律师与快哉"],
-  ]),
-};
-const offersRow = {
-  en: [["Free compliance check", "Free", "Every license, permit and registration your store needs, in the order agencies want them.", "/plan", "Get it free"],
-    ["Store plan", `${usd(P.store)}<small> a store a month</small>`, `Cancel anytime, or ${usd(P.year)} a year, two months free. Every license and renewal date tracked, and the renewals Odelia files on her own.`, "/start", "Start with one store"],
-    ["Trademark, all in", `${usd(TM.class)}<small> a class</small>`, "Search, the USPTO fee, a partner US attorney, a substantive refusal response and the Statement of Use.", "/us-trademark-for-chinese-companies", "See what's included"],
-    ["Trademark and DBA", `${usd(TM.dba)}`, "Your US trademark, plus the DBA that lets your store trade under the brand name.", "/us-trademark-for-chinese-companies", "See what's included"]],
-  zh: [["免费合规检查", "免费", "列出您的门店所需的每一项执照、许可和登记，按各机构要求的顺序排好。", "/zh/plan", "免费获取"],
-    ["门店方案", `${usdZh(P.store)}<small>/门店/月</small>`, `可随时取消，或每年 ${usdZh(P.year)}，免两个月。跟踪每一项执照和续期日期，到期续期由 Odelia 自动办理。`, "/start?lang=zh", "从一家门店开始"],
-    ["商标全包", `${usdZh(TM.class)}<small>/类</small>`, "含商标检索、USPTO 官费、合作美国律师、实质性驳回答复和使用声明。", "/zh/us-trademark", "查看包含内容"],
-    ["商标 + DBA", usdZh(TM.dba), "美国商标注册，加上让门店以品牌名经营的 DBA 登记。", "/zh/us-trademark", "查看包含内容"]],
-};
-const offerCards = l => `<div class="moffers">${offersRow[l].map(([n, p, d, h, c]) => `<div class="moff"><h2>${n}</h2><p class="mp">${p}</p><p>${d}</p><a href="${h}">${c}</a></div>`).join("")}</div>`;
-
 /* the Chinese services list (spec order), each linked */
 const SERVICES_ZH = [
   ["/zh/open-store-usa", "美国开店", "门店所需的联邦、州、县和城市执照、许可与登记，经您确认后逐项提交。每项 149 美元，获批后收费。"],
@@ -114,21 +77,6 @@ const TM_SCOPE = {
 const p = s => `<p>${s}</p>`;
 
 export const MONEY = [
-  { key: "pricing", en: "/pricing", zh: "/zh/pricing", hant: "/zh-hant/pricing", service: true,
-    title: { en: "Pricing: Fixed-Price US Licenses, Permits & Trademarks | Placetta", zh: "价格｜美国开店执照许可与商标固定价｜快哉 Placetta" },
-    h1: { en: "Fixed prices for every US license, permit and trademark", zh: "美国开店执照、许可与商标，全部固定价" },
-    desc: { en: `Placetta's prices: ${usd(P.license)} a license, charged when approved; ${usd(P.store)} a store a month, or ${usd(P.year)} a year; ${usd(P.complex)} for a liquor license, plan review or import permit; US trademark ${usd(TM.class)} a class, all in. In USD.`,
-      zh: `快哉价格：每项执照 ${usdZh(P.license)}，获批后收费；门店方案每家门店每月 ${usdZh(P.store)}，或每年 ${usdZh(P.year)}；酒类执照、图纸审查或进口许可 ${usdZh(P.complex)}；美国商标单一类别全包 ${usdZh(TM.class)}。以美元计价。` },
-    body: {
-      en: [p(`Prices in USD. Each filing shows its price in its approval card before you approve it, and nothing is charged without your approval. Agency fees are paid at cost.`), offerCards("en"), `<h2>Every price</h2>`, catalog.en,
-        p(`With 10 or more stores on the store plan, every new license is included. If a license is turned down because of a mistake on our side, you pay nothing for it.`), p(`Opening across many locations or countries? That is a program, scoped to your footprint: <a href="/permission-ontology">the Permission Ontology</a>.`), p(tmNote.en),
-        `<h2>An example</h2>`, p(`Placetta's own plan for a restaurant in San José has 9 licenses at ${usd(P.license)} and 2 building plan reviews at ${usd(P.complex)}: $3,339 to open, plus agency fees at cost. A permit expediter charges $2,000 to $7,500 for one restaurant opening, before agency fees.`),
-        p(`More: <a href="/open-a-store-in-the-usa">what it takes to open a store in the USA</a>, <a href="/us-trademark-for-chinese-companies">the US trademark, for companies based abroad too</a>, <a href="/services">every service</a> and <a href="/help/billing/plans/">plans and billing in the Help Center</a>.`), START.en],
-      zh: [p(`以美元计价。每一项申报在您批准前都会在审批卡片中显示价格，未经您批准不收取任何费用。政府规费按实际金额支付。`), offerCards("zh"), `<h2>全部价格</h2>`, catalog.zh,
-        p(`门店方案达到 10 家及以上门店，所有新执照均包含在内。如因我们的失误导致执照被驳回，该项执照您无需付费。`), p(`要在多个地点或国家开业？我们按您的布局单独定案：<a href="/zh/permission-ontology">准入本体</a>。`), p(tmNote.zh),
-        `<h2>一个例子</h2>`, p(`快哉为圣何塞一家餐厅制定的计划包含 9 项执照（每项 ${usdZh(P.license)}）和 2 项建筑图纸审查（每项 ${usdZh(P.complex)}）：开业共 3,339 美元，另加按实际金额支付的机构规费。许可代办公司办一家餐厅开业收费 2,000 至 7,500 美元，不含政府规费。`),
-        p(`更多：<a href="/zh/open-store-usa">美国开店</a>、<a href="/zh/us-trademark">美国商标注册</a>、<a href="/zh/services">全部服务</a>、<a href="/visas/united-states">L1签证（免费指引）</a>。`), START.zh],
-    } },
   { key: "services", en: "/services", zh: "/zh/services", hant: "/zh-hant/services", enExists: true,
     title: { zh: "服务｜签证、执照、许可、商标、公司注册｜快哉 Placetta" },
     h1: { zh: "中国品牌在美国开店，需要的每一项服务" },

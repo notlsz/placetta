@@ -49,6 +49,13 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-30, evening: the pages a large company reads (the founder: "make fortune 500s, fortune 100, 50s, and hyperscaling startups all trust us instantly ... enterprise plans
+  and packages for big corporate deals"; "100,000x more urgent and fomo"). `/pricing` asks how many stores and draws exactly that many; the price is the same $149 for everybody, from one
+  store to five thousand, with four packages at it (Pilot, Rollout, Portfolio, National) and a proposal to download, made out to the company. Nobody it was compared with prints what a company
+  of that size pays. The home page has a meter: the visitor's own rent, the day they say they'll start, and a receipt of the days between.
+  To judge it, from the day it is live: proposals downloaded (`price_pdf`), calls asked for from `/pricing` (`call_open`, from: pricing), counts of 10 and more (`price_locations`);
+  on the home page, presses of "Stop the meter" (`rent_start`) against the old button beside the rent line, and how many who see the questions go on to the store.
+  Not known: whether a company of 100 stores signs at the list price. If the first three ask for a discount and leave, it is the founder's question again.
 - 2026-12-30: the home page tells a story, and asks for a call (the founder: "be creative, be radically different ... we sell a story ... a feeling ... the 5
   senses, pathos, ethos, logos", "our number of customer demo calls, discovery calls", and then "move new hero below old hero ... improve old hero to make it 9.5").
   The first screen is still the shop at night with a visitor's own name on its sign. It now opens with its windows papered in the agencies' own blank forms, somebody

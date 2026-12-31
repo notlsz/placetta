@@ -101,10 +101,31 @@ html body .smd .smd-did{margin:0 0 4px;max-width:17em;font:400 clamp(24px,6.6vw,
 @media (min-width:768px){.smd-say[dir="rtl"] .smd-line,.smd-say[dir="rtl"] .smd-sub{text-align:right}.smd-say[dir="rtl"] .smd-where select{margin:0}.smd-end[dir="rtl"] :is(.smd-more,.smd-via){margin:0 -10px 0 0}}
 @media (min-width:1101px){.smd-say[dir="rtl"]{width:min(max(400px,33vw),520px)}.smd-end[dir="rtl"]{width:min(max(400px,33vw),480px)}}
 @media (prefers-reduced-motion:reduce){.smd-yes,.smd-end{animation:none}.smd-stage canvas,.smd-say{transition:none}}
-/* on the home page: the dark of the first screen goes on under it, and the tea house rises over its end */
-/* two pixels over the end of the sign's own dark ground, or on many screens the light page shows between the two as a line (2026-12-27); and room under it for whoever skis */
-html body main>#someday.smd{margin-top:-2px!important;padding-bottom:calc(130px + clamp(112px,13vw,168px))}
-#top.sg:has(+ .hwrap + .smd){padding-bottom:40px}
+/* on the home page it stands between the questions and the last thing asked, on one ground with both: day until it comes up, then evening (site/landing.js, data-eve). The colors that
+   turn are the section's own, so every word on it turns with them and at once (2026-12-30: "way too abrupt", of the black edge that was there) */
+@property --e1{syntax:"<color>";inherits:true;initial-value:#0F0E0D}
+@property --e2{syntax:"<color>";inherits:true;initial-value:#56534D}
+@property --e3{syntax:"<color>";inherits:true;initial-value:#F2F1EF}
+/* day to night by way of the blue hour, not of gray */
+@property --eve{syntax:"<number>";inherits:false;initial-value:0}
+html[data-eve] body{transition:--eve 1.4s cubic-bezier(.4,.1,.4,1);background-color:color-mix(in srgb,#0C0B0A calc(clamp(0,var(--eve)*2 - 1,1)*100%),color-mix(in srgb,#5F6C8A calc(clamp(0,var(--eve)*2,1)*100%),#FAFAF9))!important}
+html[data-eve=night] body{--eve:1}
+html[data-eve] :is(#rent,#faq,#someday,#close,body>footer){--e1:#0F0E0D;--e2:#56534D;--e3:#F2F1EF;--ink:var(--e1);--ink2:var(--e2);--muted:var(--e2);--card:var(--e3);--soft:var(--e3);background:none!important;transition:--e1 .5s ease-in-out .27s,--e2 .5s ease-in-out .27s,--e3 1.3s cubic-bezier(.45,.05,.35,1),opacity .6s cubic-bezier(.16,1,.3,1)!important}
+html[data-eve=night] :is(#rent,#faq,#someday,#close,body>footer){--e1:#FFFFFF;--e2:rgba(255,255,255,.74);--e3:rgba(255,255,255,.12)}
+html[data-eve] body .hwrap{transition:background-color .25s,--eve 1.4s cubic-bezier(.4,.1,.4,1)}html[data-eve=night] body .hwrap.hwrap:has(.hdr.hdr),html[data-eve-turn] body .hwrap.hwrap:has(.hdr.hdr),html[data-eve=day] body .hwrap.hwrap:has(.hdr.light){transition:--eve 1.4s cubic-bezier(.4,.1,.4,1);background:color-mix(in srgb,color-mix(in srgb,#0C0B0A calc(clamp(0,var(--eve)*2 - 1,1)*100%),color-mix(in srgb,#5F6C8A calc(clamp(0,var(--eve)*2,1)*100%),#FAFAF9)) 92%,transparent)}html[data-eve=night] body .hwrap{--eve:1}
+@media (prefers-reduced-motion:reduce){html[data-eve] body,html[data-eve] body .hwrap,html[data-eve] :is(#rent,#faq,#someday,#close,body>footer),html[data-eve] .smd-stage:is(:before,:after){transition:none!important}}
+html[data-eve=night] body>footer form.fask button{color:#0F0E0D!important}html[data-eve=night] body>footer form.fask button svg{stroke:#0F0E0D!important}html.hv[data-eve=night] body>footer .fwm p{color:rgba(255,255,255,.1)!important;-webkit-text-fill-color:rgba(255,255,255,.1)!important}
+html body main>#someday.smd{margin-top:clamp(40px,6vw,88px)!important}
+html[data-eve] body .smd :is(.smd-line,.smd-did){color:var(--e1)!important}
+html[data-eve] .smd :is(.smd-f>label,.smd-where select,.smd-see){color:var(--e1)}
+html[data-eve] .smd :is(.smd-sub,.smd-mean,.smd-note){color:var(--e2)}
+html[data-eve] .smd-row input{box-shadow:0 0 0 1px var(--e3)}html[data-eve] .smd-row input:focus{box-shadow:0 0 0 3px rgba(47,107,224,.55)}
+html[data-eve=day] .smd-where select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%230F0E0D' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E")}
+html[data-eve=day] .smd :is(.smd-where select,.smd-see):hover{background-color:rgba(15,14,13,.06)}
+html[data-eve] .smd-stage:before{transition:opacity 1.3s}html[data-eve=day] .smd-stage:before{opacity:0}
+/* by day it has a shadow, and no light of its own */
+html[data-eve] .smd:not(.s-still) .smd-stage:after{content:"";position:absolute;z-index:-1;left:calc(var(--fx,50%) - 27%);width:54%;top:67%;height:24%;background:radial-gradient(closest-side,rgba(15,14,13,.17),rgba(15,14,13,.05) 62%,rgba(15,14,13,0));opacity:0;transition:opacity 1.3s}
+html[data-eve=day] .smd:not(.s-still) .smd-stage:after{opacity:1}
 
 /* ---- the page of its own: every country's sentence, each with its shop */
 .smdw{padding:clamp(56px,8vw,112px) 0}
@@ -136,6 +157,7 @@ html body main>#someday.smd{margin-top:-2px!important;padding-bottom:calc(130px 
 
 /* ---- the page's last street: the forty-four shops at night, going by under the last thing it asks. White is the page's ground; this is a picture on it. */
 .nt{position:relative;margin:clamp(72px,9vw,128px) 0 0;padding:clamp(72px,9vw,128px) 0 0;background:#0C0B0A;color:#fff;overflow:hidden;text-align:center}
+html[data-eve] .nt{margin-top:0!important;padding-top:clamp(56px,8vw,104px);color:var(--e1)}html[data-eve] body .nt .nt-h{color:var(--e1)}html[data-eve] .nt-h .l2{color:var(--e2)}
 html body .nt .nt-h{max-width:none;margin:0 20px;font:300 clamp(36px,5.6vw,76px)/1.06 var(--serif);letter-spacing:-.02em;color:#fff;text-wrap:balance}
 .nt-h span{display:block}.nt-h .l2{color:rgba(255,255,255,.62)}
 html[lang^="zh"] body .nt .nt-h{font-family:var(--zhserif);font-weight:400;line-height:1.24;letter-spacing:0}

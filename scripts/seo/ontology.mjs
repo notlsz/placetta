@@ -51,6 +51,8 @@ const T = {
     eye: "The Placetta platform", h1: "The Permission Ontology",
     lead: "The decision system for regulated expansion. It resolves which governments hold authority over a location, what each one requires, and the order in which to act.",
     talk: "Request a briefing", see: "How it works", biz: "Activity", city: "Location", next: "Next permission", prev: "Previous permission", plan: "See the full plan", fig: "The nation, the state, the county and the city over this address, with the permissions each one gives", seq: "The permissions, in filing order", away: "{n} more cities outside the United States",
+    allK: "Ontology at scale", allH: `<b data-all-k>{k}</b> agencies.<span class="m">One answer.</span>`, allP: "Who a chain of this kind answers to in {c} American cities. Each column is a city, each step of it a permission. Change the business, and every city resolves at once.",
+    allN: ["permissions, one list a city", "different filings", "cities", "states, counting DC"], allB: "Business", allT: "{city}: {n} permissions", allL: ["City", "County", "State", "Federal"], allA: "Bring your footprint to a briefing", allF: "The United States, with a column on each city as tall as the list of permissions a business of this kind needs there",
     saysH: `An ontology models what exists.<span class="m">This one models what is allowed.</span>`,
     says: "It encodes authority, obligation, evidence and action as one computable model, so executives, operators and AI agents act on the same facts.",
     dotK: "Ontology Engine", dotH: `{permissions} permissions.<span class="m">One executable sequence.</span>`,
@@ -75,7 +77,7 @@ const T = {
       ["Retention control", "Conversations are kept 30, 90, 180 or 365 days. Your owner decides."], ["Tenant isolation", "Each workspace is separated by the database's own row-level rules."], ["Encryption", "In transit and at rest."]], govA: [["/trust", "Trust and security"], ["/authorization", "Filing authorization"]],
     toolK: "Ontology Toolchain", toolH: `Your own agents<span class="m">can query it today.</span>`,
     tool: "The ontology is open to outside agents over the Model Context Protocol. Claude, ChatGPT or an agent you built can ask what an opening requires and get structured answers, with the source on each one.", toolA: ["/assistants", "Connect an agent"], ask: "Request", got: "Response", more: "and the rest of the plan.",
-    endK: "Executive briefing", endH: `Bring one location.<span class="m">Leave with the sequence.</span>`,
+    cost: "The price is public", endK: "Executive briefing", endH: `Bring one location.<span class="m">Leave with the sequence.</span>`,
     end: "In a working session we resolve your next location with you, live: the authorities over it, their obligations and fees, and the order to act in. Programs are scoped to your footprint.",
     form: { email: "Work email", company: "Company", name: "Your name", next: "Next location", nextPh: "City or country", scale: "Locations in the next 12 months", scale0: "Choose", scales: ["1 to 5", "6 to 25", "26 to 100", "More than 100"], send: "Request a briefing", note: "We'll only use this to reply. We never sell it.", done: "Thank you. We'll write to <b></b> to set the time." },
   },
@@ -83,6 +85,8 @@ const T = {
     eye: "快哉平台", h1: "准入本体",
     lead: "面向受监管扩张的决策系统。它推演出哪些政府对一个地点拥有管辖权、各自有什么要求，以及应当按什么顺序行动。",
     talk: "预约简报", see: "运作原理", biz: "业态", city: "地点", next: "下一项许可", prev: "上一项许可", plan: "查看完整清单", fig: "这个地址之上的联邦、州、县、市，以及各自发放的许可", seq: "各项许可，按办理顺序", away: "美国以外，另有 {n} 个城市",
+    allK: "规模化推演", allH: `<b data-all-k>{k}</b> 个主管机构，<span class="m">一个答案。</span>`, allP: "这类连锁进入 {c} 座美国城市，要面对这么多主管机构。一根柱子是一座城市，每一级是一项许可。换一种业态，所有城市同时重新推演。",
+    allN: ["项许可，每座城市一张清单", "种不同的申请", "座城市", "个州（含哥伦比亚特区）"], allB: "业态", allT: "{city}：{n} 项许可", allL: ["市", "县", "州", "联邦"], allA: "带着您的版图来做简报", allF: "美国地图：每座城市立着一根柱子，高度是这类企业在当地需要的许可数量",
     saysH: `本体，描述存在什么。<span class="m">准入本体，描述允许什么。</span>`,
     says: "主管机构、义务、依据和行动，编入同一个可计算的模型。管理层、执行团队和 AI 智能体，凭同一份事实行动。",
     dotK: "本体引擎", dotH: `{permissions} 项许可，<span class="m">收敛为一套可执行的顺序。</span>`,
@@ -107,7 +111,7 @@ const T = {
       ["保留期限可控", "对话保留 30、90、180 或 365 天，由所有者决定。"], ["租户隔离", "每个工作区由数据库自身的行级规则隔开。"], ["加密", "传输与存储全程加密。"]], govA: [["/trust", "信任与安全"], ["/authorization", "申请授权书"]],
     toolK: "本体工具链", toolH: `您自己的智能体，<span class="m">今天就能查询。</span>`,
     tool: "本体通过模型上下文协议（MCP）向外部智能体开放。Claude、ChatGPT 或您自建的智能体，都能查询一次开业需要什么，得到结构化的答案，每一条都附出处。", toolA: ["/assistants", "接入智能体"], ask: "请求", got: "响应", more: "以及清单上的其余各项。",
-    endK: "管理层简报", endH: `带来一个地点，<span class="m">带走整套顺序。</span>`,
+    cost: "价格是公开的", endK: "管理层简报", endH: `带来一个地点，<span class="m">带走整套顺序。</span>`,
     end: "我们在工作会议上与您现场推演下一个地点：哪些机构有管辖权、各自的义务和规费，以及行动的先后。多地点项目，按您的布局量身定案。",
     form: { email: "工作邮箱", company: "公司名称", name: "您的姓名", next: "下一个地点", nextPh: "城市或国家", scale: "未来 12 个月的开设数量", scale0: "请选择", scales: ["1 至 5 处", "6 至 25 处", "26 至 100 处", "100 处以上"], send: "预约简报", note: "这些信息只用于回信，绝不出售。", done: "谢谢。我们会写信到 <b></b>，与您约定时间。" },
   },
@@ -136,6 +140,17 @@ const sheets = (() => {
   return [1, 2].map(n => { const on = FORM.boxes.filter(x => x[4] && x[4] <= n), off = FORM.boxes.filter(x => !on.includes(x)); return `<svg viewBox="${view}" aria-hidden="true">${n === 1 ? `<defs><g id="on-form">${base}</g></defs>` : ""}<use href="#on-form"/>${[0, 1].map(m => `<path class="${m ? "fk" : "fb"}" d="${off.filter(x => !!x[4] === !!m).map(x => d(box(...x))).join("")}"/>`).join("")}${on.map(x => `<g class="fi${x[4] === 2 ? " new" : ""}"><path class="fs" d="${side(box(x[0], x[1], x[2], x[3], Z), T)}"/><path class="ft" d="${d(box(x[0], x[1], x[2], x[3], Z))}"/></g>`).join("")}</svg>`; });
 })();
 
+/** The whole country at once (2026-12-30): what a business of each kind is asked for in every American city on file. A city's four counts are its city's, its county's, its
+ *  state's and the nation's, one character each; a filing two cities share is one filing, and an agency is counted once however many cities it answers for. */
+const nation = (() => { let made = null; return () => {
+  if (made) return made; const ix = PLAN("index"), said = PLAN("evidence"), geo = GEO("us"), us = ix.cities.filter(x => x[5] === "United States").sort((a, b) => a[1].localeCompare(b[1])), files = us.map(x => PLAN(x[0]));
+  const kinds = Object.fromEntries(ix.kinds.map(([k]) => { let lines = 0, cities = 0, at = ""; const forms = new Set(), who = new Set(), states = new Set(); files.forEach((f, i) => { const g = f.g[k]; if (!g) { at += "...."; return; } const n = [0, 0, 0, 0]; cities++; states.add(us[i][7]); for (const j of g.f) { const r = f.f[j]; lines++; forms.add(r[6].i); who.add(r[2]); n[Math.max(0, Math.min(3, (said[r[6].i] || [0])[0] | 0))]++; } at += n.map(v => Math.min(35, v).toString(36)).join(""); }); return [k, [lines, forms.size, cities, states.size, who.size, at]]; }));
+  // the map, in the figure's own perspective, as wide as the page
+  const S = 1130, [a, b, c, d] = KIT.box(geo.nation), z = S / (c - a), to = (u, v) => [(u - (a + c) / 2) * z, (v - (b + d) / 2) * z], sy = Math.sin(KIT.YAW), cy = Math.cos(KIT.YAW), eye = ([p, q], h = 0) => [612 + p * cy - q * sy, 520 + (p * sy + q * cy) * KIT.SIN - h * KIT.COS], ring = r => { const o = []; for (let i = 0; i + 1 < r.length; i += 2) o.push(to(r[i], r[i + 1])); return o; }, path = (r, h) => KIT.line(ring(r).map(p => eye(p, h)));
+  const side = r => { const p = ring(r).map(q => eye(q)), T = 13; let s = ""; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][0] < p[j][0]) s += `${KIT.line([p[j], p[i]])}v${T}L${Math.round(p[j][0] * 10) / 10} ${Math.round((p[j][1] + T) * 10) / 10}Z`; return s; };
+  const svg = `<path class="as" d="${geo.nation.map(side).join("")}"/><path class="at" d="${geo.nation.map(r => path(r) + "Z").join("")}"/><path class="al" d="${geo.lines.map(r => path(r)).join("")}"/>`;
+  made = { svg, kinds, us, at: us.map(x => { const p = geo.cities[x[0]]; return eye(to(p[3], p[4])).map(v => Math.round(v * 10) / 10); }) }; return made; }; })();
+
 export function ontoBody(l) {
   const t = T[l], L = l === "zh" ? 1 : 0, w = WORDS[l], c = ontoCounts(), n = { ...Object.fromEntries(Object.entries(c).map(([k, v]) => [k, typeof v === "number" ? num(v) : v])), f0: FORM.before, f1: FORM.after, fn: FORM.known }, say = s => put(s, n);
   const city = PLAN(FIRST.city), g = city.g[FIRST.kind], rows = KIT.rows(city, FIRST.kind, PLAN("evidence"), L), on = Math.max(0, g.f.findIndex(i => city.f[i][6].i === FIRST.form));
@@ -143,6 +158,7 @@ export function ontoBody(l) {
   const town = us.find(x => x[0] === FIRST.city), open = l === "zh" ? "/zh/plan" : "/plan", geo = GEO("us"), st = geo.in[geo.cities[FIRST.city][0]], S = KIT.scene(KIT.plates(geo, st, FIRST.city), rows.map(r => r.level), { yaw: KIT.YAW, open: 1, on, gap: 104 });
   const zhc = slug => { const c = geo.cities[slug]; return c && L ? COUNTY[c[2]] ?? COUNTY[`${c[2]} ${c[0]}`] : ""; }, gone = us.filter(x => !geo.cities[x[0]] || !STATE[x[7]] || (L && !zhc(x[0]))); if (gone.length) throw new Error(`ontology: no outline for ${gone.map(x => x[0]).join(", ")}: add it to scripts/onto-geo.mjs, and its county and state here`);
   const pct = (v, of) => `${Math.round((v / of) * 1e4) / 100}%`, tags = KIT.names(geo, FIRST.city, STATE[town[7]][L], town[1 + L], rows, w, zhc(FIRST.city)), reach = near[FIRST.city] + rows.length;
+  const N = nation(), all = N.kinds[FIRST.kind];
   const chev = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const line = (k, v, last, pad = "  ") => `${pad}<i>${k}</i>: ${typeof v === "object" ? `{\n${lines(v, pad + "  ")}${pad}}` : esc(JSON.stringify(v))}${last ? "" : ","}\n`;
   const lines = (o, pad) => Object.entries(o).map(([k, v], i, a) => line(k, v, i === a.length - 1, pad)).join("");
@@ -157,6 +173,15 @@ ${tags.map((h, i) => `<p class="on-tag" data-tag="${i}"${i < 3 ? ` style="right:
 <div class="on-one"><ol class="on-seq" data-seq style="--n:${rows.length}" aria-label="${esc(t.seq)}">${KIT.steps(rows, on, w)}</ol>
 <div class="on-card"><div data-card>${KIT.card(rows[on], on, w, L)}</div>
 <p class="on-go"><button type="button" class="on-ar" data-prev aria-label="${esc(t.prev)}">${chev}</button><button type="button" class="on-ar" data-next aria-label="${esc(t.next)}">${chev}</button><a class="gv-link" data-plan-link data-to="${open}" href="${open}?kind=${FIRST.kind}&amp;city=${FIRST.city}">${t.plan}${chev}</a></p></div></div>
+</div></section>
+<section class="on-sec on-dark on-land" id="scale"><div class="gv-w" data-all>
+<div class="on-ah"><p class="gv-eye">${t.allK}</p><h2>${put(t.allH, { k: all[4] })}</h2><p class="on-big">${put(t.allP, { c: N.us.length })}</p></div>
+<label class="on-ab"><span>${t.allB}</span><select data-all-biz>${ix.kinds.map(k => `<option value="${k[0]}"${k[0] === FIRST.kind ? " selected" : ""}>${esc(cap(k[1 + L]))}</option>`).join("")}</select></label>
+<div class="on-map"><svg viewBox="0 0 1200 820" role="img" aria-label="${esc(t.allF)}">${N.svg}</svg><canvas aria-hidden="true"></canvas><p class="on-tip" data-all-tip hidden></p></div>
+<ul class="on-al">${t.allL.map((x, i) => `<li><i data-lv="${i}"></i>${x}</li>`).join("")}</ul>
+<div class="on-af"><ol class="on-an" aria-live="polite">${t.allN.map((x, i) => `<li><b data-all-n="${i}">${num(all[i])}</b><span>${x}</span></li>`).join("")}</ol>
+<p class="gv-ctas on-ag"><a class="gv-btn" href="#briefing" data-all-go>${t.allA}</a></p></div>
+<script type="application/json" data-all-data>${JSON.stringify({ at: N.at, names: N.us.map(x => x[1 + L]), slugs: N.us.map(x => x[0]), kinds: N.kinds, tip: t.allT, plan: open }).replace(/</g, "\\u003c")}</script>
 </div></section>
 <section class="on-sec on-line"><div class="gv-w"><h2>${t.saysH}</h2><p class="on-big">${t.says}</p></div></section>
 <section class="on-sec on-dark" id="engine"><div class="gv-w on-field" data-dots data-n="${c.permissions}" data-near="${reach}" data-need="${rows.length}"><div class="on-fh"><p class="gv-eye">${t.dotK}</p><h2>${say(t.dotH)}</h2><p class="on-big">${t.dotP}</p></div>
@@ -175,7 +200,7 @@ ${tags.map((h, i) => `<p class="on-tag" data-tag="${i}"${i < 3 ? ` style="right:
 <div class="on-code" translate="no"><p>${t.ask}</p><pre>plan_preview({
 ${lines(CALL.args, "  ")}})</pre><p>${t.got}</p><pre>{
 ${lines(CALL.permit, "  ")}}</pre><p class="on-more">${t.more}</p></div></div></section>
-<section class="on-sec" id="briefing"><div class="gv-w on-two"><div><p class="gv-eye">${t.endK}</p><h2>${t.endH}</h2><p class="on-big">${t.end}</p></div>
+<section class="on-sec" id="briefing"><div class="gv-w on-two"><div><p class="gv-eye">${t.endK}</p><h2>${t.endH}</h2><p class="on-big">${t.end}</p><p class="on-links"><a class="gv-link" href="${l === "zh" ? "/zh" : ""}/pricing">${t.cost}${chev}</a></p></div>
 <form class="on-form" data-brief novalidate><div class="on-in">${box("email", f.email, 'type="email" autocomplete="email" required maxlength="320"')}${box("company", f.company, 'autocomplete="organization" required maxlength="300"')}${box("name", f.name, 'autocomplete="name" maxlength="200"')}${box("next", f.next, `placeholder="${esc(f.nextPh)}" maxlength="300"`)}
 <label class="on-all"><span>${f.scale}</span><select name="scale"><option value="">${f.scale0}</option>${f.scales.map(x => `<option>${x}</option>`).join("")}</select></label></div>
 <button type="submit" class="gv-btn">${f.send}</button><p class="on-note"><span data-say role="status"></span>${f.note}</p>
@@ -273,6 +298,21 @@ html[lang^="zh"] .gv .on-sec h2{font-size:clamp(28px,3.5vw,46px);line-height:1.2
 .on-line .gv-w,.on-hd,.on-two{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
 .on-two h2+.on-big{margin-top:22px}
 .gv .on-links{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
+/* the whole country at once: the words in the corner the map leaves empty, the counts in the other */
+.gv .on-land h2 b{font-weight:inherit;color:inherit;font-variant-numeric:lining-nums tabular-nums}
+.on-land .gv-w{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.on-ah .on-big{margin-top:20px;max-width:27em}
+.on-ab{display:grid;gap:6px;grid-template-columns:minmax(0,1fr);max-width:320px}.on-ab span{font-size:14px;line-height:20px;font-weight:500;color:#BFD0E4}
+.on-ab select{width:100%;min-width:0;height:52px;padding:0 44px 0 18px;border:0;border-radius:12px;background:#1B3657 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 16px center;color:#FFFFFF;font:500 17px/1.2 var(--sans);-webkit-appearance:none;appearance:none;cursor:pointer}.on-ab select:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+.on-map{position:relative;margin:-12% -16px 0}.on-map svg{display:block;width:100%;height:auto;overflow:visible}.on-map path{fill:none;stroke-linejoin:round}.on-map .as{fill:#0A1626}.on-map .at{fill:#17304F}.on-map .al{stroke:#2A4A72;stroke-width:1}
+.on-map canvas{position:absolute;inset:0;width:100%;height:100%;cursor:default}.on-map canvas.hit{cursor:pointer}
+.gv .on-tip{position:absolute;z-index:1;transform:translate(-50%,calc(-100% - 12px));padding:8px 12px;border-radius:9px;background:#FFFFFF;color:#0E131A;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;pointer-events:none}
+.gv .on-an{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}.on-an li{display:grid;gap:2px;align-content:start}.on-an b{font:400 42px/1.1 var(--serif);letter-spacing:-.02em;color:#FFFFFF;font-variant-numeric:lining-nums tabular-nums}.on-an span{font-size:15px;line-height:22px;color:#BFD0E4;text-wrap:balance}
+.gv .on-al{display:flex;flex-flow:row wrap;gap:6px 20px}.on-al li{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;color:#BFD0E4}.on-al i{width:12px;height:12px;border-radius:3px}.on-al [data-lv="0"]{background:#FFFFFF}.on-al [data-lv="1"]{background:#A9CBF2}.on-al [data-lv="2"]{background:#5C93D1}.on-al [data-lv="3"]{background:#2C5C95}
+.gv .on-land .gv-btn{height:52px;max-width:100%;padding:0 clamp(16px,5.2vw,26px);border-radius:14px;background:#FFFFFF;color:#0E131A;font-size:16px;font-weight:600}.gv .on-land .gv-btn:hover{background:#DCE8F5}.gv .on-land .gv-btn:focus-visible{outline-color:#FFFFFF}
+.on-af{display:grid;gap:28px}
+@media (min-width:640px){.on-map{margin-inline:-24px}}
+@media (min-width:1024px){.on-land{padding-block:72px 80px}.on-ah{position:absolute;z-index:1;left:40px;top:0;width:min(42%,480px)}.on-ab{position:absolute;z-index:1;right:40px;top:0;width:300px}.on-map{margin:-6px -20px 0}.on-al{position:absolute;right:40px;bottom:122px}.on-af{grid-template-columns:minmax(0,1fr) auto;align-items:end;margin-top:8px}.gv .on-an{grid-template-columns:repeat(4,auto);justify-content:start;gap:44px}}
 /* the engine: every permission on file, on one dark band */
 .on-dark{background:var(--night);overflow:clip}
 .gv .on-dark h2,.on-dark .on-field li b{color:#FFFFFF}

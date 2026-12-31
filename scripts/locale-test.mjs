@@ -315,10 +315,11 @@ const overlaps = p => p.evaluate(() => {
 
 // a line that counts or moves is put when it changes, not every time it is drawn. Two on the home page were compared with their English, so in 33 languages the
 // English went back sixty times a second and was translated again each time (2026-12-27)
+// (a receipt with a line for each of thirty days says "Rent $227" on thirty lines, each put once: that is counted against how many lines say it, 2026-12-30)
 for (const [where, parts] of [["/index.html", ["#someday", "#how", "#does .ft-ldg", "#does .ft-rp"]], ["/more.html", ["#fill"]]]) {
   const p = await page(1280, 900); await p.goto(BASE + where); await p.evaluate(() => { localStorage.setItem("placetta-speak", "de-DE"); localStorage.setItem("placetta-lang", "en"); }); const at = Date.now(); await p.goto(BASE + where); await asked(p, at, "de-DE");
   await p.evaluate(() => { const n = window.__put = new Map(); new MutationObserver(l => { for (const m of l) { const e = m.target.nodeType === 3 ? m.target.parentElement : m.target, t = (e && e.textContent || "").replace(/^\[[\w-]+\] /, "").trim().slice(0, 50); if (/[A-Za-z]{3}/.test(t)) n.set(t, (n.get(t) || 0) + 1); } }).observe(document.body, { childList: true, characterData: true, subtree: true }); });
-  const busy = [], away = []; for (const q of parts) { if (!(await p.locator(q).count())) { away.push(q); continue; } await p.evaluate(q => { document.querySelector(q).scrollIntoView({ block: "center", behavior: "instant" }); }, q); await settle(p); await p.evaluate(() => window.__put.clear()); await p.waitForTimeout(2200); busy.push(...await p.evaluate(() => [...window.__put].filter(x => x[1] > 20).map(x => `${x[1]} times: ${x[0]}`))); }
+  const busy = [], away = []; for (const q of parts) { if (!(await p.locator(q).count())) { away.push(q); continue; } await p.evaluate(q => { document.querySelector(q).scrollIntoView({ block: "center", behavior: "instant" }); }, q); await settle(p); await p.evaluate(() => window.__put.clear()); await p.waitForTimeout(2200); busy.push(...await p.evaluate(() => [...window.__put].filter(x => { if (x[1] <= 20) return false; let many = 0; for (const e of document.querySelectorAll("body *")) if (!e.firstElementChild && (e.textContent || "").replace(/^\[[\w-]+\] /, "").trim().slice(0, 50) === x[0]) many++; return x[1] > many * 2; }).map(x => `${x[1]} times: ${x[0]}`))); }
   ok(!away.length && !busy.length, `on ${where}, in another language, no line is written over and over`, { away, busy }); await p.context().close();
 }
 

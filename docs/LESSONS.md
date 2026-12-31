@@ -17966,3 +17966,79 @@ whole screen, was asked for last. And a phone was sent the whole frame of a pict
 - What is seen first is asked for first: the picture, then the name on the sign, then the type. Type is preloaded at low urgency behind them; it was an eighth of a second later for it.
 - A phone is sent the part of a picture it shows.
 - Of two pictures one size, one behind the other, the browser may wait for the one behind. The hidden one covers a hair less.
+## 2026-12-31: an office saved its fee schedule again, one dot shorter, and two fees were called gone (found by the re-read, fixed before a row abstained)
+
+**What happened.** The day after Missouri's six rows were moved to the Secretary of State's schedule of fees, the re-read called two of them gone: incorporation ("$30,000 or
+less ... $53.00") and the limited partnership's certificate ("... $100.00"). Both fees were on the schedule as quoted. The file had been saved again overnight (the page's hash
+changed) and the row of dots between each filing's name and its fee was one dot shorter: 80 where the row quoted 81, 139 where it quoted 140. The third row read on that file,
+which has no dots in it, was found.
+
+**The cause.** A schedule's leader dots were matched one for one. They are layout, set by the width of a column, and 22 rows quote them (Missouri, Michigan, Wyoming, Kansas):
+any of them would be called gone the day its office set the page again, or the day a different reader of PDFs counted the dots another way. The reader already took a line
+break, a space before a full stop and a curled quote as the same sentence.
+
+**The guard.** `norm` (scripts/eval/proof-read.py) reads four dots or more, with the space after them, as four, in the quote and on the page alike. An ellipsis of three is
+left as written, and the name before the dots and the fee after them are still matched to the letter and the cent. A property holds each: fewer dots, spaced dots and a line
+break are found; another fee, another name, no dots and three dots are not.
+
+**The rule.** What a page's layout puts between two facts is not part of the sentence. Before a sentence is called gone, see what differs: when it is only spacing, dots
+or a break, the reader is what is wrong.
+
+## 2026-12-30: a job went red because a list was cut at 300 (false alarm, after a push of 500 files)
+
+**What happened.** The home page went out with every page of the site remade beside it. "Deploy filer" asks GitHub which files changed, to know whether the filing worker needs them, and GitHub lists 300. It couldn't tell, said so the only way it had, and was red
+for a push that held nothing of the worker's.
+
+**The rule.** A list that comes from somebody else's API has a length it stops at. Where the answer is "nothing in it", the whole list is read, from the source that has it (here git itself), before anything is said about what isn't there.
+
+## 2026-12-30: a section was moved and its spacing stayed behind (live since the 27th, said by the founder: "way too abrupt")
+
+**What happened.** On the home page the questions ended in a light field with nothing on it, taller than a phone, and then a black stage began at a straight edge. The part that once stood
+between the two had been moved up the page; the space it had been given above and below stayed where it was, and the edge it had softened was bare.
+
+**Why.** Each section asked for its own space without knowing its neighbour, and the change of ground was nobody's: one section was light, the next was dark, and the page went from one to the other in a pixel.
+
+**The rules.**
+- A section that is moved or taken out takes its spacing with it. What is left is looked at as somebody scrolls through it, not as two pictures.
+- Two grounds that meet are one ground that changes. From the questions down, the page's own color turns to evening over a second and a half when the store comes up, everything on it turns with it, and going back up it is day.
+- A color that everything follows is one registered number (`@property --eve`), and each word, field and line is worked out from it. A second transition on the words alone runs ahead of the ground
+  and leaves dark words on dark for a third of a second.
+- What stands over the page (the header) turns only while it stands on that ground. Jumped back to the first screen from the store, it kept the evening's light ground under its white words for a second and a half.
+
+## 2026-12-30: one name was used for two things, twice in one evening (caught before it was live, by looking)
+
+**What happened.** The new pricing page counted a hundred stores and said "100" whatever was picked: `data-n` on the number is also where the header's script keeps the names of its links, and it wrote the
+old words back. An hour later the Permission Ontology's new section took the class `on-all`, which its briefing form already used for the box that spans both columns, and the form opened with two holes in it.
+
+**Why.** A name was made up where it was needed. Both pages load styles and scripts written months ago by somebody else, and nothing says a name is taken.
+
+**The rules.**
+- Before a new attribute, class or id is written, it is looked for in every style and script the page loads (`grep -rn 'name' site scripts/seo`), and gets the page's own prefix.
+- A page that gets a new section is looked at from top to bottom, not only where the section is.
+
+## 2026-12-30: a slider that wrote its own number back couldn't be moved by keyboard from its end (caught before it was live)
+
+**What happened.** The count of stores goes from 1 to 5,000 on one bar and is rounded to a number somebody would say. The rounded number was put back on the bar. From 5,000, one press of an arrow key made 4,957,
+which is said as 5,000, and the bar went back to its end: forty presses, and nothing had moved.
+
+**The rule.** A control isn't written to while a hand is on it. And a key is a step of what is being counted (99, 100, 110), not a thousandth of a bar.
+
+## 2026-12-30: three small refusals at a door (found by a test that typed as people do)
+
+**What happened.** The partner form refused "example.com" because the box was one for addresses that begin with https://. A link to a page, cut in the middle by whoever pasted it, stopped that page's script.
+And a headline in Chinese put its comma at the start of a line, because the phrase before it was one glyph wider than a phone.
+
+**The rules.**
+- What a person types is taken as they mean it: an address without https:// is an address.
+- What comes after the # in a link is somebody else's text. It is read inside a `try`, everywhere.
+- A Chinese headline that is put together by a script says where it may break (a zero-width space after each phrase): `word-break:keep-all` alone breaks wherever it must when a phrase doesn't fit.
+
+## 2026-12-30: on the smallest phone the new first screens ran off the side, and nothing said so (caught before it was live, by checking at 320)
+
+**What happened.** On a phone 320 points wide, `/pricing` drew its slider to 5,000 past the edge and the company's box half off it; `/partners` in Chinese lost the end of its headline. The page didn't scroll sideways and three checks passed.
+
+**Why.** The dark first screen is `overflow:hidden` for the city's sake, so what ran past it was cut in silence. And a grid's single column, with no width said, is as wide as the widest thing in it: here a text box, which has a width of its own nobody sees in the styles.
+
+**The rules.**
+- A one-column grid says `minmax(0,1fr)`, at the first width as at the others.
+- Where a section hides what runs past it, a check asks each word and each control where it is, not whether the page scrolls. 320 is one of the widths, in Chinese too.

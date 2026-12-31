@@ -99,13 +99,13 @@
   }
 
   /* ---- the light over the shop at each moment. It waits at dusk, when there is still some sky and the lamps are on already */
-  const DUSK = .80;
+  const DUSK = .80, lamps = q => (q < .05 ? .8 : q < .13 ? .05 : q < .17 ? .55 : q < .25 ? .08 : ease((q - .25) / .45));   // a lamp comes on as an old one does, q seconds after the switch
   function light(F, f) {
     const H = F.shop.h, high = (H.marks.sign[0][2] + H.marks.sign[2][2]) / 2, painted = q => ease((q - (high + .5) / (H.hi[2] + 1)) / .10);   // the name is on the board once the color has come up to it
-    if (!f.on) return f.gift ? { paint: 0, night: .55, lit: 0, glow: 0, sign: 0 } : { paint: 1, night: DUSK, lit: 1, glow: .34, sign: 1 };
+    if (!f.on) { if (f.gift) return { paint: 0, night: .55, lit: 0, glow: 0, sign: 0 }; const e = f.eve === undefined ? 1 : f.eve, q = (e - .5) * 1.8, on = e >= 1 ? 1 : q <= 0 ? 0 : lamps(q); return { paint: 1, night: DUSK * ease(e), lit: on, glow: .34 * on, sign: 1 }; }
     const T = F.t, v = f.v; let paint = 0; T.papers.forEach(p => { paint += ease((f.u - p.b - .42) / .62) / T.papers.length; }); const start = f.gift ? 0 : 1, gone = 1 - ease(f.u / .95) * 1; paint = Math.max(paint, start * gone);
     let night = f.gift ? mix(.55, 0, ease(f.u / 1)) : mix(DUSK, 0, ease(f.u / .9)), lit = f.gift ? 0 : 1 - ease(f.u / .4), glow = f.gift ? 0 : .34 * (1 - ease(f.u / .4));
-    if (v > 0) { paint = 1; const k = k01((v - 1.25) / (LAMP - 2.05)), ph = Math.pow(k, 1.35) * 4.5; night = k <= 0 ? 0 : .5 - .5 * Math.cos(2 * Math.PI * ph); if (k >= 1) night = 1 - (1 - DUSK) * .72 * ease((v - LAMP - .2) / 1.6); lit = 0; const q = v - LAMP; if (q > 0) { const fl = q < .05 ? .8 : q < .13 ? .05 : q < .17 ? .55 : q < .25 ? .08 : ease((q - .25) / .45); lit = fl; glow = fl * mix(.62, .42, ease((q - 1) / 1.5)); } else glow = 0; }
+    if (v > 0) { paint = 1; const k = k01((v - 1.25) / (LAMP - 2.05)), ph = Math.pow(k, 1.35) * 4.5; night = k <= 0 ? 0 : .5 - .5 * Math.cos(2 * Math.PI * ph); if (k >= 1) night = 1 - (1 - DUSK) * .72 * ease((v - LAMP - .2) / 1.6); lit = 0; const q = v - LAMP; if (q > 0) { const fl = lamps(q); lit = fl; glow = fl * mix(.62, .42, ease((q - 1) / 1.5)); } else glow = 0; }
     return { paint: k01(paint), night: k01(night), lit: k01(lit), glow, sign: painted(k01(paint)) };
   }
 
@@ -233,25 +233,28 @@
     const q = s => root.querySelector(s), stage = q("[data-sd-stage]"), c3 = q("[data-sd-3d]"), c2 = q("[data-sd-2d]"), g = c2.getContext("2d"), PAGE = root.dataset.page || "en", ZH = PAGE !== "en", box = q("[data-sd-name]"), pick = q("[data-sd-place]"), say = q("[data-sd-say]"), row = q(".smd-row"), yes = q("[data-sd-yes]"), ask = q("[data-sd-q]"), end = q("[data-sd-end]"), live = q("[data-sd-live]"), W = JSON.parse(root.dataset.w || "{}");
     const hant = s => { const h = window.PlacettaHant; try { return h && h.on && h.on() ? h.to(s) : s; } catch { return s; } };
     let p = null, F = null, toy = null, name = "", state = "off", w = 0, h = 0, dpr = 1, raf = 0, seen = false, last = 0, clock = 0, u = 0, v = 0, held = 0, drag = 0, tip = 0, spin = 0, heard = [0, 0], ac = null, snd = null, loud = kept("sound") !== false, gift = null, busy = 0, slow = 16, late = 0, fine = 1, from = null, col = null;
+    // the page's own evening (site/landing.js, data-eve): 0 by day, 1 once it has fallen, a second and a half between them. A page that has none is always at dusk
+    const dark = () => document.documentElement.dataset.eve !== "day"; let eve = dark() ? 1 : 0;
     const own = l => { const e = document.createElement(l); e.setAttribute("translate", "no"); e.setAttribute("data-no-hant", ""); return e; }, tell = s => { if (live) live.textContent = s; };
     /** The page's own lines on the stage in the language of the sentence beside them, while the page itself is in English (someday.json, lines). */
     const mine = () => PAGE === "en" && ((p.id === "es" && F.wl === "es" && DATA.lines["es-ES"]) || DATA.lines[F.wl] || DATA.lines[base(F.wl)]) || null;
     const words_ = () => { F.wl = tongue(p, PAGE); F.w = DATA.says[F.wl] || DATA.says.en; };
-    const f = () => ({ on: state !== "idle" && state !== "off", u, v, clock, gift: !!gift, held, drag, tip, col, calm: REDUCE.matches });
+    const f = () => ({ on: state !== "idle" && state !== "off", u, v, clock, gift: !!gift, held, drag, tip, col, eve, calm: REDUCE.matches });
     const size = () => { const b = stage.getBoundingClientRect(); if (!b.width) return; w = Math.round(b.width); h = Math.round(b.height); dpr = clamp(devicePixelRatio || 1, 1, 2); const k = Math.max(Math.min(dpr, 1900 / Math.max(w, h)) * fine, Math.min(1, 1900 / Math.max(w, h))); c3.width = Math.round(w * k); c3.height = Math.round(h * k); c2.width = Math.round(w * dpr); c2.height = Math.round(h * dpr); col = w >= h * .98 && say && getComputedStyle(say).position === "absolute" ? [say.offsetLeft, say.offsetWidth, row.offsetWidth || say.offsetWidth] : null; if (col) stage.style.setProperty("--fx", `${(lay(w, h, col).idle[0] * 100).toFixed(1)}%`); else stage.style.removeProperty("--fx"); seat(); go(); };
     /** The button that sends stands under the papers it sends. */
     const seat = () => { if (!F || !F.sheets || !w) return; const L = lay(w, h, col), y = L.pile[1] + SH * L.pile[2] * .5 + Math.pow((F.sheets.length || 6) / 2, 2) * L.dx * .10; stage.style.setProperty("--x", `${L.pile[0].toFixed(1)}px`); stage.style.setProperty("--y", `${Math.min(h - 104, y + 26).toFixed(1)}px`); };
     const paint = () => { if (!toy || !F || !F.shop) return; const m = f(); toy.draw(shown(F, m, w, h)); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); draw(g, w, h, F, m, toy); };
     const play = () => { const S = F && F.score; if (!snd || !loud || !S) return; const t = v > 0 ? 1 : 0, L = t ? S.v : S.u, now = t ? v : u; while (heard[t] < L.length && L[heard[t]][0] <= now + .06) { const [at, what, a] = L[heard[t]++]; if (now - at < .25) snd[what](ac.currentTime + Math.max(0, at - now), a, a); } };
     function frame(now) {
-      raf = 0; if (!seen) return; const calm = state === "idle" || state === "over" && v > LAMP + 7, gap = now - (last || now); if (calm && !spin && !from && last && gap < 30) return go(); const dt = Math.min(.12, gap / 1000); last = now;
+      raf = 0; if (!seen) return; const calm = state === "idle" || state === "over" && v > LAMP + 7, gap = now - (last || now); if (calm && !spin && !from && last && gap < 30) return go(); const dt = Math.min(.12, gap / 1000); last = now; if (eve !== +dark()) eve = clamp(eve + (dark() ? dt : -dt) / 1.5, 0, 1);
       // a chip that can't keep up is given fewer dots, never a slower film
       if (gap > 0) { slow = mix(slow, calm ? Math.max(0, gap - 17) : gap, .08); if (slow > 45 && fine > .5 && ++late > 30) { fine *= .78; late = 0; slow = 20; size(); } } clock += dt; if (spin) { drag += spin * dt; spin *= Math.exp(-dt * 3.2); if (Math.abs(spin) < .4) spin = 0; }
       if (state === "run" && document.visibilityState !== "hidden") { if (u < F.t.yes) { const was = u; u = Math.min(F.t.yes, u + dt); held += dt; F.sheets.forEach((s, k) => { const a = F.t.papers[k].a; if (was < a && u >= a) tell(`${s.title}, ${s.who}`); }); if (was < F.t.c.a && u >= F.t.c.a) tell(F.w.z); if (was < F.t.c.a + 2 && u >= F.t.c.a + 2) tell(F.w.f); if (u >= F.t.yes) offer(); } else { held += dt; u += dt; } }
       else if (state === "sent") { v += dt; if (v < LAMP) held += dt; if (v - dt < LAMP && v >= LAMP) { tell(`${F.w.o} ${signOf(p, name)}`); try { navigator.vibrate && navigator.vibrate([18, 70, 26]); } catch { /* no motor */ } } if (v >= LAMP + 2.9) finish(); }
-      play(); paint(); if (state === "run" || state === "sent" || spin || (state === "over" && v < LAMP + 7) || ((state === "idle" || state === "over") && !REDUCE.matches && toy && !toy.soft)) { if (state === "over") v += dt; go(); }
+      play(); paint(); if (state === "run" || state === "sent" || spin || eve !== +dark() || (state === "over" && v < LAMP + 7) || ((state === "idle" || state === "over") && !REDUCE.matches && toy && !toy.soft)) { if (state === "over") v += dt; go(); }
     }
     const go = () => { if (!raf && seen && F) raf = requestAnimationFrame(frame); };
+    addEventListener("placetta:eve", () => { if (!seen || REDUCE.matches || toy && toy.soft) eve = +dark(); last = 0; go(); });
     const offer = () => { state = "run"; yes.textContent = F.w.y; ask.textContent = F.w.q; yes.lang = ask.lang = F.wl; yes.hidden = ask.hidden = false; root.classList.add("s-ask"); tell(F.w.q); try { yes.focus({ preventScroll: true }); } catch { /* it can still be pressed */ } };
     const send = () => { if (state !== "run" || u < F.t.yes) return; yes.hidden = ask.hidden = true; root.classList.remove("s-ask"); state = "sent"; v = .0001; heard[1] = 0; track("someday_yes", { at: p.id }); if (REDUCE.matches) { v = LAMP + 2.9; } last = 0; go(); };
     const link = () => `https://www.placetta.com${p.g ? "/someday/" + p.id + "#" : PATH[PAGE] + "#" + p.id + "-"}${encodeURIComponent(name || p.n)}`;

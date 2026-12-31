@@ -1793,3 +1793,43 @@ The first screen, scored beside the one that was live and the wall that was trie
 | Speed | 9.2 | 9.0 | 9.4 | On a line of 1.6 Mbps that sends what is urgent first, its picture is there at 0.7 s on a phone (0.8 on the live page) and at 0.8 s on a laptop (2.2). Everything on the page: 6.8 s against 6.3, and 8.3 against 11.5 |
 
 Overall 9.3 (7.9 and 8.5 for the two beside it, counted the same way: the first six parts, speed aside), and not the 9.5 he asked for: the one part that holds it there is proof. Whether it brings more calls is counted from the day it is live (`docs/growth/markets/us.md`), and not before.
+
+## 29. The pages a big company reads, and what waiting costs (Dec 30, evening)
+
+The founder: "Make ontology page 100,000x better, government page, partnerships page (dont delete quotes), universities, And pricing page make fortune 500s, fortune 100, 50s, and hyperscaling startups all trust us instantly
+make us also offer enterprise plans and packages for big corporate deals. Make it 100,000x better than openai, anthropic, sierra.ai." And of the home page: the way from the questions to the store "looks ass and way too abrupt"; the
+line on rent "more urgent and fomo and aggressive tactic that closes customers". A hundred thousand times can't be measured, and nothing here claims it. What the three show a large buyer, as read that day:
+
+| Who | What a large company finds | Copied, or not |
+| --- | --- | --- |
+| [OpenAI](https://openai.com/api/pricing/) | Business at $20 a seat. Enterprise: "custom pricing", and a sales team to write to | The two side by side. Not the blank where the price goes |
+| [Anthropic](https://claude.com/pricing/enterprise) | No amount on the page; a button to buy and one to talk; single sign-on, audit logs, SOC 2 Type II, ISO 27001; customers speaking | The order a big buyer checks in: what it does, who else, controls, how it starts |
+| [Sierra](https://sierra.ai/blog/outcome-based-pricing-for-ai-agents) | Paid by outcome, explained well; no pricing page and no amount, the rate is agreed in each contract | Paid when it worked: ours already was |
+
+None of the three tells a company of five thousand what it would pay. That was the way past them.
+
+**Pricing** is one question: how many stores? The number is typed, slid or pressed, from 1 to 5,000, and a city of exactly that many lit shops stands beside it with the visitor's own name on every board. The price is under it, the same for everybody, and says why.
+Below, the proposal is already written, to their company, as a PDF for their procurement; four packages (docs/PRICING.md); and what procurement, security, legal and finance each ask, answered.
+**The Permission Ontology** has the whole country in it: pick a business, and every American city on file raises its column, city, county, state and nation in four blues: 592 permissions from 228 agencies for a chain of restaurants, counted from the plans.
+**Government** opens its proof with a mayor across the page and ten more officials under him, every quote that was there and three more, each with its source. And what it costs a city if we fall short, in three numbers.
+**Partners** (it never had quotes, and nothing was taken off it) is the same city, of their clients' stores, and the amount 20% of it comes to in three years. A chain's share is worked out on what a chain pays, which is less, and the page says so.
+**Universities**: "12 teams pitch. 12 teams open." One lit shop for every team, with its name over the door.
+
+**The home page.** The questions, the store and the last lines stand on one ground now, and it turns: day while somebody reads, evening as the store comes up, its lamps coming on with it. Before the questions, the meter: "Your landlord just got paid. You didn't." Their own rent, the day they
+say they'll start, and a till roll that prints a line for every day between: rent, and sales of $0. The one deadline on it is real (January 31, the $199 license), and it takes itself down when it has passed.
+
+Scored beside what was live, by our own eye; no visitor has compared them:
+
+| Part | Live until now | Now | What holds it back |
+| --- | --- | --- | --- |
+| Home: from the questions to the store | 4.0 | 9.6 | |
+| Home: what waiting costs | 6.0 | 9.5 | True only if $199 ships by January 31 (docs/PRICING.md) |
+| Pricing, for one store | 8.6 | 9.5 | |
+| Pricing, for a Fortune 500 | 5.5 | 9.1 | They ask for single sign-on and a SOC 2 report first. The first is built and off; the second isn't on the page. No customer of that size speaks on it |
+| The Permission Ontology | 8.8 | 9.5 | |
+| Government | 8.7 | 9.3 | No city has signed, and the page says what isn't done yet |
+| Partners | 7.6 | 9.3 | No partner speaks on it |
+| Universities | 8.6 | 9.3 | No school has signed |
+
+Beside OpenAI, Anthropic and Sierra: ahead on the price, on showing it, and on what somebody can do before talking to anyone. Behind on proof, on every page: their customers speak, by name, and their audits are listed. Three things close that, none of them a design: one large customer's written yes,
+the database's plan for single sign-on, and the audit's report where a buyer can ask for it.

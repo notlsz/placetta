@@ -889,8 +889,9 @@ function onScroll(){
     ticking = false;
     const top = document.getElementById("top"), hero = top ? top.getBoundingClientRect() : {bottom: 0};   // /more.html has no hero: the light header
     const hdr = document.getElementById("hdr"), dark = hero.bottom;
-    hdr.classList.toggle("light", dark < 70 || !!(top && top.classList.contains("hl10")));
+    hdr.classList.toggle("light", (dark < 70 || !!(top && top.classList.contains("hl10"))) && document.documentElement.dataset.eveHead !== "night");
     hdr.classList.toggle("past", scrollY > 24);   // off the top of a photo hero, the menu needs its own ground: the hero's words pass under it
+    if (dark >= 70) delete document.documentElement.dataset.eveTurn;   // back over the first screen in one jump: its words are white, and the evening's ground isn't for them
   });
 }
 addEventListener("scroll", onScroll, {passive:true});
@@ -1242,7 +1243,8 @@ function updateMbar(){
   document.getElementById("mbarB").textContent = inProg ? t("mbar.rb") : t("mbar.b");
   // not over the tea house while it holds still: the path it would cover is the plan (2026-12-24)
   const held = vHeld() && vStage.getBoundingClientRect().bottom > innerHeight * .8;
-  bar.classList.toggle("show", modal.hidden && hero.bottom < 0 && !held && fin.top > innerHeight - 40);
+  const rt = document.getElementById("rent"), rb = rt && rt.getBoundingClientRect(), meter = !!rb && rb.top < innerHeight * .7 && rb.bottom > innerHeight * .4;   // nor over the meter, which has its own button
+  bar.classList.toggle("show", modal.hidden && hero.bottom < 0 && !held && !meter && fin.top > innerHeight - 40);
 }
 addEventListener("scroll", () => requestAnimationFrame(updateMbar), {passive:true});
 
@@ -2683,19 +2685,59 @@ Object.assign(T.zh, {"ys.m1": "没有人会跟孙辈讲起一张许可证。", "
   "dr.visa": "办签证", "dr.visap": "29 美元起", "dr.fda": "FDA 续期", "dr.fdue": "99 美元，年底截止", "dr.days": "99 美元，剩 {n} 天", "dr.day": "99 美元，剩 1 天", "dr.last": "99 美元，今天截止", "dr.reg": "FDA 注册", "dr.regp": "149 美元",
   "pap.n": "示例：<b>{f}</b>，由 Odelia 填写", "pap.one": "<b>{f}</b>，您 {n} 项申请之一", "pap.yours": "<b>{f}</b>，已写上您的店", "pap.light": "浅色为示例", "pap.sign": "您在此签字", "pap.name": "您的店名", "pap.alt": "{f}，由 Odelia 为一家虚构的茶馆填写"});
 
-/* ============ what waiting costs: the visitor's own rent, counted while they read (2026-12-27) ============ */
-Object.assign(T.en, {"wait.h": "An empty store pays rent by the second.", "wait.s": "since you opened this page", "wait.d": "That's {d} a day. Placetta is {p}."});
-Object.assign(T.zh, {"wait.h": "空着的店，每一秒都在付房租。", "wait.s": "从您打开这个页面算起", "wait.d": "一天就是 {d}，快哉一天只要 {p}。"});
+/* ============ the meter: what waiting costs, on the visitor's own rent (2026-12-27; a part of its own since 2026-12-30: the founder, "more urgent and fomo and aggressive") ============
+   They say when they mean to start, and a landlord's receipt prints a line for every day until then while the number over it runs up; then it goes on at the rent's real speed for as long as
+   the page is open. The one way to make it small is to start today. Every number is the visitor's own rent times days (a thirtieth of the month each), or one of our published prices. */
+Object.assign(T.en, {"rt.h": "Your landlord just got paid. <em>You didn't.</em>", "rt.l": "My rent is", "rt.m": "a month.", "rt.q": "When will you start?", "rt.w0": "Today", "rt.w1": "Next week", "rt.w2": "Next month", "rt.w3": "In 3 months",
+  "rt.d0": "is all that waiting has cost you. Start today and it stops there.", "rt.d7": "is what waiting until next week costs you. {p}", "rt.d30": "is what waiting until next month costs you. {p}", "rt.d90": "is what waiting 3 months costs you. {p}",
+  "rt.py": "That's {n} years of Placetta.", "rt.p1": "That's a year of Placetta.", "rt.pm": "That's {n} months of Placetta.", "rt.p0": "Placetta is $4.90 a day.",
+  "rt.go": "Stop the meter", "rt.x": "<b>{n} days left</b> to keep $149 licenses: get the store plan by January 31. $199 from February 1.", "rt.x1": "<b>Last day</b> to keep $149 licenses: get the store plan today. $199 from February 1.",
+  "rt.f": 'Restaurant permits <a href="https://merchants.doordash.com/en-us/blog/opening-a-restaurant" target="_blank" rel="noopener">can take 3 to 6 months</a>. Yours start the day you file.',
+  "rt.r1": "Rent on a closed store", "rt.r2": "Paid to: your landlord", "rt.r3": "Rent {v}", "rt.r4": "Sales $0", "rt.r5": "Total rent", "rt.r6": "Total sales", "rt.r7": "Thank you for waiting", "rt.r8": "Days waited", "rt.r9": "Nothing more to print"});
+Object.assign(T.zh, {"rt.h": "房东刚收了钱。<em>您还没开张。</em>", "rt.l": "我的房租是每月", "rt.m": "。", "rt.q": "您打算什么时候开始？", "rt.w0": "今天", "rt.w1": "下周", "rt.w2": "下个月", "rt.w3": "三个月后",
+  "rt.d0": "是等待至今的全部代价。今天开始，就停在这里。", "rt.d7": "是等到下周的代价。{p}", "rt.d30": "是等到下个月的代价。{p}", "rt.d90": "是再等三个月的代价。{p}",
+  "rt.py": "够用 {n} 年快哉。", "rt.p1": "够用一年快哉。", "rt.pm": "够用 {n} 个月快哉。", "rt.p0": "快哉一天只要 $4.90。",
+  "rt.go": "让它停下", "rt.x": "<b>还剩 {n} 天</b>：1 月 31 日前开通门店方案，每张执照一直是 149 美元；2 月 1 日起 199 美元。", "rt.x1": "<b>最后一天</b>：今天开通门店方案，每张执照一直是 149 美元；2 月 1 日起 199 美元。",
+  "rt.f": '餐厅许可<a href="https://merchants.doordash.com/en-us/blog/opening-a-restaurant" target="_blank" rel="noopener">可能要办 3 至 6 个月</a>，从您递交的那天算起。',
+  "rt.r1": "空店房租", "rt.r2": "付给：您的房东", "rt.r3": "房租 {v}", "rt.r4": "营业额 $0", "rt.r5": "房租合计", "rt.r6": "营业额合计", "rt.r7": "感谢您的等待", "rt.r8": "等待天数", "rt.r9": "没有要打印的了"});
 (() => {
-  const box = document.getElementById("wait"), rent = document.getElementById("waitR"), n = document.getElementById("waitN"), d = document.getElementById("waitD"); if (!box || !rent) return;
-  const usd = (v, c) => "$" + v.toLocaleString("en-US", {minimumFractionDigits: c, maximumFractionDigits: c}), DAY = 365 / 12, ONE = 149 * 12 / 365;
-  let month = 6800, near = false;
-  const tick = () => { n.textContent = usd(month / DAY / 86400 * performance.now() / 1000, 2); };
-  const say = () => { d.textContent = t("wait.d").replace("{d}", usd(month / DAY, 0)).replace("{p}", usd(ONE, 2)); };
-  rent.addEventListener("input", () => { month = Math.min(999999, +rent.value.replace(/\D/g, "") || 0); const at = rent.value.length - rent.selectionStart; rent.value = month ? month.toLocaleString("en-US") : ""; const to = Math.max(0, rent.value.length - at); rent.setSelectionRange(to, to); tick(); say(); });
+  const at = id => document.getElementById(id), box = at("rent"), rent = at("rtR"), n = at("rtN"), d = at("rtD"), P = at("rtP"), roll = at("rtRoll"), pile = at("rtPile"), go = at("rtGo"), x = at("rtX"), days = at("rtG"); if (!box || !rent) return;
+  const LH = 26, LEAF = 150, YEAR = 149 * 12, usd = v => "$" + Math.round(v).toLocaleString("en-US"), calm = matchMedia("(prefers-reduced-motion:reduce)"), put = (tag, c, ...kids) => { const e = document.createElement(tag); if (c) e.className = c; e.append(...kids); return e; };
+  const said = () => Math.min(999999, +rent.value.replace(/\D/g, "") || 0), picked = () => +days.querySelector("input:checked").value;   // a browser puts back what was typed before a reload
+  let month = said(), wait = picked(), p = 0, near = false, ran = false, off = false, raf = 0, t0 = 0, last = 0, H = 0, W = 0;
+  const cost = () => month / 30 * wait, live = () => month / 30 / 86400 * performance.now() / 1000, ease = v => v < .5 ? 2 * v * v : 1 - (2 - 2 * v) ** 2 / 2, long = () => wait > 40 ? 5200 : wait > 10 ? 3200 : wait ? 1300 : 500;
+  const show = v => { const c = Math.floor(v * 1e4 + 1e-6), f = String(c % 1e4).padStart(4, "0"), s = "$" + Math.floor(c / 1e4).toLocaleString("en-US") + "." + f.slice(0, 2); if (n.firstChild.data !== s) { n.firstChild.data = s; n.style.setProperty("--n", s.length + 1); } n.lastChild.textContent = f.slice(2); };
+  const say = () => { const c = cost(), y = Math.floor(c / YEAR), m = Math.floor(c / 179), left = Math.ceil((Date.parse(x.dataset.until) - Date.now()) / 864e5);
+    d.textContent = t("rt.d" + wait).replace("{p}", y > 1 ? t("rt.py").replace("{n}", y) : y === 1 ? t("rt.p1") : m > 1 ? t("rt.pm").replace("{n}", m) : t("rt.p0"));
+    x.hidden = left < 1; x.innerHTML = left === 1 ? t("rt.x1") : t("rt.x").replace("{n}", left); go.href = L() ? "/start?lang=zh" : "/start"; };
+  // the paper: the first line printed is the one nearest the floor
+  const paper = () => {
+    const row = (...a) => put("p", "", ...a.map(s => put("span", "", s))), sum = (a, b) => put("p", "t", put("b", "", a), put("b", "", b)), day = i => { const d = new Date(Date.now() + (i + 1) * 864e5).toLocaleDateString(L() ? "zh-CN" : "en-US", {weekday: "short", month: "short", day: "numeric"}); return document.documentElement.lang === "zh-Hant" ? d.replace("\u5468", "\u9031") : d; /* one browser's zh-TW puts a space before the day of the week and another's doesn't */ }, one = t("rt.r3").replace("{v}", usd(month / 30));
+    const top = wait ? [sum(t("rt.r5"), usd(cost())), sum(t("rt.r6"), "$0"), put("p", "", t("rt.r7"))] : [sum(t("rt.r5"), "$0"), sum(t("rt.r8"), "0"), put("p", "", t("rt.r9"))], rows = []; for (let i = wait - 1; i >= 0; i--) rows.push(row(day(i), one, t("rt.r4")));
+    roll.replaceChildren(put("i", "gap"), ...top, put("i", "gap"), ...rows, ...(rows.length ? [put("i", "gap")] : []), put("p", "", t("rt.r2")), put("p", "t", put("b", "", t("rt.r1"))), put("i", "gap")); H = roll.offsetHeight; W = roll.parentElement.clientHeight; pile.replaceChildren();
+  };
+  const draw = () => { const out = p >= 1 ? H : Math.min(H, (Math.floor(ease(p) * H / LH) + Math.min(1, ease(p) * H / LH % 1 * 1.6)) * LH), k = Math.min(15, Math.ceil((out - W) / LEAF)); roll.style.transform = `translateY(${(out - H).toFixed(1)}px)`; P.style.setProperty("--out", `${Math.max(0, Math.min(out, W) - 7 + Math.max(0, k) * 5).toFixed(0)}px`); while (pile.children.length < k) pile.append(put("i")); show(cost() * ease(p) + live()); };
+  const beat = now => { raf = 0; if (off || !near || document.hidden) return; if (p < 1) { p = t0 ? Math.min(1, (now - t0) / long()) : 0; draw(); } else if (now - last > 70) { last = now; show(cost() + live()); } if (!t0) t0 = now; raf = requestAnimationFrame(beat); };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(beat); };
+  const print = () => { ran = true; say(); if (calm.matches) { p = 1; paper(); draw(); return; } const old = roll.cloneNode(true); if (p > 0) { old.removeAttribute("id"); old.classList.add("off"); roll.after(old); setTimeout(() => old.remove(), 420); } paper(); p = t0 = 0; draw(); wake(); };
+  rent.addEventListener("input", () => { month = said(); const q = rent.value.length - rent.selectionStart; rent.value = month ? month.toLocaleString("en-US") : ""; const to = Math.max(0, rent.value.length - q); rent.setSelectionRange(to, to); say(); paper(); p = 1; draw(); });
   rent.addEventListener("change", () => track("wait_rent", {rent: Math.round(month / 1000) * 1000}));
-  tick(); say(); new MutationObserver(say).observe(document.documentElement, {attributes: true, attributeFilter: ["lang"]});
-  new IntersectionObserver(es => { near = es[es.length - 1].isIntersecting; if (near) tick(); }).observe(box); setInterval(() => { if (near && !document.hidden) tick(); }, 1000);
+  days.addEventListener("change", () => { wait = picked(); print(); track("wait_when", {days: wait}); });
+  // pressed: the paper is torn off, the number stops, and the page goes where the button says
+  go.addEventListener("click", e => { if (calm.matches || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); off = true; roll.classList.add("off"); setTimeout(() => { location.href = go.href; }, 340); });
+  addEventListener("pageshow", e => { if (e.persisted) { off = false; roll.classList.remove("off"); wake(); } }); document.addEventListener("visibilitychange", () => { if (near) wake(); });
+  say(); paper(); if (calm.matches) { p = 1; draw(); setInterval(() => { if (near && !document.hidden) show(cost() + live()); }, 1000); } else { p = 0; draw(); show(cost() + live()); }
+  new MutationObserver(() => { say(); paper(); if (ran) p = 1; draw(); }).observe(document.documentElement, {attributes: true, attributeFilter: ["lang"]});
+  new IntersectionObserver(es => { const e = es[es.length - 1]; near = e.isIntersecting; if (near && !calm.matches) { if (ran) wake(); else print(); } }, {rootMargin: "0px 0px -42% 0px"}).observe(box);
+  addEventListener("resize", () => { W = roll.parentElement.clientHeight; if (ran) draw(); });
+})();
+/* ============ evening (2026-12-30): from the questions to the foot of the page is one ground. It is day there until the store comes up; then evening falls on all of it at once, the
+   store with it, and its lamps come on (site/someday.js). The founder, of the edge that was there: "way too abrupt" ============ */
+(() => {
+  const S = document.getElementById("someday"), R = document.documentElement; if (!S) return; let on = null, over = 0;
+  const head = () => { R.dataset.eveHead = on ? "night" : "day"; onScroll(); };   // the menu's words turn when the ground under them is half way, as the page's own do
+  const set = () => { const top = S.getBoundingClientRect().top, now = top < innerHeight * (on ? .64 : .54); if (now === on) return; const first = on === null; on = now; R.dataset.eve = on ? "night" : "day"; dispatchEvent(new Event("placetta:eve")); if (first) return head(); R.dataset.eveTurn = ""; clearTimeout(over); over = setTimeout(() => { delete R.dataset.eveTurn; }, 1500); setTimeout(head, 330); };
+  set(); addEventListener("scroll", set, {passive: true}); addEventListener("resize", set); whenLoaded(set);
 })();
 /* land24 (Dec 24): the work itself, on the first screen. A visitor had to type before the page showed them anything, and
    what it showed was a list, which is what we say other software sells. Now one of the agencies' own forms fills itself

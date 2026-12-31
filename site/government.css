@@ -91,17 +91,19 @@ html[lang^="zh"] .gv h2{font-size:clamp(28px,3vw,40px)}
 }
 
 /* statements: Anthropic's testimonials, a small flag and a rule at the left */
-.gv-quotes{display:grid;gap:48px 24px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:640px){.gv-quotes{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1024px){.gv-quotes{grid-template-columns:repeat(4,minmax(0,1fr));gap:64px 24px}}
-.gv-q{display:flex;flex-direction:column;padding:0 8px 0 24px;border-left:1px solid var(--rule)}
-.gv-q img{display:block;width:44px;height:33px;border-radius:2px;box-shadow:0 0 0 1px rgba(20,20,19,.08)}
-.gv-q blockquote{margin-top:24px;font-family:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Newsreader DejaVu","Iowan Old Style",Georgia,serif;font-size:20px;font-weight:400;line-height:28px;color:var(--fg)}
-.gv-q .ctx{margin-top:12px;font-size:14px;line-height:21px;color:var(--fg2)}
-.gv-q figcaption{margin-top:auto;padding-top:24px;font-size:13px;line-height:19px}
-.gv-q figcaption b{display:block;font-weight:500;color:var(--fg)}
-.gv-q figcaption span{display:block;color:var(--fg3)}
-.gv-q figcaption a{display:inline-block;margin-top:8px;color:var(--fg2);text-underline-offset:3px}
+/* what officials said: all of it, set large on the dark, with no boxes (2026-12-30) */
+.gv .gq-sec{background:#0C0B0A;color:#FFFFFF}
+.gv .gq-sec h2{color:#FFFFFF}.gv .gq-sec h2 .m{color:rgba(255,255,255,.6)}.gq-sec .gv-sub{color:rgba(255,255,255,.74)}
+.gq img{display:block;width:44px;height:33px;border-radius:5px}
+.gv .gq blockquote{margin-top:18px;font:400 26px/1.26 "Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Newsreader DejaVu","Iowan Old Style",Georgia,serif;letter-spacing:-.012em;color:#FFFFFF;text-wrap:pretty}
+.gq figcaption{margin-top:16px;font-size:15px;line-height:22px;color:rgba(255,255,255,.74)}.gq figcaption b{display:block;font-weight:600;color:#FFFFFF}.gq figcaption span{display:block}
+.gv .gq-c{margin-top:8px;font-size:14px;line-height:21px;color:rgba(255,255,255,.66)}.gv .gq-c a{color:#FFFFFF;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;white-space:nowrap}.gq-c a:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+.gv .gq-1 img{width:64px;height:48px}.gv .gq-1 blockquote{max-width:11.6em;margin-top:24px;font-weight:300;font-size:clamp(42px,6.6vw,92px);line-height:1.02;letter-spacing:-.03em;text-wrap:balance}.gv .gq-1 figcaption{margin-top:24px;font-size:17px;line-height:25px}
+.gq-all{margin-top:clamp(56px,7vw,96px)}
+@media (min-width:640px){.gq-all{columns:2;column-gap:48px}.gq-all .gq{break-inside:avoid;padding-bottom:56px}}
+@media (min-width:1024px){.gq-all{columns:3;column-gap:56px}}
+@media (max-width:639px){.gq-all{display:flex;gap:28px;margin-inline:-16px;padding:4px 16px 8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}.gq-all::-webkit-scrollbar{display:none}.gq-all .gq{flex:0 0 78vw;scroll-snap-align:start}}
+.gq-all:focus-visible{outline:2px solid #FFFFFF;outline-offset:8px}
 /* each card shares its row's four lines (flag, words, context, speaker), so every name in a row starts on one line */
 @supports (grid-template-rows:subgrid){.gv-q{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start}.gv-q figcaption{margin-top:0;align-self:start}}
 
@@ -196,7 +198,7 @@ html[lang^="zh"] .gv h2{font-size:clamp(28px,3vw,40px)}
 /* FAQ */
 .gv-faq-g+.gv-faq-g{margin-top:40px}
 .gv .gv-faq-g h3{font-size:14px;font-weight:500;line-height:20px;color:var(--fg3);margin-bottom:8px}
-.gv-faq-g details{border-bottom:1px solid var(--rule)}
+.gv-faq-g details{border:0}
 .gv-faq-g summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;font-size:18px;font-weight:500;line-height:26px;color:var(--fg);cursor:pointer;list-style:none}
 .gv-faq-g summary::-webkit-details-marker{display:none}
 .gv-faq-g summary::after{content:"+";flex:none;width:20px;text-align:center;font-size:22px;font-weight:300;line-height:26px;color:var(--fg3)}
@@ -255,12 +257,6 @@ html[lang^="zh"] .gv .gv-an h2{font-size:clamp(22px,2.1vw,27px);line-height:1.4;
 .gv-an>p:not(.gv-when){margin-top:14px;max-width:25em;font-size:15px;line-height:24px;color:var(--fg2)}
 
 /* why Placetta: the guarantee in figures on the page itself, the four reasons under it */
-.gv-why{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:center}
-@media (min-width:1024px){.gv-why{grid-template-columns:auto minmax(0,1fr);gap:72px}}
-.gv-big b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(56px,8.6vw,124px);line-height:.92;letter-spacing:-.04em;color:var(--fg);font-variant-numeric:lining-nums;white-space:nowrap}
-html[lang^="zh"] .gv-big b{font-family:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Newsreader DejaVu","Noto Sans SC","PingFang SC",Georgia,serif;font-size:clamp(48px,7.4vw,104px);letter-spacing:-.02em;line-height:1.05}
-.gv-big span{display:block;margin-top:16px;font-size:15px;line-height:22px;font-weight:500;color:var(--fg2)}
-.gv-why-p{max-width:31em;font-size:17px;line-height:27px;color:var(--fg2)}
 .gv-reasons{margin-top:64px;display:grid;grid-template-columns:minmax(0,1fr);gap:32px 32px}
 @media (min-width:640px){.gv-reasons{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1024px){.gv-reasons{margin-top:88px;grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -308,10 +304,17 @@ html[lang^="zh"] .gv-big b{font-family:"Newsreader","Newsreader Georgia","Newsre
 .gv-trio .gv-od{max-width:94%}
 .gv-trio h3{margin-top:22px;font-size:19px;line-height:26px}
 .gv-trio li>p{margin-top:8px;max-width:26em;font-size:15px;line-height:23px;color:var(--fg2)}
-.gv-why-more{margin-top:40px}
 
 
 /* ways to buy: the price leads each option */
 .gv-buy .gv-st p.gv-price{margin:0 0 6px;font:500 clamp(32px,3.4vw,44px)/1.1 var(--serif,Georgia,serif);font-variant-numeric:tabular-nums;color:var(--fg,#141413)}
 .gv-buy+.gv-ctas{margin-top:40px}
 .gv-sec .gv-w+.gv-buyw{margin-top:112px}
+/* paying for the result (2026-12-30): the pilot's two halves and what stands behind them, as three numbers */
+.gv-pay{margin-top:clamp(64px,8vw,112px)}
+.gv .gv-pay h3{font:400 clamp(30px,3.4vw,44px)/1.12 var(--serif);letter-spacing:-.02em}.gv .gv-pay h3 .m{display:block;color:var(--fgh)}html[lang^="zh"] .gv .gv-pay h3{font-weight:500;font-size:clamp(28px,3vw,40px);line-height:1.28;letter-spacing:0}
+.gv .gv-pay ol{display:grid;gap:32px 40px;margin-top:clamp(28px,4vw,48px)}.gv-pay b{display:block;font:300 clamp(48px,5vw,68px)/1.05 "Newsreader","Newsreader Georgia",Georgia,"PingFang SC","Noto Sans SC",serif;letter-spacing:-.03em;color:var(--fg);font-variant-numeric:lining-nums;white-space:nowrap}
+.gv-pay li span{display:block;max-width:19em;margin-top:10px;font-size:17px;line-height:26px;color:var(--fg)}
+.gv .gv-pay>p{max-width:44em;margin-top:clamp(24px,3vw,36px);font-size:15px;line-height:24px;color:var(--fg2)}
+@media (min-width:900px){.gv .gv-pay ol{grid-template-columns:repeat(3,auto);justify-content:space-between}}
+.pg-all{margin-top:20px;font-size:15px;line-height:24px;color:var(--fg2)}
