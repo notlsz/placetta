@@ -17829,6 +17829,9 @@ failed here as it did on GitHub before the fix, and passes with it.
 Rule: a page that reads the visitor's clock is checked on a clock the check names, never on the machine's. GitHub's browser
 and GitHub's fonts were already borrowed for the walk (2026-12-12, 2026-12-26); its clock is the third thing a machine has of
 its own. And words written twice for one thing (a line and its label) carry the same marks in both places.
+And the language is the fourth: on UTC the stage falls back on the browser's language, then on China for a Chinese page. GitHub's browser, and this machine's with GitHub's
+fonts, says "en-US@posix", no place's, so UTC opened Dali; a browser that says en-US opens the American shop on the same clock and the check reads nothing. The check now opens its
+pages on a clock in China with its language named, where the Chinese shop is shown whatever the machine says.
 
 ## 2026-12-30: a check read where the stage was on its way down, one run in three (it held the fix above for an hour)
 What was wrong: `test:someday`, "pressed with its top under the header, the stage comes down to show its count", failed with
@@ -17837,6 +17840,10 @@ Why: the stage comes down smoothly. The check waited until its top had passed 50
 Fix: two sessions met it the same morning. This one had the check wait until the top stood still for twelve frames (five runs,
 five passes); b9b3c56 reached main first and has it wait until the top is where the check wants it, and that one stands.
 Rule: a check of where something ends up waits for it to stop. "Past a line" is a moment on the way, not the end.
+And (a third session, the same morning): sampled every 80 ms in CI's browser the stage read -90, -82, 57, 60, 60; it rests at 60, its scroll margin. A property now reads
+every script for a wait that lets go when an edge passes a number and the check reads on (`npm run test:lessons`, "a browser check reads a place at rest"), and finds the line as it was.
+`test:snow` did the like once with every suite of CI running beside it on one machine ("back on it, it goes on", after a 300 ms sleep) and passed alone: it waits for the answer now, up
+to 8 seconds, and asks what it asked. A sleep is a guess at how busy the machine is.
 
 ## 2026-12-29: the sentinel called a missing file a failing test (issue #306, a false alarm; found by the fixing task)
 
@@ -17851,6 +17858,11 @@ its own finding without running the suite. `npm run test:sentinel` holds it.
 
 **The rule.** A rule about what runs before a check covers every place a check is started from: a workflow line, and a script that runs suites by name. A watcher's finding says what it
 saw; a file that isn't there is not a test that failed.
+
+**And behind the missing file stood a second stop** (2026-12-30, another run of the fixing task). The suite's three time zones take 21 minutes on GitHub's machine (CI, run 52658825287),
+the hunt gives a suite 15 and its job has 25: built or not, test:lessons could not have passed there, and #306 would have come back as a timeout. The hunt runs it in one zone
+(`LESSONS_TZ=UTC`; on a tree with nothing built here: built in 64 s, the suite in 5 minutes); CI and the nightly walk run all three. A watcher that runs a suite is tried on a machine as
+bare as its own, for as long as it is given: a finding that cannot clear is not a finding.
 
 ## 2026-12-30: a state lowered every filing fee, and one row of six said so (found by the re-read, fixed before anyone was quoted the old fee twice)
 
@@ -17867,3 +17879,107 @@ before the pages that explain them catch up, so "found today" was true of five r
 
 **The rule.** A fee is quoted from the office's schedule of fees or from the form that is filed, before any page that explains them. One sentence gone at an office is a question about
 all of that office's rows, the same day.
+## 2026-12-30: a rule about an app's records was written for one app (found reading the code, never seen live)
+
+**What happened.** Toast's archived copy of a restaurant, beside the restaurant Toast still runs at the same street, was made to say nothing (item 116). Square's INACTIVE,
+Shopify's deactivated and Google's closed-for-good records went on being read one by one, so a location made again in Square, or Google's old duplicate listing, would put
+Still open and Remove it on a store that is open, and hold its renewals, staff clocks and inspections until the owner answered.
+
+**The rule.** What one app's records mean is decided once, for every app that has such records (`settleClosed` in supabase/functions/integrations/places.ts), and its test
+reads each app. A rule added for one app names, in the same change, the apps it doesn't reach and why.
+## 2026-12-30: a voice made to a description was wrong three times (the phone's lines, asked for again by the founder)
+
+**What happened.** "Make voice 100,000x better", the third time in four days. Each time a voice had been described to a model in words ("lively, smart, twenty"), measured, believed and put live.
+
+**Why.** A voice made from words is what those words mean on average: right by every measure, and nobody in particular. And what she was given to say had been written, not said: "May I have your name, badge number and the report number, please?" is a form talking.
+
+**The fix.** A voice chosen from a catalog instead of described, quicker, with the top of her sound put back where the model had lost it (`scripts/voice/README.md`). Every line first rewritten as somebody at a register says it: "Hi, welcome in! Can I see your ID, please?" And three voices went to the founder to listen to, forty-seven seconds of them, before one was live.
+
+**Rules.**
+- What nobody here can hear is played to somebody who can before it is live: two or three to choose from, under a minute.
+- The words come before the voice. Read a line aloud as the person who has to say it, then record it.
+- The same complaint for the third time is about the way a thing is made, not about its last number.
+
+## 2026-12-30: two ways to one picture, and only one of them finished it (caught before it was live, by the test of the first screen)
+
+**What happened.** Five thousand small sheets turn over into one photograph. Turning, they ended whole; at once, as they do for a visitor who asked for less motion, thin lines of paper were left between them.
+
+**Why.** Each sheet clears a place a point wider than itself before it is painted. Painted from the middle outwards, a later one clears the edge of one that is done. The way that moves ended with everything painted once more in reading order; the way that doesn't had been written beside it and ended without.
+
+**The rule.** When a thing can come about in two ways (moving and still, a graphics card and none, dragged and typed), both end in the same last step, and the test looks at the end of each.
+
+## 2026-12-30: the new first page was looked at in one state, and broken in four others (caught before it was live, by looking again)
+
+**What happened.** A hundred checks passed. Then a walk through the page as other people have it found: the first shop, whose lights come on as its form falls, stayed dark for
+whoever has asked their phone for less motion; a white band lay between the stage and the street on every screen from 1024 up; the Chinese headline moved 20 seconds in on
+a slow phone, when the slice with its two quotation marks came; and the FDA's door, counting its days, pushed the two doors beside it.
+
+**Why.** Each rule was right where it was written and lost to an older one nobody had in mind: `.ys-p img{display:block}` over `.ys-d{display:none}`, and `margin-top:72px!important` for
+every section from 1024 up. The checks asked whether a sheet had faded, not whether the shop behind it could be seen; and for lines between dark sections, not for a band of white.
+
+**The rules.**
+- A new page is looked at in every state it has before it is called done: less motion, no graphics card, 390 to 1920, each script, a language of long words, and the day after its date has passed.
+- What somebody is meant to see is read off the screen (how bright the sign is), not off a class name.
+- What counts, or changes its name, stands where its size moves nothing: the doors beside the middle one lean on it.
+- The headline's own font holds everything the headline draws, its quotation marks with it.
+
+## 2026-12-30: the new first screen was given 9.5, and 8.5 beside the one it was to replace (caught before it was live, by the founder's question)
+
+**What happened.** The home page's first screen was replaced and scored 9.5 out of 10. The push had begun when the founder asked: "is old hero better or new? Score unbias". The two, side by side for the
+first time, scored 7.9 and 8.5: the new one was ahead where it had been worked on and behind on three things the old one did well (one calm picture, whom it is for, the brands in view). He kept the old one, had the new one moved under it, and
+asked for the old one to be made better. It took what was good in the new one (the paper, the person waiting, the call) and kept everything he liked.
+
+**Why.** A score given to one thing alone measures how much work went into it. And what somebody already likes was treated as what had to go.
+
+**The rules.**
+- What replaces something is scored beside it, picture against picture at the same sizes, part by part, before it is called better. Where the old one wins a part, the new one keeps that part.
+- "Make it better" is first a question to the thing that is there: what is it missing? Replacing it is the second question.
+- Say which parts are taste and which are measured, and that no visitor has compared them until some have.
+
+## 2026-12-30: a photograph's grain ended in a line nobody had seen (live since the 26th, found by looking at five times the contrast)
+
+**What happened.** The first screen's picture falls into the night at its edges. The film grain laid over it didn't: it stopped at the picture's left side and foot, a faint straight edge on a bright screen, on a page that is to have no line across it.
+
+**The rule.** What lies over a picture ends where the picture ends, and as softly. A dark page is looked at with its contrast turned up five times before it is called clean: the eye of whoever has a better screen will find it.
+
+## 2026-12-30: a stage that could be scrolled, and wasn't meant to be (found by a check that failed one run in two)
+
+**What happened.** On a phone, everything on the stage of "Someday" stood 78 points higher than the stage for the rest of the visit: the sound's button over its edge, the last buttons over the shop. A check said so in one run and not in the next.
+
+**Why.** The stage hid what ran past it with `overflow:hidden`. Such a box has no scroll bar and can still be scrolled, by any browser that brings a button into view: a tap by a screen reader, the Tab key, a phone's keyboard. Whether it did came down to where the page stood when "Yes" was pressed.
+
+**The rules.**
+- A box that is a picture, a stage or a wall is `overflow:clip` (with `hidden` before it for old browsers): nothing on it can slide.
+- A check that fails one run in two is read before it is run again. The first guess here was that the page was still moving; it was at rest.
+
+## 2026-12-30: the bench said the new page was faster, and it was slower (caught before it was live, by timing the live page on the same bench)
+
+**What happened.** The first screen's new picture was timed on a slow line of our own making and came out ahead of the live page. The bench was wrong in two ways. It didn't say how long a file is, and a browser that isn't told
+judges a picture by the first piece it holds: under a twentieth of a bit a point, it is taken for empty and never counted. And it gave every file an equal share of the line, where the host sends what the browser calls urgent first.
+Put right, and with the live page beside it, the new page was half a second behind.
+
+**What that showed.** On a laptop, on the live page as well, 270 KB of type was as urgent as the picture and went before it: the picture came at 2.2 seconds and could have come at 0.8. The lit name on the sign, the point of the
+whole screen, was asked for last. And a phone was sent the whole frame of a picture whose sides it never shows.
+
+**The rules.**
+- A bench answers as the host does (the length of each file, the order asked for) or its numbers are about the bench. Before a number is believed, the live page is timed on it too, in the same hour.
+- What is seen first is asked for first: the picture, then the name on the sign, then the type. Type is preloaded at low urgency behind them; it was an eighth of a second later for it.
+- A phone is sent the part of a picture it shows.
+- Of two pictures one size, one behind the other, the browser may wait for the one behind. The hidden one covers a hair less.
+## 2026-12-31: an office saved its fee schedule again, one dot shorter, and two fees were called gone (found by the re-read, fixed before a row abstained)
+
+**What happened.** The day after Missouri's six rows were moved to the Secretary of State's schedule of fees, the re-read called two of them gone: incorporation ("$30,000 or
+less ... $53.00") and the limited partnership's certificate ("... $100.00"). Both fees were on the schedule as quoted. The file had been saved again overnight (the page's hash
+changed) and the row of dots between each filing's name and its fee was one dot shorter: 80 where the row quoted 81, 139 where it quoted 140. The third row read on that file,
+which has no dots in it, was found.
+
+**The cause.** A schedule's leader dots were matched one for one. They are layout, set by the width of a column, and 22 rows quote them (Missouri, Michigan, Wyoming, Kansas):
+any of them would be called gone the day its office set the page again, or the day a different reader of PDFs counted the dots another way. The reader already took a line
+break, a space before a full stop and a curled quote as the same sentence.
+
+**The guard.** `norm` (scripts/eval/proof-read.py) reads four dots or more, with the space after them, as four, in the quote and on the page alike. An ellipsis of three is
+left as written, and the name before the dots and the fee after them are still matched to the letter and the cent. A property holds each: fewer dots, spaced dots and a line
+break are found; another fee, another name, no dots and three dots are not.
+
+**The rule.** What a page's layout puts between two facts is not part of the sentence. Before a sentence is called gone, see what differs: when it is only spacing, dots
+or a break, the reader is what is wrong.

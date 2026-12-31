@@ -554,6 +554,30 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
       || `got ${JSON.stringify(got)} ${py.stderr.slice(0, 200)}`);
 }
 
+// 2026-12-31: Missouri's Secretary of State saved its fee schedule again with one dot fewer between two filings' names and
+// their fees (80 where the row quoted 81, 139 where 140), every fee as it was, and the re-read called both rows gone. A
+// row of leader dots is layout, as a line break is: any four or more read alike, with or without a space after them. A
+// changed fee, a changed name and an ellipsis of three still read as what they are.
+{
+  const d = (n: number) => ".".repeat(n);
+  const cases: [string, string, boolean][] = [
+    [`$30,000 or less${d(81)}$53.00`, `Fees: $30,000 or less${d(80)}$53.00 120,001 to 130,000${d(60)}$103.00`, true],
+    [`Certificate of Limited Partnership (domestic/foreign)${d(140)} $100.00`, `Certificate of Limited Partnership (domestic/foreign)${d(139)} $100.00 Amendment${d(50)} $20.00`, true],
+    [`Certificate of Limited Partnership (domestic/foreign)${d(140)} $100.00`, `Certificate of Limited Partnership (domestic/foreign)${d(12)}\n$100.00`, true],
+    [`Expedited Filing Service - Same Business Day${d(46)}$1,400.00`, `Expedited Filing Service - Same Business Day ${". ".repeat(30)}$1,400.00`, true],
+    [`$30,000 or less${d(81)}$53.00`, `$30,000 or less${d(81)}$58.00`, false],
+    [`$30,000 or less${d(81)}$53.00`, `$30,000 or less $53.00`, false],
+    [`$30,000 or less${d(81)}$53.00`, `$30,000 or less... $53.00`, false],
+    [`$30,000 or less${d(81)}$53.00`, `$40,000 or less${d(81)}$53.00`, false],
+    ["wait... then file", "You may wait.... then file", false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([m.norm(q) in m.norm(t) for q,t in json.load(sys.stdin)]))"],
+    { input: JSON.stringify(cases.map(c => [c[0], c[1]])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a row of leader dots between a filing and its fee is found however many dots the page has today, and a changed fee or name is not", cases.map((c, i) => [c[0], c[1], c[2], got[i]] as const), ([q, t, want, is]) =>
+    is === want || `${q.slice(0, 24)} in ${t.slice(0, 40)}: found is ${is}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`);
+}
+
 // 2026-12-12: Spain's Seguridad Social answered its employer registration page in English, where it had answered in
 // Spanish that afternoon, and the Spanish sentence the row quotes was called gone by the re-read, then reported as a
 // changed rule by the nightly sweep. Its cache keeps one language per address, whoever asks. A real page without the
@@ -6281,6 +6305,18 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   forEvery("fresh checkout: every workflow job that runs a check reading a built guides file builds the guides before it (ci.yml, flows-nightly.yml)",
     runs.some(r => r[0] === "flows-nightly.yml") && runs.some(r => r[0] === "ci.yml") ? runs : [["", "", "", "the checks that read site/guides/ weren't found in ci.yml and flows-nightly.yml", false] as [string, string, string, string, boolean]],
     ([f, job, n, r, built]) => built || `${f}, ${job} npm run ${n}: ${r} reads site/guides/ and nothing built it first (npm run beam && npm run site:check && npm run guides:build)`);
+}
+
+/* 2026-12-30: CI went red on f54d374a0 with "57 under 68". A press scrolls the stage down smoothly to 60; the check waited
+   until its top had passed 50 and read it at once, on the way. A wait that lets go when a place is passed reads a moving
+   thing: a browser check waits for the thing to stand still (or for the bound it asserts), then reads it. */
+{
+  const passed = /waitForFunction\(\(\) => [^;{]*getBoundingClientRect\(\)\.(?:top|bottom|left|right|x|y) [<>]=? -?\d+\s*[,)]/;
+  const walks = readdirSync("scripts").filter(f => /\.(?:mjs|ts)$/.test(f) && f !== "lessons-properties.ts").map(f => `scripts/${f}`);
+  const was = 'await p.click("[data-sd-go]"); await p.waitForFunction(() => document.querySelector(".smd-stage").getBoundingClientRect().top > 50, null, { timeout: 12000 })';
+  forEvery("a browser check reads a place at rest: no wait lets go when an edge passes a number (every script; the line as it was is found)",
+    [...walks.map(f => [f, readFileSync(f, "utf8")] as [string, string]), ["the line as it was", was] as [string, string]],
+    ([f, src]) => { const hit = src.split("\n").findIndex(l => passed.test(l)); return f === "the line as it was" ? hit === 0 || "the old line is no longer found by this reading" : hit < 0 || `${f}:${hit + 1} waits for an edge to pass a number, then reads on: wait for it to stand still`; });
 }
 
 /* 2026-12-24: the website handed over "San Jose", the app reads "San Jose, CA", and everyone who asked for a plan in 53 US
