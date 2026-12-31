@@ -18188,3 +18188,11 @@ small print ran to 4 px of the glass, with 28 on its other side. The page had pa
 
 **Rule.** A page is looked at three ways: as it opens, in use, and at its very end. Whatever is fixed to the window is checked against what comes to rest beneath it there. The language button has a place of its own in the page's foot
 (`data-locale-picker`), so nothing hangs it wherever there's room.
+
+## 2026-12-31: a button 44 px tall measured 43.99998 while its window slid in (`test:yes`, which stopped a push after 98 of 99 suites)
+
+**What happened.** The check that a thumb can press everything in the call window measured it the moment it opened. The window slides up for a third of a second, and a box that is moved by a fraction of a pixel has edges whose difference is a hair
+under its own height. About one run in three said "too small" of a button that is exactly big enough, on main as on our branch.
+
+**Rule.** What moves is measured when it has stopped (`getAnimations()` is empty) or by its size in the layout (`offsetHeight`), which moving doesn't change. A check that fails now and then is mended the first time it does: every push runs all of
+them, so a check that is wrong one time in three stops one push in three.
