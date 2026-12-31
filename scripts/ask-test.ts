@@ -22,9 +22,9 @@ const shown = (a: Asked) => [...a.rows.map(x => `${x.sure ? "●" : "○"} ${x.n
 
 type Line = [line: string, act: string, must?: string[], never?: string[]];
 const FORMS_IT = ["Articles of Organization", "LLC formation", "Certificate of Formation (Texas LLC)"];
-/** Lines the engine had never seen when they were first put to it (five sets, 379 in all, 2026-12-30), kept where it was wrong, thin or silent.
- *  The last two sets are the honest score of the day, as they stood before anything was fixed for them: 45 of 65 right, 8 handed to a person,
- *  12 thin or wrong; then 45 of 62, 4 and 13. The next set to write is one nobody here has read. */
+/** Lines the engine had never seen when they were first put to it (six sets, 439 in all, 2026-12-30), kept where it was wrong, thin or silent.
+ *  The last three sets are the honest score of the day, as they stood before anything was fixed for them: 45 of 65 right, 8 handed to a
+ *  person, 12 thin or wrong; then 45 of 62, 4 and 13; then, of 60 meant to be odd, 30, 11 and 19. The next set to write is one nobody here has read. */
 const HELD_OUT: Line[] = [
   // wrong with a straight face
   ["visit North Korea", "embargo", ["○ Special validation of a U.S. passport"], ["South Korea"]], ["build a house in Aspen", "house", ["○ Building permit for a house | City of Aspen"], ["Branch House", "Wholesale"]], ["mine bitcoin in Texas", "datacenter", ["○ Agreement to connect to the grid"], ["money transmitter"]],
@@ -55,6 +55,14 @@ const HELD_OUT: Line[] = [
   ["Sell medical devices in Germany", "device", ["○ CE marking"], ["Medical device approval"]], ["Adopt a baby from Colombia", "child", ["○ Finding that you may adopt from abroad", "○ The country's own approval"]], ["Open a dental clinic in Austin", "business", ["○ Each dentist's license | Texas' dental board", "○ Registration of the X-ray machine"], ["Each clinician's own"]],
   ["Start a hedge fund in Connecticut", "fund", ["● Investment adviser registration"], ["sales and use tax"]], ["Make an AI doctor app", "business", ["○ Clearance as a medical device"]], ["Do lip filler injections in Miami", "medspa", ["○ License of whoever treats", "● LLC formation"]], ["Take my kid to Mexico without his dad", "kidtrip", ["○ Signed, notarized letter from the other parent"]],
   ["Register a domain name", "free", ["FREE"]], ["Start a crypto exchange", "crypto", ["● Money services business registration", "○ Money transmitter license, state by state", "NEEDS place"]],
+  // the sixth, meant to be odd
+  ["Sell my startup to Google", "merge", ["○ Premerger notification"], ["Employer Identification"]], ["Take my RV to Baja", "carout", ["○ Temporary import of the vehicle"]], ["Put a hot dog cart in Central Park", "business", ["○ Concession, to sell inside the park", "● Mobile food vending unit permit"]], ["Rent out e-scooters in Miami", "rentout", ["○ Shared vehicle permit"], ["Short-term rental", "Lodging"]],
+  ["Open a psychedelic therapy clinic in Oregon", "business", ["Oregon Health Authority"]], ["Start a lab-grown meat company", "cultivated", ["○ Consultation on the cells", "Food Safety and Inspection Service"]], ["Turn my garage into an office in Los Angeles", "home", ["○ Building permit for the conversion | City of Los Angeles"], ["LLC"]], ["Open a fertility clinic in New York", "business", ["○ Registration as a tissue establishment"]],
+  ["Sell eggs from my farm in Iowa", "business", ["○ Egg license"]], ["Put an ATM in my store in Chicago", "atm", ["○ Registration of whoever runs the machine"], ["LLC"]], ["Open a surf school in San Diego", "business", ["○ Permit to teach or rent on the beach"], ["education department"]], ["Get a liquor license in Texas", "alcohol", ["○ Liquor license | Texas' alcohol control agency"]],
+  ["Convert an office building to apartments in San Francisco", "home", ["○ Planning approval for the new use"], ["LLC", "Statement of Information"]], ["Launch a Kickstarter", "free", ["FREE"]], ["Fly my private jet to Cuba", "cuba", ["Office of Foreign Assets Control", "Bureau of Industry and Security"]], ["Be a DJ in Ibiza", "trip", ["● Residence and employment work visa"]],
+  ["Sell tamales from my car in Houston", "fromcar", ["● Certified food manager"]], ["Bring a team of 5 to Tokyo for a month", "trip", ["FREE"]], ["Grow marijuana at home in Michigan", "homegrow", ["○ The limit on plants at home"], ["LLC"]], ["Become an EMT in Colorado", "become", ["○ License to work as an EMT"]], ["Ship wine to customers in other states", "direct", ["○ Direct shipper's license, in each state"]],
+  ["Start a podcast studio in Austin", "business", ["● Certificate of Formation (Texas LLC)"], ["no license to ask for"]], ["Run a robot delivery service in Pittsburgh", "business", ["○ Authorization for robots on the sidewalk"]], ["Release genetically modified mosquitoes", "gmo", ["Environmental Protection Agency"]], ["Open a hotel on Mars", "rocket", ["● Launch and reentry vehicle operator license"], ["Employer Identification"]],
+  ["Build a tunnel under Las Vegas", "infra", ["○ Right-of-way or franchise agreement"]], ["Sell my art online", "ownwork", ["○ Sales tax account"]], ["在洛杉矶在家卖蛋糕", "homefood", ["● Seller's permit"], ["Building permit"]],
   // somebody's own life, when it isn't understood, goes to a person
   ["watch my neighbor's store", "none", [], ["LLC"]], ["fix my car in the garage", "none", [], ["LLC"]],
 ];

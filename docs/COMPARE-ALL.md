@@ -1856,11 +1856,12 @@ the app's agent, and read 21 as nothing. Of the 43 that are about the person typ
 
 **What it is now** (`/ask`; `src/ask`, `src/site/ask.ts`). One question, one line, one answer, one thing to press, and the Earth. The line is answered as it's typed, on the visitor's own machine: how many permissions, each with the
 agency's own sentence, its page and the day it was read; or "No.", "You don't need one.", "Where?", "One of these 5."; or, when it can't be read, that a person will. Each permission stands as a light where it is given, one
-beam each. Nothing typed is sent anywhere until they ask for something to be done. The lines written down so far (`scripts/ask-test.ts`, now 236) are answered as the pages say, in 3 ms each once the lists are there.
+beam each. Nothing typed is sent anywhere until they ask for something to be done. The lines written down so far (`scripts/ask-test.ts`, now 264) are answered as the pages say, in 3 ms each once the lists are there.
 
-**How it does on a line nobody has written down.** That is the only score that counts, so each time a set of new lines was put to it before anything was fixed for them: 43 of 69 right, about 90 of 101, 61 of 82, 45 of 65, and
-last 45 of 62, with 4 handed to a person and 13 thin or wrong. About seven in ten. Every miss was fixed and kept as a test, and the next set still found its own: people ask for more kinds of thing than a list of kinds holds.
-What it doesn't understand it says, and a person answers; what it gets wrong with a straight face (5 of those 62) is the number to bring down.
+**How it does on a line nobody has written down.** That is the only score that counts, so each time a set of new lines was put to it before anything was fixed for them: 43 of 69 right, about 90 of 101, 61 of 82, 45 of 65,
+45 of 62 (4 handed to a person, 13 thin or wrong), and last, of 60 meant to be odd (a tunnel under Las Vegas, a hotel on Mars), 30, with 11 handed to a person and 19 thin or wrong. So: about seven in ten of what people ordinarily ask, half
+of what they'd ask to try it. Every miss was fixed and kept as a test, and the next set still found its own: people ask for more kinds of thing than a list of kinds holds. What it doesn't understand it says, and a person answers; what it
+gets wrong with a straight face is the number to bring down.
 
 | What was looked at | Copied, or not |
 | --- | --- |
@@ -1873,7 +1874,7 @@ What it doesn't understand it says, and a person answers; what it gets wrong wit
 | Part | /plan | /ask | What holds it back |
 | --- | --- | --- | --- |
 | Understood in two seconds | 8.8 | 9.5 | |
-| Works for whoever opens it | 4.0 | 8.6 | Seven new lines in ten are right the first time. One outside what it knows is handed to a person; abroad, a short list says it is only what we know so far |
+| Works for whoever opens it | 4.0 | 8.4 | Seven ordinary new lines in ten are right the first time, and half the odd ones. One outside what it knows is handed to a person; abroad, a short list says it is only what we know so far |
 | Beauty, and unlike anybody's | 8.2 | 9.7 | |
 | Right, and shown to be | 9.3 | 9.4 | The office that decides is named without a fee where we hold no page of theirs: about one row in seven of the test's lines |
 | It gets done | 9.0 | 8.6 | Forms fill themselves for 93 filings, all American and nearly all a shop's. A passport, a visa or a marriage licence is a request to the team, answered by a person |

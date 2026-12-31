@@ -18088,7 +18088,7 @@ nothing, before it is made visible. A page that moves is checked on a clock that
 ## 2026-12-30: every line in the suite was right, and three new ones in ten were not (/ask)
 
 **What happened.** The engine passed all 127 lines it was tested on, and that was the number about to be told. Lines nobody had written down, asked before anything was fixed for them, were right 43 times in 69, then about 90 in 101,
-61 in 82, 45 in 65 and 45 in 62. "Open a pet hotel" got a dog license, "register my kid for school" formed a company, "visit North Korea" was answered for South Korea.
+61 in 82, 45 in 65, 45 in 62, and 30 in 60 that were meant to be odd. "Open a pet hotel" got a dog license, "register my kid for school" formed a company, "visit North Korea" was answered for South Korea.
 
 **Why.** The suite was written by whoever wrote the engine, so it asked what the engine knew. Each fix made the suite longer and the score on it no less perfect.
 
