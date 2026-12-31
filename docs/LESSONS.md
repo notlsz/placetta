@@ -18032,3 +18032,13 @@ And a headline in Chinese put its comma at the start of a line, because the phra
 - What a person types is taken as they mean it: an address without https:// is an address.
 - What comes after the # in a link is somebody else's text. It is read inside a `try`, everywhere.
 - A Chinese headline that is put together by a script says where it may break (a zero-width space after each phrase): `word-break:keep-all` alone breaks wherever it must when a phrase doesn't fit.
+
+## 2026-12-30: on the smallest phone the new first screens ran off the side, and nothing said so (caught before it was live, by checking at 320)
+
+**What happened.** On a phone 320 points wide, `/pricing` drew its slider to 5,000 past the edge and the company's box half off it; `/partners` in Chinese lost the end of its headline. The page didn't scroll sideways and three checks passed.
+
+**Why.** The dark first screen is `overflow:hidden` for the city's sake, so what ran past it was cut in silence. And a grid's single column, with no width said, is as wide as the widest thing in it: here a text box, which has a width of its own nobody sees in the styles.
+
+**The rules.**
+- A one-column grid says `minmax(0,1fr)`, at the first width as at the others.
+- Where a section hides what runs past it, a check asks each word and each control where it is, not whether the page scrolls. 320 is one of the widths, in Chinese too.

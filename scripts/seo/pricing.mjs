@@ -181,7 +181,7 @@ export const priceBody = (l, { logos }) => {
 
 <section class="gv-sec pk-sec"><div class="gv-w">
 <div class="gv-head"><h2>${t.packs.h}</h2></div>
-<div class="pr-four">${t.packs.c.map(([id, n, what, per, say]) => { const k = PACKS.find(x => x.id === id); return `<div class="pk-c"><canvas data-pack="${k.n}" aria-hidden="true"></canvas><h3>${n}</h3><p class="pk-w">${what}</p><p class="pk-p"><b>${big(packUsd(k))}</b><span>${per}</span></p><p>${say}</p><button type="button" class="gv-btn" data-load="${k.n}" data-bill="${k.month ? "m" : "y"}">${t.packs.load}</button></div>`; }).join("")}</div>
+<div class="pr-four" data-hscroll>${t.packs.c.map(([id, n, what, per, say]) => { const k = PACKS.find(x => x.id === id); return `<div class="pk-c"><canvas data-pack="${k.n}" aria-hidden="true"></canvas><h3>${n}</h3><p class="pk-w">${what}</p><p class="pk-p"><b>${big(packUsd(k))}</b><span>${per}</span></p><p>${say}</p><button type="button" class="gv-btn" data-load="${k.n}" data-bill="${k.month ? "m" : "y"}">${t.packs.load}</button></div>`; }).join("")}</div>
 </div></section>
 
 <section class="gv-sec"><div class="gv-w">

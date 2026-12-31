@@ -1,10 +1,10 @@
 /* /pricing (scripts/seo/pricing.mjs, site/price.js, 2026-12-30): a city of lit stores, as many as the visitor says; the proposal it makes; and one price list. */
 .pr-hero{position:relative;overflow:hidden;background:#0C0B0A;color:#fff}
-.pr-in{display:grid;gap:18px;align-content:center;padding-block:32px 44px}
+.pr-in{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-content:center;padding-block:32px 44px}
 .gv .pr-hero h1{color:#fff;font-size:clamp(38px,3.75vw,58px)}.gv .pr-hero h1 .m{display:block;color:rgba(255,255,255,.64)}
 .pr-stage{position:relative;height:min(72vw,320px);margin-inline:-16px}
 .pr-stage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s}.pr-stage canvas.on{opacity:1}
-.pr-set{display:grid;gap:0;min-width:0}
+.pr-set{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0}
 .pr-who{display:flex;align-items:center;gap:14px;font-size:16px;line-height:1.4;color:rgba(255,255,255,.74)}.pr-who span{flex:none}
 .pr-who input{flex:1;min-width:0;max-width:260px;height:48px;padding:0 16px;border:0;border-radius:12px;background:rgba(255,255,255,.13);color:#fff;font:500 17px/1.2 var(--sans);outline:0;transition:background-color .2s}
 .pr-who input::placeholder{color:rgba(255,255,255,.6);opacity:1}.pr-who input:focus{background:rgba(255,255,255,.2);box-shadow:0 0 0 2px #fff}
@@ -25,7 +25,7 @@
 .pr-hero .gv-ctas{margin-top:18px}
 .gv .pr-hero .gv-btn{height:54px;padding:0 26px;border-radius:14px;background:#fff;color:#0F0E0D;font-size:17px;font-weight:600}.gv .pr-hero .gv-btn:hover{background:#E9E7E3}
 .gv .pr-hero .gv-ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}.gv .pr-hero .gv-ghost:hover{background:rgba(255,255,255,.24)}.gv .pr-hero .gv-btn:focus-visible{outline-color:#fff}
-html[lang^="zh"] .pr-n input,html[lang^="zh"] .pr-one b{font-family:"Newsreader","Newsreader Georgia",Georgia,serif}html[lang^="zh"] .pr-hero h1{word-break:keep-all}
+html[lang^="zh"] .pr-n input,html[lang^="zh"] .pr-one b{font-family:"Newsreader","Newsreader Georgia",Georgia,serif}html[lang^="zh"] .pr-hero h1{word-break:keep-all}@media (max-width:399px){html[lang^="zh"] .gv .pr-hero h1{font-size:9.4vw}.pr-who{gap:10px}.pr-who input{padding:0 12px}}
 :is(.pr-one,.pr-p,.pk-p) b small{font:500 .44em/1 var(--sans);letter-spacing:0}
 @media (min-width:960px){
   .pr-in{grid-template-columns:minmax(0,480px);min-height:min(820px,calc(100svh - 64px));padding-block:36px 40px;gap:26px}.gv .pr-hero h1{width:max-content;white-space:nowrap}.gv .pr-one{margin-top:-12px}
