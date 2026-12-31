@@ -227,6 +227,10 @@ jobs:
       # a typed name is in lights on the shop, nothing draws when nothing falls; and "Book a call" saves what was chosen (scripts/yes-test.mjs)
       - name: Behind every form somebody is waiting
         run: npm run test:yes
+      # the parts of the home page a visitor can take hold of, and the two pages for a reader who isn't looking yet: every number they
+      # say is counted, one press does what it says, nothing jumps, a jump lands, and all of it is there without a script (scripts/hold-test.mjs)
+      - name: What can be taken hold of holds
+        run: npm run test:hold
       # the first screen's three doors, the wall of forms and /why: each door says what its page sells, a store keeps
       # exactly its own forms, the FDA's door closes itself after the last order (scripts/doors-test.mjs)
       - name: The first screen sells what it says, and the wall can be checked

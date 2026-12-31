@@ -41,6 +41,7 @@ import { OFF as UNI_OFF, UNI_META, uniBody, uniFaq } from "./universities.mjs";
 import { NP_META, npBody, npFaq } from "./nonprofits.mjs";
 import { doorBody, DOOR_CSS, doorFaq, DOOR_META, DOOR_PATHS, DOOR_PIC } from "./door-page.mjs";
 import { inspectBody, INSPECT_META, INSPECT_PATHS, KITCHEN } from "./inspect-page.mjs";
+import { READERS, readerBody } from "./reader-pages.mjs";
 import { transformSync } from "esbuild";
 
 // what a partner earns on one restaurant (explained at /partners below); the home page says the same figure
@@ -131,7 +132,8 @@ const { T, FAQ, TIERS } = landingData(landingJs);
  *  an old copy of either. */
 const assetV = f => createHash("sha256").update(read(f)).digest("hex").slice(0, 10);
 const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/(src|href)="\/landing\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/(src|href)="\/crew\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/crew.js?v=${assetV(CREW_JS)}"`).replace(/src="\/wall\.js(\?v=[0-9a-f]+)?"/, `src="/wall.js?v=${assetV("site/wall.js")}"`).replace(/src="\/fill\.js(\?v=[0-9a-f]+)?"/, `src="/fill.js?v=${assetV("site/fill.js")}"`).replace(/src="\/company\.js(\?v=[0-9a-f]+)?"/, `src="/company.js?v=${assetV("site/company.js")}"`).replace(/(src|href)="\/someday\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/someday.js?v=${assetV("site/someday.js")}"`).replace(/src="\/does\.js(\?v=[0-9a-f]+)?"/, `src="/does.js?v=${assetV("site/does.js")}"`)
-  .replace(/href="\/yes\.css(\?v=[0-9a-f]+)?"/, `href="/yes.css?v=${assetV("site/yes.css")}"`).replace(/src="\/(yes|yes-more)\.js(\?v=[0-9a-f]+)?"/g, (_, n) => `src="/${n}.js?v=${assetV(`site/${n}.js`)}"`);
+  .replace(/href="\/yes\.css(\?v=[0-9a-f]+)?"/, `href="/yes.css?v=${assetV("site/yes.css")}"`).replace(/src="\/(yes|yes-more)\.js(\?v=[0-9a-f]+)?"/g, (_, n) => `src="/${n}.js?v=${assetV(`site/${n}.js`)}"`)
+  .replace(/(data-touch|src)="\/(touch|cut|fall|pull|weigh|soon|country)\.js(\?v=[0-9a-f]+)?"/g, (_, a, f) => `${a}="/${f}.js?v=${assetV(`site/${f}.js`)}"`).replace(/href="\/touch\.css(\?v=[0-9a-f]+)?"/, `href="/touch.css?v=${assetV("site/touch.css")}"`);
 /** The copy the script sets (data-i18n, aria labels, placeholders), written into html[lo, hi) in one language. */
 function fillCopy(html, lo, hi, get) {
   const ok = k => typeof get(k) === "string";
@@ -304,7 +306,7 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
   }
   page = page.replace('<p class="prps" id="prPs">Billed yearly</p>', '<p class="prps" id="prPs">按年计费</p>');
   // the footer's money links go to the Chinese pages on /zh (the founder, 2026-12-21: 美国开店 / 美国商标注册 / 价格 / L1签证)
-  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"').replace('href="/why"', 'href="/zh/why"').replace(/href="\/permission-ontology"/g, 'href="/zh/permission-ontology"').replace('href="/door"', 'href="/zh/door"').replace('href="/plan?form=', 'href="/zh/plan?form=').replace('href="/inspect"', 'href="/zh/inspect"').replace('href="/someday"', 'href="/zh/someday"')
+  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"').replace('href="/why"', 'href="/zh/why"').replace(/href="\/permission-ontology"/g, 'href="/zh/permission-ontology"').replace('href="/door"', 'href="/zh/door"').replace('href="/plan?form=', 'href="/zh/plan?form=').replace('href="/inspect"', 'href="/zh/inspect"').replace('href="/someday"', 'href="/zh/someday"').replace('href="/stuck"', 'href="/zh/stuck"').replace('href="/empty-shop"', 'href="/zh/empty-shop"')
     .replace(/<a href="\/pricing" data-sec="pricing" data-i18n="foot.pricing">/g, '<a href="/zh/pricing" data-sec="pricing" data-i18n="foot.pricing">');
   const d = dated("/zh", versioned(page));
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
@@ -373,6 +375,9 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
   // the shop's windows, the wall, the senses and the five thousand are the home page's (site/yes.js, site/yes-more.js); this page has none of them
   if (!/<script defer src="\/yes\.js[^>]*><\/script>\n/.test(page) || !/<script defer src="\/yes-more\.js[^>]*><\/script>\n/.test(page)) throw new Error("site/more.html: the home page's /yes.js and /yes-more.js lines are missing");
   page = page.replace(/<script defer src="\/yes(?:-more)?\.js[^>]*><\/script>\n/g, "");
+  // nor the parts you can take hold of (site/touch.js)
+  if (!/<script defer src="\/touch\.js[^>]*><\/script>\n/.test(page)) throw new Error("site/more.html: the home page's /touch.js line is missing");
+  page = page.replace(/<script defer src="\/touch\.js[^>]*><\/script>\n/, "");
   const title = "More about Placetta: case studies, coverage and plans", desc = "Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.";
   const d = dated("/more.html", versioned(page));
   page = block(page, "head", head({ path: "/more.html", title, desc, extra: SERIF_PRELOAD, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");
@@ -1872,9 +1877,25 @@ for (const lang of ["en", "zh", "hant"]) {
     put(`site${at}.html`, block(html.replace(/<title>[^<]*<\/title>/, `<title>${esc(G.title)}</title>`).replace('id="someday" data-sd-page', `id="someday" data-sd-page data-at="${id}"`), "head", card, "</title>"));
   }
 }
+/* ------------------------------------------------------------ two pages for readers the home page isn't written for (scripts/seo/reader-pages.mjs, site/readers.js) */
+for (const [id, P] of Object.entries(READERS)) for (const lang of ["en", "zh", "hant"]) {
+  const path = P.paths[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x) : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang], title = conv(P.title[L]), desc = conv(P.desc[L]), said = conv(P.said[L]);
+  let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
+    + `<main class="gvm">\n<article lang="${htmlLang}" class="gv">\n${readerBody(id, lang, conv)}\n</article>\n` + shellFoot;
+  html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
+    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")}catch(e){}</script>\n</head>`)
+    .replace("</body>", `<script>(function(){var to=${JSON.stringify(P.paths)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=to[k]}},true)})})()</script>\n</body>`)
+    .replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
+  const d = dated(path, html);
+  // the empty shop's words on the picture a chat shows are the same in both Chinese scripts, and so is the picture
+  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", image: ORIGIN + `/media/og-${id === "stuck" ? "stuck" : "empty-shop"}${lang === "en" ? "" : id === "stuck" ? "-" + lang : "-zh"}.jpg`, said, extra: SERIF_PRELOAD + "\n" + moneyAlts(P.paths) + `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/readers.css">\n<script src="/readers.js" defer></script>\n`, ld: [
+    { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [said.replace(/[.。]$/, ""), path]])] }), "</title>");
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), P.paths.zh) : lang === "zh" ? zhShell(html) : html);
+}
 const MONEY_PATHS = [...Object.values(PRICE_PATHS), ...MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant])];
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...Object.values(ASK_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(ONTO_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), ...Object.values(SOMEDAY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...Object.values(ASK_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(ONTO_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), ...Object.values(SOMEDAY_PATHS), ...Object.values(READERS).flatMap(P => Object.values(P.paths)), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
@@ -1917,6 +1938,8 @@ ${DESCRIPTION_ZH}快哉为每个门店地址梳理所需的全部执照、许可
 - [What staff should do when an inspector walks in](${ORIGIN}/door): the steps for a health, fire, building, labor, safety or alcohol inspector, immigration agents, the police, court papers or an emergency, each with the agency's own page, and a printable sign for the register that opens them on any phone in English, Spanish or Chinese
 - [Somebody opened your shop](${ORIGIN}/someday): the shop everybody says they'll quit their job and open, in 44 places' own words: a friend's name goes on its sign, Odelia fills in the papers such a shop needs there, and it opens. In Los Angeles the papers are the agencies' own eight forms, filled in by the program that fills a customer's.
 - [You're the inspector](${ORIGIN}/inspect): a free game, one restaurant kitchen a day with seven things wrong in it, found in a minute; every one breaks a real rule (FDA Food Code 2022, OSHA, Regulation (EC) 852/2004 in the EU and the UK), named with its page. In each of 44 places the restaurant is named after what people there say when something isn't quite right
+- [Everything's ready except the paper](${ORIGIN}/stuck): for an owner who is waiting on permits to open: what opening one coffee shop in Los Angeles asks of one person (13 filings, one phone number asked for 15 times, counted on the agencies' own forms), and the way Placetta does it, which it calls the Yesfall: each question is answered once, every form is filled in from that, and one approval sends the next one in
+- [You know the one](${ORIGIN}/empty-shop): for somebody who keeps slowing down in front of an empty shop and has told nobody: how many filings a coffee shop in San Francisco takes (15, from 11 agencies)
 - [Measured results](${ORIGIN}/stats.html): what Placetta's filings take, published once 20 real filings are behind a number
 - [License guides, city by city](${ORIGIN}/guides/): every city, business and official form
 - [License renewal deadlines](${ORIGIN}/guides/renewal-deadlines): the US licenses, registrations and yearly reports that fall due on a fixed day, by month, each with its agency's rule (as a calendar file: ${ORIGIN}/guides/renewal-deadlines.ics)

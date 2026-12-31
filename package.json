@@ -144,6 +144,7 @@
     "test:tea": "node scripts/tea-test.mjs",
     "test:doors": "node scripts/doors-test.mjs",
     "test:yes": "node scripts/yes-test.mjs",
+    "test:hold": "node scripts/hold-test.mjs",
     "test:inspect": "node scripts/inspect-test.mjs",
     "test:someday": "node scripts/someday-test.mjs",
     "lit:pictures": "npm run -s site:check && node scripts/lit-pictures.mjs",
