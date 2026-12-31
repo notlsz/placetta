@@ -2691,13 +2691,13 @@ Object.assign(T.zh, {"ys.m1": "沒有人會跟孫輩講起一張許可證。", "
 Object.assign(T.en, {"rt.h": "Your landlord just got paid. <em>You didn't.</em>", "rt.l": "My rent is", "rt.m": "a month.", "rt.q": "When will you start?", "rt.w0": "Today", "rt.w1": "Next week", "rt.w2": "Next month", "rt.w3": "In 3 months",
   "rt.d0": "is all that waiting has cost you. Start today and it stops there.", "rt.d7": "is what waiting until next week costs you. {p}", "rt.d30": "is what waiting until next month costs you. {p}", "rt.d90": "is what waiting 3 months costs you. {p}",
   "rt.py": "That's {n} years of Placetta.", "rt.p1": "That's a year of Placetta.", "rt.pm": "That's {n} months of Placetta.", "rt.p0": "Placetta is $4.90 a day.",
-  "rt.go": "Stop the meter", "rt.x": "<b>{n} days left</b> to keep $149 licenses: get the store plan by January 31. From February 1 they're $199.", "rt.x1": "<b>Last day</b> to keep $149 licenses: get the store plan today. Tomorrow they're $199.",
+  "rt.go": "Stop the meter", "rt.x": "<b>{n} days left</b> to keep $149 licenses: get the store plan by January 31. $199 from February 1.", "rt.x1": "<b>Last day</b> to keep $149 licenses: get the store plan today. $199 from February 1.",
   "rt.f": 'Restaurant permits <a href="https://merchants.doordash.com/en-us/blog/opening-a-restaurant" target="_blank" rel="noopener">can take 3 to 6 months</a>. Yours start the day you file.',
   "rt.r1": "Rent on a closed store", "rt.r2": "Paid to: your landlord", "rt.r3": "Rent {v}", "rt.r4": "Sales $0", "rt.r5": "Total rent", "rt.r6": "Total sales", "rt.r7": "Thank you for waiting", "rt.r8": "Days waited", "rt.r9": "Nothing more to print"});
 Object.assign(T.zh, {"rt.h": "房東剛收了錢。<em>您還沒開張。</em>", "rt.l": "我的房租是每月", "rt.m": "。", "rt.q": "您打算什麼時候開始？", "rt.w0": "今天", "rt.w1": "下週", "rt.w2": "下個月", "rt.w3": "三個月後",
   "rt.d0": "是等待至今的全部代價。今天開始，就停在這裡。", "rt.d7": "是等到下週的代價。{p}", "rt.d30": "是等到下個月的代價。{p}", "rt.d90": "是再等三個月的代價。{p}",
   "rt.py": "夠用 {n} 年快哉。", "rt.p1": "夠用一年快哉。", "rt.pm": "夠用 {n} 個月快哉。", "rt.p0": "快哉一天只要 $4.90。",
-  "rt.go": "讓它停下", "rt.x": "<b>還剩 {n} 天</b>：1 月 31 日前開通門店方案，每張執照一直是 $149；2 月 1 日起是 $199。", "rt.x1": "<b>最後一天</b>：今天開通門店方案，每張執照一直是 $149；明天起是 $199。",
+  "rt.go": "讓它停下", "rt.x": "<b>還剩 {n} 天</b>：1 月 31 日前開通門店方案，每張執照一直是 149 美元；2 月 1 日起 199 美元。", "rt.x1": "<b>最後一天</b>：今天開通門店方案，每張執照一直是 149 美元；2 月 1 日起 199 美元。",
   "rt.f": '餐廳許可<a href="https://merchants.doordash.com/en-us/blog/opening-a-restaurant" target="_blank" rel="noopener">可能要辦 3 至 6 個月</a>，從您遞交的那天算起。',
   "rt.r1": "空店房租", "rt.r2": "付給：您的房東", "rt.r3": "房租 {v}", "rt.r4": "營業額 $0", "rt.r5": "房租合計", "rt.r6": "營業額合計", "rt.r7": "感謝您的等待", "rt.r8": "等待天數", "rt.r9": "沒有要打印的了"});
 (() => {
