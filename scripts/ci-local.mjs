@@ -142,7 +142,10 @@ const queue = [...tests].filter(t => t !== FN && !kept.has(t));
 // and passed alone)
 const WORKERS = Math.max(1, Math.min(4, availableParallelism()));
 await Promise.all(Array.from({ length: WORKERS }, async () => { for (let t; (t = queue.shift());) { const r = await run(t); if (r.code !== 0) failed.push(r); } }));
-for (const f of failed) console.log(`\n--- ${f.t}\n${f.out.split("\n").filter(l => /FAIL|Error|error|failed|^XX |too large|^\$ /.test(l)).slice(-15).join("\n")}`);
+// the lines that say what failed, each with the detail under it; only where there are none, whatever mentions an error ("no error"
+// in a line that passed pushed thirteen real ones off the end: docs/LESSONS.md, 2026-12-31)
+const said = out => { const l = out.split("\n"), hit = l.flatMap((x, i) => /^\s*(FAIL|not ok|XX )|too large/.test(x) ? [x, ...(/^\s{4,}\S/.test(l[i + 1] ?? "") ? [l[i + 1].slice(0, 600)] : [])] : []); return (hit.length ? hit.slice(0, 40) : l.filter(x => !/^ok /.test(x) && /Error|error|failed|^\$ /.test(x)).slice(-15)).join("\n"); };
+for (const f of failed) console.log(`\n--- ${f.t}\n${said(f.out)}`);
 if (!only.size) console.log(`\nonly CI runs: ${Object.entries(NOT_HERE).map(([f, why]) => `${f} (${why})`).join("; ")}`);
 console.log(`\n${tests.length - failed.length} of ${tests.length} suites passed${kept.size ? ` (${tests.filter(t => kept.has(t)).length} of them earlier today, on exactly this tree)` : ""}${failed.length ? `; failed: ${failed.map(f => f.t).join(", ")}` : ""}`);
 process.exit(failed.length ? 1 : 0);

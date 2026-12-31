@@ -639,11 +639,12 @@
       pop.hidden = false; btn.setAttribute("aria-expanded", "true"); q.value = "";
       hi = Math.max(0, LANGS.findIndex(function (l) { return l.code === current(); }));
       draw(); q.focus({ preventScroll: true });
-      var keep = scrollY; pop.__y = scrollY;
+      var keep = scrollY; hand = 0;
       place();
       draw();
       if (scrollY !== keep) scrollTo(scrollX, keep);
       setTimeout(function () { document.addEventListener("pointerdown", outside, true); }, 0);
+      from = at;
     }
     /** The list floats over the page (position: fixed), so a footer that clips what overflows it can't cut it: under
      *  the button, or above it when there's more room there, its right edge on the button's, and as tall as that room
@@ -661,11 +662,26 @@
       pop.style.top = up ? "" : (r.bottom + gap) + "px";
       pop.style.bottom = up ? (innerHeight - r.top + gap) + "px" : "";
       el.classList.toggle("up", up);
+      at = r.top;
     }
+    var at = 0, from = 0, hand = 0;   // where the button was on the screen when the list was last placed, and opened; when a person last moved the page
     function close(back) { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", outside, true); if (back) btn.focus(); }
     function outside(e) { if (!el.contains(e.target)) close(false); }
-    // the page moves under a floating list: it closes, as a menu does
-    addEventListener("scroll", function () { if (!pop.hidden && Math.abs(scrollY - pop.__y) > 40) close(false); }, { passive: true });
+    // the page is moved under a floating list by a person: it closes, as a menu does. When the page moves by itself (a part
+    // above gets its real height, and scrollY changes with it) nobody closed anything: the button is held where it was and
+    // the list stays by it (2026-12-31: on a slow machine the list opened and shut by itself)
+    "wheel touchmove keydown".split(" ").forEach(function (t) { addEventListener(t, function (e) { if (t !== "keydown" || /^Page/.test(e.key)) hand = Date.now(); }, { passive: true, capture: true }); });
+    addEventListener("scroll", function () {
+      if (pop.hidden) return;
+      var top = btn.getBoundingClientRect().top;
+      if (Date.now() - hand < 1500 ? Math.abs(top - from) > 40 : top > innerHeight || top < -40) close(false); else place();
+    }, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(function () {
+      if (pop.hidden) return;
+      var d = btn.getBoundingClientRect().top - at;
+      if (Math.abs(d) > 1 && Date.now() - hand > 1500) scrollBy({ top: d, behavior: "instant" });
+      place();
+    }).observe(document.body);
     addEventListener("resize", function () { if (!pop.hidden) place(); });
     function choose(code) { close(true); if (code !== current()) set(code); }
     btn.addEventListener("click", function () { if (pop.hidden) open(); else close(true); });

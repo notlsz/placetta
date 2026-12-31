@@ -18334,3 +18334,17 @@ edge to edge, a full stop alone on a line in Chinese at 320, notes that an iPhon
 
 **The rule.** A new section is run against the rules everything on its page is held to while it is a draft, not after it is finished: `npm run test:doors` (no line across the page), `test:orphans` (no word alone), `test:lessons`, and the suites of whatever stands above and below it.
 Its own suite says that it does what it was made for, and nothing about the page it is on.
+
+## 2026-12-31: the list of languages opened and shut by itself (caught before it was live, by a check that failed once and passed when run again)
+
+`test:locale` failed in the push gate and passed alone, 208 of 208. Run beside two other suites it said why: the list had
+opened and was gone before a word could be typed. It closed when `scrollY` had moved by 40 pixels, as a menu does when the
+page is moved under it. But `scrollY` also moves when nobody scrolls: a part above gets its real height, and the browser
+keeps what is on the screen where it is by changing the number. The six new parts of the home page get their heights late.
+Where the browser doesn't do that (an older iPhone), the button went off the screen and the list stayed behind.
+
+Rules:
+- What closes because somebody moved the page asks whether somebody did (a wheel, a finger, a page key), not whether
+  `scrollY` changed. When the page moved by itself, what floats stays by its button, and the button stays put.
+- A check that fails once and passes when run again has a reason. Run it beside what it ran beside before calling it luck.
+- `scripts/ci-local.mjs` prints the lines that say FAIL first: it matched "no error" too, and thirteen failures were cut away.
