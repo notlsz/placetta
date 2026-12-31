@@ -15,7 +15,7 @@
       teams: (t, n) => t === 1 ? `1 team, ${n} filings, each one filled in for it.` : `${t} teams like this one: ${(t * n).toLocaleString("en-US")} filings, each one filled in for them.`, near_: c => `near ${c}`, share: n => `${n}: what it takes to open` },
     zh: { cta: "领取我们的折扣", names: { coffee: "自习室咖啡", bakery: "加分烘焙", truck: "期中塔可", shop: "二手 101", app: "小组作业", online: "宿舍好物" },
       alt: { coffee: "学生自己的咖啡车", bakery: "学生的烘焙摊位", truck: "学生的餐车", shop: "学生的服装摊位", app: "正在展示应用的学生", online: "正在打包订单的学生网店" }, pic: x => `示意图：带钟楼的红砖教学楼，草坪上是${x}，招牌上写着它的名字`,
-      h: (n, a, b, c) => `${n}要在${c}开业，需要向 ${b} 个机构办理 ${a} 项申报。`, fees: (m, v, f) => [m ? `固定的政府费用合计约 ${m}` : "", v ? `${v} 项取决于场地或销售额` : "", f ? `${f} 项免费` : ""].filter(Boolean).join("，") + "。",
+      h: (n, a, b, c) => `${n}\u200b要在${c}开业，\u200b需要向 ${b} 个机构\u200b办理 ${a} 项申报。`, fees: (m, v, f) => [m ? `固定的政府费用合计约 ${m}` : "", v ? `${v} 项取决于场地或销售额` : "", f ? `${f} 项免费` : ""].filter(Boolean).join("，") + "。",
       near: c => `以上为${c}的申报，这是方案覆盖的最近城市。`, all: n => `查看全部 ${n} 项申报`, big: (a, b, c) => `在${c}开业：${b} 个机构，${a} 项申报`, line: "你的点子，能合法开业吗？", copied: "链接已复制", making: "正在绘制…", saved: "已保存", asCopied: "已复制，可粘贴到课程页面",
       teams: (t, n) => `${t} 支这样的团队：${(t * n).toLocaleString("en-US")} 项申报，每一项都由 Odelia 填好。`, near_: c => `${c}附近`, share: n => `${n}：开业需要什么` },
   };

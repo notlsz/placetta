@@ -2736,7 +2736,7 @@ Object.assign(T.zh, {"rt.h": "房東剛收了錢。<em>您還沒開張。</em>",
   const S = document.getElementById("someday"), R = document.documentElement; if (!S) return; let on = null, over = 0;
   const head = () => { R.dataset.eveHead = on ? "night" : "day"; onScroll(); };   // the menu's words turn when the ground under them is half way, as the page's own do
   const set = () => { const top = S.getBoundingClientRect().top, now = top < innerHeight * (on ? .64 : .54); if (now === on) return; const first = on === null; on = now; R.dataset.eve = on ? "night" : "day"; dispatchEvent(new Event("placetta:eve")); if (first) return head(); R.dataset.eveTurn = ""; clearTimeout(over); over = setTimeout(() => { delete R.dataset.eveTurn; }, 1500); setTimeout(head, 330); };
-  set(); addEventListener("scroll", set, {passive: true}); addEventListener("resize", set); addEventListener("load", set);
+  set(); addEventListener("scroll", set, {passive: true}); addEventListener("resize", set); whenLoaded(set);
 })();
 /* land24 (Dec 24): the work itself, on the first screen. A visitor had to type before the page showed them anything, and
    what it showed was a list, which is what we say other software sells. Now one of the agencies' own forms fills itself
