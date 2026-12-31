@@ -6,8 +6,10 @@
 html.hv body main>.ct{margin-top:0!important;padding:clamp(72px,9vw,128px) 0 clamp(56px,7vw,104px)!important}
 /* While the page loads, a part nobody is near has a size and nothing else is worked out for it (a second of a slow phone's time). touch.js lays each one out
    once somebody moves, one at a time between other work, and from then on it is a part like any other: a jump to a section lands where it should. */
-@media (scripting:enabled){main>:is(.ct,.yf,.pl,.sn,.wg,.cy):not(.laid){content-visibility:auto;contain-intrinsic-size:auto var(--in)}}
-/* until then each is about as tall as it will be: measured, English, at 390, 600, 768 to 900, 1024, 1280 and 1440 and up */
+@media (scripting:enabled){main>:is(.ct,.yf,.pl,.sn,.wg,.cy):not(.laid){content-visibility:auto;contain-intrinsic-size:auto calc(var(--in) - var(--pad))}}
+/* until then each is about as tall as it will be: measured, English, at 390, 600, 768 to 900, 1024, 1280 and 1440 and up. What was measured is the whole
+   part; the size a part is given here is what stands inside its padding, so that is taken off (counted twice, every part shrank by 205px as somebody scrolled) */
+:is(.ct,.wg,.cy){--pad:calc(clamp(72px,9vw,128px) + clamp(56px,7vw,104px))}.pl{--pad:calc(clamp(72px,9vw,128px) + clamp(56px,7vw,96px))}.sn{--pad:calc(2*clamp(72px,9vw,128px))}.yf{--pad:clamp(56px,7vw,104px)}
 .ct{--in:860px}.yf{--in:1618px}.pl{--in:855px}.cy{--in:1320px}.sn{--in:1083px}.wg{--in:1461px}@media (min-width:600px){.ct{--in:1112px}.yf{--in:1580px}.pl{--in:819px}.cy{--in:1626px}.sn{--in:1085px}.wg{--in:1347px}}@media (min-width:768px){.ct{--in:1135px}.yf{--in:1010px}.pl{--in:900px}.cy{--in:1020px}.sn{--in:1040px}.wg{--in:1500px}}@media (min-width:1024px){.ct{--in:816px}.yf{--in:1060px}.pl{--in:819px}.cy{--in:1188px}.sn{--in:1006px}.wg{--in:999px}}@media (min-width:1280px){.ct{--in:915px}.yf{--in:1213px}.pl{--in:876px}.cy{--in:1431px}.sn{--in:1052px}.wg{--in:975px}}@media (min-width:1440px){.ct{--in:1060px}.yf{--in:1239px}.pl{--in:898px}.cy{--in:1650px}.sn{--in:1078px}.wg{--in:1006px}}
 /* the page's own gutter, at the page's own widths: what is under one heading begins where the last one did */
 :is(.ct,.yf,.pl,.sn,.wg,.cy){--g:40px}@media (max-width:1023px){:is(.ct,.yf,.pl,.sn,.wg,.cy){--g:32px}}@media (max-width:767px){:is(.ct,.yf,.pl,.sn,.wg,.cy){--g:20px}}

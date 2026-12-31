@@ -18348,3 +18348,15 @@ Rules:
   `scrollY` changed. When the page moved by itself, what floats stays by its button, and the button stays put.
 - A check that fails once and passes when run again has a reason. Run it beside what it ran beside before calling it luck.
 - `scripts/ci-local.mjs` prints the lines that say FAIL first: it matched "no error" too, and thirteen failures were cut away.
+
+## 2026-12-31: the room kept for a part was its height and its padding again (caught before it was live, by a glide that stopped too high)
+
+`test:someday` failed in the push gate: pressed with its top under the header, the shop's stage came to rest 212 pixels too
+high. A second later and alone it passed. Written down frame by frame, the page above it was shrinking by 205 pixels at a
+time while the glide was on its way. `contain-intrinsic-size` is the size of what stands inside the padding; each of the six
+new parts gave it the height of the whole part, so its padding was counted twice until the part was laid out. The check of
+"each has its room" compared two heights that were both taken after that.
+
+Rules:
+- `contain-intrinsic-size` is without the padding. Measure the part before anything is laid out, and again after.
+- A glide aims once. Where the page above can still change its height, it is checked when it stops (`landOn`, site/landing.js).
