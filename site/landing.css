@@ -3352,7 +3352,7 @@ html.hv body #hdr.light .login:hover{background:var(--soft)!important}
 html.hv body #hdr .btn.b-white{height:36px;padding:0 14px!important;background:#fff!important;color:var(--hv-dark)!important;font-weight:500;box-shadow:none!important}
 html.hv body #hdr.light .btn.b-white{background:var(--hv-dark)!important;color:#fff!important}
 html.hv body #hdr .lgt span{color:rgba(255,255,255,.5)!important}
-html.hv body #hdr .lgt button[aria-pressed="false"]{color:rgba(255,255,255,.62)!important}
+html.hv body #hdr .lgt button[aria-pressed="false"]{color:rgba(255,255,255,.62)!important}html.hv body #hdr:not(.light) .lgt button{opacity:1}
 html.hv body #hdr.light .lgt span{color:var(--faint)!important}
 html.hv body #hdr.light .lgt button[aria-pressed="false"]{color:var(--muted)!important}
 
@@ -4592,18 +4592,45 @@ html.hv body .ctas .starter,html.hv body .ctas .btn.b-out{background:var(--card)
 html.hv body main>#how.sps{position:relative;z-index:2;margin-top:clamp(120px,calc(80px + 9vw),210px)!important;padding:0 0 clamp(48px,6vw,80px)!important;background:none!important}
 /* /land25 */
 
-/* ---- what waiting costs (2026-12-27): under the price's heading, beside the price itself on a wide screen */
-.wait{margin-top:clamp(28px,4vw,48px);max-width:460px}
-html body .wait h3{margin:0;font:400 clamp(22px,2.1vw,28px)/1.2 var(--serif);letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
-html[lang^="zh"] body .wait h3{font-family:var(--zhserif);line-height:1.35;letter-spacing:0}
-.wait-r{display:flex;align-items:center;gap:14px;margin-top:18px}.wait-r label{font-size:16px;line-height:1.4;color:var(--ink2)}
-.wait-i{display:inline-flex;align-items:center;height:48px;padding:0 14px;border-radius:12px;background:var(--card);font-size:17px;font-variant-numeric:tabular-nums}
-.wait-i:focus-within{outline:2px solid #2F6BE0;outline-offset:1px}.wait-i i{font-style:normal;color:var(--ink2)}
-.wait-i input{width:5.2em;height:100%;padding:0 0 0 3px;border:0;background:none;color:var(--ink);font:inherit;outline:0}
-.wait-n{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:14px 0 0;font-size:16px;line-height:1.4;color:var(--ink2)}
-.wait-n b{font:300 clamp(48px,5.4vw,68px)/1.1 var(--serif);letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums lining-nums}
-.wait-d{margin:4px 0 0;font-size:16px;line-height:1.5;color:var(--ink2)}
-@media (min-width:1024px){body #pricing .wait{grid-column:1;grid-row:3;align-self:end}}
+/* ---- the meter (2026-12-30): a landlord's receipt that prints a line for every day somebody waits */
+html.hv body #rent.sec{padding-block:clamp(72px,9vw,128px) clamp(40px,5vw,72px)!important}
+.rt-in{display:grid;gap:clamp(28px,4vw,44px)}
+.rt-w{container-type:inline-size;min-width:0}
+html.hv body .rt-h{max-width:12em;margin:0}html.hv body .rt-h em{display:block;font-style:normal;color:inherit}
+.rt-r{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:clamp(20px,2.4vw,28px) 0 0;font-size:18px;line-height:1.4;color:var(--ink)}
+.rt-i{display:inline-flex;align-items:center;height:48px;padding:0 14px;border-radius:12px;background:var(--card);font-variant-numeric:tabular-nums}
+.rt-i:focus-within{outline:2px solid #2F6BE0;outline-offset:1px}.rt-i i{font-style:normal;color:var(--ink2)}
+.rt-i input{width:4.5em;height:100%;padding:0 0 0 3px;border:0;background:none;color:var(--ink);font:inherit;outline:0}
+.rt-n{--n:10;margin:clamp(20px,2.4vw,30px) 0 0;font:300 clamp(56px,8.4vw,112px)/1.04 var(--serif);font-size:min(clamp(56px,8.4vw,112px),calc(100cqw / var(--n) / .47));letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.rt-n small{margin-left:.12em;font-size:.36em;letter-spacing:-.01em;vertical-align:.98em;color:var(--ink2)}
+.rt-d{max-width:30em;margin:10px 0 0;font-size:18px;line-height:1.5;color:var(--ink);text-wrap:pretty}
+.rt-g{display:flex;flex-wrap:wrap;gap:8px;margin:clamp(22px,2.6vw,32px) 0 0;padding:0;border:0;min-width:0}
+.rt-g legend{margin:0 0 12px;padding:0;font-size:16px;line-height:1.4;color:var(--ink2)}
+.rt-g label{position:relative;display:inline-flex;cursor:pointer}
+.rt-g input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.rt-g span{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;font-weight:500;line-height:1.2;transition:background-color .18s,color .18s}
+.rt-g input:checked+span{background:#0F0E0D;color:#fff}.rt-g input:focus-visible+span{outline:2px solid #2F6BE0;outline-offset:2px}
+@media (hover:hover){.rt-g label:hover input:not(:checked)+span{background:var(--line2,#E6E4E0)}}
+html.hv body .rt-go{min-height:58px;padding:0 34px;font-size:18px}
+.rt-c p{max-width:30em;margin:16px 0 0;font-size:16px;line-height:1.5;color:var(--ink2);text-wrap:pretty}.rt-c p b{font-weight:600;color:var(--ink)}
+.rt-c .rt-f{margin-top:6px}.rt-f a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.rt-p{position:relative;width:min(100%,372px);margin:0 auto;padding-top:14px}
+.rt-slot{position:absolute;z-index:2;inset:0 -14px auto;height:20px;border-radius:10px;background:#0F0E0D}
+.rt-win{position:relative;z-index:1;height:300px;margin:0 6px;overflow:hidden}
+.rt-sh{position:absolute;inset:0 0 auto;padding:0 20px;background:#fff;will-change:transform;--z:9px;
+ -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--z) 51% repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 5px) no-repeat;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--z) 51% repeat-x,linear-gradient(#000 0 0) top/100% calc(100% - 5px) no-repeat}
+.rt-sh p{display:flex;justify-content:space-between;gap:10px;height:26px;margin:0;font:400 14px/26px ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;letter-spacing:-.02em;color:#3A3833;white-space:nowrap}
+.rt-sh .t b{font-weight:700;font-size:17px;color:#0F0E0D}.rt-sh .gap{display:block;height:26px}
+.rt-sh.off{animation:rtOff .4s cubic-bezier(.5,0,.9,.4) forwards}@keyframes rtOff{to{translate:0 120%;rotate:3deg;opacity:.2}}
+.rt-win:after{content:"";position:absolute;inset:0 0 auto;height:26px;background:linear-gradient(rgba(15,14,13,.26),rgba(15,14,13,0));pointer-events:none}
+.rt-pile{position:relative;height:86px;margin:-3px 0 0}
+.rt-pile i{display:block;height:5px;margin:0 2px;border-radius:2px;background:#fff;box-shadow:inset 0 -1.5px 0 rgba(15,14,13,.13)}
+.rt-pile i:nth-child(3n+1){margin:0 0 0 5px}.rt-pile i:nth-child(3n+2){margin:0 6px 0 1px}.rt-pile i:nth-child(4n){margin:0 4px}
+.rt-p{filter:drop-shadow(0 1px 1px rgba(15,14,13,.1)) drop-shadow(0 18px 28px rgba(15,14,13,.13))}
+html[lang^="zh"] body .rt-n{font-family:var(--serif)}
+html[lang^="zh"] .rt-r>span:last-child{display:none}
+@media (min-width:768px){.rt-in{grid-template-columns:minmax(0,1fr) minmax(0,clamp(318px,31vw,400px));column-gap:clamp(40px,7vw,120px)}.rt-w,.rt-c{grid-column:1}.rt-p{grid-column:2;grid-row:1/span 2;align-self:start;margin-right:14px}.rt-win{height:clamp(440px,38vw,520px)}}
+@media (max-width:559px){.rt-g{display:grid;grid-template-columns:1fr 1fr}.rt-g legend{grid-column:1/-1}.rt-g span{width:100%;justify-content:center}html.hv body .rt-go{width:100%}}
 
 /* ---------------------------------------------------- /more.html: the three cards of "Your name is on every filing" (2026-12-29)
    The home page's own #security is a heading with a list beside it, and its two columns took this one too: three cards in what was left, a hundred
