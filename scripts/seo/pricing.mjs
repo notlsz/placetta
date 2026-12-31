@@ -191,7 +191,7 @@ export const priceBody = (l, { logos }) => {
 
 <section class="gv-sec" id="every"><div class="gv-w">
 <div class="gv-head"><h2>${t.all.h}</h2></div>
-<div class="pr-t"><table><caption class="pr-sr">${t.tableL}</caption><thead><tr>${t.all.head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${t.all.rows.map(r => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c, i) => `<td data-h="${wl(t.all.head[i + 1])}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+<div class="pr-t"><table><caption class="gv-sr">${t.tableL}</caption><thead><tr>${t.all.head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${t.all.rows.map(r => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c, i) => `<td data-h="${wl(t.all.head[i + 1])}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
 <div class="pr-notes">${t.all.notes.map(n => `<p>${n}</p>`).join("")}</div>
 </div></section>
 

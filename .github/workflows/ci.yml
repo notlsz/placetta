@@ -227,6 +227,14 @@ jobs:
       # server's own, nothing is claimed that can't be checked, and a pick answers on a phone (scripts/ontology-test.mts)
       - name: The Permission Ontology says only what is built
         run: npm run test:ontology
+      # the price a big company reads is src/pricing.ts's, the city beside it is as many stores as they said, what they type is sent
+      # nowhere, and a partner's share is 20% of the published prices (scripts/price-test.mjs)
+      - name: The price is on the page, and it is the price
+        run: npm run test:price
+      # the meter counts their own rent, evening falls on one ground with no edge in it, and every word can be read on the way
+      # (scripts/evening-test.mjs)
+      - name: Evening falls between the questions and the store
+        run: npm run test:evening
       # the sign over the shop is a built one: its sides are seen from where the camera stood, its light falls on the wall and
       # ends there, a brand's colours are kept, and it's made as quickly as somebody types (scripts/lit-test.ts)
       - name: The sign over the shop is lit as a real one is

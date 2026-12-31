@@ -24,7 +24,7 @@
     const say = (k, bad) => { st.textContent = f.dataset[k] || ""; st.classList.toggle("bad", !!bad); };
     f.addEventListener("submit", async e => {
       e.preventDefault();
-      f.classList.add("tried");
+      f.classList.add("tried"); const site = f.elements.website; if (site && site.value.trim() && !/^[a-z]+:\/\//i.test(site.value.trim())) site.value = "https://" + site.value.trim();   // "example.com" is an address too
       if (!f.checkValidity()) { say("bad", true); const x = f.querySelector(":invalid"); if (x) x.focus(); return; }
       btn.disabled = true; say("sending");
       try { const r = row(); await send(r); if (done) done(r); f.reset(); f.classList.remove("tried"); say("ok"); } catch { say("err", true); }

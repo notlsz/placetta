@@ -783,7 +783,7 @@ const ptBody = l => {
   };
   const st = `data-sending="${esc(t.sending)}" data-ok="${esc(t.ok)}" data-err="${esc(t.err)}" data-bad="${esc(t.bad)}"`;
   const start = 100;
-  return `<section class="pr-hero pt-hero" data-pt-earn data-zh="${zh ? 1 : 0}" data-parts="${PT_PART.join(" ")}"><div class="gv-w pr-in">
+  return `<section class="pr-hero pt-hero" data-pt-earn data-zh="${zh ? 1 : 0}" data-parts="${PT_PART.map(v => Math.round(v * 100) / 100).join(" ")}"><div class="gv-w pr-in">
 <div class="pt-say"><p class="gv-eye">${t.eye}</p>
 <h1>${t.h1}</h1>
 <p class="gv-lead">${t.lead}</p></div>
