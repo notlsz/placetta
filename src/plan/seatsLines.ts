@@ -30,26 +30,24 @@ export function seatsOnFile(w: Workspace, s: Store): number | undefined {
 }
 
 /** The applications that are this store's: its own, and with one store the business's applications no store holds. */
-function storeApps(w: Workspace, s: Store): Set<string> {
+export function storeApps(w: Workspace, s: Store): Set<string> {
   const stores = w.stores ?? [], one = stores.length === 1, owned = new Set(stores.flatMap(x => x.apps ?? []));
   return new Set(w.apps.filter(a => (s.apps ?? []).includes(a.id) || (one && !owned.has(a.id))).map(a => a.id));
 }
 
 export type SeatsLine = { application: string; name: Bi; line: string };
 
-/** The store's count now on its open applications: each line that asks for seats alone and is empty, or holds `old` as
- *  Placetta wrote it, takes the count on file ("From Stores"); with no count on file, the lines that held `old` are
- *  emptied. `only`: just these applications (one prepare_application made). The same workspace when nothing moves. */
-export function seatsCarry(w: Workspace, storeId: string, old?: number, only?: Set<string>): { ws: Workspace; lines: SeatsLine[] } {
-  const s = (w.stores ?? []).find(x => x.id === storeId);
-  if (!s) return { ws: w, lines: [] };
-  const n = seatsOnFile(w, s), v = n ? String(n) : "", was = old ? String(old) : "";
+/** A store's count on its open applications, the one rule seats and square footage share (src/plan/sqftLines.ts): each
+ *  line `isLine` picks that is empty, or holds `old` as Placetta wrote it, takes `n` ("From Stores"); with no `n`, the
+ *  lines that held `old` are emptied. A line someone typed, and anything filed, approved or the owner's own, never moves. */
+export function countCarry(w: Workspace, s: Store, isLine: (f: Field) => boolean, n: number | undefined, old?: number, only?: Set<string>): { ws: Workspace; lines: SeatsLine[] } {
+  const v = n ? String(n) : "", was = old ? String(old) : "";
   const mine = storeApps(w, s), lines: SeatsLine[] = [];
   const apps = w.apps.map(a => {
     if (!mine.has(a.id) || (only && !only.has(a.id)) || !OPEN.has(a.status) || a.yours) return a;
     let changed = false;
     const fields = a.fields.map(f => {
-      if (!seatsLine(f)) return f;
+      if (!isLine(f)) return f;
       const cur = f.value.trim().replace(/,/g, "");
       const held = !!was && cur === was && OURS.has(f.from?.en ?? "");
       const empty = !cur && !!v;
@@ -62,6 +60,14 @@ export function seatsCarry(w: Workspace, storeId: string, old?: number, only?: S
     return changed ? { ...a, fields } : a;
   });
   return lines.length ? { ws: { ...w, apps }, lines } : { ws: w, lines };
+}
+
+/** The store's count now on its open applications: each line that asks for seats alone and is empty, or holds `old` as
+ *  Placetta wrote it, takes the count on file ("From Stores"); with no count on file, the lines that held `old` are
+ *  emptied. `only`: just these applications (one prepare_application made). The same workspace when nothing moves. */
+export function seatsCarry(w: Workspace, storeId: string, old?: number, only?: Set<string>): { ws: Workspace; lines: SeatsLine[] } {
+  const s = (w.stores ?? []).find(x => x.id === storeId);
+  return s ? countCarry(w, s, seatsLine, seatsOnFile(w, s), old, only) : { ws: w, lines: [] };
 }
 
 /** What she says after the count moved: which applications now carry it. Null when none did. */

@@ -450,9 +450,7 @@ item in a row on one axis, one focus per screen).
     words, decides the place of assembly permit and fills that store's open seats lines (seatsNow). Two stores named, an
     address that is no store's, two counts in one plan, or a count the store already holds otherwise: nothing changes and
     she asks whose, or puts both counts to the person (src/plan/seatsDoc.ts). Remainder: items 120 to 122.)
-119. Square footage the same way: "Square footage" on a store's health and building forms is filled for a copied store
-    (replicate's sqft) but not from a count typed later or a floor plan's area. Keep it on the store (as seats) and carry
-    it to empty lines and to the old value Placetta wrote, through the same rule (src/plan/seatsLines.ts).
+119. Done 2026-12-31 (a store's square footage on the store and on every open line that asks for it; log).
 120. A floor plan whose file name says whose: "astoria-floor-plan.pdf" uploaded to Documents (no application) with no
     address printed on it waits on "which store?" today (item 118). Read the store's name or neighborhood in the file
     name with factStores' rule (every word accounted for, a borough read through placesOut), and only when one store fits.
@@ -734,9 +732,29 @@ item in a row on one axis, one focus per screen).
 158. Two shops in one building: settleClosed compares line 1, the city and the ZIP, not line 2, so an app's closed
     record in Suite 2 beside its live one in Suite 5 of the same building says nothing. Where both records carry a
     suite or unit and they differ, read them as two places.
+159. Square footage on the store's page: the size now lives on the store (Store.sqft, item 119) but only the chat sets it;
+    the store's page shows seats ("Holds 60 people", Change) and not the size. Show it on the same line as the seats, in
+    one field, through sqftSet, so a correction the owner makes there reaches the open forms as the chat's does.
+160. The size a form already holds, read back: a square footage an owner typed on one form (or a filed form states)
+    stays on that form only. With one value on file across the store's forms and nothing on the store, offer it once as
+    the store's own (as item 110 keeps a kept line), so the second form isn't typed.
 
 ## Log
 
+- 2026-12-31 05:00 UTC (Dec 31 12 am, Eastern), autonomy builder: a store's square footage is kept on the store and
+  reaches its forms (item 119; no database read is open to this run, so the feedback query was not run; items 1 to 5,
+  12, 16, 17, 76, 88, 99 and 104 still wait). Before, a size given after the store was made ("Pell St is 1,800 square
+  feet") had nowhere to go but a business fact that fills no store's form when there are several: each health, building
+  or license form's "Square footage" stayed a line to type or for Odelia to estimate from the seats (1 line a form, every
+  form), and a size corrected later left the old one on the form. Now update_store and add_store take square_feet, the
+  store keeps it (Store.sqft), and src/plan/sqftLines.ts carries it by the seats' rule (countCarry, shared with
+  seatsLines.ts) onto every empty line that asks for the place's floor area alone, and onto the old size Placetta wrote,
+  on the store's own open forms and on each form prepare_application makes for it later; a copied store's size and the
+  one store's Square footage fact count too. A line someone typed, a part of the place (kitchen, patio, sign, lot,
+  building), a size at another time (current, proposed) and anything filed or waiting for approval never move (0 lines
+  to type). 18 new checks in test:plan and 5 in test:agent (they fail without it). No screen changed. Score 9: the chat
+  and every form agree, as Sierra and Lindy keep one record in step with its system; the store's page still doesn't
+  show the size (item 159) and a floor plan's area is item 121.
 - 2026-12-30 13:00 UTC (Dec 30 8 am, Eastern), autonomy builder: an inspection's date saved with no application is
   held through its booking's store (item 149; no database read is open to this run, so the feedback query was not run;
   items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, a date booked by phone, email or the team (the

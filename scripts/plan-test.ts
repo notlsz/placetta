@@ -591,3 +591,42 @@ import { factLines, placeFacts } from "../src/connectorFacts";
   const ap = showsApplied(music(la), T);
   eq([ap.added.map(a => [a.form, a.source]), ap.ws.audit[0]?.action.en], [[["la-police-ces", "Google Business Profile"]], "Added to the plan"], "showsApplied writes the audit line");
 }
+// A store's square footage said later reaches its forms (docs/AUTONOMY.md item 119): the store keeps its size and every
+// open line of its own forms that asks for the place's floor area alone takes it, by the seats' rule.
+import { sqftCarried, sqftCarry, sqftLine, sqftOnFile, sqftSet, sqftTyped } from "../src/plan/sqftLines";
+{
+  const base = firstWorkspace({ what: "Restaurant", city: "San Francisco", state: "CA", lang: "en", months: 4, address: "500 Main St, San Francisco, CA", now: new Date("2026-12-31T12:00:00Z") }).state;
+  const two: Workspace = { ...base, locations: [...base.locations, { id: "ny", name: B("New York", "纽约"), county: B("New York", "纽约"), state: "active" as const }],
+    stores: [...base.stores!, { ...base.stores![0], id: "ny", name: B("New York, 9 Pell St", "纽约"), address: "9 Pell St, New York, NY", apps: [] }] };
+  const F = (id: string, en: string, value = "", from?: string) => ({ id, label: B(en, en), value, ...(from ? { from: B(from, from) } : {}) });
+  const app = (status: string, fields: ReturnType<typeof F>[], id = "nyh", extra: Record<string, unknown> = {}) => ({ id, name: B("Health permit", "卫生许可"), status, fields, checklist: [], official: "x", ...extra }) as unknown as Workspace["apps"][number];
+  const withForms = (apps: Workspace["apps"], extra: Partial<Workspace["stores"] extends (infer S)[] | undefined ? S : never> = {}): Workspace => ({ ...two, apps: [...two.apps, ...apps],
+    stores: two.stores!.map(s => (s.id === "ny" ? { ...s, apps: apps.map(a => a.id), ...extra } : s)) });
+  eq(["Square footage", "Total square feet", "Floor area of the premises", "Sq. ft.", "面积"].map(l => sqftLine(F("a", l))), [true, true, true, true, true], "lines that ask for the place's floor area");
+  eq(["Kitchen square footage", "Sign area in sq ft", "Outdoor seating square footage", "Square footage of the building", "Current total square footage", "Proposed floor area", "Square footage and use", "Lot area (sq ft)", "Number of seats"].map(l => sqftLine(F("a", l))),
+    [false, false, false, false, false, false, false, false, false], "a part of the place, the building, another time, or something with it: never the store's size");
+  eq(["1200", "1,200", "1,200 sq ft", "1200 square feet", "12,500 SF", "0", "about 1200", "1200-1500", "1000000"].map(sqftTyped), [1200, 1200, 1200, 1200, 12500, undefined, undefined, undefined, undefined], "a size as people write it, whole square feet only");
+  const form = withForms([app("draft", [F("sq", "Square footage"), F("k", "Kitchen square footage"), F("typed", "Floor area", "900"), F("seats", "Number of seats")]),
+    app("approved", [F("sq", "Square footage")], "nyb"), app("filed", [F("sq", "Square footage")], "nyf")]);
+  const set = sqftSet(form, "ny", 1800), h = set.ws.apps.find(a => a.id === "nyh")!;
+  eq([set.ok, set.ws.stores!.find(s => s.id === "ny")!.sqft, h.fields.map(f => f.value), h.fields[0].from?.en, set.lines.map(l => [l.application, l.line])],
+    [true, 1800, ["1800", "", "900", ""], "From Stores", [["nyh", "Square footage"]]], "1,800 given for New York: on its health permit's empty square footage line, From Stores; the kitchen's, one someone typed and the seats stay");
+  eq([set.ws.apps.find(a => a.id === "nyb")!.fields[0].value, set.ws.apps.find(a => a.id === "nyf")!.fields[0].value], ["", ""], "an application waiting for approval or filed is never touched");
+  eq([set.ws.audit[0].actor, set.ws.audit[0].action.en, set.ws.audit[0].detail?.en], ["you", "Set its size", "1,800 square feet"], "the audit trail says who set it and to what");
+  eq(sqftSet(set.ws, "ny", 2000).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "2000", "corrected to 2,000: the 1,800 Placetta wrote follows it");
+  eq(sqftSet(set.ws, "ny", undefined).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "", "cleared: the size Placetta wrote goes with it");
+  eq(sqftSet(set.ws, "ny", 1800).ws === set.ws, true, "the same size again changes nothing");
+  eq([sqftSet(form, "ny", 0).ok, sqftSet(form, "ny", 2.5).ok, sqftSet(form, "ny", 1000000).ok, sqftSet(form, "nowhere", 1800).ok], [false, false, false, false], "a size that isn't 1 to 999,999 whole square feet, or a store that isn't there, changes nothing");
+  eq(sqftSet(withForms([app("draft", [F("sq", "Square footage", "1500")])]), "ny", 1800).lines, [], "a size someone typed on the form stays theirs");
+  eq(sqftSet(withForms([app("draft", [F("sq", "Square footage")], "nyh", { yours: "self" })]), "ny", 1800).lines, [], "a form the owner files themselves is theirs");
+  const others: Workspace = { ...two, apps: [...two.apps, app("draft", [F("sq", "Square footage")], "sf1")], stores: two.stores!.map(s => (s.id !== "ny" ? { ...s, apps: [...(s.apps ?? []), "sf1"] } : s)) };
+  eq(sqftSet(others, "ny", 1800).ws.apps.find(a => a.id === "sf1")!.fields[0].value, "", "another store's form never takes this store's size");
+  // a copied store's size and the one store's Square footage fact
+  const copied = withForms([app("draft", [F("sq", "Square footage", "1200", "From this location's details")])], { replica: { source: "sf", at: "2026-12-30", reused: [], sqft: "1,200" } });
+  eq([sqftOnFile(copied, copied.stores!.find(s => s.id === "ny")!), sqftSet(copied, "ny", 1400).ws.apps.find(a => a.id === "nyh")!.fields[0].value], [1200, "1400"], "a copied store's size is on file, and the 1,200 its copy wrote follows a correction");
+  const one: Workspace = { ...base, apps: [...base.apps, app("draft", [F("sq", "Square footage")], "sfh")], facts: [...base.facts, { id: "f-sq", group: "location" as const, label: B("Square footage", "面积"), value: B("2,400 sq ft", "2,400 sq ft"), source: B("You told me", "您告诉我的") }] };
+  eq(sqftCarry(one, one.stores![0].id, undefined, new Set(["sfh"])).ws.apps.find(a => a.id === "sfh")!.fields[0].value, "2400", "one store: the business's Square footage fills its forms");
+  eq(sqftOnFile({ ...two, facts: one.facts }, two.stores![1]), undefined, "with two stores the business's Square footage is neither's");
+  eq(sqftCarry(withForms([app("draft", [F("sq", "Square footage")])]), "ny").lines, [], "no size on file: nothing filled");
+  eq(sqftCarried(set.lines)?.en, "The square footage is on Health permit too.", "she says which applications took it");
+}

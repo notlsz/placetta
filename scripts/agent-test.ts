@@ -4396,6 +4396,37 @@ async function seatsArrive() {
   const later = await agent({ ws: { ...one, facts: [...one.facts, { id: "f-seats", group: "operations", label: same("Seats"), value: same("80"), source: same("You told me") }] }, prompt: "What's next?", script: [() => say("Next is the business registration.")] });
   ok(later.w.apps.some(a => a.official === "sf-fire-assembly") && /Added to the plan by itself/.test(String(later.bodies[0].system)), "seats already on file at the start of a run: added, and Odelia is told to say so");
 }
+// A store's square footage said later reaches its forms (docs/AUTONOMY.md item 119, 2026-12-31): update_store and
+// add_store keep the size on the store, and every open line that asks for its floor area takes it, the way seats do.
+async function sqftArrive() {
+  console.log("\n# A store's square footage reaches its forms: update_store, add_store and the next form made");
+  const base = { name: same("x"), address: "", stage: "opening" as const, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] as string[] };
+  const hp = (id: string, value = "") => app(id, "draft", { name: same("Food service establishment permit"), official: "x", fields: [{ id: "sq", label: same("Square footage"), value }, { id: "kitchen", label: same("Kitchen square footage"), value: "" }] });
+  const two = workspace({ business: same("Valencia Noodle House"), meta: { what: "Noodle restaurant" },
+    locations: [{ id: "sf", name: same("San Francisco"), county: same("San Francisco"), state: "active" }, { id: "ny", name: same("New York"), county: same("New York"), state: "active" }],
+    stores: [{ ...base, id: "sf", name: same("San Francisco, Valencia St"), address: "500 Valencia St, San Francisco, CA", apps: ["sfh"] }, { ...base, id: "ny", name: same("New York, Pell St"), address: "9 Pell St, New York, NY", apps: ["nyh", "nyt"] }],
+    apps: [hp("nyh"), hp("nyt", "1500"), hp("sfh")] });
+  const u = await agent({ ws: two, prompt: "Pell St is 1,800 square feet.", script: [() => ask(["update_store", { store_id: "ny", square_feet: 1800 }], ["update_store", { store_id: "sf", square_feet: 12.5 }]), () => say("Saved; it's on its health permit too.")] });
+  const out = callNamed(u, "update_store"), sq = (w: typeof two, id: string) => w.apps.find(a => a.id === id)!.fields;
+  ok(u.w.stores!.find(s => s.id === "ny")!.sqft === 1800 && sq(u.w, "nyh")[0].value === "1800" && sq(u.w, "nyh")[0].from?.en === "From Stores" && sq(u.w, "nyh")[1].value === "" && sq(u.w, "nyt")[0].value === "1500" && sq(u.w, "sfh")[0].value === ""
+    && (out[0].parsed?.square_feet_on_forms as string[] | undefined)?.length === 1 && /square footage is on/.test(String(out[0].parsed?.say)),
+    "update_store square_feet 1800: the store keeps it, its empty square footage line takes it From Stores, the kitchen's, one typed and the other store's stay, and the tool says where", { out: out[0].parsed, nyh: sq(u.w, "nyh"), sfh: sq(u.w, "sfh") });
+  ok(!out[1].ok && !u.w.stores!.find(s => s.id === "sf")!.sqft, "a size that isn't whole square feet is refused and changes nothing");
+  const c = await agent({ ws: u.w, prompt: "Actually 2,000.", script: [() => ask(["update_store", { store_id: "ny", square_feet: 2000 }]), () => say("Changed to 2,000.")] });
+  ok(sq(c.w, "nyh")[0].value === "2000" && sq(c.w, "nyt")[0].value === "1500", "corrected to 2,000: the 1,800 Placetta wrote follows it, the 1,500 someone typed stays");
+  // a new store with its size, then the form made for it: the size is on it before anyone asks
+  const one = workspace({ business: same("Cupertino Tea"), meta: { what: "Tea shop" }, locations: [], stores: [], apps: [] });
+  const a = await agent({ ws: one, prompt: "Add our Cupertino store at 10100 Stevens Creek Blvd, 1,200 square feet, and start its business license.", script: [
+    () => ask(["add_store", { name: "Cupertino", address: "10100 Stevens Creek Blvd", city: "Cupertino", state: "CA", square_feet: 1200 }]),
+    cx => ask(["prepare_application", { official_form_id: "cup-license", store_id: cx.out("add_store").store_id }]),
+    () => say("Added, and its business license has the square footage on it."),
+  ] });
+  const st = a.w.stores![0], lic = a.w.apps.find(x => x.official === "cup-license"), line = lic?.fields.find(f => /square footage/i.test(f.label.en));
+  ok(st?.sqft === 1200 && callNamed(a, "add_store")[0].parsed?.square_feet === 1200 && line?.value === "1200" && line.from?.en === "From Stores",
+    "add_store square_feet 1200, then prepare_application: the license's square footage line is filled From Stores", { sqft: st?.sqft, line });
+  const bad = await agent({ ws: one, prompt: "Add Cupertino, about 1200 sq ft.", script: [() => ask(["add_store", { name: "Cupertino", city: "Cupertino", state: "CA", square_feet: -5 }]), () => say("What's its size?")] });
+  ok(!callNamed(bad, "add_store")[0].ok && !(bad.w.stores ?? []).length, "add_store with a size that isn't whole square feet adds nothing");
+}
 // A new store's phone and hours in the same breath (docs/AUTONOMY.md item 80, 2026-12-20): add_store takes them, so the
 // store holds them from its first moment and the form made for it next takes them from Stores, with no second call.
 async function contactOnAdd() {
@@ -4892,6 +4923,7 @@ async function contactByChat() {
   ok(!b1.ok && !b2.ok && bad.w.stores![0].phone === "+1 718-555-0100" && !bad.w.approvals.some(a => a.kind === "change"), "words for a phone, and a phone with a move, change nothing", [b1.out, b2.out]);
 }
 await seatsArrive();
+await sqftArrive();
 await contactByChat();
 await contactOnAdd();
 await seatsOnAdd();
