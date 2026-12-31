@@ -1,5 +1,5 @@
-/* The sound of /ask, for whoever turns it on: the music (four layers of one track, written in scripts/play-sound/score.py and played there by
-   recorded strings, brass, choir and drums beside a synthesizer) and what each thing on the screen sounds like, in the same key. It plays the way a game's does: calm while you look, and a layer more for every round.
+/* The sound of /ask, for whoever turns it on: the music (four layers of one piece, written in scripts/play-sound/score.py and played there by
+   a recorded orchestra, a choir, war drums, an organ and a clock) and what each thing on the screen sounds like, in the same key. It plays the way a game's does: calm while you look, and a layer more for every round.
    What lands, lands on the beat, because the page asks here when the next one is (`snap`) and flies there in that long.
 
    Nothing is loaded or made until `start`, which only a press or a key may call. One file holds it all, and says where the

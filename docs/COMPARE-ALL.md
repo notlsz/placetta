@@ -1885,8 +1885,8 @@ Overall 9.1 against 7.2, the plain average. What would make it 9.5: more of the 
 shop's are.
 
 **Made to be played** (the founder, the same evening: "Make bgm … better fast exciting. Make it feel like a game"). The permissions fall out of the sky and land one after another, each with a note of the tune; the ground moves; the
-count climbs as they land; each light flies to a score that stays on the device; one key plays the next line, and a press on the planet asks about the nearest town. The music is ours: 180 beats a minute, four layers (strings that run,
-big drums, a break with the brass over it, then the tune with everybody), written and played by `scripts/play-sound/` on recorded instruments anybody may use, a layer more with every round, and what lands waits for the beat it lands on. On the site it is silent until somebody presses the speaker, and whoever asks their device for less motion gets the answers without
+count climbs as they land; each light flies to a score that stays on the device; one key plays the next line, and a press on the planet asks about the nearest town. The music is ours: a clock, low strings that never stop, war drums, a church organ and
+brass, in four layers (somebody thinking; the high strings; the drums and the brass; the tune, with everybody), written and played by `scripts/play-sound/` on an orchestra recorded one note at a time that anybody may use, a layer more with every round, and what lands waits for the beat it lands on. On the site it is silent until somebody presses the speaker, and whoever asks their device for less motion gets the answers without
 any of it. The demo at `/demo` and both films (`demo/film/`, `scripts/ask-film/`) are cut to the same track. Nobody else's page was compared with it on this.
 
 **Sharp, and on time** (the founder, the night after: "make resolution higher, right now its blurry, and make it lightning fast no lag … closing screen cleaner … resolution super high"). Three things were wrong:
@@ -1897,6 +1897,11 @@ any of it. The demo at `/demo` and both films (`demo/film/`, `scripts/ask-film/`
 | A stop where the forms arrive | Seven forms filled, drawn and handed over inside one frame: a fifth of a second (205 ms) on this machine | Done a piece at a time between frames: 56 ms at worst in the same scene, and the middle frame's own work is 0.4 ms |
 | Work for the machine | Everything was worked out at every pixel, soft things too | What is soft is drawn small. A picture of the same size takes between a third and two thirds of the time it did in the shop's scenes, and three quarters on `/ask` (drawn in software here, 1,280 across); on a machine that can't keep up, fewer pixels while things move, and all of them again when they stand still |
 
-The last screen is white, with the logo, in the demo and in both films. The last line now stands over the Earth, before it. Both films are drawn again at 3,840 by 2,160, 60 pictures a second, none made up between two others. No one has watched
+The last screen is white, with the logo, in the demo and in both films. The last line now stands over the Earth, before it. Both films are drawn again at 3,840 by 2,160, 60 pictures a second, none made up between two others (the story film's first time round came out at half that, and was caught by reading the finished file). No one has watched
 them on a large screen yet, and nobody who made the music has heard it: it was measured (how loud, how the parts sit, every hit against its beat).
+
+**The music, for the third time** (the founder, two hours later: it was bad, and he said whose to learn from). The track he heard ran at 180 beats a minute on a rock drummer's break, with cheap strings played twelve times a second and a
+synthesizer over them. It was loud, on the beat and well balanced by every number we had, and it was bad. What a big film's music does and ours didn't: real players, fewer and longer notes, the pulse at half the speed with the strings
+running over it, one idea that grows for half a minute, and silence before the blow. The new one is written that way and quotes nobody. Each player was put alone to a program that names sounds: "trombone, brass, French horn", "choir",
+"orchestra, bowed strings, cello", "timpani, drum, percussion"; the last track was "electronic, video game, techno, gunshot". That says the players are believable. Whether it moves anybody is for a person to say.
 

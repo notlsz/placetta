@@ -7,7 +7,7 @@ every light is a permission that can be pressed and read at its source.
 
 It is one clock (`src/main.ts`) with ten scenes. The film is the same page told what time it is, a frame at a time.
 
-It keeps time with its music: the track is /ask's own (`src/site/ask-sound.ts`, 180 beats a minute, made by `scripts/play-sound/`),
+It keeps time with its music: the track is /ask's own (`src/site/ask-sound.ts`; a clock at 180 to the minute, made by `scripts/play-sound/`),
 a layer more for every step. `steer` says which second of a scene is which second of ours, so whatever lands, lands on a
 beat: the lines, a light a sixteenth as they're found, and after the yes, when the music stops and starts over, one light on
 every beat. Without sound the pace is the same. It ends on white, with the logo and nothing else.

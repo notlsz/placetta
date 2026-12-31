@@ -1,9 +1,8 @@
-"""The sounds of the music: real strings, brass, choir and drums (recordings anybody may use, LICENSES.md), and the synthesizers beside them."""
+"""The desk: filters, rooms, a compressor, a limiter that sees ahead, and a few saws for the noise at the bottom of the brass."""
 import os, sys, subprocess, hashlib, numpy as np, numba as nb
 from scipy import signal as sg
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from orch import SR, render
 CACHE = os.environ.get("SOUND_CACHE", "/tmp/placetta-sound"); os.makedirs(CACHE, exist_ok=True)
-DRUMS = os.environ.get("SOUND_DRUMS", "/usr/share/sonic-pi/samples")
 S16 = 4000; BEAT = 4 * S16; BAR = 16 * S16; rng = np.random.default_rng(7)
 hz = lambda n: 440 * 2 ** ((n - 69) / 12); db = lambda x: 10 ** (x / 20); sec = lambda s: int(round(s * SR))
 def st(x): return x if x.ndim == 2 else np.column_stack([x, x])
@@ -50,7 +49,6 @@ def hall(t60=2.2, pre=.018, dark=5200, seed=3, early=9, size=1.0):
         for k in range(early): y[sec((.004 + .009 * k + r.random() * .008) * size), c] += (.9 ** k) * 9 * (1 if r.random() > .5 else -1)
     y = np.vstack([np.zeros((sec(pre), 2)), y])[:n]; return y / np.sqrt((y ** 2).sum(0)).mean()
 def verb(x, ir, wet, cut=180): x = st(x); w = np.column_stack([sg.oaconvolve(x[:, c], ir[:, c])[:len(x)] for c in (0, 1)]); return x + hp(w, cut) * wet
-def wide(x, k): m, s = x.mean(1, keepdims=True), (x[:, :1] - x[:, 1:]) / 2; return np.hstack([m + s * k, m - s * k])
 # ---- synthesizers
 def saw(f, n, ph=None):
     f = np.broadcast_to(np.asarray(f, float), (n,)); d = f / SR; p = (np.cumsum(d) + (rng.random() if ph is None else ph)) % 1; y = 2 * p - 1; a = p < d; t = p[a] / d[a]; y[a] -= t + t - t * t - 1; b = p > 1 - d; t = (p[b] - 1) / d[b]; y[b] -= t * t + t + t + 1; return y
@@ -59,23 +57,10 @@ def supersaw(f, n, k=7, cents=16, spread=.9):
     y = np.zeros((n, 2)); f = np.asarray(f, float)
     for i in range(k): u = 0 if k == 1 else (i / (k - 1)) * 2 - 1; y += pan(saw(f * 2 ** (u * cents / 1200), n), u * spread * (1 if i % 2 else -1)) * (1 if abs(u) < .01 else .72)
     return y / np.sqrt(k)
-def adsr(n, a, d, s, r, hold=None):
-    h = n - sec(r) if hold is None else hold; t = np.arange(n) / SR; e = np.where(t < a, t / max(a, 1e-5), s + (1 - s) * np.exp(-(t - a) / max(d, 1e-5))); k = np.arange(n) - h; return np.where(k > 0, e * np.exp(-np.maximum(k, 0) / SR / (r / 4)), e)
 def noise(n, two=True): return rng.standard_normal((n, 2) if two else n)
 # ---- recordings
-_wav = {}
-def rec(name, semis=0.0, gain=1.0):
-    """One recorded drum, begun where it begins to sound; semis moves it up or down as a tape would."""
-    if name not in _wav:
-        b = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{DRUMS}/{name}.flac", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout; x = np.frombuffer(b, np.float32).reshape(-1, 2).astype(np.float64); a = np.abs(x).max(1); i = int(np.argmax(a > a.max() * .06)); _wav[name] = x[max(0, i - 24):] / a.max()
-    x = _wav[name]
-    if semis: r = 2 ** (semis / 12); n = int(len(x) / r); at = np.arange(n) * r; x = np.column_stack([np.interp(at, np.arange(len(x)), x[:, c]) for c in (0, 1)])
-    return x * gain
 def bank(tag, bk, prog, notes, secs=2.4, vel=118):
     """An instrument, every note of it that's needed, held; kept on disk, since it's the slow part."""
     notes = sorted(set(int(n) for n in notes)); key = hashlib.sha1(f"{tag}{bk}{prog}{notes}{secs}{vel}".encode()).hexdigest()[:16]; p = f"{CACHE}/{key}.npz"
     if not os.path.exists(p): o = render({str(n): (bk, prog, secs, [(0, secs - .1, n, vel)]) for n in notes}); np.savez(p, **o)
     z = np.load(p); return {int(k): z[k].astype(np.float64) for k in z.files}
-def bow(b, note, secs, att=.005, dec=.07, tail=.05, body=.35, seed=0):
-    """A short stroke, cut from the middle of a long one: it speaks at once, and no two are alike."""
-    x = b[int(note)]; n = sec(secs + tail); r = np.random.default_rng(seed); lo, hi = sec(.42), max(sec(.43), len(x) - n - sec(.2)); a = int(r.integers(lo, hi)); y = x[a:a + n].copy(); t = np.arange(len(y)) / SR; e = np.minimum(1, t / att) * (body + (1 - body) * np.exp(-t / dec)); k = t > secs; e[k] *= np.exp(-(t[k] - secs) / (tail / 4)); return y * e[:, None]

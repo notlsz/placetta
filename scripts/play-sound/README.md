@@ -1,31 +1,47 @@
 # The music
 
-One piece, F minor, 180 beats a minute, so a sixteenth is 4,000 samples and five frames of a film. `score.py` holds it: the chords, the tune, the
-break, and who plays what in a bar. Everything else is a use of it.
+One piece in D minor, on a clock. Low strings that never stop, leaning three, three and two; war drums that fall where they lean; a church organ;
+brass that swells out of nothing and is cut; one long tune; and silence right before everything comes in. A bar is sixteen twelfths of a second, and a
+twelfth is 4,000 samples and five frames of a film, so whatever happens on the screen happens on one.
+
+It is written in the manner of big film music and quotes none of it: every chord, stroke and note of the tune is in `score.py`.
 
 | File | What it makes |
 | --- | --- |
 | `loops.py <play.mp3> <ask-sound.json>` | The four layers of `/ask` and `/demo` that go round together (8 bars), and what each thing on the screen sounds like |
 | `films.py <plan.json> <out.wav>` | A film's track, from its plan: `scripts/ask-film/plan.py`, `demo/film/plan.py` |
-| `kit.py`, `orch.py` | The desk (filters, rooms, a limiter), the synthesizers, and the recorded instruments |
+| `score.py` | The harmony, the tune, who plays what in a bar, and the desk they're mixed on |
+| `players.py` | The players: recorded one note at a time, and the two that are made here, a pipe organ and a clock |
+| `kit.py`, `orch.py` | Filters, rooms, a limiter that sees ahead; a list of notes played through a sound font |
 
-    apt-get install fluidsynth musescore-general-soundfont sonic-pi-samples   # and python3 with numpy, scipy, numba
+    apt-get install fluidsynth musescore-general-soundfont   # and python3 with numpy, scipy, numba
+    npm i --prefix /tmp/orchestra --ignore-scripts @minicut/music-samples-1@1.0.0 @minicut/music-samples-2@1.0.0 tiny-orchestra@0.2.0
+    export SOUND_ORCHESTRA=/tmp/orchestra/node_modules
     python3 scripts/play-sound/loops.py site/media/ask/play.mp3 src/site/ask-sound.json
-
-`HEAR=<file.npy>` prints how loud each part is, by octave, and keeps the sound to be drawn. Whoever changes this can measure it (loudness, balance,
-whether the kick is on the beat, what one speaker loses) and has not heard it: say so when it's handed over, and have a person listen.
 
 The page reads the tempo from `ask-sound.json`; nothing else in it says how long a beat is.
 
+## Before it's handed over
+
+Whoever changes this may only be able to measure it. Say so, and have a person listen: the track before this one measured well and the founder called it
+bad (docs/LESSONS.md, 2026-12-31). What measuring is good for:
+
+- `HEAR=<file.npy>` prints how loud each player is, by octave, and keeps the sound to be drawn. Look at the picture: the quiet, the climbs, the silences.
+- Each player alone, given to a program that names sounds (Google's YAMNet; an npm package carries the model). It called our first war drums "basketball
+  bounce" and "arrow": too much filter and noise. Recorded skins left nearly alone are "timpani, drum, percussion". It names the horns, the strings, the choir and the organ rightly.
+- The strongest notes heard in each bar against the chord written there. The great drums rang a semitone off the chord until each was tuned to it (`_near`).
+- How much a great stroke lifts the level (about three decibels when everybody plays), on small speakers too. Only the low notes make room for a drum: when
+  everything did, the stroke was heard as a hole.
+
 ## Whose recordings these are
 
-Anybody may use them, for anything, sold or not. Nothing here is a loop or a piece of somebody's song: single notes and single drums, played by `score.py`.
+Anybody may use them, for anything, sold or not. Nothing here is a loop or a piece of somebody's song: single notes, played by `score.py`.
 
-- **MuseScore General** (`musescore-general-soundfont` 0.2.1): strings, brass, choir, timpani, drums, celesta. MIT, with parts in the public domain or CC0.
+- **Versilian Studios Chamber Orchestra 2, Community Edition** (Sam Gossner), CC0: violins, violas, cellos, basses, horn, trombone, tuba, trumpet, harp, piano, bass
+  drum, kettledrums, cymbals. From the npm packages `@minicut/music-samples-1` and `-2` 1.0.0, and `tiny-orchestra` 0.2.0 (Marian Becher), all CC0.
+- **MuseScore General** (`musescore-general-soundfont` 0.2.1): the choir, some of the great drums, and the toms. MIT, with parts in the public domain or CC0.
   Copyright © 2018-2021 S. Christian Collins; Fluid (R3) Mono © 2014-2017 Michael Cowgill; Fluid (R3) © 2000-2002, 2008 Frank Wen; Temple Blocks © 2002 Ethan Winer;
-  Drumline Cymbals © 2016 Michael Schorsch. Its ensemble strings are from Versilian Studios Chamber Orchestra 2.1.1 Community Edition (CC0).
-- **Sonic Pi's samples** (`sonic-pi-samples` 3.2.2), all CC0, from freesound.org: `drum_*` (menegass), `drum_heavy_kick` (Zajo), `bd_tek` (DWSD), `sn_dolf` (Dolfeus),
-  `sn_dub` (Adriak909), `misc_cineboom` (Northern_Monkey). Its loops, and the few sounds its own list gives no source for, are not used.
+  Drumline Cymbals © 2016 Michael Schorsch.
 
 The MIT licence of MuseScore General, kept with the sounds made from it:
 

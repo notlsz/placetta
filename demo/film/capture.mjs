@@ -6,8 +6,10 @@ import { open } from "./shoot.mjs"; import { spawn } from "node:child_process"; 
 const [, , DIR, OUT, ...only] = process.argv, still = /\/$/.test(OUT), EVERY = +(process.env.EVERY ?? 20), S = +(process.env.S ?? 1), PLAN = JSON.parse(readFileSync(new URL("./plan.json", import.meta.url), "utf8")), NUMS = (process.env.NUMS ?? "").split(",").filter(Boolean).map(Number); mkdirSync(OUT, { recursive: true });
 const { pg, errs, end } = await open({ dir: DIR, w: 1920, h: 1080, q: `film=auto&s=${S}${process.env.ROOM ? `&room=${process.env.ROOM}` : ""}`, dpr: S }); await pg.evaluate(() => window.film.ready);
 await pg.evaluate(() => { document.querySelector("#st").classList.add("film"); window.film.frames(172, () => window.__wf ?? null); window.film.go("dark", 0); const s = window.film.stage, d = s.draw.bind(s); window.__on = false; s.draw = (...a) => { if (window.__on) d(...a); }; });
-const cdp = await pg.context().newCDPSession(pg), take = async () => Buffer.from((await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 94, optimizeForSpeed: true })).data, "base64"), t0 = Date.now();
+const cdp = await pg.context().newCDPSession(pg), take = async () => Buffer.from((await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 94, optimizeForSpeed: true, clip: { x: 0, y: 0, width: 1920, height: 1080, scale: S } })).data, "base64"), t0 = Date.now();
 let clock = 0, n = 0, seed = 0;
+/** How many pixels across a JPEG is, read from the picture itself: the first film "in 4K" was saved at half that, and nothing said so. */
+const across = (b) => { let i = 2; while (b[i + 1] < 0xc0 || b[i + 1] > 0xc3) i += 2 + b.readUInt16BE(i + 2); return b.readUInt16BE(i + 7); };
 /** The page at this moment of its own clock. `on`: drawn, too. */
 const step = (t, on) => pg.evaluate(([t, i, on, nums]) => { const F = window.film, s = F.show(); if (s && nums.length) { if (s.sheets.length) s.fillMs = nums[0]; s.manyMs = nums[1]; } window.__on = on; F.frame(t, i); return [F.act(), F.since(F.act(), t)]; }, [t, seed++, on, NUMS]);
 /** On to this second of this scene, by way of everything that starts before it. */
@@ -18,7 +20,7 @@ for (const [act, K] of PLAN.scenes) {
   for (let f = 0; f < N; f++) {
     const x = local(x0 + f / 5); clock = base + x; if (still && (Math.round(x0 * 5) + f) % EVERY) { continue; }
     if (act === "open" && x < 6.5) await pg.evaluate(async (k) => { const r = await fetch(`film-way/f${String(k).padStart(3, "0")}.png`); window.__wf?.close?.(); window.__wf = await createImageBitmap(await r.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" }); }, Math.min(171, Math.max(0, Math.round(x * 30))));
-    const [a] = await step(clock, true); if (a !== act) throw new Error(`${act} was over at ${x.toFixed(2)}`); const shot = await take(); n++; if (still) writeFileSync(`${OUT}${String(Math.round(x0 * 5) + f).padStart(4, "0")}.jpg`, shot); else if (!ff.stdin.write(shot)) await new Promise((r) => ff.stdin.once("drain", r));
+    const [a] = await step(clock, true); if (a !== act) throw new Error(`${act} was over at ${x.toFixed(2)}`); const shot = await take(); if (!n++ && across(shot) !== 1920 * S) throw new Error(`a picture ${across(shot)} across, and ${1920 * S} were asked for`); if (still) writeFileSync(`${OUT}${String(Math.round(x0 * 5) + f).padStart(4, "0")}.jpg`, shot); else if (!ff.stdin.write(shot)) await new Promise((r) => ff.stdin.once("drain", r));
   }
   if (ff) { ff.stdin.end(); await done; renameSync(`${OUT}/${act}.part.mp4`, `${OUT}/${act}.mp4`); } console.log(act, N, "frames", ((Date.now() - t0) / 1000).toFixed(0), "s");
 }
