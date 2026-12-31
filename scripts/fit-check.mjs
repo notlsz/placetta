@@ -932,7 +932,8 @@ const STATES = [
   { name: "door-now-step", go: async p => { await open(p, "door"); if (!(await click(p, ".dp-here"))) return false; if (await p.locator(".dn-store").count()) await click(p, ".dn-store"); return click(p, '.dn [data-kind="health"]'); } },
   { name: "store-detail", go: async p => { await open(p, "stores"); return click(p, "button.store-row"); } },
   // the store's seats corrected in place (docs/AUTONOMY.md item 36): the line under the address opens to one field
-  { name: "store-detail-seats", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false; return click(p, ".sd-seats .lnk"); } },
+  { name: "store-detail-seats", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false; return click(p, ".sd-seats:not(.sd-area) .lnk"); } },
+  { name: "store-detail-area", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false; return click(p, ".sd-area .lnk"); } },
   // the store's phone and hours, with the app each came from, corrected in place (docs/AUTONOMY.md item 77)
   { name: "store-detail-phone", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false; return click(p, ".sd-phone .lnk"); } },
   { name: "store-detail-hours", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false; return click(p, ".sd-hours .lnk"); } },

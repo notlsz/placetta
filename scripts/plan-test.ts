@@ -451,6 +451,7 @@ import { kindFactsAt, kindsOf } from "../src/forms/kinds";
 // seats, puts the city's place of assembly permit in that store's plan by itself, with why, and the "if" line goes.
 import { firstWorkspace } from "../src/plan/start";
 import { seatsCarried, seatsCarry } from "../src/plan/seatsLines";
+import { areaCarried, areaCarry, areaOnFile, areaSet, sqftTyped } from "../src/plan/areaLines";
 import { seatsApplied, seatsSet, seatsSteps } from "../src/plan/seatsStep";
 import { docSeats } from "../src/plan/seatsDoc";
 {
@@ -525,6 +526,30 @@ import { docSeats } from "../src/plan/seatsDoc";
   const oneStore = { ...seat(sf, "80"), apps: [...sf.apps, health("draft", [F("seats", "Number of seats")], "sfh")] };
   eq(seatsCarry(oneStore, oneStore.stores![0].id, undefined, new Set(["sfh"])).ws.apps.find(a => a.id === "sfh")!.fields[0].value, "80", "one store: the Seats fact fills its forms");
   eq(seatsCarry(withForms([health("draft", [F("seats", "Number of seats")])]), "ny", undefined).lines, [], "no count on file: nothing filled");
+  // Square footage said later reaches the forms too (docs/AUTONOMY.md item 119): kept on the store, carried as the seats are
+  const sized = withForms([health("draft", [F("sq", "Square footage"), F("tot", "Total sq ft", "2,400"), F("pat", "Square footage of the outdoor patio"), F("lot", "Lot area (square feet)"), F("both", "Seats and square footage"), F("fa", "Floor area of the premises")])]);
+  const a18 = areaSet(sized, "ny", 1800), n18 = a18.ws.apps.find(a => a.id === "nyh")!;
+  eq([a18.ok, a18.ws.stores!.find(s => s.id === "ny")!.sqft, n18.fields.map(f => f.value), n18.fields[0].from?.en, a18.lines.map(l => l.line), a18.ws.audit[0].action.en],
+    [true, 1800, ["1800", "2,400", "", "", "", "1800"], "From Stores", ["Square footage", "Floor area of the premises"], "Set the square footage"],
+    "1,800 sq ft on the store's page: its empty size lines take it; a size someone typed, the patio, the lot and a line asking for more stay");
+  eq(areaSet(a18.ws, "ny", 2000).ws.apps.find(a => a.id === "nyh")!.fields.map(f => f.value), ["2000", "2,400", "", "", "", "2000"], "corrected to 2,000: the 1,800 Placetta wrote follows it");
+  eq(areaSet(a18.ws, "ny", undefined).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "", "cleared: the size Placetta wrote goes with it");
+  const guessed = withForms([health("draft", [{ ...F("sq", "Square footage", "1500", "Estimate from 60 seats"), confirm: true }])]);
+  const g = areaSet(guessed, "ny", 1750).ws.apps.find(a => a.id === "nyh")!.fields[0];
+  eq([g.value, g.confirm, g.from?.en], ["1750", undefined, "From Stores"], "Odelia's estimate nobody confirmed gives way to the store's own size, and needs no confirming");
+  eq(seatsSet(withForms([health("draft", [{ ...F("seats", "Number of seats", "60", "Estimate"), confirm: true }])]), "ny", 60, T).ws.apps.find(a => a.id === "nyh")!.fields[0].confirm, undefined, "an estimate that matches the count on file is the count on file: no confirming");
+  const copiedSq = { ...withForms([health("draft", [F("sq", "Square footage", "1,800", "From this location's details")])]) };
+  const cs = { ...copiedSq, stores: copiedSq.stores!.map(s => (s.id === "ny" ? { ...s, replica: { source: "sf", at: T, reused: [], sqft: "1,800" } } : s)) };
+  eq([areaOnFile(cs.stores!.find(s => s.id === "ny")!), areaSet(cs, "ny", 1650).ws.apps.find(a => a.id === "nyh")!.fields[0].value], [1800, "1650"], "a copied store's size from the batched form is on file, and a corrected one follows it onto the form");
+  for (const st of ["ready", "filing", "review", "approved"])
+    eq(areaSet(withForms([health(st, [F("sq", "Square footage")])]), "ny", 1800).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "", `a form ${st} never takes a new size`);
+  eq(areaSet({ ...sized, stores: sized.stores!.map(s => (s.id === "ny" ? { ...s, apps: [] } : { ...s, apps: [...(s.apps ?? []), "nyh"] })) }, "ny", 1800).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "", "another store's form never takes this store's size");
+  eq([areaSet(sized, "ny", 0).ok, areaSet(sized, "ny", 12.5).ok, areaSet(sized, "ny", 1e7).ok, areaSet(sized, "nowhere", 900).ok], [false, false, false, false], "a size that isn't 1 to 9,999,999 whole square feet, or a store that isn't there, changes nothing");
+  eq(areaSet(a18.ws, "ny", 1800).ws === a18.ws, true, "the same size again changes nothing");
+  eq([sqftTyped("1,800"), sqftTyped("1800 sq ft"), sqftTyped("１８００"), sqftTyped("about 1800"), sqftTyped("")], [1800, 1800, 1800, undefined, undefined], "sizes as people type them");
+  const laterSq = withForms([health("draft", [F("sq", "Square footage")])]);
+  eq(areaCarry({ ...laterSq, stores: laterSq.stores!.map(s => (s.id === "ny" ? { ...s, sqft: 950 } : s)) }, "ny", undefined, new Set(["nyh"])).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "950", "a form prepared after the size was given takes it");
+  eq(areaCarried(a18.lines)?.en, "The square footage is on Health permit too.", "she says where the size went");
   // Seats read off a floor plan with several stores (docs/AUTONOMY.md item 118): the store the plan names takes the count
   const plan = (seats: string, more: { label: string; value: string }[] = []) => [{ label: "Seats", value: seats, quote: `Seating: ${seats}` }, ...more.map(m => ({ ...m, quote: m.value }))];
   const byApp = withForms([health("draft", [F("seats", "Number of seats")])]);

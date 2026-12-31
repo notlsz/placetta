@@ -29,7 +29,7 @@ export const FIRST_CITIES = { en: ["los-angeles", "new-york-city", "san-francisc
 export const WORDS = {
   en: {
     askKind: "What are you opening?", askKindIn: "What are you opening in {c}?", missh: "{K} in {c}", miss: "This one isn't ready made. Odelia can draw it up now, free, or pick the closest below.", askCity: "Where will it be?", find: "Find your city", more: "More", back: "Back",
-    none: "No ready list for {q} yet.", ask: "Have Odelia draw it up",
+    none: "No ready list for {q} yet.", ask: "Have Odelia draw it up", else: "Something else, for a company or for yourself",
     h: "Open {a} {k} in {c}", pickKind: "Your business", pickCity: "City",
     sub: "{n} filings with {g} agencies. {f} in fixed government fees, plus the ones that depend on your store.", subv: "{n} filings with {g} agencies. Their fees depend on your store.", subf: "{n} filings with {g} agencies, {f} in government fees.", subfree: "{n} filings with {g} agencies, all of them free.", subn: "{n} filings with {g} agencies.",
     part: "The first {n} filings, with {g} agencies. The city's own offices can ask for more.",
@@ -54,7 +54,7 @@ export const WORDS = {
   },
   zh: {
     askKind: "您想开什么店？", askKindIn: "您想在{c}开什么店？", missh: "在{c}开{k}", miss: "这一份还没有现成的清单。Odelia 现在就能为您列出来，免费；也可以在下面选最接近的一项。", askCity: "开在哪座城市？", find: "搜索城市", more: "更多", back: "返回",
-    none: "暂时没有{q}的现成清单。", ask: "让 Odelia 来列",
+    none: "暂时没有{q}的现成清单。", ask: "让 Odelia 来列", else: "办别的事，公司的、个人的都可以",
     h: "在{c}开{k}", pickKind: "您的业务", pickCity: "城市",
     sub: "共 {n} 项，涉及 {g} 个机构。固定金额的政府规费约 {f}，其余的按店铺情况计算。", subv: "共 {n} 项，涉及 {g} 个机构。费用按店铺情况计算。", subf: "共 {n} 项，涉及 {g} 个机构，政府规费约 {f}。", subfree: "共 {n} 项，涉及 {g} 个机构，全部免费。", subn: "共 {n} 项，涉及 {g} 个机构。",
     part: "先列出 {g} 个机构的 {n} 项。当地主管部门可能另有要求。",
@@ -93,6 +93,7 @@ export function planBody(l, { leads, kinds, cities, papers, hant = false }) {
 <header class="pn-head"><h1 data-h tabindex="-1">${w.askKind}</h1><p class="pn-sub" data-sub hidden></p><p class="pn-miss" data-miss hidden><a class="gv-btn" data-draw href="/app/">${w.ask}</a></p></header>
 <section class="pn-ask" data-ask>
 <div class="pn-tiles" data-tiles>${FIRST_KINDS.map(tile).join("")}<button type="button" class="pn-tile pn-tile-m" data-more><span>${w.more}</span></button></div>
+<p class="pn-else"><a href="${hant ? "/zh-hant" : zh ? "/zh" : ""}/ask">${w.else}</a></p>
 <div class="pn-where" data-where hidden><label class="pn-find"><span class="gv-sr">${w.find}</span><input type="search" data-find placeholder="${w.find}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search"></label><div class="pn-chips" data-chips>${FIRST_CITIES[l].map(s => { const c = city(s); return c ? `<button type="button" data-c="${s}">${c[1 + i]}</button>` : ""; }).join("")}</div><p class="pn-none" data-none hidden></p></div>
 </section>
 <aside class="pn-card" data-card hidden>

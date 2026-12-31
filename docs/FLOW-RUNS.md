@@ -71,9 +71,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   pass, which is the right way to be wrong, but it is a red build with nothing broken. Not seen in CI. If it is: have
   the file's process write its report where a forced exit can't cut it, and check first that a file destination isn't
   cut the same way (Node's reporters write through a stream).
-- Five old papers to take out (2026-12-26): `irs-fss4.pdf`, `nj-reg.pdf`, `sat-co.pdf`, `ga-dol.pdf` and `irs-5472.pdf` in `public/forms` are
-  last year's, kept for the deploy that replaced them, whose server functions ask for the old names until they're live. Delete
-  them in the next push after that one's functions deploy.
 - The free forms (2026-12-25, `src/site/desk.ts`): not yet opened on a real iPhone or inside WeChat, where the first question
   asks for the browser. 107 more of the forms we can fill are on no plan, so none opens by itself: their lines would have to be
   read beside each form first (`src/once/lines.ts`), as the 92's were.
