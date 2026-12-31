@@ -5,11 +5,15 @@
 // application it was uploaded to belongs to that store, or the address printed on it is that store's (the same place,
 // read as an address fact is, src/storeContact.ts addressFact), or, in a store's own job, the plan names no other.
 // Never on a store it doesn't name: two stores named, an address that is no store's, or two counts in one plan, and the
-// count waits for the person to say whose. A count already on the store that differs is never overwritten by a
+// count waits for the person to say whose. A plan's file name says whose too (item 120, 2026-12-31): "astoria-floor-plan.pdf"
+// is the Astoria store's when a word or place only that store has is in it (docStores, src/storeDocs.ts, the rule
+// Documents and a store's bot already read a file's store by), and only when no application or printed address names
+// another; a name both stores fit ("new-york-plan.pdf" with two in New York) names neither. A count already on the store that differs is never overwritten by a
 // document: both are put to the person. With one store nothing changes here: the Seats fact already counts for it.
 // Pure: the caller applies the count (seatsNow in src/live.ts) and says what changed.
 import type { Doc, Store, Workspace } from "../model";
 import { addressFact } from "../storeContact";
+import { docStores } from "../storeDocs";
 import { seatsFact } from "./seats";
 
 const SEATS_LABEL = /^(number of )?seats$/i;
@@ -18,13 +22,13 @@ const ADDRESS_LABEL = /\baddress\b|\bpremises\b|\bstorefront\b|地址/i;
 export type DocFact = { label: string; value: string; quote: string };
 export type DocSeats =
   | { kind: "none" }                                                         // no one count, or one store (the fact counts)
-  | { kind: "store"; store: Store; n: number; quote: string; by: "application" | "address" | "job" }
+  | { kind: "store"; store: Store; n: number; quote: string; by: "application" | "address" | "name" | "job" }
   | { kind: "same"; store: Store; n: number; quote: string }                 // the store already holds that count
   | { kind: "differs"; store: Store; n: number; had: number; quote: string } // the store holds another: the person decides
   | { kind: "whose"; n: number; quote: string };                             // the plan doesn't say which store
 
-/** Whose seats a document's Seats fact is, by what the document itself says (its application, its printed address). */
-export function docSeats(w: Workspace, doc: Pick<Doc, "name" | "app">, facts: DocFact[], jobStore?: string): DocSeats {
+/** Whose seats a document's Seats fact is, by what the document itself says (its application, its printed address, its file name). */
+export function docSeats(w: Workspace, doc: Pick<Doc, "name" | "app"> & { tag?: Doc["tag"] }, facts: DocFact[], jobStore?: string): DocSeats {
   const stores = w.stores ?? [];
   if (stores.length <= 1) return { kind: "none" };
   const said = facts.filter(f => SEATS_LABEL.test(f.label.trim()));
@@ -42,7 +46,11 @@ export function docSeats(w: Workspace, doc: Pick<Doc, "name" | "app">, facts: Do
     if ((a.kind === "same" || a.kind === "fix") && a.store) named.add(a.store.id);
     else if (a.kind === "other" && /\d/.test(f.value)) elsewhere = true;
   }
-  const by: "application" | "address" | "job" = named.size && doc.app && stores.some(s => named.has(s.id) && (s.apps ?? []).includes(doc.app!)) ? "application" : named.size ? "address" : "job";
+  const fromPaper = named.size > 0;
+  // the file's own name: a word or a place only one store has ("astoria-floor-plan.pdf"), read as Documents reads it
+  const byName = docStores(w, [{ id: "plan", name: doc.name, kind: "pdf", size: 0, by: "you", at: "", tag: doc.tag ?? { en: "", zh: "" } } as Doc]).get("plan");
+  if (byName) named.add(byName);
+  const by: "application" | "address" | "name" | "job" = fromPaper && doc.app && stores.some(s => named.has(s.id) && (s.apps ?? []).includes(doc.app!)) ? "application" : fromPaper ? "address" : byName ? "name" : "job";
   if (elsewhere || named.size > 1 || (jobStore && named.size === 1 && !named.has(jobStore))) return { kind: "whose", n, quote };
   const id = named.size === 1 ? [...named][0] : jobStore;
   const store = id ? stores.find(s => s.id === id) : undefined;

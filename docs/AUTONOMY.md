@@ -452,9 +452,8 @@ item in a row on one axis, one focus per screen).
     she asks whose, or puts both counts to the person (src/plan/seatsDoc.ts). Remainder: items 120 to 122.)
 119. (Done 2026-12-31 09:00 UTC: a store keeps its own square footage, typed on its page or said in the chat, and every
     open line of its own forms that asks for the size alone takes it, src/plan/areaLines.ts; log.)
-120. A floor plan whose file name says whose: "astoria-floor-plan.pdf" uploaded to Documents (no application) with no
-    address printed on it waits on "which store?" today (item 118). Read the store's name or neighborhood in the file
-    name with factStores' rule (every word accounted for, a borough read through placesOut), and only when one store fits.
+120. (Done 2026-12-31 17:00 UTC: a floor plan's file name or label that names one store and no other, "astoria-floor-plan.pdf",
+    法拉盛平面图.pdf, puts its seats on that store by docStores' rule, src/plan/seatsDoc.ts; log.)
 121. The plan's other counts on the same store: a floor plan states hand sinks and floor area beside the seats, and
     with several stores they stay business facts that fill no store's form. Carry "Floor area" through docSeats' rule
     onto the store's square footage (areaSet, src/plan/areaLines.ts, item 119), and hand sinks onto the store's health forms' sink line.
@@ -734,8 +733,25 @@ item in a row on one axis, one focus per screen).
     record in Suite 2 beside its live one in Suite 5 of the same building says nothing. Where both records carry a
     suite or unit and they differ, read them as two places.
 
+159. A plan's file name in the other languages and scripts: docStores folds Chinese and Latin, so "plano-astoria.pdf"
+    works but "アストリア平面図.pdf" or "아스토리아 도면.pdf" reads as no store. Read a store's place names in the scripts
+    farPlace already holds (item 132) before a file name is read as nobody's.
+160. A plan's other facts by its file name too: item 120 reads the name for the seats alone; the plan's floor area (item
+    121) and its hand sinks should take the same store, with the same rule, in one pass.
+
 ## Log
 
+- 2026-12-31 17:00 UTC (Dec 31 noon, Eastern), autonomy builder: a floor plan's file name says whose (item 120; no
+  database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104
+  still wait). Before, with several stores, "astoria-floor-plan.pdf" uploaded to Documents with no application and no
+  address printed on it put its seats to the owner as "which store?" (1 question a plan, and the count typed on the
+  store's page). Now docSeats reads the file's name and label with docStores' rule (src/storeDocs.ts: a word of one
+  store's name, or a place only its address is in, so 法拉盛平面图.pdf is Flushing's), and the count goes on that store,
+  deciding its place of assembly permit and filling its open seats lines (0 questions). A name both stores fit ("queens-",
+  "new-york-" with two there), a name of one store on the other's application or beside the other's printed address, and
+  in a store's own job a plan named for another store, still ask. 11 new checks in test:plan (they fail without it). No
+  screen changed. Score 9.5: as Harvey and Legora file a document to its matter from what the document and its name
+  say, with a conflict always put to a person; other scripts and the plan's other counts are items 159 and 160.
 - 2026-12-31 09:00 UTC (Dec 31 4 am, Eastern), autonomy builder: a store keeps its own square footage and its forms take
   it (item 119; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76,
   88, 99 and 104 still wait). Before, "Square footage" on a store's health and building forms was filled only for a

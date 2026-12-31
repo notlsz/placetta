@@ -568,6 +568,21 @@ import { docSeats } from "../src/plan/seatsDoc";
   eq([pdif.kind, pdif.kind === "differs" && pdif.had], ["differs", 70], "a count the owner set is never overwritten by a document: both go to the person");
   eq([docSeats(sf, { name: "p" }, plan("90")).kind, docSeats(two, { name: "p" }, plan("90 inside, 20 outside"), "ny").kind, docSeats(two, { name: "p" }, [...plan("90"), ...plan("60")], "ny").kind, docSeats(two, { name: "p" }, [{ label: "Hand sinks", value: "2", quote: "2" }], "ny").kind],
     ["none", "none", "none", "none"], "one store (the Seats fact counts), a count that isn't a number, two counts in one plan, or no seats: nothing here");
+  // a plan's file name says whose (docs/AUTONOMY.md item 120): a word or place only one store has, and nothing on it naming another
+  const pn = docSeats(two, { name: "new-york-floor-plan.pdf" }, plan("90"));
+  eq([pn.kind, pn.kind === "store" && pn.store.id, pn.kind === "store" && pn.by], ["store", "ny", "name"], "new-york-floor-plan.pdf with nothing else on it: the New York store's 90 seats");
+  eq(docSeats(two, { name: "Floor plan.pdf", tag: B("New York floor plan", "纽约平面图") }, plan("90")).kind, "store", "the document's label says it as well as its file name");
+  eq(docSeats(two, { name: "san-francisco-plan.pdf" }, plan("90"), "ny").kind, "whose", "in the New York store's job, a plan named for San Francisco is never put on New York");
+  eq(docSeats(two, { name: "new-york-plan.pdf" }, plan("90", [{ label: "Address", value: "500 Main St, San Francisco, CA" }])).kind, "whose", "a name of one store and a printed address of the other: nobody's");
+  eq(docSeats(byApp, { name: "san-francisco-plan.pdf", app: "nyh" }, plan("90")).kind, "whose", "a name of one store on the other store's application: nobody's");
+  const pna = docSeats(byApp, { name: "new-york-plan.pdf", app: "nyh" }, plan("90"));
+  eq([pna.kind, pna.kind === "store" && pna.by], ["store", "application"], "name and application agree: the application is why");
+  eq([docSeats(two, { name: "floor-plan-final-v2.pdf" }, plan("90")).kind, docSeats(two, { name: "main-plan.pdf" }, plan("90")).kind], ["whose", "whose"], "a name with no store's word in it ('main' is everybody's street): she asks whose");
+  const queens = { ...two, stores: [{ ...two.stores[0], id: "ast", name: B("Astoria", "阿斯托利亚"), address: "31-01 Broadway, Astoria, NY 11106", apps: [] }, { ...two.stores[1], id: "fl", name: B("Flushing", "法拉盛"), address: "136-20 Roosevelt Ave, Flushing, NY 11354", apps: [] }] };
+  const pq = docSeats(queens, { name: "astoria-floor-plan.pdf" }, plan("60"));
+  eq([pq.kind, pq.kind === "store" && pq.store.id], ["store", "ast"], "astoria-floor-plan.pdf: the Astoria store's, not Flushing's");
+  eq(docSeats(queens, { name: "法拉盛平面图.pdf" }, plan("60")).kind === "store" && (docSeats(queens, { name: "法拉盛平面图.pdf" }, plan("60")) as { store: { id: string } }).store.id, "fl", "法拉盛平面图.pdf: the Flushing store's");
+  eq(docSeats(queens, { name: "queens-floor-plan.pdf" }, plan("60")).kind, "whose", "a borough both stores are in names neither: she asks whose");
 }
 // Live music an app lists, after the plan (docs/AUTONOMY.md item 34, 2026-12-18): Google Business Profile's "Live music" for
 // a store puts its city's entertainment permit in that store's plan by itself, with the app's words and the agency's.
