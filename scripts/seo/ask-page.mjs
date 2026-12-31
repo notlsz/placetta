@@ -24,7 +24,7 @@ export const ASK_WORDS = {
     forms: "Fill in my forms", form: "Fill in my form", odelia: "Have Odelia do it", ask: "Ask a person",
     mail: "Your email", mailph: "you@company.com", yes: "Yes", wait: "Sending", sent: "Yes. We'll write to {e}.", sentp: "Nothing is filed until you approve it.", bad: "That email doesn't look right.", err: "That didn't send. Try once more.",
     needs: "Add a place and the rest appears.", passL: "Passport", passo: "Another passport", pass: "{c} passport", ownL: "Whose company", ownnew: "For a new company", ownold: "For a company that already exists",
-    next: "Another", score: "Permissions you've lit: {n}", snd: "Sound", start: "Press any key", tap: "Tap to play",
+    next: "Another", score: "Permissions you've lit: {n}", snd: "Sound", music: "Music: Vanguard by Scott Buckley, CC BY 4.0", start: "Press any key", tap: "Tap to play",
   },
   zh: {
     q: "您想做什么？", ph: "在伦敦开办公室", every: "每一点光，都是一项许可。目前 {n} 项。点一点看。",
@@ -37,7 +37,7 @@ export const ASK_WORDS = {
     forms: "帮我填好表格", form: "帮我填好表格", odelia: "交给 Odelia 办理", ask: "请人来查",
     mail: "您的邮箱或微信号", mailph: "邮箱或微信号", yes: "好", wait: "正在发送", sent: "好。我们会联系 {e}。", sentp: "您点头之前，不会提交任何材料。", bad: "请填写邮箱或微信号。", err: "没有发送成功，请再试一次。",
     needs: "写上地点，其余几项就会出现。", passL: "护照", passo: "换一本护照", pass: "持{c}护照", ownL: "公司情况", ownnew: "以新公司为例", ownold: "以已成立的公司为例",
-    next: "换一个", score: "您点亮的许可：{n}", snd: "声音", start: "按任意键开始", tap: "点按开始",
+    next: "换一个", score: "您点亮的许可：{n}", snd: "声音", music: "音乐：Scott Buckley《Vanguard》，CC BY 4.0", start: "按任意键开始", tap: "点按开始",
   },
 };
 const attr = s => JSON.stringify(s).replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/</g, "&lt;");
@@ -62,5 +62,5 @@ export function askBody(l, { leads, fill, permissions, mark, lang, legal }) {
 <p class="ak-every">${w.every.replace("{n}", n)}</p>
 <button type="button" class="ak-next" data-next>${w.next}</button>
 </main>
-<footer class="ak-foot">${legal.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}</footer>`;
+<footer class="ak-foot">${legal.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}<a href="https://www.scottbuckley.com.au/library/vanguard/" target="_blank" rel="noopener">${w.music}</a><span data-locale-picker></span></footer>`;
 }

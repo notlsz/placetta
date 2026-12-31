@@ -3,7 +3,7 @@
    The clock keeps time with the music: what lands, lands on a beat. */
 import { EXAMPLE, plan, sheet, type Need, type Sheet } from "./engine";
 import { Stage, type Look, type Paper, type RoomMeta } from "./gl";
-import { BEAT, Sound } from "../../src/site/ask-sound";
+import { BEAT, Sound, STRONG } from "../../src/site/ask-sound";
 import { Steady } from "../../src/site/steady";
 import { EN, type Words } from "./words";
 import Ear from "../ear.js";
@@ -58,7 +58,7 @@ const files: Files = { json: async (p) => JSON.parse(new TextDecoder().decode(aw
 /* ---- the set */
 document.body.insertAdjacentHTML("beforeend", `<canvas id="gl"></canvas><div id="st">
 <div id="tags"></div><div id="fly"></div>
-<section id="gate"><h1 class="big" id="q1"></h1><p id="q2"></p><button type="button" id="q3"></button><i id="ld"></i></section><div id="dk"><h1 class="big" id="d1"></h1><h1 class="big" id="d2"></h1><h1 class="big" id="d3"></h1></div><h1 class="big" id="d4"></h1>
+<section id="gate"><h1 class="big" id="q1"></h1><p id="q2"></p><button type="button" id="q3"></button><a id="by" href="https://www.scottbuckley.com.au/library/vanguard/" target="_blank" rel="noopener"></a><i id="ld"></i></section><div id="dk"><h1 class="big" id="d1"></h1><h1 class="big" id="d2"></h1><h1 class="big" id="d3"></h1></div><h1 class="big" id="d4"></h1>
 <form id="ask" autocomplete="off"><p><span data-w="open"></span> <span id="art"></span> <label><input size="1" id="kind" aria-label="Business" spellcheck="false" autocapitalize="none"><i></i></label> <span data-w="in"></span> <label><input size="1" id="city" aria-label="City" spellcheck="false"><i></i></label> <span data-w="called"></span> <label><input size="1" id="name" aria-label="Name" spellcheck="false" maxlength="26"><i></i></label></p><ul id="sug" hidden></ul><small id="askh"></small><button class="go"></button></form>
 <section id="found"><h1 class="big" id="f1"></h1><p id="f3"></p></section>
 <section id="filled"><h1 class="big"><span id="g1"></span><span id="g2"></span></h1></section><p id="g4"></p>
@@ -147,27 +147,27 @@ const until = (t: number) => { const w = wall(); let i = road.length - 1; while 
 function steer(p: number, marks: [number, number][] = []): void { const t = clock(), w = wall(), r: [number, number][] = [[w, t]]; for (const [s, x] of marks) { const l = r[r.length - 1]; if (w + s > l[0] + .02 && x > l[1]) r.push([w + s, x]); } road = r; pace = p; }
 const speed = () => { const w = wall(); let i = road.length - 1; while (i && road[i][0] > w) i--; const n = road[i + 1]; return n ? (n[1] - road[i][1]) / (n[0] - road[i][0]) : pace; };
 
-/* ---- what it sounds like: the page's own track (src/site/ask-sound.ts), a layer more for every step, and each thing's own note */
+/* ---- what it sounds like: the page's own track (src/site/ask-sound.ts), up a step as the story goes, and each thing's own note */
 const tune = new Sound("data/play.mp3"); let started: Promise<void> | null = null, quiet = false;
 const tap = (id: string, at = 0, v = 1, pan = 0, rate = 1) => { if (!FILM && !quiet) tune.play(id, at, v, pan, rate); }, note = (i: number, at: number, v: number, pan = 0) => tap(`n${Math.max(0, Math.min(11, i))}`, at, v, pan);
 /** Later in a scene, if it's still that scene. */
 const soon = (a: Act, t: number, f: () => void) => { later.push([t, () => { if (act === a) f(); }]); };
 /** The lights of a yes: the music stops, and comes back with the first of them; then one on every beat, and the last, with the rest of the room, on a strong one. */
-function lights(s: Show, t: number): void { const n = s.order.length, step = n > 17 ? BEAT / 2 : BEAT, first = 2 * BEAT, end = first + Math.ceil(((n - 1) * step) / BEAT / 2 - .01) * BEAT * 2; if (!quiet) tune.drop(first, 2); steer(PACE.light!, [...s.order.slice(0, -1).map((_, j) => [first + j * step, t + s.on[j]] as [number, number]), [end, t + s.end]]);
+function lights(s: Show, t: number): void { const n = s.order.length, step = n > 17 ? BEAT / 2 : BEAT, first = 2 * BEAT, end = first + Math.ceil(((n - 1) * step) / STRONG - .01) * STRONG; if (!quiet) tune.drop(first, 2); steer(PACE.light!, [...s.order.slice(0, -1).map((_, j) => [first + j * step, t + s.on[j]] as [number, number]), [end, t + s.end]]);
   s.order.forEach((_, j) => { if (j === n - 1) return; const at = first + j * step, pan = rnd(j, 5) - .5; tap("land", at - .1, .8, pan); tap("fly", Math.max(0, at - .5), .10, pan, 2); note(n > 13 ? Math.round((j * 11) / (n - 1)) : [0, 1, 3, 5, 5, 6, 4, 5, 7, 8, 9, 11][j % 12], at, .75, pan * .6); }); tap("yes", end, .9); soon("light", t + s.end - .06, () => tune.level(3)); }
 /** A scene's own beats, and what is heard at them. */
 function sing(a: Act, t: number): void {
   if (FILM || !started) return; void started.then(() => { if (act !== a || T[a] !== t) return; const s = S, p = PACE[a] ?? 1, at = (x: number) => until(t + x), z = (min: number, step = BEAT) => tune.snap(min, step);
-    if (a === "dark") { const o = z(.35); tune.level(0); steer(p, [0, 2, 4, 7].map((b, i) => [o + b * BEAT, t + [1.6, 3.55, 5.5, 8.05][i]])); tap("fly", .1, .5, -.5, .62); [1.6, 3.55, 5.5, 8.05].forEach((x, i) => { tap("land", at(x) - .1, .7); note([0, 1, 3, 5][i], at(x), .6); }); }
+    if (a === "dark") { const o = z(.35, STRONG); tune.level(0); steer(p, [0, 3, 6, 9].map((b, i) => [o + b * BEAT, t + [1.6, 3.55, 5.5, 8.05][i]])); tap("fly", .1, .5, -.5, .62); [1.6, 3.55, 5.5, 8.05].forEach((x, i) => { tap("land", at(x) - .1, .7); note([0, 1, 3, 5][i], at(x), .6); }); }
     if (a === "ask") tune.level(0);
     if (a === "find" && s) { const n = s.needs.length, q = BEAT / (n > 20 ? 8 : 4), o = z(.2, BEAT / 4); steer(p, [[o, t + .55], [o + (n - 1) * q, t + .55 + (n - 1) * .07]]); s.needs.forEach((_, i) => { tap("land", o + i * q - .1, .22, rnd(i) - .5); note(n > 12 ? Math.round((i * 11) / (n - 1)) : i, o + i * q, .5, rnd(i, 2) * 1.4 - .7); }); soon(a, t + .5 + n * .07, () => tune.level(1)); }
-    if (a === "fill" && s) { const n = s.sheets.length || 1; tune.level(1); steer(p, ([[.3, .3], [2.4, 1], [4, 1.91], [5, 2.5], [7, 3.66], [12, 5.6]] as const).map(([b, x]) => [b * BEAT, t + x] as [number, number])); tap("start", 0, .55); for (let i = 0; i < 10; i++) tap(`key${i % 4}`, .16 + i * .06, .7); for (let i = 0; i < n; i++) { const pan = -.6 + (1.2 * i) / n; tap("fly", at(1 + i * .13), .22, pan, 1.8); note(i + 2, at(2.5 + i * .16), .5, pan); } for (let i = 0; i < 22; i++) tap(`key${(i * 3) % 4}`, at(3.7) + i * .045, .4, Math.sin(i) * .6); tap("coin1", at(5.6), .8); tap("coin2", at(5.6) + .1, .8); }
+    if (a === "fill" && s) { const n = s.sheets.length || 1; tune.level(1); steer(p, ([[.3, .3], [3, 1], [4.5, 1.91], [6, 2.5], [8, 3.66], [13.5, 5.6]] as const).map(([b, x]) => [b * BEAT, t + x] as [number, number])); tap("start", 0, .55); for (let i = 0; i < 10; i++) tap(`key${i % 4}`, .16 + i * .06, .7); for (let i = 0; i < n; i++) { const pan = -.6 + (1.2 * i) / n; tap("fly", at(1 + i * .13), .22, pan, 1.8); note(i + 2, at(2.5 + i * .16), .5, pan); } for (let i = 0; i < 22; i++) tap(`key${(i * 3) % 4}`, at(3.7) + i * .045, .4, Math.sin(i) * .6); tap("coin1", at(5.6), .8); tap("coin2", at(5.6) + .1, .8); }
     if (a === "yes") { tune.level(0); tap("fly", 0, .5, 0, 1.4); }
     if (a === "light" && s && road.length < 3) lights(s, t);
-    if (a === "open") { const o = z(2.8, 4 * BEAT); steer(p, [[o * .68, t + 4.4], [o - .3, t + 6.35], [o, t + 6.87]]); tune.level(2); tap("fly", .2, .7, 0, .45); [0, .09, .2].forEach((d, i) => tap(`key${i}`, at(6.35 + d), 1)); tap("yes", o, .85); soon(a, t + 6.8, () => tune.level(3)); }
-    if (a === "many" && s) { const o = z(2.5, 2 * BEAT); steer(p, [[.4, t + .95], [o * .48, t + 3.6], [o - .2, t + 6.74], [o, t + 7.25]]); tune.level(0); tap("big", 0, .8); tap("fly", 0, .7, 0, .5); s.many.forEach((m, i) => { if (i && !(s.many.length > 24 && i % 2)) note((i * 7) % 12, at(m.at), .3, rnd(i, 9) * 1.6 - .8); }); soon(a, t + 3.5, () => tune.level(1)); tap("big", o, .8); note(9, o, .6); }
-    if (a === "world") { const o = z(2.2, 2 * BEAT); steer(p, [[o, t + 4.7]]); tune.level(3); tap("big", 0, .9); for (let i = 0; i < 40; i++) note((i * 5) % 12, .1 + i * .108 + .03 * Math.sin(i * 5), .16, rnd(i, 8) * 1.8 - .9); tap("land", o - .1, .8); note(11, o, .6); }
-    if (a === "end") { const o = z(2.5, 4 * BEAT); steer(p, [[o * .82, t + 2.4], [o, t + 3.8]]); tap("fly", Math.max(0, o - .9), .7); tap("yes", o, .95); soon(a, t + 3.7, () => tune.level(0)); }
+    if (a === "open") { const o = z(2.8, STRONG); steer(p, [[o * .68, t + 4.4], [o - .3, t + 6.35], [o, t + 6.87]]); tune.level(1); tap("fly", .2, .7, 0, .45); [0, .09, .2].forEach((d, i) => tap(`key${i}`, at(6.35 + d), 1)); tap("yes", o, .85); soon(a, t + 6.8, () => tune.level(2)); }
+    if (a === "many" && s) { const o = z(2.5, STRONG); steer(p, [[.4, t + .95], [o * .48, t + 3.6], [o - .2, t + 6.74], [o, t + 7.25]]); tune.level(0); tap("big", 0, .8); tap("fly", 0, .7, 0, .5); s.many.forEach((m, i) => { if (i && !(s.many.length > 24 && i % 2)) note((i * 7) % 12, at(m.at), .3, rnd(i, 9) * 1.6 - .8); }); soon(a, t + 3.5, () => tune.level(1)); tap("big", o, .8); note(9, o, .6); }
+    if (a === "world") { const o = z(2.2, STRONG); steer(p, [[o, t + 4.7]]); tune.level(3); tap("big", 0, .9); for (let i = 0; i < 40; i++) note((i * 5) % 12, .1 + i * .108 + .03 * Math.sin(i * 5), .16, rnd(i, 8) * 1.8 - .9); tap("land", o - .1, .8); note(11, o, .6); }
+    if (a === "end") { const o = z(2.5, STRONG); steer(p, [[o * .82, t + 2.4], [o, t + 3.8]]); tap("fly", Math.max(0, o - .9), .7); tap("yes", o, .95); soon(a, t + 3.7, () => tune.level(0)); }
   }); }
 function go(a: Act, t = clock()): void {
   const back = ACTS.indexOf(a) <= ACTS.indexOf(act) && a !== "dark" && a !== "gate"; for (const x of ACTS.slice(ACTS.indexOf(a))) delete T[x]; T[a] = t; act = a; held = false; st.dataset.act = a; if (a !== "world") picked = null; if (a === "ask") { yesAt = -1; S = back ? null : S; } if (a === "yes") { yesAt = -1; noAt = -1; } if (!FILM) { if (!(a === "light" && road.length > 2)) { tune.hush(); steer(PACE[a] ?? 1); } sing(a, t); }
@@ -377,7 +377,7 @@ async function start(): Promise<void> {
   if (!FILM) (window as any).__ask = { "data/play.mp3": files.bytes("data/play.mp3") };
   fit(); inK.value = LINE.kind; inC.value = LINE.city; inN.placeholder = W.yours; if (AUTO) { inK.value = inC.value = ""; } wait.textContent = TOUCH ? W.hintt : W.hint; $(".go").textContent = W.go; st.classList.toggle("touch", TOUCH); EL.d1.textContent = W.dark[0]; EL.d2.textContent = W.dark[1]; EL.d3.textContent = W.dark[2]; EL.d4.textContent = W.every; EL.mark.innerHTML = MARK; for (const e of [inK, inC, inN]) grow(e); article(); sndIcon();
   const h = decodeURIComponent(location.hash.slice(1)).split("--"); if (h[2]) h[2] = h[2].replace(/-/g, " "); let given = false;
-  EL.q1.textContent = W.gate; EL.q2.textContent = tall || matchMedia("(pointer:coarse)").matches ? W.begint : W.begin;
+  EL.q1.textContent = W.gate; EL.by.textContent = W.music; EL.q2.textContent = tall || matchMedia("(pointer:coarse)").matches ? W.begint : W.begin;
   await (document as any).fonts?.load?.("500 100px Newsreader").catch(() => undefined);
   if (!FILM) { hands(); go(AUTO ? "dark" : "gate", clock()); let last = performance.now(); const loop = () => { const n = performance.now(), d = n - last; steady.tick(d / 1000); last = n; stage.k = steady.k; frame(clock(), Math.floor(n / 33)); if (tidy(Math.max(5, Math.min(40, d * .3)))) steady.rest(8); requestAnimationFrame(loop); }; /* a slow machine has fewer pictures to do it between, so it does more between two */ requestAnimationFrame(loop); }
   const dir = Q.get("room") ?? "room", meta = await files.json<RoomMeta>(`${dir}/room.json`), count = <X,>(p: Promise<X>) => p.then((x) => { if (!open_ || Object.values(open_)[0][1] < 0) got += 1 / (meta.pics.length + 3); return x; }), [pics, [c0, c1, z]] = await Promise.all([Promise.all(meta.pics.map((p) => count(files.img(`${dir}/${p}`)))), Promise.all(["c0.webp", "c1.webp", "z.webp"].map((p) => count(files.img(`${dir}/${p}`))))]); await stage.roomIn(meta, pics, c0, c1, z); steady.rest(30);

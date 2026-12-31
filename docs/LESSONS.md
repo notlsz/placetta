@@ -18155,16 +18155,16 @@ would have broken the app for whoever had it open.
 **Rule.** The count is a thing two branches share, so it's checked after the merge and not only before it. What goes first is a file nobody would miss: a page in Traditional Chinese brought a plain-text copy of its own for machines, with the same words as its Simplified twin's,
 and now both name one (`scripts/agent-ready.mjs`), which freed 14. Before deleting a picture or a film that nothing seems to name, look for a name put together at run time: three files that no search found are the launch film as the Chinese page plays it.
 
-## 2026-12-31: a track that measured well was bad (the music of /ask, /demo and both films, said by the founder)
+## 2026-12-31: a track that measured well was bad, three times over (the music of /ask, /demo and both films, said by the founder)
 
-**What happened.** Asked for music "epic, fast paced, hyped", we wrote 180 beats a minute on a rock drummer's break, with sampled strings twelve times a second and a synthesizer on top. Its loudness, its balance by octave, its width and every
-hit against its beat were measured and were right. He called it bad.
+**What happened.** Asked for music that is epic and fast, we wrote three tracks in one night. Each had better instruments than the last: a synthesizer and sampled strings, then those over a rock drummer's break, then an orchestra recorded one
+note at a time. Loudness, balance, width, chords and every hit against its beat were measured and were right. He called all three bad: they sound fake, there is no tune to remember, they don't fit the picture.
 
-**Why it stood.** Nobody who made it could hear it, and the numbers we had say whether a track is broken, not whether it is any good. "Fast" was taken for more notes. Big film music is fast the other way round: the pulse at half the speed,
-short strokes running over it, few and long notes above, one idea that grows, and nothing at all for an instant before the blow.
+**Why it stood.** Nobody who made them could hear them, and the numbers we had say whether a track is broken, not whether it is any good. The second and third tries answered "bad" with more work of the same kind, when the kind of work was
+the mistake. A composer's own recordings, free for business if he is credited, were one search away the whole time.
 
-**Rule.** Music is made of recorded players before anything is made of filters; each is put alone to something that names sounds (`scripts/play-sound/README.md`) and has to be called what it is, and every drum rings in the chord it falls in.
-Then a person hears a first minute of it before it is cut into a page, a demo and two films, and is told it was measured and not heard.
+**Rule.** What only a person can judge (music, a voice, a face) starts from something people already love, with its licence read, and not from something we made and measured. After a second "bad" the method changes, not the details, and
+what is wrong is asked in one question. Then our work is the fit: the track's silent bar is the wait for a yes, its entrance is the lights (`scripts/play-sound/track.py`). A first cut goes to a person before it goes into a page.
 
 ## 2026-12-31: a film called 4K was saved at half that (the story film, caught before it was handed over)
 
@@ -18180,3 +18180,11 @@ The site has had a rule and a test for this since 2026-12-10; the new page's two
 
 **Rule.** A page that can't do without such a script asks the browser first (`UNREAD`, `src/site/ask.ts`), sends nothing it can't read, and takes the line where it can be answered: the home page. A new page's scripts go on the list in
 `scripts/locale-test.mjs` with the page, and CI's whole list is run on a branch before its push is asked for, not during it.
+
+## 2026-12-31: the end of a page nobody had scrolled to (/ask, its small print and its foot)
+
+**What happened.** A credit line went into the foot of `/ask`, so the foot was looked at for the first time. On a laptop the language button lay under "Another", the one button that stays in the corner while the page moves. On a phone the
+small print ran to 4 px of the glass, with 28 on its other side. The page had passed 21 checks at five widths, every one of them with a line typed and an answer on the screen.
+
+**Rule.** A page is looked at three ways: as it opens, in use, and at its very end. Whatever is fixed to the window is checked against what comes to rest beneath it there. The language button has a place of its own in the page's foot
+(`data-locale-picker`), so nothing hangs it wherever there's room.

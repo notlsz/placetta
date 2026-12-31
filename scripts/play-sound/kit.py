@@ -1,16 +1,13 @@
-"""The desk: filters, rooms, a compressor, a limiter that sees ahead, and a few saws for the noise at the bottom of the brass."""
+"""The desk: filters, a room, a limiter that sees ahead, how loud a thing is to a person, and a file at the end."""
 import os, sys, subprocess, hashlib, numpy as np, numba as nb
 from scipy import signal as sg
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from orch import SR, render
-CACHE = os.environ.get("SOUND_CACHE", "/tmp/placetta-sound"); os.makedirs(CACHE, exist_ok=True)
-S16 = 4000; BEAT = 4 * S16; BAR = 16 * S16; rng = np.random.default_rng(7)
+SR = 48000; CACHE = os.environ.get("SOUND_CACHE", "/tmp/placetta-sound"); os.makedirs(CACHE, exist_ok=True)
 hz = lambda n: 440 * 2 ** ((n - 69) / 12); db = lambda x: 10 ** (x / 20); sec = lambda s: int(round(s * SR))
 def st(x): return x if x.ndim == 2 else np.column_stack([x, x])
 def pan(x, p): a = (p + 1) * np.pi / 4; x = st(x); return x * np.array([np.cos(a), np.sin(a)]) * 1.4142
 def fade(x, a=.002, b=.01):
     x = x.copy(); n, m = min(len(x), sec(a)), min(len(x), sec(b)); s = (slice(None),) + (None,) * (x.ndim - 1); x[:n] *= np.linspace(0, 1, n)[s]; x[len(x) - m:] *= np.linspace(1, 0, m)[s]; return x
 def fit(x, n): return x[:n] if len(x) >= n else np.concatenate([x, np.zeros((n - len(x),) + x.shape[1:])])
-# ---- filters and the rest of the desk
 def hp(x, f, o=2): return sg.sosfilt(sg.butter(o, f, "hp", fs=SR, output="sos"), x, axis=0)
 def lp(x, f, o=2): return sg.sosfilt(sg.butter(o, min(f, SR * .49), "lp", fs=SR, output="sos"), x, axis=0)
 def bp(x, a, b, o=2): return sg.sosfilt(sg.butter(o, [a, b], "bp", fs=SR, output="sos"), x, axis=0)
@@ -34,8 +31,6 @@ def _env(x, att, rel):
     e = 0.0; y = np.empty(len(x))
     for i in range(len(x)): v = x[i]; e = (att if v > e else rel) * (e - v) + v; y[i] = e
     return y
-def comp(x, thr=-18, ratio=3, att=.008, rel=.12, make=0, key=None):
-    k = np.abs(st(key if key is not None else x)).max(1); e = _env(k.astype(np.float64), np.exp(-1 / (att * SR)), np.exp(-1 / (rel * SR))); over = np.maximum(0, 20 * np.log10(e + 1e-9) - thr); g = db(-over * (1 - 1 / ratio) + make); return x * (g[:, None] if x.ndim == 2 else g)
 def limit(x, top=-1.0, rel=.09):
     """Never over the top, and never heard doing it: it sees two thousandths of a second ahead."""
     c = db(top); up = sg.resample_poly(x, 4, 1, axis=0); pk = np.abs(up).max(1); pk = pk[:len(pk) // 4 * 4].reshape(-1, 4).max(1); pk = fit(pk, len(x)); g = np.minimum(1, c / np.maximum(pk, 1e-9)); n = sec(.002); from scipy.ndimage import minimum_filter1d, uniform_filter1d
@@ -49,18 +44,16 @@ def hall(t60=2.2, pre=.018, dark=5200, seed=3, early=9, size=1.0):
         for k in range(early): y[sec((.004 + .009 * k + r.random() * .008) * size), c] += (.9 ** k) * 9 * (1 if r.random() > .5 else -1)
     y = np.vstack([np.zeros((sec(pre), 2)), y])[:n]; return y / np.sqrt((y ** 2).sum(0)).mean()
 def verb(x, ir, wet, cut=180): x = st(x); w = np.column_stack([sg.oaconvolve(x[:, c], ir[:, c])[:len(x)] for c in (0, 1)]); return x + hp(w, cut) * wet
-# ---- synthesizers
-def saw(f, n, ph=None):
-    f = np.broadcast_to(np.asarray(f, float), (n,)); d = f / SR; p = (np.cumsum(d) + (rng.random() if ph is None else ph)) % 1; y = 2 * p - 1; a = p < d; t = p[a] / d[a]; y[a] -= t + t - t * t - 1; b = p > 1 - d; t = (p[b] - 1) / d[b]; y[b] -= t * t + t + t + 1; return y
-def sine(f, n, ph=0.0): return np.sin(2 * np.pi * (np.cumsum(np.broadcast_to(np.asarray(f, float), (n,))) / SR + ph))
-def supersaw(f, n, k=7, cents=16, spread=.9):
-    y = np.zeros((n, 2)); f = np.asarray(f, float)
-    for i in range(k): u = 0 if k == 1 else (i / (k - 1)) * 2 - 1; y += pan(saw(f * 2 ** (u * cents / 1200), n), u * spread * (1 if i % 2 else -1)) * (1 if abs(u) < .01 else .72)
-    return y / np.sqrt(k)
-def noise(n, two=True): return rng.standard_normal((n, 2) if two else n)
-# ---- recordings
-def bank(tag, bk, prog, notes, secs=2.4, vel=118):
-    """An instrument, every note of it that's needed, held; kept on disk, since it's the slow part."""
-    notes = sorted(set(int(n) for n in notes)); key = hashlib.sha1(f"{tag}{bk}{prog}{notes}{secs}{vel}".encode()).hexdigest()[:16]; p = f"{CACHE}/{key}.npz"
-    if not os.path.exists(p): o = render({str(n): (bk, prog, secs, [(0, secs - .1, n, vel)]) for n in notes}); np.savez(p, **o)
-    z = np.load(p); return {int(k): z[k].astype(np.float64) for k in z.files}
+def loud(x):
+    """How loud it is to a person, all of it (the broadcasters' rule)."""
+    y = sg.lfilter([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, .73248077421585], x, axis=0); y = sg.lfilter([1, -2, 1], [1, -1.99004745483398, .99007225036621], y, axis=0); n = sec(.4); h = sec(.1); p = np.array([(y[i:i + n] ** 2).mean(0).sum() for i in range(0, max(1, len(y) - n), h)]); l = -.691 + 10 * np.log10(p + 1e-12); a = l > -70
+    if not a.any(): return -70.0
+    b = l > -.691 + 10 * np.log10(p[a].mean()) - 10; return float(-.691 + 10 * np.log10(p[a & b].mean()))
+def octaves(x): X = np.abs(np.fft.rfft(x.mean(1) * np.hanning(len(x)))) ** 2; f = np.fft.rfftfreq(len(x), 1 / SR); b = np.array([X[(f >= c / 1.414) & (f < c * 1.414)].sum() for c in (31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)]); return " ".join(f"{v:4.0f}" for v in 10 * np.log10(b / max(b.max(), 1e-20) + 1e-12))
+def look(x, name): c = np.corrcoef(x[:, 0], x[:, 1])[0, 1]; print(f"{name:7s} {loud(x):6.1f} LUFS  peak {20 * np.log10(np.abs(x).max() + 1e-9):5.1f}  octaves {octaves(x)}  sides {c:.2f}", flush=True)
+def write(p, x, bits=24):
+    import wave
+    with wave.open(p, "wb") as f:
+        f.setnchannels(2); f.setsampwidth(bits // 8); f.setframerate(SR)
+        if bits == 24: q = (np.clip(x, -1, 1) * 8388607).astype("<i4"); f.writeframes(q.reshape(-1, 1).view(np.uint8).reshape(-1, 4)[:, :3].tobytes())
+        else: f.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
