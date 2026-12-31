@@ -452,9 +452,9 @@ item in a row on one axis, one focus per screen).
     she asks whose, or puts both counts to the person (src/plan/seatsDoc.ts). Remainder: items 120 to 122.)
 119. (Done 2026-12-31 09:00 UTC: a store keeps its own square footage, typed on its page or said in the chat, and every
     open line of its own forms that asks for the size alone takes it, src/plan/areaLines.ts; log.)
-120. A floor plan whose file name says whose: "astoria-floor-plan.pdf" uploaded to Documents (no application) with no
-    address printed on it waits on "which store?" today (item 118). Read the store's name or neighborhood in the file
-    name with factStores' rule (every word accounted for, a borough read through placesOut), and only when one store fits.
+120. (Done 2026-12-31 13:00 UTC: a floor plan's file name names its store, "astoria-floor-plan.pdf" the Astoria store,
+    by factStores' rule after the words that say what it is are set aside (src/plan/seatsDoc.ts nameStore); only one store,
+    and never against its application, its printed address or the store's own job. Remainder: item 159.)
 121. The plan's other counts on the same store: a floor plan states hand sinks and floor area beside the seats, and
     with several stores they stay business facts that fill no store's form. Carry "Floor area" through docSeats' rule
     onto the store's square footage (areaSet, src/plan/areaLines.ts, item 119), and hand sinks onto the store's health forms' sink line.
@@ -733,9 +733,29 @@ item in a row on one axis, one focus per screen).
 158. Two shops in one building: settleClosed compares line 1, the city and the ZIP, not line 2, so an app's closed
     record in Suite 2 beside its live one in Suite 5 of the same building says nothing. Where both records carry a
     suite or unit and they differ, read them as two places.
+159. A file name for the other facts a document states: review_documents' business_facts (an address, a phone, a
+    license number) from "astoria-lease.pdf" still ask whose with several stores; read nameStore beside factStore and
+    addressFact, so a lease named for its store fills that store's lines, with the same never-against rules.
+160. A file name in another script: nameStore reads Chinese and Latin names; a plan named "アストリア店 平面図.pdf" or
+    "도면 플러싱.pdf" says nothing yet. Add the other languages' words for a floor plan (src/contactWords.ts is the pattern).
 
 ## Log
 
+- 2026-12-31 13:00 UTC (Dec 31 8 am, Eastern), autonomy builder: NOT ON MAIN YET, on branch autonomy/item-120 (main's own
+  CI went red during the run on test:site-links, the landing's layout shift at 375, 768 and 1024, from commits pushed after
+  13:00 that this run may not touch; every other CI check passed on the rebased tree; the next run lands the branch once
+  main is green). A floor plan's file name says whose store it is (item
+  120; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88, 99
+  and 104 still wait). Before, with several stores, "astoria-floor-plan.pdf" uploaded to Documents with no application
+  and no address printed on it waited on "which store?" (1 question, and the owner's answer typed as the seats). Now
+  nameStore (src/plan/seatsDoc.ts) sets aside the words that say what a file is (floor, plan, seating chart, v2, final,
+  scan, 平面图, dates and sheet numbers) and reads the rest with factStores' rule, every word accounted for by one
+  store's name, address or the places it is in (Astoria, Flushing, 法拉盛, Pell St), and the count goes on that store with
+  "its file name names that store" (0 questions). A name that says only what it is, "IMG_0042.pdf", the business's name,
+  somebody else's ("landlord"), two stores ("queens" with two in Queens), or one that disagrees with the application,
+  the printed address or the store's own job still asks. 3 new check groups (15 cases) in test:plan, which fail without
+  it. No screen changed. Score 9.5: as Harvey and Legora file a document to its matter by its name before asking; the
+  file name for a document's other facts is item 159.
 - 2026-12-31 09:00 UTC (Dec 31 4 am, Eastern), autonomy builder: a store keeps its own square footage and its forms take
   it (item 119; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76,
   88, 99 and 104 still wait). Before, "Square footage" on a store's health and building forms was filled only for a

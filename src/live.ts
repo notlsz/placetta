@@ -3269,13 +3269,13 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           if (r.kind === "none") continue;
           o.business_facts = o.business_facts.filter(f => !/^(number of )?seats$/i.test(f.label.trim()));
           if (!o.business_facts.length) delete o.business_facts;
-          if (r.kind === "whose") { seatsDocs.push({ document: name, seats: r.n, quote: r.quote, store: null, ask: "This plan doesn't say which store it is for (no application of one store, no store's address printed on it). Ask the person which store, in one question, then call update_store with that store_id and seats." }); continue; }
+          if (r.kind === "whose") { seatsDocs.push({ document: name, seats: r.n, quote: r.quote, store: null, ask: "This plan doesn't say which store it is for (no application of one store, no store's address printed on it, no one store in its file name), or what it says names two. Ask the person which store, in one question, then call update_store with that store_id and seats." }); continue; }
           if (r.kind === "same") { seatsDocs.push({ document: name, store: r.store.name.en, seats: r.n, quote: r.quote, already_on_file: true }); continue; }
           if (r.kind === "differs") { seatsDocs.push({ document: name, store: r.store.name.en, seats_on_file: r.had, document_says: r.n, quote: r.quote, unchanged: true, ask: `Tell the person ${r.store.name.en} has ${r.had} seats on file and ${name} says ${r.n} ("${r.quote}"). Change it with update_store seats only if they say so.` }); continue; }
           const st = r.store, was = st.seats;
           apply(w => audit("agent", L("Set how many it holds", "设定容纳人数"), st.name, L(`Holds ${r.n}, from ${name}: "${r.quote}"`, `容纳 ${r.n} 人，来自 ${name}：“${r.quote}”`))({ ...w, stores: (w.stores ?? []).map(s => (s.id === st.id ? { ...s, seats: r.n } : s)) }));
           const seated = seatsNow(st.id, was);
-          seatsDocs.push({ document: name, store: st.name.en, store_id: st.id, seats: r.n, quote: r.quote, because: r.by === "application" ? "it was uploaded to that store's application" : r.by === "address" ? "the address printed on it is that store's" : "this is that store's job", ...seated });
+          seatsDocs.push({ document: name, store: st.name.en, store_id: st.id, seats: r.n, quote: r.quote, because: r.by === "application" ? "it was uploaded to that store's application" : r.by === "address" ? "the address printed on it is that store's" : r.by === "name" ? "its file name names that store" : "this is that store's job", ...seated });
         }
         apply(audit("agent", B("Reviewed documents", "审阅文件"), same(`${rows.length}`), same(rows.map(r => r[0]).join(", "))));
         made.table = {

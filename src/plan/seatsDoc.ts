@@ -9,7 +9,7 @@
 // document: both are put to the person. With one store nothing changes here: the Seats fact already counts for it.
 // Pure: the caller applies the count (seatsNow in src/live.ts) and says what changed.
 import type { Doc, Store, Workspace } from "../model";
-import { addressFact } from "../storeContact";
+import { addressFact, factStores } from "../storeContact";
 import { seatsFact } from "./seats";
 
 const SEATS_LABEL = /^(number of )?seats$/i;
@@ -18,10 +18,32 @@ const ADDRESS_LABEL = /\baddress\b|\bpremises\b|\bstorefront\b|地址/i;
 export type DocFact = { label: string; value: string; quote: string };
 export type DocSeats =
   | { kind: "none" }                                                         // no one count, or one store (the fact counts)
-  | { kind: "store"; store: Store; n: number; quote: string; by: "application" | "address" | "job" }
+  | { kind: "store"; store: Store; n: number; quote: string; by: "application" | "address" | "name" | "job" }
   | { kind: "same"; store: Store; n: number; quote: string }                 // the store already holds that count
   | { kind: "differs"; store: Store; n: number; had: number; quote: string } // the store holds another: the person decides
   | { kind: "whose"; n: number; quote: string };                             // the plan doesn't say which store
+
+/** The words a floor plan's file name uses for what it is, which say nothing about whose: "floor-plan", "seating
+ *  chart", "rev2", "final", "scan", 平面图. What is left is read as a fact's label is (factStores). */
+const DOC_WORDS = new Set("floor floors plan plans planning layout layouts seating seat seats chart charts map diagram drawing drawings dwg sketch site interior architectural architect occupancy capacity load sheet scan scanned final draft rev revised revision copy updated update version pdf png jpg jpeg heic tif tiff doc docx img image photo file".split(" "));
+const DOC_ZH = /平面[图圖]|座位[图圖表]|布局[图圖]?|[图圖]纸|扫描|最终|定稿|修订/g;
+
+/** The one store a document's file name names (docs/AUTONOMY.md item 120, 2026-12-31): "astoria-floor-plan.pdf" the
+ *  store in Astoria, "Flushing seating chart v2.pdf" the Flushing store, with factStores' rule, every word left
+ *  accounted for by the store's name, its address or a place the address is in (a borough, 法拉盛). A file name that
+ *  says only what it is ("floor-plan.pdf", "IMG_0042.pdf"), names the business, names nobody here or two stores:
+ *  undefined, and the name decides nothing. A date or a sheet number in it ("plan-2026-12-03.pdf") is set aside when
+ *  the words alone name one store. */
+export function nameStore(w: Workspace, fileName: string): Store | undefined {
+  const base = String(fileName ?? "").replace(/\.[a-z0-9]{2,5}$/i, "").replace(DOC_ZH, " ");
+  const words = base.split(/[\s_\-.,()[\]+]+|(?<=[a-z])(?=[A-Z])/).filter(t => t && !DOC_WORDS.has(t.toLowerCase()) && !/^v\d+$|^r\d+$|^a\d+(\.\d+)?$/i.test(t));
+  const one = (ws: string[]) => {
+    if (!ws.length) return undefined;
+    const r = factStores(w, ws.join(" "));
+    return r.names && r.stores.length === 1 ? r.stores[0] : undefined;
+  };
+  return one(words) ?? (words.some(t => /^\d+$/.test(t)) ? one(words.filter(t => !/^\d+$/.test(t))) : undefined);
+}
 
 /** Whose seats a document's Seats fact is, by what the document itself says (its application, its printed address). */
 export function docSeats(w: Workspace, doc: Pick<Doc, "name" | "app">, facts: DocFact[], jobStore?: string): DocSeats {
@@ -42,7 +64,11 @@ export function docSeats(w: Workspace, doc: Pick<Doc, "name" | "app">, facts: Do
     if ((a.kind === "same" || a.kind === "fix") && a.store) named.add(a.store.id);
     else if (a.kind === "other" && /\d/.test(f.value)) elsewhere = true;
   }
-  const by: "application" | "address" | "job" = named.size && doc.app && stores.some(s => named.has(s.id) && (s.apps ?? []).includes(doc.app!)) ? "application" : named.size ? "address" : "job";
+  const fromPrinted = named.size > 0;
+  // the file name: "astoria-floor-plan.pdf" names the Astoria store (item 120); a name that names nobody decides nothing
+  const byName = nameStore(w, doc.name);
+  if (byName) named.add(byName.id);
+  const by: "application" | "address" | "name" | "job" = named.size && doc.app && stores.some(s => named.has(s.id) && (s.apps ?? []).includes(doc.app!)) ? "application" : fromPrinted ? "address" : named.size ? "name" : "job";
   if (elsewhere || named.size > 1 || (jobStore && named.size === 1 && !named.has(jobStore))) return { kind: "whose", n, quote };
   const id = named.size === 1 ? [...named][0] : jobStore;
   const store = id ? stores.find(s => s.id === id) : undefined;

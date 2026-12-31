@@ -568,6 +568,15 @@ import { docSeats } from "../src/plan/seatsDoc";
   eq([pdif.kind, pdif.kind === "differs" && pdif.had], ["differs", 70], "a count the owner set is never overwritten by a document: both go to the person");
   eq([docSeats(sf, { name: "p" }, plan("90")).kind, docSeats(two, { name: "p" }, plan("90 inside, 20 outside"), "ny").kind, docSeats(two, { name: "p" }, [...plan("90"), ...plan("60")], "ny").kind, docSeats(two, { name: "p" }, [{ label: "Hand sinks", value: "2", quote: "2" }], "ny").kind],
     ["none", "none", "none", "none"], "one store (the Seats fact counts), a count that isn't a number, two counts in one plan, or no seats: nothing here");
+  // A floor plan whose file name says whose (docs/AUTONOMY.md item 120): the one store its name names takes the count
+  const four = { ...two, business: B("Lucky Leaf", "幸运叶"), stores: [...two.stores.map(s => (s.id === "ny" ? { ...s, apps: ["nyh"] } : s)), { ...two.stores[0], id: "ast", name: B("Astoria", "阿斯托里亚"), address: "31-01 Broadway, Astoria, NY 11106", apps: [] }, { ...two.stores[0], id: "fl", name: B("Roosevelt Ave", "罗斯福大道"), address: "136-20 Roosevelt Ave, Flushing, NY 11354", apps: [] }] };
+  const byFile = (name: string, more: { label: string; value: string }[] = [], job?: string, app?: string) => { const r = docSeats(four, { name, app }, plan("90", more), job); return r.kind === "store" ? `${r.store.id}/${r.by}` : r.kind; };
+  eq(["astoria-floor-plan.pdf", "AstoriaFloorPlan.pdf", "Flushing seating chart v2.pdf", "法拉盛平面图.pdf", "astoria-plan-2026-12-03.pdf", "pell_st_layout_final.PDF"].map(n => byFile(n)),
+    ["ast/name", "ast/name", "fl/name", "fl/name", "ast/name", "ny/name"], "a file name that names one store, by its name, its neighborhood, in Chinese, with a date or a street: that store's");
+  eq(["floor-plan.pdf", "IMG_0042.pdf", "Scan 0042.pdf", "queens-floor-plan.pdf", "landlord-floor-plan.pdf", "Lucky Leaf floor plan.pdf"].map(n => byFile(n)),
+    ["whose", "whose", "whose", "whose", "whose", "whose"], "a name that says only what it is, names two stores (both in Queens), somebody else or the business: she asks whose");
+  eq([byFile("astoria-floor-plan.pdf", [], "ny"), byFile("astoria-floor-plan.pdf", [], undefined, "nyh"), byFile("astoria-floor-plan.pdf", [{ label: "Address", value: "9 Pell St, New York, NY" }]), byFile("astoria-floor-plan.pdf", [{ label: "Address", value: "31-01 Broadway, Astoria, NY 11106" }]), byFile("astoria-floor-plan.pdf", [], "ast")],
+    ["whose", "whose", "whose", "ast/address", "ast/name"], "a name that disagrees with the job, the application or the printed address: nobody's; one that agrees: that store's");
 }
 // Live music an app lists, after the plan (docs/AUTONOMY.md item 34, 2026-12-18): Google Business Profile's "Live music" for
 // a store puts its city's entertainment permit in that store's plan by itself, with the app's words and the agency's.
