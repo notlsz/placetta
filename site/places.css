@@ -112,13 +112,6 @@ html[lang^="zh"] .gv .pl-hero h1{font-size:clamp(36px,4vw,52px)}
 @media (max-width:1023px){.of{scroll-margin-top:84px}}
 
 /* the statements: eight cards of one size, two rows of four on a laptop, a row to swipe on a phone */
-.pl .gv-quotes{gap:18px}
-.pl .gv-q{padding:26px 24px 24px;border-left:0;border-radius:22px;background:#FFFFFF;box-shadow:var(--soft)}
-.pl .gv-q img{width:48px;height:36px;border-radius:7px;box-shadow:none}
-.pl .gv-q blockquote{margin-top:20px;font-size:21px;line-height:28px}
-.pl .gv-q figcaption a{min-height:24px}
-@media (max-width:639px){.pl .gv-quotes{display:flex;gap:12px;margin-inline:-16px;padding:4px 16px 12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}.pl .gv-quotes::-webkit-scrollbar{display:none}
-  .pl .gv-q{flex:0 0 min(80vw,320px);scroll-snap-align:start;display:flex;flex-direction:column}.pl .gv-q figcaption{margin-top:auto}}
 
 /* three things as they lie on a reviewer's desk. The first answers a press: the lines that were missing are written in */
 .pl .gv-trio{gap:44px 20px}
@@ -251,10 +244,6 @@ html[lang^="zh"] .gv .nu-big{font-size:clamp(40px,5vw,64px);letter-spacing:-.02e
 .tm li.no svg{color:var(--fg3)}
 .gv .tm .gv-link{margin:0 0 24px 78px}
 @media (max-width:479px){.gv .tm .gv-link{margin-left:20px}}
-.pl .gv-why{margin-top:88px}
-.gv .gv-why h3{font-family:var(--serif);font-size:clamp(23px,2.2vw,29px);font-weight:400;line-height:1.22;letter-spacing:-.015em}
-html[lang^="zh"] .gv .gv-why h3{font-weight:500;letter-spacing:0;line-height:1.4}
-.gv-why h3+.gv-why-p{margin-top:12px}
 
 /* choosing: what they are starting, what the group does */
 .ch{margin-top:26px;border:0;padding:0;margin-inline:0;min-width:0}
