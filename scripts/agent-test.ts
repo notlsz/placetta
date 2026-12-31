@@ -3213,6 +3213,28 @@ async function inspectionBookings() {
     const w1 = { ...w0, stores: (w0.stores ?? []).map(s => (s.id === "la" ? (({ closedApp: _c, ...rest }) => rest)(s) : s)) } as Workspace;
     ok(fileable(w1, card).ok && fileable(shut(r.w, ["ny"]), card).ok, "once the owner says still open (or only another store is closed), the card files again");
   }
+
+  console.log("\n# A renewal up for approval before its store's app said closed can't be filed, and no card goes up for it (src/closedHold.ts, item 153)");
+  {
+    const st = (id: string, apps: string[], closed = false) => ({ id, name: same(id), address: "1 Main St, Boston, MA 02118", stage: "open" as const, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps,
+      ...(closed ? { closedApp: { source: "Square", on: "2026-12-20" } } : {}) });
+    const card = (id: string, ap: string): Approval => ({ id, kind: "file", app: ap, title: same(ap), does: [], action: same("File") });
+    const ap = (id: string, status: Application["status"], o: Partial<Application> = {}): Application => ({ id, name: same(id), agency: same("City of Boston"), level: "city", status, fees: [], est: same("2 weeks"),
+      source: { label: "boston.gov", url: "https://www.boston.gov" }, fields: [{ id: "a", label: same("Business name"), value: "Lucky Leaf" }], checklist: [], ...o });
+    const apps = [ap("sign", "approved"), ap("sign-r", "ready", { renewalOf: "sign" }), ap("sign-r2", "ready", { renewalOf: "sign-r" }), ap("sign-off", "ready"), ap("hp", "approved"), ap("hp-r", "ready", { renewalOf: "hp" })];
+    const cards = [card("ap-1", "sign-r"), card("ap-2", "sign-r2"), card("ap-3", "sign-off"), card("ap-4", "hp-r")];
+    // sign-r is filed under its store; sign-r2 under none, read through the licence it renews; hp-r at a store still open
+    const wsR = (closed: boolean) => workspace({ stores: [st("s1", ["sign", "sign-r", "sign-off"], closed), st("s2", ["hp", "hp-r"])], apps, approvals: cards });
+    const shut = wsR(true), open = wsR(false);
+    eq(cards.map(c => fileable(open, c).ok), [true, true, true, true], "with every store open, each card files as before");
+    eq(cards.map(c => fileable(shut, c).ok), [false, false, true, true], "Square marked the store closed: its renewal and the renewal of that renewal can't be filed; the surrender form and the open store's renewal still can");
+    const why = (fileable(shut, cards[0]) as { why: Bi }).why;
+    ok(/Square says this location closed, so Odelia holds the renewal and nothing goes to the agency/.test(why.en) && /仍在营业/.test(why.zh), "the card says why, in English and Chinese", why);
+    const rr = await agent({ ws: shut, prompt: "Put the sign permit renewal up for approval again.", script: [() => ask(["request_filing_approval", { application_id: "sign-r" }], ["request_filing_approval", { application_id: "hp-r" }]), () => say("Square says the store closed, so the renewal waits.")] });
+    const [h1, h2] = callNamed(rr, "request_filing_approval").map(c => c.parsed as Record<string, any>);
+    ok(h1?.approval_requested === false && h1.held === true && /holds the renewal/.test(h1.why) && /Still open/.test(h1.do_next) && !rr.w.approvals.some(a => a.app === "sign-r" && a.kind === "file"), "request_filing_approval puts up no card for the held renewal, and the one already up comes down", h1);
+    ok(h2?.held !== true, "the open store's renewal isn't held", h2);
+  }
 }
 
 async function addresses() {

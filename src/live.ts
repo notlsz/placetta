@@ -105,7 +105,7 @@ import {
   resolveDeps, uid, viaWords, YOURS,
 } from "./core";
 import { B, same, type Bi } from "./bi";
-import { bookingHeldBy, bookingHeldWords, heldBy } from "./closedHold";
+import { bookingHeldBy, bookingHeldWords, heldBy, renewalCardHeldWords, renewalHeldBy } from "./closedHold";
 import type { Application, Approval, Change, CheckItem, Doc, Field, FactGroup, InspectionBooking, Level, MemoryKind, Skill, Status, Store, Workspace } from "./model";
 import { emptyBook, memoryBrief, remember as rememberFact, searchChats, searchMemory } from "./memory";
 import { contactFor } from "./recall";
@@ -1586,6 +1586,14 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           mark();
           return { approval_requested: false, held: true, why: bookingHeldWords(heldApp).en,
             do_next: "Tell the owner that in one sentence. Only their Still open on the store's page takes the mark off; never ask the agency or book it until then." };
+        }
+        // a renewal for one, the same (item 153): nothing goes up, and a card already up comes down
+        const heldRenewal = renewalHeldBy(get().stores, get().apps, a.id);
+        if (heldRenewal) {
+          apply(w => ({ ...w, approvals: w.approvals.filter(x => !(x.app === a.id && x.kind === "file")) }));
+          mark();
+          return { approval_requested: false, held: true, why: renewalCardHeldWords(heldRenewal).en,
+            do_next: "Tell the owner that in one sentence. Only their Still open on the store's page takes the mark off; never file or renew it until then." };
         }
         const bl = filingBlockers(a);
         if (bl.empty.length || bl.missing.length) {

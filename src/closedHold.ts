@@ -13,6 +13,11 @@
    application is read through its booking, inspectionHeldBy, item 149). Still open takes them up
    again with the renewals.
 
+   A renewal already prepared and up for approval when the mark lands is held too (item 153, 2026-12-31): the card can't
+   be approved, filed by a text's yes, Approve all or Autopilot (fileable, src/forms/versions.ts), and no card goes up
+   for it (request_filing_approval), until the owner's Still open. Only a renewal is held: a form that closes, surrenders
+   or transfers the license renews nothing, and still files.
+
    Pure and import-free: the monitor (Deno) and the app both read it. */
 
 type Words = { en: string; zh: string };
@@ -29,6 +34,25 @@ export function heldBy(stores: unknown, o: { store?: unknown; app?: unknown }): 
   const list = (Array.isArray(stores) ? stores : []) as StoreLike[];
   if (typeof o.store === "string") return sourceOf(list.find(s => s?.id === o.store));
   if (typeof o.app === "string" && o.app) return sourceOf(list.find(s => Array.isArray(s?.apps) && (s.apps as unknown[]).includes(o.app)));
+  return undefined;
+}
+
+type AppLike = { id?: unknown; renewalOf?: unknown };
+
+/** The app that marks closed the store a renewal application is for (item 153, 2026-12-31): the store whose apps hold
+ *  it (startRenewals files it there), else the store of the license it renews, followed back through earlier renewals.
+ *  Undefined for an application that renews nothing, so a surrender or a first filing is never held here. */
+export function renewalHeldBy(stores: unknown, apps: unknown, app: unknown): string | undefined {
+  if (typeof app !== "string" || !app) return undefined;
+  const list = (Array.isArray(apps) ? apps : []) as AppLike[];
+  let a = list.find(x => x?.id === app);
+  if (!a || typeof a.renewalOf !== "string" || !a.renewalOf) return undefined;
+  for (let n = 0; a && n < 20; n++) {
+    const by = heldBy(stores, { app: a.id });
+    if (by) return by;
+    const up: unknown = a.renewalOf;
+    a = typeof up === "string" && up ? list.find(x => x?.id === up) : undefined;
+  }
   return undefined;
 }
 
@@ -71,6 +95,12 @@ export function inspectionHeldBy(stores: unknown, bookings: unknown, d: { id?: u
   }) as { store?: unknown } | undefined;
   return b && typeof b.store === "string" ? heldBy(stores, { store: b.store }) : undefined;
 }
+
+/** What a held renewal's card says: in the chat, on its approval sheet (item 153). */
+export const renewalCardHeldWords = (source: string): Words => ({
+  en: `${source} says this location closed, so Odelia holds the renewal and nothing goes to the agency. If it's still open, say so on the store's page and the renewal can be approved again.`,
+  zh: `${source} 显示此门店已关闭，Odelia 暂缓续办，不会向机构提交。如果仍在营业，请在门店页面点“仍在营业”，续办即可重新批准。`,
+});
 
 /** What a held booking says: in the chat, on its approval card. */
 export const bookingHeldWords = (source: string): Words => ({

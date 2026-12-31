@@ -8,7 +8,7 @@ import { addressProblems } from "./addressCheck";
 import { appPdf, fillable, fillForm, pdfFile, linesOf, type Filled, type LoadPdf } from "./fill";
 import { readBack, type ReadBack, type ReadIssue } from "./readback";
 import { formById } from "./registry";
-import { bookingHeldBy, bookingHeldWords } from "../closedHold";
+import { bookingHeldBy, bookingHeldWords, renewalCardHeldWords, renewalHeldBy } from "../closedHold";
 import { preflight } from "../smart";
 
 /* ------------------------------------------------------------------ *
@@ -225,6 +225,9 @@ export function fileable(w: Workspace, ap: Approval): { ok: true; version?: Form
   // an inspection booking for a store its app says closed waits on the owner's Still open (src/closedHold.ts, item 148)
   const held = bookingHeldBy(w.stores, w.bookings, ap.app);
   if (held) return { ok: false, why: bookingHeldWords(held) };
+  // so does a renewal for one, put up before the mark landed (item 153); a surrender renews nothing and still files
+  const heldRenewal = renewalHeldBy(w.stores, w.apps, ap.app);
+  if (heldRenewal) return { ok: false, why: renewalCardHeldWords(heldRenewal) };
   const a = w.apps.find(x => x.id === ap.app);
   if (!a) return { ok: true };
   const h = answersHash(a);

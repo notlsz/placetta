@@ -714,10 +714,8 @@ item in a row on one axis, one focus per screen).
     for a sign a merchant is gone for good, and only then feed it to `closed` (integrations places.ts cloverPlaces).
 152. (Done 2026-12-30 09:00 UTC: Square's, Shopify's and Google's closed record beside a live one of the same app at the
     same street says nothing, as Toast's does, settleClosed in integrations places.ts; log.)
-153. A held renewal's card already up: a renewal prepared and put up for approval before the store's app marked it
-    closed can still be approved and filed. Read the mark in fileable (src/forms/versions.ts) for a renewal's
-    application as item 148 does for a booking, saying why it waits, while a form that closes or surrenders the license
-    still files.
+153. Done 2026-12-31 (a renewal up for approval before its store's app said closed can't be filed, and no card goes up
+    for it; log).
 154. Still open said in the chat: "Flushing is still open" while a store is marked closed changes nothing until the owner
     taps Still open on the store's page. Put the same Still open up as a one-tap card from the chat (closedAnswer), so
     the owner answers where they already are.
@@ -734,9 +732,31 @@ item in a row on one axis, one focus per screen).
 158. Two shops in one building: settleClosed compares line 1, the city and the ZIP, not line 2, so an app's closed
     record in Suite 2 beside its live one in Suite 5 of the same building says nothing. Where both records carry a
     suite or unit and they differ, read them as two places.
+159. A first filing for a closed store: renewalHeldBy holds only a renewal, so a new license prepared for a store its app
+    says closed (prepare_application with its store_id, or a card already up) still goes up and files. Read, per
+    form, whether it opens, moves or closes the license (the library's kind, never a guess from the name), and hold the
+    ones that open or keep a license at that store as a renewal is held, while a surrender or a change of address files.
+160. A held renewal on Licenses: the card can't be filed, but the license's row still says "Ready to file" and its
+    stage Update still says it waits for approval (renewalStage, src/renewal.ts). Say the hold there too, from the same
+    mark, so the owner doesn't open a card only to find it can't be approved.
 
 ## Log
 
+- 2026-12-31 01:00 UTC (Dec 30 8 pm, Eastern), autonomy builder: a renewal up for approval before its store's app said
+  closed can't be filed, and no card goes up for it (item 153; no database read is open to this run, so the feedback
+  query was not run; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait; items 150 and 151 left for a run with a
+  screen to change and Clover's pages to read). Before, a renewal Odelia prepared and put up before Square, Shopify,
+  Google or Toast marked its store closed could still be approved in the app, by a text's yes, by Approve all or under
+  Autopilot, and request_filing_approval put a fresh card up for it (in the test's case 2 of the closed store's 2
+  renewal cards fileable, 1 card put up). Now src/closedHold.ts renewalHeldBy reads the renewal's store (the store that
+  holds it, else the license it renews, back through earlier renewals) and fileable and request_filing_approval refuse
+  with why ("Square says this location closed, so Odelia holds the renewal and nothing goes to the agency"), taking an
+  old card down (0 fileable, 0 put up, until the owner's Still open); a form that renews nothing, such as a surrender,
+  and an open store's renewal still file. 5 new checks in npm run test:agent (the fileable one fails without it).
+  Screen: the approval sheet's alert line with this text, at 375, 768 and 1280 on the sample with its card made a held
+  renewal's (Approve & file greyed, the line whole); fit-check and --align on approval-drawer, 0 offenders. Score 9.5:
+  the card itself refuses, as Sierra and Lindy check the system of record before an action that reaches someone
+  outside; a first filing for a closed store and the Licenses row are items 159 and 160.
 - 2026-12-30 13:00 UTC (Dec 30 8 am, Eastern), autonomy builder: an inspection's date saved with no application is
   held through its booking's store (item 149; no database read is open to this run, so the feedback query was not run;
   items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, a date booked by phone, email or the team (the
