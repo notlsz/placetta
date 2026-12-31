@@ -18371,3 +18371,14 @@ Rules:
 - What a script changes on a date is also written in the page by the first build after that date. The page's file says what is
   true now, the script what is true on another day.
 - A check that starts to fail at a time of day is asked first what the page says at that time.
+
+## 2026-12-31: a law took effect at midnight in Macau, and the plan still sent shops to the office that had stopped (the re-read, `src/forms/hkmo.json`)
+
+**What happened.** Macau's Advertising Law (Law no. 7/2026) took effect on 2027-01-01, which was still December 31 here. Signs and advertisements moved from IAM's licence to a permission or registration at DSEDT, and each of IAM's four pages said
+"(To facilitate the implementation of Law no. 7/2026 “Advertising Law”, the relevant service has to be suspended.)" above the list of documents it had always shown. The re-read called three rows not found, because the portal had rewritten their
+first paragraphs. It called the fourth found: the shop sign's sentence was about stamp duty, and it still stood on the page. That row is the one in every Macau shop's plan. The same day Singapore's Employment Pass went from $5,600 to $6,000 a
+month, which the re-read did catch, since the row's sentence carried the number.
+
+**Rule.** A sentence that stands on a page that says the office has stopped is not a reading. The re-read now looks on every page it finds a sentence on for the page's own words that the service has ended (`stopped`, scripts/eval/proof-read.py)
+and lists those rows by themselves. A row's sentence is the one that carries the fact a person acts on (who must apply, to whom, the number), not a detail lower on the page that outlives it. When a re-read says an agency "changed a
+sentence", read that agency's other pages the same day: three rows gone led to the fourth.

@@ -3,7 +3,8 @@
    with the sentence that states it, the page it was read at and the day, and it stops being stated 90 days after it was last
    read (READ, src/ask/index.ts). What an agency's page doesn't say isn't said.
 
-   First read 2026-12-30, each on its agency's own site through a search of that site alone. */
+   First read 2026-12-30, each on its agency's own site through a search of that site alone. A row read again on a later day
+   says so (`read`): California took its deployment program's page down on 2026-12-31, and the fee is read on the form itself (OL 321). */
 import { B, type Bi } from "../bi";
 
 export type Held = {
@@ -13,8 +14,8 @@ export type Held = {
   fee?: Bi; takes?: Bi; note?: Bi;
 };
 const D = "2026-12-30", FREE = B("Free", "免费");
-const row = (id: string, name: [string, string], by: [string, string], url: string, says: string, o: { fee?: [string, string]; takes?: [string, string]; note?: [string, string] } = {}): Held => ({
-  id, name: B(...name), by: B(...by), url, says, read: D, ...(o.fee ? { fee: o.fee[0] === "Free" ? FREE : B(...o.fee) } : {}), ...(o.takes ? { takes: B(...o.takes) } : {}), ...(o.note ? { note: B(...o.note) } : {}) });
+const row = (id: string, name: [string, string], by: [string, string], url: string, says: string, o: { fee?: [string, string]; takes?: [string, string]; note?: [string, string]; read?: string } = {}): Held => ({
+  id, name: B(...name), by: B(...by), url, says, read: o.read ?? D, ...(o.fee ? { fee: o.fee[0] === "Free" ? FREE : B(...o.fee) } : {}), ...(o.takes ? { takes: B(...o.takes) } : {}), ...(o.note ? { note: B(...o.note) } : {}) });
 const STATE: [string, string] = ["U.S. Department of State", "美国国务院"];
 
 export const HELD = {
@@ -31,7 +32,7 @@ export const HELD = {
   dfal: row("dfal", ["Digital financial assets license (DFAL)", "数字金融资产许可（DFAL）"], ["California Department of Financial Protection and Innovation", "加利福尼亚州金融保护与创新部"], "https://dfpi.ca.gov/regulated-industries/digital-financial-assets/", "Beginning July 1, 2026, companies must be licensed by the DFPI or have applied for a license with the DFPI to operate in California."),
   // cars with nobody driving
   avCaTest: row("av-ca-test", ["Autonomous vehicle testing permit", "自动驾驶汽车测试许可"], ["California Department of Motor Vehicles", "加利福尼亚州机动车辆管理局"], "https://www.dmv.ca.gov/portal/uploads/2021/03/AVB_Program_Tester_Brochure.pdf", "The annual fee of $3600 is a nonrefundable application fee", { fee: ["$3,600 a year", "每年 $3,600"], note: ["Covers ten vehicles and twenty test drivers. Driverless testing is a permit of its own, at the same fee.", "含 10 辆车和 20 名测试驾驶员。无人驾驶测试须另行申请，费用相同。"] }),
-  avCaDeploy: row("av-ca-deploy", ["Permit to deploy autonomous vehicles on public streets", "自动驾驶汽车公共道路部署许可"], ["California Department of Motor Vehicles", "加利福尼亚州机动车辆管理局"], "https://www.dmv.ca.gov/portal/vehicle-industry-services/autonomous-vehicles/autonomous-vehicle-deployment-program/", "Fee: $3,275 non-refundable application fee", { fee: ["$3,275", "$3,275"] }),
+  avCaDeploy: row("av-ca-deploy", ["Permit to deploy autonomous vehicles on public streets", "自动驾驶汽车公共道路部署许可"], ["California Department of Motor Vehicles", "加利福尼亚州机动车辆管理局"], "https://www.dmv.ca.gov/portal/file/application-for-permit-to-deploy-autonomous-vehicles-on-public-streets-ol-321-pdf/", "Original Deployment Permit Application $3,275", { fee: ["$3,275", "$3,275"], read: "2026-12-31" }),
   avTx: row("av-tx", ["Automated vehicle authorization", "自动驾驶车辆运营授权"], ["Texas Department of Motor Vehicles", "得克萨斯州机动车辆管理局"], "https://www.txdmv.gov/AVprogram", "All companies operating automated vehicles commercially on or after May 28, 2026, are required to maintain an active authorization with TxDMV.", { fee: ["Free", "免费"] }),
   avAz: row("av-az", ["Written statement to operate without a driver", "无人驾驶运营书面声明"], ["Arizona Department of Transportation", "亚利桑那州交通部"], "https://azdot.gov/autonomous-vehicles-testing-and-operating-without-driver", "A fully autonomous vehicle may operate on public roads without a human driver only if a person submits both:"),
   hireAz: row("hire-az", ["Vehicle for hire permit", "载客营运许可"], ["Arizona Department of Transportation", "亚利桑那州交通部"], "https://azdot.gov/mvd/services/professional-services/vehicle-hire-licensing/faq", "Taxi, Livery, Limousine and Transportation network companies (i.e. Uber or Lyft) must obtain a Vehicle for Hire permit", { fee: ["$1,000 for a rideshare company", "网约车公司 $1,000"], note: ["Good for three years.", "三年内有效。"] }),
