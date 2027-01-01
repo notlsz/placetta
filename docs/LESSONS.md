@@ -18469,3 +18469,22 @@ Rule:
   on `flow-fix/in-hand` before `scripts/push.sh`, and a run reads that branch before its Step 1 (docs/FLOW-RUNS.md,
   "The fixing task").
 - The third time a log says the same thing happened, it is a fault with a cause, and gets an entry here.
+## 2027-01-01: the /ask walks gave a landing six seconds and a picture thirty, and CI on main was red four finished runs running (two tests' mistakes; the page counted rightly each time)
+
+**What happened.** Since /ask began flying to a city (2026-12-31), a typed question's lights are counted when they land there: the
+page rises from the city it is over, flies, comes down over the next and lights it on the beat. `npm run test:ask-page` part 9 waited
+six seconds for the score and then read it. On this machine the second question took 7.5 to 10 seconds from the first count to the
+fourth, five runs of five, and the old check was red on it one run in five; on GitHub's machine, which draws the city in
+software, the three checks were red on e9810b2 and on 7cae6f3 (0, 1 and 3 the second time), and CI on main stayed red for
+twelve hours while each fixing run took it for the other session's to mend. The third check was also weaker than its words: it read the score 1.2 seconds
+after the same question was typed again, which is before that question's light has landed, so a light counted twice would have
+passed it.
+
+**Rule.** A check of something the page does on arrival waits for the arrival, as long as a slow machine needs, and never for a
+fixed second; the 2026-12-31 lesson said it for one test and it holds for every one that follows a flight. "Not twice" is read after
+the second landing is known to have happened (the town moves to the end of what the device keeps), not after a pause. A red CI on
+main that a run can reproduce is that run's to mend, whoever's work it sits in.
+
+The same day, the same cause in `npm run test:ask-city`: a picture of the city was given Playwright's 30 seconds, GitHub's machine
+took 35 seconds over two of them and more than 30 over a third, and the walk stopped there two runs in three (8c18c9c's first try,
+5f8c835). The picture now takes as long as the machine needs (three minutes at most); what it shows is what is checked.
