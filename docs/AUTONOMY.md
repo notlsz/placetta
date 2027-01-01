@@ -465,13 +465,13 @@ item in a row on one axis, one focus per screen).
 123. (Done 2027-01-01 13:00 UTC: the first plan's place of assembly permit that only the business's words put there is
     marked seatsWords (src/plan/preview.ts), and wordsUndone holds it to the store's own count or, with one store, the
     Seats fact, as a copy's is; log. Remainder: item 164, the step saying so on its face.)
-124. Tell the owner on the Updates list, not only in the chat: a step taken back by a count typed on the store's page
-    is said in the chat and kept in the audit trail, but an owner who typed it and left sees nothing on Home. Add it to
-    the run's summary lines (serverRun.ts selfAdded is the pattern) so it reaches the next Update.
-125. Phone and hours in the copy sheet itself: "Open a new location" (ReplicateSheet) takes each place's address, size
-    and seats before the approval, but its phone and hours wait for the one form after. Ask them there too, beside the
-    seats, only where that place's plan has a form that asks (contactAsked on the target's apps), so a copy opened with
-    everything typed has no form left at all.
+124. (Settled 2027-01-01 17:00 UTC, not built: a count typed on the store's page is the owner's own act, and what it took
+    out is said to them on that screen the same moment and kept in the audit trail, with nothing left for them to do;
+    a step a run takes out by a count (live.ts seatsNow) is already in that run's words, which become its Update
+    (agent-run, `run:` dedupe). An Update would only repeat what the owner did, and serverRun.ts has no selfAdded.)
+125. (Done 2027-01-01 17:00 UTC: the copy sheet asks each place's phone and hours beside its seats where that place's
+    own forms ask (TargetPlan.asksContact, src/replicate.ts contactLines), so a copy opened with its details typed has no
+    form left after.)
 126. Hours in the shape the line asks: "Hours of operation, Sunday to Saturday, one day per line" (Denver),
     "Mon-Thurs; Fri-Sat; Sun; days closed" (Philadelphia) and the seven "Monday operating hours: opens; closes" lines
     (now never filled, item 102) take the store's one line of hours as written, or nothing. Read the store's hours into
@@ -760,8 +760,28 @@ item in a row on one axis, one focus per screen).
 165. A Seats fact with no store: a workspace made before stores (stores empty, one location) keeps a words-only step
     whatever its Seats fact says, since wordsUndone is called for a store. Read it for the one location too, or give such
     a workspace its store first (normalizeState), so the count holds the step there as well.
+166. Phone and hours said to replicate_store: "open one like Flushing in Austin, (512) 555-0142, Tue to Sun 11 to 10" plans
+    the place but drops the phone and hours, so the one form after asks them again. Take them as seats are taken (one
+    value for one place only, contactClean, src/live.ts factsAt), onto the approval card's targets.
+167. The copy sheet's size box cuts its own hint: "Size, the original is 1,150 sq ft" shows as "Size, the original is
+    1,150 sq" at 375 and 1280 (src/ReplicateStore.tsx). Say it in fewer words ("1,150 sq ft there") so it fits the box.
+
 
 ## Log
+
+- 2027-01-01 17:00 UTC (Jan 1 noon, Eastern), autonomy builder: the copy sheet asks each new place's phone and hours
+  (item 125; item 124 settled as not worth building, reason in the list; no database read is open to this run, so the
+  feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, "Open a new location"
+  took each place's address, size, seats and opening day, but where that place's forms ask the store's phone or hours
+  (Austin's food permit asks both), a second form came up after the approval with those boxes (1 form after, 2 boxes).
+  Now replicate() gives each place asksContact from its own open forms (contactLines, the same rule the form after uses:
+  the store's own phone line and the week's hours, never a contractor's or one time of the day), the sheet shows a phone
+  and an hours box under the rest, and what is typed goes on the approval card and onto the store and its forms as the
+  owner's (0 forms after when the rest is typed; a box left blank is still asked after, as before). 7 new checks in
+  test:agent (replicate), red without it; a fit-check state, stores-copy-sheet-details, 0 offenders at 375, 768 and 1280
+  on both passes; walked in the sample: Austin opened with no form left and its phone and hours on its page. Score 9.5:
+  everything one location needs in the one sheet before one approval, as EliseAI and Sierra collect a record's fields
+  in one intake; what Odelia hears in the chat for a copy is item 166.
 
 - 2027-01-01 13:00 UTC (Jan 1 8 am, Eastern), autonomy builder: the first plan's place of assembly permit is held to the
   store's own count (item 123; no database read is open to this run, so the feedback query was not run; items 1 to 5,

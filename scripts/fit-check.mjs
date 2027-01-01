@@ -966,6 +966,10 @@ const STATES = [
   { name: "store-detail-2", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true }); if (await l.count() < 2) return false; await l.nth(1).click(); await settle(p); return true; } },
   // The world map on Stores (src/WorldMap.tsx, Dec 12): the world, every war and embargo shown, and a war opened, which
   // glides the map to it and opens its card (the waits are the glide's .9s)
+  // the copy sheet with one place pasted and its details open: address, size, guests, then the store's phone and hours
+  // where that place's forms ask (docs/AUTONOMY.md item 125)
+  { name: "stores-copy-sheet-details", go: async p => { await open(p, "stores"); if (!(await click(p, ".st-next"))) return false; await p.fill(".rep2-paste textarea", "Austin, TX"); await p.waitForTimeout(1500);
+    if (!(await click(p, ".rep2-more summary"))) return false; await settle(p); return (await p.locator(".rep2-contact input").count()) > 0; } },
   { name: "stores-map-world", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-places button"))) return false; await p.waitForTimeout(1000); return true; } },
   { name: "stores-map-all", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-watch .w-all"))) return false; await p.waitForTimeout(1000); return true; } },
   { name: "stores-map-war", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-watch .w-all"))) return false; await p.waitForTimeout(1000); const m = p.locator(".wm-m.m-conflict").last(); if (!(await m.count())) return false; await m.click({ force: true }); await p.waitForTimeout(1200); return (await p.locator(".wm-card").count()) > 0; } },
