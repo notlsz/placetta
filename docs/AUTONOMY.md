@@ -452,9 +452,10 @@ item in a row on one axis, one focus per screen).
     she asks whose, or puts both counts to the person (src/plan/seatsDoc.ts). Remainder: items 120 to 122.)
 119. (Done 2026-12-31 09:00 UTC: a store keeps its own square footage, typed on its page or said in the chat, and every
     open line of its own forms that asks for the size alone takes it, src/plan/areaLines.ts; log.)
-120. A floor plan whose file name says whose: "astoria-floor-plan.pdf" uploaded to Documents (no application) with no
-    address printed on it waits on "which store?" today (item 118). Read the store's name or neighborhood in the file
-    name with factStores' rule (every word accounted for, a borough read through placesOut), and only when one store fits.
+120. (Done 2026-12-31 21:00 UTC: a floor plan's file name or label that names one store alone, by Documents' own rule
+    (src/storeDocs.ts docStores: a word only that store's name has, or a place, a borough included, only its address is
+    in), puts its seats on that store; a name that fits two stores or none, or says another store than the plan's
+    application, address or job, still asks whose (src/plan/seatsDoc.ts). Remainder: item 159.)
 121. The plan's other counts on the same store: a floor plan states hand sinks and floor area beside the seats, and
     with several stores they stay business facts that fill no store's form. Carry "Floor area" through docSeats' rule
     onto the store's square footage (areaSet, src/plan/areaLines.ts, item 119), and hand sinks onto the store's health forms' sink line.
@@ -733,9 +734,25 @@ item in a row on one axis, one focus per screen).
 158. Two shops in one building: settleClosed compares line 1, the city and the ZIP, not line 2, so an app's closed
     record in Suite 2 beside its live one in Suite 5 of the same building says nothing. Where both records carry a
     suite or unit and they differ, read them as two places.
+159. A plan's file name by the store's street: docStores leaves a store-name part that is a street ("9 Pell
+    St") out of its keys, so "pell-st-floor-plan.pdf" names no store even when only one store is on Pell St, and a
+    Manhattan store written "New York, NY" shares every place name with a Queens store. Read a street name (not its
+    number) only one store's address has as that store's key, never "main", "first" or "broadway" when two stores share it.
 
 ## Log
 
+- 2026-12-31 21:00 UTC (Dec 31 4 pm, Eastern), autonomy builder: a floor plan's file name says whose seats it holds
+  (item 120; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88,
+  99 and 104 still wait). Before, "astoria-floor-plan.pdf" uploaded to Documents with no application and no address
+  printed on it, in a business with three stores, kept its 64 seats off every store and Odelia asked the owner which
+  store it was for (1 question, then the owner's answer typed back). Now docSeats reads the file's name and label by the
+  rule Documents already uses for whose a file is (docStores: a word only that store's name has, or a place only its
+  address is in, "Queens floor plan.pdf" for the one store in Queens), so the count goes on Astoria at once, decides its
+  place of assembly permit and fills its open seats lines, and she says "its file name names that store and no other"
+  (0 questions). A name that fits two stores or none, a city that is no store's, or a name that disagrees with the plan's
+  application, printed address or the store's own job still asks whose. 12 new checks in test:plan, 7 fail without it.
+  No screen changed. Score 9.5: the same reading of a file's name Documents and a store's bot already trust, as Harvey
+  and Legora file a matter's document by what its own name says; a plan named by its street is item 159.
 - 2026-12-31 09:00 UTC (Dec 31 4 am, Eastern), autonomy builder: a store keeps its own square footage and its forms take
   it (item 119; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76,
   88, 99 and 104 still wait). Before, "Square footage" on a store's health and building forms was filled only for a
