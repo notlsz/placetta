@@ -58,6 +58,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- Macau's Advertising Law (2026-12-31): the shop sign's row (`mac-signboard-licence`, src/forms/hkmo.json) says who
+  permits or registers a sign now and where to apply, from DSEDT's release. Not read yet: the fee, the time it takes, and
+  which signs need a permission and which a registration (DSEDT's 《廣告物安裝許可及登記綜合申請手續》 and its guideline,
+  linked from dsedt.gov.mo/zh_MO/web/public/pg_adv_law). Whether a temporary advertisement, one on a vehicle, or a banner
+  has a filing of its own under the new law isn't read either: those three rows say only that IAM stopped.
+- Hong Kong's Estate Agents Authority (2026-12-31): eaa.org.hk answers every address with "Suspension of Online
+  Services" and 404 under it, so `hk-eaa-company-licence` and `hk-eaa-statement-of-particulars` keep December 30 as the
+  day last seen and are on `KNOWN_MOVED` (scripts/lessons-properties.ts). Take them off when the licensing page is read
+  again at its address; if the site comes back rebuilt, find the page and read both sentences there.
 - Forms the agencies revise (2026-12-26): the nightly Quality run compares every PDF we write on with the agency's own
   (`npm run forms:fresh`) and opens the issue "Forms the agencies revised". For each: save the new PDF in `public/forms` under a
   name with its revision, map it (`src/forms/maps`, or `src/forms/coded.ts` for the SS-4 and the 5106; what the form says of itself is in
@@ -451,6 +460,27 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-31, the fixing task (16:48 UTC): two things changed at midnight on the other side of the world, and the re-read
+  caught both before a plan was made on them. Macau's Advertising Law (Law no. 7/2026) took effect: signs and
+  advertisements moved from IAM's licence to a permission or registration at DSEDT, and IAM's four pages say their
+  service is suspended. The shop sign's row, in every Macau shop's plan, now names DSEDT with the bureau's own sentence
+  (its release on gov.mo, read today); the temporary, vehicle and banner licences say IAM has stopped and left the plans
+  (50 Macau pairs lowered by that one row in the baseline); the medicine advertisement row carries the page's new
+  sentence. Singapore's Employment Pass is $6,000 a month, as MOM's page says today (it was $5,600). The re-read had
+  called the sign's row found, because its sentence was about stamp duty and still stood: the reader now lists pages
+  that say their own service has stopped (`stopped`, a property; lesson and row). The re-read: 2,666 proofs, 2,489 found
+  today with curl, 60 by WebFetch (six of /ask's new rows answer curl 403: passports, the BitLicense and Arizona's two,
+  each asked of WebFetch word for word today), 11 in a browser on their listed days, 106 not readable today, none not
+  found. Two more of /ask's rows had no sentence the reader could find: New York City's marriage license page is an
+  empty frame whose script fetches its words, and the reader now asks where that script asks (`FRAMES`); California took
+  its robotaxi deployment page down today, and the row reads the fee on the form itself (OL 321, $3,275). Hong Kong's
+  Estate Agents Authority has its whole site down for maintenance (two rows keep December 30 as their last-seen day). CI on main was red when the run began
+  (4f21853, `test:site-links`: the FDA renewal's last order passed at 17:00 UTC and the landing's first screen began to
+  move). This run found the cause and had the fix checked when another session pushed the same one (ea0ebeb), so this
+  run's copy was dropped. The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and
+  its coverage check held before and after (484 places, 11 kinds, 5,324 plans); one schedule late, the 15-minute
+  heartbeat (5 hours). The walk held: types, sectors, agent (5,064), lessons (777 properties), home, smart, edges, invariants,
+  jurisdictions, registry, accuracy, ask, leak, the build, the deno tests, seo. No widening: the 00:48 run made today's.
 - 2026-12-31, the fixing task (00:48 UTC): two of Missouri's fees were called gone over one dot, and the reader no longer counts
   dots; the library's sources were read again; Washington's liquor license carries its renewal rule. The watch: no
   "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and its coverage check held (484 places, 11

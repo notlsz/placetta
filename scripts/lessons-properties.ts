@@ -377,6 +377,18 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
   forEvery("re-read: a bot wall or an empty page is unreadable today, and a real page is read", cases.map((c, i) => [c[0].slice(0, 50), c[1], got[i]] as const), ([t, want, is]) => is === want || `${t}: walled is ${is}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`);
 }
 
+// 2026-12-31: Macau's Advertising Law ended four of IAM's licences, and each page said so above the list of documents it had
+// always shown. The shop sign's sentence (about stamp duty) still stood there, so the re-read called the row found.
+{
+  const STOP = "Processing procedure and required documents: (To facilitate the implementation of Law no. 7/2026 “Advertising Law”, the relevant service has to be suspended.) 1. Application form";
+  const cases: [string, string, boolean][] = [[STOP, "If the license fee exceeds MOP 50, the stamp duty is equivalent to 10% of the license fee.", true], ["辦理手續及所需文件：(為配合第7/2026號法律《廣告法》推行，有關服務需停用)1. 申請表格", "准照費用超過澳門元50元", true],
+    [STOP, "(To facilitate the implementation of Law no. 7/2026 “Advertising Law”, the relevant service has to be suspended.)", false], ["Business can be suspended for 3 years the longest, and the suspension can be extended once.", "the Financial Services Bureau will cancel its registration", false],
+    ["Submitting an appeal within the specified period will temporarily suspend the execution of the tax payment", "Profits tax is levied", false], ["This service is no longer available. Use the new portal.", "The fee is $50.", true], ["更改營業時間 暫停營業 補發准照 註銷准照", "有意開設舞廳的人士須向本局辦理首次申請准照的手續", false]];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([bool(m.stopped(t, q)) for t, q in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => [c[0], c[1]])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a page that says its service has stopped is told apart, even when the row's sentence still stands on it", cases.map((c, i) => [c[0].slice(0, 50), c[2], got[i]] as const), ([t, want, is]) => is === want || `${t}: stopped is ${is}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`);
+}
+
 // 2026-12-03: the Texas Secretary of State moved its site and every old address answered 200 with one "Redirect" page
 // ("The page you're looking for may have moved"); Thailand's Revenue Department answered 200 with "404". Both were read
 // as "the sentence is gone". A site's own not-found page is not read, in both readers; a real page that mentions 404
@@ -1473,7 +1485,12 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         // took down "our website at mdes.ms.gov and all online employment, unemployment, and tax services"
         // (mdes.ms.gov/important-update, read that day), so every old address answers 404 under a three-page site. It
         // comes off when the FAQ is read again at its address; its last-seen day, December 13, stands until then.)
-        const KNOWN_MOVED = ["major:cn-trademark", "ms-mdes-ui"];
+        // (2026-12-31. On: Hong Kong's Estate Agents Authority (`hk-eaa-company-licence`, `hk-eaa-statement-of-particulars`).
+        // It hasn't moved either: eaa.org.hk answers every address with one page, "Suspension of Online Services: The
+        // EAA's website is currently under system maintenance. Services are temporarily suspended until further notice."
+        // (read that day), and 404 under it. Both come off when the licensing page is read again at its address; their
+        // last-seen day, December 30, stands until then.)
+        const KNOWN_MOVED = ["major:cn-trademark", "ms-mdes-ui", "hk-eaa-company-licence", "hk-eaa-statement-of-particulars"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>

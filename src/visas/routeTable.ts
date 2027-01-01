@@ -140,10 +140,10 @@ export const OWN_VISAS: VisaRoute[] = [
 
   /* ---------------------------------------------------------------- Asia */
   { id: "sg-employment-pass", country: "SG", short: "Employment Pass", name: B("Employment Pass", "就业准证（EP）"), kind: "skilled",
-    who: B("Foreign professionals, managers, executives and technicians earning at least S$5,600 a month.", "月薪至少 5,600 新元的外籍专业人士、经理、高管和技术人员。"),
+    who: B("Foreign professionals, managers, executives and technicians earning at least S$6,000 a month.", "月薪至少 6,000 新元的外籍专业人士、经理、高管和技术人员。"),
     employer: B("The employer, or an employment agent it appoints, applies online.", "由雇主或其委托的职业中介在线申请。"),
     agency: B("Ministry of Manpower (MOM)", "新加坡人力部（MOM）"), url: SG_EP,
-    proof: { quote: "The Employment Pass allows foreign professionals, managers, executives and technicians to work in Singapore. Candidates need to earn at least $5,600 a month.", read: SG_EP },
+    proof: { quote: "The Employment Pass allows foreign professionals, managers, executives and technicians to work in Singapore. Candidates need to earn at least $6,000 a month.", read: SG_EP },
     more: [{ text: B("The employer or its agent applies.", "由雇主或其中介申请。"), proof: { quote: "You can apply for an Employment Pass online as an employer or appointed employment agent.", read: SG_APPLY } }],
     fee: { amount: 105, currency: "SGD", note: B("For the application. Issuing each pass costs S$225.", "申请费。每张准证签发费为 225 新元。"), proof: { quote: "Pay the $105 fee by GIRO, Visa, Mastercard or Amex.", read: SG_APPLY } },
     takes: { text: B("An online application is processed or updated within 10 business days.", "在线申请在 10 个工作日内处理或更新进度。"), proof: { quote: "If you apply online: Processed or given an update within 10 business days.", read: SG_APPLY } } },
