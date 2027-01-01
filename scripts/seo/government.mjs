@@ -5,7 +5,7 @@
    at every step: its own published pages, already read, with the sentence taken from each (site/government.js, from
    /guides/offices, scripts/build-guides.mts); what second reads cost it, from its own four numbers; and a
    written quote as a PDF (site/quote-pdf.js), at once, at the two prices the page has always published.
-   What stays from before: the officials' statements, all of them, each under 15 words and copied from the page it links
+   What stays from before: the officials' statements, all of them (eleven on the page since 2026-12-30, set large on the dark: "dont delete quotes"), each under 15 words and copied from the page it links
    to (read 2026-12-16 and 2026-12-19: the government's own page, except the mayor of San José's, which Government
    Technology reported), under a heading that says each is about the speaker's own program: nobody has endorsed Placetta
    and the page must never read as if someone had. The pilot's price, half of it on the result (the founder, 2026-12-16),
@@ -19,6 +19,7 @@
    The last part is a letter with blanks (the founder, the same day: "take inspiration from interactive fill in the blank
    children's books … as few items as possible", and the morning after: "more professional not like a childrens toy"): one
    sentence, three blanks, no last name, no second screen. */
+import { wallCount } from "./wall.mjs";
 export const OK = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 export const NO = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 export const GO = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -64,7 +65,7 @@ const QUOTES = [
   ["gb", "https://www.gov.uk/government/news/ai-tool-to-slash-planning-decision-times-as-government-accelerates-push-to-build-15-million-homes", "…it's about taking admin off their desks so they can focus…", "Ian Murray"],
   ["fr", "https://www.info.gouv.fr/actualite/ia-connaissez-vous-albert", "À l'IA les tâches rébarbatives, et aux agents publics, le lien avec nos concitoyens", "Gabriel Attal", "fr"],
   ["de", "https://www.bundesregierung.de/breg-de/service/newsletter-und-abos/bulletin/bmds-zwischenbilanz-2429726", "Genehmigung statt Geduldspiel. Wir machen den Staat schneller und wirksamer.", "Karsten Wildberger", "de"],
-  ["us", "https://www.news.caloes.ca.gov/governor-newsom-announces-launch-of-new-ai-tool-to-supercharge-the-approval-of-building-permits-and-speed-recovery-from-los-angeles-fires/", "The current pace of issuing permits locally is not meeting the magnitude of the challenge…", "Gavin Newsom"],
+  ["us", "https://www.news.caloes.ca.gov/governor-newsom-announces-launch-of-new-ai-tool-to-supercharge-the-approval-of-building-permits-and-speed-recovery-from-los-angeles-fires/", "…current pace of issuing permits locally is not meeting the magnitude of the challenge…", "Gavin Newsom"],
   ["us", "https://harrell.seattle.gov/2025/06/23/mayor-harrell-orders-comprehensive-permitting-reforms-to-accelerate-housing-and-small-business-growth/", "With this executive order, we're improving how the City does business…", "Bruce Harrell"],
   ["us", "https://www.honolulu.gov/dpp/city-earns-national-ai-50-award-for-innovative-permit-review-technology/", "It's a win for our customers, our staff, and our community.", "Dawn Takeuchi Apuna"],
   ["ae", "https://cd1.mediaoffice.ae/en/news/2026/august/09-08/dubai-redefines-the-future-of-building-permits-with-an-ai-system-that-issues-licences-automatically", "…using artificial intelligence not merely to improve government services…", "Mariam Al Muhairi"],
@@ -85,6 +86,7 @@ export const EXAMPLE = [
   ["Sign permit", "招牌许可证", "City of San José Planning Division", "圣何塞市规划处", "Signs - Sign Permit Application", PG + "planning-division/start-a-new-project-or-use/applications-and-appointments"],
 ];
 
+const READ = wallCount(), many = n => n.toLocaleString("en-US");
 const T = {
   en: {
     eye: "Placetta for government", h1: "Faster permits,<br>from the team you&nbsp;have",
@@ -93,7 +95,7 @@ const T = {
     read: `<b>We've already read 6 of San Jose's own pages.</b>`, quick: { label: "Work email", ph: "you@city.gov", btn: "Get the quote" }, note: "A PDF, right now. $9,500 for 90 days, half of it due only if returns fall.",
     proof: ["Live in two weeks, nothing to install", "Half the fee is due only if returns fall", "Backed by up to $1 million in credits"],
     art: "Illustration: City Hall with a golden dome, applicants on the steps with their papers, and the office's own forms in the air, each one checked", center: "Permit Center", cap: "Shown: San Jose, from its public pages.",
-    q: { h: "Governments are putting AI to work, so their offices move faster.", h2: "In their own words.", p: "What each official said about their own government's program, linked to its source.", src: "Source", aria: "What officials said, a row to scroll",
+    q: { h: "Governments in eight countries are already doing this.", h2: "In their own words.", p: "What each official said about their own government's program, linked to its source.", src: "Source", aria: "What officials said, a row to scroll",
       rows: [["United States", "Mayor of San José, California, September 2025", "On San José's AI pilot for building permits, reported by Government Technology."],
         ["United Kingdom", "Minister for Data and Modern Digital Government, UK, June 2026", "On the AI tools England is giving every council's planning officers."],
         ["France", "Prime Minister of France, April 2024", "In English: \u201cLeave the tedious tasks to AI, and the bond with citizens to public servants.\u201d On Albert, the French state's AI for public services."],
@@ -113,17 +115,17 @@ const T = {
       ask: "我的设备清单还缺什么？", gloss: "What is my equipment list missing?", ans: [["请写明每台设备的品牌和型号。图纸审查清单要求两项都提供。", "zh-CN"], ["Add the make and model of each unit. The plan review checklist asks for both.", "en"]], src: "Source: your plan review checklist",
       rep: "Monday report", repSide: "Example week", repAlt: "Illustration: a Monday report. For each permit type, what applicants missed that week and how many times.",
       missed: [["Plan review, food service", [["Make and model of each unit", 14], ["Grease interceptor size", 9], ["Floor and wall finishes", 6]]], ["Tenant improvement", [["Second set of plans", 8], ["Owner's signature", 3]]]] },
-    pg: { h: "San Jose's own pages, already read.", p: "Odelia answers applicants from these, word for word, and links every answer to the page it came from.", on: "On", more: "Show more" },
+    pg: { h: "San Jose's own pages, already read.", p: "Odelia answers applicants from these, word for word, and links every answer to the page it came from.", all: `${many(READ.agencies)} offices in ${READ.countries} countries read so far: ${many(READ.n)} sentences, each with its page and the day it was read.`, on: "On", more: "Show more" },
     nu: { h: "What do second reads cost you?", h2: "Move the four numbers.", rows: [["apps", "Applications a month", 10, 1000, 10, 150, "150"], ["back", "Come back incomplete", 5, 90, 5, 40, "40%"], ["mins", "Minutes to read one again", 10, 240, 5, 60, "60"], ["rate", "Cost of a staff hour", 30, 150, 5, 75, "$75"]],
       big: "$54,000", per: "a year", say: "Your team reads 720 files twice a year. That is 720 hours.", note: "The 90-day pilot pays for itself once 127 files don't come back. 180 come back to you in 90 days.", eg: "These are example numbers, not a benchmark. Set yours, and they print on your quote." },
     by: { h: "The quote is ready now.", h2: "No call, no demo, no waiting.", kinds: [["pilot", "90-day pilot"], ["review", "Page review"]], kindsL: "What to buy", quote: "Quote", for: "Prepared for", place: "San Jose, California",
       rows: [["90-day pilot, one permit type", "$9,500.00"], ["Due at kickoff", "$4,750.00"], ["Due at day 90, only if returned applications fall below your baseline", "$4,750.00"]], get: ["Applicants check their files against your checklists before they submit", "Answers for applicants in English or Chinese, each citing your page", "A report every Monday: what applicants missed, and why"],
       btn: "Download the quote", b2: "Talk to a person", tm: "What each team will ask.",
       teams: [["invoice", "Procurement", ["Under the federal $15,000 micro-purchase limit", "Under San Francisco's $20,000 limit for direct purchases", "Pay by purchasing card or invoice", "A W-9 and your vendor forms, done by us", "Nothing renews on its own", "A smaller limit? Tell us, and we'll scope the pilot to fit it"], null],
-        ["lock", "IT and security", ["Nothing to install, and no access to your permitting system", "Database and files stored in the United States, encrypted in transit and at rest", "Staff reach data only with multi-factor sign-in", "Single sign-on (SAML), SCIM and an exportable audit trail", "Your security questionnaire, answered in writing before you sign", "-Not done yet: SOC 2 Type I, GovRAMP, and an outside accessibility audit (WCAG 2.1 AA)"], ["/trust", "Trust and security"]],
+        ["lock", "IT and security", ["Nothing to install, and no access to your permitting system", "Database and files stored in the United States, encrypted in transit and at rest", "Staff reach data only with multi-factor sign-in", "SCIM provisioning and an audit trail you can export", "Your security questionnaire, answered in writing before you sign", "-Not done yet: SAML sign-in, SOC 2 Type I, GovRAMP, and an outside accessibility audit (WCAG 2.1 AA)"], ["/trust", "Trust and security"]],
         ["gavel", "Legal", ["A person decides every application, and nothing is filed or sent without one", "Your data is never sold and never used to train AI models", "No AI providers based in China", "What counts as falling short is written into your agreement"], ["/ai.html", "How Placetta's AI works"]],
         ["stamp", "The permit center", ["What we need: links to your checklists and forms", "Last year's return rate for the permit type", "About an hour of your team's time a week", "Restaurants and food businesses first, more permit types after the pilot"], null]] },
-    why: { big: "$1,000,000", bigL: "in service credits, the most we fund", h: "If Odelia falls short, the cost is ours.", p: "We fund your usage with service credits until she delivers what your office paid for, up to $1 million. What counts as falling short is written into your agreement and measured from your own records." },
+    why: { h: "You pay for fewer returns.", h2: "Not for promises.", rows: [["$4,750", "when we start"], ["$4,750", "on day 90, only if fewer applications come back than before"], ["$1,000,000", "in service credits, the most we fund if Odelia falls short"]], p: "What counts as falling short is written into your agreement and measured from your own records. Credits pay for Placetta's services; they aren't cash." },
     faq: { h: "FAQ", qs: [["Does it replace reviewers?", "No. Reviewers decide every application. Odelia helps applicants submit complete ones."],
       ["Does it connect to our permitting system?", "No. For the pilot, Odelia works from the checklists, forms and fees you publish, so there's nothing for your IT team to install or integrate."],
       ["Where is data stored?", "In the United States. Our database and files are kept with Supabase in the US, and every company that processes data for us is listed on our trust page."],
@@ -144,7 +146,7 @@ const T = {
     read: "<b>圣何塞的网页，我们已经读过 6 页。</b>", quick: { label: "工作邮箱", ph: "name@city.gov", btn: "获取书面报价" }, note: "一份 PDF，现在就能拿到。90 天 9,500 美元，一半仅在退件减少时支付。",
     proof: ["两周上线，无需安装", "一半费用仅在退件减少时支付", "以最高 100 万美元的服务额度作保"],
     art: "示意图：金色圆顶的市政厅，申请人拿着材料走在台阶前，空中是这家机构自己的表格，每一份都已核对", center: "许可中心", cap: "图中为圣何塞，内容来自其公开网页。",
-    q: { h: "各国政府正在让 AI 投入工作，让办事更快。", h2: "他们自己的话。", p: "每位官员谈的是本地政府自己的计划，均链接到出处。", src: "来源", aria: "官员们的原话，可左右滑动",
+    q: { h: "八个国家的政府已经在做。", h2: "他们自己的话。", p: "每位官员谈的是本地政府自己的计划，均链接到出处。", src: "来源", aria: "官员们的原话，可左右滑动",
       rows: [["美国", "加州圣何塞市市长，2025 年 9 月", "谈圣何塞的建筑许可 AI 试点，由 Government Technology 报道。"], ["英国", "英国数据与现代数字政府部长，2026 年 6 月", "谈英格兰为各地议会规划审批人员提供的 AI 工具。"],
         ["法国", "法国总理，2024 年 4 月", "意为：\u201c把繁琐的工作交给 AI，把与民众的联系留给公务人员。\u201d谈法国政府为公共服务开发的 AI 工具 Albert。"], ["德国", "德国联邦数字化与国家现代化部长，2026 年 5 月", "意为：\u201c以审批取代漫长等待。我们让国家更快、更有效。\u201d在联邦议院谈用 AI 审查许可程序。"],
         ["美国", "加州州长，2025 年 4 月", "洛杉矶山火后，推出加快建筑许可审批的 AI 工具。"], ["美国", "华盛顿州西雅图市市长，2025 年 6 月", "下令改革许可审批，并试点用 AI 帮申请人发现常见错误。"],
@@ -158,17 +160,17 @@ const T = {
       ask: "我的设备清单还缺什么？", gloss: "", ans: [["请写明每台设备的品牌和型号。图纸审查清单要求两项都提供。", "zh-CN"], ["Add the make and model of each unit. The plan review checklist asks for both.", "en"]], src: "出处：您的图纸审查清单",
       rep: "周一报告", repSide: "示例", repAlt: "示意图：一份周一报告，按许可类型列出申请人本周缺了什么、缺了几次。",
       missed: [["餐饮图纸审查", [["每台设备的品牌和型号", 14], ["隔油池尺寸", 9], ["地面和墙面材料", 6]]], ["租户装修", [["第二套图纸", 8], ["业主签名", 3]]]] },
-    pg: { h: "圣何塞自己的网页，我们已经读过。", p: "Odelia 依据这些网页逐字回答申请人，每个回答都链接到出处。", on: "出自", more: "显示更多" },
+    pg: { h: "圣何塞自己的网页，我们已经读过。", p: "Odelia 依据这些网页逐字回答申请人，每个回答都链接到出处。", all: `至今已读 ${READ.countries} 个国家和地区的 ${many(READ.agencies)} 个机构：${many(READ.n)} 句原文，每一句都附有网页和阅读日期。`, on: "出自", more: "显示更多" },
     nu: { h: "同一份材料读两遍，要花多少钱？", h2: "拖动四个数字看看。", rows: [["apps", "每月申请数量", 10, 1000, 10, 150, "150"], ["back", "材料不全被退回的比例", 5, 90, 5, 40, "40%"], ["mins", "重读一份所需分钟数", 10, 240, 5, 60, "60"], ["rate", "员工每小时成本", 30, 150, 5, 75, "75 美元"]],
       big: "54,000 美元", per: "每年", say: "您的团队每年有 720 份材料要读两遍，合 720 小时。", note: "只要少退回 127 份材料，90 天试点就已回本。90 天内退回到您手上的有 180 份。", eg: "以上为示例数字，并非行业基准。换成您的数字，它们会印在您的报价单上。" },
     by: { h: "报价单现在就能拿到。", h2: "不用约电话，不用看演示，不用等。", kinds: [["pilot", "90 天试点"], ["review", "页面审查"]], kindsL: "选择采购内容", quote: "报价单", for: "报价对象", place: "San Jose, California",
       rows: [["90 天试点，一种许可类型", "$9,500.00"], ["启动时支付", "$4,750.00"], ["第 90 天，仅在退件低于您的基线时支付", "$4,750.00"]], get: ["申请人在提交前对照您的清单自查材料", "用英文或中文解答申请人，每个回答都注明出自您的网页", "每周一一份报告：申请人缺了什么、为什么"],
       btn: "下载报价单", b2: "与真人沟通", tm: "每个团队会问什么。",
       teams: [["invoice", "采购", ["低于联邦 15,000 美元小额采购上限", "低于旧金山 20,000 美元直接采购上限", "可用采购卡或发票付款", "W-9 表和您的供应商表格由我们填写", "不会自动续约", "您的上限更低？告诉我们，我们按上限调整试点范围"], null],
-        ["lock", "信息技术与安全", ["无需安装，也不需要接入您的许可系统", "数据库和文件存储在美国，传输和存储全程加密", "员工须经多重身份验证才能访问数据", "单点登录（SAML）、SCIM 和可导出的审计记录", "签约前书面答复您的安全问卷", "-尚未完成：SOC 2 Type I、GovRAMP，以及外部无障碍审计（WCAG 2.1 AA）"], ["/trust", "信任与安全"]],
+        ["lock", "信息技术与安全", ["无需安装，也不需要接入您的许可系统", "数据库和文件存储在美国，传输和存储全程加密", "员工须经多重身份验证才能访问数据", "SCIM 账号同步和可导出的审计记录", "签约前书面答复您的安全问卷", "-尚未完成：SAML 单点登录、SOC 2 Type I、GovRAMP，以及外部无障碍审计（WCAG 2.1 AA）"], ["/trust", "信任与安全"]],
         ["gavel", "法务", ["每一份申请都由人来决定，未经人工批准不提交、不发送", "您的数据绝不出售，也绝不用于训练 AI 模型", "不使用位于中国的 AI 服务商", "怎样算没有做到，会写进您的协议"], ["/ai.html", "快哉的 AI 如何工作"]],
         ["stamp", "许可中心", ["我们需要：清单和表格的链接", "该许可类型去年的退件率", "您的团队每周约一小时", "先从餐厅和食品企业开始，试点后可增加其他类型"], null]] },
-    why: { big: "100 万美元", bigL: "服务额度，我们承担的上限", h: "如果 Odelia 没有做到，成本由我们承担。", p: "我们将以服务额度承担您的使用费用，直到她交付您所支付的成果为止，最高 100 万美元。怎样算没有做到，会写进您的协议，并以您自己的记录衡量。" },
+    why: { h: "退件少了，您才付全款。", h2: "不为承诺买单。", rows: [["4,750 美元", "启动时支付"], ["4,750 美元", "第 90 天，仅在退件比以前少时支付"], ["100 万美元", "服务额度：如果 Odelia 没有做到，由我们承担的上限"]], p: "怎样算没有做到，会写进您的协议，并以您自己的记录衡量。服务额度用于抵扣快哉的服务，不是现金。" },
     faq: { h: "常见问题", qs: [["会取代审查员吗？", "不会。每一份申请都由审查员决定。Odelia 只帮助申请人提交完整的申请。"], ["会接入我们的许可系统吗？", "不会。试点期间，Odelia 只使用您公布的清单、表格和收费标准，您的信息技术团队无需安装或对接任何东西。"],
       ["数据存储在哪里？", "在美国。我们的数据库和文件存放在 Supabase 的美国服务器上，为我们处理数据的每一家公司都列在我们的信任页面上。"], ["怎么采购？", "大多数城市可以直接采购，用采购卡或发票付款。页面审查 2,500 美元，试点 9,500 美元，都低于联邦 15,000 美元小额采购上限和旧金山一般服务 20,000 美元的直接采购上限。书面报价就在本页，W-9 表和您的供应商表格通过邮件提供。"],
       ["90 天之后呢？", "试点结束。您先看到与基线对比的结果，再决定是否继续。不会自动续约。增加的许可类型按试点结果定价，用您惯常的方式采购：直接签约，或由我们参与投标。"], ["100 万美元承担的是什么？", "如果 Odelia 交付的成果低于您所支付的费用，我们将以服务额度承担您的使用费用，直到她做到为止，最高 100 万美元。服务额度用于抵扣快哉的服务，不是现金。怎样算没有做到，会写进您的协议，并以您自己的记录衡量。"]] },
@@ -190,7 +192,8 @@ export const govBody = l => {
     `<figure class="gv-vis gv-photo"><div class="gv-chat"><p class="gv-me" lang="zh-CN">${h.ask}${h.gloss ? `<small lang="en">${h.gloss}</small>` : ""}</p><div class="gv-od">${orb}${h.ans.map(([t, lg]) => `<p lang="${lg}">${t}</p>`).join("")}<p class="gv-src">${h.src}</p></div></div></figure>`,
     `<figure class="gv-vis gv-rep" role="group" aria-label="${h.repAlt}">${sheet(h.rep, h.repSide, h.missed.map(([kind, rows]) => `<p class="vs-k">${kind}</p><ul class="vs-b">${rows.map(([t, n]) => `<li style="--n:${n / 14}"><span>${t}</span><b>${n}</b></li>`).join("")}</ul>`).join(""))}</figure>`,
   ];
-  const quote = ([flag, url, words, who, ql = "en"], i) => `<figure class="gv-q"><img src="/img/flags/${flag}.svg" alt="${g.q.rows[i][0]}" width="44" height="33" loading="lazy" decoding="async"><blockquote lang="${ql}" cite="${url}">“${words}”</blockquote><p class="ctx">${g.q.rows[i][2]}</p><figcaption><b>${who}</b><span>${g.q.rows[i][1]}</span><a href="${url}" rel="noopener">${g.q.src}</a></figcaption></figure>`;
+  // all of them, whatever the order: the four shortest fill the first column
+  if (QUOTES.length !== 11) throw new Error("government: every statement goes on the page"); const quote = ([flag, url, words, who, ql = "en"], i) => `<figure class="gq${i ? "" : " gq-1"}"><img src="/img/flags/${flag}.svg" alt="${g.q.rows[i][0]}" width="44" height="33" loading="lazy" decoding="async"><blockquote lang="${ql}" cite="${url}">“${words}”</blockquote><figcaption><b>${who}</b><span>${g.q.rows[i][1]}</span></figcaption><p class="gq-c">${g.q.rows[i][2]} <a href="${url}" rel="noopener">${g.q.src}</a></p></figure>`;
   return `<section class="pl pl-hero"><div class="gv-w pl-hero-in">
 <div class="pl-tx">
 <p class="gv-eye">${g.eye}</p>
@@ -209,10 +212,11 @@ ${picker({ id: id("of"), label: g.pick, ph: g.ph, clear: g.clear })}
 ${place({ kind: "hall", pic: "hall", w: 1320, h: 1200, alt: g.art, name: k ? "圣何塞" : "San Jose", sub: g.center, papers: EXAMPLE.slice(0, 4).map(r => [r[k], r[2 + k]]), cap: g.cap, load: ' fetchpriority="high"' })}
 <ul class="gv-proof pl-proof">${g.proof.map(x => `<li>${OK}<span>${x}</span></li>`).join("")}</ul>
 </div></section>
-<section class="gv-sec pl" id="${id("said")}"><div class="gv-w">
+<section class="gv-sec pl gq-sec" id="${id("said")}"><div class="gv-w">
 <div class="gv-head"><h2>${g.q.h} <span class="m">${g.q.h2}</span></h2><p class="gv-sub">${g.q.p}</p></div>
-<div class="gv-quotes" data-hscroll tabindex="0" role="group" aria-label="${g.q.aria}">
-${each(QUOTES.slice(0, 8), quote)}
+${quote(QUOTES[0], 0)}
+<div class="gq-all" data-hscroll tabindex="0" role="group" aria-label="${g.q.aria}">
+${each([1, 4, 5, 6, 2, 3, 7, 8, 9, 10], i => quote(QUOTES[i], i))}
 </div>
 </div></section>
 <section class="gv-sec pl" id="${id("how")}"><div class="gv-w">
@@ -227,6 +231,7 @@ ${each(h.items, ([t, p], i) => `<li>${pics[i]}<h3>${t}</h3><p>${p}</p></li>`)}
 ${each(EXAMPLE, r => `<li><b>${r[k]}</b><span>${r[2 + k]}</span><q lang="en" translate="no" data-no-hant>${r[4]}</q><p>${g.pg.on} <a href="${r[5]}" target="_blank" rel="noopener">sanjoseca.gov</a></p></li>`)}
 </ul>
 <p class="pg-more"><button type="button" class="pl-chip" data-pg-more hidden>${g.pg.more}</button></p>
+<p class="pg-all">${g.pg.all}</p>
 </div>
 </div></section>
 <section class="gv-sec pl" id="${id("numbers")}"><div class="gv-w">
@@ -259,7 +264,7 @@ ${each(g.nu.rows, ([n, t, min, max, step, v, say]) => `<label><span>${t}</span><
 ${each(b.teams, ([pic, t, lines, link], i) => `<details${i ? "" : " open"}><summary>${thing(pic)}${t}</summary><ul>${lines.map(x => x[0] === "-" ? `<li class="no">${NO}<span>${x.slice(1)}</span></li>` : `<li>${OK}<span>${x}</span></li>`).join("")}</ul>${link ? `<a class="gv-link" href="${link[0]}">${link[1]}${GO}</a>` : ""}</details>`).replace(/<details/g, '<details class="tm-d"')}
 </div>
 </div>
-<div class="gv-why"><p class="gv-big"><b>${g.why.big}</b><span>${g.why.bigL}</span></p><div><h3>${g.why.h}</h3><p class="gv-why-p">${g.why.p}</p></div></div>
+<div class="gv-pay"><h3>${g.why.h} <span class="m">${g.why.h2}</span></h3><ol>${g.why.rows.map(([n, x]) => `<li><b>${n}</b><span>${x}</span></li>`).join("")}</ol><p>${g.why.p}</p></div>
 </div></section>
 <section class="gv-sec" id="${id("faq")}"><div class="gv-w gv-split">
 <div class="gv-split-h"><h2>${g.faq.h}</h2></div>

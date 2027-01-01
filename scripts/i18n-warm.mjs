@@ -95,7 +95,7 @@ const { ownLines, buildCatalog, contexts } = await import("./i18n-catalog.mjs"),
 // later, and a fill made with the one before keeps what was wrong with it, in 33 languages (docs/LESSONS.md, 2026-12-27)
 const HERE = /READ_TWICE = "([^"]+)"/.exec(readFileSync(join(ROOT, "supabase/functions/i18n/index.ts"), "utf8"))[1], THERE = (await (await fetch(`${BASE}/i18n-api?lang=${LANGS[0]}&old=1&warm=${Date.now()}`)).json()).v || "an older one";
 if (HERE !== THERE) { console.log(`nothing filled: the server's function is ${THERE}, this is ${HERE}; the deploy that brings it fills the pages`); process.exit(0); }
-let calls = 0, made = 0, next = 0, broken = ""; const read = {};
+let calls = 0, made = 0, next = 0, broken = "", older = ""; const read = {}, strange = new Set();
 const slot = async () => { const now = Date.now(), at = Math.max(now, next); next = at + 15000; await sleep(at - now); };
 const post = async (lang, batch, again) => {
   for (let tries = 0; tries < 6; tries++) {
@@ -104,7 +104,7 @@ const post = async (lang, batch, again) => {
     calls++;
     if (r && r.status === 429) { next = Math.max(next, Date.now() + 60000); continue; }
     if (!r || !r.ok) { console.log(`  ${lang}: ${r ? r.status : "no answer"}`); await sleep(5000 * (tries + 1)); continue; }
-    const j = await r.json(), left = new Set(j.left || []);
+    const j = await r.json(), left = new Set(j.left || []); for (const k of j.unknown || []) strange.add(k);
     return Object.keys(j.t || {}).filter(k => !left.has(k));
   }
   return [];
@@ -118,8 +118,11 @@ const warm = async (lang) => {
   for (let round = 0; round < 3 && missing.length; round++) {
     const done = new Set();
     for (let i = 0; i < missing.length; i += 240) {
-      if (broken) return missing.length;
+      if (broken || older) return missing.length;
       const batch = missing.slice(i, i + 240), got = await post(lang, batch); got.forEach(k => done.add(k));
+      // most of a first batch is news to the function: these pages are newer than it is, by a push whose functions aren't live yet. That is nobody's fault, and
+      // the deploy that brings it fills them (2026-12-31: a red cross on main for a page that was only early). Nothing more is asked of it
+      if (!round && !i && batch.filter(k => strange.has(k)).length > batch.length / 2) { older = `${lang}: ${batch.filter(k => strange.has(k)).length} of the first ${batch.length} lines are news to the server's function`; return missing.length; }
       // most of a first batch refused: the models' answers aren't what the function reads, and asking for the rest three times would only cost
       if (!round && !i && batch.length > 100 && got.length < batch.length / 2) { broken = `${lang}: ${got.length} of the first ${batch.length} lines were kept`; return missing.length; }
     }
@@ -140,4 +143,5 @@ const queue = [...LANGS], left = {};
 await Promise.all(Array.from({ length: Math.min(3, queue.length) }, async () => { while (queue.length) { const l = queue.shift(); left[l] = await warm(l).catch(e => { console.log(`${l}: ${String(e).slice(0, 120)}`); return "failed"; }); } }));
 console.log(`done: ${calls} calls, ${made} translations; left: ${JSON.stringify(left)}`);
 console.log(Object.values(read).flat().join("\n"));
+if (older) { console.log(`stopped early, and not a failure: ${older}; the deploy that brings it fills the pages`); process.exit(0); }
 if (broken) { console.log(`FAIL stopped early: ${broken}`); process.exit(1); }

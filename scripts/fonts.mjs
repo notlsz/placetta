@@ -24,7 +24,7 @@ export const FAMILIES = [
   { name: "Inter", pkg: "@fontsource-variable/inter", css: ["index.css"], from: "Inter Variable" },                 // 400 to 600, one variable file
   { name: "Newsreader", pkg: "@fontsource-variable/newsreader", css: ["opsz.css", "opsz-italic.css"], from: "Newsreader Variable" }, // opsz 6 to 72, 300 to 500, roman and italic
   { name: "Noto Sans SC", pkg: "@fontsource/noto-sans-sc", css: ["400.css", "500.css", "600.css"], zh: true, as: { 500: 400 } },   // its Medium is drawn with its Regular's chunks, below
-  { name: "Noto Serif SC", pkg: "@fontsource/noto-serif-sc", css: ["400.css", "500.css"], zh: true },
+  { name: "Noto Serif SC", pkg: "@fontsource/noto-serif-sc", css: ["400.css", "500.css"], zh: true, as: { 500: 400 } },   // and the serif the same way
   { name: "IBM Plex Mono", pkg: "@fontsource/ibm-plex-mono", css: ["400.css", "500.css"] },
 ];
 /** A face is kept when its subset is latin, latin-ext, or one of the numbered Chinese chunks ([0] to [119]), Inter's greek, cyrillic and vietnamese, and Newsreader's vietnamese. */
@@ -46,7 +46,9 @@ const CHECK = process.argv.includes("--check");
    to a headline in Noto Serif would be two typefaces.
    A missing Medium takes the device's Regular (a shade lighter, not a download); a missing SemiBold or Bold downloads,
    so bold stays bold. A device with no Chinese font at all is given the same: the sans' Medium is its Regular's chunks
-   (`as`), and not 99 files more in a site whose host takes 20,000 (2026-12-30, npm run test:host). */
+   (`as`), and not 99 files more in a site whose host takes 20,000 (2026-12-30, npm run test:host). The serif's Medium
+   follows it (2026-12-31): Apple's devices and Windows have neither, a page with both weights on it fetched every chunk
+   twice, and the two are a hair apart at the sizes headings are. */
 const LOCAL = {
   "Noto Sans SC": {
     400: ["Noto Sans CJK SC Regular", "NotoSansCJKsc-Regular", "Noto Sans CJK SC", "Noto Sans SC Regular", "NotoSansSC-Regular", "Source Han Sans SC Regular", "SourceHanSansSC-Regular", "Source Han Sans CN Regular", "SourceHanSansCN-Regular", "PingFang SC Regular", "PingFangSC-Regular", "Microsoft YaHei", "WenQuanYi Micro Hei", "WenQuanYi Zen Hei", "Droid Sans Fallback"],

@@ -60,13 +60,13 @@ ok(keys.size === cat.s.length, "every template has its own key");
 // bundles the build writes into site/ (npm run beam, npm run site:check) are the app's code, built in CI before this
 // runs and never committed: they follow the app's rule, so they're not read here (LESSONS.md, 2026-12-11).
 {
-  const BUILT = new Set(["beam.js", "stores-check.js", "email-check.js", "qr.js", "delaware.js", "plan.js", "desk.js", "desk-pdf.js", "door.js", "door-maker.js", "where.js", "sign.js", "flag.js", "fill-kit.js", "fill-page.js", "any.js"]);
+  const BUILT = new Set(["beam.js", "stores-check.js", "email-check.js", "qr.js", "delaware.js", "plan.js", "desk.js", "desk-pdf.js", "door.js", "door-maker.js", "where.js", "sign.js", "flag.js", "fill-kit.js", "fill-page.js", "any.js", "ask.js", "ask-engine.js"]);
   const bad = readdirSync(join(ROOT, "site")).filter(f => f.endsWith(".js") && !BUILT.has(f)).filter(f => /\(\?<[=!]/.test(readFileSync(join(ROOT, "site", f), "utf8")));
   ok(!bad.length, "no website script uses a regex lookbehind (older Safari can't parse it)", bad);
   // a bundle a page loads is read by the same old browsers, so the app code it's built from may hold none either:
   // stores-check.js carries ~140 of the app's lookbehinds and no page loads it now (the landing went back to Oct 15's);
   // putting it back on a page fails here until those are rewritten (LESSONS.md, 2026-12-11)
-  const SRC = { "beam.js": "src/site/beam.tsx", "stores-check.js": "src/site/stores-check.ts", "email-check.js": "src/site/email-check.ts", "qr.js": "src/site/qr.ts", "delaware.js": "src/site/delaware.ts", "plan.js": "src/site/plan.ts", "desk.js": "src/site/desk.ts", "desk-pdf.js": "src/site/desk-pdf.ts", "door.js": "src/site/door.ts", "door-maker.js": "src/site/door-maker.ts", "where.js": "src/site/where.ts", "sign.js": "src/site/sign.ts", "flag.js": "src/site/flag.ts", "fill-kit.js": "src/site/fill-kit.ts", "fill-page.js": "src/site/fill-page.ts", "any.js": "src/site/any.ts" };
+  const SRC = { "beam.js": "src/site/beam.tsx", "stores-check.js": "src/site/stores-check.ts", "email-check.js": "src/site/email-check.ts", "qr.js": "src/site/qr.ts", "delaware.js": "src/site/delaware.ts", "plan.js": "src/site/plan.ts", "desk.js": "src/site/desk.ts", "desk-pdf.js": "src/site/desk-pdf.ts", "door.js": "src/site/door.ts", "door-maker.js": "src/site/door-maker.ts", "where.js": "src/site/where.ts", "sign.js": "src/site/sign.ts", "flag.js": "src/site/flag.ts", "fill-kit.js": "src/site/fill-kit.ts", "fill-page.js": "src/site/fill-page.ts", "any.js": "src/site/any.ts", "ask.js": "src/site/ask.ts" };
   // a bundle takes no name the repository already holds: the build writes over the page's own script and .gitignore hides
   // it (the fill button's script was first called fill.js, the home page's own: LESSONS.md, 2026-12-26)
   const made = [...JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).scripts["site:check"].matchAll(/src\/site\/([\w-]+)\.tsx?/g)].map(m => `${m[1]}.js`);
@@ -93,6 +93,8 @@ ok(keys.size === cat.s.length, "every template has its own key");
     const built = join(ROOT, "site", name), lb = existsSync(built) ? (/\(\?<[=!]/.test(readFileSync(built, "utf8")) ? [name] : []) : graph(src).filter(f => /\(\?<[=!]/.test(readFileSync(f, "utf8"))).map(f => f.slice(ROOT.length + 1));
     ok(!lb.length, `${name}, which a page loads, is built from code with no regex lookbehind`, lb);
   }
+  // ask-engine.js is the app's own reading of a line, lookbehinds and all: its page asks the browser first, and sends the line elsewhere (test:ask-page plays one that can't)
+  ok(/if \(UNREAD\) return Promise\.reject/.test(readFileSync(join(ROOT, "src/site/ask.ts"), "utf8")), "/ask doesn't send its engine to a browser that can't read it");
 }
 if (process.argv.includes("--no-browser")) { console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
 const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
@@ -163,6 +165,9 @@ const visible = p => p.evaluate(() => {
  *  for the next 240 words 250 ms after an answer), at most 15 s. A translated heading isn't a translated page: the
  *  heading comes in the first answer and the rest of the page in the next (LESSONS.md, 2026-12-11). */
 const quiet = async p => { const end = Date.now() + 15000; while (Date.now() < end && (p.pending || Date.now() - p.lastAt < 700)) await p.waitForTimeout(100); };
+/** What is on the page once `share` of it is translated, or after 20 s whatever there is: under load the next question can leave more than
+ *  700 ms after an answer, and "quiet" then counts a page half way (270 of 627 pieces, 2026-12-31). The bar is the same; only the wait is. */
+const turned = async (p, share) => { const end = Date.now() + 20000; for (;;) { const v = await visible(p); if (v.marked / (v.marked + v.english) > share || Date.now() > end) return v; await p.waitForTimeout(300); await quiet(p); } };
 const settle = p => p.waitForTimeout(900).then(() => quiet(p));
 /** After a change of language that must ask the server: wait for the first question to be on its way (at most 8 s),
  *  then settle. settle alone reads "quiet" when the page hasn't asked yet, which a slow machine does 900 ms after the
@@ -223,7 +228,7 @@ const overlaps = p => p.evaluate(() => {
   await p.waitForFunction(() => ((document.querySelector("h1") || {}).innerText || "").startsWith("[es-419]"), null, { timeout: 10000 }).catch(() => {});
   ok((await p.locator("h1").first().innerText()).startsWith("[es-419]"), "the hero is translated", await p.locator("h1").first().innerText());
   await quiet(p);
-  const v = await visible(p);
+  const v = await turned(p, .85);
   ok(v.marked > 40 && v.marked / (v.marked + v.english) > 0.85, `the page's visible text is translated (${v.marked} of ${v.marked + v.english} pieces)`, v);
   ok(p.asked > 0 && p.asked <= 2000, `it asked the server only for catalog templates (${p.asked})`);
   // the sign over the shop: the page's own two words there are a picture, in English and in Chinese. In any other language they are
@@ -287,6 +292,19 @@ const overlaps = p => p.evaluate(() => {
   ok(back.marked === 0, "nothing translated is left on screen", back);
   ok(await p.evaluate(() => document.documentElement.dir === "ltr" && document.querySelectorAll("style[data-pl-rtl]:not([data-pl-locale])").length === 0 && [...document.querySelectorAll('link[rel~=stylesheet]')].every(l => l.media !== "not all")), "after Arabic, the page's own stylesheets are back, none mirrored");
   ok(Math.abs(await p.evaluate(() => document.querySelector("header a, nav a").getBoundingClientRect().left) - baseLogo) < 1, "and the logo is exactly where it was");
+  // a part above that gets its real height while the list is open doesn't close it, with the browser's own scroll anchoring and
+  // without it (an older iPhone); a person who scrolls does (2026-12-31)
+  for (const anchor of ["auto", "none"]) {
+    await p.evaluate(a => { document.documentElement.style.overflowAnchor = a; document.body.style.overflowAnchor = a; }, anchor);
+    await p.locator(".pl-locale-btn").click(); await p.waitForTimeout(150);
+    const by = () => p.evaluate(() => { const b = document.querySelector(".pl-locale-btn").getBoundingClientRect(), o = document.querySelector(".pl-locale-pop"), r = o.getBoundingClientRect(); return { open: !o.hidden, at: Math.round(b.top), gap: o.hidden ? -1 : Math.round(Math.min(Math.abs(b.top - r.bottom), Math.abs(r.top - b.bottom))) }; }), was = await by();
+    const grown = [];
+    for (const px of [320, 0]) { await p.evaluate(px => { let d = document.getElementById("t-grow"); if (!d) { d = document.createElement("div"); d.id = "t-grow"; document.querySelector("main, body").prepend(d); } d.style.height = px + "px"; }, px); await p.waitForTimeout(400); grown.push(await by()); }
+    ok(was.open && grown.every(g => g.open && g.gap <= 9 && Math.abs(g.at - was.at) <= 1), `the page grows and shrinks above the open list (anchoring ${anchor}): it stays open, by its button`, { was, grown });
+    await p.mouse.move(300, 200); await p.mouse.wheel(0, -400); await p.waitForTimeout(500);
+    ok(!(await by()).open, `and a person who scrolls away closes it (anchoring ${anchor})`);
+    await p.evaluate(() => { document.getElementById("t-grow").remove(); document.documentElement.style.overflowAnchor = document.body.style.overflowAnchor = ""; });
+  }
   // 繁
   await p.locator(".pl-locale-btn").click(); await p.locator(".pl-locale-q").fill("繁"); await p.keyboard.press("Enter"); await p.waitForTimeout(2500);
   ok(await p.evaluate(() => /^zh/.test(document.documentElement.lang) && localStorage.getItem("placetta-zh-script") === "hant"), "繁體中文 picks the page's Chinese in Traditional characters");
@@ -315,10 +333,11 @@ const overlaps = p => p.evaluate(() => {
 
 // a line that counts or moves is put when it changes, not every time it is drawn. Two on the home page were compared with their English, so in 33 languages the
 // English went back sixty times a second and was translated again each time (2026-12-27)
+// (a receipt with a line for each of thirty days says "Rent $227" on thirty lines, each put once: that is counted against how many lines say it, 2026-12-30)
 for (const [where, parts] of [["/index.html", ["#someday", "#how", "#does .ft-ldg", "#does .ft-rp"]], ["/more.html", ["#fill"]]]) {
   const p = await page(1280, 900); await p.goto(BASE + where); await p.evaluate(() => { localStorage.setItem("placetta-speak", "de-DE"); localStorage.setItem("placetta-lang", "en"); }); const at = Date.now(); await p.goto(BASE + where); await asked(p, at, "de-DE");
   await p.evaluate(() => { const n = window.__put = new Map(); new MutationObserver(l => { for (const m of l) { const e = m.target.nodeType === 3 ? m.target.parentElement : m.target, t = (e && e.textContent || "").replace(/^\[[\w-]+\] /, "").trim().slice(0, 50); if (/[A-Za-z]{3}/.test(t)) n.set(t, (n.get(t) || 0) + 1); } }).observe(document.body, { childList: true, characterData: true, subtree: true }); });
-  const busy = [], away = []; for (const q of parts) { if (!(await p.locator(q).count())) { away.push(q); continue; } await p.evaluate(q => { document.querySelector(q).scrollIntoView({ block: "center", behavior: "instant" }); }, q); await settle(p); await p.evaluate(() => window.__put.clear()); await p.waitForTimeout(2200); busy.push(...await p.evaluate(() => [...window.__put].filter(x => x[1] > 20).map(x => `${x[1]} times: ${x[0]}`))); }
+  const busy = [], away = []; for (const q of parts) { if (!(await p.locator(q).count())) { away.push(q); continue; } await p.evaluate(q => { document.querySelector(q).scrollIntoView({ block: "center", behavior: "instant" }); }, q); await settle(p); await p.evaluate(() => window.__put.clear()); await p.waitForTimeout(2200); busy.push(...await p.evaluate(() => [...window.__put].filter(x => { if (x[1] <= 20) return false; let many = 0; for (const e of document.querySelectorAll("body *")) if (!e.firstElementChild && (e.textContent || "").replace(/^\[[\w-]+\] /, "").trim().slice(0, 50) === x[0]) many++; return x[1] > many * 2; }).map(x => `${x[1]} times: ${x[0]}`))); }
   ok(!away.length && !busy.length, `on ${where}, in another language, no line is written over and over`, { away, busy }); await p.context().close();
 }
 
@@ -332,7 +351,7 @@ for (const path of ["about.html", "help/index.html", "customers.html", "privacy.
     await p.goto(BASE + "/index.html"); await p.evaluate(c => { localStorage.setItem("placetta-speak", c); localStorage.setItem("placetta-lang", "en"); }, code);
     const t0 = Date.now();
     await p.goto(BASE + "/" + path); await asked(p, t0);
-    const v = await visible(p), ov = await overlaps(p);
+    const v = await turned(p, .6), ov = await overlaps(p);
     const st = await p.evaluate(() => ({ picker: !!document.querySelector(".pl-locale-btn"), lang: document.documentElement.lang, dir: document.documentElement.dir, sideways: document.documentElement.scrollWidth > innerWidth + 1 }));
     ok(st.picker, `${path}: the language picker is on the page`);
     ok(st.lang === code && st.dir === (code === "ar" ? "rtl" : "ltr") && !st.sideways, `${path} in ${code} at ${w}: the page's language and direction, nothing sideways`, st);
@@ -378,12 +397,12 @@ for (const path of ["about.html", "help/index.html", "customers.html", "privacy.
   const t1 = Date.now();
   await p.goto(BASE + "/app/"); await p.waitForSelector("#root > *"); await asked(p, t1);
   ok(await p.evaluate(() => document.documentElement.lang) === "de-DE", "the website's choice carries into the app");
-  let v = await visible(p);
+  let v = await turned(p, .8);
   ok(v.marked > 15 && v.marked / (v.marked + v.english) > 0.8, `the app's first screen is translated (${v.marked} of ${v.marked + v.english})`, v);
   for (const path of ["permits", "settings", "deadlines", "documents", "stores"]) {
     await p.evaluate(x => { history.pushState({}, "", location.pathname.replace(/\/?(permits|settings|deadlines|documents|stores)?$/, "/") + x); dispatchEvent(new PopStateEvent("popstate")); }, path);
     await settle(p);
-    v = await visible(p);
+    v = await turned(p, .7);
     ok(v.marked > 5 && v.marked / (v.marked + v.english) > 0.7, `${path}: what React draws next is translated too (${v.marked} of ${v.marked + v.english})`, v);
     if (process.env.LOCALE_SHOW) console.log("     left in English:", JSON.stringify(v.samples));
   }
