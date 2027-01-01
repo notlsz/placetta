@@ -16,6 +16,7 @@
    Opening the locations creates records only: new stores, their own applications (each with its own timeline), facts
    reused by reference to the source's approved facts, documents by reference to the source's documents. Nothing is
    filed: every application goes through the normal pipeline, Autopilot's caps and the agent authority. Pure. */
+import { cityName } from "./geo/places";
 import { B, type Bi } from "./bi";
 import type { Application, CheckItem, Field, Level, Store, Workspace } from "./model";
 import { FORMS, formById, formsEntity, placeInfo, placesOf } from "./forms/registry";
@@ -355,7 +356,7 @@ const placeLabel = (place: string): Bi => {
   const ctry = countryOf(place);
   if (!/,/.test(place) && ws) return B(ws.en, ws.zh);
   if (!/,/.test(place) && ctry) return B(ctry.en, ctry.zh);
-  return B(place, ws ? `${place.split(",")[0].trim()}（${ws.zh}）` : place);
+  return B(place, ws ? `${cityName(place.split(",")[0].trim(), true)}（${ws.zh}）` : place);
 };
 
 const between = (a: string, b: string) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5);

@@ -588,6 +588,23 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
       return (data ?? []).map((c) => ({ id: String(c.id), item: { kind: c.item_kind as "app" | "doc" | "job", id: String(c.item_id) }, by: c.from_hq ? "Headquarters" : String(c.author_email || "A teammate"),
         hq: !!c.from_hq, text: String(c.body ?? ""), at: String(c.created_at), resolved: !!c.resolved_at }));
     },
+    // the stores' own days of sales (migration 20270101090000_run_days), newest first, and the weather over one of them
+    // (the street function, which takes a person's session): what tomorrow_at_store (src/live.ts) works a day out from
+    async days() {
+      const out: Awaited<ReturnType<NonNullable<Services["days"]>>> = [];
+      for (let from = 0; from < 12_000; from += 1000) {
+        const { data, error } = await admin.from("run_days").select("store_id, day, kind, n, unit, hours, items, source, cur").eq("workspace_id", ws).order("day", { ascending: false }).order("store_id").order("kind").range(from, from + 999);
+        if (error) { if (error.code === "42P01" || error.code === "PGRST205") return []; throw new Error("Couldn't read the stores' days."); }
+        out.push(...(data ?? []).map((r) => ({ ...r, n: Number(r.n) })));
+        if ((data ?? []).length < 1000) break;
+      }
+      return out;
+    },
+    async sky(address: string) {
+      if (!token) return null;
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/street`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, apikey: env("SUPABASE_ANON_KEY") }, body: JSON.stringify({ address, want: "sky" }), signal: AbortSignal.timeout(12_000) }).catch(() => null);
+      return res?.ok ? ((await res.json().catch(() => null)) as { sky?: Awaited<ReturnType<NonNullable<Services["sky"]>>> } | null)?.sky ?? null : null;
+    },
     // Odelia Network (migration 20261222100000_odelia_network): the businesses connected with this one, each one's
     // plan as the database cut it, and the asks between them; connected_odelias hands it over through the
     // planted-instruction check

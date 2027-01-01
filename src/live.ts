@@ -18,6 +18,7 @@ import { DEFAULT_POLICY, SPEND_CATEGORIES, decide, suggestBudgets, type Budget, 
 import { canFill } from "./forms/canFill";
 import { addressProblems, checkAddress, formState, RULE_LABEL } from "./forms/addressCheck";
 import { ADDRESS_RULES } from "./forms/address-rules/index";
+import type { Kept, Skies } from "./run/own";
 import type { AddressCheck } from "./forms/addressCheck";
 import { asChoice, BY_HAND, loaderWith, type LoadPdf } from "./forms/fill";
 import { answersHash, fillAndRead, formName, formOf, latestVersion, problemsOf, type FilledCopy } from "./forms/versions";
@@ -252,7 +253,7 @@ export const API_MODELS = [{ id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5"
 /** Tools that only look things up. When the model asks for several in one round, they run at the same time; anything
  *  that changes the workspace runs on its own, in the order the model asked, so a lookup after a change sees it. */
 export const READ_ONLY = new Set(["find_documents", "read_records", "store_checks", "where_we_stand", "read_calendar", "find_official_forms", "network_lessons", "skill_read", "memory_search", "search_past_chats", "check_progress", "address_rules",
-  "inspection_guide", "appeal_options", "visa_options", "seller_template", "license_rules", "city_records", "search_email", "read_email", "find_files", "get_income", "get_bank", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile", "find_customers"]);
+  "inspection_guide", "appeal_options", "visa_options", "seller_template", "license_rules", "city_records", "tomorrow_at_store", "search_email", "read_email", "find_files", "get_income", "get_bank", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile", "find_customers"]);
 /** Every tool the model asked for in one round, results in its order: a run of lookups together, everything else one by one. */
 export const runAll = <R>(uses: Block[], one: (u: Block) => Promise<R>): Promise<R[]> => runAllWith(READ_ONLY, uses, one);
 /** The Messages API tool loop with Odelia's lookups side by side (src/agentCore.ts). */
@@ -515,6 +516,10 @@ export type Services = {
   /** Odelia Network (src/OdeliaNetwork.tsx): the businesses connected with this one, each one's shared plan (cut to
    *  names, stages and dates by the database) and the asks between them. */
   peers?(): Promise<OdeliaPeer[]>;
+  /** The stores' own days of sales (run_days, src/run/own.ts), and the weather over one of them (the street function):
+   *  what tomorrow_at_store works from. Not there in the sample, whose days are made up and say so. */
+  days?(): Promise<Kept[]>;
+  sky?(address: string): Promise<Skies | null>;
 };
 /** A business connected through Odelia Network, as Odelia reads it (src/cloud/networkApi.ts NetPeer). */
 export type OdeliaPeer = { link_id: string; name: string; since: string; sharing: boolean; plan: { stores: unknown[] } | null; plan_at: string | null;
@@ -2757,6 +2762,27 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         }
       },
     },
+    ...(!x.svc || x.svc.days ? [{
+      name: "tomorrow_at_store",
+      description: "How busy a store will be on a day ahead: how many people, orders or how much in sales, between what low and what high (four days in five), what moves it (the weekday, rain, a holiday), the busiest hour, how many hands that hour needs at each place, how much of each thing to make and when, and the crew's line-up: the few things whoever runs the shift reads out before the doors open (line_up, in English; put it in the crew's language when they ask for one). Worked out from the store's own days of sales, kept under Run, and checked against its last 60 days. Call it for any question about how busy a day will be, how many people to schedule, how much to bake or prep, or what to tell the crew before a shift; never answer those from your own guess. A store with fewer than eight days kept has no number yet.",
+      inputSchema: { type: "object" as const, properties: { store_id: { type: "string", description: "Only when they name one: its id, name or city. The first store otherwise" }, day: { type: "string", description: "YYYY-MM-DD, from tomorrow to 14 days ahead. Tomorrow when left out" } } },
+      async execute(i: Record<string, unknown>) {
+        const all = get(), stores = all.stores ?? [], today = daysFromNow(0), day = str(i?.day, 10) || daysFromNow(1), q = readSid(i?.store_id).toLowerCase();
+        if (!stores.length) throw new Error("There's no store in the workspace yet: add one first.");
+        if (!isDate(day) || day <= today || day > daysFromNow(14)) throw new Error(`day must be YYYY-MM-DD, from ${daysFromNow(1)} to ${daysFromNow(14)}.`);
+        const hits = q ? stores.filter(s => s.id.toLowerCase() === q).concat(stores.filter(s => s.id.toLowerCase() !== q && (s.name.en.toLowerCase().includes(q) || s.name.zh.includes(str(i?.store_id)) || s.address.toLowerCase().includes(q)))) : stores, st = hits[0];
+        if (!st) throw new Error(`No store matches "${str(i?.store_id)}". Stores: ${stores.map(s => `"${s.id}" (${s.name.en})`).join(", ")}.`);
+        S("searching", L(`Working out ${st.name.en}'s ${day === daysFromNow(1) ? "tomorrow" : day}`, `推算${st.name.zh}${day === daysFromNow(1) ? "明天" : day}的客流`));
+        const { told, madeUp } = await import("./run/tell"), { chainOf } = await import("./run/ws"), rows = await x.svc?.days?.(), sky = rows?.some(r => r.store_id === st.id) ? await x.svc?.sky?.(st.address).catch(() => null) : null;
+        const c = !rows ? madeUp("tea", stores, today) : chainOf(all, rows, { [st.id]: sky ?? null }, today);
+        const t = told(c, rows ? c.shops.find(s => s.id === st.id)! : c.shops[Math.min(stores.indexOf(st), c.shops.length - 1)], day); mark();
+        if (!t) return { store: st.name.en, no_number_yet: true, days_kept: c.shops.find(s => s.id === st.id)?.days.length ?? 0, note: "It takes at least eight days of this store's own sales. Say that plainly and give no number of your own. They add them on the Run page: by connecting Square or Toast, or by dropping the till's export there." };
+        // what a store sells is named by its till: a name that reads like an instruction is left out
+        const clean = (x: string) => take(x, { source: "app", from: "the till" }, `an item at ${st.name.en}`).detection.verdict === "clean", make = t.make?.filter(m => clean(m.what)), line_up = t.line_up.filter(clean);
+        return { ...(st && st === ownStore() && !str(i?.store_id) ? ownRead("") : {}), store: st.name.en, ...t, make, line_up, ...(rows ? { weather: sky ? "read for this store" : "not read, so rain isn't in it" } : { sample: "This is the sample workspace: its days are made up. Say so." }),
+          note: "Give the number with its low and high, and the one or two reasons that move it most. It is an estimate from their own days, never a promise. Who works when is theirs to decide: say how many hands, never who." };
+      },
+    }] : []),
     {
       name: "check_progress",
       description: "Get where everything stands: each application's store, status, who it's waiting on (you, Placetta's team or the agency), confirmation numbers, days since the last update, missing documents and empty fields, approvals waiting, overdue items and deadlines in the next 30 days, and for each store still opening whether its permits keep the opening date (days to spare, and the one step holding it up: lead with that when it's late or tight). Pass store_id (or a city) for one store. Call it first for any question about progress, status or what's next.",

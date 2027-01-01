@@ -271,6 +271,7 @@ export type Store = {
   liveMusic?: string;
   liquor?: boolean;              // holds (or is getting) a liquor license: what the Alcohol module counts (src/modules.ts)
   plannedOpen?: string;          // the date the brand planned to open
+  openDay?: string;              // the day the owner picked to open on, once the permits are due in (src/road/days.ts): what the countdown counts to
   opened?: string;               // the date it opened
   projectedOpen?: string;        // for stores still opening: where the critical path lands now
   grade?: { letter: "A" | "B" | "C" | "P"; date: string };   // P: grade pending
@@ -327,6 +328,7 @@ export type Workspace = {
   skills?: Skill[];                        // how Placetta gets things done here: learned as it works, or written by you
   shareLearning?: boolean;                 // add what this business's jobs teach to the network, anonymized (on unless turned off)
   improveOdelia?: boolean;                 // let Placetta use this workspace's conversations with Odelia to improve her (off unless turned on)
+  run?: import("./run/own").Setup;         // the look of their stores and what they make ahead, for Run (src/run)
   skillsAuto?: boolean;                    // let Placetta create skills as it works (on unless turned off)
   spend?: { policy: SpendPolicy; purchases: Purchase[] };   // what Odelia may buy (outside an account; an account keeps it on the server)
   jobs?: Job[];                            // Odelia's jobs, each with the plan she keeps current (Work)

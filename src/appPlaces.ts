@@ -45,6 +45,12 @@ export const PLACES: Place[] = [
   { id: "find", view: "find", about: "Find the licenses a business needs in a place", words: /\b(find|look up|what do I need)\b.*\b(licen[cs]es?|permits?)\b|查找许可|需要什么执照/i, say: { en: "look up what permits I need", zh: "我需要什么执照", yue: "我需要咩執照" } },
   { id: "stores", view: "stores", about: "Stores and locations, and adding a store", words: /\b(stores?|locations?|shops?|branches|outlets?|add a store|new store)\b|门店|店铺|分店|新店/i, say: { en: "add a new store", zh: "我想开新店", yue: "點樣開分店" } },
   { id: "door", view: "door", about: "Inspections: the sign by the register that staff scan when an inspector or anyone official walks in, where each paper is, who it calls, printing it, and who came", words: /\b(at the door|(the |our |my )?signs? (by|for|at) the (register|door|counter)|inspector signs?|door signs?|inspections?)\b|迎检|标牌/i, say: { en: "print the sign by the register", zh: "打开迎检", yue: "迎檢標牌喺邊" } },
+  { id: "run", view: "run", about: "Run: how many people will come into each store tomorrow and the days after, what that rests on, and how many hands each hour needs; the line-up read to the crew before the doors open, to copy, print or text; where its sales are added, by a file or from Square or Toast", words: /\b(run page|the forecast|(the |tomorrow'?s |crew'?s )?line-?up|(pre-?shift|morning) (huddle|talk|meeting)|sales forecast|tomorrow'?s (number|page)|add (my |our )?(daily )?sales)\b|运营|客流预测|班前会/i, say: { en: "open the forecast", zh: "打开运营", yue: "打開運營" } },
+  { id: "run.oven", view: "run", sub: "oven", about: "What to bake or prep next, when, and how many trays, for the kitchen's tablet", words: /\b(oven (page|tablet|screen)|what to bake|bake list|prep list)\b|烤炉|备货表/i, say: { en: "show me what to bake", zh: "烤炉在哪", yue: "烤爐喺邊" } },
+  { id: "run.practice", view: "run", sub: "practice", about: "Practice: staff training as short games before a shift, in English, Chinese and Spanish", words: /\b(practice (page|games?)|staff training|training games?|train (my|our|the|new) (staff|team|crew|hires?))\b|员工培训|练习/i, say: { en: "where is the staff training", zh: "员工培训在哪", yue: "員工培訓喺邊" } },
+  { id: "run.stores", view: "run", sub: "stores", about: "Every store beside the others: each one's tomorrow, and how its last four weeks went", words: /\b(compare (my|our|the) (stores|locations)|stores side by side|store by store|which store is (doing )?(best|better|worst))\b|门店对比|各店对比/i, say: { en: "compare my stores", zh: "门店对比在哪", yue: "門店對比喺邊" } },
+  { id: "run.door", view: "run", sub: "door", about: "The door counter: a phone over the door that counts who walks in, with no picture kept", words: /\b(door counter|people counter|count (who|people|everybody) (walks?|comes?|coming) in|foot ?traffic counter)\b|数客流|客流计数/i, say: { en: "open the door counter", zh: "客流计数在哪", yue: "客流計數喺邊" } },
+  { id: "run.guests", view: "run", sub: "guests", about: "Guests: the card a store's guests have, a scarf that gets a line longer at every visit; hand them out, print the code for the register and the crew's month, and see how many came back", words: /\b(loyalty|rewards? (program|cards?|page)|regulars'? cards?|guests?'? cards?|punch cards?|stamp cards?|scarf)\b|熟客卡|会员卡|客人的卡|围巾/i, say: { en: "show me the loyalty card", zh: "熟客卡在哪", yue: "熟客卡喺邊" } },
   { id: "chat", view: "odelia", about: "The conversation with Odelia", words: /\b(chat|conversation|talk to odelia)\b|对话|聊天/i, say: { en: "talk to odelia", zh: "打开对话", yue: "返去對話" } },
   { id: "work", view: "odelia", sub: "work", about: "Odelia's tasks: what needs the person, what is moving without them, what she suggests, what runs on a schedule, and what is done, with past conversations", words: /\b(jobs?|tasks?|work|running|up next|in progress)\b|任务|工作|进行中/i, say: { en: "what jobs are running", zh: "进行中的任务", yue: "而家做緊咩任務" } },
   { id: "playbooks", view: "odelia", sub: "playbooks", about: "Playbooks: how Odelia does a job, saved to reuse", words: /\b(playbooks?|skills?|saved steps|how she does)\b|流程|技能|做法/i, say: { en: "where are Odelia's playbooks", zh: "流程在哪", yue: "睇吓佢嘅流程" } },
@@ -123,7 +129,8 @@ export const placeList = () => PLACES.map(p => `${p.id}: ${p.about}`).join("\n")
 const T2S_PAIRS = "並并備备傳传兩两刪删則则動动務务員员啓启啟启單单團团執执報报實实審审對对導导幫帮復复憶忆應应戶户換换據据數数書书會会條条業业構构標标機机歷历沒没淺浅準准為为發发碼码稅税簡简粵粤級级總总繳缴續续聯联號号裏里裡里規规觀观訂订計计記记設设許许話话語语請请證证讀读變变財财費费資资賬账載载連连進进鋪铺錄录錢钱門门閉闭開开間间閱阅閲阅關关隊队隱隐雙双電电頁页預预題题額额顏颜飛飞駕驾駛驶驗验體体麼么點点"
   + "帳账帐账檔档訊讯處处邊边樣样該该轉转個个這这嗎吗麼么"
   + "潛潜線线議议夥伙劃划薦荐鏈链傭佣塊块與与給给義义編编寫写"
-  + "網网絡络東东連连檢检";
+  + "網网絡络東东連连檢检"
+  + "運运營营測测爐炉貨货訓训練练習习圍围";
 const T2S = new Map<string, string>();
 for (let i = 0; i + 1 < T2S_PAIRS.length; i += 2) T2S.set(T2S_PAIRS[i], T2S_PAIRS[i + 1]);
 const SAID: [RegExp, string][] = [
@@ -150,7 +157,7 @@ export function findPlace(text: string): Place | null {
   if (!hits.length) return null;
   // the most specific place first; between equals, the one whose words take more of what was said ("add my brother to
   // the account" is the team, not the account)
-  const rank = (p: Place) => ((p.spot ? 3 : 0) + (p.sub ? 2 : 0) + (p.view === "settings" && p.sub ? 1 : 0)) * 1000 + Math.max(...[...t.matchAll(new RegExp(p.words.source, p.words.flags.includes("g") ? p.words.flags : p.words.flags + "g"))].map(m => m[0].length));
+  const rank = (p: Place) => ((p.spot ? 3 : 0) + (p.sub ? 2 : 0) + ((p.view === "settings" || p.view === "run") && p.sub ? 1 : 0)) * 1000 + Math.max(...[...t.matchAll(new RegExp(p.words.source, p.words.flags.includes("g") ? p.words.flags : p.words.flags + "g"))].map(m => m[0].length));
   return hits.sort((a, b) => rank(b) - rank(a))[0];
 }
 

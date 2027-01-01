@@ -17,8 +17,8 @@ const PH = {
   site:    ["[Website address]", "【網站地址】"]
 };
 const UI = {
-  en: {prefsrc: "Add to Preferred Sources", back: "Back to Home", brand: "Placetta", home: "Home", privacy: "Privacy Policy", terms: "Terms of Service", authorization: "Filing Authorization", ai: "How Placetta's AI works", trust: "Trust and security", visas: "Travel visas", copy: "Placetta © 2016–2026", own: "A private company, not a government agency."},
-  zh: {prefsrc: "在 Google 設為首選來源", back: "返回首頁", brand: "快哉", home: "首頁", privacy: "隱私政策", terms: "服務條款", authorization: "申報授權書", ai: "快哉的 AI 如何工作", trust: "信任與安全", visas: "旅行簽證", copy: "快哉 © 2016–2026", own: "快哉是私營公司，不是政府機構。"}
+  en: {prefsrc: "Add to Preferred Sources", back: "Back to Home", brand: "Placetta", home: "Home", privacy: "Privacy Policy", terms: "Terms of Service", authorization: "Filing Authorization", ai: "How Placetta's AI works", trust: "Trust and security", visas: "Travel visas", copy: "Placetta © 2016–2027", own: "A private company, not a government agency."},
+  zh: {prefsrc: "在 Google 設為首選來源", back: "返回首頁", brand: "快哉", home: "首頁", privacy: "隱私政策", terms: "服務條款", authorization: "申報授權書", ai: "快哉的 AI 如何工作", trust: "信任與安全", visas: "旅行簽證", copy: "快哉 © 2016–2027", own: "快哉是私營公司，不是政府機構。"}
 };
 
 let lang = "en";

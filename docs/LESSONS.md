@@ -618,7 +618,8 @@ business's own standing never falls through to the library's general answer abou
 new account starts with, for every city and kind of business (test:lessons "status:").
 Before it shipped, the dry evaluation caught "把圣何塞店的开业日期改到 2027 年 4 月 15 日。" (an order to move the
 opening date) being answered with the standing: it names the opening date and no word in it read as work. The status
-answer now needs a question, and moving, setting, delaying and cancelling are work. Run the 60 evaluation cases
+answer now needs a question, and moving, setting, delaying and cancelling are work. (Since 2026-12-31 one permit asked about
+by name is answered too, from its own record: src/ownPermit.ts, held by `npm run test:own-permit`.) Run the 60 evaluation cases
 (npm run eval:live -- --dry) before pushing any change to what the instant lane takes.
 
 ## 2026-12-01: the nightly check of the agencies' pages was red for 39 nights, and nobody could read it
@@ -18382,6 +18383,147 @@ month, which the re-read did catch, since the row's sentence carried the number.
 **Rule.** A sentence that stands on a page that says the office has stopped is not a reading. The re-read now looks on every page it finds a sentence on for the page's own words that the service has ended (`stopped`, scripts/eval/proof-read.py)
 and lists those rows by themselves. A row's sentence is the one that carries the fact a person acts on (who must apply, to whom, the number), not a detail lower on the page that outlives it. When a re-read says an agency "changed a
 sentence", read that agency's other pages the same day: three rows gone led to the fourth.
+
+## 2026-12-31: two files were told apart by one capital (caught by the first test that bundled them)
+
+`src/road/Ahead.tsx` was there; a new file beside it was called `ahead.ts`. Git, Linux, the type check and the dev server kept them apart.
+esbuild looks names up without their case and read one for the other, and a Mac's disk holds only one of the two: a checkout there
+would have lost a file.
+
+Rules:
+- No two files in the repo have names that are the same but for capitals. Six pairs older than this rule are listed in the
+  property; the list may only get shorter.
+
+## 2026-12-31: a place couldn't be typed past its first space (the travel page, before it was live)
+
+"San Francisco" closed the list at the space. The field stood inside a `<button>`, as it did when it only opened a list, and a button is
+pressed by the space bar. On the same page an answer that took a second to come moved the page to its top and took the cursor from
+whoever had gone on typing: the router waited for the page, and then did what it does on arrival.
+
+Rules:
+- Nothing one can type in stands inside a button.
+- A page comes up at once with room for what it waits for. What arrives later fills that room, and never scrolls, and never moves the cursor.
+
+## 2026-12-31: a browser doesn't know when the Chinese New Year is (found before anything was said from it)
+
+The day to open on is said with its date in the old calendar. `Intl` has that calendar, and puts the New Year of 2027 on February 7. It is
+the 6th: the new moon falls at four minutes to midnight in Beijing. Three more months to 2030 are a day out, in every browser that
+was asked.
+
+Rules:
+- A date people arrange their lives by is worked out from what defines it, and held to dates that are known.
+
+## 2026-12-31: everybody on the free plan had a check every week that could only fail
+
+The monitor asked Odelia for the weekly check on every business. Those who haven't started the store plan can't be worked for, so each
+of theirs ended at "Odelia works on the store plan", was written down as failed, and told nobody anything. The rule that stops her is right. Nobody had asked what the clock should do for the ones it stops.
+
+Rules:
+- Where a rule says "not for these", the clock that starts the work asks first, and has something true for them instead.
+
+
+## 2027-01-01: every store was guessed under the first store's rain (before anybody had it)
+
+Tomorrow's number (`src/run`) rests on the weather over the store. A chain was given one weather, its first store's, so San Jose's
+tomorrow was made with Flushing's snow, and a store three weeks behind was taken to be as sure as one read last night. The sample's six
+stores stand in one climate, so nothing showed.
+
+Rules:
+- What is around a store (its weather, its country's days, its last day) is kept with the store and asked of the store.
+- A thing made for several places is tried with two that differ in everything it asks about.
+
+## 2027-01-01: a file of daily totals made a day with no hours, nothing to bake, and people out of dollars (before anybody had it)
+
+The page says daily totals are enough. In the app such a file gave a day that opened at 0 and closed at 25, told the kitchen to bake
+nothing, and called $3,400 "3,400 people". Every test had been given the best file there is: one line a ticket, with its time.
+
+Rules:
+- What a number is counted in travels with the number, as far as the last screen that shows it.
+- What a file doesn't say, the screen says it doesn't say, in the place where the answer would have stood.
+- Whatever a page says is enough is the first thing its test is given.
+
+## 2027-01-01: a page asked for the camera that our own headers had switched off (found before it was live)
+
+The counter over the door worked on this machine, where nobody sends headers. The site sends `camera=()` with every page but one, so for
+everyone else it would have said "The camera didn't open", and told them to look in their browser's settings.
+
+Rules:
+- What a page asks a browser for (the camera, a microphone, another host) is held against the headers that page is really sent, in
+  `npm run test:host`.
+
+## 2027-01-01: a slow till gave the newest days of one store and a day of each of the others (before anybody had it)
+
+Square was asked for 400 days of every store at once and given 50 seconds. A shop with 300 orders a day needs three times that, so what
+came back was the first store's spring and nothing else, marked as not complete, and nobody read the mark.
+
+Rules:
+- Whatever can come back in part is asked for in parts, newest first, each kept as it comes (`src/run/pull.ts`).
+- An answer's "not all of it" has a reader, or isn't sent.
+
+## 2027-01-01: two apps' styles met under one name, and each undressed the other (found by looking)
+
+Run's parts are shown on the site and in the app. Inside, they were called `.in`, `.job`, `.side` and `.say`, and so were other things in
+both places: a button took the chat's padding, a list the legal page's bullets.
+
+Rules:
+- A part that is shown in more than one place has its own prefix on every name it uses.
+
+## 2027-01-01: a sentence meant to be modest was wrong (the page's own questions)
+
+"In a store's first months it is further off" sounded careful, and nobody had measured it. Measured, its first sixty days at one bakery
+were off by 7.0% and the year by 9.1%; what is true is that last week's same day did as well in the first four months.
+
+Rules:
+- A sentence about how right something is comes from a run, also when it takes something away from us.
+
+## 2027-01-01: the alignment check had one number for every typeface, and called two straight words crooked
+
+`fit-check --align` took a letter's box to end 0.22 of its size under the line it stands on. Newsreader's ends at 0.27, so a 44 px word and the 15 px one
+beside it were 1.6 px apart to the check and 0.25 in the picture.
+
+Rules:
+- A check measures with the typeface's own numbers. When a check and a picture disagree, the picture is measured before anything is moved.
+
+## 2027-01-01: a type check that checked nothing said nothing was wrong, for two days (found by the first real build)
+
+`npx tsc --noEmit -p .` was run after every change and was always quiet. `tsconfig.json` names two projects and no files of its own, so with
+`-p .` it reads none. The build's `tsc -b` found eight things in a minute. The same had happened on Dec 4, with a narrower command.
+
+Rules:
+- The type check is `npx tsc -b`, the build's own. A check that has never once failed is given something wrong, to see it fail.
+
+## 2027-01-01: every dark button in the app's Run was ink on ink (found by looking, before anybody had it)
+
+One rule for everything in Run, `.rn-app button:not(.sel)`, gave a button the color of the text around it. With the `:not` in it, it weighed more than the
+button's own two classes, so "Print the sign for the register" was a black bar. On the website the same button was right, and no check looked at color.
+
+Rules:
+- A rule that resets is written in `:where()`, so that it never outweighs what it prepares for.
+- `scripts/fit-check.mjs` flags something to press whose words are in the color of its own ground ("unread").
+
+## 2027-01-01: between a tablet and a laptop nobody had looked, and a phone ran off the window (found by taking a picture of it)
+
+Home was measured at 768 and at 1280. From 860 the menu stands beside it, and until 1010 the phone with the message on it was cut by the window's edge.
+
+Rules:
+- The widths that are measured include one just past every place where the page changes its shape: 880 is one of them now.
+- What comes after the first press is measured too. On a phone the cards' form ran under the window's edge, pushed by one long button, in a state nobody had opened: Run's states are in `STATES` now.
+
+## 2027-01-01: a reward that would have been a lottery (found before it was built)
+
+The card for Canada said "one line in every forty turns out to be a winner". A prize won by chance for buying something is a lottery in the United States and in
+Canada, and a store that runs one needs more than our word for it.
+
+Rules:
+- Nothing a customer of ours gives away is decided by chance, and a plan that says so can't be kept (`planOf`, `supabase/functions/_shared/cards.ts`).
+- Before something is given, sold or counted in another country, ask what it is called there by law.
+
+## 2027-01-01: our counters would have followed our customers' guests (found before it shipped)
+
+Every page of the site gets our event log, and with it whatever analytics are switched on. The guest's card is a page of the site, and its own words say what is kept.
+
+Rules:
+- A page opened by somebody else's customer has no counter on it. It is named in `GA_SKIP` (`scripts/seo/build.mjs`), and `npm run test:seo` holds it.
 ## 2026-12-31: one piece of the page threw, and the page never answered again (live since December 30; found by leaving /ask alone without 3D)
 
 /ask plays an example by itself when nobody types. On a computer with no 3D (an office machine that forbids it, an old one)
@@ -18427,6 +18569,100 @@ Rule:
   Every other reading of an address with a number (other, move, clash) says the document may be somewhere else, and it
   goes on no store until the person says whose.
 
+## 2027-01-01: two sessions' work put together left no room for the version before it (found by counting a real build)
+
+The host takes 20,000 files, and the version a push replaces needs about 90 of them, so that the app keeps working for whoever has it open. This branch's build held 19,888 and the live one had
+gained four: two short. Each alone was inside. What made room: two photographs of one place in one file, 25 small countries' maps in their letters' files, and the PDF reader's 65 character maps in
+four (`src/forms/charMaps.ts`).
+
+Rules:
+- The files are counted after a merge, and `LATER` in `scripts/host-test.mjs` is set from a real build of it.
+- What is read together travels in one file: never one a country, a picture or a letter.
+
+## 2027-01-01: a new page's script was built over the landing page's own (caught by git before it was committed)
+
+The crew's games were to be at /crew, and their script `site/crew.js`. The landing page has had a `site/crew.js` since Dec 2, for the row of bots. The build wrote over it without a word: a build never asks
+whose file it is. `git status` showed it as changed. The same had happened on Dec 26 (`fill.js`), and the check written then read one of the two commands that build scripts; these are built by the other.
+
+Rules:
+- A new name is looked for first: `git ls-files | grep -i <name>`, and vercel.json for the address.
+- What a build makes never has the name of something the repo keeps. `npm run test:locale` reads every command that builds one now. A check is written for the whole of what went wrong, not for the one place it did.
+
+## 2027-01-01: a question about the rule was answered with their own paper (found before it shipped, by the accuracy test)
+
+"Where's the health permit?" is answered from the business's own record in a millisecond (`src/ownPermit.ts`). "How long does an EIN take?" names a permit they have too, so it was told "Your EIN is
+approved.", and a question about when San José's business tax renews got the day on their own, unapproved, file instead of the city's rule. Its own 380 lines had none like these: whoever wrote the
+shortcut wrote its test.
+
+Rules:
+- "An EIN" is any EIN, and the library's; "the EIN" and "our EIN" are theirs. A record answers about the future only what it can date: a permit that isn't approved has no renewal day.
+- What takes a question away from a fuller answer is run against the fuller answer's own questions (`npm run test:accuracy`) before it is called done.
+
+## 2027-01-01: a real task's title left Home a dark card with no store in it (found before it shipped, by the phone's check)
+
+Home stands in the store now, with the words at its foot. The sample's titles are short. A real one runs to 120 letters, and on a phone its six lines went up behind the switch over the store and covered
+the whole picture. The same had happened to the desk before it on Dec 25, and the check written then is what found it. What was wrong with the check's message was ours too: it asked for a thing the
+new screen no longer shows.
+
+Rules:
+- Over words that can grow, a picture keeps a height of its own (`padding-top` on `.dk-l`), and a long title is set smaller.
+- A screen that replaces another is run through the old one's checks the day it is made, and a check that no longer fits is rewritten to what the new screen promises, never taken out.
+
+## 2027-01-01: on every sharp screen the last ten pixels of Home's picture had no shade (found by looking at one at 1.5)
+
+`.content` keeps room for a scrollbar on both sides (`scrollbar-gutter: stable both-edges`). From 1.5 pixels to a point up, Chromium scrolls it in a layer of its own, and what is painted in the last 10 px at
+the right of that layer isn't drawn. Nothing had ever reached that far; Home's picture does. Every picture of it had been taken at one pixel to a point, where it is right. The shadow of the phone in the
+room hung out under the picture too, in every one of those pictures, and nobody had seen it.
+
+Rules:
+- A screen is looked at once at two pixels to a point, which is what a MacBook and a phone have, before it is called done.
+- What runs to the page's right edge and isn't a picture has a layer of its own (`will-change: transform`).
+
+## 2027-01-01: Run had 1,898 checks that nothing ran (found while reading the list of steps)
+
+`npm run test:run` was written with Run, and was in no workflow. It had been run after every change, by hand, by whoever wrote it. Seven older suites had gone the same way, and one of them
+(`test:incumbents`) had been red for weeks over two things that had changed on purpose.
+
+Rule:
+- A suite is a step in CI the day it gets its name. `npm run test:lessons` fails for one that nothing runs and that doesn't say why.
+
+## 2027-01-01: with the mouse on it, Home's one button was dark words on a dark ground (found before it shipped, by a finger that stayed)
+
+In the store the words are light, so `--ink` is light there and the button white. What the mouse does to it comes from another name, `--ink-hover`, which stayed the dark one of everywhere else: "Review and
+approve" went out as soon as anybody pointed at it. Every picture and every check had looked at buttons standing still. One run as a touch phone had tapped "Later", the next button came up under the
+finger, and the browser took that for a mouse.
+
+Rules:
+- Where `--ink` is turned over, `--on-ink` and `--ink-hover` are turned over with it, on the same line.
+- A button is looked at with the mouse on it before it is called done. `scripts/fit-check.mjs` puts one on everything on every page ("hover").
+
+## 2027-01-01: with the app's dark look on, every heading of Run was ink on ink (found before it shipped, by turning it on)
+
+Run brings its own ink, for a store's own walls. In the app it gave that ink to the whole page, and with Settings, Appearance on Dark (or on Auto, after sunset) the page under it was dark too: "Run", the tab you were on, every
+title and every line outside a card. Nobody had opened a new page in the dark look, and no check did.
+
+Rules:
+- A part with colors of its own says which of its surfaces are paper, and only they keep its ink (the end of `src/run/run-app.css`).
+- Anything new in the app is walked once in the dark look: `scripts/fit-check.mjs --dark`. The check reads every word on a page against the ground it stands on now, not only the buttons.
+
+## 2027-01-01: on an iPad on its side, the phone on Inspections stood on the sign it was meant to stand beside (live since it was made)
+
+The page shows the sign by the register and, beside it, the phone that scans it. Both were placed for a window of 1,280. From 860 to about 1,240 there is room for one: the phone covered the sign, and under 1,000 it was cut in half. The
+widths looked at were 768, where the page is a phone's, and 1,280. The same had been found in Home's room the same day, and only Home had been looked at.
+
+Rules:
+- Two things placed from the two sides of a box are shown by the width of the box (`@container`), not of the window.
+- When one page breaks at a width nobody had measured, every page is opened at that width the same day.
+
+
+## 2027-01-01: on an iPad on its side, tomorrow's number was written over the shop (found before it shipped, an hour after the one above, by that rule)
+
+Run's page on the site stacks its words over the shop on a narrow window. In the app the same rules asked about the window too, and beside the menu a window of 1,024 leaves the page 770: "Tomorrow, 1,028 people." lay across the shop's
+own sign, and the games ran off the edge. `fit-check` had measured it and found nothing out of its box, for everything was inside one: it was only on top of something.
+
+Rules:
+- In the app a part asks how much room it has (`@container main`), never how wide the window is.
+- Every new page is looked at, not only measured, at 1,024 by 768.
 
 ## 2027-01-01: Chad's visa-free list went from 22 countries to 56, and four names in a row were all that was watched (found by the re-read the day it showed, fixed before anyone was answered from it)
 

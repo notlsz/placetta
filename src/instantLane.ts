@@ -19,10 +19,13 @@ import { asksVisa, visaAnswer } from "./visas";
 import { asksMajor, majorAnswer } from "./licenses";
 import { MAJOR_PLACE } from "./licenses/major";
 import { LANGUAGES } from "./langs";
+import { travelLane, type Go } from "./travel/trip";
+import { openingPath } from "./smart";
+import { ownPermit } from "./ownPermit";
 
 /** kind: "about" her own description, "lookup" the library's answer, "status" the business's own standing. texts: the
  *  answer's paragraphs when it has more than one (text is the same words joined). */
-export type Instant = { text: Bi; sources: Cite[]; forms: string[]; kind: "about" | "lookup" | "status"; texts?: Bi[] };
+export type Instant = { text: Bi; sources: Cite[]; forms: string[]; kind: "about" | "lookup" | "status" | "travel"; texts?: Bi[]; /** pages to go on with, already filled in */ go?: Go[]; /** the permit it is about, and what waits for their yes on it */ apps?: string[]; approvals?: string[] };
 
 /** Work, not a question: the model's (prepare, file, fill, send, change something, compare, plan, a job to carry on). */
 const WORK = /\b(file|prepare|fill|submit|apply for|send|email|draft|write|start|set up|register (us|me|the)|renew (it|them|the|our|my)|update|change|add|remove|upload|pay|book|schedule|call|text|compare|plan|map|open (a|another|our|my)|continue|carry on|go ahead|do it|approve|move|push (back|out|up)|postpone|delay|reschedule|set|cancel|delete|switch|mark|make (it|that|the))\b|\(job [^)]+\)|^\/|帮我|替我|改|调整|推迟|提前|延期|取消|删除|添加|新增|设(为|置|成)|请(准备|提交|填写|办理|申请|发送|更新|修改|添加|安排|预约)|准备好|去办|提交|填写|申报|续期一下|对比|规划|继续/i;
@@ -125,6 +128,12 @@ export function instantLane(text: string, o: { home?: string; today?: string; fi
   if ((o.files ?? 0) > 0) return null;                            // something attached is for the model to read
   if (ABOUT.test(q)) return { kind: "about", text: /\belse\b|还/.test(q) ? ABOUT_MORE : ABOUT_SAY, sources: [], forms: [] };
   if (LANGS_Q.test(q) && oneQuestion(q) && !WORK.test(q)) { const said = languagesAnswer(q); if (said) return { kind: "about", text: said, sources: [], forms: [] }; }
+  // "Find a hotel near the San Jose store for the inspection", "flights from Shanghai on March 9": the store, its dates and
+  // its airport are known here, so the travel page opens with the search in it (src/travel/trip.ts). Nothing is booked by it
+  if (o.ws && oneQuestion(q)) { const t = travelLane(q, o.ws, o.today ?? new Date().toISOString().slice(0, 10), s => { try { return openingPath(s, o.ws!, o.today ?? new Date().toISOString().slice(0, 10)).landing ?? s.plannedOpen; } catch { return undefined; } }); if (t) return { kind: "travel", text: t.text, sources: [], forms: [], go: t.go }; }
+  // one of their own permits by name ("Where's the health permit?", "Did you file the sign permit?"): its record (src/ownPermit.ts).
+  // Before the words that mean work or news are looked for: "did you file it" has one of them and asks for nothing to be done
+  if (o.ws?.apps?.length) { let p: ReturnType<typeof ownPermit> = null; try { p = ownPermit(o.ws, q, o.today ?? new Date().toISOString().slice(0, 10)); } catch { /* the model takes it */ } if (p) return { kind: "status", text: { en: p.text.map(t => t.en).join("\n\n"), zh: p.text.map(t => t.zh).join("\n\n") }, texts: p.text, sources: p.sources, forms: [], apps: [p.app], approvals: p.approvals }; }
   // "Do I need a licence to open a milk tea shop in Shenzhen?" names opening a shop, which in a US city is a plan for the
   // model to build; abroad it is a licence question the library answers in a millisecond instead of about 13 seconds.
   // Only "open a" is let through: "prepare", "file" or "apply for" still go to the model, which does the work.
@@ -152,6 +161,8 @@ export function instantLane(text: string, o: { home?: string; today?: string; fi
   // a question about the business's own standing that the status answer left alone (it names one permit, asks why,
   // or there's no workspace in hand) is the model's, never the library's general answer about that form
   if (MINE.test(q) || asksOwnStatus(q)) return null;
+  // "Why is the sales tax license taking so long?", "销售税执照为什么还没下来？": theirs, and waiting, though it says neither "my" nor "our"
+  if (/\b(why|how come)\b.*\b(still|yet|taking|waiting|long|late|stuck)\b|为(什么|何)[^。]*(还没|没有|没下|这么久|那么久|慢|卡)/i.test(q)) return null;
   let g: ReturnType<typeof groundedAnswer> = null;
   try { g = groundedAnswer(q, { home: o.home, today: o.today }); } catch { return null; }
   if (!g || !g.sure || !g.sources.length) return null;            // sure, and with the agency's page to show for it

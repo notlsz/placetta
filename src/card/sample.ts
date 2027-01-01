@@ -1,0 +1,15 @@
+/* A card to look at: a bakery that isn't real, and says so. Its names are in every language the page speaks; a real store's are its own. */
+import type { Lang } from "./words";
+import type { Line, Plan } from "../../supabase/functions/_shared/cards.ts";
+const N = (en: string, zh: string, hant: string, es: string, ko: string, ja: string, de: string, fr: string): Record<Lang, string> => ({ en, zh, hant, es, ko, ja, de, fr });
+export const NAME = N("Your Bakery", "您的面包店", "您的麵包店", "Tu Panadería", "우리 동네 빵집", "まちのパン屋", "Ihre Bäckerei", "Votre Boulangerie");
+export const WARES: { id: string; p: string; c: string; name: Record<Lang, string> }[] = [
+  { id: "roll", p: "run/roll", c: "#F2B441", name: N("Cheese roll", "芝士卷", "起司捲", "Rollo de queso", "치즈롤", "チーズロール", "Käserolle", "Roulé au fromage") }, { id: "guava", p: "run/guava", c: "#C8322D", name: N("Guava strudel", "番石榴酥", "芭樂酥", "Pastel de guayaba", "구아바 파이", "グアバパイ", "Guavenstrudel", "Feuilleté goyave") },
+  { id: "potato", p: "run/potato", c: "#8E5429", name: N("Potato ball", "土豆球", "馬鈴薯球", "Papa rellena", "감자볼", "ポテトボール", "Kartoffelball", "Boule de pomme de terre") }, { id: "sandwich", p: "run/sandwich", c: "#4B9A6C", name: N("Sandwich", "三明治", "三明治", "Sándwich", "샌드위치", "サンドイッチ", "Sandwich", "Sandwich") },
+  { id: "cake", p: "run/cake", c: "#F4E4CF", name: N("Cake", "蛋糕", "蛋糕", "Pastel", "케이크", "ケーキ", "Torte", "Gâteau") }, { id: "coffee", p: "3d/coffee", c: "#6B3F24", name: N("Coffee", "咖啡", "咖啡", "Café", "커피", "コーヒー", "Kaffee", "Café") },
+];
+const GIVES = { small: N("a small treat", "一份小点心", "一份小點心", "un detalle dulce", "작은 간식 하나", "小さなお菓子をひとつ", "eine kleine Süßigkeit", "une petite douceur"), any: N("anything on the shelf", "架上任选一件", "架上任選一件", "lo que quieras del mostrador", "진열대에서 아무거나 하나", "棚からお好きなものをひとつ", "etwas aus der Auslage", "ce que vous voulez en vitrine"), table: N("one for the whole table", "请全桌的人", "請全桌的人", "algo para toda la mesa", "일행 모두에게 하나씩", "テーブルの皆さまに", "etwas für den ganzen Tisch", "de quoi régaler la table"), pair: N("one for each of you", "两个人各一份", "兩個人各一份", "uno para cada quien", "두 분께 하나씩", "おふたりにひとつずつ", "für Sie beide je eins", "un pour chacun") };
+export const planIn = (l: Lang): Plan => ({ way: "count", at: [5, 12, 30], gives: [GIVES.small[l], GIVES.any[l], GIVES.table[l]], bring: GIVES.pair[l] });
+/** Eleven lines, so that the first tap on it is the twelfth, and something happens. */
+export function linesUntil(today: string): Line[] { const of = ["roll", "roll", "guava", "coffee", "roll", "gold", "cake", "guava", "white", "roll", "sandwich"], t = Date.parse(today + "T12:00:00Z"); return of.map((w, i) => { const d = new Date(t - (of.length - i) * 4.3 * 864e5).toISOString().slice(0, 10); return w === "gold" || w === "white" ? { k: w, d } : { k: "had", w, d }; }); }
+export const STRIPE: [string, number][] = [["#F2B441", .12], ["#2F8F63", .05], ["#7A4722", .09], ["#F7EBDD", .02], ["#C8322D", .05], ["#F2B441", .1], ["#8E5429", .05], ["#C8322D", .07], ["#2F8F63", .04], ["#F7EBDD", .02], ["#F2B441", .14], ["#C8322D", .06], ["#7A4722", .05], ["#2F8F63", .05], ["#F2B441", .09]];

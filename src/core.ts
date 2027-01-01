@@ -69,6 +69,7 @@ export type Reply = {
   undo?: string;            // the run's undo point (src/rewind.ts): "Undo what she did" on this turn
   forms?: FilledNote[];     // the agency's forms this run filled again, each a new version (src/forms/versions.ts)
   asks?: Ask[];             // what only the owner can give, one question each, answered in the reply's own fields (src/AskFields.tsx)
+  go?: { label: Bi; url: string }[];   // pages to go on with, each already filled in: rooms and flights for a store (src/travel/trip.ts)
   show?: { place: string; open?: boolean };   // a place in the app she takes the person to and points at (src/appPlaces.ts, src/showPlace.ts)
 };
 /** One thing Odelia needs from the owner, asked as a field rather than a line in a paragraph (Dec 3): a short label in the
@@ -208,6 +209,7 @@ export function normalizeState(name: string, s: Partial<Workspace>): Workspace {
     ...(typeof s.improveOdelia === "boolean" ? { improveOdelia: s.improveOdelia } : {}),
     ...(s.feedback ? { feedback: s.feedback } : {}),   // what the people here told Odelia to improve (src/feedback.ts)
     ...(Array.isArray(s.kept) ? { kept: s.kept } : {}),   // warnings the owner answered by approving (src/keptLines.ts)
+    ...(s.run ? { run: s.run } : {}),   // the look of their stores and what they make ahead (src/run)
     ...(s.door ? { door: s.door } : {}), ...(s.visits ? { visits: s.visits } : {}),   // the sign by the register of a business with one place (src/Door.tsx)
   };
 }

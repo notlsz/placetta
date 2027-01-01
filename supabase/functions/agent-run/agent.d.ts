@@ -46,6 +46,9 @@ export type Services = {
   /** What a country's own government says (src/world/facts.ts). */
   world?(cc: string): Promise<{ cc: string; topic: string; say_en: string; say_zh: string; quote: string; url: string; agency_en: string; agency_zh: string; read_at: string }[]>;
   watchVideo?(o: { url?: string; path?: string; mime?: string; focus: string }): Promise<{ available: boolean; text?: string; why?: string }>;
+  /** The stores' own days of sales (run_days) and the weather over one, for tomorrow_at_store (src/run/own.ts). */
+  days?(): Promise<{ store_id: string; day: string; kind: "sales" | "door"; n: number; unit: "guests" | "orders" | "sales"; hours: number[] | null; items: Record<string, number>; source: string; cur?: string | null }[]>;
+  sky?(address: string): Promise<{ ahead: Record<string, { hi: number; rain: number; cloud?: number }>; behind: Record<string, { hi: number; rain: number }>; from?: string[] } | null>;
   /** Odelia Network: the businesses connected with this one (src/live.ts OdeliaPeer). */
   peers?(): Promise<{ link_id: string; name: string; since: string; sharing: boolean; plan: { stores: unknown[] } | null; plan_at: string | null;
     asked: { body: string; status: string; reply: string; at: string }[]; asks_in: { body: string; status: string; reply: string; at: string }[] }[]>;

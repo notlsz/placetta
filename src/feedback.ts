@@ -89,7 +89,7 @@ export const WEIGHTS: { id: FbWeight; title: Bi }[] = [
 
 /** The screens a person can point at. */
 export const SCREENS: { id: string; label: Bi }[] = [
-  { id: "overview", label: B("Home", "首页") }, { id: "permits", label: B("Licenses", "执照") }, { id: "stores", label: B("Stores", "门店") },
+  { id: "overview", label: B("Home", "首页") }, { id: "permits", label: B("Licenses", "执照") }, { id: "stores", label: B("Stores", "门店") }, { id: "run", label: B("Run", "运营") },
   { id: "odelia", label: B("Odelia and her tasks", "Odelia 与她的任务") }, { id: "documents", label: B("Documents", "文件") },
   { id: "billing", label: B("Billing and checkout", "账单与付款") }, { id: "settings", label: B("Settings", "设置") },
 ];

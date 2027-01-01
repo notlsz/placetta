@@ -127,7 +127,10 @@ function df(opts) {
 }
 const DOWS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const monthName = (i) => df({ month: 'long' }).format(new Date(Date.UTC(2026, i, 15)));
-export const dowName = (i) => DOWS[i];
+/** The head of a calendar's column, in the page's language: a day short enough for it. */
+export const dowName = (i) => (dateLocale().startsWith('en') ? DOWS[i] : df({ weekday: 'narrow', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 0, 4 + i))));
+/** 'January 2027', as the page's language writes a month and its year. */
+export const monthYear = (d) => df({ month: 'long', year: 'numeric' }).format(d);
 
 /** 'Aug 25' */
 export function fmtDate(d) {
@@ -255,7 +258,7 @@ export function initials(name) {
   return String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 }
 
-/** Simulated network latency so skeleton states are real. */
+/** A moment's wait, so a loading state can be seen. */
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Build a query string from an object, dropping empty values. */

@@ -80,8 +80,10 @@ export function runCompliance(ok: Ok, eq: Eq, section: (s: string) => void) {
       const finder = (x: number, y: number) => [0, 1, 2, 3, 4, 5, 6].every(i => m[y][x + i] && m[y + 6][x + i] && m[y + i][x] && m[y + i][x + 6]) && m[y + 3][x + 3] && !m[y + 1][x + 1];
       ok(finder(0, 0) && finder(30, 0) && finder(0, 30), "three finder patterns in their corners");
       ok(qrMatrix("hi").length === 21 && qrMatrix("y".repeat(200)).length === 57, "versions 1 to 10");
-      let threw = false; try { qrMatrix("z".repeat(400)); } catch { threw = true; }
-      ok(threw, "too long for version 10 is refused, never truncated");
+      // up to version 25 since 2026-12-25, for the sign by the register, which carries the shop itself
+      ok(qrMatrix("z".repeat(997)).length === 117, "and up to 25");
+      let threw = false; try { qrMatrix("z".repeat(998)); } catch { threw = true; }
+      ok(threw, "too long for version 25 is refused, never truncated");
       ok(/^<svg [^>]*viewBox="0 0 45 45"/.test(qrSvg(url)) && /fill="#fff"/.test(qrSvg(url)), "the SVG has a four-module quiet zone on white");
     }
     {
