@@ -325,6 +325,14 @@ jobs:
         run: npm run test:once-page
       - name: One line, answered as it's typed, on every screen, and nothing typed leaves it
         run: npm run test:ask-page
+      # the page listening, and the city under it. The model is the one that was checked and hears sounds made from numbers; every
+      # sound means a permission of the city it's heard in (scripts/ask-ear-test.ts). Then in a browser: a light for every
+      # permission, "No." a red sign, the answer still there without 3D or with it taken away, and what the microphone hears
+      # never leaving the device (scripts/ask-city-test.mjs)
+      - name: A sound means that city's own permission
+        run: npm run test:ask-ear
+      - name: The city lights a part for every permission, and nothing it hears leaves
+        run: npm run test:ask-city
       # the Customers page moves as claude.com/customers does: each beat of a panel's arrival at set times, one panel
       # per push of the wheel, the "Count on Placetta" band arriving when it comes into view, and nothing moving with
       # reduced motion (scripts/count-on-test.mjs; docs/LESSONS.md, 2026-12-07: the hero copied Anthropic's last frame)

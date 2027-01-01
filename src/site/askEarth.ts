@@ -15,6 +15,8 @@
    It plays like a game: a permission falls from the sky and lands, and the ground rings, throws sparks and kicks the camera;
    between two places the camera flies, and what passes is blurred as a lens would blur it. Somebody whose device asks for
    less motion gets none of that (`calm`): the light is simply there. */
+import { City, CLOUD, COPY, QV, type Host } from "./askCity";
+import { DOWN, HEAD, UP } from "./glow";
 export type Beam = { id: string; sure: boolean };
 /** One of them landing: which, of how many, where on the screen (0 to 1), and whether it was turned away. */
 export type Landing = { i: number; n: number; x: number; y: number; sure: boolean; no?: boolean };
@@ -36,8 +38,6 @@ const FOV = Math.tan(17 * R), ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x
 
 const VS = `#version 300 es
 in vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
-const HEAD = `#version 300 es
-precision highp float;in vec2 v;out vec4 o;`;
 /* the ground: the land, the blue toward the edge, the rings; past the edge it goes on as it was there, so nothing bleeds in */
 const LOW = HEAD + `
 uniform sampler2D L;uniform vec4 V;uniform mat3 M;uniform vec3 CA;uniform vec4 RG[8];uniform float RA[8],RC[8];uniform int RN;
@@ -75,15 +75,13 @@ const SF = `#version 300 es
 precision highp float;in vec2 q;in vec2 c;out vec4 o;void main(){float x=abs(q.x);o=vec4(mix(vec3(.42,.60,1.),vec3(1.,.66,.30),c.y)*(exp(-x*x*22.)*3.2+exp(-x*x*3.5)*.25)*smoothstep(0.,.5,q.y)*c.x,1.);}`;
 /* the glow begins a sixteenth the size: four looks see all sixteen pixels, and the ball and its air are worked out where they're needed */
 const BOX = HEAD + `uniform sampler2D F,L;uniform vec2 S;uniform vec4 K,KL;` + EDGE + `void main(){vec2 q=v*K.xy;vec3 r=vec3(0.);for(int i=0;i<4;i++)r+=min(texture(F,min(q+S*vec2(i<2?-1.:1.,(i&1)==0?-1.:1.),K.zw)).rgb,vec3(24.));o=vec4(r*.25+sky(texture(L,min(v*KL.xy,KL.zw)).rgb,v),1.);}`;
-const DOWN = HEAD + `uniform sampler2D F;uniform vec2 S;void main(){vec3 a=texture(F,v+S*vec2(-1,-1)).rgb+texture(F,v+S*vec2(1,-1)).rgb+texture(F,v+S*vec2(-1,1)).rgb+texture(F,v+S*vec2(1,1)).rgb,b=texture(F,v+S*vec2(-2,0)).rgb+texture(F,v+S*vec2(2,0)).rgb+texture(F,v+S*vec2(0,-2)).rgb+texture(F,v+S*vec2(0,2)).rgb,c=texture(F,v).rgb;o=vec4(a*.15+b*.07+c*.12,1.);}`;
-const UP = HEAD + `uniform sampler2D F,G;uniform vec2 S;void main(){vec3 r=texture(F,v).rgb*4.;r+=(texture(F,v+S*vec2(-1,0)).rgb+texture(F,v+S*vec2(1,0)).rgb+texture(F,v+S*vec2(0,-1)).rgb+texture(F,v+S*vec2(0,1)).rgb)*2.;r+=texture(F,v+S*vec2(-1,-1)).rgb+texture(F,v+S*vec2(1,-1)).rgb+texture(F,v+S*vec2(-1,1)).rgb+texture(F,v+S*vec2(1,1)).rgb;o=vec4(r/16.+texture(G,v).rgb,1.);}`;
 /* developed as film would be (AgX), darker where the words stand: Q is the side or the top they're on */
 const DEV = HEAD + `
-uniform sampler2D F,B,L;uniform float EV,FA,SD;uniform vec4 Q,K,KL;uniform vec3 T;uniform vec2 MB;` + EDGE + `
+uniform sampler2D F,B,L;uniform float EV,FA,SD,AS;uniform vec4 Q,K,KL;uniform vec3 T,C;uniform vec2 MB;` + EDGE + CLOUD + `
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 agx(vec3 c){const mat3 m=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104),n=mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116);
 c=m*c;c=clamp((log2(max(c,1e-10))+12.47393)/16.5,0.,1.);vec3 x=c*c,y=x*x;c=15.5*y*x-40.14*y*c+31.96*y-6.868*x*c+.4298*x+.1191*c-.00232;float l=max(0.,dot(c,vec3(.2126,.7152,.0722)));c=pow(max(c,0.),vec3(1.2));l=pow(l,1.2);c=l+1.14*(c-l);return clamp(n*c,0.,1.);}
-void main(){vec3 c,g;if(dot(MB,MB)<4e-7){c=texture(F,min(v*K.xy,K.zw)).rgb;g=texture(L,min(v*KL.xy,KL.zw)).rgb;}else{c=g=vec3(0.);float j=h(gl_FragCoord.xy+SD*1.7)-.5;for(int i=0;i<7;i++)c+=texture(F,clamp((v+MB*((float(i)+j)/6.-.5))*K.xy,vec2(0.),K.zw)).rgb;c/=7.;g=texture(L,clamp((v+MB*j)*KL.xy,vec2(0.),KL.zw)).rgb;}c+=sky(g,v)+texture(B,v).rgb*.085;c=agx(c*exp2(EV));float s=Q.x*(1.-smoothstep(Q.y,Q.z,mix(v.x,1.-v.y,Q.w)));c*=1.-s;c*=1.-T.x*smoothstep(T.y,T.z,1.-v.y);c+=(h(gl_FragCoord.xy+SD)-.5)*.012;o=vec4(c*FA,1.);}`;
+void main(){vec3 c,g;if(dot(MB,MB)<4e-7){c=texture(F,min(v*K.xy,K.zw)).rgb;g=texture(L,min(v*KL.xy,KL.zw)).rgb;}else{c=g=vec3(0.);float j=h(gl_FragCoord.xy+SD*1.7)-.5;for(int i=0;i<7;i++)c+=texture(F,clamp((v+MB*((float(i)+j)/6.-.5))*K.xy,vec2(0.),K.zw)).rgb;c/=7.;g=texture(L,clamp((v+MB*j)*KL.xy,vec2(0.),KL.zw)).rgb;}c+=sky(g,v)+texture(B,v).rgb*.085;if(C.x>0.)c=cloud(c,v,AS,C);c=agx(c*exp2(EV));float s=Q.x*(1.-smoothstep(Q.y,Q.z,mix(v.x,1.-v.y,Q.w)));c*=1.-s;c*=1.-T.x*smoothstep(T.y,T.z,1.-v.y);c+=(h(gl_FragCoord.xy+SD)-.5)*.012;o=vec4(c*FA,1.);}`;
 
 export class Earth {
   private gl: WebGL2RenderingContext; private P: Record<string, Prog> = {}; private making: [string, WebGLProgram, WebGLShader[]][] = []; private quad: WebGLVertexArrayObject; private land: WebGLTexture; private kind: [number, number, number]; private pts: WebGLVertexArrayObject | null = null; private np = 0; private lines: [WebGLVertexArrayObject, number][] = []; private bv: WebGLVertexArrayObject; private bb: WebGLBuffer; private w = 0; private h = 0; private u = 1; private has = false;
@@ -94,7 +92,7 @@ export class Earth {
   /** Where the camera looks (a point on the ball), how fast it's turning, and how it stands. */
   private to: V3 = onEarth(30, -98); private at: V3 = onEarth(30, -98); private spin: V3 = [0, 0, 0]; private dist = 1.9; private vd = 0; private pitch = 24; private vp = 0; private near = false; private head = 0; private fade = 0; private ev = 2.35;
   private beams: { r: V3; h: number; k: number; v: number; sure: number; hot: number; on: number; id: string; wait: number; fall: number; hit: number; i: number; n: number; no?: boolean; spread?: [number, number] }[] = []; private gone: Earth["beams"] = []; private hot = ""; private glow = 0; private still = 0;
-  private rings: { c: V3; r: number; a: number; cold: number }[] = []; private waves: { c: V3; r: number; v: number }[] = []; private sparks: { p: V3; q: V3; v: V3; t: number; m: number; warm: number }[] = []; private bump = 0; private lift = 0; private age = 0; private rnd = 7; private trip: { a: V3; b: V3; d0: number; d1: number; p0: number; p1: number; t: number; s: number; hop: number } | null = null; private was: V3 = [0, 0, 1]; private mb: [number, number] = [0, 0]; private zoom = 1; private sb: WebGLBuffer; private sv: WebGLVertexArrayObject;
+  private rings: { c: V3; r: number; a: number; cold: number }[] = []; private waves: { c: V3; r: number; v: number }[] = []; private sparks: { p: V3; q: V3; v: V3; t: number; m: number; warm: number }[] = []; private bump = 0; private lift = 0; private age = 0; private rnd = 7; private trip: { a: V3; b: V3; d0: number; d1: number; p0: number; p1: number; t: number; s: number; hop: number; dive?: boolean } | null = null; private was: V3 = [0, 0, 1]; private mb: [number, number] = [0, 0]; private zoom = 1; private sb: WebGLBuffer; private sv: WebGLVertexArrayObject;
   /** Called when one lands. */
   onland: (l: Landing) => void = () => undefined; /** Where a film or the last round puts the camera, instead of its own way there; and how fast it circles a place it has reached. */ rail: { p: [number, number]; dist: number; pitch: number } | null = null; drift = 0; yaw = 0; /** Less motion: nothing falls, flies or shakes. */ calm = false;
   /** What part of the picture is the words': 0 the left side, 1 the top; where the place stands, -1 to 1; and where the list under it begins, on a phone. */
@@ -112,6 +110,13 @@ export class Earth {
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.dead = true; canvas.hidden = true; });
   }
   dead = false;
+  /** Cloud across the lens (how much, how far through, which): on the way down into a city, and up out of it. */
+  cloud: V3 = [0, 0, 0];
+  /** The city under it (src/site/askCity.ts), once somebody has said where: made the first time it's wanted, on this canvas and this film. */
+  city: City | null = null; private raising: Promise<City> | null = null;
+  town(): Promise<City> {
+    return (this.raising ??= (async () => { const h: Host = { gl: this.gl, make: (n, v, f) => this.make(n, v, f), use: (n, to, w, hh) => this.use(n, to, w, hh), tex: (u, n, i, t) => this.tex(u, n, i, t), fill: () => this.fill(), pic: (w, hh) => this.pic(w, hh) }; City.programs(h); this.make("copy", QV, COPY); await this.ready(); return (this.city = new City(h)); })());
+  }
   private make(n: string, vs: string, fs: string): void { const gl = this.gl, p = gl.createProgram()!, l = ([[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const).map(([t, src]) => { const x = gl.createShader(t)!; gl.shaderSource(x, src); gl.compileShader(x); gl.attachShader(p, x); return x; }); ["a", "k", "r", "s"].forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p); this.making.push([n, p, l]); }
   /** The programs are made side by side, away from the page where the browser can: asking after one too early would make the page wait for it. */
   async ready(): Promise<void> {
@@ -137,7 +142,9 @@ export class Earth {
   /** Turns to a place and comes down to it; without one, goes back up and turns slowly. */
   go(p: [number, number] | null): void { this.still = 0; this.near = !!p; this.trip = null; if (p) this.to = onEarth(p[0], p[1]); }
   /** Flies there and is there after this many seconds, to the frame: up and over, and down on it. */
-  fly(p: [number, number], s: number): void { this.go(p); if (this.calm) { this.jump(p); return; } const an = Math.acos(Math.max(-1, Math.min(1, dot(this.at, this.to)))); this.spin = [0, 0, 0]; this.vd = this.vp = 0; this.trip = { a: this.at, b: this.to, d0: this.dist, d1: this.frame.close, p0: this.pitch, p1: 57, t: 0, s: Math.max(.05, s), hop: Math.min(1.5, .10 + an * .75) }; }
+  fly(p: [number, number], s: number, dive = false): void { this.go(p); if (this.calm) { this.jump(p); return; } const an = Math.acos(Math.max(-1, Math.min(1, dot(this.at, this.to)))); this.spin = [0, 0, 0]; this.vd = this.vp = 0; this.trip = { a: this.at, b: this.to, d0: this.dist, d1: this.frame.close, p0: this.pitch, p1: 57, t: 0, s: Math.max(.05, s), hop: Math.min(1.5, .10 + an * .75), dive }; }
+  /** Just over the cloud, where a way up from a city begins. */
+  rise(): void { this.still = 0; this.trip = null; this.at = this.to; this.dist = .10; this.pitch = 10; this.vd = this.vp = 0; this.spin = [0, 0, 0]; this.was = this.at; this.beams = []; this.gone = []; this.sparks = []; this.rings = []; }
   /** Closer than it stands, and coming down onto it: the first frame of a cut. */
   cut(p: [number, number], from = 1.35): void { this.jump(p); this.dist = this.frame.close * from; this.pitch = 50; this.was = this.at; this.sparks = []; this.rings = []; }
   /** Stands there at once: for a page that keeps still, and for a film's first frame. */
@@ -184,8 +191,9 @@ export class Earth {
   get busy(): boolean { return !this.dead && (this.still < 24 || !this.near || this.drift > 0 && !this.calm); }
   /** One moment later. */
   step(dt: number): void {
+    if (this.city?.on) { const c = this.city, f = this.f, d = Math.min(.05, dt); for (const k of Object.keys(f) as (keyof Frame)[]) f[k] = k === "side" ? this.frame[k] : f[k] + (this.frame[k] - f[k]) * Math.min(1, d * 4.5); this.age += d; c.step(d); this.still = 0; return; }
     const f = this.f, d = Math.min(.05, dt); let slid = 0; for (const k of Object.keys(f) as (keyof Frame)[]) { const g = this.frame[k] - f[k]; if (k === "side" || this.fade === 0) f[k] = this.frame[k]; else { f[k] += g * Math.min(1, d * 4.5); slid += Math.abs(g); } } this.fade = Math.min(1, this.fade + d / 1.2 * (this.has ? 1 : 0)); let left = 0;
-    this.age += d; if (!this.calm && (this.drift || this.yaw)) this.head = this.yaw + .12 * Math.sin(this.age * this.drift); const trip = this.trip; if (this.rail) { const q = this.rail; this.at = onEarth(q.p[0], q.p[1]); this.dist = q.dist; this.pitch = q.pitch; this.spin = [0, 0, 0]; this.vd = this.vp = 0; } else if (trip) { trip.t = Math.min(trip.s, trip.t + dt); const k = trip.t / trip.s, m = k < .5 ? 8 * k ** 4 : 1 - 8 * (1 - k) ** 4, an = Math.acos(Math.max(-1, Math.min(1, dot(trip.a, trip.b)))), s = Math.sin(an); this.at = an < 1e-4 ? trip.b : unit(add(mul(trip.a, Math.sin((1 - m) * an) / s), mul(trip.b, Math.sin(m * an) / s))); const up = Math.sin(Math.PI * Math.min(1, m)) ** 1.2; this.dist = trip.d0 + (trip.d1 - trip.d0) * m + trip.hop * .55 * up; this.pitch = trip.p0 + (trip.p1 - trip.p0) * m - 26 * Math.min(1, trip.hop) * up; this.spin = [0, 0, 0]; if (k >= 1) this.trip = null; }
+    this.age += d; if (!this.calm && (this.drift || this.yaw)) this.head = this.yaw + .12 * Math.sin(this.age * this.drift); const trip = this.trip; if (this.rail) { const q = this.rail; this.at = onEarth(q.p[0], q.p[1]); this.dist = q.dist; this.pitch = q.pitch; this.spin = [0, 0, 0]; this.vd = this.vp = 0; } else if (trip) { trip.t = Math.min(trip.s, trip.t + dt); const k = trip.t / trip.s, m = k < .5 ? 8 * k ** 4 : 1 - 8 * (1 - k) ** 4, an = Math.acos(Math.max(-1, Math.min(1, dot(trip.a, trip.b)))), s = Math.sin(an); this.at = an < 1e-4 ? trip.b : unit(add(mul(trip.a, Math.sin((1 - m) * an) / s), mul(trip.b, Math.sin(m * an) / s))); const up = Math.sin(Math.PI * Math.min(1, m)) ** 1.2; this.dist = trip.d0 + (trip.d1 - trip.d0) * m + trip.hop * .55 * up; this.pitch = trip.p0 + (trip.p1 - trip.p0) * m - 26 * Math.min(1, trip.hop) * up; if (trip.dive) { const o = 1 - (1 - Math.min(1, k / .45)) ** 3, z = Math.max(0, (k - .52) / .48) ** 2.6; this.dist = (trip.d0 + (trip.d1 - trip.d0) * o + trip.hop * .55 * up) * (1 - .93 * z); this.pitch = (trip.p0 + (34 - trip.p0) * o) * (1 - z) + 6 * z; } this.spin = [0, 0, 0]; if (k >= 1) this.trip = null; }
     else if (this.near) {   // a turn that speeds up and slows down as a hand would, whatever it was doing before
       const ax = cross(this.at, this.to), s = Math.hypot(...ax), an = Math.atan2(s, dot(this.at, this.to)), dir: V3 = s > 1e-7 ? mul(ax, 1 / s) : [0, 1, 0]; left = an; const k = 11, c = 2 * Math.sqrt(k); this.spin = add(this.spin, mul(add(mul(dir, Math.min(an, .9 + an * .25) * k), mul(this.spin, -c)), d));
     } else { const v: V3 = [0, -.045, 0]; this.spin = add(this.spin, mul(add(v, mul(this.spin, -1)), Math.min(1, d * 2.2))); const la = Math.asin(this.at[1]) / R; if (Math.abs(la - 26) > .2) { const e = unit(cross([0, 1, 0], this.at)); this.spin = add(this.spin, mul(e, (la - 26) * .0016 * d * 10)); } }
@@ -207,7 +215,7 @@ export class Earth {
     return { V: [f.ox * (.72 + .28 * k) + s * .018 * Math.sin(A * 47 + 1), f.oy * k + (1 - k) * (f.side ? -.42 : -.24) + s * .030 * Math.sin(A * 53), F * as, F], M: new Float32Array([...x, ...up, ...z]), C, k };
   }
   draw(seed = 0): void {
-    const { hdr, low, glows: g } = this; if (this.dead || !this.has || !hdr || !low) return; const gl = this.gl, f = this.f, { V, M, C, k } = this.camera(), rg = new Float32Array(32), ra = new Float32Array(8), rc = new Float32Array(8), wv = new Float32Array(32), rn = this.rings.length, wn = this.waves.length;
+    const { hdr, low, glows: g } = this; if (this.dead || !this.has || !hdr || !low) return; if (this.city?.on) { const c = this.city, f = this.f, w = Math.max(2, Math.round(this.w * this.k)), h = Math.max(2, Math.round(this.h * this.k)); c.as = this.w / Math.max(1, this.h); c.cloud = this.cloud; c.draw({ hdr, glows: g, w, h, px: this.u * this.k, ev: this.ev, fade: ease(this.fade), seed, Q: [f.dark, f.from, f.till, f.side], foot: [f.foot, f.low, f.low + .12] }); return; } const gl = this.gl, f = this.f, { V, M, C, k } = this.camera(), rg = new Float32Array(32), ra = new Float32Array(8), rc = new Float32Array(8), wv = new Float32Array(32), rn = this.rings.length, wn = this.waves.length;
     this.rings.forEach((x, i) => { rg.set([...x.c, x.r], i * 4); ra[i] = x.a; rc[i] = x.cold; }); this.waves.forEach((x, i) => wv.set([...x.c, x.r], i * 4)); const cam = (u: Prog["u"]) => { gl.uniform4f(u.V, ...V); gl.uniformMatrix3fv(u.M, false, M); gl.uniform3f(u.CA, C[0], C[1], C[2]); }, rung = (u: Prog["u"]) => { gl.uniform1i(u.RN, rn); if (!rn) return; gl.uniform4fv(u.RG, rg); gl.uniform1fv(u.RA, ra); if (u.RC) gl.uniform1fv(u.RC, rc); };
     const w = Math.max(2, Math.round(this.w * this.k)), h = Math.max(2, Math.round(this.h * this.k)), lw = Math.ceil(w / 2), lh = Math.ceil(h / 2), px = this.u * this.k, part = (u: WebGLUniformLocation | null, t: Pic, a: number, b: number) => gl.uniform4f(u, a / t.w, b / t.h, (a - .5) / t.w, (b - .5) / t.h);
     gl.disable(gl.BLEND); const now = new Float32Array([...V, ...M, ...C, lw, rn, 1, lh]); if (rn || now.some((x, i) => x !== this.stood[i])) { const u = this.use("low", low, lw, lh); cam(u); rung(u); this.tex(u, "L", 0, this.land); this.fill(); } this.stood = now;
@@ -219,6 +227,6 @@ export class Earth {
     gl.disable(gl.BLEND); u = this.use("box", g[0]); cam(u); gl.uniform2f(u.S, 1 / hdr.w, 1 / hdr.h); part(u.K, hdr, w, h); part(u.KL, low, lw, lh); this.tex(u, "F", 0, hdr.t); this.tex(u, "L", 1, low.t); this.fill();
     for (let i = 1; i < 4; i++) { u = this.use("down", g[i]); gl.uniform2f(u.S, 1 / g[i - 1].w, 1 / g[i - 1].h); this.tex(u, "F", 0, g[i - 1].t); this.fill(); }
     for (let i = 4; i < 7; i++) { u = this.use("up", g[i]); gl.uniform2f(u.S, 1 / g[i - 1].w, 1 / g[i - 1].h); this.tex(u, "F", 0, g[i - 1].t); this.tex(u, "G", 1, g[6 - i].t); this.fill(); }
-    u = this.use("dev", null); cam(u); this.tex(u, "F", 0, hdr.t); this.tex(u, "B", 1, g[6].t); this.tex(u, "L", 2, low.t); part(u.K, hdr, w, h); part(u.KL, low, lw, lh); gl.uniform1f(u.EV, this.ev + this.lift * .55); gl.uniform2f(u.MB, this.mb[0], this.mb[1]); gl.uniform1f(u.FA, ease(this.fade)); gl.uniform1f(u.SD, seed); gl.uniform4f(u.Q, f.dark, f.from, f.till, f.side); gl.uniform3f(u.T, f.foot, f.low, f.low + .12); this.fill();
+    u = this.use("dev", null); cam(u); this.tex(u, "F", 0, hdr.t); this.tex(u, "B", 1, g[6].t); this.tex(u, "L", 2, low.t); part(u.K, hdr, w, h); part(u.KL, low, lw, lh); gl.uniform1f(u.EV, this.ev + this.lift * .55); gl.uniform2f(u.MB, this.mb[0], this.mb[1]); gl.uniform1f(u.FA, ease(this.fade)); gl.uniform1f(u.SD, seed); gl.uniform4f(u.Q, f.dark, f.from, f.till, f.side); gl.uniform3f(u.T, f.foot, f.low, f.low + .12); gl.uniform1f(u.AS, this.w / Math.max(1, this.h)); gl.uniform3f(u.C, ...this.cloud); this.fill();
   }
 }

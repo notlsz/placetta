@@ -29,6 +29,9 @@
     const foot = () => { const k = y; y = 40; text(q.vendor, L, { size: 8, c: GRAY }); y = 40; text(`${q.ref}, page ${pages.length}`, R, { size: 8, c: GRAY, right: 1 }); y = k; };
     const head = () => { const k = 118 / 2464; ops.push(`q ${rgb(INK)} rg ${k.toFixed(5)} 0 0 ${(-k).toFixed(5)} ${(L - 42 * k).toFixed(2)} ${(y + 14).toFixed(2)} cm ${LOGO} f* Q`); };
 
+    // another paper on the same pages (the executive briefing, src/site/briefing.ts): it draws itself with what is here
+    if (q.draw) q.draw({ page, head, foot, text, para, rule, link, wrap, wide, L, R, INK, GRAY, BLUE, y: v => (v === undefined ? y : (y = v)), pages });
+    else {
     page(); head(); text(q.ref, R, { f: "B", size: 10, right: 1 }); y -= 15; text(q.date, R, { size: 10, c: GRAY, right: 1 });
     y -= 44; text(q.words.quote, L, { f: "T", size: 34 }); y -= 30;
     text(q.words.for, L, { size: 9, c: GRAY }); y -= 16; para(q.name, L, 380, { f: "B", size: 13 }, 1.3); if (q.email) { text(q.email, L, { size: 10, c: GRAY }); y -= 14; }
@@ -46,13 +49,15 @@
           const top = y; t.forEach(l => { text(l, L, { f: "B" }); y -= 13; }); a.forEach(l => { text(l, L, { size: 9, c: GRAY }); y -= 12; }); const end = y; y = top; text(day, R, { size: 9, right: 1, c: GRAY }); y -= 13; link(new URL(url).host.replace(/^www\./, ""), R, url, { size: 9, right: 1 }); y = end - 1; rule(); y -= 15; left--; } }
       foot(); }
 
+    }
+
     // the file: the list of objects, each at the place the table at its end says
     const enc = new TextEncoder(), parts = [], at = []; let size = 0; const put = s => { const b = enc.encode(s); parts.push(b); size += b.length; };
     const obj = (n, s) => { at[n] = size; put(`${n} 0 obj\n${s}\nendobj\n`); };
     let n = 8; const kids = pages.map(p => { const c = n++, g = n++, an = p.links.map(() => n++); return { p, c, g, an }; });
     put("%PDF-1.7\n"); obj(1, `<< /Type /Catalog /Pages 2 0 R /Lang (en-US) /ViewerPreferences << /DisplayDocTitle true >> >>`); obj(2, `<< /Type /Pages /Count ${pages.length} /Kids [${kids.map(k => k.g + " 0 R").join(" ")}] >>`);
     obj(3, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"); obj(4, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"); obj(5, "<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>");
-    obj(6, "<< /Font << /H 3 0 R /B 4 0 R /T 5 0 R >> >>"); obj(7, `<< /Title ${hex(`Placetta ${/^quote\b/i.test(q.ref) ? q.ref.replace(/^Q/, "q") : `${q.words.quote.toLowerCase()} ${q.ref}`}`)} /Author ${hex("Placetta Inc.")} /Subject ${hex(`${q.item}, ${q.name}`)} >>`);
+    obj(6, "<< /Font << /H 3 0 R /B 4 0 R /T 5 0 R >> >>"); obj(7, `<< /Title ${hex(q.title ?? `Placetta ${/^quote\b/i.test(q.ref) ? q.ref.replace(/^Q/, "q") : `${q.words.quote.toLowerCase()} ${q.ref}`}`)} /Author ${hex("Placetta Inc.")} /Subject ${hex(`${q.item}, ${q.name}`)} >>`);
     for (const { p, c, g, an } of kids) { const s = p.ops.join("\n"); obj(c, `<< /Length ${enc.encode(s).length} >>\nstream\n${s}\nendstream`); obj(g, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources 6 0 R /Contents ${c} 0 R${an.length ? ` /Annots [${an.map(a => a + " 0 R").join(" ")}]` : ""} >>`);
       p.links.forEach((l, i) => obj(an[i], `<< /Type /Annot /Subtype /Link /Rect [${l.slice(0, 4).map(v => v.toFixed(1)).join(" ")}] /Border [0 0 0] /A << /S /URI /URI (${l[4].replace(/[()\\]/g, "\\$&")}) >> >>`)); }
     const x = size; put(`xref\n0 ${n}\n0000000000 65535 f \n${Array.from({ length: n - 1 }, (_, i) => String(at[i + 1]).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${n} /Root 1 0 R /Info 7 0 R >>\nstartxref\n${x}\n%%EOF\n`);

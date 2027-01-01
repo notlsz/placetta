@@ -25,6 +25,7 @@ export const ASK_WORDS = {
     mail: "Your email", mailph: "you@company.com", yes: "Yes", wait: "Sending", sent: "Yes. We'll write to {e}.", sentp: "Nothing is filed until you approve it.", bad: "That email doesn't look right.", err: "That didn't send. Try once more.",
     needs: "Add a place and the rest appears.", passL: "Passport", passo: "Another passport", pass: "{c} passport", ownL: "Whose company", ownnew: "For a new company", ownold: "For a company that already exists",
     next: "Another", score: "Permissions you've lit: {n}", snd: "Sound", music: "Music: Vanguard by Scott Buckley, CC BY 4.0", start: "Press any key", tap: "Tap to play",
+    listen: "Let it listen", here: "Where are you?", hearing: "Listening.", private: "It hears on this device. Nothing is recorded or sent.", getting: "Getting its ears: {n}%", deny: "The microphone is off for this page.", deaf: "It couldn't get its ears. Try once more.", done: "Done", heard: "Heard {s}.",
   },
   zh: {
     q: "您想做什么？", ph: "在伦敦开办公室", every: "每一点光，都是一项许可。目前 {n} 项。点一点看。",
@@ -38,6 +39,7 @@ export const ASK_WORDS = {
     mail: "您的邮箱或微信号", mailph: "邮箱或微信号", yes: "好", wait: "正在发送", sent: "好。我们会联系 {e}。", sentp: "您点头之前，不会提交任何材料。", bad: "请填写邮箱或微信号。", err: "没有发送成功，请再试一次。",
     needs: "写上地点，其余几项就会出现。", passL: "护照", passo: "换一本护照", pass: "持{c}护照", ownL: "公司情况", ownnew: "以新公司为例", ownold: "以已成立的公司为例",
     next: "换一个", score: "您点亮的许可：{n}", snd: "声音", music: "音乐：Scott Buckley《Vanguard》，CC BY 4.0", start: "按任意键开始", tap: "点按开始",
+    listen: "让它听听", here: "您在哪里？", hearing: "正在听。", private: "只在这台设备上听，不录音，不上传。", getting: "正在准备耳朵：{n}%", deny: "本页的麦克风没有打开。", deaf: "没有准备好，请再试一次。", done: "好了", heard: "听到了{s}。",
   },
 };
 const attr = s => JSON.stringify(s).replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/</g, "&lt;");
@@ -46,7 +48,7 @@ const attr = s => JSON.stringify(s).replace(/&/g, "&amp;").replace(/'/g, "&#39;"
 export function askBody(l, { leads, fill, permissions, mark, lang, legal }) {
   const w = ASK_WORDS[l], n = permissions.toLocaleString("en-US"), to = [["en", "EN", "en"], ["zh", "简", "zh-Hans"], ["hant", "繁", "zh-Hant"]];
   return `<header class="ak-top"><a class="ak-wm" href="${{ en: "/", zh: "/zh", hant: "/zh-hant" }[lang]}" aria-label="Placetta">${mark}</a><div class="ak-side"><p class="ak-score" data-score hidden><i></i><b></b></p><button type="button" class="ak-snd" data-snd aria-pressed="false" aria-label="${w.snd}" title="${w.snd}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s" d="M4 9.6v4.8h3.4l4.6 4V5.6l-4.6 4z"/><path class="on" d="M15.2 9.3a3.9 3.9 0 0 1 0 5.4M17.9 6.7a7.6 7.6 0 0 1 0 10.6"/><path class="off" d="m15.6 9.9 4.2 4.2m0-4.2-4.2 4.2"/></svg></button><nav aria-label="${l === "zh" ? "语言" : "Language"}" data-no-hant translate="no">${to.map(([k, t, h]) => `<a href="${ASK_PATHS[k]}" lang="${h}" hreflang="${h}"${k === lang ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav></div></header>
-<main class="ak" data-ask data-engine="/ask-engine.js" data-sound="/media/ask/play.mp3" data-w='${attr(ASK_WORDS)}' data-leads='${attr(leads)}' data-fill="${fill.join(" ")}">
+<main class="ak" data-ask data-engine="/ask-engine.js" data-sound="/media/ask/play.mp3" data-ear="/ask-ear.js /media/ask/ear.onnx /media/ask/ear.wasm" data-w='${attr(ASK_WORDS)}' data-leads='${attr(leads)}' data-fill="${fill.join(" ")}">
 <div class="ak-sky" aria-hidden="true"><canvas data-sky></canvas></div>
 <div class="ak-in">
 <h1 id="ak-q"><label for="ak-line">${w.q}</label></h1>
@@ -60,7 +62,7 @@ export function askBody(l, { leads, fill, permissions, mark, lang, legal }) {
 </div>
 <noscript><p class="ak-nojs"><a href="/guides/">${w.nojs}</a></p></noscript>
 <p class="ak-every">${w.every.replace("{n}", n)}</p>
-<button type="button" class="ak-next" data-next>${w.next}</button>
+<div class="ak-tools"><button type="button" class="ak-next ak-hear" data-listen aria-label="${w.listen}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.2a5.6 5.6 0 0 1 11.2 0c0 4-3.6 4.5-3.9 8a3 3 0 0 1-5.7 1.1M9.4 9.4a2.7 2.7 0 0 1 5.4 0c0 1.7-1.9 1.8-1.9 3.6"/></svg><span>${w.listen}</span></button><button type="button" class="ak-next" data-next>${w.next}</button></div>
 </main>
 <footer class="ak-foot">${legal.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}<a href="https://www.scottbuckley.com.au/library/vanguard/" target="_blank" rel="noopener">${w.music}</a><span data-locale-picker></span></footer>`;
 }
