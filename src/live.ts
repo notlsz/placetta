@@ -174,7 +174,7 @@ const stateSaid = (where: string) => usPlace(where.split(";")[0]).state ?? (plac
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
 import { seatsApplied, storeSeats, wordsUndone, type SeatsRemoved } from "./plan/seatsStep";
-import { areaLabel, docArea, docSeats, planSqft } from "./plan/seatsDoc";
+import { areaLabel, docArea, docSeats, markAsked, planSqft } from "./plan/seatsDoc";
 import { seatsCarried, seatsCarry, type SeatsLine } from "./plan/seatsLines";
 import { areaCarried, areaCarry, areaSet, sqftTyped } from "./plan/areaLines";
 import { showsApplied } from "./plan/showsStep";
@@ -3271,7 +3271,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           if (!o.business_facts.length) delete o.business_facts;
           if (r.kind === "whose") { seatsDocs.push({ document: name, seats: r.n, quote: r.quote, store: null, ask: "This plan doesn't say which store it is for (no application of one store, no store's address printed on it, no one store's name in its file name). Ask the person which store, in one question, then call update_store with that store_id and seats." }); continue; }
           if (r.kind === "same") { seatsDocs.push({ document: name, store: r.store.name.en, seats: r.n, quote: r.quote, already_on_file: true }); continue; }
-          if (r.kind === "differs") { seatsDocs.push({ document: name, store: r.store.name.en, seats_on_file: r.had, document_says: r.n, quote: r.quote, unchanged: true, ask: `Tell the person ${r.store.name.en} has ${r.had} seats on file and ${name} says ${r.n} ("${r.quote}"). Change it with update_store seats only if they say so.` }); continue; }
+          if (r.kind === "answered") { seatsDocs.push({ document: name, store: r.store.name.en, seats_on_file: r.had, document_says: r.n, unchanged: true, answered_before: true, note: `The person was already told ${name} says ${r.n} and kept ${r.had} on file. Don't ask again.` }); continue; }
+          if (r.kind === "differs") { const st = r.store, key = r.key; apply(w => markAsked(w, st.id, key)); seatsDocs.push({ document: name, store: st.name.en, seats_on_file: r.had, document_says: r.n, quote: r.quote, unchanged: true, ask: `Tell the person ${st.name.en} has ${r.had} seats on file and ${name} says ${r.n} ("${r.quote}"). Change it with update_store seats only if they say so; if they don't, ${r.had} stays and this plan won't ask again.` }); continue; }
           const st = r.store, was = st.seats;
           apply(w => audit("agent", L("Set how many it holds", "设定容纳人数"), st.name, L(`Holds ${r.n}, from ${name}: "${r.quote}"`, `容纳 ${r.n} 人，来自 ${name}：“${r.quote}”`))({ ...w, stores: (w.stores ?? []).map(s => (s.id === st.id ? { ...s, seats: r.n } : s)) }));
           const seated = seatsNow(st.id, was);
@@ -3291,7 +3292,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           if (!o.business_facts.length) delete o.business_facts;
           if (r.kind === "whose") { areaDocs.push({ document: name, square_feet: r.n, quote: r.quote, store: null, ask: "This plan doesn't say which store its floor area is for. Ask the person which store, in the same question as its seats if those wait too, then call update_store with that store_id and square_feet." }); continue; }
           if (r.kind === "same") { areaDocs.push({ document: name, store: r.store.name.en, square_feet: r.n, quote: r.quote, already_on_file: true }); continue; }
-          if (r.kind === "differs") { areaDocs.push({ document: name, store: r.store.name.en, square_feet_on_file: r.had, document_says: r.n, quote: r.quote, unchanged: true, ask: `Tell the person ${r.store.name.en} has ${r.had.toLocaleString("en-US")} sq ft on file and ${name} says ${r.n.toLocaleString("en-US")} ("${r.quote}"). Change it with update_store square_feet only if they say so.` }); continue; }
+          if (r.kind === "answered") { areaDocs.push({ document: name, store: r.store.name.en, square_feet_on_file: r.had, document_says: r.n, unchanged: true, answered_before: true, note: `The person was already told ${name} says ${r.n.toLocaleString("en-US")} sq ft and kept ${r.had.toLocaleString("en-US")} on file. Don't ask again.` }); continue; }
+          if (r.kind === "differs") { const st = r.store, key = r.key; apply(w => markAsked(w, st.id, key)); areaDocs.push({ document: name, store: st.name.en, square_feet_on_file: r.had, document_says: r.n, quote: r.quote, unchanged: true, ask: `Tell the person ${st.name.en} has ${r.had.toLocaleString("en-US")} sq ft on file and ${name} says ${r.n.toLocaleString("en-US")} ("${r.quote}"). Change it with update_store square_feet only if they say so; if they don't, ${r.had.toLocaleString("en-US")} stays and this plan won't ask again.` }); continue; }
           const st = r.store, from = L(`${r.n.toLocaleString("en-US")} sq ft, from ${name}: "${r.quote}"`, `${r.n} 平方英尺，来自 ${name}：“${r.quote}”`);
           const now = get(), set = areaSet(now, st.id, r.n, "agent", from);
           if (!set.ok) continue;

@@ -4407,6 +4407,21 @@ async function seatsArrive() {
   ok(!!areaWhose && areaWhose.store === null && /which store/.test(String(areaWhose.ask)) && !pa.w.stores!.some(s => s.sqft === 2400) && !pav.reviewed.some(d => (d.business_facts ?? []).some(f => f.label === "Floor area")),
     "a plan that names no store: its size lands nowhere, she asks whose, and neither plan's size is left to save as a business fact", areaWhose);
   ok(pa.w.audit.some(a => a.action.en === "Set the square footage" && a.actor === "agent" && /from pell-plan\.txt: "Floor area: 1,800 sq ft"/.test(a.detail?.en ?? "")), "the audit trail says the size came from the plan, with its words");
+  // a plan whose count differs, read twice (item 122): put to the person once, and the second read asks nothing
+  {
+    const kept = { ...planWs, docs: [planDoc("p1", "pell-plan.txt", "nyh")], stores: planWs.stores!.map(s => (s.id === "ny" ? { ...s, seats: 70, sqft: 1500 } : s)) };
+    const read = (ws: typeof kept) => agent({ ws, files: new Map([["pell-plan.txt", fileOf("pell-plan.txt", planText + ". Floor area: 1,800 sq ft")]]), prompt: "Read the floor plan.",
+      json: () => ({ document_type: "Floor plan", facts: [{ label: "Seats", value: "90", quote: "Dining room seating: 90" }, { label: "Floor area", value: "1,800 sq ft", quote: "Floor area: 1,800 sq ft" }, { label: "Address", value: "9 Pell St, New York, NY", quote: "9 Pell St, New York, NY" }], quotes: {} }),
+      script: [() => ask(["review_documents", {}]), () => say("Read.")] });
+    type Out = { seats_on_stores?: Record<string, unknown>[]; floor_area_on_stores?: Record<string, unknown>[] };
+    const r1 = await read(kept), o1 = callNamed(r1, "review_documents")[0].parsed as Out;
+    const r2 = await read(r1.w), o2 = callNamed(r2, "review_documents")[0].parsed as Out;
+    const ny1 = r1.w.stores!.find(s => s.id === "ny")!, ny2 = r2.w.stores!.find(s => s.id === "ny")!;
+    ok(!!o1.seats_on_stores?.[0]?.ask && !!o1.floor_area_on_stores?.[0]?.ask && ny1.seats === 70 && ny1.sqft === 1500,
+      "the first read of a plan that differs: both the seats and the size are put to the person, and neither replaces what's on file", o1);
+    ok(o2.seats_on_stores?.[0]?.answered_before === true && !o2.seats_on_stores[0].ask && o2.floor_area_on_stores?.[0]?.answered_before === true && !o2.floor_area_on_stores[0].ask && ny2.seats === 70 && ny2.sqft === 1500,
+      "the same plan read again with the same counts on file: answered before, nothing asked, nothing changed", o2);
+  }
   // seats put on file outside a run (Context, a confirmed change card): the next run adds the permit before Odelia reads
   const later = await agent({ ws: { ...one, facts: [...one.facts, { id: "f-seats", group: "operations", label: same("Seats"), value: same("80"), source: same("You told me") }] }, prompt: "What's next?", script: [() => say("Next is the business registration.")] });
   ok(later.w.apps.some(a => a.official === "sf-fire-assembly") && /Added to the plan by itself/.test(String(later.bodies[0].system)), "seats already on file at the start of a run: added, and Odelia is told to say so");

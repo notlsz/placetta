@@ -460,8 +460,8 @@ item in a row on one axis, one focus per screen).
     plan is for, by the seats' rule (src/plan/seatsDoc.ts docArea), and from there on that store's open size lines
     (areaSet); with one store a plan that names no other place is that store's. Square feet as printed only. Remainder:
     item 160, the hand sinks; item 161, a plan in square meters.)
-122. A plan's count the owner already answered: docSeats "differs" puts both counts to the person each time the plan is
-    read again. Keep the owner's answer for that document (as item 110 keeps a kept line), so a re-read asks nothing.
+122. (Done 2027-01-01 09:00 UTC: a plan's count or size that differs from the store's is put to the person once, and
+    the same plan read again with the same count on file asks nothing, src/plan/seatsDoc.ts markAsked; log.)
 123. The first store's words the same way: "120-seat restaurant" puts the permit in the first plan too, and a Seats
     fact or the store's own count under the city's leaves it there. The first plan's step has no seatsWords mark (the
     plan predates it); mark it where src/plan/preview.ts adds it from seatsSaid, and let wordsUndone read the one-store
@@ -747,9 +747,28 @@ item in a row on one axis, one focus per screen).
     docArea leaves as a business fact, and the forms abroad ask in m². Keep the size with its unit on the store and
     write each line in the unit its label asks, converting only where the label names the other unit, never rounding a
     line an agency reads as exact.
+162. The one-store plan's count: with one store docSeats says nothing and the plan's "Seats" goes back to the model as a
+    business fact to save with remember, so a plan that differs from a Seats fact already on file rests on the model
+    telling the person, and a re-read may ask again. Read the one store's count by the same rule (its Seats fact or
+    seats), put a difference once and keep it with markAsked, as two stores now are.
+163. Say on the store's page what a plan says against it: a difference put in the chat (planAsked) is seen only there.
+    Show it once on the store's page beside its seats or size ("pell-plan.pdf says 90"), with Use 90, so the owner can
+    answer where the count lives, the chat's answer and the page's being the same record.
 
 ## Log
 
+- 2027-01-01 09:00 UTC (Jan 1 4 am, Eastern), autonomy builder: a plan's count put to the owner once stays answered
+  (item 122; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88,
+  99 and 104 still wait). Before, a floor plan whose seats (or floor area) differed from the store's count on file was
+  put to the owner every time it was read again, after they had already kept the count on file (1 question a re-read,
+  for seats and 1 for the size). Now docSeats and docArea (src/plan/seatsDoc.ts) keep the difference put to them on the
+  store (planAsked: the document, what it says, what the store held), and while the store holds that count and the plan
+  says the same, review_documents says answered_before and asks nothing (0 questions). The owner's own change of the
+  count, a plan that now says another, another document or another store is a new difference and is put once again.
+  13 new checks in test:plan and 2 in test:agent, all red without it. No screen changed. Score 9: a discrepancy
+  resolved once is remembered per record, as Sierra and EliseAI keep a resolved conflict; short of 9.5 because the
+  difference counts as answered once it is put in the chat, not when the owner replies, and the one-store plan's count
+  still rests on the model (item 162); the page's own answer is item 163.
 - 2027-01-01 05:00 UTC (Dec 31 midnight, Eastern), autonomy builder: a floor plan's floor area goes on the store it is
   for (item 121; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76,
   88, 99 and 104 still wait). Before, a plan read by review_documents with "Floor area: 1,800 sq ft" beside its seats
