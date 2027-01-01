@@ -115,7 +115,7 @@ export class Earth {
   /** The city under it (src/site/askCity.ts), once somebody has said where: made the first time it's wanted, on this canvas and this film. */
   city: City | null = null; private raising: Promise<City> | null = null;
   town(): Promise<City> {
-    return (this.raising ??= (async () => { const h: Host = { gl: this.gl, make: (n, v, f) => this.make(n, v, f), use: (n, to, w, hh) => this.use(n, to, w, hh), tex: (u, n, i, t) => this.tex(u, n, i, t), fill: () => this.fill(), pic: (w, hh) => this.pic(w, hh) }; City.programs(h); this.make("copy", QV, COPY); await this.ready(); return (this.city = new City(h)); })());
+    return (this.raising ??= (async () => { const h: Host = { gl: this.gl, make: (n, v, f) => this.make(n, v, f), take: (n, to, w, hh) => this.use(n, to, w, hh), tex: (u, n, i, t) => this.tex(u, n, i, t), fill: () => this.fill(), pic: (w, hh) => this.pic(w, hh) }; City.programs(h); this.make("copy", QV, COPY); await this.ready(); return (this.city = new City(h)); })());
   }
   private make(n: string, vs: string, fs: string): void { const gl = this.gl, p = gl.createProgram()!, l = ([[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const).map(([t, src]) => { const x = gl.createShader(t)!; gl.shaderSource(x, src); gl.compileShader(x); gl.attachShader(p, x); return x; }); ["a", "k", "r", "s"].forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p); this.making.push([n, p, l]); }
   /** The programs are made side by side, away from the page where the browser can: asking after one too early would make the page wait for it. */
