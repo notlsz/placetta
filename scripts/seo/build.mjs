@@ -19,9 +19,11 @@ import { BAIDU_META, GA4_ID, CLARITY_ID, BAIDU_TONGJI_ID, YANDEX_METRICA_ID, AHR
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch, toHant } from "../hant.mjs";
 import { MONEY, TM } from "./money.mjs";
+import { priceBody, priceFaq, PRICE_META, PRICE_PATHS, PACKS, packUsd } from "./pricing.mjs";
 import { FDA, fdaBody, fdaFaq, FDA_META, FDA_PATHS, fdaThanks, REG, REG_META, REG_PATHS } from "./fda.mjs";
 import { DE, deBody, deFaq, DE_META, DE_PATHS, deThanks } from "./delaware.mjs";
 import { PLAN_EARLY, PLAN_META, PLAN_PATHS, planBody } from "./plan-page.mjs";
+import { ASK_META, ASK_PATHS, askBody } from "./ask-page.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
 import { giftBody, giftThanksBody, referBody } from "./rewards-pages.mjs";
 import { startBody } from "./start-page.mjs";
@@ -39,6 +41,7 @@ import { OFF as UNI_OFF, UNI_META, uniBody, uniFaq } from "./universities.mjs";
 import { NP_META, npBody, npFaq } from "./nonprofits.mjs";
 import { doorBody, DOOR_CSS, doorFaq, DOOR_META, DOOR_PATHS, DOOR_PIC } from "./door-page.mjs";
 import { inspectBody, INSPECT_META, INSPECT_PATHS, KITCHEN } from "./inspect-page.mjs";
+import { READERS, readerBody } from "./reader-pages.mjs";
 import { transformSync } from "esbuild";
 
 // what a partner earns on one restaurant (explained at /partners below); the home page says the same figure
@@ -129,7 +132,8 @@ const { T, FAQ, TIERS } = landingData(landingJs);
  *  an old copy of either. */
 const assetV = f => createHash("sha256").update(read(f)).digest("hex").slice(0, 10);
 const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/(src|href)="\/landing\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/(src|href)="\/crew\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/crew.js?v=${assetV(CREW_JS)}"`).replace(/src="\/wall\.js(\?v=[0-9a-f]+)?"/, `src="/wall.js?v=${assetV("site/wall.js")}"`).replace(/src="\/fill\.js(\?v=[0-9a-f]+)?"/, `src="/fill.js?v=${assetV("site/fill.js")}"`).replace(/src="\/company\.js(\?v=[0-9a-f]+)?"/, `src="/company.js?v=${assetV("site/company.js")}"`).replace(/(src|href)="\/someday\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/someday.js?v=${assetV("site/someday.js")}"`).replace(/src="\/does\.js(\?v=[0-9a-f]+)?"/, `src="/does.js?v=${assetV("site/does.js")}"`)
-  .replace(/href="\/yes\.css(\?v=[0-9a-f]+)?"/, `href="/yes.css?v=${assetV("site/yes.css")}"`).replace(/src="\/(yes|yes-more)\.js(\?v=[0-9a-f]+)?"/g, (_, n) => `src="/${n}.js?v=${assetV(`site/${n}.js`)}"`);
+  .replace(/href="\/yes\.css(\?v=[0-9a-f]+)?"/, `href="/yes.css?v=${assetV("site/yes.css")}"`).replace(/src="\/(yes|yes-more)\.js(\?v=[0-9a-f]+)?"/g, (_, n) => `src="/${n}.js?v=${assetV(`site/${n}.js`)}"`)
+  .replace(/(data-touch|src)="\/(touch|cut|fall|pull|weigh|soon|country)\.js(\?v=[0-9a-f]+)?"/g, (_, a, f) => `${a}="/${f}.js?v=${assetV(`site/${f}.js`)}"`).replace(/href="\/touch\.css(\?v=[0-9a-f]+)?"/, `href="/touch.css?v=${assetV("site/touch.css")}"`);
 /** The copy the script sets (data-i18n, aria labels, placeholders), written into html[lo, hi) in one language. */
 function fillCopy(html, lo, hi, get) {
   const ok = k => typeof get(k) === "string";
@@ -302,7 +306,7 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
   }
   page = page.replace('<p class="prps" id="prPs">Billed yearly</p>', '<p class="prps" id="prPs">按年计费</p>');
   // the footer's money links go to the Chinese pages on /zh (the founder, 2026-12-21: 美国开店 / 美国商标注册 / 价格 / L1签证)
-  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"').replace('href="/why"', 'href="/zh/why"').replace(/href="\/permission-ontology"/g, 'href="/zh/permission-ontology"').replace('href="/door"', 'href="/zh/door"').replace('href="/plan?form=', 'href="/zh/plan?form=').replace('href="/inspect"', 'href="/zh/inspect"').replace('href="/someday"', 'href="/zh/someday"')
+  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"').replace('href="/why"', 'href="/zh/why"').replace(/href="\/permission-ontology"/g, 'href="/zh/permission-ontology"').replace('href="/door"', 'href="/zh/door"').replace('href="/plan?form=', 'href="/zh/plan?form=').replace('href="/inspect"', 'href="/zh/inspect"').replace('href="/someday"', 'href="/zh/someday"').replace('href="/stuck"', 'href="/zh/stuck"').replace('href="/empty-shop"', 'href="/zh/empty-shop"')
     .replace(/<a href="\/pricing" data-sec="pricing" data-i18n="foot.pricing">/g, '<a href="/zh/pricing" data-sec="pricing" data-i18n="foot.pricing">');
   const d = dated("/zh", versioned(page));
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
@@ -371,6 +375,9 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
   // the shop's windows, the wall, the senses and the five thousand are the home page's (site/yes.js, site/yes-more.js); this page has none of them
   if (!/<script defer src="\/yes\.js[^>]*><\/script>\n/.test(page) || !/<script defer src="\/yes-more\.js[^>]*><\/script>\n/.test(page)) throw new Error("site/more.html: the home page's /yes.js and /yes-more.js lines are missing");
   page = page.replace(/<script defer src="\/yes(?:-more)?\.js[^>]*><\/script>\n/g, "");
+  // nor the parts you can take hold of (site/touch.js)
+  if (!/<script defer src="\/touch\.js[^>]*><\/script>\n/.test(page)) throw new Error("site/more.html: the home page's /touch.js line is missing");
+  page = page.replace(/<script defer src="\/touch\.js[^>]*><\/script>\n/, "");
   const title = "More about Placetta: case studies, coverage and plans", desc = "Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.";
   const d = dated("/more.html", versioned(page));
   page = block(page, "head", head({ path: "/more.html", title, desc, extra: SERIF_PRELOAD, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");
@@ -702,6 +709,8 @@ infoPage({
 const PT_WITH = [["Anthropic", "brands/anthropic-word.png", 484, 54, 17], ["NVIDIA", "brands/nvidia-word.png", 865, 160, 26], ["Google", "brands/google-word.svg", 272, 92, 28],
   ["Microsoft", "brands/microsoft.svg", 338, 72, 26], ["Amazon", "brands/amazon-word.svg", 603, 182, 27], ["TikTok", "brands/tiktok-word.svg", 1000, 291, 27],
   ["Intuit", "brands/intuit-word.svg", 24, 5, 21], ["Tor Labs", "ink/tor-labs.svg", 213, 40, 26]];
+// one row for this page and /pricing
+const PT_ROW = `<ul>${PT_WITH.map(([n, f, w, h, ht]) => `<li><img src="/logos/${f}" alt="${n}" width="${w}" height="${h}" style="height:${ht}px" decoding="async" draggable="false"></li>`).join("")}</ul>`;
 const ptMoney = (n, zh) => zh ? `${n.toLocaleString("en-US", { maximumFractionDigits: 0 })} 美元` : "$" + n.toLocaleString("en-US", { maximumFractionDigits: 0 });
 const ptBody = l => {
   const zh = l === "zh", id = s => `${s}-${zh ? "zh" : "en"}`;
@@ -709,8 +718,8 @@ const ptBody = l => {
   const tick = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const t = zh ? {
     eye: "快哉合作伙伴计划",
-    h1: "您的客户开新店，<br>每一家您都有分成",
-    lead: "把要去新城市、新国家开店的企业介绍给我们。快哉的 AI 代理 Odelia 会列出、提交并续期它需要的每一项执照。三年内，它付给快哉的每一笔费用，您都获得 20%。",
+    h1: '您的客户开新店。<span class="m">每一家您都有分成。</span>', dial: "家新店，每年", slide: "您的客户一年开多少家店", who: "他们是谁？", whos: [["one", "单店"], ["chain", "10 家以上的连锁"]], yours: "归您，三年合计", call: "预约通话",
+    lead: "把要去新城市、新国家开店的企业介绍给我们，Odelia 替它办好每一项执照。三年内，它付给快哉的每一笔费用，您都获得 20%。",
     jH: "加入快哉合作伙伴计划。", jP: "仅限申请加入。您带来的每家商家付给快哉的费用，三年内您都获得 20%。", cta: "申请加入", login: "已是合作伙伴？登录", gate: "仅限申请加入。合作伙伴团队会人工审核每一份申请。", withL: "我们与财富 500 强企业和高速成长的公司合作，覆盖 100 多个行业。", more: "算算您能赚多少",
     formCta: "提交申请",
     fig: { k: "合作伙伴后台", m: "本月佣金", rows: [["樱花茶屋", "120 家门店使用方案", "+3,576.00 美元"], ["湾区面馆", "301 项执照获批", "+8,969.80 美元"], ["流明健身", "250 家门店使用方案", "+7,450.00 美元"]], tot: "19,995.80 美元", cap: "示意图：按标准条款和公开价格计算", ref: ["您推荐的商家", "樱花茶屋", "在加州弗里蒙特签下租约"], od: "樱花茶屋的卫生许可已获批。9 项执照已完成 7 项。", chip: "佣金 +29.80 美元", alt: "示意图：一条热闹的商业街上，合作伙伴后台显示三家推荐连锁品牌带来的本月佣金" },
@@ -722,10 +731,9 @@ const ptBody = l => {
       ["certification", "签署", "律师、建筑师、报关行、行政书士", "Odelia 准备申请；法律要求持证人员的地方，由您审核签署并直接收费。您介绍的客户同样三年 20%。"],
       ["visas", "出行", "旅行社、大学和雇主", "推荐需要签证的旅客，签证按政府官方表格准备。每份签证，您获得快哉服务费的 20%。"]],
     cH: "为这样的公司而设。", cM: "找到您所在的一类。", cL: "公司类别", you: "贵公司",
-    eH: "您能赚多少。", eM: "按快哉自己的价格计算。",
-    eL: "您的客户一年开多少家店", eUnit: "家店", ePer: "您介绍的每家餐厅，三年约带来 1,741 美元佣金。", eOut: "三年内，您的佣金约为",
-    eRows: [["方案", "每家店每年方案费用 1,788 美元的 20%，共三年"], ["执照", "每家店开业执照服务费 3,339 美元的 20%"]],
-    eNote: "以餐厅估算：9 项执照每项 149 美元、2 次图纸审查每次 999 美元，加上三年的门店方案，价格取自快哉为圣何塞一家餐厅制定的计划；续期和其他服务另计。其他业态所需执照有多有少。政府规费按实际金额直接付给各机构，不计佣金。",
+    eH: "这笔钱怎么算出来的。", eM: "按快哉自己的价格计算。",
+    eRows: [["门店方案", "每家店每年方案费用 1,788 美元的 20%，共三年"], ["执照", "每家店开业执照服务费 3,339 美元的 20%"]], eIn: "连锁的方案已包含新执照", eSum: "三年合计",
+    eNote: "以餐厅估算，并假设每家店都留用方案三年。同一客户达到 10 家店，新执照已包含在方案中，您的 20% 按方案计算。9 项执照每项 149 美元、2 次图纸审查每次 999 美元，加上三年的门店方案，价格取自快哉为圣何塞一家餐厅制定的计划；续期和其他服务另计。其他业态所需执照有多有少。政府规费按实际金额直接付给各机构，不计佣金。",
     sH: "如何加入。", sM: "四步。",
     steps: [["申请", "介绍贵机构、您的客户和您服务的市场。"], ["审核", "合作伙伴团队人工审核每一份申请，只接受客户要开店、扩张或出行的机构。获批后，条款书面确认。"], ["启用", "第一天就拿到推荐链接、推荐码、二维码、开店计划框、合作伙伴 API 和后台。"], ["获得佣金", "三年内每家商家付款，您都获得 20%，每月结束后银行转账支付。商家首次通过您的链接或推荐码到达并在 90 天内注册，即算作您的推荐。"]],
     gH: "每位合作伙伴都能得到。", gM: "加入即有。",
@@ -739,14 +747,14 @@ const ptBody = l => {
       ["签证和其他服务呢？", "同样是 20%，为期三年。方案费用和执照服务费会随时记录在您的后台；签证、招聘、商标等其他服务，由团队在每月付款时一并计入。"]],
     formH: "申请加入快哉合作伙伴计划", formP: "仅限申请加入。告诉我们贵机构是谁、服务哪些客户和市场。合作伙伴团队会人工审核，并通过邮件回复。",
     next: ["每份申请都由合作伙伴团队人工审核", "获批后即得链接、推荐码、计划框和后台", "开始赚取前，条款书面确认"],
-    f: { first: "名", last: "姓", org: "机构名称", role: "职位", em: "工作邮箱", web: "官网", way: "合作方式", vol: "您一年能介绍多少家商家", mk: "您服务的市场", mkPh: "例如：美国加州、香港、新加坡", note: "您的客户是谁？", opt: "选填" },
+    f: { name: "您的姓名", org: "机构名称", role: "职位", em: "工作邮箱", web: "官网", way: "合作方式", vol: "您的客户一年开多少家店", mk: "您服务的市场", mkPh: "例如：美国加州、香港、新加坡", note: "您的客户是谁？", opt: "选填" },
     ways: [["refer", "推荐"], ["cosell", "联合销售"], ["resell", "转售"], ["build", "集成"], ["sign", "签署"], ["travel", "出行"]],
     consent: "我们只用这些信息回复合作事宜，绝不出售。", app: "已获批？打开您的后台", refer: "个人推荐一家企业",
     sending: "正在发送…", ok: "谢谢，合作伙伴团队会通过邮件联系您。", err: "没有发送成功，请发邮件至 support@placetta.com。", bad: "请填写上面的必填项。",
   } : {
     eye: "Placetta Partner Network",
-    h1: "Your clients open stores.<br>You earn on every&nbsp;one.",
-    lead: "Introduce a business opening in a new city or country. Odelia, Placetta's AI agent, maps, files and renews every license it needs. You earn 20% of what it pays Placetta, for three years.",
+    h1: 'Your clients open stores. <span class="m">You earn on every one.</span>', dial: "stores a year", dial1: "store a year", slide: "Stores your clients open in a year", who: "Who are they?", whos: [["one", "Single stores"], ["chain", "Chains of 10 or more"]], yours: "to you, over three years", call: "Book a call",
+    lead: "Introduce a business opening in a new city or country. Odelia files every license it needs. You earn 20% of what it pays Placetta, for three years.",
     jH: "Join the Placetta Partner Network.", jP: "By application only. Earn 20% of what every business you bring pays Placetta, for three years.", cta: "Apply to join", login: "Already a partner? Log in", gate: "By application only. The partner team reviews every application by hand.", withL: "We partner with Fortune 500s and hyper-scaling companies across 100+ industries.", more: "See what you'd earn",
     formCta: "Submit application",
     fig: { k: "Partner dashboard", m: "Commission this month", rows: [["Sakura Tea House", "120 stores on the plan", "+$3,576.00"], ["Bay Noodle House", "301 licenses approved", "+$8,969.80"], ["Lumen Fitness", "250 stores on the plan", "+$7,450.00"]], tot: "$19,995.80", cap: "Illustration: the standard terms applied to list prices", ref: ["Referred by you", "Sakura Tea House", "Signed a lease in Fremont, California"], od: "Health permit approved for Sakura Tea House. 7 of 9 licenses done.", chip: "+$29.80 commission", alt: "Illustration: over a busy shopping street, a partner dashboard showing this month's commission from three referred chains" },
@@ -758,10 +766,9 @@ const ptBody = l => {
       ["certification", "Sign", "Attorneys, architects, customs brokers", "Odelia prepares the filing. Where the law asks for a licensed professional, you review, sign and bill directly, and earn 20% on clients you introduce."],
       ["visas", "Travel", "Travel agencies, universities and employers", "Send travelers for visas prepared from the government's own form. Earn 20% of Placetta's fee on every visa."]],
     cH: "Built for companies like these.", cM: "Find your kind.", cL: "Kinds of company", you: "Your company",
-    eH: "What you'd earn.", eM: "From Placetta's own prices.",
-    eL: "Stores your clients open in a year", eUnit: "stores", ePer: "Each restaurant you introduce earns you about $1,741 over three years.", eOut: "Your commission over three years, about",
-    eRows: [["Plan", "20% of $1,788 a store a year, for 3 years"], ["Licenses", "20% of $3,339 a store in opening license fees"]],
-    eNote: "An estimate for restaurants: 9 licenses at $149 and 2 plan reviews at $999, and three years on the store plan, priced from Placetta's own plan for a restaurant in San José; renewals and other services earn more. Other businesses need fewer or more licenses. Government fees go straight to each agency and earn nothing.",
+    eH: "How that adds up.", eM: "From Placetta's own prices.",
+    eRows: [["The store plan", "20% of $1,788 a store a year, for 3 years"], ["New licenses", "20% of $3,339 a store in opening license fees"]], eIn: "Included in a chain's plan", eSum: "Over three years",
+    eNote: "An estimate for restaurants that keep the plan for three years. Once one client has 10 stores, its new licenses are included in the plan and your 20% is of the plan. The numbers: 9 licenses at $149 and 2 plan reviews at $999, and three years on the store plan, priced from Placetta's own plan for a restaurant in San José; renewals and other services earn more. Other businesses need fewer or more licenses. Government fees go straight to each agency and earn nothing.",
     sH: "How to join.", sM: "Four steps.",
     steps: [["Apply", "Tell us about your organization, your clients and the markets you serve."], ["Get approved", "The partner team reviews every application by hand and accepts organizations whose clients open, expand or travel. Approved partners get terms in writing."], ["Enable", "Your link, code, QR code, plan box, Partner API and dashboard, ready on day one."], ["Earn", "Earn 20% for three years as each business pays, by bank transfer after each month closes. A business is yours when it first arrives through your link or code and signs up within 90 days."]],
     gH: "What every partner gets.", gM: "From day one.",
@@ -775,27 +782,35 @@ const ptBody = l => {
       ["What about visas and other services?", "The same 20%, for three years. Your dashboard records plan and license fees as they're earned; the team adds visas, hiring, trademarks and Placetta's other services when it pays you each month."]],
     formH: "Apply to the Placetta Partner Network", formP: "By application only. Tell us who you are, who your clients are and where they open. The partner team reviews every application by hand and replies by email.",
     next: ["Every application reviewed by hand", "Link, code, plan box and dashboard once approved", "Terms in writing before you earn"],
-    f: { first: "First name", last: "Last name", org: "Organization", role: "Job title", em: "Work email", web: "Website", way: "How you'd partner", vol: "Businesses you could introduce a year", mk: "Markets you serve", mkPh: "e.g. California, Hong Kong, Singapore", note: "Who are your clients?", opt: "optional" },
+    f: { name: "Your name", org: "Organization", role: "Job title", em: "Work email", web: "Website", way: "How you'd partner", vol: "Stores your clients open in a year", mk: "Markets you serve", mkPh: "e.g. California, Hong Kong, Singapore", note: "Who are your clients?", opt: "optional" },
     ways: [["refer", "Refer"], ["cosell", "Co-sell"], ["resell", "Resell"], ["build", "Build"], ["sign", "Sign"], ["travel", "Travel"]],
     consent: "We'll only use this to reply about partnering. We never sell it.", app: "Already approved? Open your dashboard", refer: "Refer one business yourself",
     sending: "Sending…", ok: "Thank you. The partner team will be in touch by email.", err: "That didn't go through. Please email support@placetta.com.", bad: "Please complete the fields above.",
   };
   const st = `data-sending="${esc(t.sending)}" data-ok="${esc(t.ok)}" data-err="${esc(t.err)}" data-bad="${esc(t.bad)}"`;
-  const presets = [10, 50, 250, 1000];
-  return `<section class="gv-hero pt-hero"><div class="gv-w">
-<div class="pt-hero-tx">
-<p class="gv-eye">${t.eye}</p>
+  const start = 100;
+  return `<section class="pr-hero pt-hero" data-pt-earn data-zh="${zh ? 1 : 0}" data-parts="${PT_PART.map(v => Math.round(v * 100) / 100).join(" ")}"><div class="gv-w pr-in">
+<div class="pt-say"><p class="gv-eye">${t.eye}</p>
 <h1>${t.h1}</h1>
-<p class="gv-lead">${t.lead}</p>
-<p class="pt-ctas"><a class="gv-btn" href="#${id("partner")}">${t.cta}</a><a class="gv-link" href="/app/partner">${t.login}${chev}</a></p>
-<p class="pt-gate">${t.gate}</p>
+<p class="gv-lead">${t.lead}</p></div>
+<div class="pr-stage"><canvas data-city aria-hidden="true"></canvas></div>
+<form class="pr-set" action="#${id("partner")}">
+<p class="pr-n"><input type="text" data-count inputmode="numeric" autocomplete="off" value="${start}" maxlength="5" aria-label="${esc(t.slide)}"><span data-loc data-one="${t.dial1 || t.dial}" data-many="${t.dial}">${t.dial}</span></p>
+<input class="pr-r" type="range" data-range min="0" max="1000" value="541" aria-label="${esc(t.slide)}">
+<p class="pr-k">${[1, 10, 100, 1000, 5000].map(n => `<button type="button" data-to="${n}">${n.toLocaleString("en-US")}</button>`).join("")}</p>
+<fieldset class="pt-who2"><legend>${t.who}</legend>${t.whos.map(([v, n], i) => `<label><input type="radio" name="${id("kind")}" value="${v}" data-pt-kind${i ? "" : " checked"}><span>${n}</span></label>`).join("")}</fieldset>
+</form>
+<div class="pr-say">
+<p class="pr-one" aria-live="polite"><b data-pt-big>${ptMoney(start * PT_PER, zh)}</b><span>${t.yours}</span></p>
+<p class="gv-ctas"><a class="gv-btn" href="#${id("partner")}">${t.cta}</a><a class="gv-btn gv-ghost" data-call href="mailto:support@placetta.com?subject=Placetta%20partners">${t.call}</a></p>
+<p class="pt-gate">${t.gate} <a href="/app/partner">${t.login}</a></p>
 </div>
-<div class="pt-with"><p>${t.withL}</p><ul>${PT_WITH.map(([n, f, w, h, ht]) => `<li><img src="/logos/${f}" alt="${n}" width="${w}" height="${h}" style="height:${ht}px" decoding="async" draggable="false"></li>`).join("")}</ul></div>
-<figure class="pt-stage" role="img" aria-label="${esc(t.fig.alt)}">
-<picture><source type="image/avif" srcset="/media/customers-street.avif"><img src="/media/customers-street.jpg" alt="" width="2000" height="833" fetchpriority="high" decoding="async"></picture>
-<div class="pt-card" aria-hidden="true"><p class="pt-k">${t.fig.k}</p><p class="pt-m">${t.fig.m}</p><p class="pt-tot">${t.fig.tot}</p><ul class="pt-rows">${t.fig.rows.map(([n, d, v]) => `<li><span class="pt-n">${n}<small>${d}</small></span><b>${v}</b></li>`).join("")}</ul></div>
-<figcaption>${t.fig.cap}</figcaption>
-</figure>
+</div></section>
+<section class="pr-with"><div class="gv-w"><p>${t.withL}</p>${PT_ROW}</div></section>
+<section class="gv-sec" id="${id("earn")}"><div class="gv-w" data-pt-sums>
+<div class="gv-head"><h2>${t.eH} <span class="m">${t.eM}</span></h2></div>
+<ol class="pt-sums">${t.eRows.map(([k, v], i) => `<li><b data-pt-r="${i}">${ptMoney(start * PT_PART[i], zh)}</b><h3>${k}</h3><p${i ? ` data-pt-in="${esc(t.eIn)}" data-pt-was="${esc(v)}"` : ""}>${v}</p></li>`).join("")}<li><b data-pt-big>${ptMoney(start * PT_PER, zh)}</b><h3>${t.eSum}</h3></li></ol>
+<p class="pt-note">${t.eNote}</p>
 </div></section>
 <section class="gv-sec"><div class="gv-w">
 <div class="gv-head"><h2>${t.tH} <span class="m">${t.tM}</span></h2></div>
@@ -809,23 +824,6 @@ ${t.tracks.map(([ic, h, who, p]) => `<li><img src="/img/services/${ic}.webp" alt
 <p class="pt-why" aria-live="polite">${KINDS[l][0][2]}</p>
 ${wall({ you: t.you, to: `#${id("partner")}`, track: "wall_yours" })}
 </div></section>
-<section class="gv-sec" id="${id("earn")}"><div class="gv-w">
-<div class="gv-head"><h2>${t.eH} <span class="m">${t.eM}</span></h2></div>
-<div class="pt-calc" data-pt-calc data-per="${PT_PER}" data-zh="${zh ? 1 : 0}">
-<div class="pt-in">
-<label class="pt-lab" for="${id("stores")}">${t.eL}</label>
-<div class="pt-pre" role="group" aria-label="${esc(t.eL)}">${presets.map((n, i) => `<button type="button" class="pt-chip" data-n="${n}" aria-pressed="${i === 0}">${n.toLocaleString("en-US")}</button>`).join("")}</div>
-<p class="pt-num"><input id="${id("stores")}" type="number" min="1" max="100000" step="1" value="${presets[0]}" inputmode="numeric"><span>${t.eUnit}</span></p>
-<p class="pt-per">${t.ePer}</p>
-</div>
-<div class="pt-out">
-<p class="pt-ol">${t.eOut}</p>
-<p class="pt-big" aria-live="polite" data-pt-big>${ptMoney(presets[0] * PT_PER, zh)}</p>
-<dl class="pt-br">${t.eRows.map(([k, v], i) => `<div><dt>${k}</dt><dd><span>${v}</span><b data-pt-r="${i}">${ptMoney(presets[0] * PT_PART[i], zh)}</b></dd></div>`).join("")}</dl>
-</div>
-</div>
-<p class="pt-note">${t.eNote}</p>
-</div></section>
 <section class="gv-sec"><div class="gv-w">
 <div class="gv-head"><h2>${t.sH} <span class="m">${t.sM}</span></h2></div>
 <ol class="gv-reasons pt-steps">
@@ -834,11 +832,15 @@ ${t.steps.map(([h, p], i) => `<li><p class="pt-sn">${i + 1}</p><h3>${h}</h3><p>$
 </div></section>
 <section class="gv-sec"><div class="gv-w">
 <div class="gv-head"><h2>${t.gH} <span class="m">${t.gM}</span></h2></div>
-<ul class="pt-gets">
+<div class="pt-get-in"><ul class="pt-gets">
 ${t.gets.map(([h, p]) => `<li><h3>${tick}<span>${h}</span></h3><p>${p}</p></li>`).join("\n")}
 </ul>
+<figure class="pt-stage" role="img" aria-label="${esc(t.fig.alt)}">
+<picture><source type="image/avif" srcset="/media/customers-street.avif"><img src="/media/customers-street.jpg" alt="" width="2000" height="833" loading="lazy" decoding="async"></picture>
+<div class="pt-card" aria-hidden="true"><p class="pt-k">${t.fig.k}</p><p class="pt-m">${t.fig.m}</p><p class="pt-tot">${t.fig.tot}</p><ul class="pt-rows">${t.fig.rows.map(([n, d, v]) => `<li><span class="pt-n">${n}<small>${d}</small></span><b>${v}</b></li>`).join("")}</ul></div>
+<figcaption>${t.fig.cap}</figcaption>
+</figure></div>
 </div></section>
-<section class="gv-sec pt-join-s"><div class="gv-w"><div class="pt-join"><div class="pt-join-tx"><h2>${t.jH}</h2><p>${t.jP}</p></div><p class="pt-join-cta"><a class="pt-wbtn" href="#${id("partner")}">${t.cta}</a><a class="pt-wlink" href="/app/partner">${t.login}${chev}</a></p></div></div></section>
 <section class="gv-sec" id="${id("faq")}"><div class="gv-w gv-split">
 <div class="gv-split-h"><h2>${t.fH}</h2></div>
 <div>
@@ -850,15 +852,14 @@ ${t.gets.map(([h, p]) => `<li><h3>${tick}<span>${h}</span></h3><p>${p}</p></li>`
 <p class="gv-also pt-also"><a class="gv-link" href="/app/partner">${t.app}${chev}</a><a class="gv-link" href="/refer.html">${t.refer}${chev}</a></p></div>
 <form class="gv-form" data-pt-form novalidate ${st}>
 <div class="gv-fields">
-<label><span>${t.f.first}</span><input name="first" type="text" autocomplete="given-name" required></label>
-<label><span>${t.f.last}</span><input name="last" type="text" autocomplete="family-name" required></label>
 <label><span>${t.f.org}</span><input name="company" type="text" autocomplete="organization" required></label>
-<label><span>${t.f.role}</span><input name="role" type="text" autocomplete="organization-title" required></label>
-<label><span>${t.f.em}</span><input name="email" type="email" autocomplete="email" required></label>
 <label><span>${t.f.web}</span><input name="website" type="url" autocomplete="url" inputmode="url" placeholder="https://" required></label>
+<label><span>${t.f.em}</span><input name="email" type="email" autocomplete="email" required></label>
+<label><span>${t.f.name}</span><input name="name" type="text" autocomplete="name" required></label>
+<label><span>${t.f.role}</span><input name="role" type="text" autocomplete="organization-title" required></label>
+<label><span>${t.f.vol}</span><input name="volume" type="text" inputmode="numeric" autocomplete="off" maxlength="5" value="${start}" data-pt-vol required></label>
 </div>
 <fieldset><legend>${t.f.way}</legend><div class="gv-opts c3">${t.ways.map(([v, n], i) => `<label><input type="radio" name="way" value="${v}"${i ? "" : " checked"}><span>${n}</span></label>`).join("")}</div></fieldset>
-<fieldset><legend>${t.f.vol}</legend><div class="gv-opts c4">${["1–10", "11–50", "51–250", "250+"].map((v, i) => `<label><input type="radio" name="volume" value="${v}"${i ? "" : " checked"}><span>${v}</span></label>`).join("")}</div></fieldset>
 <label class="gv-full"><span>${t.f.mk}</span><input name="markets" type="text" maxlength="300" placeholder="${t.f.mkPh}" required></label>
 <label class="gv-full"><span>${t.f.note} <small>(${t.f.opt})</small></span><textarea name="note" rows="3" maxlength="2000"></textarea></label>
 <p class="gv-note">${t.consent}</p>
@@ -872,7 +873,7 @@ infoPage({
   file: "site/partners.html", path: "/partners.html", title: "Partner with Placetta", titleZh: "成为快哉合作伙伴", type: "WebPage",
   desc: "Introduce businesses opening in a new city or country and earn 20% of what they pay Placetta for three years. Refer, co-sell, resell, build on the Partner API, or sign where the law asks for a licensed professional. By application only.",
   en: ptBody("en"), zh: ptBody("zh"), wide: true,
-  headExtra: `\n<link rel="preload" as="image" href="/media/customers-street.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/partners.css">\n<script src="/partners.js" defer></script>\n`,
+  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/price.css">\n<link rel="stylesheet" href="/partners.css">\n<script src="/city.js" defer></script>\n<script src="/partners.js" defer></script>\n`,
 });
 /* Placetta for government: its words, its parts and why they are what they are, are scripts/seo/government.mjs. */
 const GV_OK = GOV_OK;
@@ -886,7 +887,7 @@ const faqLd = (path, qs) => ({ "@context": "https://schema.org", "@type": "FAQPa
 /* Universities, and their entrepreneurship centers (scripts/seo/universities.mjs) */
 infoPage({
   file: "site/universities.html", path: "/universities.html", title: UNI_META.title, titleZh: UNI_META.titleZh, type: "WebPage", desc: UNI_META.desc,
-  en: uniBody("en", cov), zh: uniBody("zh", cov), wide: true, image: ORIGIN + "/media/og-universities.jpg", headExtra: placeHead("campus-coffee") + `<script src="/universities.js" defer></script>\n`, extraLd: [faqLd("/universities.html", uniFaq("en", cov))],
+  en: uniBody("en", cov), zh: uniBody("zh", cov), wide: true, image: ORIGIN + "/media/og-universities.jpg", headExtra: placeHead("campus-coffee") + `<link rel="stylesheet" href="/price.css">\n<script src="/city.js" defer></script>\n<script src="/universities.js" defer></script>\n`, extraLd: [faqLd("/universities.html", uniFaq("en", cov))],
 });
 /* Nonprofits (scripts/seo/nonprofits.mjs); the states' filings are npm run site:nonprofits */
 const NP_CA = JSON.parse(readFileSync("site/data/nonprofits.json", "utf8")).states.CA;
@@ -1720,6 +1721,13 @@ function moneyPage(m, lang) {
   put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), m.zh) : lang === "zh" ? zhShell(html) : html);
 }
 for (const m of MONEY) for (const lang of ["en", "zh", "hant"]) if (!(lang === "en" && m.enExists)) moneyPage(m, lang);
+/* /pricing has a page of its own (scripts/seo/pricing.mjs, 2026-12-30): one price list for a store or a Fortune 500, the city of as many stores as they say, and the proposal */
+for (const lang of ["en", "zh", "hant"]) onePage({ paths: PRICE_PATHS, meta: PRICE_META, og: "og-pricing", ogx: "jpg", carry: true, body: l => priceBody(l, { logos: PT_ROW }),
+  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/price.css">\n<script src="/city.js" defer></script>\n<script src="/price.js" defer></script>\n`,
+  ld: ({ path, htmlLang, L, conv }) => { const offer = (name, price, unit) => ({ "@type": "Offer", name, price, priceCurrency: "USD", ...(unit ? { priceSpecification: { "@type": "UnitPriceSpecification", price, priceCurrency: "USD", unitText: unit } } : {}), seller: { "@id": ORG_ID } }); return [
+    { "@context": "https://schema.org", "@type": "Service", "@id": ORIGIN + path + "#service", name: "US licenses, permits and trademarks", serviceType: "Business licenses, permits and registrations", provider: { "@id": ORG_ID }, areaServed: "US", availableLanguage: ["English", "Chinese"], url: ORIGIN + path,
+      offers: [offer("Store plan, billed yearly", 149, "store a month"), offer("Store plan, month to month", 179, "store a month"), offer("New license, permit or registration", 149, "license"), offer("Complex license", 999, "license"), offer("Renewal outside the plan", 99, "renewal"), offer("US trademark, one class, all in", TM.class, "class"), offer("US trademark and DBA", TM.dba)] },
+    { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", inLanguage: htmlLang, mainEntity: priceFaq(L).map(([q, a]) => ({ "@type": "Question", name: conv(q), acceptedAnswer: { "@type": "Answer", text: conv(a.replace(/<[^>]+>/g, "")) } })) }]; } }, lang);
 /* ------------------------------------------------------------ what is sold on a page of its own, one page a language:
    the FDA renewal and registration (scripts/seo/fda.mjs), Delaware's report (scripts/seo/delaware.mjs). Prices and dates
    are src/services/sell.ts's, held to it by test:renewal and test:delaware */
@@ -1727,12 +1735,14 @@ const FDA_HEAD = `\n<link rel="stylesheet" href="/government.css">\n<link rel="s
 const DE_HEAD = `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/fda-renewal.css">\n<link rel="stylesheet" href="/delaware.css">\n<script src="/delaware.js" defer></script>\n`;
 /** A page of its own in one language: the info pages' shell, its own body, and the other two languages a press away.
  *  carry: the language button takes the address's own part along (a plan is in its address). */
-function onePage({ paths, meta, body, headExtra, og, ogx = "png", ld, carry, early = "" }, lang) {
+function onePage({ paths, meta, body, headExtra, og, ogx = "png", ld, carry, early = "", bare = false }, lang) {
   const path = paths[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x).replace(/href="\/zh\//g, 'href="/zh-hant/') : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang];
   const title = conv(meta.title[L]), desc = conv(meta.desc[L]), go = carry ? "to[k]+location.search+location.hash" : "to[k]";
   let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
     + `<main class="gvm">\n<article lang="${htmlLang}" class="gv">\n${conv(body(L, lang))}\n</article>\n` + shellFoot;
+  // a page of its own (/ask): the shared head, and no menu, no footer and none of their files
+  if (bare) html = html.slice(0, html.indexOf("<body>")).replace(/\n<link rel="stylesheet" href="\/?(?:legal|nav)\.css[^>]*>/g, "").replace(/\n<script src="\/?nav\.js[^>]*><\/script>/g, "") + `<body class="${bare}">\n${(lang === "hant" ? toHant : x => x)(body(L, lang)).replace(/(lang="zh-Hans"[^>]*>)簡/, "$1简")}\n</body>\n</html>\n`;
   html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
     .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")${early && ";" + early}}catch(e){}</script>\n</head>`)
     .replace("</body>", `<script>(function(){var to=${JSON.stringify(paths)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=${go}}},true)})})()</script>\n</body>`)
@@ -1758,6 +1768,11 @@ const PLAN_INDEX = JSON.parse(readFileSync("site/guides/plan/index.json", "utf8"
 for (const lang of ["en", "zh", "hant"]) onePage({ paths: PLAN_PATHS, meta: PLAN_META, og: "og-plan", ogx: "jpg", carry: true, early: PLAN_EARLY, headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/plan.css">\n<link rel="preload" as="fetch" href="/guides/plan/index${lang === "hant" ? ".hant" : ""}.json" crossorigin="anonymous">\n<script src="/plan.js" defer></script>\n`,
   body: (l, of) => planBody(l, { leads: LEADS, kinds: PLAN_INDEX.kinds, cities: PLAN_INDEX.cities, papers: PAPERS, hant: of === "hant" }),
   ld: ({ path, htmlLang }) => [{ "@context": "https://schema.org", "@type": "WebApplication", "@id": ORIGIN + path + "#app", name: "Placetta plan", applicationCategory: "BusinessApplication", operatingSystem: "Any", inLanguage: htmlLang, isAccessibleForFree: true, url: ORIGIN + path, offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, provider: { "@id": ORG_ID } }] }, lang);
+/* ------------------------------------------------------------ any line, for a company or for yourself (scripts/seo/ask-page.mjs, src/site/ask.ts) */
+{ const at = "site/guides/plan/forms/", fill = [...readdirSync(at).map(f => f.replace(/\.json$/, "")).filter(f => f !== "index" && f !== "sites"), ...Object.keys(JSON.parse(readFileSync(at + "sites.json", "utf8")))].sort(), permissions = readFileSync("site/data/ask/earth.bin").readUInt32LE(0) / 4, mark = shellHead.match(/<span class="wm">[\s\S]*?<\/span>/)[0];
+  for (const lang of ["en", "zh", "hant"]) onePage({ paths: ASK_PATHS, meta: ASK_META, og: "og-ask", ogx: "jpg", bare: "ak-b", headExtra: `\n<style>${readFileSync("scripts/seo/ask.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n+/g, "\n").trim()}</style>\n<meta name="theme-color" content="#04060b">\n<meta name="placetta-copy" content="none">\n<script src="/ask.js" defer></script>\n`,
+    body: l => askBody(l, { leads: LEADS, fill, permissions, mark, lang, legal: ["privacy", "terms", "trust"].map(k => [`/${k}.html`, LEGAL_UI[l]?.[k] ?? { privacy: "Privacy Policy", terms: "Terms of Service", trust: "Trust and security" }[k]]) }),
+    ld: ({ path, htmlLang }) => [{ "@context": "https://schema.org", "@type": "WebApplication", "@id": ORIGIN + path + "#app", name: "Placetta", applicationCategory: "BusinessApplication", operatingSystem: "Any", inLanguage: htmlLang, isAccessibleForFree: true, url: ORIGIN + path, offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, provider: { "@id": ORG_ID } }] }, lang); }
 { const p = paperFiles(); put("site/paper.js", p.js); put("site/paper.css", p.css); }
 /* one buyer's page after paying, never for search */
 const thanksPage = o => { infoPage({ type: "WebPage", wide: true, ...o }); put(o.file, out.get(o.file).replace('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">', '<meta name="robots" content="noindex">')); };
@@ -1862,9 +1877,25 @@ for (const lang of ["en", "zh", "hant"]) {
     put(`site${at}.html`, block(html.replace(/<title>[^<]*<\/title>/, `<title>${esc(G.title)}</title>`).replace('id="someday" data-sd-page', `id="someday" data-sd-page data-at="${id}"`), "head", card, "</title>"));
   }
 }
-const MONEY_PATHS = MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant]);
+/* ------------------------------------------------------------ two pages for readers the home page isn't written for (scripts/seo/reader-pages.mjs, site/readers.js) */
+for (const [id, P] of Object.entries(READERS)) for (const lang of ["en", "zh", "hant"]) {
+  const path = P.paths[lang], L = lang === "en" ? "en" : "zh", conv = x => lang === "hant" ? toHant(x) : x, htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang], title = conv(P.title[L]), desc = conv(P.desc[L]), said = conv(P.said[L]);
+  let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
+    + `<main class="gvm">\n<article lang="${htmlLang}" class="gv">\n${readerBody(id, lang, conv)}\n</article>\n` + shellFoot;
+  html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
+    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${L}")}catch(e){}</script>\n</head>`)
+    .replace("</body>", `<script>(function(){var to=${JSON.stringify(P.paths)};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.preventDefault();e.stopImmediatePropagation();location.href=to[k]}},true)})})()</script>\n</body>`)
+    .replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
+  const d = dated(path, html);
+  // the empty shop's words on the picture a chat shows are the same in both Chinese scripts, and so is the picture
+  html = block(html, "head", head({ path, title, desc, zh: L === "zh", locale: L === "zh" ? "zh_CN" : "en_US", image: ORIGIN + `/media/og-${id === "stuck" ? "stuck" : "empty-shop"}${lang === "en" ? "" : id === "stuck" ? "-" + lang : "-zh"}.jpg`, said, extra: SERIF_PRELOAD + "\n" + moneyAlts(P.paths) + `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/readers.css">\n<script src="/readers.js" defer></script>\n`, ld: [
+    { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang }, crumbsLd([[L === "zh" ? conv("快哉") : "Placetta", lang === "en" ? "/" : lang === "zh" ? "/zh" : "/zh-hant"], [said.replace(/[.。]$/, ""), path]])] }), "</title>");
+  put(`site${path}.html`, lang === "hant" ? pinHant(zhShell(html, toHant), P.paths.zh) : lang === "zh" ? zhShell(html) : html);
+}
+const MONEY_PATHS = [...Object.values(PRICE_PATHS), ...MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant])];
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(ONTO_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), ...Object.values(SOMEDAY_PATHS), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...Object.values(ASK_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(ONTO_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), ...Object.values(SOMEDAY_PATHS), ...Object.values(READERS).flatMap(P => Object.values(P.paths)), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
@@ -1907,6 +1938,8 @@ ${DESCRIPTION_ZH}快哉为每个门店地址梳理所需的全部执照、许可
 - [What staff should do when an inspector walks in](${ORIGIN}/door): the steps for a health, fire, building, labor, safety or alcohol inspector, immigration agents, the police, court papers or an emergency, each with the agency's own page, and a printable sign for the register that opens them on any phone in English, Spanish or Chinese
 - [Somebody opened your shop](${ORIGIN}/someday): the shop everybody says they'll quit their job and open, in 44 places' own words: a friend's name goes on its sign, Odelia fills in the papers such a shop needs there, and it opens. In Los Angeles the papers are the agencies' own eight forms, filled in by the program that fills a customer's.
 - [You're the inspector](${ORIGIN}/inspect): a free game, one restaurant kitchen a day with seven things wrong in it, found in a minute; every one breaks a real rule (FDA Food Code 2022, OSHA, Regulation (EC) 852/2004 in the EU and the UK), named with its page. In each of 44 places the restaurant is named after what people there say when something isn't quite right
+- [Everything's ready except the paper](${ORIGIN}/stuck): for an owner who is waiting on permits to open: what opening one coffee shop in Los Angeles asks of one person (13 filings, one phone number asked for 15 times, counted on the agencies' own forms), and the way Placetta does it, which it calls the Yesfall: each question is answered once, every form is filled in from that, and one approval sends the next one in
+- [You know the one](${ORIGIN}/empty-shop): for somebody who keeps slowing down in front of an empty shop and has told nobody: how many filings a coffee shop in San Francisco takes (15, from 11 agencies)
 - [Measured results](${ORIGIN}/stats.html): what Placetta's filings take, published once 20 real filings are behind a number
 - [License guides, city by city](${ORIGIN}/guides/): every city, business and official form
 - [License renewal deadlines](${ORIGIN}/guides/renewal-deadlines): the US licenses, registrations and yearly reports that fall due on a fixed day, by month, each with its agency's rule (as a calendar file: ${ORIGIN}/guides/renewal-deadlines.ics)
@@ -1925,7 +1958,7 @@ Each page gives the countries that let a visitor in on that visa instead of aski
 ${HELD_PAGES.map(v => `- [Countries you can visit with a ${HELD.v[v][0]}](${ORIGIN}${heldPath(v)})`).join("\n")}
 
 ## For agents
-Every page of the website and the Help Center has a Markdown copy beside it, the page's name with .md (a folder's page: index.md): [${ORIGIN}/index.md](${ORIGIN}/index.md), [a help article](${ORIGIN}/help/essentials/sign-in/index.md). The city guides and answers have none (the host takes 20,000 files); their full text is in [llms-full.txt](${ORIGIN}/llms-full.txt) and their data in [guides/data.json](${ORIGIN}/guides/data.json).
+Every page of the website and the Help Center has a Markdown copy beside it, the page's name with .md (a folder's page: index.md): [${ORIGIN}/index.md](${ORIGIN}/index.md), [a help article](${ORIGIN}/help/essentials/sign-in/index.md). A page in Traditional Chinese (/zh-hant/) shares the copy of its Simplified twin (/zh/). The city guides and answers have none (the host takes 20,000 files); their full text is in [llms-full.txt](${ORIGIN}/llms-full.txt) and their data in [guides/data.json](${ORIGIN}/guides/data.json).
 - [Setup guide for agents](${ORIGIN}/SKILL.md): connect Placetta's MCP server (${ORIGIN}/mcp) to Claude, ChatGPT, Claude Code, Codex, Cursor or any MCP client, then map, price and start a business's licenses; the landing page's "Start with your agent" hands a person this guide
 - [The free plan, ready to open](${ORIGIN}/plan): every filing to open one of ${PLAN_INDEX.kinds.length} kinds of business in one of ${PLAN_INDEX.cities.length} cities, in order, each with its agency, fee and official page; no email or account. Link a person straight to theirs: ${ORIGIN}/plan?kind=milk-tea-shop&city=san-jose (Chinese: /zh/plan, /zh-hant/plan). The names of both are in [guides/plan/index.json](${ORIGIN}/guides/plan/index.json), and each city's filings in guides/plan/<city>.json
 - [What agents may read and use](${ORIGIN}/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
@@ -1938,6 +1971,7 @@ Every page of the website and the Help Center has a Markdown copy beside it, the
 ## Pricing
 ${TIERS.map(x => `- ${x.l[0]}: ${x.v[0]}${x.u[0]}. ${x.ps[0]}. ${x.n[0]}`.replace(/\.\./g, ".")).join("\n")}
 - ${strip(FAQ[0][1][0]).replace(/ See pricing$/, "")}
+- Chains and large companies ([pricing](${ORIGIN}/pricing)): the same price a location, from 1 to 5,000, with no volume discount. From 10 locations every new license is included. From 100, also a named person, a report every week, invoices on a purchase order with 30 days to pay, and the customer's contract or Placetta's. ${PACKS.map(p => `${p.id[0].toUpperCase() + p.id.slice(1)}: ${p.n.toLocaleString("en-US")} locations, $${packUsd(p).toLocaleString("en-US")} a ${p.month ? "month, month to month" : "year"}`).join(". ")}.
 
 ## Guides by kind of business
 ${data.hubs.business.map(x => `- [${x.name}](${x.url})`).join("\n")}

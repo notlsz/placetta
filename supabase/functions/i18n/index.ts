@@ -124,13 +124,15 @@ Deno.serve(async (req) => {
     const lang = String(body.lang ?? "");
     if (!UI_LANGS[lang]) return json(400, { error: { code: "lang", message: "Not a language Placetta translates into." } });
     const keys = [...new Set((Array.isArray(body.keys) ? body.keys : []).filter((k): k is string => typeof k === "string" && SOURCE.has(k)))].slice(0, MAX_KEYS);
-    if (!keys.length) return json(200, { lang, t: {} });
+    // to the fill (proof) it also says which of the keys it has never heard of: the pages can be newer than this function by a push (docs/LESSONS.md, 2026-12-31)
+    const unknown = body.proof === true && Array.isArray(body.keys) ? [...new Set(body.keys)].slice(0, MAX_KEYS).filter(k => typeof k === "string" && /^[0-9a-f]{12}$/.test(k) && !SOURCE.has(k)) : [], strange = unknown.length ? { unknown } : {};
+    if (!keys.length) return json(200, { lang, t: {}, ...strange });
     const proof = body.proof === true, more = proof && body.again === true, { t: have, old, last } = await kept(lang, keys), again = new Set(more ? keys.filter(k => !last.includes(k)) : proof ? old : []);
     const place = (k: string) => ORDER.get(k) ?? ORDER.size, missing = keys.filter(k => !have[k] || again.has(k)).sort((a, b) => place(a) - place(b)).map(k => [k, SOURCE.get(k)!] as [string, string]);
     const made: Record<string, string> = {};
     // batches side by side, so a screen's words come back in one model call's time
     await Promise.all((more ? apart(missing) : batchesOf(lang, missing)).map(b => translate(lang, b, proof, more).then(t => Object.assign(made, t))));
-    return json(200, { lang, t: { ...have, ...made }, ...(proof ? { left: missing.map(([k]) => k).filter(k => !made[k]) } : {}) });
+    return json(200, { lang, t: { ...have, ...made }, ...(proof ? { left: missing.map(([k]) => k).filter(k => !made[k]), ...strange } : {}) });
   } catch (e) {
     console.error("i18n", String(e));
     return json(500, { error: { code: "server", message: "Translations aren't available right now." } });

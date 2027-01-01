@@ -3,8 +3,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { filesOf, plan, touched } from "./filer-deploy.mjs";
 
 const REPO = "notlsz/placetta", A = "a".repeat(40), B = "b".repeat(40), C = "c".repeat(40), short = (s) => s.slice(0, 9);
@@ -14,7 +16,7 @@ const WORKER = "worker/filer/src/agent.ts", OUT = [];
 
 /** One run of the script. passed: CI's successful runs, newest first. diffs: "from...to" (nine letters each) -> what GitHub
  *  says changed. at: what the worker says, then what it says once Render has deployed. */
-async function run({ passed, diffs = {}, at, after = at, key = "https://hook.test/deploy/srv-1?key=s3cret", render = 200 }) {
+async function run({ passed, diffs = {}, at, after = at, key = "https://hook.test/deploy/srv-1?key=s3cret", render = 200, cwd }) {
   const calls = [], seen = { deployed: false };
   const server = createServer((q, s) => {
     const u = new URL(q.url, "http://x"), json = (code, x) => { s.writeHead(code, { "content-type": "application/json" }); s.end(JSON.stringify(x)); };
@@ -27,7 +29,7 @@ async function run({ passed, diffs = {}, at, after = at, key = "https://hook.tes
   });
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   const base = `http://127.0.0.1:${server.address().port}`;
-  const p = spawn(process.execPath, [new URL("./filer-deploy.mjs", import.meta.url).pathname], {
+  const p = spawn(process.execPath, [new URL("./filer-deploy.mjs", import.meta.url).pathname], { cwd,
     env: { PATH: process.env.PATH, GITHUB_REPOSITORY: REPO, GITHUB_API_URL: base, FILER_URL: base, FILER_BEAT_MS: "5", HOOK: key && key.replace("https://hook.test", base), GH_TOKEN: "t" } });
   let out = ""; p.stdout.on("data", (d) => out += d); p.stderr.on("data", (d) => out += d);
   const code = await new Promise((ok) => p.on("close", ok));
@@ -96,4 +98,17 @@ test("the list of the worker's files is render.yaml's, and a file moved away cou
   assert.deepEqual(touched({ files: [{ filename: "src/x.ts", previous_filename: "src/banking.ts" }] }, globs), ["src/banking.ts"]);
   assert.equal(touched(null, globs), null);
   assert.equal(plan({ want: "b", live: "a", lacks: null, own: null, hook: false }).code, 1, "not known is said, never passed over");
+});
+
+test("2026-12-30: a push of more files than GitHub lists is read whole, from git", async () => {
+  // two versions in a repository made here: 320 pages of the site, and in the second try one file of the worker's after them
+  for (const [more, code, says] of [[[], 0, /changes nothing the filing worker is built from/], [[WORKER], 1, /was not deployed/]]) {
+    const dir = mkdtempSync(join(tmpdir(), "filer-")), far = join(dir, "far"), here = join(dir, "here"), git = (cwd, ...x) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...x], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    try {
+      mkdirSync(far); git(far, "init", "-q", "-b", "main"); git(far, "config", "uploadpack.allowAnySHA1InWant", "true"); writeFileSync(join(far, "a"), "a"); git(far, "add", "."); git(far, "commit", "-qm", "one"); const one = git(far, "rev-parse", "HEAD"), names = [...Array.from({ length: 320 }, (_, i) => `site/p${i}.html`), ...more];
+      for (const n of names) { mkdirSync(dirname(join(far, n)), { recursive: true }); writeFileSync(join(far, n), n); } git(far, "add", "."); git(far, "commit", "-qm", "two"); const two = git(far, "rev-parse", "HEAD"); git(dir, "clone", "-q", "--depth=1", `file://${far}`, "here");
+      const r = await run({ cwd: here, key: "", passed: [ran(two), ran(one)], at: { version: "2026-11-05" }, diffs: { [`${short(one)}...${short(two)}`]: changed(...names.slice(0, 300)) } });
+      assert.equal(r.code, code, r.out); assert.match(r.out, says); assert.equal(r.calls.length, 0);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
 });

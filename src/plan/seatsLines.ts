@@ -42,18 +42,26 @@ export type SeatsLine = { application: string; name: Bi; line: string };
  *  emptied. `only`: just these applications (one prepare_application made). The same workspace when nothing moves. */
 export function seatsCarry(w: Workspace, storeId: string, old?: number, only?: Set<string>): { ws: Workspace; lines: SeatsLine[] } {
   const s = (w.stores ?? []).find(x => x.id === storeId);
-  if (!s) return { ws: w, lines: [] };
-  const n = seatsOnFile(w, s), v = n ? String(n) : "", was = old ? String(old) : "";
+  return s ? countCarry(w, s, seatsOnFile(w, s), old, seatsLine, only) : { ws: w, lines: [] };
+}
+
+/** A store's own count (its seats, its square footage: src/plan/areaLines.ts) on the open lines `asks` picks of its own
+ *  applications: an empty line, or one holding `old` as Placetta wrote it ("1,200" and "1200" alike), takes `n`; with no
+ *  `n`, the lines that held `old` are emptied. An estimate nobody confirmed yet takes `n` too. A line someone typed, and
+ *  anything filed or waiting for approval, never move. */
+export function countCarry(w: Workspace, s: Store, n: number | undefined, old: number | undefined, asks: (f: Field) => boolean, only?: Set<string>): { ws: Workspace; lines: SeatsLine[] } {
+  const v = n ? String(n) : "", was = old ? String(old) : "";
   const mine = storeApps(w, s), lines: SeatsLine[] = [];
   const apps = w.apps.map(a => {
     if (!mine.has(a.id) || (only && !only.has(a.id)) || !OPEN.has(a.status) || a.yours) return a;
     let changed = false;
     const fields = a.fields.map(f => {
-      if (!seatsLine(f)) return f;
+      if (!asks(f)) return f;
       const cur = f.value.trim().replace(/,/g, "");
       const held = !!was && cur === was && OURS.has(f.from?.en ?? "");
-      const empty = !cur && !!v;
-      if ((!held && !empty) || cur === v) return f;
+      // Odelia's own estimate, not yet confirmed (square footage from the seats, src/live.ts), gives way to a count on file
+      const empty = (!cur || !!f.confirm) && !!v;
+      if ((!held && !empty) || (cur === v && !f.confirm)) return f;
       changed = true;
       lines.push({ application: a.id, name: a.name, line: f.label.en.replace(/^line [\w.-]+:\s*/i, "") });
       const { quote: _q, from: _f, confirm: _c, ...bare } = f;

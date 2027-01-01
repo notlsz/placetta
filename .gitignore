@@ -44,6 +44,8 @@ site/flag.js
 site/desk.js
 site/desk-pdf.js
 site/any.js
+site/ask.js
+site/ask-engine.js
 dist-single/
 leads/
 .claude/worktrees/
