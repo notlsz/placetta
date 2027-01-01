@@ -155,7 +155,7 @@ const speed = () => { const w = wall(); let i = road.length - 1; while (i && roa
 
 /* ---- what it sounds like: the page's own track (src/site/ask-sound.ts), up a step as the story goes, and each thing's own note */
 const BEAT = .296296, STRONG = BEAT * 3, snap = (min: number, step = BEAT) => Math.max(step, Math.ceil(min / step) * step), level = (_: number) => undefined;
-const tune = new Sound("data/play.mp3"); let started: Promise<void> | null = null, quiet = false;
+/** Off until the violin is in, as on /ask (scripts/play-sound/README.md). */ const MUSIC: boolean = false; const tune = new Sound("data/play.mp3"); let started: Promise<void> | null = null, quiet = false;
 const tap = (id: string, at = 0, v = 1, pan = 0, rate = 1) => { if (!FILM && !quiet) tune.play(id, at, v, pan, rate); }, note = (i: number, at: number, v: number, pan = 0) => tap(`n${Math.max(0, Math.min(11, i))}`, at, v, pan);
 /** Later in a scene, if it's still that scene. */
 const soon = (a: Act, t: number, f: () => void) => { later.push([t, () => { if (act === a) f(); }]); };
@@ -404,14 +404,14 @@ function hands(): void {
   addEventListener("pointermove", (e) => { pointer = [(e.clientX / VW - .5) * 2, (e.clientY / VH - .5) * 2]; if (act === "world") { if (drag) { dragV = -((e.clientX - drag) / VW) * 70; drag = e.clientX; spin += dragV; dragV *= .5; return; } if (matchMedia("(hover:hover)").matches && !(e.target as HTMLElement).closest("#card,button")) { const i = near(e.clientX, e.clientY); st.style.cursor = i >= 0 ? "pointer" : "grab"; } } else st.style.cursor = ""; });
   let downX = 0, downY = 0; addEventListener("pointerdown", (e) => { wake(); downX = e.clientX; downY = e.clientY; if (act === "world" && !(e.target as HTMLElement).closest("#card,button")) drag = e.clientX; }); addEventListener("pointerup", (e) => { const moved = Math.hypot(e.clientX - downX, e.clientY - downY) > 8; drag = 0; const x = e.target as HTMLElement; if (moved || x.closest("a,button,input,label,ul,form")) return; if (act === "world") { const i = near(e.clientX, e.clientY); if (i >= 0) { void (i < 50604 ? slice(i) : Promise.resolve()).catch(() => undefined).then(() => { if (act === "world") picked = { i, at: clock() }; }); tap("coin1"); } else if (picked) picked = null; else next(); return; } if (act !== "yes" && act !== "ask") next(); });
   $("span", EL.lis).textContent = W.lis; EL.lis.addEventListener("click", () => { void navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then((x) => { stream = x; readyRoom(); if (act === "city") go("hear"); }).catch(() => { deaf = true; }); }); const m = EL.mic; m.addEventListener("pointerdown", (e) => { e.preventDefault(); holdT = clock(); }); EL.y3.addEventListener("click", () => void listen(true)); EL.q3.addEventListener("click", () => { if (!stream) void navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then((x) => { stream = x; }).catch(() => { deaf = true; }); }); for (const k of ["pointerup", "pointerleave", "pointercancel"]) m.addEventListener(k, () => { holdT = -1; });
-  EL.help.innerHTML = W.keys.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(""); addEventListener("offline", () => toast(W.off)); addEventListener("resize", fit); EL.snd.addEventListener("click", mute);
+  EL.snd.hidden = !MUSIC; if (!MUSIC) EL.snd.style.display = "none"; EL.help.innerHTML = W.keys.filter(([k]) => MUSIC || k !== "M").map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(""); addEventListener("offline", () => toast(W.off)); addEventListener("resize", fit); EL.snd.addEventListener("click", mute);
 }
 let toastT = 0; function toast(x: string): void { EL.toast.textContent = x; EL.toast.classList.add("on"); clearTimeout(toastT); toastT = window.setTimeout(() => EL.toast.classList.remove("on"), 5200); }
 const full = () => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.().catch(() => undefined); };
-function mute(): void { if (!started) { wake(); return; } quiet = !quiet; if (quiet) tune.stop(); else void tune.start(); sndIcon(); }
+function mute(): void { if (!MUSIC) return; if (!started) { wake(); return; } quiet = !quiet; if (quiet) tune.stop(); else void tune.start(); sndIcon(); }
 const sndIcon = () => { const on = !!started && !quiet; EL.snd.innerHTML = `<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8v4h2.6l3.6 3V5L6.100 8z"/>${on ? '<path d="M12.600 7.600a3.400 3.400 0 0 1 0 4.800M14.700 5.500a6.400 6.400 0 0 1 0 9"/>' : '<path d="m13 8 4 4m0-4-4 4"/>'}</svg>`; EL.snd.setAttribute("aria-label", W.sound); };
 /** A browser lets a page make a sound once somebody has touched it. */
-function wake(): void { if (FILM || started) return; started = tune.start().catch(() => { quiet = true; /* silent, then */ }).then(sndIcon); sndIcon(); }
+function wake(): void { if (!MUSIC || FILM || started) return; started = tune.start().catch(() => { quiet = true; /* silent, then */ }).then(sndIcon); sndIcon(); }
 
 /* ---- what they take with them */
 /** After the end, the next one: the question again, and nothing kept of the last. */
@@ -421,10 +421,10 @@ let saving = false; async function save(): Promise<void> { const s = S; if (savi
 
 /* ---- the start */
 async function start(): Promise<void> {
-  if (!FILM) (window as any).__ask = { "data/play.mp3": files.bytes("data/play.mp3") };
+  if (MUSIC && !FILM) (window as any).__ask = { "data/play.mp3": files.bytes("data/play.mp3") };
   fit(); inK.value = LINE.kind; inC.value = LINE.city; inN.placeholder = W.yours; if (AUTO) { inK.value = inC.value = ""; } wait.textContent = TOUCH ? W.hintt : W.hint; $(".go").textContent = W.go; st.classList.toggle("touch", TOUCH); EL.d1.textContent = W.dark[0]; EL.d2.textContent = W.dark[1]; EL.d3.textContent = W.dark[2]; EL.d4.textContent = W.every; EL.mark.innerHTML = MARK; for (const e of [inK, inC, inN]) grow(e); article(); sndIcon();
   const h = decodeURIComponent(location.hash.slice(1)).split("--"); if (h[2]) h[2] = h[2].replace(/-/g, " "); let given = false;
-  EL.q1.textContent = W.gate; EL.by.textContent = W.music; EL.q2.textContent = tall || matchMedia("(pointer:coarse)").matches ? W.begint : W.begin;
+  EL.q1.textContent = W.gate; EL.by.textContent = MUSIC ? W.music : ""; if (!MUSIC) EL.by.style.display = "none"; { const touch = tall || matchMedia("(pointer:coarse)").matches; EL.q2.textContent = MUSIC ? (touch ? W.begint : W.begin) : touch ? W.quiett : W.quiet; }
   await (document as any).fonts?.load?.("500 100px Newsreader").catch(() => undefined);
   if (!FILM) { hands(); go(AUTO ? "dark" : "gate", clock()); let last = performance.now(); const loop = () => { const n = performance.now(), d = n - last; steady.tick(d / 1000); last = n; stage.k = steady.k; frame(clock(), Math.floor(n / 33)); if (tidy(Math.max(5, Math.min(40, d * .3)))) steady.rest(8); requestAnimationFrame(loop); }; /* a slow machine has fewer pictures to do it between, so it does more between two */ requestAnimationFrame(loop); }
   const dir = Q.get("room") ?? "room", meta = await files.json<RoomMeta>(`${dir}/room.json`), count = <X,>(p: Promise<X>) => p.then((x) => { if (!open_ || Object.values(open_)[0][1] < 0) got += 1 / (meta.pics.length + 3); return x; }), [pics, [c0, c1, z]] = await Promise.all([Promise.all(meta.pics.map((p) => count(files.img(`${dir}/${p}`)))), Promise.all(["c0.webp", "c1.webp", "z.webp"].map((p) => count(files.img(`${dir}/${p}`))))]); await stage.roomIn(meta, pics, c0, c1, z); steady.rest(30);

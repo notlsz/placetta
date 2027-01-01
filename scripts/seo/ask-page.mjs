@@ -12,6 +12,8 @@ export const ASK_META = {
     zh: "输入您想做的事，公司的、个人的都可以：在伦敦开办公室，在拉斯维加斯结婚，发射火箭。边输入边看到需要的每一项许可，附机构官网原文。免费，无需注册。" },
 };
 /** permissions: how many the library holds today, the same number the lights are. */
+/** Off until the violin is in (scripts/play-sound/README.md): no sound button, no credit for music that isn't played, and no file. */
+export const MUSIC = false;
 export const ASK_WORDS = {
   en: {
     q: "What do you want to do?", ph: "Open an office in London", every: "Every light is a permission. {n} so far. Press one.",
@@ -47,7 +49,7 @@ const attr = s => JSON.stringify(s).replace(/&/g, "&amp;").replace(/'/g, "&#39;"
 /** The whole body. mark: the wordmark's two drawings, as every page has them; fill: ids of the forms people can fill on the site. */
 export function askBody(l, { leads, fill, permissions, mark, lang, legal }) {
   const w = ASK_WORDS[l], n = permissions.toLocaleString("en-US"), to = [["en", "EN", "en"], ["zh", "简", "zh-Hans"], ["hant", "繁", "zh-Hant"]];
-  return `<header class="ak-top"><a class="ak-wm" href="${{ en: "/", zh: "/zh", hant: "/zh-hant" }[lang]}" aria-label="Placetta">${mark}</a><div class="ak-side"><p class="ak-score" data-score hidden><i></i><b></b></p><button type="button" class="ak-snd" data-snd aria-pressed="false" aria-label="${w.snd}" title="${w.snd}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s" d="M4 9.6v4.8h3.4l4.6 4V5.6l-4.6 4z"/><path class="on" d="M15.2 9.3a3.9 3.9 0 0 1 0 5.4M17.9 6.7a7.6 7.6 0 0 1 0 10.6"/><path class="off" d="m15.6 9.9 4.2 4.2m0-4.2-4.2 4.2"/></svg></button><nav aria-label="${l === "zh" ? "语言" : "Language"}" data-no-hant translate="no">${to.map(([k, t, h]) => `<a href="${ASK_PATHS[k]}" lang="${h}" hreflang="${h}"${k === lang ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav></div></header>
+  return `<header class="ak-top"><a class="ak-wm" href="${{ en: "/", zh: "/zh", hant: "/zh-hant" }[lang]}" aria-label="Placetta">${mark}</a><div class="ak-side"><p class="ak-score" data-score hidden><i></i><b></b></p>${MUSIC ? `<button type="button" class="ak-snd" data-snd aria-pressed="false" aria-label="${w.snd}" title="${w.snd}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s" d="M4 9.6v4.8h3.4l4.6 4V5.6l-4.6 4z"/><path class="on" d="M15.2 9.3a3.9 3.9 0 0 1 0 5.4M17.9 6.7a7.6 7.6 0 0 1 0 10.6"/><path class="off" d="m15.6 9.9 4.2 4.2m0-4.2-4.2 4.2"/></svg></button>` : ""}<nav aria-label="${l === "zh" ? "语言" : "Language"}" data-no-hant translate="no">${to.map(([k, t, h]) => `<a href="${ASK_PATHS[k]}" lang="${h}" hreflang="${h}"${k === lang ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav></div></header>
 <main class="ak" data-ask data-engine="/ask-engine.js" data-sound="/media/ask/play.mp3" data-ear="/ask-ear.js /media/ask/ear.onnx /media/ask/ear.wasm" data-w='${attr(ASK_WORDS)}' data-leads='${attr(leads)}' data-fill="${fill.join(" ")}">
 <div class="ak-sky" aria-hidden="true"><canvas data-sky></canvas></div>
 <div class="ak-in">
@@ -64,5 +66,5 @@ export function askBody(l, { leads, fill, permissions, mark, lang, legal }) {
 <p class="ak-every">${w.every.replace("{n}", n)}</p>
 <div class="ak-tools"><button type="button" class="ak-next ak-hear" data-listen aria-label="${w.listen}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.2a5.6 5.6 0 0 1 11.2 0c0 4-3.6 4.5-3.9 8a3 3 0 0 1-5.7 1.1M9.4 9.4a2.7 2.7 0 0 1 5.4 0c0 1.7-1.9 1.8-1.9 3.6"/></svg><span>${w.listen}</span></button><button type="button" class="ak-next" data-next>${w.next}</button></div>
 </main>
-<footer class="ak-foot">${legal.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}<a href="https://www.scottbuckley.com.au/library/vanguard/" target="_blank" rel="noopener">${w.music}</a><span data-locale-picker></span></footer>`;
+<footer class="ak-foot">${legal.map(([h, t]) => `<a href="${h}">${t}</a>`).join("")}${MUSIC ? `<a href="https://www.scottbuckley.com.au/library/vanguard/" target="_blank" rel="noopener">${w.music}</a>` : ""}<span data-locale-picker></span></footer>`;
 }

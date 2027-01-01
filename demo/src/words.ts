@@ -1,6 +1,6 @@
 export const EN = {
   dark: ["This shop is built.", "The rent is paid.", "It isn’t allowed to open."], every: "Every light in this room is a permission.",
-  gate: "Before a shop can open, the law has to say yes.", begin: "Turn the sound on, then press Space.", begint: "Turn the sound on, then tap.", music: "Music: Vanguard by Scott Buckley, CC BY 4.0", mic: "Turn on the microphone", miced: "The microphone is on",
+  gate: "Before a shop can open, the law has to say yes.", begin: "Turn the sound on, then press Space.", begint: "Turn the sound on, then tap.", quiet: "Press Space to begin.", quiett: "Tap to begin.", music: "Music: Vanguard by Scott Buckley, CC BY 4.0", mic: "Turn on the microphone", miced: "The microphone is on",
   open: "Open", a: "a", an: "an", in: "in", called: "called", hint: "Type yours. Press Enter.", yours: "your name", nokind: "Try a coffee shop, a nail salon or a warehouse.", nocity: "Try Los Angeles, Chicago, London or Tokyo.",
   found: "{n} permissions.", part: "On file so far. The rest of {c}’s list is still being checked.", go: "Open it", hintt: "Type yours.",
   asks: "They ask for your name {n} times.", once: "You typed it once.", real: "The agencies’ own forms and questions. The shop, the person and the address are examples.",

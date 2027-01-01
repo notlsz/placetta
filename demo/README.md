@@ -13,7 +13,7 @@ kept or sent. In the file somebody carries with them the site isn't there, so th
 
 It is one clock (`src/main.ts`) with twelve scenes. The film is the same page told what time it is, a frame at a time.
 
-It keeps time with its music: the track is /ask's own (`src/site/ask-sound.ts`, `scripts/play-sound/`: "Vanguard" by Scott Buckley, CC BY 4.0, credited on the first screen),
+The music is off until the violin is in (`scripts/play-sound/README.md`); the pace is the same without it. Until then it was this: it kept time with its music, the track /ask's own (`src/site/ask-sound.ts`, `scripts/play-sound/`: "Vanguard" by Scott Buckley, CC BY 4.0, credited on the first screen),
 up a step as the story goes. `steer` says which second of a scene is which second of ours, so whatever lands, lands on a
 beat: the lines, a light a sixteenth as they're found, and after the yes, when the music stops and starts over, one light on
 every beat. Without sound the pace is the same. It ends on white, with the logo and nothing else.
