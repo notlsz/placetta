@@ -418,7 +418,7 @@
   if (!hero || !box || !hero.classList.contains("sg")) return;
   // never deeper than the room above the box: the words over it stay in the clear
   const room = () => { const b = box.getBoundingClientRect(), a = [...document.querySelectorAll("#top .sg-p,#top .sg-q,#top h1 em")].map(x => x.getBoundingClientRect()).filter(r => r.width && r.bottom <= b.top + 1 && r.right > b.left).map(r => r.bottom); return a.length ? b.top - Math.max(...a) : 20; };
-  const snow = start({ over: hero, behind: hero.querySelector(".sg-w"), stage: card || box, wrap: card && card.closest(".sp-stage"), get photo() { return document.querySelector("#top .sg-s")?.currentSrc || "/media/street.webp"; }, clear: "#senses", hands: true, target: box.querySelector("input"), z: 4,
+  const snow = start({ over: hero, behind: hero.querySelector(".sg-w"), stage: card || box, wrap: card && card.closest(".sp-stage"), get photo() { return document.querySelector("#top .sg-s")?.currentSrc || "/media/street.webp"; }, get clear() { let e = card && card.closest("section"); while (e && (e = e.previousElementSibling) && !(e.tagName === "SECTION" && e.getClientRects().length)); return e; }, hands: true, target: box.querySelector("input"), z: 4,
     ledges: [{ el: box, get cap() { return clamp(room() - 5, 0, 19); } }, ...(card ? [{ el: card, get cap() { return window.innerWidth < 700 ? 34 : 54; }, ride: true }] : []), ...(roof ? [{ el: roof, get cap() { return clamp(roof.clientWidth / 62, 6, 15); }, inset: 0, cls: "snow-roof" }] : [])] });
   if (!snow) return;
   const b = button(snow, "snow-b"); hero.appendChild(b);

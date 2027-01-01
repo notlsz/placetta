@@ -48,6 +48,14 @@ WEBFETCH_SEEN = {
     "https://www.sanjoseca.gov/businesses/development-services-permit-center/start-your-project/commercial-industrial-properties/tenant-improvement": "2026-12-30",
     "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/building-division/inspections/inspection-success": "2026-12-30",
     "https://www.sanjoseca.gov/your-government/departments-offices/fire-department/fire-prevention-permits/fire-development-construction-permit-appointments/fire-development-express-permit-appointments": "2026-12-30",
+    # four of the pages /ask states from (src/ask/held.ts) answer curl 403 from here, so their first re-read (2026-12-31)
+    # called six rows not found. Each sentence asked of WebFetch word for word that day, from a search of the agency's own
+    # site: the passports' three, the BitLicense's, and Arizona's two stand as quoted. (New York City's marriage license
+    # page is drawn by script and is read where that script asks for its words: FRAMES, below.)
+    "https://travel.state.gov/content/travel/en/passports/get-fast.html": "2026-12-31",
+    "https://www.dfs.ny.gov/banking/virtualcurrency.htm": "2026-12-31",
+    "https://azdot.gov/autonomous-vehicles-testing-and-operating-without-driver": "2026-12-31",
+    "https://azdot.gov/mvd/services/professional-services/vehicle-hire-licensing/faq": "2026-12-31",
     # two of the fee pages (src/forms/fees.ts) answer curl 403 from here, so the nightly re-read called their three new
     # rows not found on their first night (2026-12-26). Each line asked of WebFetch word for word, on its copies of
     # 2026-12-25: Santa Clara County's schedule has both lines; PHMSA's page has a table and not the sentence the row
@@ -294,9 +302,35 @@ def same_site(a, l):
     return a == l or (own(a) and up(l) == a) or (own(l) and up(a) == l) or (own(up(a)) and up(a) == up(l))
 
 
+# A page that is an empty frame: its own script (the city's content-loader.js) fetches the words from another address of
+# the same government, so no reader that doesn't run scripts gets them at the page's own. New York City's Clerk
+# (2026-12-31): /content/marriage-license is 10 KB of frame, and its words come from apps.nyc.gov's content service, where
+# that script asks for them. The row keeps the page a person opens; the reader asks where the page asks.
+FRAMES = [(re.compile(r"^https://www\.cityclerk\.nyc\.gov/content/([\w-]+)$"), r"https://apps.nyc.gov/content-api/v1/content/cityclerk/\1")]
+
+
+def words_at(url):
+    for page, words in FRAMES:
+        if page.match(url):
+            return page.sub(words, url)
+    return url
+
+
+def strings(x):
+    """Every string in a JSON answer, in order: a frame's words come as JSON with the page's HTML inside."""
+    if isinstance(x, str):
+        return [x]
+    if isinstance(x, dict):
+        return [s for v in x.values() for s in strings(v)]
+    if isinstance(x, list):
+        return [s for v in x for s in strings(v)]
+    return []
+
+
 def text_of(url, ua=UA, lang=None):
     with tempfile.NamedTemporaryFile(delete=False) as t:
         path = t.name
+    page, url = url, words_at(url)
     ask = ["curl", "-sS", "-L", "--compressed", "--max-time", "40", "-A", ua, *(["-H", "Accept-Language: " + lang] if lang else []), "-o", path, "-w", "%{http_code} %{url_effective}", url]
     r = subprocess.run(ask, capture_output=True, text=True)
     if r.returncode == 35 and "dh key too small" in r.stderr:
@@ -307,11 +341,17 @@ def text_of(url, ua=UA, lang=None):
     data = open(path, "rb").read(); os.unlink(path)
     code, _, landed = r.stdout.partition(" ")
     if sent_home(url, landed):
-        SENT_HOME.add(url)
+        SENT_HOME.add(page)
     else:
-        SENT_HOME.discard(url)
+        SENT_HOME.discard(page)
     if not code.startswith("200"):
         return None, code
+    if url != page:
+        try:
+            data = "<html><body>" + " ".join(strings(json.loads(data))) + "</body></html>"
+            data = data.encode()
+        except ValueError:
+            pass
     if data[:4] == b"%PDF":
         with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as t:
             t.write(data); pdf = t.name
@@ -375,6 +415,19 @@ def walled(text, url=None):
     rules stopped claiming over a wall; on 2026-12-03 a not-found page was read the same way (36 sentences)."""
     t = re.sub(r"\s+", " ", text or "").strip()
     return url in SENT_HOME or len(t) < 1500 or (len(t) < 6000 and bool(WALL.search(t))) or (len(t) < 3000 and bool(GATE.search(t))) or not_found(text)
+
+
+STOPPED = re.compile(r"service has to be suspended|有關服務需停用|有关服务需停用|this service (?:has been|is) (?:discontinued|suspended|no longer (?:available|offered))|no longer accept(?:s|ing)? (?:new )?applications", re.I)
+
+
+def stopped(text, quote):
+    """The page's own words that its service has stopped, when the row's sentence doesn't already say so; else "".
+    On 2027-01-01 (Macau's day) IAM's four advertising licences ended with the Advertising Law and each page said "the
+    relevant service has to be suspended" above the same list of documents. The shop sign's sentence, about stamp duty,
+    still stood there, so the re-read of 2026-12-31 called that row found and the plan went on sending shops to IAM
+    (docs/LESSONS.md, 2026-12-31). A sentence that stands on a page that says the office has stopped is not a reading."""
+    m = STOPPED.search(re.sub(r"\s+", " ", text or ""))
+    return m.group(0) if m and not STOPPED.search(quote or "") else ""
 
 
 SITES = {}
@@ -642,6 +695,8 @@ def main():
         if text is not None and norm(p["quote"]) in norm(text):
             n = norm(text); k = n.index(norm(p["quote"]))
             entry.update(method="curl", found=True, sha256=hashlib.sha256(n.encode()).hexdigest()[:16], context=n[max(0, k - 80):k + len(norm(p["quote"])) + 80])
+            if stopped(text, p["quote"]):
+                entry["stopped"] = stopped(text, p["quote"])
         elif was.get("found") and was.get("checked", "") > max(BROWSER_SEEN.get(url, ""), WEBFETCH_SEEN.get(url, "")) and (url in BROWSER_SEEN or url in WEBFETCH_SEEN or p["id"] in WEBFETCH or p["id"].split(":")[0] in WEBFETCH) and was.get("method") == "curl" and (text is None or walled(text, url)):
             # a page listed as read by WebFetch or in a browser that curl has since read itself: the later day curl saw
             # the sentence stands (until 2026-12-05 a day curl couldn't read it set the row back to the listed day,
@@ -678,6 +733,10 @@ def main():
     moved = [e["id"] for e in log if "last seen" in e.get("note", "") and (e["note"].startswith(NOT_FOUND_NOTE) or e["note"].startswith("HTTP 404") or e["note"].startswith("HTTP 410"))]
     print(f"{len(log)} proofs: {sum(1 for e in log if e['method'] == 'curl' and e['found'] and 'last seen' not in e.get('note', ''))} found today with curl, {sum(1 for e in log if e['method'] == 'webfetch')} read with WebFetch, {sum(1 for e in log if e['method'] == 'browser')} read in a browser, "
           f"{len(carried)} unreadable today (last-seen day kept: {carried}), {len(bad)} not found: {bad}")
+    halted = sorted({e["id"] for e in log if e.get("stopped")})
+    if halted:
+        # the sentence stands and the page says the service doesn't: read the page and say in the row what it says now
+        print(f"{len(halted)} pages say their service has stopped, though the sentence still stands (read each, and write what it says now): {halted}")
     if moved:
         # not a wall and not an outage: the agency took the page down or moved it. Each is to be found at its new address
         # (and its sentence read there) before its last-seen day runs out.

@@ -28,9 +28,11 @@
 <link rel="stylesheet" href="/book.css">
 <link rel="preload" as="image" href="/img/places/campus-coffee.webp" imagesrcset="/img/places/campus-coffee-680.webp 680w, /img/places/campus-coffee.webp 1320w" imagesizes="(min-width: 1024px) 54vw, (min-width: 600px) 560px, 100vw" type="image/webp" fetchpriority="high">
 <script src="/places.js" defer></script>
+<link rel="stylesheet" href="/price.css">
+<script src="/city.js" defer></script>
 <script src="/universities.js" defer></script>
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.placetta.com/universities#page","url":"https://www.placetta.com/universities","name":"Placetta for universities","description":"Pick what a student team is starting and where, and see every license it needs, free. 25% off for universities, and 50% off, with a session each term, for entrepreneurship centers.","inLanguage":"en","isPartOf":{"@id":"https://www.placetta.com/#website"},"publisher":{"@type":"Organization","@id":"https://www.placetta.com/#organization","name":"Placetta","url":"https://www.placetta.com/"},"about":{"@id":"https://www.placetta.com/#organization"},"datePublished":"2026-12-25","dateModified":"2026-12-30"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.placetta.com/universities#page","url":"https://www.placetta.com/universities","name":"Placetta for universities","description":"Pick what a student team is starting and where, and see every license it needs, free. 25% off for universities, and 50% off, with a session each term, for entrepreneurship centers.","inLanguage":"en","isPartOf":{"@id":"https://www.placetta.com/#website"},"publisher":{"@type":"Organization","@id":"https://www.placetta.com/#organization","name":"Placetta","url":"https://www.placetta.com/"},"about":{"@id":"https://www.placetta.com/#organization"},"datePublished":"2026-12-25","dateModified":"2026-12-31"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Placetta","item":"https://www.placetta.com/"},{"@type":"ListItem","position":2,"name":"Placetta for universities","item":"https://www.placetta.com/universities"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://www.placetta.com/universities#faq","mainEntity":[{"@type":"Question","name":"Who gets 50% off?","acceptedAnswer":{"@type":"Answer","text":"University entrepreneurship centers, incubators and accelerators, and the student teams they send us. Write from your university address and we'll confirm it in writing."}},{"@type":"Question","name":"What does a student team pay?","acceptedAnswer":{"@type":"Answer","text":"Nothing for the plan. When a team wants Odelia to prepare and file, it pays half our published price, or your center pays it. The half comes off our fee; government fees go to the agency, at cost."}},{"@type":"Question","name":"What about the rest of the university?","acceptedAnswer":{"@type":"Answer","text":"Any department gets 25% off our published prices: dining, retail, tech transfer, research travel. We quote it in writing before anything is filed."}},{"@type":"Question","name":"Does a team need a company first?","acceptedAnswer":{"@type":"Answer","text":"When a filing needs one, the plan lists forming it first, with the state's fee. We prepare and file; for legal advice, ask your university's law clinic or a lawyer."}},{"@type":"Question","name":"Can international students use it?","acceptedAnswer":{"@type":"Answer","text":"Yes, for the company's filings. Whether a student may work in the company is a separate question that depends on their visa: ask your international student office first."}},{"@type":"Question","name":"Which places does the planner cover?","acceptedAnswer":{"@type":"Answer","text":"171 cities in 29 countries. Somewhere else? Ask us, and Odelia reads that city's rules."}},{"@type":"Question","name":"What do you keep about our students?","acceptedAnswer":{"@type":"Answer","text":"The planner keeps nothing. The idea, the city and the name stay in the browser, and in the link a team chooses to send."}}]}</script>
 <!-- /seo:head -->
@@ -78,20 +80,20 @@
 <div class="gv-ctas"><a class="gv-btn" href="/guides/austin/coffee-shop.html" data-rs-all>See every filing</a><button type="button" class="gv-btn gv-ghost" data-rs-save>Save the picture</button><button type="button" class="gv-btn gv-ghost" data-rs-link>Copy the link</button></div>
 </div>
 </div></section>
-<section class="gv-sec pl" id="centers-en"><div class="gv-w">
-<div class="ct"><div class="ct-in">
-<div><h2>For entrepreneurship centers. <span class="m">Every team, half price.</span></h2><p class="ct-p">Send us your teams. Each one gets its plan free, its forms filled in, and a person's yes before anything is filed. What Odelia files costs each team half <a href="/pricing">our published price</a>, and that's in writing before the term starts.</p><div class="gv-ctas"><a class="gv-btn" href="#ask-en" data-role="center">Get 50% off for your teams</a></div></div>
-<div><label><span>Teams this term</span><output data-ct-n>12</output><input class="pl-range" type="range" min="1" max="40" step="1" value="12" data-ct style="--p:28.2%"></label>
+<section class="pr-hero dd" id="centers-en"><div class="gv-w pr-in">
+<div class="dd-tx"><p class="gv-eye">For entrepreneurship centers</p><h2><span><b data-ct-n>12</b> teams pitch.</span> <span class="m"><b data-ct-n>12</b> teams open.</span></h2><p class="ct-p">Send us your teams. Each one gets its plan free, its forms filled in, and a person's yes before anything is filed. What Odelia files costs each team half <a href="/pricing">our published price</a>, and that's in writing before the term starts.</p></div>
+<div class="pr-stage"><canvas data-ct-city aria-hidden="true"></canvas></div>
+<div class="dd-n"><label><span>Teams this term</span><input class="pr-r" type="range" min="1" max="40" step="1" value="12" data-ct style="--p:28.2%"></label>
 <p class="ct-say" data-ct-say aria-live="polite">12 teams, and every form each one needs.</p>
-<div class="ct-teams" aria-hidden="true"><b>Office Hours Coffee</b><b>Late Night Dough</b><b>Quad Cycles</b><b>Second Draft Books</b><b>Thesis Tea</b><b>North Gate Noodles</b><b>Dorm Room Records</b><b>Lab Coat Laundry</b><b>Commons Repair</b><b>Bell Tower Bagels</b><b>Syllabus Salads</b><b>Green Room Vintage</b><b class="off">Study Hall Snacks</b><b class="off">Pop Quiz Popcorn</b><span data-ct-more></span></div></div>
-</div></div>
-<div class="ct-fo"><ul class="fo">
+<p class="ct-teams" aria-hidden="true" hidden><b>Office Hours Coffee</b><b>Late Night Dough</b><b>Quad Cycles</b><b>Second Draft Books</b><b>Thesis Tea</b><b>North Gate Noodles</b><b>Dorm Room Records</b><b>Lab Coat Laundry</b><b>Commons Repair</b><b>Bell Tower Bagels</b><b>Syllabus Salads</b><b>Green Room Vintage</b><b>Study Hall Snacks</b><b>Pop Quiz Popcorn</b></p>
+<div class="gv-ctas"><a class="gv-btn" href="#ask-en" data-role="center">Get 50% off for your teams</a></div></div>
+</div></section>
+<div class="gv-w ct-fo"><ul class="fo">
 <li><img src="/img/3d/tag.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>Half price for every team</h3><p>Off our own fee, in writing before the term starts, for every team your center sends.</p></li>
 <li><img src="/img/3d/mic.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>A session each term</h3><p>We take your teams through what their city will ask for, with their own ideas on the screen.</p></li>
 <li><img src="/img/3d/headset.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>A person to write to</h3><p>Your teams' questions go to our team by email, and get an answer in English or Chinese.</p></li>
 <li><img src="/img/3d/map.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>A plan to hand in</h3><p>Every filing, its agency and its fee, with the official page beside it. Yours to grade.</p></li>
 </ul></div>
-</div></section>
 <section class="gv-sec pl" id="class-en"><div class="gv-w as">
 <div><h2>An assignment for Monday. <span class="m">Free for any class.</span></h2><p class="as-p">Each team picks an idea and a city, and finds out what it would really take to open. Copy it into your course page.</p><div class="gv-ctas"><button type="button" class="gv-btn" data-as>Copy the assignment</button></div></div>
 <div class="as-s" data-as-t><h3>Is your idea legal to open?</h3><ol><li><span>Go to placetta.com/universities. Pick your team's idea and the city you'd open in.</span></li><li><span>Count the filings. How many agencies are they with, and which one comes first?</span></li><li><span>Open two of the agencies' own pages. What would you need in hand before you could apply?</span></li><li><span>Add up the fees that are fixed. Which ones depend on your space or your sales?</span></li><li><span>Write one paragraph: what would you do first on Monday, and what could stop you?</span></li></ol></div>
@@ -151,20 +153,20 @@
 <div class="gv-ctas"><a class="gv-btn" href="/guides/zh/austin/coffee-shop.html" data-rs-all>查看全部申报</a><button type="button" class="gv-btn gv-ghost" data-rs-save>保存图片</button><button type="button" class="gv-btn gv-ghost" data-rs-link>复制链接</button></div>
 </div>
 </div></section>
-<section class="gv-sec pl" id="centers-zh"><div class="gv-w">
-<div class="ct"><div class="ct-in">
-<div><h2>致创业中心。 <span class="m">每一支团队，一律五折。</span></h2><p class="ct-p">把团队交给我们。每支团队都能免费拿到方案，表格由 Odelia 填好，提交前必有人点头。由 Odelia 提交的，每支团队只付<a href="/pricing">我们公开价</a>的一半，开学前以书面确认。</p><div class="gv-ctas"><a class="gv-btn" href="#ask-zh" data-role="center">为贵中心的团队领取五折</a></div></div>
-<div><label><span>本学期的团队数</span><output data-ct-n>12</output><input class="pl-range" type="range" min="1" max="40" step="1" value="12" data-ct style="--p:28.2%"></label>
+<section class="pr-hero dd" id="centers-zh"><div class="gv-w pr-in">
+<div class="dd-tx"><p class="gv-eye">致创业中心</p><h2><span><b data-ct-n>12</b> 支团队路演。</span> <span class="m"><b data-ct-n>12</b> 支团队开张。</span></h2><p class="ct-p">把团队交给我们。每支团队都能免费拿到方案，表格由 Odelia 填好，提交前必有人点头。由 Odelia 提交的，每支团队只付<a href="/pricing">我们公开价</a>的一半，开学前以书面确认。</p></div>
+<div class="pr-stage"><canvas data-ct-city aria-hidden="true"></canvas></div>
+<div class="dd-n"><label><span>本学期的团队数</span><input class="pr-r" type="range" min="1" max="40" step="1" value="12" data-ct style="--p:28.2%"></label>
 <p class="ct-say" data-ct-say aria-live="polite">12 支团队，以及每支团队需要的每一份表格。</p>
-<div class="ct-teams" aria-hidden="true"><b>课间咖啡</b><b>夜宵面包房</b><b>操场单车</b><b>旧书新读</b><b>论文奶茶</b><b>北门小面</b><b>宿舍唱片</b><b>白大褂洗衣</b><b>公共维修铺</b><b>钟楼贝果</b><b>开学沙拉</b><b>后台古着</b><b class="off">自习室零食</b><b class="off">随堂爆米花</b><span data-ct-more></span></div></div>
-</div></div>
-<div class="ct-fo"><ul class="fo">
+<p class="ct-teams" aria-hidden="true" hidden><b>课间咖啡</b><b>夜宵面包房</b><b>操场单车</b><b>旧书新读</b><b>论文奶茶</b><b>北门小面</b><b>宿舍唱片</b><b>白大褂洗衣</b><b>公共维修铺</b><b>钟楼贝果</b><b>开学沙拉</b><b>后台古着</b><b>自习室零食</b><b>随堂爆米花</b></p>
+<div class="gv-ctas"><a class="gv-btn" href="#ask-zh" data-role="center">为贵中心的团队领取五折</a></div></div>
+</div></section>
+<div class="gv-w ct-fo"><ul class="fo">
 <li><img src="/img/3d/tag.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>每支团队都是半价</h3><p>减的是我们自己的服务费，开学前以书面确认，适用于贵中心送来的每一支团队。</p></li>
 <li><img src="/img/3d/mic.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>每学期一次讲解</h3><p>我们带着团队，用他们自己的点子，看清所在城市会要求什么。</p></li>
 <li><img src="/img/3d/headset.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>有人回信</h3><p>团队的问题通过邮件发给我们的同事，用中文或英文答复。</p></li>
 <li><img src="/img/3d/map.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>可以上交的方案</h3><p>每一项申报、对应机构和费用，旁边就是官方网页，方便您评分。</p></li>
 </ul></div>
-</div></section>
 <section class="gv-sec pl" id="class-zh"><div class="gv-w as">
 <div><h2>周一就能布置的作业。 <span class="m">任何课程都可免费使用。</span></h2><p class="as-p">每支团队选一个点子和一座城市，弄清真正开业需要什么。复制到课程页面即可。</p><div class="gv-ctas"><button type="button" class="gv-btn" data-as>复制作业</button></div></div>
 <div class="as-s" data-as-t><h3>你的点子，能合法开业吗？</h3><ol><li><span>打开 placetta.com/universities，选择团队的点子和想开业的城市。</span></li><li><span>数一数有多少项申报，分别属于几个机构，哪一项最先办？</span></li><li><span>打开其中两个机构的官方网页。申请之前，手上需要准备好什么？</span></li><li><span>把固定的费用加起来。哪些费用取决于场地或销售额？</span></li><li><span>写一段话：周一你会先做什么？什么可能会拦住你？</span></li></ol></div>

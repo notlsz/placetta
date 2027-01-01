@@ -260,6 +260,9 @@ export type Store = {
   /** The seats or people inside at once, for this store only (the owner's answer or its floor plan): what decides its
    *  place of assembly permit when the business has several stores (src/plan/seatsStep.ts). */
   seats?: number;
+  /** The size of the space inside, in square feet, for this store only (the owner's answer, on its page or in the chat):
+   *  what every open form's square footage line takes (src/plan/areaLines.ts). */
+  sqft?: number;
   /** The app that lists live music for this store (Google Business Profile's "Live music", src/connectorFacts.ts
    *  placeFills): what puts the city's entertainment permit in its plan (src/plan/showsStep.ts). */
   liveMusic?: string;

@@ -43,7 +43,8 @@ const open = async (w, h, path = "/?xmas=1", more = {}) => {
   await p.addInitScript(() => { const now = performance.now.bind(performance); let t = 0, q = [];
     window.__own = () => { t = now(); performance.now = () => t; window.requestAnimationFrame = f => (q.push(f), q.length); window.cancelAnimationFrame = () => { q = []; }; };
     window.__step = (n, hz = 60) => { for (let i = 0; i < n; i++) { t += 1000 / hz; const f = q; q = []; f.forEach(x => x(t)); } }; });
-  await p.goto(BASE + path); return p;
+  // the home page's six parts above the card are worked out once somebody moves (site/touch.js); whoever sees the card has moved, and what follows is measured from where things then are
+  await p.goto(BASE + path); await p.evaluate(() => document.querySelectorAll("[data-touch]").forEach(e => e.classList.add("laid"))); return p;
 };
 { // a new script on a picture a browser kept would draw half a hat (docs/LESSONS.md, 2026-12-27): the file is named by what is in it, and holds what the code reads
   const js = readFileSync(join(SITE, "snow.js"), "utf8"), name = js.match(/\/img\/snow\/run-([0-9a-f]{6})\.webp/) || [], F = JSON.parse(js.match(/\/\*F\*\/(.*?)\/\*\*\//)[1]), f = join(SITE, name[0] || "none"), is = existsSync(f) ? readFileSync(f) : null;

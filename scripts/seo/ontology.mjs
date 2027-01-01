@@ -8,6 +8,8 @@
    - every number is read from its file when the page is built, never typed: a claim that can't be read from a file isn't made
      (no "leading", no multiples, nothing about another company);
    - what isn't switched on isn't said to be. A person authorizes; the page says so in its own section;
+   - a name stands on this page only in the words the rest of the site already says it in: PROOF below is the customers page's
+     row and stories and the home page's partners, each with its own page or person. No name is here that isn't there first;
    - the first screen works: pick a business and a city, and the model answers (site/ontology.js, whose KIT draws both). Its
      outlines are the Census's (site/data/jurisdictions, scripts/onto-geo.mjs), so the shapes are the places';
    - one accent, the house blue, on white: the picture is the color. A large buyer's first question is whether this is real.
@@ -25,7 +27,13 @@ export const ONTO_META = {
 const JS = readFileSync("site/ontology.js", "utf8"), run = name => new Function("return (" + cutDecl(JS, name).code + ")")(), WORDS = run("WORDS");
 export const KIT = (() => { const a = JS.indexOf("/* kit */"), b = JS.indexOf("/* /kit */"); if (a < 0 || b < a) throw new Error("ontology: site/ontology.js lost its kit marks"); return new Function(JS.slice(a, b) + "; return KIT")(); })();
 /** The example the page opens on, and the point that's pressed. */
-export const FIRST = { city: "los-angeles", kind: "restaurant", form: "ca-cdtfa" };
+export const FIRST = { city: "los-angeles", kind: "restaurant" };
+/** Who is named, and where the site already says so: customers (site/customers.html, MQ and its hero), partners (index.html #partners).
+ *  [file, height, name in each language]. A dealer of a brand is not the brand, so Ferrari's dealer isn't in this row. */
+export const PROOF = {
+  teams: [["brands/bosch.png", 26, "Bosch", "博世"], ["ink/starbucks.png", 40, "Starbucks", "星巴克"], ["ink/stanford.svg", 22, "Stanford", "斯坦福大学"], ["ink/yale.svg", 23, "Yale", "耶鲁大学"]],
+  partners: [["brands/anthropic-word.png", 15, "Anthropic", "Anthropic"], ["brands/nvidia-word.png", 22, "NVIDIA", "NVIDIA"], ["brands/google-word.svg", 26, "Google", "Google"], ["brands/aws.svg", 26, "AWS", "AWS"]],
+};
 const GEO = f => JSON.parse(readFileSync(`site/data/jurisdictions/${f}.json`, "utf8"));
 const PLAN = f => JSON.parse(readFileSync(`site/guides/plan/${f}.json`, "utf8"));
 const esc = KIT.esc, put = KIT.put, num = n => n.toLocaleString("en-US");
@@ -50,7 +58,14 @@ const T = {
   en: {
     eye: "The Placetta platform", h1: "The Permission Ontology",
     lead: "The decision system for regulated expansion. It resolves which governments hold authority over a location, what each one requires, and the order in which to act.",
-    talk: "Request a briefing", see: "How it works", biz: "Activity", city: "Location", next: "Next permission", prev: "Previous permission", plan: "See the full plan", fig: "The nation, the state, the county and the city over this address, with the permissions each one gives", seq: "The permissions, in filing order", away: "{n} more cities outside the United States",
+    talk: "Request a briefing", see: "How it works", biz: "Activity", city: "Location", next: "Next permission", prev: "Previous permission", plan: "See the full plan", play: "Walk the sequence", copy: "Copy link", close: "Back to the whole figure", again: "Walk it again",
+    teams: "Trusted by teams at", partners: "Partnered with",
+    finP: "That was one location. Bring us the next one, or the next hundred, and we'll resolve them with you, live.",
+    proofK: "Case studies", proofH: `One opening,<span class="m">or a national program.</span>`,
+    proof: [["27", "warehouses in six states, resolved into one sequence", "Yeesy Capital", "8 requirements in 3 stages, for a $240 million program", "/customers/yeesy-capital/", "Read the case study"], ["9", "permits and filings approved in 4 months", "Stanford", "“Placetta mapped the order, filed every one…” Stefan, Stanford University", "/customers#stories", "Read customer stories"], ["$38M", "first US factory, mapped from site to first shipment", "Qiaomu Foods", "8 requirements in 3 stages, in Ontario, California", "/customers/qiaomu-foods/", "Read the case study"]],
+    fig: "The nation, the state, the county and the city over this address, with the permissions each one gives", seq: "The permissions, in filing order", away: "{n} more cities outside the United States",
+    allK: "Ontology at scale", allH: `<b data-all-k>{k}</b> agencies.<span class="m">One answer.</span>`, allP: "Who a chain of this kind answers to in {c} American cities. Each column is a city, each step of it a permission. Change the business, and every city resolves at once.",
+    allN: ["permissions, one list a city", "different filings", "cities", "states, counting DC"], allB: "Business", allT: "{city}: {n} permissions", allL: ["City", "County", "State", "Federal"], allA: "Bring your footprint to a briefing", allF: "The United States, with a column on each city as tall as the list of permissions a business of this kind needs there",
     saysH: `An ontology models what exists.<span class="m">This one models what is allowed.</span>`,
     says: "It encodes authority, obligation, evidence and action as one computable model, so executives, operators and AI agents act on the same facts.",
     dotK: "Ontology Engine", dotH: `{permissions} permissions.<span class="m">One executable sequence.</span>`,
@@ -75,14 +90,21 @@ const T = {
       ["Retention control", "Conversations are kept 30, 90, 180 or 365 days. Your owner decides."], ["Tenant isolation", "Each workspace is separated by the database's own row-level rules."], ["Encryption", "In transit and at rest."]], govA: [["/trust", "Trust and security"], ["/authorization", "Filing authorization"]],
     toolK: "Ontology Toolchain", toolH: `Your own agents<span class="m">can query it today.</span>`,
     tool: "The ontology is open to outside agents over the Model Context Protocol. Claude, ChatGPT or an agent you built can ask what an opening requires and get structured answers, with the source on each one.", toolA: ["/assistants", "Connect an agent"], ask: "Request", got: "Response", more: "and the rest of the plan.",
-    endK: "Executive briefing", endH: `Bring one location.<span class="m">Leave with the sequence.</span>`,
+    cost: "The price is public", endK: "Executive briefing", endH: `Bring one location.<span class="m">Leave with the sequence.</span>`,
     end: "In a working session we resolve your next location with you, live: the authorities over it, their obligations and fees, and the order to act in. Programs are scoped to your footprint.",
-    form: { email: "Work email", company: "Company", name: "Your name", next: "Next location", nextPh: "City or country", scale: "Locations in the next 12 months", scale0: "Choose", scales: ["1 to 5", "6 to 25", "26 to 100", "More than 100"], send: "Request a briefing", note: "We'll only use this to reply. We never sell it.", done: "Thank you. We'll write to <b></b> to set the time." },
+    form: { email: "Work email", company: "Company", next: "Next location", nextPh: "City or country", scale: "Locations in the next 12 months", scale0: "Choose", scales: ["1 to 5", "6 to 25", "26 to 100", "More than 100"], send: "Request a briefing", note: "We'll only use this to reply. We never sell it.", done: "Thank you. We'll write to <b></b> to set the time." },
   },
   zh: {
     eye: "快哉平台", h1: "准入本体",
     lead: "面向受监管扩张的决策系统。它推演出哪些政府对一个地点拥有管辖权、各自有什么要求，以及应当按什么顺序行动。",
-    talk: "预约简报", see: "运作原理", biz: "业态", city: "地点", next: "下一项许可", prev: "上一项许可", plan: "查看完整清单", fig: "这个地址之上的联邦、州、县、市，以及各自发放的许可", seq: "各项许可，按办理顺序", away: "美国以外，另有 {n} 个城市",
+    talk: "预约简报", see: "运作原理", biz: "业态", city: "地点", next: "下一项许可", prev: "上一项许可", plan: "查看完整清单", play: "逐项走一遍", copy: "复制链接", close: "回到全图", again: "再走一遍",
+    teams: "这些团队信赖快哉", partners: "合作伙伴",
+    finP: "这只是一个地点。带来下一个，或者下一百个，我们与您现场推演。",
+    proofK: "客户案例", proofH: `一次开业，<span class="m">或全国布局。</span>`,
+    proof: [["27", "座仓库，横跨六个州，理成一套顺序", "Yeesy Capital", "8 项要求，分 3 个阶段，总投资 2.4 亿美元", "/customers/yeesy-capital/", "阅读案例"], ["9", "项许可和申报，4 个月内全部获批", "斯坦福大学", "“快哉理清了先后顺序，逐项提交。”Stefan，斯坦福大学", "/customers#stories", "阅读客户故事"], ["3,800 万", "美元的首座美国工厂，从选址到第一批发货", "Qiaomu Foods", "8 项要求，分 3 个阶段，位于加州安大略市", "/customers/qiaomu-foods/", "阅读案例"]],
+    fig: "这个地址之上的联邦、州、县、市，以及各自发放的许可", seq: "各项许可，按办理顺序", away: "美国以外，另有 {n} 个城市",
+    allK: "规模化推演", allH: `<b data-all-k>{k}</b> 个主管机构，<span class="m">一个答案。</span>`, allP: "这类连锁进入 {c} 座美国城市，要面对这么多主管机构。一根柱子是一座城市，每一级是一项许可。换一种业态，所有城市同时重新推演。",
+    allN: ["项许可，每座城市一张清单", "种不同的申请", "座城市", "个州（含哥伦比亚特区）"], allB: "业态", allT: "{city}：{n} 项许可", allL: ["市", "县", "州", "联邦"], allA: "带着您的版图来做简报", allF: "美国地图：每座城市立着一根柱子，高度是这类企业在当地需要的许可数量",
     saysH: `本体，描述存在什么。<span class="m">准入本体，描述允许什么。</span>`,
     says: "主管机构、义务、依据和行动，编入同一个可计算的模型。管理层、执行团队和 AI 智能体，凭同一份事实行动。",
     dotK: "本体引擎", dotH: `{permissions} 项许可，<span class="m">收敛为一套可执行的顺序。</span>`,
@@ -107,9 +129,9 @@ const T = {
       ["保留期限可控", "对话保留 30、90、180 或 365 天，由所有者决定。"], ["租户隔离", "每个工作区由数据库自身的行级规则隔开。"], ["加密", "传输与存储全程加密。"]], govA: [["/trust", "信任与安全"], ["/authorization", "申请授权书"]],
     toolK: "本体工具链", toolH: `您自己的智能体，<span class="m">今天就能查询。</span>`,
     tool: "本体通过模型上下文协议（MCP）向外部智能体开放。Claude、ChatGPT 或您自建的智能体，都能查询一次开业需要什么，得到结构化的答案，每一条都附出处。", toolA: ["/assistants", "接入智能体"], ask: "请求", got: "响应", more: "以及清单上的其余各项。",
-    endK: "管理层简报", endH: `带来一个地点，<span class="m">带走整套顺序。</span>`,
+    cost: "价格是公开的", endK: "管理层简报", endH: `带来一个地点，<span class="m">带走整套顺序。</span>`,
     end: "我们在工作会议上与您现场推演下一个地点：哪些机构有管辖权、各自的义务和规费，以及行动的先后。多地点项目，按您的布局量身定案。",
-    form: { email: "工作邮箱", company: "公司名称", name: "您的姓名", next: "下一个地点", nextPh: "城市或国家", scale: "未来 12 个月的开设数量", scale0: "请选择", scales: ["1 至 5 处", "6 至 25 处", "26 至 100 处", "100 处以上"], send: "预约简报", note: "这些信息只用于回信，绝不出售。", done: "谢谢。我们会写信到 <b></b>，与您约定时间。" },
+    form: { email: "工作邮箱", company: "公司名称", next: "下一个地点", nextPh: "城市或国家", scale: "未来 12 个月的开设数量", scale0: "请选择", scales: ["1 至 5 处", "6 至 25 处", "26 至 100 处", "100 处以上"], send: "预约简报", note: "这些信息只用于回信，绝不出售。", done: "谢谢。我们会写信到 <b></b>，与您约定时间。" },
   },
 };
 
@@ -136,27 +158,53 @@ const sheets = (() => {
   return [1, 2].map(n => { const on = FORM.boxes.filter(x => x[4] && x[4] <= n), off = FORM.boxes.filter(x => !on.includes(x)); return `<svg viewBox="${view}" aria-hidden="true">${n === 1 ? `<defs><g id="on-form">${base}</g></defs>` : ""}<use href="#on-form"/>${[0, 1].map(m => `<path class="${m ? "fk" : "fb"}" d="${off.filter(x => !!x[4] === !!m).map(x => d(box(...x))).join("")}"/>`).join("")}${on.map(x => `<g class="fi${x[4] === 2 ? " new" : ""}"><path class="fs" d="${side(box(x[0], x[1], x[2], x[3], Z), T)}"/><path class="ft" d="${d(box(x[0], x[1], x[2], x[3], Z))}"/></g>`).join("")}</svg>`; });
 })();
 
+/** The whole country at once (2026-12-30): what a business of each kind is asked for in every American city on file. A city's four counts are its city's, its county's, its
+ *  state's and the nation's, one character each; a filing two cities share is one filing, and an agency is counted once however many cities it answers for. */
+const nation = (() => { let made = null; return () => {
+  if (made) return made; const ix = PLAN("index"), said = PLAN("evidence"), geo = GEO("us"), us = ix.cities.filter(x => x[5] === "United States").sort((a, b) => a[1].localeCompare(b[1])), files = us.map(x => PLAN(x[0]));
+  const kinds = Object.fromEntries(ix.kinds.map(([k]) => { let lines = 0, cities = 0, at = ""; const forms = new Set(), who = new Set(), states = new Set(); files.forEach((f, i) => { const g = f.g[k]; if (!g) { at += "...."; return; } const n = [0, 0, 0, 0]; cities++; states.add(us[i][7]); for (const j of g.f) { const r = f.f[j]; lines++; forms.add(r[6].i); who.add(r[2]); n[Math.max(0, Math.min(3, (said[r[6].i] || [0])[0] | 0))]++; } at += n.map(v => Math.min(35, v).toString(36)).join(""); }); return [k, [lines, forms.size, cities, states.size, who.size, at]]; }));
+  // the map, in the figure's own perspective, as wide as the page
+  const S = 1130, [a, b, c, d] = KIT.box(geo.nation), z = S / (c - a), to = (u, v) => [(u - (a + c) / 2) * z, (v - (b + d) / 2) * z], sy = Math.sin(KIT.YAW), cy = Math.cos(KIT.YAW), eye = ([p, q], h = 0) => [612 + p * cy - q * sy, 520 + (p * sy + q * cy) * KIT.SIN - h * KIT.COS], ring = r => { const o = []; for (let i = 0; i + 1 < r.length; i += 2) o.push(to(r[i], r[i + 1])); return o; }, path = (r, h) => KIT.line(ring(r).map(p => eye(p, h)));
+  const side = r => { const p = ring(r).map(q => eye(q)), T = 13; let s = ""; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][0] < p[j][0]) s += `${KIT.line([p[j], p[i]])}v${T}L${Math.round(p[j][0] * 10) / 10} ${Math.round((p[j][1] + T) * 10) / 10}Z`; return s; };
+  const svg = `<path class="as" d="${geo.nation.map(side).join("")}"/><path class="at" d="${geo.nation.map(r => path(r) + "Z").join("")}"/><path class="al" d="${geo.lines.map(r => path(r)).join("")}"/>`;
+  made = { svg, kinds, us, at: us.map(x => { const p = geo.cities[x[0]]; return eye(to(p[3], p[4])).map(v => Math.round(v * 10) / 10); }) }; return made; }; })();
+
 export function ontoBody(l) {
   const t = T[l], L = l === "zh" ? 1 : 0, w = WORDS[l], c = ontoCounts(), n = { ...Object.fromEntries(Object.entries(c).map(([k, v]) => [k, typeof v === "number" ? num(v) : v])), f0: FORM.before, f1: FORM.after, fn: FORM.known }, say = s => put(s, n);
-  const city = PLAN(FIRST.city), g = city.g[FIRST.kind], rows = KIT.rows(city, FIRST.kind, PLAN("evidence"), L), on = Math.max(0, g.f.findIndex(i => city.f[i][6].i === FIRST.form));
+  const city = PLAN(FIRST.city), g = city.g[FIRST.kind], rows = KIT.rows(city, FIRST.kind, PLAN("evidence"), L), on = 0;
   const near = JSON.parse(readFileSync("src/licenses/cityCounts.json", "utf8")), ix = PLAN("index"), us = ix.cities.filter(x => x[5] === "United States").sort((a, b) => a[1].localeCompare(b[1])), cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const town = us.find(x => x[0] === FIRST.city), open = l === "zh" ? "/zh/plan" : "/plan", geo = GEO("us"), st = geo.in[geo.cities[FIRST.city][0]], S = KIT.scene(KIT.plates(geo, st, FIRST.city), rows.map(r => r.level), { yaw: KIT.YAW, open: 1, on, gap: 104 });
+  const town = us.find(x => x[0] === FIRST.city), open = l === "zh" ? "/zh/plan" : "/plan", geo = GEO("us"), st = geo.in[geo.cities[FIRST.city][0]], S = KIT.scene(KIT.plates(geo, st, FIRST.city), rows.map(r => r.level), { yaw: KIT.YAW, open: 1, on: -1, gap: 104 });
   const zhc = slug => { const c = geo.cities[slug]; return c && L ? COUNTY[c[2]] ?? COUNTY[`${c[2]} ${c[0]}`] : ""; }, gone = us.filter(x => !geo.cities[x[0]] || !STATE[x[7]] || (L && !zhc(x[0]))); if (gone.length) throw new Error(`ontology: no outline for ${gone.map(x => x[0]).join(", ")}: add it to scripts/onto-geo.mjs, and its county and state here`);
   const pct = (v, of) => `${Math.round((v / of) * 1e4) / 100}%`, tags = KIT.names(geo, FIRST.city, STATE[town[7]][L], town[1 + L], rows, w, zhc(FIRST.city)), reach = near[FIRST.city] + rows.length;
+  const N = nation(), all = N.kinds[FIRST.kind];
   const chev = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const line = (k, v, last, pad = "  ") => `${pad}<i>${k}</i>: ${typeof v === "object" ? `{\n${lines(v, pad + "  ")}${pad}}` : esc(JSON.stringify(v))}${last ? "" : ","}\n`;
   const lines = (o, pad) => Object.entries(o).map(([k, v], i, a) => line(k, v, i === a.length - 1, pad)).join("");
   const f = t.form, box = (name, label, attrs) => `<label><span>${label}</span><input name="${name}" ${attrs}></label>`;
   return `<section class="on-top" data-onto${l === "zh" ? ` data-words="${esc(JSON.stringify(w))}"` : ""} data-biz="${FIRST.kind}" data-city="${FIRST.city}" data-on="${on}"><div class="gv-w">
 <div class="on-say"><p class="gv-eye">${t.eye}</p><h1>${t.h1}</h1><p class="gv-lead">${t.lead}</p><p class="gv-ctas"><a class="gv-btn" href="#briefing">${t.talk}</a><a class="gv-btn gv-ghost" href="#engine">${t.see}</a></p>
-<div class="on-pick"><label><span>${t.biz}</span><select data-biz>${ix.kinds.map((k, i) => `<option value="${k[0]}" data-n="${i}"${k[0] === FIRST.kind ? " selected" : ""}>${esc(cap(k[1 + L]))}</option>`).join("")}</select></label>
+<div class="on-who">${[["teams", PROOF.teams], ["partners", PROOF.partners]].map(([k, list]) => `<div><p>${t[k]}</p><ul>${list.map(([src, h, ...a]) => `<li><img src="/logos/${src}" alt="${a[L]}" style="--h:${h}px" decoding="async"></li>`).join("")}</ul></div>`).join("")}</div></div>
+<div class="on-stage"><div class="on-pick"><label><span>${t.biz}</span><select data-biz>${ix.kinds.map((k, i) => `<option value="${k[0]}" data-n="${i}"${k[0] === FIRST.kind ? " selected" : ""}>${esc(cap(k[1 + L]))}</option>`).join("")}</select></label>
 <label><span>${t.city}</span><select data-city>${us.map(x => `<option value="${x[0]}" data-k="${x[4].join(" ")}" data-near="${near[x[0]]}" data-state="${esc(STATE[x[7]][L])}"${L ? ` data-county="${zhc(x[0])}"` : ""}${x[0] === FIRST.city ? " selected" : ""}>${esc(x[1 + L])}</option>`).join("")}</select></label>
-<p data-sum aria-live="polite">${put(w.sum, { n: rows.length, k: g.k })}</p><p class="on-away"><a class="gv-link" href="${open}?kind=${FIRST.kind}&amp;city=london">${put(t.away, { n: ix.cities.length - us.length })}${chev}</a></p></div></div>
-<div class="on-fig go up" data-fig data-bleed><svg viewBox="0 0 ${KIT.W} ${KIT.H}" role="img" aria-label="${esc(t.fig)}">${S.svg}</svg>
-${tags.map((h, i) => `<p class="on-tag" data-tag="${i}"${i < 3 ? ` style="right:${pct(KIT.W - S.tags[i][0] + 30, KIT.W)};top:${pct(S.tags[i][1], KIT.H)}"` : ""}>${h}</p>`).join("")}</div>
-<div class="on-one"><ol class="on-seq" data-seq style="--n:${rows.length}" aria-label="${esc(t.seq)}">${KIT.steps(rows, on, w)}</ol>
-<div class="on-card"><div data-card>${KIT.card(rows[on], on, w, L)}</div>
-<p class="on-go"><button type="button" class="on-ar" data-prev aria-label="${esc(t.prev)}">${chev}</button><button type="button" class="on-ar" data-next aria-label="${esc(t.next)}">${chev}</button><a class="gv-link" data-plan-link data-to="${open}" href="${open}?kind=${FIRST.kind}&amp;city=${FIRST.city}">${t.plan}${chev}</a></p></div></div>
+<button type="button" class="gv-btn on-play" data-play aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="go" d="M4 2.6v10.8L13.2 8z"/><path class="st" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg><span>${t.play}</span></button></div>
+<div class="on-fig go up" data-fig><div class="on-map" data-map data-bleed><svg viewBox="0 0 ${KIT.W} ${KIT.H}" role="img" aria-label="${esc(t.fig)}">${S.svg}</svg>
+${tags.map((h, i) => `<p class="on-tag" data-tag="${i}"${i < 3 ? ` style="right:${pct(KIT.W - S.tags[i][0] + 30, KIT.W)};top:${pct(S.tags[i][1], KIT.H)}"` : ""}>${h}</p>`).join("")}<p class="on-tip" data-tip hidden></p></div>
+<div class="on-card" data-card><i class="on-bar" data-bar style="--p:${1 / rows.length}"></i><div class="on-go"><p class="on-at" data-at>${KIT.at(rows[on], on, w, rows.length)}</p><button type="button" class="on-ar" data-prev disabled aria-label="${esc(t.prev)}">${chev}</button><button type="button" class="on-ar" data-next aria-label="${esc(t.next)}">${chev}</button><button type="button" class="on-x" data-close aria-label="${esc(t.close)}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+<div data-body aria-live="polite">${KIT.card(rows[on], w, L)}</div><button type="button" class="on-txt" data-copy data-say="${esc(t.copy)}">${t.copy}</button>
+<div data-fin hidden><h2></h2><p>${t.finP}</p><form novalidate><label><span>${t.form.email}</span><input name="email" type="email" autocomplete="email" required maxlength="320"></label><button type="submit" class="gv-btn">${t.talk}</button><p class="on-note"><span data-say role="status"></span>${t.form.note}</p><p class="on-done" data-done hidden tabindex="-1">${t.form.done}</p></form><button type="button" class="on-txt" data-again>${t.again}</button></div></div></div></div>
+<div class="on-one"><p class="on-sum"><span data-sum aria-live="polite">${put(w.sum, { n: rows.length, k: g.k })}</span><a class="gv-link" data-plan-link data-to="${open}" href="${open}?kind=${FIRST.kind}&amp;city=${FIRST.city}">${t.plan}${chev}</a><a class="gv-link on-away" href="${open}?kind=${FIRST.kind}&amp;city=london">${put(t.away, { n: ix.cities.length - us.length })}${chev}</a></p>
+<ol class="on-seq" data-seq aria-label="${esc(t.seq)}">${KIT.steps(rows, -1, w)}</ol></div>
+</div></section>
+<section class="on-sec on-proof"><div class="gv-w"><p class="gv-eye">${t.proofK}</p><h2>${t.proofH}</h2>
+<ul class="on-3">${t.proof.map(([v, u, who, p, href, go]) => `<li><p class="on-n"><b>${v}</b><span>${u}</span></p><h3>${who}</h3><p>${p}</p><a class="gv-link" href="${href}">${go}${chev}</a></li>`).join("")}</ul></div></section>
+<section class="on-sec on-dark on-land" id="scale"><div class="gv-w" data-all>
+<div class="on-ah"><p class="gv-eye">${t.allK}</p><h2>${put(t.allH, { k: all[4] })}</h2><p class="on-big">${put(t.allP, { c: N.us.length })}</p></div>
+<label class="on-ab"><span>${t.allB}</span><select data-all-biz>${ix.kinds.map(k => `<option value="${k[0]}"${k[0] === FIRST.kind ? " selected" : ""}>${esc(cap(k[1 + L]))}</option>`).join("")}</select></label>
+<div class="on-us"><svg viewBox="0 0 1200 820" role="img" aria-label="${esc(t.allF)}">${N.svg}</svg><canvas aria-hidden="true"></canvas><p class="on-ut" data-all-tip hidden></p></div>
+<ul class="on-al">${t.allL.map((x, i) => `<li><i data-lv="${i}"></i>${x}</li>`).join("")}</ul>
+<div class="on-af"><ol class="on-an" aria-live="polite">${t.allN.map((x, i) => `<li><b data-all-n="${i}">${num(all[i])}</b><span>${x}</span></li>`).join("")}</ol>
+<p class="gv-ctas on-ag"><a class="gv-btn" href="#briefing" data-all-go>${t.allA}</a></p></div>
+<script type="application/json" data-all-data>${JSON.stringify({ at: N.at, names: N.us.map(x => x[1 + L]), slugs: N.us.map(x => x[0]), kinds: N.kinds, tip: t.allT, plan: open }).replace(/</g, "\\u003c")}</script>
 </div></section>
 <section class="on-sec on-line"><div class="gv-w"><h2>${t.saysH}</h2><p class="on-big">${t.says}</p></div></section>
 <section class="on-sec on-dark" id="engine"><div class="gv-w on-field" data-dots data-n="${c.permissions}" data-near="${reach}" data-need="${rows.length}"><div class="on-fh"><p class="gv-eye">${t.dotK}</p><h2>${say(t.dotH)}</h2><p class="on-big">${t.dotP}</p></div>
@@ -175,9 +223,9 @@ ${tags.map((h, i) => `<p class="on-tag" data-tag="${i}"${i < 3 ? ` style="right:
 <div class="on-code" translate="no"><p>${t.ask}</p><pre>plan_preview({
 ${lines(CALL.args, "  ")}})</pre><p>${t.got}</p><pre>{
 ${lines(CALL.permit, "  ")}}</pre><p class="on-more">${t.more}</p></div></div></section>
-<section class="on-sec" id="briefing"><div class="gv-w on-two"><div><p class="gv-eye">${t.endK}</p><h2>${t.endH}</h2><p class="on-big">${t.end}</p></div>
-<form class="on-form" data-brief novalidate><div class="on-in">${box("email", f.email, 'type="email" autocomplete="email" required maxlength="320"')}${box("company", f.company, 'autocomplete="organization" required maxlength="300"')}${box("name", f.name, 'autocomplete="name" maxlength="200"')}${box("next", f.next, `placeholder="${esc(f.nextPh)}" maxlength="300"`)}
-<label class="on-all"><span>${f.scale}</span><select name="scale"><option value="">${f.scale0}</option>${f.scales.map(x => `<option>${x}</option>`).join("")}</select></label></div>
+<section class="on-sec" id="briefing"><div class="gv-w on-two"><div><p class="gv-eye">${t.endK}</p><h2>${t.endH}</h2><p class="on-big">${t.end}</p><p class="on-links"><a class="gv-link" href="${l === "zh" ? "/zh" : ""}/pricing">${t.cost}${chev}</a></p></div>
+<form class="on-form" data-brief novalidate><div class="on-in">${box("email", f.email, 'type="email" autocomplete="email" required maxlength="320"')}${box("company", f.company, 'autocomplete="organization" maxlength="300"')}${box("next", f.next, `placeholder="${esc(f.nextPh)}" maxlength="300"`)}
+<label><span>${f.scale}</span><select name="scale"><option value="">${f.scale0}</option>${f.scales.map(x => `<option>${x}</option>`).join("")}</select></label></div>
 <button type="submit" class="gv-btn">${f.send}</button><p class="on-note"><span data-say role="status"></span>${f.note}</p>
 <p class="on-done" data-done hidden tabindex="-1">${f.done}</p></form></div></section>`;
 }
@@ -191,38 +239,55 @@ html .snw{background:rgba(238,242,247,.94)}
 .gv .gv-eye{color:var(--ac);margin-bottom:14px}
 .on-top{background:var(--cool);padding-block:28px 44px}
 .on-top>.gv-w{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);position:relative}
-.gv .on-top h1{font-size:clamp(46px,5.2vw,68px);line-height:1}
+.gv .on-top h1{font-size:clamp(46px,5.2vw,66px);line-height:1.02}
 html[lang^="zh"] .gv .on-top h1{font-size:clamp(42px,4.8vw,62px);line-height:1.15}
 .on-top .gv-lead{margin-top:20px;max-width:27em;color:var(--fg2)}
 .on-top .gv-ctas{margin-top:26px}
 .gv .on-top .gv-ghost{background:transparent;box-shadow:inset 0 0 0 1px rgba(14,19,26,.22)}
 .gv .on-top .gv-ghost:hover{background:#FFFFFF}
-.on-pick{display:grid;gap:12px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);margin-top:34px;max-width:440px}
+.on-who{display:grid;gap:20px;margin-top:36px}
+.gv .on-who p{font-size:14px;line-height:20px;color:var(--fg3)}
+.gv .on-who ul{display:flex;flex-flow:row wrap;justify-content:flex-start;align-items:center;gap:8px 26px;min-height:42px;margin-top:6px}
+.on-who li{display:grid;align-items:center;height:42px}
+.on-who img{display:block;width:auto;height:var(--h);filter:brightness(0);opacity:.82}
+.on-stage{display:grid;gap:12px;min-width:0;align-content:start;scroll-margin-top:76px}
+.on-pick{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.gv .on-play{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:10px;height:48px;padding:0 20px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.on-play path{fill:currentColor}.on-play .st,.on-play[aria-pressed="true"] .go{display:none}.on-play[aria-pressed="true"] .st{display:block}
 .on-pick label,.on-form label{display:grid;gap:6px;min-width:0}
 .on-pick label span,.on-form label span{font-size:14px;line-height:20px;font-weight:500;color:var(--fg)}
 .on-pick select,.on-form input,.on-form select{width:100%;height:48px;padding:0 16px;border:0;border-radius:10px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(14,19,26,.18);font:500 16px/1.2 var(--sans);color:var(--fg);-webkit-appearance:none;appearance:none}
 .on-form input::placeholder{color:var(--fg3);font-weight:400;opacity:1}
 .on-pick select,.on-form select{padding-right:40px;background:#FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%234D5866' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center;text-overflow:ellipsis;cursor:pointer}
 .on-pick select:focus-visible,.on-form :is(input,select):focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-.on-pick>p{grid-column:1/-1;margin:0;min-height:22px;font-size:15px;line-height:22px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.gv .on-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;font-size:16px;line-height:24px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.on-sum span{min-height:24px}
 .gv .on-check{margin-top:40px}
 /* the figure. Its sheet is a tenth wider than the nation on the right, so it stands a little right of its column: what runs past the
    screen there is empty (data-bleed), and the plates' names have the room on the left */
-.on-fig{position:relative;left:6%;width:100%;max-width:860px;margin-inline:auto}
-.on-fig svg{display:block;width:100%;height:auto;overflow:visible}
-.on-fig path{fill:none;stroke-linejoin:round}
-.on-fig .sh{fill:#17263C;opacity:.09}
-.on-fig .si{fill:#A9BCD3}.on-fig .to{fill:#FFFFFF;stroke:#8198B4;stroke-width:1}.on-fig .li{stroke:#CBD7E5;stroke-width:.8}
-.on-fig [data-lv="2"] .to{fill:#F7FAFD}.on-fig [data-lv="1"] .to{fill:#DCE8F5}.on-fig [data-lv="1"] .si{fill:#8FA9C8}
-.on-fig [data-lv="0"] .to{fill:#7399C6;stroke:#4A74A6}.on-fig [data-lv="0"] .si{fill:#3F6796}.on-fig [data-lv="0"] .li{stroke:#96B5D8}
-.on-fig .sp{fill:#7399C6;stroke:#3F6796;stroke-width:1}
-.on-fig .co{fill:#7399C6;opacity:.14}.on-fig .cl{stroke:#7399C6;stroke-width:1;opacity:.8}
-.on-fig .ro{stroke:#1F4E86;stroke-width:1.5;opacity:.34}.on-fig .rn{stroke:#0E131A;stroke-width:2.6}
+.on-map{position:relative}
+.on-fig{position:relative;width:100%;max-width:860px;margin-inline:auto;scroll-margin-top:72px}
+.on-map>svg{display:block;width:100%;height:auto;overflow:visible;touch-action:manipulation}
+/* close to a point the figure is a window: its edges fade, so nothing is cut */
+.on-fig.near .on-map>svg{overflow:hidden}
+.on-map::after{content:"";position:absolute;inset:-1px;pointer-events:none;opacity:0;transition:opacity .3s;background:linear-gradient(90deg,var(--cool),rgba(238,242,247,0) 7%,rgba(238,242,247,0) 93%,var(--cool)),linear-gradient(var(--cool),rgba(238,242,247,0) 7%,rgba(238,242,247,0) 93%,var(--cool))}
+.on-fig.near .on-map::after{opacity:1}
+.on-map>svg path{fill:none;stroke-linejoin:round}
+.on-map>svg .sh{fill:#17263C;opacity:.09}
+.on-map>svg .si{fill:#A9BCD3}.on-map>svg .to{fill:#FFFFFF;stroke:#8198B4;stroke-width:1}.on-map>svg .li{stroke:#CBD7E5;stroke-width:.8}
+.on-map>svg [data-lv="2"] .to{fill:#F7FAFD}.on-map>svg [data-lv="1"] .to{fill:#DCE8F5}.on-map>svg [data-lv="1"] .si{fill:#8FA9C8}
+.on-map>svg [data-lv="0"] .to{fill:#7399C6;stroke:#4A74A6}.on-map>svg [data-lv="0"] .si{fill:#3F6796}.on-map>svg [data-lv="0"] .li{stroke:#96B5D8}
+.on-map>svg .sp{fill:#7399C6;stroke:#3F6796;stroke-width:1}
+.on-map>svg .co{fill:#7399C6;opacity:.14}.on-map>svg .cl{stroke:#7399C6;stroke-width:1;opacity:.8}
+.on-map>svg .ro{stroke:#1F4E86;stroke-width:1.5;opacity:.34}.on-map>svg .rp{stroke:#1F4E86;stroke-width:2.4}.on-map>svg .rn{stroke:#0E131A;stroke-width:3}
 .nd{cursor:pointer}
 .nd circle{fill:#FFFFFF;stroke:#0E131A;stroke-width:1.5;transition:fill .18s}
 .nd text{font:600 13.5px/1 var(--sans);font-variant-numeric:tabular-nums;text-anchor:middle;fill:#0E131A;pointer-events:none}
 .nd:hover circle{fill:#DCE8F5}
-.nd.on circle{fill:#0E131A}.nd.on text{fill:#FFFFFF}
+.nd.did circle{fill:#1F4E86;stroke:#1F4E86}.nd.on circle{fill:#0E131A}:is(.nd.on,.nd.did) text{fill:#FFFFFF}
+.nd.did:hover circle{fill:#2F69AC}
+.gv .on-tip{position:absolute;z-index:3;display:grid;gap:1px;width:max-content;max-width:270px;padding:10px 14px;border-radius:10px;background:var(--fg);color:#FFFFFF;font-size:14px;line-height:20px;transform:translateY(-50%);pointer-events:none}
+.gv .on-tip[hidden]{display:none}.on-tip span{font-weight:500}.on-tip small{font-size:13px;line-height:18px;color:#C9D8E9}
 .gv .on-tag{position:absolute;display:grid;gap:0;transform:translateY(-50%);text-align:right;white-space:nowrap;font-size:13px;line-height:18px;color:var(--fg2);transition:opacity .25s;pointer-events:none;text-shadow:0 0 2px var(--cool),0 0 2px var(--cool),0 0 3px var(--cool),0 0 3px var(--cool),0 0 4px var(--cool),0 0 5px var(--cool)}
 .on-tag::before{content:"";position:absolute;left:calc(100% + 6px);top:50%;width:18px;height:1px;background:#8198B4}
 .on-tag b{font-weight:600;color:var(--ac)}.on-tag span{font-weight:500;color:var(--fg)}.on-tag small{font-size:13px}
@@ -240,30 +305,47 @@ html[lang^="zh"] .gv .on-top h1{font-size:clamp(42px,4.8vw,62px);line-height:1.1
 @keyframes on-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes on-in{from{opacity:0}}
 }
-/* the filing order, and the one permission taken apart */
-.on-one{display:grid;gap:18px;min-width:0}
-.gv .on-seq{display:flex;flex-wrap:wrap;gap:8px}
-.on-seq button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:#FFFFFF;font:600 14px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--fg);cursor:pointer}
-.on-seq button b{font-weight:600;color:inherit}
-.on-seq button span{display:none}
-.on-seq button:hover{background:#DCE8F5}
+/* the filing order by name, and the one permission taken apart */
+.on-one{display:grid;gap:14px;min-width:0}
+.gv .on-seq{display:none}
+.on-seq button{display:grid;grid-template-columns:26px minmax(0,1fr);gap:1px 10px;width:100%;align-content:start;padding:10px 12px;border:0;border-radius:10px;background:none;font:400 15px/21px var(--sans);text-align:left;color:var(--fg);cursor:pointer}
+.on-seq b{grid-row:1/span 2;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ac)}
+.on-seq span{font-weight:500}.on-seq small{font-size:14px;line-height:19px;color:var(--fg2)}
+.on-seq button:hover{background:#FFFFFF}
 .on-seq button[aria-pressed="true"]{background:var(--fg);color:#FFFFFF}
-.on-seq button:focus-visible,.on-ar:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.on-card{display:grid;gap:18px;padding:24px;border-radius:18px;background:#FFFFFF;box-shadow:0 1px 2px rgba(14,19,26,.05),0 24px 60px -36px rgba(14,30,54,.4)}
-html .gv .on-card h2{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;font:600 20px/27px var(--sans);letter-spacing:-.01em}
-.on-card h2 i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--fg);font:600 13px/1 var(--sans);color:#FFFFFF}
-.on-card dl{display:grid;gap:14px 28px;grid-template-columns:minmax(0,1fr);margin:18px 0 0}
-.on-card dl div{display:grid;gap:2px;align-content:start;min-width:0}
-.on-card dt{font-size:14px;line-height:20px;font-weight:500;color:var(--ac)}
-.on-card dd{min-width:0;margin:0;font-size:15px;line-height:23px;color:var(--fg);overflow-wrap:break-word}
+.on-seq button[aria-pressed="true"] :is(b,small){color:#C9D8E9}
+.on-seq button:focus-visible,.on-ar:focus-visible,.on-x:focus-visible,.on-txt:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.on-card{position:relative;display:grid;gap:8px;align-content:start;justify-items:stretch;margin-top:14px;padding:14px 20px 12px;border-radius:18px;background:#FFFFFF;box-shadow:0 1px 2px rgba(14,19,26,.05),0 24px 60px -30px rgba(14,30,54,.45);overflow:hidden;touch-action:pan-y}
+.on-card>:is([data-body],[data-fin]){padding-right:10px}
+.on-bar{position:absolute;inset:0 auto auto 0;width:100%;height:4px;background:var(--ac);transform-origin:0 0;transform:scaleX(var(--p));transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+.gv .on-go{display:flex;align-items:center;gap:6px;min-height:44px}
+.gv .on-at{display:flex;gap:10px;margin-right:auto;font-size:14px;line-height:20px;color:var(--fg3);font-variant-numeric:tabular-nums}
+.on-at b{font-weight:600;color:var(--ac)}
+html .gv .on-card h2{font:600 21px/28px var(--sans);letter-spacing:-.01em}
+.on-card dl{display:grid;gap:9px;margin:10px 0 0}
+.on-card dl div{display:grid;gap:1px;align-content:start;min-width:0}
+.on-card dt{font-size:13px;line-height:18px;font-weight:500;color:var(--ac)}
+.on-card dd{min-width:0;margin:0;font-size:15px;line-height:22px;color:var(--fg);overflow-wrap:break-word}
 .on-card dd a{color:var(--fg);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .on-card dd small{font-size:14px;color:var(--fg3);white-space:nowrap}
 .on-card q{quotes:"\\201C" "\\201D"}
-.on-ac{display:grid;gap:1px}
-.gv .on-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.on-ar{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:var(--cool);color:var(--fg);cursor:pointer}
-.on-ar:hover{background:#DCE8F5}.on-ar[data-prev] svg{transform:scaleX(-1)}
-.on-go .gv-link{margin-left:8px}
+.on-ac span{margin-right:14px}.on-ac span.t{display:block;margin:0}
+.on-x{display:none;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;color:var(--fg2);cursor:pointer}
+.on-x:hover{background:var(--cool)}
+.on-ar{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:var(--cool);color:var(--fg);cursor:pointer}
+.on-ar:hover{background:#DCE8F5}.on-ar:disabled{opacity:.4;cursor:default}.on-ar[data-prev] svg{transform:scaleX(-1)}
+.on-txt{justify-self:start;height:44px;margin-left:-12px;padding:0 12px;border:0;border-radius:10px;background:none;font:500 15px/1 var(--sans);color:var(--fg);cursor:pointer}
+.on-txt:hover{background:var(--cool)}
+.on-card h2 span{display:block}
+[data-fin]:not([hidden]){display:grid;gap:14px;justify-items:start}[data-fin]>p{font-size:16px;line-height:25px;color:var(--fg2)}
+[data-fin] form{display:grid;gap:12px;width:100%}[data-fin] label{display:grid;gap:6px;font-size:14px;line-height:20px;font-weight:500}
+[data-fin] input{width:100%;height:48px;padding:0 16px;border:0;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(14,19,26,.22);font:500 16px/1.2 var(--sans);color:var(--fg)}
+[data-fin] input:focus-visible{outline:2px solid var(--ac);outline-offset:1px}[data-fin] input[aria-invalid="true"]{box-shadow:inset 0 0 0 2px #B3261E}
+[data-fin] form.sent>:not(.on-done){display:none}
+@media (prefers-reduced-motion:no-preference){.on-card.fresh [data-body]>*{animation:on-say .38s cubic-bezier(.2,.75,.2,1) .12s both}@keyframes on-say{from{opacity:0;transform:translateY(10px)}}}
+/* what it has been used on */
+.on-proof .on-n{gap:6px;align-content:start}.on-proof .on-n span{font-size:16px;line-height:24px;color:var(--fg2)}.on-proof h3{margin-top:10px}.on-proof .on-3 b{white-space:nowrap}
+@media (min-width:1024px){.on-proof .on-3 li{grid-template-rows:subgrid;grid-row:span 4}.gv .on-proof .on-3{row-gap:8px}}
 /* the sections */
 .on-sec{padding-block:72px;scroll-margin-top:64px}
 .on-tint{background:var(--cool)}
@@ -273,6 +355,21 @@ html[lang^="zh"] .gv .on-sec h2{font-size:clamp(28px,3.5vw,46px);line-height:1.2
 .on-line .gv-w,.on-hd,.on-two{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
 .on-two h2+.on-big{margin-top:22px}
 .gv .on-links{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
+/* the whole country at once: the words in the corner the map leaves empty, the counts in the other */
+.gv .on-land h2 b{font-weight:inherit;color:inherit;font-variant-numeric:lining-nums tabular-nums}
+.on-land .gv-w{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.on-ah .on-big{margin-top:20px;max-width:27em}
+.on-ab{display:grid;gap:6px;grid-template-columns:minmax(0,1fr);max-width:320px}.on-ab span{font-size:14px;line-height:20px;font-weight:500;color:#BFD0E4}
+.on-ab select{width:100%;min-width:0;height:52px;padding:0 44px 0 18px;border:0;border-radius:12px;background:#1B3657 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23FFFFFF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 16px center;color:#FFFFFF;font:500 17px/1.2 var(--sans);-webkit-appearance:none;appearance:none;cursor:pointer}.on-ab select:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+.on-us{position:relative;margin:-12% -16px 0}.on-us svg{display:block;width:100%;height:auto;overflow:visible}.on-us path{fill:none;stroke-linejoin:round}.on-us .as{fill:#0A1626}.on-us .at{fill:#17304F}.on-us .al{stroke:#2A4A72;stroke-width:1}
+.on-us canvas{position:absolute;inset:0;width:100%;height:100%;cursor:default}.on-us canvas.hit{cursor:pointer}
+.gv .on-ut{position:absolute;z-index:1;transform:translate(-50%,calc(-100% - 12px));padding:8px 12px;border-radius:9px;background:#FFFFFF;color:#0E131A;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;pointer-events:none}
+.gv .on-an{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}.on-an li{display:grid;gap:2px;align-content:start}.on-an b{font:400 42px/1.1 var(--serif);letter-spacing:-.02em;color:#FFFFFF;font-variant-numeric:lining-nums tabular-nums}.on-an span{font-size:15px;line-height:22px;color:#BFD0E4;text-wrap:balance}
+.gv .on-al{display:flex;flex-flow:row wrap;gap:6px 20px}.on-al li{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;color:#BFD0E4}.on-al i{width:12px;height:12px;border-radius:3px}.on-al [data-lv="0"]{background:#FFFFFF}.on-al [data-lv="1"]{background:#A9CBF2}.on-al [data-lv="2"]{background:#5C93D1}.on-al [data-lv="3"]{background:#2C5C95}
+.gv .on-land .gv-btn{height:52px;max-width:100%;padding:0 clamp(16px,5.2vw,26px);border-radius:14px;background:#FFFFFF;color:#0E131A;font-size:16px;font-weight:600}.gv .on-land .gv-btn:hover{background:#DCE8F5}.gv .on-land .gv-btn:focus-visible{outline-color:#FFFFFF}
+.on-af{display:grid;gap:28px}
+@media (min-width:640px){.on-us{margin-inline:-24px}}
+@media (min-width:1024px){.on-land{padding-block:72px 80px}.on-ah{position:absolute;z-index:1;left:40px;top:0;width:min(42%,480px)}.on-ab{position:absolute;z-index:1;right:40px;top:0;width:300px}.on-us{margin:-6px -20px 0}.on-al{position:absolute;right:40px;bottom:122px}.on-af{grid-template-columns:minmax(0,1fr) auto;align-items:end;margin-top:8px}.gv .on-an{grid-template-columns:repeat(4,auto);justify-content:start;gap:44px}}
 /* the engine: every permission on file, on one dark band */
 .on-dark{background:var(--night);overflow:clip}
 .gv .on-dark h2,.on-dark .on-field li b{color:#FFFFFF}
@@ -332,19 +429,21 @@ html .gv .on-log li{position:relative;display:grid;grid-template-columns:104px m
 .on-done{font-size:20px;line-height:30px;color:var(--fg);outline:none;overflow-wrap:anywhere}
 .on-done b{font-weight:600}
 @media (max-width:639px){
-.nd text{display:none}.nd circle{r:12px}.nd.on circle{r:17px}
+.on-fig:not(.near) .nd text{display:none}.on-fig:not(.near) .nd circle{r:12px}
 .gv .on-tag{font-size:12px;line-height:15px}.on-tag small{display:none}.on-tag::before{display:none}
-.on-pick{grid-template-columns:repeat(2,minmax(0,1fr))}
 html .gv .on-log li{grid-template-columns:72px minmax(0,1fr);gap:12px}
 .on-pick select{padding:0 32px 0 14px;background-position:right 12px center}
-.on-fig{margin-block:4px 16px}
+.on-fig{margin-top:4px}.on-card{margin-top:34px}
+.gv .on-who ul{gap:4px 15px}.on-who img{height:calc(var(--h)*.78)}
 .gv .on-tag[data-tag="3"]{bottom:-14px}
 .gv .on-4{gap:36px}
 .on-4 li{grid-template-columns:108px minmax(0,1fr);column-gap:18px;gap:4px 18px}
 .on-4 li>*{grid-column:2}
 .gv .on-4 .on-gl{grid-column:1;grid-row:1/span 4;width:116px;height:109px;margin:0 0 0 -6px}
 }
-@media (min-width:640px){.on-in,.gv .on-4,.gv .on-ctl,.on-mem{grid-template-columns:repeat(2,minmax(0,1fr))}.on-all,.on-mem figcaption{grid-column:1/-1}.gv .on-field ol{grid-template-columns:repeat(3,minmax(0,1fr))}.on-field canvas{aspect-ratio:720/470}.on-form{padding:32px}.on-card dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:640px){.on-in,.gv .on-4,.gv .on-ctl,.on-mem{grid-template-columns:repeat(2,minmax(0,1fr))}.on-all,.on-mem figcaption{grid-column:1/-1}.gv .on-field ol{grid-template-columns:repeat(3,minmax(0,1fr))}.on-field canvas{aspect-ratio:720/470}.on-form{padding:32px}.on-pick{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto}.gv .on-play{grid-column:auto}
+.gv .on-seq{display:block;columns:2;column-gap:16px;margin-inline:-12px}.on-seq li{break-inside:avoid}}
+@media (min-width:640px) and (max-width:1023px){.on-card dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px}}
 @media (min-width:1024px){
 .on-sec{padding-block:112px}
 .gv .on-4{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:48px}.gv .on-3,.gv .on-ctl{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:56px}.gv .on-ctl{margin-top:88px}
@@ -352,14 +451,12 @@ html .gv .on-log li{grid-template-columns:72px minmax(0,1fr);gap:12px}
 .on-hd,.on-line .gv-w{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px;align-items:end}
 .on-mem{gap:40px 56px;margin-top:56px}
 .on-form,.on-code{padding:36px}
-.gv .on-seq{display:grid;gap:8px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
-.on-seq button{width:100%;height:56px;align-content:center;gap:6px}
-.on-seq button span{display:block;font-size:13px;font-weight:400;line-height:16px;color:var(--fg2)}
-.on-seq button[aria-pressed="true"] span{color:#C9D8E9}
-.on-card{padding:28px 32px}
-.on-card dl{grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,7fr) minmax(0,5fr);gap:14px 36px;min-height:118px}
+.gv .on-seq{columns:4}
 .on-one{grid-column:1/-1}
-.on-card{position:relative}.gv .on-go{position:absolute;right:28px;top:22px}html .gv .on-card h2{padding-right:300px;min-height:40px}
+/* the answer opens beside its point, on the side the eye leaves free */
+.on-fig .on-card{position:absolute;z-index:2;right:0;top:0;width:min(392px,54%);margin:0;padding:16px 14px 12px 24px;visibility:hidden;opacity:0;transform:translateX(18px);transition:opacity .3s,transform .4s cubic-bezier(.2,.75,.2,1),visibility 0s .3s}
+.on-fig.near .on-card{visibility:visible;opacity:1;transform:none;transition-delay:.18s,.18s,0s}
+.on-x{display:grid}
 /* the words stand in the corner the plate leaves free, and the counts in the other one */
 .on-dark{padding-block:88px 84px}
 .on-field{position:relative}
@@ -370,9 +467,9 @@ html .gv .on-log li{grid-template-columns:72px minmax(0,1fr);gap:12px}
 .on-field li{max-width:248px}
 }
 @media (min-width:1180px){
-.on-top>.gv-w{grid-template-columns:380px minmax(0,1fr);gap:0;align-items:start}
+.on-top>.gv-w{grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:28px 36px;align-items:start}
 .on-say{padding-top:20px;z-index:1}
-.on-fig{left:0;max-width:none;width:calc(100% + 30px);margin:-4px 0 8px 54px}
+.on-fig{max-width:none}
 }
 @media (forced-colors:active){.on-seq button{border:1px solid}}
 `;

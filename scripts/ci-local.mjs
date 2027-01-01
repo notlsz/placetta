@@ -11,13 +11,15 @@
    With Postgres installed it also runs CI's database job (db:migrations-and-tests: scripts/test-db-local.sh).
    Options: --skip a,b   leave some out (the browser ones need Playwright: test:crash, test:touch)
             --only a,b   run just these
+            --fresh      run again what already passed today on exactly this tree (scripts/ci-keep.mjs keeps it)
    Exits 1 when any fails. */
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
 import { availableParallelism } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { keyOf, line, passed } from "./ci-keep.mjs";
 
 const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf("--" + k); return i < 0 ? "" : args[i + 1] ?? ""; };
@@ -78,6 +80,14 @@ const buildOf = (...paths) => { for (const p of paths) try { return JSON.parse(r
 const FILER = new URL("../worker/filer/node_modules/playwright-core/", import.meta.url), mine = process.env.PLAYWRIGHT ? dirname(process.env.PLAYWRIGHT) : "";
 const theirs = buildOf(new URL("browsers.json", FILER)), ours = mine ? buildOf(join(mine, "browsers.json"), join(mine, "../playwright-core/browsers.json"), join(mine, "node_modules/playwright-core/browsers.json")) : theirs;
 if (theirs && ours !== theirs) console.log(`note the browser here is build ${ours || "unknown"} and CI's is ${theirs}: what fits in one can be cut in the other. CI's own: PLAYWRIGHT_BROWSERS_PATH=<a folder> node worker/filer/node_modules/playwright-core/cli.js install chromium-headless-shell, then run this with that folder and PLAYWRIGHT=${fileURLToPath(FILER)}index.mjs`);
+// what this exact tree has already passed today, when a machine stopped a run half way (scripts/ci-keep.mjs)
+const git = (...a) => { try { return execFileSync("git", a, { encoding: "utf8" }).trim(); } catch { return ""; } };
+const KEY = only.size ? null : keyOf({ tree: git("rev-parse", "HEAD^{tree}"), main: git("rev-parse", "origin/main"), node: process.version, browser: `${ours}/${theirs}/${process.env.CHROMIUM_PATH ?? ""}`, packages: behind.join(), dirty: git("status", "--porcelain") });
+const RECORD = KEY && join(git("rev-parse", "--path-format=absolute", "--git-common-dir"), "ci-passed", KEY);
+if (RECORD) mkdirSync(dirname(RECORD), { recursive: true });
+const kept = RECORD && !args.includes("--fresh") && existsSync(RECORD) ? passed(readFileSync(RECORD, "utf8")) : new Set();
+const note = t => { if (RECORD) appendFileSync(RECORD, line(t)); };
+if (kept.size) console.log(`kept ${kept.size} that passed earlier today on exactly this tree: ${[...kept].join(", ")}`);
 const run = t => new Promise(res => {
   const t0 = Date.now();
   const p = t === DB ? spawn("bash", ["scripts/test-db-local.sh"], { stdio: ["ignore", "pipe", "pipe"] })
@@ -85,7 +95,7 @@ const run = t => new Promise(res => {
     : spawn("npm", ["run", "-s", t], { stdio: ["ignore", "pipe", "pipe"] });
   let out = "";
   p.stdout.on("data", d => { out += d; }); p.stderr.on("data", d => { out += d; });
-  p.on("close", code => { console.log(`${code === 0 ? "ok  " : "FAIL"} ${t} (${Math.round((Date.now() - t0) / 1000)}s)`); res({ t, code, out }); });
+  p.on("close", code => { if (code === 0) note(t); console.log(`${code === 0 ? "ok  " : "FAIL"} ${t} (${Math.round((Date.now() - t0) / 1000)}s)`); res({ t, code, out }); });
 });
 
 // what CI builds before the tests that read it: the site's scripts and the guides (built, never committed; CLAUDE.md)
@@ -109,7 +119,8 @@ const failed = [];
 const FN = "functions (build:agent, function-size, deno check, deno test)";
 if (!skip.has("functions") && (!only.size || only.has("functions"))) {
   const deno = await new Promise(res => spawn("deno", ["--version"], { stdio: "ignore" }).on("error", () => res(false)).on("close", c => res(c === 0)));
-  if (!deno) console.log(`skip ${FN}: no deno on PATH here, so only CI's functions job measures the functions`);
+  if (deno && kept.has(FN)) tests.unshift(FN);
+  else if (!deno) console.log(`skip ${FN}: no deno on PATH here, so only CI's functions job measures the functions`);
   else {
     const t0 = Date.now(), steps = [["npm", ["run", "-s", "build:agent"]], ["node", ["scripts/function-size.mjs", "deno"]],
       ...readdirSync("supabase/functions").filter(d => existsSync(`supabase/functions/${d}/index.ts`)).sort().map(d => ["deno", ["check", `supabase/functions/${d}/index.ts`]]),
@@ -121,17 +132,20 @@ if (!skip.has("functions") && (!only.size || only.has("functions"))) {
       if (code !== 0) break;
     }
     console.log(`${code === 0 ? "ok  " : "FAIL"} ${FN} (${Math.round((Date.now() - t0) / 1000)}s)`);
-    tests.unshift(FN);
+    tests.unshift(FN); if (code === 0) note(FN);
     if (code !== 0) failed.push({ t: FN, code, out });
   }
 }
-const queue = [...tests].filter(t => t !== FN);
+const queue = [...tests].filter(t => t !== FN && !kept.has(t));
 // as many suites at once as there are CPUs, up to four (Dec 9: on a 2-CPU machine four at once put the load at 9.8, and two
 // timing checks, test:human's 270-second token and test:lessons' "a long line is read in under a second", failed there
 // and passed alone)
 const WORKERS = Math.max(1, Math.min(4, availableParallelism()));
 await Promise.all(Array.from({ length: WORKERS }, async () => { for (let t; (t = queue.shift());) { const r = await run(t); if (r.code !== 0) failed.push(r); } }));
-for (const f of failed) console.log(`\n--- ${f.t}\n${f.out.split("\n").filter(l => /FAIL|Error|error|failed|^XX |too large|^\$ /.test(l)).slice(-15).join("\n")}`);
+// the lines that say what failed, each with the detail under it; only where there are none, whatever mentions an error ("no error"
+// in a line that passed pushed thirteen real ones off the end: docs/LESSONS.md, 2026-12-31)
+const said = out => { const l = out.split("\n"), hit = l.flatMap((x, i) => /^\s*(FAIL|not ok|XX )|too large/.test(x) ? [x, ...(/^\s{4,}\S/.test(l[i + 1] ?? "") ? [l[i + 1].slice(0, 600)] : [])] : []); return (hit.length ? hit.slice(0, 40) : l.filter(x => !/^ok /.test(x) && /Error|error|failed|^\$ /.test(x)).slice(-15)).join("\n"); };
+for (const f of failed) console.log(`\n--- ${f.t}\n${said(f.out)}`);
 if (!only.size) console.log(`\nonly CI runs: ${Object.entries(NOT_HERE).map(([f, why]) => `${f} (${why})`).join("; ")}`);
-console.log(`\n${tests.length - failed.length} of ${tests.length} suites passed${failed.length ? `; failed: ${failed.map(f => f.t).join(", ")}` : ""}`);
+console.log(`\n${tests.length - failed.length} of ${tests.length} suites passed${kept.size ? ` (${tests.filter(t => kept.has(t)).length} of them earlier today, on exactly this tree)` : ""}${failed.length ? `; failed: ${failed.map(f => f.t).join(", ")}` : ""}`);
 process.exit(failed.length ? 1 : 0);
