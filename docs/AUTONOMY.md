@@ -462,10 +462,9 @@ item in a row on one axis, one focus per screen).
     item 160, the hand sinks; item 161, a plan in square meters.)
 122. (Done 2027-01-01 09:00 UTC: a plan's count or size that differs from the store's is put to the person once, and
     the same plan read again with the same count on file asks nothing, src/plan/seatsDoc.ts markAsked; log.)
-123. The first store's words the same way: "120-seat restaurant" puts the permit in the first plan too, and a Seats
-    fact or the store's own count under the city's leaves it there. The first plan's step has no seatsWords mark (the
-    plan predates it); mark it where src/plan/preview.ts adds it from seatsSaid, and let wordsUndone read the one-store
-    Seats fact as it reads a store's count, so the original is held to its own room as its copies are.
+123. (Done 2027-01-01 13:00 UTC: the first plan's place of assembly permit that only the business's words put there is
+    marked seatsWords (src/plan/preview.ts), and wordsUndone holds it to the store's own count or, with one store, the
+    Seats fact, as a copy's is; log. Remainder: item 164, the step saying so on its face.)
 124. Tell the owner on the Updates list, not only in the chat: a step taken back by a count typed on the store's page
     is said in the chat and kept in the audit trail, but an owner who typed it and left sees nothing on Home. Add it to
     the run's summary lines (serverRun.ts selfAdded is the pattern) so it reaches the next Update.
@@ -754,9 +753,29 @@ item in a row on one axis, one focus per screen).
 163. Say on the store's page what a plan says against it: a difference put in the chat (planAsked) is seen only there.
     Show it once on the store's page beside its seats or size ("pell-plan.pdf says 90"), with Use 90, so the owner can
     answer where the count lives, the chat's answer and the page's being the same record.
+164. The first plan's step says why: a copy's place of assembly step says "Added because the business's own words says
+    120" (src/replicate.ts assemblyWhy), while the first plan's, now marked seatsWords too, keeps the library's line, so
+    the owner can't see that the words alone put it there until a count takes it back. Write the same why on it in
+    previewPlan, with the agency's quote, and check the plan screen at 375, 768 and 1280.
+165. A Seats fact with no store: a workspace made before stores (stores empty, one location) keeps a words-only step
+    whatever its Seats fact says, since wordsUndone is called for a store. Read it for the one location too, or give such
+    a workspace its store first (normalizeState), so the count holds the step there as well.
 
 ## Log
 
+- 2027-01-01 13:00 UTC (Jan 1 8 am, Eastern), autonomy builder: the first plan's place of assembly permit is held to the
+  store's own count (item 123; no database read is open to this run, so the feedback query was not run; items 1 to 5,
+  12, 16, 17, 76, 88, 99 and 104 still wait). Before, "120-seat restaurant" in New York City put the Place of Assembly
+  certificate in the first plan as a step, and when the floor plan's Seats (40) or the count typed on the store's page
+  came in under the city's 75, the step stayed: the owner had to see it no longer applied and decline it (1 step to
+  notice and decline), while a copied store's had been taken back by itself since item 101. Now previewPlan marks the
+  step seatsWords when no count was asked or answered, and wordsUndone reads the store's count or, with one store, the
+  Seats fact, so the step is taken out with why in the audit trail and in remember's answer (0 steps); at or over the
+  count it stays, now said as the count's, and a higher count later puts it back. A step waiting for approval, filed
+  or filled, or a Seats fact with two stores, never takes it out. 14 new checks in test:plan and 2 in test:agent, all
+  red without it. No screen changed. Score 9: the same record held to the count that decides it, as Sierra and EliseAI
+  re-derive a step when its fact changes; short of 9.5 because the first plan's step doesn't yet say on its face that
+  the words put it there (item 164), and a workspace with no store isn't covered (item 165).
 - 2027-01-01 09:00 UTC (Jan 1 4 am, Eastern), autonomy builder: a plan's count put to the owner once stays answered
   (item 122; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88,
   99 and 104 still wait). Before, a floor plan whose seats (or floor area) differed from the store's count on file was

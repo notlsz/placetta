@@ -4345,6 +4345,17 @@ async function seatsArrive() {
   const rem = callNamed(r, "remember")[0], row = r.w.apps.find(a => a.official === "sf-fire-assembly");
   ok(rem.ok && (rem.parsed?.added_to_plan as { official_form_id: string }[] | undefined)?.[0]?.official_form_id === "sf-fire-assembly" && /80/.test(String((rem.parsed?.added_to_plan as { why: string }[])[0].why)), "remember Seats 80: the tool says the permit was added and why", rem.parsed);
   ok(!!row && r.w.stores![0].apps!.includes(row!.id) && /says 80/.test(row!.next?.en ?? ""), "the permit is a step of the store's plan with why on it", row?.next);
+  // the first plan's step only its words put there (item 123): the one store's Seats under the city's takes it back
+  {
+    const first = firstWorkspaceFor({ what: "120-seat restaurant", city: "New York", state: "NY", lang: "en", months: 4, address: "9 Pell St, New York, NY 10013" }).state;
+    const had = first.apps.find(a => a.official === "nyc-paco");
+    const back = await agent({ ws: first, prompt: "The floor plan says 40 seats.", script: [() => ask(["remember", { label: "Seats", value: "40", group: "operations" }]), () => say("Saved 40 seats, and took the Place of Assembly certificate out of the plan.")] });
+    const out = callNamed(back, "remember")[0].parsed?.taken_out_of_plan as { official_form_id: string; why: string }[] | undefined;
+    ok(had?.seatsWords === 120 && !back.w.apps.some(a => a.official === "nyc-paco") && out?.[0]?.official_form_id === "nyc-paco" && /says 40/.test(out[0].why) && /120 seats/.test(out[0].why),
+      "remember Seats 40 on the first plan of a 120-seat restaurant: the certificate the words put in is taken out, and the tool says why", out);
+    const stays = await agent({ ws: first, prompt: "It seats 90.", script: [() => ask(["remember", { label: "Seats", value: "90" }]), () => say("Saved.")] });
+    ok(stays.w.apps.some(a => a.official === "nyc-paco" && a.seatsWords === undefined) && !callNamed(stays, "remember")[0].parsed?.taken_out_of_plan, "90 keeps it, now held by the count on file");
+  }
   const few = await agent({ ws: one, prompt: "It seats 30.", script: [() => ask(["remember", { label: "Seats", value: "30" }]), () => say("Saved.")] });
   ok(!few.w.apps.some(a => a.official === "sf-fire-assembly") && !callNamed(few, "remember")[0].parsed?.added_to_plan, "30 seats adds nothing");
   const two = workspace({ business: same("Valencia Noodle House"), meta: { what: "Noodle restaurant" },
