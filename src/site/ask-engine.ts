@@ -1,0 +1,55 @@
+/* The reader behind /ask, in a thread of its own so typing and the Earth never wait for it: the whole engine (src/ask, the
+   app's own plan engine under it), the site's reader of places, and where on Earth each is. A line comes in, an answer goes out
+   in a few thousandths of a second; the state's or the country's own list is fetched after the first answer and the line
+   answered again with it. Nothing typed leaves the device: the only files asked for are lists.
+   Built by `npm run site:check` into site/ask-engine.js; the page falls back to loading it as a script where a browser
+   won't start a worker (window.PlacettaAsk). */
+import { load, read, type Index } from "./where";
+import { ask, type Asked, type Read } from "../ask";
+import type { PageShard } from "../licenses/pages";
+import AT from "../ask/at.json";
+import TOWNS from "../ask/towns.bin";
+
+export type Question = { n: number; line: string; passport?: string; old?: boolean };
+/** A place pressed on the planet, and the town nearest to it: its name as a line would say it. */
+export type Near = { near: [number, number]; id: number };
+export type Town = { id: number; town: { en: string; cc: string; st: string; at: [number, number] } | null };
+export type Answer = { n: number; a: Asked; at: [number, number] | null; kind: string; slug: string; name: string; plan: boolean; more: boolean };
+type Files = Record<string, string>;
+const at = AT as { countries: Record<string, number[]>; states: Record<string, number[]>; cities: Record<string, number[]> };
+const kept = new Map<string, Promise<PageShard | null>>(); let given: Files = {}, ready: Promise<void> | null = null, towns = new Map<string, number>(), names: { en: string; cc: string; st: string; big: number }[] = [], listed = (_city: string, _kind: string): boolean => false;
+const get = async (u: string): Promise<string> => { if (u in given) return given[u]; const r = await fetch(u); if (!r.ok) throw new Error(u); return r.text(); };
+const spots = new Int16Array(Uint8Array.from(atob(TOWNS), (c) => c.charCodeAt(0)).buffer), key = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** The lists a first answer needs: the places and the plans' index. Where the towns are comes with this file. */
+export function start(files: Files = {}): Promise<void> {
+  given = files; return (ready ??= (async () => {
+    const [text, index] = await Promise.all([get("/where.txt"), get("/guides/plan/index.json")]);
+    const ix = JSON.parse(index) as Index, kinds = new Map(ix.kinds.map((k, i) => [k[0], i])), has = new Map(ix.cities.map((c) => [c[0], c[4]])); load(text, ix); listed = (c, k) => !!has.get(c)?.includes(kinds.get(k) ?? -1);
+    let where = "", i = 0; const m = new Map<string, number>(), all: typeof names = []; for (const l of text.slice(text.lastIndexOf("\n\n") + 2).split("\n")) { if (!l) continue; if (l[0] === "=") { where = l.slice(1); continue; } const [en, big] = l.split("|"), k = `${key(en)}|${where}`, [cc, st] = where.split("|"); if (!m.has(k)) m.set(k, i); all.push({ en, cc, st: st ?? "", big: +big || 0 }); i++; } if (i * 2 === spots.length) { towns = m; names = all; } else { towns = new Map(); names = []; }
+  })().catch((e) => { ready = null; throw e; }));
+}
+const ofTown = (en: string, cc: string, st: string): [number, number] | null => { const i = towns.get(`${key(en)}|${cc}${st ? `|${st}` : ""}`); return i === undefined || spots[i * 2] === 32767 ? null : [spots[i * 2] / 180, spots[i * 2 + 1] / 180]; };
+/** Where the Earth turns to: the town, else its city, its state's capital or its country's; for a rule of the whole country's, its capital. */
+export function spotOf(a: Asked, r: Read): [number, number] | null {
+  const p = a.place ?? r.place; if (!p) return a.rows.length ? at.countries.US as [number, number] : null; const own = (p as { at?: [number, number] }).at; if (own) return own;
+  const c = p.slug && at.cities[p.slug]; if (c) return c as [number, number]; if (!p.wide) for (const n of [p.en, p.en.split(", ").pop()!, p.en.split(", ")[0]]) { const s = ofTown(n, p.cc, p.st) ?? ofTown(n, p.cc, ""); if (s) return s; }
+  return (at.states[`${p.cc}|${p.st}`] ?? at.countries[p.cc] ?? null) as [number, number] | null;
+}
+/** The town to say for a place pressed: near, and of some size, since a finger covers a county. */
+export async function near(q: Near): Promise<Town> {
+  await start(given); const [la, lo] = q.near, c = Math.cos((la * Math.PI) / 180); let best = -1, score = Infinity; for (let i = 0; i < names.length; i++) { const x = spots[i * 2]; if (x === 32767) continue; const a = x / 180 - la, b = (((spots[i * 2 + 1] / 180 - lo + 540) % 360) - 180) * c, d = Math.hypot(a, b); if (d > 14) continue; const s = (d + .25) / Math.pow(1 + names[i].big, .42); if (s < score) { score = s; best = i; } }
+  if (best < 0) return { id: q.id, town: null }; const t = names[best], at_: [number, number] = [spots[best * 2] / 180, spots[best * 2 + 1] / 180]; return { id: q.id, town: { en: t.en, cc: t.cc, st: t.st, at: at_ } };
+}
+const shard = (f: string) => { let p = kept.get(f); if (!p) { p = get(`/data/licenses/${f}.json`).then((t) => JSON.parse(t) as PageShard).catch(() => { kept.delete(f); return null; }); kept.set(f, p); } return p; };
+const loaded = new Map<string, PageShard>();
+
+/** Answers a line, then answers it again when a list that could say more has come. */
+export async function answer(q: Question, say: (x: Answer) => void, today = new Date()): Promise<void> {
+  await start(given); const r = read(q.line) as unknown as Read, o = { today: `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`, ...(q.passport ? { passport: q.passport } : {}), ...(q.old === undefined ? {} : { old: q.old }) }, out = (a: Asked, more: boolean) => say({ n: q.n, a, at: spotOf(a, r), kind: r.kind, slug: a.place?.slug || "", name: r.name, plan: !!r.kind && listed(a.place?.slug || "", r.kind), more });
+  const first = ask(q.line, r, o), here = first.files.map((f) => loaded.get(f)); if (first.files.length && here.every(Boolean)) { out(ask(q.line, r, { ...o, shards: here as PageShard[] }), false); return; }
+  out(first, first.files.length > 0); if (!first.files.length) return; const got = await Promise.all(first.files.map(shard)); got.forEach((s, i) => { if (s) loaded.set(first.files[i], s); }); const l = got.filter((s): s is PageShard => !!s); if (l.length) out(ask(q.line, r, { ...o, shards: l }), false);
+}
+if (typeof document === "undefined") { if (typeof self !== "undefined") { const me = self as unknown as { onmessage: (e: MessageEvent) => void; postMessage: (x: unknown) => void }; let last = 0;
+  me.onmessage = (e) => { const m = e.data as { files?: Files } | Question | Near; if ("near" in m) { near(m).then((x) => me.postMessage(x), () => me.postMessage({ id: m.id, town: null })); return; } if (!("n" in m)) { start(m.files).then(() => me.postMessage({ ready: true }), () => me.postMessage({ failed: true })); return; } last = m.n; answer(m, (x) => { if (x.n === last) me.postMessage(x); }).catch(() => me.postMessage({ failed: true })); };
+} } else (window as unknown as { PlacettaAsk: object }).PlacettaAsk = { start, answer, near };

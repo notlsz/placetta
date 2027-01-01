@@ -57,6 +57,11 @@ test("every indexed page gets its copy and the links; the feeds carry news first
   const rss = readFileSync(join(d, "rss.xml"), "utf8");
   assert.equal([...rss.matchAll(/<item>/g)].length, 3);
   assert.match(rss, /<guid isPermaLink="true">https:\/\/www\.placetta\.com\/news\/funding\/<\/guid>/);
+  // a page in Traditional Chinese names its Simplified twin's copy and brings none; one without a twin has its own
+  page("/zh/pricing.html", "定价", "2026-10-20"); page("/zh-hant/pricing.html", "定價", "2026-10-20"); page("/zh.html", "快哉", "2026-10-20"); page("/zh-hant.html", "快哉", "2026-10-20"); page("/zh-hant/alone.html", "只有繁體", "2026-10-20"); run(d);
+  assert.match(readFileSync(join(d, "zh-hant/pricing.html"), "utf8"), /type="text\/markdown" href="\/zh\/pricing\.md">/); assert.match(readFileSync(join(d, "zh-hant.html"), "utf8"), /type="text\/markdown" href="\/zh\.md">/);
+  assert.ok(existsSync(join(d, "zh/pricing.md")) && existsSync(join(d, "zh.md")) && !existsSync(join(d, "zh-hant/pricing.md")) && !existsSync(join(d, "zh-hant.md")), "one copy for both");
+  assert.ok(existsSync(join(d, "zh-hant/alone.md")) && readFileSync(join(d, "zh-hant/alone.html"), "utf8").includes('href="/zh-hant/alone.md"'), "no twin, its own copy");
   // a second run changes nothing (the links aren't added twice)
   const before = readFileSync(join(d, "guides/nyc/tea.html"), "utf8"); run(d);
   assert.equal(readFileSync(join(d, "guides/nyc/tea.html"), "utf8"), before);

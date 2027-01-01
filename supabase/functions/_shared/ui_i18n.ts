@@ -16,7 +16,7 @@ export const UI_LANGS: Record<string, string> = {
 };
 
 /** Names and terms that stay as they are in every language. */
-const KEEP = "Placetta, Odelia, 快哉, the names of US and other agencies when written as acronyms (IRS, EIN, LLC, DBA, COI, SBA, FDA, TTB, ABC, TABC, DOHMH, CDTFA, EDD, USCIS, ICE, OSHA), form numbers (SS-4, I-9, W-9), file types (PDF, CSV, XLSX), product names (Slack, Lark, WeChat, WhatsApp, Stripe, Google, Microsoft, Toast, Square, Shopify), email addresses, web addresses, and units and currency signs";
+const KEEP = "Placetta, Odelia, Yesfall, 快哉, the names of US and other agencies when written as acronyms (IRS, EIN, LLC, DBA, COI, SBA, FDA, TTB, ABC, TABC, DOHMH, CDTFA, EDD, USCIS, ICE, OSHA), form numbers (SS-4, I-9, W-9), file types (PDF, CSV, XLSX), product names (Slack, Lark, WeChat, WhatsApp, Stripe, Google, Microsoft, Toast, Square, Shopify), email addresses, web addresses, and units and currency signs";
 
 /** Where a line of the website stands: its page, the lines right before and after it, and a note on a line that can be
  *  read two ways (scripts/i18n-catalog.mjs, contexts; scripts/i18n-notes.json). A line of the app or a guide has none. */

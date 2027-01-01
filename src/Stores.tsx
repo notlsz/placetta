@@ -39,6 +39,7 @@ import { STORE_DRAG, setDragging, touchPick } from "./storeDrag";
 import { takeStore } from "./openThing";
 import { seatsSet, storeSeats } from "./plan/seatsStep";
 import { seatsCarried } from "./plan/seatsLines";
+import { areaCarried, areaOnFile, areaSet, sqftTyped } from "./plan/areaLines";
 import { placesWaiting } from "./connectorFacts";
 import { closedAnswer } from "./placesClosed";
 import { addressAnswer, addressSaid, contactAnswer, contactSaid, contactSet, type ContactWhat } from "./storeContact";
@@ -319,6 +320,39 @@ function StoreSeats({ s }: { s: Store }) {
   );
 }
 
+/** The store's square footage, where the owner sees the store (docs/AUTONOMY.md item 119): what every open form's size
+ *  line takes, one line under the seats, corrected in place. A new size goes on each open line that was empty, held the
+ *  old size Placetta wrote or an estimate nobody confirmed, the same moment, and she says which (src/plan/areaLines.ts). */
+function StoreArea({ s }: { s: Store }) {
+  const { b, lang, ws, editWs, say, busy } = useApp();
+  const [edit, setEdit] = useState(false);
+  const [v, setV] = useState("");
+  const on = areaOnFile(s);
+  const save = () => {
+    const n = v.trim() === "" ? undefined : sqftTyped(v);
+    const r = n === undefined && v.trim() !== "" ? { ok: false, ws, lines: [] } : areaSet(ws, s.id, n);
+    if (!r.ok) { say(b(B("A whole number of square feet, 1 or more.", "请填写 1 或以上的整数平方英尺。"))); return; }
+    editWs(() => r.ws);
+    setEdit(false);
+    const carried = areaCarried(r.lines);
+    if (carried) say(b(carried));
+  };
+  if (edit) return (
+    <form className="inl sd-seats sd-area" onSubmit={e => { e.preventDefault(); save(); }}>
+      <input autoFocus inputMode="numeric" value={v} onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === "Escape") setEdit(false); }} placeholder={b(B("Square feet inside", "室内面积（平方英尺）"))} aria-label={b(B("Square feet inside", "室内面积（平方英尺）"))} />
+      <Pill kind="ink" sm>{b(B("Save", "保存"))}</Pill>
+    </form>
+  );
+  return (
+    <p className="sd-seats sd-area">
+      {on ? <span>{lang === "zh" ? `面积 ${on} 平方英尺` : `${on.toLocaleString("en-US")} square feet`}</span> : null}
+      <button type="button" className="lnk" disabled={busy} onClick={() => { setV(on ? String(on) : ""); setEdit(true); }}>
+        {on ? b(B("Change", "修改")) : b(B("Add its square footage", "添加面积"))}
+      </button>
+    </p>
+  );
+}
+
 /** The store's phone or hours, where the owner sees the store (docs/AUTONOMY.md item 77): what every form's phone and
  *  hours lines take, with the app it came from, corrected in place in one field. The correction goes on this store and
  *  on each open form line that held the old value, the same moment, and she says which (src/storeContact.ts). */
@@ -441,6 +475,7 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
           <StoreAddress s={s} />
           <StoreClosed s={s} />
           <StoreSeats s={s} />
+          <StoreArea s={s} />
           <StoreContact s={s} what="phone" />
           <StoreContact s={s} what="hours" />
         </div>
