@@ -63,6 +63,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   which signs need a permission and which a registration (DSEDT's 《廣告物安裝許可及登記綜合申請手續》 and its guideline,
   linked from dsedt.gov.mo/zh_MO/web/public/pg_adv_law). Whether a temporary advertisement, one on a vehicle, or a banner
   has a filing of its own under the new law isn't read either: those three rows say only that IAM stopped.
+- Lists of nationalities that are sampled, not quoted whole (2027-01-01): Chad's visa-free list more than doubled and only
+  four names in a row were watched. Its list is quoted whole now (`listed`, src/visas/routes.ts; docs/LESSONS.md). The
+  other routes whose `only` or `notFor` was read from a page's list (Dominica's `DM_3`, Moldova's list of who needs a
+  visa, and the rest in src/visas/world.ts) still carry a sentence or two: read each page again and quote its list
+  whole, a few a run.
 - Hong Kong's Estate Agents Authority (2026-12-31): eaa.org.hk answers every address with "Suspension of Online
   Services" and 404 under it, so `hk-eaa-company-licence` and `hk-eaa-statement-of-particulars` keep December 30 as the
   day last seen and are on `KNOWN_MOVED` (scripts/lessons-properties.ts). Take them off when the licensing page is read
@@ -185,8 +190,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   accounts; across the whole library 79 licences of kinds that usually renew carried no rule (2026-12-10: health permits
   in San Francisco, San Mateo, Alameda and San Diego counties and San Antonio; business licences and tax certificates
   in Las Vegas, Clark County, Henderson, Tampa, Miami, Milpitas and Alhambra; the
-  states' alcohol licences), one a run. Of the states' alcohol licences Georgia's, Florida's, Texas's and
-  Washington's carry a rule (Texas since 2026-12-30, from TABC's own sheet for the permit; Washington since 2026-12-31); Virginia's, New Jersey's, Massachusetts's,
+  states' alcohol licences), one a run. Of the states' alcohol licences Georgia's, Florida's, Texas's,
+  Washington's and Virginia's carry a rule (Texas since 2026-12-30, from TABC's own sheet for the permit; Washington since 2026-12-31; Virginia since 2027-01-01); New Jersey's, Massachusetts's,
   Pennsylvania's and Utah's carry none yet. Read on 2026-12-11 and found to state no term: Tampa's business tax pages
   (tampa.gov/business-tax, its "how do I" and "about us" pages and the new receipt application). Read on 2026-12-12
   and found to state no term: Milpitas's business licence pages (milpitas.gov/243/Apply and /251/Renew say only that
@@ -210,10 +215,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   is not to be widened for a quote: give renewal sentences a list of code publishers of their own, each with the city
   page that links to it; San Gabriel's § 110.07 waits on the same), and a cycle for "the end of the month before the
   month it was issued" (src/renewal.ts; twelve months from the approval would be up to a month late). Next: the other
-  states' alcohol licences (Virginia: Code § 4.1-203 on law.lis.virginia.gov, "the last day of the twelfth month next
-  ensuing or the last day of the designated month and year of expiration", so the printed date; Utah's licensing
-  page speaks of a renewal month and names none; Texas's renewal page moved, find it; Pennsylvania unread).
-  Done: Washington's beer and wine restaurant license (2026-12-31: every year by the date printed on the license, on the
+  states' alcohol licences (Utah's licensing page speaks of a renewal month and names none; Pennsylvania, New Jersey and
+  Massachusetts unread).
+  Done: Virginia's ABC retail license (2027-01-01: one to three years, by the date printed on the license, Code of
+  Virginia § 4.1-203(D) on the General Assembly's site, "shall continue until the last day of the twelfth month next
+  ensuing or the last day of the designated month and year of expiration", and "The Board may grant licenses for one
+  year or for multiple years, not to exceed three years"; read with curl. The term is the Board's to set, so Odelia asks
+  for the day printed on the license);
+  Washington's beer and wine restaurant license (2026-12-31: every year by the date printed on the license, on the
   Liquor and Cannabis Board's "Renew Your License" page, "You must pay your annual license fee before or on your
   expiration date to avoid late renewal penalties"; read with curl. The page gives no day of the year, and the Department
   of Revenue sends the notice about 45 days before the license expires, so Odelia asks for the day printed on it);
@@ -460,6 +469,32 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2027-01-01, the fixing task (08:48 UTC): Chad more than doubled the list of countries whose nationals need no visa, and
+  the library was watching four names of it. evisa.td's list went from 22 countries to 56 (most of the rest of Africa,
+  and Kuwait); two of the new names fell inside the one run of names the library quoted, so the re-read called the
+  sentence gone the day it changed. A Kenyan, a Moroccan or a South African asking about Chad is told no visa is needed
+  now, and the e-Visa is offered to nobody on the list; the list is quoted whole, in five pieces that overlap by a name,
+  so a change anywhere on it shows at the next re-read (`listed`, src/visas/routes.ts; two properties; lesson and row).
+  The check for an office that has stopped, new yesterday, named two open programs on its first whole run (New York
+  City's outdoor dining, Gibraltar's Schengen notice), each over a sentence about another program: both pages were
+  read, and the two sentences are written down as read (`STOPPED_OTHER`; three cases on its property; lesson and row).
+  The re-read: 2,672 proofs, 2,478 found today with curl, 60 by WebFetch, 11 in a browser on their listed days, 123 not
+  readable today (the proxy dropped more connections than yesterday), none not found; Thailand's VAT page answered its
+  not-found page through two reads and was read on the third, as it does (`read_again`). Gold cases: 236, 226 with curl,
+  9 by WebFetch, 1 not readable today. The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue;
+  the sweep and its coverage check held before and after (484 places, 11 kinds, 5,324 plans, baseline met); four
+  schedules late when the run began (the hourly watch and log export, the sentinel and the waiting check, about six
+  hours each), so the watch's two checks ran here. CI on main: e9810b2 failed in the /ask walk (four checks of its
+  score) and 8c18c9c failed its first try in `test:ask-city` (a picture of the city not taken in 30 seconds on GitHub's
+  machine) and was started again by another session; `test:ask-page` passed here on 8c18c9c in CI's Chromium (82 of
+  82). Both are that session's work of last night and were left to it. The sentinel's #306 (`test:lessons` with no
+  guides built) was answered on 2026-12-30 and closes when the hunt reaches that suite again. The walk held on main as
+  it stood and again with the fixes: types, sectors, agent (5,067), lessons (779 properties), home, smart, edges,
+  invariants, jurisdictions, registry, accuracy, ask, the visa walks, leak, the build, 1,151 deno tests, seo (506).
+  Widened: Virginia's ABC retail license carries its renewal rule, one to three years by the date printed on the
+  license, from Code of Virginia § 4.1-203(D) on the General Assembly's own site, read today with curl; the term is the
+  Board's to set, so Odelia asks for the printed day. `scripts/like-github.sh` said GitHub's fonts could not be had:
+  this machine's list of packages was older than Ubuntu's shelves. It reads the list again once before giving up now.
 - 2026-12-31, the fixing task (16:48 UTC): two things changed at midnight on the other side of the world, and the re-read
   caught both before a plan was made on them. Macau's Advertising Law (Law no. 7/2026) took effect: signs and
   advertisements moved from IAM's licence to a permission or registration at DSEDT, and IAM's four pages say their
