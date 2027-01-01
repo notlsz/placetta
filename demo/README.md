@@ -2,10 +2,16 @@
 
 A shop stands dark because it isn't allowed to open. Whoever is watching types a business, a city and a name; the
 agencies' own forms fill; nothing happens until they say yes, out loud or by holding a button; each permission turns on
-one light; the camera backs out through the window to their name over the door, then to the map, then to the Earth, where
-every light is a permission that can be pressed and read at its source.
+one light; the camera backs out through the window to their name over the door, then up over the city, where every one of
+them lights its part and the name goes on a roof; then to the map, then to the Earth, where every light is a permission that
+can be pressed and read at its source.
 
-It is one clock (`src/main.ts`) with ten scenes. The film is the same page told what time it is, a frame at a time.
+Over the city it offers to listen (`hear`). The power goes out, the screen says "Make some noise.", and what the room sounds
+like brings the city back: a dog and its license, a crowd and the permit for where people gather. It's the ear and the engine of
+`/ask` (`src/site/askEar.ts`, `src/ask/heard.ts`), fetched from the site only after a microphone was turned on; nothing it hears is
+kept or sent. In the file somebody carries with them the site isn't there, so the scene isn't either.
+
+It is one clock (`src/main.ts`) with twelve scenes. The film is the same page told what time it is, a frame at a time.
 
 It keeps time with its music: the track is /ask's own (`src/site/ask-sound.ts`, `scripts/play-sound/`: "Vanguard" by Scott Buckley, CC BY 4.0, credited on the first screen),
 up a step as the story goes. `steer` says which second of a scene is which second of ours, so whatever lands, lands on a
@@ -33,6 +39,9 @@ At every pixel the screen has, up to a 4K screen's worth, and without waiting on
 - The map counts only the cities whose list is complete, and a city whose list isn't says so.
 - "Come due again" counts the filings whose own source gives them a renewal or a report, and no other.
 - Each light on the Earth stands in the town, state or country that asks for it. A press opens the agency's page.
+- The city over the shop is not a map of theirs: how tall, how bright and whether there are hills behind is all that's theirs
+  (`src/site/askPlaces.ts`).
+- A sound whose permission isn't on an official page we've read says "to confirm".
 - Nothing typed or said leaves the page. The ear that hears yes and no runs in it (`ear.js`): of people it had never
   heard, it took 95 yeses of 100 the first time, none for a no, and asks "Once more?" when it isn't sure.
 
