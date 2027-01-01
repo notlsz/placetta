@@ -31,6 +31,10 @@ export type VisaRoute = {
   takes?: { text: Bi; proof: VisaProof };
   /** Open only to nationals of these countries. */
   only?: { nationals: string[]; text: Bi };
+  /** The page's own list those nationals were read from, quoted whole in pieces that each begin with the name the last
+   *  one ended on: a name added or taken out anywhere on the list is a sentence gone at the next re-read. Shown to nobody.
+   *  (Chad's list went from 22 names to 56 and only four names in a row were quoted: docs/LESSONS.md, 2027-01-01.) */
+  listed?: VisaProof[];
   /** Not the route for people from these places (Hong Kong, Macau and Taiwan residents are not foreigners in the mainland). */
   notFor?: string[];
 };
@@ -43,6 +47,7 @@ export const VISAS: VisaRoute[] = [...OWN_VISAS, ...WORLD_VISAS, ...WORLD_WORK];
 /** Every sourced sentence in the library, for the nightly re-read. */
 export const VISA_SOURCES: { id: string; read: string; quote: string }[] = [
   ...VISAS.flatMap(v => [{ id: `visa:${v.id}`, ...v.proof }, ...(v.more ?? []).map((m, i) => ({ id: `visa:${v.id}:more${i + 1}`, ...m.proof })),
-    ...(v.fee ? [{ id: `visa:${v.id}:fee`, ...v.fee.proof }] : []), ...(v.takes ? [{ id: `visa:${v.id}:takes`, ...v.takes.proof }] : [])]),
+    ...(v.fee ? [{ id: `visa:${v.id}:fee`, ...v.fee.proof }] : []), ...(v.takes ? [{ id: `visa:${v.id}:takes`, ...v.takes.proof }] : []),
+    ...(v.listed ?? []).map((l, i) => ({ id: `visa:${v.id}:list${i + 1}`, ...l }))]),
   ...ADVISER_RULES.map(a => ({ id: `visa:adviser:${a.country}`, ...a.proof })),
 ];

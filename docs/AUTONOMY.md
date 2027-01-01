@@ -456,11 +456,12 @@ item in a row on one axis, one focus per screen).
     (src/storeDocs.ts docStores: a word only that store's name has, or a place, a borough included, only its address is
     in), puts its seats on that store; a name that fits two stores or none, or says another store than the plan's
     application, address or job, still asks whose (src/plan/seatsDoc.ts). Remainder: item 159.)
-121. The plan's other counts on the same store: a floor plan states hand sinks and floor area beside the seats, and
-    with several stores they stay business facts that fill no store's form. Carry "Floor area" through docSeats' rule
-    onto the store's square footage (areaSet, src/plan/areaLines.ts, item 119), and hand sinks onto the store's health forms' sink line.
-122. A plan's count the owner already answered: docSeats "differs" puts both counts to the person each time the plan is
-    read again. Keep the owner's answer for that document (as item 110 keeps a kept line), so a re-read asks nothing.
+121. (Done 2027-01-01 05:00 UTC: a floor plan's "Floor area", "Square footage" or "Total sq ft" goes on the store the
+    plan is for, by the seats' rule (src/plan/seatsDoc.ts docArea), and from there on that store's open size lines
+    (areaSet); with one store a plan that names no other place is that store's. Square feet as printed only. Remainder:
+    item 160, the hand sinks; item 161, a plan in square meters.)
+122. (Done 2027-01-01 09:00 UTC: a plan's count or size that differs from the store's is put to the person once, and
+    the same plan read again with the same count on file asks nothing, src/plan/seatsDoc.ts markAsked; log.)
 123. The first store's words the same way: "120-seat restaurant" puts the permit in the first plan too, and a Seats
     fact or the store's own count under the city's leaves it there. The first plan's step has no seatsWords mark (the
     plan predates it); mark it where src/plan/preview.ts adds it from seatsSaid, and let wordsUndone read the one-store
@@ -738,9 +739,50 @@ item in a row on one axis, one focus per screen).
     St") out of its keys, so "pell-st-floor-plan.pdf" names no store even when only one store is on Pell St, and a
     Manhattan store written "New York, NY" shares every place name with a Queens store. Read a street name (not its
     number) only one store's address has as that store's key, never "main", "first" or "broadway" when two stores share it.
+160. A plan's hand sinks on the store's health forms: "Number of handwash sinks" (and "Number of hand washing sinks and
+    location(s)") is never filled, though the plan review drawings Odelia reads state it beside the seats and the floor
+    area. Keep a store's hand sinks as its seats and size are (a Store field, set on its page, by update_store and by a
+    plan through docArea's rule) and carry them onto the lines that ask for the count alone, never one asking locations.
+161. A plan's floor area in square meters: a store abroad (or a plan drawn in meters) prints "Floor area: 167 m²", which
+    docArea leaves as a business fact, and the forms abroad ask in m². Keep the size with its unit on the store and
+    write each line in the unit its label asks, converting only where the label names the other unit, never rounding a
+    line an agency reads as exact.
+162. The one-store plan's count: with one store docSeats says nothing and the plan's "Seats" goes back to the model as a
+    business fact to save with remember, so a plan that differs from a Seats fact already on file rests on the model
+    telling the person, and a re-read may ask again. Read the one store's count by the same rule (its Seats fact or
+    seats), put a difference once and keep it with markAsked, as two stores now are.
+163. Say on the store's page what a plan says against it: a difference put in the chat (planAsked) is seen only there.
+    Show it once on the store's page beside its seats or size ("pell-plan.pdf says 90"), with Use 90, so the owner can
+    answer where the count lives, the chat's answer and the page's being the same record.
 
 ## Log
 
+- 2027-01-01 09:00 UTC (Jan 1 4 am, Eastern), autonomy builder: a plan's count put to the owner once stays answered
+  (item 122; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88,
+  99 and 104 still wait). Before, a floor plan whose seats (or floor area) differed from the store's count on file was
+  put to the owner every time it was read again, after they had already kept the count on file (1 question a re-read,
+  for seats and 1 for the size). Now docSeats and docArea (src/plan/seatsDoc.ts) keep the difference put to them on the
+  store (planAsked: the document, what it says, what the store held), and while the store holds that count and the plan
+  says the same, review_documents says answered_before and asks nothing (0 questions). The owner's own change of the
+  count, a plan that now says another, another document or another store is a new difference and is put once again.
+  13 new checks in test:plan and 2 in test:agent, all red without it. No screen changed. Score 9: a discrepancy
+  resolved once is remembered per record, as Sierra and EliseAI keep a resolved conflict; short of 9.5 because the
+  difference counts as answered once it is put in the chat, not when the owner replies, and the one-store plan's count
+  still rests on the model (item 162); the page's own answer is item 163.
+- 2027-01-01 05:00 UTC (Dec 31 midnight, Eastern), autonomy builder: a floor plan's floor area goes on the store it is
+  for (item 121; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76,
+  88, 99 and 104 still wait). Before, a plan read by review_documents with "Floor area: 1,800 sq ft" beside its seats
+  put the seats on the store the plan named but left the size a business fact no store's form read: the owner typed
+  1,800 on the store's page, or confirmed Odelia's estimate from the seats on each health and building form (1 size
+  typed, or 1 estimate confirmed a form). Now docArea (src/plan/seatsDoc.ts) reads whose the size is by the seats' own
+  rule (the plan's application, its printed address, its file name, the store's job; with one store, the one store) and
+  areaSet puts it on that store and its open size lines, the estimate included, with the plan's words in the audit
+  trail (0 typed, 0 to confirm). Square meters, a range, "about", the patio's or the lot's, two sizes, a plan that names
+  no store or two, and a size already on file that differs still go to the person. Found on the way: a plan's printed
+  address that is another place than the store its label names ("move", "clash") counted as no address; it now puts the
+  plan on no store (docs/LESSONS.md, 2027-01-01). 12 new checks in test:plan and 3 in test:agent, all red without it.
+  No screen changed. Score 9.5: one record per property filled from the documents that state it, as EliseAI and Sierra
+  do; the hand sinks on the same plan are item 160, a plan in square meters item 161.
 - 2026-12-31 21:00 UTC (Dec 31 4 pm, Eastern), autonomy builder: a floor plan's file name says whose seats it holds
   (item 120; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88,
   99 and 104 still wait). Before, "astoria-floor-plan.pdf" uploaded to Documents with no application and no address

@@ -130,6 +130,12 @@ export const BEACHHEAD: OfficialForm[] = [
     agency: B("Virginia Alcoholic Beverage Control Authority", "弗吉尼亚州酒类饮料管理局"), level: "state", where: "VA", segments: [R], needs: { alcohol: true }, method: "online", order: 71,
     how: B("A restaurant applies to Virginia ABC for the retail license that fits what it serves; selling alcohol without one is a misdemeanor. The locality's fee is paid too.", "餐厅按所供应的酒类向弗吉尼亚州酒类管理局申请相应零售执照；无照售酒属轻罪。另须缴纳地方费用。"),
     url: "https://www.abc.virginia.gov/licenses", info: "https://law.lis.virginia.gov/vacode/title4.1/chapter3/section4.1-302/", fee: null,
+    // Code of Virginia § 4.1-203(D), on the General Assembly's own site (read 2027-01-01 with curl): a license runs to the
+    // last day of the twelfth month after it is granted or of the month and year named on it, and the Board "may grant
+    // licenses for one year or for multiple years, not to exceed three years". The term is the Board's to set, so no date
+    // is read from this line and Odelia asks for the one printed on the license (as Washington's, below)
+    renews: B("Every one to three years, by the date printed on the license.", "每一至三年续期，日期以执照所印为准。"),
+    renewsProof: { quote: "shall continue until the last day of the twelfth month next ensuing or the last day of the designated month and year of expiration", read: "https://law.lis.virginia.gov/vacode/title4.1/chapter2/section4.1-203/", checked: "2027-01-01" },
     proof: P("who is not licensed sells any alcoholic beverages except as permitted by this subtitle, he shall be guilty of a Class 1 misdemeanor.", "https://law.lis.virginia.gov/vacode/title4.1/chapter3/section4.1-302/") }),
   f({ id: "wa-lcb", form: "Beer and/or wine restaurant license (RCW 66.24.320)", title: B("Beer and/or wine restaurant license", "餐厅啤酒和/或葡萄酒执照"),
     agency: B("Washington State Liquor and Cannabis Board", "华盛顿州酒类与大麻管理局"), level: "state", where: "WA", segments: [R], needs: { alcohol: true }, method: "online", order: 71,
