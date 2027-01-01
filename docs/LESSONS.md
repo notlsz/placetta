@@ -18414,3 +18414,44 @@ The way back from listening undid what listening had set, one thing at a time, a
 
 Rule:
 - A way out of a mode goes through the same door as an empty page (`quit`, src/site/ask.ts): it doesn't list what to put back.
+
+## 2027-01-01: a floor plan's printed address that is not the store's was read as no address at all (live since December 23; found by a new test)
+
+Whose a floor plan's seats are (src/plan/seatsDoc.ts) counted an address as "somewhere else" only when it was no store's
+at all (addressFact "other"). An address whose label names a store but whose place isn't that store's ("Astoria address:
+9 Pell St"), or, with one store, any other street, comes back as "move" or "clash", and was skipped: the plan then went
+on the store its name or the job pointed to, though its own address said another place.
+
+Rule:
+- Reading whose a document is, an address is evidence for a store only when it is that store's place ("same" or "fix").
+  Every other reading of an address with a number (other, move, clash) says the document may be somewhere else, and it
+  goes on no store until the person says whose.
+
+
+## 2027-01-01: Chad's visa-free list went from 22 countries to 56, and four names in a row were all that was watched (found by the re-read the day it showed, fixed before anyone was answered from it)
+
+**What happened.** evisa.td's own list of countries whose nationals need no visa for Chad held 22 names when it was read. On 2027-01-01 it
+held 56 and Chad itself: most of the rest of Africa (South Africa, Algeria, Egypt, Ethiopia, Kenya, Morocco, Tanzania, Tunisia and 25
+more) and Kuwait. The library kept the 22 as codes (`TD_FREE`, src/visas/world.ts) and one quoted run of four names, "Micronésie Niger
+Nigéria République centrafricaine". Mozambique and Namibia happened to be added between the first two, so the re-read called that sentence
+gone. Had every new name fallen anywhere else on the list, all eight of Chad's sentences would have stood, and a Kenyan asking about
+Chad would have been sent to buy an e-Visa that Chad does not ask of Kenyans, for as long as nobody looked.
+
+**Rule.** A list of nationalities read from a page is quoted whole (`listed` on the route, src/visas/routes.ts): in pieces that each begin
+with the name the last one ended on, so a name added or taken out anywhere is a sentence gone at the next re-read. The codes are the
+page's names in the page's order, so the two can be laid side by side. A sentence that samples a list watches only the names it samples.
+The other lists of nationalities in the visa library are not quoted whole yet (docs/FLOW-RUNS.md, open work).
+
+## 2027-01-01: the check for an office that has stopped called two open programs stopped (the re-read's first whole run with it)
+
+**What happened.** The check added on 2026-12-31 (`stopped`, scripts/eval/proof-read.py) looks on a page for its own words that its
+service has ended. On its first whole run it named two rows whose programs are open. New York City's outdoor dining page ends with a
+note on the pandemic's temporary program ("NYC DOT is no longer accepting new applications under the temporary program."), under
+Dining Out NYC, which the row is about and which is open. Gibraltar's notice on Schengen visas says "UK Visa Application Centres (VACs)
+will no longer accept new applications for Gibraltar", which is the reason the Schengen visa the row states is the one to get. Nothing
+was changed by either: the list is for a person to read, and each was read. Left as it was, it would have named the same two every four
+hours, and a list that is always two long is a list nobody reads on the day it is three.
+
+**Rule.** A sentence that says another program has stopped is written down as read, word for word, with its day and its row
+(`STOPPED_OTHER`), and left out before the page is asked. Only that sentence: a second one on the same page still counts. Never a
+whole page or a whole row excused, and never a looser pattern.

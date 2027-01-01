@@ -383,7 +383,12 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
   const STOP = "Processing procedure and required documents: (To facilitate the implementation of Law no. 7/2026 “Advertising Law”, the relevant service has to be suspended.) 1. Application form";
   const cases: [string, string, boolean][] = [[STOP, "If the license fee exceeds MOP 50, the stamp duty is equivalent to 10% of the license fee.", true], ["辦理手續及所需文件：(為配合第7/2026號法律《廣告法》推行，有關服務需停用)1. 申請表格", "准照費用超過澳門元50元", true],
     [STOP, "(To facilitate the implementation of Law no. 7/2026 “Advertising Law”, the relevant service has to be suspended.)", false], ["Business can be suspended for 3 years the longest, and the suspension can be extended once.", "the Financial Services Bureau will cancel its registration", false],
-    ["Submitting an appeal within the specified period will temporarily suspend the execution of the tax payment", "Profits tax is levied", false], ["This service is no longer available. Use the new portal.", "The fee is $50.", true], ["更改營業時間 暫停營業 補發准照 註銷准照", "有意開設舞廳的人士須向本局辦理首次申請准照的手續", false]];
+    ["Submitting an appeal within the specified period will temporarily suspend the execution of the tax payment", "Profits tax is levied", false], ["This service is no longer available. Use the new portal.", "The fee is $50.", true], ["更改營業時間 暫停營業 補發准照 註銷准照", "有意開設舞廳的人士須向本局辦理首次申請准照的手續", false],
+    // 2027-01-01: the first whole re-read with this check called two open programs stopped, each over a sentence about another
+    // program on the same page. A sentence read and known to be another program's is left out; any other still counts
+    ["Visit the Dining Out NYC website Temporary Open Restaurants Program NYC DOT is no longer accepting new applications under the temporary program. external PDF", "Eligible food service establishments may apply for outdoor dining in the roadway, sidewalk, or both.", false],
+    ["It is no longer possible to apply for a UK visa to travel to Gibraltar. UK Visa Application Centres (VACs) will no longer accept new applications for Gibraltar. New arrangements from 15 July 2026", "Gibraltar will recognise, as valid for entry into Gibraltar, Schengen short-stay visas issued by any of the Schengen States.", false],
+    ["NYC DOT is no longer accepting new applications under the temporary program. Dining Out NYC is no longer accepting applications for roadway cafes.", "Eligible food service establishments may apply for outdoor dining in the roadway, sidewalk, or both.", true]];
   const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([bool(m.stopped(t, q)) for t, q in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => [c[0], c[1]])), encoding: "utf8" });
   const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
   forEvery("re-read: a page that says its service has stopped is told apart, even when the row's sentence still stands on it", cases.map((c, i) => [c[0].slice(0, 50), c[2], got[i]] as const), ([t, want, is]) => is === want || `${t}: stopped is ${is}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`);
@@ -919,6 +924,17 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     (!!v.name.en && !!v.name.zh && !!v.who.en && !!v.who.zh && !!v.employer.en && !!v.employer.zh && /^https:\/\//.test(v.url) && /^https:\/\//.test(v.proof.read) && v.proof.quote.length >= 20
       && VISA_SOURCES.filter(x => x.id.startsWith(`visa:${v.id}`)).every(x => !!proofCurrent(x, T))) || `${v.id} is missing a language, a source or a current reading`);
   forEvery("visa: route ids are unique", [VISAS.map(v => v.id)], ids => new Set(ids).size === ids.length || "two routes share an id");
+  // 2027-01-01: Chad's exempt list went from 22 names to 56 (most of Africa, and Kuwait), and the library quoted four names
+  // in a row: two of the new names fell between them, so the re-read saw it that day. Anywhere else on the list it would
+  // have seen nothing, and a Kenyan would have been sold a visa Chad doesn't ask for. A list read from a page is quoted
+  // whole, in pieces that each begin where the last ended, and the e-Visa leaves out exactly the names on it.
+  forEvery("visa: a list of nationalities read from a page is quoted whole, each piece beginning with the name the last ended on", VISAS.filter(v => v.listed), v => {
+    const q = v.listed!.map(l => l.quote.trim().split(/\s+/));
+    return (q.length > 0 && !!v.only?.nationals.length && v.listed!.every(l => l.read === v.proof.read)
+      && q.every((w, i) => i === 0 || [1, 2, 3, 4].some(n => w.slice(0, n).join(" ") === q[i - 1].slice(-n).join(" ")))) || `${v.id}: its list has a gap between two pieces`; });
+  forEvery("visa: Chad's exempt list is held as the page has it, and its e-Visa is for nobody on it", [["KE", true], ["KW", true], ["ZA", true], ["MA", true], ["NG", true], ["CM", true], ["US", false], ["CN", false], ["FR", false], ["TD", false]] as [string, boolean][], ([c, free]) => {
+    const f = VISAS.find(v => v.id === "td-visa-free"), e = VISAS.find(v => v.id === "td-evisa");
+    return (!!f?.listed && f.only?.nationals.length === 56 && new Set(f.only.nationals).size === 56 && f.only.nationals.includes(c) === free && !!e?.notFor && e.notFor.includes(c) === free && e.notFor.length === 56) || `${c}: free is not ${free}`; });
   // 2026-12-03 (night): a compiled Python file was tracked, and a test run changed it under a rebase. The rule lived
   // only in .gitignore; this reads what git tracks.
   { const tracked = spawnSync("git", ["ls-files"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).stdout?.split("\n").filter(Boolean) ?? [];
