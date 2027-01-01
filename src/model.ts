@@ -260,6 +260,9 @@ export type Store = {
   /** The seats or people inside at once, for this store only (the owner's answer or its floor plan): what decides its
    *  place of assembly permit when the business has several stores (src/plan/seatsStep.ts). */
   seats?: number;
+  /** A plan's count or size that differed from this store's and was put to the person ("seats:<doc>:<plan's>:<store's>"),
+   *  so the same plan read again asks nothing while the store holds what it did (src/plan/seatsDoc.ts, item 122). */
+  planAsked?: string[];
   /** The size of the space inside, in square feet, for this store only (the owner's answer, on its page or in the chat):
    *  what every open form's square footage line takes (src/plan/areaLines.ts). */
   sqft?: number;
